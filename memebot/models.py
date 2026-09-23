@@ -5,6 +5,7 @@ from __future__ import annotations
 import enum
 import time
 import uuid
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -68,6 +69,7 @@ class MarketSnapshot:
     organic_buyers_1h: int | None = None
     net_buyers_1h: int | None = None
     traders_1h: int | None = None
+    traders_24h: int | None = None
     curve_progress: float | None = None   # 0..1 for bonding curve tokens
     market_cap_sol: float | None = None
     sol_price_usd: float | None = None
@@ -203,6 +205,8 @@ class Position:
     creator: str | None = None
     decimals: int = 6
     failed_sells: int = 0
+    # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
+    price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 
     def __post_init__(self) -> None:
         if self.remaining_tokens == 0.0:

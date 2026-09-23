@@ -483,7 +483,7 @@ class Engine:
             return None
         cand = self.watchlist[sig.mint].cand if sig.mint in self.watchlist else None
         if cand is not None:
-            ok, why = await self.market.pretrade_check(cand, snap)
+            ok, why = await self.market.pretrade_check(cand, snap, size)
             if not ok:
                 self.stats.skip("pretrade: " + why)
                 self.store.event("skip", why, sig.mint, ts=now)
@@ -555,6 +555,7 @@ class Engine:
             return
         prev = pos.last_price_usd
         pos.high_price_usd = max(pos.high_price_usd, price)
+        pos.price_samples.append((now, price))
         tape = self.tapes.get(pos.mint)
         creator_sold = False
         if tape is not None and pos.creator:

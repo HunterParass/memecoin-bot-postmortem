@@ -28,7 +28,7 @@ from pathlib import Path
 
 from ..config import Config, ExitConfig
 from ..models import Position, Stage
-from ..portfolio.exits import ExitDecision, decide_exit, trailing_distance
+from ..portfolio.exits import ExitDecision, decide_exit, trailing_distance, volatility_5m_pct
 from ..risk.costs import CostModel
 from .report import PerfReport, TradeRecord, build_report
 
@@ -89,6 +89,53 @@ class CandleRule:
 
 
 @dataclass
+class BaseBreakoutRule:
+    """'Base then breakout' entry, quantified by another team from winning trades (2026):
+      - the last 10 minutes traded in a tight range (<= 25% of price)
+      - at most one collapse candle in the token's life (close/open <= 0.70)
+      - price is still >= 60% of its credible peak (peak candles need real volume)
+      - 15-minute trend between 0.90x and 1.25x: not bleeding, not mid-spike
+    Their (survivor-biased) sample went from 68% to 81% win rate with it. Test it on
+    YOUR new_pools history (`memebot backtest --rule base`) before trusting it."""
+
+    base_window_min: int = 10
+    max_base_range_pct: float = 25.0
+    max_nukes: int = 1
+    nuke_body: float = 0.70
+    min_frac_of_peak: float = 0.60
+    cred_vol_usd: float = 500.0
+    trend_window_min: int = 15
+    trend_lo: float = 0.90
+    trend_hi: float = 1.25
+    min_age_minutes: int = 30
+    min_cum_volume_usd: float = 8_000.0
+    confirmations: int = 1
+    lookback_long: int = 30  # minimum history before the first check
+
+    def signal(self, c: list[list[float]], i: int) -> bool:
+        if i < max(self.min_age_minutes, self.trend_window_min, self.base_window_min):
+            return False
+        entry = c[i][C]
+        if entry <= 0 or sum(x[V] for x in c[: i + 1]) < self.min_cum_volume_usd:
+            return False
+        base = c[i - self.base_window_min + 1 : i + 1]
+        if (max(x[H] for x in base) - min(x[L] for x in base)) / entry * 100 > self.max_base_range_pct:
+            return False
+        nukes, peak = 0, 0.0
+        for x in c[: i + 1]:
+            if x[O] > 0 and x[C] / x[O] <= self.nuke_body:
+                nukes += 1
+            if x[V] >= self.cred_vol_usd and x[C] >= 0.5 * x[H]:
+                peak = max(peak, min(x[H], x[C] * 2))
+        if nukes > self.max_nukes:
+            return False
+        if peak and entry < self.min_frac_of_peak * peak:
+            return False
+        ref = c[i - self.trend_window_min][C]
+        return ref > 0 and self.trend_lo <= entry / ref <= self.trend_hi
+
+
+@dataclass
 class BacktestResult:
     rule: PerfReport
     baseline: PerfReport
@@ -110,7 +157,8 @@ def _exit_fill_price(pos: Position, d: ExitDecision, price: float, exits: ExitCo
         level = pos.entry_price_usd
     elif r.startswith("trailing"):
         high_gain = pos.gain_pct(pos.high_price_usd)
-        level = pos.high_price_usd * (1 - trailing_distance(exits, high_gain) / 100)
+        vol = volatility_5m_pct(pos.price_samples) if exits.trailing_vol_mult > 0 else None
+        level = pos.high_price_usd * (1 - trailing_distance(exits, high_gain, vol) / 100)
     if level is None or path_idx == 0:
         return price
     return max(price, level)
@@ -167,6 +215,7 @@ def _simulate_trade(
             if pos.remaining_tokens <= 0:
                 break
             pos.high_price_usd = max(pos.high_price_usd, price)
+        pos.price_samples.append((row[TS] + 59, row[C]))
         prev_close = row[C]
         if pos.remaining_tokens <= 0:
             break
@@ -179,7 +228,7 @@ def _simulate_trade(
 def backtest_pools(
     pools: list[PoolHistory],
     cfg: Config,
-    rule: CandleRule | None = None,
+    rule: CandleRule | BaseBreakoutRule | None = None,
     size_sol: float = 0.25,
     sol_price: float = 117.0,
     seed: int = 1,

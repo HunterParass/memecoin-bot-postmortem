@@ -175,7 +175,7 @@ class Store:
                 p.score,
                 getattr(p.status, "value", str(p.status)),
                 p.high_price_usd,
-                _json(p),
+                _json({k: v for k, v in asdict(p).items() if k != "price_samples"}),
             ),
         )
         self.conn.commit()

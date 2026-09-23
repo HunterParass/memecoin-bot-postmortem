@@ -347,15 +347,18 @@ def cmd_fetch_history(args: argparse.Namespace) -> int:
 
 
 def cmd_backtest(args: argparse.Namespace) -> int:
-    from .backtest.candles import CandleRule, backtest_pools, load_dir
+    from .backtest.candles import BaseBreakoutRule, CandleRule, backtest_pools, load_dir
 
     cfg = load_config(args.config)
     pools = load_dir(args.dir)
     if not pools:
         console.print(f"[yellow]no pool histories in {args.dir}; run memebot fetch-history first[/]")
         return 1
-    rule = CandleRule(min_change_short_pct=args.min_change_5m, min_volume_accel=args.min_volume_accel,
-                      confirmations=args.confirmations)
+    if args.rule == "base":
+        rule = BaseBreakoutRule()
+    else:
+        rule = CandleRule(min_change_short_pct=args.min_change_5m, min_volume_accel=args.min_volume_accel,
+                          confirmations=args.confirmations)
     res = backtest_pools(pools, cfg, rule, size_sol=args.size, strategy=args.strategy)
     console.rule(f"Entry rule on {len(pools)} real pools ({args.strategy} exits)")
     for line in res.rule.lines():
@@ -632,6 +635,8 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--min-change-5m", type=float, default=3.0)
     bt.add_argument("--min-volume-accel", type=float, default=1.5)
     bt.add_argument("--confirmations", type=int, default=2)
+    bt.add_argument("--rule", choices=["momentum", "base"], default="momentum",
+                    help="momentum breakout (default) or the base-then-breakout pattern")
     bt.set_defaults(fn=cmd_backtest)
 
     tr = sub.add_parser("train", help="train the rug/pump models on the bot's own labeled journal")

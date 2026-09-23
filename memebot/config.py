@@ -71,6 +71,10 @@ class SafetyConfig(BaseModel):
     max_dev_initial_buy_pct: float = 12.0
     check_sell_route: bool = True
     max_sell_route_impact_pct: float = 15.0
+    # Pre-trade round trip at the real position size: quote buy, then quote selling what we'd get.
+    max_roundtrip_loss_pct: float = 12.0
+    # FDV this many times larger than pool liquidity = one seller can crater it (fragility filter).
+    max_fdv_to_liquidity: float = 60.0
     use_rugcheck: bool = True
 
 
@@ -166,6 +170,9 @@ class ExitConfig(BaseModel):
     # Trail tightens as gains grow: distance shrinks by this factor per doubling above activation.
     trailing_tighten: float = 0.85
     min_trailing_distance_pct: float = 12.0
+    # Volatility-adaptive trail: distance = mult x the token's own 5-minute volatility (0 = off).
+    trailing_vol_mult: float = 0.0
+    trailing_vol_max_pct: float = 35.0
     breakeven_after_first_tp: bool = True
     time_stop_minutes: float = 45.0
     time_stop_min_gain_pct: float = 10.0

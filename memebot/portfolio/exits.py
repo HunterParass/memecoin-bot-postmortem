@@ -26,12 +26,36 @@ class ExitDecision:
     tp_level: int | None = None
 
 
-def trailing_distance(cfg: ExitConfig, high_gain_pct: float) -> float:
-    """Trail distance (%) that tightens by `trailing_tighten` per doubling above activation."""
+def volatility_5m_pct(samples) -> float | None:
+    """Realised volatility of recent price samples, scaled to a 5-minute horizon (in %)."""
+    pts = [(t, p) for t, p in samples if p and p > 0]
+    if len(pts) < 8:
+        return None
+    norm = []
+    for (t0, p0), (t1, p1) in zip(pts, pts[1:]):
+        dt = t1 - t0
+        if dt > 0:
+            norm.append(math.log(p1 / p0) / math.sqrt(dt))
+    if len(norm) < 6:
+        return None
+    mean = sum(norm) / len(norm)
+    sd = math.sqrt(sum((x - mean) ** 2 for x in norm) / (len(norm) - 1))
+    return sd * math.sqrt(300.0) * 100.0
+
+
+def trailing_distance(cfg: ExitConfig, high_gain_pct: float, vol_5m_pct: float | None = None) -> float:
+    """Trail distance (%) that tightens by `trailing_tighten` per doubling above activation.
+
+    With `trailing_vol_mult` > 0 and enough price history, the starting distance is
+    mult x the token's own 5-minute volatility (clamped). A calm token gets a tight trail,
+    a wild one gets room to breathe instead of being shaken out by normal noise."""
+    base = cfg.trailing_distance_pct
+    if cfg.trailing_vol_mult > 0 and vol_5m_pct is not None:
+        base = max(cfg.min_trailing_distance_pct, min(cfg.trailing_vol_max_pct, cfg.trailing_vol_mult * vol_5m_pct))
     if high_gain_pct <= cfg.trailing_activate_pct:
-        return cfg.trailing_distance_pct
+        return base
     doublings = math.log2((1 + high_gain_pct / 100) / (1 + cfg.trailing_activate_pct / 100))
-    return max(cfg.min_trailing_distance_pct, cfg.trailing_distance_pct * (cfg.trailing_tighten**doublings))
+    return max(cfg.min_trailing_distance_pct, base * (cfg.trailing_tighten**doublings))
 
 
 def decide_exit(
@@ -83,7 +107,8 @@ def decide_exit(
 
     # 4. Trailing stop
     if high_gain >= cfg.trailing_activate_pct:
-        dist = trailing_distance(cfg, high_gain)
+        vol = volatility_5m_pct(pos.price_samples) if cfg.trailing_vol_mult > 0 else None
+        dist = trailing_distance(cfg, high_gain, vol)
         stop_price = pos.high_price_usd * (1 - dist / 100)
         if price_usd <= stop_price:
             return ExitDecision(1.0, f"trailing stop ({dist:.0f}% off high, {gain:+.0f}%)")

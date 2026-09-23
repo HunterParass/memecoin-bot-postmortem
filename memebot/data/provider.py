@@ -28,7 +28,8 @@ class MarketData(Protocol):
 
     async def safety(self, cand: Candidate, snap: MarketSnapshot | None, flow: FlowFeatures | None) -> SafetyReport: ...
 
-    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]: ...
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None,
+                             size_sol: float | None = None) -> tuple[bool, str]: ...
 
 
 class LiveMarketData:
@@ -104,5 +105,6 @@ class LiveMarketData:
         jup = cached[1] if cached and time.time() - cached[0] < 120 else None
         return await self.inspector.inspect(cand, snap=snap, flow=flow, jup=jup)
 
-    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]:
-        return await self.inspector.pretrade_check(cand, snap)
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None,
+                             size_sol: float | None = None) -> tuple[bool, str]:
+        return await self.inspector.pretrade_check(cand, snap, size_sol)

@@ -10,8 +10,9 @@ and manages every position with automatic exits and account-level circuit breake
 > profit over hundreds of trades. Only use money you can afford to lose, from a fresh wallet that
 > holds nothing else. Nothing here is financial advice.
 
-See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design and
-**[Ideas.txt](Ideas.txt)** for rated ideas that aren't built yet.
+See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design,
+**[STRATEGY_RESEARCH.md](STRATEGY_RESEARCH.md)** for what the 2026 evidence says about entries, exits,
+filters and sizing, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't built yet.
 
 ---
 
@@ -56,7 +57,8 @@ See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design and
 - **Kill switch** (25% drawdown): everything stops until you run `memebot reset-kill-switch`.
 - **Loss-streak cooldown**, token re-entry cooldown, and a permanent blacklist after an emergency exit.
 - **Strategy auto-pause**: a strategy whose last 25 trades have a profit factor below 0.8 stops trading and alerts you.
-- **Honeypot test-sell**: right before every buy, the bot quotes selling the token through Jupiter and skips it if there's no route.
+- **Round-trip check**: right before every buy, the bot quotes buying at the real position size and then selling what it would receive. It skips the token if the round trip loses more than 12% (honeypot, thin pool or hidden tax).
+- **Manipulation tells**: FDV more than 60× liquidity is rejected as fragile. Big moves on very few buys (thin-pool inflation), volume spikes with low organic activity (wash trading), and X links pointing at someone else's tweet ("tweet-riding") all cost score.
 - **Live trading needs two switches**: `mode: live` in the config *and* `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes` in `.env`.
 
 ### Learning features
@@ -156,7 +158,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
-| `memebot backtest [--dir data/history]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
+| `memebot backtest [--dir data/history] [--rule base]` | Replay real candles through an entry rule (momentum or base-then-breakout) + the bot's exits, compared with random entries |
 | `memebot resume-strategy <name>` | Un-pause a strategy that was auto-paused for losing money |
 | `memebot train` | Train the rug/pump models on the bot's own labeled journal (needs ~300+ labeled tokens) |
 | `memebot import-redpump --launches F [--outcomes F]` | Train the launch graduation model on the RED-PUMP-2026 dataset |
@@ -219,7 +221,7 @@ memebot/
   ml/                  feature extraction, model training/serving, RED-PUMP graduation model
   review.py            nightly Claude review
   notify/              Telegram alerts + Telegram command bot
-tests/                 86 tests with API-shaped fixtures and fake clients (run: pytest)
+tests/                 101 tests with API-shaped fixtures and fake clients (run: pytest)
 ```
 
 ## Development

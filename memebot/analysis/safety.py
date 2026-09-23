@@ -21,6 +21,7 @@ from ..models import Candidate, MarketSnapshot, SafetyReport, Stage
 from .flow import CreatorRegistry, FlowFeatures
 from .holders import HolderStats, compute_holder_stats, owner_from_parsed_account
 from .reputation import CreatorRep, ReputationDB
+from .scoring import twitter_link_kind
 
 log = logging.getLogger(__name__)
 
@@ -45,6 +46,8 @@ class SafetyInputs:
     sell_impact_pct: float | None = None
     flow: FlowFeatures | None = None
     reputation: CreatorRep | None = None
+    snapshot: MarketSnapshot | None = None
+    socials: dict[str, str] | None = None
 
 
 def _check_authorities(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
@@ -184,8 +187,36 @@ def _check_reputation(inp: SafetyInputs, rcfg: ReputationConfig, rep: SafetyRepo
         rep.fail("creator dumped on buyers before")
     if r.funder and r.funder_rugger_creators >= rcfg.max_funder_rugger_creators:
         rep.fail(f"creator was funded by a wallet behind {r.funder_rugger_creators} collapsed launches")
+    prior = max(0, r.launches - 1)
+    if prior >= 10:
+        rep.warn(f"creator has launched {r.launches} tokens (serial deployer)", 15)
+    elif prior >= 3:
+        rep.warn(f"creator has launched {r.launches} tokens", 8)
     if r.graduated and not r.rugged:
         rep.warn(f"creator has {r.graduated} graduated token(s): bonus", -min(10.0, rcfg.graduation_bonus_points * r.graduated))
+
+
+def _check_market(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    """Manipulation and fragility tells visible in plain market data (USENIX 2026: 83% of
+    >100% memecoin runs showed wash trading or thin-pool price inflation)."""
+    socials = {**(inp.snapshot.socials if inp.snapshot else {}), **(inp.socials or {})}
+    if twitter_link_kind(socials.get("twitter")) == "tweet":
+        rep.warn("X link points at someone else's tweet (tweet-riding: 1.1% graduation vs 9.5% for a profile)", 6)
+    s = inp.snapshot
+    if s is None or inp.stage == Stage.CURVE:
+        return
+    fdv = s.fdv_usd or s.market_cap_usd
+    if fdv and s.liquidity_usd:
+        ratio = fdv / s.liquidity_usd
+        rep.checks["fdv_liq_ratio"] = round(ratio, 1)
+        if ratio > cfg.max_fdv_to_liquidity:
+            rep.fail(f"FDV is {ratio:.0f}x pool liquidity (fragile)")
+    if s.price_change_5m is not None and s.price_change_5m >= 25 and s.buys_5m is not None and s.buys_5m < 8:
+        rep.warn(f"+{s.price_change_5m:.0f}% in 5m on only {s.buys_5m} buys (thin-pool inflation)", 12)
+    if s.volume_1h and s.volume_6h:
+        spike = s.volume_1h * 6 / s.volume_6h
+        if spike >= 8 and (s.organic_score is not None and s.organic_score < 30):
+            rep.warn(f"volume spiked {spike:.0f}x with low organic activity (wash trading?)", 10)
 
 
 def _check_sell_route(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
@@ -230,6 +261,7 @@ def evaluate_safety(inp: SafetyInputs, cfg: SafetyConfig, rcfg: ReputationConfig
     _check_rugcheck(inp, cfg, rep)
     _check_creator(inp, cfg, rep)
     _check_sell_route(inp, cfg, rep)
+    _check_market(inp, cfg, rep)
     _check_flow(inp, rep)
     return rep
 
@@ -289,14 +321,31 @@ class SafetyInspector:
         self._trim(self._rug_cache)
         return rep
 
-    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]:
-        """Expensive last-second checks, run only when a buy is about to happen."""
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None,
+                             size_sol: float | None = None) -> tuple[bool, str]:
+        """Expensive last-second checks, run only when a buy is about to happen.
+
+        With `size_sol`, the check is a real round trip at the position size: quote the buy,
+        then quote selling exactly what that buy returns. That catches honeypots, pools too
+        thin for our size, and hidden taxes in one number. Otherwise it falls back to a small
+        test sell."""
         if cand.stage == Stage.CURVE or not self.cfg.check_sell_route:
             return True, ""
-        mi = self._mint_cache.get(cand.mint)
-        decimals = mi.decimals if mi else 6
         try:
-            ok, impact = await self._sell_route(cand.mint, snap, decimals)
+            if size_sol:
+                lamports = int(size_sol * LAMPORTS_PER_SOL)
+                buy = await self.jupiter.order(SOL_MINT, cand.mint, lamports)
+                if buy.out_amount <= 0:
+                    return False, "no buy route found"
+                sell = await self.jupiter.order(cand.mint, SOL_MINT, buy.out_amount)
+                if sell.out_amount <= 0:
+                    return False, "no sell route found (possible honeypot)"
+                loss = (1 - sell.out_amount / lamports) * 100
+                if loss > self.cfg.max_roundtrip_loss_pct:
+                    return False, f"round trip at {size_sol:.3f} SOL loses {loss:.1f}% (thin pool or hidden tax)"
+                return True, ""
+            mi = self._mint_cache.get(cand.mint)
+            ok, impact = await self._sell_route(cand.mint, snap, mi.decimals if mi else 6)
         except Exception as exc:
             return False, f"sell-route check failed: {exc}"
         if ok is False:
@@ -357,6 +406,8 @@ class SafetyInspector:
             dev_initial_buy_pct=cand.dev_initial_buy_pct,
             flow=flow,
             jup=jup,
+            snapshot=snap,
+            socials=dict(cand.socials),
         )
 
         inp_errors: list[str] = []

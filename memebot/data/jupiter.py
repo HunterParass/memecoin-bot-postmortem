@@ -132,6 +132,7 @@ def token_to_snapshot(d: dict, now: float | None = None) -> MarketSnapshot:
         organic_buyers_1h=s1.get("numOrganicBuyers"),
         net_buyers_1h=s1.get("numNetBuyers"),
         traders_1h=s1.get("numTraders"),
+        traders_24h=s24.get("numTraders"),
         socials=_socials(d),
         sources=["jupiter"],
     )

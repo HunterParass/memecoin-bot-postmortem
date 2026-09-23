@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ..analysis.flow import FlowFeatures
+from ..analysis.scoring import holder_retention, twitter_link_kind
 from ..models import Candidate, MarketSnapshot, SafetyReport, ScoreCard, Stage
 
 NAN = float("nan")
@@ -37,6 +38,8 @@ FEATURE_NAMES: list[str] = [
     # rule-based score components
     "sc_total", "sc_momentum", "sc_volume_accel", "sc_buy_pressure", "sc_organic", "sc_liquidity",
     "sc_distribution", "sc_social", "sc_flow_quality",
+    # added after the Sept 2026 strategy research
+    "tw_profile", "tw_tweet", "tw_community", "holder_retention", "fdv_liq_ratio",
 ]
 
 
@@ -107,6 +110,12 @@ def extract_features(
     f["has_twitter"] = float(bool(socials.get("twitter")))
     f["has_website"] = float(bool(socials.get("website")))
     f["n_socials"] = f["has_telegram"] + f["has_twitter"] + f["has_website"]
+    kind = twitter_link_kind(socials.get("twitter"))
+    f["tw_profile"], f["tw_tweet"], f["tw_community"] = float(kind == "profile"), float(kind == "tweet"), float(kind == "community")
+    if snap is not None:
+        hr = holder_retention(snap)
+        f["holder_retention"] = NAN if hr is None else hr
+        f["fdv_liq_ratio"] = _ratio(snap.fdv_usd or snap.market_cap_usd, snap.liquidity_usd)
 
     if safety is not None:
         c = safety.checks

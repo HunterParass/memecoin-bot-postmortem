@@ -107,10 +107,34 @@ def score_distribution(s: MarketSnapshot, safety: SafetyReport | None) -> float 
     top10 = (safety.checks.get("top10_pct") if safety else None)
     return _avg(
         [
-            (None if top10 is None else clamp(1.0 - float(top10) / 55.0), 0.6),
-            (log_scale(s.holder_count, 50, 20_000), 0.4),
+            (None if top10 is None else clamp(1.0 - float(top10) / 55.0), 0.5),
+            (log_scale(s.holder_count, 50, 20_000), 0.3),
+            (band(holder_retention(s), 0.05, 0.4, 2.0, 3.0), 0.4),
         ]
     )
+
+
+def twitter_link_kind(url: str | None) -> str | None:
+    """Classify an X/Twitter link. A profile link is a real presence. A link to someone
+    else's tweet is "tweet riding": in Sept 2026 data those graduated 1.1% of the time vs
+    9.5% for a profile link and 2.5% for no link at all."""
+    if not url:
+        return None
+    u = url.strip().lower()
+    for prefix in ("https://", "http://", "www.", "mobile."):
+        u = u.removeprefix(prefix)
+    if not (u.startswith("x.com/") or u.startswith("twitter.com/")):
+        return "profile" if u.startswith("@") or ("/" not in u and u) else "other"
+    parts = [p for p in u.split("/", 1)[1].split("?")[0].split("/") if p]
+    if not parts:
+        return "other"
+    if parts[0] == "i" and len(parts) > 1 and parts[1] == "communities":
+        return "community"
+    if "status" in parts:
+        return "tweet"
+    if parts[0] in ("search", "hashtag", "home", "intent", "share"):
+        return "other"
+    return "profile"
 
 
 def score_social(socials: dict[str, str]) -> float:
@@ -118,11 +142,18 @@ def score_social(socials: dict[str, str]) -> float:
     sc = 0.0
     if socials.get("telegram"):
         sc += 0.45
-    if socials.get("twitter"):
-        sc += 0.35
+    kind = twitter_link_kind(socials.get("twitter"))
+    sc += {"profile": 0.35, "community": 0.25, "other": 0.1, "tweet": -0.15, None: 0.0}[kind]
     if socials.get("website"):
         sc += 0.2
     return clamp(sc)
+
+
+def holder_retention(s: MarketSnapshot) -> float | None:
+    """Holders / 24h traders. 5,000 traders but 200 holders = 96% flippers; 3,000 holders = real conviction."""
+    if s.holder_count is None or not s.traders_24h or s.traders_24h < 50:
+        return None
+    return min(2.0, s.holder_count / s.traders_24h)
 
 
 def score_flow_quality(f: FlowFeatures | None) -> float | None:

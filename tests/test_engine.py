@@ -33,7 +33,8 @@ class FakeMarket:
     async def sol_change_24h(self):
         return 0.0
 
-    async def pretrade_check(self, cand, snap):
+    async def pretrade_check(self, cand, snap, size_sol=None):
+        self.last_pretrade_size = size_sol
         return True, ""
 
     async def safety(self, cand, snap, flow):
