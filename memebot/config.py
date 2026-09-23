@@ -207,6 +207,9 @@ class RiskConfig(BaseModel):
     token_reentry_cooldown_minutes: float = 120.0
     reserve_sol: float = 0.05          # always keep for fees
     min_edge_multiple: float = 2.5     # expected move must be >= cost * this
+    # Auto-pause a strategy whose recent trades lose money (profit factor below the floor).
+    strategy_review_trades: int = 25
+    strategy_min_profit_factor: float = 0.8
 
 
 class ExecutionConfig(BaseModel):

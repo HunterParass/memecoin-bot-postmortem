@@ -55,6 +55,8 @@ See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design and
 - **Daily loss limit** (8%): new trades pause until the next UTC day.
 - **Kill switch** (25% drawdown): everything stops until you run `memebot reset-kill-switch`.
 - **Loss-streak cooldown**, token re-entry cooldown, and a permanent blacklist after an emergency exit.
+- **Strategy auto-pause**: a strategy whose last 25 trades have a profit factor below 0.8 stops trading and alerts you.
+- **Honeypot test-sell**: right before every buy, the bot quotes selling the token through Jupiter and skips it if there's no route.
 - **Live trading needs two switches**: `mode: live` in the config *and* `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes` in `.env`.
 
 ---
@@ -124,6 +126,10 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot run [--paper]` | Start the bot |
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
+| `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
+| `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
+| `memebot backtest [--dir data/history]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
+| `memebot resume-strategy <name>` | Un-pause a strategy that was auto-paused for losing money |
 | `memebot wallet new \| show` | Create a trading wallet / show its SOL balance |
 | `memebot reset-kill-switch` | Re-enable trading after the drawdown kill switch fired |
 
@@ -143,6 +149,17 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).
+
+## Backtesting on real data
+
+```bash
+memebot fetch-history --source new_pools --pages 5   # save recent pools + their candles
+memebot fetch-history --refresh                      # a few hours later: extend their history
+memebot backtest                                     # entry rule vs random entries, same exits and costs
+```
+Entries fill at the next candle's open, stops are checked before take-profits inside each candle,
+and gaps fill at the open. If the entry rule doesn't beat random entries, it has no edge. Safety
+filters can't be replayed on candles, so treat this as a test of entries and exits only.
 
 ## About the simulator
 
@@ -166,9 +183,9 @@ memebot/
   risk/                position sizing + circuit breakers, round-trip cost model
   execution/           paper executor, live executor (Jupiter / PumpPortal), wallet signing
   portfolio/           positions, exit rules, SQLite journal
-  backtest/            synthetic market, simulation runner, performance report
+  backtest/            synthetic market, real-candle backtester, simulation runner, performance report
   notify/              Telegram alerts
-tests/                 51 tests with API-shaped fixtures (run: pytest)
+tests/                 70 tests with API-shaped fixtures and fake clients (run: pytest)
 ```
 
 ## Development

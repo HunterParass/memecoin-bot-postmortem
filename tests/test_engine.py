@@ -139,3 +139,26 @@ async def test_simulation_runs_and_is_deterministic():
     assert a.stats.evaluations > 0
     # the risk layer must keep the loss above the kill-switch floor (plus gap slippage)
     assert a.end_equity > a.start_equity * 0.6
+
+
+async def test_losing_strategy_is_auto_paused_and_persisted():
+    eng, market, clock = make_engine()
+    eng.cfg.risk.strategy_review_trades = 5
+    for i in range(5):
+        await eng._review_strategy("momentum", -0.05, clock.now())
+    assert "momentum" in eng.paused_strategies
+    await eng.add_candidate(make_candidate("GOOD"))
+    await eng.evaluate_once()
+    clock.advance(25)
+    await eng.evaluate_once()
+    assert not eng.portfolio.open_positions()  # paused strategy can't open trades
+    eng.persist_state()
+    assert "momentum" in eng.store.kv_get("paused_strategies")
+
+
+async def test_winning_strategy_not_paused():
+    eng, market, clock = make_engine()
+    eng.cfg.risk.strategy_review_trades = 5
+    for pnl in (0.3, -0.05, 0.2, -0.05, -0.05):
+        await eng._review_strategy("migration", pnl, clock.now())
+    assert "migration" not in eng.paused_strategies

@@ -110,6 +110,9 @@ class Engine:
         self.sol_price: float | None = None
         self._stop = asyncio.Event()
         self._curve_enabled = any(s.name == "curve" for s in self.strategies)
+        self.paused_strategies: dict[str, str] = {}
+        self._closed_pnls: dict[str, list[float]] = {}
+        self._summary_day = ""
 
     # ------------------------------------------------------------------ state
     def restore_state(self) -> None:
@@ -125,6 +128,10 @@ class Engine:
             s.kill_reason = rs.get("kill_reason")
             s.halted_until_day = rs.get("halted_until_day")
             s.blacklist = set(rs.get("blacklist", []))
+        self.paused_strategies = self.store.kv_get("paused_strategies") or {}
+        # rebuild closed history for strategy reviews
+        for row in self.store.closed_positions()[-500:]:
+            self._closed_pnls.setdefault(row["strategy"], []).append(row["pnl_sol"] or 0.0)
         for row in self.store.open_positions():
             try:
                 d = json.loads(row["data"])
@@ -156,6 +163,7 @@ class Engine:
                 "blacklist": sorted(s.blacklist),
             },
         )
+        self.store.kv_set("paused_strategies", self.paused_strategies)
 
     # ------------------------------------------------------------- discovery
     async def add_candidate(self, cand: Candidate) -> None:
@@ -340,6 +348,9 @@ class Engine:
         now = self.clock.now()
         sol_price = sig.snapshot.sol_price_usd or self.sol_price
         equity = self.portfolio.equity_sol(sol_price)
+        if sig.strategy in self.paused_strategies:
+            self.stats.skip(f"strategy paused: {sig.strategy}")
+            return None
         max_per = getattr(self.cfg.strategy_config(sig.strategy), "max_positions", None)
         ok, why = self.risk.can_open(sig, self.portfolio, equity, now, max_per)
         if not ok:
@@ -508,6 +519,7 @@ class Engine:
                 await self.notifier.send("halt", msg)
                 self.store.event("halt", msg, ts=now)
             self.regime.record_trade_outcome(pnl > 0)
+            await self._review_strategy(pos.strategy, pnl, now)
             for msg in self.risk.update_equity(self.portfolio.equity_sol(self.sol_price), now):
                 self.store.event("halt", msg, ts=now)
                 await self.notifier.send("halt", msg)
@@ -522,6 +534,25 @@ class Engine:
         else:
             await self.notifier.send("sell", f"{tag}SOLD {fraction:.0%} of {pos.symbol} | {reason}")
         return True
+
+    async def _review_strategy(self, strategy: str, pnl: float, now: float) -> None:
+        """Pause a strategy whose last N trades have a profit factor below the floor."""
+        hist = self._closed_pnls.setdefault(strategy, [])
+        hist.append(pnl)
+        n = self.cfg.risk.strategy_review_trades
+        if len(hist) < n or strategy in self.paused_strategies:
+            return
+        recent = hist[-n:]
+        wins = sum(x for x in recent if x > 0)
+        losses = -sum(x for x in recent if x <= 0)
+        pf = wins / losses if losses > 0 else float("inf")
+        if pf < self.cfg.risk.strategy_min_profit_factor:
+            msg = (f"Strategy '{strategy}' paused: profit factor {pf:.2f} over its last {n} trades "
+                   f"(net {sum(recent):+.3f} SOL). Review with `memebot report`, then remove it from "
+                   f"paused_strategies via `memebot resume-strategy {strategy}`.")
+            self.paused_strategies[strategy] = msg
+            self.store.event("strategy_paused", msg, ts=now)
+            await self.notifier.send("halt", msg)
 
     # ------------------------------------------------------ regime / equity
     async def update_regime_once(self) -> None:
@@ -548,6 +579,10 @@ class Engine:
         self.store.equity(now, equity, self.portfolio.cash_sol, len(self.portfolio.open_positions()),
                           self.regime.state.label)
         self.persist_state()
+        day = self.risk.state.day
+        if self._summary_day and day != self._summary_day:
+            await self.notifier.send("daily", f"Daily summary ({self._summary_day}): " + self.summary_line())
+        self._summary_day = day
         return equity
 
     # ------------------------------------------------------------- live loop

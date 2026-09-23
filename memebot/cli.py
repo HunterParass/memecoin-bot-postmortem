@@ -7,6 +7,8 @@
   memebot fetch-history        download real 1-minute candles (GeckoTerminal) for backtesting
   memebot backtest             replay real candles through entry rules + the bot's exit logic
   memebot report               performance stats from the trade journal
+  memebot status               equity, today's PnL, halts and open positions
+  memebot resume-strategy X    un-pause a strategy that was auto-paused for losing
   memebot wallet new|show      create a fresh trading wallet / show balance
   memebot reset-kill-switch    re-enable trading after the drawdown kill switch fired
 """
@@ -380,6 +382,63 @@ def cmd_wallet(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_status(args: argparse.Namespace) -> int:
+    import json
+    import time
+
+    from .portfolio.store import Store
+    from .risk.manager import utc_day
+
+    cfg = load_config(args.config)
+    if not Path(cfg.storage.db_path).exists():
+        console.print("[yellow]no journal yet; start the bot with memebot run[/]")
+        return 1
+    store = Store(cfg.storage.db_path)
+    eq = store.query("SELECT * FROM equity ORDER BY ts DESC LIMIT 1")
+    rs = store.kv_get("risk_state") or {}
+    paused = store.kv_get("paused_strategies") or {}
+    if eq:
+        e = eq[0]
+        age = time.time() - e["ts"]
+        console.print(f"Equity {e['equity_sol']:.4f} SOL | cash {e['cash_sol']:.4f} | open {e['open_positions']} "
+                      f"| regime {e['regime']} | last update {age / 60:.0f} min ago")
+    today = utc_day(time.time())
+    rows = [r for r in store.closed_positions() if r["closed_at"] and utc_day(r["closed_at"]) == today]
+    pnl = sum(r["pnl_sol"] or 0 for r in rows)
+    console.print(f"Today: {len(rows)} closed trades, PnL {pnl:+.4f} SOL")
+    if rs.get("kill_switch"):
+        console.print(f"[red]KILL SWITCH ON[/]: {rs.get('kill_reason')}")
+    if rs.get("halted_until_day"):
+        console.print(f"[yellow]New entries paused until {rs['halted_until_day']} (daily loss limit)[/]")
+    for name, why in paused.items():
+        console.print(f"[yellow]paused strategy {name}[/]: {why}")
+    t = Table(title="Open positions")
+    for col in ("symbol", "strategy", "entry $", "last $", "gain", "SOL in", "age"):
+        t.add_column(col)
+    for r in store.open_positions():
+        last = json.loads(r["data"]).get("last_price_usd") or r["entry_price_usd"]
+        gain = (last / r["entry_price_usd"] - 1) * 100 if r["entry_price_usd"] else 0
+        t.add_row(r["symbol"], r["strategy"], f"{r['entry_price_usd']:.8g}", f"{last:.8g}", f"{gain:+.1f}%",
+                  f"{r['entry_sol']:.3f}", f"{(time.time() - r['opened_at']) / 60:.0f}m")
+    console.print(t)
+    return 0
+
+
+def cmd_resume_strategy(args: argparse.Namespace) -> int:
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    store = Store(cfg.storage.db_path)
+    paused = store.kv_get("paused_strategies") or {}
+    if paused.pop(args.strategy, None) is None:
+        console.print(f"strategy {args.strategy} is not paused")
+        return 1
+    store.kv_set("paused_strategies", paused)
+    store.event("strategy_resumed", args.strategy)
+    console.print(f"[green]{args.strategy} resumed[/] (restart the bot if it is running)")
+    return 0
+
+
 def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
 
@@ -444,6 +503,10 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--path", default="wallet.keypair.json")
     w.set_defaults(fn=cmd_wallet)
 
+    sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
+    rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
+    rs.add_argument("strategy")
+    rs.set_defaults(fn=cmd_resume_strategy)
     sub.add_parser("reset-kill-switch", help="re-enable trading after a kill switch").set_defaults(fn=cmd_reset_kill_switch)
 
     args = p.parse_args(argv)

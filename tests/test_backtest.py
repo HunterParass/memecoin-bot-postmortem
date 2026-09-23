@@ -79,3 +79,18 @@ def test_cli_refuses_live_without_confirmation(tmp_path, monkeypatch):
     (tmp_path / "config.yaml").write_text("mode: live\nstorage: {log_dir: logs}\n")
     monkeypatch.delenv("MEMEBOT_I_UNDERSTAND_THE_RISKS", raising=False)
     assert main(["run"]) == 2
+
+
+def test_cli_status_and_resume(tmp_path, monkeypatch):
+    from memebot.portfolio.store import Store
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yaml").write_text("storage: {db_path: j.db, log_dir: logs}\n")
+    assert main(["status"]) == 1  # no journal yet
+    st = Store(tmp_path / "j.db")
+    st.equity(1_790_000_000, 5.2, 4.0, 1, "neutral")
+    st.kv_set("paused_strategies", {"momentum": "losing"})
+    st.close()
+    assert main(["status"]) == 0
+    assert main(["resume-strategy", "momentum"]) == 0
+    assert main(["resume-strategy", "momentum"]) == 1

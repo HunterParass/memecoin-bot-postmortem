@@ -29,10 +29,11 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
    curve/graduation model on day 1 instead of waiting weeks.
    IMPORTANCE 8 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
 
-3. Real-data backtester using GeckoTerminal candles
+3. Real-data backtester using GeckoTerminal candles              [ALREADY BUILT]
    Download 1-minute candles for past tokens and replay the strategies + exits
    on them. Much more honest than the synthetic simulator.
-   IMPORTANCE 9 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+   -> Built: `memebot fetch-history` + `memebot backtest` (includes a random-entry baseline).
+   Next step would be replaying the full engine (not just a candle rule) on this data.
 
 4. Dev wallet reputation database
    Track every creator wallet over time: how many tokens launched, how many
@@ -186,10 +187,11 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     edge (quarter-Kelly, capped) instead of a fixed %.
     IMPORTANCE 7 | RISK MED | COST free | EFFORT S | MY CALL: BUILD LATER (needs 100+ trades)
 
-29. Auto-disable losing strategies
-    If a strategy's last 30 trades have profit factor < 0.8, pause it and
-    alert you. Re-enable after a paper-only probation.
-    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+29. Auto-disable losing strategies                               [ALREADY BUILT]
+    If a strategy's last 25 trades have profit factor < 0.8, pause it and
+    alert you. Re-enable with `memebot resume-strategy <name>`.
+    (Possible upgrade: keep paper-trading a paused strategy and auto-resume it
+    if the paper results recover.)
 
 30. Web dashboard (live positions, PnL chart, rejections, kill switch button)
     A local web page instead of reading logs.
@@ -266,7 +268,8 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
 
 ================================================================================
  MY TOP 8 IF YOU WANT A SHORT LIST
-   3 (real-data backtester), 1+2 (our own ML model), 4 (dev reputation),
-   29 (auto-disable losing strategies), 21 (auto-take profits to stables),
-   31 (Telegram commands), 34 (nightly Claude review), 13 (second-wave strategy)
+   1+2 (our own ML model), 4 (dev reputation), 21 (auto-take profits to
+   stables), 31 (Telegram commands), 34 (nightly Claude review),
+   13 (second-wave strategy), 25 (rent reclaim)
+   (3 and 29 were already built in this first session.)
 ================================================================================
