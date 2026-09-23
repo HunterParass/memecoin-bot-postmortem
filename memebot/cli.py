@@ -4,6 +4,8 @@
   memebot check <MINT>         full safety + score report for one token (no trading)
   memebot run                  start the bot (paper mode unless config says live)
   memebot simulate             run the bot on a synthetic market (offline)
+  memebot fetch-history        download real 1-minute candles (GeckoTerminal) for backtesting
+  memebot backtest             replay real candles through entry rules + the bot's exit logic
   memebot report               performance stats from the trade journal
   memebot wallet new|show      create a fresh trading wallet / show balance
   memebot reset-kill-switch    re-enable trading after the drawdown kill switch fired
@@ -240,6 +242,77 @@ def cmd_simulate(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _fetch_history(cfg: Config, source: str, pages: int, out: Path, refresh: bool, min_age_h: float) -> int:
+    import time
+
+    from .backtest.candles import PoolHistory
+    from .data.geckoterminal import GeckoTerminal
+
+    out.mkdir(parents=True, exist_ok=True)
+    gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.3, timeout_s=cfg.api.timeout_s)
+    saved = 0
+    try:
+        targets: list[tuple[str, str, str | None, float | None, float | None]] = []
+        if refresh:
+            for f in sorted(out.glob("*.json")):
+                ph = PoolHistory.load(f)
+                targets.append((ph.pool, ph.name, ph.base_mint, ph.created_at, ph.liquidity_usd))
+        else:
+            fetch = gt.new_pools if source == "new_pools" else gt.trending_pools
+            for page in range(1, pages + 1):
+                for pool in await fetch(page):
+                    targets.append((pool.address, pool.name, pool.base_mint, pool.created_at, pool.reserve_usd))
+        now = time.time()
+        for addr, name, mint, created, liq in targets:
+            if created and now - created < min_age_h * 3600:
+                continue
+            before = int(min(now, (created or now) + 1000 * 60)) if created else int(now)
+            try:
+                candles = await gt.ohlcv(addr, "minute", 1, before=before, limit=1000)
+            except Exception as exc:
+                console.print(f"[yellow]skip {name}: {exc}[/]")
+                continue
+            if len(candles) < 30:
+                continue
+            PoolHistory(addr, name, mint, created, liq, candles).save(out / f"{addr}.json")
+            saved += 1
+            console.print(f"saved {name[:30]:30s} {len(candles):5d} candles")
+    finally:
+        await gt.close()
+    console.print(f"[green]{saved} pools saved to {out}[/]" + (
+        "" if refresh else "  (run again later with --refresh to extend young pools' history)"))
+    return 0
+
+
+def cmd_fetch_history(args: argparse.Namespace) -> int:
+    cfg = load_config(args.config)
+    return asyncio.run(_fetch_history(cfg, args.source, args.pages, Path(args.out), args.refresh, args.min_age_hours))
+
+
+def cmd_backtest(args: argparse.Namespace) -> int:
+    from .backtest.candles import CandleRule, backtest_pools, load_dir
+
+    cfg = load_config(args.config)
+    pools = load_dir(args.dir)
+    if not pools:
+        console.print(f"[yellow]no pool histories in {args.dir}; run memebot fetch-history first[/]")
+        return 1
+    rule = CandleRule(min_change_short_pct=args.min_change_5m, min_volume_accel=args.min_volume_accel,
+                      confirmations=args.confirmations)
+    res = backtest_pools(pools, cfg, rule, size_sol=args.size, strategy=args.strategy)
+    console.rule(f"Entry rule on {len(pools)} real pools ({args.strategy} exits)")
+    for line in res.rule.lines():
+        console.print(line)
+    console.rule("Random-entry baseline (same exits and costs)")
+    for line in res.baseline.lines():
+        console.print(line)
+    edge = res.rule.total_pnl_sol / max(1, res.rule.trades) - res.baseline.total_pnl_sol / max(1, res.baseline.trades)
+    verdict = "[green]beats[/]" if edge > 0 else "[red]does NOT beat[/]"
+    console.print(f"Entry rule {verdict} random entries by {edge:+.4f} SOL per trade.")
+    console.print("[dim]Safety filters can't be replayed on candles; see the limitations in backtest/candles.py.[/]")
+    return 0
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     from .backtest.report import build_report, trades_from_rows
     from .portfolio.store import Store
@@ -339,6 +412,23 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--runs", type=int, default=1)
     s.add_argument("--db", default=None, help="write the simulated journal to this sqlite file")
     s.set_defaults(fn=cmd_simulate)
+
+    fh = sub.add_parser("fetch-history", help="download real candles for backtesting (GeckoTerminal)")
+    fh.add_argument("--source", choices=["new_pools", "trending_pools"], default="new_pools")
+    fh.add_argument("--pages", type=int, default=3)
+    fh.add_argument("--out", default="data/history")
+    fh.add_argument("--refresh", action="store_true", help="re-download candles for pools already saved")
+    fh.add_argument("--min-age-hours", type=float, default=0.0)
+    fh.set_defaults(fn=cmd_fetch_history)
+
+    bt = sub.add_parser("backtest", help="replay real candles through entry rules + exits")
+    bt.add_argument("--dir", default="data/history")
+    bt.add_argument("--size", type=float, default=0.25)
+    bt.add_argument("--strategy", default="migration", help="whose exit settings to use")
+    bt.add_argument("--min-change-5m", type=float, default=3.0)
+    bt.add_argument("--min-volume-accel", type=float, default=1.5)
+    bt.add_argument("--confirmations", type=int, default=2)
+    bt.set_defaults(fn=cmd_backtest)
 
     rp = sub.add_parser("report", help="performance stats from the journal")
     rp.add_argument("--db", default=None)
