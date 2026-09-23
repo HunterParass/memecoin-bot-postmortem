@@ -1,0 +1,272 @@
+================================================================================
+ MEMEBOT IDEAS: riskier and more innovative additions for you to accept or trash
+================================================================================
+
+How to read the ratings:
+  IMPORTANCE  1-10   how much I think it would improve results or safety
+  RISK        LOW / MED / HIGH / EXTREME   (money risk and/or technical risk)
+  COST        rough extra monthly spend (APIs, servers), or "free"
+  EFFORT      S (hours) / M (a day or two) / L (a week+)
+  MY CALL     BUILD NEXT / BUILD LATER / MAYBE / SKIP
+
+Reply with the numbers you want built (e.g. "build 1, 2, 5, 12; trash 30-33").
+Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
+
+--------------------------------------------------------------------------------
+ A. SIGNALS & DATA (finding better trades)
+--------------------------------------------------------------------------------
+
+1. Train our own rug/pump prediction model (XGBoost) on the bot's own journal
+   After a few weeks of paper trading, every token the bot saw is saved with
+   what happened next. Train a model on that (like the "Catching the Rug" paper,
+   which predicted rugs from the first 5 minutes with AUC-PR ~0.8) and use it as
+   an extra score component.
+   IMPORTANCE 9 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+   (needs ~2-4 weeks of paper-trading data first; the hooks are already in place)
+
+2. Backfill training data from the RED-PUMP-2026 dataset (860k launches, Zenodo)
+   Free public dataset of pump.fun launches with outcomes. Lets us train the
+   curve/graduation model on day 1 instead of waiting weeks.
+   IMPORTANCE 8 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+3. Real-data backtester using GeckoTerminal candles
+   Download 1-minute candles for past tokens and replay the strategies + exits
+   on them. Much more honest than the synthetic simulator.
+   IMPORTANCE 9 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+4. Dev wallet reputation database
+   Track every creator wallet over time: how many tokens launched, how many
+   rugged, how many graduated. A dev whose last 5 tokens rugged is never traded;
+   a dev with a graduated token gets a bonus. Also trace who FUNDED the dev
+   wallet (serial ruggers fund fresh wallets from the same source).
+   IMPORTANCE 9 | RISK LOW | COST free-ish (RPC calls) | EFFORT M | MY CALL: BUILD NEXT
+
+5. Bundle / cluster detection via funding-source graph
+   Many "different" early buyers are funded by the same wallet minutes before
+   launch. Trace the SOL funding of the first 20-50 buyers; if most share a
+   funder, it's a bundled launch (fake distribution). This is what Bubblemaps
+   shows visually.
+   IMPORTANCE 8 | RISK LOW | COST RPC credits (Helius paid plan helps) | EFFORT L | MY CALL: BUILD LATER
+
+6. Smart-wallet discovery engine (build our own "smart money" list)
+   Instead of copying famous KOL wallets (which are front-run and manipulated,
+   per the 2026 research), automatically find wallets that are consistently
+   early AND profitable across many tokens, while excluding bundlers/snipers
+   and wallets that dump on their followers. Feed them into copytrade.
+   IMPORTANCE 7 | RISK MED | COST RPC credits | EFFORT L | MY CALL: BUILD LATER
+
+7. X/Twitter narrative and mention velocity
+   Track how fast a ticker/contract address is being mentioned, by how many
+   distinct accounts, and whether big accounts are involved. Use third-party
+   X data resellers (~$0.05-0.20 per 1k tweets) instead of the official API.
+   IMPORTANCE 7 | RISK MED (bots fake mentions too) | COST $10-50/mo | EFFORT M | MY CALL: MAYBE
+
+8. AI narrative classifier (use Claude to read the token)
+   Feed name, ticker, description, image and socials to an LLM: "Is this riding
+   a hot narrative right now? Is it a copycat? Low-effort spam?" Returns a score
+   plus tags. The 2026 copy-trading paper used a multi-agent LLM setup for exactly this.
+   IMPORTANCE 6 | RISK LOW | COST ~$5-30/mo in API calls | EFFORT M | MY CALL: MAYBE
+
+9. Telegram/Discord alpha-group listener
+   Read public call channels and treat a call as a candidate. Measure each
+   channel's historical hit rate automatically and only follow the good ones.
+   Callers often dump on followers, so this needs strict filters.
+   IMPORTANCE 5 | RISK HIGH | COST free | EFFORT M | MY CALL: MAYBE
+
+10. Copycat / ticker-collision detector
+    When a token pumps, dozens of copies with the same name/ticker launch.
+    Detect them and never buy a copy, and detect "first of its name" tokens.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+11. Liquidity-pool event monitor (real-time via Helius/Yellowstone gRPC)
+    React within seconds to large LP removals or big dev transfers instead of
+    waiting for the next price poll. Faster emergency exits.
+    IMPORTANCE 7 | RISK LOW | COST $49-499/mo (gRPC tiers) | EFFORT M | MY CALL: BUILD LATER
+
+12. DexScreener boost / paid-promo tracker
+    Projects that pay for DexScreener boosts often pump shortly after, but many
+    are paid pump-and-dumps. Track boost → outcome in the journal and learn
+    whether it's a buy or avoid signal.
+    IMPORTANCE 5 | RISK MED | COST free | EFFORT S | MY CALL: BUILD LATER
+
+--------------------------------------------------------------------------------
+ B. STRATEGIES (new ways to make money, most are riskier)
+--------------------------------------------------------------------------------
+
+13. "Second-wave" strategy
+    Many real runners dump 50-80% after the first pump, then recover when
+    holders consolidate. Buy the first higher-low after a deep pullback on
+    tokens that kept organic volume. Research suggests this is safer than
+    buying the first pump.
+    IMPORTANCE 7 | RISK MED | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+14. Graduation-front-run strategy (buy at 85-95% bonding curve)
+    Buy right before graduation to catch the "graduation pump". Price data
+    shows many tokens pop on migration and then dump, so it needs a fast exit.
+    IMPORTANCE 6 | RISK HIGH | COST 0.01 SOL/10k events | EFFORT S | MY CALL: MAYBE
+    (the existing curve strategy can do this by setting min_progress 0.85)
+
+15. Block-0 sniping (buy in the same block as launch)
+    Mostly won by insiders, bundlers and co-located bots with staked
+    connections. A home Python bot will lose this race and become exit liquidity.
+    IMPORTANCE 2 | RISK EXTREME | COST $500+/mo infra | EFFORT L | MY CALL: SKIP
+
+16. Mean-reversion scalps on established memes (BONK, WIF, POPCAT-class)
+    Buy sharp intraday dips on the top 20 memecoins, which have real liquidity
+    and no rug risk. Smaller gains per trade, but much lower risk and lower
+    costs (0.1% Jupiter fee instead of 0.5%).
+    IMPORTANCE 7 | RISK MED | COST free | EFFORT M | MY CALL: BUILD LATER
+
+17. Cross-venue arbitrage (PumpSwap vs Raydium vs Meteora pools of the same token)
+    Buy where it's cheap, sell where it's expensive, atomically in one
+    transaction. Real edge exists but it's contested by professional searchers.
+    IMPORTANCE 4 | RISK MED | COST infra | EFFORT L | MY CALL: SKIP (for now)
+
+18. Launchpad rotation: follow where the volume is
+    In 2026 activity moved from pump.fun to LetsBonk, then StonkFun, then
+    Pons (Robinhood Chain) within weeks. Auto-detect which launchpad is hot
+    and shift discovery there (bonk.fun/LaunchLab adapters).
+    IMPORTANCE 6 | RISK MED | COST free | EFFORT M per venue | MY CALL: BUILD LATER
+
+19. Holder-rewards-coin strategy
+    pump.fun's new "holder rewards" coins pay creator fees to holders. Some
+    may keep holders longer (less dumping). Track them as a separate class
+    and see whether they perform better.
+    IMPORTANCE 4 | RISK MED | COST free | EFFORT S | MY CALL: MAYBE
+
+20. Hedge with SOL perps during bad regimes
+    When the regime detector says "cold", short a little SOL (e.g. on
+    Hyperliquid/Drift) to offset the memecoin book's correlation with SOL.
+    IMPORTANCE 4 | RISK HIGH (leverage) | COST free | EFFORT L | MY CALL: SKIP for a beginner
+
+21. Auto-compound profits to stables
+    Automatically move a % of every profitable exit into USDC so gains
+    aren't given back. Pros use roughly 50% stables / 30% SOL / 20% redeploy.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+--------------------------------------------------------------------------------
+ C. EXECUTION & INFRASTRUCTURE (faster, cheaper, more reliable)
+--------------------------------------------------------------------------------
+
+22. Paid Helius plan + Jito bundles with dynamic tips from the tip-floor API
+    Faster landing and fewer failed sells in busy markets. Tips are sized from
+    the live 50th/75th percentile instead of a fixed number.
+    IMPORTANCE 7 | RISK LOW | COST $49+/mo | EFFORT M | MY CALL: BUILD LATER (once profitable)
+
+23. Direct pump.fun program integration (no PumpPortal fee)
+    Build buy/sell instructions ourselves (buy_v2/sell_v2) instead of paying
+    PumpPortal's 0.5%. Saves ~1% per round trip on curve trades.
+    IMPORTANCE 6 | RISK MED (on-chain code must be exact) | COST free | EFFORT L | MY CALL: BUILD LATER
+
+24. Jupiter "Router" path (/build) for 0% Jupiter fee on new tokens
+    The Meta-Aggregator charges 0.5% on tokens < 24h old; the Router path
+    charges nothing but we'd handle landing ourselves.
+    IMPORTANCE 6 | RISK MED | COST free | EFFORT M | MY CALL: BUILD LATER
+
+25. Rent reclaim / dust sweeper
+    Close empty token accounts after selling to get back ~0.002 SOL each.
+    Over hundreds of trades this adds up.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+26. Run on a cheap VPS near Solana validators (e.g. Frankfurt/NY)
+    Lower latency than a home connection, runs 24/7.
+    IMPORTANCE 6 | RISK LOW | COST $5-20/mo | EFFORT S | MY CALL: BUILD LATER (I can write the setup guide)
+
+27. Multi-wallet rotation
+    Spread trades over several wallets so copy-traders can't follow and
+    front-run ours.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT M | MY CALL: SKIP until we're big enough to be copied
+
+--------------------------------------------------------------------------------
+ D. RISK & MONEY MANAGEMENT
+--------------------------------------------------------------------------------
+
+28. Kelly-criterion sizing from measured win rate / payoff per strategy
+    Once the journal has enough trades, size each strategy by its actual
+    edge (quarter-Kelly, capped) instead of a fixed %.
+    IMPORTANCE 7 | RISK MED | COST free | EFFORT S | MY CALL: BUILD LATER (needs 100+ trades)
+
+29. Auto-disable losing strategies
+    If a strategy's last 30 trades have profit factor < 0.8, pause it and
+    alert you. Re-enable after a paper-only probation.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+30. Web dashboard (live positions, PnL chart, rejections, kill switch button)
+    A local web page instead of reading logs.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD LATER
+
+31. Telegram command bot (/status, /pause, /sellall, /report from your phone)
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+32. Profit sweep to a cold wallet
+    Automatically send profits above a threshold to a separate wallet the bot
+    can't touch. Limits damage if the bot's key ever leaks.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+--------------------------------------------------------------------------------
+ E. AI / "WILD" IDEAS
+--------------------------------------------------------------------------------
+
+33. Claude as a trade reviewer ("second opinion" before each buy)
+    Before any live buy above a size threshold, send the full token report to
+    Claude and ask for a veto. Slower (seconds), so only for bigger positions.
+    IMPORTANCE 5 | RISK LOW | COST ~$10-40/mo | EFFORT S | MY CALL: MAYBE
+
+34. Nightly self-review report written by Claude
+    Every night, Claude reads the journal and writes: what worked, what lost
+    money, which filters blocked winners, suggested config changes. You
+    approve changes; nothing changes automatically.
+    IMPORTANCE 7 | RISK LOW | COST ~$5/mo | EFFORT S | MY CALL: BUILD NEXT
+
+35. Reinforcement-learning exit policy
+    Let an RL agent learn when to sell from historical price paths instead of
+    fixed take-profit/trailing rules. Powerful in theory, easy to overfit in
+    practice.
+    IMPORTANCE 4 | RISK HIGH | COST free | EFFORT L | MY CALL: MAYBE (much later)
+
+36. Image-based meme quality scoring
+    Use a vision model to rate the token's image (original art vs stolen/low
+    effort). Low-effort tokens rarely go anywhere.
+    IMPORTANCE 3 | RISK LOW | COST small | EFFORT M | MY CALL: MAYBE
+
+37. Robinhood Chain / Pons support (EVM)
+    Pons was doing more volume than pump.fun in early Sept 2026. Supporting it
+    means a whole EVM stack (different wallets, RPC, DEX) but opens a newer,
+    less competitive venue.
+    IMPORTANCE 6 | RISK HIGH (new chain, new scams) | COST free | EFFORT L | MY CALL: MAYBE
+
+38. BNB Chain (four.meme) and Base (Zora/Clanker) support
+    Same idea as above for other chains with memecoin launchpads.
+    IMPORTANCE 4 | RISK HIGH | COST free | EFFORT L | MY CALL: SKIP for now (focus wins)
+
+--------------------------------------------------------------------------------
+ F. IDEAS I RECOMMEND NEVER BUILDING (included so you know why)
+--------------------------------------------------------------------------------
+
+39. Launching our own tokens and bundle-buying them / volume bots / "bump" bots
+    This is market manipulation, the same thing the bot is designed to avoid
+    being a victim of. Legal risk (fraud / market manipulation), reputational
+    risk, and it harms real people.  MY CALL: NEVER
+
+40. Shill/comment bots, fake social accounts, paid fake engagement
+    Same problem: deceptive, against platform rules, legally risky.  MY CALL: NEVER
+
+41. Sandwich / front-running other users' swaps
+    Extracting value from other traders' transactions. Heavily contested by
+    pros, ethically bad, and increasingly penalised by validators.  MY CALL: NEVER
+
+42. Removing the safety filters "to catch more pumps"
+    The filters exist because one rug can erase ten winners. Loosen individual
+    thresholds after the journal proves they block winners. Never disable them.
+    MY CALL: NEVER (tune, don't remove)
+
+43. Leverage / borrowing to trade memecoins
+    Memecoins already move ±50% in minutes. Leverage turns a normal drawdown
+    into a wiped account.  MY CALL: NEVER for this bot
+
+================================================================================
+ MY TOP 8 IF YOU WANT A SHORT LIST
+   3 (real-data backtester), 1+2 (our own ML model), 4 (dev reputation),
+   29 (auto-disable losing strategies), 21 (auto-take profits to stables),
+   31 (Telegram commands), 34 (nightly Claude review), 13 (second-wave strategy)
+================================================================================
