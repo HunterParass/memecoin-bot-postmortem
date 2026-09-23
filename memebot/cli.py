@@ -8,6 +8,9 @@
   memebot backtest             replay real candles through entry rules + the bot's exit logic
   memebot report               performance stats from the trade journal
   memebot status               equity, today's PnL, halts and open positions
+  memebot train                train rug/pump models on the bot's own labeled journal
+  memebot import-redpump       train the launch graduation model on the RED-PUMP-2026 dataset
+  memebot review               Claude reviews recent trading and proposes config changes
   memebot resume-strategy X    un-pause a strategy that was auto-paused for losing
   memebot wallet new|show      create a fresh trading wallet / show balance
   memebot reset-kill-switch    re-enable trading after the drawdown kill switch fired
@@ -33,8 +36,9 @@ log = logging.getLogger("memebot")
 
 
 # ---------------------------------------------------------------- builders
-def build_live_components(cfg: Config, secrets: Secrets):
+def build_live_components(cfg: Config, secrets: Secrets, store=None):
     from .analysis.flow import CreatorRegistry
+    from .analysis.reputation import ReputationDB
     from .analysis.safety import SafetyInspector
     from .data.dexscreener import DexScreener
     from .data.jupiter import Jupiter
@@ -49,8 +53,10 @@ def build_live_components(cfg: Config, secrets: Secrets):
     rug = RugCheck(a.rugcheck_base_url, a.rugcheck_rps, api_key=secrets.rugcheck_api_key, timeout_s=a.timeout_s) \
         if cfg.safety.use_rugcheck else None
     creators = CreatorRegistry()
-    inspector = SafetyInspector(cfg.safety, rpc, jup, rug, creators)
+    reputation = ReputationDB(store, rpc) if (store is not None and cfg.reputation.enabled) else None
+    inspector = SafetyInspector(cfg.safety, rpc, jup, rug, creators, reputation, cfg.reputation)
     market = LiveMarketData(dex, jup, inspector)
+    market.reputation = reputation
     clients = [c for c in (dex, jup, rpc, rug) if c is not None]
     return market, dex, jup, rpc, creators, clients
 
@@ -153,7 +159,8 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     from .notify.telegram import Notifier, TelegramNotifier
     from .portfolio.store import Store
 
-    market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets)
+    store = Store(cfg.storage.db_path)
+    market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets, store)
     d = cfg.discovery
     stream = None
     if d.pumpportal_new_tokens or d.pumpportal_migrations or cfg.strategies.copytrade.enabled:
@@ -184,9 +191,40 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     notifier = Notifier(cfg.notify.notify_on)
     if cfg.notify.telegram_enabled and secrets.telegram_bot_token and secrets.telegram_chat_id:
         notifier = TelegramNotifier(secrets.telegram_bot_token, secrets.telegram_chat_id, cfg.notify.notify_on)
-    store = Store(cfg.storage.db_path)
+    ml = None
+    if cfg.ml.enabled:
+        from .ml.model import MLScorer, sklearn_available
+
+        if sklearn_available():
+            ml = MLScorer(cfg.ml.model_dir)
+            if ml.models:
+                console.print(f"ML models active: {', '.join(sorted(ml.models))}")
+        else:
+            console.print('[dim]ML disabled (scikit-learn not installed: pip install -e ".[ml]")[/]')
+    metadata = None
+    if cfg.strategies.curve.enabled and cfg.ml.fetch_launch_metadata:
+        from .data.metadata import MetadataFetcher
+
+        metadata = MetadataFetcher()
     engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
-                    wallet_balance=wallet_balance, creators=creators)
+                    wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
+                    metadata=metadata)
+    if cfg.review.enabled:
+        from .review import run_review
+
+        async def review_hook() -> None:
+            res = await run_review(store, cfg)
+            log.info("daily review: %s", res.path if res.ok else res.error)
+            await notifier.send("daily", res.telegram_text())
+
+        engine.review_hook = review_hook
+    commander = None
+    if cfg.notify.telegram_enabled and cfg.notify.telegram_commands and secrets.telegram_bot_token \
+            and secrets.telegram_chat_id:
+        from .notify.telegram_bot import TelegramCommander
+
+        commander = TelegramCommander(secrets.telegram_bot_token, secrets.telegram_chat_id, engine)
+        engine.extra_runners.append(commander.run)
 
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -200,7 +238,13 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         console.print(engine.summary_line())
         for c in clients:
             await c.close()
+        if commander is not None:
+            await commander.close()
+        if metadata is not None:
+            await metadata.close()
         await notifier.close()
+        if market.reputation is not None:
+            market.reputation.flush()
         store.close()
     return 0
 
@@ -227,9 +271,15 @@ def cmd_simulate(args: argparse.Namespace) -> int:
     logging.basicConfig(level="WARNING")
     cfg = load_config(args.config)
     seeds = list(range(args.seed, args.seed + args.runs))
+    ml = None
+    if args.models:
+        from .ml.model import MLScorer
+
+        ml = MLScorer(args.models)
+        console.print(f"using ML models: {', '.join(sorted(ml.models)) or 'none passed their gate'}")
     total_ret = []
     for seed in seeds:
-        res = asyncio.run(run_simulation(cfg, hours=args.hours, seed=seed, db_path=args.db or ":memory:"))
+        res = asyncio.run(run_simulation(cfg, hours=args.hours, seed=seed, db_path=args.db or ":memory:", ml=ml))
         ret = (res.end_equity / res.start_equity - 1) * 100
         total_ret.append(ret)
         console.rule(f"seed {seed}: {res.start_equity:.2f} -> {res.end_equity:.2f} SOL ({ret:+.1f}%)")
@@ -317,6 +367,86 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     verdict = "[green]beats[/]" if edge > 0 else "[red]does NOT beat[/]"
     console.print(f"Entry rule {verdict} random entries by {edge:+.4f} SOL per trade.")
     console.print("[dim]Safety filters can't be replayed on candles; see the limitations in backtest/candles.py.[/]")
+    return 0
+
+
+def cmd_train(args: argparse.Namespace) -> int:
+    from .ml.model import lift_note, load_observation_dataset, save_model, sklearn_available, train_classifier
+    from .portfolio.store import Store
+
+    if not sklearn_available():
+        console.print('[red]scikit-learn is not installed.[/] Run: pip install -e ".[ml]"')
+        return 1
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path}; paper trade first to collect labeled data[/]")
+        return 1
+    store = Store(path)
+    labels = ["rug", "pump"] if args.label == "all" else [args.label]
+    for label in labels:
+        X, y, ts, names = load_observation_dataset(store, label)
+        model, res = train_classifier(X, y, ts, names, label, min_samples=args.min_samples or cfg.ml.min_samples,
+                                      min_auc=cfg.ml.min_auc)
+        console.rule(f"{label} model")
+        for line in res.lines():
+            console.print(line)
+        console.print(lift_note(res))
+        if model is not None:
+            p = save_model(model, res, cfg.ml.model_dir)
+            console.print(f"saved {p}" + ("" if res.passed_gate else " (inactive: failed the quality gate)"))
+    console.print("[dim]Restart the bot to load new models.[/]")
+    return 0
+
+
+def cmd_import_redpump(args: argparse.Namespace) -> int:
+    from .ml.graduation import build_dataset, detect_fields, iter_jsonl, load_redpump
+    from .ml.model import lift_note, save_model, sklearn_available, train_classifier
+
+    if not sklearn_available():
+        console.print('[red]scikit-learn is not installed.[/] Run: pip install -e ".[ml]"')
+        return 1
+    cfg = load_config(args.config)
+    field_map = dict(kv.split("=", 1) for kv in (args.map or []))
+    recs, outcomes = load_redpump(args.launches, args.outcomes, field_map, limit=args.limit)
+    have_mint = sum(1 for r in recs if r.get("mint"))
+    have_ts = sum(1 for r in recs if r.get("ts"))
+    labeled = sum(1 for r in recs if (outcomes or {}).get(r.get("mint")) is not None or r.get("graduated") is not None)
+    console.print(f"read {len(recs)} launches: {have_mint} with mint, {have_ts} with time, {labeled} with an outcome")
+    if not labeled or not have_ts:
+        fields = detect_fields(iter_jsonl(args.launches))
+        console.print("[red]Could not find the fields I need.[/] Fields in the file: " + ", ".join(fields))
+        console.print("Map them with e.g. --map ts=launch_time --map graduated=terminal_label --map creator=deployer")
+        return 1
+    X, y, ts, names = build_dataset(recs, outcomes)
+    model, res = train_classifier(X, y, ts, names, "graduation", min_samples=1000, min_test_positives=20,
+                                  min_auc=cfg.ml.min_auc)
+    for line in res.lines():
+        console.print(line)
+    console.print(lift_note(res))
+    if model is not None:
+        console.print(f"saved {save_model(model, res, cfg.ml.model_dir)}")
+    return 0
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    from .portfolio.store import Store
+    from .review import run_review
+
+    cfg = load_config(args.config)
+    cfg.review.lookback_hours = args.hours
+    if not Path(cfg.storage.db_path).exists():
+        console.print("[yellow]no journal yet[/]")
+        return 1
+    store = Store(cfg.storage.db_path)
+    res = asyncio.run(run_review(store, cfg, dry_run=args.dry_run))
+    if not res.ok:
+        console.print(f"[red]{res.error}[/]")
+        return 1
+    if args.dry_run:
+        console.print(f"Context that would be sent to Claude: {res.path}")
+    else:
+        console.print(res.telegram_text())
     return 0
 
 
@@ -412,6 +542,15 @@ def cmd_status(args: argparse.Namespace) -> int:
         console.print(f"[yellow]New entries paused until {rs['halted_until_day']} (daily loss limit)[/]")
     for name, why in paused.items():
         console.print(f"[yellow]paused strategy {name}[/]: {why}")
+    vault = store.kv_get("vault_state")
+    if vault and (vault.get("sweeps") or vault.get("pending_sol")):
+        console.print(f"Profit vault: ${vault['stable_usd']:,.2f} USDC banked, {vault['pending_sol']:.3f} SOL pending")
+    obs = store.query("SELECT COUNT(*) n, SUM(done) d FROM observations")[0]
+    if obs["n"]:
+        console.print(f"ML training data: {obs['d'] or 0} labeled of {obs['n']} observed tokens "
+                      "(`memebot train` once you have 300+)")
+    if store.kv_get("manual_pause"):
+        console.print("[yellow]Manually paused (Telegram /resume to continue)[/]")
     t = Table(title="Open positions")
     for col in ("symbol", "strategy", "entry $", "last $", "gain", "SOL in", "age"):
         t.add_column(col)
@@ -475,6 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--seed", type=int, default=7)
     s.add_argument("--runs", type=int, default=1)
     s.add_argument("--db", default=None, help="write the simulated journal to this sqlite file")
+    s.add_argument("--models", default=None, help="directory of trained models to use (see memebot train)")
     s.set_defaults(fn=cmd_simulate)
 
     fh = sub.add_parser("fetch-history", help="download real candles for backtesting (GeckoTerminal)")
@@ -493,6 +633,24 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--min-volume-accel", type=float, default=1.5)
     bt.add_argument("--confirmations", type=int, default=2)
     bt.set_defaults(fn=cmd_backtest)
+
+    tr = sub.add_parser("train", help="train the rug/pump models on the bot's own labeled journal")
+    tr.add_argument("--label", choices=["rug", "pump", "all"], default="all")
+    tr.add_argument("--db", default=None)
+    tr.add_argument("--min-samples", type=int, default=None)
+    tr.set_defaults(fn=cmd_train)
+
+    ir = sub.add_parser("import-redpump", help="train the launch graduation model on the RED-PUMP-2026 dataset")
+    ir.add_argument("--launches", required=True, help="launches.jsonl(.gz) from the Zenodo deposit")
+    ir.add_argument("--outcomes", default=None, help="outcomes.csv(.gz) if outcomes are in a separate file")
+    ir.add_argument("--map", action="append", help="field mapping, e.g. --map ts=launch_time")
+    ir.add_argument("--limit", type=int, default=None)
+    ir.set_defaults(fn=cmd_import_redpump)
+
+    rv = sub.add_parser("review", help="ask Claude to review recent trading (writes reports/review-DATE.md)")
+    rv.add_argument("--hours", type=float, default=24.0)
+    rv.add_argument("--dry-run", action="store_true", help="save the context that would be sent, don't call the API")
+    rv.set_defaults(fn=cmd_review)
 
     rp = sub.add_parser("report", help="performance stats from the journal")
     rp.add_argument("--db", default=None)

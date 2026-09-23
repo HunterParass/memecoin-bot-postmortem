@@ -13,8 +13,15 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
 from .analysis.flow import CreatorRegistry, EarlyBuyerRegistry, TradeTape, compute_flow
+from .analysis.outcomes import Obs, OutcomeTracker
 from .analysis.regime import RegimeDetector
+from .analysis.reputation import ReputationDB
 from .analysis.scoring import score_token
+from .data.metadata import MetadataFetcher
+from .ml.features import extract_features
+from .ml.graduation import graduation_features
+from .ml.model import MLScorer
+from .portfolio.vault import ProfitVault
 from .config import Config
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
@@ -84,6 +91,9 @@ class Engine:
         discovery_pollers: list[Callable[[], Awaitable[list[Candidate]]]] | None = None,
         wallet_balance: Callable[[], Awaitable[float]] | None = None,
         creators: CreatorRegistry | None = None,
+        reputation: ReputationDB | None = None,
+        ml: MLScorer | None = None,
+        metadata: MetadataFetcher | None = None,
     ) -> None:
         self.cfg = cfg
         self.market = market
@@ -113,6 +123,17 @@ class Engine:
         self.paused_strategies: dict[str, str] = {}
         self._closed_pnls: dict[str, list[float]] = {}
         self._summary_day = ""
+        self.manual_pause = False
+        self.reputation = reputation
+        self.ml = ml
+        self.metadata = metadata
+        self.outcomes = OutcomeTracker(store, on_labeled=self._on_labeled) if cfg.ml.record_observations else None
+        self.vault = ProfitVault(cfg.profit_sweep, store)
+        self.start_equity: float | None = None
+        self._bg_tasks: set[asyncio.Task] = set()
+        self.review_hook: Callable[[], Awaitable[Any]] | None = None
+        self.extra_runners: list[Callable[[], Awaitable[Any]]] = []
+        self._last_review_day = ""
 
     # ------------------------------------------------------------------ state
     def restore_state(self) -> None:
@@ -129,6 +150,9 @@ class Engine:
             s.halted_until_day = rs.get("halted_until_day")
             s.blacklist = set(rs.get("blacklist", []))
         self.paused_strategies = self.store.kv_get("paused_strategies") or {}
+        self.manual_pause = bool(self.store.kv_get("manual_pause"))
+        self.start_equity = self.store.kv_get("start_equity")
+        self._last_review_day = self.store.kv_get("last_review_day") or ""
         # rebuild closed history for strategy reviews
         for row in self.store.closed_positions()[-500:]:
             self._closed_pnls.setdefault(row["strategy"], []).append(row["pnl_sol"] or 0.0)
@@ -164,6 +188,9 @@ class Engine:
             },
         )
         self.store.kv_set("paused_strategies", self.paused_strategies)
+        self.store.kv_set("manual_pause", self.manual_pause)
+        if self.start_equity is not None:
+            self.store.kv_set("start_equity", self.start_equity)
 
     # ------------------------------------------------------------- discovery
     async def add_candidate(self, cand: Candidate) -> None:
@@ -199,10 +226,14 @@ class Engine:
         if isinstance(ev, PumpCreate):
             self.creators.record_launch(ev.creator, ev.ts)
             self.regime.record_launch(ev.ts)
+            if self.reputation is not None:
+                self.reputation.record_launch(ev.mint, ev.creator, ev.ts, ev.symbol)
             if self._curve_enabled:
-                await self.add_candidate(candidate_from_create(ev))
+                self._spawn(self._consider_launch(ev))
         elif isinstance(ev, PumpMigration):
             self.regime.record_migration(ev.ts)
+            if self.reputation is not None:
+                self.reputation.record_graduation(ev.mint, ev.ts)
             if self.cfg.discovery.pumpportal_migrations:
                 await self.add_candidate(candidate_from_migration(ev))
         elif isinstance(ev, PumpTrade):
@@ -215,6 +246,44 @@ class Engine:
                 if ev.mint not in self.watchlist:
                     await self.add_candidate(Candidate(mint=ev.mint, source="copytrade", first_seen=ev.ts,
                                                        stage=Stage.CURVE if ev.pool == "pump" else Stage.UNKNOWN))
+
+    def _spawn(self, coro) -> None:
+        task = asyncio.ensure_future(coro)
+        self._bg_tasks.add(task)
+        task.add_done_callback(self._bg_tasks.discard)
+
+    async def _consider_launch(self, ev: PumpCreate) -> None:
+        """Curve strategy intake: enrich a new launch with its metadata, then keep it only
+        if the graduation model (when trained) rates it well above the base rate."""
+        cand = candidate_from_create(ev)
+        meta = None
+        if self.metadata is not None and self.cfg.ml.fetch_launch_metadata:
+            meta = await self.metadata.fetch(ev.uri)
+            if meta:
+                cand.socials.update({k: meta[k] for k in ("twitter", "telegram", "website") if meta.get(k)})
+                cand.extra["description"] = meta.get("description")
+        if self.ml is not None and self.ml.has("graduation"):
+            rep = self.reputation.get(ev.creator) if self.reputation is not None else None
+            rec = {
+                "ts": ev.ts, "creator": ev.creator, "dev_buy_tokens": ev.initial_buy_tokens,
+                "dev_buy_sol": ev.sol_amount, "name": ev.name, "symbol": ev.symbol,
+                "description": (meta or {}).get("description"), "mcap_sol": ev.market_cap_sol,
+                "twitter": cand.socials.get("twitter"), "telegram": cand.socials.get("telegram"),
+                "website": cand.socials.get("website"),
+                "creator_prior_launches": max(0, (rep.launches - 1) if rep else 0),
+                "creator_prior_grads": rep.graduated if rep else 0,
+            }
+            p = self.ml.predict_graduation(graduation_features(rec))
+            base = self.ml.models["graduation"].base_rate or 0.002
+            if p is not None:
+                cand.extra["p_graduate"] = p
+                if p < base * self.cfg.ml.min_graduation_lift:
+                    return
+        await self.add_candidate(cand)
+
+    def _on_labeled(self, obs: Obs, rug: int | None, pump: int | None) -> None:
+        if rug and self.reputation is not None:
+            self.reputation.record_rug(obs.mint, obs.creator)
 
     def _tape_snapshot(self, mint: str, now: float) -> MarketSnapshot | None:
         tape = self.tapes.get(mint)
@@ -242,8 +311,11 @@ class Engine:
         due = [w for w in self.watchlist.values() if w.next_eval <= now]
         if not due:
             return []
+        # While trading is halted we keep evaluating (the outcome tracker keeps learning),
+        # but no signal is acted on.
         ok, why = self.risk.can_trade(now)
-        if not ok:
+        can_enter = ok and not self.manual_pause
+        if not can_enter and self.outcomes is None:
             for w in due:
                 w.next_eval = now + self.cfg.discovery.reevaluate_every_s
             return []
@@ -262,8 +334,9 @@ class Engine:
             if sig:
                 signals.append(sig)
         signals.sort(key=lambda s: s.score, reverse=True)
-        for sig in signals:
-            await self.try_enter(sig)
+        if can_enter:
+            for sig in signals:
+                await self.try_enter(sig)
         return signals
 
     async def _evaluate_item(self, w: WatchItem, snap: MarketSnapshot | None, now: float) -> Signal | None:
@@ -283,6 +356,8 @@ class Engine:
         cand.socials.update({k: v for k, v in snap.socials.items() if k not in cand.socials})
         w.first_price = w.first_price or snap.price_usd
         w.peak_price = max(w.peak_price or 0.0, snap.price_usd)
+        if self.outcomes is not None:
+            self.outcomes.observe(cand.mint, snap.price_usd, snap.liquidity_usd, now)
         w.evals += 1
         self.stats.evaluations += 1
 
@@ -296,12 +371,27 @@ class Engine:
         if not safety.passed:
             self.stats.safety_rejects += 1
             permanent = any(m.lower() in r.lower() for r in safety.hard_fails for m in PERMANENT_FAIL_MARKERS)
-            self._journal_eval(now, cand, safety, None, "reject: " + "; ".join(safety.hard_fails[:3]), snap, w)
+            decision = "reject: " + "; ".join(safety.hard_fails[:3])
+            self._record_observation(cand, snap, now, safety, None, flow, decision)
+            self._journal_eval(now, cand, safety, None, decision, snap, w)
             if permanent:
                 await self._unwatch(cand.mint)
             return None
 
         score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials)
+        feats = self._record_observation(cand, snap, now, safety, score, flow, "watch")
+        if self.ml is not None and feats is not None:
+            preds = self.ml.predict(feats)
+            if preds:
+                cand.extra["ml"] = preds
+                if preds.get("rug", 0.0) >= self.cfg.ml.rug_block_threshold:
+                    decision = f"reject: ML rug risk {preds['rug']:.0%}"
+                    self._journal_eval(now, cand, safety, score, decision, snap, w)
+                    return None
+                comp = self.ml.score_component(preds)
+                if comp is not None:
+                    score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials,
+                                        extra={"ml": comp})
         ctx = EvalContext(
             cand=cand, snap=snap, safety=safety, score=score, now=now, flow=flow,
             peak_price_usd=w.peak_price, first_price_usd=w.first_price,
@@ -334,7 +424,24 @@ class Engine:
         self._journal_eval(now, cand, safety, score, decision, snap, w)
         if best:
             self.stats.signals += 1
+            if self.outcomes is not None and feats is not None:
+                self.outcomes.record("signal", cand, snap, now, feats, decision)
         return best
+
+    def _record_observation(self, cand: Candidate, snap: MarketSnapshot, now: float, safety: SafetyReport | None,
+                            score: Any, flow: Any, decision: str) -> dict | None:
+        """Save the token's features the first time we evaluate it (ML training data)."""
+        try:
+            feats = extract_features(cand, snap, now, safety, score, flow)
+        except Exception:
+            log.exception("feature extraction failed for %s", cand.mint)
+            return None
+        if self.outcomes is not None:
+            if not self.outcomes.has(cand.mint, "first"):
+                self.outcomes.record("first", cand, snap, now, feats, decision)
+            elif decision.startswith("reject"):
+                self.outcomes.set_decision(cand.mint, decision)
+        return feats
 
     def _journal_eval(self, now: float, cand: Candidate, safety: SafetyReport | None, score: Any,
                       decision: str, snap: MarketSnapshot | None, w: WatchItem) -> None:
@@ -409,6 +516,8 @@ class Engine:
         pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
         self.store.upsert_position(pos)
         self.stats.entries += 1
+        if self.outcomes is not None:
+            self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
         self.watchlist.pop(sig.mint, None)
         tag = "PAPER " if fill.simulated else ""
         await self.notifier.send(
@@ -525,6 +634,10 @@ class Engine:
                 await self.notifier.send("halt", msg)
             if emergency and "creator" in reason:
                 self.creators.mark_dumper(pos.creator)
+                if self.reputation is not None:
+                    self.reputation.record_dump(pos.creator)
+            self.vault.on_close(pnl)
+            await self._maybe_sweep(now)
             self.tapes.pop(pos.mint, None)
             await self.notifier.send(
                 "sell",
@@ -534,6 +647,60 @@ class Engine:
         else:
             await self.notifier.send("sell", f"{tag}SOLD {fraction:.0%} of {pos.symbol} | {reason}")
         return True
+
+    async def _maybe_sweep(self, now: float) -> None:
+        if not self.cfg.profit_sweep.enabled:
+            return
+        equity = self.portfolio.equity_sol(self.sol_price)
+        start = self.start_equity if self.start_equity is not None else self.cfg.risk.starting_balance_sol
+        amount = self.vault.sweep_amount(equity, start, self.portfolio.cash_sol, self.cfg.risk.reserve_sol)
+        if amount <= 0:
+            return
+        swap = getattr(self.executor, "swap_to_stable", None)
+        if swap is None:
+            return
+        try:
+            fill = await swap(amount, self.sol_price, self.cfg.profit_sweep.stable_mint)
+        except Exception as exc:
+            log.warning("profit sweep failed: %s", exc)
+            return
+        if not fill.success:
+            self.portfolio.cash_sol -= fill.fees_sol
+            self.store.event("sweep_failed", fill.error or "", ts=now)
+            return
+        self.portfolio.cash_sol -= fill.sol_amount
+        self.risk.on_withdrawal(fill.sol_amount)
+        self.vault.record_sweep(amount, fill.token_amount, now, fill.signature, fill.simulated)
+        self.store.event("sweep", f"{amount:.4f} SOL -> ${fill.token_amount:,.2f}", ts=now)
+        tag = "PAPER " if fill.simulated else ""
+        await self.notifier.send("sell", f"{tag}Banked {amount:.3f} SOL of profit as ${fill.token_amount:,.2f} USDC. "
+                                         + self.vault.line())
+
+    def find_position(self, query: str) -> Position | None:
+        q = query.strip().lower()
+        for p in self.portfolio.open_positions():
+            if p.mint.lower().startswith(q) or p.symbol.lower() == q:
+                return p
+        return None
+
+    async def sell_position(self, query: str, reason: str = "manual sell") -> str:
+        pos = self.find_position(query)
+        if pos is None:
+            return f"No open position matches '{query}'."
+        now = self.clock.now()
+        snaps = await self.market.snapshots([pos.mint], enrich=False)
+        snap = snaps.get(pos.mint)
+        price = (snap.price_usd if snap and snap.price_usd else None) or pos.last_price_usd or pos.entry_price_usd
+        ok = await self._sell(pos, 1.0, reason, True, now, price, snap)
+        return f"{'Sold' if ok else 'Sell FAILED for'} {pos.symbol}."
+
+    async def sell_all(self, reason: str = "manual sell-all") -> str:
+        out = [await self.sell_position(p.mint, reason) for p in list(self.portfolio.open_positions())]
+        return "\n".join(out) or "No open positions."
+
+    def set_manual_pause(self, paused: bool) -> None:
+        self.manual_pause = paused
+        self.persist_state()
 
     async def _review_strategy(self, strategy: str, pnl: float, now: float) -> None:
         """Pause a strategy whose last N trades have a profit factor below the floor."""
@@ -572,6 +739,14 @@ class Engine:
             except Exception as exc:
                 log.debug("wallet balance refresh failed: %s", exc)
         equity = self.portfolio.equity_sol(self.sol_price)
+        if self.start_equity is None and equity > 0:
+            self.start_equity = equity
+        if self.reputation is not None:
+            self.reputation.flush()
+            if int(now) % 86_400 < 60:
+                self.reputation.prune(now, self.cfg.reputation.prune_days)
+        if self.outcomes is not None:
+            self.outcomes.flush(now)
         for msg in self.risk.update_equity(equity, now):
             log.warning(msg)
             self.store.event("halt", msg, ts=now)
@@ -584,6 +759,25 @@ class Engine:
             await self.notifier.send("daily", f"Daily summary ({self._summary_day}): " + self.summary_line())
         self._summary_day = day
         return equity
+
+    async def update_outcomes_once(self) -> int:
+        if self.outcomes is None:
+            return 0
+        return await self.outcomes.update(self.market, self.clock.now())
+
+    async def maybe_run_review(self) -> None:
+        """Kick off the nightly review once per UTC day at the configured hour."""
+        if self.review_hook is None or not self.cfg.review.enabled:
+            return
+        from datetime import datetime, timezone
+
+        now = datetime.fromtimestamp(self.clock.now(), tz=timezone.utc)
+        day = now.strftime("%Y-%m-%d")
+        if now.hour != self.cfg.review.hour_utc or day == self._last_review_day:
+            return
+        self._last_review_day = day
+        self.store.kv_set("last_review_day", day)
+        self._spawn(self.review_hook())
 
     # ------------------------------------------------------------- live loop
     async def _loop(self, name: str, fn: Callable[[], Awaitable[Any]], interval: float) -> None:
@@ -619,9 +813,13 @@ class Engine:
             asyncio.create_task(self._loop("positions", self.manage_positions_once, 4.0)),
             asyncio.create_task(self._loop("regime", self.update_regime_once, self.cfg.regime.update_interval_s)),
             asyncio.create_task(self._loop("equity", self.record_equity_once, 60.0)),
+            asyncio.create_task(self._loop("outcomes", self.update_outcomes_once, 60.0)),
+            asyncio.create_task(self._loop("review", self.maybe_run_review, 60.0)),
         ]
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
+        for runner in self.extra_runners:
+            tasks.append(asyncio.create_task(runner()))
         mode = "PAPER" if self.executor.simulated else "LIVE"
         await self.notifier.send("daily", f"memebot started in {mode} mode. Strategies: "
                                           f"{', '.join(s.name for s in self.strategies)}")
@@ -638,5 +836,10 @@ class Engine:
         eq = self.portfolio.equity_sol(self.sol_price)
         closed = self.portfolio.closed
         wins = sum(1 for p in closed if p.realized_sol > p.entry_sol)
-        return (f"equity {eq:.3f} SOL | open {len(self.portfolio.open_positions())} | closed {len(closed)} "
+        line = (f"equity {eq:.3f} SOL | open {len(self.portfolio.open_positions())} | closed {len(closed)} "
                 f"(win {wins}/{len(closed)}) | regime {self.regime.state.label}")
+        if self.vault.state.sweeps or self.vault.state.pending_sol:
+            line += " | " + self.vault.line()
+        if self.manual_pause:
+            line += " | PAUSED"
+        return line

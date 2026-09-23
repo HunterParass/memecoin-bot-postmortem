@@ -16,18 +16,20 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
  A. SIGNALS & DATA (finding better trades)
 --------------------------------------------------------------------------------
 
-1. Train our own rug/pump prediction model (XGBoost) on the bot's own journal
+1. Train our own rug/pump prediction model (XGBoost) on the bot's own journal   [BUILT]
    After a few weeks of paper trading, every token the bot saw is saved with
    what happened next. Train a model on that (like the "Catching the Rug" paper,
    which predicted rugs from the first 5 minutes with AUC-PR ~0.8) and use it as
    an extra score component.
    IMPORTANCE 9 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+   -> Built: outcome tracker labels every token; `memebot train`; quality-gated; live scoring + rug veto.
    (needs ~2-4 weeks of paper-trading data first; the hooks are already in place)
 
-2. Backfill training data from the RED-PUMP-2026 dataset (860k launches, Zenodo)
+2. Backfill training data from the RED-PUMP-2026 dataset (860k launches, Zenodo)   [BUILT]
    Free public dataset of pump.fun launches with outcomes. Lets us train the
    curve/graduation model on day 1 instead of waiting weeks.
    IMPORTANCE 8 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+   -> Built: `memebot import-redpump` trains the launch graduation model (curve strategy intake).
 
 3. Real-data backtester using GeckoTerminal candles              [ALREADY BUILT]
    Download 1-minute candles for past tokens and replay the strategies + exits
@@ -35,12 +37,13 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
    -> Built: `memebot fetch-history` + `memebot backtest` (includes a random-entry baseline).
    Next step would be replaying the full engine (not just a candle rule) on this data.
 
-4. Dev wallet reputation database
+4. Dev wallet reputation database   [BUILT]
    Track every creator wallet over time: how many tokens launched, how many
    rugged, how many graduated. A dev whose last 5 tokens rugged is never traded;
    a dev with a graduated token gets a bonus. Also trace who FUNDED the dev
    wallet (serial ruggers fund fresh wallets from the same source).
    IMPORTANCE 9 | RISK LOW | COST free-ish (RPC calls) | EFFORT M | MY CALL: BUILD NEXT
+   -> Built: persistent creators/launches/funders tables, funder tracing, reputation safety rules.
 
 5. Bundle / cluster detection via funding-source graph
    Many "different" early buyers are funded by the same wallet minutes before
@@ -56,23 +59,8 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
    and wallets that dump on their followers. Feed them into copytrade.
    IMPORTANCE 7 | RISK MED | COST RPC credits | EFFORT L | MY CALL: BUILD LATER
 
-7. X/Twitter narrative and mention velocity
-   Track how fast a ticker/contract address is being mentioned, by how many
-   distinct accounts, and whether big accounts are involved. Use third-party
-   X data resellers (~$0.05-0.20 per 1k tweets) instead of the official API.
-   IMPORTANCE 7 | RISK MED (bots fake mentions too) | COST $10-50/mo | EFFORT M | MY CALL: MAYBE
-
-8. AI narrative classifier (use Claude to read the token)
-   Feed name, ticker, description, image and socials to an LLM: "Is this riding
-   a hot narrative right now? Is it a copycat? Low-effort spam?" Returns a score
-   plus tags. The 2026 copy-trading paper used a multi-agent LLM setup for exactly this.
-   IMPORTANCE 6 | RISK LOW | COST ~$5-30/mo in API calls | EFFORT M | MY CALL: MAYBE
-
-9. Telegram/Discord alpha-group listener
-   Read public call channels and treat a call as a candidate. Measure each
-   channel's historical hit rate automatically and only follow the good ones.
-   Callers often dump on followers, so this needs strict filters.
-   IMPORTANCE 5 | RISK HIGH | COST free | EFFORT M | MY CALL: MAYBE
+7-9. [TRASHED by you] X/Twitter mention velocity, AI narrative classifier,
+     Telegram/Discord alpha-group listener.
 
 10. Copycat / ticker-collision detector
     When a token pumps, dozens of copies with the same name/ticker launch.
@@ -140,10 +128,11 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     Hyperliquid/Drift) to offset the memecoin book's correlation with SOL.
     IMPORTANCE 4 | RISK HIGH (leverage) | COST free | EFFORT L | MY CALL: SKIP for a beginner
 
-21. Auto-compound profits to stables
+21. Auto-compound profits to stables   [BUILT]
     Automatically move a % of every profitable exit into USDC so gains
     aren't given back. Pros use roughly 50% stables / 30% SOL / 20% redeploy.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+   -> Built: profit vault sweeps a % of each win into USDC (profit_sweep in config).
 
 --------------------------------------------------------------------------------
  C. EXECUTION & INFRASTRUCTURE (faster, cheaper, more reliable)
@@ -197,8 +186,9 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     A local web page instead of reading logs.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD LATER
 
-31. Telegram command bot (/status, /pause, /sellall, /report from your phone)
+31. Telegram command bot (/status, /pause, /sellall, /report from your phone)   [BUILT]
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+   -> Built: /status /positions /pause /resume /sell /sellall yes /killswitch /vault /review.
 
 32. Profit sweep to a cold wallet
     Automatically send profits above a threshold to a separate wallet the bot
@@ -214,11 +204,12 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     Claude and ask for a veto. Slower (seconds), so only for bigger positions.
     IMPORTANCE 5 | RISK LOW | COST ~$10-40/mo | EFFORT S | MY CALL: MAYBE
 
-34. Nightly self-review report written by Claude
+34. Nightly self-review report written by Claude   [BUILT]
     Every night, Claude reads the journal and writes: what worked, what lost
     money, which filters blocked winners, suggested config changes. You
     approve changes; nothing changes automatically.
     IMPORTANCE 7 | RISK LOW | COST ~$5/mo | EFFORT S | MY CALL: BUILD NEXT
+   -> Built: `memebot review` + automatic nightly run (review in config, needs ANTHROPIC_API_KEY).
 
 35. Reinforcement-learning exit policy
     Let an RL agent learn when to sell from historical price paths instead of
@@ -268,8 +259,7 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
 
 ================================================================================
  MY TOP 8 IF YOU WANT A SHORT LIST
-   1+2 (our own ML model), 4 (dev reputation), 21 (auto-take profits to
-   stables), 31 (Telegram commands), 34 (nightly Claude review),
-   13 (second-wave strategy), 25 (rent reclaim)
-   (3 and 29 were already built in this first session.)
+   Built so far: 1, 2, 3, 4, 21, 29, 31, 34.   Trashed: 7, 8, 9.
+   Next best in my opinion: 13 (second-wave strategy), 25 (rent reclaim),
+   10 (copycat detector), 5 (bundle funding-graph), 16 (bluechip dip scalps)
 ================================================================================

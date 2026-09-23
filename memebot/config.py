@@ -75,6 +75,7 @@ class SafetyConfig(BaseModel):
 
 
 class ScoringWeights(BaseModel):
+    ml: float = 1.5  # only used once a trained model passes its quality gate
     momentum: float = 1.0
     volume_accel: float = 1.2
     buy_pressure: float = 1.2
@@ -236,12 +237,61 @@ class PaperConfig(BaseModel):
 
 class NotifyConfig(BaseModel):
     telegram_enabled: bool = False
+    # Accept commands (/status, /pause, /sellall ...) from your Telegram chat. Only the chat id
+    # in TELEGRAM_CHAT_ID is obeyed; messages from anyone else are ignored.
+    telegram_commands: bool = True
     notify_on: list[str] = Field(default_factory=lambda: ["buy", "sell", "halt", "error", "daily"])
 
 
 class StorageConfig(BaseModel):
     db_path: str = "data/memebot.db"
     log_dir: str = "logs"
+
+
+class MLConfig(BaseModel):
+    """Our own prediction models (memebot train / memebot import-redpump)."""
+
+    enabled: bool = True
+    model_dir: str = "models"
+    record_observations: bool = True   # collect training data (features + outcomes) while running
+    rug_block_threshold: float = 0.85  # reject if P(rug) is at least this
+    min_auc: float = 0.62              # quality gate: out-of-sample ROC-AUC needed before a model is used
+    min_samples: int = 300
+    # Curve strategy: only watch launches whose P(graduate) is at least this multiple of the base rate.
+    min_graduation_lift: float = 2.0
+    fetch_launch_metadata: bool = True
+
+
+class ReputationConfig(BaseModel):
+    """Dev wallet reputation database."""
+
+    enabled: bool = True
+    max_creator_rugs: int = 2          # hard reject a creator whose tokens collapsed this many times
+    max_funder_rugger_creators: int = 2  # hard reject if the creator's funder also funded this many ruggers
+    trace_funders: bool = True         # 2 RPC calls per new creator evaluated (cached forever)
+    graduation_bonus_points: float = 4.0
+    prune_days: float = 30.0
+
+
+class ProfitSweepConfig(BaseModel):
+    """Move part of every profit into a stablecoin vault the bot never trades."""
+
+    enabled: bool = True
+    stable_pct: float = 50.0           # % of each realized profit swept to USDC
+    min_sweep_sol: float = 0.1         # batch small profits until at least this much is pending
+    only_above_start: bool = True      # never sweep while the account is below its starting bankroll
+    stable_mint: str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"  # USDC
+
+
+class ReviewConfig(BaseModel):
+    """Nightly trade review written by Claude (needs ANTHROPIC_API_KEY)."""
+
+    enabled: bool = True
+    hour_utc: int = 0
+    model: str = "claude-opus-5"
+    effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
+    lookback_hours: float = 24.0
+    out_dir: str = "reports"
 
 
 class RegimeConfig(BaseModel):
@@ -266,6 +316,10 @@ class Config(BaseModel):
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     regime: RegimeConfig = Field(default_factory=RegimeConfig)
+    ml: MLConfig = Field(default_factory=MLConfig)
+    reputation: ReputationConfig = Field(default_factory=ReputationConfig)
+    profit_sweep: ProfitSweepConfig = Field(default_factory=ProfitSweepConfig)
+    review: ReviewConfig = Field(default_factory=ReviewConfig)
 
     @field_validator("mode")
     @classmethod
@@ -293,6 +347,7 @@ class Secrets(BaseModel):
     helius_api_key: str | None = None
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
+    anthropic_api_key: str | None = None
 
     @classmethod
     def from_env(cls) -> "Secrets":
@@ -304,6 +359,7 @@ class Secrets(BaseModel):
             helius_api_key=os.getenv("HELIUS_API_KEY") or None,
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,
+            anthropic_api_key=os.getenv("ANTHROPIC_API_KEY") or None,
         )
 
     def __repr__(self) -> str:  # never leak secrets through repr/logging

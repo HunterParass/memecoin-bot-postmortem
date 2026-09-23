@@ -112,6 +112,33 @@ paper:
 
 notify:
   telegram_enabled: false         # set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env
+  telegram_commands: true         # control the bot from Telegram (only your chat id is obeyed)
+
+ml:                               # our own prediction models (pip install -e ".[ml]")
+  enabled: true
+  model_dir: models
+  record_observations: true       # collect training data: features + what happened 15m/1h/4h later
+  rug_block_threshold: 0.85       # reject if the rug model says P(rug) >= 85%
+  min_auc: 0.62                   # a model must beat this out-of-sample before it is used
+  min_graduation_lift: 2.0        # curve strategy: skip launches the graduation model rates below 2x base rate
+
+reputation:                       # long-term memory of every creator wallet
+  enabled: true
+  max_creator_rugs: 2             # reject creators whose past tokens collapsed this many times
+  max_funder_rugger_creators: 2   # reject if the creator's funding wallet also funded this many ruggers
+  trace_funders: true
+
+profit_sweep:                     # bank part of every win in USDC (the bot never trades the vault)
+  enabled: true
+  stable_pct: 50                  # % of each profit to bank
+  min_sweep_sol: 0.1
+  only_above_start: true          # rebuild the starting bankroll before banking anything
+
+review:                           # nightly Claude review (pip install -e ".[ai]" + ANTHROPIC_API_KEY)
+  enabled: true
+  hour_utc: 0
+  model: claude-opus-5
+  effort: high
 
 storage:
   db_path: data/memebot.db

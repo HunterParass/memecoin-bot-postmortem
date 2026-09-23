@@ -159,3 +159,14 @@ class LiveExecutor:
                 resend_at = self.clock.now() + 2.0
             await asyncio.sleep(0.8)
         return False, "confirmation timeout"
+
+    async def swap_to_stable(self, sol_amount: float, sol_price_usd: float | None, stable_mint: str) -> Fill:
+        """Real SOL -> USDC swap via Jupiter (used by the profit vault)."""
+        balance = await self.rpc.get_balance_sol(self.wallet.pubkey)
+        if balance < sol_amount + 0.02:
+            return Fill(False, Side.SELL, stable_mint, error=f"insufficient SOL for sweep ({balance:.4f})")
+        req = OrderRequest(mint=stable_mint, side=Side.BUY, stage=Stage.ESTABLISHED, sol_amount=sol_amount,
+                           slippage_bps=50, sol_price_usd=sol_price_usd, decimals=6)
+        fill = await self._jupiter_swap(req, SOL_MINT, stable_mint, int(sol_amount * LAMPORTS_PER_SOL), token_decimals=6)
+        fill.side = Side.SELL
+        return fill

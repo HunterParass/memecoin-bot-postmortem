@@ -102,3 +102,14 @@ class PaperExecutor:
             True, Side.SELL, req.mint, sol_amount=max(0.0, net), token_amount=tokens, price_usd=fill_price,
             fees_sol=out_sol * fee_pct / 100.0 + fixed, signature=f"paper-{self.rng.getrandbits(48):x}", simulated=True,
         )
+
+    async def swap_to_stable(self, sol_amount: float, sol_price_usd: float | None, stable_mint: str) -> Fill:
+        """Simulated SOL -> USDC swap (0.02% fee: SOL-stable is Jupiter's cheapest pair)."""
+        await self._latency()
+        if not sol_price_usd or sol_amount <= 0:
+            return Fill(False, Side.SELL, stable_mint, error="simulated: missing SOL price", simulated=True)
+        fixed = self.costs.fixed_cost_sol()
+        usd = sol_amount * sol_price_usd * (1 - 0.0002)
+        return Fill(True, Side.SELL, stable_mint, sol_amount=sol_amount + fixed, token_amount=usd, price_usd=1.0,
+                    fees_sol=fixed + sol_amount * 0.0002, signature=f"paper-{self.rng.getrandbits(48):x}",
+                    simulated=True)

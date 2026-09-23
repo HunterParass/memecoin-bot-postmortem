@@ -78,6 +78,12 @@ class RiskManager:
         d = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         return utc_day(d.timestamp() + 86_400)
 
+    def on_withdrawal(self, amount_sol: float) -> None:
+        """Money moved out of the trading account on purpose (profit sweep): not a loss."""
+        s = self.state
+        s.peak_equity = max(0.0, s.peak_equity - amount_sol)
+        s.day_start_equity = max(0.0, s.day_start_equity - amount_sol)
+
     def reset_kill_switch(self) -> None:
         self.state.kill_switch = False
         self.state.kill_reason = None

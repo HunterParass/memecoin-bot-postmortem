@@ -22,3 +22,7 @@ data/*.db-*
 data/history/
 logs/
 *.log
+
+# Trained models and generated reports (local to each install)
+models/
+reports/

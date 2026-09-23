@@ -59,6 +59,24 @@ See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design and
 - **Honeypot test-sell**: right before every buy, the bot quotes selling the token through Jupiter and skips it if there's no route.
 - **Live trading needs two switches**: `mode: live` in the config *and* `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes` in `.env`.
 
+### Learning features
+- **Outcome tracker**: every token the bot evaluates is saved with its features, then followed for 4 hours
+  and labeled (rugged? pumped +50% before -30%?). This is the bot's own training data.
+- **Own ML models** (`memebot train`): gradient-boosted rug and pump models trained on that data with a
+  time-ordered split. A model is only used live once it passes an out-of-sample quality gate. After that it
+  adds a score component and can veto likely rugs.
+- **Launch graduation model** (`memebot import-redpump`): trained on the public RED-PUMP-2026 dataset
+  (860k pump.fun launches). The curve strategy only watches launches it rates well above the base rate.
+- **Dev reputation database**: remembers every creator wallet, its graduations and collapses, and the
+  wallet that funded it. It rejects repeat ruggers and wallets funded by the same source as known ruggers.
+- **Profit vault**: 50% of every profit is banked in USDC, never traded, and only once the account is
+  above its starting bankroll.
+- **Telegram control**: `/status /positions /pause /resume /sell X /sellall yes /killswitch /vault /review`.
+  Only your own chat id is obeyed.
+- **Nightly Claude review**: Claude reads the day's journal (trades, rejections, and what happened to
+  rejected tokens) and writes `reports/review-DATE.md` with proposed config changes. Nothing is applied
+  automatically.
+
 ---
 
 ## Quick start (step by step for beginners)
@@ -73,7 +91,7 @@ cd ClaudeBot
 # 2. create an isolated Python environment and install
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -e ".[all,dev]"        # "all" = ML models + Claude review; plain "." is enough to trade
 
 # 3. create your config.yaml and .env
 memebot init
@@ -105,6 +123,16 @@ Press `Ctrl+C` to stop. Open positions and risk state are saved and restored on 
 memebot report
 ```
 
+### Getting the ML models going
+1. Paper trade for a week or two. Check `memebot status`, which shows how many tokens have been labeled.
+2. `memebot train`: once 300+ tokens are labeled, this trains the models and prints how good they are.
+   Only models that clear the quality gate are used.
+3. Optional: download the RED-PUMP-2026 dataset from Zenodo (DOI 10.5281/zenodo.20633486) and run
+   `memebot import-redpump --launches launches.jsonl.gz --outcomes outcomes.csv.gz`. If the file uses
+   field names the importer doesn't recognise, it prints the fields it found. Map them with
+   `--map ts=<field>`.
+4. Restart the bot to load new models. Re-train every week or two, since markets change.
+
 ### Going live (only after paper trading is profitable)
 1. `memebot wallet new`: creates a **fresh** wallet file. Back it up offline.
 2. Send it a small amount of SOL (only what you're willing to lose).
@@ -130,6 +158,10 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
 | `memebot backtest [--dir data/history]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
 | `memebot resume-strategy <name>` | Un-pause a strategy that was auto-paused for losing money |
+| `memebot train` | Train the rug/pump models on the bot's own labeled journal (needs ~300+ labeled tokens) |
+| `memebot import-redpump --launches F [--outcomes F]` | Train the launch graduation model on the RED-PUMP-2026 dataset |
+| `memebot review [--dry-run]` | Claude reviews recent trading and proposes config changes |
+| `memebot simulate --models models` | Simulate with your trained models loaded |
 | `memebot wallet new \| show` | Create a trading wallet / show its SOL balance |
 | `memebot reset-kill-switch` | Re-enable trading after the drawdown kill switch fired |
 
@@ -178,14 +210,16 @@ memebot/
   engine.py            orchestrator: discovery → safety → score → strategy → risk → execution → exits
   data/                API clients: dexscreener, jupiter, rugcheck, solana_rpc, pumpportal, provider
   discovery/sources.py turns feeds into candidates, works out lifecycle stage
-  analysis/            safety filters, holder analysis, trade-flow features, scoring, market regime
+  analysis/            safety filters, holders, trade flow, scoring, regime, outcome tracker, dev reputation
   strategy/            migration, momentum, curve, copytrade
   risk/                position sizing + circuit breakers, round-trip cost model
   execution/           paper executor, live executor (Jupiter / PumpPortal), wallet signing
-  portfolio/           positions, exit rules, SQLite journal
+  portfolio/           positions, exit rules, profit vault, SQLite journal
   backtest/            synthetic market, real-candle backtester, simulation runner, performance report
-  notify/              Telegram alerts
-tests/                 70 tests with API-shaped fixtures and fake clients (run: pytest)
+  ml/                  feature extraction, model training/serving, RED-PUMP graduation model
+  review.py            nightly Claude review
+  notify/              Telegram alerts + Telegram command bot
+tests/                 86 tests with API-shaped fixtures and fake clients (run: pytest)
 ```
 
 ## Development

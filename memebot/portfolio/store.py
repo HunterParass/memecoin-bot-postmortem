@@ -40,6 +40,35 @@ CREATE TABLE IF NOT EXISTS equity (
     ts REAL NOT NULL, equity_sol REAL, cash_sol REAL, open_positions INTEGER, regime TEXT
 );
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
+-- Outcome tracking: every token the bot evaluated, what it looked like, and what happened next.
+CREATE TABLE IF NOT EXISTS observations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mint TEXT NOT NULL, kind TEXT NOT NULL, ts REAL NOT NULL, stage TEXT, source TEXT, creator TEXT,
+    decision TEXT, traded INTEGER DEFAULT 0, price0 REAL, liq0 REAL, mcap0 REAL, features TEXT,
+    max_price REAL, min_price REAL, ts_up50 REAL, ts_down30 REAL,
+    price_15m REAL, price_1h REAL, price_4h REAL, liq_1h REAL, liq_4h REAL, last_check REAL,
+    next_check REAL, done INTEGER DEFAULT 0, label_rug INTEGER, label_pump INTEGER,
+    ret_1h REAL, ret_4h REAL, max_ret REAL, min_ret REAL,
+    UNIQUE(mint, kind)
+);
+CREATE INDEX IF NOT EXISTS idx_obs_due ON observations(done, next_check);
+-- Dev wallet reputation (long-term memory across restarts).
+CREATE TABLE IF NOT EXISTS creators (
+    creator TEXT PRIMARY KEY, launches INTEGER DEFAULT 0, first_seen REAL, last_seen REAL,
+    graduated INTEGER DEFAULT 0, rugged INTEGER DEFAULT 0, dumped INTEGER DEFAULT 0,
+    funder TEXT, funder_checked REAL
+);
+CREATE TABLE IF NOT EXISTS launches (
+    mint TEXT PRIMARY KEY, creator TEXT, ts REAL, symbol TEXT, graduated_at REAL, rugged INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_launch_creator ON launches(creator, ts);
+CREATE TABLE IF NOT EXISTS funders (
+    funder TEXT PRIMARY KEY, creators_funded INTEGER DEFAULT 0, rugger_creators INTEGER DEFAULT 0
+);
+-- Profit sweeps into the stablecoin vault.
+CREATE TABLE IF NOT EXISTS vault_sweeps (
+    ts REAL NOT NULL, sol_amount REAL, usd_amount REAL, signature TEXT, simulated INTEGER
+);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """

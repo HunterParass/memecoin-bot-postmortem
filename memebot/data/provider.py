@@ -42,6 +42,7 @@ class LiveMarketData:
         self._jup_info: dict[str, tuple[float, JupTokenInfo]] = {}
         self._sol: tuple[float, float | None] = (0.0, None)
         self._sol_chg: tuple[float, float | None] = (0.0, None)
+        self.reputation = None  # set by the CLI when the reputation DB is enabled
 
     async def snapshots(self, mints: list[str], enrich: bool = True) -> dict[str, MarketSnapshot]:
         """DexScreener for everything; Jupiter enrichment (organic score, holders) when `enrich`

@@ -146,6 +146,7 @@ def score_token(
     safety: SafetyReport | None = None,
     flow: FlowFeatures | None = None,
     socials: dict[str, str] | None = None,
+    extra: dict[str, float] | None = None,
 ) -> ScoreCard:
     comps: dict[str, float | None] = {
         "momentum": score_momentum(snap, flow, stage),
@@ -157,12 +158,14 @@ def score_token(
         "social": score_social({**snap.socials, **(socials or {})}),
         "flow_quality": score_flow_quality(flow),
     }
+    if extra:
+        comps.update(extra)
     w = weights.model_dump()
     used = {k: v for k, v in comps.items() if v is not None}
     total_w = sum(w[k] for k in used)
     base = 100.0 * sum(v * w[k] for k, v in used.items()) / total_w if total_w else 0.0
     # Tokens with little data can't reach a high score on only one or two components.
-    coverage = total_w / sum(w.values())
+    coverage = total_w / sum(v for k, v in w.items() if k in comps)
     if coverage < 0.5:
         base *= 0.5 + coverage
     penalty = safety.risk_points if safety else 0.0

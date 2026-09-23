@@ -12,7 +12,7 @@ import logging
 import time
 from dataclasses import dataclass
 
-from ..config import SafetyConfig
+from ..config import ReputationConfig, SafetyConfig
 from ..constants import DANGEROUS_TOKEN2022_EXTENSIONS, LAMPORTS_PER_SOL, SOL_MINT
 from ..data.jupiter import Jupiter, JupTokenInfo
 from ..data.rugcheck import RugCheck, RugReport
@@ -20,6 +20,7 @@ from ..data.solana_rpc import MintInfo, SolanaRpc
 from ..models import Candidate, MarketSnapshot, SafetyReport, Stage
 from .flow import CreatorRegistry, FlowFeatures
 from .holders import HolderStats, compute_holder_stats, owner_from_parsed_account
+from .reputation import CreatorRep, ReputationDB
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +44,7 @@ class SafetyInputs:
     sell_route_ok: bool | None = None
     sell_impact_pct: float | None = None
     flow: FlowFeatures | None = None
+    reputation: CreatorRep | None = None
 
 
 def _check_authorities(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
@@ -164,6 +166,28 @@ def _check_creator(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> N
             rep.fail(f"dev bought {inp.dev_initial_buy_pct:.1f}% of supply at launch")
 
 
+def _check_reputation(inp: SafetyInputs, rcfg: ReputationConfig, rep: SafetyReport) -> None:
+    r = inp.reputation
+    if r is None:
+        return
+    rep.checks["creator_launches_total"] = r.launches
+    rep.checks["creator_graduated"] = r.graduated
+    rep.checks["creator_rugged"] = r.rugged
+    if r.funder:
+        rep.checks["creator_funder"] = r.funder
+        rep.checks["funder_rugger_creators"] = r.funder_rugger_creators
+    if r.rugged >= rcfg.max_creator_rugs:
+        rep.fail(f"creator's past tokens collapsed {r.rugged} times")
+    elif r.rugged:
+        rep.warn(f"creator had {r.rugged} token collapse before", 10)
+    if r.dumped:
+        rep.fail("creator dumped on buyers before")
+    if r.funder and r.funder_rugger_creators >= rcfg.max_funder_rugger_creators:
+        rep.fail(f"creator was funded by a wallet behind {r.funder_rugger_creators} collapsed launches")
+    if r.graduated and not r.rugged:
+        rep.warn(f"creator has {r.graduated} graduated token(s): bonus", -min(10.0, rcfg.graduation_bonus_points * r.graduated))
+
+
 def _check_sell_route(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
     if inp.sell_route_ok is None:
         return
@@ -196,8 +220,9 @@ def _check_flow(inp: SafetyInputs, rep: SafetyReport) -> None:
         rep.warn(f"{f.sniper_ring_share:.0%} of early buyers are serial snipers (dump risk)", 8)
 
 
-def evaluate_safety(inp: SafetyInputs, cfg: SafetyConfig) -> SafetyReport:
+def evaluate_safety(inp: SafetyInputs, cfg: SafetyConfig, rcfg: ReputationConfig | None = None) -> SafetyReport:
     rep = SafetyReport(mint=inp.mint, passed=True)
+    _check_reputation(inp, rcfg or ReputationConfig(), rep)
     _check_authorities(inp, cfg, rep)
     _check_token2022(inp, cfg, rep)
     _check_holders(inp, cfg, rep)
@@ -223,12 +248,16 @@ class SafetyInspector:
         jupiter: Jupiter,
         rugcheck: RugCheck | None,
         creators: CreatorRegistry,
+        reputation: ReputationDB | None = None,
+        rep_cfg: ReputationConfig | None = None,
     ) -> None:
         self.cfg = cfg
         self.rpc = rpc
         self.jupiter = jupiter
         self.rugcheck = rugcheck
         self.creators = creators
+        self.reputation = reputation
+        self.rep_cfg = rep_cfg or ReputationConfig()
         # Mint data barely changes (a revoked authority can't come back), so it's cached
         # for good. Holders and RugCheck are refreshed every 10 minutes. This keeps the bot
         # inside free RPC tiers (Helius free = 1M credits/month).
@@ -360,8 +389,12 @@ class SafetyInspector:
         inp.creator_launches_24h = self.creators.launches_24h(creator)
         inp.creator_is_dumper = bool(creator and creator in self.creators.dumpers)
         inp.holders = await safe(self._holders(mint, inp.mint_info, creator), "holders")
+        if self.reputation is not None and creator:
+            if self.rep_cfg.trace_funders:
+                await safe(self.reputation.trace_funder(creator), "funder")
+            inp.reputation = self.reputation.get(creator)
         # The honeypot test-sell costs a Jupiter call, so it runs in pretrade_check() instead.
-        rep = evaluate_safety(inp, self.cfg)
+        rep = evaluate_safety(inp, self.cfg, self.rep_cfg)
         if inp_errors:
             rep.checks["data_errors"] = inp_errors
         return rep

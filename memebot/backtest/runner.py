@@ -31,6 +31,7 @@ async def run_simulation(
     db_path: str = ":memory:",
     migrations_per_hour: float = 12.0,
     trending_per_hour: float = 6.0,
+    ml=None,
 ) -> SimResult:
     clock = SimClock()
     cfg = cfg.model_copy(deep=True)
@@ -39,7 +40,7 @@ async def run_simulation(
                        trending_per_hour=trending_per_hour)
     executor = PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False)
     store = Store(db_path)
-    engine = Engine(cfg, market, executor, store, clock=clock)
+    engine = Engine(cfg, market, executor, store, clock=clock, ml=ml)
     start_equity = engine.portfolio.equity_sol(market.sol)
     curve: list[tuple[float, float]] = []
     end = clock.now() + hours * 3600
@@ -58,6 +59,7 @@ async def run_simulation(
             await engine.manage_positions_once()
             next_pos = now + step_s
         if now >= next_slow:
+            await engine.update_outcomes_once()
             await engine.update_regime_once()
             eq = await engine.record_equity_once()
             curve.append((now, eq))
