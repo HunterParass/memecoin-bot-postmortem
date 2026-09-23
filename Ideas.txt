@@ -257,9 +257,43 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     Memecoins already move ±50% in minutes. Leverage turns a normal drawdown
     into a wiped account.  MY CALL: NEVER for this bot
 
+--------------------------------------------------------------------------------
+ G. NEW IDEAS FROM STRATEGY RESEARCH ROUND 2 (see STRATEGY_RESEARCH.md)
+--------------------------------------------------------------------------------
+
+44. Pons / Robinhood Chain adapter (upgrade of #37 with new data)
+    By Aug 31 2026: 124k launches, 1,362 graduations = ~1.1% graduation rate,
+    about 5x pump.fun's. Younger venue, fewer bots. EVM + Uniswap v4, so it needs
+    an EVM wallet/executor, but the engine, filters and exits carry over.
+    IMPORTANCE 7 | RISK HIGH | COST free | EFFORT L | MY CALL: BUILD LATER
+
+45. Stock-paired launch support (StonkFun on Solana, ~25% of Pons volume)
+    New launchpads pair memes against tokenized stocks (e.g. SPYX) instead of
+    SOL. Price/liquidity math and cost model need a quote-asset converter.
+    IMPORTANCE 5 | RISK MED | COST free | EFFORT M | MY CALL: MAYBE
+
+46. Exit-parameter study on our own journal
+    Practitioner data says memecoin stops of 35-40% survive noise better than
+    our 15-22%. Use the outcome tracker to replay every stopped-out trade: how
+    often did the token recover within 4h? Then pick stops with evidence.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT (after ~2 weeks of paper data)
+
+47. Entity-linked holder clustering (upgrade of #5)
+    Research shows public top-10 holder numbers UNDERSTATE concentration
+    because one entity runs many wallets. Cluster top holders by shared funder
+    (we already trace creator funders) before applying the holder limits.
+    IMPORTANCE 7 | RISK LOW | COST RPC credits | EFFORT M | MY CALL: BUILD LATER
+
+48. Exchange-listing event trades (Binance Alpha / Coinbase roadmap / Upbit)
+    Listings average +5.7% day-of (+14.7% on Binance in older data), but mostly
+    priced in before a bot sees the news. Only worth it with a very fast
+    announcement feed.
+    IMPORTANCE 3 | RISK HIGH | COST news feed | EFFORT M | MY CALL: SKIP
+
 ================================================================================
  MY TOP 8 IF YOU WANT A SHORT LIST
    Built so far: 1, 2, 3, 4, 21, 29, 31, 34.   Trashed: 7, 8, 9.
-   Next best in my opinion: 13 (second-wave strategy), 25 (rent reclaim),
-   10 (copycat detector), 5 (bundle funding-graph), 16 (bluechip dip scalps)
+   Next best in my opinion: 46 (exit study on our data, after ~2 weeks of paper),
+   13 (second-wave strategy), 25 (rent reclaim), 10 (copycat detector),
+   47 (entity-linked holders), 44 (Pons / Robinhood Chain)
 ================================================================================
