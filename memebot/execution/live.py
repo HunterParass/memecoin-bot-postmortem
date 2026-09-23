@@ -61,7 +61,10 @@ class LiveExecutor:
             return Fill(False, Side.BUY, req.mint, error=f"insufficient SOL ({balance:.4f})")
         if self._use_pumpportal(req):
             return await self._pumpportal_trade(req, "buy", size, denominated_in_sol=True)
-        return await self._jupiter_swap(req, SOL_MINT, req.mint, int(size * LAMPORTS_PER_SOL))
+        # Never assume 6 decimals: a wrong value would make partial sells sell everything.
+        mint_info = await self.rpc.get_mint_info(req.mint)
+        decimals = mint_info.decimals if mint_info else req.decimals
+        return await self._jupiter_swap(req, SOL_MINT, req.mint, int(size * LAMPORTS_PER_SOL), token_decimals=decimals)
 
     async def sell(self, req: OrderRequest) -> Fill:
         raw, decimals = await self.rpc.get_token_balance(self.wallet.pubkey, req.mint)

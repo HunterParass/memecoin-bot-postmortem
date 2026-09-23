@@ -28,6 +28,8 @@ class MarketData(Protocol):
 
     async def safety(self, cand: Candidate, snap: MarketSnapshot | None, flow: FlowFeatures | None) -> SafetyReport: ...
 
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]: ...
+
 
 class LiveMarketData:
     """DexScreener (price, liquidity, txns) merged with Jupiter Tokens V2 (organic score, audit, holders)."""
@@ -100,3 +102,6 @@ class LiveMarketData:
         cached = self._jup_info.get(cand.mint)
         jup = cached[1] if cached and time.time() - cached[0] < 120 else None
         return await self.inspector.inspect(cand, snap=snap, flow=flow, jup=jup)
+
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]:
+        return await self.inspector.pretrade_check(cand, snap)

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from dataclasses import dataclass
 
 from ..config import SafetyConfig
@@ -211,6 +212,10 @@ def evaluate_safety(inp: SafetyInputs, cfg: SafetyConfig) -> SafetyReport:
 class SafetyInspector:
     """Gathers safety inputs from the live APIs, then runs `evaluate_safety`."""
 
+    HOLDERS_TTL_S = 600.0
+    RUGCHECK_TTL_S = 600.0
+    MAX_CACHE = 5000
+
     def __init__(
         self,
         cfg: SafetyConfig,
@@ -224,10 +229,65 @@ class SafetyInspector:
         self.jupiter = jupiter
         self.rugcheck = rugcheck
         self.creators = creators
+        # Mint data barely changes (a revoked authority can't come back), so it's cached
+        # for good. Holders and RugCheck are refreshed every 10 minutes. This keeps the bot
+        # inside free RPC tiers (Helius free = 1M credits/month).
+        self._mint_cache: dict[str, MintInfo] = {}
+        self._holders_cache: dict[str, tuple[float, HolderStats | None]] = {}
+        self._rug_cache: dict[str, tuple[float, RugReport | None]] = {}
+
+    def _trim(self, cache: dict) -> None:
+        if len(cache) > self.MAX_CACHE:
+            for k in list(cache)[: len(cache) - self.MAX_CACHE]:
+                cache.pop(k, None)
+
+    async def _mint_info(self, mint: str) -> MintInfo | None:
+        if mint in self._mint_cache:
+            return self._mint_cache[mint]
+        mi = await self.rpc.get_mint_info(mint)
+        if mi is not None and mi.mint_authority is None and mi.freeze_authority is None:
+            self._mint_cache[mint] = mi  # only cache final (revoked) states
+            self._trim(self._mint_cache)
+        return mi
+
+    async def _rug(self, mint: str) -> RugReport | None:
+        hit = self._rug_cache.get(mint)
+        if hit and time.time() - hit[0] < self.RUGCHECK_TTL_S:
+            return hit[1]
+        assert self.rugcheck is not None
+        rep = await self.rugcheck.summary(mint)
+        self._rug_cache[mint] = (time.time(), rep)
+        self._trim(self._rug_cache)
+        return rep
+
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]:
+        """Expensive last-second checks, run only when a buy is about to happen."""
+        if cand.stage == Stage.CURVE or not self.cfg.check_sell_route:
+            return True, ""
+        mi = self._mint_cache.get(cand.mint)
+        decimals = mi.decimals if mi else 6
+        try:
+            ok, impact = await self._sell_route(cand.mint, snap, decimals)
+        except Exception as exc:
+            return False, f"sell-route check failed: {exc}"
+        if ok is False:
+            return False, "no sell route found (possible honeypot)"
+        if impact is not None and impact > self.cfg.max_sell_route_impact_pct:
+            return False, f"test sell has {impact:.1f}% price impact"
+        return True, ""
 
     async def _holders(self, mint: str, mint_info: MintInfo | None, creator: str | None) -> HolderStats | None:
         if mint_info is None:
             return None
+        hit = self._holders_cache.get(mint)
+        if hit and time.time() - hit[0] < self.HOLDERS_TTL_S:
+            return hit[1]
+        stats = await self._fetch_holders(mint, mint_info, creator)
+        self._holders_cache[mint] = (time.time(), stats)
+        self._trim(self._holders_cache)
+        return stats
+
+    async def _fetch_holders(self, mint: str, mint_info: MintInfo, creator: str | None) -> HolderStats | None:
         largest = await self.rpc.get_largest_accounts(mint)
         addrs = [a["address"] for a in largest if a.get("address")]
         accounts = await self.rpc.get_multiple_accounts_parsed(addrs) if addrs else []
@@ -270,6 +330,8 @@ class SafetyInspector:
             jup=jup,
         )
 
+        inp_errors: list[str] = []
+
         async def safe(coro, label: str):
             try:
                 return await coro
@@ -278,12 +340,11 @@ class SafetyInspector:
                 inp_errors.append(label)
                 return None
 
-        inp_errors: list[str] = []
-        tasks = [safe(self.rpc.get_mint_info(mint), "mint")]
+        tasks = [safe(self._mint_info(mint), "mint")]
         if jup is None:
             tasks.append(safe(self.jupiter.token_infos([mint]), "jupiter"))
         if self.rugcheck is not None and self.cfg.use_rugcheck:
-            tasks.append(safe(self.rugcheck.summary(mint), "rugcheck"))
+            tasks.append(safe(self._rug(mint), "rugcheck"))
         results = await asyncio.gather(*tasks)
         inp.mint_info = results[0]
         idx = 1
@@ -299,11 +360,7 @@ class SafetyInspector:
         inp.creator_launches_24h = self.creators.launches_24h(creator)
         inp.creator_is_dumper = bool(creator and creator in self.creators.dumpers)
         inp.holders = await safe(self._holders(mint, inp.mint_info, creator), "holders")
-        if cand.stage != Stage.CURVE:
-            decimals = inp.mint_info.decimals if inp.mint_info else (inp.jup.decimals if inp.jup else 6)
-            route = await safe(self._sell_route(mint, snap, decimals), "sell_route")
-            if route:
-                inp.sell_route_ok, inp.sell_impact_pct = route
+        # The honeypot test-sell costs a Jupiter call, so it runs in pretrade_check() instead.
         rep = evaluate_safety(inp, self.cfg)
         if inp_errors:
             rep.checks["data_errors"] = inp_errors

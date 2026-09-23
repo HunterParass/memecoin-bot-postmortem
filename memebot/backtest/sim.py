@@ -298,3 +298,9 @@ class SimMarket:
                            creator=t.creator, sell_route_ok=not t.params.get("rugged", False) or t.liquidity > 1000,
                            sell_impact_pct=None, flow=flow)
         return evaluate_safety(inp, self.cfg.safety)
+
+    async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None) -> tuple[bool, str]:
+        t = self.tokens.get(cand.mint)
+        if t is None or (t.params.get("rugged") and t.liquidity < 1000):
+            return False, "no sell route found (possible honeypot)"
+        return True, ""

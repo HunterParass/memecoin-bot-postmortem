@@ -87,6 +87,11 @@ class EarlyBuyerRegistry:
         while q and q[0][0] < cutoff:
             q.popleft()
 
+    def prune(self, now: float) -> None:
+        cutoff = now - self.horizon_s
+        for w in [w for w, q in self._hits.items() if not q or q[-1][0] < cutoff]:
+            self._hits.pop(w, None)
+
     def is_sniper(self, wallet: str) -> bool:
         return len({m for _, m in self._hits.get(wallet, ())}) >= self.min_launches
 
@@ -117,6 +122,11 @@ class CreatorRegistry:
             return 0
         now = now or time.time()
         return sum(1 for t in self._launches.get(creator, ()) if t >= now - self.horizon_s)
+
+    def prune(self, now: float) -> None:
+        cutoff = now - self.horizon_s
+        for c in [c for c, q in self._launches.items() if not q or q[-1] < cutoff]:
+            self._launches.pop(c, None)
 
     def mark_dumper(self, creator: str | None) -> None:
         if creator:

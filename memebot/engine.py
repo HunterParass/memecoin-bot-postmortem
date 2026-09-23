@@ -38,7 +38,7 @@ PERMANENT_FAIL_MARKERS = (
     "mint authority", "freeze authority", "Token-2022", "transfer hook", "frozen", "transfer tax",
     "serial launcher", "previously dumped", "isSus", "rugged", "dev bought", "creator already sold",
 )
-SAFETY_TTL_S = 120.0
+SAFETY_TTL_S = 180.0
 
 
 @dataclass
@@ -363,6 +363,16 @@ class Engine:
             self.stats.skip("edge too small")
             self.store.event("skip", why, sig.mint, ts=now)
             return None
+        cand = self.watchlist[sig.mint].cand if sig.mint in self.watchlist else None
+        if cand is not None:
+            ok, why = await self.market.pretrade_check(cand, snap)
+            if not ok:
+                self.stats.skip("pretrade: " + why)
+                self.store.event("skip", why, sig.mint, ts=now)
+                if "honeypot" in why:
+                    self.risk.state.blacklist.add(sig.mint)
+                    await self._unwatch(sig.mint)
+                return None
         slippage = sig.slippage_bps or (
             self.cfg.execution.curve_slippage_bps if sig.stage == Stage.CURVE else self.cfg.execution.default_slippage_bps
         )
@@ -478,6 +488,11 @@ class Engine:
             self.stats.failed_orders += 1
             pos.failed_sells += 1
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
+            if fill.error == "no token balance":
+                # Sold manually or transferred out: stop managing a position we no longer hold.
+                self.portfolio.write_off(pos, now, "no tokens left in wallet")
+                self.store.upsert_position(pos)
+                await self.notifier.send("sell", f"{pos.symbol}: wallet has no tokens left, position closed")
             return False
         pos.failed_sells = 0
         if tp_level is not None and tp_level not in pos.tp_levels_hit:
@@ -516,6 +531,10 @@ class Engine:
 
     async def record_equity_once(self) -> float:
         now = self.clock.now()
+        self.creators.prune(now)
+        self.snipers.prune(now)
+        for mint in [m for m, b in self.copy_buys.items() if max(b.values(), default=0) < now - 86_400]:
+            self.copy_buys.pop(mint, None)
         if self.wallet_balance is not None:
             try:
                 self.portfolio.cash_sol = await self.wallet_balance()

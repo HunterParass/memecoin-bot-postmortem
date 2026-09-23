@@ -89,6 +89,11 @@ async def _check(cfg: Config, secrets: Secrets, mint: str, size_sol: float) -> i
             cand.stage = resolve_stage(cand, snap, now)
             cand.symbol = mint[:6]
         safety = await market.safety(cand, snap, None)
+        if safety.passed:
+            ok, why = await market.pretrade_check(cand, snap)
+            safety.checks["honeypot_test_sell"] = "ok" if ok else why
+            if not ok:
+                safety.fail(why)
         t = Table(title=f"Token check: {mint}", show_lines=False)
         t.add_column("item")
         t.add_column("value")

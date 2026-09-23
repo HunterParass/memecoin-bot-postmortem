@@ -33,6 +33,9 @@ class FakeMarket:
     async def sol_change_24h(self):
         return 0.0
 
+    async def pretrade_check(self, cand, snap):
+        return True, ""
+
     async def safety(self, cand, snap, flow):
         mi = parse_mint_account(cand.mint, load_fixture("mint_clean.json"))
         if not self.safe:
