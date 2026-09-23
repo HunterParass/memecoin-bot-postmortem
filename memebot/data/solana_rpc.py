@@ -147,6 +147,23 @@ class SolanaRpc(HttpApi):
             decimals = int(amt.get("decimals") or decimals)
         return total, decimals
 
+    async def get_token_accounts(self, owner: str) -> list:
+        """Every SPL Token and Token-2022 account the owner has (see execution.accounts)."""
+        from ..execution.accounts import parse_token_accounts
+
+        out = []
+        for program in (TOKEN_PROGRAM, TOKEN_2022_PROGRAM):
+            res = await self.call(
+                "getTokenAccountsByOwner",
+                [owner, {"programId": program}, {"encoding": "jsonParsed", "commitment": "confirmed"}],
+            )
+            out.extend(parse_token_accounts((res or {}).get("value"), program))
+        return out
+
+    async def get_latest_blockhash(self) -> str:
+        res = await self.call("getLatestBlockhash", [{"commitment": "confirmed"}])
+        return ((res or {}).get("value") or {})["blockhash"]
+
     async def send_transaction(self, tx_b64: str, skip_preflight: bool = True) -> str:
         return await self.call(
             "sendTransaction",

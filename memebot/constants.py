@@ -8,6 +8,8 @@ Jupiter developer docs (see RESEARCH.md).
 SOL_MINT = "So11111111111111111111111111111111111111112"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 LAMPORTS_PER_SOL = 1_000_000_000
+# Rent-exempt deposit for an SPL token account (165 bytes). Refunded when the account is closed.
+TOKEN_ACCOUNT_RENT_SOL = 0.00203928
 
 # Programs
 TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"

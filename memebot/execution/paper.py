@@ -35,6 +35,10 @@ class PaperExecutor:
     async def close(self) -> None:
         return None
 
+    async def close_token_accounts(self, mints: list[str] | None = None, protect=()) -> int:
+        """Paper mode: the deposit refund is already modelled in the cost model."""
+        return 0
+
     def _impact_pct(self, req: OrderRequest, size_sol: float, sol_price: float) -> float:
         if req.stage == Stage.CURVE:
             return min(10.0, 100.0 * size_sol / 60.0)
@@ -53,9 +57,11 @@ class PaperExecutor:
 
     async def buy(self, req: OrderRequest) -> Fill:
         await self._latency()
-        fixed = self.costs.fixed_cost_sol()
+        tx_fee = self.costs.fixed_cost_sol(req.stage)
         if self.rng.random() < self.paper.fail_rate:
-            return Fill(False, Side.BUY, req.mint, fees_sol=fixed, error="simulated: tx failed to land", simulated=True)
+            return Fill(False, Side.BUY, req.mint, fees_sol=tx_fee, error="simulated: tx failed to land", simulated=True)
+        # plus the token-account deposit (lost unless reclaimed after the exit, see close_empty_accounts)
+        fixed = tx_fee + self.costs.account_cost_sol()
         price = req.reference_price_usd
         sol_price = req.sol_price_usd
         size = req.sol_amount or 0.0
@@ -64,7 +70,7 @@ class PaperExecutor:
         impact = self._impact_pct(req, size, sol_price)
         slip = self._slip_pct(req.urgent)
         if impact + slip > req.slippage_bps / 100.0:
-            return Fill(False, Side.BUY, req.mint, fees_sol=fixed,
+            return Fill(False, Side.BUY, req.mint, fees_sol=tx_fee,
                         error=f"simulated: slippage {impact + slip:.1f}% > limit", simulated=True)
         fee_pct = self._fee_pct(req, req.market_cap_usd)
         swap_sol = size * (1 - fee_pct / 100.0)
@@ -78,7 +84,7 @@ class PaperExecutor:
 
     async def sell(self, req: OrderRequest) -> Fill:
         await self._latency()
-        fixed = self.costs.fixed_cost_sol()
+        fixed = self.costs.fixed_cost_sol(req.stage)
         # Urgent sells use more aggressive fees/slippage, so they land more reliably.
         fail_rate = self.paper.fail_rate * (0.5 if req.urgent else 1.0)
         if self.rng.random() < fail_rate:

@@ -2,7 +2,7 @@
 
 Fixed per-transaction costs (priority fee plus Jito tip) are large for small
 positions: a 0.005 SOL tip on a 0.1 SOL buy is 5% before the price moves at
-all. A trade is only taken when its expected move clears the full round-trip
+all. So is the ~0.002 SOL token-account deposit if it is never reclaimed. A trade is only taken when its expected move clears the full round-trip
 cost by a safety multiple.
 """
 
@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..config import ExecutionConfig
-from ..constants import JUPITER_FEE_DEFAULT_BPS, JUPITER_FEE_NEW_TOKEN_BPS
+from ..constants import JUPITER_FEE_DEFAULT_BPS, JUPITER_FEE_NEW_TOKEN_BPS, TOKEN_ACCOUNT_RENT_SOL
 from ..models import Stage
 
 
@@ -57,12 +57,22 @@ class CostModel:
     def __init__(self, exe: ExecutionConfig) -> None:
         self.exe = exe
 
-    def fixed_cost_sol(self) -> float:
-        """Per-transaction SOL cost (base fee + priority fee + tip)."""
-        return 0.000005 + self.exe.priority_fee_sol + self.exe.jito_tip_sol
+    def uses_pumpportal(self, stage: Stage | None) -> bool:
+        return stage == Stage.CURVE and self.exe.router == "auto"
+
+    def fixed_cost_sol(self, stage: Stage | None = None) -> float:
+        """Per-transaction SOL cost (base fee + priority fee + tip) on the route this trade takes."""
+        if self.uses_pumpportal(stage):
+            return 0.000005 + self.exe.priority_fee_sol + self.exe.jito_tip_sol
+        return 0.000005 + self.exe.jupiter_tx_cost_sol
+
+    def account_cost_sol(self) -> float:
+        """Per round trip: the token-account deposit is lost unless we close the account after
+        exiting, in which case only the small close transaction is paid."""
+        return 0.00001 if self.exe.close_empty_accounts else TOKEN_ACCOUNT_RENT_SOL
 
     def aggregator_fee_pct(self, stage: Stage, token_age_hours: float | None) -> float:
-        if stage == Stage.CURVE and self.exe.router == "auto":
+        if self.uses_pumpportal(stage):
             return self.exe.aggregator_fee_bps / 100.0
         new = token_age_hours is None or token_age_hours < 24
         return (JUPITER_FEE_NEW_TOKEN_BPS if new else JUPITER_FEE_DEFAULT_BPS) / 100.0
@@ -80,7 +90,7 @@ class CostModel:
         size_sol = max(size_sol, 1e-6)
         venue = 2 * venue_fee_pct(stage, market_cap_usd, dex_id)
         agg = 2 * self.aggregator_fee_pct(stage, token_age_hours)
-        fixed = 2 * self.fixed_cost_sol() / size_sol * 100.0
+        fixed = (2 * self.fixed_cost_sol(stage) + self.account_cost_sol()) / size_sol * 100.0
         if stage == Stage.CURVE:
             impact = 2 * min(10.0, 100.0 * size_sol / 60.0)  # curve depth is ~30-115 virtual SOL
         else:

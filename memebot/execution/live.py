@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
+from typing import Iterable
 
 from ..config import ExecutionConfig
 from ..constants import LAMPORTS_PER_SOL, SOL_MINT
@@ -24,6 +25,7 @@ from ..data.pumpportal import PumpPortalTrader
 from ..data.solana_rpc import SolanaRpc
 from ..models import Fill, OrderRequest, Side, Stage
 from ..utils.clock import Clock
+from .accounts import plan_reclaim, reclaim_accounts
 from .wallet import Wallet
 
 log = logging.getLogger(__name__)
@@ -50,6 +52,21 @@ class LiveExecutor:
 
     async def close(self) -> None:
         return None
+
+    async def close_token_accounts(self, mints: list[str] | None = None, protect: Iterable[str] = ()) -> int:
+        """Close our empty token accounts (for `mints`, or all of them) to get the ~0.002 SOL
+        deposit in each back. Accounts for mints in `protect` (open positions) are left alone."""
+        await asyncio.sleep(3.0)  # let the RPC catch up with the sell that just emptied the account
+        accounts = await self.rpc.get_token_accounts(self.wallet.pubkey)
+        chosen, _ = plan_reclaim(accounts, protect_mints=protect, only_mints=mints)
+        if not chosen:
+            return 0
+        res = await reclaim_accounts(self.rpc, self.wallet, chosen)
+        for err in res.errors:
+            log.warning("closing token accounts failed: %s", err)
+        if res.closed:
+            log.info("closed %d empty token account(s), reclaimed %.5f SOL", res.closed, res.sol_reclaimed)
+        return res.closed
 
     def _use_pumpportal(self, req: OrderRequest) -> bool:
         return self.exe.router == "auto" and req.stage == Stage.CURVE and self.pumpportal is not None

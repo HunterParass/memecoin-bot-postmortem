@@ -1,0 +1,25 @@
+# systemd user service: starts memebot at boot and restarts it if it stops.
+#
+#   mkdir -p ~/.config/systemd/user
+#   cp scripts/linux/memebot.service ~/.config/systemd/user/
+#   # edit WorkingDirectory below if memebot is not in ~/ClaudeBot
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now memebot
+#   loginctl enable-linger $USER     # keep running when you're logged out / after reboot
+#
+# Logs: journalctl --user -u memebot -f   (and the logs/ folder)
+[Unit]
+Description=memebot trading bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/ClaudeBot
+ExecStart=%h/ClaudeBot/.venv/bin/python -m memebot supervise
+Restart=always
+RestartSec=30
+KillSignal=SIGINT
+TimeoutStopSec=90
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent: starts memebot at login and restarts it if it stops.
+  1. Replace /Users/YOU/ClaudeBot below (3 places) with the real folder.
+  2. cp scripts/macos/com.memebot.plist ~/Library/LaunchAgents/
+  3. launchctl load ~/Library/LaunchAgents/com.memebot.plist
+  Keep the Mac awake: System Settings > Energy > "Prevent automatic sleeping when the display is off".
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.memebot</string>
+    <key>WorkingDirectory</key><string>/Users/YOU/ClaudeBot</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/YOU/ClaudeBot/.venv/bin/python</string>
+        <string>-m</string>
+        <string>memebot</string>
+        <string>supervise</string>
+    </array>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>StandardErrorPath</key><string>/Users/YOU/ClaudeBot/logs/launchd.log</string>
+</dict>
+</plist>

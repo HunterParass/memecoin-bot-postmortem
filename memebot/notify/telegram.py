@@ -6,24 +6,11 @@ import logging
 
 import httpx
 
+from .base import MultiNotifier, Notifier
+
+__all__ = ["MultiNotifier", "Notifier", "TelegramNotifier"]
+
 log = logging.getLogger(__name__)
-
-
-class Notifier:
-    """No-op base notifier: logs only."""
-
-    def __init__(self, kinds: list[str] | None = None) -> None:
-        self.kinds = set(kinds or [])
-
-    def wants(self, kind: str) -> bool:
-        return not self.kinds or kind in self.kinds
-
-    async def send(self, kind: str, text: str) -> None:
-        if self.wants(kind):
-            log.info("[%s] %s", kind, text)
-
-    async def close(self) -> None:
-        return None
 
 
 class TelegramNotifier(Notifier):
@@ -34,7 +21,6 @@ class TelegramNotifier(Notifier):
         self._client = httpx.AsyncClient(timeout=10)
 
     async def send(self, kind: str, text: str) -> None:
-        await super().send(kind, text)
         if not self.wants(kind):
             return
         try:

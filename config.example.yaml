@@ -87,26 +87,29 @@ exits:
   emergency_liquidity_drop_pct: 50
   emergency_price_crash_pct: 45
 
-risk:
+risk:                             # `memebot init --bankroll 0.8` tunes this section for your bankroll
   starting_balance_sol: 5.0       # paper-mode bankroll
   risk_per_trade_pct: 1.5         # % of your equity you lose if a stop loss is hit
   max_position_pct: 8
   min_position_sol: 0.05
   max_position_sol: 2.0
   max_open_positions: 5
+  max_positions_per_strategy: 3
   daily_loss_limit_pct: 8         # stop opening trades for the rest of the UTC day
   max_drawdown_pct: 25            # kill switch: stop everything until you reset it
   consecutive_loss_cooldown: 4
   cooldown_minutes: 60
   min_edge_multiple: 2.5          # target move must be >= 2.5x the round-trip cost
+  reserve_sol: 0.05               # never trade this SOL: it pays the fees to sell
 
 execution:
   router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else
   default_slippage_bps: 300
   curve_slippage_bps: 1500
   emergency_slippage_bps: 2500
-  priority_fee_sol: 0.0005
-  jito_tip_sol: 0.001
+  priority_fee_sol: 0.0005        # bonding-curve (PumpPortal) trades
+  jupiter_tx_cost_sol: 0.0005     # estimate of the network fee Jupiter picks for its trades
+  close_empty_accounts: true      # get the ~0.002 SOL token-account deposit back after each exit
 
 paper:
   latency_ms: 900
@@ -114,8 +117,16 @@ paper:
   extra_slippage_bps: 80
 
 notify:
+  email_enabled: true             # needs EMAIL_ADDRESS + EMAIL_APP_PASSWORD in .env (memebot test-email)
+  email_digest_minutes: 60        # buys/sells are bundled into one email this often (0 = one per trade)
+  email_max_per_hour: 12          # alert storm protection
   telegram_enabled: false         # set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env
   telegram_commands: true         # control the bot from Telegram (only your chat id is obeyed)
+
+resilience:                       # running unattended (see "Running 24/7" in README.md)
+  offline_after_s: 45             # nothing got through for this long = internet down: pause new trades
+  resume_grace_s: 120             # after reconnecting, wait for fresh data before trading again
+  heartbeat_interval_s: 300       # ping HEARTBEAT_URL (healthchecks.io) this often
 
 ml:                               # our own prediction models (pip install -e ".[ml]")
   enabled: true
@@ -146,3 +157,4 @@ review:                           # nightly Claude review (pip install -e ".[ai]
 storage:
   db_path: data/memebot.db
   log_dir: logs
+  retain_days: 45                 # old skip/error logs are deleted after this (trades are kept forever)

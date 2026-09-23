@@ -226,8 +226,14 @@ class ExecutionConfig(BaseModel):
     default_slippage_bps: int = 300
     curve_slippage_bps: int = 1500
     emergency_slippage_bps: int = 2500
-    priority_fee_sol: float = 0.0005
-    jito_tip_sol: float = 0.001
+    priority_fee_sol: float = 0.0005   # PumpPortal (bonding-curve) trades; x3 when urgent
+    jito_tip_sol: float = 0.0          # extra tip on PumpPortal trades (not used by Jupiter routes)
+    # Jupiter picks its own priority fee. This is our estimate of it per transaction, used by the
+    # cost model and paper trading. Kept conservative on purpose.
+    jupiter_tx_cost_sol: float = 0.0005
+    # Every new token needs a token account (~0.002 SOL deposit). Close it after a full exit to get
+    # the deposit back. On a small bankroll these deposits add up fast.
+    close_empty_accounts: bool = True
     aggregator_fee_bps: int = 50     # PumpPortal trade-local fee (0.5%)
     confirm_timeout_s: float = 45.0
     max_retries: int = 2
@@ -247,12 +253,33 @@ class NotifyConfig(BaseModel):
     # Accept commands (/status, /pause, /sellall ...) from your Telegram chat. Only the chat id
     # in TELEGRAM_CHAT_ID is obeyed; messages from anyone else are ignored.
     telegram_commands: bool = True
-    notify_on: list[str] = Field(default_factory=lambda: ["buy", "sell", "halt", "error", "daily"])
+    notify_on: list[str] = Field(
+        default_factory=lambda: ["buy", "sell", "halt", "error", "daily", "status", "review"])
+    # Email reports (set EMAIL_ADDRESS and EMAIL_APP_PASSWORD in .env; test with `memebot test-email`)
+    email_enabled: bool = True
+    email_smtp_host: str = "smtp.gmail.com"
+    email_smtp_port: int = 465
+    email_instant: list[str] = Field(default_factory=lambda: ["halt", "error", "status", "review"])
+    email_digest: list[str] = Field(default_factory=lambda: ["buy", "sell"])
+    email_digest_minutes: float = 60.0   # buys/sells are bundled into one email this often (0 = each)
+    email_max_per_hour: int = 12         # beyond this, alerts are folded into the digest
 
 
 class StorageConfig(BaseModel):
     db_path: str = "data/memebot.db"
     log_dir: str = "logs"
+    # Old skip/error events and evaluation snapshots are deleted after this many days so the
+    # database doesn't grow forever. Trades, positions, equity and ML observations are kept.
+    retain_days: float = 45.0
+
+
+class ResilienceConfig(BaseModel):
+    """Running unattended on a home PC: internet drops, crashes, restarts."""
+
+    offline_after_s: float = 45.0   # no API call got through for this long = offline
+    resume_grace_s: float = 120.0   # after reconnecting, wait this long (fresh data) before new trades
+    heartbeat_interval_s: float = 300.0  # ping HEARTBEAT_URL (healthchecks.io) this often
+    downtime_alert_minutes: float = 10.0  # on start, report downtime longer than this
 
 
 class MLConfig(BaseModel):
@@ -322,6 +349,7 @@ class Config(BaseModel):
     paper: PaperConfig = Field(default_factory=PaperConfig)
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
+    resilience: ResilienceConfig = Field(default_factory=ResilienceConfig)
     regime: RegimeConfig = Field(default_factory=RegimeConfig)
     ml: MLConfig = Field(default_factory=MLConfig)
     reputation: ReputationConfig = Field(default_factory=ReputationConfig)
@@ -355,6 +383,10 @@ class Secrets(BaseModel):
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
     anthropic_api_key: str | None = None
+    email_address: str | None = None       # Gmail address that sends the reports
+    email_app_password: str | None = None  # Gmail app password (not your normal password)
+    email_to: str | None = None            # where reports go (defaults to email_address)
+    heartbeat_url: str | None = None       # healthchecks.io ping URL: emails you if the bot goes silent
 
     @classmethod
     def from_env(cls) -> "Secrets":
@@ -367,6 +399,11 @@ class Secrets(BaseModel):
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY") or None,
+            email_address=(os.getenv("EMAIL_ADDRESS") or "").strip() or None,
+            # Google shows app passwords as "abcd efgh ijkl mnop"; the spaces are not part of it.
+            email_app_password=(os.getenv("EMAIL_APP_PASSWORD") or "").replace(" ", "").strip() or None,
+            email_to=(os.getenv("EMAIL_TO") or "").strip() or None,
+            heartbeat_url=(os.getenv("HEARTBEAT_URL") or "").strip() or None,
         )
 
     def __repr__(self) -> str:  # never leak secrets through repr/logging

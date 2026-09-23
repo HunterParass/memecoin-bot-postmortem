@@ -10,6 +10,7 @@ from typing import Any
 
 import httpx
 
+from .net import NET
 from .ratelimit import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -68,9 +69,11 @@ class HttpApi:
             try:
                 resp = await self.client.request(method, url, params=params, json=json, headers=hdrs)
             except (httpx.TransportError, httpx.TimeoutException) as exc:
+                NET.fail()
                 last_exc = exc
                 await asyncio.sleep(self._backoff(attempt))
                 continue
+            NET.ok()  # any HTTP answer, even an error status, proves the connection works
             if resp.status_code == 404 and allow_404:
                 return None
             if resp.status_code in RETRY_STATUSES and attempt < self.max_retries:

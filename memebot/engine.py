@@ -10,6 +10,7 @@ import asyncio
 import json
 import logging
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from .analysis.flow import CreatorRegistry, EarlyBuyerRegistry, TradeTape, compute_flow
@@ -29,6 +30,7 @@ from .discovery.sources import candidate_from_create, candidate_from_migration, 
 from .execution.base import Executor
 from .models import Candidate, MarketSnapshot, OrderRequest, Position, SafetyReport, Side, Signal, Stage
 from .notify.telegram import Notifier
+from .utils.net import NetHealth
 from .portfolio.exits import decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import Store
@@ -94,6 +96,7 @@ class Engine:
         reputation: ReputationDB | None = None,
         ml: MLScorer | None = None,
         metadata: MetadataFetcher | None = None,
+        net: NetHealth | None = None,
     ) -> None:
         self.cfg = cfg
         self.market = market
@@ -134,6 +137,14 @@ class Engine:
         self.review_hook: Callable[[], Awaitable[Any]] | None = None
         self.extra_runners: list[Callable[[], Awaitable[Any]]] = []
         self._last_review_day = ""
+        # unattended operation
+        self.net = net
+        self.offline_since: float | None = None
+        self.entries_blocked_until = 0.0
+        self.outages_today = 0
+        self.offline_s_today = 0.0
+        self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
+        self.restart_note: str | None = None    # why the supervisor restarted us, if it did
 
     # ------------------------------------------------------------------ state
     def restore_state(self) -> None:
@@ -314,7 +325,7 @@ class Engine:
         # While trading is halted we keep evaluating (the outcome tracker keeps learning),
         # but no signal is acted on.
         ok, why = self.risk.can_trade(now)
-        can_enter = ok and not self.manual_pause
+        can_enter = ok and not self.manual_pause and self.offline_since is None and now >= self.entries_blocked_until
         if not can_enter and self.outcomes is None:
             for w in due:
                 w.next_eval = now + self.cfg.discovery.reevaluate_every_s
@@ -613,6 +624,7 @@ class Engine:
                 # Sold manually or transferred out: stop managing a position we no longer hold.
                 self.portfolio.write_off(pos, now, "no tokens left in wallet")
                 self.store.upsert_position(pos)
+                self.reclaim_accounts([pos.mint])
                 await self.notifier.send("sell", f"{pos.symbol}: wallet has no tokens left, position closed")
             return False
         pos.failed_sells = 0
@@ -640,6 +652,7 @@ class Engine:
             self.vault.on_close(pnl)
             await self._maybe_sweep(now)
             self.tapes.pop(pos.mint, None)
+            self.reclaim_accounts([pos.mint])
             await self.notifier.send(
                 "sell",
                 f"{tag}CLOSED {pos.symbol} [{pos.strategy}] PnL {pnl:+.4f} SOL "
@@ -648,6 +661,21 @@ class Engine:
         else:
             await self.notifier.send("sell", f"{tag}SOLD {fraction:.0%} of {pos.symbol} | {reason}")
         return True
+
+    def reclaim_accounts(self, mints: list[str] | None) -> None:
+        """Close empty token accounts in the background to get their ~0.002 SOL deposits back."""
+        closer = getattr(self.executor, "close_token_accounts", None)
+        if closer is None or self.executor.simulated or not self.cfg.execution.close_empty_accounts:
+            return
+        protect = [p.mint for p in self.portfolio.open_positions()]
+
+        async def run() -> None:
+            try:
+                await closer(mints, protect=protect)
+            except Exception as exc:
+                log.warning("token account cleanup failed: %s", exc)
+
+        self._spawn(run())
 
     async def _maybe_sweep(self, now: float) -> None:
         if not self.cfg.profit_sweep.enabled:
@@ -722,6 +750,57 @@ class Engine:
             self.store.event("strategy_paused", msg, ts=now)
             await self.notifier.send("halt", msg)
 
+    # ----------------------------------------------------- connectivity
+    async def check_network_once(self) -> None:
+        """Pause new entries while the internet is down; resume on fresh data once it's back."""
+        if self.net is None:
+            return
+        now = self.clock.now()
+        if self.net.is_offline(now):
+            if self.offline_since is None:
+                self.offline_since = self.net.offline_since() or now
+                log.warning("internet connection lost: no new trades until it is back")
+                self.store.event("net", "offline", ts=now)
+                await self.notifier.send(
+                    "status", "Internet connection lost. New trades are paused; open positions are managed "
+                              "again as soon as the connection is back.")
+            return
+        if self.offline_since is None:
+            return
+        down_s = now - self.offline_since
+        self.offline_since = None
+        self.outages_today += 1
+        self.offline_s_today += down_s
+        # Entry confirmations collected before the outage are stale: start them over, and give the
+        # watchlist a little time to refresh before any new trade.
+        self.entries_blocked_until = now + self.cfg.resilience.resume_grace_s
+        for w in self.watchlist.values():
+            w.signal_streak.clear()
+            w.next_eval = min(w.next_eval, now)
+        n_open = len(self.portfolio.open_positions())
+        msg = (f"Back online after {down_s / 60:.1f} min. {n_open} open position(s) are being checked now; "
+               f"new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
+        log.warning(msg)
+        self.store.event("net", msg, ts=now)
+        await self.notifier.send("status", msg)
+
+    def _startup_note(self, now: float) -> str:
+        parts = []
+        if self.restart_note:
+            parts.append(f"Restarted automatically ({self.restart_note}).")
+        last = self.store.last_equity_ts()
+        if last is not None and now - last > self.cfg.resilience.downtime_alert_minutes * 60:
+            parts.append(f"The bot was not running for {(now - last) / 3600:.1f} h before this start.")
+        return " ".join(parts)
+
+    def _touch_heartbeat(self) -> None:
+        if not self.heartbeat_file:
+            return
+        try:
+            Path(self.heartbeat_file).write_text(str(self.clock.now()))
+        except OSError as exc:
+            log.debug("heartbeat file: %s", exc)
+
     # ------------------------------------------------------ regime / equity
     async def update_regime_once(self) -> None:
         chg = await self.market.sol_change_24h()
@@ -755,9 +834,16 @@ class Engine:
         self.store.equity(now, equity, self.portfolio.cash_sol, len(self.portfolio.open_positions()),
                           self.regime.state.label)
         self.persist_state()
+        self._touch_heartbeat()
         day = self.risk.state.day
         if self._summary_day and day != self._summary_day:
-            await self.notifier.send("daily", f"Daily summary ({self._summary_day}): " + self.summary_line())
+            await self.notifier.send("daily", self.daily_report(self._summary_day))
+            self.outages_today, self.offline_s_today = 0, 0.0
+            self.reclaim_accounts(None)  # daily catch-all for accounts a failed cleanup left behind
+            try:
+                self.store.prune(now - self.cfg.storage.retain_days * 86_400)
+            except Exception as exc:
+                log.warning("database prune failed: %s", exc)
         self._summary_day = day
         return equity
 
@@ -816,14 +902,17 @@ class Engine:
             asyncio.create_task(self._loop("equity", self.record_equity_once, 60.0)),
             asyncio.create_task(self._loop("outcomes", self.update_outcomes_once, 60.0)),
             asyncio.create_task(self._loop("review", self.maybe_run_review, 60.0)),
+            asyncio.create_task(self._loop("network", self.check_network_once, 10.0)),
         ]
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
             tasks.append(asyncio.create_task(runner()))
         mode = "PAPER" if self.executor.simulated else "LIVE"
-        await self.notifier.send("daily", f"memebot started in {mode} mode. Strategies: "
-                                          f"{', '.join(s.name for s in self.strategies)}")
+        note = self._startup_note(self.clock.now())
+        await self.notifier.send("status", f"memebot started in {mode} mode. Strategies: "
+                                           f"{', '.join(s.name for s in self.strategies)}. "
+                                           f"{len(self.portfolio.open_positions())} open position(s). {note}".strip())
         try:
             await self._stop.wait()
         finally:
@@ -831,7 +920,51 @@ class Engine:
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             self.persist_state()
-            await self.notifier.send("daily", "memebot stopped. " + self.summary_line())
+            await self.notifier.send("status", "memebot stopped. " + self.summary_line())
+
+    def daily_report(self, day: str) -> str:
+        """Plain-text daily summary (the daily email / Telegram message)."""
+        from datetime import datetime, timezone
+
+        start = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+        end = start + 86_400
+        eq = self.portfolio.equity_sol(self.sol_price)
+        mode = "PAPER" if self.executor.simulated else "LIVE"
+        lines = [f"Daily summary for {day} (UTC), {mode} mode", ""]
+        base = self.start_equity or self.cfg.risk.starting_balance_sol
+        chg = (eq / base - 1) * 100 if base else 0.0
+        usd = f" (~${eq * self.sol_price:,.0f})" if self.sol_price else ""
+        lines.append(f"Equity: {eq:.4f} SOL{usd}, {chg:+.1f}% since the start ({base:.4f} SOL)")
+        if self.vault.state.sweeps or self.vault.state.pending_sol:
+            lines.append("Profit vault: " + self.vault.line())
+        closed = [p for p in self.portfolio.closed if p.closed_at is not None and start <= p.closed_at < end]
+        pnl = sum(p.realized_sol - p.entry_sol for p in closed)
+        wins = sum(1 for p in closed if p.realized_sol > p.entry_sol)
+        lines.append(f"Closed that day: {len(closed)} trade(s), {wins} won, net {pnl:+.4f} SOL")
+        for p in sorted(closed, key=lambda p: p.closed_at or 0):
+            r = p.realized_sol - p.entry_sol
+            pct = r / p.entry_sol * 100 if p.entry_sol else 0.0
+            lines.append(f"  {r:+.4f} SOL ({pct:+.0f}%)  {p.symbol} [{p.strategy}]  {p.exit_reason or ''}")
+        open_pos = self.portfolio.open_positions()
+        lines.append(f"Open now: {len(open_pos)}")
+        for p in open_pos:
+            g = p.gain_pct(p.last_price_usd) if p.last_price_usd else 0.0
+            lines.append(f"  {p.symbol} [{p.strategy}] {g:+.0f}% on {p.entry_sol:.3f} SOL")
+        st = self.risk.state
+        if st.kill_switch:
+            lines.append(f"KILL SWITCH ON: {st.kill_reason}. Trading stays off until `memebot reset-kill-switch`.")
+        if self.paused_strategies:
+            lines.append("Paused strategies: " + ", ".join(sorted(self.paused_strategies)))
+        if self.manual_pause:
+            lines.append("New trades are paused by you.")
+        health = f"Health: {self.outages_today} internet outage(s)"
+        if self.outages_today:
+            health += f", {self.offline_s_today / 60:.0f} min offline in total"
+        lines.append(health)
+        s = self.stats
+        lines.append(f"Since start-up: {s.candidates} tokens found, {s.evaluations} checks, "
+                     f"{s.safety_rejects} failed safety, {s.signals} buy signals, {s.entries} entries")
+        return "\n".join(lines)
 
     def summary_line(self) -> str:
         eq = self.portfolio.equity_sol(self.sol_price)

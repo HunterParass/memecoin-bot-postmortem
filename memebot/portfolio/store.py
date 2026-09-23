@@ -187,6 +187,21 @@ class Store:
         )
         self.conn.commit()
 
+    def prune(self, before_ts: float) -> int:
+        """Delete old noise (skips, failed orders, evaluation snapshots). Trades, positions,
+        equity, halts and ML observations are kept forever."""
+        cur = self.conn.execute(
+            "DELETE FROM events WHERE ts < ? AND kind IN ('skip', 'order_failed', 'error', 'net', 'narrative')",
+            (before_ts,))
+        n = cur.rowcount
+        n += self.conn.execute("DELETE FROM evaluations WHERE ts < ?", (before_ts,)).rowcount
+        self.conn.commit()
+        return n
+
+    def last_equity_ts(self) -> float | None:
+        row = self.conn.execute("SELECT MAX(ts) FROM equity").fetchone()
+        return row[0] if row and row[0] is not None else None
+
     def kv_get(self, key: str) -> Any:
         row = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
         return json.loads(row["value"]) if row else None

@@ -3,6 +3,8 @@
   memebot init                 create config.yaml and .env from the examples
   memebot check <MINT>         full safety + score report for one token (no trading)
   memebot run                  start the bot (paper mode unless config says live)
+  memebot supervise            start the bot and restart it if it crashes/freezes (use this 24/7)
+  memebot test-email           send a test email (Gmail reports)
   memebot simulate             run the bot on a synthetic market (offline)
   memebot fetch-history        download real 1-minute candles (GeckoTerminal) for backtesting
   memebot backtest             replay real candles through entry rules + the bot's exit logic
@@ -13,6 +15,7 @@
   memebot review               Claude reviews recent trading and proposes config changes
   memebot resume-strategy X    un-pause a strategy that was auto-paused for losing
   memebot wallet new|show      create a fresh trading wallet / show balance
+  memebot wallet reclaim       close empty token accounts to get their deposits back
   memebot reset-kill-switch    re-enable trading after the drawdown kill switch fired
 """
 
@@ -21,6 +24,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
 import shutil
 import signal
 import sys
@@ -63,19 +67,51 @@ def build_live_components(cfg: Config, secrets: Secrets, store=None):
 
 # ---------------------------------------------------------------- commands
 def cmd_init(args: argparse.Namespace) -> int:
+    from .profiles import apply_overrides, bankroll_overrides
+
     root = Path(__file__).resolve().parent.parent
-    for src, dst in (("config.example.yaml", "config.yaml"), (".env.example", ".env")):
+    overrides = bankroll_overrides(args.bankroll) if args.bankroll else {}
+    for src, dst in (("config.example.yaml", args.config), (".env.example", ".env")):
         if Path(dst).exists():
             console.print(f"[yellow]{dst} already exists, leaving it alone[/]")
+            if overrides and dst == args.config:
+                console.print(f"  To use the {args.bankroll} SOL settings, delete {dst} and run this again.")
             continue
         s = root / src
         if not s.exists():
             console.print(f"[red]{src} not found[/]")
             continue
-        shutil.copy(s, dst)
-        console.print(f"[green]created {dst}[/]")
+        if overrides and dst == args.config:
+            Path(dst).write_text(apply_overrides(s.read_text(), overrides))
+            console.print(f"[green]created {dst}[/] tuned for a {args.bankroll} SOL bankroll:")
+            for (sec, key), val in overrides.items():
+                console.print(f"  {sec}.{key} = {val}")
+        else:
+            shutil.copy(s, dst)
+            console.print(f"[green]created {dst}[/]")
+    if args.bankroll:
+        _print_fee_drag(load_config(args.config) if Path(args.config).exists() else Config())
     console.print("Next: edit .env (Jupiter API key, RPC), then run [bold]memebot check <mint>[/] or [bold]memebot run[/].")
     return 0
+
+
+def _print_fee_drag(cfg: Config) -> None:
+    """What a typical position pays in costs, so small accounts see the fee drag up front."""
+    from .models import Stage
+    from .risk.costs import CostModel
+
+    r = cfg.risk
+    b = r.starting_balance_sol
+    size = b * r.risk_per_trade_pct / cfg.exits.stop_loss_pct
+    size = max(r.min_position_sol, min(size, r.max_position_sol, b * r.max_position_pct / 100.0))
+    cost = CostModel(cfg.execution).round_trip(size, Stage.MIGRATED, 60_000, 130.0, 250_000, "pumpswap", 1.0)
+    console.print(
+        f"Typical position: {size:.3f} SOL. Buying and selling a fresh pump.fun graduate costs about "
+        f"{cost.total_pct:.1f}% of it (pool fees {cost.venue_pct:.1f}%, Jupiter {cost.aggregator_pct:.1f}%, "
+        f"network fees {cost.fixed_pct:.1f}%, price impact + slippage {cost.impact_pct + cost.slippage_pct:.1f}%). "
+        f"A trade is only taken when its target move is at least {r.min_edge_multiple}x that "
+        f"(about {cost.total_pct * r.min_edge_multiple:.0f}%)."
+    )
 
 
 async def _check(cfg: Config, secrets: Secrets, mint: str, size_sol: float) -> int:
@@ -153,10 +189,12 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 async def _run(cfg: Config, secrets: Secrets) -> int:
     from .data.pumpportal import PumpPortalStream, PumpPortalTrader
+    from .supervisor import HEARTBEAT_ENV, RESTART_ENV
+    from .utils.net import NET
     from .discovery.sources import poll_dexscreener, poll_jupiter
     from .engine import Engine
     from .execution.paper import PaperExecutor
-    from .notify.telegram import Notifier, TelegramNotifier
+    from .notify.telegram import MultiNotifier, Notifier, TelegramNotifier
     from .portfolio.store import Store
 
     store = Store(cfg.storage.db_path)
@@ -188,9 +226,17 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         executor = PaperExecutor(cfg.paper, cfg.execution)
         console.print(f"[bold green]PAPER TRADING[/] with a simulated {cfg.risk.starting_balance_sol} SOL bankroll")
 
-    notifier = Notifier(cfg.notify.notify_on)
+    channels: list[Notifier] = []
     if cfg.notify.telegram_enabled and secrets.telegram_bot_token and secrets.telegram_chat_id:
-        notifier = TelegramNotifier(secrets.telegram_bot_token, secrets.telegram_chat_id, cfg.notify.notify_on)
+        channels.append(TelegramNotifier(secrets.telegram_bot_token, secrets.telegram_chat_id, cfg.notify.notify_on))
+    emailer = None
+    if cfg.notify.email_enabled and secrets.email_address and secrets.email_app_password:
+        from .notify.email import EmailNotifier
+
+        emailer = EmailNotifier(cfg.notify, secrets.email_address, secrets.email_app_password, secrets.email_to)
+        channels.append(emailer)
+        console.print(f"Email reports on: to {emailer.to}")
+    notifier = MultiNotifier(channels, cfg.notify.notify_on)
     ml = None
     if cfg.ml.enabled:
         from .ml.model import MLScorer, sklearn_available
@@ -208,14 +254,24 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         metadata = MetadataFetcher()
     engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
                     wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
-                    metadata=metadata)
+                    metadata=metadata, net=NET)
+    engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
+    engine.restart_note = os.getenv(RESTART_ENV) or None
+    NET.offline_after_s = cfg.resilience.offline_after_s
+    if emailer is not None:
+        engine.extra_runners.append(emailer.run)
+    if secrets.heartbeat_url:
+        from .notify.heartbeat import Heartbeat
+
+        heartbeat = Heartbeat(secrets.heartbeat_url, cfg.resilience.heartbeat_interval_s)
+        engine.extra_runners.append(heartbeat.run)
     if cfg.review.enabled:
         from .review import run_review
 
         async def review_hook() -> None:
             res = await run_review(store, cfg)
             log.info("daily review: %s", res.path if res.ok else res.error)
-            await notifier.send("daily", res.telegram_text())
+            await notifier.send("review", res.telegram_text())
 
         engine.review_hook = review_hook
     commander = None
@@ -250,9 +306,15 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    from .supervisor import EXIT_ALREADY_RUNNING, EXIT_REFUSED
     from .utils.logging import setup_logging
+    from .utils.singleton import AlreadyRunning, InstanceLock
 
-    cfg = load_config(args.config)
+    try:
+        cfg = load_config(args.config)
+    except Exception as exc:
+        console.print(f"[red]Could not load {args.config}:[/] {exc}")
+        return EXIT_REFUSED
     if args.paper:
         cfg.mode = "paper"
     setup_logging(cfg.storage.log_dir, args.log_level)
@@ -261,8 +323,59 @@ def cmd_run(args: argparse.Namespace) -> int:
             f"[red]Refusing to trade live.[/] config says mode: live, but {LIVE_CONFIRM_ENV}=yes is not set.\n"
             "Paper trade first. When you are ready, set it in .env and restart."
         )
+        return EXIT_REFUSED
+    lock = InstanceLock(Path(cfg.storage.db_path).with_suffix(".lock"))
+    try:
+        lock.acquire()
+    except AlreadyRunning as exc:
+        console.print(f"[red]{exc}[/]. Stop the other one first (two bots would trade the same wallet).")
+        return EXIT_ALREADY_RUNNING
+    try:
+        return asyncio.run(_run(cfg, Secrets.from_env()))
+    finally:
+        lock.release()
+
+
+def cmd_test_email(args: argparse.Namespace) -> int:
+    from .notify.email import EmailError, send_email
+
+    cfg = load_config(args.config)
+    secrets = Secrets.from_env()
+    if not (secrets.email_address and secrets.email_app_password):
+        console.print("[red]Set EMAIL_ADDRESS and EMAIL_APP_PASSWORD in .env first[/] "
+                      "(Gmail app password: https://myaccount.google.com/apppasswords).")
+        return 1
+    to = secrets.email_to or secrets.email_address
+    n = cfg.notify
+    body = ("This is a test email from memebot.\n\n"
+            "If you can read this, email reports work. You will get:\n"
+            f"  - alerts right away: {', '.join(n.email_instant)}\n"
+            f"  - a digest of buys and sells every {n.email_digest_minutes:.0f} minutes\n"
+            "  - a daily summary just after midnight UTC (8 pm Eastern / 5 pm Pacific in summer)\n")
+    try:
+        send_email(n.email_smtp_host, n.email_smtp_port, secrets.email_address, secrets.email_app_password,
+                   to, "[memebot] Test email", body)
+    except EmailError as exc:
+        console.print(f"[red]Email failed:[/] {exc}")
+        return 1
+    console.print(f"[green]Sent![/] Check the inbox of {to} (and the spam folder, the first time).")
+    return 0
+
+
+def cmd_supervise(args: argparse.Namespace) -> int:
+    from .supervisor import Supervisor
+
+    try:
+        cfg = load_config(args.config)
+    except Exception as exc:
+        console.print(f"[red]Could not load {args.config}:[/] {exc}")
         return 2
-    return asyncio.run(_run(cfg, Secrets.from_env()))
+    run_args = ["--config", args.config, "run", "--log-level", args.log_level]
+    if args.paper:
+        run_args.append("--paper")
+    console.print("Supervisor on: the bot is restarted automatically if it crashes or freezes. "
+                  "Press Ctrl+C to stop everything.")
+    return Supervisor(run_args, log_dir=cfg.storage.log_dir).run()
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
@@ -501,6 +614,8 @@ def cmd_wallet(args: argparse.Namespace) -> int:
         console.print(f"[red]{exc}[/]")
         return 1
     cfg = load_config(args.config)
+    if args.action == "reclaim":
+        return asyncio.run(_reclaim(cfg, w, args.burn or [], args.yes))
 
     async def bal() -> float:
         from .data.solana_rpc import SolanaRpc
@@ -513,6 +628,42 @@ def cmd_wallet(args: argparse.Namespace) -> int:
 
     console.print(f"Wallet {w.pubkey}: {asyncio.run(bal()):.4f} SOL")
     return 0
+
+
+async def _reclaim(cfg: Config, wallet, burn: list[str], yes: bool) -> int:
+    """Close empty token accounts (and burn+close the mints named with --burn) to get deposits back."""
+    from .data.solana_rpc import SolanaRpc
+    from .execution.accounts import plan_reclaim, reclaim_accounts
+    from .portfolio.store import Store
+
+    protect: list[str] = []
+    if Path(cfg.storage.db_path).exists():
+        store = Store(cfg.storage.db_path)
+        protect = [row["mint"] for row in store.open_positions()]
+        store.close()
+    rpc = SolanaRpc(cfg.api.rpc_url, 2.0)
+    try:
+        accounts = await rpc.get_token_accounts(wallet.pubkey)
+        chosen, skipped = plan_reclaim(accounts, burn_mints=burn, protect_mints=protect)
+        for why in skipped:
+            console.print(f"[dim]skip {why}[/]")
+        if not chosen:
+            console.print("Nothing to reclaim.")
+            return 0
+        total = sum(a.rent_sol for a in chosen)
+        n_burn = sum(1 for a in chosen if a.amount > 0)
+        console.print(f"{len(chosen)} token account(s) can be closed for {total:.5f} SOL"
+                      + (f" ({n_burn} after burning their leftover tokens)" if n_burn else ""))
+        if not yes:
+            console.print("Dry run. Add [bold]--yes[/] to do it.")
+            return 0
+        res = await reclaim_accounts(rpc, wallet, chosen)
+        console.print(f"[green]Closed {res.closed}[/] account(s), reclaimed {res.sol_reclaimed:.5f} SOL")
+        for err in res.errors:
+            console.print(f"[red]{err}[/]")
+        return 0 if not res.errors else 1
+    finally:
+        await rpc.close()
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -600,7 +751,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", default="config.yaml")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("init", help="create config.yaml and .env").set_defaults(fn=cmd_init)
+    ini = sub.add_parser("init", help="create config.yaml and .env")
+    ini.add_argument("--bankroll", type=float, default=None,
+                     help="your trading bankroll in SOL; tunes position sizes and fees for it (e.g. 0.8)")
+    ini.set_defaults(fn=cmd_init)
 
     c = sub.add_parser("check", help="safety + score report for one token")
     c.add_argument("mint")
@@ -611,6 +765,14 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--paper", action="store_true", help="force paper mode regardless of config")
     r.add_argument("--log-level", default="INFO")
     r.set_defaults(fn=cmd_run)
+
+    sub.add_parser("test-email", help="send a test email using EMAIL_ADDRESS / EMAIL_APP_PASSWORD from .env") \
+        .set_defaults(fn=cmd_test_email)
+
+    sv = sub.add_parser("supervise", help="run the bot and restart it automatically if it crashes or freezes")
+    sv.add_argument("--paper", action="store_true", help="force paper mode regardless of config")
+    sv.add_argument("--log-level", default="INFO")
+    sv.set_defaults(fn=cmd_supervise)
 
     s = sub.add_parser("simulate", help="run on a synthetic market (offline)")
     s.add_argument("--hours", type=float, default=24)
@@ -662,8 +824,12 @@ def main(argv: list[str] | None = None) -> int:
     rp.set_defaults(fn=cmd_report)
 
     w = sub.add_parser("wallet", help="create or inspect the trading wallet")
-    w.add_argument("action", choices=["new", "show"])
+    w.add_argument("action", choices=["new", "show", "reclaim"],
+                   help="reclaim = close empty token accounts to get their ~0.002 SOL deposits back")
     w.add_argument("--path", default="wallet.keypair.json")
+    w.add_argument("--yes", action="store_true", help="reclaim: actually send the transactions")
+    w.add_argument("--burn", action="append", metavar="MINT",
+                   help="reclaim: also burn this (worthless) token's leftovers and close its account")
     w.set_defaults(fn=cmd_wallet)
 
     sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
