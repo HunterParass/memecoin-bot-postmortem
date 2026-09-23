@@ -1,0 +1,12 @@
+{
+  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "tokenType": "",
+  "risks": [
+    {"name": "Low Liquidity", "value": "$4,000", "description": "Low amount of liquidity in the token pool", "score": 1000, "level": "danger"},
+    {"name": "Top 10 holders high ownership", "value": "", "description": "The top 10 users hold more than 70% token supply", "score": 3000, "level": "danger"},
+    {"name": "Low amount of LP Providers", "value": "", "description": "Only a few users are providing liquidity", "score": 400, "level": "warn"}
+  ],
+  "score": 4401,
+  "score_normalised": 44,
+  "lpLockedPct": 100
+}

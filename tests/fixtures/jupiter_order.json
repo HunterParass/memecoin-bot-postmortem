@@ -1,0 +1,14 @@
+{
+  "mode": "ultra",
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "outputMint": "TokenMint111",
+  "inAmount": "100000000",
+  "outAmount": "1234567890",
+  "priceImpact": -1.25,
+  "slippageBps": 120,
+  "feeBps": 50,
+  "feeMint": "So11111111111111111111111111111111111111112",
+  "router": "metis",
+  "requestId": "req-123",
+  "transaction": "BASE64TX"
+}

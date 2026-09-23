@@ -1,0 +1,7 @@
+{
+  "create": {"signature": "sigC", "mint": "NewMint1pump", "traderPublicKey": "Creator111", "txType": "create", "initialBuy": 35000000.5, "solAmount": 1.0, "bondingCurveKey": "Curve111", "vTokensInBondingCurve": 1038000000.0, "vSolInBondingCurve": 31.01, "marketCapSol": 29.87, "name": "New Coin", "symbol": "NEW", "uri": "https://ipfs.io/ipfs/abc", "pool": "pump"},
+  "buy": {"signature": "sigB", "mint": "NewMint1pump", "traderPublicKey": "Buyer111", "txType": "buy", "tokenAmount": 3000000.0, "solAmount": 0.1, "newTokenBalance": 3000000.0, "bondingCurveKey": "Curve111", "vTokensInBondingCurve": 676450000.0, "vSolInBondingCurve": 47.59, "marketCapSol": 70.35, "pool": "pump"},
+  "sell": {"signature": "sigS", "mint": "NewMint1pump", "traderPublicKey": "Creator111", "txType": "sell", "tokenAmount": 35000000.5, "solAmount": 1.5, "newTokenBalance": 0, "vTokensInBondingCurve": 711450000.0, "vSolInBondingCurve": 45.25, "marketCapSol": 63.6, "pool": "pump"},
+  "migrate": {"signature": "sigM", "mint": "OldMint1pump", "txType": "migrate", "pool": "pump-amm"},
+  "ack": {"message": "Successfully subscribed to token creation events."}
+}

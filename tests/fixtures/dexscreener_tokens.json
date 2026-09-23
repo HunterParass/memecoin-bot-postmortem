@@ -1,0 +1,35 @@
+[
+  {
+    "chainId": "solana",
+    "dexId": "pumpswap",
+    "url": "https://dexscreener.com/solana/pairAAA",
+    "pairAddress": "pairAAA",
+    "baseToken": {"address": "TokenMint111", "name": "Test Coin", "symbol": "TEST"},
+    "quoteToken": {"address": "So11111111111111111111111111111111111111112", "name": "Wrapped SOL", "symbol": "SOL"},
+    "priceNative": "0.00000085",
+    "priceUsd": "0.00009945",
+    "txns": {"m5": {"buys": 42, "sells": 17}, "h1": {"buys": 410, "sells": 300}, "h6": {"buys": 900, "sells": 850}, "h24": {"buys": 2000, "sells": 1900}},
+    "volume": {"h24": 350000.5, "h6": 120000, "h1": 45000, "m5": 5200},
+    "priceChange": {"m5": 3.2, "h1": 25.5, "h6": -4.1, "h24": 120},
+    "liquidity": {"usd": 41000.12, "base": 206000000, "quote": 175.3},
+    "fdv": 99450,
+    "marketCap": 99450,
+    "pairCreatedAt": 1789990000000,
+    "info": {
+      "imageUrl": "https://example.com/img.png",
+      "websites": [{"label": "Website", "url": "https://testcoin.fun"}],
+      "socials": [{"type": "twitter", "url": "https://x.com/testcoin"}, {"type": "telegram", "url": "https://t.me/testcoin"}]
+    }
+  },
+  {
+    "chainId": "solana",
+    "dexId": "raydium",
+    "pairAddress": "pairBBB",
+    "baseToken": {"address": "TokenMint111", "name": "Test Coin", "symbol": "TEST"},
+    "quoteToken": {"address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "symbol": "USDC"},
+    "priceNative": "0.0000995",
+    "priceUsd": "0.0000995",
+    "liquidity": {"usd": 3000},
+    "pairCreatedAt": 1789995000000
+  }
+]

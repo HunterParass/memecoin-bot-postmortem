@@ -1,0 +1,359 @@
+"""Command line interface.
+
+  memebot init                 create config.yaml and .env from the examples
+  memebot check <MINT>         full safety + score report for one token (no trading)
+  memebot run                  start the bot (paper mode unless config says live)
+  memebot simulate             run the bot on a synthetic market (offline)
+  memebot report               performance stats from the trade journal
+  memebot wallet new|show      create a fresh trading wallet / show balance
+  memebot reset-kill-switch    re-enable trading after the drawdown kill switch fired
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import logging
+import shutil
+import signal
+import sys
+from pathlib import Path
+
+from rich.console import Console
+from rich.table import Table
+
+from .config import Config, Secrets, live_trading_confirmed, load_config, load_dotenv, LIVE_CONFIRM_ENV
+
+console = Console()
+log = logging.getLogger("memebot")
+
+
+# ---------------------------------------------------------------- builders
+def build_live_components(cfg: Config, secrets: Secrets):
+    from .analysis.flow import CreatorRegistry
+    from .analysis.safety import SafetyInspector
+    from .data.dexscreener import DexScreener
+    from .data.jupiter import Jupiter
+    from .data.provider import LiveMarketData
+    from .data.rugcheck import RugCheck
+    from .data.solana_rpc import SolanaRpc
+
+    a = cfg.api
+    dex = DexScreener(a.dexscreener_base_url, a.dexscreener_rps, timeout_s=a.timeout_s)
+    jup = Jupiter(a.jupiter_base_url, a.jupiter_rps, api_key=secrets.jupiter_api_key, timeout_s=a.timeout_s)
+    rpc = SolanaRpc(a.rpc_url, a.rpc_rps, timeout_s=a.timeout_s)
+    rug = RugCheck(a.rugcheck_base_url, a.rugcheck_rps, api_key=secrets.rugcheck_api_key, timeout_s=a.timeout_s) \
+        if cfg.safety.use_rugcheck else None
+    creators = CreatorRegistry()
+    inspector = SafetyInspector(cfg.safety, rpc, jup, rug, creators)
+    market = LiveMarketData(dex, jup, inspector)
+    clients = [c for c in (dex, jup, rpc, rug) if c is not None]
+    return market, dex, jup, rpc, creators, clients
+
+
+# ---------------------------------------------------------------- commands
+def cmd_init(args: argparse.Namespace) -> int:
+    root = Path(__file__).resolve().parent.parent
+    for src, dst in (("config.example.yaml", "config.yaml"), (".env.example", ".env")):
+        if Path(dst).exists():
+            console.print(f"[yellow]{dst} already exists, leaving it alone[/]")
+            continue
+        s = root / src
+        if not s.exists():
+            console.print(f"[red]{src} not found[/]")
+            continue
+        shutil.copy(s, dst)
+        console.print(f"[green]created {dst}[/]")
+    console.print("Next: edit .env (Jupiter API key, RPC), then run [bold]memebot check <mint>[/] or [bold]memebot run[/].")
+    return 0
+
+
+async def _check(cfg: Config, secrets: Secrets, mint: str, size_sol: float) -> int:
+    from .analysis.scoring import score_token
+    from .discovery.sources import resolve_stage
+    from .models import Candidate
+    from .risk.costs import CostModel
+    from .strategy.base import EvalContext
+    from .strategy.strategies import build_strategies
+    import time
+
+    market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets)
+    try:
+        now = time.time()
+        snaps = await market.snapshots([mint])
+        snap = snaps.get(mint)
+        cand = Candidate(mint=mint, source="manual")
+        if snap:
+            cand.stage = resolve_stage(cand, snap, now)
+            cand.symbol = mint[:6]
+        safety = await market.safety(cand, snap, None)
+        t = Table(title=f"Token check: {mint}", show_lines=False)
+        t.add_column("item")
+        t.add_column("value")
+        if snap:
+            t.add_row("stage", cand.stage.value)
+            t.add_row("price", f"${snap.price_usd:.10g}" if snap.price_usd else "?")
+            t.add_row("market cap", f"${snap.market_cap_usd:,.0f}" if snap.market_cap_usd else "?")
+            t.add_row("liquidity", f"${snap.liquidity_usd:,.0f}" if snap.liquidity_usd else "?")
+            t.add_row("volume 1h", f"${snap.volume_1h:,.0f}" if snap.volume_1h else "?")
+            t.add_row("change 5m / 1h", f"{snap.price_change_5m}% / {snap.price_change_1h}%")
+            t.add_row("organic score", f"{snap.organic_score}")
+            t.add_row("holders", f"{snap.holder_count}")
+            t.add_row("socials", ", ".join(sorted(snap.socials)) or "none")
+        else:
+            t.add_row("market data", "[yellow]not found on DexScreener/Jupiter[/]")
+        verdict = "[green]PASS[/]" if safety.passed else "[red]FAIL[/]"
+        t.add_row("safety", verdict)
+        for r in safety.hard_fails:
+            t.add_row("  hard fail", f"[red]{r}[/]")
+        for r in safety.warnings:
+            t.add_row("  warning", f"[yellow]{r}[/]")
+        for k, v in safety.checks.items():
+            t.add_row(f"  {k}", str(v))
+        if snap and safety.passed:
+            score = score_token(snap, cand.stage, cfg.scoring, safety, None, cand.socials)
+            t.add_row("score", f"[bold]{score.total:.0f}[/]/100  {' '.join(score.reasons)}")
+            for k, v in score.components.items():
+                t.add_row(f"  {k}", f"{v:.2f}")
+            ctx = EvalContext(cand=cand, snap=snap, safety=safety, score=score, now=now)
+            for s in build_strategies(cfg.strategies):
+                sig = s.evaluate(ctx) if s.enabled else None
+                t.add_row(f"strategy {s.name}", ("[green]BUY: " + sig.reason + "[/]") if sig else
+                          ("-" if s.enabled else "disabled"))
+            cost = CostModel(cfg.execution).round_trip(size_sol, cand.stage, snap.liquidity_usd, snap.sol_price_usd,
+                                                       snap.market_cap_usd, snap.dex_id, snap.age_hours(now))
+            t.add_row(f"round-trip cost @ {size_sol} SOL", f"{cost.total_pct:.1f}% (fees {cost.venue_pct + cost.aggregator_pct:.1f}%, "
+                      f"tx {cost.fixed_pct:.1f}%, impact {cost.impact_pct:.1f}%)")
+        console.print(t)
+        return 0 if safety.passed else 1
+    finally:
+        for c in clients:
+            await c.close()
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    cfg = load_config(args.config)
+    return asyncio.run(_check(cfg, Secrets.from_env(), args.mint, args.size))
+
+
+async def _run(cfg: Config, secrets: Secrets) -> int:
+    from .data.pumpportal import PumpPortalStream, PumpPortalTrader
+    from .discovery.sources import poll_dexscreener, poll_jupiter
+    from .engine import Engine
+    from .execution.paper import PaperExecutor
+    from .notify.telegram import Notifier, TelegramNotifier
+    from .portfolio.store import Store
+
+    market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets)
+    d = cfg.discovery
+    stream = None
+    if d.pumpportal_new_tokens or d.pumpportal_migrations or cfg.strategies.copytrade.enabled:
+        stream = PumpPortalStream(cfg.api.pumpportal_ws_url, new_tokens=d.pumpportal_new_tokens,
+                                  migrations=d.pumpportal_migrations)
+    pollers = []
+    if d.dexscreener_profiles or d.dexscreener_boosts:
+        pollers.append(lambda: poll_dexscreener(dex, d.dexscreener_profiles, d.dexscreener_boosts))
+    if d.jupiter_trending:
+        pollers.append(lambda: poll_jupiter(jup, d.jupiter_trending_interval))
+
+    wallet_balance = None
+    if cfg.mode == "live":
+        from .execution.live import LiveExecutor
+        from .execution.wallet import Wallet
+
+        wallet = Wallet.from_secrets(secrets)
+        pp = PumpPortalTrader(cfg.api.pumpportal_trade_url, 2.0)
+        clients.append(pp)
+        executor = LiveExecutor(cfg.execution, wallet, rpc, jup, pp)
+        bal = await rpc.get_balance_sol(wallet.pubkey)
+        console.print(f"[bold red]LIVE TRADING[/] with wallet {wallet.pubkey} (balance {bal:.4f} SOL)")
+        wallet_balance = lambda: rpc.get_balance_sol(wallet.pubkey)  # noqa: E731
+    else:
+        executor = PaperExecutor(cfg.paper, cfg.execution)
+        console.print(f"[bold green]PAPER TRADING[/] with a simulated {cfg.risk.starting_balance_sol} SOL bankroll")
+
+    notifier = Notifier(cfg.notify.notify_on)
+    if cfg.notify.telegram_enabled and secrets.telegram_bot_token and secrets.telegram_chat_id:
+        notifier = TelegramNotifier(secrets.telegram_bot_token, secrets.telegram_chat_id, cfg.notify.notify_on)
+    store = Store(cfg.storage.db_path)
+    engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
+                    wallet_balance=wallet_balance, creators=creators)
+
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, engine.stop)
+        except NotImplementedError:  # Windows
+            pass
+    try:
+        await engine.run()
+    finally:
+        console.print(engine.summary_line())
+        for c in clients:
+            await c.close()
+        await notifier.close()
+        store.close()
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    from .utils.logging import setup_logging
+
+    cfg = load_config(args.config)
+    if args.paper:
+        cfg.mode = "paper"
+    setup_logging(cfg.storage.log_dir, args.log_level)
+    if cfg.mode == "live" and not live_trading_confirmed():
+        console.print(
+            f"[red]Refusing to trade live.[/] config says mode: live, but {LIVE_CONFIRM_ENV}=yes is not set.\n"
+            "Paper trade first. When you are ready, set it in .env and restart."
+        )
+        return 2
+    return asyncio.run(_run(cfg, Secrets.from_env()))
+
+
+def cmd_simulate(args: argparse.Namespace) -> int:
+    from .backtest.runner import run_simulation
+
+    logging.basicConfig(level="WARNING")
+    cfg = load_config(args.config)
+    seeds = list(range(args.seed, args.seed + args.runs))
+    total_ret = []
+    for seed in seeds:
+        res = asyncio.run(run_simulation(cfg, hours=args.hours, seed=seed, db_path=args.db or ":memory:"))
+        ret = (res.end_equity / res.start_equity - 1) * 100
+        total_ret.append(ret)
+        console.rule(f"seed {seed}: {res.start_equity:.2f} -> {res.end_equity:.2f} SOL ({ret:+.1f}%)")
+        for line in res.report.lines():
+            console.print(line)
+        st = res.stats
+        console.print(f"candidates {st.candidates}  evaluations {st.evaluations}  safety rejects "
+                      f"{st.safety_rejects}  signals {st.signals}  entries {st.entries}  failed orders {st.failed_orders}")
+        if st.skipped:
+            console.print("skipped: " + ", ".join(f"{k}={v}" for k, v in sorted(st.skipped.items(), key=lambda kv: -kv[1])))
+    if len(seeds) > 1:
+        avg = sum(total_ret) / len(total_ret)
+        console.rule(f"average return over {len(seeds)} runs: {avg:+.1f}% "
+                     f"(min {min(total_ret):+.1f}%, max {max(total_ret):+.1f}%)")
+    console.print("[dim]Synthetic market: useful for testing mechanics and comparing configs, "
+                  "NOT a prediction of real returns.[/]")
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from .backtest.report import build_report, trades_from_rows
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    store = Store(path)
+    rows = store.closed_positions()
+    eq = [r["equity_sol"] for r in store.query("SELECT equity_sol FROM equity ORDER BY ts")]
+    rep = build_report(trades_from_rows(rows), eq)
+    console.rule(f"Journal {path}")
+    for line in rep.lines():
+        console.print(line)
+    opens = store.open_positions()
+    if opens:
+        console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))
+    rejects = store.query(
+        "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails ORDER BY n DESC LIMIT 8")
+    if rejects:
+        console.print("Top safety rejections:")
+        for r in rejects:
+            console.print(f"  {r['n']:5d}  {r['hard_fails']}")
+    return 0
+
+
+def cmd_wallet(args: argparse.Namespace) -> int:
+    from .execution.wallet import Wallet, WalletError
+
+    if args.action == "new":
+        try:
+            w = Wallet.generate(args.path)
+        except WalletError as exc:
+            console.print(f"[red]{exc}[/]")
+            return 1
+        console.print(f"[green]New wallet created[/]: {w.pubkey}\nKeypair file: {args.path} (permissions 600)\n"
+                      f"Add to .env: MEMEBOT_WALLET_KEYPAIR_PATH={args.path}\n"
+                      "[bold]Back this file up somewhere safe and offline. Anyone with it controls the funds.[/]")
+        return 0
+    secrets = Secrets.from_env()
+    try:
+        w = Wallet.from_secrets(secrets)
+    except WalletError as exc:
+        console.print(f"[red]{exc}[/]")
+        return 1
+    cfg = load_config(args.config)
+
+    async def bal() -> float:
+        from .data.solana_rpc import SolanaRpc
+
+        rpc = SolanaRpc(cfg.api.rpc_url, 2.0)
+        try:
+            return await rpc.get_balance_sol(w.pubkey)
+        finally:
+            await rpc.close()
+
+    console.print(f"Wallet {w.pubkey}: {asyncio.run(bal()):.4f} SOL")
+    return 0
+
+
+def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    store = Store(cfg.storage.db_path)
+    rs = store.kv_get("risk_state") or {}
+    rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0})
+    store.kv_set("risk_state", rs)
+    store.event("kill_switch_reset", "manually reset")
+    console.print("[green]Kill switch reset.[/] Review what went wrong (memebot report) before restarting.")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
+    p = argparse.ArgumentParser(prog="memebot", description="Risk-first Solana memecoin trading bot")
+    p.add_argument("--config", default="config.yaml")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("init", help="create config.yaml and .env").set_defaults(fn=cmd_init)
+
+    c = sub.add_parser("check", help="safety + score report for one token")
+    c.add_argument("mint")
+    c.add_argument("--size", type=float, default=0.25, help="position size (SOL) for the cost estimate")
+    c.set_defaults(fn=cmd_check)
+
+    r = sub.add_parser("run", help="start the bot")
+    r.add_argument("--paper", action="store_true", help="force paper mode regardless of config")
+    r.add_argument("--log-level", default="INFO")
+    r.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("simulate", help="run on a synthetic market (offline)")
+    s.add_argument("--hours", type=float, default=24)
+    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--runs", type=int, default=1)
+    s.add_argument("--db", default=None, help="write the simulated journal to this sqlite file")
+    s.set_defaults(fn=cmd_simulate)
+
+    rp = sub.add_parser("report", help="performance stats from the journal")
+    rp.add_argument("--db", default=None)
+    rp.set_defaults(fn=cmd_report)
+
+    w = sub.add_parser("wallet", help="create or inspect the trading wallet")
+    w.add_argument("action", choices=["new", "show"])
+    w.add_argument("--path", default="wallet.keypair.json")
+    w.set_defaults(fn=cmd_wallet)
+
+    sub.add_parser("reset-kill-switch", help="re-enable trading after a kill switch").set_defaults(fn=cmd_reset_kill_switch)
+
+    args = p.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

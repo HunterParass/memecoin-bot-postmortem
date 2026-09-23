@@ -202,6 +202,7 @@ class Position:
     score: float = 0.0
     creator: str | None = None
     decimals: int = 6
+    failed_sells: int = 0
 
     def __post_init__(self) -> None:
         if self.remaining_tokens == 0.0:

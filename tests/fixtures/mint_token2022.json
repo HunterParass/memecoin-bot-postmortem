@@ -1,0 +1,25 @@
+{
+  "data": {
+    "parsed": {
+      "info": {
+        "decimals": 6,
+        "freezeAuthority": null,
+        "isInitialized": true,
+        "mintAuthority": null,
+        "supply": "1000000000000000",
+        "extensions": [
+          {"extension": "permanentDelegate", "state": {"delegate": "Evil111111111111111111111111111111111111111"}},
+          {"extension": "transferFeeConfig", "state": {"newerTransferFee": {"epoch": 700, "maximumFee": 1000000, "transferFeeBasisPoints": 500}, "olderTransferFee": {"epoch": 690, "maximumFee": 0, "transferFeeBasisPoints": 0}}},
+          {"extension": "transferHook", "state": {"authority": null, "programId": "Hook111111111111111111111111111111111111111"}}
+        ]
+      },
+      "type": "mint"
+    },
+    "program": "spl-token-2022",
+    "space": 400
+  },
+  "executable": false,
+  "lamports": 5000000,
+  "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "rentEpoch": 18446744073709551615
+}

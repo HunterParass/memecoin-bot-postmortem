@@ -52,6 +52,7 @@ class WatchItem:
     safety: SafetyReport | None = None
     safety_at: float = 0.0
     last_decision: str = ""
+    signal_streak: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -82,6 +83,7 @@ class Engine:
         stream: PumpPortalStream | None = None,
         discovery_pollers: list[Callable[[], Awaitable[list[Candidate]]]] | None = None,
         wallet_balance: Callable[[], Awaitable[float]] | None = None,
+        creators: CreatorRegistry | None = None,
     ) -> None:
         self.cfg = cfg
         self.market = market
@@ -98,7 +100,7 @@ class Engine:
         self.costs = CostModel(cfg.execution)
         self.regime = RegimeDetector(cfg.regime)
         self.strategies = [s for s in build_strategies(cfg.strategies) if s.enabled]
-        self.creators = CreatorRegistry()
+        self.creators = creators or CreatorRegistry()
         self.snipers = EarlyBuyerRegistry()
         self.watchlist: dict[str, WatchItem] = {}
         self.tapes: dict[str, TradeTape] = {}
@@ -133,7 +135,7 @@ class Engine:
                     realized_sol=d["realized_sol"], fees_sol=d["fees_sol"], high_price_usd=d["high_price_usd"],
                     entry_liquidity_usd=d.get("entry_liquidity_usd"), tp_levels_hit=d.get("tp_levels_hit", []),
                     last_price_usd=d.get("last_price_usd"), score=d.get("score", 0), creator=d.get("creator"),
-                    decimals=d.get("decimals", 6),
+                    decimals=d.get("decimals", 6), failed_sells=d.get("failed_sells", 0),
                 )
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:
@@ -298,15 +300,29 @@ class Engine:
             copy_buyers=self.copy_buys.get(cand.mint, {}),
         )
         best: Signal | None = None
+        pending: str | None = None
         for strat in self.strategies:
             try:
                 sig = strat.evaluate(ctx)
             except Exception:
                 log.exception("strategy %s crashed on %s", strat.name, cand.mint)
                 continue
-            if sig and (best is None or sig.score > best.score):
+            if sig is None:
+                w.signal_streak.pop(strat.name, None)
+                continue
+            pc5 = snap.price_change_5m
+            if pc5 is not None and pc5 > strat.cfg.max_chase_5m_pct:
+                w.signal_streak.pop(strat.name, None)
+                pending = f"chase:{strat.name}"
+                continue
+            streak = w.signal_streak.get(strat.name, 0) + 1
+            w.signal_streak[strat.name] = streak
+            if streak < strat.cfg.confirmations:
+                pending = f"confirming:{strat.name}"
+                continue
+            if best is None or sig.score > best.score:
                 best = sig
-        decision = f"signal:{best.strategy}" if best else "watch"
+        decision = f"signal:{best.strategy}" if best else (pending or "watch")
         self._journal_eval(now, cand, safety, score, decision, snap, w)
         if best:
             self.stats.signals += 1
@@ -388,7 +404,7 @@ class Engine:
             return
         now = self.clock.now()
         self.sol_price = await self.market.sol_price() or self.sol_price
-        snaps = await self.market.snapshots([p.mint for p in positions])
+        snaps = await self.market.snapshots([p.mint for p in positions], enrich=False)
         for pos in positions:
             try:
                 await self._manage_position(pos, snaps.get(pos.mint), now)
@@ -438,6 +454,10 @@ class Engine:
         exe = self.cfg.execution
         slippage = exe.emergency_slippage_bps if urgent else (
             exe.curve_slippage_bps if pos.stage == Stage.CURVE else exe.default_slippage_bps)
+        if pos.failed_sells:
+            # Each failed attempt widens slippage; a stuck exit costs more than a bad fill.
+            cap = 9_900 if urgent or pos.failed_sells >= 3 else exe.emergency_slippage_bps
+            slippage = int(min(cap, slippage * 1.6**pos.failed_sells))
         req = OrderRequest(
             mint=pos.mint, side=Side.SELL, stage=pos.stage, token_amount=tokens, slippage_bps=slippage,
             reason=reason, urgent=urgent, reference_price_usd=price,
@@ -456,8 +476,10 @@ class Engine:
         if not fill.success:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
+            pos.failed_sells += 1
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
             return False
+        pos.failed_sells = 0
         if tp_level is not None and tp_level not in pos.tp_levels_hit:
             pos.tp_levels_hit.append(tp_level)
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
@@ -471,6 +493,9 @@ class Engine:
                 await self.notifier.send("halt", msg)
                 self.store.event("halt", msg, ts=now)
             self.regime.record_trade_outcome(pnl > 0)
+            for msg in self.risk.update_equity(self.portfolio.equity_sol(self.sol_price), now):
+                self.store.event("halt", msg, ts=now)
+                await self.notifier.send("halt", msg)
             if emergency and "creator" in reason:
                 self.creators.mark_dumper(pos.creator)
             self.tapes.pop(pos.mint, None)

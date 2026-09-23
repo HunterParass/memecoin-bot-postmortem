@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 
 class MarketData(Protocol):
-    async def snapshots(self, mints: list[str]) -> dict[str, MarketSnapshot]: ...
+    async def snapshots(self, mints: list[str], enrich: bool = True) -> dict[str, MarketSnapshot]: ...
 
     async def sol_price(self) -> float | None: ...
 
@@ -41,17 +41,21 @@ class LiveMarketData:
         self._sol: tuple[float, float | None] = (0.0, None)
         self._sol_chg: tuple[float, float | None] = (0.0, None)
 
-    async def snapshots(self, mints: list[str]) -> dict[str, MarketSnapshot]:
+    async def snapshots(self, mints: list[str], enrich: bool = True) -> dict[str, MarketSnapshot]:
+        """DexScreener for everything; Jupiter enrichment (organic score, holders) when `enrich`
+        or when DexScreener doesn't know the token. Jupiter's free tier is 1 req/s, so the
+        fast position-monitoring loop passes enrich=False."""
         mints = list(dict.fromkeys(mints))
         out: dict[str, MarketSnapshot] = {}
         try:
             out = await self.dex.snapshots(mints)
         except Exception as exc:
             log.warning("dexscreener snapshots failed: %s", exc)
-        if self.use_jupiter_snapshots:
+        jup_mints = mints if (enrich and self.use_jupiter_snapshots) else [m for m in mints if m not in out]
+        if jup_mints:
             try:
                 now = time.time()
-                for d in await self.jup.search_tokens(mints):
+                for d in await self.jup.search_tokens(jup_mints):
                     mint = d.get("id")
                     if not mint or mint not in mints:
                         continue

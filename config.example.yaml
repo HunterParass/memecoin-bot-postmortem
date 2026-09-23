@@ -1,0 +1,118 @@
+# memebot configuration. Copy to config.yaml (`memebot init` does this).
+# Every value below is the default, so you only need to keep the lines you change.
+# Secrets (API keys, wallet) go in .env, NEVER in this file.
+
+# paper = fake money, real market data (START HERE). live = real money.
+# live also requires MEMEBOT_I_UNDERSTAND_THE_RISKS=yes in .env
+mode: paper
+
+api:
+  rpc_url: https://api.mainnet-beta.solana.com   # replaced by Helius automatically if HELIUS_API_KEY is set
+  jupiter_rps: 0.9        # Jupiter free tier = 1 request/second per organisation
+  dexscreener_rps: 4.0
+  rugcheck_rps: 2.0
+  rpc_rps: 8.0
+
+discovery:
+  pumpportal_new_tokens: true     # free stream of new pump.fun launches (curve strategy + launch stats)
+  pumpportal_migrations: true     # free stream of graduations (migration strategy)
+  pumpportal_token_trades: false  # metered: 0.01 SOL per 10k events. Needed for the curve strategy
+  dexscreener_profiles: true
+  dexscreener_boosts: true
+  jupiter_trending: true
+  jupiter_trending_interval: 1h
+  poll_interval_s: 30
+  watch_minutes: 45               # how long a candidate is re-checked before being dropped
+  reevaluate_every_s: 20
+
+safety:                           # hard filters: failing ANY of these = never buy
+  require_mint_authority_revoked: true
+  require_freeze_authority_revoked: true
+  reject_dangerous_token2022: true  # permanent delegate, non-transferable, pausable, transfer hooks
+  max_transfer_fee_bps: 0
+  max_top1_holder_pct: 12
+  max_top10_holder_pct: 40
+  max_creator_holding_pct: 10
+  max_rugcheck_score_normalised: 60
+  reject_jupiter_sus: true
+  min_organic_score: 20
+  max_creator_launches_24h: 3
+  max_dev_initial_buy_pct: 12
+  check_sell_route: true          # quote a test sell through Jupiter (honeypot check)
+  max_sell_route_impact_pct: 15
+  use_rugcheck: true
+
+strategies:
+  migration:                      # graduated pump.fun tokens, after the post-graduation dump settles
+    enabled: true
+    min_score: 60
+    min_minutes_after_migration: 4
+    max_minutes_after_migration: 90
+    min_liquidity_usd: 20000
+    expected_move_pct: 50
+  momentum:                       # established tokens trending up with accelerating volume
+    enabled: true
+    min_score: 60
+    min_age_hours: 2
+    min_liquidity_usd: 60000
+    min_market_cap_usd: 300000
+    max_market_cap_usd: 60000000
+    max_price_change_1h_pct: 150
+    expected_move_pct: 30
+  curve:                          # HIGH RISK: buys tokens still on the bonding curve
+    enabled: false                # requires discovery.pumpportal_token_trades: true
+    min_score: 68
+    min_progress: 0.30
+    max_progress: 0.80
+    min_unique_buyers: 25
+  copytrade:                      # follows several tracked wallets buying the same token
+    enabled: false
+    wallets: []                   # paste wallet addresses here
+    min_distinct_wallets: 2
+    window_minutes: 20
+
+exits:
+  stop_loss_pct: 25
+  take_profits:                   # sell_fraction is of the ORIGINAL position
+    - {gain_pct: 100, sell_fraction: 0.5}   # at 2x, take your initial stake back
+    - {gain_pct: 300, sell_fraction: 0.25}  # at 4x, take more
+  trailing_activate_pct: 40
+  trailing_distance_pct: 25
+  time_stop_minutes: 45
+  time_stop_min_gain_pct: 10
+  max_hold_hours: 24
+  emergency_liquidity_drop_pct: 50
+  emergency_price_crash_pct: 45
+
+risk:
+  starting_balance_sol: 5.0       # paper-mode bankroll
+  risk_per_trade_pct: 1.5         # % of your equity you lose if a stop loss is hit
+  max_position_pct: 8
+  min_position_sol: 0.05
+  max_position_sol: 2.0
+  max_open_positions: 5
+  daily_loss_limit_pct: 8         # stop opening trades for the rest of the UTC day
+  max_drawdown_pct: 25            # kill switch: stop everything until you reset it
+  consecutive_loss_cooldown: 4
+  cooldown_minutes: 60
+  min_edge_multiple: 2.5          # target move must be >= 2.5x the round-trip cost
+
+execution:
+  router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else
+  default_slippage_bps: 300
+  curve_slippage_bps: 1500
+  emergency_slippage_bps: 2500
+  priority_fee_sol: 0.0005
+  jito_tip_sol: 0.001
+
+paper:
+  latency_ms: 900
+  fail_rate: 0.04
+  extra_slippage_bps: 80
+
+notify:
+  telegram_enabled: false         # set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env
+
+storage:
+  db_path: data/memebot.db
+  log_dir: logs

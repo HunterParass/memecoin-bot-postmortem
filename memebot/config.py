@@ -90,6 +90,11 @@ class StrategyToggle(BaseModel):
     min_score: float = 60.0
     # Expected move (%) this strategy targets; used for the cost/edge check.
     expected_move_pct: float = 40.0
+    # The signal must fire on this many consecutive evaluations before buying
+    # (filters one-tick spikes and fake pumps).
+    confirmations: int = 2
+    # Don't chase: skip if the price already jumped more than this in 5 minutes.
+    max_chase_5m_pct: float = 25.0
 
 
 class MigrationStrategyConfig(StrategyToggle):
@@ -114,6 +119,8 @@ class MomentumStrategyConfig(StrategyToggle):
 
 class CurveStrategyConfig(StrategyToggle):
     enabled: bool = False  # highest risk: off by default
+    confirmations: int = 1  # curve moves fast; flow features already smooth over time
+    max_chase_5m_pct: float = 200.0
     min_progress: float = 0.30
     max_progress: float = 0.80
     min_unique_buyers: int = 25
@@ -125,6 +132,7 @@ class CurveStrategyConfig(StrategyToggle):
 
 class CopyTradeStrategyConfig(StrategyToggle):
     enabled: bool = False
+    confirmations: int = 1
     wallets: list[str] = Field(default_factory=list)
     min_distinct_wallets: int = 2
     window_minutes: float = 20.0

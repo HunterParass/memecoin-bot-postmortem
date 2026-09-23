@@ -1,0 +1,30 @@
+[
+  {
+    "id": "TokenMint111",
+    "name": "Test Coin",
+    "symbol": "TEST",
+    "decimals": 6,
+    "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "createdAt": "2026-09-22T10:00:00Z",
+    "twitter": "https://x.com/testcoin",
+    "telegram": "https://t.me/testcoin",
+    "dev": "DevWallet1111111111111111111111111111111111",
+    "launchpad": "pump.fun",
+    "graduatedAt": "2026-09-22T11:00:00Z",
+    "holderCount": 1834,
+    "fdv": 99450.1,
+    "mcap": 99450.1,
+    "usdPrice": 0.00009945,
+    "liquidity": 40800.5,
+    "firstPool": {"id": "pairAAA", "createdAt": "2026-09-22T11:00:05Z"},
+    "audit": {"mintAuthorityDisabled": true, "freezeAuthorityDisabled": true, "topHoldersPercentage": 18.4, "devBalancePercentage": 1.5, "devMints": 2},
+    "organicScore": 57.3,
+    "organicScoreLabel": "medium",
+    "isVerified": false,
+    "tags": ["community"],
+    "stats5m": {"priceChange": 3.1, "buyVolume": 3000, "sellVolume": 2100, "numBuys": 40, "numSells": 18, "numTraders": 45, "numOrganicBuyers": 12, "numNetBuyers": 9},
+    "stats1h": {"priceChange": 25.0, "buyVolume": 26000, "sellVolume": 19000, "numBuys": 400, "numSells": 290, "numTraders": 310, "numOrganicBuyers": 88, "numNetBuyers": 51},
+    "stats6h": {"priceChange": -4.0, "buyVolume": 60000, "sellVolume": 58000},
+    "stats24h": {"priceChange": 118.0, "buyVolume": 180000, "sellVolume": 170000}
+  }
+]
