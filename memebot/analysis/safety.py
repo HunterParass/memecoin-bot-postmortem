@@ -1,0 +1,310 @@
+"""Hard safety filters. A token must pass all of them before it is scored.
+
+The rule is "fail closed": if we can't confirm that the mint and freeze
+authorities are revoked, the token is rejected. Soft problems add risk
+points, which the scorer subtracts.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import dataclass
+
+from ..config import SafetyConfig
+from ..constants import DANGEROUS_TOKEN2022_EXTENSIONS, LAMPORTS_PER_SOL, SOL_MINT
+from ..data.jupiter import Jupiter, JupTokenInfo
+from ..data.rugcheck import RugCheck, RugReport
+from ..data.solana_rpc import MintInfo, SolanaRpc
+from ..models import Candidate, MarketSnapshot, SafetyReport, Stage
+from .flow import CreatorRegistry, FlowFeatures
+from .holders import HolderStats, compute_holder_stats, owner_from_parsed_account
+
+log = logging.getLogger(__name__)
+
+# RugCheck "danger" risks that are expected for brand-new tokens and are
+# already covered by our own liquidity/holder checks.
+IGNORED_RUGCHECK_RISKS = {"low liquidity", "low amount of lp providers"}
+
+
+@dataclass
+class SafetyInputs:
+    mint: str
+    stage: Stage = Stage.UNKNOWN
+    mint_info: MintInfo | None = None
+    holders: HolderStats | None = None
+    jup: JupTokenInfo | None = None
+    rug: RugReport | None = None
+    creator: str | None = None
+    creator_launches_24h: int = 0
+    creator_is_dumper: bool = False
+    dev_initial_buy_pct: float | None = None
+    sell_route_ok: bool | None = None
+    sell_impact_pct: float | None = None
+    flow: FlowFeatures | None = None
+
+
+def _check_authorities(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    mi, jup = inp.mint_info, inp.jup
+    if mi is not None:
+        mint_auth_revoked = mi.mint_authority is None
+        freeze_revoked = mi.freeze_authority is None
+    elif jup is not None:
+        mint_auth_revoked = jup.mint_authority_disabled
+        freeze_revoked = jup.freeze_authority_disabled
+    else:
+        rep.fail("no mint data: cannot verify authorities")
+        return
+    rep.checks["mint_authority_revoked"] = mint_auth_revoked
+    rep.checks["freeze_authority_revoked"] = freeze_revoked
+    if cfg.require_mint_authority_revoked and mint_auth_revoked is not True:
+        rep.fail("mint authority not revoked (supply can be inflated)")
+    if cfg.require_freeze_authority_revoked and freeze_revoked is not True:
+        rep.fail("freeze authority not revoked (honeypot risk)")
+
+
+def _check_token2022(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    mi = inp.mint_info
+    if mi is None or not mi.extensions:
+        return
+    rep.checks["token2022_extensions"] = sorted(mi.extensions)
+    if not cfg.reject_dangerous_token2022:
+        return
+    for ext, state in mi.extensions.items():
+        if ext in DANGEROUS_TOKEN2022_EXTENSIONS:
+            rep.fail(f"dangerous Token-2022 extension: {ext}")
+        elif ext == "transferHook":
+            if state.get("programId"):
+                rep.fail("transfer hook program set (sells can be blocked)")
+        elif ext == "defaultAccountState":
+            if str(state.get("accountState", "")).lower() == "frozen":
+                rep.fail("new token accounts start frozen")
+        elif ext == "transferFeeConfig":
+            newer = state.get("newerTransferFee") or {}
+            older = state.get("olderTransferFee") or {}
+            bps = max(int(newer.get("transferFeeBasisPoints") or 0), int(older.get("transferFeeBasisPoints") or 0))
+            rep.checks["transfer_fee_bps"] = bps
+            if bps > cfg.max_transfer_fee_bps:
+                rep.fail(f"transfer tax {bps / 100:.2f}%")
+        elif ext == "mintCloseAuthority":
+            if state.get("closeAuthority"):
+                rep.warn("mint close authority set", 5)
+        elif ext == "confidentialTransferMint":
+            rep.warn("confidential transfers enabled (hidden amounts)", 10)
+
+
+def _check_holders(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    h = inp.holders
+    if h is not None and h.accounts_checked:
+        rep.checks["top1_pct"] = round(h.top1_pct, 2)
+        rep.checks["top10_pct"] = round(h.top10_pct, 2)
+        rep.checks["creator_pct"] = round(h.creator_pct, 2)
+        if h.top1_pct > cfg.max_top1_holder_pct:
+            rep.fail(f"single wallet holds {h.top1_pct:.1f}% of supply")
+        if h.top10_pct > cfg.max_top10_holder_pct:
+            rep.fail(f"top 10 wallets hold {h.top10_pct:.1f}% of supply")
+        if h.creator_pct > cfg.max_creator_holding_pct:
+            rep.fail(f"creator holds {h.creator_pct:.1f}% of supply")
+        elif h.top10_pct > cfg.max_top10_holder_pct * 0.75:
+            rep.warn(f"top-10 concentration {h.top10_pct:.1f}% is elevated", 5)
+    elif inp.jup is not None and inp.jup.top_holders_pct is not None:
+        rep.checks["jup_top_holders_pct"] = inp.jup.top_holders_pct
+        if inp.jup.top_holders_pct > 60:
+            rep.warn(f"Jupiter top-holders {inp.jup.top_holders_pct:.0f}%", 12)
+    else:
+        rep.warn("holder distribution unknown", 8)
+
+
+def _check_jupiter(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    j = inp.jup
+    if j is None:
+        return
+    rep.checks["organic_score"] = j.organic_score
+    rep.checks["jup_verified"] = j.is_verified
+    if cfg.reject_jupiter_sus and j.is_sus:
+        rep.fail("flagged suspicious by Jupiter (audit.isSus)")
+    if j.dev_balance_pct is not None and j.dev_balance_pct > cfg.max_creator_holding_pct:
+        rep.fail(f"dev holds {j.dev_balance_pct:.1f}% (Jupiter audit)")
+    if j.organic_score is not None and j.organic_score < cfg.min_organic_score:
+        if inp.stage in (Stage.MIGRATED, Stage.ESTABLISHED):
+            rep.fail(f"organic score {j.organic_score:.0f} < {cfg.min_organic_score:.0f} (mostly bot activity)")
+        else:
+            rep.warn(f"low organic score {j.organic_score:.0f}", 6)
+
+
+def _check_rugcheck(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    r = inp.rug
+    if r is None:
+        return
+    rep.checks["rugcheck_score"] = r.score
+    rep.checks["rugcheck_score_normalised"] = r.score_normalised
+    if r.rugged:
+        rep.fail("RugCheck marks token as rugged")
+    if r.score_normalised is not None and r.score_normalised > cfg.max_rugcheck_score_normalised:
+        rep.fail(f"RugCheck risk score {r.score_normalised:.0f}/100")
+    if cfg.reject_rugcheck_danger_risks:
+        for risk in r.danger_risks:
+            if risk.name.lower() not in IGNORED_RUGCHECK_RISKS:
+                rep.fail(f"RugCheck danger: {risk.name}")
+    for risk in r.risks:
+        if risk.level.lower() == "warn":
+            rep.warn(f"RugCheck: {risk.name}", 3)
+
+
+def _check_creator(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    rep.checks["creator_launches_24h"] = inp.creator_launches_24h
+    if inp.creator_launches_24h > cfg.max_creator_launches_24h:
+        rep.fail(f"serial launcher: creator made {inp.creator_launches_24h} tokens in 24h")
+    if inp.creator_is_dumper:
+        rep.fail("creator previously dumped on buyers")
+    if inp.dev_initial_buy_pct is not None:
+        rep.checks["dev_initial_buy_pct"] = round(inp.dev_initial_buy_pct, 2)
+        if inp.dev_initial_buy_pct > cfg.max_dev_initial_buy_pct:
+            rep.fail(f"dev bought {inp.dev_initial_buy_pct:.1f}% of supply at launch")
+
+
+def _check_sell_route(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> None:
+    if inp.sell_route_ok is None:
+        return
+    rep.checks["sell_route_ok"] = inp.sell_route_ok
+    rep.checks["sell_impact_pct"] = inp.sell_impact_pct
+    if not inp.sell_route_ok:
+        rep.fail("no sell route found (possible honeypot)")
+    elif inp.sell_impact_pct is not None and inp.sell_impact_pct > cfg.max_sell_route_impact_pct:
+        rep.fail(f"test sell has {inp.sell_impact_pct:.1f}% price impact")
+
+
+def _check_flow(inp: SafetyInputs, rep: SafetyReport) -> None:
+    f = inp.flow
+    if f is None or f.n_trades == 0:
+        return
+    if f.creator_sold:
+        if inp.stage == Stage.CURVE:
+            rep.fail(f"creator already sold {f.creator_sell_sol:.2f} SOL")
+        else:
+            rep.warn("creator has sold", 10)
+    if f.early_burst_buyers >= 8:
+        rep.warn(f"{f.early_burst_buyers} buyers in the first 2s (likely bundled)", 15)
+    if f.wash_wallet_share > 0.3:
+        rep.warn(f"{f.wash_wallet_share:.0%} of wallets round-trip (wash trading)", 10)
+    if f.tiny_trade_share > 0.4:
+        rep.warn(f"{f.tiny_trade_share:.0%} dust trades (bump bots)", 8)
+    if f.top_buyer_share > 0.35:
+        rep.warn(f"one buyer is {f.top_buyer_share:.0%} of buy volume", 10)
+    if f.sniper_ring_share > 0.5:
+        rep.warn(f"{f.sniper_ring_share:.0%} of early buyers are serial snipers (dump risk)", 8)
+
+
+def evaluate_safety(inp: SafetyInputs, cfg: SafetyConfig) -> SafetyReport:
+    rep = SafetyReport(mint=inp.mint, passed=True)
+    _check_authorities(inp, cfg, rep)
+    _check_token2022(inp, cfg, rep)
+    _check_holders(inp, cfg, rep)
+    _check_jupiter(inp, cfg, rep)
+    _check_rugcheck(inp, cfg, rep)
+    _check_creator(inp, cfg, rep)
+    _check_sell_route(inp, cfg, rep)
+    _check_flow(inp, rep)
+    return rep
+
+
+class SafetyInspector:
+    """Gathers safety inputs from the live APIs, then runs `evaluate_safety`."""
+
+    def __init__(
+        self,
+        cfg: SafetyConfig,
+        rpc: SolanaRpc,
+        jupiter: Jupiter,
+        rugcheck: RugCheck | None,
+        creators: CreatorRegistry,
+    ) -> None:
+        self.cfg = cfg
+        self.rpc = rpc
+        self.jupiter = jupiter
+        self.rugcheck = rugcheck
+        self.creators = creators
+
+    async def _holders(self, mint: str, mint_info: MintInfo | None, creator: str | None) -> HolderStats | None:
+        if mint_info is None:
+            return None
+        largest = await self.rpc.get_largest_accounts(mint)
+        addrs = [a["address"] for a in largest if a.get("address")]
+        accounts = await self.rpc.get_multiple_accounts_parsed(addrs) if addrs else []
+        owners = {addr: owner_from_parsed_account(acc) for addr, acc in zip(addrs, accounts)}
+        return compute_holder_stats(largest, owners, mint_info.ui_supply, creator)
+
+    async def _sell_route(
+        self, mint: str, snap: MarketSnapshot | None, decimals: int
+    ) -> tuple[bool | None, float | None]:
+        if not self.cfg.check_sell_route or snap is None or not snap.price_usd or not snap.sol_price_usd:
+            return None, None
+        test_sol = 0.1
+        tokens = test_sol * snap.sol_price_usd / snap.price_usd
+        amount = int(tokens * 10**decimals)
+        if amount <= 0:
+            return None, None
+        order = await self.jupiter.order(mint, SOL_MINT, amount)
+        if order.out_amount <= 0:
+            return False, None
+        impact = order.price_impact_pct
+        if impact is None:
+            got_sol = order.out_amount / LAMPORTS_PER_SOL
+            impact = max(0.0, (1 - got_sol / test_sol) * 100)
+        return True, impact
+
+    async def inspect(
+        self,
+        cand: Candidate,
+        snap: MarketSnapshot | None = None,
+        flow: FlowFeatures | None = None,
+        jup: JupTokenInfo | None = None,
+    ) -> SafetyReport:
+        mint = cand.mint
+        inp = SafetyInputs(
+            mint=mint,
+            stage=cand.stage,
+            creator=cand.creator,
+            dev_initial_buy_pct=cand.dev_initial_buy_pct,
+            flow=flow,
+            jup=jup,
+        )
+
+        async def safe(coro, label: str):
+            try:
+                return await coro
+            except Exception as exc:
+                log.debug("safety %s failed for %s: %s", label, mint, exc)
+                inp_errors.append(label)
+                return None
+
+        inp_errors: list[str] = []
+        tasks = [safe(self.rpc.get_mint_info(mint), "mint")]
+        if jup is None:
+            tasks.append(safe(self.jupiter.token_infos([mint]), "jupiter"))
+        if self.rugcheck is not None and self.cfg.use_rugcheck:
+            tasks.append(safe(self.rugcheck.summary(mint), "rugcheck"))
+        results = await asyncio.gather(*tasks)
+        inp.mint_info = results[0]
+        idx = 1
+        if jup is None:
+            infos = results[idx] or {}
+            inp.jup = infos.get(mint) if isinstance(infos, dict) else None
+            idx += 1
+        if self.rugcheck is not None and self.cfg.use_rugcheck:
+            inp.rug = results[idx]
+
+        creator = cand.creator or (inp.jup.dev if inp.jup else None) or (inp.rug.creator if inp.rug else None)
+        inp.creator = creator
+        inp.creator_launches_24h = self.creators.launches_24h(creator)
+        inp.creator_is_dumper = bool(creator and creator in self.creators.dumpers)
+        inp.holders = await safe(self._holders(mint, inp.mint_info, creator), "holders")
+        if cand.stage != Stage.CURVE:
+            decimals = inp.mint_info.decimals if inp.mint_info else (inp.jup.decimals if inp.jup else 6)
+            route = await safe(self._sell_route(mint, snap, decimals), "sell_route")
+            if route:
+                inp.sell_route_ok, inp.sell_impact_pct = route
+        rep = evaluate_safety(inp, self.cfg)
+        if inp_errors:
+            rep.checks["data_errors"] = inp_errors
+        return rep

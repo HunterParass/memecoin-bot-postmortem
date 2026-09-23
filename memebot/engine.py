@@ -1,0 +1,563 @@
+"""The trading engine: discovery -> safety -> scoring -> strategy -> risk -> execution -> exits.
+
+The same engine runs live, in paper mode, and inside the fast simulator.
+Only the injected MarketData, Executor and Clock differ.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable
+
+from .analysis.flow import CreatorRegistry, EarlyBuyerRegistry, TradeTape, compute_flow
+from .analysis.regime import RegimeDetector
+from .analysis.scoring import score_token
+from .config import Config
+from .data.provider import MarketData
+from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
+from .discovery.sources import candidate_from_create, candidate_from_migration, resolve_stage
+from .execution.base import Executor
+from .models import Candidate, MarketSnapshot, OrderRequest, Position, SafetyReport, Side, Signal, Stage
+from .notify.telegram import Notifier
+from .portfolio.exits import decide_exit
+from .portfolio.portfolio import Portfolio
+from .portfolio.store import Store
+from .risk.costs import CostModel
+from .risk.manager import RiskManager
+from .strategy.base import EvalContext
+from .strategy.strategies import build_strategies
+from .utils.clock import Clock
+
+log = logging.getLogger(__name__)
+
+# Hard-fail reasons that can never change for a token, so stop watching it.
+PERMANENT_FAIL_MARKERS = (
+    "mint authority", "freeze authority", "Token-2022", "transfer hook", "frozen", "transfer tax",
+    "serial launcher", "previously dumped", "isSus", "rugged", "dev bought", "creator already sold",
+)
+SAFETY_TTL_S = 120.0
+
+
+@dataclass
+class WatchItem:
+    cand: Candidate
+    added_at: float
+    next_eval: float
+    evals: int = 0
+    peak_price: float | None = None
+    first_price: float | None = None
+    safety: SafetyReport | None = None
+    safety_at: float = 0.0
+    last_decision: str = ""
+
+
+@dataclass
+class EngineStats:
+    candidates: int = 0
+    evaluations: int = 0
+    safety_rejects: int = 0
+    signals: int = 0
+    entries: int = 0
+    exits: int = 0
+    failed_orders: int = 0
+    skipped: dict[str, int] = field(default_factory=dict)
+
+    def skip(self, why: str) -> None:
+        key = why.split(" (")[0].split(":")[0][:40]
+        self.skipped[key] = self.skipped.get(key, 0) + 1
+
+
+class Engine:
+    def __init__(
+        self,
+        cfg: Config,
+        market: MarketData,
+        executor: Executor,
+        store: Store,
+        clock: Clock | None = None,
+        notifier: Notifier | None = None,
+        stream: PumpPortalStream | None = None,
+        discovery_pollers: list[Callable[[], Awaitable[list[Candidate]]]] | None = None,
+        wallet_balance: Callable[[], Awaitable[float]] | None = None,
+    ) -> None:
+        self.cfg = cfg
+        self.market = market
+        self.executor = executor
+        self.store = store
+        self.clock = clock or Clock()
+        self.notifier = notifier or Notifier()
+        self.stream = stream
+        self.pollers = discovery_pollers or []
+        self.wallet_balance = wallet_balance
+
+        self.portfolio = Portfolio(cfg.risk.starting_balance_sol)
+        self.risk = RiskManager(cfg.risk)
+        self.costs = CostModel(cfg.execution)
+        self.regime = RegimeDetector(cfg.regime)
+        self.strategies = [s for s in build_strategies(cfg.strategies) if s.enabled]
+        self.creators = CreatorRegistry()
+        self.snipers = EarlyBuyerRegistry()
+        self.watchlist: dict[str, WatchItem] = {}
+        self.tapes: dict[str, TradeTape] = {}
+        self.copy_buys: dict[str, dict[str, float]] = {}
+        self.copy_wallets = set(cfg.strategies.copytrade.wallets) if cfg.strategies.copytrade.enabled else set()
+        self.stats = EngineStats()
+        self.sol_price: float | None = None
+        self._stop = asyncio.Event()
+        self._curve_enabled = any(s.name == "curve" for s in self.strategies)
+
+    # ------------------------------------------------------------------ state
+    def restore_state(self) -> None:
+        """Reload cash, risk state and open positions after a restart."""
+        cash = self.store.kv_get("cash_sol")
+        if cash is not None and self.executor.simulated:  # live mode reads cash from the wallet
+            self.portfolio.cash_sol = float(cash)
+        rs = self.store.kv_get("risk_state")
+        if rs:
+            s = self.risk.state
+            s.peak_equity = rs.get("peak_equity", 0.0)
+            s.kill_switch = rs.get("kill_switch", False)
+            s.kill_reason = rs.get("kill_reason")
+            s.halted_until_day = rs.get("halted_until_day")
+            s.blacklist = set(rs.get("blacklist", []))
+        for row in self.store.open_positions():
+            try:
+                d = json.loads(row["data"])
+                pos = Position(
+                    mint=d["mint"], symbol=d["symbol"], strategy=d["strategy"], stage=Stage(d["stage"]),
+                    entry_price_usd=d["entry_price_usd"], entry_sol=d["entry_sol"], tokens=d["tokens"],
+                    opened_at=d["opened_at"], id=d["id"], remaining_tokens=d["remaining_tokens"],
+                    realized_sol=d["realized_sol"], fees_sol=d["fees_sol"], high_price_usd=d["high_price_usd"],
+                    entry_liquidity_usd=d.get("entry_liquidity_usd"), tp_levels_hit=d.get("tp_levels_hit", []),
+                    last_price_usd=d.get("last_price_usd"), score=d.get("score", 0), creator=d.get("creator"),
+                    decimals=d.get("decimals", 6),
+                )
+                self.portfolio.positions[pos.mint] = pos
+            except Exception as exc:
+                log.warning("could not restore position %s: %s", row["id"], exc)
+        if self.portfolio.positions:
+            log.info("restored %d open positions", len(self.portfolio.positions))
+
+    def persist_state(self) -> None:
+        s = self.risk.state
+        self.store.kv_set("cash_sol", self.portfolio.cash_sol)
+        self.store.kv_set(
+            "risk_state",
+            {
+                "peak_equity": s.peak_equity,
+                "kill_switch": s.kill_switch,
+                "kill_reason": s.kill_reason,
+                "halted_until_day": s.halted_until_day,
+                "blacklist": sorted(s.blacklist),
+            },
+        )
+
+    # ------------------------------------------------------------- discovery
+    async def add_candidate(self, cand: Candidate) -> None:
+        now = self.clock.now()
+        if cand.mint in self.watchlist:
+            item = self.watchlist[cand.mint].cand
+            item.socials.update(cand.socials)
+            if cand.stage == Stage.MIGRATED and item.stage != Stage.MIGRATED:
+                item.stage, item.migrated_at = Stage.MIGRATED, cand.migrated_at
+            return
+        if self.portfolio.has_position(cand.mint) or cand.mint in self.risk.state.blacklist:
+            return
+        if len(self.watchlist) >= self.cfg.discovery.max_watchlist:
+            oldest = min(self.watchlist.values(), key=lambda w: w.added_at)
+            await self._unwatch(oldest.cand.mint)
+        delay = 0.0
+        if cand.stage == Stage.CURVE:
+            delay = self.cfg.strategies.curve.min_age_s  # let some flow develop first
+        self.watchlist[cand.mint] = WatchItem(cand=cand, added_at=now, next_eval=now + delay)
+        self.stats.candidates += 1
+        if cand.stage == Stage.CURVE and self.stream and self.cfg.discovery.pumpportal_token_trades:
+            self.tapes.setdefault(cand.mint, TradeTape(cand.mint, cand.created_at, cand.creator))
+            await self.stream.subscribe_tokens([cand.mint])
+
+    async def _unwatch(self, mint: str) -> None:
+        self.watchlist.pop(mint, None)
+        if mint in self.tapes and not self.portfolio.has_position(mint):
+            self.tapes.pop(mint, None)
+            if self.stream:
+                await self.stream.unsubscribe_tokens([mint])
+
+    async def on_pump_event(self, ev: PumpEvent) -> None:
+        if isinstance(ev, PumpCreate):
+            self.creators.record_launch(ev.creator, ev.ts)
+            self.regime.record_launch(ev.ts)
+            if self._curve_enabled:
+                await self.add_candidate(candidate_from_create(ev))
+        elif isinstance(ev, PumpMigration):
+            self.regime.record_migration(ev.ts)
+            if self.cfg.discovery.pumpportal_migrations:
+                await self.add_candidate(candidate_from_migration(ev))
+        elif isinstance(ev, PumpTrade):
+            tape = self.tapes.get(ev.mint)
+            if tape is not None:
+                tape.add(ev)
+                self.snipers.observe(ev, tape.created_at)
+            if ev.trader in self.copy_wallets and ev.is_buy:
+                self.copy_buys.setdefault(ev.mint, {})[ev.trader] = ev.ts
+                if ev.mint not in self.watchlist:
+                    await self.add_candidate(Candidate(mint=ev.mint, source="copytrade", first_seen=ev.ts,
+                                                       stage=Stage.CURVE if ev.pool == "pump" else Stage.UNKNOWN))
+
+    def _tape_snapshot(self, mint: str, now: float) -> MarketSnapshot | None:
+        tape = self.tapes.get(mint)
+        if not tape or not tape.trades or not self.sol_price:
+            return None
+        last = tape.trades[-1]
+        if last.price_sol is None:
+            return None
+        s = MarketSnapshot(mint=mint, ts=last.ts, price_sol=last.price_sol, price_usd=last.price_sol * self.sol_price,
+                           market_cap_sol=last.market_cap_sol, sol_price_usd=self.sol_price,
+                           curve_progress=last.progress, sources=["pumpportal"])
+        if last.market_cap_sol:
+            s.market_cap_usd = last.market_cap_sol * self.sol_price
+        if last.v_sol:
+            s.liquidity_usd = 2 * last.v_sol * self.sol_price  # virtual depth, both sides
+        return s
+
+    # ------------------------------------------------------------ evaluation
+    async def evaluate_once(self) -> list[Signal]:
+        now = self.clock.now()
+        watch_s = self.cfg.discovery.watch_minutes * 60
+        for mint, w in list(self.watchlist.items()):
+            if now - w.added_at > watch_s:
+                await self._unwatch(mint)
+        due = [w for w in self.watchlist.values() if w.next_eval <= now]
+        if not due:
+            return []
+        ok, why = self.risk.can_trade(now)
+        if not ok:
+            for w in due:
+                w.next_eval = now + self.cfg.discovery.reevaluate_every_s
+            return []
+        due.sort(key=lambda w: w.next_eval)
+        due = due[:60]
+        self.sol_price = await self.market.sol_price() or self.sol_price
+        snaps = await self.market.snapshots([w.cand.mint for w in due])
+        signals: list[Signal] = []
+        for w in due:
+            w.next_eval = now + self.cfg.discovery.reevaluate_every_s
+            try:
+                sig = await self._evaluate_item(w, snaps.get(w.cand.mint), now)
+            except Exception:
+                log.exception("evaluation failed for %s", w.cand.mint)
+                continue
+            if sig:
+                signals.append(sig)
+        signals.sort(key=lambda s: s.score, reverse=True)
+        for sig in signals:
+            await self.try_enter(sig)
+        return signals
+
+    async def _evaluate_item(self, w: WatchItem, snap: MarketSnapshot | None, now: float) -> Signal | None:
+        cand = w.cand
+        tape_snap = self._tape_snapshot(cand.mint, now)
+        if snap is None:
+            snap = tape_snap
+        elif tape_snap is not None and cand.stage == Stage.CURVE:
+            snap = tape_snap.merge(snap)
+        if snap is None or not snap.price_usd:
+            return None
+        if snap.sol_price_usd is None:
+            snap.sol_price_usd = self.sol_price
+        cand.stage = resolve_stage(cand, snap, now)
+        if not cand.symbol:
+            cand.symbol = snap.mint[:6]
+        cand.socials.update({k: v for k, v in snap.socials.items() if k not in cand.socials})
+        w.first_price = w.first_price or snap.price_usd
+        w.peak_price = max(w.peak_price or 0.0, snap.price_usd)
+        w.evals += 1
+        self.stats.evaluations += 1
+
+        tape = self.tapes.get(cand.mint)
+        flow = compute_flow(tape, now=now, snipers=self.snipers) if tape else None
+
+        if w.safety is None or now - w.safety_at > SAFETY_TTL_S:
+            w.safety = await self.market.safety(cand, snap, flow)
+            w.safety_at = now
+        safety = w.safety
+        if not safety.passed:
+            self.stats.safety_rejects += 1
+            permanent = any(m.lower() in r.lower() for r in safety.hard_fails for m in PERMANENT_FAIL_MARKERS)
+            self._journal_eval(now, cand, safety, None, "reject: " + "; ".join(safety.hard_fails[:3]), snap, w)
+            if permanent:
+                await self._unwatch(cand.mint)
+            return None
+
+        score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials)
+        ctx = EvalContext(
+            cand=cand, snap=snap, safety=safety, score=score, now=now, flow=flow,
+            peak_price_usd=w.peak_price, first_price_usd=w.first_price,
+            copy_buyers=self.copy_buys.get(cand.mint, {}),
+        )
+        best: Signal | None = None
+        for strat in self.strategies:
+            try:
+                sig = strat.evaluate(ctx)
+            except Exception:
+                log.exception("strategy %s crashed on %s", strat.name, cand.mint)
+                continue
+            if sig and (best is None or sig.score > best.score):
+                best = sig
+        decision = f"signal:{best.strategy}" if best else "watch"
+        self._journal_eval(now, cand, safety, score, decision, snap, w)
+        if best:
+            self.stats.signals += 1
+        return best
+
+    def _journal_eval(self, now: float, cand: Candidate, safety: SafetyReport | None, score: Any,
+                      decision: str, snap: MarketSnapshot | None, w: WatchItem) -> None:
+        # Journal the first evaluation, every decision change, and every signal (keeps the DB small).
+        if w.evals <= 1 or decision != w.last_decision or decision.startswith("signal"):
+            self.store.evaluation(now, cand, safety, score, decision, snap)
+        w.last_decision = decision
+
+    # --------------------------------------------------------------- entries
+    async def try_enter(self, sig: Signal) -> Position | None:
+        now = self.clock.now()
+        sol_price = sig.snapshot.sol_price_usd or self.sol_price
+        equity = self.portfolio.equity_sol(sol_price)
+        max_per = getattr(self.cfg.strategy_config(sig.strategy), "max_positions", None)
+        ok, why = self.risk.can_open(sig, self.portfolio, equity, now, max_per)
+        if not ok:
+            self.stats.skip(why)
+            return None
+        exits = self.cfg.exits_for(sig.strategy)
+        size, binding = self.risk.size_position(
+            sig, equity, self.portfolio.cash_sol, exits.stop_loss_pct, self.regime.state.multiplier,
+            sol_price, self.portfolio.exposure_sol(),
+        )
+        if size <= 0:
+            self.stats.skip("size too small")
+            self.store.event("skip", binding, sig.mint, ts=now)
+            return None
+        snap = sig.snapshot
+        age_h = snap.age_hours(now)
+        cost = self.costs.round_trip(size, sig.stage, snap.liquidity_usd, sol_price, snap.market_cap_usd,
+                                     snap.dex_id, age_h)
+        if not self.costs.edge_ok(sig.expected_move_pct, cost, self.cfg.risk.min_edge_multiple):
+            why = f"edge too small: cost {cost.total_pct:.1f}% vs target {sig.expected_move_pct:.0f}%"
+            self.stats.skip("edge too small")
+            self.store.event("skip", why, sig.mint, ts=now)
+            return None
+        slippage = sig.slippage_bps or (
+            self.cfg.execution.curve_slippage_bps if sig.stage == Stage.CURVE else self.cfg.execution.default_slippage_bps
+        )
+        req = OrderRequest(
+            mint=sig.mint, side=Side.BUY, stage=sig.stage, sol_amount=size, slippage_bps=slippage,
+            reason=sig.reason, reference_price_usd=snap.price_usd, liquidity_usd=snap.liquidity_usd,
+            market_cap_usd=snap.market_cap_usd, sol_price_usd=sol_price, token_age_hours=age_h,
+        )
+        try:
+            fill = await self.executor.buy(req)
+        except Exception as exc:
+            log.exception("buy failed for %s", sig.mint)
+            self.stats.failed_orders += 1
+            self.store.event("error", f"buy exception: {exc}", sig.mint, ts=now)
+            return None
+        self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason)
+        if not fill.success:
+            self.portfolio.cash_sol -= fill.fees_sol
+            self.stats.failed_orders += 1
+            self.store.event("order_failed", fill.error or "", sig.mint, ts=now)
+            return None
+        creator = self.watchlist[sig.mint].cand.creator if sig.mint in self.watchlist else None
+        pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
+        self.store.upsert_position(pos)
+        self.stats.entries += 1
+        self.watchlist.pop(sig.mint, None)
+        tag = "PAPER " if fill.simulated else ""
+        await self.notifier.send(
+            "buy",
+            f"{tag}BUY {sig.symbol} [{sig.strategy}] {fill.sol_amount:.3f} SOL @ ${fill.price_usd:.8g}\n"
+            f"score {sig.score:.0f} | {sig.reason} | cost est {cost.total_pct:.1f}%",
+        )
+        return pos
+
+    # ----------------------------------------------------------------- exits
+    async def manage_positions_once(self) -> None:
+        positions = self.portfolio.open_positions()
+        if not positions:
+            return
+        now = self.clock.now()
+        self.sol_price = await self.market.sol_price() or self.sol_price
+        snaps = await self.market.snapshots([p.mint for p in positions])
+        for pos in positions:
+            try:
+                await self._manage_position(pos, snaps.get(pos.mint), now)
+            except Exception:
+                log.exception("position management failed for %s", pos.symbol)
+
+    async def _manage_position(self, pos: Position, snap: MarketSnapshot | None, now: float) -> None:
+        tape_snap = self._tape_snapshot(pos.mint, now) if pos.stage == Stage.CURVE else None
+        if tape_snap is not None and (snap is None or tape_snap.ts >= snap.ts):
+            snap = tape_snap if snap is None else tape_snap.merge(snap)
+        price = snap.price_usd if snap else None
+        if not price:
+            stale_min = (now - (pos.last_update or pos.opened_at)) / 60
+            if stale_min > 10:
+                # No price for 10+ minutes usually means the token died. Try to get out.
+                await self._sell(pos, 1.0, f"emergency: no price data for {stale_min:.0f}m", True, now,
+                                 pos.last_price_usd or pos.entry_price_usd)
+            return
+        prev = pos.last_price_usd
+        pos.high_price_usd = max(pos.high_price_usd, price)
+        tape = self.tapes.get(pos.mint)
+        creator_sold = False
+        if tape is not None and pos.creator:
+            creator_sold = any((not t.is_buy) and t.trader == pos.creator and t.ts >= pos.opened_at for t in tape.trades)
+        exits = self.cfg.exits_for(pos.strategy)
+        for _ in range(3):  # a big candle can cross several take-profit levels
+            if not pos.is_open:
+                break
+            decision = decide_exit(pos, price, exits, now, snap, prev, creator_sold)
+            if decision is None:
+                break
+            sold = await self._sell(pos, decision.sell_fraction, decision.reason, decision.urgent, now, price,
+                                    snap, decision.tp_level)
+            if not sold:
+                break
+            prev = price
+        pos.last_price_usd = price
+        pos.last_update = now
+        if pos.is_open:
+            self.store.upsert_position(pos)
+
+    async def _sell(self, pos: Position, fraction: float, reason: str, urgent: bool, now: float,
+                    price: float, snap: MarketSnapshot | None = None, tp_level: int | None = None) -> bool:
+        tokens = pos.remaining_tokens * min(1.0, max(0.0, fraction))
+        if tokens <= 0:
+            return False
+        exe = self.cfg.execution
+        slippage = exe.emergency_slippage_bps if urgent else (
+            exe.curve_slippage_bps if pos.stage == Stage.CURVE else exe.default_slippage_bps)
+        req = OrderRequest(
+            mint=pos.mint, side=Side.SELL, stage=pos.stage, token_amount=tokens, slippage_bps=slippage,
+            reason=reason, urgent=urgent, reference_price_usd=price,
+            liquidity_usd=snap.liquidity_usd if snap else pos.entry_liquidity_usd,
+            market_cap_usd=snap.market_cap_usd if snap else None,
+            sol_price_usd=(snap.sol_price_usd if snap and snap.sol_price_usd else self.sol_price),
+            token_age_hours=snap.age_hours(now) if snap else None, decimals=pos.decimals,
+        )
+        try:
+            fill = await self.executor.sell(req)
+        except Exception as exc:
+            log.exception("sell failed for %s", pos.symbol)
+            self.store.event("error", f"sell exception: {exc}", pos.mint, ts=now)
+            return False
+        self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason)
+        if not fill.success:
+            self.portfolio.cash_sol -= fill.fees_sol
+            self.stats.failed_orders += 1
+            self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
+            return False
+        if tp_level is not None and tp_level not in pos.tp_levels_hit:
+            pos.tp_levels_hit.append(tp_level)
+        closed = self.portfolio.apply_sell(pos, fill, now, reason)
+        self.store.upsert_position(pos)
+        tag = "PAPER " if fill.simulated else ""
+        if closed:
+            self.stats.exits += 1
+            pnl = pos.realized_sol - pos.entry_sol
+            emergency = reason.startswith("emergency")
+            for msg in self.risk.on_position_closed(pos.mint, pnl, now, emergency=emergency):
+                await self.notifier.send("halt", msg)
+                self.store.event("halt", msg, ts=now)
+            self.regime.record_trade_outcome(pnl > 0)
+            if emergency and "creator" in reason:
+                self.creators.mark_dumper(pos.creator)
+            self.tapes.pop(pos.mint, None)
+            await self.notifier.send(
+                "sell",
+                f"{tag}CLOSED {pos.symbol} [{pos.strategy}] PnL {pnl:+.4f} SOL "
+                f"({pnl / pos.entry_sol * 100:+.1f}%) | {reason}",
+            )
+        else:
+            await self.notifier.send("sell", f"{tag}SOLD {fraction:.0%} of {pos.symbol} | {reason}")
+        return True
+
+    # ------------------------------------------------------ regime / equity
+    async def update_regime_once(self) -> None:
+        chg = await self.market.sol_change_24h()
+        st = self.regime.update(chg, self.clock.now())
+        log.debug("regime %s x%.2f", st.label, st.multiplier)
+
+    async def record_equity_once(self) -> float:
+        now = self.clock.now()
+        if self.wallet_balance is not None:
+            try:
+                self.portfolio.cash_sol = await self.wallet_balance()
+            except Exception as exc:
+                log.debug("wallet balance refresh failed: %s", exc)
+        equity = self.portfolio.equity_sol(self.sol_price)
+        for msg in self.risk.update_equity(equity, now):
+            log.warning(msg)
+            self.store.event("halt", msg, ts=now)
+            await self.notifier.send("halt", msg)
+        self.store.equity(now, equity, self.portfolio.cash_sol, len(self.portfolio.open_positions()),
+                          self.regime.state.label)
+        self.persist_state()
+        return equity
+
+    # ------------------------------------------------------------- live loop
+    async def _loop(self, name: str, fn: Callable[[], Awaitable[Any]], interval: float) -> None:
+        while not self._stop.is_set():
+            try:
+                await fn()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("%s loop error", name)
+            try:
+                await asyncio.wait_for(self._stop.wait(), timeout=interval)
+            except asyncio.TimeoutError:
+                pass
+
+    async def _poll_discovery(self) -> None:
+        for poller in self.pollers:
+            for cand in await poller():
+                await self.add_candidate(cand)
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self.stream:
+            self.stream.stop()
+
+    async def run(self) -> None:
+        self.restore_state()
+        if self.copy_wallets and self.stream:
+            await self.stream.subscribe_accounts(sorted(self.copy_wallets))
+        tasks = [
+            asyncio.create_task(self._loop("discovery", self._poll_discovery, self.cfg.discovery.poll_interval_s)),
+            asyncio.create_task(self._loop("evaluate", self.evaluate_once, max(2.0, self.cfg.discovery.reevaluate_every_s / 4))),
+            asyncio.create_task(self._loop("positions", self.manage_positions_once, 4.0)),
+            asyncio.create_task(self._loop("regime", self.update_regime_once, self.cfg.regime.update_interval_s)),
+            asyncio.create_task(self._loop("equity", self.record_equity_once, 60.0)),
+        ]
+        if self.stream:
+            tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
+        mode = "PAPER" if self.executor.simulated else "LIVE"
+        await self.notifier.send("daily", f"memebot started in {mode} mode. Strategies: "
+                                          f"{', '.join(s.name for s in self.strategies)}")
+        try:
+            await self._stop.wait()
+        finally:
+            for t in tasks:
+                t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            self.persist_state()
+            await self.notifier.send("daily", "memebot stopped. " + self.summary_line())
+
+    def summary_line(self) -> str:
+        eq = self.portfolio.equity_sol(self.sol_price)
+        closed = self.portfolio.closed
+        wins = sum(1 for p in closed if p.realized_sol > p.entry_sol)
+        return (f"equity {eq:.3f} SOL | open {len(self.portfolio.open_positions())} | closed {len(closed)} "
+                f"(win {wins}/{len(closed)}) | regime {self.regime.state.label}")

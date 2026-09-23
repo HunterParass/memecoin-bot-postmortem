@@ -1,0 +1,332 @@
+"""Configuration: one YAML file for settings, one .env file for secrets.
+
+Every setting has a safe default, so the bot runs with an empty config file
+(in paper mode). Secrets such as API keys and the wallet key are read from
+environment variables only and are never written to logs.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, field_validator
+
+LIVE_CONFIRM_ENV = "MEMEBOT_I_UNDERSTAND_THE_RISKS"
+
+
+class ApiConfig(BaseModel):
+    rpc_url: str = "https://api.mainnet-beta.solana.com"
+    ws_rpc_url: str | None = None
+    jupiter_base_url: str = "https://api.jup.ag"
+    dexscreener_base_url: str = "https://api.dexscreener.com"
+    rugcheck_base_url: str = "https://api.rugcheck.xyz"
+    pumpportal_ws_url: str = "wss://pumpportal.fun/api/data"
+    pumpportal_trade_url: str = "https://pumpportal.fun/api/trade-local"
+    geckoterminal_base_url: str = "https://api.geckoterminal.com/api/v2"
+    # Requests per second. Jupiter's free tier is 1 req/s per organisation.
+    jupiter_rps: float = 0.9
+    dexscreener_rps: float = 4.0
+    rugcheck_rps: float = 2.0
+    rpc_rps: float = 8.0
+    timeout_s: float = 10.0
+    # Secrets are pulled from the environment at runtime (see Secrets).
+
+
+class DiscoveryConfig(BaseModel):
+    pumpportal_new_tokens: bool = True
+    pumpportal_migrations: bool = True
+    # Metered: 0.01 SOL per 10k events. Needed for the curve strategy's flow analysis.
+    pumpportal_token_trades: bool = False
+    dexscreener_profiles: bool = True
+    dexscreener_boosts: bool = True
+    jupiter_trending: bool = True
+    jupiter_trending_interval: Literal["5m", "1h", "6h", "24h"] = "1h"
+    poll_interval_s: float = 30.0
+    # How long a candidate stays on the watchlist being re-evaluated.
+    watch_minutes: float = 45.0
+    reevaluate_every_s: float = 20.0
+    max_watchlist: int = 400
+
+
+class SafetyConfig(BaseModel):
+    require_mint_authority_revoked: bool = True
+    require_freeze_authority_revoked: bool = True
+    reject_dangerous_token2022: bool = True
+    max_transfer_fee_bps: int = 0
+    # Largest single real wallet (program vaults excluded), percent of supply.
+    max_top1_holder_pct: float = 12.0
+    # Top 10 real wallets combined, percent of supply.
+    max_top10_holder_pct: float = 40.0
+    max_creator_holding_pct: float = 10.0
+    # RugCheck normalised score is 0-100 (higher = riskier); raw score >= 5000 is "Danger".
+    max_rugcheck_score_normalised: float = 60.0
+    reject_rugcheck_danger_risks: bool = True
+    reject_jupiter_sus: bool = True
+    min_organic_score: float = 20.0
+    # Serial launchers: creators who launched more than this many tokens in 24h.
+    max_creator_launches_24h: int = 3
+    max_dev_initial_buy_pct: float = 12.0
+    check_sell_route: bool = True
+    max_sell_route_impact_pct: float = 15.0
+    use_rugcheck: bool = True
+
+
+class ScoringWeights(BaseModel):
+    momentum: float = 1.0
+    volume_accel: float = 1.2
+    buy_pressure: float = 1.2
+    organic: float = 1.3
+    liquidity: float = 1.0
+    distribution: float = 1.0
+    social: float = 0.6
+    flow_quality: float = 1.2
+
+
+class StrategyToggle(BaseModel):
+    enabled: bool = True
+    min_score: float = 60.0
+    # Expected move (%) this strategy targets; used for the cost/edge check.
+    expected_move_pct: float = 40.0
+
+
+class MigrationStrategyConfig(StrategyToggle):
+    enabled: bool = True
+    min_minutes_after_migration: float = 4.0
+    max_minutes_after_migration: float = 90.0
+    min_liquidity_usd: float = 20_000
+    max_drawdown_from_peak_pct: float = 45.0
+    expected_move_pct: float = 50.0
+
+
+class MomentumStrategyConfig(StrategyToggle):
+    enabled: bool = True
+    min_age_hours: float = 2.0
+    min_liquidity_usd: float = 60_000
+    min_market_cap_usd: float = 300_000
+    max_market_cap_usd: float = 60_000_000
+    min_volume_1h_usd: float = 40_000
+    max_price_change_1h_pct: float = 150.0
+    expected_move_pct: float = 30.0
+
+
+class CurveStrategyConfig(StrategyToggle):
+    enabled: bool = False  # highest risk: off by default
+    min_progress: float = 0.30
+    max_progress: float = 0.80
+    min_unique_buyers: int = 25
+    min_age_s: float = 45.0
+    max_age_minutes: float = 30.0
+    min_score: float = 68.0
+    expected_move_pct: float = 80.0
+
+
+class CopyTradeStrategyConfig(StrategyToggle):
+    enabled: bool = False
+    wallets: list[str] = Field(default_factory=list)
+    min_distinct_wallets: int = 2
+    window_minutes: float = 20.0
+    min_score: float = 55.0
+    expected_move_pct: float = 50.0
+
+
+class StrategiesConfig(BaseModel):
+    migration: MigrationStrategyConfig = Field(default_factory=MigrationStrategyConfig)
+    momentum: MomentumStrategyConfig = Field(default_factory=MomentumStrategyConfig)
+    curve: CurveStrategyConfig = Field(default_factory=CurveStrategyConfig)
+    copytrade: CopyTradeStrategyConfig = Field(default_factory=CopyTradeStrategyConfig)
+
+
+class TakeProfitLevel(BaseModel):
+    gain_pct: float        # e.g. 100 = price doubled
+    sell_fraction: float   # fraction of the ORIGINAL position to sell at this level
+
+
+class ExitConfig(BaseModel):
+    stop_loss_pct: float = 25.0
+    take_profits: list[TakeProfitLevel] = Field(
+        default_factory=lambda: [
+            TakeProfitLevel(gain_pct=100, sell_fraction=0.5),  # take the initial stake out at 2x
+            TakeProfitLevel(gain_pct=300, sell_fraction=0.25),
+        ]
+    )
+    trailing_activate_pct: float = 40.0
+    trailing_distance_pct: float = 25.0
+    # Trail tightens as gains grow: distance shrinks by this factor per doubling above activation.
+    trailing_tighten: float = 0.85
+    min_trailing_distance_pct: float = 12.0
+    breakeven_after_first_tp: bool = True
+    time_stop_minutes: float = 45.0
+    time_stop_min_gain_pct: float = 10.0
+    max_hold_hours: float = 24.0
+    emergency_liquidity_drop_pct: float = 50.0
+    emergency_price_crash_pct: float = 45.0
+    exit_on_creator_sell: bool = True
+
+
+class StrategyExitOverrides(BaseModel):
+    migration: dict = Field(default_factory=lambda: {"stop_loss_pct": 22.0})
+    momentum: dict = Field(
+        default_factory=lambda: {
+            "stop_loss_pct": 15.0,
+            "trailing_activate_pct": 25.0,
+            "trailing_distance_pct": 15.0,
+            "time_stop_minutes": 120.0,
+            "time_stop_min_gain_pct": 5.0,
+            "max_hold_hours": 72.0,
+        }
+    )
+    curve: dict = Field(default_factory=lambda: {"stop_loss_pct": 30.0, "time_stop_minutes": 20.0})
+    copytrade: dict = Field(default_factory=dict)
+
+
+class RiskConfig(BaseModel):
+    starting_balance_sol: float = 5.0  # paper mode bankroll
+    risk_per_trade_pct: float = 1.5    # % of equity lost if the stop loss is hit
+    max_position_pct: float = 8.0      # hard cap on a single position (% of equity)
+    min_position_sol: float = 0.05
+    max_position_sol: float = 2.0
+    max_pool_share_pct: float = 1.5    # never be more than this % of pool liquidity
+    max_open_positions: int = 5
+    max_positions_per_strategy: int = 3
+    max_total_exposure_pct: float = 35.0
+    daily_loss_limit_pct: float = 8.0
+    max_drawdown_pct: float = 25.0     # from equity peak: kill switch
+    consecutive_loss_cooldown: int = 4
+    cooldown_minutes: float = 60.0
+    token_reentry_cooldown_minutes: float = 120.0
+    reserve_sol: float = 0.05          # always keep for fees
+    min_edge_multiple: float = 2.5     # expected move must be >= cost * this
+
+
+class ExecutionConfig(BaseModel):
+    # "jupiter" for everything, or "auto" = PumpPortal for bonding-curve tokens, Jupiter otherwise.
+    router: Literal["jupiter", "auto"] = "auto"
+    default_slippage_bps: int = 300
+    curve_slippage_bps: int = 1500
+    emergency_slippage_bps: int = 2500
+    priority_fee_sol: float = 0.0005
+    jito_tip_sol: float = 0.001
+    aggregator_fee_bps: int = 50     # PumpPortal trade-local fee (0.5%)
+    confirm_timeout_s: float = 45.0
+    max_retries: int = 2
+    # Let Jupiter pick slippage (RTSE) instead of passing slippageBps.
+    jupiter_auto_slippage: bool = True
+
+
+class PaperConfig(BaseModel):
+    latency_ms: int = 900
+    fail_rate: float = 0.04        # chance a transaction fails to land
+    extra_slippage_bps: int = 80   # random adverse slippage on top of modeled impact
+    seed: int | None = None
+
+
+class NotifyConfig(BaseModel):
+    telegram_enabled: bool = False
+    notify_on: list[str] = Field(default_factory=lambda: ["buy", "sell", "halt", "error", "daily"])
+
+
+class StorageConfig(BaseModel):
+    db_path: str = "data/memebot.db"
+    log_dir: str = "logs"
+
+
+class RegimeConfig(BaseModel):
+    enabled: bool = True
+    min_multiplier: float = 0.25
+    max_multiplier: float = 1.25
+    update_interval_s: float = 300.0
+
+
+class Config(BaseModel):
+    mode: Literal["paper", "live"] = "paper"
+    api: ApiConfig = Field(default_factory=ApiConfig)
+    discovery: DiscoveryConfig = Field(default_factory=DiscoveryConfig)
+    safety: SafetyConfig = Field(default_factory=SafetyConfig)
+    scoring: ScoringWeights = Field(default_factory=ScoringWeights)
+    strategies: StrategiesConfig = Field(default_factory=StrategiesConfig)
+    exits: ExitConfig = Field(default_factory=ExitConfig)
+    exit_overrides: StrategyExitOverrides = Field(default_factory=StrategyExitOverrides)
+    risk: RiskConfig = Field(default_factory=RiskConfig)
+    execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
+    paper: PaperConfig = Field(default_factory=PaperConfig)
+    notify: NotifyConfig = Field(default_factory=NotifyConfig)
+    storage: StorageConfig = Field(default_factory=StorageConfig)
+    regime: RegimeConfig = Field(default_factory=RegimeConfig)
+
+    @field_validator("mode")
+    @classmethod
+    def _mode_lower(cls, v: str) -> str:
+        return v.lower()
+
+    def exits_for(self, strategy: str) -> ExitConfig:
+        """Base exit config merged with the strategy's overrides."""
+        overrides = getattr(self.exit_overrides, strategy, None) or {}
+        if not overrides:
+            return self.exits
+        return self.exits.model_copy(update=overrides)
+
+    def strategy_config(self, name: str) -> StrategyToggle:
+        return getattr(self.strategies, name)
+
+
+class Secrets(BaseModel):
+    """Read from the environment only. Never logged or persisted."""
+
+    wallet_private_key: str | None = None  # base58 secret key
+    wallet_keypair_path: str | None = None  # or a Solana CLI JSON keypair file
+    jupiter_api_key: str | None = None
+    rugcheck_api_key: str | None = None
+    helius_api_key: str | None = None
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
+
+    @classmethod
+    def from_env(cls) -> "Secrets":
+        return cls(
+            wallet_private_key=os.getenv("MEMEBOT_WALLET_PRIVATE_KEY") or None,
+            wallet_keypair_path=os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH") or None,
+            jupiter_api_key=os.getenv("JUPITER_API_KEY") or None,
+            rugcheck_api_key=os.getenv("RUGCHECK_API_KEY") or None,
+            helius_api_key=os.getenv("HELIUS_API_KEY") or None,
+            telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
+            telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,
+        )
+
+    def __repr__(self) -> str:  # never leak secrets through repr/logging
+        present = [k for k, v in self.model_dump().items() if v]
+        return f"Secrets(set={present})"
+
+    __str__ = __repr__
+
+
+def load_dotenv(path: str | Path = ".env") -> None:
+    """Minimal .env loader (KEY=VALUE lines). Existing env vars win."""
+    p = Path(path)
+    if not p.exists():
+        return
+    for raw in p.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip().removeprefix("export ").strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+def load_config(path: str | Path | None = "config.yaml") -> Config:
+    data: dict = {}
+    if path is not None and Path(path).exists():
+        data = yaml.safe_load(Path(path).read_text()) or {}
+    cfg = Config.model_validate(data)
+    helius = os.getenv("HELIUS_API_KEY")
+    if helius and cfg.api.rpc_url == ApiConfig().rpc_url:
+        cfg.api.rpc_url = f"https://mainnet.helius-rpc.com/?api-key={helius}"
+    return cfg
+
+
+def live_trading_confirmed() -> bool:
+    return os.getenv(LIVE_CONFIRM_ENV, "").strip().lower() == "yes"

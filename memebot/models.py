@@ -1,0 +1,230 @@
+"""Core data types passed between the bot's modules."""
+
+from __future__ import annotations
+
+import enum
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+
+class Stage(str, enum.Enum):
+    CURVE = "curve"            # still on a launchpad bonding curve
+    MIGRATED = "migrated"      # graduated recently (< a few hours) to an AMM
+    ESTABLISHED = "established"  # older AMM pair
+    UNKNOWN = "unknown"
+
+
+@dataclass
+class Candidate:
+    """A token the discovery layer thinks is worth a look."""
+
+    mint: str
+    source: str
+    symbol: str = ""
+    name: str = ""
+    stage: Stage = Stage.UNKNOWN
+    creator: str | None = None
+    created_at: float | None = None
+    migrated_at: float | None = None
+    first_seen: float = field(default_factory=time.time)
+    launchpad: str | None = None
+    dev_initial_buy_pct: float | None = None
+    uri: str | None = None
+    socials: dict[str, str] = field(default_factory=dict)
+    tags: set[str] = field(default_factory=set)
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class MarketSnapshot:
+    """Point-in-time market data for one token. Missing values are None."""
+
+    mint: str
+    ts: float
+    price_usd: float | None = None
+    price_sol: float | None = None
+    liquidity_usd: float | None = None
+    market_cap_usd: float | None = None
+    fdv_usd: float | None = None
+    volume_5m: float | None = None
+    volume_1h: float | None = None
+    volume_6h: float | None = None
+    volume_24h: float | None = None
+    buys_5m: int | None = None
+    sells_5m: int | None = None
+    buys_1h: int | None = None
+    sells_1h: int | None = None
+    price_change_5m: float | None = None
+    price_change_1h: float | None = None
+    price_change_6h: float | None = None
+    price_change_24h: float | None = None
+    pair_address: str | None = None
+    dex_id: str | None = None
+    pair_created_at: float | None = None
+    holder_count: int | None = None
+    organic_score: float | None = None
+    organic_buyers_1h: int | None = None
+    net_buyers_1h: int | None = None
+    traders_1h: int | None = None
+    curve_progress: float | None = None   # 0..1 for bonding curve tokens
+    market_cap_sol: float | None = None
+    sol_price_usd: float | None = None
+    socials: dict[str, str] = field(default_factory=dict)
+    sources: list[str] = field(default_factory=list)
+
+    def age_hours(self, now: float) -> float | None:
+        if self.pair_created_at is None:
+            return None
+        return max(0.0, (now - self.pair_created_at) / 3600.0)
+
+    def merge(self, other: "MarketSnapshot") -> "MarketSnapshot":
+        """Fill our missing fields from another snapshot of the same token."""
+        for name in self.__dataclass_fields__:
+            if name in ("mint", "ts", "sources", "socials"):
+                continue
+            if getattr(self, name) is None and getattr(other, name) is not None:
+                setattr(self, name, getattr(other, name))
+        for k, v in other.socials.items():
+            self.socials.setdefault(k, v)
+        self.sources = sorted(set(self.sources) | set(other.sources))
+        self.ts = max(self.ts, other.ts)
+        return self
+
+
+@dataclass
+class SafetyReport:
+    mint: str
+    passed: bool
+    hard_fails: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    checks: dict[str, Any] = field(default_factory=dict)
+    risk_points: float = 0.0  # soft risk, subtracted from the score
+    ts: float = field(default_factory=time.time)
+
+    def fail(self, reason: str) -> None:
+        self.passed = False
+        self.hard_fails.append(reason)
+
+    def warn(self, reason: str, points: float = 0.0) -> None:
+        self.warnings.append(reason)
+        self.risk_points += points
+
+
+@dataclass
+class ScoreCard:
+    total: float
+    components: dict[str, float] = field(default_factory=dict)
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Signal:
+    mint: str
+    symbol: str
+    strategy: str
+    score: float
+    expected_move_pct: float
+    reason: str
+    stage: Stage
+    snapshot: MarketSnapshot
+    confidence: float = 0.5  # 0..1, scales position size
+    slippage_bps: int | None = None
+    ts: float = field(default_factory=time.time)
+
+
+class Side(str, enum.Enum):
+    BUY = "buy"
+    SELL = "sell"
+
+
+@dataclass
+class OrderRequest:
+    mint: str
+    side: Side
+    stage: Stage
+    sol_amount: float | None = None      # for buys
+    token_amount: float | None = None    # for sells (UI units)
+    slippage_bps: int = 300
+    reason: str = ""
+    urgent: bool = False
+    reference_price_usd: float | None = None
+    liquidity_usd: float | None = None
+    market_cap_usd: float | None = None
+    sol_price_usd: float | None = None
+    token_age_hours: float | None = None
+    decimals: int = 6
+
+
+@dataclass
+class Fill:
+    success: bool
+    side: Side
+    mint: str
+    sol_amount: float = 0.0          # SOL spent (buy) or received (sell), net of fees
+    token_amount: float = 0.0        # tokens received (buy) or sold (sell), UI units
+    price_usd: float | None = None   # effective fill price
+    fees_sol: float = 0.0
+    signature: str | None = None
+    error: str | None = None
+    ts: float = field(default_factory=time.time)
+    simulated: bool = False
+
+
+class PositionStatus(str, enum.Enum):
+    OPEN = "open"
+    CLOSED = "closed"
+
+
+@dataclass
+class Position:
+    mint: str
+    symbol: str
+    strategy: str
+    stage: Stage
+    entry_price_usd: float
+    entry_sol: float
+    tokens: float
+    opened_at: float
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    remaining_tokens: float = 0.0
+    realized_sol: float = 0.0
+    fees_sol: float = 0.0
+    high_price_usd: float = 0.0
+    entry_liquidity_usd: float | None = None
+    tp_levels_hit: list[int] = field(default_factory=list)
+    status: PositionStatus = PositionStatus.OPEN
+    closed_at: float | None = None
+    exit_reason: str | None = None
+    last_price_usd: float | None = None
+    last_update: float | None = None
+    score: float = 0.0
+    creator: str | None = None
+    decimals: int = 6
+
+    def __post_init__(self) -> None:
+        if self.remaining_tokens == 0.0:
+            self.remaining_tokens = self.tokens
+        if self.high_price_usd == 0.0:
+            self.high_price_usd = self.entry_price_usd
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == PositionStatus.OPEN
+
+    def gain_pct(self, price_usd: float) -> float:
+        if self.entry_price_usd <= 0:
+            return 0.0
+        return (price_usd / self.entry_price_usd - 1.0) * 100.0
+
+    def unrealized_sol(self, price_usd: float, sol_price_usd: float) -> float:
+        if sol_price_usd <= 0:
+            return 0.0
+        return self.remaining_tokens * price_usd / sol_price_usd
+
+    def pnl_sol(self, price_usd: float | None = None, sol_price_usd: float | None = None) -> float:
+        value = self.realized_sol
+        if self.is_open and price_usd and sol_price_usd:
+            value += self.unrealized_sol(price_usd, sol_price_usd)
+        return value - self.entry_sol

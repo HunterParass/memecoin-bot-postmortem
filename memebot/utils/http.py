@@ -1,0 +1,120 @@
+"""Shared HTTP helper: rate limiting, retries with backoff, 429 handling."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import random
+import time
+from typing import Any
+
+import httpx
+
+from .ratelimit import RateLimiter
+
+log = logging.getLogger(__name__)
+
+RETRY_STATUSES = {408, 425, 429, 500, 502, 503, 504}
+
+
+class ApiError(RuntimeError):
+    def __init__(self, message: str, status: int | None = None, body: str | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+        self.body = body
+
+
+class HttpApi:
+    """Base class for REST clients."""
+
+    name = "api"
+
+    def __init__(
+        self,
+        base_url: str,
+        rate_per_s: float,
+        client: httpx.AsyncClient | None = None,
+        headers: dict[str, str] | None = None,
+        timeout_s: float = 10.0,
+        max_retries: int = 3,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.limiter = RateLimiter(rate_per_s)
+        self._owns_client = client is None
+        self.client = client or httpx.AsyncClient(timeout=timeout_s)
+        self.headers = headers or {}
+        self.max_retries = max_retries
+
+    async def close(self) -> None:
+        if self._owns_client:
+            await self.client.aclose()
+
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        json: Any = None,
+        headers: dict[str, str] | None = None,
+        raw: bool = False,
+        allow_404: bool = False,
+    ) -> Any:
+        url = path if path.startswith("http") else f"{self.base_url}{path}"
+        hdrs = {**self.headers, **(headers or {})}
+        last_exc: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            await self.limiter.acquire()
+            try:
+                resp = await self.client.request(method, url, params=params, json=json, headers=hdrs)
+            except (httpx.TransportError, httpx.TimeoutException) as exc:
+                last_exc = exc
+                await asyncio.sleep(self._backoff(attempt))
+                continue
+            if resp.status_code == 404 and allow_404:
+                return None
+            if resp.status_code in RETRY_STATUSES and attempt < self.max_retries:
+                wait = self._retry_after(resp) or self._backoff(attempt)
+                if resp.status_code == 429:
+                    self.limiter.penalize(wait)
+                    log.debug("%s rate limited, waiting %.1fs", self.name, wait)
+                await asyncio.sleep(wait)
+                continue
+            if resp.status_code >= 400:
+                raise ApiError(
+                    f"{self.name} {method} {path} -> HTTP {resp.status_code}",
+                    status=resp.status_code,
+                    body=resp.text[:500],
+                )
+            if raw:
+                return resp.content
+            if not resp.content:
+                return None
+            return resp.json()
+        raise ApiError(f"{self.name} {method} {path} failed after retries: {last_exc}")
+
+    async def get(self, path: str, **kw: Any) -> Any:
+        return await self.request("GET", path, **kw)
+
+    async def post(self, path: str, **kw: Any) -> Any:
+        return await self.request("POST", path, **kw)
+
+    @staticmethod
+    def _backoff(attempt: int) -> float:
+        return min(20.0, 0.5 * (2**attempt)) * (0.8 + 0.4 * random.random())
+
+    @staticmethod
+    def _retry_after(resp: httpx.Response) -> float | None:
+        ra = resp.headers.get("retry-after")
+        if ra:
+            try:
+                return max(0.0, float(ra))
+            except ValueError:
+                return None
+        reset = resp.headers.get("x-ratelimit-reset")  # Jupiter: unix seconds
+        if reset:
+            try:
+                return max(0.0, float(reset) - time.time())
+            except ValueError:
+                return None
+        return None

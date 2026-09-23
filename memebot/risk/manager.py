@@ -1,0 +1,165 @@
+"""Risk manager: position sizing, exposure limits and circuit breakers.
+
+Rules, in order:
+  - kill switch: equity down `max_drawdown_pct` from its peak stops all new
+    trades until a human resets it (`memebot reset-kill-switch`)
+  - daily loss limit: halts new entries until the next UTC day
+  - losing streak: a cooldown after N consecutive losses
+  - limits on concurrent positions (total and per strategy) and on exposure
+  - no re-entry into a token for a while after exiting it; never re-enter
+    after an emergency exit
+  - size = risk budget / stop distance, then scaled by confidence and
+    regime and capped by position %, max SOL, pool share and free cash
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
+from ..config import RiskConfig
+from ..models import Signal
+from ..portfolio.portfolio import Portfolio
+
+log = logging.getLogger(__name__)
+
+
+def utc_day(ts: float) -> str:
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+
+
+@dataclass
+class RiskState:
+    peak_equity: float = 0.0
+    day: str = ""
+    day_start_equity: float = 0.0
+    halted_until_day: str | None = None
+    kill_switch: bool = False
+    kill_reason: str | None = None
+    consecutive_losses: int = 0
+    cooldown_until: float = 0.0
+    token_cooldowns: dict[str, float] = field(default_factory=dict)
+    blacklist: set[str] = field(default_factory=set)
+
+
+class RiskManager:
+    def __init__(self, cfg: RiskConfig) -> None:
+        self.cfg = cfg
+        self.state = RiskState()
+
+    # ---- equity tracking --------------------------------------------------
+    def update_equity(self, equity: float, now: float) -> list[str]:
+        """Returns a list of newly-triggered halt messages."""
+        msgs: list[str] = []
+        s = self.state
+        day = utc_day(now)
+        if s.day != day:
+            s.day = day
+            s.day_start_equity = equity
+            if s.halted_until_day and s.halted_until_day <= day:
+                s.halted_until_day = None
+        s.peak_equity = max(s.peak_equity, equity)
+        if s.peak_equity > 0 and not s.kill_switch:
+            dd = (1 - equity / s.peak_equity) * 100
+            if dd >= self.cfg.max_drawdown_pct:
+                s.kill_switch = True
+                s.kill_reason = f"drawdown {dd:.1f}% from peak {s.peak_equity:.3f} SOL"
+                msgs.append(f"KILL SWITCH: {s.kill_reason}. Trading stopped until manually reset.")
+        if s.day_start_equity > 0 and s.halted_until_day is None:
+            day_loss = (1 - equity / s.day_start_equity) * 100
+            if day_loss >= self.cfg.daily_loss_limit_pct:
+                s.halted_until_day = self._next_day(day)
+                msgs.append(f"Daily loss limit hit ({day_loss:.1f}%). New entries paused until {s.halted_until_day} UTC.")
+        return msgs
+
+    @staticmethod
+    def _next_day(day: str) -> str:
+        d = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        return utc_day(d.timestamp() + 86_400)
+
+    def reset_kill_switch(self) -> None:
+        self.state.kill_switch = False
+        self.state.kill_reason = None
+        self.state.peak_equity = 0.0
+
+    # ---- trade outcomes -----------------------------------------------------
+    def on_position_closed(self, mint: str, pnl_sol: float, now: float, emergency: bool = False) -> list[str]:
+        msgs: list[str] = []
+        s = self.state
+        s.token_cooldowns[mint] = now + self.cfg.token_reentry_cooldown_minutes * 60
+        if emergency:
+            s.blacklist.add(mint)
+        if pnl_sol < 0:
+            s.consecutive_losses += 1
+            if s.consecutive_losses >= self.cfg.consecutive_loss_cooldown:
+                s.cooldown_until = now + self.cfg.cooldown_minutes * 60
+                msgs.append(
+                    f"{s.consecutive_losses} losses in a row: cooling down for {self.cfg.cooldown_minutes:.0f} min."
+                )
+                s.consecutive_losses = 0
+        else:
+            s.consecutive_losses = 0
+        return msgs
+
+    # ---- gates ----------------------------------------------------------------
+    def can_trade(self, now: float) -> tuple[bool, str]:
+        s = self.state
+        if s.kill_switch:
+            return False, f"kill switch ({s.kill_reason})"
+        if s.halted_until_day and utc_day(now) < s.halted_until_day:
+            return False, f"daily loss limit (paused until {s.halted_until_day})"
+        if now < s.cooldown_until:
+            return False, f"loss-streak cooldown ({(s.cooldown_until - now) / 60:.0f} min left)"
+        return True, ""
+
+    def can_open(self, sig: Signal, pf: Portfolio, equity: float, now: float, max_per_strategy: int | None = None) -> tuple[bool, str]:
+        ok, why = self.can_trade(now)
+        if not ok:
+            return ok, why
+        s = self.state
+        if sig.mint in s.blacklist:
+            return False, "token blacklisted after emergency exit"
+        if s.token_cooldowns.get(sig.mint, 0) > now:
+            return False, "token re-entry cooldown"
+        if pf.has_position(sig.mint):
+            return False, "already holding"
+        if len(pf.open_positions()) >= self.cfg.max_open_positions:
+            return False, "max open positions"
+        if pf.count_by_strategy(sig.strategy) >= (max_per_strategy or self.cfg.max_positions_per_strategy):
+            return False, f"max positions for {sig.strategy}"
+        if equity > 0 and pf.exposure_sol() / equity * 100 >= self.cfg.max_total_exposure_pct:
+            return False, "max total exposure"
+        return True, ""
+
+    def size_position(
+        self,
+        sig: Signal,
+        equity: float,
+        cash: float,
+        stop_loss_pct: float,
+        regime_multiplier: float,
+        sol_price_usd: float | None,
+        exposure_sol: float = 0.0,
+    ) -> tuple[float, str]:
+        c = self.cfg
+        risk_budget = equity * c.risk_per_trade_pct / 100.0
+        size = risk_budget / max(0.05, stop_loss_pct / 100.0)
+        conf_mult = max(0.5, min(1.25, 1.0 + 0.8 * (sig.confidence - 0.5)))
+        size *= conf_mult * regime_multiplier
+        caps = {
+            "position %": equity * c.max_position_pct / 100.0,
+            "max SOL": c.max_position_sol,
+            "free cash": cash - c.reserve_sol,
+            "exposure": equity * c.max_total_exposure_pct / 100.0 - exposure_sol,
+        }
+        liq = sig.snapshot.liquidity_usd
+        if liq and sol_price_usd:
+            caps["pool share"] = liq * c.max_pool_share_pct / 100.0 / sol_price_usd
+        binding = ""
+        for name, cap in caps.items():
+            if cap < size:
+                size, binding = cap, name
+        if size < c.min_position_sol:
+            return 0.0, f"size {size:.4f} SOL below minimum (capped by {binding or 'risk budget'})"
+        return round(size, 4), binding

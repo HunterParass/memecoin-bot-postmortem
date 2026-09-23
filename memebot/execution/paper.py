@@ -1,0 +1,104 @@
+"""Paper trading executor: realistic fills without real money.
+
+Every cost the live bot would pay is modelled: venue fees, aggregator
+fees, priority fees and tips, price impact from pool depth, random
+adverse slippage, latency, and failed transactions. Paper results should
+come out a little worse than a naive backtest, which is intended.
+"""
+
+from __future__ import annotations
+
+import random
+
+from ..config import ExecutionConfig, PaperConfig
+from ..models import Fill, OrderRequest, Side, Stage
+from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
+from ..utils.clock import Clock
+
+
+class PaperExecutor:
+    simulated = True
+
+    def __init__(
+        self,
+        paper: PaperConfig,
+        exe: ExecutionConfig,
+        clock: Clock | None = None,
+        sleep_for_latency: bool = True,
+    ) -> None:
+        self.paper = paper
+        self.costs = CostModel(exe)
+        self.rng = random.Random(paper.seed)
+        self.clock = clock or Clock()
+        self.sleep_for_latency = sleep_for_latency
+
+    async def close(self) -> None:
+        return None
+
+    def _impact_pct(self, req: OrderRequest, size_sol: float, sol_price: float) -> float:
+        if req.stage == Stage.CURVE:
+            return min(10.0, 100.0 * size_sol / 60.0)
+        return price_impact_pct(size_sol, req.liquidity_usd, sol_price)
+
+    async def _latency(self) -> None:
+        if self.sleep_for_latency and self.paper.latency_ms > 0:
+            await self.clock.sleep(self.paper.latency_ms / 1000.0)
+
+    def _fee_pct(self, req: OrderRequest, market_cap: float | None) -> float:
+        return venue_fee_pct(req.stage, market_cap) + self.costs.aggregator_fee_pct(req.stage, req.token_age_hours)
+
+    def _slip_pct(self, urgent: bool) -> float:
+        base = self.paper.extra_slippage_bps / 100.0
+        return self.rng.uniform(0.2, 1.0) * base * (2.0 if urgent else 1.0)
+
+    async def buy(self, req: OrderRequest) -> Fill:
+        await self._latency()
+        fixed = self.costs.fixed_cost_sol()
+        if self.rng.random() < self.paper.fail_rate:
+            return Fill(False, Side.BUY, req.mint, fees_sol=fixed, error="simulated: tx failed to land", simulated=True)
+        price = req.reference_price_usd
+        sol_price = req.sol_price_usd
+        size = req.sol_amount or 0.0
+        if not price or not sol_price or size <= 0:
+            return Fill(False, Side.BUY, req.mint, error="simulated: missing price", simulated=True)
+        impact = self._impact_pct(req, size, sol_price)
+        slip = self._slip_pct(req.urgent)
+        if impact + slip > req.slippage_bps / 100.0:
+            return Fill(False, Side.BUY, req.mint, fees_sol=fixed,
+                        error=f"simulated: slippage {impact + slip:.1f}% > limit", simulated=True)
+        fee_pct = self._fee_pct(req, req.market_cap_usd)
+        swap_sol = size * (1 - fee_pct / 100.0)
+        fill_price = price * (1 + (impact + slip) / 100.0)
+        tokens = swap_sol * sol_price / fill_price
+        fees = size * fee_pct / 100.0 + fixed
+        return Fill(
+            True, Side.BUY, req.mint, sol_amount=size + fixed, token_amount=tokens, price_usd=fill_price,
+            fees_sol=fees, signature=f"paper-{self.rng.getrandbits(48):x}", simulated=True,
+        )
+
+    async def sell(self, req: OrderRequest) -> Fill:
+        await self._latency()
+        fixed = self.costs.fixed_cost_sol()
+        # Urgent sells use more aggressive fees/slippage, so they land more reliably.
+        fail_rate = self.paper.fail_rate * (0.5 if req.urgent else 1.0)
+        if self.rng.random() < fail_rate:
+            return Fill(False, Side.SELL, req.mint, fees_sol=fixed, error="simulated: tx failed to land", simulated=True)
+        price = req.reference_price_usd
+        sol_price = req.sol_price_usd
+        tokens = req.token_amount or 0.0
+        if not price or not sol_price or tokens <= 0:
+            return Fill(False, Side.SELL, req.mint, error="simulated: missing price", simulated=True)
+        gross_sol = tokens * price / sol_price
+        impact = self._impact_pct(req, gross_sol, sol_price)
+        slip = self._slip_pct(req.urgent)
+        if impact + slip > req.slippage_bps / 100.0:
+            return Fill(False, Side.SELL, req.mint, fees_sol=fixed,
+                        error=f"simulated: slippage {impact + slip:.1f}% > limit", simulated=True)
+        fill_price = price * (1 - (impact + slip) / 100.0)
+        fee_pct = self._fee_pct(req, req.market_cap_usd)
+        out_sol = tokens * fill_price / sol_price
+        net = out_sol * (1 - fee_pct / 100.0) - fixed
+        return Fill(
+            True, Side.SELL, req.mint, sol_amount=max(0.0, net), token_amount=tokens, price_usd=fill_price,
+            fees_sol=out_sol * fee_pct / 100.0 + fixed, signature=f"paper-{self.rng.getrandbits(48):x}", simulated=True,
+        )

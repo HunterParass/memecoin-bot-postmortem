@@ -1,0 +1,92 @@
+"""Round-trip cost model. Most new traders miss this.
+
+Fixed per-transaction costs (priority fee plus Jito tip) are large for small
+positions: a 0.005 SOL tip on a 0.1 SOL buy is 5% before the price moves at
+all. A trade is only taken when its expected move clears the full round-trip
+cost by a safety multiple.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from ..config import ExecutionConfig
+from ..constants import JUPITER_FEE_DEFAULT_BPS, JUPITER_FEE_NEW_TOKEN_BPS
+from ..models import Stage
+
+
+def venue_fee_pct(stage: Stage, market_cap_usd: float | None, dex_id: str | None = None) -> float:
+    """Approximate per-side venue fee in percent (pump.fun dynamic fees since Sept 2025)."""
+    if stage == Stage.CURVE:
+        return 1.25
+    dex = (dex_id or "").lower()
+    if dex in ("pumpswap", "pumpfun", "pump-amm", "pumpamm"):
+        mc = market_cap_usd or 0
+        if mc < 300_000:
+            return 1.25
+        if mc < 2_000_000:
+            return 0.9
+        if mc < 20_000_000:
+            return 0.55
+        return 0.30
+    return 0.25  # Raydium / Meteora / Orca typical
+
+
+def price_impact_pct(size_sol: float, liquidity_usd: float | None, sol_price_usd: float | None) -> float:
+    """Constant-product impact for a trade of `size_sol` against the SOL side of the pool."""
+    if not liquidity_usd or not sol_price_usd or liquidity_usd <= 0:
+        return 5.0  # unknown liquidity: assume it's bad
+    sol_side = (liquidity_usd / 2.0) / sol_price_usd
+    return 100.0 * size_sol / (sol_side + size_sol)
+
+
+@dataclass
+class CostBreakdown:
+    venue_pct: float
+    aggregator_pct: float
+    fixed_pct: float
+    impact_pct: float
+    slippage_pct: float
+
+    @property
+    def total_pct(self) -> float:
+        return self.venue_pct + self.aggregator_pct + self.fixed_pct + self.impact_pct + self.slippage_pct
+
+
+class CostModel:
+    def __init__(self, exe: ExecutionConfig) -> None:
+        self.exe = exe
+
+    def fixed_cost_sol(self) -> float:
+        """Per-transaction SOL cost (base fee + priority fee + tip)."""
+        return 0.000005 + self.exe.priority_fee_sol + self.exe.jito_tip_sol
+
+    def aggregator_fee_pct(self, stage: Stage, token_age_hours: float | None) -> float:
+        if stage == Stage.CURVE and self.exe.router == "auto":
+            return self.exe.aggregator_fee_bps / 100.0
+        new = token_age_hours is None or token_age_hours < 24
+        return (JUPITER_FEE_NEW_TOKEN_BPS if new else JUPITER_FEE_DEFAULT_BPS) / 100.0
+
+    def round_trip(
+        self,
+        size_sol: float,
+        stage: Stage,
+        liquidity_usd: float | None,
+        sol_price_usd: float | None,
+        market_cap_usd: float | None = None,
+        dex_id: str | None = None,
+        token_age_hours: float | None = None,
+    ) -> CostBreakdown:
+        size_sol = max(size_sol, 1e-6)
+        venue = 2 * venue_fee_pct(stage, market_cap_usd, dex_id)
+        agg = 2 * self.aggregator_fee_pct(stage, token_age_hours)
+        fixed = 2 * self.fixed_cost_sol() / size_sol * 100.0
+        if stage == Stage.CURVE:
+            impact = 2 * min(10.0, 100.0 * size_sol / 60.0)  # curve depth is ~30-115 virtual SOL
+        else:
+            impact = 2 * price_impact_pct(size_sol, liquidity_usd, sol_price_usd)
+        slip = 1.0 if stage != Stage.CURVE else 2.0  # typical adverse slippage beyond impact
+        return CostBreakdown(venue, agg, fixed, impact, slip)
+
+    def edge_ok(self, expected_move_pct: float, cost: CostBreakdown, min_multiple: float) -> bool:
+        return expected_move_pct >= cost.total_pct * min_multiple

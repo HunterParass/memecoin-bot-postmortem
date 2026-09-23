@@ -1,0 +1,176 @@
+"""SQLite journal. Everything the bot sees and does is recorded here.
+
+The journal is for reviewing trades, computing stats (`memebot report`), and
+later training a model on our own labeled data.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+from dataclasses import asdict, is_dataclass
+from pathlib import Path
+from typing import Any
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts REAL NOT NULL, kind TEXT NOT NULL, mint TEXT, message TEXT, data TEXT
+);
+CREATE TABLE IF NOT EXISTS evaluations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts REAL NOT NULL, mint TEXT NOT NULL, symbol TEXT, stage TEXT, source TEXT,
+    safety_passed INTEGER, hard_fails TEXT, warnings TEXT,
+    score REAL, components TEXT, reasons TEXT, decision TEXT, snapshot TEXT
+);
+CREATE TABLE IF NOT EXISTS trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts REAL NOT NULL, position_id TEXT, mint TEXT, symbol TEXT, strategy TEXT, side TEXT,
+    sol_amount REAL, token_amount REAL, price_usd REAL, fees_sol REAL,
+    signature TEXT, simulated INTEGER, success INTEGER, reason TEXT, error TEXT
+);
+CREATE TABLE IF NOT EXISTS positions (
+    id TEXT PRIMARY KEY, mint TEXT, symbol TEXT, strategy TEXT, stage TEXT,
+    opened_at REAL, closed_at REAL, entry_price_usd REAL, entry_sol REAL,
+    realized_sol REAL, fees_sol REAL, pnl_sol REAL, exit_reason TEXT, score REAL,
+    status TEXT, high_price_usd REAL, data TEXT
+);
+CREATE TABLE IF NOT EXISTS equity (
+    ts REAL NOT NULL, equity_sol REAL, cash_sol REAL, open_positions INTEGER, regime TEXT
+);
+CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
+CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
+CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
+"""
+
+
+def _json(obj: Any) -> str:
+    def default(o: Any) -> Any:
+        if is_dataclass(o):
+            return asdict(o)
+        if isinstance(o, set):
+            return sorted(o)
+        if hasattr(o, "value"):
+            return o.value
+        return str(o)
+
+    return json.dumps(obj, default=default, separators=(",", ":"))
+
+
+class Store:
+    def __init__(self, path: str | Path) -> None:
+        if str(path) != ":memory:":
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(path))
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript(SCHEMA)
+        self.conn.commit()
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def event(self, kind: str, message: str = "", mint: str | None = None, data: Any = None, ts: float | None = None) -> None:
+        self.conn.execute(
+            "INSERT INTO events(ts, kind, mint, message, data) VALUES (?,?,?,?,?)",
+            (ts or time.time(), kind, mint, message, _json(data) if data is not None else None),
+        )
+        self.conn.commit()
+
+    def evaluation(self, ts: float, cand: Any, safety: Any, score: Any, decision: str, snapshot: Any) -> None:
+        self.conn.execute(
+            "INSERT INTO evaluations(ts, mint, symbol, stage, source, safety_passed, hard_fails, warnings,"
+            " score, components, reasons, decision, snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                ts,
+                cand.mint,
+                cand.symbol,
+                getattr(cand.stage, "value", str(cand.stage)),
+                cand.source,
+                None if safety is None else int(safety.passed),
+                None if safety is None else _json(safety.hard_fails),
+                None if safety is None else _json(safety.warnings),
+                None if score is None else score.total,
+                None if score is None else _json(score.components),
+                None if score is None else _json(score.reasons),
+                decision,
+                None if snapshot is None else _json(snapshot),
+            ),
+        )
+        self.conn.commit()
+
+    def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str) -> None:
+        self.conn.execute(
+            "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, price_usd,"
+            " fees_sol, signature, simulated, success, reason, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                ts,
+                pos_id,
+                fill.mint,
+                symbol,
+                strategy,
+                getattr(fill.side, "value", str(fill.side)),
+                fill.sol_amount,
+                fill.token_amount,
+                fill.price_usd,
+                fill.fees_sol,
+                fill.signature,
+                int(fill.simulated),
+                int(fill.success),
+                reason,
+                fill.error,
+            ),
+        )
+        self.conn.commit()
+
+    def upsert_position(self, p: Any) -> None:
+        pnl = p.realized_sol - p.entry_sol if not p.is_open else None
+        self.conn.execute(
+            "INSERT OR REPLACE INTO positions(id, mint, symbol, strategy, stage, opened_at, closed_at, entry_price_usd,"
+            " entry_sol, realized_sol, fees_sol, pnl_sol, exit_reason, score, status, high_price_usd, data)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                p.id,
+                p.mint,
+                p.symbol,
+                p.strategy,
+                getattr(p.stage, "value", str(p.stage)),
+                p.opened_at,
+                p.closed_at,
+                p.entry_price_usd,
+                p.entry_sol,
+                p.realized_sol,
+                p.fees_sol,
+                pnl,
+                p.exit_reason,
+                p.score,
+                getattr(p.status, "value", str(p.status)),
+                p.high_price_usd,
+                _json(p),
+            ),
+        )
+        self.conn.commit()
+
+    def equity(self, ts: float, equity_sol: float, cash_sol: float, open_positions: int, regime: str) -> None:
+        self.conn.execute(
+            "INSERT INTO equity(ts, equity_sol, cash_sol, open_positions, regime) VALUES (?,?,?,?,?)",
+            (ts, equity_sol, cash_sol, open_positions, regime),
+        )
+        self.conn.commit()
+
+    def kv_get(self, key: str) -> Any:
+        row = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+        return json.loads(row["value"]) if row else None
+
+    def kv_set(self, key: str, value: Any) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO kv(key, value) VALUES (?,?)", (key, _json(value)))
+        self.conn.commit()
+
+    def open_positions(self) -> list[sqlite3.Row]:
+        return self.conn.execute("SELECT * FROM positions WHERE status='open'").fetchall()
+
+    def closed_positions(self) -> list[sqlite3.Row]:
+        return self.conn.execute("SELECT * FROM positions WHERE status='closed' ORDER BY closed_at").fetchall()
+
+    def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
+        return self.conn.execute(sql, params).fetchall()

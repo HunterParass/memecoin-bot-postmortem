@@ -1,0 +1,87 @@
+"""Cash and position accounting (in SOL)."""
+
+from __future__ import annotations
+
+from ..models import Fill, Position, PositionStatus, Signal
+
+
+class Portfolio:
+    def __init__(self, cash_sol: float) -> None:
+        self.cash_sol = cash_sol
+        self.positions: dict[str, Position] = {}   # open, keyed by mint
+        self.closed: list[Position] = []
+
+    def open_positions(self) -> list[Position]:
+        return [p for p in self.positions.values() if p.is_open]
+
+    def has_position(self, mint: str) -> bool:
+        return mint in self.positions
+
+    def count_by_strategy(self, strategy: str) -> int:
+        return sum(1 for p in self.open_positions() if p.strategy == strategy)
+
+    def exposure_sol(self) -> float:
+        """Open exposure at cost (conservative, no mark-to-market)."""
+        return sum(p.entry_sol * (p.remaining_tokens / p.tokens if p.tokens else 0) for p in self.open_positions())
+
+    def market_value_sol(self, sol_price_usd: float | None) -> float:
+        total = 0.0
+        for p in self.open_positions():
+            if p.last_price_usd and sol_price_usd:
+                total += p.unrealized_sol(p.last_price_usd, sol_price_usd)
+            else:
+                total += p.entry_sol * (p.remaining_tokens / p.tokens if p.tokens else 0)
+        return total
+
+    def equity_sol(self, sol_price_usd: float | None) -> float:
+        return self.cash_sol + self.market_value_sol(sol_price_usd)
+
+    def open_from_fill(self, sig: Signal, fill: Fill, now: float, creator: str | None = None, decimals: int = 6) -> Position:
+        entry_price = fill.price_usd or sig.snapshot.price_usd or 0.0
+        pos = Position(
+            mint=sig.mint,
+            symbol=sig.symbol,
+            strategy=sig.strategy,
+            stage=sig.stage,
+            entry_price_usd=entry_price,
+            entry_sol=fill.sol_amount,
+            tokens=fill.token_amount,
+            opened_at=now,
+            fees_sol=fill.fees_sol,
+            entry_liquidity_usd=sig.snapshot.liquidity_usd,
+            last_price_usd=entry_price,
+            last_update=now,
+            score=sig.score,
+            creator=creator,
+            decimals=decimals,
+        )
+        self.cash_sol -= fill.sol_amount
+        self.positions[sig.mint] = pos
+        return pos
+
+    def apply_sell(self, pos: Position, fill: Fill, now: float, reason: str) -> bool:
+        """Returns True if the position is now fully closed."""
+        sold = min(fill.token_amount, pos.remaining_tokens)
+        pos.remaining_tokens -= sold
+        pos.realized_sol += fill.sol_amount
+        pos.fees_sol += fill.fees_sol
+        self.cash_sol += fill.sol_amount
+        # Treat dust (<0.5% of the original position) as fully sold.
+        if pos.remaining_tokens <= pos.tokens * 0.005:
+            pos.remaining_tokens = 0.0
+            pos.status = PositionStatus.CLOSED
+            pos.closed_at = now
+            pos.exit_reason = reason
+            self.positions.pop(pos.mint, None)
+            self.closed.append(pos)
+            return True
+        return False
+
+    def write_off(self, pos: Position, now: float, reason: str) -> None:
+        """Close a position we can't sell (e.g. no route). Remaining value is written off as zero."""
+        pos.remaining_tokens = 0.0
+        pos.status = PositionStatus.CLOSED
+        pos.closed_at = now
+        pos.exit_reason = reason
+        self.positions.pop(pos.mint, None)
+        self.closed.append(pos)

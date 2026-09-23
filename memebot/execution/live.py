@@ -1,0 +1,158 @@
+"""Live executor: real transactions on Solana mainnet.
+
+Routing:
+  - AMM tokens (and everything when router == "jupiter"): Jupiter Swap V2
+    GET /order -> sign locally -> POST /execute (Jupiter lands the tx with
+    RTSE slippage and MEV protection)
+  - bonding-curve tokens (router == "auto"): PumpPortal trade-local builds an
+    unsigned tx -> sign locally -> send via our RPC -> poll for confirmation
+
+Every trade goes through balance checks. Fills are measured from wallet
+balance changes, not from quotes.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import logging
+
+from ..config import ExecutionConfig
+from ..constants import LAMPORTS_PER_SOL, SOL_MINT
+from ..data.jupiter import Jupiter
+from ..data.pumpportal import PumpPortalTrader
+from ..data.solana_rpc import SolanaRpc
+from ..models import Fill, OrderRequest, Side, Stage
+from ..utils.clock import Clock
+from .wallet import Wallet
+
+log = logging.getLogger(__name__)
+
+
+class LiveExecutor:
+    simulated = False
+
+    def __init__(
+        self,
+        exe: ExecutionConfig,
+        wallet: Wallet,
+        rpc: SolanaRpc,
+        jupiter: Jupiter,
+        pumpportal: PumpPortalTrader | None,
+        clock: Clock | None = None,
+    ) -> None:
+        self.exe = exe
+        self.wallet = wallet
+        self.rpc = rpc
+        self.jupiter = jupiter
+        self.pumpportal = pumpportal
+        self.clock = clock or Clock()
+
+    async def close(self) -> None:
+        return None
+
+    def _use_pumpportal(self, req: OrderRequest) -> bool:
+        return self.exe.router == "auto" and req.stage == Stage.CURVE and self.pumpportal is not None
+
+    async def buy(self, req: OrderRequest) -> Fill:
+        size = req.sol_amount or 0.0
+        balance = await self.rpc.get_balance_sol(self.wallet.pubkey)
+        if balance < size + 0.01:
+            return Fill(False, Side.BUY, req.mint, error=f"insufficient SOL ({balance:.4f})")
+        if self._use_pumpportal(req):
+            return await self._pumpportal_trade(req, "buy", size, denominated_in_sol=True)
+        return await self._jupiter_swap(req, SOL_MINT, req.mint, int(size * LAMPORTS_PER_SOL))
+
+    async def sell(self, req: OrderRequest) -> Fill:
+        raw, decimals = await self.rpc.get_token_balance(self.wallet.pubkey, req.mint)
+        if raw <= 0:
+            return Fill(False, Side.SELL, req.mint, error="no token balance")
+        want = int((req.token_amount or 0) * 10**decimals)
+        amount = min(raw, want) if want > 0 else raw
+        # Selling (almost) everything: sell the exact full balance so no dust is left.
+        if amount >= raw * 0.995:
+            amount = raw
+        if self._use_pumpportal(req):
+            pct = "100%" if amount == raw else amount / 10**decimals
+            return await self._pumpportal_trade(req, "sell", pct, denominated_in_sol=False)
+        return await self._jupiter_swap(req, req.mint, SOL_MINT, amount, token_decimals=decimals)
+
+    # ---- Jupiter ----------------------------------------------------------------
+    async def _jupiter_swap(
+        self, req: OrderRequest, in_mint: str, out_mint: str, amount: int, token_decimals: int | None = None
+    ) -> Fill:
+        side = req.side
+        slippage = None if (self.exe.jupiter_auto_slippage and not req.urgent) else req.slippage_bps
+        order = await self.jupiter.order(in_mint, out_mint, amount, taker=self.wallet.pubkey, slippage_bps=slippage)
+        if not order.transaction:
+            return Fill(False, side, req.mint, error=f"jupiter order not executable: {order.error_code} {order.error_message}")
+        if order.price_impact_pct is not None and order.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
+            return Fill(False, side, req.mint, error=f"price impact {order.price_impact_pct:.1f}% too high")
+        signed = self.wallet.sign_tx_b64(order.transaction)
+        res = await self.jupiter.execute(signed, order.request_id)
+        ok = res.get("status") == "Success"
+        if not ok:
+            return Fill(False, side, req.mint, signature=res.get("signature"), error=f"execute failed: code {res.get('code')} {res.get('error', '')}")
+        in_amt = int(res.get("totalInputAmount") or res.get("inputAmountResult") or 0)
+        out_amt = int(res.get("totalOutputAmount") or res.get("outputAmountResult") or 0)
+        decimals = token_decimals if token_decimals is not None else req.decimals
+        if side == Side.BUY:
+            sol = in_amt / LAMPORTS_PER_SOL
+            tokens = out_amt / 10**decimals
+        else:
+            tokens = in_amt / 10**decimals
+            sol = out_amt / LAMPORTS_PER_SOL
+        price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
+        fee_sol = sol * order.fee_bps / 10_000
+        return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price,
+                    fees_sol=fee_sol, signature=res.get("signature"))
+
+    # ---- PumpPortal (bonding curve) ------------------------------------------
+    async def _pumpportal_trade(self, req: OrderRequest, action: str, amount: float | str, denominated_in_sol: bool) -> Fill:
+        assert self.pumpportal is not None
+        side = req.side
+        sol_before = await self.rpc.get_balance_sol(self.wallet.pubkey)
+        tok_before, decimals = await self.rpc.get_token_balance(self.wallet.pubkey, req.mint)
+        raw_tx = await self.pumpportal.build_trade(
+            public_key=self.wallet.pubkey,
+            action=action,
+            mint=req.mint,
+            amount=amount,
+            denominated_in_sol=denominated_in_sol,
+            slippage_pct=req.slippage_bps / 100.0,
+            priority_fee_sol=self.exe.priority_fee_sol * (3 if req.urgent else 1),
+        )
+        signed = self.wallet.sign_tx_bytes(raw_tx)
+        sig = await self.rpc.send_transaction(base64.b64encode(signed).decode())
+        confirmed, err = await self._confirm(sig, signed)
+        if not confirmed:
+            return Fill(False, side, req.mint, signature=sig, error=err or "not confirmed")
+        sol_after = await self.rpc.get_balance_sol(self.wallet.pubkey)
+        tok_after, decimals2 = await self.rpc.get_token_balance(self.wallet.pubkey, req.mint)
+        decimals = decimals2 or decimals or req.decimals
+        d_sol = sol_after - sol_before
+        d_tok = (tok_after - tok_before) / 10**decimals
+        tokens = abs(d_tok)
+        sol = abs(d_sol)
+        price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
+        return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, signature=sig)
+
+    async def _confirm(self, sig: str, signed: bytes) -> tuple[bool, str | None]:
+        deadline = self.clock.now() + self.exe.confirm_timeout_s
+        resend_at = self.clock.now() + 2.0
+        b64 = base64.b64encode(signed).decode()
+        while self.clock.now() < deadline:
+            st = await self.rpc.signature_status(sig)
+            if st:
+                if st.get("err"):
+                    return False, f"tx error: {st['err']}"
+                if st.get("confirmationStatus") in ("confirmed", "finalized"):
+                    return True, None
+            if self.clock.now() >= resend_at:
+                try:
+                    await self.rpc.send_transaction(b64)  # re-broadcast; same signature, idempotent
+                except Exception as exc:
+                    log.debug("rebroadcast failed: %s", exc)
+                resend_at = self.clock.now() + 2.0
+            await asyncio.sleep(0.8)
+        return False, "confirmation timeout"
