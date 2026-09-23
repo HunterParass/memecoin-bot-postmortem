@@ -88,6 +88,9 @@ class ScoringWeights(BaseModel):
     distribution: float = 1.0
     social: float = 0.6
     flow_quality: float = 1.2
+    # Hot-narrative bonus (see analysis/narrative.py). 0 = data collection only until the bot's
+    # own results show that riding a hot narrative helps.
+    narrative: float = 0.0
 
 
 class StrategyToggle(BaseModel):
@@ -273,6 +276,15 @@ class StorageConfig(BaseModel):
     retain_days: float = 45.0
 
 
+class NarrativeConfig(BaseModel):
+    """Narrative radar: bursts of launches sharing a keyword = something just went viral."""
+
+    enabled: bool = True
+    window_minutes: float = 10.0
+    min_launches: int = 5       # launches with the keyword inside the window
+    min_heat: float = 4.0       # ... and at least this many times its normal rate
+
+
 class ResilienceConfig(BaseModel):
     """Running unattended on a home PC: internet drops, crashes, restarts."""
 
@@ -350,6 +362,7 @@ class Config(BaseModel):
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     resilience: ResilienceConfig = Field(default_factory=ResilienceConfig)
+    narrative: NarrativeConfig = Field(default_factory=NarrativeConfig)
     regime: RegimeConfig = Field(default_factory=RegimeConfig)
     ml: MLConfig = Field(default_factory=MLConfig)
     reputation: ReputationConfig = Field(default_factory=ReputationConfig)

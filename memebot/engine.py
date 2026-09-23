@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from .analysis.flow import CreatorRegistry, EarlyBuyerRegistry, TradeTape, compute_flow
+from .analysis.narrative import NarrativeRadar
 from .analysis.outcomes import Obs, OutcomeTracker
 from .analysis.regime import RegimeDetector
 from .analysis.reputation import ReputationDB
@@ -145,6 +146,9 @@ class Engine:
         self.offline_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
+        nc = cfg.narrative
+        self.narratives = NarrativeRadar(window_s=nc.window_minutes * 60, min_launches=nc.min_launches,
+                                         min_heat=nc.min_heat) if nc.enabled else None
 
     # ------------------------------------------------------------------ state
     def restore_state(self) -> None:
@@ -236,6 +240,12 @@ class Engine:
     async def on_pump_event(self, ev: PumpEvent) -> None:
         if isinstance(ev, PumpCreate):
             self.creators.record_launch(ev.creator, ev.ts)
+            if self.narratives is not None:
+                for nar in self.narratives.on_launch(ev.mint, ev.name, ev.symbol, ev.ts):
+                    msg = (f"Hot narrative '{nar.keyword}': {nar.launches} launches in "
+                           f"{self.cfg.narrative.window_minutes:.0f} min ({nar.heat:.0f}x its normal rate)")
+                    log.info(msg)
+                    self.store.event("narrative", msg, nar.first_mint, ts=ev.ts)
             self.regime.record_launch(ev.ts)
             if self.reputation is not None:
                 self.reputation.record_launch(ev.mint, ev.creator, ev.ts, ev.symbol)
@@ -389,7 +399,8 @@ class Engine:
                 await self._unwatch(cand.mint)
             return None
 
-        score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials)
+        extra = self._narrative_component(cand, now)
+        score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials, extra=extra or None)
         feats = self._record_observation(cand, snap, now, safety, score, flow, "watch")
         if self.ml is not None and feats is not None:
             preds = self.ml.predict(feats)
@@ -402,7 +413,7 @@ class Engine:
                 comp = self.ml.score_component(preds)
                 if comp is not None:
                     score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials,
-                                        extra={"ml": comp})
+                                        extra={**extra, "ml": comp})
         ctx = EvalContext(
             cand=cand, snap=snap, safety=safety, score=score, now=now, flow=flow,
             peak_price_usd=w.peak_price, first_price_usd=w.first_price,
@@ -438,6 +449,18 @@ class Engine:
             if self.outcomes is not None and feats is not None:
                 self.outcomes.record("signal", cand, snap, now, feats, decision)
         return best
+
+    def _narrative_component(self, cand: Candidate, now: float) -> dict[str, float]:
+        """Tag the token with its narrative heat (ML features) and, when the `narrative` score
+        weight is above 0, give tokens riding a hot narrative a score component."""
+        if self.narratives is None:
+            return {}
+        symbol = cand.symbol if cand.symbol and cand.symbol != cand.mint[:6] else None
+        nar = self.narratives.features(cand.mint, cand.name, symbol, now)
+        cand.extra["narrative"] = nar
+        if self.cfg.scoring.narrative > 0 and nar["narrative_launches"] >= self.cfg.narrative.min_launches:
+            return {"narrative": min(1.0, nar["narrative_heat_now"] / 10.0)}
+        return {}
 
     def _record_observation(self, cand: Candidate, snap: MarketSnapshot, now: float, safety: SafetyReport | None,
                             score: Any, flow: Any, decision: str) -> dict | None:
@@ -839,6 +862,8 @@ class Engine:
         if self._summary_day and day != self._summary_day:
             await self.notifier.send("daily", self.daily_report(self._summary_day))
             self.outages_today, self.offline_s_today = 0, 0.0
+            if self.narratives is not None:
+                self.narratives.reset_day()
             self.reclaim_accounts(None)  # daily catch-all for accounts a failed cleanup left behind
             try:
                 self.store.prune(now - self.cfg.storage.retain_days * 86_400)
@@ -961,6 +986,12 @@ class Engine:
         if self.outages_today:
             health += f", {self.offline_s_today / 60:.0f} min offline in total"
         lines.append(health)
+        if self.narratives is not None:
+            top = self.narratives.top_of_day()
+            if top:
+                lines.append("Hot narratives: " + ", ".join(f"'{k}' ({n} launches in "
+                                                            f"{self.cfg.narrative.window_minutes:.0f} min)"
+                                                            for k, n in top))
         s = self.stats
         lines.append(f"Since start-up: {s.candidates} tokens found, {s.evaluations} checks, "
                      f"{s.safety_rejects} failed safety, {s.signals} buy signals, {s.entries} entries")

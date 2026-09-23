@@ -48,7 +48,7 @@ class EmailError(RuntimeError):
 
 
 def send_email(host: str, port: int, user: str, password: str, to: str, subject: str, body: str,
-               timeout: float = 30.0) -> None:
+               timeout: float = 15.0) -> None:
     """Blocking SMTP send (SSL on port 465, STARTTLS otherwise). Raises EmailError with a
     plain-English reason."""
     msg = EmailMessage()
@@ -178,7 +178,9 @@ class EmailNotifier(Notifier):
                 log.exception("email flush failed")
 
     async def close(self) -> None:
+        if self._failures:  # the server was unreachable a moment ago: don't hold up shutdown
+            return
         try:
-            await asyncio.wait_for(self.flush(force_digest=True), timeout=60)
+            await asyncio.wait_for(self.flush(force_digest=True), timeout=30)
         except Exception as exc:
             log.debug("final email flush failed: %s", exc)

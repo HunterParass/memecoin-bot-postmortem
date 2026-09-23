@@ -59,6 +59,12 @@ filters and sizing, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't b
 - **Strategy auto-pause**: a strategy whose last 25 trades have a profit factor below 0.8 stops trading and alerts you.
 - **Round-trip check**: right before every buy, the bot quotes buying at the real position size and then selling what it would receive. It skips the token if the round trip loses more than 12% (honeypot, thin pool or hidden tax).
 - **Manipulation tells**: FDV more than 60× liquidity is rejected as fragile. Big moves on very few buys (thin-pool inflation), volume spikes with low organic activity (wash trading), and X links pointing at someone else's tweet ("tweet-riding") all cost score.
+- **Internet drops**: if nothing gets through for 45 seconds the bot stops opening trades, keeps retrying,
+  and when the connection is back it re-checks open positions straight away and waits 2 minutes for fresh
+  data before trading again. You get an email about both.
+- **Token-account deposits come back**: every token you buy locks ~0.002 SOL in a token account. The bot
+  closes the empty account after each exit to get it back (it matters on a small bankroll).
+- **One bot at a time**: a second copy refuses to start, so two bots can never trade the same wallet.
 - **Live trading needs two switches**: `mode: live` in the config *and* `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes` in `.env`.
 
 ### Learning features
@@ -77,7 +83,13 @@ filters and sizing, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't b
   Only your own chat id is obeyed.
 - **Nightly Claude review**: Claude reads the day's journal (trades, rejections, and what happened to
   rejected tokens) and writes `reports/review-DATE.md` with proposed config changes. Nothing is applied
-  automatically.
+  automatically. Needs paid API credit from console.anthropic.com (a Claude Pro plan doesn't include it).
+- **Narrative radar**: when something goes viral, dozens of copycat tokens launch within minutes. The bot
+  sees every pump.fun launch for free, so it spots these bursts ("'frog': 34 launches in 10 min, 12x
+  normal") without paying for the X API or racing the tweet snipers. For now it only records and reports
+  them (ML features + the daily email). Its score weight starts at 0 until the bot's own data shows that
+  riding a hot narrative actually helps.
+- **Email reports** (Gmail): alerts right away, an hourly digest of trades, and a daily summary.
 
 ---
 
@@ -91,17 +103,20 @@ git clone https://github.com/HunterParass/ClaudeBot.git
 cd ClaudeBot
 
 # 2. create an isolated Python environment and install
-python3 -m venv .venv
+python3 -m venv .venv              # Windows: py -3.11 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[all,dev]"        # "all" = ML models + Claude review; plain "." is enough to trade
 
-# 3. create your config.yaml and .env
-memebot init
+# 3. create your config.yaml and .env, tuned for your bankroll in SOL
+memebot init --bankroll 0.8
 ```
 
 **4. Get free API keys** and paste them into `.env`:
 - **Jupiter** (required for good rate limits): <https://developers.jup.ag/portal> → `JUPITER_API_KEY`
 - **Helius** (strongly recommended RPC): <https://www.helius.dev> → `HELIUS_API_KEY`
+- **Email reports** (recommended): turn on 2-Step Verification on your Google account, create an app
+  password at <https://myaccount.google.com/apppasswords>, and put `EMAIL_ADDRESS` and
+  `EMAIL_APP_PASSWORD` in `.env`. Then run `memebot test-email` and check your inbox (and spam folder).
 - Optional: Telegram alerts: create a bot with [@BotFather](https://t.me/BotFather), put the token and your chat id in `.env`, set `notify.telegram_enabled: true`
 
 **5. Try it without the internet** (synthetic market, runs in seconds):
@@ -116,14 +131,57 @@ memebot check <TOKEN_MINT_ADDRESS>
 
 **7. Paper trade on the live market** (fake money, real data). Leave it running for days:
 ```bash
-memebot run --paper
+memebot supervise --paper
 ```
 Press `Ctrl+C` to stop. Open positions and risk state are saved and restored on the next start.
+To have it start by itself and survive crashes and Wi-Fi drops, see "Running 24/7 on a home PC" below.
 
 **8. Review how it's doing:**
 ```bash
 memebot report
 ```
+
+### A small bankroll (under 3 SOL)
+`memebot init --bankroll 0.8` sets the bot up for about 0.8 SOL (~$100): at most 3 positions of
+0.04–0.12 SOL, 2% of the account at risk per stop-loss, a 0.03 SOL fee reserve that is never traded,
+a 10% daily loss limit and a 30% kill switch. It also prints what a typical trade costs. At this size
+a round trip costs about 6% of the position (pool fees, Jupiter's fee, network fees, slippage), so the
+bot only takes trades aiming for at least ~15%. The Claude review is switched off because it needs
+paid API credit. As the account grows, run `memebot init --bankroll <new size>` again on a fresh
+config, or raise `risk.max_position_sol` by hand.
+
+`memebot wallet reclaim` lists token accounts the bot can close to get their deposits back (the bot
+already does this after every exit). Add `--yes` to do it. `--burn <MINT>` also burns a dead token's
+leftovers so its account can be closed.
+
+### Running 24/7 on a home PC
+Use `memebot supervise` instead of `memebot run`. It starts the bot and:
+- **restarts it** if it crashes (after 10 s, then 20 s, 40 s ... up to 5 min between tries)
+- **restarts it if it freezes** (the bot writes a heartbeat every minute; none for 10 min = frozen)
+- does **not** restart it when you stop it yourself, or when it refuses to start (bad config, the
+  live-trading latch, or another copy already running)
+
+Losing Wi-Fi does not need a restart: the bot pauses new trades by itself and carries on when the
+connection is back. Open positions are checked again as soon as it reconnects.
+
+**Windows: start automatically.** From the ClaudeBot folder, in PowerShell:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-autostart.ps1
+```
+This registers a scheduled task that starts the bot (in a console window) every time you log in,
+and turns off sleep while the PC is plugged in (a sleeping PC can't sell). Windows Update sometimes
+restarts the PC on its own. After that the bot waits until someone logs in. To start at boot with
+nobody logged in, run the same command with `-AtStartup` from an **Administrator** PowerShell. To
+start by hand, double-click `scripts\windows\start-memebot.bat`. To remove the task, run
+`uninstall-autostart.ps1`. Linux (systemd) and macOS (launchd) files are in `scripts/`.
+
+**Get told when the PC is off.** The bot can't email you if the power or internet is out. A free
+[healthchecks.io](https://healthchecks.io) check can: create one (period 10 min, grace 20 min) and
+put its ping URL in `.env` as `HEARTBEAT_URL`. If the pings stop, they email you. When it comes
+back up, the bot's "started" email says how long it was down.
+
+If you're away and it stops, anyone can restart it by double-clicking `start-memebot.bat` (or
+restarting the PC, if autostart is installed). Open positions and all state are restored.
 
 ### Getting the ML models going
 1. Paper trade for a week or two. Check `memebot status`, which shows how many tokens have been labeled.
@@ -151,9 +209,11 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 
 | Command | What it does |
 |---|---|
-| `memebot init` | Create `config.yaml` and `.env` from the examples |
+| `memebot init [--bankroll 0.8]` | Create `config.yaml` and `.env`, tuned for your bankroll in SOL |
 | `memebot check <mint> [--size 0.25]` | Safety, score, strategy verdicts and round-trip cost for one token |
 | `memebot run [--paper]` | Start the bot |
+| `memebot supervise [--paper]` | Start the bot and restart it automatically if it crashes or freezes (use this 24/7) |
+| `memebot test-email` | Send a test email with the Gmail settings from `.env` |
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
@@ -165,6 +225,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot review [--dry-run]` | Claude reviews recent trading and proposes config changes |
 | `memebot simulate --models models` | Simulate with your trained models loaded |
 | `memebot wallet new \| show` | Create a trading wallet / show its SOL balance |
+| `memebot wallet reclaim [--yes] [--burn MINT]` | Close empty token accounts to get their ~0.002 SOL deposits back |
 | `memebot reset-kill-switch` | Re-enable trading after the drawdown kill switch fired |
 
 ## Key settings (`config.yaml`)
@@ -177,6 +238,10 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `risk.max_open_positions` | 5 | Concurrent positions |
 | `risk.daily_loss_limit_pct` | 8 | Pause new trades for the day |
 | `risk.max_drawdown_pct` | 25 | Kill switch |
+| `risk.reserve_sol` | 0.05 | SOL that's never traded, so there's always enough to pay for sells |
+| `notify.email_digest_minutes` | 60 | How often buys and sells are bundled into one email (0 = one per trade) |
+| `resilience.offline_after_s` | 45 | Seconds with nothing getting through before the bot counts as offline |
+| `scoring.narrative` | 0 | Score weight for tokens riding a hot narrative (0 = only record data) |
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | momentum, migration on | Turn strategies on or off |
@@ -212,16 +277,20 @@ memebot/
   engine.py            orchestrator: discovery → safety → score → strategy → risk → execution → exits
   data/                API clients: dexscreener, jupiter, rugcheck, solana_rpc, pumpportal, provider
   discovery/sources.py turns feeds into candidates, works out lifecycle stage
-  analysis/            safety filters, holders, trade flow, scoring, regime, outcome tracker, dev reputation
+  analysis/            safety filters, holders, trade flow, scoring, regime, outcome tracker, dev reputation,
+                       narrative radar
   strategy/            migration, momentum, curve, copytrade
   risk/                position sizing + circuit breakers, round-trip cost model
-  execution/           paper executor, live executor (Jupiter / PumpPortal), wallet signing
+  execution/           paper executor, live executor (Jupiter / PumpPortal), wallet signing, token-account cleanup
   portfolio/           positions, exit rules, profit vault, SQLite journal
   backtest/            synthetic market, real-candle backtester, simulation runner, performance report
   ml/                  feature extraction, model training/serving, RED-PUMP graduation model
   review.py            nightly Claude review
-  notify/              Telegram alerts + Telegram command bot
-tests/                 101 tests with API-shaped fixtures and fake clients (run: pytest)
+  supervisor.py        auto-restart for unattended running
+  profiles.py          bankroll-size presets for `memebot init --bankroll`
+  notify/              email reports, Telegram alerts + commands, healthchecks.io heartbeat
+scripts/               Windows / Linux / macOS autostart
+tests/                 137 tests with API-shaped fixtures and fake clients (run: pytest)
 ```
 
 ## Development

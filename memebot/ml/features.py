@@ -40,6 +40,8 @@ FEATURE_NAMES: list[str] = [
     "sc_distribution", "sc_social", "sc_flow_quality",
     # added after the Sept 2026 strategy research
     "tw_profile", "tw_tweet", "tw_community", "holder_retention", "fdv_liq_ratio",
+    # narrative radar
+    "narrative_heat_now", "narrative_heat_launch", "narrative_launches", "narrative_rank",
 ]
 
 
@@ -116,6 +118,9 @@ def extract_features(
         hr = holder_retention(snap)
         f["holder_retention"] = NAN if hr is None else hr
         f["fdv_liq_ratio"] = _ratio(snap.fdv_usd or snap.market_cap_usd, snap.liquidity_usd)
+    for k, v in (cand.extra.get("narrative") or {}).items():
+        if k in f:
+            f[k] = _num(v)
 
     if safety is not None:
         c = safety.checks

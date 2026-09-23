@@ -62,7 +62,7 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
 7-9. [TRASHED by you] X/Twitter mention velocity, AI narrative classifier,
      Telegram/Discord alpha-group listener.
 
-10. Copycat / ticker-collision detector
+10. Copycat / ticker-collision detector   [PARTLY BUILT: the narrative radar records each token's place in its wave]
     When a token pumps, dozens of copies with the same name/ticker launch.
     Detect them and never buy a copy, and detect "first of its name" tokens.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
@@ -153,13 +153,15 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     charges nothing but we'd handle landing ourselves.
     IMPORTANCE 6 | RISK MED | COST free | EFFORT M | MY CALL: BUILD LATER
 
-25. Rent reclaim / dust sweeper
+25. Rent reclaim / dust sweeper   [BUILT: automatic after each exit + `memebot wallet reclaim`]
     Close empty token accounts after selling to get back ~0.002 SOL each.
     Over hundreds of trades this adds up.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
 26. Run on a cheap VPS near Solana validators (e.g. Frankfurt/NY)
-    Lower latency than a home connection, runs 24/7.
+    Lower latency than a home connection, runs 24/7. (For now you run it on your
+    home PC with `memebot supervise` + autostart, which is fine for our strategies:
+    none of them depend on being first by milliseconds.)
     IMPORTANCE 6 | RISK LOW | COST $5-20/mo | EFFORT S | MY CALL: BUILD LATER (I can write the setup guide)
 
 27. Multi-wallet rotation
@@ -290,10 +292,71 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     announcement feed.
     IMPORTANCE 3 | RISK HIGH | COST news feed | EFFORT M | MY CALL: SKIP
 
+--------------------------------------------------------------------------------
+ H. FROM YOUR LATEST MESSAGE (tweets/news, home PC, $100 bankroll)
+--------------------------------------------------------------------------------
+
+49. Tweet sniping: "Elon posts a meme -> a coin launches -> buy it for a quick flip"  (your idea)
+    Why I don't recommend it in this form:
+    - Speed: when a big account posts, bots reading X in real time buy the
+      first copies in the same second (same block). A home PC on free APIs is
+      seconds to minutes late, so we would buy FROM them, near the top.
+    - Which copy? Dozens of tokens with the same name launch within minutes.
+      Most die within the hour. Our research: tokens that just link someone
+      else's tweet graduate only 1.1% of the time, LESS than tokens with no
+      link at all (2.5%).
+    - Cost: watching X in real time costs about $0.005 per post read (or a
+      reseller plan). With a $100 bankroll, the data could cost more than the
+      trades make.
+    IMPORTANCE 4 | RISK HIGH | COST $10-200/mo | EFFORT M | MY CALL: SKIP (build #50/#51 instead)
+
+50. Narrative radar (the free, safer version of #49)   [BUILT, collecting data only]
+    Every pump.fun launch already reaches us for free. When 5+ launches share a
+    new keyword within 10 minutes at 4x+ its normal rate, something just went
+    viral. The bot logs it ("'frog': 34 launches in 10 min, 12x normal"), puts
+    it in the daily email, and records ML features for every token: how hot
+    its narrative is, and how early it was in the wave.
+    It does NOT trade on this yet (scoring.narrative: 0). After 2-3 weeks we
+    check the data: do tokens from hot narratives do better or worse?
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT; decide on trading after 2-3 weeks
+
+51. "Narrative leader" strategy (builds on #50)
+    Don't buy the first copies. Wait 20-60 minutes after a narrative turns hot,
+    then buy only the survivor: the token with the most holders and volume that
+    passes every safety filter, ideally right after it graduates. That's where
+    the bot's migration strategy already looks, so this is a filter plus a bonus.
+    IMPORTANCE 6 | RISK HIGH | COST free | EFFORT M | MY CALL: BUILD LATER, only if #50's data shows an edge
+
+52. Tax export for Canada (CRA)
+    Every swap is a taxable event in Canada. A `memebot export-trades` CSV with
+    date, token, amounts, fees and the CAD value at the time of each trade, ready
+    for Koinly/CoinTracker or an accountant. Hundreds of bot trades are painful
+    to reconstruct by hand later.
+    IMPORTANCE 7 (once live) | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT (before going live)
+
+53. Backup stop-loss orders on-chain while the PC is off
+    If the PC is down for days, open positions aren't managed. A Jupiter
+    limit/trigger order placed at entry could sell at the stop even while we're
+    offline. The limits: another moving part, and it must be cancelled whenever
+    the bot exits normally. With 3 small positions and a 24h max hold, the
+    exposure is already capped.
+    IMPORTANCE 5 | RISK MED | COST free | EFFORT M | MY CALL: MAYBE
+
+54. Email commands (reply PAUSE / SELLALL to a report)
+    Control the bot by email (IMAP), checking the sender and a secret word.
+    Telegram already does this more safely and instantly (#31).
+    IMPORTANCE 3 | RISK MED | COST free | EFFORT M | MY CALL: SKIP (use Telegram if you want remote control)
+
+55. Weekly email with a PnL chart and a strategy scorecard
+    A picture of the equity curve, win rate per strategy, the best and worst trades,
+    and hot narratives of the week. Makes it easier to see if it's working.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
 ================================================================================
- MY TOP 8 IF YOU WANT A SHORT LIST
-   Built so far: 1, 2, 3, 4, 21, 29, 31, 34.   Trashed: 7, 8, 9.
-   Next best in my opinion: 46 (exit study on our data, after ~2 weeks of paper),
-   13 (second-wave strategy), 25 (rent reclaim), 10 (copycat detector),
-   47 (entity-linked holders), 44 (Pons / Robinhood Chain)
+ MY TOP LIST
+   Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50.   Trashed: 7, 8, 9.
+   Next best in my opinion: 52 (tax export, before going live),
+   46 (exit study on our data, after ~2 weeks of paper), 13 (second-wave
+   strategy), 47 (entity-linked holders), 51 (narrative leader, if #50's data
+   says so), 44 (Pons / Robinhood Chain)
 ================================================================================
