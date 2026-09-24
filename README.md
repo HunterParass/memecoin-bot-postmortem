@@ -129,7 +129,13 @@ with it:
 
 ## Quick start (step by step for beginners)
 
-You need **Python 3.11+** ([python.org](https://www.python.org/downloads/)) and **git**.
+You need **Python 3.11+** ([python.org](https://www.python.org/downloads/)) and **git**
+([git-scm.com](https://git-scm.com/download/win), or `winget install --id Git.Git -e` on Windows).
+
+**Windows: use Command Prompt, not PowerShell.** PowerShell blocks the `activate` script by default,
+and then `pip` installs into the wrong Python and the `memebot` command isn't found. In a PowerShell
+window, type `cmd` first to switch. Every time you come back: `cd %USERPROFILE%\ClaudeBot` then
+`.venv\Scripts\activate` (the prompt shows `(.venv)` when it worked).
 
 ```bash
 # 1. get the code (all the work so far is on this branch)
