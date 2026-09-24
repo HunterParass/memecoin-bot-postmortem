@@ -352,11 +352,58 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     and hot narratives of the week. Makes it easier to see if it's working.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
 
+--------------------------------------------------------------------------------
+ I. FROM RESEARCH ROUND 3: TRADING AROUND THE CROWD (see CROWD_RESEARCH.md)
+--------------------------------------------------------------------------------
+Already built this round: pipeline audit fixes, free trade feed for graduated
+tokens, crowd-footprint checks (copy-trade waves, early buyers still loaded,
+bots), BOOST-aware migration timing (minute 7), sell-into-BOOST, take-profits
+below crowd walls, copy-trade fade mode, quiet-hours edge, tighter retry
+slippage, flush-reversal + migration-timing backtests (`backtest --compare`),
+and graduation price curves (`memebot migration-curve`).
+
+56. Tune the graduation entry from our own curves
+    Once `memebot migration-curve` has 200+ graduations, set the migration
+    strategy's wait to the cheapest typical minute it finds (and maybe require a
+    dip of the typical size). Pure data, no guessing.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT (after ~1 week of running)
+
+57. Stops that respect the crowd's stops
+    Stop-losses cluster just past round numbers, which is why a break of a round
+    level often turns into a cascade (FX research, Osler). If our stop sits just
+    below a round market cap, move it just above, and get out before the cascade.
+    Backtest it first.
+    IMPORTANCE 5 | RISK MED | COST free | EFFORT S | MY CALL: BUILD LATER (backtest first)
+
+58. Fast-flipper registry across tokens
+    Wallets that buy and sell within seconds on token after token are bots or
+    copy-trade bait. Remember them across tokens (like the sniper registry) and
+    treat their buying as noise, not demand.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+59. Private sending for bonding-curve trades
+    Curve trades go through the public RPC, where sandwich bots watch. Send them
+    through a private/Jito path instead. Only matters if you turn the curve
+    strategy on.
+    IMPORTANCE 5 (0 while curve is off) | RISK LOW | COST tips | EFFORT M | MY CALL: BUILD IF curve goes on
+
+60. KOL wallet list for fade mode
+    Fade mode needs wallets to watch. Pull the top wallets from a public KOL
+    leaderboard automatically instead of pasting them by hand (and refresh weekly).
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+61. Entity-linked holders (#47) moves up
+    The research shows launch teams tune their numbers to pass GMGN/Axiom default
+    filters (top-10 under 30%, dev under 5-10%). Grouping wallets by funder before
+    counting holders is how you see through that.
+    IMPORTANCE 8 | RISK LOW | COST RPC credits | EFFORT M | MY CALL: BUILD NEXT
+
 ================================================================================
  MY TOP LIST
-   Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50.   Trashed: 7, 8, 9.
-   Next best in my opinion: 52 (tax export, before going live),
-   46 (exit study on our data, after ~2 weeks of paper), 13 (second-wave
-   strategy), 47 (entity-linked holders), 51 (narrative leader, if #50's data
-   says so), 44 (Pons / Robinhood Chain)
+   Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, plus the round-3 crowd work.
+   Trashed: 7, 8, 9.
+   Next best in my opinion: 56 (tune graduation timing, after a week of running),
+   61 (entity-linked holders), 52 (tax export, before going live), 46 (exit
+   study, after ~2 weeks of paper), 13 (second-wave strategy), 57 (crowd-aware
+   stops, backtest first)
 ================================================================================

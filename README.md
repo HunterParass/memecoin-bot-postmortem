@@ -12,7 +12,8 @@ and manages every position with automatic exits and account-level circuit breake
 
 See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design,
 **[STRATEGY_RESEARCH.md](STRATEGY_RESEARCH.md)** for what the 2026 evidence says about entries, exits,
-filters and sizing, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't built yet.
+filters and sizing, **[CROWD_RESEARCH.md](CROWD_RESEARCH.md)** for who trades against us and how the bot
+plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't built yet.
 
 ---
 
@@ -65,6 +66,12 @@ filters and sizing, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't b
 - **Token-account deposits come back**: every token you buy locks ~0.002 SOL in a token account. The bot
   closes the empty account after each exit to get it back (it matters on a small bankroll).
 - **One bot at a time**: a second copy refuses to start, so two bots can never trade the same wallet.
+- **Crowd checks** (see "Trading around the crowd" below): a recent copy-trade wave, early buyers who
+  haven't sold yet, fast-flipping bots and same-size bump bots all cost score.
+- **Tight retry slippage**: a sell that didn't fill is retried at slightly wider slippage, but normal exits
+  stay under 12% for their first 3 tries. Loose slippage is what sandwich bots feed on.
+- **Stuck positions don't block the bot**: a position that can't be sold for 30 minutes is written off
+  (the tokens stay in your wallet) so it stops using up a slot.
 - **Live trading needs two switches**: `mode: live` in the config *and* `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes` in `.env`.
 
 ### Learning features
@@ -90,6 +97,30 @@ filters and sizing, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't b
   them (ML features + the daily email). Its score weight starts at 0 until the bot's own data shows that
   riding a hot narrative actually helps.
 - **Email reports** (Gmail): alerts right away, an hourly digest of trades, and a daily summary.
+- **Trade feed for graduated tokens**: bonding-curve tokens get wallet-level trade data from PumpPortal;
+  graduated and established tokens now get it too, for free, from GeckoTerminal's latest-trades feed
+  (open positions first, then the best candidates, within the free rate limit).
+- **Graduation price curves**: every graduation's price is saved each minute for 20 minutes.
+  `memebot migration-curve` shows the typical path, so you can see from real data when buying is cheapest.
+
+### Trading around the crowd
+Most people on the other side of our trades follow a playbook: a bot preset, a popular filter, a
+copy-trade feed or a protocol rule. [`CROWD_RESEARCH.md`](CROWD_RESEARCH.md) maps them. What the bot does
+with it:
+- **pump.fun BOOST**: since July 2026 every graduating coin has 17.6 SOL of buy-and-burn orders spread over
+  its first 5 minutes after graduation. The migration strategy now waits until minute 7 instead of buying a
+  propped-up price at minute 4. If you hold a bonding-curve token when it graduates,
+  `exits.sell_into_boost_pct` can sell part of it into those buys (off by default).
+- **Take-profit walls** (`exits.front_run_walls`, off by default): the crowd's take-profits sit at round market
+  caps ($100k, $1M ...) and at 2x/3x/5x the graduation price. A target just above one moves just below it, so
+  we sell before their orders fill.
+- **Copy-trade fade** (`strategies.copytrade.mode: fade`): from a home PC, copying a wallet means buying
+  seconds after its followers, usually into the leader's exit. Fade mode flips it: a tracked wallet buying
+  blocks our entry for 30 minutes. Paste wallets from a KOL tracker into `strategies.copytrade.wallets`.
+- **Quiet hours** (`risk.quiet_hours_edge_multiple`, off by default): demand a bigger edge 06–10 UTC, when
+  spreads are ~40% wider.
+- **Backtest before trusting**: `memebot backtest --compare` runs every entry rule (including the migration
+  timing and the flush-reversal idea) against random entries on your downloaded pools.
 
 ---
 
@@ -218,7 +249,9 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
-| `memebot backtest [--dir data/history] [--rule base]` | Replay real candles through an entry rule (momentum or base-then-breakout) + the bot's exits, compared with random entries |
+| `memebot backtest [--dir data/history] [--rule momentum\|base\|migration\|flush]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
+| `memebot backtest --compare [--front-run-walls]` | Every entry rule against random entries in one table |
+| `memebot migration-curve` | Typical price path in the first 20 minutes after graduations (is the 7-minute wait right?) |
 | `memebot resume-strategy <name>` | Un-pause a strategy that was auto-paused for losing money |
 | `memebot train` | Train the rug/pump models on the bot's own labeled journal (needs ~300+ labeled tokens) |
 | `memebot import-redpump --launches F [--outcomes F]` | Train the launch graduation model on the RED-PUMP-2026 dataset |
@@ -242,6 +275,9 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `notify.email_digest_minutes` | 60 | How often buys and sells are bundled into one email (0 = one per trade) |
 | `resilience.offline_after_s` | 45 | Seconds with nothing getting through before the bot counts as offline |
 | `scoring.narrative` | 0 | Score weight for tokens riding a hot narrative (0 = only record data) |
+| `strategies.migration.min_minutes_after_migration` | 7 | Earliest entry after graduation (after the BOOST window) |
+| `exits.front_run_walls` | false | Sell just below the crowd's take-profit walls |
+| `strategies.copytrade.mode` | follow | `fade` = never enter right after tracked wallets buy |
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | momentum, migration on | Turn strategies on or off |
@@ -255,6 +291,7 @@ Everything is documented in [`config.example.yaml`](config.example.yaml).
 memebot fetch-history --source new_pools --pages 5   # save recent pools + their candles
 memebot fetch-history --refresh                      # a few hours later: extend their history
 memebot backtest                                     # entry rule vs random entries, same exits and costs
+memebot backtest --compare                           # all rules side by side
 ```
 Entries fill at the next candle's open, stops are checked before take-profits inside each candle,
 and gaps fill at the open. If the entry rule doesn't beat random entries, it has no edge. Safety
@@ -290,7 +327,7 @@ memebot/
   profiles.py          bankroll-size presets for `memebot init --bankroll`
   notify/              email reports, Telegram alerts + commands, healthchecks.io heartbeat
 scripts/               Windows / Linux / macOS autostart
-tests/                 137 tests with API-shaped fixtures and fake clients (run: pytest)
+tests/                 166 tests with API-shaped fixtures and fake clients (run: pytest)
 ```
 
 ## Development

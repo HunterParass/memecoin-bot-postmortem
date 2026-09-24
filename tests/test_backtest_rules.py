@@ -1,7 +1,5 @@
 """Backtest rules added in research round 3, the compare table, and wall-aware exits on candles."""
 
-import pytest
-
 from memebot.backtest.candles import (
     FlushReversalRule,
     MigrationRule,
