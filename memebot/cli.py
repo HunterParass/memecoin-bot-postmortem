@@ -441,8 +441,14 @@ async def _fetch_history(cfg: Config, source: str, pages: int, out: Path, refres
         else:
             fetch = gt.new_pools if source == "new_pools" else gt.trending_pools
             for page in range(1, pages + 1):
-                for pool in await fetch(page):
-                    targets.append((pool.address, pool.name, pool.base_mint, pool.created_at, pool.reserve_usd))
+                try:
+                    pools = await fetch(page)
+                except Exception as exc:  # a rate limit or a bad page must not lose the rest
+                    console.print(f"[yellow]page {page} skipped: {exc}[/]")
+                    continue
+                for pool in pools:
+                    if not (out / f"{pool.address}.json").exists() or refresh:
+                        targets.append((pool.address, pool.name, pool.base_mint, pool.created_at, pool.reserve_usd))
         now = time.time()
         for addr, name, mint, created, liq in targets:
             if created and now - created < min_age_h * 3600:
@@ -476,6 +482,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         CandleRule,
         FlushReversalRule,
         MigrationRule,
+        SurvivorRule,
         backtest_pools,
         compare_rules,
         load_dir,
@@ -509,6 +516,8 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         rule = MigrationRule(min_minutes=args.min_minutes)
     elif args.rule == "flush":
         rule = FlushReversalRule()
+    elif args.rule == "survivor":
+        rule = SurvivorRule()
     else:
         rule = CandleRule(min_change_short_pct=args.min_change_5m, min_volume_accel=args.min_volume_accel,
                           confirmations=args.confirmations)
@@ -875,7 +884,7 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--min-change-5m", type=float, default=3.0)
     bt.add_argument("--min-volume-accel", type=float, default=1.5)
     bt.add_argument("--confirmations", type=int, default=2)
-    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush"], default="momentum",
+    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush", "survivor"], default="momentum",
                     help="momentum breakout (default), base-then-breakout, post-graduation entry, or flush reversal")
     bt.add_argument("--compare", action="store_true", help="run every rule against random entries in one table")
     bt.add_argument("--min-minutes", type=float, default=7.0, help="migration rule: earliest entry after graduation")

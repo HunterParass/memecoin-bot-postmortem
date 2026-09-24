@@ -224,11 +224,49 @@ class FlushReversalRule:
         return c[i][C] > c[i][O] and self.recover_frac <= won_back <= self.max_recover_frac
 
 
+@dataclass
+class SurvivorRule:
+    """Idea #62, from 41,470 real graduations: the ~13% that never fell 22% below their opening
+    price in the first 20 minutes had a median +50% later; the rest mostly died. Enter once,
+    at minute `watch_minutes`, only if the pool never traded more than `max_drop_pct` below its
+    first price and hasn't already run more than `max_run` x. Needs candles that start when the
+    pool opened (new_pools history)."""
+
+    watch_minutes: int = 20
+    max_drop_pct: float = 22.0
+    max_run: float = 3.0
+    min_volume_usd: float = 5_000.0
+    confirmations: int = 1
+    lookback_long: int = 3
+    _created: float | None = None
+
+    def prepare(self, ph: "PoolHistory") -> bool:
+        self._created = ph.created_at
+        return bool(ph.created_at and ph.candles and ph.candles[0][TS] - ph.created_at <= 120)
+
+    def signal(self, c: list[list[float]], i: int) -> bool:
+        if self._created is None:
+            return False
+        mins = (c[i][TS] + 60 - self._created) / 60.0
+        if not (self.watch_minutes <= mins < self.watch_minutes + 1):
+            return False  # one decision, right at the end of the watch window
+        first = c[0][O]
+        if first <= 0:
+            return False
+        window = c[: i + 1]
+        if min(x[L] for x in window) < first * (1 - self.max_drop_pct / 100):
+            return False
+        if c[i][C] > first * self.max_run:
+            return False
+        return sum(x[V] for x in window) >= self.min_volume_usd
+
+
 RULES = {
     "momentum": CandleRule,
     "base": BaseBreakoutRule,
     "migration": MigrationRule,
     "flush": FlushReversalRule,
+    "survivor": SurvivorRule,
 }
 
 
@@ -393,6 +431,7 @@ def default_rule_set() -> dict[str, object]:
         "migration (min 4)": MigrationRule(min_minutes=4),
         "migration (min 7)": MigrationRule(min_minutes=7),
         "flush": FlushReversalRule(),
+        "survivor (min 20)": SurvivorRule(),
     }
 
 

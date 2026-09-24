@@ -29,6 +29,11 @@ class HttpApi:
     """Base class for REST clients."""
 
     name = "api"
+    # Wait this long after a 429 that carries no Retry-After header (None = short backoff).
+    rate_limit_wait_s: float | None = None
+    # If the server asks for a longer wait than this, give up on this request right away instead
+    # of stalling the caller (None = always wait).
+    max_retry_wait_s: float | None = None
 
     def __init__(
         self,
@@ -77,7 +82,15 @@ class HttpApi:
             if resp.status_code == 404 and allow_404:
                 return None
             if resp.status_code in RETRY_STATUSES and attempt < self.max_retries:
-                wait = self._retry_after(resp) or self._backoff(attempt)
+                wait = self._retry_after(resp)
+                if wait is None and resp.status_code == 429 and self.rate_limit_wait_s:
+                    wait = self.rate_limit_wait_s * (1 + attempt)
+                wait = wait or self._backoff(attempt)
+                if self.max_retry_wait_s is not None and wait > self.max_retry_wait_s:
+                    if resp.status_code == 429:
+                        self.limiter.penalize(min(wait, 5.0))
+                    raise ApiError(f"{self.name} {method} {path} -> HTTP {resp.status_code} "
+                                   f"(server asked to wait {wait:.0f}s)", status=resp.status_code)
                 if resp.status_code == 429:
                     self.limiter.penalize(wait)
                     log.debug("%s rate limited, waiting %.1fs", self.name, wait)

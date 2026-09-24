@@ -48,6 +48,7 @@ class DiscoveryConfig(BaseModel):
     # How long a candidate stays on the watchlist being re-evaluated.
     watch_minutes: float = 45.0
     reevaluate_every_s: float = 20.0
+    eval_concurrency: int = 8         # tokens checked at the same time (safety checks wait on the network)
     max_watchlist: int = 400
 
 

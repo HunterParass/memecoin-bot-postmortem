@@ -81,9 +81,23 @@ def test_compare_rules_table(tmp_path):
     PoolHistory("m", "m", None, START, 100_000, candles_from_closes(closes, vol=1_000)).save(tmp_path / "m.json")
     rows = compare_rules(load_dir(tmp_path), Config())
     names = [r.name for r in rows]
-    assert names == ["momentum", "base", "migration (min 4)", "migration (min 7)", "flush"]
+    assert names == ["momentum", "base", "migration (min 4)", "migration (min 7)", "flush", "survivor (min 20)"]
     assert next(r for r in rows if r.name == "flush").trades >= 1
     assert next(r for r in rows if r.name == "migration (min 7)").trades >= 1
     assert main(["backtest", "--dir", str(tmp_path), "--compare", "--front-run-walls"]) == 0
     assert main(["backtest", "--dir", str(tmp_path), "--rule", "flush"]) == 0
     assert main(["backtest", "--dir", str(tmp_path), "--rule", "migration", "--min-minutes", "4"]) == 0
+
+
+def test_survivor_rule_needs_an_intact_first_20_minutes():
+    from memebot.backtest.candles import SurvivorRule
+
+    steady = candles_from_closes([1.0 + 0.01 * i for i in range(60)], vol=1_000)
+    dipped = candles_from_closes([1.0, 0.7] + [0.8 + 0.01 * i for i in range(58)], vol=1_000)
+    for c, expect in ((steady, True), (dipped, False)):
+        rule = SurvivorRule()
+        assert rule.prepare(PoolHistory("p", "p", None, START, 100_000, c))
+        hits = [i for i in range(len(c)) if rule.signal(c, i)]
+        assert bool(hits) is expect
+        if hits:
+            assert hits == [19]                     # exactly once, at minute 20

@@ -385,13 +385,20 @@ class Engine:
         self.sol_price = await self.market.sol_price() or self.sol_price
         snaps = await self.market.snapshots([w.cand.mint for w in due])
         signals: list[Signal] = []
+        sem = asyncio.Semaphore(max(1, self.cfg.discovery.eval_concurrency))
+
+        async def one(w: WatchItem) -> Signal | None:
+            async with sem:
+                try:
+                    return await self._evaluate_item(w, snaps.get(w.cand.mint), now)
+                except Exception:
+                    log.exception("evaluation failed for %s", w.cand.mint)
+                    return None
+
         for w in due:
             w.next_eval = now + self.cfg.discovery.reevaluate_every_s
-            try:
-                sig = await self._evaluate_item(w, snaps.get(w.cand.mint), now)
-            except Exception:
-                log.exception("evaluation failed for %s", w.cand.mint)
-                continue
+        # Safety checks spend most of their time waiting on the network: check several at once.
+        for sig in await asyncio.gather(*(one(w) for w in due)):
             if sig:
                 signals.append(sig)
         signals.sort(key=lambda s: s.score, reverse=True)

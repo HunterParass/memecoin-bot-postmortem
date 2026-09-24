@@ -132,9 +132,10 @@ with it:
 You need **Python 3.11+** ([python.org](https://www.python.org/downloads/)) and **git**.
 
 ```bash
-# 1. get the code
+# 1. get the code (all the work so far is on this branch)
 git clone https://github.com/HunterParass/ClaudeBot.git
 cd ClaudeBot
+git checkout claude/eager-volta-xefnr7
 
 # 2. create an isolated Python environment and install
 python3 -m venv .venv              # Windows: py -3.11 -m venv .venv
@@ -147,7 +148,8 @@ memebot init --bankroll 0.8
 
 **4. Get free API keys** and paste them into `.env`:
 - **Jupiter** (required for good rate limits): <https://developers.jup.ag/portal> → `JUPITER_API_KEY`
-- **Helius** (strongly recommended RPC): <https://www.helius.dev> → `HELIUS_API_KEY`
+- **Helius** (needed, free): <https://www.helius.dev> → `HELIUS_API_KEY`. The public Solana server
+  rate-limits the holder lookups the safety checks depend on.
 - **Email reports** (recommended): turn on 2-Step Verification on your Google account, create an app
   password at <https://myaccount.google.com/apppasswords>, and put `EMAIL_ADDRESS` and
   `EMAIL_APP_PASSWORD` in `.env`. Then run `memebot test-email` and check your inbox (and spam folder).

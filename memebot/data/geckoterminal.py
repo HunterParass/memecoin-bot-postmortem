@@ -103,8 +103,11 @@ def parse_ohlcv(d: dict) -> list[list[float]]:
 
 class GeckoTerminal(HttpApi):
     name = "geckoterminal"
+    # The free API allows ~30 calls/minute and answers 429 without a Retry-After header.
+    rate_limit_wait_s = 20.0
 
     def __init__(self, base_url: str, rate_per_s: float = 0.3, **kw: Any) -> None:
+        kw.setdefault("max_retries", 4)
         super().__init__(base_url, rate_per_s, headers={"accept": "application/json"}, **kw)
 
     async def new_pools(self, page: int = 1, network: str = "solana") -> list[GtPool]:

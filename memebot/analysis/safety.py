@@ -284,6 +284,7 @@ class SafetyInspector:
     """Gathers safety inputs from the live APIs, then runs `evaluate_safety`."""
 
     HOLDERS_TTL_S = 600.0
+    HOLDERS_RETRY_S = 120.0
     RUGCHECK_TTL_S = 600.0
     MAX_CACHE = 5000
 
@@ -311,6 +312,7 @@ class SafetyInspector:
             if (reputation is not None and self.cfg.check_linked_holders) else None
         self._mint_cache: dict[str, MintInfo] = {}
         self._holders_cache: dict[str, tuple[float, HolderStats | None]] = {}
+        self._holders_failed: dict[str, float] = {}
         self._rug_cache: dict[str, tuple[float, RugReport | None]] = {}
 
     def _trim(self, cache: dict) -> None:
@@ -413,7 +415,14 @@ class SafetyInspector:
         hit = self._holders_cache.get(mint)
         if hit and time.time() - hit[0] < self.HOLDERS_TTL_S:
             return hit[1]
-        stats = await self._fetch_holders(mint, mint_info, creator)
+        if time.time() < self._holders_failed.get(mint, 0.0):
+            return None  # failed a moment ago (rate limit): don't hammer the RPC every pass
+        try:
+            stats = await self._fetch_holders(mint, mint_info, creator)
+        except Exception:
+            self._holders_failed[mint] = time.time() + self.HOLDERS_RETRY_S
+            self._trim(self._holders_failed)
+            raise
         self._holders_cache[mint] = (time.time(), stats)
         self._trim(self._holders_cache)
         return stats

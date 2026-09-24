@@ -96,8 +96,12 @@ def is_program_owned(owner: str) -> bool:
 
 class SolanaRpc(HttpApi):
     name = "rpc"
+    # The public RPC answers heavy calls with "retry in 10 s". Waiting inside a safety check or an
+    # exit would freeze the bot, so such calls fail fast and are retried on the next pass.
+    max_retry_wait_s = 3.0
 
     def __init__(self, url: str, rate_per_s: float, **kw: Any) -> None:
+        kw.setdefault("max_retries", 2)
         super().__init__(url, rate_per_s, **kw)
         self._ids = itertools.count(1)
 
