@@ -466,19 +466,48 @@ def cmd_fetch_history(args: argparse.Namespace) -> int:
 
 
 def cmd_backtest(args: argparse.Namespace) -> int:
-    from .backtest.candles import BaseBreakoutRule, CandleRule, backtest_pools, load_dir
+    from .backtest.candles import (
+        BaseBreakoutRule,
+        CandleRule,
+        FlushReversalRule,
+        MigrationRule,
+        backtest_pools,
+        compare_rules,
+        load_dir,
+    )
 
     cfg = load_config(args.config)
+    if args.front_run_walls:
+        cfg.exits.front_run_walls = True
     pools = load_dir(args.dir)
     if not pools:
         console.print(f"[yellow]no pool histories in {args.dir}; run memebot fetch-history first[/]")
         return 1
+    if args.compare:
+        rows = compare_rules(pools, cfg, size_sol=args.size, sol_price=args.sol_price, strategy=args.strategy)
+        t = Table(title=f"Entry rules vs random entries on {len(pools)} real pools ({args.strategy} exits"
+                        f"{', take-profits below crowd walls' if args.front_run_walls else ''})")
+        for col in ("rule", "trades", "win rate", "avg return", "random avg", "edge / trade", "profit factor"):
+            t.add_column(col, justify="right" if col != "rule" else "left")
+        for r in rows:
+            edge = f"[green]{r.edge_pct:+.1f}%[/]" if r.edge_pct > 0 else f"[red]{r.edge_pct:+.1f}%[/]"
+            t.add_row(r.name, str(r.trades), f"{r.win_rate:.0f}%", f"{r.avg_ret_pct:+.1f}%",
+                      f"{r.random_avg_ret_pct:+.1f}%", edge if r.trades else "-", f"{r.profit_factor:.2f}")
+        console.print(t)
+        console.print("[dim]A rule is only worth using if it beats random entries on a lot of trades (100+). "
+                      "The migration rule only runs on pools whose candles start when the pool opened "
+                      "(fetch-history --source new_pools, soon after they open).[/]")
+        return 0
     if args.rule == "base":
         rule = BaseBreakoutRule()
+    elif args.rule == "migration":
+        rule = MigrationRule(min_minutes=args.min_minutes)
+    elif args.rule == "flush":
+        rule = FlushReversalRule()
     else:
         rule = CandleRule(min_change_short_pct=args.min_change_5m, min_volume_accel=args.min_volume_accel,
                           confirmations=args.confirmations)
-    res = backtest_pools(pools, cfg, rule, size_sol=args.size, strategy=args.strategy)
+    res = backtest_pools(pools, cfg, rule, size_sol=args.size, sol_price=args.sol_price, strategy=args.strategy)
     console.rule(f"Entry rule on {len(pools)} real pools ({args.strategy} exits)")
     for line in res.rule.lines():
         console.print(line)
@@ -803,8 +832,12 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--min-change-5m", type=float, default=3.0)
     bt.add_argument("--min-volume-accel", type=float, default=1.5)
     bt.add_argument("--confirmations", type=int, default=2)
-    bt.add_argument("--rule", choices=["momentum", "base"], default="momentum",
-                    help="momentum breakout (default) or the base-then-breakout pattern")
+    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush"], default="momentum",
+                    help="momentum breakout (default), base-then-breakout, post-graduation entry, or flush reversal")
+    bt.add_argument("--compare", action="store_true", help="run every rule against random entries in one table")
+    bt.add_argument("--min-minutes", type=float, default=7.0, help="migration rule: earliest entry after graduation")
+    bt.add_argument("--front-run-walls", action="store_true", help="take profits just below crowd walls")
+    bt.add_argument("--sol-price", type=float, default=117.0, help="SOL price in USD for costs and walls")
     bt.set_defaults(fn=cmd_backtest)
 
     tr = sub.add_parser("train", help="train the rug/pump models on the bot's own labeled journal")

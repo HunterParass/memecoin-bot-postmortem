@@ -28,7 +28,14 @@ from pathlib import Path
 
 from ..config import Config, ExitConfig
 from ..models import Position, Stage
-from ..portfolio.exits import ExitDecision, decide_exit, trailing_distance, volatility_5m_pct
+from ..portfolio.exits import (
+    ExitDecision,
+    crowd_walls_usd,
+    decide_exit,
+    trailing_distance,
+    volatility_5m_pct,
+    wall_adjusted_gain,
+)
 from ..risk.costs import CostModel
 from .report import PerfReport, TradeRecord, build_report
 
@@ -67,6 +74,9 @@ class CandleRule:
     min_volume_5m_usd: float = 3_000
     confirmations: int = 2
     min_age_minutes: int = 10
+
+    def prepare(self, ph: "PoolHistory") -> bool:
+        return True
 
     def signal(self, c: list[list[float]], i: int) -> bool:
         if i < max(self.lookback_long, self.min_age_minutes):
@@ -112,6 +122,9 @@ class BaseBreakoutRule:
     confirmations: int = 1
     lookback_long: int = 30  # minimum history before the first check
 
+    def prepare(self, ph: "PoolHistory") -> bool:
+        return True
+
     def signal(self, c: list[list[float]], i: int) -> bool:
         if i < max(self.min_age_minutes, self.trend_window_min, self.base_window_min):
             return False
@@ -136,6 +149,90 @@ class BaseBreakoutRule:
 
 
 @dataclass
+class MigrationRule:
+    """The live migration strategy on candles: a graduated pool, between `min_minutes` and
+    `max_minutes` after it opened, not collapsing (<= 45% below its peak so far), and buyers
+    stepping back in (green candle, 5-minute change up, real volume).
+    Run it with min_minutes=4 and 7 to see whether waiting out pump.fun's 5-minute BOOST
+    buyback pays (`memebot backtest --compare`). Needs pools fetched from new_pools, so the
+    candles start when the pool opened."""
+
+    min_minutes: float = 7.0
+    max_minutes: float = 90.0
+    max_drawdown_pct: float = 45.0
+    min_volume_5m_usd: float = 2_000.0
+    confirmations: int = 2
+    lookback_long: int = 3
+    _created: float | None = None
+
+    def prepare(self, ph: "PoolHistory") -> bool:
+        self._created = ph.created_at
+        # the candles must start at (or within 2 minutes of) the pool opening
+        return bool(ph.created_at and ph.candles and ph.candles[0][TS] - ph.created_at <= 120)
+
+    def signal(self, c: list[list[float]], i: int) -> bool:
+        if self._created is None or i < 5:
+            return False
+        mins = (c[i][TS] + 60 - self._created) / 60.0
+        if not (self.min_minutes <= mins <= self.max_minutes):
+            return False
+        peak = max(x[H] for x in c[: i + 1])
+        close = c[i][C]
+        if peak <= 0 or (1 - close / peak) * 100 > self.max_drawdown_pct:
+            return False
+        if close <= c[i][O] or close <= c[i - 5][C]:
+            return False
+        return sum(x[V] for x in c[i - 4 : i + 1]) >= self.min_volume_5m_usd
+
+
+@dataclass
+class FlushReversalRule:
+    """Buy the end of a forced-selling flush (auto stop-losses cascading): price fell >= 30%
+    from its recent high within 3 candles on >= 3x normal volume, and the current candle is
+    green and has won back at least a third of the drop. Untested on memecoins: run
+    `memebot backtest --rule flush` on your own data before trusting it."""
+
+    peak_window: int = 10
+    flush_window: int = 3
+    min_drop_pct: float = 30.0
+    vol_mult: float = 3.0
+    recover_frac: float = 0.33
+    max_recover_frac: float = 0.8
+    min_flush_volume_usd: float = 2_000.0
+    confirmations: int = 1
+    lookback_long: int = 30
+
+    def prepare(self, ph: "PoolHistory") -> bool:
+        return True
+
+    def signal(self, c: list[list[float]], i: int) -> bool:
+        if i < self.lookback_long:
+            return False
+        flush = c[i - self.flush_window : i]
+        before = c[i - self.flush_window - self.peak_window : i - self.flush_window]
+        peak = max(x[H] for x in before)
+        low = min(x[L] for x in flush + [c[i]])
+        if peak <= 0 or low <= 0 or (1 - low / peak) * 100 < self.min_drop_pct:
+            return False
+        normal = sorted(x[V] for x in c[i - self.flush_window - 20 : i - self.flush_window])
+        median = normal[len(normal) // 2] if normal else 0.0
+        flush_vol = sum(x[V] for x in flush)
+        if flush_vol < self.min_flush_volume_usd or flush_vol < self.vol_mult * median * self.flush_window:
+            return False
+        close = c[i][C]
+        won_back = (close - low) / (peak - low)
+        return c[i][C] > c[i][O] and self.recover_frac <= won_back <= self.max_recover_frac
+
+
+RULES = {
+    "momentum": CandleRule,
+    "base": BaseBreakoutRule,
+    "migration": MigrationRule,
+    "flush": FlushReversalRule,
+}
+
+
+@dataclass
 class BacktestResult:
     rule: PerfReport
     baseline: PerfReport
@@ -143,13 +240,17 @@ class BacktestResult:
     baseline_trades: list[TradeRecord] = field(default_factory=list)
 
 
-def _exit_fill_price(pos: Position, d: ExitDecision, price: float, exits: ExitConfig, path_idx: int) -> float:
+def _exit_fill_price(pos: Position, d: ExitDecision, price: float, exits: ExitConfig, path_idx: int,
+                     walls: list[float] | None = None) -> float:
     """Price the exit at the rule's trigger level when the path crossed it
     continuously. At the candle open (path_idx 0) a gap fills at the open."""
     r = d.reason
     level: float | None = None
     if d.tp_level is not None:
-        level = pos.entry_price_usd * (1 + exits.take_profits[d.tp_level].gain_pct / 100)
+        gain = exits.take_profits[d.tp_level].gain_pct
+        if exits.front_run_walls:
+            gain = wall_adjusted_gain(gain, pos.entry_mcap_usd, walls, exits.wall_window_pct, exits.wall_buffer_pct)
+        level = pos.entry_price_usd * (1 + gain / 100)
         return min(price, level) if path_idx > 0 else price
     if r.startswith("stop loss"):
         level = pos.entry_price_usd * (1 - exits.stop_loss_pct / 100)
@@ -173,6 +274,7 @@ def _simulate_trade(
     sol_price: float,
     liquidity_usd: float | None,
     strategy: str,
+    supply: float = 1_000_000_000.0,
 ) -> TradeRecord | None:
     """Enter at candles[entry_idx] open and walk forward until fully exited or data ends."""
     if entry_idx >= len(candles):
@@ -187,7 +289,8 @@ def _simulate_trade(
     tokens = (size_sol * sol_price) / fill_price
     t0 = candles[entry_idx][TS]
     pos = Position(mint="bt", symbol="bt", strategy=strategy, stage=Stage.MIGRATED, entry_price_usd=entry_price,
-                   entry_sol=size_sol + fixed_sol, tokens=tokens, opened_at=t0)
+                   entry_sol=size_sol + fixed_sol, tokens=tokens, opened_at=t0, entry_mcap_usd=entry_price * supply)
+    walls = crowd_walls_usd(sol_price) if exits.front_run_walls else None
     realized = 0.0
     exit_reason = "end of data"
     exit_ts = candles[-1][TS]
@@ -199,11 +302,12 @@ def _simulate_trade(
             if price <= 0:
                 continue
             for _ in range(3):
-                d = decide_exit(pos, price, exits, row[TS] + 59, prev_price_usd=prev_close if idx == 0 else None)
+                d = decide_exit(pos, price, exits, row[TS] + 59, prev_price_usd=prev_close if idx == 0 else None,
+                                walls=walls)
                 if d is None:
                     break
                 sell_tokens = pos.remaining_tokens * d.sell_fraction
-                px = _exit_fill_price(pos, d, price, exits, idx) * (1 - per_side_pct / 100)
+                px = _exit_fill_price(pos, d, price, exits, idx, walls) * (1 - per_side_pct / 100)
                 realized += sell_tokens * px / sol_price - fixed_sol
                 pos.remaining_tokens -= sell_tokens
                 if d.tp_level is not None:
@@ -228,7 +332,7 @@ def _simulate_trade(
 def backtest_pools(
     pools: list[PoolHistory],
     cfg: Config,
-    rule: CandleRule | BaseBreakoutRule | None = None,
+    rule=None,
     size_sol: float = 0.25,
     sol_price: float = 117.0,
     seed: int = 1,
@@ -242,7 +346,7 @@ def backtest_pools(
     base: list[TradeRecord] = []
     for ph in pools:
         c = ph.candles
-        if len(c) < rule.lookback_long + 5:
+        if len(c) < rule.lookback_long + 5 or not rule.prepare(ph):
             continue
         streak = 0
         i = rule.lookback_long
@@ -264,6 +368,48 @@ def backtest_pools(
         if tr:
             base.append(tr)
     return BacktestResult(build_report(trades), build_report(base), trades, base)
+
+
+@dataclass
+class CompareRow:
+    name: str
+    trades: int
+    win_rate: float
+    avg_ret_pct: float
+    total_pnl_sol: float
+    random_avg_ret_pct: float
+    profit_factor: float
+
+    @property
+    def edge_pct(self) -> float:
+        """Average return per trade minus the random-entry average on the same pools."""
+        return self.avg_ret_pct - self.random_avg_ret_pct
+
+
+def default_rule_set() -> dict[str, object]:
+    return {
+        "momentum": CandleRule(),
+        "base": BaseBreakoutRule(),
+        "migration (min 4)": MigrationRule(min_minutes=4),
+        "migration (min 7)": MigrationRule(min_minutes=7),
+        "flush": FlushReversalRule(),
+    }
+
+
+def _avg_ret(trades: list[TradeRecord]) -> float:
+    return sum(t.ret_pct for t in trades) / len(trades) if trades else 0.0
+
+
+def compare_rules(pools: list[PoolHistory], cfg: Config, rules: dict[str, object] | None = None,
+                  size_sol: float = 0.25, sol_price: float = 117.0, strategy: str = "migration",
+                  seed: int = 1) -> list[CompareRow]:
+    """Every entry rule against random entries on the same pools, with the same exits and costs."""
+    rows = []
+    for name, rule in (rules or default_rule_set()).items():
+        res = backtest_pools(pools, cfg, rule, size_sol=size_sol, sol_price=sol_price, seed=seed, strategy=strategy)
+        rows.append(CompareRow(name, res.rule.trades, res.rule.win_rate, _avg_ret(res.trades),
+                               res.rule.total_pnl_sol, _avg_ret(res.baseline_trades), res.rule.profit_factor))
+    return rows
 
 
 def load_dir(path: str | Path) -> list[PoolHistory]:
