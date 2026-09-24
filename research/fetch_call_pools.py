@@ -23,7 +23,7 @@ GRADUATED_DEXES = {"pumpswap", "pump-swap", "pumpfun-amm", "pump-amm"}
 CURVE_DEXES = {"pump-fun", "pumpfun"}
 
 
-async def fetch(calls: list[dict], out: Path, rps: float) -> None:
+async def fetch(calls: list[dict], out: Path, rps: float, graduated_only: bool = False) -> None:
     gt = GeckoTerminal("https://api.geckoterminal.com/api/v2", rate_per_s=rps, timeout_s=20)
     (out / "graduated").mkdir(parents=True, exist_ok=True)
     (out / "curve").mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,7 @@ async def fetch(calls: list[dict], out: Path, rps: float) -> None:
                             if len(candles) >= 30:
                                 PoolHistory(p.address, p.name, mint, p.created_at, p.reserve_usd, candles).save(target)
                                 stats["graduated"] += 1
-                    elif dex in CURVE_DEXES:
+                    elif dex in CURVE_DEXES and not graduated_only:
                         target = out / "curve" / f"{mint}.json"
                         if not target.exists():
                             candles = await gt.ohlcv(p.address, "minute", 1, before=int(c["t"] + 1000 * 60), limit=1000)
@@ -76,10 +76,15 @@ def main() -> None:
     p.add_argument("--n", type=int, default=300)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--rps", type=float, default=0.25)
+    p.add_argument("--min-peak-mcap", type=float, default=0.0,
+                   help="only tokens whose peak market cap reached this (USD); ~55000 = likely graduated")
+    p.add_argument("--graduated-only", action="store_true", help="skip bonding-curve candles")
     a = p.parse_args()
     calls = [json.loads(x) for x in a.calls.read_text().splitlines() if x.strip()]
+    calls = [c for c in calls if c["mc"] * c["peak"] >= a.min_peak_mcap]
     random.Random(a.seed).shuffle(calls)
-    asyncio.run(fetch(calls[: a.n], a.out, a.rps))
+    print(f"{len(calls)} calls match; fetching {min(a.n, len(calls))}", flush=True)
+    asyncio.run(fetch(calls[: a.n], a.out, a.rps, a.graduated_only))
 
 
 if __name__ == "__main__":
