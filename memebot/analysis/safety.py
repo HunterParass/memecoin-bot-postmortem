@@ -239,8 +239,19 @@ def _check_flow(inp: SafetyInputs, rep: SafetyReport) -> None:
             rep.fail(f"creator already sold {f.creator_sell_sol:.2f} SOL")
         else:
             rep.warn("creator has sold", 10)
-    if f.early_burst_buyers >= 8:
+    if f.early_burst_buyers >= 8 and inp.stage == Stage.CURVE:
+        # (for a graduated pool, a burst at opening is migration snipers, not a bundle)
         rep.warn(f"{f.early_burst_buyers} buyers in the first 2s (likely bundled)", 15)
+    # Crowd footprints (CROWD_RESEARCH.md)
+    if f.follow_wave >= 8 and f.follow_wave_age_s is not None and f.follow_wave_age_s <= 300:
+        rep.warn(f"copy-trade wave: {f.follow_wave} wallets bought within 15s of one large buy "
+                 f"{f.follow_wave_age_s / 60:.0f} min ago (the leader usually sells into them)", 8)
+    if f.early_exited_share is not None and f.early_exited_share < 0.2 and f.age_s <= 3600:
+        rep.warn(f"early buyers still loaded: only {f.early_exited_share:.0%} of the first buyers have sold", 6)
+    if f.fast_flip_share > 0.3:
+        rep.warn(f"{f.fast_flip_share:.0%} of wallets buy and sell within 10s (bots)", 6)
+    if f.repeat_size_share > 0.3:
+        rep.warn(f"{f.repeat_size_share:.0%} of buys repeat the same size (bump bots)", 6)
     if f.wash_wallet_share > 0.3:
         rep.warn(f"{f.wash_wallet_share:.0%} of wallets round-trip (wash trading)", 10)
     if f.tiny_trade_share > 0.4:

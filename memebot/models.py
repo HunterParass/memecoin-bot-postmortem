@@ -206,6 +206,10 @@ class Position:
     decimals: int = 6
     failed_sells: int = 0
     first_failed_sell_at: float | None = None  # start of the current run of failed sells
+    pair_address: str | None = None      # pool, for the trade feed
+    entry_mcap_usd: float | None = None  # market cap at entry (take-profit walls)
+    migrated_at: float | None = None     # set when a bonding-curve position graduates
+    boost_sold: bool = False             # already sold into the post-graduation BOOST buys
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

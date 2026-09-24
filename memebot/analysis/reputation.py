@@ -94,6 +94,13 @@ class ReputationDB:
         )
         c.commit()
 
+    def creator_of(self, mint: str) -> str | None:
+        """Creator of a pump.fun launch we saw (buffered or saved)."""
+        for m, creator, _, _ in reversed(self._launch_buf):
+            if m == mint:
+                return creator
+        return self._creator_of(mint)
+
     def _creator_of(self, mint: str) -> str | None:
         row = self.store.conn.execute("SELECT creator FROM launches WHERE mint=?", (mint,)).fetchone()
         return row["creator"] if row else None

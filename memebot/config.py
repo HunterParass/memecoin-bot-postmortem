@@ -280,6 +280,19 @@ class StorageConfig(BaseModel):
     retain_days: float = 45.0
 
 
+class CrowdConfig(BaseModel):
+    """Free trade feed for graduated tokens (GeckoTerminal) and crowd-footprint checks."""
+
+    pool_trades: bool = True
+    rps: float = 0.4                 # GeckoTerminal's free limit is ~30/min; stay well below
+    loop_interval_s: float = 15.0
+    position_poll_s: float = 30.0    # open positions: creator sells, crowd exits
+    candidate_poll_s: float = 60.0
+    min_score_to_poll: float = 45.0  # only candidates that could plausibly become trades
+    max_polls_per_cycle: int = 6
+    flow_window_minutes: float = 30.0  # flow stats for graduated tokens use this recent window
+
+
 class NarrativeConfig(BaseModel):
     """Narrative radar: bursts of launches sharing a keyword = something just went viral."""
 
@@ -367,6 +380,7 @@ class Config(BaseModel):
     storage: StorageConfig = Field(default_factory=StorageConfig)
     resilience: ResilienceConfig = Field(default_factory=ResilienceConfig)
     narrative: NarrativeConfig = Field(default_factory=NarrativeConfig)
+    crowd: CrowdConfig = Field(default_factory=CrowdConfig)
     regime: RegimeConfig = Field(default_factory=RegimeConfig)
     ml: MLConfig = Field(default_factory=MLConfig)
     reputation: ReputationConfig = Field(default_factory=ReputationConfig)

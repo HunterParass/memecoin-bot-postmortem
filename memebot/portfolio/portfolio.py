@@ -54,6 +54,8 @@ class Portfolio:
             score=sig.score,
             creator=creator,
             decimals=decimals,
+            pair_address=sig.snapshot.pair_address,
+            entry_mcap_usd=sig.snapshot.market_cap_usd,
         )
         self.cash_sol -= fill.sol_amount
         self.positions[sig.mint] = pos

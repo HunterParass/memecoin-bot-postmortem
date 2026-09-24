@@ -1,7 +1,7 @@
-"""GeckoTerminal public API: pools and OHLCV candles for backtesting.
+"""GeckoTerminal public API: pools and OHLCV candles for backtesting, and the latest
+trades of a pool (a free trade tape for graduated tokens).
 
-Free, no key, but limited to roughly 10-30 requests/minute. The fetcher is
-deliberately slow.
+Free, no key, but limited to roughly 30 requests/minute. Callers stay well below that.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+from ..data.pumpportal import PumpTrade
 from ..utils.http import HttpApi
 
 
@@ -59,6 +60,39 @@ def parse_pool(d: dict) -> GtPool:
     )
 
 
+def parse_trades(d: dict, mint: str, sol_price_usd: float | None = None, pool: str = "amm") -> list[PumpTrade]:
+    """GeckoTerminal pool trades (the latest 300 from the past 24h) -> trades from `mint`'s side,
+    oldest first. SOL amounts are derived from the USD volume, so any quote token works."""
+    out: list[PumpTrade] = []
+    for item in (d or {}).get("data") or []:
+        a = item.get("attributes") or {}
+        ts = _iso(a.get("block_timestamp"))
+        trader = a.get("tx_from_address")
+        if ts is None or not trader:
+            continue
+        if a.get("to_token_address") == mint:
+            is_buy = True
+        elif a.get("from_token_address") == mint:
+            is_buy = False
+        else:
+            is_buy = a.get("kind") == "buy"
+        tokens = _f(a.get("to_token_amount") if is_buy else a.get("from_token_amount")) or 0.0
+        usd = _f(a.get("volume_in_usd"))
+        if usd is not None and sol_price_usd:
+            sol = usd / sol_price_usd
+        else:
+            sol = _f(a.get("from_token_amount") if is_buy else a.get("to_token_amount")) or 0.0
+        if tokens <= 0 or sol <= 0:
+            continue
+        out.append(PumpTrade(
+            mint=mint, trader=trader, is_buy=is_buy, token_amount=tokens, sol_amount=sol,
+            new_token_balance=None, v_sol=None, v_tokens=None, market_cap_sol=None, pool=pool,
+            signature=str(item.get("id") or a.get("tx_hash") or f"{trader}:{ts}"), ts=ts,
+        ))
+    out.sort(key=lambda t: t.ts)
+    return out
+
+
 def parse_ohlcv(d: dict) -> list[list[float]]:
     """Return candles oldest-first as [ts, open, high, low, close, volume_usd]."""
     rows = (((d or {}).get("data") or {}).get("attributes") or {}).get("ohlcv_list") or []
@@ -80,6 +114,11 @@ class GeckoTerminal(HttpApi):
     async def trending_pools(self, page: int = 1, network: str = "solana") -> list[GtPool]:
         d = await self.get(f"/networks/{network}/trending_pools", params={"page": page})
         return [parse_pool(p) for p in (d or {}).get("data") or []]
+
+    async def pool_trades(self, pool: str, mint: str, sol_price_usd: float | None = None,
+                          network: str = "solana") -> list[PumpTrade]:
+        d = await self.get(f"/networks/{network}/pools/{pool}/trades", allow_404=True)
+        return parse_trades(d or {}, mint, sol_price_usd)
 
     async def ohlcv(
         self,

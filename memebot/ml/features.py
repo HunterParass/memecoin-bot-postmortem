@@ -42,7 +42,29 @@ FEATURE_NAMES: list[str] = [
     "tw_profile", "tw_tweet", "tw_community", "holder_retention", "fdv_liq_ratio",
     # narrative radar
     "narrative_heat_now", "narrative_heat_launch", "narrative_launches", "narrative_rank",
+    # crowd footprints (CROWD_RESEARCH.md)
+    "flow_early_exited", "flow_follow_wave", "flow_fast_flip", "flow_repeat_size", "mins_since_migration",
+    "filter_edge_count", "top10_edge",
 ]
+
+# Popular default filters in GMGN / Axiom (top-10, dev holding). Launch teams that want the crowd's
+# money arrange their numbers to land just under these.
+POPULAR_THRESHOLDS = {"top10_pct": (20.0, 30.0), "creator_pct": (5.0, 10.0, 30.0), "dev_initial_buy_pct": (5.0, 10.0)}
+EDGE_WIDTH = 3.0
+
+
+def filter_edges(values: dict[str, float]) -> tuple[float, float]:
+    """(how many metrics sit within 3 points under a popular threshold, whether top-10 does)."""
+    count, top10 = 0, 0.0
+    for key, thresholds in POPULAR_THRESHOLDS.items():
+        v = values.get(key)
+        if v is None or v != v:
+            continue
+        if any(t - EDGE_WIDTH <= v < t for t in thresholds):
+            count += 1
+            if key == "top10_pct":
+                top10 = 1.0
+    return float(count), top10
 
 
 def _log(x: float | None) -> float:
@@ -152,6 +174,14 @@ def extract_features(
         f["flow_sniper_share"] = float(flow.sniper_ring_share)
         f["flow_trades_per_min"] = float(flow.trades_per_min)
         f["flow_drawdown"] = float(flow.drawdown_from_peak_pct)
+        f["flow_early_exited"] = _num(flow.early_exited_share)
+        f["flow_follow_wave"] = float(flow.follow_wave)
+        f["flow_fast_flip"] = float(flow.fast_flip_share)
+        f["flow_repeat_size"] = float(flow.repeat_size_share)
+    migrated = cand.migrated_at or (snap.pair_created_at if snap is not None and st == Stage.MIGRATED else None)
+    if migrated:
+        f["mins_since_migration"] = max(0.0, (now - migrated) / 60.0)
+    f["filter_edge_count"], f["top10_edge"] = filter_edges(f)
 
     if score is not None:
         f["sc_total"] = float(score.total)

@@ -45,6 +45,13 @@ class FlowFeatures:
     sniper_ring_share: float = 0.0        # share of early buyers that are known serial snipers
     holders_estimate: int = 0
     age_s: float = 0.0
+    # --- crowd footprints (see CROWD_RESEARCH.md) ---
+    early_exited_share: float | None = None  # of the first 20 buyers, share that already sold most of it
+    follow_wave: int = 0                  # biggest burst of other wallets buying right after one large buy
+    follow_wave_age_s: float | None = None  # how long ago that burst was
+    fast_flip_share: float = 0.0          # wallets that bought and sold within 10 s (bots / copy-trade bait)
+    repeat_size_share: float = 0.0        # buys with a size repeated 5+ times (bump bots)
+    buy_vwap_sol: float | None = None     # the crowd's average buy price in the window (its cost basis)
 
 
 class TradeTape:
@@ -55,11 +62,29 @@ class TradeTape:
         self.created_at = created_at
         self.creator = creator
         self.trades: deque[PumpTrade] = deque(maxlen=maxlen)
+        self._seen: set[str] = set()  # signatures merged by add_many (polled feeds overlap)
 
     def add(self, t: PumpTrade) -> None:
         self.trades.append(t)
         if self.created_at is None:
             self.created_at = t.ts
+
+    def add_many(self, trades: list[PumpTrade]) -> int:
+        """Merge a polled batch (overlapping earlier polls) in time order. Returns trades added."""
+        if not self._seen and self.trades:
+            self._seen = {t.signature for t in self.trades}
+        new = [t for t in trades if t.signature not in self._seen]
+        if not new:
+            return 0
+        for t in new:
+            self._seen.add(t.signature)
+        merged = sorted([*self.trades, *new], key=lambda t: t.ts)
+        self.trades = deque(merged, maxlen=self.trades.maxlen)
+        if len(self._seen) > 4 * (self.trades.maxlen or 5000):
+            self._seen = {t.signature for t in self.trades}
+        if self.created_at is None and self.trades:
+            self.created_at = self.trades[0].ts
+        return len(new)
 
     def __len__(self) -> int:
         return len(self.trades)
@@ -207,6 +232,9 @@ def compute_flow(
             mean = sum(rets) / len(rets)
             f.volatility = math.sqrt(sum((r - mean) ** 2 for r in rets) / (len(rets) - 1))
 
+    f.buy_vwap_sol = (f.buy_sol / sum(t.token_amount for t in buys)) if buys and any(t.token_amount for t in buys) else None
+    _crowd_footprints(f, list(tape.trades), trades, created, now)
+
     f.progress = trades[-1].progress
     balances: dict[str, float] = {}
     for t in trades:
@@ -214,3 +242,64 @@ def compute_flow(
             balances[t.trader] = t.new_token_balance
     f.holders_estimate = sum(1 for b in balances.values() if b > 0) or f.unique_buyers
     return f
+
+
+EARLY_BUYERS = 20
+EARLY_WINDOW_S = 300.0
+
+
+def _crowd_footprints(f: FlowFeatures, all_trades: list[PumpTrade], window: list[PumpTrade],
+                      created: float | None, now: float) -> None:
+    """Footprints of predictable players: early buyers still holding, copy-trade waves,
+    fast flippers and bump bots."""
+    # Early buyers: only meaningful when the tape reaches back to the launch / pool opening.
+    if created is not None and all_trades and all_trades[0].ts <= created + 60:
+        early: list[str] = []
+        for t in all_trades:
+            if t.ts > created + EARLY_WINDOW_S or len(early) >= EARLY_BUYERS:
+                break
+            if t.is_buy and t.trader not in early:
+                early.append(t.trader)
+        if len(early) >= 5:
+            bought: dict[str, float] = defaultdict(float)
+            sold: dict[str, float] = defaultdict(float)
+            es = set(early)
+            for t in all_trades:
+                if t.trader in es:
+                    (bought if t.is_buy else sold)[t.trader] += t.token_amount
+            exited = sum(1 for w in early if bought[w] > 0 and sold[w] >= 0.5 * bought[w])
+            f.early_exited_share = exited / len(early)
+
+    buys = [t for t in window if t.is_buy]
+    if len(buys) >= 10:
+        sizes = sorted(t.sol_amount for t in buys)
+        median = sizes[len(sizes) // 2]
+        best, best_ts = 0, None
+        for i, lead in enumerate(buys):
+            if lead.sol_amount < max(3 * median, 0.3):
+                continue
+            followers: set[str] = set()
+            for t in buys[i + 1:]:
+                if t.ts - lead.ts > 15:
+                    break
+                if t.trader != lead.trader:
+                    followers.add(t.trader)
+            if len(followers) > best:
+                best, best_ts = len(followers), lead.ts
+        f.follow_wave = best
+        f.follow_wave_age_s = (now - best_ts) if best_ts is not None else None
+        counts: dict[float, int] = defaultdict(int)
+        for t in buys:
+            counts[round(t.sol_amount, 4)] += 1
+        f.repeat_size_share = sum(1 for t in buys if counts[round(t.sol_amount, 4)] >= 5) / len(buys)
+
+    last_buy: dict[str, float] = {}
+    flippers: set[str] = set()
+    wallets: set[str] = set()
+    for t in window:
+        wallets.add(t.trader)
+        if t.is_buy:
+            last_buy[t.trader] = t.ts
+        elif t.trader in last_buy and t.ts - last_buy[t.trader] <= 10:
+            flippers.add(t.trader)
+    f.fast_flip_share = len(flippers) / max(1, len(wallets))

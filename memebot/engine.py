@@ -63,6 +63,9 @@ class WatchItem:
     safety_at: float = 0.0
     last_decision: str = ""
     signal_streak: dict[str, int] = field(default_factory=dict)
+    pair_address: str | None = None
+    pool_created_at: float | None = None
+    last_score: float = 0.0
 
 
 @dataclass
@@ -98,6 +101,7 @@ class Engine:
         ml: MLScorer | None = None,
         metadata: MetadataFetcher | None = None,
         net: NetHealth | None = None,
+        pool_feed: Any = None,
     ) -> None:
         self.cfg = cfg
         self.market = market
@@ -146,6 +150,8 @@ class Engine:
         self.offline_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
+        self.pool_feed = pool_feed  # GeckoTerminal: free trade tape for graduated tokens
+        self._tape_polled: dict[str, float] = {}
         nc = cfg.narrative
         self.narratives = NarrativeRadar(window_s=nc.window_minutes * 60, min_launches=nc.min_launches,
                                          min_heat=nc.min_heat) if nc.enabled else None
@@ -182,6 +188,8 @@ class Engine:
                     entry_liquidity_usd=d.get("entry_liquidity_usd"), tp_levels_hit=d.get("tp_levels_hit", []),
                     last_price_usd=d.get("last_price_usd"), score=d.get("score", 0), creator=d.get("creator"),
                     decimals=d.get("decimals", 6), failed_sells=d.get("failed_sells", 0),
+                    pair_address=d.get("pair_address"), entry_mcap_usd=d.get("entry_mcap_usd"),
+                    migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
                 )
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:
@@ -218,6 +226,8 @@ class Engine:
             return
         if self.portfolio.has_position(cand.mint) or cand.mint in self.risk.state.blacklist:
             return
+        if cand.creator is None and self.reputation is not None:
+            cand.creator = self.reputation.creator_of(cand.mint)
         if len(self.watchlist) >= self.cfg.discovery.max_watchlist:
             oldest = min(self.watchlist.values(), key=lambda w: w.added_at)
             await self._unwatch(oldest.cand.mint)
@@ -384,6 +394,8 @@ class Engine:
         if not cand.symbol:
             cand.symbol = snap.mint[:6]
         cand.socials.update({k: v for k, v in snap.socials.items() if k not in cand.socials})
+        w.pair_address = snap.pair_address or w.pair_address
+        w.pool_created_at = snap.pair_created_at or w.pool_created_at
         w.first_price = w.first_price or snap.price_usd
         w.peak_price = max(w.peak_price or 0.0, snap.price_usd)
         if self.outcomes is not None:
@@ -392,7 +404,10 @@ class Engine:
         self.stats.evaluations += 1
 
         tape = self.tapes.get(cand.mint)
-        flow = compute_flow(tape, now=now, snipers=self.snipers) if tape else None
+        flow = None
+        if tape:
+            window = None if cand.stage == Stage.CURVE else self.cfg.crowd.flow_window_minutes * 60
+            flow = compute_flow(tape, now=now, snipers=self.snipers, window_s=window)
 
         if w.safety is None or now - w.safety_at > SAFETY_TTL_S:
             w.safety = await self.market.safety(cand, snap, flow)
@@ -410,6 +425,7 @@ class Engine:
 
         extra = self._narrative_component(cand, now)
         score = score_token(snap, cand.stage, self.cfg.scoring, safety, flow, cand.socials, extra=extra or None)
+        w.last_score = score.total
         feats = self._record_observation(cand, snap, now, safety, score, flow, "watch")
         if self.ml is not None and feats is not None:
             preds = self.ml.predict(feats)
@@ -458,6 +474,39 @@ class Engine:
             if self.outcomes is not None and feats is not None:
                 self.outcomes.record("signal", cand, snap, now, feats, decision)
         return best
+
+    async def refresh_pool_tapes_once(self) -> int:
+        """Pull the latest trades of graduated tokens' pools (open positions first, then the
+        best-scoring candidates) into their trade tapes. Returns the number of pools polled."""
+        if self.pool_feed is None or not self.cfg.crowd.pool_trades or self.offline_since is not None:
+            return 0
+        c = self.cfg.crowd
+        now = self.clock.now()
+        jobs: list[tuple[str, str, float | None, str | None]] = []
+        for p in self.portfolio.open_positions():
+            if p.stage != Stage.CURVE and p.pair_address and now - self._tape_polled.get(p.mint, 0.0) >= c.position_poll_s:
+                jobs.append((p.mint, p.pair_address, None, p.creator))
+        cands = [w for w in self.watchlist.values()
+                 if w.cand.stage != Stage.CURVE and w.pair_address and w.safety is not None and w.safety.passed
+                 and w.last_score >= c.min_score_to_poll and now - self._tape_polled.get(w.cand.mint, 0.0) >= c.candidate_poll_s]
+        cands.sort(key=lambda w: -w.last_score)
+        jobs += [(w.cand.mint, w.pair_address, w.pool_created_at or w.cand.migrated_at, w.cand.creator) for w in cands]
+        polled = 0
+        for mint, pool, created_at, creator in jobs[: c.max_polls_per_cycle]:
+            try:
+                trades = await self.pool_feed.pool_trades(pool, mint, self.sol_price)
+            except Exception as exc:
+                log.debug("pool trades for %s failed: %s", mint, exc)
+                continue
+            self._tape_polled[mint] = now
+            polled += 1
+            tape = self.tapes.get(mint)
+            if tape is None:
+                tape = self.tapes[mint] = TradeTape(mint, created_at, creator)
+            tape.add_many(trades)
+        for m in [m for m in self._tape_polled if m not in self.watchlist and not self.portfolio.has_position(m)]:
+            self._tape_polled.pop(m, None)
+        return polled
 
     def _narrative_component(self, cand: Candidate, now: float) -> dict[str, float]:
         """Tag the token with its narrative heat (ML features) and, when the `narrative` score
@@ -967,6 +1016,7 @@ class Engine:
             asyncio.create_task(self._loop("outcomes", self.update_outcomes_once, 60.0)),
             asyncio.create_task(self._loop("review", self.maybe_run_review, 60.0)),
             asyncio.create_task(self._loop("network", self.check_network_once, 10.0)),
+            asyncio.create_task(self._loop("pool_tapes", self.refresh_pool_tapes_once, self.cfg.crowd.loop_interval_s)),
         ]
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))

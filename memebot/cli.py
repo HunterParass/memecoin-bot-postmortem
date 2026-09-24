@@ -255,6 +255,12 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
                     wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
                     metadata=metadata, net=NET)
+    if cfg.crowd.pool_trades:
+        from .data.geckoterminal import GeckoTerminal
+
+        gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=cfg.crowd.rps, timeout_s=cfg.api.timeout_s)
+        clients.append(gt)
+        engine.pool_feed = gt
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None
     NET.offline_after_s = cfg.resilience.offline_after_s
