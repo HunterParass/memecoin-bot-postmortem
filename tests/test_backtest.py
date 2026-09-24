@@ -1,5 +1,3 @@
-import json
-
 import pytest
 
 from memebot.backtest.candles import CandleRule, PoolHistory, _simulate_trade, backtest_pools, load_dir

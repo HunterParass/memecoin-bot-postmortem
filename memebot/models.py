@@ -205,6 +205,7 @@ class Position:
     creator: str | None = None
     decimals: int = 6
     failed_sells: int = 0
+    first_failed_sell_at: float | None = None  # start of the current run of failed sells
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

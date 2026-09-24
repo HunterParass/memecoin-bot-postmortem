@@ -92,6 +92,7 @@ class OutcomeTracker:
         self.store = store
         self.on_labeled = on_labeled
         self.max_open = max_open
+        self._empty_rounds = 0
         self.open: dict[tuple[str, str], Obs] = {}
         self.load_open()
 
@@ -213,6 +214,12 @@ class OutcomeTracker:
             except Exception as exc:
                 log.debug("outcome checkpoint fetch failed: %s", exc)
                 continue
+            if not snaps and len(chunk) >= 5 and self._empty_rounds < 10:
+                # Every token missing at once is a data outage, not 30 simultaneous deaths.
+                # Retry next round (after 10 empty rounds in a row, accept it).
+                self._empty_rounds += 1
+                continue
+            self._empty_rounds = 0 if snaps else self._empty_rounds
             for m in chunk:
                 self.checkpoint(m, snaps.get(m), now)
         self.store.conn.commit()

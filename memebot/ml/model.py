@@ -29,7 +29,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ..portfolio.store import Store
-from .features import FEATURE_NAMES, to_vector
+from .features import FEATURE_NAMES
 
 log = logging.getLogger(__name__)
 

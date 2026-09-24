@@ -230,6 +230,16 @@ class Engine:
             self.tapes.setdefault(cand.mint, TradeTape(cand.mint, cand.created_at, cand.creator))
             await self.stream.subscribe_tokens([cand.mint])
 
+    def _watch_expired(self, w: WatchItem, now: float) -> bool:
+        if now - w.added_at <= self.cfg.discovery.watch_minutes * 60:
+            return False
+        # A graduated token stays watched for the migration strategy's whole entry window.
+        mig = self.cfg.strategies.migration
+        if w.cand.stage == Stage.MIGRATED and mig.enabled:
+            start = w.cand.migrated_at or w.added_at
+            return now - start > mig.max_minutes_after_migration * 60
+        return True
+
     async def _unwatch(self, mint: str) -> None:
         self.watchlist.pop(mint, None)
         if mint in self.tapes and not self.portfolio.has_position(mint):
@@ -325,9 +335,8 @@ class Engine:
     # ------------------------------------------------------------ evaluation
     async def evaluate_once(self) -> list[Signal]:
         now = self.clock.now()
-        watch_s = self.cfg.discovery.watch_minutes * 60
         for mint, w in list(self.watchlist.items()):
-            if now - w.added_at > watch_s:
+            if self._watch_expired(w, now):
                 await self._unwatch(mint)
         due = [w for w in self.watchlist.values() if w.next_eval <= now]
         if not due:
@@ -564,7 +573,9 @@ class Engine:
     # ----------------------------------------------------------------- exits
     async def manage_positions_once(self) -> None:
         positions = self.portfolio.open_positions()
-        if not positions:
+        if not positions or self.offline_since is not None:
+            # Offline: prices are stale and orders can't land. Stale data must not trigger the
+            # "no price for 10 minutes" emergency, and paper mode must not fill at old prices.
             return
         now = self.clock.now()
         self.sol_price = await self.market.sol_price() or self.sol_price
@@ -642,39 +653,42 @@ class Engine:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
             pos.failed_sells += 1
+            if pos.first_failed_sell_at is None:
+                pos.first_failed_sell_at = now
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
             if fill.error == "no token balance":
                 # Sold manually or transferred out: stop managing a position we no longer hold.
                 self.portfolio.write_off(pos, now, "no tokens left in wallet")
                 self.store.upsert_position(pos)
                 self.reclaim_accounts([pos.mint])
+                await self._on_closed(pos, "no tokens left in wallet", now, emergency=False)
                 await self.notifier.send("sell", f"{pos.symbol}: wallet has no tokens left, position closed")
+            elif self._unsellable(pos, now):
+                reason = (f"unsellable: {pos.failed_sells} sell attempts failed over "
+                          f"{(now - (pos.first_failed_sell_at or now)) / 60:.0f} min ({fill.error})")
+                self.portfolio.write_off(pos, now, reason)
+                self.store.upsert_position(pos)
+                await self._on_closed(pos, reason, now, emergency=True)
+                await self.notifier.send(
+                    "halt", f"{pos.symbol}: written off as {reason}. The tokens are still in the wallet; "
+                            "the slot is free again.")
             return False
         pos.failed_sells = 0
+        pos.first_failed_sell_at = None
         if tp_level is not None and tp_level not in pos.tp_levels_hit:
             pos.tp_levels_hit.append(tp_level)
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
         self.store.upsert_position(pos)
         tag = "PAPER " if fill.simulated else ""
         if closed:
-            self.stats.exits += 1
             pnl = pos.realized_sol - pos.entry_sol
             emergency = reason.startswith("emergency")
-            for msg in self.risk.on_position_closed(pos.mint, pnl, now, emergency=emergency):
-                await self.notifier.send("halt", msg)
-                self.store.event("halt", msg, ts=now)
-            self.regime.record_trade_outcome(pnl > 0)
-            await self._review_strategy(pos.strategy, pnl, now)
-            for msg in self.risk.update_equity(self.portfolio.equity_sol(self.sol_price), now):
-                self.store.event("halt", msg, ts=now)
-                await self.notifier.send("halt", msg)
+            await self._on_closed(pos, reason, now, emergency)
             if emergency and "creator" in reason:
                 self.creators.mark_dumper(pos.creator)
                 if self.reputation is not None:
                     self.reputation.record_dump(pos.creator)
-            self.vault.on_close(pnl)
             await self._maybe_sweep(now)
-            self.tapes.pop(pos.mint, None)
             self.reclaim_accounts([pos.mint])
             await self.notifier.send(
                 "sell",
@@ -684,6 +698,27 @@ class Engine:
         else:
             await self.notifier.send("sell", f"{tag}SOLD {fraction:.0%} of {pos.symbol} | {reason}")
         return True
+
+    def _unsellable(self, pos: Position, now: float) -> bool:
+        r = self.cfg.risk
+        return (self.offline_since is None and pos.first_failed_sell_at is not None
+                and pos.failed_sells >= r.unsellable_min_attempts
+                and now - pos.first_failed_sell_at >= r.unsellable_after_minutes * 60)
+
+    async def _on_closed(self, pos: Position, reason: str, now: float, emergency: bool) -> None:
+        """Bookkeeping for every way a position can end (sold, written off, tokens gone)."""
+        self.stats.exits += 1
+        pnl = pos.realized_sol - pos.entry_sol
+        for msg in self.risk.on_position_closed(pos.mint, pnl, now, emergency=emergency):
+            await self.notifier.send("halt", msg)
+            self.store.event("halt", msg, ts=now)
+        self.regime.record_trade_outcome(pnl > 0)
+        await self._review_strategy(pos.strategy, pnl, now)
+        for msg in self.risk.update_equity(self.portfolio.equity_sol(self.sol_price), now):
+            self.store.event("halt", msg, ts=now)
+            await self.notifier.send("halt", msg)
+        self.vault.on_close(pnl)
+        self.tapes.pop(pos.mint, None)
 
     def reclaim_accounts(self, mints: list[str] | None) -> None:
         """Close empty token accounts in the background to get their ~0.002 SOL deposits back."""
@@ -800,6 +835,10 @@ class Engine:
         for w in self.watchlist.values():
             w.signal_streak.clear()
             w.next_eval = min(w.next_eval, now)
+        for p in self.portfolio.open_positions():
+            p.last_update = now          # the outage is not "no price data"
+            p.failed_sells = 0           # failures during the outage must not max out slippage
+            p.first_failed_sell_at = None
         n_open = len(self.portfolio.open_positions())
         msg = (f"Back online after {down_s / 60:.1f} min. {n_open} open position(s) are being checked now; "
                f"new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
@@ -873,8 +912,8 @@ class Engine:
         return equity
 
     async def update_outcomes_once(self) -> int:
-        if self.outcomes is None:
-            return 0
+        if self.outcomes is None or self.offline_since is not None:
+            return 0  # an outage would look like every token vanished and corrupt the labels
         return await self.outcomes.update(self.market, self.clock.now())
 
     async def maybe_run_review(self) -> None:

@@ -218,6 +218,10 @@ class RiskConfig(BaseModel):
     token_reentry_cooldown_minutes: float = 120.0
     reserve_sol: float = 0.05          # always keep for fees
     min_edge_multiple: float = 2.5     # expected move must be >= cost * this
+    # A position that can't be sold for this long (every attempt failed while online) is written
+    # off: it stops blocking a position slot. The tokens stay in the wallet.
+    unsellable_after_minutes: float = 30.0
+    unsellable_min_attempts: int = 12
     # Auto-pause a strategy whose recent trades lose money (profit factor below the floor).
     strategy_review_trades: int = 25
     strategy_min_profit_factor: float = 0.8
