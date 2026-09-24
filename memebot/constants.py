@@ -28,6 +28,14 @@ PUMP_INITIAL_REAL_TOKENS = 793_100_000.0
 PUMP_CURVE_K = PUMP_INITIAL_VIRTUAL_SOL * PUMP_INITIAL_VIRTUAL_TOKENS
 PUMP_COMPLETE_VIRTUAL_SOL = PUMP_CURVE_K / (PUMP_INITIAL_VIRTUAL_TOKENS - PUMP_INITIAL_REAL_TOKENS)
 PUMP_GRADUATION_REAL_SOL = PUMP_COMPLETE_VIRTUAL_SOL - PUMP_INITIAL_VIRTUAL_SOL
+# Market cap at the moment of graduation (~411 SOL): where migration snipers and curve flippers
+# bought, so their take-profits cluster at multiples of it.
+PUMP_GRADUATION_MCAP_SOL = (
+    PUMP_COMPLETE_VIRTUAL_SOL / (PUMP_INITIAL_VIRTUAL_TOKENS - PUMP_INITIAL_REAL_TOKENS) * PUMP_TOTAL_SUPPLY_TOKENS
+)
+# pump.fun BOOST (since 2026-07-21): 17.6 SOL of buy-and-burn orders spread over the first
+# 5 minutes after every graduation.
+BOOST_WINDOW_S = 300.0
 
 # Token-2022 extensions that let the issuer take, freeze, or block your tokens.
 # Any of these present on a mint = hard reject.

@@ -7,7 +7,8 @@ momentum   - trend-following on established, liquid tokens with accelerating
 curve      - enter bonding-curve tokens mid-curve with strong organic flow,
              aiming for the graduation pump (default OFF, highest risk)
 copytrade  - act when several tracked wallets buy the same token within a
-             short window (default OFF, needs a wallet list)
+             short window (default OFF, needs a wallet list). mode: fade flips it:
+             a tracked wallet buying is a reason NOT to enter for a while
 
 Every strategy runs only after the hard safety filters have passed.
 """
@@ -111,6 +112,8 @@ class CopyTradeStrategy(Strategy):
 
     def evaluate(self, ctx: EvalContext) -> Signal | None:
         cfg = self.cfg
+        if getattr(cfg, "mode", "follow") == "fade":
+            return None  # fade mode never buys; the engine blocks entries after tracked buys instead
         window = cfg.window_minutes * 60
         recent = [w for w, ts in ctx.copy_buyers.items() if ctx.now - ts <= window]
         if len(recent) < cfg.min_distinct_wallets:

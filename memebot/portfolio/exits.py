@@ -2,11 +2,14 @@
 
 Checks run in priority order:
   1. emergency  - liquidity pulled, price crash in one update, creator selling
-  2. stop loss  - hard floor; moves to break-even after the first take-profit
-  3. take-profit ladder - e.g. sell 50% at 2x (initial stake back), 25% at 4x
-  4. trailing stop - arms once in profit, tightens as the gain grows
-  5. time stop  - dead money gets recycled
-  6. max hold time
+  2. sell into BOOST (optional) - a bonding-curve position that just graduated sells part of
+     itself while pump.fun's post-graduation buyback is still buying
+  3. stop loss  - hard floor; moves to break-even after the first take-profit
+  4. take-profit ladder - e.g. sell 50% at 2x (initial stake back), 25% at 4x; optionally moved
+     just below the crowd's take-profit walls
+  5. trailing stop - arms once in profit, tightens as the gain grows
+  6. time stop  - dead money gets recycled
+  7. max hold time
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ import math
 from dataclasses import dataclass
 
 from ..config import ExitConfig
+from ..constants import BOOST_WINDOW_S, PUMP_GRADUATION_MCAP_SOL
 from ..models import MarketSnapshot, Position
 
 
@@ -24,6 +28,36 @@ class ExitDecision:
     reason: str
     urgent: bool = False
     tp_level: int | None = None
+    boost: bool = False
+
+
+ROUND_MCAP_STEPS = (1.0, 2.0, 2.5, 5.0)
+GRADUATION_MULTIPLES = (2.0, 3.0, 5.0, 10.0)
+
+
+def crowd_walls_usd(sol_price_usd: float | None) -> list[float]:
+    """Market caps where the crowd's take-profit orders cluster: round numbers ($50k, $100k,
+    $250k, $500k, $1M ...) and 2x/3x/5x/10x the graduation market cap (where migration snipers
+    and curve flippers bought)."""
+    walls = [step * 10**k for k in range(4, 10) for step in ROUND_MCAP_STEPS]
+    if sol_price_usd:
+        grad = PUMP_GRADUATION_MCAP_SOL * sol_price_usd
+        walls += [grad * m for m in GRADUATION_MULTIPLES]
+    return sorted(walls)
+
+
+def wall_adjusted_gain(gain_pct: float, entry_mcap_usd: float | None, walls: list[float] | None,
+                       window_pct: float, buffer_pct: float) -> float:
+    """If the take-profit's target market cap lands just above a wall, return the (smaller) gain
+    that sells just below the wall instead. Never moves a target up or below 70% of the gain."""
+    if not walls or not entry_mcap_usd or entry_mcap_usd <= 0 or gain_pct <= 0:
+        return gain_pct
+    target = entry_mcap_usd * (1 + gain_pct / 100)
+    for wall in walls:
+        if wall < target <= wall * (1 + window_pct / 100):
+            adjusted = (wall * (1 - buffer_pct / 100) / entry_mcap_usd - 1) * 100
+            return max(adjusted, 0.7 * gain_pct) if adjusted < gain_pct else gain_pct
+    return gain_pct
 
 
 def volatility_5m_pct(samples) -> float | None:
@@ -66,6 +100,7 @@ def decide_exit(
     snap: MarketSnapshot | None = None,
     prev_price_usd: float | None = None,
     creator_sold: bool = False,
+    walls: list[float] | None = None,
 ) -> ExitDecision | None:
     if price_usd <= 0 or pos.remaining_tokens <= 0:
         return None
@@ -84,17 +119,27 @@ def decide_exit(
     if creator_sold and cfg.exit_on_creator_sell:
         return ExitDecision(1.0, "emergency: creator is selling", urgent=True)
 
-    # 2. Stop loss (break-even after the first take-profit)
+    # 2. Sell into pump.fun's post-graduation BOOST buys (known buyer for the first 5 minutes)
+    if cfg.sell_into_boost_pct > 0 and pos.migrated_at is not None and not pos.boost_sold:
+        since = now - pos.migrated_at
+        if 20.0 <= since <= BOOST_WINDOW_S - 30.0:
+            return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
+                                f"sell into BOOST buyback ({since:.0f}s after graduation, {gain:+.0f}%)", boost=True)
+
+    # 3. Stop loss (break-even after the first take-profit)
     if cfg.breakeven_after_first_tp and pos.tp_levels_hit:
         if gain <= 0.0:
             return ExitDecision(1.0, f"break-even stop ({gain:+.1f}%)")
     elif gain <= -cfg.stop_loss_pct:
         return ExitDecision(1.0, f"stop loss ({gain:+.1f}%)")
 
-    # 3. Take-profit ladder
+    # 4. Take-profit ladder
     sold_fraction_of_original = 1.0 - (pos.remaining_tokens / pos.tokens if pos.tokens else 0.0)
     for i, level in enumerate(cfg.take_profits):
-        if i in pos.tp_levels_hit or gain < level.gain_pct:
+        target = level.gain_pct
+        if cfg.front_run_walls:
+            target = wall_adjusted_gain(target, pos.entry_mcap_usd, walls, cfg.wall_window_pct, cfg.wall_buffer_pct)
+        if i in pos.tp_levels_hit or gain < target:
             continue
         target_sold = min(1.0, sum(lv.sell_fraction for j, lv in enumerate(cfg.take_profits) if j <= i))
         to_sell_of_original = max(0.0, target_sold - sold_fraction_of_original)
@@ -105,7 +150,7 @@ def decide_exit(
         frac = min(1.0, to_sell_of_original / remaining_frac)
         return ExitDecision(frac, f"take profit {i + 1} at {gain:+.0f}%", tp_level=i)
 
-    # 4. Trailing stop
+    # 5. Trailing stop
     if high_gain >= cfg.trailing_activate_pct:
         vol = volatility_5m_pct(pos.price_samples) if cfg.trailing_vol_mult > 0 else None
         dist = trailing_distance(cfg, high_gain, vol)
@@ -113,12 +158,12 @@ def decide_exit(
         if price_usd <= stop_price:
             return ExitDecision(1.0, f"trailing stop ({dist:.0f}% off high, {gain:+.0f}%)")
 
-    # 5. Time stop
+    # 6. Time stop
     age_min = (now - pos.opened_at) / 60.0
     if age_min >= cfg.time_stop_minutes and not pos.tp_levels_hit and gain < cfg.time_stop_min_gain_pct:
         return ExitDecision(1.0, f"time stop ({age_min:.0f}m, {gain:+.1f}%)")
 
-    # 6. Max hold
+    # 7. Max hold
     if age_min >= cfg.max_hold_hours * 60:
         return ExitDecision(1.0, f"max hold time ({age_min / 60:.1f}h)")
     return None

@@ -27,12 +27,12 @@ from .portfolio.vault import ProfitVault
 from .config import Config
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
-from .discovery.sources import candidate_from_create, candidate_from_migration, resolve_stage
+from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
 from .execution.base import Executor
 from .models import Candidate, MarketSnapshot, OrderRequest, Position, SafetyReport, Side, Signal, Stage
 from .notify.telegram import Notifier
 from .utils.net import NetHealth
-from .portfolio.exits import decide_exit
+from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import Store
 from .risk.costs import CostModel
@@ -273,6 +273,9 @@ class Engine:
                 self._spawn(self._consider_launch(ev))
         elif isinstance(ev, PumpMigration):
             self.regime.record_migration(ev.ts)
+            held = self.portfolio.positions.get(ev.mint)
+            if held is not None:
+                self._mark_graduated(held, ev.ts)
             if self.reputation is not None:
                 self.reputation.record_graduation(ev.mint, ev.ts)
             if self.cfg.discovery.pumpportal_migrations:
@@ -287,6 +290,14 @@ class Engine:
                 if ev.mint not in self.watchlist:
                     await self.add_candidate(Candidate(mint=ev.mint, source="copytrade", first_seen=ev.ts,
                                                        stage=Stage.CURVE if ev.pool == "pump" else Stage.UNKNOWN))
+
+    def _mark_graduated(self, pos: Position, ts: float) -> None:
+        """A bonding-curve position graduated: it now trades on the AMM (routing switches to Jupiter)."""
+        if pos.stage != Stage.CURVE:
+            return
+        pos.stage = Stage.MIGRATED
+        pos.migrated_at = ts
+        log.info("%s graduated while held", pos.symbol)
 
     def _spawn(self, coro) -> None:
         task = asyncio.ensure_future(coro)
@@ -550,6 +561,14 @@ class Engine:
         if sig.strategy in self.paused_strategies:
             self.stats.skip(f"strategy paused: {sig.strategy}")
             return None
+        ct = self.cfg.strategies.copytrade
+        if ct.enabled and ct.mode == "fade":
+            recent = [t for t in self.copy_buys.get(sig.mint, {}).values() if now - t <= ct.fade_minutes * 60]
+            if recent:
+                self.stats.skip("fade: tracked wallet bought recently")
+                self.store.event("skip", f"fade mode: {len(recent)} tracked wallet(s) bought in the last "
+                                         f"{ct.fade_minutes:.0f} min", sig.mint, ts=now)
+                return None
         max_per = getattr(self.cfg.strategy_config(sig.strategy), "max_positions", None)
         ok, why = self.risk.can_open(sig, self.portfolio, equity, now, max_per)
         if not ok:
@@ -568,7 +587,7 @@ class Engine:
         age_h = snap.age_hours(now)
         cost = self.costs.round_trip(size, sig.stage, snap.liquidity_usd, sol_price, snap.market_cap_usd,
                                      snap.dex_id, age_h)
-        if not self.costs.edge_ok(sig.expected_move_pct, cost, self.cfg.risk.min_edge_multiple):
+        if not self.costs.edge_ok(sig.expected_move_pct, cost, self._edge_multiple(now)):
             why = f"edge too small: cost {cost.total_pct:.1f}% vs target {sig.expected_move_pct:.0f}%"
             self.stats.skip("edge too small")
             self.store.event("skip", why, sig.mint, ts=now)
@@ -619,6 +638,18 @@ class Engine:
         )
         return pos
 
+    def _edge_multiple(self, now: float) -> float:
+        r = self.cfg.risk
+        if r.quiet_hours_edge_multiple > 0 and len(r.quiet_hours_utc) == 2:
+            from datetime import datetime, timezone
+
+            hour = datetime.fromtimestamp(now, tz=timezone.utc).hour
+            start, end = r.quiet_hours_utc
+            quiet = start <= hour < end if start <= end else (hour >= start or hour < end)
+            if quiet:
+                return max(r.min_edge_multiple, r.quiet_hours_edge_multiple)
+        return r.min_edge_multiple
+
     # ----------------------------------------------------------------- exits
     async def manage_positions_once(self) -> None:
         positions = self.portfolio.open_positions()
@@ -647,6 +678,10 @@ class Engine:
                 await self._sell(pos, 1.0, f"emergency: no price data for {stale_min:.0f}m", True, now,
                                  pos.last_price_usd or pos.entry_price_usd)
             return
+        if snap is not None:
+            pos.pair_address = pos.pair_address or snap.pair_address
+            if pos.stage == Stage.CURVE and (snap.dex_id or "").lower() in AMM_DEXES:
+                self._mark_graduated(pos, snap.pair_created_at or now)
         prev = pos.last_price_usd
         pos.high_price_usd = max(pos.high_price_usd, price)
         pos.price_samples.append((now, price))
@@ -658,11 +693,14 @@ class Engine:
         for _ in range(3):  # a big candle can cross several take-profit levels
             if not pos.is_open:
                 break
-            decision = decide_exit(pos, price, exits, now, snap, prev, creator_sold)
+            walls = crowd_walls_usd(self.sol_price) if exits.front_run_walls else None
+            decision = decide_exit(pos, price, exits, now, snap, prev, creator_sold, walls=walls)
             if decision is None:
                 break
             sold = await self._sell(pos, decision.sell_fraction, decision.reason, decision.urgent, now, price,
                                     snap, decision.tp_level)
+            if decision.boost:
+                pos.boost_sold = True  # one try: the window is short and the buyer is gone after it
             if not sold:
                 break
             prev = price
@@ -680,9 +718,15 @@ class Engine:
         slippage = exe.emergency_slippage_bps if urgent else (
             exe.curve_slippage_bps if pos.stage == Stage.CURVE else exe.default_slippage_bps)
         if pos.failed_sells:
-            # Each failed attempt widens slippage; a stuck exit costs more than a bad fill.
-            cap = 9_900 if urgent or pos.failed_sells >= 3 else exe.emergency_slippage_bps
-            slippage = int(min(cap, slippage * 1.6**pos.failed_sells))
+            # Each failed attempt widens slippage; a stuck exit costs more than a bad fill. But loose
+            # slippage is what sandwich bots feed on, so normal exits widen slowly.
+            if urgent or pos.failed_sells >= 6:
+                cap = 9_900
+            elif pos.failed_sells >= 3:
+                cap = exe.emergency_slippage_bps
+            else:
+                cap = exe.max_normal_slippage_bps
+            slippage = int(min(cap, max(slippage, slippage * 1.6**pos.failed_sells)))
         req = OrderRequest(
             mint=pos.mint, side=Side.SELL, stage=pos.stage, token_amount=tokens, slippage_bps=slippage,
             reason=reason, urgent=urgent, reference_price_usd=price,

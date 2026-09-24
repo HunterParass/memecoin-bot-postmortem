@@ -48,7 +48,7 @@ strategies:
   migration:                      # graduated pump.fun tokens, after the post-graduation dump settles
     enabled: true
     min_score: 60
-    min_minutes_after_migration: 4
+    min_minutes_after_migration: 7   # pump.fun BOOST buys for the first 5 min after graduation; wait it out
     max_minutes_after_migration: 90
     min_liquidity_usd: 20000
     expected_move_pct: 50
@@ -70,6 +70,7 @@ strategies:
   copytrade:                      # follows several tracked wallets buying the same token
     enabled: false
     wallets: []                   # paste wallet addresses here
+    mode: follow                  # follow = buy with them; fade = never enter within 30 min after they buy
     min_distinct_wallets: 2
     window_minutes: 20
 
@@ -86,6 +87,8 @@ exits:
   max_hold_hours: 24
   emergency_liquidity_drop_pct: 50
   emergency_price_crash_pct: 45
+  front_run_walls: false          # sell just below crowd take-profit walls (2x/3x graduation mcap, $100k, $1M...)
+  sell_into_boost_pct: 0          # curve positions: sell this % into pump.fun's 5-min post-graduation buyback
 
 risk:                             # `memebot init --bankroll 0.8` tunes this section for your bankroll
   starting_balance_sol: 5.0       # paper-mode bankroll
@@ -101,6 +104,7 @@ risk:                             # `memebot init --bankroll 0.8` tunes this sec
   cooldown_minutes: 60
   min_edge_multiple: 2.5          # target move must be >= 2.5x the round-trip cost
   reserve_sol: 0.05               # never trade this SOL: it pays the fees to sell
+  quiet_hours_edge_multiple: 0    # >0 = demand this edge multiple 06-10 UTC (thin overnight hours)
 
 execution:
   router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else
@@ -110,6 +114,7 @@ execution:
   priority_fee_sol: 0.0005        # bonding-curve (PumpPortal) trades
   jupiter_tx_cost_sol: 0.0005     # estimate of the network fee Jupiter picks for its trades
   close_empty_accounts: true      # get the ~0.002 SOL token-account deposit back after each exit
+  max_normal_slippage_bps: 1200   # retried normal sells stay under 12% (loose slippage feeds sandwich bots)
 
 paper:
   latency_ms: 900
@@ -122,6 +127,11 @@ notify:
   email_max_per_hour: 12          # alert storm protection
   telegram_enabled: false         # set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env
   telegram_commands: true         # control the bot from Telegram (only your chat id is obeyed)
+
+crowd:                            # free trade feed for graduated tokens (GeckoTerminal), see CROWD_RESEARCH.md
+  pool_trades: true
+  rps: 0.4                        # GeckoTerminal's free limit is ~30 requests/minute
+  min_score_to_poll: 45           # only poll candidates that could become trades
 
 resilience:                       # running unattended (see "Running 24/7" in README.md)
   offline_after_s: 45             # nothing got through for this long = internet down: pause new trades

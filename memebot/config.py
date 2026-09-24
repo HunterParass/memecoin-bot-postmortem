@@ -107,7 +107,9 @@ class StrategyToggle(BaseModel):
 
 class MigrationStrategyConfig(StrategyToggle):
     enabled: bool = True
-    min_minutes_after_migration: float = 4.0
+    # pump.fun BOOST buys for the first 5 minutes after graduation, then stops. Entering before
+    # minute 7 means buying a price the protocol is propping up (CROWD_RESEARCH.md, section A).
+    min_minutes_after_migration: float = 7.0
     max_minutes_after_migration: float = 90.0
     min_liquidity_usd: float = 20_000
     max_drawdown_from_peak_pct: float = 45.0
@@ -146,6 +148,10 @@ class CopyTradeStrategyConfig(StrategyToggle):
     window_minutes: float = 20.0
     min_score: float = 55.0
     expected_move_pct: float = 50.0
+    # follow = buy when tracked wallets buy. fade = the opposite: never enter a token that a
+    # tracked wallet bought in the last `fade_minutes` (with home latency, copying = buying their exit).
+    mode: Literal["follow", "fade"] = "follow"
+    fade_minutes: float = 30.0
 
 
 class StrategiesConfig(BaseModel):
@@ -183,6 +189,14 @@ class ExitConfig(BaseModel):
     emergency_liquidity_drop_pct: float = 50.0
     emergency_price_crash_pct: float = 45.0
     exit_on_creator_sell: bool = True
+    # Holding a bonding-curve token when it graduates: sell this % of it during the BOOST window
+    # (the protocol buys for 5 minutes after graduation). 0 = off.
+    sell_into_boost_pct: float = 0.0
+    # Move a take-profit that lands just above a crowd wall (2x/3x/5x/10x the graduation market cap,
+    # round market caps) to just below it, so we sell before the crowd's orders fill.
+    front_run_walls: bool = False
+    wall_window_pct: float = 8.0   # a target up to 8% above a wall counts as "just above"
+    wall_buffer_pct: float = 3.0   # sell this far below the wall
 
 
 class StrategyExitOverrides(BaseModel):
@@ -218,6 +232,10 @@ class RiskConfig(BaseModel):
     token_reentry_cooldown_minutes: float = 120.0
     reserve_sol: float = 0.05          # always keep for fees
     min_edge_multiple: float = 2.5     # expected move must be >= cost * this
+    # Thin overnight hours (06-10 UTC = 2-6 AM Eastern): spreads ~40% wider. >0 = demand this edge
+    # multiple instead during those hours.
+    quiet_hours_edge_multiple: float = 0.0
+    quiet_hours_utc: list[int] = Field(default_factory=lambda: [6, 10])
     # A position that can't be sold for this long (every attempt failed while online) is written
     # off: it stops blocking a position slot. The tokens stay in the wallet.
     unsellable_after_minutes: float = 30.0
@@ -246,6 +264,9 @@ class ExecutionConfig(BaseModel):
     max_retries: int = 2
     # Let Jupiter pick slippage (RTSE) instead of passing slippageBps.
     jupiter_auto_slippage: bool = True
+    # Retried non-emergency sells never widen past this for their first 3 tries (loose slippage
+    # invites sandwich bots). Emergencies and stuck exits can go wider.
+    max_normal_slippage_bps: int = 1200
 
 
 class PaperConfig(BaseModel):
