@@ -60,6 +60,7 @@ class WatchItem:
     evals: int = 0
     peak_price: float | None = None
     first_price: float | None = None
+    min_price: float | None = None
     safety: SafetyReport | None = None
     safety_at: float = 0.0
     last_decision: str = ""
@@ -413,6 +414,8 @@ class Engine:
         w.pool_created_at = snap.pair_created_at or w.pool_created_at
         w.first_price = w.first_price or snap.price_usd
         w.peak_price = max(w.peak_price or 0.0, snap.price_usd)
+        w.min_price = min(w.min_price or snap.price_usd, snap.price_usd)
+        cand.extra["min_vs_first_price"] = w.min_price / w.first_price if w.first_price else None
         if self.outcomes is not None:
             self.outcomes.observe(cand.mint, snap.price_usd, snap.liquidity_usd, now)
         w.evals += 1
@@ -456,7 +459,7 @@ class Engine:
                                         extra={**extra, "ml": comp})
         ctx = EvalContext(
             cand=cand, snap=snap, safety=safety, score=score, now=now, flow=flow,
-            peak_price_usd=w.peak_price, first_price_usd=w.first_price,
+            peak_price_usd=w.peak_price, first_price_usd=w.first_price, min_price_usd=w.min_price,
             copy_buyers=self.copy_buys.get(cand.mint, {}),
         )
         best: Signal | None = None

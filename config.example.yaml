@@ -51,6 +51,7 @@ strategies:
     min_minutes_after_migration: 7   # pump.fun BOOST buys for the first 5 min after graduation; wait it out
     max_minutes_after_migration: 90
     min_liquidity_usd: 20000
+    max_drop_from_first_pct: 60   # skip tokens that collapsed 60%+ after graduation (95% never recover)
     expected_move_pct: 50
   momentum:                       # established tokens trending up with accelerating volume
     enabled: true
@@ -104,7 +105,7 @@ risk:                             # `memebot init --bankroll 0.8` tunes this sec
   cooldown_minutes: 60
   min_edge_multiple: 2.5          # target move must be >= 2.5x the round-trip cost
   reserve_sol: 0.05               # never trade this SOL: it pays the fees to sell
-  quiet_hours_edge_multiple: 0    # >0 = demand this edge multiple 06-10 UTC (thin overnight hours)
+  quiet_hours_edge_multiple: 0    # leave off: real data says 06-14 UTC was the BEST window, not the worst
 
 execution:
   router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else

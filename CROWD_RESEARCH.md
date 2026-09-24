@@ -73,6 +73,9 @@ graduation market cap** (where migration snipers and flippers bought) and at **r
 ($100k, $250k, $500k, $1M ...).
 - **Built:** `exits.front_run_walls` (opt-in): when a take-profit target lands just above a wall, it's
   moved to just below it, so we sell before the crowd's orders fill. Backtestable.
+- **Real-data check (research/REAL_DATA_RESULTS.md):** in 8,023 real 2026 calls, tops were NOT clustered
+  just under round market caps (1,193 just below vs 1,074 just above, ratio 1.11 ≈ no effect).
+  Leave it off unless your own backtests say otherwise.
 
 ### F. Buy the forced-selling flush (Weak for memes)
 Auto stop-losses (every terminal has them) can cascade: price drops fast on a volume spike, the selling
@@ -86,6 +89,9 @@ US/EU overlap has ~2.3x the volume per token; 2–6 AM Eastern has ~40% wider sp
 take twice as long. Sandwich attacks concentrate in 12:00–20:00 UTC.
 - The ML models already see the hour of day. We added `risk.quiet_hours_edge_multiple` (off by
   default): demand a bigger edge from trades placed in thin overnight hours.
+- **Real-data check (research/REAL_DATA_RESULTS.md): this was backwards.** Graduations at 06:00–14:00 UTC
+  did best (median −52% vs −70% for 18:00–06:00), and 2026 calls at 06:00–10:00 UTC reached 2x most often.
+  Fewer bots and snipers online seems to matter more than thin liquidity. Keep the setting off.
 
 ### H. Don't be sandwich bait (Strong)
 Loose slippage invites sandwiches. The bot used to widen slippage after each failed sell, up to 99%.

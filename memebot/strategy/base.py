@@ -18,6 +18,7 @@ class EvalContext:
     flow: FlowFeatures | None = None
     peak_price_usd: float | None = None
     first_price_usd: float | None = None
+    min_price_usd: float | None = None
     copy_buyers: dict[str, float] = field(default_factory=dict)
 
 

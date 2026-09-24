@@ -36,8 +36,12 @@ def test_tweet_riding_scores_below_no_link():
     tg = {"telegram": "https://t.me/x"}
     assert score_social({**tg, "twitter": "https://x.com/a/status/1"}) < score_social(tg)
     assert score_social({"twitter": "https://x.com/a"}) > score_social({"twitter": "https://x.com/i/communities/9"})
-    rep = evaluate_safety(SafetyInputs(mint="M", socials={"twitter": "https://x.com/a/status/1"}), SafetyConfig())
+    tweet = {"twitter": "https://x.com/a/status/1"}
+    rep = evaluate_safety(SafetyInputs(mint="M", stage=Stage.CURVE, socials=tweet), SafetyConfig())
     assert any("tweet-riding" in w for w in rep.warnings)
+    # after graduation a tweet link did no worse than a profile link in real outcomes
+    rep = evaluate_safety(SafetyInputs(mint="M", stage=Stage.MIGRATED, socials=tweet), SafetyConfig())
+    assert not any("tweet-riding" in w for w in rep.warnings)
 
 
 def test_holder_retention_rewards_holders_over_flippers():

@@ -87,6 +87,10 @@ class ScoringWeights(BaseModel):
     liquidity: float = 1.0
     distribution: float = 1.0
     social: float = 0.6
+    # Real outcomes of 26,996 graduated tokens (research/REAL_DATA_RESULTS.md): after graduation,
+    # social links did NOT predict better returns (tokens with none did slightly better). So links
+    # count before graduation only.
+    social_graduated: float = 0.0
     flow_quality: float = 1.2
     # Hot-narrative bonus (see analysis/narrative.py). 0 = data collection only until the bot's
     # own results show that riding a hot narrative helps.
@@ -113,6 +117,10 @@ class MigrationStrategyConfig(StrategyToggle):
     max_minutes_after_migration: float = 90.0
     min_liquidity_usd: float = 20_000
     max_drawdown_from_peak_pct: float = 45.0
+    # Skip tokens that ever fell this far below the first price the bot saw after graduation.
+    # Real data (41,470 graduations): tokens that fell 60%+ in their first 20 minutes ended below
+    # their graduation price 95% of the time. 0 = off.
+    max_drop_from_first_pct: float = 60.0
     expected_move_pct: float = 50.0
 
 

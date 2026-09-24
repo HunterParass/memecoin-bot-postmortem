@@ -192,6 +192,10 @@ def score_token(
     if extra:
         comps.update(extra)
     w = weights.model_dump()
+    if stage != Stage.CURVE:
+        w["social"] = weights.social_graduated
+        if w["social"] <= 0:
+            comps["social"] = None
     used = {k: v for k, v in comps.items() if v is not None}
     total_w = sum(w[k] for k in used)
     base = 100.0 * sum(v * w[k] for k, v in used.items()) / total_w if total_w else 0.0

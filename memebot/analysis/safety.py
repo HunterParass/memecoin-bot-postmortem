@@ -200,7 +200,9 @@ def _check_market(inp: SafetyInputs, cfg: SafetyConfig, rep: SafetyReport) -> No
     """Manipulation and fragility tells visible in plain market data (USENIX 2026: 83% of
     >100% memecoin runs showed wash trading or thin-pool price inflation)."""
     socials = {**(inp.snapshot.socials if inp.snapshot else {}), **(inp.socials or {})}
-    if twitter_link_kind(socials.get("twitter")) == "tweet":
+    # The evidence (1.1% graduation vs 9.5% for a profile link) is about bonding-curve tokens; after
+    # graduation a tweet link did no worse than a profile link in 26,996 real outcomes.
+    if inp.stage == Stage.CURVE and twitter_link_kind(socials.get("twitter")) == "tweet":
         rep.warn("X link points at someone else's tweet (tweet-riding: 1.1% graduation vs 9.5% for a profile)", 6)
     s = inp.snapshot
     if s is None or inp.stage == Stage.CURVE:

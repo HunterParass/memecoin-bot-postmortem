@@ -45,6 +45,8 @@ FEATURE_NAMES: list[str] = [
     # crowd footprints (CROWD_RESEARCH.md)
     "flow_early_exited", "flow_follow_wave", "flow_fast_flip", "flow_repeat_size", "mins_since_migration",
     "filter_edge_count", "top10_edge",
+    # real-data round (research/REAL_DATA_RESULTS.md)
+    "min_vs_first_price",
 ]
 
 # Popular default filters in GMGN / Axiom (top-10, dev holding). Launch teams that want the crowd's
@@ -182,6 +184,7 @@ def extract_features(
     if migrated:
         f["mins_since_migration"] = max(0.0, (now - migrated) / 60.0)
     f["filter_edge_count"], f["top10_edge"] = filter_edges(f)
+    f["min_vs_first_price"] = _num(cand.extra.get("min_vs_first_price"))
 
     if score is not None:
         f["sc_total"] = float(score.total)

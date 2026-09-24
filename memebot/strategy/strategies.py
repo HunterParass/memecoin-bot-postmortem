@@ -40,6 +40,9 @@ class MigrationStrategy(Strategy):
             dd = (1 - s.price_usd / ctx.peak_price_usd) * 100
             if dd > cfg.max_drawdown_from_peak_pct:
                 return None  # still collapsing
+        if cfg.max_drop_from_first_pct and ctx.first_price_usd and ctx.min_price_usd:
+            if (1 - ctx.min_price_usd / ctx.first_price_usd) * 100 > cfg.max_drop_from_first_pct:
+                return None  # collapsed early after graduation: almost never recovers
         # Buyers must be stepping back in: short-term price turning up with more buys than sells.
         if (s.price_change_5m or 0) <= 0:
             return None
