@@ -5,20 +5,65 @@ The bot's rules held up against what really happened to **41,470 pump.fun gradua
 bonding-curve calls** (Jun – Sep 2026, [calls dataset](https://github.com/Smurfetc/solana-memecoin-calls-dataset)).
 Reproduce with `python research/real_data_study.py --melt <MELT dir> --calls <calls.jsonl>`.
 
-**What this is and isn't:** neither dataset has minute-by-minute prices, so this is not a full trade
-replay. It tests the bot's filters, timing assumptions and take-profit ideas against real outcomes.
-The full replay (every rule vs random entries on real candles) runs on your PC:
-`memebot fetch-history --source new_pools --pages 10` then `memebot backtest --compare`.
+**What this is and isn't:** neither dataset has minute-by-minute prices, so the first part is not a
+trade replay. It tests the bot's filters, timing assumptions and take-profit ideas against real outcomes.
+The second part, [Candle replay](#candle-replay-462-graduated-pools-jun--sep-2026), is a full replay:
+every entry rule against random entries on real 1-minute candles, costs included. Where the two
+disagree, the candle replay wins, because it tests what the bot actually does.
 
-## Short version
+## Candle replay (462 graduated pools, Jun – Sep 2026)
+
+Real 1-minute candles from the moment each PumpSwap pool opened, for 462 graduated tokens sampled
+from the 2026 calls dataset (mostly after BOOST started in July). Costs included, 22% stop, the bot's
+normal exits. Reproduce: `python research/fetch_call_pools.py --calls calls.jsonl --out data/calls
+--n 500 --min-peak-mcap 55000 --graduated-only`, then `memebot backtest --compare --dir
+data/calls/graduated` and `python research/candle_replay_study.py --dir data/calls/graduated`.
+
+| rule | trades | avg return | random entry, same pools | edge |
+|---|---|---|---|---|
+| migration (wait 7 min) | 319 | −3.2% | −8.3% | **+5.1%** |
+| migration (wait 4 min) | 352 | −4.5% | −8.3% | +3.8% |
+| flush | 116 | −9.6% | −10.4% | +0.8% |
+| momentum | 236 | −8.1% | −8.3% | +0.1% |
+| base | 81 | −12.7% | −10.4% | −2.3% |
+| survivor (#62) | 34 | −13.3% | −8.3% | −5.0% |
+
+1. **The migration rule has a real edge, but it doesn't make money yet.** It beats random entries by
+   +5.1% a trade (90% range +0.6 to +9.6; above zero in all 10 half-splits of the pools), yet still
+   averages −3.2% a trade (90% range −7.1 to +0.5). At the 0.8 SOL bankroll's ~0.07 SOL positions:
+   −2.1%. Two-thirds of trades hit the stop within about 3 minutes (median trade −26%); the best 10%
+   of trades make 68% of all gains. **Waiting 7 minutes beats 4** (+5.1 vs +3.8), as expected from BOOST.
+2. **The current exits are already about the best.** No variant (stop 15/30/40, earlier or later
+   trailing, wider or tighter trail, half off at +50%, 15-minute time stop) beat them on both halves.
+   → **No exit changes.**
+3. **The survivor rule (#62) fails.** Pools that held above −22% for 20 minutes then fell: median −50%
+   30 minutes after the entry, −83% after an hour; only 15% were higher after 2 hours. The MELT result
+   below measured from the graduation price, so the gain was already in the price by minute 20.
+   → **#62 dropped.**
+4. **The "fell 60%+" filter was wrong for this strategy.** Tokens that fell 60%+ in their first 7
+   minutes and then recovered enough to pass the migration rule were its *best* trades: 48 trades,
+   avg +11% (+3.3% without the best 3), 46% win rate, positive in all 10 half-splits, vs −5.7% for the
+   rest. Most tokens that fall 60% die (dataset study, point 2), but the migration rule only buys the
+   ones that come back. → **Changed:** `max_drop_from_first_pct` is now off (0). Idea #64 explores it.
+5. **Time of day didn't repeat.** 18:00–24:00 UTC was best here (+0.4%), 06:00–14:00 worst (−5.6%),
+   the opposite of MELT; 59–110 trades per bucket is within noise. → Keep quiet hours off; don't trade
+   on hour of day.
+
+Caveat: these are tokens someone called in a public channel, not every graduation, and 1-minute
+candles assume the worst order inside each minute (low before high), so stops look slightly worse
+than a bot re-checking every 2 seconds would get.
+
+## Dataset study (MELT + calls): short version
 1. **Buying at the moment of graduation loses badly**: median **−68%**, and 87% of tokens fell 22%+
    within 20 minutes (a stop would have fired). The bot never buys at graduation; it waits and
    requires a recovery. This confirms that choice.
 2. **Early strength is the strongest signal we found.** The 13% of graduations that never fell 22%
    in their first 20 minutes: median **+50%**, 73% ended up, 35% doubled. Tokens that fell 60%+:
    median −80%, only 5% ever got back above their graduation price.
-   → **Changed:** the migration strategy now skips tokens that fell 60%+ below the first price it saw
-   (`max_drop_from_first_pct`), and "lowest vs first price" is a new ML feature.
+   → "Lowest vs first price" is a new ML feature. A filter skipping tokens that fell 60%+
+   (`max_drop_from_first_pct`) was added, then **turned off** after the candle replay: the ones that
+   recovered were the migration rule's best trades (Candle replay, point 4). Early strength is also
+   not a strategy on its own: buying survivors at minute 20 lost (point 3).
 3. **Social links did NOT help after graduation.** Tokens with no X/website link did slightly *better*
    (median −57% vs −72% with a profile link). Tweet links were no worse than profile links.
    → **Changed:** social links now only count for bonding-curve tokens, and the tweet-riding warning
@@ -26,6 +71,7 @@ The full replay (every rule vs random entries on real candles) runs on your PC:
 4. **The "quiet hours" idea was backwards.** Graduations at 06:00–14:00 UTC did best (median −52%,
    28% ended up) vs 18:00–06:00 (−70% to −72%, 17–18% ended up). The 2026 calls agree: 06:00–10:00 UTC
    had the highest share reaching 2x (39% vs 33% at 14:00–18:00). → Keep `quiet_hours_edge_multiple` off.
+   (The candle replay found the opposite order, so hour of day looks like noise: Candle replay, point 5.)
 5. **No sign of take-profit walls at round market caps**: tops just below a round number vs just above:
    1,193 vs 1,074 (ratio 1.11, about what you'd expect with no wall). → Keep `front_run_walls` off.
 6. **Being the first of a narrative beats the copies**: first-in-wave graduations doubled 13.9% of the

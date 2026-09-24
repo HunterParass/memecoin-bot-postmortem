@@ -92,6 +92,9 @@ take twice as long. Sandwich attacks concentrate in 12:00–20:00 UTC.
 - **Real-data check (research/REAL_DATA_RESULTS.md): this was backwards.** Graduations at 06:00–14:00 UTC
   did best (median −52% vs −70% for 18:00–06:00), and 2026 calls at 06:00–10:00 UTC reached 2x most often.
   Fewer bots and snipers online seems to matter more than thin liquidity. Keep the setting off.
+- **Candle replay (462 graduations, 2026): no clock effect either way.** The migration rule did best at
+  18:00–24:00 UTC and worst at 06:00–14:00, the reverse of the dataset study, with differences inside the
+  noise. Hour of day isn't something to trade on.
 
 ### H. Don't be sandwich bait (Strong)
 Loose slippage invites sandwiches. The bot used to widen slippage after each failed sell, up to 99%.

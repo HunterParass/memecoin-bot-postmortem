@@ -123,10 +123,11 @@ class MigrationStrategyConfig(StrategyToggle):
     max_minutes_after_migration: float = 90.0
     min_liquidity_usd: float = 20_000
     max_drawdown_from_peak_pct: float = 45.0
-    # Skip tokens that ever fell this far below the first price the bot saw after graduation.
-    # Real data (41,470 graduations): tokens that fell 60%+ in their first 20 minutes ended below
-    # their graduation price 95% of the time. 0 = off.
-    max_drop_from_first_pct: float = 60.0
+    # Skip tokens that ever fell this far below the first price the bot saw after graduation. 0 = off.
+    # Off by default: tokens that fell 60%+ usually die (MELT, 41k graduations), but the ones that
+    # then recovered enough to pass this strategy's other checks were its BEST trades in the
+    # 462-pool candle replay (avg +11% vs -6%), so the filter cut winners (research/REAL_DATA_RESULTS.md).
+    max_drop_from_first_pct: float = 0.0
     expected_move_pct: float = 50.0
 
 

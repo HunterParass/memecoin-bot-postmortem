@@ -34,6 +34,17 @@ def test_migration_rule_timing_and_data_requirements():
     assert not any(rule.signal(collapsing, i) for i in range(len(collapsing)))
 
 
+
+def test_migration_rule_drop_from_first_filter_is_optional():
+    # dumps 70% after graduation, then recovers: the replay's best trades looked like this
+    closes = [1.0, 0.6, 0.3] + [0.3 * 1.15 ** i for i in range(1, 30)]
+    c = candles_from_closes(closes, vol=1_000)
+    ph = PoolHistory("v", "v", None, START, 100_000, c)
+    default, strict = MigrationRule(), MigrationRule(max_drop_from_first_pct=60)
+    assert default.prepare(ph) and strict.prepare(ph)
+    assert any(default.signal(c, i) for i in range(len(c)))
+    assert not any(strict.signal(c, i) for i in range(len(c)))
+
 def flush_candles(spike_volume=True, recover=0.45):
     closes = [1.0 + 0.002 * (i % 3) for i in range(40)]
     c = candles_from_closes(closes, vol=1_000)

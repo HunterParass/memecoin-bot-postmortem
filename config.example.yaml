@@ -53,7 +53,7 @@ strategies:
     min_minutes_after_migration: 7   # pump.fun BOOST buys for the first 5 min after graduation; wait it out
     max_minutes_after_migration: 90
     min_liquidity_usd: 20000
-    max_drop_from_first_pct: 60   # skip tokens that collapsed 60%+ after graduation (95% never recover)
+    max_drop_from_first_pct: 0    # 0 = off: in the candle replay, recovered 60%+ dips were the best trades
     expected_move_pct: 50
   momentum:                       # established tokens trending up with accelerating volume
     enabled: true

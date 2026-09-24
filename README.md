@@ -325,6 +325,10 @@ Entries fill at the next candle's open, stops are checked before take-profits in
 and gaps fill at the open. If the entry rule doesn't beat random entries, it has no edge. Safety
 filters can't be replayed on candles, so treat this as a test of entries and exits only.
 
+**Results so far** ([research/REAL_DATA_RESULTS.md](research/REAL_DATA_RESULTS.md)): on 462 real 2026
+graduations, the migration rule beat random entries by about +5% a trade, but still lost about 3% a trade
+after costs. No rule was profitable on its own. Paper trading is the next test.
+
 ## About the simulator
 
 `memebot simulate` drives the **real engine** through a synthetic market where most tokens bleed

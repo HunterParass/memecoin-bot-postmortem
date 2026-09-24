@@ -36,11 +36,12 @@ def migration_ctx(first, low, now_price):
 
 def test_migration_skips_tokens_that_collapsed_early():
     strat = MigrationStrategy(Config().strategies.migration)
-    strat.cfg.max_drawdown_from_peak_pct = 99    # isolate the new rule
+    strat.cfg.max_drawdown_from_peak_pct = 99    # isolate the rule
+    assert strat.cfg.max_drop_from_first_pct == 0                        # off by default (candle replay)
+    assert strat.evaluate(migration_ctx(1.0, 0.3, 0.9)) is not None
+    strat.cfg.max_drop_from_first_pct = 60
     assert strat.evaluate(migration_ctx(1.0, 0.8, 1.0)) is not None      # held up: fine
     assert strat.evaluate(migration_ctx(1.0, 0.3, 0.9)) is None          # fell 70% at some point
-    strat.cfg.max_drop_from_first_pct = 0
-    assert strat.evaluate(migration_ctx(1.0, 0.3, 0.9)) is not None      # rule off
 
 
 def test_study_script_runs_on_dataset_shaped_files(tmp_path, monkeypatch, capsys):

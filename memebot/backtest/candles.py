@@ -161,6 +161,7 @@ class MigrationRule:
     max_minutes: float = 90.0
     max_drawdown_pct: float = 45.0
     min_volume_5m_usd: float = 2_000.0
+    max_drop_from_first_pct: float = 0.0  # same as the live setting; 0 = off
     confirmations: int = 2
     lookback_long: int = 3
     _created: float | None = None
@@ -180,6 +181,9 @@ class MigrationRule:
         close = c[i][C]
         if peak <= 0 or (1 - close / peak) * 100 > self.max_drawdown_pct:
             return False
+        if self.max_drop_from_first_pct and c[0][O] > 0:
+            if min(x[L] for x in c[: i + 1]) < c[0][O] * (1 - self.max_drop_from_first_pct / 100):
+                return False
         if close <= c[i][O] or close <= c[i - 5][C]:
             return False
         return sum(x[V] for x in c[i - 4 : i + 1]) >= self.min_volume_5m_usd
