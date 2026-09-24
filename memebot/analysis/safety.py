@@ -19,6 +19,7 @@ from ..data.rugcheck import RugCheck, RugReport
 from ..data.solana_rpc import MintInfo, SolanaRpc
 from ..models import Candidate, MarketSnapshot, SafetyReport, Stage
 from .flow import CreatorRegistry, FlowFeatures
+from .entities import FunderTracer, group_holders
 from .holders import HolderStats, compute_holder_stats, owner_from_parsed_account
 from .reputation import CreatorRep, ReputationDB
 from .scoring import twitter_link_kind
@@ -306,6 +307,8 @@ class SafetyInspector:
         # Mint data barely changes (a revoked authority can't come back), so it's cached
         # for good. Holders and RugCheck are refreshed every 10 minutes. This keeps the bot
         # inside free RPC tiers (Helius free = 1M credits/month).
+        self.tracer = FunderTracer(reputation.store, rpc, self.cfg.public_funder_min) \
+            if (reputation is not None and self.cfg.check_linked_holders) else None
         self._mint_cache: dict[str, MintInfo] = {}
         self._holders_cache: dict[str, tuple[float, HolderStats | None]] = {}
         self._rug_cache: dict[str, tuple[float, RugReport | None]] = {}
@@ -336,12 +339,49 @@ class SafetyInspector:
 
     async def pretrade_check(self, cand: Candidate, snap: MarketSnapshot | None,
                              size_sol: float | None = None) -> tuple[bool, str]:
-        """Expensive last-second checks, run only when a buy is about to happen.
+        """Expensive last-second checks, run only when a buy is about to happen: a round-trip
+        quote at the real size, then the entity-linked holder check."""
+        ok, why = await self._roundtrip_check(cand, snap, size_sol)
+        if not ok:
+            return ok, why
+        if self.tracer is not None and self.cfg.check_linked_holders:
+            try:
+                return await self._linked_holders_check(cand)
+            except Exception as exc:  # the extra check must not block trading when the RPC hiccups
+                log.debug("linked-holder check failed for %s: %s", cand.mint, exc)
+        return True, ""
 
-        With `size_sol`, the check is a real round trip at the position size: quote the buy,
-        then quote selling exactly what that buy returns. That catches honeypots, pools too
-        thin for our size, and hidden taxes in one number. Otherwise it falls back to a small
-        test sell."""
+    async def _linked_holders_check(self, cand: Candidate) -> tuple[bool, str]:
+        mi = self._mint_cache.get(cand.mint) or await self._mint_info(cand.mint)
+        creator = cand.creator
+        holders = await self._holders(cand.mint, mi, creator)
+        if holders is None or not holders.top_wallets:
+            return True, ""
+        assert self.tracer is not None
+        wallets = [w for w, _ in holders.top_wallets if not w.startswith("unknown:")]
+        funders = await self.tracer.funders(wallets)
+        public = {f for f in set(funders.values()) if f and self.tracer.is_public(f)}
+        creator_funder = None
+        if creator and self.reputation is not None:
+            rep = self.reputation.get(creator)
+            creator_funder = rep.funder if rep else None
+        ent = group_holders([(w, p) for w, p in holders.top_wallets if w in wallets], funders, creator,
+                            creator_funder, public)
+        cfg = self.cfg
+        if ent.largest_entity_pct > cfg.max_top1_holder_pct:
+            big = next(e for e in ent.entities if len(e.wallets) >= 2 and e.pct == ent.largest_entity_pct)
+            return False, f"{len(big.wallets)} wallets with one funder hold {big.pct:.1f}% (hidden single holder)"
+        if ent.creator_linked_pct > cfg.max_creator_holding_pct:
+            return False, f"creator-linked wallets hold {ent.creator_linked_pct:.1f}% of supply"
+        if ent.linked_pct > cfg.max_linked_pct:
+            return False, f"linked wallet groups hold {ent.linked_pct:.1f}% of supply"
+        return True, ""
+
+    async def _roundtrip_check(self, cand: Candidate, snap: MarketSnapshot | None,
+                               size_sol: float | None = None) -> tuple[bool, str]:
+        """With `size_sol`, a real round trip at the position size: quote the buy, then quote
+        selling exactly what that buy returns. That catches honeypots, pools too thin for our
+        size, and hidden taxes in one number. Otherwise a small test sell."""
         if cand.stage == Stage.CURVE or not self.cfg.check_sell_route:
             return True, ""
         try:

@@ -58,6 +58,9 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
 - **Kill switch** (25% drawdown): everything stops until you run `memebot reset-kill-switch`.
 - **Loss-streak cooldown**, token re-entry cooldown, and a permanent blacklist after an emergency exit.
 - **Strategy auto-pause**: a strategy whose last 25 trades have a profit factor below 0.8 stops trading and alerts you.
+- **Hidden single holders** (entity-linked holders): right before every buy, the bot looks up who funded each
+  top-10 holder. Wallets funded by the same source (or by the creator) count as one holder against the
+  limits, which defeats "split the supply across 10 wallets" tricks. Exchange wallets are ignored.
 - **Round-trip check**: right before every buy, the bot quotes buying at the real position size and then selling what it would receive. It skips the token if the round trip loses more than 12% (honeypot, thin pool or hidden tax).
 - **Manipulation tells**: FDV more than 60× liquidity is rejected as fragile. Big moves on very few buys (thin-pool inflation), volume spikes with low organic activity (wash trading), and X links pointing at someone else's tweet ("tweet-riding") all cost score.
 - **Internet drops**: if nothing gets through for 45 seconds the bot stops opening trades, keeps retrying,

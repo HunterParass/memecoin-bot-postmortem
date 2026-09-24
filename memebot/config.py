@@ -75,6 +75,11 @@ class SafetyConfig(BaseModel):
     max_roundtrip_loss_pct: float = 12.0
     # FDV this many times larger than pool liquidity = one seller can crater it (fragility filter).
     max_fdv_to_liquidity: float = 60.0
+    # Entity-linked holders (#61): right before a buy, top holders funded by the same wallet (or by
+    # the creator) are counted as ONE holder against the limits below.
+    check_linked_holders: bool = True
+    max_linked_pct: float = 40.0     # all linked groups together
+    public_funder_min: int = 30      # a funder of this many wallets is an exchange, not a team
     use_rugcheck: bool = True
 
 

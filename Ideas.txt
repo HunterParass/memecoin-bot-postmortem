@@ -392,7 +392,7 @@ and graduation price curves (`memebot migration-curve`).
     leaderboard automatically instead of pasting them by hand (and refresh weekly).
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
 
-61. Entity-linked holders (#47) moves up
+61. Entity-linked holders (#47) moves up   [BUILT: pre-buy check, cached funder tracing]
     The research shows launch teams tune their numbers to pass GMGN/Axiom default
     filters (top-10 under 30%, dev under 5-10%). Grouping wallets by funder before
     counting holders is how you see through that.
@@ -400,10 +400,10 @@ and graduation price curves (`memebot migration-curve`).
 
 ================================================================================
  MY TOP LIST
-   Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, plus the round-3 crowd work.
+   Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.
    Trashed: 7, 8, 9.
    Next best in my opinion: 56 (tune graduation timing, after a week of running),
-   61 (entity-linked holders), 52 (tax export, before going live), 46 (exit
+   52 (tax export, before going live), 46 (exit
    study, after ~2 weeks of paper), 13 (second-wave strategy), 57 (crowd-aware
    stops, backtest first)
 ================================================================================
