@@ -551,7 +551,7 @@ class Engine:
         symbol = cand.symbol if cand.symbol and cand.symbol != cand.mint[:6] else None
         nar = self.narratives.features(cand.mint, cand.name, symbol, now)
         cand.extra["narrative"] = nar
-        if self.cfg.scoring.narrative > 0 and nar["narrative_launches"] >= self.cfg.narrative.min_launches:
+        if self.cfg.scoring.narrative > 0 and nar["narrative_launches"] >= self.cfg.narrative.min_launches:  # NaN-safe
             return {"narrative": min(1.0, nar["narrative_heat_now"] / 10.0)}
         return {}
 

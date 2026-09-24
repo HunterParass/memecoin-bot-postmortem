@@ -56,8 +56,12 @@ class Narrative:
 
 class NarrativeRadar:
     def __init__(self, window_s: float = 600.0, baseline_tau_s: float = 6 * 3600.0, min_launches: int = 5,
-                 min_heat: float = 4.0, realert_s: float = 3 * 3600.0) -> None:
+                 min_heat: float = 4.0, realert_s: float = 3 * 3600.0, warmup_s: float = 2 * 3600.0) -> None:
         self.window_s = window_s
+        # Until the radar has watched this long it can't know a keyword's normal rate, and every
+        # common word would look "hot". No alerts and no heat features during the warm-up.
+        self.warmup_s = warmup_s
+        self.started: float | None = None
         self.tau = baseline_tau_s
         self.min_launches = min_launches
         self.min_heat = min_heat
@@ -74,6 +78,9 @@ class NarrativeRadar:
     def on_launch(self, mint: str, name: str | None, symbol: str | None, ts: float) -> list[Narrative]:
         """Record a launch. Returns narratives that just turned hot (for logging/alerts)."""
         kws = keywords(name, symbol)
+        if self.started is None:
+            self.started = ts
+        warm = ts - self.started >= self.warmup_s
         newly: list[Narrative] = []
         best_heat, rank = 0.0, math.nan
         for k in kws:
@@ -85,11 +92,11 @@ class NarrativeRadar:
             if heat > best_heat:
                 best_heat, rank = heat, float(n)
             self.day_peaks[k] = max(self.day_peaks.get(k, 0), n)
-            if n >= self.min_launches and heat >= self.min_heat and ts - self.alerted.get(k, -1e18) > self.realert_s:
+            if warm and n >= self.min_launches and heat >= self.min_heat and ts - self.alerted.get(k, -1e18) > self.realert_s:
                 self.alerted[k] = ts
                 first_ts, first_mint = dq[0]
                 newly.append(Narrative(k, n, heat, first_mint, first_ts))
-        self.mints[mint] = (ts, kws, best_heat, rank)
+        self.mints[mint] = (ts, kws, best_heat if warm else math.nan, rank if warm else math.nan)
         self._n += 1
         if self._n % 2000 == 0:
             self.prune(ts)
@@ -109,6 +116,8 @@ class NarrativeRadar:
 
     # ------------------------------------------------------------ queries
     def hot(self, now: float, limit: int = 5) -> list[Narrative]:
+        if not self.warmed_up(now):
+            return []
         out = []
         for k in list(self.recent):
             n, heat = self._measure(k, now)
@@ -117,8 +126,14 @@ class NarrativeRadar:
                 out.append(Narrative(k, n, heat, first_mint, first_ts))
         return sorted(out, key=lambda x: (x.heat, x.launches), reverse=True)[:limit]
 
+    def warmed_up(self, now: float) -> bool:
+        return self.started is not None and now - self.started >= self.warmup_s
+
     def features(self, mint: str, name: str | None, symbol: str | None, now: float) -> dict[str, float]:
         """How hot this token's narrative is now / was at launch, and how early it was in the wave."""
+        if not self.warmed_up(now):
+            return {"narrative_heat_now": math.nan, "narrative_launches": math.nan,
+                    "narrative_heat_launch": math.nan, "narrative_rank": math.nan}
         rec = self.mints.get(mint)
         kws = rec[1] if rec else keywords(name, symbol)
         heat_now, launches = 0.0, 0

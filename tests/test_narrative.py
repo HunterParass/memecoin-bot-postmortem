@@ -59,7 +59,7 @@ def test_common_word_needs_a_real_spike():
 
 
 def test_unknown_mint_falls_back_to_name_and_prune_forgets():
-    r = NarrativeRadar()
+    r = NarrativeRadar(warmup_s=0)
     for i in range(6):
         r.on_launch(f"m{i}", "Moo Deng", "MOODENG", 1000 + i)
     f = r.features("other", "Moo Deng Classic", None, 1100)
@@ -76,6 +76,7 @@ def launch(mint, name, symbol, ts):
 async def test_engine_logs_hot_narratives_and_tags_tokens():
     eng, market, clock = make_engine()
     eng.cfg.scoring.narrative = 1.0
+    eng.narratives.warmup_s = 0
     now = clock.now()
     for i in range(6):
         await eng.on_pump_event(launch(f"W{i}", "Wojak Moon", "WOJAKM", now - 60 + i))
@@ -88,3 +89,17 @@ async def test_engine_logs_hot_narratives_and_tags_tokens():
     assert feats["narrative_rank"] == 6 and feats["narrative_heat_now"] > 4
     report = eng.daily_report("2026-09-23")
     assert "Hot narratives:" in report and "'wojak' (6 launches" in report
+
+
+def test_no_alerts_or_heat_during_warm_up():
+    r = NarrativeRadar(warmup_s=7200)
+    alerts = []
+    for i in range(8):                                  # a burst right after start-up
+        alerts += r.on_launch(f"c{i}", "Cat", "CAT", 1000 + i)
+    assert not alerts and not r.hot(1010)
+    assert math.isnan(r.features("c7", None, None, 1010)["narrative_heat_now"])
+    t = background(r, 1010, hours=2.1)                  # once it knows what's normal, bursts count again
+    alerts = []
+    for i in range(8):
+        alerts += r.on_launch(f"z{i}", "Zebra Moon", "ZMOON", t + i)
+    assert any(a.keyword == "zebra" for a in alerts)
