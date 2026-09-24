@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from .analysis.flow import CreatorRegistry, EarlyBuyerRegistry, TradeTape, compute_flow
+from .analysis.migration_curve import MigrationCurveRecorder
 from .analysis.narrative import NarrativeRadar
 from .analysis.outcomes import Obs, OutcomeTracker
 from .analysis.regime import RegimeDetector
@@ -151,6 +152,7 @@ class Engine:
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
         self.pool_feed = pool_feed  # GeckoTerminal: free trade tape for graduated tokens
+        self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
         self._tape_polled: dict[str, float] = {}
         nc = cfg.narrative
         self.narratives = NarrativeRadar(window_s=nc.window_minutes * 60, min_launches=nc.min_launches,
@@ -276,6 +278,8 @@ class Engine:
             held = self.portfolio.positions.get(ev.mint)
             if held is not None:
                 self._mark_graduated(held, ev.ts)
+            if self.migration_curves is not None:
+                self.migration_curves.on_migration(ev.mint, ev.ts)
             if self.reputation is not None:
                 self.reputation.record_graduation(ev.mint, ev.ts)
             if self.cfg.discovery.pumpportal_migrations:
@@ -485,6 +489,11 @@ class Engine:
             if self.outcomes is not None and feats is not None:
                 self.outcomes.record("signal", cand, snap, now, feats, decision)
         return best
+
+    async def record_migration_curves_once(self) -> int:
+        if self.migration_curves is None or self.offline_since is not None:
+            return 0
+        return await self.migration_curves.update(self.market, self.clock.now())
 
     async def refresh_pool_tapes_once(self) -> int:
         """Pull the latest trades of graduated tokens' pools (open positions first, then the
@@ -1061,6 +1070,7 @@ class Engine:
             asyncio.create_task(self._loop("review", self.maybe_run_review, 60.0)),
             asyncio.create_task(self._loop("network", self.check_network_once, 10.0)),
             asyncio.create_task(self._loop("pool_tapes", self.refresh_pool_tapes_once, self.cfg.crowd.loop_interval_s)),
+            asyncio.create_task(self._loop("migration_curves", self.record_migration_curves_once, 20.0)),
         ]
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))

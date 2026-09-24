@@ -11,6 +11,7 @@
   memebot report               performance stats from the trade journal
   memebot status               equity, today's PnL, halts and open positions
   memebot train                train rug/pump models on the bot's own labeled journal
+  memebot migration-curve      typical price path in the first 20 min after graduations (BOOST check)
   memebot import-redpump       train the launch graduation model on the RED-PUMP-2026 dataset
   memebot review               Claude reviews recent trading and proposes config changes
   memebot resume-strategy X    un-pause a strategy that was auto-paused for losing
@@ -521,6 +522,39 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_migration_curve(args: argparse.Namespace) -> int:
+    from .analysis.migration_curve import cheapest_minute, curve_summary
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path}; run the bot for a while first[/]")
+        return 1
+    store = Store(path)
+    points = curve_summary(store)
+    store.close()
+    if not points:
+        console.print("No graduations recorded yet. The bot records every graduation it sees while running.")
+        return 0
+    t = Table(title="Price after graduation, vs the first price seen (pump.fun BOOST buys during minutes 0-5)")
+    for col in ("minute", "tokens", "median", "25th pct", "75th pct", "above start"):
+        t.add_column(col, justify="right")
+    for p in points:
+        t.add_row(str(p.minute), str(p.tokens), f"{p.median_pct:+.1f}%", f"{p.p25_pct:+.1f}%",
+                  f"{p.p75_pct:+.1f}%", f"{p.share_up:.0%}")
+    console.print(t)
+    best = cheapest_minute(points)
+    wait = cfg.strategies.migration.min_minutes_after_migration
+    if best is None:
+        console.print("[dim]Not enough graduations yet (20+ per minute) to say when buying is cheapest.[/]")
+    else:
+        console.print(f"Cheapest typical minute to buy (minutes 3-15): [bold]{best.minute}[/] "
+                      f"(median {best.median_pct:+.1f}%, {best.tokens} tokens). The migration strategy waits "
+                      f"{wait:.0f} min (strategies.migration.min_minutes_after_migration).")
+    return 0
+
+
 def cmd_train(args: argparse.Namespace) -> int:
     from .ml.model import lift_note, load_observation_dataset, save_model, sklearn_available, train_classifier
     from .portfolio.store import Store
@@ -839,6 +873,10 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--front-run-walls", action="store_true", help="take profits just below crowd walls")
     bt.add_argument("--sol-price", type=float, default=117.0, help="SOL price in USD for costs and walls")
     bt.set_defaults(fn=cmd_backtest)
+
+    mc = sub.add_parser("migration-curve", help="what price does in the first 20 min after graduations")
+    mc.add_argument("--db", default=None)
+    mc.set_defaults(fn=cmd_migration_curve)
 
     tr = sub.add_parser("train", help="train the rug/pump models on the bot's own labeled journal")
     tr.add_argument("--label", choices=["rug", "pump", "all"], default="all")
