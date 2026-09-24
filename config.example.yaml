@@ -90,6 +90,9 @@ exits:
   max_hold_hours: 24
   emergency_liquidity_drop_pct: 50
   emergency_price_crash_pct: 45
+  check_interval_s: 2             # re-price open positions this often (price feed)
+  fast_price: true                # also read held tokens' price straight from the pool on-chain
+  fast_price_interval_s: 2        # 1 RPC call per interval while holding; keep >= 2 on Helius free
   front_run_walls: false          # sell just below crowd take-profit walls (2x/3x graduation mcap, $100k, $1M...)
   sell_into_boost_pct: 0          # curve positions: sell this % into pump.fun's 5-min post-graduation buyback
 

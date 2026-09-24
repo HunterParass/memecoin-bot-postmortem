@@ -256,6 +256,10 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
                     wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
                     metadata=metadata, net=NET)
+    if cfg.exits.fast_price:
+        from .data.pool_price import PoolPriceWatcher
+
+        engine.pool_prices = PoolPriceWatcher(rpc)
     if cfg.crowd.pool_trades:
         from .data.geckoterminal import GeckoTerminal
 
@@ -651,6 +655,11 @@ def cmd_report(args: argparse.Namespace) -> int:
     console.rule(f"Journal {path}")
     for line in rep.lines():
         console.print(line)
+    speed = store.sell_speed()
+    if speed:
+        n, med, p90 = speed
+        console.print(f"Sell speed (exit decision -> confirmed): median {med:.1f}s, 90% within {p90:.1f}s "
+                      f"over the last {n} sells")
     opens = store.open_positions()
     if opens:
         console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))

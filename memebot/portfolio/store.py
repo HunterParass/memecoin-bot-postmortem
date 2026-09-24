@@ -94,6 +94,10 @@ class Store:
         self.conn = sqlite3.connect(str(path))
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        try:  # added after the first release: how long each order took, decision -> fill
+            self.conn.execute("ALTER TABLE trades ADD COLUMN latency_ms REAL")
+        except sqlite3.OperationalError:
+            pass
         self.conn.commit()
 
     def close(self) -> None:
@@ -128,10 +132,12 @@ class Store:
         )
         self.conn.commit()
 
-    def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str) -> None:
+    def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str,
+              latency_ms: float | None = None) -> None:
         self.conn.execute(
             "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, price_usd,"
-            " fees_sol, signature, simulated, success, reason, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " fees_sol, signature, simulated, success, reason, error, latency_ms)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 ts,
                 pos_id,
@@ -148,6 +154,7 @@ class Store:
                 int(fill.success),
                 reason,
                 fill.error,
+                latency_ms,
             ),
         )
         self.conn.commit()
@@ -201,6 +208,15 @@ class Store:
     def last_equity_ts(self) -> float | None:
         row = self.conn.execute("SELECT MAX(ts) FROM equity").fetchone()
         return row[0] if row and row[0] is not None else None
+
+    def sell_speed(self, limit: int = 500) -> tuple[int, float, float] | None:
+        """(sells, median seconds, 90th percentile seconds) from exit decision to confirmed fill."""
+        rows = self.query("SELECT latency_ms FROM trades WHERE side='sell' AND success=1 AND latency_ms IS NOT NULL "
+                          "ORDER BY ts DESC LIMIT ?", (limit,))
+        xs = sorted(r["latency_ms"] / 1000 for r in rows)
+        if not xs:
+            return None
+        return len(xs), xs[len(xs) // 2], xs[min(len(xs) - 1, int(len(xs) * 0.9))]
 
     def kv_get(self, key: str) -> Any:
         row = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()

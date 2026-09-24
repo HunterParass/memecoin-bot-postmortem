@@ -217,6 +217,23 @@ back up, the bot's "started" email says how long it was down.
 If you're away and it stops, anyone can restart it by double-clicking `start-memebot.bat` (or
 restarting the PC, if autostart is installed). Open positions and all state are restored.
 
+### How fast does it sell?
+From the moment the price really moves to a confirmed sell, for a graduated token:
+
+| step | before | now |
+|---|---|---|
+| noticing the move | position check every 4 s, positions one after another, price from DexScreener (an indexer, a few seconds behind the chain) | pool reserves read straight from the chain every 2 s (1 s with a paid RPC); positions handled in parallel |
+| deciding | instant | instant |
+| selling | balance check + Jupiter quote + sign + Jupiter lands it: about 1.5–3 s | same |
+| **typical total** | **about 5–8 s** (10–15 s worst case) | **about 2.5–4.5 s** (about 6 s worst case) |
+
+`memebot report` shows the measured sell time (median and 90th percentile) once real sells have happened.
+
+What speed can't do: a rug that pulls the liquidity or dumps the dev's supply lands in **one block**
+(0.4 s). Nobody outside that block gets out at the old price, however fast. Speed saves you in the
+cascades that follow a dump (they take seconds to minutes); the protection against instant rugs is not
+buying them in the first place (the safety filters, the round-trip check and the linked-holder check).
+
 ### Getting the ML models going
 1. Paper trade for a week or two. Check `memebot status`, which shows how many tokens have been labeled.
 2. `memebot train`: once 300+ tokens are labeled, this trains the models and prints how good they are.

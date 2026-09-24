@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Awaitable, Callable
@@ -104,6 +105,7 @@ class Engine:
         metadata: MetadataFetcher | None = None,
         net: NetHealth | None = None,
         pool_feed: Any = None,
+        pool_prices: Any = None,
     ) -> None:
         self.cfg = cfg
         self.market = market
@@ -153,6 +155,9 @@ class Engine:
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
         self.pool_feed = pool_feed  # GeckoTerminal: free trade tape for graduated tokens
+        self.pool_prices = pool_prices  # on-chain pool reserves for held tokens (fast exits)
+        self._pos_locks: dict[str, asyncio.Lock] = {}
+        self._fast_price_at: dict[str, float] = {}
         self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
         self._tape_polled: dict[str, float] = {}
         nc = cfg.narrative
@@ -622,6 +627,7 @@ class Engine:
             reason=sig.reason, reference_price_usd=snap.price_usd, liquidity_usd=snap.liquidity_usd,
             market_cap_usd=snap.market_cap_usd, sol_price_usd=sol_price, token_age_hours=age_h,
         )
+        t0 = time.monotonic()
         try:
             fill = await self.executor.buy(req)
         except Exception as exc:
@@ -629,7 +635,8 @@ class Engine:
             self.stats.failed_orders += 1
             self.store.event("error", f"buy exception: {exc}", sig.mint, ts=now)
             return None
-        self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason)
+        self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
+                         latency_ms=(time.monotonic() - t0) * 1000)
         if not fill.success:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
@@ -671,12 +678,52 @@ class Engine:
             return
         now = self.clock.now()
         self.sol_price = await self.market.sol_price() or self.sol_price
+        # Positions priced on-chain moments ago are left to the fast loop: mixing a lagging
+        # indexer price with the live one would fake "crashes" between the two.
+        fresh = 3 * self.cfg.exits.fast_price_interval_s
+        positions = [p for p in positions if now - self._fast_price_at.get(p.mint, -1e18) > fresh]
+        if not positions:
+            return
         snaps = await self.market.snapshots([p.mint for p in positions], enrich=False)
-        for pos in positions:
+        # All positions in parallel: one slow sell must not delay another position's exit.
+        await asyncio.gather(*(self._manage_locked(p, snaps.get(p.mint), now) for p in positions))
+
+    async def _manage_locked(self, pos: Position, snap: MarketSnapshot | None, now: float) -> None:
+        lock = self._pos_locks.setdefault(pos.mint, asyncio.Lock())
+        if lock.locked():
+            return  # already being handled (e.g. a sell in flight); never queue a second decision
+        async with lock:
             try:
-                await self._manage_position(pos, snaps.get(pos.mint), now)
+                await self._manage_position(pos, snap, now)
             except Exception:
                 log.exception("position management failed for %s", pos.symbol)
+
+    async def fast_exits_once(self) -> int:
+        """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
+        if self.pool_prices is None or not self.cfg.exits.fast_price or self.offline_since is not None \
+                or not self.sol_price:
+            return 0
+        held = [p for p in self.portfolio.open_positions() if p.stage != Stage.CURVE and p.pair_address]
+        if not held:
+            return 0
+        try:
+            prices = await self.pool_prices.prices([(p.mint, p.pair_address) for p in held])
+        except Exception as exc:
+            log.debug("on-chain pool prices failed: %s", exc)
+            return 0
+        now = self.clock.now()
+        jobs = []
+        for p in held:
+            pp = prices.get(p.mint)
+            if pp is None:
+                continue
+            snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=pp.price_sol, price_usd=pp.price_sol * self.sol_price,
+                                  liquidity_usd=2 * pp.quote_sol * self.sol_price, sol_price_usd=self.sol_price,
+                                  pair_address=p.pair_address, sources=["onchain"])
+            self._fast_price_at[p.mint] = now
+            jobs.append(self._manage_locked(p, snap, now))
+        await asyncio.gather(*jobs)
+        return len(jobs)
 
     async def _manage_position(self, pos: Position, snap: MarketSnapshot | None, now: float) -> None:
         tape_snap = self._tape_snapshot(pos.mint, now) if pos.stage == Stage.CURVE else None
@@ -747,13 +794,15 @@ class Engine:
             sol_price_usd=(snap.sol_price_usd if snap and snap.sol_price_usd else self.sol_price),
             token_age_hours=snap.age_hours(now) if snap else None, decimals=pos.decimals,
         )
+        t0 = time.monotonic()
         try:
             fill = await self.executor.sell(req)
         except Exception as exc:
             log.exception("sell failed for %s", pos.symbol)
             self.store.event("error", f"sell exception: {exc}", pos.mint, ts=now)
             return False
-        self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason)
+        latency_ms = (time.monotonic() - t0) * 1000
+        self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason, latency_ms=latency_ms)
         if not fill.success:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
@@ -824,6 +873,9 @@ class Engine:
             await self.notifier.send("halt", msg)
         self.vault.on_close(pnl)
         self.tapes.pop(pos.mint, None)
+        self._fast_price_at.pop(pos.mint, None)
+        if self.pool_prices is not None:
+            self.pool_prices.forget(pos.mint)
 
     def reclaim_accounts(self, mints: list[str] | None) -> None:
         """Close empty token accounts in the background to get their ~0.002 SOL deposits back."""
@@ -1066,7 +1118,8 @@ class Engine:
         tasks = [
             asyncio.create_task(self._loop("discovery", self._poll_discovery, self.cfg.discovery.poll_interval_s)),
             asyncio.create_task(self._loop("evaluate", self.evaluate_once, max(2.0, self.cfg.discovery.reevaluate_every_s / 4))),
-            asyncio.create_task(self._loop("positions", self.manage_positions_once, 4.0)),
+            asyncio.create_task(self._loop("positions", self.manage_positions_once, self.cfg.exits.check_interval_s)),
+            asyncio.create_task(self._loop("fast_exits", self.fast_exits_once, self.cfg.exits.fast_price_interval_s)),
             asyncio.create_task(self._loop("regime", self.update_regime_once, self.cfg.regime.update_interval_s)),
             asyncio.create_task(self._loop("equity", self.record_equity_once, 60.0)),
             asyncio.create_task(self._loop("outcomes", self.update_outcomes_once, 60.0)),

@@ -202,6 +202,13 @@ class ExitConfig(BaseModel):
     emergency_liquidity_drop_pct: float = 50.0
     emergency_price_crash_pct: float = 45.0
     exit_on_creator_sell: bool = True
+    # --- exit speed ---
+    check_interval_s: float = 2.0     # how often open positions are re-priced from the price feed
+    # Read held tokens' price straight from the pool on-chain (no indexer delay) this often.
+    # Costs one RPC call per interval while you hold something (Helius free = 1M calls/month:
+    # 2 s is about 1.3M/month if you hold positions around the clock, so keep >= 2 s on the free tier).
+    fast_price: bool = True
+    fast_price_interval_s: float = 2.0
     # Holding a bonding-curve token when it graduates: sell this % of it during the BOOST window
     # (the protocol buys for 5 minutes after graduation). 0 = off.
     sell_into_boost_pct: float = 0.0
