@@ -118,6 +118,12 @@ class GeckoTerminal(HttpApi):
         d = await self.get(f"/networks/{network}/trending_pools", params={"page": page})
         return [parse_pool(p) for p in (d or {}).get("data") or []]
 
+    async def token_pools(self, mint: str, network: str = "solana") -> list[GtPool]:
+        """Every pool trading `mint` (for pump.fun tokens: the bonding curve and, once graduated,
+        the PumpSwap pool)."""
+        d = await self.get(f"/networks/{network}/tokens/{mint}/pools", allow_404=True)
+        return [parse_pool(p) for p in (d or {}).get("data") or []]
+
     async def pool_trades(self, pool: str, mint: str, sol_price_usd: float | None = None,
                           network: str = "solana") -> list[PumpTrade]:
         d = await self.get(f"/networks/{network}/pools/{pool}/trades", allow_404=True)
