@@ -8,7 +8,6 @@ from solders.keypair import Keypair
 from memebot.constants import SOL_MINT, TOKEN_PROGRAM
 from memebot.data.pool_price import PoolPrice, PoolPriceWatcher
 from memebot.data.solana_rpc import derive_ata
-from memebot.models import Fill, Side
 
 from .conftest import make_candidate
 from .test_engine import make_engine

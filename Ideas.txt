@@ -398,11 +398,30 @@ and graduation price curves (`memebot migration-curve`).
     counting holders is how you see through that.
     IMPORTANCE 8 | RISK LOW | COST RPC credits | EFFORT M | MY CALL: BUILD NEXT
 
+--------------------------------------------------------------------------------
+ J. FROM THE REAL-DATA CHECK (research/REAL_DATA_RESULTS.md)
+--------------------------------------------------------------------------------
+
+62. "Survivor" graduation strategy
+    In 41,470 real graduations, the 13% that never fell 22% in their first 20
+    minutes had a median +50% return and 35% doubled; the rest mostly died.
+    Buy only survivors, around minute 20. Unknown: how much of that gain was
+    already in the price by minute 20. Needs the candle backtest to confirm
+    (`memebot backtest --compare` once a survivor rule is added).
+    IMPORTANCE 8 | RISK MED | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+63. First-of-its-name bonus
+    Graduations that were the first with a trending keyword doubled 13.9% of the
+    time vs 7.8% for later copies (646 tokens). Give the first of a narrative a
+    small score bonus and later copies a small penalty, once our own data agrees.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER (after our data)
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.
    Trashed: 7, 8, 9.
-   Next best in my opinion: 56 (tune graduation timing, after a week of running),
+   Next best in my opinion: 62 (survivor graduation strategy), 56 (tune graduation
+   timing, after a week of running),
    52 (tax export, before going live), 46 (exit
    study, after ~2 weeks of paper), 13 (second-wave strategy), 57 (crowd-aware
    stops, backtest first)
