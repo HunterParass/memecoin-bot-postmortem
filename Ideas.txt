@@ -443,6 +443,8 @@ and graduation price curves (`memebot migration-curve`).
     version lost more than the fixed 22% stop (-0.67 to -0.91 SOL vs -0.48 at
     the 0.8 SOL bankroll's size); scaled targets were mixed. Re-check with
     `python research/candle_replay_study.py` when there's more data.
+    BOOST too (Sept 25): stop = 1x the coin's 1-minute volatility +1.9% a trade vs
+    +1.7% for the fixed -30%; 1.5-3x worse. See #77.
     IMPORTANCE 2 | RISK MED | COST free | EFFORT done | MY CALL: SKIP FOR NOW
 
 67. Buy only near the graduation price   [TESTED: FAILED ON UNBIASED DATA]
@@ -516,21 +518,164 @@ and graduation price curves (`memebot migration-curve`).
 
 76. Learn from the bot's own BOOST triggers   [COLLECTING]
     Every shadow trade stores what pump.fun showed at the trigger (age, replies,
-    livestream, socials, creator, ATH). After 2-3 weeks, \`memebot export-shadow\`
+    livestream, socials, creator, ATH). After 2-3 weeks, `memebot export-shadow`
     gives an unbiased dataset (every coin, not called ones) to test filters on.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: RUN IT, STUDY IN 2 WEEKS
 
+--------------------------------------------------------------------------------
+ K. AFTER THE POST-MORTEM: MAKING BOOST WORK (research/POSTMORTEM.md)
+--------------------------------------------------------------------------------
+
+77. Variable exits for BOOST coins (your idea: big wins on BOOST, quick ones elsewhere)   [TESTED: KEEP CURRENT]
+    BOOST coins already ride uncapped into the buyback. On the Jul-Sep history:
+      current (-30% stop, sell 3 min after graduation)   +1.7% a trade
+      take profit at +50% / +100% / +200%                -3.6% / 0.0% / +2.3%
+      half at +50% or +100%, rest at the BOOST exit      -1.0% / +0.8%
+      stop = 1x / 2x the coin's 1-minute volatility      +1.9% / -0.9%
+    BOOST wins ~30% of the time; the +90% winners pay for the -36% losers, so
+    trimming winners early is the one thing that clearly hurts. A +200% cap or a
+    1x-volatility stop are within noise of the current rules. Quick profits on the
+    other coins were tested too (research #8): every stop/target combination lost,
+    because their entries have no edge to protect.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE CURRENT EXITS
+
+78. Watch the BOOST buyer itself   [NEW]
+    The 17.6 SOL buyback is on-chain: the agent's buys show up in the pool's
+    trades. Following them live (PumpPortal token trades for the coin we hold)
+    tells how much of the budget is left and whether sellers are overwhelming it.
+    Sell when the agent has spent most of it, or early if big sells swamp it,
+    instead of at a fixed 180 s.
+    IMPORTANCE 6 | RISK LOW | COST ~free (metered trades, held coins only) | EFFORT M | MY CALL: BUILD LATER
+
+79. On-chain trigger scanner instead of polling pump.fun   [NEW]
+    The scanner polls pump.fun's "recently traded" list every 5 s. It can miss a
+    coin between polls, and pump.fun rate-limits shared IPs (VPNs). Watching the
+    curve accounts of coins past ~40% (Helius websocket, or PumpPortal trades)
+    fires the trigger on the exact trade and removes the rate-limit problem.
+    IMPORTANCE 7 | RISK LOW | COST free-$ | EFFORT M | MY CALL: BUILD NEXT IF THE VPN GETS RATE-LIMITED
+
+80. Graduation model trained on our own shadow trades   [NEW, NEEDS DATA]
+    Every extra 5% of triggers that end in a BOOST sale is worth ~6 points a trade.
+    Train on `memebot export-shadow` (unbiased: every coin the bot saw) plus the
+    curve-trade features (#81); buy only the top half. Needs ~500 closed shadow
+    trades, i.e. 1-3 weeks of running.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD WHEN THE DATA IS THERE
+
+81. Wallet-level features at the trigger   [IN PROGRESS]
+    research/boost_features_study.py: top holders, launch bundles, creator selling,
+    flippers, buyer count and recent flow on the curve at the moment of the buy,
+    for ~2,000 historical triggers. Chart features alone predicted nothing; this is
+    the richer data. pump.fun throttles the download, so it runs overnight.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: READ THE RESULTS FIRST
+
+82. BOOST on USDC-paired coins   [NEW]
+    pump.fun runs BOOST for USDC-quoted coins too (~$2,516 buyback). The scanner
+    only handles SOL curves. More triggers = more trades if the edge holds, but
+    needs the USDC curve math and a USDC->SOL route. Check how many graduate first.
+    IMPORTANCE 4 | RISK MED | COST free | EFFORT M | MY CALL: MAYBE
+
+83. "Graduation farmer" filter   [NEW]
+    BOOST made pushing a coin to graduation profitable for insiders: bundle the
+    last stretch, dump into the buyback. Skip triggers where a few wallets did most
+    of the late-curve buying, or whose creator's earlier coins graduated and dumped
+    at once. Uses the creator history (built) and #81's features.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: TEST ON SHADOW DATA, THEN BUILD
+
+84. Size BOOST trades by the recent shadow edge (fractional Kelly)   [NEW]
+    Instead of on/off, bet more when the last 24-72 h of shadow trades are clearly
+    positive, less near zero, nothing below. Smoother than the switch, but it also
+    bets bigger right before a bad stretch. Replay it on the history before building.
+    IMPORTANCE 5 | RISK MED | COST free | EFFORT S | MY CALL: MAYBE (TEST FIRST)
+
+85. Sell in thirds inside the BOOST window (120 / 180 / 240 s)   [NEW]
+    Evens out the exit price. The exit tests (sell at 240/270 s, half at graduation)
+    were all within noise, so this reduces swings rather than raising the average.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: SKIP UNLESS PAPER FILLS LOOK NOISY
+
+86. Direct pump.fun / PumpSwap swaps (no 0.5% router fee each side)   [NEW]
+    Build the curve-buy and pool-sell instructions ourselves instead of going
+    through PumpPortal and Jupiter: ~1 point a trade. A wrong instruction means a
+    failed or bad trade, so test with simulateTransaction first.
+    IMPORTANCE 6 | RISK MED | COST free | EFFORT L | MY CALL: BUILD LATER (ONLY FOR LIVE)
+
+87. Faster stop-loss sells on the curve   [NEW]
+    In the first paper run a coin gapped from -30% to -50% between price checks.
+    For live trading: higher priority fee plus a Jito tip on stop sells only. Paper
+    can't measure it; live logs (sell speed) can.
+    IMPORTANCE 5 | RISK LOW | COST ~0.0005 SOL per stop | EFFORT S | MY CALL: BUILD LATER (LIVE)
+
+88. Start watching coins at ~45% so the buy lands nearer 60%   [NEW]
+    Between polls the bot sometimes notices a coin at 70%+. In the research,
+    entries at 50-70% did about the same, so the gain is small.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE (COMES FREE WITH #79)
+
+89. BOOST section in the daily email   [NEW]
+    Switch ON/OFF and why, shadow results for 24 h and 7 days, trades taken vs
+    skipped (and why), by hour. So you can judge readiness without running commands.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+90. Live-trading readiness gate for BOOST   [NEW]
+    Refuse `mode: live` for BOOST until the journal has 200+ closed shadow trades
+    over 14+ days with a positive average, and paper trades within ~3 points of
+    their shadow twins. Stops us going live on one lucky evening.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+91. Paper vs shadow reconciliation   [NEW]
+    Compare every paper BOOST trade with its shadow twin (same coin, same
+    trigger). If paper is consistently worse (late fills, stops gapping), the
+    switch is too optimistic: add that gap as a haircut to the shadow results.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD AFTER ~50 PAPER TRADES
+
+92. Time of day for BOOST   [NEEDS DATA]
+    In the chart-feature study, entries between 00:00 and 07:00 UTC did best in both
+    periods (+0.5% / +16.9%) and 15:00-24:00 UTC worst (-10.0% / +4.8%). It was one
+    of ~15 features, so it could be luck. The shadow book records the hour; check
+    it there before filtering anything.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
+
+93. Mayhem Mode coins   [SKIP FOR NOW]
+    pump.fun's AI agent trades them randomly for 24 h, and BOOST normally doesn't
+    apply. The scanner already skips them (non-standard curve).
+    IMPORTANCE 2 | RISK MED | COST free | EFFORT M | MY CALL: SKIP
+
+94. Claim Cashback Coin rewards   [SKIP]
+    At most 0.3% a side, only on coins whose creator chose cashback, claimed by
+    hand in pump.fun's app.
+    IMPORTANCE 1 | RISK LOW | COST free | EFFORT M | MY CALL: SKIP
+
+95. Move the bot to a small cloud server (VPS)   [NEW]
+    $5-10 a month: no school filter, no VPN rate limits, runs 24/7 without your
+    PC, closer to the RPC. The home PC works but breaks on filters, sleep and VPN
+    hiccups. Keys on a server need care (a separate trading wallet, only the
+    bankroll on it).
+    IMPORTANCE 6 | RISK LOW | COST $5-10/mo | EFFORT S | MY CALL: BUILD BEFORE GOING LIVE
+
+96. Are BOOST winners bigger on unselected coins?   [NEEDS DATA]
+    In the first forward read, BOOST sales on all coins averaged ~+148% (10 trades)
+    vs ~+90% on the call channel's coins. If that holds, the history understates
+    the edge. A week of shadow trades answers it.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN A WEEK
+
+97. Buy right at graduation, sell into the BOOST   [TESTED: FAILED]
+    -5% to -7% a trade on 2,344 graduations: bots buying in the graduation block
+    take the pop (research/DEEP_RESEARCH.md #13).
+    IMPORTANCE - | MY CALL: TRASH
+
+98. Day-ahead "good BOOST day" predictor   [TESTED: FAILED]
+    SOL trend, activity, recent graduation share: nothing held up when measured
+    trade by trade (research/DEEP_RESEARCH.md #14). The shadow switch stays.
+    IMPORTANCE - | MY CALL: TRASH
+
 ================================================================================
- MY TOP LIST
-   Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.
-   Trashed: 7, 8, 9, 62, 65 and 67 (failed the candle replay).
-   Reality check (research/REAL_DATA_RESULTS.md, "Correction"): on 2,408 unbiased
-   graduations no candle-based entry made money after costs. The live filters
-   (safety, holders, creator history, ML) are the untested part; paper trading
-   measures them.
-   Next best in my opinion: 68 (collect every graduation daily), 56 (tune graduation
-   timing, after a week of running),
-   52 (tax export, before going live), 46 (exit
-   study, after ~2 weeks of paper), 13 (second-wave strategy), 57 (crowd-aware
-   stops, backtest first)
+ MY TOP LIST (updated Sept 25, after the post-mortem)
+   Where we are: migration and momentum are off (they lose 7% a trade after fees,
+   research/POSTMORTEM.md). BOOST is on in paper with the shadow switch. The one
+   open question is whether BOOST holds up on every coin, not just called ones:
+   forward read +23% a trade on 31 trades, history +1.7% always on / ~+5% switched.
+   Build next: 89 (BOOST in the daily email), 90 (live readiness gate), 79 (if the
+     VPN gets rate-limited).
+   After 2-3 weeks of shadow data: 80 + 81 + 83 (pick better triggers), 91
+     (paper vs shadow), 92 and 96 (hour, winner size).
+   Before any real money: 95 (VPS), 86 and 87 (cheaper, faster execution).
+   Trashed: 7, 8, 9, 62, 65, 67, 70, 97, 98, and every exit tweak in 66/77.
 ================================================================================
