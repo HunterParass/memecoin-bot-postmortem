@@ -905,17 +905,23 @@ def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
     cfg = load_config(args.config)
     store = Store(cfg.storage.db_path)
     rs = store.kv_get("risk_state") or {}
-    was_on, why = bool(rs.get("kill_switch")), rs.get("kill_reason")
-    rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0})
+    cleared = []
+    if rs.get("kill_switch"):
+        cleared.append(f"kill switch ({rs.get('kill_reason')})")
+    if rs.get("halted_until_day"):
+        cleared.append(f"daily loss limit (was paused until {rs['halted_until_day']} UTC)")
+    rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0, "halted_until_day": None})
     store.kv_set("risk_state", rs)
     store.kv_set("kill_switch_reset_at", _time.time())  # a running bot picks this up within a minute
-    store.event("kill_switch_reset", "manually reset")
-    if was_on:
-        console.print(f"[green]Kill switch reset[/] (it was on: {why}). If the bot is running it picks this up "
-                      "within a minute; otherwise it starts clean. The drawdown is measured from now.")
+    store.event("kill_switch_reset", "manually reset: " + (", ".join(cleared) or "nothing was on"))
+    if cleared:
+        console.print("[green]Cleared:[/] " + "; ".join(cleared) + ". Drawdown and today's loss are measured "
+                      "from now. A running bot picks this up within a minute.")
     else:
-        console.print("The kill switch was already off: nothing to reset. `memebot status` shows what is "
-                      "pausing trades, if anything.")
+        console.print("Nothing was paused (no kill switch, no daily loss limit). `memebot status` shows the "
+                      "current state.")
+    if store.kv_get("manual_pause"):
+        console.print("[yellow]New trades are also paused by hand (Telegram /pause): send /resume to undo.[/]")
     return 0
 
 
@@ -1025,7 +1031,9 @@ def main(argv: list[str] | None = None) -> int:
     rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
     rs.add_argument("strategy")
     rs.set_defaults(fn=cmd_resume_strategy)
-    sub.add_parser("reset-kill-switch", help="re-enable trading after a kill switch").set_defaults(fn=cmd_reset_kill_switch)
+    sub.add_parser("reset-kill-switch", help="clear the kill switch and the daily loss limit pause"
+                   ).set_defaults(fn=cmd_reset_kill_switch)
+    sub.add_parser("resume-trading", help="same as reset-kill-switch").set_defaults(fn=cmd_reset_kill_switch)
 
     args = p.parse_args(argv)
     return args.fn(args)

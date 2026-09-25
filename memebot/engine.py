@@ -1259,15 +1259,14 @@ class Engine:
         st = self.regime.update(chg, self.clock.now())
         log.debug("regime %s x%.2f", st.label, st.multiplier)
 
-    def _pick_up_manual_reset(self) -> None:
+    def _pick_up_manual_reset(self, equity: float) -> None:
         """`memebot reset-kill-switch` run while the bot is running: apply it here, or the bot's own
-        state (saved every minute) would write the kill switch straight back."""
+        state (saved every minute) would write the pauses straight back."""
         requested = float(self.store.kv_get("kill_switch_reset_at") or 0.0)
         if requested > self._kill_reset_seen:
             self._kill_reset_seen = requested
-            if self.risk.state.kill_switch:
-                log.warning("kill switch reset by hand; the drawdown is measured from here")
-            self.risk.reset_kill_switch()
+            log.warning("automatic pauses cleared by hand; drawdown and today's loss are measured from here")
+            self.risk.resume(equity)
 
     async def record_equity_once(self) -> float:
         now = self.clock.now()
@@ -1289,7 +1288,7 @@ class Engine:
                 self.reputation.prune(now, self.cfg.reputation.prune_days)
         if self.outcomes is not None:
             self.outcomes.flush(now)
-        self._pick_up_manual_reset()
+        self._pick_up_manual_reset(equity)
         for msg in self.risk.update_equity(equity, now):
             log.warning(msg)
             self.store.event("halt", msg, ts=now)

@@ -89,6 +89,16 @@ class RiskManager:
         self.state.kill_reason = None
         self.state.peak_equity = 0.0
 
+    def resume(self, equity: float) -> None:
+        """A human cleared every automatic pause: kill switch, daily loss limit, loss-streak cooldown.
+        Drawdown and today's loss count from the current equity."""
+        s = self.state
+        self.reset_kill_switch()
+        s.halted_until_day = None
+        s.cooldown_until = 0.0
+        s.consecutive_losses = 0
+        s.day_start_equity = equity
+
     # ---- trade outcomes -----------------------------------------------------
     def on_position_closed(self, mint: str, pnl_sol: float, now: float, emergency: bool = False,
                            count_streak: bool = True) -> list[str]:

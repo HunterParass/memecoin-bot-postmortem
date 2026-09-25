@@ -411,9 +411,28 @@ async def test_a_kill_switch_reset_reaches_a_running_bot():
     eng = boost_engine([5.0] * 20)
     eng.restore_state()
     eng.risk.state.kill_switch, eng.risk.state.kill_reason = True, "drawdown 31% from peak"
+    eng.risk.state.halted_until_day = "2099-01-01"
+    eng.risk.state.day_start_equity = 20.0                             # today's loss would re-trip the limit
     await eng.record_equity_once()
     assert eng.risk.state.kill_switch                                  # nothing asked for a reset yet
     eng.store.kv_set("kill_switch_reset_at", _time.time())             # what `memebot reset-kill-switch` writes
     await eng.record_equity_once()
-    assert not eng.risk.state.kill_switch
+    assert not eng.risk.state.kill_switch and eng.risk.state.halted_until_day is None
+    assert eng.risk.can_trade(eng.clock.now())[0]
     assert eng.store.kv_get("risk_state")["kill_switch"] is False      # and the bot saves the reset, not the old state
+
+
+def test_reset_command_clears_the_daily_limit_and_says_what_it_cleared(tmp_path, capsys):
+    import yaml
+
+    from memebot.cli import main
+
+    db = tmp_path / "j.db"
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text(yaml.safe_dump({"storage": {"db_path": str(db)}}))
+    Store(str(db)).kv_set("risk_state", {"kill_switch": False, "halted_until_day": "2099-01-01"})
+    assert main(["--config", str(cfg), "reset-kill-switch"]) == 0
+    assert "daily loss limit" in capsys.readouterr().out
+    assert Store(str(db)).kv_get("risk_state")["halted_until_day"] is None
+    assert main(["--config", str(cfg), "resume-trading"]) == 0
+    assert "Nothing was paused" in capsys.readouterr().out
