@@ -94,9 +94,11 @@ async def fetch_token(client, mint: str, call_ts: float, hours: float, out: Path
             break
         if page_no == MAX_PAGES - 1:
             truncated = True
-    trades = sorted((t for t in trades if t[0] >= created - 60), key=lambda x: x[0])
+    # the API returns trades newest first in chain order: reverse (not sort) to keep same-second order
+    trades = [t for t in trades[::-1] if t[0] >= created - 60]
     (out / f"{mint}.json").write_text(json.dumps({"mint": mint, "created": created, "call_ts": call_ts, "end": end,
-                                                   "truncated": truncated, "closes": closes, "trades": trades}))
+                                                   "truncated": truncated, "chain_order": True, "closes": closes,
+                                                   "trades": trades}))
     return "ok"
 
 
@@ -132,7 +134,17 @@ async def download(calls_path: str, out: Path, n: int, hours: float, concurrency
 
 # ------------------------------------------------------------------ analysis
 def load(folder: Path) -> list[dict]:
-    return [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
+    out = []
+    for p in sorted(folder.glob("*.json")):
+        tok = json.loads(p.read_text())
+        if not tok.get("chain_order"):
+            # older files were sorted by second with same-second trades newest first: flip each second
+            groups: dict[float, list] = {}
+            for t in tok["trades"]:
+                groups.setdefault(t[0], []).append(t)
+            tok["trades"] = [t for ts in sorted(groups) for t in groups[ts][::-1]]
+        out.append(tok)
+    return out
 
 
 def price_at(tok: dict, ts: float) -> float | None:
