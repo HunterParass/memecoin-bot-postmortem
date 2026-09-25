@@ -49,7 +49,8 @@ class PaperExecutor:
             await self.clock.sleep(self.paper.latency_ms / 1000.0)
 
     def _fee_pct(self, req: OrderRequest, market_cap: float | None) -> float:
-        return venue_fee_pct(req.stage, market_cap) + self.costs.aggregator_fee_pct(req.stage, req.token_age_hours)
+        return (venue_fee_pct(req.stage, market_cap, req.dex_id, req.sol_price_usd)
+                + self.costs.aggregator_fee_pct(req.stage, req.token_age_hours))
 
     def _slip_pct(self, urgent: bool) -> float:
         base = self.paper.extra_slippage_bps / 100.0

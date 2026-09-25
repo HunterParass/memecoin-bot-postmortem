@@ -134,7 +134,7 @@ class SideCosts:
         amm_impact = price_impact_pct(size_sol, pool_liq, sol_price_usd)
         grad_mcap_usd = PUMP_GRADUATION_MCAP_SOL * sol_price_usd
         curve_side = venue_fee_pct(Stage.CURVE, None) + costs.aggregator_fee_pct(Stage.CURVE, 0.0) + 2.0
-        amm_side = (venue_fee_pct(Stage.MIGRATED, grad_mcap_usd, "pumpswap")
+        amm_side = (venue_fee_pct(Stage.MIGRATED, grad_mcap_usd, "pumpswap", sol_price_usd)
                     + costs.aggregator_fee_pct(Stage.MIGRATED, 0.0) + 1.0 + amm_impact)
         fixed = (costs.fixed_cost_sol(Stage.CURVE, buy_priority_fee_sol) + costs.fixed_cost_sol(Stage.MIGRATED)
                  + costs.account_cost_sol()) / max(size_sol, 1e-6) * 100

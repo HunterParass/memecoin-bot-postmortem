@@ -676,7 +676,7 @@ class Engine:
             mint=sig.mint, side=Side.BUY, stage=sig.stage, sol_amount=size, slippage_bps=slippage,
             reason=sig.reason, reference_price_usd=snap.price_usd, liquidity_usd=snap.liquidity_usd,
             market_cap_usd=snap.market_cap_usd, sol_price_usd=sol_price, token_age_hours=age_h,
-            priority_fee_sol=buy_fee,
+            priority_fee_sol=buy_fee, dex_id=snap.dex_id,
         )
         t0 = time.monotonic()
         try:
@@ -907,7 +907,8 @@ class Engine:
                 continue
             snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=pp.price_sol, price_usd=pp.price_sol * self.sol_price,
                                   liquidity_usd=2 * pp.quote_sol * self.sol_price, sol_price_usd=self.sol_price,
-                                  pair_address=p.pair_address, sources=["onchain"])
+                                  pair_address=p.pair_address, dex_id="pumpswap",  # only PumpSwap-style pools verify
+                                  sources=["onchain"])
             self._fast_price_at[p.mint] = now
             jobs.append(self._manage_locked(p, snap, now))
         await asyncio.gather(*jobs)
@@ -1013,6 +1014,8 @@ class Engine:
             market_cap_usd=snap.market_cap_usd if snap else None,
             sol_price_usd=(snap.sol_price_usd if snap and snap.sol_price_usd else self.sol_price),
             token_age_hours=snap.age_hours(now) if snap else None, decimals=pos.decimals,
+            # a graduated pump.fun coin trades on PumpSwap even when the price came from the chain
+            dex_id=(snap.dex_id if snap and snap.dex_id else ("pumpswap" if pos.migrated_at is not None else None)),
         )
         t0 = time.monotonic()
         try:

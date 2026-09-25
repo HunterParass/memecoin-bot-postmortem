@@ -15,19 +15,27 @@ from ..constants import JUPITER_FEE_DEFAULT_BPS, JUPITER_FEE_NEW_TOKEN_BPS, TOKE
 from ..models import Stage
 
 
-def venue_fee_pct(stage: Stage, market_cap_usd: float | None, dex_id: str | None = None) -> float:
-    """Approximate per-side venue fee in percent (pump.fun dynamic fees since Sept 2025)."""
+# PumpSwap canonical pools, SOL pairs: (market cap in SOL up to, total fee % per side: creator + protocol
+# + LP). From pump.fun/docs/fees (Sept 2026). The bonding curve is 1.25% (0.30 creator + 0.95 protocol).
+PUMPSWAP_FEE_TIERS_SOL = (
+    (420, 1.25), (1470, 1.20), (2460, 1.15), (3440, 1.10), (4420, 1.05), (9820, 1.00), (14740, 0.95),
+    (19650, 0.90), (24560, 0.85), (29470, 0.80), (34380, 0.75), (39300, 0.70), (44210, 0.65), (49120, 0.60),
+    (54030, 0.55), (58940, 0.525), (63860, 0.50), (68770, 0.475), (73681, 0.45), (78590, 0.425),
+    (83500, 0.40), (88400, 0.375), (93330, 0.35), (98240, 0.325),
+)
+
+
+def venue_fee_pct(stage: Stage, market_cap_usd: float | None, dex_id: str | None = None,
+                  sol_price_usd: float | None = None) -> float:
+    """Per-side venue fee in percent (pump.fun's market-cap tiers)."""
     if stage == Stage.CURVE:
         return 1.25
     dex = (dex_id or "").lower()
     if dex in ("pumpswap", "pumpfun", "pump-amm", "pumpamm"):
-        mc = market_cap_usd or 0
-        if mc < 300_000:
-            return 1.25
-        if mc < 2_000_000:
-            return 0.9
-        if mc < 20_000_000:
-            return 0.55
+        mc_sol = (market_cap_usd or 0) / (sol_price_usd or 150.0)
+        for up_to, fee in PUMPSWAP_FEE_TIERS_SOL:
+            if mc_sol < up_to:
+                return fee
         return 0.30
     return 0.25  # Raydium / Meteora / Orca typical
 
@@ -90,7 +98,7 @@ class CostModel:
         buy_priority_fee_sol: float | None = None,
     ) -> CostBreakdown:
         size_sol = max(size_sol, 1e-6)
-        venue = 2 * venue_fee_pct(stage, market_cap_usd, dex_id)
+        venue = 2 * venue_fee_pct(stage, market_cap_usd, dex_id, sol_price_usd)
         agg = 2 * self.aggregator_fee_pct(stage, token_age_hours)
         fixed = (self.fixed_cost_sol(stage, buy_priority_fee_sol) + self.fixed_cost_sol(stage)
                  + self.account_cost_sol()) / size_sol * 100.0

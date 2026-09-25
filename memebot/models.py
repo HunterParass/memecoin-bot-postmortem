@@ -158,6 +158,7 @@ class OrderRequest:
     token_age_hours: float | None = None
     decimals: int = 6
     priority_fee_sol: float | None = None  # PumpPortal priority fee for this order (None = execution default)
+    dex_id: str | None = None              # where the token trades (venue fee tier)
 
 
 @dataclass

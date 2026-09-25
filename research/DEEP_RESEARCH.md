@@ -21,6 +21,9 @@ The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a 
 | 10 | Narratives (AI, animals, politics, hype)? | No theme stands out |
 | 11 | Buy late on the bonding curve and sell into pump.fun's BOOST buyback? | **The one lead: +9% a trade in Sept, but −5% in the month before** |
 | 12 | Does rising pump.fun activity (fees, DefiLlama) predict better trades? | No: the period matters, not the fee trend |
+| 13 | Buy right after graduation and sell into the BOOST? | **No: −5% to −7% a trade**; same-block bots take the pop |
+| 14 | Can something known a day ahead tell good BOOST days from bad? | No robust signal (SOL trend, activity, recent graduation share) |
+| 15 | Are our fee assumptions right? | Yes, within ~0.1 point a side (pump.fun's published tiers) |
 
 ## 1. Trench / safety signals from the bonding-curve trades
 
@@ -171,6 +174,44 @@ over 30-day average, using only the previous day's data) didn't separate good tr
 
 The later period is better in every row regardless of the fee trend. Whatever changed in late August
 isn't captured by this simple switch, so it isn't a usable filter yet.
+
+## 13. Buy right after graduation, sell into BOOST
+
+If the BOOST lifts the price, why not buy the moment a coin graduates? On 2,344 graduations, buying at
+the first full minute after graduation (0.98x the graduation price on average) and selling 2, 3 or 4
+minutes after it was flat before costs in every period (−0.6% to +1.9%), so **−5% to −7% a trade after
+fees**. Bots that buy in the graduation block already capture the pop. The BOOST trade's profit comes
+from holding through graduation: the last 40% of the curve plus the pop, which is only available to
+coins bought *before* they graduate.
+
+## 14. Knowing good BOOST days in advance
+
+The BOOST trade lost 5% a trade in its first month and made 9% after. Candidates measured before
+each day (no look-ahead): SOL's 7-day trend, the call channel's activity, the number of BOOST triggers
+the day before, and the share of recent triggers that graduated. Split at the median, some looked good
+in both periods: a low recent graduation share was +1.1% vs −11.0% and +10.8% vs −2.5%. Measured
+trade by trade with 24–120 hour windows, the buckets jumped around and flipped direction between
+windows. **No usable day-ahead signal.** The shadow switch (the bot's own recent results) remains the
+on/off rule.
+
+## 15. Fees, Cashback Coins, Mayhem Mode (pump.fun docs and news)
+
+- [Fees](https://pump.fun/docs/fees): bonding curve 1.25% a side (0.30% creator + 0.95% protocol);
+  PumpSwap 1.25% up to 420 SOL market cap, then 1.20% to 1,470 SOL, falling in 24 tiers to 0.30% above
+  98,240 SOL. The bot's cost model now uses this exact table. The old approximation was within
+  ~0.1 point a side, so no earlier result changes. Also fixed: paper-mode sells of graduated
+  coins had been charged 0.25% instead of the PumpSwap tier, flattering paper results by ~1 point
+  a trade.
+- [Cashback Coins](https://www.dextools.io/news/pump-fun-cashback-coins-solana-memecoin) (Feb 2026):
+  a creator can send the 0.3% creator share to traders instead, claimable in pump.fun's app. At most
+  0.6 points a round trip, on some coins, and not automatic for a bot. Not pursued.
+- [Mayhem Mode](https://pump.fun/docs/mayhem-mode): pump.fun's AI agent gets an extra 1B tokens and
+  trades them randomly for 24 hours. These coins use a different curve, and BOOST normally doesn't
+  apply to them ([KuCoin](https://www.kucoin.com/blog/pump-fun-boost-mode-explained)). The scanner
+  already skips non-standard curves.
+- BOOST raised pump.fun's graduation rate from ~0.8% of launches in June to 4.7–6.7% in late July
+  ([The Block](https://www.theblock.co/post/409815/pump-fun-token-graduation-rate-jumps-boost-changes-launch-incentives)):
+  other traders buy late on the curve for the same reason we do.
 
 ## Bottom line
 

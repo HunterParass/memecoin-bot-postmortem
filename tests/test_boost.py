@@ -436,3 +436,21 @@ def test_reset_command_clears_the_daily_limit_and_says_what_it_cleared(tmp_path,
     assert Store(str(db)).kv_get("risk_state")["halted_until_day"] is None
     assert main(["--config", str(cfg), "resume-trading"]) == 0
     assert "Nothing was paused" in capsys.readouterr().out
+
+
+async def test_paper_sells_of_graduated_coins_pay_the_pumpswap_fee():
+    from memebot.models import OrderRequest, Side
+    from memebot.risk.costs import venue_fee_pct
+
+    ex = PaperExecutor(Config().paper, Config().execution, sleep_for_latency=False)
+    ex.rng.random = lambda: 0.99                                             # no simulated failure
+    ex._slip_pct = lambda urgent: 0.0
+    req = OrderRequest(mint="M", side=Side.SELL, stage=Stage.MIGRATED, token_amount=1e6, reference_price_usd=1e-5,
+                       sol_price_usd=150.0, market_cap_usd=450 * 150.0, liquidity_usd=1e9, token_age_hours=0.1,
+                       dex_id="pumpswap")
+    fill = await ex.sell(req)
+    gross = 1e6 * 1e-5 / 150.0
+    assert fill.fees_sol >= gross * (1.20 + 0.5) / 100                       # PumpSwap tier + Jupiter, not 0.25%
+    assert venue_fee_pct(Stage.MIGRATED, 400 * 150.0, "pumpswap", 150.0) == 1.25
+    assert venue_fee_pct(Stage.MIGRATED, 1000 * 150.0, "pumpswap", 150.0) == 1.20
+    assert venue_fee_pct(Stage.MIGRATED, 200_000 * 150.0, "pumpswap", 150.0) == 0.30
