@@ -15,8 +15,17 @@ Every strategy runs only after the hard safety filters have passed.
 
 from __future__ import annotations
 
-from ..models import Stage, Signal
+from ..constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+from ..models import MarketSnapshot, Signal, Stage
 from .base import EvalContext, Strategy
+
+
+def mcap_vs_graduation(s: MarketSnapshot) -> float | None:
+    """Market cap as a multiple of pump.fun's graduation market cap (1.0 = where the pool opened)."""
+    if not s.sol_price_usd:
+        return None
+    mcap = s.market_cap_usd or (s.price_usd * PUMP_TOTAL_SUPPLY_TOKENS if s.price_usd else None)
+    return mcap / (PUMP_GRADUATION_MCAP_SOL * s.sol_price_usd) if mcap else None
 
 
 class MigrationStrategy(Strategy):
@@ -43,6 +52,9 @@ class MigrationStrategy(Strategy):
         if cfg.max_drop_from_first_pct and ctx.first_price_usd and ctx.min_price_usd:
             if (1 - ctx.min_price_usd / ctx.first_price_usd) * 100 > cfg.max_drop_from_first_pct:
                 return None  # collapsed early after graduation: almost never recovers
+        vs_grad = mcap_vs_graduation(s)
+        if cfg.max_mcap_vs_graduation and (vs_grad is None or vs_grad > cfg.max_mcap_vs_graduation):
+            return None  # already ran well above where the pool opened
         # Buyers must be stepping back in: short-term price turning up with more buys than sells.
         if (s.price_change_5m or 0) <= 0:
             return None
@@ -50,7 +62,8 @@ class MigrationStrategy(Strategy):
             return None
         if ctx.score.total < cfg.min_score:
             return None
-        return self.make_signal(ctx, f"post-migration recovery {mins:.0f}m after graduation")
+        where = f", {vs_grad:.1f}x graduation market cap" if vs_grad else ""
+        return self.make_signal(ctx, f"post-migration recovery {mins:.0f}m after graduation{where}")
 
 
 class MomentumStrategy(Strategy):

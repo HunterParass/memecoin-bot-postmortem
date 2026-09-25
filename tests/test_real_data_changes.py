@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from memebot.analysis.scoring import score_token
 from memebot.config import Config
 from memebot.models import Stage
@@ -75,3 +77,22 @@ def test_study_script_runs_on_dataset_shaped_files(tmp_path, monkeypatch, capsys
 def test_only_the_migration_strategy_is_on_by_default():
     st = Config().strategies
     assert st.migration.enabled and not st.momentum.enabled and not st.curve.enabled and not st.copytrade.enabled
+
+
+def test_migration_can_skip_tokens_far_above_the_graduation_market_cap():
+    from memebot.constants import PUMP_GRADUATION_MCAP_SOL
+    from memebot.strategy.strategies import mcap_vs_graduation
+
+    strat = MigrationStrategy(Config().strategies.migration)
+    strat.cfg.max_drawdown_from_peak_pct = 99
+    ctx = migration_ctx(1.0, 0.9, 1.0)
+    grad_usd = PUMP_GRADUATION_MCAP_SOL * ctx.snap.sol_price_usd
+    ctx.snap.market_cap_usd = 3 * grad_usd
+    assert mcap_vs_graduation(ctx.snap) == pytest.approx(3.0)
+    strat.cfg.max_mcap_vs_graduation = 0
+    assert strat.evaluate(ctx) is not None                          # off: anything goes
+    strat.cfg.max_mcap_vs_graduation = 1.5
+    assert strat.evaluate(ctx) is None                              # 3x graduation: skip
+    ctx.snap.market_cap_usd = 1.2 * grad_usd
+    sig = strat.evaluate(ctx)
+    assert sig is not None and "1.2x graduation market cap" in sig.reason

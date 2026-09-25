@@ -77,7 +77,8 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--rps", type=float, default=0.25)
     p.add_argument("--min-peak-mcap", type=float, default=0.0,
-                   help="only tokens whose peak market cap reached this (USD); ~55000 = likely graduated")
+                   help="only tokens whose peak market cap reached this (USD). Biases any backtest toward "
+                        "tokens that went up: prefer fetch_pump_graduations.py --calls, which keeps every graduation")
     p.add_argument("--graduated-only", action="store_true", help="skip bonding-curve candles")
     a = p.parse_args()
     calls = [json.loads(x) for x in a.calls.read_text().splitlines() if x.strip()]

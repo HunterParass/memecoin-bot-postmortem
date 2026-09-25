@@ -426,7 +426,9 @@ and graduation price curves (`memebot migration-curve`).
     these tokens is now off.) Next: download ~1,000 more graduations to get 150+
     of these trades, then give them a bigger position or a strategy of their own
     if the edge holds. The crowd panic-sells the flush; we buy the reclaim.
-    IMPORTANCE 7 | RISK MED | COST free | EFFORT S | MY CALL: COLLECT MORE DATA, THEN BUILD
+    UPDATE (unbiased replay, 2,408 graduations): +1.0% a trade over 155 trades,
+    +4.3% on one half and -2.8% on the other. Roughly break-even, not an edge.
+    IMPORTANCE 4 | RISK MED | COST free | EFFORT S | MY CALL: WATCH IN PAPER DATA, DON'T BUILD YET
 
 65. The viral "86% win rate" MACD strategy   [TESTED: FAILED]
     MACD crosses up below zero, price above the 200 average, 1.5:1 target. On 462
@@ -443,11 +445,30 @@ and graduation price curves (`memebot migration-curve`).
     `python research/candle_replay_study.py` when there's more data.
     IMPORTANCE 2 | RISK MED | COST free | EFFORT done | MY CALL: SKIP FOR NOW
 
+67. Buy only near the graduation price   [TESTED: FAILED ON UNBIASED DATA]
+    Only enter while the market cap is at most ~1.5x pump.fun's graduation market
+    cap (411 SOL). +11% a trade on the biased 462-pool sample, but -4.1% on the
+    2,408 unbiased graduations (-8.5% on the 863 not in the first sample). Kept
+    as an off-by-default switch (`max_mcap_vs_graduation`) and an ML feature.
+    IMPORTANCE 2 | RISK MED | COST free | EFFORT done | MY CALL: OFF
+
+68. Collect every graduation, every day (pump.fun's own API)
+    pump.fun's list only reaches back ~1 day of graduations, so an unbiased
+    history has to be collected as it happens. `python research/fetch_pump_graduations.py
+    --out data/pump --n 1000` once a day (a scheduled task on the PC, or the
+    bot's own migration-curve recorder) builds it for free. This is the data that
+    would show whether any entry rule really works.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.
-   Trashed: 7, 8, 9, 62 and 65 (failed the candle replay).
-   Next best in my opinion: 64 (flush-and-reclaim, after more data), 56 (tune graduation
+   Trashed: 7, 8, 9, 62, 65 and 67 (failed the candle replay).
+   Reality check (research/REAL_DATA_RESULTS.md, "Correction"): on 2,408 unbiased
+   graduations no candle-based entry made money after costs. The live filters
+   (safety, holders, creator history, ML) are the untested part; paper trading
+   measures them.
+   Next best in my opinion: 68 (collect every graduation daily), 56 (tune graduation
    timing, after a week of running),
    52 (tax export, before going live), 46 (exit
    study, after ~2 weeks of paper), 13 (second-wave strategy), 57 (crowd-aware

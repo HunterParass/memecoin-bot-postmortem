@@ -128,6 +128,9 @@ class MigrationStrategyConfig(StrategyToggle):
     # then recovered enough to pass this strategy's other checks were its BEST trades in the
     # 462-pool candle replay (avg +11% vs -6%), so the filter cut winners (research/REAL_DATA_RESULTS.md).
     max_drop_from_first_pct: float = 0.0
+    # Only buy while the market cap is at most this multiple of the graduation market cap (~411 SOL).
+    # Tokens that already ran far above it had less room left in the candle replay. 0 = off.
+    max_mcap_vs_graduation: float = 0.0
     expected_move_pct: float = 50.0
 
 

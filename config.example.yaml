@@ -54,6 +54,7 @@ strategies:
     max_minutes_after_migration: 90
     min_liquidity_usd: 20000
     max_drop_from_first_pct: 0    # 0 = off: in the candle replay, recovered 60%+ dips were the best trades
+    max_mcap_vs_graduation: 0     # e.g. 1.5 = only buy under 1.5x the graduation market cap. 0 = off (no edge on unbiased data)
     expected_move_pct: 50
   momentum:                       # established tokens trending up with accelerating volume
     enabled: false                # no better than random entries in the candle replay: off

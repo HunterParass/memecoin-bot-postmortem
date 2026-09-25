@@ -7,11 +7,59 @@ Reproduce with `python research/real_data_study.py --melt <MELT dir> --calls <ca
 
 **What this is and isn't:** neither dataset has minute-by-minute prices, so the first part is not a
 trade replay. It tests the bot's filters, timing assumptions and take-profit ideas against real outcomes.
-The second part, [Candle replay](#candle-replay-462-graduated-pools-jun--sep-2026), is a full replay:
-every entry rule against random entries on real 1-minute candles, costs included. Where the two
-disagree, the candle replay wins, because it tests what the bot actually does.
+The candle replays are full replays: every entry rule against random entries on real 1-minute candles,
+costs included. **Start with [the correction](#correction-the-unbiased-replay-2408-graduations-sept-25-2026):
+the first replay's sample was biased and its main result did not hold on unbiased data.**
 
-## Candle replay (462 graduated pools, Jun – Sep 2026)
+## Correction: the unbiased replay (2,408 graduations, Sept 25 2026)
+
+**The 462-pool replay below was biased, and its main conclusion does not hold.** Those pools were
+picked with `fetch_call_pools.py --min-peak-mcap 55000`: tokens that *later* reached a $55k market cap.
+With SOL at $67–118 that is 1.2–2x the graduation market cap, so the sample leaned toward tokens that
+went up after graduation, and anything that "buys cheap" looked good on it. Re-downloaded from pump.fun
+without that filter (`research/fetch_pump_graduations.py --calls calls.jsonl`: every called token that
+graduated, 2,408 pools), all the same rules, 0.07 SOL trades, costs included:
+
+| rule | trades | avg per trade | random entry, same pools | edge |
+|---|---|---|---|---|
+| migration (wait 7 min) | 1,125 | −5.4% | −6.2% | +0.9% |
+| migration (wait 4 min) | 1,186 | −6.0% | −6.2% | +0.2% |
+| survivor (#62) | 138 | −4.3% | −6.2% | +1.9% |
+| macd | 586 | −5.8% | −5.5% | −0.3% |
+| momentum | 2,970 | −6.4% | −5.5% | −0.9% |
+| flush | 670 | −6.7% | −6.0% | −0.7% |
+| base | 507 | −8.1% | −6.0% | −2.1% |
+
+On the same 206 tokens, GeckoTerminal's and pump.fun's candles give the same answers (e.g. −2.5% vs
+−4.2% for migration), so the difference is the selection, not the data.
+
+What the unbiased data says (June–July learned, August–September checked, same pools never both):
+1. **No candle-based entry after graduation made money.** Every entry time from 5 to 90 minutes after
+   the pool opened, and every bucket of price vs graduation, drawdown, early dip, volume, trend, candle
+   colour and volatility averaged −4% to −11% a trade in both periods
+   (`research/entry_features_study.py`). A model trained on June–July picked better August–September
+   entries, but its top 10% still averaged −4.2%.
+2. **"Buy near the graduation price" (idea #67) failed.** +11% a trade on the biased 462, −8.5% on 863
+   called tokens that weren't in it. The switch exists (`max_mcap_vs_graduation`) but stays off.
+3. **No stop and take-profit combination rescues it.** Stops 15–45% × first targets +20% to +100%
+   (sell all or half): the best on June–July was −4.6% a trade. Tokens do spike (the typical one
+   near the graduation price reaches +35–60% at some point) but hit the stop first too often.
+4. **Bonding-curve behaviour didn't help either** (how long it took to fill, trading continuity,
+   volume, the last-10-minute rush, first-minute bundling, drawdowns;
+   `research/curve_features_study.py`): nothing held in both periods with enough trades.
+5. **Neither did SOL's trend.** Migration trades averaged −4% to −7% whether SOL was up or down over
+   the previous 7 or 14 days. By month: July −8.3%, August −3.3%, September −2.3%.
+6. **The price path after graduation is brutal:** from minute 7, the median token near the graduation
+   price is −66% half an hour later and −88% after 8 hours; only 5–24% are higher.
+
+What this means: on price and volume alone, buying pump.fun graduations loses about 5% a trade after
+costs, whatever the timing or exits. What the replay can't test is everything else the live bot checks
+before a buy (mint/freeze authority, holder concentration and wallets funded by one source, the
+creator's history, RugCheck, organic score, the ML model). Whether those filters pick tokens that do
+better than this average is exactly what the paper-trading run measures. Earlier conclusions that were
+only "better than random" on the biased set (the migration edge, #64) should be treated as unproven.
+
+## Candle replay (462 graduated pools, Jun – Sep 2026) — biased sample, see the correction above
 
 Real 1-minute candles from the moment each PumpSwap pool opened, for 462 graduated tokens sampled
 from the 2026 calls dataset (mostly after BOOST started in July). Costs included, 22% stop, the bot's

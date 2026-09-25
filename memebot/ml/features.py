@@ -15,6 +15,7 @@ from typing import Any
 from ..analysis.flow import FlowFeatures
 from ..analysis.scoring import holder_retention, twitter_link_kind
 from ..models import Candidate, MarketSnapshot, SafetyReport, ScoreCard, Stage
+from ..strategy.strategies import mcap_vs_graduation
 
 NAN = float("nan")
 
@@ -46,7 +47,7 @@ FEATURE_NAMES: list[str] = [
     "flow_early_exited", "flow_follow_wave", "flow_fast_flip", "flow_repeat_size", "mins_since_migration",
     "filter_edge_count", "top10_edge",
     # real-data round (research/REAL_DATA_RESULTS.md)
-    "min_vs_first_price",
+    "min_vs_first_price", "mcap_vs_graduation",
 ]
 
 # Popular default filters in GMGN / Axiom (top-10, dev holding). Launch teams that want the crowd's
@@ -185,6 +186,8 @@ def extract_features(
         f["mins_since_migration"] = max(0.0, (now - migrated) / 60.0)
     f["filter_edge_count"], f["top10_edge"] = filter_edges(f)
     f["min_vs_first_price"] = _num(cand.extra.get("min_vs_first_price"))
+    if snap is not None and st != Stage.CURVE:
+        f["mcap_vs_graduation"] = _num(mcap_vs_graduation(snap))
 
     if score is not None:
         f["sc_total"] = float(score.total)

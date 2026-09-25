@@ -325,9 +325,16 @@ Entries fill at the next candle's open, stops are checked before take-profits in
 and gaps fill at the open. If the entry rule doesn't beat random entries, it has no edge. Safety
 filters can't be replayed on candles, so treat this as a test of entries and exits only.
 
-**Results so far** ([research/REAL_DATA_RESULTS.md](research/REAL_DATA_RESULTS.md)): on 462 real 2026
-graduations, the migration rule beat random entries by about +5% a trade, but still lost about 3% a trade
-after costs. No rule was profitable on its own. Paper trading is the next test.
+**Results so far** ([research/REAL_DATA_RESULTS.md](research/REAL_DATA_RESULTS.md)): on 2,408 real 2026
+graduations (unbiased sample), every entry rule was about as good as random and lost about 4–8% a trade
+after costs, whatever the timing or exits. An earlier 462-pool result that looked better was biased by
+how the tokens were picked. The replay can't test the bot's safety, holder and creator checks or its
+ML model; paper trading measures whether they pick better tokens.
+
+**More real data:** `python research/fetch_pump_graduations.py --out data/pump --n 1000` downloads the
+last day of pump.fun graduations (every one, from pump.fun's own API, in seconds);
+`research/entry_features_study.py` and `research/curve_features_study.py` test entry ideas on it with a
+time split.
 
 ## About the simulator
 
