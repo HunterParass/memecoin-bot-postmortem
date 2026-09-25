@@ -119,7 +119,8 @@ def outcome(ph: PoolHistory, cfg: Config, costs: CostModel, sol_price: float) ->
     for i in range(rule.lookback_long, len(c) - 1):
         streak = streak + 1 if rule.signal(c, i) else 0
         if streak >= rule.confirmations:
-            tr = _simulate_trade(c, i + 1, cfg.exits_for("migration"), costs, 0.07, sol_price, ph.liquidity_usd, "migration")
+            tr = _simulate_trade(c, i + 1, cfg.exits_for("migration"), costs, 0.07, sol_price, ph.liquidity_usd,
+                                 "migration", dex_id="pumpswap")
             return tr.ret_pct if tr else None
     return None
 

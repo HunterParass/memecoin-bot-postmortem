@@ -50,12 +50,13 @@ class PoolHistory:
     created_at: float | None
     liquidity_usd: float | None
     candles: list[list[float]]  # oldest first: ts, o, h, l, c, v
+    dex: str | None = None       # e.g. "pumpswap": sets the pool's trading fee in the cost model
 
     @classmethod
     def load(cls, path: str | Path) -> "PoolHistory":
         d = json.loads(Path(path).read_text())
         return cls(d["pool"], d.get("name", ""), d.get("base_mint"), d.get("created_at"), d.get("liquidity_usd"),
-                   d["candles"])
+                   d["candles"], d.get("dex"))
 
     def save(self, path: str | Path) -> None:
         Path(path).write_text(json.dumps(self.__dict__))
@@ -370,14 +371,17 @@ def _simulate_trade(
     liquidity_usd: float | None,
     strategy: str,
     supply: float = 1_000_000_000.0,
+    dex_id: str | None = None,
 ) -> TradeRecord | None:
-    """Enter at candles[entry_idx] open and walk forward until fully exited or data ends."""
+    """Enter at candles[entry_idx] open and walk forward until fully exited or data ends.
+    `dex_id` picks the pool fee: PumpSwap charges up to ~1.25% a side on small market caps
+    (pump.fun's creator fee), other AMMs ~0.25%."""
     if entry_idx >= len(candles):
         return None
     entry_price = candles[entry_idx][O]
     if entry_price <= 0:
         return None
-    rt = costs.round_trip(size_sol, Stage.MIGRATED, liquidity_usd, sol_price)
+    rt = costs.round_trip(size_sol, Stage.MIGRATED, liquidity_usd, sol_price, entry_price * supply, dex_id)
     per_side_pct = (rt.venue_pct + rt.aggregator_pct + rt.impact_pct + rt.slippage_pct) / 2
     fixed_sol = costs.fixed_cost_sol()
     fill_price = entry_price * (1 + per_side_pct / 100)
@@ -443,12 +447,15 @@ def backtest_pools(
         c = ph.candles
         if len(c) < rule.lookback_long + 5 or not rule.prepare(ph):
             continue
+        # graduated pump.fun tokens trade on PumpSwap; older files don't record the pool type
+        dex = ph.dex or ("pumpswap" if strategy == "migration" else None)
         streak = 0
         i = rule.lookback_long
         while i < len(c) - 1:
             streak = streak + 1 if rule.signal(c, i) else 0
             if streak >= rule.confirmations:
-                tr = _simulate_trade(c, i + 1, exits, costs, size_sol, sol_price, ph.liquidity_usd, strategy)
+                tr = _simulate_trade(c, i + 1, exits, costs, size_sol, sol_price, ph.liquidity_usd, strategy,
+                                     dex_id=dex)
                 if tr is None:
                     break
                 trades.append(tr)
@@ -459,7 +466,7 @@ def backtest_pools(
             i += 1
         # random-entry baseline: one random entry per pool, same exits and costs
         j = rng.randint(rule.lookback_long, len(c) - 2)
-        tr = _simulate_trade(c, j, exits, costs, size_sol, sol_price, ph.liquidity_usd, "random")
+        tr = _simulate_trade(c, j, exits, costs, size_sol, sol_price, ph.liquidity_usd, "random", dex_id=dex)
         if tr:
             base.append(tr)
     return BacktestResult(build_report(trades), build_report(base), trades, base)

@@ -120,7 +120,7 @@ async def fetch_one(client, coin: dict, hours: float, out: Path) -> str:
     if len(rows) < 5:
         return "too few candles"
     liq = LIQUIDITY_PER_MCAP_AT_OPEN * rows[0][1] * 1e9
-    ph = PoolHistory(pool["address"], coin["name"], coin["mint"], opened, liq, rows)
+    ph = PoolHistory(pool["address"], coin["name"], coin["mint"], opened, liq, rows, "pumpswap")
     extra = {"token_created_at": coin["created_ms"] / 1000, "curve_seconds": opened - coin["created_ms"] / 1000,
              "open_mcap_usd": rows[0][1] * 1e9, "creator": coin.get("creator"),
              "twitter": coin.get("twitter"), "website": coin.get("website"), "telegram": coin.get("telegram")}

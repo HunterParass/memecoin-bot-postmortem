@@ -94,7 +94,8 @@ def build(pool_dir: str, sol_at) -> list[dict]:
             i = idx[-1]
             if c[i][TS] + 60 < ph.created_at + (m - 3) * 60:
                 continue  # nothing traded in the last 3 minutes: no live price to act on
-            tr = _simulate_trade(c, i + 1, exits, costs, SIZE_SOL, sol_at(ph.created_at), ph.liquidity_usd, "migration")
+            tr = _simulate_trade(c, i + 1, exits, costs, SIZE_SOL, sol_at(ph.created_at), ph.liquidity_usd,
+                                 "migration", dex_id="pumpswap")
             if tr is None:
                 continue
             rows.append({"pool": ph.pool, "opened": ph.created_at, "entry_min": m, "ret": tr.ret_pct,

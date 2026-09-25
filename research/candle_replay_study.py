@@ -85,7 +85,8 @@ def migration_entries(pools) -> list[tuple[object, int]]:
             streak = streak + 1 if rule.signal(c, i) else 0
             if streak >= rule.confirmations:
                 out.append((ph, i))
-                tr = _simulate_trade(c, i + 1, ex, costs, 0.07, 117.0, ph.liquidity_usd, "migration")
+                tr = _simulate_trade(c, i + 1, ex, costs, 0.07, 117.0, ph.liquidity_usd, "migration",
+                                     dex_id="pumpswap")
                 i += (max(1, int(tr.hold_minutes)) + 30) if tr else len(c)
                 streak = 0
                 continue
@@ -113,7 +114,8 @@ def volatility_exits(pools) -> None:
             stop, first_tp = policy(atr_pct(ph.candles, i))
             ex = base.model_copy(update={"stop_loss_pct": stop, "take_profits": tps(first_tp)})
             size = clamp(0.8 * 0.02 / (stop / 100), 0.04, 0.12)
-            tr = _simulate_trade(ph.candles, i + 1, ex, costs, size, 117.0, ph.liquidity_usd, "migration")
+            tr = _simulate_trade(ph.candles, i + 1, ex, costs, size, 117.0, ph.liquidity_usd, "migration",
+                                 dex_id="pumpswap")
             tot[0 if id(ph) in a_ids else 1] += tr.pnl_sol
         return tot
 
@@ -137,7 +139,8 @@ def volatility_exits(pools) -> None:
         for stop in (12, 15, 22, 30, 40):
             ex = base.model_copy(update={"stop_loss_pct": float(stop)})
             size = clamp(0.8 * 0.02 / (stop / 100), 0.04, 0.12)
-            pnl = sum(_simulate_trade(ph.candles, i + 1, ex, costs, size, 117.0, ph.liquidity_usd, "migration").pnl_sol
+            pnl = sum(_simulate_trade(ph.candles, i + 1, ex, costs, size, 117.0, ph.liquidity_usd, "migration",
+                                      dex_id="pumpswap").pnl_sol
                       for ph, i in sub)
             row.append(f"{stop}%: {pnl:+.3f}")
         print(f"    {label:6s} ({len(sub)} trades) " + " | ".join(row))

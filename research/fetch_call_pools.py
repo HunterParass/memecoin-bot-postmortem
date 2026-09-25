@@ -44,14 +44,14 @@ async def fetch(calls: list[dict], out: Path, rps: float, graduated_only: bool =
                         if not target.exists():
                             candles = await gt.ohlcv(p.address, "minute", 1, before=int(p.created_at + 1000 * 60), limit=1000)
                             if len(candles) >= 30:
-                                PoolHistory(p.address, p.name, mint, p.created_at, p.reserve_usd, candles).save(target)
+                                PoolHistory(p.address, p.name, mint, p.created_at, p.reserve_usd, candles, "pumpswap").save(target)
                                 stats["graduated"] += 1
                     elif dex in CURVE_DEXES and not graduated_only:
                         target = out / "curve" / f"{mint}.json"
                         if not target.exists():
                             candles = await gt.ohlcv(p.address, "minute", 1, before=int(c["t"] + 1000 * 60), limit=1000)
                             if len(candles) >= 10:
-                                ph = PoolHistory(p.address, p.name, mint, p.created_at, p.reserve_usd, candles)
+                                ph = PoolHistory(p.address, p.name, mint, p.created_at, p.reserve_usd, candles, dex)
                                 d = ph.__dict__ | {"call_ts": c["t"], "call_mc": c["mc"], "call_peak": c["peak"]}
                                 target.write_text(json.dumps(d))
                                 stats["curve"] += 1

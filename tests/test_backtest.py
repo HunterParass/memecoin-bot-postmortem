@@ -92,3 +92,13 @@ def test_cli_status_and_resume(tmp_path, monkeypatch):
     assert main(["status"]) == 0
     assert main(["resume-strategy", "momentum"]) == 0
     assert main(["resume-strategy", "momentum"]) == 1
+
+
+def test_pumpswap_trades_pay_the_creator_fee():
+    cfg = Config()
+    c = candles_from_closes([1.0, 1.0, 1.0, 1.0, 1.0], vol=5_000)
+    exits = cfg.exits_for("migration")
+    plain = _simulate_trade(c, 0, exits, CostModel(cfg.execution), 0.1, 117.0, 1_000_000, "t")
+    pump = _simulate_trade(c, 0, exits, CostModel(cfg.execution), 0.1, 117.0, 1_000_000, "t", supply=1e5,
+                           dex_id="pumpswap")
+    assert pump.ret_pct < plain.ret_pct - 1.5     # ~1% a side more on a small PumpSwap market cap

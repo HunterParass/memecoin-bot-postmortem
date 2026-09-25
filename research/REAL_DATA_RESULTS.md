@@ -33,6 +33,14 @@ graduated, 2,408 pools), all the same rules, 0.07 SOL trades, costs included:
 On the same 206 tokens, GeckoTerminal's and pump.fun's candles give the same answers (e.g. −2.5% vs
 −4.2% for migration), so the difference is the selection, not the data.
 
+**Fee correction (Sept 26):** the replay charged a generic 0.25% pool fee. PumpSwap actually charges
+~1.25% a side on coins under $300k market cap (0.95% of it goes to the coin's creator), so every
+replay number above was ~2% a trade too kind. With the real fee tiers (now in the backtester),
+migration (wait 7 min) is **−7.2%** a trade (random −8.1%) and every rule is between −6% and −10%.
+Before any costs at all, migration averages **−1.1%** (random −1.9%): the trades lose money even for
+free, and bigger trades don't help (−7.3% at 0.5 SOL: the pool fee scales with size).
+Who does make money, and why we can't copy them: [PROFITABLE_BOTS.md](PROFITABLE_BOTS.md).
+
 What the unbiased data says (June–July learned, August–September checked, same pools never both):
 1. **No candle-based entry after graduation made money.** Every entry time from 5 to 90 minutes after
    the pool opened, and every bucket of price vs graduation, drawdown, early dip, volume, trend, candle

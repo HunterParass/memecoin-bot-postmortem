@@ -326,8 +326,9 @@ and gaps fill at the open. If the entry rule doesn't beat random entries, it has
 filters can't be replayed on candles, so treat this as a test of entries and exits only.
 
 **Results so far** ([research/REAL_DATA_RESULTS.md](research/REAL_DATA_RESULTS.md)): on 2,408 real 2026
-graduations (unbiased sample), every entry rule was about as good as random and lost about 4–8% a trade
-after costs, whatever the timing or exits. An earlier 462-pool result that looked better was biased by
+graduations (unbiased sample), every entry rule was about as good as random and lost about 6–10% a trade
+after pump.fun's real fees (about −1% even before any costs), whatever the timing or exits. Who does
+make money and why: [research/PROFITABLE_BOTS.md](research/PROFITABLE_BOTS.md). An earlier 462-pool result that looked better was biased by
 how the tokens were picked. The replay can't test the bot's safety, holder and creator checks or its
 ML model; paper trading measures whether they pick better tokens.
 

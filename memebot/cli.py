@@ -433,11 +433,11 @@ async def _fetch_history(cfg: Config, source: str, pages: int, out: Path, refres
     gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.3, timeout_s=cfg.api.timeout_s)
     saved = 0
     try:
-        targets: list[tuple[str, str, str | None, float | None, float | None]] = []
+        targets: list[tuple[str, str, str | None, float | None, float | None, str | None]] = []
         if refresh:
             for f in sorted(out.glob("*.json")):
                 ph = PoolHistory.load(f)
-                targets.append((ph.pool, ph.name, ph.base_mint, ph.created_at, ph.liquidity_usd))
+                targets.append((ph.pool, ph.name, ph.base_mint, ph.created_at, ph.liquidity_usd, ph.dex))
         else:
             fetch = gt.new_pools if source == "new_pools" else gt.trending_pools
             for page in range(1, pages + 1):
@@ -448,9 +448,10 @@ async def _fetch_history(cfg: Config, source: str, pages: int, out: Path, refres
                     continue
                 for pool in pools:
                     if not (out / f"{pool.address}.json").exists() or refresh:
-                        targets.append((pool.address, pool.name, pool.base_mint, pool.created_at, pool.reserve_usd))
+                        targets.append((pool.address, pool.name, pool.base_mint, pool.created_at, pool.reserve_usd,
+                                        pool.dex))
         now = time.time()
-        for addr, name, mint, created, liq in targets:
+        for addr, name, mint, created, liq, dex in targets:
             if created and now - created < min_age_h * 3600:
                 continue
             before = int(min(now, (created or now) + 1000 * 60)) if created else int(now)
@@ -461,7 +462,7 @@ async def _fetch_history(cfg: Config, source: str, pages: int, out: Path, refres
                 continue
             if len(candles) < 30:
                 continue
-            PoolHistory(addr, name, mint, created, liq, candles).save(out / f"{addr}.json")
+            PoolHistory(addr, name, mint, created, liq, candles, dex).save(out / f"{addr}.json")
             saved += 1
             console.print(f"saved {name[:30]:30s} {len(candles):5d} candles")
     finally:

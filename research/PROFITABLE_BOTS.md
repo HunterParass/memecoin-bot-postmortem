@@ -1,0 +1,71 @@
+# Who makes money trading memecoins, and how our bot compares (Sept 2026)
+
+We can't make money per trade on fresh pump.fun graduations: on 2,408 real, unbiased graduations
+every entry rule averages **−1% a trade before costs** and about **−7% after** them
+([REAL_DATA_RESULTS.md](REAL_DATA_RESULTS.md)). So who *does* make money, and what do they have
+that we don't?
+
+## Short version
+
+The money in memecoins goes to four kinds of players, and three of them win by being on the other
+side of people like us:
+
+1. **Insiders and "coin factories"** launch the tokens, pre-fund their own sniper wallets, buy in the
+   same block as the launch and dump within a minute. 87% of those snipes are profitable.
+2. **The fastest bots**: same-block snipers with validator-level data feeds, and sandwich (MEV) bots
+   that front-run slow buyers. One sandwich bot took about $30M in two months.
+3. **The house**: pump.fun (~$25–32M in fees a month), token creators (0.95% of every trade on a
+   small PumpSwap coin), and the trading apps (Axiom ~$27M in fees in 30 days).
+4. **A small number of skilled wallets.** Copying them loses part of their edge to delay, and
+   manipulators build fake "smart money" wallets to bait copiers.
+
+Our bot is a slow (2–5 s), public-data, $100, home-PC bot. It has none of the first three edges,
+and it pays the fees that the third group collects: about **6% a round trip** at 0.07 SOL on a
+fresh graduate. On price and volume alone it is, structurally, the exit liquidity.
+
+## Who profits, and how
+
+| Who | Their edge | Evidence | Can we copy it? |
+|---|---|---|---|
+| Deployer-funded snipers (insiders) | The launcher funds sniper wallets before launch; they buy in the launch block and sell into the first buyers | 15,000+ SOL realized in a month across 15,000+ launches; 87% of snipes profitable; 55%+ fully exited in under a minute ([Pine Analytics](https://pineanalytics.substack.com/p/exit-liquidity-machines)) | No. It *is* the scheme that dumps on everyone else |
+| "Meme coin factories" | Launch at scale, hide ownership across wallets, wash-trade to fake demand, clone other coins, coordinated dumps | Top 1% of creator clusters launch 58.6% of all coins; wash trades ~17% of transactions; copycats >10% of coins and graduate 0.86% of the time vs 9.2% for originals ([arXiv 2609.10246](https://arxiv.org/html/2609.10246v1)) | No (manipulation). But their fingerprints are detectable (below) |
+| Sandwich / MEV bots | See a buy before it lands, buy first, sell right after | "arsc" ~$30M in two months, ~$300k a day; $370–500M over 16 months ([Cointelegraph](https://cointelegraph.com/news/solana-mev-sandwich-bot-profits-30-million-from-users)) | No. Predatory and needs validator-level infrastructure. Our tight slippage limits are the defence |
+| The house | Fees on every trade, win or lose | pump.fun $31.8M (Jan 2026) and $25M (Feb 2026) in fees ([Crowdfund Insider](https://www.crowdfundinsider.com/2026/05/277755-solana-based-meme-coins-trading-platform-pump-fun-makes-recovery-research/)); creators get 0.95% of each trade under $300k market cap ([Bitget](https://www.bitget.com/news/detail/12560604946709)); Axiom ~$27.2M in fees in 30 days ([Axiompedia](https://axiompedia.com/compare)) | Not a trading strategy. These fees are *our* costs |
+| Fast independent snipers | Yellowstone gRPC feeds ~400 ms ahead of confirmation, co-located RPC, pre-signed transactions; "slot 0 vs slot 2 is 20–60% of the upside" ([RPC Fast](https://rpcfast.com/blog/top-solana-sniper-bot)) | Speed is the product; profits "never guaranteed" and they are the first exit liquidity for the insiders above | No. A home PC is 2–5 s behind, ~10x too slow |
+| Skilled / KOL wallets | Picking and timing | Selected KOL wallets made ~$500k across 1,000 migrated coins; wallet picker 70% precision ([Luo et al. 2026](https://arxiv.org/html/2601.08641v1)) | Partly. Copiers buy later on the curve (the "imitation penalty"), wallet skill doesn't last, and bots fake good wallets to bait copiers. We have copy-trade (follow and fade), off until a wallet list is validated |
+
+**About "73% of pump.fun traders are profitable" (April 2026):** that counts *realized* profit only,
+so everyone still holding a coin that went to zero is left out; bots and wash traders are not
+filtered; and 65% of the "profitable" wallets made under $500
+([CoinGecko](https://www.coingecko.com/research/publications/pump-fun-traders-are-making-a-comeback)).
+It says little about whether a new buyer makes money.
+
+## Our bot vs. the winners
+
+| | The winners | Our bot |
+|---|---|---|
+| Information | Insiders know the launch and the supply split; MEV bots see pending trades | Public APIs, seconds behind |
+| Speed | Same block (under 0.4 s) | 2–5 s to sell, a few seconds to buy |
+| Costs | They *collect* the fees | Pay ~6% a round trip: creator fee 0.95% x2, pool and protocol ~0.25% x2, Jupiter 0.5% x2 (coins under a day old), network fees ~1.5% at 0.07 SOL, slippage ~1% |
+| Scale | Thousands of launches, many wallets | $100, one wallet, 0.07 SOL trades |
+| Safety | They build the traps | Detects many traps: mint and freeze authority, holder concentration, wallets funded by one source (#61), creator history, RugCheck, organic score, ML |
+
+## What this means for us
+
+1. **Better chart rules won't close the gap.** Before costs, post-graduation entries average about
+   −1% a trade; the fees then take ~6% more. No timing, filter or exit tested so far changes that.
+2. **Our only possible edge on fresh coins is dodging traps better than the average buyer.** That is
+   the safety stack, which the candle replay can't test. The paper-trading run measures it.
+3. **Cheaper markets are the realistic opening.** On large, established memecoins pool fees are
+   ~0.3% and Jupiter ~0.1%, manipulation is much lower, and moves play out over hours or days, where
+   a 2–5 s bot is not at a disadvantage. See the first look below.
+4. **Things we won't build:** launching tokens to dump, funding our own snipers, wash trading,
+   sandwiching other traders. They are the manipulation that makes everyone else lose, and in many
+   places they're illegal.
+
+## First look: established memecoins
+
+`python research/established_memecoins_study.py --out data/established` downloads hourly candles
+for 18 well-known Solana memecoins (winners and fallen ones) and tests simple daily trend, breakout
+and dip rules against buy-and-hold and random entries, first half vs second half, with a 1.2%
+round-trip cost. Results: see below (filled in after the run).
