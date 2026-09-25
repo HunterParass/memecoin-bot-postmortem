@@ -403,3 +403,17 @@ async def test_boost_losing_streaks_dont_pause_it_or_trigger_the_cooldown():
                      realized_sol=0.03)
         await eng._on_closed(p, "stop", NOW, emergency=False)
     assert "migration" in eng.paused_strategies and not eng.risk.can_trade(NOW)[0]
+
+
+async def test_a_kill_switch_reset_reaches_a_running_bot():
+    import time as _time
+
+    eng = boost_engine([5.0] * 20)
+    eng.restore_state()
+    eng.risk.state.kill_switch, eng.risk.state.kill_reason = True, "drawdown 31% from peak"
+    await eng.record_equity_once()
+    assert eng.risk.state.kill_switch                                  # nothing asked for a reset yet
+    eng.store.kv_set("kill_switch_reset_at", _time.time())             # what `memebot reset-kill-switch` writes
+    await eng.record_equity_once()
+    assert not eng.risk.state.kill_switch
+    assert eng.store.kv_get("risk_state")["kill_switch"] is False      # and the bot saves the reset, not the old state

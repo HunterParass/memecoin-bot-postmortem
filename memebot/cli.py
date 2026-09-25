@@ -900,13 +900,22 @@ def cmd_resume_strategy(args: argparse.Namespace) -> int:
 def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
 
+    import time as _time
+
     cfg = load_config(args.config)
     store = Store(cfg.storage.db_path)
     rs = store.kv_get("risk_state") or {}
+    was_on, why = bool(rs.get("kill_switch")), rs.get("kill_reason")
     rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0})
     store.kv_set("risk_state", rs)
+    store.kv_set("kill_switch_reset_at", _time.time())  # a running bot picks this up within a minute
     store.event("kill_switch_reset", "manually reset")
-    console.print("[green]Kill switch reset.[/] Review what went wrong (memebot report) before restarting.")
+    if was_on:
+        console.print(f"[green]Kill switch reset[/] (it was on: {why}). If the bot is running it picks this up "
+                      "within a minute; otherwise it starts clean. The drawdown is measured from now.")
+    else:
+        console.print("The kill switch was already off: nothing to reset. `memebot status` shows what is "
+                      "pausing trades, if anything.")
     return 0
 
 

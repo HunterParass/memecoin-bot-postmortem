@@ -166,6 +166,7 @@ class Engine:
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
         self._price_src: dict[str, str] = {}  # mint -> feed of the last price used for exits
+        self._kill_reset_seen = 0.0
         self.swing = None  # SwingPlanner (strategy/swing.py), set by the CLI when strategies.swing is on
         # BOOST strategy (strategy/boost.py), set by the CLI when strategies.boost is on
         self.boost_scanner = None
@@ -186,6 +187,7 @@ class Engine:
         cash = self.store.kv_get("cash_sol")
         if cash is not None and self.executor.simulated:  # live mode reads cash from the wallet
             self.portfolio.cash_sol = float(cash)
+        self._kill_reset_seen = float(self.store.kv_get("kill_switch_reset_at") or 0.0)
         rs = self.store.kv_get("risk_state")
         if rs:
             s = self.risk.state
@@ -1257,6 +1259,16 @@ class Engine:
         st = self.regime.update(chg, self.clock.now())
         log.debug("regime %s x%.2f", st.label, st.multiplier)
 
+    def _pick_up_manual_reset(self) -> None:
+        """`memebot reset-kill-switch` run while the bot is running: apply it here, or the bot's own
+        state (saved every minute) would write the kill switch straight back."""
+        requested = float(self.store.kv_get("kill_switch_reset_at") or 0.0)
+        if requested > self._kill_reset_seen:
+            self._kill_reset_seen = requested
+            if self.risk.state.kill_switch:
+                log.warning("kill switch reset by hand; the drawdown is measured from here")
+            self.risk.reset_kill_switch()
+
     async def record_equity_once(self) -> float:
         now = self.clock.now()
         self.creators.prune(now)
@@ -1277,6 +1289,7 @@ class Engine:
                 self.reputation.prune(now, self.cfg.reputation.prune_days)
         if self.outcomes is not None:
             self.outcomes.flush(now)
+        self._pick_up_manual_reset()
         for msg in self.risk.update_equity(equity, now):
             log.warning(msg)
             self.store.event("halt", msg, ts=now)
