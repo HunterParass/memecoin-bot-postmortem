@@ -507,6 +507,19 @@ and graduation price curves (`memebot migration-curve`).
     always on -> +5.5% with the switch). research/boost_study.py.
     IMPORTANCE 9 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER 2 WEEKS FIRST
 
+75. BOOST fine-tuning   [DONE]
+    Lower buy priority fee (0.0002 SOL), 30-minute time stop for coins stuck on the
+    curve, exempt from strategy auto-pause and loss-streak cooldown (those would
+    have stopped it for good within 25-43 trades on the history). Exit variants
+    around graduation and price-chart entry features: no improvement.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: ON (paper)
+
+76. Learn from the bot's own BOOST triggers   [COLLECTING]
+    Every shadow trade stores what pump.fun showed at the trigger (age, replies,
+    livestream, socials, creator, ATH). After 2-3 weeks, \`memebot export-shadow\`
+    gives an unbiased dataset (every coin, not called ones) to test filters on.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: RUN IT, STUDY IN 2 WEEKS
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.
