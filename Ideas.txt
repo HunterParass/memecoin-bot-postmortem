@@ -475,6 +475,14 @@ and graduation price curves (`memebot migration-curve`).
     min) weren't skilled. research/copy_trading_study.py, PROFITABLE_BOTS.md.
     IMPORTANCE 1 | RISK HIGH | COST free | EFFORT done | MY CALL: KEEP copytrade OFF
 
+71. Late curve -> sell into the BOOST   [THE ONE LEAD, PAPER-TEST]
+    Buy called coins at 50-70% of the graduation price (curve ~85-93% sold),
+    stop -30%, sell 3-5 minutes into pump.fun's BOOST buyback. +9% a trade on 963
+    trades Aug 21 - Sep 25, but -5% the month before (research/DEEP_RESEARCH.md,
+    #11). Exit delay setting added (exits.boost_sell_after_s); the curve strategy
+    can be pointed at it in config.yaml for a paper test.
+    IMPORTANCE 7 | RISK HIGH | COST free | EFFORT S | MY CALL: PAPER-TEST, NOT LIVE
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.

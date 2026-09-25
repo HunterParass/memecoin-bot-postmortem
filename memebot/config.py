@@ -258,6 +258,9 @@ class ExitConfig(BaseModel):
     # Holding a bonding-curve token when it graduates: sell this % of it during the BOOST window
     # (the protocol buys for 5 minutes after graduation). 0 = off.
     sell_into_boost_pct: float = 0.0
+    # ...this many seconds after graduation (the window closes 30 s before BOOST ends at 300 s). Selling
+    # later in the window did better in the Aug-Sep 2026 data (research/DEEP_RESEARCH.md, #11).
+    boost_sell_after_s: float = 20.0
     # Move a take-profit that lands just above a crowd wall (2x/3x/5x/10x the graduation market cap,
     # round market caps) to just below it, so we sell before the crowd's orders fill.
     front_run_walls: bool = False

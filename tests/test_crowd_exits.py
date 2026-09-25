@@ -54,6 +54,9 @@ def test_sell_into_boost_window():
     assert decide_exit(pos(migrated_at=NOW - 290), 1.0, cfg, NOW) is None            # buyer about to stop
     assert decide_exit(pos(migrated_at=NOW - 60, boost_sold=True), 1.0, cfg, NOW) is None
     assert decide_exit(pos(migrated_at=NOW - 60), 1.0, ExitConfig(), NOW) is None    # off by default
+    late = ExitConfig(sell_into_boost_pct=100, boost_sell_after_s=240)
+    assert decide_exit(pos(migrated_at=NOW - 60), 1.0, late, NOW) is None             # waits for minute 4
+    assert decide_exit(pos(migrated_at=NOW - 250), 1.0, late, NOW).sell_fraction == 1.0
 
 
 async def test_held_curve_position_graduates_and_sells_into_boost():

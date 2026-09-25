@@ -19,6 +19,7 @@ The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a 
 | 8 | Better exits under real fees? | No combination is profitable; best −7.8% |
 | 9 | Big buys (5+ SOL) right after graduation? | No signal; early sell pressure is a bad sign |
 | 10 | Narratives (AI, animals, politics, hype)? | No theme stands out |
+| 11 | Buy late on the bonding curve and sell into pump.fun's BOOST buyback? | **The one lead: +9% a trade in Sept, but −5% in the month before** |
 
 ## 1. Trench / safety signals from the bonding-curve trades
 
@@ -103,3 +104,51 @@ By ticker theme (1,120 migration trades): AI/tech −11.4% / −1.4%, animals �
 politics/celebrities −7.9% / −9.0%, money/hype −15.9% / +4.9%, everything else −9.9% / −2.8%.
 No theme holds up (small samples). Same-name copycats vs originals after graduation: no consistent
 difference either.
+
+## 11. Buy late on the curve, sell into the BOOST (the one lead)
+
+Since 2026-07-21 pump.fun buys back 17.6 SOL of each graduated coin over its first 5 minutes (BOOST).
+Test on the called tokens (graduated or not): buy when the price reaches a share of the graduation
+price (411 SOL market cap) while still on the curve; sell a few minutes into the BOOST if it graduates,
+or at a stop, or after 6 hours. Curve buy ~1.25% fee + 2% slippage, PumpSwap sell ~1.25% + Jupiter 0.5%
++ 1% slippage, network fees.
+
+| entry, stop, exit | before BOOST existed | Jul 21 – Aug 21 | Aug 21 – Sep 25 |
+|---|---|---|---|
+| 60% of the graduation price, −30% stop, sell 3 min into BOOST | −5.8% (603) | −5.1% (1,052) | **+9.1%** (963) |
+| 40% / 50% / 70% / 80% of the graduation price | | −5.6 / −5.7 / −6.7 / −2.8% | +4.8 / +6.9 / +9.2 / +3.4% |
+| 60%, sell right at graduation / +1 / +2 / +4 / +5 min | | −4.7 / −4.9 / −4.9 / −4.5 / −5.1% | +2.8 / +5.0 / +7.2 / +10.1 / +11.5% |
+
+By half-month (60%, −30%, +3 min): late July −4.1%, early Aug −4.5%, late Aug +2.9%, early Sept
++8.8%, late Sept +9.9% (roughly 30% of entries graduate and pay +60–100%; the rest hit the stop).
+
+- **BOOST helps this trade** (about 7 points better than before BOOST existed), and later exits inside
+  the BOOST window beat selling at the moment of graduation.
+- **It only worked in the last five weeks** as the memecoin market heated up (SOL $76 → $118). It lost
+  in the month before, so it depends on the market, like everything else we tested.
+- The tokens were picked by a call channel's filters; tokens the bot finds itself may graduate less often.
+
+What changed in the bot: the BOOST exit can now wait (`exits.boost_sell_after_s`, default 20 s as
+before). To paper-test this idea (paper mode only), in `config.yaml`:
+
+```yaml
+strategies:
+  curve:
+    enabled: true
+    min_progress: 0.85      # ~50% of the graduation price (the curve is 85% sold)
+    max_progress: 0.95      # ~80% of the graduation price
+exit_overrides:
+  curve:
+    stop_loss_pct: 30
+    sell_into_boost_pct: 100
+    boost_sell_after_s: 240
+    time_stop_minutes: 60
+```
+
+## Bottom line
+
+Eleven questions, one lead. Price, volume, holder, creator-behaviour, timing, narrative, call-following
+and copy-trading signals all lose money after pump.fun's fees on fresh coins; safety-style filters sort
+bad from worse. The exception is buying late on the curve and selling into BOOST, which made +9% a
+trade over the last five weeks and lost before that. Worth paper-testing, not worth real money until
+the paper results agree.

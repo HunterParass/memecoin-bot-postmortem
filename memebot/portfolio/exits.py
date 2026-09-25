@@ -122,7 +122,7 @@ def decide_exit(
     # 2. Sell into pump.fun's post-graduation BOOST buys (known buyer for the first 5 minutes)
     if cfg.sell_into_boost_pct > 0 and pos.migrated_at is not None and not pos.boost_sold:
         since = now - pos.migrated_at
-        if 20.0 <= since <= BOOST_WINDOW_S - 30.0:
+        if cfg.boost_sell_after_s <= since <= BOOST_WINDOW_S - 30.0:
             return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
                                 f"sell into BOOST buyback ({since:.0f}s after graduation, {gain:+.0f}%)", boost=True)
 
