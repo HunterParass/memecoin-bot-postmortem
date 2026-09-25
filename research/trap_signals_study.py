@@ -41,7 +41,7 @@ from memebot.backtest.candles import TS, PoolHistory  # noqa: E402
 from memebot.config import Config  # noqa: E402
 from memebot.risk.costs import CostModel  # noqa: E402
 
-MAX_PAGES = 60  # 6,000 curve trades
+MAX_PAGES = 30  # 3,000 curve trades; busier curves are skipped (their launch trades would be cut off)
 
 
 async def curve_trades(client, mint: str, graduated: float) -> tuple[list[list], bool]:
@@ -133,10 +133,14 @@ def main() -> None:
     ap.add_argument("--dir", required=True)
     ap.add_argument("--sol-prices", required=True)
     ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--no-download", action="store_true", help="analyze what's already downloaded")
     args = ap.parse_args()
     pool_dir = Path(args.dir)
     cache = pool_dir.parent / (pool_dir.name + "_traps.jsonl")
-    feats = asyncio.run(build(pool_dir, cache, args.concurrency))
+    if args.no_download:
+        feats = {d["pool"]: d for d in map(json.loads, cache.read_text().splitlines())}
+    else:
+        feats = asyncio.run(build(pool_dir, cache, args.concurrency))
     sol_at = load_sol(args.sol_prices)
     cfg = Config()
     costs = CostModel(cfg.execution)
