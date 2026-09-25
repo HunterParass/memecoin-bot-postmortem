@@ -1197,6 +1197,14 @@ class Engine:
         if self.net.is_offline(now):
             if self.offline_since is None:
                 self.offline_since = self.net.offline_since() or now
+                if self.net.filtered:
+                    msg = ("Connections to crypto services are being blocked (SSL handshake failure): a web filter "
+                           "on this network or this computer. New trades are paused. Run `memebot net-check` to "
+                           "see which services; a VPN or another computer gets around it.")
+                    log.warning(msg)
+                    self.store.event("net", "blocked by a web filter", ts=now)
+                    await self.notifier.send("status", msg)
+                    return
                 log.warning("internet connection lost: no new trades until it is back")
                 self.store.event("net", "offline", ts=now)
                 await self.notifier.send(

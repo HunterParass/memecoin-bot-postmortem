@@ -238,6 +238,10 @@ back up, the bot's "started" email says how long it was down.
 If you're away and it stops, anyone can restart it by double-clicking `start-memebot.bat` (or
 restarting the PC, if autostart is installed). Open positions and all state are restored.
 
+**"SSLV3_ALERT_HANDSHAKE_FAILURE" in the log** means a web filter is blocking crypto sites. School
+networks do this, and so do school-managed laptops on *any* network. Run `memebot net-check` to see
+which services are blocked. The fix is a personal computer, or a VPN.
+
 **VPNs and pump.fun.** The BOOST strategy asks pump.fun for recently traded coins every 5 seconds.
 pump.fun rate-limits shared IPs, and VPN servers are shared. If the log says `BOOST scanner: pump.fun
 refused N scans in a row`, the strategy can't see any coins. Switch VPN servers, or run without the VPN
@@ -294,6 +298,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
+| `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
 | `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator) and how it ended |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
 | `memebot backtest [--dir data/history] [--rule momentum\|base\|migration\|flush]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |

@@ -21,17 +21,24 @@ class NetHealth:
         self.last_ok: float | None = None
         self.first_fail: float | None = None  # first failure since the last success
         self.consecutive_failures = 0
+        self.last_error: str = ""
 
     def ok(self) -> None:
         self.last_ok = self.clock()
         self.first_fail = None
         self.consecutive_failures = 0
 
-    def fail(self) -> None:
+    def fail(self, error: str = "") -> None:
+        self.last_error = error or self.last_error
         now = self.clock()
         if self.first_fail is None:
             self.first_fail = now
         self.consecutive_failures += 1
+
+    @property
+    def filtered(self) -> bool:
+        """The failures look like a web filter (TLS handshake cut off), not a dead connection."""
+        return "handshake" in self.last_error.lower()
 
     def offline_since(self) -> float | None:
         if self.consecutive_failures < self.min_failures or self.first_fail is None:

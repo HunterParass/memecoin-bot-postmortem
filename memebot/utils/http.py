@@ -74,7 +74,7 @@ class HttpApi:
             try:
                 resp = await self.client.request(method, url, params=params, json=json, headers=hdrs)
             except (httpx.TransportError, httpx.TimeoutException) as exc:
-                NET.fail()
+                NET.fail(str(exc))
                 last_exc = exc
                 await asyncio.sleep(self._backoff(attempt))
                 continue

@@ -851,6 +851,23 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_net_check(args: argparse.Namespace) -> int:
+    from .utils.netcheck import advice, host, run_checks
+
+    cfg = load_config(args.config)
+    results = asyncio.run(run_checks(cfg))
+    table = Table(title="Can this computer reach the services the bot uses?")
+    for col in ("service", "host", "used for", "result"):
+        table.add_column(col)
+    for r in results:
+        colour = "green" if r.ok and "429" not in r.verdict else ("yellow" if r.ok else "red")
+        table.add_row(r.service.name, host(r.service.url), r.service.used_for, f"[{colour}]{r.verdict}[/]")
+    console.print(table)
+    for line in advice(results):
+        console.print(line)
+    return 0 if all(r.ok for r in results if r.service.needed_by_boost) else 1
+
+
 def cmd_export_shadow(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
     from .strategy.boost import ShadowBook
@@ -990,6 +1007,8 @@ def main(argv: list[str] | None = None) -> int:
     w.set_defaults(fn=cmd_wallet)
 
     sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
+    sub.add_parser("net-check", help="test whether every service the bot uses is reachable (web filters, VPNs)"
+                   ).set_defaults(fn=cmd_net_check)
     ex = sub.add_parser("export-shadow", help="write every BOOST shadow trade (with trigger features) to a CSV")
     ex.add_argument("out", nargs="?", default="boost_shadow.csv")
     ex.add_argument("--db", help="journal path (default: storage.db_path)")
