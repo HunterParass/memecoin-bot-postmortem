@@ -7,6 +7,7 @@ key, keyless access is 0.5 req/s.
 
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -14,7 +15,10 @@ from typing import Any
 
 from ..constants import SOL_MINT
 from ..models import MarketSnapshot
-from ..utils.http import HttpApi
+from ..utils.http import ApiError, HttpApi
+
+log = logging.getLogger(__name__)
+KEYLESS_RATE_PER_S = 0.5
 
 
 def _f(x: Any) -> float | None:
@@ -182,8 +186,24 @@ class Jupiter(HttpApi):
     def __init__(self, base_url: str, rate_per_s: float, api_key: str | None = None, **kw: Any) -> None:
         headers = {"x-api-key": api_key} if api_key else {}
         if not api_key:
-            rate_per_s = min(rate_per_s, 0.5)  # keyless tier
+            rate_per_s = min(rate_per_s, KEYLESS_RATE_PER_S)
         super().__init__(base_url, rate_per_s, headers=headers, **kw)
+        self._has_key = bool(api_key)
+
+    async def request(self, method: str, path: str, **kw: Any) -> Any:
+        try:
+            return await super().request(method, path, **kw)
+        except ApiError as exc:
+            # A wrong key gets 401 on every call, while no key at all works (just slower).
+            if exc.status != 401 or not self._has_key:
+                raise
+            if self.headers.pop("x-api-key", None) is None:
+                return await super().request(method, path, **kw)  # another call already dropped it
+            self.limiter.rate = min(self.limiter.rate, KEYLESS_RATE_PER_S)
+            log.error("Jupiter rejected JUPITER_API_KEY (HTTP 401): the key in .env is wrong or not active. "
+                      "Continuing without a key (slower). Fix: copy the key again from "
+                      "developers.jup.ag/portal, or leave the line empty: JUPITER_API_KEY=")
+            return await super().request(method, path, **kw)
 
     # ---- Tokens V2 -------------------------------------------------------
     async def search_tokens(self, mints: list[str]) -> list[dict]:

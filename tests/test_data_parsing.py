@@ -89,6 +89,23 @@ async def test_jupiter_sends_api_key_and_keyless_rate():
     await keyless.close()
 
 
+
+@respx.mock
+async def test_jupiter_drops_a_rejected_key_and_carries_on_keyless(caplog):
+    def reply(request):
+        if "x-api-key" in request.headers:
+            return httpx.Response(401, json={"code": 401, "message": "Unauthorized"})
+        return httpx.Response(200, json={"So11111111111111111111111111111111111111112": {"usdPrice": 117.2}})
+
+    route = respx.get("https://api.jup.ag/price/v3").mock(side_effect=reply)
+    jup = Jupiter("https://api.jup.ag", rate_per_s=5, api_key="typo")
+    assert await jup.sol_price() == pytest.approx(117.2)
+    assert "x-api-key" not in jup.headers and jup.limiter.rate == 0.5
+    assert "JUPITER_API_KEY" in caplog.text
+    n = len(route.calls)
+    assert await jup.sol_price() == pytest.approx(117.2) and len(route.calls) == n + 1   # no more 401s
+    await jup.close()
+
 def test_rugcheck_parse():
     r = parse_report("M", load_fixture("rugcheck_summary.json"))
     assert r.score == 4401 and r.score_normalised == 44
