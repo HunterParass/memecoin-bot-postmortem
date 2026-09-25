@@ -122,7 +122,7 @@ class SideCosts:
 
 def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduated_at: float | None,
              now: float, costs: SideCosts, stop_pct: float = 30.0, exit_after_s: float = 180.0,
-             hold_s: float = HOLD_S) -> tuple[float, float, str] | None:
+             hold_s: float = HOLD_S, curve_time_stop_s: float | None = None) -> tuple[float, float, str] | None:
     """Replay one BOOST trade on 1-minute (t, open, high, low, close) candles, as the research did.
     Checks start with the first candle after the entry minute. Returns (exit time, net return %,
     reason), or None while the trade is still open."""
@@ -144,8 +144,13 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
         if t >= entry_ts + hold_s:
             exit_px, exit_t = o, t
             break
+        if curve_time_stop_s is not None and t >= entry_ts + curve_time_stop_s \
+                and (graduated_at is None or t < graduated_at):
+            exit_px, exit_t, reason = o, t, "time stop"
+            break
     if exit_px is None:
-        if now < entry_ts + hold_s + 120 or last is None:
+        limit = hold_s if curve_time_stop_s is None or graduated_at is not None else curve_time_stop_s
+        if now < entry_ts + limit + 120 or last is None:
             return None
         exit_t, exit_px = last
     sell = costs.sell_amm_pct if amm else costs.sell_curve_pct
@@ -185,10 +190,12 @@ class ShadowBook:
     so a restart doesn't reset the on/off switch."""
 
     def __init__(self, cfg: BoostStrategyConfig, store=None, api=None, costs: CostModel | None = None,
-                 sol_price_usd: float = 150.0, stop_pct: float = 30.0, exit_after_s: float = 180.0) -> None:
+                 sol_price_usd: float = 150.0, stop_pct: float = 30.0, exit_after_s: float = 180.0,
+                 curve_time_stop_s: float | None = None) -> None:
         self.cfg = cfg
         self.stop_pct = stop_pct
         self.exit_after_s = exit_after_s
+        self.curve_time_stop_s = curve_time_stop_s
         self.store = store
         self.api = api  # PumpSwapApi
         self.costs = (SideCosts.from_model(costs, cfg.shadow_size_sol, sol_price_usd, cfg.priority_fee_sol)
@@ -260,7 +267,8 @@ class ShadowBook:
             except Exception as exc:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
-            res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s)
+            res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s,
+                           curve_time_stop_s=self.curve_time_stop_s)
             if res is None:
                 continue
             t.exit_ts, t.ret_pct, t.reason = res

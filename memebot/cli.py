@@ -291,7 +291,9 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         engine.boost_api = scan_api
         engine.pumpswap = swap_api
         engine.shadow = ShadowBook(cfg.strategies.boost, store, swap_api, CostModel(cfg.execution),
-                                   stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s)
+                                   stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s,
+                                   curve_time_stop_s=(boost_exits.time_stop_minutes * 60
+                                                      if boost_exits.time_stop_minutes < 1e6 else None))
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None

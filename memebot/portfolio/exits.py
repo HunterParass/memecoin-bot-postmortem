@@ -163,7 +163,9 @@ def decide_exit(
 
     # 6. Time stop
     age_min = (now - pos.opened_at) / 60.0
-    if age_min >= cfg.time_stop_minutes and not pos.tp_levels_hit and gain < cfg.time_stop_min_gain_pct:
+    boost_pending = cfg.sell_into_boost_pct > 0 and pos.migrated_at is not None  # graduated: the BOOST exit decides
+    if age_min >= cfg.time_stop_minutes and not pos.tp_levels_hit and gain < cfg.time_stop_min_gain_pct \
+            and not boost_pending:
         return ExitDecision(1.0, f"time stop ({age_min:.0f}m, {gain:+.1f}%)")
 
     # 7. Max hold

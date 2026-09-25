@@ -138,7 +138,24 @@ copy trading from home, and following Telegram calls. All of these were tested, 
 4. **Position**: priced from the curve account on-chain every 2 s. The same read shows the moment the
    curve completes, which starts the 3-minute BOOST clock. After graduation the bot looks up the new
    PumpSwap pool and prices it on-chain too. Exits: −30% stop, everything sold 180 s after graduation,
-   a second try at 300 s if that sell failed, 6 hours at most.
+   a second try at 300 s if that sell failed. A coin still on the curve after 30 minutes is sold.
+   99% of trades resolve sooner, but stuck coins blocked a slot in the paper run.
+
+**Exit variants tested on the history (all within noise of the current exits, so none adopted):**
+
+| exits | Jul 21 – Aug 20 | Aug 21 – Sep 25 |
+|---|---|---|
+| current: −30% stop, sell 180 s after graduation | −5.2% | +8.7% |
+| stop only before graduation | −6.1% | +7.4% |
+| −30% before graduation, −20% after | −4.5% | +8.6% |
+| half at graduation, half at 180 s | −5.0% | +5.8% |
+| trailing stop 25% below the post-graduation high | −9.7% | −1.8% |
+| stop only before graduation, sell at 270 s | −4.6% | +8.7% |
+
+Price-chart features at the trigger (recent % change, volume, volatility, entry level, time of day,
+minutes since the call) don't predict which trades end in a BOOST sale either. Models trained on one
+period and ranked on the other didn't rank the same way twice. Only "close to its high" held up in
+both periods, and that is already a rule.
 
 **First live paper runs (Sept 25, 35 minutes, switch forced on):** COLONY was bought at 72% of the
 graduation price. It graduated 4 minutes later and was sold 182 s after that for +85%, matching its

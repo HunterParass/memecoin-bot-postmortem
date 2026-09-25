@@ -328,7 +328,9 @@ class StrategyExitOverrides(BaseModel):
     # emergency is off; a price crash still sells.
     boost: dict = Field(default_factory=lambda: {
         "stop_loss_pct": 30.0, "take_profits": [], "trailing_activate_pct": 1e9, "breakeven_after_first_tp": False,
-        "time_stop_minutes": 1e9, "max_hold_hours": 6.0, "exit_on_creator_sell": False,
+        # 99% of BOOST trades resolve within 30 minutes; a coin stuck on the curve longer only blocks a slot
+        "time_stop_minutes": 30.0, "time_stop_min_gain_pct": 1e9,
+        "max_hold_hours": 6.0, "exit_on_creator_sell": False,
         "emergency_liquidity_drop_pct": 1e9, "sell_into_boost_pct": 100.0, "boost_sell_after_s": 180.0,
         "exit_after_graduation_s": 300.0,
     })

@@ -355,3 +355,17 @@ async def test_boost_buys_pay_the_lower_priority_fee():
     lo = SideCosts.from_model(cm, 0.07, buy_priority_fee_sol=0.0002).fixed_pct
     hi = SideCosts.from_model(cm, 0.07).fixed_pct
     assert hi - lo == pytest.approx(0.0003 / 0.07 * 100)
+
+
+def test_boost_time_stop_frees_the_slot_of_a_coin_stuck_on_the_curve():
+    ex = Config().exits_for("boost")
+    pos = Position(mint="M", symbol="M", strategy="boost", stage=Stage.CURVE, opened_at=NOW, entry_price_usd=1.0,
+                   entry_sol=0.07, tokens=100.0, remaining_tokens=100.0, high_price_usd=1.0)
+    assert decide_exit(pos, 1.1, ex, NOW + 29 * 60) is None
+    assert "time stop" in decide_exit(pos, 1.1, ex, NOW + 31 * 60).reason
+    pos.migrated_at = NOW + 30 * 60                       # graduated at minute 30: the BOOST exit decides
+    assert decide_exit(pos, 1.1, ex, NOW + 31 * 60) is None
+    cs = candles([(1.0, 1.1, 0.9, 1.0)] * 40)
+    assert simulate(NOW, 1.0, cs[:19], None, NOW + 20 * 60, COSTS, curve_time_stop_s=1800) is None
+    t, ret, why = simulate(NOW, 1.0, cs, None, NOW + 40 * 60, COSTS, curve_time_stop_s=1800)
+    assert why == "time stop" and t == NOW + 1800 and ret == pytest.approx(0.0)

@@ -16,6 +16,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
+import random
 import statistics
 import sys
 from collections import defaultdict
@@ -32,7 +34,7 @@ from entry_features_study import load_sol  # noqa: E402
 
 from memebot.constants import PUMP_GRADUATION_MCAP_SOL  # noqa: E402
 
-MAX_PAGES = 25  # 2,500 curve trades before the entry; busier curves keep their most recent 2,500
+MAX_PAGES = 10  # 1,000 curve trades before the entry; busier curves keep their most recent 1,000
 SPLIT = datetime(2026, 8, 21, tzinfo=timezone.utc).timestamp()
 
 
@@ -98,6 +100,7 @@ async def download(args) -> None:
     cache = Path(args.cache)
     done = {json.loads(x)["mint"] for x in cache.read_text().splitlines()} if cache.exists() else set()
     todo = [r for r in triggers(args) if r["mint"] not in done]
+    random.Random(1).shuffle(todo)  # partial downloads still cover both halves of the period
     print(f"{len(done)} cached, {len(todo)} to download", flush=True)
     sem = asyncio.Semaphore(args.concurrency)
     n = 0
@@ -158,17 +161,49 @@ def features(trades: list[list], complete: bool, entry_t: float) -> dict:
     return f
 
 
-def analyze(args) -> None:
-    by_mint = {r["mint"]: r for r in triggers(args)}
-    rows = []
-    for line in Path(args.cache).read_text().splitlines():
-        d = json.loads(line)
-        r = by_mint.get(d["mint"])
+def candle_features(c: dict, i: int, gp: float) -> dict:
+    """The price chart up to the trigger candle `i` (1-minute USD candles from the call)."""
+    cs = c["candles"]
+    cl = [x[C] for x in cs[:i + 1]]
+    usd = [x[5] * x[C] for x in cs[:i + 1]]
+    rets = [math.log(b / a) for a, b in zip(cl[-11:-1], cl[-10:]) if a > 0 and b > 0]
+    prev5 = usd[-6:-1]
+    return {
+        "chg_1m": (cl[-1] / cl[-2] - 1) * 100 if len(cl) > 1 and cl[-2] else None,
+        "chg_3m": (cl[-1] / cl[-4] - 1) * 100 if len(cl) > 3 and cl[-4] else None,
+        "vol_1m_k": usd[-1] / 1000,
+        "vol_15m_k": sum(usd[-15:]) / 1000,
+        "vol_accel": usd[-1] / (statistics.mean(prev5) or 1.0) if prev5 else None,
+        "volatility_10m": statistics.pstdev(rets) * 100 if len(rets) >= 3 else None,
+        "prior_high_frac": max(x[2] for x in cs[:i + 1]) / gp,
+        "minutes_above_40pct": sum(1 for x in cs[:i + 1] if x[C] >= 0.4 * gp),
+        "entry_frac": cs[i + 1][1] / gp,
+        "weekday": datetime.fromtimestamp(cs[i][T], tz=timezone.utc).weekday(),
+    }
+
+
+def trigger_rows(args) -> list[dict]:
+    """Every BOOST trade with candle features at the trigger."""
+    sol_at = load_sol(args.sol_prices)
+    calls, grad = load_calls(Path(args.calls), Path(args.grad))
+    out = []
+    for c in calls:
+        gp = PUMP_GRADUATION_MCAP_SOL * sol_at(c["t"]) / 1e9
+        g = grad.get(c["mint"])
+        r = trade(c, g, gp)
         if r is None:
             continue
-        f = features(d["trades"], d["complete"], d["entry_t"])
-        if f:
-            rows.append({**r, **f})
+        cs = c["candles"]
+        i = next(k for k, x in enumerate(cs[:-1]) if x[C] >= 0.6 * gp and (g is None or x[T] + 60 <= g))
+        r.update(mint=c["mint"], entry_t=cs[i + 1][T], **candle_features(c, i, gp))
+        out.append(r)
+    return out
+
+
+NOT_FEATURES = ("t", "exit_t", "reason", "graduated", "ret", "mint", "entry_t", "grad_after_min")
+
+
+def report(rows: list[dict], keys: list[str]) -> None:
     rows.sort(key=lambda r: r["t"])
     early = [r for r in rows if r["t"] < SPLIT]
     late = [r for r in rows if r["t"] >= SPLIT]
@@ -177,8 +212,6 @@ def analyze(args) -> None:
     print(f"{len(rows)} BOOST trades with curve trades before the entry ({len(early)} early, {len(late)} late)")
     print(f"  all: sold into BOOST {boost(early):.0%} / {boost(late):.0%}, avg {m([r['ret'] for r in early]):+.1f}% / "
           f"{m([r['ret'] for r in late]):+.1f}%\n")
-    keys = [k for k in rows[0] if k not in ("t", "exit_t", "reason", "graduated", "ret", "mint", "entry_t",
-                                              "grad_after_min", "hour")]
     print("feature terciles (edges from the early half): sold into BOOST early/late, avg trade early/late")
     for k in keys:
         vals = sorted(r[k] for r in early if r.get(k) is not None)
@@ -191,27 +224,32 @@ def analyze(args) -> None:
             b = [r for r in late if r.get(k) is not None and lo <= r[k] < hi]
             print(f"    {name:4s} [{lo:>9.3g}, {hi:<9.3g})  BOOST {boost(a):4.0%} / {boost(b):4.0%}   "
                   f"avg {m([r['ret'] for r in a]):+6.1f}% ({len(a)}) / {m([r['ret'] for r in b]):+6.1f}% ({len(b)})")
-    try:
-        from sklearn.ensemble import HistGradientBoostingClassifier
-        from sklearn.linear_model import LogisticRegression
-        from sklearn.pipeline import make_pipeline
-        from sklearn.impute import SimpleImputer
-        from sklearn.preprocessing import StandardScaler
-    except ImportError:
-        print("\n(scikit-learn not installed: no model)")
-        return
+    for train, test, label in ((early, late, "trained on the early half, late half ranked"),
+                               (late, early, "trained on the late half, early half ranked")):
+        fit_and_rank(train, test, keys, label)
+
+
+def fit_and_rank(train, test, keys, label) -> None:
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    m = lambda xs: statistics.mean(xs) if xs else float("nan")  # noqa: E731
+    boost = lambda rs: sum(r["reason"] == "boost" for r in rs) / len(rs) if rs else float("nan")  # noqa: E731
     X = lambda rs: [[r.get(k) if r.get(k) is not None else float("nan") for k in keys] for r in rs]  # noqa: E731
-    y = [int(r["reason"] == "boost") for r in early]
+    y = [int(r["reason"] == "boost") for r in train]
     models = {
         "logistic": make_pipeline(SimpleImputer(), StandardScaler(), LogisticRegression(max_iter=2000, C=0.3)),
         "gradient boosting": HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, max_iter=150,
                                                             min_samples_leaf=40),
     }
-    print("\nmodels trained on the early half (target: sold into BOOST), late half ranked by the model:")
+    print(f"\nmodels {label} (target: sold into BOOST):")
     for name, model in models.items():
-        model.fit(X(early), y)
-        p = model.predict_proba(X(late))[:, 1]
-        ranked = [r for _, r in sorted(zip(p, late), key=lambda z: -z[0])]
+        model.fit(X(train), y)
+        p = model.predict_proba(X(test))[:, 1]
+        ranked = [r for _, r in sorted(zip(p, test), key=lambda z: -z[0])]
         k3 = len(ranked) // 3
         for label, part in (("top third", ranked[:k3]), ("middle", ranked[k3:2 * k3]), ("bottom third", ranked[2 * k3:])):
             print(f"  {name:18s} {label:12s} sold into BOOST {boost(part):4.0%}   avg {m([r['ret'] for r in part]):+6.1f}% "
@@ -224,15 +262,38 @@ def main() -> None:
     ap.add_argument("--grad", required=True)
     ap.add_argument("--sol-prices", required=True)
     ap.add_argument("--cache", required=True)
-    ap.add_argument("--concurrency", type=int, default=4)
-    ap.add_argument("--pace", type=float, default=0.1, help="seconds between requests (pump.fun refuses bursts)")
-    ap.add_argument("cmd", choices=["download", "analyze"])
+    ap.add_argument("--concurrency", type=int, default=2)
+    ap.add_argument("--pace", type=float, default=0.8,
+                    help="seconds between requests (the trades endpoint allows ~1 a second per IP)")
+    ap.add_argument("cmd", choices=["download", "analyze", "candles"])
     args = ap.parse_args()
     if args.cmd == "download":
         copy_trading_study._PACE_S = args.pace
         asyncio.run(download(args))
+    elif args.cmd == "candles":
+        analyze_candles(args)
     else:
         analyze(args)
+
+
+
+def analyze(args) -> None:
+    """Curve-trade features (from the download) plus the candle features."""
+    by_mint = {r["mint"]: r for r in trigger_rows(args)}
+    rows = []
+    for line in Path(args.cache).read_text().splitlines():
+        d = json.loads(line)
+        r = by_mint.get(d["mint"])
+        f = features(d["trades"], d["complete"], d["entry_t"]) if r else None
+        if f:
+            rows.append({**r, **f})
+    report(rows, [k for k in rows[0] if k not in NOT_FEATURES])
+
+
+def analyze_candles(args) -> None:
+    """Candle features only: no download needed."""
+    rows = trigger_rows(args)
+    report(rows, [k for k in rows[0] if k not in NOT_FEATURES])
 
 
 if __name__ == "__main__":
