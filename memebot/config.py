@@ -586,6 +586,7 @@ class Secrets(BaseModel):
     wallet_keypair_path: str | None = None  # or a Solana CLI JSON keypair file
     jupiter_api_key: str | None = None
     rugcheck_api_key: str | None = None
+    pumpportal_api_key: str | None = None  # metered data (account/token trades) for copy trading
     helius_api_key: str | None = None
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
@@ -602,6 +603,7 @@ class Secrets(BaseModel):
             wallet_keypair_path=os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH") or None,
             jupiter_api_key=os.getenv("JUPITER_API_KEY") or None,
             rugcheck_api_key=os.getenv("RUGCHECK_API_KEY") or None,
+            pumpportal_api_key=os.getenv("PUMPPORTAL_API_KEY") or None,
             helius_api_key=os.getenv("HELIUS_API_KEY") or None,
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,

@@ -209,7 +209,10 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     stream = None
     if d.pumpportal_new_tokens or d.pumpportal_migrations or cfg.strategies.copytrade.enabled:
         stream = PumpPortalStream(cfg.api.pumpportal_ws_url, new_tokens=d.pumpportal_new_tokens,
-                                  migrations=d.pumpportal_migrations)
+                                  migrations=d.pumpportal_migrations, api_key=secrets.pumpportal_api_key)
+        if cfg.strategies.copytrade.enabled and not secrets.pumpportal_api_key:
+            console.print("[yellow]Copy trading is on but PUMPPORTAL_API_KEY is empty: PumpPortal's wallet-trade "
+                          "feed is metered and needs a key, so copied wallets' trades may never arrive.[/]")
     pollers = []
     if d.dexscreener_profiles or d.dexscreener_boosts:
         pollers.append(lambda: poll_dexscreener(dex, d.dexscreener_profiles, d.dexscreener_boosts))
