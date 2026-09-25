@@ -20,6 +20,7 @@ import asyncio
 import json
 import random
 import statistics
+import time
 from pathlib import Path
 
 from memebot.data.geckoterminal import GeckoTerminal
@@ -44,6 +45,11 @@ COINS = {  # symbol: mint
     "RETARDIO": "6ogzHhzdrQr9Pgv6hZ2MNze7UrzBMAFyBBWUYp1Fhitx",
     "ZEREBRO": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
 }
+# Wider list for --daily (found by name): 2024-2026 Solana memecoins that were popular at some point,
+# including many that have since faded or died, so the test isn't only about survivors.
+MORE_SYMBOLS = ["SLERF", "MYRO", "WEN", "SAMO", "PONKE", "MUMU", "BODEN", "TREMP", "DADDY", "AI16Z", "GRIFFAIN",
+                "ARC", "SWARMS", "ACT", "FWOG", "MANEKI", "LUCE", "BAN", "SIGMA", "LOCKIN", "MOTHER", "BILLY",
+                "VINE", "ANI", "ALCH", "JAILSTOOL", "HOUSE", "TITCOIN", "LAUNCHCOIN", "NUB"]
 ROUND_TRIP_COST_PCT = 1.2   # pool ~0.3% + Jupiter ~0.1% a side, ~0.2% slippage a side, low-priority tx fees
 
 
@@ -84,6 +90,80 @@ async def download(out: Path, pages: int) -> None:
             print(f"{sym}: {len(rows)} hourly candles, pool {pool.dex}, liquidity ${pool.reserve_usd:,.0f}", flush=True)
     finally:
         await gt.close()
+
+
+async def download_daily(out: Path) -> None:
+    """Full daily history (up to 1,000 days) of every coin in COINS and MORE_SYMBOLS."""
+    out.mkdir(parents=True, exist_ok=True)
+    gt = GeckoTerminal("https://api.geckoterminal.com/api/v2", rate_per_s=0.3, timeout_s=30)
+    try:
+        todo = [(sym, mint) for sym, mint in COINS.items()] + [(sym, None) for sym in MORE_SYMBOLS]
+        for sym, mint in todo:
+            path = out / f"{sym}.json"
+            if path.exists():
+                continue
+            try:
+                if mint:
+                    pools = await gt.token_pools(mint)
+                else:
+                    d = await gt.get("/search/pools", params={"query": sym, "network": "solana"})
+                    from memebot.data.geckoterminal import parse_pool
+                    pools = [parse_pool(x) for x in (d or {}).get("data") or []]
+                    pools = [p for p in pools if (p.name or "").upper().startswith(f"{sym} /")]
+                pools = [p for p in pools if (p.reserve_usd or 0) >= 50_000 and p.created_at]
+                if not pools:
+                    print(f"skip {sym}: no pool", flush=True)
+                    continue
+                pool = min(pools, key=lambda p: p.created_at)  # the oldest real pool has the longest history
+                rows = await gt.ohlcv(pool.address, "day", 1, limit=1000)
+            except Exception as exc:
+                print(f"skip {sym}: {exc}", flush=True)
+                continue
+            path.write_text(json.dumps({"symbol": sym, "mint": pool.base_mint, "pool": pool.address, "dex": pool.dex,
+                                        "liquidity_usd": pool.reserve_usd, "daily": True, "candles": rows}))
+            print(f"{sym}: {len(rows)} days, pool {pool.dex}, liquidity ${pool.reserve_usd:,.0f}", flush=True)
+    finally:
+        await gt.close()
+
+
+def download_coingecko(out: Path, pause_s: float = 7.0) -> None:
+    """A year of daily prices from CoinGecko's free API (GeckoTerminal's free tier stops at ~6 months).
+    Daily closes only, stored as flat candles."""
+    import httpx
+
+    out.mkdir(parents=True, exist_ok=True)
+    base = "https://api.coingecko.com/api/v3"
+    with httpx.Client(timeout=30, headers={"User-Agent": "Mozilla/5.0"}) as client:
+        def get(path: str, **params):
+            for k in range(6):
+                r = client.get(base + path, params=params)
+                if r.status_code == 429:
+                    time.sleep(30 * (k + 1))
+                    continue
+                r.raise_for_status()
+                time.sleep(pause_s)
+                return r.json()
+            raise RuntimeError(f"rate limited: {path}")
+
+        for sym in list(COINS) + MORE_SYMBOLS:
+            path = out / f"{sym}.json"
+            if path.exists():
+                continue
+            try:
+                hits = [c for c in get("/search", query=sym).get("coins", []) if c["symbol"].upper() == sym]
+                hits.sort(key=lambda c: c.get("market_cap_rank") or 10**9)
+                if not hits:
+                    print(f"skip {sym}: not on CoinGecko", flush=True)
+                    continue
+                cid = hits[0]["id"]
+                chart = get(f"/coins/{cid}/market_chart", vs_currency="usd", days=365, interval="daily")
+            except Exception as exc:
+                print(f"skip {sym}: {exc}", flush=True)
+                continue
+            vols = {int(t): v for t, v in chart.get("total_volumes", [])}
+            rows = [[t / 1000, p, p, p, p, vols.get(int(t), 0.0)] for t, p in chart.get("prices", []) if p]
+            path.write_text(json.dumps({"symbol": sym, "coingecko_id": cid, "daily": True, "candles": rows}))
+            print(f"{sym}: {len(rows)} days ({cid})", flush=True)
 
 
 def daily(candles: list[list[float]]) -> list[list[float]]:
@@ -134,39 +214,58 @@ def trades_for(rule: str, d: list[list[float]], rng: random.Random) -> list[tupl
     return out
 
 
+RULES = ["trend (close > 20-day average)", "breakout (new 20-day high)", "dip (30% under 7-day high)", "random"]
+
+
+def report(title: str, bh: list[float], results: dict[str, list[float]]) -> None:
+    print(f"-- {title}")
+    if bh:
+        print(f"  buy and hold (per coin): avg {statistics.mean(bh):+6.1f}%  median {statistics.median(bh):+6.1f}%")
+    for r in RULES:
+        v = results[r]
+        if v:
+            print(f"  {r:32s} {len(v):4d} trades  avg {statistics.mean(v):+6.1f}%  median {statistics.median(v):+6.1f}%"
+                  f"  win {sum(x > 0 for x in v) / len(v):4.0%}  sum {sum(v):+7.0f}%")
+
+
 def evaluate(folder: Path) -> None:
     coins = {p.stem: json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))}
-    rules = ["trend (close > 20-day average)", "breakout (new 20-day high)", "dip (30% under 7-day high)", "random"]
-    print(f"\n{len(coins)} coins, daily rules on hourly data, {ROUND_TRIP_COST_PCT}% round-trip cost")
-    for half in ("first half", "second half", "all"):
-        print(f"-- {half}")
-        bh = []
-        results: dict[str, list[float]] = {r: [] for r in rules}
-        for sym, j in coins.items():
-            d = daily(j["candles"])
-            if len(d) < 60:
+    print(f"\n{len(coins)} coins, daily rules, {ROUND_TRIP_COST_PCT}% round-trip cost")
+    days = {sym: (j["candles"] if j.get("daily") else daily(j["candles"])) for sym, j in coins.items()}
+    days = {sym: d for sym, d in days.items() if len(d) >= 60}
+    # split by calendar date, so both halves hold different market periods for every coin
+    stamps = sorted(x[0] for d in days.values() for x in d)
+    cut = stamps[len(stamps) // 2]
+    print(f"{len(days)} coins with 60+ days; split at {time.strftime('%Y-%m-%d', time.gmtime(cut))}")
+    for title, keep in (("before the split", lambda t: t < cut), ("after the split", lambda t: t >= cut),
+                        ("all", lambda t: True)):
+        bh: list[float] = []
+        results: dict[str, list[float]] = {r: [] for r in RULES}
+        for sym, d in days.items():
+            part = [x for x in d if keep(x[0])]
+            if len(part) < 40:
                 continue
-            mid = len(d) // 2
-            d = d[:mid] if half == "first half" else d[mid - 20:] if half == "second half" else d
-            bh.append((d[-1][4] / d[20][1] - 1) * 100)
+            bh.append((part[-1][4] / part[20][1] - 1) * 100)
             rng = random.Random(sym)
-            for r in rules:
-                for a, b in trades_for(r, d, rng):
-                    results[r].append((d[b][1] / d[a][1] - 1) * 100 - ROUND_TRIP_COST_PCT)
-        print(f"  buy and hold (per coin): avg {statistics.mean(bh):+6.1f}%  median {statistics.median(bh):+6.1f}%")
-        for r in rules:
-            v = results[r]
-            if v:
-                print(f"  {r:32s} {len(v):4d} trades  avg {statistics.mean(v):+6.1f}%  median {statistics.median(v):+6.1f}%"
-                      f"  win {sum(x > 0 for x in v) / len(v):4.0%}  sum {sum(v):+7.0f}%")
+            for r in RULES:
+                for a, b in trades_for(r, part, rng):
+                    results[r].append((part[b][1] / part[a][1] - 1) * 100 - ROUND_TRIP_COST_PCT)
+        report(title, bh, results)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--pages", type=int, default=3, help="1,000 hourly candles (~41 days) per page")
+    ap.add_argument("--daily", action="store_true", help="GeckoTerminal daily candles for a wider list of coins")
+    ap.add_argument("--coingecko", action="store_true", help="a year of CoinGecko daily prices, wider list")
     args = ap.parse_args()
-    asyncio.run(download(Path(args.out), args.pages))
+    if args.coingecko:
+        download_coingecko(Path(args.out))
+    elif args.daily:
+        asyncio.run(download_daily(Path(args.out)))
+    else:
+        asyncio.run(download(Path(args.out), args.pages))
     evaluate(Path(args.out))
 
 
