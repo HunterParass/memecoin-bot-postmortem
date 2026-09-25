@@ -66,9 +66,11 @@ def decode_curve(data_b64: str) -> CurvePrice | None:
     except (ValueError, struct.error, IndexError):
         return None
     v_tok, v_sol = v_tok / 1e6, v_sol / 1e9
+    if complete:  # graduated: after the migration the reserves read zero, so there is no curve price
+        return CurvePrice(v_sol / v_tok if v_tok > 0 else 0.0, v_sol, True)
     if v_tok <= 0 or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
         return None
-    return CurvePrice(v_sol / v_tok, v_sol, complete)
+    return CurvePrice(v_sol / v_tok, v_sol, False)
 
 
 def _token_amount(acc: dict | None) -> tuple[float | None, str | None, str | None]:

@@ -66,9 +66,10 @@ class BoostScanner:
     """Turns pump.fun's "recently traded" list into triggers. Each coin is judged once: the first
     time it is seen at or above the entry level."""
 
-    def __init__(self, cfg: BoostStrategyConfig) -> None:
+    def __init__(self, cfg: BoostStrategyConfig, already_seen: dict[str, float] | None = None) -> None:
         self.cfg = cfg
-        self.seen: dict[str, float] = {}
+        # mints judged before a restart (from the shadow book) are not judged again
+        self.seen: dict[str, float] = dict(already_seen or {})
 
     def scan(self, coins: list[dict], now: float) -> list[BoostTrigger]:
         cfg, out = self.cfg, []
@@ -205,6 +206,10 @@ class ShadowBook:
         if self.store is not None:
             self.store.kv_set(STORE_KEY, [asdict(t) for t in self.trades])
 
+    def seen(self) -> dict[str, float]:
+        """mint -> trigger time, for the scanner after a restart."""
+        return {t.mint: t.ts for t in self.trades}
+
     def record(self, trig: BoostTrigger, traded: bool) -> ShadowTrade:
         st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded)
         self.trades.append(st)
@@ -247,7 +252,8 @@ class ShadowBook:
                     g = await self.api.graduated_at(t.mint)
                     if g is not None:
                         self._grad[t.mint] = g
-                created_ms = int((t.created_at or t.ts - 3600) * 1000)
+                # only the candles after the trigger matter; a short window stays under the 1,000-candle limit
+                created_ms = int(max(t.created_at or 0.0, t.ts - 3600) * 1000)
                 candles = await self.api.candles(t.mint, created_ms, min(now, t.ts + HOLD_S + 120))
             except Exception as exc:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)

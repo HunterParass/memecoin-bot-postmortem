@@ -258,3 +258,62 @@ async def test_pumpswap_api_parses_pools_and_candles():
     assert (await pf.recently_traded())[0]["mint"] == "M1"
     await api.close()
     await pf.close()
+
+
+def test_a_migrated_curve_account_reads_as_graduated():
+    raw = bytes(8) + struct.pack("<5Q", 0, 0, 0, 0, 10**15) + bytes([1]) + bytes(32)   # reserves zeroed
+    cp = decode_curve(base64.b64encode(raw).decode())
+    assert cp is not None and cp.complete
+
+
+def test_scanner_does_not_rejudge_coins_after_a_restart():
+    book = closed_book([])
+    book.record(trig("M1", ts=NOW - 600), traded=True)
+    sc = BoostScanner(Config().strategies.boost, already_seen=book.seen())
+    assert sc.scan([coin("M1", frac=0.7), coin("M2", frac=0.7)], NOW)[0].mint == "M2"
+
+
+async def test_boost_buys_at_the_live_curve_price_and_skips_coins_that_already_graduated():
+    eng = boost_engine([5.0] * 20)
+    live = 0.66 * GRAD / 1e9
+
+    class Curves(FakeCurves):
+        async def curve_prices(self, mints):
+            from memebot.data.pool_price import CurvePrice
+
+            return {m: CurvePrice(live, 88.0, self.complete) for m in mints}
+
+    eng.pool_prices = Curves(complete=True)
+    assert await eng.boost_once() == 0 and not eng.portfolio.open_positions()
+    eng = boost_engine([5.0] * 20)
+    eng.pool_prices = Curves(complete=False)
+    assert await eng.boost_once() == 1
+    [p] = eng.portfolio.open_positions()
+    assert p.entry_price_usd == pytest.approx(live * 117.0, rel=0.05)     # paper fill near the on-chain price
+
+
+async def test_indexer_prices_dont_drive_fresh_curve_positions_or_fake_crashes():
+    from memebot.models import MarketSnapshot
+
+    eng = boost_engine([5.0] * 20)
+    await eng.boost_once()
+    [p] = eng.portfolio.open_positions()
+    eng.pool_prices = FakeCurves(complete=False)
+    seen = []
+
+    async def snaps(mints, enrich=True):
+        seen.extend(mints)
+        return {}
+
+    eng.market.snapshots = snaps
+    await eng.manage_positions_once()
+    assert seen == []                                  # opened seconds ago: the on-chain loop prices it
+    # a lagging indexer quote 50% below the on-chain one is not a "crash in one update"
+    eng._price_src[p.mint] = "onchain-curve"
+    p.last_price_usd = p.entry_price_usd * 2                             # on-chain: up 100%
+    lag = MarketSnapshot(mint=p.mint, ts=eng.clock.now(), price_usd=p.entry_price_usd, sources=["dexscreener"])
+    await eng._manage_position(p, lag, eng.clock.now())
+    assert p.is_open                                                     # -50% vs the other feed: ignored
+    same = MarketSnapshot(mint=p.mint, ts=eng.clock.now(), price_usd=p.entry_price_usd * 0.52, sources=["dexscreener"])
+    await eng._manage_position(p, same, eng.clock.now())
+    assert not p.is_open and "crash" in p.exit_reason

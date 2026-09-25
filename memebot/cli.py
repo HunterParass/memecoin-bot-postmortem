@@ -288,11 +288,11 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         swap_api = PumpSwapApi(timeout_s=cfg.api.timeout_s)
         clients += [scan_api, swap_api]
         boost_exits = cfg.exits_for("boost")
-        engine.boost_scanner = BoostScanner(cfg.strategies.boost)
         engine.boost_api = scan_api
         engine.pumpswap = swap_api
         engine.shadow = ShadowBook(cfg.strategies.boost, store, swap_api, CostModel(cfg.execution),
                                    stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s)
+        engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None
     NET.offline_after_s = cfg.resilience.offline_after_s

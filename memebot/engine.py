@@ -83,9 +83,15 @@ class EngineStats:
     failed_orders: int = 0
     skipped: dict[str, int] = field(default_factory=dict)
 
+    last_skip: str = ""
+
     def skip(self, why: str) -> None:
         key = why.split(" (")[0].split(":")[0][:40]
         self.skipped[key] = self.skipped.get(key, 0) + 1
+        self.last_skip = why
+
+
+CURVE_FALLBACK_S = 30.0  # curve positions: indexer prices only after this long without an on-chain read
 
 
 class Engine:
@@ -159,6 +165,7 @@ class Engine:
         self.pool_prices = pool_prices  # on-chain pool reserves for held tokens (fast exits)
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
+        self._price_src: dict[str, str] = {}  # mint -> feed of the last price used for exits
         self.swing = None  # SwingPlanner (strategy/swing.py), set by the CLI when strategies.swing is on
         # BOOST strategy (strategy/boost.py), set by the CLI when strategies.boost is on
         self.boost_scanner = None
@@ -719,6 +726,12 @@ class Engine:
         # indexer price with the live one would fake "crashes" between the two.
         fresh = 3 * self.cfg.exits.fast_price_interval_s
         positions = [p for p in positions if now - self._fast_price_at.get(p.mint, -1e18) > fresh]
+        if self.pool_prices is not None and self.cfg.exits.fast_price:
+            # Curve coins move fast and indexers lag them by many seconds. While the curve account
+            # can be read on-chain, the indexer price is only a fallback after 30 s without it.
+            positions = [p for p in positions if p.stage != Stage.CURVE or
+                         (now - p.opened_at > CURVE_FALLBACK_S
+                          and now - self._fast_price_at.get(p.mint, -1e18) > CURVE_FALLBACK_S)]
         if not positions:
             return
         snaps = await self.market.snapshots([p.mint for p in positions], enrich=False)
@@ -810,17 +823,37 @@ class Engine:
             if not ok or not self.sol_price or self.portfolio.has_position(t.mint) \
                     or t.mint in self.risk.state.blacklist:
                 continue
+            price_sol, v_sol, src = t.price_sol, t.v_sol, "pumpfun"
+            if self.pool_prices is not None:
+                # pump.fun's list is a few seconds old: buy at (and paper-fill at) the live curve price
+                try:
+                    cp = (await self.pool_prices.curve_prices([t.mint])).get(t.mint)
+                except Exception as exc:
+                    log.debug("curve price for %s failed: %s", t.symbol, exc)
+                    cp = None
+                if cp is not None and cp.complete:
+                    self.store.event("skip", "BOOST: graduated before the buy", t.mint, ts=now)
+                    continue
+                if cp is not None:
+                    price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
             sol = self.sol_price
-            snap = MarketSnapshot(mint=t.mint, ts=now, price_sol=t.price_sol, price_usd=t.price_sol * sol,
-                                  liquidity_usd=2 * t.v_sol * sol, market_cap_sol=t.mcap_sol,
-                                  market_cap_usd=t.mcap_sol * sol, sol_price_usd=sol, dex_id="pumpfun",
-                                  pair_created_at=t.created_at, sources=["pumpfun"])
+            mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
+            snap = MarketSnapshot(mint=t.mint, ts=now, price_sol=price_sol, price_usd=price_sol * sol,
+                                  liquidity_usd=2 * v_sol * sol, market_cap_sol=mcap_sol,
+                                  market_cap_usd=mcap_sol * sol, sol_price_usd=sol, dex_id="pumpfun",
+                                  pair_created_at=t.created_at, sources=[src])
             cfg = self.cfg.strategies.boost
             sig = Signal(mint=t.mint, symbol=t.symbol, strategy="boost", score=100.0,
                          expected_move_pct=cfg.expected_move_pct,
                          reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now)
+            skips = sum(self.stats.skipped.values())
             if await self.try_enter(sig) is not None:
                 entries += 1
+                self._price_src[t.mint] = src
+            else:
+                reason = self.stats.last_skip if sum(self.stats.skipped.values()) > skips else "order failed"
+                log.info("BOOST %s not bought: %s", t.symbol, reason)
+                self.store.event("skip", f"BOOST: {reason}", t.mint, ts=now)
         return entries
 
     async def boost_shadow_once(self) -> int:
@@ -902,7 +935,11 @@ class Engine:
             curve_quote = pos.stage != Stage.CURVE and (snap.dex_id or "").lower() == "pumpfun"
             if not curve_quote:
                 pos.pair_address = pos.pair_address or snap.pair_address
-        prev = pos.last_price_usd
+        # A one-update "crash" is only real if both prices came from the same feed: an indexer
+        # running behind the chain would fake one when the bot switches between them.
+        src = snap.sources[0] if snap is not None and snap.sources else ""
+        prev = pos.last_price_usd if self._price_src.get(pos.mint, src) == src else None
+        self._price_src[pos.mint] = src
         pos.high_price_usd = max(pos.high_price_usd, price)
         pos.price_samples.append((now, price))
         tape = self.tapes.get(pos.mint)
@@ -1035,6 +1072,7 @@ class Engine:
         self.vault.on_close(pnl)
         self.tapes.pop(pos.mint, None)
         self._fast_price_at.pop(pos.mint, None)
+        self._price_src.pop(pos.mint, None)
         if self.pool_prices is not None:
             self.pool_prices.forget(pos.mint)
 
