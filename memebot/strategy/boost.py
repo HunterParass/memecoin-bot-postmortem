@@ -17,10 +17,12 @@ are only taken while the shadow trades that closed in the last `shadow_window_ho
 
 from __future__ import annotations
 
+import csv
 import logging
 import statistics
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 
 from ..config import BoostStrategyConfig
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
@@ -45,6 +47,7 @@ class BoostTrigger:
     below_peak_pct: float
     created_at: float | None
     v_sol: float
+    features: dict = field(default_factory=dict)  # what pump.fun showed at the trigger (for later study)
 
     @property
     def price_sol(self) -> float:
@@ -60,6 +63,24 @@ def standard_curve(coin: dict) -> bool:
     except (TypeError, ValueError):
         return False
     return v_sol > 0 and abs(v_sol * v_tok / PUMP_CURVE_K - 1) <= 0.02
+
+
+def trigger_features(c: dict, now: float) -> dict:
+    """What pump.fun's list says about a coin at its trigger: kept with every shadow trade so a few
+    weeks of the bot's own unbiased triggers can show which of these predict a BOOST sale."""
+    created = (c.get("created_timestamp") or 0) / 1000.0
+    last_reply = (c.get("last_reply") or 0) / 1000.0
+    return {
+        "age_min": round((now - created) / 60, 2) if created else None,
+        "replies": c.get("reply_count"),
+        "min_since_reply": round((now - last_reply) / 60, 2) if last_reply else None,
+        "live": bool(c.get("is_currently_live")),
+        "twitter": bool(c.get("twitter")), "telegram": bool(c.get("telegram")), "website": bool(c.get("website")),
+        "nsfw": bool(c.get("nsfw")),
+        "creator": c.get("creator"),
+        "ath_usd": c.get("ath_market_cap"),
+        "hour": datetime.fromtimestamp(now, tz=timezone.utc).hour,
+    }
 
 
 class BoostScanner:
@@ -92,7 +113,7 @@ class BoostScanner:
             if below > cfg.max_below_peak_pct:
                 continue
             out.append(BoostTrigger(mint, c.get("symbol") or mint[:6], now, mcap, frac, below, created,
-                                    float(c.get("virtual_sol_reserves") or 0) / 1e9))
+                                    float(c.get("virtual_sol_reserves") or 0) / 1e9, trigger_features(c, now)))
         for m in [m for m, t in self.seen.items() if now - t > SEEN_TTL_S]:
             del self.seen[m]
         return out
@@ -171,6 +192,8 @@ class ShadowTrade:
     ret_pct: float | None = None
     reason: str | None = None
     checks: int = 0
+    graduated_at: float | None = None
+    features: dict = field(default_factory=dict)
 
     @property
     def closed(self) -> bool:
@@ -220,7 +243,8 @@ class ShadowBook:
         return {t.mint: t.ts for t in self.trades}
 
     def record(self, trig: BoostTrigger, traded: bool) -> ShadowTrade:
-        st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded)
+        st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded,
+                         features={"below_peak_pct": round(trig.below_peak_pct, 2), **trig.features})
         self.trades.append(st)
         self.save(trig.ts)
         return st
@@ -272,10 +296,27 @@ class ShadowBook:
             if res is None:
                 continue
             t.exit_ts, t.ret_pct, t.reason = res
+            t.graduated_at = g
             closed += 1
         if todo:
             self.save(now)
         return closed
+
+    def export_csv(self, path: str) -> int:
+        """Every shadow trade with its trigger features, one row each. Returns the row count."""
+        feats = sorted({k for t in self.trades for k in t.features})
+        base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
+                "minutes_to_graduation"]
+        with open(path, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(base + feats)
+            for t in sorted(self.trades, key=lambda t: t.ts):
+                w.writerow([t.mint, t.symbol, datetime.fromtimestamp(t.ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                            round(t.frac, 3), t.traded, t.closed, None if t.ret_pct is None else round(t.ret_pct, 2),
+                            t.reason, t.graduated_at is not None,
+                            None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2)]
+                           + [t.features.get(k) for k in feats])
+        return len(self.trades)
 
     def summary_line(self, now: float) -> str:
         s = self.stats(now)

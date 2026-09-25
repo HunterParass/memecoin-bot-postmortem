@@ -294,6 +294,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
+| `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator) and how it ended |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
 | `memebot backtest [--dir data/history] [--rule momentum\|base\|migration\|flush]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
 | `memebot backtest --compare [--front-run-walls]` | Every entry rule against random entries in one table |

@@ -369,3 +369,20 @@ def test_boost_time_stop_frees_the_slot_of_a_coin_stuck_on_the_curve():
     assert simulate(NOW, 1.0, cs[:19], None, NOW + 20 * 60, COSTS, curve_time_stop_s=1800) is None
     t, ret, why = simulate(NOW, 1.0, cs, None, NOW + 40 * 60, COSTS, curve_time_stop_s=1800)
     assert why == "time stop" and t == NOW + 1800 and ret == pytest.approx(0.0)
+
+
+def test_shadow_trades_keep_trigger_features_and_export_to_csv(tmp_path):
+    import csv
+
+    c = coin("M1", frac=0.62)
+    c.update(reply_count=7, is_currently_live=True, twitter="https://x.com/a", creator="CRE")
+    [t] = BoostScanner(Config().strategies.boost).scan([c], NOW)
+    assert t.features["replies"] == 7 and t.features["live"] and t.features["age_min"] == pytest.approx(20.0)
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    st = book.record(t, traded=False)
+    st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW + 300, 55.0, "sold into BOOST", NOW + 120
+    out = tmp_path / "s.csv"
+    assert book.export_csv(str(out)) == 1
+    [row] = list(csv.DictReader(out.open()))
+    assert row["replies"] == "7" and row["creator"] == "CRE" and row["graduated"] == "True"
+    assert row["minutes_to_graduation"] == "2.0" and row["ret_pct"] == "55.0"

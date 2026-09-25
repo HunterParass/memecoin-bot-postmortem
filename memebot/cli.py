@@ -851,6 +851,20 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_shadow(args: argparse.Namespace) -> int:
+    from .portfolio.store import Store
+    from .strategy.boost import ShadowBook
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    n = ShadowBook(cfg.strategies.boost, Store(path)).export_csv(args.out)
+    console.print(f"wrote {n} shadow trades to {args.out}")
+    return 0
+
+
 def cmd_resume_strategy(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
 
@@ -976,6 +990,10 @@ def main(argv: list[str] | None = None) -> int:
     w.set_defaults(fn=cmd_wallet)
 
     sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
+    ex = sub.add_parser("export-shadow", help="write every BOOST shadow trade (with trigger features) to a CSV")
+    ex.add_argument("out", nargs="?", default="boost_shadow.csv")
+    ex.add_argument("--db", help="journal path (default: storage.db_path)")
+    ex.set_defaults(fn=cmd_export_shadow)
     rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
     rs.add_argument("strategy")
     rs.set_defaults(fn=cmd_resume_strategy)
