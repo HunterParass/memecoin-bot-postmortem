@@ -868,6 +868,89 @@ def cmd_net_check(args: argparse.Namespace) -> int:
     return 0 if all(r.ok for r in results if r.service.needed_by_boost) else 1
 
 
+def cmd_find_insiders(args: argparse.Namespace) -> int:
+    """Score the wallets that trade coins' opening minutes: who buys first, and who pays for it."""
+    import time as _time
+
+    from .analysis.insiders import CoinTrades, base_rate, ranked, score_wallets
+    from .data.pumpfun import PumpFunApi, PumpSwapApi
+    from .portfolio.store import Store
+    from .strategy.boost import ShadowBook
+
+    cfg = load_config(args.config)
+    store = Store(cfg.storage.db_path) if Path(cfg.storage.db_path).exists() else None
+
+    async def run() -> list[CoinTrades]:
+        coins: list[tuple[str, float, bool | None]] = []
+        if store is not None:  # the bot's own BOOST triggers: graduated or not, an unbiased mix
+            book = ShadowBook(cfg.strategies.boost, store)
+            for t in sorted(book.trades, key=lambda t: -t.ts):
+                if t.created_at:
+                    coins.append((t.mint, t.created_at, (t.graduated_at is not None) if t.closed else None))
+        swap = PumpSwapApi(rate_per_s=args.rate, timeout_s=cfg.api.timeout_s)
+        pf = PumpFunApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)
+        try:
+            if len(coins) < args.coins:  # top up with recent graduations; winners only, so outcome unknown
+                for c in await pf.get("/coins", params={"offset": 0, "limit": 100, "sort": "last_trade_timestamp",
+                                                        "order": "DESC", "includeNsfw": "true", "complete": "true"}) or []:
+                    created = (c.get("created_timestamp") or 0) / 1000
+                    if created and _time.time() - created < 7 * 86400:
+                        coins.append((c["mint"], created, None))
+            out = []
+            for i, (mint, created, grad) in enumerate(coins[: args.coins]):
+                try:
+                    tr = await swap.trades(mint, created + args.window, pages=3)
+                except Exception as exc:
+                    console.print(f"[dim]{mint[:8]}: {exc}[/]")
+                    continue
+                out.append(CoinTrades(mint, created, grad, [t for t in tr if t[0] >= created - 5]))
+                if (i + 1) % 10 == 0:
+                    console.print(f"[dim]{i + 1}/{min(len(coins), args.coins)} coins[/]")
+            return out
+        finally:
+            await swap.close()
+            await pf.close()
+
+    coins = asyncio.run(run())
+    if not coins:
+        console.print("[yellow]no coins to scan yet: let the bot record some BOOST triggers first[/]")
+        return 1
+    base = base_rate(coins)
+    groups = ranked(score_wallets(coins, early_s=args.early), min_coins=args.min_coins, base=base)
+    known = sum(c.graduated is not None for c in coins)
+    console.print(f"Scanned the first {args.window:.0f} s of {len(coins)} coins ({known} with a known outcome"
+                  + (f", {base:.0%} of them graduated" if base is not None else "") + ").")
+    saved = {}
+    for label in ("dumps on followers", "creator", "fast flipper", "copy candidate"):
+        rows = groups.get(label, [])[: args.top]
+        saved[label] = [{"wallet": s.wallet, "early_coins": s.early_coins, "graduated": s.graduated_share,
+                         "median_hold_s": s.median_hold, "followers_avg_pct": s.followers_avg} for s in rows]
+        if not rows:
+            continue
+        t = Table(title=f"{label} ({len(groups[label])})")
+        for col in ("wallet", "early coins", "graduated", "median hold", "followers' result", "launched"):
+            t.add_column(col)
+        for s in rows:
+            t.add_row(s.wallet, str(s.early_coins),
+                      "-" if s.graduated_share is None else f"{s.graduated_share:.0%}",
+                      "-" if s.median_hold is None else f"{s.median_hold:.0f}s",
+                      "-" if s.followers_avg is None else f"{s.followers_avg:+.1f}%", str(s.launched))
+        console.print(t)
+    if store is not None:
+        store.kv_set("insider_scan", {"ts": _time.time(), "coins": len(coins), "wallets": saved})
+    cands = [r["wallet"] for r in saved.get("copy candidate", [])]
+    console.print("\n[bold]Never copy[/] the 'dumps on followers' and 'fast flipper' wallets: the people who buy "
+                  "right behind them lose. They're good fade candidates (copytrade.mode: fade).")
+    if cands:
+        console.print("Copy candidates to paper-test (config.yaml):\n  strategies:\n    copytrade:\n      enabled: true\n"
+                      "      wallets:\n" + "\n".join(f"        - {w}" for w in cands))
+    else:
+        console.print("No copy candidates yet: a wallet needs early buys on 3+ coins with a known outcome, "
+                      "graduating clearly more often than the rest. Outcomes come from the bot's BOOST shadow "
+                      "trades, so run it again after the bot has recorded a few days of them.")
+    return 0
+
+
 def cmd_export_shadow(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
     from .strategy.boost import ShadowBook
@@ -1022,6 +1105,15 @@ def main(argv: list[str] | None = None) -> int:
     w.set_defaults(fn=cmd_wallet)
 
     sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
+    fi = sub.add_parser("find-insiders", help="score the wallets in coins' opening minutes (who buys first, "
+                                              "who dumps on followers)")
+    fi.add_argument("--coins", type=int, default=40, help="how many coins to scan")
+    fi.add_argument("--window", type=float, default=120.0, help="seconds after launch to look at")
+    fi.add_argument("--early", type=float, default=20.0, help="a buy this soon after launch counts as early")
+    fi.add_argument("--min-coins", type=int, default=3, help="early buys needed before a wallet gets a label")
+    fi.add_argument("--top", type=int, default=10)
+    fi.add_argument("--rate", type=float, default=1.0, help="requests per second to pump.fun")
+    fi.set_defaults(fn=cmd_find_insiders)
     sub.add_parser("net-check", help="test whether every service the bot uses is reachable (web filters, VPNs)"
                    ).set_defaults(fn=cmd_net_check)
     ex = sub.add_parser("export-shadow", help="write every BOOST shadow trade (with trigger features) to a CSV")

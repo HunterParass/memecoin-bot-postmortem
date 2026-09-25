@@ -41,6 +41,8 @@ from .portfolio.store import Store
 from .risk.costs import CostModel
 from .risk.manager import RiskManager
 from .strategy.base import EvalContext
+from .strategy.copyguard import STORE_KEY as LEADERS_KEY
+from .strategy.copyguard import LeaderBook
 from .strategy.strategies import build_strategies
 from .utils.clock import Clock
 
@@ -135,6 +137,7 @@ class Engine:
         self.tapes: dict[str, TradeTape] = {}
         self.copy_buys: dict[str, dict[str, float]] = {}
         self.copy_wallets = set(cfg.strategies.copytrade.wallets) if cfg.strategies.copytrade.enabled else set()
+        self.leaders = LeaderBook()  # what each copied wallet does, and how our copies of it went
         self.stats = EngineStats()
         self.sol_price: float | None = None
         self._stop = asyncio.Event()
@@ -198,6 +201,7 @@ class Engine:
             s.blacklist = set(rs.get("blacklist", []))
         self.paused_strategies = self.store.kv_get("paused_strategies") or {}
         self.manual_pause = bool(self.store.kv_get("manual_pause"))
+        self.leaders = LeaderBook.from_dict(self.store.kv_get(LEADERS_KEY))
         self.start_equity = self.store.kv_get("start_equity")
         self._last_review_day = self.store.kv_get("last_review_day") or ""
         # rebuild closed history for strategy reviews
@@ -238,6 +242,8 @@ class Engine:
         )
         self.store.kv_set("paused_strategies", self.paused_strategies)
         self.store.kv_set("manual_pause", self.manual_pause)
+        if self.copy_wallets or self.leaders.copies:
+            self.store.kv_set(LEADERS_KEY, self.leaders.to_dict())
         if self.start_equity is not None:
             self.store.kv_set("start_equity", self.start_equity)
 
@@ -315,11 +321,106 @@ class Engine:
             if tape is not None:
                 tape.add(ev)
                 self.snipers.observe(ev, tape.created_at)
-            if ev.trader in self.copy_wallets and ev.is_buy:
-                self.copy_buys.setdefault(ev.mint, {})[ev.trader] = ev.ts
-                if ev.mint not in self.watchlist:
-                    await self.add_candidate(Candidate(mint=ev.mint, source="copytrade", first_seen=ev.ts,
-                                                       stage=Stage.CURVE if ev.pool == "pump" else Stage.UNKNOWN))
+            if ev.trader in self.copy_wallets:
+                await self._on_leader_trade(ev)
+
+    async def _on_leader_trade(self, ev: PumpTrade) -> None:
+        """A copied wallet traded. Buys: copy at once through the guards (fast path), or put the coin on
+        the watchlist. Sells: sell ours too (mirror_sells)."""
+        ct = self.cfg.strategies.copytrade
+        first = self.leaders.is_first_buy(ev.trader, ev.mint)
+        self.leaders.on_trade(ev.trader, ev.mint, ev.is_buy, ev.ts, ev.price_sol)
+        if not ev.is_buy:
+            held = self.portfolio.positions.get(ev.mint)
+            if ct.mirror_sells and held is not None and held.is_open and held.strategy == "copytrade" \
+                    and self.leaders.positions.get(ev.mint, ev.trader) == ev.trader:
+                self._spawn(self._mirror_sell(held, ev))
+            return
+        if ct.mode == "fade":  # never buy right after a tracked wallet: every buy counts, adds too
+            self.copy_buys.setdefault(ev.mint, {})[ev.trader] = ev.ts
+            return
+        if ct.only_first_buy and not first:
+            return
+        self.copy_buys.setdefault(ev.mint, {})[ev.trader] = ev.ts
+        if ct.fast_path and ev.pool in ("pump", "pump-amm"):
+            self._spawn(self._copy_buy(ev))
+        elif ev.mint not in self.watchlist:
+            await self.add_candidate(Candidate(mint=ev.mint, source="copytrade", first_seen=ev.ts,
+                                               stage=Stage.CURVE if ev.pool == "pump" else Stage.UNKNOWN))
+
+    async def _copy_buy(self, ev: PumpTrade) -> None:
+        lock = self._pos_locks.setdefault(ev.mint, asyncio.Lock())
+        if lock.locked():
+            return  # another leader's buy of the same coin is being copied right now
+        async with lock:
+            await self._copy_buy_locked(ev)
+
+    async def _copy_buy_locked(self, ev: PumpTrade) -> None:
+        ct, now, w = self.cfg.strategies.copytrade, self.clock.now(), ev.trader
+
+        def skip(why: str) -> None:
+            log.info("copy of %s on %s skipped: %s", w[:6], ev.mint[:6], why)
+            self.store.event("skip", f"copy {w[:6]}: {why}", ev.mint, ts=now)
+
+        ok, why = self.leaders.allows(w, ct)
+        if not ok:
+            return skip(why)
+        if self.portfolio.has_position(ev.mint) or ev.mint in self.risk.state.blacklist:
+            return
+        can, halt = self.risk.can_trade(now)
+        if not can or self.manual_pause or self.offline_since is not None or now < self.entries_blocked_until:
+            return skip(halt or "entries paused")
+        leaders = [x for x, t in self.copy_buys.get(ev.mint, {}).items() if now - t <= ct.window_minutes * 60]
+        if len(leaders) < ct.min_distinct_wallets:
+            return  # waiting for more tracked wallets to buy it
+        self.sol_price = self.sol_price or await self.market.sol_price()
+        if not self.sol_price or not ev.price_sol:
+            return
+        stage = Stage.CURVE if ev.pool == "pump" else Stage.MIGRATED
+        price_sol, v_sol, src = None, None, "pumpportal"
+        if stage == Stage.CURVE and self.pool_prices is not None:
+            try:
+                cp = (await self.pool_prices.curve_prices([ev.mint])).get(ev.mint)
+            except Exception as exc:
+                log.debug("curve price for copy failed: %s", exc)
+                cp = None
+            if cp is not None and cp.complete:
+                return skip("graduated before the copy")
+            if cp is not None:
+                price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
+        snap = None
+        if price_sol is None:
+            snap = (await self.market.snapshots([ev.mint], enrich=False)).get(ev.mint)
+            if snap is not None and snap.price_usd:
+                price_sol = snap.price_sol or snap.price_usd / self.sol_price
+        if not price_sol:
+            return skip("no current price")
+        move = (price_sol / ev.price_sol - 1) * 100
+        if move > ct.max_price_move_pct:
+            return skip(f"price already {move:+.0f}% past the leader's buy")
+        if snap is None:
+            mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
+            snap = MarketSnapshot(mint=ev.mint, ts=now, price_sol=price_sol, price_usd=price_sol * self.sol_price,
+                                  liquidity_usd=2 * (v_sol or ev.v_sol or 0) * self.sol_price,
+                                  market_cap_sol=mcap_sol, market_cap_usd=mcap_sol * self.sol_price,
+                                  sol_price_usd=self.sol_price, dex_id="pumpfun", sources=[src])
+        snap.sol_price_usd = snap.sol_price_usd or self.sol_price
+        sig = Signal(mint=ev.mint, symbol=ev.mint[:6], strategy="copytrade", score=100.0,
+                     expected_move_pct=ct.expected_move_pct, stage=stage, snapshot=snap, ts=now,
+                     reason=f"copy {w[:6]}: bought {move:+.0f}% from its price")
+        if await self.try_enter(sig) is not None:
+            self.leaders.positions[ev.mint] = w
+            self._price_src[ev.mint] = snap.sources[0] if snap.sources else ""
+
+    async def _mirror_sell(self, pos: Position, ev: PumpTrade) -> None:
+        """The leader sold: get out right behind it, at about its price."""
+        now = self.clock.now()
+        lock = self._pos_locks.setdefault(pos.mint, asyncio.Lock())
+        price = (ev.price_sol * self.sol_price) if (ev.price_sol and self.sol_price) else (
+            pos.last_price_usd or pos.entry_price_usd)
+        async with lock:
+            if pos.is_open:
+                await self._sell(pos, 1.0, f"copied wallet {ev.trader[:6]} sold", True, now, price)
 
     def _mark_graduated(self, pos: Position, ts: float) -> None:
         """A bonding-curve position graduated: it now trades on the AMM (routing switches to Jupiter)."""
@@ -1093,6 +1194,14 @@ class Engine:
             self.store.event("halt", msg, ts=now)
         self.regime.record_trade_outcome(pnl > 0)
         await self._review_strategy(pos.strategy, pnl, now)
+        if pos.strategy == "copytrade":
+            leader = self.leaders.positions.pop(pos.mint, None)
+            if leader is not None and pos.entry_sol:
+                dropped = self.leaders.record_copy(leader, pnl / pos.entry_sol * 100, self.cfg.strategies.copytrade)
+                if dropped:
+                    msg = f"Stopped copying {leader[:6]}...: {dropped}."
+                    self.store.event("copy_leader_dropped", msg, ts=now)
+                    await self.notifier.send("status", msg)
         for msg in self.risk.update_equity(self.portfolio.equity_sol(self.sol_price), now):
             self.store.event("halt", msg, ts=now)
             await self.notifier.send("halt", msg)

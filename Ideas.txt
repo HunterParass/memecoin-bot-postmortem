@@ -684,6 +684,19 @@ and graduation price curves (`memebot migration-curve`).
     1.8. The bot buys once per coin and has a re-entry cooldown.
     IMPORTANCE - | MY CALL: KEEP
 
+101. Insider finder + copy guards (your idea)   [BUILT, OFF]
+    `memebot find-insiders` scans the first 2 minutes of the coins the bot saw and
+    labels wallets: "dumps on followers" (people who buy 1-10 s behind them lose),
+    "fast flipper", "creator", and "copy candidate" (early on coins that graduate
+    clearly more often than the rest, holds a while, followers fine). Copy trading
+    now has guards against being their exit liquidity: copy at once on their own
+    trade, first buys only, skip if the price already ran past their buy, sell when
+    they sell, skip fast flippers, drop wallets whose copies keep losing. Honest
+    odds: our tests had copying at home speed break even 1 s late and lose 7.6% 5 s
+    late, and the typical "insider" is the dev's sniper cluster that sells into the
+    first buyers. Paper-test any candidate for weeks before trusting it.
+    IMPORTANCE 5 | RISK HIGH | COST metered PumpPortal account trades | EFFORT done | MY CALL: PAPER ONLY
+
 ================================================================================
  MY TOP LIST (updated Sept 25, after the post-mortem)
    Where we are: migration and momentum are off (they lose 7% a trade after fees,

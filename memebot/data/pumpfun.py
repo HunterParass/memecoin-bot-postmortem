@@ -78,6 +78,26 @@ class PumpSwapApi(HttpApi):
         ts = (await self.pool(mint) or {}).get("timestamp")
         return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() if ts else None
 
+    async def trades(self, mint: str, before_s: float, pages: int = 3) -> list[list]:
+        """Trades before `before_s`, oldest first: [ts, wallet, is_buy, sol, tokens, price_sol].
+        Up to `pages` x 100 of the most recent ones (the API pages backwards in time)."""
+        cursor, out = f"9999999999999999999999-{int(before_s * 1000)}", []
+        for _ in range(pages):
+            d = await self.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
+            rows = (d or {}).get("trades") or []
+            for t in rows:
+                try:
+                    ts = datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
+                    out.append([ts, t["userAddress"], t["type"] == "buy", float(t["amountSol"]),
+                                float(t["baseAmount"]), float(t.get("priceSol") or 0)])
+                except (KeyError, TypeError, ValueError):
+                    continue
+            page = (d or {}).get("pagination") or {}
+            if not rows or not page.get("hasMore"):
+                break
+            cursor = page["nextCursor"]
+        return out[::-1]
+
     async def candles(self, mint: str, created_ms: int, before_s: float, currency: str = "SOL",
                       limit: int = 1000) -> list[tuple[float, float, float, float, float]]:
         """1-minute (time, open, high, low, close) candles from the coin's creation up to `before_s`,

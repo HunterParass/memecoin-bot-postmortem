@@ -180,6 +180,15 @@ class CopyTradeStrategyConfig(StrategyToggle):
     # tracked wallet bought in the last `fade_minutes` (with home latency, copying = buying their exit).
     mode: Literal["follow", "fade"] = "follow"
     fade_minutes: float = 30.0
+    # --- not being the leader's exit liquidity (strategy/copyguard.py) ---
+    fast_path: bool = True             # copy a leader's buy the moment it's seen (pump.fun coins)
+    only_first_buy: bool = True        # copy a leader's first buy of a coin, not its adds
+    max_price_move_pct: float = 15.0   # skip if the price is already this far above the leader's buy
+    mirror_sells: bool = True          # the leader sells any of a coin we copied: sell all of ours at once
+    min_leader_hold_s: float = 60.0    # skip leaders whose recent holds are shorter (they flip into copiers)
+    leader_hold_sample: int = 5        # ... judged on their last this many round trips
+    drop_after_copies: int = 5         # drop a leader after this many closed copies ...
+    drop_below_avg_pct: float = -5.0   # ... averaging below this
 
 
 # Established Solana memecoins for the swing strategy: symbol -> mint (checked against their pools).

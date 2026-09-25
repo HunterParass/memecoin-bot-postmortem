@@ -298,6 +298,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
 | `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
+| `memebot find-insiders [--coins 40]` | Scores the wallets trading coins' first minutes: who buys first, whose coins graduate, and whose followers lose (never copy those). Prints copy candidates to paper-test |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
 | `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator) and how it ended |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
@@ -330,6 +331,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `strategies.migration.min_minutes_after_migration` | 7 | Earliest entry after graduation (after the BOOST window) |
 | `exits.front_run_walls` | false | Sell just below the crowd's take-profit walls |
 | `strategies.copytrade.mode` | follow | `fade` = never enter right after tracked wallets buy |
+| `strategies.copytrade.max_price_move_pct` / `mirror_sells` / `min_leader_hold_s` / `drop_after_copies` | 15 / true / 60 / 5 | Copy guards: skip if the price already ran past the leader's buy, sell when it sells, skip wallets that flip fast, drop wallets whose copies lose |
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |

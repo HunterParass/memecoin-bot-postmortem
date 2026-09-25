@@ -88,6 +88,14 @@ strategies:
     mode: follow                  # follow = buy with them; fade = never enter within 30 min after they buy
     min_distinct_wallets: 2
     window_minutes: 20
+    # not being the copied wallet's exit liquidity (find wallets with `memebot find-insiders`)
+    fast_path: true               # copy the moment their buy is seen, not on the next watchlist check
+    only_first_buy: true          # ignore their adds (a common bait)
+    max_price_move_pct: 15        # skip if the price already ran this far past their buy
+    mirror_sells: true            # they sell any of it -> we sell all of ours at once
+    min_leader_hold_s: 60         # skip wallets that usually flip within a minute
+    drop_after_copies: 5          # stop copying a wallet whose last 5 copies ...
+    drop_below_avg_pct: -5        # ... averaged below -5%
   swing:                          # established memecoins, daily trend rule (research/PROFITABLE_BOTS.md)
     enabled: false                # experimental: no better than random over a year of data
     sma_days: 20
