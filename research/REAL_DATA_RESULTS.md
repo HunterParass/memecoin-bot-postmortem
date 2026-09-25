@@ -49,6 +49,14 @@ data/calls/graduated` and `python research/candle_replay_study.py --dir data/cal
    the opposite of MELT; 59–110 trades per bucket is within noise. → Keep quiet hours off; don't trade
    on hour of day.
 
+6. **Stops and targets scaled to each token's volatility did worse than the fixed 22% stop.** Fresh
+   graduates are all wild (median 1-minute range 28% at entry; 10% of them over 53%). Stops set to 0.75x–3x
+   that range (12–40%, with smaller trades when the stop is wider) lost 0.67–0.91 SOL over the 319 trades
+   at the 0.8 SOL bankroll's size, vs 0.48 SOL for the fixed stop. Targets scaled to volatility were mixed
+   (better on one half of the pools, worse on the other). Wild tokens did best with the 22% stop, not a
+   wider one: when a memecoin breaks down it usually keeps falling, so a wider stop just loses more.
+   → **No change**; the existing volatility-scaled *trailing* stop (`trailing_vol_mult`) stays off too.
+
 Caveat: these are tokens someone called in a public channel, not every graduation, and 1-minute
 candles assume the worst order inside each minute (low before high), so stops look slightly worse
 than a bot re-checking every 2 seconds would get.

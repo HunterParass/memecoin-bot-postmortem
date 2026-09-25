@@ -435,6 +435,14 @@ and graduation price curves (`memebot migration-curve`).
     got 21% and -40%. Kept as `memebot backtest --rule macd` for re-checks.
     IMPORTANCE 1 | RISK HIGH | COST free | EFFORT done | MY CALL: TRASH
 
+66. Volatility-scaled stop loss and take profit   [TESTED: NO GAIN]
+    Wider stop and higher targets for coins that swing more (stop = k x the
+    token's 1-minute range at entry). On 319 real migration trades every
+    version lost more than the fixed 22% stop (-0.67 to -0.91 SOL vs -0.48 at
+    the 0.8 SOL bankroll's size); scaled targets were mixed. Re-check with
+    `python research/candle_replay_study.py` when there's more data.
+    IMPORTANCE 2 | RISK MED | COST free | EFFORT done | MY CALL: SKIP FOR NOW
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.

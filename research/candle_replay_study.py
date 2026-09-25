@@ -18,8 +18,9 @@ import datetime
 import random
 import statistics
 
-from memebot.backtest.candles import C, L, O, TS, V, MigrationRule, backtest_pools, load_dir
+from memebot.backtest.candles import C, H, L, O, TS, V, MigrationRule, _simulate_trade, backtest_pools, load_dir
 from memebot.config import Config, TakeProfitLevel
+from memebot.risk.costs import CostModel
 
 
 def avg(x: list[float]) -> float:
@@ -62,6 +63,84 @@ def with_exits(**upd) -> Config:
 def fell_early(ph, minutes=7, drop=0.6) -> bool:
     c = ph.candles
     return min(x[L] for x in c if x[TS] - ph.created_at < minutes * 60) < c[0][O] * (1 - drop)
+
+
+def atr_pct(c, i, n=10) -> float:
+    """Average 1-minute high-low range over the last n candles, in % of price."""
+    w = [x for x in c[max(0, i - n + 1) : i + 1] if x[C] > 0]
+    return statistics.mean((x[H] - x[L]) / x[C] for x in w) * 100
+
+
+def migration_entries(pools) -> list[tuple[object, int]]:
+    """(pool, signal candle) for every migration (min 7) entry, as backtest_pools takes them."""
+    cfg = Config()
+    ex, costs = cfg.exits_for("migration"), CostModel(cfg.execution)
+    out = []
+    for ph in pools:
+        rule, c = MigrationRule(min_minutes=7), ph.candles
+        if len(c) < 8 or not rule.prepare(ph):
+            continue
+        streak, i = 0, rule.lookback_long
+        while i < len(c) - 1:
+            streak = streak + 1 if rule.signal(c, i) else 0
+            if streak >= rule.confirmations:
+                out.append((ph, i))
+                tr = _simulate_trade(c, i + 1, ex, costs, 0.07, 117.0, ph.liquidity_usd, "migration")
+                i += (max(1, int(tr.hold_minutes)) + 30) if tr else len(c)
+                streak = 0
+                continue
+            i += 1
+    return out
+
+
+def volatility_exits(pools) -> None:
+    """Stops and targets scaled to each token's volatility at entry, with risk-based sizing for a
+    0.8 SOL bankroll (2% risk a trade, 0.04-0.12 SOL), so a wider stop means a smaller trade."""
+    cfg = Config()
+    base, costs = cfg.exits_for("migration"), CostModel(cfg.execution)
+    ents = migration_entries(pools)
+    a_ids = {id(p) for p in halves(pools)[0]}
+
+    def tps(first):
+        return [TakeProfitLevel(gain_pct=first, sell_fraction=0.5), TakeProfitLevel(gain_pct=first * 3, sell_fraction=0.25)]
+
+    def clamp(x, lo, hi):
+        return max(lo, min(hi, x))
+
+    def run(policy):
+        tot = [0.0, 0.0]
+        for ph, i in ents:
+            stop, first_tp = policy(atr_pct(ph.candles, i))
+            ex = base.model_copy(update={"stop_loss_pct": stop, "take_profits": tps(first_tp)})
+            size = clamp(0.8 * 0.02 / (stop / 100), 0.04, 0.12)
+            tr = _simulate_trade(ph.candles, i + 1, ex, costs, size, 117.0, ph.liquidity_usd, "migration")
+            tot[0 if id(ph) in a_ids else 1] += tr.pnl_sol
+        return tot
+
+    vols = sorted(atr_pct(ph.candles, i) for ph, i in ents)
+    print(f"{len(ents)} entries; 1-minute range at entry: median {statistics.median(vols):.0f}%, "
+          f"10% of tokens under {vols[len(vols) // 10]:.0f}%, 10% over {vols[9 * len(vols) // 10]:.0f}%")
+    policies = {"fixed 22% stop, first TP +100% (current)": lambda v: (22.0, 100.0)}
+    for k in (0.75, 1.0, 2.0, 3.0):
+        policies[f"stop {k}x range (12-40%)"] = (lambda k: lambda v: (clamp(k * v, 12, 40), 100.0))(k)
+    for k in (2, 3, 4):
+        policies[f"first TP {k}x range (40-200%)"] = (lambda k: lambda v: (22.0, clamp(k * v, 40, 200)))(k)
+    policies["stop 1x range, first TP 3x stop"] = lambda v: (clamp(v, 12, 40), 3 * clamp(v, 12, 40))
+    for name, pol in policies.items():
+        a, b = run(pol)
+        print(f"  {name:42s} total {a + b:+.3f} SOL (halves {a:+.3f} / {b:+.3f})")
+    t1, t2 = vols[len(vols) // 3], vols[2 * len(vols) // 3]
+    print("  best fixed stop by volatility third (total SOL):")
+    for label, lo, hi in (("calm", 0, t1), ("medium", t1, t2), ("wild", t2, 1e9)):
+        sub = [(ph, i) for ph, i in ents if lo <= atr_pct(ph.candles, i) < hi]
+        row = []
+        for stop in (12, 15, 22, 30, 40):
+            ex = base.model_copy(update={"stop_loss_pct": float(stop)})
+            size = clamp(0.8 * 0.02 / (stop / 100), 0.04, 0.12)
+            pnl = sum(_simulate_trade(ph.candles, i + 1, ex, costs, size, 117.0, ph.liquidity_usd, "migration").pnl_sol
+                      for ph, i in sub)
+            row.append(f"{stop}%: {pnl:+.3f}")
+        print(f"    {label:6s} ({len(sub)} trades) " + " | ".join(row))
 
 
 def main() -> None:
@@ -158,6 +237,10 @@ def main() -> None:
             v = [x for ph in part if fell_early(ph) for x in run([ph])[0]]
             parts.append(f"{len(v)} trades avg {avg(v):+.1f}%")
         print(f"   split {s}: " + " | ".join(parts))
+
+
+    print("\n== Volatility-scaled stops and take-profits (migration, min 7)")
+    volatility_exits(pools)
 
 
 if __name__ == "__main__":
