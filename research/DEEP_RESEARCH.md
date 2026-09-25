@@ -1,0 +1,80 @@
+# Ten research questions (Sept 26 2026)
+
+All tests use real pump.fun data (pump.fun's own API), 0.07 SOL trades (the 0.8 SOL bankroll), real
+fees (PumpSwap ~1.25% a side on small coins, curve ~1.25%, Jupiter 0.5% on new coins, network fees,
+slippage), and a time split: patterns are found on the earlier period and checked on the later one.
+The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a trade** with real fees
+(−1.1% before any costs). Background: [REAL_DATA_RESULTS.md](REAL_DATA_RESULTS.md),
+[PROFITABLE_BOTS.md](PROFITABLE_BOTS.md).
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Do trench/safety filters (dev sold, bundles, top holders, flippers, buyers) predict post-graduation results? | see below |
+| 2 | Does following Telegram calls make money? | **No: −10% to −16% a trade** |
+| 3 | Are some call channels worth following? | Not testable: the dataset is one channel |
+| 4 | Do serial launchers' coins do worse? | see below |
+| 5 | Do hot market days beat quiet ones? | Slightly the opposite; every bucket loses |
+| 6 | Time of day / day of week? | 20:00–24:00 UTC was least bad in both periods; still not profitable |
+| 7 | Buying on the bonding curve instead? | **No: −10% or worse** (same study as #2) |
+| 8 | Better exits under real fees? | No combination is profitable; best −7.8% |
+| 9 | Big buys (5+ SOL) right after graduation? | No signal; early sell pressure is a bad sign |
+| 10 | Narratives (AI, animals, politics, hype)? | No theme stands out |
+
+## 2 and 7. Following Telegram calls (and buying on the curve)
+
+`research/calls_study.py`: all 8,023 calls of [SmugCalls](https://t.me/SmugCalls), an automated
+channel that posts when its filters fire (Jun – Sep 2026, every call kept, failures included). Buy 1 or
+5 minutes after the call on the bonding curve (~1.25% fee + ~2% slippage a side), sell at a stop or
+target or after 6 hours:
+
+| entry | stop / target | trades | avg | median | win rate |
+|---|---|---|---|---|---|
+| 1 min after the call | −30% / +100% | 8,013 | −9.6% | −35.9% | 19% |
+| 1 min after | −30% / +50% | 8,013 | −10.0% | −35.9% | 30% |
+| 1 min after | −50% / +100% | 8,013 | −13.6% | −54.6% | 24% |
+| 1 min after | −90% / +1000% (moonshot) | 8,013 | −32.4% | −72.3% | 5% |
+| 5 min after | −30% / +100% | 7,971 | −12.1% | −35.9% | 14% |
+| a random minute instead of the call | −30% / +100% | 2,754 | −15.7% | −17.9% | 8% |
+
+Every market-cap band at the call loses 9–15%. The calls carry a little information (a random minute
+does worse), but nowhere near enough to cover curve costs. The channel advertises peak multiples
+(the dataset's "peak" reaches thousands of x); a peak you could only sell at the exact top is not what a
+follower gets.
+
+## 5 and 6. Market heat, hour, weekday
+
+Migration trades on 2,408 graduations (1,120 trades), split at 2026-08-13:
+
+| hour of graduation (UTC) | early | late |
+|---|---|---|
+| 00–04 | −10.6% (115) | −6.0% (67) |
+| 04–08 | −12.6% (107) | −2.1% (66) |
+| 08–12 | −13.8% (114) | −3.7% (71) |
+| 12–16 | −9.9% (133) | −4.8% (63) |
+| 16–20 | −9.4% (103) | −2.8% (88) |
+| **20–24** | **−3.4%** (119) | **+2.9%** (74) |
+
+20:00–24:00 UTC (US afternoon/evening) was the least bad window in both periods; with ~100 trades a
+bucket this could still be luck. Weekdays were inconsistent (Friday −16.8% early, +6.7% late).
+Market heat (called graduations per day over the previous 3 days): quiet days −7.5% / −1.2%, busy days
+−11.4% / −2.1%. No bucket is profitable.
+
+## 8. Exits under real fees
+
+Stops 15–45% x first targets +20% to +100% (sell all or half), on 2,344 graduations: best in the early
+period −7.8% (15% stop, +30% target), −7.2% in the later one; the current exits −9.9% / −2.7%.
+Nothing is profitable, and the ranking flips between periods.
+
+## 9. Big buys right after graduation
+
+132 coins with trades in their first hour after graduation (from the copy-trading data): a 5+ SOL buy
+in the first 5 minutes changed nothing (median move from minute 7 to minute 37: −49.9% with one,
+−40.1% without). When sellers made up most of the first 5 minutes' volume, 0 of 16 coins went up,
+which supports the bot's existing "buys must beat sells" check.
+
+## 10. Narratives
+
+By ticker theme (1,120 migration trades): AI/tech −11.4% / −1.4%, animals −9.0% / −1.4%,
+politics/celebrities −7.9% / −9.0%, money/hype −15.9% / +4.9%, everything else −9.9% / −2.8%.
+No theme holds up (small samples). Same-name copycats vs originals after graduation: no consistent
+difference either.
