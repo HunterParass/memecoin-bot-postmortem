@@ -36,6 +36,11 @@ async def run_simulation(
     clock = SimClock()
     cfg = cfg.model_copy(deep=True)
     cfg.paper.seed = seed
+    st = cfg.strategies
+    if not any(s.enabled for s in (st.migration, st.momentum, st.curve, st.copytrade)):
+        # The synthetic market has graduations and established tokens but no bonding curves, so the
+        # BOOST strategy has nothing to trade here: exercise the migration strategy instead.
+        st.migration.enabled = True
     market = SimMarket(cfg, clock, seed=seed, migrations_per_hour=migrations_per_hour,
                        trending_per_hour=trending_per_hour)
     executor = PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False)

@@ -241,6 +241,8 @@ class Engine:
 
     # ------------------------------------------------------------- discovery
     async def add_candidate(self, cand: Candidate) -> None:
+        if not self.strategies:
+            return  # nothing would evaluate it
         now = self.clock.now()
         if cand.mint in self.watchlist:
             item = self.watchlist[cand.mint].cand
@@ -1336,9 +1338,18 @@ class Engine:
         self.restore_state()
         if self.copy_wallets and self.stream:
             await self.stream.subscribe_accounts(sorted(self.copy_wallets))
-        tasks = [
-            asyncio.create_task(self._loop("discovery", self._poll_discovery, self.cfg.discovery.poll_interval_s)),
-            asyncio.create_task(self._loop("evaluate", self.evaluate_once, max(2.0, self.cfg.discovery.reevaluate_every_s / 4))),
+        tasks = []
+        if self.strategies:
+            tasks += [
+                asyncio.create_task(self._loop("discovery", self._poll_discovery, self.cfg.discovery.poll_interval_s)),
+                asyncio.create_task(self._loop("evaluate", self.evaluate_once,
+                                               max(2.0, self.cfg.discovery.reevaluate_every_s / 4))),
+            ]
+        else:
+            # Only self-scanning strategies (boost, swing) are on: checking DexScreener/Jupiter candidates
+            # would spend API quota (Jupiter's free tier is 1 request/s) that exits need.
+            log.info("no watchlist strategies enabled: candidate discovery and evaluation are idle")
+        tasks += [
             asyncio.create_task(self._loop("positions", self.manage_positions_once, self.cfg.exits.check_interval_s)),
             asyncio.create_task(self._loop("fast_exits", self.fast_exits_once, self.cfg.exits.fast_price_interval_s)),
             asyncio.create_task(self._loop("regime", self.update_regime_once, self.cfg.regime.update_interval_s)),
