@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from curve_features_study import outcome  # noqa: E402
 from entry_features_study import load_sol  # noqa: E402
 
-from memebot.backtest.candles import TS, PoolHistory  # noqa: E402
+from memebot.backtest.candles import TS, PoolHistory, _simulate_trade  # noqa: E402
 from memebot.config import Config  # noqa: E402
 from memebot.risk.costs import CostModel  # noqa: E402
 
@@ -74,6 +74,8 @@ def main() -> None:
     ap.add_argument("--sol-prices", required=True)
     ap.add_argument("--pause", type=float, default=3.0)
     ap.add_argument("--no-download", action="store_true")
+    ap.add_argument("--outcome", choices=["migration", "minute7"], default="minute7",
+                    help="the migration rule's trade, or a buy at minute 7 for every coin (more samples)")
     args = ap.parse_args()
     pool_dir = Path(args.dir)
     traps = {}
@@ -97,7 +99,14 @@ def main() -> None:
         ph = PoolHistory.load(f)
         if not ph.created_at or not ph.candles or ph.candles[0][TS] - ph.created_at > 120:
             continue
-        ret = outcome(ph, cfg, costs, sol_at(ph.created_at))
+        if args.outcome == "migration":
+            ret = outcome(ph, cfg, costs, sol_at(ph.created_at))
+        else:  # every coin: buy at minute 7 after graduation, bot exits and fees
+            i = next((k for k, x in enumerate(ph.candles) if x[TS] >= ph.created_at + 420), None)
+            tr = None if i is None else _simulate_trade(ph.candles, i, cfg.exits_for("migration"), costs, 0.07,
+                                                         sol_at(ph.created_at), ph.liquidity_usd, "migration",
+                                                         dex_id="pumpswap")
+            ret = tr.ret_pct if tr else None
         if ret is None:
             continue
         before = [c for c in coins if c["created"] < ph.created_at - 3600 and c["mint"] != ph.base_mint]
@@ -105,7 +114,7 @@ def main() -> None:
                      "prior_grad": sum(c["complete"] for c in before)})
     rows.sort(key=lambda r: r["opened"])
     half = len(rows) // 2
-    print(f"{len(rows)} migration trades with a known creator history")
+    print(f"{len(rows)} trades ({args.outcome}) with a known creator history")
     groups = {
         "first coin (no earlier launches)": lambda r: r["prior"] == 0,
         "1-4 earlier launches": lambda r: 1 <= r["prior"] <= 4,
