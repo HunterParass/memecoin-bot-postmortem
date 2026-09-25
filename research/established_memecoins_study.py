@@ -178,17 +178,38 @@ def daily(candles: list[list[float]]) -> list[list[float]]:
     return [days[d] for d in sorted(days)]
 
 
-def trades_for(rule: str, d: list[list[float]], rng: random.Random) -> list[tuple[int, int]]:
+def market_index(days: dict[str, list[list[float]]], n: int = 20) -> dict[int, bool]:
+    """Day -> is the memecoin market rising? An equal-weight index of every coin's daily return,
+    compared with its own n-day average (only past data)."""
+    rets: dict[int, list[float]] = {}
+    for d in days.values():
+        for a, b in zip(d, d[1:]):
+            if a[4] > 0:
+                rets.setdefault(int(b[0] // 86400), []).append(min(1.0, max(-0.9, b[4] / a[4] - 1)))
+    level, levels, up = 1.0, [], {}
+    for day in sorted(rets):
+        level *= 1 + statistics.mean(rets[day])
+        levels.append(level)
+        up[day] = len(levels) >= n and level > statistics.mean(levels[-n:])
+    return up
+
+
+def trades_for(rule: str, d: list[list[float]], rng: random.Random,
+               market_up: dict[int, bool] | None = None) -> list[tuple[int, int]]:
     """(entry day index, exit day index) pairs; entries at the next day's open after a signal."""
     closes = [x[4] for x in d]
     out, i, n = [], 20, len(d)
     while i < n - 1:
         c = closes[i]
+        if rule.endswith("market up") and not (market_up or {}).get(int(d[i][0] // 86400), False):
+            i += 1
+            continue
         sma20 = statistics.mean(closes[i - 19 : i + 1])
         hi20 = max(closes[i - 20 : i])
         hi7 = max(x[2] for x in d[i - 6 : i + 1])
         enter = {
             "trend (close > 20-day average)": c > sma20 and closes[i - 1] <= statistics.mean(closes[i - 20 : i]),
+            "trend, only while market up": c > sma20 and closes[i - 1] <= statistics.mean(closes[i - 20 : i]),
             "breakout (new 20-day high)": c > hi20,
             "dip (30% under 7-day high)": c < 0.7 * hi7,
             "random": rng.random() < 0.08,
@@ -214,7 +235,8 @@ def trades_for(rule: str, d: list[list[float]], rng: random.Random) -> list[tupl
     return out
 
 
-RULES = ["trend (close > 20-day average)", "breakout (new 20-day high)", "dip (30% under 7-day high)", "random"]
+RULES = ["trend (close > 20-day average)", "trend, only while market up", "breakout (new 20-day high)",
+         "dip (30% under 7-day high)", "random"]
 
 
 def report(title: str, bh: list[float], results: dict[str, list[float]]) -> None:
@@ -234,6 +256,7 @@ def evaluate(folder: Path) -> None:
     days = {sym: (j["candles"] if j.get("daily") else daily(j["candles"])) for sym, j in coins.items()}
     days = {sym: d for sym, d in days.items() if len(d) >= 60}
     # split by calendar date, so both halves hold different market periods for every coin
+    market_up = market_index(days)
     stamps = sorted(x[0] for d in days.values() for x in d)
     cut = stamps[len(stamps) // 2]
     print(f"{len(days)} coins with 60+ days; split at {time.strftime('%Y-%m-%d', time.gmtime(cut))}")
@@ -248,7 +271,7 @@ def evaluate(folder: Path) -> None:
             bh.append((part[-1][4] / part[20][1] - 1) * 100)
             rng = random.Random(sym)
             for r in RULES:
-                for a, b in trades_for(r, part, rng):
+                for a, b in trades_for(r, part, rng, market_up):
                     results[r].append((part[b][1] / part[a][1] - 1) * 100 - ROUND_TRIP_COST_PCT)
         report(title, bh, results)
 
