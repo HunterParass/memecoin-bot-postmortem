@@ -317,3 +317,26 @@ async def test_indexer_prices_dont_drive_fresh_curve_positions_or_fake_crashes()
     same = MarketSnapshot(mint=p.mint, ts=eng.clock.now(), price_usd=p.entry_price_usd * 0.52, sources=["dexscreener"])
     await eng._manage_position(p, same, eng.clock.now())
     assert not p.is_open and "crash" in p.exit_reason
+
+
+async def test_scanner_backs_off_and_warns_when_pump_fun_refuses_it():
+    eng = boost_engine([5.0] * 20)
+
+    class Refusing:
+        calls = 0
+
+        async def recently_traded(self, limit=100):
+            Refusing.calls += 1
+            raise RuntimeError("HTTP 429")
+
+    eng.boost_api = Refusing()
+    for _ in range(4):
+        await eng.boost_once()
+    assert Refusing.calls == 4
+    await eng.boost_once()                                  # 5th failure: back off
+    await eng.boost_once()
+    assert Refusing.calls == 5
+    for _ in range(30):
+        eng.clock.advance(130)
+        await eng.boost_once()
+    assert any("rate-limited" in r["message"] for r in eng.store.query("SELECT message FROM events WHERE kind='error'"))

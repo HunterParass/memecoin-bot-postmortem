@@ -238,6 +238,11 @@ back up, the bot's "started" email says how long it was down.
 If you're away and it stops, anyone can restart it by double-clicking `start-memebot.bat` (or
 restarting the PC, if autostart is installed). Open positions and all state are restored.
 
+**VPNs and pump.fun.** The BOOST strategy asks pump.fun for recently traded coins every 5 seconds.
+pump.fun rate-limits shared IPs, and VPN servers are shared. If the log says `BOOST scanner: pump.fun
+refused N scans in a row`, the strategy can't see any coins. Switch VPN servers, or run without the VPN
+on a network that doesn't block crypto sites.
+
 ### How fast does it sell?
 From the moment the price really moves to a confirmed sell, for a graduated token:
 

@@ -172,6 +172,7 @@ class Engine:
         self.boost_api = None      # PumpFunApi: recently traded curve coins
         self.shadow = None         # ShadowBook: every trigger, resolved from candles; gates real entries
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
+        self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
         self._swing_tried: set[tuple[str, int]] = set()  # (mint, day): one entry attempt per signal
         self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
         self._tape_polled: dict[str, float] = {}
@@ -798,12 +799,27 @@ class Engine:
         trades of the last day are in profit. Returns the number of entries."""
         if self.boost_scanner is None or self.boost_api is None or self.offline_since is not None:
             return 0
+        now = self.clock.now()
+        if now < self._boost_resume_at:
+            return 0
         try:
             coins = await self.boost_api.recently_traded(100)
         except Exception as exc:
-            log.debug("boost scan failed: %s", exc)
+            # Usually HTTP 429: pump.fun rate-limits shared IPs (VPNs, cloud). Back off, and say so,
+            # because a scanner that can't see coins makes the strategy silently idle.
+            self._boost_fails += 1
+            if self._boost_fails >= 5:
+                self._boost_resume_at = now + min(120.0, 5.0 * self._boost_fails)
+            if self._boost_fails == 20 or (self._boost_fails > 20 and now - self._boost_warned_at > 3600):
+                self._boost_warned_at = now
+                msg = (f"BOOST scanner: pump.fun refused {self._boost_fails} scans in a row ({exc}). If you use a "
+                       f"VPN, its shared IP may be rate-limited; the strategy sees no coins until this clears.")
+                log.warning(msg)
+                self.store.event("error", msg, ts=now)
+            else:
+                log.debug("boost scan failed: %s", exc)
             return 0
-        now = self.clock.now()
+        self._boost_fails = 0
         triggers = self.boost_scanner.scan(coins, now)
         if not triggers:
             return 0
