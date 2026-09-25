@@ -174,11 +174,50 @@ class CopyTradeStrategyConfig(StrategyToggle):
     fade_minutes: float = 30.0
 
 
+# Established Solana memecoins for the swing strategy: symbol -> mint (checked against their pools).
+SWING_COINS = {
+    "BONK": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "WIF": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+    "POPCAT": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+    "FARTCOIN": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    "PENGU": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+    "TRUMP": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+    "MEW": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+    "MOODENG": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+    "GOAT": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+    "PNUT": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
+    "BOME": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+    "GIGA": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
+    "USELESS": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+    "CHILLGUY": "Df6yfrKC8kZE3KNkrHERKzAetSxbrWeniQfyJY4Jpump",
+    "MELANIA": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+    "ZEREBRO": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
+}
+
+
+class SwingStrategyConfig(StrategyToggle):
+    """Daily trend-following on established memecoins (research/PROFITABLE_BOTS.md): buy when a coin's
+    daily close crosses above its `sma_days` average while the memecoin market (an equal-weight index of
+    `coins`) is above its own `market_sma_days` average; sell when the close drops back below. Pool fees
+    on these coins are ~0.3% instead of ~1.25%, and daily moves don't need a fast bot."""
+
+    enabled: bool = False
+    coins: dict[str, str] = Field(default_factory=lambda: dict(SWING_COINS))
+    sma_days: int = 20
+    market_filter: bool = True
+    market_sma_days: int = 20
+    check_interval_s: float = 3600.0
+    min_liquidity_usd: float = 250_000
+    max_positions: int = 3
+    expected_move_pct: float = 30.0
+
+
 class StrategiesConfig(BaseModel):
     migration: MigrationStrategyConfig = Field(default_factory=MigrationStrategyConfig)
     momentum: MomentumStrategyConfig = Field(default_factory=MomentumStrategyConfig)
     curve: CurveStrategyConfig = Field(default_factory=CurveStrategyConfig)
     copytrade: CopyTradeStrategyConfig = Field(default_factory=CopyTradeStrategyConfig)
+    swing: SwingStrategyConfig = Field(default_factory=SwingStrategyConfig)
 
 
 class TakeProfitLevel(BaseModel):
@@ -240,6 +279,13 @@ class StrategyExitOverrides(BaseModel):
     )
     curve: dict = Field(default_factory=lambda: {"stop_loss_pct": 30.0, "time_stop_minutes": 20.0})
     copytrade: dict = Field(default_factory=dict)
+    # Swing trades are closed by the daily rule; these only guard against a crash between checks.
+    swing: dict = Field(default_factory=lambda: {
+        "stop_loss_pct": 30.0, "take_profits": [], "trailing_activate_pct": 1e9, "breakeven_after_first_tp": False,
+        "time_stop_minutes": 1e9, "max_hold_hours": 24.0 * 180, "exit_on_creator_sell": False,
+        # big coins trade in many pools; a switch of the price feed's pool is not a rug
+        "emergency_liquidity_drop_pct": 90.0,
+    })
 
 
 class RiskConfig(BaseModel):

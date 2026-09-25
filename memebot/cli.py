@@ -266,6 +266,13 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=cfg.crowd.rps, timeout_s=cfg.api.timeout_s)
         clients.append(gt)
         engine.pool_feed = gt
+    if cfg.strategies.swing.enabled:
+        from .data.geckoterminal import GeckoTerminal
+        from .strategy.swing import SwingPlanner
+
+        swing_gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.2, timeout_s=cfg.api.timeout_s)
+        clients.append(swing_gt)
+        engine.swing = SwingPlanner(cfg.strategies.swing, swing_gt)
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None
     NET.offline_after_s = cfg.resilience.offline_after_s

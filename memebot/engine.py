@@ -158,6 +158,8 @@ class Engine:
         self.pool_prices = pool_prices  # on-chain pool reserves for held tokens (fast exits)
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
+        self.swing = None  # SwingPlanner (strategy/swing.py), set by the CLI when strategies.swing is on
+        self._swing_tried: set[tuple[str, int]] = set()  # (mint, day): one entry attempt per signal
         self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
         self._tape_polled: dict[str, float] = {}
         nc = cfg.narrative
@@ -705,6 +707,51 @@ class Engine:
             except Exception:
                 log.exception("position management failed for %s", pos.symbol)
 
+    async def swing_once(self) -> int:
+        """Daily swing strategy: sell holdings whose close fell below their average, then buy coins
+        that crossed above theirs. Runs hourly; the planner only fetches new candles once a day.
+        Returns the number of orders attempted."""
+        if self.swing is None or self.offline_since is not None:
+            return 0
+        now = self.clock.now()
+        if not await self.swing.refresh(now):
+            return 0
+        day = self.swing.last_day
+        orders = 0
+        held = [p for p in self.portfolio.open_positions() if p.strategy == "swing"]
+        if held:
+            snaps = await self.market.snapshots([p.mint for p in held], enrich=False)
+            for pos in held:
+                why = self.swing.exit_reason(pos.mint)
+                lock = self._pos_locks.setdefault(pos.mint, asyncio.Lock())
+                if why is None or lock.locked():
+                    continue
+                snap = snaps.get(pos.mint)
+                price = (snap.price_usd if snap else None) or pos.last_price_usd or pos.entry_price_usd
+                async with lock:
+                    if pos.is_open:
+                        await self._sell(pos, 1.0, why, False, now, price, snap)
+                        orders += 1
+        holding = {p.mint for p in self.portfolio.open_positions()}
+        todo = [(m, sym, why) for m, sym, why in self.swing.entries()
+                if m not in holding and (m, day) not in self._swing_tried]
+        if not todo or now < self.entries_blocked_until:
+            return orders
+        cfg = self.cfg.strategies.swing
+        snaps = await self.market.snapshots([m for m, _, _ in todo], enrich=False)
+        for mint, symbol, why in todo:
+            self._swing_tried.add((mint, day))
+            snap = snaps.get(mint)
+            if snap is None or not snap.price_usd:
+                continue
+            if snap.sol_price_usd is None:
+                snap.sol_price_usd = self.sol_price
+            sig = Signal(mint=mint, symbol=symbol, strategy="swing", score=100.0,
+                         expected_move_pct=cfg.expected_move_pct, reason=why, stage=Stage.ESTABLISHED, snapshot=snap)
+            await self.try_enter(sig)
+            orders += 1
+        return orders
+
     async def fast_exits_once(self) -> int:
         """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
         if self.pool_prices is None or not self.cfg.exits.fast_price or self.offline_since is not None \
@@ -1135,14 +1182,18 @@ class Engine:
             asyncio.create_task(self._loop("pool_tapes", self.refresh_pool_tapes_once, self.cfg.crowd.loop_interval_s)),
             asyncio.create_task(self._loop("migration_curves", self.record_migration_curves_once, 20.0)),
         ]
+        if self.swing is not None and self.cfg.strategies.swing.enabled:
+            tasks.append(asyncio.create_task(self._loop("swing", self.swing_once,
+                                                        self.cfg.strategies.swing.check_interval_s)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
             tasks.append(asyncio.create_task(runner()))
         mode = "PAPER" if self.executor.simulated else "LIVE"
         note = self._startup_note(self.clock.now())
+        names = [s.name for s in self.strategies] + (["swing"] if self.swing is not None else [])
         await self.notifier.send("status", f"memebot started in {mode} mode. Strategies: "
-                                           f"{', '.join(s.name for s in self.strategies)}. "
+                                           f"{', '.join(names)}. "
                                            f"{len(self.portfolio.open_positions())} open position(s). {note}".strip())
         try:
             await self._stop.wait()
