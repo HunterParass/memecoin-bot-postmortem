@@ -1079,7 +1079,9 @@ class Engine:
         """Bookkeeping for every way a position can end (sold, written off, tokens gone)."""
         self.stats.exits += 1
         pnl = pos.realized_sol - pos.entry_sol
-        for msg in self.risk.on_position_closed(pos.mint, pnl, now, emergency=emergency):
+        scfg = getattr(self.cfg.strategies, pos.strategy, None)
+        for msg in self.risk.on_position_closed(pos.mint, pnl, now, emergency=emergency,
+                                                count_streak=getattr(scfg, "loss_streak_cooldown", True)):
             await self.notifier.send("halt", msg)
             self.store.event("halt", msg, ts=now)
         self.regime.record_trade_outcome(pnl > 0)
@@ -1167,6 +1169,8 @@ class Engine:
         """Pause a strategy whose last N trades have a profit factor below the floor."""
         hist = self._closed_pnls.setdefault(strategy, [])
         hist.append(pnl)
+        if not getattr(getattr(self.cfg.strategies, strategy, None), "auto_pause", True):
+            return
         n = self.cfg.risk.strategy_review_trades
         if len(hist) < n or strategy in self.paused_strategies:
             return

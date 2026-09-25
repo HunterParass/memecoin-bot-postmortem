@@ -386,3 +386,20 @@ def test_shadow_trades_keep_trigger_features_and_export_to_csv(tmp_path):
     [row] = list(csv.DictReader(out.open()))
     assert row["replies"] == "7" and row["creator"] == "CRE" and row["graduated"] == "True"
     assert row["minutes_to_graduation"] == "2.0" and row["ret_pct"] == "55.0"
+
+
+async def test_boost_losing_streaks_dont_pause_it_or_trigger_the_cooldown():
+    eng = boost_engine([5.0] * 20)
+    eng.cfg.risk.strategy_review_trades = 3
+    for i in range(6):
+        p = Position(mint=f"L{i}", symbol="L", strategy="boost", stage=Stage.CURVE, opened_at=NOW, entry_price_usd=1.0,
+                     entry_sol=0.05, tokens=1.0, remaining_tokens=0.0, high_price_usd=1.0, realized_sol=0.03)
+        await eng._on_closed(p, "stop", NOW, emergency=False)
+    assert "boost" not in eng.paused_strategies
+    assert eng.risk.state.consecutive_losses == 0 and eng.risk.can_trade(NOW)[0]
+    for i in range(4):                                            # other strategies still count
+        p = Position(mint=f"M{i}", symbol="M", strategy="migration", stage=Stage.MIGRATED, opened_at=NOW,
+                     entry_price_usd=1.0, entry_sol=0.05, tokens=1.0, remaining_tokens=0.0, high_price_usd=1.0,
+                     realized_sol=0.03)
+        await eng._on_closed(p, "stop", NOW, emergency=False)
+    assert "migration" in eng.paused_strategies and not eng.risk.can_trade(NOW)[0]

@@ -90,12 +90,15 @@ class RiskManager:
         self.state.peak_equity = 0.0
 
     # ---- trade outcomes -----------------------------------------------------
-    def on_position_closed(self, mint: str, pnl_sol: float, now: float, emergency: bool = False) -> list[str]:
+    def on_position_closed(self, mint: str, pnl_sol: float, now: float, emergency: bool = False,
+                           count_streak: bool = True) -> list[str]:
         msgs: list[str] = []
         s = self.state
         s.token_cooldowns[mint] = now + self.cfg.token_reentry_cooldown_minutes * 60
         if emergency:
             s.blacklist.add(mint)
+        if not count_streak:
+            return msgs
         if pnl_sol < 0:
             s.consecutive_losses += 1
             if s.consecutive_losses >= self.cfg.consecutive_loss_cooldown:

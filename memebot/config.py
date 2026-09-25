@@ -115,6 +115,10 @@ class StrategyToggle(BaseModel):
     max_chase_5m_pct: float = 25.0
     # Priority fee for this strategy's buys on the bonding curve (None = execution.priority_fee_sol).
     priority_fee_sol: float | None = None
+    # Pause the strategy after a bad run (risk.strategy_review_trades), and count its losses toward the
+    # loss-streak cooldown. Off only for strategies that switch themselves on and off.
+    auto_pause: bool = True
+    loss_streak_cooldown: bool = True
 
 
 class MigrationStrategyConfig(StrategyToggle):
@@ -247,6 +251,12 @@ class BoostStrategyConfig(StrategyToggle):
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep
     # the normal fee: a stop-loss must land fast.
     priority_fee_sol: float | None = 0.0002
+    # BOOST wins ~30% of trades (about +90%) and loses the rest (about -36%). Four losses in a row, or
+    # a profit factor under 0.8 over 25 trades, are routine for that shape, so the usual pause and
+    # cooldown would stop it for good on day one (they did on the Jul-Sep history). The shadow switch
+    # decides instead; the daily loss limit and the kill switch still apply.
+    auto_pause: bool = False
+    loss_streak_cooldown: bool = False
 
 
 class StrategiesConfig(BaseModel):

@@ -169,6 +169,28 @@ shadow trade (+85%). TRADE was a one-minute pump-and-dump and was stopped at −
 Of 24 trades closed so far, 7 sold into BOOST and 17 were stopped: an average of +28%, a median of
 −37%. That is far too few trades to judge; the full test runs overnight.
 
+## BOOST and the bot's risk rules
+
+The bot's risk rules were written for strategies that win more often than they lose. BOOST wins ~30%
+of trades (about +90%) and loses the rest (about −36%). Replaying its Jul–Sep trades through the rules
+(2 slots, 0.8 SOL, ~6% of the balance a trade):
+
+| risk rules | always on | with the shadow switch |
+|---|---|---|
+| all current rules | **auto-paused for good after 25 trades** | **auto-paused for good after 43 trades** |
+| no strategy auto-pause | 1,100 trades, 0.8 → 4.6 SOL | 718 trades, 0.8 → 8.0 SOL |
+| also no loss-streak cooldown | 1,201 trades, 0.8 → 15.7 SOL | 825 trades, 0.8 → 13.3 SOL |
+
+So BOOST is exempt from both. The shadow switch turns it off and back on instead. The daily loss
+limit and the 25% kill switch still apply. The balances assume the history repeats and fills never get
+worse at larger sizes; the useful part is the comparison between rows.
+
+**How volatile it is:** even with the switch, the replay dropped 49% (at 4% of the balance a trade) to
+74% (at 6%) below its peak along the way, and fell 25% within its first one to two weeks. In paper mode
+the kill switch will probably fire at some point. That's the safety net working, not a bug: look at
+`memebot report`, then `memebot reset-kill-switch` to carry on paper testing. With real money, a
+strategy this volatile needs a bankroll you can afford to see halved.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the
