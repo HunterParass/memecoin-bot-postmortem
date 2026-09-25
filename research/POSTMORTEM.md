@@ -109,7 +109,7 @@ few days (Sep 21–25) were −3.9% on 46 trades.
 | 1 | **Stop trading the migration strategy.** It has no edge after fees | +7 on every trade not taken | done: off by default (a `config.yaml` copied earlier still says `enabled: true`) |
 | 2 | **BOOST strategy** with its own scanner, the research's exact rules, and the shadow-trade on/off switch | +2 to +8 on history (unproven on unselected coins) | built (`strategies.boost`), paper only |
 | 3 | Only buy BOOST coins near their high (within 15% of the peak) | +2 to +3 | built into #2 |
-| 4 | Cheaper execution for BOOST: it is not a race, so the priority fee can be low | ~+1 | next |
+| 4 | Cheaper execution for BOOST: it is not a race, so the buy pays a lower priority fee (0.0002 instead of 0.0005 SOL; sells keep the normal fee) | ~+0.5 | done |
 | 5 | Direct pump.fun / PumpSwap swaps instead of PumpPortal/Jupiter (no 0.5% fee a side) | ~+1 | later: needs on-chain testing |
 | 6 | Bigger trades (0.15 SOL) once paper results are positive | ~+0.7 | only after proof |
 

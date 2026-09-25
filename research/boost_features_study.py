@@ -25,13 +25,14 @@ from pathlib import Path
 import httpx
 
 sys.path.insert(0, str(Path(__file__).parent))
+import copy_trading_study  # noqa: E402
 from boost_study import C, T, load_calls, trade  # noqa: E402
-from copy_trading_study import HEADERS, TRADES_URL, _ts, get  # noqa: E402
+from copy_trading_study import HEADERS, TRADES_URL, _pace, _ts  # noqa: E402
 from entry_features_study import load_sol  # noqa: E402
 
 from memebot.constants import PUMP_GRADUATION_MCAP_SOL  # noqa: E402
 
-MAX_PAGES = 40  # 4,000 curve trades before the entry; busier curves keep their most recent 4,000
+MAX_PAGES = 25  # 2,500 curve trades before the entry; busier curves keep their most recent 2,500
 SPLIT = datetime(2026, 8, 21, tzinfo=timezone.utc).timestamp()
 
 
@@ -52,12 +53,35 @@ def triggers(args) -> list[dict]:
     return out
 
 
-async def curve_trades_before(client, mint: str, before: float) -> tuple[list[list], bool]:
-    """Bonding-curve trades before `before`, oldest first. (trades, reached the coin's first trade?)"""
+STATUS: dict[int, int] = defaultdict(int)
+
+
+async def fetch(client, url: str) -> dict | None:
+    """GET with even pacing; retries 429/5xx/network errors. None only when it keeps failing."""
+    for k in range(12):
+        await _pace()
+        try:
+            r = await client.get(url)
+        except httpx.TransportError:
+            STATUS[0] += 1
+            await asyncio.sleep(1 + k)
+            continue
+        STATUS[r.status_code] += 1
+        if r.status_code == 200:
+            return r.json()
+        await asyncio.sleep(min(10, 1 + k))
+    return None
+
+
+async def curve_trades_before(client, mint: str, before: float) -> tuple[list[list], bool] | None:
+    """Bonding-curve trades before `before`, oldest first: (trades, reached the coin's first trade?),
+    or None if the download failed."""
     cursor, out = f"9999999999999999999999-{int(before * 1000)}", []
     for _ in range(MAX_PAGES):
-        d = await get(client, TRADES_URL.format(mint=mint, cursor=cursor))
-        if not d or not d.get("trades"):
+        d = await fetch(client, TRADES_URL.format(mint=mint, cursor=cursor))
+        if d is None:
+            return None
+        if not d.get("trades"):
             return out[::-1], True
         for t in d["trades"]:
             if t.get("program") == "pump":
@@ -81,13 +105,16 @@ async def download(args) -> None:
         async def one(r):
             nonlocal n
             async with sem:
-                trades, complete = await curve_trades_before(client, r["mint"], r["entry_t"])
+                res = await curve_trades_before(client, r["mint"], r["entry_t"])
+            if res is None:
+                return  # not cached: the next run tries again
+            trades, complete = res
             with cache.open("a") as f:
                 f.write(json.dumps({"mint": r["mint"], "entry_t": r["entry_t"], "complete": complete,
                                     "trades": trades}) + "\n")
             n += 1
-            if n % 100 == 0:
-                print(f"downloaded {n}/{len(todo)}", flush=True)
+            if n % 25 == 0:
+                print(f"downloaded {n}/{len(todo)}, HTTP status counts {dict(STATUS)}", flush=True)
         await asyncio.gather(*(one(r) for r in todo))
 
 
@@ -197,10 +224,12 @@ def main() -> None:
     ap.add_argument("--grad", required=True)
     ap.add_argument("--sol-prices", required=True)
     ap.add_argument("--cache", required=True)
-    ap.add_argument("--concurrency", type=int, default=3)
+    ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--pace", type=float, default=0.1, help="seconds between requests (pump.fun refuses bursts)")
     ap.add_argument("cmd", choices=["download", "analyze"])
     args = ap.parse_args()
     if args.cmd == "download":
+        copy_trading_study._PACE_S = args.pace
         asyncio.run(download(args))
     else:
         analyze(args)
