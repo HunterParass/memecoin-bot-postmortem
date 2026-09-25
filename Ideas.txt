@@ -667,6 +667,23 @@ and graduation price curves (`memebot migration-curve`).
     trade by trade (research/DEEP_RESEARCH.md #14). The shadow switch stays.
     IMPORTANCE - | MY CALL: TRASH
 
+99. First-minute scalping (what the profitable wallets do)   [TESTING]
+    The top 5% of repeat wallets buy ~1 minute after launch at ~29% of the
+    graduation price and sell within a minute; positions opened in a coin's first
+    30 s returned +26% to +63% (research/PROFITABLE_BOTS.md). But those were called
+    coins, which pumped by definition. research/early_entry_study.py tests the bot
+    buying 2-20 s after launch and selling 15-120 s later on random new coins,
+    after costs (curve fee, router fee, launch slippage, a higher priority fee to
+    land in the first seconds). Our PumpPortal feed sees launches within ~1 s, so
+    this is within reach if the numbers hold. Insiders sell into the first buyers,
+    so expect it to fail on unselected coins.
+    IMPORTANCE 7 if it holds | RISK HIGH | COST free | EFFORT M | MY CALL: WAIT FOR THE TEST
+
+100. Never add to a loser   [ALREADY TRUE]
+    The bottom 5% of wallets bought 3.4 times per coin (averaging down); the top 5%
+    1.8. The bot buys once per coin and has a re-entry cooldown.
+    IMPORTANCE - | MY CALL: KEEP
+
 ================================================================================
  MY TOP LIST (updated Sept 25, after the post-mortem)
    Where we are: migration and momentum are off (they lose 7% a trade after fees,
