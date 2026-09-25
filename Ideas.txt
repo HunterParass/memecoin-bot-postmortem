@@ -428,10 +428,17 @@ and graduation price curves (`memebot migration-curve`).
     if the edge holds. The crowd panic-sells the flush; we buy the reclaim.
     IMPORTANCE 7 | RISK MED | COST free | EFFORT S | MY CALL: COLLECT MORE DATA, THEN BUILD
 
+65. The viral "86% win rate" MACD strategy   [TESTED: FAILED]
+    MACD crosses up below zero, price above the 200 average, 1.5:1 target. On 462
+    real graduations: 21-38% win rate and -5% to -12% a trade with every exit
+    and variant tried (research/REAL_DATA_RESULTS.md). An outside test on Ethereum
+    got 21% and -40%. Kept as `memebot backtest --rule macd` for re-checks.
+    IMPORTANCE 1 | RISK HIGH | COST free | EFFORT done | MY CALL: TRASH
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.
-   Trashed: 7, 8, 9, 62 (failed the candle replay).
+   Trashed: 7, 8, 9, 62 and 65 (failed the candle replay).
    Next best in my opinion: 64 (flush-and-reclaim, after more data), 56 (tune graduation
    timing, after a week of running),
    52 (tax export, before going live), 46 (exit

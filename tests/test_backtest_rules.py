@@ -92,11 +92,13 @@ def test_compare_rules_table(tmp_path):
     PoolHistory("m", "m", None, START, 100_000, candles_from_closes(closes, vol=1_000)).save(tmp_path / "m.json")
     rows = compare_rules(load_dir(tmp_path), Config())
     names = [r.name for r in rows]
-    assert names == ["momentum", "base", "migration (min 4)", "migration (min 7)", "flush", "survivor (min 20)"]
+    assert names == ["momentum", "base", "migration (min 4)", "migration (min 7)", "flush", "survivor (min 20)",
+                     "macd (viral 86%)"]
     assert next(r for r in rows if r.name == "flush").trades >= 1
     assert next(r for r in rows if r.name == "migration (min 7)").trades >= 1
     assert main(["backtest", "--dir", str(tmp_path), "--compare", "--front-run-walls"]) == 0
     assert main(["backtest", "--dir", str(tmp_path), "--rule", "flush"]) == 0
+    assert main(["backtest", "--dir", str(tmp_path), "--rule", "macd"]) == 0
     assert main(["backtest", "--dir", str(tmp_path), "--rule", "migration", "--min-minutes", "4"]) == 0
 
 
@@ -112,3 +114,22 @@ def test_survivor_rule_needs_an_intact_first_20_minutes():
         assert bool(hits) is expect
         if hits:
             assert hits == [19]                     # exactly once, at minute 20
+
+
+def test_macd_rule_needs_a_cross_below_zero_in_an_uptrend():
+    from memebot.backtest.candles import MacdRule
+
+    # long steady uptrend (above the 200 average), a dip that turns MACD negative, then the turn up
+    closes = [1.0 * 1.002 ** i for i in range(260)]
+    closes += [closes[-1] * 0.995 ** k for k in range(1, 16)]
+    closes += [closes[-1] * 1.004 ** k for k in range(1, 20)]
+    c = candles_from_closes(closes, vol=1_000)
+    ph = PoolHistory("m", "m", None, START, 100_000, c)
+    rule = MacdRule()
+    assert rule.prepare(ph)
+    hits = [i for i in range(len(c)) if rule.signal(c, i)]
+    assert hits and all(i > 260 for i in hits)                     # only after the dip turns up
+    assert all(rule._macd[i] < 0 for i in hits)
+    down = candles_from_closes([1.0 * 0.998 ** i for i in range(300)], vol=1_000)
+    rule.prepare(PoolHistory("d", "d", None, START, 100_000, down))
+    assert not any(rule.signal(down, i) for i in range(len(down)))  # below the 200 average: never

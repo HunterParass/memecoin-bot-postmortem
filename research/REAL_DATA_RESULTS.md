@@ -53,6 +53,28 @@ Caveat: these are tokens someone called in a public channel, not every graduatio
 candles assume the worst order inside each minute (low before high), so stops look slightly worse
 than a bot re-checking every 2 seconds would get.
 
+### The viral "86% win rate" MACD strategy (tested Sept 2026)
+
+The rules, from the [video](https://www.youtube.com/watch?v=rf_EQvubKlk): buy when the MACD line
+(12/26) crosses above its signal line (9) while both are below zero, only with price above the 200-period
+moving average; stop below the average, target 1.5x the risk. The video shows a handful of hand-picked
+trades; [an independent test](https://letters.statsedgetrading.com/p/i-tested-a-viral-86-win-rate-macd)
+of thousands of trades on Ethereum got a 21% win rate and −40%. On our 462 graduations (1-minute candles,
+costs included), `memebot backtest --rule macd`:
+
+| version | exits | trades | win rate | avg per trade |
+|---|---|---|---|---|
+| as in the video | bot exits (22% stop, TP ladder) | 52 | 21% | −12.1% |
+| as in the video | 10% stop, 15% target (1.5:1) | 58 | 38% | −5.3% |
+| as in the video | 20% stop, 30% target (1.5:1) | 52 | 35% | −6.3% |
+| no 200 average | bot exits | 506 | 32% | −7.3% |
+| any crossover | bot exits | 654 | 33% | −5.7% |
+
+No version won more than 38% of trades, and every one lost money, more than the migration rule (−3.2%).
+A win rate means little on its own: a strategy with a tight target and a wide stop can win 86% of trades
+and still lose money, because the few losses are bigger than all the small wins. → **Not added to the
+live bot.** The rule stays in the backtester so the claim can be re-checked (idea #65).
+
 ## Dataset study (MELT + calls): short version
 1. **Buying at the moment of graduation loses badly**: median **−68%**, and 87% of tokens fell 22%+
    within 20 minutes (a stop would have fired). The bot never buys at graduation; it waits and

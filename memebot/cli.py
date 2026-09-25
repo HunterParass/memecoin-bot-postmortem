@@ -481,6 +481,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         BaseBreakoutRule,
         CandleRule,
         FlushReversalRule,
+        MacdRule,
         MigrationRule,
         SurvivorRule,
         backtest_pools,
@@ -518,6 +519,8 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         rule = FlushReversalRule()
     elif args.rule == "survivor":
         rule = SurvivorRule()
+    elif args.rule == "macd":
+        rule = MacdRule()
     else:
         rule = CandleRule(min_change_short_pct=args.min_change_5m, min_volume_accel=args.min_volume_accel,
                           confirmations=args.confirmations)
@@ -884,8 +887,9 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--min-change-5m", type=float, default=3.0)
     bt.add_argument("--min-volume-accel", type=float, default=1.5)
     bt.add_argument("--confirmations", type=int, default=2)
-    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush", "survivor"], default="momentum",
-                    help="momentum breakout (default), base-then-breakout, post-graduation entry, or flush reversal")
+    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush", "survivor", "macd"], default="momentum",
+                    help="momentum breakout (default), base-then-breakout, post-graduation entry, flush reversal, "
+                         "survivor, or the viral MACD strategy")
     bt.add_argument("--compare", action="store_true", help="run every rule against random entries in one table")
     bt.add_argument("--min-minutes", type=float, default=7.0, help="migration rule: earliest entry after graduation")
     bt.add_argument("--front-run-walls", action="store_true", help="take profits just below crowd walls")

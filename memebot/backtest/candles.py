@@ -265,12 +265,62 @@ class SurvivorRule:
         return sum(x[V] for x in window) >= self.min_volume_usd
 
 
+def _ema(values: list[float], n: int) -> list[float]:
+    k = 2 / (n + 1)
+    out: list[float] = []
+    e: float | None = None
+    for v in values:
+        e = v if e is None else e + k * (v - e)
+        out.append(e)
+    return out
+
+
+@dataclass
+class MacdRule:
+    """The viral "86% win rate" MACD strategy: the MACD line crosses above its signal line while
+    both are below zero, with price above the 200-period moving average. Kept so the claim can be
+    re-checked (`memebot backtest --rule macd`); on 462 real graduations it won 21-38% of trades
+    and lost money with every exit tried (research/REAL_DATA_RESULTS.md)."""
+
+    fast: int = 12
+    slow: int = 26
+    signal_len: int = 9
+    trend: int = 200                 # moving-average trend filter length (0 = off)
+    below_zero: bool = True
+    min_volume_5m_usd: float = 2_000.0
+    confirmations: int = 1
+    lookback_long: int = 35
+    _macd: list[float] = field(default_factory=list)
+    _sig: list[float] = field(default_factory=list)
+    _trend: list[float] = field(default_factory=list)
+
+    def prepare(self, ph: "PoolHistory") -> bool:
+        closes = [x[C] for x in ph.candles]
+        self._macd = [f - s for f, s in zip(_ema(closes, self.fast), _ema(closes, self.slow))]
+        self._sig = _ema(self._macd, self.signal_len)
+        self._trend = _ema(closes, self.trend) if self.trend else []
+        return True
+
+    def signal(self, c: list[list[float]], i: int) -> bool:
+        if i < max(self.slow + self.signal_len, self.trend, 5):
+            return False
+        m, s = self._macd, self._sig
+        if not (m[i - 1] <= s[i - 1] and m[i] > s[i]):
+            return False
+        if self.below_zero and m[i] >= 0:
+            return False
+        if self._trend and c[i][C] <= self._trend[i]:
+            return False
+        return sum(x[V] for x in c[i - 4 : i + 1]) >= self.min_volume_5m_usd
+
+
 RULES = {
     "momentum": CandleRule,
     "base": BaseBreakoutRule,
     "migration": MigrationRule,
     "flush": FlushReversalRule,
     "survivor": SurvivorRule,
+    "macd": MacdRule,
 }
 
 
@@ -436,6 +486,7 @@ def default_rule_set() -> dict[str, object]:
         "migration (min 7)": MigrationRule(min_minutes=7),
         "flush": FlushReversalRule(),
         "survivor (min 20)": SurvivorRule(),
+        "macd (viral 86%)": MacdRule(),
     }
 
 
