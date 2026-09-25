@@ -89,6 +89,7 @@ def features(trades: list[list]) -> dict[str, float]:
     total = sum(t[3] for t in trades) or 1.0
     buyers = [w for w, b in bought.items() if b > 0]
     return {
+        "creator": creator,
         "top1_share": holders[0] / held if holders else 0.0,
         "top10_share": sum(holders[:10]) / held if holders else 0.0,
         "launch_5s_share": early / buy_sol if buy_sol else 0.0,
