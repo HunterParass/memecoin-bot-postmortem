@@ -20,6 +20,7 @@ The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a 
 | 9 | Big buys (5+ SOL) right after graduation? | No signal; early sell pressure is a bad sign |
 | 10 | Narratives (AI, animals, politics, hype)? | No theme stands out |
 | 11 | Buy late on the bonding curve and sell into pump.fun's BOOST buyback? | **The one lead: +9% a trade in Sept, but −5% in the month before** |
+| 12 | Does rising pump.fun activity (fees, DefiLlama) predict better trades? | No: the period matters, not the fee trend |
 
 ## 1. Trench / safety signals from the bonding-curve trades
 
@@ -169,9 +170,23 @@ exit_overrides:
     time_stop_minutes: 60
 ```
 
+## 12. pump.fun activity as an on/off switch
+
+pump.fun's daily fees ([DefiLlama](https://defillama.com/protocol/pump)) went from ~$1.7M in mid-July to
+~$4–7M in August–September, the same months our trades improved. But "activity rising" (7-day average
+over 30-day average, using only the previous day's data) didn't separate good trades from bad:
+
+| fees, 7-day / 30-day | migration early | migration late | BOOST trade early | BOOST trade late |
+|---|---|---|---|---|
+| flat (0.9–1.1) | −10.3% (173) | −2.0% (131) | −3.9% (213) | +6.8% (476) |
+| rising (≥ 1.1) | −10.5% (453) | −2.9% (298) | −5.4% (839) | +11.4% (487) |
+
+The later period is better in every row regardless of the fee trend. Whatever changed in late August
+isn't captured by this simple switch, so it isn't a usable filter yet.
+
 ## Bottom line
 
-Eleven questions, one lead. Price, volume, holder, creator-behaviour, timing, narrative, call-following
+Twelve questions, one lead, and one change to the bot (the creator-history check). Price, volume, holder, creator-behaviour, timing, narrative, call-following
 and copy-trading signals all lose money after pump.fun's fees on fresh coins; safety-style filters sort
 bad from worse. The exception is buying late on the curve and selling into BOOST, which made +9% a
 trade over the last five weeks and lost before that. Worth paper-testing, not worth real money until
