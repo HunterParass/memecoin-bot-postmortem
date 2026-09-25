@@ -667,17 +667,17 @@ and graduation price curves (`memebot migration-curve`).
     trade by trade (research/DEEP_RESEARCH.md #14). The shadow switch stays.
     IMPORTANCE - | MY CALL: TRASH
 
-99. First-minute scalping (what the profitable wallets do)   [TESTING]
+99. First-minute scalping (what the profitable wallets do)   [TESTED: FAILED]
     The top 5% of repeat wallets buy ~1 minute after launch at ~29% of the
     graduation price and sell within a minute; positions opened in a coin's first
     30 s returned +26% to +63% (research/PROFITABLE_BOTS.md). But those were called
     coins, which pumped by definition. research/early_entry_study.py tests the bot
     buying 2-20 s after launch and selling 15-120 s later on random new coins,
     after costs (curve fee, router fee, launch slippage, a higher priority fee to
-    land in the first seconds). Our PumpPortal feed sees launches within ~1 s, so
-    this is within reach if the numbers hold. Insiders sell into the first buyers,
-    so expect it to fail on unselected coins.
-    IMPORTANCE 7 if it holds | RISK HIGH | COST free | EFFORT M | MY CALL: WAIT FOR THE TEST
+    land in the first seconds). Result on 600 random new coins: -10% to -20% a trade
+    for every entry delay (2-20 s) and holding time (15-120 s). The called-coin
+    numbers were selection bias; the early winners are insiders and same-block bots.
+    IMPORTANCE - | RISK HIGH | COST free | EFFORT done | MY CALL: TRASH
 
 100. Never add to a loser   [ALREADY TRUE]
     The bottom 5% of wallets bought 3.4 times per coin (averaging down); the top 5%
@@ -695,5 +695,5 @@ and graduation price curves (`memebot migration-curve`).
    After 2-3 weeks of shadow data: 80 + 81 + 83 (pick better triggers), 91
      (paper vs shadow), 92 and 96 (hour, winner size).
    Before any real money: 95 (VPS), 86 and 87 (cheaper, faster execution).
-   Trashed: 7, 8, 9, 62, 65, 67, 70, 97, 98, and every exit tweak in 66/77.
+   Trashed: 7, 8, 9, 62, 65, 67, 70, 97, 98, 99, and every exit tweak in 66/77.
 ================================================================================

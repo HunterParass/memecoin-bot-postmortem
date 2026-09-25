@@ -179,12 +179,23 @@ graduation price, and are gone a minute later. Their exit liquidity is the late 
 bottom wallets that average down. Our migration strategy bought minutes to hours after graduation:
 the worst place on this table.
 
-**Caveat:** these coins were picked by a call channel because they pumped early. Early buyers of
-coins that later got called were bound to look good; early buyers of the thousands of coins that
-died aren't in the data. `research/early_entry_study.py` repeats the test on a random sample of
-*every* new coin (the forward-test snapshots) and simulates the bot buying 2–20 s after launch and
-selling 15–120 s later. pump.fun throttles the download to ~1 request a second, so the result comes
-with the overnight check-in.
+**Caveat, and the test that settles it:** these coins were picked by a call channel because they
+pumped early, so their early buyers were bound to look good. `research/early_entry_study.py` repeated
+the test on 600 random new coins (every launch, Sept 25; 474 with 5+ trades in their first 3 minutes).
+It simulated the bot buying X seconds after launch at the going price and selling Y seconds later, with
+curve costs (~8.9% a round trip: fee, router fee, launch slippage, network fees):
+
+| bot buys after launch | sell 15 s later | 30 s | 60 s | 120 s |
+|---|---|---|---|---|
+| 2 s | −12.9% | −17.0% | −17.8% | −20.0% |
+| 5 s | −10.9% | −16.2% | −15.3% | −16.8% |
+| 10 s | −13.1% | −15.4% | −15.2% | −17.7% |
+| 20 s | −12.4% | −10.2% | −14.2% | −14.1% |
+
+(average a trade; medians −9% to −14%.) **First-minute scalping loses on unselected coins at every
+delay and holding time.** The profitable early wallets are insiders and same-block bots. The creator's
+own launch buy is in the 0–5 s bucket, and those wallets exit into whoever arrives a few seconds
+later. Our PumpPortal feed would put us among the people arriving a few seconds later.
 
 ## Using the crowd against itself
 
