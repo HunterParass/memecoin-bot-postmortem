@@ -143,3 +143,65 @@ slippage and network fees:
 would barely break even. The `copytrade` strategy stays off. The one lesson that transfers: buying
 within about 30 seconds *after* a fast trader buys is one of the worst entries there is (they sell into
 it), which is what the copytrade `fade` mode is for.
+
+## What profitable wallets actually do, measured (Sept 25 2026)
+
+`research/wallet_behavior_study.py`: every trade of 515 coins from launch (1.2 million trades, 134,709
+wallets with a cost basis), each wallet's result per coin (SOL out + unsold tokens at the last price −
+SOL in, before fees). Groups are wallets that traded 5+ of the coins:
+
+| | top 5% | middle | bottom 5% | one-time "tourists" (1–2 coins) |
+|---|---|---|---|---|
+| wallets | 459 | 8,275 | 459 | 113,030 |
+| return on money in | **+24%** | +3% | −18% | −1% |
+| coins that made money | 64% | 43% | 29% | 0% (median) |
+| first buy after launch (median) | **61 s** | 170 s | 132 s | 452 s |
+| price paid vs the graduation price | **29%** | 40% | 54% | 55% |
+| holding time (median) | **58 s** | 108 s | 138 s | 254 s |
+| buy size (median) | 1.0 SOL | 0.2 SOL | 0.5 SOL | 0.15 SOL |
+| buys per coin | 1.8 | 1.6 | **3.4** (averaging down) | 1.0 |
+| first buy on the bonding curve | 97% | 80% | 72% | 100% |
+
+Across every position, **how soon after launch a wallet bought decides almost everything**:
+
+| first buy after launch | positions | return on money in | positions in profit |
+|---|---|---|---|
+| 0–5 s | 677 | +62.7% | 64% |
+| 5–30 s | 14,093 | +26.3% | 57% |
+| 30–120 s | 79,017 | +8.9% | 46% |
+| 2–10 min | 88,518 | −5.1% | 39% |
+| 10–30 min | 60,395 | −4.9% | 38% |
+
+Short holds did best too: under 10 s +12.7%, over 30 minutes −9.2%.
+
+**The difference between them and us:** they are in during the first minute, pay a third of the
+graduation price, and are gone a minute later. Their exit liquidity is the late tourists and the
+bottom wallets that average down. Our migration strategy bought minutes to hours after graduation:
+the worst place on this table.
+
+**Caveat:** these coins were picked by a call channel because they pumped early. Early buyers of
+coins that later got called were bound to look good; early buyers of the thousands of coins that
+died aren't in the data. `research/early_entry_study.py` repeats the test on a random sample of
+*every* new coin (the forward-test snapshots) and simulates the bot buying 2–20 s after launch and
+selling 15–120 s later. pump.fun throttles the download to ~1 request a second, so the result comes
+with the overnight check-in.
+
+## Using the crowd against itself
+
+| What the crowd does | Evidence | Can we trade against it? |
+|---|---|---|
+| Buys when a coin trends on X/Telegram | Calls lose 10–16% a trade (DEEP_RESEARCH #2); "social is a lagging indicator in 2026" ([Route 2 FI](https://theblackswans.substack.com/p/memecoin-season-is-back-how-to-trench)) | Only by *not* doing it; nothing to short on the curve |
+| Sells half at 2x ("take initials, moonbag the rest") | The standard flipper rule ([Route 2 FI](https://theblackswans.substack.com/p/memecoin-season-is-back-how-to-trench)); sell walls at 2x/3x/5x the graduation market cap | Yes, as an exit: sell just before the wall (`exits.front_run_walls`, built, off). Moot for BOOST (it sells into the buyback) |
+| Copies KOL wallets | KOLs buy early, followers pump it, KOLs sell into them ([arXiv 2601.08641](https://arxiv.org/html/2601.08641v1)) | `copytrade.mode: fade` (never buy right after tracked wallets) is built; copying lost at home latency |
+| Panic-sells in dumps | After the crowd's heaviest net selling, the next 15 minutes were "less bad" (median −16% to −19%) than after mild buying (−32% to −36%) | No: still negative, far below the ~6% round-trip cost |
+| Averages down on losers | The bottom 5% bought 3.4 times per coin on average | Only as a rule for ourselves: never add to a loser (the bot doesn't) |
+| Buys late on the curve for the BOOST | Graduations went from ~0.8% to 4.7–6.7% of launches after BOOST ([The Block](https://www.theblock.co/post/409815/pump-fun-token-graduation-rate-jumps-boost-changes-launch-incentives)) | That's our trade too; the shadow switch stops it when the crowd makes it stop paying |
+
+## "73% of pump.fun traders are profitable"?
+
+[CoinGecko](https://www.coingecko.com/research/publications/pump-fun-traders-are-making-a-comeback)
+counted 70–73% of wallets as profitable in March–April 2026, up from 30% in mid-2025. It counts
+*realized* profit only, so anyone holding a coin that went to zero isn't a loser. Bots and wash
+trading weren't filtered out, and 65% of the "profitable" wallets made $1–$500 in the month. Route 2 FI
+counts 0.25% of traders above $500 profit over 60 days. Both fit what we measured: a small, fast group
+wins steadily, and the losses land on everyone who comes later.
