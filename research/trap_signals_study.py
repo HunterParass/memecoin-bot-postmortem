@@ -37,7 +37,7 @@ from copy_trading_study import HEADERS, TRADES_URL, _ts, get  # noqa: E402
 from curve_features_study import outcome  # noqa: E402
 from entry_features_study import load_sol  # noqa: E402
 
-from memebot.backtest.candles import TS, PoolHistory  # noqa: E402
+from memebot.backtest.candles import TS, PoolHistory, _simulate_trade  # noqa: E402
 from memebot.config import Config  # noqa: E402
 from memebot.risk.costs import CostModel  # noqa: E402
 
@@ -135,6 +135,8 @@ def main() -> None:
     ap.add_argument("--sol-prices", required=True)
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--no-download", action="store_true", help="analyze what's already downloaded")
+    ap.add_argument("--outcome", choices=["migration", "minute7"], default="migration",
+                    help="the migration rule's trade, or a buy at minute 7 for every coin")
     args = ap.parse_args()
     pool_dir = Path(args.dir)
     cache = pool_dir.parent / (pool_dir.name + "_traps.jsonl")
@@ -153,14 +155,21 @@ def main() -> None:
         ph = PoolHistory.load(f)
         if not ph.created_at or not ph.candles or ph.candles[0][TS] - ph.created_at > 120:
             continue
-        ret = outcome(ph, cfg, costs, sol_at(ph.created_at))
+        if args.outcome == "migration":
+            ret = outcome(ph, cfg, costs, sol_at(ph.created_at))
+        else:  # every coin: buy at minute 7 after graduation, bot exits and fees
+            i = next((k for k, x in enumerate(ph.candles) if x[TS] >= ph.created_at + 420), None)
+            tr = None if i is None else _simulate_trade(ph.candles, i, cfg.exits_for("migration"), costs, 0.07,
+                                                         sol_at(ph.created_at), ph.liquidity_usd, "migration",
+                                                         dex_id="pumpswap")
+            ret = tr.ret_pct if tr else None
         if ret is not None:
             rows.append({"opened": ph.created_at, "ret": ret, **fe})
     rows.sort(key=lambda r: r["opened"])
     half = len(rows) // 2
     train, test = rows[:half], rows[half:]
     cut = datetime.fromtimestamp(rows[half]["opened"], tz=timezone.utc) if rows else None
-    print(f"{len(rows)} migration trades with a full curve history; split {cut:%Y-%m-%d}")
+    print(f"{len(rows)} trades ({args.outcome}) with a full curve history; split {cut:%Y-%m-%d}")
     print(f"all: train {statistics.mean(r['ret'] for r in train):+.1f}%, test {statistics.mean(r['ret'] for r in test):+.1f}%")
     edges = {
         "top1_share": [0, 0.03, 0.05, 0.08, 0.12, 0.2, 1.01],

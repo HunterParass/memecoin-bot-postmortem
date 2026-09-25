@@ -9,7 +9,7 @@ The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a 
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | Do trench/safety filters (dev sold, bundles, top holders, flippers, buyers) predict post-graduation results? | see below |
+| 1 | Do trench/safety filters (dev sold, bundles, top holders, flippers, buyers) predict post-graduation results? | They sort bad from worse (a few % a trade); nothing turns profitable |
 | 2 | Does following Telegram calls make money? | **No: −10% to −16% a trade** |
 | 3 | Are some call channels worth following? | Not testable: the dataset is one channel |
 | 4 | Do serial launchers' coins do worse? | see below |
@@ -19,6 +19,31 @@ The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a 
 | 8 | Better exits under real fees? | No combination is profitable; best −7.8% |
 | 9 | Big buys (5+ SOL) right after graduation? | No signal; early sell pressure is a bad sign |
 | 10 | Narratives (AI, animals, politics, hype)? | No theme stands out |
+
+## 1. Trench / safety signals from the bonding-curve trades
+
+`research/trap_signals_study.py` rebuilds, from every bonding-curve trade before graduation, the signals
+trench traders filter on (and the bot partly checks): top-holder share, launch-bundle share (first 5
+seconds), creator selling, flipper share, number of buyers, churn per wallet, the final rush, curve
+length. 315 graduated coins with a complete curve so far (random sample of the 2,408), outcome = buy at
+minute 7 after graduation with the bot's exits and real fees, split at 2026-08-13:
+
+| signal | early | late |
+|---|---|---|
+| all coins | −11.7% | −12.9% |
+| top wallet holds 3–5% of the curve buys | −9.8% (51) | −10.1% (51) |
+| top wallet 5–8% | −16.0% (54) | −11.8% (66) |
+| top wallet 8–12% | −20.6% (27) | −15.1% (18) |
+| churn under 1 SOL per wallet (little wash-like trading) | −3.4% (26) | −8.8% (43) |
+| churn 1–2 SOL per wallet | −14.4% (107) | −13.6% (99) |
+| creator sold half+ before graduation | −12.3% (125) | −12.1% (100) |
+| creator held | −9.8% (32) | −13.2% (58) |
+
+Concentrated holders and heavy churn (wash trading) are consistently worse, which backs the bot's
+holder-concentration and organic-volume checks. Launch bundles, creator selling, flippers, buyer count
+and the final rush were inconsistent between periods. The best buckets still lose 3–10% a trade, and
+combining the two good filters leaves too few coins (11) to judge. **Filters sort bad from worse; they
+don't find winners.**
 
 ## 2 and 7. Following Telegram calls (and buying on the curve)
 
