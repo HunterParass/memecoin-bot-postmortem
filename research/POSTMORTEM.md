@@ -164,10 +164,11 @@ shadow trade (+85%). TRADE was a one-minute pump-and-dump and was stopped at −
 - After graduation, the curve account reads as zeros, so graduations went unnoticed.
 - A restart judged a coin a second time.
 
-**First look at all coins, not just called ones** (forward test, 1,612 launches between 18:00 and
-20:00 UTC): 1.8% reached 60% of the graduation price on the curve, and about half of those graduated.
-Of 24 trades closed so far, 7 sold into BOOST and 17 were stopped: an average of +28%, a median of
-−37%. That is far too few trades to judge; the full test runs overnight.
+**First look at all coins, not just called ones** (forward test, 2,228 launches between 18:00 and
+21:00 UTC Sept 25): 36 coins (1.6%) reached 60% of the graduation price on the curve, and 56% of those
+graduated. Of 31 trades closed: 10 sold into BOOST and 21 were stopped, for an average of **+23%** (median −36%,
+26% winners). Coins near their high (29 closed) averaged +27%. That's the right direction, but it is one
+evening of about 12 triggers an hour, in the same hot stretch the history liked. The full test runs overnight.
 
 ## BOOST and the bot's risk rules
 
