@@ -101,3 +101,45 @@ async def test_pretrade_rejects_a_hidden_single_holder():
     off = SafetyInspector(SafetyConfig(check_linked_holders=False), rpc, FakeJupiter(True), None, CreatorRegistry(),
                           ReputationDB(Store(":memory:"), rpc))
     assert off.tracer is None and (await off.pretrade_check(cand, make_snapshot("MINTX"), 0.1))[0]
+
+
+class FakePumpFun:
+    def __init__(self, coins):
+        self.coins = coins
+        self.calls = 0
+
+    async def creator_history(self, creator, exclude_mint=None):
+        from memebot.data.pumpfun import CreatorHistory
+
+        self.calls += 1
+        if self.coins is None:
+            raise RuntimeError("pump.fun rate limited")
+        others = [c for c in self.coins if c["mint"] != exclude_mint]
+        return CreatorHistory(len(others), sum(c["complete"] for c in others))
+
+
+async def test_creator_history_rejects_serial_launchers_and_never_blocks_on_errors():
+    def inspector(coins):
+        rpc = HolderRpc([(w(), 1_000_000.0)], {})
+        return SafetyInspector(SafetyConfig(check_linked_holders=False), rpc, FakeJupiter(True), None,
+                               CreatorRegistry(), ReputationDB(Store(":memory:"), rpc), pumpfun=FakePumpFun(coins))
+
+    cand = make_candidate("MINTX", Stage.MIGRATED)
+    cand.creator = w()
+    serial = [{"mint": f"m{i}", "complete": i == 0} for i in range(25)]
+    rep = await inspector(serial).inspect(cand, make_snapshot("MINTX"))
+    assert not rep.passed and any("serial launcher: 25" in f for f in rep.hard_fails)
+    dead = [{"mint": f"m{i}", "complete": False} for i in range(6)]
+    rep = await inspector(dead).inspect(cand, make_snapshot("MINTX"))
+    assert any("never graduated" in f for f in rep.hard_fails)
+    good = [{"mint": "MINTX", "complete": True}, {"mint": "older", "complete": True}]
+    rep = await inspector(good).inspect(cand, make_snapshot("MINTX"))
+    assert rep.checks["creator_history_launches"] == 1 and not any("launch" in f for f in rep.hard_fails)
+    broken = inspector(None)
+    rep = await broken.inspect(cand, make_snapshot("MINTX"))
+    assert "creator_history_launches" not in rep.checks          # a failed lookup never rejects
+    curve = make_candidate("CURVEX", Stage.CURVE)
+    curve.creator = cand.creator
+    insp = inspector(serial)
+    await insp.inspect(curve, make_snapshot("CURVEX"))
+    assert insp.pumpfun.calls == 0                                # not looked up for curve launches

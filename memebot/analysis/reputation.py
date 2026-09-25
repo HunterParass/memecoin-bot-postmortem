@@ -34,6 +34,8 @@ class CreatorRep:
     funder: str | None = None
     funder_creators: int = 0
     funder_rugger_creators: int = 0
+    history_launches: int | None = None   # from pump.fun: earlier launches (None = not looked up)
+    history_graduated: int | None = None
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()

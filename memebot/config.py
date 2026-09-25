@@ -433,6 +433,12 @@ class ReputationConfig(BaseModel):
     trace_funders: bool = True         # 2 RPC calls per new creator evaluated (cached forever)
     graduation_bonus_points: float = 4.0
     prune_days: float = 30.0
+    # Look up the creator's full launch history on pump.fun (one cached request per creator). In real
+    # data, serial launchers' coins and coins from creators whose earlier coins all died did 5-10 points
+    # a trade worse (research/DEEP_RESEARCH.md, #4). 0 turns a rule off.
+    creator_history: bool = True
+    max_creator_launches: int = 20              # reject creators with this many earlier launches
+    max_launches_without_graduation: int = 5    # ...or this many earlier launches and none graduated
 
 
 class ProfitSweepConfig(BaseModel):

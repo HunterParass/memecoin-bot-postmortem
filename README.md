@@ -88,6 +88,9 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
   (860k pump.fun launches). The curve strategy only watches launches it rates well above the base rate.
 - **Dev reputation database**: remembers every creator wallet, its graduations and collapses, and the
   wallet that funded it. It rejects repeat ruggers and wallets funded by the same source as known ruggers.
+  For graduated coins it also looks up the creator's whole pump.fun history and rejects serial launchers
+  (20+ earlier launches) and creators whose 5+ earlier launches never graduated: in real data their coins
+  did 5–10 points a trade worse ([research/DEEP_RESEARCH.md](research/DEEP_RESEARCH.md)).
 - **Profit vault**: 50% of every profit is banked in USDC, never traded, and only once the account is
   above its starting bankroll.
 - **Telegram control**: `/status /positions /pause /resume /sell X /sellall yes /killswitch /vault /review`.

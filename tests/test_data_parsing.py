@@ -164,3 +164,18 @@ async def test_http_retries_on_429():
     assert await api.get("/a") == {"ok": 1}
     assert route.call_count == 2
     await api.close()
+
+
+@respx.mock
+async def test_pumpfun_creator_history_counts_other_coins_and_caches():
+    from memebot.data.pumpfun import PumpFunApi
+
+    route = respx.get("https://frontend-api-v3.pump.fun/coins").mock(return_value=httpx.Response(200, json=[
+        {"mint": "THIS", "complete": True}, {"mint": "A", "complete": True}, {"mint": "B", "complete": False}]))
+    api = PumpFunApi(rate_per_s=100)
+    h = await api.creator_history("CREATOR", exclude_mint="THIS")
+    assert (h.launches, h.graduated) == (2, 1)
+    assert route.calls[0].request.url.params["creator"] == "CREATOR"
+    await api.creator_history("CREATOR", exclude_mint="THIS")
+    assert len(route.calls) == 1                     # cached
+    await api.close()

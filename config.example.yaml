@@ -163,6 +163,9 @@ reputation:                       # long-term memory of every creator wallet
   max_creator_rugs: 2             # reject creators whose past tokens collapsed this many times
   max_funder_rugger_creators: 2   # reject if the creator's funding wallet also funded this many ruggers
   trace_funders: true
+  creator_history: true           # look up the creator's whole pump.fun launch history (graduated coins only)
+  max_creator_launches: 20        # reject serial launchers with this many earlier launches (0 = off)
+  max_launches_without_graduation: 5   # ...or this many earlier launches and none graduated (0 = off)
 
 profit_sweep:                     # bank part of every win in USDC (the bot never trades the vault)
   enabled: true

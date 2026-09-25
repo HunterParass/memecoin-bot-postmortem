@@ -483,6 +483,14 @@ and graduation price curves (`memebot migration-curve`).
     can be pointed at it in config.yaml for a paper test.
     IMPORTANCE 7 | RISK HIGH | COST free | EFFORT S | MY CALL: PAPER-TEST, NOT LIVE
 
+72. Creator launch history from pump.fun   [BUILT]
+    Coins from serial launchers (20+ earlier launches) or creators whose earlier
+    launches never graduated did 5-10 points a trade worse after graduation (251
+    coins, both periods). The bot now looks up every graduated coin's creator on
+    pump.fun (cached, fails open) and rejects both kinds. Filters the worst coins;
+    doesn't make the rest profitable.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: ON
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.

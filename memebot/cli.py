@@ -59,10 +59,15 @@ def build_live_components(cfg: Config, secrets: Secrets, store=None):
         if cfg.safety.use_rugcheck else None
     creators = CreatorRegistry()
     reputation = ReputationDB(store, rpc) if (store is not None and cfg.reputation.enabled) else None
-    inspector = SafetyInspector(cfg.safety, rpc, jup, rug, creators, reputation, cfg.reputation)
+    pumpfun = None
+    if cfg.reputation.enabled and cfg.reputation.creator_history:
+        from .data.pumpfun import PumpFunApi
+
+        pumpfun = PumpFunApi(timeout_s=a.timeout_s)
+    inspector = SafetyInspector(cfg.safety, rpc, jup, rug, creators, reputation, cfg.reputation, pumpfun=pumpfun)
     market = LiveMarketData(dex, jup, inspector)
     market.reputation = reputation
-    clients = [c for c in (dex, jup, rpc, rug) if c is not None]
+    clients = [c for c in (dex, jup, rpc, rug, pumpfun) if c is not None]
     return market, dex, jup, rpc, creators, clients
 
 

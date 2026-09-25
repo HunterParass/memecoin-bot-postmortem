@@ -188,6 +188,14 @@ def _check_reputation(inp: SafetyInputs, rcfg: ReputationConfig, rep: SafetyRepo
         rep.fail("creator dumped on buyers before")
     if r.funder and r.funder_rugger_creators >= rcfg.max_funder_rugger_creators:
         rep.fail(f"creator was funded by a wallet behind {r.funder_rugger_creators} collapsed launches")
+    if r.history_launches is not None:
+        rep.checks["creator_history_launches"] = r.history_launches
+        rep.checks["creator_history_graduated"] = r.history_graduated
+        if rcfg.max_creator_launches and r.history_launches >= rcfg.max_creator_launches:
+            rep.fail(f"serial launcher: {r.history_launches} earlier pump.fun launches")
+        elif (rcfg.max_launches_without_graduation and r.history_launches >= rcfg.max_launches_without_graduation
+              and not r.history_graduated):
+            rep.fail(f"creator's {r.history_launches} earlier launches never graduated")
     prior = max(0, r.launches - 1)
     if prior >= 10:
         rep.warn(f"creator has launched {r.launches} tokens (serial deployer)", 15)
@@ -297,8 +305,10 @@ class SafetyInspector:
         creators: CreatorRegistry,
         reputation: ReputationDB | None = None,
         rep_cfg: ReputationConfig | None = None,
+        pumpfun=None,
     ) -> None:
         self.cfg = cfg
+        self.pumpfun = pumpfun  # PumpFunApi: creators' full launch history
         self.rpc = rpc
         self.jupiter = jupiter
         self.rugcheck = rugcheck
@@ -506,6 +516,14 @@ class SafetyInspector:
             if self.rep_cfg.trace_funders:
                 await safe(self.reputation.trace_funder(creator), "funder")
             inp.reputation = self.reputation.get(creator)
+        # graduated coins only: the evidence is about them, and the endpoint is too slow for every launch
+        if self.pumpfun is not None and creator and self.rep_cfg.creator_history and cand.stage != Stage.CURVE:
+            hist = await safe(self.pumpfun.creator_history(creator, exclude_mint=mint), "creator history")
+            if hist is not None:
+                if inp.reputation is None:
+                    inp.reputation = CreatorRep(creator)
+                inp.reputation.history_launches = hist.launches
+                inp.reputation.history_graduated = hist.graduated
         # The honeypot test-sell costs a Jupiter call, so it runs in pretrade_check() instead.
         rep = evaluate_safety(inp, self.cfg, self.rep_cfg)
         if inp_errors:

@@ -64,6 +64,12 @@ Serial launchers and creators whose earlier coins all died are 5–10 points wor
 supports the bot's reputation check (serial launchers, previous dumps). It filters out the worst; the
 best group still loses.
 
+**What changed in the bot:** before buying a graduated coin, the bot now asks pump.fun for the creator's
+whole launch history (one cached request per creator; a failed lookup never blocks a trade) and rejects
+creators with 20+ earlier launches, or 5+ earlier launches of which none graduated
+(`reputation.creator_history`, `max_creator_launches`, `max_launches_without_graduation`). Before this
+it only knew launches it had seen itself while running.
+
 ## 2 and 7. Following Telegram calls (and buying on the curve)
 
 `research/calls_study.py`: all 8,023 calls of [SmugCalls](https://t.me/SmugCalls), an automated
