@@ -127,6 +127,11 @@ copy trading from home, and following Telegram calls. All of these were tested, 
    same stop, the same BOOST exit, and the bot's own fee model. Checked against the research on 120
    real trades: same outcome on all 120, and the average is 1.2 points lower because the bot also
    counts PumpPortal's 0.5% buy fee.
+   One limit: when a coin crashes within a single minute, the candles only show that the stop was
+   hit, not how far past it the price fell. The replay then fills at the stop, and the real sell comes
+   in lower. In the first paper run, a coin that went from 7% to 67% and back to 23% of the graduation
+   price in two minutes lost 37% in the shadow book and 50% in the paper trade. Shadow results
+   therefore run a little better than real ones.
 3. **Switch**: a real (paper) buy only happens once 20+ shadow trades have closed in the last 24 hours
    and they average above 0%. A fresh bot therefore watches for a while before it trades. That warm-up
    takes hours, and more when the market is slow.
@@ -134,6 +139,18 @@ copy trading from home, and following Telegram calls. All of these were tested, 
    curve completes, which starts the 3-minute BOOST clock. After graduation the bot looks up the new
    PumpSwap pool and prices it on-chain too. Exits: −30% stop, everything sold 180 s after graduation,
    a second try at 300 s if that sell failed, 6 hours at most.
+
+**First live paper runs (Sept 25, 35 minutes, switch forced on):** COLONY was bought at 72% of the
+graduation price. It graduated 4 minutes later and was sold 182 s after that for +85%, matching its
+shadow trade (+85%). TRADE was a one-minute pump-and-dump and was stopped at −50%. Also found and fixed:
+- Mixing a lagging indexer price with the on-chain one faked a stop and a "crash".
+- After graduation, the curve account reads as zeros, so graduations went unnoticed.
+- A restart judged a coin a second time.
+
+**First look at all coins, not just called ones** (forward test, 1,612 launches between 18:00 and
+20:00 UTC): 1.8% reached 60% of the graduation price on the curve, and about half of those graduated.
+Of 24 trades closed so far, 7 sold into BOOST and 17 were stopped: an average of +28%, a median of
+−37%. That is far too few trades to judge; the full test runs overnight.
 
 ## What success looks like
 
