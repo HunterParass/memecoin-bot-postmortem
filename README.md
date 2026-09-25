@@ -40,7 +40,7 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
                          journal: every token, decision, trade → SQLite (data/memebot.db)
 ```
 
-### The four strategies
+### The strategies
 
 | Strategy | What it trades | Default | Risk |
 |---|---|---|---|
@@ -48,6 +48,7 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
 | `migration` | pump.fun tokens that just graduated, after the post-graduation dump settles | ON | Medium |
 | `curve` | Tokens still on the bonding curve with strong organic buying | OFF | High |
 | `copytrade` | Tokens bought by several of *your* tracked wallets in a short window | OFF | Medium–High |
+| `swing` | Established memecoins (BONK, WIF, POPCAT…): buy when the daily close crosses above its 20-day average while the memecoin market is rising, sell when it drops back below | OFF (no better than random over a year; experimental) | Medium |
 
 ### Protections that are always on
 - **Safety filters** cannot be overridden by a high score.

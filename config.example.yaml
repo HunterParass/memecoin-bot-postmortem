@@ -77,6 +77,11 @@ strategies:
     mode: follow                  # follow = buy with them; fade = never enter within 30 min after they buy
     min_distinct_wallets: 2
     window_minutes: 20
+  swing:                          # established memecoins, daily trend rule (research/PROFITABLE_BOTS.md)
+    enabled: false                # experimental: no better than random over a year of data
+    sma_days: 20
+    market_filter: true           # only buy while the memecoin market (equal-weight index) is rising
+    max_positions: 3
 
 exits:
   stop_loss_pct: 25

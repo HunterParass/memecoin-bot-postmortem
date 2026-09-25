@@ -460,6 +460,14 @@ and graduation price curves (`memebot migration-curve`).
     would show whether any entry rule really works.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
+69. Swing trading established memecoins (daily trend + market filter)   [BUILT, OFF]
+    Big memecoins pay ~0.6% a round trip instead of ~6%, and daily moves don't
+    need speed. Trend (close crosses above the 20-day average) only while an
+    equal-weight memecoin index is rising: +0.5% a trade over a year on 47 coins,
+    -1.3% with the top/bottom 2% trimmed, about the same as random entries. Built
+    as `strategies.swing` (daily candles, normal order path), off by default.
+    IMPORTANCE 3 | RISK MED | COST free | EFFORT done | MY CALL: KEEP OFF, TEST BETTER DAILY RULES ON IT
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.

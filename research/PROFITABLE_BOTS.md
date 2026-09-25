@@ -56,9 +56,9 @@ It says little about whether a new buyer makes money.
    −1% a trade; the fees then take ~6% more. No timing, filter or exit tested so far changes that.
 2. **Our only possible edge on fresh coins is dodging traps better than the average buyer.** That is
    the safety stack, which the candle replay can't test. The paper-trading run measures it.
-3. **Cheaper markets are the realistic opening.** On large, established memecoins pool fees are
-   ~0.3% and Jupiter ~0.1%, manipulation is much lower, and moves play out over hours or days, where
-   a 2–5 s bot is not at a disadvantage. See the first look below.
+3. **Cheaper markets were the realistic opening, and they didn't pan out either.** On large,
+   established memecoins pool fees are ~0.3% and speed doesn't matter, but simple daily rules were no
+   better than random entries over a year (below).
 4. **Things we won't build:** launching tokens to dump, funding our own snipers, wash trading,
    sandwiching other traders. They are the manipulation that makes everyone else lose, and in many
    places they're illegal.
@@ -79,6 +79,25 @@ About 166 days (Apr – Sept 2026):
 | random entries, held 5 days | −3.0% (65) | +1.2% (77) |
 
 Trend and dip beat random entries in both periods, and costs are small enough not to matter much.
-But this is 18 coins picked today, over one bear-then-bull stretch, so it is a lead, not a result.
-A year of CoinGecko daily prices for ~48 coins (including faded ones) is the next check
-(`--coingecko`).
+But this was 18 coins picked today, over one bear-then-bull stretch. The wider checks undid it:
+
+**48 coins, including ones that faded (GeckoTerminal daily, ~6 months, `--daily`):** the dip rule
+turned negative in the falling half (−4.6% a trade, worse than random): dips in coins that later died
+kept falling. Trend beat random only slightly (−1.6% vs −2.5% falling, +5.1% vs +0.9% rising).
+Adding a market filter (trade only while an equal-weight index of the coins is above its 20-day
+average) made it break-even falling and +7.9% rising.
+
+**47 coins, a full year (CoinGecko daily prices, Sept 2025 – Sept 2026, `--coingecko`):**
+
+| rule | falling half (coins −71% median) | rising half | whole year | whole year, top/bottom 2% trimmed |
+|---|---|---|---|---|
+| trend, only while the market is up | −0.9% a trade | +1.0% | +0.5% | −1.3% |
+| random entries | +1.9% | +1.9% | −1.1% | −1.1% |
+| dip | +14.7% | +34.4% | +18.2% | +6.6%, but from price spikes like +1,358% in a week that look like data errors; median −2.1% |
+
+**Verdict: no simple daily rule on established memecoins holds up either.** The market-filtered trend
+rule limited losses in a year when these coins lost most of their value, but once a few outliers are
+removed it is no better than random entries, and at the 0.8 SOL bankroll's trade size the network
+fees (~2% a round trip at 0.05 SOL) would make it negative. The swing strategy is in the bot
+(`strategies.swing`, research/established_memecoins_study.py) but stays **off**: it's there to test
+better daily rules on, not to trade.
