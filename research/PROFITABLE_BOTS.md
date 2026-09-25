@@ -66,6 +66,19 @@ It says little about whether a new buyer makes money.
 ## First look: established memecoins
 
 `python research/established_memecoins_study.py --out data/established` downloads hourly candles
-for 18 well-known Solana memecoins (winners and fallen ones) and tests simple daily trend, breakout
-and dip rules against buy-and-hold and random entries, first half vs second half, with a 1.2%
-round-trip cost. Results: see below (filled in after the run).
+for 18 well-known Solana memecoins (winners and fallen ones) and tests simple daily rules against
+buy-and-hold and random entries on the same coins, split by calendar date, with a 1.2% round-trip cost.
+About 166 days (Apr – Sept 2026):
+
+| rule (daily closes) | before Jul 2 (falling market) | after Jul 2 (rising market) |
+|---|---|---|
+| buy and hold, per coin | −13.1% | +57.5% |
+| trend: buy when the close crosses above the 20-day average, sell when it drops below | −0.4% a trade (46) | **+12.2%** (74) |
+| dip: buy 30% under the 7-day high, sell at +20%, −25% or after 7 days | **+2.6%** (22) | +11.2% (8) |
+| breakout: new 20-day high, sell on a 10-day low | −2.7% (24) | +8.7% (35) |
+| random entries, held 5 days | −3.0% (65) | +1.2% (77) |
+
+Trend and dip beat random entries in both periods, and costs are small enough not to matter much.
+But this is 18 coins picked today, over one bear-then-bull stretch, so it is a lead, not a result.
+A year of CoinGecko daily prices for ~48 coins (including faded ones) is the next check
+(`--coingecko`).
