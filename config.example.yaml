@@ -47,8 +47,18 @@ safety:                           # hard filters: failing ANY of these = never b
   use_rugcheck: true
 
 strategies:
-  migration:                      # graduated pump.fun tokens, after the post-graduation dump settles
+  boost:                          # buy late on the bonding curve, sell into pump.fun's BOOST buyback (research/POSTMORTEM.md)
     enabled: true
+    entry_frac: 0.60              # buy when the market cap first reaches 60% of the graduation market cap (~411 SOL)
+    max_frac: 0.80                # ...but not if the bot only notices it past 80%
+    max_below_peak_pct: 15        # skip coins already 15%+ below their high
+    max_positions: 2
+    shadow_gate: true             # only trade while the shadow trades (every trigger, traded or not) are in profit
+    shadow_window_hours: 24
+    shadow_min_trades: 20
+    shadow_min_avg_pct: 0
+  migration:                      # graduated pump.fun tokens, after the post-graduation dump settles
+    enabled: false                # loses 7.1% a trade after fees on 2,344 graduations (research/POSTMORTEM.md)
     min_score: 60
     min_minutes_after_migration: 7   # pump.fun BOOST buys for the first 5 min after graduation; wait it out
     max_minutes_after_migration: 90

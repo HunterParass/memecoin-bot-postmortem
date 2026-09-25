@@ -116,7 +116,9 @@ class StrategyToggle(BaseModel):
 
 
 class MigrationStrategyConfig(StrategyToggle):
-    enabled: bool = True
+    # Off: on 2,344 unbiased graduations it loses 7.1% a trade after fees. Its picks beat random
+    # entries by under 3 points and a round trip costs 6 (research/POSTMORTEM.md).
+    enabled: bool = False
     # pump.fun BOOST buys for the first 5 minutes after graduation, then stops. Entering before
     # minute 7 means buying a price the protocol is propping up (CROWD_RESEARCH.md, section A).
     min_minutes_after_migration: float = 7.0
@@ -212,7 +214,37 @@ class SwingStrategyConfig(StrategyToggle):
     expected_move_pct: float = 30.0
 
 
+class BoostStrategyConfig(StrategyToggle):
+    """Buy late on the bonding curve, sell into pump.fun's post-graduation BOOST buyback
+    (research/POSTMORTEM.md, research/DEEP_RESEARCH.md #11).
+
+    A scanner polls pump.fun's most recently traded curve coins. The first time a coin's market cap
+    reaches `entry_frac` of the graduation market cap (~411 SOL) while it is within
+    `max_below_peak_pct` of its all-time high, that is a trigger. Every trigger is recorded as a
+    shadow trade and later resolved from pump.fun's 1-minute candles with the same exits. Real
+    entries are only taken while the shadow trades that closed in the last `shadow_window_hours`
+    average above `shadow_min_avg_pct`: the strategy switches itself off when it stops working.
+    """
+
+    enabled: bool = True
+    confirmations: int = 1
+    scan_interval_s: float = 5.0
+    entry_frac: float = 0.60           # market cap / graduation market cap to trigger
+    max_frac: float = 0.80             # don't chase a coin that is already close to graduating
+    max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
+    max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
+    max_positions: int = 2
+    expected_move_pct: float = 60.0
+    # the self-check (shadow trades)
+    shadow_gate: bool = True
+    shadow_window_hours: float = 24.0
+    shadow_min_trades: int = 20
+    shadow_min_avg_pct: float = 0.0
+    shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
+
+
 class StrategiesConfig(BaseModel):
+    boost: BoostStrategyConfig = Field(default_factory=BoostStrategyConfig)
     migration: MigrationStrategyConfig = Field(default_factory=MigrationStrategyConfig)
     momentum: MomentumStrategyConfig = Field(default_factory=MomentumStrategyConfig)
     curve: CurveStrategyConfig = Field(default_factory=CurveStrategyConfig)
@@ -261,6 +293,9 @@ class ExitConfig(BaseModel):
     # ...this many seconds after graduation (the window closes 30 s before BOOST ends at 300 s). Selling
     # later in the window did better in the Aug-Sep 2026 data (research/DEEP_RESEARCH.md, #11).
     boost_sell_after_s: float = 20.0
+    # Sell whatever is left this many seconds after graduation (a failed BOOST sell gets a second
+    # try once the window closes). 0 = off.
+    exit_after_graduation_s: float = 0.0
     # Move a take-profit that lands just above a crowd wall (2x/3x/5x/10x the graduation market cap,
     # round market caps) to just below it, so we sell before the crowd's orders fill.
     front_run_walls: bool = False
@@ -282,6 +317,15 @@ class StrategyExitOverrides(BaseModel):
     )
     curve: dict = Field(default_factory=lambda: {"stop_loss_pct": 30.0, "time_stop_minutes": 20.0})
     copytrade: dict = Field(default_factory=dict)
+    # BOOST trades: stop at -30%, sell everything 3 minutes after graduation (into the buyback), no
+    # other exits. Liquidity "drops" when the coin moves from the curve to its pool, so that
+    # emergency is off; a price crash still sells.
+    boost: dict = Field(default_factory=lambda: {
+        "stop_loss_pct": 30.0, "take_profits": [], "trailing_activate_pct": 1e9, "breakeven_after_first_tp": False,
+        "time_stop_minutes": 1e9, "max_hold_hours": 6.0, "exit_on_creator_sell": False,
+        "emergency_liquidity_drop_pct": 1e9, "sell_into_boost_pct": 100.0, "boost_sell_after_s": 180.0,
+        "exit_after_graduation_s": 300.0,
+    })
     # Swing trades are closed by the daily rule; these only guard against a crash between checks.
     swing: dict = Field(default_factory=lambda: {
         "stop_loss_pct": 30.0, "take_profits": [], "trailing_activate_pct": 1e9, "breakeven_after_first_tp": False,

@@ -125,6 +125,9 @@ def decide_exit(
         if cfg.boost_sell_after_s <= since <= BOOST_WINDOW_S - 30.0:
             return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
                                 f"sell into BOOST buyback ({since:.0f}s after graduation, {gain:+.0f}%)", boost=True)
+    if cfg.exit_after_graduation_s > 0 and pos.migrated_at is not None \
+            and now - pos.migrated_at >= cfg.exit_after_graduation_s:
+        return ExitDecision(1.0, f"graduated {now - pos.migrated_at:.0f}s ago ({gain:+.0f}%)")
 
     # 3. Stop loss (break-even after the first take-profit)
     if cfg.breakeven_after_first_tp and pos.tp_levels_hit:

@@ -153,22 +153,10 @@ By half-month (60%, −30%, +3 min): late July −4.1%, early Aug −4.5%, late 
   in the month before, so it depends on the market, like everything else we tested.
 - The tokens were picked by a call channel's filters; tokens the bot finds itself may graduate less often.
 
-What changed in the bot: the BOOST exit can now wait (`exits.boost_sell_after_s`, default 20 s as
-before). To paper-test this idea (paper mode only), in `config.yaml`:
-
-```yaml
-strategies:
-  curve:
-    enabled: true
-    min_progress: 0.85      # ~50% of the graduation price (the curve is 85% sold)
-    max_progress: 0.95      # ~80% of the graduation price
-exit_overrides:
-  curve:
-    stop_loss_pct: 30
-    sell_into_boost_pct: 100
-    boost_sell_after_s: 240
-    time_stop_minutes: 60
-```
+What changed in the bot: this trade is now its own strategy, `strategies.boost` (on by default, paper
+mode). It records every trigger as a shadow trade and only buys while those shadow trades were
+profitable over the last 24 hours. The full breakdown (who graduates, what the stop does, the switch)
+is in [POSTMORTEM.md](POSTMORTEM.md) and `research/boost_study.py`.
 
 ## 12. pump.fun activity as an on/off switch
 

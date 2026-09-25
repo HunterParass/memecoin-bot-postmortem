@@ -49,7 +49,7 @@ def test_bankroll_profile_rewrites_config_and_keeps_comments():
     assert cfg.risk.min_position_sol == pytest.approx(0.04)
     assert cfg.review.enabled is False
     # other sections with an `enabled` key are untouched
-    assert cfg.strategies.migration.enabled and cfg.ml.enabled
+    assert cfg.strategies.boost.enabled and cfg.ml.enabled
     assert "# kill switch: stop everything until you reset it" in out
     assert out.count("\n") == text.count("\n")
 

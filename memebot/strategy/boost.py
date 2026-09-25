@@ -1,0 +1,270 @@
+"""BOOST strategy: buy late on the bonding curve, sell into pump.fun's post-graduation buyback.
+
+Since 2026-07-21 pump.fun buys 17.6 SOL of every coin during the 5 minutes after it graduates. That
+is the one structural buyer we found (research/POSTMORTEM.md). The trade:
+
+  entry  the first time a coin's market cap reaches `entry_frac` (60%) of the graduation market cap,
+         while it is no more than `max_below_peak_pct` below its all-time high
+  exit   3 minutes after graduation (into the buyback), or at a -30% stop, or after 6 hours
+         (exit_overrides.boost)
+
+It made +8.7% a trade from Aug 21 to Sep 25 and lost 5.2% in the month before, so it has good and bad
+stretches. The bot therefore keeps a shadow book: every trigger is recorded, whether or not it is
+traded, and resolved later from pump.fun's 1-minute candles with the same exits and fees. Real entries
+are only taken while the shadow trades that closed in the last `shadow_window_hours` averaged above
+`shadow_min_avg_pct`. On the Jul-Sep history that switch roughly doubled the total profit.
+"""
+
+from __future__ import annotations
+
+import logging
+import statistics
+import time
+from dataclasses import asdict, dataclass
+
+from ..config import BoostStrategyConfig
+from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+from ..models import Stage
+from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
+
+log = logging.getLogger(__name__)
+
+HOLD_S = 6 * 3600.0
+SEEN_TTL_S = 24 * 3600.0
+KEEP_S = 7 * 86400.0
+STORE_KEY = "boost_shadow"
+
+
+@dataclass
+class BoostTrigger:
+    mint: str
+    symbol: str
+    ts: float
+    mcap_sol: float
+    frac: float                # market cap / graduation market cap
+    below_peak_pct: float
+    created_at: float | None
+    v_sol: float
+
+    @property
+    def price_sol(self) -> float:
+        return self.mcap_sol / PUMP_TOTAL_SUPPLY_TOKENS
+
+
+def standard_curve(coin: dict) -> bool:
+    """The usual pump.fun curve (30 virtual SOL x 1.073B virtual tokens). Coins on other curve settings
+    graduate at a different market cap, so the trigger math doesn't apply to them."""
+    try:
+        v_sol = float(coin.get("virtual_sol_reserves") or 0) / 1e9
+        v_tok = float(coin.get("virtual_token_reserves") or 0) / 1e6
+    except (TypeError, ValueError):
+        return False
+    return v_sol > 0 and abs(v_sol * v_tok / PUMP_CURVE_K - 1) <= 0.02
+
+
+class BoostScanner:
+    """Turns pump.fun's "recently traded" list into triggers. Each coin is judged once: the first
+    time it is seen at or above the entry level."""
+
+    def __init__(self, cfg: BoostStrategyConfig) -> None:
+        self.cfg = cfg
+        self.seen: dict[str, float] = {}
+
+    def scan(self, coins: list[dict], now: float) -> list[BoostTrigger]:
+        cfg, out = self.cfg, []
+        for c in coins:
+            mint = c.get("mint")
+            if not mint or c.get("complete") or mint in self.seen or not standard_curve(c):
+                continue
+            mcap = float(c.get("market_cap") or 0.0)
+            frac = mcap / PUMP_GRADUATION_MCAP_SOL
+            if frac < cfg.entry_frac:
+                continue
+            self.seen[mint] = now
+            if frac > cfg.max_frac:
+                continue  # first seen too close to graduation: the entry would be a chase
+            created = (c.get("created_timestamp") or 0) / 1000.0 or None
+            if created is not None and now - created > cfg.max_age_hours * 3600:
+                continue
+            usd, ath = c.get("usd_market_cap"), c.get("ath_market_cap")
+            below = max(0.0, (1 - float(usd) / float(ath)) * 100) if usd and ath else 0.0
+            if below > cfg.max_below_peak_pct:
+                continue
+            out.append(BoostTrigger(mint, c.get("symbol") or mint[:6], now, mcap, frac, below, created,
+                                    float(c.get("virtual_sol_reserves") or 0) / 1e9))
+        for m in [m for m, t in self.seen.items() if now - t > SEEN_TTL_S]:
+            del self.seen[m]
+        return out
+
+
+@dataclass
+class SideCosts:
+    buy_pct: float        # curve buy: venue + router fee + slippage + impact
+    sell_amm_pct: float   # after graduation (PumpSwap)
+    sell_curve_pct: float  # stopped out before graduation
+    fixed_pct: float      # network fees + token-account close, both trades
+
+    @classmethod
+    def from_model(cls, costs: CostModel, size_sol: float, sol_price_usd: float = 150.0) -> "SideCosts":
+        curve_impact = min(10.0, 100.0 * size_sol / 60.0)
+        pool_liq = 2 * 85.0 * sol_price_usd  # a fresh PumpSwap pool holds ~85 SOL
+        amm_impact = price_impact_pct(size_sol, pool_liq, sol_price_usd)
+        grad_mcap_usd = PUMP_GRADUATION_MCAP_SOL * sol_price_usd
+        curve_side = venue_fee_pct(Stage.CURVE, None) + costs.aggregator_fee_pct(Stage.CURVE, 0.0) + 2.0
+        amm_side = (venue_fee_pct(Stage.MIGRATED, grad_mcap_usd, "pumpswap")
+                    + costs.aggregator_fee_pct(Stage.MIGRATED, 0.0) + 1.0 + amm_impact)
+        fixed = (costs.fixed_cost_sol(Stage.CURVE) + costs.fixed_cost_sol(Stage.MIGRATED)
+                 + costs.account_cost_sol()) / max(size_sol, 1e-6) * 100
+        return cls(curve_side + curve_impact, amm_side, curve_side + curve_impact, fixed)
+
+
+def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduated_at: float | None,
+             now: float, costs: SideCosts, stop_pct: float = 30.0, exit_after_s: float = 180.0,
+             hold_s: float = HOLD_S) -> tuple[float, float, str] | None:
+    """Replay one BOOST trade on 1-minute (t, open, high, low, close) candles, as the research did.
+    Checks start with the first candle after the entry minute. Returns (exit time, net return %,
+    reason), or None while the trade is still open."""
+    stop = entry_price * (1 - stop_pct / 100)
+    exit_px = exit_t = None
+    reason, amm = "6 h", graduated_at is not None
+    last = None
+    for t, o, _, lo, c in candles:
+        if t <= entry_ts:
+            continue
+        last = (t, c)
+        if graduated_at is not None and t >= graduated_at + exit_after_s:
+            exit_px, exit_t, reason = o, t, "sold into BOOST"
+            break
+        if lo <= stop:
+            exit_px, exit_t, reason = min(o, stop), t, "stop"  # a gap below the stop fills at the open
+            amm = graduated_at is not None and t >= graduated_at
+            break
+        if t >= entry_ts + hold_s:
+            exit_px, exit_t = o, t
+            break
+    if exit_px is None:
+        if now < entry_ts + hold_s + 120 or last is None:
+            return None
+        exit_t, exit_px = last
+    sell = costs.sell_amm_pct if amm else costs.sell_curve_pct
+    ret = (exit_px / entry_price * (1 - costs.buy_pct / 100) * (1 - sell / 100) - costs.fixed_pct / 100 - 1) * 100
+    return exit_t, ret, reason
+
+
+@dataclass
+class ShadowTrade:
+    mint: str
+    symbol: str
+    ts: float
+    price_sol: float
+    frac: float
+    created_at: float | None
+    traded: bool = False
+    exit_ts: float | None = None
+    ret_pct: float | None = None
+    reason: str | None = None
+    checks: int = 0
+
+    @property
+    def closed(self) -> bool:
+        return self.ret_pct is not None
+
+
+@dataclass
+class ShadowStats:
+    closed: int
+    open: int
+    avg_pct: float | None
+    win_rate: float | None
+
+
+class ShadowBook:
+    """Every BOOST trigger, traded or not, resolved from candles. Kept in the bot's key-value store
+    so a restart doesn't reset the on/off switch."""
+
+    def __init__(self, cfg: BoostStrategyConfig, store=None, api=None, costs: CostModel | None = None,
+                 sol_price_usd: float = 150.0, stop_pct: float = 30.0, exit_after_s: float = 180.0) -> None:
+        self.cfg = cfg
+        self.stop_pct = stop_pct
+        self.exit_after_s = exit_after_s
+        self.store = store
+        self.api = api  # PumpSwapApi
+        self.costs = SideCosts.from_model(costs, cfg.shadow_size_sol, sol_price_usd) if costs else None
+        self.trades: list[ShadowTrade] = []
+        self._grad: dict[str, float] = {}
+        if store is not None:
+            for d in store.kv_get(STORE_KEY) or []:
+                try:
+                    self.trades.append(ShadowTrade(**d))
+                except TypeError:
+                    continue
+
+    def save(self, now: float | None = None) -> None:
+        now = now or time.time()
+        self.trades = [t for t in self.trades if now - t.ts <= KEEP_S]
+        if self.store is not None:
+            self.store.kv_set(STORE_KEY, [asdict(t) for t in self.trades])
+
+    def record(self, trig: BoostTrigger, traded: bool) -> ShadowTrade:
+        st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded)
+        self.trades.append(st)
+        self.save(trig.ts)
+        return st
+
+    def stats(self, now: float, hours: float | None = None) -> ShadowStats:
+        hours = self.cfg.shadow_window_hours if hours is None else hours
+        rets = [t.ret_pct for t in self.trades if t.closed and t.exit_ts is not None
+                and now - t.exit_ts <= hours * 3600]
+        return ShadowStats(len(rets), sum(1 for t in self.trades if not t.closed),
+                           statistics.mean(rets) if rets else None,
+                           sum(r > 0 for r in rets) / len(rets) if rets else None)
+
+    def gate(self, now: float) -> tuple[bool, str]:
+        """(may trade, why). Needs enough recent shadow trades, averaging above the floor."""
+        cfg = self.cfg
+        if not cfg.shadow_gate:
+            return True, "shadow gate off"
+        s = self.stats(now)
+        window = f"last {cfg.shadow_window_hours:.0f} h"
+        if s.closed < cfg.shadow_min_trades:
+            return False, f"warming up: {s.closed}/{cfg.shadow_min_trades} shadow trades closed in the {window}"
+        if s.avg_pct is None or s.avg_pct <= cfg.shadow_min_avg_pct:
+            return False, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
+        return True, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
+
+    async def resolve_once(self, now: float, max_checks: int = 20) -> int:
+        """Look up open shadow trades that are at least 90 seconds old. Returns how many closed."""
+        if self.api is None or self.costs is None:
+            return 0
+        todo = [t for t in self.trades if not t.closed and now - t.ts >= 90]
+        todo.sort(key=lambda t: t.checks)
+        closed = 0
+        for t in todo[:max_checks]:
+            t.checks += 1
+            try:
+                g = self._grad.get(t.mint)
+                if g is None:
+                    g = await self.api.graduated_at(t.mint)
+                    if g is not None:
+                        self._grad[t.mint] = g
+                created_ms = int((t.created_at or t.ts - 3600) * 1000)
+                candles = await self.api.candles(t.mint, created_ms, min(now, t.ts + HOLD_S + 120))
+            except Exception as exc:
+                log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
+                continue
+            res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s)
+            if res is None:
+                continue
+            t.exit_ts, t.ret_pct, t.reason = res
+            closed += 1
+        if todo:
+            self.save(now)
+        return closed
+
+    def summary_line(self, now: float) -> str:
+        s = self.stats(now)
+        day = self.stats(now, 24.0)
+        if not day.closed:
+            return f"BOOST shadow trades: none closed in the last 24 h ({s.open} open)"
+        return (f"BOOST shadow trades, last 24 h: {day.closed} closed, avg {day.avg_pct:+.1f}%, "
+                f"win rate {day.win_rate:.0%} ({s.open} open)")

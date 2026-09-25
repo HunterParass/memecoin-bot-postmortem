@@ -491,6 +491,22 @@ and graduation price curves (`memebot migration-curve`).
     doesn't make the rest profitable.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: ON
 
+73. Post-mortem: where each trade's loss comes from   [DONE]
+    Coins we bought: -51% after 6 h (random picks -30%); exits bring it to -1.1%;
+    selection beats random by +2.8 points; fees cost 6.0 (venue 2.4, network 1.5,
+    Jupiter 1.0, slippage 1.0, impact 0.2) -> -7.1% a trade. Win rate 29% vs 40%
+    needed. research/POSTMORTEM.md, research/pnl_attribution.py.
+    IMPORTANCE 10 | RISK - | COST free | EFFORT done | MY CALL: migration OFF
+
+74. BOOST strategy + shadow-trade switch   [BUILT, PAPER]
+    Idea 71 as its own strategy: pump.fun scanner (recently traded curve coins
+    every 5 s), entry at 60-80% of the graduation market cap within 15% of the
+    coin's high, stop -30%, sell 3 min after graduation, on-chain curve prices.
+    Every trigger becomes a shadow trade resolved from pump.fun candles; real
+    entries only while the last 24 h of shadow trades average > 0 (history: +1.7%
+    always on -> +5.5% with the switch). research/boost_study.py.
+    IMPORTANCE 9 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER 2 WEEKS FIRST
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.

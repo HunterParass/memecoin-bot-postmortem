@@ -1,12 +1,14 @@
-"""pump.fun's own API: a creator's launch history.
+"""pump.fun's own APIs.
 
-The reputation database only knows launches the bot saw while it was running. pump.fun can list every
-coin a wallet created, so a fresh bot can still recognise serial launchers. In real data, coins from
-creators with 20+ earlier launches, or whose earlier launches never graduated, did 5-10 points a trade
-worse after graduation (research/DEEP_RESEARCH.md, #4).
+- PumpFunApi (frontend-api-v3): a creator's launch history, and the bonding-curve coins traded in the
+  last few seconds (the BOOST strategy's scanner). The reputation database only knows launches the bot
+  saw while it was running; pump.fun can list every coin a wallet created, so a fresh bot can still
+  recognise serial launchers (research/DEEP_RESEARCH.md, #4).
+- PumpSwapApi (swap-api): when a coin graduated, and 1-minute candles covering both the curve and the
+  pool. The BOOST strategy resolves its shadow trades with these.
 
-Undocumented endpoint; it rate-limits hard from shared IPs, so lookups are slow, cached, and never
-block trading when they fail.
+Undocumented endpoints; frontend-api rate-limits hard from shared IPs, so callers go slow, cache, and
+never block trading when a lookup fails.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
+from datetime import datetime
 
 from ..utils.http import HttpApi
 
@@ -49,3 +52,45 @@ class PumpFunApi(HttpApi):
     async def creator_history(self, creator: str, exclude_mint: str | None = None) -> CreatorHistory:
         coins = [c for c in await self.created_coins(creator) if c.get("mint") != exclude_mint]
         return CreatorHistory(len(coins), sum(1 for c in coins if c.get("complete")))
+
+    async def recently_traded(self, limit: int = 100) -> list[dict]:
+        """Bonding-curve coins with the most recent trades (about the last 5 seconds of activity)."""
+        d = await self.get("/coins", params={"offset": 0, "limit": limit, "sort": "last_trade_timestamp",
+                                             "order": "DESC", "includeNsfw": "true", "complete": "false"})
+        return d if isinstance(d, list) else (d or {}).get("coins") or []
+
+
+class PumpSwapApi(HttpApi):
+    name = "pumpswap-api"
+    rate_limit_wait_s = 3.0
+    max_retry_wait_s = 15.0
+
+    def __init__(self, base_url: str = "https://swap-api.pump.fun", rate_per_s: float = 4.0, **kw) -> None:
+        super().__init__(base_url, rate_per_s, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
+                         max_retries=2, **kw)
+
+    async def pool(self, mint: str) -> dict | None:
+        """The coin's PumpSwap pool ({"address", "timestamp", ...}), or None if it hasn't graduated."""
+        return await self.get("/v1/pools/pump-pool", params={"base": mint}, allow_404=True)
+
+    async def graduated_at(self, mint: str) -> float | None:
+        """Unix time the coin's PumpSwap pool was created (its graduation), or None if it hasn't graduated."""
+        ts = (await self.pool(mint) or {}).get("timestamp")
+        return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() if ts else None
+
+    async def candles(self, mint: str, created_ms: int, before_s: float, currency: str = "SOL",
+                      limit: int = 1000) -> list[tuple[float, float, float, float, float]]:
+        """1-minute (time, open, high, low, close) candles from the coin's creation up to `before_s`,
+        prices in SOL (or USD) per whole token."""
+        rows = await self.get(f"/v2/coins/{mint}/candles", params={
+            "interval": "1m", "currency": currency, "limit": limit, "createdTs": int(created_ms),
+            "beforeTs": int(before_s)})
+        out = []
+        for x in rows or []:
+            try:
+                out.append((int(x["timestamp"]) / 1000, float(x["open"]), float(x["high"]), float(x["low"]),
+                            float(x["close"])))
+            except (KeyError, TypeError, ValueError):
+                continue
+        out.sort()
+        return out

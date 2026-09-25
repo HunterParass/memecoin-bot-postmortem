@@ -1,0 +1,143 @@
+# Why the bot loses: a post-mortem (Sept 25 2026)
+
+The question: why does the bot lose money, and what is worth fixing? To answer it, the migration
+strategy's average trade was split into parts, switching one thing on at a time. The migration
+strategy was the bot's main strategy, and momentum is already off. The data is 2,344 unbiased pump.fun
+graduations from Jun to Sep 2026, giving 1,120 migration trades at 0.07 SOL with real fees. Scripts:
+`research/pnl_attribution.py` and `research/boost_study.py`.
+
+## The short answer
+
+| step | avg trade | what it tells us |
+|---|---|---|
+| hold the coins we buy for 6 h (no exits, no fees) | **−51.2%** (median −87%) | the coins themselves collapse |
+| same, random entries in the same 7–90 min window | −29.9% | we pick coins that fall *harder* than average |
+| add the bot's exits (still no fees) | **−1.1%** | the exits rescue 50 points, and that's all the edge we have |
+| random entries with the same exits | −3.9% | our selection is worth only **+2.8 points** |
+| add real fees | **−7.1%** | fees cost 6 points a trade |
+
+**The bot has no edge to begin with, and fees turn "roughly even" into a steady loss.** The coins
+graduated on pump.fun lose half their value within hours on average. Buying the ones that are pumping
+makes it worse: buying a pump means buying from whoever pumped it. The stop-loss is the only thing
+between us and that decline. Our picks beat random picks by under 3 points, and a round trip costs 6.
+
+## Where the 6 points of fees go (0.07 SOL trade)
+
+| cost | points per round trip | avoidable? |
+|---|---|---|
+| pump.fun venue fee (0.95% to the coin's creator + ~0.3% pool/protocol, each side) | 2.4 | no, as long as we trade coins under $300k market cap on PumpSwap |
+| network fees (priority fee + base fee, 2 transactions) | 1.5 | partly: lower priority fees for trades that aren't a race |
+| Jupiter's 0.5% fee on coins under 24 h old | 1.0 | yes, with direct pump.fun/PumpSwap swaps (engineering work) |
+| slippage beyond price impact | 1.0 | a little |
+| price impact | 0.2 | no (already small at this size) |
+
+Even with every avoidable cost removed, the migration strategy would still lose about 4% a trade. **No
+cost fix alone rescues it.**
+
+## The shape of the losses
+
+- **Win rate 29%.** At our average win (+39.6%) and loss (−26.4%), break-even needs **40%**.
+- **70% of trades hit the 22% stop** and lose −26.8% on average (gaps past the stop, plus fees).
+- **All the profit is in the best 10% of trades** (+88% on average). Without them, the average trade is −17.6%.
+  One big winner can make a good day, but over hundreds of trades the math loses.
+- **Latency hurts but isn't the problem:** entering 1 / 2 / 5 minutes later costs 0.4 / 1.2 / 2.3 points.
+- **Size:** 0.03 SOL −8.9%, 0.07 −7.1%, 0.25 −6.4%, 1.0 −7.8%. Bigger trades dilute network fees, until
+  the pool gets too thin.
+
+## Why this happens (the market, not the code)
+
+Fresh memecoins are a negative-sum game for traders:
+
+1. **The house takes a cut.** pump.fun, the coin's creator, the pool and Jupiter take about 4.5% of every round trip, plus
+   network fees.
+2. **The average coin goes down.** Supply keeps growing (~20,000 launches a day), so money leaves the older coins. Most
+   graduated coins are sold off by their early holders within hours.
+3. **The people who profit are ahead of us in the queue:** insiders who launch and bundle their own coins,
+   snipers in the same block, and a small set of traders with private information. A home PC reacting in
+   1–5 seconds to public data is behind all of them (see [PROFITABLE_BOTS.md](PROFITABLE_BOTS.md)).
+
+Every signal we tested sorts bad trades from worse ones but doesn't create an edge. That covers
+price, volume, holders, creator history, timing, narratives, Telegram calls and copy trading
+([DEEP_RESEARCH.md](DEEP_RESEARCH.md)).
+
+## The one structural edge: pump.fun's BOOST buyback
+
+Since 2026-07-21, pump.fun buys 17.6 SOL of every coin in the 5 minutes after it graduates. That is a
+known buyer with a known schedule, and the only positive flow we have found. The trade: buy on the
+bonding curve when the price reaches 60% of the graduation price, sell 3 minutes after graduation
+(into the buyback), stop at −30%. On 2,015 called coins since BOOST began:
+
+| outcome | share | avg |
+|---|---|---|
+| graduated, sold into BOOST | 30% | **+89.8%** |
+| graduated, but the stop sold first (half before graduation, half in the dump right after) | 35% | −35.6% |
+| never graduated, stopped out | 35% | −35.6% |
+| **all** | | **+1.7%** (−5.2% Jul 21–Aug 20, **+8.7%** Aug 21–Sep 25) |
+
+- The payoff is two-sided and capped: about +90% or about −36%. Unlike the migration strategy, it doesn't depend on
+  rare moonshots, so the average is more reliable.
+- **The stop matters:** without it, coins that never graduate lose 88%. −20% to −40% stops all work;
+  −30% is in the middle.
+- **Entering near the coin's high is better.** Entries within 15% of the coin's peak did −4.0% / +11.5% in the two
+  periods, vs −13.5% / −3.1% for coins that had already been rejected 15–30% below a higher
+  wick. It held in both periods.
+- **It runs hot and cold.** The daily average swings from −32% to +68%, and good days tend to follow good
+  days (lag-1 correlation 0.17). So the bot can watch its own shadow trades. It records every
+  trade it *would* have made, resolves each from pump.fun's candles, and only trades while the last
+  24 hours of those shadow trades are in profit. On the history, that does:
+
+  | switch | trades | avg | total (points) |
+  |---|---|---|---|
+  | always on | 2,015 | +1.7% | +3,394 |
+  | last 24 h of shadow trades > 0 | 971 | +5.5% | +5,319 |
+  | last 72 h > 0 | 1,083 | +6.4% | +6,895 |
+  | last 20 shadow trades > 0 | 943 | +8.1% | +7,597 |
+  | last 30 shadow trades > 0 | 1,002 | +4.6% | +4,626 |
+
+  Most versions beat random subsets of the same size (95th percentile ≈ +4.5%), but not all. The
+  switch is modest evidence of an edge. It is a strong safety device: when the trade stops working, the
+  bot stops trading it on its own.
+
+**Caveats:** these coins were picked by a call channel. A forward test on *every* new pump.fun coin is
+running (`research/boost_forward_test.py`). The trade also lost money for its first month, and the last
+few days (Sep 21–25) were −3.9% on 46 trades.
+
+## The rebuild plan, ranked by impact
+
+| # | change | worth (points per trade) | status |
+|---|---|---|---|
+| 1 | **Stop trading the migration strategy.** It has no edge after fees | +7 on every trade not taken | done: off by default (a `config.yaml` copied earlier still says `enabled: true`) |
+| 2 | **BOOST strategy** with its own scanner, the research's exact rules, and the shadow-trade on/off switch | +2 to +8 on history (unproven on unselected coins) | built (`strategies.boost`), paper only |
+| 3 | Only buy BOOST coins near their high (within 15% of the peak) | +2 to +3 | built into #2 |
+| 4 | Cheaper execution for BOOST: it is not a race, so the priority fee can be low | ~+1 | next |
+| 5 | Direct pump.fun / PumpSwap swaps instead of PumpPortal/Jupiter (no 0.5% fee a side) | ~+1 | later: needs on-chain testing |
+| 6 | Bigger trades (0.15 SOL) once paper results are positive | ~+0.7 | only after proof |
+
+**What won't help:** more indicators, more filters on the migration strategy, tighter or looser exits,
+copy trading from home, and following Telegram calls. All of these were tested, and all lose after fees.
+
+## How the BOOST strategy works in the bot
+
+1. **Scanner** (every 5 s): pump.fun's list of the bonding-curve coins traded in the last few seconds.
+   It keeps coins on the standard curve that are under 12 hours old. The first time one is at 60–80%
+   of the graduation market cap and within 15% of its all-time high, that is a trigger. Each coin
+   is judged once.
+2. **Shadow book**: every trigger is recorded, whether it's bought or not. From 90 seconds on, the bot
+   asks pump.fun whether the coin graduated and replays the trade on its 1-minute candles with the
+   same stop, the same BOOST exit, and the bot's own fee model. Checked against the research on 120
+   real trades: same outcome on all 120, and the average is 1.2 points lower because the bot also
+   counts PumpPortal's 0.5% buy fee.
+3. **Switch**: a real (paper) buy only happens once 20+ shadow trades have closed in the last 24 hours
+   and they average above 0%. A fresh bot therefore watches for a while before it trades. That warm-up
+   takes hours, and more when the market is slow.
+4. **Position**: priced from the curve account on-chain every 2 s. The same read shows the moment the
+   curve completes, which starts the 3-minute BOOST clock. After graduation the bot looks up the new
+   PumpSwap pool and prices it on-chain too. Exits: −30% stop, everything sold 180 s after graduation,
+   a second try at 300 s if that sell failed, 6 hours at most.
+
+## What success looks like
+
+The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the
+daily summary show the shadow average and whether BOOST trading is on. Go live only if **two weeks of paper trades** and the
+**forward test on all coins** both come out positive after fees. If they don't, the honest conclusion
+is that there is no retail edge in this market, and the bot should stay in paper mode.

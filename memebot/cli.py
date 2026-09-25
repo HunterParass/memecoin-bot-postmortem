@@ -278,6 +278,21 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         swing_gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.2, timeout_s=cfg.api.timeout_s)
         clients.append(swing_gt)
         engine.swing = SwingPlanner(cfg.strategies.swing, swing_gt)
+    if cfg.strategies.boost.enabled:
+        from .data.pumpfun import PumpFunApi, PumpSwapApi
+        from .risk.costs import CostModel
+        from .strategy.boost import BoostScanner, ShadowBook
+
+        scan_api = PumpFunApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # own rate limit: never waits on lookups
+        scan_api.max_retries = 0  # a missed scan is replaced by the next one seconds later
+        swap_api = PumpSwapApi(timeout_s=cfg.api.timeout_s)
+        clients += [scan_api, swap_api]
+        boost_exits = cfg.exits_for("boost")
+        engine.boost_scanner = BoostScanner(cfg.strategies.boost)
+        engine.boost_api = scan_api
+        engine.pumpswap = swap_api
+        engine.shadow = ShadowBook(cfg.strategies.boost, store, swap_api, CostModel(cfg.execution),
+                                   stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s)
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None
     NET.offline_after_s = cfg.resilience.offline_after_s
@@ -688,6 +703,20 @@ def cmd_report(args: argparse.Namespace) -> int:
     opens = store.open_positions()
     if opens:
         console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))
+    if store.kv_get("boost_shadow"):
+        import time as _time
+
+        from .strategy.boost import ShadowBook
+
+        book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
+        console.print(book.summary_line(now))
+        for hours in (72.0, 168.0):
+            s = book.stats(now, hours)
+            if s.closed:
+                console.print(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}%, "
+                              f"win rate {s.win_rate:.0%}")
+        ok, why = book.gate(now)
+        console.print(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
     rejects = store.query(
         "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails ORDER BY n DESC LIMIT 8")
     if rejects:

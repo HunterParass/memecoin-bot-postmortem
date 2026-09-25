@@ -44,11 +44,20 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
 
 | Strategy | What it trades | Default | Risk |
 |---|---|---|---|
+| `boost` | pump.fun coins late on the bonding curve (60% of the graduation market cap), sold 3 minutes after graduation into pump.fun's BOOST buyback, −30% stop. Trades only while its own shadow trades of the last 24 h are in profit | ON (paper-test it; see [research/POSTMORTEM.md](research/POSTMORTEM.md)) | High |
 | `momentum` | Tokens 2h+ old, $300k–$60M market cap, trending up with accelerating volume | OFF (no better than random in the candle replay) | Lowest |
-| `migration` | pump.fun tokens that just graduated, after the post-graduation dump settles | ON | Medium |
+| `migration` | pump.fun tokens that just graduated, after the post-graduation dump settles | OFF (−7.1% a trade after fees on 2,344 graduations) | Medium |
 | `curve` | Tokens still on the bonding curve with strong organic buying | OFF | High |
 | `copytrade` | Tokens bought by several of *your* tracked wallets in a short window | OFF | Medium–High |
 | `swing` | Established memecoins (BONK, WIF, POPCAT…): buy when the daily close crosses above its 20-day average while the memecoin market is rising, sell when it drops back below | OFF (no better than random over a year; experimental) | Medium |
+
+**Why the bot lost money, and why BOOST:** [research/POSTMORTEM.md](research/POSTMORTEM.md) breaks the
+migration strategy's average trade into parts. The coins it bought fell 51% in 6 hours on average, the
+exits brought that back to −1%, its picks beat random ones by under 3 points, and fees cost 6. BOOST
+is the one trade with a structural buyer behind it (pump.fun's own buyback). It runs hot and cold, so
+the bot records every BOOST trigger as a shadow trade, even when it doesn't buy. It checks each one
+against pump.fun's candles and only trades while those shadow trades are making money. `memebot
+report` and the daily summary show the shadow results and whether BOOST trading is on.
 
 ### Protections that are always on
 - **Safety filters** cannot be overridden by a high score.
@@ -312,7 +321,8 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `strategies.copytrade.mode` | follow | `fade` = never enter right after tracked wallets buy |
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
-| `strategies.*.enabled` | migration on | Turn strategies on or off |
+| `strategies.*.enabled` | boost on | Turn strategies on or off |
+| `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (0%) |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).

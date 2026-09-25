@@ -71,6 +71,13 @@ def parse_mint_account(mint: str, value: dict | None) -> MintInfo | None:
     )
 
 
+def derive_pda(seeds: list[bytes | str], program: str) -> str:
+    """Program-derived address; str seeds are public keys."""
+    raw = [Pubkey.from_string(x).__bytes__() if isinstance(x, str) else x for x in seeds]
+    pda, _ = Pubkey.find_program_address(raw, Pubkey.from_string(program))
+    return str(pda)
+
+
 def derive_ata(owner: str, mint: str, token_program: str = TOKEN_PROGRAM) -> str:
     pda, _ = Pubkey.find_program_address(
         [bytes(Pubkey.from_string(owner)), bytes(Pubkey.from_string(token_program)), bytes(Pubkey.from_string(mint))],

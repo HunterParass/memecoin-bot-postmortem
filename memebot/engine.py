@@ -27,6 +27,7 @@ from .ml.graduation import graduation_features
 from .ml.model import MLScorer
 from .portfolio.vault import ProfitVault
 from .config import Config
+from .constants import PUMP_TOTAL_SUPPLY_TOKENS
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -159,6 +160,11 @@ class Engine:
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
         self.swing = None  # SwingPlanner (strategy/swing.py), set by the CLI when strategies.swing is on
+        # BOOST strategy (strategy/boost.py), set by the CLI when strategies.boost is on
+        self.boost_scanner = None
+        self.boost_api = None      # PumpFunApi: recently traded curve coins
+        self.shadow = None         # ShadowBook: every trigger, resolved from candles; gates real entries
+        self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self._swing_tried: set[tuple[str, int]] = set()  # (mint, day): one entry attempt per signal
         self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
         self._tape_polled: dict[str, float] = {}
@@ -309,7 +315,29 @@ class Engine:
             return
         pos.stage = Stage.MIGRATED
         pos.migrated_at = ts
+        # the curve's address isn't the new pool: let the next snapshot fill in the PumpSwap pool
+        pos.pair_address = None
+        if self.pool_prices is not None:
+            self.pool_prices.forget(pos.mint)
+        if self.pumpswap is not None:
+            self._spawn(self._find_pool(pos))
         log.info("%s graduated while held", pos.symbol)
+
+    async def _find_pool(self, pos: Position) -> None:
+        """Ask pump.fun for a just-graduated position's PumpSwap pool, so on-chain pricing picks it up
+        within seconds instead of waiting for the indexers."""
+        for attempt in range(5):
+            try:
+                pool = await self.pumpswap.pool(pos.mint)
+            except Exception as exc:
+                log.debug("pool lookup for %s failed: %s", pos.symbol, exc)
+                pool = None
+            addr = (pool or {}).get("address")
+            if addr:
+                if pos.is_open and not pos.pair_address:
+                    pos.pair_address = addr
+                return
+            await asyncio.sleep(2.0 * (attempt + 1))
 
     def _spawn(self, coro) -> None:
         task = asyncio.ensure_future(coro)
@@ -752,21 +780,72 @@ class Engine:
             orders += 1
         return orders
 
+    async def boost_once(self) -> int:
+        """BOOST strategy scan: record every trigger as a shadow trade; buy it while the shadow
+        trades of the last day are in profit. Returns the number of entries."""
+        if self.boost_scanner is None or self.boost_api is None or self.offline_since is not None:
+            return 0
+        try:
+            coins = await self.boost_api.recently_traded(100)
+        except Exception as exc:
+            log.debug("boost scan failed: %s", exc)
+            return 0
+        now = self.clock.now()
+        triggers = self.boost_scanner.scan(coins, now)
+        if not triggers:
+            return 0
+        ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
+        can, halt = self.risk.can_trade(now)
+        if not can or self.manual_pause or now < self.entries_blocked_until:
+            ok, why = False, halt or "entries paused"
+        self.sol_price = await self.market.sol_price() or self.sol_price
+        entries = 0
+        for t in triggers:
+            if self.shadow is not None:
+                self.shadow.record(t, traded=ok)
+            note = (f"{t.symbol} reached {t.frac:.0%} of the graduation market cap "
+                    f"({t.below_peak_pct:.0f}% below its high): " + ("buying" if ok else f"shadow only, {why}"))
+            log.info("BOOST trigger: %s", note)
+            self.store.event("boost_trigger", note, t.mint, ts=now)
+            if not ok or not self.sol_price or self.portfolio.has_position(t.mint) \
+                    or t.mint in self.risk.state.blacklist:
+                continue
+            sol = self.sol_price
+            snap = MarketSnapshot(mint=t.mint, ts=now, price_sol=t.price_sol, price_usd=t.price_sol * sol,
+                                  liquidity_usd=2 * t.v_sol * sol, market_cap_sol=t.mcap_sol,
+                                  market_cap_usd=t.mcap_sol * sol, sol_price_usd=sol, dex_id="pumpfun",
+                                  pair_created_at=t.created_at, sources=["pumpfun"])
+            cfg = self.cfg.strategies.boost
+            sig = Signal(mint=t.mint, symbol=t.symbol, strategy="boost", score=100.0,
+                         expected_move_pct=cfg.expected_move_pct,
+                         reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now)
+            if await self.try_enter(sig) is not None:
+                entries += 1
+        return entries
+
+    async def boost_shadow_once(self) -> int:
+        if self.shadow is None or self.offline_since is not None:
+            return 0
+        return await self.shadow.resolve_once(self.clock.now())
+
     async def fast_exits_once(self) -> int:
         """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
         if self.pool_prices is None or not self.cfg.exits.fast_price or self.offline_since is not None \
                 or not self.sol_price:
             return 0
         held = [p for p in self.portfolio.open_positions() if p.stage != Stage.CURVE and p.pair_address]
-        if not held:
-            return 0
-        try:
-            prices = await self.pool_prices.prices([(p.mint, p.pair_address) for p in held])
-        except Exception as exc:
-            log.debug("on-chain pool prices failed: %s", exc)
+        on_curve = [p for p in self.portfolio.open_positions() if p.stage == Stage.CURVE]
+        if not held and not on_curve:
             return 0
         now = self.clock.now()
         jobs = []
+        if on_curve:
+            jobs += await self._curve_price_jobs(on_curve, now)
+        try:
+            prices = await self.pool_prices.prices([(p.mint, p.pair_address) for p in held]) if held else {}
+        except Exception as exc:
+            log.debug("on-chain pool prices failed: %s", exc)
+            prices = {}
         for p in held:
             pp = prices.get(p.mint)
             if pp is None:
@@ -778,6 +857,31 @@ class Engine:
             jobs.append(self._manage_locked(p, snap, now))
         await asyncio.gather(*jobs)
         return len(jobs)
+
+    async def _curve_price_jobs(self, positions: list[Position], now: float) -> list:
+        """Bonding-curve positions: price from the curve account on-chain; a completed curve means
+        the coin just graduated (the BOOST exit clock starts now)."""
+        try:
+            curves = await self.pool_prices.curve_prices([p.mint for p in positions])
+        except Exception as exc:
+            log.debug("on-chain curve prices failed: %s", exc)
+            return []
+        jobs = []
+        for p in positions:
+            cp = curves.get(p.mint)
+            if cp is None:
+                continue
+            if cp.complete:
+                self._mark_graduated(p, now)
+                continue  # the pool price takes over from the next update
+            snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=cp.price_sol, price_usd=cp.price_sol * self.sol_price,
+                                  liquidity_usd=2 * cp.v_sol * self.sol_price, sol_price_usd=self.sol_price,
+                                  market_cap_sol=cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, dex_id="pumpfun",
+                                  sources=["onchain-curve"])
+            snap.market_cap_usd = snap.market_cap_sol * self.sol_price
+            self._fast_price_at[p.mint] = now
+            jobs.append(self._manage_locked(p, snap, now))
+        return jobs
 
     async def _manage_position(self, pos: Position, snap: MarketSnapshot | None, now: float) -> None:
         tape_snap = self._tape_snapshot(pos.mint, now) if pos.stage == Stage.CURVE else None
@@ -792,9 +896,12 @@ class Engine:
                                  pos.last_price_usd or pos.entry_price_usd)
             return
         if snap is not None:
-            pos.pair_address = pos.pair_address or snap.pair_address
             if pos.stage == Stage.CURVE and (snap.dex_id or "").lower() in AMM_DEXES:
                 self._mark_graduated(pos, snap.pair_created_at or now)
+            # a lagging bonding-curve quote for a graduated coin: its address isn't the pool
+            curve_quote = pos.stage != Stage.CURVE and (snap.dex_id or "").lower() == "pumpfun"
+            if not curve_quote:
+                pos.pair_address = pos.pair_address or snap.pair_address
         prev = pos.last_price_usd
         pos.high_price_usd = max(pos.high_price_usd, price)
         pos.price_samples.append((now, price))
@@ -1185,13 +1292,18 @@ class Engine:
         if self.swing is not None and self.cfg.strategies.swing.enabled:
             tasks.append(asyncio.create_task(self._loop("swing", self.swing_once,
                                                         self.cfg.strategies.swing.check_interval_s)))
+        if self.boost_scanner is not None and self.cfg.strategies.boost.enabled:
+            tasks.append(asyncio.create_task(self._loop("boost", self.boost_once,
+                                                        self.cfg.strategies.boost.scan_interval_s)))
+            tasks.append(asyncio.create_task(self._loop("boost_shadow", self.boost_shadow_once, 60.0)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
             tasks.append(asyncio.create_task(runner()))
         mode = "PAPER" if self.executor.simulated else "LIVE"
         note = self._startup_note(self.clock.now())
-        names = [s.name for s in self.strategies] + (["swing"] if self.swing is not None else [])
+        names = ([s.name for s in self.strategies] + (["swing"] if self.swing is not None else [])
+                 + (["boost"] if self.boost_scanner is not None else []))
         await self.notifier.send("status", f"memebot started in {mode} mode. Strategies: "
                                            f"{', '.join(names)}. "
                                            f"{len(self.portfolio.open_positions())} open position(s). {note}".strip())
@@ -1249,6 +1361,10 @@ class Engine:
                 lines.append("Hot narratives: " + ", ".join(f"'{k}' ({n} launches in "
                                                             f"{self.cfg.narrative.window_minutes:.0f} min)"
                                                             for k, n in top))
+        if self.shadow is not None:
+            lines.append(self.shadow.summary_line(self.clock.now()))
+            ok, why = self.shadow.gate(self.clock.now())
+            lines.append(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
         s = self.stats
         lines.append(f"Since start-up: {s.candidates} tokens found, {s.evaluations} checks, "
                      f"{s.safety_rejects} failed safety, {s.signals} buy signals, {s.entries} entries")

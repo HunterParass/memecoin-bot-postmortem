@@ -8,16 +8,21 @@ reserve, liquidity = 2 x SOL reserve. It also shows a liquidity pull the moment 
 
 Pools whose vaults aren't the pool's associated token accounts (Raydium, Meteora, ...)
 fail verification once and stay on the normal price feed.
+
+Tokens still on pump.fun's bonding curve are priced from the curve account itself (virtual
+reserves), which also says the moment the curve completes (graduation).
 """
 
 from __future__ import annotations
 
+import base64
 import logging
+import struct
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ..constants import SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM
-from .solana_rpc import derive_ata
+from ..constants import PUMP_CURVE_K, PUMP_PROGRAM, SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM
+from .solana_rpc import derive_ata, derive_pda
 
 if TYPE_CHECKING:  # pragma: no cover
     from .solana_rpc import SolanaRpc
@@ -37,6 +42,33 @@ class PoolPrice:
     price_sol: float
     quote_sol: float     # SOL side of the pool
     base_tokens: float
+
+
+@dataclass
+class CurvePrice:
+    price_sol: float     # SOL per whole token
+    v_sol: float         # virtual SOL reserves
+    complete: bool       # the curve sold out: the coin graduated
+
+
+def bonding_curve_address(mint: str) -> str:
+    return derive_pda([b"bonding-curve", mint], PUMP_PROGRAM)
+
+
+def decode_curve(data_b64: str) -> CurvePrice | None:
+    """pump.fun bonding-curve account: 8-byte discriminator, then virtual token reserves, virtual SOL
+    reserves, real token reserves, real SOL reserves, total supply (u64 each), complete (bool).
+    Only the standard curve (30 virtual SOL x 1.073B virtual tokens) is priced."""
+    try:
+        raw = base64.b64decode(data_b64)
+        v_tok, v_sol, _, _, _ = struct.unpack_from("<5Q", raw, 8)
+        complete = bool(raw[48])
+    except (ValueError, struct.error, IndexError):
+        return None
+    v_tok, v_sol = v_tok / 1e6, v_sol / 1e9
+    if v_tok <= 0 or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
+        return None
+    return CurvePrice(v_sol / v_tok, v_sol, complete)
 
 
 def _token_amount(acc: dict | None) -> tuple[float | None, str | None, str | None]:
@@ -101,6 +133,21 @@ class PoolPriceWatcher:
             quote, _, _ = _token_amount(by_addr.get(v.quote_vault))
             if base and base > 0 and quote is not None:
                 out[mint] = PoolPrice(quote / base, quote, base)
+        return out
+
+    async def curve_prices(self, mints: list[str]) -> dict[str, CurvePrice]:
+        """Current bonding-curve price of each mint. One RPC call for all of them."""
+        if not mints:
+            return {}
+        addrs = [bonding_curve_address(m) for m in mints]
+        res = await self.rpc.call("getMultipleAccounts", [addrs, {"encoding": "base64", "commitment": "confirmed"}])
+        out: dict[str, CurvePrice] = {}
+        for mint, acc in zip(mints, (res or {}).get("value") or []):
+            data = (acc or {}).get("data")
+            if acc and acc.get("owner") == PUMP_PROGRAM and isinstance(data, list) and data:
+                cp = decode_curve(data[0])
+                if cp is not None:
+                    out[mint] = cp
         return out
 
     def forget(self, mint: str) -> None:
