@@ -12,7 +12,7 @@ The baseline to beat: the migration rule on 2,408 graduations loses **−7.2% a 
 | 1 | Do trench/safety filters (dev sold, bundles, top holders, flippers, buyers) predict post-graduation results? | They sort bad from worse (a few % a trade); nothing turns profitable |
 | 2 | Does following Telegram calls make money? | **No: −10% to −16% a trade** |
 | 3 | Are some call channels worth following? | Not testable: the dataset is one channel |
-| 4 | Do serial launchers' coins do worse? | see below |
+| 4 | Do serial launchers' coins do worse? | **Yes, by 5–10 points a trade**; even the best creators' coins lose |
 | 5 | Do hot market days beat quiet ones? | Slightly the opposite; every bucket loses |
 | 6 | Time of day / day of week? | 20:00–24:00 UTC was least bad in both periods; still not profitable |
 | 7 | Buying on the bonding curve instead? | **No: −10% or worse** (same study as #2) |
@@ -41,10 +41,28 @@ minute 7 after graduation with the bot's exits and real fees, split at 2026-08-1
 | creator held | −9.8% (32) | −13.2% (58) |
 
 Concentrated holders and heavy churn (wash trading) are consistently worse, which backs the bot's
-holder-concentration and organic-volume checks. Launch bundles, creator selling, flippers, buyer count
+holder-concentration and organic-volume checks. (Update with 460 coins: the churn gap narrowed in the
+later period, −12.5% vs −10.7%, and the top-holder pattern held only partly. Treat both as weak.) Launch bundles, creator selling, flippers, buyer count
 and the final rush were inconsistent between periods. The best buckets still lose 3–10% a trade, and
 combining the two good filters leaves too few coins (11) to judge. **Filters sort bad from worse; they
 don't find winners.**
+
+## 4. Creator track record
+
+`research/creator_study.py`: the creator of each graduated coin (the opening buyer on its curve, from
+the trap study) and their other launches from pump.fun. 251 coins with a known creator history, outcome
+= buy at minute 7 after graduation, split in time:
+
+| creator before this coin | early | late |
+|---|---|---|
+| first coin | −11.6% (106) | −4.5% (85) |
+| 20+ earlier launches (serial) | −17.7% (6) | −15.6% (25) |
+| earlier coins, none graduated | −18.7% (13) | −15.0% (28) |
+| an earlier coin graduated | −7.8% (6) | −6.8% (13) |
+
+Serial launchers and creators whose earlier coins all died are 5–10 points worse in both periods, which
+supports the bot's reputation check (serial launchers, previous dumps). It filters out the worst; the
+best group still loses.
 
 ## 2 and 7. Following Telegram calls (and buying on the curve)
 
