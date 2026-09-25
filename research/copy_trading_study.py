@@ -181,6 +181,21 @@ def wallet_results(tokens: list[dict]) -> dict[str, list[tuple[float, float, flo
     return out
 
 
+def hold_times(tokens: list[dict]) -> dict[str, float]:
+    """wallet -> median seconds from its first buy to its first sell in a token."""
+    holds: dict[str, list[float]] = defaultdict(list)
+    for tok in tokens:
+        first: dict[str, float] = {}
+        done: set[str] = set()
+        for ts, w, is_buy, _sol, _a, _p, _prog in tok["trades"]:
+            if is_buy and w not in first:
+                first[w] = ts
+            elif not is_buy and w in first and w not in done:
+                holds[w].append(ts - first[w])
+                done.add(w)
+    return {w: statistics.median(v) for w, v in holds.items() if v}
+
+
 def pick_wallets(results, min_tokens: int, top: int) -> list[str]:
     good = []
     for w, rows in results.items():
@@ -255,9 +270,18 @@ def analyze(folder: Path, min_tokens: int, top: int) -> None:
     rng = random.Random(1)
     active = [w for w, r in res.items() if len(r) >= min_tokens]
     rand = set(rng.sample(active, min(len(smart), len(active)))) if active else set()
-    for delay in (0.0, 5.0, 30.0, 120.0):
+    for delay in (0.0, 1.0, 2.0, 5.0, 30.0, 120.0):
         summarize(f"copy smart wallets, {delay:.0f} s behind", copy_trades(test, set(smart), delay))
     summarize("copy random active wallets, 5 s behind", copy_trades(test, rand, 5.0))
+    # slower wallets: the ones a home bot could at least follow in time
+    holds = hold_times(form)
+    for lo, label in ((60, "hold 1 min+"), (300, "hold 5 min+"), (900, "hold 15 min+")):
+        slow = pick_wallets({w: r for w, r in res.items() if holds.get(w, 0) >= lo}, min_tokens, top)
+        own_slow = [r for w in slow for _, r, _ in test_res.get(w, [])]
+        print(f"-- smart wallets that usually {label}: {len(slow)}")
+        summarize("   their own results, test tokens", own_slow)
+        for delay in (5.0, 30.0):
+            summarize(f"   copy them, {delay:.0f} s behind", copy_trades(test, set(slow), delay))
 
 
 def main() -> None:

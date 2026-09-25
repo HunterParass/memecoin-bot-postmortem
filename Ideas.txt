@@ -468,6 +468,13 @@ and graduation price curves (`memebot migration-curve`).
     as `strategies.swing` (daily candles, normal order path), off by default.
     IMPORTANCE 3 | RISK MED | COST free | EFFORT done | MY CALL: KEEP OFF, TEST BETTER DAILY RULES ON IT
 
+70. Copy trading "smart" wallets   [TESTED: FAILED]
+    Wallets picked on earlier tokens kept winning on later ones (+19.7% a trade),
+    but copying them 5 s behind lost 7.6% a trade, the same as copying random
+    wallets; 1 s behind was break-even, 30 s behind -30%. Slow wallets (hold 1+
+    min) weren't skilled. research/copy_trading_study.py, PROFITABLE_BOTS.md.
+    IMPORTANCE 1 | RISK HIGH | COST free | EFFORT done | MY CALL: KEEP copytrade OFF
+
 ================================================================================
  MY TOP LIST
    Built so far: 1, 2, 3, 4, 21, 25, 29, 31, 34, 50, 61, plus the round-3 crowd work.

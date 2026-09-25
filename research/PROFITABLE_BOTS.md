@@ -101,3 +101,45 @@ removed it is no better than random entries, and at the 0.8 SOL bankroll's trade
 fees (~2% a round trip at 0.05 SOL) would make it negative. The swing strategy is in the bot
 (`strategies.swing`, research/established_memecoins_study.py) but stays **off**: it's there to test
 better daily rules on, not to trade.
+
+## How the famous traders actually trade
+
+| Trader | Record | Style | Could our bot do it? |
+|---|---|---|---|
+| Cupsey | ~$5.1M in 3 months, 67.7% win rate, ~$25.9M over a year; average hold ~4 minutes, 13,246 coins at 0–2x vs 14 at 5x+ | ~910 trades a day; ~3 SOL buys within seconds of launch; sells within tens of seconds for $10–200 profits; voice calls with other traders and automated tools | No: the edge is speed (and a following that buys after him) |
+| Cented | ~$1.82M in 3 months | Same launch-second style, holds for seconds; analysts suspect a group of wallets trading with each other | No, and not worth copying |
+| Gake | ~$2.48M, 42% win rate | ~23 trades a day, only coins already above $100k market cap; takes some principal back fast, lets the rest run | Only the style. Slow "smart" wallets didn't keep their edge in our test (below) |
+
+Sources: [PANews](https://panews.io/articles/44e636fc-7462-4d75-aa94-85d1b537d089),
+[memecoin.wiki](https://memecoin.wiki/wiki/cupsey), [wallet analysis on X](https://x.com/hate_ofx/status/1961545258334068802).
+Streamed win rates are real, but they come from being first (seconds after launch) with size, tools and
+an audience, not from a rule a slower bot can copy.
+
+## Copy trading, tested (Sept 26 2026)
+
+`research/copy_trading_study.py` downloaded every trade in the first hour of 432 called pump.fun tokens
+(graduated or not, so losing buys count too): 60,373 wallets. Wallets were scored on the earlier 259
+tokens (profitable, won half or more, positive median, and not launch snipers that buy within 5 seconds);
+the 200 best were then copied on the later 173 tokens, selling when they sold, with pump.fun's fees,
+slippage and network fees:
+
+| | trades | avg | median | win rate |
+|---|---|---|---|---|
+| the picked wallets' own results, later tokens | 1,813 | **+19.7%** | +6.9% | 64% |
+| copy them at the same moment | 1,785 | +26.0% | +8.6% | 60% |
+| copy them 1 s behind | 1,785 | +2.6% (−0.2% trimmed) | −6.9% | 41% |
+| copy them 2 s behind | 1,785 | −0.2% | −8.0% | 38% |
+| copy them 5 s behind | 1,785 | **−7.6%** | −13.6% | 34% |
+| copy them 30 s behind | 1,785 | −30.5% | −41.7% | 19% |
+| copy *random* active wallets, 5 s behind | 513 | −7.8% | −13.7% | 34% |
+
+- **Skill is real and it persists:** the picked wallets kept winning on tokens they weren't picked on.
+- **It lives in the first second.** 5 seconds late, copying the best wallets is exactly as bad as
+  copying random ones; 30 seconds late loses about a third.
+- **Slow wallets aren't skilled.** "Smart" wallets that usually hold for 1+ minutes made +6.2% on the
+  later tokens (median −1.7%); those holding 5+ minutes lost 13%. Copying either lost 12–30%.
+
+**Verdict:** copy trading doesn't work from a home PC (2–5 s behind), and even a co-located setup
+would barely break even. The `copytrade` strategy stays off. The one lesson that transfers: buying
+within about 30 seconds *after* a fast trader buys is one of the worst entries there is (they sell into
+it), which is what the copytrade `fade` mode is for.
