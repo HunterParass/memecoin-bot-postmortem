@@ -70,3 +70,8 @@ def test_study_script_runs_on_dataset_shaped_files(tmp_path, monkeypatch, capsys
     real_data_study.main()
     out = (tmp_path / "o.md").read_text()
     assert "Buying the moment a token graduates" in out and "reached 2x" in out
+
+
+def test_only_the_migration_strategy_is_on_by_default():
+    st = Config().strategies
+    assert st.migration.enabled and not st.momentum.enabled and not st.curve.enabled and not st.copytrade.enabled

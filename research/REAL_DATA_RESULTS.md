@@ -57,6 +57,11 @@ data/calls/graduated` and `python research/candle_replay_study.py --dir data/cal
    wider one: when a memecoin breaks down it usually keeps falling, so a wider stop just loses more.
    → **No change**; the existing volatility-scaled *trailing* stop (`trailing_vol_mult`) stays off too.
 
+7. **The momentum strategy has no edge.** With its own exits (15% stop) and its live 2-hour minimum age,
+   it averaged −5.1% a trade over 221 trades vs −4.4% for random entries. Its first live paper day agreed
+   (3 of 3 closed trades stopped out). → **Changed:** momentum is now off by default; migration is the
+   only strategy on.
+
 Caveat: these are tokens someone called in a public channel, not every graduation, and 1-minute
 candles assume the worst order inside each minute (low before high), so stops look slightly worse
 than a bot re-checking every 2 seconds would get.

@@ -48,6 +48,7 @@ class FakeMarket:
 
 def make_engine(safe=True):
     cfg = Config()
+    cfg.strategies.momentum.enabled = True  # off by default; these tests trade established tokens through it
     cfg.paper.fail_rate = 0.0
     cfg.paper.extra_slippage_bps = 0
     clock = SimClock()

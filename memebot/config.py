@@ -132,7 +132,9 @@ class MigrationStrategyConfig(StrategyToggle):
 
 
 class MomentumStrategyConfig(StrategyToggle):
-    enabled: bool = True
+    # Off: in the 462-graduation candle replay it did no better than random entries (avg -5.1% a
+    # trade vs -4.4% random, research/REAL_DATA_RESULTS.md), and it lost on its first live paper day.
+    enabled: bool = False
     min_age_hours: float = 2.0
     min_liquidity_usd: float = 60_000
     min_market_cap_usd: float = 300_000

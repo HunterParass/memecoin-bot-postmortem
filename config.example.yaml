@@ -56,7 +56,7 @@ strategies:
     max_drop_from_first_pct: 0    # 0 = off: in the candle replay, recovered 60%+ dips were the best trades
     expected_move_pct: 50
   momentum:                       # established tokens trending up with accelerating volume
-    enabled: true
+    enabled: false                # no better than random entries in the candle replay: off
     min_score: 60
     min_age_hours: 2
     min_liquidity_usd: 60000

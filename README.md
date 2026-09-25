@@ -44,7 +44,7 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
 
 | Strategy | What it trades | Default | Risk |
 |---|---|---|---|
-| `momentum` | Tokens 2h+ old, $300k–$60M market cap, trending up with accelerating volume | ON | Lowest |
+| `momentum` | Tokens 2h+ old, $300k–$60M market cap, trending up with accelerating volume | OFF (no better than random in the candle replay) | Lowest |
 | `migration` | pump.fun tokens that just graduated, after the post-graduation dump settles | ON | Medium |
 | `curve` | Tokens still on the bonding curve with strong organic buying | OFF | High |
 | `copytrade` | Tokens bought by several of *your* tracked wallets in a short window | OFF | Medium–High |
@@ -308,7 +308,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `strategies.copytrade.mode` | follow | `fade` = never enter right after tracked wallets buy |
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
-| `strategies.*.enabled` | momentum, migration on | Turn strategies on or off |
+| `strategies.*.enabled` | migration on | Turn strategies on or off |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).
