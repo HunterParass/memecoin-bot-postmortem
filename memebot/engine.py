@@ -637,6 +637,7 @@ class Engine:
             self.stats.skip(why)
             return None
         exits = self.cfg.exits_for(sig.strategy)
+        buy_fee = getattr(self.cfg.strategy_config(sig.strategy), "priority_fee_sol", None)
         size, binding = self.risk.size_position(
             sig, equity, self.portfolio.cash_sol, exits.stop_loss_pct, self.regime.state.multiplier,
             sol_price, self.portfolio.exposure_sol(),
@@ -648,7 +649,7 @@ class Engine:
         snap = sig.snapshot
         age_h = snap.age_hours(now)
         cost = self.costs.round_trip(size, sig.stage, snap.liquidity_usd, sol_price, snap.market_cap_usd,
-                                     snap.dex_id, age_h)
+                                     snap.dex_id, age_h, buy_priority_fee_sol=buy_fee)
         if not self.costs.edge_ok(sig.expected_move_pct, cost, self._edge_multiple(now)):
             why = f"edge too small: cost {cost.total_pct:.1f}% vs target {sig.expected_move_pct:.0f}%"
             self.stats.skip("edge too small")
@@ -671,6 +672,7 @@ class Engine:
             mint=sig.mint, side=Side.BUY, stage=sig.stage, sol_amount=size, slippage_bps=slippage,
             reason=sig.reason, reference_price_usd=snap.price_usd, liquidity_usd=snap.liquidity_usd,
             market_cap_usd=snap.market_cap_usd, sol_price_usd=sol_price, token_age_hours=age_h,
+            priority_fee_sol=buy_fee,
         )
         t0 = time.monotonic()
         try:

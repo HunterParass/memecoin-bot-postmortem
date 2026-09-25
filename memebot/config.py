@@ -113,6 +113,8 @@ class StrategyToggle(BaseModel):
     confirmations: int = 2
     # Don't chase: skip if the price already jumped more than this in 5 minutes.
     max_chase_5m_pct: float = 25.0
+    # Priority fee for this strategy's buys on the bonding curve (None = execution.priority_fee_sol).
+    priority_fee_sol: float | None = None
 
 
 class MigrationStrategyConfig(StrategyToggle):
@@ -241,6 +243,10 @@ class BoostStrategyConfig(StrategyToggle):
     shadow_min_trades: int = 20
     shadow_min_avg_pct: float = 0.0
     shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
+    # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
+    # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep
+    # the normal fee: a stop-loss must land fast.
+    priority_fee_sol: float | None = 0.0002
 
 
 class StrategiesConfig(BaseModel):

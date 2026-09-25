@@ -106,7 +106,8 @@ class SideCosts:
     fixed_pct: float      # network fees + token-account close, both trades
 
     @classmethod
-    def from_model(cls, costs: CostModel, size_sol: float, sol_price_usd: float = 150.0) -> "SideCosts":
+    def from_model(cls, costs: CostModel, size_sol: float, sol_price_usd: float = 150.0,
+                   buy_priority_fee_sol: float | None = None) -> "SideCosts":
         curve_impact = min(10.0, 100.0 * size_sol / 60.0)
         pool_liq = 2 * 85.0 * sol_price_usd  # a fresh PumpSwap pool holds ~85 SOL
         amm_impact = price_impact_pct(size_sol, pool_liq, sol_price_usd)
@@ -114,7 +115,7 @@ class SideCosts:
         curve_side = venue_fee_pct(Stage.CURVE, None) + costs.aggregator_fee_pct(Stage.CURVE, 0.0) + 2.0
         amm_side = (venue_fee_pct(Stage.MIGRATED, grad_mcap_usd, "pumpswap")
                     + costs.aggregator_fee_pct(Stage.MIGRATED, 0.0) + 1.0 + amm_impact)
-        fixed = (costs.fixed_cost_sol(Stage.CURVE) + costs.fixed_cost_sol(Stage.MIGRATED)
+        fixed = (costs.fixed_cost_sol(Stage.CURVE, buy_priority_fee_sol) + costs.fixed_cost_sol(Stage.MIGRATED)
                  + costs.account_cost_sol()) / max(size_sol, 1e-6) * 100
         return cls(curve_side + curve_impact, amm_side, curve_side + curve_impact, fixed)
 
@@ -190,7 +191,8 @@ class ShadowBook:
         self.exit_after_s = exit_after_s
         self.store = store
         self.api = api  # PumpSwapApi
-        self.costs = SideCosts.from_model(costs, cfg.shadow_size_sol, sol_price_usd) if costs else None
+        self.costs = (SideCosts.from_model(costs, cfg.shadow_size_sol, sol_price_usd, cfg.priority_fee_sol)
+                      if costs else None)
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
         if store is not None:

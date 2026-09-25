@@ -157,6 +157,7 @@ class OrderRequest:
     sol_price_usd: float | None = None
     token_age_hours: float | None = None
     decimals: int = 6
+    priority_fee_sol: float | None = None  # PumpPortal priority fee for this order (None = execution default)
 
 
 @dataclass

@@ -57,7 +57,7 @@ class PaperExecutor:
 
     async def buy(self, req: OrderRequest) -> Fill:
         await self._latency()
-        tx_fee = self.costs.fixed_cost_sol(req.stage)
+        tx_fee = self.costs.fixed_cost_sol(req.stage, req.priority_fee_sol)
         if self.rng.random() < self.paper.fail_rate:
             return Fill(False, Side.BUY, req.mint, fees_sol=tx_fee, error="simulated: tx failed to land", simulated=True)
         # plus the token-account deposit (lost unless reclaimed after the exit, see close_empty_accounts)

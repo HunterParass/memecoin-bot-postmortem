@@ -107,6 +107,7 @@ async def test_pumpportal_curve_buy_signs_and_sends():
     class FakePP:
         async def build_trade(self, **kw):
             assert kw["action"] == "buy" and kw["denominated_in_sol"] is True
+            assert kw["priority_fee_sol"] == 0.0002          # the order's own fee beats the default
             return unsigned_tx_for(kp.pubkey())
 
     class BalRpc(FakeRpc):
@@ -124,7 +125,7 @@ async def test_pumpportal_curve_buy_signs_and_sends():
     rpc = BalRpc()
     ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), rpc, None, FakePP())
     fill = await ex.buy(OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
-                                     slippage_bps=1500, sol_price_usd=117.0))
+                                     slippage_bps=1500, sol_price_usd=117.0, priority_fee_sol=0.0002))
     assert fill.success and fill.signature == "SIG"
     assert fill.token_amount == 3_000_000
     assert abs(fill.sol_amount - 0.51) < 1e-9

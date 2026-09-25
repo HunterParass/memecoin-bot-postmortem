@@ -60,10 +60,11 @@ class CostModel:
     def uses_pumpportal(self, stage: Stage | None) -> bool:
         return stage == Stage.CURVE and self.exe.router == "auto"
 
-    def fixed_cost_sol(self, stage: Stage | None = None) -> float:
+    def fixed_cost_sol(self, stage: Stage | None = None, priority_fee_sol: float | None = None) -> float:
         """Per-transaction SOL cost (base fee + priority fee + tip) on the route this trade takes."""
         if self.uses_pumpportal(stage):
-            return 0.000005 + self.exe.priority_fee_sol + self.exe.jito_tip_sol
+            fee = self.exe.priority_fee_sol if priority_fee_sol is None else priority_fee_sol
+            return 0.000005 + fee + self.exe.jito_tip_sol
         return 0.000005 + self.exe.jupiter_tx_cost_sol
 
     def account_cost_sol(self) -> float:
@@ -86,11 +87,13 @@ class CostModel:
         market_cap_usd: float | None = None,
         dex_id: str | None = None,
         token_age_hours: float | None = None,
+        buy_priority_fee_sol: float | None = None,
     ) -> CostBreakdown:
         size_sol = max(size_sol, 1e-6)
         venue = 2 * venue_fee_pct(stage, market_cap_usd, dex_id)
         agg = 2 * self.aggregator_fee_pct(stage, token_age_hours)
-        fixed = (2 * self.fixed_cost_sol(stage) + self.account_cost_sol()) / size_sol * 100.0
+        fixed = (self.fixed_cost_sol(stage, buy_priority_fee_sol) + self.fixed_cost_sol(stage)
+                 + self.account_cost_sol()) / size_sol * 100.0
         if stage == Stage.CURVE:
             impact = 2 * min(10.0, 100.0 * size_sol / 60.0)  # curve depth is ~30-115 virtual SOL
         else:

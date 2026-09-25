@@ -340,3 +340,18 @@ async def test_scanner_backs_off_and_warns_when_pump_fun_refuses_it():
         eng.clock.advance(130)
         await eng.boost_once()
     assert any("rate-limited" in r["message"] for r in eng.store.query("SELECT message FROM events WHERE kind='error'"))
+
+
+async def test_boost_buys_pay_the_lower_priority_fee():
+    eng = boost_engine([5.0] * 20)
+    await eng.boost_once()
+    [row] = eng.store.query("SELECT fees_sol, sol_amount FROM trades WHERE side='buy'")
+    cfg = Config()
+    size = row["sol_amount"] - (0.000005 + 0.0002 + cfg.execution.jito_tip_sol) - CostModel(cfg.execution).account_cost_sol()
+    venue = size * (1.25 + cfg.execution.aggregator_fee_bps / 100) / 100
+    assert row["fees_sol"] == pytest.approx(venue + 0.000005 + 0.0002 + 0.00001, rel=1e-3)
+    cm = CostModel(cfg.execution)
+    assert cm.fixed_cost_sol(Stage.CURVE, 0.0002) < cm.fixed_cost_sol(Stage.CURVE)
+    lo = SideCosts.from_model(cm, 0.07, buy_priority_fee_sol=0.0002).fixed_pct
+    hi = SideCosts.from_model(cm, 0.07).fixed_pct
+    assert hi - lo == pytest.approx(0.0003 / 0.07 * 100)

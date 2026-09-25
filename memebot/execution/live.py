@@ -140,7 +140,8 @@ class LiveExecutor:
             amount=amount,
             denominated_in_sol=denominated_in_sol,
             slippage_pct=req.slippage_bps / 100.0,
-            priority_fee_sol=self.exe.priority_fee_sol * (3 if req.urgent else 1),
+            priority_fee_sol=(self.exe.priority_fee_sol if req.priority_fee_sol is None else req.priority_fee_sol)
+            * (3 if req.urgent else 1),
         )
         signed = self.wallet.sign_tx_bytes(raw_tx)
         sig = await self.rpc.send_transaction(base64.b64encode(signed).decode())
