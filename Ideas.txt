@@ -609,9 +609,10 @@ and graduation price curves (`memebot migration-curve`).
     entries at 50-70% did about the same, so the gain is small.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE (COMES FREE WITH #79)
 
-89. BOOST section in the daily email   [NEW]
-    Switch ON/OFF and why, shadow results for 24 h and 7 days, trades taken vs
-    skipped (and why), by hour. So you can judge readiness without running commands.
+89. BOOST section in the daily email   [PARTLY BUILT]
+    The daily summary already shows the last 24 h of shadow trades and whether the
+    switch is ON or OFF (and why). Still to add: 7-day stats, trades taken vs
+    skipped (and why), and results by hour, so readiness can be judged from email.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
 90. Live-trading readiness gate for BOOST   [NEW]
