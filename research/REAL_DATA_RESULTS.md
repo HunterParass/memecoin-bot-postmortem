@@ -75,6 +75,26 @@ A win rate means little on its own: a strategy with a tight target and a wide st
 and still lose money, because the few losses are bigger than all the small wins. → **Not added to the
 live bot.** The rule stays in the backtester so the claim can be re-checked (idea #65).
 
+### Textbook chart signals: RSI, support, candlestick patterns, scalping (tested Sept 2026)
+
+Common memecoin advice says to time entries with RSI, support levels and candlestick patterns, or to
+scalp small moves. Same 462 graduations, bot exits, 0.8 SOL bankroll trade size (0.07 SOL),
+`python research/indicator_study.py --dir data/calls/graduated`:
+
+| entry signal | trades | win rate | avg per trade |
+|---|---|---|---|
+| RSI oversold bounce (under 30, then back up) | 277 | 30% | −7.0% |
+| RSI crosses above 50 | 743 | 27% | −8.2% |
+| bounce off support (60-minute low) | 221 | 30% | −8.6% |
+| bullish engulfing candle | 1,094 | 27% | −8.5% |
+| hammer candle | 685 | 28% | −8.9% |
+| the bot's migration rule (wait 7 min) | 319 | 34% | −2.1% |
+
+All lose 7–9% a trade; none comes close to the migration rule. **Scalping can't work at this size:** a
+buy plus a sell costs about 4% of a 0.07 SOL trade (fees, Jupiter, network, price impact), so a +3%
+target is a loss even when it's hit (0% of ±3% scalps made money), and ±5% or ±10% scalps lost 6–8% a
+trade. → **Nothing added to the live bot.**
+
 ## Dataset study (MELT + calls): short version
 1. **Buying at the moment of graduation loses badly**: median **−68%**, and 87% of tokens fell 22%+
    within 20 minutes (a stop would have fired). The bot never buys at graduation; it waits and
