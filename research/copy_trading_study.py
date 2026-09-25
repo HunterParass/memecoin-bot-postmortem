@@ -21,6 +21,7 @@ import asyncio
 import json
 import random
 import statistics
+import time
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -38,15 +39,29 @@ SNIPE_S = 5.0            # a first buy this soon after launch can't be copied fr
 FEE_PCT_SIDE, SLIP_PCT_SIDE, SIZE_SOL, TX_SOL = 1.25, 1.0, 0.07, 0.0005
 
 
+_PACE_S = 0.15      # pump.fun's trade endpoint refuses bursts; evenly paced requests get through
+_next_at = 0.0
+
+
+async def _pace() -> None:
+    global _next_at
+    now = time.monotonic()
+    wait = _next_at - now
+    _next_at = max(now, _next_at) + _PACE_S
+    if wait > 0:
+        await asyncio.sleep(wait)
+
+
 async def get(client: httpx.AsyncClient, url: str):
     for k in range(20):
+        await _pace()
         try:
             r = await client.get(url)
         except httpx.TransportError:
             await asyncio.sleep(2 + k)
             continue
         if r.status_code == 429 or r.status_code >= 500:
-            await asyncio.sleep(0.5 + 0.5 * k)  # the trades endpoint allows ~15 requests a second
+            await asyncio.sleep(1.0)
             continue
         return r.json() if r.status_code == 200 else None
     return None
