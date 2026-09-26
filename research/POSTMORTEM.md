@@ -217,6 +217,16 @@ hour of entry: +47%, −33%, +59%, +4%, +38%. The bot's own shadow book, on diff
 21:40 and 23:30, came out at −10.2% on 22. Combined, that's about +6% on 72 trades: encouraging, still
 far from proof. Entry level (60–80%) and coin age showed no consistent pattern.
 
+**The whole night (Sept 25 18:00 – Sept 26 01:30 UTC, 5,411 new coins, read Sept 26 02:00):** 68 coins
+(1.3%) reached 60% on the curve, 44% of them graduated. Of 63 closed trades, 16 were sold into BOOST, 43
+stopped and 4 ran to 6 hours: **+8.7% a trade** (median −37%, 22% winners). Near the high: **+11.9% on
+55**; the 15 BOOST sales among them averaged +138% (12 profitable). The good hours came first (18:00–21:00:
++42%, −31%, +59%, +7%) and the late evening lost (22:00–01:00: 11 trades, 1 winner), the same stretch in
+which the bot's own shadow book showed −10% on 22. The shadow switch (+5% over 24 h, 20 trades, no
+look-ahead) would have turned on at 19:44 and traded 34 of the 55: **+14.9% a trade**. So far: positive,
+shrinking as the night went on (+23% on 31, +16% on 50, +12% on 55), and moody by the hour, which is
+what the switch is for. Combined with the bot's own 22: about +6% a trade on 77.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

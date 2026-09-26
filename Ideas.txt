@@ -483,6 +483,9 @@ and graduation price curves (`memebot migration-curve`).
     trades Aug 21 - Sep 25, but -5% the month before (research/DEEP_RESEARCH.md,
     #11). Exit delay setting added (exits.boost_sell_after_s); the curve strategy
     can be pointed at it in config.yaml for a paper test.
+    Sept 26 forward test on every new coin overnight: +8.7% a trade on 63
+    (+11.9% on 55 near the high), strong early evening, losing late at night.
+    Built as #74.
     IMPORTANCE 7 | RISK HIGH | COST free | EFFORT S | MY CALL: PAPER-TEST, NOT LIVE
 
 72. Creator launch history from pump.fun   [BUILT]
@@ -507,6 +510,10 @@ and graduation price curves (`memebot migration-curve`).
     Every trigger becomes a shadow trade resolved from pump.fun candles; real
     entries only while the last 24 h of shadow trades average > 0 (history: +1.7%
     always on -> +5.5% with the switch). research/boost_study.py.
+    Sept 26: the switch bar is now +5%. Overnight forward test (5,411 coins):
+    +11.9% a trade near the high; the switch would have traded 34 of 55 at
+    +14.9%. The bot's own shadow book: -10.2% on 22 in the losing late hours.
+    About +6% a trade on 77 so far. Still paper.
     IMPORTANCE 9 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER 2 WEEKS FIRST
 
 75. BOOST fine-tuning   [DONE]
@@ -742,7 +749,13 @@ and graduation price curves (`memebot migration-curve`).
 103. Skip coins that reached 60% within a minute of launch   [NEW]
     A launch that goes from 7% to 67% in one candle is usually a bundle that
     dumps (TRADE, -50% in the first paper run). Require some minimum age.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+    Sept 26 forward test (55 trades near the high, by coin age at the trigger):
+    0-1 min +3.6% (11), 1-2 min -31.7% (10, no winner), 2-5 min +19.4% (12),
+    5-30 min +0.4% (17), 30+ min +138% (5). Skipping under 2 min: +27.3% on 34
+    vs +11.9% on 55. But the buckets aren't monotonic, ~10 trades each, and the
+    historical curve study had young coins doing fine. Added as shadow variant
+    "coin 2+ min old" so our own triggers decide.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
 
 104. Confirmation before buying   [NEW]
     Wait 15-30 s after the first reading at 60% and buy only if the coin is still

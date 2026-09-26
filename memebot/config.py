@@ -262,6 +262,8 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "within 5% of the high": ShadowVariant(max_below_peak_pct=5),
         # the one curve feature that pointed the same way in both halves of the history (208 trades, #81)
         "buys 60%+ of 5-min trades": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}),
+        # Ideas #103: coins that reach 60% within a minute or two of launch (bundled launches?)
+        "coin 2+ min old": ShadowVariant(feature_min={"age_min": 2}),
     }
 
 

@@ -156,6 +156,11 @@ By half-month (60%, −30%, +3 min): late July −4.1%, early Aug −4.5%, late 
   in the month before, so it depends on the market, like everything else we tested.
 - The tokens were picked by a call channel's filters; tokens the bot finds itself may graduate less often.
 
+**Forward test on every new coin (Sept 25–26, 5,411 coins, none picked):** 1.3% reach 60% on the curve,
+44% of those graduate; the trade made +8.7% on 63 closed trades (+11.9% on the 55 near their high), good
+early in the evening and losing late at night. The call-channel selection wasn't what made it work.
+Details in [POSTMORTEM.md](POSTMORTEM.md).
+
 What changed in the bot: this trade is now its own strategy, `strategies.boost` (on by default, paper
 mode). It records every trigger as a shadow trade and only buys while those shadow trades were
 profitable over the last 24 hours. The full breakdown (who graduates, what the stop does, the switch)
