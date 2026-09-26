@@ -60,7 +60,10 @@ against pump.fun's candles and only trades while those shadow trades are making 
 report` and the daily summary show the shadow results and whether BOOST trading is on. The same
 triggers are also replayed under other rule sets (a tighter or wider stop, selling earlier or later,
 a one-minute confirmation, ...), so after a few weeks the report shows which small change would have
-done better on our own data.
+done better on our own data. Each closed shadow trade is also replayed second by second on pump.fun's
+trade history, with a 2-second reaction time; the report shows how far that is from the 1-minute
+candle replay the switch uses (on the first live checks, stops filled about 4 points worse than the
+candles said).
 
 ### Protections that are always on
 - **Safety filters** cannot be overridden by a high score.
@@ -307,7 +310,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot find-insiders [--coins 40]` | Scores the wallets trading coins' first minutes: who buys first, whose coins graduate, and whose followers lose (never copy those). Prints copy candidates to paper-test |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
-| `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator) and how it ended |
+| `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator), the curve's recent trades (`tape_*`: buyers, top-10 share, flippers, last-5-minute flow), the largest holders (`holders_*`, needs a private RPC), how it ended, and each rule variant's result |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
 | `memebot backtest [--dir data/history] [--rule momentum\|base\|migration\|flush]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
 | `memebot backtest --compare [--front-run-walls]` | Every entry rule against random entries in one table |

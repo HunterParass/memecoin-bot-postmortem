@@ -72,6 +72,10 @@ CREATE TABLE IF NOT EXISTS vault_sweeps (
 -- BOOST shadow trades (strategy/boost.py): every trigger, traded or not, and how it ended.
 CREATE TABLE IF NOT EXISTS shadow_trades (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_shadow_ts ON shadow_trades(ts);
+-- The curve trades before each BOOST trigger (Ideas #137), for later studies.
+CREATE TABLE IF NOT EXISTS trigger_tapes (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+-- Each closed shadow trade's price, one a second from the trigger to the exit (Ideas #136).
+CREATE TABLE IF NOT EXISTS price_paths (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
@@ -243,6 +247,22 @@ class Store:
     def shadow_load(self, since: float = 0.0) -> list[dict]:
         rows = self.conn.execute("SELECT data FROM shadow_trades WHERE ts >= ? ORDER BY ts", (since,)).fetchall()
         return [json.loads(r["data"]) for r in rows]
+
+    def tape_put(self, mint: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO trigger_tapes(mint, ts, data) VALUES (?,?,?)", (mint, ts, _json(data)))
+        self.conn.commit()
+
+    def tape_get(self, mint: str) -> dict | None:
+        row = self.conn.execute("SELECT data FROM trigger_tapes WHERE mint=?", (mint,)).fetchone()
+        return json.loads(row["data"]) if row else None
+
+    def path_put(self, mint: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO price_paths(mint, ts, data) VALUES (?,?,?)", (mint, ts, _json(data)))
+        self.conn.commit()
+
+    def path_get(self, mint: str) -> dict | None:
+        row = self.conn.execute("SELECT data FROM price_paths WHERE mint=?", (mint,)).fetchone()
+        return json.loads(row["data"]) if row else None
 
     def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         return self.conn.execute(sql, params).fetchall()

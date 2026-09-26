@@ -15,10 +15,11 @@ import yaml
 from pydantic import BaseModel, Field, field_validator
 
 LIVE_CONFIRM_ENV = "MEMEBOT_I_UNDERSTAND_THE_RISKS"
+PUBLIC_RPC_HOST = "api.mainnet-beta.solana.com"  # free, but refuses heavy calls like getTokenLargestAccounts
 
 
 class ApiConfig(BaseModel):
-    rpc_url: str = "https://api.mainnet-beta.solana.com"
+    rpc_url: str = f"https://{PUBLIC_RPC_HOST}"
     ws_rpc_url: str | None = None
     jupiter_base_url: str = "https://api.jup.ag"
     dexscreener_base_url: str = "https://api.dexscreener.com"
@@ -308,6 +309,11 @@ class BoostStrategyConfig(StrategyToggle):
     # variant by itself. After a few weeks, a variant that keeps leading by more than its noise band on
     # 100+ triggers is worth adopting by hand. {} turns the comparison off.
     shadow_variants: dict[str, ShadowVariant] = Field(default_factory=_default_variants)
+    # Record what each trigger looked like (Ideas #137, #107, #108): the largest holders at that moment
+    # (two RPC calls) and the last 300 curve trades before it (up to three pump.fun requests); and replay
+    # each closed shadow trade on every trade's price (#136, up to 30 requests). Saved with the shadow
+    # trade for `memebot export-shadow` and the report; nothing trades on it yet.
+    record_trigger_context: bool = True
 
 
 class StrategiesConfig(BaseModel):

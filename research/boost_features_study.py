@@ -32,6 +32,7 @@ from boost_study import C, T, load_calls, trade  # noqa: E402
 from copy_trading_study import HEADERS, TRADES_URL, _pace, _ts  # noqa: E402
 from entry_features_study import load_sol  # noqa: E402
 
+from memebot.analysis.tape import curve_tape_features  # noqa: E402
 from memebot.constants import PUMP_GRADUATION_MCAP_SOL  # noqa: E402
 
 MAX_PAGES = 10  # 1,000 curve trades before the entry; busier curves keep their most recent 1,000
@@ -122,43 +123,8 @@ async def download(args) -> None:
 
 
 def features(trades: list[list], complete: bool, entry_t: float) -> dict:
-    """What the curve looked like just before the entry."""
-    tr = [t for t in trades if t[0] < entry_t]
-    if not tr:
-        return {}
-    f: dict[str, float | None] = {"n_trades": len(tr)}
-    buys, sells = [t for t in tr if t[2]], [t for t in tr if not t[2]]
-    net = defaultdict(float)
-    bought, sold = defaultdict(float), defaultdict(float)
-    for _, w, is_buy, _, tok in tr:
-        (bought if is_buy else sold)[w] += tok
-        net[w] += tok if is_buy else -tok
-    held = sorted((v for v in net.values() if v > 0), reverse=True)
-    total = sum(held) or 1.0
-    f["buyers"] = len(bought)
-    f["top1_share"] = held[0] / total if held else 0.0
-    f["top10_share"] = sum(held[:10]) / total
-    f["flipper_share"] = (sum(t[3] for t in buys if sold[t[1]] >= 0.5 * bought[t[1]])
-                          / (sum(t[3] for t in buys) or 1.0))
-    f["churn_per_wallet"] = sum(t[3] for t in tr) / max(1, len(set(t[1] for t in tr)))
-    f["avg_buy_sol"] = statistics.mean(t[3] for t in buys) if buys else 0.0
-    last5 = [t for t in tr if t[0] >= entry_t - 300]
-    last1 = [t for t in tr if t[0] >= entry_t - 60]
-    f["vol_5m_sol"] = sum(t[3] for t in last5)
-    f["vol_1m_sol"] = sum(t[3] for t in last1)
-    f["net_5m_sol"] = sum(t[3] if t[2] else -t[3] for t in last5)
-    f["buy_count_share_5m"] = sum(t[2] for t in last5) / len(last5) if last5 else None
-    f["buyers_5m"] = len({t[1] for t in last5 if t[2]})
-    f["big_buy_5m_sol"] = max((t[3] for t in last5 if t[2]), default=0.0)
-    f["sell_share"] = sum(t[3] for t in sells) / (sum(t[3] for t in tr) or 1.0)
-    if complete:
-        start = tr[0][0]
-        creator = tr[0][1]
-        f["age_min"] = (entry_t - start) / 60
-        f["launch_5s_share"] = (sum(t[3] for t in buys if t[0] <= start + 5) / (sum(t[3] for t in buys) or 1.0))
-        f["creator_sold"] = sold[creator] / bought[creator] if bought[creator] else 0.0
-        f["creator_holds"] = max(0.0, net[creator]) / total
-    return f
+    """What the curve looked like just before the entry (shared with the bot: memebot/analysis/tape.py)."""
+    return curve_tape_features(trades, entry_t, complete)
 
 
 def candle_features(c: dict, i: int, gp: float) -> dict:

@@ -687,3 +687,237 @@ def test_variant_report_compares_on_the_same_triggers_and_calls_a_leader_only_ou
     assert book.export_csv(str(tmp_path / "s.csv")) == 61
     header = (tmp_path / "s.csv").read_text().splitlines()[0]
     assert "variant: better" in header and "no trade" in (tmp_path / "s.csv").read_text()
+
+
+def test_curve_tape_features_describe_the_curve_before_the_trigger():
+    from memebot.analysis.tape import curve_tape_features
+
+    T0 = NOW - 600
+    trades = [[T0, "DEV", True, 1.0, 100.0, 1e-8], [T0 + 2, "SNIPE", True, 3.0, 250.0, 1e-8],
+              [T0 + 100, "SNIPE", False, 2.0, 200.0, 1e-8], [NOW - 200, "A", True, 0.5, 40.0, 1e-8],
+              [NOW - 30, "B", True, 2.0, 100.0, 1e-8], [NOW - 10, "DEV", False, 0.3, 50.0, 1e-8],
+              [NOW + 5, "LATE", True, 9.0, 999.0, 1e-8]]            # after the trigger: ignored
+    f = curve_tape_features(trades, NOW, complete=True)
+    assert f["n_trades"] == 6 and f["buyers"] == 4
+    # still held: DEV 50, SNIPE 50, A 40, B 100 -> top wallet B holds 100 of 240
+    assert f["top1_share"] == pytest.approx(100 / 240) and f["top10_share"] == pytest.approx(1.0)
+    assert f["flipper_share"] == pytest.approx(4.0 / 6.5)   # SNIPE sold 80% of its buy, DEV half
+    assert f["vol_1m_sol"] == pytest.approx(2.3) and f["net_5m_sol"] == pytest.approx(2.2)
+    assert f["age_min"] == pytest.approx(10.0) and f["launch_5s_share"] == pytest.approx(4.0 / 6.5)
+    assert f["creator_sold"] == pytest.approx(0.5) and f["creator_holds"] == pytest.approx(50 / 240)
+    assert "age_min" not in curve_tape_features(trades, NOW, complete=False)
+
+
+class FakeTapeApi(FakeSwapApi):
+    def __init__(self, trades, fail=False):
+        super().__init__()
+        self.tape, self.fail, self.tape_calls = trades, fail, []
+
+    async def trades_before(self, mint, before_s, pages=3):
+        self.tape_calls.append((mint, before_s, pages))
+        if self.fail:
+            raise httpx.ConnectError("blocked")
+        return [t for t in self.tape if t[0] < before_s], True
+
+
+async def test_curve_trades_before_each_trigger_are_saved_with_their_features():
+    store = Store(":memory:")
+    tape = [[NOW - 300, "DEV", True, 1.0, 100.0, 1e-8], [NOW - 20, "A", True, 2.0, 50.0, 1e-8]]
+    api = FakeTapeApi(tape)
+    book = ShadowBook(Config().strategies.boost, store, api, CostModel(Config().execution))
+    st = book.record(trig(), traded=False)
+    assert await book.tapes_once(NOW + 5) == 0 and not api.tape_calls      # too fresh: the index lags
+    assert await book.tapes_once(NOW + 30) == 1
+    assert api.tape_calls == [("M1", NOW, 3)]
+    assert st.features["tape_n_trades"] == 2 and st.features["tape_complete"] is True
+    assert st.features["tape_top1_share"] == pytest.approx(100 / 150, abs=1e-4) and st.features["tape_age_min"] == 5.0
+    assert store.tape_get("M1")["trades"] == tape
+    assert await book.tapes_once(NOW + 90) == 0                               # done once
+    assert ShadowBook(Config().strategies.boost, store).trades[0].features["tape_n_trades"] == 2
+    # a failing lookup is retried a few times, then given up
+    bad = FakeTapeApi([], fail=True)
+    book = ShadowBook(Config().strategies.boost, None, bad, CostModel(Config().execution))
+    book.record(trig("M2"), traded=False)
+    for k in range(5):
+        await book.tapes_once(NOW + 30 + 60 * k)
+    assert len(bad.tape_calls) == 3
+    cfg = Config().strategies.boost
+    cfg.record_trigger_context = False
+    off = ShadowBook(cfg, None, api, CostModel(Config().execution))
+    off.record(trig("M3"), traded=False)
+    assert await off.tapes_once(NOW + 30) == 0
+
+
+class FakeHolderRpc:
+    def __init__(self, largest, owners):
+        self.largest, self.owners = largest, owners
+
+    async def get_largest_accounts(self, mint):
+        return self.largest
+
+    async def get_multiple_accounts_parsed(self, addrs):
+        return [{"data": {"parsed": {"info": {"owner": self.owners[a]}}}} for a in addrs]
+
+
+async def test_holders_are_read_at_the_trigger_leaving_out_the_bonding_curve():
+    from solders.keypair import Keypair
+
+    from memebot.data.solana_rpc import pump_bonding_curve
+
+    mint = "So11111111111111111111111111111111111111112"
+    dev, whale, small = (str(Keypair().pubkey()) for _ in range(3))
+    largest = [{"address": "ACC_CURVE", "uiAmount": 4.0e8}, {"address": "ACC_W", "uiAmount": 6.0e7},
+               {"address": "ACC_DEV", "uiAmount": 3.0e7}, {"address": "ACC_S", "uiAmount": 1.0e7}]
+    owners = {"ACC_CURVE": pump_bonding_curve(mint), "ACC_W": whale, "ACC_DEV": dev, "ACC_S": small}
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"), rpc=FakeHolderRpc(largest, owners))
+    t = trig()
+    t.mint, t.features["creator"] = mint, dev
+    st = book.record(t, traded=False)
+    assert await book.holders_at_trigger(st)
+    f = st.features
+    assert f["holders_top1_pct"] == pytest.approx(6.0) and f["holders_top10_pct"] == pytest.approx(10.0)
+    assert f["holders_creator_pct"] == pytest.approx(3.0) and f["holders_program_pct"] == pytest.approx(40.0)
+    assert not await ShadowBook(Config().strategies.boost).holders_at_trigger(st)   # no RPC: nothing
+
+
+async def test_engine_reads_holders_for_every_trigger_in_the_background():
+    eng = boost_engine([-5.0] * 20)
+    calls = []
+
+    class Rpc(FakeHolderRpc):
+        async def get_largest_accounts(self, mint):
+            calls.append(mint)
+            return []
+
+    eng.shadow.rpc = Rpc([], {})
+    await eng.boost_once()
+    while eng._bg_tasks:
+        await __import__("asyncio").gather(*list(eng._bg_tasks))
+    assert calls == ["NEW"] and eng.shadow.trades[-1].features["holders_top10_pct"] == 0.0
+
+
+@respx.mock
+async def test_pumpswap_trades_before_says_whether_it_reached_the_first_trade():
+    from memebot.data.pumpfun import PumpSwapApi
+
+    row = {"timestamp": "2026-09-25T10:00:01.000Z", "userAddress": "A", "type": "buy", "amountSol": "1",
+           "baseAmount": "10", "priceSol": "0.1"}
+    route = respx.get("https://swap-api.pump.fun/v2/coins/M/trades")
+    route.mock(return_value=httpx.Response(200, json={"trades": [row], "pagination": {"hasMore": False}}))
+    api = PumpSwapApi(rate_per_s=100)
+    rows, complete = await api.trades_before("M", NOW)
+    assert len(rows) == 1 and complete
+    route.mock(return_value=httpx.Response(200, json={"trades": [row], "pagination": {"hasMore": True,
+                                                                                       "nextCursor": "c"}}))
+    rows, complete = await api.trades_before("M", NOW, pages=2)
+    assert len(rows) == 2 and not complete
+    await api.close()
+
+
+def test_tick_replay_fills_orders_at_the_price_after_our_reaction_time():
+    from memebot.strategy.boost import simulate_ticks
+
+    g = NOW + 100
+    ticks = [(NOW - 5, 1.0), (NOW + 2, 1.02), (NOW + 50, 1.3), (NOW + 281, 1.9), (NOW + 290, 1.7)]
+    # buy 2 s after the trigger (1.02), sell 2 s after graduation + 180 s (1.9)
+    t, ret, why = simulate_ticks(NOW, ticks, g, NOW + 400, COSTS)
+    assert why == "sold into BOOST" and t == NOW + 282 and ret == pytest.approx((1.9 / 1.02 - 1) * 100)
+    # a crash inside one minute: candles would fill the stop at -30%, the ticks say about -60%
+    crash = [(NOW - 5, 1.0), (NOW + 30, 0.95), (NOW + 31, 0.5), (NOW + 32, 0.4), (NOW + 34, 0.4), (NOW + 40, 0.45)]
+    t, ret, why = simulate_ticks(NOW, crash, None, NOW + 400, COSTS)
+    assert why == "stop" and t == NOW + 34 and ret == pytest.approx(-60.0)
+    assert simulate(NOW, 1.0, candles([(1.0, 1.0, 0.4, 0.45)]), None, NOW + 3600, COSTS)[1] == pytest.approx(-30.0)
+    # one wick through the stop, bought straight back: no stop
+    wick = [(NOW - 5, 1.0), (NOW + 30, 1.0), (NOW + 30.2, 0.6), (NOW + 30.4, 1.0), (NOW + 60, 1.2)]
+    assert simulate_ticks(NOW, wick, g, NOW + 400, COSTS)[2] == "sold into BOOST"
+    # several trades in the same second: the fill is their median, not whichever came last
+    busy = [(NOW - 5, 1.0), (NOW + 2, 1.0), (NOW + 2, 0.7), (NOW + 2, 1.02), (NOW + 60, 1.2)]
+    assert simulate_ticks(NOW, busy, g, NOW + 400, COSTS)[1] == pytest.approx(20.0)
+    # quiet coin: the BOOST sale happens at the deadline even without a trade after it, if the window covers it
+    quiet = [(NOW - 5, 1.0), (NOW + 60, 1.4)]
+    assert simulate_ticks(NOW, quiet, g, NOW + 400, COSTS)[1:] == (pytest.approx(40.0), "sold into BOOST")
+    assert simulate_ticks(NOW, quiet, g, NOW + 200, COSTS) is None          # the window ends before the sale
+    # still on the curve after the curve time stop
+    assert simulate_ticks(NOW, quiet, None, NOW + 2000, COSTS, curve_time_stop_s=1800)[2] == "time stop"
+    assert simulate_ticks(NOW, [(NOW + 10, 1.0)], g, NOW + 400, COSTS) is None  # no price at the entry
+
+
+class FakePathApi(FakeSwapApi):
+    def __init__(self, rows, covered=True):
+        super().__init__()
+        self.path_rows, self.covered, self.path_calls = rows, covered, []
+
+    async def trades_between(self, mint, since_s, before_s, pages=10):
+        self.path_calls.append((mint, since_s, before_s))
+        return [r for r in self.path_rows if r[0] < before_s], self.covered
+
+
+async def test_closed_shadow_trades_get_a_second_level_replay_and_a_stored_path():
+    store = Store(":memory:")
+    cfg = Config().strategies.boost
+    t = trig()
+    p0 = t.price_sol
+    rows = [[NOW - 10, "A", True, 1.0, 1.0, p0], [NOW + 40, "B", False, 1.0, 1.0, p0 * 0.9],
+            [NOW + 40.5, "C", False, 1.0, 1.0, p0 * 0.5], [NOW + 60, "D", True, 1.0, 1.0, p0 * 0.55]]
+    api = FakePathApi(rows)
+    book = ShadowBook(cfg, store, api, CostModel(Config().execution), curve_time_stop_s=1800.0)
+    st = book.record(t, traded=False)
+    assert await book.paths_once(NOW + 600) == 0 and not api.path_calls        # not closed yet
+    st.exit_ts, st.ret_pct, st.reason = NOW + 60, -33.0, "stop"
+    assert await book.paths_once(NOW + 120) == 0                                # the exit is too recent
+    assert await book.paths_once(NOW + 600) == 1
+    assert api.path_calls == [("M1", NOW - 120, NOW + 180)]
+    assert st.tick_reason == "stop" and st.tick_ret_pct < st.ret_pct - 10       # the crash filled near -50%
+    path = store.path_get("M1")
+    assert path["t0"] == NOW and [s for s, _ in path["path"]] == [-10, 40, 60]  # one price a second
+    assert await book.paths_once(NOW + 700) == 0                                # done once
+    line = book.ticks_vs_candles(NOW + 700)
+    assert "1 shadow trades" in line and "vs -33.0% on 1-minute candles" in line and "stops filled at" in line
+    # a coin too busy to page through is given up at once
+    busy = FakePathApi(rows, covered=False)
+    book = ShadowBook(cfg, None, busy, CostModel(Config().execution))
+    st = book.record(trig("M2"), traded=False)
+    st.exit_ts, st.ret_pct, st.reason = NOW + 60, -30.0, "stop"
+    await book.paths_once(NOW + 600)
+    await book.paths_once(NOW + 700)
+    assert len(busy.path_calls) == 1 and st.tick_reason == "too many trades to replay" and st.tick_ret_pct is None
+
+
+@respx.mock
+async def test_pumpswap_trades_between_stops_paging_once_it_reaches_the_start_time():
+    from memebot.data.pumpfun import PumpSwapApi
+
+    def row(sec):
+        return {"timestamp": f"2026-09-25T10:00:{sec:02d}.000Z", "userAddress": "A", "type": "buy",
+                "amountSol": "1", "baseAmount": "10", "priceSol": "0.1"}
+
+    pages = [httpx.Response(200, json={"trades": [row(50), row(40)], "pagination": {"hasMore": True, "nextCursor": "c1"}}),
+             httpx.Response(200, json={"trades": [row(30), row(20)], "pagination": {"hasMore": True, "nextCursor": "c2"}}),
+             httpx.Response(200, json={"trades": [row(10)], "pagination": {"hasMore": False}})]
+    route = respx.get("https://swap-api.pump.fun/v2/coins/M/trades").mock(side_effect=pages)
+    api = PumpSwapApi(rate_per_s=100)
+    from datetime import datetime, timezone
+    t0 = datetime(2026, 9, 25, 10, 0, 0, tzinfo=timezone.utc).timestamp()
+    rows, covered = await api.trades_between("M", t0 + 35, t0 + 60)
+    assert covered and route.call_count == 2 and [r[0] - t0 for r in rows] == [20, 30, 40, 50]
+    await api.close()
+
+
+async def test_engine_records_tapes_and_paths_in_its_own_loop():
+    eng = boost_engine([-5.0] * 20)
+    rows = [[NOW - 10, "A", True, 1.0, 1.0, 1e-7], [NOW + 30, "B", True, 1.0, 1.0, 1.1e-7]]
+
+    class Api(FakePathApi):
+        async def trades_before(self, mint, before_s, pages=3):
+            return [r for r in rows if r[0] < before_s], True
+
+    api = Api(rows)
+    eng.shadow.api, eng.shadow.costs = api, COSTS
+    st = eng.shadow.trades[0]
+    st.ts, st.exit_ts, st.graduated_at = NOW - 3600, NOW - 3000, None
+    rows[:] = [[st.ts - 10, "A", True, 1.0, 1.0, 1e-7], [st.ts + 30, "B", True, 1.0, 1.0, 0.5e-7],
+               [st.ts + 31, "C", True, 1.0, 1.0, 0.5e-7], [st.ts + 32, "C", True, 1.0, 1.0, 0.5e-7]]
+    assert await eng.boost_record_once() >= 2
+    assert "tape_n_trades" in st.features and st.tick_reason == "stop"
+    eng.shadow.cfg.record_trigger_context = False   # the bot passes cfg.strategies.boost itself
+    assert await eng.boost_record_once() == 0

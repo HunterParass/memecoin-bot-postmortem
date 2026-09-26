@@ -748,12 +748,12 @@ and graduation price curves (`memebot migration-curve`).
 107. Dev still holding a big bag   [NEW]
     At the trigger, read the largest holders (one RPC call). If the creator
     still holds 5%+ of the supply, the graduation is their exit. Skip.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORD IT, THEN TEST
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORDING (#137, needs a private RPC), THEN TEST
 
 108. Top-10 holder concentration at the trigger   [NEW]
     Same RPC call as #107: skip curves where 10 wallets hold most of what was
     bought (a cluster waiting for the BOOST to sell into).
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORD IT, THEN TEST
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORDING (#137), THEN TEST
 
 109. Creator history for BOOST triggers   [NEW]
     The migration strategy already rejects serial launchers (pump.fun history).
@@ -909,17 +909,34 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Data and research tooling --
 
-136. Second-by-second price path for every shadow trade   [NEW]
+136. Second-by-second price path for every shadow trade   [BUILT]
     Read each trigger's curve on-chain every 2 s for 10 minutes (and the pool
     after graduation) and store it. Replays then stop depending on 1-minute
     candles, which overstate stop fills when a coin crashes within a minute.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+    BUILT (differently: no polling): pump.fun's trade history has every
+    trade's time and price, so two minutes after a shadow trade closes the bot
+    pages through its trades (trigger to exit, up to 3,000) and replays it with
+    a 2 s reaction time: the buy, the stop and the BOOST sale fill at the price
+    2 s after the moment that set them off. Kept as tick_ret_pct next to the
+    candle result, and the path (one price a second) in the store's
+    price_paths table. `memebot report` and the daily email show the gap
+    between the two replays: if the candles flatter us, the +5% switch bar
+    should rise by about that gap. Report only.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
-137. Curve trades at the trigger, saved automatically   [NEW]
+137. Curve trades at the trigger, saved automatically   [BUILT]
     For each trigger, save the last 1-2 pages of its curve trades (one or two
     requests). Feeds #80, #81, #83, #107-108 with our own unbiased data
     instead of a throttled historical download.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+    BUILT: strategies.boost.record_trigger_context. 20 s after each trigger the
+    shadow loop saves up to 300 curve trades before it (raw, in the store's
+    trigger_tapes table) and their features on the shadow trade (tape_*: the
+    same ones as research/boost_features_study.py, now shared in
+    memebot/analysis/tape.py). Also backfills the last 14 days' triggers.
+    With a private RPC (Helius), #107/#108's holders are read at the trigger
+    too (holders_top1/top10/creator/program_pct), on a separate RPC client so a
+    rate limit can't pause position pricing. All in `memebot export-shadow`.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
 138. `memebot backtest-boost`: replay the shadow book with other settings   [NEW]
     Stop, exit time, entry filters, switch bar: re-run every recorded trigger
@@ -1125,9 +1142,10 @@ and graduation price curves (`memebot migration-curve`).
    Where we are: BOOST is the only strategy on (paper, shadow switch at +5%). First
    unbiased forward numbers: about +6% a trade on 72 trades. Promising, not proof.
    Built Sept 26: 123, 142, 143, 144, 145, 152 (9 rule variants side by side in the
-     shadow book: answers 104, 117, 119, 120, 124 on our own data in 2-3 weeks).
-   Build next: 136 + 137 (second-level price paths and curve trades at every
-     trigger), 138 (backtest-boost on our own data).
+     shadow book: answers 104, 117, 119, 120, 124 on our own data in 2-3 weeks),
+     137 (curve trades and holders saved at every trigger: data for 80/81/83/107/108),
+     136 (every shadow trade replayed second by second: how much do candles flatter us?).
+   Build next: 138 (backtest-boost on our own data).
    Tested on the history Sept 26: 102, 110, 116, 118, 125, 163-166, 170: none beat the
      current rules. Still to test: 103, 127 (need launch times / hourly SOL).
    After 2-3 weeks of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),

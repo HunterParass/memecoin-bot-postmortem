@@ -81,7 +81,17 @@ class PumpSwapApi(HttpApi):
     async def trades(self, mint: str, before_s: float, pages: int = 3) -> list[list]:
         """Trades before `before_s`, oldest first: [ts, wallet, is_buy, sol, tokens, price_sol].
         Up to `pages` x 100 of the most recent ones (the API pages backwards in time)."""
-        cursor, out = f"9999999999999999999999-{int(before_s * 1000)}", []
+        return (await self.trades_before(mint, before_s, pages))[0]
+
+    async def trades_before(self, mint: str, before_s: float, pages: int = 3) -> tuple[list[list], bool]:
+        """Like trades(), plus whether they reach back to the coin's first trade."""
+        return await self.trades_between(mint, None, before_s, pages)
+
+    async def trades_between(self, mint: str, since_s: float | None, before_s: float,
+                             pages: int = 10) -> tuple[list[list], bool]:
+        """Trades before `before_s` back to `since_s` (or the coin's first trade), oldest first, plus
+        whether `pages` pages were enough to get there."""
+        cursor, out, complete = f"9999999999999999999999-{int(before_s * 1000)}", [], False
         for _ in range(pages):
             d = await self.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
             rows = (d or {}).get("trades") or []
@@ -94,9 +104,13 @@ class PumpSwapApi(HttpApi):
                     continue
             page = (d or {}).get("pagination") or {}
             if not rows or not page.get("hasMore"):
+                complete = d is not None
+                break
+            if since_s is not None and out and out[-1][0] < since_s:
+                complete = True  # the API pages backwards: this page reached `since_s`
                 break
             cursor = page["nextCursor"]
-        return out[::-1]
+        return out[::-1], complete
 
     async def candles(self, mint: str, created_ms: int, before_s: float, currency: str = "SOL",
                       limit: int = 1000) -> list[tuple[float, float, float, float, float]]:

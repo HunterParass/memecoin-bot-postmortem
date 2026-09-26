@@ -34,7 +34,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from .config import Config, Secrets, live_trading_confirmed, load_config, load_dotenv, LIVE_CONFIRM_ENV
+from .config import PUBLIC_RPC_HOST, Config, Secrets, live_trading_confirmed, load_config, load_dotenv, LIVE_CONFIRM_ENV
 
 console = Console()
 log = logging.getLogger("memebot")
@@ -291,12 +291,20 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         swap_api = PumpSwapApi(timeout_s=cfg.api.timeout_s)
         clients += [scan_api, swap_api]
         boost_exits = cfg.exits_for("boost")
+        holder_rpc = None
+        if cfg.strategies.boost.record_trigger_context and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
+            # its own client: a rate-limited holder lookup must not pause the RPC that prices open positions
+            from .data.solana_rpc import SolanaRpc
+
+            holder_rpc = SolanaRpc(cfg.api.rpc_url, 2.0, timeout_s=cfg.api.timeout_s, max_retries=0)
+            clients.append(holder_rpc)
         engine.boost_api = scan_api
         engine.pumpswap = swap_api
         engine.shadow = ShadowBook(cfg.strategies.boost, store, swap_api, CostModel(cfg.execution),
                                    stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s,
                                    curve_time_stop_s=(boost_exits.time_stop_minutes * 60
-                                                      if boost_exits.time_stop_minutes < 1e6 else None))
+                                                      if boost_exits.time_stop_minutes < 1e6 else None),
+                                   rpc=holder_rpc)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None
@@ -743,6 +751,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         pvs = book.paper_vs_shadow(store.closed_positions())
         if pvs:
             console.print(pvs)
+        tvc = book.ticks_vs_candles(now)
+        if tvc:
+            console.print(tvc)
         for line in book.variant_lines(now):
             console.print(line)
         ok, why = book.gate(now)

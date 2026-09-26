@@ -17,6 +17,7 @@ are only taken while the shadow trades that closed in the last `shadow_window_ho
 
 from __future__ import annotations
 
+import bisect
 import csv
 import logging
 import statistics
@@ -24,6 +25,8 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
+from ..analysis.holders import compute_holder_stats, owner_from_parsed_account
+from ..analysis.tape import curve_tape_features
 from ..config import BoostStrategyConfig, ShadowVariant
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
 from ..models import Stage
@@ -36,6 +39,12 @@ SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
 VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
+TAPE_PAGES = 3                 # up to 300 curve trades before each trigger (one request per 100)
+TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the trigger first
+TAPE_TRIES = 3
+TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
+PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
+PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
 
 
 @dataclass
@@ -189,6 +198,58 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
     return exit_t, ret, reason
 
 
+def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_at: float | None, until: float,
+                   costs: SideCosts, stop_pct: float = 30.0, exit_after_s: float = 180.0,
+                   curve_time_stop_s: float | None = None, delay_s: float = TICK_DELAY_S
+                   ) -> tuple[float, float, str] | None:
+    """Replay one BOOST trade on every trade's price (Ideas #136) instead of 1-minute candles. `ticks` are
+    (time, price) oldest first and cover the market up to `until`. Every order fills `delay_s` after the
+    moment that set it off (the buy after the trigger, a stop after the price went through it, the BOOST
+    sale after `exit_after_s`), at the median price of the trades within a second of then: trade times
+    are block times, and one block can hold a 9 SOL sell that drops the curve 30% and the buys that lift
+    it back, so a single trade's price is a coin flip. A stop needs the median of the last three trades
+    through it, not one wick. Candles fill stops at the stop price and so flatter crashes inside a
+    minute. Returns (exit time, net return %, reason), or None if the ticks don't reach an exit."""
+    times = [t for t, _ in ticks]
+
+    def price_near(x: float) -> float | None:
+        window = [p for _, p in ticks[bisect.bisect_left(times, x - 1.0):bisect.bisect_right(times, x + 1.0)]]
+        if window:
+            return statistics.median(window)
+        i = bisect.bisect_right(times, x) - 1  # no trade that second: the last one before it
+        return ticks[i][1] if i >= 0 else None
+
+    entry_at = entry_ts + delay_s
+    entry = price_near(entry_at)
+    if not entry or bisect.bisect_right(times, entry_at + 1.0) == 0:
+        return None
+    stop = entry * (1 - stop_pct / 100)
+    deadlines = []
+    if graduated_at is not None:
+        deadlines.append((graduated_at + exit_after_s, "sold into BOOST"))
+    if curve_time_stop_s is not None and (graduated_at is None or graduated_at > entry_ts + curve_time_stop_s):
+        deadlines.append((entry_ts + curve_time_stop_s, "time stop"))
+    deadline, why = min(deadlines) if deadlines else (None, "")
+    exit_t = reason = None
+    for i, (t, _) in enumerate(ticks):
+        if t <= entry_at + 1.0:
+            continue
+        if deadline is not None and t >= deadline:
+            break
+        if statistics.median(p for _, p in ticks[max(0, i - 2):i + 1]) <= stop:
+            exit_t, reason = t + delay_s, "stop"
+            break
+    if exit_t is None:
+        if deadline is None or deadline + delay_s > until:
+            return None
+        exit_t, reason = deadline + delay_s, why
+    exit_px = price_near(exit_t)
+    amm = graduated_at is not None and exit_t >= graduated_at
+    sell = costs.sell_amm_pct if amm else costs.sell_curve_pct
+    ret = (exit_px / entry * (1 - costs.buy_pct / 100) * (1 - sell / 100) - costs.fixed_pct / 100 - 1) * 100
+    return exit_t, ret, reason
+
+
 def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: ShadowVariant,
                    candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
                    stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None) -> dict | None:
@@ -243,6 +304,9 @@ class ShadowTrade:
     graduated_at: float | None = None
     features: dict = field(default_factory=dict)
     variants: dict = field(default_factory=dict)  # rule-set name -> {"ret": %, or None for no trade, "reason"}
+    tick_ret_pct: float | None = None   # the same trade replayed on every trade's price (#136)
+    tick_reason: str | None = None
+    path_tries: int = 0
 
     @property
     def closed(self) -> bool:
@@ -263,8 +327,9 @@ class ShadowBook:
 
     def __init__(self, cfg: BoostStrategyConfig, store=None, api=None, costs: CostModel | None = None,
                  sol_price_usd: float = 150.0, stop_pct: float = 30.0, exit_after_s: float = 180.0,
-                 curve_time_stop_s: float | None = None) -> None:
+                 curve_time_stop_s: float | None = None, rpc=None) -> None:
         self.cfg = cfg
+        self.rpc = rpc  # SolanaRpc: the largest holders at each trigger
         self.stop_pct = stop_pct
         self.exit_after_s = exit_after_s
         self.curve_time_stop_s = curve_time_stop_s
@@ -372,6 +437,113 @@ class ShadowBook:
         self.save(now)
         return closed
 
+    async def holders_at_trigger(self, st: ShadowTrade) -> bool:
+        """Who holds the coin at the trigger (Ideas #107, #108): the top wallet's and the top 10's share of
+        the supply, and the creator's, leaving out the bonding curve and other program accounts. Must run
+        at the trigger: holders change by the second. Returns whether it worked."""
+        if self.rpc is None or not self.cfg.record_trigger_context:
+            return False
+        try:
+            largest = await self.rpc.get_largest_accounts(st.mint)
+            addrs = [a["address"] for a in largest if a.get("address")]
+            accounts = await self.rpc.get_multiple_accounts_parsed(addrs) if addrs else []
+        except Exception as exc:
+            log.debug("holders of %s at the trigger: %s", st.symbol, exc)
+            return False
+        owners = {a: owner_from_parsed_account(acc) for a, acc in zip(addrs, accounts)}
+        hs = compute_holder_stats(largest, owners, PUMP_TOTAL_SUPPLY_TOKENS, st.features.get("creator"))
+        st.features.update({"holders_top1_pct": round(hs.top1_pct, 3), "holders_top10_pct": round(hs.top10_pct, 3),
+                            "holders_creator_pct": round(hs.creator_pct, 3),
+                            "holders_program_pct": round(hs.program_held_pct, 3)})
+        self._persist([st])
+        return True
+
+    async def tapes_once(self, now: float, max_n: int = 3) -> int:
+        """Fetch the curve trades before recent triggers that don't have them yet (Ideas #137): keep the raw
+        trades in the store and their features on the shadow trade. Returns how many were saved."""
+        if self.api is None or not self.cfg.record_trigger_context or not hasattr(self.api, "trades_before"):
+            return 0
+        todo = [t for t in self.trades if "tape_n_trades" not in t.features
+                and t.features.get("tape_tries", 0) < TAPE_TRIES
+                and TAPE_DELAY_S <= now - t.ts <= VARIANT_BACKFILL_S]
+        todo.sort(key=lambda t: -t.ts)  # newest first
+        saved = 0
+        for t in todo[:max_n]:
+            t.features["tape_tries"] = t.features.get("tape_tries", 0) + 1
+            try:
+                trades, complete = await self.api.trades_before(t.mint, t.ts, TAPE_PAGES)
+            except Exception as exc:
+                log.debug("curve trades of %s: %s", t.symbol, exc)
+                self._persist([t])
+                continue
+            f = curve_tape_features(trades, t.ts, complete)
+            t.features.update({f"tape_{k}": (round(v, 4) if isinstance(v, float) else v) for k, v in f.items()})
+            t.features["tape_n_trades"] = f.get("n_trades", 0)
+            t.features["tape_complete"] = complete
+            if self.store is not None:
+                self.store.tape_put(t.mint, t.ts, {"complete": complete, "trades": trades})
+            self._persist([t])
+            saved += 1
+        return saved
+
+    async def paths_once(self, now: float, max_n: int = 1) -> int:
+        """Replay closed shadow trades on every trade's price instead of 1-minute candles (Ideas #136) and
+        keep the price path (one price a second) in the store. Returns how many were replayed."""
+        if (self.api is None or self.costs is None or not self.cfg.record_trigger_context
+                or not hasattr(self.api, "trades_between")):
+            return 0
+        todo = [t for t in self.trades if t.closed and t.exit_ts is not None and t.tick_ret_pct is None
+                and t.path_tries < TAPE_TRIES and now - t.exit_ts >= 120 and now - t.ts <= VARIANT_BACKFILL_S
+                and t.exit_ts - t.ts <= PATH_MAX_WINDOW_S]
+        todo.sort(key=lambda t: -t.ts)
+        done = 0
+        for t in todo[:max_n]:
+            t.path_tries += 1
+            until = t.exit_ts + 120
+            try:
+                if t.graduated_at is None:  # trades closed by older versions didn't keep it
+                    t.graduated_at = self._grad.get(t.mint) or await self.api.graduated_at(t.mint)
+                rows, covered = await self.api.trades_between(t.mint, t.ts - 120, until, PATH_PAGES)
+            except Exception as exc:
+                log.debug("price path of %s: %s", t.symbol, exc)
+                self._persist([t])
+                continue
+            if not covered:
+                t.path_tries, t.tick_reason = TAPE_TRIES, "too many trades to replay"
+                self._persist([t])
+                continue
+            ticks = [(r[0], r[5]) for r in rows if r[5] and r[5] > 0]
+            res = simulate_ticks(t.ts, ticks, t.graduated_at, until, self.costs, self.stop_pct, self.exit_after_s,
+                                 self.curve_time_stop_s)
+            if res is not None:
+                _, t.tick_ret_pct, t.tick_reason = res
+                t.tick_ret_pct = round(t.tick_ret_pct, 3)
+                done += 1
+            if self.store is not None and ticks:
+                per_s: dict[int, float] = {}
+                for ts, px in ticks:
+                    per_s[int(ts - t.ts)] = px  # the last price in each second
+                self.store.path_put(t.mint, t.ts, {"t0": t.ts, "path": [[s, float(f"{p:.6g}")]
+                                                                        for s, p in sorted(per_s.items())]})
+            self._persist([t])
+        return done
+
+    def ticks_vs_candles(self, now: float, days: float = 14.0) -> str | None:
+        """How far the 1-minute candle replay (which the switch uses) is from the second-level one."""
+        pairs = [(t.tick_ret_pct, t.ret_pct) for t in self.trades
+                 if t.closed and t.tick_ret_pct is not None and now - t.ts <= days * 86400]
+        if not pairs:
+            return None
+        tick, candle = statistics.mean(p[0] for p in pairs), statistics.mean(p[1] for p in pairs)
+        stops = [t for t in self.trades if t.tick_ret_pct is not None and now - t.ts <= days * 86400
+                 and t.reason == "stop"]
+        line = (f"  second-by-second replay (2 s reaction) of {len(pairs)} shadow trades: avg {tick:+.1f}% vs "
+                f"{candle:+.1f}% on 1-minute candles (gap {tick - candle:+.1f} points)")
+        if stops:
+            line += (f"; stops filled at {statistics.mean(t.tick_ret_pct for t in stops):+.0f}% on average, "
+                     f"not {statistics.mean(t.ret_pct for t in stops):+.0f}%")
+        return line
+
     def all_trades(self) -> list[ShadowTrade]:
         """Every shadow trade ever recorded (the store's full history, or memory without a store)."""
         if self.store is None:
@@ -409,7 +581,7 @@ class ShadowBook:
         feats = sorted({k for t in trades for k in t.features})
         names = list(dict.fromkeys(n for t in trades for n in t.variants))
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
-                "minutes_to_graduation"]
+                "minutes_to_graduation", "tick_ret_pct", "tick_reason"]
 
         def var(t: ShadowTrade, n: str):
             r = t.variants.get(n)
@@ -422,7 +594,8 @@ class ShadowBook:
                 w.writerow([t.mint, t.symbol, datetime.fromtimestamp(t.ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                             round(t.frac, 3), t.traded, t.closed, None if t.ret_pct is None else round(t.ret_pct, 2),
                             t.reason, t.graduated_at is not None,
-                            None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2)]
+                            None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2),
+                            t.tick_ret_pct, t.tick_reason]
                            + [t.features.get(k) for k in feats] + [var(t, n) for n in names])
         return len(trades)
 

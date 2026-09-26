@@ -69,6 +69,9 @@ strategies:
     # shadow_variants:
     #   "stop -35%": {stop_pct: 35}
     #   "no trades 00-06 UTC": {skip_hours_utc: [0, 1, 2, 3, 4, 5]}
+    record_trigger_context: true  # save the 300 curve trades before each trigger, and (with a private RPC such as
+                                  # Helius) the largest holders at that moment; replay every closed shadow trade
+                                  # second by second. For checks and later studies: nothing trades on it
   migration:                      # graduated pump.fun tokens, after the post-graduation dump settles
     enabled: false                # loses 7.1% a trade after fees on 2,344 graduations (research/POSTMORTEM.md)
     min_score: 60

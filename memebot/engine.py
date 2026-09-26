@@ -952,7 +952,9 @@ class Engine:
         entries = 0
         for t in triggers:
             if self.shadow is not None:
-                self.shadow.record(t, traded=ok)
+                st = self.shadow.record(t, traded=ok)
+                if self.shadow.rpc is not None and self.cfg.strategies.boost.record_trigger_context:
+                    self._spawn(self.shadow.holders_at_trigger(st))
             note = (f"{t.symbol} reached {t.frac:.0%} of the graduation market cap "
                     f"({t.below_peak_pct:.0f}% below its high): " + ("buying" if ok else f"shadow only, {why}"))
             log.info("BOOST trigger: %s", note)
@@ -1000,6 +1002,14 @@ class Engine:
         closed = await self.shadow.resolve_once(now)
         await self._boost_health(now)
         return closed
+
+    async def boost_record_once(self) -> int:
+        """Curve trades before each trigger and second-level replays (Ideas #136, #137). Its own loop: a
+        busy coin takes up to 30 throttled requests, and the resolver behind the switch mustn't wait."""
+        if self.shadow is None or self.offline_since is not None:
+            return 0
+        now = self.clock.now()
+        return await self.shadow.tapes_once(now) + await self.shadow.paths_once(now)
 
     async def _boost_health(self, now: float) -> None:
         """Say when the BOOST switch flips, when the scanner goes quiet, and when shadow trades stop
@@ -1553,6 +1563,8 @@ class Engine:
             tasks.append(asyncio.create_task(self._loop("boost", self.boost_once,
                                                         self.cfg.strategies.boost.scan_interval_s)))
             tasks.append(asyncio.create_task(self._loop("boost_shadow", self.boost_shadow_once, 60.0)))
+            if self.cfg.strategies.boost.record_trigger_context:
+                tasks.append(asyncio.create_task(self._loop("boost_record", self.boost_record_once, 30.0)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
@@ -1628,6 +1640,9 @@ class Engine:
             pvs = self.shadow.paper_vs_shadow(self.store.closed_positions())
             if pvs:
                 lines.append(pvs)
+            tvc = self.shadow.ticks_vs_candles(now)
+            if tvc:
+                lines.append(tvc)
             lines.extend(self.shadow.variant_lines(now))
             skips = self.store.query("SELECT message, COUNT(*) n FROM events WHERE kind='skip' AND message LIKE 'BOOST:%' "
                                      "AND ts >= ? GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
