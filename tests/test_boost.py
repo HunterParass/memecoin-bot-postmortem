@@ -377,9 +377,10 @@ def test_shadow_trades_keep_trigger_features_and_export_to_csv(tmp_path):
     import csv
 
     c = coin("M1", frac=0.62)
-    c.update(reply_count=7, is_currently_live=True, twitter="https://x.com/a", creator="CRE")
+    c.update(reply_count=7, is_currently_live=True, twitter="https://x.com/a", creator="CRE", is_holder_reward=True)
     [t] = BoostScanner(Config().strategies.boost).scan([c], NOW)
     assert t.features["replies"] == 7 and t.features["live"] and t.features["age_min"] == pytest.approx(20.0)
+    assert t.features["holder_reward"] and not t.features["creator_named"]
     book = ShadowBook(Config().strategies.boost, Store(":memory:"))
     st = book.record(t, traded=False)
     st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW + 300, 55.0, "sold into BOOST", NOW + 120
@@ -982,3 +983,19 @@ async def test_a_drop_since_a_price_hours_old_is_a_stop_not_a_crash_in_one_updat
     snap = MarketSnapshot(mint=p.mint, ts=now, price_usd=p.entry_price_usd * 0.4, sources=["dexscreener"])
     await eng._manage_position(p, snap, now)
     assert not p.is_open and "crash" not in p.exit_reason and "stop" in p.exit_reason
+
+
+async def test_triggers_record_what_the_bot_saw_the_creator_do_before():
+    from memebot.analysis.reputation import CreatorRep
+
+    eng = boost_engine([-5.0] * 20)
+    eng.boost_api = FakeScanApi([dict(coin("NEW", frac=0.61, now=NOW), creator="CRE")])
+
+    class Rep:
+        def get(self, creator):
+            return CreatorRep(creator, launches=4, graduated=1, rugged=2)
+
+    eng.reputation = Rep()
+    await eng.boost_once()
+    f = eng.shadow.trades[-1].features
+    assert (f["creator_launches_seen"], f["creator_graduated_seen"], f["creator_rugged_seen"]) == (4, 1, 2)

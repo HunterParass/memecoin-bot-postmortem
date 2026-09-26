@@ -738,7 +738,7 @@ and graduation price curves (`memebot migration-curve`).
 105. Graduation speed at the trigger   [NEW]
     SOL added to the curve in the last 2 minutes (from on-chain curve reads).
     Coins racing toward graduation vs coins that crawled up and stalled.
-    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: RECORD IT, THEN TEST
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: RECORDING (#137's tape: vol/net SOL over the last 1 and 5 min), THEN TEST
 
 106. Skip "hill campers"   [NEW]
     Coins that have hovered between 50% and 65% for 10+ minutes (MAXWELL, CYBER
@@ -759,7 +759,7 @@ and graduation price curves (`memebot migration-curve`).
     The migration strategy already rejects serial launchers (pump.fun history).
     BOOST doesn't look. The creator is recorded with each shadow trade, so it
     can be tested before switching it on.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON SHADOW DATA
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: RECORDING (creator_*_seen at each trigger), THEN TEST
 
 110. Copycat of a recent winner   [TESTED: NO GAIN]
     Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): the 42 copycats did -0.8%; skipping them
@@ -772,7 +772,7 @@ and graduation price curves (`memebot migration-curve`).
 111. pump.fun front page ("king of the hill")   [NEW]
     Coins featured on pump.fun's front page get the most eyes. Record whether
     a trigger was featured and test if featured coins graduate more often.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: RECORD IT
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: CAN'T: pump.fun's list no longer has a king-of-the-hill field
 
 112. Livestreaming creators   [NEW]
     The shadow book already records `live`. A creator streaming the launch is

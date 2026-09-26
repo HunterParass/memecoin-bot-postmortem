@@ -954,8 +954,20 @@ class Engine:
         for t in triggers:
             if self.shadow is not None:
                 st = self.shadow.record(t, traded=ok)
-                if self.shadow.rpc is not None and self.cfg.strategies.boost.record_trigger_context:
-                    self._spawn(self.shadow.holders_at_trigger(st))
+                if self.cfg.strategies.boost.record_trigger_context:
+                    if self.shadow.rpc is not None:
+                        self._spawn(self.shadow.holders_at_trigger(st))
+                    creator = t.features.get("creator")
+                    if self.reputation is not None and creator:  # Ideas #109: what the bot saw them do before
+                        try:
+                            rep = self.reputation.get(creator)
+                        except Exception as exc:
+                            log.debug("creator history for %s: %s", t.symbol, exc)
+                            rep = None
+                        if rep is not None:
+                            self.shadow.add_features(st, {"creator_launches_seen": rep.launches,
+                                                          "creator_graduated_seen": rep.graduated,
+                                                          "creator_rugged_seen": rep.rugged})
             note = (f"{t.symbol} reached {t.frac:.0%} of the graduation market cap "
                     f"({t.below_peak_pct:.0f}% below its high): " + ("buying" if ok else f"shadow only, {why}"))
             log.info("BOOST trigger: %s", note)

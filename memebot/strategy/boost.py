@@ -88,6 +88,8 @@ def trigger_features(c: dict, now: float) -> dict:
         "live": bool(c.get("is_currently_live")),
         "twitter": bool(c.get("twitter")), "telegram": bool(c.get("telegram")), "website": bool(c.get("website")),
         "nsfw": bool(c.get("nsfw")),
+        "holder_reward": bool(c.get("is_holder_reward")),   # creator fees shared with holders
+        "creator_named": bool(c.get("username")),             # the creator set a pump.fun profile name
         "creator": c.get("creator"),
         "ath_usd": c.get("ath_market_cap"),
         "hour": datetime.fromtimestamp(now, tz=timezone.utc).hour,
@@ -515,6 +517,10 @@ class ShadowBook:
         self._persist(touched)
         self.save(now)
         return closed
+
+    def add_features(self, st: ShadowTrade, features: dict) -> None:
+        st.features.update(features)
+        self._persist([st])
 
     async def holders_at_trigger(self, st: ShadowTrade) -> bool:
         """Who holds the coin at the trigger (Ideas #107, #108): the top wallet's and the top 10's share of
