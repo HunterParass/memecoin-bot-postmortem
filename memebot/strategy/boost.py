@@ -42,6 +42,7 @@ VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on t
 TAPE_PAGES = 3                 # up to 300 curve trades before each trigger (one request per 100)
 TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the trigger first
 TAPE_TRIES = 3
+RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space the retries out
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
@@ -422,6 +423,7 @@ class ShadowBook:
                       if costs else None)
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
+        self._retry_at: dict[str, float] = {}   # "tape:mint" / "path:mint" -> earliest retry after a failure
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
         if store is not None:
             old = store.kv_get(STORE_KEY)
@@ -582,7 +584,8 @@ class ShadowBook:
             return 0
         todo = [t for t in self.trades if "tape_n_trades" not in t.features
                 and t.features.get("tape_tries", 0) < TAPE_TRIES
-                and TAPE_DELAY_S <= now - t.ts <= VARIANT_BACKFILL_S]
+                and TAPE_DELAY_S <= now - t.ts <= VARIANT_BACKFILL_S
+                and now >= self._retry_at.get(f"tape:{t.mint}", 0.0)]
         todo.sort(key=lambda t: -t.ts)  # newest first
         saved = 0
         for t in todo[:max_n]:
@@ -591,8 +594,9 @@ class ShadowBook:
                 trades, complete = await api.trades_before(t.mint, t.ts, TAPE_PAGES)
             except Exception as exc:
                 log.debug("curve trades of %s: %s", t.symbol, exc)
+                self._retry_at[f"tape:{t.mint}"] = now + RETRY_AFTER_S
                 self._persist([t])
-                continue
+                break  # usually a rate limit: the next coin would be refused too
             f = curve_tape_features(trades, t.ts, complete)
             t.features.update({f"tape_{k}": (round(v, 4) if isinstance(v, float) else v) for k, v in f.items()})
             t.features["tape_n_trades"] = f.get("n_trades", 0)
@@ -612,7 +616,7 @@ class ShadowBook:
             return 0
         todo = [t for t in self.trades if t.closed and t.exit_ts is not None and t.tick_ret_pct is None
                 and t.path_tries < TAPE_TRIES and now - t.exit_ts >= 120 and now - t.ts <= VARIANT_BACKFILL_S
-                and t.exit_ts - t.ts <= PATH_MAX_WINDOW_S]
+                and t.exit_ts - t.ts <= PATH_MAX_WINDOW_S and now >= self._retry_at.get(f"path:{t.mint}", 0.0)]
         todo.sort(key=lambda t: -t.ts)
         done = 0
         for t in todo[:max_n]:
@@ -624,8 +628,9 @@ class ShadowBook:
                 rows, covered = await api.trades_between(t.mint, t.ts - 120, until, PATH_PAGES)
             except Exception as exc:
                 log.debug("price path of %s: %s", t.symbol, exc)
+                self._retry_at[f"path:{t.mint}"] = now + RETRY_AFTER_S
                 self._persist([t])
-                continue
+                break  # usually a rate limit: the next coin would be refused too
             if not covered:
                 t.path_tries, t.tick_reason = TAPE_TRIES, "too many trades to replay"
                 self._persist([t])

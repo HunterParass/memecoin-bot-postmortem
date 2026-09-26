@@ -741,7 +741,10 @@ async def test_curve_trades_before_each_trigger_are_saved_with_their_features():
     book.record(trig("M2"), traded=False)
     for k in range(5):
         await book.tapes_once(NOW + 30 + 60 * k)
-    assert len(bad.tape_calls) == 3
+    assert len(bad.tape_calls) == 1                  # a failure waits 5 minutes before the next try
+    for k in range(5):
+        await book.tapes_once(NOW + 400 + 400 * k)
+    assert len(bad.tape_calls) == 3                  # then gives up after three
     cfg = Config().strategies.boost
     cfg.record_trigger_context = False
     off = ShadowBook(cfg, None, api, CostModel(Config().execution))
