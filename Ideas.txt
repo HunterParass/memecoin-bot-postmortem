@@ -718,7 +718,8 @@ and graduation price curves (`memebot migration-curve`).
 
  -- BOOST entries (which triggers to buy) --
 
-102. Skip same-name twins   [NEW]
+102. Skip same-name twins   [TESTED: NO GAIN]
+    Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): the 38 twins did +5.2%.
     Two coins with the same ticker triggering within minutes (two KINTAROs at
     21:40, both lost) are a copycat fight. Buy neither, or only the older one.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
@@ -760,7 +761,9 @@ and graduation price curves (`memebot migration-curve`).
     can be tested before switching it on.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON SHADOW DATA
 
-110. Copycat of a recent winner   [NEW]
+110. Copycat of a recent winner   [TESTED: NO GAIN]
+    Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): the 42 copycats did -0.8%; skipping them
+    changes nothing overall.
     After a coin graduates and runs, clones with the same name launch for an
     hour. Skip triggers whose ticker matches a coin that graduated in the last
     60 minutes.
@@ -792,7 +795,9 @@ and graduation price curves (`memebot migration-curve`).
 
  -- BOOST exits and stops (small changes) --
 
-116. Exit at once when the coin dumps right after graduating   [NEW]
+116. Exit at once when the coin dumps right after graduating   [TESTED: FAILED]
+    Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): +0.7% to +1.0% at 15/25/35%. Coins that dip
+    right after graduating often recover by 180 s.
     RAW, Ranger and Commotitties graduated and were below our entry 3 minutes
     later. If the first minute after graduation is down 25%+ from the
     graduation price, sell then instead of waiting for 180 s.
@@ -804,7 +809,8 @@ and graduation price curves (`memebot migration-curve`).
     spikes that often fade.)
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (SHADOW VARIANT, #152)
 
-118. Tighter stop close to graduation   [NEW]
+118. Tighter stop close to graduation   [TESTED: FAILED]
+    Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): -0.2% (-15%) and +0.7% (-20%).
     Once the curve is 90%+ full, a 20% drop usually means the push failed.
     Tighten the stop from -30% to -20% of entry at that point.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
@@ -841,7 +847,9 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Sizing and risk --
 
-125. Three BOOST slots when the switch is strongly positive   [NEW]
+125. Three BOOST slots when the switch is strongly positive   [TESTED: NO EFFECT]
+    Tested Sept 26: the switch's average rarely passed +15% on the history, so the third
+    slot never mattered. Re-check on the bot's own shadow data.
     Two slots skipped Vox (+24%) in the first paper run. Allow a third slot
     only while the 24 h shadow average is above, say, +15%.
     IMPORTANCE 4 | RISK MED | COST free | EFFORT S | MY CALL: TEST ON HISTORY
@@ -1051,24 +1059,31 @@ and graduation price curves (`memebot migration-curve`).
 
  -- The shadow switch itself --
 
-163. Switch with hysteresis   [NEW]
+163. Switch with hysteresis   [TESTED: FAILED]
+    Tested Sept 26 (replay, 2 slots, 5% a trade): worst drawdown 73% vs 50% for the
+    plain +5% bar; +5.6% a trade vs +7.2%.
     Turn BOOST on above +5% but off only below 0%, so it doesn't flap on and off
     every hour around the bar.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-164. Recent trades count more   [NEW]
+164. Recent trades count more   [TESTED: NO GAIN]
+    Tested Sept 26: +6.1% a trade, drawdown 55% vs +7.2% and 50% for the plain bar.
     Weight the last few hours of shadow trades more than the start of the
     24 h window (exponential decay), so the switch reacts faster when a hot
     stretch ends.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-165. Confidence instead of an average   [NEW]
+165. Confidence instead of an average   [TESTED: MIXED]
+    Tested Sept 26: at 1 sd, far safer in the bad month (-0.9% a trade, 18% drawdown vs
+    -4.0% and 50%) but only +5.8% in the good one (vs +11.6%). Worth a shadow variant (#152).
     Trade only while the lower end of a confidence range for the shadow average
     is above 0, which needs more trades when results are noisy and fewer when
     they are consistent.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-166. More trades in the switch window   [NEW]
+166. More trades in the switch window   [CAN'T TEST ON HISTORY]
+    The history has ~32 triggers a day, so 40 in 24 h was rarely reached; the bot sees
+    ~250 a day. Judge it on shadow data.
     The minimum is 20 closed shadow trades per 24 h. At ~250 triggers a day,
     40-60 would make the switch steadier.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
@@ -1090,7 +1105,8 @@ and graduation price curves (`memebot migration-curve`).
     low-effort clone farm. Test on shadow data.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: RECORD IT
 
-170. Min time between two BOOST buys   [NEW]
+170. Min time between two BOOST buys   [TESTED: NOISE]
+    Tested Sept 26: +7.5% a trade vs +7.2%, drawdown 49% vs 50%. Too small to matter.
     Two triggers in the same minute are often the same wave (both KINTAROs).
     Space buys at least 60 s apart.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
@@ -1103,7 +1119,8 @@ and graduation price curves (`memebot migration-curve`).
      scanner, stuck resolver alerts), 123 (retry the BOOST sell), 152 (several rule
      sets side by side in the shadow book), 136 + 137 (second-level price paths and
      curve trades at every trigger), 138 (backtest-boost on our own data).
-   Test on the history now: 102, 103, 110, 116, 118, 125, 127, 163-166, 170.
+   Tested on the history Sept 26: 102, 110, 116, 118, 125, 163-166, 170: none beat the
+     current rules. Still to test: 103, 127 (need launch times / hourly SOL).
    After 2-3 weeks of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),
      92/115 (hours), 96, 112, 113.
    Before any real money: 95 (VPS), 86, 87, 131-134 (cheaper, faster, safer execution).
