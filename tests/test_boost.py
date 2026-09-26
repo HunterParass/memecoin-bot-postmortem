@@ -454,3 +454,48 @@ async def test_paper_sells_of_graduated_coins_pay_the_pumpswap_fee():
     assert venue_fee_pct(Stage.MIGRATED, 400 * 150.0, "pumpswap", 150.0) == 1.25
     assert venue_fee_pct(Stage.MIGRATED, 1000 * 150.0, "pumpswap", 150.0) == 1.20
     assert venue_fee_pct(Stage.MIGRATED, 200_000 * 150.0, "pumpswap", 150.0) == 0.30
+
+
+def test_shadow_trades_live_in_their_own_table_and_old_ones_move_there():
+    store = Store(":memory:")
+    old = closed_book([10.0])
+    store.kv_set("boost_shadow", [asdict_(t) for t in old.trades])        # the old key-value format
+    book = ShadowBook(Config().strategies.boost, store)
+    assert len(book.trades) == 1 and store.kv_get("boost_shadow") is None
+    assert len(store.shadow_load()) == 1
+
+
+def asdict_(t):
+    from dataclasses import asdict
+
+    return asdict(t)
+
+
+def test_live_readiness_needs_enough_shadow_trades_days_and_profit():
+    cfg = Config().strategies.boost
+    book = ShadowBook(cfg)
+    ready, why = book.readiness(NOW)
+    assert not ready and "no shadow trades" in why
+    for i in range(250):
+        st = book.record(trig(f"R{i}", ts=NOW - 15 * 86400 + i * 4000), traded=False)
+        st.exit_ts, st.ret_pct, st.reason = st.ts + 300, 6.0 if i % 3 else -4.0, "test"
+    ready, why = book.readiness(NOW)
+    assert ready and "averaged" in why
+    for st in book.trades:
+        st.ret_pct = -1.0
+    assert not book.readiness(NOW)[0]
+    young = ShadowBook(cfg)
+    for i in range(250):
+        st = young.record(trig(f"Y{i}", ts=NOW - 3 * 86400 + i * 600), traded=False)
+        st.exit_ts, st.ret_pct = st.ts + 300, 10.0
+    ready, why = young.readiness(NOW)
+    assert not ready and "of 14 days" in why
+
+
+async def test_live_mode_boost_waits_for_readiness_but_paper_does_not():
+    eng = boost_engine([5.0] * 20)
+    eng.executor.simulated = False                      # pretend live: the readiness gate applies
+    assert await eng.boost_once() == 0
+    assert "not ready for real money" in eng.store.query("SELECT message FROM events WHERE kind='boost_trigger'")[-1]["message"]
+    eng = boost_engine([5.0] * 20)                      # paper: shadow switch only
+    assert await eng.boost_once() == 1

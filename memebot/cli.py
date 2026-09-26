@@ -708,12 +708,12 @@ def cmd_report(args: argparse.Namespace) -> int:
     opens = store.open_positions()
     if opens:
         console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))
-    if store.kv_get("boost_shadow"):
-        import time as _time
+    import time as _time
 
-        from .strategy.boost import ShadowBook
+    from .strategy.boost import ShadowBook
 
-        book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
+    book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
+    if book.trades:
         console.print(book.summary_line(now))
         for hours in (72.0, 168.0):
             s = book.stats(now, hours)
@@ -722,6 +722,11 @@ def cmd_report(args: argparse.Namespace) -> int:
                               f"win rate {s.win_rate:.0%}")
         ok, why = book.gate(now)
         console.print(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
+        ready, rwhy = book.readiness(now)
+        console.print(f"Ready for real money: {'YES' if ready else 'NO'} ({rwhy}; needs "
+                      f"{cfg.strategies.boost.live_min_shadow_trades}+ shadow trades over "
+                      f"{cfg.strategies.boost.live_min_shadow_days:.0f}+ days averaging above "
+                      f"{cfg.strategies.boost.live_min_shadow_avg_pct:+.0f}%)")
     rejects = store.query(
         "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails ORDER BY n DESC LIMIT 8")
     if rejects:

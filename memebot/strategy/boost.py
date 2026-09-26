@@ -33,8 +33,8 @@ log = logging.getLogger(__name__)
 
 HOLD_S = 6 * 3600.0
 SEEN_TTL_S = 24 * 3600.0
-KEEP_S = 7 * 86400.0
-STORE_KEY = "boost_shadow"
+KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
+STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
 
 
 @dataclass
@@ -226,17 +226,24 @@ class ShadowBook:
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
         if store is not None:
-            for d in store.kv_get(STORE_KEY) or []:
+            old = store.kv_get(STORE_KEY)
+            if old:  # move shadow trades kept in the key-value store into their own table
+                store.shadow_upsert(old)
+                store.kv_set(STORE_KEY, None)
+            for d in store.shadow_load(time.time() - KEEP_S):
                 try:
                     self.trades.append(ShadowTrade(**d))
                 except TypeError:
                     continue
 
+    def _persist(self, trades: list[ShadowTrade]) -> None:
+        if self.store is not None and trades:
+            self.store.shadow_upsert([asdict(t) for t in trades])
+
     def save(self, now: float | None = None) -> None:
+        """Drop trades older than KEEP_S from memory (the store keeps them)."""
         now = now or time.time()
         self.trades = [t for t in self.trades if now - t.ts <= KEEP_S]
-        if self.store is not None:
-            self.store.kv_set(STORE_KEY, [asdict(t) for t in self.trades])
 
     def seen(self) -> dict[str, float]:
         """mint -> trigger time, for the scanner after a restart."""
@@ -246,6 +253,7 @@ class ShadowBook:
         st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded,
                          features={"below_peak_pct": round(trig.below_peak_pct, 2), **trig.features})
         self.trades.append(st)
+        self._persist([st])
         self.save(trig.ts)
         return st
 
@@ -277,7 +285,8 @@ class ShadowBook:
         todo = [t for t in self.trades if not t.closed and now - t.ts >= 90]
         todo.sort(key=lambda t: t.checks)
         closed = 0
-        for t in todo[:max_checks]:
+        touched = todo[:max_checks]
+        for t in touched:
             t.checks += 1
             try:
                 g = self._grad.get(t.mint)
@@ -298,25 +307,57 @@ class ShadowBook:
             t.exit_ts, t.ret_pct, t.reason = res
             t.graduated_at = g
             closed += 1
-        if todo:
-            self.save(now)
+        self._persist(touched)
+        self.save(now)
         return closed
+
+    def all_trades(self) -> list[ShadowTrade]:
+        """Every shadow trade ever recorded (the store's full history, or memory without a store)."""
+        if self.store is None:
+            return list(self.trades)
+        by_mint: dict[str, ShadowTrade] = {}
+        for d in self.store.shadow_load(0.0):
+            try:
+                by_mint[d["mint"]] = ShadowTrade(**d)
+            except (TypeError, KeyError):
+                continue
+        by_mint.update({t.mint: t for t in self.trades})  # memory is at least as fresh as the store
+        return sorted(by_mint.values(), key=lambda t: t.ts)
+
+    def readiness(self, now: float) -> tuple[bool, str]:
+        """May BOOST trade real money? Only after enough shadow trades, over enough days, came out ahead."""
+        cfg = self.cfg
+        closed = [t for t in self.trades if t.closed and t.exit_ts is not None]
+        if not closed:
+            return False, "no shadow trades have closed yet"
+        days = cfg.live_min_shadow_days
+        span = (now - min(t.ts for t in closed)) / 86400
+        if span < days:
+            return False, f"{span:.1f} of {days:.0f} days of shadow trades so far"
+        window = [t.ret_pct for t in closed if now - t.exit_ts <= days * 86400]
+        if len(window) < cfg.live_min_shadow_trades:
+            return False, f"{len(window)} of {cfg.live_min_shadow_trades} shadow trades in the last {days:.0f} days"
+        avg = statistics.mean(window)
+        if avg <= cfg.live_min_shadow_avg_pct:
+            return False, f"shadow trades averaged {avg:+.1f}% over the last {days:.0f} days"
+        return True, f"{len(window)} shadow trades over the last {days:.0f} days averaged {avg:+.1f}%"
 
     def export_csv(self, path: str) -> int:
         """Every shadow trade with its trigger features, one row each. Returns the row count."""
-        feats = sorted({k for t in self.trades for k in t.features})
+        trades = self.all_trades()
+        feats = sorted({k for t in trades for k in t.features})
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
                 "minutes_to_graduation"]
         with open(path, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(base + feats)
-            for t in sorted(self.trades, key=lambda t: t.ts):
+            for t in sorted(trades, key=lambda t: t.ts):
                 w.writerow([t.mint, t.symbol, datetime.fromtimestamp(t.ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                             round(t.frac, 3), t.traded, t.closed, None if t.ret_pct is None else round(t.ret_pct, 2),
                             t.reason, t.graduated_at is not None,
                             None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2)]
                            + [t.features.get(k) for k in feats])
-        return len(self.trades)
+        return len(trades)
 
     def summary_line(self, now: float) -> str:
         s = self.stats(now)

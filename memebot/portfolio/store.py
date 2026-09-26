@@ -69,6 +69,9 @@ CREATE TABLE IF NOT EXISTS funders (
 CREATE TABLE IF NOT EXISTS vault_sweeps (
     ts REAL NOT NULL, sol_amount REAL, usd_amount REAL, signature TEXT, simulated INTEGER
 );
+-- BOOST shadow trades (strategy/boost.py): every trigger, traded or not, and how it ended.
+CREATE TABLE IF NOT EXISTS shadow_trades (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_shadow_ts ON shadow_trades(ts);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
@@ -231,6 +234,15 @@ class Store:
 
     def closed_positions(self) -> list[sqlite3.Row]:
         return self.conn.execute("SELECT * FROM positions WHERE status='closed' ORDER BY closed_at").fetchall()
+
+    def shadow_upsert(self, rows: list[dict]) -> None:
+        self.conn.executemany("INSERT OR REPLACE INTO shadow_trades(mint, ts, data) VALUES (?,?,?)",
+                              [(r["mint"], r["ts"], _json(r)) for r in rows])
+        self.conn.commit()
+
+    def shadow_load(self, since: float = 0.0) -> list[dict]:
+        rows = self.conn.execute("SELECT data FROM shadow_trades WHERE ts >= ? ORDER BY ts", (since,)).fetchall()
+        return [json.loads(r["data"]) for r in rows]
 
     def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         return self.conn.execute(sql, params).fetchall()

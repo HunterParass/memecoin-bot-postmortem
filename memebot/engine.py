@@ -931,6 +931,10 @@ class Engine:
         if not triggers:
             return 0
         ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
+        if ok and not self.executor.simulated and self.cfg.strategies.boost.live_gate and self.shadow is not None:
+            ready, reason = self.shadow.readiness(now)
+            if not ready:
+                ok, why = False, f"not ready for real money: {reason}"
         can, halt = self.risk.can_trade(now)
         if not can or self.manual_pause or now < self.entries_blocked_until:
             ok, why = False, halt or "entries paused"

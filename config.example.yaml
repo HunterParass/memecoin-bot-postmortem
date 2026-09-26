@@ -58,6 +58,10 @@ strategies:
     shadow_min_trades: 20
     shadow_min_avg_pct: 0
     priority_fee_sol: 0.0002      # buys aren't a race: lower fee than execution.priority_fee_sol (sells keep it)
+    live_gate: true               # live mode: no real-money BOOST trades until the shadow trades prove it:
+    live_min_shadow_trades: 200   #   this many closed ...
+    live_min_shadow_days: 14      #   ... over at least this many days ...
+    live_min_shadow_avg_pct: 0    #   ... averaging above this
   migration:                      # graduated pump.fun tokens, after the post-graduation dump settles
     enabled: false                # loses 7.1% a trade after fees on 2,344 graduations (research/POSTMORTEM.md)
     min_score: 60
