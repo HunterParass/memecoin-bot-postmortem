@@ -289,7 +289,8 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         scan_api = PumpFunApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # own rate limit: never waits on lookups
         scan_api.max_retries = 0  # a missed scan is replaced by the next one seconds later
         swap_api = PumpSwapApi(timeout_s=cfg.api.timeout_s)
-        clients += [scan_api, swap_api]
+        record_api = PumpSwapApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # tapes and price paths only
+        clients += [scan_api, swap_api, record_api]
         boost_exits = cfg.exits_for("boost")
         holder_rpc = None
         if cfg.strategies.boost.record_trigger_context and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
@@ -304,7 +305,7 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
                                    stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s,
                                    curve_time_stop_s=(boost_exits.time_stop_minutes * 60
                                                       if boost_exits.time_stop_minutes < 1e6 else None),
-                                   rpc=holder_rpc)
+                                   rpc=holder_rpc, record_api=record_api)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.restart_note = os.getenv(RESTART_ENV) or None

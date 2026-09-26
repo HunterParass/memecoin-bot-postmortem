@@ -398,9 +398,12 @@ class ShadowBook:
 
     def __init__(self, cfg: BoostStrategyConfig, store=None, api=None, costs: CostModel | None = None,
                  sol_price_usd: float = 150.0, stop_pct: float = 30.0, exit_after_s: float = 180.0,
-                 curve_time_stop_s: float | None = None, rpc=None) -> None:
+                 curve_time_stop_s: float | None = None, rpc=None, record_api=None) -> None:
         self.cfg = cfg
         self.rpc = rpc  # SolanaRpc: the largest holders at each trigger
+        # PumpSwapApi for curve tapes and price paths (#136/#137): a separate, slower client, so their
+        # page-heavy downloads can't rate-limit the lookups that trading depends on
+        self._record_api = record_api
         self.stop_pct = stop_pct
         self.exit_after_s = exit_after_s
         self.curve_time_stop_s = curve_time_stop_s
@@ -484,18 +487,21 @@ class ShadowBook:
             not t.closed or (now - t.ts <= VARIANT_BACKFILL_S and self._pending_variants(t)))]
         todo.sort(key=lambda t: (t.closed, t.checks))  # open trades first: the switch depends on them
         closed = 0
-        touched = todo[:max_checks]
+        # at most 5 closed trades a pass (settling their variants), through the slow client
+        touched = [t for t in todo if not t.closed][:max_checks]
+        touched += [t for t in todo if t.closed][:min(5, max_checks - len(touched))]
         for t in touched:
             t.checks += 1
+            api = self.record_api if t.closed else self.api  # settling variants of a closed trade can wait
             try:
                 g = self._grad.get(t.mint, t.graduated_at)
                 if g is None:
-                    g = await self.api.graduated_at(t.mint)
+                    g = await api.graduated_at(t.mint)
                     if g is not None:
                         self._grad[t.mint] = g
                 # only the candles after the trigger matter; a short window stays under the 1,000-candle limit
                 created_ms = int(max(t.created_at or 0.0, t.ts - 3600) * 1000)
-                candles = await self.api.candles(t.mint, created_ms, min(now, t.ts + HOLD_S + 120))
+                candles = await api.candles(t.mint, created_ms, min(now, t.ts + HOLD_S + 120))
             except Exception as exc:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
@@ -517,6 +523,10 @@ class ShadowBook:
         self._persist(touched)
         self.save(now)
         return closed
+
+    @property
+    def record_api(self):
+        return self._record_api or self.api
 
     def add_features(self, st: ShadowTrade, features: dict) -> None:
         st.features.update(features)
@@ -546,7 +556,8 @@ class ShadowBook:
     async def tapes_once(self, now: float, max_n: int = 3) -> int:
         """Fetch the curve trades before recent triggers that don't have them yet (Ideas #137): keep the raw
         trades in the store and their features on the shadow trade. Returns how many were saved."""
-        if self.api is None or not self.cfg.record_trigger_context or not hasattr(self.api, "trades_before"):
+        api = self.record_api
+        if api is None or not self.cfg.record_trigger_context or not hasattr(api, "trades_before"):
             return 0
         todo = [t for t in self.trades if "tape_n_trades" not in t.features
                 and t.features.get("tape_tries", 0) < TAPE_TRIES
@@ -556,7 +567,7 @@ class ShadowBook:
         for t in todo[:max_n]:
             t.features["tape_tries"] = t.features.get("tape_tries", 0) + 1
             try:
-                trades, complete = await self.api.trades_before(t.mint, t.ts, TAPE_PAGES)
+                trades, complete = await api.trades_before(t.mint, t.ts, TAPE_PAGES)
             except Exception as exc:
                 log.debug("curve trades of %s: %s", t.symbol, exc)
                 self._persist([t])
@@ -574,8 +585,9 @@ class ShadowBook:
     async def paths_once(self, now: float, max_n: int = 1) -> int:
         """Replay closed shadow trades on every trade's price instead of 1-minute candles (Ideas #136) and
         keep the price path (one price a second) in the store. Returns how many were replayed."""
-        if (self.api is None or self.costs is None or not self.cfg.record_trigger_context
-                or not hasattr(self.api, "trades_between")):
+        api = self.record_api
+        if (api is None or self.costs is None or not self.cfg.record_trigger_context
+                or not hasattr(api, "trades_between")):
             return 0
         todo = [t for t in self.trades if t.closed and t.exit_ts is not None and t.tick_ret_pct is None
                 and t.path_tries < TAPE_TRIES and now - t.exit_ts >= 120 and now - t.ts <= VARIANT_BACKFILL_S
@@ -587,8 +599,8 @@ class ShadowBook:
             until = t.exit_ts + 120
             try:
                 if t.graduated_at is None:  # trades closed by older versions didn't keep it
-                    t.graduated_at = self._grad.get(t.mint) or await self.api.graduated_at(t.mint)
-                rows, covered = await self.api.trades_between(t.mint, t.ts - 120, until, PATH_PAGES)
+                    t.graduated_at = self._grad.get(t.mint) or await api.graduated_at(t.mint)
+                rows, covered = await api.trades_between(t.mint, t.ts - 120, until, PATH_PAGES)
             except Exception as exc:
                 log.debug("price path of %s: %s", t.symbol, exc)
                 self._persist([t])
