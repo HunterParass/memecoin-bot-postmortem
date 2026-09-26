@@ -835,7 +835,7 @@ and graduation price curves (`memebot migration-curve`).
     a 20% drop in one read is already a whale dumping. Sell then.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (PAPER LOGS)
 
-123. Retry the BOOST sell every 10 s   [NEW]
+123. Retry the BOOST sell every 10 s   [BUILT]
     Today a failed sell at 180 s gets one more try at 300 s. Retry every 10 s
     until 270 s instead, so a dropped transaction doesn't miss the window.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT (LIVE SAFETY)
@@ -944,23 +944,23 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Safety and operations --
 
-142. Startup check for stale settings   [NEW]
+142. Startup check for stale settings   [BUILT]
     Warn when config.yaml overrides a default that research changed (like the
     old `migration: enabled: true` or `shadow_min_avg_pct: 0`), with the reason
     it changed. You hit exactly this once.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
-143. Alert when the BOOST switch flips   [NEW]
+143. Alert when the BOOST switch flips   [BUILT]
     Email/Telegram "BOOST trading ON (shadow +8.1% over 24 h)" and "OFF (...)",
     so you know when the bot starts and stops risking money.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
-144. Alert when the scanner goes quiet   [NEW]
+144. Alert when the scanner goes quiet   [BUILT]
     No BOOST trigger for 2+ hours almost always means something is blocked
     (VPN, filter, pump.fun down). Say so.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
-145. Alert when shadow trades stop resolving   [NEW]
+145. Alert when shadow trades stop resolving   [BUILT]
     If the candle lookups fail for an hour, the switch is flying blind.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
@@ -1115,8 +1115,8 @@ and graduation price curves (`memebot migration-curve`).
  MY TOP LIST (updated Sept 26)
    Where we are: BOOST is the only strategy on (paper, shadow switch at +5%). First
    unbiased forward numbers: about +6% a trade on 72 trades. Promising, not proof.
-   Build next: 142 (stale-settings warning), 143 + 144 + 145 (switch flips, quiet
-     scanner, stuck resolver alerts), 123 (retry the BOOST sell), 152 (several rule
+   Built Sept 26: 123, 142, 143, 144, 145.
+   Build next: 152 (several rule
      sets side by side in the shadow book), 136 + 137 (second-level price paths and
      curve trades at every trigger), 138 (backtest-boost on our own data).
    Tested on the history Sept 26: 102, 110, 116, 118, 125, 163-166, 170: none beat the

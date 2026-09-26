@@ -225,6 +225,7 @@ class ShadowBook:
                       if costs else None)
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
+        self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
         if store is not None:
             old = store.kv_get(STORE_KEY)
             if old:  # move shadow trades kept in the key-value store into their own table
@@ -300,6 +301,7 @@ class ShadowBook:
             except Exception as exc:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
+            self.last_resolved_at = now
             res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s,
                            curve_time_stop_s=self.curve_time_stop_s)
             if res is None:

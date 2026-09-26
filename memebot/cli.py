@@ -348,6 +348,23 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     return 0
 
 
+def warn_stale_settings(path: str) -> list[str]:
+    """Settings in config.yaml that override a default research has since changed (Ideas #142)."""
+    import yaml
+
+    from .config import stale_settings
+
+    try:
+        raw = yaml.safe_load(Path(path).read_text()) or {} if Path(path).exists() else {}
+    except Exception:
+        return []
+    msgs = stale_settings(raw)
+    for m in msgs:
+        console.print(f"[yellow]Heads up:[/] {m} Delete that line to use the new default, or keep it on purpose.")
+        logging.getLogger("memebot").warning("stale setting: %s", m)
+    return msgs
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     from .supervisor import EXIT_ALREADY_RUNNING, EXIT_REFUSED
     from .utils.logging import setup_logging
@@ -361,6 +378,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.paper:
         cfg.mode = "paper"
     setup_logging(cfg.storage.log_dir, args.log_level)
+    warn_stale_settings(args.config)
     if cfg.mode == "live" and not live_trading_confirmed():
         console.print(
             f"[red]Refusing to trade live.[/] config says mode: live, but {LIVE_CONFIRM_ENV}=yes is not set.\n"

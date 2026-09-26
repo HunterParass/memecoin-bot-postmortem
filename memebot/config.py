@@ -656,5 +656,34 @@ def load_config(path: str | Path | None = "config.yaml") -> Config:
     return cfg
 
 
+# Defaults that research changed, and why: a config.yaml written before the change silently keeps the old
+# behaviour. (path, test on the user's explicit value, why the default changed)
+STALE_SETTINGS = (
+    (("strategies", "migration", "enabled"), lambda v: v is True,
+     "the migration strategy loses ~7% a trade after fees on 2,344 graduations (research/POSTMORTEM.md); "
+     "the default is now off"),
+    (("strategies", "momentum", "enabled"), lambda v: v is True,
+     "momentum did no better than random entries on real data; the default is off"),
+    (("strategies", "boost", "enabled"), lambda v: v is False,
+     "BOOST is the one strategy with a measured edge so far (paper only)"),
+    (("strategies", "boost", "shadow_gate"), lambda v: v is False,
+     "without the shadow switch, BOOST keeps trading through its losing stretches"),
+    (("strategies", "boost", "shadow_min_avg_pct"), lambda v: isinstance(v, (int, float)) and v < 5,
+     "a +5% bar (not 0%) cut the worst replayed drawdown from 78% to 50% (research/POSTMORTEM.md)"),
+)
+
+
+def stale_settings(raw: dict) -> list[str]:
+    """Warnings for settings in a config file that override a default research has since changed."""
+    out = []
+    for path, is_stale, why in STALE_SETTINGS:
+        node = raw
+        for key in path:
+            node = node.get(key) if isinstance(node, dict) else None
+        if node is not None and is_stale(node):
+            out.append(f"config.yaml sets {'.'.join(path)}: {node!r}, but {why}.")
+    return out
+
+
 def live_trading_confirmed() -> bool:
     return os.getenv(LIVE_CONFIRM_ENV, "").strip().lower() == "yes"

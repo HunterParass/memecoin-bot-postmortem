@@ -519,3 +519,67 @@ def test_breakdown_and_paper_vs_shadow_explain_the_shadow_results():
                  {"strategy": "migration", "mint": "B1", "entry_sol": 0.05, "pnl_sol": 0.0}]
     line = book.paper_vs_shadow(positions)
     assert "1 paper BOOST trades averaged +80.0%" in line and "gap -10.0 points" in line
+
+
+def test_stale_settings_are_flagged_with_the_reason():
+    from memebot.config import stale_settings
+
+    raw = {"strategies": {"migration": {"enabled": True}, "boost": {"shadow_min_avg_pct": 0}}}
+    msgs = stale_settings(raw)
+    assert len(msgs) == 2 and "loses ~7% a trade" in msgs[0] and "78% to 50%" in msgs[1]
+    assert stale_settings({"strategies": {"migration": {"enabled": False}, "boost": {"shadow_min_avg_pct": 5}}}) == []
+    assert stale_settings({}) == []
+
+
+async def test_boost_health_alerts_switch_flips_quiet_scanner_and_stuck_resolver():
+    eng = boost_engine([10.0] * 20)
+    now = eng.clock.now()
+    await eng._boost_health(now)                                     # first look: switch ON, no alert yet
+    for st in eng.shadow.trades:
+        st.ret_pct = -20.0
+    await eng._boost_health(now + 60)
+    kinds = [(r["kind"], r["message"]) for r in eng.store.query("SELECT kind, message FROM events")]
+    assert any(k == "boost_switch" and "switched OFF" in m for k, m in kinds)
+    eng._last_trigger_at = now - 3 * 3600                            # nothing found for 3 hours
+    await eng._boost_health(now + 120)
+    assert any("No BOOST triggers for" in r["message"] for r in eng.store.query("SELECT message FROM events"))
+    st = eng.shadow.record(trig("OLD", ts=now - 2 * 3600), traded=False)   # overdue and never resolved
+    eng._health_started = now - 2 * 3600
+    await eng._boost_health(now + 180)
+    assert any("unresolved" in r["message"] for r in eng.store.query("SELECT message FROM events"))
+    n = len(eng.store.query("SELECT 1 FROM events WHERE kind='error'"))
+    await eng._boost_health(now + 240)                               # no repeat within the hour
+    assert len(eng.store.query("SELECT 1 FROM events WHERE kind='error'")) == n
+
+
+async def test_a_failed_boost_sell_is_retried_every_10_seconds():
+    from memebot.models import Fill, Side
+
+    eng = boost_engine([10.0] * 20)
+    await eng.boost_once()
+    [p] = eng.portfolio.open_positions()
+    p.stage, p.migrated_at = Stage.MIGRATED, eng.clock.now()
+    real_sell, calls = eng.executor.sell, []
+
+    async def flaky(req):
+        calls.append(eng.clock.now())
+        if len(calls) == 1:
+            return Fill(False, Side.SELL, req.mint, error="dropped")
+        return await real_sell(req)
+
+    eng.executor.sell = flaky
+    from memebot.models import MarketSnapshot
+
+    def snap():
+        return MarketSnapshot(mint=p.mint, ts=eng.clock.now(), price_usd=p.entry_price_usd * 1.5,
+                              sol_price_usd=117.0, sources=["dexscreener"])
+
+    eng.clock.advance(185)
+    await eng._manage_position(p, snap(), eng.clock.now())
+    assert p.is_open and not p.boost_sold and len(calls) == 1
+    eng.clock.advance(5)
+    await eng._manage_position(p, snap(), eng.clock.now())
+    assert len(calls) == 1                                           # too soon to retry
+    eng.clock.advance(6)
+    await eng._manage_position(p, snap(), eng.clock.now())
+    assert len(calls) == 2 and not p.is_open and "BOOST" in p.exit_reason

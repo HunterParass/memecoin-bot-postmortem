@@ -94,6 +94,9 @@ class EngineStats:
 
 
 CURVE_FALLBACK_S = 30.0  # curve positions: indexer prices only after this long without an on-chain read
+BOOST_RETRY_S = 10.0     # a failed sell into the BOOST window is retried this often
+QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is probably blocked
+STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 
 
 class Engine:
@@ -177,6 +180,12 @@ class Engine:
         self.shadow = None         # ShadowBook: every trigger, resolved from candles; gates real entries
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
+        self._boost_retry_at: dict[str, float] = {}
+        self._boost_gate_on: bool | None = None       # last known switch state (alert when it flips)
+        self._last_trigger_at: float | None = None    # last BOOST trigger seen (quiet-scanner alert)
+        self._quiet_warned_at = -1e18
+        self._stuck_warned_at = -1e18
+        self._health_started: float | None = None
         self._swing_tried: set[tuple[str, int]] = set()  # (mint, day): one entry attempt per signal
         self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
         self._tape_polled: dict[str, float] = {}
@@ -930,6 +939,7 @@ class Engine:
         triggers = self.boost_scanner.scan(coins, now)
         if not triggers:
             return 0
+        self._last_trigger_at = now
         ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
         if ok and not self.executor.simulated and self.cfg.strategies.boost.live_gate and self.shadow is not None:
             ready, reason = self.shadow.readiness(now)
@@ -986,7 +996,42 @@ class Engine:
     async def boost_shadow_once(self) -> int:
         if self.shadow is None or self.offline_since is not None:
             return 0
-        return await self.shadow.resolve_once(self.clock.now())
+        now = self.clock.now()
+        closed = await self.shadow.resolve_once(now)
+        await self._boost_health(now)
+        return closed
+
+    async def _boost_health(self, now: float) -> None:
+        """Say when the BOOST switch flips, when the scanner goes quiet, and when shadow trades stop
+        resolving (Ideas #143-145)."""
+        on, why = self.shadow.gate(now)
+        if self._boost_gate_on is not None and on != self._boost_gate_on:
+            msg = f"BOOST trading switched {'ON' if on else 'OFF'}: {why}."
+            log.info(msg)
+            self.store.event("boost_switch", msg, ts=now)
+            await self.notifier.send("status", msg)
+        self._boost_gate_on = on
+        if self._last_trigger_at is None:
+            self._last_trigger_at = now  # counts from start-up
+        if self._health_started is None:
+            self._health_started = now
+        if now - self._last_trigger_at > QUIET_SCANNER_S and now - self._quiet_warned_at > QUIET_SCANNER_S:
+            self._quiet_warned_at = now
+            msg = (f"No BOOST triggers for {(now - self._last_trigger_at) / 3600:.1f} h. Usually a coin reaches 60% of "
+                   f"graduation every few minutes, so pump.fun is probably unreachable or rate-limiting us. "
+                   f"Run `memebot net-check`.")
+            log.warning(msg)
+            self.store.event("error", msg, ts=now)
+            await self.notifier.send("error", msg)
+        overdue = [t for t in self.shadow.trades if not t.closed and now - t.ts > STUCK_RESOLVER_S]
+        last_ok = self.shadow.last_resolved_at or self._health_started
+        if overdue and now - last_ok > STUCK_RESOLVER_S and now - self._stuck_warned_at > STUCK_RESOLVER_S:
+            self._stuck_warned_at = now
+            msg = (f"{len(overdue)} BOOST shadow trades are over an hour old and unresolved: pump.fun's candle "
+                   f"lookups keep failing, so the switch is working from stale results.")
+            log.warning(msg)
+            self.store.event("error", msg, ts=now)
+            await self.notifier.send("error", msg)
 
     async def fast_exits_once(self) -> int:
         """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
@@ -1082,10 +1127,15 @@ class Engine:
             decision = decide_exit(pos, price, exits, now, snap, prev, creator_sold, walls=walls)
             if decision is None:
                 break
+            if decision.boost and now < self._boost_retry_at.get(pos.mint, 0.0):
+                break  # a BOOST sell just failed: try again 10 s after the last attempt
             sold = await self._sell(pos, decision.sell_fraction, decision.reason, decision.urgent, now, price,
                                     snap, decision.tp_level)
             if decision.boost:
-                pos.boost_sold = True  # one try: the window is short and the buyer is gone after it
+                if sold:
+                    pos.boost_sold = True
+                else:  # retry every 10 s until the window closes (then exit_after_graduation_s sells)
+                    self._boost_retry_at[pos.mint] = now + BOOST_RETRY_S
             if not sold:
                 break
             prev = price
@@ -1115,7 +1165,7 @@ class Engine:
         req = OrderRequest(
             mint=pos.mint, side=Side.SELL, stage=pos.stage, token_amount=tokens, slippage_bps=slippage,
             reason=reason, urgent=urgent, reference_price_usd=price,
-            liquidity_usd=snap.liquidity_usd if snap else pos.entry_liquidity_usd,
+            liquidity_usd=(snap.liquidity_usd if snap and snap.liquidity_usd else pos.entry_liquidity_usd),
             market_cap_usd=snap.market_cap_usd if snap else None,
             sol_price_usd=(snap.sol_price_usd if snap and snap.sol_price_usd else self.sol_price),
             token_age_hours=snap.age_hours(now) if snap else None, decimals=pos.decimals,
