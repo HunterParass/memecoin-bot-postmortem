@@ -76,6 +76,8 @@ CREATE INDEX IF NOT EXISTS idx_shadow_ts ON shadow_trades(ts);
 CREATE TABLE IF NOT EXISTS trigger_tapes (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 -- Each closed shadow trade's price, one a second from the trigger to the exit (Ideas #136).
 CREATE TABLE IF NOT EXISTS price_paths (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+-- Each settled shadow trade's 1-minute candles and graduation time, for `memebot backtest-boost` (#138).
+CREATE TABLE IF NOT EXISTS shadow_candles (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
@@ -263,6 +265,14 @@ class Store:
     def path_get(self, mint: str) -> dict | None:
         row = self.conn.execute("SELECT data FROM price_paths WHERE mint=?", (mint,)).fetchone()
         return json.loads(row["data"]) if row else None
+
+    def candles_put(self, mint: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO shadow_candles(mint, ts, data) VALUES (?,?,?)",
+                          (mint, ts, _json(data)))
+        self.conn.commit()
+
+    def candles_all(self) -> dict[str, dict]:
+        return {r["mint"]: json.loads(r["data"]) for r in self.conn.execute("SELECT mint, data FROM shadow_candles")}
 
     def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         return self.conn.execute(sql, params).fetchall()

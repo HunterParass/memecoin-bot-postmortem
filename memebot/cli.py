@@ -995,6 +995,79 @@ def cmd_find_insiders(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_backtest_boost(args: argparse.Namespace) -> int:
+    """Replay the recorded BOOST triggers under other rules (Ideas #138)."""
+    import time as _time
+
+    from .config import ShadowVariant
+    from .portfolio.store import Store
+    from .risk.costs import CostModel
+    from .strategy.boost import CANDLE_KEEP_S, ShadowBook, SideCosts, backtest_lines
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    bc = cfg.strategies.boost
+    if args.variant:
+        if args.variant not in bc.shadow_variants:
+            console.print(f"[red]no variant named {args.variant!r}; the variants are: "
+                          f"{', '.join(bc.shadow_variants) or 'none'}[/]")
+            return 2
+        rules, label = bc.shadow_variants[args.variant], args.variant
+    else:
+        def floats(s):
+            return [float(x) for x in s.split(",")] if s else None
+        split = floats(args.split_stop)
+        rules = ShadowVariant(stop_pct=args.stop, split_stop=tuple(split) if split else None,
+                              exit_after_s=args.exit_after, curve_time_stop_min=args.curve_stop_min,
+                              take_pct=args.take, take_after_s=args.take_after, confirm_pct=args.confirm,
+                              max_below_peak_pct=args.max_below_peak, min_frac=args.min_frac,
+                              skip_hours_utc=[int(x) for x in floats(args.skip_hours) or []])
+        label = "your rules"
+    store = Store(path)
+    book = ShadowBook(bc, store)
+    since = _time.time() - args.days * 86400 if args.days else 0.0
+    trades = [t for t in book.all_trades() if t.closed and t.ts >= since]
+    saved = store.candles_all()
+    missing = [t for t in trades if t.mint not in saved]
+    if missing and args.fetch:
+        from .data.pumpfun import PumpSwapApi
+
+        console.print(f"downloading candles for {len(missing)} shadow trades (about one a second)...")
+
+        async def fetch() -> None:
+            api = PumpSwapApi(rate_per_s=1.0, timeout_s=cfg.api.timeout_s)
+            try:
+                for t in missing:
+                    try:
+                        g = await api.graduated_at(t.mint)
+                        cs = await api.candles(t.mint, int((t.ts - 3600) * 1000), t.ts + CANDLE_KEEP_S)
+                    except Exception as exc:
+                        console.print(f"[dim]{t.symbol}: {exc}[/]")
+                        continue
+                    book.save_candles(t, cs, g)
+            finally:
+                await api.close()
+
+        asyncio.run(fetch())
+        saved = store.candles_all()
+        missing = [t for t in trades if t.mint not in saved]
+    ex = cfg.exits_for("boost")
+    costs = SideCosts.from_model(CostModel(cfg.execution), bc.shadow_size_sol, 150.0, bc.priority_fee_sol)
+    for line in backtest_lines(trades, saved, rules, label, costs, ex.stop_loss_pct, ex.boost_sell_after_s,
+                               ex.time_stop_minutes * 60 if ex.time_stop_minutes < 1e6 else None,
+                               window_h=bc.shadow_window_hours if args.window is None else args.window,
+                               min_trades=bc.shadow_min_trades if args.min_trades is None else args.min_trades,
+                               bar_pct=bc.shadow_min_avg_pct if args.bar is None else args.bar):
+        console.print(line, highlight=False)
+    if missing:
+        console.print(f"[dim]{len(missing)} shadow trades have no saved candles and were left out "
+                      f"(add --fetch to download them).[/]")
+    return 0
+
+
 def cmd_export_shadow(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
     from .strategy.boost import ShadowBook
@@ -1164,6 +1237,25 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("out", nargs="?", default="boost_shadow.csv")
     ex.add_argument("--db", help="journal path (default: storage.db_path)")
     ex.set_defaults(fn=cmd_export_shadow)
+    bb = sub.add_parser("backtest-boost", help="replay the recorded BOOST triggers under other rules and compare")
+    bb.add_argument("--variant", help="use one of strategies.boost.shadow_variants by name")
+    bb.add_argument("--stop", type=float, help="stop-loss, %% below the entry (current: exit_overrides.boost)")
+    bb.add_argument("--split-stop", help="half the position at the first %%, half at the second, e.g. 20,35")
+    bb.add_argument("--exit-after", type=float, help="sell this many seconds after graduation")
+    bb.add_argument("--curve-stop-min", type=float, help="give up on a coin still on the curve after N minutes")
+    bb.add_argument("--take", type=float, help="sell early once up this %% after graduation")
+    bb.add_argument("--take-after", type=float, default=120.0, help="...from this many seconds after graduation")
+    bb.add_argument("--confirm", type=float, help="buy a minute later, only if still at this %% of the trigger")
+    bb.add_argument("--max-below-peak", type=float, help="only triggers within this %% of the coin's high")
+    bb.add_argument("--min-frac", type=float, help="only triggers at this share of graduation or higher (e.g. 0.65)")
+    bb.add_argument("--skip-hours", help="no trades triggered in these UTC hours, e.g. 0,1,2")
+    bb.add_argument("--bar", type=float, help="shadow switch bar, %% (default: strategies.boost.shadow_min_avg_pct)")
+    bb.add_argument("--window", type=float, help="shadow switch window, hours")
+    bb.add_argument("--min-trades", type=int, help="shadow switch minimum trades")
+    bb.add_argument("--days", type=float, help="only the last N days")
+    bb.add_argument("--fetch", action="store_true", help="download candles the journal doesn't have yet")
+    bb.add_argument("--db", help="journal path (default: storage.db_path)")
+    bb.set_defaults(fn=cmd_backtest_boost)
     rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
     rs.add_argument("strategy")
     rs.set_defaults(fn=cmd_resume_strategy)

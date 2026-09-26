@@ -310,6 +310,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot find-insiders [--coins 40]` | Scores the wallets trading coins' first minutes: who buys first, whose coins graduate, and whose followers lose (never copy those). Prints copy candidates to paper-test |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
+| `memebot backtest-boost [--stop 40] [--exit-after 240] [--confirm 97] [--variant NAME] [--bar 5] [--fetch]` | Replays every BOOST trigger the bot recorded under other rules (stop, exit time, confirmation, filters, switch bar) and compares them with the current rules on the same triggers, with and without the shadow switch, week by week, with a noise band |
 | `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator), the curve's recent trades (`tape_*`: buyers, top-10 share, flippers, last-5-minute flow), the largest holders (`holders_*`, needs a private RPC), how it ended, and each rule variant's result |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
 | `memebot backtest [--dir data/history] [--rule momentum\|base\|migration\|flush]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |

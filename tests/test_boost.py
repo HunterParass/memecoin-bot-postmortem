@@ -921,3 +921,50 @@ async def test_engine_records_tapes_and_paths_in_its_own_loop():
     assert "tape_n_trades" in st.features and st.tick_reason == "stop"
     eng.shadow.cfg.record_trigger_context = False   # the bot passes cfg.strategies.boost itself
     assert await eng.boost_record_once() == 0
+
+
+def test_switch_simulation_only_looks_at_trades_closed_before_each_trigger():
+    from memebot.strategy.boost import switch_on
+
+    rows = [(0.0, 10.0, 20.0), (5.0, 50.0, 20.0), (20.0, 30.0, -50.0), (40.0, 45.0, 10.0), (60.0, 70.0, 5.0)]
+    # at 5 nothing had closed; at 20 only the first (+20) -> on; at 40 +20 and -50 -> off; at 60 four
+    # closed and average exactly 0 -> off (the bar is "above")
+    assert switch_on(rows, 1000.0, 1, 5.0) == [False, False, True, False, False]
+    assert switch_on(rows, 25.0, 1, 5.0)[4] is True           # a short window forgets the -50 at 30
+    assert switch_on(rows, 1000.0, 3, 5.0)[:4] == [False] * 4  # not enough closed trades yet
+
+
+async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rules(tmp_path, capsys):
+    from memebot.cli import main
+    from memebot.strategy.boost import backtest_lines
+
+    db = tmp_path / "j.db"
+    store = Store(str(db))
+    cfg = Config().strategies.boost
+    cfg.shadow_variants = {}
+    book = ShadowBook(cfg, store, None, CostModel(Config().execution))
+    for i in range(30):
+        t = trig(f"T{i}", ts=NOW + i * 3600)
+        p0 = t.price_sol
+        if i % 3:   # graduates 2 minutes after the trigger: sold into BOOST at +50%
+            cs = candles([(p0, p0 * 1.1, p0 * 0.95, p0)] * 2 + [(p0 * 1.5, p0 * 1.6, p0 * 1.4, p0 * 1.5)] * 5, t.ts)
+            g = t.ts + 120
+        else:       # dips 35%, then dies
+            cs = candles([(p0, p0, p0 * 0.65, p0 * 0.7)] + [(p0 * 0.5, p0 * 0.5, p0 * 0.3, p0 * 0.3)] * 40, t.ts)
+            g = None
+        book.api = FakeSwapApi(grad=g, rows=cs)
+        book.record(t, traded=False)
+        await book.resolve_once(t.ts + 3 * 3600)
+    saved = store.candles_all()
+    assert len(saved) == 30 and saved["T1"]["g"] == NOW + 3600 + 120
+    text = "\n".join(backtest_lines(book.trades, saved, ShadowVariant(stop_pct=40), "stop -40%", book.costs,
+                                    30.0, 180.0, 1800.0, window_h=24, min_trades=5, bar_pct=5.0))
+    assert "30 triggers" in text and "current rules" in text and "stop -40%" in text
+    assert "worse, beyond the noise" in text       # -40% lets the dips fall to the curve time stop at -70%
+    # the same from the command line, with a variant from the config
+    assert main(["backtest-boost", "--db", str(db), "--variant", "stop -25%", "--min-trades", "5"]) == 0
+    out = capsys.readouterr().out
+    assert "stop -25%" in out and "30 triggers" in out
+    assert main(["backtest-boost", "--db", str(db), "--variant", "nope"]) == 2
+    assert main(["backtest-boost", "--db", str(db), "--confirm", "97", "--skip-hours", "1,2"]) == 0
+    assert "your rules" in capsys.readouterr().out

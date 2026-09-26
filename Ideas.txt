@@ -938,10 +938,17 @@ and graduation price curves (`memebot migration-curve`).
     rate limit can't pause position pricing. All in `memebot export-shadow`.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
-138. `memebot backtest-boost`: replay the shadow book with other settings   [NEW]
+138. `memebot backtest-boost`: replay the shadow book with other settings   [BUILT]
     Stop, exit time, entry filters, switch bar: re-run every recorded trigger
     under different rules and compare, on our own data, without code.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+    BUILT: the shadow book keeps each settled trade's candles (2 h) and
+    graduation time (shadow_candles table); `memebot backtest-boost --stop 40`
+    (or --exit-after, --split-stop, --take, --confirm, --max-below-peak,
+    --min-frac, --skip-hours, --variant NAME, --bar/--window/--min-trades for
+    the switch) prints both rule sets on the same triggers, with and without
+    the switch (no look-ahead), the per-trigger difference with a noise band,
+    and week by week. --fetch downloads candles for older trades.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
 139. Weekly research email   [NEW]
     Once a week: the BOOST breakdown for the week, what changed vs the week
@@ -1144,8 +1151,10 @@ and graduation price curves (`memebot migration-curve`).
    Built Sept 26: 123, 142, 143, 144, 145, 152 (9 rule variants side by side in the
      shadow book: answers 104, 117, 119, 120, 124 on our own data in 2-3 weeks),
      137 (curve trades and holders saved at every trigger: data for 80/81/83/107/108),
-     136 (every shadow trade replayed second by second: how much do candles flatter us?).
-   Build next: 138 (backtest-boost on our own data).
+     136 (every shadow trade replayed second by second: how much do candles flatter us?),
+     138 (`memebot backtest-boost`: any rule change tested on our own triggers).
+   Build list done. Next: let 2-3 weeks of shadow data build up, then read the
+     variant table and the tick-vs-candle gap before changing any rule.
    Tested on the history Sept 26: 102, 110, 116, 118, 125, 163-166, 170: none beat the
      current rules. Still to test: 103, 127 (need launch times / hourly SOL).
    After 2-3 weeks of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),

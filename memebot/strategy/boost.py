@@ -45,6 +45,7 @@ TAPE_TRIES = 3
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
+CANDLE_KEEP_S = 2 * 3600.0     # candles kept per settled shadow trade for backtest-boost (#138)
 
 
 @dataclass
@@ -252,10 +253,11 @@ def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_
 
 def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: ShadowVariant,
                    candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
-                   stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None) -> dict | None:
+                   stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
+                   with_exit: bool = False) -> dict | None:
     """One shadow trade under another rule set (#152). Returns {"ret": net %, or None when the variant
-    wouldn't have bought, "reason": ...}, or None while it is still open. Unset fields keep the
-    current rules, which are passed in."""
+    wouldn't have bought, "reason": ...} (plus "exit_ts" with `with_exit`), or None while it is still
+    open. Unset fields keep the current rules, which are passed in."""
     below = features.get("below_peak_pct")
     if v.max_below_peak_pct is not None and below is not None and below > v.max_below_peak_pct:
         return {"ret": None, "reason": "filtered out"}
@@ -285,7 +287,74 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
     if len({leg[0] for leg in legs}) > 1:
         ret -= costs.extra_sell_pct  # the two halves were sold separately
     reasons = list(dict.fromkeys(leg[2] for leg in legs))
-    return {"ret": round(ret, 3), "reason": " / ".join(reasons)}
+    out = {"ret": round(ret, 3), "reason": " / ".join(reasons)}
+    if with_exit:
+        out["exit_ts"] = max(leg[0] for leg in legs)
+    return out
+
+
+def switch_on(rows: list[tuple[float, float | None, float | None]], window_s: float, min_trades: int,
+              bar_pct: float) -> list[bool]:
+    """For (trigger time, exit time, return %) rows sorted by trigger time: would the shadow switch have
+    been on at each trigger? Only trades that closed in the window before it count (no look-ahead)."""
+    out = []
+    for ts, _, _ in rows:
+        recent = [r for t2, ex, r in rows if r is not None and ex is not None and ts - window_s <= ex < ts]
+        out.append(len(recent) >= min_trades and statistics.mean(recent) > bar_pct)
+    return out
+
+
+def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: ShadowVariant, label: str,
+                   costs: SideCosts, stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
+                   window_h: float = 24.0, min_trades: int = 20, bar_pct: float = 5.0) -> list[str]:
+    """`memebot backtest-boost` (#138): the recorded triggers replayed under the current rules and under
+    `rules`, from the candles the shadow book kept, with and without the shadow switch."""
+    todo = sorted((t for t in trades if t.mint in saved), key=lambda t: t.ts)
+    if not todo:
+        return ["No shadow trades with saved candles yet (they are kept once a trade and its variants settle; "
+                "--fetch downloads the missing ones)."]
+    inf = float("inf")
+
+    def run(v: ShadowVariant) -> list[tuple[float, float | None, float | None]]:
+        rows = []
+        for t in todo:
+            d = saved[t.mint]
+            r = replay_variant(t.ts, t.price_sol, t.frac, t.features, v, [tuple(c) for c in d["candles"]], d.get("g"),
+                               inf, costs, stop_pct, exit_after_s, curve_time_stop_s, with_exit=True)
+            rows.append((t.ts, r and r.get("exit_ts"), r and r["ret"]))
+        return rows
+
+    base, mine = run(ShadowVariant()), run(rules)
+    day = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%b %d")  # noqa: E731
+    out = [f"BOOST backtest on our own shadow data: {len(todo)} triggers, {day(todo[0].ts)} to {day(todo[-1].ts)}",
+           f"  {'':22}{'trades':>7}{'avg':>8}{'win':>6}{'sum':>9}   with the switch (+{bar_pct:g}%, "
+           f"{window_h:g} h, {min_trades}+)"]
+    for name, rows in (("current rules", base), (label, mine)):
+        rets = [r for _, _, r in rows if r is not None]
+        on = switch_on(rows, window_h * 3600, min_trades, bar_pct)
+        sw = [r for (_, _, r), o in zip(rows, on) if o and r is not None]
+        line = f"  {name[:22]:22}{len(rets):7d}"
+        line += (f"{statistics.mean(rets):+7.1f}%{sum(x > 0 for x in rets) / len(rets):6.0%}{sum(rets):+8.0f}%"
+                 if rets else f"{'-':>8}{'-':>6}{'-':>9}")
+        line += (f"   {len(sw)} traded, avg {statistics.mean(sw):+.1f}%, sum {sum(sw):+.0f}%" if sw
+                 else "   the switch never turned on")
+        out.append(line)
+    diffs = [(m or 0.0) - (b or 0.0) for (_, _, b), (_, _, m) in zip(base, mine)]
+    if len(diffs) > 1:
+        noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5
+        verdict = ("better, beyond the noise" if statistics.mean(diffs) > noise else
+                   "worse, beyond the noise" if statistics.mean(diffs) < -noise else "within the noise")
+        out.append(f"  difference: {statistics.mean(diffs):+.1f} points a trigger (noise ±{noise:.1f}): {verdict}")
+    weeks: dict[str, list[tuple[float, float]]] = {}
+    for t, (_, _, b), (_, _, m) in zip(todo, base, mine):
+        wk = datetime.fromtimestamp(t.ts, tz=timezone.utc).strftime("%G week %V")
+        weeks.setdefault(wk, []).append((b or 0.0, m or 0.0))
+    if len(weeks) > 1:
+        out.append("  by week (avg a trigger, current -> yours): " + ", ".join(
+            f"{wk[-2:]}: {statistics.mean(b for b, _ in xs):+.0f}% -> {statistics.mean(m for _, m in xs):+.0f}% "
+            f"({len(xs)})" for wk, xs in sorted(weeks.items())))
+    out.append("  A rule that only wins on a few weeks, or by less than the noise, is luck: keep the current one.")
+    return out
 
 
 @dataclass
@@ -393,6 +462,14 @@ class ShadowBook:
             return False, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
         return True, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
 
+    def save_candles(self, t: ShadowTrade, candles: list[tuple], g: float | None) -> None:
+        """Keep a settled trade's candles (2 hours from the trigger) for `memebot backtest-boost`."""
+        if self.store is None:
+            return
+        keep = [[c[0]] + [float(f"{x:.6g}") for x in c[1:5]] for c in candles
+                if t.ts - 120 <= c[0] <= t.ts + CANDLE_KEEP_S]
+        self.store.candles_put(t.mint, t.ts, {"g": g, "candles": keep})
+
     def _pending_variants(self, t: ShadowTrade) -> list[str]:
         return [n for n in self.cfg.shadow_variants if n not in t.variants]
 
@@ -433,6 +510,8 @@ class ShadowBook:
                                    g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s)
                 if r is not None:
                     t.variants[name] = r
+            if t.closed and not self._pending_variants(t):
+                self.save_candles(t, candles, g)
         self._persist(touched)
         self.save(now)
         return closed
