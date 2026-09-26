@@ -244,6 +244,9 @@ class ShadowVariant(BaseModel):
     max_below_peak_pct: float | None = None   # only triggers within this % of the coin's high
     min_frac: float | None = None             # only triggers at or above this share of the graduation market cap
     skip_hours_utc: list[int] = Field(default_factory=list)  # no trades triggered in these UTC hours
+    # only triggers whose recorded features (see `memebot export-shadow`) are at least / at most these
+    feature_min: dict[str, float] = Field(default_factory=dict)
+    feature_max: dict[str, float] = Field(default_factory=dict)
 
 
 def _default_variants() -> dict[str, ShadowVariant]:
@@ -257,6 +260,8 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "15-min curve time stop": ShadowVariant(curve_time_stop_min=15),
         "confirm after 1 min": ShadowVariant(confirm_pct=97),
         "within 5% of the high": ShadowVariant(max_below_peak_pct=5),
+        # the one curve feature that pointed the same way in both halves of the history (208 trades, #81)
+        "buys 60%+ of 5-min trades": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}),
     }
 
 

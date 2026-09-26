@@ -1020,8 +1020,16 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
     else:
         def floats(s):
             return [float(x) for x in s.split(",")] if s else None
+        def bounds(items):
+            out = {}
+            for item in items or []:
+                key, _, val = item.partition("=")
+                out[key.strip()] = float(val)
+            return out
+
         split = floats(args.split_stop)
-        rules = ShadowVariant(stop_pct=args.stop, split_stop=tuple(split) if split else None,
+        rules = ShadowVariant(feature_min=bounds(args.min), feature_max=bounds(args.max),
+                              stop_pct=args.stop, split_stop=tuple(split) if split else None,
                               exit_after_s=args.exit_after, curve_time_stop_min=args.curve_stop_min,
                               take_pct=args.take, take_after_s=args.take_after, confirm_pct=args.confirm,
                               max_below_peak_pct=args.max_below_peak, min_frac=args.min_frac,
@@ -1250,6 +1258,9 @@ def main(argv: list[str] | None = None) -> int:
     bb.add_argument("--max-below-peak", type=float, help="only triggers within this %% of the coin's high")
     bb.add_argument("--min-frac", type=float, help="only triggers at this share of graduation or higher (e.g. 0.65)")
     bb.add_argument("--skip-hours", help="no trades triggered in these UTC hours, e.g. 0,1,2")
+    bb.add_argument("--min", action="append", metavar="FEATURE=VALUE",
+                    help="only triggers with this recorded feature at least VALUE (see export-shadow), repeatable")
+    bb.add_argument("--max", action="append", metavar="FEATURE=VALUE", help="...at most VALUE, repeatable")
     bb.add_argument("--bar", type=float, help="shadow switch bar, %% (default: strategies.boost.shadow_min_avg_pct)")
     bb.add_argument("--window", type=float, help="shadow switch window, hours")
     bb.add_argument("--min-trades", type=int, help="shadow switch minimum trades")

@@ -69,6 +69,7 @@ strategies:
     # shadow_variants:
     #   "stop -35%": {stop_pct: 35}
     #   "no trades 00-06 UTC": {skip_hours_utc: [0, 1, 2, 3, 4, 5]}
+    #   "top 10 hold under 30%": {feature_max: {holders_top10_pct: 30}}   # any column of export-shadow
     record_trigger_context: true  # save the 300 curve trades before each trigger, and (with a private RPC such as
                                   # Helius) the largest holders at that moment; replay every closed shadow trade
                                   # second by second. For checks and later studies: nothing trades on it

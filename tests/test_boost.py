@@ -969,6 +969,8 @@ async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rul
     assert main(["backtest-boost", "--db", str(db), "--variant", "nope"]) == 2
     assert main(["backtest-boost", "--db", str(db), "--confirm", "97", "--skip-hours", "1,2"]) == 0
     assert "your rules" in capsys.readouterr().out
+    assert main(["backtest-boost", "--db", str(db), "--max", "age_min=5", "--min", "replies=0"]) == 0
+    assert "  your rules                  0" in capsys.readouterr().out     # every trigger was 20 min old
 
 
 async def test_a_drop_since_a_price_hours_old_is_a_stop_not_a_crash_in_one_update():
@@ -999,3 +1001,17 @@ async def test_triggers_record_what_the_bot_saw_the_creator_do_before():
     await eng.boost_once()
     f = eng.shadow.trades[-1].features
     assert (f["creator_launches_seen"], f["creator_graduated_seen"], f["creator_rugged_seen"]) == (4, 1, 2)
+
+
+def test_variants_can_filter_on_recorded_trigger_features():
+    cs = candles([(1.0, 1.1, 0.95, 1.05)] * 3 + [(1.5, 1.6, 1.4, 1.5)] * 4)
+    v = ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}, feature_max={"holders_top10_pct": 30})
+    ok = {"tape_buy_count_share_5m": 0.7, "tape_n_trades": 300, "holders_top10_pct": 20}
+    assert replay(v, cs, NOW + 60, ok)["reason"] == "sold into BOOST"
+    assert replay(v, cs, NOW + 60, {**ok, "tape_buy_count_share_5m": 0.5})["reason"] == "filtered out"
+    assert replay(v, cs, NOW + 60, {**ok, "holders_top10_pct": 45})["reason"] == "filtered out"
+    # the tape comes a minute after the trigger: wait for it, then give up once its tries are spent
+    assert replay(v, cs, NOW + 60, {"holders_top10_pct": 20}) is None
+    assert replay(v, cs, NOW + 60, {"holders_top10_pct": 20, "tape_tries": 3}) == {"ret": None, "reason": "no data"}
+    assert replay(v, cs, NOW + 60, {"tape_buy_count_share_5m": 0.7, "tape_n_trades": 1}) == {"ret": None,
+                                                                                             "reason": "no data"}

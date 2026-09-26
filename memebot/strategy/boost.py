@@ -267,6 +267,15 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
         return {"ret": None, "reason": "filtered out"}
     if v.skip_hours_utc and datetime.fromtimestamp(ts, tz=timezone.utc).hour in v.skip_hours_utc:
         return {"ret": None, "reason": "filtered out"}
+    for key, bound, keep in ([(k, b, lambda x, b: x >= b) for k, b in v.feature_min.items()]
+                             + [(k, b, lambda x, b: x <= b) for k, b in v.feature_max.items()]):
+        x = features.get(key)
+        if x is None:
+            if key.startswith("tape_") and features.get("tape_tries", 0) < TAPE_TRIES and "tape_n_trades" not in features:
+                return None  # the curve tape arrives a minute after the trigger
+            return {"ret": None, "reason": "no data"}
+        if not keep(x, bound):
+            return {"ret": None, "reason": "filtered out"}
     entry_ts, entry_px = ts, price_sol
     if v.confirm_pct is not None:
         # buy at the close of the first full minute after the trigger, if the price held up

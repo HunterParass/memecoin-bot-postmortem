@@ -310,7 +310,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot find-insiders [--coins 40]` | Scores the wallets trading coins' first minutes: who buys first, whose coins graduate, and whose followers lose (never copy those). Prints copy candidates to paper-test |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
-| `memebot backtest-boost [--stop 40] [--exit-after 240] [--confirm 97] [--variant NAME] [--bar 5] [--fetch]` | Replays every BOOST trigger the bot recorded under other rules (stop, exit time, confirmation, filters, switch bar) and compares them with the current rules on the same triggers, with and without the shadow switch, week by week, with a noise band |
+| `memebot backtest-boost [--stop 40] [--exit-after 240] [--confirm 97] [--min tape_buyers_5m=100] [--variant NAME] [--bar 5] [--fetch]` | Replays every BOOST trigger the bot recorded under other rules (stop, exit time, confirmation, filters on any recorded feature, switch bar) and compares them with the current rules on the same triggers, with and without the shadow switch, week by week, with a noise band |
 | `memebot export-shadow [file.csv]` | Every BOOST shadow trade with what pump.fun showed at the trigger (age, replies, livestream, socials, creator), the curve's recent trades (`tape_*`: buyers, top-10 share, flippers, last-5-minute flow), the largest holders (`holders_*`, needs a private RPC), how it ended, and each rule variant's result |
 | `memebot fetch-history [--source new_pools --pages 3]` | Download real 1-minute candles from GeckoTerminal |
 | `memebot backtest [--dir data/history] [--rule momentum\|base\|migration\|flush]` | Replay real candles through an entry rule + the bot's exits, compared with random entries |
@@ -347,7 +347,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
 | `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |
-| `strategies.boost.shadow_variants` | 9 variants | Other BOOST rule sets (stops, exit timing, confirmation, filters) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
+| `strategies.boost.shadow_variants` | 10 variants | Other BOOST rule sets (stops, exit timing, confirmation, filters) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).

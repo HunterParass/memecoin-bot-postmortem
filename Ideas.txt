@@ -547,6 +547,12 @@ and graduation price curves (`memebot migration-curve`).
     tells how much of the budget is left and whether sellers are overwhelming it.
     Sell when the agent has spent most of it, or early if big sells swamp it,
     instead of at a fixed 180 s.
+    Sept 26: pump.fun's coin list now says per coin whether the buyback is
+    running (boost_mode IN_PROGRESS / COMPLETED). Watching 12 coins through it:
+    still IN_PROGRESS up to 290-356 s after graduation, COMPLETED first seen at
+    338-393 s, none done before 180 s. Selling at 180 s (or 240 s) is well inside
+    the buyback. Mayhem-mode coins (about 1 in 5 curves) get no buyback; they
+    fail the scanner's standard-curve check, so the bot never buys them.
     IMPORTANCE 6 | RISK LOW | COST ~free (metered trades, held coins only) | EFFORT M | MY CALL: BUILD LATER
 
 79. On-chain trigger scanner instead of polling pump.fun   [NOT NEEDED]
@@ -564,12 +570,21 @@ and graduation price curves (`memebot migration-curve`).
     trades, i.e. 1-3 weeks of running.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD WHEN THE DATA IS THERE
 
-81. Wallet-level features at the trigger   [IN PROGRESS]
+81. Wallet-level features at the trigger   [READ: NOTHING RELIABLE YET]
     research/boost_features_study.py: top holders, launch bundles, creator selling,
     flippers, buyer count and recent flow on the curve at the moment of the buy,
     for ~2,000 historical triggers. Chart features alone predicted nothing; this is
     the richer data. pump.fun throttles the download, so it runs overnight.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: READ THE RESULTS FIRST
+    Sept 26 results (only 208 of 1,959 triggers downloaded; the cloud IP is
+    throttled): no model ranked the other half consistently. One feature pointed
+    the same way in both halves: the share of the last 5 minutes' trades that
+    were buys. Above ~0.63, 44% / 42% ended in a BOOST sale (+15% / +30% a
+    trade); below ~0.57, 18% / 24%. About 40 trades a bucket, so maybe noise.
+    Now forward-tested for free: the bot records it at every trigger (#137) and
+    the shadow variant "buys 60%+ of 5-min trades" filters on it (#152).
+    Shadow variants and `backtest-boost --min/--max` can filter on any recorded
+    feature.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: RETEST AT 500 SHADOW TRADES
 
 82. BOOST on USDC-paired coins   [CHECKED: SKIP]
     Sept 26: only ~5% of recent graduations were USDC-paired (2 of 42).
