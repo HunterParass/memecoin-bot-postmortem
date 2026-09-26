@@ -161,6 +161,11 @@ By half-month (60%, −30%, +3 min): late July −4.1%, early Aug −4.5%, late 
 early in the evening and losing late at night. The call-channel selection wasn't what made it work.
 Details in [POSTMORTEM.md](POSTMORTEM.md).
 
+**Realistic stop fills (Sept 26, night):** all of the above filled stops at the stop price. Coins often
+crash through it within a second; with fills matched to second-by-second replays the history is
+**−6.0% a trade** (Aug 21 – Sep 25: +0.4%; with the switch −2.1%) and the forward test −4.8%. See
+POSTMORTEM.md, "Realistic stop fills".
+
 What changed in the bot: this trade is now its own strategy, `strategies.boost` (on by default, paper
 mode). It records every trigger as a shadow trade and only buys while those shadow trades were
 profitable over the last 24 hours. The full breakdown (who graduates, what the stop does, the switch)

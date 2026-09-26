@@ -227,6 +227,42 @@ look-ahead) would have turned on at 19:44 and traded 34 of the 55: **+14.9% a tr
 shrinking as the night went on (+23% on 31, +16% on 50, +12% on 55), and moody by the hour, which is
 what the switch is for. Combined with the bot's own 22: about +6% a trade on 77.
 
+## Realistic stop fills: most of the BOOST edge was a candle artifact (Sept 26, night)
+
+Every BOOST number above came from 1-minute candles, and the candle replays filled a stop at the stop
+price. Replaying the forward test's trades trade by trade (pump.fun's trade history, our reaction 2 s
+after the price goes through the stop, filling at the median price of the trades within a second)
+showed coins often crash straight through the stop: one wallet dumps its bag and the price is 50–95%
+lower a second later. On 21 forward trades: **−4.8% a trade second by second, +9.5% on candles.**
+The 15 stops filled at −50% on average, not −37%.
+
+A candle rule that matches those fills: the stop fills halfway between the stop price and the candle's
+low (−52% on the same 15 stops). Replaying the whole Jul–Sep history (2,015 trades) with it:
+
+| | stop fills at the stop price | realistic stop fills |
+|---|---|---|
+| all | +1.7% | **−6.0%** |
+| Jul 21 – Aug 21 | −5.2% | −12.3% |
+| Aug 21 – Sep 25 | +8.7% | **+0.4%** |
+| with the shadow switch (+5%, 24 h, 20 trades) | +7.3% | **−2.1%** |
+
+With realistic fills nothing tested is positive in both halves: entry at 50–90% of the graduation price,
+stops from −15% to −40% or none, giving up after 5–20 minutes on the curve, selling 60–240 s after
+graduation, only coins near their high. The best late-period results (+2% to +4%) come with −5% to
+−13% in the earlier month. The calibration rests on 15 stops and was 2 points harsher than the real
+fills on them, so the truth may be a little better than the table, but not +9%.
+
+**What changed in the bot:** the candle replay (shadow book, switch, variants, `backtest-boost`) now
+fills stops halfway to the candle's low (`STOP_FILL` in memebot/strategy/boost.py), and closed shadow
+trades from the last 14 days are re-scored automatically. The second-by-second replay (#136) keeps
+checking the rule on our own trades. Expect the shadow switch to stay off most of the time: that is the
+switch telling the truth.
+
+**What it means:** as specified, BOOST has no reliable edge after realistic fills, like every other
+strategy tested. The remaining hope is selection: not buying the coins that get dumped on. That needs
+the holder data at the trigger (who holds the supply, whether the creator still holds a bag; recorded
+with a private RPC, #107/#108) and a few weeks of shadow trades to test it on.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

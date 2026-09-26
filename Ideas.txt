@@ -514,6 +514,8 @@ and graduation price curves (`memebot migration-curve`).
     +11.9% a trade near the high; the switch would have traded 34 of 55 at
     +14.9%. The bot's own shadow book: -10.2% on 22 in the losing late hours.
     About +6% a trade on 77 so far. Still paper.
+    Sept 26 night: with realistic stop fills (#171) the history is -6% a trade
+    and the forward test -4.8% second by second. No reliable edge as built.
     IMPORTANCE 9 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER 2 WEEKS FIRST
 
 75. BOOST fine-tuning   [DONE]
@@ -1172,10 +1174,35 @@ and graduation price curves (`memebot migration-curve`).
     Space buys at least 60 s apart.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
+171. Realistic stop fills in every candle replay   [BUILT]
+    Sept 26: second-by-second replays of the forward test showed coins often
+    crash through a -30% stop within a second (one wallet dumps its bag): the
+    15 stops filled at -50% on average, where candles said -37%. The candle
+    replay now fills a stop halfway between the stop price and the candle's low
+    (matched those fills: -52%). Rerun on the Jul-Sep history: -6.0% a trade
+    instead of +1.7%; Aug-Sep +0.4% instead of +8.7%; with the switch -2.1%
+    instead of +7.3%. No entry level, stop, time stop or exit time tested is
+    positive in both halves. Closed shadow trades are re-scored automatically.
+    IMPORTANCE 10 | RISK - | COST free | EFFORT done | MY CALL: BUILT (IT HURTS)
+
+172. Skip the coins that get dumped on   [NEW]
+    The BOOST losses are mostly crash-through stops: someone holding a big bag
+    sells it in one go. At the trigger, the holder data (#107/#108) says who
+    holds the supply: a creator still holding 5%+, or 10 wallets holding most
+    of it, is a bag waiting for buyers. Needs a private RPC (Helius has a free
+    plan: set HELIUS_API_KEY in .env); the bot then records holders_* at every
+    trigger. Test on 2-3 weeks of shadow trades, with the second-by-second
+    results as the target.
+    IMPORTANCE 9 | RISK LOW | COST free | EFFORT S (data) + M (test) | MY CALL: DO IT NOW (THE KEY)
+
 ================================================================================
  MY TOP LIST (updated Sept 26)
-   Where we are: BOOST is the only strategy on (paper, shadow switch at +5%). First
-   unbiased forward numbers: about +6% a trade on 72 trades. Promising, not proof.
+   Where we are (Sept 26, night): BOOST is the only strategy on (paper, shadow switch
+   at +5%). Replaying trades second by second showed coins crash through the stop:
+   stops fill near -50%, not -37%. With realistic fills the history is -6% a trade
+   (+0.4% in its best month) and the forward test -4.8% on 21 trades. BOOST as built
+   has no reliable edge; the bot's replays now fill stops realistically (#171).
+   The one hope left is selection: skip the coins that get dumped on (#172).
    Built Sept 26: 123, 142, 143, 144, 145, 152 (9 rule variants side by side in the
      shadow book: answers 104, 117, 119, 120, 124 on our own data in 2-3 weeks),
      137 (curve trades and holders saved at every trigger: data for 80/81/83/107/108),
@@ -1185,7 +1212,8 @@ and graduation price curves (`memebot migration-curve`).
      variant table and the tick-vs-candle gap before changing any rule.
    Tested on the history Sept 26: 102, 110, 116, 118, 125, 163-166, 170: none beat the
      current rules. Still to test: 103, 127 (need launch times / hourly SOL).
-   After 2-3 weeks of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),
+   Next: #172 (needs a free Helius key for the holder data), then after 2-3 weeks
+     of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),
      92/115 (hours), 96, 112, 113.
    Before any real money: 95 (VPS), 86, 87, 131-134 (cheaper, faster, safer execution).
    Trashed: 7, 8, 9, 62, 65, 67, 70, 97, 98, 99, and every exit tweak in 66/77.

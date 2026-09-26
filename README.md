@@ -62,8 +62,14 @@ triggers are also replayed under other rule sets (a tighter or wider stop, selli
 a one-minute confirmation, ...), so after a few weeks the report shows which small change would have
 done better on our own data. Each closed shadow trade is also replayed second by second on pump.fun's
 trade history, with a 2-second reaction time; the report shows how far that is from the 1-minute
-candle replay the switch uses (on the first live checks, stops filled about 4 points worse than the
-candles said).
+candle replay the switch uses.
+
+**Sept 26: the BOOST edge didn't survive realistic fills.** Replayed second by second, coins often crash
+through the stop within a second (someone dumps a bag), so stops filled near −50%, not −37%. With that
+built into the replays the history is about −6% a trade and has no reliable edge. The bot's replays
+now fill stops realistically, so the shadow switch keeps BOOST off unless it really works. Stay in
+paper mode. The next test is whether the holders at the trigger predict the dumps (Ideas #172; it
+needs a free Helius API key in `.env` as `HELIUS_API_KEY`).
 
 ### Protections that are always on
 - **Safety filters** cannot be overridden by a high score.

@@ -79,7 +79,9 @@ def test_simulate_stops_out_and_fills_gaps_at_the_open():
     t, ret, why = simulate(NOW, 1.0, cs, None, NOW + 3600, COSTS)
     assert why == "stop" and ret == pytest.approx(-50.0)       # gapped from 0.8 to 0.5: filled at 0.5
     cs = candles([(1.0, 1.0, 0.65, 0.7)])
-    assert simulate(NOW, 1.0, cs, None, NOW + 3600, COSTS)[1] == pytest.approx(-30.0)
+    # through the stop inside the minute: halfway from the stop (0.70) to the low (0.65)
+    assert simulate(NOW, 1.0, cs, None, NOW + 3600, COSTS)[1] == pytest.approx(-32.5)
+    assert simulate(NOW, 1.0, cs, None, NOW + 3600, COSTS, stop_fill=0.0)[1] == pytest.approx(-30.0)
 
 
 def test_simulate_waits_while_the_trade_is_open_and_times_out_after_6_hours():
@@ -606,12 +608,12 @@ def test_rule_variants_replay_stops_splits_confirmation_and_filters():
     dip = candles([(1.0, 1.0, 0.78, 0.8), (0.8, 0.9, 0.66, 0.7), (0.7, 1.6, 0.7, 1.5), (1.5, 1.6, 1.4, 1.5),
                    (1.5, 1.6, 1.4, 1.5), (1.5, 1.6, 1.4, 1.5), (1.5, 1.6, 1.4, 1.5)])
     g = NOW + 150
-    assert replay(ShadowVariant(), dip, g) == {"ret": pytest.approx(-30.0), "reason": "stop"}
+    assert replay(ShadowVariant(), dip, g) == {"ret": pytest.approx(-32.0), "reason": "stop"}
     assert replay(ShadowVariant(stop_pct=40), dip, g) == {"ret": pytest.approx(50.0), "reason": "sold into BOOST"}
     # half stopped at -20%, half rode the dip into the BOOST sale; the extra sell's fee is charged
     costs = SideCosts(0.0, 0.0, 0.0, 0.0, extra_sell_pct=0.5)
     split = replay(ShadowVariant(split_stop=(20, 35)), dip, g, costs=costs)
-    assert split["ret"] == pytest.approx((-20 + 50) / 2 - 0.5) and split["reason"] == "stop / sold into BOOST"
+    assert split["ret"] == pytest.approx((-21 + 50) / 2 - 0.5) and split["reason"] == "stop / sold into BOOST"
     # confirmation: enter at the close of the first minute if it held 97% of the trigger price
     held = candles([(1.0, 1.1, 0.95, 1.05), (1.05, 1.1, 1.0, 1.1), (1.1, 1.3, 1.1, 1.2), (1.2, 1.3, 1.1, 1.2),
                     (1.2, 1.3, 1.1, 1.2), (1.2, 1.3, 1.1, 1.26)])
@@ -621,7 +623,7 @@ def test_rule_variants_replay_stops_splits_confirmation_and_filters():
     assert replay(ShadowVariant(confirm_pct=97), held, NOW + 70)["reason"] == "graduated before the confirmation"
     # filters skip the trade (ret None), they don't lose on it
     assert replay(ShadowVariant(max_below_peak_pct=5), dip, g, {"below_peak_pct": 8.0})["ret"] is None
-    assert replay(ShadowVariant(max_below_peak_pct=5), dip, g, {"below_peak_pct": 2.0})["ret"] == pytest.approx(-30)
+    assert replay(ShadowVariant(max_below_peak_pct=5), dip, g, {"below_peak_pct": 2.0})["ret"] == pytest.approx(-32)
     assert replay(ShadowVariant(min_frac=0.65), dip, g)["ret"] is None
     hour = __import__("datetime").datetime.fromtimestamp(NOW, tz=__import__("datetime").timezone.utc).hour
     assert replay(ShadowVariant(skip_hours_utc=[hour]), dip, g)["ret"] is None
@@ -826,11 +828,11 @@ def test_tick_replay_fills_orders_at_the_price_after_our_reaction_time():
     # buy 2 s after the trigger (1.02), sell 2 s after graduation + 180 s (1.9)
     t, ret, why = simulate_ticks(NOW, ticks, g, NOW + 400, COSTS)
     assert why == "sold into BOOST" and t == NOW + 282 and ret == pytest.approx((1.9 / 1.02 - 1) * 100)
-    # a crash inside one minute: candles would fill the stop at -30%, the ticks say about -60%
+    # a crash inside one minute: candles fill the stop halfway to the low (-45%), the ticks say -60%
     crash = [(NOW - 5, 1.0), (NOW + 30, 0.95), (NOW + 31, 0.5), (NOW + 32, 0.4), (NOW + 34, 0.4), (NOW + 40, 0.45)]
     t, ret, why = simulate_ticks(NOW, crash, None, NOW + 400, COSTS)
     assert why == "stop" and t == NOW + 34 and ret == pytest.approx(-60.0)
-    assert simulate(NOW, 1.0, candles([(1.0, 1.0, 0.4, 0.45)]), None, NOW + 3600, COSTS)[1] == pytest.approx(-30.0)
+    assert simulate(NOW, 1.0, candles([(1.0, 1.0, 0.4, 0.45)]), None, NOW + 3600, COSTS)[1] == pytest.approx(-45.0)
     # one wick through the stop, bought straight back: no stop
     wick = [(NOW - 5, 1.0), (NOW + 30, 1.0), (NOW + 30.2, 0.6), (NOW + 30.4, 1.0), (NOW + 60, 1.2)]
     assert simulate_ticks(NOW, wick, g, NOW + 400, COSTS)[2] == "sold into BOOST"
@@ -1035,3 +1037,22 @@ async def test_closed_trades_waiting_only_for_their_tape_are_not_looked_up_again
     st.features.update(tape_n_trades=100, tape_buy_count_share_5m=0.5)
     await book.resolve_once(NOW + 500)
     assert api.calls == 2 and st.variants["tape"]["reason"] == "filtered out"
+
+
+async def test_shadow_trades_scored_under_older_replay_rules_are_rescored():
+    from memebot.strategy.boost import FILL_MODEL
+
+    cfg = Config().strategies.boost
+    cfg.shadow_variants = {"stop -40%": ShadowVariant(stop_pct=40)}
+    t = trig()
+    p0 = t.price_sol
+    api = FakeSwapApi(grad=None, rows=[(NOW + 60, p0, p0, p0 * 0.5, p0 * 0.5)] + [(NOW + 60 * i, p0 * 0.5, p0 * 0.5,
+                                                                                       p0 * 0.5, p0 * 0.5)
+                                                                                      for i in range(2, 40)])
+    book = ShadowBook(cfg, Store(":memory:"), api, CostModel(Config().execution))
+    st = book.record(t, traded=False)
+    st.exit_ts, st.ret_pct, st.reason, st.variants = NOW + 60, -36.8, "stop", {"stop -40%": {"ret": -46.0, "reason": "stop"}}
+    assert st.fill_model == 0
+    assert await book.resolve_once(NOW + 3000) == 0          # not a new close...
+    assert st.fill_model == FILL_MODEL and st.ret_pct < -45   # ...but re-scored: the dip went to -50%, not -30%
+    assert st.variants["stop -40%"]["ret"] < -46

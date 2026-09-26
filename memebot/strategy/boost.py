@@ -35,6 +35,12 @@ from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
 log = logging.getLogger(__name__)
 
 HOLD_S = 6 * 3600.0
+# A stop on a 1-minute candle fills this far from the stop toward the candle's low. Coins often crash
+# through a stop within a second or two (one wallet dumps its bag); filling at the stop price made every
+# candle replay about 8 points a trade too rosy. On 15 forward-test stops replayed trade by trade, real
+# fills averaged -50%; filling at the stop said -37%, halfway to the low -52% (research/POSTMORTEM.md).
+STOP_FILL = 0.5
+FILL_MODEL = 1   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
 SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
@@ -160,12 +166,13 @@ class SideCosts:
 def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduated_at: float | None,
              now: float, costs: SideCosts, stop_pct: float = 30.0, exit_after_s: float = 180.0,
              hold_s: float = HOLD_S, curve_time_stop_s: float | None = None, take_pct: float | None = None,
-             take_after_s: float = 120.0) -> tuple[float, float, str] | None:
+             take_after_s: float = 120.0, stop_fill: float = STOP_FILL) -> tuple[float, float, str] | None:
     """Replay one BOOST trade on 1-minute (t, open, high, low, close) candles, as the research did.
     Checks start with the first candle after the entry minute. Returns (exit time, net return %,
     reason), or None while the trade is still open. `take_pct`: sell early, from `take_after_s` after
     graduation, once the price is up that much (a candle that reaches both the stop and the target
-    counts as the stop)."""
+    counts as the stop). A stop fills `stop_fill` of the way from the stop price to the candle's low
+    (0 = at the stop, 1 = at the low), or at the open if the candle opened below the stop."""
     stop = entry_price * (1 - stop_pct / 100)
     take = entry_price * (1 + take_pct / 100) if take_pct is not None else None
     exit_px = exit_t = None
@@ -179,7 +186,7 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
             exit_px, exit_t, reason = o, t, "sold into BOOST"
             break
         if lo <= stop:
-            exit_px, exit_t, reason = min(o, stop), t, "stop"  # a gap below the stop fills at the open
+            exit_px, exit_t, reason = min(o, stop - stop_fill * (stop - lo)), t, "stop"
             amm = graduated_at is not None and t >= graduated_at
             break
         if take is not None and graduated_at is not None and t >= graduated_at + take_after_s and hi >= take:
@@ -385,6 +392,7 @@ class ShadowTrade:
     graduated_at: float | None = None
     features: dict = field(default_factory=dict)
     variants: dict = field(default_factory=dict)  # rule-set name -> {"ret": %, or None for no trade, "reason"}
+    fill_model: int = 0                 # the replay rules that scored it (FILL_MODEL)
     tick_ret_pct: float | None = None   # the same trade replayed on every trade's price (#136)
     tick_reason: str | None = None
     path_tries: int = 0
@@ -493,7 +501,10 @@ class ShadowBook:
         return "tape_n_trades" not in t.features and t.features.get("tape_tries", 0) < TAPE_TRIES
 
     def _settleable(self, t: ShadowTrade) -> bool:
-        """A closed trade has variants to settle now (not only ones waiting for its curve tape)."""
+        """A closed trade has work to do now: re-scoring under new replay rules, or variants to settle
+        (not only ones waiting for its curve tape)."""
+        if t.fill_model < FILL_MODEL:
+            return True
         pending = self._pending_variants(t)
         if not pending or not self._tape_pending(t):
             return bool(pending)
@@ -529,13 +540,17 @@ class ShadowBook:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
             self.last_resolved_at = now
-            if not t.closed:
+            if not t.closed or t.fill_model < FILL_MODEL:
+                was_closed = t.closed
                 res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s,
                                curve_time_stop_s=self.curve_time_stop_s)
                 if res is not None:
+                    if was_closed:
+                        t.variants = {}  # scored under older rules: settle them again too
                     t.exit_ts, t.ret_pct, t.reason = res
                     t.graduated_at = g
-                    closed += 1
+                    t.fill_model = FILL_MODEL
+                    closed += not was_closed
             for name in self._pending_variants(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
                                    g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s)

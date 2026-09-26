@@ -712,7 +712,8 @@ STALE_SETTINGS = (
     (("strategies", "momentum", "enabled"), lambda v: v is True,
      "momentum did no better than random entries on real data; the default is off"),
     (("strategies", "boost", "enabled"), lambda v: v is False,
-     "BOOST is the one strategy with a measured edge so far (paper only)"),
+     "BOOST is the one strategy still being paper-tested; its shadow switch keeps it from trading "
+     "while its shadow trades lose"),
     (("strategies", "boost", "shadow_gate"), lambda v: v is False,
      "without the shadow switch, BOOST keeps trading through its losing stretches"),
     (("strategies", "boost", "shadow_min_avg_pct"), lambda v: isinstance(v, (int, float)) and v < 5,
