@@ -170,6 +170,23 @@ graduated. Of 31 trades closed: 10 sold into BOOST and 21 were stopped, for an a
 26% winners). Coins near their high (29 closed) averaged +27%. That's the right direction, but it is one
 evening of about 12 triggers an hour, in the same hot stretch the history liked. The full test runs overnight.
 
+## How strict the shadow switch should be (Sept 26)
+
+Replaying the Jul–Sep trades (2 slots, 0.8 SOL, 5% a trade): trade only while the shadow trades that
+closed in the last 12, 24 or 48 hours averaged above a threshold.
+
+| last 24 h above | trades | avg a trade | worst drawdown | Jul–Aug avg | Sep avg |
+|---|---|---|---|---|---|
+| 0% (old default) | 922 | +5.1% | 78% | −6.5% | +11.5% |
+| +2.5% | 831 | +6.5% | 70% | −4.9% | +11.8% |
+| **+5% (new default)** | 731 | **+7.2%** | **50%** | −4.0% | +11.6% |
+| +7.5% | 631 | +7.4% | 50% | −3.6% | +11.3% |
+| +10% | 538 | +4.7% | 62% | −5.5% | +8.2% |
+
+The 12 h and 48 h windows show the same pattern: a margin of +2.5% to +7.5% beats 0%. The bad
+month still loses under every setting. The switch limits the damage; it can't avoid it. Scaling the
+size to the recent edge instead of on/off helped less (worst drawdown 62–66%).
+
 ## BOOST and the bot's risk rules
 
 The bot's risk rules were written for strategies that win more often than they lose. BOOST wins ~30%

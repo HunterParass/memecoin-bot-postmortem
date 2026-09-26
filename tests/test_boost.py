@@ -144,7 +144,8 @@ def test_gate_warms_up_then_follows_the_recent_shadow_average():
     ok, why = closed_book([10.0] * 5).gate(NOW)
     assert not ok and "warming up" in why
     assert closed_book([10.0] * 12 + [-20.0] * 8).gate(NOW)[0] is False   # (120 - 160) / 20 = -2%: off
-    assert closed_book([30.0] * 10 + [-20.0] * 10).gate(NOW)[0] is True    # +5%: on
+    assert closed_book([30.0] * 10 + [-20.0] * 10).gate(NOW)[0] is False   # +5%: not above the +5% bar
+    assert closed_book([40.0] * 10 + [-20.0] * 10).gate(NOW)[0] is True    # +10%: on
     book = closed_book([30.0] * 20)
     for st in book.trades:
         st.exit_ts = NOW - 25 * 3600                                       # all older than the 24 h window
@@ -198,7 +199,7 @@ def boost_engine(gate_rets):
 
 
 async def test_engine_buys_boost_triggers_only_while_the_gate_is_on():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     assert await eng.boost_once() == 1
     [p] = eng.portfolio.open_positions()
     assert p.strategy == "boost" and p.stage == Stage.CURVE
@@ -227,7 +228,7 @@ class FakeCurves:
 
 
 async def test_on_chain_curve_price_and_graduation_for_held_curve_positions():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     await eng.boost_once()
     [p] = eng.portfolio.open_positions()
     eng.sol_price = 150.0
@@ -274,7 +275,7 @@ def test_scanner_does_not_rejudge_coins_after_a_restart():
 
 
 async def test_boost_buys_at_the_live_curve_price_and_skips_coins_that_already_graduated():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     live = 0.66 * GRAD / 1e9
 
     class Curves(FakeCurves):
@@ -285,7 +286,7 @@ async def test_boost_buys_at_the_live_curve_price_and_skips_coins_that_already_g
 
     eng.pool_prices = Curves(complete=True)
     assert await eng.boost_once() == 0 and not eng.portfolio.open_positions()
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     eng.pool_prices = Curves(complete=False)
     assert await eng.boost_once() == 1
     [p] = eng.portfolio.open_positions()
@@ -295,7 +296,7 @@ async def test_boost_buys_at_the_live_curve_price_and_skips_coins_that_already_g
 async def test_indexer_prices_dont_drive_fresh_curve_positions_or_fake_crashes():
     from memebot.models import MarketSnapshot
 
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     await eng.boost_once()
     [p] = eng.portfolio.open_positions()
     eng.pool_prices = FakeCurves(complete=False)
@@ -320,7 +321,7 @@ async def test_indexer_prices_dont_drive_fresh_curve_positions_or_fake_crashes()
 
 
 async def test_scanner_backs_off_and_warns_when_pump_fun_refuses_it():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
 
     class Refusing:
         calls = 0
@@ -343,7 +344,7 @@ async def test_scanner_backs_off_and_warns_when_pump_fun_refuses_it():
 
 
 async def test_boost_buys_pay_the_lower_priority_fee():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     await eng.boost_once()
     [row] = eng.store.query("SELECT fees_sol, sol_amount FROM trades WHERE side='buy'")
     cfg = Config()
@@ -389,7 +390,7 @@ def test_shadow_trades_keep_trigger_features_and_export_to_csv(tmp_path):
 
 
 async def test_boost_losing_streaks_dont_pause_it_or_trigger_the_cooldown():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     eng.cfg.risk.strategy_review_trades = 3
     for i in range(6):
         p = Position(mint=f"L{i}", symbol="L", strategy="boost", stage=Stage.CURVE, opened_at=NOW, entry_price_usd=1.0,
@@ -408,7 +409,7 @@ async def test_boost_losing_streaks_dont_pause_it_or_trigger_the_cooldown():
 async def test_a_kill_switch_reset_reaches_a_running_bot():
     import time as _time
 
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     eng.restore_state()
     eng.risk.state.kill_switch, eng.risk.state.kill_reason = True, "drawdown 31% from peak"
     eng.risk.state.halted_until_day = "2099-01-01"
@@ -493,11 +494,11 @@ def test_live_readiness_needs_enough_shadow_trades_days_and_profit():
 
 
 async def test_live_mode_boost_waits_for_readiness_but_paper_does_not():
-    eng = boost_engine([5.0] * 20)
+    eng = boost_engine([10.0] * 20)
     eng.executor.simulated = False                      # pretend live: the readiness gate applies
     assert await eng.boost_once() == 0
     assert "not ready for real money" in eng.store.query("SELECT message FROM events WHERE kind='boost_trigger'")[-1]["message"]
-    eng = boost_engine([5.0] * 20)                      # paper: shadow switch only
+    eng = boost_engine([10.0] * 20)                      # paper: shadow switch only
     assert await eng.boost_once() == 1
 
 
