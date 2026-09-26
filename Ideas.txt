@@ -709,16 +709,403 @@ and graduation price curves (`memebot migration-curve`).
     first buyers. Paper-test any candidate for weeks before trusting it.
     IMPORTANCE 5 | RISK HIGH | COST metered PumpPortal account trades | EFFORT done | MY CALL: PAPER ONLY
 
+--------------------------------------------------------------------------------
+ L. ROUND 5 (Sept 26): SMALL AND MEDIUM IDEAS AFTER THE FIRST FORWARD TESTS
+    Grouped: BOOST entries, BOOST exits, sizing and risk, execution, data and
+    research tooling, safety and operations, learning, new hypotheses, other
+    strategies. "TEST" = cheap to check on the history or the shadow book first.
+--------------------------------------------------------------------------------
+
+ -- BOOST entries (which triggers to buy) --
+
+102. Skip same-name twins   [NEW]
+    Two coins with the same ticker triggering within minutes (two KINTAROs at
+    21:40, both lost) are a copycat fight. Buy neither, or only the older one.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+103. Skip coins that reached 60% within a minute of launch   [NEW]
+    A launch that goes from 7% to 67% in one candle is usually a bundle that
+    dumps (TRADE, -50% in the first paper run). Require some minimum age.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+104. Confirmation before buying   [NEW]
+    Wait 15-30 s after the first reading at 60% and buy only if the coin is still
+    at 58%+. Filters one-trade spikes (Minto touched 61% and fell back within the
+    minute). Costs a little entry price on the real ones.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (SHADOW VARIANT, #152)
+
+105. Graduation speed at the trigger   [NEW]
+    SOL added to the curve in the last 2 minutes (from on-chain curve reads).
+    Coins racing toward graduation vs coins that crawled up and stalled.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: RECORD IT, THEN TEST
+
+106. Skip "hill campers"   [NEW]
+    Coins that have hovered between 50% and 65% for 10+ minutes (MAXWELL, CYBER
+    in the capture test) rarely finish. Needs the scanner to remember sightings.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON SHADOW DATA
+
+107. Dev still holding a big bag   [NEW]
+    At the trigger, read the largest holders (one RPC call). If the creator
+    still holds 5%+ of the supply, the graduation is their exit. Skip.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORD IT, THEN TEST
+
+108. Top-10 holder concentration at the trigger   [NEW]
+    Same RPC call as #107: skip curves where 10 wallets hold most of what was
+    bought (a cluster waiting for the BOOST to sell into).
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORD IT, THEN TEST
+
+109. Creator history for BOOST triggers   [NEW]
+    The migration strategy already rejects serial launchers (pump.fun history).
+    BOOST doesn't look. The creator is recorded with each shadow trade, so it
+    can be tested before switching it on.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON SHADOW DATA
+
+110. Copycat of a recent winner   [NEW]
+    After a coin graduates and runs, clones with the same name launch for an
+    hour. Skip triggers whose ticker matches a coin that graduated in the last
+    60 minutes.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+111. pump.fun front page ("king of the hill")   [NEW]
+    Coins featured on pump.fun's front page get the most eyes. Record whether
+    a trigger was featured and test if featured coins graduate more often.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: RECORD IT
+
+112. Livestreaming creators   [NEW]
+    The shadow book already records `live`. A creator streaming the launch is
+    a real person pushing it; test whether those graduate more.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: CHECK IN 2 WEEKS
+
+113. No socials at all   [NEW]
+    Coins with no X/Telegram/website link. Recorded already; test on shadow data.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT done | MY CALL: CHECK IN 2 WEEKS
+
+114. Fresh-wallet creator   [NEW]
+    A creator wallet funded minutes before the launch from an exchange is
+    common for throwaway launches. One RPC call; record and test.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT M | MY CALL: MAYBE
+
+115. Curve-level cap by time of day   [NEW]
+    If the hour-of-day pattern (#92) holds, trade fewer triggers (or none) in the
+    worst hours instead of an all-or-nothing switch.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: ONLY IF #92 HOLDS
+
+ -- BOOST exits and stops (small changes) --
+
+116. Exit at once when the coin dumps right after graduating   [NEW]
+    RAW, Ranger and Commotitties graduated and were below our entry 3 minutes
+    later. If the first minute after graduation is down 25%+ from the
+    graduation price, sell then instead of waiting for 180 s.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+117. Take a huge pop early   [NEW]
+    If the price is already +100% by 120-150 s after graduation, sell then
+    rather than at 180 s. (Capping gains at +50% hurt; this only locks rare
+    spikes that often fade.)
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (SHADOW VARIANT, #152)
+
+118. Tighter stop close to graduation   [NEW]
+    Once the curve is 90%+ full, a 20% drop usually means the push failed.
+    Tighten the stop from -30% to -20% of entry at that point.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+119. Stop at -25% instead of -30%   [NEW]
+    The small version of the stop question. -20/-30/-40 were within noise on the
+    history; the bot's shadow book can run all three side by side (#152).
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+
+120. Split stop: half at -20%, the rest at -35%   [NEW]
+    Less whipsaw on coins that dip and then graduate (3 of 22 did).
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+
+121. Sell if the creator dumps on the curve   [NEW]
+    exit_on_creator_sell is off for BOOST. With the creator known at the
+    trigger, a big creator sell while we hold is a strong failure sign. Needs
+    the coin's trades (metered PumpPortal or swap-api polling).
+    IMPORTANCE 5 | RISK LOW | COST small | EFFORT M | MY CALL: TEST WITH TRADE DATA
+
+122. Faster "curve crash" exit   [NEW]
+    The one-update crash emergency is 45%. For curve positions read every 2 s,
+    a 20% drop in one read is already a whale dumping. Sell then.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (PAPER LOGS)
+
+123. Retry the BOOST sell every 10 s   [NEW]
+    Today a failed sell at 180 s gets one more try at 300 s. Retry every 10 s
+    until 270 s instead, so a dropped transaction doesn't miss the window.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT (LIVE SAFETY)
+
+124. Shorter curve time stop (10-15 min)   [NEW]
+    99% of trades resolve within 30 minutes; most within 8. A 15-minute limit
+    frees slots sooner at almost no cost. Shadow variant first.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+
+ -- Sizing and risk --
+
+125. Three BOOST slots when the switch is strongly positive   [NEW]
+    Two slots skipped Vox (+24%) in the first paper run. Allow a third slot
+    only while the 24 h shadow average is above, say, +15%.
+    IMPORTANCE 4 | RISK MED | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+126. Hourly cap on BOOST buys   [NEW]
+    At most N buys an hour, so one bad hour (a copycat wave, a market dip)
+    can't take several stops at once.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+127. Pause BOOST during a SOL crash   [NEW]
+    If SOL falls 5%+ in an hour, memecoins dump with it. Stand aside until it
+    settles. (Day-level SOL trend didn't predict anything; hourly shocks weren't
+    tested.)
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+128. Per-creator cooldown   [NEW]
+    After a loss on a creator's coin, skip that creator's coins for 24 h.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+129. Smaller size for late sightings   [NEW]
+    A coin first seen at 70%+ has less room to graduation and the same -30%
+    stop. Half size there. Only if the shadow data shows late sightings are
+    worse (the cloud data said no).
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
+
+130. BOOST loss cap per day   [NEW]
+    Separate from the global daily limit: stop BOOST for the day after it loses
+    X% of equity, let other strategies continue.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+ -- Execution (cheaper, faster, safer) --
+
+131. Tighter buy slippage for BOOST   [NEW]
+    Curve buys allow 15% slippage. BOOST isn't a race: 8-10% would stop us
+    overpaying on a spike. A failed buy only costs a skipped trigger.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD (LIVE)
+
+132. Priority fee from live fee data   [NEW]
+    Ask the RPC for recent priority fees (getRecentPrioritizationFees) and pay
+    the median for buys, a high percentile for stops, instead of fixed numbers.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER (LIVE)
+
+133. Simulate every live transaction first   [NEW]
+    simulateTransaction before sending: a doomed trade is caught without
+    paying fees or waiting 45 s for a confirmation that never comes.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD BEFORE LIVE
+
+134. Staked / "sender" RPC for landing   [NEW]
+    Helius Sender or a staked connection lands transactions faster in busy
+    blocks, which matters for stop-loss sells.
+    IMPORTANCE 4 | RISK LOW | COST free-$ | EFFORT S | MY CALL: BUILD LATER (LIVE)
+
+135. Warm connections   [NEW]
+    Keep the RPC/Jupiter HTTP connections and a recent blockhash warm so the
+    first order of the hour isn't slower than the rest.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+ -- Data and research tooling --
+
+136. Second-by-second price path for every shadow trade   [NEW]
+    Read each trigger's curve on-chain every 2 s for 10 minutes (and the pool
+    after graduation) and store it. Replays then stop depending on 1-minute
+    candles, which overstate stop fills when a coin crashes within a minute.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+137. Curve trades at the trigger, saved automatically   [NEW]
+    For each trigger, save the last 1-2 pages of its curve trades (one or two
+    requests). Feeds #80, #81, #83, #107-108 with our own unbiased data
+    instead of a throttled historical download.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+138. `memebot backtest-boost`: replay the shadow book with other settings   [NEW]
+    Stop, exit time, entry filters, switch bar: re-run every recorded trigger
+    under different rules and compare, on our own data, without code.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+139. Weekly research email   [NEW]
+    Once a week: the BOOST breakdown for the week, what changed vs the week
+    before, and which shadow variant (#152) is ahead.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+140. Market pace log   [NEW]
+    Store pump.fun's launches and graduations per hour (from the free stream) so
+    regime questions can be checked against our own trades later.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+141. Coin cards   [NEW]
+    One record per trigger with everything known at that moment (name, image
+    hash, socials, creator, replies, holders, speed). Mostly the union of
+    #105, #107, #111, #137, stored together for later ML.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: WITH #137
+
+ -- Safety and operations --
+
+142. Startup check for stale settings   [NEW]
+    Warn when config.yaml overrides a default that research changed (like the
+    old `migration: enabled: true` or `shadow_min_avg_pct: 0`), with the reason
+    it changed. You hit exactly this once.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+143. Alert when the BOOST switch flips   [NEW]
+    Email/Telegram "BOOST trading ON (shadow +8.1% over 24 h)" and "OFF (...)",
+    so you know when the bot starts and stops risking money.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+144. Alert when the scanner goes quiet   [NEW]
+    No BOOST trigger for 2+ hours almost always means something is blocked
+    (VPN, filter, pump.fun down). Say so.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+145. Alert when shadow trades stop resolving   [NEW]
+    If the candle lookups fail for an hour, the switch is flying blind.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
+
+146. `memebot doctor`   [NEW]
+    One command: net-check, last trigger time, shadow backlog, API refusal
+    counts, switch state, readiness, disk use. The first thing to run when
+    something looks off.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+147. "New version available" line   [NEW]
+    The daily email says when the repository has new commits, so a `git pull`
+    isn't forgotten.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+148. `memebot new-journal`   [NEW]
+    Start a fresh paper journal (and keep the old one) without editing
+    storage.db_path by hand.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+149. Journal size watchdog   [NEW]
+    The evaluations table grows fast; prune rows older than 30 days and warn
+    when the database passes a size limit.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+150. Local-time stamps in emails   [NEW]
+    Show your time zone next to UTC in reports.
+    IMPORTANCE 1 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+151. Phone push via ntfy.sh   [NEW]
+    A free push-notification alternative to Telegram and email.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+ -- Learning --
+
+152. Run several BOOST rule sets side by side in the shadow book   [NEW]
+    A shadow trade costs nothing, so every trigger can be replayed under 4-6
+    variants at once (stop 25/30/40, exit 180/240, confirmation on/off, no
+    trades in the worst hours). The report shows which variant leads over the
+    last two weeks; the switch can follow the leader. This answers most of the
+    "small change" questions (#104, #117, #119, #120, #124) with our own data.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+
+153. Weekly retrained graduation model with a lift check   [NEW]
+    #80 made concrete: retrain every week on the shadow book; it may only gate
+    trades once cross-validated lift beats a threshold on 500+ trades, and it
+    turns itself off if the lift fades.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: AFTER 500 SHADOW TRADES
+
+154. Explain every skipped and taken trigger   [NEW]
+    Keep the reason for every decision (switch off, slots full, filter X) and
+    show which reasons cost the most missed profit in the shadow book.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+ -- New hypotheses to research --
+
+155. Narrative contagion   [RESEARCH]
+    When a coin graduates big, do other coins with the same theme reach 60%
+    and graduate more often in the next hour?
+    IMPORTANCE 3 | RISK - | COST free | EFFORT M | MY CALL: RESEARCH LATER
+
+156. Weekends vs weekdays for BOOST   [RESEARCH]
+    Check with two weeks of shadow data.
+    IMPORTANCE 2 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
+
+157. Graduations per hour as a live switch input   [RESEARCH]
+    The day-ahead version failed (#98). An hour-level version from the bot's own
+    stream (#140) hasn't been tested.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT S | MY CALL: AFTER #140
+
+158. Price of the SOL/USD pair at graduation   [RESEARCH]
+    Does a coin's graduation during a SOL rally pop harder? One more column.
+    IMPORTANCE 2 | RISK - | COST free | EFFORT S | MY CALL: MAYBE
+
+159. Who buys the BOOST coins after we sell?   [RESEARCH]
+    If the same few wallets keep buying right after the BOOST window, they are
+    the next exit liquidity in line; knowing them could time our exit.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT M | MY CALL: RESEARCH LATER
+
+ -- Other strategies (all off today) --
+
+160. Shadow books for every strategy   [NEW]
+    Record what migration, momentum and swing *would* do, resolved the same way
+    as BOOST. If the market changes and one of them starts working, the bot
+    notices, instead of us having to re-run a study.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD LATER
+
+161. Migration strategy with the BOOST switch   [NEW]
+    If #160 ever shows migration trades averaging above +5% for a day, let it
+    trade under the same kind of switch.
+    IMPORTANCE 3 | RISK MED | COST free | EFFORT S | MY CALL: ONLY AFTER #160 SHOWS IT
+
+162. Swing strategy on a weekly timeframe   [RESEARCH]
+    The daily swing rule was no better than random; weekly closes on the
+    biggest memecoins with a market filter haven't been tested.
+    IMPORTANCE 2 | RISK MED | COST free | EFFORT S | MY CALL: MAYBE
+
+ -- The shadow switch itself --
+
+163. Switch with hysteresis   [NEW]
+    Turn BOOST on above +5% but off only below 0%, so it doesn't flap on and off
+    every hour around the bar.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+164. Recent trades count more   [NEW]
+    Weight the last few hours of shadow trades more than the start of the
+    24 h window (exponential decay), so the switch reacts faster when a hot
+    stretch ends.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+165. Confidence instead of an average   [NEW]
+    Trade only while the lower end of a confidence range for the shadow average
+    is above 0, which needs more trades when results are noisy and fewer when
+    they are consistent.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+166. More trades in the switch window   [NEW]
+    The minimum is 20 closed shadow trades per 24 h. At ~250 triggers a day,
+    40-60 would make the switch steadier.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
+ -- Fills and small safety filters --
+
+167. Realistic paper fills for curve buys   [NEW]
+    Paper buys fill at the scanner's price plus modelled slippage. Calibrate
+    the extra slippage from the paper-vs-shadow gap (#91) once there are trades.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: AFTER ~30 PAPER TRADES
+
+168. Scam-name filter   [NEW]
+    Skip tickers that impersonate big coins or promise freebies (USDC, SOL,
+    "airdrop", "claim", "reward"). Cheap and obvious.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+169. Reused images   [NEW]
+    Record an image hash per trigger; the same picture across launches marks a
+    low-effort clone farm. Test on shadow data.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: RECORD IT
+
+170. Min time between two BOOST buys   [NEW]
+    Two triggers in the same minute are often the same wave (both KINTAROs).
+    Space buys at least 60 s apart.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+
 ================================================================================
- MY TOP LIST (updated Sept 25, after the post-mortem)
-   Where we are: migration and momentum are off (they lose 7% a trade after fees,
-   research/POSTMORTEM.md). BOOST is on in paper with the shadow switch. The one
-   open question is whether BOOST holds up on every coin, not just called ones:
-   forward read +23% a trade on 31 trades, history +1.7% always on / ~+5% switched.
-   Build next: 89 (BOOST in the daily email), 90 (live readiness gate), 79 (if the
-     VPN gets rate-limited).
-   After 2-3 weeks of shadow data: 80 + 81 + 83 (pick better triggers), 91
-     (paper vs shadow), 92 and 96 (hour, winner size).
-   Before any real money: 95 (VPS), 86 and 87 (cheaper, faster execution).
+ MY TOP LIST (updated Sept 26)
+   Where we are: BOOST is the only strategy on (paper, shadow switch at +5%). First
+   unbiased forward numbers: about +6% a trade on 72 trades. Promising, not proof.
+   Build next: 142 (stale-settings warning), 143 + 144 + 145 (switch flips, quiet
+     scanner, stuck resolver alerts), 123 (retry the BOOST sell), 152 (several rule
+     sets side by side in the shadow book), 136 + 137 (second-level price paths and
+     curve trades at every trigger), 138 (backtest-boost on our own data).
+   Test on the history now: 102, 103, 110, 116, 118, 125, 127, 163-166, 170.
+   After 2-3 weeks of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),
+     92/115 (hours), 96, 112, 113.
+   Before any real money: 95 (VPS), 86, 87, 131-134 (cheaper, faster, safer execution).
    Trashed: 7, 8, 9, 62, 65, 67, 70, 97, 98, 99, and every exit tweak in 66/77.
 ================================================================================
