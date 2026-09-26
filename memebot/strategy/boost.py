@@ -487,13 +487,25 @@ class ShadowBook:
     def _pending_variants(self, t: ShadowTrade) -> list[str]:
         return [n for n in self.cfg.shadow_variants if n not in t.variants]
 
+    def _tape_pending(self, t: ShadowTrade) -> bool:
+        return "tape_n_trades" not in t.features and t.features.get("tape_tries", 0) < TAPE_TRIES
+
+    def _settleable(self, t: ShadowTrade) -> bool:
+        """A closed trade has variants to settle now (not only ones waiting for its curve tape)."""
+        pending = self._pending_variants(t)
+        if not pending or not self._tape_pending(t):
+            return bool(pending)
+        return any(not any(k.startswith("tape_") for k in (*self.cfg.shadow_variants[n].feature_min,
+                                                             *self.cfg.shadow_variants[n].feature_max))
+                   for n in pending)
+
     async def resolve_once(self, now: float, max_checks: int = 20) -> int:
         """Look up open shadow trades that are at least 90 seconds old, and the rule variants not yet
         settled. Returns how many shadow trades closed (under the current rules)."""
         if self.api is None or self.costs is None:
             return 0
         todo = [t for t in self.trades if now - t.ts >= 90 and (
-            not t.closed or (now - t.ts <= VARIANT_BACKFILL_S and self._pending_variants(t)))]
+            not t.closed or (now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t)))]
         todo.sort(key=lambda t: (t.closed, t.checks))  # open trades first: the switch depends on them
         closed = 0
         # at most 5 closed trades a pass (settling their variants), through the slow client

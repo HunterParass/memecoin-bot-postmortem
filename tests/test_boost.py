@@ -1015,3 +1015,20 @@ def test_variants_can_filter_on_recorded_trigger_features():
     assert replay(v, cs, NOW + 60, {"holders_top10_pct": 20, "tape_tries": 3}) == {"ret": None, "reason": "no data"}
     assert replay(v, cs, NOW + 60, {"tape_buy_count_share_5m": 0.7, "tape_n_trades": 1}) == {"ret": None,
                                                                                              "reason": "no data"}
+
+
+async def test_closed_trades_waiting_only_for_their_tape_are_not_looked_up_again():
+    cfg = Config().strategies.boost
+    cfg.shadow_variants = {"tape": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6})}
+    t = trig()
+    p0 = t.price_sol
+    api = FakeSwapApi(grad=None, rows=[(NOW + 60, p0, p0, p0 * 0.6, p0 * 0.6)])
+    book = ShadowBook(cfg, None, api, CostModel(Config().execution))
+    st = book.record(t, traded=False)
+    await book.resolve_once(NOW + 300)
+    assert st.closed and "tape" not in st.variants and api.calls == 1
+    await book.resolve_once(NOW + 400)
+    assert api.calls == 1                                   # nothing to do until the tape is in
+    st.features.update(tape_n_trades=100, tape_buy_count_share_5m=0.5)
+    await book.resolve_once(NOW + 500)
+    assert api.calls == 2 and st.variants["tape"]["reason"] == "filtered out"
