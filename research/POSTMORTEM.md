@@ -252,6 +252,19 @@ graduation, only coins near their high. The best late-period results (+2% to +4%
 −13% in the earlier month. The calibration rests on 15 stops and was 2 points harsher than the real
 fills on them, so the truth may be a little better than the table, but not +9%.
 
+The full second-by-second replay of the forward test (50 of 63 trades; the busiest winners kept
+failing to download, so this sample leans to losers) confirms the gap: **11.8 points a trade worse
+than the candle replay** (±7.3). Stops filled at −48.5% instead of −36.6%, BOOST sales at +135%
+instead of +149%. Applied to all 63 forward trades, that makes the night about −3% a trade.
+
+**Who crashes the stops?** In the 16 trades that fell far through (−45% or worse), the biggest seller in
+the seconds around the crash was never the creator. In 13 of them it had bought within two minutes
+before our entry, and most crashes came 0.1–1.5 minutes after it. Twice a single wallet sold 57–59% of
+everything bought on the curve (about 68 SOL) seconds after our entry. The 60% trigger often fires at
+the top of a quick pump-and-dump. Neither obvious counter helps on the history with realistic fills:
+waiting 1–3 minutes and buying only if the price held (−14% to −16% early, −5% to +2% late), or skipping
+coins that just spiked (−6% to −13% in one half or the other).
+
 **What changed in the bot:** the candle replay (shadow book, switch, variants, `backtest-boost`) now
 fills stops halfway to the candle's low (`STOP_FILL` in memebot/strategy/boost.py), and closed shadow
 trades from the last 14 days are re-scored automatically. The second-by-second replay (#136) keeps
@@ -259,9 +272,11 @@ checking the rule on our own trades. Expect the shadow switch to stay off most o
 switch telling the truth.
 
 **What it means:** as specified, BOOST has no reliable edge after realistic fills, like every other
-strategy tested. The remaining hope is selection: not buying the coins that get dumped on. That needs
-the holder data at the trigger (who holds the supply, whether the creator still holds a bag; recorded
-with a private RPC, #107/#108) and a few weeks of shadow trades to test it on.
+strategy tested. The remaining hope is selection: not buying the coins that get dumped on. The dumpers
+are recent large buyers, not creators, so the test is whether a few wallets holding a big share of the
+supply at the trigger (top-1 / top-10 holders, recorded with a private RPC, #107/#108) predicts the
+crashes. That can't be tested on the history (no holder snapshots); it needs a few weeks of shadow
+trades with the holder data.
 
 ## What success looks like
 

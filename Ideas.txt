@@ -764,6 +764,10 @@ and graduation price curves (`memebot migration-curve`).
     at 58%+. Filters one-trade spikes (Minto touched 61% and fell back within the
     minute). Costs a little entry price on the real ones.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (SHADOW VARIANT, #152)
+    Sept 26 with realistic stop fills (#171): confirming after 1-3 minutes is
+    worse on the history (-14% to -16% Jul-Aug, -5% to +2% Aug-Sep vs -12% /
+    +0.5% for the current rules). The pump-and-dumps still get us and the
+    coins that hold have already run.
 
 105. Graduation speed at the trigger   [NEW]
     SOL added to the curve in the last 2 minutes (from on-chain curve reads).
@@ -1187,9 +1191,10 @@ and graduation price curves (`memebot migration-curve`).
 
 172. Skip the coins that get dumped on   [NEW]
     The BOOST losses are mostly crash-through stops: someone holding a big bag
-    sells it in one go. At the trigger, the holder data (#107/#108) says who
-    holds the supply: a creator still holding 5%+, or 10 wallets holding most
-    of it, is a bag waiting for buyers. Needs a private RPC (Helius has a free
+    sells it in one go. Forward test: never the creator; in 13 of 16 deep
+    crashes the dumper had bought within 2 minutes before our entry (twice one
+    wallet held ~58% of everything bought on the curve). At the trigger, the
+    holder data (#107/#108) shows such a wallet as a huge top-1 holder. Needs a private RPC (Helius has a free
     plan: set HELIUS_API_KEY in .env); the bot then records holders_* at every
     trigger. Test on 2-3 weeks of shadow trades, with the second-by-second
     results as the target.
