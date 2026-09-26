@@ -57,7 +57,10 @@ exits brought that back to −1%, its picks beat random ones by under 3 points, 
 is the one trade with a structural buyer behind it (pump.fun's own buyback). It runs hot and cold, so
 the bot records every BOOST trigger as a shadow trade, even when it doesn't buy. It checks each one
 against pump.fun's candles and only trades while those shadow trades are making money. `memebot
-report` and the daily summary show the shadow results and whether BOOST trading is on.
+report` and the daily summary show the shadow results and whether BOOST trading is on. The same
+triggers are also replayed under other rule sets (a tighter or wider stop, selling earlier or later,
+a one-minute confirmation, ...), so after a few weeks the report shows which small change would have
+done better on our own data.
 
 ### Protections that are always on
 - **Safety filters** cannot be overridden by a high score.
@@ -339,7 +342,8 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
-| `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (0%) |
+| `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |
+| `strategies.boost.shadow_variants` | 9 variants | Other BOOST rule sets (stops, exit timing, confirmation, filters) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).

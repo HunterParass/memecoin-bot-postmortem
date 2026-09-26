@@ -229,6 +229,36 @@ class SwingStrategyConfig(StrategyToggle):
     expected_move_pct: float = 30.0
 
 
+class ShadowVariant(BaseModel):
+    """One alternative BOOST rule set, replayed on every shadow trade next to the current rules (#152).
+    Unset fields keep the current rules (exit_overrides.boost and strategies.boost)."""
+
+    stop_pct: float | None = None             # stop-loss, % below the entry
+    split_stop: tuple[float, float] | None = None  # half the position stops at the first %, half at the second
+    exit_after_s: float | None = None         # sell this many seconds after graduation
+    curve_time_stop_min: float | None = None  # give up on a coin still on the curve after this many minutes
+    take_pct: float | None = None             # sell early if the price is up this much after graduation...
+    take_after_s: float = 120.0               # ...from this many seconds after graduation
+    confirm_pct: float | None = None          # buy a minute later, only if the price is still at this % of the trigger
+    max_below_peak_pct: float | None = None   # only triggers within this % of the coin's high
+    min_frac: float | None = None             # only triggers at or above this share of the graduation market cap
+    skip_hours_utc: list[int] = Field(default_factory=list)  # no trades triggered in these UTC hours
+
+
+def _default_variants() -> dict[str, ShadowVariant]:
+    return {
+        "stop -25%": ShadowVariant(stop_pct=25),
+        "stop -40%": ShadowVariant(stop_pct=40),
+        "half -20%, half -35%": ShadowVariant(split_stop=(20, 35)),
+        "sell 120 s after grad.": ShadowVariant(exit_after_s=120),
+        "sell 240 s after grad.": ShadowVariant(exit_after_s=240),
+        "take +100% from 120 s": ShadowVariant(take_pct=100),
+        "15-min curve time stop": ShadowVariant(curve_time_stop_min=15),
+        "confirm after 1 min": ShadowVariant(confirm_pct=97),
+        "within 5% of the high": ShadowVariant(max_below_peak_pct=5),
+    }
+
+
 class BoostStrategyConfig(StrategyToggle):
     """Buy late on the bonding curve, sell into pump.fun's post-graduation BOOST buyback
     (research/POSTMORTEM.md, research/DEEP_RESEARCH.md #11).
@@ -274,6 +304,10 @@ class BoostStrategyConfig(StrategyToggle):
     # decides instead; the daily loss limit and the kill switch still apply.
     auto_pause: bool = False
     loss_streak_cooldown: bool = False
+    # Other rule sets replayed on the same shadow trades, for the report only: nothing switches to a
+    # variant by itself. After a few weeks, a variant that keeps leading by more than its noise band on
+    # 100+ triggers is worth adopting by hand. {} turns the comparison off.
+    shadow_variants: dict[str, ShadowVariant] = Field(default_factory=_default_variants)
 
 
 class StrategiesConfig(BaseModel):

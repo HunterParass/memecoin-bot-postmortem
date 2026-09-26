@@ -743,6 +743,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         pvs = book.paper_vs_shadow(store.closed_positions())
         if pvs:
             console.print(pvs)
+        for line in book.variant_lines(now):
+            console.print(line)
         ok, why = book.gate(now)
         console.print(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
         ready, rwhy = book.readiness(now)

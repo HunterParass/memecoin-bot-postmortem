@@ -1628,6 +1628,7 @@ class Engine:
             pvs = self.shadow.paper_vs_shadow(self.store.closed_positions())
             if pvs:
                 lines.append(pvs)
+            lines.extend(self.shadow.variant_lines(now))
             skips = self.store.query("SELECT message, COUNT(*) n FROM events WHERE kind='skip' AND message LIKE 'BOOST:%' "
                                      "AND ts >= ? GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
             if skips:

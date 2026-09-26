@@ -995,13 +995,22 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Learning --
 
-152. Run several BOOST rule sets side by side in the shadow book   [NEW]
+152. Run several BOOST rule sets side by side in the shadow book   [BUILT]
     A shadow trade costs nothing, so every trigger can be replayed under 4-6
     variants at once (stop 25/30/40, exit 180/240, confirmation on/off, no
     trades in the worst hours). The report shows which variant leads over the
     last two weeks; the switch can follow the leader. This answers most of the
     "small change" questions (#104, #117, #119, #120, #124) with our own data.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD NEXT
+    BUILT: strategies.boost.shadow_variants, 9 variants by default (stop -25/-40,
+    half -20/half -35, sell 120/240 s after graduation, take +100% from 120 s,
+    15-min curve time stop, 1-minute confirmation at 97%, within 5% of the
+    high). Settled from the same candles, no extra trades; variants added later
+    are replayed on the last 14 days. `memebot report` and the daily email
+    compare them on the same triggers with a two-standard-error noise band
+    (LEADS/TRAILS only on 50+ triggers). The switch does NOT follow the
+    leader: picking the best of 9 on a few weeks overfits; adopt one by hand
+    only if it keeps leading.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
 153. Weekly retrained graduation model with a lift check   [NEW]
     #80 made concrete: retrain every week on the shadow book; it may only gate
@@ -1115,10 +1124,10 @@ and graduation price curves (`memebot migration-curve`).
  MY TOP LIST (updated Sept 26)
    Where we are: BOOST is the only strategy on (paper, shadow switch at +5%). First
    unbiased forward numbers: about +6% a trade on 72 trades. Promising, not proof.
-   Built Sept 26: 123, 142, 143, 144, 145.
-   Build next: 152 (several rule
-     sets side by side in the shadow book), 136 + 137 (second-level price paths and
-     curve trades at every trigger), 138 (backtest-boost on our own data).
+   Built Sept 26: 123, 142, 143, 144, 145, 152 (9 rule variants side by side in the
+     shadow book: answers 104, 117, 119, 120, 124 on our own data in 2-3 weeks).
+   Build next: 136 + 137 (second-level price paths and curve trades at every
+     trigger), 138 (backtest-boost on our own data).
    Tested on the history Sept 26: 102, 110, 116, 118, 125, 163-166, 170: none beat the
      current rules. Still to test: 103, 127 (need launch times / hourly SOL).
    After 2-3 weeks of shadow data: 80/153 + 81 + 83 + 107-109 (pick better triggers),

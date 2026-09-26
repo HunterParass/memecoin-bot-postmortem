@@ -24,7 +24,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
-from ..config import BoostStrategyConfig
+from ..config import BoostStrategyConfig, ShadowVariant
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
 from ..models import Stage
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
@@ -35,6 +35,7 @@ HOLD_S = 6 * 3600.0
 SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
+VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
 
 
 @dataclass
@@ -125,6 +126,7 @@ class SideCosts:
     sell_amm_pct: float   # after graduation (PumpSwap)
     sell_curve_pct: float  # stopped out before graduation
     fixed_pct: float      # network fees + token-account close, both trades
+    extra_sell_pct: float = 0.0  # the network fees of one more sell (split exits)
 
     @classmethod
     def from_model(cls, costs: CostModel, size_sol: float, sol_price_usd: float = 150.0,
@@ -138,20 +140,25 @@ class SideCosts:
                     + costs.aggregator_fee_pct(Stage.MIGRATED, 0.0) + 1.0 + amm_impact)
         fixed = (costs.fixed_cost_sol(Stage.CURVE, buy_priority_fee_sol) + costs.fixed_cost_sol(Stage.MIGRATED)
                  + costs.account_cost_sol()) / max(size_sol, 1e-6) * 100
-        return cls(curve_side + curve_impact, amm_side, curve_side + curve_impact, fixed)
+        extra_sell = costs.fixed_cost_sol(Stage.MIGRATED) / max(size_sol, 1e-6) * 100
+        return cls(curve_side + curve_impact, amm_side, curve_side + curve_impact, fixed, extra_sell)
 
 
 def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduated_at: float | None,
              now: float, costs: SideCosts, stop_pct: float = 30.0, exit_after_s: float = 180.0,
-             hold_s: float = HOLD_S, curve_time_stop_s: float | None = None) -> tuple[float, float, str] | None:
+             hold_s: float = HOLD_S, curve_time_stop_s: float | None = None, take_pct: float | None = None,
+             take_after_s: float = 120.0) -> tuple[float, float, str] | None:
     """Replay one BOOST trade on 1-minute (t, open, high, low, close) candles, as the research did.
     Checks start with the first candle after the entry minute. Returns (exit time, net return %,
-    reason), or None while the trade is still open."""
+    reason), or None while the trade is still open. `take_pct`: sell early, from `take_after_s` after
+    graduation, once the price is up that much (a candle that reaches both the stop and the target
+    counts as the stop)."""
     stop = entry_price * (1 - stop_pct / 100)
+    take = entry_price * (1 + take_pct / 100) if take_pct is not None else None
     exit_px = exit_t = None
     reason, amm = "6 h", graduated_at is not None
     last = None
-    for t, o, _, lo, c in candles:
+    for t, o, hi, lo, c in candles:
         if t <= entry_ts:
             continue
         last = (t, c)
@@ -161,6 +168,9 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
         if lo <= stop:
             exit_px, exit_t, reason = min(o, stop), t, "stop"  # a gap below the stop fills at the open
             amm = graduated_at is not None and t >= graduated_at
+            break
+        if take is not None and graduated_at is not None and t >= graduated_at + take_after_s and hi >= take:
+            exit_px, exit_t, reason = max(o, take), t, "took the pop"
             break
         if t >= entry_ts + hold_s:
             exit_px, exit_t = o, t
@@ -179,6 +189,44 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
     return exit_t, ret, reason
 
 
+def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: ShadowVariant,
+                   candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
+                   stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None) -> dict | None:
+    """One shadow trade under another rule set (#152). Returns {"ret": net %, or None when the variant
+    wouldn't have bought, "reason": ...}, or None while it is still open. Unset fields keep the
+    current rules, which are passed in."""
+    below = features.get("below_peak_pct")
+    if v.max_below_peak_pct is not None and below is not None and below > v.max_below_peak_pct:
+        return {"ret": None, "reason": "filtered out"}
+    if v.min_frac is not None and frac < v.min_frac:
+        return {"ret": None, "reason": "filtered out"}
+    if v.skip_hours_utc and datetime.fromtimestamp(ts, tz=timezone.utc).hour in v.skip_hours_utc:
+        return {"ret": None, "reason": "filtered out"}
+    entry_ts, entry_px = ts, price_sol
+    if v.confirm_pct is not None:
+        # buy at the close of the first full minute after the trigger, if the price held up
+        nxt = next((c for c in candles if c[0] > ts), None)
+        if nxt is None:
+            return None if now < ts + 3600 else {"ret": None, "reason": "no trades after the trigger"}
+        entry_ts, entry_px = nxt[0], nxt[4]
+        if graduated_at is not None and graduated_at < entry_ts + 60:
+            return {"ret": None, "reason": "graduated before the confirmation"}
+        if entry_px < price_sol * v.confirm_pct / 100:
+            return {"ret": None, "reason": "not confirmed"}
+    kw = dict(exit_after_s=exit_after_s if v.exit_after_s is None else v.exit_after_s,
+              curve_time_stop_s=curve_time_stop_s if v.curve_time_stop_min is None else v.curve_time_stop_min * 60,
+              take_pct=v.take_pct, take_after_s=v.take_after_s)
+    stops = v.split_stop or (stop_pct if v.stop_pct is None else v.stop_pct,)
+    legs = [simulate(entry_ts, entry_px, candles, graduated_at, now, costs, s, **kw) for s in stops]
+    if any(leg is None for leg in legs):
+        return None
+    ret = statistics.mean(leg[1] for leg in legs)
+    if len({leg[0] for leg in legs}) > 1:
+        ret -= costs.extra_sell_pct  # the two halves were sold separately
+    reasons = list(dict.fromkeys(leg[2] for leg in legs))
+    return {"ret": round(ret, 3), "reason": " / ".join(reasons)}
+
+
 @dataclass
 class ShadowTrade:
     mint: str
@@ -194,6 +242,7 @@ class ShadowTrade:
     checks: int = 0
     graduated_at: float | None = None
     features: dict = field(default_factory=dict)
+    variants: dict = field(default_factory=dict)  # rule-set name -> {"ret": %, or None for no trade, "reason"}
 
     @property
     def closed(self) -> bool:
@@ -279,18 +328,23 @@ class ShadowBook:
             return False, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
         return True, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
 
+    def _pending_variants(self, t: ShadowTrade) -> list[str]:
+        return [n for n in self.cfg.shadow_variants if n not in t.variants]
+
     async def resolve_once(self, now: float, max_checks: int = 20) -> int:
-        """Look up open shadow trades that are at least 90 seconds old. Returns how many closed."""
+        """Look up open shadow trades that are at least 90 seconds old, and the rule variants not yet
+        settled. Returns how many shadow trades closed (under the current rules)."""
         if self.api is None or self.costs is None:
             return 0
-        todo = [t for t in self.trades if not t.closed and now - t.ts >= 90]
-        todo.sort(key=lambda t: t.checks)
+        todo = [t for t in self.trades if now - t.ts >= 90 and (
+            not t.closed or (now - t.ts <= VARIANT_BACKFILL_S and self._pending_variants(t)))]
+        todo.sort(key=lambda t: (t.closed, t.checks))  # open trades first: the switch depends on them
         closed = 0
         touched = todo[:max_checks]
         for t in touched:
             t.checks += 1
             try:
-                g = self._grad.get(t.mint)
+                g = self._grad.get(t.mint, t.graduated_at)
                 if g is None:
                     g = await self.api.graduated_at(t.mint)
                     if g is not None:
@@ -302,13 +356,18 @@ class ShadowBook:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
             self.last_resolved_at = now
-            res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s,
-                           curve_time_stop_s=self.curve_time_stop_s)
-            if res is None:
-                continue
-            t.exit_ts, t.ret_pct, t.reason = res
-            t.graduated_at = g
-            closed += 1
+            if not t.closed:
+                res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s,
+                               curve_time_stop_s=self.curve_time_stop_s)
+                if res is not None:
+                    t.exit_ts, t.ret_pct, t.reason = res
+                    t.graduated_at = g
+                    closed += 1
+            for name in self._pending_variants(t):
+                r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
+                                   g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s)
+                if r is not None:
+                    t.variants[name] = r
         self._persist(touched)
         self.save(now)
         return closed
@@ -348,17 +407,23 @@ class ShadowBook:
         """Every shadow trade with its trigger features, one row each. Returns the row count."""
         trades = self.all_trades()
         feats = sorted({k for t in trades for k in t.features})
+        names = list(dict.fromkeys(n for t in trades for n in t.variants))
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
                 "minutes_to_graduation"]
+
+        def var(t: ShadowTrade, n: str):
+            r = t.variants.get(n)
+            return None if r is None else ("no trade" if r["ret"] is None else round(r["ret"], 2))
+
         with open(path, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(base + feats)
+            w.writerow(base + feats + [f"variant: {n}" for n in names])
             for t in sorted(trades, key=lambda t: t.ts):
                 w.writerow([t.mint, t.symbol, datetime.fromtimestamp(t.ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                             round(t.frac, 3), t.traded, t.closed, None if t.ret_pct is None else round(t.ret_pct, 2),
                             t.reason, t.graduated_at is not None,
                             None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2)]
-                           + [t.features.get(k) for k in feats])
+                           + [t.features.get(k) for k in feats] + [var(t, n) for n in names])
         return len(trades)
 
     def breakdown(self, now: float, hours: float = 168.0) -> list[str]:
@@ -403,6 +468,37 @@ class ShadowBook:
                lambda lo, hi: f"{lo:02d}-{hi:02d}")
         bucket("entry level", lambda t: t.frac, (0, 0.65, 0.70, 2.0),
                lambda lo, hi: f"{lo:.0%}-{hi:.0%}" if hi < 2 else f"{lo:.0%}+")
+        return out
+
+    def variant_lines(self, now: float, days: float = 14.0, min_triggers: int = 50) -> list[str]:
+        """The rule variants next to the current rules, on the same closed triggers (#152).
+
+        "vs current" is the average difference per trigger, with a variant that skips a trigger
+        counting 0 for it, so it compares total profit. The noise band is two standard errors of that
+        paired difference; a variant only "leads" or "trails" outside it, on `min_triggers`+ triggers."""
+        names = list(self.cfg.shadow_variants)
+        rows = [t for t in self.trades if t.closed and now - t.ts <= days * 86400
+                and all(n in t.variants for n in names)]
+        if not names or not rows:
+            return []
+        base = [t.ret_pct for t in rows]
+        out = [f"  rule variants on the same {len(rows)} shadow triggers (last {days:.0f} days); the current "
+               f"rules averaged {statistics.mean(base):+.1f}% a trade:"]
+        width = max(len(n) for n in names)
+        for n in names:
+            taken = [t.variants[n]["ret"] for t in rows if t.variants[n]["ret"] is not None]
+            diffs = [(t.variants[n]["ret"] or 0.0) - t.ret_pct for t in rows]
+            d = statistics.mean(diffs)
+            noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5 if len(diffs) > 1 else float("inf")
+            line = f"    {n:<{width}}  {len(taken):3d} trades"
+            if taken:
+                line += f", avg {statistics.mean(taken):+6.1f}%, win {sum(x > 0 for x in taken) / len(taken):4.0%}"
+            line += f"; vs current {d:+.1f} points a trigger (noise ±{noise:.1f})"
+            if len(rows) >= min_triggers and abs(d) > noise:
+                line += "  LEADS" if d > 0 else "  TRAILS"
+            out.append(line)
+        if len(rows) < min_triggers:
+            out.append(f"    (too few triggers to call a leader: {len(rows)} of {min_triggers})")
         return out
 
     def paper_vs_shadow(self, closed_positions) -> str | None:

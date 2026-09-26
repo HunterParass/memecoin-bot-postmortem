@@ -16,7 +16,8 @@ from memebot.models import Position, Stage
 from memebot.portfolio.exits import decide_exit
 from memebot.portfolio.store import Store
 from memebot.risk.costs import CostModel
-from memebot.strategy.boost import BoostScanner, ShadowBook, SideCosts, simulate
+from memebot.config import ShadowVariant
+from memebot.strategy.boost import BoostScanner, ShadowBook, SideCosts, replay_variant, simulate
 from memebot.utils.clock import SimClock
 
 from .test_engine import FakeMarket
@@ -583,3 +584,106 @@ async def test_a_failed_boost_sell_is_retried_every_10_seconds():
     eng.clock.advance(6)
     await eng._manage_position(p, snap(), eng.clock.now())
     assert len(calls) == 2 and not p.is_open and "BOOST" in p.exit_reason
+
+
+def test_simulate_can_take_a_big_pop_before_the_boost_exit():
+    cs = candles([(1.0, 1.1, 0.9, 1.0), (1.0, 1.5, 1.0, 1.4), (1.4, 2.4, 1.4, 2.2), (2.2, 2.3, 1.6, 1.7),
+                  (1.7, 1.8, 1.6, 1.7)])
+    g = NOW + 60
+    assert simulate(NOW, 1.0, cs, g, NOW + 3600, COSTS)[2] == "sold into BOOST"
+    t, ret, why = simulate(NOW, 1.0, cs, g, NOW + 3600, COSTS, take_pct=100)
+    assert why == "took the pop" and t == NOW + 180 and ret == pytest.approx(100.0)
+    # before take_after_s the target doesn't count
+    assert simulate(NOW, 1.0, cs, g, NOW + 3600, COSTS, take_pct=100, take_after_s=150)[2] == "sold into BOOST"
+
+
+def replay(v, cs, g=None, features=None, frac=0.62, costs=COSTS):
+    return replay_variant(NOW, 1.0, frac, features or {}, v, cs, g, NOW + 7 * 3600, costs, 30.0, 180.0, 1800.0)
+
+
+def test_rule_variants_replay_stops_splits_confirmation_and_filters():
+    dip = candles([(1.0, 1.0, 0.78, 0.8), (0.8, 0.9, 0.66, 0.7), (0.7, 1.6, 0.7, 1.5), (1.5, 1.6, 1.4, 1.5),
+                   (1.5, 1.6, 1.4, 1.5), (1.5, 1.6, 1.4, 1.5), (1.5, 1.6, 1.4, 1.5)])
+    g = NOW + 150
+    assert replay(ShadowVariant(), dip, g) == {"ret": pytest.approx(-30.0), "reason": "stop"}
+    assert replay(ShadowVariant(stop_pct=40), dip, g) == {"ret": pytest.approx(50.0), "reason": "sold into BOOST"}
+    # half stopped at -20%, half rode the dip into the BOOST sale; the extra sell's fee is charged
+    costs = SideCosts(0.0, 0.0, 0.0, 0.0, extra_sell_pct=0.5)
+    split = replay(ShadowVariant(split_stop=(20, 35)), dip, g, costs=costs)
+    assert split["ret"] == pytest.approx((-20 + 50) / 2 - 0.5) and split["reason"] == "stop / sold into BOOST"
+    # confirmation: enter at the close of the first minute if it held 97% of the trigger price
+    held = candles([(1.0, 1.1, 0.95, 1.05), (1.05, 1.1, 1.0, 1.1), (1.1, 1.3, 1.1, 1.2), (1.2, 1.3, 1.1, 1.2),
+                    (1.2, 1.3, 1.1, 1.2), (1.2, 1.3, 1.1, 1.26)])
+    r = replay(ShadowVariant(confirm_pct=97), held, NOW + 150)
+    assert r["reason"] == "sold into BOOST" and r["ret"] == pytest.approx((1.2 / 1.05 - 1) * 100, abs=1e-3)
+    assert replay(ShadowVariant(confirm_pct=97), dip, g) == {"ret": None, "reason": "not confirmed"}
+    assert replay(ShadowVariant(confirm_pct=97), held, NOW + 70)["reason"] == "graduated before the confirmation"
+    # filters skip the trade (ret None), they don't lose on it
+    assert replay(ShadowVariant(max_below_peak_pct=5), dip, g, {"below_peak_pct": 8.0})["ret"] is None
+    assert replay(ShadowVariant(max_below_peak_pct=5), dip, g, {"below_peak_pct": 2.0})["ret"] == pytest.approx(-30)
+    assert replay(ShadowVariant(min_frac=0.65), dip, g)["ret"] is None
+    hour = __import__("datetime").datetime.fromtimestamp(NOW, tz=__import__("datetime").timezone.utc).hour
+    assert replay(ShadowVariant(skip_hours_utc=[hour]), dip, g)["ret"] is None
+    # the exit time and the curve time stop
+    assert replay(ShadowVariant(exit_after_s=240), held, NOW + 90)["ret"] == pytest.approx(20.0)
+    flat = candles([(1.0, 1.05, 0.9, 1.0)] * 40)
+    assert replay(ShadowVariant(curve_time_stop_min=15), flat)["reason"] == "time stop"
+    assert replay(ShadowVariant(), flat[:10]) is not None  # 7 h later: the 30-min stop resolved long ago
+
+
+async def test_shadow_book_settles_variants_after_the_trade_closes_and_backfills_old_trades():
+    store = Store(":memory:")
+    cfg = Config().strategies.boost
+    cfg.shadow_variants = {"stop -40%": ShadowVariant(stop_pct=40), "within 5%": ShadowVariant(max_below_peak_pct=5)}
+    t = trig()
+    p0 = t.price_sol
+    # dips 35% (stops the current rules), then recovers; graduation comes later
+    rows = [(NOW + 60, p0, p0, p0 * 0.65, p0 * 0.7), (NOW + 120, p0 * 0.7, p0, p0 * 0.7, p0)]
+    api = FakeSwapApi(grad=None, rows=rows)
+    book = ShadowBook(cfg, store, api, CostModel(Config().execution))
+    book.record(t, traded=False)
+    assert await book.resolve_once(NOW + 300) == 1
+    [st] = book.trades
+    assert st.reason == "stop" and st.variants == {"within 5%": {"ret": pytest.approx(st.ret_pct, abs=1e-3), "reason": "stop"}}
+    api.grad = NOW + 200
+    api.rows += [(NOW + 60 * i, p0 * 1.5, p0 * 1.6, p0 * 1.4, p0 * 1.5) for i in range(3, 10)]
+    assert await book.resolve_once(NOW + 900) == 0   # the current rules already closed
+    assert st.variants["stop -40%"]["reason"] == "sold into BOOST" and st.variants["stop -40%"]["ret"] > 30
+    calls = api.calls
+    await book.resolve_once(NOW + 1000)
+    assert api.calls == calls                         # everything settled: no more lookups
+    # a variant added later is replayed on the recorded history, once
+    cfg.shadow_variants["stop -25%"] = ShadowVariant(stop_pct=25)
+    await book.resolve_once(NOW + 1100)
+    assert "stop -25%" in st.variants and api.calls == calls + 1
+    assert set(ShadowBook(cfg, store).trades[0].variants) == {"stop -40%", "within 5%", "stop -25%"}
+
+
+def test_variant_report_compares_on_the_same_triggers_and_calls_a_leader_only_outside_the_noise(tmp_path):
+    cfg = Config().strategies.boost
+    cfg.shadow_variants = {"better": ShadowVariant(stop_pct=40), "same": ShadowVariant(stop_pct=25),
+                           "picky": ShadowVariant(max_below_peak_pct=5)}
+    book = ShadowBook(cfg)
+    for i in range(60):
+        st = book.record(trig(f"V{i}", ts=NOW - 3600), traded=False)
+        base = 20.0 if i % 2 else -30.0
+        st.exit_ts, st.ret_pct, st.reason = NOW - 60, base, "test"
+        st.variants = {"better": {"ret": base + 5 + (i % 3), "reason": "x"},
+                       "same": {"ret": base + (1 if i % 4 else -3), "reason": "x"},
+                       "picky": {"ret": base if i % 2 else None, "reason": "x"}}
+    book.record(trig("PENDING", ts=NOW - 3600), traded=False).ret_pct = 5.0   # variants not settled: left out
+    text = "\n".join(book.variant_lines(NOW))
+    assert "same 60 shadow triggers" in text and "the current rules averaged -5.0% a trade" in text
+    better = next(x for x in text.splitlines() if "better" in x)
+    same = next(x for x in text.splitlines() if " same " in x)
+    picky = next(x for x in text.splitlines() if "picky" in x)
+    assert "60 trades" in better and "+6.0 points a trigger" in better and better.endswith("LEADS")
+    assert "LEADS" not in same and "TRAILS" not in same
+    # skipping the losers: 30 trades, all winners, +15 points a trigger over the current rules
+    assert "30 trades, avg  +20.0%, win 100%" in picky and "+15.0 points" in picky and picky.endswith("LEADS")
+    few = ShadowBook(cfg)
+    few.trades = book.trades[:10]
+    assert "too few triggers" in few.variant_lines(NOW)[-1] and "LEADS" not in "".join(few.variant_lines(NOW))
+    assert book.export_csv(str(tmp_path / "s.csv")) == 61
+    header = (tmp_path / "s.csv").read_text().splitlines()[0]
+    assert "variant: better" in header and "no trade" in (tmp_path / "s.csv").read_text()
