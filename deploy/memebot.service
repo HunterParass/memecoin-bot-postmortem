@@ -1,0 +1,19 @@
+# systemd unit for running memebot 24/7 on a Linux server (see docs/VPS.md).
+# Install: cp deploy/memebot.service /etc/systemd/system/ && systemctl enable --now memebot
+[Unit]
+Description=memebot (paper trading, supervised)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=memebot
+WorkingDirectory=/home/memebot/ClaudeBot
+ExecStart=/home/memebot/ClaudeBot/.venv/bin/memebot supervise --paper
+Restart=always
+RestartSec=10
+# The supervisor already restarts a stuck bot; this restarts the supervisor itself.
+KillSignal=SIGINT
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

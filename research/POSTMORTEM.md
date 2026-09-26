@@ -209,6 +209,14 @@ the kill switch will probably fire at some point. That's the safety net working,
 `memebot report`, then `memebot reset-kill-switch` to carry on paper testing. With real money, a
 strategy this volatile needs a bankroll you can afford to see halved.
 
+**Overnight forward test (Sept 25, 18:00–23:30 UTC, 4,216 new coins, all of them, none picked):** 59 coins
+(1.4%) reached 60% of the graduation price on the curve, and 46% of those graduated. Of 50 closed trades,
+14 were sold into BOOST (averaging +151%, 12 of them profitable) and 36 were stopped: **+15.8% a trade**
+(median −37%, 24% winners). Coins near their high did +19.3% on 45 trades, the rest −15.4% on 5. By
+hour of entry: +47%, −33%, +59%, +4%, +38%. The bot's own shadow book, on different coins between
+21:40 and 23:30, came out at −10.2% on 22. Combined, that's about +6% on 72 trades: encouraging, still
+far from proof. Entry level (60–80%) and coin age showed no consistent pattern.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

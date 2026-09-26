@@ -539,7 +539,9 @@ and graduation price curves (`memebot migration-curve`).
     because their entries have no edge to protect.
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE CURRENT EXITS
 
-78. Watch the BOOST buyer itself   [NEW]
+78. Watch the BOOST buyer itself   [INVESTIGATED: SKIP]
+    Sept 26: pump.fun's trade feed doesn't list the buyback's own buys, and the exit tests
+    showed selling anywhere from 180 to 270 s after graduation is the same within noise.
     The 17.6 SOL buyback is on-chain: the agent's buys show up in the pool's
     trades. Following them live (PumpPortal token trades for the coin we hold)
     tells how much of the budget is left and whether sellers are overwhelming it.
@@ -547,7 +549,8 @@ and graduation price curves (`memebot migration-curve`).
     instead of at a fixed 180 s.
     IMPORTANCE 6 | RISK LOW | COST ~free (metered trades, held coins only) | EFFORT M | MY CALL: BUILD LATER
 
-79. On-chain trigger scanner instead of polling pump.fun   [NEW]
+79. On-chain trigger scanner instead of polling pump.fun   [NOT NEEDED]
+    Sept 26: the bot's scanner caught 22 triggers in 2 hours; capture isn't the problem.
     The scanner polls pump.fun's "recently traded" list every 5 s. It can miss a
     coin between polls, and pump.fun rate-limits shared IPs (VPNs). Watching the
     curve accounts of coins past ~40% (Helius websocket, or PumpPortal trades)
@@ -568,7 +571,8 @@ and graduation price curves (`memebot migration-curve`).
     the richer data. pump.fun throttles the download, so it runs overnight.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: READ THE RESULTS FIRST
 
-82. BOOST on USDC-paired coins   [NEW]
+82. BOOST on USDC-paired coins   [CHECKED: SKIP]
+    Sept 26: only ~5% of recent graduations were USDC-paired (2 of 42).
     pump.fun runs BOOST for USDC-quoted coins too (~$2,516 buyback). The scanner
     only handles SOL curves. More triggers = more trades if the edge holds, but
     needs the USDC curve math and a USDC->SOL route. Check how many graduate first.
@@ -581,7 +585,9 @@ and graduation price curves (`memebot migration-curve`).
     at once. Uses the creator history (built) and #81's features.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: TEST ON SHADOW DATA, THEN BUILD
 
-84. Size BOOST trades by the recent shadow edge (fractional Kelly)   [NEW]
+84. Size BOOST trades by the recent shadow edge (fractional Kelly)   [TESTED]
+    Sept 26: scaling size to the recent edge cut the worst drawdown a little (78% -> 62-66%);
+    raising the switch's bar to +5% did better (50%) and is now the default. See POSTMORTEM.md.
     Instead of on/off, bet more when the last 24-72 h of shadow trades are clearly
     positive, less near zero, nothing below. Smoother than the switch, but it also
     bets bigger right before a bad stretch. Replay it on the history before building.
@@ -604,30 +610,33 @@ and graduation price curves (`memebot migration-curve`).
     can't measure it; live logs (sell speed) can.
     IMPORTANCE 5 | RISK LOW | COST ~0.0005 SOL per stop | EFFORT S | MY CALL: BUILD LATER (LIVE)
 
-88. Start watching coins at ~45% so the buy lands nearer 60%   [NEW]
+88. Start watching coins at ~45% so the buy lands nearer 60%   [NOT NEEDED]
+    Sept 26: on all coins, entries at 60-65% / 65-70% / 70-80% / 80%+ showed no pattern.
     Between polls the bot sometimes notices a coin at 70%+. In the research,
     entries at 50-70% did about the same, so the gain is small.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE (COMES FREE WITH #79)
 
-89. BOOST section in the daily email   [PARTLY BUILT]
+89. BOOST section in the daily email   [BUILT]
     The daily summary already shows the last 24 h of shadow trades and whether the
     switch is ON or OFF (and why). Still to add: 7-day stats, trades taken vs
     skipped (and why), and results by hour, so readiness can be judged from email.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
-90. Live-trading readiness gate for BOOST   [NEW]
+90. Live-trading readiness gate for BOOST   [BUILT]
     Refuse `mode: live` for BOOST until the journal has 200+ closed shadow trades
     over 14+ days with a positive average, and paper trades within ~3 points of
     their shadow twins. Stops us going live on one lucky evening.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
-91. Paper vs shadow reconciliation   [NEW]
+91. Paper vs shadow reconciliation   [BUILT]
+    Sept 26: `memebot report` and the daily email compare paper trades with their shadow twins.
     Compare every paper BOOST trade with its shadow twin (same coin, same
     trigger). If paper is consistently worse (late fills, stops gapping), the
     switch is too optimistic: add that gap as a haircut to the shadow results.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD AFTER ~50 PAPER TRADES
 
-92. Time of day for BOOST   [NEEDS DATA]
+92. Time of day for BOOST   [COLLECTING]
+    Sept 26: the report now breaks shadow results down by hour, coin age and entry level.
     In the chart-feature study, entries between 00:00 and 07:00 UTC did best in both
     periods (+0.5% / +16.9%) and 15:00-24:00 UTC worst (-10.0% / +4.8%). It was one
     of ~15 features, so it could be luck. The shadow book records the hour; check
@@ -644,14 +653,17 @@ and graduation price curves (`memebot migration-curve`).
     hand in pump.fun's app.
     IMPORTANCE 1 | RISK LOW | COST free | EFFORT M | MY CALL: SKIP
 
-95. Move the bot to a small cloud server (VPS)   [NEW]
+95. Move the bot to a small cloud server (VPS)   [GUIDE WRITTEN]
+    Sept 26: docs/VPS.md, step by step, plus deploy/memebot.service.
     $5-10 a month: no school filter, no VPN rate limits, runs 24/7 without your
     PC, closer to the RPC. The home PC works but breaks on filters, sleep and VPN
     hiccups. Keys on a server need care (a separate trading wallet, only the
     bankroll on it).
     IMPORTANCE 6 | RISK LOW | COST $5-10/mo | EFFORT S | MY CALL: BUILD BEFORE GOING LIVE
 
-96. Are BOOST winners bigger on unselected coins?   [NEEDS DATA]
+96. Are BOOST winners bigger on unselected coins?   [EARLY: YES]
+    Sept 26: on 50 closed trades on all coins, BOOST sales averaged +151% (12 of 14 profitable),
+    vs ~+90% on called coins. The bot's own first 7 averaged +49%. Keep watching.
     In the first forward read, BOOST sales on all coins averaged ~+148% (10 trades)
     vs ~+90% on the call channel's coins. If that holds, the history understates
     the edge. A week of shadow trades answers it.

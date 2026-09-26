@@ -209,6 +209,10 @@ config, or raise `risk.max_position_sol` by hand.
 already does this after every exit). Add `--yes` to do it. `--burn <MINT>` also burns a dead token's
 leftovers so its account can be closed.
 
+### Running 24/7 on a cloud server (recommended)
+A $5–7/month Linux server runs the bot around the clock, with no school filter, no VPN and no sleeping PC.
+Step-by-step: [docs/VPS.md](docs/VPS.md) (includes a ready systemd service, `deploy/memebot.service`).
+
 ### Running 24/7 on a home PC
 Use `memebot supervise` instead of `memebot run`. It starts the bot and:
 - **restarts it** if it crashes (after 10 s, then 20 s, 40 s ... up to 5 min between tries)
