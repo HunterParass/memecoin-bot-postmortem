@@ -359,6 +359,64 @@ class ShadowBook:
                            + [t.features.get(k) for k in feats])
         return len(trades)
 
+    def breakdown(self, now: float, hours: float = 168.0) -> list[str]:
+        """Where the shadow results come from, in plain lines (report and daily email)."""
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= hours * 3600]
+        if not rows:
+            return []
+        m = lambda xs: statistics.mean(xs) if xs else 0.0  # noqa: E731
+
+        def part(name: str, sel) -> str | None:
+            xs = [t.ret_pct for t in rows if sel(t)]
+            if not xs:
+                return None
+            return f"{name} {len(xs)} ({len(xs) / len(rows):.0%}) avg {m(xs):+.0f}%"
+
+        grad = [t for t in rows if t.graduated_at is not None]
+        out = [f"  where the last {hours / 24:.0f} days' {len(rows)} shadow trades came from: "
+               f"{len(grad) / len(rows):.0%} of the coins graduated"]
+        out.append("    " + ", ".join(p for p in (
+            part("sold into BOOST", lambda t: t.reason == "sold into BOOST"),
+            part("stopped, then graduated anyway", lambda t: t.reason == "stop" and t.graduated_at is not None),
+            part("stopped, never graduated", lambda t: t.reason == "stop" and t.graduated_at is None),
+            part("time stop", lambda t: t.reason == "time stop"),
+            part("6 h", lambda t: t.reason == "6 h")) if p))
+        boost = [t.ret_pct for t in rows if t.reason == "sold into BOOST"]
+        if boost:
+            wins = [x for x in boost if x > 0]
+            out.append(f"    BOOST sales: {len(wins)} of {len(boost)} in profit, the winners averaged {m(wins):+.0f}%")
+
+        def bucket(name: str, key, edges, fmt) -> None:
+            cells = []
+            for lo, hi in zip(edges, edges[1:]):
+                xs = [t.ret_pct for t in rows if key(t) is not None and lo <= key(t) < hi]
+                if xs:
+                    cells.append(f"{fmt(lo, hi)}: {m(xs):+.0f}% ({len(xs)})")
+            if cells:
+                out.append(f"    by {name}: " + ", ".join(cells))
+
+        bucket("coin age", lambda t: t.features.get("age_min"), (0, 5, 30, 120, 1e9),
+               lambda lo, hi: f"{lo:g}-{hi:g} min" if hi < 1e9 else f"{lo / 60:g} h+")
+        bucket("hour (UTC)", lambda t: datetime.fromtimestamp(t.ts, tz=timezone.utc).hour, (0, 6, 12, 18, 24),
+               lambda lo, hi: f"{lo:02d}-{hi:02d}")
+        bucket("entry level", lambda t: t.frac, (0, 0.65, 0.70, 2.0),
+               lambda lo, hi: f"{lo:.0%}-{hi:.0%}" if hi < 2 else f"{lo:.0%}+")
+        return out
+
+    def paper_vs_shadow(self, closed_positions) -> str | None:
+        """Paper BOOST trades next to their shadow twins (same coin). If paper keeps trailing, fills are worse
+        than the shadow replay assumes and the switch is too optimistic."""
+        shadow = {t.mint: t.ret_pct for t in self.trades if t.closed}
+        pairs = []
+        for r in closed_positions:
+            if r["strategy"] == "boost" and r["mint"] in shadow and r["entry_sol"]:
+                pairs.append(((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]))
+        if not pairs:
+            return None
+        paper, twin = statistics.mean(p for p, _ in pairs), statistics.mean(s for _, s in pairs)
+        return (f"  paper vs shadow: {len(pairs)} paper BOOST trades averaged {paper:+.1f}%, their shadow twins "
+                f"{twin:+.1f}% (gap {paper - twin:+.1f} points)")
+
     def summary_line(self, now: float) -> str:
         s = self.stats(now)
         day = self.stats(now, 24.0)

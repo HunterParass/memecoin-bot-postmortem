@@ -499,3 +499,22 @@ async def test_live_mode_boost_waits_for_readiness_but_paper_does_not():
     assert "not ready for real money" in eng.store.query("SELECT message FROM events WHERE kind='boost_trigger'")[-1]["message"]
     eng = boost_engine([5.0] * 20)                      # paper: shadow switch only
     assert await eng.boost_once() == 1
+
+
+def test_breakdown_and_paper_vs_shadow_explain_the_shadow_results():
+    book = closed_book([])
+    rows = [("sold into BOOST", 90.0, True, 2.0, 0.62), ("stop", -36.0, True, 20.0, 0.72),
+            ("stop", -36.0, False, 3.0, 0.61), ("sold into BOOST", -10.0, True, 300.0, 0.66)]
+    for i, (reason, ret, grad, age, frac) in enumerate(rows):
+        st = book.record(trig(f"B{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason, st.frac = NOW - 60, ret, reason, frac
+        st.graduated_at = NOW - 3000 if grad else None
+        st.features["age_min"] = age
+    text = "\n".join(book.breakdown(NOW))
+    assert "75% of the coins graduated" in text and "sold into BOOST 2 (50%) avg +40%" in text
+    assert "stopped, then graduated anyway 1" in text and "1 of 2 in profit, the winners averaged +90%" in text
+    assert "2 h+: -10% (1)" in text and "70%+: -36% (1)" in text
+    positions = [{"strategy": "boost", "mint": "B0", "entry_sol": 0.05, "pnl_sol": 0.04},
+                 {"strategy": "migration", "mint": "B1", "entry_sol": 0.05, "pnl_sol": 0.0}]
+    line = book.paper_vs_shadow(positions)
+    assert "1 paper BOOST trades averaged +80.0%" in line and "gap -10.0 points" in line

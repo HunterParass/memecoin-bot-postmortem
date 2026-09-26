@@ -1569,9 +1569,23 @@ class Engine:
                                                             f"{self.cfg.narrative.window_minutes:.0f} min)"
                                                             for k, n in top))
         if self.shadow is not None:
-            lines.append(self.shadow.summary_line(self.clock.now()))
-            ok, why = self.shadow.gate(self.clock.now())
+            now = self.clock.now()
+            lines.append(self.shadow.summary_line(now))
+            lines.extend(self.shadow.breakdown(now, 24.0))
+            week = self.shadow.stats(now, 168.0)
+            if week.closed:
+                lines.append(f"  last 7 days: {week.closed} closed, avg {week.avg_pct:+.1f}%, win rate {week.win_rate:.0%}")
+            pvs = self.shadow.paper_vs_shadow(self.store.closed_positions())
+            if pvs:
+                lines.append(pvs)
+            skips = self.store.query("SELECT message, COUNT(*) n FROM events WHERE kind='skip' AND message LIKE 'BOOST:%' "
+                                     "AND ts >= ? GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
+            if skips:
+                lines.append("  BOOST buys skipped today: " + "; ".join(f"{r['message'][7:]} ({r['n']})" for r in skips))
+            ok, why = self.shadow.gate(now)
             lines.append(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
+            ready, rwhy = self.shadow.readiness(now)
+            lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({rwhy})")
         s = self.stats
         lines.append(f"Since start-up: {s.candidates} tokens found, {s.evaluations} checks, "
                      f"{s.safety_rejects} failed safety, {s.signals} buy signals, {s.entries} entries")

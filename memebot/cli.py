@@ -720,6 +720,11 @@ def cmd_report(args: argparse.Namespace) -> int:
             if s.closed:
                 console.print(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}%, "
                               f"win rate {s.win_rate:.0%}")
+        for line in book.breakdown(now):
+            console.print(line)
+        pvs = book.paper_vs_shadow(store.closed_positions())
+        if pvs:
+            console.print(pvs)
         ok, why = book.gate(now)
         console.print(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
         ready, rwhy = book.readiness(now)
