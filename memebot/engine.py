@@ -95,6 +95,7 @@ class EngineStats:
 
 CURVE_FALLBACK_S = 30.0  # curve positions: indexer prices only after this long without an on-chain read
 BOOST_RETRY_S = 10.0     # a failed sell into the BOOST window is retried this often
+CRASH_PREV_MAX_AGE_S = 300.0  # an older last price doesn't make a drop a "crash in one update"
 QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is probably blocked
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 
@@ -1119,9 +1120,11 @@ class Engine:
             if not curve_quote:
                 pos.pair_address = pos.pair_address or snap.pair_address
         # A one-update "crash" is only real if both prices came from the same feed: an indexer
-        # running behind the chain would fake one when the bot switches between them.
+        # running behind the chain would fake one when the bot switches between them. Nor is it one
+        # when the last price is minutes or hours old (a restart): the stop-loss handles that.
         src = snap.sources[0] if snap is not None and snap.sources else ""
-        prev = pos.last_price_usd if self._price_src.get(pos.mint, src) == src else None
+        fresh = pos.last_update is not None and now - pos.last_update <= CRASH_PREV_MAX_AGE_S
+        prev = pos.last_price_usd if fresh and self._price_src.get(pos.mint, src) == src else None
         self._price_src[pos.mint] = src
         pos.high_price_usd = max(pos.high_price_usd, price)
         pos.price_samples.append((now, price))

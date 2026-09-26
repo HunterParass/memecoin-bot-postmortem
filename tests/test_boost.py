@@ -968,3 +968,17 @@ async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rul
     assert main(["backtest-boost", "--db", str(db), "--variant", "nope"]) == 2
     assert main(["backtest-boost", "--db", str(db), "--confirm", "97", "--skip-hours", "1,2"]) == 0
     assert "your rules" in capsys.readouterr().out
+
+
+async def test_a_drop_since_a_price_hours_old_is_a_stop_not_a_crash_in_one_update():
+    from memebot.models import MarketSnapshot
+
+    eng = boost_engine([10.0] * 20)
+    await eng.boost_once()
+    [p] = eng.portfolio.open_positions()
+    now = eng.clock.now()
+    eng._price_src[p.mint] = "dexscreener"
+    p.last_price_usd, p.last_update = p.entry_price_usd, now - 4 * 3600   # the bot was off for 4 hours
+    snap = MarketSnapshot(mint=p.mint, ts=now, price_usd=p.entry_price_usd * 0.4, sources=["dexscreener"])
+    await eng._manage_position(p, snap, now)
+    assert not p.is_open and "crash" not in p.exit_reason and "stop" in p.exit_reason
