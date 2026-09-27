@@ -826,6 +826,19 @@ class ShadowBook:
         return (f"  paper vs shadow: {len(pairs)} paper BOOST trades averaged {paper:+.1f}%, their shadow twins "
                 f"{twin:+.1f}% (gap {paper - twin:+.1f} points)")
 
+    def recording_line(self, now: float, hours: float = 24.0) -> str | None:
+        """How many recent triggers got their curve trades and holders recorded (#137)."""
+        recent = [t for t in self.trades if now - t.ts <= hours * 3600 and now - t.ts >= 300]
+        if not recent:
+            return None
+        tape = sum("tape_n_trades" in t.features for t in recent)
+        holders = sum("holders_top10_pct" in t.features for t in recent)
+        line = (f"  recorded for the last {hours:.0f} h's {len(recent)} triggers: curve trades {tape}, "
+                f"holders {holders}")
+        if not holders:
+            line += " (holders need a private RPC: HELIUS_API_KEY in .env)"
+        return line
+
     def summary_line(self, now: float) -> str:
         s = self.stats(now)
         day = self.stats(now, 24.0)

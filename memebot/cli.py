@@ -299,6 +299,10 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
 
             holder_rpc = SolanaRpc(cfg.api.rpc_url, 2.0, timeout_s=cfg.api.timeout_s, max_retries=0)
             clients.append(holder_rpc)
+            console.print("BOOST: recording the largest holders at every trigger (private RPC)")
+        elif cfg.strategies.boost.record_trigger_context:
+            console.print("[yellow]BOOST: not recording holders at triggers: the public Solana RPC refuses that "
+                          "lookup. Set HELIUS_API_KEY in .env (free at helius.dev) to record them.[/]")
         engine.boost_api = scan_api
         engine.pumpswap = swap_api
         engine.shadow = ShadowBook(cfg.strategies.boost, store, swap_api, CostModel(cfg.execution),
@@ -755,6 +759,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         tvc = book.ticks_vs_candles(now)
         if tvc:
             console.print(tvc)
+        rec = book.recording_line(now)
+        if rec:
+            console.print(rec)
         for line in book.variant_lines(now):
             console.print(line)
         ok, why = book.gate(now)

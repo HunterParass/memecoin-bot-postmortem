@@ -1056,3 +1056,29 @@ async def test_shadow_trades_scored_under_older_replay_rules_are_rescored():
     assert await book.resolve_once(NOW + 3000) == 0          # not a new close...
     assert st.fill_model == FILL_MODEL and st.ret_pct < -45   # ...but re-scored: the dip went to -50%, not -30%
     assert st.variants["stop -40%"]["ret"] < -46
+
+
+def test_dotenv_ignores_empty_template_lines_and_the_last_value_wins(tmp_path, monkeypatch):
+    from memebot.config import load_dotenv
+
+    env = tmp_path / ".env"
+    env.write_text("HELIUS_API_KEY=\nOTHER=first\n# pasted later:\nHELIUS_API_KEY=abc123\nOTHER=second\n")
+    for k in ("HELIUS_API_KEY", "OTHER"):
+        monkeypatch.delenv(k, raising=False)
+    load_dotenv(env)
+    import os
+    assert os.environ["HELIUS_API_KEY"] == "abc123" and os.environ["OTHER"] == "second"
+    monkeypatch.setenv("OTHER", "from the shell")   # a real environment variable still wins
+    load_dotenv(env)
+    assert os.environ["OTHER"] == "from the shell"
+
+
+def test_report_line_says_how_many_triggers_got_their_context_recorded():
+    book = closed_book([])
+    a = book.record(trig("A", ts=NOW - 3600), traded=False)
+    book.record(trig("B", ts=NOW - 3600), traded=False)
+    a.features.update(tape_n_trades=300)
+    line = book.recording_line(NOW)
+    assert "2 triggers: curve trades 1, holders 0" in line and "HELIUS_API_KEY" in line
+    a.features.update(holders_top10_pct=40.0)
+    assert "HELIUS" not in book.recording_line(NOW)

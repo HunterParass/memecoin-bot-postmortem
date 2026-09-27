@@ -678,10 +678,13 @@ class Secrets(BaseModel):
 
 
 def load_dotenv(path: str | Path = ".env") -> None:
-    """Minimal .env loader (KEY=VALUE lines). Existing env vars win."""
+    """Minimal .env loader (KEY=VALUE lines). Existing env vars win. Empty values are skipped, and if a key
+    appears twice the last line with a value wins: `.env.example` ships with empty lines such as
+    `HELIUS_API_KEY=`, and a key pasted further down must not lose to them."""
     p = Path(path)
     if not p.exists():
         return
+    values: dict[str, str] = {}
     for raw in p.read_text().splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
@@ -689,7 +692,11 @@ def load_dotenv(path: str | Path = ".env") -> None:
         key, _, value = line.partition("=")
         key = key.strip().removeprefix("export ").strip()
         value = value.strip().strip('"').strip("'")
-        os.environ.setdefault(key, value)
+        if value:
+            values[key] = value
+    for key, value in values.items():
+        if not os.environ.get(key):
+            os.environ[key] = value
 
 
 def load_config(path: str | Path | None = "config.yaml") -> Config:
