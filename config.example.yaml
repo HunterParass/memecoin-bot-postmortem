@@ -53,8 +53,8 @@ strategies:
     max_frac: 0.97                #   trigger (shadow trade, curve trades and holders recorded)
     buy_frac: 0.85                # buy once it reaches 85% (Sept 28 sweep: buying at 60% with a -30% stop lost ~5% a
     max_buy_frac: 0.97            #   trade with realistic fills; 85% with no stop was the best region), not past 97%
-    buy_confirm_s: 30             # ...and only once it has held 85% for 30 s: coins pushed through graduation within
-                                  #   seconds of 85% sell off after it (Ideas #182). 0: buy at first sight
+    buy_confirm_s: 30             # ...and only once it has held 85% for 30 s: skips coins that spike to 85% and
+                                  #   collapse; beat first sight in every period (Ideas #182). 0: first sight
     skip_mayhem: true             # pump.fun's Mayhem (AI-agent) coins get no BOOST buyback
     insider_alarm: false          # sell on the curve if the biggest holders at the buy sell 10% of their bag (#179)
     buy_wait_minutes: 120         # stop watching a trigger after this long

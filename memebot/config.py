@@ -308,9 +308,9 @@ class BoostStrategyConfig(StrategyToggle):
     max_buy_frac: float = 0.97         # don't buy a coin already past this (it's about to graduate)
     buy_wait_minutes: float = 120.0    # stop waiting for the buy level after this long
     # Ideas #182: buy only once the coin has been at buy_frac for this long without graduating, at the first
-    # scan after that when it trades between buy_frac and max_buy_frac. Every study (candles: the minute after
-    # one CLOSED at 85%) and the shadow book buy like this; buying at first sight also buys the coins pushed
-    # through graduation within seconds, which lost 5-28% a trade in the forward test. 0: buy at first sight.
+    # scan after that when it trades between buy_frac and max_buy_frac. Replayed trade by trade, waiting 30 s
+    # beat buying at first sight in all three periods (+2 to +13 points a coin: it skips coins that spike to
+    # 85% and collapse); 45-60 s was worse. Every study and the shadow book buy like this. 0: first sight.
     buy_confirm_s: float = 30.0
     max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
