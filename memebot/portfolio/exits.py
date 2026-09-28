@@ -120,6 +120,11 @@ def decide_exit(
         return ExitDecision(1.0, "emergency: creator is selling", urgent=True)
 
     # 2. Sell into pump.fun's post-graduation BOOST buys (known buyer for the first 5 minutes)
+    if cfg.sell_when_boost_done and pos.migrated_at is not None and not pos.boost_sold \
+            and pos.boost_mode in ("COMPLETED", "NONE") and now - pos.migrated_at >= 20.0:
+        what = "finished" if pos.boost_mode == "COMPLETED" else "not coming for this coin"
+        return ExitDecision(1.0, f"BOOST buyback {what} ({now - pos.migrated_at:.0f}s after graduation, {gain:+.0f}%)",
+                            boost=True)
     if cfg.sell_into_boost_pct > 0 and pos.migrated_at is not None and not pos.boost_sold:
         since = now - pos.migrated_at
         # the buyback runs a little past its nominal 5 minutes (it was seen buying until ~340-390 s)

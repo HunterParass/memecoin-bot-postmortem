@@ -248,6 +248,7 @@ class Engine:
                     decimals=d.get("decimals", 6), failed_sells=d.get("failed_sells", 0),
                     pair_address=d.get("pair_address"), entry_mcap_usd=d.get("entry_mcap_usd"),
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
+                    boost_mode=d.get("boost_mode"),
                 )
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:
@@ -1106,6 +1107,36 @@ class Engine:
             self.shadow.set_decision(st, decision)
         return bought
 
+    async def boost_mode_once(self) -> int:
+        """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
+        rules sell at once when it says the buyback is finished or isn't coming."""
+        if self.boost_api is None or not hasattr(self.boost_api, "coin") or self.offline_since is not None:
+            return 0
+        now = self.clock.now()
+        n = 0
+        for p in self.portfolio.open_positions():
+            if p.strategy != "boost" or p.migrated_at is None or p.boost_sold:
+                continue
+            try:
+                c = await self.boost_api.coin(p.mint)
+            except Exception as exc:
+                log.debug("boost_mode of %s: %s", p.symbol, exc)
+                continue
+            mode = (c or {}).get("boost_mode")
+            n += 1
+            if mode and mode != p.boost_mode:
+                p.boost_mode = mode
+                msg = f"{p.symbol}: pump.fun buyback {mode} {now - p.migrated_at:.0f}s after graduation"
+                log.info(msg)
+                self.store.event("boost_mode", msg, p.mint, ts=now)
+                self.store.upsert_position(p)
+                st = next((t for t in (self.shadow.trades if self.shadow is not None else ()) if t.mint == p.mint), None)
+                if st is not None:
+                    seen = dict(st.features.get("boost_mode_seen") or {})
+                    seen[mode] = round(now - p.migrated_at, 1)
+                    self.shadow.add_features(st, {"boost_mode_seen": seen})
+        return n
+
     async def boost_shadow_once(self) -> int:
         if self.shadow is None or self.offline_since is not None:
             return 0
@@ -1693,6 +1724,7 @@ class Engine:
             tasks.append(asyncio.create_task(self._loop("boost_shadow", self.boost_shadow_once, 60.0)))
             if self.cfg.strategies.boost.record_trigger_context:
                 tasks.append(asyncio.create_task(self._loop("boost_record", self.boost_record_once, 30.0)))
+            tasks.append(asyncio.create_task(self._loop("boost_mode", self.boost_mode_once, 10.0)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:

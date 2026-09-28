@@ -1327,3 +1327,39 @@ async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_
     assert st2.variants["buy at the trigger (60%+)"]["ret"] is not None
     assert book.stats(NOW + 3000, 24).closed == 1                                    # the switch only sees buys
     assert "the current rules bought 1" in "\n".join(book.variant_lines(NOW + 3000))
+
+
+async def test_a_finished_or_missing_buyback_sells_at_once():
+    from memebot.models import MarketSnapshot
+
+    ex = Config().exits_for("boost")
+    pos = Position(mint="M", symbol="M", strategy="boost", stage=Stage.MIGRATED, opened_at=NOW, entry_price_usd=1.0,
+                   entry_sol=0.07, tokens=100.0, remaining_tokens=100.0, high_price_usd=1.0)
+    pos.migrated_at = NOW
+    assert decide_exit(pos, 1.3, ex, NOW + 60) is None                    # buyback running: hold for 300 s
+    pos.boost_mode = "NONE"
+    assert decide_exit(pos, 1.3, ex, NOW + 10) is None                     # too soon to trust a NONE
+    assert "not coming" in decide_exit(pos, 1.3, ex, NOW + 25).reason
+    pos.boost_mode = "COMPLETED"
+    d = decide_exit(pos, 1.3, ex, NOW + 200)
+    assert d.boost and "finished" in d.reason
+
+    eng = boost_engine([10.0] * 20)
+    eng.cfg.exit_overrides.boost.update(sell_when_boost_done=True)
+    await eng.boost_once()
+    [p] = eng.portfolio.open_positions()
+    p.stage, p.migrated_at = Stage.MIGRATED, eng.clock.now()
+
+    class Api(FakeScanApi):
+        async def coin(self, mint):
+            return {"mint": mint, "boost_mode": "COMPLETED"}
+
+    eng.boost_api = Api([])
+    eng.clock.advance(120)
+    assert await eng.boost_mode_once() == 1 and p.boost_mode == "COMPLETED"
+    assert any("buyback COMPLETED" in r["message"] for r in eng.store.query("SELECT message FROM events"))
+    assert eng.shadow.trades[-1].features["boost_mode_seen"] == {"COMPLETED": 120.0}
+    snap = MarketSnapshot(mint=p.mint, ts=eng.clock.now(), price_usd=p.entry_price_usd * 1.2, sol_price_usd=117.0,
+                          sources=["dexscreener"])
+    await eng._manage_position(p, snap, eng.clock.now())
+    assert not p.is_open and "buyback finished" in p.exit_reason

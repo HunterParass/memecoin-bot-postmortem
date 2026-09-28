@@ -394,6 +394,9 @@ class ExitConfig(BaseModel):
     # Holding a bonding-curve token when it graduates: sell this % of it during the BOOST window
     # (the protocol buys for 5 minutes after graduation). 0 = off.
     sell_into_boost_pct: float = 0.0
+    # Sell at once when pump.fun says the buyback for this coin is finished (COMPLETED) or isn't coming
+    # (NONE), instead of waiting for boost_sell_after_s: there's no buyer left to sell into.
+    sell_when_boost_done: bool = False
     # ...this many seconds after graduation (the window closes 30 s before BOOST ends at 300 s). Selling
     # later in the window did better in the Aug-Sep 2026 data (research/DEEP_RESEARCH.md, #11).
     boost_sell_after_s: float = 20.0
@@ -434,7 +437,7 @@ class StrategyExitOverrides(BaseModel):
         "max_hold_hours": 6.0, "exit_on_creator_sell": False,
         # sell 300 s after graduation: the buyback runs until ~340-390 s (Ideas #78); 270-300 s beat 180 s
         "emergency_liquidity_drop_pct": 1e9, "sell_into_boost_pct": 100.0, "boost_sell_after_s": 300.0,
-        "exit_after_graduation_s": 360.0,
+        "exit_after_graduation_s": 360.0, "sell_when_boost_done": True,
     })
     # Swing trades are closed by the daily rule; these only guard against a crash between checks.
     swing: dict = Field(default_factory=lambda: {

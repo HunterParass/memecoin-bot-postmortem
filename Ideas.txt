@@ -562,6 +562,11 @@ and graduation price curves (`memebot migration-curve`).
     338-393 s, none done before 180 s. Selling at 180 s (or 240 s) is well inside
     the buyback. Mayhem-mode coins (about 1 in 5 curves) get no buyback; they
     fail the scanner's standard-curve check, so the bot never buys them.
+    Sept 28: BUILT. For held BOOST coins that graduated the bot reads the status
+    every 10 s (pump.fun /coins-v2/{mint}), records when it changes (event +
+    boost_mode_seen on the shadow trade), and sells at once when it says the
+    buyback is COMPLETED or NONE (from 20 s after graduation), instead of
+    waiting for the 300 s mark with no buyer left (exits.sell_when_boost_done).
     IMPORTANCE 6 | RISK LOW | COST ~free (metered trades, held coins only) | EFFORT M | MY CALL: BUILD LATER
 
 79. On-chain trigger scanner instead of polling pump.fun   [NOT NEEDED]

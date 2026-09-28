@@ -53,6 +53,10 @@ class PumpFunApi(HttpApi):
         coins = [c for c in await self.created_coins(creator) if c.get("mint") != exclude_mint]
         return CreatorHistory(len(coins), sum(1 for c in coins if c.get("complete")))
 
+    async def coin(self, mint: str) -> dict | None:
+        """One coin's pump.fun record (market cap, boost_mode, ...), or None if pump.fun doesn't know it."""
+        return await self.get(f"/coins-v2/{mint}", allow_404=True)  # /coins/{mint} answers 404 on this API
+
     async def recently_traded(self, limit: int = 100) -> list[dict]:
         """Bonding-curve coins with the most recent trades (about the last 5 seconds of activity)."""
         d = await self.get("/coins", params={"offset": 0, "limit": limit, "sort": "last_trade_timestamp",
