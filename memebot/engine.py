@@ -768,8 +768,9 @@ class Engine:
             return None
         exits = self.cfg.exits_for(sig.strategy)
         buy_fee = getattr(self.cfg.strategy_config(sig.strategy), "priority_fee_sol", None)
+        sizing_stop = getattr(self.cfg.strategy_config(sig.strategy), "sizing_stop_pct", None) or exits.stop_loss_pct
         size, binding = self.risk.size_position(
-            sig, equity, self.portfolio.cash_sol, exits.stop_loss_pct, self.regime.state.multiplier,
+            sig, equity, self.portfolio.cash_sol, sizing_stop, self.regime.state.multiplier,
             sol_price, self.portfolio.exposure_sol(),
         )
         if size <= 0:

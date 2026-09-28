@@ -116,6 +116,9 @@ class StrategyToggle(BaseModel):
     max_chase_5m_pct: float = 25.0
     # Priority fee for this strategy's buys on the bonding curve (None = execution.priority_fee_sol).
     priority_fee_sol: float | None = None
+    # Stop distance used to size positions (None: the strategy's own stop). A strategy without a stop
+    # would otherwise get tiny positions that fees eat.
+    sizing_stop_pct: float | None = None
     # Pause the strategy after a bad run (risk.strategy_review_trades), and count its losses toward the
     # loss-streak cooldown. Off only for strategies that switch themselves on and off.
     auto_pause: bool = True
@@ -251,26 +254,21 @@ class ShadowVariant(BaseModel):
 
 
 def _default_variants() -> dict[str, ShadowVariant]:
+    """Around the current rules (trigger at 85%, no stop, sell 300 s after graduation)."""
     return {
-        "stop -25%": ShadowVariant(stop_pct=25),
-        "stop -40%": ShadowVariant(stop_pct=40),
-        "half -20%, half -35%": ShadowVariant(split_stop=(20, 35)),
-        "sell 120 s after grad.": ShadowVariant(exit_after_s=120),
+        "stop -30%": ShadowVariant(stop_pct=30),
+        "stop -50%": ShadowVariant(stop_pct=50),
+        "sell 180 s after grad.": ShadowVariant(exit_after_s=180),
         "sell 240 s after grad.": ShadowVariant(exit_after_s=240),
+        "sell 360 s after grad.": ShadowVariant(exit_after_s=360),
+        "30-min curve time stop": ShadowVariant(curve_time_stop_min=30),
         "take +100% from 120 s": ShadowVariant(take_pct=100),
-        "15-min curve time stop": ShadowVariant(curve_time_stop_min=15),
-        "confirm after 1 min": ShadowVariant(confirm_pct=97),
+        "enter at 90%": ShadowVariant(entry_frac=0.9),
         "within 5% of the high": ShadowVariant(max_below_peak_pct=5),
         # the one curve feature that pointed the same way in both halves of the history (208 trades, #81)
         "buys 60%+ of 5-min trades": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}),
-        # Ideas #103: coins that reach 60% within a minute or two of launch (bundled launches?)
+        # Ideas #103: coins that reach the trigger within a minute or two of launch (bundled launches?)
         "coin 2+ min old": ShadowVariant(feature_min={"age_min": 2}),
-        # the best region of the Sept 28 sweep (research/boost_sweep.py): enter late, no stop (crash-through
-        # fills make stops expensive), give up after 2 h on the curve, sell 300 s after graduation
-        "enter 80%, no stop, sell 300 s": ShadowVariant(entry_frac=0.8, stop_pct=100, curve_time_stop_min=120,
-                                                        exit_after_s=300),
-        "enter 85%, no stop, sell 300 s": ShadowVariant(entry_frac=0.85, stop_pct=100, curve_time_stop_min=120,
-                                                        exit_after_s=300),
     }
 
 
@@ -289,8 +287,11 @@ class BoostStrategyConfig(StrategyToggle):
     enabled: bool = True
     confirmations: int = 1
     scan_interval_s: float = 5.0
-    entry_frac: float = 0.60           # market cap / graduation market cap to trigger
-    max_frac: float = 0.80             # don't chase a coin that is already close to graduating
+    # Sept 28 sweep (research/boost_sweep.py, realistic fills): entering at 85% of the graduation market
+    # cap with no stop was the best region (+3.2% a trade on the history, 83% chance of being above zero)
+    # where the old 60% / -30% rules lost 5.2% (1% chance). Still paper: not proven.
+    entry_frac: float = 0.85           # market cap / graduation market cap to trigger
+    max_frac: float = 0.95             # don't chase a coin that is already about to graduate
     max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
     max_positions: int = 2
@@ -319,6 +320,9 @@ class BoostStrategyConfig(StrategyToggle):
     # decides instead; the daily loss limit and the kill switch still apply.
     auto_pause: bool = False
     loss_streak_cooldown: bool = False
+    # BOOST has no stop (exit_overrides.boost); size it as if the stop were 30% away (~5% of equity), the
+    # size the research assumed. A losing trade loses ~88% of that.
+    sizing_stop_pct: float | None = 30.0
     # Other rule sets replayed on the same shadow trades, for the report only: nothing switches to a
     # variant by itself. After a few weeks, a variant that keeps leading by more than its noise band on
     # 100+ triggers is worth adopting by hand. {} turns the comparison off.
@@ -408,12 +412,16 @@ class StrategyExitOverrides(BaseModel):
     # other exits. Liquidity "drops" when the coin moves from the curve to its pool, so that
     # emergency is off; a price crash still sells.
     boost: dict = Field(default_factory=lambda: {
-        "stop_loss_pct": 30.0, "take_profits": [], "trailing_activate_pct": 1e9, "breakeven_after_first_tp": False,
-        # 99% of BOOST trades resolve within 30 minutes; a coin stuck on the curve longer only blocks a slot
-        "time_stop_minutes": 30.0, "time_stop_min_gain_pct": 1e9,
+        # No stop: coins crash through a stop within a second, so stops filled near -50% and cost more than
+        # they saved (Sept 28 sweep). The one-update crash exit is a stop too, so it's off as well.
+        "stop_loss_pct": 100.0, "emergency_price_crash_pct": 1e9,
+        "take_profits": [], "trailing_activate_pct": 1e9, "breakeven_after_first_tp": False,
+        # a coin still on the curve after 2 hours isn't going to graduate soon; free the slot
+        "time_stop_minutes": 120.0, "time_stop_min_gain_pct": 1e9,
         "max_hold_hours": 6.0, "exit_on_creator_sell": False,
-        "emergency_liquidity_drop_pct": 1e9, "sell_into_boost_pct": 100.0, "boost_sell_after_s": 180.0,
-        "exit_after_graduation_s": 300.0,
+        # sell 300 s after graduation: the buyback runs until ~340-390 s (Ideas #78); 270-300 s beat 180 s
+        "emergency_liquidity_drop_pct": 1e9, "sell_into_boost_pct": 100.0, "boost_sell_after_s": 300.0,
+        "exit_after_graduation_s": 360.0,
     })
     # Swing trades are closed by the daily rule; these only guard against a crash between checks.
     swing: dict = Field(default_factory=lambda: {
@@ -736,6 +744,11 @@ STALE_SETTINGS = (
      "without the shadow switch, BOOST keeps trading through its losing stretches"),
     (("strategies", "boost", "shadow_min_avg_pct"), lambda v: isinstance(v, (int, float)) and v < 5,
      "a +5% bar (not 0%) cut the worst replayed drawdown from 78% to 50% (research/POSTMORTEM.md)"),
+    (("strategies", "boost", "entry_frac"), lambda v: isinstance(v, (int, float)) and v < 0.8,
+     "with realistic fills the 60% trigger loses ~5% a trade; the default is now 85% (research/POSTMORTEM.md, "
+     "'Mass tests')"),
+    (("strategies", "boost", "max_frac"), lambda v: isinstance(v, (int, float)) and v <= 0.85,
+     "with the trigger at 85% the chase limit is now 95%"),
 )
 
 

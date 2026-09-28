@@ -42,7 +42,7 @@ def coin(mint="M1", frac=0.62, age_min=20.0, ath_ratio=1.0, standard=True, compl
 
 
 def test_scanner_triggers_once_at_the_entry_level():
-    sc = BoostScanner(Config().strategies.boost)
+    sc = BoostScanner(old_levels(Config()).strategies.boost)
     assert sc.scan([coin(frac=0.55)], NOW) == []
     [t] = sc.scan([coin(frac=0.63)], NOW + 5)
     assert t.mint == "M1" and t.frac == pytest.approx(0.63) and t.price_sol == pytest.approx(0.63 * GRAD / 1e9)
@@ -50,7 +50,7 @@ def test_scanner_triggers_once_at_the_entry_level():
 
 
 def test_scanner_skips_late_old_rejected_odd_and_graduated_coins():
-    sc = BoostScanner(Config().strategies.boost)
+    sc = BoostScanner(old_levels(Config()).strategies.boost)
     coins = [coin("LATE", frac=0.85), coin("OLD", age_min=13 * 60), coin("REJ", ath_ratio=1.3),
              coin("ODD", standard=False), coin("DONE", complete=True), coin("OK")]
     assert [t.mint for t in sc.scan(coins, NOW)] == ["OK"]
@@ -59,6 +59,20 @@ def test_scanner_skips_late_old_rejected_odd_and_graduated_coins():
 
 
 COSTS = SideCosts(buy_pct=0.0, sell_amm_pct=0.0, sell_curve_pct=0.0, fixed_pct=0.0)
+
+
+def old_levels(cfg: Config) -> Config:
+    """The scanner mechanics tests use coins at 60-80% of graduation (the trigger before Sept 28)."""
+    cfg.strategies.boost.entry_frac, cfg.strategies.boost.max_frac = 0.60, 0.80
+    return cfg
+
+
+def old_exits(cfg: Config) -> Config:
+    """The BOOST exits before Sept 28 (-30% stop, crash exit, sell 180 s after graduation), for the tests of
+    exit mechanics that still exist under other settings."""
+    cfg.exit_overrides.boost.update(stop_loss_pct=30.0, emergency_price_crash_pct=45.0, time_stop_minutes=30.0,
+                                    boost_sell_after_s=180.0, exit_after_graduation_s=300.0)
+    return cfg
 
 
 def candles(prices, start=NOW):
@@ -112,7 +126,7 @@ class FakeSwapApi:
 
 
 def trig(mint="M1", ts=NOW, frac=0.62):
-    sc = BoostScanner(Config().strategies.boost)
+    sc = BoostScanner(old_levels(Config()).strategies.boost)
     [t] = sc.scan([coin(mint, frac=frac, now=ts)], ts)
     return t
 
@@ -166,17 +180,24 @@ def test_curve_account_decoding():
 
 
 def test_boost_exit_overrides_and_the_post_graduation_fallback():
-    ex = Config().exits_for("boost")
-    assert ex.stop_loss_pct == 30 and ex.take_profits == [] and ex.sell_into_boost_pct == 100
-    assert ex.boost_sell_after_s == 180 and ex.exit_after_graduation_s == 300 and ex.max_hold_hours == 6
+    cfg = Config()
+    ex = cfg.exits_for("boost")
+    # Sept 28 rules: no stop (and no one-update crash exit), sell 300 s after graduation, fallback at 360 s
+    assert ex.stop_loss_pct == 100 and ex.emergency_price_crash_pct > 1e6 and ex.take_profits == []
+    assert ex.boost_sell_after_s == 300 and ex.exit_after_graduation_s == 360 and ex.time_stop_minutes == 120
+    assert cfg.strategies.boost.entry_frac == 0.85 and cfg.strategies.boost.sizing_stop_pct == 30
+    curve = Position(mint="M", symbol="M", strategy="boost", stage=Stage.CURVE, opened_at=NOW, entry_price_usd=1.0,
+                     entry_sol=0.07, tokens=100.0, remaining_tokens=100.0, high_price_usd=1.0)
+    assert decide_exit(curve, 0.2, ex, NOW + 60, prev_price_usd=1.0) is None      # -80% in one update: held
     pos = Position(mint="M", symbol="M", strategy="boost", stage=Stage.MIGRATED, opened_at=NOW, entry_price_usd=1.0,
                    entry_sol=0.07, tokens=100.0, remaining_tokens=100.0, high_price_usd=1.0)
     pos.migrated_at = NOW
-    d = decide_exit(pos, 1.5, ex, NOW + 200)
+    assert decide_exit(pos, 1.5, ex, NOW + 200) is None
+    d = decide_exit(pos, 1.5, ex, NOW + 310)                   # inside the window, which now runs past 270 s
     assert d.boost and d.sell_fraction == 1.0
     pos.boost_sold = True                                                   # the BOOST sell failed
-    assert decide_exit(pos, 1.5, ex, NOW + 250) is None
-    assert "graduated" in decide_exit(pos, 1.5, ex, NOW + 310).reason
+    assert decide_exit(pos, 1.5, ex, NOW + 340) is None
+    assert "graduated" in decide_exit(pos, 1.5, ex, NOW + 365).reason
 
 
 class FakeScanApi:
@@ -188,7 +209,7 @@ class FakeScanApi:
 
 
 def boost_engine(gate_rets):
-    cfg = Config()
+    cfg = old_levels(Config())
     cfg.strategies.migration.enabled = False
     cfg.paper.fail_rate = 0.0
     cfg.paper.extra_slippage_bps = 0
@@ -273,7 +294,7 @@ def test_a_migrated_curve_account_reads_as_graduated():
 def test_scanner_does_not_rejudge_coins_after_a_restart():
     book = closed_book([])
     book.record(trig("M1", ts=NOW - 600), traded=True)
-    sc = BoostScanner(Config().strategies.boost, already_seen=book.seen())
+    sc = BoostScanner(old_levels(Config()).strategies.boost, already_seen=book.seen())
     assert sc.scan([coin("M1", frac=0.7), coin("M2", frac=0.7)], NOW)[0].mint == "M2"
 
 
@@ -300,6 +321,7 @@ async def test_indexer_prices_dont_drive_fresh_curve_positions_or_fake_crashes()
     from memebot.models import MarketSnapshot
 
     eng = boost_engine([10.0] * 20)
+    old_exits(eng.cfg)
     await eng.boost_once()
     [p] = eng.portfolio.open_positions()
     eng.pool_prices = FakeCurves(complete=False)
@@ -365,10 +387,10 @@ def test_boost_time_stop_frees_the_slot_of_a_coin_stuck_on_the_curve():
     ex = Config().exits_for("boost")
     pos = Position(mint="M", symbol="M", strategy="boost", stage=Stage.CURVE, opened_at=NOW, entry_price_usd=1.0,
                    entry_sol=0.07, tokens=100.0, remaining_tokens=100.0, high_price_usd=1.0)
-    assert decide_exit(pos, 1.1, ex, NOW + 29 * 60) is None
-    assert "time stop" in decide_exit(pos, 1.1, ex, NOW + 31 * 60).reason
-    pos.migrated_at = NOW + 30 * 60                       # graduated at minute 30: the BOOST exit decides
-    assert decide_exit(pos, 1.1, ex, NOW + 31 * 60) is None
+    assert decide_exit(pos, 1.1, ex, NOW + 119 * 60) is None
+    assert "time stop" in decide_exit(pos, 1.1, ex, NOW + 121 * 60).reason
+    pos.migrated_at = NOW + 120 * 60                      # graduated at minute 120: the BOOST exit decides
+    assert decide_exit(pos, 1.1, ex, NOW + 121 * 60) is None
     cs = candles([(1.0, 1.1, 0.9, 1.0)] * 40)
     assert simulate(NOW, 1.0, cs[:19], None, NOW + 20 * 60, COSTS, curve_time_stop_s=1800) is None
     t, ret, why = simulate(NOW, 1.0, cs, None, NOW + 40 * 60, COSTS, curve_time_stop_s=1800)
@@ -380,7 +402,7 @@ def test_shadow_trades_keep_trigger_features_and_export_to_csv(tmp_path):
 
     c = coin("M1", frac=0.62)
     c.update(reply_count=7, is_currently_live=True, twitter="https://x.com/a", creator="CRE", is_holder_reward=True)
-    [t] = BoostScanner(Config().strategies.boost).scan([c], NOW)
+    [t] = BoostScanner(old_levels(Config()).strategies.boost).scan([c], NOW)
     assert t.features["replies"] == 7 and t.features["live"] and t.features["age_min"] == pytest.approx(20.0)
     assert t.features["holder_reward"] and not t.features["creator_named"]
     book = ShadowBook(Config().strategies.boost, Store(":memory:"))
@@ -560,6 +582,7 @@ async def test_a_failed_boost_sell_is_retried_every_10_seconds():
     from memebot.models import Fill, Side
 
     eng = boost_engine([10.0] * 20)
+    old_exits(eng.cfg)
     await eng.boost_once()
     [p] = eng.portfolio.open_positions()
     p.stage, p.migrated_at = Stage.MIGRATED, eng.clock.now()
@@ -968,9 +991,9 @@ async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rul
     assert "30 triggers" in text and "current rules" in text and "stop -40%" in text
     assert "worse, beyond the noise" in text       # -40% lets the dips fall to the curve time stop at -70%
     # the same from the command line, with a variant from the config
-    assert main(["backtest-boost", "--db", str(db), "--variant", "stop -25%", "--min-trades", "5"]) == 0
+    assert main(["backtest-boost", "--db", str(db), "--variant", "stop -30%", "--min-trades", "5"]) == 0
     out = capsys.readouterr().out
-    assert "stop -25%" in out and "30 triggers" in out
+    assert "stop -30%" in out and "30 triggers" in out
     assert main(["backtest-boost", "--db", str(db), "--variant", "nope"]) == 2
     assert main(["backtest-boost", "--db", str(db), "--confirm", "97", "--skip-hours", "1,2"]) == 0
     assert "your rules" in capsys.readouterr().out
@@ -982,6 +1005,7 @@ async def test_a_drop_since_a_price_hours_old_is_a_stop_not_a_crash_in_one_updat
     from memebot.models import MarketSnapshot
 
     eng = boost_engine([10.0] * 20)
+    old_exits(eng.cfg)
     await eng.boost_once()
     [p] = eng.portfolio.open_positions()
     now = eng.clock.now()
@@ -1154,3 +1178,22 @@ def test_prune_raw_drops_old_tapes_and_paths_only():
     store.path_put("OLD", NOW - 200 * 86400, {"path": []})
     assert store.prune_raw(NOW - 120 * 86400) == 2
     assert store.tape_get("NEW") is not None and store.tape_get("OLD") is None and store.size_mb() == 0.0
+
+
+async def test_boost_without_a_stop_is_sized_as_if_the_stop_were_30_percent_away():
+    eng = boost_engine([10.0] * 20)
+    await eng.boost_once()
+    [p] = eng.portfolio.open_positions()
+    wide = boost_engine([10.0] * 20)
+    wide.cfg.strategies.boost.sizing_stop_pct = None           # size from the (absent) stop: much smaller
+    await wide.boost_once()
+    [q] = wide.portfolio.open_positions()
+    assert p.entry_sol > 2 * q.entry_sol
+
+
+def test_old_boost_trigger_levels_in_a_config_file_are_flagged():
+    from memebot.config import stale_settings
+
+    warnings = stale_settings({"strategies": {"boost": {"entry_frac": 0.60, "max_frac": 0.80}}})
+    assert len(warnings) == 2 and "85%" in warnings[0]
+    assert not stale_settings({"strategies": {"boost": {"entry_frac": 0.85, "max_frac": 0.95}}})

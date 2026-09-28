@@ -1221,9 +1221,23 @@ and graduation price curves (`memebot migration-curve`).
     re-scored automatically.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: BUILT
 
+175. BOOST rules moved to the sweep's best region   [BUILT, PAPER]
+    Sept 28: trigger at 85% of the graduation market cap (chase limit 95%), no
+    stop and no one-update crash exit, give up after 2 h on the curve, sell
+    300 s after graduation (the sell window now runs past 270 s, fallback at
+    360 s). Sized as if the stop were 30% away (sizing_stop_pct), so trades
+    stay ~5% of equity; a loser loses ~88% of that. History: +3.2% a trade,
+    83% chance of being above zero (day-block bootstrap), vs -5.2% and 1% for
+    the old rules. A 0.8 SOL bankroll at 5% a trade still swung 57% below its
+    peak in the replay. Shadow variants re-centred on the new rules. Configs
+    that still set entry_frac 0.60 / max_frac 0.80 get a start-up warning.
+    IMPORTANCE 8 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER ONLY
+
 ================================================================================
  MY TOP LIST (updated Sept 26)
-   Where we are (Sept 26, night): BOOST is the only strategy on (paper, shadow switch
+   Sept 28: mass sweeps (#173) found no clearly profitable rule; BOOST now runs the
+   best region (#175: enter 85%, no stop, sell 300 s), still paper.
+   Where we were (Sept 26, night): BOOST is the only strategy on (paper, shadow switch
    at +5%). Replaying trades second by second showed coins crash through the stop:
    stops fill near -50%, not -37%. With realistic fills the history is -6% a trade
    (+0.4% in its best month) and the forward test -4.8% on 21 trades. BOOST as built
