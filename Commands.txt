@@ -1,0 +1,167 @@
+MEMEBOT COMMANDS - quick reference
+===================================
+Type everything below into COMMAND PROMPT (cmd), not PowerShell.
+(In PowerShell, type  cmd  and press Enter first.)
+Lines starting with  REM  are notes, not commands.
+
+
+-----------------------------------------------------------------------
+A. FIRST TIME ON A NEW PC (e.g. the home PC) - do this once
+-----------------------------------------------------------------------
+Install first (normal installers, tick "Add Python to PATH"):
+  - Python 3.11 or newer:  https://www.python.org/downloads/
+  - Git:                   https://git-scm.com/download/win
+
+Then, in Command Prompt:
+
+  cd %USERPROFILE%
+  git clone https://github.com/HunterParass/ClaudeBot.git
+  cd ClaudeBot
+  git checkout claude/eager-volta-xefnr7
+  py -3.11 -m venv .venv
+  .venv\Scripts\activate
+  pip install -e ".[all,dev]"
+  memebot init --bankroll 0.8
+
+Now open the .env file and paste your keys (Notepad works):
+
+  notepad .env
+
+  Put these in (no quotes, no spaces around =):
+    JUPITER_API_KEY=...        (https://developers.jup.ag/portal)
+    HELIUS_API_KEY=...         (https://www.helius.dev - needed for the insider alarm / holders)
+    EMAIL_ADDRESS=...          (your Gmail)
+    EMAIL_APP_PASSWORD=...     (Google app password, NOT your normal password)
+    TELEGRAM_BOT_TOKEN=...     (from @BotFather, optional)
+    TELEGRAM_CHAT_ID=...       (your chat id, optional)
+    HEARTBEAT_URL=...          (healthchecks.io ping URL, optional: emails you if the PC goes off)
+  Save and close. Never share this file or paste keys into chat.
+
+Check everything works:
+
+  memebot test-email
+  memebot doctor --net
+
+Start it (paper = fake money):
+
+  memebot supervise --paper
+
+Make it start by itself after restarts / power cuts (needs an ADMINISTRATOR PowerShell,
+right-click PowerShell > Run as administrator, then):
+
+  cd $env:USERPROFILE\ClaudeBot
+  powershell -ExecutionPolicy Bypass -File scripts\windows\install-autostart.ps1 -AtStartup
+  Start-ScheduledTask -TaskName memebot
+
+(Without -AtStartup it starts when you log in instead, in a window you can see.)
+
+
+-----------------------------------------------------------------------
+B. EVERY TIME YOU OPEN A NEW COMMAND PROMPT
+-----------------------------------------------------------------------
+  cd %USERPROFILE%\ClaudeBot
+  .venv\Scripts\activate
+
+The prompt shows (.venv) at the start when it worked. Every memebot command needs this.
+
+
+-----------------------------------------------------------------------
+C. START / STOP / RESTART
+-----------------------------------------------------------------------
+  memebot supervise --paper      Start in paper mode and restart it by itself if it crashes or freezes.
+                                 USE THIS ONE. Ctrl+C stops it (state is saved).
+  memebot run --paper            Start without the supervisor (stops for good if it crashes).
+  memebot restart                Restart a bot running under supervise (it stops cleanly within a
+                                 minute and comes straight back). Use after an update.
+  scripts\windows\start-memebot.bat     Double-click to start (same as supervise).
+  scripts\windows\update-memebot.bat    Double-click to download the newest version and restart.
+
+  NEVER set mode: live or MEMEBOT_I_UNDERSTAND_THE_RISKS=yes. Stay on paper.
+
+
+-----------------------------------------------------------------------
+D. UPDATING TO THE NEWEST VERSION
+-----------------------------------------------------------------------
+  cd %USERPROFILE%\ClaudeBot
+  .venv\Scripts\activate
+  git pull
+  pip install -e ".[all,dev]"
+  memebot restart
+
+  (Or double-click scripts\windows\update-memebot.bat, or send /update yes on Telegram.)
+
+
+-----------------------------------------------------------------------
+E. CHECKING HOW IT'S DOING
+-----------------------------------------------------------------------
+  memebot status                 Equity, today's profit/loss, halts, open positions.
+  memebot report                 Full performance report: paper trades, BOOST shadow results,
+                                 rule variants, insider-alarm watch results, switch on/off.
+  memebot doctor                 One screen of health checks (settings, keys, RPC, journal, updates).
+  memebot doctor --net           ...and also tests every website/service the bot uses.
+  memebot net-check              Only the website/service test (school filters, VPNs).
+  memebot test-email             Sends a test email.
+
+
+-----------------------------------------------------------------------
+F. BOOST RESEARCH COMMANDS (on your own journal)
+-----------------------------------------------------------------------
+  memebot backtest-boost                     Replay every recorded BOOST trigger under the current
+                                             rules, week by week.
+  memebot backtest-boost --old-rules         Compare with the old rules (60%, -30% stop).
+  memebot backtest-boost --entry-frac 0.8    Try buying at 80% instead of 85%.
+  memebot backtest-boost --exit-after 360    Try selling 360 s after graduation.
+  memebot backtest-boost --stop 40           Try a -40% stop.
+  memebot backtest-boost --min age_min=2     Only coins 2+ minutes old (any recorded feature works).
+  memebot backtest-boost --variant "sell 360 s after grad."   Use one of the shadow variants.
+  memebot backtest-boost --fetch             Download missing candles first (slow, ~1 a second).
+  memebot feature-report                     Which recorded features separate good trades from bad.
+  memebot graduation-model                   Can the features predict graduation? (needs 100+ trades)
+  memebot export-shadow shadow.csv           Every shadow trade to a spreadsheet file.
+
+
+-----------------------------------------------------------------------
+G. OTHER COMMANDS
+-----------------------------------------------------------------------
+  memebot init --bankroll 0.8        Create config.yaml and .env for your bankroll (first time only).
+  memebot check <TOKEN_MINT>         Safety + score report for one coin (no trading).
+  memebot simulate --hours 24 --runs 3    Offline test on a fake market.
+  memebot new-journal --name before-fix   Start a fresh journal, keeping the old one.
+  memebot resume-strategy boost      Un-pause a strategy the bot paused by itself.
+  memebot reset-kill-switch          Clear the kill switch / daily loss limit pause.
+  memebot review                     Ask Claude to review recent trading (needs ANTHROPIC_API_KEY).
+  memebot wallet show                Show the trading wallet (live trading only - not needed now).
+
+
+-----------------------------------------------------------------------
+H. TELEGRAM COMMANDS (from your phone, only your chat id is obeyed)
+-----------------------------------------------------------------------
+  /status            equity and state
+  /positions         open positions
+  /report            performance summary
+  /pause             stop new buys (open positions still managed)
+  /resume            allow new buys again
+  /sell <symbol>     sell one position now
+  /sellall yes       sell everything now
+  /killswitch        stop all trading (reset with: memebot reset-kill-switch)
+  /update            list new versions of the bot
+  /update yes        download them and restart (needs the setting below + supervise)
+  /restart yes       restart the bot
+  /help              this list
+
+  To allow /update yes: open config.yaml (notepad config.yaml), find the  notify:  section and set
+      telegram_allow_update: true
+  and to turn Telegram on at all:
+      telegram_enabled: true
+
+
+-----------------------------------------------------------------------
+I. WHEN SOMETHING GOES WRONG
+-----------------------------------------------------------------------
+  "memebot is not recognized"       You forgot:  .venv\Scripts\activate
+  "SSLV3_ALERT_HANDSHAKE_FAILURE"   A web filter (school network/laptop) blocks crypto sites. Run
+                                    memebot net-check. Use the home PC or phone hotspot.
+  "pump.fun refused N scans"        pump.fun is rate-limiting your IP (VPNs do this). Turn the VPN off.
+  "another memebot is already running"   It is already running (check Task Scheduler / other windows).
+  Bot stopped and you're away       Telegram /status. If no answer, the PC or internet is off.
+  Logs                              The logs folder:  notepad logs\memebot.log
