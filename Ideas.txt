@@ -1334,8 +1334,7 @@ and graduation price curves (`memebot migration-curve`).
     -27% / -91% (H2), +87% / +25% (F); same sign with a 60 s look-back and with
     3+ coins. Their SHARE of the late buying was not consistent once more data
     came in, and their earlier success rate did not help (following their record
-    is no edge). Samples are small (25-41 trades a
-    period). The bot now records, at every coin's buy point (bought or not),
+    is no edge). Samples are small (25-41 trades a period). The bot now records, at every coin's buy point (bought or not),
     who bought in the last 3 minutes and how many are farmers: features
     crowd_buyers, crowd_known and farm_share (% of the late SOL from wallets
     seen on 3+ earlier coins). Test with `memebot feature-report` and
@@ -1358,9 +1357,8 @@ and graduation price curves (`memebot migration-curve`).
     The live bot bought the moment its 5 s scan saw 85%. Head to head, trade by
     trade (research/realtime_entry_study.py, 7 s reaction, same coins, coins
     that never graduated weighted to their real share): waiting 30 s at 85%
-    beat buying at first sight in all three periods (F / H1 / H2; 15 s: +0.5 /
-    +5.4 / +14.9); with every history coin
-    that never graduated downloaded: +2.2 / +4.7 / +6.7. It costs 2-25 points
+    beat buying at first sight in all three periods, +2.2 / +4.7 / +6.7 points
+    a coin (F / H1 / H2; 15 s: +0.5 / +5.4 / +14.9). It costs 2-25 points
     on coins that go on to graduate (a higher price, a few fast winners skipped)
     and saves 27-49 on coins that spike to 85% and collapse, which first sight
     buys. 45-60 s is worse in every period. The bot now waits 30 s
