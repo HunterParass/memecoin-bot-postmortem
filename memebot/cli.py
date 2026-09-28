@@ -1023,7 +1023,7 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
     bc = cfg.strategies.boost
     if args.old_rules:  # the rules before Sept 28
         rules, label = ShadowVariant(entry_frac=0.60, stop_pct=30.0, exit_after_s=180.0, curve_time_stop_min=30.0), \
-            "old rules (60%, -30%, 180 s)"
+            "old rules (60%, -30%)"
     elif args.variant:
         if args.variant not in bc.shadow_variants:
             console.print(f"[red]no variant named {args.variant!r}; the variants are: "

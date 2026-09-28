@@ -998,7 +998,7 @@ async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rul
     assert main(["backtest-boost", "--db", str(db), "--confirm", "97", "--skip-hours", "1,2"]) == 0
     assert "your rules" in capsys.readouterr().out
     assert main(["backtest-boost", "--db", str(db), "--old-rules", "--min-trades", "5"]) == 0
-    assert "old rules (60%, -30%, 180 s)" in capsys.readouterr().out
+    assert "old rules (60%, -30%)" in capsys.readouterr().out
     assert main(["backtest-boost", "--db", str(db), "--entry-frac", "0.7", "--max-climb", "3"]) == 0
     assert "your rules" in capsys.readouterr().out
     assert main(["backtest-boost", "--db", str(db), "--max", "age_min=5", "--min", "replies=0"]) == 0
