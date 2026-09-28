@@ -356,7 +356,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
 | `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |
-| `strategies.boost.shadow_variants` | 11 variants | Other BOOST rule sets (stops, exit timing, confirmation, filters) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
+| `strategies.boost.shadow_variants` | 12 variants | Other BOOST rule sets (stops, exit timing, confirmation, filters) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).

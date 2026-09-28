@@ -1213,3 +1213,16 @@ def test_feature_report_calls_a_feature_consistent_only_when_it_holds_in_both_ha
     assert "CONSISTENT holders_top1_pct" in text
     assert "CONSISTENT noise" not in text and "CONSISTENT live" not in text
     assert "needs 60+" in feature_report(book.trades[:10])[0]
+
+
+def test_climb_speed_variant_skips_coins_that_took_long_to_get_from_60_percent_to_the_trigger():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    v = ShadowVariant(max_climb_min=3)
+    after = candles([(0.9 * gp, 1.0 * gp, 0.9 * gp, 1.0 * gp)] * 8, NOW)
+    slow = [(NOW - 600, 0.6 * gp, 0.62 * gp, 0.6 * gp, 0.61 * gp)] + after     # 10 minutes from 60%
+    fast = [(NOW - 120, 0.6 * gp, 0.8 * gp, 0.6 * gp, 0.7 * gp)] + after      # 2 minutes
+    args = (NOW + 60, NOW + 7200, COSTS, 100.0, 300.0, 7200.0)
+    assert replay_variant(NOW, 0.86 * gp, 0.86, {}, v, slow, *args) == {"ret": None, "reason": "filtered out"}
+    assert replay_variant(NOW, 0.86 * gp, 0.86, {}, v, fast, *args)["reason"] == "sold into BOOST"

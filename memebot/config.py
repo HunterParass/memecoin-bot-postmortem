@@ -247,6 +247,7 @@ class ShadowVariant(BaseModel):
     confirm_pct: float | None = None          # buy a minute later, only if the price is still at this % of the trigger
     max_below_peak_pct: float | None = None   # only triggers within this % of the coin's high
     min_frac: float | None = None             # only triggers at or above this share of the graduation market cap
+    max_climb_min: float | None = None        # only coins that climbed from 60% to the trigger within this many minutes
     skip_hours_utc: list[int] = Field(default_factory=list)  # no trades triggered in these UTC hours
     # only triggers whose recorded features (see `memebot export-shadow`) are at least / at most these
     feature_min: dict[str, float] = Field(default_factory=dict)
@@ -269,6 +270,8 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "buys 60%+ of 5-min trades": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}),
         # Ideas #103: coins that reach the trigger within a minute or two of launch (bundled launches?)
         "coin 2+ min old": ShadowVariant(feature_min={"age_min": 2}),
+        # slow climbers graduate less often; within 3 min: +2.0 / +11.2 / +9.1% vs +0.7 / +6.1 / +7.6% (noise)
+        "climbed from 60% in <= 3 min": ShadowVariant(max_climb_min=3),
     }
 
 

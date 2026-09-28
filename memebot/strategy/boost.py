@@ -288,6 +288,10 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
             return {"ret": None, "reason": "no data"}
         if not keep(x, bound):
             return {"ret": None, "reason": "filtered out"}
+    if v.max_climb_min is not None:
+        first60 = next((c[0] for c in candles if c[0] <= ts and c[4] >= 0.6 * GRAD_PRICE_SOL), None)
+        if first60 is not None and (ts - first60) / 60 > v.max_climb_min + 1:  # +1: the candle is a minute long
+            return {"ret": None, "reason": "filtered out"}
     entry_ts, entry_px = ts, price_sol
     if v.entry_frac is not None and price_sol < v.entry_frac * GRAD_PRICE_SOL:
         # enter later: at the open after the first candle that closes at this share of the graduation price
