@@ -44,7 +44,7 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
 
 | Strategy | What it trades | Default | Risk |
 |---|---|---|---|
-| `boost` | Watches pump.fun coins from 60% of the graduation market cap (recording curve trades and holders), buys once they reach 85%, sells 5 minutes after graduation into pump.fun's BOOST buyback; no stop (coins crash through stops), gives up after 2 h on the curve. Trades only while its own shadow trades of the last 24 h average above +5% | ON (paper-test it; see [research/POSTMORTEM.md](research/POSTMORTEM.md)) | High |
+| `boost` | Watches pump.fun coins from 60% of the graduation market cap (recording curve trades and holders), buys once they have held 85% for 30 s (coins pushed straight through graduation sell off after it), sells 5 minutes after graduation into pump.fun's BOOST buyback; no stop (coins crash through stops), gives up after 2 h on the curve. Trades only while its own shadow trades of the last 24 h average above +5% | ON (paper-test it; see [research/POSTMORTEM.md](research/POSTMORTEM.md)) | High |
 | `momentum` | Tokens 2h+ old, $300k–$60M market cap, trending up with accelerating volume | OFF (no better than random in the candle replay) | Lowest |
 | `migration` | pump.fun tokens that just graduated, after the post-graduation dump settles | OFF (−7.1% a trade after fees on 2,344 graduations) | Medium |
 | `curve` | Tokens still on the bonding curve with strong organic buying | OFF | High |
@@ -374,6 +374,8 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
+| `strategies.boost.buy_confirm_s` | 30 | Buy only once a coin has held 85% this long without graduating (every study and the shadow book buy this way; coins pushed through graduation within seconds lost 5-28% a trade). 0 = buy at first sight |
+| `strategies.boost.insider_alarm` | false | Sell on the curve once the coin's largest holders at the buy have sold 10% of their bag (needs a private RPC). Being tested |
 | `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |
 | `strategies.boost.shadow_variants` | 15 variants | Other BOOST rule sets (stops, exit timing, entry level, filters, the graduation model's top third) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
