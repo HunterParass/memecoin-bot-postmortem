@@ -299,8 +299,23 @@ minute late, while the buyback still lifts the price, and flattered every sale).
   hour, coin age) don't separate winners from losers consistently. The one repeat: coins taking 3+
   minutes from 60% to 80% graduate less often (82% / 81% vs 88–92%).
 
-The bot now forward-tests the best region as two shadow variants ("enter 80% / 85%, no stop, sell
-300 s") on its own triggers.
+How solid is it? On the history (called coins, Jul 21 – Sep 25), resampling whole days (trades on the
+same day move together):
+
+| rules | avg a trade | chance the true average is above 0 | 0.8 SOL at 5% a trade, always on |
+|---|---|---|---|
+| old: 60%, −30% stop, sell 180 s | −5.2% | 1% | goes to zero |
+| enter 80%, no stop, sell 300 s | +1.7% | 71% | 0.75 SOL, 68% worst drop |
+| enter 85%, no stop, sell 300 s | +3.2% | 83% | 1.10 SOL, 57% worst drop |
+
+By half-month the 85% rule went +0.3%, +0.2%, +14.0%, +3.1%, −12.5%. Losers lose ~88% (no stop), so
+even a positive average swings the bankroll hard, and at 8% a trade the swings eat the edge.
+
+**What changed in the bot (Sept 28):** BOOST now triggers at 85% of the graduation market cap (chase limit
+95%), has no stop and no one-update crash exit, gives up after 2 hours on the curve, and sells 300 s after
+graduation (the sell window was capped at 270 s and now runs past it; fallback at 360 s). Positions are
+sized as if the stop were 30% away, so they stay ~5% of equity. The shadow variants are re-centred on
+these rules. It is still a paper strategy: better than the old rules, not proven profitable.
 
 **After graduation, 918 rules** (`research/migration_sweep.py`, 2,286 graduations, three date periods):
 buying at 0–180 minutes after graduation, on dips of 40–80% from the high, or on pumps, with every
