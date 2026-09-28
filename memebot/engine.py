@@ -1179,7 +1179,18 @@ class Engine:
         if self.shadow is None or self.offline_since is not None:
             return 0
         now = self.clock.now()
-        return await self.shadow.tapes_once(now) + await self.shadow.paths_once(now)
+        n = await self.shadow.tapes_once(now)
+        self.shadow.score_once(now)   # right after the tapes: a variant on the model's score waits for both
+        try:
+            msg = self.shadow.retrain(now)
+        except Exception as exc:
+            msg = None
+            log.warning("graduation model refit failed: %s", exc)
+            self.shadow._model_retry_at = now + 86400
+        if msg:
+            log.info(msg)
+            self.store.event("boost_model", msg, ts=now)
+        return n + await self.shadow.paths_once(now)
 
     async def _boost_health(self, now: float) -> None:
         """Say when the BOOST switch flips, when the scanner goes quiet, and when shadow trades stop

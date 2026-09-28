@@ -45,6 +45,7 @@ GRAD_PRICE_SOL = PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
 SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
+MODEL_KEY = "boost_grad_model"  # the fitted graduation model (plain numbers)
 VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
 TAPE_PAGES = 3                 # up to 300 curve trades before each trigger (one request per 100)
 TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the trigger first
@@ -284,8 +285,9 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
                              + [(k, b, lambda x, b: x <= b) for k, b in v.feature_max.items()]):
         x = features.get(key)
         if x is None:
-            if key.startswith("tape_") and features.get("tape_tries", 0) < TAPE_TRIES and "tape_n_trades" not in features:
-                return None  # the curve tape arrives a minute after the trigger
+            if (key.startswith(("tape_", "grad_")) and features.get("tape_tries", 0) < TAPE_TRIES
+                    and "tape_n_trades" not in features):
+                return None  # the curve tape arrives a minute after the trigger (the model's score right after)
             return {"ret": None, "reason": "no data"}
         if not keep(x, bound):
             return {"ret": None, "reason": "filtered out"}
@@ -525,7 +527,12 @@ class ShadowBook:
         self._grad: dict[str, float] = {}
         self._retry_at: dict[str, float] = {}   # "tape:mint" / "path:mint" -> earliest retry after a failure
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
+        self.model = None                            # GradModel: scores each trigger once its tape is in
+        self._model_retry_at = 0.0
         if store is not None:
+            from ..analysis.grad_model import GradModel
+
+            self.model = GradModel.from_dict(store.kv_get(MODEL_KEY))
             old = store.kv_get(STORE_KEY)
             if old:  # move shadow trades kept in the key-value store into their own table
                 store.shadow_upsert(old)
@@ -600,8 +607,8 @@ class ShadowBook:
         pending = self._pending_variants(t)
         if not pending or not self._tape_pending(t):
             return bool(pending)
-        return any(not any(k.startswith("tape_") for k in (*self.cfg.shadow_variants[n].feature_min,
-                                                             *self.cfg.shadow_variants[n].feature_max))
+        return any(not any(k.startswith(("tape_", "grad_")) for k in (*self.cfg.shadow_variants[n].feature_min,
+                                                                         *self.cfg.shadow_variants[n].feature_max))
                    for n in pending)
 
     async def resolve_once(self, now: float, max_checks: int = 20) -> int:
@@ -749,6 +756,39 @@ class ShadowBook:
             self._persist([t])
             saved += 1
         return saved
+
+    def retrain(self, now: float) -> str | None:
+        """Refit the graduation model once a week on every closed shadow trade (Ideas #153). Returns a line
+        to log when it did. Only triggers after the fit get scored by it, so its picks stay out of sample."""
+        from ..analysis.grad_model import RETRAIN_S, fit_model
+
+        if (self.model is not None and now - self.model.trained_at < RETRAIN_S) or now < self._model_retry_at:
+            return None
+        model = fit_model(self.all_trades(), now)
+        if model is None:  # too few trades yet, or no scikit-learn: look again tomorrow
+            self._model_retry_at = now + 86400
+            return None
+        self.model = model
+        if self.store is not None:
+            self.store.kv_set(MODEL_KEY, model.to_dict())
+        return (f"Graduation model refitted on {model.n} closed shadow trades; the split-half lift check "
+                f"{'passed' if model.useful else 'did not pass'}. New triggers get a score from it.")
+
+    def score_once(self, now: float) -> int:
+        """Score recent triggers whose curve tape is in (or given up on) with the graduation model:
+        grad_p (chance of graduating) and grad_rank (0-1 among the training trades; 0.67+ is its top third).
+        Shadow variants can then filter on them. Returns how many were scored."""
+        m = self.model
+        if m is None:
+            return 0
+        todo = [t for t in self.trades if "grad_rank" not in t.features and t.ts > m.trained_at
+                and not self._tape_pending(t) and now - t.ts <= VARIANT_BACKFILL_S]
+        for t in todo:
+            p = m.prob(t.features)
+            t.features["grad_p"] = round(p, 4)
+            t.features["grad_rank"] = round(m.rank(p), 3)
+        self._persist(todo)
+        return len(todo)
 
     async def paths_once(self, now: float, max_n: int = 1) -> int:
         """Replay closed shadow trades on every trade's price instead of 1-minute candles (Ideas #136) and
@@ -939,15 +979,23 @@ class ShadowBook:
                f"rules bought {len(base)} and averaged {statistics.mean(base):+.1f}% a trade:"]
         width = max(len(n) for n in names)
         for n in names:
-            taken = [t.variants[n]["ret"] for t in rows if t.variants[n]["ret"] is not None]
-            diffs = [(t.variants[n]["ret"] or 0.0) - (t.ret_pct or 0.0) for t in rows]
+            # a trigger the variant couldn't judge (its feature wasn't recorded, e.g. before the graduation
+            # model existed) is left out of its comparison rather than counted as a skip
+            mine = [t for t in rows if t.variants[n].get("reason") != "no data"]
+            taken = [t.variants[n]["ret"] for t in mine if t.variants[n]["ret"] is not None]
+            line = f"    {n:<{width}}  {len(taken):3d} trades"
+            if not mine:
+                out.append(line + "; no triggers with its data yet")
+                continue
+            diffs = [(t.variants[n]["ret"] or 0.0) - (t.ret_pct or 0.0) for t in mine]
             d = statistics.mean(diffs)
             noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5 if len(diffs) > 1 else float("inf")
-            line = f"    {n:<{width}}  {len(taken):3d} trades"
             if taken:
                 line += f", avg {statistics.mean(taken):+6.1f}%, win {sum(x > 0 for x in taken) / len(taken):4.0%}"
             line += f"; vs current {d:+.1f} points a trigger (noise ±{noise:.1f})"
-            if len(rows) >= min_triggers and abs(d) > noise:
+            if len(mine) < len(rows):
+                line += f" on {len(mine)} triggers"
+            if len(mine) >= min_triggers and abs(d) > noise:
                 line += "  LEADS" if d > 0 else "  TRAILS"
             out.append(line)
         if len(rows) < min_triggers:
@@ -1007,9 +1055,12 @@ class ShadowBook:
             from ..analysis.grad_model import graduation_model_report
 
             model = graduation_model_report(trades)
-            lines += [model[0]] + [x for x in model[1:] if "AUC" in x or "Verdict" in x]
+            lines += [model[0]] + [x for x in model[1:] if "AUC" in x or "Verdict" in x or "live picks" in x]
         except Exception as exc:  # the model is optional (scikit-learn)
             lines.append(f"Graduation model: not available ({exc})")
+        if self.model is not None:
+            lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
+                         f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
         for extra in (self.ticks_vs_candles(now), self.slippage_line(now)):
             if extra:
                 lines.append(extra)

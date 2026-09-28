@@ -276,6 +276,8 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "coin 2+ min old": ShadowVariant(feature_min={"age_min": 2}),
         # slow climbers graduate less often; within 3 min: +2.0 / +11.2 / +9.1% vs +0.7 / +6.1 / +7.6% (noise)
         "climbed from 60% in <= 3 min": ShadowVariant(max_climb_min=3),
+        # Ideas #153: the bot's own graduation model, refitted weekly; only triggers after each fit are scored
+        "graduation model's top third": ShadowVariant(feature_min={"grad_rank": 0.67}),
     }
 
 

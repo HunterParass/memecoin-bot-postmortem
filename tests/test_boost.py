@@ -1292,6 +1292,59 @@ def test_graduation_model_is_only_called_useful_when_it_predicts_the_other_half(
     assert "needs 100+" in graduation_model_report(book_with(True).trades[:50])[0]
 
 
+def test_graduation_model_is_refitted_weekly_and_scores_only_later_triggers():
+    import random
+
+    from memebot.analysis.grad_model import GradModel
+    from memebot.strategy.boost import GRAD_PRICE_SOL, MODEL_KEY
+
+    rng = random.Random(5)
+    store = Store(":memory:")
+    book = ShadowBook(old_levels(Config()).strategies.boost, store)
+    for i in range(150):
+        st = book.record(trig(f"G{i}", ts=NOW - 3 * 86400 + i * 60), traded=False)
+        x = rng.random()
+        st.features.update(tape_vol_1m_sol=x * 100, tape_n_trades=50)
+        st.exit_ts, st.reason = NOW - 86400, "test"
+        st.graduated_at = NOW - 86400 if x > 0.4 else None
+        st.ret_pct = 30.0 if x > 0.4 else -88.0
+    book._persist(book.trades)
+    early = book.trades[0]
+    msg = book.retrain(NOW)
+    assert msg and "150 closed shadow trades" in msg and "passed" in msg
+    assert book.retrain(NOW + 3600) is None                       # not again within the week
+    assert GradModel.from_dict(store.kv_get(MODEL_KEY)).n == 150   # kept in the journal
+    hot = book.record(trig("HOT", ts=NOW + 60), traded=False)
+    cold = book.record(trig("COLD", ts=NOW + 60), traded=False)
+    waiting = book.record(trig("WAIT", ts=NOW + 60), traded=False)
+    hot.features.update(tape_vol_1m_sol=95.0, tape_n_trades=40)
+    cold.features.update(tape_vol_1m_sol=5.0, tape_n_trades=40)
+    assert book.score_once(NOW + 120) == 2                      # WAIT's curve tape isn't in yet
+    assert hot.features["grad_rank"] > 0.67 > 0.33 > cold.features["grad_rank"]
+    assert hot.features["grad_p"] > cold.features["grad_p"]
+    assert "grad_rank" not in early.features and "grad_rank" not in waiting.features   # trained on / pending
+    # a variant on the score waits for the tape, then has no data if the trigger was never scored
+    v = ShadowVariant(feature_min={"grad_rank": 0.67})
+    args = ([], None, NOW + 7200, book.costs, 30.0, 180.0, None)
+    assert replay_variant(NOW, 0.62 * GRAD_PRICE_SOL, 0.62, waiting.features, v, *args) is None
+    assert replay_variant(NOW, 0.62 * GRAD_PRICE_SOL, 0.62, {"tape_n_trades": 3}, v, *args)["reason"] == "no data"
+    assert replay_variant(NOW, 0.62 * GRAD_PRICE_SOL, 0.62, cold.features, v, *args)["reason"] == "filtered out"
+    assert ShadowBook(old_levels(Config()).strategies.boost, store).model.trained_at == NOW   # survives a restart
+    assert book.retrain(NOW + 8 * 86400) is not None             # a week later: refitted
+
+
+def test_variant_table_leaves_out_triggers_a_variant_had_no_data_for():
+    cfg = old_levels(Config()).strategies.boost
+    cfg.shadow_variants = {"model": ShadowVariant(feature_min={"grad_rank": 0.67})}
+    book = ShadowBook(cfg)
+    for i in range(60):
+        st = book.record(trig(f"N{i}", ts=NOW - 3600), traded=False)
+        st.exit_ts, st.ret_pct, st.reason = NOW - 60, 10.0, "test"
+        st.variants = {"model": {"ret": None, "reason": "no data"} if i < 50 else {"ret": 10.0, "reason": "x"}}
+    line = next(x for x in book.variant_lines(NOW) if "model" in x)
+    assert "10 trades" in line and "+0.0 points a trigger" in line and "on 10 triggers" in line
+
+
 async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the_buy_level():
     cfg = Config()
     cfg.strategies.migration.enabled = False

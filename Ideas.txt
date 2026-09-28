@@ -1089,11 +1089,20 @@ and graduation price curves (`memebot migration-curve`).
     only if it keeps leading.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
-153. Weekly retrained graduation model with a lift check   [NEW]
+153. Weekly retrained graduation model with a lift check   [BUILT, SHADOW ONLY]
     #80 made concrete: retrain every week on the shadow book; it may only gate
     trades once cross-validated lift beats a threshold on 500+ trades, and it
     turns itself off if the lift fades.
-    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: AFTER 500 SHADOW TRADES
+    BUILT: once 100+ shadow trades have closed, the bot fits the model (weekly,
+    kept in the journal as plain numbers) and gives every later trigger a score
+    (grad_p) and a rank among the training trades (grad_rank, 0.67+ = its top
+    third) once the curve tape is in. The shadow variant "graduation model's top
+    third" trades only those, so the model is tested on triggers it never saw.
+    The weekly email and `memebot graduation-model` show the split-half lift
+    check and how its live picks did. It does not gate real trades yet.
+    First fit on our journal (174 trades): AUC 0.59 / 0.60, not passed; its top
+    third still beat its bottom third in both halves (+4% vs -11%, +10% vs -26%).
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: GATE ONLY IF THE LIVE PICKS LEAD
 
 154. Explain every skipped and taken trigger   [BUILT]
     Keep the reason for every decision (switch off, slots full, filter X) and
