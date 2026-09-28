@@ -811,6 +811,36 @@ async def test_holders_are_read_at_the_trigger_leaving_out_the_bonding_curve():
     assert not await ShadowBook(old_levels(Config()).strategies.boost).holders_at_trigger(st)   # no RPC: nothing
 
 
+async def test_holders_use_the_real_supply_when_a_coin_minted_more():
+    from types import SimpleNamespace
+
+    from solders.keypair import Keypair
+
+    from memebot.data.solana_rpc import pump_bonding_curve
+
+    mint = "So11111111111111111111111111111111111111112"
+    whale = str(Keypair().pubkey())
+    largest = [{"address": "ACC_CURVE", "uiAmount": 1.4e9}, {"address": "ACC_W", "uiAmount": 2.0e8}]
+    owners = {"ACC_CURVE": pump_bonding_curve(mint), "ACC_W": whale}
+
+    class Rpc(FakeHolderRpc):
+        supply = 2_000_000_000 * 10 ** 6
+
+        async def get_mint_info(self, mint):
+            return SimpleNamespace(supply=self.supply, decimals=6)
+
+    rpc = Rpc(largest, owners)
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"), rpc=rpc)
+    t = trig()
+    t.mint = mint
+    st = book.record(t, traded=False)
+    assert await book.holders_at_trigger(st)   # 2 billion minted: 70% on the curve, 10% in the top wallet
+    assert st.features["holders_program_pct"] == pytest.approx(70.0) and st.features["holders_top1_pct"] == pytest.approx(10.0)
+    rpc.supply = 0   # supply unknown: the 1 billion default gives 160%, which is not recorded
+    st2 = book.record(trig("M2"), traded=False)
+    assert not await book.holders_at_trigger(st2) and "holders_top10_pct" not in st2.features
+
+
 async def test_engine_reads_holders_for_every_trigger_in_the_background():
     eng = boost_engine([-5.0] * 20)
     calls = []

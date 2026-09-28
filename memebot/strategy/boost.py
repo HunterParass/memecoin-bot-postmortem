@@ -99,6 +99,7 @@ def trigger_features(c: dict, now: float) -> dict:
         "holder_reward": bool(c.get("is_holder_reward")),   # creator fees shared with holders
         "creator_named": bool(c.get("username")),             # the creator set a pump.fun profile name
         "creator": c.get("creator"),
+        "mayhem": bool(c.get("mayhem_state") or c.get("is_mayhem_mode") or c.get("mayhem")),  # pump.fun's AI-agent coins
         "ath_usd": c.get("ath_market_cap"),
         "hour": datetime.fromtimestamp(now, tz=timezone.utc).hour,
     }
@@ -700,7 +701,18 @@ class ShadowBook:
             log.debug("holders of %s at the trigger: %s", st.symbol, exc)
             return False
         owners = {a: owner_from_parsed_account(acc) for a, acc in zip(addrs, accounts)}
-        hs = compute_holder_stats(largest, owners, PUMP_TOTAL_SUPPLY_TOKENS, st.features.get("creator"))
+        supply = PUMP_TOTAL_SUPPLY_TOKENS
+        if hasattr(self.rpc, "get_mint_info"):  # some coins mint more than the usual 1 billion
+            try:
+                mi = await self.rpc.get_mint_info(st.mint)
+                if mi is not None and mi.supply > 0:
+                    supply = mi.supply / 10 ** mi.decimals
+            except Exception as exc:
+                log.debug("supply of %s: %s", st.symbol, exc)
+        hs = compute_holder_stats(largest, owners, supply, st.features.get("creator"))
+        if hs.program_held_pct + hs.top10_pct > 100.5:  # the supply is still wrong: don't record nonsense
+            log.debug("holders of %s add up to over 100%% of the supply; not recorded", st.symbol)
+            return False
         st.features.update({"holders_top1_pct": round(hs.top1_pct, 3), "holders_top10_pct": round(hs.top10_pct, 3),
                             "holders_creator_pct": round(hs.creator_pct, 3),
                             "holders_program_pct": round(hs.program_held_pct, 3)})

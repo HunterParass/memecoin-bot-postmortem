@@ -84,6 +84,17 @@ def test_holder_stats_excludes_program_vaults():
     assert st.creator_pct == pytest.approx(2.0)
 
 
+def test_holder_stats_use_the_raw_amount_when_the_ui_amount_is_scaled():
+    wallet = str(Keypair().pubkey())
+    curve_pda = pump_bonding_curve("Coyj3LtKn1BNSgWc9HsGK5SKoGfEoDaymig4wrN6pump")
+    largest = [   # a Token-2022 coin whose "ui" amounts are doubled
+        {"address": "acc_curve", "amount": str(600_000_000 * 10**6), "decimals": 6, "uiAmount": 1.2e9},
+        {"address": "acc_a", "amount": str(30_000_000 * 10**6), "decimals": 6, "uiAmount": 6.0e7},
+    ]
+    st = compute_holder_stats(largest, {"acc_curve": curve_pda, "acc_a": wallet}, 1_000_000_000.0)
+    assert st.program_held_pct == pytest.approx(60.0) and st.top1_pct == pytest.approx(3.0)
+
+
 # ---------------------------------------------------------------- safety
 def clean_inputs(**kw) -> SafetyInputs:
     base = dict(

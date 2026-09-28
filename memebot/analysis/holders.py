@@ -47,7 +47,15 @@ def compute_holder_stats(
     by_owner: dict[str, float] = {}
     for acc in largest:
         addr = acc.get("address")
-        amount = acc.get("uiAmount")
+        # the raw amount first: Token-2022 coins can scale the "ui" amount (so shares add up to over 100%)
+        amount = None
+        if acc.get("amount") is not None and acc.get("decimals") is not None:
+            try:
+                amount = int(acc["amount"]) / 10 ** int(acc["decimals"])
+            except (TypeError, ValueError):
+                amount = None
+        if amount is None:
+            amount = acc.get("uiAmount")
         if amount is None:
             try:
                 amount = float(acc.get("uiAmountString") or 0)
