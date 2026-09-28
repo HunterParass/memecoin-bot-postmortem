@@ -1213,9 +1213,11 @@ def test_feature_report_calls_a_feature_consistent_only_when_it_holds_in_both_ha
         st.features.update(holders_top1_pct=40.0 if big else 3.0 + i % 5, noise=float(i % 7), live=bool(i % 2))
         st.exit_ts, st.reason = NOW, "test"
         st.ret_pct = (-80.0 if big else 20.0) + (i % 4)
+        st.graduated_at = None if big else NOW
     text = "\n".join(feature_report(book.trades))
-    assert "CONSISTENT holders_top1_pct" in text
+    assert "CONSISTENT holders_top1_pct" in text and "100%->0%" in text
     assert "CONSISTENT noise" not in text and "CONSISTENT live" not in text
+    assert "graduation noise" not in text
     assert "needs 60+" in feature_report(book.trades[:10])[0]
 
 

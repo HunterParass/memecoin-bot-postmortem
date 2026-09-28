@@ -356,23 +356,36 @@ def feature_report(trades: list[ShadowTrade], min_trades: int = 60) -> list[str]
             if a == b:
                 continue
             lo_sel, hi_sel, label = (lambda v, a=a: v < a), (lambda v, b=b: v >= b), f"<{a:.3g} vs >={b:.3g}"
-        diffs = []
+        diffs, grads = [], []
         for part in parts:
-            lo = [t.ret_pct for t in part if isinstance(t.features.get(key), (int, float, bool)) and lo_sel(t.features[key])]
-            hi = [t.ret_pct for t in part if isinstance(t.features.get(key), (int, float, bool)) and hi_sel(t.features[key])]
+            has = [t for t in part if isinstance(t.features.get(key), (int, float, bool))]
+            lo = [t for t in has if lo_sel(t.features[key])]
+            hi = [t for t in has if hi_sel(t.features[key])]
             if len(lo) < 5 or len(hi) < 5:
                 break
-            se = (statistics.variance(lo) / len(lo) + statistics.variance(hi) / len(hi)) ** 0.5
-            diffs.append((statistics.mean(hi) - statistics.mean(lo), se, len(lo), len(hi)))
+            lr, hr = [t.ret_pct for t in lo], [t.ret_pct for t in hi]
+            se = (statistics.variance(lr) / len(lr) + statistics.variance(hr) / len(hr)) ** 0.5
+            diffs.append((statistics.mean(hr) - statistics.mean(lr), se, len(lo), len(hi)))
+            # graduation is yes/no: far less noisy than returns, and it is what decides a BOOST trade
+            gl = sum(t.graduated_at is not None for t in lo) / len(lo)
+            gh = sum(t.graduated_at is not None for t in hi) / len(hi)
+            gse = (gl * (1 - gl) / len(lo) + gh * (1 - gh) / len(hi)) ** 0.5 or 1e-9
+            grads.append((gh - gl, gse, gl, gh))
         if len(diffs) < 2:
             continue
-        consistent = (diffs[0][0] > 0) == (diffs[1][0] > 0) and all(abs(d) > 2 * se for d, se, _, _ in diffs)
-        results.append((consistent, min(abs(d) / se for d, se, _, _ in diffs if se), key, label, diffs))
-    results.sort(key=lambda r: (not r[0], -r[1]))
-    out = [f"Trigger features on {len(rows)} closed shadow trades (high minus low, earlier half | later half):"]
-    for consistent, _, key, label, diffs in results:
-        cells = " | ".join(f"{d:+.1f} pts ±{2 * se:.1f} ({nl}/{nh})" for d, se, nl, nh in diffs)
-        out.append(f"  {'CONSISTENT ' if consistent else '           '}{key:28} {label:22} {cells}")
+        ret_ok = (diffs[0][0] > 0) == (diffs[1][0] > 0) and all(abs(d) > 2 * se for d, se, _, _ in diffs)
+        grad_ok = (grads[0][0] > 0) == (grads[1][0] > 0) and all(abs(d) > 2 * se for d, se, _, _ in grads)
+        strength = min(abs(d) / se for d, se, _, _ in grads)
+        results.append((ret_ok or grad_ok, ret_ok, grad_ok, strength, key, label, diffs, grads))
+    results.sort(key=lambda r: (not r[0], -r[3]))
+    out = [f"Trigger features on {len(rows)} closed shadow trades, low vs high third (or no vs yes), in the earlier "
+           f"half | the later half:"]
+    for _, ret_ok, grad_ok, _, key, label, diffs, grads in results:
+        tag = ("CONSISTENT " if ret_ok and grad_ok else "graduation " if grad_ok else "return     " if ret_ok
+               else "           ")
+        gcells = " | ".join(f"{gl:.0%}->{gh:.0%}" for _, _, gl, gh in grads)
+        rcells = " | ".join(f"{d:+.0f} pts ±{2 * se:.0f}" for d, se, _, _ in diffs)
+        out.append(f"  {tag}{key:28} {label:22} graduated {gcells}   return {rcells}")
     if not any(r[0] for r in results):
         out.append("  Nothing consistent yet: no feature separates good triggers from bad in both halves.")
     return out
