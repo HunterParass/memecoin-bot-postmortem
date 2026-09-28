@@ -197,6 +197,7 @@ class Engine:
         self.boost_api = None      # PumpFunApi: recently traded curve coins
         self.shadow = None         # ShadowBook: every trigger, resolved from candles; gates real entries
         self._boost_pending: dict = {}      # mint -> (trigger, shadow trade, since): watched until buy_frac
+        self._boost_above: dict[str, float] = {}   # mint -> first scan at buy_frac or more (Ideas #182)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
@@ -986,14 +987,19 @@ class Engine:
                             self.shadow.add_features(st, {"creator_launches_seen": rep.launches,
                                                           "creator_graduated_seen": rep.graduated,
                                                           "creator_rugged_seen": rep.rugged})
-            waiting = cfg.buy_frac is not None and t.frac < cfg.buy_frac
-            action = (f"watching until {cfg.buy_frac:.0%}" if waiting else "buying" if ok else f"shadow only, {why}")
+            at_level = cfg.buy_frac is not None and t.frac >= cfg.buy_frac
+            waiting = cfg.buy_frac is not None and (not at_level or cfg.buy_confirm_s > 0)
+            if at_level and waiting:
+                self._boost_above.setdefault(t.mint, now)
+            action = (f"watching until {cfg.buy_frac:.0%}" if waiting and not at_level
+                      else f"at {cfg.buy_frac:.0%}, buying if it holds {cfg.buy_confirm_s:.0f}s" if waiting
+                      else "buying" if ok else f"shadow only, {why}")
             note = (f"{t.symbol} reached {t.frac:.0%} of the graduation market cap "
                     f"({t.below_peak_pct:.0f}% below its high): {action}")
             log.info("BOOST trigger: %s", note)
             self.store.event("boost_trigger", note, t.mint, ts=now)
             if waiting:
-                # bought when it reaches buy_frac (checked on every scan), unless it graduates first
+                # bought when it has reached (and held) buy_frac, checked on every scan, unless it graduates first
                 self._boost_pending[t.mint] = (t, st, now)
                 if st is not None:
                     self.shadow.set_decision(st, f"waiting for {cfg.buy_frac:.0%}")
@@ -1015,6 +1021,7 @@ class Engine:
 
     def _drop_pending(self, mint: str, st, decision: str) -> None:
         self._boost_pending.pop(mint, None)
+        self._boost_above.pop(mint, None)
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
 
@@ -1040,16 +1047,31 @@ class Engine:
             if c is None:
                 continue
             if c.get("complete"):
-                self._drop_pending(mint, st, f"graduated before {cfg.buy_frac:.0%}")
+                first = self._boost_above.pop(mint, None)
+                if first is not None and st is not None and self.shadow is not None:
+                    self.shadow.add_features(st, {"grad_after_buy_level_s": round(now - first, 1)})
+                self._drop_pending(mint, st, f"graduated during the {cfg.buy_confirm_s:.0f}s wait at "
+                                             f"{cfg.buy_frac:.0%}" if first is not None
+                                   else f"graduated before {cfg.buy_frac:.0%}")
                 continue
             mcap = float(c.get("market_cap") or 0.0)
             frac = mcap / PUMP_GRADUATION_MCAP_SOL
-            if frac < cfg.buy_frac:
+            if frac >= cfg.buy_frac:
+                self._boost_above.setdefault(mint, now)
+            if cfg.buy_confirm_s > 0:
+                first = self._boost_above.get(mint)
+                # wait until it has held the buy level for buy_confirm_s, then buy at the first scan in range
+                if first is None or now - first < cfg.buy_confirm_s or not cfg.buy_frac <= frac <= cfg.max_buy_frac:
+                    continue
+            elif frac < cfg.buy_frac:
                 continue
             del self._boost_pending[mint]
+            first = self._boost_above.pop(mint, None)
             if frac > cfg.max_buy_frac:
                 self._drop_pending(mint, st, f"past {cfg.max_buy_frac:.0%} before the bot saw it")
                 continue
+            if first is not None and st is not None and self.shadow is not None:
+                self.shadow.add_features(st, {"held_buy_level_s": round(now - first, 1)})
             ok, why = self._boost_can_buy(now)
             if not self.sol_price:
                 self.sol_price = await self.market.sol_price() or self.sol_price

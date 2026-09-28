@@ -1377,17 +1377,21 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     eng.shadow = closed_book([10.0] * 20, now=NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.boost_api = FakeScanApi([coin("W", frac=0.62, now=NOW), coin("FAST", frac=0.90, now=NOW)])
-    # FAST was first seen past the buy level: bought at once; W is watched
-    assert await eng.boost_once() == 1
-    assert [p.mint for p in eng.portfolio.open_positions()] == ["FAST"]
+    # FAST was first seen past the buy level: bought once it has held there 30 s; W is watched
+    assert await eng.boost_once() == 0
     w = next(t for t in eng.shadow.trades if t.mint == "W")
-    assert w.decision == "waiting for 85%" and "W" in eng._boost_pending
+    assert w.decision == "waiting for 85%" and "W" in eng._boost_pending and "FAST" in eng._boost_pending
     clock.advance(30)
-    eng.boost_api = FakeScanApi([coin("W", frac=0.80, now=NOW)])
-    assert await eng.boost_once() == 0                              # not there yet
+    eng.boost_api = FakeScanApi([coin("W", frac=0.80, now=NOW), coin("FAST", frac=0.92, now=NOW)])
+    assert await eng.boost_once() == 1                              # FAST held 85% for 30 s; W not there yet
+    assert [p.mint for p in eng.portfolio.open_positions()] == ["FAST"]
+    fast = next(t for t in eng.shadow.trades if t.mint == "FAST")
+    assert fast.decision == "bought" and fast.features["held_buy_level_s"] == 30.0
     clock.advance(30)
     eng.boost_api = FakeScanApi([coin("W", frac=0.86, now=NOW)])
-    assert await eng.boost_once() == 1                              # reached 85%: bought
+    assert await eng.boost_once() == 0                              # reached 85%: the wait starts
+    clock.advance(30)
+    assert await eng.boost_once() == 1                              # held it: bought
     assert w.decision == "bought" and "W" not in eng._boost_pending
     # a watched coin that graduates, or that jumps past 97% between scans, is dropped
     eng.boost_api = FakeScanApi([coin("G", frac=0.7, now=NOW), coin("J", frac=0.7, now=NOW)])
@@ -1395,7 +1399,22 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     eng.boost_api = FakeScanApi([coin("G", frac=0.9, complete=True, now=NOW), coin("J", frac=0.99, now=NOW)])
     await eng.boost_once()
     decisions = {t.mint: t.decision for t in eng.shadow.trades}
-    assert decisions["G"] == "graduated before 85%" and decisions["J"].startswith("past 97%")
+    assert decisions["G"] == "graduated before 85%" and decisions["J"] == "waiting for 85%"   # J: past 97%, waits
+    # pushed through graduation during the wait: skipped (these lost 5-28% a trade in the forward test)
+    eng.boost_api = FakeScanApi([coin("P", frac=0.7, now=NOW)])
+    await eng.boost_once()
+    eng.boost_api = FakeScanApi([coin("P", frac=0.88, now=NOW)])
+    await eng.boost_once()
+    clock.advance(10)
+    eng.boost_api = FakeScanApi([coin("P", frac=1.0, complete=True, now=NOW)])
+    assert await eng.boost_once() == 0
+    p_ = next(t for t in eng.shadow.trades if t.mint == "P")
+    assert p_.decision == "graduated during the 30s wait at 85%" and p_.features["grad_after_buy_level_s"] == 10.0
+    # with the wait off, a coin first seen past the buy level is bought at once (the old behaviour)
+    eng.cfg.strategies.boost.buy_confirm_s = 0
+    eng.cfg.strategies.boost.max_positions = 5   # FAST and W are still held
+    eng.boost_api = FakeScanApi([coin("NOW1", frac=0.9, now=NOW)])
+    assert await eng.boost_once() == 1
     # and one that never gets there is dropped after buy_wait_minutes
     eng.boost_api = FakeScanApi([coin("SLOW", frac=0.65, now=NOW)])
     await eng.boost_once()
