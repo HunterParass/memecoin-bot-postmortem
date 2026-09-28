@@ -6,6 +6,10 @@ through them, and winners dip too. Their insiders give them away first. On full 
 graduation marked most of the losers, often minutes before the price broke, and hardly any winners
 (which graduate within a minute or two of the buy).
 
+It can run in watch mode only (`insider_alarm_watch`): it is armed at every trigger that reaches the buy
+point, bought or not, and records when it would have fired and at what price, so the report can say what
+selling then would have made next to what holding made, on the bot's own coins, before it ever sells.
+
 Live, the holders come from the RPC: at the buy, the largest token accounts (programs such as the bonding
 curve left out) and their balances. While the coin is still on the curve, one `getMultipleAccounts` call
 reads those same accounts again; once their combined balance has fallen by `share` of what it was, the
@@ -44,6 +48,8 @@ class InsiderWatch:
     sold_share: float = 0.0
     checks: int = 0
     fired: bool = False
+    first_at: float | None = None    # watch mode: when it first reached `share` (s after the buy)
+    late_at: float | None = None     # ...and when it did so 120 s or more after the buy
     owners: dict[str, str] = field(default_factory=dict)   # token account -> wallet (for the log)
 
 
@@ -89,7 +95,7 @@ class InsiderAlarm:
     async def check(self, mint: str) -> InsiderWatch | None:
         """Re-read the watched accounts. Returns the watch with `fired` set once they have sold `share`."""
         w = self.watches.get(mint)
-        if w is None or w.fired:
+        if w is None:
             return w
         addrs = list(w.accounts)
         try:

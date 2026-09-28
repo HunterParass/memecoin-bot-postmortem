@@ -28,7 +28,7 @@ from .ml.model import MLScorer
 from .portfolio.vault import ProfitVault
 from .config import Config
 from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
-from .strategy.boost import BoostTrigger
+from .strategy.boost import GRAD_PRICE_SOL, BoostTrigger
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -1085,6 +1085,9 @@ class Engine:
         """Buy a BOOST coin at the live curve price. Returns 1 if bought."""
         cfg = self.cfg.strategies.boost
         feats = st.features if st is not None else t.features
+        if self.insider_alarm is not None and not (cfg.skip_mayhem and feats.get("mayhem")) \
+                and t.mint not in self.insider_alarm.watches:
+            self._spawn(self._arm_insider_alarm(t.mint, t.symbol, st, now))   # bought or not (watch mode)
         skip = ("Mayhem coin (no BOOST)" if cfg.skip_mayhem and feats.get("mayhem")
                 else _decision(why) if not ok else "no SOL price" if not self.sol_price
                 else "already holding it" if self.portfolio.has_position(t.mint)
@@ -1126,8 +1129,7 @@ class Engine:
             self._price_src[t.mint] = src
             decision, bought = "bought", 1
             pos = next((p for p in self.portfolio.open_positions() if p.mint == t.mint), None)
-            if self.insider_alarm is not None and pos is not None:
-                self._spawn(self._arm_insider_alarm(pos, st, now))
+
             if st is not None and self.shadow is not None and pos is not None and sol:
                 # Ideas / task #67: how far past the buy level the buy actually filled
                 self.shadow.add_features(st, {
@@ -1193,40 +1195,62 @@ class Engine:
                     self.shadow.add_features(st, {"boost_mode_seen": seen})
         return n
 
-    async def _arm_insider_alarm(self, pos: Position, st, now: float) -> None:
-        w = await self.insider_alarm.arm(pos.mint, now)
+    async def _arm_insider_alarm(self, mint: str, symbol: str, st, now: float) -> None:
+        w = await self.insider_alarm.arm(mint, now)
         if st is not None and self.shadow is not None:
             self.shadow.add_features(st, {"insider_watch_pct": round(w.total / self.insider_alarm.supply_raw * 100, 2)
                                           if w is not None else 0.0})
         if w is not None:
-            log.info("%s: watching its %d largest holders (%.0f%% of the supply) for selling", pos.symbol,
+            log.info("%s: watching its %d largest holders (%.0f%% of the supply) for selling", symbol,
                      len(w.accounts), w.total / self.insider_alarm.supply_raw * 100)
 
     async def insider_alarm_once(self) -> int:
-        """Held BOOST coins still on the curve: sell the ones whose largest holders are selling (Ideas #179).
+        """Coins at the buy point still on the curve: record when their largest holders have sold
+        `insider_alarm_share` of their bag, and sell held ones if the alarm is set to (Ideas #179).
         Returns how many were sold."""
         alarm = self.insider_alarm
-        if alarm is None or self.offline_since is not None:
+        if alarm is None or self.offline_since is not None or not alarm.watches:
             return 0
+        cfg = self.cfg.strategies.boost
+        now = self.clock.now()
         held = {p.mint: p for p in self.portfolio.open_positions() if p.strategy == "boost"}
-        for mint in list(alarm.watches):
-            p = held.get(mint)
-            if p is None or p.migrated_at is not None or p.stage != Stage.CURVE:
-                alarm.drop(mint)   # sold, or graduated: the BOOST sale takes over
+        prices = {}
+        if self.pool_prices is not None:
+            try:
+                prices = await self.pool_prices.curve_prices(list(alarm.watches))
+            except Exception as exc:
+                log.debug("curve prices for the insider alarm: %s", exc)
         sold = 0
         for mint in list(alarm.watches):
-            w = await alarm.check(mint)
-            if w is None or not w.fired:
+            w, p, cp = alarm.watches[mint], held.get(mint), prices.get(mint)
+            gone = p is not None and (p.migrated_at is not None or p.stage != Stage.CURVE)
+            if (cp is not None and cp.complete) or gone or now - w.armed_at > 7200:
+                alarm.drop(mint)   # graduated (the BOOST sale takes over) or given up on
                 continue
-            p = held[mint]
-            now = self.clock.now()
+            w = await alarm.check(mint)
+            if w is None or w.sold_share < alarm.share:
+                continue
+            age = now - w.armed_at
+            st = next((t for t in (self.shadow.trades if self.shadow is not None else ()) if t.mint == mint), None)
+            px = round(cp.price_sol / GRAD_PRICE_SOL, 4) if cp is not None else None
+            if w.first_at is None:
+                w.first_at = age
+                if st is not None:
+                    self.shadow.add_features(st, {"alarm_at_s": round(age, 1), "alarm_px_frac": px})
+            if w.late_at is None and age >= 120:
+                w.late_at = age
+                if st is not None:
+                    self.shadow.add_features(st, {"alarm120_at_s": round(age, 1), "alarm120_px_frac": px})
+            if not (cfg.insider_alarm and p is not None and age >= cfg.insider_alarm_min_age_s):
+                if w.late_at is not None and not cfg.insider_alarm:
+                    alarm.drop(mint)   # both moments recorded: nothing more to learn from this one
+                continue
             msg = (f"{p.symbol}: its largest holders at the buy sold {w.sold_share:.0%} of their bag "
-                   f"{now - w.armed_at:.0f}s after it; selling")
+                   f"{age:.0f}s after it; selling")
             log.warning(msg)
             self.store.event("insider_alarm", msg, mint, ts=now)
-            st = next((t for t in (self.shadow.trades if self.shadow is not None else ()) if t.mint == mint), None)
             if st is not None:
-                self.shadow.add_features(st, {"insider_alarm_after_s": round(now - w.armed_at, 1),
+                self.shadow.add_features(st, {"insider_alarm_after_s": round(age, 1),
                                               "insider_alarm_share": round(w.sold_share, 3)})
             alarm.drop(mint)
             reply = await self.sell_position(mint, f"insiders sold {w.sold_share:.0%} of their bag")

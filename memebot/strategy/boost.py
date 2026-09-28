@@ -1009,19 +1009,31 @@ class ShadowBook:
         return out
 
     def alarm_line(self, closed_positions) -> str | None:
-        """Paper BOOST trades the insider alarm sold (#179), next to what holding would have made: their shadow
-        twins, which have no alarm. Positive means the alarm saved money."""
+        """What the insider alarm (#179) did or would have done. Sold paper trades are compared with their shadow
+        twins (which held); in watch mode, selling at the recorded alarm price is compared with holding, over
+        every watched trigger the buy rule bought. Positive means the alarm saves money."""
         shadow = {t.mint: t.ret_pct for t in self.trades if t.closed}
         pairs = [((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]) for r in closed_positions
                  if r["strategy"] == "boost" and (r["exit_reason"] or "").startswith("insiders sold")
                  and r["mint"] in shadow and r["entry_sol"]]
-        if not pairs:
-            return None
-        sold, held = statistics.mean(p for p, _ in pairs), statistics.mean(h for _, h in pairs)
-        saved = sum(p - h for p, h in pairs)
-        return (f"  insider alarm: sold {len(pairs)} paper BOOST trades on the curve, avg {sold:+.1f}%; holding "
-                f"them would have made {held:+.1f}% (the alarm {'saved' if saved >= 0 else 'cost'} "
-                f"{abs(saved):.0f} points in total)")
+        parts = []
+        if pairs:
+            sold, held = statistics.mean(p for p, _ in pairs), statistics.mean(h for _, h in pairs)
+            saved = sum(p - h for p, h in pairs)
+            parts.append(f"sold {len(pairs)} paper trades on the curve, avg {sold:+.1f}% (holding: {held:+.1f}%, "
+                         f"{'saved' if saved >= 0 else 'cost'} {abs(saved):.0f} points in total)")
+        watched = [t for t in self.trades if t.closed and t.entry_price and t.features.get("insider_watch_pct")]
+        if watched and self.costs is not None:
+            c = self.costs
+            for key, label in (("alarm_px_frac", "at once"), ("alarm120_px_frac", "after 2 min")):
+                fired = [t for t in watched if t.features.get(key)]
+                if not fired:
+                    continue
+                d = [((t.features[key] * GRAD_PRICE_SOL / t.entry_price) * (1 - c.buy_pct / 100)
+                      * (1 - c.sell_curve_pct / 100) - c.fixed_pct / 100 - 1) * 100 - t.ret_pct for t in fired]
+                parts.append(f"{label}: would have fired on {len(fired)} of {len(watched)} watched trades, "
+                             f"{statistics.mean(d):+.1f} points each vs holding ({sum(d) / len(watched):+.1f} a trade)")
+        return ("  insider alarm: " + "; ".join(parts)) if parts else None
 
     def paper_vs_shadow(self, closed_positions) -> str | None:
         """Paper BOOST trades next to their shadow twins (same coin). If paper keeps trailing, fills are worse

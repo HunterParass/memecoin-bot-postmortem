@@ -376,6 +376,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
 | `strategies.boost.buy_confirm_s` | 30 | Buy only once a coin has held 85% this long without graduating (every study and the shadow book buy this way; coins pushed through graduation within seconds lost 5-28% a trade). 0 = buy at first sight |
 | `strategies.boost.insider_alarm` | false | Sell on the curve once the coin's largest holders at the buy have sold 10% of their bag (needs a private RPC). Being tested |
+| `strategies.boost.insider_alarm_watch` | true | With a private RPC, run the insider alarm on every coin that reaches the buy point, bought or not, without selling: `memebot report`, the daily summary and the weekly email say what selling at the alarm would have made next to holding. The data to decide whether to turn the alarm on |
 | `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |
 | `strategies.boost.shadow_variants` | 15 variants | Other BOOST rule sets (stops, exit timing, entry level, filters, the graduation model's top third) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |

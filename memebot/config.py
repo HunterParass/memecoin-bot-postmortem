@@ -362,6 +362,10 @@ class BoostStrategyConfig(StrategyToggle):
     insider_alarm_share: float = 0.10
     insider_alarm_top_k: int = 19
     insider_alarm_poll_s: float = 2.0
+    insider_alarm_min_age_s: float = 0.0   # selling only: ignore insider selling this soon after the buy
+    # With a private RPC, run the alarm on every trigger that reaches the buy point (bought or not) without
+    # selling, and record when it would have fired: the report compares selling then with holding.
+    insider_alarm_watch: bool = True
 
 
 class StrategiesConfig(BaseModel):

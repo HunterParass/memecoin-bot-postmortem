@@ -1583,22 +1583,47 @@ async def test_insider_alarm_fires_once_the_biggest_holders_sell_a_tenth():
 async def test_engine_sells_a_boost_coin_on_the_curve_when_its_insiders_sell():
     import asyncio
 
+    from memebot.data.pool_price import CurvePrice
+    from memebot.strategy.boost import GRAD_PRICE_SOL
     from memebot.strategy.insider_alarm import InsiderAlarm
+
+    class Prices:
+        px = 0.8 * GRAD_PRICE_SOL
+
+        async def curve_prices(self, mints):
+            return {m: CurvePrice(self.px, 100.0, False) for m in mints}
+
+        def forget(self, mint):
+            pass
 
     eng = boost_engine([10.0] * 20)
     rpc = FakeAlarmRpc("NEW", [80_000_000, 40_000_000])
     eng.insider_alarm = InsiderAlarm(rpc)
+    eng.pool_prices = Prices()
     assert await eng.boost_once() == 1
     while eng._bg_tasks:
         await asyncio.gather(*list(eng._bg_tasks))
-    assert "NEW" in eng.insider_alarm.watches and eng.shadow.trades[-1].features["insider_watch_pct"] == 12.0
+    st = eng.shadow.trades[-1]
+    assert "NEW" in eng.insider_alarm.watches and st.features["insider_watch_pct"] == 12.0
     assert await eng.insider_alarm_once() == 0 and eng.portfolio.open_positions()
     rpc.bal["ACC0"] = 60_000_000 * 10**6           # the top holder sold a quarter: 17% of the group's bag
+    # watch mode (the default): recorded, not sold
+    assert await eng.insider_alarm_once() == 0 and eng.portfolio.open_positions()
+    assert st.features["alarm_at_s"] == 0.0 and st.features["alarm_px_frac"] == 0.8 and "alarm120_at_s" not in st.features
+    eng.clock.advance(130)
+    assert await eng.insider_alarm_once() == 0
+    assert st.features["alarm120_at_s"] == 130.0 and "NEW" not in eng.insider_alarm.watches   # both recorded: done
+    # sell mode
+    eng.cfg.strategies.boost.insider_alarm = True
+    await eng._arm_insider_alarm("NEW", "NEW", st, eng.clock.now())
+    rpc.bal["ACC1"] = 20_000_000 * 10**6
     assert await eng.insider_alarm_once() == 1
     assert not eng.portfolio.open_positions() and "NEW" not in eng.insider_alarm.watches
     closed = eng.portfolio.closed[-1]
-    assert "insiders sold 17%" in closed.exit_reason and eng.shadow.trades[-1].features["insider_alarm_share"] == 0.167
-    st = eng.shadow.trades[-1]
+    assert "insiders sold 20%" in closed.exit_reason and st.features["insider_alarm_share"] == 0.2   # re-armed at 100M
     st.exit_ts, st.ret_pct, st.reason = NOW + 600, -88.0, "2 h on the curve"   # what holding would have made
+    st.entry_price = 0.85 * GRAD_PRICE_SOL
+    eng.shadow.costs = SideCosts.from_model(CostModel(Config().execution), 0.07)
     line = eng.shadow.alarm_line(eng.store.closed_positions())
-    assert "sold 1 paper BOOST trades" in line and "would have made -88.0%" in line and "saved" in line
+    assert "sold 1 paper trades" in line and "holding: -88.0%" in line and "saved" in line
+    assert "at once: would have fired on 1 of 1 watched trades" in line

@@ -312,7 +312,7 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
                                    rpc=holder_rpc, record_api=record_api)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
         bc = cfg.strategies.boost
-        if bc.insider_alarm and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
+        if (bc.insider_alarm or bc.insider_alarm_watch) and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             from .data.solana_rpc import SolanaRpc
             from .strategy.insider_alarm import InsiderAlarm
 
@@ -320,7 +320,9 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
             clients.append(alarm_rpc)
             engine.insider_alarm = InsiderAlarm(alarm_rpc, bc.insider_alarm_share, bc.insider_alarm_top_k)
             console.print(f"BOOST: selling on the curve if the largest holders sell {bc.insider_alarm_share:.0%} "
-                          f"of their bag (insider alarm)")
+                          f"of their bag (insider alarm)" if bc.insider_alarm else
+                          "BOOST: watching the largest holders of every coin at the buy point (insider alarm, "
+                          "record only)")
         elif bc.insider_alarm:
             console.print("[yellow]BOOST: the insider alarm needs a private RPC (HELIUS_API_KEY in .env); "
                           "it is off.[/]")
