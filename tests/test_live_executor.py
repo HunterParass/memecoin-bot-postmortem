@@ -42,6 +42,10 @@ class FakeRpc:
         self.sent.append(b64)
         return "SIG"
 
+    async def simulate_transaction(self, b64, watch=None):
+        self.simulated = getattr(self, "simulated", 0) + 1
+        return {"value": {"err": None, "accounts": None}}
+
     async def signature_status(self, sig):
         return {"confirmationStatus": "confirmed", "err": None}
 
@@ -130,3 +134,43 @@ async def test_pumpportal_curve_buy_signs_and_sends():
     assert fill.token_amount == 3_000_000
     assert abs(fill.sol_amount - 0.51) < 1e-9
     assert rpc.sent
+
+
+async def test_pumpportal_transactions_are_simulated_and_refused_when_they_fail_or_drain_the_wallet():
+    kp = Keypair()
+
+    class FakePP:
+        async def build_trade(self, **kw):
+            return unsigned_tx_for(kp.pubkey())
+
+    class SimRpc(FakeRpc):
+        def __init__(self, sim):
+            super().__init__(decimals=6)
+            self.sim = sim
+
+        async def simulate_transaction(self, b64, watch=None):
+            if isinstance(self.sim, Exception):
+                raise self.sim
+            return {"value": self.sim}
+
+    def buy(rpc):
+        ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), rpc, None, FakePP())
+        return ex.buy(OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
+                                   slippage_bps=1500, sol_price_usd=117.0))
+
+    failing = SimRpc({"err": {"InstructionError": [0, "Custom"]}, "accounts": None})
+    fill = await buy(failing)
+    assert not fill.success and "simulated transaction fails" in fill.error and not failing.sent
+    drain = SimRpc({"err": None, "accounts": [{"lamports": 0}]})            # would empty the 10 SOL wallet
+    fill = await buy(drain)
+    assert not fill.success and "would take 10.0000 SOL" in fill.error and not drain.sent
+    fine = SimRpc({"err": None, "accounts": [{"lamports": int(9.45 * 1e9)}]})
+    assert (await buy(fine)).success and fine.sent
+    down = SimRpc(RuntimeError("rpc down"))
+    fill = await buy(down)
+    assert not fill.success and "simulation unavailable" in fill.error      # never buy blind
+    ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), SimRpc(RuntimeError("rpc down")), None, FakePP())
+    ex.rpc.token_raw = 5 * 10**6
+    sell = await ex.sell(OrderRequest(mint="M", side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
+                                      slippage_bps=2500, sol_price_usd=117.0, urgent=True))
+    assert ex.rpc.sent                                                       # an urgent sell still goes out

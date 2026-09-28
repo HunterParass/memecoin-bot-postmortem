@@ -481,6 +481,9 @@ class RiskConfig(BaseModel):
 class ExecutionConfig(BaseModel):
     # "jupiter" for everything, or "auto" = PumpPortal for bonding-curve tokens, Jupiter otherwise.
     router: Literal["jupiter", "auto"] = "auto"
+    # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
+    # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
+    simulate_before_send: bool = True
     default_slippage_bps: int = 300
     curve_slippage_bps: int = 1500
     emergency_slippage_bps: int = 2500

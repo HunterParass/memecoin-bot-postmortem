@@ -144,6 +144,11 @@ class LiveExecutor:
             * (3 if req.urgent else 1),
         )
         signed = self.wallet.sign_tx_bytes(raw_tx)
+        problem = await self._simulate(base64.b64encode(signed).decode(), req, sol_before,
+                                       float(amount) if action == "buy" else 0.0)
+        if problem:
+            log.warning("refusing %s of %s: %s", action, req.mint, problem)
+            return Fill(False, side, req.mint, error=problem)
         sig = await self.rpc.send_transaction(base64.b64encode(signed).decode())
         confirmed, err = await self._confirm(sig, signed)
         if not confirmed:
@@ -157,6 +162,29 @@ class LiveExecutor:
         sol = abs(d_sol)
         price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, signature=sig)
+
+    async def _simulate(self, b64: str, req: OrderRequest, sol_before: float, spend_sol: float) -> str | None:
+        """Dry-run a transaction built by a third party (Ideas #133). Returns why not to send it, or None.
+        A program error always refuses. So does a wallet that would lose more SOL than the order allows
+        (the buy amount with its slippage, plus fees and a token account's rent; a sell must not cost more
+        than fees), which is what a malicious or broken transaction builder would do."""
+        if not self.exe.simulate_before_send:
+            return None
+        try:
+            res = await self.rpc.simulate_transaction(b64, watch=[self.wallet.pubkey])
+        except Exception as exc:
+            # the RPC itself failed: don't block an urgent sell on that, but don't buy blind either
+            return None if req.urgent else f"simulation unavailable: {exc}"
+        value = (res or {}).get("value") or {}
+        if value.get("err"):
+            return f"simulated transaction fails: {value['err']}"
+        after = (value.get("accounts") or [None])[0]
+        if after and after.get("lamports") is not None:
+            lost = sol_before - after["lamports"] / LAMPORTS_PER_SOL
+            allowed = spend_sol * (1 + req.slippage_bps / 10_000) + 0.01
+            if lost > allowed:
+                return f"simulated transaction would take {lost:.4f} SOL from the wallet (order allows {allowed:.4f})"
+        return None
 
     async def _confirm(self, sig: str, signed: bytes) -> tuple[bool, str | None]:
         deadline = self.clock.now() + self.exe.confirm_timeout_s

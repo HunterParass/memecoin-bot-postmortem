@@ -931,10 +931,14 @@ and graduation price curves (`memebot migration-curve`).
     the median for buys, a high percentile for stops, instead of fixed numbers.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER (LIVE)
 
-133. Simulate every live transaction first   [NEW]
+133. Simulate every live transaction first   [BUILT]
     simulateTransaction before sending: a doomed trade is caught without
     paying fees or waiting 45 s for a confirmation that never comes.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD BEFORE LIVE
+    BUILT Sept 28: every PumpPortal-built transaction is simulated first (execution.simulate_before_send);
+    refused if it fails, or if the wallet would lose more SOL than the order allows (a malicious or broken
+    builder). An RPC outage never blocks an urgent sell but does block a buy. Jupiter executes (and
+    simulates) server-side.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
 134. Staked / "sender" RPC for landing   [NEW]
     Helius Sender or a staked connection lands transactions faster in busy

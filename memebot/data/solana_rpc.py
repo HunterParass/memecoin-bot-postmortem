@@ -181,11 +181,12 @@ class SolanaRpc(HttpApi):
             [tx_b64, {"encoding": "base64", "skipPreflight": skip_preflight, "maxRetries": 0}],
         )
 
-    async def simulate_transaction(self, tx_b64: str) -> dict:
-        return await self.call(
-            "simulateTransaction",
-            [tx_b64, {"encoding": "base64", "sigVerify": False, "replaceRecentBlockhash": True}],
-        )
+    async def simulate_transaction(self, tx_b64: str, watch: list[str] | None = None) -> dict:
+        """Dry-run a transaction. With `watch`, the result's value.accounts holds those accounts after it."""
+        opts: dict = {"encoding": "base64", "sigVerify": False, "replaceRecentBlockhash": True}
+        if watch:
+            opts["accounts"] = {"encoding": "base64", "addresses": watch}
+        return await self.call("simulateTransaction", [tx_b64, opts])
 
     async def signature_status(self, signature: str) -> dict | None:
         res = await self.call("getSignatureStatuses", [[signature], {"searchTransactionHistory": False}])
