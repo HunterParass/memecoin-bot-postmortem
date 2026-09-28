@@ -1627,3 +1627,26 @@ async def test_engine_sells_a_boost_coin_on_the_curve_when_its_insiders_sell():
     line = eng.shadow.alarm_line(eng.store.closed_positions())
     assert "sold 1 paper trades" in line and "holding: -88.0%" in line and "saved" in line
     assert "at once: would have fired on 1 of 1 watched trades" in line
+
+
+async def test_the_boost_farmer_crowd_is_recorded_at_the_buy_point():
+    class Api:
+        def __init__(self, rows):
+            self.rows = rows
+
+        async def trades_before(self, mint, before, pages):
+            return self.rows, True
+
+    store = Store(":memory:")
+    book = ShadowBook(old_levels(Config()).strategies.boost, store)
+    # a farmer bot that bought late on three earlier coins
+    for i, m in enumerate(("A", "B", "C")):
+        store.late_buyers_put(m, NOW - 3600 + i, ["FARMER", f"retail{i}"])
+    rows = [[NOW - 60, "FARMER", True, 3.0, 1.0], [NOW - 30, "NEWBIE", True, 1.0, 1.0],
+            [NOW - 20, "SELLER", False, 5.0, 1.0], [NOW - 400, "OLD", True, 9.0, 1.0]]   # too early: left out
+    book._record_api = Api(rows)
+    st = book.record(trig("NEWCOIN"), traded=False)
+    assert await book.crowd_at_buy(st, NOW)
+    assert st.features["crowd_buyers"] == 2 and st.features["crowd_known"] == 1 and st.features["farm_share"] == 75.0
+    assert store.late_buyer_counts(["FARMER", "NEWBIE"], NOW + 1, "OTHER") == {"FARMER": 4, "NEWBIE": 1}
+    assert not await book.crowd_at_buy(st, NOW + 5)   # once per trigger

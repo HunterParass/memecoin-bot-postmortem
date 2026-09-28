@@ -1088,6 +1088,8 @@ class Engine:
         if self.insider_alarm is not None and not (cfg.skip_mayhem and feats.get("mayhem")) \
                 and t.mint not in self.insider_alarm.watches:
             self._spawn(self._arm_insider_alarm(t.mint, t.symbol, st, now))   # bought or not (watch mode)
+        if st is not None and self.shadow is not None and cfg.record_trigger_context:
+            self._spawn(self.shadow.crowd_at_buy(st, now))   # the BOOST-farmer crowd at the buy point (#180)
         skip = ("Mayhem coin (no BOOST)" if cfg.skip_mayhem and feats.get("mayhem")
                 else _decision(why) if not ok else "no SOL price" if not self.sol_price
                 else "already holding it" if self.portfolio.has_position(t.mint)

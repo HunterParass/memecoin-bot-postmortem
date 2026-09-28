@@ -732,6 +732,31 @@ class ShadowBook:
         self._persist([st])
         return True
 
+    async def crowd_at_buy(self, st: ShadowTrade, now: float, look_back_s: float = 180.0) -> bool:
+        """Who bought in the minutes before the buy point, and how many of them are BOOST farmers (Ideas #180):
+        wallets seen buying late on other coins before. In the research, coins crowded by them did worse in
+        every period (small samples); recorded here so our own data can test it. One pump.fun request."""
+        api = self.record_api
+        if api is None or self.store is None or "farm_share" in st.features or not hasattr(api, "trades_before"):
+            return False
+        try:
+            trades, _ = await api.trades_before(st.mint, now, 1)
+        except Exception as exc:
+            log.debug("late buyers of %s: %s", st.symbol, exc)
+            return False
+        late: dict[str, float] = {}
+        for x in trades:
+            if now - look_back_s <= x[0] < now and x[2]:
+                late[x[1]] = late.get(x[1], 0.0) + x[3]
+        seen = self.store.late_buyer_counts(list(late), now, st.mint)
+        vol = sum(late.values()) or 1e-9
+        st.features.update({"crowd_buyers": len(late),
+                            "crowd_known": sum(1 for w in late if seen.get(w, 0) >= 2),
+                            "farm_share": round(sum(v for w, v in late.items() if seen.get(w, 0) >= 3) / vol * 100, 2)})
+        self.store.late_buyers_put(st.mint, now, list(late))
+        self._persist([st])
+        return True
+
     async def tapes_once(self, now: float, max_n: int = 3) -> int:
         """Fetch the curve trades before recent triggers that don't have them yet (Ideas #137): keep the raw
         trades in the store and their features on the shadow trade. Returns how many were saved."""

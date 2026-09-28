@@ -78,6 +78,11 @@ CREATE TABLE IF NOT EXISTS trigger_tapes (mint TEXT PRIMARY KEY, ts REAL NOT NUL
 CREATE TABLE IF NOT EXISTS price_paths (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 -- Each settled shadow trade's 1-minute candles and graduation time, for `memebot backtest-boost` (#138).
 CREATE TABLE IF NOT EXISTS shadow_candles (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+-- Wallets that bought each BOOST coin in the minutes before its buy point (Ideas #180): how often a wallet
+-- turns up there is how much of a BOOST farmer it is.
+CREATE TABLE IF NOT EXISTS late_buyers (mint TEXT NOT NULL, wallet TEXT NOT NULL, ts REAL NOT NULL,
+                                        PRIMARY KEY (mint, wallet));
+CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
@@ -264,6 +269,22 @@ class Store:
     def shadow_load(self, since: float = 0.0) -> list[dict]:
         rows = self.conn.execute("SELECT data FROM shadow_trades WHERE ts >= ? ORDER BY ts", (since,)).fetchall()
         return [json.loads(r["data"]) for r in rows]
+
+    def late_buyers_put(self, mint: str, ts: float, wallets: list[str]) -> None:
+        self.conn.executemany("INSERT OR IGNORE INTO late_buyers(mint, wallet, ts) VALUES (?,?,?)",
+                              [(mint, w, ts) for w in wallets])
+        self.conn.commit()
+
+    def late_buyer_counts(self, wallets: list[str], before_ts: float, mint: str) -> dict[str, int]:
+        """How many other coins each wallet was a late buyer of, before `before_ts`."""
+        out: dict[str, int] = {}
+        for i in range(0, len(wallets), 500):
+            chunk = wallets[i:i + 500]
+            rows = self.conn.execute(
+                f"SELECT wallet, COUNT(*) n FROM late_buyers WHERE wallet IN ({','.join('?' * len(chunk))}) "
+                "AND ts < ? AND mint != ? GROUP BY wallet", (*chunk, before_ts, mint)).fetchall()
+            out.update({r["wallet"]: r["n"] for r in rows})
+        return out
 
     def tape_put(self, mint: str, ts: float, data: dict) -> None:
         self.conn.execute("INSERT OR REPLACE INTO trigger_tapes(mint, ts, data) VALUES (?,?,?)", (mint, ts, _json(data)))
