@@ -88,10 +88,13 @@ def insiders(c: Coin, first_s: float, top_k: int) -> dict[str, float]:
     return {w: held[w] for w in group if held[w] > SUPPLY * 1e-4}
 
 
-def alarm(c: Coin, rule: tuple) -> tuple[float, float] | None:
+def alarm(c: Coin, rule: tuple, react_s: float = REACT_S) -> tuple[float, float] | None:
     """(time after entry, net %) if the alarm fires before graduation, else None.
-    rule: (first_s, top_k, share of their holdings sold, min share of supply they must hold)."""
-    first_s, top_k, share, min_supply = rule
+    rule: (first_s, top_k, share of their holdings sold, min share of supply they must hold, and seconds after
+    the entry before it may fire: most winners graduate within a minute, and insiders selling into that final
+    push is profit-taking, while a coin still on the curve after it with insiders selling is stalling)."""
+    first_s, top_k, share, min_supply = rule[:4]
+    min_age = rule[4] if len(rule) > 4 else 0.0
     group = insiders(c, first_s, top_k)
     total = sum(group.values())
     if total < SUPPLY * min_supply / 100:
@@ -102,12 +105,12 @@ def alarm(c: Coin, rule: tuple) -> tuple[float, float] | None:
     for x in c.trades:
         if x[TS] < c.entry_t:
             continue
-        if x[TS] + REACT_S >= end:
+        if x[TS] + react_s >= end:
             return None
         if not x[BUY] and x[WALLET] in group:
             sold += min(x[TOK], group[x[WALLET]])
-            if sold >= share * total:
-                px = c.price_at(x[TS] + REACT_S)
+            if sold >= share * total and x[TS] - c.entry_t >= min_age:
+                px = c.price_at(x[TS] + react_s)
                 net = (px / entry_px * (1 - COSTS.buy_pct / 100) * (1 - COSTS.sell_curve_pct / 100)
                        - COSTS.fixed_pct / 100 - 1) * 100
                 return x[TS] - c.entry_t, net
@@ -122,27 +125,43 @@ def main() -> None:
     ap.add_argument("--sol-prices", required=True)
     ap.add_argument("--forward", required=True)
     ap.add_argument("--mayhem", help="JSON {mint: {mayhem: bool}}: leave Mayhem coins out (the bot skips them)")
+    ap.add_argument("--react", type=float, default=REACT_S, help="seconds from the insider's sell to ours")
     args = ap.parse_args()
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     cands = load_candles(args.calls, args.sol_prices, args.forward)
     coins = load(Path(args.trades), cands, {m for m, v in may.items() if v.get("mayhem")})
     periods = [p for p in ("H1", "H2", "F") if any(c.period == p for c in coins)]
+    # the download fetched every loser first and the winners in random order, so the sample over-weights
+    # losers: combine the saving per loser and the cost per winner at each period's real loser rate
+    # (every coin the rule bought, from the candles)
+    import full_trades_download as ftd
+    skip = {m for m, v in may.items() if v.get("mayhem")}
+    everyone = [x for x in ftd.coins(Path(args.calls), Path(args.grad), args.sol_prices, Path(args.forward))
+                if x["mint"] not in skip]
+    loser_rate = {p: sum(x["g"] is None for x in everyone if x["period"] == p)
+                  / max(1, sum(x["period"] == p for x in everyone)) for p in periods}
+    print("real loser rate: " + ", ".join(f"{p} {loser_rate[p]:.0%}" for p in periods))
     print(f"{len(coins)} coins: " + ", ".join(
         f"{p} {sum(c.period == p for c in coins)} ({sum(c.g is None for c in coins if c.period == p)} never graduated)"
         for p in periods))
     print("hold (the bot now): " + " | ".join(
         f"{p} avg {statistics.mean(c.hold for c in coins if c.period == p):+.1f}%" for p in periods))
-    for rule in [(fs, k, sh, 5.0) for fs in (0.0, 30.0) for k in (5, 10, 19) for sh in (0.05, 0.1, 0.25, 0.5)]:
+    for rule in [(0.0, k, sh, 5.0, age) for k in (10, 19) for sh in (0.05, 0.1, 0.25) for age in (0.0, 30.0, 60.0, 120.0)]:
         cells = []
         for p in periods:
             sel = [c for c in coins if c.period == p]
-            fired = [(c, a) for c in sel if (a := alarm(c, rule)) is not None]
-            d = [a[1] - c.hold for c, a in fired]
-            won = [(c, a) for c, a in fired if c.g is not None]
-            cells.append(f"{p} {sum(d) / len(sel):+5.1f} pts/trade; fired on {len(fired) - len(won)}/"
-                         f"{sum(c.g is None for c in sel)} losers (saved {sum(a[1] - c.hold for c, a in fired if c.g is None):+.0f}) "
-                         f"and {len(won)} winners (cost {sum(a[1] - c.hold for c, a in won):+.0f})")
-        label = f"{'launch 30s + ' if rule[0] else ''}top {rule[1]} sold {rule[2]:.0%}"
+            fired = {c.mint: a for c in sel if (a := alarm(c, rule, args.react)) is not None}
+            losers = [c for c in sel if c.g is None]
+            winners = [c for c in sel if c.g is not None]
+            saved = sum(fired[c.mint][1] - c.hold for c in losers if c.mint in fired)
+            cost = sum(fired[c.mint][1] - c.hold for c in winners if c.mint in fired)
+            per_l = saved / len(losers) if losers else 0.0
+            per_w = cost / len(winners) if winners else 0.0
+            net = loser_rate[p] * per_l + (1 - loser_rate[p]) * per_w
+            cells.append(f"{p} {net:+5.1f} pts/trade [losers {sum(c.mint in fired for c in losers)}/{len(losers)} "
+                         f"{per_l:+.0f} each; winners {sum(c.mint in fired for c in winners)}/{len(winners)} "
+                         f"{per_w:+.1f} each]")
+        label = f"top {rule[1]} sold {rule[2]:.0%}, after {rule[4]:.0f}s"
         print(f"{label:28} " + " | ".join(cells))
 
 
