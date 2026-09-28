@@ -278,6 +278,35 @@ supply at the trigger (top-1 / top-10 holders, recorded with a private RPC, #107
 crashes. That can't be tested on the history (no holder snapshots); it needs a few weeks of shadow
 trades with the holder data.
 
+## Mass tests with realistic fills (Sept 28)
+
+**BOOST, 1,800 rules** (`research/boost_sweep.py`): entry at 40–90% of the graduation price, near-the-high
+filter, stops from −15% to none, giving up after 5 minutes to never on the curve, selling 60–420 s after
+graduation, break-even stops, trailing stops, take-profits, coin age. Three periods: H1 (called coins,
+Jul 21 – Aug 21), H2 (Aug 21 – Sep 25), F (the forward test on every new coin). Stops fill halfway to the
+candle's low; the BOOST sale is priced inside the minute it happens (the next candle's open was up to a
+minute late, while the buyback still lifts the price, and flattered every sale).
+
+- No rule is clearly profitable. 10 of 897 in the refined grid are positive in all three periods, about
+  what luck gives.
+- The best region: **enter at 80–85% of the graduation price, no stop, sell ~300 s after graduation**:
+  about +0.7% / +6.5% / +11% (H1 / H2 / F; standard errors 4, 7 and 40). At 80%, 87% of coins go on to
+  graduate (+13% to +22% each) and the rest lose ~88%. That is far better than the current rules in the
+  cold month (−11.9% ± 2.5) and no worse elsewhere, but not proven positive.
+- Stops, trailing stops and take-profits all hurt once fills are realistic. Selling at 270–300 s beats
+  180 s by 0–4 points (within noise).
+- Candle features at the entry (speed from 60% to 80%, recent change, distance from the high, volatility,
+  hour, coin age) don't separate winners from losers consistently. The one repeat: coins taking 3+
+  minutes from 60% to 80% graduate less often (82% / 81% vs 88–92%).
+
+The bot now forward-tests the best region as two shadow variants ("enter 80% / 85%, no stop, sell
+300 s") on its own triggers.
+
+**After graduation, 918 rules** (`research/migration_sweep.py`, 2,286 graduations, three date periods):
+buying at 0–180 minutes after graduation, on dips of 40–80% from the high, or on pumps, with every
+stop / take-profit / trailing / time-limit combination. **Not one rule is positive in any period**; the
+best lose 7–8% a trade (fees on a quiet coin). Trading after graduation is closed.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

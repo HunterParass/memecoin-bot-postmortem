@@ -1200,6 +1200,22 @@ and graduation price curves (`memebot migration-curve`).
     results as the target.
     IMPORTANCE 9 | RISK LOW | COST free | EFFORT S (data) + M (test) | MY CALL: DO IT NOW (THE KEY)
 
+173. Mass rule sweeps with realistic fills   [DONE]
+    Sept 28: research/boost_sweep.py (1,800 BOOST rules, three periods) and
+    research/migration_sweep.py (918 post-graduation rules). BOOST: nothing
+    clearly profitable; best region "enter 80-85%, no stop, sell ~300 s" is
+    about +1% / +6% / +11% (noise), now forward-tested as shadow variants.
+    After graduation: 0 of 918 rules positive in any period. Candle features
+    don't pick the 13% of late entries that never graduate.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: DONE
+
+174. BOOST sale priced inside its minute   [BUILT]
+    The candle replay sold at the next candle's open, up to a minute after the
+    intended moment while the buyback is still lifting the price. It now
+    interpolates inside the candle holding the sell moment. Shadow trades are
+    re-scored automatically.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: BUILT
+
 ================================================================================
  MY TOP LIST (updated Sept 26)
    Where we are (Sept 26, night): BOOST is the only strategy on (paper, shadow switch
