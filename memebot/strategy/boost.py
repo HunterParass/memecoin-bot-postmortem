@@ -782,6 +782,19 @@ class ShadowBook:
             self._persist([t])
         return done
 
+    def slippage_line(self, now: float, days: float = 14.0) -> str | None:
+        """Where the bot's BOOST buys really filled vs where the shadow replay assumed (task #67)."""
+        rows = [t for t in self.trades if now - t.ts <= days * 86400 and "buy_fill_frac" in t.features]
+        if not rows:
+            return None
+        dec = statistics.mean(t.features["buy_decided_frac"] for t in rows)
+        fill = statistics.mean(t.features["buy_fill_frac"] for t in rows)
+        line = f"  {len(rows)} BOOST buys: decided at {dec:.1%} of the graduation price on average, filled at {fill:.1%}"
+        shadow = [t.entry_price / GRAD_PRICE_SOL for t in rows if t.entry_price]
+        if shadow:
+            line += f"; the shadow replay bought the same coins at {statistics.mean(shadow):.1%}"
+        return line
+
     def ticks_vs_candles(self, now: float, days: float = 14.0) -> str | None:
         """How far the 1-minute candle replay (which the switch uses) is from the second-level one."""
         pairs = [(t.tick_ret_pct, t.ret_pct) for t in self.trades

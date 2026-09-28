@@ -763,6 +763,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         rec = book.recording_line(now)
         if rec:
             console.print(rec)
+        slip = book.slippage_line(now)
+        if slip:
+            console.print(slip)
         for line in book.decision_lines(now):
             console.print(line)
         for line in book.variant_lines(now):

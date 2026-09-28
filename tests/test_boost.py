@@ -1363,3 +1363,15 @@ async def test_a_finished_or_missing_buyback_sells_at_once():
                           sources=["dexscreener"])
     await eng._manage_position(p, snap, eng.clock.now())
     assert not p.is_open and "buyback finished" in p.exit_reason
+
+
+async def test_buys_record_where_they_were_decided_and_filled():
+    eng = boost_engine([10.0] * 20)
+    await eng.boost_once()
+    f = eng.shadow.trades[-1].features
+    assert 0.55 < f["buy_decided_frac"] < 0.7 and f["buy_fill_frac"] >= f["buy_decided_frac"] * 0.99
+    assert f["buy_delay_s"] == 0.0
+    st = eng.shadow.trades[-1]
+    st.entry_price = 0.62 * PUMP_GRADUATION_MCAP_SOL / 1e9
+    line = eng.shadow.slippage_line(NOW)
+    assert "1 BOOST buys: decided at" in line and "the shadow replay bought the same coins at 62.0%" in line

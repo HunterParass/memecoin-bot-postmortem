@@ -1098,6 +1098,14 @@ class Engine:
         if await self.try_enter(sig) is not None:
             self._price_src[t.mint] = src
             decision, bought = "bought", 1
+            pos = next((p for p in self.portfolio.open_positions() if p.mint == t.mint), None)
+            if st is not None and self.shadow is not None and pos is not None and sol:
+                # Ideas / task #67: how far past the buy level the buy actually filled
+                self.shadow.add_features(st, {
+                    "buy_decided_frac": round(mcap_sol / PUMP_GRADUATION_MCAP_SOL, 4),
+                    "buy_fill_frac": round(pos.entry_price_usd / sol * PUMP_TOTAL_SUPPLY_TOKENS
+                                           / PUMP_GRADUATION_MCAP_SOL, 4),
+                    "buy_delay_s": round(now - t.ts, 1)})
         else:
             reason = self.stats.last_skip if sum(self.stats.skipped.values()) > skips else "order failed"
             log.info("BOOST %s not bought: %s", t.symbol, reason)
@@ -1804,6 +1812,9 @@ class Engine:
             if tvc:
                 lines.append(tvc)
             lines.extend(self.shadow.decision_lines(now))
+            slip = self.shadow.slippage_line(now)
+            if slip:
+                lines.append(slip)
             lines.extend(self.shadow.variant_lines(now))
             skips = self.store.query("SELECT message, COUNT(*) n FROM events WHERE kind='skip' AND message LIKE 'BOOST:%' "
                                      "AND ts >= ? GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
