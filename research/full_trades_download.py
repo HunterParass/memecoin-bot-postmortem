@@ -1,9 +1,10 @@
-"""Every trade (wallet, side, SOL, tokens) of each coin the BOOST rule bought at 85%, from launch to the exit.
+"""Every trade (wallet, side, SOL, tokens) of each coin the BOOST rule bought at 85%, from launch on.
 
 Coins: the called coins (Jul 21 - Sep 25, periods H1/H2 as in research/boost_sweep.py) and the forward test
 (every new coin, period F) whose 1-minute candles closed at 85% of the graduation price at least a minute
-before graduating. Trades run up to 480 s after graduation, or 2 hours after the entry for coins that never
-graduated. pump.fun's trade API pages backwards 100 trades at a time; the cache is resumable.
+before graduating. Trades run up to the graduation (older downloads: 480 s past it), or 2 hours after the
+entry for coins that never graduated. pump.fun's trade API pages backwards 100 trades at a time (about 20
+pages a minute from one IP); the cache is resumable.
 
   python research/full_trades_download.py --calls data/call_candles --grad data/calls_all/grad \\
       --sol-prices sol_daily.json --forward data/fwd --out data/full_trades
@@ -28,6 +29,7 @@ from memebot.data.pumpfun import PumpSwapApi  # noqa: E402
 BOOST_START = 1784592000.0   # 2026-07-21
 SPLIT = 1787270400.0         # 2026-08-21
 ENTRY = 0.85
+PAGES = [0]
 T, O, H, L, C = range(5)
 
 
@@ -87,6 +89,7 @@ async def fetch(api: PumpSwapApi, mint: str, before_s: float, pages: int) -> tup
                     raise
                 print(f"  rate limited on {mint[:8]} page {len(out) // 100}: waiting a minute", flush=True)
                 await asyncio.sleep(61)
+        PAGES[0] += 1
         rows = (d or {}).get("trades") or []
         for t in rows:
             try:
@@ -115,7 +118,9 @@ async def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     todo = coins(Path(args.calls), Path(args.grad), args.sol_prices, Path(args.forward))
     random.Random(7).shuffle(todo)
-    todo.sort(key=lambda c: c["period"] != "F")   # the forward coins first, the history in random order
+    # the forward coins first, then the coins that never graduated (few, and what an exit alarm must catch),
+    # then the rest of the history in random order
+    todo.sort(key=lambda c: (c["period"] != "F", c["g"] is not None))
     print(f"{len(todo)} coins bought at 85%: " + ", ".join(f"{p} {sum(c['period'] == p for c in todo)}"
                                                           for p in ("H1", "H2", "F")), flush=True)
     api = PumpSwapApi(rate_per_s=args.rate)
@@ -126,7 +131,9 @@ async def main() -> None:
             f = out / f"{c['mint']}.json"
             if f.exists():
                 continue
-            end = c["g"] + 480 if c["g"] else c["entry_t"] + 7260
+            # graduated coins: up to graduation (an exit alarm can only fire before it; the BOOST sale's
+            # price comes from the candles); the rest: the 2 hours the bot would hold them on the curve
+            end = c["g"] + 5 if c["g"] else c["entry_t"] + 7260
             try:
                 trades, complete = await fetch(api, c["mint"], end, args.pages)
             except Exception as exc:
@@ -135,8 +142,8 @@ async def main() -> None:
             f.write_text(json.dumps({**c, "end": end, "complete": complete,
                                      "trades": trades}))
             done += 1
-            if done % 20 == 0:
-                print(f"{done} saved ({time.time() - t0:.0f} s)", flush=True)
+            if done % 5 == 0:
+                print(f"{done} saved, {PAGES[0]} pages in {time.time() - t0:.0f} s", flush=True)
     finally:
         await api.close()
     print("done", flush=True)

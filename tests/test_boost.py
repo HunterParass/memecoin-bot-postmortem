@@ -1519,3 +1519,67 @@ def test_after_graduation_baseline_flags_a_market_that_starts_to_pay():
     assert rets[0] < -30 and rets[-1] > 15            # a stop at the first minute below -25%, winners held 2 h
     line = baseline_line(store, NOW)
     assert "120 graduations" in line and "CHANGED" in line
+
+
+class FakeAlarmRpc:
+    """Largest accounts of one coin, with balances that the test changes."""
+
+    def __init__(self, mint, holders):
+        from solders.keypair import Keypair
+
+        from memebot.data.solana_rpc import pump_bonding_curve
+
+        self.owner = {"ACC_CURVE": pump_bonding_curve("So11111111111111111111111111111111111111112")}  # a PDA
+        self.bal = {"ACC_CURVE": 300_000_000 * 10**6}
+        for i, amt in enumerate(holders):
+            self.owner[f"ACC{i}"] = str(Keypair().pubkey())
+            self.bal[f"ACC{i}"] = amt * 10**6
+
+    async def get_largest_accounts(self, mint):
+        return [{"address": a} for a in sorted(self.bal, key=lambda a: -self.bal[a])]
+
+    async def get_multiple_accounts_parsed(self, addrs):
+        return [None if self.bal.get(a) is None else
+                {"data": {"parsed": {"info": {"owner": self.owner[a], "tokenAmount": {"amount": str(self.bal[a])}}}}}
+                for a in addrs]
+
+
+async def test_insider_alarm_fires_once_the_biggest_holders_sell_a_tenth():
+    from memebot.strategy.insider_alarm import InsiderAlarm
+
+    rpc = FakeAlarmRpc("So11111111111111111111111111111111111111112", [60_000_000, 30_000_000, 10_000_000])
+    alarm = InsiderAlarm(rpc, share=0.10)
+    w = await alarm.arm("So11111111111111111111111111111111111111112", NOW)
+    assert w is not None and "ACC_CURVE" not in w.accounts and w.total == 100_000_000 * 10**6   # curve left out
+    assert not (await alarm.check(w.mint)).fired
+    rpc.bal["ACC1"] = 25_000_000 * 10**6          # 5% of their bag
+    assert not (await alarm.check(w.mint)).fired
+    rpc.bal["ACC2"] = None                         # an account closed: everything left it (another 10%)
+    w = await alarm.check(w.mint)
+    assert w.fired and w.sold_share == pytest.approx(0.15)
+    small = InsiderAlarm(FakeAlarmRpc("So11111111111111111111111111111111111111112", [1_000_000]), min_supply_pct=5.0)
+    assert await small.arm("So11111111111111111111111111111111111111112", NOW) is None   # too small to mean anything
+
+
+async def test_engine_sells_a_boost_coin_on_the_curve_when_its_insiders_sell():
+    import asyncio
+
+    from memebot.strategy.insider_alarm import InsiderAlarm
+
+    eng = boost_engine([10.0] * 20)
+    rpc = FakeAlarmRpc("NEW", [80_000_000, 40_000_000])
+    eng.insider_alarm = InsiderAlarm(rpc)
+    assert await eng.boost_once() == 1
+    while eng._bg_tasks:
+        await asyncio.gather(*list(eng._bg_tasks))
+    assert "NEW" in eng.insider_alarm.watches and eng.shadow.trades[-1].features["insider_watch_pct"] == 12.0
+    assert await eng.insider_alarm_once() == 0 and eng.portfolio.open_positions()
+    rpc.bal["ACC0"] = 60_000_000 * 10**6           # the top holder sold a quarter: 17% of the group's bag
+    assert await eng.insider_alarm_once() == 1
+    assert not eng.portfolio.open_positions() and "NEW" not in eng.insider_alarm.watches
+    closed = eng.portfolio.closed[-1]
+    assert "insiders sold 17%" in closed.exit_reason and eng.shadow.trades[-1].features["insider_alarm_share"] == 0.167
+    st = eng.shadow.trades[-1]
+    st.exit_ts, st.ret_pct, st.reason = NOW + 600, -88.0, "2 h on the curve"   # what holding would have made
+    line = eng.shadow.alarm_line(eng.store.closed_positions())
+    assert "sold 1 paper BOOST trades" in line and "would have made -88.0%" in line and "saved" in line

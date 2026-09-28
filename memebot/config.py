@@ -350,6 +350,13 @@ class BoostStrategyConfig(StrategyToggle):
     # pump.fun's Mayhem coins (its AI agent trades them for 24 hours) don't get the BOOST buyback, per its
     # docs; none of the forward test's 5 Mayhem coins bought at 85% graduated. Watched and recorded, not bought.
     skip_mayhem: bool = True
+    # Ideas #179: while a bought coin is still on the curve, watch its largest holders at the buy (RPC:
+    # largest token accounts, programs left out) and sell as soon as they have sold `insider_alarm_share`
+    # of their bag. Needs a private RPC (HELIUS_API_KEY). Paper trades use it the same way.
+    insider_alarm: bool = False
+    insider_alarm_share: float = 0.10
+    insider_alarm_top_k: int = 19
+    insider_alarm_poll_s: float = 2.0
 
 
 class StrategiesConfig(BaseModel):

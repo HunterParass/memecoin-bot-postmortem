@@ -199,6 +199,7 @@ class Engine:
         self._boost_pending: dict = {}      # mint -> (trigger, shadow trade, since): watched until buy_frac
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
+        self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
         self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
         self._boost_retry_at: dict[str, float] = {}
         self._boost_gate_on: bool | None = None       # last known switch state (alert when it flips)
@@ -1103,6 +1104,8 @@ class Engine:
             self._price_src[t.mint] = src
             decision, bought = "bought", 1
             pos = next((p for p in self.portfolio.open_positions() if p.mint == t.mint), None)
+            if self.insider_alarm is not None and pos is not None:
+                self._spawn(self._arm_insider_alarm(pos, st, now))
             if st is not None and self.shadow is not None and pos is not None and sol:
                 # Ideas / task #67: how far past the buy level the buy actually filled
                 self.shadow.add_features(st, {
@@ -1167,6 +1170,46 @@ class Engine:
                     seen[mode] = round(now - p.migrated_at, 1)
                     self.shadow.add_features(st, {"boost_mode_seen": seen})
         return n
+
+    async def _arm_insider_alarm(self, pos: Position, st, now: float) -> None:
+        w = await self.insider_alarm.arm(pos.mint, now)
+        if st is not None and self.shadow is not None:
+            self.shadow.add_features(st, {"insider_watch_pct": round(w.total / self.insider_alarm.supply_raw * 100, 2)
+                                          if w is not None else 0.0})
+        if w is not None:
+            log.info("%s: watching its %d largest holders (%.0f%% of the supply) for selling", pos.symbol,
+                     len(w.accounts), w.total / self.insider_alarm.supply_raw * 100)
+
+    async def insider_alarm_once(self) -> int:
+        """Held BOOST coins still on the curve: sell the ones whose largest holders are selling (Ideas #179).
+        Returns how many were sold."""
+        alarm = self.insider_alarm
+        if alarm is None or self.offline_since is not None:
+            return 0
+        held = {p.mint: p for p in self.portfolio.open_positions() if p.strategy == "boost"}
+        for mint in list(alarm.watches):
+            p = held.get(mint)
+            if p is None or p.migrated_at is not None or p.stage != Stage.CURVE:
+                alarm.drop(mint)   # sold, or graduated: the BOOST sale takes over
+        sold = 0
+        for mint in list(alarm.watches):
+            w = await alarm.check(mint)
+            if w is None or not w.fired:
+                continue
+            p = held[mint]
+            now = self.clock.now()
+            msg = (f"{p.symbol}: its largest holders at the buy sold {w.sold_share:.0%} of their bag "
+                   f"{now - w.armed_at:.0f}s after it; selling")
+            log.warning(msg)
+            self.store.event("insider_alarm", msg, mint, ts=now)
+            st = next((t for t in (self.shadow.trades if self.shadow is not None else ()) if t.mint == mint), None)
+            if st is not None:
+                self.shadow.add_features(st, {"insider_alarm_after_s": round(now - w.armed_at, 1),
+                                              "insider_alarm_share": round(w.sold_share, 3)})
+            alarm.drop(mint)
+            reply = await self.sell_position(mint, f"insiders sold {w.sold_share:.0%} of their bag")
+            sold += reply.startswith("Sold")
+        return sold
 
     async def boost_shadow_once(self) -> int:
         if self.shadow is None or self.offline_since is not None:
@@ -1794,6 +1837,9 @@ class Engine:
             if self.cfg.strategies.boost.record_trigger_context:
                 tasks.append(asyncio.create_task(self._loop("boost_record", self.boost_record_once, 30.0)))
             tasks.append(asyncio.create_task(self._loop("boost_mode", self.boost_mode_once, 10.0)))
+            if self.insider_alarm is not None:
+                tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
+                                                            self.cfg.strategies.boost.insider_alarm_poll_s)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
@@ -1869,6 +1915,9 @@ class Engine:
             pvs = self.shadow.paper_vs_shadow(self.store.closed_positions())
             if pvs:
                 lines.append(pvs)
+            al = self.shadow.alarm_line(self.store.closed_positions())
+            if al:
+                lines.append(al)
             tvc = self.shadow.ticks_vs_candles(now)
             if tvc:
                 lines.append(tvc)

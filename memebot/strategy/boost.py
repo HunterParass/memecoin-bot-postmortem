@@ -1008,6 +1008,21 @@ class ShadowBook:
             out.append(f"    (too few triggers to call a leader: {len(rows)} of {min_triggers})")
         return out
 
+    def alarm_line(self, closed_positions) -> str | None:
+        """Paper BOOST trades the insider alarm sold (#179), next to what holding would have made: their shadow
+        twins, which have no alarm. Positive means the alarm saved money."""
+        shadow = {t.mint: t.ret_pct for t in self.trades if t.closed}
+        pairs = [((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]) for r in closed_positions
+                 if r["strategy"] == "boost" and (r["exit_reason"] or "").startswith("insiders sold")
+                 and r["mint"] in shadow and r["entry_sol"]]
+        if not pairs:
+            return None
+        sold, held = statistics.mean(p for p, _ in pairs), statistics.mean(h for _, h in pairs)
+        saved = sum(p - h for p, h in pairs)
+        return (f"  insider alarm: sold {len(pairs)} paper BOOST trades on the curve, avg {sold:+.1f}%; holding "
+                f"them would have made {held:+.1f}% (the alarm {'saved' if saved >= 0 else 'cost'} "
+                f"{abs(saved):.0f} points in total)")
+
     def paper_vs_shadow(self, closed_positions) -> str | None:
         """Paper BOOST trades next to their shadow twins (same coin). If paper keeps trailing, fills are worse
         than the shadow replay assumes and the switch is too optimistic."""
@@ -1067,7 +1082,8 @@ class ShadowBook:
         if self.model is not None:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
-        for extra in (self.ticks_vs_candles(now), self.slippage_line(now)):
+        for extra in (self.ticks_vs_candles(now), self.slippage_line(now),
+                      self.alarm_line(self.store.closed_positions()) if self.store is not None else None):
             if extra:
                 lines.append(extra)
         if self.store is not None:

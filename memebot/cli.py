@@ -311,6 +311,19 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
                                                       if boost_exits.time_stop_minutes < 1e6 else None),
                                    rpc=holder_rpc, record_api=record_api)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
+        bc = cfg.strategies.boost
+        if bc.insider_alarm and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
+            from .data.solana_rpc import SolanaRpc
+            from .strategy.insider_alarm import InsiderAlarm
+
+            alarm_rpc = SolanaRpc(cfg.api.rpc_url, 5.0, timeout_s=cfg.api.timeout_s, max_retries=0)
+            clients.append(alarm_rpc)
+            engine.insider_alarm = InsiderAlarm(alarm_rpc, bc.insider_alarm_share, bc.insider_alarm_top_k)
+            console.print(f"BOOST: selling on the curve if the largest holders sell {bc.insider_alarm_share:.0%} "
+                          f"of their bag (insider alarm)")
+        elif bc.insider_alarm:
+            console.print("[yellow]BOOST: the insider alarm needs a private RPC (HELIUS_API_KEY in .env); "
+                          "it is off.[/]")
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
     engine.check_updates = True
     engine.restart_note = os.getenv(RESTART_ENV) or None
@@ -781,6 +794,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         pvs = book.paper_vs_shadow(store.closed_positions())
         if pvs:
             console.print(pvs)
+        al = book.alarm_line(store.closed_positions())
+        if al:
+            console.print(al)
         tvc = book.ticks_vs_candles(now)
         if tvc:
             console.print(tvc)
