@@ -217,3 +217,5 @@ storage:
   db_path: data/memebot.db
   log_dir: logs
   retain_days: 45                 # old skip/error logs are deleted after this (trades are kept forever)
+  raw_retain_days: 120            # raw curve trades / price paths saved at BOOST triggers (0 = keep forever)
+  warn_size_mb: 2000              # the daily email warns when the journal is bigger than this

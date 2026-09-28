@@ -100,6 +100,19 @@ QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is pr
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 
 
+def _decision(why: str) -> str:
+    """A short, groupable reason for not buying a BOOST trigger (Ideas #154)."""
+    w = (why or "").lower()
+    for key, label in (("warming up", "switch warming up"), ("shadow trades averaged", "switch off"),
+                       ("not ready for real money", "not ready for real money"), ("max positions", "slots full"),
+                       ("position", "slots full"), ("exposure", "exposure limit"), ("edge", "edge too small"),
+                       ("size", "size too small"), ("paused", "paused"), ("kill", "kill switch"),
+                       ("daily", "daily loss limit"), ("cooldown", "cooldown"), ("order failed", "order failed")):
+        if key in w:
+            return label
+    return w[:40] or "not bought"
+
+
 class Engine:
     def __init__(
         self,
@@ -168,6 +181,8 @@ class Engine:
         self.offline_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
+        self.check_updates = False               # look for a newer version with git (the real run only)
+        self.updates_behind: int | None = None
         self.pool_feed = pool_feed  # GeckoTerminal: free trade tape for graduated tokens
         self.pool_prices = pool_prices  # on-chain pool reserves for held tokens (fast exits)
         self._pos_locks: dict[str, asyncio.Lock] = {}
@@ -972,8 +987,12 @@ class Engine:
                     f"({t.below_peak_pct:.0f}% below its high): " + ("buying" if ok else f"shadow only, {why}"))
             log.info("BOOST trigger: %s", note)
             self.store.event("boost_trigger", note, t.mint, ts=now)
-            if not ok or not self.sol_price or self.portfolio.has_position(t.mint) \
-                    or t.mint in self.risk.state.blacklist:
+            skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
+                    else "already holding it" if self.portfolio.has_position(t.mint)
+                    else "blacklisted" if t.mint in self.risk.state.blacklist else None)
+            if skip:
+                if self.shadow is not None:
+                    self.shadow.set_decision(st, skip)
                 continue
             price_sol, v_sol, src = t.price_sol, t.v_sol, "pumpfun"
             if self.pool_prices is not None:
@@ -985,6 +1004,8 @@ class Engine:
                     cp = None
                 if cp is not None and cp.complete:
                     self.store.event("skip", "BOOST: graduated before the buy", t.mint, ts=now)
+                    if self.shadow is not None:
+                        self.shadow.set_decision(st, "graduated before the buy")
                     continue
                 if cp is not None:
                     price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
@@ -1002,10 +1023,14 @@ class Engine:
             if await self.try_enter(sig) is not None:
                 entries += 1
                 self._price_src[t.mint] = src
+                decision = "bought"
             else:
                 reason = self.stats.last_skip if sum(self.stats.skipped.values()) > skips else "order failed"
                 log.info("BOOST %s not bought: %s", t.symbol, reason)
                 self.store.event("skip", f"BOOST: {reason}", t.mint, ts=now)
+                decision = _decision(reason)
+            if self.shadow is not None:
+                self.shadow.set_decision(st, decision)
         return entries
 
     async def boost_shadow_once(self) -> int:
@@ -1490,6 +1515,8 @@ class Engine:
         self._touch_heartbeat()
         day = self.risk.state.day
         if self._summary_day and day != self._summary_day:
+            if self.check_updates:
+                await self._check_updates()
             await self.notifier.send("daily", self.daily_report(self._summary_day))
             self.outages_today, self.offline_s_today = 0, 0.0
             if self.narratives is not None:
@@ -1497,6 +1524,8 @@ class Engine:
             self.reclaim_accounts(None)  # daily catch-all for accounts a failed cleanup left behind
             try:
                 self.store.prune(now - self.cfg.storage.retain_days * 86_400)
+                if self.cfg.storage.raw_retain_days > 0:
+                    self.store.prune_raw(now - self.cfg.storage.raw_retain_days * 86_400)
             except Exception as exc:
                 log.warning("database prune failed: %s", exc)
         self._summary_day = day
@@ -1545,8 +1574,19 @@ class Engine:
         if self.stream:
             self.stream.stop()
 
+    async def _check_updates(self, announce: bool = False) -> None:
+        from .utils.version import commits_behind, update_line
+
+        self.updates_behind = await asyncio.to_thread(commits_behind)
+        msg = update_line(self.updates_behind)
+        if msg and announce:
+            log.info(msg)
+            await self.notifier.send("status", msg)
+
     async def run(self) -> None:
         self.restore_state()
+        if self.check_updates:
+            self._spawn(self._check_updates(announce=True))
         if self.copy_wallets and self.stream:
             await self.stream.subscribe_accounts(sorted(self.copy_wallets))
         tasks = []
@@ -1658,6 +1698,7 @@ class Engine:
             tvc = self.shadow.ticks_vs_candles(now)
             if tvc:
                 lines.append(tvc)
+            lines.extend(self.shadow.decision_lines(now))
             lines.extend(self.shadow.variant_lines(now))
             skips = self.store.query("SELECT message, COUNT(*) n FROM events WHERE kind='skip' AND message LIKE 'BOOST:%' "
                                      "AND ts >= ? GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
@@ -1667,6 +1708,14 @@ class Engine:
             lines.append(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
             ready, rwhy = self.shadow.readiness(now)
             lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({rwhy})")
+        from .utils.version import update_line
+
+        if update_line(self.updates_behind):
+            lines.append(update_line(self.updates_behind))
+        size = self.store.size_mb()
+        if size > self.cfg.storage.warn_size_mb:
+            lines.append(f"The journal is {size:,.0f} MB (over storage.warn_size_mb). Lower storage.retain_days / "
+                         f"raw_retain_days, or start a fresh one with `memebot new-journal`.")
         s = self.stats
         lines.append(f"Since start-up: {s.candidates} tokens found, {s.evaluations} checks, "
                      f"{s.safety_rejects} failed safety, {s.signals} buy signals, {s.entries} entries")

@@ -1022,26 +1022,30 @@ and graduation price curves (`memebot migration-curve`).
     If the candle lookups fail for an hour, the switch is flying blind.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
 
-146. `memebot doctor`   [NEW]
+146. `memebot doctor`   [BUILT]
     One command: net-check, last trigger time, shadow backlog, API refusal
     counts, switch state, readiness, disk use. The first thing to run when
     something looks off.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    BUILT: `memebot doctor [--net]`.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-147. "New version available" line   [NEW]
+147. "New version available" line   [BUILT]
     The daily email says when the repository has new commits, so a `git pull`
     isn't forgotten.
-    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    BUILT: checked at start-up and daily (git fetch, never prompts); shown in the daily email and `memebot doctor`.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-148. `memebot new-journal`   [NEW]
+148. `memebot new-journal`   [BUILT]
     Start a fresh paper journal (and keep the old one) without editing
     storage.db_path by hand.
-    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    BUILT: `memebot new-journal [--name ...]` renames the journal (refuses while the bot runs).
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-149. Journal size watchdog   [NEW]
+149. Journal size watchdog   [BUILT]
     The evaluations table grows fast; prune rows older than 30 days and warn
     when the database passes a size limit.
-    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    BUILT: raw curve tapes and price paths are pruned after storage.raw_retain_days (120), trigger events after retain_days (45); the daily email warns over storage.warn_size_mb.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
 150. Local-time stamps in emails   [NEW]
     Show your time zone next to UTC in reports.
@@ -1076,10 +1080,11 @@ and graduation price curves (`memebot migration-curve`).
     turns itself off if the lift fades.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: AFTER 500 SHADOW TRADES
 
-154. Explain every skipped and taken trigger   [NEW]
+154. Explain every skipped and taken trigger   [BUILT]
     Keep the reason for every decision (switch off, slots full, filter X) and
     show which reasons cost the most missed profit in the shadow book.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    BUILT: every shadow trade keeps its decision (bought / switch off / slots full / ...); report and daily email show each reason's shadow results.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
  -- New hypotheses to research --
 

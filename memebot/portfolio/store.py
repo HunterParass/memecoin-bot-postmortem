@@ -98,6 +98,7 @@ def _json(obj: Any) -> str:
 
 class Store:
     def __init__(self, path: str | Path) -> None:
+        self.path = str(path)
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(path))
@@ -207,12 +208,26 @@ class Store:
         """Delete old noise (skips, failed orders, evaluation snapshots). Trades, positions,
         equity, halts and ML observations are kept forever."""
         cur = self.conn.execute(
-            "DELETE FROM events WHERE ts < ? AND kind IN ('skip', 'order_failed', 'error', 'net', 'narrative')",
-            (before_ts,))
+            "DELETE FROM events WHERE ts < ? AND kind IN ('skip', 'order_failed', 'error', 'net', 'narrative', "
+            "'boost_trigger')", (before_ts,))
         n = cur.rowcount
         n += self.conn.execute("DELETE FROM evaluations WHERE ts < ?", (before_ts,)).rowcount
         self.conn.commit()
         return n
+
+    def prune_raw(self, before_ts: float) -> int:
+        """Delete the raw curve trades and price paths saved at BOOST triggers before `before_ts`."""
+        n = self.conn.execute("DELETE FROM trigger_tapes WHERE ts < ?", (before_ts,)).rowcount
+        n += self.conn.execute("DELETE FROM price_paths WHERE ts < ?", (before_ts,)).rowcount
+        self.conn.commit()
+        return n
+
+    def size_mb(self) -> float:
+        """The journal's size on disk, including SQLite's write-ahead files."""
+        if self.path == ":memory:":
+            return 0.0
+        return sum(Path(self.path + suffix).stat().st_size for suffix in ("", "-wal", "-shm")
+                   if Path(self.path + suffix).exists()) / 1e6
 
     def last_equity_ts(self) -> float | None:
         row = self.conn.execute("SELECT MAX(ts) FROM equity").fetchone()

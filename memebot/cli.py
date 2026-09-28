@@ -312,6 +312,7 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
                                    rpc=holder_rpc, record_api=record_api)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
     engine.heartbeat_file = os.getenv(HEARTBEAT_ENV) or None
+    engine.check_updates = True
     engine.restart_note = os.getenv(RESTART_ENV) or None
     NET.offline_after_s = cfg.resilience.offline_after_s
     if emailer is not None:
@@ -762,6 +763,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         rec = book.recording_line(now)
         if rec:
             console.print(rec)
+        for line in book.decision_lines(now):
+            console.print(line)
         for line in book.variant_lines(now):
             console.print(line)
         ok, why = book.gate(now)
@@ -1084,6 +1087,116 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_new_journal(args: argparse.Namespace) -> int:
+    """Start a fresh paper journal and keep the old one (Ideas #148)."""
+    import time as _time
+
+    from .utils.singleton import AlreadyRunning, InstanceLock
+
+    cfg = load_config(args.config)
+    path = Path(cfg.storage.db_path)
+    if not path.exists():
+        console.print(f"No journal at {path} yet: the next start creates a fresh one.")
+        return 0
+    lock = InstanceLock(path.with_suffix(".lock"))
+    try:
+        lock.acquire()
+    except AlreadyRunning:
+        console.print("[red]The bot is running.[/] Stop it first (Ctrl+C), then run this again.")
+        return 1
+    try:
+        stamp = _time.strftime("%Y%m%d-%H%M")
+        kept = path.with_name(f"{path.stem}-{args.name or 'old'}-{stamp}{path.suffix}")
+        for suffix in ("", "-wal", "-shm"):
+            src = Path(str(path) + suffix)
+            if src.exists():
+                src.rename(Path(str(kept) + suffix))
+    finally:
+        lock.release()
+    console.print(f"Kept the old journal as {kept}. The next start creates a fresh {path}.\n"
+                  f"To look at the old one: memebot report --db {kept}")
+    return 0
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """One screen of health checks: settings, keys, RPC, journal, BOOST, errors, updates (Ideas #146)."""
+    import time as _time
+
+    from .config import stale_settings
+    from .utils.version import commits_behind, update_line
+
+    ok_all = True
+
+    def line(ok: bool | None, text: str) -> None:
+        nonlocal ok_all
+        mark = "[green]OK  [/]" if ok else ("[yellow]NOTE[/]" if ok is None else "[red]FIX [/]")
+        ok_all = ok_all and ok is not False
+        console.print(f"{mark} {text}", highlight=False)
+
+    console.print("[bold]Settings[/]")
+    cfg_path = Path(args.config)
+    line(cfg_path.exists() or None, f"config file: {cfg_path}" + ("" if cfg_path.exists() else " not found (defaults)"))
+    cfg = load_config(args.config)
+    line(True if cfg.mode == "paper" else None, f"mode: {cfg.mode}")
+    raw = {}
+    if cfg_path.exists():
+        import yaml as _yaml
+
+        raw = _yaml.safe_load(cfg_path.read_text()) or {}
+    for warning in stale_settings(raw):
+        line(None, warning)
+    enabled = [n for n in ("boost", "migration", "momentum", "curve", "copytrade", "swing")
+               if getattr(cfg.strategies, n).enabled]
+    line(bool(enabled), "strategies on: " + (", ".join(enabled) or "none"))
+    console.print("[bold]Keys in .env (names only, never the values)[/]")
+    for key, needed, what in (("HELIUS_API_KEY", None, "holder data at BOOST triggers, faster RPC"),
+                              ("PUMPPORTAL_API_KEY", None, "copy trading only"),
+                              ("EMAIL_ADDRESS", None, "email reports"), ("EMAIL_APP_PASSWORD", None, "email reports"),
+                              ("TELEGRAM_BOT_TOKEN", None, "Telegram alerts")):
+        present = bool(os.getenv(key))
+        line(True if present else needed, f"{key}: {'set' if present else 'not set'} ({what})")
+    if cfg.mode == "paper" and (os.getenv("MEMEBOT_WALLET_PRIVATE_KEY") or os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH")):
+        line(None, "a wallet key is set in .env, but paper mode never needs one: safer to remove it until live")
+    public = PUBLIC_RPC_HOST in cfg.api.rpc_url
+    line(None if public else True, "RPC: " + ("the free public one (no holder data at triggers)" if public
+                                             else "private (holder data at triggers is recorded)"))
+    console.print("[bold]Journal[/]")
+    db = Path(args.db or cfg.storage.db_path)
+    if not db.exists():
+        line(None, f"no journal at {db} yet")
+    else:
+        from .portfolio.store import Store
+        from .strategy.boost import ShadowBook
+
+        store = Store(db)
+        size = store.size_mb()
+        line(size < cfg.storage.warn_size_mb, f"{db}: {size:,.0f} MB")
+        book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
+        if book.trades:
+            last = max(t.ts for t in book.trades)
+            line((now - last) < 2 * 3600, f"last BOOST trigger {(now - last) / 60:,.0f} min ago")
+            overdue = [t for t in book.trades if not t.closed and now - t.ts > 7 * 3600]
+            line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}")
+            for text in filter(None, (book.summary_line(now), book.recording_line(now))):
+                line(None, text.strip())
+            on, why = book.gate(now)
+            line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}")
+        errors = store.query("SELECT message, COUNT(*) n FROM events WHERE kind='error' AND ts >= ? "
+                             "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
+        line(not errors, "errors in the last 24 h: " + ("none" if not errors else
+                                                          "; ".join(f"{r['message'][:80]} ({r['n']})" for r in errors)))
+    console.print("[bold]Updates[/]")
+    behind = commits_behind()
+    line(None if behind is None else not behind,
+         update_line(behind) or ("up to date" if behind == 0 else "couldn't check (no git or no network)"))
+    if args.net:
+        console.print("[bold]Network[/]")
+        cmd_net_check(args)
+    else:
+        console.print("[dim](add --net to also test every service the bot uses)[/]")
+    return 0 if ok_all else 1
+
+
 def cmd_export_shadow(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
     from .strategy.boost import ShadowBook
@@ -1275,6 +1388,13 @@ def main(argv: list[str] | None = None) -> int:
     bb.add_argument("--fetch", action="store_true", help="download candles the journal doesn't have yet")
     bb.add_argument("--db", help="journal path (default: storage.db_path)")
     bb.set_defaults(fn=cmd_backtest_boost)
+    nj = sub.add_parser("new-journal", help="start a fresh paper journal and keep the old one")
+    nj.add_argument("--name", help="a word to put in the old journal's file name, e.g. before-fix")
+    nj.set_defaults(fn=cmd_new_journal)
+    dr = sub.add_parser("doctor", help="one screen of health checks: settings, keys, RPC, journal, BOOST, updates")
+    dr.add_argument("--db", help="journal path (default: storage.db_path)")
+    dr.add_argument("--net", action="store_true", help="also test every service the bot uses")
+    dr.set_defaults(fn=cmd_doctor)
     rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
     rs.add_argument("strategy")
     rs.set_defaults(fn=cmd_resume_strategy)

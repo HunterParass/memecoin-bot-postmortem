@@ -508,6 +508,10 @@ class StorageConfig(BaseModel):
     # Old skip/error events and evaluation snapshots are deleted after this many days so the
     # database doesn't grow forever. Trades, positions, equity and ML observations are kept.
     retain_days: float = 45.0
+    # The raw curve trades and price paths saved at BOOST triggers (#136/#137) are the bulkiest tables;
+    # their features stay on the shadow trades. Deleted after this many days (0 = keep forever).
+    raw_retain_days: float = 120.0
+    warn_size_mb: float = 2000.0       # the daily summary warns when the journal is bigger than this
 
 
 class CrowdConfig(BaseModel):

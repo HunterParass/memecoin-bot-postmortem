@@ -1107,3 +1107,50 @@ def test_a_variant_can_enter_later_than_the_trigger():
                           1800.0)["ret"] is None
     # still on the curve and short of 80%: wait
     assert replay_variant(NOW, 0.6 * gp, 0.6, {}, v, cs[:1], None, NOW + 600, COSTS, 30.0, 180.0, 1800.0) is None
+
+
+async def test_every_trigger_keeps_why_it_was_or_wasnt_bought():
+    from memebot.engine import _decision
+
+    eng = boost_engine([10.0] * 20)
+    await eng.boost_once()
+    assert eng.shadow.trades[-1].decision == "bought"
+    eng = boost_engine([-5.0] * 20)
+    await eng.boost_once()
+    assert eng.shadow.trades[-1].decision == "switch off"
+    assert _decision("warming up: 3/20 shadow trades closed") == "switch warming up"
+    assert _decision("max positions reached for boost") == "slots full"
+    book = closed_book([])
+    for i, (d, r) in enumerate((("bought", 40.0), ("switch off", -30.0), ("switch off", -36.0))):
+        st = book.record(trig(f"D{i}", ts=NOW - 3600), traded=d == "bought")
+        st.exit_ts, st.ret_pct, st.reason, st.decision = NOW - 60, r, "test", d
+    line = book.decision_lines(NOW)[0]
+    assert "switch off 2 (avg -33%, sum -66%)" in line and "bought 1 (avg +40%" in line
+
+
+def test_new_journal_keeps_the_old_one_and_doctor_runs(tmp_path, monkeypatch, capsys):
+    from memebot.cli import main
+
+    db = tmp_path / "j.db"
+    cfgf = tmp_path / "config.yaml"
+    cfgf.write_text(f"storage:\n  db_path: {db}\n")
+    store = Store(str(db))
+    book = ShadowBook(Config().strategies.boost, store)
+    book.record(trig("DOC", ts=__import__("time").time() - 600), traded=False)
+    store.conn.close()
+    monkeypatch.setattr("memebot.utils.version.commits_behind", lambda timeout_s=15.0: 2)
+    main(["--config", str(cfgf), "doctor"])
+    out = capsys.readouterr().out
+    assert "last BOOST trigger" in out and "2 update(s) available" in out and "HELIUS_API_KEY" in out
+    assert main(["--config", str(cfgf), "new-journal", "--name", "test"]) == 0
+    assert not db.exists() and len(list(tmp_path.glob("j-test-*.db"))) == 1
+    assert main(["--config", str(cfgf), "new-journal"]) == 0          # nothing to move: fine
+
+
+def test_prune_raw_drops_old_tapes_and_paths_only():
+    store = Store(":memory:")
+    store.tape_put("OLD", NOW - 200 * 86400, {"trades": []})
+    store.tape_put("NEW", NOW, {"trades": []})
+    store.path_put("OLD", NOW - 200 * 86400, {"path": []})
+    assert store.prune_raw(NOW - 120 * 86400) == 2
+    assert store.tape_get("NEW") is not None and store.tape_get("OLD") is None and store.size_mb() == 0.0

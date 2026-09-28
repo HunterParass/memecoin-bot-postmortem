@@ -406,6 +406,7 @@ class ShadowTrade:
     features: dict = field(default_factory=dict)
     variants: dict = field(default_factory=dict)  # rule-set name -> {"ret": %, or None for no trade, "reason"}
     fill_model: int = 0                 # the replay rules that scored it (FILL_MODEL)
+    decision: str = ""                  # "bought", or why the bot didn't buy it (#154)
     tick_ret_pct: float | None = None   # the same trade replayed on every trade's price (#136)
     tick_reason: str | None = None
     path_tries: int = 0
@@ -578,6 +579,23 @@ class ShadowBook:
     @property
     def record_api(self):
         return self._record_api or self.api
+
+    def set_decision(self, st: ShadowTrade, decision: str) -> None:
+        st.decision = decision
+        self._persist([st])
+
+    def decision_lines(self, now: float, days: float = 7.0) -> list[str]:
+        """What each reason for (not) buying cost or saved, in shadow returns (#154). Positive for a reason
+        that skipped triggers means profit missed; negative means losses avoided."""
+        rows = [t for t in self.trades if t.closed and t.decision and now - t.ts <= days * 86400]
+        if not rows:
+            return []
+        groups: dict[str, list[float]] = {}
+        for t in rows:
+            groups.setdefault(t.decision, []).append(t.ret_pct)
+        cells = [f"{d} {len(xs)} (avg {statistics.mean(xs):+.0f}%, sum {sum(xs):+.0f}%)"
+                 for d, xs in sorted(groups.items(), key=lambda kv: -len(kv[1]))]
+        return [f"  triggers of the last {days:.0f} days by decision, with their shadow results: " + "; ".join(cells)]
 
     def add_features(self, st: ShadowTrade, features: dict) -> None:
         st.features.update(features)
