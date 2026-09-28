@@ -40,7 +40,8 @@ HOLD_S = 6 * 3600.0
 # candle replay about 8 points a trade too rosy. On 15 forward-test stops replayed trade by trade, real
 # fills averaged -50%; filling at the stop said -37%, halfway to the low -52% (research/POSTMORTEM.md).
 STOP_FILL = 0.5
-FILL_MODEL = 1   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
+FILL_MODEL = 2   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
+GRAD_PRICE_SOL = PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
 SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
@@ -182,8 +183,11 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
         if t <= entry_ts:
             continue
         last = (t, c)
-        if graduated_at is not None and t >= graduated_at + exit_after_s:
-            exit_px, exit_t, reason = o, t, "sold into BOOST"
+        if graduated_at is not None and t + 60 > graduated_at + exit_after_s:
+            # the candle holding the sell moment, interpolated: the next candle's open is up to a minute
+            # late, while the buyback is still lifting the price
+            at = max(0.0, min(1.0, (graduated_at + exit_after_s - t) / 60))
+            exit_px, exit_t, reason = o + (c - o) * at, t, "sold into BOOST"
             break
         if lo <= stop:
             exit_px, exit_t, reason = min(o, stop - stop_fill * (stop - lo)), t, "stop"
@@ -285,6 +289,15 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
         if not keep(x, bound):
             return {"ret": None, "reason": "filtered out"}
     entry_ts, entry_px = ts, price_sol
+    if v.entry_frac is not None and price_sol < v.entry_frac * GRAD_PRICE_SOL:
+        # enter later: at the open after the first candle that closes at this share of the graduation price
+        k = next((k for k, c in enumerate(candles[:-1]) if c[0] > ts and c[4] >= v.entry_frac * GRAD_PRICE_SOL
+                  and (graduated_at is None or c[0] + 60 <= graduated_at)), None)
+        if k is None:
+            if graduated_at is not None or now >= ts + HOLD_S:
+                return {"ret": None, "reason": "never reached the entry level on the curve"}
+            return None
+        entry_ts, entry_px = candles[k + 1][0], candles[k + 1][1]
     if v.confirm_pct is not None:
         # buy at the close of the first full minute after the trigger, if the price held up
         nxt = next((c for c in candles if c[0] > ts), None)

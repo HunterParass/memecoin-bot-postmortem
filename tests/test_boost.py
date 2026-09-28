@@ -1082,3 +1082,28 @@ def test_report_line_says_how_many_triggers_got_their_context_recorded():
     assert "2 triggers: curve trades 1, holders 0" in line and "HELIUS_API_KEY" in line
     a.features.update(holders_top10_pct=40.0)
     assert "HELIUS" not in book.recording_line(NOW)
+
+
+def test_the_boost_sale_is_priced_inside_the_minute_it_happens():
+    # graduation at +30 s: the 180 s sale falls halfway through the candle starting at +180 s... +210 s
+    cs = candles([(1.0, 1.0, 1.0, 1.0)] * 2 + [(1.2, 1.9, 1.2, 1.8), (2.0, 2.0, 2.0, 2.0)])
+    t, ret, why = simulate(NOW, 1.0, cs, NOW + 30, NOW + 3600, COSTS)
+    assert why == "sold into BOOST" and t == NOW + 180 and ret == pytest.approx(50.0)   # 1.2 + (1.8-1.2) * 0.5
+
+
+def test_a_variant_can_enter_later_than_the_trigger():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    cs = candles([(0.6 * gp, 0.7 * gp, 0.6 * gp, 0.7 * gp), (0.7 * gp, 0.85 * gp, 0.7 * gp, 0.82 * gp),
+                  (0.84 * gp, 0.9 * gp, 0.8 * gp, 0.9 * gp)] + [(1.1 * gp, 1.2 * gp, 1.0 * gp, 1.1 * gp)] * 6)
+    v = ShadowVariant(entry_frac=0.8, stop_pct=100, exit_after_s=180)
+    r = replay_variant(NOW, 0.6 * gp, 0.6, {}, v, cs, NOW + 250, NOW + 7200, COSTS, 30.0, 180.0, 1800.0)
+    # bought at the open after the first close at 80% (0.84), sold 180 s after graduation (1.1)
+    assert r["reason"] == "sold into BOOST" and r["ret"] == pytest.approx((1.1 / 0.84 - 1) * 100, abs=1e-2)
+    # graduated before ever reaching 80% on the curve: no trade
+    early = candles([(0.6 * gp, 0.7 * gp, 0.6 * gp, 0.7 * gp)] + [(1.1 * gp,) * 4] * 6)
+    assert replay_variant(NOW, 0.6 * gp, 0.6, {}, v, early, NOW + 60, NOW + 7200, COSTS, 30.0, 180.0,
+                          1800.0)["ret"] is None
+    # still on the curve and short of 80%: wait
+    assert replay_variant(NOW, 0.6 * gp, 0.6, {}, v, cs[:1], None, NOW + 600, COSTS, 30.0, 180.0, 1800.0) is None

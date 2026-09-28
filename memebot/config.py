@@ -234,7 +234,8 @@ class ShadowVariant(BaseModel):
     """One alternative BOOST rule set, replayed on every shadow trade next to the current rules (#152).
     Unset fields keep the current rules (exit_overrides.boost and strategies.boost)."""
 
-    stop_pct: float | None = None             # stop-loss, % below the entry
+    stop_pct: float | None = None             # stop-loss, % below the entry (100: no stop)
+    entry_frac: float | None = None           # enter later, once the price reaches this share of graduation
     split_stop: tuple[float, float] | None = None  # half the position stops at the first %, half at the second
     exit_after_s: float | None = None         # sell this many seconds after graduation
     curve_time_stop_min: float | None = None  # give up on a coin still on the curve after this many minutes
@@ -264,6 +265,12 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "buys 60%+ of 5-min trades": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}),
         # Ideas #103: coins that reach 60% within a minute or two of launch (bundled launches?)
         "coin 2+ min old": ShadowVariant(feature_min={"age_min": 2}),
+        # the best region of the Sept 28 sweep (research/boost_sweep.py): enter late, no stop (crash-through
+        # fills make stops expensive), give up after 2 h on the curve, sell 300 s after graduation
+        "enter 80%, no stop, sell 300 s": ShadowVariant(entry_frac=0.8, stop_pct=100, curve_time_stop_min=120,
+                                                        exit_after_s=300),
+        "enter 85%, no stop, sell 300 s": ShadowVariant(entry_frac=0.85, stop_pct=100, curve_time_stop_min=120,
+                                                        exit_after_s=300),
     }
 
 
