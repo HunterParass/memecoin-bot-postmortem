@@ -3,7 +3,7 @@
 The candle studies only bought coins whose 1-minute candle closed at 85% at least a minute before they
 graduated. Most coins that pass 85% graduate faster than that, so those studies never saw them. For every
 forward coin whose price touched 85% on the curve, this saves its trades from graduation (or, for coins that
-never graduated, five minutes after the minute they touched 85%) back to where the price was below 75% of the
+never graduated, one page ending with the minute they touched 85% and one 90 s later) back to where the price was below 75% of the
 graduation price (a few pages), to replay a buy the moment it crosses 85%.
 
   python research/fast_grads_download.py --forward data/fwd --out data/climb_trades [--mayhem mayhem.json] \\
@@ -62,6 +62,9 @@ async def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--mayhem")
     ap.add_argument("--rate", type=float, default=0.45)
+    ap.add_argument("--pages", type=int, default=8,
+                    help="pages per coin (1: only the last 100 trades before graduation, enough to time a fast "
+                         "push; a coin above 85% for all of them is a slow graduator)")
     args = ap.parse_args()
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     out = Path(args.out)
@@ -84,10 +87,11 @@ async def main() -> None:
             g = gtime.get(c["mint"])
             touch = next((x[0] for x in c["candles"] if (g is None or x[0] < g) and x[2] >= 0.85 * gp), None)
             if touch is not None:
-                todo.append((c["mint"], g if g is not None else touch + 300))
+                todo.append((c["mint"], g if g is not None else touch + 60, g is not None))
         import random
 
         random.Random(11).shuffle(todo)   # a partial download is still a fair sample of both months
+        todo.sort(key=lambda x: x[2])   # the coins that never graduated first: they decide the question
     for f in (Path(args.forward) / "fwd_cache").glob("*.json"):
         d = json.loads(f.read_text())
         cs, g = d.get("cs") or [], d.get("g")
@@ -95,22 +99,31 @@ async def main() -> None:
             continue
         touch = next((x[0] for x in cs if (g is None or x[0] < g) and x[2] >= 0.85 * GP), None)
         if touch is not None:
-            # graduated: back from graduation; never graduated: back from 5 minutes after the minute it touched
-            todo.insert(0, (f.stem, g if g is not None else touch + 300))
+            # graduated: back from graduation; never graduated: around the minute it touched 85% (later, the
+            # pages hold only the crash after the peak)
+            todo.insert(0, (f.stem, g if g is not None else touch + 60, g is not None))
     print(f"{len(todo)} coins touched 85% on the curve", flush=True)
     api = PumpSwapApi(rate_per_s=args.rate)
     n = 0
     try:
-        for mint, g in todo:
+        for mint, end, graduated in todo:
             f = out / f"{mint}.json"
             if f.exists():
                 continue
             try:
-                trades, ok = await climb(api, mint, g + 5)
+                if graduated:
+                    trades, ok = await climb(api, mint, end + 5, args.pages)
+                else:
+                    # a coin that never graduated: a page ending just after the minute it touched 85% (the
+                    # crossing), and one 90 s later (what a buyer waiting there would see)
+                    a, ok = await climb(api, mint, end, 1)
+                    b, _ = await climb(api, mint, end + 90, 1)
+                    trades = sorted({(x[0], x[1], x[2], x[3], x[4]) for x in a + b})
+                    trades = [list(x) for x in trades]
             except Exception as exc:
                 print(f"{mint[:8]}: {exc}", flush=True)
                 continue
-            f.write_text(json.dumps({"mint": mint, "end": g, "complete": ok, "trades": trades}))
+            f.write_text(json.dumps({"mint": mint, "end": end, "complete": ok, "trades": trades}))
             n += 1
             if n % 10 == 0:
                 print(f"{n} saved", flush=True)

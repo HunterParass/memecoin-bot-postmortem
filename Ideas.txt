@@ -1341,20 +1341,21 @@ and graduation price curves (`memebot migration-curve`).
     lost in H1. Selling at 300 s stays. (research/boost_postgrad_study.py)
     IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
 
-182. Buy only coins that have held 85% for 30 s   [BUILT: ALIGNMENT, NOT AN EDGE]
+182. Buy only coins that have held 85% for 30 s   [BUILT]
     Every candle study bought at the open of the minute after a candle CLOSED at
     85%, so it only ever saw coins still on the curve ~30 s after reaching 85%.
-    The live bot bought the moment its 5 s scan saw 85%. Bucketed by time from
-    85% to graduation, forward coins that graduated 10-60 s after 85% lost badly
-    and slower ones did well, which looked big; but a head-to-head replay on the
-    same coins (research/realtime_entry_study.py, 7 s reaction) found waiting 30 s
-    no better or worse than first sight (-0.4 points a coin), and 45-60 s worse.
-    On history candles (research/grad_speed_study.py) the fastest graduators had
-    the worst median in every period but not the worst average. The bot now waits
-    30 s (strategies.boost.buy_confirm_s), which matches what the research and
-    the shadow book measure. 91 of 206 "coins at 85%" in the forward test were
+    The live bot bought the moment its 5 s scan saw 85%. Head to head, trade by
+    trade (research/realtime_entry_study.py, 7 s reaction, same coins, coins
+    that never graduated weighted to their real share): waiting 30 s at 85%
+    beat buying at first sight in all three periods, +2.2 / +1.8 / +13.5 points
+    a coin (F / H1 / H2; 15 s: +0.5 / +1.6 / +25.2). It costs 2-19 points on
+    coins that go on to graduate (a higher price, a few fast winners skipped)
+    and saves 25-53 on coins that spike to 85% and collapse, which first sight
+    buys. 45-60 s is worse in every period. The bot now waits 30 s
+    (strategies.boost.buy_confirm_s), which is also what the shadow book and
+    every study measured. 91 of 206 "coins at 85%" in the forward test were
     created and graduated in the same second: never buyable.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP 30 S
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP 30 S
 
 ================================================================================
  MY TOP LIST (updated Sept 26)

@@ -81,6 +81,47 @@ def wait_rows(grads: list, losers: list, react: float = 3.0, caps=(0.97,)) -> No
                   f"median {statistics.median(allr):+.1f}%", flush=True)
 
 
+def compare_waits(coins: list, waits=(15.0, 30.0, 45.0, 60.0), react: float = 3.0, cap: float = 0.97,
+                  weights: dict | None = None) -> None:
+    """First sight (buy `react` s after the first trade at 85%) against waiting `wait` s at 85% and buying at the
+    first trade in range after that, on the coins whose crossing is inside the downloaded trades. A coin that
+    trades above 85% for the whole download (100+ trades) lingers: both rules buy it about the same way, so it
+    is left out of the difference. Each row: what the wait changes, per coin and in total."""
+    for wait in waits:
+        diffs, classes, skipped_w, skipped_l, n = [], [], [], [], 0
+        for mint, times, prices, t85, g, exit_px, amm in coins:
+            first = first_buy(times, prices, t85, g, cap, react)
+            if first is None:
+                continue   # a first-sight buyer couldn't get it either (graduated, or past the cap)
+            n += 1
+            a = net(first, exit_px, amm)
+            fill = first_buy(times, prices, t85 + wait, g, cap, react)
+            if fill is None and g is None and times[-1] < t85 + wait + 60:
+                continue   # the download ends too soon to tell what the wait would have done
+            b = net(fill, exit_px, amm) if fill is not None else 0.0
+            diffs.append(b - a)
+            classes.append(g is not None)
+            if fill is None:
+                (skipped_w if g is not None else skipped_l).append(a)
+        if not diffs:
+            continue
+        if weights:
+            # the download fetched coins that never graduated first: weigh each class by its real share
+            per = {}
+            for cls in (True, False):
+                d = [x for x, c in zip(diffs, classes) if c == cls]
+                per[cls] = (statistics.mean(d) if d else 0.0, len(d))
+            w_g, w_l = weights[True] * per[True][1], weights[False] * per[False][1]
+            real = (w_g * per[True][0] + w_l * per[False][0]) / max(w_g + w_l, 1e-9)
+            print(f"   wait {wait:3.0f}s: {real:+5.1f} points a coin at the real mix (graduated {per[True][0]:+.1f} "
+                  f"on {per[True][1]}, never graduated {per[False][0]:+.1f} on {per[False][1]})", flush=True)
+            continue
+        print(f"   wait {wait:3.0f}s vs first sight on {len(diffs)} coins: {statistics.mean(diffs):+5.1f} points a coin "
+              f"(sum {sum(diffs):+.0f}); skipped {len(skipped_w)} that graduated (first sight made "
+              f"{statistics.mean(skipped_w or [0]):+.1f}% on them) and {len(skipped_l)} that didn't "
+              f"({statistics.mean(skipped_l or [0]):+.1f}%)", flush=True)
+
+
 def coins_touching_85(args, may: dict) -> list[tuple]:
     """(period, mint, candles as a share of the graduation price, graduation time, in the candle rule) for every
     coin whose price touched 85% on the curve: the called coins (H1/H2) and the forward test (F)."""
@@ -127,14 +168,20 @@ def main() -> None:
     ap.add_argument("--sol-prices")
     ap.add_argument("--mayhem")
     ap.add_argument("--react", type=float, default=3.0)
+    ap.add_argument("--full", action="store_true", help="also the absolute results by wait (needs full climbs)")
     args = ap.parse_args()
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     by_period: dict[str, tuple[list, list]] = {}
     instant = 0
+    population: dict[tuple, int] = {}
+    downloaded: dict[tuple, int] = {}
     for period, mint, cs, g, in_rule in coins_touching_85(args, may):
+        key = (period, g is not None)
+        population[key] = population.get(key, 0) + 1
         cf = Path(args.climbs) / f"{mint}.json"
         if not cf.exists():
             continue
+        downloaded[key] = downloaded.get(key, 0) + 1
         tr = [x for x in json.loads(cf.read_text())["trades"] if x[4] > 0 and (g is None or x[0] < g)]
         if not tr:
             instant += 1   # created and graduated at once: never buyable on the curve
@@ -142,8 +189,8 @@ def main() -> None:
         times = [x[0] for x in tr]
         prices = [x[3] / x[4] / GP for x in tr]
         i85 = next((i for i, p in enumerate(prices) if p >= 0.85), None)
-        if i85 is None:
-            continue
+        if i85 is None or i85 == 0:
+            continue   # never at 85% in these trades, or already above it when they start (a lingerer)
         # candles for the history are in USD over a daily SOL price: scale them to the trades' SOL prices
         ratios = [p / cp for t, p in zip(times, prices) if (cp := candle_price(cs, t))]
         k = statistics.median(ratios) if ratios else 1.0
@@ -160,7 +207,15 @@ def main() -> None:
           + f"; {instant} were created and graduated at once (never buyable)")
     for p, (grads, losers) in sorted(by_period.items()):
         print(f"== {p}")
-        wait_rows(grads, losers, args.react)
+        coins = ([(m, tm, pr, t85, g, ex, True) for m, _, tm, pr, t85, g, ex in grads]
+                 + [(m, tm, pr, t85, None, ex, False) for m, _, tm, pr, t85, ex in losers])
+        compare_waits(coins, react=args.react)
+        weights = {cls: population.get((p, cls), 0) / max(1, downloaded.get((p, cls), 0)) for cls in (True, False)}
+        print(f"   ...reweighted (downloaded {downloaded.get((p, True), 0)}/{population.get((p, True), 0)} graduated, "
+              f"{downloaded.get((p, False), 0)}/{population.get((p, False), 0)} never graduated):")
+        compare_waits(coins, react=args.react, weights=weights)
+        if args.full:
+            wait_rows(grads, losers, args.react)
 
 
 if __name__ == "__main__":

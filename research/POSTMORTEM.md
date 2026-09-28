@@ -393,15 +393,25 @@ the candle interpolation peeking at the minute's close. Deciding on candle close
 second on our own journal it lost 4-9 points. Keeping 2-3x winners past 300 s with a trailing stop was
 mixed. Buying graduations whose first minute is strong lost in two of three periods. Selling at 300 s stays.
 
-**When to buy at 85%** (research/realtime_entry_study.py, research/grad_speed_study.py). Every candle study
-bought at the open of the minute after a candle *closed* at 85%, so it only saw coins still on the curve
-some 30 s after reaching 85%. The live bot bought at first sight. Of 206 forward coins that touched 85%,
-the candle rule saw 46; 91 more were created and graduated in the same second (never buyable) and the rest
-graduated within a minute. Bucketed by how long they took, the buyable ones that graduated 10-60 s after
-85% lost badly, but a head-to-head replay (buy at first sight vs wait 15-60 s, same coins, realistic 7 s
-reaction) found waiting 30 s neither better nor worse (-0.4 points a coin), and 45-60 s clearly worse.
-The bot now waits 30 s (`buy_confirm_s`), which matches what every study and the shadow book measured;
-it is an alignment, not an edge.
+**When to buy at 85%** (research/realtime_entry_study.py, research/fast_grads_download.py). Every candle
+study bought at the open of the minute after a candle *closed* at 85%, so it only saw coins still on the
+curve some 30 s after reaching 85%. The live bot bought at first sight. Of 206 forward coins that touched
+85%, the candle rule saw 46; 91 more were created and graduated in the same second (never buyable).
+Replayed head to head on the same coins (buy 7 s after first sight, or wait at 85% and buy at the first
+trade in range after the wait), with the coins that never graduated weighted to their real share:
+
+| wait at 85% vs first sight (points a coin) | F | H1 | H2 |
+|---|---|---|---|
+| 15 s | +0.5 | +1.6 | +25.2 |
+| **30 s** | **+2.2** | **+1.8** | **+13.5** |
+| 45 s | −15.7 | −2.7 | −2.1 |
+| 60 s | −13.6 | −12.4 | −13.0 |
+
+Waiting costs 2-19 points on coins that go on to graduate (a higher price, some fast winners skipped) and
+saves 25-53 on coins that spike to 85% and collapse, which a first-sight buyer catches. The bot now waits
+30 s (`buy_confirm_s`), which is also what the shadow book and every study measured. (An earlier cut that
+left out most of the coins that never graduated said the opposite: they were missing from the downloads,
+which started after their crash.)
 
 **Other checks.** Mayhem coins (pump.fun's AI-agent coins) don't get the BOOST buyback and are now skipped.
 Short curve time stops (2-10 minutes) at the 85% entry were mixed across periods.
