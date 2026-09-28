@@ -321,6 +321,22 @@ these rules. It is still a paper strategy: better than the old rules, not proven
 rules −4.8% a trade (98 trades), the new rules **+8.6% ± 26.9** (43 trades). Same direction as the
 history, still far too few trades to call it an edge.
 
+Refreshed with 9,286 coins (Sept 25–28; the snapshots have a gap from Sept 26 04:00 to Sept 28 00:00):
+
+| rules (forward sample, every new coin) | trades | avg a trade | median | graduated |
+|---|---|---|---|---|
+| old: 60%, −30% stop, sell 180 s | 109 | −7.9% ± 9.6 | −39.8% | 54% |
+| 80%, no stop, sell 300 s | 62 | +4.3% ± 19.1 | −13.1% | 74% |
+| **85%, no stop, sell 300 s (the bot now)** | 48 | **+9.3% ± 24.1** | −9.1% | 75% |
+| 90%, no stop, sell 300 s | 32 | −16.1% ± 11.0 | −12.4% | 75% |
+| 85%, sell 240 s / 360 s | 48 | +6.4% / +11.4% | | 75% |
+| 85%, coin 2+ min old | 34 | +19.3% ± 33.0 | −2.5% | 88% |
+
+The median trade still loses: a few large BOOST sales carry the average, so the error bars are as wide
+as the average. Only four days are covered, too few for a day-by-day resample to mean anything. 90%
+doing worse than 85% (fewer coins, and the ones that still get there late sell off harder) is a hint
+that 85% is not just the luckiest point on the grid, but it is one sample.
+
 **After graduation, 918 rules** (`research/migration_sweep.py`, 2,286 graduations, three date periods):
 buying at 0–180 minutes after graduation, on dips of 40–80% from the high, or on pumps, with every
 stop / take-profit / trailing / time-limit combination. **Not one rule is positive in any period**; the
