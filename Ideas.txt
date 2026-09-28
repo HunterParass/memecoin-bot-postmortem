@@ -1308,7 +1308,7 @@ and graduation price curves (`memebot migration-curve`).
     BOOST)"; the shadow switch and the backtest skip them the same way.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: SKIP THEM
 
-179. Insider alarm: sell when the biggest holders start selling   [BUILT, OFF]
+179. Insider alarm: sell when the biggest holders start selling   [BUILT, WATCH MODE]
     Coins bought at 85% that never graduate lose ~88%. On full trade histories
     (research/insider_exit_study.py, trade by trade, 2-5 s reaction) the largest
     holders at the buy selling a tenth of their bag before graduation caught 6 of
@@ -1317,8 +1317,9 @@ and graduation price curves (`memebot migration-curve`).
     real loser rates (11-16%) that is roughly break-even; waiting 2 minutes
     before it may fire looked better (+2 to +4 points a trade) on the forward
     coins only. Built (strategies.boost.insider_alarm: RPC snapshot of the
-    largest holders at the buy, re-read every 2 s, sell at 10% sold) but off
-    until the history losers confirm it. Two losers were instant rugs: the
+    largest holders at the buy, re-read every 2 s, sell at 10% sold) with
+    selling off; by default it only watches every coin at the buy point and the
+    report says what selling at the alarm would have made vs holding. Two losers were instant rugs: the
     launch wallets owned everything sold and dumped within 10 s; nothing after
     the buy saves those.
     IMPORTANCE 6 | RISK LOW | COST free (Helius) | EFFORT done | MY CALL: TEST ON HISTORY
@@ -1340,19 +1341,20 @@ and graduation price curves (`memebot migration-curve`).
     lost in H1. Selling at 300 s stays. (research/boost_postgrad_study.py)
     IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
 
-182. Buy only coins that linger above 85%   [TESTING - THE BIG ONE?]
+182. Buy only coins that have held 85% for 30 s   [BUILT: ALIGNMENT, NOT AN EDGE]
     Every candle study bought at the open of the minute after a candle CLOSED at
-    85%, so it only ever saw coins still on the curve a minute later. The live
-    bot buys the moment its 5 s scan sees 85%, so it also buys the coins pushed
-    through graduation within seconds. In the forward test, of the buyable coins
-    that graduated, those that graduated 10-60 s after crossing 85% lost 5-28%
-    a trade (medians -23% / -36%), those that took 1 minute or more made +25% to
-    +150% (medians +17% to +31%). 91 more "coins at 85%" were created and
-    graduated in the same second: never buyable. Waiting 15-30 s above 85%
-    before buying lifted the forward result from +11.6% to +26-45% a trade (on
-    fewer trades). Being checked on the history (research/realtime_entry_study.py,
-    research/fast_grads_download.py) before it goes into the bot.
-    IMPORTANCE 9 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD IF THE HISTORY AGREES
+    85%, so it only ever saw coins still on the curve ~30 s after reaching 85%.
+    The live bot bought the moment its 5 s scan saw 85%. Bucketed by time from
+    85% to graduation, forward coins that graduated 10-60 s after 85% lost badly
+    and slower ones did well, which looked big; but a head-to-head replay on the
+    same coins (research/realtime_entry_study.py, 7 s reaction) found waiting 30 s
+    no better or worse than first sight (-0.4 points a coin), and 45-60 s worse.
+    On history candles (research/grad_speed_study.py) the fastest graduators had
+    the worst median in every period but not the worst average. The bot now waits
+    30 s (strategies.boost.buy_confirm_s), which matches what the research and
+    the shadow book measure. 91 of 206 "coins at 85%" in the forward test were
+    created and graduated in the same second: never buyable.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP 30 S
 
 ================================================================================
  MY TOP LIST (updated Sept 26)

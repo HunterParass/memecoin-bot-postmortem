@@ -371,6 +371,41 @@ none, or after 10–120 minutes. **0 of 225 are positive in both halves**; most 
 targets on the curve cut off the few coins that go on to graduate; the least-bad rules hold into
 graduation, which is the BOOST trade again.
 
+## Trade-by-trade studies (Sept 28, evening)
+
+pump.fun's trade API gives every trade with its wallet. With it (research/full_trades_download.py,
+research/fast_grads_download.py) the BOOST trade was replayed trade by trade instead of on candles.
+
+**Who loses at 85%.** Only ~10% of the coins the rule buys never graduate, but each loses ~88%. They
+come in two kinds. *Instant rugs*: the launch wallets own everything sold so far and dump within seconds
+of our buy; nothing after the buy saves those. *Slow bleeds*: the coin stalls near graduation and its
+biggest holders sell over minutes.
+
+**Insider alarm** (research/insider_exit_study.py): sell when the largest holders at the buy have sold
+10% of their bag. On the forward coins it caught 6 of 7 losers, saving ~30 points each, but it also fired
+on 5-10 of 36 winners during their dip before graduating, costing 3-9 points per winner. At real loser
+rates (11-16%) that is about break-even. Built into the bot; it only records by default (watch mode), so
+our own coins decide whether it should sell.
+
+**Selling earlier or later after graduation** (research/boost_postgrad_study.py): "sell at once if the price
+is below the entry 30-120 s after graduation" looked better in every period on candles, but that came from
+the candle interpolation peeking at the minute's close. Deciding on candle closes it was noise; second by
+second on our own journal it lost 4-9 points. Keeping 2-3x winners past 300 s with a trailing stop was
+mixed. Buying graduations whose first minute is strong lost in two of three periods. Selling at 300 s stays.
+
+**When to buy at 85%** (research/realtime_entry_study.py, research/grad_speed_study.py). Every candle study
+bought at the open of the minute after a candle *closed* at 85%, so it only saw coins still on the curve
+some 30 s after reaching 85%. The live bot bought at first sight. Of 206 forward coins that touched 85%,
+the candle rule saw 46; 91 more were created and graduated in the same second (never buyable) and the rest
+graduated within a minute. Bucketed by how long they took, the buyable ones that graduated 10-60 s after
+85% lost badly, but a head-to-head replay (buy at first sight vs wait 15-60 s, same coins, realistic 7 s
+reaction) found waiting 30 s neither better nor worse (-0.4 points a coin), and 45-60 s clearly worse.
+The bot now waits 30 s (`buy_confirm_s`), which matches what every study and the shadow book measured;
+it is an alignment, not an edge.
+
+**Other checks.** Mayhem coins (pump.fun's AI-agent coins) don't get the BOOST buyback and are now skipped.
+Short curve time stops (2-10 minutes) at the 85% entry were mixed across periods.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the
