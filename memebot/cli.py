@@ -1216,6 +1216,22 @@ def cmd_feature_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_graduation_model(args: argparse.Namespace) -> int:
+    """Can the recorded trigger features predict which BOOST triggers graduate? (Ideas #80/#153)"""
+    from .analysis.grad_model import graduation_model_report
+    from .portfolio.store import Store
+    from .strategy.boost import ShadowBook
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    for line in graduation_model_report(ShadowBook(cfg.strategies.boost, Store(path)).all_trades(), args.min):
+        console.print(line, highlight=False)
+    return 0
+
+
 def cmd_export_shadow(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
     from .strategy.boost import ShadowBook
@@ -1417,6 +1433,11 @@ def main(argv: list[str] | None = None) -> int:
     fr.add_argument("--db", help="journal path (default: storage.db_path)")
     fr.add_argument("--min", type=int, default=60, help="closed shadow trades needed")
     fr.set_defaults(fn=cmd_feature_report)
+    gm = sub.add_parser("graduation-model", help="can the recorded trigger features predict which BOOST "
+                                                 "triggers graduate? (trained on one half, tested on the other)")
+    gm.add_argument("--db", help="journal path (default: storage.db_path)")
+    gm.add_argument("--min", type=int, default=100, help="closed shadow trades needed")
+    gm.set_defaults(fn=cmd_graduation_model)
     nj = sub.add_parser("new-journal", help="start a fresh paper journal and keep the old one")
     nj.add_argument("--name", help="a word to put in the old journal's file name, e.g. before-fix")
     nj.set_defaults(fn=cmd_new_journal)

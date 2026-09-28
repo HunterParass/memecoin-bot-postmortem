@@ -316,6 +316,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot find-insiders [--coins 40]` | Scores the wallets trading coins' first minutes: who buys first, whose coins graduate, and whose followers lose (never copy those). Prints copy candidates to paper-test |
 | `memebot feature-report` | Which recorded trigger features (holders, curve trades, creator history, socials, coin age) separate good BOOST shadow trades from bad; a feature is only called consistent when it holds in both halves of the data. Needs 60+ closed shadow trades |
+| `memebot graduation-model` | A small model of which BOOST triggers graduate, from every recorded feature; trained on one half of the shadow trades and tested on the other, both ways. Only called useful if it ranks the other half well both times. Needs 100+ closed shadow trades and scikit-learn |
 | `memebot doctor [--net]` | One screen of health checks: settings (and stale ones), which keys are set (names only), public or private RPC, journal size, last BOOST trigger, scoring backlog, switch state, errors of the last day, and whether there's a newer version to pull |
 | `memebot new-journal [--name before-fix]` | Start a fresh paper journal and keep the old one (stop the bot first); `memebot report --db <old file>` still reads the old one |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |

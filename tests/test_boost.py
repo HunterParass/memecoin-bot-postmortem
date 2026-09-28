@@ -1232,3 +1232,29 @@ def test_climb_speed_variant_skips_coins_that_took_long_to_get_from_60_percent_t
     args = (NOW + 60, NOW + 7200, COSTS, 100.0, 300.0, 7200.0)
     assert replay_variant(NOW, 0.86 * gp, 0.86, {}, v, slow, *args) == {"ret": None, "reason": "filtered out"}
     assert replay_variant(NOW, 0.86 * gp, 0.86, {}, v, fast, *args)["reason"] == "sold into BOOST"
+
+
+def test_graduation_model_is_only_called_useful_when_it_predicts_the_other_half():
+    import random
+
+    from memebot.analysis.grad_model import graduation_model_report
+
+    rng = random.Random(3)
+
+    def book_with(signal: bool):
+        book = closed_book([])
+        for i in range(200):
+            st = book.record(trig(f"G{i}", ts=NOW - 86400 + i * 60), traded=False)
+            x = rng.random()
+            grads = (x > 0.4) if signal else (rng.random() > 0.4)
+            st.features.update(tape_buy_count_share_5m=x, noise=rng.random())
+            st.exit_ts, st.reason = NOW, "test"
+            st.graduated_at = NOW if grads else None
+            st.ret_pct = 30.0 if grads else -88.0
+        return book
+
+    good = "\n".join(graduation_model_report(book_with(True).trades))
+    assert "USEFUL in both directions" in good and "tape_buy_count_share_5m +" in good
+    bad = "\n".join(graduation_model_report(book_with(False).trades))
+    assert "not useful yet" in bad
+    assert "needs 100+" in graduation_model_report(book_with(True).trades[:50])[0]
