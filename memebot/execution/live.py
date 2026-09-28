@@ -49,6 +49,7 @@ class LiveExecutor:
         self.jupiter = jupiter
         self.pumpportal = pumpportal
         self.clock = clock or Clock()
+        self._fees = None  # PriorityFeeEstimator, when execution.dynamic_priority_fee is on
 
     async def close(self) -> None:
         return None
@@ -140,8 +141,7 @@ class LiveExecutor:
             amount=amount,
             denominated_in_sol=denominated_in_sol,
             slippage_pct=req.slippage_bps / 100.0,
-            priority_fee_sol=(self.exe.priority_fee_sol if req.priority_fee_sol is None else req.priority_fee_sol)
-            * (3 if req.urgent else 1),
+            priority_fee_sol=await self._priority_fee(req),
         )
         signed = self.wallet.sign_tx_bytes(raw_tx)
         problem = await self._simulate(base64.b64encode(signed).decode(), req, sol_before,
@@ -162,6 +162,22 @@ class LiveExecutor:
         sol = abs(d_sol)
         price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, signature=sig)
+
+    async def _priority_fee(self, req: OrderRequest) -> float:
+        """The configured fee (or the order's own, lower one), or what the network is paying now."""
+        fee = self.exe.priority_fee_sol if req.priority_fee_sol is None else req.priority_fee_sol
+        if self.exe.dynamic_priority_fee:
+            if self._fees is None:
+                from .fees import PriorityFeeEstimator
+
+                self._fees = PriorityFeeEstimator(self.rpc, self.exe.priority_fee_percentile,
+                                                  self.exe.priority_fee_compute_units, self.exe.priority_fee_min_sol,
+                                                  self.exe.priority_fee_max_sol)
+            live = await self._fees.estimate()
+            if live is not None:
+                # a buy that asked for a lower fee (not a race) keeps it; everything else pays the going rate
+                fee = min(fee, live) if req.priority_fee_sol is not None and req.side == Side.BUY else live
+        return fee * (3 if req.urgent else 1)
 
     async def _simulate(self, b64: str, req: OrderRequest, sol_before: float, spend_sol: float) -> str | None:
         """Dry-run a transaction built by a third party (Ideas #133). Returns why not to send it, or None.

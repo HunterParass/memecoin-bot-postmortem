@@ -1,5 +1,6 @@
 """Live executor against fake Jupiter / RPC / PumpPortal. No network, real signing."""
 
+import pytest
 import base64
 
 from solders.hash import Hash
@@ -174,3 +175,45 @@ async def test_pumpportal_transactions_are_simulated_and_refused_when_they_fail_
     sell = await ex.sell(OrderRequest(mint="M", side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
                                       slippage_bps=2500, sol_price_usd=117.0, urgent=True))
     assert ex.rpc.sent                                                       # an urgent sell still goes out
+
+
+async def test_priority_fee_follows_the_network_when_asked_and_stays_clamped():
+    from memebot.execution.fees import PriorityFeeEstimator
+
+    class FeeRpc:
+        def __init__(self, fees):
+            self.fees, self.calls = fees, 0
+
+        async def call(self, method, params=None):
+            assert method == "getRecentPrioritizationFees"
+            self.calls += 1
+            return [{"slot": i, "prioritizationFee": f} for i, f in enumerate(self.fees)]
+
+    rpc = FeeRpc([0, 10_000, 50_000, 100_000, 500_000, 1_000_000, 2_000_000, 4_000_000])
+    est = PriorityFeeEstimator(rpc, percentile=75, compute_units=200_000, min_sol=0.00005, max_sol=0.003)
+    fee = await est.estimate()          # 75th percentile: 2,000,000 micro-lamports/CU x 200k CU = 0.0004 SOL
+    assert fee == pytest.approx(0.0004) and await est.estimate() == fee and rpc.calls == 1
+    assert await PriorityFeeEstimator(FeeRpc([0, 0, 0]), min_sol=0.00005).estimate() == 0.00005   # floor
+    assert await PriorityFeeEstimator(FeeRpc([10**9] * 4), max_sol=0.003).estimate() == 0.003   # ceiling
+
+    kp = Keypair()
+    seen = []
+
+    class FakePP:
+        async def build_trade(self, **kw):
+            seen.append(kw["priority_fee_sol"])
+            return unsigned_tx_for(kp.pubkey())
+
+    class R(FakeRpc):
+        async def call(self, method, params=None):
+            return [{"prioritizationFee": 1_000_000}] * 4      # -> 0.0002 SOL at 200k CU
+
+    ex = LiveExecutor(ExecutionConfig(router="auto", dynamic_priority_fee=True), Wallet(kp), R(decimals=6), None,
+                      FakePP())
+    await ex.buy(OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.1, slippage_bps=1500,
+                              sol_price_usd=117.0, priority_fee_sol=0.0001))
+    ex.rpc.token_raw = 5 * 10**6
+    await ex.sell(OrderRequest(mint="M", side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
+                               slippage_bps=2500, sol_price_usd=117.0, urgent=True))
+    assert seen[0] == pytest.approx(0.0001)                 # a cheap buy keeps its lower fee
+    assert seen[1] == pytest.approx(0.0006)                 # an urgent sell pays the going rate x3

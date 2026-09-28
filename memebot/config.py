@@ -484,6 +484,14 @@ class ExecutionConfig(BaseModel):
     # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
     # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
     simulate_before_send: bool = True
+    # Live only: price the priority fee from what recent pump.fun transactions paid (Ideas #132) instead of
+    # the fixed priority_fee_sol: this percentile, for a trade of this many compute units, clamped. Buys
+    # that set a lower fee (BOOST) keep the lower one; urgent sells still pay 3x.
+    dynamic_priority_fee: bool = False
+    priority_fee_percentile: float = 75.0
+    priority_fee_compute_units: int = 200_000
+    priority_fee_min_sol: float = 0.00005
+    priority_fee_max_sol: float = 0.003
     default_slippage_bps: int = 300
     curve_slippage_bps: int = 1500
     emergency_slippage_bps: int = 2500

@@ -926,10 +926,13 @@ and graduation price curves (`memebot migration-curve`).
     overpaying on a spike. A failed buy only costs a skipped trigger.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD (LIVE)
 
-132. Priority fee from live fee data   [NEW]
+132. Priority fee from live fee data   [BUILT]
     Ask the RPC for recent priority fees (getRecentPrioritizationFees) and pay
     the median for buys, a high percentile for stops, instead of fixed numbers.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER (LIVE)
+    BUILT Sept 28 (off by default, live only): execution.dynamic_priority_fee prices PumpPortal trades from
+    getRecentPrioritizationFees on the pump.fun program (75th percentile x 200k CU, clamped 0.00005-0.003
+    SOL, cached 20 s); cheap BOOST buys keep their lower fee, urgent sells pay 3x the going rate.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT (TURN ON BEFORE LIVE)
 
 133. Simulate every live transaction first   [BUILT]
     simulateTransaction before sending: a doomed trade is caught without
