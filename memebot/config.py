@@ -347,6 +347,9 @@ class BoostStrategyConfig(StrategyToggle):
     # each closed shadow trade on every trade's price (#136, up to 30 requests). Saved with the shadow
     # trade for `memebot export-shadow` and the report; nothing trades on it yet.
     record_trigger_context: bool = True
+    # pump.fun's Mayhem coins (its AI agent trades them for 24 hours) don't get the BOOST buyback, per its
+    # docs; none of the forward test's 5 Mayhem coins bought at 85% graduated. Watched and recorded, not bought.
+    skip_mayhem: bool = True
 
 
 class StrategiesConfig(BaseModel):

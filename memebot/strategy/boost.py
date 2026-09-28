@@ -270,10 +270,13 @@ def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_
 def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: ShadowVariant,
                    candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
                    stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
-                   with_exit: bool = False, default_entry_frac: float | None = None) -> dict | None:
+                   with_exit: bool = False, default_entry_frac: float | None = None,
+                   skip_mayhem: bool = False) -> dict | None:
     """One shadow trade under another rule set (#152). Returns {"ret": net %, or None when the variant
     wouldn't have bought, "reason": ...} (plus "exit_ts" with `with_exit`), or None while it is still
     open. Unset fields keep the current rules, which are passed in."""
+    if skip_mayhem and features.get("mayhem"):
+        return {"ret": None, "reason": "Mayhem coin: not bought"}
     below = features.get("below_peak_pct")
     if v.max_below_peak_pct is not None and below is not None and below > v.max_below_peak_pct:
         return {"ret": None, "reason": "filtered out"}
@@ -409,7 +412,7 @@ def switch_on(rows: list[tuple[float, float | None, float | None]], window_s: fl
 def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: ShadowVariant, label: str,
                    costs: SideCosts, stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
                    window_h: float = 24.0, min_trades: int = 20, bar_pct: float = 5.0,
-                   base_entry_frac: float | None = None) -> list[str]:
+                   base_entry_frac: float | None = None, skip_mayhem: bool = False) -> list[str]:
     """`memebot backtest-boost` (#138): the recorded triggers replayed under the current rules and under
     `rules`, from the candles the shadow book kept, with and without the shadow switch. Triggers recorded
     below `base_entry_frac` (the current trigger level) are entered when the price first reached it."""
@@ -425,7 +428,8 @@ def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: Sha
             d = saved[t.mint]
             r = replay_variant(t.ts, t.price_sol, t.frac, t.features, v, [tuple(c) for c in d["candles"]], d.get("g"),
                                inf, costs, stop_pct, exit_after_s, curve_time_stop_s, with_exit=True,
-                               default_entry_frac=base_entry_frac)   # rules without their own level buy there too
+                               default_entry_frac=base_entry_frac,   # rules without their own level buy there too
+                               skip_mayhem=skip_mayhem)
             rows.append((t.ts, r and r.get("exit_ts"), r and r["ret"]))
         return rows
 
@@ -645,7 +649,8 @@ class ShadowBook:
                 # the buy rule: at the trigger, or once the price reached buy_frac
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, now,
                                    self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
-                                   with_exit=True, default_entry_frac=self.cfg.buy_frac)
+                                   with_exit=True, default_entry_frac=self.cfg.buy_frac,
+                                   skip_mayhem=self.cfg.skip_mayhem)
                 if r is not None:
                     if was_done:
                         t.variants = {}  # scored under older rules: settle them again too
@@ -661,7 +666,7 @@ class ShadowBook:
             for name in self._pending_variants(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
                                    g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
-                                   default_entry_frac=self.cfg.buy_frac)
+                                   default_entry_frac=self.cfg.buy_frac, skip_mayhem=self.cfg.skip_mayhem)
                 if r is not None:
                     t.variants[name] = r
             if t.done and not self._pending_variants(t):

@@ -1060,7 +1060,9 @@ class Engine:
     async def _boost_buy(self, t, st, ok: bool, why: str, now: float) -> int:
         """Buy a BOOST coin at the live curve price. Returns 1 if bought."""
         cfg = self.cfg.strategies.boost
-        skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
+        feats = st.features if st is not None else t.features
+        skip = ("Mayhem coin (no BOOST)" if cfg.skip_mayhem and feats.get("mayhem")
+                else _decision(why) if not ok else "no SOL price" if not self.sol_price
                 else "already holding it" if self.portfolio.has_position(t.mint)
                 else "blacklisted" if t.mint in self.risk.state.blacklist else None)
         if skip:

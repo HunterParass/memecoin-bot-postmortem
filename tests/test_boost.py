@@ -1338,6 +1338,22 @@ def test_graduation_model_is_refitted_weekly_and_scores_only_later_triggers():
     assert book.retrain(NOW + 8 * 86400) is not None             # a week later: refitted
 
 
+async def test_mayhem_coins_are_watched_but_not_bought():
+    eng = boost_engine([10.0] * 20)   # the switch is on
+    may = coin("MAY", frac=0.61, now=NOW)
+    may["mayhem_state"] = "active"
+    eng.boost_api = FakeScanApi([may])
+    assert await eng.boost_once() == 0 and not eng.portfolio.open_positions()
+    st = eng.shadow.trades[-1]
+    assert st.mint == "MAY" and st.features["mayhem"] and st.decision == "Mayhem coin (no BOOST)"
+    assert replay_variant(NOW, 1.0, 0.9, st.features, ShadowVariant(), [], None, NOW + 60, None, 30.0, 180.0, None,
+                          skip_mayhem=True) == {"ret": None, "reason": "Mayhem coin: not bought"}
+    eng = boost_engine([10.0] * 20)
+    eng.cfg.strategies.boost.skip_mayhem = False
+    eng.boost_api = FakeScanApi([may])
+    assert await eng.boost_once() == 1   # switched off: bought like any other coin
+
+
 def test_variant_table_leaves_out_triggers_a_variant_had_no_data_for():
     cfg = old_levels(Config()).strategies.boost
     cfg.shadow_variants = {"model": ShadowVariant(feature_min={"grad_rank": 0.67})}

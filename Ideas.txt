@@ -1302,7 +1302,11 @@ and graduation price curves (`memebot migration-curve`).
     `mayhem` flag, so feature-report can test it on our own data. One of
     them showed nonsense holder shares (196% in program accounts): holder
     shares now use raw amounts and the mint's real supply.
-    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH
+    Sept 28 (later): pump.fun's docs say BOOST doesn't apply to Mayhem coins, so
+    the buyer now skips them (strategies.boost.skip_mayhem, on by default). They
+    are still recorded as shadow triggers with the decision "Mayhem coin (no
+    BOOST)"; the shadow switch and the backtest skip them the same way.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: SKIP THEM
 
 ================================================================================
  MY TOP LIST (updated Sept 26)
