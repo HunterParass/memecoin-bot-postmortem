@@ -62,8 +62,9 @@ COSTS = SideCosts(buy_pct=0.0, sell_amm_pct=0.0, sell_curve_pct=0.0, fixed_pct=0
 
 
 def old_levels(cfg: Config) -> Config:
-    """The scanner mechanics tests use coins at 60-80% of graduation (the trigger before Sept 28)."""
+    """The mechanics tests use coins at 60-80% of graduation, bought at the trigger (before Sept 28)."""
     cfg.strategies.boost.entry_frac, cfg.strategies.boost.max_frac = 0.60, 0.80
+    cfg.strategies.boost.buy_frac = None
     return cfg
 
 
@@ -133,7 +134,7 @@ def trig(mint="M1", ts=NOW, frac=0.62):
 
 async def test_shadow_book_resolves_trades_and_persists_them():
     store = Store(":memory:")
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     t = trig()
     p0 = t.price_sol
     rows = [(NOW + 60 * i, p0 * (1 + 0.15 * i), p0 * 1.9, p0 * 0.95, p0 * 1.8) for i in range(1, 8)]
@@ -149,7 +150,7 @@ async def test_shadow_book_resolves_trades_and_persists_them():
 
 
 def closed_book(rets, now=NOW):
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     book = ShadowBook(cfg)
     for i, r in enumerate(rets):
         st = book.record(trig(f"M{i}", ts=now - 3600), traded=False)
@@ -185,7 +186,8 @@ def test_boost_exit_overrides_and_the_post_graduation_fallback():
     # Sept 28 rules: no stop (and no one-update crash exit), sell 300 s after graduation, fallback at 360 s
     assert ex.stop_loss_pct == 100 and ex.emergency_price_crash_pct > 1e6 and ex.take_profits == []
     assert ex.boost_sell_after_s == 300 and ex.exit_after_graduation_s == 360 and ex.time_stop_minutes == 120
-    assert cfg.strategies.boost.entry_frac == 0.85 and cfg.strategies.boost.sizing_stop_pct == 30
+    assert cfg.strategies.boost.buy_frac == 0.85 and cfg.strategies.boost.entry_frac == 0.60
+    assert cfg.strategies.boost.sizing_stop_pct == 30
     curve = Position(mint="M", symbol="M", strategy="boost", stage=Stage.CURVE, opened_at=NOW, entry_price_usd=1.0,
                      entry_sol=0.07, tokens=100.0, remaining_tokens=100.0, high_price_usd=1.0)
     assert decide_exit(curve, 0.2, ex, NOW + 60, prev_price_usd=1.0) is None      # -80% in one update: held
@@ -405,7 +407,7 @@ def test_shadow_trades_keep_trigger_features_and_export_to_csv(tmp_path):
     [t] = BoostScanner(old_levels(Config()).strategies.boost).scan([c], NOW)
     assert t.features["replies"] == 7 and t.features["live"] and t.features["age_min"] == pytest.approx(20.0)
     assert t.features["holder_reward"] and not t.features["creator_named"]
-    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"))
     st = book.record(t, traded=False)
     st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW + 300, 55.0, "sold into BOOST", NOW + 120
     out = tmp_path / "s.csv"
@@ -487,7 +489,7 @@ def test_shadow_trades_live_in_their_own_table_and_old_ones_move_there():
     store = Store(":memory:")
     old = closed_book([10.0])
     store.kv_set("boost_shadow", [asdict_(t) for t in old.trades])        # the old key-value format
-    book = ShadowBook(Config().strategies.boost, store)
+    book = ShadowBook(old_levels(Config()).strategies.boost, store)
     assert len(book.trades) == 1 and store.kv_get("boost_shadow") is None
     assert len(store.shadow_load()) == 1
 
@@ -499,7 +501,7 @@ def asdict_(t):
 
 
 def test_live_readiness_needs_enough_shadow_trades_days_and_profit():
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     book = ShadowBook(cfg)
     ready, why = book.readiness(NOW)
     assert not ready and "no shadow trades" in why
@@ -659,7 +661,7 @@ def test_rule_variants_replay_stops_splits_confirmation_and_filters():
 
 async def test_shadow_book_settles_variants_after_the_trade_closes_and_backfills_old_trades():
     store = Store(":memory:")
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     cfg.shadow_variants = {"stop -40%": ShadowVariant(stop_pct=40), "within 5%": ShadowVariant(max_below_peak_pct=5)}
     t = trig()
     p0 = t.price_sol
@@ -686,7 +688,7 @@ async def test_shadow_book_settles_variants_after_the_trade_closes_and_backfills
 
 
 def test_variant_report_compares_on_the_same_triggers_and_calls_a_leader_only_outside_the_noise(tmp_path):
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     cfg.shadow_variants = {"better": ShadowVariant(stop_pct=40), "same": ShadowVariant(stop_pct=25),
                            "picky": ShadowVariant(max_below_peak_pct=5)}
     book = ShadowBook(cfg)
@@ -699,7 +701,7 @@ def test_variant_report_compares_on_the_same_triggers_and_calls_a_leader_only_ou
                        "picky": {"ret": base if i % 2 else None, "reason": "x"}}
     book.record(trig("PENDING", ts=NOW - 3600), traded=False).ret_pct = 5.0   # variants not settled: left out
     text = "\n".join(book.variant_lines(NOW))
-    assert "same 60 shadow triggers" in text and "the current rules averaged -5.0% a trade" in text
+    assert "same 60 shadow triggers" in text and "the current rules bought 60 and averaged -5.0% a trade" in text
     better = next(x for x in text.splitlines() if "better" in x)
     same = next(x for x in text.splitlines() if " same " in x)
     picky = next(x for x in text.splitlines() if "picky" in x)
@@ -750,7 +752,7 @@ async def test_curve_trades_before_each_trigger_are_saved_with_their_features():
     store = Store(":memory:")
     tape = [[NOW - 300, "DEV", True, 1.0, 100.0, 1e-8], [NOW - 20, "A", True, 2.0, 50.0, 1e-8]]
     api = FakeTapeApi(tape)
-    book = ShadowBook(Config().strategies.boost, store, api, CostModel(Config().execution))
+    book = ShadowBook(old_levels(Config()).strategies.boost, store, api, CostModel(Config().execution))
     st = book.record(trig(), traded=False)
     assert await book.tapes_once(NOW + 5) == 0 and not api.tape_calls      # too fresh: the index lags
     assert await book.tapes_once(NOW + 30) == 1
@@ -759,10 +761,10 @@ async def test_curve_trades_before_each_trigger_are_saved_with_their_features():
     assert st.features["tape_top1_share"] == pytest.approx(100 / 150, abs=1e-4) and st.features["tape_age_min"] == 5.0
     assert store.tape_get("M1")["trades"] == tape
     assert await book.tapes_once(NOW + 90) == 0                               # done once
-    assert ShadowBook(Config().strategies.boost, store).trades[0].features["tape_n_trades"] == 2
+    assert ShadowBook(old_levels(Config()).strategies.boost, store).trades[0].features["tape_n_trades"] == 2
     # a failing lookup is retried a few times, then given up
     bad = FakeTapeApi([], fail=True)
-    book = ShadowBook(Config().strategies.boost, None, bad, CostModel(Config().execution))
+    book = ShadowBook(old_levels(Config()).strategies.boost, None, bad, CostModel(Config().execution))
     book.record(trig("M2"), traded=False)
     for k in range(5):
         await book.tapes_once(NOW + 30 + 60 * k)
@@ -770,7 +772,7 @@ async def test_curve_trades_before_each_trigger_are_saved_with_their_features():
     for k in range(5):
         await book.tapes_once(NOW + 400 + 400 * k)
     assert len(bad.tape_calls) == 3                  # then gives up after three
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     cfg.record_trigger_context = False
     off = ShadowBook(cfg, None, api, CostModel(Config().execution))
     off.record(trig("M3"), traded=False)
@@ -798,7 +800,7 @@ async def test_holders_are_read_at_the_trigger_leaving_out_the_bonding_curve():
     largest = [{"address": "ACC_CURVE", "uiAmount": 4.0e8}, {"address": "ACC_W", "uiAmount": 6.0e7},
                {"address": "ACC_DEV", "uiAmount": 3.0e7}, {"address": "ACC_S", "uiAmount": 1.0e7}]
     owners = {"ACC_CURVE": pump_bonding_curve(mint), "ACC_W": whale, "ACC_DEV": dev, "ACC_S": small}
-    book = ShadowBook(Config().strategies.boost, Store(":memory:"), rpc=FakeHolderRpc(largest, owners))
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"), rpc=FakeHolderRpc(largest, owners))
     t = trig()
     t.mint, t.features["creator"] = mint, dev
     st = book.record(t, traded=False)
@@ -806,7 +808,7 @@ async def test_holders_are_read_at_the_trigger_leaving_out_the_bonding_curve():
     f = st.features
     assert f["holders_top1_pct"] == pytest.approx(6.0) and f["holders_top10_pct"] == pytest.approx(10.0)
     assert f["holders_creator_pct"] == pytest.approx(3.0) and f["holders_program_pct"] == pytest.approx(40.0)
-    assert not await ShadowBook(Config().strategies.boost).holders_at_trigger(st)   # no RPC: nothing
+    assert not await ShadowBook(old_levels(Config()).strategies.boost).holders_at_trigger(st)   # no RPC: nothing
 
 
 async def test_engine_reads_holders_for_every_trigger_in_the_background():
@@ -883,7 +885,7 @@ class FakePathApi(FakeSwapApi):
 
 async def test_closed_shadow_trades_get_a_second_level_replay_and_a_stored_path():
     store = Store(":memory:")
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     t = trig()
     p0 = t.price_sol
     rows = [[NOW - 10, "A", True, 1.0, 1.0, p0], [NOW + 40, "B", False, 1.0, 1.0, p0 * 0.9],
@@ -969,7 +971,7 @@ async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rul
 
     db = tmp_path / "j.db"
     store = Store(str(db))
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     cfg.shadow_variants = {}
     book = ShadowBook(cfg, store, None, CostModel(Config().execution))
     for i in range(30):
@@ -1051,7 +1053,7 @@ def test_variants_can_filter_on_recorded_trigger_features():
 
 
 async def test_closed_trades_waiting_only_for_their_tape_are_not_looked_up_again():
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     cfg.shadow_variants = {"tape": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6})}
     t = trig()
     p0 = t.price_sol
@@ -1070,7 +1072,7 @@ async def test_closed_trades_waiting_only_for_their_tape_are_not_looked_up_again
 async def test_shadow_trades_scored_under_older_replay_rules_are_rescored():
     from memebot.strategy.boost import FILL_MODEL
 
-    cfg = Config().strategies.boost
+    cfg = old_levels(Config()).strategies.boost
     cfg.shadow_variants = {"stop -40%": ShadowVariant(stop_pct=40)}
     t = trig()
     p0 = t.price_sol
@@ -1163,7 +1165,7 @@ def test_new_journal_keeps_the_old_one_and_doctor_runs(tmp_path, monkeypatch, ca
     cfgf = tmp_path / "config.yaml"
     cfgf.write_text(f"storage:\n  db_path: {db}\n")
     store = Store(str(db))
-    book = ShadowBook(Config().strategies.boost, store)
+    book = ShadowBook(old_levels(Config()).strategies.boost, store)
     book.record(trig("DOC", ts=__import__("time").time() - 600), traded=False)
     store.conn.close()
     monkeypatch.setattr("memebot.utils.version.commits_behind", lambda timeout_s=15.0: 2)
@@ -1195,12 +1197,12 @@ async def test_boost_without_a_stop_is_sized_as_if_the_stop_were_30_percent_away
     assert p.entry_sol > 2 * q.entry_sol
 
 
-def test_old_boost_trigger_levels_in_a_config_file_are_flagged():
+def test_an_old_chase_limit_in_a_config_file_is_flagged():
     from memebot.config import stale_settings
 
     warnings = stale_settings({"strategies": {"boost": {"entry_frac": 0.60, "max_frac": 0.80}}})
-    assert len(warnings) == 2 and "85%" in warnings[0]
-    assert not stale_settings({"strategies": {"boost": {"entry_frac": 0.85, "max_frac": 0.95}}})
+    assert len(warnings) == 1 and "97%" in warnings[0]
+    assert not stale_settings({"strategies": {"boost": {"entry_frac": 0.60, "max_frac": 0.97}}})
 
 
 def test_feature_report_calls_a_feature_consistent_only_when_it_holds_in_both_halves():
@@ -1258,3 +1260,70 @@ def test_graduation_model_is_only_called_useful_when_it_predicts_the_other_half(
     bad = "\n".join(graduation_model_report(book_with(False).trades))
     assert "not useful yet" in bad
     assert "needs 100+" in graduation_model_report(book_with(True).trades[:50])[0]
+
+
+async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the_buy_level():
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.boost_api = FakeScanApi([coin("W", frac=0.62, now=NOW), coin("FAST", frac=0.90, now=NOW)])
+    # FAST was first seen past the buy level: bought at once; W is watched
+    assert await eng.boost_once() == 1
+    assert [p.mint for p in eng.portfolio.open_positions()] == ["FAST"]
+    w = next(t for t in eng.shadow.trades if t.mint == "W")
+    assert w.decision == "waiting for 85%" and "W" in eng._boost_pending
+    clock.advance(30)
+    eng.boost_api = FakeScanApi([coin("W", frac=0.80, now=NOW)])
+    assert await eng.boost_once() == 0                              # not there yet
+    clock.advance(30)
+    eng.boost_api = FakeScanApi([coin("W", frac=0.86, now=NOW)])
+    assert await eng.boost_once() == 1                              # reached 85%: bought
+    assert w.decision == "bought" and "W" not in eng._boost_pending
+    # a watched coin that graduates, or that jumps past 97% between scans, is dropped
+    eng.boost_api = FakeScanApi([coin("G", frac=0.7, now=NOW), coin("J", frac=0.7, now=NOW)])
+    await eng.boost_once()
+    eng.boost_api = FakeScanApi([coin("G", frac=0.9, complete=True, now=NOW), coin("J", frac=0.99, now=NOW)])
+    await eng.boost_once()
+    decisions = {t.mint: t.decision for t in eng.shadow.trades}
+    assert decisions["G"] == "graduated before 85%" and decisions["J"].startswith("past 97%")
+    # and one that never gets there is dropped after buy_wait_minutes
+    eng.boost_api = FakeScanApi([coin("SLOW", frac=0.65, now=NOW)])
+    await eng.boost_once()
+    clock.advance(121 * 60)
+    eng.boost_api = FakeScanApi([])
+    await eng.boost_once()
+    assert next(t for t in eng.shadow.trades if t.mint == "SLOW").decision == "never reached 85%"
+
+
+async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_bought():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    cfg = Config().strategies.boost
+    cfg.shadow_variants = {"buy at the trigger (60%+)": ShadowVariant(entry_frac=0.6)}
+    t = old_levels_trigger = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("R", frac=0.62, now=NOW)], NOW)[0]
+    reach = [(NOW + 60, 0.62 * gp, 0.8 * gp, 0.62 * gp, 0.8 * gp), (NOW + 120, 0.8 * gp, 0.9 * gp, 0.8 * gp, 0.88 * gp),
+             (NOW + 180, 0.9 * gp, 0.95 * gp, 0.9 * gp, 0.95 * gp)] + [(NOW + 60 * i, 1.2 * gp, 1.3 * gp, 1.1 * gp, 1.2 * gp)
+                                                                   for i in range(4, 14)]
+    api = FakeSwapApi(grad=NOW + 200, rows=reach)
+    book = ShadowBook(cfg, Store(":memory:"), api, CostModel(Config().execution), stop_pct=100.0, exit_after_s=300.0,
+                      curve_time_stop_s=7200.0)
+    st = book.record(t, traded=False)
+    assert await book.resolve_once(NOW + 3000) == 1
+    assert st.entry_ts == NOW + 180 and st.entry_price == pytest.approx(0.9 * gp) and st.reason == "sold into BOOST"
+    assert st.variants["buy at the trigger (60%+)"]["ret"] > st.ret_pct            # bought earlier, gained more
+    # a coin that graduates straight from 60%: the buy rule never buys it, the 60% variant does
+    t2 = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("S", frac=0.62, now=NOW)], NOW)[0]
+    api.grad, api.rows = NOW + 70, [(NOW + 60, 0.62 * gp, 1.0 * gp, 0.62 * gp, 1.0 * gp)] + reach[3:]
+    st2 = book.record(t2, traded=False)
+    await book.resolve_once(NOW + 3000)
+    assert st2.no_entry and st2.ret_pct is None and st2.done and not st2.closed
+    assert st2.variants["buy at the trigger (60%+)"]["ret"] is not None
+    assert book.stats(NOW + 3000, 24).closed == 1                                    # the switch only sees buys
+    assert "the current rules bought 1" in "\n".join(book.variant_lines(NOW + 3000))

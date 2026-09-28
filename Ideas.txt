@@ -1234,6 +1234,12 @@ and graduation price curves (`memebot migration-curve`).
     the old rules. A 0.8 SOL bankroll at 5% a trade still swung 57% below its
     peak in the replay. Shadow variants re-centred on the new rules. Configs
     that still set entry_frac 0.60 / max_frac 0.80 get a start-up warning.
+    Sept 28 (later): watching and buying split. The scanner watches from 60%
+    (the moment the curve trades and holders are recorded, and the only one
+    that keeps 60-80% entries testable), the bot buys when a watched coin
+    reaches buy_frac 85%. Our journal showed why: recent curve activity at 60%
+    (SOL traded in the last minute) predicted graduation both ways between our
+    174 triggers and the 208 historical ones; new variants test it forward.
     IMPORTANCE 8 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER ONLY
 
 ================================================================================

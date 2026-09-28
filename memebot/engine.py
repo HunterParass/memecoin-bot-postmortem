@@ -27,7 +27,8 @@ from .ml.graduation import graduation_features
 from .ml.model import MLScorer
 from .portfolio.vault import ProfitVault
 from .config import Config
-from .constants import PUMP_TOTAL_SUPPLY_TOKENS
+from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+from .strategy.boost import BoostTrigger
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -194,6 +195,8 @@ class Engine:
         self.boost_scanner = None
         self.boost_api = None      # PumpFunApi: recently traded curve coins
         self.shadow = None         # ShadowBook: every trigger, resolved from candles; gates real entries
+        self._boost_pending: dict = {}      # mint -> (trigger, shadow trade, since): watched until buy_frac
+        self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
         self._boost_retry_at: dict[str, float] = {}
@@ -953,24 +956,19 @@ class Engine:
                 log.debug("boost scan failed: %s", exc)
             return 0
         self._boost_fails = 0
+        entries = await self._boost_pending_check(coins, now)
         triggers = self.boost_scanner.scan(coins, now)
         if not triggers:
-            return 0
+            return entries
         self._last_trigger_at = now
-        ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
-        if ok and not self.executor.simulated and self.cfg.strategies.boost.live_gate and self.shadow is not None:
-            ready, reason = self.shadow.readiness(now)
-            if not ready:
-                ok, why = False, f"not ready for real money: {reason}"
-        can, halt = self.risk.can_trade(now)
-        if not can or self.manual_pause or now < self.entries_blocked_until:
-            ok, why = False, halt or "entries paused"
+        ok, why = self._boost_can_buy(now)
         self.sol_price = await self.market.sol_price() or self.sol_price
-        entries = 0
+        cfg = self.cfg.strategies.boost
         for t in triggers:
+            st = None
             if self.shadow is not None:
                 st = self.shadow.record(t, traded=ok)
-                if self.cfg.strategies.boost.record_trigger_context:
+                if cfg.record_trigger_context:
                     if self.shadow.rpc is not None:
                         self._spawn(self.shadow.holders_at_trigger(st))
                     creator = t.features.get("creator")
@@ -984,55 +982,129 @@ class Engine:
                             self.shadow.add_features(st, {"creator_launches_seen": rep.launches,
                                                           "creator_graduated_seen": rep.graduated,
                                                           "creator_rugged_seen": rep.rugged})
+            waiting = cfg.buy_frac is not None and t.frac < cfg.buy_frac
+            action = (f"watching until {cfg.buy_frac:.0%}" if waiting else "buying" if ok else f"shadow only, {why}")
             note = (f"{t.symbol} reached {t.frac:.0%} of the graduation market cap "
-                    f"({t.below_peak_pct:.0f}% below its high): " + ("buying" if ok else f"shadow only, {why}"))
+                    f"({t.below_peak_pct:.0f}% below its high): {action}")
             log.info("BOOST trigger: %s", note)
             self.store.event("boost_trigger", note, t.mint, ts=now)
-            skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
-                    else "already holding it" if self.portfolio.has_position(t.mint)
-                    else "blacklisted" if t.mint in self.risk.state.blacklist else None)
-            if skip:
-                if self.shadow is not None:
-                    self.shadow.set_decision(st, skip)
+            if waiting:
+                # bought when it reaches buy_frac (checked on every scan), unless it graduates first
+                self._boost_pending[t.mint] = (t, st, now)
+                if st is not None:
+                    self.shadow.set_decision(st, f"waiting for {cfg.buy_frac:.0%}")
                 continue
-            price_sol, v_sol, src = t.price_sol, t.v_sol, "pumpfun"
-            if self.pool_prices is not None:
-                # pump.fun's list is a few seconds old: buy at (and paper-fill at) the live curve price
-                try:
-                    cp = (await self.pool_prices.curve_prices([t.mint])).get(t.mint)
-                except Exception as exc:
-                    log.debug("curve price for %s failed: %s", t.symbol, exc)
-                    cp = None
-                if cp is not None and cp.complete:
-                    self.store.event("skip", "BOOST: graduated before the buy", t.mint, ts=now)
-                    if self.shadow is not None:
-                        self.shadow.set_decision(st, "graduated before the buy")
-                    continue
-                if cp is not None:
-                    price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
-            sol = self.sol_price
-            mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
-            snap = MarketSnapshot(mint=t.mint, ts=now, price_sol=price_sol, price_usd=price_sol * sol,
-                                  liquidity_usd=2 * v_sol * sol, market_cap_sol=mcap_sol,
-                                  market_cap_usd=mcap_sol * sol, sol_price_usd=sol, dex_id="pumpfun",
-                                  pair_created_at=t.created_at, sources=[src])
-            cfg = self.cfg.strategies.boost
-            sig = Signal(mint=t.mint, symbol=t.symbol, strategy="boost", score=100.0,
-                         expected_move_pct=cfg.expected_move_pct,
-                         reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now)
-            skips = sum(self.stats.skipped.values())
-            if await self.try_enter(sig) is not None:
-                entries += 1
-                self._price_src[t.mint] = src
-                decision = "bought"
-            else:
-                reason = self.stats.last_skip if sum(self.stats.skipped.values()) > skips else "order failed"
-                log.info("BOOST %s not bought: %s", t.symbol, reason)
-                self.store.event("skip", f"BOOST: {reason}", t.mint, ts=now)
-                decision = _decision(reason)
-            if self.shadow is not None:
-                self.shadow.set_decision(st, decision)
+            entries += await self._boost_buy(t, st, ok, why, now)
         return entries
+
+    def _boost_can_buy(self, now: float) -> tuple[bool, str]:
+        """(may buy a BOOST coin now, why not): the shadow switch, the live readiness gate, risk halts."""
+        ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
+        if ok and not self.executor.simulated and self.cfg.strategies.boost.live_gate and self.shadow is not None:
+            ready, reason = self.shadow.readiness(now)
+            if not ready:
+                ok, why = False, f"not ready for real money: {reason}"
+        can, halt = self.risk.can_trade(now)
+        if not can or self.manual_pause or now < self.entries_blocked_until:
+            ok, why = False, halt or "entries paused"
+        return ok, why
+
+    def _drop_pending(self, mint: str, st, decision: str) -> None:
+        self._boost_pending.pop(mint, None)
+        if st is not None and self.shadow is not None:
+            self.shadow.set_decision(st, decision)
+
+    async def _boost_pending_check(self, coins: list[dict], now: float) -> int:
+        """Watched triggers that have reached the buy level since: buy them (if the switch allows)."""
+        cfg = self.cfg.strategies.boost
+        if not self._boost_pending_restored and self.shadow is not None and cfg.buy_frac is not None:
+            self._boost_pending_restored = True  # after a restart, keep watching what was being watched
+            for st in self.shadow.trades:
+                if st.decision.startswith("waiting for") and now - st.ts < cfg.buy_wait_minutes * 60:
+                    t = BoostTrigger(st.mint, st.symbol, st.ts, st.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, st.frac,
+                                     float(st.features.get("below_peak_pct") or 0.0), st.created_at, 0.0)
+                    self._boost_pending.setdefault(st.mint, (t, st, st.ts))
+        if not self._boost_pending or cfg.buy_frac is None:
+            return 0
+        by_mint = {c.get("mint"): c for c in coins}
+        entries = 0
+        for mint, (t, st, since) in list(self._boost_pending.items()):
+            c = by_mint.get(mint)
+            if now - since > cfg.buy_wait_minutes * 60:
+                self._drop_pending(mint, st, f"never reached {cfg.buy_frac:.0%}")
+                continue
+            if c is None:
+                continue
+            if c.get("complete"):
+                self._drop_pending(mint, st, f"graduated before {cfg.buy_frac:.0%}")
+                continue
+            mcap = float(c.get("market_cap") or 0.0)
+            frac = mcap / PUMP_GRADUATION_MCAP_SOL
+            if frac < cfg.buy_frac:
+                continue
+            del self._boost_pending[mint]
+            if frac > cfg.max_buy_frac:
+                self._drop_pending(mint, st, f"past {cfg.max_buy_frac:.0%} before the bot saw it")
+                continue
+            ok, why = self._boost_can_buy(now)
+            if not self.sol_price:
+                self.sol_price = await self.market.sol_price() or self.sol_price
+            live = BoostTrigger(mint, t.symbol, now, mcap, frac, t.below_peak_pct, t.created_at,
+                                float(c.get("virtual_sol_reserves") or 0) / 1e9)
+            log.info("BOOST %s reached %.0f%%: %s", t.symbol, frac * 100, "buying" if ok else f"not buying, {why}")
+            entries += await self._boost_buy(live, st, ok, why, now)
+        return entries
+
+    async def _boost_buy(self, t, st, ok: bool, why: str, now: float) -> int:
+        """Buy a BOOST coin at the live curve price. Returns 1 if bought."""
+        cfg = self.cfg.strategies.boost
+        skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
+                else "already holding it" if self.portfolio.has_position(t.mint)
+                else "blacklisted" if t.mint in self.risk.state.blacklist else None)
+        if skip:
+            if st is not None and self.shadow is not None:
+                self.shadow.set_decision(st, skip)
+            return 0
+        price_sol, v_sol, src = t.price_sol, t.v_sol, "pumpfun"
+        if self.pool_prices is not None:
+            # pump.fun's list is a few seconds old: buy at (and paper-fill at) the live curve price
+            try:
+                cp = (await self.pool_prices.curve_prices([t.mint])).get(t.mint)
+            except Exception as exc:
+                log.debug("curve price for %s failed: %s", t.symbol, exc)
+                cp = None
+            if cp is not None and cp.complete:
+                self.store.event("skip", "BOOST: graduated before the buy", t.mint, ts=now)
+                if st is not None and self.shadow is not None:
+                    self.shadow.set_decision(st, "graduated before the buy")
+                return 0
+            if cp is not None:
+                price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
+        mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
+        if cfg.buy_frac is not None and mcap_sol / PUMP_GRADUATION_MCAP_SOL > cfg.max_buy_frac:
+            if st is not None and self.shadow is not None:
+                self.shadow.set_decision(st, f"past {cfg.max_buy_frac:.0%} at the buy")
+            return 0
+        sol = self.sol_price
+        snap = MarketSnapshot(mint=t.mint, ts=now, price_sol=price_sol, price_usd=price_sol * sol,
+                              liquidity_usd=2 * v_sol * sol, market_cap_sol=mcap_sol,
+                              market_cap_usd=mcap_sol * sol, sol_price_usd=sol, dex_id="pumpfun",
+                              pair_created_at=t.created_at, sources=[src])
+        sig = Signal(mint=t.mint, symbol=t.symbol, strategy="boost", score=100.0,
+                     expected_move_pct=cfg.expected_move_pct,
+                     reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now)
+        skips = sum(self.stats.skipped.values())
+        if await self.try_enter(sig) is not None:
+            self._price_src[t.mint] = src
+            decision, bought = "bought", 1
+        else:
+            reason = self.stats.last_skip if sum(self.stats.skipped.values()) > skips else "order failed"
+            log.info("BOOST %s not bought: %s", t.symbol, reason)
+            self.store.event("skip", f"BOOST: {reason}", t.mint, ts=now)
+            decision, bought = _decision(reason), 0
+        if st is not None and self.shadow is not None:
+            self.shadow.set_decision(st, decision)
+        return bought
 
     async def boost_shadow_once(self) -> int:
         if self.shadow is None or self.offline_since is not None:

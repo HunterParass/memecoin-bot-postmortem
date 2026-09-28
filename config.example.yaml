@@ -49,10 +49,12 @@ safety:                           # hard filters: failing ANY of these = never b
 strategies:
   boost:                          # buy late on the bonding curve, sell into pump.fun's BOOST buyback (research/POSTMORTEM.md)
     enabled: true
-    entry_frac: 0.85              # buy when the market cap first reaches 85% of the graduation market cap (~411 SOL)
-    max_frac: 0.95                # ...but not if the bot only notices it past 95%
-                                  # (Sept 28: 60% lost ~5% a trade with realistic fills; 85% was the best region.
-                                  #  BOOST has no stop now and sells 300 s after graduation: exit_overrides.boost)
+    entry_frac: 0.60              # watch: a coin first seen at 60-97% of the graduation market cap (~411 SOL) is a
+    max_frac: 0.97                #   trigger (shadow trade, curve trades and holders recorded)
+    buy_frac: 0.85                # buy once it reaches 85% (Sept 28 sweep: buying at 60% with a -30% stop lost ~5% a
+    max_buy_frac: 0.97            #   trade with realistic fills; 85% with no stop was the best region), not past 97%
+    buy_wait_minutes: 120         # stop watching a trigger after this long
+                                  # BOOST has no stop now and sells 300 s after graduation: exit_overrides.boost
     max_below_peak_pct: 15        # skip coins already 15%+ below their high
     max_positions: 2
     shadow_gate: true             # only trade while the shadow trades (every trigger, traded or not) are in profit

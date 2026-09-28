@@ -44,7 +44,7 @@ plans around them, and **[Ideas.txt](Ideas.txt)** for rated ideas that aren't bu
 
 | Strategy | What it trades | Default | Risk |
 |---|---|---|---|
-| `boost` | pump.fun coins very late on the bonding curve (85% of the graduation market cap), sold 5 minutes after graduation into pump.fun's BOOST buyback, no stop (coins crash through stops), gives up after 2 h on the curve. Trades only while its own shadow trades of the last 24 h average above +5% | ON (paper-test it; see [research/POSTMORTEM.md](research/POSTMORTEM.md)) | High |
+| `boost` | Watches pump.fun coins from 60% of the graduation market cap (recording curve trades and holders), buys once they reach 85%, sells 5 minutes after graduation into pump.fun's BOOST buyback; no stop (coins crash through stops), gives up after 2 h on the curve. Trades only while its own shadow trades of the last 24 h average above +5% | ON (paper-test it; see [research/POSTMORTEM.md](research/POSTMORTEM.md)) | High |
 | `momentum` | Tokens 2h+ old, $300k–$60M market cap, trending up with accelerating volume | OFF (no better than random in the candle replay) | Lowest |
 | `migration` | pump.fun tokens that just graduated, after the post-graduation dump settles | OFF (−7.1% a trade after fees on 2,344 graduations) | Medium |
 | `curve` | Tokens still on the bonding curve with strong organic buying | OFF | High |

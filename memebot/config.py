@@ -255,7 +255,8 @@ class ShadowVariant(BaseModel):
 
 
 def _default_variants() -> dict[str, ShadowVariant]:
-    """Around the current rules (trigger at 85%, no stop, sell 300 s after graduation)."""
+    """Around the current rules (buy at 85%, no stop, sell 300 s after graduation). A variant without its own
+    entry_frac buys at buy_frac too."""
     return {
         "stop -30%": ShadowVariant(stop_pct=30),
         "stop -50%": ShadowVariant(stop_pct=50),
@@ -263,11 +264,14 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "sell 240 s after grad.": ShadowVariant(exit_after_s=240),
         "sell 360 s after grad.": ShadowVariant(exit_after_s=360),
         "30-min curve time stop": ShadowVariant(curve_time_stop_min=30),
-        "take +100% from 120 s": ShadowVariant(take_pct=100),
-        "enter at 90%": ShadowVariant(entry_frac=0.9),
-        "within 5% of the high": ShadowVariant(max_below_peak_pct=5),
-        # the one curve feature that pointed the same way in both halves of the history (208 trades, #81)
-        "buys 60%+ of 5-min trades": ShadowVariant(feature_min={"tape_buy_count_share_5m": 0.6}),
+        "buy at the trigger (60%+)": ShadowVariant(entry_frac=0.6),
+        "buy at 70%": ShadowVariant(entry_frac=0.7),
+        "buy at 80%": ShadowVariant(entry_frac=0.8),
+        "buy at 90%": ShadowVariant(entry_frac=0.9),
+        # SOL traded in the minute before the trigger predicted graduation both ways between our journal and
+        # the history (AUC ~0.56; top vs bottom third +21% vs -26% and +10% vs -18% buying at 60% with no stop)
+        "busy last minute, buy at trigger": ShadowVariant(entry_frac=0.6, feature_min={"tape_vol_1m_sol": 55}),
+        "busy last minute, buy at 85%": ShadowVariant(feature_min={"tape_vol_1m_sol": 55}),
         # Ideas #103: coins that reach the trigger within a minute or two of launch (bundled launches?)
         "coin 2+ min old": ShadowVariant(feature_min={"age_min": 2}),
         # slow climbers graduate less often; within 3 min: +2.0 / +11.2 / +9.1% vs +0.7 / +6.1 / +7.6% (noise)
@@ -290,11 +294,17 @@ class BoostStrategyConfig(StrategyToggle):
     enabled: bool = True
     confirmations: int = 1
     scan_interval_s: float = 5.0
-    # Sept 28 sweep (research/boost_sweep.py, realistic fills): entering at 85% of the graduation market
-    # cap with no stop was the best region (+3.2% a trade on the history, 83% chance of being above zero)
-    # where the old 60% / -30% rules lost 5.2% (1% chance). Still paper: not proven.
-    entry_frac: float = 0.85           # market cap / graduation market cap to trigger
-    max_frac: float = 0.95             # don't chase a coin that is already about to graduate
+    # Watching and buying are separate. Every coin first seen between `entry_frac` and `max_frac` of the
+    # graduation market cap is a trigger: it becomes a shadow trade and its curve trades and holders are
+    # recorded (the most informative moment, and every entry level stays testable as a variant). The bot
+    # buys once the price reaches `buy_frac`: the Sept 28 sweep (research/boost_sweep.py, realistic fills)
+    # found 85% with no stop the best region (+3.2% a trade on the history, 83% chance of being above zero)
+    # where buying at 60% with a -30% stop lost 5.2% (1% chance). Still paper: not proven.
+    entry_frac: float = 0.60           # watch: market cap / graduation market cap that makes a trigger
+    max_frac: float = 0.97             # ...first seen no later than this
+    buy_frac: float | None = 0.85      # buy when the price reaches this share of graduation (None: at the trigger)
+    max_buy_frac: float = 0.97         # don't buy a coin already past this (it's about to graduate)
+    buy_wait_minutes: float = 120.0    # stop waiting for the buy level after this long
     max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
     max_positions: int = 2
@@ -747,11 +757,9 @@ STALE_SETTINGS = (
      "without the shadow switch, BOOST keeps trading through its losing stretches"),
     (("strategies", "boost", "shadow_min_avg_pct"), lambda v: isinstance(v, (int, float)) and v < 5,
      "a +5% bar (not 0%) cut the worst replayed drawdown from 78% to 50% (research/POSTMORTEM.md)"),
-    (("strategies", "boost", "entry_frac"), lambda v: isinstance(v, (int, float)) and v < 0.8,
-     "with realistic fills the 60% trigger loses ~5% a trade; the default is now 85% (research/POSTMORTEM.md, "
-     "'Mass tests')"),
     (("strategies", "boost", "max_frac"), lambda v: isinstance(v, (int, float)) and v <= 0.85,
-     "with the trigger at 85% the chase limit is now 95%"),
+     "the bot now watches coins first seen up to 97% and buys at buy_frac (85%); a lower max_frac skips the "
+     "coins that move fastest"),
 )
 
 

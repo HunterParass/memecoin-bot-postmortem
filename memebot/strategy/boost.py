@@ -40,7 +40,7 @@ HOLD_S = 6 * 3600.0
 # candle replay about 8 points a trade too rosy. On 15 forward-test stops replayed trade by trade, real
 # fills averaged -50%; filling at the stop said -37%, halfway to the low -52% (research/POSTMORTEM.md).
 STOP_FILL = 0.5
-FILL_MODEL = 2   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
+FILL_MODEL = 3   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
 GRAD_PRICE_SOL = PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
 SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
@@ -268,7 +268,7 @@ def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_
 def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: ShadowVariant,
                    candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
                    stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
-                   with_exit: bool = False) -> dict | None:
+                   with_exit: bool = False, default_entry_frac: float | None = None) -> dict | None:
     """One shadow trade under another rule set (#152). Returns {"ret": net %, or None when the variant
     wouldn't have bought, "reason": ...} (plus "exit_ts" with `with_exit`), or None while it is still
     open. Unset fields keep the current rules, which are passed in."""
@@ -293,9 +293,10 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
         if first60 is not None and (ts - first60) / 60 > v.max_climb_min + 1:  # +1: the candle is a minute long
             return {"ret": None, "reason": "filtered out"}
     entry_ts, entry_px = ts, price_sol
-    if v.entry_frac is not None and price_sol < v.entry_frac * GRAD_PRICE_SOL:
+    entry_frac = v.entry_frac if v.entry_frac is not None else default_entry_frac
+    if entry_frac is not None and price_sol < entry_frac * GRAD_PRICE_SOL:
         # enter later: at the open after the first candle that closes at this share of the graduation price
-        k = next((k for k, c in enumerate(candles[:-1]) if c[0] > ts and c[4] >= v.entry_frac * GRAD_PRICE_SOL
+        k = next((k for k, c in enumerate(candles[:-1]) if c[0] > ts and c[4] >= entry_frac * GRAD_PRICE_SOL
                   and (graduated_at is None or c[0] + 60 <= graduated_at)), None)
         if k is None:
             if graduated_at is not None or now >= ts + HOLD_S:
@@ -325,7 +326,7 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
     reasons = list(dict.fromkeys(leg[2] for leg in legs))
     out = {"ret": round(ret, 3), "reason": " / ".join(reasons)}
     if with_exit:
-        out["exit_ts"] = max(leg[0] for leg in legs)
+        out.update(exit_ts=max(leg[0] for leg in legs), entry_ts=entry_ts, entry_px=entry_px)
     return out
 
 
@@ -475,6 +476,14 @@ class ShadowTrade:
     variants: dict = field(default_factory=dict)  # rule-set name -> {"ret": %, or None for no trade, "reason"}
     fill_model: int = 0                 # the replay rules that scored it (FILL_MODEL)
     decision: str = ""                  # "bought", or why the bot didn't buy it (#154)
+    no_entry: bool = False              # the buy rule never bought it (e.g. it never reached buy_frac)
+    entry_ts: float | None = None       # when the buy rule bought (None: at the trigger)
+    entry_price: float | None = None
+
+    @property
+    def done(self) -> bool:
+        """Resolved: a result under the buy rule, or known that the rule never bought it."""
+        return self.ret_pct is not None or self.no_entry
     tick_ret_pct: float | None = None   # the same trade replayed on every trade's price (#136)
     tick_reason: str | None = None
     path_tries: int = 0
@@ -551,7 +560,7 @@ class ShadowBook:
         hours = self.cfg.shadow_window_hours if hours is None else hours
         rets = [t.ret_pct for t in self.trades if t.closed and t.exit_ts is not None
                 and now - t.exit_ts <= hours * 3600]
-        return ShadowStats(len(rets), sum(1 for t in self.trades if not t.closed),
+        return ShadowStats(len(rets), sum(1 for t in self.trades if not t.done),
                            statistics.mean(rets) if rets else None,
                            sum(r > 0 for r in rets) / len(rets) if rets else None)
 
@@ -600,15 +609,15 @@ class ShadowBook:
         if self.api is None or self.costs is None:
             return 0
         todo = [t for t in self.trades if now - t.ts >= 90 and (
-            not t.closed or (now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t)))]
-        todo.sort(key=lambda t: (t.closed, t.checks))  # open trades first: the switch depends on them
+            not t.done or (now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t)))]
+        todo.sort(key=lambda t: (t.done, t.checks))  # open trades first: the switch depends on them
         closed = 0
-        # at most 5 closed trades a pass (settling their variants), through the slow client
-        touched = [t for t in todo if not t.closed][:max_checks]
-        touched += [t for t in todo if t.closed][:min(5, max_checks - len(touched))]
+        # at most 5 resolved trades a pass (settling their variants), through the slow client
+        touched = [t for t in todo if not t.done][:max_checks]
+        touched += [t for t in todo if t.done][:min(5, max_checks - len(touched))]
         for t in touched:
             t.checks += 1
-            api = self.record_api if t.closed else self.api  # settling variants of a closed trade can wait
+            api = self.record_api if t.done else self.api  # settling variants of a resolved trade can wait
             try:
                 g = self._grad.get(t.mint, t.graduated_at)
                 if g is None:
@@ -622,23 +631,31 @@ class ShadowBook:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
             self.last_resolved_at = now
-            if not t.closed or t.fill_model < FILL_MODEL:
-                was_closed = t.closed
-                res = simulate(t.ts, t.price_sol, candles, g, now, self.costs, self.stop_pct, self.exit_after_s,
-                               curve_time_stop_s=self.curve_time_stop_s)
-                if res is not None:
-                    if was_closed:
+            if not t.done or t.fill_model < FILL_MODEL:
+                was_done = t.done
+                # the buy rule: at the trigger, or once the price reached buy_frac
+                r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, now,
+                                   self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
+                                   with_exit=True, default_entry_frac=self.cfg.buy_frac)
+                if r is not None:
+                    if was_done:
                         t.variants = {}  # scored under older rules: settle them again too
-                    t.exit_ts, t.ret_pct, t.reason = res
                     t.graduated_at = g
                     t.fill_model = FILL_MODEL
-                    closed += not was_closed
+                    if r["ret"] is None:
+                        t.no_entry, t.reason, t.ret_pct, t.exit_ts = True, r["reason"], None, None
+                    else:
+                        t.no_entry = False
+                        t.exit_ts, t.ret_pct, t.reason = r["exit_ts"], r["ret"], r["reason"]
+                        t.entry_ts, t.entry_price = r["entry_ts"], r["entry_px"]
+                        closed += not was_done
             for name in self._pending_variants(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
-                                   g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s)
+                                   g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
+                                   default_entry_frac=self.cfg.buy_frac)
                 if r is not None:
                     t.variants[name] = r
-            if t.closed and not self._pending_variants(t):
+            if t.done and not self._pending_variants(t):
                 self.save_candles(t, candles, g)
         self._persist(touched)
         self.save(now)
@@ -739,7 +756,7 @@ class ShadowBook:
             try:
                 if t.graduated_at is None:  # trades closed by older versions didn't keep it
                     t.graduated_at = self._grad.get(t.mint) or await api.graduated_at(t.mint)
-                rows, covered = await api.trades_between(t.mint, t.ts - 120, until, PATH_PAGES)
+                rows, covered = await api.trades_between(t.mint, (t.entry_ts or t.ts) - 120, until, PATH_PAGES)
             except Exception as exc:
                 log.debug("price path of %s: %s", t.symbol, exc)
                 self._retry_at[f"path:{t.mint}"] = now + RETRY_AFTER_S
@@ -750,8 +767,8 @@ class ShadowBook:
                 self._persist([t])
                 continue
             ticks = [(r[0], r[5]) for r in rows if r[5] and r[5] > 0]
-            res = simulate_ticks(t.ts, ticks, t.graduated_at, until, self.costs, self.stop_pct, self.exit_after_s,
-                                 self.curve_time_stop_s)
+            res = simulate_ticks(t.entry_ts or t.ts, ticks, t.graduated_at, until, self.costs, self.stop_pct,
+                                 self.exit_after_s, self.curve_time_stop_s)
             if res is not None:
                 _, t.tick_ret_pct, t.tick_reason = res
                 t.tick_ret_pct = round(t.tick_ret_pct, 3)
@@ -818,7 +835,7 @@ class ShadowBook:
         feats = sorted({k for t in trades for k in t.features})
         names = list(dict.fromkeys(n for t in trades for n in t.variants))
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
-                "minutes_to_graduation", "tick_ret_pct", "tick_reason"]
+                "minutes_to_graduation", "tick_ret_pct", "tick_reason", "bought_by_rule", "minutes_to_buy", "decision"]
 
         def var(t: ShadowTrade, n: str):
             r = t.variants.get(n)
@@ -832,7 +849,8 @@ class ShadowBook:
                             round(t.frac, 3), t.traded, t.closed, None if t.ret_pct is None else round(t.ret_pct, 2),
                             t.reason, t.graduated_at is not None,
                             None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2),
-                            t.tick_ret_pct, t.tick_reason]
+                            t.tick_ret_pct, t.tick_reason, not t.no_entry if t.done else None,
+                            None if t.entry_ts is None else round((t.entry_ts - t.ts) / 60, 2), t.decision]
                            + [t.features.get(k) for k in feats] + [var(t, n) for n in names])
         return len(trades)
 
@@ -887,17 +905,17 @@ class ShadowBook:
         counting 0 for it, so it compares total profit. The noise band is two standard errors of that
         paired difference; a variant only "leads" or "trails" outside it, on `min_triggers`+ triggers."""
         names = list(self.cfg.shadow_variants)
-        rows = [t for t in self.trades if t.closed and now - t.ts <= days * 86400
+        rows = [t for t in self.trades if t.done and now - t.ts <= days * 86400
                 and all(n in t.variants for n in names)]
-        if not names or not rows:
+        base = [t.ret_pct for t in rows if t.ret_pct is not None]
+        if not names or not rows or not base:
             return []
-        base = [t.ret_pct for t in rows]
         out = [f"  rule variants on the same {len(rows)} shadow triggers (last {days:.0f} days); the current "
-               f"rules averaged {statistics.mean(base):+.1f}% a trade:"]
+               f"rules bought {len(base)} and averaged {statistics.mean(base):+.1f}% a trade:"]
         width = max(len(n) for n in names)
         for n in names:
             taken = [t.variants[n]["ret"] for t in rows if t.variants[n]["ret"] is not None]
-            diffs = [(t.variants[n]["ret"] or 0.0) - t.ret_pct for t in rows]
+            diffs = [(t.variants[n]["ret"] or 0.0) - (t.ret_pct or 0.0) for t in rows]
             d = statistics.mean(diffs)
             noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5 if len(diffs) > 1 else float("inf")
             line = f"    {n:<{width}}  {len(taken):3d} trades"
