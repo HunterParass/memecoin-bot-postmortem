@@ -766,6 +766,14 @@ def cmd_report(args: argparse.Namespace) -> int:
         slip = book.slippage_line(now)
         if slip:
             console.print(slip)
+    from .analysis.grad_baseline import baseline_line
+
+    try:
+        base = baseline_line(store, _time.time())
+    except Exception:  # an older journal without the migration_curves table
+        base = None
+    if base:
+        console.print(base)
         for line in book.decision_lines(now):
             console.print(line)
         for line in book.variant_lines(now):

@@ -1001,6 +1001,15 @@ class ShadowBook:
         for extra in (self.ticks_vs_candles(now), self.slippage_line(now)):
             if extra:
                 lines.append(extra)
+        if self.store is not None:
+            try:
+                from ..analysis.grad_baseline import baseline_line
+
+                base = baseline_line(self.store, now)
+                if base:
+                    lines.append(base)
+            except Exception:  # no migration_curves table in this journal
+                pass
         ready, why = self.readiness(now)
         lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({why})")
         return "\n".join(lines)

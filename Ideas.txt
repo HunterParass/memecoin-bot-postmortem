@@ -1128,11 +1128,16 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Other strategies (all off today) --
 
-160. Shadow books for every strategy   [NEW]
+160. Shadow books for every strategy   [PARTLY DONE]
     Record what migration, momentum and swing *would* do, resolved the same way
     as BOOST. If the market changes and one of them starts working, the bot
     notices, instead of us having to re-run a study.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD LATER
+    DONE for migration: the bot already records 2 hours of candles after every
+    graduation; the daily report, weekly research email and `memebot report`
+    now score "buy 10 min after graduation, -25% stop, sell at 2 h" on the last
+    7 days and say CHANGED if it averages above +3% on 100+ trades.
+    Momentum and swing are still not tracked (no recorder for them yet).
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: MIGRATION DONE
 
 161. Migration strategy with the BOOST switch   [NEW]
     If #160 ever shows migration trades averaging above +5% for a day, let it

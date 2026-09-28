@@ -206,7 +206,8 @@ class Engine:
         self._stuck_warned_at = -1e18
         self._health_started: float | None = None
         self._swing_tried: set[tuple[str, int]] = set()  # (mint, day): one entry attempt per signal
-        self.migration_curves = MigrationCurveRecorder(store) if cfg.crowd.record_migration_curves else None
+        self.migration_curves = (MigrationCurveRecorder(store, minutes=cfg.crowd.migration_curve_minutes)
+                                 if cfg.crowd.record_migration_curves else None)
         self._tape_polled: dict[str, float] = {}
         nc = cfg.narrative
         self.narratives = NarrativeRadar(window_s=nc.window_minutes * 60, min_launches=nc.min_launches,
@@ -1844,6 +1845,12 @@ class Engine:
             lines.append(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
             ready, rwhy = self.shadow.readiness(now)
             lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({rwhy})")
+        if self.migration_curves is not None:
+            from .analysis.grad_baseline import baseline_line
+
+            base = baseline_line(self.store, self.clock.now())
+            if base:
+                lines.append(base)
         from .utils.version import update_line
 
         if update_line(self.updates_behind):

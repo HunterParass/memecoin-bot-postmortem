@@ -561,8 +561,10 @@ class CrowdConfig(BaseModel):
     min_score_to_poll: float = 45.0  # only candidates that could plausibly become trades
     max_polls_per_cycle: int = 6
     flow_window_minutes: float = 30.0  # flow stats for graduated tokens use this recent window
-    # Save every graduation's price for its first 20 minutes (`memebot migration-curve`)
+    # Save every graduation's price each minute (`memebot migration-curve`, the after-graduation baseline)
     record_migration_curves: bool = True
+    # minutes after each graduation to record; 120 feeds the after-graduation baseline (Ideas #160)
+    migration_curve_minutes: int = 120
 
 
 class NarrativeConfig(BaseModel):

@@ -1394,3 +1394,24 @@ async def test_the_weekly_research_summary_comes_every_7_days():
     assert kind == "weekly" and text.startswith("BOOST research, week to") and "this week:" in text
     assert "Ready for real money" in text and "Graduation model" in text or "graduation model" in text.lower()
     assert not await eng._maybe_weekly(now + 8 * 86400)
+
+
+def test_after_graduation_baseline_flags_a_market_that_starts_to_pay():
+    from memebot.analysis.grad_baseline import baseline_line, baseline_trades
+    from memebot.analysis.migration_curve import MigrationCurveRecorder
+
+    store = Store(":memory:")
+    MigrationCurveRecorder(store)
+    rows = []
+    for i in range(120):
+        up = i % 4 != 0
+        for m in range(0, 121):
+            price = 1.0 if m <= 10 else (1.3 if up else (0.7 if m >= 30 else 1.0))
+            rows.append((f"G{i}", NOW - 86400 + i * 60, m, NOW, price, 1.0))
+    store.conn.executemany("INSERT INTO migration_curves VALUES (?,?,?,?,?,?)", rows)
+    trades = baseline_trades(store, NOW - 7 * 86400)
+    assert len(trades) == 120
+    rets = sorted({round(r, 1) for _, r in trades})
+    assert rets[0] < -30 and rets[-1] > 15            # a stop at the first minute below -25%, winners held 2 h
+    line = baseline_line(store, NOW)
+    assert "120 graduations" in line and "CHANGED" in line
