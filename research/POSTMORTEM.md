@@ -322,6 +322,12 @@ buying at 0–180 minutes after graduation, on dips of 40–80% from the high, o
 stop / take-profit / trailing / time-limit combination. **Not one rule is positive in any period**; the
 best lose 7–8% a trade (fees on a quiet coin). Trading after graduation is closed.
 
+**Riding the curve, 225 rules** (the forward coins, every new launch, split into two halves by launch
+time): buying at 10–50% of the graduation price and selling at +30% to +200%, at −20% / −40% stops or
+none, or after 10–120 minutes. **0 of 225 are positive in both halves**; most lose 12–30% a trade. Profit
+targets on the curve cut off the few coins that go on to graduate; the least-bad rules hold into
+graduation, which is the BOOST trade again.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

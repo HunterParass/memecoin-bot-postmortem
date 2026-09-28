@@ -1211,8 +1211,10 @@ and graduation price curves (`memebot migration-curve`).
     research/migration_sweep.py (918 post-graduation rules). BOOST: nothing
     clearly profitable; best region "enter 80-85%, no stop, sell ~300 s" is
     about +1% / +6% / +11% (noise), now forward-tested as shadow variants.
-    After graduation: 0 of 918 rules positive in any period. Candle features
-    don't pick the 13% of late entries that never graduate.
+    After graduation: 0 of 918 rules positive in any period. Riding the curve
+    (buy at 10-50%, sell at a profit target): 0 of 225 positive in both halves
+    of the forward coins. Candle features don't pick the 13% of late entries
+    that never graduate.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: DONE
 
 174. BOOST sale priced inside its minute   [BUILT]
