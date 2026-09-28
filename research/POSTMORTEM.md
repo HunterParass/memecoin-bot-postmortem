@@ -337,6 +337,11 @@ as the average. Only four days are covered, too few for a day-by-day resample to
 doing worse than 85% (fewer coins, and the ones that still get there late sell off harder) is a hint
 that 85% is not just the luckiest point on the grid, but it is one sample.
 
+The coin-age filter flips between samples: on the forward coins "2+ min old" lifted the 85% rule from
++9.3% to +19.3%, but on our own 174 triggers (`memebot backtest-boost --min age_min=2`) it made it worse,
+−12.5% on 31 trades vs −0.2% on 37, beyond the noise. It stays a shadow variant, not a rule. Buying at
+80% on our triggers: +6.4% on 44 vs −0.2% (within the noise); on the forward coins 80% trailed 85%.
+
 **After graduation, 918 rules** (`research/migration_sweep.py`, 2,286 graduations, three date periods):
 buying at 0–180 minutes after graduation, on dips of 40–80% from the high, or on pumps, with every
 stop / take-profit / trailing / time-limit combination. **Not one rule is positive in any period**; the

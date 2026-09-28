@@ -424,11 +424,12 @@ def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: Sha
         for t in todo:
             d = saved[t.mint]
             r = replay_variant(t.ts, t.price_sol, t.frac, t.features, v, [tuple(c) for c in d["candles"]], d.get("g"),
-                               inf, costs, stop_pct, exit_after_s, curve_time_stop_s, with_exit=True)
+                               inf, costs, stop_pct, exit_after_s, curve_time_stop_s, with_exit=True,
+                               default_entry_frac=base_entry_frac)   # rules without their own level buy there too
             rows.append((t.ts, r and r.get("exit_ts"), r and r["ret"]))
         return rows
 
-    base, mine = run(ShadowVariant(entry_frac=base_entry_frac)), run(rules)
+    base, mine = run(ShadowVariant()), run(rules)
     day = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%b %d")  # noqa: E731
     out = [f"BOOST backtest on our own shadow data: {len(todo)} triggers, {day(todo[0].ts)} to {day(todo[-1].ts)}",
            f"  {'':22}{'trades':>7}{'avg':>8}{'win':>6}{'sum':>9}   with the switch (+{bar_pct:g}%, "

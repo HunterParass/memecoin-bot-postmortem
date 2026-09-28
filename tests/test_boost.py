@@ -1022,6 +1022,11 @@ async def test_settled_trades_keep_their_candles_and_backtest_boost_compares_rul
                                     30.0, 180.0, 1800.0, window_h=24, min_trades=5, bar_pct=5.0))
     assert "30 triggers" in text and "current rules" in text and "stop -40%" in text
     assert "worse, beyond the noise" in text       # -40% lets the dips fall to the curve time stop at -70%
+    # a rule without its own entry level buys where the current rules do (85%), not at the trigger
+    same = backtest_lines(book.trades, saved, ShadowVariant(stop_pct=40), "stop -40%", book.costs, 30.0, 180.0,
+                          1800.0, base_entry_frac=0.85)
+    counts = [line.split()[2] for line in same if line.strip().startswith(("current", "stop"))]
+    assert counts == ["0", "0"]   # none closed a minute at 85% before graduating (it bought all 30 at 62% before)
     # the same from the command line, with a variant from the config
     assert main(["backtest-boost", "--db", str(db), "--variant", "stop -30%", "--min-trades", "5"]) == 0
     out = capsys.readouterr().out

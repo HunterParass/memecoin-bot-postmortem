@@ -631,7 +631,14 @@ and graduation price curves (`memebot migration-curve`).
     Build the curve-buy and pool-sell instructions ourselves instead of going
     through PumpPortal and Jupiter: ~1 point a trade. A wrong instruction means a
     failed or bad trade, so test with simulateTransaction first.
-    IMPORTANCE 6 | RISK MED | COST free | EFFORT L | MY CALL: BUILD LATER (ONLY FOR LIVE)
+    Sept 28: the cost model charges 0.5% on the curve buy (PumpPortal) and 0.5% on
+    the pool sell (Jupiter, new tokens), so ~1.0 of the ~8.2-point round trip at
+    0.07 SOL. Deferred to the go-live decision: it changes nothing in paper, and
+    pump.fun has changed its instruction accounts several times, so it must be
+    built and simulated against the program as it is on the day we go live. Every
+    live transaction is already simulated before sending (#133), which makes it
+    safer to try then.
+    IMPORTANCE 6 | RISK MED | COST free | EFFORT L | MY CALL: BUILD RIGHT BEFORE GOING LIVE
 
 87. Faster stop-loss sells on the curve   [NEW]
     In the first paper run a coin gapped from -30% to -50% between price checks.
