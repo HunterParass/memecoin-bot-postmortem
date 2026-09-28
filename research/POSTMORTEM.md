@@ -317,6 +317,10 @@ graduation (the sell window was capped at 270 s and now runs past it; fallback a
 sized as if the stop were 30% away, so they stay ~5% of equity. The shadow variants are re-centred on
 these rules. It is still a paper strategy: better than the old rules, not proven profitable.
 
+**Forward check with the full forward sample (8,121 new coins, Sept 25–28, realistic fills):** the old
+rules −4.8% a trade (98 trades), the new rules **+8.6% ± 26.9** (43 trades). Same direction as the
+history, still far too few trades to call it an edge.
+
 **After graduation, 918 rules** (`research/migration_sweep.py`, 2,286 graduations, three date periods):
 buying at 0–180 minutes after graduation, on dips of 40–80% from the high, or on pumps, with every
 stop / take-profit / trailing / time-limit combination. **Not one rule is positive in any period**; the
