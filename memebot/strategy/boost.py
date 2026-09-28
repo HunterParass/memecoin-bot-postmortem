@@ -325,6 +325,55 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
     return out
 
 
+def feature_report(trades: list[ShadowTrade], min_trades: int = 60) -> list[str]:
+    """Which recorded trigger features separate good shadow trades from bad (Ideas #80/#81/#107/#108/#172)?
+
+    For each numeric or yes/no feature: the low and high thirds (or yes vs no), in the earlier and the later
+    half of the closed trades. A feature is only called consistent when high-minus-low has the same sign in
+    both halves and is more than two standard errors from zero in each. With dozens of features, expect
+    one or two false "consistent" calls by luck; a real one keeps holding as the data grows."""
+    rows = sorted((t for t in trades if t.closed and t.ret_pct is not None), key=lambda t: t.ts)
+    if len(rows) < min_trades:
+        return [f"{len(rows)} closed shadow trades; the feature report needs {min_trades}+."]
+    half = len(rows) // 2
+    parts = (rows[:half], rows[half:])
+    keys = sorted({k for t in rows for k, v in t.features.items()
+                   if isinstance(v, (int, float, bool)) and k not in ("hour", "tape_tries")})
+    results = []
+    for key in keys:
+        vals = [t.features.get(key) for t in rows if isinstance(t.features.get(key), (int, float, bool))]
+        if len(vals) < min_trades:
+            continue
+        if all(isinstance(v, bool) for v in vals):
+            lo_sel, hi_sel, label = (lambda v: v is False), (lambda v: v is True), "yes vs no"
+        else:
+            s = sorted(float(v) for v in vals)
+            a, b = s[len(s) // 3], s[2 * len(s) // 3]
+            if a == b:
+                continue
+            lo_sel, hi_sel, label = (lambda v, a=a: v < a), (lambda v, b=b: v >= b), f"<{a:.3g} vs >={b:.3g}"
+        diffs = []
+        for part in parts:
+            lo = [t.ret_pct for t in part if isinstance(t.features.get(key), (int, float, bool)) and lo_sel(t.features[key])]
+            hi = [t.ret_pct for t in part if isinstance(t.features.get(key), (int, float, bool)) and hi_sel(t.features[key])]
+            if len(lo) < 5 or len(hi) < 5:
+                break
+            se = (statistics.variance(lo) / len(lo) + statistics.variance(hi) / len(hi)) ** 0.5
+            diffs.append((statistics.mean(hi) - statistics.mean(lo), se, len(lo), len(hi)))
+        if len(diffs) < 2:
+            continue
+        consistent = (diffs[0][0] > 0) == (diffs[1][0] > 0) and all(abs(d) > 2 * se for d, se, _, _ in diffs)
+        results.append((consistent, min(abs(d) / se for d, se, _, _ in diffs if se), key, label, diffs))
+    results.sort(key=lambda r: (not r[0], -r[1]))
+    out = [f"Trigger features on {len(rows)} closed shadow trades (high minus low, earlier half | later half):"]
+    for consistent, _, key, label, diffs in results:
+        cells = " | ".join(f"{d:+.1f} pts ±{2 * se:.1f} ({nl}/{nh})" for d, se, nl, nh in diffs)
+        out.append(f"  {'CONSISTENT ' if consistent else '           '}{key:28} {label:22} {cells}")
+    if not any(r[0] for r in results):
+        out.append("  Nothing consistent yet: no feature separates good triggers from bad in both halves.")
+    return out
+
+
 def switch_on(rows: list[tuple[float, float | None, float | None]], window_s: float, min_trades: int,
               bar_pct: float) -> list[bool]:
     """For (trigger time, exit time, return %) rows sorted by trigger time: would the shadow switch have

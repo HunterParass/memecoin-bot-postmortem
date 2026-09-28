@@ -1197,6 +1197,21 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if ok_all else 1
 
 
+def cmd_feature_report(args: argparse.Namespace) -> int:
+    """Which recorded trigger features separate good BOOST shadow trades from bad (Ideas #172)?"""
+    from .portfolio.store import Store
+    from .strategy.boost import ShadowBook, feature_report
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    for line in feature_report(ShadowBook(cfg.strategies.boost, Store(path)).all_trades(), args.min):
+        console.print(line, highlight=False)
+    return 0
+
+
 def cmd_export_shadow(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
     from .strategy.boost import ShadowBook
@@ -1388,6 +1403,11 @@ def main(argv: list[str] | None = None) -> int:
     bb.add_argument("--fetch", action="store_true", help="download candles the journal doesn't have yet")
     bb.add_argument("--db", help="journal path (default: storage.db_path)")
     bb.set_defaults(fn=cmd_backtest_boost)
+    fr = sub.add_parser("feature-report", help="which trigger features (holders, curve trades, creator, ...) "
+                                               "separate good BOOST shadow trades from bad")
+    fr.add_argument("--db", help="journal path (default: storage.db_path)")
+    fr.add_argument("--min", type=int, default=60, help="closed shadow trades needed")
+    fr.set_defaults(fn=cmd_feature_report)
     nj = sub.add_parser("new-journal", help="start a fresh paper journal and keep the old one")
     nj.add_argument("--name", help="a word to put in the old journal's file name, e.g. before-fix")
     nj.set_defaults(fn=cmd_new_journal)
