@@ -996,10 +996,13 @@ and graduation price curves (`memebot migration-curve`).
     and week by week. --fetch downloads candles for older trades.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILT
 
-139. Weekly research email   [NEW]
+139. Weekly research email   [BUILT]
     Once a week: the BOOST breakdown for the week, what changed vs the week
     before, and which shadow variant (#152) is ahead.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    BUILT Sept 28: every 7 days (notify.weekly_research) an extra email: this week vs last (triggers
+    watched, bought by the rule, never reached the buy level, avg, win rate), the variant table, the trigger
+    features holding in both halves, the graduation model's AUC and verdict, the fill checks, readiness.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
 140. Market pace log   [NEW]
     Store pump.fun's launches and graduations per hour (from the free stream) so

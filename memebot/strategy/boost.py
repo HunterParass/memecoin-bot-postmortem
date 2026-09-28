@@ -969,6 +969,42 @@ class ShadowBook:
             line += " (holders need a private RPC: HELIUS_API_KEY in .env)"
         return line
 
+    def weekly_research(self, now: float) -> str:
+        """The week's research in one message (Ideas #139): this week vs last, the rule variants, the trigger
+        features that hold up, the graduation model, and the fill checks."""
+        day = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%b %d")  # noqa: E731
+        lines = [f"BOOST research, week to {day(now)}"]
+        trades = self.all_trades()
+        for label, lo, hi in (("this week", now - 7 * 86400, now), ("last week", now - 14 * 86400, now - 7 * 86400)):
+            week = [t for t in trades if lo <= t.ts < hi]
+            rets = [t.ret_pct for t in week if t.ret_pct is not None]
+            never = sum(t.no_entry for t in week)
+            line = f"{label}: {len(week)} triggers watched, {len(rets)} bought by the rule"
+            if never:
+                line += f", {never} never reached the buy level"
+            if rets:
+                line += f"; avg {statistics.mean(rets):+.1f}%, win rate {sum(r > 0 for r in rets) / len(rets):.0%}"
+            lines.append(line)
+        lines += self.variant_lines(now)
+        feats = feature_report(trades)
+        flagged = [x for x in feats[1:] if x.strip().split(" ")[0] in ("CONSISTENT", "graduation", "return")]
+        lines.append("Trigger features that hold in both halves of our data: "
+                     + (f"{len(flagged)}" if flagged else "none yet"))
+        lines += flagged[:6]
+        try:
+            from ..analysis.grad_model import graduation_model_report
+
+            model = graduation_model_report(trades)
+            lines += [model[0]] + [x for x in model[1:] if "AUC" in x or "Verdict" in x]
+        except Exception as exc:  # the model is optional (scikit-learn)
+            lines.append(f"Graduation model: not available ({exc})")
+        for extra in (self.ticks_vs_candles(now), self.slippage_line(now)):
+            if extra:
+                lines.append(extra)
+        ready, why = self.readiness(now)
+        lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({why})")
+        return "\n".join(lines)
+
     def summary_line(self, now: float) -> str:
         s = self.stats(now)
         day = self.stats(now, 24.0)

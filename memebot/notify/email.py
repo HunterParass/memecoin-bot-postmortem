@@ -110,8 +110,8 @@ class EmailNotifier(Notifier):
     async def send(self, kind: str, text: str) -> None:
         now = self.clock()
         stamp = datetime.fromtimestamp(now, tz=timezone.utc).strftime("%H:%M UTC")
-        if kind == "daily" or kind in self.cfg.email_instant:
-            if kind != "daily" and self._over_hourly_cap(now):
+        if kind in ("daily", "weekly") or kind in self.cfg.email_instant:
+            if kind not in ("daily", "weekly") and self._over_hourly_cap(now):
                 self.digest.append(f"{stamp}  {text}")  # alert storm: fold the rest into the digest
                 return
             self.queue.append(Mail(_subject(kind, text), text))

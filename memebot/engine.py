@@ -1115,6 +1115,25 @@ class Engine:
             self.shadow.set_decision(st, decision)
         return bought
 
+    async def _maybe_weekly(self, now: float) -> bool:
+        """The weekly research summary (Ideas #139), once 7 days have passed since the last one."""
+        if self.shadow is None or not self.cfg.notify.weekly_research:
+            return False
+        last = self.store.kv_get("weekly_research_at")
+        if last is not None and now - float(last) < 7 * 86400 - 3600:
+            return False
+        if last is None:  # first run: start the clock, the first summary comes a week later
+            self.store.kv_set("weekly_research_at", now)
+            return False
+        try:
+            text = await asyncio.to_thread(self.shadow.weekly_research, now)
+        except Exception as exc:
+            log.warning("weekly research summary failed: %s", exc)
+            return False
+        self.store.kv_set("weekly_research_at", now)
+        await self.notifier.send("weekly", text)
+        return True
+
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
         rules sell at once when it says the buyback is finished or isn't coming."""
@@ -1630,6 +1649,7 @@ class Engine:
             if self.check_updates:
                 await self._check_updates()
             await self.notifier.send("daily", self.daily_report(self._summary_day))
+            await self._maybe_weekly(now)
             self.outages_today, self.offline_s_today = 0, 0.0
             if self.narratives is not None:
                 self.narratives.reset_day()

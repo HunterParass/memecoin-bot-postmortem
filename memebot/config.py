@@ -521,6 +521,7 @@ class PaperConfig(BaseModel):
 
 
 class NotifyConfig(BaseModel):
+    weekly_research: bool = True       # a weekly research summary next to the daily one (Ideas #139)
     telegram_enabled: bool = False
     # Accept commands (/status, /pause, /sellall ...) from your Telegram chat. Only the chat id
     # in TELEGRAM_CHAT_ID is obeyed; messages from anyone else are ignored.

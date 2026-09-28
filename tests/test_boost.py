@@ -1375,3 +1375,22 @@ async def test_buys_record_where_they_were_decided_and_filled():
     st.entry_price = 0.62 * PUMP_GRADUATION_MCAP_SOL / 1e9
     line = eng.shadow.slippage_line(NOW)
     assert "1 BOOST buys: decided at" in line and "the shadow replay bought the same coins at 62.0%" in line
+
+
+async def test_the_weekly_research_summary_comes_every_7_days():
+    eng = boost_engine([10.0] * 20)
+    sent = []
+
+    class N:
+        async def send(self, kind, text):
+            sent.append((kind, text))
+
+    eng.notifier = N()
+    now = eng.clock.now()
+    assert not await eng._maybe_weekly(now)                        # first call starts the clock
+    assert not await eng._maybe_weekly(now + 3 * 86400)
+    assert await eng._maybe_weekly(now + 7 * 86400)
+    kind, text = sent[-1]
+    assert kind == "weekly" and text.startswith("BOOST research, week to") and "this week:" in text
+    assert "Ready for real money" in text and "Graduation model" in text or "graduation model" in text.lower()
+    assert not await eng._maybe_weekly(now + 8 * 86400)
