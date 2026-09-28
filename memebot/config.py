@@ -531,6 +531,10 @@ class NotifyConfig(BaseModel):
     # Accept commands (/status, /pause, /sellall ...) from your Telegram chat. Only the chat id
     # in TELEGRAM_CHAT_ID is obeyed; messages from anyone else are ignored.
     telegram_commands: bool = True
+    # /update from your Telegram chat: download the newest version of the bot (a fast-forward `git pull`)
+    # and restart it on the new code. For a home PC you can't reach during the week. Needs `memebot
+    # supervise` (it starts the bot again). Off by default; /restart works either way.
+    telegram_allow_update: bool = False
     notify_on: list[str] = Field(
         default_factory=lambda: ["buy", "sell", "halt", "error", "daily", "status", "review"])
     # Email reports (set EMAIL_ADDRESS and EMAIL_APP_PASSWORD in .env; test with `memebot test-email`)

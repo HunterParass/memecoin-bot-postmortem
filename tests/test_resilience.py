@@ -145,3 +145,48 @@ def test_supervisor_restarts_a_frozen_bot(tmp_path):
     assert sup.run() == 0
     assert sup.restarts == 1 and sup.reasons[1] == "it stopped responding"
     assert time.time() - t0 < 30
+
+
+def test_supervisor_restarts_straight_away_when_asked(tmp_path):
+    sup = ScriptSupervisor(["import sys; sys.exit(4)", "import sys; sys.exit(0)"], tmp_path)
+    assert sup.run() == 0
+    assert sup.reasons == [None, "a restart was asked for"] and sup.restarts == 0   # not counted as a crash
+
+
+def test_restart_request_file_stops_a_supervised_bot_with_the_restart_code(tmp_path):
+    from memebot.supervisor import EXIT_RESTART, RESTART_REQUEST
+
+    eng, _, _ = make_engine()
+    eng._check_restart_request()                                   # not supervised, no file: nothing
+    assert eng.exit_code == 0
+    eng.heartbeat_file = str(tmp_path / "heartbeat")
+    eng._check_restart_request()
+    assert eng.exit_code == 0 and not eng._stop.is_set()
+    (tmp_path / RESTART_REQUEST).write_text("pulled a new version")
+    eng._check_restart_request()
+    assert eng.exit_code == EXIT_RESTART and eng._stop.is_set() and not (tmp_path / RESTART_REQUEST).exists()
+
+
+async def test_telegram_update_lists_then_installs_only_when_allowed(monkeypatch, tmp_path):
+    from memebot.notify.telegram_bot import TelegramCommander
+    from memebot.supervisor import EXIT_RESTART
+    from memebot.utils import version
+
+    eng, _, _ = make_engine()
+    tg = TelegramCommander("TOKEN", "42", eng)
+    pulls = []
+    monkeypatch.setattr(version, "pending_commits", lambda limit=8: ["abc123 Faster exits", "def456 New report"])
+    monkeypatch.setattr(version, "pull_update",
+                        lambda: pulls.append(1) or version.PullResult(True, "updated 111 -> 222", "111", "222"))
+    listing = await tg.handle("/update")
+    assert "2 new version(s)" in listing and "Faster exits" in listing and "/update yes" in listing
+    assert "is off" in await tg.handle("/update yes") and not pulls          # off by default
+    eng.cfg.notify.telegram_allow_update = True
+    assert "not running under" in await tg.handle("/update yes") and not pulls   # no supervisor to restart it
+    eng.heartbeat_file = str(tmp_path / "heartbeat")
+    reply = await tg.handle("/update yes")
+    assert "updated 111 -> 222" in reply and pulls == [1] and eng.exit_code == EXIT_RESTART
+    monkeypatch.setattr(version, "pending_commits", lambda limit=8: [])
+    assert "up to date" in await tg.handle("/update")
+    assert "/restart yes" in await tg.handle("/restart")
+    await tg.close()

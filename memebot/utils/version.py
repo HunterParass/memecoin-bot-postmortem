@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,4 +29,61 @@ def commits_behind(timeout_s: float = 15.0) -> int | None:
 def update_line(behind: int | None) -> str | None:
     if not behind:
         return None
-    return f"{behind} update(s) available: stop the bot, run `git pull`, then start it again."
+    return (f"{behind} update(s) available: send /update on Telegram, or run `git pull` and then "
+            f"`memebot restart`.")
+
+
+def _git(*args: str, timeout_s: float = 60.0) -> str:
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    out = subprocess.run(["git", *args], cwd=REPO, env=env, timeout=timeout_s, capture_output=True, text=True)
+    if out.returncode != 0:
+        raise RuntimeError((out.stderr or out.stdout).strip().splitlines()[-1] if (out.stderr or out.stdout).strip()
+                           else f"git {args[0]} failed")
+    return out.stdout.strip()
+
+
+def pending_commits(limit: int = 8) -> list[str]:
+    """Subjects of the commits `git pull` would bring in (after a fetch), newest first."""
+    _git("fetch", "--quiet")
+    out = _git("log", "--format=%h %s", f"-{limit}", "HEAD..@{u}")
+    return [x for x in out.splitlines() if x.strip()]
+
+
+@dataclass
+class PullResult:
+    ok: bool
+    message: str
+    old: str = ""
+    new: str = ""
+    deps_changed: bool = False
+
+
+def pull_update() -> PullResult:
+    """`git pull --ff-only`: only ever moves forward to the remote branch. Local edits to tracked files, or a
+    branch that has diverged, are left alone and reported instead (nothing is merged or thrown away)."""
+    if not (REPO / ".git").exists():
+        return PullResult(False, "this copy of the bot isn't a git checkout, so it can't update itself")
+    try:
+        if _git("status", "--porcelain", "--untracked-files=no"):
+            return PullResult(False, "files of the bot were edited on this PC; update by hand (git status shows them)")
+        old = _git("rev-parse", "--short", "HEAD")
+        _git("pull", "--ff-only", "--quiet", timeout_s=120.0)
+        new = _git("rev-parse", "--short", "HEAD")
+        deps = old != new and "pyproject.toml" in _git("diff", "--name-only", old, new).splitlines()
+    except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
+        return PullResult(False, f"git pull failed: {exc}")
+    if old == new:
+        return PullResult(True, "already up to date", old, new)
+    return PullResult(True, f"updated {old} -> {new}", old, new, deps)
+
+
+def install_deps(timeout_s: float = 600.0) -> str | None:
+    """Re-install the package after pyproject.toml changed (new libraries). Returns an error, or None."""
+    import sys
+
+    try:
+        out = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-e", "."], cwd=REPO,
+                             timeout=timeout_s, capture_output=True, text=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return str(exc)
+    return None if out.returncode == 0 else (out.stderr.strip().splitlines() or ["pip failed"])[-1]

@@ -14,6 +14,9 @@ Commands:
   /killswitch          engage the kill switch (reset later with `memebot reset-kill-switch`)
   /vault               profit vault balance
   /review              run the Claude trade review now
+  /update [yes]        list new versions of the bot; with "yes", install them and restart
+                       (needs notify.telegram_allow_update and `memebot supervise`)
+  /restart yes         restart the bot (needs `memebot supervise`)
   /help
 """
 
@@ -37,7 +40,8 @@ HELP = (
     "/status - equity & state\n/positions - open positions\n/report - performance\n"
     "/pause - stop new entries\n/resume - allow new entries\n/sell <symbol|mint> - sell one\n"
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
-    "/review - run the Claude review now"
+    "/review - run the Claude review now\n/update - new versions of the bot (/update yes installs them)\n"
+    "/restart yes - restart the bot"
 )
 
 
@@ -152,4 +156,44 @@ class TelegramCommander:
                 return "Claude review isn't configured (set ANTHROPIC_API_KEY and review.enabled)."
             e._spawn(e.review_hook())
             return "Review started; the report will arrive here when it's done."
+        if cmd == "/restart":
+            if not e.heartbeat_file:
+                return "I'm not running under `memebot supervise`, so nothing would start me again. Not restarting."
+            if not args or args[0].lower() != "yes":
+                return "This restarts the bot (open positions are kept and picked up again). Send '/restart yes'."
+            e.request_restart("asked for on Telegram")
+            return "Restarting. The 'started' message follows in a minute or so."
+        if cmd == "/update":
+            return await self._update(args)
         return f"Unknown command {cmd}. /help lists commands."
+
+    async def _update(self, args: list[str]) -> str:
+        from ..utils import version
+
+        e = self.engine
+        try:
+            pending = await asyncio.to_thread(version.pending_commits)
+        except Exception as exc:
+            return f"Couldn't check for updates: {exc}"
+        if not pending:
+            return "The bot is up to date."
+        listing = f"{len(pending)} new version(s) of the bot:\n" + "\n".join(pending)
+        if not args or args[0].lower() != "yes":
+            return listing + "\n\nSend '/update yes' to install them and restart."
+        if not e.cfg.notify.telegram_allow_update:
+            return (listing + "\n\nUpdating from Telegram is off. Set notify.telegram_allow_update: true in "
+                    "config.yaml (on the PC, once), or update by hand: `git pull`, then `memebot restart`.")
+        if not e.heartbeat_file:
+            return "I'm not running under `memebot supervise`, so nothing would start me again. Not updating."
+        res = await asyncio.to_thread(version.pull_update)
+        if not res.ok:
+            return f"Not updated: {res.message}."
+        if res.old == res.new:
+            return "Nothing new was downloaded; the bot is up to date."
+        if res.deps_changed:
+            err = await asyncio.to_thread(version.install_deps)
+            if err:
+                return (f"Downloaded {res.message}, but installing its new libraries failed ({err}). Still "
+                        f"running the old code; run `pip install -e .` on the PC, then `memebot restart`.")
+        e.request_restart(f"updated from Telegram ({res.message})")
+        return f"Downloaded {res.message}. Restarting on the new version; the 'started' message follows."

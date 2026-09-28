@@ -6,6 +6,8 @@
   - stopped on purpose (exit 0, Ctrl+C) -> stop
   - refused to start (exit 2: live-trading latch or bad config; exit 3: already running)
     -> stop; restarting would not help
+  - asked to restart (exit 4: `memebot restart`, or Telegram /update after pulling a new version)
+    -> start it again straight away, on the code now on disk
 
 The child notes why it was restarted in its "started" notification. Losing the
 internet does NOT restart the bot: it pauses new trades by itself and carries on
@@ -28,7 +30,9 @@ log = logging.getLogger("memebot.supervisor")
 EXIT_OK = 0
 EXIT_REFUSED = 2
 EXIT_ALREADY_RUNNING = 3
+EXIT_RESTART = 4
 NO_RESTART = {EXIT_OK, EXIT_REFUSED, EXIT_ALREADY_RUNNING}
+RESTART_REQUEST = "restart-request"   # in the log folder: the bot stops cleanly and exits with EXIT_RESTART
 
 HEARTBEAT_ENV = "MEMEBOT_HEARTBEAT_FILE"
 RESTART_ENV = "MEMEBOT_RESTART_REASON"
@@ -161,6 +165,10 @@ class Supervisor:
                 self._terminate()
                 return EXIT_OK
             ran = time.time() - started
+            if code == EXIT_RESTART:
+                reason = "a restart was asked for"
+                log.info("bot asked to be restarted; starting it again")
+                continue
             if code is not None:
                 if code in NO_RESTART:
                     log.info("bot exited with code %s; not restarting", code)

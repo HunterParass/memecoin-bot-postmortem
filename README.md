@@ -254,6 +254,23 @@ back up, the bot's "started" email says how long it was down.
 If you're away and it stops, anyone can restart it by double-clicking `start-memebot.bat` (or
 restarting the PC, if autostart is installed). Open positions and all state are restored.
 
+**Away from the PC all week (boarding school, travel).** Set it up once while you're home:
+1. Autostart with `-AtStartup` (above), so the bot comes back after a power cut or a Windows Update
+   restart without anyone logging in. In the PC's BIOS, set "Restore on AC power loss" to "Power On" if
+   it has that option, and in Windows Update set "active hours" to cover the night.
+2. Telegram (`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`): from your phone, `/status`,
+   `/positions`, `/report`, `/pause`, `/sellall yes`. This covers almost everything, and works on mobile
+   data when a school network blocks crypto sites.
+3. Updates from your phone: set `notify.telegram_allow_update: true` in `config.yaml`. Then `/update`
+   lists new versions of the bot and `/update yes` downloads them (a fast-forward `git pull`, which never
+   overwrites files you edited) and restarts the bot on them. `/restart yes` restarts without updating.
+   Both need the bot to run under `memebot supervise` (autostart does that).
+4. The heartbeat check (above) emails you if the PC goes off.
+5. For anything else, a remote desktop: [Chrome Remote Desktop](https://remotedesktop.google.com/access)
+   is free, needs no router changes, and works from a browser or the phone app. Never open Windows'
+   own remote desktop port (3389) to the internet. Over remote desktop, double-click
+   `scripts\windows\update-memebot.bat` to update, or run `git pull` and then `memebot restart`.
+
 **"SSLV3_ALERT_HANDSHAKE_FAILURE" in the log** means a web filter is blocking crypto sites. School
 networks do this, and so do school-managed laptops on *any* network. Run `memebot net-check` to see
 which services are blocked. The fix is a personal computer, or a VPN.
@@ -318,6 +335,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot feature-report` | Which recorded trigger features (holders, curve trades, creator history, socials, coin age) separate good BOOST shadow trades from bad; a feature is only called consistent when it holds in both halves of the data. Needs 60+ closed shadow trades |
 | `memebot graduation-model` | A small model of which BOOST triggers graduate, from every recorded feature; trained on one half of the shadow trades and tested on the other, both ways. Only called useful if it ranks the other half well both times. Needs 100+ closed shadow trades and scikit-learn. The running bot also refits it weekly and scores every later trigger (`grad_rank`); the shadow variant "graduation model's top third" and the "live picks" line show how its picks do on triggers it never saw. It never gates real trades |
 | `memebot doctor [--net]` | One screen of health checks: settings (and stale ones), which keys are set (names only), public or private RPC, journal size, last BOOST trigger, scoring backlog, switch state, errors of the last day, and whether there's a newer version to pull |
+| `memebot restart` | Restart a bot that runs under `memebot supervise` (it stops cleanly within a minute and comes straight back), e.g. after `git pull`. Telegram: `/restart yes`, or `/update yes` to download the newest version first |
 | `memebot new-journal [--name before-fix]` | Start a fresh paper journal and keep the old one (stop the bot first); `memebot report --db <old file>` still reads the old one |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
 | `memebot backtest-boost [--stop 40] [--exit-after 240] [--confirm 97] [--min tape_buyers_5m=100] [--variant NAME] [--bar 5] [--fetch]` | Replays every BOOST trigger the bot recorded under other rules (stop, exit time, confirmation, filters on any recorded feature, switch bar) and compares them with the current rules on the same triggers, with and without the shadow switch, week by week, with a noise band |

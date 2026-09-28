@@ -359,7 +359,7 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         if market.reputation is not None:
             market.reputation.flush()
         store.close()
-    return 0
+    return engine.exit_code
 
 
 def warn_stale_settings(path: str) -> list[str]:
@@ -451,6 +451,30 @@ def cmd_supervise(args: argparse.Namespace) -> int:
     console.print("Supervisor on: the bot is restarted automatically if it crashes or freezes. "
                   "Press Ctrl+C to stop everything.")
     return Supervisor(run_args, log_dir=cfg.storage.log_dir).run()
+
+
+def cmd_restart(args: argparse.Namespace) -> int:
+    """Ask the running bot to stop cleanly and start again (after `git pull`, say). Only a bot started
+    with `memebot supervise` comes back by itself."""
+    import time as _time
+
+    from .supervisor import RESTART_REQUEST
+
+    cfg = load_config(args.config)
+    logs = Path(cfg.storage.log_dir)
+    beat = logs / "heartbeat"
+    try:
+        age = _time.time() - beat.stat().st_mtime
+    except OSError:
+        age = None
+    if age is None or age > 180:
+        console.print("[yellow]No supervised bot seems to be running[/] (its heartbeat file is missing or old). "
+                      "If it runs with `memebot run`, stop it and start it again yourself.")
+        return 1
+    logs.mkdir(parents=True, exist_ok=True)
+    (logs / RESTART_REQUEST).write_text(args.reason or "asked for with `memebot restart`")
+    console.print("Restart requested: the bot stops cleanly within a minute and the supervisor starts it again.")
+    return 0
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
@@ -1328,6 +1352,9 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--paper", action="store_true", help="force paper mode regardless of config")
     sv.add_argument("--log-level", default="INFO")
     sv.set_defaults(fn=cmd_supervise)
+    rt = sub.add_parser("restart", help="restart a bot running under `memebot supervise` (e.g. after git pull)")
+    rt.add_argument("--reason", help="noted in the log and the 'started' message")
+    rt.set_defaults(fn=cmd_restart)
 
     s = sub.add_parser("simulate", help="run on a synthetic market (offline)")
     s.add_argument("--hours", type=float, default=24)

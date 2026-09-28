@@ -177,6 +177,7 @@ notify:
   email_max_per_hour: 12          # alert storm protection
   telegram_enabled: false         # set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env
   telegram_commands: true         # control the bot from Telegram (only your chat id is obeyed)
+  telegram_allow_update: false    # true: /update yes downloads the newest version and restarts (needs supervise)
 
 crowd:                            # free trade feed for graduated tokens (GeckoTerminal), see CROWD_RESEARCH.md
   pool_trades: true

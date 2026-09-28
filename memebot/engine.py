@@ -181,6 +181,7 @@ class Engine:
         self.outages_today = 0
         self.offline_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
+        self.exit_code = 0                       # what `memebot run` exits with (4: restart me)
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
         self.check_updates = False               # look for a newer version with git (the real run only)
         self.updates_behind: int | None = None
@@ -1606,6 +1607,31 @@ class Engine:
             parts.append(f"The bot was not running for {(now - last) / 3600:.1f} h before this start.")
         return " ".join(parts)
 
+    def request_restart(self, why: str) -> None:
+        """Stop cleanly (state saved, positions restored on the way back) and exit with EXIT_RESTART, which
+        `memebot supervise` answers by starting the bot again on the code now on disk."""
+        from .supervisor import EXIT_RESTART
+
+        log.info("restarting: %s", why)
+        self.store.event("status", f"restarting: {why}", ts=self.clock.now())
+        self.exit_code = EXIT_RESTART
+        self.stop()
+
+    def _check_restart_request(self) -> None:
+        """`memebot restart` (from another window, e.g. over remote desktop) leaves a file in the log
+        folder; only a supervised bot acts on it, since nothing would start an unsupervised one again."""
+        from .supervisor import RESTART_REQUEST
+
+        if not self.heartbeat_file:
+            return
+        f = Path(self.heartbeat_file).with_name(RESTART_REQUEST)
+        try:
+            why = f.read_text().strip() or "asked for with `memebot restart`"
+            f.unlink()
+        except OSError:
+            return
+        self.request_restart(why)
+
     def _touch_heartbeat(self) -> None:
         if not self.heartbeat_file:
             return
@@ -1658,6 +1684,7 @@ class Engine:
                           self.regime.state.label)
         self.persist_state()
         self._touch_heartbeat()
+        self._check_restart_request()
         day = self.risk.state.day
         if self._summary_day and day != self._summary_day:
             if self.check_updates:
