@@ -402,13 +402,15 @@ trade in range after the wait), with the coins that never graduated weighted to 
 
 | wait at 85% vs first sight (points a coin) | F | H1 | H2 |
 |---|---|---|---|
-| 15 s | +0.5 | +1.6 | +25.2 |
-| **30 s** | **+2.2** | **+1.8** | **+13.5** |
-| 45 s | −15.7 | −2.7 | −2.1 |
-| 60 s | −13.6 | −12.4 | −13.0 |
+| 15 s | +0.5 | +5.4 | +14.9 |
+| **30 s** | **+2.2** | **+4.7** | **+6.7** |
+| 45 s | −15.7 | +0.3 | −12.0 |
+| 60 s | −13.6 | −5.8 | −22.3 |
 
-Waiting costs 2-19 points on coins that go on to graduate (a higher price, some fast winners skipped) and
-saves 25-53 on coins that spike to 85% and collapse, which a first-sight buyer catches. The bot now waits
+(Every coin that never graduated is in: 32 / 153 / 161; of the ones that did, all 174 forward coins and a
+random quarter of the history, weighted up.) Waiting costs 2-25 points on coins that go on to graduate (a
+higher price, some fast winners skipped) and saves 27-49 on coins that spike to 85% and collapse, which a
+first-sight buyer catches. The bot now waits
 30 s (`buy_confirm_s`), which is also what the shadow book and every study measured. (An earlier cut that
 left out most of the coins that never graduated said the opposite: they were missing from the downloads,
 which started after their crash.)

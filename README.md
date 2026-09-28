@@ -374,7 +374,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
-| `strategies.boost.buy_confirm_s` | 30 | Buy only once a coin has held 85% this long without graduating. Replayed trade by trade it beat buying at first sight in every period (+2 to +13 points a coin, by skipping coins that spike to 85% and collapse); 45-60 s was worse. 0 = buy at first sight |
+| `strategies.boost.buy_confirm_s` | 30 | Buy only once a coin has held 85% this long without graduating. Replayed trade by trade it beat buying at first sight in every period (+2 to +7 points a coin, by skipping coins that spike to 85% and collapse); 45-60 s was worse. 0 = buy at first sight |
 | `strategies.boost.insider_alarm` | false | Sell on the curve once the coin's largest holders at the buy have sold 10% of their bag (needs a private RPC). Being tested |
 | `strategies.boost.insider_alarm_watch` | true | With a private RPC, run the insider alarm on every coin that reaches the buy point, bought or not, without selling: `memebot report`, the daily summary and the weekly email say what selling at the alarm would have made next to holding. The data to decide whether to turn the alarm on |
 | `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |

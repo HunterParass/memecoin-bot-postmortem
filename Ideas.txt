@@ -1329,16 +1329,17 @@ and graduation price curves (`memebot migration-curve`).
     coin. On the trades around each coin's climb through 85%
     (research/farmer_reputation_climbs.py, walk-forward, weighted to the real
     share of coins that never graduate), coins whose buyers in the 3 minutes
-    before the bot's buy included more of these experienced wallets did worse
-    in every period: e.g. few vs many experienced buyers +26% / -21% (H1),
-    -26% / -93% (H2), +102% / +22% (F); same sign with a 60 s look-back and
-    with "experienced" = 3+ coins. Their earlier success rate did NOT help
-    (following their record is no edge). Samples are small (21-36 trades a
+    before the bot's buy included MORE of these experienced wallets (seen on 2+
+    earlier coins) did worse in every period: few vs many, +9% / -16% (H1),
+    -27% / -91% (H2), +87% / +25% (F); same sign with a 60 s look-back and with
+    3+ coins. Their SHARE of the late buying was not consistent once more data
+    came in, and their earlier success rate did not help (following their record
+    is no edge). Samples are small (25-41 trades a
     period). The bot now records, at every coin's buy point (bought or not),
     who bought in the last 3 minutes and how many are farmers: features
     crowd_buyers, crowd_known and farm_share (% of the late SOL from wallets
     seen on 3+ earlier coins). Test with `memebot feature-report` and
-    `memebot backtest-boost --max farm_share=30` once there are 100+ trades.
+    `memebot backtest-boost --max crowd_known=5` once there are 100+ trades.
     IMPORTANCE 6 | RISK LOW | COST 1 pump.fun request a coin | EFFORT done | MY CALL: FILTER IF OUR DATA AGREES
 
 181. React to the BOOST after graduation   [TESTED: NO]
@@ -1357,10 +1358,11 @@ and graduation price curves (`memebot migration-curve`).
     The live bot bought the moment its 5 s scan saw 85%. Head to head, trade by
     trade (research/realtime_entry_study.py, 7 s reaction, same coins, coins
     that never graduated weighted to their real share): waiting 30 s at 85%
-    beat buying at first sight in all three periods, +2.2 / +1.8 / +13.5 points
-    a coin (F / H1 / H2; 15 s: +0.5 / +1.6 / +25.2). It costs 2-19 points on
-    coins that go on to graduate (a higher price, a few fast winners skipped)
-    and saves 25-53 on coins that spike to 85% and collapse, which first sight
+    beat buying at first sight in all three periods (F / H1 / H2; 15 s: +0.5 /
+    +5.4 / +14.9); with every history coin
+    that never graduated downloaded: +2.2 / +4.7 / +6.7. It costs 2-25 points
+    on coins that go on to graduate (a higher price, a few fast winners skipped)
+    and saves 27-49 on coins that spike to 85% and collapse, which first sight
     buys. 45-60 s is worse in every period. The bot now waits 30 s
     (strategies.boost.buy_confirm_s), which is also what the shadow book and
     every study measured. 91 of 206 "coins at 85%" in the forward test were
