@@ -1021,7 +1021,10 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
         console.print(f"[yellow]no journal at {path} yet[/]")
         return 1
     bc = cfg.strategies.boost
-    if args.variant:
+    if args.old_rules:  # the rules before Sept 28
+        rules, label = ShadowVariant(entry_frac=0.60, stop_pct=30.0, exit_after_s=180.0, curve_time_stop_min=30.0), \
+            "old rules (60%, -30%, 180 s)"
+    elif args.variant:
         if args.variant not in bc.shadow_variants:
             console.print(f"[red]no variant named {args.variant!r}; the variants are: "
                           f"{', '.join(bc.shadow_variants) or 'none'}[/]")
@@ -1039,7 +1042,7 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
 
         split = floats(args.split_stop)
         rules = ShadowVariant(feature_min=bounds(args.min), feature_max=bounds(args.max),
-                              stop_pct=args.stop, split_stop=tuple(split) if split else None,
+                              entry_frac=args.entry_frac, max_climb_min=args.max_climb, stop_pct=args.stop, split_stop=tuple(split) if split else None,
                               exit_after_s=args.exit_after, curve_time_stop_min=args.curve_stop_min,
                               take_pct=args.take, take_after_s=args.take_after, confirm_pct=args.confirm,
                               max_below_peak_pct=args.max_below_peak, min_frac=args.min_frac,
@@ -1079,7 +1082,8 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
                                ex.time_stop_minutes * 60 if ex.time_stop_minutes < 1e6 else None,
                                window_h=bc.shadow_window_hours if args.window is None else args.window,
                                min_trades=bc.shadow_min_trades if args.min_trades is None else args.min_trades,
-                               bar_pct=bc.shadow_min_avg_pct if args.bar is None else args.bar):
+                               bar_pct=bc.shadow_min_avg_pct if args.bar is None else args.bar,
+                               base_entry_frac=bc.entry_frac):
         console.print(line, highlight=False)
     if missing:
         console.print(f"[dim]{len(missing)} shadow trades have no saved candles and were left out "
@@ -1383,6 +1387,11 @@ def main(argv: list[str] | None = None) -> int:
     ex.set_defaults(fn=cmd_export_shadow)
     bb = sub.add_parser("backtest-boost", help="replay the recorded BOOST triggers under other rules and compare")
     bb.add_argument("--variant", help="use one of strategies.boost.shadow_variants by name")
+    bb.add_argument("--old-rules", action="store_true",
+                    help="compare with the rules before Sept 28 (entry 60%%, -30%% stop, sell 180 s after graduation)")
+    bb.add_argument("--entry-frac", type=float,
+                    help="enter when the price first reaches this share of graduation, e.g. 0.8 (0.85 = current)")
+    bb.add_argument("--max-climb", type=float, help="only coins that climbed from 60%% to the trigger within N minutes")
     bb.add_argument("--stop", type=float, help="stop-loss, %% below the entry (current: exit_overrides.boost)")
     bb.add_argument("--split-stop", help="half the position at the first %%, half at the second, e.g. 20,35")
     bb.add_argument("--exit-after", type=float, help="sell this many seconds after graduation")

@@ -391,9 +391,11 @@ def switch_on(rows: list[tuple[float, float | None, float | None]], window_s: fl
 
 def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: ShadowVariant, label: str,
                    costs: SideCosts, stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
-                   window_h: float = 24.0, min_trades: int = 20, bar_pct: float = 5.0) -> list[str]:
+                   window_h: float = 24.0, min_trades: int = 20, bar_pct: float = 5.0,
+                   base_entry_frac: float | None = None) -> list[str]:
     """`memebot backtest-boost` (#138): the recorded triggers replayed under the current rules and under
-    `rules`, from the candles the shadow book kept, with and without the shadow switch."""
+    `rules`, from the candles the shadow book kept, with and without the shadow switch. Triggers recorded
+    below `base_entry_frac` (the current trigger level) are entered when the price first reached it."""
     todo = sorted((t for t in trades if t.mint in saved), key=lambda t: t.ts)
     if not todo:
         return ["No shadow trades with saved candles yet (they are kept once a trade and its variants settle; "
@@ -409,7 +411,7 @@ def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: Sha
             rows.append((t.ts, r and r.get("exit_ts"), r and r["ret"]))
         return rows
 
-    base, mine = run(ShadowVariant()), run(rules)
+    base, mine = run(ShadowVariant(entry_frac=base_entry_frac)), run(rules)
     day = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%b %d")  # noqa: E731
     out = [f"BOOST backtest on our own shadow data: {len(todo)} triggers, {day(todo[0].ts)} to {day(todo[-1].ts)}",
            f"  {'':22}{'trades':>7}{'avg':>8}{'win':>6}{'sum':>9}   with the switch (+{bar_pct:g}%, "
