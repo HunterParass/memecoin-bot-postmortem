@@ -1278,10 +1278,39 @@ and graduation price curves (`memebot migration-curve`).
     174 triggers and the 208 historical ones; new variants test it forward.
     IMPORTANCE 8 | RISK HIGH | COST free | EFFORT done | MY CALL: PAPER ONLY
 
+176. Sell on the curve just before graduation   [TESTED: WORSE]
+    Buying at 85%, most coins reach 95-99% of the graduation price, so why not
+    sell there instead of waiting for the BOOST sale? Tested on all three
+    periods: selling everything at 92-99% makes the median trade positive
+    (+1% to +5.5%) but the average falls to -8% to -12% in every period
+    (holding: +0.7 / +6.4 / +9.3%). Selling half at 95-99% lands in between
+    and is still worse. The few big BOOST sales pay for the ~20% of coins that
+    never graduate; capping them removes the edge.
+    IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
+
+177. Hold past 300 s after graduation   [TESTED: WORSE]
+    Selling 240 / 300 / 360 / 420 / 600 / 900 / 1800 / 3600 s after graduation
+    at 85%: 300-360 s is best (H1 +0.7 / -3.2, H2 +6.4 / +9.0, F +9.3 / +11.4);
+    from 420 s on it slides (900 s: -30 / -11 / -14%). The current 300 s stays;
+    the "sell 360 s after grad." variant keeps watching the difference.
+    IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: KEEP 300 S
+
+178. Mayhem coins (pump.fun's AI-agent mode)   [RECORDED]
+    24 of the 256 forward coins that reached 60% were Mayhem coins; at 85%
+    none of their 5 graduated (they drifted until the 2-hour give-up and
+    averaged +13%, so no BOOST sale either way). Every trigger now keeps a
+    `mayhem` flag, so feature-report can test it on our own data. One of
+    them showed nonsense holder shares (196% in program accounts): holder
+    shares now use raw amounts and the mint's real supply.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH
+
 ================================================================================
  MY TOP LIST (updated Sept 26)
    Sept 28: mass sweeps (#173) found no clearly profitable rule; BOOST now runs the
-   best region (#175: enter 85%, no stop, sell 300 s), still paper.
+   best region (#175: enter 85%, no stop, sell 300 s), still paper. Later the same
+   day: the graduation model scores every trigger and has its own shadow variant
+   (#153), curve take-profits and longer holds tested worse (#176, #177), Mayhem
+   coins flagged (#178), direct swaps deferred to going live (#86).
    Where we were (Sept 26, night): BOOST is the only strategy on (paper, shadow switch
    at +5%). Replaying trades second by second showed coins crash through the stop:
    stops fill near -50%, not -37%. With realistic fills the history is -6% a trade

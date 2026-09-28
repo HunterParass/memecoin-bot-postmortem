@@ -342,6 +342,24 @@ The coin-age filter flips between samples: on the forward coins "2+ min old" lif
 −12.5% on 31 trades vs −0.2% on 37, beyond the noise. It stays a shadow variant, not a rule. Buying at
 80% on our triggers: +6.4% on 44 vs −0.2% (within the noise); on the forward coins 80% trailed 85%.
 
+**Where the 85% trade's money comes from.** 84% of the (non-Mayhem) forward coins bought at 85% graduated,
+yet the median trade lost 11%: the price 300 s after graduation is often below the entry despite the
+buyback. The average is positive only because of a few large BOOST sales. Two ways to change that shape
+were tested on all three periods and both lost:
+
+| exit (entry 85%, no stop) | H1 | H2 | F |
+|---|---|---|---|
+| hold, sell 300 s after graduation (the bot now) | +0.7% | +6.4% | +9.3% |
+| sell all on the curve at 95% of the graduation price | −8.9% | −7.3% | −10.2% |
+| sell all at 99% | −9.2% | −7.9% | −7.9% |
+| sell half at 97%, the rest at 300 s | −5.0% | −1.3% | −0.4% |
+| sell 360 s after graduation | −3.2% | +9.0% | +11.4% |
+| sell 600 s after graduation | −21.0% | −4.7% | +30.9% (one outlier) |
+| sell 900 s after graduation | −29.7% | −10.9% | −13.9% |
+
+Selling on the curve makes the median positive (+1% to +5.5%) but caps the winners that pay for the ~20%
+of coins that never graduate (−88% each). Holding past ~6 minutes gives the buyback's gains back.
+
 **After graduation, 918 rules** (`research/migration_sweep.py`, 2,286 graduations, three date periods):
 buying at 0–180 minutes after graduation, on dips of 40–80% from the high, or on pumps, with every
 stop / take-profit / trailing / time-limit combination. **Not one rule is positive in any period**; the
