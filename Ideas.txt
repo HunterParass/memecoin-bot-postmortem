@@ -1524,7 +1524,8 @@ and graduation price curves (`memebot migration-curve`).
     crossing were dropped as "never reached 85%". first_sight_study and the wait
     study now treat such coins as not downloaded (weighted up) instead. Next:
     every research script prints a line per exclusion reason with counts, so a
-    large one stands out before any result is believed.
+    large one stands out before any result is believed. Done for
+    research/entry_rules_study.py (its first line lists every group left out).
     IMPORTANCE 6 | RISK - | COST free | EFFORT S | MY CALL: DO WITH EACH NEW STUDY
 
 191. Rolling forward test from our own journal   [NEW]

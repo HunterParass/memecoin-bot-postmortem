@@ -121,38 +121,46 @@ def collect(args) -> tuple[list, dict]:
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     population: dict[tuple, int] = defaultdict(int)
     downloaded: dict[tuple, int] = defaultdict(int)
+    dropped: dict[str, int] = defaultdict(int)   # why coins were left out (Ideas #190: never silently)
     coins = []   # (period, graduated, {rule: net % or 0 for a skip})
     for period, mint, cs, g, _ in coins_touching_85(args, may):
         key = (period, g is not None)
         population[key] += 1
         cf = Path(args.climbs) / f"{mint}.json"
         if not cf.exists():
+            dropped["not downloaded yet (weighted up)"] += 1
             continue
         data = json.loads(cf.read_text())
         if g is None and not covers_touch(data, cs):
+            dropped["never graduated, download misses the crossing (weighted up)"] += 1
             continue
         downloaded[key] += 1
         tr = [x for x in data["trades"] if x[4] > 0 and (g is None or x[0] < g)]
         if not tr:
+            dropped["created and graduated at once (never buyable)"] += 1
             continue
         times = [x[0] for x in tr]
         prices = [x[3] / x[4] / GP for x in tr]
         i85 = next((i for i, p in enumerate(prices) if p >= 0.85), None)
         if not i85:
-            continue   # never at 85% in the trades, or the crossing is before them
+            dropped["trades never at 85%" if i85 is None else "crossing before the downloaded trades"] += 1
+            continue
         ratios = [p / cp for t, p in zip(times, prices) if (cp := candle_price(cs, t))]
         k = statistics.median(ratios) if ratios else 1.0
         t85 = times[i85]
         exit_px = candle_price(cs, g + 300) if g is not None else candle_price(cs, t85 + 7200) or cs[-1][C]
         if exit_px is None:
+            dropped["no price for the sale"] += 1
             continue
         res = {}
         for rule in RULES:
             f = rule_fill(rule, times, prices, t85, g, args.react)
             res[rule] = None if f is None else 0.0 if f == 0.0 else net(f, exit_px * k, g is not None)
         if res[("first",)] is None:
-            continue   # not buyable at first sight either (graduated within the reaction time)
+            dropped["graduated within the reaction time (never buyable)"] += 1
+            continue
         coins.append((period, g is not None, res, t85))
+    collect.dropped = dict(dropped)
     return coins, {key: population[key] / max(1, downloaded[key]) for key in population}
 
 
@@ -167,6 +175,8 @@ def main() -> None:
     ap.add_argument("--react", type=float, default=REACT)
     args = ap.parse_args()
     coins, weight = collect(args)
+    print(f"{len(coins)} buyable coins; left out: " + ", ".join(f"{n} {why}" for why, n in sorted(
+        collect.dropped.items(), key=lambda x: -x[1])))
     print("per buyable coin (a skip counts 0), never-graduated coins at their real share; [share of coins bought]")
     rng = random.Random(1)
     for p in ("H1", "H2", "F"):
