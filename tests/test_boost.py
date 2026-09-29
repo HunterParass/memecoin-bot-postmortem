@@ -1881,6 +1881,22 @@ async def test_the_climb_is_recorded_once_and_the_report_groups_trades_by_it():
     assert await book.climb_at_buy(st, NOW - 30)
     assert api.calls == [NOW - 29] and st.features["climb_type"] == "small buys"
     assert not await book.climb_at_buy(st, NOW - 30)                    # once per trigger
+    busy = book.record(trig("BUSY"), traded=True)
+
+    class BusyApi:                                    # the first page is all post-crossing trades
+        def __init__(self):
+            self.pages = []
+
+        async def trades_before(self, mint, before, pages):
+            self.pages.append(pages)
+            after = [_curve_trade(NOW - 20 + i * 0.1, f"X{i}", True, 0.5, 0.86) for i in range(100)]
+            start = [_curve_trade(NOW - 100, "A", True, 1.0, 0.70), _curve_trade(NOW - 50, "B", True, 1.0, 0.80),
+                     _curve_trade(NOW - 40, "C", True, 1.0, 0.86)]
+            return (after, False) if pages == 1 else (start + after, False)
+
+    book._record_api = busy_api = BusyApi()
+    assert await book.climb_at_buy(busy, NOW)
+    assert busy_api.pages == [1, 3] and busy.features["climb_seen"] and busy.features["climb_avg_buy"] == 1.0
     st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW + 600, -90.0, "time stop", None
     other = book.record(trig("OTHER"), traded=True)
     other.exit_ts, other.ret_pct, other.reason, other.graduated_at = NOW + 600, 30.0, "sold into BOOST", NOW + 60

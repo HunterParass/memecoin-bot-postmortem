@@ -62,6 +62,7 @@ PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
 PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: the first touch of 85% (#191)
 EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes: enough to judge entry rules
+CLIMB_PAGES = 3                # curve trades read (x100) to find the start of a busy coin's climb to 85% (#203)
 ENTRY_REACT_S = 7.0            # entry rules (#191): a buy fills this long after the look that decides it
 CANDLE_KEEP_S = 2 * 3600.0     # candles kept per settled shadow trade for backtest-boost (#138)
 
@@ -920,11 +921,16 @@ class ShadowBook:
         if api is None or "climb_type" in st.features or not hasattr(api, "trades_before"):
             return False
         try:
-            trades, _ = await api.trades_before(st.mint, first_seen + 1.0, 1)
+            trades, complete = await api.trades_before(st.mint, first_seen + 1.0, 1)
+            feats = climb_features(trades)
+            if not feats.get("climb_seen") and not complete:
+                # a busy coin: the ~100 trades right after the crossing fill the first page. Three pages reach
+                # back to the start of the climb for 96-100% of coins seen 3-10 s after crossing 85%
+                trades, _ = await api.trades_before(st.mint, first_seen + 1.0, CLIMB_PAGES)
+                feats = climb_features(trades)
         except Exception as exc:
             log.debug("climb of %s: %s", st.symbol, exc)
             return False
-        feats = climb_features(trades)
         if not feats:
             return False
         st.features.update(feats)
