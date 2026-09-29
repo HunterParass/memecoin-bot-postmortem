@@ -1375,7 +1375,20 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 2 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO BUILD
 
 ================================================================================
- MY TOP LIST (updated Sept 26)
+ MY TOP LIST (updated Sept 29)
+   Where we are (Sept 29): BOOST is the only strategy on, in paper. Replayed trade by
+   trade on every buyable coin, the bot's own rule (buy at first sight of 85%, no
+   stop, sell 300 s after graduation) made -0.3% / +17.1% / +1.1% a trade in the three
+   test periods (research/first_sight_study.py): positive on average, not proven.
+   Tested and rejected on Sept 28-29: waiting at 85% (#182), selling on the curve
+   (#176), holding past 300 s (#177), post-graduation reactions (#181), farmer
+   crowding (#180), the wait's signals (#183), faster reactions, buying strong
+   graduations. Built: Mayhem skip (#178), insider alarm in watch mode (#179),
+   the crowd recorder (#180), Telegram /update and /restart, a kill switch that
+   ignores unsold paper gains. Sizing: ~5% a trade in paper, 2-3% if ever real.
+   Next: 2 weeks of paper data, then read `memebot report` (insider alarm line),
+   `memebot feature-report` (crowd_known, farm_share, holders) and the variant table.
+   (Older notes below.)
    Sept 28: mass sweeps (#173) found no clearly profitable rule; BOOST now runs the
    best region (#175: enter 85%, no stop, sell 300 s), still paper. Later the same
    day: the graduation model scores every trigger and has its own shadow variant
