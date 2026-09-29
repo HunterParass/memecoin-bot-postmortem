@@ -794,8 +794,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         for hours in (72.0, 168.0):
             s = book.stats(now, hours)
             if s.closed:
-                console.print(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}%, "
-                              f"win rate {s.win_rate:.0%}")
+                console.print(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}% (typical "
+                              f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
         for line in book.breakdown(now):
             console.print(line)
         pvs = book.paper_vs_shadow(store.closed_positions())

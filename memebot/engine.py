@@ -2038,7 +2038,8 @@ class Engine:
             lines.extend(self.shadow.breakdown(now, 24.0))
             week = self.shadow.stats(now, 168.0)
             if week.closed:
-                lines.append(f"  last 7 days: {week.closed} closed, avg {week.avg_pct:+.1f}%, win rate {week.win_rate:.0%}")
+                lines.append(f"  last 7 days: {week.closed} closed, avg {week.avg_pct:+.1f}% (typical "
+                             f"{week.median_pct:+.1f}%), win rate {week.win_rate:.0%}")
             pvs = self.shadow.paper_vs_shadow(self.store.closed_positions())
             if pvs:
                 lines.append(pvs)

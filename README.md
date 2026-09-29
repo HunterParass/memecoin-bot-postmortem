@@ -331,7 +331,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot supervise [--paper]` | Start the bot and restart it automatically if it crashes or freezes (use this 24/7) |
 | `memebot test-email` | Send a test email with the Gmail settings from `.env` |
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
-| `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons |
+| `memebot report` | Win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons. Also the typical (median) win and loss, and the averages without outliers: a trade far outside the spread of the others (more than 3x their middle half's spread, e.g. one +1,000,000% among +10% trades) is listed and left out. For BOOST the outliers are where the profit comes from, so read both lines |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot swap-check [--mint MINT]` | Dry-runs the fee-free swap route (`execution.router: build`, Jupiter's /build) on a coin on the curve and one on PumpSwap: builds a buy and a sell for a wallet that holds the coin and simulates both on the RPC. Nothing is signed or sent. Run it before going live |
 | `memebot find-insiders [--coins 40]` | Scores the wallets trading coins' first minutes: who buys first, whose coins graduate, and whose followers lose (never copy those). Prints copy candidates to paper-test |

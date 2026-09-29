@@ -101,6 +101,8 @@ E. CHECKING HOW IT'S DOING
   memebot status                 Equity, today's profit/loss, halts, open positions.
   memebot report                 Full performance report: paper trades, BOOST shadow results,
                                  rule variants, insider-alarm watch results, switch on/off.
+                                 "Typical" = the median trade; "Without N outlier(s)" = the
+                                 averages with freak trades (like one +1,000,000%) left out.
   memebot doctor                 One screen of health checks (settings, keys, RPC, journal, updates).
   memebot doctor --net           ...and also tests every website/service the bot uses.
   memebot net-check              Only the website/service test (school filters, VPNs).

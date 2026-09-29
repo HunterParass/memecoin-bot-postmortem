@@ -529,6 +529,7 @@ class ShadowStats:
     open: int
     avg_pct: float | None
     win_rate: float | None
+    median_pct: float | None = None   # the typical trade: a rare 10x coin can't move it
 
 
 class ShadowBook:
@@ -597,7 +598,8 @@ class ShadowBook:
                 and now - t.exit_ts <= hours * 3600]
         return ShadowStats(len(rets), sum(1 for t in self.trades if not t.done),
                            statistics.mean(rets) if rets else None,
-                           sum(r > 0 for r in rets) / len(rets) if rets else None)
+                           sum(r > 0 for r in rets) / len(rets) if rets else None,
+                           statistics.median(rets) if rets else None)
 
     def gate(self, now: float) -> tuple[bool, str]:
         """(may trade, why). Needs enough recent shadow trades, averaging above the floor."""
@@ -1183,5 +1185,5 @@ class ShadowBook:
         day = self.stats(now, 24.0)
         if not day.closed:
             return f"BOOST shadow trades: none closed in the last 24 h ({s.open} open)"
-        return (f"BOOST shadow trades, last 24 h: {day.closed} closed, avg {day.avg_pct:+.1f}%, "
-                f"win rate {day.win_rate:.0%} ({s.open} open)")
+        return (f"BOOST shadow trades, last 24 h: {day.closed} closed, avg {day.avg_pct:+.1f}% (typical "
+                f"{day.median_pct:+.1f}%), win rate {day.win_rate:.0%} ({s.open} open)")
