@@ -1351,21 +1351,23 @@ and graduation price curves (`memebot migration-curve`).
     lost in H1. Selling at 300 s stays. (research/boost_postgrad_study.py)
     IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
 
-182. Buy only coins that have held 85% for 30 s   [BUILT]
+182. Wait at 85% before buying?   [TESTED: NO, OFF]
     Every candle study bought at the open of the minute after a candle CLOSED at
-    85%, so it only ever saw coins still on the curve ~30 s after reaching 85%.
-    The live bot bought the moment its 5 s scan saw 85%. Head to head, trade by
-    trade (research/realtime_entry_study.py, 7 s reaction, same coins, coins
-    that never graduated weighted to their real share): waiting 30 s at 85%
-    beat buying at first sight in all three periods, +2.2 / +4.7 / +6.7 points
-    a coin (F / H1 / H2; 15 s: +0.5 / +5.4 / +14.9). It costs 2-25 points
-    on coins that go on to graduate (a higher price, a few fast winners skipped)
-    and saves 27-49 on coins that spike to 85% and collapse, which first sight
-    buys. 45-60 s is worse in every period. The bot now waits 30 s
-    (strategies.boost.buy_confirm_s), which is also what the shadow book and
-    every study measured. 91 of 206 "coins at 85%" in the forward test were
-    created and graduated in the same second: never buyable.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP 30 S
+    85%, so it only ever saw coins still on the curve ~30 s after reaching 85%;
+    the bot buys the moment its scan sees 85%. Replayed head to head, trade by
+    trade on complete climbs (research/realtime_entry_study.py, 7 s reaction,
+    coins that never graduated weighted to their real share), a 30 s wait vs
+    first sight: +2.2 / -0.7 / -16.6 points a coin (F / H1 / H2). It saves ~47
+    points on each coin that spikes to 85% and collapses, but pays more for, or
+    skips, the fast winners (in H1/H2 the skipped ones made a median +6% / +19%
+    at first sight). An earlier cut said +2 / +5 / +7: the one-page downloads had
+    left out the busiest winners (their crossing was before the page). The option
+    is kept (strategies.boost.buy_confirm_s) but set to 0: buy at first sight.
+    Also: the candle studies and the shadow book never see the fast graduators
+    the live bot buys, so they measure a slightly different trade.
+    91 of 206 "coins at 85%" in the forward test were created and graduated in
+    the same second: never buyable.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: FIRST SIGHT
 
 ================================================================================
  MY TOP LIST (updated Sept 26)

@@ -1373,6 +1373,7 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     clock = SimClock(start=NOW)
     eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
                  Store(":memory:"), clock=clock)
+    cfg.strategies.boost.buy_confirm_s = 30.0   # the optional wait at the buy level (off by default)
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
     eng.shadow = closed_book([10.0] * 20, now=NOW)
     eng.shadow.cfg = cfg.strategies.boost
