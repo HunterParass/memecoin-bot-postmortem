@@ -341,9 +341,14 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         from .review import run_review
 
         async def review_hook() -> None:
-            res = await run_review(store, cfg)
+            try:
+                res = await run_review(store, cfg)
+            except Exception as exc:   # a failed review must never take anything else down
+                log.warning("daily review failed: %s", exc)
+                return
             log.info("daily review: %s", res.path if res.ok else res.error)
-            await notifier.send("review", res.telegram_text())
+            if res.ok or not res.error or "credentials" not in res.error:
+                await notifier.send("review", res.telegram_text())
 
         engine.review_hook = review_hook
     commander = None

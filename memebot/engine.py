@@ -1543,7 +1543,7 @@ class Engine:
                     msg = f"Stopped copying {leader[:6]}...: {dropped}."
                     self.store.event("copy_leader_dropped", msg, ts=now)
                     await self.notifier.send("status", msg)
-        for msg in self.risk.update_equity(self.portfolio.equity_sol(self.sol_price), now):
+        for msg in self.risk.update_equity(self.portfolio.risk_equity_sol(self.sol_price), now):
             self.store.event("halt", msg, ts=now)
             await self.notifier.send("halt", msg)
         self.vault.on_close(pnl)
@@ -1766,8 +1766,9 @@ class Engine:
                 self.reputation.prune(now, self.cfg.reputation.prune_days)
         if self.outcomes is not None:
             self.outcomes.flush(now)
-        self._pick_up_manual_reset(equity)
-        for msg in self.risk.update_equity(equity, now):
+        risk_equity = self.portfolio.risk_equity_sol(self.sol_price)   # unsold paper gains don't set the peak
+        self._pick_up_manual_reset(risk_equity)
+        for msg in self.risk.update_equity(risk_equity, now):
             log.warning(msg)
             self.store.event("halt", msg, ts=now)
             await self.notifier.send("halt", msg)

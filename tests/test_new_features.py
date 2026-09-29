@@ -310,6 +310,16 @@ async def test_review_builds_context_and_writes_report(tmp_path):
     dry = await run_review(eng.store, cfg, now=clock.now(), dry_run=True)
     assert dry.ok and dry.path.name.endswith("-context.json")
 
+    class _NoCredentials:
+        class beta:
+            class messages:
+                @staticmethod
+                def stream(**kw):
+                    raise TypeError('"Could not resolve authentication method. Expected one of api_key..."')
+
+    nokey = await run_review(eng.store, cfg, now=clock.now(), client=_NoCredentials())
+    assert not nokey.ok and "ANTHROPIC_API_KEY" in nokey.error   # a message, not a crash
+
 
 async def test_engine_keeps_learning_while_halted():
     eng, market, clock = make_engine()

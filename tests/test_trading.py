@@ -230,3 +230,20 @@ def test_config_exit_overrides():
     assert cfg.exits_for("momentum").stop_loss_pct == 15.0
     assert cfg.exits_for("migration").stop_loss_pct == 22.0
     assert cfg.exits_for("copytrade").stop_loss_pct == cfg.exits.stop_loss_pct
+
+
+def test_giving_back_an_unsold_paper_gain_is_not_a_drawdown():
+    pf = Portfolio(cash_sol=0.76)
+    pos = Position(mint="M", symbol="M", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0, entry_sol=0.04,
+                   tokens=6.0, opened_at=NOW)   # 0.04 SOL for 6 tokens at $1 with SOL at $150
+    pf.positions["M"] = pos
+    rm = RiskManager(RiskConfig(daily_loss_limit_pct=99, max_drawdown_pct=30))
+    pos.last_price_usd = 13.0                                   # a 13x spike on the curve
+    assert pf.equity_sol(150.0) == pytest.approx(0.76 + 6 * 13 / 150)
+    assert pf.risk_equity_sol(150.0) == pytest.approx(0.80)      # counted at cost while it's up
+    assert rm.update_equity(pf.risk_equity_sol(150.0), NOW) == []
+    pos.last_price_usd = 1.5                                     # gave most of it back: no kill switch
+    assert rm.update_equity(pf.risk_equity_sol(150.0), NOW + 60) == [] and rm.state.peak_equity == pytest.approx(0.80)
+    pos.last_price_usd = 0.01                                    # a real loss still counts
+    pf.cash_sol = 0.5
+    assert any("KILL SWITCH" in m for m in rm.update_equity(pf.risk_equity_sol(150.0), NOW + 120))

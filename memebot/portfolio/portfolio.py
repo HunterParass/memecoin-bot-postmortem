@@ -36,6 +36,19 @@ class Portfolio:
     def equity_sol(self, sol_price_usd: float | None) -> float:
         return self.cash_sol + self.market_value_sol(sol_price_usd)
 
+    def risk_equity_sol(self, sol_price_usd: float | None) -> float:
+        """Equity for the kill switch and the daily loss limit: open positions count at what they cost when
+        they're up, and at their value when they're down. Giving back a paper gain that was never sold isn't
+        a loss; a position that is down is."""
+        total = self.cash_sol
+        for p in self.open_positions():
+            cost = p.entry_sol * (p.remaining_tokens / p.tokens if p.tokens else 0)
+            if p.last_price_usd and sol_price_usd:
+                total += min(cost, p.unrealized_sol(p.last_price_usd, sol_price_usd))
+            else:
+                total += cost
+        return total
+
     def open_from_fill(self, sig: Signal, fill: Fill, now: float, creator: str | None = None, decimals: int = 6) -> Position:
         entry_price = fill.price_usd or sig.snapshot.price_usd or 0.0
         pos = Position(

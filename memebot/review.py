@@ -273,6 +273,11 @@ async def run_review(store: Store, cfg: Config, now: float | None = None, client
         return ReviewResult(False, None, None, f"Anthropic API error {exc.status_code}")
     except anthropic.APIConnectionError:
         return ReviewResult(False, None, None, "could not reach the Anthropic API")
+    except TypeError as exc:   # the SDK found no credentials at all
+        if "authentication" not in str(exc).lower():
+            raise
+        return ReviewResult(False, None, None, "no Anthropic credentials (set ANTHROPIC_API_KEY in .env, or turn "
+                                               "review.enabled off)")
     if msg.stop_reason == "refusal":
         return ReviewResult(False, None, None, "the model declined to produce the review")
     text = next((b.text for b in msg.content if b.type == "text"), "")
