@@ -54,9 +54,21 @@ def sizing(rows: list, weight: dict, trades: int = 300, paths: int = 4000, start
                   f"ends below 0.8: {sum(x < start for x in finals) / paths:.0%}; halves from a high: {deep / paths:.0%}")
 
 
+def covers_touch(data: dict, cs: list) -> bool:
+    """Does a never-graduated coin's download reach back to the minute its candles first touched 85%? A spike
+    to 85% on a busy coin can take hundreds of trades; a single page ending after the minute misses the
+    crossing, and the coin would then look like it never reached 85% (a real loser dropped from the mix)."""
+    if data.get("touch_covered"):
+        return True
+    touch = next((x[0] for x in cs if x[2] >= 0.85), None)
+    first = min((x[0] for x in data.get("trades") or []), default=None)
+    return touch is not None and first is not None and first < touch
+
+
 def replay(args) -> tuple[list, dict]:
     """Every buyable coin replayed under the first-sight rule: rows of (period, graduated, return %, "trades" or
-    "candle", time of the 85% crossing), and the weight of each (period, graduated) class."""
+    "candle", time of the 85% crossing, mint, time of the sale), and the weight of each (period, graduated)
+    class."""
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     population: dict[tuple, int] = defaultdict(int)
     downloaded: dict[tuple, int] = defaultdict(int)
@@ -67,8 +79,11 @@ def replay(args) -> tuple[list, dict]:
         cf = Path(args.climbs) / f"{mint}.json"
         if not cf.exists():
             continue
+        data = json.loads(cf.read_text())
+        if g is None and not covers_touch(data, cs):
+            continue   # the crossing isn't in the download: counted as not downloaded (weighted up) instead
         downloaded[key] += 1
-        tr = [x for x in json.loads(cf.read_text())["trades"] if x[4] > 0 and (g is None or x[0] < g)]
+        tr = [x for x in data["trades"] if x[4] > 0 and (g is None or x[0] < g)]
         if not tr:
             continue   # created and graduated at once
         times = [x[0] for x in tr]
@@ -81,7 +96,7 @@ def replay(args) -> tuple[list, dict]:
             res = bs.simulate(bs.Coin(period, cs, g, None), RULE)
             if res is not None:
                 t_in = next((x[0] for x in cs if x[2] >= 0.85), cs[0][0])
-                rows.append((period, g is not None, res[2], "candle", t_in))
+                rows.append((period, g is not None, res[2], "candle", t_in, mint, res[1]))
             continue
         ratios = [p / cp for t, p in zip(times, prices) if (cp := candle_price(cs, t))]
         k = statistics.median(ratios) if ratios else 1.0
@@ -90,7 +105,8 @@ def replay(args) -> tuple[list, dict]:
         fill = first_buy(times, prices, t85, g, CAP, args.react)
         if exit_px is None or fill is None:
             continue   # graduated (or passed 97%) before a first-sight buy could land
-        rows.append((period, g is not None, net(fill, exit_px * k, g is not None), "trades", t85))
+        rows.append((period, g is not None, net(fill, exit_px * k, g is not None), "trades", t85, mint,
+                     g + 300 if g is not None else t85 + 7200))
     weight = {key: population[key] / max(1, downloaded[key]) for key in population}
     return rows, weight
 

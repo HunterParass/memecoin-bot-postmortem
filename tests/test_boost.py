@@ -1171,8 +1171,13 @@ def test_a_variant_can_enter_later_than_the_trigger():
                   (0.84 * gp, 0.9 * gp, 0.8 * gp, 0.9 * gp)] + [(1.1 * gp, 1.2 * gp, 1.0 * gp, 1.1 * gp)] * 6)
     v = ShadowVariant(entry_frac=0.8, stop_pct=100, exit_after_s=180)
     r = replay_variant(NOW, 0.6 * gp, 0.6, {}, v, cs, NOW + 250, NOW + 7200, COSTS, 30.0, 180.0, 1800.0)
-    # bought at the open after the first close at 80% (0.84), sold 180 s after graduation (1.1)
-    assert r["reason"] == "sold into BOOST" and r["ret"] == pytest.approx((1.1 / 0.84 - 1) * 100, abs=1e-2)
+    # bought at first sight of 80% (the second candle's high), 3% above it, sold 180 s after graduation (1.1)
+    assert r["reason"] == "sold into BOOST" and r["ret"] == pytest.approx((1.1 / 0.824 - 1) * 100, abs=1e-2)
+    # a coin that graduates seconds after touching the level couldn't have been bought
+    fast = candles([(0.6 * gp, 0.7 * gp, 0.6 * gp, 0.7 * gp), (0.7 * gp, 0.9 * gp, 0.7 * gp, 0.9 * gp)]
+                   + [(1.1 * gp,) * 4] * 6)
+    assert replay_variant(NOW, 0.6 * gp, 0.6, {}, v, fast, NOW + 95, NOW + 7200, COSTS, 30.0, 180.0,
+                          1800.0)["ret"] is None
     # graduated before ever reaching 80% on the curve: no trade
     early = candles([(0.6 * gp, 0.7 * gp, 0.6 * gp, 0.7 * gp)] + [(1.1 * gp,) * 4] * 6)
     assert replay_variant(NOW, 0.6 * gp, 0.6, {}, v, early, NOW + 60, NOW + 7200, COSTS, 30.0, 180.0,
@@ -1447,7 +1452,8 @@ async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_
                       curve_time_stop_s=7200.0)
     st = book.record(t, traded=False)
     assert await book.resolve_once(NOW + 3000) == 1
-    assert st.entry_ts == NOW + 180 and st.entry_price == pytest.approx(0.9 * gp) and st.reason == "sold into BOOST"
+    # first sight of 85% is the +120 s candle (high 0.9): bought mid-minute, 3% above the level
+    assert st.entry_ts == NOW + 150 and st.entry_price == pytest.approx(0.85 * 1.03 * gp) and st.reason == "sold into BOOST"
     assert st.variants["buy at the trigger (60%+)"]["ret"] > st.ret_pct            # bought earlier, gained more
     # a coin that graduates straight from 60%: the buy rule never buys it, the 60% variant does
     t2 = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("S", frac=0.62, now=NOW)], NOW)[0]
