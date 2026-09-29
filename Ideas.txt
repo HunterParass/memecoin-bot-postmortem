@@ -1702,6 +1702,25 @@ and graduation price curves (`memebot migration-curve`).
     trade, jackpots per 100, first sight vs look again on our own coins.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: KEEP PAPER TRADING FOR WEEKS, NOT DAYS
 
+203. Skip climbs made of small buys   [BUILT: ON AT 0.3 SOL]
+    Follow-up to #198 on graduation, which is yes/no and far less noisy than
+    returns. Among the check rule's buys (~300, 56 never graduated), the climb's
+    average buy predicts graduation in every period (AUC 0.68 / 0.71 / 0.60;
+    ~3 standard errors in each of the two big periods); one wallet's share points
+    the other way (0.36 / 0.42 / 0.31). A model trained on two periods catches
+    37-50% of the third period's non-graduates in its lowest 15%. As a plain skip
+    rule, every cut from 0.2 to 0.5 SOL helps in all three periods (+2 to +7.5
+    points a coin, also without each period's best coin); above 0.5 it starts to
+    skip the biggest jackpot (a 12x whose climb averaged 0.56 SOL). 0.3 skips
+    5-13% of buys and a quarter to a third of the non-graduates.
+    BUILT Sept 30: strategies.boost.min_climb_avg_buy_sol 0.3. At the look the bot
+    reads the trades up to its first sight of 85% (one request, ~1 s; it buys
+    anyway if the request fails) and skips "small-buy climb" coins. The shadow
+    book still scores them, so "triggers by decision" in the report shows what
+    the skip saved or cost on our own coins. Turn off (0) if it costs money over
+    2-3 weeks.
+    IMPORTANCE 6 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: ON, CHECK AFTER 2-3 WEEKS
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    Sept 30: our bot's first week of paper data (7 days, 71 shadow trades) averaged +16.5% a trade
@@ -1710,7 +1729,10 @@ and graduation price curves (`memebot migration-curve`).
    when real money would have stopped (#199). New: coin types at the buy are recorded and
    reported (#198: small-buy climbs and one-wallet pushes lost in every history period, not
    proven); the report shows the typical trade and averages without outliers (#200). Tested no:
-   hour of day (#197), jackpot look-alikes by hour/age (#201).
+   hour of day (#197), jackpot look-alikes by hour/age (#201). Later: small-buy climbs predict
+   non-graduation in every period, so the bot now skips climbs averaging under 0.3 SOL a buy
+   (#203); the entry rules are re-checked on our own coins (#191); proving the edge will take
+   months of trades, not a weekend (#202).
    CORRECTION (Sept 29, evening): the first-sight numbers below left out the coins that
    spike to 85% and crash (their downloads missed the spike). With them, first sight lost
    -14% / +2% / -13% a trade. The bot now looks again 15 s after first sight and buys only

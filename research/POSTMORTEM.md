@@ -570,7 +570,18 @@ skipping one-wallet pushes (over 40%): +4.0 / +1.9 / +10.1. Consistent, but each
 logistic model of all features looked strong until a study bug was fixed (the first price at 85% taken from
 the wrong trade when several share a second); after the fix, shuffled outcomes matched it 8% of the time.
 So: not proven. The bot now records the climb at every buy and `memebot report` shows returns and
-graduation by type; skip them only if our own trades agree for 2–3 weeks.
+graduation by type.
+
+Graduation settles it better than returns (yes/no, far less noise; the coins that never graduate lose ~88%
+each). The climb's average buy predicts graduation in every period (AUC 0.68 / 0.71 / 0.60, about three
+standard errors in each of the two big periods), and any skip cut from 0.2 to 0.5 SOL helped every period
+by +2 to +7.5 points a coin. The bot now skips climbs averaging under 0.3 SOL a buy (5–13% of buys, a
+quarter to a third of the non-graduates; `strategies.boost.min_climb_avg_buy_sol`, Ideas #203). The shadow
+book keeps scoring the skipped coins, so our own data shows whether it pays.
+
+**How long until we know** (Ideas #202). One trade swings about ±117% around a few %; the typical trade
+loses ~9%. Proving +4% a trade needs ~3,200 trades. The readiness gate at 200 trades says GO 11% of the
+time with zero edge and 31% of the time with a real +5% edge (table in research/LIVE_READINESS.md).
 
 **Jackpots** (research/jackpot_study.py, #201). Of 728 graduations a bot could buy, 2.9 per 100 (Jul–Aug)
 and 5.0 per 100 (Aug–Sep) were 2.5x+ five minutes after graduating. Hour of day, age at graduation and time

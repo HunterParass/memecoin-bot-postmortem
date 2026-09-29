@@ -108,7 +108,8 @@ def _decision(why: str) -> str:
                        ("not ready for real money", "not ready for real money"), ("max positions", "slots full"),
                        ("position", "slots full"), ("exposure", "exposure limit"), ("edge", "edge too small"),
                        ("size", "size too small"), ("paused", "paused"), ("kill", "kill switch"),
-                       ("daily", "daily loss limit"), ("cooldown", "cooldown"), ("order failed", "order failed")):
+                       ("daily", "daily loss limit"), ("cooldown", "cooldown"), ("order failed", "order failed"),
+                       ("small-buy climb", "small-buy climb")):
         if key in w:
             return label
     return w[:40] or "not bought"
@@ -1096,9 +1097,17 @@ class Engine:
                 continue
             if first is not None and st is not None and self.shadow is not None:
                 self.shadow.add_features(st, {"held_buy_level_s": round(now - first, 1)})
-                if cfg.record_trigger_context:
-                    self._spawn(self.shadow.climb_at_buy(st, first))   # how it climbed to 85% (#198)
             ok, why = self._boost_can_buy(now)
+            if first is not None and st is not None and self.shadow is not None and cfg.record_trigger_context:
+                if ok and cfg.min_climb_avg_buy_sol > 0:
+                    # how it climbed to 85% decides the buy (#203): wait for the one request it takes
+                    await self.shadow.climb_at_buy(st, first)
+                    f = st.features
+                    if f.get("climb_seen") and f.get("climb_avg_buy", 1e9) < cfg.min_climb_avg_buy_sol:
+                        ok, why = False, (f"small-buy climb: average buy {f['climb_avg_buy']:.2f} SOL from 75% to "
+                                          f"85%, under {cfg.min_climb_avg_buy_sol:g}")
+                else:
+                    self._spawn(self.shadow.climb_at_buy(st, first))   # recorded for the report (#198)
             if not self.sol_price:
                 self.sol_price = await self.market.sol_price() or self.sol_price
             live = BoostTrigger(mint, t.symbol, now, mcap, frac, t.below_peak_pct, t.created_at,

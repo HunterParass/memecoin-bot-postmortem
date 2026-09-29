@@ -1953,3 +1953,33 @@ async def test_triggers_only_the_first_touch_bought_get_an_early_path_for_the_en
     first = next(x for x in lines if x.strip().startswith("first sight"))
     look = next(x for x in lines if x.strip().startswith("look again"))
     assert "bought 5" in first and "bought 4" in look                          # the spike is first sight's alone
+
+
+async def test_a_climb_made_of_small_buys_is_not_bought():
+    class ClimbApi:
+        async def trades_before(self, mint, before, pages):
+            size = 0.1 if mint == "SMALL" else 1.0
+            return [_curve_trade(before - 100, "A", True, 2.0, 0.70)] + [
+                _curve_trade(before - 60 + i, f"W{i}", True, size, 0.76 + i * 0.01) for i in range(10)], True
+
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    assert cfg.strategies.boost.min_climb_avg_buy_sol == 0.3 and cfg.strategies.boost.record_trigger_context
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.shadow._record_api = ClimbApi()
+    eng.boost_api = FakeScanApi([coin("SMALL", frac=0.88, now=NOW), coin("REAL", frac=0.87, now=NOW)])
+    assert await eng.boost_once() == 0
+    clock.advance(16)
+    eng.boost_api = FakeScanApi([coin("SMALL", frac=0.89, now=NOW), coin("REAL", frac=0.89, now=NOW)])
+    assert await eng.boost_once() == 1
+    assert [p.mint for p in eng.portfolio.open_positions()] == ["REAL"]
+    small = next(t for t in eng.shadow.trades if t.mint == "SMALL")
+    assert small.decision == "small-buy climb" and small.features["climb_avg_buy"] == 0.1
+    real = next(t for t in eng.shadow.trades if t.mint == "REAL")
+    assert real.decision == "bought" and real.features["climb_type"] == "the rest"

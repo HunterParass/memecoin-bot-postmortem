@@ -336,6 +336,12 @@ class BoostStrategyConfig(StrategyToggle):
     # Ideas #195: pump.fun lets creators set their own fee (1.5-3% a side on 5 of 100 coins checked, against
     # ~0.3% by default). Skip coins whose creator-set fee is above this (bps), read from the curve at the buy.
     max_creator_fee_bps: int = 100
+    # Ideas #198/#203: skip a coin whose climb from 75% to 85% was made of small buys (average under this, SOL),
+    # read from its trades just before the buy (one pump.fun request; if it fails the bot buys anyway). Such
+    # climbs graduated less often in all three history periods; any cut from 0.2 to 0.5 SOL added +2 to +7
+    # points a coin in every period, 0.3 skips 5-13% of buys and a quarter to a third of the coins that never
+    # graduated. 0 = off. Skipped coins show as "small-buy climb" in the report, with their shadow results.
+    min_climb_avg_buy_sol: float = 0.3
     shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
     # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep
