@@ -68,8 +68,8 @@ def check_decision(times, prices, t85, g, check_s=CHECK_S):
     return None
 
 
-def features(tr, prices, t85, t_dec, late) -> dict:
-    i85 = bisect.bisect_left([x[TS] for x in tr], t85)
+def features(tr, prices, i85, t_dec, late) -> dict:
+    t85 = tr[i85][TS]
     below = [i for i in range(i85) if prices[i] < 0.75]
     f: dict = {"late": float(late), "hour": datetime.fromtimestamp(t_dec, timezone.utc).hour}
     if below:
@@ -149,7 +149,7 @@ def collect(args) -> tuple[list, dict, dict]:
             dropped["no price for the sale"] += 1
             continue
         rows.append((period, g is not None, net(fill, exit_px * k, g is not None),
-                     features(tr, prices, t85, t_dec, late), mint))
+                     features(tr, prices, i85, t_dec, late), mint))
     return rows, {key: population[key] / max(1, downloaded[key]) for key in population}, dict(dropped)
 
 

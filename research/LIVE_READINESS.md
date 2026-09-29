@@ -79,6 +79,7 @@ current rules.
 | 131 | Keep `curve_slippage_bps: 1500` | Tested Sept 29: 5–10% slippage skips the fast graduators, the coins that pay |
 | – | A fresh wallet holding only the stake (`memebot wallet new`), backed up offline | The key never leaves your PC, but keep the risk small |
 | – | Size | The bot sizes BOOST at `risk.risk_per_trade_pct` ÷ 30%. `memebot init --bankroll 0.8` set 2.0, so ~6.7% of equity (~0.053 SOL), with a 0.04 SOL floor (`risk.min_position_sol`). Fine for paper. With real money, use 2–3% (`risk_per_trade_pct` 0.6–0.9). On 0.8 SOL that is 0.016–0.024 SOL, under the floor, so the bot would skip every trade. Either fund 1.5–2.5 SOL, or lower the floor and pay the higher fees in the table above |
+| 199 | Kill switch sized to the strategy | Paper ignores the kill switch now (`risk.paper_ignores_pauses`), real money doesn't. Replayed over 300 trades, a 25–30% kill switch trips in 97–100% of runs at 5–7% a trade, good months included; at 2% a trade a 40% kill switch trips in ~7%. Pick `risk_per_trade_pct` and `max_drawdown_pct` together, from that table (POSTMORTEM, Sept 30) |
 | – | First live week | `risk.max_open_positions: 1` and the smallest size. The point is to check fills and landing times against paper, not to make money |
 
 ## How to go live (only when every box above is ticked)

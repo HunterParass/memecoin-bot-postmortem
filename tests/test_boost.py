@@ -1832,3 +1832,54 @@ async def test_the_boost_watchdog_alerts_and_stops_buying_when_the_buyback_is_sw
     assert not ok and "switched off on-chain" in why                    # even in paper
     Pools.rpc.raw = _global_config(True)
     assert await eng.boost_watch_once() is True and eng._boost_can_buy(NOW)[0]
+
+
+def _curve_trade(ts, wallet, buy, sol, frac):
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    return [ts, wallet, buy, sol, sol / (frac * GRAD_PRICE_SOL), frac * GRAD_PRICE_SOL]
+
+
+def test_climb_features_name_how_a_coin_reached_85_percent():
+    from memebot.strategy.boost import climb_features
+
+    start = [_curve_trade(NOW - 300, "EARLY", True, 2.0, 0.70)]
+    # one wallet does most of the buying from 75% to 85%, in big buys, two wallets in the same second
+    pushed = start + [_curve_trade(NOW - 60, "WHALE", True, 3.0, 0.78), _curve_trade(NOW - 40, "WHALE", True, 3.0, 0.82),
+                      _curve_trade(NOW - 40, "RETAIL", True, 1.0, 0.83), _curve_trade(NOW - 30, "RETAIL", False, 0.5, 0.82),
+                      _curve_trade(NOW - 20, "WHALE", True, 2.0, 0.86)]
+    f = climb_features(pushed)
+    assert f["climb_type"] == "one wallet" and f["climb_seen"] and f["climb_s"] == 280.0
+    assert f["climb_buyers"] == 2 and f["climb_top1_pct"] == round(8 / 9 * 100, 1) and f["climb_bundle"] == 2
+    assert f["climb_avg_buy"] == 2.25 and f["climb_sell_pct"] == round(0.5 / 9.5 * 100, 1)
+    small = start + [_curve_trade(NOW - 60 + i, f"W{i}", True, 0.2, 0.76 + i * 0.01) for i in range(10)]
+    assert climb_features(small)["climb_type"] == "small buys"
+    crowd = start + [_curve_trade(NOW - 60 + i, f"W{i}", True, 1.0, 0.76 + i * 0.01) for i in range(10)]
+    assert climb_features(crowd)["climb_type"] == "the rest"
+    assert climb_features(start) == {}                                  # never at 85% in these trades
+    no_start = climb_features(crowd[1:])                               # the page starts above 75%
+    assert not no_start["climb_seen"] and "climb_s" not in no_start
+
+
+async def test_the_climb_is_recorded_once_and_the_report_groups_trades_by_it():
+    class Api:
+        def __init__(self):
+            self.calls = []
+
+        async def trades_before(self, mint, before, pages):
+            self.calls.append(before)
+            return [_curve_trade(NOW - 100, "A", True, 1.0, 0.70),
+                    _curve_trade(NOW - 50, "B", True, 0.1, 0.80), _curve_trade(NOW - 40, "C", True, 0.1, 0.86)], True
+
+    book = closed_book([])
+    book._record_api = api = Api()
+    st = book.record(trig("CLIMB"), traded=True)
+    assert await book.climb_at_buy(st, NOW - 30)
+    assert api.calls == [NOW - 29] and st.features["climb_type"] == "small buys"
+    assert not await book.climb_at_buy(st, NOW - 30)                    # once per trigger
+    st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW + 600, -90.0, "time stop", None
+    other = book.record(trig("OTHER"), traded=True)
+    other.exit_ts, other.ret_pct, other.reason, other.graduated_at = NOW + 600, 30.0, "sold into BOOST", NOW + 60
+    other.features["climb_type"] = "the rest"
+    text = "\n".join(book.breakdown(NOW + 700))
+    assert "by how it climbed to 85% (#198): small buys -90% (1, 0% graduated), the rest +30% (1, 100% graduated)" in text

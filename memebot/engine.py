@@ -1096,6 +1096,8 @@ class Engine:
                 continue
             if first is not None and st is not None and self.shadow is not None:
                 self.shadow.add_features(st, {"held_buy_level_s": round(now - first, 1)})
+                if cfg.record_trigger_context:
+                    self._spawn(self.shadow.climb_at_buy(st, first))   # how it climbed to 85% (#198)
             ok, why = self._boost_can_buy(now)
             if not self.sol_price:
                 self.sol_price = await self.market.sol_price() or self.sol_price

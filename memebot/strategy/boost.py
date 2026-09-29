@@ -357,6 +357,54 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
     return out
 
 
+SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
+ONE_WALLET_PCT = 40.0    # ...or one wallet did more than this share of the climb's buying
+
+
+def climb_features(trades: list[list]) -> dict:
+    """How a coin climbed from 75% to 85% of the graduation price (Ideas #198), from its curve trades up to the
+    moment the bot first saw it at 85%, oldest first ([ts, wallet, is_buy, sol, tokens, ...]). The climb is the
+    stretch from the last trade under 75% to the first at 85%+ after it. On the Jul-Sep climbs (per trade, three
+    periods) coins pushed there by small buys (average under 0.5 SOL) or mostly by one wallet (over 40% of the
+    buying) did worse and graduated less often in every period (research/coin_types_study.py); recorded so our
+    own trades can confirm or kill that before any rule uses it."""
+    fr = [(x, x[3] / x[4] / GRAD_PRICE_SOL) for x in trades if len(x) >= 5 and x[4] > 0]
+    below = [i for i, (_, f) in enumerate(fr) if f < 0.75]
+    start = below[-1] + 1 if below else 0
+    i85 = next((i for i in range(start, len(fr)) if fr[i][1] >= 0.85), None)
+    if i85 is None:
+        return {}
+    stretch = [x for x, _ in fr[start:i85 + 1]]
+    buys = [x for x in stretch if x[2]]
+    by_wallet: dict[str, float] = {}
+    per_second: dict[float, set] = {}
+    for x in buys:
+        by_wallet[x[1]] = by_wallet.get(x[1], 0.0) + x[3]
+        per_second.setdefault(x[0], set()).add(x[1])
+    total = sum(by_wallet.values())
+    vol = sum(x[3] for x in stretch)
+    out = {"climb_seen": bool(below), "climb_buyers": len(by_wallet),
+           "climb_avg_buy": round(total / len(buys), 4) if buys else 0.0,
+           "climb_top1_pct": round(max(by_wallet.values()) / total * 100, 1) if total else 100.0,
+           "climb_sell_pct": round(sum(x[3] for x in stretch if not x[2]) / vol * 100, 1) if vol else 0.0,
+           "climb_bundle": max((len(v) for v in per_second.values()), default=0)}
+    if below:
+        out["climb_s"] = round(fr[i85][0][0] - fr[below[-1]][0][0], 1)
+    out["climb_type"] = coin_type(out)
+    return out
+
+
+def coin_type(f: dict) -> str:
+    """The coin types the report groups BOOST buys by (Ideas #198)."""
+    if "climb_avg_buy" not in f:
+        return "unknown"
+    if f["climb_avg_buy"] < SMALL_BUYS_SOL:
+        return "small buys"
+    if f.get("climb_top1_pct", 0.0) > ONE_WALLET_PCT:
+        return "one wallet"
+    return "the rest"
+
+
 def feature_report(trades: list[ShadowTrade], min_trades: int = 60) -> list[str]:
     """Which recorded trigger features separate good shadow trades from bad (Ideas #80/#81/#107/#108/#172)?
 
@@ -782,6 +830,24 @@ class ShadowBook:
         self._persist([st])
         return True
 
+    async def climb_at_buy(self, st: ShadowTrade, first_seen: float) -> bool:
+        """The climb from 75% to 85% before the bot first saw the coin at its buy level (Ideas #198): one
+        pump.fun request for the trades up to that moment, whose features go on the shadow trade."""
+        api = self.record_api
+        if api is None or "climb_type" in st.features or not hasattr(api, "trades_before"):
+            return False
+        try:
+            trades, _ = await api.trades_before(st.mint, first_seen + 1.0, 1)
+        except Exception as exc:
+            log.debug("climb of %s: %s", st.symbol, exc)
+            return False
+        feats = climb_features(trades)
+        if not feats:
+            return False
+        st.features.update(feats)
+        self._persist([st])
+        return True
+
     async def tapes_once(self, now: float, max_n: int = 3) -> int:
         """Fetch the curve trades before recent triggers that don't have them yet (Ideas #137): keep the raw
         trades in the store and their features on the shadow trade. Returns how many were saved."""
@@ -1036,6 +1102,19 @@ class ShadowBook:
                lambda lo, hi: f"{lo:02d}-{hi:02d}")
         bucket("entry level", lambda t: t.frac, (0, 0.65, 0.70, 2.0),
                lambda lo, hi: f"{lo:.0%}-{hi:.0%}" if hi < 2 else f"{lo:.0%}+")
+        # Ideas #198: how the coin climbed from 75% to 85%. In the research, climbs made of small buys or mostly
+        # one wallet's did worse in all three periods; this is the check on our own trades
+        typed = [t for t in rows if t.features.get("climb_type") in ("small buys", "one wallet", "the rest")]
+        if typed:
+            cells = []
+            for name in ("small buys", "one wallet", "the rest"):
+                sel = [t for t in typed if t.features["climb_type"] == name]
+                if sel:
+                    g = sum(t.graduated_at is not None for t in sel) / len(sel)
+                    cells.append(f"{name} {m([t.ret_pct for t in sel]):+.0f}% ({len(sel)}, {g:.0%} graduated)")
+            out.append("    by how it climbed to 85% (#198): " + ", ".join(cells)
+                       + f" [small buys = average under {SMALL_BUYS_SOL:g} SOL, one wallet = over "
+                         f"{ONE_WALLET_PCT:.0f}% of the buying]")
         return out
 
     def variant_lines(self, now: float, days: float = 14.0, min_triggers: int = 50) -> list[str]:

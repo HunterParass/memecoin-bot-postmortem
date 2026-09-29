@@ -540,6 +540,43 @@ run away between the decision and the fill are the fast graduators, the ones tha
 average above 0 by more than one standard error. The go/no-go checklist is in research/LIVE_READINESS.md
 (today: no-go).
 
+## Coin types, jackpots and the kill switch (Sept 30)
+
+**Our bot's first paper week.** The paper report (7 days, 71 shadow trades) averaged +16.5% a trade, 49%
+winners, 89% of the coins graduated; the last 24 h +52.8% on 25 trades. That is in line with the good
+history months (Aug–Sep +14% a trade), and like them it comes mostly from a few big coins.
+
+**The kill switch** had blocked 24 of those triggers (their shadow twins summed +1,275%). Replaying the
+check rule's real trade mix over 300 trades from 0.8 SOL: at 5% a trade a 25% drawdown kill switch trips in
+97–100% of runs, good months included (in an Aug–Sep-like month the median result falls from 2.96 to
+0.98 SOL); at 2% a trade it trips in 45% of runs (21% in good months, 67% in bad), and a 40% switch in 7%.
+BOOST's drawdowns are normal, not a malfunction. Paper now keeps trading through the kill switch, the daily
+loss limit and the loss-streak cooldown and reports when real money would have stopped
+(`risk.paper_ignores_pauses`); real money obeys them. Size and kill threshold must be chosen together
+before any real money.
+
+**Coin types at the buy** (research/coin_types_study.py, Ideas #198). On the ~280 coins the check rule buys,
+13 features of the trades before the buy, in thirds per period:
+
+| Feature (low third vs high third) | Jul–Aug | Aug–Sep | Sep 25–28 |
+|---|---|---|---|
+| climb's average buy: small vs big | −16% vs +8% | −25% vs +4% | −34% vs +25% |
+| graduated | 79% vs 94% | 70% vs 95% | 77% vs 89% |
+| biggest wallet's share of the climb: small vs big | 0% vs −14% | +9% vs −2% | +108% vs −28% |
+
+Skipping small-buy climbs (average under 0.5 SOL) as a fixed rule: +3.6 / +5.3 / +4.9 points a coin;
+skipping one-wallet pushes (over 40%): +4.0 / +1.9 / +10.1. Consistent, but each inside its own noise, with
+1–2 of 13 features expected to look consistent by luck, and the cut picked after seeing the thirds. A
+logistic model of all features looked strong until a study bug was fixed (the first price at 85% taken from
+the wrong trade when several share a second); after the fix, shuffled outcomes matched it 8% of the time.
+So: not proven. The bot now records the climb at every buy and `memebot report` shows returns and
+graduation by type; skip them only if our own trades agree for 2–3 weeks.
+
+**Jackpots** (research/jackpot_study.py, #201). Of 728 graduations a bot could buy, 2.9 per 100 (Jul–Aug)
+and 5.0 per 100 (Aug–Sep) were 2.5x+ five minutes after graduating. Hour of day, age at graduation and time
+at 85%+ show no pattern that holds in both periods (the paper report's "18–24 UTC +96%" and "0–5 min old
++63%" are 16 and 26 trades). At the buy, the jackpots look like a lottery.
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

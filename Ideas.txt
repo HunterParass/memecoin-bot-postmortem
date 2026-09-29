@@ -1604,14 +1604,93 @@ and graduation price curves (`memebot migration-curve`).
     holder-reward). Not worth building.
     IMPORTANCE 1 | RISK LOW | COST free | EFFORT M | MY CALL: SKIP
 
-197. Hour of day on the corrected entries   [NEW]
+197. Hour of day on the corrected entries   [TESTED: NO]
     #92 (time of day) was judged on the old first-sight data that left out the
     spike-and-crash coins. Spikes may cluster in busy hours (more bots awake).
     Re-run the hour buckets with the second look (#184) on the complete climbs.
-    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST AFTER THE RE-FETCH
+    Sept 30: our bot's own paper report (7 days of shadow trades) showed 18-24 UTC
+    at +96% (16 trades) against -6/-7% for the rest. On the history it does not
+    hold: the check rule's trades by hour were flat in Jul-Aug (-6% early vs -4%
+    late) and better late only in Aug-Sep; on all 728 graduations a bot could buy,
+    jackpots (2.5x+ 5 min after graduating) per 100 were 3.6 / 2.0 / 3.8 / 2.2 in
+    the four 6-hour blocks in Jul-Aug and 3.6 / 0 / 8.6 / 6.7 in Aug-Sep
+    (research/jackpot_study.py). A few lucky evenings, not a pattern yet.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: TRASH (WATCH "by hour" IN THE REPORT)
+
+ -- Sept 30: coin types, pattern recognition and the kill switch --
+
+198. Coin types at the buy: how the coin climbed from 75% to 85%   [BUILT: RECORDING]
+    The check rule (#184) buys ~280 of the history's coins. Sorting them by the
+    trades before the buy (research/coin_types_study.py): of 13 tape features, two
+    pointed the same way in all three periods, for both return and graduation:
+      - small buys: the climb's average buy under ~0.5 SOL (many small pushes):
+        -16 / -25 / -34% a trade, 70-79% graduated; big average buys +8 / +4 / +25%,
+        89-95% graduated;
+      - one wallet: one wallet did ~45%+ of the climb's buying: -14 / -2 / -28%.
+    As fixed rules on each period: skipping small-buy climbs (under 0.5 SOL) adds
+    +3.6 / +5.3 / +4.9 points a coin, skipping one-wallet pushes (over 40%) +4.0 /
+    +1.9 / +10.1, both also without each period's best coin. Honest caveats: with
+    13 features, 1-2 "consistent" ones are expected by luck; each period's gain is
+    inside its own noise; the 0.5 SOL cut was set after seeing the thirds. A
+    logistic model of all of them looked strong until a bug in the study (the
+    first price at 85% taken from the wrong trade when several share a second)
+    was fixed: then shuffled outcomes matched it 8% of the time. Not proven.
+    Nothing else held: rockets, bundles, slow grinds, crowd size, the last
+    minute's buying, the look's price move, hour.
+    BUILT Sept 30: at every buy decision the bot reads the trades up to the moment
+    it first saw 85% (one pump.fun request) and records climb_avg_buy,
+    climb_top1_pct, climb_buyers, climb_bundle, climb_s, climb_sell_pct and a
+    climb_type (small buys / one wallet / the rest). `memebot report` adds "by how
+    it climbed to 85%" (return and graduation per type); `memebot feature-report`
+    includes the numbers. If small buys and one wallet keep losing on our own
+    trades for 2-3 weeks, skip them (a one-line rule).
+    IMPORTANCE 7 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: READ AFTER 2-3 WEEKS OF DATA
+
+199. Paper keeps trading through the kill switch   [BUILT]
+    Our bot's paper report: the kill switch had blocked 24 BOOST triggers in a
+    week (their shadow twins summed +1275%). BOOST is a lottery: replayed over 300
+    trades from 0.8 SOL with the check rule's real trade mix, a 25% drawdown kill
+    switch trips in 97-100% of runs at 5% a trade, good months included (the
+    median result falls from 2.96 to 0.98 SOL in an Aug-Sep-like month); at 2% a
+    trade it trips in 45% (21% in good months, 67% in bad). A paper run that
+    obeys it stops before it has measured anything.
+    BUILT Sept 30: risk.paper_ignores_pauses (on). Paper tracks the kill switch,
+    the daily loss limit and the loss-streak cooldown, alerts that real money
+    would stop, and keeps buying ("bought, real money paused"). Real money always
+    obeys them. Before any real money: pick the size and the kill threshold
+    together (at 2% a trade a 40% kill switch tripped in 7% of runs), see #193.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
+
+200. Averages without outliers in the report   [BUILT] (your idea)
+    One +1,220% trade among ordinary ones made "Avg win" +337% in our paper
+    journal, which says nothing about the typical trade. `memebot report` now
+    adds the typical (median) win and loss, and the averages without outliers:
+    trades more than 3x the middle spread of the OTHER trades beyond their
+    quartiles (so one +1,000,000% trade among three +10% ones is caught). The
+    shadow lines show the typical shadow trade next to the average. For BOOST the
+    outliers are where the profit comes from, so read both.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: BUILT
+
+201. Jackpots: what graduations 2.5x+ within 5 minutes look like   [TESTED: NOTHING YET]
+    #188 needs our own data, but every graduation can be scored whether or not a
+    rule bought it. Of 728 graduations a bot could buy (at 85%+ for 22 s+ before
+    graduating; 1,290 more were pushed through in seconds or opened far from the
+    graduation price), 2.9 per 100 in Jul-Aug and 5.0 per 100 in Aug-Sep were
+    2.5x+ five minutes after graduating (research/jackpot_study.py). By hour, by
+    age at graduation (our report's "0-5 min +63%" on 26 trades) and by how long
+    they sat at 85%+: no pattern holds in both periods. Socials weren't recorded
+    in the download. The jackpots look like a lottery at the buy.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: RE-RUN WITH OUR OWN TRIGGERS (#188)
 
 ================================================================================
- MY TOP LIST (updated Sept 29)
+ MY TOP LIST (updated Sept 30)
+   Sept 30: our bot's first week of paper data (7 days, 71 shadow trades) averaged +16.5% a trade
+   (+52.8% in the last 24 h): in line with the good history months, still mostly a few big coins.
+   Fixed: the kill switch had blocked 24 triggers; paper now keeps trading through it and says
+   when real money would have stopped (#199). New: coin types at the buy are recorded and
+   reported (#198: small-buy climbs and one-wallet pushes lost in every history period, not
+   proven); the report shows the typical trade and averages without outliers (#200). Tested no:
+   hour of day (#197), jackpot look-alikes by hour/age (#201).
    CORRECTION (Sept 29, evening): the first-sight numbers below left out the coins that
    spike to 85% and crash (their downloads missed the spike). With them, first sight lost
    -14% / +2% / -13% a trade. The bot now looks again 15 s after first sight and buys only
