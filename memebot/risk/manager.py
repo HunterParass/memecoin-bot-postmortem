@@ -47,6 +47,8 @@ class RiskManager:
     def __init__(self, cfg: RiskConfig) -> None:
         self.cfg = cfg
         self.state = RiskState()
+        # paper mode with risk.paper_ignores_pauses: the pauses are tracked and reported, never enforced
+        self.ignore_pauses = False
 
     # ---- equity tracking --------------------------------------------------
     def update_equity(self, equity: float, now: float) -> list[str]:
@@ -65,12 +67,16 @@ class RiskManager:
             if dd >= self.cfg.max_drawdown_pct:
                 s.kill_switch = True
                 s.kill_reason = f"drawdown {dd:.1f}% from peak {s.peak_equity:.3f} SOL"
-                msgs.append(f"KILL SWITCH: {s.kill_reason}. Trading stopped until manually reset.")
+                msgs.append(f"KILL SWITCH: {s.kill_reason}. " + (
+                    "Real money would stop here until reset; paper keeps trading (risk.paper_ignores_pauses)."
+                    if self.ignore_pauses else "Trading stopped until manually reset."))
         if s.day_start_equity > 0 and s.halted_until_day is None:
             day_loss = (1 - equity / s.day_start_equity) * 100
             if day_loss >= self.cfg.daily_loss_limit_pct:
                 s.halted_until_day = self._next_day(day)
-                msgs.append(f"Daily loss limit hit ({day_loss:.1f}%). New entries paused until {s.halted_until_day} UTC.")
+                msgs.append(f"Daily loss limit hit ({day_loss:.1f}%). " + (
+                    f"Real money would pause new entries until {s.halted_until_day} UTC; paper keeps trading."
+                    if self.ignore_pauses else f"New entries paused until {s.halted_until_day} UTC."))
         return msgs
 
     @staticmethod
@@ -122,15 +128,22 @@ class RiskManager:
         return msgs
 
     # ---- gates ----------------------------------------------------------------
-    def can_trade(self, now: float) -> tuple[bool, str]:
+    def pause(self, now: float) -> str:
+        """The automatic pause in force (kill switch, daily loss limit, loss-streak cooldown), or ""."""
         s = self.state
         if s.kill_switch:
-            return False, f"kill switch ({s.kill_reason})"
+            return f"kill switch ({s.kill_reason})"
         if s.halted_until_day and utc_day(now) < s.halted_until_day:
-            return False, f"daily loss limit (paused until {s.halted_until_day})"
+            return f"daily loss limit (paused until {s.halted_until_day})"
         if now < s.cooldown_until:
-            return False, f"loss-streak cooldown ({(s.cooldown_until - now) / 60:.0f} min left)"
-        return True, ""
+            return f"loss-streak cooldown ({(s.cooldown_until - now) / 60:.0f} min left)"
+        return ""
+
+    def can_trade(self, now: float) -> tuple[bool, str]:
+        why = self.pause(now)
+        if not why or self.ignore_pauses:
+            return True, ""
+        return False, why
 
     def can_open(self, sig: Signal, pf: Portfolio, equity: float, now: float, max_per_strategy: int | None = None) -> tuple[bool, str]:
         ok, why = self.can_trade(now)

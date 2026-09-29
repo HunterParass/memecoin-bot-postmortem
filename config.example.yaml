@@ -158,6 +158,8 @@ risk:                             # `memebot init --bankroll 0.8` tunes this sec
   max_positions_per_strategy: 3
   daily_loss_limit_pct: 8         # stop opening trades for the rest of the UTC day
   max_drawdown_pct: 25            # kill switch: stop everything until you reset it
+  paper_ignores_pauses: true      # paper keeps trading through the kill switch / daily limit and reports
+                                  # when real money would have stopped (real money always obeys them)
   consecutive_loss_cooldown: 4
   cooldown_minutes: 60
   min_edge_multiple: 2.5          # target move must be >= 2.5x the round-trip cost

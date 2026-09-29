@@ -496,6 +496,12 @@ class RiskConfig(BaseModel):
     max_total_exposure_pct: float = 35.0
     daily_loss_limit_pct: float = 8.0
     max_drawdown_pct: float = 25.0     # from equity peak: kill switch
+    # In paper mode the kill switch, the daily loss limit and the loss-streak cooldown only report when real
+    # money would have stopped; paper keeps buying. BOOST is a lottery (many small losses, rare 10x coins):
+    # replayed over 300 trades at the paper size (~5-7% a trade) a 25-30% drawdown kill switch tripped in
+    # 97-100% of runs, good months included, so a paper test that obeyed it would stop before it measured
+    # anything (research/coin_types_study.py, POSTMORTEM "Kill switch"). Real money always obeys them.
+    paper_ignores_pauses: bool = True
     consecutive_loss_cooldown: int = 4
     cooldown_minutes: float = 60.0
     token_reentry_cooldown_minutes: float = 120.0

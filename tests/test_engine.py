@@ -113,6 +113,7 @@ async def test_engine_stop_loss_blacklists_after_emergency():
 
 async def test_engine_kill_switch_blocks_new_trades():
     eng, market, clock = make_engine()
+    eng.risk.ignore_pauses = False                 # as with real money (or risk.paper_ignores_pauses: false)
     eng.risk.state.kill_switch = True
     eng.risk.state.kill_reason = "test"
     await eng.add_candidate(make_candidate("GOOD"))
@@ -120,6 +121,20 @@ async def test_engine_kill_switch_blocks_new_trades():
     clock.advance(25)
     await eng.evaluate_once()
     assert not eng.portfolio.open_positions()
+
+
+async def test_paper_trades_through_the_kill_switch_and_says_real_money_would_stop():
+    eng, market, clock = make_engine()
+    assert eng.risk.ignore_pauses                  # paper, risk.paper_ignores_pauses on by default
+    eng.risk.state.peak_equity = eng.portfolio.cash_sol * 2          # a 50% drawdown
+    msgs = eng.risk.update_equity(eng.portfolio.cash_sol, clock.now())
+    assert eng.risk.state.kill_switch and "paper keeps trading" in msgs[0]
+    assert eng.risk.pause(clock.now()).startswith("kill switch")
+    await eng.add_candidate(make_candidate("GOOD"))
+    await eng.evaluate_once()
+    clock.advance(25)
+    await eng.evaluate_once()
+    assert "GOOD" in eng.portfolio.positions
 
 
 async def test_engine_state_persists_and_restores():

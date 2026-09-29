@@ -1114,10 +1114,12 @@ def cmd_status(args: argparse.Namespace) -> int:
     rows = [r for r in store.closed_positions() if r["closed_at"] and utc_day(r["closed_at"]) == today]
     pnl = sum(r["pnl_sol"] or 0 for r in rows)
     console.print(f"Today: {len(rows)} closed trades, PnL {pnl:+.4f} SOL")
+    paper_note = (" (real money would be stopped; paper keeps trading: risk.paper_ignores_pauses)"
+                  if cfg.mode == "paper" and cfg.risk.paper_ignores_pauses else "")
     if rs.get("kill_switch"):
-        console.print(f"[red]KILL SWITCH ON[/]: {rs.get('kill_reason')}")
+        console.print(f"[red]KILL SWITCH ON[/]: {rs.get('kill_reason')}{paper_note}")
     if rs.get("halted_until_day"):
-        console.print(f"[yellow]New entries paused until {rs['halted_until_day']} (daily loss limit)[/]")
+        console.print(f"[yellow]New entries paused until {rs['halted_until_day']} (daily loss limit)[/]{paper_note}")
     for name, why in paused.items():
         console.print(f"[yellow]paused strategy {name}[/]: {why}")
     vault = store.kv_get("vault_state")

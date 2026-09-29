@@ -146,6 +146,7 @@ class Engine:
 
         self.portfolio = Portfolio(cfg.risk.starting_balance_sol)
         self.risk = RiskManager(cfg.risk)
+        self.risk.ignore_pauses = executor.simulated and cfg.risk.paper_ignores_pauses
         self.costs = CostModel(cfg.execution)
         self.regime = RegimeDetector(cfg.regime)
         self.strategies = [s for s in build_strategies(cfg.strategies) if s.enabled]
@@ -1024,6 +1025,8 @@ class Engine:
         can, halt = self.risk.can_trade(now)
         if not can or self.manual_pause or now < self.entries_blocked_until:
             ok, why = False, halt or "entries paused"
+        elif ok and (pause := self.risk.pause(now)):
+            why = f"{pause}, paper buys anyway" + (f"; {why}" if why else "")
         return ok, why
 
     def _drop_pending(self, mint: str, st, decision: str) -> None:
@@ -1156,7 +1159,8 @@ class Engine:
         skips = sum(self.stats.skipped.values())
         if await self.try_enter(sig) is not None:
             self._price_src[t.mint] = src
-            decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought"), 1
+            decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought, real money paused"
+                                if "paper buys anyway" in why else "bought"), 1
             pos = next((p for p in self.portfolio.open_positions() if p.mint == t.mint), None)
 
             if st is not None and self.shadow is not None and pos is not None and sol:

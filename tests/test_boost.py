@@ -458,13 +458,13 @@ async def test_boost_losing_streaks_dont_pause_it_or_trigger_the_cooldown():
                      entry_sol=0.05, tokens=1.0, remaining_tokens=0.0, high_price_usd=1.0, realized_sol=0.03)
         await eng._on_closed(p, "stop", NOW, emergency=False)
     assert "boost" not in eng.paused_strategies
-    assert eng.risk.state.consecutive_losses == 0 and eng.risk.can_trade(NOW)[0]
+    assert eng.risk.state.consecutive_losses == 0 and not eng.risk.pause(NOW)
     for i in range(4):                                            # other strategies still count
         p = Position(mint=f"M{i}", symbol="M", strategy="migration", stage=Stage.MIGRATED, opened_at=NOW,
                      entry_price_usd=1.0, entry_sol=0.05, tokens=1.0, remaining_tokens=0.0, high_price_usd=1.0,
                      realized_sol=0.03)
         await eng._on_closed(p, "stop", NOW, emergency=False)
-    assert "migration" in eng.paused_strategies and not eng.risk.can_trade(NOW)[0]
+    assert "migration" in eng.paused_strategies and eng.risk.pause(NOW).startswith("loss-streak cooldown")
 
 
 async def test_a_kill_switch_reset_reaches_a_running_bot():
@@ -480,7 +480,7 @@ async def test_a_kill_switch_reset_reaches_a_running_bot():
     eng.store.kv_set("kill_switch_reset_at", _time.time())             # what `memebot reset-kill-switch` writes
     await eng.record_equity_once()
     assert not eng.risk.state.kill_switch and eng.risk.state.halted_until_day is None
-    assert eng.risk.can_trade(eng.clock.now())[0]
+    assert not eng.risk.pause(eng.clock.now())
     assert eng.store.kv_get("risk_state")["kill_switch"] is False      # and the bot saves the reset, not the old state
 
 
@@ -1233,6 +1233,15 @@ async def test_every_trigger_keeps_why_it_was_or_wasnt_bought():
     eng.cfg.strategies.boost.paper_ignores_switch = False
     await eng.boost_once()
     assert eng.shadow.trades[-1].decision == "switch off"
+    eng = boost_engine([10.0] * 20)
+    eng.risk.state.kill_switch, eng.risk.state.kill_reason = True, "drawdown 35% from peak"
+    await eng.boost_once()
+    assert eng.shadow.trades[-1].decision == "bought, real money paused"   # paper keeps measuring
+    eng = boost_engine([10.0] * 20)
+    eng.risk.ignore_pauses = False
+    eng.risk.state.kill_switch, eng.risk.state.kill_reason = True, "drawdown 35% from peak"
+    await eng.boost_once()
+    assert eng.shadow.trades[-1].decision == "kill switch"
     assert _decision("warming up: 3/20 shadow trades closed") == "switch warming up"
     assert _decision("max positions reached for boost") == "slots full"
     book = closed_book([])
