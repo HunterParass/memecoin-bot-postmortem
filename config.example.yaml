@@ -53,7 +53,10 @@ strategies:
     max_frac: 0.97                #   trigger (shadow trade, curve trades and holders recorded)
     buy_frac: 0.85                # buy once it reaches 85% (Sept 28 sweep: buying at 60% with a -30% stop lost ~5% a
     max_buy_frac: 0.97            #   trade with realistic fills; 85% with no stop was the best region), not past 97%
-    buy_confirm_s: 0              # seconds it must hold 85% before buying; a 30 s wait tested mixed (Ideas #182)
+    buy_check_s: 15               # look again 15 s after first seeing 85%; buy only if it's still there, else look
+                                  #   again each minute: skips coins that spike to 85% and crash (Ideas #184)
+    buy_confirm_s: 0              # older wait (used only with buy_check_s: 0)
+    max_creator_fee_bps: 100      # skip coins whose creator set a fee above 1% a side (Ideas #195)
     skip_mayhem: true             # pump.fun's Mayhem (AI-agent) coins get no BOOST buyback
     insider_alarm: false          # sell on the curve if the biggest holders at the buy sell 10% of their bag (#179)
     buy_wait_minutes: 120         # stop watching a trigger after this long
@@ -64,6 +67,7 @@ strategies:
     shadow_window_hours: 24
     shadow_min_trades: 20
     shadow_min_avg_pct: 5         # trade only while they average above +5% (0 = any profit)
+    paper_ignores_switch: true    # paper buys even while the switch is off, to measure the rule (real money never)
     priority_fee_sol: 0.0002      # buys aren't a race: lower fee than execution.priority_fee_sol (sells keep it)
     live_gate: true               # live mode: no real-money BOOST trades until the shadow trades prove it:
     live_min_shadow_trades: 200   #   this many closed ...

@@ -307,17 +307,17 @@ class BoostStrategyConfig(StrategyToggle):
     buy_frac: float | None = 0.85      # buy when the price reaches this share of graduation (None: at the trigger)
     max_buy_frac: float = 0.97         # don't buy a coin already past this (it's about to graduate)
     buy_wait_minutes: float = 120.0    # stop waiting for the buy level after this long
-    # Ideas #182: if above 0, buy only once the coin has been at buy_frac for this long without graduating, at
-    # the first scan after that in range. Replayed trade by trade on complete climbs, waiting 30 s skipped coins
-    # that spike to 85% and collapse (+47 points on each), but paid more for, or skipped, the fast winners:
-    # +2.2 / -0.7 / -16.6 points a coin (forward / Jul-Aug / Aug-Sep) against buying at first sight. 0 = first sight.
+    # Ideas #182: if above 0 (and buy_check_s is 0), buy once the coin has been at buy_frac for this long, at the
+    # first scan after that in range, even if it fell back and came up again in between. 0 = off.
     buy_confirm_s: float = 0.0
-    # Sept 29: if above 0, look again this many seconds after first seeing buy_frac and buy only if the price is
-    # at buy_frac..max_buy_frac at that look; if not, look again every 60 s (until it graduates or
-    # buy_wait_minutes pass). Many coins spike to 85% on bundled buys for a few seconds and collapse; a buyer
-    # at first sight lands in the crash. Unlike buy_confirm_s, a coin that fell back isn't bought on its way
-    # back up between looks (research/entry_rules_study.py). Takes precedence over buy_confirm_s.
-    buy_check_s: float = 0.0
+    # Ideas #184: look again this many seconds after first seeing buy_frac and buy only if the price is at
+    # buy_frac..max_buy_frac at that look; if not, look again every 60 s (until it graduates or buy_wait_minutes
+    # pass). 0 = buy at first sight. Many coins spike to 85% on bundled buys for a few seconds and collapse; a
+    # buyer at first sight lands in the crash. Replayed trade by trade on complete climbs (research/
+    # entry_rules_study.py), per buyable coin, Jul-Aug / Aug-Sep / Sep 25-28: first sight -14.0 / +2.3 / -12.7%,
+    # a look at +15 s -0.9 / +5.4 / +6.7% (buying ~35-40% of the coins). Better in every period, still not
+    # proven: its gains in the last two periods are one 10x coin each.
+    buy_check_s: float = 15.0
     max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
     max_positions: int = 2

@@ -1423,7 +1423,8 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     clock = SimClock(start=NOW)
     eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
                  Store(":memory:"), clock=clock)
-    cfg.strategies.boost.buy_confirm_s = 30.0   # the optional wait at the buy level (off by default)
+    cfg.strategies.boost.buy_check_s = 0.0      # the older wait at the buy level instead of the second look
+    cfg.strategies.boost.buy_confirm_s = 30.0
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
     eng.shadow = closed_book([10.0] * 20, now=NOW)
     eng.shadow.cfg = cfg.strategies.boost
@@ -1535,8 +1536,8 @@ async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_
                       curve_time_stop_s=7200.0)
     st = book.record(t, traded=False)
     assert await book.resolve_once(NOW + 3000) == 1
-    # first sight of 85% is the +120 s candle (high 0.9): bought mid-minute, 3% above the level
-    assert st.entry_ts == NOW + 150 and st.entry_price == pytest.approx(0.85 * 1.03 * gp) and st.reason == "sold into BOOST"
+    # the bot looks again before buying (buy_check_s): the shadow buys after the +120 s candle closes at 88%
+    assert st.entry_ts == NOW + 180 and st.entry_price == pytest.approx(0.9 * gp) and st.reason == "sold into BOOST"
     assert st.variants["buy at the trigger (60%+)"]["ret"] > st.ret_pct            # bought earlier, gained more
     # a coin that graduates straight from 60%: the buy rule never buys it, the 60% variant does
     t2 = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("S", frac=0.62, now=NOW)], NOW)[0]

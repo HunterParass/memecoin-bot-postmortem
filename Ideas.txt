@@ -1418,7 +1418,7 @@ and graduation price curves (`memebot migration-curve`).
     lost in H1. Selling at 300 s stays. (research/boost_postgrad_study.py)
     IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
 
-182. Wait at 85% before buying?   [TESTED: NO, OFF]
+182. Wait at 85% before buying?   [RE-TESTED: SUPERSEDED BY #184]
     Every candle study bought at the open of the minute after a candle CLOSED at
     85%, so it only ever saw coins still on the curve ~30 s after reaching 85%;
     the bot buys the moment its scan sees 85%. Replayed head to head, trade by
@@ -1434,7 +1434,11 @@ and graduation price curves (`memebot migration-curve`).
     the live bot buys, so they measure a slightly different trade.
     91 of 206 "coins at 85%" in the forward test were created and graduated in
     the same second: never buyable.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: FIRST SIGHT
+    Sept 29, evening: this comparison left out the coins that spike to 85% and
+    crash (their downloads missed the spike). With them re-fetched, a 30 s wait
+    vs first sight is +10.4 / -5.5 / +21.6 points a coin (H1 / H2 / F) and first
+    sight loses in two of three periods. A look at +15 s (#184) does better still.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: SEE #184
 
 183. What the 30 s at 85% shows   [TESTED: WEAK]
     If the bot waited 30 s at 85%: trades, buyers, share of selling, the biggest
@@ -1446,7 +1450,7 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Sept 29: what the spike-and-crash correction taught us --
 
-184. A second look before buying (buy_check_s)   [BUILT, OFF UNTIL THE DATA IS IN]
+184. A second look before buying (buy_check_s)   [BUILT, ON]
     Many coins spike to 85% for a few seconds on bundled buys and collapse; a
     first-sight buyer fills in the crash (median fill 82% on coins that never
     graduated) and loses ~90%. The downloads had missed exactly these coins (one
@@ -1455,7 +1459,11 @@ and graduation price curves (`memebot migration-curve`).
     Looking again 15 s later and buying only if the price is still at 85%+
     (else again every minute) beat first sight in all three periods
     (research/entry_rules_study.py). The shadow book scores it on candle closes.
-    IMPORTANCE 9 | RISK LOW | COST free | EFFORT done | MY CALL: TURN ON IF THE FULL DATA AGREES
+    Final (all 306 missed losers re-fetched), per coin H1 / H2 / F: first sight
+    -14.0 / +2.3 / -12.7%, look at +15 s -0.9 / +5.4 / +6.7% (per trade -2.6 /
+    +14.2 / +16.9%, buying 35-40% of the coins). On by default since Sept 29
+    (buy_check_s: 15). Not proven: H2's and F's gains are one 10x coin each.
+    IMPORTANCE 9 | RISK LOW | COST free | EFFORT done | MY CALL: ON (PAPER)
 
 185. Spike signature at the crossing   [TESTED: MIXED, RECORDED]
     The spikes are bundles: one wallet (or a few in one block) buys the curve from
@@ -1604,9 +1612,15 @@ and graduation price curves (`memebot migration-curve`).
 
 ================================================================================
  MY TOP LIST (updated Sept 29)
-   Where we are (Sept 29): BOOST is the only strategy on, in paper. Replayed trade by
-   trade on every buyable coin, the bot's own rule (buy at first sight of 85%, no
-   stop, sell 300 s after graduation) made -2.4% / +19.5% / +1.1% a trade in the three
+   CORRECTION (Sept 29, evening): the first-sight numbers below left out the coins that
+   spike to 85% and crash (their downloads missed the spike). With them, first sight lost
+   -14% / +2% / -13% a trade. The bot now looks again 15 s after first sight and buys only
+   if the price is still at 85%+ (#184): -2.6% / +14.2% / +16.9% a trade, +1.19 SOL over
+   the whole period at 0.05 SOL a trade, but the gains are one 10x coin per period. No
+   proven edge; paper only (research/POSTMORTEM.md, "Correction").
+   Where we were (Sept 29, morning; superseded): BOOST is the only strategy on, in paper.
+   Replayed trade by trade on every buyable coin, the bot's own rule (buy at first sight of
+   85%, no stop, sell 300 s after graduation) made -2.4% / +19.5% / +1.1% a trade in the three
    test periods (research/first_sight_study.py, 1,396 of 2,373 climbs): positive on average,
    not proven. Same coins, 0.05 SOL a trade, per 100 trades: first bot -0.45 / -0.18 SOL, first
    BOOST rules -0.62 / +0.06 / -0.42, today's rule -0.15 / +0.95 / +0.03 (POSTMORTEM.md).

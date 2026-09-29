@@ -373,10 +373,15 @@ graduation, which is the BOOST trade again.
 
 ## Trade-by-trade studies (Sept 28, evening)
 
+> **Superseded in part (Sept 29, evening):** the first-sight results, the wait comparison and the three-version
+> table below left out most coins that spike to 85% and crash (their downloads missed the spike). See
+> [Correction: the spike-and-crash coins](#correction-the-spike-and-crash-coins-sept-29-evening).
+
 pump.fun's trade API gives every trade with its wallet. With it (research/full_trades_download.py,
 research/fast_grads_download.py) the BOOST trade was replayed trade by trade instead of on candles.
 
-**Who loses at 85%.** Only ~10% of the coins the rule buys never graduate, but each loses ~88%. They
+**Who loses at 85%.** Only ~10% of the coins the rule buys never graduate (corrected: 23-37% at first sight),
+but each loses ~88%. They
 come in two kinds. *Instant rugs*: the launch wallets own everything sold so far and dump within seconds
 of our buy; nothing after the buy saves those. *Slow bleeds*: the coin stalls near graduation and its
 biggest holders sell over minutes.
@@ -393,7 +398,7 @@ the candle interpolation peeking at the minute's close. Deciding on candle close
 second on our own journal it lost 4-9 points. Keeping 2-3x winners past 300 s with a trailing stop was
 mixed. Buying graduations whose first minute is strong lost in two of three periods. Selling at 300 s stays.
 
-**When to buy at 85%** (research/realtime_entry_study.py, research/fast_grads_download.py). Every candle
+**When to buy at 85%** *(superseded, see the correction)* (research/realtime_entry_study.py, research/fast_grads_download.py). Every candle
 study bought at the open of the minute after a candle *closed* at 85%, so it only saw coins still on the
 curve some 30 s after reaching 85%. The live bot buys at first sight. Of 206 forward coins that touched
 85%, the candle rule saw 46; 91 more were created and graduated in the same second (never buyable).
@@ -417,7 +422,7 @@ never see the fast graduators, so they measure a slightly different trade than t
 and time below 85% during those 30 s don't separate good coins from bad consistently once the busy winners
 are in; only the price slipping back from its high points the same way in every period, weakly.
 
-**What the bot's own rule makes** (research/first_sight_study.py): buy at first sight of 85% (7 s reaction,
+**What the bot's own rule makes** *(superseded, see the correction)* (research/first_sight_study.py): buy at first sight of 85% (7 s reaction,
 not past 97%), sell 300 s after graduation or after 2 hours on the curve, replayed on the trades around every
 buyable coin's climb, the coins that never graduated at their real share (Sept 29, with 1,396 of the 2,373
 climbs downloaded; each class of coin is weighted to its real count, but the figures still move by a few
@@ -443,7 +448,7 @@ until our own results prove the edge.
 −3.7 / +16.9 / −0.4%. Network fees shrink as a share of bigger trades while our own price impact grows: flat
 from 0.1 to 0.5 SOL, worse from about 1 SOL (and other bots compete for the same 17.6 SOL buyback per coin).
 
-**The three versions of the bot on the same coins** (0.05 SOL a trade, fees included; the first bot's
+**The three versions of the bot on the same coins** *(superseded, see the correction)* (0.05 SOL a trade, fees included; the first bot's
 migration strategy and the first BOOST rules on 1-minute candles with realistic stop fills, today's rule
 trade by trade as above), profit per 100 trades:
 
@@ -458,6 +463,60 @@ the first BOOST rules and +3.38 SOL for today's rule, nearly all of it from H2.
 
 **Other checks.** Mayhem coins (pump.fun's AI-agent coins) don't get the BOOST buyback and are now skipped.
 Short curve time stops (2-10 minutes) at the 85% entry were mixed across periods.
+
+## Correction: the spike-and-crash coins (Sept 29, evening)
+
+**What was wrong.** For a coin that never graduated, the downloader fetched one page of 100 trades ending a
+minute after the coin first touched 85%. On a busy spike, 100 trades cover less than that minute, so the
+page began after the crossing; the replay then saw no trade at 85% and dropped the coin as "never reached
+85%". 306 of the 346 never-graduated coins were affected, and they are exactly the coins that spike to 85% on
+bundled buys for a few seconds and crash: a buyer at first sight fills in the crash (median 82% of the
+graduation price) and loses ~90%. They were re-fetched back to before the touch (up to 12 pages each), and
+the studies now count a coin whose download misses its crossing as not downloaded (weighted up) instead of
+dropping it (research/first_sight_study.py, research/realtime_entry_study.py, research/entry_rules_study.py).
+
+**Entry rules, corrected** (research/entry_rules_study.py; per buyable coin, a coin a rule skips counts 0;
+never-graduated coins at their real share; graduated coins half downloaded and weighted up):
+
+| rule | H1 (Jul 21 - Aug 21) | H2 (Aug 21 - Sep 25) | F (Sep 25-28) | coins bought |
+|---|---|---|---|---|
+| first sight (the bot until today) | −14.0% | +2.3% | −12.7% | 100% |
+| second look at +2 s, skip below 85% | −3.3% | +6.2% | +2.5% | 52-62% |
+| wait 30 s, then the first scan in range | −3.6% | −3.2% | +8.9% | 33% |
+| minute close (the candle rule) | −1.1% | +4.8% | +7.3% | 25-34% |
+| **look at +15 s, then each minute** | **−0.9%** | **+5.4%** | **+6.7%** | **35-40%** |
+
+Per trade, the look at +15 s made −2.6% / +14.2% / +16.9%. It beats first sight in every period (by 13, 3 and
+19 points a coin) and is now the bot's rule (`strategies.boost.buy_check_s: 15`); the shadow book scores it on
+candle closes. Its crash guard cousin (sell if the price is far below the fill 20-60 s after the buy) adds
+little on top of it.
+
+**Where its money comes from.** H2's +14.0% a trade is +0.5% without its single best coin (+1,309% at 300 s
+after graduation); F's +16.9% is −18.5% without its best (+1,053%); H1 had no such coin and loses (−2.7%).
+Most trades lose a few percent; the rule is ahead only when it holds one of the rare coins that 10x within
+minutes of graduating. That can be an edge if those coins keep coming often enough, but ~100 trades a period
+can't tell. The report now counts them ("jackpots (3x or more) per 100").
+
+**The versions of the bot, corrected** (same coins, 0.05 SOL a trade, fees included):
+
+| | H1 | H2 | F | whole period |
+|---|---|---|---|---|
+| first bot (buy after graduation) | −0.45 SOL / 100 trades (474) | −0.18 (327) | no data | −2.74 SOL |
+| first BOOST rules (60%, −30% stop) | −0.62 (844) | +0.06 (818) | −0.42 (109) | −5.17 SOL |
+| BOOST at 85%, first sight | −0.72 (629) | +0.10 (505) | −0.66 (76) | −4.53 SOL |
+| **BOOST at 85%, look at +15 s** | **−0.16 (219)** | **+0.68 (190)** | **+0.82 (30)** | **+1.19 SOL** |
+
+(Trade counts scaled to all buyable coins; the earlier "+3.38 SOL" for first sight was the missing-loser
+artifact.)
+
+**Size** (the look at +15 s, 300 trades from 0.8 SOL, 4,000 paths): if the three periods' mix holds (+5.7% a
+trade), 2% a trade ends at a median 1.02 SOL (26% of paths below 0.8), 5% at 1.19 (32% below 0.8, half of the
+paths halve on the way); if every month is like H1, 2% ends at 0.65 and 5% at 0.44.
+
+**What it means.** BOOST at 85% is not the edge the Sept 28 numbers suggested. Looking again before buying
+removes most of the damage from the spikes, and the result is roughly break-even plus rare jackpots. Paper
+trading measures it on our own coins (paper now buys through the shadow switch, which can't foresee jackpots);
+real money stays a no-go (research/LIVE_READINESS.md).
 
 ## Loose ends (Sept 29)
 

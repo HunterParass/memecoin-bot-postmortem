@@ -377,7 +377,10 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exits.stop_loss_pct` | 25 (momentum 15, migration 22) | Hard stop |
 | `exits.take_profits` | 50% at 2×, 25% at 4× | Take-profit ladder (the rest rides a trailing stop) |
 | `strategies.*.enabled` | boost on | Turn strategies on or off |
-| `strategies.boost.buy_confirm_s` | 0 | Seconds a coin must hold 85% before the bot buys (0 = at first sight). Replayed trade by trade, a 30 s wait skipped coins that spike and collapse but paid more for, or missed, fast winners: +2 / −1 / −17 points a coin across the three test periods, so it's off |
+| `strategies.boost.buy_check_s` | 15 | Look again this many seconds after first seeing 85% and buy only if the price is still at 85–97%; if not, look again every minute (0 = buy at first sight). Many coins spike to 85% for a few seconds and crash. Replayed trade by trade, per coin in the three test periods: first sight −14.0 / +2.3 / −12.7%, a look at +15 s −0.9 / +5.4 / +6.7%. Better in every period, not proven (see research/POSTMORTEM.md) |
+| `strategies.boost.buy_confirm_s` | 0 | The older wait (only with `buy_check_s: 0`): buy at the first scan in range N seconds after first sight, even after a fall and a bounce. Worse than the look |
+| `strategies.boost.max_creator_fee_bps` | 100 | Skip coins whose creator set their own fee above this (1% a side; 5 of 100 coins charge 1.5–3%) |
+| `strategies.boost.paper_ignores_switch` | true | Paper mode buys every coin the rule picks even while the shadow switch is off (shown as "bought, switch off"), so a paper run measures the rule. Real money always obeys the switch |
 | `strategies.boost.insider_alarm` | false | Sell on the curve once the coin's largest holders at the buy have sold 10% of their bag (needs a private RPC). Being tested |
 | `strategies.boost.insider_alarm_watch` | true | With a private RPC, run the insider alarm on every coin that reaches the buy point, bought or not, without selling: `memebot report`, the daily summary and the weekly email say what selling at the alarm would have made next to holding. The data to decide whether to turn the alarm on |
 | `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |

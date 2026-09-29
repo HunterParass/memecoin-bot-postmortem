@@ -6,15 +6,15 @@ current rules.
 
 ## Why not now
 
-1. **No proven edge.** The bot's rule (buy at first sight of 85%, no stop, sell 300 s after graduation)
-   was replayed trade by trade on every coin it could have bought (research/first_sight_study.py). It made
-   −2.4% a trade in H1 (Jul 21–Aug 21), +19.5% in H2 (Aug 21–Sep 25; 95% range +3 to +39) and +1.1% in
-   F (every new coin, Sep 25–28; 95% range −27 to +41). The figures still move by a few points as the
-   climb download fills in more coins (1,396 of 2,373 so far). One period of three lost money, H2's gain
-   comes from a handful of big winners, and the newest coins are about even. The average is positive,
-   but it isn't proven.
-2. **No paper trades on the current rules yet.** The journal's BOOST trades used the old rules (buy at
-   60%, −30% stop). The 85% rules started on Sept 28.
+1. **No proven edge.** Replayed trade by trade on every coin it could have bought, with the coins that
+   spike to 85% and crash counted (the Sept 29 correction in research/POSTMORTEM.md): buying at first
+   sight lost −14% / +2% / −13% a trade (H1 Jul 21–Aug 21 / H2 Aug 21–Sep 25 / F every new coin Sep
+   25–28). The bot's rule since Sept 29, looking again 15 s after first sight and buying only if the price
+   is still at 85%+, made −2.6% / +14.2% / +16.9% a trade: better everywhere, but H1 still lost, and H2's
+   and F's gains are one 10x coin each (without it, +0.5% and −18.5%). On the same coins at 0.05 SOL a
+   trade that is +1.19 SOL over the whole period, nearly all from those two coins.
+2. **No paper trades on the current rules yet.** The journal's BOOST trades used older rules (buy at
+   60% with a −30% stop, then 85% at first sight). The second look started on Sept 29.
 3. **The bot's own gate says no.** Live mode refuses BOOST buys until 200+ shadow trades over 14+ days
    average above 0%. Since Sept 29 the gate also uses the second-by-second replay where there is one
    (candles flatter the crashes), and the average must beat 0 by more than one standard error, so a
