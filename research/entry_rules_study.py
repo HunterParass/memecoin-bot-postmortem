@@ -115,16 +115,9 @@ def name(rule: tuple) -> str:
         else f"check at +{rule[1]} s, then each minute" if rule[0] == "check" else f"{rule[0]} {rule[1]} s")
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--forward", required=True)
-    ap.add_argument("--climbs", required=True)
-    ap.add_argument("--calls")
-    ap.add_argument("--grad")
-    ap.add_argument("--sol-prices")
-    ap.add_argument("--mayhem")
-    ap.add_argument("--react", type=float, default=REACT)
-    args = ap.parse_args()
+def collect(args) -> tuple[list, dict]:
+    """(coins, weights): per buyable coin (period, graduated, {rule: net % / 0.0 skipped / None}, 85% time), and
+    the weight of each (period, graduated) class."""
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     population: dict[tuple, int] = defaultdict(int)
     downloaded: dict[tuple, int] = defaultdict(int)
@@ -159,8 +152,21 @@ def main() -> None:
             res[rule] = None if f is None else 0.0 if f == 0.0 else net(f, exit_px * k, g is not None)
         if res[("first",)] is None:
             continue   # not buyable at first sight either (graduated within the reaction time)
-        coins.append((period, g is not None, res))
-    weight = {key: population[key] / max(1, downloaded[key]) for key in population}
+        coins.append((period, g is not None, res, t85))
+    return coins, {key: population[key] / max(1, downloaded[key]) for key in population}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--forward", required=True)
+    ap.add_argument("--climbs", required=True)
+    ap.add_argument("--calls")
+    ap.add_argument("--grad")
+    ap.add_argument("--sol-prices")
+    ap.add_argument("--mayhem")
+    ap.add_argument("--react", type=float, default=REACT)
+    args = ap.parse_args()
+    coins, weight = collect(args)
     print("per buyable coin (a skip counts 0), never-graduated coins at their real share; [share of coins bought]")
     rng = random.Random(1)
     for p in ("H1", "H2", "F"):
@@ -179,7 +185,9 @@ def main() -> None:
                 idx = [rng.randrange(len(sel)) for _ in sel]
                 boots.append(sum(vals[i] * w[i] for i in idx) / sum(w[i] for i in idx))
             boots.sort()
-            print(f"   {name(rule):26s} {avg:+6.1f}% a coin (90%: {boots[25]:+.1f} to {boots[474]:+.1f}) [{bought:4.0%}]")
+            per_trade = avg / bought if bought else float("nan")
+            print(f"   {name(rule):34s} {avg:+6.1f}% a coin (90%: {boots[25]:+.1f} to {boots[474]:+.1f}) "
+                  f"[bought {bought:4.0%}: {per_trade:+.1f}% a trade]")
 
 
 if __name__ == "__main__":

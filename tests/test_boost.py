@@ -232,9 +232,14 @@ async def test_engine_buys_boost_triggers_only_while_the_gate_is_on():
     assert eng.shadow.trades[-1].mint == "NEW" and eng.shadow.trades[-1].traded
 
     eng = boost_engine([-5.0] * 20)
+    eng.cfg.strategies.boost.paper_ignores_switch = False
     assert await eng.boost_once() == 0
     assert not eng.portfolio.open_positions()
     assert eng.shadow.trades[-1].mint == "NEW" and not eng.shadow.trades[-1].traded
+    # by default a paper run measures the rule itself: it buys with the switch off (real money never does)
+    eng = boost_engine([-5.0] * 20)
+    assert await eng.boost_once() == 1
+    assert eng._boost_can_buy(NOW)[1].startswith("switch off")
 
 
 class FakeCurves:
@@ -1193,6 +1198,10 @@ async def test_every_trigger_keeps_why_it_was_or_wasnt_bought():
     await eng.boost_once()
     assert eng.shadow.trades[-1].decision == "bought"
     eng = boost_engine([-5.0] * 20)
+    await eng.boost_once()
+    assert eng.shadow.trades[-1].decision == "bought, switch off"      # paper measures the rule anyway
+    eng = boost_engine([-5.0] * 20)
+    eng.cfg.strategies.boost.paper_ignores_switch = False
     await eng.boost_once()
     assert eng.shadow.trades[-1].decision == "switch off"
     assert _decision("warming up: 3/20 shadow trades closed") == "switch warming up"

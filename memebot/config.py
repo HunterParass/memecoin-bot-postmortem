@@ -329,6 +329,10 @@ class BoostStrategyConfig(StrategyToggle):
     # +5% rather than 0%: on the Jul-Sep replay, every window (12/24/48 h) did better with a margin
     # of +2.5% to +7.5% (24 h: +7.2% a trade and a 50% worst drawdown, vs +5.1% and 78% at 0%).
     shadow_min_avg_pct: float = 5.0
+    # Paper mode buys every coin the rule picks even while the switch is off, so a paper run measures the rule
+    # itself (the 85% rule's results come from rare 10x coins, which a 24 h average mostly can't anticipate).
+    # The switch's own record stays in `memebot report` / backtest-boost; real money always obeys it.
+    paper_ignores_switch: bool = True
     shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
     # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep

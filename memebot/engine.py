@@ -1012,6 +1012,8 @@ class Engine:
     def _boost_can_buy(self, now: float) -> tuple[bool, str]:
         """(may buy a BOOST coin now, why not): the shadow switch, the live readiness gate, risk halts."""
         ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
+        if not ok and self.executor.simulated and self.cfg.strategies.boost.paper_ignores_switch:
+            ok, why = True, f"switch off ({why}), paper buys anyway"
         if ok and not self.executor.simulated and self.cfg.strategies.boost.live_gate and self.shadow is not None:
             ready, reason = self.shadow.readiness(now)
             if not ready:
@@ -1145,7 +1147,7 @@ class Engine:
         skips = sum(self.stats.skipped.values())
         if await self.try_enter(sig) is not None:
             self._price_src[t.mint] = src
-            decision, bought = "bought", 1
+            decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought"), 1
             pos = next((p for p in self.portfolio.open_positions() if p.mint == t.mint), None)
 
             if st is not None and self.shadow is not None and pos is not None and sol:
