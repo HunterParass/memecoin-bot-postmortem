@@ -40,7 +40,8 @@ HOLD_S = 6 * 3600.0
 # candle replay about 8 points a trade too rosy. On 15 forward-test stops replayed trade by trade, real
 # fills averaged -50%; filling at the stop said -37%, halfway to the low -52% (research/POSTMORTEM.md).
 STOP_FILL = 0.5
-FILL_MODEL = 4   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
+FILL_MODEL = 5   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
+                 # (5: the look again before buying, buy_check_s, scored on candle closes since Sept 29)
 # A buy level above the trigger is entered at first sight: mid-minute in the candle that first reaches it,
 # TOUCH_FILL above the level (the bot's first-sight fills on coins that graduated: median 87.8% for an 85%
 # level), and not if the coin graduated within TOUCH_REACT_S of that (too fast to buy).

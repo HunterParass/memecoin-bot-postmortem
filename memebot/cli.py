@@ -771,9 +771,22 @@ def cmd_report(args: argparse.Namespace) -> int:
         return 1
     store = Store(path)
     rows = store.closed_positions()
-    eq = [r["equity_sol"] for r in store.query("SELECT equity_sol FROM equity ORDER BY ts")]
-    rep = build_report(trades_from_rows(rows), eq)
+    eq_rows = store.query("SELECT ts, equity_sol FROM equity ORDER BY ts")
+    since = None
+    if args.since:
+        from datetime import datetime, timezone
+
+        try:
+            since = datetime.strptime(args.since, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+        except ValueError:
+            console.print("[red]--since takes a date like 2026-10-03 (UTC)[/]")
+            return 2
+        rows = [r for r in rows if (r["opened_at"] or 0) >= since]
+        eq_rows = [r for r in eq_rows if r["ts"] >= since]
+    rep = build_report(trades_from_rows(rows), [r["equity_sol"] for r in eq_rows])
     console.rule(f"Journal {path}")
+    if since:
+        console.print(f"Paper trades opened since {args.since} (UTC); the shadow lines below cover their own windows")
     for line in rep.lines():
         console.print(line)
     speed = store.sell_speed()
@@ -1617,6 +1630,7 @@ def main(argv: list[str] | None = None) -> int:
 
     rp = sub.add_parser("report", help="performance stats from the journal")
     rp.add_argument("--db", default=None)
+    rp.add_argument("--since", default=None, help="only paper trades opened on or after this UTC date (2026-10-03)")
     rp.set_defaults(fn=cmd_report)
 
     w = sub.add_parser("wallet", help="create or inspect the trading wallet")

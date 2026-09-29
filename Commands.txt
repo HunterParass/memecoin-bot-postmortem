@@ -103,6 +103,8 @@ E. CHECKING HOW IT'S DOING
                                  rule variants, insider-alarm watch results, switch on/off.
                                  "Typical" = the median trade; "Without N outlier(s)" = the
                                  averages with freak trades (like one +1,000,000%) left out.
+  memebot report --since 2026-10-03   Only paper trades opened from that day (UTC) on, e.g.
+                                 since the last update, so older rules' trades don't mix in.
   memebot doctor                 One screen of health checks (settings, keys, RPC, journal, updates).
   memebot doctor --net           ...and also tests every website/service the bot uses.
   memebot net-check              Only the website/service test (school filters, VPNs).

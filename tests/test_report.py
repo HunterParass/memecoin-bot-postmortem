@@ -28,3 +28,27 @@ def test_ordinary_spreads_and_short_lists_keep_every_trade():
     assert without_outliers([trade(10), trade(5000)])[1] == []           # too few trades to call it
     lines = build_report([trade(x) for x in (-40, -20, 5, 30, 60)]).lines()
     assert "No outliers: every trade is within the usual spread" in lines
+
+
+def test_report_since_shows_only_trades_opened_from_that_date(tmp_path, capsys):
+    from datetime import datetime, timezone
+
+    from memebot.cli import main
+    from memebot.models import Position, PositionStatus, Stage
+    from memebot.portfolio.store import Store
+
+    db = tmp_path / "j.db"
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text(f"storage:\n  db_path: {db}\n")
+    store = Store(str(db))
+    for i, (day, pnl) in enumerate((("2026-09-27", -0.03), ("2026-10-03", 0.02), ("2026-10-04", 0.01))):
+        t = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() + 3600
+        p = Position(mint=f"M{i}", symbol="M", strategy="boost", stage=Stage.CURVE, opened_at=t, entry_price_usd=1.0,
+                     entry_sol=0.05, tokens=1.0, remaining_tokens=0.0, high_price_usd=1.0, realized_sol=0.05 + pnl)
+        p.closed_at, p.exit_reason, p.status = t + 600, "sell into boost buyback", PositionStatus.CLOSED
+        store.upsert_position(p)
+    store.conn.close()
+    assert main(["--config", str(cfg), "report", "--since", "2026-10-03"]) == 0
+    out = capsys.readouterr().out
+    assert "since 2026-10-03 (UTC)" in out and "Trades: 2" in out and "Win rate: 100.0%" in out
+    assert main(["--config", str(cfg), "report", "--since", "last week"]) == 2
