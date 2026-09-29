@@ -199,6 +199,7 @@ class Engine:
         self._boost_pending: dict = {}      # mint -> (trigger, shadow trade, since): watched until buy_frac
         self._boost_above: dict[str, float] = {}   # mint -> first scan at buy_frac or more (Ideas #182)
         self._boost_check_due: dict[str, float] = {}   # mint -> when to look again (buy_check_s)
+        self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
@@ -1014,6 +1015,8 @@ class Engine:
         ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
         if not ok and self.executor.simulated and self.cfg.strategies.boost.paper_ignores_switch:
             ok, why = True, f"switch off ({why}), paper buys anyway"
+        if self.boost_switched_off:   # no buyback, no strategy: paper too
+            ok, why = False, "pump.fun's BOOST buyback is switched off on-chain"
         if ok and not self.executor.simulated and self.cfg.strategies.boost.live_gate and self.shadow is not None:
             ready, reason = self.shadow.readiness(now)
             if not ready:
@@ -1199,6 +1202,35 @@ class Engine:
             return False
         self.store.kv_set("weekly_research_at", now)
         await self.notifier.send("weekly", text)
+        return True
+
+    async def boost_watch_once(self) -> bool:
+        """Ideas #194: read PumpSwap's global config (the BOOST switch, the pool fees, the buyback's share) and
+        alert on any change; BOOST stops buying while pump.fun has the buyback switched off. Returns whether
+        anything changed."""
+        from .data.pumpswap_config import read_config
+
+        if self.pool_prices is None:
+            return False
+        try:
+            conf = await read_config(self.pool_prices.rpc)
+        except Exception as exc:
+            log.debug("PumpSwap config read failed: %s", exc)
+            return False
+        if conf is None:
+            return False
+        self.boost_switched_off = not conf["boost_enabled"]
+        before = self.store.kv_get("pumpswap_config")
+        if before == conf:
+            return False
+        self.store.kv_set("pumpswap_config", conf)
+        if before is None:
+            return False   # first read: nothing to compare with
+        diff = ", ".join(f"{k} {before.get(k)} -> {v}" for k, v in conf.items() if before.get(k) != v)
+        msg = f"pump.fun changed PumpSwap's settings: {diff}."
+        if self.boost_switched_off:
+            msg += " The BOOST buyback is OFF: BOOST stops buying until it's back."
+        await self.notifier.send("error", msg)
         return True
 
     async def boost_mode_once(self) -> int:
@@ -1920,6 +1952,8 @@ class Engine:
             if self.cfg.strategies.boost.record_trigger_context:
                 tasks.append(asyncio.create_task(self._loop("boost_record", self.boost_record_once, 30.0)))
             tasks.append(asyncio.create_task(self._loop("boost_mode", self.boost_mode_once, 10.0)))
+            if self.pool_prices is not None:
+                tasks.append(asyncio.create_task(self._loop("boost_watch", self.boost_watch_once, 3600.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self.cfg.strategies.boost.insider_alarm_poll_s)))

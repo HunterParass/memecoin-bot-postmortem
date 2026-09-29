@@ -1738,3 +1738,59 @@ async def test_the_boost_farmer_crowd_is_recorded_at_the_buy_point():
     assert st.features["crowd_buyers"] == 2 and st.features["crowd_known"] == 1 and st.features["farm_share"] == 75.0
     assert store.late_buyer_counts(["FARMER", "NEWBIE"], NOW + 1, "OTHER") == {"FARMER": 4, "NEWBIE": 1}
     assert not await book.crowd_at_buy(st, NOW + 5)   # once per trigger
+
+
+def _global_config(boost_enabled: bool, buyback_bps: int = 5000) -> bytes:
+    import struct
+
+    from memebot.data.pumpswap_config import DISCRIMINATOR
+
+    raw = bytearray(949)
+    raw[:8] = DISCRIMINATOR
+    struct.pack_into("<Q", raw, 40, 20)       # lp fee
+    struct.pack_into("<Q", raw, 48, 5)        # protocol fee
+    struct.pack_into("<Q", raw, 313, 5)       # coin creator fee
+    struct.pack_into("<Q", raw, 899, buyback_bps)
+    raw[939] = int(boost_enabled)
+    return bytes(raw)
+
+
+def test_pumpswap_config_decodes_the_boost_switch():
+    from memebot.data.pumpswap_config import decode_config, global_config_address
+
+    conf = decode_config(_global_config(True))
+    assert conf == {"lp_fee_bps": 20, "protocol_fee_bps": 5, "coin_creator_fee_bps": 5, "buyback_bps": 5000,
+                    "boost_enabled": True}
+    assert decode_config(b"\x00" * 949) is None and decode_config(_global_config(True)[:100]) is None
+    assert global_config_address() == "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw"   # the live account
+
+
+async def test_the_boost_watchdog_alerts_and_stops_buying_when_the_buyback_is_switched_off():
+    import base64
+
+    eng = boost_engine([10.0] * 20)
+    sent = []
+
+    class Notifier:
+        async def send(self, kind, text):
+            sent.append((kind, text))
+
+    class Rpc:
+        raw = _global_config(True)
+
+        async def call(self, method, params):
+            return {"value": {"data": [base64.b64encode(self.raw).decode(), "base64"]}}
+
+    class Pools:
+        rpc = Rpc()
+
+    eng.notifier, eng.pool_prices = Notifier(), Pools()
+    assert await eng.boost_watch_once() is False and not sent          # first read: remembered, no alert
+    assert await eng.boost_watch_once() is False                        # unchanged
+    Pools.rpc.raw = _global_config(False)
+    assert await eng.boost_watch_once() is True
+    assert sent and "boost_enabled True -> False" in sent[0][1] and "BOOST stops buying" in sent[0][1]
+    ok, why = eng._boost_can_buy(NOW)
+    assert not ok and "switched off on-chain" in why                    # even in paper
+    Pools.rpc.raw = _global_config(True)
+    assert await eng.boost_watch_once() is True and eng._boost_can_buy(NOW)[0]

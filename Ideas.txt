@@ -1555,6 +1555,50 @@ and graduation price curves (`memebot migration-curve`).
     why the bankroll question comes before any real-money run.
     IMPORTANCE 5 | RISK - | COST free | EFFORT S | MY CALL: DECIDE WITH THE PAPER RESULTS
 
+ -- Sept 29: what pump.fun's current program shows (read while building #86) --
+
+194. BOOST watchdog   [BUILT]
+    BOOST exists only because pump.fun buys back graduated coins. Its programs now
+    carry the switch for it on-chain: PumpSwap's global config has boost_enabled
+    and a boost authority (instructions init_boost / toggle_boost /
+    boost_buy_and_burn), and the pump program has buyback fee settings. Read the
+    config once a day (one RPC call), alert on any change, and pause BOOST if the
+    buyback is switched off, before a week of shadow trades would show it.
+    BUILT Sept 29 (memebot/data/pumpswap_config.py): every hour the bot reads
+    PumpSwap's global config (live account: boost_enabled 1, buyback 5000 bps,
+    pool fees 20 + 5 + 5 bps at this tier) and emails/Telegrams any change; while
+    boost_enabled is off, BOOST buys nothing, paper included.
+    IMPORTANCE 7 | RISK LOW | COST 1 RPC call an hour | EFFORT done | MY CALL: BUILT
+
+195. Creator fee read per coin   [NEW]
+    The cost model charges every curve trade the same creator fee. pump.fun now
+    lets creators set their own fee (creator_fee_bps on each bonding curve, up to a
+    maximum in the global config). A coin with a high fee costs more on both
+    sides. Read creator_fee_bps from the curve account the bot already reads at
+    the buy (#79's curve reads), price it into the trade, and skip coins whose fee
+    makes the trade negative on its own. Check first how many 85% coins differ.
+    Sept 29, 100 bonding curves of forward-test coins read on-chain: 95 use the
+    default (creator_fee_bps 0), 5 set their own: 150, 200 and 300 bps (1.5-3%
+    a side, against ~0.3% by default), i.e. 2.5-5 points more a round trip on
+    those coins. Small on average (~0.2 points), but free to skip.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD (SKIP COINS OVER 1%)
+
+196. Cashback coins   [CHECKED: SKIP]
+    Coins flagged is_cashback_coin pay the creator's cut back to traders (into
+    each trader's volume account, claimable with claim_cashback). For the bot
+    that is a fee refund on every trade in such a coin. Check the share of BOOST
+    coins that are cashback coins and the refund per round trip; if it matters,
+    claim it weekly (live only) and count it in the cost model.
+    Sept 29: 0 of 100 forward-test coins were cashback coins (6 Mayhem, 5
+    holder-reward). Not worth building.
+    IMPORTANCE 1 | RISK LOW | COST free | EFFORT M | MY CALL: SKIP
+
+197. Hour of day on the corrected entries   [NEW]
+    #92 (time of day) was judged on the old first-sight data that left out the
+    spike-and-crash coins. Spikes may cluster in busy hours (more bots awake).
+    Re-run the hour buckets with the second look (#184) on the complete climbs.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST AFTER THE RE-FETCH
+
 ================================================================================
  MY TOP LIST (updated Sept 29)
    Where we are (Sept 29): BOOST is the only strategy on, in paper. Replayed trade by
