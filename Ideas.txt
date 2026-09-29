@@ -1324,22 +1324,19 @@ and graduation price curves (`memebot migration-curve`).
     the buy saves those.
     IMPORTANCE 6 | RISK LOW | COST free (Helius) | EFFORT done | MY CALL: TEST ON HISTORY
 
-180. BOOST-farmer crowding   [RECORDING]
+180. BOOST-farmer crowding   [TESTED: NO SIGNAL, RECORDING]
     Many wallets farm the BOOST trade: they buy late on the curve on coin after
-    coin. On the trades around each coin's climb through 85%
-    (research/farmer_reputation_climbs.py, walk-forward, weighted to the real
-    share of coins that never graduate), coins whose buyers in the 3 minutes
-    before the bot's buy included MORE of these experienced wallets (seen on 2+
-    earlier coins) did worse in every period: few vs many, +9% / -16% (H1),
-    -27% / -91% (H2), +87% / +25% (F); same sign with a 60 s look-back and with
-    3+ coins. Their SHARE of the late buying was not consistent once more data
-    came in, and their earlier success rate did not help (following their record
-    is no edge). Samples are small (25-41 trades a period). The bot now records, at every coin's buy point (bought or not),
-    who bought in the last 3 minutes and how many are farmers: features
-    crowd_buyers, crowd_known and farm_share (% of the late SOL from wallets
-    seen on 3+ earlier coins). Test with `memebot feature-report` and
-    `memebot backtest-boost --max crowd_known=5` once there are 100+ trades.
-    IMPORTANCE 6 | RISK LOW | COST 1 pump.fun request a coin | EFFORT done | MY CALL: FILTER IF OUR DATA AGREES
+    coin. research/farmer_reputation_climbs.py scores them walk-forward from the
+    trades around each coin's climb through 85%. A first cut said coins crowded
+    by these wallets did worse in every period, but it had left out the busiest
+    winners (the one-page downloads missed their crossing). With their full
+    climbs the effect is gone: the number of experienced wallets points
+    different ways in different periods, and their share of the buying, if
+    anything, the other way, depending on the settings. Their past success
+    rate doesn't help either. The bot still records the crowd at every coin's
+    buy point (crowd_buyers, crowd_known, farm_share; one pump.fun request a
+    coin) so our own data can have the last word in `memebot feature-report`.
+    IMPORTANCE 3 | RISK LOW | COST 1 request a coin | EFFORT done | MY CALL: NO SIGNAL SO FAR
 
 181. React to the BOOST after graduation   [TESTED: NO]
     "Sell at once if the price is below the entry 30-120 s after graduation"
@@ -1368,6 +1365,14 @@ and graduation price curves (`memebot migration-curve`).
     91 of 206 "coins at 85%" in the forward test were created and graduated in
     the same second: never buyable.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: FIRST SIGHT
+
+183. What the 30 s at 85% shows   [TESTED: WEAK]
+    If the bot waited 30 s at 85%: trades, buyers, share of selling, the biggest
+    sell, time below 85% and the slip from the high during those seconds
+    (research/wait_features_study.py). With complete climbs only the slip from
+    the high points the same way in every period (a coin that slips 6%+ from its
+    high does worse), weakly, and the wait itself doesn't pay (#182).
+    IMPORTANCE 2 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO BUILD
 
 ================================================================================
  MY TOP LIST (updated Sept 26)
