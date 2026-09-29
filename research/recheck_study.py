@@ -57,7 +57,6 @@ def main() -> None:
     fs.first_buy = first_buy
     real_net = fs.net
     fs.net = lambda e, px, amm: 0.0 if e == 0.0 else real_net(e, px, amm)   # a skipped buy makes nothing
-    base = None
     for rule in (None, (2, 0.80), (2, 0.83), (2, 0.85), (4, 0.80), (4, 0.83), (4, 0.85)):
         RULE[0] = rule
         rows, weight = fs.replay(args)

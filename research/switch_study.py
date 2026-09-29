@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from first_sight_study import REACT, replay  # noqa: E402
 from realtime_entry_study import candle_price, coins_touching_85, net  # noqa: E402
 
-T, O, H, L, C = range(5)
+T, H, C = 0, 2, 4   # candle fields: time, high, close
 LEVEL = 0.85
 
 
