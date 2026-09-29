@@ -81,6 +81,17 @@ def wait_rows(grads: list, losers: list, react: float = 3.0, caps=(0.97,)) -> No
                   f"median {statistics.median(allr):+.1f}%", flush=True)
 
 
+def covers_touch(data: dict, cs: list) -> bool:
+    """Does a never-graduated coin's download reach back to the minute its candles first touched 85%? A spike
+    to 85% on a busy coin can take hundreds of trades; a single page ending after the minute misses the
+    crossing, and the coin would then look like it never reached 85% (a real loser dropped from the mix)."""
+    if data.get("touch_covered"):
+        return True
+    touch = next((x[0] for x in cs if x[2] >= 0.85), None)
+    first = min((x[0] for x in data.get("trades") or []), default=None)
+    return touch is not None and first is not None and first < touch
+
+
 def compare_waits(coins: list, waits=(15.0, 30.0, 45.0, 60.0), react: float = 3.0, cap: float = 0.97,
                   weights: dict | None = None) -> None:
     """First sight (buy `react` s after the first trade at 85%) against waiting `wait` s at 85% and buying at the
@@ -181,8 +192,11 @@ def main() -> None:
         cf = Path(args.climbs) / f"{mint}.json"
         if not cf.exists():
             continue
+        data = json.loads(cf.read_text())
+        if g is None and not covers_touch(data, cs):
+            continue   # the crossing isn't in the download: counted as not downloaded (weighted up) instead
         downloaded[key] = downloaded.get(key, 0) + 1
-        tr = [x for x in json.loads(cf.read_text())["trades"] if x[4] > 0 and (g is None or x[0] < g)]
+        tr = [x for x in data["trades"] if x[4] > 0 and (g is None or x[0] < g)]
         if not tr:
             instant += 1   # created and graduated at once: never buyable on the curve
             continue

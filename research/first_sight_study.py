@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import boost_sweep as bs  # noqa: E402
 from entry_flags_study import RULE  # noqa: E402
-from realtime_entry_study import GP, candle_price, coins_touching_85, first_buy, net  # noqa: E402
+from realtime_entry_study import GP, candle_price, coins_touching_85, covers_touch, first_buy, net  # noqa: E402
 
 REACT, CAP = 7.0, 0.97
 
@@ -52,17 +52,6 @@ def sizing(rows: list, weight: dict, trades: int = 300, paths: int = 4000, start
             print(f"   {f:4.0%} a trade: median {finals[paths // 2]:.2f} SOL after {trades} trades "
                   f"(worst 10%: {finals[paths // 10]:.2f}, best 10%: {finals[-paths // 10]:.2f}); "
                   f"ends below 0.8: {sum(x < start for x in finals) / paths:.0%}; halves from a high: {deep / paths:.0%}")
-
-
-def covers_touch(data: dict, cs: list) -> bool:
-    """Does a never-graduated coin's download reach back to the minute its candles first touched 85%? A spike
-    to 85% on a busy coin can take hundreds of trades; a single page ending after the minute misses the
-    crossing, and the coin would then look like it never reached 85% (a real loser dropped from the mix)."""
-    if data.get("touch_covered"):
-        return True
-    touch = next((x[0] for x in cs if x[2] >= 0.85), None)
-    first = min((x[0] for x in data.get("trades") or []), default=None)
-    return touch is not None and first is not None and first < touch
 
 
 def replay(args) -> tuple[list, dict]:
