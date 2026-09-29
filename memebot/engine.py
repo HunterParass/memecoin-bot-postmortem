@@ -1157,6 +1157,8 @@ class Engine:
                     "buy_fill_frac": round(pos.entry_price_usd / sol * PUMP_TOTAL_SUPPLY_TOKENS
                                            / PUMP_GRADUATION_MCAP_SOL, 4),
                     "buy_delay_s": round(now - t.ts, 1)})
+                if self.pool_prices is not None:
+                    self._spawn(self._price_after_buy(st, t.mint))
         else:
             reason = self.stats.last_skip if sum(self.stats.skipped.values()) > skips else "order failed"
             log.info("BOOST %s not bought: %s", t.symbol, reason)
@@ -1165,6 +1167,20 @@ class Engine:
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
         return bought
+
+    async def _price_after_buy(self, st, mint: str, delay_s: float = 5.0) -> None:
+        """Ideas #192: the live curve price a few seconds after a BOOST buy. A paper buy fills at the price read
+        just before it, but a real transaction lands seconds later: on a spike the price has crashed by then,
+        on a fast climb it has run. `memebot report` sets the two side by side."""
+        await asyncio.sleep(delay_s)
+        try:
+            cp = (await self.pool_prices.curve_prices([mint])).get(mint)
+        except Exception as exc:
+            log.debug("price after buy for %s: %s", mint, exc)
+            return
+        if cp is not None and self.shadow is not None:
+            frac = 1.0 if cp.complete else cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS / PUMP_GRADUATION_MCAP_SOL
+            self.shadow.add_features(st, {"price_5s_after_buy_frac": round(frac, 4)})
 
     async def _maybe_weekly(self, now: float) -> bool:
         """The weekly research summary (Ideas #139), once 7 days have passed since the last one."""

@@ -1535,13 +1535,16 @@ and graduation price curves (`memebot migration-curve`).
     keeps being checked on fresh coins rather than on history.
     IMPORTANCE 6 | RISK LOW | COST 1 request a trigger | EFFORT M | MY CALL: BUILD AFTER THE WEEKEND
 
-192. Fill-at-decision check for paper trades   [NEW]
+192. Fill-at-decision check for paper trades   [BUILT]
     Paper fills use pump.fun's list price at the moment of the buy. On spikes,
     the real fill 2-7 s later is much lower (the crash) and on fast climbs
     higher. Log the curve price read on-chain 5 s after each paper buy next to
     the paper fill, so the paper results can be trusted (or corrected) before
     any real money.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD BEFORE THE WEEKEND IF TIME
+    BUILT Sept 29: 5 s after every BOOST buy the bot reads the curve on-chain
+    (price_5s_after_buy_frac); the report's BOOST buys line adds how far it had
+    moved from the fill and how many had already dropped 10%+.
+    IMPORTANCE 5 | RISK LOW | COST 1 RPC call a buy | EFFORT done | MY CALL: BUILT
 
 193. Lottery-sized bets   [NEW]
     If BOOST is a lottery with a positive but rare payout, the right size is

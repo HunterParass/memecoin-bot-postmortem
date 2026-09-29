@@ -896,6 +896,12 @@ class ShadowBook:
         dec = statistics.mean(t.features["buy_decided_frac"] for t in rows)
         fill = statistics.mean(t.features["buy_fill_frac"] for t in rows)
         line = f"  {len(rows)} BOOST buys: decided at {dec:.1%} of the graduation price on average, filled at {fill:.1%}"
+        later = [t for t in rows if "price_5s_after_buy_frac" in t.features]
+        if later:
+            moves = [t.features["price_5s_after_buy_frac"] / t.features["buy_fill_frac"] - 1 for t in later]
+            crashed = sum(m <= -0.10 for m in moves)
+            line += (f"; 5 s later the curve was {statistics.mean(moves):+.1%} from the fill on average "
+                     f"({crashed} of {len(later)} had already dropped 10%+: spikes a real buy would land in)")
         shadow = [t.entry_price / GRAD_PRICE_SOL for t in rows if t.entry_price]
         if shadow:
             line += f"; the shadow replay bought the same coins at {statistics.mean(shadow):.1%}"

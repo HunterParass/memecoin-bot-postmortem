@@ -1567,6 +1567,25 @@ async def test_buys_record_where_they_were_decided_and_filled():
     st.entry_price = 0.62 * PUMP_GRADUATION_MCAP_SOL / 1e9
     line = eng.shadow.slippage_line(NOW)
     assert "1 BOOST buys: decided at" in line and "the shadow replay bought the same coins at 62.0%" in line
+    # the curve read a few seconds after the buy (Ideas #192): a spike that had crashed by then
+    f["price_5s_after_buy_frac"] = f["buy_fill_frac"] * 0.7
+    line = eng.shadow.slippage_line(NOW)
+    assert "5 s later the curve was -30.0% from the fill on average (1 of 1 had already dropped 10%+" in line
+
+
+async def test_the_price_a_few_seconds_after_a_buy_is_recorded():
+    from memebot.data.pool_price import CurvePrice
+
+    eng = boost_engine([10.0] * 20)
+
+    class Curves:
+        async def curve_prices(self, mints):
+            return {m: CurvePrice(0.5 * GRAD / 1e9, 60.0, False) for m in mints}
+
+    eng.pool_prices = Curves()
+    st = eng.shadow.record(trig("X", ts=NOW), traded=True)
+    await eng._price_after_buy(st, "X", delay_s=0.0)
+    assert st.features["price_5s_after_buy_frac"] == pytest.approx(0.5, abs=1e-3)
 
 
 async def test_the_weekly_research_summary_comes_every_7_days():
