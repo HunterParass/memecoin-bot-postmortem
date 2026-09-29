@@ -90,6 +90,10 @@ D. UPDATING TO THE NEWEST VERSION
 
   (Or double-click scripts\windows\update-memebot.bat, or send /update yes on Telegram.)
 
+  THIS WEEKEND, once after updating:  memebot status
+  If it says the kill switch is on (your old paper journal tripped it on a paper gain that was
+  never sold - fixed now), clear it with:   memebot reset-kill-switch
+
 
 -----------------------------------------------------------------------
 E. CHECKING HOW IT'S DOING
