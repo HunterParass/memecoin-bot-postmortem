@@ -59,6 +59,9 @@ RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
+PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: the first touch of 85% (#191)
+EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes: enough to judge entry rules
+ENTRY_REACT_S = 7.0            # entry rules (#191): a buy fills this long after the look that decides it
 CANDLE_KEEP_S = 2 * 3600.0     # candles kept per settled shadow trade for backtest-boost (#138)
 
 
@@ -565,10 +568,79 @@ class ShadowTrade:
     tick_ret_pct: float | None = None   # the same trade replayed on every trade's price (#136)
     tick_reason: str | None = None
     path_tries: int = 0
+    # the same trigger bought at first touch of the buy level ({"ret", "entry_ts", "entry_px", "exit_ts"},
+    # {"ret": None} if it never got there): the entry rules' common reference (#191) while the buy rule
+    # itself enters on a candle close
+    touch: dict = field(default_factory=dict)
+
+    def reference(self) -> dict | None:
+        """The trade the entry rules are compared on (#191): the first-touch replay, else the shadow trade."""
+        if self.touch.get("ret") is not None:
+            return self.touch
+        if self.ret_pct is not None:
+            return {"ret": self.ret_pct, "entry_ts": self.entry_ts or self.ts,
+                    "entry_px": self.entry_price or self.price_sol, "exit_ts": self.exit_ts}
+        return None
 
     @property
     def closed(self) -> bool:
         return self.ret_pct is not None
+
+
+ENTRY_RULES = ("first sight", "look again at +15 s", "minute close")
+
+
+def entry_rules_on_path(path: list[list], t0: float, graduated_at: float | None, entry_ts: float,
+                        entry_price: float, ret_pct: float, fixed_pct: float = 0.0, level: float = 0.85,
+                        cap: float = 0.97, exit_ts: float | None = None) -> dict[str, float | None] | None:
+    """Ideas #191: the entry rules of research/entry_rules_study.py replayed on one of our own shadow trades.
+    `path` is the stored price path ([seconds after t0, price in SOL], one a second). Each rule decides from the
+    first second at `level`+ (before graduation): at once ("first sight"), 15 s later and then once a minute
+    ("look again"), or at the end of the first clock minute that closes there ("minute close"). A buy fills
+    ENTRY_REACT_S after the decision, and every rule sells like the shadow trade did, so its return is the
+    shadow's scaled by the entry price: {rule: net % or None if it never buys}. None if the path doesn't
+    show the first touch (it starts at the level already, or never gets there)."""
+    pts = sorted((t0 + s, p / GRAD_PRICE_SOL) for s, p in path)
+    if not pts or not entry_price or ret_pct is None:
+        return None
+    times = [t for t, _ in pts]
+    end = graduated_at if graduated_at is not None else float("inf")
+    if exit_ts is not None:
+        end = min(end, exit_ts)   # a buy after the reference trade sold has no exit to compare on
+
+    def at(x: float) -> float:
+        return pts[max(0, bisect.bisect_right(times, x) - 1)][1]
+
+    first = next((t for t, f in pts if f >= level and t < end), None)
+    if first is None or pts[0][1] >= level or first > entry_ts + EARLY_PATH_S:
+        return None
+    k = 1 + ret_pct / 100 + fixed_pct / 100      # proportional costs scale with the entry price
+
+    def ret(decided: float) -> float | None:
+        fill_t = decided + ENTRY_REACT_S
+        if fill_t >= end or fill_t > times[-1]:
+            return None
+        f = at(fill_t)
+        return None if f > cap + 0.02 else (k * (entry_price / GRAD_PRICE_SOL) / f - 1 - fixed_pct / 100) * 100
+
+    out: dict[str, float | None] = {"first sight": ret(first)}
+    look = first + 15.0
+    out["look again at +15 s"] = None
+    while look < end and look <= first + 3600 and look <= times[-1]:
+        f = at(look)
+        if f >= level:
+            out["look again at +15 s"] = ret(look) if f <= cap else None
+            break
+        look += 60.0
+    out["minute close"] = None
+    m = (int(first) // 60 + 1) * 60
+    while m < end and m <= first + 3600 and m <= times[-1]:
+        f = at(m - 0.5)
+        if f >= level:
+            out["minute close"] = ret(m) if f <= cap else None
+            break
+        m += 60
+    return out
 
 
 @dataclass
@@ -673,13 +745,16 @@ class ShadowBook:
     def _pending_variants(self, t: ShadowTrade) -> list[str]:
         return [n for n in self.cfg.shadow_variants if n not in t.variants]
 
+    def _touch_pending(self, t: ShadowTrade) -> bool:
+        return self.cfg.buy_check_s > 0 and self.cfg.buy_frac is not None and not t.touch
+
     def _tape_pending(self, t: ShadowTrade) -> bool:
         return "tape_n_trades" not in t.features and t.features.get("tape_tries", 0) < TAPE_TRIES
 
     def _settleable(self, t: ShadowTrade) -> bool:
         """A closed trade has work to do now: re-scoring under new replay rules, or variants to settle
         (not only ones waiting for its curve tape)."""
-        if t.fill_model < FILL_MODEL:
+        if t.fill_model < FILL_MODEL or self._touch_pending(t):
             return True
         pending = self._pending_variants(t)
         if not pending or not self._tape_pending(t):
@@ -735,6 +810,13 @@ class ShadowBook:
                         t.exit_ts, t.ret_pct, t.reason = r["exit_ts"], r["ret"], r["reason"]
                         t.entry_ts, t.entry_price = r["entry_ts"], r["entry_px"]
                         closed += not was_done
+            if self._touch_pending(t):
+                r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, now,
+                                   self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
+                                   with_exit=True, default_entry_frac=self.cfg.buy_frac,
+                                   skip_mayhem=self.cfg.skip_mayhem, entry_on_close=False)
+                if r is not None:
+                    t.touch = {k: r.get(k) for k in ("ret", "entry_ts", "entry_px", "exit_ts")}
             for name in self._pending_variants(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
                                    g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
@@ -742,7 +824,7 @@ class ShadowBook:
                                    entry_on_close=self.cfg.buy_check_s > 0)
                 if r is not None:
                     t.variants[name] = r
-            if t.done and not self._pending_variants(t):
+            if t.done and not self._pending_variants(t) and not self._touch_pending(t):
                 self.save_candles(t, candles, g)
         self._persist(touched)
         self.save(now)
@@ -919,18 +1001,30 @@ class ShadowBook:
         if (api is None or self.costs is None or not self.cfg.record_trigger_context
                 or not hasattr(api, "trades_between")):
             return 0
-        todo = [t for t in self.trades if t.closed and t.exit_ts is not None and t.tick_ret_pct is None
-                and t.path_tries < TAPE_TRIES and now - t.exit_ts >= 120 and now - t.ts <= VARIANT_BACKFILL_S
-                and t.exit_ts - t.ts <= PATH_MAX_WINDOW_S and now >= self._retry_at.get(f"path:{t.mint}", 0.0)]
+
+        def ends(t: ShadowTrade) -> float | None:
+            ref = t.reference()
+            return t.exit_ts if t.closed else ref.get("exit_ts") if ref else None
+
+        todo = [t for t in self.trades if (e := ends(t)) is not None and t.tick_ret_pct is None
+                and t.path_tries < TAPE_TRIES and now - e >= 120 and now - t.ts <= VARIANT_BACKFILL_S
+                and now >= self._retry_at.get(f"path:{t.mint}", 0.0)]
         todo.sort(key=lambda t: -t.ts)
         done = 0
         for t in todo[:max_n]:
             t.path_tries += 1
-            until = t.exit_ts + 120
+            ref = t.reference() or {}
+            # from before the first touch of the buy level (the entry rules' first sight, #191)
+            start = min(t.entry_ts or t.ts, ref.get("entry_ts") or t.ts) if t.closed else ref.get("entry_ts") or t.ts
+            exit_ts = ends(t)
+            # a trade that lasted over an hour (a coin that never graduated), or a trigger only the first-touch
+            # replay bought, keeps only its first 15 minutes: all the entry rules need (#191)
+            early_only = not t.closed or exit_ts - t.ts > PATH_MAX_WINDOW_S
+            until = start + EARLY_PATH_S if early_only else exit_ts + 120
             try:
                 if t.graduated_at is None:  # trades closed by older versions didn't keep it
                     t.graduated_at = self._grad.get(t.mint) or await api.graduated_at(t.mint)
-                rows, covered = await api.trades_between(t.mint, (t.entry_ts or t.ts) - 120, until, PATH_PAGES)
+                rows, covered = await api.trades_between(t.mint, start - PATH_LEAD_S, until, PATH_PAGES)
             except Exception as exc:
                 log.debug("price path of %s: %s", t.symbol, exc)
                 self._retry_at[f"path:{t.mint}"] = now + RETRY_AFTER_S
@@ -941,8 +1035,10 @@ class ShadowBook:
                 self._persist([t])
                 continue
             ticks = [(r[0], r[5]) for r in rows if r[5] and r[5] > 0]
-            res = simulate_ticks(t.entry_ts or t.ts, ticks, t.graduated_at, until, self.costs, self.stop_pct,
-                                 self.exit_after_s, self.curve_time_stop_s)
+            res = None if early_only else simulate_ticks(t.entry_ts or t.ts, ticks, t.graduated_at, until, self.costs,
+                                                         self.stop_pct, self.exit_after_s, self.curve_time_stop_s)
+            if early_only:
+                t.path_tries, t.tick_reason = TAPE_TRIES, "first 15 minutes only (for the entry rules)"
             if res is not None:
                 _, t.tick_ret_pct, t.tick_reason = res
                 t.tick_ret_pct = round(t.tick_ret_pct, 3)
@@ -974,6 +1070,41 @@ class ShadowBook:
         if shadow:
             line += f"; the shadow replay bought the same coins at {statistics.mean(shadow):.1%}"
         return line
+
+    def entry_rule_lines(self, now: float, days: float = 14.0) -> list[str]:
+        """Ideas #191: first sight vs looking again at +15 s vs the minute close, replayed on our own shadow trades'
+        price paths over the last `days` (the research's comparison, kept checking on fresh coins)."""
+        if self.store is None:
+            return []
+        fixed = self.costs.fixed_pct if self.costs is not None else 0.0
+        per_rule: dict[str, list[float | None]] = {r: [] for r in ENTRY_RULES}
+        n = 0
+        for t in self.trades:
+            ref = t.reference()
+            if ref is None or now - t.ts > days * 86400:
+                continue
+            data = self.store.path_get(t.mint)
+            if not data or not data.get("path"):
+                continue
+            res = entry_rules_on_path(data["path"], data.get("t0", t.ts), t.graduated_at, ref["entry_ts"] or t.ts,
+                                      ref["entry_px"], ref["ret"], fixed, exit_ts=ref.get("exit_ts"))
+            if res is None:
+                continue
+            n += 1
+            for r in ENTRY_RULES:
+                per_rule[r].append(res[r])
+        if n < 5:
+            return []
+        out = [f"  entry rules on {n} of our own shadow trades (last {days:.0f} days, price paths; a skip counts 0):"]
+        for r in ENTRY_RULES:
+            vals = per_rule[r]
+            bought = [x for x in vals if x is not None]
+            per_coin = sum(bought) / len(vals)
+            line = f"    {r:20} {per_coin:+6.1f}% a coin, bought {len(bought)}"
+            if bought:
+                line += f", {statistics.mean(bought):+.1f}% a trade (typical {statistics.median(bought):+.1f}%)"
+            out.append(line)
+        return out
 
     def ticks_vs_candles(self, now: float, days: float = 14.0) -> str | None:
         """How far the 1-minute candle replay (which the switch uses) is from the second-level one."""
@@ -1242,6 +1373,7 @@ class ShadowBook:
         if self.model is not None:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
+        lines.extend(self.entry_rule_lines(now))
         for extra in (self.ticks_vs_candles(now), self.slippage_line(now),
                       self.alarm_line(self.store.closed_positions()) if self.store is not None else None):
             if extra:

@@ -968,7 +968,7 @@ async def test_closed_shadow_trades_get_a_second_level_replay_and_a_stored_path(
     st.exit_ts, st.ret_pct, st.reason = NOW + 60, -33.0, "stop"
     assert await book.paths_once(NOW + 120) == 0                                # the exit is too recent
     assert await book.paths_once(NOW + 600) == 1
-    assert api.path_calls == [("M1", NOW - 120, NOW + 180)]
+    assert api.path_calls == [("M1", NOW - 180, NOW + 180)]
     assert st.tick_reason == "stop" and st.tick_ret_pct < st.ret_pct - 10       # the crash filled near -50%
     path = store.path_get("M1")
     assert path["t0"] == NOW and [s for s, _ in path["path"]] == [-10, 40, 60]  # one price a second
@@ -1548,12 +1548,16 @@ async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_
     # the bot looks again before buying (buy_check_s): the shadow buys after the +120 s candle closes at 88%
     assert st.entry_ts == NOW + 180 and st.entry_price == pytest.approx(0.9 * gp) and st.reason == "sold into BOOST"
     assert st.variants["buy at the trigger (60%+)"]["ret"] > st.ret_pct            # bought earlier, gained more
+    # the entry rules' reference (#191): the same trigger bought at first touch of 85%, mid +120 s candle
+    assert st.touch["entry_ts"] == NOW + 150 and st.touch["entry_px"] == pytest.approx(0.85 * 1.03 * gp)
+    assert st.touch["ret"] > st.ret_pct and st.reference() is st.touch
     # a coin that graduates straight from 60%: the buy rule never buys it, the 60% variant does
     t2 = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("S", frac=0.62, now=NOW)], NOW)[0]
     api.grad, api.rows = NOW + 70, [(NOW + 60, 0.62 * gp, 1.0 * gp, 0.62 * gp, 1.0 * gp)] + reach[3:]
     st2 = book.record(t2, traded=False)
     await book.resolve_once(NOW + 3000)
     assert st2.no_entry and st2.ret_pct is None and st2.done and not st2.closed
+    assert st2.touch["ret"] is None and st2.reference() is None                      # never at 85% on the curve
     assert st2.variants["buy at the trigger (60%+)"]["ret"] is not None
     assert book.stats(NOW + 3000, 24).closed == 1                                    # the switch only sees buys
     assert "the current rules bought 1" in "\n".join(book.variant_lines(NOW + 3000))
@@ -1883,3 +1887,69 @@ async def test_the_climb_is_recorded_once_and_the_report_groups_trades_by_it():
     other.features["climb_type"] = "the rest"
     text = "\n".join(book.breakdown(NOW + 700))
     assert "by how it climbed to 85% (#198): small buys -90% (1, 0% graduated), the rest +30% (1, 100% graduated)" in text
+
+
+def test_entry_rules_replay_on_our_own_price_paths():
+    from memebot.strategy.boost import GRAD_PRICE_SOL, entry_rules_on_path
+
+    gp = GRAD_PRICE_SOL
+    # a spike to 90% that crashes at once, then a real climb that holds 86-88% until graduation at +300 s
+    spike = [[s, 0.80 * gp] for s in range(0, 20)] + [[20, 0.90 * gp], [22, 0.60 * gp]] \
+        + [[s, 0.60 * gp] for s in range(23, 100)] + [[s, 0.87 * gp] for s in range(100, 300)]
+    # the shadow bought at 87% at +100 and made +20%
+    res = entry_rules_on_path(spike, NOW, NOW + 300, NOW + 100, 0.87 * gp, 20.0)
+    assert res["first sight"] == pytest.approx((1.20 * 0.87 / 0.60 - 1) * 100)   # filled in the crash at 60%
+    assert res["look again at +15 s"] == pytest.approx(20.0)     # at +35 s it was at 60%, at +95 s too, +155 s 87%
+    assert res["minute close"] == pytest.approx(20.0)            # the minute ending at +120 closed at 87%
+    # graduating before any look: the look and the minute close never buy
+    fast = [[0, 0.80 * gp], [5, 0.86 * gp], [8, 0.95 * gp], [19, 0.99 * gp]]
+    res = entry_rules_on_path(fast, NOW, NOW + 20, NOW + 5, 0.86 * gp, 50.0)
+    assert res["first sight"] is not None and res["look again at +15 s"] is None and res["minute close"] is None
+    assert entry_rules_on_path([[0, 0.9 * gp]], NOW, None, NOW, 0.9 * gp, 5.0) is None   # already above at the start
+
+
+def test_the_report_compares_entry_rules_on_stored_paths():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"))
+    for i in range(6):
+        st = book.record(trig(f"P{i}", ts=NOW), traded=True)
+        st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW + 400, 10.0, "sold into BOOST", NOW + 300
+        st.entry_ts, st.entry_price = NOW + 100, 0.87 * gp
+        book.store.path_put(st.mint, NOW, {"t0": NOW, "path": [[s, 0.80 * gp] for s in range(0, 100)]
+                                           + [[s, 0.87 * gp] for s in range(100, 300)]})
+    lines = book.entry_rule_lines(NOW + 500)
+    assert "entry rules on 6 of our own shadow trades" in lines[0]
+    assert any(x.strip().startswith("look again at +15 s") and "bought 6" in x for x in lines)
+
+
+async def test_triggers_only_the_first_touch_bought_get_an_early_path_for_the_entry_rules():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    store = Store(":memory:")
+    cfg = Config().strategies.boost
+    t = trig("SPIKE")
+    # a spike to 90% at +20 s that crashes and never comes back: the look (and the shadow) never buy it
+    rows = [[NOW + s, "A", True, 1.0, 1.0, 0.80 * gp] for s in range(0, 20)] + [[NOW + 20, "B", True, 1.0, 1.0, 0.90 * gp]] \
+        + [[NOW + s, "C", False, 1.0, 1.0, 0.30 * gp] for s in range(22, 400)]
+    api = FakePathApi(rows)
+    book = ShadowBook(cfg, store, api, CostModel(Config().execution))
+    st = book.record(t, traded=False)
+    st.no_entry, st.graduated_at = True, None
+    st.touch = {"ret": -65.0, "entry_ts": NOW + 30, "entry_px": 0.85 * 1.03 * gp, "exit_ts": NOW + 7230}
+    assert await book.paths_once(NOW + 7400) == 0                                # no tick replay: never bought
+    assert api.path_calls == [("SPIKE", NOW + 30 - 180, NOW + 30 + 900)]
+    assert st.tick_reason == "first 15 minutes only (for the entry rules)"
+    assert await book.paths_once(NOW + 7500) == 0 and len(api.path_calls) == 1   # once
+    for i in range(4):                                                           # and a few ordinary ones
+        o = book.record(trig(f"OK{i}"), traded=True)
+        o.exit_ts, o.ret_pct, o.reason, o.graduated_at = NOW + 400, 10.0, "sold into BOOST", NOW + 300
+        o.entry_ts, o.entry_price = NOW + 100, 0.87 * gp
+        store.path_put(o.mint, NOW, {"t0": NOW, "path": [[s, 0.80 * gp] for s in range(0, 100)]
+                                     + [[s, 0.87 * gp] for s in range(100, 300)]})
+    lines = book.entry_rule_lines(NOW + 7500)
+    first = next(x for x in lines if x.strip().startswith("first sight"))
+    look = next(x for x in lines if x.strip().startswith("look again"))
+    assert "bought 5" in first and "bought 4" in look                          # the spike is first sight's alone

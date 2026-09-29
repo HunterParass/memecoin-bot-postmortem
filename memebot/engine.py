@@ -2051,6 +2051,7 @@ class Engine:
             tvc = self.shadow.ticks_vs_candles(now)
             if tvc:
                 lines.append(tvc)
+            lines.extend(self.shadow.entry_rule_lines(now))
             lines.extend(self.shadow.decision_lines(now))
             slip = self.shadow.slippage_line(now)
             if slip:

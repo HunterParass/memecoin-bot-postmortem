@@ -807,6 +807,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         tvc = book.ticks_vs_candles(now)
         if tvc:
             console.print(tvc)
+        for line in book.entry_rule_lines(now):
+            console.print(line)
         rec = book.recording_line(now)
         if rec:
             console.print(rec)

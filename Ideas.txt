@@ -1536,13 +1536,22 @@ and graduation price curves (`memebot migration-curve`).
     research/entry_rules_study.py (its first line lists every group left out).
     IMPORTANCE 6 | RISK - | COST free | EFFORT S | MY CALL: DO WITH EACH NEW STUDY
 
-191. Rolling forward test from our own journal   [NEW]
+191. Rolling forward test from our own journal   [BUILT]
     The forward test (every new coin) covered only Sep 25-28. The bot's shadow
     book records every coin that reaches 60%, and the tick replay (#136) scores
     each on its own trades. A weekly job could re-run the entry-rule comparison
     (#184) on the last week of our own triggers, so the choice of entry rule
     keeps being checked on fresh coins rather than on history.
-    IMPORTANCE 6 | RISK LOW | COST 1 request a trigger | EFFORT M | MY CALL: BUILD AFTER THE WEEKEND
+    BUILT Sept 30: every trigger is also scored as if bought at first touch of
+    85% (the common reference), and every trigger that touched 85%, bought or
+    not, gets a second-by-second price path from 3 minutes before the touch (the
+    first 15 minutes for coins held over an hour). `memebot report`, the daily and
+    the weekly email show "entry rules on N of our own shadow trades": first
+    sight vs look again at +15 s vs minute close, per coin and per trade, over
+    the last 14 days. First run, on a copy of our older journal (66 trades, Sep
+    25-28, their exits were under the old -30% stop so not comparable): first
+    sight -19.4% a coin, look again -5.1%, minute close -1.3%.
+    IMPORTANCE 6 | RISK LOW | COST 1 request a trigger | EFFORT done | MY CALL: BUILT
 
 192. Fill-at-decision check for paper trades   [BUILT]
     Paper fills use pump.fun's list price at the moment of the buy. On spikes,
