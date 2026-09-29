@@ -417,6 +417,25 @@ never see the fast graduators, so they measure a slightly different trade than t
 and time below 85% during those 30 s don't separate good coins from bad consistently once the busy winners
 are in; only the price slipping back from its high points the same way in every period, weakly.
 
+**What the bot's own rule makes** (research/first_sight_study.py): buy at first sight of 85% (7 s reaction,
+not past 97%), sell 300 s after graduation or after 2 hours on the curve, replayed on the trades around every
+buyable coin's climb, the coins that never graduated at their real share:
+
+| period | per trade | 95% range | graduate |
+|---|---|---|---|
+| H1 (Jul 21 - Aug 21, called coins) | −0.3% | −10 to +10 | 88% |
+| H2 (Aug 21 - Sep 25, called coins) | +17.1% | −1 to +38 | 83% |
+| F (Sep 25-28, every new coin) | +1.1% | −27 to +39 | 78% |
+
+About the same picture as the candle rule (+0.7 / +6.4 / +9.3): positive on average, not proven. Reacting in
+1, 2 or 5 s instead of 7 changes little (only 12 s is clearly worse), so a faster trigger isn't worth building.
+
+**Position size** (the same replayed trades, 300 trades from 0.8 SOL, 4,000 paths): if the +6.4% average of all
+periods holds, 5% of equity a trade ends at a median 1.50 SOL (21% of paths below 0.8, 36% halve from a high at
+some point); 10% ends at 1.59 but 96% of paths halve on the way; 20% ends at a median 0.45. If every month is like
+H1 (−1%), 2% a trade ends at 0.73 SOL and 5% at 0.57. Paper trading at ~5% is fine; real money, if ever, 2-3%
+until our own results prove the edge.
+
 **Other checks.** Mayhem coins (pump.fun's AI-agent coins) don't get the BOOST buyback and are now skipped.
 Short curve time stops (2-10 minutes) at the 85% entry were mixed across periods.
 
