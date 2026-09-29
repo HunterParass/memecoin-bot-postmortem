@@ -1318,7 +1318,8 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
                                window_h=bc.shadow_window_hours if args.window is None else args.window,
                                min_trades=bc.shadow_min_trades if args.min_trades is None else args.min_trades,
                                bar_pct=bc.shadow_min_avg_pct if args.bar is None else args.bar,
-                               base_entry_frac=bc.buy_frac, skip_mayhem=bc.skip_mayhem):
+                               base_entry_frac=bc.buy_frac, skip_mayhem=bc.skip_mayhem,
+                               entry_on_close=bc.buy_check_s > 0):
         console.print(line, highlight=False)
     if missing:
         console.print(f"[dim]{len(missing)} shadow trades have no saved candles and were left out "

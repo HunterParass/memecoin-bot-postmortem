@@ -1437,6 +1437,51 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     assert next(t for t in eng.shadow.trades if t.mint == "SLOW").decision == "never reached 85%"
 
 
+async def test_a_second_look_skips_a_spike_that_fell_back_and_looks_again_each_minute():
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    cfg.strategies.boost.buy_check_s = 15.0
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.boost_api = FakeScanApi([coin("SPIKE", frac=0.88, now=NOW), coin("REAL", frac=0.87, now=NOW)])
+    assert await eng.boost_once() == 0                               # first sight: nothing bought yet
+    clock.advance(10)
+    eng.boost_api = FakeScanApi([coin("SPIKE", frac=0.62, now=NOW), coin("REAL", frac=0.89, now=NOW)])
+    assert await eng.boost_once() == 0                               # the look is at +15 s
+    clock.advance(6)
+    eng.boost_api = FakeScanApi([coin("SPIKE", frac=0.60, now=NOW), coin("REAL", frac=0.90, now=NOW)])
+    assert await eng.boost_once() == 1                               # REAL is still at 85%+: bought
+    assert [p.mint for p in eng.portfolio.open_positions()] == ["REAL"]
+    assert "SPIKE" in eng._boost_pending                             # SPIKE fell back: not bought, looked at again later
+    clock.advance(30)
+    eng.boost_api = FakeScanApi([coin("SPIKE", frac=0.86, now=NOW)])
+    assert await eng.boost_once() == 0                               # back up between looks: still not bought
+    clock.advance(40)
+    assert await eng.boost_once() == 1                               # at 85%+ at the next look (+75 s): bought
+    assert next(t for t in eng.shadow.trades if t.mint == "SPIKE").decision == "bought"
+
+
+def test_the_shadow_scores_the_second_look_on_candle_closes():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    # a wick to 90% that closes at 70%, then a real close at 88%
+    cs = candles([(0.6 * gp, 0.9 * gp, 0.6 * gp, 0.7 * gp), (0.7 * gp, 0.88 * gp, 0.7 * gp, 0.88 * gp),
+                  (0.89 * gp, 0.95 * gp, 0.88 * gp, 0.95 * gp)] + [(1.1 * gp, 1.2 * gp, 1.0 * gp, 1.1 * gp)] * 6)
+    v = ShadowVariant(stop_pct=100, exit_after_s=180)
+    touch = replay_variant(NOW, 0.6 * gp, 0.6, {}, v, cs, NOW + 250, NOW + 7200, COSTS, 30.0, 180.0, 1800.0,
+                           with_exit=True, default_entry_frac=0.85)
+    look = replay_variant(NOW, 0.6 * gp, 0.6, {}, v, cs, NOW + 250, NOW + 7200, COSTS, 30.0, 180.0, 1800.0,
+                          with_exit=True, default_entry_frac=0.85, entry_on_close=True)
+    assert touch["entry_ts"] == NOW + 90 and touch["entry_px"] == pytest.approx(0.85 * 1.03 * gp)   # the wick
+    assert look["entry_ts"] == NOW + 180 and look["entry_px"] == pytest.approx(0.89 * gp)           # after the close
+
+
 async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_bought():
     from memebot.strategy.boost import GRAD_PRICE_SOL
 

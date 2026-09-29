@@ -312,6 +312,12 @@ class BoostStrategyConfig(StrategyToggle):
     # that spike to 85% and collapse (+47 points on each), but paid more for, or skipped, the fast winners:
     # +2.2 / -0.7 / -16.6 points a coin (forward / Jul-Aug / Aug-Sep) against buying at first sight. 0 = first sight.
     buy_confirm_s: float = 0.0
+    # Sept 29: if above 0, look again this many seconds after first seeing buy_frac and buy only if the price is
+    # at buy_frac..max_buy_frac at that look; if not, look again every 60 s (until it graduates or
+    # buy_wait_minutes pass). Many coins spike to 85% on bundled buys for a few seconds and collapse; a buyer
+    # at first sight lands in the crash. Unlike buy_confirm_s, a coin that fell back isn't bought on its way
+    # back up between looks (research/entry_rules_study.py). Takes precedence over buy_confirm_s.
+    buy_check_s: float = 0.0
     max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
     max_positions: int = 2

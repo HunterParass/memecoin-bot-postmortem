@@ -276,10 +276,12 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
                    candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
                    stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
                    with_exit: bool = False, default_entry_frac: float | None = None,
-                   skip_mayhem: bool = False) -> dict | None:
+                   skip_mayhem: bool = False, entry_on_close: bool = False) -> dict | None:
     """One shadow trade under another rule set (#152). Returns {"ret": net %, or None when the variant
     wouldn't have bought, "reason": ...} (plus "exit_ts" with `with_exit`), or None while it is still
-    open. Unset fields keep the current rules, which are passed in."""
+    open. Unset fields keep the current rules, which are passed in. `entry_on_close`: a buy level above the
+    trigger is entered after a candle CLOSES there (the bot looks again before buying, buy_check_s), not
+    at first sight."""
     if skip_mayhem and features.get("mayhem"):
         return {"ret": None, "reason": "Mayhem coin: not bought"}
     below = features.get("below_peak_pct")
@@ -312,13 +314,22 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
         # graduate within the minute, which the bot does buy, and left so few shadow trades that the switch
         # could hardly turn on (research/switch_study.py).
         level = entry_frac * GRAD_PRICE_SOL
-        k = next((k for k, c in enumerate(candles) if c[0] + 60 > ts and c[2] >= level
-                  and (graduated_at is None or c[0] + 30 + TOUCH_REACT_S <= graduated_at)), None)
+        if entry_on_close:
+            # the bot looks again before buying: a spike that fell back by then isn't bought. On candles, the
+            # open after the first candle that closes at the level (a look up to a minute after first sight)
+            k = next((k for k, c in enumerate(candles[:-1]) if c[0] > ts - 60 and c[4] >= level
+                      and (graduated_at is None or c[0] + 60 <= graduated_at)), None)
+        else:
+            k = next((k for k, c in enumerate(candles) if c[0] + 60 > ts and c[2] >= level
+                      and (graduated_at is None or c[0] + 30 + TOUCH_REACT_S <= graduated_at)), None)
         if k is None:
             if graduated_at is not None or now >= ts + HOLD_S:
                 return {"ret": None, "reason": "never reached the entry level on the curve"}
             return None
-        entry_ts, entry_px = max(ts, candles[k][0] + 30.0), level * (1 + TOUCH_FILL)
+        if entry_on_close:
+            entry_ts, entry_px = max(ts, candles[k + 1][0]), candles[k + 1][1]
+        else:
+            entry_ts, entry_px = max(ts, candles[k][0] + 30.0), level * (1 + TOUCH_FILL)
     if v.confirm_pct is not None:
         # buy at the close of the first full minute after the trigger, if the price held up
         nxt = next((c for c in candles if c[0] > ts), None)
@@ -422,7 +433,8 @@ def switch_on(rows: list[tuple[float, float | None, float | None]], window_s: fl
 def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: ShadowVariant, label: str,
                    costs: SideCosts, stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
                    window_h: float = 24.0, min_trades: int = 20, bar_pct: float = 5.0,
-                   base_entry_frac: float | None = None, skip_mayhem: bool = False) -> list[str]:
+                   base_entry_frac: float | None = None, skip_mayhem: bool = False,
+                   entry_on_close: bool = False) -> list[str]:
     """`memebot backtest-boost` (#138): the recorded triggers replayed under the current rules and under
     `rules`, from the candles the shadow book kept, with and without the shadow switch. Triggers recorded
     below `base_entry_frac` (the current trigger level) are entered when the price first reached it."""
@@ -439,7 +451,7 @@ def backtest_lines(trades: list[ShadowTrade], saved: dict[str, dict], rules: Sha
             r = replay_variant(t.ts, t.price_sol, t.frac, t.features, v, [tuple(c) for c in d["candles"]], d.get("g"),
                                inf, costs, stop_pct, exit_after_s, curve_time_stop_s, with_exit=True,
                                default_entry_frac=base_entry_frac,   # rules without their own level buy there too
-                               skip_mayhem=skip_mayhem)
+                               skip_mayhem=skip_mayhem, entry_on_close=entry_on_close)
             rows.append((t.ts, r and r.get("exit_ts"), r and r["ret"]))
         return rows
 
@@ -660,7 +672,7 @@ class ShadowBook:
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, now,
                                    self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
                                    with_exit=True, default_entry_frac=self.cfg.buy_frac,
-                                   skip_mayhem=self.cfg.skip_mayhem)
+                                   skip_mayhem=self.cfg.skip_mayhem, entry_on_close=self.cfg.buy_check_s > 0)
                 if r is not None:
                     if was_done:
                         t.variants = {}  # scored under older rules: settle them again too
@@ -676,7 +688,8 @@ class ShadowBook:
             for name in self._pending_variants(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
                                    g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
-                                   default_entry_frac=self.cfg.buy_frac, skip_mayhem=self.cfg.skip_mayhem)
+                                   default_entry_frac=self.cfg.buy_frac, skip_mayhem=self.cfg.skip_mayhem,
+                                   entry_on_close=self.cfg.buy_check_s > 0)
                 if r is not None:
                     t.variants[name] = r
             if t.done and not self._pending_variants(t):
