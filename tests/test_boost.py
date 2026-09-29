@@ -513,6 +513,13 @@ def test_live_readiness_needs_enough_shadow_trades_days_and_profit():
     for st in book.trades:
         st.ret_pct = -1.0
     assert not book.readiness(NOW)[0]
+    for i, st in enumerate(book.trades):   # +2.0% on average, all of it one +500% winner
+        st.ret_pct = 500.0 if i == 249 else 0.0
+    ready, why = book.readiness(NOW)
+    assert not ready and "could be luck" in why
+    for st in book.trades:                   # the candles say +6%, the second-by-second replay -3%
+        st.ret_pct, st.tick_ret_pct = 6.0, -3.0
+    assert not book.readiness(NOW)[0]
     young = ShadowBook(cfg)
     for i in range(250):
         st = young.record(trig(f"Y{i}", ts=NOW - 3 * 86400 + i * 600), traded=False)
@@ -1431,7 +1438,7 @@ async def test_the_shadow_book_scores_the_buy_rule_and_counts_triggers_it_never_
     gp = GRAD_PRICE_SOL
     cfg = Config().strategies.boost
     cfg.shadow_variants = {"buy at the trigger (60%+)": ShadowVariant(entry_frac=0.6)}
-    t = old_levels_trigger = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("R", frac=0.62, now=NOW)], NOW)[0]
+    t = BoostScanner(old_levels(Config()).strategies.boost).scan([coin("R", frac=0.62, now=NOW)], NOW)[0]
     reach = [(NOW + 60, 0.62 * gp, 0.8 * gp, 0.62 * gp, 0.8 * gp), (NOW + 120, 0.8 * gp, 0.9 * gp, 0.8 * gp, 0.88 * gp),
              (NOW + 180, 0.9 * gp, 0.95 * gp, 0.9 * gp, 0.95 * gp)] + [(NOW + 60 * i, 1.2 * gp, 1.3 * gp, 1.1 * gp, 1.2 * gp)
                                                                    for i in range(4, 14)]

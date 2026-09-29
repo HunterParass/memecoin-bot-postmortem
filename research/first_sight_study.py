@@ -54,17 +54,9 @@ def sizing(rows: list, weight: dict, trades: int = 300, paths: int = 4000, start
                   f"ends below 0.8: {sum(x < start for x in finals) / paths:.0%}; halves from a high: {deep / paths:.0%}")
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--forward", required=True)
-    ap.add_argument("--climbs", required=True)
-    ap.add_argument("--calls")
-    ap.add_argument("--grad")
-    ap.add_argument("--sol-prices")
-    ap.add_argument("--mayhem")
-    ap.add_argument("--react", type=float, default=REACT)
-    ap.add_argument("--sizing", action="store_true", help="bankroll paths at several position sizes")
-    args = ap.parse_args()
+def replay(args) -> tuple[list, dict]:
+    """Every buyable coin replayed under the first-sight rule: rows of (period, graduated, return %, "trades" or
+    "candle", time of the 85% crossing), and the weight of each (period, graduated) class."""
     may = json.loads(Path(args.mayhem).read_text()) if args.mayhem else {}
     population: dict[tuple, int] = defaultdict(int)
     downloaded: dict[tuple, int] = defaultdict(int)
@@ -88,7 +80,8 @@ def main() -> None:
             unseen[key] += 1   # the crossing is before the downloaded trades: priced by the candle rule instead
             res = bs.simulate(bs.Coin(period, cs, g, None), RULE)
             if res is not None:
-                rows.append((period, g is not None, res[2], "candle"))
+                t_in = next((x[0] for x in cs if x[2] >= 0.85), cs[0][0])
+                rows.append((period, g is not None, res[2], "candle", t_in))
             continue
         ratios = [p / cp for t, p in zip(times, prices) if (cp := candle_price(cs, t))]
         k = statistics.median(ratios) if ratios else 1.0
@@ -97,8 +90,23 @@ def main() -> None:
         fill = first_buy(times, prices, t85, g, CAP, args.react)
         if exit_px is None or fill is None:
             continue   # graduated (or passed 97%) before a first-sight buy could land
-        rows.append((period, g is not None, net(fill, exit_px * k, g is not None), "trades"))
+        rows.append((period, g is not None, net(fill, exit_px * k, g is not None), "trades", t85))
     weight = {key: population[key] / max(1, downloaded[key]) for key in population}
+    return rows, weight
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--forward", required=True)
+    ap.add_argument("--climbs", required=True)
+    ap.add_argument("--calls")
+    ap.add_argument("--grad")
+    ap.add_argument("--sol-prices")
+    ap.add_argument("--mayhem")
+    ap.add_argument("--react", type=float, default=REACT)
+    ap.add_argument("--sizing", action="store_true", help="bankroll paths at several position sizes")
+    args = ap.parse_args()
+    rows, weight = replay(args)
     if args.sizing:
         sizing(rows, weight)
         return

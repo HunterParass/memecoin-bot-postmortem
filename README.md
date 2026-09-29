@@ -308,6 +308,8 @@ buying them in the first place (the safety filters, the round-trip check and the
 4. Restart the bot to load new models. Re-train every week or two, since markets change.
 
 ### Going live (only after paper trading is profitable)
+Read [research/LIVE_READINESS.md](research/LIVE_READINESS.md) first: the go/no-go checklist (today: stay in paper).
+
 1. `memebot wallet new`: creates a **fresh** wallet file. Back it up offline.
 2. Send it a small amount of SOL (only what you're willing to lose).
 3. In `.env`: `MEMEBOT_WALLET_KEYPAIR_PATH=wallet.keypair.json` and `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes`.

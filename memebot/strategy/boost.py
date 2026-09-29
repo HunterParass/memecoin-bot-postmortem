@@ -917,13 +917,20 @@ class ShadowBook:
         span = (now - min(t.ts for t in closed)) / 86400
         if span < days:
             return False, f"{span:.1f} of {days:.0f} days of shadow trades so far"
-        window = [t.ret_pct for t in closed if now - t.exit_ts <= days * 86400]
+        # The second-by-second replay where it exists: the candles flatter crashes (#136, #171).
+        window = [t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+                  for t in closed if now - t.exit_ts <= days * 86400]
         if len(window) < cfg.live_min_shadow_trades:
             return False, f"{len(window)} of {cfg.live_min_shadow_trades} shadow trades in the last {days:.0f} days"
         avg = statistics.mean(window)
-        if avg <= cfg.live_min_shadow_avg_pct:
-            return False, f"shadow trades averaged {avg:+.1f}% over the last {days:.0f} days"
-        return True, f"{len(window)} shadow trades over the last {days:.0f} days averaged {avg:+.1f}%"
+        # ...and above the bar by more than luck: a few big winners can carry a small sample.
+        low = avg - cfg.live_min_shadow_sd * statistics.stdev(window) / len(window) ** 0.5
+        if low <= cfg.live_min_shadow_avg_pct:
+            if avg <= cfg.live_min_shadow_avg_pct:
+                return False, f"shadow trades averaged {avg:+.1f}% over the last {days:.0f} days"
+            return False, (f"shadow trades averaged {avg:+.1f}% over the last {days:.0f} days, but that could be luck "
+                           f"(low end {low:+.1f}%)")
+        return True, f"{len(window)} shadow trades over the last {days:.0f} days averaged {avg:+.1f}% (low end {low:+.1f}%)"
 
     def export_csv(self, path: str) -> int:
         """Every shadow trade with its trigger features, one row each. Returns the row count."""

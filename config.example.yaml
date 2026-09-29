@@ -69,6 +69,7 @@ strategies:
     live_min_shadow_trades: 200   #   this many closed ...
     live_min_shadow_days: 14      #   ... over at least this many days ...
     live_min_shadow_avg_pct: 0    #   ... averaging above this
+    live_min_shadow_sd: 1.0       #   ... by more than this many standard errors (not luck)
     # Other rule sets replayed on every shadow trade, shown side by side in `memebot report` and the daily
     # email. Report only: nothing switches by itself. Leave it out for the defaults (stops -25/-40, a split
     # stop, selling 120/240 s after graduation, taking +100% early, a 15-min curve time stop, a 1-minute

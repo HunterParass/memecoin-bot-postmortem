@@ -439,6 +439,28 @@ until our own results prove the edge.
 **Other checks.** Mayhem coins (pump.fun's AI-agent coins) don't get the BOOST buyback and are now skipped.
 Short curve time stops (2-10 minutes) at the 85% entry were mixed across periods.
 
+## Loose ends (Sept 29)
+
+**Big holders at the buy** (research/entry_flags_study.py, #172). On the full trade histories of 43 forward
+coins, at the 85% buy: when the top wallet held 8%+ of everything bought on the curve, 71% graduated and the
+trade averaged −33%. Under 4.4%, 100% graduated at +3%. Launch-30 s wallets holding 52%+ went with −27% vs
++74%. But that is 14 coins a third, in one period, and the top-10 share pointed the other way. It can't be
+checked on the history: full histories for every older coin would take ~20 hours of requests. The bot
+records the holders at every trigger (`holders_*`, needs HELIUS_API_KEY), so `memebot feature-report`
+gives the real answer after 2–3 weeks.
+
+**SOL crashes** (research/sol_shock_study.py, #127). SOL fell 3%+ in the hour before only 2 of ~500
+buyable coins, so a pause would almost never act. After milder drops the coins did better in H1 and H2 and
+worse in F (5 coins). No signal.
+
+**Buy slippage** (#131). Letting a buy fill at most 10% above the price it was decided at made −2.4 / +24.2
+/ −4.6% a trade (H1 / H2 / F) against −3.4 / +25.6 / +0.6% at 15%, and 5–8% was worse still. The coins that
+run away between the decision and the fill are the fast graduators, the ones that pay. It stays at 15%.
+
+**The live gate** now scores shadow trades second by second where they were replayed, and needs the
+average above 0 by more than one standard error. The go/no-go checklist is in research/LIVE_READINESS.md
+(today: no-go).
+
 ## What success looks like
 
 The BOOST strategy trades in paper mode, and the bot logs every shadow trade. `memebot report` and the

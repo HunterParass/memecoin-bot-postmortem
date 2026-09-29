@@ -607,12 +607,14 @@ and graduation price curves (`memebot migration-curve`).
     needs the USDC curve math and a USDC->SOL route. Check how many graduate first.
     IMPORTANCE 4 | RISK MED | COST free | EFFORT M | MY CALL: MAYBE
 
-83. "Graduation farmer" filter   [NEW]
+83. "Graduation farmer" filter   [TESTED: NO SIGNAL]
     BOOST made pushing a coin to graduation profitable for insiders: bundle the
     last stretch, dump into the buyback. Skip triggers where a few wallets did most
     of the late-curve buying, or whose creator's earlier coins graduated and dumped
     at once. Uses the creator history (built) and #81's features.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: TEST ON SHADOW DATA, THEN BUILD
+    Sept 29: tested as #180 on complete climbs: wallets that farm BOOST coins don't mark the losers.
+    The creator's history is recorded at every trigger (#109) for `memebot feature-report`.
 
 84. Size BOOST trades by the recent shadow edge (fractional Kelly)   [TESTED]
     Sept 26: scaling size to the recent edge cut the worst drawdown a little (78% -> 62-66%);
@@ -622,12 +624,14 @@ and graduation price curves (`memebot migration-curve`).
     bets bigger right before a bad stretch. Replay it on the history before building.
     IMPORTANCE 5 | RISK MED | COST free | EFFORT S | MY CALL: MAYBE (TEST FIRST)
 
-85. Sell in thirds inside the BOOST window (120 / 180 / 240 s)   [NEW]
+85. Sell in thirds inside the BOOST window (120 / 180 / 240 s)   [SKIP]
     Evens out the exit price. The exit tests (sell at 240/270 s, half at graduation)
     were all within noise, so this reduces swings rather than raising the average.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: SKIP UNLESS PAPER FILLS LOOK NOISY
+    Sept 29: the rule now sells once, 300 s after graduation (#175); sell times from 180 to 360 s were
+    all within noise, so splitting the sale only evens out swings. Revisit only if live fills look noisy.
 
-86. Direct pump.fun / PumpSwap swaps (no 0.5% router fee each side)   [NEW]
+86. Direct pump.fun / PumpSwap swaps (no 0.5% router fee each side)   [DEFERRED: BEFORE LIVE]
     Build the curve-buy and pool-sell instructions ourselves instead of going
     through PumpPortal and Jupiter: ~1 point a trade. A wrong instruction means a
     failed or bad trade, so test with simulateTransaction first.
@@ -640,11 +644,13 @@ and graduation price curves (`memebot migration-curve`).
     safer to try then.
     IMPORTANCE 6 | RISK MED | COST free | EFFORT L | MY CALL: BUILD RIGHT BEFORE GOING LIVE
 
-87. Faster stop-loss sells on the curve   [NEW]
+87. Faster stop-loss sells on the curve   [NOT NEEDED]
     In the first paper run a coin gapped from -30% to -50% between price checks.
     For live trading: higher priority fee plus a Jito tip on stop sells only. Paper
     can't measure it; live logs (sell speed) can.
     IMPORTANCE 5 | RISK LOW | COST ~0.0005 SOL per stop | EFFORT S | MY CALL: BUILD LATER (LIVE)
+    Sept 29: BOOST has no stop any more (#175). The only curve sell left is the insider alarm (#179, watch
+    mode), and urgent sells already pay 3x the going priority fee (#132).
 
 88. Start watching coins at ~45% so the buy lands nearer 60%   [NOT NEEDED]
     Sept 26: on all coins, entries at 60-65% / 65-70% / 70-80% / 80%+ showed no pattern.
@@ -760,7 +766,7 @@ and graduation price curves (`memebot migration-curve`).
     21:40, both lost) are a copycat fight. Buy neither, or only the older one.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-103. Skip coins that reached 60% within a minute of launch   [NEW]
+103. Skip coins that reached 60% within a minute of launch   [COLLECTING]
     A launch that goes from 7% to 67% in one candle is usually a bundle that
     dumps (TRADE, -50% in the first paper run). Require some minimum age.
     Sept 26 forward test (55 trades near the high, by coin age at the trigger):
@@ -770,8 +776,9 @@ and graduation price curves (`memebot migration-curve`).
     historical curve study had young coins doing fine. Added as shadow variant
     "coin 2+ min old" so our own triggers decide.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+    Sept 29: running as the shadow variant "coin 2+ min old"; `memebot report` shows it next to the rule.
 
-104. Confirmation before buying   [NEW]
+104. Confirmation before buying   [TESTED: NO]
     Wait 15-30 s after the first reading at 60% and buy only if the coin is still
     at 58%+. Filters one-trade spikes (Minto touched 61% and fell back within the
     minute). Costs a little entry price on the real ones.
@@ -780,32 +787,44 @@ and graduation price curves (`memebot migration-curve`).
     worse on the history (-14% to -16% Jul-Aug, -5% to +2% Aug-Sep vs -12% /
     +0.5% for the current rules). The pump-and-dumps still get us and the
     coins that hold have already run.
+    Sept 29: tested properly as #182 (a 30 s wait at 85%, trade by trade on complete climbs): +2.2 /
+    -0.7 / -16.6 points a coin. Buying at first sight stays.
 
-105. Graduation speed at the trigger   [NEW]
+105. Graduation speed at the trigger   [TESTED: NO + RECORDING]
     SOL added to the curve in the last 2 minutes (from on-chain curve reads).
     Coins racing toward graduation vs coins that crawled up and stalled.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: RECORDING (#137's tape: vol/net SOL over the last 1 and 5 min), THEN TEST
+    Sept 29: on candles, how fast a coin went from 85% to graduation showed no pattern that held in
+    all three periods (research/grad_speed_study.py). The last minute's volume is recorded (tape_vol_1m_sol) and runs as
+    the shadow variants "busy last minute" and "climbed from 60% in <= 3 min".
 
-106. Skip "hill campers"   [NEW]
+106. Skip "hill campers"   [COLLECTING]
     Coins that have hovered between 50% and 65% for 10+ minutes (MAXWELL, CYBER
     in the capture test) rarely finish. Needs the scanner to remember sightings.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON SHADOW DATA
+    Sept 29: the shadow variant "climbed from 60% in <= 3 min" skips the slow climbers (the campers).
 
-107. Dev still holding a big bag   [NEW]
+107. Dev still holding a big bag   [RECORDING]
     At the trigger, read the largest holders (one RPC call). If the creator
     still holds 5%+ of the supply, the graduation is their exit. Skip.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORDING (#137, needs a private RPC), THEN TEST
+    Sept 29: recorded at every trigger (holders_creator_pct). On 43 forward coins' full trade
+    histories the creator's share pointed the wrong way (coins where the creator still held more did
+    better), and the dumpers were never the creator (#172).
 
-108. Top-10 holder concentration at the trigger   [NEW]
+108. Top-10 holder concentration at the trigger   [RECORDING]
     Same RPC call as #107: skip curves where 10 wallets hold most of what was
     bought (a cluster waiting for the BOOST to sell into).
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: RECORDING (#137), THEN TEST
+    Sept 29: recorded (holders_top10_pct). On the 43 forward coins a high top-10 share went with better
+    results, a high top-1 share with worse ones (see #172): too few coins to trust either.
 
-109. Creator history for BOOST triggers   [NEW]
+109. Creator history for BOOST triggers   [RECORDING]
     The migration strategy already rejects serial launchers (pump.fun history).
     BOOST doesn't look. The creator is recorded with each shadow trade, so it
     can be tested before switching it on.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: RECORDING (creator_*_seen at each trigger), THEN TEST
+    Sept 29: recorded (creator_*_seen); judged by `memebot feature-report` on our own trades.
 
 110. Copycat of a recent winner   [TESTED: NO GAIN]
     Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): the 42 copycats did -0.8%; skipping them
@@ -815,26 +834,30 @@ and graduation price curves (`memebot migration-curve`).
     60 minutes.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-111. pump.fun front page ("king of the hill")   [NEW]
+111. pump.fun front page ("king of the hill")   [CAN'T]
     Coins featured on pump.fun's front page get the most eyes. Record whether
     a trigger was featured and test if featured coins graduate more often.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: CAN'T: pump.fun's list no longer has a king-of-the-hill field
 
-112. Livestreaming creators   [NEW]
+112. Livestreaming creators   [RECORDING]
     The shadow book already records `live`. A creator streaming the launch is
     a real person pushing it; test whether those graduate more.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: CHECK IN 2 WEEKS
+    Sept 29: recorded (live); judged by `memebot feature-report`.
 
-113. No socials at all   [NEW]
+113. No socials at all   [RECORDING]
     Coins with no X/Telegram/website link. Recorded already; test on shadow data.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT done | MY CALL: CHECK IN 2 WEEKS
+    Sept 29: recorded (socials); judged by `memebot feature-report`.
 
-114. Fresh-wallet creator   [NEW]
+114. Fresh-wallet creator   [SKIP FOR NOW]
     A creator wallet funded minutes before the launch from an exchange is
     common for throwaway launches. One RPC call; record and test.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT M | MY CALL: MAYBE
+    Sept 29: the dumps come from big early buyers, never the creator (#172), so the creator's funding
+    is unlikely to matter; the insider alarm (#179) watches the wallets that do dump.
 
-115. Curve-level cap by time of day   [NEW]
+115. Curve-level cap by time of day   [WAITING ON #92]
     If the hour-of-day pattern (#92) holds, trade fewer triggers (or none) in the
     worst hours instead of an all-or-nothing switch.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: ONLY IF #92 HOLDS
@@ -849,11 +872,13 @@ and graduation price curves (`memebot migration-curve`).
     graduation price, sell then instead of waiting for 180 s.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-117. Take a huge pop early   [NEW]
+117. Take a huge pop early   [TESTED: NO GAIN]
     If the price is already +100% by 120-150 s after graduation, sell then
     rather than at 180 s. (Capping gains at +50% hurt; this only locks rare
     spikes that often fade.)
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (SHADOW VARIANT, #152)
+    Sept 29: the mass sweep's take-profit extras (#173) didn't hold in all three periods, and keeping
+    runners past 300 s lost (#177, #181). Selling everything at 300 s stays.
 
 118. Tighter stop close to graduation   [TESTED: FAILED]
     Tested Sept 26 on 2,015 Jul-Sep BOOST trades (current rules: +1.7% a trade): -0.2% (-15%) and +0.7% (-20%).
@@ -861,35 +886,42 @@ and graduation price curves (`memebot migration-curve`).
     Tighten the stop from -30% to -20% of entry at that point.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-119. Stop at -25% instead of -30%   [NEW]
+119. Stop at -25% instead of -30%   [NOT NEEDED]
     The small version of the stop question. -20/-30/-40 were within noise on the
     history; the bot's shadow book can run all three side by side (#152).
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+    Sept 29: the rule has no stop now (#175); -30% and -50% run as shadow variants for comparison.
 
-120. Split stop: half at -20%, the rest at -35%   [NEW]
+120. Split stop: half at -20%, the rest at -35%   [NOT NEEDED]
     Less whipsaw on coins that dip and then graduate (3 of 22 did).
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+    Sept 29: no stop now (#175); stops fill near -50% whatever the level (#171).
 
-121. Sell if the creator dumps on the curve   [NEW]
+121. Sell if the creator dumps on the curve   [BUILT, WATCH MODE]
     exit_on_creator_sell is off for BOOST. With the creator known at the
     trigger, a big creator sell while we hold is a strong failure sign. Needs
     the coin's trades (metered PumpPortal or swap-api polling).
     IMPORTANCE 5 | RISK LOW | COST small | EFFORT M | MY CALL: TEST WITH TRADE DATA
+    Sept 29: covered by the insider alarm (#179), which watches the largest holders at the buy
+    (the creator among them when they still hold a bag).
 
-122. Faster "curve crash" exit   [NEW]
+122. Faster "curve crash" exit   [NOT NEEDED]
     The one-update crash emergency is 45%. For curve positions read every 2 s,
     a 20% drop in one read is already a whale dumping. Sell then.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: TEST (PAPER LOGS)
+    Sept 29: no stop now (#175); coins crash through any stop within a second (#171).
 
 123. Retry the BOOST sell every 10 s   [BUILT]
     Today a failed sell at 180 s gets one more try at 300 s. Retry every 10 s
     until 270 s instead, so a dropped transaction doesn't miss the window.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT (LIVE SAFETY)
 
-124. Shorter curve time stop (10-15 min)   [NEW]
+124. Shorter curve time stop (10-15 min)   [COLLECTING]
     99% of trades resolve within 30 minutes; most within 8. A 15-minute limit
     frees slots sooner at almost no cost. Shadow variant first.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT (#152)
+    Sept 29: runs as the shadow variant "30-min curve time stop" (the rule gives up after 2 h);
+    short time stops were worse on the history (#175).
 
  -- Sizing and risk --
 
@@ -900,38 +932,50 @@ and graduation price curves (`memebot migration-curve`).
     only while the 24 h shadow average is above, say, +15%.
     IMPORTANCE 4 | RISK MED | COST free | EFFORT S | MY CALL: TEST ON HISTORY
 
-126. Hourly cap on BOOST buys   [NEW]
+126. Hourly cap on BOOST buys   [SKIP]
     At most N buys an hour, so one bad hour (a copycat wave, a market dip)
     can't take several stops at once.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+    Sept 29: with no stop, one bad hour can't trigger several stops at once; spacing buys apart
+    tested as noise (#170), and max_positions already caps how many are open.
 
-127. Pause BOOST during a SOL crash   [NEW]
+127. Pause BOOST during a SOL crash   [TESTED: NO]
     If SOL falls 5%+ in an hour, memecoins dump with it. Stand aside until it
     settles. (Day-level SOL trend didn't predict anything; hourly shocks weren't
     tested.)
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: TEST ON HISTORY
+    Sept 29 (research/sol_shock_study.py, hourly SOL candles): SOL fell 3%+ in the hour before only 2
+    of ~500 buyable coins, so a pause would almost never act. After milder drops (1-2% over 1-4 h) the
+    coins did better in H1 and H2 and worse in F (5 coins): no signal.
 
-128. Per-creator cooldown   [NEW]
+128. Per-creator cooldown   [SKIP]
     After a loss on a creator's coin, skip that creator's coins for 24 h.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+    Sept 29: the dumpers are big early buyers, not the creator (#172); nothing to cool down on.
 
-129. Smaller size for late sightings   [NEW]
+129. Smaller size for late sightings   [NOT NEEDED]
     A coin first seen at 70%+ has less room to graduation and the same -30%
     stop. Half size there. Only if the shadow data shows late sightings are
     worse (the cloud data said no).
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
+    Sept 29: the rule buys at 85% now; how late the bot first saw a coin showed no pattern (#88).
 
-130. BOOST loss cap per day   [NEW]
+130. BOOST loss cap per day   [NOT NEEDED]
     Separate from the global daily limit: stop BOOST for the day after it loses
     X% of equity, let other strategies continue.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+    Sept 29: BOOST is the only strategy on, so the daily loss limit is already a BOOST cap.
 
  -- Execution (cheaper, faster, safer) --
 
-131. Tighter buy slippage for BOOST   [NEW]
+131. Tighter buy slippage for BOOST   [TESTED: KEEP 15%]
     Curve buys allow 15% slippage. BOOST isn't a race: 8-10% would stop us
     overpaying on a spike. A failed buy only costs a skipped trigger.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD (LIVE)
+    Sept 29: wrong for the 85% rule. Replayed trade by trade (first sight, 7 s to land), a buy that
+    may fill at most 10% above the price it was decided at made -2.4 / +24.2 / -4.6% a trade (H1 / H2 /
+    F) vs -3.4 / +25.6 / +0.6% at 15%; 5-8% was worse still. The coins that run away between the
+    decision and the fill are the fast graduators, the ones that pay. Keep curve_slippage_bps 1500.
 
 132. Priority fee from live fee data   [BUILT]
     Ask the RPC for recent priority fees (getRecentPrioritizationFees) and pay
@@ -950,15 +994,16 @@ and graduation price curves (`memebot migration-curve`).
     simulates) server-side.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-134. Staked / "sender" RPC for landing   [NEW]
+134. Staked / "sender" RPC for landing   [BUILD BEFORE LIVE]
     Helius Sender or a staked connection lands transactions faster in busy
     blocks, which matters for stop-loss sells.
     IMPORTANCE 4 | RISK LOW | COST free-$ | EFFORT S | MY CALL: BUILD LATER (LIVE)
 
-135. Warm connections   [NEW]
+135. Warm connections   [SKIP]
     Keep the RPC/Jupiter HTTP connections and a recent blockhash warm so the
     first order of the hour isn't slower than the rest.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+    Sept 29: reaction times from 1 to 7 s made no difference to the result (#182's replays).
 
  -- Data and research tooling --
 
@@ -1011,16 +1056,18 @@ and graduation price curves (`memebot migration-curve`).
     features holding in both halves, the graduation model's AUC and verdict, the fill checks, readiness.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-140. Market pace log   [NEW]
+140. Market pace log   [BUILD LATER]
     Store pump.fun's launches and graduations per hour (from the free stream) so
     regime questions can be checked against our own trades later.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
 
-141. Coin cards   [NEW]
+141. Coin cards   [DONE (#137)]
     One record per trigger with everything known at that moment (name, image
     hash, socials, creator, replies, holders, speed). Mostly the union of
     #105, #107, #111, #137, stored together for later ML.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: WITH #137
+    Sept 29: every shadow trade already holds everything known at its trigger (tape_*, holders_*,
+    creator_*, crowd_*, socials, live, mayhem, grad_rank); `memebot export-shadow` writes them out.
 
  -- Safety and operations --
 
@@ -1069,13 +1116,14 @@ and graduation price curves (`memebot migration-curve`).
     BUILT: raw curve tapes and price paths are pruned after storage.raw_retain_days (120), trigger events after retain_days (45); the daily email warns over storage.warn_size_mb.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-150. Local-time stamps in emails   [NEW]
+150. Local-time stamps in emails   [MAYBE]
     Show your time zone next to UTC in reports.
     IMPORTANCE 1 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
 
-151. Phone push via ntfy.sh   [NEW]
+151. Phone push via ntfy.sh   [SKIP]
     A free push-notification alternative to Telegram and email.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+    Sept 29: Telegram already pushes to the phone and takes commands back.
 
  -- Learning --
 
@@ -1155,7 +1203,7 @@ and graduation price curves (`memebot migration-curve`).
     Momentum and swing are still not tracked (no recorder for them yet).
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: MIGRATION DONE
 
-161. Migration strategy with the BOOST switch   [NEW]
+161. Migration strategy with the BOOST switch   [WAITING ON #160]
     If #160 ever shows migration trades averaging above +5% for a day, let it
     trade under the same kind of switch.
     IMPORTANCE 3 | RISK MED | COST free | EFFORT S | MY CALL: ONLY AFTER #160 SHOWS IT
@@ -1198,17 +1246,18 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Fills and small safety filters --
 
-167. Realistic paper fills for curve buys   [NEW]
+167. Realistic paper fills for curve buys   [NEEDS DATA]
     Paper buys fill at the scanner's price plus modelled slippage. Calibrate
     the extra slippage from the paper-vs-shadow gap (#91) once there are trades.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: AFTER ~30 PAPER TRADES
+    Sept 29: after ~30 paper BOOST trades, compare the paper fills with the shadow fills (#91).
 
-168. Scam-name filter   [NEW]
+168. Scam-name filter   [BUILD LATER]
     Skip tickers that impersonate big coins or promise freebies (USDC, SOL,
     "airdrop", "claim", "reward"). Cheap and obvious.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
 
-169. Reused images   [NEW]
+169. Reused images   [MAYBE]
     Record an image hash per trigger; the same picture across launches marks a
     low-effort clone farm. Test on shadow data.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: RECORD IT
@@ -1230,7 +1279,7 @@ and graduation price curves (`memebot migration-curve`).
     positive in both halves. Closed shadow trades are re-scored automatically.
     IMPORTANCE 10 | RISK - | COST free | EFFORT done | MY CALL: BUILT (IT HURTS)
 
-172. Skip the coins that get dumped on   [NEW]
+172. Skip the coins that get dumped on   [EARLY: YES, RECORDING]
     The BOOST losses are mostly crash-through stops: someone holding a big bag
     sells it in one go. Forward test: never the creator; in 13 of 16 deep
     crashes the dumper had bought within 2 minutes before our entry (twice one
@@ -1241,6 +1290,13 @@ and graduation price curves (`memebot migration-curve`).
     results as the target. Sept 28: `memebot feature-report` runs this test (and
     the same for every other recorded feature) on our own shadow book.
     IMPORTANCE 9 | RISK LOW | COST free | EFFORT S (data) + M (test) | MY CALL: DO IT NOW (THE KEY)
+    Sept 29 (research/entry_flags_study.py, full trade histories of 43 forward coins, one period):
+    at the 85% buy, a top-1 wallet holding 8%+ of what was bought went with 71% graduating and -33% a
+    trade, under 4.4% with 100% and +3%; launch-30 s wallets holding 52%+ with -27% vs +74%. But 14
+    coins a third and one period, and the top-10 share pointed the other way. The history can't
+    check it (downloading full histories for every older coin takes ~20 h of requests). The bot
+    records holders_* at every trigger, so `memebot feature-report` gives the real answer in 2-3
+    weeks; the insider alarm (#179) watches the same wallets after the buy.
 
 173. Mass rule sweeps with realistic fills   [DONE]
     Sept 28: research/boost_sweep.py (1,800 BOOST rules, three periods) and
@@ -1388,6 +1444,10 @@ and graduation price curves (`memebot migration-curve`).
    ignores unsold paper gains. Sizing: ~5% a trade in paper, 2-3% if ever real.
    Next: 2 weeks of paper data, then read `memebot report` (insider alarm line),
    `memebot feature-report` (crowd_known, farm_share, holders) and the variant table.
+   Review round (Sept 29): every idea marked [NEW] now has a verdict. Tested no: 104, 117, 127 (SOL
+   shocks), 83, 131 (tighter slippage skips the fast winners). No longer needed with no stop: 87, 119, 120, 122, 126, 129, 130. Waiting on our own
+   data: 103, 105, 106, 107-109, 112, 113, 124, 167, 172 (early yes on 43 coins: a big top-1 holder at
+   the buy went with worse trades). Before any real money: 86, 134 (see research/LIVE_READINESS.md).
    (Older notes below.)
    Sept 28: mass sweeps (#173) found no clearly profitable rule; BOOST now runs the
    best region (#175: enter 85%, no stop, sell 300 s), still paper. Later the same

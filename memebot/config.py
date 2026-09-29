@@ -329,11 +329,13 @@ class BoostStrategyConfig(StrategyToggle):
     # the normal fee: a stop-loss must land fast.
     priority_fee_sol: float | None = 0.0002
     # Live money only after the shadow trades have proven themselves (paper mode ignores this):
-    # this many closed over at least this many days, averaging above this.
+    # this many closed over at least this many days, averaging above this (second-by-second results where
+    # replayed), with the average minus `live_min_shadow_sd` standard errors still above it.
     live_gate: bool = True
     live_min_shadow_trades: int = 200
     live_min_shadow_days: float = 14.0
     live_min_shadow_avg_pct: float = 0.0
+    live_min_shadow_sd: float = 1.0
     # BOOST wins ~30% of trades (about +90%) and loses the rest (about -36%). Four losses in a row, or
     # a profit factor under 0.8 over 25 trades, are routine for that shape, so the usual pause and
     # cooldown would stop it for good on day one (they did on the Jul-Sep history). The shadow switch

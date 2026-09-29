@@ -1,0 +1,99 @@
+# Real money: go or no-go? (Sept 29 2026)
+
+**Verdict: NO-GO. Our bot stays in paper mode.** This page says why, what would change the answer, and
+what has to be done before the first real trade. Re-read it after two weeks of paper trading on the
+current rules.
+
+## Why not now
+
+1. **No proven edge.** The bot's rule (buy at first sight of 85%, no stop, sell 300 s after graduation)
+   was replayed trade by trade on every coin it could have bought (research/first_sight_study.py). It made
+   about −4% a trade in H1 (Jul 21–Aug 21), +15% to +26% in H2 (Aug 21–Sep 25) and +1% in F (every new
+   coin, Sep 25–28). The figures still move by several points as the climb download fills in more coins.
+   One period of three lost money, and F's 95% range runs from about −28% to +40%. The average is
+   positive, but it isn't proven.
+2. **No paper trades on the current rules yet.** The journal's BOOST trades used the old rules (buy at
+   60%, −30% stop). The 85% rules started on Sept 28.
+3. **The bot's own gate says no.** Live mode refuses BOOST buys until 200+ shadow trades over 14+ days
+   average above 0%. Since Sept 29 the gate also uses the second-by-second replay where there is one
+   (candles flatter the crashes), and the average must beat 0 by more than one standard error, so a
+   couple of lucky coins can't open it. `memebot report` prints the verdict on its "Ready for real money"
+   line.
+4. **A small bankroll pays more in fees.** The research assumed 0.07 SOL trades. Fixed network costs
+   weigh more on smaller ones:
+
+   | trade size | curve buy | pool sell | fixed | round trip |
+   |---|---|---|---|---|
+   | 0.02 SOL | 3.8% | 2.8% | 3.6% | **10.2 points** |
+   | 0.04 SOL | 3.8% | 2.8% | 1.8% | **8.4 points** |
+   | 0.07 SOL | 3.9% | 2.8% | 1.0% | **7.7 points** |
+   | 0.10 SOL | 3.9% | 2.9% | 0.7% | **7.5 points** |
+
+   On 0.8 SOL, 2–3% of equity is 0.016–0.024 SOL a trade: ~2.5 points a trade worse than the research.
+   The results above include costs at 0.07 SOL.
+5. **The live path has never sent a transaction.** Buying through PumpPortal, selling through Jupiter,
+   the pre-send simulation and the priority fees are all tested offline only.
+
+## What would make it a go (all of these)
+
+**Our own data, on the current rules**
+
+- [ ] `memebot report`: *Ready for real money: YES* (200+ shadow trades over 14+ days, above 0% by more
+      than luck, second by second where replayed).
+- [ ] Paper BOOST trades over the same two weeks: 50+ trades, averaging above +2% after fees, and still
+      positive without the single best trade.
+- [ ] The report's paper-vs-shadow line shows a gap under 3 points (paper fills match the replay).
+- [ ] The BOOST switch was ON for a real share of those two weeks. If it is mostly OFF, live trading would
+      barely trade.
+
+**Everything else we know**
+
+- [ ] A fresh forward test on the coins since Sept 28 (re-run research/fast_grads_download.py, then
+      research/first_sight_study.py) comes out positive.
+- [ ] The insider alarm's watch line in `memebot report` has been read. Whether it should sell is a
+      separate decision (`insider_alarm`), not a condition for going live.
+
+**Running it from home**
+
+- [ ] The home PC ran `memebot supervise --paper` for 7 days in a row without an unplanned stop (no
+      heartbeat alert emails).
+- [ ] From school: Telegram `/status`, `/pause` and `/sellall yes` all answer. They are how you stop it.
+
+**You**
+
+- [ ] Only money you can afford to lose completely. Most memecoin traders lose, and this strategy loses
+      ~88% on every coin that doesn't graduate.
+- [ ] If you're under 18, a parent or guardian is in on it. Exchanges need an adult to buy SOL anyway.
+
+## Before the first real trade
+
+| # | What | Why |
+|---|---|---|
+| 86 | Direct pump.fun and PumpSwap swaps instead of PumpPortal and Jupiter | ~1 point a trade (their 0.5% fee each side). pump.fun changes its instruction accounts often, so build and simulate it against the program as it is that week, not now |
+| 134 | A staked "sender" RPC (Helius Sender) | Transactions land faster in busy blocks |
+| 132 | `execution.dynamic_priority_fee: true` | Pays the going rate instead of a fixed fee |
+| 133 | Keep `execution.simulate_before_send: true` (the default) | A broken or malicious transaction is caught before it's sent |
+| 131 | Keep `curve_slippage_bps: 1500` | Tested Sept 29: 5–10% slippage skips the fast graduators, the coins that pay |
+| – | A fresh wallet holding only the stake (`memebot wallet new`), backed up offline | The key never leaves your PC, but keep the risk small |
+| – | Size | The bot sizes BOOST at `risk.risk_per_trade_pct` ÷ 30%. `memebot init --bankroll 0.8` set 2.0, so ~6.7% of equity (~0.053 SOL), with a 0.04 SOL floor (`risk.min_position_sol`). Fine for paper. With real money, use 2–3% (`risk_per_trade_pct` 0.6–0.9). On 0.8 SOL that is 0.016–0.024 SOL, under the floor, so the bot would skip every trade. Either fund 1.5–2.5 SOL, or lower the floor and pay the higher fees in the table above |
+| – | First live week | `risk.max_open_positions: 1` and the smallest size. The point is to check fills and landing times against paper, not to make money |
+
+## How to go live (only when every box above is ticked)
+
+1. `memebot wallet new`, back up the file offline, and send it only the stake.
+2. `.env`: `MEMEBOT_WALLET_KEYPAIR_PATH=wallet.keypair.json` and `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes`.
+3. `config.yaml`: `mode: live`, plus the size and first-week settings above.
+4. `memebot restart` (or `memebot supervise`), and check `memebot status`.
+
+## How to stop
+
+- From the phone: `/pause` (no new buys), `/sellall yes` (sell everything), `/killswitch` (stop all trading).
+- At the PC: set `mode: paper` in config.yaml, then `memebot restart`.
+
+## What to expect even if it passes
+
+The results have a heavy tail: most days end a little down, and a few coins make the month. At ~20 BOOST
+buys a day (the forward test's rate), 0.04 SOL a trade and +3% a trade, that's about 0.024 SOL a day,
+around $3. The point of going live would be to prove the edge on real fills, not to get rich. The
+honest alternative, if two weeks of paper don't clear the bar, is that this market has no retail edge
+our bot can reach, and it stays in paper.
