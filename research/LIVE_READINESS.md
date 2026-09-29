@@ -94,6 +94,31 @@ current rules.
 - From the phone: `/pause` (no new buys), `/sellall yes` (sell everything), `/killswitch` (stop all trading).
 - At the PC: set `mode: paper` in config.yaml, then `memebot restart`.
 
+## How long until we know (Sept 30)
+
+One BOOST trade under the check rule swings about ±117% around an average of a few %: the typical trade
+loses ~9%, and a rare 10x coin makes the month. Replaying the history's real trade mix (the check rule's
+~300 buys, shifted to a chosen true edge), the chance that the readiness gate says GO:
+
+| True edge a trade | 200 trades | 500 trades | 1,000 trades |
+|---|---|---|---|
+| −5% | 3% | 2% | 1% |
+| 0% (break-even) | 11% | 12% | 12% |
+| +5% | 31% | 47% | 64% |
+| +10% | 61% | 87% | 98% |
+
+That is with today's bar (average above 0 by one standard error, `live_min_shadow_sd: 1`). At two standard
+errors a break-even strategy almost never passes (0–1%), but a real +5% edge passes only 3% / 9% / 19% of
+the time. Proving +4% a trade at the usual 95% needs ~3,200 trades; at ~10 of our bot's buys a day, most of
+a year. So:
+
+- Two weeks of paper can rule out a clearly losing rule, not prove a winning one. A GO at 200 trades is a
+  1-in-9 chance of luck if the true edge is zero.
+- The numbers that settle fastest are the ones to watch first: graduation share after the look, the
+  typical (median) trade, the jackpot rate per 100 trades, and first sight vs look again on our own coins
+  (`memebot report`).
+- If the gate says GO early, the only sensible real-money size is one you are fine losing entirely.
+
 ## What to expect even if it passes
 
 The results have a heavy tail: most days end a little down, and a few coins make the month. At ~20 BOOST

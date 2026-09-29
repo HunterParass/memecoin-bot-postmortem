@@ -1691,6 +1691,17 @@ and graduation price curves (`memebot migration-curve`).
     in the download. The jackpots look like a lottery at the buy.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: RE-RUN WITH OUR OWN TRIGGERS (#188)
 
+202. How long until we know   [CHECKED]
+    The check rule's trades swing ~±117% around a few %; the typical trade is
+    -9%. Replayed on the history's trade mix, the readiness gate (200 trades,
+    above 0 by one standard error) says GO 11% of the time when the true edge is
+    zero, and only 31% when it is +5%. At two standard errors: ~0% and 3%.
+    Proving +4% a trade needs ~3,200 trades. Written up in LIVE_READINESS.md
+    ("How long until we know"). The gate stays as it is; its GO is a weak signal.
+    Watch the fast-settling numbers first: graduation after the look, the typical
+    trade, jackpots per 100, first sight vs look again on our own coins.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: KEEP PAPER TRADING FOR WEEKS, NOT DAYS
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    Sept 30: our bot's first week of paper data (7 days, 71 shadow trades) averaged +16.5% a trade
