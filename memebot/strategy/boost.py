@@ -1006,6 +1006,12 @@ class ShadowBook:
         if boost:
             wins = [x for x in boost if x > 0]
             out.append(f"    BOOST sales: {len(wins)} of {len(boost)} in profit, the winners averaged {m(wins):+.0f}%")
+        # Ideas #187: the 85% rule's profit comes from rare coins that 3-15x within minutes of graduating; how
+        # often they turn up decides whether it works at all
+        jackpots = [t.ret_pct for t in rows if t.ret_pct >= 200]
+        rest = [t.ret_pct for t in rows if t.ret_pct < 200]
+        out.append(f"    jackpots (3x or more): {len(jackpots)} of {len(rows)} ({len(jackpots) / len(rows) * 100:.1f} per 100)"
+                   + (f"; without them the rest averaged {m(rest):+.1f}%" if rest else ""))
 
         def bucket(name: str, key, edges, fmt) -> None:
             cells = []

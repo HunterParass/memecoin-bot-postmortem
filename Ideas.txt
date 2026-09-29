@@ -1444,6 +1444,113 @@ and graduation price curves (`memebot migration-curve`).
     high does worse), weakly, and the wait itself doesn't pay (#182).
     IMPORTANCE 2 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO BUILD
 
+ -- Sept 29: what the spike-and-crash correction taught us --
+
+184. A second look before buying (buy_check_s)   [BUILT, OFF UNTIL THE DATA IS IN]
+    Many coins spike to 85% for a few seconds on bundled buys and collapse; a
+    first-sight buyer fills in the crash (median fill 82% on coins that never
+    graduated) and loses ~90%. The downloads had missed exactly these coins (one
+    100-trade page ending after the spike), which made first sight look
+    profitable; with them back, first sight loses in two of three periods.
+    Looking again 15 s later and buying only if the price is still at 85%+
+    (else again every minute) beat first sight in all three periods
+    (research/entry_rules_study.py). The shadow book scores it on candle closes.
+    IMPORTANCE 9 | RISK LOW | COST free | EFFORT done | MY CALL: TURN ON IF THE FULL DATA AGREES
+
+185. Spike signature at the crossing   [TESTED: MIXED, RECORDED]
+    The spikes are bundles: one wallet (or a few in one block) buys the curve from
+    ~70% to 85%+ and sells into whoever follows. At first sight, read the last
+    20-50 curve trades (one pump.fun request, already done for #137 at the
+    trigger) and measure: the biggest single buy's share of the move, buyers in
+    the last 10 s, SOL bought by wallets that bought in the same second. Skip
+    obvious bundles, or require the second look (#184) only for them so real
+    climbs keep their early fills. Test on the climbs first.
+    Sept 29, first-sight buys by thirds (H1 / H2 / F): 40+ distinct buyers in the
+    30 s before the crossing went with -38.9 / -9.2 / -29.4% against +5.0 / +2.6 /
+    -29.8% for under ~20 (worse in two periods, flat in F); the top wallet's share
+    of that buying pointed opposite ways in different periods. Not a rule yet.
+    The bot records the crowd at every buy point (crowd_buyers, #180), so
+    `memebot feature-report` can settle it on our own trades.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH crowd_buyers
+
+186. Crash guard right after the buy   [TESTED: SMALL ON TOP OF #184]
+    A coin that never graduates loses ~90% because the rule holds it for up to
+    2 hours with no stop. Stops were rejected because winners dip too; but a
+    spike's crash is special: the price is far under the fill within seconds.
+    Rule to test: if the price 20-60 s after the fill is below 70% of the
+    graduation price (about -20% from the fill), sell at once. On the climbs,
+    count winners it would have sold (they graduate within a minute or two).
+    Sept 29, on the climbs (per coin, H1 / H2 / F): with first-sight buys, "sell
+    if below 70% 20 s after the fill" lifts -13.0 / +2.8 / -13.4% to -8.7 / +7.8 /
+    -9.9%, but first sight still loses. On top of the second look (#184) it adds
+    almost nothing (-0.3 / +5.5 / +5.8% -> -0.1 / +5.6 / +6.3%; "below 75% at
+    +60 s" 0.0 / +6.5 / +6.1%): the look already skips most crashes.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: ONLY IF BUYING AT FIRST SIGHT
+
+187. Jackpot rate in the daily email   [BUILT]
+    The rule's profit comes from rare coins that 5-15x within minutes of
+    graduating (one per ~100 trades in two of three periods, none in the third);
+    without them every rule loses a few % a trade. So the number that decides
+    whether BOOST works is how often those appear. Report it: BOOST trades (and
+    shadow trades) that made 3x+ per 100, over the last 7 and 30 days, next to
+    the average. A month with none is the Jul-Aug month again.
+    BUILT Sept 29: the shadow breakdown (`memebot report`, daily email) shows
+    "jackpots (3x or more): N of M (x per 100); without them the rest averaged y%".
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
+
+188. What the jackpot coins looked like at the buy   [NEW, NEEDS DATA]
+    With 2-3 jackpots in the history nothing can be learned; the shadow book
+    records every trigger's features (tape, holders, crowd, socials, live,
+    creator). After a few weeks, list the top 1% coins' features next to the
+    rest's. If they share something visible at the buy, size up on it; if not,
+    it's a pure lottery and sizing must stay small.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: CHECK IN 3 WEEKS
+
+189. Keep a runner slice for the jackpots   [TESTED: NO]
+    Selling everything at 300 s caught the two big winners (both were already
+    up 10x by then), but a coin that keeps going is capped. #181 found "let
+    runners run" mixed on the old entries. Re-test on the corrected entries:
+    sell 80% at 300 s, hold 20% with a wide trailing stop (50%) for up to an
+    hour. Cheap if the typical coin fades (20% of a small loss).
+    Sept 29 on the climbs (per coin, H1 / H2 / F, second look at +15 s): selling
+    everything at 300 s -0.6 / +5.8 / +6.7%; keeping 20% with a 50% trail for an
+    hour -1.4 / +5.0 / +6.1%, a 30% trail -1.4 / +6.4 / +5.9%, 4 hours +0.2 /
+    +4.7 / +6.1%. Within noise, mostly worse: the jackpots had made their move
+    by 300 s. Sell everything at 300 s stays.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT done | MY CALL: TRASH
+
+190. Every study says what it dropped   [DONE, PARTLY]
+    Today's error came from a silent exclusion: coins whose download missed the
+    crossing were dropped as "never reached 85%". first_sight_study and the wait
+    study now treat such coins as not downloaded (weighted up) instead. Next:
+    every research script prints a line per exclusion reason with counts, so a
+    large one stands out before any result is believed.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT S | MY CALL: DO WITH EACH NEW STUDY
+
+191. Rolling forward test from our own journal   [NEW]
+    The forward test (every new coin) covered only Sep 25-28. The bot's shadow
+    book records every coin that reaches 60%, and the tick replay (#136) scores
+    each on its own trades. A weekly job could re-run the entry-rule comparison
+    (#184) on the last week of our own triggers, so the choice of entry rule
+    keeps being checked on fresh coins rather than on history.
+    IMPORTANCE 6 | RISK LOW | COST 1 request a trigger | EFFORT M | MY CALL: BUILD AFTER THE WEEKEND
+
+192. Fill-at-decision check for paper trades   [NEW]
+    Paper fills use pump.fun's list price at the moment of the buy. On spikes,
+    the real fill 2-7 s later is much lower (the crash) and on fast climbs
+    higher. Log the curve price read on-chain 5 s after each paper buy next to
+    the paper fill, so the paper results can be trusted (or corrected) before
+    any real money.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD BEFORE THE WEEKEND IF TIME
+
+193. Lottery-sized bets   [NEW]
+    If BOOST is a lottery with a positive but rare payout, the right size is
+    small and fixed: enough trades to meet the 1-in-100 jackpot often, never so
+    big that 100 losing trades in a row hurt. At 0.8 SOL: ~0.02-0.03 SOL a trade
+    (fees then cost ~9-10 points a round trip, see LIVE_READINESS.md), which is
+    why the bankroll question comes before any real-money run.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT S | MY CALL: DECIDE WITH THE PAPER RESULTS
+
 ================================================================================
  MY TOP LIST (updated Sept 29)
    Where we are (Sept 29): BOOST is the only strategy on, in paper. Replayed trade by
