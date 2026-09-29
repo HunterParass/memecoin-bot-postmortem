@@ -333,6 +333,9 @@ class BoostStrategyConfig(StrategyToggle):
     # itself (the 85% rule's results come from rare 10x coins, which a 24 h average mostly can't anticipate).
     # The switch's own record stays in `memebot report` / backtest-boost; real money always obeys it.
     paper_ignores_switch: bool = True
+    # Ideas #195: pump.fun lets creators set their own fee (1.5-3% a side on 5 of 100 coins checked, against
+    # ~0.3% by default). Skip coins whose creator-set fee is above this (bps), read from the curve at the buy.
+    max_creator_fee_bps: int = 100
     shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
     # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep

@@ -1132,6 +1132,12 @@ class Engine:
                 if st is not None and self.shadow is not None:
                     self.shadow.set_decision(st, "graduated before the buy")
                 return 0
+            if cp is not None and cp.creator_fee_bps > cfg.max_creator_fee_bps:
+                self.store.event("skip", f"BOOST: creator fee {cp.creator_fee_bps / 100:.1f}% a side", t.mint, ts=now)
+                if st is not None and self.shadow is not None:
+                    self.shadow.add_features(st, {"creator_fee_bps": cp.creator_fee_bps})
+                    self.shadow.set_decision(st, "creator fee too high")
+                return 0
             if cp is not None:
                 price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
         mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS

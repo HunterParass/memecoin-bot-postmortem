@@ -49,6 +49,7 @@ class CurvePrice:
     price_sol: float     # SOL per whole token
     v_sol: float         # virtual SOL reserves
     complete: bool       # the curve sold out: the coin graduated
+    creator_fee_bps: int = 0   # a fee the creator set for this coin (0: pump.fun's default applies)
 
 
 def bonding_curve_address(mint: str) -> str:
@@ -57,20 +58,23 @@ def bonding_curve_address(mint: str) -> str:
 
 def decode_curve(data_b64: str) -> CurvePrice | None:
     """pump.fun bonding-curve account: 8-byte discriminator, then virtual token reserves, virtual SOL
-    reserves, real token reserves, real SOL reserves, total supply (u64 each), complete (bool).
-    Only the standard curve (30 virtual SOL x 1.073B virtual tokens) is priced."""
+    reserves, real token reserves, real SOL reserves, total supply (u64 each), complete (bool); newer
+    curves then hold the creator, the Mayhem and cashback flags, the quote mint and a creator-set fee
+    (u64 at byte 115; pump.fun's IDL). Only the standard curve (30 virtual SOL x 1.073B virtual tokens)
+    is priced."""
     try:
         raw = base64.b64decode(data_b64)
         v_tok, v_sol, _, _, _ = struct.unpack_from("<5Q", raw, 8)
         complete = bool(raw[48])
+        fee = struct.unpack_from("<Q", raw, 115)[0] if len(raw) >= 123 else 0
     except (ValueError, struct.error, IndexError):
         return None
     v_tok, v_sol = v_tok / 1e6, v_sol / 1e9
     if complete:  # graduated: after the migration the reserves read zero, so there is no curve price
-        return CurvePrice(v_sol / v_tok if v_tok > 0 else 0.0, v_sol, True)
+        return CurvePrice(v_sol / v_tok if v_tok > 0 else 0.0, v_sol, True, fee)
     if v_tok <= 0 or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
         return None
-    return CurvePrice(v_sol / v_tok, v_sol, False)
+    return CurvePrice(v_sol / v_tok, v_sol, False, fee)
 
 
 def _token_amount(acc: dict | None) -> tuple[float | None, str | None, str | None]:

@@ -324,6 +324,34 @@ async def test_boost_buys_at_the_live_curve_price_and_skips_coins_that_already_g
     assert p.entry_price_usd == pytest.approx(live * 117.0, rel=0.05)     # paper fill near the on-chain price
 
 
+async def test_coins_with_a_high_creator_set_fee_are_skipped():
+    import base64
+    import struct
+
+    from memebot.constants import PUMP_CURVE_K
+    from memebot.data.pool_price import CurvePrice, decode_curve
+
+    # a newer curve account (151 bytes) with a 3% creator fee at byte 115
+    v_sol = 60.0
+    raw = bytearray(151)
+    struct.pack_into("<5Q", raw, 8, int(PUMP_CURVE_K / v_sol * 1e6), int(v_sol * 1e9), 0, 0, 0)
+    struct.pack_into("<Q", raw, 115, 300)
+    cp = decode_curve(base64.b64encode(bytes(raw)).decode())
+    assert cp is not None and cp.creator_fee_bps == 300 and not cp.complete
+    assert decode_curve(base64.b64encode(bytes(raw[:60])).decode()).creator_fee_bps == 0   # older, shorter curves
+    eng = boost_engine([10.0] * 20)
+    live = 0.66 * GRAD / 1e9
+
+    class Curves(FakeCurves):
+        async def curve_prices(self, mints):
+            return {m: CurvePrice(live, 88.0, False, 300) for m in mints}
+
+    eng.pool_prices = Curves(complete=False)
+    assert await eng.boost_once() == 0 and not eng.portfolio.open_positions()
+    assert eng.shadow.trades[-1].decision == "creator fee too high"
+    assert eng.shadow.trades[-1].features["creator_fee_bps"] == 300
+
+
 async def test_indexer_prices_dont_drive_fresh_curve_positions_or_fake_crashes():
     from memebot.models import MarketSnapshot
 

@@ -1570,7 +1570,7 @@ and graduation price curves (`memebot migration-curve`).
     boost_enabled is off, BOOST buys nothing, paper included.
     IMPORTANCE 7 | RISK LOW | COST 1 RPC call an hour | EFFORT done | MY CALL: BUILT
 
-195. Creator fee read per coin   [NEW]
+195. Creator fee read per coin   [BUILT]
     The cost model charges every curve trade the same creator fee. pump.fun now
     lets creators set their own fee (creator_fee_bps on each bonding curve, up to a
     maximum in the global config). A coin with a high fee costs more on both
@@ -1581,7 +1581,10 @@ and graduation price curves (`memebot migration-curve`).
     default (creator_fee_bps 0), 5 set their own: 150, 200 and 300 bps (1.5-3%
     a side, against ~0.3% by default), i.e. 2.5-5 points more a round trip on
     those coins. Small on average (~0.2 points), but free to skip.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD (SKIP COINS OVER 1%)
+    BUILT Sept 29: the curve read just before each BOOST buy also decodes the
+    creator-set fee; coins above strategies.boost.max_creator_fee_bps (100 = 1%)
+    are skipped ("creator fee too high" in the report).
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
 
 196. Cashback coins   [CHECKED: SKIP]
     Coins flagged is_cashback_coin pay the creator's cut back to traders (into
