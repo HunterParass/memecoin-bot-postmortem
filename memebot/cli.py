@@ -914,6 +914,182 @@ async def _reclaim(cfg: Config, wallet, burn: list[str], yes: bool) -> int:
         await rpc.close()
 
 
+def cmd_swap_check(args: argparse.Namespace) -> int:
+    """Dry-run the fee-free swap route (execution.router: build) on today's pump.fun: nothing is signed or sent."""
+    cfg = load_config(args.config)
+    return asyncio.run(_swap_check(cfg, Secrets.from_env(), args.mint or [], args.sol))
+
+
+async def _swap_check(cfg: Config, secrets: Secrets, mints: list[str], sol: float) -> int:
+    """For a coin on the curve and one on PumpSwap (or the given mints): build a buy and a sell with Jupiter's
+    fee-free /build for a wallet that holds the coin, and simulate both on the RPC (signatures not checked).
+    Shows the route, whether it would land, what it delivers against what it promised, the compute used and
+    how many more tokens it gets than Jupiter's /order (its fee)."""
+    from .constants import LAMPORTS_PER_SOL
+    from .data.jupiter import Jupiter
+    from .data.pumpfun import PumpFunApi, PumpSwapApi
+    from .data.solana_rpc import SolanaRpc
+    from .utils.http import ApiError
+
+    a, exe = cfg.api, cfg.execution
+    jup = Jupiter(a.jupiter_base_url, a.jupiter_rps, api_key=secrets.jupiter_api_key, timeout_s=a.timeout_s)
+    rpc = SolanaRpc(a.rpc_url, 1.0, timeout_s=a.timeout_s)
+    pump = PumpFunApi(timeout_s=a.timeout_s)
+    swap_api = PumpSwapApi(timeout_s=a.timeout_s)
+    ok_all, lamports = True, int(sol * LAMPORTS_PER_SOL)
+    try:
+        if not mints:
+            for graduated in (False, True):
+                try:
+                    coins = await pump.recently_traded(40, graduated=graduated)
+                except ApiError as exc:
+                    console.print(f"[yellow]pump.fun didn't list coins ({exc}); try again in a minute or pass --mint[/]")
+                    coins = []
+                coins = [c for c in coins if (c.get("usd_market_cap") or 0) > 8000
+                         and (c.get("pump_swap_pool") or not graduated)]   # BOOST sells on PumpSwap
+                if coins:
+                    mints.append(coins[0]["mint"])
+        if not mints:
+            console.print("[red]pump.fun returned no coins to test with[/]")
+            return 1
+        for mint in mints:
+            console.rule(mint)
+            try:
+                ok_all &= await _swap_check_coin(console, rpc, jup, swap_api, exe, mint, sol, lamports)
+            except ApiError as exc:
+                console.print(f"[yellow]{exc}: the RPC or an API is rate-limiting; wait a minute "
+                              "(a HELIUS_API_KEY in .env helps)[/]")
+                ok_all = False
+    finally:
+        for c in (jup, rpc, pump, swap_api):
+            await c.close()
+    if ok_all:
+        console.print("[green]The fee-free route works today.[/] To use it with real money set "
+                      "execution.router: build (and run this again the week you go live).")
+    else:
+        console.print("[red]Something above would fail: keep execution.router: auto.[/]")
+    return 0 if ok_all else 1
+
+
+async def _swap_check_coin(console, rpc, jup, swap_api, exe, mint: str, sol: float, lamports: int) -> bool:
+    """swap-check for one coin: a buy (as a wallet with SOL) and a sell (as one holding the coin), simulated.
+    True if both would land and deliver what the route promised."""
+    import time
+
+    from .constants import LAMPORTS_PER_SOL, SOL_MINT
+    from .data.solana_rpc import is_program_owned
+    from .execution.route_build import BuildError, assemble, token_accounts, token_amount
+    from .utils.http import ApiError
+
+    ok = True
+
+    async def patient(fn, *args):
+        """The public RPC asks for 10 s pauses; this is a one-off check, so wait instead of failing."""
+        for attempt in range(3):
+            try:
+                return await fn(*args)
+            except ApiError as exc:
+                if exc.status != 429 or attempt == 2:
+                    raise
+                await asyncio.sleep(11)
+
+    # the buy: any wallet with SOL (the coin's latest buyers); the sell: a wallet holding the coin
+    try:
+        recent = await swap_api.trades(mint, time.time(), pages=1)
+    except ApiError as exc:
+        console.print(f"[dim]pump.fun trades unavailable ({exc})[/]")
+        recent = []
+    async def quiet(owner: str) -> bool:
+        """A trading bot's balances change between our reads and the simulation, which garbles the check."""
+        first = (await patient(rpc.get_balance_sol, owner), await patient(rpc.get_token_balance, owner, mint))
+        await asyncio.sleep(3)
+        return first == (await patient(rpc.get_balance_sol, owner), await patient(rpc.get_token_balance, owner, mint))
+
+    buyer, holder, held = None, None, 0
+    for owner in list(dict.fromkeys(t[1] for t in reversed(recent) if t[2]))[:30]:
+        if is_program_owned(owner) or not await quiet(owner):
+            continue
+        bal = await patient(rpc.get_balance_sol, owner)
+        if buyer is None and bal >= sol + 0.02:
+            buyer = owner
+        if holder is None and bal >= 0.01:
+            amount = (await patient(rpc.get_token_balance, owner, mint))[0]
+            if amount > 0:
+                holder, held = owner, amount
+        if buyer and holder:
+            break
+    if holder is None:   # nobody recent still holds it: the largest holders (the public RPC often refuses)
+        try:
+            accs = (await patient(rpc.get_largest_accounts, mint))[:12]
+            parsed = await patient(rpc.get_multiple_accounts_parsed, [x["address"] for x in accs])
+            for acc, x in zip(accs, parsed):
+                owner = ((((x or {}).get("data") or {}).get("parsed") or {}).get("info") or {}).get("owner")
+                if owner and not is_program_owned(owner) and await patient(rpc.get_balance_sol, owner) >= 0.01 \
+                        and await quiet(owner):
+                    holder, held = owner, int(acc.get("amount") or 0)
+                    break
+        except ApiError as exc:
+            console.print(f"[dim]largest holders unavailable ({exc})[/]")
+    if buyer is None and holder is None:
+        console.print("[yellow]found no wallet to simulate with; try another --mint[/]")
+        return False
+    bought = 0
+    for side, in_mint, out_mint in (("buy", SOL_MINT, mint), ("sell", mint, SOL_MINT)):
+        taker = buyer if side == "buy" else holder
+        if taker is None:
+            console.print(f"  {side}: [yellow]no wallet to simulate it with[/]")
+            ok = False
+            continue
+        # the sell: what the test buy would have got (as the bot sells what it bought), from their bag
+        amount = lamports if side == "buy" else min(held, bought or held // 10)
+        try:
+            build = await jup.build(in_mint, out_mint, amount, taker=taker, slippage_bps=exe.curve_slippage_bps)
+            swap = assemble(build, taker, exe.build_compute_units, exe.priority_fee_sol)
+        except (BuildError, ApiError) as exc:
+            console.print(f"  {side}: [red]no transaction[/] ({exc} {getattr(exc, 'body', '') or ''})")
+            ok = False
+            continue
+        watch = [taker, *token_accounts(taker, mint)]
+        pre = (await patient(rpc.get_token_balance, taker, mint))[0] if side == "buy" else 0
+        before = await patient(rpc.get_balance_sol, taker)
+        res = await patient(rpc.simulate_transaction, swap.unsigned_b64(), watch)
+        value = (res or {}).get("value") or {}
+        accounts = value.get("accounts") or []
+        units = value.get("unitsConsumed")
+        line = f"  {side} via {' > '.join(swap.route)} (as {taker[:6]}..): "
+        if value.get("err"):
+            ok = False
+            logs = [x for x in value.get("logs") or [] if "rror" in x or "failed" in x][-2:]
+            console.print(line + f"[red]would fail[/] {value['err']} {' | '.join(logs)}")
+            continue
+        if side == "buy":
+            got = max((token_amount(x) or 0) for x in accounts[1:]) - pre if len(accounts) > 1 else 0
+            spent = (before - accounts[0]["lamports"] / LAMPORTS_PER_SOL) if accounts else 0.0
+            allowed = sol + exe.priority_fee_sol + 0.006   # the executor's own limit (LiveExecutor._check_built)
+            good, bought = got >= swap.min_out and spent <= allowed, swap.out_amount
+            what = (f"{got} tokens for {spent:.5f} SOL (route promised {swap.out_amount}, at least {swap.min_out}; "
+                    f"the bot allows up to {allowed:.4f} SOL)")
+        else:
+            got_sol = (accounts[0]["lamports"] / LAMPORTS_PER_SOL - before) if accounts else 0.0
+            good = got_sol >= swap.min_out / LAMPORTS_PER_SOL - exe.priority_fee_sol - 0.0001
+            what = f"{got_sol:+.5f} SOL for {amount} tokens (route promised {swap.out_amount / LAMPORTS_PER_SOL:.5f})"
+        ok &= good
+        cu = f"{units:,} of {exe.build_compute_units:,} compute units" if units else "compute units unknown"
+        console.print(line + ("[green]would land[/], " if good else "[red]delivers too little[/], ")
+                      + what + f"; {cu}")
+        if units and units > 0.85 * exe.build_compute_units:
+            console.print(f"  [yellow]raise execution.build_compute_units above {int(units * 1.3):,}[/]")
+            ok = False
+        try:
+            order = await jup.order(in_mint, out_mint, amount, taker=taker, slippage_bps=exe.curve_slippage_bps)
+            if order.out_amount and swap.out_amount:
+                console.print(f"  /order would give {swap.out_amount / order.out_amount * 100 - 100:+.2f}% less "
+                              f"(its fee: {order.fee_bps} bps; prices move between the two quotes)")
+        except Exception as exc:  # the comparison is informational
+            log.debug("order quote failed: %s", exc)
+    return ok
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     import json
     import time
@@ -1448,6 +1624,11 @@ def main(argv: list[str] | None = None) -> int:
     w.set_defaults(fn=cmd_wallet)
 
     sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
+    sc = sub.add_parser("swap-check", help="dry-run the fee-free swap route (router: build) on live coins; "
+                        "nothing is signed or sent")
+    sc.add_argument("--mint", action="append", help="coin to test (repeatable); default: one on the curve, one graduated")
+    sc.add_argument("--sol", type=float, default=0.02, help="size of the test buy in SOL")
+    sc.set_defaults(fn=cmd_swap_check)
     fi = sub.add_parser("find-insiders", help="score the wallets in coins' opening minutes (who buys first, "
                                               "who dumps on followers)")
     fi.add_argument("--coins", type=int, default=40, help="how many coins to scan")

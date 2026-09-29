@@ -6,6 +6,9 @@ Routing:
     RTSE slippage and MEV protection)
   - bonding-curve tokens (router == "auto"): PumpPortal trade-local builds an
     unsigned tx -> sign locally -> send via our RPC -> poll for confirmation
+  - everything when router == "build": Jupiter's fee-free /build returns the
+    route's instructions -> assembled and signed locally (route_build) ->
+    simulated (the tokens or SOL must arrive) -> sent via our RPC
 
 Every trade goes through balance checks. Fills are measured from wallet
 balance changes, not from quotes.
@@ -24,8 +27,10 @@ from ..data.jupiter import Jupiter
 from ..data.pumpportal import PumpPortalTrader
 from ..data.solana_rpc import SolanaRpc
 from ..models import Fill, OrderRequest, Side, Stage
+from ..utils.http import ApiError
 from ..utils.clock import Clock
 from .accounts import plan_reclaim, reclaim_accounts
+from .route_build import BuildError, assemble, token_accounts, token_amount
 from .wallet import Wallet
 
 log = logging.getLogger(__name__)
@@ -77,6 +82,8 @@ class LiveExecutor:
         balance = await self.rpc.get_balance_sol(self.wallet.pubkey)
         if balance < size + 0.01:
             return Fill(False, Side.BUY, req.mint, error=f"insufficient SOL ({balance:.4f})")
+        if self.exe.router == "build":
+            return await self._build_trade(req, SOL_MINT, req.mint, int(size * LAMPORTS_PER_SOL))
         if self._use_pumpportal(req):
             return await self._pumpportal_trade(req, "buy", size, denominated_in_sol=True)
         # Never assume 6 decimals: a wrong value would make partial sells sell everything.
@@ -93,6 +100,8 @@ class LiveExecutor:
         # Selling (almost) everything: sell the exact full balance so no dust is left.
         if amount >= raw * 0.995:
             amount = raw
+        if self.exe.router == "build":
+            return await self._build_trade(req, req.mint, SOL_MINT, amount)
         if self._use_pumpportal(req):
             pct = "100%" if amount == raw else amount / 10**decimals
             return await self._pumpportal_trade(req, "sell", pct, denominated_in_sol=False)
@@ -149,6 +158,12 @@ class LiveExecutor:
         if problem:
             log.warning("refusing %s of %s: %s", action, req.mint, problem)
             return Fill(False, side, req.mint, error=problem)
+        return await self._send_and_measure(req, signed, sol_before, tok_before, decimals)
+
+    async def _send_and_measure(self, req: OrderRequest, signed: bytes, sol_before: float, tok_before: int,
+                                decimals: int | None) -> Fill:
+        """Send a signed transaction through our RPC, wait for it, and measure the fill from the wallet."""
+        side = req.side
         sig = await self.rpc.send_transaction(base64.b64encode(signed).decode())
         confirmed, err = await self._confirm(sig, signed)
         if not confirmed:
@@ -162,6 +177,65 @@ class LiveExecutor:
         sol = abs(d_sol)
         price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, signature=sig)
+
+    # ---- Jupiter /build (fee-free, assembled here) -------------------------------
+    async def _build_trade(self, req: OrderRequest, in_mint: str, out_mint: str, amount: int) -> Fill:
+        side = req.side
+        me = self.wallet.pubkey
+        sol_before = await self.rpc.get_balance_sol(me)
+        tok_before, decimals = await self.rpc.get_token_balance(me, req.mint)
+        try:
+            fee = await self._priority_fee(req)
+            build = await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
+            swap = assemble(build, me, self.exe.build_compute_units, fee)
+        except BuildError as exc:
+            return Fill(False, side, req.mint, error=f"jupiter build: {exc}")
+        except ApiError as exc:   # no route, a bad amount, Jupiter down: a failed order, not a crash
+            return Fill(False, side, req.mint, error=f"jupiter build: {exc} {exc.body or ''}"[:300])
+        if swap.price_impact_pct is not None and swap.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
+            return Fill(False, side, req.mint, error=f"price impact {swap.price_impact_pct:.1f}% too high")
+        signed = self.wallet.sign_message(swap.message)
+        problem = await self._check_built(base64.b64encode(signed).decode(), req, sol_before, tok_before,
+                                          amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0, swap.min_out, fee)
+        if problem:
+            log.warning("refusing %s of %s: %s", side, req.mint, problem)
+            return Fill(False, side, req.mint, error=problem)
+        return await self._send_and_measure(req, signed, sol_before, tok_before, decimals)
+
+    async def _check_built(self, b64: str, req: OrderRequest, sol_before: float, tok_before: int,
+                           spend_sol: float, min_out: int, fee_sol: float) -> str | None:
+        """Simulate a /build swap: it must succeed, take no more SOL than the order allows, and deliver what
+        the route promised (the tokens of a buy, the SOL of a sell). Always on for this route: the bot
+        assembled the transaction from instructions it didn't write."""
+        me = self.wallet.pubkey
+        atas = token_accounts(me, req.mint) if req.side == Side.BUY else []
+        try:
+            res = await self.rpc.simulate_transaction(b64, watch=[me, *atas])
+        except Exception as exc:
+            return None if req.urgent else f"simulation unavailable: {exc}"
+        value = (res or {}).get("value") or {}
+        if value.get("err"):
+            return f"simulated transaction fails: {value['err']}"
+        accounts = value.get("accounts") or []
+        after = accounts[0] if accounts else None
+        if not after or after.get("lamports") is None:
+            return None if req.urgent else "simulation didn't return the wallet"
+        change = after["lamports"] / LAMPORTS_PER_SOL - sol_before
+        if req.side == Side.BUY:
+            # exactly `spend_sol` goes in (slippage is on the tokens out), plus the fee and new accounts' rent:
+            # our token account (~0.0021) and, on a first pump.fun buy, its volume account (~0.0019)
+            allowed = spend_sol + fee_sol + 0.006
+            if -change > allowed:
+                return f"simulated buy would take {-change:.4f} SOL from the wallet (order allows {allowed:.4f})"
+            got = max((token_amount(a) or 0) for a in accounts[1:]) if len(accounts) > 1 else 0
+            if got - tok_before < min_out:
+                return f"simulated buy delivers {got - tok_before} tokens, the route promised at least {min_out}"
+        else:
+            # the SOL out, less our priority fee and the base fee; a token account closed on the way adds rent
+            floor = min_out / LAMPORTS_PER_SOL - fee_sol - 0.0001
+            if change < floor:
+                return f"simulated sell pays {change:+.5f} SOL, the route promised at least {min_out / LAMPORTS_PER_SOL:.5f}"
+        return None
 
     async def _priority_fee(self, req: OrderRequest) -> float:
         """The configured fee (or the order's own, lower one), or what the network is paying now."""

@@ -261,6 +261,20 @@ class Jupiter(HttpApi):
             params["slippageBps"] = slippage_bps
         return parse_order(await self.get("/swap/v2/order", params=params))
 
+    async def build(
+        self,
+        input_mint: str,
+        output_mint: str,
+        amount: int,
+        taker: str,
+        slippage_bps: int,
+    ) -> dict:
+        """The fee-free router (Metis): the route's instructions, for the bot to assemble, sign and send
+        itself (memebot.execution.route_build). No Jupiter swap fee, unlike /order."""
+        params = {"inputMint": input_mint, "outputMint": output_mint, "amount": str(amount), "taker": taker,
+                  "slippageBps": slippage_bps}
+        return await self.get("/swap/v2/build", params=params) or {}
+
     async def execute(self, signed_tx_b64: str, request_id: str) -> dict:
         return await self.post(
             "/swap/v2/execute", json={"signedTransaction": signed_tx_b64, "requestId": request_id}

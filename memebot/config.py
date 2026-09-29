@@ -503,7 +503,11 @@ class RiskConfig(BaseModel):
 
 class ExecutionConfig(BaseModel):
     # "jupiter" for everything, or "auto" = PumpPortal for bonding-curve tokens, Jupiter otherwise.
-    router: Literal["jupiter", "auto"] = "auto"
+    # "build": every swap from Jupiter's fee-free router (/build: pump.fun curve, PumpSwap, all DEXes),
+    # assembled, signed and sent by the bot: no PumpPortal 0.5% and no Jupiter fee (Ideas #86). Check it
+    # first with `memebot swap-check`.
+    router: Literal["jupiter", "auto", "build"] = "auto"
+    build_compute_units: int = 300_000   # compute unit limit for "build" swaps (priority fee is spread over it)
     # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
     # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
     simulate_before_send: bool = True

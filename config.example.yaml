@@ -161,7 +161,9 @@ risk:                             # `memebot init --bankroll 0.8` tunes this sec
   quiet_hours_edge_multiple: 0    # leave off: real data says 06-14 UTC was the BEST window, not the worst
 
 execution:
-  router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else
+  router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else;
+                                  # build = Jupiter's fee-free router for everything (~1 point a trade
+                                  # cheaper; check it first with `memebot swap-check`)
   default_slippage_bps: 300
   curve_slippage_bps: 1500
   emergency_slippage_bps: 2500

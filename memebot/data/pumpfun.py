@@ -57,10 +57,11 @@ class PumpFunApi(HttpApi):
         """One coin's pump.fun record (market cap, boost_mode, ...), or None if pump.fun doesn't know it."""
         return await self.get(f"/coins-v2/{mint}", allow_404=True)  # /coins/{mint} answers 404 on this API
 
-    async def recently_traded(self, limit: int = 100) -> list[dict]:
-        """Bonding-curve coins with the most recent trades (about the last 5 seconds of activity)."""
+    async def recently_traded(self, limit: int = 100, graduated: bool = False) -> list[dict]:
+        """Bonding-curve coins (or with `graduated`, coins on PumpSwap) with the most recent trades."""
         d = await self.get("/coins", params={"offset": 0, "limit": limit, "sort": "last_trade_timestamp",
-                                             "order": "DESC", "includeNsfw": "true", "complete": "false"})
+                                             "order": "DESC", "includeNsfw": "true",
+                                             "complete": "true" if graduated else "false"})
         return d if isinstance(d, list) else (d or {}).get("coins") or []
 
 

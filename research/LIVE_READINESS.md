@@ -32,7 +32,9 @@ current rules.
    On 0.8 SOL, 2–3% of equity is 0.016–0.024 SOL a trade: ~2.5 points a trade worse than the research.
    The results above include costs at 0.07 SOL.
 5. **The live path has never sent a transaction.** Buying through PumpPortal, selling through Jupiter,
-   the pre-send simulation and the priority fees are all tested offline only.
+   the pre-send simulation and the priority fees are all tested offline only. The cheaper route (#86,
+   `execution.router: build`) has been simulated on live coins with `memebot swap-check`: on Sept 29,
+   buys and sells on the curve and on PumpSwap would all have landed.
 
 ## What would make it a go (all of these)
 
@@ -69,7 +71,7 @@ current rules.
 
 | # | What | Why |
 |---|---|---|
-| 86 | Direct pump.fun and PumpSwap swaps instead of PumpPortal and Jupiter | ~1 point a trade (their 0.5% fee each side). pump.fun changes its instruction accounts often, so build and simulate it against the program as it is that week, not now |
+| 86 | `memebot swap-check`, then `execution.router: build` | Built Sept 29: swaps from Jupiter's fee-free router (curve and PumpSwap), assembled, checked and simulated by our bot. ~1 point a trade cheaper than PumpPortal plus Jupiter's /order (6.7 instead of 7.7 points a round trip at 0.07 SOL). swap-check simulates a buy and a sell on live coins without sending anything; run it that week |
 | 134 | A staked "sender" RPC (Helius Sender) | Transactions land faster in busy blocks |
 | 132 | `execution.dynamic_priority_fee: true` | Pays the going rate instead of a fixed fee |
 | 133 | Keep `execution.simulate_before_send: true` (the default) | A broken or malicious transaction is caught before it's sent |

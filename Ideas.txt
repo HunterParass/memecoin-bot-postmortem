@@ -631,7 +631,7 @@ and graduation price curves (`memebot migration-curve`).
     Sept 29: the rule now sells once, 300 s after graduation (#175); sell times from 180 to 360 s were
     all within noise, so splitting the sale only evens out swings. Revisit only if live fills look noisy.
 
-86. Direct pump.fun / PumpSwap swaps (no 0.5% router fee each side)   [DEFERRED: BEFORE LIVE]
+86. Direct pump.fun / PumpSwap swaps (no 0.5% router fee each side)   [BUILT, OFF]
     Build the curve-buy and pool-sell instructions ourselves instead of going
     through PumpPortal and Jupiter: ~1 point a trade. A wrong instruction means a
     failed or bad trade, so test with simulateTransaction first.
@@ -643,6 +643,16 @@ and graduation price curves (`memebot migration-curve`).
     live transaction is already simulated before sending (#133), which makes it
     safer to try then.
     IMPORTANCE 6 | RISK MED | COST free | EFFORT L | MY CALL: BUILD RIGHT BEFORE GOING LIVE
+    Sept 29: BUILT another way. Jupiter's /swap/v2/build charges no swap fee and routes pump.fun's
+    bonding curve and PumpSwap. It returns the instructions; the bot assembles the transaction
+    (its own compute budget and priority fee), refuses any program a swap doesn't need and any other
+    signer, signs it, simulates it (a buy's tokens and a sell's SOL must arrive as promised) and
+    sends it through our RPC. Jupiter keeps up with pump.fun's instruction changes, so this doesn't
+    go stale like hand-built instructions would. `execution.router: build` turns it on (off by
+    default); `memebot swap-check` simulates a buy and a sell on live coins first. Sept 29 check:
+    curve and PumpSwap, buy and sell, all would land, 93-125k compute units, 0.10% more than /order
+    (whose fee was 10 bps even on a coin 36 s after graduating, though its docs say 50 for new
+    tokens). The cost model: 7.7 -> 6.7 points a round trip at 0.07 SOL.
 
 87. Faster stop-loss sells on the curve   [NOT NEEDED]
     In the first paper run a coin gapped from -30% to -50% between price checks.
@@ -1158,6 +1168,10 @@ and graduation price curves (`memebot migration-curve`).
     First fit on our journal (174 trades): AUC 0.59 / 0.60, not passed; its top
     third still beat its bottom third in both halves (+4% vs -11%, +10% vs -26%).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: GATE ONLY IF THE LIVE PICKS LEAD
+    Sept 29: sizing trades by the model's graduation chance (bigger on its top third) is not built:
+    the fit hasn't passed its lift check, and at the 85% buy no feature separated graduates from
+    failures in every period (#173, #180, #183). If the shadow variant "graduation model's top
+    third" leads the rule for 2-3 weeks, choose then between skipping its bottom third and sizing.
 
 154. Explain every skipped and taken trigger   [BUILT]
     Keep the reason for every decision (switch off, slots full, filter X) and
@@ -1447,7 +1461,8 @@ and graduation price curves (`memebot migration-curve`).
    Review round (Sept 29): every idea marked [NEW] now has a verdict. Tested no: 104, 117, 127 (SOL
    shocks), 83, 131 (tighter slippage skips the fast winners). No longer needed with no stop: 87, 119, 120, 122, 126, 129, 130. Waiting on our own
    data: 103, 105, 106, 107-109, 112, 113, 124, 167, 172 (early yes on 43 coins: a big top-1 holder at
-   the buy went with worse trades). Before any real money: 86, 134 (see research/LIVE_READINESS.md).
+   the buy went with worse trades). Before any real money: 134, and switch on 86 (built Sept 29, router: build; see
+   research/LIVE_READINESS.md).
    (Older notes below.)
    Sept 28: mass sweeps (#173) found no clearly profitable rule; BOOST now runs the
    best region (#175: enter 85%, no stop, sell 300 s), still paper. Later the same

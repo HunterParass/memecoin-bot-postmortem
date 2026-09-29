@@ -80,5 +80,12 @@ class Wallet:
         sigs[signers.index(me)] = self._kp.sign_message(to_bytes_versioned(msg))
         return bytes(VersionedTransaction.populate(msg, sigs))
 
+    def sign_message(self, msg) -> bytes:
+        """Sign a v0 message the bot assembled itself (route_build). It must need our signature only."""
+        signers = list(msg.account_keys)[:msg.header.num_required_signatures]
+        if signers != [self._kp.pubkey()]:
+            raise WalletError("transaction must be signed by our wallet alone; refusing to sign")
+        return bytes(VersionedTransaction(msg, [self._kp]))
+
     def sign_tx_b64(self, tx_b64: str) -> str:
         return base64.b64encode(self.sign_tx_bytes(base64.b64decode(tx_b64))).decode()

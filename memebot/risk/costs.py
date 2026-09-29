@@ -70,9 +70,9 @@ class CostModel:
 
     def fixed_cost_sol(self, stage: Stage | None = None, priority_fee_sol: float | None = None) -> float:
         """Per-transaction SOL cost (base fee + priority fee + tip) on the route this trade takes."""
-        if self.uses_pumpportal(stage):
+        if self.uses_pumpportal(stage) or self.exe.router == "build":
             fee = self.exe.priority_fee_sol if priority_fee_sol is None else priority_fee_sol
-            return 0.000005 + fee + self.exe.jito_tip_sol
+            return 0.000005 + fee + (self.exe.jito_tip_sol if self.uses_pumpportal(stage) else 0.0)
         return 0.000005 + self.exe.jupiter_tx_cost_sol
 
     def account_cost_sol(self) -> float:
@@ -81,6 +81,8 @@ class CostModel:
         return 0.00001 if self.exe.close_empty_accounts else TOKEN_ACCOUNT_RENT_SOL
 
     def aggregator_fee_pct(self, stage: Stage, token_age_hours: float | None) -> float:
+        if self.exe.router == "build":
+            return 0.0   # Jupiter's /build charges no swap fee
         if self.uses_pumpportal(stage):
             return self.exe.aggregator_fee_bps / 100.0
         new = token_age_hours is None or token_age_hours < 24

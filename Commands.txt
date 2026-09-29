@@ -135,6 +135,7 @@ G. OTHER COMMANDS
   memebot reset-kill-switch          Clear the kill switch / daily loss limit pause.
   memebot review                     Ask Claude to review recent trading (needs ANTHROPIC_API_KEY).
   memebot wallet show                Show the trading wallet (live trading only - not needed now).
+  memebot swap-check                 Test the cheaper swap route on live coins (nothing is bought).
 
 
 -----------------------------------------------------------------------
