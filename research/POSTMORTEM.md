@@ -419,22 +419,42 @@ are in; only the price slipping back from its high points the same way in every 
 
 **What the bot's own rule makes** (research/first_sight_study.py): buy at first sight of 85% (7 s reaction,
 not past 97%), sell 300 s after graduation or after 2 hours on the curve, replayed on the trades around every
-buyable coin's climb, the coins that never graduated at their real share:
+buyable coin's climb, the coins that never graduated at their real share (Sept 29, with 1,396 of the 2,373
+climbs downloaded; each class of coin is weighted to its real count, but the figures still move by a few
+points as the rest come in):
 
 | period | per trade | 95% range | graduate |
 |---|---|---|---|
-| H1 (Jul 21 - Aug 21, called coins) | −0.3% | −10 to +10 | 88% |
-| H2 (Aug 21 - Sep 25, called coins) | +17.1% | −1 to +38 | 83% |
-| F (Sep 25-28, every new coin) | +1.1% | −27 to +39 | 78% |
+| H1 (Jul 21 - Aug 21, called coins) | −2.4% | −10 to +5 | 89% |
+| H2 (Aug 21 - Sep 25, called coins) | +19.5% | +3 to +39 | 84% |
+| F (Sep 25-28, every new coin) | +1.1% | −27 to +41 | 78% |
 
 About the same picture as the candle rule (+0.7 / +6.4 / +9.3): positive on average, not proven. Reacting in
 1, 2 or 5 s instead of 7 changes little (only 12 s is clearly worse), so a faster trigger isn't worth building.
 
-**Position size** (the same replayed trades, 300 trades from 0.8 SOL, 4,000 paths): if the +6.4% average of all
-periods holds, 5% of equity a trade ends at a median 1.50 SOL (21% of paths below 0.8, 36% halve from a high at
-some point); 10% ends at 1.59 but 96% of paths halve on the way; 20% ends at a median 0.45. If every month is like
-H1 (−1%), 2% a trade ends at 0.73 SOL and 5% at 0.57. Paper trading at ~5% is fine; real money, if ever, 2-3%
+**Position size** (the same replayed trades, 300 trades from 0.8 SOL, 4,000 paths): if the +6.8% average of all
+periods holds, 5% of equity a trade ends at a median 1.48 SOL (24% of paths below 0.8, 42% halve from a high at
+some point); 10% ends at 1.43 but 97% of paths halve on the way; 20% ends at a median 0.32. If every month is like
+H1 (−2.4%), 2% a trade ends at 0.67 SOL and 5% at 0.47. Paper trading at ~5% is fine; real money, if ever, 2-3%
 until our own results prove the edge.
+
+**Trade size** (the same replay with the costs of bigger trades): H1 / H2 / F per trade at 0.05 SOL −2.9 / +18.6
+/ +0.5%, at 0.1 SOL −2.1 / +19.0 / +1.4%, at 0.25 SOL −2.0 / +19.2 / +1.6%, at 0.5 SOL −2.1 / +18.6 / +1.0%, at 1 SOL
+−3.7 / +16.9 / −0.4%. Network fees shrink as a share of bigger trades while our own price impact grows: flat
+from 0.1 to 0.5 SOL, worse from about 1 SOL (and other bots compete for the same 17.6 SOL buyback per coin).
+
+**The three versions of the bot on the same coins** (0.05 SOL a trade, fees included; the first bot's
+migration strategy and the first BOOST rules on 1-minute candles with realistic stop fills, today's rule
+trade by trade as above), profit per 100 trades:
+
+| | H1 | H2 | F |
+|---|---|---|---|
+| first bot (buy after graduation) | −0.45 SOL (474 trades) | −0.18 SOL (327) | no data |
+| first BOOST rules (60%, −30% stop, sell at 180 s) | −0.62 SOL (844) | +0.06 SOL (818) | −0.42 SOL (109) |
+| today (85% at first sight, no stop, sell at 300 s) | −0.15 SOL (570) | +0.95 SOL (442) | +0.03 SOL (69) |
+
+Every trade taken at 0.05 SOL, that is −2.74 SOL over both months for the first bot, −5.17 SOL (with F) for
+the first BOOST rules and +3.38 SOL for today's rule, nearly all of it from H2.
 
 **Other checks.** Mayhem coins (pump.fun's AI-agent coins) don't get the BOOST buyback and are now skipped.
 Short curve time stops (2-10 minutes) at the 85% entry were mixed across periods.

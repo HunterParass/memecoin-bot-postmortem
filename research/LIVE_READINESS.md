@@ -8,10 +8,11 @@ current rules.
 
 1. **No proven edge.** The bot's rule (buy at first sight of 85%, no stop, sell 300 s after graduation)
    was replayed trade by trade on every coin it could have bought (research/first_sight_study.py). It made
-   about −4% a trade in H1 (Jul 21–Aug 21), +15% to +26% in H2 (Aug 21–Sep 25) and +1% in F (every new
-   coin, Sep 25–28). The figures still move by several points as the climb download fills in more coins.
-   One period of three lost money, and F's 95% range runs from about −28% to +40%. The average is
-   positive, but it isn't proven.
+   −2.4% a trade in H1 (Jul 21–Aug 21), +19.5% in H2 (Aug 21–Sep 25; 95% range +3 to +39) and +1.1% in
+   F (every new coin, Sep 25–28; 95% range −27 to +41). The figures still move by a few points as the
+   climb download fills in more coins (1,396 of 2,373 so far). One period of three lost money, H2's gain
+   comes from a handful of big winners, and the newest coins are about even. The average is positive,
+   but it isn't proven.
 2. **No paper trades on the current rules yet.** The journal's BOOST trades used the old rules (buy at
    60%, −30% stop). The 85% rules started on Sept 28.
 3. **The bot's own gate says no.** Live mode refuses BOOST buys until 200+ shadow trades over 14+ days

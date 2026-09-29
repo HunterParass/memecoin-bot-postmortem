@@ -1448,8 +1448,10 @@ and graduation price curves (`memebot migration-curve`).
  MY TOP LIST (updated Sept 29)
    Where we are (Sept 29): BOOST is the only strategy on, in paper. Replayed trade by
    trade on every buyable coin, the bot's own rule (buy at first sight of 85%, no
-   stop, sell 300 s after graduation) made -0.3% / +17.1% / +1.1% a trade in the three
-   test periods (research/first_sight_study.py): positive on average, not proven.
+   stop, sell 300 s after graduation) made -2.4% / +19.5% / +1.1% a trade in the three
+   test periods (research/first_sight_study.py, 1,396 of 2,373 climbs): positive on average,
+   not proven. Same coins, 0.05 SOL a trade, per 100 trades: first bot -0.45 / -0.18 SOL, first
+   BOOST rules -0.62 / +0.06 / -0.42, today's rule -0.15 / +0.95 / +0.03 (POSTMORTEM.md).
    Tested and rejected on Sept 28-29: waiting at 85% (#182), selling on the curve
    (#176), holding past 300 s (#177), post-graduation reactions (#181), farmer
    crowding (#180), the wait's signals (#183), faster reactions, buying strong
