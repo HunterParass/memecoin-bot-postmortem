@@ -813,7 +813,7 @@ def cmd_report(args: argparse.Namespace) -> int:
             s = book.stats(now, hours)
             if s.closed:
                 plain(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}% (typical "
-                              f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
+                      f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
         for line in book.breakdown(now):
             plain(line)
         pvs = book.paper_vs_shadow(store.closed_positions())
@@ -849,10 +849,10 @@ def cmd_report(args: argparse.Namespace) -> int:
         plain(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
         ready, rwhy = book.readiness(now)
         plain(f"Ready for real money: {'YES' if ready else 'NO'} ({rwhy}; needs "
-                      f"{cfg.strategies.boost.live_min_shadow_trades}+ shadow trades over "
-                      f"{cfg.strategies.boost.live_min_shadow_days:.0f}+ days averaging above "
-                      f"{cfg.strategies.boost.live_min_shadow_avg_pct:+.0f}% by more than luck; "
-                      f"see research/LIVE_READINESS.md)")
+              f"{cfg.strategies.boost.live_min_shadow_trades}+ shadow trades over "
+              f"{cfg.strategies.boost.live_min_shadow_days:.0f}+ days averaging above "
+              f"{cfg.strategies.boost.live_min_shadow_avg_pct:+.0f}% by more than luck; "
+              f"see research/LIVE_READINESS.md)")
     rejects = store.query(
         "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails ORDER BY n DESC LIMIT 8")
     if rejects:
