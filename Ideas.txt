@@ -1721,6 +1721,24 @@ and graduation price curves (`memebot migration-curve`).
     2-3 weeks.
     IMPORTANCE 6 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: ON, CHECK AFTER 2-3 WEEKS
 
+204. Our own footprint when we scale up   [NOTE FOR LATER] (your idea)
+    Does paper account for our trades moving the market? Partly. Paper fills
+    include our own price impact from the coin's real reserves (at 85% the curve
+    holds ~106 SOL: 0.05 SOL moves the price 0.09%, 0.25 SOL 0.5%, 1 SOL 1.9%,
+    5 SOL 9.7%), plus 0.8% random slippage, 0.9 s delay and 4% failed
+    transactions, and the bot reads the real price 5 s after each buy (#192). Not
+    modelled: other traders reacting to us. At 0.05 SOL that is negligible (the
+    coin trades ~5 times a second at 85%, average buys 0.5-1 SOL). The real risk
+    at size is sandwich bots (buy just before us, sell into our buy): on the
+    curve (~1% fee a side) it pays for them once our buys pass ~1 SOL at our 15%
+    slippage limit; on PumpSwap (0.3% fees) once our sells pass ~0.25 SOL.
+    Before trading above ~0.25 SOL a trade: add a sandwich cost to the cost model
+    and paper fills, send through a protected route (Jito bundle or a staked
+    sender, #134), use tighter sell slippage, and size so our buy stays a small
+    share of a typical buy at 85%. Check with a week of small real trades against
+    their paper twins (the paper-vs-shadow line).
+    IMPORTANCE 3 NOW, 8 AT SIZE | RISK - | COST free | EFFORT M | MY CALL: DO BEFORE SCALING PAST 0.25 SOL A TRADE
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    Sept 30: our bot's first week of paper data (7 days, 71 shadow trades) averaged +16.5% a trade
