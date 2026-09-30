@@ -475,7 +475,7 @@ graduation price) and loses ~90%. They were re-fetched back to before the touch 
 the studies now count a coin whose download misses its crossing as not downloaded (weighted up) instead of
 dropping it (research/first_sight_study.py, research/realtime_entry_study.py, research/entry_rules_study.py).
 
-**Entry rules, corrected** (research/entry_rules_study.py; per buyable coin, a coin a rule skips counts 0;
+**Entry rules, corrected** (superseded by "Final numbers" below; research/entry_rules_study.py; per buyable coin, a coin a rule skips counts 0;
 never-graduated coins at their real share; graduated coins half downloaded and weighted up):
 
 | rule | H1 (Jul 21 - Aug 21) | H2 (Aug 21 - Sep 25) | F (Sep 25-28) | coins bought |
@@ -497,7 +497,7 @@ Most trades lose a few percent; the rule is ahead only when it holds one of the 
 minutes of graduating. That can be an edge if those coins keep coming often enough, but ~100 trades a period
 can't tell. The report now counts them ("jackpots (3x or more) per 100").
 
-**The versions of the bot, corrected** (same coins, 0.05 SOL a trade, fees included):
+**The versions of the bot, corrected** (superseded by "Final numbers" below; same coins, 0.05 SOL a trade, fees included):
 
 | | H1 | H2 | F | whole period |
 |---|---|---|---|---|
@@ -517,6 +517,43 @@ paths halve on the way); if every month is like H1, 2% ends at 0.65 and 5% at 0.
 removes most of the damage from the spikes, and the result is roughly break-even plus rare jackpots. Paper
 trading measures it on our own coins (paper now buys through the shadow switch, which can't foresee jackpots);
 real money stays a no-go (research/LIVE_READINESS.md).
+
+## Final numbers: the complete download (Sept 30)
+
+All 2,373 coins that touched 85% are downloaded now (the tables above had half the graduated coins and
+weighted them up; that estimate flattered H2 and was too hard on H1). Same method, same coins for every
+version, 0.05 SOL a trade, fees included:
+
+| Version | Jul–Aug | Aug–Sep | Sep 25–28 | Whole period |
+|---|---|---|---|---|
+| first bot (buy after graduation) | −0.45 SOL / 100 trades (474) | −0.18 (327) | no data | −2.74 SOL |
+| first BOOST (60%, −30% stop) | −0.62 (844) | +0.06 (818) | −0.42 (109) | −5.18 SOL |
+| BOOST 85%, first sight | −0.54 (635) | −0.16 (542) | −0.66 (76) | −4.81 SOL |
+| BOOST 85%, look again at +15 s | +0.24 (212) | +0.38 (199) | +0.82 (30) | +1.51 SOL |
+| **+ skip small-buy climbs (today's bot)** | **+0.33 (195)** | **+0.73 (183)** | **+1.13 (27)** | **+2.29 SOL** |
+
+Per trade: first sight −10.8% / −3.3% / −13.3%; the look +4.8% / +7.7% / +16.4%; with the small-buy skip
++6.7% / +14.6% / +22.6%. Without each period's single best coin, today's rule makes +4.7% / +7.5% / −16.7%
+a trade: in the two long periods it no longer rests on one 10x coin; the 4-day forward test still does.
+Per buyable coin (a skip counts 0; research/entry_rules_study.py): first sight −10.3 / −2.7 / −12.7%, the
+look +1.8 / +3.0 / +6.7%, the minute close +0.7 / +1.0 / +7.3%.
+
+The small-buy skip (Ideas #203) on the complete data: among the look's buys whose climb was measured (428
+of 441, including 53 of the 56 that never graduated), climbs averaging under 0.3 SOL a buy graduated 56% /
+40% / 49% of the time and averaged −17.5% / −59.0% / −52.6% a trade, the rest 92% / 90% / 78% and +5.7% /
++14.8% / +34.7%. Every cut from 0.2 to 0.5 SOL helps each period. The 0.3 cut was chosen on this data, so the
+paper runs are its real test.
+
+**Size** (today's rule, 300 trades from 0.8 SOL, 4,000 paths, the three periods' mix, +11.3% a trade): 2% a
+trade ends at a median 1.43 SOL (5% of paths below 0.8, none halve on the way); 5% at 2.74 (7% below 0.8,
+20% halve on the way); if every month is like Jul–Aug (+6.7%), 2% ends at 1.14 and 5% at 1.70. A 25% kill
+switch trips in 14% of runs at 2% a trade and 95% at 5%.
+
+**What it means.** On the complete history, looking again before buying plus skipping small-buy climbs is
+positive in all three periods, and in the two long ones not only because of a single coin. That is the best
+result any version of the bot has had, and still a replay of history: the skip's cut was picked on it, the
+forward test is 27 trades, and one trade swings ±117% (Ideas #202). Paper decides; real money stays a no-go
+until the paper runs agree (research/LIVE_READINESS.md).
 
 ## Loose ends (Sept 29)
 

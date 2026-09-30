@@ -313,10 +313,10 @@ class BoostStrategyConfig(StrategyToggle):
     # Ideas #184: look again this many seconds after first seeing buy_frac and buy only if the price is at
     # buy_frac..max_buy_frac at that look; if not, look again every 60 s (until it graduates or buy_wait_minutes
     # pass). 0 = buy at first sight. Many coins spike to 85% on bundled buys for a few seconds and collapse; a
-    # buyer at first sight lands in the crash. Replayed trade by trade on complete climbs (research/
-    # entry_rules_study.py), per buyable coin, Jul-Aug / Aug-Sep / Sep 25-28: first sight -14.0 / +2.3 / -12.7%,
-    # a look at +15 s -0.9 / +5.4 / +6.7% (buying ~35-40% of the coins). Better in every period, still not
-    # proven: its gains in the last two periods are one 10x coin each.
+    # buyer at first sight lands in the crash. Replayed trade by trade on all 2,373 climbs (research/
+    # entry_rules_study.py), per buyable coin, Jul-Aug / Aug-Sep / Sep 25-28: first sight -10.3 / -2.7 / -12.7%,
+    # a look at +15 s +1.8 / +3.0 / +6.7% (buying ~33-40% of the coins; +4.8 / +7.7 / +16.4% a trade). Better
+    # in every period; not proven (POSTMORTEM "Final numbers").
     buy_check_s: float = 15.0
     max_below_peak_pct: float = 15.0   # skip coins already rejected well below a higher price
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently

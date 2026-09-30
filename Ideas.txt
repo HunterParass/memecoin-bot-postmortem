@@ -1719,6 +1719,10 @@ and graduation price curves (`memebot migration-curve`).
     book still scores them, so "triggers by decision" in the report shows what
     the skip saved or cost on our own coins. Turn off (0) if it costs money over
     2-3 weeks.
+    Sept 30, complete download: +1.3 / +5.2 / +6.8 points a coin at 0.3 (every cut 0.2-0.5 helps each
+    period); on measured coins only (428 of 441 buys, 53 of the 56 non-graduates) the climbs under 0.3 SOL
+    graduated 56 / 40 / 49% and averaged -17.5 / -59.0 / -52.6% a trade (the rest 92 / 90 / 78%, +5.7 /
+    +14.8 / +34.7%); AUC for graduating 0.68 / 0.74 / 0.62.
     IMPORTANCE 6 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: ON, CHECK AFTER 2-3 WEEKS
 
 204. Our own footprint when we scale up   [NOTE FOR LATER] (your idea)
@@ -1757,6 +1761,12 @@ and graduation price curves (`memebot migration-curve`).
 
 ================================================================================
  MY TOP LIST (updated Sept 30)
+   FINAL NUMBERS (Sept 30, all 2,373 climbs downloaded; POSTMORTEM "Final numbers"): 0.05 SOL a trade,
+   per 100 trades Jul-Aug / Aug-Sep / Sep 25-28 and the whole period: first bot -0.45 / -0.18 / - ,
+   -2.74 SOL; first BOOST -0.62 / +0.06 / -0.42, -5.18 SOL; 85% first sight -0.54 / -0.16 / -0.66,
+   -4.81 SOL; look again at +15 s +0.24 / +0.38 / +0.82, +1.51 SOL; plus the small-buy skip (today's
+   bot) +0.33 / +0.73 / +1.13, +2.29 SOL. Per trade +6.7 / +14.6 / +22.6%, without each period's best
+   coin +4.7 / +7.5 / -16.7%. Best result yet; still history, still paper only.
    Sept 30: our bot's first week of paper data (7 days, 71 shadow trades) averaged +16.5% a trade
    (+52.8% in the last 24 h): in line with the good history months, still mostly a few big coins.
    Fixed: the kill switch had blocked 24 triggers; paper now keeps trading through it and says

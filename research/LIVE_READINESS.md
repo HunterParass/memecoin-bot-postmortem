@@ -6,13 +6,13 @@ current rules.
 
 ## Why not now
 
-1. **No proven edge.** Replayed trade by trade on every coin it could have bought, with the coins that
-   spike to 85% and crash counted (the Sept 29 correction in research/POSTMORTEM.md): buying at first
-   sight lost −14% / +2% / −13% a trade (H1 Jul 21–Aug 21 / H2 Aug 21–Sep 25 / F every new coin Sep
-   25–28). The bot's rule since Sept 29, looking again 15 s after first sight and buying only if the price
-   is still at 85%+, made −2.6% / +14.2% / +16.9% a trade: better everywhere, but H1 still lost, and H2's
-   and F's gains are one 10x coin each (without it, +0.5% and −18.5%). On the same coins at 0.05 SOL a
-   trade that is +1.19 SOL over the whole period, nearly all from those two coins.
+1. **No proven edge.** Replayed trade by trade on every coin it could have bought (all 2,373 downloaded,
+   Sept 30; research/POSTMORTEM.md, "Final numbers"): buying at first sight lost −10.8% / −3.3% / −13.3%
+   a trade (H1 Jul 21–Aug 21 / H2 Aug 21–Sep 25 / F every new coin Sep 25–28). Today's rule, looking again
+   15 s after first sight and skipping climbs made of small buys, made +6.7% / +14.6% / +22.6% a trade,
+   +2.29 SOL over the whole period at 0.05 SOL a trade, and +4.7% / +7.5% / −16.7% without each period's
+   best coin. The best any version has done, but on history: the skip's cut was chosen on it, the forward
+   test is 27 trades, and one trade swings ±117% ("How long until we know" below).
 2. **No paper trades on the current rules yet.** The journal's BOOST trades used older rules (buy at
    60% with a −30% stop, then 85% at first sight). The second look started on Sept 29.
 3. **The bot's own gate says no.** Live mode refuses BOOST buys until 200+ shadow trades over 14+ days
