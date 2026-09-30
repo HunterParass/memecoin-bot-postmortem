@@ -2069,3 +2069,15 @@ async def test_the_scorecard_puts_the_fast_numbers_next_to_the_history():
     tg = TelegramCommander("TOKEN", "42", eng)
     assert (await tg.handle("/scorecard")).startswith("BOOST scorecard")
     await tg.close()
+
+
+async def test_boost_size_ignores_the_market_regime_unless_asked():
+    eng = boost_engine([10.0] * 20)
+    eng.regime.state.multiplier = 0.25                                # a "cold" market
+    assert await eng.boost_once() == 1
+    full = eng.portfolio.open_positions()[0].entry_sol
+    eng2 = boost_engine([10.0] * 20)
+    eng2.cfg.strategies.boost.regime_sizing = True
+    eng2.regime.state.multiplier = 0.25
+    assert await eng2.boost_once() == 1
+    assert eng2.portfolio.open_positions()[0].entry_sol == pytest.approx(full * 0.25, rel=0.05)

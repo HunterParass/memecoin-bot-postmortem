@@ -322,6 +322,10 @@ class BoostStrategyConfig(StrategyToggle):
     max_age_hours: float = 12.0        # coin age; stuck old curves behave differently
     max_positions: int = 2
     expected_move_pct: float = 60.0
+    # Scale BOOST buys by the market-regime multiplier (0.25-1.25, built for the older momentum strategies and
+    # never tested on BOOST). Off: on a 0.8 SOL bankroll the normal BOOST size (~0.053 SOL) sits just above the
+    # 0.04 SOL floor, so a "cold" regime silently skipped buys as "size too small" (seen in a live smoke test).
+    regime_sizing: bool = False
     # the self-check (shadow trades)
     shadow_gate: bool = True
     shadow_window_hours: float = 24.0
