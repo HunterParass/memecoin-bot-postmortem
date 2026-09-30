@@ -181,7 +181,10 @@ class RiskManager:
         regime_multiplier: float,
         sol_price_usd: float | None,
         exposure_sol: float = 0.0,
+        floor_to_min: bool = False,
     ) -> tuple[float, str]:
+        """(size in SOL, the cap that bound it). Below `min_position_sol` the trade is skipped (0.0), unless
+        `floor_to_min` (paper keeps measuring after a drawdown): then it trades the minimum if the caps allow."""
         c = self.cfg
         risk_budget = equity * c.risk_per_trade_pct / 100.0
         size = risk_budget / max(0.05, stop_loss_pct / 100.0)
@@ -201,5 +204,7 @@ class RiskManager:
             if cap < size:
                 size, binding = cap, name
         if size < c.min_position_sol:
+            if floor_to_min and binding in ("", "position %") and min(caps.values()) >= c.min_position_sol:
+                return round(c.min_position_sol, 4), "raised to the minimum size (paper keeps measuring)"
             return 0.0, f"size {size:.4f} SOL below minimum (capped by {binding or 'risk budget'})"
         return round(size, 4), binding

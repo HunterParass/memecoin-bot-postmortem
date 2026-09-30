@@ -348,3 +348,20 @@ async def test_a_kill_switch_pulled_on_telegram_stops_paper_too():
     await eng.evaluate_once()
     assert not eng.portfolio.open_positions()
     await tg.close()
+
+
+def test_paper_trades_the_minimum_size_after_a_drawdown_instead_of_stopping():
+    from memebot.config import RiskConfig
+    from memebot.risk.manager import RiskManager
+
+    cfg = RiskConfig(risk_per_trade_pct=2.0, min_position_sol=0.04, max_position_pct=15, reserve_sol=0.032)
+    from memebot.models import MarketSnapshot, Signal, Stage
+
+    rm = RiskManager(cfg)
+    s = Signal(mint="X", symbol="X", strategy="boost", score=100.0, expected_move_pct=60, reason="t",
+               stage=Stage.CURVE, snapshot=MarketSnapshot(mint="X", ts=0.0, liquidity_usd=1e6), ts=0.0)
+    # 0.5 SOL left: 2% / 30% = 0.033 SOL, under the 0.04 floor
+    assert rm.size_position(s, 0.5, 0.5, 30.0, 1.0, 150.0)[0] == 0.0                     # real money: skip
+    size, why = rm.size_position(s, 0.5, 0.5, 30.0, 1.0, 150.0, floor_to_min=True)
+    assert size == 0.04 and "paper" in why
+    assert rm.size_position(s, 0.5, 0.06, 30.0, 1.0, 150.0, floor_to_min=True)[0] == 0.0  # no cash for it: skip

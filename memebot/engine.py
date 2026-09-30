@@ -787,7 +787,7 @@ class Engine:
         size, binding = self.risk.size_position(
             sig, equity, self.portfolio.cash_sol, sizing_stop,
             self.regime.state.multiplier if getattr(self.cfg.strategy_config(sig.strategy), "regime_sizing", True) else 1.0,
-            sol_price, self.portfolio.exposure_sol(),
+            sol_price, self.portfolio.exposure_sol(), floor_to_min=self.risk.ignore_pauses,
         )
         if size <= 0:
             self.stats.skip("size too small")
