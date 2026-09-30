@@ -101,6 +101,9 @@ QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is pr
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 
 
+CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
+
+
 def _decision(why: str) -> str:
     """A short, groupable reason for not buying a BOOST trigger (Ideas #154)."""
     w = (why or "").lower()
@@ -1100,8 +1103,12 @@ class Engine:
             ok, why = self._boost_can_buy(now)
             if first is not None and st is not None and self.shadow is not None and cfg.record_trigger_context:
                 if ok and cfg.min_climb_avg_buy_sol > 0:
-                    # how it climbed to 85% decides the buy (#203): wait for the one request it takes
-                    await self.shadow.climb_at_buy(st, first)
+                    # how it climbed to 85% decides the buy (#203): wait for the request or two it takes, but
+                    # never long; without an answer it buys
+                    try:
+                        await asyncio.wait_for(self.shadow.climb_at_buy(st, first), CLIMB_READ_TIMEOUT_S)
+                    except asyncio.TimeoutError:
+                        log.info("BOOST %s: climb read timed out, buying without it", t.symbol)
                     f = st.features
                     if f.get("climb_seen") and f.get("climb_avg_buy", 1e9) < cfg.min_climb_avg_buy_sol:
                         ok, why = False, (f"small-buy climb: average buy {f['climb_avg_buy']:.2f} SOL from 75% to "

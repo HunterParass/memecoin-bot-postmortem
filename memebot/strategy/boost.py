@@ -916,8 +916,10 @@ class ShadowBook:
 
     async def climb_at_buy(self, st: ShadowTrade, first_seen: float) -> bool:
         """The climb from 75% to 85% before the bot first saw the coin at its buy level (Ideas #198): one
-        pump.fun request for the trades up to that moment, whose features go on the shadow trade."""
-        api = self.record_api
+        pump.fun request for the trades up to that moment (three for a busy coin), whose features go on the
+        shadow trade. Through the fast client: the buy waits for it (#203), and the recording client can be
+        a minute behind on page-heavy downloads."""
+        api = self.api if self.api is not None and hasattr(self.api, "trades_before") else self.record_api
         if api is None or "climb_type" in st.features or not hasattr(api, "trades_before"):
             return False
         try:

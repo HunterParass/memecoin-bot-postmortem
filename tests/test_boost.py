@@ -1999,3 +1999,40 @@ async def test_a_climb_made_of_small_buys_is_not_bought():
     assert small.decision == "small-buy climb" and small.features["climb_avg_buy"] == 0.1
     real = next(t for t in eng.shadow.trades if t.mint == "REAL")
     assert real.decision == "bought" and real.features["climb_type"] == "the rest"
+
+
+async def test_the_climb_read_uses_the_fast_client_and_a_slow_one_never_blocks_the_buy(monkeypatch):
+    import asyncio
+
+    import memebot.engine as engine_mod
+
+    class Api:
+        def __init__(self, delay=0.0, size=0.1):
+            self.calls, self.delay, self.size = 0, delay, size
+
+        async def trades_before(self, mint, before, pages):
+            self.calls += 1
+            await asyncio.sleep(self.delay)
+            return [_curve_trade(before - 100, "A", True, 2.0, 0.70)] + [
+                _curve_trade(before - 60 + i, f"W{i}", True, self.size, 0.76 + i * 0.01) for i in range(10)], True
+
+    book = closed_book([])
+    book.api, book._record_api = fast, slow = Api(), Api()
+    assert await book.climb_at_buy(book.record(trig("F1"), traded=True), NOW)
+    assert fast.calls == 1 and slow.calls == 0
+    # an answer slower than the timeout: the bot buys without it
+    monkeypatch.setattr(engine_mod, "CLIMB_READ_TIMEOUT_S", 0.05)
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.shadow._record_api = Api(delay=1.0)                    # would say "small buys", but too late
+    eng.boost_api = FakeScanApi([coin("SLOW", frac=0.88, now=NOW)])
+    assert await eng.boost_once() == 0
+    clock.advance(16)
+    assert await eng.boost_once() == 1
