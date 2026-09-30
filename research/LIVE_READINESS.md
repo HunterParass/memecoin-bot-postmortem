@@ -13,9 +13,13 @@ current rules.
    +2.29 SOL over the whole period at 0.05 SOL a trade, and +4.7% / +7.5% / −16.7% without each period's
    best coin. The best any version has done, but on history: the skip's cut was chosen on it, the forward
    test is 27 trades, and one trade swings ±117% ("How long until we know" below).
-2. **No paper trades on the current rules yet.** The journal's BOOST trades used older rules (buy at
+2. **Paper sales before Sept 30 were priced too low.** The bot's on-chain PumpSwap price left out the pool's
+   virtual SOL (pump.fun's BOOST, 17.6 SOL a pool), so every paper sale after graduation was recorded 17% or
+   more under the real price (fixed Sept 30, Ideas #209). Judge paper only on trades opened after the update
+   (`memebot report --since`).
+3. **No paper trades on the current rules yet.** The journal's BOOST trades used older rules (buy at
    60% with a −30% stop, then 85% at first sight). The second look started on Sept 29.
-3. **The bot's own gate says no.** Live mode refuses BOOST buys until 200+ shadow trades over 14+ days
+4. **The bot's own gate says no.** Live mode refuses BOOST buys until 200+ shadow trades over 14+ days
    average above 0%. Since Sept 29 the gate also uses the second-by-second replay where there is one
    (candles flatter the crashes), and the average must beat 0 by more than one standard error, so a
    couple of lucky coins can't open it. `memebot report` prints the verdict on its "Ready for real money"
