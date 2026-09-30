@@ -1085,13 +1085,12 @@ class ShadowBook:
             line += f"; the shadow replay bought the same coins at {statistics.mean(shadow):.1%}"
         return line
 
-    def entry_rule_lines(self, now: float, days: float = 14.0) -> list[str]:
-        """Ideas #191: first sight vs looking again at +15 s vs the minute close, replayed on our own shadow trades'
-        price paths over the last `days` (the research's comparison, kept checking on fresh coins)."""
-        if self.store is None:
-            return []
-        fixed = self.costs.fixed_pct if self.costs is not None else 0.0
+    def entry_rule_stats(self, now: float, days: float = 14.0) -> tuple[int, dict[str, list[float | None]]]:
+        """(trades compared, {rule: each trade's net % or None}) for the entry-rule check (#191)."""
         per_rule: dict[str, list[float | None]] = {r: [] for r in ENTRY_RULES}
+        if self.store is None:
+            return 0, per_rule
+        fixed = self.costs.fixed_pct if self.costs is not None else 0.0
         n = 0
         for t in self.trades:
             ref = t.reference()
@@ -1107,6 +1106,62 @@ class ShadowBook:
             n += 1
             for r in ENTRY_RULES:
                 per_rule[r].append(res[r])
+        return n, per_rule
+
+    def scorecard(self, now: float, days: float = 7.0) -> list[str]:
+        """The few numbers that settle first, next to what the history says they should be (for a quick read of a
+        paper run: `memebot report`, the daily email, Telegram /scorecard)."""
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400]
+        if not rows:
+            return [f"BOOST scorecard: no shadow trades closed in the last {days:.0f} days yet."]
+        cut = self.cfg.min_climb_avg_buy_sol
+
+        def small(t: ShadowTrade) -> bool:
+            f = t.features
+            return t.decision == "small-buy climb" or bool(cut > 0 and f.get("climb_seen")
+                                                           and f.get("climb_avg_buy", 1e9) < cut)
+
+        kept = [t for t in rows if not small(t)]
+        skipped = [t for t in rows if small(t)]
+        out = [f"BOOST scorecard, last {days:.0f} days (shadow trades under today's rules; [what the history says]):"]
+        checks: list[tuple[str, bool]] = []
+        if kept:
+            rets = [t.ret_pct for t in kept]
+            avg, med = statistics.mean(rets), statistics.median(rets)
+            rest = statistics.mean(sorted(rets)[:-1]) if len(rets) > 1 else float("nan")
+            grad = sum(t.graduated_at is not None for t in kept) / len(kept)
+            jack = sum(r >= 200 for r in rets)
+            out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest:+.1f}%"
+                       f"   [average +6.7% to +22.6% a trade]")
+            out.append(f"  graduated after the buy: {grad:.0%}   [77-93%]")
+            out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 1-3 per 100]")
+            checks += [("average above 0", avg > 0), ("graduation 75%+", grad >= 0.75)]
+        if skipped:
+            xs = statistics.mean(t.ret_pct for t in skipped)
+            out.append(f"  small-buy climbs skipped: {len(skipped)}, they averaged {xs:+.0f}% in the shadow book   "
+                       f"[-18% to -59%]")
+            if kept:
+                checks.append(("the skipped coins did worse", xs < statistics.mean(t.ret_pct for t in kept)))
+        n, per_rule = self.entry_rule_stats(now, days)
+        if n >= 5:
+            coin = {r: sum(x for x in v if x is not None) / len(v) for r, v in per_rule.items()}
+            out.append(f"  on {n} of our own coins: first sight {coin['first sight']:+.1f}% vs look again "
+                       f"{coin['look again at +15 s']:+.1f}% a coin   [look again wins every period]")
+            checks.append(("look again beats first sight", coin["look again at +15 s"] > coin["first sight"]))
+        if len(kept) < 50:
+            out.append(f"  Verdict: too early. {len(kept)} trades; one trade swings about +-117%, so it takes a few "
+                       f"hundred before these numbers mean much (research/LIVE_READINESS.md).")
+        else:
+            bad = [name for name, ok in checks if not ok]
+            out.append("  Verdict: " + ("in line with the history so far" if not bad
+                                        else "different from the history: " + ", ".join(f"not {b}" for b in bad))
+                       + ". Still not proof on its own (research/LIVE_READINESS.md).")
+        return out
+
+    def entry_rule_lines(self, now: float, days: float = 14.0) -> list[str]:
+        """Ideas #191: first sight vs looking again at +15 s vs the minute close, replayed on our own shadow trades'
+        price paths over the last `days` (the research's comparison, kept checking on fresh coins)."""
+        n, per_rule = self.entry_rule_stats(now, days)
         if n < 5:
             return []
         out = [f"  entry rules on {n} of our own shadow trades (last {days:.0f} days, price paths; a skip counts 0):"]

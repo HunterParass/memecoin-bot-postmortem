@@ -39,6 +39,7 @@ log = logging.getLogger(__name__)
 HELP = (
     "memebot commands:\n"
     "/status - equity & state\n/positions - open positions\n/report - performance\n"
+    "/scorecard - the BOOST numbers that matter, next to the history\n"
     "/pause - stop new entries\n/resume - allow new entries\n/sell <symbol|mint> - sell one\n"
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
     "/review - run the Claude review now\n/update - new versions of the bot (/update yes installs them)\n"
@@ -133,6 +134,10 @@ class TelegramCommander:
         if cmd == "/report":
             rep = build_report(trades_from_positions(e.portfolio.closed))
             return "\n".join(rep.lines()[:3]) if rep.trades else "No closed trades yet."
+        if cmd == "/scorecard":
+            if e.shadow is None:
+                return "BOOST is off: no scorecard."
+            return "\n".join(e.shadow.scorecard(e.clock.now()))
         if cmd == "/pause":
             e.set_manual_pause(True)
             return "Paused: no new entries. Open positions are still managed. /resume to continue."

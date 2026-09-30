@@ -99,7 +99,9 @@ D. UPDATING TO THE NEWEST VERSION
 E. CHECKING HOW IT'S DOING
 -----------------------------------------------------------------------
   memebot status                 Equity, today's profit/loss, halts, open positions.
-  memebot report                 Full performance report: paper trades, BOOST shadow results,
+  memebot report                 Full performance report. Read the "BOOST scorecard" at the top
+                                 first: each number next to what the history says it should be.
+                                 (Telegram: /scorecard.) Then: paper trades, BOOST shadow results,
                                  rule variants, insider-alarm watch results, switch on/off.
                                  "Typical" = the median trade; "Without N outlier(s)" = the
                                  averages with freak trades (like one +1,000,000%) left out.

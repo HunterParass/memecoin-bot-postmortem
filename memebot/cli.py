@@ -803,6 +803,8 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
     if book.trades:
+        for line in book.scorecard(now):
+            console.print(line, highlight=False)
         console.print(book.summary_line(now))
         for hours in (72.0, 168.0):
             s = book.stats(now, hours)

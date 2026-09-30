@@ -2056,6 +2056,7 @@ class Engine:
                                                             for k, n in top))
         if self.shadow is not None:
             now = self.clock.now()
+            lines.extend(self.shadow.scorecard(now))
             lines.append(self.shadow.summary_line(now))
             lines.extend(self.shadow.breakdown(now, 24.0))
             week = self.shadow.stats(now, 168.0)

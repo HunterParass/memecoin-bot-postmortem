@@ -2038,3 +2038,25 @@ async def test_the_climb_read_uses_the_fast_client_and_a_slow_one_never_blocks_t
     assert await eng.boost_once() == 0
     clock.advance(16)
     assert await eng.boost_once() == 1
+
+
+async def test_the_scorecard_puts_the_fast_numbers_next_to_the_history():
+    from memebot.notify.telegram_bot import TelegramCommander
+
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    assert "no shadow trades closed" in book.scorecard(NOW)[0]
+    for i, (ret, grad, small) in enumerate([(20.0, True, False), (-10.0, True, False), (250.0, True, False),
+                                            (-88.0, False, False), (-60.0, False, True)]):
+        st = book.record(trig(f"S{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = NOW - 60, ret, "test"
+        st.graduated_at = NOW - 600 if grad else None
+        if small:
+            st.decision = "small-buy climb"
+    text = "\n".join(book.scorecard(NOW))
+    assert "4 trades: average +43.0%, typical +5.0%, without the best one -26.0%" in text
+    assert "graduated after the buy: 75%" in text and "jackpots (3x or more): 1 (25.0 per 100)" in text
+    assert "small-buy climbs skipped: 1, they averaged -60%" in text and "Verdict: too early" in text
+    eng = boost_engine([10.0] * 20)
+    tg = TelegramCommander("TOKEN", "42", eng)
+    assert (await tg.handle("/scorecard")).startswith("BOOST scorecard")
+    await tg.close()
