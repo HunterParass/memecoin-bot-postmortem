@@ -364,6 +364,7 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
 
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
 ONE_WALLET_PCT = 40.0    # ...or one wallet did more than this share of the climb's buying
+ONE_BUY_LAUNCH_SOL = 20.0   # ...or it got most of the way in a single buy this big (often the launch itself)
 
 
 def climb_features(trades: list[list]) -> dict:
@@ -395,6 +396,8 @@ def climb_features(trades: list[list]) -> dict:
            "climb_bundle": max((len(v) for v in per_second.values()), default=0)}
     if below:
         out["climb_s"] = round(fr[i85][0][0] - fr[below[-1]][0][0], 1)
+        # the trade the climb starts from: a huge one is usually a launch bought straight to ~90% in one go
+        out["climb_start_sol"] = round(fr[below[-1]][0][3], 3)
     out["climb_type"] = coin_type(out)
     return out
 
@@ -403,6 +406,8 @@ def coin_type(f: dict) -> str:
     """The coin types the report groups BOOST buys by (Ideas #198)."""
     if "climb_avg_buy" not in f:
         return "unknown"
+    if f.get("climb_start_sol", 0.0) >= ONE_BUY_LAUNCH_SOL:
+        return "one-buy launch"
     if f["climb_avg_buy"] < SMALL_BUYS_SOL:
         return "small buys"
     if f.get("climb_top1_pct", 0.0) > ONE_WALLET_PCT:
@@ -1304,17 +1309,19 @@ class ShadowBook:
                lambda lo, hi: f"{lo:.0%}-{hi:.0%}" if hi < 2 else f"{lo:.0%}+")
         # Ideas #198: how the coin climbed from 75% to 85%. In the research, climbs made of small buys or mostly
         # one wallet's did worse in all three periods; this is the check on our own trades
-        typed = [t for t in rows if t.features.get("climb_type") in ("small buys", "one wallet", "the rest")]
+        typed = [t for t in rows if t.features.get("climb_type") in ("small buys", "one wallet", "one-buy launch",
+                                                                      "the rest")]
         if typed:
             cells = []
-            for name in ("small buys", "one wallet", "the rest"):
+            for name in ("small buys", "one wallet", "one-buy launch", "the rest"):
                 sel = [t for t in typed if t.features["climb_type"] == name]
                 if sel:
                     g = sum(t.graduated_at is not None for t in sel) / len(sel)
                     cells.append(f"{name} {m([t.ret_pct for t in sel]):+.0f}% ({len(sel)}, {g:.0%} graduated)")
             out.append("    by how it climbed to 85% (#198): " + ", ".join(cells)
                        + f" [small buys = average under {SMALL_BUYS_SOL:g} SOL, one wallet = over "
-                         f"{ONE_WALLET_PCT:.0f}% of the buying]")
+                         f"{ONE_WALLET_PCT:.0f}% of the buying, one-buy launch = a single {ONE_BUY_LAUNCH_SOL:g}+ SOL "
+                         f"buy took it most of the way]")
         return out
 
     def variant_lines(self, now: float, days: float = 14.0, min_triggers: int = 50) -> list[str]:

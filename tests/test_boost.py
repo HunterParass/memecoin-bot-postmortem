@@ -1840,6 +1840,12 @@ async def test_the_boost_watchdog_alerts_and_stops_buying_when_the_buyback_is_sw
     assert await eng.boost_watch_once() is True and eng._boost_can_buy(NOW)[0]
 
 
+def _gp():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    return GRAD_PRICE_SOL
+
+
 def _curve_trade(ts, wallet, buy, sol, frac):
     from memebot.strategy.boost import GRAD_PRICE_SOL
 
@@ -1863,6 +1869,9 @@ def test_climb_features_name_how_a_coin_reached_85_percent():
     crowd = start + [_curve_trade(NOW - 60 + i, f"W{i}", True, 1.0, 0.76 + i * 0.01) for i in range(10)]
     assert climb_features(crowd)["climb_type"] == "the rest"
     assert climb_features(start) == {}                                  # never at 85% in these trades
+    launch = [[NOW - 5, "DEV", True, 79.0, 79.0 / (0.25 * _gp())], _curve_trade(NOW - 5, "X", True, 0.44, 0.90)]
+    lf = climb_features(launch)
+    assert lf["climb_type"] == "one-buy launch" and lf["climb_start_sol"] == 79.0 and lf["climb_avg_buy"] == 0.44
     no_start = climb_features(crowd[1:])                               # the page starts above 75%
     assert not no_start["climb_seen"] and "climb_s" not in no_start
 

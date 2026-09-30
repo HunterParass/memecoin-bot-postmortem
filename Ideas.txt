@@ -1789,6 +1789,18 @@ and graduation price curves (`memebot migration-curve`).
     means a bankroll of ~1-5 SOL for 0.05 SOL trades, ~5-12 SOL for 0.25.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: USE WHEN SIZING REAL MONEY
 
+208. One-buy launches   [BUILT: RECORDING]
+    Found in a live smoke test on Sept 30: SIOS was created with a single 79 SOL
+    buy that took it from nothing to ~90% of the graduation price at once, and
+    our bot bought it 16 s later at 93%. For such a coin the "climb" is one
+    trade. The Jul-Sep history can't say much (its coins were picked up after a
+    call, after launch); the Sep 25-28 forward test had 2, both lost (-48% a
+    trade on average). The bot now records the size of the trade the climb
+    starts from (climb_start_sol) and reports coins that got most of the way in
+    one 20+ SOL buy as their own type ("one-buy launch") in "by how it climbed to
+    85%". If they keep losing, skip them like the small-buy climbs.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: READ AFTER 2-3 WEEKS
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    FINAL NUMBERS (Sept 30, all 2,373 climbs downloaded; POSTMORTEM "Final numbers"): 0.05 SOL a trade,
