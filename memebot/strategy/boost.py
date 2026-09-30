@@ -1133,10 +1133,10 @@ class ShadowBook:
         if kept:
             rets = [t.ret_pct for t in kept]
             avg, med = statistics.mean(rets), statistics.median(rets)
-            rest = statistics.mean(sorted(rets)[:-1]) if len(rets) > 1 else float("nan")
+            rest = f"{statistics.mean(sorted(rets)[:-1]):+.1f}%" if len(rets) > 1 else "n/a"
             grad = sum(t.graduated_at is not None for t in kept) / len(kept)
             jack = sum(r >= 200 for r in rets)
-            out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest:+.1f}%"
+            out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest}"
                        f"   [average +6.7% to +22.6% a trade]")
             out.append(f"  graduated after the buy: {grad:.0%}   [77-93%]")
             out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 1-3 per 100]")

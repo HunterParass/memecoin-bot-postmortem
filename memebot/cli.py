@@ -801,35 +801,38 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     from .strategy.boost import ShadowBook
 
+    def plain(text: str) -> None:   # the shadow lines hold [brackets] that rich would read as markup
+        console.print(text, markup=False, highlight=False)
+
     book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
     if book.trades:
         for line in book.scorecard(now):
-            console.print(line, highlight=False)
-        console.print(book.summary_line(now))
+            plain(line)
+        plain(book.summary_line(now))
         for hours in (72.0, 168.0):
             s = book.stats(now, hours)
             if s.closed:
-                console.print(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}% (typical "
+                plain(f"  last {hours / 24:.0f} days: {s.closed} closed, avg {s.avg_pct:+.1f}% (typical "
                               f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
         for line in book.breakdown(now):
-            console.print(line)
+            plain(line)
         pvs = book.paper_vs_shadow(store.closed_positions())
         if pvs:
-            console.print(pvs)
+            plain(pvs)
         al = book.alarm_line(store.closed_positions())
         if al:
-            console.print(al)
+            plain(al)
         tvc = book.ticks_vs_candles(now)
         if tvc:
-            console.print(tvc)
+            plain(tvc)
         for line in book.entry_rule_lines(now):
-            console.print(line)
+            plain(line)
         rec = book.recording_line(now)
         if rec:
-            console.print(rec)
+            plain(rec)
         slip = book.slippage_line(now)
         if slip:
-            console.print(slip)
+            plain(slip)
     from .analysis.grad_baseline import baseline_line
 
     try:
@@ -837,15 +840,15 @@ def cmd_report(args: argparse.Namespace) -> int:
     except Exception:  # an older journal without the migration_curves table
         base = None
     if base:
-        console.print(base)
+        plain(base)
         for line in book.decision_lines(now):
-            console.print(line)
+            plain(line)
         for line in book.variant_lines(now):
-            console.print(line)
+            plain(line)
         ok, why = book.gate(now)
-        console.print(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
+        plain(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
         ready, rwhy = book.readiness(now)
-        console.print(f"Ready for real money: {'YES' if ready else 'NO'} ({rwhy}; needs "
+        plain(f"Ready for real money: {'YES' if ready else 'NO'} ({rwhy}; needs "
                       f"{cfg.strategies.boost.live_min_shadow_trades}+ shadow trades over "
                       f"{cfg.strategies.boost.live_min_shadow_days:.0f}+ days averaging above "
                       f"{cfg.strategies.boost.live_min_shadow_avg_pct:+.0f}% by more than luck; "
