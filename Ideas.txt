@@ -1759,6 +1759,36 @@ and graduation price curves (`memebot migration-curve`).
     weekends better, H2 weekdays better).
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH farm_share IN feature-report
 
+206. Tune every setting of today's rule, out of sample   [TESTED: KEEP TODAY'S]
+    research/rule_sweep_study.py replays every coin under 1,080 combinations of
+    buy level (80/85/90%), look delay (5-30 s), price cap (93-99%), sale after
+    graduation (240/300/360 s), time limit for coins that don't graduate (30 /
+    60 / 120 min) and the small-buy skip (off / 0.3 SOL). One at a time, today's
+    choices are at or near the best in both long periods. The combination picked
+    on two periods did WORSE than today's settings on the held-out Jul-Aug and
+    Aug-Sep (+0.4% vs +1.6%, +0.4% vs +3.3% a coin): fine-tuning fits noise.
+    Only consistent nudge: a 30-min limit for coins that haven't graduated instead
+    of 2 h (+0.1 / +0.2 / +0.7 points a coin), neutral on our own shadow data
+    (the "30-min curve time stop" variant); too small to change.
+    Also tried: sizing by the climb's average buy (bet less on 0.3-0.6 SOL climbs,
+    the weakest group in every period): the 12x jackpot of Aug-Sep sits in that
+    group, so it helps two periods and hurts the third. Flat sizing stays.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE SETTINGS
+
+207. Trade size: where the fees stop mattering   [CHECKED]
+    Today's rule replayed at different trade sizes (fees and price impact from
+    the cost model; per trade Jul-Aug / Aug-Sep / Sep 25-28, default route):
+      0.01 SOL: +1.6 / +9.5 / +17.6% (fixed fees ~7% a round trip)
+      0.02 SOL: +5.2 / +13.1 / +21.1%     0.03 SOL: +6.4 / +14.3 / +22.3%
+      0.05 SOL: +7.3 / +15.2 / +23.2%     0.10-0.25 SOL: +7.8 / +15.6 / +23.6%
+      0.5 SOL: +7.1 / +14.9 / +22.8%      1 SOL: +5.6 / +13.3 / +21.1%
+    Jupiter's fee-free route (execution.router: build) adds ~1.1 points at every
+    size (after `memebot swap-check`). The sweet spot is 0.05-0.25 SOL a trade;
+    under 0.03 the network fees bite, over 0.5 our own price impact grows and
+    sandwich bots start to pay (#204, not in these numbers). At 2-5% a trade that
+    means a bankroll of ~1-5 SOL for 0.05 SOL trades, ~5-12 SOL for 0.25.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: USE WHEN SIZING REAL MONEY
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    FINAL NUMBERS (Sept 30, all 2,373 climbs downloaded; POSTMORTEM "Final numbers"): 0.05 SOL a trade,
