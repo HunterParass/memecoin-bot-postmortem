@@ -52,6 +52,36 @@ async def test_pool_price_from_reserves_and_unsupported_pools():
     assert got[mint].price_sol == pytest.approx(40 / 1_200_000)
 
 
+def pumpswap_pool_account(virtual_sol: float) -> dict:
+    """A PumpSwap Pool account as getMultipleAccounts returns it (jsonParsed falls back to base64)."""
+    import base64
+
+    from memebot.constants import PUMP_AMM_PROGRAM
+
+    raw = bytearray(301)
+    raw[245:261] = int(virtual_sol * 1e9).to_bytes(16, "little", signed=True)
+    return {"owner": PUMP_AMM_PROGRAM, "data": [base64.b64encode(bytes(raw)).decode(), "base64"]}
+
+
+async def test_pumpswap_virtual_sol_counts_in_the_price():
+    # the numbers of a real pool on Sept 30 2026: 6.517 SOL in the account, 17.585 virtual, trading at 0.0793
+    # of the graduation price
+    rpc = PoolRpc()
+    mint, pool = pk(), pk()
+    rpc.pools[pool] = (mint, 583_900_000.0, 6.517)
+    accounts = rpc.get_multiple_accounts_parsed
+
+    async def with_pool(addrs):
+        got = await accounts(addrs)
+        return [pumpswap_pool_account(17.585) if a == pool else g for a, g in zip(addrs, got)]
+
+    rpc.get_multiple_accounts_parsed = with_pool
+    got = (await PoolPriceWatcher(rpc).prices([(mint, pool)]))[mint]
+    assert got.virtual_quote_sol == pytest.approx(17.585)
+    assert got.price_sol == pytest.approx((6.517 + 17.585) / 583_900_000.0)       # not 6.517 / ...: 3.7x higher
+    assert got.quote_sol == pytest.approx(6.517 + 17.585)
+
+
 async def open_position(eng, clock, mint="GOOD"):
     await eng.add_candidate(make_candidate(mint))
     await eng.evaluate_once()

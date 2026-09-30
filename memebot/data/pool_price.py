@@ -6,6 +6,12 @@ by the pool (the pool's associated token accounts), so one `getMultipleAccounts`
 returns the current reserves of every held pool at once: price = SOL reserve / token
 reserve, liquidity = 2 x SOL reserve. It also shows a liquidity pull the moment it lands.
 
+PumpSwap pools of graduated pump.fun coins also carry `virtual_quote_reserves` (an i128 in
+lamports at byte 245 of the pool account; pump.fun's IDL): SOL that counts in the price but
+isn't in the SOL account. It is how pump.fun's BOOST works (17.585 SOL on every pool checked on
+Sept 30 2026), and ignoring it priced graduated coins 17% to 60%+ too low. The pool account is
+read in the same call, and its virtual SOL is added to the SOL reserve.
+
 Pools whose vaults aren't the pool's associated token accounts (Raydium, Meteora, ...)
 fail verification once and stay on the normal price feed.
 
@@ -21,7 +27,7 @@ import struct
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ..constants import PUMP_CURVE_K, PUMP_PROGRAM, SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM
+from ..constants import PUMP_AMM_PROGRAM, PUMP_CURVE_K, PUMP_PROGRAM, SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM
 from .solana_rpc import derive_ata, derive_pda
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -40,8 +46,28 @@ class PoolVaults:
 @dataclass
 class PoolPrice:
     price_sol: float
-    quote_sol: float     # SOL side of the pool
+    quote_sol: float     # SOL side of the pool, virtual SOL included (what the price is made of)
     base_tokens: float
+    virtual_quote_sol: float = 0.0   # the part of quote_sol that is virtual (pump.fun's BOOST)
+
+
+VIRTUAL_QUOTE_OFFSET = 245   # PumpSwap Pool: 8 discriminator, bump, index, 6 pubkeys, lp_supply, coin_creator, 2 flags
+
+
+def pool_virtual_quote_sol(acc: dict | None) -> float:
+    """The virtual SOL reserve of a PumpSwap pool account (from a getMultipleAccounts answer), or 0."""
+    if not acc or acc.get("owner") != PUMP_AMM_PROGRAM:
+        return 0.0
+    data = acc.get("data")
+    if not isinstance(data, list) or not data or not isinstance(data[0], str):
+        return 0.0
+    try:
+        raw = base64.b64decode(data[0])
+    except ValueError:
+        return 0.0
+    if len(raw) < VIRTUAL_QUOTE_OFFSET + 16:
+        return 0.0
+    return max(0.0, int.from_bytes(raw[VIRTUAL_QUOTE_OFFSET:VIRTUAL_QUOTE_OFFSET + 16], "little", signed=True) / 1e9)
 
 
 @dataclass
@@ -130,7 +156,7 @@ class PoolPriceWatcher:
         live = [(m, self.vaults[m]) for m, _ in items if self.vaults.get(m)]
         if not live:
             return {}
-        addrs = [a for _, v in live for a in (v.base_vault, v.quote_vault)]
+        addrs = [a for _, v in live for a in (v.base_vault, v.quote_vault, v.pool)]
         accounts = await self.rpc.get_multiple_accounts_parsed(addrs)
         by_addr = dict(zip(addrs, accounts))
         out: dict[str, PoolPrice] = {}
@@ -138,7 +164,8 @@ class PoolPriceWatcher:
             base, _, _ = _token_amount(by_addr.get(v.base_vault))
             quote, _, _ = _token_amount(by_addr.get(v.quote_vault))
             if base and base > 0 and quote is not None:
-                out[mint] = PoolPrice(quote / base, quote, base)
+                virtual = pool_virtual_quote_sol(by_addr.get(v.pool))
+                out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual)
         return out
 
     async def curve_prices(self, mints: list[str]) -> dict[str, CurvePrice]:
