@@ -2081,3 +2081,14 @@ async def test_boost_size_ignores_the_market_regime_unless_asked():
     eng2.regime.state.multiplier = 0.25
     assert await eng2.boost_once() == 1
     assert eng2.portfolio.open_positions()[0].entry_sol == pytest.approx(full * 0.25, rel=0.05)
+
+
+def test_the_report_says_whether_our_coins_got_the_boost_in_their_pool():
+    book = closed_book([])
+    for i, v in enumerate((17.585, 17.585, 0.0)):
+        st = book.record(trig(f"V{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason, st.graduated_at = NOW - 60, 5.0, "sold into BOOST", NOW - 400
+        st.features["pool_virtual_sol"] = v
+    text = "\n".join(book.breakdown(NOW))
+    assert "BOOST in the pool after graduation: 2 of 3 held coins had virtual SOL (avg 17.6 SOL)" in text
+    assert "coins without it had no BOOST" in text

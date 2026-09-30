@@ -1307,6 +1307,13 @@ class ShadowBook:
                lambda lo, hi: f"{lo:02d}-{hi:02d}")
         bucket("entry level", lambda t: t.frac, (0, 0.65, 0.70, 2.0),
                lambda lo, hi: f"{lo:.0%}-{hi:.0%}" if hi < 2 else f"{lo:.0%}+")
+        # Ideas #209: pump.fun's BOOST is virtual SOL in the graduated coin's pool; did our coins get it?
+        pools = [t.features["pool_virtual_sol"] for t in rows if "pool_virtual_sol" in t.features]
+        if pools:
+            got = [x for x in pools if x > 1.0]
+            out.append(f"    BOOST in the pool after graduation: {len(got)} of {len(pools)} held coins had virtual SOL"
+                       + (f" (avg {statistics.mean(got):.1f} SOL)" if got else "")
+                       + ("" if len(got) == len(pools) else "; coins without it had no BOOST to sell into"))
         # Ideas #198: how the coin climbed from 75% to 85%. In the research, climbs made of small buys or mostly
         # one wallet's did worse in all three periods; this is the check on our own trades
         typed = [t for t in rows if t.features.get("climb_type") in ("small buys", "one wallet", "one-buy launch",

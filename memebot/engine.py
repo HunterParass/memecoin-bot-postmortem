@@ -1435,6 +1435,8 @@ class Engine:
             pp = prices.get(p.mint)
             if pp is None:
                 continue
+            if p.strategy == "boost" and self.shadow is not None:
+                self._note_pool_boost(p.mint, pp.virtual_quote_sol)
             snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=pp.price_sol, price_usd=pp.price_sol * self.sol_price,
                                   liquidity_usd=2 * pp.quote_sol * self.sol_price, sol_price_usd=self.sol_price,
                                   pair_address=p.pair_address, dex_id="pumpswap",  # only PumpSwap-style pools verify
@@ -1443,6 +1445,13 @@ class Engine:
             jobs.append(self._manage_locked(p, snap, now))
         await asyncio.gather(*jobs)
         return len(jobs)
+
+    def _note_pool_boost(self, mint: str, virtual_sol: float) -> None:
+        """The BOOST is virtual SOL in each graduated coin's PumpSwap pool (Ideas #209): record it once per held
+        coin, so the report shows whether every coin we bought really got it."""
+        st = next((t for t in reversed(self.shadow.trades) if t.mint == mint), None)
+        if st is not None and "pool_virtual_sol" not in st.features:
+            self.shadow.add_features(st, {"pool_virtual_sol": round(virtual_sol, 3)})
 
     async def _curve_price_jobs(self, positions: list[Position], now: float) -> list:
         """Bonding-curve positions: price from the curve account on-chain; a completed curve means
