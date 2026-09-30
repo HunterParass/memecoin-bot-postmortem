@@ -1739,6 +1739,22 @@ and graduation price curves (`memebot migration-curve`).
     their paper twins (the paper-vs-shadow line).
     IMPORTANCE 3 NOW, 8 AT SIZE | RISK - | COST free | EFFORT M | MY CALL: DO BEFORE SCALING PAST 0.25 SOL A TRADE
 
+205. Climb buyers' track record   [TESTED: WEAK, SAME AS FARMER CROWDING]
+    Do the wallets that buy a coin's climb to 85% have a record? Walk-forward
+    over ~1,900 climbs and ~2,400 wallets seen on 2+ climbs, each coin scored by
+    what its climb buyers' EARLIER coins did (research/wallet_record_study.py).
+    Coins whose buyers had the best records did worse in all three periods (top
+    vs bottom third, without each period's best coin: -8 vs +31%, -21 vs +8%,
+    -50 vs -35%): the best records belong to the bots farming the buyback, and a
+    coin they crowd gets sold into the same buyback by all of them (#180). As a
+    rule picked on two periods and scored on the third, skipping the top third
+    adds only +0.7 / +3.5 / +1.1 points a coin, and on top of the small-buy skip
+    (#203) +1.1 / +2.0 / -1.1. Not worth a rule; the bot already records the
+    farmer crowd at every buy (crowd_known, farm_share).
+    Also checked: weekend vs weekday (618 buyable graduations): no pattern (H1
+    weekends better, H2 weekdays better).
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH farm_share IN feature-report
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    Sept 30: our bot's first week of paper data (7 days, 71 shadow trades) averaged +16.5% a trade
