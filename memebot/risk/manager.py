@@ -25,6 +25,9 @@ from ..portfolio.portfolio import Portfolio
 log = logging.getLogger(__name__)
 
 
+MANUAL_KILL_PREFIX = "engaged manually"
+
+
 def utc_day(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
 
@@ -139,9 +142,14 @@ class RiskManager:
             return f"loss-streak cooldown ({(s.cooldown_until - now) / 60:.0f} min left)"
         return ""
 
+    def manual_kill(self) -> bool:
+        """The kill switch was pulled by a person (Telegram /killswitch), not by the drawdown check."""
+        return self.state.kill_switch and (self.state.kill_reason or "").startswith(MANUAL_KILL_PREFIX)
+
     def can_trade(self, now: float) -> tuple[bool, str]:
         why = self.pause(now)
-        if not why or self.ignore_pauses:
+        # paper ignores the automatic pauses (risk.paper_ignores_pauses); a kill switch a person pulled always holds
+        if not why or (self.ignore_pauses and not self.manual_kill()):
             return True, ""
         return False, why
 

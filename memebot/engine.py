@@ -2035,7 +2035,11 @@ class Engine:
             lines.append(f"  {p.symbol} [{p.strategy}] {g:+.0f}% on {p.entry_sol:.3f} SOL")
         st = self.risk.state
         if st.kill_switch:
-            lines.append(f"KILL SWITCH ON: {st.kill_reason}. Trading stays off until `memebot reset-kill-switch`.")
+            if self.risk.ignore_pauses and not self.risk.manual_kill():
+                lines.append(f"Kill switch would be on for real money: {st.kill_reason}. Paper keeps trading "
+                             f"(risk.paper_ignores_pauses); `memebot reset-kill-switch` clears it.")
+            else:
+                lines.append(f"KILL SWITCH ON: {st.kill_reason}. Trading stays off until `memebot reset-kill-switch`.")
         if self.paused_strategies:
             lines.append("Paused strategies: " + ", ".join(sorted(self.paused_strategies)))
         if self.manual_pause:

@@ -328,3 +328,23 @@ async def test_engine_keeps_learning_while_halted():
     await eng.evaluate_once()
     assert not eng.portfolio.open_positions()
     assert eng.outcomes.has("GOOD")  # still recording training data
+
+
+async def test_a_kill_switch_pulled_on_telegram_stops_paper_too():
+    eng, market, clock = make_engine()
+    assert eng.risk.ignore_pauses                                     # paper trades through automatic pauses...
+    eng.risk.state.kill_switch, eng.risk.state.kill_reason = True, "drawdown 40.0% from peak 1.000 SOL"
+    assert eng.risk.can_trade(clock.now())[0]
+    tg = TelegramCommander("TOKEN", "42", eng)
+    assert "Real money would be stopped" in await tg.handle("/status")
+    assert "Kill switch would be on for real money" in eng.daily_report("2026-01-01")
+    assert "Kill switch ON" in await tg.handle("/killswitch")         # ...but not through one you pull
+    ok, why = eng.risk.can_trade(clock.now())
+    assert not ok and "engaged manually via Telegram" in why
+    assert "KILL SWITCH ON" in eng.daily_report("2026-01-01")
+    await eng.add_candidate(make_candidate("GOOD", symbol="GOOD"))
+    await eng.evaluate_once()
+    clock.advance(25)
+    await eng.evaluate_once()
+    assert not eng.portfolio.open_positions()
+    await tg.close()

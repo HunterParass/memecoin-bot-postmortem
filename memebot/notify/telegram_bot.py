@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING
 import httpx
 
 from ..backtest.report import build_report, trades_from_positions
+from ..risk.manager import MANUAL_KILL_PREFIX
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..engine import Engine
@@ -115,6 +116,8 @@ class TelegramCommander:
             ok, why = e.risk.can_trade(e.clock.now())
             if not ok:
                 lines.append(f"New entries blocked: {why}")
+            elif pause := e.risk.pause(e.clock.now()):
+                lines.append(f"Real money would be stopped ({pause}); paper keeps trading")
             for name in e.paused_strategies:
                 lines.append(f"Strategy paused: {name}")
             return "\n".join(lines)
@@ -146,7 +149,7 @@ class TelegramCommander:
             return await e.sell_all("manual sell-all (Telegram)")
         if cmd == "/killswitch":
             e.risk.state.kill_switch = True
-            e.risk.state.kill_reason = "engaged manually via Telegram"
+            e.risk.state.kill_reason = f"{MANUAL_KILL_PREFIX} via Telegram"
             e.persist_state()
             return "Kill switch ON. No new trades until you run `memebot reset-kill-switch`."
         if cmd == "/vault":
