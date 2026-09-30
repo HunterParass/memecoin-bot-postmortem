@@ -62,6 +62,7 @@ async def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--mayhem")
     ap.add_argument("--rate", type=float, default=0.45)
+    ap.add_argument("--reverse", action="store_true", help="work from the end of the list (a second worker)")
     ap.add_argument("--pages", type=int, default=8,
                     help="pages per coin (1: only the last 100 trades before graduation, enough to time a fast "
                          "push; a coin above 85% for all of them is a slow graduator)")
@@ -103,6 +104,8 @@ async def main() -> None:
             # pages hold only the crash after the peak)
             todo.insert(0, (f.stem, g if g is not None else touch + 60, g is not None))
     print(f"{len(todo)} coins touched 85% on the curve", flush=True)
+    if args.reverse:
+        todo.reverse()
     api = PumpSwapApi(rate_per_s=args.rate)
     n = 0
     try:
