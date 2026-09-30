@@ -807,6 +807,7 @@ class ShadowBook:
                         # readiness gate prefers it to the candle result
                         t.tick_ret_pct = t.tick_reason = None
                         t.path_tries = 0
+                        t.touch = {}   # the entry rules' reference is re-scored below
                     t.graduated_at = g
                     t.fill_model = FILL_MODEL
                     if r["ret"] is None:
