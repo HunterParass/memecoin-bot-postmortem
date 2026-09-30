@@ -90,9 +90,17 @@ D. UPDATING TO THE NEWEST VERSION
 
   (Or double-click scripts\windows\update-memebot.bat, or send /update yes on Telegram.)
 
-  THIS WEEKEND, once after updating:  memebot status
-  If it says the kill switch is on (your old paper journal tripped it on a paper gain that was
-  never sold - fixed now), clear it with:   memebot reset-kill-switch
+  THIS WEEKEND ("the big test"), once after updating:
+    1. memebot status
+       If it says the kill switch is on: in paper it no longer stops trading (it only tells you
+       real money would have stopped). To clear the message anyway:  memebot reset-kill-switch
+    2. memebot supervise --paper        (leave it running; the PC must not sleep)
+    3. Write down the date. Afterwards read only the new rules' trades with:
+         memebot report --since <that date, e.g. 2026-10-03>
+       and start with the "BOOST scorecard" at the top. From school: /scorecard on Telegram.
+    What to expect: most trades lose a little, a few coins make the week. A weekend is ~20-40
+    trades: enough to see that it runs and the numbers look like the history, not enough to
+    prove anything (research/LIVE_READINESS.md, "How long until we know").
 
 
 -----------------------------------------------------------------------
