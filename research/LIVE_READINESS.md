@@ -24,7 +24,7 @@ current rules.
    (candles flatter the crashes), and the average must beat 0 by more than one standard error, so a
    couple of lucky coins can't open it. `memebot report` prints the verdict on its "Ready for real money"
    line.
-4. **A small bankroll pays more in fees.** The research assumed 0.07 SOL trades. Fixed network costs
+5. **A small bankroll pays more in fees.** The research assumed 0.07 SOL trades. Fixed network costs
    weigh more on smaller ones:
 
    | trade size | curve buy | pool sell | fixed | round trip |
@@ -36,7 +36,7 @@ current rules.
 
    On 0.8 SOL, 2–3% of equity is 0.016–0.024 SOL a trade: ~2.5 points a trade worse than the research.
    The results above include costs at 0.07 SOL.
-5. **The live path has never sent a transaction.** Buying through PumpPortal, selling through Jupiter,
+6. **The live path has never sent a transaction.** Buying through PumpPortal, selling through Jupiter,
    the pre-send simulation and the priority fees are all tested offline only. The cheaper route (#86,
    `execution.router: build`) has been simulated on live coins with `memebot swap-check`: on Sept 29,
    buys and sells on the curve and on PumpSwap would all have landed.
