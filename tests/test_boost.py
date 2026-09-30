@@ -1158,10 +1158,12 @@ async def test_shadow_trades_scored_under_older_replay_rules_are_rescored():
     book = ShadowBook(cfg, Store(":memory:"), api, CostModel(Config().execution))
     st = book.record(t, traded=False)
     st.exit_ts, st.ret_pct, st.reason, st.variants = NOW + 60, -36.8, "stop", {"stop -40%": {"ret": -46.0, "reason": "stop"}}
+    st.tick_ret_pct, st.tick_reason, st.path_tries = -40.0, "stop", 3     # replayed under the old rules
     assert st.fill_model == 0
     assert await book.resolve_once(NOW + 3000) == 0          # not a new close...
     assert st.fill_model == FILL_MODEL and st.ret_pct < -45   # ...but re-scored: the dip went to -50%, not -30%
     assert st.variants["stop -40%"]["ret"] < -46
+    assert st.tick_ret_pct is None and st.path_tries == 0     # and queued for a second-by-second replay again
 
 
 def test_dotenv_ignores_empty_template_lines_and_the_last_value_wins(tmp_path, monkeypatch):

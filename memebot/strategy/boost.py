@@ -803,6 +803,10 @@ class ShadowBook:
                 if r is not None:
                     if was_done:
                         t.variants = {}  # scored under older rules: settle them again too
+                        # and replay it second by second again: the old replay used the old entry, and the
+                        # readiness gate prefers it to the candle result
+                        t.tick_ret_pct = t.tick_reason = None
+                        t.path_tries = 0
                     t.graduated_at = g
                     t.fill_model = FILL_MODEL
                     if r["ret"] is None:
