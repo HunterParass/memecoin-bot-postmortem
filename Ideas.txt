@@ -1801,6 +1801,24 @@ and graduation price curves (`memebot migration-curve`).
     85%". If they keep losing, skip them like the small-buy climbs.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: READ AFTER 2-3 WEEKS
 
+209. The BOOST is virtual SOL in the pool; our pool price missed it   [FIXED]
+    A live paper smoke test on Sept 30 recorded PRIME's sale at -6% while its
+    trades showed +14% from the buy. PumpSwap pools of graduated pump.fun coins
+    carry virtual_quote_reserves (byte 245 of the pool account): 17.585 SOL on
+    every pool checked, still there 35+ minutes after graduation. That is the
+    BOOST: SOL that counts in the price without being in the pool's SOL account.
+    Our on-chain reader priced graduated coins from the SOL account alone: 17% to
+    73% too low on three live pools. Fixed: the pool account is read in the same
+    call and its virtual SOL added; the reader now matches the last trade within
+    0.2%. BOOST exits have no stop, so no position was sold early because of it,
+    but every paper sale after graduation was recorded too low (paper results
+    were understated), and any price rule on a graduated coin saw phantom drops.
+    Research numbers use pump.fun's own trade prices and are unaffected.
+    Open question: what the "5-minute buyback" still is if the 17.6 SOL is
+    permanent virtual liquidity; the 300 s sale was chosen on real prices either
+    way (#177, #206).
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: FIXED
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    FINAL NUMBERS (Sept 30, all 2,373 climbs downloaded; POSTMORTEM "Final numbers"): 0.05 SOL a trade,
