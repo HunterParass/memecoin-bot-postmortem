@@ -34,7 +34,7 @@ from realtime_entry_study import GP, coins_touching_85, net  # noqa: E402
 TS, WALLET, BUY, SOL, TOK, PRICE = range(6)
 BOOST_SOL = 17.585
 DELAY = 2.0
-FIXED = (150, 180, 210, 240, 270, 285, 300, 315, 330, 360, 400)
+FIXED = (150, 180, 210, 240, 270, 285, 300, 315, 330, 350)
 BUYBACK_SHARES = (0.5, 0.75, 0.9, 1.0)
 
 
@@ -127,7 +127,7 @@ def main() -> None:
                 if px is not None:
                     res[f"buyback {share:.0%} done"] = net(fill, px, True)
             res["buyback end, then 30 s"] = net(fill, price_near(pt, pp, bb[-1][0] + 30 + DELAY), True)
-        after = [p for t, p in zip(pt, pp) if g <= t <= g + 420]
+        after = [p for t, p in zip(pt, pp) if g <= t <= g + 360]
         if after:
             res["hindsight best price"] = net(fill, max(after), True)
         rows.append((period, res))

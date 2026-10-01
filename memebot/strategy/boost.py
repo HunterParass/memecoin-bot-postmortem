@@ -1180,6 +1180,48 @@ class ShadowBook:
             out.append(line)
         return out
 
+    def exit_timing_line(self, now: float, days: float = 14.0, times=(240, 270, 285, 315, 330, 360)) -> str | None:
+        """Ideas #210: selling earlier or later than `exit_after_s` after graduation, on our own coins' stored price
+        paths (one price a second, kept to 2 minutes past the sale). pump.fun's buyback (~17.6 SOL in ~30 buys)
+        runs for the first ~5.5 minutes and BOOST farmers sell around 300 s; 1-minute candles couldn't time this.
+        Points a trade against today's sale, with two standard errors."""
+        if self.store is None:
+            return None
+        diffs: dict[int, list[float]] = {t: [] for t in times}
+        for t in self.trades:
+            if (not t.closed or t.graduated_at is None or t.reason != "sold into BOOST"
+                    or now - t.ts > days * 86400):
+                continue
+            data = self.store.path_get(t.mint)
+            if not data or not data.get("path"):
+                continue
+            t0 = data.get("t0", t.ts)
+            secs = [x[0] for x in data["path"]]
+            px = [x[1] for x in data["path"]]
+
+            def at(x: float) -> float | None:
+                i = bisect.bisect_right(secs, x - t0) - 1
+                return px[i] if i >= 0 and secs[-1] >= x - t0 - 1 else None
+
+            base = at(t.graduated_at + self.exit_after_s + TICK_DELAY_S)
+            if not base:
+                continue
+            gross = 1 + (t.ret_pct or 0.0) / 100 + (self.costs.fixed_pct / 100 if self.costs else 0.0)
+            for s in times:
+                p = at(t.graduated_at + s + TICK_DELAY_S)
+                if p:
+                    diffs[s].append((p / base - 1) * gross * 100)
+        n = max((len(v) for v in diffs.values()), default=0)
+        if n < 5:
+            return None
+        cells = []
+        for s, v in diffs.items():
+            if len(v) > 1:
+                se = statistics.stdev(v) / len(v) ** 0.5
+                cells.append(f"{s} s {statistics.mean(v):+.1f} (±{2 * se:.1f})")
+        return (f"  selling at other times after graduation, on {n} of our own coins' price paths, points a trade vs "
+                f"{self.exit_after_s:.0f} s: " + ", ".join(cells))
+
     def ticks_vs_candles(self, now: float, days: float = 14.0) -> str | None:
         """How far the 1-minute candle replay (which the switch uses) is from the second-level one."""
         pairs = [(t.tick_ret_pct, t.ret_pct) for t in self.trades
@@ -1457,7 +1499,7 @@ class ShadowBook:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
         lines.extend(self.entry_rule_lines(now))
-        for extra in (self.ticks_vs_candles(now), self.slippage_line(now),
+        for extra in (self.exit_timing_line(now), self.ticks_vs_candles(now), self.slippage_line(now),
                       self.alarm_line(self.store.closed_positions()) if self.store is not None else None):
             if extra:
                 lines.append(extra)

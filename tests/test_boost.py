@@ -2092,3 +2092,20 @@ def test_the_report_says_whether_our_coins_got_the_boost_in_their_pool():
     text = "\n".join(book.breakdown(NOW))
     assert "BOOST in the pool after graduation: 2 of 3 held coins had virtual SOL (avg 17.6 SOL)" in text
     assert "coins without it had no BOOST" in text
+
+
+def test_exit_timing_compares_other_sale_times_on_stored_paths():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"), exit_after_s=300.0)
+    for i in range(6):
+        st = book.record(trig(f"X{i}", ts=NOW), traded=True)
+        st.graduated_at, st.exit_ts, st.ret_pct, st.reason = NOW + 100, NOW + 400, 10.0, "sold into BOOST"
+        # the price climbs with the buyback to +300 s after graduation, then drops 10% as the farmers sell
+        path = [[s, gp * (1.0 + 0.002 * max(0, s - 100))] for s in range(0, 406)]   # sale at +302 s = second 402
+        path += [[s, gp * 1.61 * 0.9] for s in range(406, 520)]
+        book.store.path_put(st.mint, NOW, {"t0": NOW, "path": path})
+    line = book.exit_timing_line(NOW + 1000)
+    assert line and "on 6 of our own coins" in line
+    assert "360 s -" in line and "240 s -" in line         # both earlier (lower) and later (after the drop) lose

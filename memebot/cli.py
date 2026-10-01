@@ -827,6 +827,9 @@ def cmd_report(args: argparse.Namespace) -> int:
             plain(tvc)
         for line in book.entry_rule_lines(now):
             plain(line)
+        etl = book.exit_timing_line(now)
+        if etl:
+            plain(etl)
         rec = book.recording_line(now)
         if rec:
             plain(rec)

@@ -1819,6 +1819,21 @@ and graduation price curves (`memebot migration-curve`).
     way (#177, #206).
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: FIXED
 
+210. When to sell inside the buyback   [BUILT: MEASURING ON OUR OWN COINS]
+    On live coins (Sept 30): after graduation one wallet (a different one per coin)
+    buys 17.58 SOL of the coin in ~28-29 chunks from ~+1 s to ~+330 s; the price
+    climbs with it (PEPEINU 1.03x at graduation to 1.53x at +300 s), dips as
+    BOOST farmers sell at ~300 s, and goes flat once the buyback ends. The 300 s
+    sale was chosen on 1-minute candles, which can't resolve this. A history study
+    at one-second resolution (research/post_grad_download.py, exit_timing_study.py)
+    needs ~15 pages of trades per busy coin (~6,000 requests for the rule's 385
+    graduated coins); pump.fun's 1-second candles only exist for recent coins. So
+    the bot measures it instead: the shadow book's stored price paths run to two
+    minutes past the sale, and `memebot report` / the weekly email show "selling
+    at other times after graduation" (240-360 s vs 300 s, points a trade, with
+    noise). If one time keeps winning for 2-3 weeks, change exit_after_s.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: READ AFTER 2-3 WEEKS
+
 ================================================================================
  MY TOP LIST (updated Sept 30)
    FINAL NUMBERS (Sept 30, all 2,373 climbs downloaded; POSTMORTEM "Final numbers"): 0.05 SOL a trade,

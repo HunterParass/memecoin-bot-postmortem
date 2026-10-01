@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from memebot.data.pumpfun import PumpSwapApi  # noqa: E402
 from memebot.utils.http import ApiError  # noqa: E402
 
-AFTER_S = 420.0
+AFTER_S = 360.0
 PAGES = 25   # busy coins trade 1,000+ times in these minutes; pages run backwards from the end
 
 
@@ -42,7 +42,7 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     for a in ("--forward", "--climbs", "--calls", "--grad", "--sol-prices", "--mayhem", "--out"):
         ap.add_argument(a)
-    ap.add_argument("--rate", type=float, default=0.45)
+    ap.add_argument("--rate", type=float, default=1.0)
     ap.add_argument("--reverse", action="store_true")
     args = ap.parse_args()
     from coin_types_study import collect
