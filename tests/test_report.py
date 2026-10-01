@@ -52,3 +52,13 @@ def test_report_since_shows_only_trades_opened_from_that_date(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "since 2026-10-03 (UTC)" in out and "Trades: 2" in out and "Win rate: 100.0%" in out
     assert main(["--config", str(cfg), "report", "--since", "last week"]) == 2
+
+
+def test_the_report_shadow_book_measures_from_the_bots_own_sale_time():
+    from memebot.cli import boost_book
+    from memebot.config import Config
+    from memebot.portfolio.store import Store
+
+    cfg = Config()
+    book = boost_book(cfg, Store(":memory:"))
+    assert book.exit_after_s == cfg.exits_for("boost").boost_sell_after_s == 300.0   # not the class default (180)

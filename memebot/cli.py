@@ -284,14 +284,13 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     if cfg.strategies.boost.enabled:
         from .data.pumpfun import PumpFunApi, PumpSwapApi
         from .risk.costs import CostModel
-        from .strategy.boost import BoostScanner, ShadowBook
+        from .strategy.boost import BoostScanner
 
         scan_api = PumpFunApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # own rate limit: never waits on lookups
         scan_api.max_retries = 0  # a missed scan is replaced by the next one seconds later
         swap_api = PumpSwapApi(timeout_s=cfg.api.timeout_s)
         record_api = PumpSwapApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # tapes and price paths only
         clients += [scan_api, swap_api, record_api]
-        boost_exits = cfg.exits_for("boost")
         holder_rpc = None
         if cfg.strategies.boost.record_trigger_context and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             # its own client: a rate-limited holder lookup must not pause the RPC that prices open positions
@@ -305,11 +304,8 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
                           "lookup. Set HELIUS_API_KEY in .env (free at helius.dev) to record them.[/]")
         engine.boost_api = scan_api
         engine.pumpswap = swap_api
-        engine.shadow = ShadowBook(cfg.strategies.boost, store, swap_api, CostModel(cfg.execution),
-                                   stop_pct=boost_exits.stop_loss_pct, exit_after_s=boost_exits.boost_sell_after_s,
-                                   curve_time_stop_s=(boost_exits.time_stop_minutes * 60
-                                                      if boost_exits.time_stop_minutes < 1e6 else None),
-                                   rpc=holder_rpc, record_api=record_api)
+        engine.shadow = boost_book(cfg, store, api=swap_api, costs=CostModel(cfg.execution), rpc=holder_rpc,
+                                   record_api=record_api)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
         bc = cfg.strategies.boost
         if (bc.insider_alarm or bc.insider_alarm_watch) and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
@@ -397,6 +393,15 @@ def warn_stale_settings(path: str) -> list[str]:
         console.print(f"[yellow]Heads up:[/] {m} Delete that line to use the new default, or keep it on purpose.")
         logging.getLogger("memebot").warning("stale setting: %s", m)
     return msgs
+
+
+def boost_book(cfg, store, **kw):
+    """The BOOST shadow book with the bot's own exits (the report's exit-timing line measures from its sale time)."""
+    from .strategy.boost import ShadowBook
+
+    ex = cfg.exits_for("boost")
+    return ShadowBook(cfg.strategies.boost, store, stop_pct=ex.stop_loss_pct, exit_after_s=ex.boost_sell_after_s,
+                      curve_time_stop_s=ex.time_stop_minutes * 60 if ex.time_stop_minutes < 1e6 else None, **kw)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -822,12 +827,11 @@ def cmd_report(args: argparse.Namespace) -> int:
     opens = store.open_positions()
     if opens:
         console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))
-    from .strategy.boost import ShadowBook
 
     def plain(text: str) -> None:   # the shadow lines hold [brackets] that rich would read as markup
         console.print(text, markup=False, highlight=False)
 
-    book, now = ShadowBook(cfg.strategies.boost, store), _time.time()
+    book, now = boost_book(cfg, store), _time.time()
     if book.trades:
         for line in book.scorecard(now):
             plain(line)
