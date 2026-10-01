@@ -1859,8 +1859,27 @@ and graduation price curves (`memebot migration-curve`).
     Connect makes it reconnect after waking.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
 
+212. Read the graduation share first; a verdict that doesn't cry wolf   [BUILT]
+    research/failfast_study.py on today's rule's 441 historical trades: the rule
+    needs ~80% of its buys to graduate to break even (graduates +21%, the rest
+    -85%; 74-86% in the resampling). Called coins (H1/H2) graduated 84-90%; every
+    new coin (F, what our bot sees) 74% on 31 trades, so the live market may sit
+    below break-even, with jackpots deciding. The old scorecard verdict ("average
+    above 0 and 75%+ graduating") flagged ~80% of healthy runs at 75% graduation.
+    Now it says "something looks broken" only when the middle-80% average or the
+    graduation share falls below what <1 in 10 healthy runs show at that trade
+    count (catches a 15-point fill gap 61% / a lost BOOST pop 65% / 60% graduating
+    95% at 100 trades), and otherwise reads graduation against the ~80% break-even.
+    Next: our own paper weeks give the live graduation share within +-4 points at
+    100 trades. If it stays near 74%, the rule needs a graduation filter that
+    works on every new coin, not just called ones.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH IT FIRST
+
 ================================================================================
  MY TOP LIST (updated Oct 1)
+   Oct 1, night: the number to watch is the graduation share (#212): ~80% of buys must graduate to break
+   even; called coins did 84-90%, every new coin 74% (31 trades). The scorecard verdict is recalibrated
+   (it used to flag most healthy runs) and now reads graduation against break-even.
    Oct 1, evening: Ideas review for a part-time laptop. Built laptop mode (#211): no idle sleep while
    the bot runs; trades open through a sleep are marked and left out of the reports. Everything else
    still open waits on data (#58, #64, #80, #188, #193, #210: 2-3 weeks of paper), on the home PC

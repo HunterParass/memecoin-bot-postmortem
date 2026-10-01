@@ -2109,3 +2109,26 @@ def test_exit_timing_compares_other_sale_times_on_stored_paths():
     line = book.exit_timing_line(NOW + 1000)
     assert line and "on 6 of our own coins" in line
     assert "360 s -" in line and "240 s -" in line         # both earlier (lower) and later (after the drop) lose
+
+
+def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break_even():
+    from memebot.strategy.boost import failfast_cuts, middle_mean
+
+    assert failfast_cuts(49) is None and failfast_cuts(50) == (-37.4, 0.64)
+    assert failfast_cuts(1000) == (-26.0, 0.72) and -33.8 < failfast_cuts(90)[0] < -32.6
+    assert middle_mean([1000.0] + [0.0] * 8 + [-1000.0]) == 0.0
+
+    def verdict(n_grad, n_lost, grad_ret=5.0):
+        book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+        for i in range(n_grad + n_lost):
+            st = book.record(trig(f"V{i}", ts=NOW - 3600), traded=True)
+            st.exit_ts, st.reason = NOW - 60, "test"
+            st.ret_pct, st.graduated_at = (grad_ret, NOW - 600) if i < n_grad else (-90.0, None)
+        return book.scorecard(NOW)[-1]
+
+    assert "too early" in verdict(40, 5)
+    assert "nothing looks broken, and 92% graduating is above" in verdict(110, 10)
+    assert "too close to call" in verdict(48, 12)                      # 80%
+    assert "below the ~80%" in verdict(140, 60, grad_ret=40.0)         # 70%, not broken, but losing
+    v = verdict(30, 30)                                                 # 50% graduate
+    assert "something looks broken: only 50% graduated (under 65%)" in v

@@ -119,10 +119,40 @@ a year. So:
 
 - Two weeks of paper can rule out a clearly losing rule, not prove a winning one. A GO at 200 trades is a
   1-in-9 chance of luck if the true edge is zero.
-- The numbers that settle fastest are the ones to watch first: graduation share after the look, the
+- The numbers that settle fastest are the ones to watch first (see the next section): graduation share after the look, the
   typical (median) trade, the jackpot rate per 100 trades, and first sight vs look again on our own coins
   (`memebot report`).
 - If the gate says GO early, the only sensible real-money size is one you are fine losing entirely.
+
+## Read the graduation share first (Oct 1, Ideas #212)
+
+`research/failfast_study.py` resamples today's rule's 441 historical trades. Two findings:
+
+**The rule needs about 80% of its buys to graduate to break even.** A graduated trade averages about +21%
+(sold into the BOOST), and one that never graduates about −85%. So the average is roughly
+g × 21% + (1 − g) × (−85%), which is zero near g = 80% (84% on H1, 78% on H2; 74–86% in the resampling).
+The long history periods are **called coins**, picked by a call channel, and 84–90% of their buys graduated.
+On **every new coin** (the forward test F, Sept 25–28, which is what our bot sees) it was 74% on 31 trades.
+That is below break-even, and F's average was positive only because of one big coin (−17% a trade without
+it). With 75% graduating and called-coin-sized winners, the rule averages −5% a trade. The graduation
+share settles far faster than the average: ±4 points at 100 trades, ±3 at 200.
+
+**A broken run shows in the middle trades and the graduation share, not the average.** At a 5% false alarm
+each, the scorecard's verdict now flags "something looks broken" when the average without the best and worst
+10% of trades, or the graduation share, falls below what fewer than 1 in 10 healthy runs show at that trade
+count. Healthy here means every new coin's 75% graduating:
+
+| Trades | Middle 80% below | Graduated below | Catches: fills 15 pts worse / no BOOST pop / 60% graduating |
+|---|---|---|---|
+| 50 | −37% | 64% | 41% / 42% / 72% |
+| 100 | −33% | 68% | 61% / 65% / 95% |
+| 200 | −29% | 70% | 85% / 90% / 100% |
+| 500 | −26% | 72% | 100% / 100% / 100% |
+
+The average alone catches less at every count. The old verdict ("average above 0 and 75%+ graduating")
+said "different from the history" in about 80% of healthy runs at 75% graduation, so it is gone. When nothing
+looks broken, the verdict reads the graduation share against the ~80% break-even: above, below, or too close
+to call (±1.64 standard errors).
 
 ## What to expect even if it passes
 

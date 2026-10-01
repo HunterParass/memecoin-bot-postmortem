@@ -41,6 +41,30 @@ HOLD_S = 6 * 3600.0
 # fills averaged -50%; filling at the stop said -37%, halfway to the low -52% (research/POSTMORTEM.md).
 STOP_FILL = 0.5
 FILL_MODEL = 5   # bumped when the replay changes; closed shadow trades from the last 14 days are re-scored
+# The scorecard's early warning (Ideas #212, research/failfast_study.py): 441 historical trades of today's rule,
+# resampled with the graduation share set to every new coin's ~75%. At each trade count, the middle-80% average
+# (best and worst 10% dropped) and the graduation share fall below these cuts in fewer than 1 in 10 healthy runs.
+FAILFAST_CUTS = ((50, -37.4, 0.64), (75, -33.8, 0.67), (100, -32.6, 0.68), (150, -30.5, 0.69), (200, -29.1, 0.70),
+                 (300, -27.6, 0.71), (500, -26.0, 0.72))
+BREAK_EVEN_GRAD = 0.80   # share of buys that must graduate for the rule to break even (history: 74-86%)
+
+
+def failfast_cuts(n: int) -> tuple[float, float] | None:
+    """(middle-80% average cut, graduation share cut) for n trades, or None under the first row's count."""
+    if n < FAILFAST_CUTS[0][0]:
+        return None
+    for (n0, t0, g0), (n1, t1, g1) in zip(FAILFAST_CUTS, FAILFAST_CUTS[1:]):
+        if n <= n1:
+            f = (n - n0) / (n1 - n0)
+            return t0 + f * (t1 - t0), g0 + f * (g1 - g0)
+    return FAILFAST_CUTS[-1][1], FAILFAST_CUTS[-1][2]
+
+
+def middle_mean(xs: list[float]) -> float:
+    """Average without the best and worst 10% (at least one each): the lottery tail swings the plain average."""
+    s = sorted(xs)
+    k = max(1, len(s) // 10) if len(s) > 2 else 0
+    return statistics.mean(s[k:len(s) - k])
                  # (5: the look again before buying, buy_check_s, scored on candle closes since Sept 29)
 # A buy level above the trigger is entered at first sight: mid-minute in the candle that first reaches it,
 # TOUCH_FILL above the level (the bot's first-sight fills on coins that graduated: median 87.8% for an 85%
@@ -1129,38 +1153,53 @@ class ShadowBook:
         kept = [t for t in rows if not small(t)]
         skipped = [t for t in rows if small(t)]
         out = [f"BOOST scorecard, last {days:.0f} days (shadow trades under today's rules; [what the history says]):"]
-        checks: list[tuple[str, bool]] = []
+        grad = mid = 0.0
         if kept:
             rets = [t.ret_pct for t in kept]
-            avg, med = statistics.mean(rets), statistics.median(rets)
+            avg, med, mid = statistics.mean(rets), statistics.median(rets), middle_mean(rets)
             rest = f"{statistics.mean(sorted(rets)[:-1]):+.1f}%" if len(rets) > 1 else "n/a"
             grad = sum(t.graduated_at is not None for t in kept) / len(kept)
+            se = (grad * (1 - grad) / len(kept)) ** 0.5
             jack = sum(r >= 200 for r in rets)
-            out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest}"
-                       f"   [average +6.7% to +22.6% a trade]")
-            out.append(f"  graduated after the buy: {grad:.0%}   [77-93%]")
+            out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest}, "
+                       f"middle 80% {mid:+.1f}%   [average +6.7% to +22.6% a trade]")
+            out.append(f"  graduated after the buy: {grad:.0%} (+-{se:.0%})   [about {BREAK_EVEN_GRAD:.0%} needed to break "
+                       f"even; every new coin Sept 25-28: 74%; called coins: 84-90%]")
             out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 1-3 per 100]")
-            checks += [("average above 0", avg > 0), ("graduation 75%+", grad >= 0.75)]
         if skipped:
             xs = statistics.mean(t.ret_pct for t in skipped)
             out.append(f"  small-buy climbs skipped: {len(skipped)}, they averaged {xs:+.0f}% in the shadow book   "
                        f"[-18% to -59%]")
-            if kept:
-                checks.append(("the skipped coins did worse", xs < statistics.mean(t.ret_pct for t in kept)))
         n, per_rule = self.entry_rule_stats(now, days)
         if n >= 5:
             coin = {r: sum(x for x in v if x is not None) / len(v) for r, v in per_rule.items()}
             out.append(f"  on {n} of our own coins: first sight {coin['first sight']:+.1f}% vs look again "
                        f"{coin['look again at +15 s']:+.1f}% a coin   [look again wins every period]")
-            checks.append(("look again beats first sight", coin["look again at +15 s"] > coin["first sight"]))
-        if len(kept) < 50:
+        cuts = failfast_cuts(len(kept))
+        if cuts is None:
             out.append(f"  Verdict: too early. {len(kept)} trades; one trade swings about +-117%, so it takes a few "
-                       f"hundred before these numbers mean much (research/LIVE_READINESS.md).")
+                       f"hundred before the average means much. The graduation share settles first: about "
+                       f"{BREAK_EVEN_GRAD:.0%} is needed to break even (research/LIVE_READINESS.md).")
+            return out
+        cut_mid, cut_grad = cuts
+        bad = ([f"only {grad:.0%} graduated (under {cut_grad:.0%})"] if grad < cut_grad else []) + \
+              ([f"the middle 80% of trades averaged {mid:+.0f}% (under {cut_mid:+.0f}%)"] if mid < cut_mid else [])
+        if bad:
+            out.append(f"  Verdict: something looks broken: {'; '.join(bad)}. Fewer than 1 in 10 healthy runs of "
+                       f"{len(kept)} trades look this bad. Check the paper-vs-shadow line and whether pump.fun "
+                       f"changed the BOOST.")
+            return out
+        se = (grad * (1 - grad) / len(kept)) ** 0.5
+        if grad - 1.64 * se > BREAK_EVEN_GRAD:
+            money = (f"and {grad:.0%} graduating is above the ~{BREAK_EVEN_GRAD:.0%} it needs: likely profitable if "
+                     f"the winners are as big as in the history")
+        elif grad + 1.64 * se < BREAK_EVEN_GRAD:
+            money = (f"but {grad:.0%} graduating is below the ~{BREAK_EVEN_GRAD:.0%} it needs: likely losing unless "
+                     f"jackpots carry it")
         else:
-            bad = [name for name, ok in checks if not ok]
-            out.append("  Verdict: " + ("in line with the history so far" if not bad
-                                        else "different from the history: " + ", ".join(f"not {b}" for b in bad))
-                       + ". Still not proof on its own (research/LIVE_READINESS.md).")
+            money = (f"and whether {grad:.0%} graduating beats the ~{BREAK_EVEN_GRAD:.0%} it needs is too close to "
+                     f"call yet")
+        out.append(f"  Verdict: nothing looks broken, {money}. Still not proof (research/LIVE_READINESS.md).")
         return out
 
     def entry_rule_lines(self, now: float, days: float = 14.0) -> list[str]:
