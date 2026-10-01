@@ -88,6 +88,11 @@ C. START / STOP / RESTART
       how many hours the bot watched the market.
     - Fewer hours watched = fewer trades, not different ones: the scorecard just fills up slower.
     - Turning the laptop off is fine too: open trades are marked the same way on the next start.
+    - THE VPN: if it disconnects when the laptop sleeps, the school filter blocks the crypto sites
+      and the bot is blind. It now notices within about a minute, pauses, and shows a message box
+      "memebot: reconnect the VPN" on the screen. Reconnect it and the bot carries on by itself.
+      To make Proton VPN reconnect on its own: update it, then Settings > General > turn on
+      Auto Connect (recent versions reconnect after waking from sleep when it's on).
 
   MOVING TO THE HOME PC (keeps everything recorded so far):
     1. On the laptop: Ctrl+C in the bot window (wait for "memebot stopped").

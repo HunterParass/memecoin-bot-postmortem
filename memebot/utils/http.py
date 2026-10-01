@@ -18,6 +18,13 @@ log = logging.getLogger(__name__)
 RETRY_STATUSES = {408, 425, 429, 500, 502, 503, 504}
 
 
+
+def _host(url: str) -> str:
+    try:
+        return httpx.URL(url).host
+    except Exception:
+        return ""
+
 class ApiError(RuntimeError):
     def __init__(self, message: str, status: int | None = None, body: str | None = None) -> None:
         super().__init__(message)
@@ -74,11 +81,11 @@ class HttpApi:
             try:
                 resp = await self.client.request(method, url, params=params, json=json, headers=hdrs)
             except (httpx.TransportError, httpx.TimeoutException) as exc:
-                NET.fail(str(exc))
+                NET.fail(str(exc), _host(url))
                 last_exc = exc
                 await asyncio.sleep(self._backoff(attempt))
                 continue
-            NET.ok()  # any HTTP answer, even an error status, proves the connection works
+            NET.ok(_host(url))  # any HTTP answer, even an error status, proves the connection works
             if resp.status_code == 404 and allow_404:
                 return None
             if resp.status_code in RETRY_STATUSES and attempt < self.max_retries:

@@ -204,6 +204,8 @@ resilience:                       # running unattended (see "Running 24/7" in RE
   keep_awake: true                # ask Windows/macOS not to idle-sleep while the bot runs (ends with the bot)
   sleep_gap_s: 90                 # a gap this long in the bot's 5 s checks = the computer slept: open trades
                                   # are marked unwatched and `memebot report` leaves them out
+  popup_when_blocked: true        # Windows: a message box on screen when a web filter blocks the bot's sites
+                                  # (usually the VPN dropped when the laptop slept)
 
 ml:                               # our own prediction models (pip install -e ".[ml]")
   enabled: true

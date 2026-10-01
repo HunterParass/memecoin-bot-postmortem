@@ -1849,6 +1849,14 @@ and graduation price curves (`memebot migration-curve`).
     needs none of this (it replays each trigger from price history); a part-time
     laptop only collects fewer triggers, and hour of day made no difference (#197),
     so the sample isn't skewed by which hours it runs.
+    Oct 1, later: the VPN (Proton) drops when the laptop sleeps, and without it the
+    school filter blocks the crypto sites. The bot only counted itself offline when
+    every call failed, so one unfiltered site answering kept it "online" and blind.
+    Now each site's TLS-handshake blocks are tracked: a needed site blocked for 45 s
+    pauses the bot, blocked sites are asked directly every 30 s so it notices them
+    coming back, a Windows message box says to reconnect the VPN, and open trades
+    during the block are marked unwatched. Proton VPN: Settings > General > Auto
+    Connect makes it reconnect after waking.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
 
 ================================================================================

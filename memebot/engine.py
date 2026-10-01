@@ -34,8 +34,9 @@ from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStr
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
 from .execution.base import Executor
 from .models import Candidate, MarketSnapshot, OrderRequest, Position, SafetyReport, Side, Signal, Stage
+from .notify.popup import popup
 from .notify.telegram import Notifier
-from .utils.net import NetHealth
+from .utils.net import NetHealth, probe
 from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import Store, asleep_s
@@ -102,6 +103,7 @@ STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while so
 
 
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
+PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
 
 
 def _decision(why: str) -> str:
@@ -186,6 +188,8 @@ class Engine:
         self.outages_today = 0
         self.offline_s_today = 0.0
         self._last_awake_check: float | None = None
+        self._last_probe = 0.0
+        self.probe_host = probe            # (host) -> None if it answered, else the error
         self.sleeps_today = 0
         self.asleep_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
@@ -1765,15 +1769,23 @@ class Engine:
         if self.net is None:
             return
         now = self.clock.now()
+        await self._probe_blocked(now)
         if self.net.is_offline(now):
             if self.offline_since is None:
                 self.offline_since = self.net.offline_since() or now
                 if self.net.filtered:
-                    msg = ("Connections to crypto services are being blocked (SSL handshake failure): a web filter "
-                           "on this network or this computer. New trades are paused. Run `memebot net-check` to "
-                           "see which services; a VPN or another computer gets around it.")
+                    sites = ", ".join(self.net.blocked_hosts()[:4]) or "crypto services"
+                    msg = (f"A web filter is blocking {sites} (SSL handshake failure). If you use a VPN, it has "
+                           f"probably dropped (they often do when a laptop sleeps): reconnect it. New trades are "
+                           f"paused and open ones can't be checked until then; the bot carries on by itself once "
+                           f"the sites answer. `memebot net-check` lists every service.")
                     log.warning(msg)
-                    self.store.event("net", "blocked by a web filter", ts=now)
+                    self.store.event("net", "blocked by a web filter: " + sites, ts=now)
+                    if self.cfg.resilience.popup_when_blocked:
+                        popup("memebot: reconnect the VPN",
+                              f"memebot can't reach {sites}: the network blocks them.\n\nIf you use a VPN, it "
+                              f"probably disconnected when the laptop slept. Reconnect it; the bot carries on by "
+                              f"itself.")
                     await self.notifier.send("status", msg)
                     return
                 log.warning("internet connection lost: no new trades until it is back")
@@ -1789,12 +1801,32 @@ class Engine:
         self.outages_today += 1
         self.offline_s_today += down_s
         self._fresh_start(now)
-        n_open = len(self.portfolio.open_positions())
-        msg = (f"Back online after {down_s / 60:.1f} min. {n_open} open position(s) are being checked now; "
-               f"new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
+        opens = self.portfolio.open_positions()
+        unwatched = down_s >= self.cfg.resilience.sleep_gap_s
+        if unwatched:
+            for p in opens:   # nobody could check them, so they weren't sold on time: like a sleep
+                p.asleep_s += down_s
+                self.store.upsert_position(p)
+        msg = (f"Back online after {down_s / 60:.1f} min. {len(opens)} open position(s) are being checked now"
+               + (" (`memebot report` leaves them out: they went unwatched)" if opens and unwatched else "")
+               + f"; new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
         log.warning(msg)
         self.store.event("net", msg, ts=now)
         await self.notifier.send("status", msg)
+
+    async def _probe_blocked(self, now: float) -> None:
+        """While a filter blocks some sites, the loops that use them are paused, so nothing would notice them
+        coming back: ask each one directly every PROBE_EVERY_S."""
+        hosts = self.net.blocked_hosts() if self.net is not None else []
+        if not hosts or now - self._last_probe < PROBE_EVERY_S:
+            return
+        self._last_probe = now
+        results = await asyncio.gather(*(self.probe_host(h) for h in hosts[:6]), return_exceptions=True)
+        for host, err in zip(hosts, results):
+            if err is None:
+                self.net.ok(host)
+            else:
+                self.net.fail(str(err), host)
 
     def _fresh_start(self, now: float) -> None:
         """After an outage or a sleep: entry confirmations collected before it are stale, so start them over,

@@ -101,3 +101,59 @@ async def test_watched_boost_coins_wait_out_the_pause_after_a_wake_instead_of_be
     assert await eng.boost_once() == 0 and "REAL" in eng._boost_pending   # waits, still watched
     clock.advance(120)
     assert await eng.boost_once() == 1                               # bought once fresh prices are in
+
+
+HANDSHAKE = "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1000)"
+
+
+def test_a_filter_blocking_some_sites_counts_as_offline_even_if_others_answer():
+    from memebot.utils.net import NetHealth
+
+    t = [0.0]
+    net = NetHealth(offline_after_s=45, clock=lambda: t[0])
+    net.fail(HANDSHAKE, "frontend-api-v3.pump.fun")
+    net.ok("mainnet.helius-rpc.com")                     # an unfiltered site still answers
+    assert not net.filtered                              # one failure can be a glitch
+    net.fail(HANDSHAKE, "frontend-api-v3.pump.fun")
+    net.ok("mainnet.helius-rpc.com")
+    t[0] = 50.0
+    assert net.filtered and net.is_offline() and net.blocked_hosts() == ["frontend-api-v3.pump.fun"]
+    net.ok("frontend-api-v3.pump.fun")                   # the VPN is back
+    assert not net.filtered and not net.is_offline()
+
+
+async def test_vpn_drop_pauses_says_reconnect_probes_and_marks_open_trades(monkeypatch):
+    import memebot.engine as engine_mod
+    from memebot.utils.net import NetHealth
+
+    eng, market, clock = make_engine()
+    p = await open_position(eng, clock)
+    eng.net = NetHealth(offline_after_s=45, clock=clock.now)
+    shown, sent = [], []
+    monkeypatch.setattr(engine_mod, "popup", lambda title, text: shown.append(text))
+
+    async def send(kind, msg):
+        sent.append(msg)
+
+    eng.notifier.send = send
+    answers = {"frontend-api-v3.pump.fun": HANDSHAKE}
+
+    async def probe(host):
+        return answers.get(host)
+
+    eng.probe_host = probe
+    for _ in range(3):
+        eng.net.fail(HANDSHAKE, "frontend-api-v3.pump.fun")
+        eng.net.ok("mainnet.helius-rpc.com")
+    clock.advance(60)
+    await eng.check_network_once()
+    assert eng.offline_since is not None
+    assert "frontend-api-v3.pump.fun" in sent[-1] and "VPN" in sent[-1] and len(shown) == 1
+    clock.advance(20 * 60)
+    await eng.check_network_once()                      # still blocked: the probe says so
+    assert eng.offline_since is not None and len(shown) == 1
+    answers.clear()                                     # reconnected
+    clock.advance(30)
+    await eng.check_network_once()
+    assert eng.offline_since is None and "Back online" in sent[-1]
+    assert p.asleep_s >= 20 * 60 and "leaves them out" in sent[-1]

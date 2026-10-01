@@ -646,6 +646,7 @@ class ResilienceConfig(BaseModel):
     downtime_alert_minutes: float = 10.0  # on start, report downtime longer than this
     keep_awake: bool = True         # ask Windows/macOS not to idle-sleep while the bot runs (ends with the bot)
     sleep_gap_s: float = 90.0       # a gap this long between the bot's 5 s checks = the computer slept (or froze)
+    popup_when_blocked: bool = True  # Windows: a message box when a web filter blocks the bot (VPN dropped)
 
 
 class MLConfig(BaseModel):
