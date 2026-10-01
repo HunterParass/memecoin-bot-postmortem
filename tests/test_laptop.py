@@ -1,0 +1,103 @@
+"""Laptop mode: staying awake, and noticing when the computer slept anyway."""
+
+import argparse
+import sys
+
+from memebot.engine import Engine
+from memebot.portfolio.store import Store, asleep_s
+from memebot.utils.keep_awake import keep_awake
+
+from .test_audit_fixes import open_position
+from .test_engine import make_engine
+
+
+async def test_a_sleep_marks_open_positions_and_pauses_new_trades():
+    eng, market, clock = make_engine()
+    p = await open_position(eng, clock)
+    await eng.check_wake_once()
+    clock.advance(5)
+    await eng.check_wake_once()
+    assert p.asleep_s == 0 and eng.sleeps_today == 0         # the normal 5 s rhythm is not a sleep
+    p.failed_sells = 4
+    clock.advance(40 * 60)                                   # the lid was closed for 40 minutes
+    await eng.check_wake_once()
+    assert p.asleep_s == 40 * 60 and eng.sleeps_today == 1
+    assert p.failed_sells == 0 and p.last_update == clock.now()
+    assert eng.entries_blocked_until == clock.now() + eng.cfg.resilience.resume_grace_s
+    [row] = eng.store.open_positions()
+    assert asleep_s(row) == 40 * 60                          # saved, so a restart keeps it
+    assert eng.store.query("SELECT COUNT(*) AS n FROM events WHERE kind='sleep'")[0]["n"] == 1
+    assert "asleep 1 time(s), 40 min" in eng.daily_report("1970-01-01")
+
+
+async def test_positions_restored_after_the_bot_was_off_count_as_unwatched():
+    eng, market, clock = make_engine()
+    p = await open_position(eng, clock)
+    await eng.record_equity_once()
+    eng.persist_state()
+    clock.advance(3 * 3600)                                  # the laptop was shut for 3 hours
+    eng2 = Engine(eng.cfg, market, eng.executor, eng.store, clock=clock)
+    eng2.restore_state()
+    assert eng2.portfolio.positions[p.mint].asleep_s >= 3 * 3600
+    eng2.persist_state()                                     # a clean stop...
+    clock.advance(100)                                       # ...and a slow restart is not "off"
+    eng3 = Engine(eng.cfg, market, eng.executor, eng.store, clock=clock)
+    eng3.restore_state()
+    assert eng3.portfolio.positions[p.mint].asleep_s == eng2.portfolio.positions[p.mint].asleep_s
+
+
+def test_watched_hours_counts_the_minutes_the_bot_ran():
+    s = Store(":memory:")
+    for i in range(90):                                       # 90 minutes of equity rows
+        s.equity(1000.0 + 60 * i, 1.0, 1.0, 0, "x")
+    assert s.watched_hours(0.0, 86400.0) == 1.5
+    assert s.watched_hours(1000.0, 1000.0 + 1800) == 0.5      # never more than the window
+
+
+def test_report_leaves_out_trades_the_computer_slept_through(tmp_path, capsys):
+    from memebot.cli import cmd_report
+    from memebot.models import Position, PositionStatus, Stage
+
+    db = tmp_path / "j.db"
+    s = Store(str(db))
+    for i, (pnl, slept) in enumerate([(0.01, 0.0), (0.02, 0.0), (-0.04, 1800.0)]):
+        p = Position(mint=f"M{i}", symbol=f"S{i}", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0,
+                     entry_sol=0.05, tokens=1.0, opened_at=100.0 + i, asleep_s=slept)
+        p.realized_sol, p.status, p.closed_at = 0.05 + pnl, PositionStatus.CLOSED, 200.0 + i
+        s.upsert_position(p)
+    s.close()
+    cmd_report(argparse.Namespace(config="does-not-exist.yaml", db=str(db), since=None))
+    out = capsys.readouterr().out
+    assert "Trades: 2" in out or "2 trades" in out
+    assert "Left out above: 1 trade(s)" in out and "-0.0400 SOL" in out
+
+
+def test_keep_awake_is_harmless_where_it_does_nothing():
+    if sys.platform not in ("win32", "darwin"):
+        assert keep_awake() is None
+
+
+async def test_watched_boost_coins_wait_out_the_pause_after_a_wake_instead_of_being_dropped():
+    from memebot.config import Config
+    from memebot.execution.paper import PaperExecutor
+    from memebot.strategy.boost import BoostScanner
+    from memebot.utils.clock import SimClock
+
+    from .test_boost import NOW, FakeMarket, FakeScanApi, closed_book, coin
+
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.boost_api = FakeScanApi([coin("REAL", frac=0.87, now=NOW)])
+    assert await eng.boost_once() == 0                               # first sight
+    eng.entries_blocked_until = NOW + 120                             # the laptop just woke up
+    clock.advance(16)
+    assert await eng.boost_once() == 0 and "REAL" in eng._boost_pending   # waits, still watched
+    clock.advance(120)
+    assert await eng.boost_once() == 1                               # bought once fresh prices are in

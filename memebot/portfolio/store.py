@@ -88,6 +88,15 @@ CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
 
 
+def asleep_s(row) -> float:
+    """Seconds a stored position was open while the computer slept or the bot was off (0 if never). Such a
+    trade wasn't watched, so its sale wasn't on time: reports leave it out."""
+    try:
+        return float(json.loads(row["data"] or "{}").get("asleep_s") or 0.0)
+    except (ValueError, TypeError, KeyError, IndexError):
+        return 0.0
+
+
 def _json(obj: Any) -> str:
     def default(o: Any) -> Any:
         if is_dataclass(o):
@@ -237,6 +246,11 @@ class Store:
     def last_equity_ts(self) -> float | None:
         row = self.conn.execute("SELECT MAX(ts) FROM equity").fetchone()
         return row[0] if row and row[0] is not None else None
+
+    def watched_hours(self, start: float, end: float) -> float:
+        """Hours between start and end the bot was running: it writes an equity row once a minute."""
+        row = self.conn.execute("SELECT COUNT(*) FROM equity WHERE ts >= ? AND ts < ?", (start, end)).fetchone()
+        return min((end - start) / 3600, (row[0] or 0) / 60)
 
     def sell_speed(self, limit: int = 500) -> tuple[int, float, float] | None:
         """(sells, median seconds, 90th percentile seconds) from exit decision to confirmed fill."""

@@ -78,6 +78,28 @@ C. START / STOP / RESTART
 
   NEVER set mode: live or MEMEBOT_I_UNDERSTAND_THE_RISKS=yes. Stay on paper.
 
+  ON THE LAPTOP (until the home PC runs it 24/7):
+    - Keep it plugged in with the lid OPEN. While the bot runs it stops Windows from going to
+      sleep by itself (no admin needed; it ends when the bot stops). Closing the lid, the power
+      button or Start > Sleep still put it to sleep.
+    - If it does sleep, nothing breaks. When it wakes, the bot notices, waits 2 minutes for fresh
+      prices, and carries on. Trades that were open during the sleep weren't sold on time, so
+      memebot report leaves them out (it says how many and what they made). The daily email says
+      how many hours the bot watched the market.
+    - Fewer hours watched = fewer trades, not different ones: the scorecard just fills up slower.
+    - Turning the laptop off is fine too: open trades are marked the same way on the next start.
+
+  MOVING TO THE HOME PC (keeps everything recorded so far):
+    1. On the laptop: Ctrl+C in the bot window (wait for "memebot stopped").
+    2. Copy the whole  data  folder from the laptop's ClaudeBot folder (a USB stick is fine; it
+       holds the journal and the shadow book), plus config.yaml.
+    3. On the PC: do section A, then put the copied data folder and config.yaml into
+       %USERPROFILE%\ClaudeBot (replace when asked). Re-type the keys into .env by hand rather
+       than emailing the file.
+    4. memebot status   then   memebot supervise --paper
+    Never run the bot on both computers at once: Telegram answers only one of them, and the two
+    journals would split the record.
+
 
 -----------------------------------------------------------------------
 D. UPDATING TO THE NEWEST VERSION

@@ -644,6 +644,8 @@ class ResilienceConfig(BaseModel):
     resume_grace_s: float = 120.0   # after reconnecting, wait this long (fresh data) before new trades
     heartbeat_interval_s: float = 300.0  # ping HEARTBEAT_URL (healthchecks.io) this often
     downtime_alert_minutes: float = 10.0  # on start, report downtime longer than this
+    keep_awake: bool = True         # ask Windows/macOS not to idle-sleep while the bot runs (ends with the bot)
+    sleep_gap_s: float = 90.0       # a gap this long between the bot's 5 s checks = the computer slept (or froze)
 
 
 class MLConfig(BaseModel):

@@ -29,7 +29,7 @@ from pathlib import Path
 
 from .backtest.report import build_report, trades_from_rows
 from .config import Config
-from .portfolio.store import Store
+from .portfolio.store import Store, asleep_s
 
 log = logging.getLogger(__name__)
 
@@ -117,8 +117,9 @@ def _first_reason(hard_fails_json: str | None) -> str:
 def build_context(store: Store, cfg: Config, now: float | None = None, hours: float = 24.0) -> dict:
     now = now or time.time()
     since = now - hours * 3600
-    closed = [r for r in store.closed_positions() if (r["closed_at"] or 0) >= since]
-    all_closed = store.closed_positions()
+    # trades open while the computer slept (or the bot was off) weren't sold on time: they don't measure the rules
+    all_closed = [r for r in store.closed_positions() if asleep_s(r) <= 0]
+    closed = [r for r in all_closed if (r["closed_at"] or 0) >= since]
     trades = []
     for r in sorted(closed, key=lambda r: -abs(r["pnl_sol"] or 0))[:40]:
         ev = store.query("SELECT components FROM evaluations WHERE mint=? AND decision LIKE 'signal%' "

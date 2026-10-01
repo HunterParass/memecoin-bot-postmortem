@@ -201,6 +201,9 @@ resilience:                       # running unattended (see "Running 24/7" in RE
   offline_after_s: 45             # nothing got through for this long = internet down: pause new trades
   resume_grace_s: 120             # after reconnecting, wait for fresh data before trading again
   heartbeat_interval_s: 300       # ping HEARTBEAT_URL (healthchecks.io) this often
+  keep_awake: true                # ask Windows/macOS not to idle-sleep while the bot runs (ends with the bot)
+  sleep_gap_s: 90                 # a gap this long in the bot's 5 s checks = the computer slept: open trades
+                                  # are marked unwatched and `memebot report` leaves them out
 
 ml:                               # our own prediction models (pip install -e ".[ml]")
   enabled: true

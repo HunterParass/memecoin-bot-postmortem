@@ -235,6 +235,14 @@ Use `memebot supervise` instead of `memebot run`. It starts the bot and:
 Losing Wi-Fi does not need a restart: the bot pauses new trades by itself and carries on when the
 connection is back. Open positions are checked again as soon as it reconnects.
 
+**On a laptop.** While it runs, the bot asks Windows (or macOS) not to go to sleep by itself
+(`resilience.keep_awake`; no admin rights, and it ends when the bot stops). Closing the lid still sleeps
+it. When the computer wakes, the bot notices the gap, waits for fresh prices before any new trade, and
+marks the trades that were open meanwhile as unwatched (they weren't sold on time): `memebot report`, the
+paper-vs-shadow line and the nightly review leave them out, and say so. The same happens to open trades
+when the bot was off. The daily email says how many hours it watched the market. The shadow book isn't
+affected (it replays each trigger from price history), it just collects fewer triggers.
+
 **Windows: start automatically.** From the ClaudeBot folder, in PowerShell:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-autostart.ps1
@@ -367,6 +375,8 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `risk.daily_loss_limit_pct` | 8 | Pause new trades for the day |
 | `risk.max_drawdown_pct` | 25 | Kill switch |
 | `risk.paper_ignores_pauses` | true | Paper mode keeps trading through the kill switch, the daily loss limit and the loss-streak cooldown, and says when real money would have stopped ("bought, real money paused"; `memebot status` too). BOOST's drawdowns are normal: at the paper size a 25-30% kill switch trips in almost every 300-trade replay, good months included. Real money always obeys them |
+| `resilience.keep_awake` | true | Ask Windows/macOS not to idle-sleep while the bot runs (no admin; ends with the bot). A closed lid still sleeps the laptop |
+| `resilience.sleep_gap_s` | 90 | A gap this long between the bot's 5-second checks means the computer slept: open trades are marked unwatched and the reports leave them out |
 | `risk.reserve_sol` | 0.05 | SOL that's never traded, so there's always enough to pay for sells |
 | `notify.email_digest_minutes` | 60 | How often buys and sells are bundled into one email (0 = one per trade) |
 | `resilience.offline_after_s` | 45 | Seconds with nothing getting through before the bot counts as offline |

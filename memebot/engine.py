@@ -38,7 +38,7 @@ from .notify.telegram import Notifier
 from .utils.net import NetHealth
 from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
-from .portfolio.store import Store
+from .portfolio.store import Store, asleep_s
 from .risk.costs import CostModel
 from .risk.manager import RiskManager
 from .strategy.base import EvalContext
@@ -185,6 +185,9 @@ class Engine:
         self.entries_blocked_until = 0.0
         self.outages_today = 0
         self.offline_s_today = 0.0
+        self._last_awake_check: float | None = None
+        self.sleeps_today = 0
+        self.asleep_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
         self.exit_code = 0                       # what `memebot run` exits with (4: restart me)
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
@@ -259,16 +262,23 @@ class Engine:
                     decimals=d.get("decimals", 6), failed_sells=d.get("failed_sells", 0),
                     pair_address=d.get("pair_address"), entry_mcap_usd=d.get("entry_mcap_usd"),
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
-                    boost_mode=d.get("boost_mode"),
+                    boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
                 )
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:
                 log.warning("could not restore position %s: %s", row["id"], exc)
         if self.portfolio.positions:
             log.info("restored %d open positions", len(self.portfolio.positions))
+            last = self.store.kv_get("last_alive") or self.store.last_equity_ts()
+            off = self.clock.now() - last if last is not None else 0.0
+            if off >= self.cfg.resilience.sleep_gap_s + 60:   # state is saved once a minute and on a clean stop
+                for pos in self.portfolio.positions.values():   # nobody watched them while the bot was off
+                    pos.asleep_s += off
+                    self.store.upsert_position(pos)
 
     def persist_state(self) -> None:
         s = self.risk.state
+        self.store.kv_set("last_alive", self.clock.now())
         self.store.kv_set("cash_sol", self.portfolio.cash_sol)
         self.store.kv_set(
             "risk_state",
@@ -1053,6 +1063,8 @@ class Engine:
                     self._boost_pending.setdefault(st.mint, (t, st, st.ts))
         if not self._boost_pending or cfg.buy_frac is None:
             return 0
+        if now < self.entries_blocked_until:
+            return 0   # fresh prices first after an outage or a sleep: the watched coins wait, they aren't dropped
         by_mint = {c.get("mint"): c for c in coins}
         entries = 0
         for mint, (t, st, since) in list(self._boost_pending.items()):
@@ -1776,21 +1788,48 @@ class Engine:
         self.offline_since = None
         self.outages_today += 1
         self.offline_s_today += down_s
-        # Entry confirmations collected before the outage are stale: start them over, and give the
-        # watchlist a little time to refresh before any new trade.
-        self.entries_blocked_until = now + self.cfg.resilience.resume_grace_s
-        for w in self.watchlist.values():
-            w.signal_streak.clear()
-            w.next_eval = min(w.next_eval, now)
-        for p in self.portfolio.open_positions():
-            p.last_update = now          # the outage is not "no price data"
-            p.failed_sells = 0           # failures during the outage must not max out slippage
-            p.first_failed_sell_at = None
+        self._fresh_start(now)
         n_open = len(self.portfolio.open_positions())
         msg = (f"Back online after {down_s / 60:.1f} min. {n_open} open position(s) are being checked now; "
                f"new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
         log.warning(msg)
         self.store.event("net", msg, ts=now)
+        await self.notifier.send("status", msg)
+
+    def _fresh_start(self, now: float) -> None:
+        """After an outage or a sleep: entry confirmations collected before it are stale, so start them over,
+        and give the watchlist a little time to refresh before any new trade."""
+        self.entries_blocked_until = max(self.entries_blocked_until, now + self.cfg.resilience.resume_grace_s)
+        for w in self.watchlist.values():
+            w.signal_streak.clear()
+            w.next_eval = min(w.next_eval, now)
+        for p in self.portfolio.open_positions():
+            p.last_update = now          # the gap is not "no price data"
+            p.failed_sells = 0           # failures during it must not max out slippage
+            p.first_failed_sell_at = None
+
+    async def check_wake_once(self) -> None:
+        """Runs every 5 s; a much longer gap means the computer slept (a laptop's lid closed) or the bot froze.
+        Nobody watched the open positions meanwhile, so their results don't measure the strategy: they are
+        marked (Position.asleep_s) and `memebot report` leaves them out."""
+        now = self.clock.now()
+        last, self._last_awake_check = self._last_awake_check, now
+        if last is None or now - last < self.cfg.resilience.sleep_gap_s:
+            return
+        gap = now - last
+        self.sleeps_today += 1
+        self.asleep_s_today += gap
+        opens = self.portfolio.open_positions()
+        for p in opens:
+            p.asleep_s += gap
+            self.store.upsert_position(p)
+        self._fresh_start(now)
+        msg = (f"The computer was asleep (or the bot froze) for {gap / 60:.0f} min. "
+               + (f"{len(opens)} open position(s) went unwatched: they are checked now, and `memebot report` "
+                  f"leaves them out (they weren't sold on time). " if opens else "")
+               + f"New trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
+        log.warning(msg)
+        self.store.event("sleep", msg, ts=now, data={"from": last, "s": round(gap)})
         await self.notifier.send("status", msg)
 
     def _startup_note(self, now: float) -> str:
@@ -1888,6 +1927,7 @@ class Engine:
             await self.notifier.send("daily", self.daily_report(self._summary_day))
             await self._maybe_weekly(now)
             self.outages_today, self.offline_s_today = 0, 0.0
+            self.sleeps_today, self.asleep_s_today = 0, 0.0
             if self.narratives is not None:
                 self.narratives.reset_day()
             self.reclaim_accounts(None)  # daily catch-all for accounts a failed cleanup left behind
@@ -1977,6 +2017,7 @@ class Engine:
             asyncio.create_task(self._loop("outcomes", self.update_outcomes_once, 60.0)),
             asyncio.create_task(self._loop("review", self.maybe_run_review, 60.0)),
             asyncio.create_task(self._loop("network", self.check_network_once, 10.0)),
+            asyncio.create_task(self._loop("wake", self.check_wake_once, 5.0)),
             asyncio.create_task(self._loop("pool_tapes", self.refresh_pool_tapes_once, self.cfg.crowd.loop_interval_s)),
             asyncio.create_task(self._loop("migration_curves", self.record_migration_curves_once, 20.0)),
         ]
@@ -2037,7 +2078,8 @@ class Engine:
         for p in sorted(closed, key=lambda p: p.closed_at or 0):
             r = p.realized_sol - p.entry_sol
             pct = r / p.entry_sol * 100 if p.entry_sol else 0.0
-            lines.append(f"  {r:+.4f} SOL ({pct:+.0f}%)  {p.symbol} [{p.strategy}]  {p.exit_reason or ''}")
+            slept = f" (unwatched {p.asleep_s / 60:.0f} min: left out of the report)" if p.asleep_s else ""
+            lines.append(f"  {r:+.4f} SOL ({pct:+.0f}%)  {p.symbol} [{p.strategy}]  {p.exit_reason or ''}{slept}")
         open_pos = self.portfolio.open_positions()
         lines.append(f"Open now: {len(open_pos)}")
         for p in open_pos:
@@ -2057,7 +2099,13 @@ class Engine:
         health = f"Health: {self.outages_today} internet outage(s)"
         if self.outages_today:
             health += f", {self.offline_s_today / 60:.0f} min offline in total"
+        if self.sleeps_today:
+            health += f"; asleep {self.sleeps_today} time(s), {self.asleep_s_today / 60:.0f} min in total"
         lines.append(health)
+        watched = self.store.watched_hours(start, end)
+        if watched < 23.5:
+            lines.append(f"Watched the market {watched:.1f} of 24 h (the computer was asleep or the bot was off "
+                         f"the rest: fewer trades, the same rules).")
         if self.narratives is not None:
             top = self.narratives.top_of_day()
             if top:
@@ -2073,10 +2121,11 @@ class Engine:
             if week.closed:
                 lines.append(f"  last 7 days: {week.closed} closed, avg {week.avg_pct:+.1f}% (typical "
                              f"{week.median_pct:+.1f}%), win rate {week.win_rate:.0%}")
-            pvs = self.shadow.paper_vs_shadow(self.store.closed_positions())
+            awake = [r for r in self.store.closed_positions() if asleep_s(r) <= 0]
+            pvs = self.shadow.paper_vs_shadow(awake)
             if pvs:
                 lines.append(pvs)
-            al = self.shadow.alarm_line(self.store.closed_positions())
+            al = self.shadow.alarm_line(awake)
             if al:
                 lines.append(al)
             tvc = self.shadow.ticks_vs_candles(now)

@@ -1834,8 +1834,30 @@ and graduation price curves (`memebot migration-curve`).
     noise). If one time keeps winning for 2-3 weeks, change exit_after_s.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: READ AFTER 2-3 WEEKS
 
+211. Laptop mode: stay awake, and know when it slept anyway   [BUILT]
+    Until the home PC runs it 24/7, the bot runs on a laptop that sleeps. A sleeping
+    computer can't sell, so a BOOST trade open through a sleep is sold whenever the
+    laptop wakes, minutes or hours past its 300 s: its result says nothing about the
+    rules and would drag the paper record (coins mostly fall after the buyback).
+    Built: while running, the bot asks Windows/macOS not to idle-sleep
+    (resilience.keep_awake; no admin, ends with the bot; a closed lid still sleeps).
+    A gap of 90 s+ in its 5-second check = a sleep: open trades are marked unwatched
+    (Position.asleep_s, also after the bot was off), new trades wait 2 min for fresh
+    prices, and `memebot report`, the paper-vs-shadow line, Telegram /report and the
+    nightly review leave the marked trades out (the report says how many and their
+    net). The daily email says how many hours it watched the market. The shadow book
+    needs none of this (it replays each trigger from price history); a part-time
+    laptop only collects fewer triggers, and hour of day made no difference (#197),
+    so the sample isn't skewed by which hours it runs.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
+
 ================================================================================
  MY TOP LIST (updated Oct 1)
+   Oct 1, evening: Ideas review for a part-time laptop. Built laptop mode (#211): no idle sleep while
+   the bot runs; trades open through a sleep are marked and left out of the reports. Everything else
+   still open waits on data (#58, #64, #80, #188, #193, #210: 2-3 weeks of paper), on the home PC
+   running 24/7, or on real money (#86 direct swaps, #95 VPS, #134 staked sender: only before live).
+   Low value, left as they are: #10, #140/#157, #150, #168, #169.
    Oct 1, ready for long-term paper testing. Live smoke tests found and fixed: the on-chain pool
    price missed the BOOST's 17.6 virtual SOL (paper sales after graduation were 17-73% too low,
    #209), the market-regime multiplier skipping BOOST buys as "size too small", paper stopping

@@ -425,6 +425,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     except AlreadyRunning as exc:
         console.print(f"[red]{exc}[/]. Stop the other one first (two bots would trade the same wallet).")
         return EXIT_ALREADY_RUNNING
+    if cfg.resilience.keep_awake:
+        from .utils.keep_awake import keep_awake
+
+        if note := keep_awake():
+            logging.getLogger("memebot").info(note)
     try:
         return asyncio.run(_run(cfg, Secrets.from_env()))
     finally:
@@ -470,6 +475,11 @@ def cmd_supervise(args: argparse.Namespace) -> int:
         run_args.append("--paper")
     console.print("Supervisor on: the bot is restarted automatically if it crashes or freezes. "
                   "Press Ctrl+C to stop everything.")
+    if cfg.resilience.keep_awake:
+        from .utils.keep_awake import keep_awake
+
+        if note := keep_awake():
+            console.print(note + ".")
     return Supervisor(run_args, log_dir=cfg.storage.log_dir).run()
 
 
@@ -762,7 +772,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     from .backtest.report import build_report, trades_from_rows
-    from .portfolio.store import Store
+    from .portfolio.store import Store, asleep_s
 
     cfg = load_config(args.config)
     path = args.db or cfg.storage.db_path
@@ -783,12 +793,27 @@ def cmd_report(args: argparse.Namespace) -> int:
             return 2
         rows = [r for r in rows if (r["opened_at"] or 0) >= since]
         eq_rows = [r for r in eq_rows if r["ts"] >= since]
+    slept = [r for r in rows if asleep_s(r) > 0]
+    rows = [r for r in rows if asleep_s(r) <= 0]
     rep = build_report(trades_from_rows(rows), [r["equity_sol"] for r in eq_rows])
     console.rule(f"Journal {path}")
     if since:
         console.print(f"Paper trades opened since {args.since} (UTC); the shadow lines below cover their own windows")
     for line in rep.lines():
         console.print(line)
+    if slept:
+        net = sum(r["pnl_sol"] or 0.0 for r in slept)
+        console.print(f"Left out above: {len(slept)} trade(s) that were open while the computer slept or the bot was "
+                      f"off, so they weren't sold on time (net {net:+.4f} SOL together)")
+    import time as _time
+
+    first = eq_rows[0]["ts"] if eq_rows else _time.time()     # a new journal: from its first minute
+    start = max(_time.time() - 7 * 86400, since or 0.0, first)
+    watched = store.watched_hours(start, _time.time())
+    span_h = (_time.time() - start) / 3600
+    if span_h > 1:
+        console.print(f"The bot watched the market {watched:.0f} of the last {span_h:.0f} h ({watched / span_h:.0%}); "
+                      f"trades come in about that much slower than on a computer that runs 24/7")
     speed = store.sell_speed()
     if speed:
         n, med, p90 = speed
@@ -797,8 +822,6 @@ def cmd_report(args: argparse.Namespace) -> int:
     opens = store.open_positions()
     if opens:
         console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))
-    import time as _time
-
     from .strategy.boost import ShadowBook
 
     def plain(text: str) -> None:   # the shadow lines hold [brackets] that rich would read as markup
@@ -816,10 +839,11 @@ def cmd_report(args: argparse.Namespace) -> int:
                       f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
         for line in book.breakdown(now):
             plain(line)
-        pvs = book.paper_vs_shadow(store.closed_positions())
+        awake = [r for r in store.closed_positions() if asleep_s(r) <= 0]
+        pvs = book.paper_vs_shadow(awake)
         if pvs:
             plain(pvs)
-        al = book.alarm_line(store.closed_positions())
+        al = book.alarm_line(awake)
         if al:
             plain(al)
         tvc = book.ticks_vs_candles(now)
