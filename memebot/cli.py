@@ -849,7 +849,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         for line in book.variant_lines(now):
             plain(line)
         ok, why = book.gate(now)
-        plain(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
+        paper_note = (" (paper buys anyway: strategies.boost.paper_ignores_switch)"
+                      if not ok and cfg.mode == "paper" and cfg.strategies.boost.paper_ignores_switch else "")
+        plain(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}{paper_note}")
         ready, rwhy = book.readiness(now)
         plain(f"Ready for real money: {'YES' if ready else 'NO'} ({rwhy}; needs "
               f"{cfg.strategies.boost.live_min_shadow_trades}+ shadow trades over "
@@ -1445,7 +1447,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             for text in filter(None, (book.summary_line(now), book.recording_line(now))):
                 line(None, text.strip())
             on, why = book.gate(now)
-            line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}")
+            paper = not on and cfg.mode == "paper" and cfg.strategies.boost.paper_ignores_switch
+            line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}" + (" (paper buys anyway)" if paper else ""))
         errors = store.query("SELECT message, COUNT(*) n FROM events WHERE kind='error' AND ts >= ? "
                              "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
         line(not errors, "errors in the last 24 h: " + ("none" if not errors else

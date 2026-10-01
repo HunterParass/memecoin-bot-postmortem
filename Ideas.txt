@@ -1835,7 +1835,13 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: READ AFTER 2-3 WEEKS
 
 ================================================================================
- MY TOP LIST (updated Sept 30)
+ MY TOP LIST (updated Oct 1)
+   Oct 1, ready for long-term paper testing. Live smoke tests found and fixed: the on-chain pool
+   price missed the BOOST's 17.6 virtual SOL (paper sales after graduation were 17-73% too low,
+   #209), the market-regime multiplier skipping BOOST buys as "size too small", paper stopping
+   after a drawdown, a Telegram /killswitch ignored in paper, report hints eaten by the terminal.
+   New: BOOST scorecard (report, daily email, /scorecard), exit timing on our own coins (#210),
+   one-buy launch type (#208). Nothing left to tune on history (#206); the paper runs decide.
    FINAL NUMBERS (Sept 30, all 2,373 climbs downloaded; POSTMORTEM "Final numbers"): 0.05 SOL a trade,
    per 100 trades Jul-Aug / Aug-Sep / Sep 25-28 and the whole period: first bot -0.45 / -0.18 / - ,
    -2.74 SOL; first BOOST -0.62 / +0.06 / -0.42, -5.18 SOL; 85% first sight -0.54 / -0.16 / -0.66,
