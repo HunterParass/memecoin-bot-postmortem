@@ -104,6 +104,7 @@ STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while so
 
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
+PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
 
 
 def _decision(why: str) -> str:
@@ -189,6 +190,7 @@ class Engine:
         self.offline_s_today = 0.0
         self._last_awake_check: float | None = None
         self._last_probe = 0.0
+        self._pending_chain_at = 0.0
         self.probe_host = probe            # (host) -> None if it answered, else the error
         self.sleeps_today = 0
         self.asleep_s_today = 0.0
@@ -1030,6 +1032,25 @@ class Engine:
             entries += await self._boost_buy(t, st, ok, why, now)
         return entries
 
+    async def _boost_pending_onchain(self, seen: dict, now: float) -> dict[str, dict]:
+        """Watched coins missing from the scan: pump.fun's recently-traded list spans only ~15 s of trading (a
+        coin near 85% is in it on ~80% of scans) and drops a coin once it graduates, so a coin that graduated
+        unseen used to time out as "never reached 85%". Read their bonding curves on-chain instead, all in one
+        request, at most every PENDING_CHAIN_EVERY_S."""
+        if self.pool_prices is None or now - self._pending_chain_at < PENDING_CHAIN_EVERY_S:
+            return {}
+        missing = [m for m in self._boost_pending if m not in seen][:100]
+        if not missing:
+            return {}
+        self._pending_chain_at = now
+        try:
+            curves = await self.pool_prices.curve_prices(missing)
+        except Exception as exc:
+            log.debug("pending curves on-chain: %s", exc)
+            return {}
+        return {m: {"mint": m, "market_cap": cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, "complete": cp.complete,
+                    "virtual_sol_reserves": cp.v_sol * 1e9} for m, cp in curves.items()}
+
     def _boost_can_buy(self, now: float) -> tuple[bool, str]:
         """(may buy a BOOST coin now, why not): the shadow switch, the live readiness gate, risk halts."""
         ok, why = self.shadow.gate(now) if self.shadow is not None else (True, "")
@@ -1070,6 +1091,7 @@ class Engine:
         if now < self.entries_blocked_until:
             return 0   # fresh prices first after an outage or a sleep: the watched coins wait, they aren't dropped
         by_mint = {c.get("mint"): c for c in coins}
+        by_mint.update(await self._boost_pending_onchain(by_mint, now))
         entries = 0
         for mint, (t, st, since) in list(self._boost_pending.items()):
             c = by_mint.get(mint)

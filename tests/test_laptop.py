@@ -157,3 +157,53 @@ async def test_vpn_drop_pauses_says_reconnect_probes_and_marks_open_trades(monke
     await eng.check_network_once()
     assert eng.offline_since is None and "Back online" in sent[-1]
     assert p.asleep_s >= 20 * 60 and "leaves them out" in sent[-1]
+
+
+async def test_watched_coins_missing_from_the_scan_are_read_on_chain():
+    from memebot.config import Config
+    from memebot.constants import PUMP_GRADUATION_MCAP_SOL
+    from memebot.data.pool_price import CurvePrice
+    from memebot.execution.paper import PaperExecutor
+    from memebot.strategy.boost import BoostScanner
+    from memebot.utils.clock import SimClock
+
+    from .test_boost import NOW, FakeMarket, FakeScanApi, closed_book, coin
+
+    class Chain:
+        def __init__(self):
+            self.curves, self.asked = {}, []
+
+        async def curve_prices(self, mints):
+            self.asked.append(list(mints))
+            return {m: self.curves[m] for m in mints if m in self.curves}
+
+    def curve(frac, complete=False):
+        return CurvePrice(frac * PUMP_GRADUATION_MCAP_SOL / 1e9, 60.0, complete)
+
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.pool_prices = chain = Chain()
+    eng.boost_api = FakeScanApi([coin("REAL", frac=0.87, now=NOW), coin("GONE", frac=0.88, now=NOW)])
+    assert await eng.boost_once() == 0                               # first sight of both
+    eng.boost_api = FakeScanApi([])                                  # both drop out of the recently-traded list
+    chain.curves = {"REAL": curve(0.89), "GONE": curve(0.0, complete=True)}
+    clock.advance(16)
+    assert await eng.boost_once() == 1                               # REAL bought from its on-chain curve
+    assert sorted(chain.asked[0]) == ["GONE", "REAL"]                # one request for every missing coin
+    assert [p.mint for p in eng.portfolio.open_positions()] == ["REAL"]
+    gone = next(t for t in eng.shadow.trades if t.mint == "GONE")
+    assert "graduated" in gone.decision and "GONE" not in eng._boost_pending   # not "never reached 85%"
+    eng._boost_pending["X"] = eng._boost_pending.get("X", (None, None, clock.now()))
+    asked = len(chain.asked)
+    clock.advance(5)
+    assert await eng._boost_pending_onchain({}, clock.now()) == {} and len(chain.asked) == asked   # 10 s apart
+    clock.advance(6)
+    await eng._boost_pending_onchain({}, clock.now())
+    assert chain.asked[-1] == ["X"]
