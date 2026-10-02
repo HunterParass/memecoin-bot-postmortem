@@ -1533,8 +1533,9 @@ def cmd_export_shadow(args: argparse.Namespace) -> int:
     if not Path(path).exists():
         console.print(f"[yellow]no journal at {path} yet[/]")
         return 1
-    n = ShadowBook(cfg.strategies.boost, Store(path)).export_csv(args.out)
-    console.print(f"wrote {n} shadow trades to {args.out}")
+    out = getattr(args, "out_flag", None) or args.out
+    n = ShadowBook(cfg.strategies.boost, Store(path)).export_csv(out)
+    console.print(f"wrote {n} shadow trades to {out}")
     return 0
 
 
@@ -1700,6 +1701,7 @@ def main(argv: list[str] | None = None) -> int:
                    ).set_defaults(fn=cmd_net_check)
     ex = sub.add_parser("export-shadow", help="write every BOOST shadow trade (with trigger features) to a CSV")
     ex.add_argument("out", nargs="?", default="boost_shadow.csv")
+    ex.add_argument("--out", dest="out_flag", help="same as giving the file name directly")
     ex.add_argument("--db", help="journal path (default: storage.db_path)")
     ex.set_defaults(fn=cmd_export_shadow)
     bb = sub.add_parser("backtest-boost", help="replay the recorded BOOST triggers under other rules and compare")
