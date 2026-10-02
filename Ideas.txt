@@ -1894,8 +1894,36 @@ and graduation price curves (`memebot migration-curve`).
     on-chain in one request every 10 s.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: RE-EXPORT AFTER THE BIG TEST
 
+214. Will the BOOST last, and is the crowd eating it?   [RESEARCHED: NOT YET]
+    What pump.fun says (TheBlock, KuCoin): BOOST is the default, hardcoded into every
+    migration, no end date announced. It recycles the ~20% of migration liquidity that
+    used to be locked in the pool: ~17.6 SOL (USDC pairs ~$2,516) of buys over the
+    first 5 minutes, tokens burned. Mayhem coins usually don't get it (we skip them).
+    The strategy is public: write-ups describe bots buying the end of the curve "to
+    dump into the protocol's guaranteed buy wall", and graduations jumped ~8x the week
+    BOOST launched as traders bid harder for coins near graduation.
+    Our data, weekly since Jul 21 (research/boost_decay_study.py): 81-89% of coins that
+    touched 85% graduated every week, no trend. Today's rule's graduates made +4% to
+    +65% a trade each week, no downward trend. Crowding is visible but mild: 9 buyers on
+    the climb from 75% to 85% in late July, 11-14 lately, with smaller buys (0.9 -> 0.6
+    SOL). After graduation the typical coin slides (median -5% at 1 min, -15/-20% at
+    5 min, -45% at 10 min) but 10-14% double; the average peaks at 300-360 s and drops
+    once the buyback ends. The profit is those doublers; 300 s stays right.
+    Live week (#213): 92% chance the true average is above 0 (85% after a 3-point fill
+    haircut: second-by-second replays ran 2.9 +- 3.3 points under the candles, paper
+    fills 0.5% above the decision). It rests on 2-3 coins a week (without the best 3:
+    0.0%), which is the strategy's shape, not a flaw: what to watch is that the 2x+
+    share after graduation stays ~10-15%.
+    Next: a weekly "BOOST health" line (graduation share of 85% touchers, 2x+ share at
+    300 s, buyers on the climb) once the PC runs 24/7; and check how many coins are
+    USDC-paired (their BOOST is ~$2,516; our scanner skips non-standard curves).
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: WATCH WEEKLY
+
 ================================================================================
- MY TOP LIST (updated Oct 1)
+ MY TOP LIST (updated Oct 2)
+   Oct 2: our own week (#213): 169 trades, +14.9%, 90.5% graduated; scan-miss fix. Research (#214): BOOST is
+   pump.fun's default with no end date; the farming is public but no decay in 10 weeks; 300 s confirmed;
+   ~92% chance the live edge is real, resting on 2-3 big coins a week.
    Oct 1, night: the number to watch is the graduation share (#212): ~80% of buys must graduate to break
    even; called coins did 84-90%, every new coin 74% (31 trades). The scorecard verdict is recalibrated
    (it used to flag most healthy runs) and now reads graduation against break-even.

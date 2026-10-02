@@ -154,6 +154,15 @@ said "different from the history" in about 80% of healthy runs at 75% graduation
 looks broken, the verdict reads the graduation share against the ~80% break-even: above, below, or too close
 to call (±1.64 standard errors).
 
+## Our first live week (Oct 2, Ideas #213, #214)
+
+169 shadow trades (Sept 25 - Oct 2, research/shadow_oct2.csv): +14.9% a trade, typical +0.6%, 90.5%
+graduated (break-even ~80%), 4 jackpots. Resampled, there's about a 92% chance the true average is above
+zero (85% after a 3-point allowance for real fills). Without the best coin it's +5.5%, without the best
+three 0.0%: two or three big coins carry each week, as in the history. The BOOST itself shows no sign of
+wearing off over 10 weeks, though more traders now crowd the last climb. Still paper only: 169 trades is
+a few percent of the ~3,200 it takes to prove a +4% edge.
+
 ## What to expect even if it passes
 
 The results have a heavy tail: most days end a little down, and a few coins make the month. At ~20 BOOST
