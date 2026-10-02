@@ -1934,31 +1934,49 @@ and graduation price curves (`memebot migration-curve`).
     Live graduates graduate fast: median 0.7 min after the buy, 90% within 11 min.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT, IF EVER
 
-216. A "dead coin" exit: sell a crash that doesn't bounce   [RESEARCHED: PROMISING]
+216. A "dead coin" exit: sell a crash that doesn't bounce   [RESEARCHED: PROMISING, SEE #217]
     Your question: do crashes step down, so a smart stop could get out early? And how many dipped
-    coins come back? research/dip_recovery_study.py, today's rule's 441 history trades, followed on
-    1-minute candles from the buy to graduation / the 2-hour limit:
-    - Dips are normal: 97-100% of coins that dipped up to 50% below our buy still graduated (the
-      30-50% dippers even averaged +57%). Past -70% a coin is dead (7% graduated, -84%).
-    - Coming back: of coins down 20%+ / 30% / 40% / 50% / 70%, 77 / 58 / 41 / 28 / 7% got back to our
-      buy price, 75 / 54 / 37 / 22 / 7% back near their earlier peak.
-    - The losers crash in one step, not a staircase: half went from -20% to -50% inside one
-      minute (median biggest one-minute drop 46% of our price), most within 2 minutes of the buy.
-      So a plain stop sells the dips that recover (-30%: up to -12 points a trade) or fills far
-      below its level.
-    - But a crash that doesn't bounce is recognizable: a price that CLOSED 30%+ below our buy for
-      2 minutes in a row caught 53 coins, all 53 never graduated (0 of the 385 graduates ever did
-      that). Selling then instead of at 2 h saves ~20 points on each dead coin: +1.5 (+-1.0) /
-      +3.3 (+-1.5) / +2.3 (+-3.6) points a trade on H1 / H2 / F; still +0.5 / +1.8 / +0.2 with 15%
-      slippage on the sale. 1 minute below -30% also sells 10 graduates (they ended -39% anyway).
-    - Live week: the 2 coins that graduated after the 2-hour limit were only ~20% down, so this rule
-      would have kept them.
-    Next: a shadow variant ("dead coin: 2 min below -30%") to measure it on our own coins, then switch
-    it on if it holds up. Found on history, so it gets the forward test like everything else.
+    coins come back? research/dip_recovery_study.py, today's rule's 441 history trades on 1-minute
+    candles from the buy to graduation / the 2-hour limit.
+    CORRECTION (Oct 2, night): the dip and plain-stop numbers first reported here counted the low of
+    the minute we bought in, which includes prices from before our buy (the coin still climbing), so
+    graduates looked like they dipped 20-50% and came back. On every trade's own price (#217) almost
+    none do. What still holds (it used candle closes, all after our buy):
+    - The losers crash in one step: half went from -20% to -50% inside one minute, most within 2
+      minutes of the buy.
+    - A price that CLOSED 30%+ below our buy for 2 minutes in a row caught 53 coins, all 53 never
+      graduated, 0 of the 385 graduates. Selling then instead of at 2 h: +1.5 (+-1.0) / +3.3 (+-1.5) /
+      +2.3 (+-3.6) points a trade on H1 / H2 / F. #217 does the same at second resolution and finds
+      selling faster is better.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD AS A SHADOW VARIANT NEXT
+
+217. Crashes second by second: any warning, and how fast to sell?   [RESEARCHED: SELL WITHIN SECONDS]
+    research/crash_trades_download.py saved every trade from 85% to 20 minutes later for the coins the
+    rule bought that never graduated (45 of 56 downloaded; pump.fun rate-limited the rest);
+    research/crash_seconds_study.py replays today's rule on every trade's own price (430 trades:
+    385 graduated, 45 crashed), 1 s reaction, 2% slippage on the sale.
+    - Real dips are small: of the 385 graduates, 361 never traded more than 20% below our fill,
+      5 went 20-30%, none went further. Of the 45 losers, 39 went 70%+ down.
+    - So 30% below our fill is a clean line: 45 trades crossed it, 1 graduated (2%). Of coins that
+      fell 10%+ / 20%+ / 30%+ / 50%+ below our fill, 74 / 28 / 16 / 12% traded back at our fill
+      afterwards (dead-coin bounces mostly) and 63 / 12 / 2 / 2% graduated.
+    - No reliable warning before the crash: in 44 crashes the wallet that dumped had sold anything
+      earlier in only 12, a median 6 s before. Most dumps are one sell out of nowhere, usually by a
+      wallet that bought around the time we did (median 12 s before our buy).
+    - What works is selling right after it: "30% below our fill for 5 s" = +2.2 (+-1.3) / +5.0 (+-2.0)
+      / +0.6 (+-1.2) points a trade on H1 / H2 / F and sells 0 graduates; instantly +2.9 / +5.7 / +0.6
+      but sells 1 graduate; waiting 30 / 60 / 120 s gives back more each time (120 s: +0.8 / +2.5 /
+      -0.9). The 11 losers not downloaded would add to the gain, not take from it.
+    Next: the user decides. Options: (1) a shadow variant first (forward test, no trading change),
+    (2) switch it on in paper now: it sells only coins already 30% below our buy for 5 s, which
+    in 441 history trades were all dead but one.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT, THEN ON
 
 ================================================================================
  MY TOP LIST (updated Oct 2)
+   Oct 2, night (#217): second by second, crashes give no reliable warning (the dumper sold earlier in
+   12 of 44, ~6 s before), but selling within 5 s once a coin is 30% below our buy adds +2.2 / +5.0 / +0.6
+   points a trade and never sold a coin that went on to graduate. Real dips of graduates stay under 30%.
    Oct 2, later: a "dead coin" exit (#216): a price that closed 30%+ below our buy for 2 minutes in a row
    never graduated (53 of 53); selling then adds +1.5 to +3.3 points a trade in every history period.
    Next: measure it as a shadow variant.
