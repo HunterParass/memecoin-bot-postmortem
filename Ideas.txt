@@ -1950,7 +1950,7 @@ and graduation price curves (`memebot migration-curve`).
       selling faster is better.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD AS A SHADOW VARIANT NEXT
 
-217. Crashes second by second: any warning, and how fast to sell?   [RESEARCHED: SELL WITHIN SECONDS]
+217. Crashes second by second: any warning, and how fast to sell?   [BUILT: MEASURING, NOT TRADING]
     research/crash_trades_download.py saved every trade from 85% to 20 minutes later for the coins the
     rule bought that never graduated (45 of 56 downloaded; pump.fun rate-limited the rest);
     research/crash_seconds_study.py replays today's rule on every trade's own price (430 trades:
@@ -1967,10 +1967,12 @@ and graduation price curves (`memebot migration-curve`).
       / +0.6 (+-1.2) points a trade on H1 / H2 / F and sells 0 graduates; instantly +2.9 / +5.7 / +0.6
       but sells 1 graduate; waiting 30 / 60 / 120 s gives back more each time (120 s: +0.8 / +2.5 /
       -0.9). The 11 losers not downloaded would add to the gain, not take from it.
-    Next: the user decides. Options: (1) a shadow variant first (forward test, no trading change),
-    (2) switch it on in paper now: it sells only coins already 30% below our buy for 5 s, which
-    in 441 history trades were all dead but one.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT, THEN ON
+    Oct 2: the user chose to measure it first. `memebot report` and the weekly email show "dead-coin
+    exit": the rule replayed on our own closed trades' stored per-second price paths vs holding, how
+    many it would have sold and how many of those graduated anyway (DEAD_COIN_PCT / DEAD_COIN_S in
+    memebot/strategy/boost.py). Trading doesn't change. If after 2-3 weeks it gains and sells no
+    graduates, switch it on as an exit.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: READ IT IN 2-3 WEEKS, THEN DECIDE
 
 ================================================================================
  MY TOP LIST (updated Oct 2)

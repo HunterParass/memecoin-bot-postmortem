@@ -249,6 +249,40 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
     return exit_t, ret, reason
 
 
+# Ideas #217: a coin that has stayed 30% below our entry for 5 s never came back in the history (1 of 45 such coins
+# graduated; none of 385 graduates went that low), and selling then beat holding by +2.2 / +5.0 / +0.6 points a trade.
+# Measured on our own coins' price paths (ShadowBook.dead_coin_line) before it may ever trade.
+DEAD_COIN_PCT = 30.0
+DEAD_COIN_S = 5.0
+
+
+def dead_coin_sale(path: list, t0: float, entry_ts: float, entry_price: float, until: float,
+                   pct: float = DEAD_COIN_PCT, hold_s: float = DEAD_COIN_S,
+                   delay_s: float = TICK_DELAY_S) -> tuple[float, float] | None:
+    """(time, price) of a dead-coin sale on a stored price path (one price a second: [[seconds after t0, price]]):
+    the price stayed `pct`% below `entry_price` for `hold_s` seconds (a trade back above the line starts over),
+    sold `delay_s` later at the first price from then on. None if it didn't happen before `until`."""
+    line = entry_price * (1 - pct / 100)
+    pts = [(t0 + s, p) for s, p in path if p and entry_ts + delay_s <= t0 + s < until]
+    since = trigger = None
+    for t, p in pts:
+        if since is not None and t >= since + hold_s:
+            trigger = since + hold_s
+            break
+        if p <= line:
+            since = t if since is None else since
+        else:
+            since = None
+    if trigger is None:
+        if since is None or until < since + hold_s:
+            return None
+        trigger = since + hold_s   # no trade back above the line before `until`: a coin nobody trades any more
+    sell_at = trigger + delay_s
+    later = [p for t, p in pts if t >= sell_at]
+    before = [p for t, p in pts if t < sell_at]
+    return sell_at, (later[0] if later else before[-1])
+
+
 def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_at: float | None, until: float,
                    costs: SideCosts, stop_pct: float = 30.0, exit_after_s: float = 180.0,
                    curve_time_stop_s: float | None = None, delay_s: float = TICK_DELAY_S
@@ -1219,6 +1253,47 @@ class ShadowBook:
             out.append(line)
         return out
 
+    def dead_coin_line(self, now: float, days: float = 14.0) -> str | None:
+        """Ideas #217, measured before it may trade: selling a coin once it has stayed DEAD_COIN_PCT% below our entry
+        for DEAD_COIN_S seconds, on our own closed trades' stored price paths, against holding as today. A graduate
+        with no path counts 0 (none fell that far in the history); a coin that never graduated and has no path yet
+        is left out and counted."""
+        if self.store is None:
+            return None
+        c = self.costs
+        diffs: list[float] = []
+        sold = sold_grad = no_path = 0
+        for t in self.trades:
+            if not t.closed or t.ret_pct is None or not t.entry_price or now - t.ts > days * 86400:
+                continue
+            data = self.store.path_get(t.mint)
+            if not data or not data.get("path"):
+                if t.graduated_at is not None:
+                    diffs.append(0.0)
+                else:
+                    no_path += 1
+                continue
+            until = t.graduated_at if t.graduated_at is not None else (t.exit_ts or now)
+            hit = dead_coin_sale(data["path"], data.get("t0", t.ts), t.entry_ts or t.ts, t.entry_price, until)
+            if hit is None:
+                diffs.append(0.0)
+                continue
+            px = hit[1]
+            ret = ((px / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_curve_pct / 100) - c.fixed_pct / 100 - 1)
+                   * 100 if c is not None else (px / t.entry_price - 1) * 100)
+            diffs.append(ret - t.ret_pct)
+            sold += 1
+            sold_grad += t.graduated_at is not None
+        if len(diffs) < 5:
+            return None
+        noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5
+        line = (f"  dead-coin exit (#217: sell once {DEAD_COIN_PCT:.0f}% below our entry for {DEAD_COIN_S:.0f} s), on "
+                f"{len(diffs)} of our own trades (last {days:.0f} days): {statistics.mean(diffs):+.1f} points a trade vs "
+                f"holding (noise ±{noise:.1f}); it would have sold {sold}, {sold_grad} of which graduated anyway")
+        if no_path:
+            line += f"; {no_path} coins that never graduated have no price path yet"
+        return line + "   [history: +2.2 / +5.0 / +0.6, no graduate sold]"
+
     def exit_timing_line(self, now: float, days: float = 14.0, times=(240, 270, 285, 315, 330, 360)) -> str | None:
         """Ideas #210: selling earlier or later than `exit_after_s` after graduation, on our own coins' stored price
         paths (one price a second, kept to 2 minutes past the sale). pump.fun's buyback (~17.6 SOL in ~30 buys)
@@ -1538,7 +1613,8 @@ class ShadowBook:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
         lines.extend(self.entry_rule_lines(now))
-        for extra in (self.exit_timing_line(now), self.ticks_vs_candles(now), self.slippage_line(now),
+        for extra in (self.exit_timing_line(now), self.dead_coin_line(now), self.ticks_vs_candles(now),
+                      self.slippage_line(now),
                       self.alarm_line(self.store.closed_positions()) if self.store is not None else None):
             if extra:
                 lines.append(extra)

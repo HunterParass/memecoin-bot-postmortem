@@ -858,6 +858,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         etl = book.exit_timing_line(now)
         if etl:
             plain(etl)
+        dcl = book.dead_coin_line(now)
+        if dcl:
+            plain(dcl)
         rec = book.recording_line(now)
         if rec:
             plain(rec)

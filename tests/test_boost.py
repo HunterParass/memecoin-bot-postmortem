@@ -2132,3 +2132,40 @@ def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break
     assert "below the ~80%" in verdict(140, 60, grad_ret=40.0)         # 70%, not broken, but losing
     v = verdict(30, 30)                                                 # 50% graduate
     assert "something looks broken: only 50% graduated (under 65%)" in v
+
+
+def test_dead_coin_sale_waits_out_a_dip_but_sells_a_crash_that_stays_down():
+    from memebot.strategy.boost import dead_coin_sale
+
+    entry = 1.0
+    dip = [[s, 1.0] for s in range(0, 10)] + [[10, 0.65], [11, 0.66], [12, 0.68], [13, 0.9]] + [[s, 1.1] for s in range(14, 40)]
+    assert dead_coin_sale(dip, 0.0, 0.0, entry, until=40.0) is None              # 3 s below the line, then back
+    crash = [[s, 1.0] for s in range(0, 10)] + [[s, 0.2] for s in range(10, 30)]
+    t, px = dead_coin_sale(crash, 0.0, 0.0, entry, until=30.0)
+    assert t == 10 + 5 + 2 and px == 0.2                                         # 5 s below, sold 2 s later
+    dead = [[s, 1.0] for s in range(0, 10)] + [[10, 0.1]]                         # one dump, then nobody trades
+    assert dead_coin_sale(dead, 0.0, 0.0, entry, until=7200.0) == (17.0, 0.1)
+    assert dead_coin_sale(dead, 0.0, 0.0, entry, until=12.0) is None              # graduated (or ended) before 5 s
+    assert dead_coin_sale(crash, 0.0, 25.0, entry, until=30.0) is None            # only after our entry
+
+
+def test_dead_coin_line_measures_the_exit_on_our_own_paths():
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store, costs=CostModel(Config().execution))
+    for i in range(6):
+        st = book.record(trig(f"G{i}", ts=NOW - 3600), traded=True)
+        st.entry_ts, st.entry_price, st.exit_ts, st.ret_pct, st.reason = NOW - 3590, 1e-7, NOW - 3000, 10.0, "sold into BOOST"
+        st.graduated_at = NOW - 3300
+        if i < 3:   # a graduate's path that dips 10% and recovers: never sold
+            store.path_put(st.mint, st.ts, {"t0": st.ts, "path": [[s, 1e-7 * (0.9 if 20 < s < 40 else 1.0)]
+                                                                  for s in range(0, 300)]})
+    st = book.record(trig("DEAD", ts=NOW - 3600), traded=True)
+    st.entry_ts, st.entry_price, st.exit_ts, st.ret_pct, st.reason = NOW - 3590, 1e-7, NOW - 60, -90.0, "time stop"
+    store.path_put("DEAD", st.ts, {"t0": st.ts, "path": [[s, 1e-7] for s in range(0, 20)] + [[s, 0.4e-7] for s in range(20, 900)]})
+    st2 = book.record(trig("NOPATH", ts=NOW - 3600), traded=True)
+    st2.entry_ts, st2.entry_price, st2.exit_ts, st2.ret_pct, st2.reason = NOW - 3590, 1e-7, NOW - 60, -90.0, "time stop"
+    line = book.dead_coin_line(NOW)
+    assert "on 7 of our own trades" in line and "it would have sold 1, 0 of which graduated anyway" in line
+    assert "1 coins that never graduated have no price path yet" in line
+    gain = float(line.split("days): ")[1].split(" points")[0])
+    assert gain > 0      # the dead coin sold near -60% instead of ending at -90%

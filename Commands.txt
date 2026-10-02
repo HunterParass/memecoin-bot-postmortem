@@ -133,6 +133,8 @@ D. UPDATING TO THE NEWEST VERSION
        and start with the "BOOST scorecard" at the top. From school: /scorecard on Telegram.
        Read "graduated after the buy" first: about 80% is needed to break even, and it settles
        long before the average does. The Verdict line says when something looks broken.
+       Further down, "dead-coin exit" measures selling a coin once it's 30% below our buy for 5 s
+       (not switched on yet): after 2-3 weeks, if it gains and sold no graduates, we turn it on.
     What to expect: most trades lose a little, a few coins make the week. A weekend is ~20-40
     trades: enough to see that it runs and the numbers look like the history, not enough to
     prove anything (research/LIVE_READINESS.md, "How long until we know").
