@@ -88,7 +88,7 @@ def cmd_init(args: argparse.Namespace) -> int:
             console.print(f"[red]{src} not found[/]")
             continue
         if overrides and dst == args.config:
-            Path(dst).write_text(apply_overrides(s.read_text(), overrides))
+            Path(dst).write_text(apply_overrides(s.read_text(encoding="utf-8"), overrides), encoding="utf-8")
             console.print(f"[green]created {dst}[/] tuned for a {args.bankroll} SOL bankroll:")
             for (sec, key), val in overrides.items():
                 console.print(f"  {sec}.{key} = {val}")
@@ -385,7 +385,7 @@ def warn_stale_settings(path: str) -> list[str]:
     from .config import stale_settings
 
     try:
-        raw = yaml.safe_load(Path(path).read_text()) or {} if Path(path).exists() else {}
+        raw = yaml.safe_load(Path(path).read_text(encoding="utf-8-sig")) or {} if Path(path).exists() else {}
     except Exception:
         return []
     msgs = stale_settings(raw)
@@ -1437,7 +1437,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     if cfg_path.exists():
         import yaml as _yaml
 
-        raw = _yaml.safe_load(cfg_path.read_text()) or {}
+        raw = _yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig")) or {}
     for warning in stale_settings(raw):
         line(None, warning)
     enabled = [n for n in ("boost", "migration", "momentum", "curve", "copytrade", "swing")

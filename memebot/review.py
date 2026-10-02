@@ -288,7 +288,7 @@ async def run_review(store: Store, cfg: Config, now: float | None = None, client
         return ReviewResult(False, None, None, f"unparseable review output (stop_reason={msg.stop_reason})")
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"review-{day}.md"
-    path.write_text(render_markdown(data, ctx))
+    path.write_text(render_markdown(data, ctx), encoding="utf-8")
     (out_dir / f"review-{day}.json").write_text(json.dumps({"review": data, "context": ctx}, indent=2, default=str))
     store.event("review", data.get("headline", ""), data={"proposals": data.get("proposals")}, ts=now)
     return ReviewResult(True, path, data)

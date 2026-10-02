@@ -37,7 +37,7 @@ def setup_logging(log_dir: str = "logs", level: str = "INFO") -> None:
     console = RichHandler(rich_tracebacks=True, show_path=False, markup=False)
     console.setLevel(level)
     fileh = logging.handlers.RotatingFileHandler(
-        Path(log_dir) / "memebot.log", maxBytes=10_000_000, backupCount=5
+        Path(log_dir) / "memebot.log", maxBytes=10_000_000, backupCount=5, encoding="utf-8"   # coin names hold emoji
     )
     fileh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     fileh.setLevel("DEBUG")

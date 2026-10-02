@@ -10,13 +10,18 @@ venv/
 build/
 dist/
 
-# Secrets - NEVER commit these
+# Secrets - NEVER commit these (any .env-like name, e.g. a mistyped .enve)
 .env
+.env*
+!.env.example
 *.keypair.json
 wallet*.json
 id.json
 
-# Runtime data
+# Runtime data and your own settings
+config.yaml
+data/
+/boost_shadow.csv
 data/*.db
 data/*.db-*
 data/history/

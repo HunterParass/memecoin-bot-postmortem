@@ -68,3 +68,31 @@ def test_the_updater_checks_that_the_install_still_imports():
     from memebot.utils.version import check_install
 
     assert check_install() is None          # this test environment has the package installed
+
+
+def test_export_writes_utf8_so_emoji_coin_names_work_on_windows(tmp_path):
+    import csv
+
+    from memebot.config import Config
+    from memebot.portfolio.store import Store
+    from memebot.strategy.boost import BoostTrigger, ShadowBook
+
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    book.record(BoostTrigger("MINT1", "\U0001d54fCOIN", 1_790_000_000.0, 50e9, 0.85, 0.0, None, 0.0), traded=False)
+    out = tmp_path / "s.csv"
+    assert book.export_csv(str(out)) == 1
+    [row] = list(csv.DictReader(out.open(encoding="utf-8")))
+    assert row["symbol"] == "\U0001d54fCOIN"
+
+
+def test_env_saved_with_a_bom_still_loads_its_first_key(tmp_path, monkeypatch):
+    from memebot.config import load_dotenv
+
+    env = tmp_path / ".env"
+    env.write_bytes("﻿MEMEBOT_TEST_KEY=abc\n".encode("utf-8"))
+    monkeypatch.delenv("MEMEBOT_TEST_KEY", raising=False)
+    load_dotenv(env)
+    import os
+
+    assert os.environ.get("MEMEBOT_TEST_KEY") == "abc"
+    monkeypatch.delenv("MEMEBOT_TEST_KEY", raising=False)

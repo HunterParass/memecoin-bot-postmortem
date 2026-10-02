@@ -798,7 +798,7 @@ def load_dotenv(path: str | Path = ".env") -> None:
     if not p.exists():
         return
     values: dict[str, str] = {}
-    for raw in p.read_text().splitlines():
+    for raw in p.read_text(encoding="utf-8-sig", errors="replace").splitlines():   # Notepad may add a BOM
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -815,7 +815,7 @@ def load_dotenv(path: str | Path = ".env") -> None:
 def load_config(path: str | Path | None = "config.yaml") -> Config:
     data: dict = {}
     if path is not None and Path(path).exists():
-        data = yaml.safe_load(Path(path).read_text()) or {}
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8-sig")) or {}
     cfg = Config.model_validate(data)
     helius = os.getenv("HELIUS_API_KEY")
     if helius and cfg.api.rpc_url == ApiConfig().rpc_url:

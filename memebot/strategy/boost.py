@@ -1327,7 +1327,7 @@ class ShadowBook:
             r = t.variants.get(n)
             return None if r is None else ("no trade" if r["ret"] is None else round(r["ret"], 2))
 
-        with open(path, "w", newline="") as f:
+        with open(path, "w", newline="", encoding="utf-8") as f:   # coin names hold emoji
             w = csv.writer(f)
             w.writerow(base + feats + [f"variant: {n}" for n in names])
             for t in sorted(trades, key=lambda t: t.ts):
