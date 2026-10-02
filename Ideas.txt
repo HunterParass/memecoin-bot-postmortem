@@ -1875,6 +1875,25 @@ and graduation price curves (`memebot migration-curve`).
     works on every new coin, not just called ones.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH IT FIRST
 
+213. Our own first week, out of sample (research/shadow_oct2.csv)   [CHECKED + 1 FIX]
+    461 triggers Sept 25 - Oct 2, 169 bought by today's rule: +14.9% a trade, typical
+    +0.6%, middle 80% -2.4%, +5.5% without the best coin, 90.5% graduated (break-even
+    ~80%, #212), 4 jackpots; graduates +25%, the rest -82%. Matches the called-coin
+    history, not the 74% of the small every-coin sample.
+    Selling at 300 s still beats 180/240/360 s on our coins (-11 / -9 / -4 points, all
+    within noise). "Buy earlier" looks far better on the bought coins only (+31 points
+    at 60%), but that is hindsight: they all went on to reach 85%. Counted per trigger
+    (the bot's variant table) it is noise. Coin types and the small-buy skip: 27 coins
+    with climb data, all graduated; skipped climbs +88% (4) vs +0% (23), the opposite of
+    the history but far too few. Revisit at ~100 coins with climb data.
+    FIX: 41 of the 169 were labelled "never reached 85%" by the live bot. Its scan is
+    pump.fun's 100 most recently traded coins (~14 s of trading; a coin near 85% is in
+    it on ~80% of scans, measured live), and a coin leaves it for good when it
+    graduates, so a watched coin that graduated unseen (mostly while the laptop slept)
+    timed out as "never reached 85%". Watched coins missing from a scan are now read
+    on-chain in one request every 10 s.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: RE-EXPORT AFTER THE BIG TEST
+
 ================================================================================
  MY TOP LIST (updated Oct 1)
    Oct 1, night: the number to watch is the graduation share (#212): ~80% of buys must graduate to break
