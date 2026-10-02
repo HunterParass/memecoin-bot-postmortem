@@ -1919,6 +1919,21 @@ and graduation price curves (`memebot migration-curve`).
     USDC-paired (their BOOST is ~$2,516; our scanner skips non-standard curves).
     IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: WATCH WEEKLY
 
+215. Don't sell a crashed coin: wait for it to come back?   [TESTED: NO, ONE TWIST TO WATCH]
+    Your observation (coins that crash and come back) is why BOOST has no stop loss:
+    near graduation coins dip and recover, and a stop sells the dip (live week: a -30%
+    stop -3.2 points a trade, -50% +0.9, both noise). The only exit before graduation
+    is the 2-hour limit; those sales average about -80%. Holding longer
+    (research/hold_limit_study.py, 441 history trades): 0.5 h +6.1 / +10.1%, 2 h +5.5 /
+    +9.4%, 4-24 h +5.3 / +9.3% a trade (H1 / H2). No coin graduated more than 2 h after
+    our buy; a coin still on the curve at 2 h is dead. Live week: 15 coins sold at 2 h,
+    13 had crashed (-71% to -94%) and never came back; 2 were only down ~20% and did
+    graduate 3-5 h later. So the useful version is the reverse of a stop: "at 2 h,
+    keep waiting only if the price is still near the entry". 2 cases, worth maybe
+    +0.3 points a trade: measure it as a shadow variant, don't trade it yet.
+    Live graduates graduate fast: median 0.7 min after the buy, 90% within 11 min.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT, IF EVER
+
 ================================================================================
  MY TOP LIST (updated Oct 2)
    Oct 2: our own week (#213): 169 trades, +14.9%, 90.5% graduated; scan-miss fix. Research (#214): BOOST is
