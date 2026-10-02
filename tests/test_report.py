@@ -62,3 +62,9 @@ def test_the_report_shadow_book_measures_from_the_bots_own_sale_time():
     cfg = Config()
     book = boost_book(cfg, Store(":memory:"))
     assert book.exit_after_s == cfg.exits_for("boost").boost_sell_after_s == 300.0   # not the class default (180)
+
+
+def test_the_updater_checks_that_the_install_still_imports():
+    from memebot.utils.version import check_install
+
+    assert check_install() is None          # this test environment has the package installed

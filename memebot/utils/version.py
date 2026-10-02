@@ -82,8 +82,29 @@ def install_deps(timeout_s: float = 600.0) -> str | None:
     import sys
 
     try:
-        out = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-e", "."], cwd=REPO,
+        out = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-e", ".[all]"], cwd=REPO,
                              timeout=timeout_s, capture_output=True, text=True)
     except (OSError, subprocess.SubprocessError) as exc:
         return str(exc)
-    return None if out.returncode == 0 else (out.stderr.strip().splitlines() or ["pip failed"])[-1]
+    if out.returncode != 0:
+        return (out.stderr.strip().splitlines() or ["pip failed"])[-1]
+    return check_install()
+
+
+def check_install() -> str | None:
+    """Can Python find the bot from outside its folder (as the `memebot` command does)? On Windows, pip rewriting
+    memebot.exe while it runs can leave the package uninstalled. The bot itself keeps working (the supervisor
+    starts it with `python -m memebot` from this folder); only the `memebot` command breaks."""
+    import sys
+    import tempfile
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = subprocess.run([sys.executable, "-c", "import memebot"], cwd=tmp, timeout=60,
+                                 capture_output=True, text=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return str(exc)
+    if out.returncode == 0:
+        return None
+    return ("the install broke (No module named 'memebot'); the bot keeps running, but on the PC stop it and run "
+            "pip install -e \".[all,dev]\" (until then use `python -m memebot ...` from the bot's folder)")

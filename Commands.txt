@@ -109,13 +109,19 @@ C. START / STOP / RESTART
 -----------------------------------------------------------------------
 D. UPDATING TO THE NEWEST VERSION
 -----------------------------------------------------------------------
+  Easiest: double-click scripts\windows\update-memebot.bat, or send /update yes on Telegram.
+  Both download the new code and restart the bot, and reinstall only when it needs new libraries.
+
+  By hand:
   cd %USERPROFILE%\ClaudeBot
   .venv\Scripts\activate
   git pull
-  pip install -e ".[all,dev]"
   memebot restart
 
-  (Or double-click scripts\windows\update-memebot.bat, or send /update yes on Telegram.)
+  ONLY if git pull listed pyproject.toml among the changed files (new libraries): stop the bot
+  first (Ctrl+C in its window), THEN run  pip install -e ".[all,dev]", then start it again.
+  Never run pip install while the bot is running: Windows locks memebot.exe and the install can
+  break ("No module named 'memebot'", see section I).
 
   THIS WEEKEND ("the big test"), once after updating:
     1. memebot status
@@ -207,6 +213,10 @@ H. TELEGRAM COMMANDS (from your phone, only your chat id is obeyed)
 I. WHEN SOMETHING GOES WRONG
 -----------------------------------------------------------------------
   "memebot is not recognized"       You forgot:  .venv\Scripts\activate
+  "No module named 'memebot'"       The install broke (usually pip ran while the bot was running). Stop
+                                    the bot, then:  pip install -e ".[all,dev]". Until it's fixed,
+                                    python -m memebot ...  works instead of  memebot ...  (run it from
+                                    inside the ClaudeBot folder).
   "SSLV3_ALERT_HANDSHAKE_FAILURE"   A web filter (school network/laptop) blocks crypto sites. Run
                                     memebot net-check. Use the home PC or phone hotspot.
   "pump.fun refused N scans"        pump.fun is rate-limiting your IP (VPNs do this). Turn the VPN off.
