@@ -1934,8 +1934,34 @@ and graduation price curves (`memebot migration-curve`).
     Live graduates graduate fast: median 0.7 min after the buy, 90% within 11 min.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: SHADOW VARIANT, IF EVER
 
+216. A "dead coin" exit: sell a crash that doesn't bounce   [RESEARCHED: PROMISING]
+    Your question: do crashes step down, so a smart stop could get out early? And how many dipped
+    coins come back? research/dip_recovery_study.py, today's rule's 441 history trades, followed on
+    1-minute candles from the buy to graduation / the 2-hour limit:
+    - Dips are normal: 97-100% of coins that dipped up to 50% below our buy still graduated (the
+      30-50% dippers even averaged +57%). Past -70% a coin is dead (7% graduated, -84%).
+    - Coming back: of coins down 20%+ / 30% / 40% / 50% / 70%, 77 / 58 / 41 / 28 / 7% got back to our
+      buy price, 75 / 54 / 37 / 22 / 7% back near their earlier peak.
+    - The losers crash in one step, not a staircase: half went from -20% to -50% inside one
+      minute (median biggest one-minute drop 46% of our price), most within 2 minutes of the buy.
+      So a plain stop sells the dips that recover (-30%: up to -12 points a trade) or fills far
+      below its level.
+    - But a crash that doesn't bounce is recognizable: a price that CLOSED 30%+ below our buy for
+      2 minutes in a row caught 53 coins, all 53 never graduated (0 of the 385 graduates ever did
+      that). Selling then instead of at 2 h saves ~20 points on each dead coin: +1.5 (+-1.0) /
+      +3.3 (+-1.5) / +2.3 (+-3.6) points a trade on H1 / H2 / F; still +0.5 / +1.8 / +0.2 with 15%
+      slippage on the sale. 1 minute below -30% also sells 10 graduates (they ended -39% anyway).
+    - Live week: the 2 coins that graduated after the 2-hour limit were only ~20% down, so this rule
+      would have kept them.
+    Next: a shadow variant ("dead coin: 2 min below -30%") to measure it on our own coins, then switch
+    it on if it holds up. Found on history, so it gets the forward test like everything else.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD AS A SHADOW VARIANT NEXT
+
 ================================================================================
  MY TOP LIST (updated Oct 2)
+   Oct 2, later: a "dead coin" exit (#216): a price that closed 30%+ below our buy for 2 minutes in a row
+   never graduated (53 of 53); selling then adds +1.5 to +3.3 points a trade in every history period.
+   Next: measure it as a shadow variant.
    Oct 2: our own week (#213): 169 trades, +14.9%, 90.5% graduated; scan-miss fix. Research (#214): BOOST is
    pump.fun's default with no end date; the farming is public but no decay in 10 weeks; 300 s confirmed;
    ~92% chance the live edge is real, resting on 2-3 big coins a week.
