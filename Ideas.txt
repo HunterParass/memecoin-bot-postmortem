@@ -2086,6 +2086,10 @@ and graduation price curves (`memebot migration-curve`).
     while the last 50 shadow trades' graduation share is under the fail-fast cut
     (~64% at 50 trades, FAILFAST_CUTS), "warming up" under 50. "average" keeps the
     old rule. Paper still buys through it.
+    On our own live week (165 closed shadow trades, Sept 25 - Oct 2): the new switch
+    stays ON throughout (the last 50 never graduated under 84%, cut 64%); the old
+    one (last 20 above +5%) would have been OFF at 59 of 146 checkpoints in a week
+    that averaged about +14% a trade.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
 
 ================================================================================
