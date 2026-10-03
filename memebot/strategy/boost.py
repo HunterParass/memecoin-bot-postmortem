@@ -82,6 +82,8 @@ TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the tr
 TAPE_TRIES = 3
 RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space the retries out
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
+REALISTIC_PRIORITY_FEE_SOL = 0.0001   # Ideas #218: recent pump.fun slots show ~0.00003-0.00007 SOL lands
+REALISTIC_BUY_SLIPPAGE_PCT = 0.5      # measured drift + our impact, vs the model's 2% (Ideas #218)
 PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
 PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: the first touch of 85% (#191)
@@ -198,6 +200,33 @@ class SideCosts:
                  + costs.account_cost_sol()) / max(size_sol, 1e-6) * 100
         extra_sell = costs.fixed_cost_sol(Stage.MIGRATED) / max(size_sol, 1e-6) * 100
         return cls(curve_side + curve_impact, amm_side, curve_side + curve_impact, fixed, extra_sell)
+
+    @classmethod
+    def realistic(cls, costs: CostModel, size_sol: float, sol_price_usd: float = 150.0,
+                  priority_fee_sol: float = REALISTIC_PRIORITY_FEE_SOL) -> "SideCosts":
+        """What a trade would really cost (Ideas #218): no router fee (Jupiter's /build), a priority fee recent
+        pump.fun transactions show is plenty, and the slippage measured on 430 history buys (the price a second
+        or two after the decision moved -0.03% / -0.2% on average, our own impact ~0.07%) instead of the
+        model's 2% padding; sells keep 1% (selling 2-5 s into the farmers' exit at ~300 s costs 0.7-1.8%).
+        Sandwiches and failed transactions aren't in it: only real fills can measure those."""
+        import copy
+
+        exe = copy.copy(costs.exe)
+        exe.router, exe.priority_fee_sol = "build", priority_fee_sol
+        c = cls.from_model(CostModel(exe), size_sol, sol_price_usd, priority_fee_sol)
+        pad = 2.0 - REALISTIC_BUY_SLIPPAGE_PCT
+        return cls(c.buy_pct - pad, c.sell_amm_pct, c.sell_curve_pct - pad, c.fixed_pct, c.extra_sell_pct)
+
+    @property
+    def round_trip_pct(self) -> float:
+        return self.buy_pct + self.sell_amm_pct + self.fixed_pct
+
+    def renet(self, other: "SideCosts", ret_pct: float, amm: bool) -> float:
+        """A trade's net return under these costs, given its net return under `other`."""
+        s0 = other.sell_amm_pct if amm else other.sell_curve_pct
+        s1 = self.sell_amm_pct if amm else self.sell_curve_pct
+        gross = (1 + ret_pct / 100 + other.fixed_pct / 100) / ((1 - other.buy_pct / 100) * (1 - s0 / 100))
+        return (gross * (1 - self.buy_pct / 100) * (1 - s1 / 100) - self.fixed_pct / 100 - 1) * 100
 
 
 def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduated_at: float | None,
@@ -736,6 +765,7 @@ class ShadowBook:
         self.api = api  # PumpSwapApi
         self.costs = (SideCosts.from_model(costs, cfg.shadow_size_sol, sol_price_usd, cfg.priority_fee_sol)
                       if costs else None)
+        self.realistic_costs = SideCosts.realistic(costs, cfg.shadow_size_sol, sol_price_usd) if costs else None
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
         self._retry_at: dict[str, float] = {}   # "tape:mint" / "path:mint" -> earliest retry after a failure
@@ -1253,6 +1283,23 @@ class ShadowBook:
             out.append(line)
         return out
 
+    def realistic_cost_line(self, now: float, days: float = 7.0) -> str | None:
+        """Ideas #218: the last `days` of closed shadow trades re-scored at realistic costs, next to the book's own
+        conservative model (which the scorecard and the live gate keep using)."""
+        c0, c1 = self.costs, self.realistic_costs
+        if c0 is None or c1 is None:
+            return None
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and t.ret_pct is not None
+                and now - t.exit_ts <= days * 86400]
+        if len(rows) < 5:
+            return None
+        rets = sorted(c1.renet(c0, t.ret_pct, t.graduated_at is not None) for t in rows)
+        rest = statistics.mean(rets[:-3]) if len(rets) > 3 else float("nan")
+        return (f"  at realistic costs (#218: fee-free routing, measured slippage, {REALISTIC_PRIORITY_FEE_SOL:g} SOL "
+                f"priority fee; {c1.round_trip_pct:.1f}% a round trip vs {c0.round_trip_pct:.1f}% in the book): "
+                f"{len(rets)} trades average {statistics.mean(rets):+.1f}%, typical {statistics.median(rets):+.1f}%, "
+                f"without the best 3 {rest:+.1f}%")
+
     def dead_coin_line(self, now: float, days: float = 14.0) -> str | None:
         """Ideas #217, measured before it may trade: selling a coin once it has stayed DEAD_COIN_PCT% below our entry
         for DEAD_COIN_S seconds, on our own closed trades' stored price paths, against holding as today. A graduate
@@ -1613,7 +1660,8 @@ class ShadowBook:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
         lines.extend(self.entry_rule_lines(now))
-        for extra in (self.exit_timing_line(now), self.dead_coin_line(now), self.ticks_vs_candles(now),
+        for extra in (self.realistic_cost_line(now), self.exit_timing_line(now), self.dead_coin_line(now),
+                      self.ticks_vs_candles(now),
                       self.slippage_line(now),
                       self.alarm_line(self.store.closed_positions()) if self.store is not None else None):
             if extra:

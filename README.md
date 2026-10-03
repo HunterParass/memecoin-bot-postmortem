@@ -382,6 +382,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `risk.daily_loss_limit_pct` | 8 | Pause new trades for the day |
 | `risk.max_drawdown_pct` | 25 | Kill switch |
 | `risk.paper_ignores_pauses` | true | Paper mode keeps trading through the kill switch, the daily loss limit and the loss-streak cooldown, and says when real money would have stopped ("bought, real money paused"; `memebot status` too). BOOST's drawdowns are normal: at the paper size a 25-30% kill switch trips in almost every 300-trade replay, good months included. Real money always obeys them |
+| `strategies.boost.buy_slippage_bps` | 800 | Most a BOOST buy may fill above the price the bot saw. Sandwich bots take up to a buy's tolerance; 8% refuses almost no buys (research/COSTS.md). `execution.curve_slippage_bps` (15%) still applies to other curve trades |
 | `resilience.keep_awake` | true | Ask Windows/macOS not to idle-sleep while the bot runs (no admin; ends with the bot). A closed lid still sleeps the laptop |
 | `resilience.sleep_gap_s` | 90 | A gap this long between the bot's 5-second checks means the computer slept: open trades are marked unwatched and the reports leave them out |
 | `resilience.popup_when_blocked` | true | Windows: a message box on screen when a web filter blocks the bot's sites (usually a VPN that dropped when the laptop slept) |

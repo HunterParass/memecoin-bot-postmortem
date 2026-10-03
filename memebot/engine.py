@@ -1212,7 +1212,8 @@ class Engine:
                               pair_created_at=t.created_at, sources=[src])
         sig = Signal(mint=t.mint, symbol=t.symbol, strategy="boost", score=100.0,
                      expected_move_pct=cfg.expected_move_pct,
-                     reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now)
+                     reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now,
+                     slippage_bps=cfg.buy_slippage_bps)
         skips = sum(self.stats.skipped.values())
         if await self.try_enter(sig) is not None:
             self._price_src[t.mint] = src

@@ -1974,8 +1974,35 @@ and graduation price curves (`memebot migration-curve`).
     graduates, switch it on as an exit.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: READ IT IN 2-3 WEEKS, THEN DECIDE
 
+218. The biggest fixable issue: what each trade pays   [RESEARCHED, PARTLY BUILT]
+    research/COSTS.md has everything. The book charges a BOOST round trip 7.7-8.4%;
+    measured piece by piece it should be ~4.5%: the pump.fun and PumpSwap fees (1.25%
+    each, confirmed on pump.fun/docs/fees) are real; the PumpPortal and Jupiter fees
+    (0.5% each) are avoidable with the fee-free /build route (#86); the 2% buy slippage
+    is padding (the price 1-2 s after our decision moves -0.03/-0.2% on average, our
+    impact ~0.07%); priority fees are 3-10x what pump.fun transactions pay. At
+    realistic costs the live week goes from +14.4% / typical +0.2% / without the
+    best 3 -0.4% to +19.1% / +4.4% / +3.7%: the typical trade turns positive.
+    How we got here: half the coins that graduate still lose at the 300 s sale
+    (188 of 385, -18 points a trade, twice what the never-graduates cost); selling
+    them differently was already ruled out (#176/#177/#181); the never-graduates'
+    dumpers (census of 253 crashes: crash ~22 s after the touch, dumper bought ~10 s
+    before it, only 18 of 224 repeat) look like ordinary farmers at our buy. So the
+    lever that helps every trade for sure is cost.
+    Hidden real-money cost: sandwich bots (28M attacks, $383M on Solana in 3 years)
+    take up to the slippage tolerance, and BOOST buys went out with 15%.
+    BUILT Oct 3: BOOST buys send strategies.boost.buy_slippage_bps 8% (refuses 0-1.2%
+    of buys); the report and weekly email show "at realistic costs". The scorecard
+    and live gate keep the conservative model.
+    TO DECIDE: router build (run `memebot swap-check` first) and 0.0001 SOL priority
+    fees; each moves the paper numbers, so start them on a date and read --since.
+    IMPORTANCE 9 | RISK LOW | COST free | EFFORT S | MY CALL: ROUTER + FEES AT THE NEXT RESTART
+
 ================================================================================
- MY TOP LIST (updated Oct 2)
+ MY TOP LIST (updated Oct 3)
+   Oct 3 (#218): the biggest fixable issue is cost: the book charges ~8% a round trip, ~4.5% is realistic
+   (fee-free routing, measured slippage, lower priority fees); at realistic costs the typical trade turns
+   positive. BOOST buys now cap slippage at 8% (sandwich protection). Router + fees: the user's call.
    Oct 2, night (#217): second by second, crashes give no reliable warning (the dumper sold earlier in
    12 of 44, ~6 s before), but selling within 5 s once a coin is 30% below our buy adds +2.2 / +5.0 / +0.6
    points a trade and never sold a coin that went on to graduate. Real dips of graduates stay under 30%.

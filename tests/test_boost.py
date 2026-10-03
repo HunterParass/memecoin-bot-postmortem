@@ -2169,3 +2169,36 @@ def test_dead_coin_line_measures_the_exit_on_our_own_paths():
     assert "1 coins that never graduated have no price path yet" in line
     gain = float(line.split("days): ")[1].split(" points")[0])
     assert gain > 0      # the dead coin sold near -60% instead of ending at -90%
+
+
+async def test_boost_buys_send_a_tight_slippage_limit_against_sandwiches():
+    eng = boost_engine([10.0] * 20)
+    seen = []
+    real_buy = eng.executor.buy
+
+    async def buy(req):
+        seen.append(req.slippage_bps)
+        return await real_buy(req)
+
+    eng.executor.buy = buy
+    assert await eng.boost_once() == 1
+    assert seen == [eng.cfg.strategies.boost.buy_slippage_bps] == [800]   # not execution.curve_slippage_bps (1500)
+
+
+def test_realistic_costs_rescore_shadow_trades_without_touching_the_book():
+    from memebot.strategy.boost import SideCosts
+
+    cm = CostModel(Config().execution)
+    book_costs = SideCosts.from_model(cm, 0.07, 150.0, 0.0002)
+    real = SideCosts.realistic(cm, 0.07, 150.0)
+    assert 4.0 < real.round_trip_pct < 5.0 < 7.0 < book_costs.round_trip_pct < 8.5
+    assert cm.exe.router == "auto"                                    # the bot's own settings are untouched
+    assert abs(book_costs.renet(book_costs, 12.3, True) - 12.3) < 1e-9
+    assert real.renet(book_costs, 0.0, True) > 3.0                    # a break-even trade in the book makes ~+3%
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"), costs=cm)
+    for i, r in enumerate([0.0, 10.0, -5.0, 300.0, -88.0, 2.0]):
+        st = book.record(trig(f"R{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = NOW - 60, r, "test"
+        st.graduated_at = None if r == -88.0 else NOW - 600
+    line = book.realistic_cost_line(NOW)
+    assert "6 trades average" in line and "round trip vs 7.7% in the book" in line

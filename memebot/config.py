@@ -351,6 +351,11 @@ class BoostStrategyConfig(StrategyToggle):
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep
     # the normal fee: a stop-loss must land fast.
     priority_fee_sol: float | None = 0.0002
+    # The most the curve price may move between the decision and the fill (Ideas #218). Sandwich bots take up to
+    # a buy's slippage tolerance, and execution.curve_slippage_bps is 15%. Measured on 430 history buys, the
+    # price 1-2 s after the decision was more than 8% higher on 0-1.2% of them (5%: 2.3-4.2%), so 8% costs almost
+    # no fills. Paper's simulated slippage never reaches it; it protects real money.
+    buy_slippage_bps: int | None = 800
     # Live money only after the shadow trades have proven themselves (paper mode ignores this):
     # this many closed over at least this many days, averaging above this (second-by-second results where
     # replayed), with the average minus `live_min_shadow_sd` standard errors still above it.
