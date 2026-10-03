@@ -1999,8 +1999,44 @@ and graduation price curves (`memebot migration-curve`).
     fees; each moves the paper numbers, so start them on a date and read --since.
     IMPORTANCE 9 | RISK LOW | COST free | EFFORT S | MY CALL: ROUTER + FEES AT THE NEXT RESTART
 
+219. Are we catching the jackpots?   [TESTED: KEEP THE LOOK, MEASURING 1 s]
+    The big coins are the strategy (the fluke check: without them the edge is a coin
+    flip), so: how many does the rule buy? Of 1,496 graduated coins that touched 85%
+    in the history, 72 were jackpots (2.7x+ the graduation price at the 300 s sale).
+    They graduate fast: half within 8 s of first touching 85%, 83% within 22 s (all
+    graduates: 14 s median). Today's rule (look at +15 s, fill ~7 s later) bought 10
+    of the 72; first sight with a 7 s fill (today's scan speed) would buy 32, with a
+    3 s fill 40, with a 1 s fill (a real-time trade feed) 63.
+    But first sight also buys the spikes that crash, and per coin (never-graduated
+    coins at their real share) it still loses to the look in 2 of 3 periods, even in
+    1 s: H1 / H2 / F -0.1 / +7.1 / -1.2% a coin vs the look's +1.8 / +3.8 / +5.9%.
+    With the dead-coin exit (#217) on both: +2.0 / +9.0 / +0.3 vs +2.2 / +4.4 / +6.8.
+    Only Aug-Sep (H2) likes speed; Sep 25-28 (F, every new coin, like our bot) doesn't.
+    Can anything at the touch tell a jackpot from a spike? Fairly measured, no: the
+    jackpots' climbs look like every other graduate's (10 buyers, 0.8 SOL a buy, top
+    buyer 34%); the spikes differ (5 buyers, 0.5 SOL, top buyer 56%, 26% selling), but
+    the best such signal picked on two periods flips on the third (bundle, buyers,
+    flippers, top buyer: each wins one period and loses another). "Calm" coins (held
+    75-80%+ for 10-20 s before the touch) bought at first sight: no gain.
+    A trap worth knowing: net buying in the minute before the touch looked like +1 to
+    +2 points a coin in every period. It was the downloads: graduates' trades start
+    just under 75% (~15 s before the touch), never-graduates' one page back (~45 s,
+    from ~50%), so a 60 s window sees more of the losers' climb. Any study of
+    "what happened before the touch" has to use a window every download covers.
+    So the missed jackpots are the price of not buying the crashes; the look stays.
+    BUILT Oct 3 (measured, not trading): the report's entry-rule check on our own
+    coins (#191) now also replays "first sight in 1 s" and counts the jackpots each
+    rule bought. If, over 2-3 weeks of our own coins, 1 s first sight clearly beats
+    the look, a real-time trade feed (PumpPortal's websocket, on the home PC) is the
+    next thing to build; until then it isn't. research/jackpot_capture_study.py.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP THE LOOK; READ THE 1 s LINE IN 2-3 WEEKS
+
 ================================================================================
  MY TOP LIST (updated Oct 3)
+   Oct 3, later (#219): our rule buys only 10 of the history's 72 jackpots: most graduate within seconds of
+   touching 85%, before the look. Buying at first sight catches them (63 of 72 in 1 s) but also the spikes that
+   crash, and loses to the look in 2 of 3 periods even at 1 s; nothing at the touch tells the two apart. The
+   look stays; the report now replays "first sight in 1 s" on our own coins to settle it on fresh data.
    Oct 3 (#218): the biggest fixable issue is cost: the book charges ~8% a round trip, ~4.5% is realistic
    (fee-free routing, measured slippage, lower priority fees); at realistic costs the typical trade turns
    positive. BOOST buys now cap slippage at 8% (sandwich protection). Router + fees: the user's call.

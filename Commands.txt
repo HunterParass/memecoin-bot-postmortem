@@ -135,6 +135,9 @@ D. UPDATING TO THE NEWEST VERSION
        long before the average does. The Verdict line says when something looks broken.
        Further down, "dead-coin exit" measures selling a coin once it's 30% below our buy for 5 s
        (not switched on yet): after 2-3 weeks, if it gains and sold no graduates, we turn it on.
+       "entry rules on N of our own shadow trades" compares buying at first sight (in 7 s, and in
+       1 s as a bot with a real-time feed would) with today's look at +15 s, with the jackpots each
+       bought. The look should win; if "first sight in 1 s" clearly wins for weeks, tell Claude (#219).
     What to expect: most trades lose a little, a few coins make the week. A weekend is ~20-40
     trades: enough to see that it runs and the numbers look like the history, not enough to
     prove anything (research/LIVE_READINESS.md, "How long until we know").

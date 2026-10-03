@@ -90,6 +90,7 @@ PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: 
 EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes: enough to judge entry rules
 CLIMB_PAGES = 3                # curve trades read (x100) to find the start of a busy coin's climb to 85% (#203)
 ENTRY_REACT_S = 7.0            # entry rules (#191): a buy fills this long after the look that decides it
+FAST_REACT_S = 1.0             # ...and with a real-time trade feed, which the bot doesn't have (#219: measured only)
 CANDLE_KEEP_S = 2 * 3600.0     # candles kept per settled shadow trade for backtest-boost (#138)
 
 
@@ -681,7 +682,7 @@ class ShadowTrade:
         return self.ret_pct is not None
 
 
-ENTRY_RULES = ("first sight", "look again at +15 s", "minute close")
+ENTRY_RULES = ("first sight", "first sight in 1 s", "look again at +15 s", "minute close")
 
 
 def entry_rules_on_path(path: list[list], t0: float, graduated_at: float | None, entry_ts: float,
@@ -710,14 +711,16 @@ def entry_rules_on_path(path: list[list], t0: float, graduated_at: float | None,
         return None
     k = 1 + ret_pct / 100 + fixed_pct / 100      # proportional costs scale with the entry price
 
-    def ret(decided: float) -> float | None:
-        fill_t = decided + ENTRY_REACT_S
+    def ret(decided: float, react: float = ENTRY_REACT_S) -> float | None:
+        fill_t = decided + react
         if fill_t >= end or fill_t > times[-1]:
             return None
         f = at(fill_t)
         return None if f > cap + 0.02 else (k * (entry_price / GRAD_PRICE_SOL) / f - 1 - fixed_pct / 100) * 100
 
-    out: dict[str, float | None] = {"first sight": ret(first)}
+    # Ideas #219: most jackpots graduate within seconds of the first touch, before the look; "first sight in 1 s"
+    # is what a bot reading every trade as it happens would get
+    out: dict[str, float | None] = {"first sight": ret(first), "first sight in 1 s": ret(first, FAST_REACT_S)}
     look = first + 15.0
     out["look again at +15 s"] = None
     while look < end and look <= first + 3600 and look <= times[-1]:
@@ -1272,15 +1275,19 @@ class ShadowBook:
         n, per_rule = self.entry_rule_stats(now, days)
         if n < 5:
             return []
-        out = [f"  entry rules on {n} of our own shadow trades (last {days:.0f} days, price paths; a skip counts 0):"]
+        out = [f"  entry rules on {n} of our own shadow trades (last {days:.0f} days, price paths; a skip counts 0; "
+               f"first sight fills {ENTRY_REACT_S:.0f} s after the touch, like the bot's scan):"]
         for r in ENTRY_RULES:
             vals = per_rule[r]
             bought = [x for x in vals if x is not None]
             per_coin = sum(bought) / len(vals)
             line = f"    {r:20} {per_coin:+6.1f}% a coin, bought {len(bought)}"
             if bought:
-                line += f", {statistics.mean(bought):+.1f}% a trade (typical {statistics.median(bought):+.1f}%)"
+                line += (f", {statistics.mean(bought):+.1f}% a trade (typical {statistics.median(bought):+.1f}%), "
+                         f"jackpots (3x+) {sum(x >= 200 for x in bought)}")
             out.append(line)
+        out.append("    [history #219: the look buys 10 of 72 jackpots, first sight in 7 s 32, in 1 s 63, yet first sight "
+                   "lost to the look in 2 of 3 periods even in 1 s: it also buys the spikes that crash]")
         return out
 
     def realistic_cost_line(self, now: float, days: float = 7.0) -> str | None:

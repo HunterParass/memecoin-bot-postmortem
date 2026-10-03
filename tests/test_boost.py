@@ -1933,6 +1933,9 @@ def test_entry_rules_replay_on_our_own_price_paths():
     res = entry_rules_on_path(fast, NOW, NOW + 20, NOW + 5, 0.86 * gp, 50.0)
     assert res["first sight"] is not None and res["look again at +15 s"] is None and res["minute close"] is None
     assert entry_rules_on_path([[0, 0.9 * gp]], NOW, None, NOW, 0.9 * gp, 5.0) is None   # already above at the start
+    # a jackpot that graduates 5 s after the touch (#219): only a real-time feed's 1 s buy gets in
+    res = entry_rules_on_path(fast, NOW, NOW + 10, NOW + 5, 0.86 * gp, 200.0)
+    assert res["first sight"] is None and res["first sight in 1 s"] == pytest.approx(200.0)   # filled at 86% at +6 s
 
 
 def test_the_report_compares_entry_rules_on_stored_paths():
@@ -1948,7 +1951,9 @@ def test_the_report_compares_entry_rules_on_stored_paths():
                                            + [[s, 0.87 * gp] for s in range(100, 300)]})
     lines = book.entry_rule_lines(NOW + 500)
     assert "entry rules on 6 of our own shadow trades" in lines[0]
-    assert any(x.strip().startswith("look again at +15 s") and "bought 6" in x for x in lines)
+    assert any(x.strip().startswith("look again at +15 s") and "bought 6" in x and "jackpots (3x+) 0" in x
+               for x in lines)
+    assert any(x.strip().startswith("first sight in 1 s") for x in lines)
 
 
 async def test_triggers_only_the_first_touch_bought_get_an_early_path_for_the_entry_rules():
