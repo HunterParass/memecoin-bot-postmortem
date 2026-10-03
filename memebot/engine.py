@@ -1826,13 +1826,13 @@ class Engine:
         self.offline_s_today += down_s
         self._fresh_start(now)
         opens = self.portfolio.open_positions()
-        unwatched = down_s >= self.cfg.resilience.sleep_gap_s
-        if unwatched:
+        went_unwatched = down_s >= self.cfg.resilience.sleep_gap_s
+        if went_unwatched:
             for p in opens:   # nobody could check them, so they weren't sold on time: like a sleep
                 p.asleep_s += down_s
                 self.store.upsert_position(p)
         msg = (f"Back online after {down_s / 60:.1f} min. {len(opens)} open position(s) are being checked now"
-               + (" (`memebot report` leaves them out: they went unwatched)" if opens and unwatched else "")
+               + (" (`memebot report` leaves them out: they went unwatched)" if opens and went_unwatched else "")
                + f"; new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
         log.warning(msg)
         self.store.event("net", msg, ts=now)

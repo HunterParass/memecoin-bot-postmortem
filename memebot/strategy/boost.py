@@ -222,7 +222,7 @@ class SideCosts:
         exe.router, exe.priority_fee_sol = "build", priority_fee_sol
         c = cls.from_model(CostModel(exe), size_sol, sol_price_usd, priority_fee_sol)
         pad = 2.0 - REALISTIC_BUY_SLIPPAGE_PCT
-        return cls(c.buy_pct - pad, c.sell_amm_pct, c.sell_curve_pct - pad, c.fixed_pct, c.extra_sell_pct)
+        return cls(c.buy_pct - pad, c.sell_amm_pct, c.sell_curve_pct - 1.0, c.fixed_pct, c.extra_sell_pct)
 
     @property
     def round_trip_pct(self) -> float:
@@ -1319,7 +1319,7 @@ class ShadowBook:
         if c0 is None or c1 is None:
             return None
         rows = [t for t in self.trades if t.closed and t.exit_ts is not None and t.ret_pct is not None
-                and now - t.exit_ts <= days * 86400]
+                and now - t.exit_ts <= days * 86400 and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
         if len(rows) < 5:
             return None
         rets = sorted(c1.renet(c0, t.ret_pct, t.graduated_at is not None) for t in rows)
@@ -1340,7 +1340,8 @@ class ShadowBook:
         diffs: list[float] = []
         sold = sold_grad = no_path = 0
         for t in self.trades:
-            if not t.closed or t.ret_pct is None or not t.entry_price or now - t.ts > days * 86400:
+            if (not t.closed or t.ret_pct is None or not t.entry_price or now - t.ts > days * 86400
+                    or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
                 continue
             data = self.store.path_get(t.mint)
             if not data or not data.get("path"):
