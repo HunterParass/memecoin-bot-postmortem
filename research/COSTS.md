@@ -4,7 +4,7 @@
 charge every BOOST trade about **7.7-8.4% for the round trip** (buy on the curve, sell into the BOOST after
 graduation). The average trade nets +10 to +15% *after* that, so costs take roughly 40% of the gross edge, and
 they decide whether the typical trade is a small win or a small loss. Measured piece by piece, a realistic
-round trip is **about 4.5%**.
+round trip is **about 4.5-4.7%**.
 
 ## How we got here
 
@@ -85,10 +85,12 @@ Same trades, re-scored (history: today's rule, H1 / H2 / F; live: your 169 shado
 |---|---|---|---|---|---|
 | research / book model (0.07 SOL) | 8.2% | +6.7 / +9.9 / +38.4 | +14.4% | +0.2% | -0.4% |
 | paper size 0.04 SOL, today's routes | 8.4% | +6.5 / +9.7 / +38.2 | +14.2% | -0.1% | -0.7% |
-| + measured slippage | 6.4% | +8.8 / +12.0 / +41.2 | +16.6% | +2.1% | +1.4% |
-| + fee-free routing | 4.7% | +10.6 / +13.9 / +43.4 | +18.6% | +3.9% | +3.2% |
-| + 0.0001 SOL priority fee | 4.2% | +11.1 / +14.4 / +43.9 | +19.1% | +4.4% | +3.7% |
-| + 0.1 SOL trades | 4.0% | +11.3 / +14.6 / +44.0 | +19.2% | +4.5% | +3.9% |
+| + measured slippage (0.5% buy, 1% sell) | 6.9% | +8.2 / +11.4 / +40.4 | +16.0% | +1.5% | +0.9% |
+| + fee-free routing | 5.2% | +10.1 / +13.4 / +42.7 | +18.0% | +3.3% | +2.7% |
+| + 0.0001 SOL priority fee | 4.7% | +10.6 / +13.9 / +43.2 | +18.5% | +3.8% | +3.2% |
+| + 0.1 SOL trades | 4.5% | +10.7 / +14.0 / +43.2 | +18.6% | +4.0% | +3.4% |
+
+(research/costs_study.py reproduces this table; research/dumper_study.py the crash census.)
 
 At realistic costs the typical trade is positive and the week no longer rests on its three best coins.
 

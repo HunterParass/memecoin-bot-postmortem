@@ -1981,8 +1981,9 @@ and graduation price curves (`memebot migration-curve`).
     (0.5% each) are avoidable with the fee-free /build route (#86); the 2% buy slippage
     is padding (the price 1-2 s after our decision moves -0.03/-0.2% on average, our
     impact ~0.07%); priority fees are 3-10x what pump.fun transactions pay. At
-    realistic costs the live week goes from +14.4% / typical +0.2% / without the
-    best 3 -0.4% to +19.1% / +4.4% / +3.7%: the typical trade turns positive.
+    realistic costs (4.7% a round trip) the live week goes from +14.4% / typical
+    +0.2% / without the best 3 -0.4% to +18.5% / +3.8% / +3.2%: the typical trade
+    turns positive. research/costs_study.py and research/dumper_study.py.
     How we got here: half the coins that graduate still lose at the 300 s sale
     (188 of 385, -18 points a trade, twice what the never-graduates cost); selling
     them differently was already ruled out (#176/#177/#181); the never-graduates'
