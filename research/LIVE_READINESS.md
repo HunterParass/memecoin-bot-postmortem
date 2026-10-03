@@ -51,7 +51,8 @@ current rules.
       positive without the single best trade.
 - [ ] The report's paper-vs-shadow line shows a gap under 3 points (paper fills match the replay).
 - [ ] The BOOST switch was ON for a real share of those two weeks. If it is mostly OFF, live trading would
-      barely trade.
+      barely trade. (Oct 3, #222: on today's rule the average-return switch is a coin flip that can sit out
+      the jackpots; switch on the graduation share instead, see the table below.)
 
 **Everything else we know**
 
@@ -80,7 +81,8 @@ current rules.
 | 134 | A staked "sender" RPC (Helius Sender) | Transactions land faster in busy blocks |
 | 132 | `execution.dynamic_priority_fee: true` | Pays the going rate instead of a fixed fee |
 | 133 | Keep `execution.simulate_before_send: true` (the default) | A broken or malicious transaction is caught before it's sent |
-| 131 | Keep `curve_slippage_bps: 1500` | Tested Sept 29: 5–10% slippage skips the fast graduators, the coins that pay |
+| 131, 218 | BOOST buys at `strategies.boost.buy_slippage_bps: 800` (the default since Oct 3) | Sandwich bots take up to the slippage limit; 8% refuses 0–1.2% of buys (research/COSTS.md). Sept 29's "5–10% skips the fast graduators" was at first sight; with the look at +15 s the price barely moves before the buy lands |
+| 222 | The shadow switch on the graduation share, not the average | Replayed on today's rule, "last 20 trades above +5%" kept -327 of +1,433 points in Jul–Aug and the result flips with the window (research/EXTERNAL_STRATEGIES.md). "Last 40 graduated 75–80%+" almost never trips on healthy history and still catches a broken run. Build it before real money |
 | – | A fresh wallet holding only the stake (`memebot wallet new`), backed up offline | The key never leaves your PC, but keep the risk small |
 | – | Size | The bot sizes BOOST at `risk.risk_per_trade_pct` ÷ 30%. `memebot init --bankroll 0.8` set 2.0, so ~6.7% of equity (~0.053 SOL), with a 0.04 SOL floor (`risk.min_position_sol`). Fine for paper. With real money, use 2–3% (`risk_per_trade_pct` 0.6–0.9). On 0.8 SOL that is 0.016–0.024 SOL, under the floor, so the bot would skip every trade. Either fund 1.5–2.5 SOL, or lower the floor and pay the higher fees in the table above |
 | 199 | Kill switch sized to the strategy | Paper ignores the kill switch now (`risk.paper_ignores_pauses`), real money doesn't. Replayed over 300 trades, a 25–30% kill switch trips in 97–100% of runs at 5–7% a trade, good months included; at 2% a trade a 40% kill switch trips in ~7%. Pick `risk_per_trade_pct` and `max_drawdown_pct` together, from that table (POSTMORTEM, Sept 30) |

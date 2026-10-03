@@ -2052,8 +2052,43 @@ and graduation price curves (`memebot migration-curve`).
     and fee changes (#218, ~+1.5 points a trade, certain) come first.
     IMPORTANCE 3 | RISK LOW | COST free-$ | EFFORT M | MY CALL: NO, UNLESS THE 1 s LINE WINS
 
+221. Outside strategies and market momentum   [RESEARCHED: NOTHING TO BUILD]
+    research/EXTERNAL_STRATEGIES.md. Predictable crypto edges exist but belong to
+    speed/insiders (snipers, MEV), to slow capital-heavy strategies on large coins
+    (trend following: buying BTC 10-50 day highs held up out of sample in 2022-24;
+    funding carry 5-20% a year, crowded) or to events now mostly priced in (unlocks,
+    listings). Momentum is real for large liquid coins over days-weeks; small coins
+    reverse, and fresh memecoins reverse hardest (92% of pump.fun tokens dump).
+    Our bot already is a momentum trade on a minutes clock (the climb to 85%, the
+    look at +15 s), with a mechanical tailwind (the BOOST). Market momentum around it
+    does not predict our trades (research/market_momentum_study.py, H1 / H2, avg
+    without each third's best, low -> high third): SOL 24 h -1.8 -> +10.5 / +9.3 ->
+    -3.1; SOL 7 d +15.2 -> -3.1 / -1.2 -> +13.7; memecoin heat +16.7 -> +1.0 / -15.5
+    -> +21.0. Every one flips. Graduation stayed 85-97% in every third.
+    Side find: Marino et al. (655,770 pump.fun coins) found the strongest graduation
+    sign is reaching a SOL level in fewer trades: the same as our small-buy skip (#203).
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO MARKET FILTER
+
+222. The shadow switch is a coin flip on today's rule   [FOUND: FIX BEFORE REAL MONEY]
+    Real money only buys while the last 24 h of shadow trades average above +5%: a
+    momentum filter on our own results. Replayed on today's rule ("last N closed
+    trades above +5%", avg a trade on / off): last 10 +12.7 / +1.7 and +24.3 / +5.8;
+    last 20 -3.4 / +18.7 and +9.5 / +25.0; last 40 -3.6 / +15.8 and +4.3 / +24.0.
+    The answer flips with the window because the average is a few jackpots no recent
+    record foresees (the typical day persists a little: +0.3 rank correlation). The
+    20-trade version kept -327 of +1,433 points in Jul-Aug. A switch on graduation
+    ("last 40 graduated >= 85%") never tripped in Jul-Aug and turned off 7 Aug-Sep
+    trades that averaged -1.2% (-38.6% without their best 3).
+    Paper ignores the switch, so nothing changes now. Before real money: switch on
+    the graduation share (off below ~75-80% over the last 40), keep the scorecard
+    verdict, and don't let the average decide (LIVE_READINESS.md table).
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD BEFORE GOING LIVE
+
 ================================================================================
  MY TOP LIST (updated Oct 3)
+   Oct 3, night (#221, #222): outside strategies and momentum: market momentum (SOL, memecoin heat) doesn't
+   predict our trades. But our own shadow switch is a momentum filter, and on today's rule it's a coin flip
+   that can sit out the jackpots. Paper ignores it; switch on graduation share before real money.
    Oct 3, evening (#220): faster isn't better for our rule: a buy landing 1 s after the look instead of ~7 s
    moves the result +0.4 / +0.7 / -1.4 points a coin (noise), and the bot already sells within 1-2 s of 300 s.
    Oct 3, later (#219): our rule buys only 10 of the history's 72 jackpots: most graduate within seconds of
