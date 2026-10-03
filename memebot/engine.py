@@ -39,7 +39,7 @@ from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
 from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
-from .portfolio.store import Store, asleep_s
+from .portfolio.store import Store, unwatched, why_unwatched
 from .risk.costs import CostModel
 from .risk.manager import RiskManager
 from .strategy.base import EvalContext
@@ -2132,7 +2132,8 @@ class Engine:
         for p in sorted(closed, key=lambda p: p.closed_at or 0):
             r = p.realized_sol - p.entry_sol
             pct = r / p.entry_sol * 100 if p.entry_sol else 0.0
-            slept = f" (unwatched {p.asleep_s / 60:.0f} min: left out of the report)" if p.asleep_s else ""
+            why = why_unwatched(p.asleep_s, p.exit_reason)
+            slept = f" (unwatched: {why}; kept apart in the report)" if why else ""
             lines.append(f"  {r:+.4f} SOL ({pct:+.0f}%)  {p.symbol} [{p.strategy}]  {p.exit_reason or ''}{slept}")
         open_pos = self.portfolio.open_positions()
         lines.append(f"Open now: {len(open_pos)}")
@@ -2175,7 +2176,7 @@ class Engine:
             if week.closed:
                 lines.append(f"  last 7 days: {week.closed} closed, avg {week.avg_pct:+.1f}% (typical "
                              f"{week.median_pct:+.1f}%), win rate {week.win_rate:.0%}")
-            awake = [r for r in self.store.closed_positions() if asleep_s(r) <= 0]
+            awake = [r for r in self.store.closed_positions() if not unwatched(r)]
             pvs = self.shadow.paper_vs_shadow(awake)
             if pvs:
                 lines.append(pvs)

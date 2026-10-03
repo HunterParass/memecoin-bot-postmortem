@@ -132,7 +132,10 @@ class TelegramCommander:
                 f"| {p.entry_sol:.3f} SOL in | {(now - p.opened_at) / 60:.0f}m" for p in pos
             )
         if cmd == "/report":
-            rep = build_report(trades_from_positions([p for p in e.portfolio.closed if not p.asleep_s]))
+            from ..portfolio.store import why_unwatched
+
+            rep = build_report(trades_from_positions([p for p in e.portfolio.closed
+                                                      if not why_unwatched(p.asleep_s, p.exit_reason)]))
             return "\n".join(rep.lines()[:3]) if rep.trades else "No closed trades yet."
         if cmd == "/scorecard":
             if e.shadow is None:

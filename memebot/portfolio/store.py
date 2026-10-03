@@ -7,6 +7,7 @@ later training a model on our own labeled data.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
 from dataclasses import asdict, is_dataclass
@@ -86,6 +87,29 @@ CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
+
+
+LATE_SALE_S = 900.0   # a BOOST coin sells ~300-400 s after graduation; a sale 15+ min after it wasn't watched
+
+
+def why_unwatched(asleep: float, exit_reason: str | None) -> str | None:
+    """Why a closed trade's result doesn't measure the strategy (the bot wasn't watching when it should have sold),
+    or None. Marked trades (asleep) since Oct 1; older ones show it as a sale long after graduation."""
+    if asleep and asleep > 0:
+        return f"open while the computer slept or the bot was off ({asleep / 60:.0f} min)"
+    m = re.search(r"graduated (\d+)s ago", exit_reason or "")
+    if m and float(m.group(1)) >= LATE_SALE_S:
+        return f"sold {float(m.group(1)) / 60:.0f} min after graduation (the bot wasn't running)"
+    return None
+
+
+def unwatched(row) -> str | None:
+    """why_unwatched() for a stored position row."""
+    try:
+        reason = row["exit_reason"]
+    except (KeyError, IndexError):
+        reason = None
+    return why_unwatched(asleep_s(row), reason)
 
 
 def asleep_s(row) -> float:

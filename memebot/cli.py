@@ -777,7 +777,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     from .backtest.report import build_report, trades_from_rows
-    from .portfolio.store import Store, asleep_s
+    from .portfolio.store import Store, unwatched
 
     cfg = load_config(args.config)
     path = args.db or cfg.storage.db_path
@@ -798,8 +798,8 @@ def cmd_report(args: argparse.Namespace) -> int:
             return 2
         rows = [r for r in rows if (r["opened_at"] or 0) >= since]
         eq_rows = [r for r in eq_rows if r["ts"] >= since]
-    slept = [r for r in rows if asleep_s(r) > 0]
-    rows = [r for r in rows if asleep_s(r) <= 0]
+    slept = [r for r in rows if unwatched(r)]
+    rows = [r for r in rows if not unwatched(r)]
     rep = build_report(trades_from_rows(rows), [r["equity_sol"] for r in eq_rows])
     console.rule(f"Journal {path}")
     if since:
@@ -808,8 +808,13 @@ def cmd_report(args: argparse.Namespace) -> int:
         console.print(line)
     if slept:
         net = sum(r["pnl_sol"] or 0.0 for r in slept)
-        console.print(f"Left out above: {len(slept)} trade(s) that were open while the computer slept or the bot was "
-                      f"off, so they weren't sold on time (net {net:+.4f} SOL together)")
+        console.print(f"Kept apart (not in the numbers above): {len(slept)} unwatched trade(s), the bot wasn't watching "
+                      f"when they should have sold; net {net:+.4f} SOL together:", markup=False, highlight=False)
+        for r in sorted(slept, key=lambda r: r["closed_at"] or 0)[-10:]:
+            pct = (r["pnl_sol"] or 0.0) / r["entry_sol"] * 100 if r["entry_sol"] else 0.0
+            console.print(f"  {r['symbol']:<12} {pct:+6.0f}%  {unwatched(r)}", markup=False, highlight=False)
+        if len(slept) > 10:
+            console.print(f"  ... and {len(slept) - 10} more", markup=False, highlight=False)
     import time as _time
 
     first = eq_rows[0]["ts"] if eq_rows else _time.time()     # a new journal: from its first minute
@@ -826,7 +831,12 @@ def cmd_report(args: argparse.Namespace) -> int:
                       f"over the last {n} sells")
     opens = store.open_positions()
     if opens:
-        console.print(f"Open positions: {len(opens)}: " + ", ".join(r["symbol"] for r in opens))
+        def age(r) -> str:
+            mins = (_time.time() - (r["opened_at"] or _time.time())) / 60
+            return f"{mins:.0f} min" if mins < 120 else f"{mins / 60:.1f} h"
+        console.print(f"Open positions (not in the numbers until they close): {len(opens)}: "
+                      + ", ".join(f"{r['symbol']} ({age(r)}{', unwatched' if unwatched(r) else ''})" for r in opens),
+                      markup=False, highlight=False)
 
     def plain(text: str) -> None:   # the shadow lines hold [brackets] that rich would read as markup
         console.print(text, markup=False, highlight=False)
@@ -843,7 +853,7 @@ def cmd_report(args: argparse.Namespace) -> int:
                       f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
         for line in book.breakdown(now):
             plain(line)
-        awake = [r for r in store.closed_positions() if asleep_s(r) <= 0]
+        awake = [r for r in store.closed_positions() if not unwatched(r)]
         pvs = book.paper_vs_shadow(awake)
         if pvs:
             plain(pvs)

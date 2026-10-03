@@ -60,16 +60,20 @@ def test_report_leaves_out_trades_the_computer_slept_through(tmp_path, capsys):
 
     db = tmp_path / "j.db"
     s = Store(str(db))
-    for i, (pnl, slept) in enumerate([(0.01, 0.0), (0.02, 0.0), (-0.04, 1800.0)]):
+    for i, (pnl, slept, why) in enumerate([(0.01, 0.0, "sell into BOOST buyback (301s after graduation, +20%)"),
+                                           (0.02, 0.0, "graduated 380s ago (+40%)"),
+                                           (-0.04, 1800.0, "time stop"),
+                                           (-0.0495, 0.0, "graduated 21560s ago (-99%)")]):   # before Oct 1's marking
         p = Position(mint=f"M{i}", symbol=f"S{i}", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0,
                      entry_sol=0.05, tokens=1.0, opened_at=100.0 + i, asleep_s=slept)
-        p.realized_sol, p.status, p.closed_at = 0.05 + pnl, PositionStatus.CLOSED, 200.0 + i
+        p.realized_sol, p.status, p.closed_at, p.exit_reason = 0.05 + pnl, PositionStatus.CLOSED, 200.0 + i, why
         s.upsert_position(p)
     s.close()
     cmd_report(argparse.Namespace(config="does-not-exist.yaml", db=str(db), since=None))
     out = capsys.readouterr().out
     assert "Trades: 2" in out or "2 trades" in out
-    assert "Left out above: 1 trade(s)" in out and "-0.0400 SOL" in out
+    assert "Kept apart (not in the numbers above): 2 unwatched trade(s)" in out and "-0.0895 SOL" in out
+    assert "sold 359 min after graduation" in out and "open while the computer slept" in out
 
 
 def test_keep_awake_is_harmless_where_it_does_nothing():
