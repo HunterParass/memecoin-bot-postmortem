@@ -18,12 +18,12 @@ log = logging.getLogger(__name__)
 RETRY_STATUSES = {408, 425, 429, 500, 502, 503, 504}
 
 
-
 def _host(url: str) -> str:
     try:
         return httpx.URL(url).host
     except Exception:
         return ""
+
 
 class ApiError(RuntimeError):
     def __init__(self, message: str, status: int | None = None, body: str | None = None) -> None:
