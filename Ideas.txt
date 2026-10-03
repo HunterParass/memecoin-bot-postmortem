@@ -2031,8 +2031,31 @@ and graduation price curves (`memebot migration-curve`).
     next thing to build; until then it isn't. research/jackpot_capture_study.py.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP THE LOOK; READ THE 1 s LINE IN 2-3 WEEKS
 
+220. Should the bot be faster?   [TESTED: NO, NOT NOW]
+    Speed is where the snipers live (validator-side streams, Jito bundles, sub-second
+    buys); a laptop on a VPN can't race them and BOOST was built not to need to.
+    Where speed touches our trade, measured (research/speed_study.py, per coin,
+    H1 / H2 / F, today's rule +1.6 / +3.3 / +5.9%):
+    - Buying sooner after the look (lands 1 s instead of ~7 s): +2.0 / +4.0 / +4.5,
+      i.e. +0.4 / +0.7 / -1.4 points. 3 s: +0.1 / +0.5 / -0.9. A coin flip.
+    - Looking later (a slow scan, look at +20 s): +0.8 / +1.9 / +8.7. Also mixed.
+    - Buying at first sight, however fast: loses in 2 of 3 periods (#219).
+    - Selling at 300 s: late costs ~0.7% at 2 s, ~1.8% at 5 s (#218); the bot's
+      sales landed 1-2 s after their target (181-182 s on a 180 s target).
+    - Our live look comes a median 15.8 s after first sight; paper fills land +0.5%
+      above the decision. The bot is already as fast as the strategy needs.
+    How to get faster if the 1 s line (#219) ever says so: stream instead of poll
+    (PumpPortal's trade websocket, metered, client already in memebot/data/
+    pumpportal.py; or Helius websockets on the curve accounts), run on the wired
+    home PC or a small VPS (no VPN hop), and send through a fast lane (Helius
+    Sender / Jito, #134). ~7 s -> ~1-2 s. Worth it only with evidence; the router
+    and fee changes (#218, ~+1.5 points a trade, certain) come first.
+    IMPORTANCE 3 | RISK LOW | COST free-$ | EFFORT M | MY CALL: NO, UNLESS THE 1 s LINE WINS
+
 ================================================================================
  MY TOP LIST (updated Oct 3)
+   Oct 3, evening (#220): faster isn't better for our rule: a buy landing 1 s after the look instead of ~7 s
+   moves the result +0.4 / +0.7 / -1.4 points a coin (noise), and the bot already sells within 1-2 s of 300 s.
    Oct 3, later (#219): our rule buys only 10 of the history's 72 jackpots: most graduate within seconds of
    touching 85%, before the look. Buying at first sight catches them (63 of 72 in 1 s) but also the spikes that
    crash, and loses to the look in 2 of 3 periods even at 1 s; nothing at the touch tells the two apart. The
