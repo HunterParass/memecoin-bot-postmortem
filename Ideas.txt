@@ -2069,7 +2069,7 @@ and graduation price curves (`memebot migration-curve`).
     sign is reaching a SOL level in fewer trades: the same as our small-buy skip (#203).
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO MARKET FILTER
 
-222. The shadow switch is a coin flip on today's rule   [FOUND: FIX BEFORE REAL MONEY]
+222. The shadow switch is a coin flip on today's rule   [BUILT]
     Real money only buys while the last 24 h of shadow trades average above +5%: a
     momentum filter on our own results. Replayed on today's rule ("last N closed
     trades above +5%", avg a trade on / off): last 10 +12.7 / +1.7 and +24.3 / +5.8;
@@ -2082,7 +2082,11 @@ and graduation price curves (`memebot migration-curve`).
     Paper ignores the switch, so nothing changes now. Before real money: switch on
     the graduation share (off below ~75-80% over the last 40), keep the scorecard
     verdict, and don't let the average decide (LIVE_READINESS.md table).
-    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD BEFORE GOING LIVE
+    BUILT Oct 3: strategies.boost.shadow_gate_mode "graduation" (the default): off
+    while the last 50 shadow trades' graduation share is under the fail-fast cut
+    (~64% at 50 trades, FAILFAST_CUTS), "warming up" under 50. "average" keeps the
+    old rule. Paper still buys through it.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
 
 ================================================================================
  MY TOP LIST (updated Oct 3)

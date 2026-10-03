@@ -87,7 +87,7 @@ async def test_watched_boost_coins_wait_out_the_pause_after_a_wake_instead_of_be
     from memebot.strategy.boost import BoostScanner
     from memebot.utils.clock import SimClock
 
-    from .test_boost import NOW, FakeMarket, FakeScanApi, closed_book, coin
+    from .test_boost import NOW, FakeMarket, FakeScanApi, coin, healthy_book
 
     cfg = Config()
     cfg.strategies.migration.enabled = False
@@ -96,7 +96,7 @@ async def test_watched_boost_coins_wait_out_the_pause_after_a_wake_instead_of_be
     eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
                  Store(":memory:"), clock=clock)
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
-    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.boost_api = FakeScanApi([coin("REAL", frac=0.87, now=NOW)])
     assert await eng.boost_once() == 0                               # first sight
@@ -171,7 +171,7 @@ async def test_watched_coins_missing_from_the_scan_are_read_on_chain():
     from memebot.strategy.boost import BoostScanner
     from memebot.utils.clock import SimClock
 
-    from .test_boost import NOW, FakeMarket, FakeScanApi, closed_book, coin
+    from .test_boost import NOW, FakeMarket, FakeScanApi, coin, healthy_book
 
     class Chain:
         def __init__(self):
@@ -191,7 +191,7 @@ async def test_watched_coins_missing_from_the_scan_are_read_on_chain():
     eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
                  Store(":memory:"), clock=clock)
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
-    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.pool_prices = chain = Chain()
     eng.boost_api = FakeScanApi([coin("REAL", frac=0.87, now=NOW), coin("GONE", frac=0.88, now=NOW)])

@@ -64,8 +64,10 @@ strategies:
                                   # BOOST has no stop now and sells 300 s after graduation: exit_overrides.boost
     max_below_peak_pct: 15        # skip coins already 15%+ below their high
     max_positions: 2
-    shadow_gate: true             # only trade while the shadow trades (every trigger, traded or not) are in profit
-    shadow_window_hours: 24
+    shadow_gate: true             # real money only trades while the shadow trades say the BOOST still works
+    shadow_gate_mode: graduation  # off while too few of the last 50 shadow trades graduated (#222); "average" = old rule
+    shadow_grad_trades: 50
+    shadow_window_hours: 24       # the "average" rule only:
     shadow_min_trades: 20
     shadow_min_avg_pct: 5         # trade only while they average above +5% (0 = any profit)
     paper_ignores_switch: true    # paper buys even while the switch is off, to measure the rule (real money never)

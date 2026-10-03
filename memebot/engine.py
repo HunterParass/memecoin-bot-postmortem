@@ -111,6 +111,7 @@ def _decision(why: str) -> str:
     """A short, groupable reason for not buying a BOOST trigger (Ideas #154)."""
     w = (why or "").lower()
     for key, label in (("warming up", "switch warming up"), ("shadow trades averaged", "switch off"),
+                       ("shadow trades graduated", "switch off"),
                        ("not ready for real money", "not ready for real money"), ("max positions", "slots full"),
                        ("position", "slots full"), ("exposure", "exposure limit"), ("edge", "edge too small"),
                        ("size", "size too small"), ("paused", "paused"), ("kill", "kill switch"),

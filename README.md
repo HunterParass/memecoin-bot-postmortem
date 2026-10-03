@@ -405,7 +405,8 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `strategies.boost.paper_ignores_switch` | true | Paper mode buys every coin the rule picks even while the shadow switch is off (shown as "bought, switch off"), so a paper run measures the rule. Real money always obeys the switch |
 | `strategies.boost.insider_alarm` | false | Sell on the curve once the coin's largest holders at the buy have sold 10% of their bag (needs a private RPC). Being tested |
 | `strategies.boost.insider_alarm_watch` | true | With a private RPC, run the insider alarm on every coin that reaches the buy point, bought or not, without selling: `memebot report`, the daily summary and the weekly email say what selling at the alarm would have made next to holding. The data to decide whether to turn the alarm on |
-| `strategies.boost.shadow_gate` | true | Only trade BOOST while its shadow trades of the last `shadow_window_hours` (24) average above `shadow_min_avg_pct` (+5%) |
+| `strategies.boost.shadow_gate` | true | Real money only trades BOOST while the shadow trades say it still works (paper buys anyway: `paper_ignores_switch`). What it reads is `shadow_gate_mode` |
+| `strategies.boost.shadow_gate_mode` | graduation | `graduation`: off while the share of the last `shadow_grad_trades` (50) shadow trades that graduated is under the calibrated cut (~64%), i.e. when the BOOST looks broken. `average`: the older rule, off while the last `shadow_window_hours` (24) average under `shadow_min_avg_pct` (+5%). On today's rule the average is set by rare jackpots and flips with the window (Ideas #222) |
 | `strategies.boost.shadow_variants` | 15 variants | Other BOOST rule sets (stops, exit timing, entry level, filters, the graduation model's top third) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 

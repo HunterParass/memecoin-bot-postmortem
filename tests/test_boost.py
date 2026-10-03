@@ -149,13 +149,41 @@ async def test_shadow_book_resolves_trades_and_persists_them():
     assert again.trades[0].ret_pct == pytest.approx(st.ret_pct)
 
 
-def closed_book(rets, now=NOW):
+def closed_book(rets, now=NOW, mode="average", graduated=None):
     cfg = old_levels(Config()).strategies.boost
+    cfg.shadow_gate_mode = mode
     book = ShadowBook(cfg)
     for i, r in enumerate(rets):
         st = book.record(trig(f"M{i}", ts=now - 3600), traded=False)
-        st.exit_ts, st.ret_pct, st.reason = now - 60, r, "test"
+        st.exit_ts, st.ret_pct, st.reason = now - 60 + i * 0.01, r, "test"
+        if graduated is not None and graduated[i]:
+            st.graduated_at = st.exit_ts - 300
     return book
+
+
+def healthy_book(now=NOW):
+    """A shadow book whose switch is on under the default rule: 50 recent trades, all graduated."""
+    return closed_book([10.0] * 50, now=now, mode="graduation", graduated=[True] * 50)
+
+
+def test_the_switch_reads_the_graduation_share_and_ignores_cold_streaks_between_jackpots():
+    # Ideas #222: 50 trades that all lost a little but 90% graduated (a cold streak): the old average-based
+    # switch turns off, the graduation switch stays on
+    rets, grads = [-8.0] * 50, [i % 10 != 0 for i in range(50)]
+    assert closed_book(rets, mode="average").gate(NOW)[0] is False
+    ok, why = closed_book(rets, mode="graduation", graduated=grads).gate(NOW)
+    assert ok and "90% of the last 50 shadow trades graduated" in why
+    # a broken BOOST: only half graduate
+    ok, why = closed_book([5.0] * 50, mode="graduation", graduated=[i % 2 == 0 for i in range(50)]).gate(NOW)
+    assert not ok and "only 50%" in why and "looks broken" in why
+    from memebot.engine import _decision
+    assert _decision(why) == "switch off"
+    ok, why = closed_book([5.0] * 30, mode="graduation", graduated=[True] * 30).gate(NOW)
+    assert not ok and "warming up: 30/50" in why
+    # only the last 50 count: 40 old failures, then 50 healthy trades
+    book = closed_book([-90.0] * 40 + [10.0] * 50, mode="graduation", graduated=[False] * 40 + [True] * 50)
+    assert book.gate(NOW)[0] is True
+    assert Config().strategies.boost.shadow_gate_mode == "graduation"
 
 
 def test_gate_warms_up_then_follows_the_recent_shadow_average():
@@ -1437,7 +1465,7 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     cfg.strategies.boost.buy_check_s = 0.0      # the older wait at the buy level instead of the second look
     cfg.strategies.boost.buy_confirm_s = 30.0
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
-    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.boost_api = FakeScanApi([coin("W", frac=0.62, now=NOW), coin("FAST", frac=0.90, now=NOW)])
     # FAST was first seen past the buy level: bought once it has held there 30 s; W is watched
@@ -1496,7 +1524,7 @@ async def test_a_second_look_skips_a_spike_that_fell_back_and_looks_again_each_m
                  Store(":memory:"), clock=clock)
     cfg.strategies.boost.buy_check_s = 15.0
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
-    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.boost_api = FakeScanApi([coin("SPIKE", frac=0.88, now=NOW), coin("REAL", frac=0.87, now=NOW)])
     assert await eng.boost_once() == 0                               # first sight: nothing bought yet
@@ -2002,7 +2030,7 @@ async def test_a_climb_made_of_small_buys_is_not_bought():
                  Store(":memory:"), clock=clock)
     assert cfg.strategies.boost.min_climb_avg_buy_sol == 0.3 and cfg.strategies.boost.record_trigger_context
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
-    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.shadow._record_api = ClimbApi()
     eng.boost_api = FakeScanApi([coin("SMALL", frac=0.88, now=NOW), coin("REAL", frac=0.87, now=NOW)])
@@ -2045,7 +2073,7 @@ async def test_the_climb_read_uses_the_fast_client_and_a_slow_one_never_blocks_t
     eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
                  Store(":memory:"), clock=clock)
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
-    eng.shadow = closed_book([10.0] * 20, now=NOW)
+    eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
     eng.shadow._record_api = Api(delay=1.0)                    # would say "small buys", but too late
     eng.boost_api = FakeScanApi([coin("SLOW", frac=0.88, now=NOW)])

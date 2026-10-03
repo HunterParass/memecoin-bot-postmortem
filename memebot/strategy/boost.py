@@ -60,6 +60,12 @@ def failfast_cuts(n: int) -> tuple[float, float] | None:
     return FAILFAST_CUTS[-1][1], FAILFAST_CUTS[-1][2]
 
 
+def small_climb(t: "ShadowTrade", cut: float) -> bool:
+    """A trigger the small-buy skip (#203) keeps the bot from buying: its climb to 85% averaged under `cut` SOL a buy."""
+    f = t.features
+    return t.decision == "small-buy climb" or bool(cut > 0 and f.get("climb_seen") and f.get("climb_avg_buy", 1e9) < cut)
+
+
 def middle_mean(xs: list[float]) -> float:
     """Average without the best and worst 10% (at least one each): the lottery tail swings the plain average."""
     s = sorted(xs)
@@ -820,10 +826,15 @@ class ShadowBook:
                            statistics.median(rets) if rets else None)
 
     def gate(self, now: float) -> tuple[bool, str]:
-        """(may trade, why). Needs enough recent shadow trades, averaging above the floor."""
+        """(may trade, why). `shadow_gate_mode` "graduation" (#222): off while the share of the last
+        `shadow_grad_trades` closed shadow trades that graduated is under the fail-fast cut for that many trades
+        (fewer than 1 in 10 healthy runs fall below it), so a broken BOOST stops real money while a cold streak
+        between jackpots doesn't. "average": the older rule, the last `shadow_window_hours` above the floor."""
         cfg = self.cfg
         if not cfg.shadow_gate:
             return True, "shadow gate off"
+        if cfg.shadow_gate_mode == "graduation":
+            return self._grad_gate(now)
         s = self.stats(now)
         window = f"last {cfg.shadow_window_hours:.0f} h"
         if s.closed < cfg.shadow_min_trades:
@@ -831,6 +842,19 @@ class ShadowBook:
         if s.avg_pct is None or s.avg_pct <= cfg.shadow_min_avg_pct:
             return False, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
         return True, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
+
+    def _grad_gate(self, now: float) -> tuple[bool, str]:
+        n = self.cfg.shadow_grad_trades
+        rows = sorted((t for t in self.trades if t.closed and t.exit_ts is not None and t.exit_ts <= now
+                       and not small_climb(t, self.cfg.min_climb_avg_buy_sol)), key=lambda t: t.exit_ts)[-n:]
+        if len(rows) < n:
+            return False, f"warming up: {len(rows)}/{n} shadow trades closed"
+        share = sum(t.graduated_at is not None for t in rows) / n
+        cut = (failfast_cuts(n) or (0, FAILFAST_CUTS[0][2]))[1]
+        if share < cut:
+            return False, (f"only {share:.0%} of the last {n} shadow trades graduated (under {cut:.0%}): the BOOST "
+                           f"looks broken")
+        return True, f"{share:.0%} of the last {n} shadow trades graduated (off under {cut:.0%})"
 
     def save_candles(self, t: ShadowTrade, candles: list[tuple], g: float | None) -> None:
         """Keep a settled trade's candles (2 hours from the trigger) for `memebot backtest-boost`."""
@@ -1213,9 +1237,7 @@ class ShadowBook:
         cut = self.cfg.min_climb_avg_buy_sol
 
         def small(t: ShadowTrade) -> bool:
-            f = t.features
-            return t.decision == "small-buy climb" or bool(cut > 0 and f.get("climb_seen")
-                                                           and f.get("climb_avg_buy", 1e9) < cut)
+            return small_climb(t, cut)
 
         kept = [t for t in rows if not small(t)]
         skipped = [t for t in rows if small(t)]

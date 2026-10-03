@@ -328,6 +328,13 @@ class BoostStrategyConfig(StrategyToggle):
     regime_sizing: bool = False
     # the self-check (shadow trades)
     shadow_gate: bool = True
+    # Ideas #222: what the switch reads. "graduation": off while the share of the last `shadow_grad_trades` closed
+    # shadow trades that graduated is under the fail-fast cut for that many (~64% at 50; healthy runs rarely
+    # fall below it, a broken BOOST does). "average": the older rule below (the last `shadow_window_hours` above
+    # `shadow_min_avg_pct`). On today's rule the average is a few jackpots no recent record foresees: replayed,
+    # it kept or threw away most of the profit depending on the window (research/EXTERNAL_STRATEGIES.md).
+    shadow_gate_mode: str = "graduation"
+    shadow_grad_trades: int = 50
     shadow_window_hours: float = 24.0
     shadow_min_trades: int = 20
     # +5% rather than 0%: on the Jul-Sep replay, every window (12/24/48 h) did better with a margin
@@ -839,6 +846,8 @@ STALE_SETTINGS = (
     (("strategies", "boost", "enabled"), lambda v: v is False,
      "BOOST is the one strategy still being paper-tested; its shadow switch keeps it from trading "
      "while its shadow trades lose"),
+    (("strategies", "boost", "shadow_gate_mode"), lambda v: v not in ("graduation", "average"),
+     "unknown switch mode: use \"graduation\" (the default) or \"average\""),
     (("strategies", "boost", "shadow_gate"), lambda v: v is False,
      "without the shadow switch, BOOST keeps trading through its losing stretches"),
     (("strategies", "boost", "shadow_min_avg_pct"), lambda v: isinstance(v, (int, float)) and v < 5,
