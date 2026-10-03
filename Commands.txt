@@ -104,6 +104,15 @@ C. START / STOP / RESTART
     4. memebot status   then   memebot supervise --paper
     Never run the bot on both computers at once: Telegram answers only one of them, and the two
     journals would split the record.
+    At home:
+    - No VPN needed (the school filter was the only reason). Leave Proton off on the PC, or the bot
+      gets the same "reconnect the VPN" trouble whenever it drops.
+    - A network cable beats WiFi if the router is close; WiFi works too.
+    - memebot doctor --net   should say everything is reachable.
+    - Install the autostart (section A) so a Windows Update restart doesn't stop it.
+    - The cost settings (research/COSTS.md): if you want them, run  memebot swap-check , then set
+      execution.router: build  and the two priority fees to 0.0001 in config.yaml before starting,
+      and write down the date for  memebot report --since .
 
 
 -----------------------------------------------------------------------
