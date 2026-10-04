@@ -97,7 +97,8 @@ C. START / STOP / RESTART
   MOVING TO THE HOME PC (keeps everything recorded so far):
     1. On the laptop: Ctrl+C in the bot window (wait for "memebot stopped").
     2. Copy the whole  data  folder from the laptop's ClaudeBot folder (a USB stick is fine; it
-       holds the journal and the shadow book), plus config.yaml.
+       holds the journal and the shadow book), plus config.yaml. NOT the .venv folder: it only
+       works on the computer that made it.
     3. On the PC: do section A, then put the copied data folder and config.yaml into
        %USERPROFILE%\ClaudeBot (replace when asked). Re-type the keys into .env by hand rather
        than emailing the file.
@@ -231,6 +232,18 @@ I. WHEN SOMETHING GOES WRONG
                                     the bot, then:  pip install -e ".[all,dev]". Until it's fixed,
                                     python -m memebot ...  works instead of  memebot ...  (run it from
                                     inside the ClaudeBot folder).
+  "The system cannot find the path specified."
+                                    A folder in the command doesn't exist on this PC. Usually the
+                                    ClaudeBot folder isn't at %USERPROFILE%\ClaudeBot (it's on the
+                                    Desktop, in Downloads, or still on the USB stick), or .venv is
+                                    missing. Find the folder in File Explorer, click the address
+                                    bar, copy the path, then:  cd /d "that path" . If  dir .venv
+                                    shows nothing (or the folder came from the laptop), make a new
+                                    .venv: section A.
+  "No Python at ..." / "Unable to create process using ...python.exe"
+                                    The .venv folder was copied from the laptop: it only works on
+                                    the computer that made it. rmdir /s /q .venv , then section A
+                                    from "py -3.11 -m venv .venv".
   "SSLV3_ALERT_HANDSHAKE_FAILURE"   A web filter (school network/laptop) blocks crypto sites. Run
                                     memebot net-check. Use the home PC or phone hotspot.
   "pump.fun refused N scans"        pump.fun is rate-limiting your IP (VPNs do this). Turn the VPN off.
