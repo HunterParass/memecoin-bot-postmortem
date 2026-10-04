@@ -18,7 +18,7 @@ Then, in Command Prompt:
   git clone https://github.com/HunterParass/ClaudeBot.git
   cd ClaudeBot
   git checkout claude/eager-volta-xefnr7
-  py -3.11 -m venv .venv
+  python -m venv .venv          (any Python 3.11 or newer; python --version shows yours)
   .venv\Scripts\activate
   pip install -e ".[all,dev]"
   memebot init --bankroll 0.8
@@ -240,10 +240,13 @@ I. WHEN SOMETHING GOES WRONG
                                     bar, copy the path, then:  cd /d "that path" . If  dir .venv
                                     shows nothing (or the folder came from the laptop), make a new
                                     .venv: section A.
+  "No suitable Python runtime found" (after py -3.11 ...)
+                                    This PC has another Python version: fine, any 3.11 or newer
+                                    works. Use  python -m venv .venv  instead.
   "No Python at ..." / "Unable to create process using ...python.exe"
                                     The .venv folder was copied from the laptop: it only works on
                                     the computer that made it. rmdir /s /q .venv , then section A
-                                    from "py -3.11 -m venv .venv".
+                                    from "python -m venv .venv".
   "SSLV3_ALERT_HANDSHAKE_FAILURE"   A web filter (school network/laptop) blocks crypto sites. Run
                                     memebot net-check. Use the home PC or phone hotspot.
   "pump.fun refused N scans"        pump.fun is rate-limiting your IP (VPNs do this). Turn the VPN off.

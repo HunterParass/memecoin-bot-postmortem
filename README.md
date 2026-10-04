@@ -169,7 +169,7 @@ cd ClaudeBot
 git checkout claude/eager-volta-xefnr7
 
 # 2. create an isolated Python environment and install
-python3 -m venv .venv              # Windows: py -3.11 -m venv .venv
+python3 -m venv .venv              # Windows: python -m venv .venv (Python 3.11+)
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[all,dev]"        # "all" = ML models + Claude review; plain "." is enough to trade
 

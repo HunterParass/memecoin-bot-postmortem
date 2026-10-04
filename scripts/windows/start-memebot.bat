@@ -18,7 +18,7 @@ if errorlevel 1 (
     echo Make a new one, in Command Prompt:
     echo     cd /d "%CD%"
     echo     rmdir /s /q .venv
-    echo     py -3.11 -m venv .venv
+    echo     python -m venv .venv
     echo     .venv\Scripts\activate
     echo     pip install -e ".[all,dev]"
     pause
