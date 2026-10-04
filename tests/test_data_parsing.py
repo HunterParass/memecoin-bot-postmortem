@@ -179,3 +179,36 @@ async def test_pumpfun_creator_history_counts_other_coins_and_caches():
     await api.creator_history("CREATOR", exclude_mint="THIS")
     assert len(route.calls) == 1                     # cached
     await api.close()
+
+
+async def test_pumpportal_stream_verifies_certificates_with_certifi(monkeypatch):
+    # a home PC's Windows certificate store made the stream fail with "certificate has expired" while every
+    # HTTPS service worked: the stream now uses the same certificate list as the HTTP clients
+    import ssl
+
+    import certifi
+
+    import memebot.data.pumpportal as pp
+
+    seen, made = [], []
+    real = ssl.create_default_context
+
+    def ctx(*a, **kw):
+        made.append(kw.get("cafile"))
+        return real(*a, **kw)
+
+    monkeypatch.setattr(pp.ssl, "create_default_context", ctx)
+    stream = pp.PumpPortalStream("wss://example.invalid/api/data", api_key="SECRET")
+
+    def connect(url, **kw):
+        seen.append(kw)
+        stream.stop()
+        raise OSError("no network in tests")
+
+    async def no_sleep(s):
+        return None
+
+    monkeypatch.setattr(pp.websockets, "connect", connect)
+    monkeypatch.setattr(pp.asyncio, "sleep", no_sleep)
+    await stream.run(lambda e: None)
+    assert isinstance(seen[0]["ssl"], ssl.SSLContext) and made == [certifi.where()]

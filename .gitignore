@@ -20,7 +20,7 @@ id.json
 
 # Runtime data and your own settings
 config.yaml
-data/
+/data/
 /boost_shadow.csv
 data/*.db
 data/*.db-*

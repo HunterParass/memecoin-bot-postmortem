@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import ssl
 import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
@@ -145,6 +146,18 @@ def parse_message(d: dict, now: float | None = None) -> PumpEvent | None:
 Handler = Callable[[PumpEvent], Awaitable[None]]
 
 
+def tls_context() -> ssl.SSLContext:
+    """The certificate list the HTTP clients use (certifi, via httpx). Python's default context on Windows reads the
+    system store instead, where an outdated root or intermediate can make a valid certificate fail as "certificate
+    has expired" (seen on a home PC: every HTTPS service fine, only this stream refused)."""
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:   # no certifi: the system's store, as before
+        return ssl.create_default_context()
+
+
 class PumpPortalStream:
     """Reconnecting WebSocket client. Re-subscribes to everything after a reconnect."""
 
@@ -206,7 +219,9 @@ class PumpPortalStream:
         backoff = 1.0
         while not self._stop.is_set():
             try:
-                async with websockets.connect(self.url, ping_interval=20, ping_timeout=20, max_size=2**22) as ws:
+                tls = {"ssl": tls_context()} if self.url.startswith("wss://") else {}
+                async with websockets.connect(self.url, ping_interval=20, ping_timeout=20, max_size=2**22,
+                                              **tls) as ws:
                     self._ws = ws
                     self.connected.set()
                     backoff = 1.0
