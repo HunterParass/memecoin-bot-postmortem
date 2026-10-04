@@ -640,8 +640,12 @@ async def test_boost_health_alerts_switch_flips_quiet_scanner_and_stuck_resolver
     eng._last_trigger_at = now - 3 * 3600                            # nothing found for 3 hours
     await eng._boost_health(now + 120)
     assert any("No BOOST triggers for" in r["message"] for r in eng.store.query("SELECT message FROM events"))
-    st = eng.shadow.record(trig("OLD", ts=now - 2 * 3600), traded=False)   # overdue and never resolved
+    never = eng.shadow.record(trig("NEVER", ts=now - 2 * 3600), traded=False)
+    never.no_entry = True                                            # the rule never bought it: done, not overdue
     eng._health_started = now - 2 * 3600
+    await eng._boost_health(now + 150)
+    assert not any("unresolved" in r["message"] for r in eng.store.query("SELECT message FROM events"))
+    st = eng.shadow.record(trig("OLD", ts=now - 2 * 3600), traded=False)   # overdue and never resolved
     await eng._boost_health(now + 180)
     assert any("unresolved" in r["message"] for r in eng.store.query("SELECT message FROM events"))
     n = len(eng.store.query("SELECT 1 FROM events WHERE kind='error'"))

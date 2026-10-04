@@ -1489,7 +1489,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         if book.trades:
             last = max(t.ts for t in book.trades)
             line((now - last) < 2 * 3600, f"last BOOST trigger {(now - last) / 60:,.0f} min ago")
-            overdue = [t for t in book.trades if not t.closed and now - t.ts > 7 * 3600]
+            overdue = [t for t in book.trades if not t.done and now - t.ts > 7 * 3600]   # never-bought ones are done
             line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}")
             for text in filter(None, (book.summary_line(now), book.recording_line(now))):
                 line(None, text.strip())

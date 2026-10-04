@@ -1443,7 +1443,7 @@ class Engine:
             log.warning(msg)
             self.store.event("error", msg, ts=now)
             await self.notifier.send("error", msg)
-        overdue = [t for t in self.shadow.trades if not t.closed and now - t.ts > STUCK_RESOLVER_S]
+        overdue = [t for t in self.shadow.trades if not t.done and now - t.ts > STUCK_RESOLVER_S]
         last_ok = self.shadow.last_resolved_at or self._health_started
         if overdue and now - last_ok > STUCK_RESOLVER_S and now - self._stuck_warned_at > STUCK_RESOLVER_S:
             self._stuck_warned_at = now
