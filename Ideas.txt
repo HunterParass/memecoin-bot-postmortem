@@ -1999,9 +1999,13 @@ and graduation price curves (`memebot migration-curve`).
     BUILT Oct 3: BOOST buys send strategies.boost.buy_slippage_bps 8% (refuses 0-1.2%
     of buys); the report and weekly email show "at realistic costs". The scorecard
     and live gate keep the conservative model.
-    TO DECIDE: router build (run `memebot swap-check` first) and 0.0001 SOL priority
-    fees; each moves the paper numbers, so start them on a date and read --since.
-    IMPORTANCE 9 | RISK LOW | COST free | EFFORT S | MY CALL: ROUTER + FEES AT THE NEXT RESTART
+    DECIDED Oct 5 (your call): router build and 0.0001 SOL priority fees are the
+    defaults. At our ~0.053 SOL trades the book's round trip goes from 8.0% to 6.1%
+    (realistic 4.6%). An existing config.yaml keeps its old lines: `memebot set
+    execution.router=build execution.priority_fee_sol=0.0001
+    strategies.boost.priority_fee_sol=0.0001`, then restart; start-up and doctor say so
+    until then. Trades carry their code version (#226), so the report splits them.
+    IMPORTANCE 9 | RISK LOW | COST free | EFFORT done | MY CALL: SWITCHED ON
 
 219. Are we catching the jackpots?   [TESTED: KEEP THE LOOK, MEASURING 1 s]
     The big coins are the strategy (the fluke check: without them the edge is a coin

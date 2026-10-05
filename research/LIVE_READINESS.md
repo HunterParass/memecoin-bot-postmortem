@@ -77,7 +77,7 @@ current rules.
 
 | # | What | Why |
 |---|---|---|
-| 86 | `memebot swap-check`, then `execution.router: build` | Built Sept 29: swaps from Jupiter's fee-free router (curve and PumpSwap), assembled, checked and simulated by our bot. ~1 point a trade cheaper than PumpPortal plus Jupiter's /order (6.7 instead of 7.7 points a round trip at 0.07 SOL). swap-check simulates a buy and a sell on live coins without sending anything; run it that week |
+| 86, 218 | `execution.router: build` and 0.0001 SOL priority fees (the defaults since Oct 5) | Swaps from Jupiter's fee-free router, assembled, checked and simulated by our bot: no PumpPortal 0.5%, no Jupiter fee; the book's round trip at ~0.05 SOL falls from 8.0% to 6.1%. An older config.yaml needs `memebot set execution.router=build execution.priority_fee_sol=0.0001 strategies.boost.priority_fee_sol=0.0001`. Run `memebot live-check --swap` the week you go live: it simulates a buy and a sell on live coins without sending |
 | 134 | ~~A staked "sender" RPC (Helius Sender)~~ Not needed (Oct 5) | BOOST has no stop and speed doesn't change the result (#220); the executor re-broadcasts until confirmed. Revisit only if live transactions fail to land |
 | 132 | `execution.dynamic_priority_fee: true` | Pays the going rate instead of a fixed fee |
 | 133 | Keep `execution.simulate_before_send: true` (the default) | A broken or malicious transaction is caught before it's sent |

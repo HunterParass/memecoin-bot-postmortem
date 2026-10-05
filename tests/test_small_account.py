@@ -73,7 +73,7 @@ def test_small_account_positions_are_worth_their_fees():
 
 # ------------------------------------------------------------------ costs
 def test_fixed_cost_depends_on_route():
-    cm = CostModel(ExecutionConfig(priority_fee_sol=0.002, jupiter_tx_cost_sol=0.0003))
+    cm = CostModel(ExecutionConfig(router="auto", priority_fee_sol=0.002, jupiter_tx_cost_sol=0.0003))
     assert cm.fixed_cost_sol(Stage.CURVE) == pytest.approx(0.002005)
     assert cm.fixed_cost_sol(Stage.MIGRATED) == pytest.approx(0.000305)
     jup_only = CostModel(ExecutionConfig(router="jupiter", priority_fee_sol=0.002, jupiter_tx_cost_sol=0.0003))

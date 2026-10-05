@@ -378,6 +378,45 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     return engine.exit_code
 
 
+def cmd_set(args: argparse.Namespace) -> int:
+    """`memebot set key=value ...`: change settings in config.yaml without hand-editing YAML. The edited file must
+    load (every setting is checked) or nothing is written."""
+    import tempfile
+
+    import yaml
+
+    from .utils.yaml_edit import set_value
+
+    path = Path(args.config)
+    if not path.exists():
+        console.print(f"[red]no {path}[/]: run `memebot init` first")
+        return 1
+    text = path.read_text(encoding="utf-8-sig")
+    changes = []
+    for item in args.pairs:
+        key, sep, raw = item.partition("=")
+        if not sep or not key.strip():
+            console.print(f"[red]{item!r}[/]: write it as section.key=value, e.g. execution.router=build")
+            return 1
+        value = yaml.safe_load(raw) if raw.strip() else ""
+        text, old = set_value(text, key.strip(), value)
+        changes.append((key.strip(), old, raw.strip()))
+    with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as tmp:
+        tmp.write(text)
+    try:
+        load_config(tmp.name)
+    except Exception as exc:
+        console.print(f"[red]Not changed:[/] that would make {path} invalid: {exc}")
+        return 1
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+    path.write_text(text, encoding="utf-8")
+    for key, old, new in changes:
+        console.print(f"  {key}: {old if old is not None else '(not set)'} -> {new}", highlight=False)
+    console.print("Saved. Restart the bot to use it: [bold]memebot restart[/]")
+    return 0
+
+
 def warn_stale_settings(path: str) -> list[str]:
     """Settings in config.yaml that override a default research has since changed (Ideas #142)."""
     import yaml
@@ -2013,6 +2052,9 @@ def main(argv: list[str] | None = None) -> int:
     sz.add_argument("--days", type=float, default=30.0, help="shadow trades from the last N days (default 30)")
     sz.add_argument("--per-month", type=int, default=None, help="trades a month (default: the recorded pace)")
     sz.set_defaults(fn=cmd_size_check)
+    st = sub.add_parser("set", help="change settings in config.yaml, e.g. memebot set execution.router=build")
+    st.add_argument("pairs", nargs="+", metavar="key=value", help="dotted setting name = new value")
+    st.set_defaults(fn=cmd_set)
     sw = sub.add_parser("sandwich-check", help="were our real buys and sales sandwiched by MEV bots? (live only)")
     sw.add_argument("--db", default=None)
     sw.add_argument("--days", type=float, default=14.0, help="real fills from the last N days (default 14)")

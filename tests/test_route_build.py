@@ -187,6 +187,6 @@ def test_token_helpers_and_the_cost_model():
     assert token_amount({"data": token_account_data(42)}) == 42 and token_amount(None) is None
     a, b = token_accounts("vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg", SOL_MINT)
     assert a == "HrkQ1Cof5kEYWBsy7QHMzVsp9M2XkrdcyYWRmmNokFBc" and a != b   # matches Jupiter's own
-    auto, build = CostModel(ExecutionConfig()), CostModel(ExecutionConfig(router="build"))
+    auto, build = CostModel(ExecutionConfig(router="auto")), CostModel(ExecutionConfig(router="build"))
     assert auto.aggregator_fee_pct(Stage.CURVE, 0.1) == 0.5 and build.aggregator_fee_pct(Stage.CURVE, 0.1) == 0.0
     assert build.aggregator_fee_pct(Stage.MIGRATED, 0.1) == 0.0 and auto.aggregator_fee_pct(Stage.MIGRATED, 0.1) == 0.5

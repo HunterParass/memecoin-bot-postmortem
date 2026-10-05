@@ -132,7 +132,7 @@ def test_max_positions():
 
 # ------------------------------------------------------------------ costs
 def test_fixed_costs_dominate_small_trades():
-    cm = CostModel(ExecutionConfig(jupiter_tx_cost_sol=0.0015, priority_fee_sol=0.0005, jito_tip_sol=0.001))
+    cm = CostModel(ExecutionConfig(router="auto", jupiter_tx_cost_sol=0.0015, priority_fee_sol=0.0005, jito_tip_sol=0.001))
     small = cm.round_trip(0.05, Stage.ESTABLISHED, 500_000, 117, 5_000_000, "raydium", 48)
     big = cm.round_trip(1.0, Stage.ESTABLISHED, 500_000, 117, 5_000_000, "raydium", 48)
     assert small.fixed_pct > 5 > big.fixed_pct

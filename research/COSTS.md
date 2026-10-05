@@ -120,11 +120,12 @@ Done (Oct 3):
   so a lucky cost assumption can never turn on real money.
 - BOOST buys send an 8% slippage limit instead of 15% (live protection against sandwiches).
 
-For you to decide (each changes the paper numbers from that day on, so pick a date and read `--since` after it):
-1. `execution.router: build` (fee-free, -1.0 point a trade). Run `memebot swap-check` first: it builds and
-   simulates a buy and a sell, signs and sends nothing.
-2. Lower priority fees: `strategies.boost.priority_fee_sol: 0.0001` and `execution.priority_fee_sol: 0.0001`
-   (or `execution.dynamic_priority_fee: true` with `priority_fee_min_sol: 0.00005`).
+**Switched on Oct 5:** the fee-free route (`execution.router: build`) and 0.0001 SOL priority fees
+(`execution.priority_fee_sol`, `strategies.boost.priority_fee_sol`) are the defaults. At our ~0.053 SOL trades the
+book's round trip falls from 8.0% to 6.1% (realistic: 4.6%). A config.yaml written before then keeps its old
+values until `memebot set execution.router=build execution.priority_fee_sol=0.0001
+strategies.boost.priority_fee_sol=0.0001` (start-up and `memebot doctor` remind you). Before real money,
+`memebot live-check --swap` dry-runs the route on live coins.
 
 What paper can't measure: sandwiches on our own fills (none expected at our size, above), failed transactions, and how real fills compare with
 the price the bot saw. Only real trades show those, which is part of the go-live decision, not of paper testing.

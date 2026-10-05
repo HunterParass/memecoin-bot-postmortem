@@ -176,6 +176,9 @@ E. CHECKING HOW IT'S DOING
                                  after a week instead of copying screens.
   memebot size-check             Real-money trade size vs the kill switch, from our own shadow
                                  trades: how often each size would stop a normal month.
+  memebot set execution.router=build execution.priority_fee_sol=0.0001 strategies.boost.priority_fee_sol=0.0001
+                                 Changes settings in config.yaml for you (this line: the fee-free route
+                                 and lower fees, Oct 5). Then: memebot restart
   memebot live-check             The go-live checklist from research/LIVE_READINESS.md, computed:
                                  GO or NOT YET with each reason. Add --swap to also dry-run the
                                  fee-free swap route on live coins (nothing is sent).

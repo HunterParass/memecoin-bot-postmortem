@@ -7,7 +7,7 @@ import httpx
 import pytest
 import respx
 
-from memebot.config import Config
+from memebot.config import Config, ExecutionConfig
 from memebot.constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL
 from memebot.data.pool_price import decode_curve
 from memebot.engine import Engine
@@ -107,7 +107,7 @@ def test_simulate_waits_while_the_trade_is_open_and_times_out_after_6_hours():
 
 
 def test_simulate_charges_both_sides_and_network_fees():
-    costs = SideCosts.from_model(CostModel(Config().execution), 0.07)
+    costs = SideCosts.from_model(CostModel(ExecutionConfig(router="auto", priority_fee_sol=0.0005)), 0.07)
     assert costs.buy_pct > costs.sell_amm_pct > 2.5 and 1.0 < costs.fixed_pct < 2.0
     cs = candles([(1.0, 1.0, 1.0, 1.0)] * 5)
     _, ret, _ = simulate(NOW, 1.0, cs, NOW + 30, NOW + 3600, costs)
@@ -435,11 +435,12 @@ async def test_boost_buys_pay_the_lower_priority_fee():
     eng = boost_engine([10.0] * 20)
     await eng.boost_once()
     [row] = eng.store.query("SELECT fees_sol, sol_amount FROM trades WHERE side='buy'")
-    cfg = Config()
-    size = row["sol_amount"] - (0.000005 + 0.0002 + cfg.execution.jito_tip_sol) - CostModel(cfg.execution).account_cost_sol()
-    venue = size * (1.25 + cfg.execution.aggregator_fee_bps / 100) / 100
-    assert row["fees_sol"] == pytest.approx(venue + 0.000005 + 0.0002 + 0.00001, rel=1e-3)
-    cm = CostModel(cfg.execution)
+    cfg = Config()   # the defaults since Oct 5: fee-free route, 0.0001 SOL buys (#218)
+    fee = cfg.strategies.boost.priority_fee_sol
+    size = row["sol_amount"] - (0.000005 + fee) - CostModel(cfg.execution).account_cost_sol()
+    venue = size * 1.25 / 100
+    assert row["fees_sol"] == pytest.approx(venue + 0.000005 + fee + 0.00001, rel=1e-3)
+    cm = CostModel(ExecutionConfig(router="auto", priority_fee_sol=0.0005))   # a buy fee under the sells' fee
     assert cm.fixed_cost_sol(Stage.CURVE, 0.0002) < cm.fixed_cost_sol(Stage.CURVE)
     lo = SideCosts.from_model(cm, 0.07, buy_priority_fee_sol=0.0002).fixed_pct
     hi = SideCosts.from_model(cm, 0.07).fixed_pct
@@ -532,7 +533,7 @@ async def test_paper_sells_of_graduated_coins_pay_the_pumpswap_fee():
     from memebot.models import OrderRequest, Side
     from memebot.risk.costs import venue_fee_pct
 
-    ex = PaperExecutor(Config().paper, Config().execution, sleep_for_latency=False)
+    ex = PaperExecutor(Config().paper, ExecutionConfig(router="auto", priority_fee_sol=0.0005), sleep_for_latency=False)
     ex.rng.random = lambda: 0.99                                             # no simulated failure
     ex._slip_pct = lambda urgent: 0.0
     req = OrderRequest(mint="M", side=Side.SELL, stage=Stage.MIGRATED, token_amount=1e6, reference_price_usd=1e-5,
@@ -1187,7 +1188,7 @@ async def test_shadow_trades_scored_under_older_replay_rules_are_rescored():
     api = FakeSwapApi(grad=None, rows=[(NOW + 60, p0, p0, p0 * 0.5, p0 * 0.5)] + [(NOW + 60 * i, p0 * 0.5, p0 * 0.5,
                                                                                        p0 * 0.5, p0 * 0.5)
                                                                                       for i in range(2, 40)])
-    book = ShadowBook(cfg, Store(":memory:"), api, CostModel(Config().execution))
+    book = ShadowBook(cfg, Store(":memory:"), api, CostModel(ExecutionConfig(router="auto", priority_fee_sol=0.0005)))
     st = book.record(t, traded=False)
     st.exit_ts, st.ret_pct, st.reason, st.variants = NOW + 60, -36.8, "stop", {"stop -40%": {"ret": -46.0, "reason": "stop"}}
     st.tick_ret_pct, st.tick_reason, st.path_tries = -40.0, "stop", 3     # replayed under the old rules
@@ -2225,7 +2226,7 @@ async def test_boost_buys_send_a_tight_slippage_limit_against_sandwiches():
 def test_realistic_costs_rescore_shadow_trades_without_touching_the_book():
     from memebot.strategy.boost import SideCosts
 
-    cm = CostModel(Config().execution)
+    cm = CostModel(ExecutionConfig(router="auto", priority_fee_sol=0.0005))   # the book's costs before Oct 5
     book_costs = SideCosts.from_model(cm, 0.07, 150.0, 0.0002)
     real = SideCosts.realistic(cm, 0.07, 150.0)
     assert 4.0 < real.round_trip_pct < 5.0 < 7.0 < book_costs.round_trip_pct < 8.5
@@ -2238,7 +2239,7 @@ def test_realistic_costs_rescore_shadow_trades_without_touching_the_book():
         st.exit_ts, st.ret_pct, st.reason = NOW - 60, r, "test"
         st.graduated_at = None if r == -88.0 else NOW - 600
     line = book.realistic_cost_line(NOW)
-    assert "6 trades average" in line and "round trip vs 7.7% in the book" in line
+    assert "6 trades average" in line and "round trip vs 7.6% in the book" in line
 
 
 async def test_one_email_when_graduation_falls_under_break_even_and_one_when_it_recovers():

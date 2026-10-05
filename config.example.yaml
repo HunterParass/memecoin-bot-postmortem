@@ -71,7 +71,7 @@ strategies:
     shadow_min_trades: 20
     shadow_min_avg_pct: 5         # trade only while they average above +5% (0 = any profit)
     paper_ignores_switch: true    # paper buys even while the switch is off, to measure the rule (real money never)
-    priority_fee_sol: 0.0002      # buys aren't a race: lower fee than execution.priority_fee_sol (sells keep it)
+    priority_fee_sol: 0.0001      # buys aren't a race (0.0001 since Oct 5, Ideas #218)
     buy_slippage_bps: 800         # most a BOOST buy may fill above the price seen: limits sandwich bots (research/COSTS.md)
     live_gate: true               # live mode: no real-money BOOST trades until the shadow trades prove it:
     live_min_shadow_trades: 200   #   this many closed ...
@@ -171,13 +171,13 @@ risk:                             # `memebot init --bankroll 0.8` tunes this sec
   quiet_hours_edge_multiple: 0    # leave off: real data says 06-14 UTC was the BEST window, not the worst
 
 execution:
-  router: auto                    # auto = PumpPortal for curve tokens, Jupiter for everything else;
-                                  # build = Jupiter's fee-free router for everything (~1 point a trade
-                                  # cheaper; check it first with `memebot swap-check`)
+  router: build                   # build = Jupiter's fee-free router for everything (~1 point a trade
+                                  # cheaper, the default since Oct 5; `memebot live-check --swap` checks it);
+                                  # auto = PumpPortal for curve tokens, Jupiter for everything else
   default_slippage_bps: 300
   curve_slippage_bps: 1500
   emergency_slippage_bps: 2500
-  priority_fee_sol: 0.0005        # bonding-curve (PumpPortal) trades
+  priority_fee_sol: 0.0001        # sells and build/PumpPortal trades (x3 when urgent); 0.0001 since Oct 5
   jupiter_tx_cost_sol: 0.0005     # estimate of the network fee Jupiter picks for its trades
   close_empty_accounts: true      # get the ~0.002 SOL token-account deposit back after each exit
   max_normal_slippage_bps: 1200   # retried normal sells stay under 12% (loose slippage feeds sandwich bots)

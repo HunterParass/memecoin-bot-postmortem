@@ -357,7 +357,7 @@ class BoostStrategyConfig(StrategyToggle):
     # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep
     # the normal fee: a stop-loss must land fast.
-    priority_fee_sol: float | None = 0.0002
+    priority_fee_sol: float | None = 0.0001
     # The most the curve price may move between the decision and the fill (Ideas #218). Sandwich bots take up to
     # a buy's slippage tolerance, and execution.curve_slippage_bps is 15%. Measured on 430 history buys, the
     # price 1-2 s after the decision was more than 8% higher on 0-1.2% of them (5%: 2.3-4.2%), so 8% costs almost
@@ -548,7 +548,8 @@ class ExecutionConfig(BaseModel):
     # "build": every swap from Jupiter's fee-free router (/build: pump.fun curve, PumpSwap, all DEXes),
     # assembled, signed and sent by the bot: no PumpPortal 0.5% and no Jupiter fee (Ideas #86). Check it
     # first with `memebot swap-check`.
-    router: Literal["jupiter", "auto", "build"] = "auto"
+    # Oct 5: "build" is the default (#218: ~1 point a trade cheaper); `memebot live-check --swap` dry-runs it
+    router: Literal["jupiter", "auto", "build"] = "build"
     build_compute_units: int = 300_000   # compute unit limit for "build" swaps (priority fee is spread over it)
     # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
     # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
@@ -564,7 +565,9 @@ class ExecutionConfig(BaseModel):
     default_slippage_bps: int = 300
     curve_slippage_bps: int = 1500
     emergency_slippage_bps: int = 2500
-    priority_fee_sol: float = 0.0005   # PumpPortal (bonding-curve) trades; x3 when urgent
+    # Sells and PumpPortal / build trades; x3 when urgent. 0.0001 since Oct 5: pump.fun transactions pay a
+    # fraction of the old 0.0005 and BOOST sales aren't a race (#218, research/COSTS.md)
+    priority_fee_sol: float = 0.0001
     jito_tip_sol: float = 0.0          # extra tip on PumpPortal trades (not used by Jupiter routes)
     # Jupiter picks its own priority fee. This is our estimate of it per transaction, used by the
     # cost model and paper trading. Kept conservative on purpose.
@@ -855,6 +858,14 @@ STALE_SETTINGS = (
      "without the shadow switch, BOOST keeps trading through its losing stretches"),
     (("strategies", "boost", "shadow_min_avg_pct"), lambda v: isinstance(v, (int, float)) and v < 5,
      "a +5% bar (not 0%) cut the worst replayed drawdown from 78% to 50% (research/POSTMORTEM.md)"),
+    (("execution", "router"), lambda v: v in ("auto", "jupiter"),
+     "the fee-free route is the default since Oct 5 (~1 point a trade cheaper, Ideas #218); switch with "
+     "`memebot set execution.router=build`"),
+    (("execution", "priority_fee_sol"), lambda v: isinstance(v, (int, float)) and v > 0.0001,
+     "0.0001 SOL is the default since Oct 5 (pump.fun transactions pay a fraction of more, Ideas #218); "
+     "`memebot set execution.priority_fee_sol=0.0001`"),
+    (("strategies", "boost", "priority_fee_sol"), lambda v: isinstance(v, (int, float)) and v > 0.0001,
+     "0.0001 SOL is the default since Oct 5 (Ideas #218); `memebot set strategies.boost.priority_fee_sol=0.0001`"),
     (("strategies", "boost", "max_frac"), lambda v: isinstance(v, (int, float)) and v <= 0.85,
      "the bot now watches coins first seen up to 97% and buys at buy_frac (85%); a lower max_frac skips the "
      "coins that move fastest"),
