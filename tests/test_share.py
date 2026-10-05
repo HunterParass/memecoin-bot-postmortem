@@ -94,3 +94,15 @@ def test_jackpot_lines_count_the_big_winners_without_trimming_them():
     month, ever = book.jackpot_lines(NOW)[:2]
     assert "last 30 days: 6 trades: 2x+ 3, 3x+ 2, 5x+ 1, 10x+ 1" in month and "biggest +1593% (J0" in month
     assert "all time: 7 trades" in ever and "5x+ 2" in ever and "the 3x+ trades made" in ever
+
+
+def test_capture_line_counts_graduations_the_scanner_saw_coming():
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store)
+    for i in range(30):
+        store.event("graduation", mint=f"G{i}", ts=NOW - 3600 + i)
+    for i in range(9):                                    # 9 triggered before graduating, 1 only after
+        book.record(trig(f"G{i}", ts=NOW - 7200), traded=True)
+    book.record(trig("G20", ts=NOW), traded=True)
+    line = book.capture_line(NOW)
+    assert "9 of 30 graduations were BOOST triggers before they graduated (30%)" in line and "~91% of the catchable" in line

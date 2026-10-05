@@ -2354,6 +2354,34 @@ and graduation price curves (`memebot migration-curve`).
     and all time), so the monthly rate is measured on our own trades.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: TRACK MONTHLY
 
+249. Jackpot-maxxing: what would get us more and bigger jackpots?   [RESEARCHED: 2 LEVERS]
+    Your question: is there anything that says "going big or going home"?
+    1. Predicting them at the buy: no. Hour, age, time at 85% (#201), 11 features at
+       the buy (#247, only the entry level, weakly), farmer wallets (#83), copy
+       trading: the jackpots look like a lottery at the buy. Holder data (#172) is
+       the one untested hope: it needs HELIUS_API_KEY on the home PC.
+    2. Buying faster to catch them: first sight catches 63 of 72 jackpots but loses
+       in 2 of 3 periods, because the spikes that crash look the same (#219).
+    3. Letting the winners run (Oct 4-5, 226 of our rule's coins, 1 s prices, sale
+       filled 3 s late): keep only coins at 2x+ at 300 s, with a 20% trailing stop:
+       +9.2 / +3.8 points a trade (over all trades) in the two halves of the day;
+       25% trailing +6.2 / +2.3; 35% loses in the second half. One day, 9 versions
+       tried, Sept candles were mixed (#181): a lead to measure, not to switch on.
+       NEXT: a measured line on our own coins (the saved paths end ~120 s after the
+       sale, so it needs 1 s candles to +900 s for the 2x+ trades: cheap, ~1 request).
+    4. More tickets, same edge per ticket: the strongest lever. Week 1 was awake
+       ~47 of 168 hours; per awake hour the bot bought 3.6 coins against ~11 rule-
+       eligible graduations an hour on Oct 4-5 (~1 in 3). The home PC running 24/7
+       alone means ~86 buys a day instead of 24, so ~3.5x the jackpots. BUILT: every
+       graduation from PumpPortal's feed is recorded, and the report shows the
+       scanner's capture (graduations it triggered on before they graduated). If
+       it catches under ~70% of the catchable ones, a better scanner (e.g. a second
+       pump.fun query sorted by market cap, which lists the coins nearest
+       graduation) is next.
+    Not jackpot-maxxing: bigger bets on "confident" coins. Without a predictor it
+    only raises the variance, and the kill switch caps it (#199, #228).
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S-M | MY CALL: READ CAPTURE AFTER THE WEEK; BUILD #3'S LINE
+
 ================================================================================
  MY TOP LIST (updated Oct 5)
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,

@@ -1243,7 +1243,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         health = book.boost_health_line(now)
         if health:
             plain(health)
-        for line in book.daily_lines(now) + book.jackpot_lines(now) + book.version_lines(now, rows):
+        cap = book.capture_line(now)
+        for line in book.daily_lines(now) + book.jackpot_lines(now) + ([cap] if cap else []) \
+                + book.version_lines(now, rows):
             plain(line)
         plain(book.summary_line(now))
         for hours in (72.0, 168.0):

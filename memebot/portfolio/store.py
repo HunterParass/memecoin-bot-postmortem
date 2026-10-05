@@ -247,7 +247,7 @@ class Store:
         equity, halts and ML observations are kept forever."""
         cur = self.conn.execute(
             "DELETE FROM events WHERE ts < ? AND kind IN ('skip', 'order_failed', 'error', 'net', 'narrative', "
-            "'boost_trigger')", (before_ts,))
+            "'boost_trigger', 'graduation')", (before_ts,))
         n = cur.rowcount
         n += self.conn.execute("DELETE FROM evaluations WHERE ts < ?", (before_ts,)).rowcount
         self.conn.commit()

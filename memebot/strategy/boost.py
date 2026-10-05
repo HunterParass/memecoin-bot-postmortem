@@ -1389,6 +1389,23 @@ class ShadowBook:
                        "Jul-Sep, SI +1,593% of 169 in our first week): at ~24 trades a day, 1-3 a month]")
         return out
 
+    def capture_line(self, now: float, days: float = 7.0) -> str | None:
+        """Ideas #249: more trades means more jackpots, so how many graduations did the scanner see coming? Every
+        graduation arrives on PumpPortal's migration feed; a caught one had a shadow trade before it graduated."""
+        if self.store is None:
+            return None
+        grads = {r["mint"]: r["ts"] for r in self.store.query(
+            "SELECT mint, ts FROM events WHERE kind = 'graduation' AND ts >= ?", (now - days * 86400,)) if r["mint"]}
+        if len(grads) < 20:
+            return None
+        seen = {t.mint: t.ts for t in self.all_trades()}
+        caught = sum(1 for m, g in grads.items() if m in seen and seen[m] <= g)
+        share = caught / len(grads)
+        return (f"  scanner capture, last {days:.0f} days: {caught} of {len(grads)} graduations were BOOST triggers "
+                f"before they graduated ({share:.0%})   [Oct 4-5: only ~33% of graduations climbed like our coins "
+                f"(the rest one-buy launches, Mayhem, USDC pairs), so ~{min(share / 0.33, 1.0):.0%} of the catchable "
+                f"ones; under ~70% means a better scanner would buy more lottery tickets]")
+
     def daily_lines(self, now: float, days: int = 7) -> list[str]:
         """Ideas #242: the last `days` UTC days of closed shadow trades (as the rule buys them), one line a day, to
         see whether a week is one lucky day."""
@@ -1812,6 +1829,9 @@ class ShadowBook:
         if health:
             lines.append(health.strip())
         lines += self.daily_lines(now) + self.jackpot_lines(now)
+        cap = self.capture_line(now)
+        if cap:
+            lines.append(cap)
         lines += self.variant_lines(now)
         feats = feature_report(trades)
         flagged = [x for x in feats[1:] if x.strip().split(" ")[0] in ("CONSISTENT", "graduation", "return")]

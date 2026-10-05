@@ -369,6 +369,7 @@ class Engine:
                 self._spawn(self._consider_launch(ev))
         elif isinstance(ev, PumpMigration):
             self.regime.record_migration(ev.ts)
+            self.store.event("graduation", mint=ev.mint, ts=ev.ts)   # #249: how many the BOOST scanner caught
             held = self.portfolio.positions.get(ev.mint)
             if held is not None:
                 self._mark_graduated(held, ev.ts)
