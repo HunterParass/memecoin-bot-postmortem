@@ -2297,6 +2297,27 @@ and graduation price curves (`memebot migration-curve`).
     300 s works; nothing to change.
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO DO
 
+247. Bet more on the coins likely to pump?   [TESTED: ONE LEAD, MEASURING]
+    Your idea: if anything at the buy separates the coins that pump from the ones
+    that crash, size up on the likely pumps. Oct 5 (research/crash_vs_pump_study.py)
+    on the 226 Oct 4-5 graduates our rule would have bought (1 s prices; 37 crashed
+    under 0.5x at 300 s, 62 pumped 1.5x+): of 11 features known at the buy (entry
+    level, the 22 s rise and dip, how busy, age, hour, buys, buyers, average buy, top
+    wallet, selling share), only the entry level points the same way in both halves
+    of the day: buys at under ~90% of the graduation price +42.7% a trade vs +22.9%
+    above (medians +28.8% vs +2.8%; z 1.5, rank correlation -0.16, ~2.4 SE). It makes
+    sense (more room to the pop). As a sizing tilt (1.5x below the median level,
+    0.5x above, fitted on the first half) it added +4.4 points a coin on the second
+    half, with a bigger worst coin. Caveats: graduates only; if cheaper buys graduate
+    less often, the -88% never-graduates could cancel it; one day; 11 features tried.
+    (A "busy coins pump" result was a download bug: repeated candles. Fixed.)
+    BUILT Oct 5: the report's entry-level line now uses the buy's price against the
+    graduation price (under 88% / 88-91% / 91-94% / 94%+) with each bucket's
+    graduation share, so our own paper trades, never-graduates included, settle it.
+    Sizing on it only if it holds there; even then a tilt (e.g. 1.25x / 0.75x), not
+    all-in: on a lottery, the size of a "confident" bet is capped by the kill switch.
+    IMPORTANCE 6 | RISK MED | COST free | EFFORT S | MY CALL: READ THE LINE AFTER 2-3 WEEKS
+
 ================================================================================
  MY TOP LIST (updated Oct 5)
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,

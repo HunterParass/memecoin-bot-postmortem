@@ -66,3 +66,16 @@ def test_boost_health_line_reads_the_pop_from_stored_price_paths():
     assert "11 of 12 bought coins graduated (92%)" in line
     assert "0.80x the graduation price (median), 27% at 2x+ (11 with a price path)" in line
     assert "no buyback (boost_mode NONE) on 1 of 11 held coins" in line
+
+
+def test_breakdown_shows_entry_level_by_the_buys_price_with_graduation_share():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    for i, (level, ret, grad) in enumerate([(0.86, 40.0, True), (0.87, -88.0, False), (0.95, 5.0, True)]):
+        st = book.record(trig(f"E{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = NOW - 60, ret, "test"
+        st.entry_price = level * GRAD_PRICE_SOL
+        st.graduated_at = NOW - 600 if grad else None
+    line = next(x for x in book.breakdown(NOW) if "entry level" in x)
+    assert "under 88%: -24% (2, 50% graduated)" in line and "94%+: +5% (1, 100% graduated)" in line

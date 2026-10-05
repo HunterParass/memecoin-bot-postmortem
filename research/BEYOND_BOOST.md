@@ -32,21 +32,24 @@ Everything tested before (summer 2026) said the same:
 
 ## 2. Every graduated coin type over 24 hours (research/market_map_study.py)
 
-This covers all 1,011 coins that graduated on Oct 4-5, from 1-minute prices for 24 hours after graduation. A round trip costs 3.5%. Average return a trade after costs, with the average
+This covers all 1,049 coins that graduated on Oct 4-5, from 1-minute prices for 24 hours after graduation. A round trip costs 3.5%. Average return a trade after costs, with the average
 excluding the best 2% in brackets:
 
 | coin type | +5 min | +30 min | +1 h | +6 h | buy at +10 min, hold 1 h | buy at +1 h, hold 6 h |
 |---|---|---|---|---|---|---|
-| BOOST coins (our kind, 326) | 0.86x | 0.11x | 0.08x | 0.07x | −24% (−33%) | −14% (−18%) |
-| one-buy launches (473) | 1.07x | 0.05x | 0.04x | 0.01x | −33% (−41%) | −10% (−12%) |
-| Mayhem (no buyback, 148) | 0.35x | 0.18x | 0.13x | 0.06x | −21% (−42%) | −16% (−36%) |
-| USDC and other quotes (64) | 0.74x | 0.33x | 0.23x | 0.11x | −4% (−19%) | −24% (−26%) |
+| BOOST coins (our kind, 342) | 0.86x | 0.11x | 0.08x | 0.07x | −23% (−32%) | −13% (−18%) |
+| one-buy launches (487) | 1.05x | 0.05x | 0.04x | 0.01x | −31% (−39%) | −9% (−11%) |
+| Mayhem (no buyback, 154) | 0.36x | 0.18x | 0.13x | 0.06x | −23% (−44%) | −13% (−33%) |
+| USDC and other quotes (66) | 0.74x | 0.33x | 0.23x | 0.11x | −6% (−21%) | −25% (−27%) |
 
 The first four columns are the median price as a multiple of the graduation price. The study has 30 entry/hold
 combinations per type, plus filters: only coins still above the graduation price, or only coins under 0.3x
-of it. Every combination is negative once the best 2% are left out. The positive averages
-(Mayhem bought at +5 min: +33%; USDC pairs at +6 h for 6 h: +12%) each come from one or two outlier coins,
-with medians of −47% and −3%. After 1 hour most coins barely trade: the median moves 0%, and the 3.5%
+of it. With the best 2% left out, 100 of the 101 combinations are negative. The one exception is one-buy
+launches still above their graduation price 6 h after graduating, held 6 h: +3.1% a trade on 42 trades.
+By chance alone about 5 of 101 would look that good. The positive averages (Mayhem bought at +5 min: +29%;
+USDC pairs at +6 h for 6 h: +12%) each come from one or two outlier coins, with medians of −51% and −3%.
+(Corrected Oct 5: the first download missed the early hours of the 17 busiest coins; re-fetched, nothing
+changed.) After 1 hour most coins barely trade: the median moves 0%, and the 3.5%
 cost is the whole result.
 
 ## 3. The BOOST cliff, second by second (research/boost_cliff_study.py)

@@ -1627,12 +1627,15 @@ class ShadowBook:
         out.append(f"    jackpots (3x or more): {len(jackpots)} of {len(rows)} ({len(jackpots) / len(rows) * 100:.1f} per 100)"
                    + (f"; without them the rest averaged {m(rest):+.1f}%" if rest else ""))
 
-        def bucket(name: str, key, edges, fmt) -> None:
+        def bucket(name: str, key, edges, fmt, grad: bool = False) -> None:
             cells = []
             for lo, hi in zip(edges, edges[1:]):
-                xs = [t.ret_pct for t in rows if key(t) is not None and lo <= key(t) < hi]
-                if xs:
-                    cells.append(f"{fmt(lo, hi)}: {m(xs):+.0f}% ({len(xs)})")
+                sel = [t for t in rows if key(t) is not None and lo <= key(t) < hi]
+                if sel:
+                    xs = [t.ret_pct for t in sel]
+                    g = (f", {sum(t.graduated_at is not None for t in sel) / len(sel):.0%} graduated"
+                         if grad else "")
+                    cells.append(f"{fmt(lo, hi)}: {m(xs):+.0f}% ({len(xs)}{g})")
             if cells:
                 out.append(f"    by {name}: " + ", ".join(cells))
 
@@ -1640,8 +1643,12 @@ class ShadowBook:
                lambda lo, hi: f"{lo:g}-{hi:g} min" if hi < 1e9 else f"{lo / 60:g} h+")
         bucket("hour (UTC)", lambda t: datetime.fromtimestamp(t.ts, tz=timezone.utc).hour, (0, 6, 12, 18, 24),
                lambda lo, hi: f"{lo:02d}-{hi:02d}")
-        bucket("entry level", lambda t: t.frac, (0, 0.65, 0.70, 2.0),
-               lambda lo, hi: f"{lo:.0%}-{hi:.0%}" if hi < 2 else f"{lo:.0%}+")
+        # Ideas #247: the fill's price against the graduation price. On Oct 4-5's graduates the cheaper half of the
+        # buys did ~20 points better (more room to the pop); this shows whether it holds with the non-graduates
+        bucket("entry level (the buy's price / graduation price)",
+               lambda t: (t.entry_price or t.price_sol) / GRAD_PRICE_SOL if (t.entry_price or t.price_sol) else None,
+               (0, 0.88, 0.91, 0.94, 9.0), lambda lo, hi: f"under {hi:.0%}" if lo == 0 else
+               (f"{lo:.0%}-{hi:.0%}" if hi < 9 else f"{lo:.0%}+"), grad=True)
         # Ideas #209: pump.fun's BOOST is virtual SOL in the graduated coin's pool; did our coins get it?
         pools = [t.features["pool_virtual_sol"] for t in rows if "pool_virtual_sol" in t.features]
         if pools:

@@ -52,16 +52,19 @@ async def download(coins: list[dict], out: Path, rate: float) -> None:
                 g = await api.graduated_at(c["mint"])
                 if g is None or g > now - 3600:
                     continue                               # too fresh for even the 1 h numbers; try again later
-                rows, since = [], g - 120
-                for _ in range(3):
+                # pump.fun returns the newest `limit` candles before beforeTs (createdTs doesn't page), so page
+                # backwards until the window's start
+                seen, before = {}, int(min(g + DAY, now))
+                for _ in range(4):
                     page = await api.get(f"/v2/coins/{c['mint']}/candles", params={
-                        "interval": "1m", "currency": "SOL", "limit": 1000, "createdTs": int(since * 1000),
-                        "beforeTs": int(min(g + DAY, now))})
+                        "interval": "1m", "currency": "SOL", "limit": 1000, "createdTs": int((g - 120) * 1000),
+                        "beforeTs": before})
                     page = [[int(x["timestamp"]) / 1000, float(x["close"])] for x in page or []]
-                    rows += page
-                    if len(page) < 1000:
+                    seen.update((t, [t, p]) for t, p in page)
+                    if len(page) < 1000 or min(t for t, _ in page) <= g - 120:
                         break
-                    since = max(t for t, _ in page) + 1
+                    before = int(min(t for t, _ in page))
+                rows = list(seen.values())
             except Exception as exc:
                 print(f"{c['mint'][:8]}: {exc}", flush=True)
                 continue

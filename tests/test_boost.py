@@ -610,7 +610,7 @@ def test_breakdown_and_paper_vs_shadow_explain_the_shadow_results():
     text = "\n".join(book.breakdown(NOW))
     assert "75% of the coins graduated" in text and "sold into BOOST 2 (50%) avg +40%" in text
     assert "stopped, then graduated anyway 1" in text and "1 of 2 in profit, the winners averaged +90%" in text
-    assert "2 h+: -10% (1)" in text and "70%+: -36% (1)" in text
+    assert "2 h+: -10% (1)" in text and "under 88%: +2% (4, 75% graduated)" in text
     assert "jackpots (3x or more): 0 of 4 (0.0 per 100); without them the rest averaged +2.0%" in text
     positions = [{"strategy": "boost", "mint": "B0", "entry_sol": 0.05, "pnl_sol": 0.04},
                  {"strategy": "migration", "mint": "B1", "entry_sol": 0.05, "pnl_sol": 0.0}]

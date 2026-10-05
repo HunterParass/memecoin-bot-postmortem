@@ -51,16 +51,18 @@ async def download(coins: list[dict], out: Path, rate: float) -> None:
                 g = await api.graduated_at(c["mint"])
                 if g is None or g > now - AFTER_S - 60:
                     continue
-                rows, since = [], g - BEFORE_S
+                # the newest `limit` candles before beforeTs come back (createdTs doesn't page): page backwards
+                seen, before = {}, int(g + AFTER_S)
                 for _ in range(4):
                     page = await api.get(f"/v2/coins/{c['mint']}/candles", params={
-                        "interval": "1s", "currency": "SOL", "limit": 1000, "createdTs": int(since * 1000),
-                        "beforeTs": int(g + AFTER_S)})
+                        "interval": "1s", "currency": "SOL", "limit": 1000, "createdTs": int((g - BEFORE_S) * 1000),
+                        "beforeTs": before})
                     page = [[int(x["timestamp"]) / 1000, float(x["low"]), float(x["close"])] for x in page or []]
-                    rows += page
-                    if len(page) < 1000:
+                    seen.update((r[0], r) for r in page)
+                    if len(page) < 1000 or min(r[0] for r in page) <= g - BEFORE_S:
                         break
-                    since = max(t for t, _, _ in page) + 1
+                    before = int(min(r[0] for r in page))
+                rows = list(seen.values())
             except Exception as exc:
                 print(f"{c['mint'][:8]}: {exc}", flush=True)
                 continue
@@ -73,6 +75,7 @@ def analyse(out: Path) -> None:
     rows, after = [], {"climbed": [], "one-buy launch": []}
     for f in out.glob("*.json"):
         d = json.loads(f.read_text())
+        d["candles"] = sorted({c[0]: c for c in d["candles"]}.values())  # early downloads repeated a page
         cs, g = d["candles"], d["g"]
         curve = [c for c in cs if c[0] < g]
         if curve and d.get("boost_mode") != "NONE":
