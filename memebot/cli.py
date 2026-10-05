@@ -548,7 +548,16 @@ def cmd_share(args: argparse.Namespace) -> int:
             ("memebot report" + (f" --since {args.since}" if args.since else ""), cmd_report,
              argparse.Namespace(config=args.config, db=args.db, since=args.since)),
             ("memebot doctor" + (" --net" if args.net else ""), cmd_doctor,
-             argparse.Namespace(config=args.config, db=args.db, net=args.net))):
+             argparse.Namespace(config=args.config, db=args.db, net=args.net)),
+            # what the recorded features (holders #172, climb types #198, ...) say, and the go-live numbers:
+            # journal only, so the week's file answers the questions waiting on our own data
+            ("memebot feature-report", cmd_feature_report, argparse.Namespace(config=args.config, db=args.db, min=60)),
+            ("memebot graduation-model", cmd_graduation_model,
+             argparse.Namespace(config=args.config, db=args.db, min=100)),
+            ("memebot size-check", cmd_size_check,
+             argparse.Namespace(config=args.config, db=args.db, days=30.0, per_month=None)),
+            ("memebot live-check", cmd_live_check,
+             argparse.Namespace(config=args.config, db=args.db, days=14.0, swap=False))):
         with _Captured() as cap:
             try:
                 fn(ns)

@@ -170,7 +170,8 @@ E. CHECKING HOW IT'S DOING
   memebot doctor --net           ...and also tests every website/service the bot uses.
   memebot net-check              Only the website/service test (school filters, VPNs).
   memebot test-email             Sends a test email.
-  memebot share                  Writes report + doctor into ONE text file (memebot_share_<date>.txt)
+  memebot share                  Writes report, doctor, feature-report, graduation-model, size-check
+                                 and live-check into ONE text file (memebot_share_<date>.txt)
                                  with emails, keys and addresses taken out. Send that to Claude
                                  after a week instead of copying screens.
   memebot size-check             Real-money trade size vs the kill switch, from our own shadow

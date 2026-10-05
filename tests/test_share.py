@@ -45,6 +45,7 @@ def test_share_writes_report_and_doctor_into_one_scrubbed_file(tmp_path, capsys)
                                         out=str(out))) == 0
     text = out.read_text(encoding="utf-8")
     assert "memebot report" in text and "memebot doctor" in text and "code " in text.splitlines()[0]
+    assert "memebot feature-report" in text and "memebot live-check" in text
     assert "Wrote" in capsys.readouterr().out
 
 
