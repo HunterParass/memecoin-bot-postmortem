@@ -562,6 +562,63 @@ def cmd_share(args: argparse.Namespace) -> int:
     return 0
 
 
+def boost_rule_returns(book, now: float, days: float) -> tuple[list[float], float]:
+    """(net % of every closed shadow trade the rule would buy in the last `days`, the days they span)."""
+    from .strategy.boost import small_climb
+
+    rows = [t for t in book.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
+            and not small_climb(t, book.cfg.min_climb_avg_buy_sol)]
+    if not rows:
+        return [], 0.0
+    span = max(1.0, (max(t.exit_ts for t in rows) - min(t.exit_ts for t in rows)) / 86400)
+    return [t.ret_pct for t in rows], span
+
+
+def size_check_lines(cfg, book, now: float, days: float = 30.0, per_month: int | None = None) -> list[str]:
+    """Ideas #228: position sizes against the kill switch, resampled from our own shadow trades."""
+    from .risk.sizing_sim import largest_safe, size_table
+
+    rets, span = boost_rule_returns(book, now, days)
+    if len(rets) < 30:
+        return [f"size-check: {len(rets)} closed shadow trades in the last {days:.0f} days; needs 30+."]
+    trades = per_month or max(10, round(len(rets) / span * 30))
+    dd = cfg.risk.max_drawdown_pct
+    stop = getattr(cfg.strategies.boost, "sizing_stop_pct", None) or 30.0
+    rows = size_table(rets, trades, dd)
+    out = [f"Trade size vs the {dd:.0f}% kill switch (risk.max_drawdown_pct), from {len(rets)} of our own shadow "
+           f"trades ({span:.0f} days), resampled into months of {trades} trades:",
+           f"  {'a trade is':>12}  {'risk_per_trade_pct':>18}  {'kill switch trips':>17}  {'typical month':>13}  "
+           f"{'bad month (1 in 10)':>19}  {'losing months':>13}"]
+    for r in rows:
+        out.append(f"  {r.position_pct:>10.0f}%  {r.position_pct * stop / 100:>18.2f}  {r.trip_share:>17.0%}  "
+                   f"{r.median_pct:>+12.0f}%  {r.bad_pct:>+18.0f}%  {r.losing_share:>13.0%}")
+    best = largest_safe(rows)
+    now_pct = cfg.risk.risk_per_trade_pct / stop * 100
+    out.append(f"  Today: risk_per_trade_pct {cfg.risk.risk_per_trade_pct:g} = trades of about {now_pct:.1f}% of the "
+               f"balance. " + (f"Largest size with the kill switch tripping in at most 1 month in 10: "
+                               f"{best.position_pct:.0f}% (risk_per_trade_pct {best.position_pct * stop / 100:.2f})."
+                               if best else "Every size trips the kill switch too often: lower the size or raise "
+                                            "max_drawdown_pct."))
+    out.append("  The shadow book's costs are conservative and its trades are paper: real fills and sandwich bots "
+               "make real months somewhat worse.")
+    return out
+
+
+def cmd_size_check(args: argparse.Namespace) -> int:
+    import time as _time
+
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    for line in size_check_lines(cfg, boost_book(cfg, Store(path)), _time.time(), args.days, args.per_month):
+        console.print(line, markup=False, highlight=False)
+    return 0
+
+
 def cmd_test_email(args: argparse.Namespace) -> int:
     from .notify.email import EmailError, send_email
 
@@ -1766,6 +1823,11 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("test-email", help="send a test email using EMAIL_ADDRESS / EMAIL_APP_PASSWORD from .env") \
         .set_defaults(fn=cmd_test_email)
+    sz = sub.add_parser("size-check", help="real-money trade size vs the kill switch, from our own shadow trades")
+    sz.add_argument("--db", default=None)
+    sz.add_argument("--days", type=float, default=30.0, help="shadow trades from the last N days (default 30)")
+    sz.add_argument("--per-month", type=int, default=None, help="trades a month (default: the recorded pace)")
+    sz.set_defaults(fn=cmd_size_check)
     sh = sub.add_parser("share", help="report + doctor in one text file to send Claude (no emails, keys or "
                                       "addresses)")
     sh.add_argument("--db", default=None)
