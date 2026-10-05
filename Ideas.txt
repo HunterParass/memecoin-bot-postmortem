@@ -2,6 +2,17 @@
  MEMEBOT IDEAS: riskier and more innovative additions for you to accept or trash
 ================================================================================
 
+>>> NEXT TIME AT THE HOME PC (Oct 5): in the ClaudeBot folder, with the venv on, run these three lines
+>>> (they switch on the fee-free route and the lower fees, #218, and load everything built since Oct 4):
+
+      git pull
+      memebot set execution.router=build execution.priority_fee_sol=0.0001 strategies.boost.priority_fee_sol=0.0001
+      memebot restart
+
+>>> Then, when you have a minute: `memebot telegram-setup --allow-update` (phone control), and
+>>> `memebot doctor` should show HELIUS_API_KEY set (holder data, #172). After a week: `memebot share`
+>>> and send Claude the file it writes.
+
 How to read the ratings:
   IMPORTANCE  1-10   how much I think it would improve results or safety
   RISK        LOW / MED / HIGH / EXTREME   (money risk and/or technical risk)
