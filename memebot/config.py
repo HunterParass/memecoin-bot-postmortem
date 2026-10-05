@@ -621,6 +621,9 @@ class StorageConfig(BaseModel):
     # their features stay on the shadow trades. Deleted after this many days (0 = keep forever).
     raw_retain_days: float = 120.0
     warn_size_mb: float = 2000.0       # the daily summary warns when the journal is bigger than this
+    # Ideas #229: every night a copy of the journal goes to <its folder>/backups (SQLite's online backup, safe
+    # while running); this many newest copies are kept (0 = no backups). A power cut can't take the record with it.
+    backup_keep: int = 7
 
 
 class CrowdConfig(BaseModel):

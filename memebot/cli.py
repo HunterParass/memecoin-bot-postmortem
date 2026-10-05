@@ -1586,7 +1586,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     for key, needed, what in (("HELIUS_API_KEY", None, "holder data at BOOST triggers, faster RPC"),
                               ("PUMPPORTAL_API_KEY", None, "copy trading only"),
                               ("EMAIL_ADDRESS", None, "email reports"), ("EMAIL_APP_PASSWORD", None, "email reports"),
-                              ("TELEGRAM_BOT_TOKEN", None, "Telegram alerts")):
+                              ("TELEGRAM_BOT_TOKEN", None, "phone control: memebot telegram-setup"),
+                              ("JUPITER_API_KEY", None, "Jupiter prices and swaps after graduation"),
+                              ("HEARTBEAT_URL", None, "healthchecks.io emails you if the PC or the bot goes silent: "
+                                                      "the one alarm that works when the bot can't send anything")):
         present = bool(os.getenv(key))
         line(True if present else needed, f"{key}: {'set' if present else 'not set'} ({what})")
     if cfg.mode == "paper" and (os.getenv("MEMEBOT_WALLET_PRIVATE_KEY") or os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH")):
@@ -1599,6 +1602,25 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     if not db.exists():
         line(None, f"no journal at {db} yet")
     else:
+        from .portfolio.store import latest_backup
+
+        bk = latest_backup(db)
+        if cfg.storage.backup_keep <= 0:
+            line(None, "nightly backups are off (storage.backup_keep: 0)")
+        elif bk is None:
+            line(None, "no backup of the journal yet (the bot makes one every night in data\\backups)")
+        else:
+            line(bk[1] < 50, f"newest backup: {bk[0].name}, {bk[1]:.0f} h old")
+        if sys.platform == "win32":
+            import subprocess
+
+            try:
+                task = subprocess.run(["schtasks", "/query", "/tn", "memebot"], capture_output=True, timeout=15)
+                line(True if task.returncode == 0 else None,
+                     "autostart: " + ("installed" if task.returncode == 0 else
+                                      "not installed (Commands.txt section A: install-autostart.ps1)"))
+            except (OSError, subprocess.SubprocessError):
+                pass
         from .portfolio.store import Store
         from .strategy.boost import ShadowBook
 

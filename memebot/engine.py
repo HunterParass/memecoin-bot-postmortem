@@ -39,7 +39,7 @@ from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
 from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
-from .portfolio.store import Store, unwatched, why_unwatched
+from .portfolio.store import Store, backup_journal, unwatched, why_unwatched
 from .risk.costs import CostModel
 from .risk.manager import RiskManager
 from .strategy.base import EvalContext
@@ -1994,6 +1994,12 @@ class Engine:
                     self.store.prune_raw(now - self.cfg.storage.raw_retain_days * 86_400)
             except Exception as exc:
                 log.warning("database prune failed: %s", exc)
+            try:
+                saved = backup_journal(self.store, self.cfg.storage.db_path, self.cfg.storage.backup_keep, now)
+                if saved is not None:
+                    log.info("journal backed up to %s", saved)
+            except Exception as exc:   # a full disk must not stop trading; doctor shows the backups' age
+                log.warning("journal backup failed: %s", exc)
         self._summary_day = day
         return equity
 

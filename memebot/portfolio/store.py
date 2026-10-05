@@ -253,6 +253,14 @@ class Store:
         self.conn.commit()
         return n
 
+    def backup_to(self, dest: str | Path) -> None:
+        """A consistent copy of the journal, taken while the bot keeps running (SQLite's online backup)."""
+        out = sqlite3.connect(str(dest))
+        try:
+            self.conn.backup(out)
+        finally:
+            out.close()
+
     def prune_raw(self, before_ts: float) -> int:
         """Delete the raw curve trades and price paths saved at BOOST triggers before `before_ts`."""
         n = self.conn.execute("DELETE FROM trigger_tapes WHERE ts < ?", (before_ts,)).rowcount
@@ -350,3 +358,32 @@ class Store:
 
     def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         return self.conn.execute(sql, params).fetchall()
+
+
+def backup_journal(store: Store, db_path: str | Path, keep: int, now: float | None = None) -> Path | None:
+    """Ideas #229: once a day, copy the journal to <its folder>/backups/<name>-<UTC date>.db and keep the newest
+    `keep` copies. Returns the new copy's path, or None if today's exists already (or the journal is in memory)."""
+    db = Path(db_path)
+    if keep <= 0 or str(db_path) == ":memory:":
+        return None
+    folder = db.parent / "backups"
+    folder.mkdir(parents=True, exist_ok=True)
+    day = time.strftime("%Y-%m-%d", time.gmtime(now if now is not None else time.time()))
+    dest = folder / f"{db.stem}-{day}.db"
+    if dest.exists():
+        return None
+    tmp = dest.with_suffix(".db.part")
+    store.backup_to(tmp)
+    tmp.replace(dest)
+    for old in sorted(folder.glob(f"{db.stem}-*.db"))[:-keep]:
+        old.unlink(missing_ok=True)
+    return dest
+
+
+def latest_backup(db_path: str | Path) -> tuple[Path, float] | None:
+    """(newest backup of this journal, its age in hours), or None."""
+    db = Path(db_path)
+    copies = sorted((db.parent / "backups").glob(f"{db.stem}-*.db"))
+    if not copies:
+        return None
+    return copies[-1], (time.time() - copies[-1].stat().st_mtime) / 3600

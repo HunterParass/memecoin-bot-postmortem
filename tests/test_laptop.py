@@ -211,3 +211,20 @@ async def test_watched_coins_missing_from_the_scan_are_read_on_chain():
     clock.advance(6)
     await eng._boost_pending_onchain({}, clock.now())
     assert chain.asked[-1] == ["X"]
+
+
+def test_nightly_backup_copies_the_journal_and_keeps_the_newest(tmp_path):
+    from memebot.portfolio.store import backup_journal, latest_backup
+
+    db = tmp_path / "boost.db"
+    s = Store(str(db))
+    s.equity(1000.0, 1.0, 1.0, 0, "x")
+    day = 86400.0
+    made = [backup_journal(s, db, keep=3, now=1_790_000_000 + i * day) for i in range(5)]
+    assert all(m is not None for m in made)
+    assert backup_journal(s, db, keep=3, now=1_790_000_000 + 4 * day + 60) is None      # one a day
+    copies = sorted((tmp_path / "backups").glob("boost-*.db"))
+    assert [c.name for c in copies] == [m.name for m in made[-3:]]
+    assert Store(str(copies[-1])).query("SELECT COUNT(*) AS n FROM equity")[0]["n"] == 1   # a working journal
+    assert latest_backup(db)[0] == copies[-1]
+    assert backup_journal(s, db, keep=0) is None and backup_journal(s, ":memory:", keep=3) is None
