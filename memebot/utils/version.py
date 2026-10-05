@@ -2,12 +2,32 @@
 
 from __future__ import annotations
 
+import functools
 import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+
+
+@functools.lru_cache(maxsize=1)
+def code_version() -> str:
+    """The short git commit this process runs (Ideas #226: stamped on every trade), or "unknown"."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, timeout=5, capture_output=True,
+                             text=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:   # no git program: read the checkout directly
+        head = (REPO / ".git" / "HEAD").read_text().strip()
+        if head.startswith("ref:"):
+            head = (REPO / ".git" / head.split(" ", 1)[1].strip()).read_text().strip()
+        return head[:7] or "unknown"
+    except OSError:
+        return "unknown"
 
 
 def commits_behind(timeout_s: float = 15.0) -> int | None:

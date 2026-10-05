@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import bisect
 import csv
+import json
 import logging
 import statistics
 import time
@@ -31,6 +32,7 @@ from ..config import BoostStrategyConfig, ShadowVariant
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
 from ..models import Stage
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
+from ..utils.version import code_version
 
 log = logging.getLogger(__name__)
 
@@ -810,7 +812,8 @@ class ShadowBook:
 
     def record(self, trig: BoostTrigger, traded: bool) -> ShadowTrade:
         st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded,
-                         features={"below_peak_pct": round(trig.below_peak_pct, 2), **trig.features})
+                         features={"below_peak_pct": round(trig.below_peak_pct, 2), **trig.features,
+                                   "code_version": code_version()})
         self.trades.append(st)
         self._persist([st])
         self.save(trig.ts)
@@ -1310,6 +1313,57 @@ class ShadowBook:
             out.append(line)
         out.append("    [history #219: the look buys 10 of 72 jackpots, first sight in 7 s 32, in 1 s 63, yet first sight "
                    "lost to the look in 2 of 3 periods even in 1 s: it also buys the spikes that crash]")
+        return out
+
+    def daily_lines(self, now: float, days: int = 7) -> list[str]:
+        """Ideas #242: the last `days` UTC days of closed shadow trades (as the rule buys them), one line a day, to
+        see whether a week is one lucky day."""
+        cut = self.cfg.min_climb_avg_buy_sol
+        by_day: dict[str, list[ShadowTrade]] = {}
+        for t in self.trades:
+            if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400 and not small_climb(t, cut):
+                by_day.setdefault(datetime.fromtimestamp(t.exit_ts, tz=timezone.utc).strftime("%a %b %d"), []).append(t)
+        if not by_day:
+            return []
+        out = [f"  by day (UTC), last {days} days: trades, graduated, average, typical, jackpots (3x+)"]
+        for day, rows in sorted(by_day.items(), key=lambda kv: min(t.exit_ts for t in kv[1])):
+            rets = [t.ret_pct for t in rows]
+            grad = sum(t.graduated_at is not None for t in rows) / len(rows)
+            out.append(f"    {day}: {len(rows):3d} trades, {grad:4.0%} graduated, {statistics.mean(rets):+7.1f}%, "
+                       f"typical {statistics.median(rets):+6.1f}%, jackpots {sum(r >= 200 for r in rets)}")
+        return out
+
+    def version_lines(self, now: float, paper_rows: list | None = None, days: float = 30.0) -> list[str]:
+        """Ideas #226: results by the code version that recorded them, so a test that spans an update can be read
+        both ways. Trades from before the stamping are "older"."""
+        groups: dict[str, list[float]] = {}
+        grads: dict[str, list[bool]] = {}
+        first: dict[str, float] = {}
+        for t in self.trades:
+            if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400:
+                v = t.features.get("code_version") or "older"
+                groups.setdefault(v, []).append(t.ret_pct)
+                grads.setdefault(v, []).append(t.graduated_at is not None)
+                first[v] = min(first.get(v, t.ts), t.ts)
+        if not any(v != "older" for v in groups):
+            return []
+        out = [f"  by code version (last {days:.0f} days; `git log` shows what each changed):"]
+        paper: dict[str, list[float]] = {}
+        for r in paper_rows or []:
+            try:
+                v = json.loads(r["data"] or "{}").get("code_version") or "older"
+            except (ValueError, TypeError):
+                v = "older"
+            if r["entry_sol"]:
+                paper.setdefault(v, []).append((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100)
+        for v in sorted(groups, key=lambda v: first[v]):
+            rets, g = groups[v], grads[v]
+            since = datetime.fromtimestamp(first[v], tz=timezone.utc).strftime("%b %d")
+            line = (f"    {v:8} from {since}: {len(rets)} shadow trades, {statistics.mean(rets):+.1f}% average, "
+                    f"{sum(g) / len(g):.0%} graduated")
+            if paper.get(v):
+                line += f"; {len(paper[v])} paper trades, {statistics.mean(paper[v]):+.1f}% average"
+            out.append(line)
         return out
 
     def realistic_cost_line(self, now: float, days: float = 7.0) -> str | None:

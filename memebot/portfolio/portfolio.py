@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..models import Fill, Position, PositionStatus, Signal
+from ..utils.version import code_version
 
 
 class Portfolio:
@@ -69,6 +70,7 @@ class Portfolio:
             decimals=decimals,
             pair_address=sig.snapshot.pair_address,
             entry_mcap_usd=sig.snapshot.market_cap_usd,
+            code_version=code_version(),
         )
         self.cash_sol -= fill.sol_amount
         self.positions[sig.mint] = pos

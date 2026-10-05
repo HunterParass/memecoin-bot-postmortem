@@ -270,6 +270,7 @@ class Engine:
                     pair_address=d.get("pair_address"), entry_mcap_usd=d.get("entry_mcap_usd"),
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
                     boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
+                    code_version=d.get("code_version", ""),
                 )
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:

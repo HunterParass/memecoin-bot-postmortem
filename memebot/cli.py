@@ -514,6 +514,54 @@ def cmd_telegram_setup(args: argparse.Namespace) -> int:
     return asyncio.run(run())
 
 
+class _Captured:
+    """Run a command with its screen output going into a string instead (for `memebot share`)."""
+
+    def __enter__(self):
+        import io
+
+        global console
+        self._saved, self.buf = console, io.StringIO()
+        console = Console(file=self.buf, width=130, force_terminal=False, color_system=None, highlight=False)
+        return self
+
+    def __exit__(self, *exc):
+        global console
+        console = self._saved
+        return False
+
+    def text(self) -> str:
+        return self.buf.getvalue()
+
+
+def cmd_share(args: argparse.Namespace) -> int:
+    """Ideas #225: report, doctor and the BOOST lines in one text file to send Claude, without personal details."""
+    import datetime as _dt
+
+    from .utils.scrub import scrub
+    from .utils.version import code_version
+
+    now = _dt.datetime.now(_dt.timezone.utc)
+    out = Path(args.out or f"memebot_share_{now:%Y-%m-%d}.txt")
+    parts = [f"memebot share, {now:%Y-%m-%d %H:%M} UTC, code {code_version()}"]
+    for title, fn, ns in (
+            ("memebot report" + (f" --since {args.since}" if args.since else ""), cmd_report,
+             argparse.Namespace(config=args.config, db=args.db, since=args.since)),
+            ("memebot doctor" + (" --net" if args.net else ""), cmd_doctor,
+             argparse.Namespace(config=args.config, db=args.db, net=args.net))):
+        with _Captured() as cap:
+            try:
+                fn(ns)
+            except Exception as exc:   # one broken section must not lose the rest
+                console.print(f"(this section failed: {type(exc).__name__}: {exc})")
+        parts += ["", "=" * 20 + f" {title} " + "=" * 20, cap.text().rstrip()]
+    text = scrub("\n".join(parts) + "\n")
+    out.write_text(text, encoding="utf-8")
+    console.print(f"Wrote {out} ({len(text.splitlines())} lines). Emails, keys and addresses are taken out; open it "
+                  f"to check, then send it or paste it to Claude.")
+    return 0
+
+
 def cmd_test_email(args: argparse.Namespace) -> int:
     from .notify.email import EmailError, send_email
 
@@ -921,6 +969,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         rcl = book.realistic_cost_line(now)
         if rcl:
             plain(rcl)
+        for line in book.daily_lines(now) + book.version_lines(now, rows):
+            plain(line)
         plain(book.summary_line(now))
         for hours in (72.0, 168.0):
             s = book.stats(now, hours)
@@ -1694,6 +1744,13 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("test-email", help="send a test email using EMAIL_ADDRESS / EMAIL_APP_PASSWORD from .env") \
         .set_defaults(fn=cmd_test_email)
+    sh = sub.add_parser("share", help="report + doctor in one text file to send Claude (no emails, keys or "
+                                      "addresses)")
+    sh.add_argument("--db", default=None)
+    sh.add_argument("--since", default=None, help="only paper trades opened on or after this UTC date")
+    sh.add_argument("--net", action="store_true", help="also test every service (slower)")
+    sh.add_argument("--out", default=None, help="file to write (default: memebot_share_<date>.txt)")
+    sh.set_defaults(fn=cmd_share)
     tg = sub.add_parser("telegram-setup", help="connect the bot to your Telegram: checks the token, finds your chat "
                                                "id, writes .env and config.yaml, sends a test message")
     tg.add_argument("--token", help="the BotFather token (default: TELEGRAM_BOT_TOKEN in .env, else asks)")
