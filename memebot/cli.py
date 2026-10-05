@@ -604,6 +604,97 @@ def size_check_lines(cfg, book, now: float, days: float = 30.0, per_month: int |
     return out
 
 
+def live_check(cfg, store, book, now: float, days: float = 14.0) -> tuple[bool, list[str]]:
+    """Ideas #227: research/LIVE_READINESS.md's boxes that the journal can answer, each PASS / FAIL / NOTE, and
+    GO only when every required one passes. Reads settings and results only; never touches keys or money."""
+    import statistics as _st
+
+    from .portfolio.store import unwatched
+    from .risk.sizing_sim import largest_safe, size_table
+    from .strategy.boost import BREAK_EVEN_GRAD
+
+    rows: list[tuple[str, bool | None, str]] = []   # (status, required, text)
+
+    def check(ok: bool | None, text: str, required: bool = True) -> None:
+        rows.append(("PASS" if ok else "NOTE" if ok is None or not required else "FAIL", required, text))
+
+    ready, why = book.readiness(now)
+    check(ready, f"shadow book: {why}")
+    rets, span = boost_rule_returns(book, now, days)
+    from .strategy.boost import small_climb
+
+    grads = [t.graduated_at is not None for t in book.trades if t.closed and t.exit_ts is not None
+             and now - t.exit_ts <= days * 86400 and not small_climb(t, book.cfg.min_climb_avg_buy_sol)]
+    if grads:
+        g = sum(grads) / len(grads)
+        low = g - 1.64 * (g * (1 - g) / len(grads)) ** 0.5
+        check(low >= BREAK_EVEN_GRAD, f"graduated after the buy: {g:.0%} of {len(grads)} (low end {low:.0%}), "
+                                       f"{BREAK_EVEN_GRAD:.0%} needed to break even")
+    else:
+        check(False, "graduated after the buy: no closed shadow trades yet")
+    on, gwhy = book.gate(now)
+    check(on, f"the BOOST switch is {'ON' if on else 'OFF'}: {gwhy}")
+    paper = [r for r in store.closed_positions() if r["strategy"] == "boost" and not unwatched(r)
+             and (r["closed_at"] or 0) >= now - days * 86400 and r["entry_sol"]]
+    pr = sorted((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100 for r in paper)
+    if len(pr) >= 50:
+        avg, rest = _st.mean(pr), _st.mean(pr[:-1])
+        check(avg > 2 and rest > 0, f"paper: {len(pr)} trades averaging {avg:+.1f}%, {rest:+.1f}% without the best one "
+                                    f"(needs above +2% and above 0)")
+    else:
+        check(False, f"paper: {len(pr)} watched BOOST trades in the last {days:.0f} days (needs 50+)")
+    shadow = {t.mint: t.ret_pct for t in book.trades if t.closed}
+    pairs = [((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]) for r in paper if r["mint"] in shadow]
+    if len(pairs) >= 10:
+        gap = _st.mean(p - s for p, s in pairs)
+        check(gap > -3, f"paper vs shadow: paper trails its shadow twins by {-gap:.1f} points (needs under 3)")
+    else:
+        check(False, f"paper vs shadow: {len(pairs)} paper trades with a shadow twin (needs 10+)")
+    stop = getattr(cfg.strategies.boost, "sizing_stop_pct", None) or 30.0
+    size_now = cfg.risk.risk_per_trade_pct / stop * 100
+    if len(rets) >= 30:
+        best = largest_safe(size_table(rets, max(10, round(len(rets) / span * 30)), cfg.risk.max_drawdown_pct,
+                                       sims=800))
+        dd = cfg.risk.max_drawdown_pct
+        check(best is not None and size_now <= best.position_pct,
+              f"size: {size_now:.1f}% of the balance a trade; " + (
+                  f"the {dd:.0f}% kill switch trips in at most 1 month in 10 up to {best.position_pct:.0f}%" if best
+                  else f"even 1% a trade trips the {dd:.0f}% kill switch in more than 1 month in 10")
+              + " (memebot size-check)")
+    else:
+        check(False, "size: too few shadow trades to size against the kill switch (memebot size-check)")
+    check(cfg.execution.simulate_before_send, "every transaction is simulated before it is sent "
+                                              "(execution.simulate_before_send)")
+    check(cfg.execution.router == "build" or None, f"route: execution.router is {cfg.execution.router!r}"
+          + ("" if cfg.execution.router == "build" else " (build is ~1 point a trade cheaper; run memebot swap-check "
+                                                         "first, research/COSTS.md)"), required=False)
+    fee = cfg.strategies.boost.priority_fee_sol or cfg.execution.priority_fee_sol
+    check(fee <= 0.0002 or None, f"BOOST priority fee {fee:g} SOL (0.0001 is plenty, research/COSTS.md)",
+          required=False)
+    go = all(status == "PASS" for status, required, _ in rows if required)
+    lines = [f"Real money: {'GO' if go else 'NOT YET'} (research/LIVE_READINESS.md has the rest: a fresh wallet with "
+             f"only the stake, the first week at the smallest size)"]
+    lines += [f"  {status:4}  {text}" for status, _, text in rows]
+    return go, lines
+
+
+def cmd_live_check(args: argparse.Namespace) -> int:
+    import time as _time
+
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    store = Store(path)
+    go, lines = live_check(cfg, store, boost_book(cfg, store), _time.time(), args.days)
+    for line in lines:
+        console.print(line, markup=False, highlight=False)
+    return 0 if go else 2
+
+
 def cmd_size_check(args: argparse.Namespace) -> int:
     import time as _time
 
@@ -1823,6 +1914,11 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("test-email", help="send a test email using EMAIL_ADDRESS / EMAIL_APP_PASSWORD from .env") \
         .set_defaults(fn=cmd_test_email)
+    lc = sub.add_parser("live-check", help="the go-live checklist computed from the journal: GO or NOT YET, "
+                                           "with each reason")
+    lc.add_argument("--db", default=None)
+    lc.add_argument("--days", type=float, default=14.0, help="judge the last N days (default 14)")
+    lc.set_defaults(fn=cmd_live_check)
     sz = sub.add_parser("size-check", help="real-money trade size vs the kill switch, from our own shadow trades")
     sz.add_argument("--db", default=None)
     sz.add_argument("--days", type=float, default=30.0, help="shadow trades from the last N days (default 30)")
