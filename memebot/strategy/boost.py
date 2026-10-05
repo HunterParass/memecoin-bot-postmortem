@@ -1271,7 +1271,7 @@ class ShadowBook:
                        f"middle 80% {mid:+.1f}%   [average +6.7% to +22.6% a trade]")
             out.append(f"  graduated after the buy: {grad:.0%} (+-{se:.0%})   [about {BREAK_EVEN_GRAD:.0%} needed to break "
                        f"even; every new coin Sept 25-28: 74%; called coins: 84-90%]")
-            out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 1-3 per 100]")
+            out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 2-6 per 100]")
         if skipped:
             xs = statistics.mean(t.ret_pct for t in skipped)
             out.append(f"  small-buy climbs skipped: {len(skipped)}, they averaged {xs:+.0f}% in the shadow book   "
@@ -1362,6 +1362,32 @@ class ShadowBook:
                      f"{POOL_BOOST_SOL:g})")
         return line + ("   [Oct 4-5, every coin with the buyback: 0.92x at 300 s (median), 14% at 2x+; Sept: 10-14% at "
                        "2x+; the coins our rule buys graduate 84-90% (called), 74% (every new coin)]")
+
+    def jackpot_lines(self, now: float) -> list[str]:
+        """Ideas #248: the big winners, counted. They are the strategy (our first week's 3x+ trades made more than its
+        whole profit), so they're tracked over the long run, never trimmed: the last 30 days and all time."""
+        cut = self.cfg.min_climb_avg_buy_sol
+        out = []
+        for label, days, pool in (("last 30 days", 30.0, self.trades), ("all time", None, self.all_trades())):
+            rows = [t for t in pool if t.closed and t.exit_ts is not None and not small_climb(t, cut)
+                    and (days is None or now - t.exit_ts <= days * 86400)]
+            if not rows:
+                continue
+            rets = [t.ret_pct for t in rows]
+            n = len(rows)
+            cells = ", ".join(f"{lab} {sum(r >= x for r in rets)}" for x, lab in ((100, "2x+"), (200, "3x+"),
+                                                                               (400, "5x+"), (900, "10x+")))
+            best = max(rows, key=lambda t: t.ret_pct)
+            total = sum(rets)
+            share = sum(r for r in rets if r >= 200) / total * 100 if total > 0 else None
+            out.append(f"  jackpots, {label}: {n} trades: {cells} ({sum(r >= 900 for r in rets) / n * 100:.1f} per 100 "
+                       f"at 10x+); biggest {best.ret_pct:+.0f}% ({best.symbol}, "
+                       f"{datetime.fromtimestamp(best.ts, tz=timezone.utc):%b %d})"
+                       + (f"; the 3x+ trades made {share:.0f}% of the total" if share is not None else ""))
+        if out:
+            out.append("    [history and our first week: 3x+ 2-6 per 100 trades, 1000%+ ~0.4 per 100 (2 of 405 in "
+                       "Jul-Sep, SI +1,593% of 169 in our first week): at ~24 trades a day, 1-3 a month]")
+        return out
 
     def daily_lines(self, now: float, days: int = 7) -> list[str]:
         """Ideas #242: the last `days` UTC days of closed shadow trades (as the rule buys them), one line a day, to
@@ -1785,7 +1811,7 @@ class ShadowBook:
         health = self.boost_health_line(now)
         if health:
             lines.append(health.strip())
-        lines += self.daily_lines(now)
+        lines += self.daily_lines(now) + self.jackpot_lines(now)
         lines += self.variant_lines(now)
         feats = feature_report(trades)
         flagged = [x for x in feats[1:] if x.strip().split(" ")[0] in ("CONSISTENT", "graduation", "return")]

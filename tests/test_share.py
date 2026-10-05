@@ -80,3 +80,17 @@ def test_breakdown_shows_entry_level_by_the_buys_price_with_graduation_share():
         st.graduated_at = NOW - 600 if grad else None
     line = next(x for x in book.breakdown(NOW) if "entry level" in x)
     assert "under 88%: -24% (2, 50% graduated)" in line and "94%+: +5% (1, 100% graduated)" in line
+
+
+def test_jackpot_lines_count_the_big_winners_without_trimming_them():
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    from dataclasses import asdict
+
+    for i, ret in enumerate([1593.0, 711.0, 211.0, 120.0, -5.0, -88.0, 3.0]):
+        st = book.record(trig(f"J{i}", ts=NOW - 86400 * (40 if i == 1 else 1)), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = st.ts + 600, ret, "test"
+        book.store.shadow_upsert([asdict(st)])
+    book.trades = [t for t in book.trades if t.symbol != "J1"]     # older than 30 days: in the journal only
+    month, ever = book.jackpot_lines(NOW)[:2]
+    assert "last 30 days: 6 trades: 2x+ 3, 3x+ 2, 5x+ 1, 10x+ 1" in month and "biggest +1593% (J0" in month
+    assert "all time: 7 trades" in ever and "5x+ 2" in ever and "the 3x+ trades made" in ever

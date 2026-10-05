@@ -2322,6 +2322,27 @@ and graduation price curves (`memebot migration-curve`).
     all-in: on a lottery, the size of a "confident" bet is capped by the kill switch.
     IMPORTANCE 6 | RISK MED | COST free | EFFORT S | MY CALL: READ THE LINE AFTER 2-3 WEEKS
 
+248. How many jackpots a month, and how big?   [MEASURED + TRACKED]
+    Your question: if a 1000%+ coin comes about once a month, that's data to keep,
+    not an outlier to drop. Counts (net of the book's costs, today's rule):
+      our first paper week: 169 trades: 2x+ 16, 3x+ 4, 5x+ 2, 10x+ 1 (SI +1,593%,
+        cNFTs +711%); the 3x+ trades made 108% of the week's total: the rest lost
+      Oct 4-5 graduates (one day, before costs, ~250 buys with never-graduates):
+        2x+ 35, 3x+ 15, 5x+ 2, 10x+ 0 (best +508%)
+      Jul-Sep history, 405 trades: each period's best coin ~+395% / ~+1,307% / ~+1,044%
+    Pooled: 1000%+ about 3 in ~820 trades (0.36 per 100; with so few, anywhere from
+    ~0.1 to ~1.1 per 100); 3x+ 2-6 per 100; 5x+ ~1 per 100. At ~24 trades a day
+    (~720 a month): ~2-3 trades of 1000%+ a month expected, at least one in ~9 of 10
+    months at that rate (as few as ~1 in 2 at the low end), ~7 at 5x+, 15-40 at 3x+.
+    At 0.053 SOL a trade an 11x is +0.53 SOL; at a real-money 2% (0.016 SOL), +0.16.
+    What follows: they are the strategy, so they are never trimmed when judging it.
+    Reports show averages "without the best" only next to the full number, as a
+    check; the shadow switch runs on graduation share (#222), so a month without a
+    jackpot doesn't switch BOOST off. BUILT: a jackpot ladder in the report and the
+    weekly email (2x/3x/5x/10x+, biggest, the 3x+ share of the total; last 30 days
+    and all time), so the monthly rate is measured on our own trades.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: TRACK MONTHLY
+
 ================================================================================
  MY TOP LIST (updated Oct 5)
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,
