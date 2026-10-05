@@ -2262,8 +2262,41 @@ and graduation price curves (`memebot migration-curve`).
     at a glance whether a week's result is one lucky day.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD WITH #225
 
+243. Beyond BOOST: does anything else on pump.fun pay?   [RESEARCHED: NO]
+    Oct 5 (research/BEYOND_BOOST.md, research/market_map_study.py): all 1,011
+    coins that graduated Oct 4-5, 1-minute prices for 24 h, every coin type (BOOST,
+    one-buy launches, Mayhem, USDC pairs) and every entry from +5 min to +6 h, with
+    filters (still above the graduation price / under 0.3x). Every cell loses once
+    the best 2% are left out (0% to -82% a trade after costs). Other launchpads'
+    buybacks buy the platform token (BONK, RAY, PUMP), not their coins. Stay with
+    BOOST; re-run monthly.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO BUILD
+
+244. The BOOST cliff   [MEASURED: 300 s IS BEFORE IT]
+    Seconds after the buyback agent's last buy (~6 min after graduation) the
+    farmers dump: one wallet sells 10-20+ SOL and ~200 sell within 2 s; 1.0x to
+    0.05x. Oct 5 (research/boost_cliff_study.py, 342 coins, 1 s prices to 900 s):
+    median cliff 361 s; before 300 s on 5 of the 226 coins our rule buys (2.2%).
+    Selling at 240-330 s is the same within noise; at 360 s a quarter are under
+    0.3x. 300 s and the early sale on COMPLETED (#78) stay; nothing to change.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP 300 s
+
+245. Buy right after graduation, sell at 300 s (second by second)   [TESTED: NO]
+    Would catch the fast graduators the +15 s look misses (#219). Oct 5, 342
+    coins: buying at +5 s made +1.4% / -7.1% a trade after costs in the two halves
+    of the day (medians -6.7% / -16.9%); one-buy launches -10% / -16%. Same as
+    DEEP_RESEARCH #13 on 1-minute candles: the profit is holding through graduation.
+    IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
+
 ================================================================================
  MY TOP LIST (updated Oct 5)
+   Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,
+   every entry from 5 minutes to 6 hours after graduation, loses on October's 1,011
+   graduations once the luckiest 2% are left out; other launchpads have no buyback of their
+   own coins. Graduated coins fall off a cliff seconds after the buyback ends (median 361 s
+   after graduation): our 300 s sale is before it on 98% of our coins. Buying right after
+   graduation instead loses. Sandwich bots: none of 4,326 buys at our size were hit. Also
+   built: BOOST-size watchdog (#241), sandwich-check; tested no: SOL trend strategy (#240).
    Oct 5 (#223-#242): the BOOST is alive in October: 1,049 fresh graduations second by second, coins with the
    buyback at 0.92x 300 s after graduating (median), 14% at 2x+ (Sept 10-14%); our rule's coins +39.9% a trade
    before costs; 300 s is still right; Mayhem coins get no buyback and collapse, and the curve check skips them
