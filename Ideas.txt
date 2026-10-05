@@ -2094,15 +2094,29 @@ and graduation price curves (`memebot migration-curve`).
 
  -- Oct 5: an unattended week on the home PC, and the road to real money --
 
-223. The BOOST on fresh coins, second by second   [RESEARCH: IN PROGRESS]
-    Every trade from 150 s before graduation to 420 s after, for a sample of the
-    last day's graduations (research/boost_week_download.py; pump.fun's list only
-    reaches back ~1,050 coins, about a day). Is the pop still there in October, when
-    does the buyback really finish, when do the farmers sell, and is 300 s still the
-    right moment? (research/boost_week_study.py)
-    IMPORTANCE 8 | RISK - | COST free | EFFORT M | MY CALL: DO NOW
+223. The BOOST on fresh coins, second by second   [RESEARCHED: STILL WORKING]
+    pump.fun keeps 1-second candles for recent coins (research/boost_week_download.py
+    --candles; its list only reaches ~1,050 graduations back, about a day). 875 of
+    Oct 4-5's graduations, 90 s before to 420 s after (research/boost_week_study.py):
+    - The BOOST is as strong as in September: on the 348 SOL-paired coins with the
+      buyback, 300 s after graduating the median coin is at 0.91x the graduation
+      price, 14% at 2x+, 6% at 2.7x+ (Sept, 1-minute candles: 0.80-0.85x, 10-14%).
+    - Coins our rule could buy (at 85%+ for 22 s+ before graduating, 198 of them):
+      bought at 0.90x and sold at 300 s, +27.6% a trade before costs, typical
+      +15.5%, 6% at 3x+ (graduates only: the ~10% that never graduate aren't here).
+    - When to sell: every time from 240 to 360 s is within the noise of 300 s
+      (285 s +1.9 +-3.1, 330 s -0.4 +-6.2, 360 s -6.7 +-10.5). 300 s stays.
+    - The price peaks a median 102 s after graduation (41% in the first minute) and
+      the volume is heaviest in the first minute; the late farmer wave is gone.
+    - 135 coins got no buyback (pump.fun's boost_mode NONE): Mayhem coins (their
+      record says mayhem completed). They collapse: 0.56x at 30 s, 0.09x at 300 s.
+      All 157 no-buyback SOL pairs of the day had non-standard curves and all 832
+      standard curves got the buyback, so the scanner's curve check keeps them out.
+      USDC pairs (52) did worse (0.62x at 300 s); the curve check skips them too.
+    - 365 coins were created and graduated within 90 s: never buyable.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO CHANGE; RE-RUN MONTHLY
 
-224. `memebot telegram-setup`   [NEW]
+224. `memebot telegram-setup`   [BUILT]
     Telegram is the only way to reach the bot from a phone (/status, /pause,
     /update), and setting it up by hand means finding a chat id. A guided command:
     check the BotFather token (getMe), ask you to send the bot a message, read your
@@ -2110,21 +2124,21 @@ and graduation price curves (`memebot migration-curve`).
     and send a test message.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
 
-225. `memebot share`: one file to send Claude   [NEW]
+225. `memebot share`: one file to send Claude   [BUILT]
     After a week you'll paste the report; the useful parts are spread over report,
     doctor, the scorecard and the entry-rule, exit-timing, dead-coin and cost lines.
     One command writes them into a single text file (no keys, no email address, no
     wallet), with a per-day table of the last 7 days.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
 
-226. Code version on every trade   [NEW]
+226. Code version on every trade   [BUILT]
     Updates change the rules mid-test (the switch, the slippage limit, the costs
     view). Stamp each position and shadow trade with the code version (git commit)
     and show results by version in the report, so a week that spans an update can
     be read both ways.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
 
-227. `memebot live-check`: the go-live checklist, computed   [NEW]
+227. `memebot live-check`: the go-live checklist, computed   [BUILT]
     research/LIVE_READINESS.md lists the boxes; most can be read from the journal:
     50+ paper trades averaging above +2% and positive without the best one, the
     graduation share's lower bound against the ~80% break-even, the switch ON most
@@ -2133,46 +2147,47 @@ and graduation price curves (`memebot migration-curve`).
     each reason.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD
 
-228. `memebot size-check`: size and kill switch from our own trades   [NEW]
+228. `memebot size-check`: size and kill switch from our own trades   [BUILT]
     #199's table came from the history; our own shadow trades are the better sample.
     Resample them into months of trades at a few sizes and print, for each, the
     chance the kill switch trips and the typical month, so the real-money size and
     max_drawdown_pct are picked together.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
 
-229. Nightly journal backup   [NEW]
+229. Nightly journal backup   [BUILT]
     The home PC runs unattended; a power cut mid-write or a full disk could damage
     data/boost.db, which holds every result so far. Once a day, copy it with
     SQLite's online backup into data/backups (keep the last 7).
     IMPORTANCE 6 | RISK LOW | COST ~75 MB a copy | EFFORT S | MY CALL: BUILD
 
-230. Doctor checks for an unattended PC   [NEW]
+230. Doctor checks for an unattended PC   [BUILT]
     `memebot doctor` doesn't mention HEARTBEAT_URL (healthchecks.io emails you if
     the PC or the bot goes silent: the one alarm that works when the bot can't send
     anything) or JUPITER_API_KEY, nor whether the autostart is installed and the
     backups are fresh. Add them.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD
 
-231. A weekly BOOST health line   [NEW]
+231. A weekly BOOST health line   [BUILT]
     #214's "next": the numbers that say whether the BOOST itself still works, on our
     own triggers, next to September: share of 85% touchers that graduated, the
     median price 300 s after graduation against the graduation price, the share at
     2x+, and how many held coins had the buyback. In the report and weekly email.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
 
-232. Early warning before the switch trips   [NEW]
+232. Early warning before the switch trips   [BUILT]
     The switch (#222) turns off at ~64% graduated: the BOOST looks broken. Under the
     ~80% break-even the strategy loses money long before that. Email once when the
     last 50 shadow trades graduate under 80% (and again when they recover), so an
     unattended week can't drift quietly.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD
 
-233. Sell when the buyback finishes, measured on our own coins   [WAITING ON #223]
+233. Sell when the buyback finishes, measured on our own coins   [NOT NEEDED]
     The bot already downloads every trade of each closed shadow trade (price paths).
     The buyback is one wallet buying ~17.58 SOL in ~30 chunks: its finishing second
     can be read from the same trades and saved, and the report can compare selling
     then with selling at 300 s. Worth it only if #223 shows the finish moves around.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: SEE #223
+    Oct 5: #223 found every sale time from 240 to 360 s within the noise of 300 s.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT M | MY CALL: SKIP
 
 234. Opt-in auto-update for an unattended PC   [LATER]
     Pull the newest code once a day when nothing is open, reinstall only when the
@@ -2187,24 +2202,29 @@ and graduation price curves (`memebot migration-curve`).
     sandwich; record what it cost. The live week's first real number.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD BEFORE LIVE
 
-236. Daily fee-free route check in paper   [LATER]
+236. Daily fee-free route check in paper   [BUILT AS live-check --swap]
     `memebot swap-check` once a day on live coins, logged, so we know the router
     (execution.router: build, -1 point a trade) keeps working before real money.
-    IMPORTANCE 4 | RISK LOW | COST a few RPC calls | EFFORT S | MY CALL: BEFORE LIVE
+    BUILT Oct 5 as `memebot live-check --swap`: the dry run is a required box of the
+    go-live checklist, run on the day of the decision.
+    IMPORTANCE 4 | RISK LOW | COST a few RPC calls | EFFORT done | MY CALL: BUILT
 
-237. USDC-paired coins   [RESEARCH: IN #223]
+237. USDC-paired coins   [CHECKED: SKIPPED ALREADY]
     Some coins graduate against USDC (their BOOST is ~$2,516, #214). How many, does
     our scanner see them, and does their buyback lift the price the same way?
-    IMPORTANCE 3 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN #223
+    Oct 5 (#223): 52 of ~535 usable graduations, 0.62x at 300 s (median) against 0.91x
+    for SOL pairs; the scanner's standard-curve check doesn't trade them. Fine as is.
+    IMPORTANCE 2 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO DO
 
 238. Jackpot email   [SKIP]
     An email when a trade makes 3x+. Nice, but the daily email already counts them.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT XS | MY CALL: SKIP
 
-239. Prune old raw data   [LATER]
+239. Prune old raw data   [ALREADY BUILT]
     Price paths and tapes make the journal grow ~5 MB a day. After 60 days keep the
     results and drop the raw paths (backtests use candles). Not needed for months.
-    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: LATER
+    Already there: storage.raw_retain_days (120) deletes the raw tapes and paths, nightly.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT done | MY CALL: ALREADY BUILT
 
 240. A calm second strategy: daily SOL trend in a shadow book   [LATER]
     From #221: the best-documented predictable strategy is trend following on big
@@ -2218,13 +2238,19 @@ and graduation price curves (`memebot migration-curve`).
     size drifts by 10%+.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
 
-242. Per-day table in the report   [PART OF #225]
+242. Per-day table in the report   [BUILT]
     Trades, graduated share, average and jackpots for each of the last 7 days: shows
     at a glance whether a week's result is one lucky day.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD WITH #225
 
 ================================================================================
- MY TOP LIST (updated Oct 3)
+ MY TOP LIST (updated Oct 5)
+   Oct 5 (#223-#242): the BOOST is alive in October: 875 fresh graduations second by second, coins with the
+   buyback at 0.91x 300 s after graduating (median), 14% at 2x+ (Sept 10-14%); our rule's coins +27.6% a trade
+   before costs; 300 s is still right; Mayhem coins get no buyback and collapse, and the curve check skips them
+   all. Built for the unattended week and the road to real money: telegram-setup, share, live-check (--swap),
+   size-check, code version on every trade, nightly backups, doctor checks, a BOOST health line, a per-day table,
+   an email when graduation falls under break-even. None of it changes how the bot trades.
    Oct 3, night (#221, #222): outside strategies and momentum: market momentum (SOL, memecoin heat) doesn't
    predict our trades. But our own shadow switch is a momentum filter, and on today's rule it's a coin flip
    that can sit out the jackpots. Paper ignores it; switch on graduation share before real money.

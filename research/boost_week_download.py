@@ -4,10 +4,11 @@ The September exit studies had 1-minute candles only; pump.fun's trade history h
 recent coins. This lists the graduated coins pump.fun created in the last `--days` days (newest first, with its
 own `boost_mode`, the quote currency and the pool; the list stops at ~1,050 coins, about the last day, whatever
 `--days` says), takes every `--every`-th one, and saves each coin's trades
-from 150 s before graduation to 420 s after: the end of the climb (did our rule's look at +15 s see it?), the
+from 90 s before graduation to 420 s after: the end of the climb (did our rule's look at +15 s see it?), the
 buyback and the farmers' exit. One file per coin; research/boost_week_study.py reads them.
 
-  python research/boost_week_download.py --out data/boost_week --days 2 --every 3
+  python research/boost_week_download.py --out data/boost_week --days 2 --every 7 --rate 0.4
+  python research/boost_week_download.py --out data/boost_1s --days 2 --every 1 --rate 2 --candles
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from memebot.utils.http import ApiError  # noqa: E402
 
 LIST_URL = ("https://frontend-api-v3.pump.fun/coins?offset={offset}&limit=200&sort=created_timestamp"
             "&order=DESC&includeNsfw=true&complete=true")
-BEFORE_S, AFTER_S, PAGES = 150.0, 420.0, 30
+BEFORE_S, AFTER_S, PAGES = 90.0, 420.0, 30
 
 
 async def list_coins(days: float, path: Path) -> list[dict]:
@@ -82,12 +83,29 @@ async def fetch(api: PumpSwapApi, mint: str, g: float) -> tuple[list, bool]:
     return [], False
 
 
+async def fetch_candles(api: PumpSwapApi, mint: str, g: float) -> list[list]:
+    """pump.fun's 1-second candles (SOL per token) from BEFORE_S before graduation to AFTER_S after: one request,
+    no rate limit in practice, only seconds that traded. [[time, open, high, low, close, SOL volume], ...]"""
+    rows = await api.get(f"/v2/coins/{mint}/candles", params={
+        "interval": "1s", "currency": "SOL", "limit": 1000, "createdTs": int((g - BEFORE_S) * 1000),
+        "beforeTs": int(g + AFTER_S)})
+    out = []
+    for x in rows or []:
+        try:
+            out.append([int(x["timestamp"]) / 1000] + [float(x[k]) for k in ("open", "high", "low", "close", "volume")])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return sorted(out)
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--days", type=float, default=7.0)
     ap.add_argument("--every", type=int, default=14, help="take every n-th listed coin (the list has ~1,000 a day)")
     ap.add_argument("--rate", type=float, default=1.0)
+    ap.add_argument("--candles", action="store_true",
+                    help="1-second candles instead of every trade (prices only, no wallets; ~100x faster)")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -106,11 +124,15 @@ async def main() -> None:
                 if g is None or g > now - AFTER_S - 60 or g < now - args.days * 86400:
                     f.write_text(json.dumps({**c, "g": g, "skipped": "outside the window"}))
                     continue
-                trades, complete = await fetch(api, c["mint"], g)
+                if args.candles:
+                    data = {"candles": await fetch_candles(api, c["mint"], g)}
+                else:
+                    trades, complete = await fetch(api, c["mint"], g)
+                    data = {"complete": complete, "trades": [t[:6] for t in trades]}
             except Exception as exc:
                 print(f"{c['mint'][:8]}: {exc}", flush=True)
                 continue
-            f.write_text(json.dumps({**c, "g": g, "complete": complete, "trades": [t[:6] for t in trades]}))
+            f.write_text(json.dumps({**c, "g": g, **data}))
             n += 1
             if n % 25 == 0:
                 print(f"{n} saved", flush=True)

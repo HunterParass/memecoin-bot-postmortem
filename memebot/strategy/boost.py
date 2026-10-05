@@ -1349,7 +1349,8 @@ class ShadowBook:
         if seen:
             none = sum("NONE" in s and "IN_PROGRESS" not in s and "COMPLETED" not in s for s in seen)
             line += f"; no buyback (boost_mode NONE) on {none} of {len(seen)} held coins"
-        return line + "   [Oct 4-5, every graduate: BOOST_HEALTH_BASELINE]"
+        return line + ("   [Oct 4-5, every coin with the buyback: 0.91x at 300 s (median), 14% at 2x+; Sept: 10-14% at "
+                       "2x+; the coins our rule buys graduate 84-90% (called), 74% (every new coin)]")
 
     def daily_lines(self, now: float, days: int = 7) -> list[str]:
         """Ideas #242: the last `days` UTC days of closed shadow trades (as the rule buys them), one line a day, to
