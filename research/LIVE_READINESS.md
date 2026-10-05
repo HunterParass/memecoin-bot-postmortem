@@ -78,7 +78,7 @@ current rules.
 | # | What | Why |
 |---|---|---|
 | 86 | `memebot swap-check`, then `execution.router: build` | Built Sept 29: swaps from Jupiter's fee-free router (curve and PumpSwap), assembled, checked and simulated by our bot. ~1 point a trade cheaper than PumpPortal plus Jupiter's /order (6.7 instead of 7.7 points a round trip at 0.07 SOL). swap-check simulates a buy and a sell on live coins without sending anything; run it that week |
-| 134 | A staked "sender" RPC (Helius Sender) | Transactions land faster in busy blocks |
+| 134 | ~~A staked "sender" RPC (Helius Sender)~~ Not needed (Oct 5) | BOOST has no stop and speed doesn't change the result (#220); the executor re-broadcasts until confirmed. Revisit only if live transactions fail to land |
 | 132 | `execution.dynamic_priority_fee: true` | Pays the going rate instead of a fixed fee |
 | 133 | Keep `execution.simulate_before_send: true` (the default) | A broken or malicious transaction is caught before it's sent |
 | 131, 218 | BOOST buys at `strategies.boost.buy_slippage_bps: 800` (the default since Oct 3) | Sandwich bots take up to the slippage limit; 8% refuses 0–1.2% of buys (research/COSTS.md). Sept 29's "5–10% skips the fast graduators" was at first sight; with the look at +15 s the price barely moves before the buy lands |

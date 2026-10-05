@@ -1004,10 +1004,14 @@ and graduation price curves (`memebot migration-curve`).
     simulates) server-side.
     IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-134. Staked / "sender" RPC for landing   [BUILD BEFORE LIVE]
+134. Staked / "sender" RPC for landing   [NOT NEEDED FOR BOOST]
     Helius Sender or a staked connection lands transactions faster in busy
     blocks, which matters for stop-loss sells.
-    IMPORTANCE 4 | RISK LOW | COST free-$ | EFFORT S | MY CALL: BUILD LATER (LIVE)
+    Oct 5: BOOST has no stop, and a buy landing 1 s instead of ~7 s after the
+    look changed nothing (#220); the sale at 300 s isn't a race either. The live
+    executor already re-broadcasts until a transaction confirms. Revisit only if
+    the first live week shows transactions that don't land.
+    IMPORTANCE 2 | RISK LOW | COST free-$ | EFFORT S | MY CALL: NOT NEEDED
 
 135. Warm connections   [SKIP]
     Keep the RPC/Jupiter HTTP connections and a recent blockhash warm so the

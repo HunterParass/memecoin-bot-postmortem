@@ -178,6 +178,8 @@ E. CHECKING HOW IT'S DOING
   memebot live-check             The go-live checklist from research/LIVE_READINESS.md, computed:
                                  GO or NOT YET with each reason. Add --swap to also dry-run the
                                  fee-free swap route on live coins (nothing is sent).
+  memebot sandwich-check         With real money only: were any of our buys or sales sandwiched by
+                                 an MEV bot? Looks up each real fill in pump.fun's trades.
   The bot also keeps a copy of its journal every night in data\backups (the last 7), and
   emails you if fewer than 80% of its recent shadow trades graduate.
 

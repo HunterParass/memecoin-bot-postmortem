@@ -117,6 +117,30 @@ class PumpSwapApi(HttpApi):
             cursor = page["nextCursor"]
         return out[::-1], complete
 
+    async def trades_detail(self, mint: str, since_s: float, before_s: float, pages: int = 10):
+        """Trades between `since_s` and `before_s` with their slot, place inside the slot and signature
+        (execution.sandwich.Trade), oldest first, plus whether `pages` pages reached `since_s`."""
+        from ..execution.sandwich import Trade, parse_slot_index
+
+        cursor, out, complete = f"9999999999999999999999-{int(before_s * 1000)}", [], False
+        for _ in range(pages):
+            d = await self.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
+            rows = (d or {}).get("trades") or []
+            for t in rows:
+                try:
+                    slot, idx = parse_slot_index(t["slotIndexId"])
+                    ts = datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
+                    out.append(Trade(slot, idx, t["userAddress"], t["type"] == "buy", float(t["amountSol"]),
+                                     float(t["baseAmount"]), t.get("tx", ""), ts))
+                except (KeyError, TypeError, ValueError):
+                    continue
+            page = (d or {}).get("pagination") or {}
+            if not rows or not page.get("hasMore") or (out and out[-1].ts < since_s):
+                complete = d is not None
+                break
+            cursor = page["nextCursor"]
+        return sorted((t for t in out if t.ts >= since_s), key=lambda t: (t.slot, t.idx)), complete
+
     async def candles(self, mint: str, created_ms: int, before_s: float, currency: str = "SOL",
                       limit: int = 1000) -> list[tuple[float, float, float, float, float]]:
         """1-minute (time, open, high, low, close) candles from the coin's creation up to `before_s`,

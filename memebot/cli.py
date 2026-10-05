@@ -722,6 +722,69 @@ def cmd_size_check(args: argparse.Namespace) -> int:
     return 0
 
 
+async def sandwich_check_lines(store, now: float, days: float = 14.0, api=None) -> list[str]:
+    """Were our real (not paper) buys and sales sandwiched? (Ideas #235) Each fill's signature is looked up in
+    pump.fun's trades of that coin around the fill; a bot that traded just before and just after us in the same
+    slot took the difference."""
+    from .data.pumpfun import PumpSwapApi
+    from .execution.sandwich import sandwich_of
+
+    rows = store.conn.execute(
+        "SELECT ts, mint, symbol, side, sol_amount, signature FROM trades WHERE simulated = 0 AND success = 1 "
+        "AND signature IS NOT NULL AND signature != '' AND ts >= ? ORDER BY ts", (now - days * 86400,)).fetchall()
+    head = (f"sandwich-check, real fills of the last {days:.0f} days (how often each trade size gets sandwiched on "
+            f"BOOST coins: research/sandwich_study.py, Ideas #235)")
+    if not rows:
+        return [head, "  no real fills yet: paper can't be sandwiched. Run this after the first live week."]
+    own = api is None
+    api = api or PumpSwapApi(rate_per_s=1.0)
+    lines, hit, cost, total, unknown = [head], 0, 0.0, 0.0, 0
+    try:
+        for r in rows:
+            try:
+                trades, _ = await api.trades_detail(r["mint"], r["ts"] - 30, r["ts"] + 30, 4)
+            except Exception as exc:
+                unknown += 1
+                lines.append(f"  {r['symbol'] or r['mint'][:6]} {r['side']}: couldn't read its trades ({exc})")
+                continue
+            if not any(t.tx == r["signature"] for t in trades):
+                unknown += 1
+                continue
+            total += r["sol_amount"] or 0.0
+            found = sandwich_of(trades, r["signature"])
+            if found:
+                s, v = found
+                hit += 1
+                cost += s.loss_pct(v) / 100.0 * v.sol
+                lines.append(f"  {r['symbol'] or r['mint'][:6]} {r['side']} {v.sol:.3f} SOL: SANDWICHED by "
+                             f"{s.bot[:4]}..{s.bot[-4:]}, it took ~{s.loss_pct(v):.1f}% of the trade")
+    finally:
+        if own:
+            await api.close()
+    seen = len(rows) - unknown
+    if seen:
+        lines.append(f"  {seen} fills found in pump.fun's trades, {hit} sandwiched, cost ~{cost:.4f} SOL "
+                     f"({100 * cost / total if total else 0:.2f}% of what they traded)")
+    if unknown:
+        lines.append(f"  {unknown} fills not found in pump.fun's trades (too old, or a route it doesn't list)")
+    return lines
+
+
+def cmd_sandwich_check(args: argparse.Namespace) -> int:
+    import time as _time
+
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    for line in asyncio.run(sandwich_check_lines(Store(path), _time.time(), args.days)):
+        console.print(line, markup=False, highlight=False)
+    return 0
+
+
 def cmd_test_email(args: argparse.Namespace) -> int:
     from .notify.email import EmailError, send_email
 
@@ -1941,6 +2004,10 @@ def main(argv: list[str] | None = None) -> int:
     sz.add_argument("--days", type=float, default=30.0, help="shadow trades from the last N days (default 30)")
     sz.add_argument("--per-month", type=int, default=None, help="trades a month (default: the recorded pace)")
     sz.set_defaults(fn=cmd_size_check)
+    sw = sub.add_parser("sandwich-check", help="were our real buys and sales sandwiched by MEV bots? (live only)")
+    sw.add_argument("--db", default=None)
+    sw.add_argument("--days", type=float, default=14.0, help="real fills from the last N days (default 14)")
+    sw.set_defaults(fn=cmd_sandwich_check)
     sh = sub.add_parser("share", help="report + doctor in one text file to send Claude (no emails, keys or "
                                       "addresses)")
     sh.add_argument("--db", default=None)
