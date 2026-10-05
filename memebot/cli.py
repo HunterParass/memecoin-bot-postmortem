@@ -444,6 +444,76 @@ def cmd_run(args: argparse.Namespace) -> int:
         lock.release()
 
 
+def cmd_telegram_setup(args: argparse.Namespace) -> int:
+    """Ideas #224: check the BotFather token, find your chat id, write .env and config.yaml, send a test."""
+    import getpass
+
+    import httpx
+
+    from .notify.telegram_setup import call, set_env_keys, valid_token, wait_for_chat
+    from .profiles import apply_overrides
+
+    if not Path(args.config).exists():
+        console.print(f"[red]No {args.config} here.[/] Run this inside the ClaudeBot folder (memebot init makes one).")
+        return 1
+    console.print("1. In Telegram, open @BotFather, send /newbot and follow it (any name; the username must end in "
+                  "'bot'). It answers with a token like 123456789:AA... (keep it secret).")
+    token = (args.token or os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
+    if token:
+        console.print("   Using the token already in .env." if not args.token else "   Using the token you gave.")
+    else:
+        token = getpass.getpass("   Paste the token here (it won't show) and press Enter: ").strip()
+    if not valid_token(token):
+        console.print("[red]That doesn't look like a BotFather token[/] (digits, a colon, then ~35 letters).")
+        return 1
+
+    async def run() -> int:
+        async with httpx.AsyncClient(timeout=15) as client:
+            try:
+                me = await call(client, token, "getMe")
+            except RuntimeError as exc:
+                console.print(f"[red]Telegram refused the token:[/] {exc}")
+                return 1
+            name = me.get("username", "your bot")
+            if args.chat_id:
+                chat, who = str(args.chat_id), "the chat you gave"
+            else:
+                console.print(f"2. Now open https://t.me/{name} on your phone and press Start (or send it any "
+                              f"message). Waiting up to 3 minutes...")
+                console.print("   (If memebot is running with Telegram already on, stop it first: it would read "
+                              "the message before this does.)", style="dim")
+                try:
+                    found = await wait_for_chat(client, token, timeout_s=args.wait)
+                except RuntimeError as exc:
+                    console.print(f"[red]Couldn't read the bot's messages:[/] {exc}")
+                    return 1
+                if found is None:
+                    console.print("[red]No message arrived.[/] Send the bot a message and run this again.")
+                    return 1
+                chat, who = found
+            set_env_keys(args.env, {"TELEGRAM_BOT_TOKEN": token, "TELEGRAM_CHAT_ID": chat})
+            overrides = {("notify", "telegram_enabled"): True}
+            if args.allow_update:
+                overrides[("notify", "telegram_allow_update")] = True
+            cfg_path = Path(args.config)
+            cfg_path.write_text(apply_overrides(cfg_path.read_text(encoding="utf-8-sig"), overrides), encoding="utf-8")
+            try:
+                await call(client, token, "sendMessage", chat_id=chat,
+                           text="memebot is connected to this chat. Only this chat can control it. "
+                                "Send /help for the commands once the bot has restarted.")
+            except RuntimeError as exc:
+                console.print(f"[yellow]Saved, but the test message failed:[/] {exc}")
+                return 1
+            console.print(f"[green]Connected to {who}.[/] Saved TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in {args.env} "
+                          f"and turned Telegram on in {args.config}"
+                          + (" (with /update yes allowed)" if args.allow_update else "") + ".")
+            console.print("3. Restart the bot so it picks this up:  memebot restart   (or Ctrl+C and start it again). "
+                          "Then send /status to the bot.")
+            return 0
+
+    return asyncio.run(run())
+
+
 def cmd_test_email(args: argparse.Namespace) -> int:
     from .notify.email import EmailError, send_email
 
@@ -1624,6 +1694,14 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("test-email", help="send a test email using EMAIL_ADDRESS / EMAIL_APP_PASSWORD from .env") \
         .set_defaults(fn=cmd_test_email)
+    tg = sub.add_parser("telegram-setup", help="connect the bot to your Telegram: checks the token, finds your chat "
+                                               "id, writes .env and config.yaml, sends a test message")
+    tg.add_argument("--token", help="the BotFather token (default: TELEGRAM_BOT_TOKEN in .env, else asks)")
+    tg.add_argument("--chat-id", help="skip the wait and use this chat id")
+    tg.add_argument("--allow-update", action="store_true", help="also allow /update yes (download + restart)")
+    tg.add_argument("--env", default=".env", help="the .env file to write (default: .env)")
+    tg.add_argument("--wait", type=float, default=180.0, help="seconds to wait for your message (default 180)")
+    tg.set_defaults(fn=cmd_telegram_setup)
 
     sv = sub.add_parser("supervise", help="run the bot and restart it automatically if it crashes or freezes")
     sv.add_argument("--paper", action="store_true", help="force paper mode regardless of config")

@@ -2092,6 +2092,137 @@ and graduation price curves (`memebot migration-curve`).
     that averaged about +14% a trade.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: BUILT
 
+ -- Oct 5: an unattended week on the home PC, and the road to real money --
+
+223. The BOOST on fresh coins, second by second   [RESEARCH: IN PROGRESS]
+    Every trade from 150 s before graduation to 420 s after, for a sample of the
+    last day's graduations (research/boost_week_download.py; pump.fun's list only
+    reaches back ~1,050 coins, about a day). Is the pop still there in October, when
+    does the buyback really finish, when do the farmers sell, and is 300 s still the
+    right moment? (research/boost_week_study.py)
+    IMPORTANCE 8 | RISK - | COST free | EFFORT M | MY CALL: DO NOW
+
+224. `memebot telegram-setup`   [NEW]
+    Telegram is the only way to reach the bot from a phone (/status, /pause,
+    /update), and setting it up by hand means finding a chat id. A guided command:
+    check the BotFather token (getMe), ask you to send the bot a message, read your
+    chat id from getUpdates, write both into .env, switch telegram on in config.yaml
+    and send a test message.
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
+
+225. `memebot share`: one file to send Claude   [NEW]
+    After a week you'll paste the report; the useful parts are spread over report,
+    doctor, the scorecard and the entry-rule, exit-timing, dead-coin and cost lines.
+    One command writes them into a single text file (no keys, no email address, no
+    wallet), with a per-day table of the last 7 days.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
+
+226. Code version on every trade   [NEW]
+    Updates change the rules mid-test (the switch, the slippage limit, the costs
+    view). Stamp each position and shadow trade with the code version (git commit)
+    and show results by version in the report, so a week that spans an update can
+    be read both ways.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
+
+227. `memebot live-check`: the go-live checklist, computed   [NEW]
+    research/LIVE_READINESS.md lists the boxes; most can be read from the journal:
+    50+ paper trades averaging above +2% and positive without the best one, the
+    graduation share's lower bound against the ~80% break-even, the switch ON most
+    of the time, the paper-vs-shadow gap under 3 points, the cost settings, size vs
+    kill switch (#228), a wallet key only when going live. Prints GO / NOT YET with
+    each reason.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD
+
+228. `memebot size-check`: size and kill switch from our own trades   [NEW]
+    #199's table came from the history; our own shadow trades are the better sample.
+    Resample them into months of trades at a few sizes and print, for each, the
+    chance the kill switch trips and the typical month, so the real-money size and
+    max_drawdown_pct are picked together.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
+
+229. Nightly journal backup   [NEW]
+    The home PC runs unattended; a power cut mid-write or a full disk could damage
+    data/boost.db, which holds every result so far. Once a day, copy it with
+    SQLite's online backup into data/backups (keep the last 7).
+    IMPORTANCE 6 | RISK LOW | COST ~75 MB a copy | EFFORT S | MY CALL: BUILD
+
+230. Doctor checks for an unattended PC   [NEW]
+    `memebot doctor` doesn't mention HEARTBEAT_URL (healthchecks.io emails you if
+    the PC or the bot goes silent: the one alarm that works when the bot can't send
+    anything) or JUPITER_API_KEY, nor whether the autostart is installed and the
+    backups are fresh. Add them.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD
+
+231. A weekly BOOST health line   [NEW]
+    #214's "next": the numbers that say whether the BOOST itself still works, on our
+    own triggers, next to September: share of 85% touchers that graduated, the
+    median price 300 s after graduation against the graduation price, the share at
+    2x+, and how many held coins had the buyback. In the report and weekly email.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD
+
+232. Early warning before the switch trips   [NEW]
+    The switch (#222) turns off at ~64% graduated: the BOOST looks broken. Under the
+    ~80% break-even the strategy loses money long before that. Email once when the
+    last 50 shadow trades graduate under 80% (and again when they recover), so an
+    unattended week can't drift quietly.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD
+
+233. Sell when the buyback finishes, measured on our own coins   [WAITING ON #223]
+    The bot already downloads every trade of each closed shadow trade (price paths).
+    The buyback is one wallet buying ~17.58 SOL in ~30 chunks: its finishing second
+    can be read from the same trades and saved, and the report can compare selling
+    then with selling at 300 s. Worth it only if #223 shows the finish moves around.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT M | MY CALL: SEE #223
+
+234. Opt-in auto-update for an unattended PC   [LATER]
+    Pull the newest code once a day when nothing is open, reinstall only when the
+    libraries changed, restart through the supervisor. Off by default: it changes
+    the rules mid-test without anyone looking, and Telegram's /update (#224) does
+    the same with a human in the loop.
+    IMPORTANCE 4 | RISK MED | COST free | EFFORT M | MY CALL: AFTER #224, ONLY IF NEEDED
+
+235. Sandwich detector for real fills   [BEFORE LIVE]
+    Paper can't see sandwich bots (#218). With real money, after each buy look at
+    the slot: a wallet that bought just before us and sold just after is a
+    sandwich; record what it cost. The live week's first real number.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD BEFORE LIVE
+
+236. Daily fee-free route check in paper   [LATER]
+    `memebot swap-check` once a day on live coins, logged, so we know the router
+    (execution.router: build, -1 point a trade) keeps working before real money.
+    IMPORTANCE 4 | RISK LOW | COST a few RPC calls | EFFORT S | MY CALL: BEFORE LIVE
+
+237. USDC-paired coins   [RESEARCH: IN #223]
+    Some coins graduate against USDC (their BOOST is ~$2,516, #214). How many, does
+    our scanner see them, and does their buyback lift the price the same way?
+    IMPORTANCE 3 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN #223
+
+238. Jackpot email   [SKIP]
+    An email when a trade makes 3x+. Nice, but the daily email already counts them.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT XS | MY CALL: SKIP
+
+239. Prune old raw data   [LATER]
+    Price paths and tapes make the journal grow ~5 MB a day. After 60 days keep the
+    results and drop the raw paths (backtests use candles). Not needed for months.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: LATER
+
+240. A calm second strategy: daily SOL trend in a shadow book   [LATER]
+    From #221: the best-documented predictable strategy is trend following on big
+    coins. A shadow book (no trading) of "hold SOL above its 20-day high, cash
+    below" would show whether it's worth a separate, slower strategy.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT M | MY CALL: LATER
+
+241. BOOST behaviour watchdog   [MAYBE]
+    #194 watches PumpSwap's on-chain BOOST switch; pump.fun could also change how
+    much it buys back. Alert if the held coins' pool BOOST (17.585 SOL) or buyback
+    size drifts by 10%+.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+
+242. Per-day table in the report   [PART OF #225]
+    Trades, graduated share, average and jackpots for each of the last 7 days: shows
+    at a glance whether a week's result is one lucky day.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT XS | MY CALL: BUILD WITH #225
+
 ================================================================================
  MY TOP LIST (updated Oct 3)
    Oct 3, night (#221, #222): outside strategies and momentum: market momentum (SOL, memecoin heat) doesn't

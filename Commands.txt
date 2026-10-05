@@ -40,6 +40,7 @@ Now open the .env file and paste your keys (Notepad works):
 Check everything works:
 
   memebot test-email
+  memebot telegram-setup --allow-update     (optional: control it from your phone, section H)
   memebot doctor --net
 
 Start it (paper = fake money):
@@ -205,6 +206,12 @@ G. OTHER COMMANDS
 -----------------------------------------------------------------------
 H. TELEGRAM COMMANDS (from your phone, only your chat id is obeyed)
 -----------------------------------------------------------------------
+  SETTING IT UP (once, on the PC that runs the bot, about 2 minutes):
+    memebot telegram-setup --allow-update
+  It tells you to make a bot with @BotFather in Telegram, asks for the token (paste it; it won't
+  show), waits for you to send your new bot a message, then saves everything and sends a test
+  message. Then restart the bot (memebot restart) and send /status.
+
   /status            equity and state
   /positions         open positions
   /report            performance summary
