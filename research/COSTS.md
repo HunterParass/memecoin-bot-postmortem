@@ -77,6 +77,24 @@ buy. Paper can't see this. **Changed (Oct 3):** BOOST buys now send `strategies.
 which refuses almost no buys (above) and halves the most a sandwich can take. Paper is unaffected (its simulated
 slippage never gets near 8%).
 
+**Measured on BOOST coins (Oct 5, Ideas #235, research/sandwich_study.py).** pump.fun's trade history gives each
+trade's slot and its place in the block, so sandwiches can be counted exactly. Across 74 graduated BOOST coins
+(Oct 4-5), every trade in the 90 s before graduation (where our rule buys) and from 280 to 320 s after (where it
+sells):
+
+| trade size | curve buys | sandwiched | PumpSwap sales | sandwiched |
+|---|---|---|---|---|
+| under 0.01 SOL | 1,529 | 0 | 691 | 0 |
+| 0.01-0.1 SOL (ours) | 4,326 | **0** | 1,202 | **0** |
+| 0.1-0.3 SOL | 2,880 | 0.1% | 768 | 0 |
+| 0.3-3 SOL | 3,136 | 0.3% (the bot took 3% median) | 897 | 0 |
+| 3+ SOL | 226 | 0 | 54 | 0 |
+
+The 3 "sandwiches" found were same-block flips (a bot bought at the top of a busy block and sold further down),
+not tight MEV bundles. At our size the expected cost is zero (under 0.07% of buys, 95% upper bound): there's
+nothing to take from a 0.04 SOL buy after fees. It only becomes a question if trades grow past ~0.3 SOL.
+`memebot sandwich-check` checks our own fills once real money starts.
+
 ## What the edge looks like at each cost level
 
 Same trades, re-scored (history: today's rule, H1 / H2 / F; live: your 169 shadow trades, Sept 25 - Oct 2):
@@ -108,5 +126,5 @@ For you to decide (each changes the paper numbers from that day on, so pick a da
 2. Lower priority fees: `strategies.boost.priority_fee_sol: 0.0001` and `execution.priority_fee_sol: 0.0001`
    (or `execution.dynamic_priority_fee: true` with `priority_fee_min_sol: 0.00005`).
 
-What paper can't measure: sandwiches that get through 8%, failed transactions, and how real fills compare with
+What paper can't measure: sandwiches on our own fills (none expected at our size, above), failed transactions, and how real fills compare with
 the price the bot saw. Only real trades show those, which is part of the go-live decision, not of paper testing.
