@@ -1322,6 +1322,35 @@ class ShadowBook:
                    "lost to the look in 2 of 3 periods even in 1 s: it also buys the spikes that crash]")
         return out
 
+    def boost_health_line(self, now: float, days: float = 7.0) -> str | None:
+        """Ideas #231: is the BOOST itself still working, on our own coins? The share that graduated after the buy,
+        the price 300 s after graduation against the graduation price (stored price paths), the share at 2x+, and
+        how many held coins pump.fun gave no buyback (boost_mode NONE)."""
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
+                and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
+        if len(rows) < 10:
+            return None
+        grad = [t for t in rows if t.graduated_at is not None]
+        line = f"  BOOST health, last {days:.0f} days: {len(grad)} of {len(rows)} bought coins graduated ({len(grad) / len(rows):.0%})"
+        mults = []
+        for t in grad:
+            data = self.store.path_get(t.mint) if self.store is not None else None
+            if not data or not data.get("path"):
+                continue
+            t0 = data.get("t0", t.ts)
+            pts = [(t0 + s, p) for s, p in data["path"] if p]
+            before = [p for ts, p in pts if ts <= t.graduated_at + 300]
+            if before and pts[-1][0] >= t.graduated_at + 300:
+                mults.append(before[-1] / GRAD_PRICE_SOL)
+        if mults:
+            line += (f"; 300 s after graduating the price was {statistics.median(mults):.2f}x the graduation price "
+                     f"(median), {sum(m >= 2 for m in mults) / len(mults):.0%} at 2x+ ({len(mults)} with a price path)")
+        seen = [t.features["boost_mode_seen"] for t in grad if isinstance(t.features.get("boost_mode_seen"), dict)]
+        if seen:
+            none = sum("NONE" in s and "IN_PROGRESS" not in s and "COMPLETED" not in s for s in seen)
+            line += f"; no buyback (boost_mode NONE) on {none} of {len(seen)} held coins"
+        return line + "   [Oct 4-5, every graduate: BOOST_HEALTH_BASELINE]"
+
     def daily_lines(self, now: float, days: int = 7) -> list[str]:
         """Ideas #242: the last `days` UTC days of closed shadow trades (as the rule buys them), one line a day, to
         see whether a week is one lucky day."""
@@ -1734,6 +1763,10 @@ class ShadowBook:
             if rets:
                 line += f"; avg {statistics.mean(rets):+.1f}%, win rate {sum(r > 0 for r in rets) / len(rets):.0%}"
             lines.append(line)
+        health = self.boost_health_line(now)
+        if health:
+            lines.append(health.strip())
+        lines += self.daily_lines(now)
         lines += self.variant_lines(now)
         feats = feature_report(trades)
         flagged = [x for x in feats[1:] if x.strip().split(" ")[0] in ("CONSISTENT", "graduation", "return")]

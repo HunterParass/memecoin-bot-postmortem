@@ -46,3 +46,23 @@ def test_share_writes_report_and_doctor_into_one_scrubbed_file(tmp_path, capsys)
     text = out.read_text(encoding="utf-8")
     assert "memebot report" in text and "memebot doctor" in text and "code " in text.splitlines()[0]
     assert "Wrote" in capsys.readouterr().out
+
+
+def test_boost_health_line_reads_the_pop_from_stored_price_paths():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store)
+    for i in range(12):
+        st = book.record(trig(f"H{i}", ts=NOW - 3600 + i * 60), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = st.ts + 700, 10.0, "test"
+        st.graduated_at = None if i == 11 else st.ts + 100
+        mult = 2.5 if i < 3 else 0.8                       # 3 of the 11 graduates at 2x+ 300 s after graduating
+        store.path_put(st.mint, st.ts, {"t0": st.ts, "path": [[s, (mult if s >= 400 else 1.0) * GRAD_PRICE_SOL]
+                                                               for s in range(0, 600, 10)]})
+        if i < 11:
+            st.features["boost_mode_seen"] = {"NONE": 1.0} if i == 0 else {"IN_PROGRESS": 2.0}
+    line = book.boost_health_line(NOW)
+    assert "11 of 12 bought coins graduated (92%)" in line
+    assert "0.80x the graduation price (median), 27% at 2x+ (11 with a price path)" in line
+    assert "no buyback (boost_mode NONE) on 1 of 11 held coins" in line

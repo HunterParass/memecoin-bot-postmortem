@@ -604,7 +604,8 @@ def size_check_lines(cfg, book, now: float, days: float = 30.0, per_month: int |
     return out
 
 
-def live_check(cfg, store, book, now: float, days: float = 14.0) -> tuple[bool, list[str]]:
+def live_check(cfg, store, book, now: float, days: float = 14.0,
+               swap_ok: bool | None = None) -> tuple[bool, list[str]]:
     """Ideas #227: research/LIVE_READINESS.md's boxes that the journal can answer, each PASS / FAIL / NOTE, and
     GO only when every required one passes. Reads settings and results only; never touches keys or money."""
     import statistics as _st
@@ -665,6 +666,9 @@ def live_check(cfg, store, book, now: float, days: float = 14.0) -> tuple[bool, 
         check(False, "size: too few shadow trades to size against the kill switch (memebot size-check)")
     check(cfg.execution.simulate_before_send, "every transaction is simulated before it is sent "
                                               "(execution.simulate_before_send)")
+    if swap_ok is not None:   # Ideas #236: the fee-free route, dry-run on live coins today
+        check(swap_ok, "swap-check today: " + ("a buy and a sell built and simulated on live coins" if swap_ok
+                                               else "the dry run failed (run memebot swap-check to see why)"))
     check(cfg.execution.router == "build" or None, f"route: execution.router is {cfg.execution.router!r}"
           + ("" if cfg.execution.router == "build" else " (build is ~1 point a trade cheaper; run memebot swap-check "
                                                          "first, research/COSTS.md)"), required=False)
@@ -689,7 +693,15 @@ def cmd_live_check(args: argparse.Namespace) -> int:
         console.print(f"[yellow]no journal at {path} yet[/]")
         return 1
     store = Store(path)
-    go, lines = live_check(cfg, store, boost_book(cfg, store), _time.time(), args.days)
+    swap_ok = None
+    if args.swap:
+        console.print("Dry-running the swap route on live coins (nothing is signed or sent)...")
+        with _Captured():
+            try:
+                swap_ok = asyncio.run(_swap_check(cfg, Secrets.from_env(), [], 0.01)) == 0
+            except Exception:
+                swap_ok = False
+    go, lines = live_check(cfg, store, boost_book(cfg, store), _time.time(), args.days, swap_ok)
     for line in lines:
         console.print(line, markup=False, highlight=False)
     return 0 if go else 2
@@ -1117,6 +1129,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         rcl = book.realistic_cost_line(now)
         if rcl:
             plain(rcl)
+        health = book.boost_health_line(now)
+        if health:
+            plain(health)
         for line in book.daily_lines(now) + book.version_lines(now, rows):
             plain(line)
         plain(book.summary_line(now))
@@ -1918,6 +1933,8 @@ def main(argv: list[str] | None = None) -> int:
                                            "with each reason")
     lc.add_argument("--db", default=None)
     lc.add_argument("--days", type=float, default=14.0, help="judge the last N days (default 14)")
+    lc.add_argument("--swap", action="store_true", help="also dry-run the swap route on live coins (swap-check; "
+                                                         "needs the internet and JUPITER_API_KEY)")
     lc.set_defaults(fn=cmd_live_check)
     sz = sub.add_parser("size-check", help="real-money trade size vs the kill switch, from our own shadow trades")
     sz.add_argument("--db", default=None)

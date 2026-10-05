@@ -61,3 +61,19 @@ def test_live_check_says_go_only_when_every_required_box_passes():
     cfg.risk.risk_per_trade_pct = 3.0          # 10% a trade: the kill switch would stop most months
     go, lines = live_check(cfg, store, book, NOW + 600)
     assert not go and any(x.strip().startswith("FAIL") and "size:" in x for x in lines)
+
+
+def test_a_failed_swap_dry_run_blocks_go():
+    from memebot.cli import live_check
+    from memebot.config import Config
+    from memebot.portfolio.store import Store
+    from memebot.strategy.boost import ShadowBook
+
+    from .test_boost import NOW
+
+    cfg = Config()
+    store = Store(":memory:")
+    _, lines = live_check(cfg, store, ShadowBook(cfg.strategies.boost, store), NOW, swap_ok=False)
+    assert any(x.strip().startswith("FAIL") and "swap-check today" in x for x in lines)
+    _, lines = live_check(cfg, store, ShadowBook(cfg.strategies.boost, store), NOW, swap_ok=True)
+    assert any(x.strip().startswith("PASS") and "swap-check today" in x for x in lines)
