@@ -2239,3 +2239,22 @@ def test_realistic_costs_rescore_shadow_trades_without_touching_the_book():
         st.graduated_at = None if r == -88.0 else NOW - 600
     line = book.realistic_cost_line(NOW)
     assert "6 trades average" in line and "round trip vs 7.7% in the book" in line
+
+
+async def test_one_email_when_graduation_falls_under_break_even_and_one_when_it_recovers():
+    eng = boost_engine([5.0] * 50)
+    sent = []
+
+    async def send(kind, msg):
+        sent.append(msg)
+
+    eng.notifier.send = send
+    for i, st in enumerate(eng.shadow.trades):                       # 70% graduated: under the ~80% break-even
+        st.graduated_at = st.exit_ts - 300 if i % 10 < 7 else None
+    await eng._grad_watch(NOW)
+    await eng._grad_watch(NOW + 60)                                  # once, not every check
+    assert len(sent) == 1 and "only 70% of the last 50" in sent[0]
+    for st in eng.shadow.trades:
+        st.graduated_at = st.exit_ts - 300
+    await eng._grad_watch(NOW + 120)
+    assert len(sent) == 2 and "back to 100%" in sent[1]

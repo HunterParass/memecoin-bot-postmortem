@@ -846,13 +846,20 @@ class ShadowBook:
             return False, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
         return True, f"shadow trades averaged {s.avg_pct:+.1f}% over the {window} ({s.closed} trades)"
 
-    def _grad_gate(self, now: float) -> tuple[bool, str]:
-        n = self.cfg.shadow_grad_trades
+    def recent_grad_share(self, now: float, n: int) -> tuple[float | None, int]:
+        """(share of the last `n` closed shadow trades, as the rule buys them, that graduated, how many there are);
+        None while fewer than `n` have closed."""
         rows = sorted((t for t in self.trades if t.closed and t.exit_ts is not None and t.exit_ts <= now
                        and not small_climb(t, self.cfg.min_climb_avg_buy_sol)), key=lambda t: t.exit_ts)[-n:]
         if len(rows) < n:
-            return False, f"warming up: {len(rows)}/{n} shadow trades closed"
-        share = sum(t.graduated_at is not None for t in rows) / n
+            return None, len(rows)
+        return sum(t.graduated_at is not None for t in rows) / n, n
+
+    def _grad_gate(self, now: float) -> tuple[bool, str]:
+        n = self.cfg.shadow_grad_trades
+        share, have = self.recent_grad_share(now, n)
+        if share is None:
+            return False, f"warming up: {have}/{n} shadow trades closed"
         cut = (failfast_cuts(n) or (0, FAILFAST_CUTS[0][2]))[1]
         if share < cut:
             return False, (f"only {share:.0%} of the last {n} shadow trades graduated (under {cut:.0%}): the BOOST "

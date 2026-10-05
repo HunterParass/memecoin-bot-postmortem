@@ -28,7 +28,7 @@ from .ml.model import MLScorer
 from .portfolio.vault import ProfitVault
 from .config import Config
 from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
-from .strategy.boost import GRAD_PRICE_SOL, BoostTrigger
+from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, BoostTrigger
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -221,6 +221,7 @@ class Engine:
         self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
         self._boost_retry_at: dict[str, float] = {}
         self._boost_gate_on: bool | None = None       # last known switch state (alert when it flips)
+        self._grad_warned = False   # #232: told that the graduation share is under break-even
         self._last_trigger_at: float | None = None    # last BOOST trigger seen (quiet-scanner alert)
         self._quiet_warned_at = -1e18
         self._stuck_warned_at = -1e18
@@ -1422,6 +1423,27 @@ class Engine:
             self.store.event("boost_model", msg, ts=now)
         return n + await self.shadow.paths_once(now)
 
+    async def _grad_watch(self, now: float) -> None:
+        """Ideas #232: one email when the last 50 shadow trades graduate under the ~80% the rule needs to break even
+        (long before the switch's "broken" level), and one when they're back above it."""
+        n = self.cfg.strategies.boost.shadow_grad_trades
+        share, _ = self.shadow.recent_grad_share(now, n)
+        if share is None:
+            return
+        if not self._grad_warned and share < BREAK_EVEN_GRAD:
+            self._grad_warned = True
+            msg = (f"Heads-up: only {share:.0%} of the last {n} BOOST shadow trades graduated; about "
+                   f"{BREAK_EVEN_GRAD:.0%} is needed to break even (history: 84-90% for called coins, 74% for every new "
+                   f"coin). Nothing is switched off yet; if it stays low for days, look at `memebot report`.")
+        elif self._grad_warned and share >= BREAK_EVEN_GRAD + 0.03:
+            self._grad_warned = False
+            msg = f"The BOOST graduation share is back to {share:.0%} of the last {n} shadow trades."
+        else:
+            return
+        log.warning(msg)
+        self.store.event("boost_grad", msg, ts=now)
+        await self.notifier.send("status", msg)
+
     async def _boost_health(self, now: float) -> None:
         """Say when the BOOST switch flips, when the scanner goes quiet, and when shadow trades stop
         resolving (Ideas #143-145)."""
@@ -1432,6 +1454,7 @@ class Engine:
             self.store.event("boost_switch", msg, ts=now)
             await self.notifier.send("status", msg)
         self._boost_gate_on = on
+        await self._grad_watch(now)
         if self._last_trigger_at is None:
             self._last_trigger_at = now  # counts from start-up
         if self._health_started is None:
