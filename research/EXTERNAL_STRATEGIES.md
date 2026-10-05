@@ -89,3 +89,32 @@ sit out the jackpots.
 4. **Our edge is mechanical, not a pattern.** The BOOST buyback is guaranteed buying after graduation.
    That's why it can work where chart patterns on memecoins don't, and why the things that would break it
    are pump.fun changing the BOOST or too many bots farming it (#214), not the market's mood.
+
+## Trend following on SOL, tested (Oct 5, Ideas #240; research/sol_trend_study.py)
+
+Four textbook rules, settings fixed before looking, on Coinbase daily closes from mid-2021 to Oct 5 2026. Each
+holds the coin or cash, decides on yesterday's close and pays 0.3% a switch:
+
+| SOL, from early 2022 | hold | 50-day average | 200-day average | 30-day return > 0 | 20-day high / 10-day low |
+|---|---|---|---|---|---|
+| whole period | -30% | +122% | +130% | +415% | +456% |
+| worst drawdown | 94% | 68% | 58% | 55% | 59% |
+| 1st half (to May 2024) | +9% | +284% | +272% | +542% | +524% |
+| 2nd half (May 2024 - Oct 2026) | -36% | -42% | -38% | -20% | -11% |
+| Sharpe (yearly), switches a year | 0.39, 0 | 0.68, 21 | 0.64, 9 | 0.98, 24 | 1.01, 14 |
+
+Across SOL, BTC and ETH (two halves each, four rules: 24 comparisons with holding):
+
+- **Drawdowns: always smaller** (24 of 24). The rules sat out most of 2022 (SOL -94% held).
+- **Returns: better in 15 of 24.** They beat holding on SOL and ETH. On BTC they mostly didn't, because BTC
+  rose steadily and the rules sat out part of it.
+- **SOL's recent 2.5 years: every rule lost money** (-11% to -42%), two of them less than holding. The
+  whole-period win is mostly 2022 (out) and 2023 (in).
+- A few hundred switches in five years isn't enough to separate the four rules. What holds up across all
+  of them is the drawdown protection.
+
+What it means for us: it's a way to hold SOL with smaller crashes, not a second money-maker. On our 0.8 SOL
+bankroll the stakes are small (a good year of trend following on half the bankroll is ~0.1 SOL). Its real
+use would be the bankroll's idle SOL, held as SOL or as USDC. That's the user's call, and the existing profit
+sweep (#21) already moves profits to a stablecoin. No shadow book is needed; this replay answers what one
+would have taken months to show.

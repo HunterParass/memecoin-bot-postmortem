@@ -2226,11 +2226,17 @@ and graduation price curves (`memebot migration-curve`).
     Already there: storage.raw_retain_days (120) deletes the raw tapes and paths, nightly.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT done | MY CALL: ALREADY BUILT
 
-240. A calm second strategy: daily SOL trend in a shadow book   [LATER]
+240. A calm second strategy: daily SOL trend in a shadow book   [TESTED: NOT BUILT]
     From #221: the best-documented predictable strategy is trend following on big
     coins. A shadow book (no trading) of "hold SOL above its 20-day high, cash
     below" would show whether it's worth a separate, slower strategy.
-    IMPORTANCE 3 | RISK LOW | COST free | EFFORT M | MY CALL: LATER
+    Oct 5, replayed instead (research/sol_trend_study.py, EXTERNAL_STRATEGIES.md):
+    four textbook rules on SOL/BTC/ETH daily closes since mid-2021, 0.3% a switch.
+    Drawdowns smaller in 24 of 24 comparisons with holding, returns better in only
+    15 of 24; on SOL every rule lost money in the last 2.5 years (-11% to -42%,
+    holding -36%). A way to hold SOL with smaller crashes, not a second earner:
+    worth ~0.1 SOL in a good year on our bankroll. Not built.
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT done | MY CALL: NOT BUILT
 
 241. BOOST behaviour watchdog   [BUILT]
     #194 watches PumpSwap's on-chain BOOST switch; pump.fun could also change how
