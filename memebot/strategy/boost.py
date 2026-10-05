@@ -30,6 +30,7 @@ from ..analysis.holders import compute_holder_stats, owner_from_parsed_account
 from ..analysis.tape import curve_tape_features
 from ..config import BoostStrategyConfig, ShadowVariant
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+from ..data.pool_price import POOL_BOOST_SOL
 from ..models import Stage
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
 from ..utils.version import code_version
@@ -855,6 +856,12 @@ class ShadowBook:
             return None, len(rows)
         return sum(t.graduated_at is not None for t in rows) / n, n
 
+    def recent_pool_boosts(self, n: int = 5) -> list[float]:
+        """The virtual SOL in the PumpSwap pools of the last `n` held coins that graduated (Ideas #241), oldest
+        first."""
+        rows = sorted((t for t in self.trades if "pool_virtual_sol" in t.features), key=lambda t: t.ts)
+        return [float(t.features["pool_virtual_sol"]) for t in rows[-n:]]
+
     def _grad_gate(self, now: float) -> tuple[bool, str]:
         n = self.cfg.shadow_grad_trades
         share, have = self.recent_grad_share(now, n)
@@ -1349,6 +1356,10 @@ class ShadowBook:
         if seen:
             none = sum("NONE" in s and "IN_PROGRESS" not in s and "COMPLETED" not in s for s in seen)
             line += f"; no buyback (boost_mode NONE) on {none} of {len(seen)} held coins"
+        pools = [t.features["pool_virtual_sol"] for t in grad if "pool_virtual_sol" in t.features]
+        if pools:
+            line += (f"; the pool's BOOST {statistics.median(pools):.3f} SOL (median of {len(pools)}, normal "
+                     f"{POOL_BOOST_SOL:g})")
         return line + ("   [Oct 4-5, every coin with the buyback: 0.92x at 300 s (median), 14% at 2x+; Sept: 10-14% at "
                        "2x+; the coins our rule buys graduate 84-90% (called), 74% (every new coin)]")
 

@@ -2232,11 +2232,14 @@ and graduation price curves (`memebot migration-curve`).
     below" would show whether it's worth a separate, slower strategy.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT M | MY CALL: LATER
 
-241. BOOST behaviour watchdog   [MAYBE]
+241. BOOST behaviour watchdog   [BUILT]
     #194 watches PumpSwap's on-chain BOOST switch; pump.fun could also change how
     much it buys back. Alert if the held coins' pool BOOST (17.585 SOL) or buyback
     size drifts by 10%+.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: MAYBE
+    BUILT Oct 5: the bot already saved each held coin's pool BOOST (#209). Now one
+    email/Telegram when 3 of the last 5 held coins' pools are 10%+ off 17.585 SOL
+    (or have none), one when it's back; the BOOST health line shows the median.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
 242. Per-day table in the report   [BUILT]
     Trades, graduated share, average and jackpots for each of the last 7 days: shows

@@ -22,6 +22,7 @@ from .analysis.regime import RegimeDetector
 from .analysis.reputation import ReputationDB
 from .analysis.scoring import score_token
 from .data.metadata import MetadataFetcher
+from .data.pool_price import POOL_BOOST_SOL
 from .ml.features import extract_features
 from .ml.graduation import graduation_features
 from .ml.model import MLScorer
@@ -105,6 +106,7 @@ STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while so
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
 PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
+POOL_WATCH_N, POOL_WATCH_TOL = 5, 0.10   # #241: 3 of the last 5 held pools 10%+ off the usual BOOST: say so
 
 
 def _decision(why: str) -> str:
@@ -222,6 +224,7 @@ class Engine:
         self._boost_retry_at: dict[str, float] = {}
         self._boost_gate_on: bool | None = None       # last known switch state (alert when it flips)
         self._grad_warned = False   # #232: told that the graduation share is under break-even
+        self._pool_warned = False   # #241: told that the pools' BOOST changed size
         self._last_trigger_at: float | None = None    # last BOOST trigger seen (quiet-scanner alert)
         self._quiet_warned_at = -1e18
         self._stuck_warned_at = -1e18
@@ -1444,6 +1447,29 @@ class Engine:
         self.store.event("boost_grad", msg, ts=now)
         await self.notifier.send("status", msg)
 
+    async def _pool_boost_watch(self, now: float) -> None:
+        """Ideas #241: pump.fun's BOOST is the virtual SOL in each graduated coin's pool (17.585 SOL). One email when
+        3 of the last 5 held coins' pools carry 10%+ more or less (or none), one when it's back: the pop the rule
+        trades on would change size before a week of shadow trades could show it."""
+        vals = self.shadow.recent_pool_boosts(POOL_WATCH_N)
+        if len(vals) < POOL_WATCH_N:
+            return
+        off = [v for v in vals if abs(v - POOL_BOOST_SOL) > POOL_WATCH_TOL * POOL_BOOST_SOL]
+        if not self._pool_warned and len(off) >= 3:
+            self._pool_warned = True
+            msg = (f"Heads-up: pump.fun's BOOST looks different: {len(off)} of the last {POOL_WATCH_N} coins we held "
+                   f"had {', '.join(f'{v:.2f}' for v in off)} SOL of virtual SOL in their pool, not the usual "
+                   f"{POOL_BOOST_SOL:g}. The pop after graduation may change; nothing is switched off. Watch the BOOST "
+                   f"health line in `memebot report`.")
+        elif self._pool_warned and len(off) <= 1:
+            self._pool_warned = False
+            msg = f"pump.fun's BOOST is back to {POOL_BOOST_SOL:g} SOL in the pools of the coins we hold."
+        else:
+            return
+        log.warning(msg)
+        self.store.event("boost_pool", msg, ts=now)
+        await self.notifier.send("status", msg)
+
     async def _boost_health(self, now: float) -> None:
         """Say when the BOOST switch flips, when the scanner goes quiet, and when shadow trades stop
         resolving (Ideas #143-145)."""
@@ -1455,6 +1481,7 @@ class Engine:
             await self.notifier.send("status", msg)
         self._boost_gate_on = on
         await self._grad_watch(now)
+        await self._pool_boost_watch(now)
         if self._last_trigger_at is None:
             self._last_trigger_at = now  # counts from start-up
         if self._health_started is None:

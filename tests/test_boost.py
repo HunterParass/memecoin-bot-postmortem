@@ -2258,3 +2258,23 @@ async def test_one_email_when_graduation_falls_under_break_even_and_one_when_it_
         st.graduated_at = st.exit_ts - 300
     await eng._grad_watch(NOW + 120)
     assert len(sent) == 2 and "back to 100%" in sent[1]
+
+
+async def test_one_email_when_the_pools_boost_changes_size_and_one_when_it_is_back():
+    eng = boost_engine([5.0] * 10)
+    sent = []
+
+    async def send(kind, msg):
+        sent.append(msg)
+
+    eng.notifier.send = send
+    trades = sorted(eng.shadow.trades, key=lambda t: t.ts)[-5:]
+    for st, v in zip(trades, [17.585, 17.585, 12.0, 12.0, 0.0]):     # 3 of the last 5 pools off by 10%+
+        st.features["pool_virtual_sol"] = v
+    await eng._pool_boost_watch(NOW)
+    await eng._pool_boost_watch(NOW + 60)
+    assert len(sent) == 1 and "3 of the last 5" in sent[0] and "12.00, 12.00, 0.00" in sent[0]
+    for st in trades:
+        st.features["pool_virtual_sol"] = 17.585
+    await eng._pool_boost_watch(NOW + 120)
+    assert len(sent) == 2 and "back to 17.585" in sent[1]

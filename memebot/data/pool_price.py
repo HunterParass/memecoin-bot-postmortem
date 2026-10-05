@@ -35,6 +35,10 @@ if TYPE_CHECKING:  # pragma: no cover
 
 log = logging.getLogger(__name__)
 
+# pump.fun's BOOST: the virtual SOL in every graduated coin's PumpSwap pool (Sept 30 and Oct 5 2026). The engine
+# says when the pools of the coins we hold stop carrying it (Ideas #241).
+POOL_BOOST_SOL = 17.585
+
 
 @dataclass
 class PoolVaults:
