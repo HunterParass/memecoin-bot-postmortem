@@ -2288,6 +2288,15 @@ and graduation price curves (`memebot migration-curve`).
     DEEP_RESEARCH #13 on 1-minute candles: the profit is holding through graduation.
     IMPORTANCE - | RISK - | COST free | EFFORT done | MY CALL: TRASH
 
+246. Anatomy of the BOOST buyback agent   [MEASURED: A FIXED SCHEDULE]
+    Oct 5 (research/boost_agent_study.py, BEYOND_BOOST.md): every trade to +420 s
+    on 9 BOOST coins. The agent buys 17.58 SOL in 29-30 buys, one every 12.0 s,
+    from 1-7 s to 334-356 s after graduation, from a fresh wallet per coin. Our
+    300 s sale is 35-55 s before its last buy; the cliff follows the end (35-486 s
+    later) or a dump bigger than the buyback overwhelms it early (~2%). Explains why
+    300 s works; nothing to change.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO DO
+
 ================================================================================
  MY TOP LIST (updated Oct 5)
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,

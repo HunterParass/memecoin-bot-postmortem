@@ -75,6 +75,26 @@ Across all 342 coins that climbed and got the buyback (1-second prices to 900 s)
 - **Mayhem coins** dump at graduation itself (median cliff 4 s after): 0.09x by 300 s. The scanner skips
   them all.
 
+### The buyback agent is a clock (research/boost_agent_study.py, 9 coins, every trade to +420 s)
+
+| | the 5 coins with complete trade lists |
+|---|---|
+| total bought | **17.58 SOL** on every one |
+| buys | 29-30, one every **12.0 s** (11-13 s; now and then a missed slot, 27-32 s) |
+| first buy | 1-7 s after graduation |
+| last buy | **334-356 s** after graduation |
+| buy size | varies, 0.33-0.92 SOL |
+| wallet | a fresh wallet for each coin (9 coins, 9 wallets) |
+
+On the other 4 coins the download hit its page limit before graduation. Their partial counts fit the same
+schedule (every 12 s, last buy 329-349 s).
+
+So the BOOST is a fixed ~6-minute schedule: about 30 buys of ~0.59 SOL, 12 s apart. Our 300 s sale comes
+35-55 s before the agent's last buy, while it is still buying. The cliff follows the end of the buyback, but
+not instantly: 35, 42, 92 and 486 s after the last buy on the coins here. Some coins never get a clean
+cliff and fade instead. Ash fell off a cliff at 40 s, long before the buyback ended: a dump bigger than the
+buyback (the ~2% case). Nothing to change; this explains why 300 s works.
+
 ## 4. Buying right after graduation instead of before (DEEP_RESEARCH #13, now second by second)
 
 If the buyback holds the price for ~6 minutes, why not buy just after graduation and sell at 300 s? This
