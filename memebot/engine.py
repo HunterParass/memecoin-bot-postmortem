@@ -1326,6 +1326,7 @@ class Engine:
             if st is not None and self.shadow is not None and pos is not None and sol:
                 # Ideas / task #67: how far past the buy level the buy actually filled
                 self.shadow.add_features(st, {
+                    "buy_price_src": src,   # "pumpfun" (the list, seconds old) when the on-chain read failed
                     "buy_decided_frac": round(mcap_sol / PUMP_GRADUATION_MCAP_SOL, 4),
                     "buy_fill_frac": round(pos.entry_price_usd / sol * PUMP_TOTAL_SUPPLY_TOKENS
                                            / PUMP_GRADUATION_MCAP_SOL, 4),
@@ -1444,6 +1445,11 @@ class Engine:
         if w is not None:
             log.info("%s: watching its %d largest holders (%.0f%% of the supply) for selling", symbol,
                      len(w.accounts), w.total / self.insider_alarm.supply_raw * 100)
+
+    def _insider_poll_s(self) -> float:
+        """The insider alarm's poll: fast when it sells, slower when it only records (watch mode)."""
+        bc = self.cfg.strategies.boost
+        return bc.insider_alarm_poll_s if bc.insider_alarm else bc.insider_watch_poll_s
 
     async def insider_alarm_once(self) -> int:
         """Coins at the buy point still on the curve: record when their largest holders have sold
@@ -1836,6 +1842,12 @@ class Engine:
             pos.tp_levels_hit.append(tp_level)
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
         self.store.upsert_position(pos)
+        if pos.strategy == "boost" and self.shadow is not None:
+            # the feed the sale was priced on: a degraded RPC shows up in the data as indexer or stale prices
+            st = next((t for t in reversed(self.shadow.trades) if t.mint == pos.mint), None)
+            if st is not None:
+                src = snap.sources[0] if snap is not None and snap.sources else ""
+                self.shadow.add_features(st, {"sale_price_src": src or "last known price"})
         tag = "PAPER " if fill.simulated else ""
         if closed:
             pnl = pos.realized_sol - pos.entry_sol
@@ -2295,7 +2307,7 @@ class Engine:
                 tasks.append(asyncio.create_task(self._loop("boost_watch", self.boost_watch_once, 3600.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
-                                                            self.cfg.strategies.boost.insider_alarm_poll_s)))
+                                                            self._insider_poll_s())))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:

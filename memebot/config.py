@@ -403,6 +403,9 @@ class BoostStrategyConfig(StrategyToggle):
     # With a private RPC, run the alarm on every trigger that reaches the buy point (bought or not) without
     # selling, and record when it would have fired: the report compares selling then with holding.
     insider_alarm_watch: bool = True
+    # How often watch mode (insider_alarm off) reads the holders. Recording doesn't need the selling alarm's 2 s:
+    # at 24/7 trigger rates that poll alone was ~4k RPC calls an hour, over Helius's free ~1M a month.
+    insider_watch_poll_s: float = 10.0
 
 
 class StrategiesConfig(BaseModel):

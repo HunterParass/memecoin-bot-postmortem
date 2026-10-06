@@ -298,6 +298,24 @@ async def test_engine_buys_boost_triggers_only_while_the_gate_is_on():
     assert eng._boost_can_buy(NOW)[1].startswith("switch off")
 
 
+async def test_watch_mode_polls_slower_and_fills_and_sales_record_their_price_feed():
+    from memebot.models import MarketSnapshot
+
+    eng = boost_engine([10.0] * 20)
+    assert eng._insider_poll_s() == 10.0                               # watch mode only records
+    eng.cfg.strategies.boost.insider_alarm = True
+    assert eng._insider_poll_s() == 2.0                                # the selling alarm stays fast
+    assert await eng.boost_once() == 1
+    st = eng.shadow.trades[-1]
+    assert st.features["buy_price_src"] == "pumpfun"                   # no on-chain read: the list's price
+    [p] = eng.portfolio.open_positions()
+    snap = MarketSnapshot(mint=p.mint, ts=NOW, price_usd=p.entry_price_usd, sources=["dexscreener"])
+    assert await eng._sell(p, 0.5, "test", False, NOW, p.entry_price_usd, snap)
+    assert st.features["sale_price_src"] == "dexscreener"
+    assert await eng._sell(p, 1.0, "test", False, NOW, p.entry_price_usd)
+    assert st.features["sale_price_src"] == "last known price"
+
+
 class FakeCurves:
     def __init__(self, complete):
         self.complete = complete
