@@ -1033,7 +1033,8 @@ class Engine:
             return 0
         now = self.clock.now()
         if now < self._boost_resume_at:
-            return 0
+            # backing off pump.fun: the watched coins still get their look and buy from on-chain curve prices
+            return await self._boost_pending_check([], now)
         try:
             coins = await self.boost_api.recently_traded(100)
         except Exception as exc:
@@ -1050,7 +1051,7 @@ class Engine:
                 self.store.event("error", msg, ts=now)
             else:
                 log.debug("boost scan failed: %s", exc)
-            return 0
+            return await self._boost_pending_check([], now)
         self._boost_fails = 0
         entries = await self._boost_pending_check(coins, now)
         triggers = self.boost_scanner.scan(coins, now)

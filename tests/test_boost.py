@@ -1672,6 +1672,41 @@ async def test_a_coin_that_finds_the_slots_full_is_bought_when_one_frees_up_whil
     assert sorted(recorded) == sorted([(k, m) for m in ("HELD", "WAIT", "NEVER") for k in ("alarm", "crowd")])
 
 
+async def test_watched_coins_get_their_look_from_the_chain_while_pump_fun_refuses_scans():
+    from memebot.data.pool_price import CurvePrice
+
+    class Chain:
+        async def curve_prices(self, mints):
+            return {m: CurvePrice(0.89 * PUMP_GRADUATION_MCAP_SOL / 1e9, 80.0, False) for m in mints}
+
+    class Refused:
+        async def recently_traded(self, limit=100):
+            raise httpx.HTTPStatusError("429", request=httpx.Request("GET", "https://x"), response=httpx.Response(429))
+
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = healthy_book(NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.pool_prices = Chain()
+    eng.boost_api = FakeScanApi([coin("A", frac=0.87, now=NOW)])
+    assert await eng.boost_once() == 0                               # first sight of A...
+    clock.advance(5)
+    eng.boost_api = FakeScanApi([coin("A", frac=0.87, now=NOW), coin("B", frac=0.87, now=NOW)])
+    assert await eng.boost_once() == 0                               # ...and of B
+    eng.boost_api = Refused()
+    clock.advance(11)
+    assert await eng.boost_once() == 1                               # the scan failed; A's look read the chain
+    eng._boost_resume_at = clock.now() + 120                         # and during the back-off after 5 failures
+    clock.advance(10)
+    assert await eng.boost_once() == 1                               # B's
+    assert sorted(p.mint for p in eng.portfolio.open_positions()) == ["A", "B"]
+
+
 def test_the_shadow_scores_the_second_look_on_candle_closes():
     from memebot.strategy.boost import GRAD_PRICE_SOL
 
