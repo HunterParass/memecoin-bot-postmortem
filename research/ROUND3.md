@@ -1,0 +1,202 @@
+# Research round 3: the replay correction, three days of October, scale, platform risk (Oct 6, 2026)
+
+Eleven research agents worked in parallel (and a fix agent in its own worktree). Every number below was re-run
+from the saved data by the main session before it went in. Scripts are in research/, data in data/ (gitignored).
+
+## Short version
+
+1. **Our October replay was too optimistic, and the fix changes the picture.** The shared replay
+   (`holdout_check.rule_coins` and its copies) measured "85%" against the last curve price before graduation
+   instead of the real graduation price, and never checked the price at the +15 s look. Coins that sat at 7% and
+   graduated in one giant buy were "bought" at 7%: both 18-20x "jackpots" of Oct 5-6 and Oct 6 were impossible
+   trades. Replaying the bot's full rule (research/longwin_study.py) takes the October trade from +31.8% to
+   +12.6-17.3% before costs (graduates only). rule_coins is fixed (it now matches the full replay).
+2. **On the corrected replay, October is about break-even and getting worse day by day:** +25.1% / +9.2% /
+   -0.1% a trade before costs on Oct 4-5 / Oct 5-6 / Oct 6 (medians +7.5 / +7.2 / -15.0%); after costs and
+   10% never-graduates about +8% / -7% / -15%. Oct 6 is 32 coins in the quiet hours, so this is a warning, not a
+   verdict. A fourth set is being downloaded. Nothing here changes the rule; the bot's own paper data decides.
+3. **The coins that never graduate decide everything.** The data has graduates only. At 5% never-graduating the
+   month is clearly positive, at 15% clearly negative; break-even is ~10-12% (our late-September paper week: 9.5%).
+4. **Real money stays off.** With ~90 trades a day, betting 6.7% a trade trips the kill switch within ~2 days in
+   every simulated month, and on the corrected data no size/kill-switch setting makes money in the median month.
+5. **The 24/7 bot makes many more trades than we planned for** (~90 a day with 2 slots, not ~24), and that load
+   exposed 8 bugs, all fixed (385 tests).
+6. **Nothing on the platform side is about to break the trade:** BOOST unchanged since July 21, funded from each
+   coin's own liquidity; one pump.fun change (negative virtual reserves, Sept 30) is fixed; our on-chain decoder
+   reads the Oct 2 program upgrade fine. The farm that feeds us coins makes ~+75 SOL a coin, so it isn't going away.
+
+## 1. The replay correction (research/longwin_study.py)
+
+617 climbed BOOST coins of the three sets, 1-second candles from 30 minutes before graduation (or creation) to
++310 s, replayed step by step (graduates only, before costs, pooled):
+
+| version | trades | mean | median | without best 2% |
+|---|---|---|---|---|
+| V0 the old replay | 417 | +31.8% | +12.9% | +16.6% |
+| V0n old replay at the nominal level | 343 | +20.3% | +11.6% | +13.1% |
+| V0Ln + the look check (= the fixed rule_coins) | 244 | +17.2% | +5.0% | +9.4% |
+| V4 the bot's full rule, 1-s sight | 272 | +12.6% | +5.3% | +4.5% |
+| V5 the bot's full rule, 5-s scans (closest to the bot) | 252 | +17.3% | +8.0% | +9.8% |
+
+- What it costs, step by step: the nominal level -11.4 points (CI -23.4 to -1.7), the look check -9.6 (-14.7 to
+  -4.5), the trigger filters and limits -1.2; the 90-second window itself makes no material difference (-3.3,
+  CI -7.2 to +0.5): 145 of the bot's 272 buys see 85% earlier (median 3.7 min) and do the same (+14.4 -> +14.8%).
+- The two fake jackpots: LAZARUS (8TdYWNy5) and DOT (1UdViPT8) sat at 0.069x and 0.073x of the graduation price
+  and graduated in one buy; the bot never sees them at 85%.
+- Every study since Oct 4 that used rule_coins or a copy is affected: holdout_check, crash_vs_pump (#247),
+  promotion (#250), day_compare, bankroll_sim, the cliff study's "our rule's coins" section and the "+39.9% a
+  trade" of the Oct 5 top list. Their "no signal" conclusions stand; their levels were too high. holdout_check,
+  day_compare and bankroll_sim are re-run below; the cliff timing, market map, sandwich and agent studies don't
+  use the rule's trades and are unaffected.
+- The bot itself was never affected: it uses the nominal level and the look. Its paper week (late Sept, real
+  prices) had a genuine 16.9x coin.
+
+## 2. Three days of October on the corrected replay (research/day_compare_study.py)
+
+| | Oct 4-5 | Oct 5-6 | Oct 6 (01:32-14:01) |
+|---|---|---|---|
+| graduations an hour / share with the buyback | 44.0 / 84% | 52.1 / 82% | 43.0 / 78% |
+| climbed BOOST coins an hour | 15.3 | 15.0 | 9.3 |
+| rule coins an hour (share of climbed) | 6.3 (41%) | 6.7 (45%) | 2.6 (28%) |
+| mean trade [90% CI] | +25.1% [+12.4, +38.9] | +9.2% [-2.3, +20.9] | -0.1% [-17.9, +20.0] |
+| median / without best 2% | +7.5% / +16.6% | +7.2% / +3.3% | -15.0% / -6.3% |
+| 2x+ / 3x+ / 10x+ | 13.5 / 5.0 / 0% | 5.6 / 1.4 / 0% | 9.4 / 0 / 0% |
+| after costs (6.1%, 90% graduate) | +7.7%, break-even at 83% graduating | -6.6%, at 97% | -15.0%, none |
+
+- Oct 6 minus Oct 4-5: mean -25.2 points (CI -48.2 to -1.5), median -22.5 (-38.7 to -2.1). Nine intervals were
+  tested and Oct 6 is 32 coins, mostly in 00-14 UTC, the weakest hours pooled (00-06 UTC: n=55, median -15.6%;
+  12-18 UTC: n=69, mean +34.8%); Oct 6 is still worse than Oct 5 in all three same-hour comparisons (8-14 coins
+  each).
+- The buyback itself is unchanged: the price holds ~0.9-1.0x of graduation to 300 s; the cliff comes at a median
+  357 / 422 / 395 s, before 300 s on 1-4% of coins.
+- Fewer coins on Oct 6: fewer climbed BOOST coins (one-buy launches and Mayhem took a bigger share), and fewer of
+  them pass the look (more back under 85% at the look, more graduating before the fill).
+- #249 (let winners run): +8.7 / -2.4 / -2.2 points. Dead.
+- #247 (buy under 90% of the graduation price): on medians, under 90% wins on all three days (+13.1 vs +5.7,
+  +12.7 vs +3.9, -0.4 vs -16.7%); pooled rank correlation -0.17 (n=244). Among graduates this is mostly arithmetic
+  (the sale is tied to the graduation price, so a cheaper buy gains more). Whether it survives the never-graduates
+  is what the report's entry-level line (with each bucket's graduation share) will show on our own trades.
+
+## 3. Trades a day, the slots, and the bankroll
+
+- **Trades a day.** The rule finds ~60-170 coins a day in October; with 2 BOOST slots and never-graduates holding
+  a slot until the 120-minute time stop, the bot takes ~88 a day (53-103 on the real timelines; 3 slots ~113).
+  Our part-time laptop week made ~24 a day. Blocked coins are random (no selection effect). A coin turned away
+  by full slots used to be dropped for good; it now waits for a slot while it still passes the look (fixed).
+- **Edge per trade** (corrected, 10% never-graduates at -88%): +0.4% at the book's 6.1% costs, +2.0% at the
+  realistic 4.6%; without the 3 best coins -3.8% / -2.3%. By day +7.1 / -6.3 / -14.3%.
+- **30 days from 0.8 SOL at today's sizing (6.7% a trade), book costs:** traded through, median 0.43 SOL (70% of
+  months below the start); with the kill switch and daily limit obeyed, 0.70 SOL. The kill switch trips in every
+  month around day 2. Smaller sizes do worse (the fixed ~0.00022 SOL fee a round trip is 2.8% of a 0.008 SOL
+  trade). No size and kill-switch setting has a median month above the start.
+- **The never-graduate share decides it:** median month 4.8 SOL at 5%, 0.15 SOL at 15%; break-even ~10-12%.
+- **How fast paper can tell:** a trade's spread is ~81%; at ~88 trades a day a +10% edge shows in ~3 days (95%
+  sure in ~1 week), a +5% edge in ~2 weeks (~3 weeks).
+- **Capacity:** price impact ~0.1% at 0.05 SOL, ~2% a round trip at 1 SOL; moot until there is an edge.
+- **Loss streaks:** after a loss the next trade wins as often as after a win (56% vs 57%, 50% vs 49%); the
+  60-minute pause after 4 losses only costs trades.
+- Before (wrong) numbers from this round, for the record: "+12.8% a trade, a median month of 16 SOL" came from the
+  old replay and its two fake jackpots.
+
+## 4. Who else does our trade, and who profits (research/wallet_roles_study.py)
+
+Every trade from 120 s before graduation to 450 s after, on 42 of the corrected rule's 74 Oct 5-6 coins:
+
+- **Copycats are few, small and lose:** ~2 a coin, 1.2 SOL a coin (2.4% of the last-90 s buying); 121 wallets,
+  5 repeat. With real fills they lost -38.5% of their SOL, mostly by selling early (median 274 s). Those who sold
+  at 280-320 s: -5.8% (median -0.4%) vs our candle +0.7% (median +2.9%): real fills roughly match the candles.
+  Every 25 s bucket from 200 to 300 s did worse than 300 s; sellers after 300 s were crushed (-57% to -85%).
+- **No wallet worth following** (walk-forward: picked copycats made 3 trades on the second half).
+- **Crowding at 300 s is real but tiny:** 1.56 sales a coin-second at 295-305 s vs 1.41 before, price -0.5%
+  (noise); mostly "buy at graduation, sell at 300 s" timers. Copycat SOL doesn't predict our result.
+- **The farm:** the wallets holding 120 s before graduation make ~+75 SOL a coin (42 of 42 in profit); the buyers
+  after graduation are the counterparty (-71 SOL a coin, 0 of 42). The agent's 17.6 SOL is the curve buyers' own
+  liquidity recycled: zero-sum before fees. The big dumpers use fresh wallets per coin and sell a median 2 s after
+  the agent's last buy. A farm this profitable keeps supplying BOOST coins.
+- The agent's 1,195 buys were never sandwiched; its last buy came at 290-355 s (once before our sale).
+
+## 5. Platform risk (web, sources in the agent notes below)
+
+- **BOOST:** live since Jul 21, 2026, the default for every SOL migration; ~17.6 SOL per coin (~$2,516 for USDC
+  pairs) as a ~5-minute TWAP, tokens burned; funded by holding back ~20% of each coin's own migration liquidity
+  (Bitget CN, Jul 22; The Block, Jul 29), so it doesn't depend on pump.fun's revenue. No announced change, end
+  date or anti-farming rule since August (pump-public-docs, latest Sep 29). Live on Oct 6: 166 of 166 BOOST pools
+  carried 17.58-17.585 SOL.
+- **Negative virtual reserves since Sep 30** (pump-public-docs NEGATIVE_VIRTUAL_QUOTE_RESERVES.md): our pool price
+  clamped them to 0, which would price such a pool too high. Fixed (4eff075); on Oct 6 only dust (4 of 34 no-BOOST
+  pools, > -0.0003 SOL).
+- **Program upgrade ~Oct 2** (pump, pump_amm, pump_fees, a V3 router): checked live on 36 new curves: every
+  standard SOL non-Mayhem curve decodes (141- and 151-byte layouts, product exactly 1.000); the 13 rejects are all
+  Mayhem or non-SOL quote coins, which the bot skips anyway.
+- **Crowding:** the play is public ("The 17.6 SOL Ghost", KuCoin and Bitget explainers in July), but no tool sells
+  it. **Lawsuit:** RICO claims against Baton Corp continue (Aug 31); no injunction. **Volume:** pump.fun fees
+  $46M in Sept, 64% of launchpad revenue. **Solana:** slots 250 ms since Sep 18 (blockhashes last ~37 s; our
+  confirm logic uses block heights), Alpenglow not on mainnet.
+- **Top risks (agent's estimates):** farmers dumping earlier (~40% in 3 months; watch the cliff share before
+  300 s, now 1-4%), pump.fun changing or ending BOOST (~10% in a month, 25-30% in 3; the pool watchdog sees it), a
+  breaking upgrade (~50% in 3 months; the simulate-before-send check and the price-source fields now recorded
+  show it).
+
+## 6. Supply of buyable coins (web)
+
+Dune (adam_tehc/pumpfun): graduations a day 552 before BOOST, ~1,043-1,321 since (Oct 1-5: 1,321 from 50,200
+launches, 2.6%); launches jumped to ~50k a day from ~Sep 30 without graduations following. Oct 4-5 were busy days
+for pump.fun (fees $2.40M and $2.59M). No public data splits graduations by mode or speed; no public evidence that
+farmers moved to one-buy graduations. The Oct 6 dip is partly the hours sampled; two weeks of per-day numbers are
+needed to call a trend.
+
+## 7. Niche strategies and spotting group pumps (web)
+
+- Nothing new for us to trade: the "17.6 SOL Ghost" completion arb needs 19-85 SOL and speed (real +4-6% on
+  68-73 SOL); "second wave" rebound buyers won 86.5% of trades and still lost (exit slippage 30-80%); fee-claim and
+  CTO plays are unmeasured.
+- Group-pump flags: GMGN's bundler % is supply bought in the creation block (its own check: the flag fired on 2 of
+  10 rugs); Bubblemaps links transfers among the top 250 holders. MELT/MemeTrans (41,470 graduates, Dec 2024-Mar
+  2025) is the best measured: merging linked wallets raised top-10 concentration 24 points on coins that crashed
+  vs 6 on the rest; the model cut losses from 60.7% to 26.6% (AUPRC 0.57). Meme Coin Factories: coins with 500+
+  same-transaction buy+sell trades graduated 10.8% of the time vs 1.1%. All pre-BOOST; nothing public separates
+  "dumps after the buyback" from "dumps at graduation" — only our own tapes can.
+- **On our own coins (research/group_pump_study.py; full curve tapes from creation for 119 coins, 71 bought by the
+  corrected rule, funding traced on 21):** every climbed BOOST coin is group-run. The creator buys ~1 SOL at
+  launch (100%), has sold some by our buy on 66% and is the top holder on only 10%; 2+ other wallets buy in the
+  creation slot or the 2 after it on 94% (median 9 wallets, 41% of the curve, down to 5% by our buy); on 6 of 21
+  traced coins 3-11 holders were funded in the same minute, 4-40 minutes before creation (bundler tooling). Of
+  12 markers fixed at Oct 4-5's medians, 4 pointed the same way on both later days for the mean and 4 for the
+  median; shuffling the outcomes gives that many 11% of the time: chance. The groups sell when we do: the launch
+  crowd sells 65% of its bag 0-300 s after graduation and 12% in the 30 s after the buyback ends; the farmers
+  69% and 19%. Nothing to build.
+
+## 8. The 24/7 audit and fixes (merged, 385 tests)
+
+At ~90 trades a day a read-only audit found, and a fix agent fixed (each reviewed before merging):
+1. a coin whose look found the slots full was dropped for good; it now waits while it still passes the look;
+2. RPC load ~4-5k calls an hour (over Helius's free ~1M a month): the insider watch now polls every 10 s
+   (`strategies.boost.insider_watch_poll_s`), and every BOOST fill and sale records its price feed;
+3. a failed or slow small-buy check bought without a trace; now recorded and counted in the scorecard;
+4. the shadow resolver stopped settling closed trades once 20+ were open; 5 lookups a pass are now kept for them,
+   and slow open trades are looked up every 10 minutes;
+5. watched coins got no look while pump.fun refused scans; they now get it from on-chain prices;
+6. the weekly research email never arrived (a SQLite thread error); fixed;
+7. the report hid the BOOST decision lines without a graduation baseline; fixed;
+8. the nightly backup froze the bot for seconds on a big journal; it now copies in steps from a worker thread.
+Not changed (your call): slot counts, trade size, kill switch, the 120-minute hold of never-graduates.
+
+## 9. Before real money, in Canada (web; general information, not tax advice)
+
+- The CRA judges business income vs capital gains from the facts (frequency, holding time, knowledge, time spent);
+  a bot making dozens of 7-minute trades a day looks like business income (100% taxable, T2125). Every swap is a
+  disposition, valued in CAD at the time; records kept 6 years. No minimum: small profits are still reportable.
+  The capital-gains inclusion rate stays at 50%; Canada's crypto reporting rules (CARF) start Jan 1, 2027.
+- Registered platforms that let you withdraw SOL: Kraken, Coinbase, Wealthsimple, Newton, Bitbuy, NDAX (not
+  Shakepay). Age of majority applies (18 or 19 by province).
+- A bot-only wallet with only the bankroll; never share the key; known 2025-26 scams target Solana bot users (fake
+  pump.fun bot repos, 25 malicious `pumpfun-sdk` npm look-alikes stealing id.json/.env, fake Telegram bots).
+- The journal lacks what a tax export needs: CAD values (no SOL/USD or USD/CAD stored), block times, fees split
+  from refundable rent, the wallet address. A `memebot tax-export` is listed as an idea.
+
+## Still open
+
+- The October share of buys that never graduate (agent running).
+- Group pumps on our own coins (agent running).
+- A fourth set (Oct 6 14:00 onward, downloading).
+- The bot's own October paper data, from the home PC (`memebot share`).

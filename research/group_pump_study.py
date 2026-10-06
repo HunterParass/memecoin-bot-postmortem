@@ -2,10 +2,13 @@
 
 Earlier tape studies looked at the stretch from 75% to 85% (#198, #203), at farmer reputations (#180), at insider
 selling after the buy (#179) and, in September, at trap signals on another strategy (trap_signals_study.py). This
-one downloads each coin's WHOLE curve tape, from its creation to our fill, for the October BOOST rule's coins
-(research/holdout_check.py rule_coins(): seen at 85%+ of the graduation price in the last 90 s, looked at again
-15 s later, filled 7 s after that; graduates only), and asks who pushed it there. Markers, all known at the
-decision (the look, 15 s after first sight of 85%; trades up to that second), shares of curve tokens are of the
+one downloads each coin's WHOLE curve tape, from its creation to our fill, and asks who pushed it there. Tapes were
+fetched for the old replay's coins (research/holdout_check.py rule_coins(): all of Oct 6 and Oct 5-6, a time-ordered
+100 of Oct 4-5, interleaved; the download stopped at 119 of 291, the earlier part of each day). The analysis uses
+the bot's corrected rule instead (research/longwin_study.py run(), V4: 85% of the NOMINAL graduation price, the
++15 s look must be at 85-97% else again every 60 s, the trigger's filters; fill 7 s after the look; graduates
+only): coins it doesn't buy drop out, and tapes that ended before its decision were extended (--extend). Markers,
+all known at the decision (the look that buys; trades up to that second), shares of curve tokens are of the
 793.1M tokens a pump.fun curve sells:
 
   creator_buy_sol    SOL the creator spent in the creation slot. The creator is the first buyer on the tape (the
@@ -16,9 +19,9 @@ decision (the look, 15 s after first sight of 85%; trades up to that second), sh
   launch_hold_pct    what the creator and those launch wallets still hold at the decision (%)
   sameslot_pct       share of the post-launch buy SOL (after the launch window, up to the decision) bought in slots
                      where 3+ different wallets bought (coordinated or busy)
-  samesize_pct       share of that buy SOL in "repeated sizes": a buy of 0.05+ SOL whose amount (to 0.000001 SOL, and not
-                     a size seen on 5%+ of all coins, i.e. not a front-end preset) or token amount (to 1 token) was
-                     used by 3+ different wallets
+  samesize_pct       share of that buy SOL in "repeated sizes": a buy of 0.05+ SOL whose amount (to 0.000001 SOL,
+                     and not a size seen on 5%+ of all coins, i.e. not a front-end preset) or token amount (to 1
+                     token) was used by 3+ different wallets
   top1_pct           largest net holder at the decision (% of curve tokens); top10_pct the ten largest
   buyers             distinct wallets that bought up to the decision
   early_push_pct     share of the buy SOL after the first 30 s that came from wallets that had bought in the first
@@ -37,17 +40,32 @@ getSignaturesForAddress (paging back from the wallet's first buy on the coin, or
 getTransaction (up to 4 transactions a wallet; a busier wallet stays "busy", unknown). A funder that sent 1,000+
 transactions in the 2 hours before the funding is a hub (an exchange or a hot wallet) and links nothing. Wallets
 are linked if they share a funder, one funded another, or were funded within 60 s of each other (bundler tools
-fund each wallet through its own fresh hop wallet: different funders, same minute); cluster_pct is the linked top holders' tokens (% of curve
-tokens), cluster_n how many; launch_linked counts launch buyers linked to the creator (the creator's own bundle).
-The same pass checks that the first trade's transaction created the coin and was paid for by the first buyer.
+fund each wallet through its own fresh hop wallet: different funders, same minute); cluster_pct is the linked
+top holders' tokens (% of curve tokens), cluster_n how many; launch_linked counts launch buyers linked to the
+creator (the creator's own bundle). The same pass checks that the first trade's transaction created the coin and
+was paid for by the first buyer.
 
-Outcomes (1 s candles, data/cliff*): the 300 s trade (sale / our fill), dump at graduation (price at g+60 under
-0.7x the graduation price), jackpot (3x+ our fill at 300 s). Cuts are fixed on Oct 4-5 (data/cliff, a time-ordered
-sample) and tested on Oct 5-6 (data/cliff_oct6) and Oct 6 (data/cliff_oct7): a marker counts only if it points
-the same way on both later sets. The crowd's selling after the buy comes from data/wallets/ (another study's tapes
-of Oct 5-6 rule coins, -120 s to +450 s around graduation), read only.
+Outcomes (data/longwin's 1 s candles): the 300 s trade (sale / our fill, before costs), dump at graduation (price
+at g+60 under 0.7x the nominal graduation price), jackpot (3x+ our fill at 300 s). Cuts are fixed on Oct 4-5
+(data/cliff's coins) as its median and tested on Oct 5-6 (data/cliff_oct6) and Oct 6 (data/cliff_oct7): a marker
+counts only if it points the same way on both later sets; the tally is set against 500 within-set shuffles of the
+outcomes. The crowd's selling after the buy comes from data/wallets/ (another study's tapes of Oct 5-6 rule coins,
+-120 s to +450 s around graduation, read only), timed against the buyback agent's last buy (the cliff follows it).
+
+Result (Oct 6; 71 corrected-rule graduates measured, 26 / 25 / 20; funders on 21): no marker separates the trades
+reliably. Splitting 12 markers at Oct 4-5's medians, 4 point the same way on both later sets for the mean and 4
+for the median, against ~2 with shuffled outcomes (as many or more 11% of the time). Repeated identical buy sizes
+and the launch crowd still pushing went with worse trades in all three sets, but that is about what luck gives
+with 12 markers; #172's leads (top wallet 8%+, first-30 s wallets 52%+) were mixed. Group control is the norm, not
+a type: 94% of coins have 2+ other wallets buying with the creator's launch (9 a coin, 41% of the curve's tokens),
+the creator has sold some on 66% and holds ~0 at our buy, the top 10 hold ~31%; 6 of 21 traced coins have 3-11 top
+holders funded within the same minute 4-40 min before creation (distinct hop funders), but most top holders are
+busy bot wallets whose funding isn't reachable on the public RPC. The groups sell into the buyback, like us: the
+launch crowd sold 65% of its bag 0-300 s after graduation, 10% before, 12% after the buyback's end; the cliff's
+sellers are mostly small holders and wallets that bought after our buy. Nothing to build.
 
   python research/group_pump_study.py --download --out data/grouppump --rate 0.3        # tapes (resumes)
+  python research/group_pump_study.py --extend --out data/grouppump --rate 0.3          # to the corrected fills
   python research/group_pump_study.py --funding --out data/grouppump --per-set 20       # funders (public RPC)
   python research/group_pump_study.py --out data/grouppump                              # the tables
 """
@@ -77,6 +95,7 @@ CURVE_TOKENS = 793_100_000.0
 LAUNCH_SLOTS = 2
 EARLY_S = 30.0
 CLIMB_TRADES = 300              # the bot's climb read: up to 3 pages of trades before its first sight
+MIN_TRAIN = 12                  # training coins a marker needs for a cut
 LATE_S = 90.0                   # a "late buyer" first bought within this many seconds before our decision
 DUMP_AT, DUMP_X = 60.0, 0.7
 JACKPOT_X = 3.0
@@ -271,11 +290,12 @@ def presets(tapes: dict[str, dict], share: float = 0.05) -> set[float]:
 
 
 def net_at(trades: list, t_s: float) -> dict[str, float]:
+    """Each wallet's net curve tokens up to t_s; dust under one token (rounding left by a full sale) is zero."""
     net: dict[str, float] = defaultdict(float)
     for t in trades:
         if t[TS] <= t_s:
             net[t[WAL]] += t[TOK] if t[BUY] else -t[TOK]
-    return net
+    return defaultdict(float, {w: (v if abs(v) >= 1.0 else 0.0) for w, v in net.items()})
 
 
 def markers(d: dict, preset: set[float]) -> dict | None:
@@ -618,7 +638,7 @@ def test_markers(by_set: dict[str, list[dict]], names: list[str]) -> None:
     tally = defaultdict(int)
     for name in names:
         train = [r for r in by_set[TRAIN] if r.get(name) is not None]
-        if len(train) < 20:
+        if len(train) < MIN_TRAIN:
             print(f"\n   {name}: too few training coins ({len(train)})")
             continue
         cut, op = cut_of([r[name] for r in train])
@@ -660,7 +680,7 @@ def shuffled_tally(by_set: dict[str, list[dict]], names: list[str], n: int = 500
     masks = {}
     for name in names:
         train = [r for r in by_set[TRAIN] if r.get(name) is not None]
-        if len(train) < 20:
+        if len(train) < MIN_TRAIN:
             continue
         cut, op = cut_of([r[name] for r in train])
         masks[name] = {s: [(r[name] > cut if op == ">" else r[name] >= cut) if r.get(name) is not None else None
@@ -864,16 +884,20 @@ def analyse(out: Path, wallets_dir: Path) -> None:
                 net = net_at([t for t in d["trades"] if t[TS] <= c["dec_t"]], c["dec_t"])
                 r.update(clusters(fund[mint], hubs, net))
             rows.append(r)
-        skip = [r for r in rows if r.get("climb_avg_buy") is not None and r["climb_avg_buy"] < 0.3]
+        for r in rows:
+            r["small"] = r.get("climb_avg_buy") is not None and r["climb_avg_buy"] < 0.3
         print(f"   {name}: {len(rows)} coins measured at the corrected decision; left out: "
-              + ", ".join(f"{k} {v}" for k, v in why.items()) + f"; {len(skip)} small-buy climbs (the bot skips them)")
-        rows = [r for r in rows if r not in skip]
+              + ", ".join(f"{k} {v}" for k, v in why.items()))
         by_set[name] = rows
         all_rows += rows
-    print("\n== outcomes of the coins kept (graduates; the 300 s trade before costs)")
+    print("\n== outcomes (graduates the corrected rule buys; the 300 s trade before costs; dump: under 0.7x the "
+          "nominal graduation price at g+60)")
     for name, rows in by_set.items():
         if rows:
-            print(f"   {name:7s}: {fmt(outcome(rows))}")
+            sm, rest = [r for r in rows if r["small"]], [r for r in rows if not r["small"]]
+            print(f"   {name:7s}: {fmt(outcome(rows))}   | the bot's small-buy skip (#203, as the bot reads the climb) "
+                  f"would drop {len(sm)}: " + (fmt(outcome(sm)) if sm else "-") + " | kept " + (fmt(outcome(rest)) if rest else "-"))
+    print("   markers below are tested on all of them (the skip is not part of the corrected rule's replay)")
     describe([r for r in all_rows if tapes[r["mint"]]["complete"]])
     test_markers(by_set, [m for m in MARKERS if m != "cluster_pct"])
     print("\n== Ideas #172's leads at their own September cuts (no tuning: every set is out of sample)")
@@ -907,7 +931,7 @@ def funding_report(by_set: dict[str, list[dict]], fund: dict[str, dict], hubs: d
           + f"; {sum(hubs.values())} of {len(hubs)} distinct funders are hubs (exchanges / hot wallets)")
     if ages:
         ages.sort()
-        print(f"   holders with their whole history seen: {len(ages)}; first transaction a median "
+        print(f"   traced wallets (not the creator) with their whole history seen: {len(ages)}; first transaction a median "
               f"{st.median(ages):.1f} h before the coin's creation; under 24 h old: "
               f"{sum(a < 24 for a in ages) / len(ages):.0%}")
     for name, rs in by_set.items():
