@@ -2,10 +2,11 @@
 
 Our October numbers (research/holdout_check.py, research/day_compare_study.py) come from 1-second candles of coins
 that GRADUATED. The coins the rule buys that never graduate are missing from them, and they decide the result: on
-Jul-Sep history they lost ~88% each, our late-September paper week had 90.5% of buys graduate, and the October sets
-break even at 73-84%. pump.fun's lists can't find yesterday's non-graduates (checked Oct 6: /coins sorts are
+Jul-Sep history they lost ~88% each, our late-September paper week had 90.5% of buys graduate, and on the bot's
+real rule the October sets' graduates make +12.6% to +17.3% a trade (research/longwin_study.py), so after costs
+the rule breaks even only if ~88-92% of its buys graduate. pump.fun's lists can't find yesterday's non-graduates (checked Oct 6: /coins sorts are
 created_timestamp, market_cap, ath_market_cap, reply_count, last_reply, last_trade_timestamp; the newest-created
-list stops at offset ~1,000, about 30 minutes of launches, and the market-cap / ATH sorts are all-time, topped by
+list stops at offset ~1,000 (70 coins a page), about 30 minutes of launches, and the market-cap / ATH sorts are all-time, topped by
 months-old coins on other curves). So this watches forward instead, and replays the rule on what it saw:
 
   watch    the bot's scan (memebot.strategy.boost.BoostScanner's call): pump.fun's most recently traded curve
@@ -13,24 +14,31 @@ months-old coins on other curves). So this watches forward instead, and replays 
            every later sighting at 60%+. PumpPortal's migration feed lists every graduation meanwhile (to check how
            many of the rule's graduates the scan missed)
   resolve  per coin: its graduation (PumpSwap pool), its 1-second candles from up to 30 min before it was first
-           seen to 900 s after graduation (or ~2.6 h after first sight if it hasn't graduated), and for the coins
-           the rule buys, the curve trades of its climb (the bot's small-buy check). Run it again later: coins
-           not yet graduated, or without their full follow-up, are fetched again
-  analyse  the rule on the candles, at the theoretical graduation price (410.9 SOL market cap): first second at
-           85%+ (it must fall inside the watch), a look 15 s later, bought if at 85-97%, else a look every 60 s
-           for up to 120 min, filled 7 s after the look (before graduation). Mayhem coins, other quotes and coins
-           older than 12 h are left out; climbs averaging under 0.3 SOL a buy are skipped (when their climb was
-           read). Graduates sell at 300 s after graduation; non-graduates are marked 30 min after the buy (or at
-           the end of the data). Then: the graduation share of the buys with a Wilson 95% CI, the non-graduates'
-           average, the graduates' trade (and October's narrower replay, research/holdout_check.rule_coins, on the
-           same coins), the scan's coverage of the window's graduates, and the October sets' rough after-costs
-           result (research/day_compare_study.py D) with the measured share and loss instead of 90% / -88%
+           seen to 900 s after graduation (or ~4 h after first sight if it hasn't graduated), and for the coins
+           the rule buys, the curve trades of its climb (the bot's small-buy check). Graduations the rule can't
+           buy (Mayhem, one-buy launches) get no candles. Run it again later: coins not yet graduated, or without
+           their full follow-up, are fetched again
+  analyse  the bot's full rule on the candles (memebot/engine.py _boost_pending_check, as research/longwin_study.run
+           V4), at the NOMINAL graduation price (410.9 SOL market cap) for graduates and non-graduates alike: the
+           trigger is the first second at 60%+ (skipped if then past 97%, older than 12 h or 15%+ below its high);
+           the first second at 85%+ (it must fall inside the watch) starts the look 15 s later, which buys only at
+           85-97%, else it looks again every 60 s until graduation or 120 min after the trigger; the fill is 7 s
+           after the look, on the curve. Mayhem coins, other quotes and one-buy launches are left out; climbs
+           averaging under 0.3 SOL a buy are skipped (when their climb was read). A graduate sells 300 s after
+           graduation; a buy still on the curve is sold by the time stop 120 min after the buy (also shown: its price
+           30 min after the buy). Then: the graduation share of the buys with a Wilson 95% CI, the non-graduates'
+           result, the graduates' trade, the scan's coverage of the watch's graduates, the bot's own scan-by-scan
+           decisions as a check, and the rough after-costs result: share x graduates' mean + (1 - share) x loss -
+           round trip, with the graduates' mean of the bot's rule on the October sets (research/longwin_study.py:
+           +12.6% on 1-s sight, +17.3% on 5-s scans) and with this watch's own
 
 All pump.fun requests share one rate limit (default 0.4/s; Retry-After honoured): other jobs use the same address.
 
+RESULTS_PLACEHOLDER
+
   python research/nongrad_study.py watch --minutes 120 --out data/nongrad
-  python research/nongrad_study.py resolve --out data/nongrad
-  python research/nongrad_study.py analyse --out data/nongrad --sets data/cliff data/cliff_oct6 data/cliff_oct7
+  python research/nongrad_study.py resolve --out data/nongrad          # again later for coins not yet final
+  python research/nongrad_study.py analyse --out data/nongrad data/nongrad/watch2
 """
 
 from __future__ import annotations
@@ -329,8 +337,11 @@ def replay(d: dict, start: float, end: float) -> dict:
     if g:
         out["grad_after_buy_s"] = g - fill_t
     if d["t1"] < exit_t:
-        out["pending"] = True
-        return out
+        if out["grad"] or d["t1"] < fill_t + MARK_S:
+            out["pending"] = True
+            return out
+        # still on the curve 30+ min after the buy, but the data stops before the time stop: valued at its end
+        out["short"], exit_t = True, d["t1"]
     out["ret"] = at(exit_t) / fill - 1
     if not out["grad"]:
         mark = fill_t + MARK_S
@@ -460,7 +471,8 @@ def analyse(outs: list[Path]) -> None:
     for r in sorted((r for r in scan_buys if not r.get("pending") and not r["grad"]), key=lambda r: r["fill_ts"]):
         print(f"      no graduation: {(r['symbol'] or r['mint'][:6])[:12]:<12} bought {hm(r['fill_ts'])} at "
               f"{r['level']:.0%} (look #{r['looks']}): {r['ret30']:+.0%} at 30 min, {r['ret']:+.0%} at the time stop, "
-              f"lowest {r['low']:+.0%}" + (f"; graduated {r['grad_after_buy_s'] / 60:.0f} min after the buy" if r["g"] else
+              f"lowest {r['low']:+.0%}" + (" (data ends before the time stop: valued at its end)" if r.get("short") else "")
+              + (f"; graduated {r['grad_after_buy_s'] / 60:.0f} min after the buy" if r["g"] else
                                            f"; not graduated {r['follow_s'] / 3600:.1f} h after the buy")
               + (", small-buy climb" if r["small_climb"] else "")
               + (f", climb avg buy {r['climb_avg_buy']:.2f} SOL" if r["climb_avg_buy"] is not None else ""))
