@@ -1,15 +1,17 @@
 """Three days of graduations side by side: is the BOOST edge stable or drifting? (Oct 6, Ideas #250)
 
-Our rule's coins made about +40% a trade before costs on Oct 4-5 (graduates only), and both leads found that day
-(#247 entry level, #249 let winners run) failed on Oct 5-6. pump.fun's list only reaches back about a day, so each
+Our rule's coins made +33% a trade before costs on Oct 4-5 (graduates only; research/holdout_check.py: 1.33x), and
+both leads found that day (#247 entry level, #249 let winners run) failed on Oct 5-6. pump.fun's list only reaches back about a day, so each
 new download is a fresh, untouched set. This puts the three sets of 1-second candles (research/boost_cliff_study.py)
 next to each other, nothing tuned, for every set and every ~6-hour block of it (UTC clock blocks 00/06/12/18 h;
 a piece shorter than 2 h is merged into its neighbour, so the same hours of the day line up across sets):
 
-  A. the flow: graduations per hour, the share with the buyback, our rule's coins per hour (and as a share of the
-     climbed BOOST coins), the cliff (first second under 0.3x the graduation price after holding 0.6x+: its median
-     and the share of the climbed BOOST coins it hit before 300 s), and the BOOST's footprint (median price at
-     +60 / +150 / +300 s over the graduation price, climbed BOOST coins)
+  A. the flow: graduations per hour, the share with the buyback, the share of one-buy launches (graduated within
+     60 s of creation: no climb to buy), climbed BOOST coins per hour, our rule's coins per hour (and as a share of
+     the climbed BOOST coins), the cliff (first second under 0.3x the graduation price after holding 0.6x+; only
+     13-16% of climbed BOOST coins have one: how many, their median second, and the share of all climbed BOOST
+     coins it hit before 300 s), and the BOOST's footprint (median price at +60 / +150 / +300 s over the
+     graduation price, climbed BOOST coins)
   B. our rule's trade at 300 s (85%+ seen, a second look 15 s later, filled 7 s after that; the same trade as
      research/holdout_check.rule_coins, checked below): mean with a bootstrap 90% CI, median, mean without the
      best 2%, the shares at 2x+ / 3x+ / 10x+, the median fill over the graduation price, and how many of these
@@ -26,6 +28,11 @@ Sets after the first keep only coins that graduated after the previous set's las
 re-include stragglers); a mint is counted once. Gross prices, graduates only; the candles carry no volume, so the
 bot's small-buy skip (climbs averaging under 0.3 SOL a buy) is not applied and the rule's coins per hour are an
 upper bound. Data: data/cliff (Oct 4-5), data/cliff_oct6 (Oct 5-6), data/cliff_oct7 (Oct 6).
+
+Result (Oct 6, 417 rule coins over 45 h): the mean trade held (+33% / +24% / +41%, 90% CIs overlapping widely) but
+Oct 5-6's and Oct 6's means each lean on one ~20x coin; the median slid +18% / +5% / -1% (each change's CI touches 0).
+The buyback's footprint and the cliff's timing did not move. The clearest change is the flow: climbed BOOST coins
+fell from 15/h to 9/h on Oct 6 (more one-buy launches and Mayhem coins), so our rule's coins fell from ~10/h to 6/h.
 
   python research/day_compare_study.py --sets data/cliff data/cliff_oct6 data/cliff_oct7
 """
@@ -147,8 +154,9 @@ def flow_line(label: str, rows: list[dict], hours: float) -> str:
     cl = [r["cliff"] for r in cb if r["cliff"] is not None]
     fp = " / ".join(f"{st.median(r['m'][s] for r in cb):.2f}" for s in (60, 150, 300)) if cb else "-"
     return (f"   {label:<24}{hours:5.1f} h  {len(rows) / hours:5.1f}/h  BOOST {sum(r['boost'] for r in rows) / len(rows):4.0%}"
-            f"  rule {len(rule) / hours:4.1f}/h ({len(rule) / max(1, len(cb)):3.0%} of {len(cb)} climbed BOOST)"
-            f"  cliff median {st.median(cl) if cl else float('nan'):4.0f} s, before 300 s "
+            f"  one-buy {sum(not r['climbed'] for r in rows) / len(rows):4.0%}  climbed BOOST {len(cb) / hours:4.1f}/h"
+            f"  rule {len(rule) / hours:4.1f}/h ({len(rule) / max(1, len(cb)):3.0%})"
+            f"  cliff {len(cl):3d}: median {st.median(cl) if cl else float('nan'):4.0f} s, before 300 s "
             f"{sum(c < SALE_S for c in cl) / max(1, len(cb)):4.0%}  footprint {fp}")
 
 
@@ -184,8 +192,9 @@ def main() -> None:
         if ref != mine:
             print(f"   !! {s['name']}: {len(mine)} rule coins here vs {len(ref)} in holdout_check.rule_coins")
 
-    print("\n== A. flow, cliff and footprint per ~6 h UTC block (footprint: median price at +60 / +150 / +300 s over the "
-          "graduation price, climbed BOOST coins; cliff share over all climbed BOOST coins)")
+    print("\n== A. flow, cliff and footprint per ~6 h UTC block: graduations, BOOST share, one-buy launches, climbed "
+          "BOOST coins, our rule's coins (share of climbed BOOST), clean cliffs (count, median, share of climbed BOOST "
+          "before 300 s), footprint (median price at +60 / +150 / +300 s over the graduation price, climbed BOOST)")
     for s in sets:
         print(f"  {s['name']}")
         for a, b in blocks(s["start"], s["end"]):
