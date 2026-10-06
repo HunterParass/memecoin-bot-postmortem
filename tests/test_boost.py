@@ -1843,6 +1843,32 @@ async def test_the_weekly_research_summary_comes_every_7_days():
     assert not await eng._maybe_weekly(now + 8 * 86400)
 
 
+async def test_the_weekly_research_summary_reads_a_real_journal_from_its_worker_thread(tmp_path):
+    cfg = old_levels(Config())
+    cfg.strategies.migration.enabled = False
+    clock = SimClock(start=NOW)
+    store = Store(str(tmp_path / "j.db"))
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 store, clock=clock)
+    eng.shadow = ShadowBook(cfg.strategies.boost, store, costs=CostModel(cfg.execution))
+    for i in range(3):
+        st = eng.shadow.record(trig(f"W{i}", ts=NOW + 6 * 86400), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = NOW + 6 * 86400 + 600, 10.0 * i, "test"
+        eng.shadow.set_decision(st, "bought")
+    sent = []
+
+    class N:
+        async def send(self, kind, text):
+            sent.append((kind, text))
+
+    eng.notifier = N()
+    assert not await eng._maybe_weekly(NOW)                           # starts the clock
+    assert await eng._maybe_weekly(NOW + 7 * 86400)                   # sqlite3 used to refuse the thread here
+    kind, text = sent[-1]
+    assert kind == "weekly" and "this week: 3 triggers watched, 3 bought by the rule; avg +10.0%" in text
+    assert store.kv_get("weekly_research_at") == NOW + 7 * 86400     # the bot's own connection still works
+
+
 def test_after_graduation_baseline_flags_a_market_that_starts_to_pay():
     from memebot.analysis.grad_baseline import baseline_line, baseline_trades
     from memebot.analysis.migration_curve import MigrationCurveRecorder

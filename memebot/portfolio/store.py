@@ -148,6 +148,16 @@ class Store:
             pass
         self.conn.commit()
 
+    @classmethod
+    def reader(cls, path: str | Path) -> "Store":
+        """A second connection to an existing journal, for reading in a worker thread (a sqlite3 connection only
+        works in the thread that made it). No schema setup: that writes."""
+        store = cls.__new__(cls)
+        store.path = str(path)
+        store.conn = sqlite3.connect(str(path))
+        store.conn.row_factory = sqlite3.Row
+        return store
+
     def close(self) -> None:
         self.conn.close()
 

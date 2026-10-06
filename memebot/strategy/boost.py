@@ -18,6 +18,7 @@ are only taken while the shadow trades that closed in the last `shadow_window_ho
 from __future__ import annotations
 
 import bisect
+import copy
 import csv
 import json
 import logging
@@ -1973,6 +1974,25 @@ class ShadowBook:
         ready, why = self.readiness(now)
         lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({why})")
         return "\n".join(lines)
+
+    def weekly_research_from(self, path: str, now: float) -> str:
+        """weekly_research for a worker thread (it reads for seconds): through its own connection to the journal at
+        `path`, since a sqlite3 connection only works in the thread that made it, and on the trades read from
+        there rather than the ones the bot keeps changing meanwhile."""
+        from ..portfolio.store import Store
+
+        reader = Store.reader(path)
+        try:
+            twin = copy.copy(self)
+            twin.store, twin.trades = reader, []
+            for d in reader.shadow_load(now - KEEP_S):
+                try:
+                    twin.trades.append(ShadowTrade(**d))
+                except TypeError:
+                    continue
+            return twin.weekly_research(now)
+        finally:
+            reader.close()
 
     def summary_line(self, now: float) -> str:
         s = self.stats(now)

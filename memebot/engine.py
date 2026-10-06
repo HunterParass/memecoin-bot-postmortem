@@ -1369,7 +1369,12 @@ class Engine:
             self.store.kv_set("weekly_research_at", now)
             return False
         try:
-            text = await asyncio.to_thread(self.shadow.weekly_research, now)
+            store = self.shadow.store
+            if store is not None and store.path != ":memory:":
+                # seconds of reading: in a worker thread, through its own connection (this one is the loop's)
+                text = await asyncio.to_thread(self.shadow.weekly_research_from, store.path, now)
+            else:
+                text = self.shadow.weekly_research(now)   # an in-memory journal has no second connection
         except Exception as exc:
             log.warning("weekly research summary failed: %s", exc)
             return False
