@@ -2377,13 +2377,17 @@ and graduation price curves (`memebot migration-curve`).
        eligible graduations an hour on Oct 4-5 (~1 in 3). The home PC running 24/7
        alone means ~86 buys a day instead of 24, so ~3.5x the jackpots. BUILT: every
        graduation from PumpPortal's feed is recorded, and the report shows the
-       scanner's capture (graduations it triggered on before they graduated). If
-       it catches under ~70% of the catchable ones, a better scanner (e.g. a second
-       pump.fun query sorted by market cap, which lists the coins nearest
-       graduation) is next.
+       scanner's capture (graduations it triggered on before they graduated).
+       MEASURED LIVE Oct 6 (research/capture_study.py, 45 min): 47 graduations, 7
+       catchable (the rest one-buy launches, Mayhem, other quotes); the bot's scan
+       saw all 7 at 60%+, a median 68 s before graduating, even with a quarter of its
+       polls rate-limited from a shared address. A market-cap-sorted scan added
+       nothing. So the scanner isn't the bottleneck; week 1's low count was the
+       laptop sleeping (hours "with a trigger" were often only partly awake, so ~1 in
+       3 was an underestimate). The home PC 24/7 is the fix; no new scanner.
     Not jackpot-maxxing: bigger bets on "confident" coins. Without a predictor it
     only raises the variance, and the kill switch caps it (#199, #228).
-    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S-M | MY CALL: READ CAPTURE AFTER THE WEEK; BUILD #3'S LINE
+    IMPORTANCE 8 | RISK LOW | COST free | EFFORT S-M | MY CALL: 24/7 HOME PC; #3 MEASURED IN THE REPORT
 
 250. Advertised coins: does paid promotion point to a jackpot?   [TESTED: NO, IT'S A SELL SIGNAL]
     Your idea: creators pay to promote their coins. DexScreener's API lists every paid
