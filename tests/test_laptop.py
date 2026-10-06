@@ -228,3 +228,19 @@ def test_nightly_backup_copies_the_journal_and_keeps_the_newest(tmp_path):
     assert Store(str(copies[-1])).query("SELECT COUNT(*) AS n FROM equity")[0]["n"] == 1   # a working journal
     assert latest_backup(db)[0] == copies[-1]
     assert backup_journal(s, db, keep=0) is None and backup_journal(s, ":memory:", keep=3) is None
+
+
+def test_a_paper_journal_cant_start_real_money():
+    from memebot.cli import paper_journal_reason
+    from memebot.models import Fill, Side
+    from memebot.portfolio.store import Store
+
+    store = Store(":memory:")
+    assert paper_journal_reason(store) is None                      # a fresh journal is fine
+    store.trade(1.0, "p", "COIN", "boost", Fill(True, Side.BUY, "M", sol_amount=0.05, simulated=True), "entry")
+    assert "1 paper trades" in paper_journal_reason(store)
+    store2 = Store(":memory:")
+    store2.kv_set("mode", "paper")
+    assert "paper mode" in paper_journal_reason(store2)
+    store2.kv_set("mode", "live")
+    assert paper_journal_reason(store2) is None

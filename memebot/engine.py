@@ -274,6 +274,9 @@ class Engine:
             s.kill_reason = rs.get("kill_reason")
             s.halted_until_day = rs.get("halted_until_day")
             s.blacklist = set(rs.get("blacklist", []))
+            # the daily loss limit counts from the day's first equity, across restarts (engine audit, Oct 6)
+            s.day = rs.get("day", "") or s.day
+            s.day_start_equity = rs.get("day_start_equity", 0.0) or s.day_start_equity
         self.paused_strategies = self.store.kv_get("paused_strategies") or {}
         self.manual_pause = bool(self.store.kv_get("manual_pause"))
         self.leaders = LeaderBook.from_dict(self.store.kv_get(LEADERS_KEY))
@@ -323,8 +326,11 @@ class Engine:
                 "kill_reason": s.kill_reason,
                 "halted_until_day": s.halted_until_day,
                 "blacklist": sorted(s.blacklist),
+                "day": s.day,
+                "day_start_equity": s.day_start_equity,
             },
         )
+        self.store.kv_set("mode", self.cfg.mode)   # a live run refuses a paper journal (engine audit, Oct 6)
         self.store.kv_set("paused_strategies", self.paused_strategies)
         self.store.kv_set("manual_pause", self.manual_pause)
         if self.copy_wallets or self.leaders.copies:

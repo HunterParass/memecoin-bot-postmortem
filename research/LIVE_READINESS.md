@@ -94,6 +94,9 @@ current rules.
 1. `memebot wallet new`, back up the file offline, and send it only the stake.
 2. `.env`: `MEMEBOT_WALLET_KEYPAIR_PATH=wallet.keypair.json` and `MEMEBOT_I_UNDERSTAND_THE_RISKS=yes`.
 3. `config.yaml`: `mode: live`, plus the size and first-week settings above.
+3b. `memebot new-journal`: real money starts on a fresh journal (the paper one is kept). The bot refuses to start
+    live on a journal with paper trades in it: paper positions, the paper kill switch and paper equity would
+    carry over (engine audit, Oct 6).
 4. `memebot restart` (or `memebot supervise`), and check `memebot status`.
 
 ## How to stop

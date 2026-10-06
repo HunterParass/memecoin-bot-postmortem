@@ -228,6 +228,12 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         pp = PumpPortalTrader(cfg.api.pumpportal_trade_url, 2.0)
         clients.append(pp)
         executor = LiveExecutor(cfg.execution, wallet, rpc, jup, pp)
+        why = paper_journal_reason(store)
+        if why:
+            console.print(f"[red]Not starting real money on this journal:[/] {why}. Paper positions, the paper kill "
+                          f"switch and paper equity would carry into live trading. Start a fresh journal for real "
+                          f"money (`memebot new-journal` keeps the paper one), then run again.")
+            return 1
         bal = await rpc.get_balance_sol(wallet.pubkey)
         console.print(f"[bold red]LIVE TRADING[/] with wallet {wallet.pubkey} (balance {bal:.4f} SOL)")
         wallet_balance = lambda: rpc.get_balance_sol(wallet.pubkey)  # noqa: E731
@@ -264,6 +270,8 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
                     wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
                     metadata=metadata, net=NET)
+    if cfg.mode == "live":
+        engine.portfolio.cash_sol = bal   # the wallet, not the paper bankroll, until the next balance read
     if cfg.exits.fast_price:
         from .data.pool_price import PoolPriceWatcher
 
@@ -415,6 +423,18 @@ def cmd_set(args: argparse.Namespace) -> int:
         console.print(f"  {key}: {old if old is not None else '(not set)'} -> {new}", highlight=False)
     console.print("Saved. Restart the bot to use it: [bold]memebot restart[/]")
     return 0
+
+
+def paper_journal_reason(store) -> str | None:
+    """Why this journal must not start a live run, or None: it was last run in paper mode or holds paper trades
+    (engine audit, Oct 6)."""
+    if store.kv_get("mode") == "paper":
+        return "it was last run in paper mode"
+    try:
+        n = store.query("SELECT COUNT(*) AS n FROM trades WHERE simulated = 1")[0]["n"]
+    except Exception:
+        n = 0
+    return f"it holds {n} paper trades" if n else None
 
 
 def warn_stale_settings(path: str) -> list[str]:
