@@ -57,6 +57,7 @@ LATE = (-90.0, 0.0)             # the last 90 s of the curve (seconds from gradu
 LEVEL = (0.80, 0.95)            # copycat buy level, x the graduation price
 EXIT = (200.0, 400.0)           # copycat sale window
 MARK_S = 450.0                  # tokens still held are valued at the price here
+BOOST_VIRTUAL = 17.585          # virtual SOL in every BOOST pool (memebot/data/pool_price.py)
 
 
 # ---------------------------------------------------------------------------------------------- the coins
@@ -156,10 +157,17 @@ async def download(coins: list[dict], out: Path, rate: float) -> None:
 
 
 def pick(coins: list[dict], n: int) -> list[dict]:
-    """`n` coins spread evenly over the day (so a time split has both halves)."""
-    if len(coins) <= n:
-        return coins
-    return [coins[round(i * (len(coins) - 1) / (n - 1))] for i in range(n)]
+    """`n` coins spread evenly over the day, in an order whose every prefix is spread over the day too (so a
+    download stopped early still has both halves for a time split)."""
+    if len(coins) > n:
+        coins = [coins[round(i * (len(coins) - 1) / (n - 1))] for i in range(n)]
+    order, step = [], 1
+    while step < len(coins):
+        step *= 2
+    while step >= 1:
+        order += [i for i in range(0, len(coins), step) if i not in order]
+        step //= 2
+    return [coins[i] for i in order]
 
 
 # ---------------------------------------------------------------------------------------------- helpers
@@ -530,41 +538,60 @@ def section_crowd_vs_result(coins: list[dict]) -> None:
     print(f"   (noise level for a rank correlation on {mid} coins: about +-{2 / math.sqrt(mid):.2f})")
 
 
+def pool_at(c: dict, t_s: float) -> tuple[float, float]:
+    """The PumpSwap pool's token reserve (exact: the tokens left on the curve at graduation, then every trade's
+    tokens) and its SOL reserve, virtual BOOST SOL included (token reserve x the candle price), at g + t_s."""
+    g = c["g"]
+    curve = [t for t in c["trades"] if t["ts"] < g and t["tokens"] > 0 and t["sol"] > 0]
+    last = curve[-1]
+    v_end = curve_v(last) + (last["sol"] if last["is_buy"] else -last["sol"])
+    tok = 1e9 - (V_TOK0 - K / v_end)
+    for t in c["trades"]:
+        if g <= t["ts"] <= g + t_s:
+            tok += -t["tokens"] if t["is_buy"] else t["tokens"]
+    return tok, tok * price_at(c, g + t_s)
+
+
 def section_farm(coins: list[dict]) -> None:
-    print("\n== 3. THE FARM: SOL a coin by group, -120..+450 s, tokens still held marked at the 450 s price")
-    print("   earlier holders = wallets that sold tokens they didn't buy in the tape (they bought before -120 s); "
-          "as a group their cost is the curve's SOL when the tape starts")
+    print(f"\n== 3. THE FARM: SOL a coin by group, -120..+{MARK_S:.0f} s; tokens still held are valued at what "
+          f"selling them all into the pool at {MARK_S:.0f} s would fetch (the pool's {BOOST_VIRTUAL} SOL of virtual "
+          f"BOOST SOL can't be taken out), shared by tokens")
+    print("   earlier holders = wallets that sold tokens they didn't buy in the tape (bought before -120 s) plus "
+          "whatever was bought before -120 s and is still held; as a group they paid the curve's SOL at -120 s")
     groups = ("earlier holders", "curve buyer (-120..-90 s)", "copycats", "other late curve buyers",
               "post-graduation buyer", "agent")
     tot = defaultdict(list)
-    r0s, early_share, cliff_rows, recur = [], [], [], Counter()
+    r0s, early_share, cliff_rows, recur, dumpers = [], [], [], Counter(), []
+    held_share, real_left = [], []
     for c in coins:
         g, ws = c["g"], c["ws"]
         curve = [t for t in c["trades"] if t["ts"] < g and t["tokens"] > 0 and t["sol"] > 0]
         v0 = curve_v(curve[0])
         r0, h0 = v0 - V_SOL0, V_TOK0 - K / v0
         r0s.append(r0)
-        net = defaultdict(float)
+        flow, held = defaultdict(float), defaultdict(float)
         x_early = 0.0
         for k, w in ws.items():
             role = w["role"]
             if role == "late curve buyer":
                 role = "copycats" if w.get("copycat") else "other late curve buyers"
-            if role == "other":
-                continue
-            flow = w["s_sol"] - w["b_sol"]
-            if role == "earlier holder":
+            if role in ("other", "earlier holder"):
+                role = "earlier holders"
+            flow[role] += w["s_sol"] - w["b_sol"]
+            if role == "earlier holders":
                 x_early += w["s_tok"] - w["b_tok"]
-                net["earlier holders"] += flow
-            elif role == "agent":
-                net["agent"] += flow                 # bought and burned: worth nothing to anyone
-            else:
-                net[role] += flow + w["mark"]
-        p_mark = price_at(c, g + MARK_S)
-        net["earlier holders"] += -r0 + max(0.0, h0 - x_early) * p_mark
+            elif role != "agent":                      # the agent's tokens are burned
+                held[role] += max(0.0, w["b_tok"] - w["s_tok"])
+        held["earlier holders"] += max(0.0, h0 - x_early)
+        tok, sol = pool_at(c, MARK_S)
+        r_all = sum(held.values())
+        worth = min(sol * r_all / (tok + r_all), max(0.0, sol - BOOST_VIRTUAL)) if r_all else 0.0
+        real_left.append(max(0.0, sol - BOOST_VIRTUAL) - worth)
+        held_share.append(r_all / 1e9)
         for k in groups:
-            tot[k].append(net[k])
-        # who sells at the cliff
+            tot[k].append(flow[k] + (worth * held[k] / r_all if r_all else 0.0) - (r0 if k == "earlier holders" else 0))
+        # the earlier holders who sell at the cliff, each at the group's average cost (r0 / h0 a token)
+        avg_cost = r0 / h0
         if c["cliff"] is not None:
             win = [t for t in c["trades"] if not t["is_buy"] and c["cliff"] - 3 <= t["ts"] - g <= c["cliff"] + 2]
             if win:
@@ -575,21 +602,28 @@ def section_farm(coins: list[dict]) -> None:
                 cliff_rows.append({"n": len({t["wallet"] for t in win}), "sol": sum(t["sol"] for t in win),
                                    "big": big["sol"], "big_role": ws[big["wallet"]]["role"], "roles": roles})
                 recur[big["wallet"]] += 1
+                for k in {t["wallet"] for t in win}:
+                    w = ws[k]
+                    if w["role"] == "earlier holder":
+                        dumpers.append(w["s_sol"] - w["b_sol"] - (w["s_tok"] - w["b_tok"]) * avg_cost)
         early_share.append(sum(w["s_sol"] for w in ws.values() if w["role"] == "earlier holder")
                            / max(1e-9, sum(w["s_sol"] for w in ws.values())))
     n = len(coins)
-    print(f"   the curve's SOL when the tape starts (-120 s): median {st.median(r0s):.1f} SOL of ~85 at graduation")
+    print(f"   the curve's SOL when the tape starts (-120 s): median {st.median(r0s):.1f} SOL of the 85 at graduation; "
+          f"tokens still held at {MARK_S:.0f} s: median {st.median(held_share):.0%} of the supply")
     for k in groups:
         v = sorted(tot[k])
         print(f"   {k:>26}: avg {st.mean(v):+6.2f} SOL a coin, median {st.median(v):+6.2f}, in profit on "
               f"{sum(x > 0 for x in v)} of {n}")
     allsum = [sum(tot[k][i] for k in groups) for i in range(n)]
-    print(f"   all traders together (incl. the agent's 17.6 SOL): avg {st.mean(allsum):+.2f} SOL a coin (the pool "
-          f"keeps the rest; trading fees not counted)")
+    print(f"   all traders together, the agent included: avg {st.mean(allsum):+.2f} SOL a coin (median "
+          f"{st.median(allsum):+.2f}; real SOL a full sell-off would leave in the pool {st.median(real_left):.1f}): the "
+          f"buyback is the curve buyers' own 17.6 SOL handed back, so it's a zero-sum game before fees")
     mid = n // 2
     e = tot["earlier holders"]
-    print(f"   earlier holders by half of the day: {st.mean(e[:mid]):+.2f} / {st.mean(e[mid:]):+.2f} SOL a coin; "
-          f"{st.mean(early_share):.0%} of all SOL sold in the tape is theirs")
+    print(f"   earlier holders by half of the day: {st.mean(e[:mid]):+.2f} / {st.mean(e[mid:]):+.2f} SOL a coin, i.e. "
+          f"{st.mean(e) / st.mean(r0s):+.0%} on their ~{st.mean(r0s):.0f} SOL; {st.mean(early_share):.0%} of all SOL "
+          f"sold in the tape is theirs")
     if cliff_rows:
         print(f"   the cliff ({len(cliff_rows)} coins): median {st.median(r['n'] for r in cliff_rows):.0f} wallets sell "
               f"{st.median(r['sol'] for r in cliff_rows):.1f} SOL within -3..+2 s; the biggest single sale median "
@@ -600,6 +634,10 @@ def section_farm(coins: list[dict]) -> None:
             roles.update(r["roles"])
         s = sum(roles.values())
         print("   cliff SOL by seller: " + ", ".join(f"{k} {v / s:.0%}" for k, v in roles.most_common()))
+        if dumpers:
+            print(f"   earlier holders selling at the cliff, each at the group's average cost: {len(dumpers)} wallet-coins, "
+                  f"median {st.median(dumpers):+.2f} SOL, total {sum(dumpers) / len(cliff_rows):+.1f} SOL a coin, "
+                  f"{sum(x > 0 for x in dumpers) / len(dumpers):.0%} in profit")
         print(f"   biggest cliff seller recurs: {sum(1 for v in recur.values() if v >= 2)} wallets on 2+ coins "
               f"(of {len(recur)}); top " + ", ".join(f"{w[:6]}.. x{k}" for w, k in recur.most_common(3)))
 
@@ -609,15 +647,29 @@ def section_agent(coins: list[dict]) -> None:
           "from its first to its last buy")
     buys, sells, nsec = [0.0] * 12, [0.0] * 12, [0] * 12
     sw_n = sw_profit = n_agent_buys = 0
+    slot = {"buys before it": 0.0, "sales after it": 0.0, "buys after it": 0.0, "sales before it": 0.0}
+    backrun = Counter()
+    first_last = []
     for c in coins:
         ws = c["ws"]
         agent = next((k for k, w in ws.items() if w["role"] == "agent"), None)
         if not agent:
             continue
-        at = sorted(b["ts"] for b in ws[agent]["buys"])
+        ab = sorted(ws[agent]["buys"], key=lambda b: (b["slot"], b["idx"]))
+        at = [b["ts"] for b in ab]
+        first_last.append((at[0] - c["g"], at[-1] - c["g"], len(at), ws[agent]["b_sol"]))
         n_agent_buys += len(at)
+        by_slot = {b["slot"]: b["idx"] for b in ab}
         for t in c["trades"]:
-            if t["wallet"] == agent or not (at[0] < t["ts"] <= at[-1]):
+            if t["wallet"] == agent:
+                continue
+            if t["slot"] in by_slot:
+                after = t["idx"] > by_slot[t["slot"]]
+                key = ("buys " if t["is_buy"] else "sales ") + ("after it" if after else "before it")
+                slot[key] += t["sol"]
+                if after and not t["is_buy"]:
+                    backrun[t["wallet"]] += 1
+            if not (at[0] < t["ts"] <= at[-1]):
                 continue
             i = bisect.bisect_right(at, t["ts"]) - 1
             ph = min(11, int(t["ts"] - at[i]))
@@ -629,8 +681,15 @@ def section_agent(coins: list[dict]) -> None:
             if any(v.wallet == agent for v in s.victims):
                 sw_n += 1
                 sw_profit += s.profit_sol
+    if not first_last:
+        return
+    print(f"   the agent: {len(first_last)} coins, {st.median(x[2] for x in first_last):.0f} buys, "
+          f"{st.median(x[3] for x in first_last):.2f} SOL, first buy {st.median(x[0] for x in first_last):.0f} s, last "
+          f"{min(x[1] for x in first_last):.0f}-{max(x[1] for x in first_last):.0f} s (median {st.median(x[1] for x in first_last):.0f})")
     print("   SOL a coin-second, buys / sales: " + " ".join(
         f"{i}:{buys[i] / max(1, nsec[i]):.2f}/{sells[i] / max(1, nsec[i]):.2f}" for i in range(12)))
+    print(f"   in the agent's own slot, SOL a coin: " + ", ".join(f"{k} {v / len(first_last):.2f}" for k, v in slot.items())
+          + f"; wallets selling right after it in its slot on 5+ of its buys: {sum(1 for v in backrun.values() if v >= 5)}")
     print(f"   same-slot sandwiches of the agent's buys: {sw_n} of {n_agent_buys} buys, bots made {sw_profit:+.3f} SOL")
 
 
