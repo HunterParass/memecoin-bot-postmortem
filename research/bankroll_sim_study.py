@@ -6,7 +6,9 @@ our rule would have bought (research/holdout_check.py's rule_coins: graduates on
 keeps their order in time, and lets the bot hold only 2 BOOST positions at once:
 
   1. Monte Carlo of 30 and 90 days from 0.8 SOL at the real sizing and risk rules
-     - block bootstrap: the days are rebuilt from whole hour-blocks of the data (an hour's coins move together)
+     - block bootstrap: the days are rebuilt from whole hour-blocks of the data (an hour's coins move together),
+       each coin at a random second of its hour (as recorded, which coin finds both slots taken is fixed by
+       seconds that won't repeat: Oct 5-6's 20x coin came minutes after two others and would have been missed)
      - the bot sees every rule coin less the small-buy skip (~9% at random, Ideas #198/#203; the candles can't
        apply it) and buys one only while fewer than 2 positions are open (strategies.boost.max_positions and the
        profile's max_positions_per_strategy). A graduate holds its slot from the fill to the 300 s sale (median
@@ -278,8 +280,10 @@ def make_paths(rng, pool: Pool, runs: int, days: int, q: float, p_ng: float, cap
             sim_h = np.repeat(np.arange(n_hours), cnt)
             mult = (rng.random(tot) < q).astype(int) if q <= 1 else rng.poisson(q, tot)
             idx, sim_h = np.repeat(idx, mult), np.repeat(sim_h, mult)
-            # resampled with replacement (q > 1): copies of a coin at random times in its hour, not at the same second
-            t = (sim_h + (pool.frac[idx] if q <= 1 else rng.random(len(idx)))) * 3600.0
+            # a random time inside its hour: which coin finds both slots taken depends on the exact seconds between
+            # coins, which won't repeat (kept as recorded, Oct 5-6's 20x coin came minutes after two others and
+            # was blocked in almost every draw); the hour's count of coins is kept
+            t = (sim_h + rng.random(len(idx))) * 3600.0
             m, lv, ng, hold = pool.m[idx], pool.level[idx], pool.ng[idx], pool.hold[idx]
             if lam > 0:
                 k = rng.poisson(lam, n_hours)
@@ -348,6 +352,22 @@ def timeline_rate(buy_t: np.ndarray, hold: np.ndarray, cap: int | None, q: float
                 tot += 1
                 grads += not is_ng
     return tot / reps / span_d, grads / reps / span_d
+
+
+def blocked_jackpots(coins: list[dict], cap: int = 2, at_least: float = 10.0) -> list[str]:
+    """On the real timeline, every rule coin bought while a slot is free (no skip, no never-graduates): was each
+    10x+ coin bought?"""
+    out = []
+    for name in sorted({c["folder"] for c in coins}):
+        ends: list[float] = []
+        for c in sorted((c for c in coins if c["folder"] == name), key=lambda c: c["buy_t"]):
+            ends = [x for x in ends if x > c["buy_t"]]
+            free = len(ends) < cap
+            if free:
+                ends.append(c["g"] + 300)
+            if c["sale"] >= at_least:
+                out.append(f"{name} {c['sale']:.0f}x {'bought' if free else 'blocked (both slots taken)'}")
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -495,6 +515,7 @@ def data_section(coins: list[dict], pool: Pool, book: Costs, real: Costs, p_ng: 
           f"timeline, "
           f"\"grads only\" = every rule coin, no skip, no never-graduates; the others keep {SKIP_Q:.0%} of the coins "
           f"(small-buy skip) and add {p_ng:.0%} never-graduates)")
+    print(f"  the 10x+ coins with 2 slots on the real timeline: {'; '.join(blocked_jackpots(coins))}")
     ladder = ", ".join(f"{t}x+ {(m >= t).sum()} ({(m >= t).mean() * 100:.1f} per 100)" for t in (2, 3, 5, 10))
     print(f"  ladder (gross, at 300 s): {ladder}; losing at the sale {(m < 1).mean():.0%}")
     big = np.bincount(pool.hour, weights=(m >= 3).astype(float), minlength=pool.H)
@@ -721,17 +742,19 @@ def main() -> None:
           f" of months ({book.name}) end stuck there")
 
     # more slots, or never-graduates out of their slot sooner
-    print(f"\n  More slots, or the never-graduates' slot freed sooner (same coins; {s2} runs):")
+    print(f"\n  More slots, or the never-graduates' slot freed sooner (same coins; {s2} runs; book = 6.1%, "
+          f"real = 4.6%):")
     print(HEAD)
     P3 = make_paths(rng, pool, sims, 90, SKIP_Q, P_NG, cap=3)
-    alt = [("3 slots", P3), ("2 slots, never-grads out at 10 min",
+    alt = [("3 slots", P3), ("2 slots, never-grad out 10 min",
                              make_paths(rng, pool, s2, 30, SKIP_Q, P_NG, cap=2, ng_hold=600)),
-           ("3 slots, never-grads out at 10 min", make_paths(rng, pool, s2, 30, SKIP_Q, P_NG, cap=3, ng_hold=600)),
+           ("3 slots, never-grad out 10 min", make_paths(rng, pool, s2, 30, SKIP_Q, P_NG, cap=3, ng_hold=600)),
            ("no cap", make_paths(rng, pool, s2, 30, SKIP_Q, P_NG, cap=None))]
     for label, P in alt:
         for c in (book, real):
-            print(row(f"{label}, {c.name}, ignored", simulate(P, c, R, 30, **ign), R, 30))
-            print(row(f"{label}, {c.name}, real", simulate(P, c, R, 30), R, 30))
+            tag = c.name.split()[0]
+            print(row(f"{label}, {tag}, ignored", simulate(P, c, R, 30, **ign), R, 30))
+            print(row(f"{label}, {tag}, real", simulate(P, c, R, 30), R, 30))
     for c in (book, real):
         print(row(f"3 slots, 90 days, {c.name}, ignored", simulate(P3, c, R, 90, **ign), R, 90))
     print(f"  (3 slots: {P3.per_day(30):.0f} trades a day; a never-graduate's loss is the same, only its slot time "
@@ -815,7 +838,10 @@ def main() -> None:
     for c in (book, real):
         for days in (30, 90):
             print(row(f"{days} days, {c.name}, real", simulate(P90, c, safe, days), safe, days))
-    print("  (here DD is the 40% kill switch tripping)")
+    for lim in (0.15, None):
+        res = simulate(P90, book, replace(safe, daily=lim or 1.0), 30, daily=lim is not None)
+        print(row(f"30 days, {book.name}, daily limit {f'{lim:.0%}' if lim else 'off'}", res, safe, 30))
+    print("  (here DD is the 40% kill switch tripping; DL counts the limit in force, 100% = never)")
 
     q24 = q_for(pool, 24, P_NG, 2)
     power_section(rng, pool, book, P_NG, max(300, sims // 3), [("2 slots", SKIP_Q, 2), ("24 a day", q24, 2)])
