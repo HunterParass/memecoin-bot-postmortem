@@ -413,6 +413,13 @@ def section_copycats(coins: list[dict], prior: dict[str, int]) -> dict:
     edge = [r["result"] - r["at300"] for r in cc_rows]
     print(f"   their real sales vs the same tokens at the 300 s price: {st.mean(edge) * 100:+.1f} points a trade "
           f"(median {st.median(edge) * 100:+.1f}); includes their price impact, which a 300 s reference doesn't")
+    near = [r for r in cc_rows if 280 <= r["sell_t"] <= 320]
+    if near:
+        print(f"   real fills vs our candle numbers: the {len(near)} copycat trades that sold at 280-320 s made "
+              f"{pct(st.mean(r['result'] for r in near))} a trade (median {pct(st.median(r['result'] for r in near))}); "
+              f"our rule on the same coins (candle at the fill and at 300 s) {pct(st.mean(r['coin']['sale'] - 1 for r in near))} "
+              f"(median {pct(st.median(r['coin']['sale'] - 1 for r in near))}); they bought at {st.median(r['level'] for r in near):.3f}x "
+              f"the graduation price vs our {st.median(r['coin']['entry'] / r['coin']['gp'] for r in near):.3f}x")
     by_sell = defaultdict(list)
     for r in cc_rows:
         by_sell[int(r["sell_t"] // 25 * 25)].append(r)
@@ -670,7 +677,7 @@ def section_farm(coins: list[dict]) -> None:
               "post-graduation buyer", "agent")
     tot = defaultdict(list)
     r0s, early_share, cliff_rows, recur, dumpers = [], [], [], Counter(), []
-    held_share, real_left = [], []
+    held_share, real_left, moved_coins = [], [], []
     for c in coins:
         g, ws = c["g"], c["ws"]
         curve = [t for t in c["trades"] if t["ts"] < g and t["tokens"] > 0 and t["sol"] > 0]
@@ -691,6 +698,18 @@ def section_farm(coins: list[dict]) -> None:
             elif role != "agent":                      # the agent's tokens are burned
                 held[role] += max(0.0, w["b_tok"] - w["s_tok"])
         held["earlier holders"] += max(0.0, h0 - x_early)
+        if x_early > h0:
+            # more sold than all holders at -120 s had: tokens bought in the tape were sold from other wallets
+            # (moved between a bot's wallets). Give that share of the sales back to the tape buyers who still
+            # "hold" tokens, in proportion to what they hold
+            moved = flow["earlier holders"] * (1 - h0 / x_early)
+            flow["earlier holders"] -= moved
+            others = {k: v for k, v in held.items() if k != "earlier holders"}
+            tot_o = sum(others.values())
+            for k, v in others.items():
+                flow[k] += moved * v / tot_o if tot_o else 0.0
+                held[k] = max(0.0, v - (x_early - h0) * v / tot_o) if tot_o else v
+            moved_coins.append(c["symbol"])
         tok, sol = pool_at(c, MARK_S)
         r_all = sum(held.values())
         worth = min(sol * r_all / (tok + r_all), max(0.0, sol - BOOST_VIRTUAL)) if r_all else 0.0
@@ -722,6 +741,9 @@ def section_farm(coins: list[dict]) -> None:
     n = len(coins)
     print(f"   the curve's SOL when the tape starts (-120 s): median {st.median(r0s):.1f} SOL of the 85 at graduation; "
           f"tokens still held at {MARK_S:.0f} s: median {st.median(held_share):.0%} of the supply")
+    print(f"   on {len(moved_coins)} of {n} coins the 'earlier holders' sold more tokens than all holders had at -120 s: "
+          f"tokens bought in the tape were sold from other wallets (a bot's sister wallets); that excess is given back "
+          f"to the tape buyers, but smaller moves can't be seen, so the split between groups is rough")
     for k in groups:
         v = sorted(tot[k])
         print(f"   {k:>26}: avg {st.mean(v):+6.2f} SOL a coin, median {st.median(v):+6.2f}, in profit on "
@@ -766,7 +788,7 @@ def section_agent(coins: list[dict]) -> None:
     sw_n = sw_profit = n_agent_buys = 0
     slot = {"buys before it": 0.0, "sales after it": 0.0, "buys after it": 0.0, "sales before it": 0.0}
     backrun = Counter()
-    first_last = []
+    first_last, pairs = [], []
     for c in coins:
         ws = c["ws"]
         agent = next((k for k, w in ws.items() if w["role"] == "agent"), None)
@@ -777,6 +799,8 @@ def section_agent(coins: list[dict]) -> None:
         first_last.append((at[0] - c["g"], at[-1] - c["g"], len(at), ws[agent]["b_sol"]))
         n_agent_buys += len(at)
         by_slot = {b["slot"]: b["idx"] for b in ab}
+        here = {"buys before it": 0.0, "sales after it": 0.0, "buys after it": 0.0, "sales before it": 0.0}
+        br_here = Counter()
         for t in c["trades"]:
             if t["wallet"] == agent:
                 continue
@@ -784,13 +808,18 @@ def section_agent(coins: list[dict]) -> None:
                 after = t["idx"] > by_slot[t["slot"]]
                 key = ("buys " if t["is_buy"] else "sales ") + ("after it" if after else "before it")
                 slot[key] += t["sol"]
+                here[key] += t["sol"]
                 if after and not t["is_buy"]:
-                    backrun[t["wallet"]] += 1
+                    br_here[t["wallet"]] += 1
             if not (at[0] < t["ts"] <= at[-1]):
                 continue
             i = bisect.bisect_right(at, t["ts"]) - 1
             ph = min(11, int(t["ts"] - at[i]))
             (buys if t["is_buy"] else sells)[ph] += t["sol"]
+        pairs.append((here["sales after it"] - here["sales before it"], here["buys before it"] - here["buys after it"]))
+        for k, v in br_here.items():
+            if v >= 3:
+                backrun[k] += 1
         for a, b in zip(at, at[1:]):
             for s in range(int(b - a)):
                 nsec[min(11, s)] += 1
@@ -806,7 +835,12 @@ def section_agent(coins: list[dict]) -> None:
     print("   SOL a coin-second, buys / sales: " + " ".join(
         f"{i}:{buys[i] / max(1, nsec[i]):.2f}/{sells[i] / max(1, nsec[i]):.2f}" for i in range(12)))
     print(f"   in the agent's own slot, SOL a coin: " + ", ".join(f"{k} {v / len(first_last):.2f}" for k, v in slot.items())
-          + f"; wallets selling right after it in its slot on 5+ of its buys: {sum(1 for v in backrun.values() if v >= 5)}")
+          + f"; wallets that sell right after it in its slot on 3+ of its buys of a coin: {len(backrun)} "
+          f"(on 2+ coins: {sum(1 for v in backrun.values() if v >= 2)})")
+    for i, lab in ((0, "sales after it minus before it"), (1, "buys before it minus after it")):
+        v = [p[i] for p in pairs]
+        print(f"      {lab}: {st.mean(v):+.2f} SOL a coin (+-{st.stdev(v) / math.sqrt(len(v)):.2f} SE), positive on "
+              f"{sum(x > 0 for x in v)} of {len(v)} coins")
     print(f"   same-slot sandwiches of the agent's buys: {sw_n} of {n_agent_buys} buys, bots made {sw_profit:+.3f} SOL")
 
 
