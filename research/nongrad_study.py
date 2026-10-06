@@ -57,14 +57,19 @@ SCAN_S = 5.0                     # the bot's scan interval
 KEEP_FRAC, TRACK_FRAC = 0.80, 0.60   # coins kept (seen at 80%+), and their sightings kept from 60%
 BUY, CAP = 0.85, 0.97            # the rule's buy level and cap
 LOOK_S, RETRY_S, WAIT_S, FILL_S = 15.0, 60.0, 120 * 60.0, 7.0
-SALE_S, MARK_S = 300.0, 1800.0   # graduates sell 300 s after graduation; non-graduates are marked 30 min after the buy
+SALE_S, MARK_S = 300.0, 1800.0   # graduates sell 300 s after graduation; non-graduates are also marked 30 min after the buy
 MAX_AGE_S = 12 * 3600.0          # BoostStrategyConfig.max_age_hours
+MAX_BELOW_PEAK = 0.15            # BoostStrategyConfig.max_below_peak_pct (at the trigger)
+TIME_STOP_S = 120 * 60.0         # exit_overrides.boost time_stop_minutes: a buy still on the curve 2 h later is sold
 MIN_CLIMB_BUY = 0.3              # BoostStrategyConfig.min_climb_avg_buy_sol
 LEAD_S = 1800.0                  # candles from this long before the first sighting (to find the first 85% second)
-FOLLOW_S = WAIT_S + FILL_S + MARK_S + 120.0   # a non-graduate's candles reach this long after its first sighting
+FOLLOW_S = WAIT_S + FILL_S + TIME_STOP_S + 300.0   # a non-graduate's candles reach this long after its first sighting
 AFTER_S = 900.0                  # graduates: candles to this long after graduation
 CANDLE_PAGES = 15
 COSTS, OLD_LOSS = (0.061, 0.046), -0.88
+# the graduates' gross trade on the bot's full rule, October sets pooled (research/longwin_study.py, corrected Oct 6)
+GRAD_MEANS = {"Oct sets, bot's rule on 1-s sight (longwin V4, 272)": 0.126,
+              "Oct sets, bot's rule on 5-s scans (longwin V5, 252)": 0.173}
 BOOT, SEED = 5000, 1
 
 
@@ -192,11 +197,11 @@ async def resolve(out: Path, rate: float) -> None:
     fe, sw = _apis(rate)
     folder = out / "coins"
     folder.mkdir(exist_ok=True)
-    meta = json.loads((out / "watch.json").read_text())
+    meta, start, end = window(out)
     todo = [{**c, "source": "scan"} for c in _read(out / "coins.jsonl")]
     have = {c["mint"] for c in todo}
     todo += [{"mint": m["mint"], "first_ts": m["ts"], "source": "migration"} for m in _read(out / "migrations.jsonl")
-             if m["mint"] not in have and meta["start"] <= m["ts"] <= meta["end"]]
+             if m["mint"] not in have and start <= m["ts"] <= end]
     n = 0
     try:
         for c in todo:
@@ -221,7 +226,7 @@ async def resolve(out: Path, rate: float) -> None:
                      "mayhem": bool(c.get("mayhem")) or _mayhem(rec), "mayhem_state": c.get("mayhem_state") or rec.get("mayhem_state"),
                      "boost_mode": rec.get("boost_mode"), "standard": c["source"] == "scan" or standard_curve(rec),
                      "g": g, "t0": t0, "t1": t1, "fetched": now, "candles": cs}
-                r = replay(d, meta["start"], meta["end"])
+                r = replay(d, start, end)
                 if r.get("fill_ts"):     # the bot reads the climb's trades before buying (#203)
                     first = r["t85"] + 1.0
                     trades, complete = await sw.trades_before(c["mint"], first, 1)
@@ -251,8 +256,9 @@ async def resolve(out: Path, rate: float) -> None:
 # --------------------------------------------------------------------------------------------------- the rule
 
 def replay(d: dict, start: float, end: float) -> dict:
-    """The rule on one coin's 1-second candles at the theoretical graduation price. Returns why it did or didn't
-    buy, and with a buy the fill and its outcome."""
+    """The bot's rule (memebot/engine.py _boost_pending_check; as research/longwin_study.run V4) on one coin's
+    1-second candles at the nominal graduation price: why it did or didn't buy, and with a buy the fill and the
+    outcome (sale at g+300, or the time stop 120 min after the buy if still on the curve)."""
     cs, g, gp = d["candles"], d.get("g"), GRAD_PRICE_SOL
     created = (d.get("created_ms") or 0) / 1000 or None
     out: dict = {"mint": d["mint"], "g": g, "source": d.get("source")}
@@ -269,7 +275,6 @@ def replay(d: dict, start: float, end: float) -> dict:
         return {**out, "why": "never at 85% on the curve"}
     out["t85"] = t85
     out["before_data"] = t85 == cs[0][0] and (created is None or cs[0][0] > created + 2)
-    f60 = next((c[2] / gp for c in curve if c[2] >= TRACK_FRAC * gp), None)
     if not start <= t85 <= end:
         return {**out, "why": "first at 85% outside the watch"}
     if d.get("quote_mint") not in (None, "", "11111111111111111111111111111111",
@@ -277,51 +282,50 @@ def replay(d: dict, start: float, end: float) -> dict:
         return {**out, "why": "not a standard SOL curve"}
     if d.get("mayhem") or (g and d.get("boost_mode") == "NONE"):
         return {**out, "why": "Mayhem (no buyback)"}
-    if created and t85 - created > MAX_AGE_S:
-        return {**out, "why": "older than 12 h"}
-    if f60 is not None and f60 > CAP and cs[0][0] < t85 - 1:
-        return {**out, "why": "first seen past 97%"}
     if g and created and g - created < 60:
         return {**out, "why": "one-buy launch"}
+    # the trigger: first sight at 60%+ (judged once: past 97%, older than 12 h or 15%+ below its high is skipped)
+    trig = next((c[0] for c in curve if c[2] >= TRACK_FRAC * gp), t85)
+    out["trigger_before_data"] = trig == cs[0][0] and (created is None or cs[0][0] > created + 2)
+    price, peak = at(trig), max(c[2] for c in cs if c[0] <= trig)
+    if price > CAP * gp:
+        return {**out, "why": "first seen past 97%"}
+    if created and trig - created > MAX_AGE_S:
+        return {**out, "why": "older than 12 h"}
+    if peak > 0 and 1 - price / peak > MAX_BELOW_PEAK:
+        return {**out, "why": "15%+ below its high at the trigger"}
     look = t85 + LOOK_S
-    while look <= t85 + WAIT_S:
-        if g is not None and look + FILL_S >= g:
-            return {**out, "why": "graduated before a buy"}
+    while True:
+        if g is not None and look >= g:
+            return {**out, "why": "graduated before a look in range"}
+        if look > trig + WAIT_S:
+            return {**out, "why": "never at 85-97% at a look within 120 min"}
         if look + FILL_S > d["t1"]:
             return {**out, "why": "data ends before a buy", "pending": True}
-        p = at(look) / gp
-        if BUY <= p <= CAP:
-            fill = at(look + FILL_S)
-            out.update(why="bought", look_ts=look, fill_ts=look + FILL_S, fill=fill, level=fill / gp,
-                       looks=int((look - t85 - LOOK_S) / RETRY_S) + 1)
+        if BUY * gp <= at(look) <= CAP * gp:
             break
         look += RETRY_S
-    else:
-        return {**out, "why": "never at 85-97% at a look in 120 min"}
-    if g is not None:
-        out["grad_after_buy_s"] = g - out["fill_ts"]
-        if d["t1"] < g + SALE_S:
-            out["pending"] = True
-            return out
-        out["ret"] = at(g + SALE_S) / out["fill"] - 1
-        # October's narrower replay (research/holdout_check.rule_coins): graduation price = the last curve close,
-        # first 85% within the 90 s before graduation, no retries
-        gpl = curve[-1][2]
-        t85o = next((c[0] for c in curve if c[0] >= g - 90 and c[2] >= BUY * gpl), None)
-        if t85o is not None and g - t85o >= LOOK_S + FILL_S:
-            out["ret_oct"] = at(g + SALE_S) / at(t85o + LOOK_S + FILL_S) - 1
-    else:
-        # not graduated by the last fetch: marked 30 min after the buy (pending until the data reaches that far)
-        out["follow_s"] = d["t1"] - out["fill_ts"]
-        if d["t1"] < out["fill_ts"] + MARK_S:
-            out["pending"] = True
-        mark = min(out["fill_ts"] + MARK_S, d["t1"])
-        out.update(ret=at(mark) / out["fill"] - 1, mark_s=mark - out["fill_ts"], ret_end=at(d["t1"]) / out["fill"] - 1,
-                   low=min(c[1] for c in cs if out["fill_ts"] <= c[0] <= mark) / out["fill"] - 1
-                   if any(out["fill_ts"] <= c[0] <= mark for c in cs) else None)
+    fill_t = look + FILL_S
+    if g is not None and fill_t > g:
+        return {**out, "why": "graduated before the fill"}
+    fill = at(fill_t)
+    out.update(why="bought", look_ts=look, fill_ts=fill_t, fill=fill, level=fill / gp,
+               looks=int((look - t85 - LOOK_S) / RETRY_S) + 1)
     climb = d.get("climb") or {}
     out["climb_avg_buy"] = climb.get("climb_avg_buy") if climb.get("climb_seen") else None
     out["small_climb"] = bool(climb.get("climb_seen") and climb.get("climb_avg_buy", 1e9) < MIN_CLIMB_BUY)
+    out["grad"] = bool(g and g <= fill_t + TIME_STOP_S)      # graduated while the bot still held it
+    exit_t = g + SALE_S if out["grad"] else fill_t + TIME_STOP_S
+    if g:
+        out["grad_after_buy_s"] = g - fill_t
+    if d["t1"] < exit_t:
+        out["pending"] = True
+        return out
+    out["ret"] = at(exit_t) / fill - 1
+    if not out["grad"]:
+        mark = fill_t + MARK_S
+        out.update(ret30=at(mark) / fill - 1, follow_s=d["t1"] - fill_t,
+                   low=min((c[1] for c in cs if fill_t <= c[0] <= exit_t), default=fill) / fill - 1)
     return out
 
 
@@ -369,149 +373,148 @@ def hm(t: float) -> str:
     return time.strftime("%H:%M", time.gmtime(t))
 
 
+def window(out: Path) -> tuple[dict, float, float]:
+    """A watch's metadata and its real start / end (the last scan that answered, if the watch was cut short)."""
+    meta = json.loads((out / "watch.json").read_text())
+    last = max((s["t"] for s in _read(out / "sightings.jsonl")), default=meta["end"])
+    return meta, meta["start"], min(meta["end"], last + SCAN_S)
+
+
 def split_line(label: str, buys: list[dict], rng: random.Random) -> str:
     done = [r for r in buys if not r.get("pending")]
-    k = sum(1 for r in done if r["g"])
     if not done:
         return f"   {label}: no resolved buys ({len(buys)} bought, not resolved yet)"
+    k = sum(1 for r in done if r["grad"])
     lo, hi = wilson(k, len(done))
-    gr = [r["ret"] for r in done if r["g"]]
-    ng = [r["ret"] for r in done if not r["g"]]
+    gr = [r["ret"] for r in done if r["grad"]]
+    ng = [r for r in done if not r["grad"]]
     blo, bhi = boot(gr, rng)
     return (f"   {label}: {len(done)} buys, {k} graduated, {len(done) - k} did not: graduation share {k / len(done):.1%} "
             f"[Wilson 95% {lo:.1%}, {hi:.1%}]"
-            + (f"\n      graduates at 300 s: mean {st.mean(gr):+.1%} [90% {blo:+.1%}, {bhi:+.1%}], median {st.median(gr):+.1%}"
-               if gr else "")
-            + (f"\n      non-graduates marked 30 min after the buy: mean {st.mean(ng):+.1%}, median {st.median(ng):+.1%}; "
-               f"at the end of their data (the bot holds up to 6 h): mean "
-               f"{st.mean(r['ret_end'] for r in done if not r['g']):+.1%}" if ng else "")
+            + (f"\n      graduates, sold 300 s after graduation: mean {st.mean(gr):+.1%} [bootstrap 90% {blo:+.1%}, "
+               f"{bhi:+.1%}], median {st.median(gr):+.1%}" if gr else "")
+            + (f"\n      non-graduates: at the bot's 120-min time stop mean {st.mean(r['ret'] for r in ng):+.1%} "
+               f"(median {st.median(r['ret'] for r in ng):+.1%}); marked 30 min after the buy mean "
+               f"{st.mean(r['ret30'] for r in ng):+.1%}" if ng else "")
             + f"\n      every buy, before costs: mean {st.mean(r['ret'] for r in done):+.1%}, median "
               f"{st.median(r['ret'] for r in done):+.1%}"
             + (f"\n      ({len(buys) - len(done)} more bought but not resolved yet)" if len(buys) > len(done) else ""))
 
 
-def analyse(out: Path, sets: list[str]) -> None:
-    meta = json.loads((out / "watch.json").read_text())
-    start, end = meta["start"], meta["end"]
-    sightings = _read(out / "sightings.jsonl")
-    files = sorted((out / "coins").glob("*.json"))
-    coins = [json.loads(f.read_text()) for f in files]
-    rows = [replay(d, start, end) | {"symbol": d.get("symbol"), "fetched": d.get("fetched")} for d in coins]
-    by_mint = {d["mint"]: d for d in coins}
-    rng = random.Random(SEED)
-    spans = sorted(meta.get("span_s") or [0])
-    print(f"== the watch: {hm(start)}-{hm(end)} UTC {time.strftime('%Y-%m-%d', time.gmtime(start))} "
-          f"({(end - start) / 60:.0f} min); {meta['ok']}/{meta['polls']} scans worked (each covered a median "
-          f"{spans[len(spans) // 2]:.0f} s of trading); {len(_read(out / 'coins.jsonl'))} coins seen at {KEEP_FRAC:.0%}+, "
-          f"{sum(start <= m['ts'] <= end for m in _read(out / 'migrations.jsonl'))} graduations on PumpPortal's feed; "
-          f"{len(coins)} coins resolved (last fetch {hm(max((d['fetched'] for d in coins), default=start))} UTC)")
-    with (out / "replay.jsonl").open("w") as f:
+def analyse(outs: list[Path]) -> None:
+    rows, coins, rng = [], {}, random.Random(SEED)
+    for out in outs:
+        meta, start, end = window(out)
+        sightings = _read(out / "sightings.jsonl")
+        ds = [json.loads(f.read_text()) for f in sorted((out / "coins").glob("*.json"))]
+        spans = sorted(meta.get("span_s") or [0])
+        print(f"== watch {out}: {time.strftime('%Y-%m-%d', time.gmtime(start))} {hm(start)}-{hm(end)} UTC "
+              f"({(end - start) / 60:.0f} min); {meta['ok']}/{meta['polls']} scans answered (each covered a median "
+              f"{spans[len(spans) // 2]:.0f} s of trading); {len(_read(out / 'coins.jsonl'))} coins seen at "
+              f"{KEEP_FRAC:.0%}+, {sum(start <= m['ts'] <= end for m in _read(out / 'migrations.jsonl'))} graduations "
+              f"on PumpPortal's feed; {len(ds)} coins resolved (last fetch "
+              f"{hm(max((d['fetched'] for d in ds), default=start))} UTC)")
+        for d in ds:
+            r = replay(d, start, end) | {"symbol": d.get("symbol"), "watch": str(out)}
+            if r["source"] == "scan":
+                r["live"] = scan_replay(sightings, d["mint"])
+            rows.append(r)
+            coins[d["mint"]] = d
+    with (outs[0] / "replay.jsonl").open("w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
 
-    inside = [r for r in rows if r.get("t85") and start <= r["t85"] <= end]
-    print(f"\n== coins at 85%+ of the graduation price on the curve, first inside the watch (1-second candles): "
-          f"{len(inside)}")
+    inside = [r for r in rows if r.get("t85") and r["why"] != "first at 85% outside the watch"]
+    print(f"\n== coins first at 85%+ of the nominal graduation price inside a watch (1-second candles): {len(inside)}")
     for src in ("scan", "migration"):
         sel = [r for r in inside if r["source"] == src]
         if sel:
             why: dict[str, list] = {}
             for r in sel:
                 why.setdefault(r["why"], []).append(r)
-            print(f"   {'seen by the scan at 80%+' if src == 'scan' else 'graduated, never seen by the scan at 80%+'}: "
+            print(f"   {'seen by the scan at 80%+' if src == 'scan' else 'graduated in the watch, never seen by the scan at 80%+'}: "
                   f"{len(sel)} ({sum(1 for r in sel if r['g'])} graduated); "
                   + ", ".join(f"{w} {len(v)} ({sum(1 for r in v if r['g'])} graduated)" for w, v in why.items()))
-    early = sum(1 for r in inside if r.get("before_data"))
+    early = [r for r in inside if r.get("before_data") or r.get("trigger_before_data")]
     if early:
-        print(f"   !! {early} coins were already at 85% at the start of their candles (first 85% second unknown)")
+        print(f"   !! {len(early)} coins were already at 60%/85% when their candles start (trigger or first 85% not timed)")
 
     buys = [r for r in inside if r["why"] == "bought"]
     scan_buys = [r for r in buys if r["source"] == "scan"]
     kept = [r for r in scan_buys if not r["small_climb"]]
-    print("\n== the rule's buys (seen by the scan; replayed on the candles), graduates vs never-graduated")
+    print("\n== the bot's rule on the coins the scan saw (replayed on the candles): graduates vs never-graduated")
     print(split_line("every buy", scan_buys, rng))
     print(split_line(f"after the small-buy skip (climb average under {MIN_CLIMB_BUY} SOL: "
-                     f"{sum(r['small_climb'] for r in scan_buys)} skipped, "
-                     f"{sum(r['climb_avg_buy'] is None for r in scan_buys)} without a readable climb, kept)", kept, rng))
-    ng = [r for r in scan_buys if not r["g"] and not r.get("pending")]
-    for r in sorted(ng, key=lambda r: r["fill_ts"]):
-        print(f"      never graduated: {(r['symbol'] or r['mint'][:6])[:12]:<12} bought {hm(r['fill_ts'])} at "
-              f"{r['level']:.0%} (look #{r['looks']}), {r['ret']:+.0%} after {r['mark_s'] / 60:.0f} min"
-              + (f", lowest {r['low']:+.0%}" if r["low"] is not None else "")
-              + f", still not graduated {r['follow_s'] / 60:.0f} min after the buy ({r['ret_end']:+.0%} then)"
+                     f"{sum(r['small_climb'] for r in scan_buys)} skipped; "
+                     f"{sum(r['climb_avg_buy'] is None for r in scan_buys)} with no readable climb kept)", kept, rng))
+    for r in sorted((r for r in scan_buys if not r.get("pending") and not r["grad"]), key=lambda r: r["fill_ts"]):
+        print(f"      no graduation: {(r['symbol'] or r['mint'][:6])[:12]:<12} bought {hm(r['fill_ts'])} at "
+              f"{r['level']:.0%} (look #{r['looks']}): {r['ret30']:+.0%} at 30 min, {r['ret']:+.0%} at the time stop, "
+              f"lowest {r['low']:+.0%}" + (f"; graduated {r['grad_after_buy_s'] / 60:.0f} min after the buy" if r["g"] else
+                                           f"; not graduated {r['follow_s'] / 3600:.1f} h after the buy")
               + (", small-buy climb" if r["small_climb"] else "")
               + (f", climb avg buy {r['climb_avg_buy']:.2f} SOL" if r["climb_avg_buy"] is not None else ""))
-    late = [r for r in scan_buys if r["g"] and r.get("grad_after_buy_s", 0) > 600]
+    late = [r for r in scan_buys if r["grad"] and r.get("grad_after_buy_s", 0) > 600]
     if late:
-        print(f"      graduated more than 10 min after the buy: " + ", ".join(
+        print("      graduated 10+ min after the buy: " + ", ".join(
             f"{(r['symbol'] or r['mint'][:6])[:10]} {r['grad_after_buy_s'] / 60:.0f} min" for r in late))
-    oct_ = [r["ret_oct"] for r in scan_buys if r["g"] and r.get("ret_oct") is not None]
-    if oct_:
-        print(f"   the same graduates by October's replay (holdout_check.rule_coins): {len(oct_)} coins, mean "
-              f"{st.mean(oct_):+.1%}, median {st.median(oct_):+.1%}")
 
-    # how many of the window's buyable graduates did the scan see at all
     g_buys = [r for r in buys if r["g"]]
     if g_buys:
         seen = sum(1 for r in g_buys if r["source"] == "scan")
-        print(f"\n== the scan's coverage: of {len(g_buys)} graduates the rule buys on the candles, the scan saw "
-              f"{seen} ({seen / len(g_buys):.0%}) at 80%+")
-    # the live bot's own decisions from its scans, as a check on the candle replay
-    live = {r["mint"]: scan_replay(sightings, r["mint"]) for r in inside if r["source"] == "scan"}
-    lb = [m for m, t in live.items() if t is not None]
-    both = sum(1 for r in scan_buys if live.get(r["mint"]) is not None)
-    lg = sum(1 for m in lb if by_mint[m].get("g"))
+        print(f"\n== the scan's coverage: of {len(g_buys)} graduates of the watches the rule buys on the candles, the "
+              f"scan saw {seen} ({seen / len(g_buys):.0%}) at 80%+")
+    lb = [r for r in inside if r["source"] == "scan" and r.get("live") is not None]
+    lg = sum(1 for r in lb if r["g"] and r["g"] <= r["live"] + FILL_S + TIME_STOP_S)
     lo, hi = wilson(lg, len(lb))
     print(f"   the bot's decisions from the scans alone (first scan at 85%+, a look at the first scan 15 s later, "
-          f"85-97% buys, else a minute later): {len(lb)} buys, {lg} graduated ({lg / max(1, len(lb)):.0%} "
-          f"[{lo:.0%}, {hi:.0%}]); {both} of the candle replay's {len(scan_buys)} buys among them")
+          f"85-97% buys, else a minute later; no trigger filters): {len(lb)} buys, {lg} graduated "
+          f"({lg / max(1, len(lb)):.0%} [{lo:.0%}, {hi:.0%}]); "
+          f"{sum(1 for r in scan_buys if r.get('live') is not None)} of the candle replay's {len(scan_buys)} buys among them")
 
-    # the October sets, with the measured share and loss in place of 90% / -88%
     done = [r for r in kept if not r.get("pending")]
     if not done:
         return
-    k, n = sum(1 for r in done if r["g"]), len(done)
+    k, n = sum(1 for r in done if r["grad"]), len(done)
     share, (slo, shi) = k / n, wilson(k, n)
-    ngr = [r["ret"] for r in done if not r["g"]]
+    ngr = [r["ret"] for r in done if not r["grad"]]
     loss = st.mean(ngr) if ngr else None
-    print(f"\n== D. the October sets after costs (research/day_compare_study.py D) with the measured share "
-          f"{share:.1%} [{slo:.1%}, {shi:.1%}] (buys after the small-buy skip) and the non-graduates at "
+    print(f"\n== after costs: s x graduates' mean + (1 - s) x non-graduates' loss - round trip, with the measured share "
+          f"{share:.1%} [{slo:.1%}, {shi:.1%}] (buys after the small-buy skip), the non-graduates at "
           + (f"{loss:+.0%} (measured, {len(ngr)} coins) or " if loss is not None else "")
-          + f"{OLD_LOSS:+.0%} (Jul-Sep): s x graduates' mean + (1 - s) x loss - round trip")
-    from day_compare_study import load
-    for s_ in load([Path(x) for x in sets]):
-        xs = [r["sale"] - 1 for r in s_["rows"] if r["sale"] is not None]
-        if len(xs) < 5:
-            continue
-        m = st.mean(xs)
+          + f"{OLD_LOSS:+.0%} (Jul-Sep)")
+    gr = [r["ret"] for r in done if r["grad"]]
+    means = dict(GRAD_MEANS)
+    if gr:
+        means[f"this watch's graduates ({len(gr)})"] = st.mean(gr)
+    for name, m in means.items():
         for L in ([loss] if loss is not None else []) + [OLD_LOSS]:
             cells = []
             for c in COSTS:
-                net = lambda s: s * m + (1 - s) * L - c  # noqa: E731
-                cells.append(f"at {c:.1%} costs {net(share):+.1%} [{net(slo):+.1%}, {net(shi):+.1%}], "
-                             f"break-even {(c - L) / (m - L):.0%}")
-            print(f"   {s_['name']:<12} mean {m:+.1%} ({len(xs)}), loss {L:+.0%}: " + "; ".join(cells))
+                net = lambda s_: s_ * m + (1 - s_) * L - c  # noqa: E731
+                cells.append(f"{c:.1%} costs: {net(share):+.1%} [{net(slo):+.1%}, {net(shi):+.1%}], break-even "
+                             f"{(c - L) / (m - L):.0%}")
+            print(f"   graduates {m:+.1%} ({name}), loss {L:+.0%}: " + "; ".join(cells))
     allr = [r["ret"] for r in done]
-    print(f"   this watch's own buys, every buy after costs: mean {st.mean(allr) - COSTS[0]:+.1%} at {COSTS[0]:.1%}, "
+    print(f"   the watch's own buys, every buy after costs: mean {st.mean(allr) - COSTS[0]:+.1%} at {COSTS[0]:.1%}, "
           f"{st.mean(allr) - COSTS[1]:+.1%} at {COSTS[1]:.1%} (n = {n})")
 
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("watch", "resolve", "analyse"))
-    ap.add_argument("--out", default="data/nongrad")
+    ap.add_argument("--out", nargs="+", default=["data/nongrad"], help="analyse pools several watch folders")
     ap.add_argument("--minutes", type=float, default=120)
     ap.add_argument("--rate", type=float, default=0.4, help="pump.fun requests a second, all clients together")
-    ap.add_argument("--sets", nargs="+", default=["data/cliff", "data/cliff_oct6", "data/cliff_oct7"])
     args = ap.parse_args()
-    out = Path(args.out)
+    out = Path(args.out[0])
     out.mkdir(parents=True, exist_ok=True)
     if args.cmd == "watch":
         await watch(out, args.minutes, args.rate)
     elif args.cmd == "resolve":
         await resolve(out, args.rate)
     else:
-        analyse(out, args.sets)
+        analyse([Path(x) for x in args.out])
 
 
 if __name__ == "__main__":

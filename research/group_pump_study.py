@@ -193,6 +193,60 @@ async def download(out: Path, rate: float) -> None:
 
 
 
+# ---------------------------------------------------------------- the bot's rule, corrected (coordinator, Oct 6)
+
+SET_NAME = {"cliff": "oct4-5", "cliff_oct6": "oct5-6", "cliff_oct7": "oct6"}
+
+
+def corrected(longwin: str = "data/longwin") -> dict[str, dict]:
+    """The bot's full buy rule (research/longwin_study.py run(), V4: 85% of the NOMINAL graduation price, the
+    +15 s look must be at 85-97% else again every 60 s, the trigger's filters, fill 7 s after the look, sale at
+    g+300) on 30-minute 1-second candles. mint -> its trade; coins the rule doesn't buy are absent."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import longwin_study as lw
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+    _, old = lw.selection(list(lw.SETS))
+    out = {}
+    for c in lw.load(Path(longwin), old):
+        r = lw.run(c, den="nominal")
+        if not r["trade"]:
+            continue
+        p60 = c.at(c.g + DUMP_AT)
+        out[c.mint] = {"mint": c.mint, "set": SET_NAME[c.set], "g": c.g, "created_ms": c.created * 1000,
+                       "first_t": r["first_t"], "dec_t": r["fill_t"] - FILL_S, "fill_t": r["fill_t"],
+                       "sale": r["ret"], "g60": p60 / GRAD_PRICE_SOL if p60 else 1.0, "entry_nom": r["entry_nom"]}
+    return out
+
+
+def tape_end(d: dict) -> float:
+    """The tape holds every trade up to this second."""
+    return d.get("tape_end", d["fill_t"])
+
+
+async def extend(out: Path, rate: float) -> None:
+    """Tapes end at the old replay's fill; where the corrected rule decides later, fetch the trades in between."""
+    rule = corrected()
+    api = PumpSwapApi(rate_per_s=rate)
+    api.max_retry_wait_s, api.max_retries = 90.0, 8
+    try:
+        for f in sorted(out.glob("*.json")):
+            d = json.loads(f.read_text())
+            c = rule.get(d.get("mint", ""))
+            if "trades" not in d or not c or not d["complete"] or c["fill_t"] <= tape_end(d):
+                continue
+            new, complete = await fetch(api, d["mint"], tape_end(d) + 1, c["fill_t"] + 1, 10)
+            have = {(t[SLOT], t[IDX]) for t in d["trades"]}
+            rows = d["trades"] + [list(astuple(t)) for t in new if (t.slot, t.idx) not in have]
+            d["trades"] = sorted(rows, key=lambda t: (t[SLOT], t[IDX]))
+            if complete:
+                d["tape_end"] = c["fill_t"]
+            f.write_text(json.dumps(d))
+            print(f"{d['mint'][:6]}: +{len(new)} trades to the corrected fill" + ("" if complete else " (cut short)"),
+                  flush=True)
+    finally:
+        await api.close()
+
+
 # ---------------------------------------------------------------- markers from the tape
 
 def load_tapes(out: Path) -> dict[str, dict]:
@@ -456,10 +510,11 @@ async def funding(out: Path, per_set: int, rate: float) -> None:
         await rpc.close()
 
 
-def clusters(rec: dict, hubs: dict[str, bool]) -> dict:
-    """Link the creator and the top holders by shared (non-hub) funders, or one funding another."""
+def clusters(rec: dict, hubs: dict[str, bool], net: dict[str, float] | None = None) -> dict:
+    """Link the creator and the top holders by shared (non-hub) funders, one funding another, or funding landing
+    within a minute. Holdings: `net` (at the corrected decision) if given, else those at the trace."""
     creator, holders = rec["creator"], [w for w, _ in rec["holders"]]
-    hold = {w: v for w, v in rec["holders"]}
+    hold = {w: (max(0.0, net.get(w, 0.0)) if net is not None else v) for w, v in rec["holders"]}
     launch = [w for w in rec.get("launch") or [] if w in rec["funders"]]
     nodes = list(dict.fromkeys(([creator] if creator else []) + holders + launch))
     parent = {w: w for w in nodes}
@@ -684,11 +739,11 @@ def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: d
         if not f.exists() or not tapes[r["mint"]]["complete"] or r.get("top_holders") is None:
             continue
         w = json.loads(f.read_text())
-        if not w.get("complete", True):
-            continue
+        if not w.get("complete", True) or r["dec_t"] < r["g"] - 120:
+            continue                                # the wallets tape starts 120 s before graduation
         n += 1
         d = tapes[r["mint"]]
-        net = net_at([t for t in d["trades"] if t[TS] <= d["look_t"]], d["look_t"])
+        net = net_at([t for t in d["trades"] if t[TS] <= r["dec_t"]], r["dec_t"])
         launch = set(r["launch_set"])
         top = {x for x, _ in r["top_holders"]}
         clus = set(r.get("members") or [])
@@ -701,12 +756,9 @@ def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: d
             if x in clus:
                 return "funding cluster"
             if x in top:
-                late = (r["first_buy"].get(x) or 0) >= d["look_t"] - LATE_S
+                late = (r["first_buy"].get(x) or 0) >= r["dec_t"] - LATE_S
                 return "top-10 late buyers" if late else "top-10 early buyers"
             return "everyone else"
-        for x, v in net.items():
-            if v > 0:
-                held[role(x)] += v
         g = r["g"]
         agent: dict[str, list] = defaultdict(list)
         for t in w["trades"]:
@@ -720,10 +772,13 @@ def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: d
             continue
         cl = max(t["ts"] for t in best) - g      # the buyback's last buy; the farmers dump right after
         ends.append(cl)
+        for x, v in net.items():
+            if v > 0:
+                held[role(x)] += v
         seen, sold = set(), defaultdict(float)
         cl_sell = defaultdict(float)
         for t in sorted(w["trades"], key=lambda t: (t["slot"], t["idx"])):
-            if (t["slot"], t["idx"]) in seen or t["ts"] <= d["look_t"] or t["is_buy"]:
+            if (t["slot"], t["idx"]) in seen or t["ts"] <= r["dec_t"] or t["is_buy"]:
                 continue
             seen.add((t["slot"], t["idx"]))
             x = t["wallet"]
@@ -779,30 +834,37 @@ def analyse(out: Path, wallets_dir: Path) -> None:
             rec = json.loads(f.read_text())
             fund[rec["mint"]] = rec
     by_set, all_rows = {}, []
-    print(f"{len(tapes)} tapes ({sum(not d['complete'] for d in tapes.values())} truncated at {MAX_PAGES} pages), "
-          f"{len(preset)} preset buy sizes left out of 'repeated sizes'")
-    for name, coins in chosen().items():
-        rows, gappy = [], 0
-        for c in coins:
-            d = tapes.get(c["mint"])
-            if not d:
+    rule = corrected()
+    print(f"{len(tapes)} tapes of the old replay's coins ({sum(not d['complete'] for d in tapes.values())} truncated "
+          f"at {MAX_PAGES} pages), {len(preset)} preset buy sizes left out of 'repeated sizes'; the bot's corrected "
+          f"rule buys {sum(m in rule for m in tapes)} of them")
+    for name in SETS:
+        rows, why = [], defaultdict(int)
+        for mint, d in sorted(tapes.items(), key=lambda kv: kv[1]["g"]):
+            if d["set"] != name:
                 continue
-            m = markers(d, preset)
+            c = rule.get(mint)
+            if c is None:
+                why["not bought by the corrected rule"] += 1
+                continue
+            if c["dec_t"] > tape_end(d):
+                why["decision after the tape's end"] += 1
+                continue
+            m = markers({**d, "look_t": c["dec_t"], "t85": c["first_t"]}, preset)
             if not m:
+                why["no tape"] += 1
                 continue
             if d["complete"] and not m.get("tape_ok"):
-                gappy += 1
+                why["gaps in the tape"] += 1
                 continue
             r = {**c, **m}
-            if c["mint"] in fund:
-                cl = clusters(fund[c["mint"]], hubs)
-                r.update(cl)
+            if mint in fund and d["complete"]:
+                net = net_at([t for t in d["trades"] if t[TS] <= c["dec_t"]], c["dec_t"])
+                r.update(clusters(fund[mint], hubs, net))
             rows.append(r)
         skip = [r for r in rows if r.get("climb_avg_buy") is not None and r["climb_avg_buy"] < 0.3]
-        print(f"   {name}: {len(rows)} of {len(coins)} rule coins downloaded "
-              f"({sum(tapes[r['mint']]['complete'] for r in rows)} complete, {gappy} more left out with gaps in the "
-              f"tape); {len(skip)} small-buy climbs "
-              f"(the bot skips them) left out")
+        print(f"   {name}: {len(rows)} coins measured at the corrected decision; left out: "
+              + ", ".join(f"{k} {v}" for k, v in why.items()) + f"; {len(skip)} small-buy climbs (the bot skips them)")
         rows = [r for r in rows if r not in skip]
         by_set[name] = rows
         all_rows += rows
@@ -875,12 +937,15 @@ def main() -> None:
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--rate", type=float, default=0.3)
     ap.add_argument("--funding", action="store_true")
+    ap.add_argument("--extend", action="store_true")
     ap.add_argument("--per-set", type=int, default=20)
     ap.add_argument("--rpc-rate", type=float, default=1.5)
     ap.add_argument("--wallets", default="data/wallets")
     args = ap.parse_args()
     if args.download:
         asyncio.run(download(Path(args.out), min(args.rate, 0.3)))
+    elif args.extend:
+        asyncio.run(extend(Path(args.out), min(args.rate, 0.3)))
     elif args.funding:
         asyncio.run(funding(Path(args.out), args.per_set, min(args.rpc_rate, 3.0)))
     else:
