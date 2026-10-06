@@ -230,6 +230,41 @@ def test_nightly_backup_copies_the_journal_and_keeps_the_newest(tmp_path):
     assert backup_journal(s, db, keep=0) is None and backup_journal(s, ":memory:", keep=3) is None
 
 
+async def test_the_nightly_backup_runs_off_the_loop_and_still_makes_a_working_copy(tmp_path, monkeypatch):
+    import asyncio
+    import sqlite3
+
+    import memebot.portfolio.store as store_mod
+    from memebot.portfolio.store import backup_journal
+
+    db = tmp_path / "boost.db"
+    s = Store(str(db))
+    s.conn.executemany("INSERT INTO events(ts, kind, message) VALUES (?, 'test', ?)",
+                       [(float(i), "x" * 500) for i in range(3000)])
+    s.conn.commit()
+    monkeypatch.setattr(store_mod, "BACKUP_STEP_PAGES", 16)            # many small steps
+    copy = asyncio.create_task(asyncio.to_thread(backup_journal, s, db, 3, 1_790_000_000))
+    written = 0
+    while not copy.done():                                             # the bot keeps writing meanwhile
+        s.event("during", "y", ts=1e9 + written)
+        written += 1
+        await asyncio.sleep(0.001)
+    saved = await copy
+    c = sqlite3.connect(str(saved))
+    assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    assert c.execute("SELECT COUNT(*) FROM events WHERE kind='test'").fetchone()[0] == 3000
+    assert c.execute("SELECT COUNT(*) FROM events WHERE kind='during'").fetchone()[0] <= written
+    c.close()
+    # the engine's midnight run makes it through a worker thread too
+    eng, market, clock = make_engine()
+    eng = Engine(eng.cfg, market, eng.executor, Store(str(tmp_path / "bot.db")), clock=clock)
+    eng.cfg.storage.db_path = str(tmp_path / "bot.db")
+    eng._summary_day = "1970-01-01"
+    await eng.record_equity_once()
+    [backup] = (tmp_path / "backups").glob("bot-*.db")
+    assert Store(str(backup)).query("SELECT COUNT(*) AS n FROM equity")[0]["n"] == 1
+
+
 def test_a_paper_journal_cant_start_real_money():
     from memebot.cli import paper_journal_reason
     from memebot.models import Fill, Side

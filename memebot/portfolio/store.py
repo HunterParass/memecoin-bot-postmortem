@@ -7,12 +7,18 @@ later training a model on our own labeled data.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 import time
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
+
+# The nightly backup reads the bot's own connection from a worker thread (Store.backup_to), which needs SQLite
+# built "serialized" (Python's usual build). Without it, the backup runs on the event loop as before.
+THREADED_BACKUP = sqlite3.threadsafety == 3
+BACKUP_STEP_PAGES = 1024   # ~4 MB a step: the bot's writes wait for one step at most, not the whole copy
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -139,7 +145,8 @@ class Store:
         self.path = str(path)
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(path))
+        # everything else uses it from the event loop's thread; only backup_to reads it from another
+        self.conn = sqlite3.connect(str(path), check_same_thread=not THREADED_BACKUP)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
         try:  # added after the first release: how long each order took, decision -> fill
@@ -264,12 +271,19 @@ class Store:
         return n
 
     def backup_to(self, dest: str | Path) -> None:
-        """A consistent copy of the journal, taken while the bot keeps running (SQLite's online backup)."""
+        """A consistent copy of the journal, taken while the bot keeps running (SQLite's online backup). Safe from
+        a worker thread: it copies BACKUP_STEP_PAGES at a time from the bot's own connection, so writes made
+        meanwhile wait for one step and go into the copy. A second connection would hold its read lock for the whole
+        copy (seconds on a big journal), and every write the bot tried in that time would wait for it."""
         out = sqlite3.connect(str(dest))
         try:
-            self.conn.backup(out)
+            out.execute("PRAGMA synchronous=OFF")   # synced once below, not inside the last step
+            # the pause between steps lets the bot's thread take the connection
+            self.conn.backup(out, pages=BACKUP_STEP_PAGES, sleep=0.01, progress=lambda *_: time.sleep(0.001))
         finally:
             out.close()
+        with open(dest, "rb+") as f:
+            os.fsync(f.fileno())
 
     def prune_raw(self, before_ts: float) -> int:
         """Delete the raw curve trades and price paths saved at BOOST triggers before `before_ts`."""
