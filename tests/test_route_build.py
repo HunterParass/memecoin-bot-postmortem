@@ -183,7 +183,7 @@ async def test_build_route_sell_must_pay_what_the_route_promised():
     kp = Keypair()
     sell = OrderRequest(mint=MINT, side=Side.SELL, stage=Stage.MIGRATED, token_amount=1.0, slippage_bps=1500,
                         sol_price_usd=150.0)
-    resp = build_response(kp.pubkey(), out=60_000_000, min_out=50_000_000)   # promises 0.05+ SOL
+    resp = build_response(kp.pubkey(), out=60_000_000, min_out=51_000_000)   # promises 0.051+ SOL (15% slippage)
     rpc = BuildRpc(after_sol=10.0001, after_tokens=0, token_raw=1_000_000)    # pays almost nothing
     fill = await executor(rpc, BuildJupiter(resp), kp).sell(sell)
     assert not fill.success and "simulated sell pays" in fill.error and not rpc.sent
@@ -200,3 +200,13 @@ def test_token_helpers_and_the_cost_model():
     auto, build = CostModel(ExecutionConfig(router="auto")), CostModel(ExecutionConfig(router="build"))
     assert auto.aggregator_fee_pct(Stage.CURVE, 0.1) == 0.5 and build.aggregator_fee_pct(Stage.CURVE, 0.1) == 0.0
     assert build.aggregator_fee_pct(Stage.MIGRATED, 0.1) == 0.0 and auto.aggregator_fee_pct(Stage.MIGRATED, 0.1) == 0.5
+
+
+async def test_build_route_refuses_a_minimum_out_below_our_own_slippage():
+    kp = Keypair()
+    sell = OrderRequest(mint=MINT, side=Side.SELL, stage=Stage.MIGRATED, token_amount=1.0, slippage_bps=1500,
+                        sol_price_usd=150.0)
+    resp = build_response(kp.pubkey(), out=60_000_000, min_out=1_000)          # a near-zero floor: tampered
+    rpc = BuildRpc(after_sol=10.059, after_tokens=0, token_raw=1_000_000)
+    fill = await executor(rpc, BuildJupiter(resp), kp).sell(sell)
+    assert not fill.success and "under our slippage floor" in fill.error and not rpc.sent

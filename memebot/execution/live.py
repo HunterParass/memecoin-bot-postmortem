@@ -297,6 +297,12 @@ class LiveExecutor:
             return Fill(False, side, req.mint, error=f"jupiter build: {exc} {exc.body or ''}"[:300])
         if swap.price_impact_pct is not None and swap.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
             return Fill(False, side, req.mint, error=f"price impact {swap.price_impact_pct:.1f}% too high")
+        # the floor the simulation checks against comes from the same response: hold it to our own slippage, so a
+        # broken or tampered route can't pass with a near-zero floor (live audit, Oct 6)
+        floor = int(swap.out_amount * (1 - req.slippage_bps / 10_000) * 0.995)
+        if swap.out_amount <= 0 or swap.min_out < floor:
+            return Fill(False, side, req.mint, error=f"jupiter build: minimum out {swap.min_out} under our slippage "
+                                                     f"floor {floor} (quote {swap.out_amount})")
         signed = self.wallet.sign_message(swap.message)
         problem = await self._check_built(base64.b64encode(signed).decode(), req, sol_before, tok_before,
                                           amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0, swap.min_out, fee)
@@ -349,9 +355,11 @@ class LiveExecutor:
             if self._fees is None:
                 from .fees import PriorityFeeEstimator
 
-                self._fees = PriorityFeeEstimator(self.rpc, self.exe.priority_fee_percentile,
-                                                  self.exe.priority_fee_compute_units, self.exe.priority_fee_min_sol,
-                                                  self.exe.priority_fee_max_sol)
+                # sized for the compute units the transaction will carry (build swaps set their own limit)
+                units = self.exe.build_compute_units if self.exe.router == "build" else \
+                    self.exe.priority_fee_compute_units
+                self._fees = PriorityFeeEstimator(self.rpc, self.exe.priority_fee_percentile, units,
+                                                  self.exe.priority_fee_min_sol, self.exe.priority_fee_max_sol)
             live = await self._fees.estimate()
             if live is not None:
                 # a buy that asked for a lower fee (not a race) keeps it; everything else pays the going rate
