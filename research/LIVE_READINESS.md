@@ -4,6 +4,12 @@
 what has to be done before the first real trade. Re-read it after two weeks of paper trading on the
 current rules.
 
+**Oct 6 update (research/ROUND3.md, Ideas #251-#254): still NO-GO, more firmly.** On the bot's real rule,
+early October's graduates made +25% / +9% / 0% a trade before costs on three days (about break-even after
+costs, worse each day), and at the ~90 trades a day a 24/7 bot makes, the sizing in the table below (6.7% a
+trade, a 25-30% kill switch) trips the kill switch within ~2 days in every simulated month; on that data no
+size and kill-switch setting ends the median month above the start. The paper data from the home PC decides.
+
 ## Why not now
 
 1. **No proven edge.** Replayed trade by trade on every coin it could have bought (all 2,373 downloaded,

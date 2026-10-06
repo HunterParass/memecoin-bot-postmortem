@@ -2313,6 +2313,11 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO DO
 
 247. Bet more on the coins likely to pump?   [TESTED: ONE LEAD, MEASURING]
+    CORRECTION Oct 6 evening (#251): the replay behind this measured 85% against the wrong price and
+    skipped the look's price check. On the corrected replay, buys under 90% of the graduation price beat
+    90%+ on the median on all three October days (+13.1 vs +5.7, +12.7 vs +3.9, -0.4 vs -16.7%), but among
+    graduates that is mostly arithmetic (the sale is tied to the graduation price); the report's entry-level
+    line with each bucket's graduation share decides it on our own trades. Nothing changes.
     Your idea: if anything at the buy separates the coins that pump from the ones
     that crash, size up on the likely pumps. Oct 5 (research/crash_vs_pump_study.py)
     on the 226 Oct 4-5 graduates our rule would have bought (1 s prices; 37 crashed
@@ -2337,6 +2342,9 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: DEAD (FAILED OUT OF SAMPLE)
 
 248. How many jackpots a month, and how big?   [MEASURED + TRACKED]
+    CORRECTION Oct 6 evening (#251): the Oct 4-5 counts below came from the old replay; on the bot's real
+    rule Oct 4-6 has 244 graduates, 3x+ 8, 10x+ 0 (best 6.1x). The 1000%+ rate rests on our paper week's SI
+    and the Jul-Sep history: unknown for October so far. The trades a day are ~90, not ~24 (#253).
     Your question: if a 1000%+ coin comes about once a month, that's data to keep,
     not an outlier to drop. Counts (net of the book's costs, today's rule):
       our first paper week: 169 trades: 2x+ 16, 3x+ 4, 5x+ 2, 10x+ 1 (SI +1,593%,
@@ -2419,8 +2427,97 @@ and graduation price curves (`memebot migration-curve`).
     (-47% vs -14% to +5 min, not significant). Promotion is the promoters' exit.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO SIGNAL
 
+
+-- Oct 6, research round 3 (research/ROUND3.md): eleven agents, every number re-run --
+
+251. The replay correction   [FIXED]
+    research/longwin_study.py replayed the bot's full rule on 1-second candles from 30 minutes before
+    graduation for 617 climbed BOOST coins and found our October replay (holdout_check.rule_coins and its
+    copies) ~15-20 points a trade too high: it took 85% of the last curve price instead of the graduation
+    price, and never checked the price at the +15 s look. Two coins that sat at 7% and graduated in one buy
+    were "bought" at 7% (the 18-20x "jackpots" of Oct 5-6 and Oct 6). Pooled, before costs: +31.8% ->
+    +12.6% (1-s sight) to +17.3% (5-s scans, the bot's pace). rule_coins is fixed and matches it exactly;
+    the bot itself was never affected (it uses the real level and the look).
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: DONE
+
+252. October on the bot's real rule: about break-even, worse each day   [MEASURED: WATCH]
+    Corrected, graduates, before costs: Oct 4-5 +25.1% (141 coins), Oct 5-6 +9.2% (71), Oct 6 -0.1% (32);
+    medians +7.5 / +7.2 / -15.0%; after costs and 10% never-graduates ~+8 / -7 / -15%. Oct 6 is 32 coins
+    in the quiet hours (00-06 UTC is the weakest slot pooled), so a warning, not a verdict. The buyback
+    itself is unchanged. A fourth set (Oct 6 afternoon on) is downloading; the bot's own paper data on the
+    home PC is the real test. No rule change.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: READ THE HOME PC DATA
+
+253. Trades a day and the slots   [MEASURED + FIXED]
+    The 24/7 bot finds ~60-170 rule coins a day and takes ~88 with 2 BOOST slots (a never-graduate holds a
+    slot for the 120-minute time stop); our laptop week made ~24. A coin turned away by full slots was
+    dropped for good; it now waits for a slot while it still passes the look. More slots (3: ~113 a day) or
+    freeing never-graduates' slots sooner (the dead-coin exit, #216) only multiply the edge we have, which
+    on Oct 4-6 is ~0: later, if the paper data shows an edge.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: LATER (your call on slots)
+
+254. Real-money sizing at ~90 trades a day   [RESEARCHED: STAY IN PAPER]
+    research/bankroll_sim_study.py: at today's 6.7% a trade the kill switch trips in every simulated month
+    within ~2 days, and on the corrected Oct 4-6 data (+0.4% a trade at book costs, +2.0% realistic) no size
+    and kill-switch setting has a median month above the start. Tiny sizes are worse (fixed fees). The share
+    of buys that never graduate decides it: ~5% -> clearly positive, ~15% -> clearly negative, break-even
+    ~10-12% (paper week 9.5%). Paper can tell a +10% edge in ~1 week and +5% in ~3 weeks at this rate.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: NO REAL MONEY YET
+
+255. Who else does our trade, and the farm's money   [MEASURED: NOTHING TO CHANGE]
+    research/wallet_roles_study.py on every trade of 42 coins: copycats are few (~2 a coin) and lose
+    (they sell early, median 274 s); nobody beats a 300 s sale; real fills match the candles within a few
+    points; crowding at 300 s is tiny. The farmers (holders 2 minutes before graduation) make ~+75 SOL a
+    coin, paid by the buyers after graduation: the supply of BOOST coins isn't going away.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP 300 s
+
+256. Can we tell a coin is pumped by its creator or a group?   [TESTED: CHANCE]
+    Your question. research/group_pump_study.py (full tapes from creation, funding traced on 21 coins):
+    every climbed BOOST coin is group-run (launch bundles on 94%, bundler-funded holders on 6 of 21), so
+    "is it a group" is always yes; of 12 markers (creator buy and holding, bundles, same-slot buys,
+    repeated sizes, top-1/top-10, buyers, first-30 s crowd) none beat chance on two later days (4 of 12 the
+    same way; shuffled outcomes give that 11% of the time). The groups sell into the buyback alongside us.
+    The tools' flags (GMGN bundler %, Bubblemaps) have weak published records (GMGN's own: 2 of 10 rugs).
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO BUILD
+
+257. Niche strategies others use (2025-26)   [RESEARCHED: NONE FOR US]
+    Completion arbs ("The 17.6 SOL Ghost": +4-6% on 68-73 SOL, needs capital and speed), second-wave rebound
+    buying (86.5% wins, still lost to exit slippage), fee-claim and community-takeover plays (unmeasured),
+    holder rewards (worthless over 5 minutes). Wash-trade counts predicted graduation pre-BOOST (10.8% vs
+    1.1%): could be a curve feature some day.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: SKIP
+
+258. pump.fun platform watch   [RESEARCHED + 1 FIX]
+    BOOST unchanged since Jul 21, funded from each coin's own liquidity. Since Sep 30 a pool's virtual SOL
+    can be negative: our price clamped it to 0 (fixed). The ~Oct 2 program upgrade doesn't break our
+    decoder (checked live). Idea: a daily check of pump.fun's public docs repository for new commits, with
+    an email, as an early warning (pump.fun ships breaking upgrades every ~3 months).
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+
+259. The 24/7 load fixes   [BUILT]
+    A read-only audit at ~90 trades a day found 8 problems, all fixed (385 tests): the slots-full drop
+    (#253); RPC load over Helius's free tier (the insider watch now polls every 10 s, fills and sales record
+    their price feed); silent small-buy check failures; the shadow resolver starving closed trades; no look
+    while pump.fun refused scans; the weekly research email never sent; report lines hidden; the nightly
+    backup freezing the bot.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE
+
+260. `memebot tax-export` before any real money   [IDEA]
+    Canada (general information, not tax advice): a bot making dozens of short trades a day likely counts as
+    business income; every swap is a disposition valued in CAD at the time; records for 6 years. The
+    journal has no CAD values, block times, separate rent/fees or wallet address. Build an export (CSV per
+    transaction + per position + year-end balances) and record SOL/USD and USD/CAD from the first real trade.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT M | MY CALL: BUILD BEFORE REAL MONEY
+
 ================================================================================
- MY TOP LIST (updated Oct 5)
+ MY TOP LIST (updated Oct 6)
+   Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the
+   wrong level and skipped the look's price check; the two 18-20x coins were impossible buys). On the bot's
+   real rule October is about break-even after costs and getting worse day by day (+25 / +9 /
+   0% a trade before costs, 32 coins on the last day). The buyback is unchanged and the farm feeding it is
+   very profitable, so the coins keep coming; nobody else trades it better; group markers don't help. Real
+   money stays off: at ~90 trades a day no size works on this data. 8 bugs at 24/7 load fixed. Next: the
+   home PC's own paper week (`memebot share`) and a fourth day of data decide.
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,
    every entry from 5 minutes to 6 hours after graduation, loses on October's 1,011
    graduations once the luckiest 2% are left out; other launchpads have no buyback of their
