@@ -12,7 +12,8 @@ _boost_pending_check, memebot/strategy/boost.py BoostScanner) does something els
   look     the first sight at 85%+ (buy_frac) starts a 15 s clock (buy_check_s); at the look it buys only at
            85-97% (max_buy_frac), else it looks again every 60 s, until the coin graduates or 120 min after the
            trigger (buy_wait_minutes)
-  fill     ~7 s after the look; sale 300 s after graduation; no stop
+  fill     ~7 s after the look; sale 300 s after graduation; no stop, but a buy still on the curve 120 min later
+           is sold then (exit_overrides.boost time_stop_minutes; the gain bar is out of reach, so it always fires)
   level    the bot's 85% is of the NOMINAL graduation price (PUMP_GRADUATION_MCAP_SOL); the replays use the last
            curve close before g, which is under the nominal price whenever the curve's last trades land in the
            graduation second (q10 0.83x, two coins 0.07x: a coin at 7% bought out in one trade)
@@ -24,13 +25,15 @@ older than that it also reads 1-minute candles from creation (the trigger, its h
 window touched 85%, pages the 1-second candles back to it. One-buy launches (under 60 s) are read from the old
 files, which reach their creation. Then the rule is rebuilt step by step on the same candles, each step one change:
 
-  V0  the 90-s replay as quoted (first 85% in the last 90 s, fill +22 s, no price check at the look)
-  V1  first 85% at any time (the window alone)
-  V2  + the look at +15 s must be at 85-97%, else again every 60 s (the look)
-  V3  + the trigger's filters and the 120-min wait (the full rule, on the replay's level)
-  V4  V3 on the nominal graduation price (the bot's own level: the full rule as the bot runs it)
-  V5  V4 with the bot's 5-second scans (sight and looks on a 5 s grid, averaged over the 5 phases)
-  and V0n: the 90-s replay on the nominal level (the level change alone)
+  V0   the 90-s replay as quoted (first 85% of the last curve close in the last 90 s, fill +22 s, no look check)
+  V1   first 85% at any time (the window alone)
+  V2   + the look at +15 s must be at 85-97%, else again every 60 s (the look)
+  V3   + the trigger's filters, the 120-min wait and the time stop (the full rule, on the replay's level)
+  V4   V3 on the nominal graduation price: the full rule as the bot runs it
+  V5   V4 with the bot's 5-second scans (sight and looks on a 5 s grid, averaged over the 5 phases)
+  and the same steps on the nominal level (V0n, V0Ln, V1n, V2n; L = with the look check): the replay's level is
+  polluted by coins whose last curve close is far under the graduation price (a 7%-of-graduation coin "bought" at
+  85% of 7% makes 18-21x), so the window's own effect is read on the bot's level
 
 For each set: trades, mean / median / mean without the best 2% (gross, graduates only), per-coin entry, hold and
 return of V0 vs V3 and V4 (same fill, earlier, later, dropped and why, new entrants), and a bootstrap 90% CI of
@@ -62,6 +65,7 @@ BEFORE_S, AFTER_S, PAGE = 1800.0, 310.0, 1000
 REPLAY_S, LOOK_S, FILL_S, RETRY_S, SALE_S = 90.0, 15.0, 7.0, 60.0, 300.0
 TRIGGER_FRAC, BUY_FRAC, MAX_FRAC = 0.60, 0.85, 0.97
 WAIT_S, MAX_AGE_S, MAX_BELOW_PEAK = 120 * 60.0, 12 * 3600.0, 0.15
+TIME_STOP_S = 120 * 60.0       # exit_overrides.boost time_stop_minutes: a buy still on the curve after 2 h is sold
 CLIMB_S = 60.0                 # a "one-buy launch" graduated within this of creation (holdout_check's cut)
 SCAN_S = 5.0                   # the bot's scan interval (scan_interval_s)
 SEED, BOOT = 1, 2000
@@ -323,11 +327,14 @@ def run(c: Coin, *, den: str = "gp", window: bool = False, look: bool = True, fi
     fill_t = dec + FILL_S
     if fill_t > g:
         return {"trade": False, "why": "graduated before the fill", "looks": looks}
-    e, s = c.at(fill_t), c.at(g + SALE_S)
+    sell_t = g + SALE_S
+    if filters and g > fill_t + TIME_STOP_S:
+        sell_t = fill_t + TIME_STOP_S                 # still on the curve 120 min after the buy: the time stop sells
+    e, s = c.at(fill_t), c.at(sell_t)
     if not e or not s:
         return {"trade": False, "why": "no price"}
     return {"trade": True, "why": "", "first_t": first, "fill_t": fill_t, "entry": e / d, "entry_nom": e / GRAD_PRICE_SOL,
-            "ret": s / e, "hold": g + SALE_S - fill_t, "looks": looks}
+            "ret": s / e, "hold": sell_t - fill_t, "looks": looks, "time_stop": sell_t < g}
 
 
 def run_grid(c: Coin, **kw) -> dict:
@@ -339,19 +346,31 @@ def run_grid(c: Coin, **kw) -> dict:
         return {"trade": False, "why": rs[0]["why"]}
     return {"trade": True, "w": len(tr) / len(rs), "ret": st.mean(r["ret"] for r in tr),
             "entry": st.mean(r["entry"] for r in tr), "entry_nom": st.mean(r["entry_nom"] for r in tr),
-            "hold": st.mean(r["hold"] for r in tr), "fill_t": tr[0]["fill_t"], "why": ""}
+            "hold": st.mean(r["hold"] for r in tr), "fill_t": tr[0]["fill_t"], "why": "",
+            "time_stop": st.mean(bool(r.get("time_stop")) for r in tr)}
 
 
 VARIANTS = {
-    "V0  90-s replay (as quoted)": lambda c: run(c, window=True, look=False, filters=False),
-    "V1  first 85% at any time": lambda c: run(c, look=False, filters=False),
-    "V2  + look at 85-97%, retries": lambda c: run(c, filters=False),
-    "V3  + trigger filters, 120 min": lambda c: run(c),
-    "V4  V3 on the nominal level": lambda c: run(c, den="nominal"),
-    "V5  V4 on 5-s scans": lambda c: run_grid(c, den="nominal"),
-    "V0n 90-s replay, nominal level": lambda c: run(c, den="nominal", window=True, look=False, filters=False),
-    "V0L 90-s replay + look check": lambda c: run(c, window=True, filters=False),
+    "V0   90-s replay (as quoted)": lambda c: run(c, window=True, look=False, filters=False),
+    "V1   first 85% at any time": lambda c: run(c, look=False, filters=False),
+    "V2   + look at 85-97%, retries": lambda c: run(c, filters=False),
+    "V3   + trigger filters, 120-min limits": lambda c: run(c),
+    "V4   V3 on the nominal level: the bot": lambda c: run(c, den="nominal"),
+    "V5   V4 on 5-s scans": lambda c: run_grid(c, den="nominal"),
+    "V0L  90-s replay + look check": lambda c: run(c, window=True, filters=False),
+    "V0n  90-s replay, nominal level": lambda c: run(c, den="nominal", window=True, look=False, filters=False),
+    "V0Ln 90-s + look check, nominal": lambda c: run(c, den="nominal", window=True, filters=False),
+    "V1n  first 85% any time, nominal": lambda c: run(c, den="nominal", look=False, filters=False),
+    "V2n  + look check, nominal": lambda c: run(c, den="nominal", filters=False),
 }
+# (from, to, what changes) as indexes into VARIANTS: first on the bot's level, then on the replay's
+STEPS = ((0, 7, "the nominal level (90-s replay)"), (7, 9, "the window alone, no look check"),
+         (8, 10, "the window, with the look check"), (9, 10, "the look check at 85-97%"),
+         (10, 4, "trigger filters, 120-min wait and time stop"), (4, 5, "5-s scans"),
+         (0, 4, "TOTAL: the full rule as the bot runs it"), (0, 5, "TOTAL, on 5-s scans"),
+         (0, 1, "replay's level: the window alone, no look"), (6, 2, "replay's level: the window, with the look"),
+         (1, 2, "replay's level: the look check"), (2, 3, "replay's level: filters and limits"),
+         (0, 3, "replay's level: total"))
 
 
 # ---------------------------------------------------------------- analysis
@@ -399,12 +418,39 @@ def fmt(s: tuple) -> str:
 
 def boot_diff(res: dict, coins: list[Coin], a: str, b: str, rng: random.Random) -> tuple[float, float, float]:
     """Bootstrap 90% CI (coins resampled) of book b's mean minus book a's."""
-    def mean(sample, v):
-        rows = [(res[v][c.mint].get("w", 1.0), res[v][c.mint]["ret"]) for c in sample if res[v][c.mint]["trade"]]
-        return stats(rows)[1] if rows else 0.0
-    point = mean(coins, b) - mean(coins, a)
-    vals = sorted(mean(s, b) - mean(s, a) for s in (rng.choices(coins, k=len(coins)) for _ in range(BOOT)))
+    def arr(v):   # per coin: (weight, weight x (sale / buy - 1)), zeros when not bought
+        out = []
+        for c in coins:
+            r = res[v][c.mint]
+            w = r.get("w", 1.0) if r["trade"] else 0.0
+            out.append((w, w * (r["ret"] - 1) if w else 0.0))
+        return out
+    A, B = arr(a), arr(b)
+
+    def mean(idx, X):
+        n = sum(X[i][0] for i in idx)
+        return sum(X[i][1] for i in idx) / n if n else 0.0
+    every = range(len(coins))
+    point = mean(every, B) - mean(every, A)
+    vals = []
+    for _ in range(BOOT):
+        idx = rng.choices(every, k=len(coins))
+        vals.append(mean(idx, B) - mean(idx, A))
+    vals.sort()
     return point, vals[int(0.05 * BOOT)], vals[int(0.95 * BOOT) - 1]
+
+
+def two_slots(results: list[dict], slots: int = 2) -> list[tuple[float, float]]:
+    """(weight, sale / buy) of the trades a book with `slots` positions takes, first come first served by buy time;
+    a position is held from the look that bought it to its sale."""
+    busy, kept = [], []
+    for r in sorted((r for r in results if r["trade"]), key=lambda r: r["fill_t"]):
+        start = r["fill_t"] - FILL_S
+        busy = [e for e in busy if e > start]
+        if len(busy) < slots:
+            busy.append(r["fill_t"] + r["hold"])
+            kept.append((r.get("w", 1.0), r["ret"]))
+    return kept
 
 
 def analyse(out: Path, old: dict) -> None:
@@ -425,7 +471,7 @@ def analyse(out: Path, old: dict) -> None:
             cov = (f": {sum(c.rule90 for c in climbed)} of {totals[name][0]} replay coins, "
                    f"{sum(not c.rule90 for c in climbed)} of {totals[name][1]} other climbed BOOST coins downloaded")
         print(f"\n== {name}{cov}; {len(cs) - len(climbed)} one-buy launches from the old files")
-        unc = sum(res['V3  + trigger filters, 120 min'][c.mint]["why"] == "uncovered" for c in cs)
+        unc = sum(res['V3   + trigger filters, 120-min limits'][c.mint]["why"] == "uncovered" for c in cs)
         if unc:
             print(f"   {unc} coins touched 85% before their 1-s candles reach (V3: left out, counted as no trade)")
         # V0 here vs the old files
@@ -435,15 +481,33 @@ def analyse(out: Path, old: dict) -> None:
               f"{len(climbed)} climbed coins")
         for v in names:
             rows = [(r.get("w", 1.0), r["ret"]) for c in cs if (r := res[v][c.mint])["trade"]]
-            line = f"   {v:<34}{fmt(stats(rows))}"
+            line = f"   {v:<40}{fmt(stats(rows))}"
             ent = [res[v][c.mint] for c in cs if res[v][c.mint]["trade"]]
             if ent:
                 line += (f"  entry {st.median(r['entry_nom'] for r in ent):.2f}x nominal (median), "
-                         f"hold {st.median(r['hold'] for r in ent) / 60:5.1f} min (median), max {max(r['hold'] for r in ent) / 60:.0f}")
+                         f"hold {st.median(r['hold'] for r in ent) / 60:4.1f} min (median), "
+                         f"{sum(r['hold'] > 600 for r in ent)} over 10 min, max {max(r['hold'] for r in ent) / 60:.0f}"
+                         + (f", {sum(r.get('time_stop', 0) for r in ent):g} time stops" if any(r.get('time_stop') for r in ent) else ""))
             print(line)
-        for v in names[1:6]:
-            p, a, b = boot_diff(res, cs, names[0], v, rng)
-            print(f"   {v[:4]} mean minus V0's: {p:+.1%} (90% CI {a:+.1%} .. {b:+.1%})")
+        if name != "all three":
+            print("   with the bot's 2-position cap (max_positions; graduates only, so slots are freer than live):")
+            for v in (names[0], names[4]):
+                print(f"      {v[:4].strip():<5}{fmt(stats(two_slots([res[v][c.mint] for c in cs])))}")
+        v0 = [c for c in cs if res[names[0]][c.mint]["trade"]]
+        if v0:
+            look = [c.at(res[names[0]][c.mint]["first_t"] + LOOK_S) / c.gp for c in v0]
+            hi_ = [c for c, p in zip(v0, look) if p > MAX_FRAC]
+            lo_ = [c for c, p in zip(v0, look) if p < BUY_FRAC]
+            print(f"   V0's coins at the +15 s look: {len(v0) - len(hi_) - len(lo_)} at 85-97%, {len(hi_)} past 97% "
+                  f"(V0 trade mean {st.mean(res[names[0]][c.mint]['ret'] for c in hi_) - 1 if hi_ else 0:+.1%}), "
+                  f"{len(lo_)} under 85% (mean {st.mean(res[names[0]][c.mint]['ret'] for c in lo_) - 1 if lo_ else 0:+.1%}); "
+                  f"{sum(c.gp < 0.95 * GRAD_PRICE_SOL for c in v0)} with a last curve close under "
+                  f"0.95x nominal, {sum(res[names[0]][c.mint]['entry_nom'] < BUY_FRAC for c in v0)} filled under 85% "
+                  f"of nominal")
+        print("   change in the mean trade, step by step (bootstrap 90% CI, coins resampled):")
+        for a_, b_, lab in STEPS:
+            p, a, b = boot_diff(res, cs, names[a_], names[b_], rng)
+            print(f"      {names[a_][:4].strip():>4} -> {names[b_][:4].strip():<5}{lab:<46}{p:+7.1%}  ({a:+.1%} .. {b:+.1%})")
         # coin by coin: V0 vs V3 (the window and the look, on the same level) and vs V4 (the bot)
         for v in (names[3], names[4]):
             both = [c for c in cs if res[names[0]][c.mint]["trade"] and res[v][c.mint]["trade"]]
@@ -456,7 +520,7 @@ def analyse(out: Path, old: dict) -> None:
             whys = {}
             for c in dropped:
                 whys[res[v][c.mint]["why"]] = whys.get(res[v][c.mint]["why"], 0) + 1
-            print(f"   V0 -> {v[:3]}: {len(both)} coins in both ({same_t} same fill second, {len(earlier)} earlier, "
+            print(f"   V0 -> {v[:3].strip()}: {len(both)} coins in both ({same_t} same fill second, {len(earlier)} earlier, "
                   f"{len(later)} later), {len(dropped)} dropped ({', '.join(f'{k} {n}' for k, n in sorted(whys.items(), key=lambda x: -x[1]))}), "
                   f"{len(entered)} entered")
             for lab, sel in (("earlier", earlier), ("later", later)):
@@ -474,8 +538,10 @@ def analyse(out: Path, old: dict) -> None:
                       f"best {max(x) - 1:+.0%}")
             if entered:
                 x = [res[v][c.mint]["ret"] for c in entered]
-                print(f"      entrants' trade: mean {st.mean(x) - 1:+.1%}, median {st.median(x) - 1:+.1%}; "
-                      f"hold median {st.median(res[v][c.mint]['hold'] for c in entered) / 60:.1f} min")
+                launches = sum(c.g - c.created < CLIMB_S for c in entered)
+                print(f"      entrants' trade ({len(entered) - launches} climbed, {launches} one-buy launches): mean "
+                      f"{st.mean(x) - 1:+.1%}, median {st.median(x) - 1:+.1%}; hold median "
+                      f"{st.median(res[v][c.mint]['hold'] for c in entered) / 60:.1f} min")
     big = sorted(((res[names[0]][c.mint]["ret"], c) for c in coins if res[names[0]][c.mint]["trade"]),
                  key=lambda x: -x[0])[:6]
     print("\n== the replay's biggest trades: V0 vs V3 vs V4 (sale / buy; entry x nominal)")

@@ -50,6 +50,22 @@ week's 169 shadow trades (research/shadow_oct2.csv, Sept 25 - Oct 2, never-gradu
 book's 7.7% at the time). Fixed random seed.
 
   python research/bankroll_sim_study.py --cliff data/cliff data/cliff_oct6 data/cliff_oct7 [--sims 1000]
+
+Result (Oct 6; 417 rule coins over 45 h; book costs unless noted; 45 hours, so a guide, not a forecast):
+  - 2 slots take ~111 trades a day (101-133 on the three real timelines), not 130-213: a coin that never graduates
+    holds its slot for the 2-hour time stop. 3 slots ~152; never-graduates out at 10 min ~177; both ~206.
+  - A trade averages +12.8% (realistic +14.5%), +5.5% without the two 10x+ coins; by day +13.7% / +6.1% / +20.3%
+    (Oct 5-6: -7.8% without its 20x coin, which 2 slots would have missed on the real timeline).
+  - Today's settings (6.7% a trade, 25% kill switch, 8% daily limit): the kill switch trips in every month, a median
+    2 days in, and real money's month ends at a median 0.87 SOL (10th-90th 0.59-1.92), 43% below the start.
+    Traded through: 16 SOL (10.7-21.9, mostly in the vault) if Oct 4-6 repeats, 0.9 (47% below the start) on Oct
+    5-6's coins alone. The 8% daily limit would fire ~21 days a month. The switch doesn't pick bad moments (10x+
+    coins come at the usual rate after a trip); it removes every ticket after it.
+  - 2% a trade with a 50% kill switch trips in ~4% of months: median 4.9 SOL (3.3-6.7); its 8% daily limit still
+    fires ~11 days a month (15%: ~4 days, median 5.9).
+  - Capacity: the edge halves at ~1.1-1.3 SOL a trade and is gone at ~2.7-3.2 SOL; under 0.25 SOL our impact
+    costs under 0.6 points.
+  - Paper at ~111 a day: a +10% edge clears mean - 1 SE in ~5 days (95%: ~10 days), +5% in ~4 weeks (~6 weeks).
 """
 
 from __future__ import annotations
@@ -558,17 +574,18 @@ def kill_vs_jackpots(P: Paths, real: Result, ign: Result, days: int) -> None:
     a10 = (after & ~P.ng & (P.m >= 10)).sum() / max(1, after.sum()) * 100
     before = valid & (k <= real.trip_k[:, None]) & (P.day >= real.trip_day[:, None] - 1) & tr[:, None]
     b3 = (before & ~P.ng & (P.m >= 3)).sum() / max(1, before.sum()) * 100
-    win = valid & tr[:, None] & (k > real.trip_k[:, None]) & (P.day <= real.trip_day[:, None] + 1)
+    n_day = max(1, round(valid.sum() / runs / days))      # a day's worth of trades
+    win = valid & tr[:, None] & (k > real.trip_k[:, None]) & (k <= real.trip_k[:, None] + n_day)
     hit24 = (win & ~P.ng & (P.m >= 10)).any(axis=1)[tr].mean() if tr.any() else float("nan")
-    any24 = 1 - math.exp(-base10 / 100 * valid.sum() / runs / days)
+    any24 = 1 - (1 - base10 / 100) ** n_day
     left10 = (after & ~P.ng & (P.m >= 10)).any(axis=1)[tr].mean() if tr.any() else float("nan")
     when = np.median(real.trip_day[tr]) + 1 if tr.any() else float("nan")
     print(f"  Does the kill switch stop us just before the jackpots? It trips in {tr.mean():.0%} of months, a median "
           f"{when:.0f} days in.")
     print(f"    3x+ coins per 100 trades: {base3:.1f} overall, {b3:.1f} in the day up to a trip (the drought that "
           f"causes it), {a3:.1f} after it; 10x+: {base10:.2f} overall, {a10:.2f} after.")
-    print(f"    a 10x+ coin within a day of the trip: {hit24:.0%} of tripped months (any day: {any24:.0%}); in the "
-          f"rest "
+    print(f"    a 10x+ coin in the day's worth of trades after the trip ({n_day}): {hit24:.0%} of tripped months (any "
+          f"{n_day} trades: {any24:.0%}); in the rest "
           f"of the month: {left10:.0%}. After a trip the jackpots come at the usual rate: the switch doesn't pick a "
           f"bad moment, it removes every ticket after it.")
     print(f"    tripped months: real money ends at {np.median(real.wealth[tr]):.2f} SOL (median) vs "
@@ -831,9 +848,9 @@ def main() -> None:
     dl = [simulate(P90, book, replace(R, frac=f), 30, **ign).dl_days.mean() for f in (0.01, 0.02, 0.03, 0.04, 2 / 30)]
     print("  days a month the 8% daily loss limit would fire, at 1 / 2 / 3 / 4 / 6.7% a trade: "
           + " / ".join(f"{x:.1f}" for x in dl))
-    safe = replace(R, frac=0.02, kill=0.40, min_sol=0.005)
+    safe = replace(R, frac=0.02, kill=0.50, min_sol=0.005)
     print("\n  A setting that trips in under 1 month in 10: 2% a trade (0.016 SOL at 0.8; risk_per_trade_pct 0.6, "
-          "min_position_sol 0.005), kill switch 40%, daily limit 8%:")
+          "min_position_sol 0.005), kill switch 50%, daily limit 8% / 15% / off:")
     print(HEAD)
     for c in (book, real):
         for days in (30, 90):
@@ -841,7 +858,7 @@ def main() -> None:
     for lim in (0.15, None):
         res = simulate(P90, book, replace(safe, daily=lim or 1.0), 30, daily=lim is not None)
         print(row(f"30 days, {book.name}, daily limit {f'{lim:.0%}' if lim else 'off'}", res, safe, 30))
-    print("  (here DD is the 40% kill switch tripping; DL counts the limit in force, 100% = never)")
+    print("  (here DD is the 50% kill switch tripping; DL counts the limit in force)")
 
     q24 = q_for(pool, 24, P_NG, 2)
     power_section(rng, pool, book, P_NG, max(300, sims // 3), [("2 slots", SKIP_Q, 2), ("24 a day", q24, 2)])
