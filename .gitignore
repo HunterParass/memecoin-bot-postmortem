@@ -31,3 +31,6 @@ logs/
 # Trained models and generated reports (local to each install)
 models/
 reports/
+
+# Claude Code agents' temporary worktrees
+/.claude/worktrees/
