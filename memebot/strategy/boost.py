@@ -86,6 +86,11 @@ KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
 MODEL_KEY = "boost_grad_model"  # the fitted graduation model (plain numbers)
 VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
+CLOSED_CHECKS = 5              # lookups a resolver pass keeps for closed trades (settling variants, re-scoring)
+# An open shadow trade this long after its trigger and under NEAR_GRAD_FRAC at its last lookup is looked up only
+# every SLOW_CHECK_EVERY_S: ~28% of triggers never reach 85% and stay open for 6 h, and the replay gives the same
+# result whenever it runs, so checking them every pass only crowds out the rest
+SLOW_CHECK_AFTER_S, SLOW_CHECK_EVERY_S, NEAR_GRAD_FRAC = 1800.0, 600.0, 0.75
 TAPE_PAGES = 3                 # up to 300 curve trades before each trigger (one request per 100)
 TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the trigger first
 TAPE_TRIES = 3
@@ -825,6 +830,7 @@ class ShadowBook:
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
         self._retry_at: dict[str, float] = {}   # "tape:mint" / "path:mint" -> earliest retry after a failure
+        self._next_check: dict[str, float] = {}  # mint -> next lookup of a slow open trade (SLOW_CHECK_EVERY_S)
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
         self.model = None                            # GradModel: scores each trigger once its tape is in
         self._model_retry_at = 0.0
@@ -947,17 +953,19 @@ class ShadowBook:
                    for n in pending)
 
     async def resolve_once(self, now: float, max_checks: int = 20) -> int:
-        """Look up open shadow trades that are at least 90 seconds old, and the rule variants not yet
-        settled. Returns how many shadow trades closed (under the current rules)."""
+        """Look up open shadow trades that are at least 90 seconds old (slow ones every SLOW_CHECK_EVERY_S), and
+        the rule variants not yet settled. Returns how many shadow trades closed (under the current rules)."""
         if self.api is None or self.costs is None:
             return 0
         todo = [t for t in self.trades if now - t.ts >= 90 and (
-            not t.done or (now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t)))]
+            not t.done and now >= self._next_check.get(t.mint, 0.0)
+            or t.done and now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t))]
         todo.sort(key=lambda t: (t.done, t.checks))  # open trades first: the switch depends on them
         closed = 0
-        # at most 5 resolved trades a pass (settling their variants), through the slow client
-        touched = [t for t in todo if not t.done][:max_checks]
-        touched += [t for t in todo if t.done][:min(5, max_checks - len(touched))]
+        # up to CLOSED_CHECKS resolved trades a pass (settling their variants), through the slow client: kept
+        # for them even when 20+ trades are open, or they would never settle at a 24/7 trigger rate
+        done = [t for t in todo if t.done][:min(CLOSED_CHECKS, max_checks)]
+        touched = [t for t in todo if not t.done][:max_checks - len(done)] + done
         for t in touched:
             t.checks += 1
             api = self.record_api if t.done else self.api  # settling variants of a resolved trade can wait
@@ -1014,6 +1022,11 @@ class ShadowBook:
                     t.variants[name] = r
             if t.done and not self._pending_variants(t) and not self._touch_pending(t):
                 self.save_candles(t, candles, g)
+            if t.done:
+                self._next_check.pop(t.mint, None)
+            elif g is None and now - t.ts >= SLOW_CHECK_AFTER_S and (
+                    not candles or candles[-1][4] < NEAR_GRAD_FRAC * GRAD_PRICE_SOL):
+                self._next_check[t.mint] = now + SLOW_CHECK_EVERY_S
         self._persist(touched)
         self.save(now)
         return closed

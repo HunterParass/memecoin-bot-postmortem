@@ -1227,6 +1227,41 @@ async def test_shadow_trades_scored_under_older_replay_rules_are_rescored():
     assert st.tick_ret_pct is None and st.path_tries == 0     # and queued for a second-by-second replay again
 
 
+def flat_api(frac: float) -> FakeSwapApi:
+    """Candles for every coin flat at `frac` of the graduation price: under the 85% buy level, so it stays open."""
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    return FakeSwapApi(rows=[(NOW + 60 * i, *(frac * GRAD_PRICE_SOL,) * 4) for i in range(-30, 400)])
+
+
+async def test_the_resolver_keeps_checks_for_closed_trades_while_many_are_open():
+    book = ShadowBook(Config().strategies.boost, None, flat_api(0.65), CostModel(Config().execution))
+    opened = [book.record(trig(f"O{i}", ts=NOW), traded=False) for i in range(25)]
+    old = [book.record(trig(f"C{i}", ts=NOW), traded=False) for i in range(3)]
+    for st in old:
+        st.exit_ts, st.ret_pct, st.reason = NOW + 200, 10.0, "test"     # closed under older replay rules
+    await book.resolve_once(NOW + 300)
+    assert [st.checks for st in old] == [1, 1, 1]                     # 25 open used to take all 20 lookups
+    assert sum(st.checks for st in opened) == 17 and not any(st.done for st in opened)
+
+
+async def test_open_shadow_trades_far_from_graduation_are_looked_up_every_10_minutes():
+    costs = CostModel(Config().execution)
+    slow_book = ShadowBook(Config().strategies.boost, None, flat_api(0.65), costs)
+    near_book = ShadowBook(Config().strategies.boost, None, flat_api(0.80), costs)
+    slow = slow_book.record(trig("SLOW", ts=NOW), traded=False)
+    near = near_book.record(trig("NEAR", ts=NOW), traded=False)
+    for dt in (300, 360):                                              # young: every pass
+        await slow_book.resolve_once(NOW + dt)
+    assert slow.checks == 2
+    for dt in (1900, 1960, 2020):                                      # 30 min on, at 65%: once in 10 minutes
+        await slow_book.resolve_once(NOW + dt)
+        await near_book.resolve_once(NOW + dt)
+    assert slow.checks == 3 and near.checks == 3                       # at 80% it is still looked up every pass
+    await slow_book.resolve_once(NOW + 1900 + 600)
+    assert slow.checks == 4 and not slow.done
+
+
 def test_dotenv_ignores_empty_template_lines_and_the_last_value_wins(tmp_path, monkeypatch):
     from memebot.config import load_dotenv
 
