@@ -36,8 +36,20 @@ files, which reach their creation. Then the rule is rebuilt step by step on the 
   85% of 7% makes 18-21x), so the window's own effect is read on the bot's level
 
 For each set: trades, mean / median / mean without the best 2% (gross, graduates only), per-coin entry, hold and
-return of V0 vs V3 and V4 (same fill, earlier, later, dropped and why, new entrants), and a bootstrap 90% CI of
-each book's mean minus V0's (coins resampled).
+return of V0 vs V3 and V4 (same fill, earlier, later, dropped and why, new entrants), a bootstrap 90% CI of each
+step's change in the mean (coins resampled), and V0 / V4 under the bot's 2-position cap (max_positions).
+
+Result (Oct 6; all 617 climbed BOOST coins and 1,084 one-buy launches; V0 reproduces the old files' replay on 617
+of 617): the window itself is not the problem. More than half the bot's buys (145 of 272) start from an 85% sight
+more than 90 s before graduation (median 3.7 min), but buying there instead moves the mean by -3 to +3 points
+(on the bot's level: -3.3 [-7.2, +0.5] with the look check, +3.2 [+0.4, +6.1] without) and holds stay ~6 min
+(33 of 272 over 10 min, 2 time stops). The replay is biased UP by two other simplifications: it never checks the
+price at the +15 s look (127 of its 417 coins were under 85% then, 44 past 97%), and its 85% is of the last curve
+close, not the bot's nominal level (169 fills under 85% of nominal, and the two 18-20x coins that carry the Oct
+5-6 and Oct 6 means were at 7% of graduation: the bot never sees them). The bot's full rule (V4), pooled: 272
+trades, mean +12.6%, median +5.3%, without the best 2% +4.5%, vs the replay's 417, +31.8%, +12.9%, +16.6% (mean
+-19.1 points, 90% CI -31.6 .. -8.5); per set +21.5% / +3.7% / -5.3% vs the quoted +33% / +24% / +41% (5-s scans,
+V5: +24.9% / +10.3% / +1.0%). Graduates only, before costs: both books still miss the coins that never graduate.
 
   python research/longwin_study.py --download --rate 0.5     # resumable; then
   python research/longwin_study.py
@@ -487,8 +499,17 @@ def analyse(out: Path, old: dict) -> None:
                 line += (f"  entry {st.median(r['entry_nom'] for r in ent):.2f}x nominal (median), "
                          f"hold {st.median(r['hold'] for r in ent) / 60:4.1f} min (median), "
                          f"{sum(r['hold'] > 600 for r in ent)} over 10 min, max {max(r['hold'] for r in ent) / 60:.0f}"
-                         + (f", {sum(r.get('time_stop', 0) for r in ent):g} time stops" if any(r.get('time_stop') for r in ent) else ""))
+                         + (f", {sum(r.get('time_stop', 0) for r in ent):g} time stops"
+                            if any(r.get('time_stop') for r in ent) else ""))
             print(line)
+        bot = [(c, res[names[4]][c.mint]) for c in cs if res[names[4]][c.mint]["trade"]]
+        if bot:
+            pre = [(c, r) for c, r in bot if r["first_t"] < c.g - REPLAY_S]
+            again = [r for _, r in bot if r["looks"] > 1]
+            print(f"   V4's buys: {len(pre)} of {len(bot)} first seen at 85% more than 90 s before graduation "
+                  f"(median {st.median(c.g - r['first_t'] for c, r in pre) / 60 if pre else 0:.1f} min before; trade mean "
+                  f"{st.mean(r['ret'] for _, r in pre) - 1 if pre else 0:+.1%}, median "
+                  f"{st.median(r['ret'] for _, r in pre) - 1 if pre else 0:+.1%}); {len(again)} bought on a later look")
         if name != "all three":
             print("   with the bot's 2-position cap (max_positions; graduates only, so slots are freer than live):")
             for v in (names[0], names[4]):
@@ -520,16 +541,17 @@ def analyse(out: Path, old: dict) -> None:
             whys = {}
             for c in dropped:
                 whys[res[v][c.mint]["why"]] = whys.get(res[v][c.mint]["why"], 0) + 1
-            print(f"   V0 -> {v[:3].strip()}: {len(both)} coins in both ({same_t} same fill second, {len(earlier)} earlier, "
-                  f"{len(later)} later), {len(dropped)} dropped ({', '.join(f'{k} {n}' for k, n in sorted(whys.items(), key=lambda x: -x[1]))}), "
-                  f"{len(entered)} entered")
+            why_s = ", ".join(f"{k} {n}" for k, n in sorted(whys.items(), key=lambda x: -x[1]))
+            print(f"   V0 -> {v[:3].strip()}: {len(both)} coins in both ({same_t} same fill second, {len(earlier)} "
+                  f"earlier, {len(later)} later), {len(dropped)} dropped ({why_s}), {len(entered)} entered")
             for lab, sel in (("earlier", earlier), ("later", later)):
                 if sel:
                     a = [res[names[0]][c.mint] for c in sel]
                     b = [res[v][c.mint] for c in sel]
                     print(f"      {lab} ({len(sel)}): fill {st.median(x['entry_nom'] for x in a):.2f} -> "
-                          f"{st.median(x['entry_nom'] for x in b):.2f}x nominal, hold {st.median(x['hold'] for x in a) / 60:.1f} -> "
-                          f"{st.median(x['hold'] for x in b) / 60:.1f} min, mean trade {st.mean(x['ret'] for x in a) - 1:+.1%} -> "
+                          f"{st.median(x['entry_nom'] for x in b):.2f}x nominal, hold "
+                          f"{st.median(x['hold'] for x in a) / 60:.1f} -> {st.median(x['hold'] for x in b) / 60:.1f} min, "
+                          f"mean trade {st.mean(x['ret'] for x in a) - 1:+.1%} -> "
                           f"{st.mean(x['ret'] for x in b) - 1:+.1%}, median {st.median(x['ret'] for x in a) - 1:+.1%} -> "
                           f"{st.median(x['ret'] for x in b) - 1:+.1%}")
             if dropped:
