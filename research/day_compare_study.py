@@ -14,7 +14,10 @@ a piece shorter than 2 h is merged into its neighbour, so the same hours of the 
      research/holdout_check.rule_coins, checked below): mean with a bootstrap 90% CI, median, mean without the
      best 2%, the shares at 2x+ / 3x+ / 10x+, the median fill over the graduation price, and how many of these
      coins fell off the cliff before our sale
-  C. the last set minus the first: bootstrap 90% CI of the change in the mean, median and mean without the best 2%
+     The same trade by UTC hour of the day, all sets pooled (the sets cover different hours: a day-to-day change
+     can be a time-of-day one)
+  C. each later set minus each earlier one: bootstrap 90% CI of the change in the mean, median and mean without
+     the best 2%
   D. a rough after-costs estimate per set: 90% of buys graduate at the set's average, the other 10% lose 88%,
      minus a 6.1% (paper book) or 4.6% (realistic) round trip, the break-even graduation share, and trades a
      day and 10x+ coins a month at that set's pace
@@ -49,23 +52,25 @@ BOOT, SEED = 5000, 1
 
 
 def coin(d: dict) -> dict | None:
-    """One graduate's numbers from its 1-second candles [[t, low, close], ...], or None without a curve."""
+    """One graduate's numbers from its 1-second candles [[t, low, close], ...]. A one-buy launch has no curve
+    candle: it counts as a graduation, with no graduation price ("gp" None) and no trade."""
     cs = sorted({c[0]: c for c in d.get("candles") or []}.values())  # early downloads repeated a page
     g = d.get("g")
-    if not cs or not g:
+    if not g:
         return None
     curve = [c for c in cs if c[0] < g]
+    out = {"mint": d["mint"], "g": g, "boost": d.get("boost_mode") != "NONE",
+           "climbed": g - d["created_ms"] / 1000 >= 60, "gp": None, "m": {}, "cliff": None, "sale": None,
+           "level": None}
     if not curve:
-        return None
-    gp = curve[-1][2]
+        return out
+    gp = out["gp"] = curve[-1][2]
     ts = [c[0] for c in cs]
 
     def at(t):
         i = bisect.bisect_right(ts, t) - 1
         return cs[i][2] if i >= 0 else None
-    out = {"mint": d["mint"], "g": g, "boost": d.get("boost_mode") != "NONE",
-           "climbed": g - d["created_ms"] / 1000 >= 60, "m": {s: (at(g + s) or 0) / gp for s in (60, 150, 300)},
-           "cliff": None, "sale": None, "level": None}
+    out["m"] = {s: (at(g + s) or 0) / gp for s in (60, 150, 300)}
     for t, low, c in cs:
         if t < g:
             continue
@@ -89,7 +94,7 @@ def load(folders: list[Path]) -> list[dict]:
         rows, dropped = [], 0
         for f in sorted(folder.glob("*.json")):
             d = json.loads(f.read_text())
-            if d["mint"] in seen or not d.get("candles"):
+            if d["mint"] in seen or "candles" not in d:
                 continue
             r = coin(d)
             if r is None:
@@ -110,9 +115,11 @@ def blocks(start: float, end: float) -> list[tuple[float, float]]:
     edges = [start] + [t for t in range(int(start // BLOCK_S + 1) * BLOCK_S, int(end), BLOCK_S)] + [end]
     out = [[a, b] for a, b in zip(edges, edges[1:])]
     while len(out) > 1 and out[0][1] - out[0][0] < MIN_BLOCK_S:
-        out[1][0] = out.pop(0)[0]
+        a = out.pop(0)[0]
+        out[0][0] = a
     while len(out) > 1 and out[-1][1] - out[-1][0] < MIN_BLOCK_S:
-        out[-2][1] = out.pop()[1]
+        b = out.pop()[1]
+        out[-1][1] = b
     return [tuple(x) for x in out]
 
 
@@ -133,7 +140,9 @@ def hm(t: float) -> str:
 
 
 def flow_line(label: str, rows: list[dict], hours: float) -> str:
-    cb = [r for r in rows if r["boost"] and r["climbed"]]
+    if not rows:
+        return f"   {label:<24}{hours:5.1f} h  no graduates"
+    cb = [r for r in rows if r["boost"] and r["climbed"] and r["gp"]]
     rule = [r for r in rows if r["sale"] is not None]
     cl = [r["cliff"] for r in cb if r["cliff"] is not None]
     fp = " / ".join(f"{st.median(r['m'][s] for r in cb):.2f}" for s in (60, 150, 300)) if cb else "-"
@@ -196,13 +205,21 @@ def main() -> None:
     allrows = [r for s in sets for r in s["rows"]]
     print(trade_line("all sets pooled", allrows))
 
-    first = [r["sale"] - 1 for r in sets[0]["rows"] if r["sale"] is not None]
-    last = [r["sale"] - 1 for r in sets[-1]["rows"] if r["sale"] is not None]
-    print(f"\n== C. {sets[-1]['name']} minus {sets[0]['name']} (bootstrap 90% CI, {BOOT} resamples of each set)")
+    print("  by UTC hour of the graduation, all sets pooled (the sets cover different hours of the day)")
+    for h in range(0, 24, 6):
+        print(trade_line(f"{h:02d}-{h + 6:02d} h UTC", [r for r in allrows if h <= time.gmtime(r["g"]).tm_hour < h + 6]))
+
+    print(f"\n== C. change between sets in our rule's trade (bootstrap 90% CI, {BOOT} resamples of each set)")
     rng = random.Random(SEED)
-    for name, f in (("mean", st.mean), ("median", st.median), ("mean without the best 2%", trim)):
-        diffs = sorted(f(rng.choices(last, k=len(last))) - f(rng.choices(first, k=len(first))) for _ in range(BOOT))
-        print(f"   {name}: {f(last) - f(first):+.1%} [{diffs[int(0.05 * BOOT)]:+.1%}, {diffs[int(0.95 * BOOT) - 1]:+.1%}]")
+    trades = [[r["sale"] - 1 for r in s["rows"] if r["sale"] is not None] for s in sets]
+    for i in range(len(sets)):
+        for j in range(i + 1, len(sets)):
+            a, b = trades[i], trades[j]
+            cells = []
+            for name, f in (("mean", st.mean), ("median", st.median), ("mean without the best 2%", trim)):
+                d = sorted(f(rng.choices(b, k=len(b))) - f(rng.choices(a, k=len(a))) for _ in range(BOOT))
+                cells.append(f"{name} {f(b) - f(a):+.1%} [{d[int(0.05 * BOOT)]:+.1%}, {d[int(0.95 * BOOT) - 1]:+.1%}]")
+            print(f"   {sets[j]['name']} minus {sets[i]['name']}: " + ", ".join(cells))
 
     print(f"\n== D. rough estimate after costs and non-graduates: {GRAD_SHARE:.0%} of buys graduate at the set's "
           f"average, the rest at {NONGRAD_LOSS:.0%}, minus the round trip (a trade's return)")
