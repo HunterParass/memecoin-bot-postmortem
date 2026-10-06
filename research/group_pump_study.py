@@ -16,22 +16,29 @@ decision (the look, 15 s after first sight of 85%; trades up to that second), sh
   launch_hold_pct    what the creator and those launch wallets still hold at the decision (%)
   sameslot_pct       share of the post-launch buy SOL (after the launch window, up to the decision) bought in slots
                      where 3+ different wallets bought (coordinated or busy)
-  samesize_pct       share of that buy SOL in "repeated sizes": a buy of 0.05+ SOL whose amount (to 0.0001 SOL, not
-                     a multiple of 0.05 SOL, i.e. not a UI preset) or token amount (to 1 token) was used by 3+
-                     different wallets
+  samesize_pct       share of that buy SOL in "repeated sizes": a buy of 0.05+ SOL whose amount (to 0.000001 SOL, and not
+                     a size seen on 5%+ of all coins, i.e. not a front-end preset) or token amount (to 1 token) was
+                     used by 3+ different wallets
   top1_pct           largest net holder at the decision (% of curve tokens); top10_pct the ten largest
   buyers             distinct wallets that bought up to the decision
   early_push_pct     share of the buy SOL after the first 30 s that came from wallets that had bought in the first
                      30 s (the launch crowd still pushing)
+  early_hold_pct     what the wallets that bought in the first 30 s hold at the decision (% of curve tokens); with
+                     top1_pct also tested at Ideas #172's own cuts (8% / 52%), fixed in September
+  transfer_pct       tokens sold on the curve by wallets beyond what they bought there (% of curve tokens): bags moved
+                     between wallets off the tape, then sold
   climb_avg_buy      the bot's own small-buy skip (Ideas #203; 75% -> 85% stretch, memebot.strategy.boost)
 
-Funding clusters (public RPC, a sample): for the 8 largest net holders at the decision, the funder is the source of
-the latest incoming SOL transfer (system transfer of 0.05+ SOL, inner instructions included) before the coin's
-creation, found with getSignaturesForAddress (paging back from the holder's first buy on the coin) and
-getTransaction (up to 10 transactions a holder). A funder that sent 1,000+ transactions in the 2 hours before the
-funding is a hub (an exchange or a bot's hot wallet) and links nothing. Holders are linked if they share a funder,
-were funded by the creator, or funded one another; cluster_pct is the linked holders' tokens (% of curve tokens)
-and cluster_n how many.
+Funding clusters (public RPC, 20 coins a set, evenly spaced in time): for the creator, the 8 largest net holders at
+the decision and the 4 largest launch-window buyers, the funder is the source of the latest incoming SOL transfer
+(system transfer of 0.05+ SOL, inner instructions included) before the coin's creation, found with
+getSignaturesForAddress (paging back from the wallet's first buy on the coin, or the creation transaction) and
+getTransaction (up to 4 transactions a wallet; a busier wallet stays "busy", unknown). A funder that sent 1,000+
+transactions in the 2 hours before the funding is a hub (an exchange or a hot wallet) and links nothing. Wallets
+are linked if they share a funder, one funded another, or were funded within 60 s of each other (bundler tools
+fund each wallet through its own fresh hop wallet: different funders, same minute); cluster_pct is the linked top holders' tokens (% of curve
+tokens), cluster_n how many; launch_linked counts launch buyers linked to the creator (the creator's own bundle).
+The same pass checks that the first trade's transaction created the coin and was paid for by the first buyer.
 
 Outcomes (1 s candles, data/cliff*): the 300 s trade (sale / our fill), dump at graduation (price at g+60 under
 0.7x the graduation price), jackpot (3x+ our fill at 300 s). Cuts are fixed on Oct 4-5 (data/cliff, a time-ordered
@@ -40,7 +47,7 @@ the same way on both later sets. The crowd's selling after the buy comes from da
 of Oct 5-6 rule coins, -120 s to +450 s around graduation), read only.
 
   python research/group_pump_study.py --download --out data/grouppump --rate 0.3        # tapes (resumes)
-  python research/group_pump_study.py --funding --out data/grouppump --per-set 25       # funders (public RPC)
+  python research/group_pump_study.py --funding --out data/grouppump --per-set 20       # funders (public RPC)
   python research/group_pump_study.py --out data/grouppump                              # the tables
 """
 
@@ -52,7 +59,6 @@ import bisect
 import json
 import statistics as st
 import sys
-import time
 from collections import defaultdict
 from dataclasses import astuple
 from pathlib import Path
@@ -69,9 +75,12 @@ MAX_PAGES = 60                  # 6,000 trades; busier tapes are marked truncate
 CURVE_TOKENS = 793_100_000.0
 LAUNCH_SLOTS = 2
 EARLY_S = 30.0
+LATE_S = 90.0                   # a "late buyer" first bought within this many seconds before our decision
 DUMP_AT, DUMP_X = 60.0, 0.7
 JACKPOT_X = 3.0
 CLIFF, HELD = 0.3, 0.6
+AGENT_SOL = 17.58               # pump.fun's buyback agent buys this much in ~30 buys after graduation
+TAPE_OK = (0.85, 1.05)          # net curve tokens sold at first sight of 85% (expected ~0.97)
 # trade rows saved: [slot, idx, wallet, is_buy, sol, tokens, tx, ts]
 SLOT, IDX, WAL, BUY, SOL, TOK, TX, TS = range(8)
 
@@ -196,11 +205,11 @@ def load_tapes(out: Path) -> dict[str, dict]:
 
 
 def presets(tapes: dict[str, dict], share: float = 0.05) -> set[float]:
-    """Buy sizes (to 0.0001 SOL) seen on 5%+ of the coins: front-end presets after fees (0.0988, 0.4938...),
+    """Buy sizes (to 0.000001 SOL) seen on 5%+ of the coins: front-end presets after fees (0.098765...),
     not coordination."""
     seen: dict[float, int] = defaultdict(int)
     for d in tapes.values():
-        for x in {round(t[SOL], 4) for t in d["trades"] if t[BUY] and t[SOL] >= 0.05}:
+        for x in {round(t[SOL], 6) for t in d["trades"] if t[BUY] and t[SOL] >= 0.05}:
             seen[x] += 1
     return {x for x, n in seen.items() if n >= max(3, share * len(tapes))}
 
@@ -230,10 +239,15 @@ def markers(d: dict, preset: set[float]) -> dict | None:
          "creator_buy_sol": sum(t[SOL] for t in win if t[WAL] == creator and t[BUY] and t[SLOT] == s0),
          "launch_pct": 100 * sum(t[TOK] for t in others) / CURVE_TOKENS, "launch_wallets": len(launch_set),
          "launch_set": sorted(launch_set)}
-    cf = climb_features([[t[TS], t[WAL], t[BUY], t[SOL], t[TOK]] for t in tr if t[TS] <= d["t85"]])
+    # the bot's first sight is on its own (on-chain) price scale, which the candles' graduation price can sit
+    # under; climb_features stops at the first trade at 85% of that scale, so feed it the trades to the look
+    cf = climb_features([[t[TS], t[WAL], t[BUY], t[SOL], t[TOK]] for t in tr if t[TS] <= look])
     m["climb_avg_buy"] = cf.get("climb_avg_buy")
     if not d["complete"]:
         return m
+    # at 85% of the graduation price ~97% of the curve's tokens are sold: a tape far off that has gaps
+    sold = sum(t[TOK] if t[BUY] else -t[TOK] for t in tr if t[TS] <= d["t85"]) / CURVE_TOKENS
+    m["tape_ok"] = TAPE_OK[0] <= sold <= TAPE_OK[1]
     upto = [t for t in tr if t[TS] <= look]
     net = net_at(upto, look)
     pos = sorted(((v, w) for w, v in net.items() if v > 0), reverse=True)
@@ -246,11 +260,11 @@ def markers(d: dict, preset: set[float]) -> dict | None:
     for t in post:
         by_slot[t[SLOT]].add(t[WAL])
         if t[SOL] >= 0.05:
-            sz[round(t[SOL], 4)].add(t[WAL])
+            sz[round(t[SOL], 6)].add(t[WAL])
             tk[round(t[TOK])].add(t[WAL])
 
     def repeated(t) -> bool:
-        return t[SOL] >= 0.05 and ((round(t[SOL], 4) not in preset and len(sz[round(t[SOL], 4)]) >= 3)
+        return t[SOL] >= 0.05 and ((round(t[SOL], 6) not in preset and len(sz[round(t[SOL], 6)]) >= 3)
                                    or len(tk[round(t[TOK])]) >= 3)
     later = [t for t in upto if t[BUY] and t[TS] > created + EARLY_S]
     m.update({
@@ -264,8 +278,20 @@ def markers(d: dict, preset: set[float]) -> dict | None:
         "sameslot_pct": 100 * sum(t[SOL] for t in post if len(by_slot[t[SLOT]]) >= 3) / tot,
         "samesize_pct": 100 * sum(t[SOL] for t in post if repeated(t)) / tot,
         "early_push_pct": 100 * sum(t[SOL] for t in later if t[WAL] in early) / (sum(t[SOL] for t in later) or 1e-9),
+        "early_hold_pct": 100 * sum(max(0.0, net.get(w, 0.0)) for w in early) / CURVE_TOKENS,
+        "transfer_pct": 100 * sum(-v for v in net.values() if v < 0) / CURVE_TOKENS,
         "age_s": look - created,
     })
+    first_buy: dict[str, float] = {}
+    for t in upto:
+        if t[BUY]:
+            first_buy.setdefault(t[WAL], t[TS])
+    top = [(w, v) for v, w in pos[:10]]
+    m["first_buy"] = {w: first_buy.get(w) for w, _ in top}
+    late = sum(v for w, v in top if (first_buy.get(w) or 0) >= look - LATE_S)
+    m["top10_late_share"] = 100 * late / (sum(v for _, v in top) or 1e-9)
+    m["top10_launch_share"] = 100 * sum(v for w, v in top if w in launch_set | {creator}) / (sum(v for _, v in top) or 1e-9)
+    m["first_buy_all"] = first_buy
     return m
 
 
@@ -273,9 +299,12 @@ def markers(d: dict, preset: set[float]) -> dict | None:
 
 RPC_URL = "https://api.mainnet-beta.solana.com"
 TOP_N = 8
+LAUNCH_N = 4                    # and the largest launch-window buyers besides the creator
+SIG_PAGE = 300
 FUND_MIN_SOL = 0.05
-MAX_TX = 10
+MAX_TX = 4                      # transactions read a wallet (most funders found were in the first 1-4)
 HUB_N, HUB_S = 1000, 7200.0
+CO_FUND_S = 60.0
 
 
 async def rpc_call(rpc, method: str, params: list):
@@ -320,9 +349,9 @@ async def funder_of(rpc, wallet: str, anchor: str, created: float) -> dict:
     out = {"status": "none", "checked": 0}
     before, pre, full = anchor, [], False
     for _ in range(3):
-        sigs = await rpc_call(rpc, "getSignaturesForAddress", [wallet, {"limit": 1000, "before": before}]) or []
+        sigs = await rpc_call(rpc, "getSignaturesForAddress", [wallet, {"limit": SIG_PAGE, "before": before}]) or []
         pre += [s for s in sigs if s.get("blockTime") and s["blockTime"] < created and not s.get("err")]
-        if len(sigs) < 1000:
+        if len(sigs) < SIG_PAGE:
             full = True
             break
         if pre:
@@ -344,11 +373,11 @@ async def funder_of(rpc, wallet: str, anchor: str, created: float) -> dict:
 
 
 def sample_for_funding(per_set: int) -> list[tuple[str, dict]]:
-    """Every k-th rule coin of each set (time order), `per_set` of them."""
+    """`per_set` rule coins of each set, evenly spaced in time order."""
     out = []
     for name, rows in chosen().items():
-        k = max(1, len(rows) // per_set)
-        out += [(name, c) for c in rows[::k][:per_set]]
+        n = min(per_set, len(rows))
+        out += [(name, rows[round(i * (len(rows) - 1) / max(1, n - 1))]) for i in range(n)]
     return out
 
 
@@ -363,48 +392,62 @@ async def funding(out: Path, per_set: int, rate: float) -> None:
     rpc.max_retry_wait_s, rpc.max_retries = 30.0, 4
     preset = presets(tapes)
     try:
-        todo = [(n, c) for n, c in sample_for_funding(per_set)
-                if c["mint"] in tapes and tapes[c["mint"]]["complete"] and not (fdir / f"{c['mint']}.json").exists()]
+        todo = []
+        for n, c in sample_for_funding(per_set):
+            f = fdir / f"{c['mint']}.json"
+            if c["mint"] in tapes and tapes[c["mint"]]["complete"] and \
+                    not (f.exists() and json.loads(f.read_text()).get("launch_traced")):
+                todo.append((n, c))
         print(f"{len(todo)} coins to trace", flush=True)
         for name, c in todo:
             d = tapes[c["mint"]]
             m = markers(d, preset)
-            if not m or not m.get("top_holders"):
+            if not m or not m.get("top_holders") or not m.get("tape_ok"):
                 continue
+            f = fdir / f"{c['mint']}.json"
+            rec = json.loads(f.read_text()) if f.exists() else {}
             created = d["created_ms"] / 1000
             first_buy = {}
             for t in d["trades"]:
                 if t[BUY] and t[WAL] not in first_buy:
                     first_buy[t[WAL]] = t[TX]
+            bought: dict[str, float] = defaultdict(float)
+            for t in d["trades"]:
+                if t[BUY] and t[SLOT] <= m["launch_s0"] + LAUNCH_SLOTS and t[WAL] != m["creator"]:
+                    bought[t[WAL]] += t[TOK]
+            launch = [w for w, _ in sorted(bought.items(), key=lambda kv: -kv[1])[:LAUNCH_N]]
             try:
-                ctx = await rpc_call(rpc, "getTransaction", [m["creation_tx"], {
-                    "encoding": "jsonParsed", "maxSupportedTransactionVersion": 1, "commitment": "confirmed"}])
-                logs = (ctx or {}).get("meta", {}).get("logMessages") or []
-                keys = (ctx or {}).get("transaction", {}).get("message", {}).get("accountKeys") or [{}]
-                creator_ok = {"create_in_tx": any("Instruction: Create" in x for x in logs),
-                              "fee_payer_is_first_buyer": keys[0].get("pubkey") == m["creator"]}
-                nodes = [w for w, _ in m["top_holders"][:TOP_N]]
-                wallets = ([m["creator"]] if m["creator"] and m["creator"] not in nodes else []) + nodes
-                funders = {}
+                creator_ok = rec.get("creator_check")
+                if creator_ok is None:
+                    ctx = await rpc_call(rpc, "getTransaction", [m["creation_tx"], {
+                        "encoding": "jsonParsed", "maxSupportedTransactionVersion": 1, "commitment": "confirmed"}])
+                    logs = (ctx or {}).get("meta", {}).get("logMessages") or []
+                    keys = (ctx or {}).get("transaction", {}).get("message", {}).get("accountKeys") or [{}]
+                    creator_ok = {"create_in_tx": any("Instruction: Create" in x for x in logs),
+                                  "fee_payer_is_first_buyer": keys[0].get("pubkey") == m["creator"]}
+                holders = rec.get("holders") or m["top_holders"][:TOP_N]
+                funders = rec.get("funders") or {}
+                wallets = [w for w in dict.fromkeys(([m["creator"]] if m["creator"] else [])
+                                                    + [w for w, _ in holders] + launch) if w not in funders]
 
                 async def trace(w: str) -> None:
                     anchor = m["creation_tx"] if w == m["creator"] else first_buy.get(w)
                     if not anchor:
                         return
                     funders[w] = await funder_of(rpc, w, anchor, created)
-                    f = funders[w].get("funder")
-                    if f and f not in hubs:
-                        hubs[f] = None
+                    f_ = funders[w].get("funder")
+                    if f_ and f_ not in hubs:
+                        hubs[f_] = None
                         sigs = await rpc_call(rpc, "getSignaturesForAddress",
-                                              [f, {"limit": HUB_N, "before": funders[w]["sig"]}]) or []
-                        hubs[f] = bool(len(sigs) >= HUB_N and sigs[0]["blockTime"] - sigs[-1]["blockTime"] < HUB_S)
+                                              [f_, {"limit": HUB_N, "before": funders[w]["sig"]}]) or []
+                        hubs[f_] = bool(len(sigs) >= HUB_N and sigs[0]["blockTime"] - sigs[-1]["blockTime"] < HUB_S)
                 await asyncio.gather(*(trace(w) for w in wallets))
             except Exception as exc:
                 print(f"{c['mint'][:6]}: {exc}", flush=True)
                 continue
-            (fdir / f"{c['mint']}.json").write_text(json.dumps({
+            f.write_text(json.dumps({
                 "set": name, "mint": c["mint"], "creator": m["creator"], "creator_check": creator_ok,
-                "holders": m["top_holders"][:TOP_N], "funders": funders}))
+                "holders": holders, "launch": launch, "launch_traced": True, "funders": funders}))
             hub_file.write_text(json.dumps(hubs))
             found = sum(v["status"] == "found" for v in funders.values())
             print(f"{name} {c['mint'][:6]}: {found}/{len(funders)} funders found, creator check {creator_ok}",
@@ -417,7 +460,8 @@ def clusters(rec: dict, hubs: dict[str, bool]) -> dict:
     """Link the creator and the top holders by shared (non-hub) funders, or one funding another."""
     creator, holders = rec["creator"], [w for w, _ in rec["holders"]]
     hold = {w: v for w, v in rec["holders"]}
-    nodes = list(dict.fromkeys(([creator] if creator else []) + holders))
+    launch = [w for w in rec.get("launch") or [] if w in rec["funders"]]
+    nodes = list(dict.fromkeys(([creator] if creator else []) + holders + launch))
     parent = {w: w for w in nodes}
 
     def find(w):
@@ -429,8 +473,9 @@ def clusters(rec: dict, hubs: dict[str, bool]) -> dict:
     def union(a, b):
         parent[find(a)] = find(b)
     by_funder: dict[str, list] = defaultdict(list)
+    fund = {w: v for w, v in rec["funders"].items() if v.get("status") == "found" and v["checked"] <= MAX_TX}
     for w in nodes:
-        f = (rec["funders"].get(w) or {}).get("funder")
+        f = (fund.get(w) or {}).get("funder")
         if not f or hubs.get(f):
             continue
         by_funder[f].append(w)
@@ -439,21 +484,32 @@ def clusters(rec: dict, hubs: dict[str, bool]) -> dict:
     for ws in by_funder.values():
         for w in ws[1:]:
             union(ws[0], w)
+    # funded within a minute of each other (bundler tools fund each wallet through its own fresh hop wallet,
+    # so the funders differ but the funding lands together)
+    timed = sorted((fund[w]["t"], w) for w in nodes if w in fund)
+    for (ta, a), (tb, b) in zip(timed, timed[1:]):
+        if tb - ta <= CO_FUND_S:
+            union(a, b)
     size: dict[str, int] = defaultdict(int)
     for w in nodes:
         size[find(w)] += 1
     linked = [w for w in holders if size[find(w)] >= 2]
-    known = [w for w in holders if (rec["funders"].get(w) or {}).get("status") == "found"]
+    known = [w for w in holders if w in fund]
     return {"cluster_n": len(linked), "members": linked, "cluster_pct": 100 * sum(hold[w] for w in linked) / CURVE_TOKENS,
             "creator_linked": sum(1 for w in holders if w != creator and creator and find(w) == find(creator)),
+            "launch_traced": len(launch),
+            "launch_linked": sum(1 for w in launch if creator and find(w) == find(creator)),
+            "launch_grouped": sum(1 for w in launch if size[find(w)] >= 2),
             "largest": max(size.values()) if size else 0, "known": len(known),
-            "hub_funded": sum(1 for w in holders if hubs.get((rec["funders"].get(w) or {}).get("funder") or ""))}
+            "hub_funded": sum(1 for w in holders if hubs.get((fund.get(w) or {}).get("funder") or ""))}
 
 
 # ---------------------------------------------------------------- analysis
 
 MARKERS = ["creator_buy_sol", "creator_hold_pct", "launch_pct", "launch_hold_pct", "sameslot_pct", "samesize_pct",
-           "top1_pct", "top10_pct", "buyers", "early_push_pct", "cluster_pct"]
+           "top1_pct", "top10_pct", "buyers", "early_push_pct", "early_hold_pct", "transfer_pct", "cluster_pct"]
+# Ideas #172's leads (43 forward coins, Sept): cuts fixed there, so every October set is out of sample
+PRIOR = [("top1_pct", 8.0, "top wallet holds 8%+ (#172)"), ("early_hold_pct", 52.0, "first-30 s wallets hold 52%+ (#172)")]
 
 
 def spearman(xs: list[float], ys: list[float]) -> float | None:
@@ -532,8 +588,53 @@ def test_markers(by_set: dict[str, list[dict]], names: list[str]) -> None:
             print("      same way on both later sets: " + ", ".join(f"{k} {'YES' if v else 'no'}" for k, v in same.items()))
     if tally:
         n = sum(1 for _ in names)
-        print(f"\n   tally over {n} markers: " + ", ".join(f"{k} {v}" for k, v in tally.items())
-              + f" (by chance about a quarter: {n / 4:.1f} each)")
+        null = shuffled_tally(by_set, names)
+        print(f"\n   tally over {n} markers: " + ", ".join(f"{k} {v}" for k, v in tally.items()))
+        if null:
+            print("   with the outcomes shuffled within each set (500 times; markers keep their correlations): "
+                  + ", ".join(f"{k} {st.mean(v):.1f} on average, as many or more {sum(x >= tally[k] for x in v) / len(v):.0%}"
+                              f" of the time" for k, v in null.items()))
+
+
+def shuffled_tally(by_set: dict[str, list[dict]], names: list[str], n: int = 500, seed: int = 7) -> dict:
+    """How many markers point the same way on both later sets when the outcomes are shuffled within each set."""
+    import random
+    rnd = random.Random(seed)
+    masks = {}
+    for name in names:
+        train = [r for r in by_set[TRAIN] if r.get(name) is not None]
+        if len(train) < 20:
+            continue
+        cut, op = cut_of([r[name] for r in train])
+        masks[name] = {s: [(r[name] > cut if op == ">" else r[name] >= cut) if r.get(name) is not None else None
+                           for r in rows] for s, rows in by_set.items()}
+    if not masks:
+        return {}
+    keys = ("mean", "median", "dump", "jack")
+    vals = {s: [(r["sale"], r["g60"] < DUMP_X, r["sale"] >= JACKPOT_X) for r in rows] for s, rows in by_set.items()}
+
+    def diffs(mask, out):
+        h = [o for m, o in zip(mask, out) if m is True]
+        lo = [o for m, o in zip(mask, out) if m is False]
+        if len(h) < 5 or len(lo) < 5:
+            return None
+        return {"mean": st.mean(o[0] for o in h) - st.mean(o[0] for o in lo),
+                "median": st.median(o[0] for o in h) - st.median(o[0] for o in lo),
+                "dump": st.mean(o[1] for o in h) - st.mean(o[1] for o in lo),
+                "jack": st.mean(o[2] for o in h) - st.mean(o[2] for o in lo)}
+    res = {k: [] for k in keys}
+    for _ in range(n):
+        sh = {s: rnd.sample(v, len(v)) for s, v in vals.items()}
+        count = dict.fromkeys(keys, 0)
+        for name, mk in masks.items():
+            d = {s: diffs(mk[s], sh[s]) for s in by_set}
+            if any(v is None for v in d.values()):
+                continue
+            for k in keys:
+                count[k] += all((d[t][k] > 0) == (d[TRAIN][k] > 0) and d[t][k] != 0 for t in TESTS)
+        for k in keys:
+            res[k].append(count[k])
+    return res
 
 
 def describe(rows: list[dict]) -> None:
@@ -547,7 +648,8 @@ def describe(rows: list[dict]) -> None:
         print(f"   {name:17s} {fmt_s.format(st.median(v))} [{fmt_s.format(p(0.25))}-{fmt_s.format(p(0.75))}] "
               f"({len(v)} coins)")
     for name in ("age_s", "buyers", "creator_buy_sol", "creator_hold_pct", "launch_wallets", "launch_pct",
-                 "launch_hold_pct", "top1_pct", "top10_pct", "sameslot_pct", "samesize_pct", "early_push_pct"):
+                 "launch_hold_pct", "top1_pct", "top10_pct", "top10_late_share", "top10_launch_share",
+                 "sameslot_pct", "samesize_pct", "early_push_pct", "early_hold_pct", "transfer_pct"):
         q(name, "{:.2f}" if name == "creator_buy_sol" else "{:.1f}")
     c = [r for r in rows if r.get("creator_hold_pct") is not None]
     if c:
@@ -555,6 +657,15 @@ def describe(rows: list[dict]) -> None:
               f"sold some before our buy on {sum(r['creator_sold'] for r in c) / len(c):.0%}, still holds 1%+ of the "
               f"curve on {sum(r['creator_hold_pct'] >= 1 for r in c) / len(c):.0%}, is the top holder on "
               f"{sum(bool(r['top_holders']) and r['top_holders'][0][0] == r['creator'] for r in c) / len(c):.0%}")
+        seen: dict[str, int] = defaultdict(int)
+        for r in c:
+            for w, _ in r["top_holders"]:
+                seen[w] += 1
+        rep = [sum(v for w, v in r["top_holders"] if seen[w] >= 3) / (sum(v for _, v in r["top_holders"]) or 1e-9)
+               for r in c]
+        print(f"   top-10 holders that are also top-10 holders on 2+ other coins of these sets (farm wallets; uses "
+              f"later coins, so a description, not a marker): {st.mean(rep):.0%} of top-10 holdings (median coin "
+              f"{st.median(rep):.0%}); {sum(v >= 3 for v in seen.values())} such wallets")
         print(f"   launch bundle (2+ other wallets in the creation slot or the 2 after): "
               f"{sum(r['launch_wallets'] >= 2 for r in c) / len(c):.0%} of coins; launch crowd still holding 10%+ "
               f"of the curve at our buy: {sum(r['launch_hold_pct'] >= 10 for r in c) / len(c):.0%}")
@@ -562,12 +673,12 @@ def describe(rows: list[dict]) -> None:
 
 def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: dict[str, dict]) -> None:
     """When the launch crowd and the top holders sell, against graduation and the cliff (data/wallets tapes)."""
-    buckets = ("before graduation", "0-300 s (BOOST, to our sale)", "300 s to the cliff", "the cliff +-5 s",
-               "after the cliff (to 450 s)")
-    groups = {"creator": defaultdict(float), "launch crowd": defaultdict(float), "top-10 others": defaultdict(float),
-              "funding cluster": defaultdict(float), "everyone else": defaultdict(float)}
+    buckets = ("before graduation", "0-300 s (to our sale)", "300 s to the buyback's end",
+               "the 30 s after its end (the cliff)", "later (to 450 s)")
+    groups = {k: defaultdict(float) for k in ("creator", "launch crowd", "funding cluster", "top-10 early buyers",
+                                              "top-10 late buyers", "everyone else")}
     held = defaultdict(float)
-    cliff_share, n = [], 0
+    cliff_share, n, ends, cliff_all = [], 0, [], [0.0, 0.0]
     for r in rows:
         f = wallets_dir / f"{r['mint']}.json"
         if not f.exists() or not tapes[r["mint"]]["complete"] or r.get("top_holders") is None:
@@ -590,12 +701,25 @@ def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: d
             if x in clus:
                 return "funding cluster"
             if x in top:
-                return "top-10 others"
+                late = (r["first_buy"].get(x) or 0) >= d["look_t"] - LATE_S
+                return "top-10 late buyers" if late else "top-10 early buyers"
             return "everyone else"
         for x, v in net.items():
             if v > 0:
                 held[role(x)] += v
-        g, cl = r["g"], r["cliff"]
+        g = r["g"]
+        agent: dict[str, list] = defaultdict(list)
+        for t in w["trades"]:
+            if t["is_buy"] and 0 <= t["ts"] - g <= 420:
+                agent[t["wallet"]].append(t)
+        cand = [v for v in agent.values() if len(v) >= 20]
+        if not cand:
+            continue
+        best = min(cand, key=lambda v: abs(sum(t["sol"] for t in v) - AGENT_SOL))
+        if abs(sum(t["sol"] for t in best) - AGENT_SOL) > 3:
+            continue
+        cl = max(t["ts"] for t in best) - g      # the buyback's last buy; the farmers dump right after
+        ends.append(cl)
         seen, sold = set(), defaultdict(float)
         cl_sell = defaultdict(float)
         for t in sorted(w["trades"], key=lambda t: (t["slot"], t["idx"])):
@@ -603,31 +727,31 @@ def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: d
                 continue
             seen.add((t["slot"], t["idx"]))
             x = t["wallet"]
+            dt = t["ts"] - g
+            if cl <= dt <= cl + 30:
+                cliff_all[0] += t["sol"]
+                cliff_all[1] += t["sol"] if net.get(x, 0) > 0 else 0.0
             if net.get(x, 0) <= 0:
                 continue
-            dt = t["ts"] - g
-            if cl is not None and cl - 5 <= dt <= cl + 5:
+            b = 0 if dt < 0 else 1 if dt < 300 else 2 if dt < cl else 3 if dt <= cl + 30 else 4
+            if cl <= dt <= cl + 30:
                 b = 3
-            elif dt < 0:
-                b = 0
-            elif dt < 300:
-                b = 1
-            elif cl is not None and dt > cl + 5:
-                b = 4
-            else:
-                b = 2
             take = min(t["tokens"], max(0.0, net[x] - sold[x]))
             sold[x] += take
             groups[role(x)][b] += take
-            if cl is not None and cl - 5 <= dt <= cl + 5:
+            if cl <= dt <= cl + 30:
                 cl_sell[role(x)] += t["sol"]
-        if cl is not None and sum(cl_sell.values()):
+        if sum(cl_sell.values()):
             cliff_share.append(cl_sell)
     if not n:
         print("\n== selling after our buy: no coins with both tapes yet")
         return
-    print(f"\n== who sells what they held at our buy, and when ({n} Oct 5-6 coins with data/wallets tapes; "
-          f"share of each group's tokens at our buy, sold in each window)")
+    if not ends:
+        print("\n== selling after our buy: no coins with both tapes yet")
+        return
+    print(f"\n== who sells what they held at our buy, and when ({len(ends)} Oct 5-6 coins with data/wallets tapes and "
+          f"the buyback found; its last buy a median {st.median(ends):.0f} s after graduation; share of each group's "
+          f"tokens at our buy, sold in each window; holders at our buy only, later buys not counted)")
     for role_, b in groups.items():
         if held[role_] <= 0:
             continue
@@ -639,7 +763,8 @@ def selling(tapes: dict[str, dict], rows: list[dict], wallets_dir: Path, fund: d
             for k, v in c.items():
                 tot[k] += v
         s = sum(tot.values())
-        print(f"   the cliff (+-5 s, {len(cliff_share)} coins): SOL sold by " +
+        print(f"   the 30 s after the buyback's end: {cliff_all[0] / len(ends):.1f} SOL sold a coin, "
+              f"{cliff_all[1] / (cliff_all[0] or 1e-9):.0%} of it by wallets that held at our buy; theirs by role: " +
               ", ".join(f"{k} {v / s:.0%}" for k, v in sorted(tot.items(), key=lambda kv: -kv[1])))
 
 
@@ -657,13 +782,16 @@ def analyse(out: Path, wallets_dir: Path) -> None:
     print(f"{len(tapes)} tapes ({sum(not d['complete'] for d in tapes.values())} truncated at {MAX_PAGES} pages), "
           f"{len(preset)} preset buy sizes left out of 'repeated sizes'")
     for name, coins in chosen().items():
-        rows = []
+        rows, gappy = [], 0
         for c in coins:
             d = tapes.get(c["mint"])
             if not d:
                 continue
             m = markers(d, preset)
             if not m:
+                continue
+            if d["complete"] and not m.get("tape_ok"):
+                gappy += 1
                 continue
             r = {**c, **m}
             if c["mint"] in fund:
@@ -672,7 +800,8 @@ def analyse(out: Path, wallets_dir: Path) -> None:
             rows.append(r)
         skip = [r for r in rows if r.get("climb_avg_buy") is not None and r["climb_avg_buy"] < 0.3]
         print(f"   {name}: {len(rows)} of {len(coins)} rule coins downloaded "
-              f"({sum(tapes[r['mint']]['complete'] for r in rows)} complete); {len(skip)} small-buy climbs "
+              f"({sum(tapes[r['mint']]['complete'] for r in rows)} complete, {gappy} more left out with gaps in the "
+              f"tape); {len(skip)} small-buy climbs "
               f"(the bot skips them) left out")
         rows = [r for r in rows if r not in skip]
         by_set[name] = rows
@@ -683,6 +812,14 @@ def analyse(out: Path, wallets_dir: Path) -> None:
             print(f"   {name:7s}: {fmt(outcome(rows))}")
     describe([r for r in all_rows if tapes[r["mint"]]["complete"]])
     test_markers(by_set, [m for m in MARKERS if m != "cluster_pct"])
+    print("\n== Ideas #172's leads at their own September cuts (no tuning: every set is out of sample)")
+    for name, cut, label in PRIOR:
+        print(f"   {label}:")
+        for s_, rows in by_set.items():
+            rows = [r for r in rows if r.get(name) is not None]
+            h, lo = [r for r in rows if r[name] >= cut], [r for r in rows if r[name] < cut]
+            print(f"      {s_:7s}: yes " + (fmt(outcome(h)) if h else "  0 coins") + " | no "
+                  + (fmt(outcome(lo)) if lo else "0 coins"))
     if fund:
         funding_report(by_set, fund, hubs)
     selling(tapes, by_set.get("oct5-6", []), wallets_dir, fund)
@@ -694,7 +831,7 @@ def funding_report(by_set: dict[str, list[dict]], fund: dict[str, dict], hubs: d
     ages = []
     for r in rows:
         for w, v in fund[r["mint"]]["funders"].items():
-            st_n[v["status"]] += 1
+            st_n["busy" if v["status"] == "found" and v["checked"] > MAX_TX else v["status"]] += 1
             if v.get("age_h") is not None and w != r["creator"]:
                 ages.append(v["age_h"])
     cc = [fund[r["mint"]]["creator_check"] for r in rows]
@@ -702,7 +839,7 @@ def funding_report(by_set: dict[str, list[dict]], fund: dict[str, dict], hubs: d
     print(f"   creator check: the first trade's transaction created the coin on "
           f"{sum(c['create_in_tx'] for c in cc)}/{len(cc)}, its fee payer was the first buyer on "
           f"{sum(c['fee_payer_is_first_buyer'] for c in cc)}/{len(cc)}")
-    print(f"   funders: " + ", ".join(f"{k} {v}" for k, v in st_n.items())
+    print("   funders: " + ", ".join(f"{k} {v}" for k, v in st_n.items())
           + f"; {sum(hubs.values())} of {len(hubs)} distinct funders are hubs (exchanges / hot wallets)")
     if ages:
         ages.sort()
@@ -719,6 +856,16 @@ def funding_report(by_set: dict[str, list[dict]], fund: dict[str, dict], hubs: d
               f"{st.mean(r['cluster_pct'] for r in rs):.1f}%); linked to the creator "
               f"{sum(r['creator_linked'] > 0 for r in rs) / len(rs):.0%} of coins; funders found for "
               f"{st.mean(r['known'] for r in rs):.1f} of {TOP_N} holders")
+        big = sorted(r["largest"] for r in rs)
+        print(f"            largest linked group among the traced wallets: median {st.median(big):.0f}, "
+              f"5+ wallets on {sum(b >= 5 for b in big) / len(big):.0%} of coins, sizes {big}")
+        lt = [r for r in rs if r.get("launch_traced")]
+        if lt:
+            print(f"            launch buyers traced {sum(r['launch_traced'] for r in lt)} on {len(lt)} coins: linked to "
+                  f"the creator {sum(r['launch_linked'] for r in lt)} (coins with 1+: "
+                  f"{sum(r['launch_linked'] > 0 for r in lt) / len(lt):.0%}), linked to anyone "
+                  f"{sum(r['launch_grouped'] for r in lt)} (coins with 2+: "
+                  f"{sum(r['launch_grouped'] >= 2 for r in lt) / len(lt):.0%})")
     test_markers({k: [r for r in v if "cluster_n" in r] for k, v in by_set.items()}, ["cluster_pct", "cluster_n"])
 
 
@@ -728,8 +875,8 @@ def main() -> None:
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--rate", type=float, default=0.3)
     ap.add_argument("--funding", action="store_true")
-    ap.add_argument("--per-set", type=int, default=25)
-    ap.add_argument("--rpc-rate", type=float, default=2.5)
+    ap.add_argument("--per-set", type=int, default=20)
+    ap.add_argument("--rpc-rate", type=float, default=1.5)
     ap.add_argument("--wallets", default="data/wallets")
     args = ap.parse_args()
     if args.download:

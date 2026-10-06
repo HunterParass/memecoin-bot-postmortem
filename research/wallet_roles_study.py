@@ -374,11 +374,11 @@ def section_copycats(coins: list[dict], prior: dict[str, int]) -> dict:
     rows = [(r["b_sol"], r["s_sol"] + r["mark"]) for r in cc_rows]
     lo, hi = boot_ci(rows)
     res = [r["result"] for r in cc_rows]
-    ours = st.mean(c["sale"] - 1 for c in {id(r["coin"]): r["coin"] for r in cc_rows}.values())
+    ours = st.mean(r["coin"]["sale"] - 1 for r in cc_rows)       # our trade on the same coin, trade for trade
     print(f"   their realised result (SOL out / SOL in, before fees): {pct(ratio(sum(b for _, b in rows), sum(a for a, _ in rows)))} "
           f"of all their SOL (95% interval {pct(lo)} to {pct(hi)}), avg trade {pct(st.mean(res))}, median "
-          f"{pct(st.median(res))}, {sum(x > 0 for x in res) / len(res):.0%} in profit; our 300 s sale on the same coins "
-          f"avg {pct(ours)}")
+          f"{pct(st.median(res))}, {sum(x > 0 for x in res) / len(res):.0%} in profit; our 300 s sale on the same coins, trade "
+          f"for trade: avg {pct(ours)}, median {pct(st.median(r['coin']['sale'] - 1 for r in cc_rows))}")
     # every late curve buyer at the copycat level, by when it sold (no selection on the exit)
     print(f"\n   every wallet that bought only in the last 90 s at {LEVEL[0]:.0%}-{LEVEL[1]:.0%}, by when it sold "
           f"most of its tokens (no selection on the exit):")
@@ -495,6 +495,38 @@ def section_walk_forward(coins: list[dict], late_rows: list[dict], prior: dict[s
               f"{st.median(r['sell_t'] for r in rs if r['sell_t'] is not None):.0f} s")
 
 
+def section_postgrad(coins: list[dict]) -> None:
+    """The recurring traders after graduation: do the profitable ones stay profitable (walk-forward)?"""
+    mid = len(coins) // 2
+    rows = defaultdict(list)
+    for i, c in enumerate(coins):
+        for k, w in c["ws"].items():
+            if w["role"] != "post-graduation buyer" or w["b_tok"] <= 0:
+                continue
+            rows[k].append({"half": int(i >= mid), "b": w["b_sol"], "s": w["s_sol"],
+                            "closed": w["s_tok"] >= 0.95 * w["b_tok"],
+                            "fb": min(b["ts"] for b in w["buys"]) - c["g"],
+                            "ls": max((x["ts"] for x in w["sells"]), default=c["g"] + MARK_S) - c["g"]})
+    closed = [r for v in rows.values() for r in v if r["closed"]]
+    still = [r for v in rows.values() for r in v if not r["closed"]]
+    print(f"\n== 1c. TRADERS AFTER GRADUATION: {len(closed)} wallet-coins sold out within 450 s: "
+          f"{pct(ratio(sum(r['s'] for r in closed), sum(r['b'] for r in closed)))} of their SOL; {len(still)} didn't "
+          f"(or moved the tokens to another wallet), {sum(r['b'] for r in still):.0f} SOL in")
+    picks = {"wallets sold out on 3+ first-half coins": lambda v: len(v) >= 3,
+             "...in profit there": lambda v: len(v) >= 3 and sum(r["s"] - r["b"] for r in v) > 0}
+    for name, ok in picks.items():
+        sel = [k for k, v in rows.items() if ok([r for r in v if r["half"] == 0 and r["closed"]])]
+        first = [r for k in sel for r in rows[k] if r["half"] == 0 and r["closed"]]
+        later = [r for k in sel for r in rows[k] if r["half"] == 1]
+        later_c = [r for r in later if r["closed"]]
+        if not first or not later_c:
+            continue
+        print(f"   {name}: {len(sel)} wallets; first half {pct(ratio(sum(r['s'] for r in first), sum(r['b'] for r in first)))} "
+              f"({len(first)} trades) -> second half {pct(ratio(sum(r['s'] for r in later_c), sum(r['b'] for r in later_c)))} "
+              f"({len(later_c)} sold out, {len(later) - len(later_c)} not); they buy a median {st.median(r['fb'] for r in later_c):.0f} s "
+              f"after graduation and sell by {st.median(r['ls'] for r in later_c):.0f} s")
+
+
 def dump_of(c: dict) -> dict | None:
     """The biggest sell-off after graduation in the tape: the 3 seconds with the most SOL sold (0-450 s), if it
     took 10+ SOL and the price fell 30%+ across it."""
@@ -517,6 +549,7 @@ def section_crowding(coins: list[dict]) -> None:
           "or its biggest dump (3 s with 10+ SOL sold and a 30%+ fall) if that comes after 240 s")
     sells = defaultdict(lambda: [0, 0.0, 0, 0.0, 0])  # second -> [sales, SOL, coins live, late-curve sales, sellers]
     per_coin, dumps = [], []
+    roles_at, roles_before = Counter(), Counter()
     for c in coins:
         g = c["g"]
         d = c["dump"]
@@ -543,6 +576,12 @@ def section_crowding(coins: list[dict]) -> None:
                 base += 1
         for s, w in who.items():
             sells[s][4] += len(w)
+            for k in w:
+                role = c["ws"][k]["role"]
+                if 300 <= s <= 305:
+                    roles_at[role] += 1
+                elif 285 <= s <= 294:
+                    roles_before[role] += 1
         if end > 331:
             per_coin.append((burst / 11, base / 50))
 
@@ -561,6 +600,28 @@ def section_crowding(coins: list[dict]) -> None:
     print(f"   per coin (live past 331 s, {len(per_coin)} coins): 295-305 s busier than 270-330 s on {up}, quieter "
           f"on {dn}; extra {st.mean(diffs):+.2f} sales a second (+-{se:.2f} SE) on a base of "
           f"{st.mean(b for _, b in per_coin):.2f}")
+    na, nb = sum(sells[x][2] for x in range(300, 306)), sum(sells[x][2] for x in range(285, 295))
+    print("   sellers a coin-second by role, 300-305 s vs 285-294 s: " + ", ".join(
+        f"{k} {roles_at[k] / na:.2f} vs {roles_before[k] / nb:.2f}" for k in
+        ("earlier holder", "late curve buyer", "curve buyer (-120..-90 s)", "post-graduation buyer")))
+    snipe, sizes, rec = [], [], Counter()
+    for c in coins:
+        for k, w in c["ws"].items():
+            if w["role"] == "post-graduation buyer" and any(300 <= t["ts"] - c["g"] <= 305 for t in w["sells"]):
+                snipe.append(min(b["ts"] for b in w["buys"]) - c["g"])
+                sizes.append(w["b_sol"])
+                rec[k] += 1
+    if snipe:
+        print(f"   post-graduation buyers selling at 300-305 s: {len(snipe)} wallet-coins, {sum(t <= 5 for t in snipe)} of them "
+              f"bought within 5 s of graduation (a 'buy the graduation, sell at 300 s' timer), median buy "
+              f"{st.median(sizes):.2f} SOL, {sum(1 for v in rec.values() if v >= 2)} wallets do it on 2+ coins")
+    moves = []
+    for c in coins:
+        moves.append([math.log(price_at(c, c["g"] + b) / price_at(c, c["g"] + a))
+                      for a, b in ((275, 285), (285, 295), (295, 305), (305, 315), (315, 325))])
+    print("   price change over 10 s, mean / median over coins: " + ", ".join(
+        f"{lab} {st.mean(v[i] for v in moves):+.1%} / {st.median(v[i] for v in moves):+.1%}"
+        for i, lab in enumerate(("275-285", "285-295", "295-305", "305-315", "315-325"))))
     print(f"   biggest dumps: {len(dumps)} of {len(coins)} coins; at 0-60 s {sum(t < 60 for t in dumps)}, 60-240 s "
           f"{sum(60 <= t < 240 for t in dumps)}, 240-290 s {sum(240 <= t < 290 for t in dumps)}, 290-310 s "
           f"{sum(290 <= t < 310 for t in dumps)}, 310-450 s {sum(t >= 310 for t in dumps)}")
@@ -677,7 +738,7 @@ def section_farm(coins: list[dict]) -> None:
               "post-graduation buyer", "agent")
     tot = defaultdict(list)
     r0s, early_share, cliff_rows, recur, dumpers = [], [], [], Counter(), []
-    held_share, real_left, moved_coins = [], [], []
+    held_share, real_left, moved_coins, noskill = [], [], [], []
     for c in coins:
         g, ws = c["g"], c["ws"]
         curve = [t for t in c["trades"] if t["ts"] < g and t["tokens"] > 0 and t["sol"] > 0]
@@ -710,6 +771,12 @@ def section_farm(coins: list[dict]) -> None:
                 flow[k] += moved * v / tot_o if tot_o else 0.0
                 held[k] = max(0.0, v - (x_early - h0) * v / tot_o) if tot_o else v
             moved_coins.append(c["symbol"])
+        # the same cohort with no timing skill (immune to mixed-up wallets): its net sales at the tape's average
+        # sale price
+        tape_sold = [(t["sol"], t["tokens"]) for t in c["trades"] if not t["is_buy"] and t["wallet"] in ws
+                     and ws[t["wallet"]]["role"] != "agent"]
+        vwap = sum(a for a, _ in tape_sold) / sum(b for _, b in tape_sold)
+        noskill_x = min(x_early, h0)
         tok, sol = pool_at(c, MARK_S)
         r_all = sum(held.values())
         worth = min(sol * r_all / (tok + r_all), max(0.0, sol - BOOST_VIRTUAL)) if r_all else 0.0
@@ -717,6 +784,7 @@ def section_farm(coins: list[dict]) -> None:
         held_share.append(r_all / 1e9)
         for k in groups:
             tot[k].append(flow[k] + (worth * held[k] / r_all if r_all else 0.0) - (r0 if k == "earlier holders" else 0))
+        noskill.append(noskill_x * vwap + (worth * held["earlier holders"] / r_all if r_all else 0.0) - r0)
         # the biggest dump (dump_of) and who sold in it; earlier holders each at the group's average cost
         avg_cost = r0 / h0
         d = c["dump"]
@@ -753,11 +821,27 @@ def section_farm(coins: list[dict]) -> None:
           f"SOL a full sell-off would still leave in the pool: median {st.median(real_left):.1f}). The pool's price "
           f"starts at the curve's last price on its ~207M tokens, ~85 SOL of which {BOOST_VIRTUAL} virtual: the agent's "
           f"17.6 SOL is the curve buyers' own money handed back, so this is a zero-sum game between traders, less fees")
+    print(f"   earlier holders with no timing skill (their net sales at the tape's average sale price; wallet "
+          f"mix-ups can't move this): avg {st.mean(noskill):+.2f} SOL a coin, median {st.median(noskill):+.2f}, in profit "
+          f"on {sum(x > 0 for x in noskill)} of {n}")
     mid = n // 2
     e = tot["earlier holders"]
     print(f"   earlier holders by half of the day: {st.mean(e[:mid]):+.2f} / {st.mean(e[mid:]):+.2f} SOL a coin, i.e. "
           f"{st.mean(e) / st.mean(r0s):+.0%} on their ~{st.mean(r0s):.0f} SOL; {st.mean(early_share):.0%} of all SOL "
           f"sold in the tape is theirs")
+    seen, vol = defaultdict(set), defaultdict(float)
+    for c in coins:
+        for k, w in c["ws"].items():
+            seen[(w["role"], k)].add(c["mint"])
+            vol[(w["role"], k)] += w["b_sol"] + w["s_sol"]
+    cells = []
+    for role in ("earlier holder", "late curve buyer", "post-graduation buyer", "agent"):
+        keys = [k for k in seen if k[0] == role]
+        rec3 = [k for k in keys if len(seen[k]) >= 3]
+        tv = sum(vol[k] for k in keys)
+        cells.append(f"{role}s {len(rec3)} of {len(keys)} ({sum(vol[k] for k in rec3) / tv:.0%} of their SOL traded)"
+                     if tv else f"{role}s -")
+    print("   wallets seen in the same role on 3+ coins: " + "; ".join(cells))
     if cliff_rows:
         va = sorted(r["vs_agent"] for r in cliff_rows if r["vs_agent"] is not None)
         print(f"   the biggest dump (3 s with 10+ SOL sold and a 30%+ fall) on {len(cliff_rows)} of {n} coins: at a median "
@@ -889,6 +973,7 @@ def analyse(out: Path, coins: list[dict]) -> None:
     prior = prior_copycats(Path("data/sandwich"), Path("data/cliff"))
     res = section_copycats(ok, prior)
     section_walk_forward(ok, res["late_rows"], prior)
+    section_postgrad(ok)
     section_crowding(ok)
     crowding_oct5(Path("data/sandwich"), Path("data/cliff"))
     section_crowd_vs_result(ok)
