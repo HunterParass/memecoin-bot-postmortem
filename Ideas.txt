@@ -2331,7 +2331,10 @@ and graduation price curves (`memebot migration-curve`).
     graduation share, so our own paper trades, never-graduates included, settle it.
     Sizing on it only if it holds there; even then a tilt (e.g. 1.25x / 0.75x), not
     all-in: on a lottery, the size of a "confident" bet is capped by the kill switch.
-    IMPORTANCE 6 | RISK MED | COST free | EFFORT S | MY CALL: READ THE LINE AFTER 2-3 WEEKS
+    OUT OF SAMPLE (Oct 6, research/holdout_check.py, the next day's 116 rule coins, rule
+    fixed as found): REVERSED: under 90% +6.1% a trade vs 90%+ +41.2% (medians +3.6% vs
+    +5.9%). It was noise. No sizing tilt; the report line stays as a measurement.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: DEAD (FAILED OUT OF SAMPLE)
 
 248. How many jackpots a month, and how big?   [MEASURED + TRACKED]
     Your question: if a 1000%+ coin comes about once a month, that's data to keep,
@@ -2372,6 +2375,9 @@ and graduation price curves (`memebot migration-curve`).
        what "2x+ at the sale, 20% trailing stop, filled 3 s late" would have sold at;
        the report shows it against selling at 300 s ("let winners run"). Live check:
        EGO (Oct 5) 4.45x at 300 s, 14.05x let run.
+       OUT OF SAMPLE (Oct 6, the next day's 116 rule coins, rule fixed as found):
+       -2.8 points a trade (11 held, 4 ended higher; halves -9.5 / +3.8). Didn't hold:
+       stays a measured line only, never switched on without our own trades agreeing.
     4. More tickets, same edge per ticket: the strongest lever. Week 1 was awake
        ~47 of 168 hours; per awake hour the bot bought 3.6 coins against ~11 rule-
        eligible graduations an hour on Oct 4-5 (~1 in 3). The home PC running 24/7

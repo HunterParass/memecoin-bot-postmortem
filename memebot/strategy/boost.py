@@ -1559,7 +1559,7 @@ class ShadowBook:
                 f"were {RUNNER_MIN_MULT:g}x+ at the sale; holding them with a {RUNNER_TRAIL:.0%} trailing stop would have "
                 f"sold at {statistics.mean(r['run'] for r in held):.2f}x instead of "
                 f"{statistics.mean(r['sale'] for r in held):.2f}x: {gain:+.1f} points a trade over all {len(rows)}   "
-                f"[Oct 4-5: +9.2 / +3.8 in the two halves of the day]")
+                f"[Oct 4-5: +6.5 a trade; the next day, out of sample: -2.8]")
 
     def dead_coin_line(self, now: float, days: float = 14.0) -> str | None:
         """Ideas #217, measured before it may trade: selling a coin once it has stayed DEAD_COIN_PCT% below our entry
@@ -1774,7 +1774,7 @@ class ShadowBook:
         bucket("hour (UTC)", lambda t: datetime.fromtimestamp(t.ts, tz=timezone.utc).hour, (0, 6, 12, 18, 24),
                lambda lo, hi: f"{lo:02d}-{hi:02d}")
         # Ideas #247: the fill's price against the graduation price. On Oct 4-5's graduates the cheaper half of the
-        # buys did ~20 points better (more room to the pop); this shows whether it holds with the non-graduates
+        # buys did ~20 points better; on the next day's it reversed (+6% vs +41%). Kept as a measurement only
         bucket("entry level (the buy's price / graduation price)",
                lambda t: (t.entry_price or t.price_sol) / GRAD_PRICE_SOL if (t.entry_price or t.price_sol) else None,
                (0, 0.88, 0.91, 0.94, 9.0), lambda lo, hi: f"under {hi:.0%}" if lo == 0 else
