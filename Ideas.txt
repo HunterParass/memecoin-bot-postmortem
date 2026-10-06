@@ -2385,6 +2385,23 @@ and graduation price curves (`memebot migration-curve`).
     only raises the variance, and the kill switch caps it (#199, #228).
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT S-M | MY CALL: READ CAPTURE AFTER THE WEEK; BUILD #3'S LINE
 
+250. Advertised coins: does paid promotion point to a jackpot?   [TESTED: NO, IT'S A SELL SIGNAL]
+    Your idea: creators pay to promote their coins. DexScreener's API lists every paid
+    order (token profile, ad, trending bar, community takeover) and boost with its
+    payment time (research/promotion_study.py). Oct 4-5, our rule's 226 coins:
+      - 105 got a paid DexScreener profile; payments a median 1.1 min BEFORE
+        graduation (10%: 27 min before, 90%: 58 min after)
+      - paid before our buy (62 coins): +28.6% a trade vs +34.4%, jackpots 6% vs 7%:
+        no signal when we buy
+      - paid in the hour after our sale (21): +133% at 300 s, 29% jackpots, but
+        that's the pump paying for the ad, not the ad making the pump
+      - buying 1 min after a payment 5 min - 6 h after graduation (28 coins, a median
+        25 min in): -26% after 15 min, -36% after 1 h, half halved within the hour.
+        Promoters pay for visibility to sell into it.
+    Nothing to build for entries. Possible later: a paid promotion while we hold a
+    "let it run" winner (#249) as a reason to sell, once that line has data.
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO SIGNAL
+
 ================================================================================
  MY TOP LIST (updated Oct 5)
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,
