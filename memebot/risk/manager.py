@@ -164,13 +164,20 @@ class RiskManager:
             return False, "token re-entry cooldown"
         if pf.has_position(sig.mint):
             return False, "already holding"
-        if len(pf.open_positions()) >= self.cfg.max_open_positions:
-            return False, "max open positions"
-        if pf.count_by_strategy(sig.strategy) >= (max_per_strategy or self.cfg.max_positions_per_strategy):
-            return False, f"max positions for {sig.strategy}"
+        full = self.slots_full(sig.strategy, pf, max_per_strategy)
+        if full:
+            return False, full
         if equity > 0 and pf.exposure_sol() / equity * 100 >= self.cfg.max_total_exposure_pct:
             return False, "max total exposure"
         return True, ""
+
+    def slots_full(self, strategy: str, pf: Portfolio, max_per_strategy: int | None = None) -> str:
+        """Why a new position of `strategy` has no slot (the position caps), or ""."""
+        if len(pf.open_positions()) >= self.cfg.max_open_positions:
+            return "max open positions"
+        if pf.count_by_strategy(strategy) >= (max_per_strategy or self.cfg.max_positions_per_strategy):
+            return f"max positions for {strategy}"
+        return ""
 
     def size_position(
         self,

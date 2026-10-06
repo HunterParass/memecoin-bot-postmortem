@@ -1612,6 +1612,48 @@ async def test_a_second_look_skips_a_spike_that_fell_back_and_looks_again_each_m
     assert next(t for t in eng.shadow.trades if t.mint == "SPIKE").decision == "bought"
 
 
+async def test_a_coin_that_finds_the_slots_full_is_bought_when_one_frees_up_while_still_in_range():
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    cfg.strategies.boost.max_positions = 1
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = healthy_book(NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    recorded = []
+
+    async def nothing():
+        pass
+
+    class Alarm:
+        watches: dict = {}
+
+    eng.insider_alarm = Alarm()
+    eng._arm_insider_alarm = lambda mint, symbol, st, now: recorded.append(("alarm", mint)) or nothing()
+    eng.shadow.crowd_at_buy = lambda st, now: recorded.append(("crowd", st.mint)) or nothing()
+    eng.boost_api = FakeScanApi([coin("HELD", frac=0.88, now=NOW), coin("WAIT", frac=0.88, now=NOW),
+                                 coin("NEVER", frac=0.88, now=NOW)])
+    assert await eng.boost_once() == 0
+    clock.advance(16)
+    assert await eng.boost_once() == 1                               # HELD takes the only slot
+    wait, never = (next(t for t in eng.shadow.trades if t.mint == m) for m in ("WAIT", "NEVER"))
+    assert wait.decision == never.decision == "slots full" and "WAIT" in eng._boost_pending
+    clock.advance(5)
+    assert await eng.boost_once() == 0                               # still full: nothing tried
+    held = eng.portfolio.open_positions()[0]
+    await eng._sell(held, 1.0, "test", False, clock.now(), held.entry_price_usd)
+    clock.advance(5)
+    eng.boost_api = FakeScanApi([coin("WAIT", frac=0.90, now=NOW), coin("NEVER", frac=0.99, complete=True, now=NOW)])
+    assert await eng.boost_once() == 1                               # a slot is free and WAIT is still at 85-97%
+    assert [p.mint for p in eng.portfolio.open_positions()] == ["WAIT"]
+    assert wait.decision == "bought" and wait.features["waited_for_slot_s"] == 10.0
+    assert never.decision == "slots full" and "NEVER" not in eng._boost_pending   # graduated without a slot
+    assert sorted(recorded) == sorted([(k, m) for m in ("HELD", "WAIT", "NEVER") for k in ("alarm", "crowd")])
+
+
 def test_the_shadow_scores_the_second_look_on_candle_closes():
     from memebot.strategy.boost import GRAD_PRICE_SOL
 

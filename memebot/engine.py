@@ -238,6 +238,8 @@ class Engine:
         self._boost_pending: dict = {}      # mint -> (trigger, shadow trade, since): watched until buy_frac
         self._boost_above: dict[str, float] = {}   # mint -> first scan at buy_frac or more (Ideas #182)
         self._boost_check_due: dict[str, float] = {}   # mint -> when to look again (buy_check_s)
+        self._boost_slot_wait: dict[str, float] = {}   # mint -> when its look found every slot taken
+        self._boost_refused = ""   # why the last _boost_buy's order was refused ("slots full", ...)
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
@@ -1138,6 +1140,8 @@ class Engine:
         self._boost_pending.pop(mint, None)
         self._boost_above.pop(mint, None)
         self._boost_check_due.pop(mint, None)
+        if self._boost_slot_wait.pop(mint, None) is not None:
+            decision = "slots full"   # it passed its look but never got a slot: that's why it wasn't bought
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
 
@@ -1197,15 +1201,20 @@ class Engine:
                     continue
             elif frac < cfg.buy_frac:
                 continue
-            del self._boost_pending[mint]
-            first = self._boost_above.pop(mint, None)
+            first = self._boost_above.get(mint)
             if frac > cfg.max_buy_frac:
                 self._drop_pending(mint, st, f"past {cfg.max_buy_frac:.0%} before the bot saw it")
                 continue
-            if first is not None and st is not None and self.shadow is not None:
+            # its look found every slot taken: it stays watched and is bought once one frees, while it still
+            # passes the look; the climb read and the buy point's recordings were done then
+            again = mint in self._boost_slot_wait
+            if again and self.risk.slots_full("boost", self.portfolio, cfg.max_positions):
+                continue
+            if first is not None and st is not None and self.shadow is not None and not again:
                 self.shadow.add_features(st, {"held_buy_level_s": round(now - first, 1)})
             ok, why = self._boost_can_buy(now)
-            if first is not None and st is not None and self.shadow is not None and cfg.record_trigger_context:
+            if first is not None and st is not None and self.shadow is not None and cfg.record_trigger_context \
+                    and not again:
                 if ok and cfg.min_climb_avg_buy_sol > 0:
                     # how it climbed to 85% decides the buy (#203): wait for the request or two it takes, but
                     # never long; without an answer it buys
@@ -1228,17 +1237,30 @@ class Engine:
             live = BoostTrigger(mint, t.symbol, now, mcap, frac, t.below_peak_pct, t.created_at,
                                 float(c.get("virtual_sol_reserves") or 0) / 1e9)
             log.info("BOOST %s reached %.0f%%: %s", t.symbol, frac * 100, "buying" if ok else f"not buying, {why}")
-            entries += await self._boost_buy(live, st, ok, why, now)
+            bought = await self._boost_buy(live, st, ok, why, now, again)
+            if not bought and self._boost_refused == "slots full":
+                self._boost_slot_wait.setdefault(mint, now)
+                continue
+            waited = self._boost_slot_wait.get(mint)
+            if bought and waited is not None and st is not None and self.shadow is not None:
+                self.shadow.add_features(st, {"waited_for_slot_s": round(now - waited, 1)})
+            self._boost_slot_wait.pop(mint, None)
+            self._boost_pending.pop(mint, None)
+            self._boost_above.pop(mint, None)
+            self._boost_check_due.pop(mint, None)
+            entries += bought
         return entries
 
-    async def _boost_buy(self, t, st, ok: bool, why: str, now: float) -> int:
-        """Buy a BOOST coin at the live curve price. Returns 1 if bought."""
+    async def _boost_buy(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
+        """Buy a BOOST coin at the live curve price. Returns 1 if bought. `again`: a coin back after waiting for
+        a slot, whose buy point was recorded the first time."""
         cfg = self.cfg.strategies.boost
         feats = st.features if st is not None else t.features
+        self._boost_refused = ""
         if self.insider_alarm is not None and not (cfg.skip_mayhem and feats.get("mayhem")) \
-                and t.mint not in self.insider_alarm.watches:
+                and t.mint not in self.insider_alarm.watches and not again:
             self._spawn(self._arm_insider_alarm(t.mint, t.symbol, st, now))   # bought or not (watch mode)
-        if st is not None and self.shadow is not None and cfg.record_trigger_context:
+        if st is not None and self.shadow is not None and cfg.record_trigger_context and not again:
             self._spawn(self.shadow.crowd_at_buy(st, now))   # the BOOST-farmer crowd at the buy point (#180)
         skip = ("Mayhem coin (no BOOST)" if cfg.skip_mayhem and feats.get("mayhem")
                 else _decision(why) if not ok else "no SOL price" if not self.sol_price
@@ -1315,6 +1337,7 @@ class Engine:
             log.info("BOOST %s not bought: %s", t.symbol, reason)
             self.store.event("skip", f"BOOST: {reason}", t.mint, ts=now)
             decision, bought = _decision(reason), 0
+            self._boost_refused = decision
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
         return bought
