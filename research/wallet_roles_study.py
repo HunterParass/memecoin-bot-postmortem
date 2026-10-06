@@ -363,6 +363,10 @@ def section_copycats(coins: list[dict], prior: dict[str, int]) -> dict:
           f"{sum(x[1] for x in per_coin) / n:.2f} SOL of buys a coin = {sum(x[1] for x in per_coin) / sum(x[2] for x in per_coin):.1%} "
           f"of all buying in the last 90 s of the curve ({sum(x[2] for x in per_coin) / n:.1f} SOL a coin); the agent "
           f"buys {st.median(x[3] for x in per_coin if x[3]):.2f} SOL (found on {sum(1 for x in per_coin if x[3])} coins)")
+    ex_all = sum(t["sol"] for c in coins for t in c["trades"] if not t["is_buy"] and EXIT[0] <= t["ts"] - c["g"] <= EXIT[1])
+    ex_cc = sum(t["sol"] for r in cc_rows for t in r["coin"]["ws"][r["wallet"]]["sells"]
+                if EXIT[0] <= t["ts"] - r["coin"]["g"] <= EXIT[1])
+    print(f"   they are {ex_cc / ex_all:.1%} of all SOL sold {EXIT[0]:.0f}-{EXIT[1]:.0f} s after graduation")
     sizes = sorted(r["b_sol"] for r in cc_rows)
     print(f"   {len(cc_rows)} copycat trades by {len({r['wallet'] for r in cc_rows})} wallets; size median "
           f"{st.median(sizes):.2f} SOL (10th-90th pct {sizes[len(sizes) // 10]:.2f}-{sizes[9 * len(sizes) // 10]:.2f}); "
@@ -386,6 +390,14 @@ def section_copycats(coins: list[dict], prior: dict[str, int]) -> dict:
         print(f"      {b:>33}: {len(rs):4d} trades, {sum(r['b_sol'] for r in rs):7.1f} SOL in, result "
               f"{pct(ratio(sum(r['s_sol'] + r['mark'] for r in rs), sum(r['b_sol'] for r in rs)))} of the SOL, "
               f"median trade {pct(st.median(r['result'] for r in rs))}")
+    print("   ...and every pure late-curve buyer by its buy level (x the graduation price):")
+    for a, b in ((0.0, 0.8), (0.8, 0.9), (0.9, 0.95), (0.95, 1.0), (1.0, 9.0)):
+        rs = [r for r in late_rows if a <= r["level"] < b]
+        if rs:
+            print(f"      {a:.2f}-{b:.2f}: {len(rs):4d} trades, {sum(r['b_sol'] for r in rs):7.1f} SOL in, result "
+                  f"{pct(ratio(sum(r['s_sol'] + r['mark'] for r in rs), sum(r['b_sol'] for r in rs)))} of the SOL, "
+                  f"median trade {pct(st.median(r['result'] for r in rs))}, sold a median "
+                  f"{st.median(r['sell_t'] for r in rs if r['sell_t'] is not None):.0f} s after graduation")
     allv = [(r["b_sol"], r["s_sol"] + r["mark"]) for r in lv]
     print(f"      {'all':>33}: {len(lv):4d} trades, {sum(a for a, _ in allv):7.1f} SOL in, result "
           f"{pct(ratio(sum(b for _, b in allv), sum(a for a, _ in allv)))} of the SOL, median trade "
@@ -439,9 +451,16 @@ def section_walk_forward(coins: list[dict], late_rows: list[dict], prior: dict[s
         for k, w in c["ws"].items():
             if w.get("copycat"):
                 cc1[k].append(w)
+    lc1 = defaultdict(list)
+    for r in late_rows:
+        if id(r["coin"]) not in ids2:
+            lc1[r["wallet"]].append(r)
     pools = {
+        "pure late-curve buyers on 3+ first-half coins": {k for k, v in lc1.items() if len(v) >= 3},
+        "...of which in profit there": {k for k, v in lc1.items() if len(v) >= 3
+                                        and sum(r["s_sol"] + r["mark"] for r in v) > sum(r["b_sol"] for r in v)},
         "copycats on 2+ first-half coins": {k for k, v in cc1.items() if len(v) >= 2},
-        "...of which in profit there": {k for k, v in cc1.items() if len(v) >= 2
+        "...of which in profit there ": {k for k, v in cc1.items() if len(v) >= 2
                                         and sum(w["s_sol"] + w["mark"] for w in v) > sum(w["b_sol"] for w in v)},
         "the 5 most profitable (SOL) with 2+": set(sorted((k for k, v in cc1.items() if len(v) >= 2),
                                                          key=lambda k: -sum(w["s_sol"] + w["mark"] - w["b_sol"]
@@ -508,6 +527,65 @@ def section_crowding(coins: list[dict]) -> None:
     dn = sum(1 for a, b in per_coin if a < b)
     print(f"   per coin (cliff after 331 s, {len(per_coin)} coins): 295-305 s busier than 270-330 s on {up}, quieter "
           f"on {dn}; median ratio {st.median(a / b for a, b in per_coin if b) :.2f}")
+
+
+def crowding_oct5(folder: Path, cliff: Path) -> None:
+    """The same burst check on the day before: data/sandwich's 280-320 s sale windows (Oct 5), cliffs from
+    data/cliff's candles."""
+    sells = defaultdict(lambda: [0, 0.0, 0])
+    per, n = [], 0
+    for f in folder.glob("*.json") if folder.exists() else []:
+        if f.name == "list.jsonl" or not (cliff / f.name).exists():
+            continue
+        d = json.loads(f.read_text())
+        if "sell" not in d or not d["sell"]["complete"]:
+            continue
+        cd = json.loads((cliff / f.name).read_text())
+        g = cd["g"]
+        cs = sorted({x[0]: x for x in cd["candles"]}.values())
+        curve = [x for x in cs if x[0] < g]
+        if not curve:
+            continue
+        gp, cl = curve[-1][2], None
+        for t, low, c in cs:
+            if t < g:
+                continue
+            if c / gp < 0.3:
+                cl = t - g
+                break
+            if low / gp < 0.6 and c / gp < 0.6:
+                break
+        end = cl - 3 if cl is not None else 999
+        n += 1
+        for sec in range(280, 321):
+            if sec < end:
+                sells[sec][2] += 1
+        b = a = 0
+        for t in d["sell"]["trades"]:
+            sec = int(t["ts"] - g)
+            if t["is_buy"] or not (280 <= sec <= 320) or sec >= end:
+                continue
+            sells[sec][0] += 1
+            sells[sec][1] += t["sol"]
+            if 295 <= sec <= 305:
+                b += 1
+            else:
+                a += 1
+        if end > 321:
+            per.append((b / 11, a / 30))
+    if not n:
+        return
+
+    def rate(a, b, i):
+        m = sum(sells[x][2] for x in range(a, b + 1))
+        return sum(sells[x][i] for x in range(a, b + 1)) / m if m else float("nan")
+    print(f"   the day before (Oct 5, data/sandwich, {n} coins, 280-320 s only): " + ", ".join(
+        f"{a}-{b} s {rate(a, b, 0):.2f} sales ({rate(a, b, 1):.3f} SOL) a coin-second"
+        for a, b in ((280, 294), (295, 305), (306, 320))))
+    print("      second by second 292-308: " + " ".join(f"{x}:{sells[x][0] / max(1, sells[x][2]):.2f}"
+                                                      for x in range(292, 309)))
+    print(f"      per coin ({len(per)}): 295-305 s busier than the rest of 280-320 s on "
+          f"{sum(1 for a, b in per if a > b)}, quieter on {sum(1 for a, b in per if a < b)}")
 
 
 def section_crowd_vs_result(coins: list[dict]) -> None:
@@ -738,6 +816,7 @@ def analyse(out: Path, coins: list[dict]) -> None:
     res = section_copycats(ok, prior)
     section_walk_forward(ok, res["late_rows"], prior)
     section_crowding(ok)
+    crowding_oct5(Path("data/sandwich"), Path("data/cliff"))
     section_crowd_vs_result(ok)
     section_farm(ok)
     section_agent(ok)

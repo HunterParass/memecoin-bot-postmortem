@@ -302,7 +302,11 @@ class Result:
     account: np.ndarray       # the trading account alone at the end
 
 
-def simulate(P: Paths, c: Costs, R: Rules, days: int, obey: bool) -> Result:
+def simulate(P: Paths, c: Costs, R: Rules, days: int, kill: bool = True, daily: bool = True,
+             floor: str = "skip") -> Result:
+    """Trade the paths in order from R.bankroll. kill / daily: obey the kill switch / the daily loss limit (both are
+    tracked either way). floor: a size under min_position_sol is skipped ("skip", real money), raised to it while
+    the cash allows ("raise", the paper bot), or traded as it is ("none", the floor lowered)."""
     runs, width = P.m.shape
     eq = np.full(runs, R.bankroll)
     peak, day_start = eq.copy(), eq.copy()
@@ -322,11 +326,13 @@ def simulate(P: Paths, c: Costs, R: Rules, days: int, obey: bool) -> Result:
         new = v & (d != cur_day)
         cur_day[new], day_start[new], halted[new] = d[new], eq[new], False
         size = np.minimum.reduce([eq * R.frac, eq * R.max_pct, np.full(runs, R.max_sol), eq - R.reserve])
-        if obey:
-            act = v & (size >= R.min_sol) & ~halted & ~tripped
-        else:   # paper: raises a small size to the floor while the cash allows it, and never pauses
+        if floor == "raise":
             size = np.where((size < R.min_sol) & (eq - R.reserve >= R.min_sol), R.min_sol, size)
-            act = v & (size > 0)
+        act = v & ((size >= R.min_sol) if floor == "skip" else (size > 0))
+        if daily:
+            act &= ~halted
+        if kill:
+            act &= ~tripped
         if not act.any():
             continue
         sz = np.where(act, size, 1.0)
@@ -347,7 +353,7 @@ def simulate(P: Paths, c: Costs, R: Rules, days: int, obey: bool) -> Result:
         peak = np.maximum(peak, eq)
         dd = 1 - eq / peak
         mdd = np.maximum(mdd, dd)
-        if R.kill is not None:
+        if R.kill is not None:   # tripped (or, when not obeyed, would have)
             hit = act & (dd >= R.kill) & ~tripped
             trip_k[hit], trip_day[hit] = k, d[hit]
             tripped |= hit
@@ -566,49 +572,56 @@ def main() -> None:
     data_section(coins, pool, book, real, P_NG)
 
     R = Rules()
+    ign = dict(kill=False, daily=False, floor="none")     # the strategy itself: no pauses, no floor
     print(f"\n== 1. From {R.bankroll} SOL: {PER_DAY} trades a day, {P_NG:.0%} never graduate, {sims} runs, hour-blocks ==")
     print(f"  sizing: {R.frac:.1%} of the trading account (0.053 SOL at 0.8), at most {R.max_pct:.0%} and {R.max_sol} SOL, "
           f"floor {R.min_sol} SOL, reserve {R.reserve}; profit vault on; daily loss limit {R.daily:.0%}, kill switch "
           f"{R.kill:.0%}")
-    print("  paper = both pauses ignored (keeps buying); real = both obeyed, the kill switch stops the rest of the period")
+    print("  ignored    = kill switch and daily limit ignored, no floor: the strategy itself at 6.7% a trade")
+    print("  real       = both obeyed, as real money does (the kill switch stops the rest of the period; a trade under "
+          "the 0.04 SOL floor is skipped)")
+    print("  daily only = the daily loss limit obeyed, the kill switch off (no floor)")
+    print("  paper bot  = what the paper account shows: no pauses, a trade under the floor raised to 0.04 SOL")
     print("  ending bankroll in SOL (trading account + vault); <0.8 = ended below the start; DD 25%+ = the trading "
-          "account fell 25%+ from its peak (the kill switch trips); DL/mo = daily-loss-limit days a month; tr/d = "
-          "trades a day taken")
+          "account fell 25%+ from its peak (the kill switch trips); DL/mo = days a month the daily loss limit fires "
+          "(would fire, if ignored); DL 1+ = months with at least one; tr/d = trades a day taken")
     P90 = make_paths(rng, pool, sims, 90, PER_DAY, P_NG)
     base = {}
     for c in (book, real):
         print(f"  -- {c.name} round trip --")
         print(HEAD)
         for days in (30, 90):
-            paper = simulate(P90, c, R, days, obey=False)
-            realm = simulate(P90, c, R, days, obey=True)
-            dlonly = simulate(P90, c, replace(R, kill=None), days, obey=True)
-            print(row(f"{days} days, paper (pauses ignored)", paper, R, days))
-            print(row(f"{days} days, real (both obeyed)", realm, R, days))
-            print(row(f"{days} days, real, daily limit only", dlonly, R, days))
-            base[(c.name, days)] = (paper, realm)
-        stuck = dlonly.account * R.frac < R.min_sol
-        print(f"  the 0.04 SOL floor is a second kill switch: at 6.7% a trade the size falls under it once the account "
-              f"is under 0.60 SOL, and real money skips those buys; with the kill switch off, {stuck.mean():.0%} of "
-              f"90-day runs end stuck there")
-    paper30, real30 = base[(book.name, 30)]
+            res_ign = simulate(P90, c, R, days, **ign)
+            res_real = simulate(P90, c, R, days)
+            print(row(f"{days} days, ignored", res_ign, R, days))
+            print(row(f"{days} days, real", res_real, R, days))
+            print(row(f"{days} days, daily only", simulate(P90, c, R, days, kill=False, floor="none"), R, days))
+            print(row(f"{days} days, paper bot", simulate(P90, c, R, days, kill=False, daily=False, floor="raise"),
+                      R, days))
+            base[(c.name, days)] = (res_ign, res_real)
+        stuck = simulate(P90, c, R, 90, kill=False, daily=False, floor="skip")
+        stuck = stuck.account * R.frac < R.min_sol
+        print(f"  the 0.04 SOL floor is a second kill switch: 6.7% of the account is under it once the account is under "
+              f"0.60 SOL, and real money skips those buys; with both pauses off, {stuck.mean():.0%} of 90-day runs end "
+              f"stuck there")
+    ign30, real30 = base[(book.name, 30)]
     print()
-    kill_vs_jackpots(P90, real30, paper30, 30)
+    kill_vs_jackpots(P90, real30, ign30, 30)
 
     # a month with no 10x+ coin
-    no10 = paper30.big10 == 0
-    print(f"\n  A month with no 10x+ coin ({no10.mean():.0%} of paper months at {book.name}; the data has "
+    no10 = ign30.big10 == 0
+    print(f"\n  A month with no 10x+ coin ({no10.mean():.0%} of months at {book.name}; the data has "
           f"{(pool.m >= 10).sum()} in {len(pool.m)}):")
-    print(f"    paper: median {np.median(paper30.wealth[no10]):.2f} SOL (10th-90th {pct(paper30.wealth[no10], 10):.2f}-"
-          f"{pct(paper30.wealth[no10], 90):.2f}), below 0.8 in {(paper30.wealth[no10] < 0.8).mean():.0%}; with one or "
-          f"more: median {np.median(paper30.wealth[~no10]):.2f}")
+    print(f"    ignored: median {np.median(ign30.wealth[no10]):.2f} SOL (10th-90th {pct(ign30.wealth[no10], 10):.2f}-"
+          f"{pct(ign30.wealth[no10], 90):.2f}), below 0.8 in {(ign30.wealth[no10] < 0.8).mean():.0%}; months with one or "
+          f"more: median {np.median(ign30.wealth[~no10]):.2f}")
     pool_no10 = pool.without(pool.m < 10, "no 10x+ coins")
     Pn = make_paths(rng, pool_no10, sims, 30, PER_DAY, P_NG)
     for c in (book, real):
-        pp, rr = simulate(Pn, c, R, 30, False), simulate(Pn, c, R, 30, True)
-        print(f"    data without its 10x+ coin, {c.name}: paper median {np.median(pp.wealth):.2f} (10th-90th "
-              f"{pct(pp.wealth, 10):.2f}-{pct(pp.wealth, 90):.2f}, below 0.8 {(pp.wealth < 0.8).mean():.0%}); real "
-              f"median {np.median(rr.wealth):.2f}; a trade averages {mix(pool_no10, c, P_NG, REF_SIZE):+.1%}")
+        pp, rr = simulate(Pn, c, R, 30, **ign), simulate(Pn, c, R, 30)
+        print(f"    the data without its 10x+ coins, {c.name}: a trade averages {mix(pool_no10, c, P_NG, REF_SIZE):+.1%}; "
+              f"ignored median {np.median(pp.wealth):.2f} (10th-90th {pct(pp.wealth, 10):.2f}-{pct(pp.wealth, 90):.2f}, "
+              f"below 0.8 {(pp.wealth < 0.8).mean():.0%}); real median {np.median(rr.wealth):.2f}")
 
     # sensitivity, 30 days
     s2 = max(500, sims // 2)
@@ -617,59 +630,61 @@ def main() -> None:
     for c in (book, real):
         for p_ng in (0.05, 0.10, 0.15, 0.20):
             P = make_paths(rng, pool, s2, 30, PER_DAY, p_ng)
-            print(row(f"{c.name}, never-grad {p_ng:.0%}, paper", simulate(P, c, R, 30, False), R, 30))
-            print(row(f"{c.name}, never-grad {p_ng:.0%}, real", simulate(P, c, R, 30, True), R, 30))
+            print(row(f"{c.name}, never-grad {p_ng:.0%}, ignored", simulate(P, c, R, 30, **ign), R, 30))
+            print(row(f"{c.name}, never-grad {p_ng:.0%}, real", simulate(P, c, R, 30), R, 30))
     for per_day in (12, 24, 36, 86):
         P = make_paths(rng, pool, s2, 30, per_day, P_NG)
         for c in (book, real):
-            print(row(f"{per_day}/day, {c.name}, paper", simulate(P, c, R, 30, False), R, 30))
-            print(row(f"{per_day}/day, {c.name}, real", simulate(P, c, R, 30, True), R, 30))
-    regimes = [(pool.without(np.isin(np.arange(len(coins)), [i for i, cc in enumerate(coins) if cc["folder"] == f]),
-                             f"only {f}"), P_NG) for f in sorted({cc["folder"] for cc in coins})]
+            print(row(f"{per_day}/day, {c.name}, ignored", simulate(P, c, R, 30, **ign), R, 30))
+            print(row(f"{per_day}/day, {c.name}, real", simulate(P, c, R, 30), R, 30))
+    regimes = [(pool.without(np.array([cc["folder"] == f for cc in coins]), f"only {f}"), P_NG)
+               for f in sorted({cc["folder"] for cc in coins})]
     sh = shadow_pool()
     if sh is not None:
         regimes.append((sh, 0.0))
     for rp, png in regimes:
         P = make_paths(rng, rp, s2, 30, PER_DAY, png)
-        tag = f"{rp.name} ({len(rp.m)}; {mix(rp, book, P_NG, REF_SIZE):+.1%} a trade)"
-        print(f"  {tag}")
+        print(f"  {rp.name} ({len(rp.m)} trades; {mix(rp, book, P_NG, REF_SIZE):+.1%} a trade at {book.name})")
         for c in (book, real):
-            print(row(f"   {c.name}, paper", simulate(P, c, R, 30, False), R, 30))
-            print(row(f"   {c.name}, real", simulate(P, c, R, 30, True), R, 30))
+            print(row(f"   {c.name}, ignored", simulate(P, c, R, 30, **ign), R, 30))
+            print(row(f"   {c.name}, real", simulate(P, c, R, 30), R, 30))
     P = make_paths(rng, pool, s2, 30, PER_DAY, P_NG, block_h=4)
-    print(row(f"4-hour blocks, {book.name}, paper", simulate(P, book, R, 30, False), R, 30))
-    print(row(f"4-hour blocks, {book.name}, real", simulate(P, book, R, 30, True), R, 30))
-    print(row(f"profile limits 10%/30%, {book.name}, real", simulate(P90, book, replace(R, daily=0.10, kill=0.30), 30,
-                                                                    True), R, 30))
-    print(row(f"no profit vault, {book.name}, real", simulate(P90, book, replace(R, sweep=False), 30, True), R, 30))
+    print(row(f"4-hour blocks, {book.name}, ignored", simulate(P, book, R, 30, **ign), R, 30))
+    print(row(f"4-hour blocks, {book.name}, real", simulate(P, book, R, 30), R, 30))
+    print(row(f"profile limits 10%/30%, {book.name}, real", simulate(P90, book, replace(R, daily=0.10, kill=0.30), 30),
+              R, 30))
+    print(row(f"no profit vault, {book.name}, ignored", simulate(P90, book, replace(R, sweep=False), 30, **ign), R, 30))
+    print(row(f"no profit vault, {book.name}, real", simulate(P90, book, replace(R, sweep=False), 30), R, 30))
 
-    # size vs the kill switch, 30 days, real money (the floor lowered so small sizes trade)
-    print(f"\n  Size vs the kill switch (30 days, {book.name}, real money, daily limit 8%, floor lowered to 0.005 SOL):")
-    print(f"  {'a trade':>8} {'SOL at 0.8':>10} | " + " | ".join(f"{'kill ' + (f'{k:.0%}' if k else 'off'):>22}"
-                                                        for k in (0.25, 0.30, 0.40, 0.50, None)))
-    print(f"  {'':>8} {'':>10} | " + " | ".join(f"{'trips  median  <0.8':>22}" for _ in range(5)))
-    for f in (0.02, 0.03, 0.04, 2.0 / 30):
+    # size vs the kill switch, 30 days, real money (no floor, so small sizes trade)
+    kills = (0.25, 0.30, 0.40, 0.50, None)
+    print(f"\n  Size vs the kill switch (30 days, {book.name}, daily limit 8% obeyed, floor lowered to fit the size): "
+          f"share of months it trips, median ending bankroll, share below 0.8")
+    print(f"  {'a trade':>8} {'SOL at 0.8':>10} | " + " | ".join(f"{'kill ' + (f'{k:.0%}' if k else 'off'):>20}"
+                                                        for k in kills))
+    for f in (0.01, 0.02, 0.03, 0.04, 2.0 / 30):
         cells = []
-        for k in (0.25, 0.30, 0.40, 0.50, None):
-            rr = simulate(P90, book, replace(R, frac=f, kill=k, min_sol=0.005), 30, True)
-            trip = (rr.trip_k >= 0).mean() if k else (rr.mdd >= 0.25).mean()
-            cells.append(f"{trip:5.0%} {np.median(rr.wealth):7.2f} {(rr.wealth < 0.8).mean():6.0%}")
-        print(f"  {f:8.1%} {f * 0.8:10.3f} | " + " | ".join(f"{x:>22}" for x in cells))
-    print("  (kill off: the 'trips' column is the share that fell 25%+ at some point and kept going)")
+        for k in kills:
+            rr = simulate(P90, book, replace(R, frac=f, kill=k or 0.25), 30, kill=k is not None, floor="none")
+            trip = (rr.trip_k >= 0).mean()
+            cells.append(f"{trip:4.0%} {np.median(rr.wealth):6.2f} {(rr.wealth < 0.8).mean():5.0%}")
+        print(f"  {f:8.1%} {f * 0.8:10.3f} | " + " | ".join(f"{x:>20}" for x in cells))
+    print("  (kill off: the first column is the share of months that fell 25%+ at some point and kept trading; "
+          "small sizes pay more fixed fees: 0.00022 SOL a round trip is 1.4% of 0.016 SOL)")
 
     power_section(rng, pool, book, PER_DAY, P_NG, max(400, sims // 4))
     capacity_section(pool, book, real, P_NG)
 
     # 3. plain words
-    p30b, r30b = base[(book.name, 30)]
-    p30r, _ = base[(real.name, 30)]
-    print("\n== 3. A month in plain words (24 trades a day, 0.053 SOL each, from 0.8 SOL) ==")
-    print(f"  Paper, book costs: half the months end above {np.median(p30b.wealth):.2f} SOL; 1 in 10 below "
-          f"{pct(p30b.wealth, 10):.2f}, 1 in 10 above {pct(p30b.wealth, 90):.2f}; {(p30b.wealth < 0.8).mean():.0%} end below "
-          f"the 0.8 start; at realistic costs the middle is {np.median(p30r.wealth):.2f}. The account falls 25% from "
-          f"a high in {(p30b.mdd >= 0.25).mean():.0%} of months, so with real money and today's kill switch the "
-          f"typical month ends at {np.median(r30b.wealth):.2f} SOL.")
-
+    ib, rb = base[(book.name, 30)]
+    ir, rr = base[(real.name, 30)]
+    print("\n== 3. A month in plain words (24 trades a day, 0.053 SOL each, from 0.8 SOL, 10% never graduate) ==")
+    print(f"  Traded straight through (book costs): half the months end above {np.median(ib.wealth):.2f} SOL; 1 in 10 "
+          f"below {pct(ib.wealth, 10):.2f}, 1 in 10 above {pct(ib.wealth, 90):.2f}; {(ib.wealth < 0.8).mean():.0%} end below "
+          f"the 0.8 start (realistic costs: median {np.median(ir.wealth):.2f}, {(ir.wealth < 0.8).mean():.0%} below). The "
+          f"account falls 25% from a high in {(ib.mdd >= 0.25).mean():.0%} of months, so with real money and today's "
+          f"kill switch the typical month ends at {np.median(rb.wealth):.2f} SOL ({np.median(rr.wealth):.2f} at "
+          f"realistic costs), {(rb.wealth < 0.8).mean():.0%} below the start.")
 
 if __name__ == "__main__":
     main()
