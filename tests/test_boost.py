@@ -8,7 +8,7 @@ import pytest
 import respx
 
 from memebot.config import Config, ExecutionConfig
-from memebot.constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL
+from memebot.constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, SOL_MINT, USDC_MINT
 from memebot.data.pool_price import decode_curve
 from memebot.engine import Engine
 from memebot.execution.paper import PaperExecutor
@@ -56,6 +56,15 @@ def test_scanner_skips_late_old_rejected_odd_and_graduated_coins():
     assert [t.mint for t in sc.scan(coins, NOW)] == ["OK"]
     # a coin first seen past max_frac is never bought later either
     assert sc.scan([coin("LATE", frac=0.65)], NOW + 5) == []
+
+
+def test_scanner_skips_coins_not_quoted_in_sol():
+    # pump.fun gives SOL coins the zero address (or wrapped SOL) as quote_mint; a USDC coin doesn't fit the
+    # trigger math even when its curve numbers look standard
+    sc = BoostScanner(old_levels(Config()).strategies.boost)
+    coins = [coin("USDC") | {"quote_mint": USDC_MINT}, coin("ZERO") | {"quote_mint": "1" * 32},
+             coin("WSOL") | {"quote_mint": SOL_MINT}, coin("NONE")]
+    assert [t.mint for t in sc.scan(coins, NOW)] == ["ZERO", "WSOL", "NONE"]
 
 
 COSTS = SideCosts(buy_pct=0.0, sell_amm_pct=0.0, sell_curve_pct=0.0, fixed_pct=0.0)
@@ -206,6 +215,25 @@ def test_curve_account_decoding():
     odd = bytes(8) + struct.pack("<5Q", int(v_tok * 1e6), int(11.5e9), 0, 0, 10**15) + bytes([0]) + bytes(32)
     assert decode_curve(base64.b64encode(odd).decode()) is None           # not the standard curve
     assert decode_curve("!!") is None
+
+
+def test_curve_accounts_quoted_in_another_asset_are_not_priced():
+    from solders.pubkey import Pubkey
+
+    def enc(b):
+        return base64.b64encode(bytes(b)).decode()
+
+    v_sol = 60.0
+    raw = bytearray(151)
+    struct.pack_into("<5Q", raw, 8, int(PUMP_CURVE_K / v_sol * 1e6), int(v_sol * 1e9), 0, 0, 0)
+    struct.pack_into("<Q", raw, 115, 150)
+    assert decode_curve(enc(raw)).creator_fee_bps == 150                 # quote mint (byte 83) zero: SOL
+    raw[83:115] = bytes(Pubkey.from_string(SOL_MINT))
+    assert decode_curve(enc(raw)).creator_fee_bps == 150                 # wrapped SOL
+    raw[83:115] = bytes(Pubkey.from_string(USDC_MINT))
+    assert decode_curve(enc(raw)) is None                                # the same reserves, in USDC
+    raw[48] = 1
+    assert decode_curve(enc(raw)).complete                               # a graduation still shows
 
 
 def test_boost_exit_overrides_and_the_post_graduation_fallback():

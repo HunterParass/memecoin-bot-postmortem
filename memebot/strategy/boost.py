@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from ..analysis.holders import compute_holder_stats, owner_from_parsed_account
 from ..analysis.tape import curve_tape_features
 from ..config import BoostStrategyConfig, ShadowVariant
-from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT
 from ..data.pool_price import POOL_BOOST_SOL
 from ..models import Stage
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
@@ -134,6 +134,16 @@ def standard_curve(coin: dict) -> bool:
     return v_sol > 0 and abs(v_sol * v_tok / PUMP_CURVE_K - 1) <= 0.02
 
 
+# pump.fun's quote_mint for coins traded against SOL: the zero address (or wrapped SOL)
+SOL_QUOTES = ("11111111111111111111111111111111", SOL_MINT)
+
+
+def sol_quoted(coin: dict) -> bool:
+    """Traded against SOL. A coin quoted in USDC, PUMP, a tokenized stock, ... has its curve in that asset,
+    so the trigger math doesn't apply to it. A list entry without a quote_mint is taken as SOL."""
+    return coin.get("quote_mint") in (None, "", *SOL_QUOTES)
+
+
 def trigger_features(c: dict, now: float) -> dict:
     """What pump.fun's list says about a coin at its trigger: kept with every shadow trade so a few
     weeks of the bot's own unbiased triggers can show which of these predict a BOOST sale."""
@@ -168,7 +178,7 @@ class BoostScanner:
         cfg, out = self.cfg, []
         for c in coins:
             mint = c.get("mint")
-            if not mint or c.get("complete") or mint in self.seen or not standard_curve(c):
+            if not mint or c.get("complete") or mint in self.seen or not sol_quoted(c) or not standard_curve(c):
                 continue
             mcap = float(c.get("market_cap") or 0.0)
             frac = mcap / PUMP_GRADUATION_MCAP_SOL

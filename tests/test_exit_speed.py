@@ -5,12 +5,15 @@ import asyncio
 import pytest
 from solders.keypair import Keypair
 
-from memebot.constants import SOL_MINT, TOKEN_PROGRAM
-from memebot.data.pool_price import PoolPrice, PoolPriceWatcher
+from memebot.constants import PUMP_AMM_PROGRAM, PUMP_PROGRAM, SOL_MINT, TOKEN_PROGRAM
+from memebot.data.pool_price import NULL_RETRY_S, NULL_TRIES, PoolPrice, PoolPriceWatcher
 from memebot.data.solana_rpc import derive_ata
 
 from .conftest import make_candidate
 from .test_engine import make_engine
+
+
+RAYDIUM_AMM = "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8"
 
 
 def pk():
@@ -22,16 +25,20 @@ def token_acc(mint, owner, ui):
 
 
 class PoolRpc:
-    """Serves the pool's associated token accounts for PumpSwap-style pools."""
+    """Serves PumpSwap-style pools: the pool account and its associated token accounts."""
 
     def __init__(self):
         self.pools = {}      # pool -> (mint, base_ui, quote_ui)
+        self.other = {}      # address -> account (pools of other programs, ...)
         self.calls = 0
+        self.asked = []      # the addresses of every call
 
     async def get_multiple_accounts_parsed(self, addrs):
         self.calls += 1
-        index = {}
+        self.asked.append(list(addrs))
+        index = dict(self.other)
         for pool, (mint, base, quote) in self.pools.items():
+            index[pool] = pumpswap_pool_account(0.0)
             index[derive_ata(pool, mint, TOKEN_PROGRAM)] = token_acc(mint, pool, base)
             index[derive_ata(pool, SOL_MINT, TOKEN_PROGRAM)] = token_acc(SOL_MINT, pool, quote)
         return [index.get(a) for a in addrs]
@@ -41,10 +48,11 @@ async def test_pool_price_from_reserves_and_unsupported_pools():
     rpc = PoolRpc()
     mint, pool, other_mint, raydium = pk(), pk(), pk(), pk()
     rpc.pools[pool] = (mint, 1_000_000.0, 50.0)
+    rpc.other[raydium] = {"owner": RAYDIUM_AMM, "data": ["", "base64"]}
     w = PoolPriceWatcher(rpc)
     got = await w.prices([(mint, pool), (other_mint, raydium)])
     assert got[mint].price_sol == pytest.approx(50 / 1_000_000) and got[mint].quote_sol == 50
-    assert other_mint not in got and w.vaults[other_mint] is None      # not a PumpSwap-style pool
+    assert other_mint not in got and w.unsupported[other_mint] == raydium   # not a PumpSwap-style pool
     calls = rpc.calls
     rpc.pools[pool] = (mint, 1_200_000.0, 40.0)                         # someone sold into the pool
     got = await w.prices([(mint, pool), (other_mint, raydium)])
@@ -80,6 +88,94 @@ async def test_pumpswap_virtual_sol_counts_in_the_price():
     assert got.virtual_quote_sol == pytest.approx(17.585)
     assert got.price_sol == pytest.approx((6.517 + 17.585) / 583_900_000.0)       # not 6.517 / ...: 3.7x higher
     assert got.quote_sol == pytest.approx(6.517 + 17.585)
+
+
+class Clock:
+    def __init__(self, t=1000.0):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+
+async def test_a_pool_that_reads_empty_is_looked_up_again():
+    # an RPC node a slot behind just after the migration: the new pool's accounts read null at first
+    rpc, clock = PoolRpc(), Clock()
+    mint, pool = pk(), pk()
+    w = PoolPriceWatcher(rpc, clock)
+    assert await w.prices([(mint, pool)]) == {} and mint not in w.unsupported
+    rpc.pools[pool] = (mint, 1_000_000.0, 50.0)                              # the node catches up
+    clock.t += NULL_RETRY_S / 2
+    calls = rpc.calls
+    assert await w.prices([(mint, pool)]) == {} and rpc.calls == calls      # not looked up again this soon
+    clock.t += NULL_RETRY_S / 2
+    assert (await w.prices([(mint, pool)]))[mint].price_sol == pytest.approx(50 / 1_000_000)
+
+
+async def test_a_pool_that_never_shows_up_is_looked_up_a_few_times():
+    rpc, clock = PoolRpc(), Clock()
+    mint, pool = pk(), pk()
+    w = PoolPriceWatcher(rpc, clock)
+    for _ in range(NULL_TRIES + 3):
+        assert await w.prices([(mint, pool)]) == {}
+        clock.t += NULL_RETRY_S
+    assert rpc.calls == NULL_TRIES and mint not in w.unsupported
+
+
+async def test_a_pool_whose_accounts_are_not_its_vaults_is_settled_at_once():
+    # a PumpSwap pool quoted in USDC: the coin's account is there, a SOL one isn't
+    rpc, clock = PoolRpc(), Clock()
+    mint, pool = pk(), pk()
+    rpc.other[pool] = pumpswap_pool_account(0.0)
+    rpc.other[derive_ata(pool, mint, TOKEN_PROGRAM)] = token_acc(mint, pool, 1_000_000.0)
+    w = PoolPriceWatcher(rpc, clock)
+    assert await w.prices([(mint, pool)]) == {} and w.unsupported[mint] == pool
+    clock.t += 10 * NULL_RETRY_S
+    await w.prices([(mint, pool)])
+    assert rpc.calls == 1
+
+
+async def test_a_new_pool_address_is_looked_up_again():
+    # the pair first given for a coin can be its bonding curve: not a pool, so no on-chain price for it
+    rpc = PoolRpc()
+    mint, curve, pool = pk(), pk(), pk()
+    rpc.other[curve] = {"owner": PUMP_PROGRAM, "data": ["", "base64"]}
+    rpc.pools[pool] = (mint, 1_000_000.0, 50.0)
+    w = PoolPriceWatcher(rpc)
+    assert await w.prices([(mint, curve)]) == {} and w.unsupported[mint] == curve
+    assert await w.prices([(mint, curve)]) == {} and rpc.calls == 1         # settled for that address
+    got = await w.prices([(mint, pool)])                                    # then the PumpSwap pool turns up
+    assert got[mint].price_sol == pytest.approx(50 / 1_000_000) and mint not in w.unsupported
+    # and the old pool's vaults are not used for a newer address that reads empty
+    newer = pk()
+    assert await w.prices([(mint, newer)]) == {} and mint not in w.vaults
+
+
+async def test_no_pool_price_without_a_readable_pool_account():
+    # without the pool account its virtual SOL is unknown: no price beats one 17-60% too low
+    import base64
+
+    rpc = PoolRpc()
+    mint, pool = pk(), pk()
+    rpc.pools[pool] = (mint, 583_900_000.0, 6.517)
+    w = PoolPriceWatcher(rpc)
+    assert mint in await w.prices([(mint, pool)])
+    accounts = rpc.get_multiple_accounts_parsed
+    pool_acc = None
+
+    async def with_pool(addrs):
+        got = await accounts(addrs)
+        return [pool_acc if a == pool else g for a, g in zip(addrs, got)]
+
+    rpc.get_multiple_accounts_parsed = with_pool
+    short = {"owner": PUMP_AMM_PROGRAM, "data": [base64.b64encode(bytes(200)).decode(), "base64"]}
+    for bad in (None, short, {"owner": PUMP_AMM_PROGRAM, "data": ["!!", "base64"]},
+                {"owner": PUMP_AMM_PROGRAM, "data": {"parsed": {}}}):
+        pool_acc = bad
+        assert await w.prices([(mint, pool)]) == {}
+    pool_acc = pumpswap_pool_account(0.0)                  # a genuine 0 virtual reserve is priced
+    got = (await w.prices([(mint, pool)]))[mint]
+    assert got.virtual_quote_sol == 0 and got.price_sol == pytest.approx(6.517 / 583_900_000.0)
 
 
 async def open_position(eng, clock, mint="GOOD"):

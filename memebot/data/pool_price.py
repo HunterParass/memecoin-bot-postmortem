@@ -13,7 +13,9 @@ Sept 30 2026), and ignoring it priced graduated coins 17% to 60%+ too low. The p
 read in the same call, and its virtual SOL is added to the SOL reserve.
 
 Pools whose vaults aren't the pool's associated token accounts (Raydium, Meteora, ...)
-fail verification once and stay on the normal price feed.
+fail verification once and stay on the normal price feed, until the coin's pool address changes.
+A lookup that finds nothing at all (an RPC node a slot behind, just after the migration) is
+tried again a few times instead.
 
 Tokens still on pump.fun's bonding curve are priced from the curve account itself (virtual
 reserves), which also says the moment the curve completes (graduation).
@@ -24,8 +26,11 @@ from __future__ import annotations
 import base64
 import logging
 import struct
+import time
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
+
+from solders.pubkey import Pubkey
 
 from ..constants import PUMP_AMM_PROGRAM, PUMP_CURVE_K, PUMP_PROGRAM, SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM
 from .solana_rpc import derive_ata, derive_pda
@@ -38,6 +43,9 @@ log = logging.getLogger(__name__)
 # pump.fun's BOOST: the virtual SOL in every graduated coin's PumpSwap pool (Sept 30 and Oct 5 2026). The engine
 # says when the pools of the coins we hold stop carrying it (Ideas #241).
 POOL_BOOST_SOL = 17.585
+# A pool whose accounts all read null is looked up again at most this often, this many times
+NULL_RETRY_S = 10.0
+NULL_TRIES = 6
 
 
 @dataclass
@@ -58,19 +66,23 @@ class PoolPrice:
 VIRTUAL_QUOTE_OFFSET = 245   # PumpSwap Pool: 8 discriminator, bump, index, 6 pubkeys, lp_supply, coin_creator, 2 flags
 
 
-def pool_virtual_quote_sol(acc: dict | None) -> float:
-    """The virtual SOL reserve of a PumpSwap pool account (from a getMultipleAccounts answer), or 0."""
-    if not acc or acc.get("owner") != PUMP_AMM_PROGRAM:
+def pool_virtual_quote_sol(acc: dict | None) -> float | None:
+    """The virtual SOL reserve of a pool account (from a getMultipleAccounts answer): 0 for a pool of
+    another program, None when the account is missing or can't be read (a price without it would be
+    17-60% too low)."""
+    if not acc:
+        return None
+    if acc.get("owner") != PUMP_AMM_PROGRAM:
         return 0.0
     data = acc.get("data")
     if not isinstance(data, list) or not data or not isinstance(data[0], str):
-        return 0.0
+        return None
     try:
         raw = base64.b64decode(data[0])
     except ValueError:
-        return 0.0
+        return None
     if len(raw) < VIRTUAL_QUOTE_OFFSET + 16:
-        return 0.0
+        return None
     return max(0.0, int.from_bytes(raw[VIRTUAL_QUOTE_OFFSET:VIRTUAL_QUOTE_OFFSET + 16], "little", signed=True) / 1e9)
 
 
@@ -82,6 +94,10 @@ class CurvePrice:
     creator_fee_bps: int = 0   # a fee the creator set for this coin (0: pump.fun's default applies)
 
 
+QUOTE_MINT_OFFSET = 83   # newer curves: complete at 48, then the creator (32 bytes) and two flags
+SOL_QUOTE_BYTES = (bytes(32), bytes(Pubkey.from_string(SOL_MINT)))   # pump.fun writes SOL as the zero address
+
+
 def bonding_curve_address(mint: str) -> str:
     return derive_pda([b"bonding-curve", mint], PUMP_PROGRAM)
 
@@ -91,18 +107,19 @@ def decode_curve(data_b64: str) -> CurvePrice | None:
     reserves, real token reserves, real SOL reserves, total supply (u64 each), complete (bool); newer
     curves then hold the creator, the Mayhem and cashback flags, the quote mint and a creator-set fee
     (u64 at byte 115; pump.fun's IDL). Only the standard curve (30 virtual SOL x 1.073B virtual tokens)
-    is priced."""
+    quoted in SOL is priced."""
     try:
         raw = base64.b64decode(data_b64)
         v_tok, v_sol, _, _, _ = struct.unpack_from("<5Q", raw, 8)
         complete = bool(raw[48])
         fee = struct.unpack_from("<Q", raw, 115)[0] if len(raw) >= 123 else 0
+        quote = raw[QUOTE_MINT_OFFSET:QUOTE_MINT_OFFSET + 32] if len(raw) >= QUOTE_MINT_OFFSET + 32 else bytes(32)
     except (ValueError, struct.error, IndexError):
         return None
     v_tok, v_sol = v_tok / 1e6, v_sol / 1e9
     if complete:  # graduated: after the migration the reserves read zero, so there is no curve price
         return CurvePrice(v_sol / v_tok if v_tok > 0 else 0.0, v_sol, True, fee)
-    if v_tok <= 0 or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
+    if v_tok <= 0 or quote not in SOL_QUOTE_BYTES or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
         return None
     return CurvePrice(v_sol / v_tok, v_sol, False, fee)
 
@@ -125,11 +142,22 @@ def _token_amount(acc: dict | None) -> tuple[float | None, str | None, str | Non
 
 
 class PoolPriceWatcher:
-    def __init__(self, rpc: "SolanaRpc") -> None:
+    def __init__(self, rpc: "SolanaRpc", clock: Callable[[], float] = time.monotonic) -> None:
         self.rpc = rpc
-        self.vaults: dict[str, PoolVaults | None] = {}  # mint -> vaults, or None when unsupported
+        self.clock = clock
+        self.vaults: dict[str, PoolVaults] = {}           # mint -> its pool's vaults
+        self.unsupported: dict[str, str] = {}             # mint -> the pool found not to be PumpSwap-style
+        self.misses: dict[str, tuple[str, int, float]] = {}  # mint -> (pool, lookups that read null, time of the last)
 
-    async def _discover(self, items: list[tuple[str, str]]) -> None:
+    def _due(self, mint: str, pool: str, now: float) -> bool:
+        """Whether the vaults of this (mint, pool) need looking up this round."""
+        v = self.vaults.get(mint)
+        if (v is not None and v.pool == pool) or self.unsupported.get(mint) == pool:
+            return False
+        miss = self.misses.get(mint)
+        return miss is None or miss[0] != pool or (miss[1] < NULL_TRIES and now - miss[2] >= NULL_RETRY_S)
+
+    async def _discover(self, items: list[tuple[str, str]], now: float) -> None:
         """Find (and verify) the vaults of pools we haven't seen yet."""
         cands: list[tuple[str, str, list[str]]] = []
         addrs: list[str] = []
@@ -137,7 +165,7 @@ class PoolPriceWatcher:
             options = [derive_ata(pool, mint, TOKEN_PROGRAM), derive_ata(pool, mint, TOKEN_2022_PROGRAM),
                        derive_ata(pool, SOL_MINT, TOKEN_PROGRAM)]
             cands.append((mint, pool, options))
-            addrs += options
+            addrs += options + [pool]
         accounts = await self.rpc.get_multiple_accounts_parsed(addrs)
         by_addr = dict(zip(addrs, accounts))
         for mint, pool, (base_a, base_b, quote) in cands:
@@ -147,17 +175,32 @@ class PoolPriceWatcher:
                 if m == mint and owner == pool:
                     base = a
             _, qm, qowner = _token_amount(by_addr.get(quote))
-            ok = base is not None and qm == SOL_MINT and qowner == pool
-            self.vaults[mint] = PoolVaults(pool, base, quote) if ok else None
-            if not ok:
+            pool_acc = by_addr.get(pool)
+            self.vaults.pop(mint, None)
+            self.unsupported.pop(mint, None)
+            if base is not None and qm == SOL_MINT and qowner == pool:
+                self.vaults[mint] = PoolVaults(pool, base, quote)
+                self.misses.pop(mint, None)
+            elif any(by_addr.get(a) for a in (base_a, base_b, quote)) \
+                    or (pool_acc and pool_acc.get("owner") != PUMP_AMM_PROGRAM):
+                # the accounts are there, and they aren't a PumpSwap pool's vaults
+                self.unsupported[mint] = pool
+                self.misses.pop(mint, None)
                 log.debug("no on-chain price for %s (pool %s is not a PumpSwap-style pool)", mint, pool)
+            else:
+                # nothing there yet (an RPC node a slot behind, just after the migration): look again shortly
+                prev = self.misses.get(mint)
+                tries = prev[1] + 1 if prev and prev[0] == pool else 1
+                self.misses[mint] = (pool, tries, now)
+                log.debug("pool %s of %s read empty (%d of %d)", pool, mint, tries, NULL_TRIES)
 
     async def prices(self, items: list[tuple[str, str]]) -> dict[str, PoolPrice]:
         """Current pool price for each (mint, pool). One RPC call for all of them."""
-        new = [(m, p) for m, p in items if m not in self.vaults or (self.vaults[m] and self.vaults[m].pool != p)]
+        now = self.clock()
+        new = [(m, p) for m, p in items if self._due(m, p, now)]
         if new:
-            await self._discover(new)
-        live = [(m, self.vaults[m]) for m, _ in items if self.vaults.get(m)]
+            await self._discover(new, now)
+        live = [(m, v) for m, p in items if (v := self.vaults.get(m)) is not None and v.pool == p]
         if not live:
             return {}
         addrs = [a for _, v in live for a in (v.base_vault, v.quote_vault, v.pool)]
@@ -167,8 +210,9 @@ class PoolPriceWatcher:
         for mint, v in live:
             base, _, _ = _token_amount(by_addr.get(v.base_vault))
             quote, _, _ = _token_amount(by_addr.get(v.quote_vault))
-            if base and base > 0 and quote is not None:
-                virtual = pool_virtual_quote_sol(by_addr.get(v.pool))
+            # no pool account, no price: without its virtual SOL the price would read far too low
+            virtual = pool_virtual_quote_sol(by_addr.get(v.pool))
+            if base and base > 0 and quote is not None and virtual is not None:
                 out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual)
         return out
 
@@ -189,3 +233,5 @@ class PoolPriceWatcher:
 
     def forget(self, mint: str) -> None:
         self.vaults.pop(mint, None)
+        self.unsupported.pop(mint, None)
+        self.misses.pop(mint, None)
