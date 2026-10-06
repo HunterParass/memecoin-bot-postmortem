@@ -24,19 +24,46 @@ def unsigned_tx_for(pubkey) -> bytes:
     return bytes(VersionedTransaction.populate(msg, [Signature.default()]))
 
 
+@pytest.fixture(autouse=True)
+def fast_settling(monkeypatch):
+    monkeypatch.setattr(LiveExecutor, "poll_s", 0.0)
+    monkeypatch.setattr(LiveExecutor, "meta_wait_s", 0.0)
+    monkeypatch.setattr(LiveExecutor, "expiry_wait_s", 0.2)
+
+
+def tx_record(owner, mint, sol_before, sol_after, raw_before, raw_after, decimals, fee=5000, err=None):
+    """What getTransaction returns for a landed swap: our SOL and token balances before and after it."""
+    def tok(raw):
+        return [{"accountIndex": 1, "owner": owner, "mint": mint,
+                 "uiTokenAmount": {"amount": str(raw), "decimals": decimals}}] if raw else []
+    return {"transaction": {"message": {"accountKeys": [owner, "ATA"]}},
+            "meta": {"err": err, "fee": fee, "preBalances": [int(sol_before * 1e9), 0],
+                     "postBalances": [int(round(sol_after * 1e9)), 2_039_280],
+                     "preTokenBalances": tok(raw_before), "postTokenBalances": tok(raw_after)}}
+
+
 class FakeRpc:
     def __init__(self, decimals=9, token_raw=0):
         self.decimals = decimals
         self.token_raw = token_raw
         self.sent = []
+        self.owner = self.mint = None
 
     async def get_balance_sol(self, owner):
+        self.owner = owner
         return 10.0
+
+    async def get_transaction(self, sig):
+        """A buy (nothing held yet) gets 1,000 tokens for 0.5 SOL; a sell gives everything held for 0.25 SOL."""
+        if self.token_raw:
+            return tx_record(self.owner, self.mint, 10.0, 10.25, self.token_raw, 0, self.decimals)
+        return tx_record(self.owner, self.mint, 10.0, 9.5, 0, 1_000 * 10**self.decimals, self.decimals)
 
     async def get_mint_info(self, mint):
         return MintInfo(mint=mint, program="x", decimals=self.decimals, supply=1, mint_authority=None, freeze_authority=None)
 
     async def get_token_balance(self, owner, mint):
+        self.owner, self.mint = owner, mint
         return self.token_raw, self.decimals
 
     async def send_transaction(self, b64, skip_preflight=True):
@@ -125,7 +152,11 @@ async def test_pumpportal_curve_buy_signs_and_sends():
             return 10.0 if self.n <= 2 else 9.49  # before check, before trade, after trade
 
         async def get_token_balance(self, owner, mint):
+            self.owner, self.mint = owner, mint
             return (0, 6) if not self.sent else (3_000_000 * 10**6, 6)
+
+        async def get_transaction(self, sig):
+            return tx_record(self.owner, self.mint, 10.0, 9.49, 0, 3_000_000 * 10**6, 6)
 
     rpc = BalRpc()
     ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), rpc, None, FakePP())
@@ -217,3 +248,70 @@ async def test_priority_fee_follows_the_network_when_asked_and_stays_clamped():
                                slippage_bps=2500, sol_price_usd=117.0, urgent=True))
     assert seen[0] == pytest.approx(0.0001)                 # a cheap buy keeps its lower fee
     assert seen[1] == pytest.approx(0.0006)                 # an urgent sell pays the going rate x3
+
+
+class SettleRpc(FakeRpc):
+    """A PumpPortal curve trade whose settling we script: `statuses` are what getSignatureStatuses answers in turn
+    (an Exception is raised), `height` the block height, `record` what getTransaction returns."""
+
+    def __init__(self, statuses, record="default", height=0):
+        super().__init__(decimals=6)
+        self.statuses, self.record, self.height = list(statuses), record, height
+
+    async def signature_status(self, sig, search_history=False):
+        st = self.statuses.pop(0) if len(self.statuses) > 1 else self.statuses[0]
+        if isinstance(st, Exception):
+            raise st
+        return st
+
+    async def get_block_height(self):
+        return self.height
+
+    async def get_transaction(self, sig):
+        return await super().get_transaction(sig) if self.record == "default" else self.record
+
+
+def curve_buy_executor(rpc, kp):
+    class FakePP:
+        async def build_trade(self, **kw):
+            return unsigned_tx_for(kp.pubkey())
+    return LiveExecutor(ExecutionConfig(router="auto", confirm_timeout_s=0.05), Wallet(kp), rpc, None, FakePP())
+
+
+def curve_buy():
+    return OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5, slippage_bps=1500,
+                        sol_price_usd=117.0)
+
+
+async def test_a_status_error_after_sending_doesnt_make_a_landed_buy_a_failure():
+    kp = Keypair()
+    ok = {"confirmationStatus": "confirmed", "err": None}
+    rpc = SettleRpc([RuntimeError("429"), RuntimeError("429"), ok])
+    fill = await curve_buy_executor(rpc, kp).buy(curve_buy())
+    assert fill.success and fill.token_amount == 1_000 and abs(fill.sol_amount - 0.5) < 1e-9
+
+
+async def test_an_unsettled_send_is_unknown_not_failed_and_a_failed_one_is_failed():
+    kp = Keypair()
+    fill = await curve_buy_executor(SettleRpc([RuntimeError("rpc down")]), kp).buy(curve_buy())
+    assert not fill.success and fill.error.startswith("unknown outcome")       # it may have landed
+    fill = await curve_buy_executor(SettleRpc([None]), kp).buy(curve_buy())
+    assert not fill.success and "blockhash expired" in fill.error              # waited out its whole life
+    fill = await curve_buy_executor(SettleRpc([{"err": {"InstructionError": [2, "x"]}}]), kp).buy(curve_buy())
+    assert not fill.success and fill.error.startswith("tx error")
+
+
+async def test_the_fill_comes_from_the_transactions_own_record_not_the_wallet():
+    kp = Keypair()
+    ok = {"confirmationStatus": "confirmed", "err": None}
+
+    class Busy(SettleRpc):
+        async def get_balance_sol(self, owner):
+            self.owner = owner
+            return 10.0 if not self.sent else 10.3          # another trade's 0.3 SOL sale landed meanwhile
+    fill = await curve_buy_executor(Busy([ok]), kp).buy(curve_buy())
+    assert fill.success and abs(fill.sol_amount - 0.5) < 1e-9 and fill.fees_sol >= 0.000005
+    # a confirmed buy whose record shows no tokens (or none at all, with a lagging wallet) isn't a 0-token success
+    rpc = SettleRpc([ok], record=None)
+    fill = await curve_buy_executor(rpc, kp).buy(curve_buy())
+    assert not fill.success and fill.error.startswith("unknown outcome")

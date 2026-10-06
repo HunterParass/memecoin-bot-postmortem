@@ -188,10 +188,19 @@ class SolanaRpc(HttpApi):
             opts["accounts"] = {"encoding": "base64", "addresses": watch}
         return await self.call("simulateTransaction", [tx_b64, opts])
 
-    async def signature_status(self, signature: str) -> dict | None:
-        res = await self.call("getSignatureStatuses", [[signature], {"searchTransactionHistory": False}])
+    async def signature_status(self, signature: str, search_history: bool = False) -> dict | None:
+        res = await self.call("getSignatureStatuses", [[signature], {"searchTransactionHistory": search_history}])
         vals = (res or {}).get("value") or [None]
         return vals[0]
+
+    async def get_transaction(self, signature: str) -> dict | None:
+        """A landed transaction with its meta (fee, every account's SOL and token balances before and after), or
+        None while the node doesn't have it yet."""
+        return await self.call("getTransaction", [signature, {"encoding": "json", "commitment": "confirmed",
+                                                              "maxSupportedTransactionVersion": 0}])
+
+    async def get_block_height(self) -> int:
+        return int(await self.call("getBlockHeight", [{"commitment": "confirmed"}]))
 
     async def get_signatures(self, address: str, limit: int = 100) -> list[dict]:
         return await self.call("getSignaturesForAddress", [address, {"limit": limit}]) or []

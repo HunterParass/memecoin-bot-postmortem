@@ -10,8 +10,13 @@ Routing:
     route's instructions -> assembled and signed locally (route_build) ->
     simulated (the tokens or SOL must arrive) -> sent via our RPC
 
-Every trade goes through balance checks. Fills are measured from wallet
-balance changes, not from quotes.
+Every trade goes through balance checks. Fills are measured from the landed
+transaction's own record (getTransaction: the fee and our SOL and token
+balances before and after it), not from quotes and not from the whole wallet,
+which other trades change at the same time. A transaction that was sent is
+never reported as failed unless the chain says so or its blockhash expired:
+otherwise the outcome is "unknown" and the engine treats the coin as possibly
+held (live audit, Oct 6).
 """
 
 from __future__ import annotations
@@ -35,9 +40,57 @@ from .wallet import Wallet
 
 log = logging.getLogger(__name__)
 
+UNKNOWN_OUTCOME = "unknown outcome"   # a sent transaction we couldn't settle: it may have landed
+EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (60-90 s): past this a tx can't land
+
+
+def fill_from_tx(tx: dict | None, owner: str, mint: str) -> dict | None:
+    """Our side of one landed transaction, from getTransaction's meta: {"err", "d_lamports" (our wallet's SOL
+    change, fee included), "d_raw" (our token change in raw units), "decimals", "fee" (lamports)}, or None."""
+    meta = (tx or {}).get("meta")
+    if not meta:
+        return None
+    msg = ((tx.get("transaction") or {}).get("message") or {})
+    keys = [k if isinstance(k, str) else (k or {}).get("pubkey") for k in msg.get("accountKeys") or []]
+    loaded = meta.get("loadedAddresses") or {}
+    keys += list(loaded.get("writable") or []) + list(loaded.get("readonly") or [])
+    if owner not in keys:
+        return None
+    i = keys.index(owner)
+    try:
+        d_lamports = int(meta["postBalances"][i]) - int(meta["preBalances"][i])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+    def tok(rows) -> tuple[int, int | None]:
+        total, dec = 0, None
+        for r in rows or []:
+            if r.get("owner") == owner and r.get("mint") == mint:
+                ui = r.get("uiTokenAmount") or {}
+                total += int(ui.get("amount") or 0)
+                dec = ui.get("decimals", dec)
+        return total, dec
+    pre, dec1 = tok(meta.get("preTokenBalances"))
+    post, dec2 = tok(meta.get("postTokenBalances"))
+    return {"err": meta.get("err"), "d_lamports": d_lamports, "d_raw": post - pre,
+            "decimals": dec2 if dec2 is not None else dec1, "fee": int(meta.get("fee") or 0)}
+
+
+def signature_of(signed: bytes) -> str | None:
+    """The transaction's signature, known before sending (so a send that errors can still be looked up)."""
+    try:
+        from solders.transaction import VersionedTransaction
+
+        return str(VersionedTransaction.from_bytes(signed).signatures[0])
+    except Exception:
+        return None
+
 
 class LiveExecutor:
     simulated = False
+    poll_s = 0.8                    # signature status polls while confirming
+    expiry_wait_s = EXPIRY_WAIT_S
+    meta_tries, meta_wait_s = 8, 1.0   # the node may not have the landed transaction's record at once
 
     def __init__(
         self,
@@ -158,25 +211,75 @@ class LiveExecutor:
         if problem:
             log.warning("refusing %s of %s: %s", action, req.mint, problem)
             return Fill(False, side, req.mint, error=problem)
-        return await self._send_and_measure(req, signed, sol_before, tok_before, decimals)
+        return await self._send_and_measure(req, signed, sol_before, tok_before, decimals,
+                                            spend_lamports=int(float(amount) * LAMPORTS_PER_SOL)
+                                            if action == "buy" else None)
 
     async def _send_and_measure(self, req: OrderRequest, signed: bytes, sol_before: float, tok_before: int,
-                                decimals: int | None) -> Fill:
-        """Send a signed transaction through our RPC, wait for it, and measure the fill from the wallet."""
-        side = req.side
-        sig = await self.rpc.send_transaction(base64.b64encode(signed).decode())
-        confirmed, err = await self._confirm(sig, signed)
-        if not confirmed:
-            return Fill(False, side, req.mint, signature=sig, error=err or "not confirmed")
-        sol_after = await self.rpc.get_balance_sol(self.wallet.pubkey)
-        tok_after, decimals2 = await self.rpc.get_token_balance(self.wallet.pubkey, req.mint)
-        decimals = decimals2 or decimals or req.decimals
-        d_sol = sol_after - sol_before
-        d_tok = (tok_after - tok_before) / 10**decimals
-        tokens = abs(d_tok)
-        sol = abs(d_sol)
+                                decimals: int | None, last_valid_block_height: int | None = None,
+                                spend_lamports: int | None = None) -> Fill:
+        """Send a signed transaction through our RPC, settle it, and measure the fill from the transaction's own
+        record. Never raises after the send: an outcome we can't settle comes back as UNKNOWN_OUTCOME."""
+        side, me = req.side, self.wallet.pubkey
+        b64 = base64.b64encode(signed).decode()
+        sig = signature_of(signed)
+        try:
+            sig = await self.rpc.send_transaction(b64) or sig
+        except Exception as exc:
+            if sig is None:
+                return Fill(False, side, req.mint, error=f"send failed: {exc}")
+            log.warning("sending %s failed (%s); checking whether it landed anyway", sig, exc)
+        try:
+            state, err = await self._confirm(sig, signed, last_valid_block_height)
+        except Exception as exc:   # belt and braces: _confirm guards its own calls
+            state, err = "unknown", f"confirmation check failed: {exc}"
+        if state in ("failed", "expired"):
+            return Fill(False, side, req.mint, signature=sig, error=err)
+        if state != "confirmed":
+            return Fill(False, side, req.mint, signature=sig, error=f"{UNKNOWN_OUTCOME}: {err}")
+        meas = None
+        for k in range(self.meta_tries):
+            try:
+                meas = fill_from_tx(await self.rpc.get_transaction(sig), me, req.mint)
+            except Exception as exc:
+                log.debug("getTransaction %s failed: %s", sig, exc)
+            if meas is not None:
+                break
+            await asyncio.sleep(self.meta_wait_s)
+        if meas is not None:
+            if meas["err"]:
+                return Fill(False, side, req.mint, signature=sig, error=f"tx error: {meas['err']}")
+            dec = meas["decimals"] if meas["decimals"] is not None else (decimals or req.decimals)
+            sol = abs(meas["d_lamports"]) / LAMPORTS_PER_SOL
+            tokens = abs(meas["d_raw"]) / 10**dec
+            fees = meas["fee"] / LAMPORTS_PER_SOL
+            if side == Side.BUY and spend_lamports:
+                fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)   # the fee plus new accounts' rent
+        else:
+            # the node never returned the record: fall back to the wallet, re-reading while a lagging node shows
+            # no change (other trades landing meanwhile can still blur this, so it's logged)
+            log.warning("no transaction record for %s: measuring the fill from the wallet instead", sig)
+            tokens = sol = 0.0
+            fees = 0.0
+            for k in range(self.meta_tries):
+                try:
+                    sol_after = await self.rpc.get_balance_sol(me)
+                    tok_after, dec2 = await self.rpc.get_token_balance(me, req.mint)
+                except Exception as exc:
+                    log.debug("balance read failed: %s", exc)
+                    await asyncio.sleep(self.meta_wait_s)
+                    continue
+                dec = dec2 or decimals or req.decimals
+                tokens, sol = abs(tok_after - tok_before) / 10**dec, abs(sol_after - sol_before)
+                if tokens > 0:
+                    break
+                await asyncio.sleep(self.meta_wait_s)
+        if tokens <= 0:
+            return Fill(False, side, req.mint, signature=sig,
+                        error=f"{UNKNOWN_OUTCOME}: confirmed, but no {req.mint[:6]} tokens moved in our record of it")
         price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
-        return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, signature=sig)
+        return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, fees_sol=fees,
+                    signature=sig)
 
     # ---- Jupiter /build (fee-free, assembled here) -------------------------------
     async def _build_trade(self, req: OrderRequest, in_mint: str, out_mint: str, amount: int) -> Fill:
@@ -200,7 +303,9 @@ class LiveExecutor:
         if problem:
             log.warning("refusing %s of %s: %s", side, req.mint, problem)
             return Fill(False, side, req.mint, error=problem)
-        return await self._send_and_measure(req, signed, sol_before, tok_before, decimals)
+        return await self._send_and_measure(req, signed, sol_before, tok_before, decimals,
+                                            last_valid_block_height=getattr(swap, "last_valid_block_height", None),
+                                            spend_lamports=amount if side == Side.BUY else None)
 
     async def _check_built(self, b64: str, req: OrderRequest, sol_before: float, tok_before: int,
                            spend_sol: float, min_out: int, fee_sol: float) -> str | None:
@@ -276,25 +381,56 @@ class LiveExecutor:
                 return f"simulated transaction would take {lost:.4f} SOL from the wallet (order allows {allowed:.4f})"
         return None
 
-    async def _confirm(self, sig: str, signed: bytes) -> tuple[bool, str | None]:
-        deadline = self.clock.now() + self.exe.confirm_timeout_s
-        resend_at = self.clock.now() + 2.0
+    async def _confirm(self, sig: str, signed: bytes, last_valid_block_height: int | None = None
+                       ) -> tuple[str, str | None]:
+        """("confirmed" | "failed" | "expired" | "unknown", why). Polls and re-broadcasts until the transaction lands,
+        fails, or can no longer land (its blockhash expired: past `last_valid_block_height`, or EXPIRY_WAIT_S after
+        sending when that isn't known). RPC errors don't end it early: they leave the outcome unknown."""
+        start = self.clock.now()
+        give_up = start + max(self.exe.confirm_timeout_s, self.expiry_wait_s)
+        resend_at = start + 2.0
         b64 = base64.b64encode(signed).decode()
-        while self.clock.now() < deadline:
-            st = await self.rpc.signature_status(sig)
-            if st:
-                if st.get("err"):
-                    return False, f"tx error: {st['err']}"
-                if st.get("confirmationStatus") in ("confirmed", "finalized"):
-                    return True, None
+        expired = False
+
+        def verdict(st: dict) -> tuple[str, str | None] | None:
+            if st.get("err"):
+                return "failed", f"tx error: {st['err']}"
+            if st.get("confirmationStatus") in ("confirmed", "finalized"):
+                return "confirmed", None
+            return None
+        while self.clock.now() < give_up:
+            try:
+                st = await self.rpc.signature_status(sig)
+            except Exception as exc:
+                st = None
+                log.debug("signature status %s failed: %s", sig, exc)
+            if st and (v := verdict(st)):
+                return v
+            if last_valid_block_height is not None and self.clock.now() - start >= self.exe.confirm_timeout_s:
+                try:
+                    expired = await self.rpc.get_block_height() > last_valid_block_height
+                except Exception as exc:
+                    log.debug("block height failed: %s", exc)
+                if expired:
+                    break
             if self.clock.now() >= resend_at:
                 try:
                     await self.rpc.send_transaction(b64)  # re-broadcast; same signature, idempotent
                 except Exception as exc:
                     log.debug("rebroadcast failed: %s", exc)
                 resend_at = self.clock.now() + 2.0
-            await asyncio.sleep(0.8)
-        return False, "confirmation timeout"
+            await asyncio.sleep(self.poll_s)
+        else:
+            expired = last_valid_block_height is None   # waited out a blockhash's whole life
+        try:   # one last look, in the node's history too
+            st = await self.rpc.signature_status(sig, search_history=True)
+        except Exception as exc:
+            return "unknown", f"couldn't check {sig} after {self.clock.now() - start:.0f} s ({exc})"
+        if st and (v := verdict(st)):
+            return v
+        if expired:
+            return "expired", "not confirmed before its blockhash expired (it can't land now)"
+        return "unknown", f"{sig} not seen confirmed after {self.clock.now() - start:.0f} s"
 
     async def swap_to_stable(self, sol_amount: float, sol_price_usd: float | None, stable_mint: str) -> Fill:
         """Real SOL -> USDC swap via Jupiter (used by the profit vault)."""

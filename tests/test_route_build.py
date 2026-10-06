@@ -96,10 +96,20 @@ class BuildRpc:
         self.sent, self.watched = [], None
 
     async def get_balance_sol(self, owner):
+        self.owner = owner
         return 10.0 if not self.sent else self.after_sol
 
     async def get_token_balance(self, owner, mint):
+        self.owner, self.mint = owner, mint
         return (self.token_raw if not self.sent else self.after_tokens), 6
+
+    async def get_transaction(self, sig):
+        tok = lambda raw: ([{"owner": self.owner, "mint": self.mint,  # noqa: E731
+                             "uiTokenAmount": {"amount": str(raw), "decimals": 6}}] if raw else [])
+        return {"transaction": {"message": {"accountKeys": [self.owner]}},
+                "meta": {"err": None, "fee": 5000, "preBalances": [int(10 * LAMPORTS_PER_SOL)],
+                         "postBalances": [int(round(self.after_sol * LAMPORTS_PER_SOL))],
+                         "preTokenBalances": tok(self.token_raw), "postTokenBalances": tok(self.after_tokens)}}
 
     async def simulate_transaction(self, b64, watch=None):
         self.watched = watch
