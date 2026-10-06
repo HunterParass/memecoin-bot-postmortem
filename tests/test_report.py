@@ -54,6 +54,33 @@ def test_report_since_shows_only_trades_opened_from_that_date(tmp_path, capsys):
     assert main(["--config", str(cfg), "report", "--since", "last week"]) == 2
 
 
+def test_report_shows_the_boost_decisions_and_switch_without_a_graduation_baseline(tmp_path, capsys):
+    import argparse
+    import time
+
+    from memebot.cli import cmd_report
+    from memebot.config import Config
+    from memebot.portfolio.store import Store
+    from memebot.strategy.boost import ShadowBook
+
+    from .test_boost import trig
+
+    db = tmp_path / "j.db"
+    store = Store(str(db))
+    book = ShadowBook(Config().strategies.boost, store)
+    now = time.time()
+    for i, decision in enumerate(["bought", "bought", "slots full"]):
+        st = book.record(trig(f"M{i}", ts=now - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = now - 600, 20.0, "sold into BOOST"
+        book.set_decision(st, decision)
+    store.close()
+    cmd_report(argparse.Namespace(config="does-not-exist.yaml", db=str(db), since=None))
+    out = capsys.readouterr().out
+    assert "baseline" not in out.lower()                       # no recorded graduations in this journal
+    assert "by decision" in out and "slots full 1" in out and "bought 2" in out
+    assert "BOOST trading is OFF" in out and "Ready for real money: NO" in out
+
+
 def test_the_report_shadow_book_measures_from_the_bots_own_sale_time():
     from memebot.cli import boost_book
     from memebot.config import Config

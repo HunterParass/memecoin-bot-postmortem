@@ -1310,6 +1310,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         base = None
     if base:
         plain(base)
+    if book.trades:   # not under the baseline: that needs recorded graduations, these don't
         for line in book.decision_lines(now):
             plain(line)
         for line in book.variant_lines(now):
