@@ -178,6 +178,29 @@ async def test_no_pool_price_without_a_readable_pool_account():
     assert got.virtual_quote_sol == 0 and got.price_sol == pytest.approx(6.517 / 583_900_000.0)
 
 
+
+async def test_negative_virtual_sol_lowers_the_price():
+    # pump.fun since Sept 30 2026: virtual_quote_reserves is a signed i128 and can be negative; the price is the SOL
+    # account plus it (the old code read a negative value as 0 and priced the coin too high)
+    rpc = PoolRpc()
+    mint, pool = pk(), pk()
+    rpc.pools[pool] = (mint, 583_900_000.0, 6.517)
+    accounts = rpc.get_multiple_accounts_parsed
+    virtual = -2.5
+
+    async def with_pool(addrs):
+        got = await accounts(addrs)
+        return [pumpswap_pool_account(virtual) if a == pool else g for a, g in zip(addrs, got)]
+
+    rpc.get_multiple_accounts_parsed = with_pool
+    w = PoolPriceWatcher(rpc)
+    got = (await w.prices([(mint, pool)]))[mint]
+    assert got.virtual_quote_sol == pytest.approx(-2.5)
+    assert got.price_sol == pytest.approx((6.517 - 2.5) / 583_900_000.0)
+    assert got.quote_sol == pytest.approx(6.517 - 2.5)
+    virtual = -6.517                                     # a sum at zero can't be right: no price rather than 0
+    assert await w.prices([(mint, pool)]) == {}
+
 async def open_position(eng, clock, mint="GOOD"):
     await eng.add_candidate(make_candidate(mint))
     await eng.evaluate_once()

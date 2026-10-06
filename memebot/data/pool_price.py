@@ -10,7 +10,9 @@ PumpSwap pools of graduated pump.fun coins also carry `virtual_quote_reserves` (
 lamports at byte 245 of the pool account; pump.fun's IDL): SOL that counts in the price but
 isn't in the SOL account. It is how pump.fun's BOOST works (17.585 SOL on every pool checked on
 Sept 30 2026), and ignoring it priced graduated coins 17% to 60%+ too low. The pool account is
-read in the same call, and its virtual SOL is added to the SOL reserve.
+read in the same call, and its virtual SOL is added to the SOL reserve. Since Sept 30 2026 it can
+also be negative (pump.fun's NEGATIVE_VIRTUAL_QUOTE_RESERVES.md): the price is then below the
+SOL account's, and pump.fun guarantees the sum is never negative.
 
 Pools whose vaults aren't the pool's associated token accounts (Raydium, Meteora, ...)
 fail verification once and stay on the normal price feed, until the coin's pool address changes.
@@ -67,9 +69,9 @@ VIRTUAL_QUOTE_OFFSET = 245   # PumpSwap Pool: 8 discriminator, bump, index, 6 pu
 
 
 def pool_virtual_quote_sol(acc: dict | None) -> float | None:
-    """The virtual SOL reserve of a pool account (from a getMultipleAccounts answer): 0 for a pool of
-    another program, None when the account is missing or can't be read (a price without it would be
-    17-60% too low)."""
+    """The virtual SOL reserve of a pool account (from a getMultipleAccounts answer), with its sign (pump.fun
+    allows negative values since Sept 30 2026): 0 for a pool of another program, None when the account is
+    missing or can't be read (a price without it would be 17-60% too low)."""
     if not acc:
         return None
     if acc.get("owner") != PUMP_AMM_PROGRAM:
@@ -83,7 +85,7 @@ def pool_virtual_quote_sol(acc: dict | None) -> float | None:
         return None
     if len(raw) < VIRTUAL_QUOTE_OFFSET + 16:
         return None
-    return max(0.0, int.from_bytes(raw[VIRTUAL_QUOTE_OFFSET:VIRTUAL_QUOTE_OFFSET + 16], "little", signed=True) / 1e9)
+    return int.from_bytes(raw[VIRTUAL_QUOTE_OFFSET:VIRTUAL_QUOTE_OFFSET + 16], "little", signed=True) / 1e9
 
 
 @dataclass
@@ -212,7 +214,9 @@ class PoolPriceWatcher:
             quote, _, _ = _token_amount(by_addr.get(v.quote_vault))
             # no pool account, no price: without its virtual SOL the price would read far too low
             virtual = pool_virtual_quote_sol(by_addr.get(v.pool))
-            if base and base > 0 and quote is not None and virtual is not None:
+            # pump.fun prices against the SOL account plus the virtual SOL, which can be negative; it guarantees the
+            # sum isn't, so a sum at or under zero is a misread and gets no price
+            if base and base > 0 and quote is not None and virtual is not None and quote + virtual > 0:
                 out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual)
         return out
 
