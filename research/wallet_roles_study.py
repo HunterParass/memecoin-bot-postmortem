@@ -1,26 +1,34 @@
-"""Who else does our trade, and who actually profits? (Oct 6)
+"""Who else does our trade, and who actually profits? Wallet roles on our rule's BOOST coins (Oct 6)
 
 Our rule buys a BOOST coin on the curve at 85%+ of its graduation price and sells 300 s after graduation. Other
-wallets can see the same buyback. For our rule's coins of Oct 5-6 (data/cliff_oct6, research/holdout_check.py's
-coins), every trade from 120 s before graduation to 450 s after (pump.fun's trade history: wallet, slot, SOL,
-tokens), and from it:
+wallets see the same buyback. Coins: our rule's graduates of Oct 5-6 as the bot picks them (research/
+longwin_study.py's run() on the nominal graduation price, GRAD_PRICE_SOL: first 1-s close at 85%+, a look 15 s
+later that buys only at 85-97%, else again every 60 s until graduation, fill 7 s after the look, sale at g+300;
+not holdout_check.rule_coins, whose level is the last curve close and which never checks the look). For each,
+every trade from 120 s before graduation to 450 s after (pump.fun's trade history: wallet, slot, SOL, tokens), and
+from it:
 
   1. copycats: wallets whose buys all fall in the last 90 s of the curve at 80-95% of the graduation price and
      that sell at least half their tokens 200-400 s after graduation. How many a coin, their SOL against
      everyone else's, which wallets recur, and what they made from the SOL they actually paid and got back
-     (pump.fun's amountSol: the curve's own SOL, checked below; trading and priority fees not included). Every
-     late-curve buyer at 80-95% by when it sold (no selection on the exit), entry and exit timing against ours,
-     and walk-forward: wallets picked on the first half of the coins (by time), measured on the second; plus
-     a second out-of-sample check, wallets picked on the day before (data/sandwich, Oct 5).
-  2. crowding: a burst of sales at 295-305 s beyond the baseline rate, and whether more copycat SOL at the buy
-     (seen after the fact, and as known copycats before our fill) goes with a worse 300 s result (split half).
-  3. the farm: the climb's earlier holders as a group (their cost is the curve's SOL when the tape starts,
-     exact from pump.fun's curve), late curve buyers, post-graduation buyers and the agent: SOL in and out per
-     coin, tokens still held marked at the 450 s price; who sells at the cliff.
-  4. the agent's schedule: do other wallets trade around its buys (same-slot sandwiches, the second before it)?
+     (pump.fun's amountSol, checked below to be the curve's own SOL: trading and priority fees not included);
+     every pure late-curve buyer by when it sold and by buy level (no selection on the exit); their timing
+     against ours; walk-forward: wallets picked on the first half of the coins (by time), measured on every
+     late-curve trade they make in the second half, plus wallets picked on the day before (data/sandwich, Oct 5);
+     the same walk-forward for the wallets that trade after graduation
+  2. crowding: sales a second around 300 s against the seconds before and after (each coin cut 3 s before its
+     cliff or biggest dump), who sells then, the price over those 10 s; the same on Oct 5's 280-320 s windows
+     (data/sandwich); and whether more copycat SOL goes with a worse 300 s result (split half)
+  3. the farm: SOL a coin for the curve's earlier holders as a group (everyone holding at -120 s; their cost is the
+     curve's SOL then, exact from pump.fun's constant-product curve), late curve buyers, post-graduation buyers and
+     the agent. Tokens still held at 450 s are valued at what selling them all into the pool would fetch (its
+     17.6 virtual BOOST SOL can't be taken out). Some bots sell tokens from other wallets than the ones that
+     bought them; where that is visible (more sold than all holders had) the excess goes back to the buyers, and
+     a no-timing-skill version of the earlier holders is immune to it. Who sells in the biggest dump
+  4. the agent's schedule: other wallets' trades by seconds since its last buy, in its own slot, and same-slot
+     sandwiches of its buys
 
-Before costs throughout, like research/holdout_check.py; our trade is the 1-second candle price at the fill
-and at 300 s.
+Graduates only (the coins that never graduate aren't in the tapes) and before costs, like the other replays.
 
   python research/wallet_roles_study.py --cliff data/cliff_oct6 --out data/wallets --n 80 --rate 0.4   # download (resumes)
   python research/wallet_roles_study.py --cliff data/cliff_oct6 --out data/wallets --analyse
@@ -44,7 +52,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from memebot.data.pumpfun import PumpSwapApi  # noqa: E402
 from memebot.execution.sandwich import Trade, find_sandwiches  # noqa: E402
+from memebot.strategy.boost import GRAD_PRICE_SOL  # noqa: E402
 from memebot.utils.http import ApiError  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import longwin_study as lw  # noqa: E402
 
 LOOK_S, FILL_S = 15.0, 7.0
 # the tape: every trade from 120 s before graduation to 450 s after, fetched in three pieces (the API pages
@@ -62,44 +74,34 @@ BOOST_VIRTUAL = 17.585          # virtual SOL in every BOOST pool (memebot/data/
 
 # ---------------------------------------------------------------------------------------------- the coins
 
-def rule_coins(folder: Path) -> list[dict]:
-    """Our rule's graduated coins, as research/holdout_check.py picks them, with their mint and fill."""
+def rule_coins(folder: Path, longwin: Path) -> list[dict]:
+    """Our rule's graduated coins as the bot picks them (research/longwin_study.py's run() on its 30-minute 1-second
+    candles, on the nominal graduation price, no trigger filters): the first 1-s close at 85%+ of GRAD_PRICE_SOL,
+    a look 15 s later that buys only at 85-97% (else again every 60 s until graduation), the fill 7 s after the
+    look, the sale at g+300. Prices after graduation (to +900 s) come from `folder`'s candles."""
+    order, old = lw.selection([str(folder)])
     out = []
-    for f in folder.glob("*.json"):
-        if f.name == "list.jsonl":
+    for c in lw.load(longwin, old):
+        if c.g - c.created < lw.CLIMB_S:
             continue
-        d = json.loads(f.read_text())
-        cs = sorted({c[0]: c for c in d.get("candles") or []}.values())
-        g = d.get("g")
-        if not cs or not g or d.get("boost_mode") == "NONE" or g - d["created_ms"] / 1000 < 60:
+        r = lw.run(c, den="nominal", filters=False)
+        if not r["trade"]:
             continue
-        curve = [c for c in cs if c[0] < g]
-        if not curve:
-            continue
-        gp = curve[-1][2]
-        ts = [c[0] for c in cs]
-
-        def at(t):
-            i = bisect.bisect_right(ts, t) - 1
-            return cs[i][2] if i >= 0 else None
-        t85 = next((t for t, _, c in curve if t >= g - 90 and c >= 0.85 * gp), None)
-        if t85 is None or g - t85 < LOOK_S + FILL_S:
-            continue
-        e = at(t85 + LOOK_S + FILL_S)
-        if not e or not at(g + 300):
-            continue
-        cliff = None                                   # research/boost_cliff_study.py's cliff
-        for t, low, c in cs:
+        d = json.loads((folder / f"{c.mint}.json").read_text())
+        cs = sorted({x[0]: x for x in d.get("candles") or []}.values())
+        g, gp = c.g, GRAD_PRICE_SOL
+        cliff = None                                   # research/boost_cliff_study.py's cliff, on the nominal price
+        for t, low, cl in cs:
             if t < g:
                 continue
-            if c / gp < 0.3:
+            if cl / gp < 0.3:
                 cliff = t - g
                 break
-            if low / gp < 0.6 and c / gp < 0.6:
+            if low / gp < 0.6 and cl / gp < 0.6:
                 break
-        out.append({"mint": d["mint"], "symbol": d.get("symbol", ""), "g": g, "gp": gp, "t85": t85,
-                    "fill_t": t85 + LOOK_S + FILL_S, "entry": e, "sale": at(g + 300) / e, "cliff": cliff,
-                    "candles": [[c[0], c[2]] for c in cs]})
+        out.append({"mint": c.mint, "symbol": d.get("symbol") or "", "g": g, "gp": gp, "t85": r["first_t"],
+                    "fill_t": r["fill_t"], "entry": r["entry_nom"] * gp, "sale": r["ret"], "cliff": cliff,
+                    "bot_filters": lw.run(c, den="nominal")["trade"], "candles": [[x[0], x[2]] for x in cs]})
     return sorted(out, key=lambda r: r["g"])
 
 
@@ -644,7 +646,7 @@ def crowding_oct5(folder: Path, cliff: Path) -> None:
         curve = [x for x in cs if x[0] < g]
         if not curve:
             continue
-        gp, cl = curve[-1][2], None
+        gp, cl = GRAD_PRICE_SOL, None
         for t, low, c in cs:
             if t < g:
                 continue
@@ -692,16 +694,16 @@ def section_crowd_vs_result(coins: list[dict]) -> None:
     known: set[str] = set()
     rows = []
     for c in coins:          # in time order: 'known' = copycat on an earlier coin
-        g, fill = c["g"], c["fill_t"]
+        g = c["g"]
         cc_sol = sum(w["b_sol"] for w in c["ws"].values() if w.get("copycat"))
         known_sol = sum(b["sol"] for k, w in c["ws"].items() if k in known for b in w["buys"]
-                        if g + LATE[0] <= b["ts"] < fill)
-        late_sol = sum(b["sol"] for w in c["ws"].values() for b in w["buys"] if g + LATE[0] <= b["ts"] < fill)
+                        if g + LATE[0] <= b["ts"] < g)
+        late_sol = sum(b["sol"] for w in c["ws"].values() for b in w["buys"] if g + LATE[0] <= b["ts"] < g)
         rows.append({"cc": cc_sol, "known": known_sol, "late": late_sol, "sale": c["sale"]})
         known |= {k for k, w in c["ws"].items() if w.get("copycat")}
     mid = len(rows) // 2
-    for key, lab in (("cc", "copycat SOL (seen afterwards)"), ("known", "SOL from known copycats before our fill"),
-                     ("late", "all buying in the last 90 s before our fill")):
+    for key, lab in (("cc", "copycat SOL (seen afterwards)"), ("known", "SOL from known copycats (seen on earlier coins), last 90 s"),
+                     ("late", "all buying in the last 90 s of the curve")):
         cells = []
         for name, h in (("1st half", rows[:mid]), ("2nd half", rows[mid:])):
             r = spearman([x[key] for x in h], [x["sale"] for x in h])
@@ -928,8 +930,9 @@ def section_agent(coins: list[dict]) -> None:
     print(f"   same-slot sandwiches of the agent's buys: {sw_n} of {n_agent_buys} buys, bots made {sw_profit:+.3f} SOL")
 
 
-def prior_copycats(folder: Path, cliff: Path) -> dict[str, int]:
-    """Wallets that did the copycat trade on Oct 5 (data/sandwich: the last 90 s of the curve and 280-320 s)."""
+def prior_copycats(folder: Path) -> dict[str, int]:
+    """Wallets that did the copycat trade on Oct 5 (data/sandwich: bought in the last 90 s of the curve at 80-95%
+    of the nominal graduation price, sold something 280-320 s after graduation), by number of coins."""
     out: Counter = Counter()
     if not folder.exists():
         return out
@@ -940,23 +943,14 @@ def prior_copycats(folder: Path, cliff: Path) -> dict[str, int]:
         if "buy" not in d or not d.get("g"):
             continue
         g = d["g"]
-        curve = [t for t in d["buy"]["trades"] if t["ts"] < g and t["tokens"] > 0]
-        cf = cliff / f.name
-        if cf.exists():
-            cs = [x for x in json.loads(cf.read_text())["candles"] if x[0] < g]
-            gp = max(cs)[2] if cs else None
-        else:
-            gp = curve[-1]["sol"] / curve[-1]["tokens"] if curve else None
-        if not gp:
-            continue
         b = defaultdict(lambda: [0.0, 0.0])
-        for t in curve:
-            if t["is_buy"] and g - 90 <= t["ts"]:
+        for t in d["buy"]["trades"]:
+            if t["is_buy"] and g - 90 <= t["ts"] < g and t["tokens"] > 0:
                 b[t["wallet"]][0] += t["sol"]
                 b[t["wallet"]][1] += t["tokens"]
         sold = {t["wallet"] for t in d["sell"]["trades"] if not t["is_buy"]}
-        for w, (s, tok) in b.items():
-            if w in sold and LEVEL[0] <= s / tok / gp <= LEVEL[1]:
+        for w, (sol, tok) in b.items():
+            if w in sold and LEVEL[0] <= sol / tok / GRAD_PRICE_SOL <= LEVEL[1]:
                 out[w] += 1
     return out
 
@@ -970,7 +964,7 @@ def analyse(out: Path, coins: list[dict]) -> None:
         c["ws"] = wallets_of(c)
         c["dump"] = dump_of(c)
     section_tape(ok, cut)
-    prior = prior_copycats(Path("data/sandwich"), Path("data/cliff"))
+    prior = prior_copycats(Path("data/sandwich"))
     res = section_copycats(ok, prior)
     section_walk_forward(ok, res["late_rows"], prior)
     section_postgrad(ok)
@@ -985,13 +979,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cliff", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--longwin", default="data/longwin", help="research/longwin_study.py's 30-minute candles")
     ap.add_argument("--n", type=int, default=80)
     ap.add_argument("--rate", type=float, default=0.4)
     ap.add_argument("--analyse", action="store_true", help="only print the tables from what's downloaded")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    coins = rule_coins(Path(args.cliff))
+    coins = rule_coins(Path(args.cliff), Path(args.longwin))
     if not args.analyse:
         todo = pick(coins, args.n)
         print(f"{len(coins)} rule coins; fetching {len(todo)}", flush=True)

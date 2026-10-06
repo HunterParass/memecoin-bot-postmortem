@@ -1,10 +1,10 @@
 """Three days of graduations side by side: is the BOOST edge stable or drifting? (Oct 6, Ideas #250)
 
-Our rule's coins made +33% a trade before costs on Oct 4-5 (graduates only; research/holdout_check.py: 1.33x), and
-both leads found that day (#247 entry level, #249 let winners run) failed on Oct 5-6. pump.fun's list only reaches back about a day, so each
-new download is a fresh, untouched set. This puts the three sets of 1-second candles (research/boost_cliff_study.py)
-next to each other, nothing tuned, for every set and every ~6-hour block of it (UTC clock blocks 00/06/12/18 h;
-a piece shorter than 2 h is merged into its neighbour, so the same hours of the day line up across sets):
+Both leads found on Oct 4-5 (#247 entry level, #249 let winners run) failed on Oct 5-6. pump.fun's list only
+reaches back about a day, so each new download is a fresh, untouched set. This puts the three sets of 1-second
+candles (research/boost_cliff_study.py) next to each other, nothing tuned, for every set and every ~6-hour block of it (UTC clock blocks 00/06/12/18 h;
+a piece shorter than 2 h is merged into its neighbour, so the same hours of the day line up across sets). Every
+price is over the nominal graduation price (memebot.strategy.boost.GRAD_PRICE_SOL), not the last curve close:
 
   A. the flow: graduations per hour, the share with the buyback, the share of one-buy launches (graduated within
      60 s of creation: no climb to buy), climbed BOOST coins per hour, our rule's coins per hour (and as a share of
@@ -12,10 +12,11 @@ a piece shorter than 2 h is merged into its neighbour, so the same hours of the 
      13-16% of climbed BOOST coins have one: how many, their median second, and the share of all climbed BOOST
      coins it hit before 300 s), and the BOOST's footprint (median price at +60 / +150 / +300 s over the
      graduation price, climbed BOOST coins)
-  B. our rule's trade at 300 s (85%+ seen, a second look 15 s later, filled 7 s after that; the same trade as
-     research/holdout_check.rule_coins, checked below): mean with a bootstrap 90% CI, median, mean without the
-     best 2%, the shares at 2x+ / 3x+ / 10x+, the median fill over the graduation price, and how many of these
-     coins fell off the cliff before our sale
+  B. our rule's trade at 300 s (research/holdout_check.rule_coins as corrected on Oct 6, checked coin by coin
+     below: first sight at 85%+ in the last 90 s, a look 15 s later that buys only at 85-97% of nominal, else
+     again every 60 s, the fill 7 s after the look and no later than graduation): mean with a bootstrap 90% CI,
+     median, mean without the best 2%, the shares at 2x+ / 3x+ / 10x+, the median fill over the graduation
+     price, and how many of these coins fell off the cliff before our sale
      The same trade by UTC hour of the day, all sets pooled (the sets cover different hours: a day-to-day change
      can be a time-of-day one)
   C. each later set minus each earlier one: bootstrap 90% CI of the change in the mean, median and mean without
@@ -29,10 +30,13 @@ re-include stragglers); a mint is counted once. Gross prices, graduates only; th
 bot's small-buy skip (climbs averaging under 0.3 SOL a buy) is not applied and the rule's coins per hour are an
 upper bound. Data: data/cliff (Oct 4-5), data/cliff_oct6 (Oct 5-6), data/cliff_oct7 (Oct 6).
 
-Result (Oct 6, 417 rule coins over 45 h): the mean trade held (+33% / +24% / +41%, 90% CIs overlapping widely) but
-Oct 5-6's and Oct 6's means each lean on one ~20x coin; the median slid +18% / +5% / -1% (each change's CI touches 0).
-The buyback's footprint and the cliff's timing did not move. The clearest change is the flow: climbed BOOST coins
-fell from 15/h to 9/h on Oct 6 (more one-buy launches and Mayhem coins), so our rule's coins fell from ~10/h to 6/h.
+Result (Oct 6 evening, corrected rule, 244 coins over 45 h): the trade fell set by set, mean +25.1% / +9.2% / -0.1%,
+median +7.5% / +7.2% / -15.0% (Oct 6 minus Oct 4-5: both 90% CIs exclude 0; no 10x+ coin in any set). Rough
+after costs (6.1%, 90% graduating): +7.7% / -6.6% / -15.0%. The buyback's footprint and the cliff's timing did not
+move. Our rule's coins fell from 6.3-6.7/h to 2.6/h on Oct 6: fewer climbed BOOST coins (15/h -> 9/h, more one-buy
+launches and Mayhem) and fewer of them passing the look (41-45% -> 28%). Oct 6 is mostly 00-12 UTC, the weakest
+hours pooled, and 32 coins: one day, possibly a bad market day; worth re-checking on the next set.
+(The first version of this study used the old replay: +33% / +24% / +41%, wrong; see holdout_check's docstring.)
 
   python research/day_compare_study.py --sets data/cliff data/cliff_oct6 data/cliff_oct7
 """
@@ -48,10 +52,12 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from holdout_check import rule_coins  # noqa: E402
+from holdout_check import BUY_FRAC, FILL_S, LOOK_S, MAX_BUY_FRAC, RETRY_S, rule_coins  # noqa: E402
+from memebot.strategy.boost import GRAD_PRICE_SOL  # noqa: E402
 
-LOOK_S, FILL_S, SALE_S = 15.0, 7.0, 300.0
+SALE_S = 300.0
 CLIFF, HELD = 0.3, 0.6
 BLOCK_S, MIN_BLOCK_S = 6 * 3600, 2 * 3600
 GRAD_SHARE, NONGRAD_LOSS, COSTS = 0.90, -0.88, (0.061, 0.046)
@@ -59,19 +65,21 @@ BOOT, SEED = 5000, 1
 
 
 def coin(d: dict) -> dict | None:
-    """One graduate's numbers from its 1-second candles [[t, low, close], ...]. A one-buy launch has no curve
-    candle: it counts as a graduation, with no graduation price ("gp" None) and no trade."""
+    """One graduate's numbers from its 1-second candles [[t, low, close], ...], every price over the nominal
+    graduation price (GRAD_PRICE_SOL). A one-buy launch has no curve candle: it counts as a graduation, with no
+    footprint, cliff or trade. The trade is research/holdout_check.rule_coins' (corrected Oct 6): first sight at
+    85%+ of nominal in the last 90 s before graduation, a look 15 s later that buys only at 85-97% of nominal
+    (else again every 60 s), the fill 7 s after the look and no later than graduation, the sale at +300 s."""
     cs = sorted({c[0]: c for c in d.get("candles") or []}.values())  # early downloads repeated a page
     g = d.get("g")
     if not g:
         return None
-    curve = [c for c in cs if c[0] < g]
     out = {"mint": d["mint"], "g": g, "boost": d.get("boost_mode") != "NONE",
-           "climbed": g - d["created_ms"] / 1000 >= 60, "gp": None, "m": {}, "cliff": None, "sale": None,
-           "level": None}
-    if not curve:
+           "climbed": g - d["created_ms"] / 1000 >= 60, "curve": any(c[0] < g for c in cs), "m": {}, "cliff": None,
+           "sale": None, "level": None}
+    if not out["curve"]:
         return out
-    gp = out["gp"] = curve[-1][2]
+    gp = GRAD_PRICE_SOL
     ts = [c[0] for c in cs]
 
     def at(t):
@@ -87,11 +95,16 @@ def coin(d: dict) -> dict | None:
         if low / gp < HELD and c / gp < HELD:
             break                                   # faded below 0.6x first: no clean cliff
     if out["boost"] and out["climbed"]:
-        t85 = next((t for t, _, c in curve if t >= g - 90 and c >= 0.85 * gp), None)
-        if t85 is not None and g - t85 >= LOOK_S + FILL_S:
-            e = at(t85 + LOOK_S + FILL_S)
-            if e and at(g + SALE_S):
-                out["sale"], out["level"] = at(g + SALE_S) / e, e / gp
+        lo, hi = BUY_FRAC * gp, MAX_BUY_FRAC * gp
+        first = next((t for t, _, c in cs if g - 90 <= t < g and c >= lo), None)
+        if first is not None:
+            look = first + LOOK_S
+            while look < g and not lo <= (at(look) or 0) <= hi:
+                look += RETRY_S
+            te = look + FILL_S
+            e, sale = at(te), at(g + SALE_S)
+            if look < g and te <= g and e and sale:
+                out["sale"], out["level"] = sale / e, e / gp
     return out
 
 
@@ -149,7 +162,7 @@ def hm(t: float) -> str:
 def flow_line(label: str, rows: list[dict], hours: float) -> str:
     if not rows:
         return f"   {label:<24}{hours:5.1f} h  no graduates"
-    cb = [r for r in rows if r["boost"] and r["climbed"] and r["gp"]]
+    cb = [r for r in rows if r["boost"] and r["climbed"] and r["curve"]]
     rule = [r for r in rows if r["sale"] is not None]
     cl = [r["cliff"] for r in cb if r["cliff"] is not None]
     fp = " / ".join(f"{st.median(r['m'][s] for r in cb):.2f}" for s in (60, 150, 300)) if cb else "-"
@@ -187,10 +200,10 @@ def main() -> None:
               + (f"; {s['dropped']} dropped (graduated inside the previous set's window)" if s["dropped"] else ""))
     # the trade here must be research/holdout_check.rule_coins' trade (that script runs on the whole folder)
     for folder, s in zip(folders, sets):
-        ref = sorted(round(r["sale"], 9) for r in rule_coins(folder) if r["g"] > s["start"] or s is sets[0])
-        mine = sorted(round(r["sale"], 9) for r in s["rows"] if r["sale"] is not None)
-        if ref != mine:
-            print(f"   !! {s['name']}: {len(mine)} rule coins here vs {len(ref)} in holdout_check.rule_coins")
+        ref = {r["mint"]: round(r["sale"], 9) for r in rule_coins(folder) if r["g"] > s["start"] or s is sets[0]}
+        mine = {r["mint"]: round(r["sale"], 9) for r in s["rows"] if r["sale"] is not None}
+        print(f"   {s['name']}: {len(mine)} rule coins, " + ("the same coins and trades as holdout_check.rule_coins"
+              if ref == mine else f"!! NOT the same as holdout_check.rule_coins ({len(ref)} coins there)"))
 
     print("\n== A. flow, cliff and footprint per ~6 h UTC block: graduations, BOOST share, one-buy launches, climbed "
           "BOOST coins, our rule's coins (share of climbed BOOST), clean cliffs (count, median, share of climbed BOOST "
@@ -241,8 +254,10 @@ def main() -> None:
         net = lambda x, c: GRAD_SHARE * x + (1 - GRAD_SHARE) * NONGRAD_LOSS - c  # noqa: E731
         hours = (s["end"] - s["start"]) / 3600
         per_day = len(rule) / hours * 24 / GRAD_SHARE
+        be = lambda c: (c - NONGRAD_LOSS) / (m - NONGRAD_LOSS)  # noqa: E731  the graduation share at net 0
         cells = [f"at {c:.1%}: {net(m, c):+.1%} [{net(lo, c):+.1%}, {net(hi, c):+.1%}], w/o best 2% {net(tm, c):+.1%}, "
-                 f"break-even at {(-NONGRAD_LOSS + c) / (m - NONGRAD_LOSS):.0%} graduating" for c in COSTS]
+                 + (f"break-even at {be(c):.0%} graduating" if be(c) <= 1 else "no graduation share breaks even")
+                 for c in COSTS]
         print(f"   {s['name']:<14} " + "; ".join(cells))
         print(f"   {'':<14} ~{per_day:.0f} buys a day; 10x+ coins at this pace: "
               f"{sum(r['sale'] >= 10 for r in rule) / hours * 24 * 30:.0f} a month ({sum(r['sale'] >= 10 for r in rule)} in the set)")

@@ -71,7 +71,6 @@ Result (Oct 6; 417 rule coins over 45 h; book costs unless noted; 45 hours, so a
 from __future__ import annotations
 
 import argparse
-import bisect
 import csv
 import json
 import math
@@ -84,16 +83,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).parent))
-from holdout_check import FILL_S, LOOK_S, rule_coins  # noqa: E402
+from holdout_check import rule_coins  # noqa: E402
 from memebot.config import ExecutionConfig  # noqa: E402
-from memebot.constants import PUMP_COMPLETE_VIRTUAL_SOL, PUMP_CURVE_K, PUMP_GRADUATION_REAL_SOL  # noqa: E402
+from memebot.constants import PUMP_COMPLETE_VIRTUAL_SOL, PUMP_GRADUATION_REAL_SOL  # noqa: E402
 from memebot.risk.costs import CostModel  # noqa: E402
 from memebot.strategy.boost import SideCosts  # noqa: E402
 
 SEED = 20261006
 XG = PUMP_COMPLETE_VIRTUAL_SOL          # 115.005 virtual SOL in the curve when it completes
 Q0 = PUMP_GRADUATION_REAL_SOL           # ~85 SOL: the PumpSwap pool's SOL side when it opens
-GP_END = XG ** 2 / PUMP_CURVE_K         # the curve's last price (4.11e-7 SOL a token): where the pool opens
 REF_SIZE = 0.053                        # the bot's size at 0.8 SOL
 NG_LO, NG_HI = 0.04, 0.22               # a never-graduate's gross multiple: uniform, mean 0.13 (~-88% net)
 NG_LEVEL = 0.88                         # entry level assumed for never-graduates (the rule coins' median ~0.90)
@@ -139,45 +137,14 @@ def make_pool(name: str, m, level, ng, hold, t) -> Pool:
 
 
 def load_rule_coins(folders: list[Path]) -> list[dict]:
-    """rule_coins plus each coin's mint, buy time and curve level (same selection; checked against it)."""
+    """research/holdout_check.py's rule_coins (corrected Oct 6: 85% of the nominal graduation price, a price check at
+    the +15 s look) for each folder, a coin once, with its folder; the fill time te is the buy."""
     out, seen = [], set()
     for folder in folders:
-        ref = rule_coins(folder)
-        rows = []
-        for f in folder.glob("*.json"):
-            d = json.loads(f.read_text())
-            cs = sorted({c[0]: c for c in d.get("candles") or []}.values())
-            g = d.get("g")
-            if not cs or not g or d.get("boost_mode") == "NONE" or g - d["created_ms"] / 1000 < 60:
-                continue
-            curve = [c for c in cs if c[0] < g]
-            if not curve:
-                continue
-            gp = curve[-1][2]
-            ts = [c[0] for c in cs]
-
-            def at(t):
-                i = bisect.bisect_right(ts, t) - 1
-                return cs[i][2] if i >= 0 else None
-            t85 = next((t for t, _, c in curve if t >= g - 90 and c >= 0.85 * gp), None)
-            if t85 is None or g - t85 < LOOK_S + FILL_S:
-                continue
-            e = at(t85 + LOOK_S + FILL_S)
-            if not e or not at(g + 300):
-                continue
-            # where our fill sits on the curve: against its completion price when the coin uses the standard curve
-            # (the last 1 s close before graduation is ~2% under it: the completing buy isn't in it)
-            std = 0.8 <= gp / GP_END <= 1.02
-            curve_level = min(0.995, e / GP_END if std else 0.98 * e / gp)
-            rows.append({"mint": d["mint"], "g": g, "buy_t": t85 + LOOK_S + FILL_S, "sale": at(g + 300) / e,
-                         "level": e / gp, "curve_level": curve_level, "folder": folder.name})
-        rows.sort(key=lambda r: r["g"])
-        assert [(r["g"], round(r["sale"], 9)) for r in rows] == [(r["g"], round(r["sale"], 9)) for r in ref], \
-            f"{folder}: selection differs from holdout_check.rule_coins"
-        for r in rows:
+        for r in rule_coins(folder):
             if r["mint"] not in seen:
                 seen.add(r["mint"])
-                out.append(r)
+                out.append({**r, "buy_t": r["te"], "curve_level": min(0.995, r["level"]), "folder": folder.name})
     return sorted(out, key=lambda r: r["g"])
 
 
@@ -370,19 +337,22 @@ def timeline_rate(buy_t: np.ndarray, hold: np.ndarray, cap: int | None, q: float
     return tot / reps / span_d, grads / reps / span_d
 
 
-def blocked_jackpots(coins: list[dict], cap: int = 2, at_least: float = 10.0) -> list[str]:
-    """On the real timeline, every rule coin bought while a slot is free (no skip, no never-graduates): was each
-    10x+ coin bought?"""
+def blocked_big(coins: list[dict], cap: int = 2, at_least: float = 3.0) -> list[str]:
+    """On the real timeline, every rule coin bought while a slot is free (no skip, no never-graduates): how many of
+    the `at_least`x+ coins were bought, per folder."""
     out = []
     for name in sorted({c["folder"] for c in coins}):
         ends: list[float] = []
+        big = got = 0
         for c in sorted((c for c in coins if c["folder"] == name), key=lambda c: c["buy_t"]):
             ends = [x for x in ends if x > c["buy_t"]]
             free = len(ends) < cap
             if free:
                 ends.append(c["g"] + 300)
             if c["sale"] >= at_least:
-                out.append(f"{name} {c['sale']:.0f}x {'bought' if free else 'blocked (both slots taken)'}")
+                big += 1
+                got += free
+        out.append(f"{name} {got} of {big}")
     return out
 
 
@@ -411,7 +381,6 @@ class Result:
     trip_day: np.ndarray
     dl_days: np.ndarray       # days the daily loss limit fired (or would have)
     trades: np.ndarray        # trades taken
-    big10: np.ndarray         # 10x+ coins taken
     account: np.ndarray       # the trading account alone at the end
 
 
@@ -428,7 +397,7 @@ def simulate(P: Paths, c: Costs, R: Rules, days: int, kill: bool = True, daily: 
     halted, tripped = np.zeros(runs, bool), np.zeros(runs, bool)
     mdd = np.zeros(runs)
     trip_k, trip_day = np.full(runs, -1), np.full(runs, -1)
-    dl_days, trades, big10 = np.zeros(runs, int), np.zeros(runs, int), np.zeros(runs, int)
+    dl_days, trades = np.zeros(runs, int), np.zeros(runs, int)
     for k in range(width):
         d = P.day[:, k]
         v = P.valid[:, k] & (d < days)
@@ -452,7 +421,6 @@ def simulate(P: Paths, c: Costs, R: Rules, days: int, kill: bool = True, daily: 
         pnl = np.where(act, sz * (back_per_sol(P.m[:, k], P.level[:, k], P.ng[:, k], sz, c) - 1), 0.0)
         eq += pnl
         trades += act
-        big10 += act & (P.m[:, k] >= 10) & ~P.ng[:, k]
         if R.sweep:
             pending += np.where(pnl > 0, pnl * 0.5, 0.0)
             amt = np.minimum(pending, np.maximum(0.0, eq - R.bankroll))
@@ -473,7 +441,7 @@ def simulate(P: Paths, c: Costs, R: Rules, days: int, kill: bool = True, daily: 
         dl = act & ~halted & (1 - eq / np.maximum(day_start, 1e-12) >= R.daily)
         dl_days += dl
         halted |= dl
-    return Result(eq + vault, mdd, trip_k, trip_day, dl_days, trades, big10, eq)
+    return Result(eq + vault, mdd, trip_k, trip_day, dl_days, trades, eq)
 
 
 def pct(a, p) -> float:
@@ -531,7 +499,8 @@ def data_section(coins: list[dict], pool: Pool, book: Costs, real: Costs, p_ng: 
           f"timeline, "
           f"\"grads only\" = every rule coin, no skip, no never-graduates; the others keep {SKIP_Q:.0%} of the coins "
           f"(small-buy skip) and add {p_ng:.0%} never-graduates)")
-    print(f"  the 10x+ coins with 2 slots on the real timeline: {'; '.join(blocked_jackpots(coins))}")
+    print(f"  3x+ coins bought with 2 slots on the real timeline (every coin, no skip): "
+          f"{'; '.join(blocked_big(coins))}")
     ladder = ", ".join(f"{t}x+ {(m >= t).sum()} ({(m >= t).mean() * 100:.1f} per 100)" for t in (2, 3, 5, 10))
     print(f"  ladder (gross, at 300 s): {ladder}; losing at the sale {(m < 1).mean():.0%}")
     big = np.bincount(pool.hour, weights=(m >= 3).astype(float), minlength=pool.H)
@@ -549,45 +518,39 @@ def data_section(coins: list[dict], pool: Pool, book: Costs, real: Costs, p_ng: 
         print(f"  a trade at {c.name} (0.053 SOL, {p_ng:.0%} never-graduates): average "
               f"{mix(pool, c, p_ng, REF_SIZE):+.1%},"
               f" graduates' median {np.median(net):+.1%}, without the best coin "
-              f"{mix_mean(np.sort(m)[:-1], c, p_ng):+.1%}, without the 10x+ coins "
-              f"{mix_mean(m[m < 10], c, p_ng):+.1%}")
+              f"{mix_mean(np.sort(m)[:-1], c, p_ng):+.1%}, without the 3 best "
+              f"{mix_mean(np.sort(m)[:-3], c, p_ng):+.1%}; no 10x+ coin in the data")
 
 
 def jackpot_line(P: Paths, days: int = 30) -> str:
     v = P.valid & (P.day < days) & ~P.ng
-    per = {t: (v & (P.m >= t)).sum(axis=1) for t in (3, 5, 10)}
-    return (f"  jackpots a month at this rate: 3x+ {per[3].mean():.0f}, 5x+ {per[5].mean():.1f}, "
-            f"10x+ {per[10].mean():.1f} "
-            f"(none in {(per[10] == 0).mean():.0%} of months)")
+    per = {t: (v & (P.m >= t)).sum(axis=1) for t in (2, 3, 5)}
+    return (f"  big coins a month at this rate (gross at the sale): 2x+ {per[2].mean():.0f}, 3x+ {per[3].mean():.0f}, "
+            f"5x+ {per[5].mean():.1f}; 10x+: none (the data has none; history had ~0.36 per 100 trades)")
 
 
-def kill_vs_jackpots(P: Paths, real: Result, ign: Result, days: int) -> None:
+def kill_vs_jackpots(P: Paths, real: Result, ign: Result, days: int, big: float = 3.0) -> None:
+    """Are the big coins (`big`x+) after a kill-switch trip rarer or commoner than usual?"""
     runs = len(real.wealth)
     k = np.arange(P.m.shape[1])[None, :]
     valid = P.valid & (P.day < days)
-    grad = valid & ~P.ng
+    hit = valid & ~P.ng & (P.m >= big)
     tr = real.trip_k >= 0
     after = valid & (k > real.trip_k[:, None]) & tr[:, None]
-    base3 = (grad & (P.m >= 3)).sum() / valid.sum() * 100
-    base10 = (grad & (P.m >= 10)).sum() / valid.sum() * 100
-    a3 = (after & ~P.ng & (P.m >= 3)).sum() / max(1, after.sum()) * 100
-    a10 = (after & ~P.ng & (P.m >= 10)).sum() / max(1, after.sum()) * 100
+    base = hit.sum() / valid.sum() * 100
+    a = (after & hit).sum() / max(1, after.sum()) * 100
     before = valid & (k <= real.trip_k[:, None]) & (P.day >= real.trip_day[:, None] - 1) & tr[:, None]
-    b3 = (before & ~P.ng & (P.m >= 3)).sum() / max(1, before.sum()) * 100
+    b = (before & hit).sum() / max(1, before.sum()) * 100
     n_day = max(1, round(valid.sum() / runs / days))      # a day's worth of trades
     win = valid & tr[:, None] & (k > real.trip_k[:, None]) & (k <= real.trip_k[:, None] + n_day)
-    hit24 = (win & ~P.ng & (P.m >= 10)).any(axis=1)[tr].mean() if tr.any() else float("nan")
-    any24 = 1 - (1 - base10 / 100) ** n_day
-    left10 = (after & ~P.ng & (P.m >= 10)).any(axis=1)[tr].mean() if tr.any() else float("nan")
+    n_win = (win & hit).sum(axis=1)[tr].mean() if tr.any() else float("nan")
     when = np.median(real.trip_day[tr]) + 1 if tr.any() else float("nan")
-    print(f"  Does the kill switch stop us just before the jackpots? It trips in {tr.mean():.0%} of months, a median "
+    print(f"  Does the kill switch stop us just before the big coins? It trips in {tr.mean():.0%} of months, a median "
           f"{when:.0f} days in.")
-    print(f"    3x+ coins per 100 trades: {base3:.1f} overall, {b3:.1f} in the day up to a trip (the drought that "
-          f"causes it), {a3:.1f} after it; 10x+: {base10:.2f} overall, {a10:.2f} after.")
-    print(f"    a 10x+ coin in the day's worth of trades after the trip ({n_day}): {hit24:.0%} of tripped months (any "
-          f"{n_day} trades: {any24:.0%}); in the rest "
-          f"of the month: {left10:.0%}. After a trip the jackpots come at the usual rate: the switch doesn't pick a "
-          f"bad moment, it removes every ticket after it.")
+    print(f"    {big:.0f}x+ coins per 100 trades: {base:.1f} overall, {b:.1f} in the day up to a trip (the drought "
+          f"that causes it), {a:.1f} after it; in the {n_day} trades after a trip {n_win:.1f} of them (any {n_day} "
+          f"trades: {base / 100 * n_day:.1f}). They come at the usual rate after a trip: the switch doesn't pick a bad moment, "
+          f"it removes every ticket after it.")
     print(f"    tripped months: real money ends at {np.median(real.wealth[tr]):.2f} SOL (median) vs "
           f"{np.median(ign.wealth[tr]):.2f} traded through; {(ign.wealth[tr] > real.wealth[tr]).mean():.0%} of them "
           f"would have ended higher without the switch")
@@ -665,19 +628,19 @@ def capacity_section(pool: Pool, book: Costs, real: Costs, p_ng: float, rate: fl
           f"({pct(qs, 10):.0f}-{pct(qs, 90):.0f}), {qs[m.argmax()]:.0f} for the {m.max():.0f}x coin")
     print("  " + pool_depth_check(Path(__file__).resolve().parents[1] / "data" / "agent"))
     print(f"  {'size':>6} {'buy imp':>8} {'sale imp':>9} {'$-wtd sale':>10} {'fits curve':>10} {'>half room':>10} "
-          f"{'book a trade':>13} {'realistic':>10} {'w/o 10x+':>9} {'SOL/trade':>10} {f'SOL/d at {rate:.0f}':>11} "
+          f"{'book a trade':>13} {'realistic':>10} {'w/o best 3':>10} {'SOL/trade':>10} {f'SOL/d at {rate:.0f}':>11} "
           f"{'best coin':>9}")
     base = {c.name: mix(pool, c, p_ng, REF_SIZE) for c in (book, real)}
-    no10 = pool.without(pool.m < 10, "")
+    wo3 = pool.without(pool.m < np.sort(pool.m)[-3], "")
     best = int(np.argmax(m))
     for s in sizes:
         _, bi, si, fit = back_per_sol(m, lv, 0, s, book, detail=True)
         wsi = float(np.sum(si * m) / np.sum(m))
-        b, rr, wo = mix(pool, book, p_ng, s), mix(pool, real, p_ng, s), mix(no10, book, p_ng, s)
+        b, rr, wo = mix(pool, book, p_ng, s), mix(pool, real, p_ng, s), mix(wo3, book, p_ng, s)
         top = back_per_sol(m[best], lv[best], 0, s, book) - 1
         top0 = back_per_sol(m[best], lv[best], 0, 0.001, replace(book, fixed_sol=0.0)) - 1
         print(f"  {s:6.2f} {np.mean(bi):8.2%} {np.mean(si):9.2%} {wsi:10.2%} {np.mean(fit):10.0%} "
-              f"{np.mean(s * (1 - book.pb) > room / 2):10.0%} {b:+13.1%} {rr:+10.1%} {wo:+9.1%} {s * b:+10.4f} "
+              f"{np.mean(s * (1 - book.pb) > room / 2):10.0%} {b:+13.1%} {rr:+10.1%} {wo:+10.1%} {s * b:+10.4f} "
               f"{s * b * rate:+11.2f} {top / top0 - 1:+9.0%}")
     grid = np.geomspace(0.02, 20, 400)
     for c in (book, real):
@@ -781,18 +744,17 @@ def main() -> None:
     print()
     kill_vs_jackpots(P90, real30, ign30, 30)
 
-    # months without 10x+ coins
-    pool_no10 = pool.without(pool.m < 10, "no 10x+ coins")
-    Pn = make_paths(rng, pool_no10, s2, 30, SKIP_Q, P_NG, cap=2)
-    print(f"\n  Months without 10x+ coins (the data has {(pool.m >= 10).sum()} in {len(pool.m)}; at {rate:.0f} "
-          f"trades a "
-          f"day a month without one is rare, so the data is replayed without them):")
+    # how much rests on the best few coins
+    top = np.sort(pool.m)[-3:]
+    pool_wo = pool.without(pool.m < top[0], "without the 3 best coins")
+    Pn = make_paths(rng, pool_wo, s2, 30, SKIP_Q, P_NG, cap=2)
+    print(f"\n  Without the 3 best coins ({', '.join(f'{x:.1f}x' for x in top)}; there are no 10x+ coins to remove):")
     print(HEAD)
     for c in (book, real):
-        print(row(f"no 10x+, {c.name}, ignored", simulate(Pn, c, R, 30, **ign), R, 30))
-        print(row(f"no 10x+, {c.name}, real", simulate(Pn, c, R, 30), R, 30))
-    print(f"  a trade without the 10x+ coins: {mix(pool_no10, book, P_NG, REF_SIZE):+.1%} ({book.name}), "
-          f"{mix(pool_no10, real, P_NG, REF_SIZE):+.1%} ({real.name})")
+        print(row(f"w/o best 3, {c.name}, ignored", simulate(Pn, c, R, 30, **ign), R, 30))
+        print(row(f"w/o best 3, {c.name}, real", simulate(Pn, c, R, 30), R, 30))
+    print(f"  a trade without them: {mix(pool_wo, book, P_NG, REF_SIZE):+.1%} ({book.name}), "
+          f"{mix(pool_wo, real, P_NG, REF_SIZE):+.1%} ({real.name})")
 
     # sensitivity, 30 days
     print(f"\n  Checks, 30 days ({s2} runs each):")
@@ -837,10 +799,13 @@ def main() -> None:
           f"lowered to fit the size): share of months it trips, median ending bankroll, share below 0.8")
     print(f"  {'a trade':>8} {'SOL at 0.8':>10} | " + " | ".join(f"{'kill ' + (f'{k:.0%}' if k else 'off'):>20}"
                                                         for k in kills))
+    picks = []     # (median, size, kill) of the cells that trip in at most 1 month in 10
     for f in (0.01, 0.02, 0.03, 0.04, 2.0 / 30):
         cells = []
         for k in kills:
             rr = simulate(P90, book, replace(R, frac=f, kill=k or 0.25), 30, kill=k is not None, floor="none")
+            if k is not None and (rr.trip_k >= 0).mean() <= 0.10:
+                picks.append((float(np.median(rr.wealth)), f, k))
             cells.append(f"{(rr.trip_k >= 0).mean():4.0%} {np.median(rr.wealth):6.2f} {(rr.wealth < 0.8).mean():5.0%}")
         print(f"  {f:8.1%} {f * 0.8:10.3f} | " + " | ".join(f"{x:>20}" for x in cells))
     print("  (kill off: the first column is the share of months that fell 25%+ at some point and kept trading; "
@@ -848,9 +813,11 @@ def main() -> None:
     dl = [simulate(P90, book, replace(R, frac=f), 30, **ign).dl_days.mean() for f in (0.01, 0.02, 0.03, 0.04, 2 / 30)]
     print("  days a month the 8% daily loss limit would fire, at 1 / 2 / 3 / 4 / 6.7% a trade: "
           + " / ".join(f"{x:.1f}" for x in dl))
-    safe = replace(R, frac=0.02, kill=0.50, min_sol=0.005)
-    print("\n  A setting that trips in under 1 month in 10: 2% a trade (0.016 SOL at 0.8; risk_per_trade_pct 0.6, "
-          "min_position_sol 0.005), kill switch 50%, daily limit 8% / 15% / off:")
+    _, f_s, k_s = max(picks) if picks else (0.0, 0.01, 0.50)
+    safe = replace(R, frac=f_s, kill=k_s, min_sol=0.005)
+    print(f"\n  The best of those that trip in at most 1 month in 10: {f_s:.0%} a trade ({f_s * 0.8:.3f} SOL at 0.8; "
+          f"risk_per_trade_pct {f_s * 30:.1f}, min_position_sol 0.005), kill switch {k_s:.0%}, daily limit 8% / 15% / "
+          f"off:")
     print(HEAD)
     for c in (book, real):
         for days in (30, 90):
@@ -858,7 +825,7 @@ def main() -> None:
     for lim in (0.15, None):
         res = simulate(P90, book, replace(safe, daily=lim or 1.0), 30, daily=lim is not None)
         print(row(f"30 days, {book.name}, daily limit {f'{lim:.0%}' if lim else 'off'}", res, safe, 30))
-    print("  (here DD is the 50% kill switch tripping; DL counts the limit in force)")
+    print(f"  (here DD is the {k_s:.0%} kill switch tripping; DL counts the limit in force)")
 
     q24 = q_for(pool, 24, P_NG, 2)
     power_section(rng, pool, book, P_NG, max(300, sims // 3), [("2 slots", SKIP_Q, 2), ("24 a day", q24, 2)])
