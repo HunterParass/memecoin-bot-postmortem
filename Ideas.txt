@@ -2402,6 +2402,9 @@ and graduation price curves (`memebot migration-curve`).
       - buying 1 min after a payment 5 min - 6 h after graduation (28 coins, a median
         25 min in): -26% after 15 min, -36% after 1 h, half halved within the hour.
         Promoters pay for visibility to sell into it.
+      - socials set at launch (pump.fun): 221 of 226 have at least one, so no signal;
+        all three (X + Telegram + site) on only 6 coins: +156% a trade, 2 jackpots,
+        far too few to trust (the bot records socials on our own coins, #113)
     Nothing to build for entries. Possible later: a paid promotion while we hold a
     "let it run" winner (#249) as a reason to sell, once that line has data.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO SIGNAL
