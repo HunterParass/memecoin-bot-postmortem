@@ -1273,6 +1273,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         dcl = book.dead_coin_line(now)
         if dcl:
             plain(dcl)
+        run = book.runner_line(now)
+        if run:
+            plain(run)
         rec = book.recording_line(now)
         if rec:
             plain(rec)

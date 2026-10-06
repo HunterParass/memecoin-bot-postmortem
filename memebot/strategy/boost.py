@@ -97,6 +97,9 @@ PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
 PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: the first touch of 85% (#191)
 EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes: enough to judge entry rules
+# Ideas #249, measured only: a coin at RUNNER_MIN_MULT x our buy at the 300 s sale is held instead, and sold once it is
+# RUNNER_TRAIL below its peak since then (filled RUNNER_LAG_S later), or at RUNNER_UNTIL_S after graduation
+RUNNER_MIN_MULT, RUNNER_TRAIL, RUNNER_LAG_S, RUNNER_UNTIL_S = 2.0, 0.20, 3.0, 900.0
 CLIMB_PAGES = 3                # curve trades read (x100) to find the start of a busy coin's climb to 85% (#203)
 ENTRY_REACT_S = 7.0            # entry rules (#191): a buy fills this long after the look that decides it
 FAST_REACT_S = 1.0             # ...and with a real-time trade feed, which the bot doesn't have (#219: measured only)
@@ -692,6 +695,37 @@ class ShadowTrade:
 
 
 ENTRY_RULES = ("first sight", "first sight in 1 s", "look again at +15 s", "minute close")
+
+
+def runner_exit(candles: list[list], graduated_at: float, entry_px: float, sale_s: float = 300.0,
+                min_mult: float = RUNNER_MIN_MULT, trail: float = RUNNER_TRAIL, lag_s: float = RUNNER_LAG_S,
+                until_s: float = RUNNER_UNTIL_S) -> tuple[float, float | None] | None:
+    """(price at the sale / our buy, the same for "let it run", or None when it wasn't a winner at the sale), from
+    1-second closes [[t, close], ...]. None overall when the candles don't cover the sale."""
+    ts = [c[0] for c in candles]
+
+    def at(t: float) -> float | None:
+        i = bisect.bisect_right(ts, t) - 1
+        return candles[i][1] if i >= 0 else None
+    sale = at(graduated_at + sale_s)
+    if not sale or not entry_px:
+        return None
+    m0 = sale / entry_px
+    if m0 < min_mult:
+        return m0, None
+    peak = m0
+    for t, px in candles:
+        if t <= graduated_at + sale_s:
+            continue
+        if t > graduated_at + until_s:
+            break
+        x = px / entry_px
+        peak = max(peak, x)
+        if x <= (1 - trail) * peak:
+            fill = at(t + lag_s)
+            return m0, (fill or px) / entry_px
+    last = at(graduated_at + until_s)
+    return m0, (last / entry_px) if last else m0
 
 
 def entry_rules_on_path(path: list[list], t0: float, graduated_at: float | None, entry_ts: float,
@@ -1473,6 +1507,49 @@ class ShadowBook:
                 f"priority fee; {c1.round_trip_pct:.1f}% a round trip vs {c0.round_trip_pct:.1f}% in the book): "
                 f"{len(rets)} trades average {statistics.mean(rets):+.1f}%, typical {statistics.median(rets):+.1f}%, "
                 f"without the best 3 {rest:+.1f}%")
+
+    async def runners_once(self, now: float, max_n: int = 1) -> int:
+        """Ideas #249: for closed winners, read pump.fun's 1-second candles to 900 s after graduation (one request,
+        the endpoint isn't rate-limited) and keep what "let it run" would have sold at. Measured, never traded."""
+        api = self.record_api
+        if api is None or not hasattr(api, "get"):
+            return 0
+        todo = [t for t in self.trades if t.closed and t.ret_pct is not None and t.ret_pct >= 60 and t.entry_price
+                and t.graduated_at is not None and now >= t.graduated_at + RUNNER_UNTIL_S + 60
+                and "runner" not in t.features and t.features.get("runner_tries", 0) < 3]
+        done = 0
+        for t in todo[:max_n]:
+            t.features["runner_tries"] = t.features.get("runner_tries", 0) + 1
+            try:
+                rows = await api.get(f"/v2/coins/{t.mint}/candles", params={
+                    "interval": "1s", "currency": "SOL", "limit": 1000,
+                    "createdTs": int((t.graduated_at - 60) * 1000), "beforeTs": int(t.graduated_at + RUNNER_UNTIL_S)})
+                candles = sorted({int(x["timestamp"]) / 1000: [int(x["timestamp"]) / 1000, float(x["close"])]
+                                  for x in rows or []}.values())
+            except Exception as exc:
+                log.debug("runner candles failed for %s: %s", t.mint, exc)
+                continue
+            res = runner_exit(candles, t.graduated_at, t.entry_price)
+            if res is not None:
+                self.add_features(t, {"runner": {"sale": round(res[0], 4),
+                                                 "run": round(res[1], 4) if res[1] is not None else None}})
+                done += 1
+        return done
+
+    def runner_line(self, now: float, days: float = 30.0) -> str | None:
+        """Ideas #249 on our own coins: holding the 2x+ winners with a trailing stop instead of selling at 300 s."""
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
+                and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
+        held = [t.features["runner"] for t in rows if isinstance(t.features.get("runner"), dict)
+                and t.features["runner"].get("run") is not None]
+        if len(rows) < 20 or len(held) < 3:
+            return None
+        gain = sum((r["run"] - r["sale"]) * 100 for r in held) / len(rows)
+        return (f"  let winners run (#249, measured, not traded), last {days:.0f} days: {len(held)} of {len(rows)} trades "
+                f"were {RUNNER_MIN_MULT:g}x+ at the sale; holding them with a {RUNNER_TRAIL:.0%} trailing stop would have "
+                f"sold at {statistics.mean(r['run'] for r in held):.2f}x instead of "
+                f"{statistics.mean(r['sale'] for r in held):.2f}x: {gain:+.1f} points a trade over all {len(rows)}   "
+                f"[Oct 4-5: +9.2 / +3.8 in the two halves of the day]")
 
     def dead_coin_line(self, now: float, days: float = 14.0) -> str | None:
         """Ideas #217, measured before it may trade: selling a coin once it has stayed DEAD_COIN_PCT% below our entry

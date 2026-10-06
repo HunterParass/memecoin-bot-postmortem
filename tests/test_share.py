@@ -106,3 +106,23 @@ def test_capture_line_counts_graduations_the_scanner_saw_coming():
     book.record(trig("G20", ts=NOW), traded=True)
     line = book.capture_line(NOW)
     assert "9 of 30 graduations were BOOST triggers before they graduated (30%)" in line and "~91% of the catchable" in line
+
+
+def test_runner_exit_holds_winners_with_a_trailing_stop_and_reports_it():
+    from memebot.strategy.boost import runner_exit
+
+    g, e = 1000.0, 1.0
+    fade = [[g + 300, 2.5], [g + 330, 4.0], [g + 360, 3.0], [g + 400, 2.9], [g + 900, 1.0]]
+    assert runner_exit(fade, g, e) == (2.5, 3.0)    # 25% off the 4.0 peak at 360 s, filled 3 s later at 3.0
+    cliff = [[g + 300, 2.5], [g + 330, 4.0], [g + 360, 3.0], [g + 361, 0.1], [g + 900, 0.1]]
+    assert runner_exit(cliff, g, e) == (2.5, 0.1)   # the 3 s delay lands after the farmers' dump
+    assert runner_exit([[g + 300, 1.5]], g, e) == (1.5, None)       # not a winner at the sale: sold at 300 s as today
+    assert runner_exit([[g + 400, 3.0]], g, e) is None              # no price at the sale
+
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    for i in range(20):
+        st = book.record(trig(f"R{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = NOW - 600, 5.0, "test"
+        if i < 3:
+            st.features["runner"] = {"sale": 2.0, "run": 3.0}
+    assert "3 of 20 trades were 2x+ at the sale" in book.runner_line(NOW) and "+15.0 points a trade" in book.runner_line(NOW)

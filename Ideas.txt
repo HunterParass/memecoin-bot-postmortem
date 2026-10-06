@@ -2367,8 +2367,11 @@ and graduation price curves (`memebot migration-curve`).
        +9.2 / +3.8 points a trade (over all trades) in the two halves of the day;
        25% trailing +6.2 / +2.3; 35% loses in the second half. One day, 9 versions
        tried, Sept candles were mixed (#181): a lead to measure, not to switch on.
-       NEXT: a measured line on our own coins (the saved paths end ~120 s after the
-       sale, so it needs 1 s candles to +900 s for the 2x+ trades: cheap, ~1 request).
+       BUILT Oct 6 (measured, not traded): for every closed winner (+60%+) the bot
+       reads pump.fun's 1 s candles to 900 s after graduation (one request) and keeps
+       what "2x+ at the sale, 20% trailing stop, filled 3 s late" would have sold at;
+       the report shows it against selling at 300 s ("let winners run"). Live check:
+       EGO (Oct 5) 4.45x at 300 s, 14.05x let run.
     4. More tickets, same edge per ticket: the strongest lever. Week 1 was awake
        ~47 of 168 hours; per awake hour the bot bought 3.6 coins against ~11 rule-
        eligible graduations an hour on Oct 4-5 (~1 in 3). The home PC running 24/7
