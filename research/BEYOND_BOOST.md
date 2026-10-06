@@ -130,3 +130,28 @@ sandwiched (COSTS.md).
    so each run is one day of coins.
 
 Caveat: one day of coins (Oct 4-5). The summer studies covered three months and said the same.
+
+## 6. Paid promotion and influencer calls (Ideas #250; web research, Oct 6)
+
+Our own numbers (research/promotion_study.py, Oct 4-5, 226 of our rule's coins):
+- DexScreener promotion paid before our buy: +28.6% a trade, against +34.4% for the rest.
+- Buying a minute after a promotion 5 min to 6 h after graduation: -26% after 15 min, -36% after 1 h.
+
+The published evidence points the same way:
+
+| Source | What was measured | Finding |
+|---|---|---|
+| [MemeTrans](https://arxiv.org/html/2602.13480v1), 41,470 pump.fun graduates | price after migration | 84% fell under 30% of the migration price within 20 min or were flagged as manipulated; bundled wallets held 36.5% of supply |
+| [Midsummer Meme](https://arxiv.org/html/2507.01963), 34,988 tokens | 91 pump-and-dumps | creators and early buyers took $6.0M of the $7.8M profit; 5,783 addresses lost $3.3M |
+| [Telegram pump study](https://arxiv.org/html/2609.01176v1), 14,499 channels | timing of call bursts | message burst a median 4.3 min before the peak; pumps ~15 min, dumps ~32; peak buyers lost ~15% |
+| [Xu & Livshits](https://www.usenix.org/conference/usenixsecurity19/presentation/xu-jiahua), [La Morgia](https://arxiv.org/abs/2105.00733) | Telegram pump groups | organisers buy before the announcement; pumps detectable within 25 s, already too late for followers |
+| [CoinWire](https://panews.io/articles/rmpr0tel) (not peer-reviewed), 377 accounts, 1,567 coins | KOL calls on X | 80% down 70%+ a week later; 1% went 10x |
+| [Social-presence audit](https://arxiv.org/abs/2607.02823) | a preprint's "Telegram link = 8.9x graduation lift" | the model fails on new data; ignore the claim |
+| [DexScreener](https://docs.dexscreener.com/boosting), [Token Info](https://marketplace.dexscreener.com/product/token-info) | paid products | a profile costs $299; boosts $99-3,999 for 12-24 h and only multiply an existing trending score |
+
+A second, independent check of DexScreener payments on Oct 5-6 graduates found the same:
+- 65% of the coins a bot like ours could trade had a paid profile, mostly bought before graduation (at a median ~$27k market cap).
+- From the curve completing to +5 minutes, coins whose profile was bought before graduation did -47% (median, n=18), against -14% for coins without one (n=31). Not significant.
+- Survivors' payments came ~13 min after graduation, at ~2.9x the graduation price: after the first pump.
+
+**What it means for us.** Promotion is bought by the people who profit from it, and any move it causes is over within seconds to minutes: a bot reacting in 2-7 s buys from them. It's not a buy signal, a hold signal or a sizing signal. Holder concentration (#172, recorded on our own coins) and the BOOST buying itself remain the mechanical signals worth watching.
