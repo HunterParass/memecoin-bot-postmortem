@@ -2,18 +2,19 @@
 
 Builds on Ideas #193 (lottery-sized bets), #199 (paper trades through the kill switch) and #228 (`memebot
 size-check`, which resamples our own shadow trades one by one). This one uses the 1-second prices of every coin
-our rule would have bought (research/holdout_check.py's rule_coins: graduates only, sold at 300 s, before costs),
+our rule would have bought (research/holdout_check.py's rule_coins as corrected on Oct 6: 85% of the nominal
+graduation price, a price check at the +15 s look; graduates only, sold at 300 s, before costs),
 keeps their order in time, and lets the bot hold only 2 BOOST positions at once:
 
   1. Monte Carlo of 30 and 90 days from 0.8 SOL at the real sizing and risk rules
      - block bootstrap: the days are rebuilt from whole hour-blocks of the data (an hour's coins move together),
        each coin at a random second of its hour (as recorded, which coin finds both slots taken is fixed by
-       seconds that won't repeat: Oct 5-6's 20x coin came minutes after two others and would have been missed)
+       seconds that won't repeat)
      - the bot sees every rule coin less the small-buy skip (~9% at random, Ideas #198/#203; the candles can't
        apply it) and buys one only while fewer than 2 positions are open (strategies.boost.max_positions and the
        profile's max_positions_per_strategy). A graduate holds its slot from the fill to the 300 s sale (median
-       ~345 s); a coin that never graduates holds it until the 2-hour curve time stop (exit_overrides.boost). That
-       gives the main case, ~130-200 trades a day; 24 and 60 a day (the bot seeing fewer coins) are checks, 3 slots
+       ~330 s); a coin that never graduates holds it until the 2-hour curve time stop (exit_overrides.boost). That
+       gives the main case (~90 trades a day); 24 and 60 a day (the bot seeing fewer coins) are checks, 3 slots
        and never-graduates freed after 10 min are the alternatives
      - coins that never graduate arrive at random at 10% of the coins (5 / 15 / 20% as a check), losing ~88% (gross
        0.04-0.22x of the buy)
@@ -29,8 +30,8 @@ keeps their order in time, and lets the bot hold only 2 BOOST positions at once:
        (stops everything for the rest of the period; nobody resets it). "ignored": neither, and no floor (the
        strategy itself); "real": both obeyed, and the floor; "daily only": the daily limit without the kill
        switch; "paper bot": what the paper account shows (no pauses, small trades raised to the floor)
-     - the kill switch against the jackpots; a month without 10x+ coins; the size vs the kill switch level; how long
-       paper takes to tell a +X% edge from zero at this variance
+     - the kill switch against the big coins; the data without its best coins (it has no 10x+ coin); the size vs
+       the kill switch level; how long paper takes to tell a +X% edge from zero at this variance
   2. Capacity: our own price impact at 0.05-5 SOL a trade
      - buy on the curve: pump.fun's constant product (30 virtual SOL x 1.073B virtual tokens, memebot/constants.py)
        puts x = 115.005 x sqrt(level) virtual SOL in the curve at our fill (~106 SOL at 85%); a buy of S SOL
@@ -40,7 +41,7 @@ keeps their order in time, and lets the bot hold only 2 BOOST positions at once:
        stays a constant product with the BOOST's virtual SOL inside it (checked on the coins of data/agent with
        every trade from graduation: price x tokens in the pool matched sqrt(85 x 206.9M x price) within 3%), so at
        300 s the SOL side is Q = 85 x sqrt(price / graduation price), ~80-110 SOL for most coins, ~30 for a crashed
-       one, ~370 for a 20x. Selling tokens worth V at the spot price returns Q x V / (Q + V): an impact of
+       one, ~200 for a 6x. Selling tokens worth V at the spot price returns Q x V / (Q + V): an impact of
        V / (Q + V). V grows with the multiple and Q only with its square root, so the jackpots lose the most
      - the book's fees and slippage per side are kept; its crude impact terms are replaced by the above
   3. A month in plain words
@@ -51,21 +52,22 @@ book's 7.7% at the time). Fixed random seed.
 
   python research/bankroll_sim_study.py --cliff data/cliff data/cliff_oct6 data/cliff_oct7 [--sims 1000]
 
-Result (Oct 6; 417 rule coins over 45 h; book costs unless noted; 45 hours, so a guide, not a forecast):
-  - 2 slots take ~111 trades a day (101-133 on the three real timelines), not 130-213: a coin that never graduates
-    holds its slot for the 2-hour time stop. 3 slots ~152; never-graduates out at 10 min ~177; both ~206.
-  - A trade averages +12.8% (realistic +14.5%), +5.5% without the two 10x+ coins; by day +13.7% / +6.1% / +20.3%
-    (Oct 5-6: -7.8% without its 20x coin, which 2 slots would have missed on the real timeline).
-  - Today's settings (6.7% a trade, 25% kill switch, 8% daily limit): the kill switch trips in every month, a median
-    2 days in, and real money's month ends at a median 0.87 SOL (10th-90th 0.59-1.92), 43% below the start.
-    Traded through: 16 SOL (10.7-21.9, mostly in the vault) if Oct 4-6 repeats, 0.9 (47% below the start) on Oct
-    5-6's coins alone. The 8% daily limit would fire ~21 days a month. The switch doesn't pick bad moments (10x+
-    coins come at the usual rate after a trip); it removes every ticket after it.
-  - 2% a trade with a 50% kill switch trips in ~4% of months: median 4.9 SOL (3.3-6.7); its 8% daily limit still
-    fires ~11 days a month (15%: ~4 days, median 5.9).
-  - Capacity: the edge halves at ~1.1-1.3 SOL a trade and is gone at ~2.7-3.2 SOL; under 0.25 SOL our impact
-    costs under 0.6 points.
-  - Paper at ~111 a day: a +10% edge clears mean - 1 SE in ~5 days (95%: ~10 days), +5% in ~4 weeks (~6 weeks).
+Result (Oct 6 evening, corrected rule_coins: 244 coins over 45 h, no 10x+ coin, best 6.1x; book costs unless noted;
+45 hours, so a guide, not a forecast):
+  - 2 slots take ~88 trades a day (53-103 on the three real timelines; 61-153 with every coin and no never-graduates):
+    a coin that never graduates holds its slot for the 2-hour time stop. 3 slots ~113.
+  - A trade averages +0.4% (realistic +2.0%) with 10% never-graduates at -88%, -3.8% (-2.3%) without the 3 best
+    coins; by day +7.1% / -6.3% / -14.3%. Break-even is ~10-12% never-graduates: at 5% the median month is 4.8 SOL,
+    at 15% 0.15. The profit can't lean on jackpots: there are none in the data.
+  - 6.7% a trade traded straight through: median month 0.43 SOL (realistic 0.72), 70% (54%) below the start: the
+    edge is smaller than the volatility drag, and the vault sweeps wins out while losses stay. Today's real-money
+    settings stop on day ~2 of every month at a median 0.70 SOL; here the kill switch helps (only 30% of tripped
+    months would have ended higher).
+  - No size / kill switch pair makes money at the book's costs: smaller trades pay more fixed fees (0.00022 SOL a
+    round trip is 2.8% of 0.008 SOL).
+  - 3 slots or freeing never-graduates sooner multiplies a near-zero edge: no gain.
+  - Capacity: at realistic costs the edge halves at ~0.4 SOL a trade and is gone at ~0.7.
+  - Paper at ~88 a day: a +5% edge clears mean - 1 SE in ~2 weeks (95%: ~3 weeks), +10% in ~3 days (~1 week).
 """
 
 from __future__ import annotations
@@ -549,8 +551,8 @@ def kill_vs_jackpots(P: Paths, real: Result, ign: Result, days: int, big: float 
           f"{when:.0f} days in.")
     print(f"    {big:.0f}x+ coins per 100 trades: {base:.1f} overall, {b:.1f} in the day up to a trip (the drought "
           f"that causes it), {a:.1f} after it; in the {n_day} trades after a trip {n_win:.1f} of them (any {n_day} "
-          f"trades: {base / 100 * n_day:.1f}). They come at the usual rate after a trip: the switch doesn't pick a bad moment, "
-          f"it removes every ticket after it.")
+          f"trades: {base / 100 * n_day:.1f}). They come at the usual rate after a trip: the switch doesn't pick a bad "
+          f"moment, it removes every ticket after it.")
     print(f"    tripped months: real money ends at {np.median(real.wealth[tr]):.2f} SOL (median) vs "
           f"{np.median(ign.wealth[tr]):.2f} traded through; {(ign.wealth[tr] > real.wealth[tr]).mean():.0%} of them "
           f"would have ended higher without the switch")

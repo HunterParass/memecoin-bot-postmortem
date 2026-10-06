@@ -216,6 +216,14 @@ async def resolve(out: Path, rate: float) -> None:
                 if c["source"] == "migration" or g is not None:
                     rec = await fe.coin(c["mint"]) or {}
                 created = (c.get("created_ms") or rec.get("created_timestamp") or 0) / 1000 or None
+                skip = c["source"] == "migration" and (
+                    "Mayhem" if _mayhem(rec) or rec.get("boost_mode") == "NONE" else
+                    "one-buy launch" if g and created and g - created < 60 else
+                    "not a standard SOL curve" if not sol_quoted(rec) or not standard_curve(rec) else None)
+                if skip:     # graduations the rule can't buy: no candles needed
+                    f.write_text(json.dumps({**c, "symbol": rec.get("symbol"), "g": g, "t1": now + AFTER_S,
+                                             "fetched": now, "skip": skip, "candles": []}))
+                    continue
                 t_first = c["first_ts"]
                 t0 = max(created or 0.0, t_first - LEAD_S)
                 t1 = min(now, g + AFTER_S) if g else min(now, t_first + FOLLOW_S)
@@ -262,6 +270,8 @@ def replay(d: dict, start: float, end: float) -> dict:
     cs, g, gp = d["candles"], d.get("g"), GRAD_PRICE_SOL
     created = (d.get("created_ms") or 0) / 1000 or None
     out: dict = {"mint": d["mint"], "g": g, "source": d.get("source")}
+    if d.get("skip"):
+        return {**out, "why": d["skip"]}
     if not cs:
         return {**out, "why": "no candles"}
     ts = [c[0] for c in cs]

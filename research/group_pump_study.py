@@ -27,7 +27,8 @@ decision (the look, 15 s after first sight of 85%; trades up to that second), sh
                      top1_pct also tested at Ideas #172's own cuts (8% / 52%), fixed in September
   transfer_pct       tokens sold on the curve by wallets beyond what they bought there (% of curve tokens): bags moved
                      between wallets off the tape, then sold
-  climb_avg_buy      the bot's own small-buy skip (Ideas #203; 75% -> 85% stretch, memebot.strategy.boost)
+  climb_avg_buy      the bot's own small-buy skip (Ideas #203; 75% -> 85% stretch as the bot reads it: the last 300
+                     trades before its first sight, skipped under 0.3 SOL only if that shows the climb's start)
 
 Funding clusters (public RPC, 20 coins a set, evenly spaced in time): for the creator, the 8 largest net holders at
 the decision and the 4 largest launch-window buyers, the funder is the source of the latest incoming SOL transfer
@@ -75,6 +76,7 @@ MAX_PAGES = 60                  # 6,000 trades; busier tapes are marked truncate
 CURVE_TOKENS = 793_100_000.0
 LAUNCH_SLOTS = 2
 EARLY_S = 30.0
+CLIMB_TRADES = 300              # the bot's climb read: up to 3 pages of trades before its first sight
 LATE_S = 90.0                   # a "late buyer" first bought within this many seconds before our decision
 DUMP_AT, DUMP_X = 60.0, 0.7
 JACKPOT_X = 3.0
@@ -293,10 +295,10 @@ def markers(d: dict, preset: set[float]) -> dict | None:
          "creator_buy_sol": sum(t[SOL] for t in win if t[WAL] == creator and t[BUY] and t[SLOT] == s0),
          "launch_pct": 100 * sum(t[TOK] for t in others) / CURVE_TOKENS, "launch_wallets": len(launch_set),
          "launch_set": sorted(launch_set)}
-    # the bot's first sight is on its own (on-chain) price scale, which the candles' graduation price can sit
-    # under; climb_features stops at the first trade at 85% of that scale, so feed it the trades to the look
-    cf = climb_features([[t[TS], t[WAL], t[BUY], t[SOL], t[TOK]] for t in tr if t[TS] <= look])
-    m["climb_avg_buy"] = cf.get("climb_avg_buy")
+    # as the bot reads it (BoostShadow.climb_at_buy): the last 100-300 trades before its first sight of 85%; it
+    # skips only if that shows where the climb began (climb_seen)
+    cf = climb_features([[t[TS], t[WAL], t[BUY], t[SOL], t[TOK]] for t in tr if t[TS] <= d["t85"]][-CLIMB_TRADES:])
+    m["climb_avg_buy"] = cf.get("climb_avg_buy") if cf.get("climb_seen") else None
     if not d["complete"]:
         return m
     # at 85% of the graduation price ~97% of the curve's tokens are sold: a tape far off that has gaps
