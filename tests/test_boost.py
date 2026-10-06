@@ -1608,7 +1608,8 @@ async def test_a_finished_or_missing_buyback_sells_at_once():
     assert decide_exit(pos, 1.3, ex, NOW + 60) is None                    # buyback running: hold for 300 s
     pos.boost_mode = "NONE"
     assert decide_exit(pos, 1.3, ex, NOW + 10) is None                     # too soon to trust a NONE
-    assert "not coming" in decide_exit(pos, 1.3, ex, NOW + 25).reason
+    assert decide_exit(pos, 1.3, ex, NOW + 25) is None                     # a stale pre-graduation NONE (Oct 6)
+    assert "not coming" in decide_exit(pos, 1.3, ex, NOW + 65).reason
     pos.boost_mode = "COMPLETED"
     d = decide_exit(pos, 1.3, ex, NOW + 200)
     assert d.boost and "finished" in d.reason
@@ -1621,7 +1622,7 @@ async def test_a_finished_or_missing_buyback_sells_at_once():
 
     class Api(FakeScanApi):
         async def coin(self, mint):
-            return {"mint": mint, "boost_mode": "COMPLETED"}
+            return {"mint": mint, "boost_mode": "COMPLETED", "complete": True}
 
     eng.boost_api = Api([])
     eng.clock.advance(120)
@@ -2279,3 +2280,70 @@ async def test_one_email_when_the_pools_boost_changes_size_and_one_when_it_is_ba
         st.features["pool_virtual_sol"] = 17.585
     await eng._pool_boost_watch(NOW + 120)
     assert len(sent) == 2 and "back to 17.585" in sent[1]
+
+
+async def test_audit_fixes_graduation_time_timed_sale_and_slippage():
+    """Oct 6 audit: the 300 s clock starts at the pool's own graduation time; a BOOST coin past its sale with no
+    price is sold anyway; only slippage failures widen slippage."""
+    from datetime import datetime, timezone
+
+    from memebot.engine import _slippage_failure
+
+    eng = boost_engine([10.0] * 20)
+    await eng.boost_once()
+    [p] = eng.portfolio.open_positions()
+    now = eng.clock.now()
+    p.stage, p.migrated_at = Stage.MIGRATED, now          # noticed late, e.g. after a restart
+
+    class Pools:
+        async def pool(self, mint):
+            return {"address": "POOL", "timestamp": datetime.fromtimestamp(now - 200, timezone.utc).isoformat()}
+    eng.pumpswap = Pools()
+    await eng._find_pool(p)
+    assert p.migrated_at == pytest.approx(now - 200) and p.pair_address == "POOL"
+    eng.clock.advance(110)                                  # 310 s after the real graduation, no price at all
+    await eng._manage_position(p, None, eng.clock.now())
+    assert not p.is_open and "without a fresh price" in p.exit_reason
+
+    assert _slippage_failure("simulated transaction fails: {'InstructionError': [3, {'Custom': 6001}]}")
+    assert _slippage_failure("price impact 9.1% too high")
+    assert not _slippage_failure("confirmation timeout") and not _slippage_failure("unknown outcome: rpc down")
+    assert not _slippage_failure("jupiter build: HTTP 429")
+
+
+async def test_one_blocked_site_pauses_trading_but_not_the_on_chain_exits():
+    from memebot.utils.net import NetHealth
+
+    eng = boost_engine([10.0] * 20)
+    net = NetHealth(clock=eng.clock.now)
+    eng.net = net
+    net.ok("rpc")
+    for _ in range(2):
+        net.fail("handshake operation timed out", "frontend-api-v3.pump.fun")
+    eng.offline_since = eng.clock.now()
+    assert not eng._sell_path_down()                         # pump.fun's API is slow; the RPC answers
+    import httpx
+    rpc_host = httpx.URL(eng.cfg.api.rpc_url).host
+    for _ in range(2):
+        net.fail("handshake failure", rpc_host)
+    assert eng._sell_path_down()                             # the RPC itself is blocked
+    eng.offline_since = None
+    assert not eng._sell_path_down()
+
+
+async def test_a_buy_with_an_unknown_outcome_blocks_the_coin_and_alerts():
+    from memebot.models import Fill, Side
+
+    eng = boost_engine([10.0] * 20)
+    sent = []
+
+    async def send(kind, msg):
+        sent.append((kind, msg))
+    eng.notifier.send = send
+
+    async def unknown_buy(req):
+        return Fill(False, Side.BUY, req.mint, signature="SIG", error="unknown outcome: rpc down")
+    eng.executor.buy = unknown_buy
+    assert await eng.boost_once() == 0
+    assert "NEW" in eng.risk.state.blacklist and not eng.portfolio.open_positions()
+    assert any(k == "error" and "outcome is unknown" in m and "SIG" in m for k, m in sent)

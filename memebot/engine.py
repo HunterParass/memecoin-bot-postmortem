@@ -109,6 +109,27 @@ PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the s
 POOL_WATCH_N, POOL_WATCH_TOL = 5, 0.10   # #241: 3 of the last 5 held pools 10%+ off the usual BOOST: say so
 
 
+def _iso_ts(s) -> float | None:
+    try:
+        from datetime import datetime
+
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp() if s else None
+    except ValueError:
+        return None
+
+
+UNKNOWN_OUTCOME = "unknown outcome"   # execution.live: a sent order we couldn't settle (it may have landed)
+SLIPPAGE_MARKERS = ("slippage", "0x1771", "6001", "6002", "6003", "6004", "too little", "too much sol",
+                    "price impact", "no route", "could not find any route")
+
+
+def _slippage_failure(error: str | None) -> bool:
+    """A failed order that wider slippage (or another route) could fix, as opposed to an RPC or network hiccup
+    (live audit, Oct 6): only these widen the next attempt's slippage."""
+    e = (error or "").lower()
+    return any(m in e for m in SLIPPAGE_MARKERS)
+
+
 def _decision(why: str) -> str:
     """A short, groupable reason for not buying a BOOST trigger (Ideas #154)."""
     w = (why or "").lower()
@@ -206,6 +227,7 @@ class Engine:
         self.pool_prices = pool_prices  # on-chain pool reserves for held tokens (fast exits)
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
+        self._slip_fails: dict[str, int] = {}   # failed sells a wider slippage could fix, per mint
         self._price_src: dict[str, str] = {}  # mint -> feed of the last price used for exits
         self._kill_reset_seen = 0.0
         self.swing = None  # SwingPlanner (strategy/swing.py), set by the CLI when strategies.swing is on
@@ -276,6 +298,7 @@ class Engine:
                     boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
                     code_version=d.get("code_version", ""),
                 )
+                pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:
                 log.warning("could not restore position %s: %s", row["id"], exc)
@@ -495,6 +518,7 @@ class Engine:
         pos.pair_address = None
         if self.pool_prices is not None:
             self.pool_prices.forget(pos.mint)
+        self.store.upsert_position(pos)   # a crash right after must not restore it as a curve position
         if self.pumpswap is not None:
             self._spawn(self._find_pool(pos))
         log.info("%s graduated while held", pos.symbol)
@@ -512,6 +536,14 @@ class Engine:
             if addr:
                 if pos.is_open and not pos.pair_address:
                     pos.pair_address = addr
+                # the 300 s clock starts at the real graduation, not when we noticed it (a restart, a sleep, an
+                # outage or failed curve reads would push the sale towards the dump: engine audit, Oct 6)
+                g = _iso_ts((pool or {}).get("timestamp"))
+                if g is not None and pos.is_open and pos.migrated_at is not None and g < pos.migrated_at - 1:
+                    log.info("%s graduated %.0f s before we noticed: sale clock moved back", pos.symbol,
+                             pos.migrated_at - g)
+                    pos.migrated_at = g
+                    self.store.upsert_position(pos)
                 return
             await asyncio.sleep(2.0 * (attempt + 1))
 
@@ -852,27 +884,47 @@ class Engine:
             self.stats.failed_orders += 1
             self.store.event("error", f"buy exception: {exc}", sig.mint, ts=now)
             return None
-        self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
-                         latency_ms=(time.monotonic() - t0) * 1000)
+        latency_ms = (time.monotonic() - t0) * 1000
         if not fill.success:
+            self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
+                                                   latency_ms=latency_ms))
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
             self.store.event("order_failed", fill.error or "", sig.mint, ts=now)
+            if (fill.error or "").startswith(UNKNOWN_OUTCOME):
+                # it may have landed: never buy this coin again, and tell the owner to look (live audit, Oct 6)
+                self.risk.state.blacklist.add(sig.mint)
+                msg = (f"A buy of {sig.symbol} was sent but its outcome is unknown ({fill.error}). The tokens may "
+                       f"be in the wallet without the bot tracking them: check the wallet (signature "
+                       f"{fill.signature}). The bot won't buy this coin again.")
+                log.error(msg)
+                await self.notifier.send("error", msg)
             return None
         creator = self.watchlist[sig.mint].cand.creator if sig.mint in self.watchlist else None
+        # the position first: a journal write that fails (a locked database) must not lose a filled buy
         pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
-        self.store.upsert_position(pos)
+        self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
+                                               latency_ms=latency_ms))
+        self._journal(lambda: self.store.upsert_position(pos))
         self.stats.entries += 1
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
         self.watchlist.pop(sig.mint, None)
         tag = "PAPER " if fill.simulated else ""
+        at = f"${fill.price_usd:.8g}" if fill.price_usd else "an unknown price"
         await self.notifier.send(
             "buy",
-            f"{tag}BUY {sig.symbol} [{sig.strategy}] {fill.sol_amount:.3f} SOL @ ${fill.price_usd:.8g}\n"
+            f"{tag}BUY {sig.symbol} [{sig.strategy}] {fill.sol_amount:.3f} SOL @ {at}\n"
             f"score {sig.score:.0f} | {sig.reason} | cost est {cost.total_pct:.1f}%",
         )
         return pos
+
+    def _journal(self, write) -> None:
+        """A journal write that must not interrupt trading (a database locked by a report in another window)."""
+        try:
+            write()
+        except Exception as exc:
+            log.error("journal write failed: %s", exc)
 
     def _edge_multiple(self, now: float) -> float:
         r = self.cfg.risk
@@ -1208,7 +1260,18 @@ class Engine:
             if cp is not None:
                 price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
         mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
-        if cfg.buy_frac is not None and mcap_sol / PUMP_GRADUATION_MCAP_SOL > cfg.max_buy_frac:
+        live_frac = mcap_sol / PUMP_GRADUATION_MCAP_SOL
+        if self.cfg.mode == "live" and src != "onchain-curve":
+            # real money doesn't buy on pump.fun's list price, seconds old (data audit, Oct 6)
+            if st is not None and self.shadow is not None:
+                self.shadow.set_decision(st, "no on-chain price at the buy")
+            return 0
+        if cfg.buy_frac is not None and src == "onchain-curve" and live_frac < cfg.buy_frac:
+            # the look saw 85%+ on the list, the chain says it fell back: the spike the look exists to avoid
+            if st is not None and self.shadow is not None:
+                self.shadow.set_decision(st, f"back under {cfg.buy_frac:.0%} at the buy")
+            return 0
+        if cfg.buy_frac is not None and live_frac > cfg.max_buy_frac:
             if st is not None and self.shadow is not None:
                 self.shadow.set_decision(st, f"past {cfg.max_buy_frac:.0%} at the buy")
             return 0
@@ -1311,7 +1374,7 @@ class Engine:
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
         rules sell at once when it says the buyback is finished or isn't coming."""
-        if self.boost_api is None or not hasattr(self.boost_api, "coin") or self.offline_since is not None:
+        if self.boost_api is None or not hasattr(self.boost_api, "coin") or self._sell_path_down():
             return 0
         now = self.clock.now()
         n = 0
@@ -1323,6 +1386,8 @@ class Engine:
             except Exception as exc:
                 log.debug("boost_mode of %s: %s", p.symbol, exc)
                 continue
+            if not (c or {}).get("complete"):
+                continue   # a record from before graduation: every curve coin reads NONE (data audit, Oct 6)
             mode = (c or {}).get("boost_mode")
             n += 1
             if mode and mode != p.boost_mode:
@@ -1505,11 +1570,34 @@ class Engine:
             self.store.event("error", msg, ts=now)
             await self.notifier.send("error", msg)
 
+    def _sell_path_down(self) -> bool:
+        """Offline for exits: nothing gets through, or the Solana RPC itself is blocked. One blocked or slow site
+        the exits don't use (pump.fun's API, an indexer) pauses new trades, not the on-chain exits (engine audit,
+        Oct 6: a slow pump.fun API kept a BOOST coin unsold past its 300 s sale)."""
+        if self.offline_since is None:
+            return False
+        if self.net is None or self.net.consecutive_failures >= self.net.min_failures:
+            return True
+        try:
+            import httpx
+
+            rpc_host = httpx.URL(self.cfg.api.rpc_url).host
+        except Exception:
+            return True
+        return rpc_host in self.net.blocked_hosts()
+
     async def fast_exits_once(self) -> int:
         """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
-        if self.pool_prices is None or not self.cfg.exits.fast_price or self.offline_since is not None \
+        if self.pool_prices is None or not self.cfg.exits.fast_price or self._sell_path_down() \
                 or not self.sol_price:
             return 0
+        now = self.clock.now()
+        # graduated BOOST coins past their sale time with no pool to price from: sell on the last price (#E4)
+        for p in self.portfolio.open_positions():
+            ex = self.cfg.exits_for(p.strategy)
+            if (p.stage != Stage.CURVE and not p.pair_address and p.migrated_at is not None and not p.boost_sold
+                    and ex.sell_into_boost_pct > 0 and now - p.migrated_at >= ex.boost_sell_after_s):
+                await self._manage_locked(p, None, now)
         held = [p for p in self.portfolio.open_positions() if p.stage != Stage.CURVE and p.pair_address]
         on_curve = [p for p in self.portfolio.open_positions() if p.stage == Stage.CURVE]
         if not held and not on_curve:
@@ -1575,6 +1663,14 @@ class Engine:
         if tape_snap is not None and (snap is None or tape_snap.ts >= snap.ts):
             snap = tape_snap if snap is None else tape_snap.merge(snap)
         price = snap.price_usd if snap else None
+        ex = self.cfg.exits_for(pos.strategy)
+        if not price and pos.migrated_at is not None and not pos.boost_sold and ex.sell_into_boost_pct > 0 \
+                and now - pos.migrated_at >= ex.boost_sell_after_s:
+            # past the BOOST sale with no fresh price: sell on the last one rather than ride into the dump
+            # (engine audit, Oct 6)
+            await self._sell(pos, 1.0, f"BOOST sale without a fresh price ({now - pos.migrated_at:.0f}s after "
+                                       f"graduation)", True, now, pos.last_price_usd or pos.entry_price_usd)
+            return
         if not price:
             stale_min = (now - (pos.last_update or pos.opened_at)) / 60
             if stale_min > 10:
@@ -1635,16 +1731,18 @@ class Engine:
         exe = self.cfg.execution
         slippage = exe.emergency_slippage_bps if urgent else (
             exe.curve_slippage_bps if pos.stage == Stage.CURVE else exe.default_slippage_bps)
-        if pos.failed_sells:
-            # Each failed attempt widens slippage; a stuck exit costs more than a bad fill. But loose
-            # slippage is what sandwich bots feed on, so normal exits widen slowly.
-            if urgent or pos.failed_sells >= 6:
+        slip_fails = self._slip_fails.get(pos.mint, 0)
+        if slip_fails:
+            # Each attempt that failed on slippage widens it; a stuck exit costs more than a bad fill. But loose
+            # slippage is what sandwich bots feed on, so normal exits widen slowly, and only for failures wider
+            # slippage can fix (not RPC hiccups or timeouts: live audit, Oct 6).
+            if urgent or slip_fails >= 6:
                 cap = 9_900
-            elif pos.failed_sells >= 3:
+            elif slip_fails >= 3:
                 cap = exe.emergency_slippage_bps
             else:
                 cap = exe.max_normal_slippage_bps
-            slippage = int(min(cap, max(slippage, slippage * 1.6**pos.failed_sells)))
+            slippage = int(min(cap, max(slippage, slippage * 1.6**slip_fails)))
         req = OrderRequest(
             mint=pos.mint, side=Side.SELL, stage=pos.stage, token_amount=tokens, slippage_bps=slippage,
             reason=reason, urgent=urgent, reference_price_usd=price,
@@ -1661,16 +1759,26 @@ class Engine:
         except Exception as exc:
             log.exception("sell failed for %s", pos.symbol)
             self.store.event("error", f"sell exception: {exc}", pos.mint, ts=now)
+            pos.failed_sells += 1   # counts towards "unsellable", never towards wider slippage
+            if pos.first_failed_sell_at is None:
+                pos.first_failed_sell_at = now
             return False
         latency_ms = (time.monotonic() - t0) * 1000
-        self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason, latency_ms=latency_ms)
+        self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
+                                               latency_ms=latency_ms))
         if not fill.success:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
             pos.failed_sells += 1
+            if _slippage_failure(fill.error):
+                self._slip_fails[pos.mint] = self._slip_fails.get(pos.mint, 0) + 1
             if pos.first_failed_sell_at is None:
                 pos.first_failed_sell_at = now
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
+            if (fill.error or "").startswith(UNKNOWN_OUTCOME):
+                await self.notifier.send("error", f"A sale of {pos.symbol} was sent but its outcome is unknown "
+                                                  f"({fill.error}); the bot tries again and closes the position if "
+                                                  f"the tokens are gone.")
             if fill.error == "no token balance":
                 # Sold manually or transferred out: stop managing a position we no longer hold.
                 self.portfolio.write_off(pos, now, "no tokens left in wallet")
@@ -1690,6 +1798,7 @@ class Engine:
             return False
         pos.failed_sells = 0
         pos.first_failed_sell_at = None
+        self._slip_fails.pop(pos.mint, None)
         if tp_level is not None and tp_level not in pos.tp_levels_hit:
             pos.tp_levels_hit.append(tp_level)
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
@@ -1807,7 +1916,10 @@ class Engine:
         snaps = await self.market.snapshots([pos.mint], enrich=False)
         snap = snaps.get(pos.mint)
         price = (snap.price_usd if snap and snap.price_usd else None) or pos.last_price_usd or pos.entry_price_usd
-        ok = await self._sell(pos, 1.0, reason, True, now, price, snap)
+        async with self._pos_locks.setdefault(pos.mint, asyncio.Lock()):   # never alongside an exit in flight
+            if not pos.is_open:
+                return f"{pos.symbol} was already sold."
+            ok = await self._sell(pos, 1.0, reason, True, now, price, snap)
         return f"{'Sold' if ok else 'Sell FAILED for'} {pos.symbol}."
 
     async def sell_all(self, reason: str = "manual sell-all") -> str:
@@ -1915,6 +2027,7 @@ class Engine:
             p.last_update = now          # the gap is not "no price data"
             p.failed_sells = 0           # failures during it must not max out slippage
             p.first_failed_sell_at = None
+            self._slip_fails.pop(p.mint, None)
 
     async def check_wake_once(self) -> None:
         """Runs every 5 s; a much longer gap means the computer slept (a laptop's lid closed) or the bot froze.
