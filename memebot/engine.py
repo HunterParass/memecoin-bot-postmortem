@@ -1209,10 +1209,14 @@ class Engine:
                 if ok and cfg.min_climb_avg_buy_sol > 0:
                     # how it climbed to 85% decides the buy (#203): wait for the request or two it takes, but
                     # never long; without an answer it buys
+                    read = "failed"
                     try:
                         await asyncio.wait_for(self.shadow.climb_at_buy(st, first), CLIMB_READ_TIMEOUT_S)
                     except asyncio.TimeoutError:
                         log.info("BOOST %s: climb read timed out, buying without it", t.symbol)
+                        read = "timeout"
+                    if "climb_type" not in st.features:   # the small-buy check can't run: leave a trace of why
+                        self.shadow.add_features(st, {"climb_read": read})
                     f = st.features
                     if f.get("climb_seen") and f.get("climb_avg_buy", 1e9) < cfg.min_climb_avg_buy_sol:
                         ok, why = False, (f"small-buy climb: average buy {f['climb_avg_buy']:.2f} SOL from 75% to "

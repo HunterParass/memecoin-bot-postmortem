@@ -1333,6 +1333,12 @@ class ShadowBook:
             xs = statistics.mean(t.ret_pct for t in skipped)
             out.append(f"  small-buy climbs skipped: {len(skipped)}, they averaged {xs:+.0f}% in the shadow book   "
                        f"[-18% to -59%]")
+        bought = [t for t in self.trades if now - t.ts <= days * 86400 and t.decision.startswith("bought")]
+        blind = [t for t in bought if t.features.get("climb_read")]
+        if blind:   # the climb read timed out or failed: bought without the small-buy check (#203)
+            late = sum(t.features["climb_read"] == "timeout" for t in blind)
+            out.append(f"  bought without the climb read (no small-buy check): {len(blind)} of {len(bought)} buys "
+                       f"({late} timed out, {len(blind) - late} failed)")
         n, per_rule = self.entry_rule_stats(now, days)
         if n >= 5:
             coin = {r: sum(x for x in v if x is not None) / len(v) for r, v in per_rule.items()}

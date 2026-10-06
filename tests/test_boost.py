@@ -2149,6 +2149,35 @@ async def test_the_climb_read_uses_the_fast_client_and_a_slow_one_never_blocks_t
     assert await eng.boost_once() == 0
     clock.advance(16)
     assert await eng.boost_once() == 1
+    assert eng.shadow.trades[-1].features["climb_read"] == "timeout"   # bought blind, and the data says so
+
+
+async def test_a_failed_climb_read_is_recorded_and_counted_in_the_scorecard():
+    class BrokenApi:
+        async def trades_before(self, mint, before, pages):
+            raise RuntimeError("HTTP 429")
+
+    cfg = Config()
+    cfg.strategies.migration.enabled = False
+    cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
+    clock = SimClock(start=NOW)
+    eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
+                 Store(":memory:"), clock=clock)
+    eng.boost_scanner = BoostScanner(cfg.strategies.boost)
+    eng.shadow = healthy_book(NOW)
+    eng.shadow.cfg = cfg.strategies.boost
+    eng.shadow._record_api = BrokenApi()
+    eng.boost_api = FakeScanApi([coin("BLIND", frac=0.88, now=NOW), coin("SEEN", frac=0.88, now=NOW)])
+    assert await eng.boost_once() == 0
+    clock.advance(16)
+    eng.shadow.trades[-1].features["climb_type"] = "the rest"         # SEEN's climb is in already
+    assert await eng.boost_once() == 2
+    blind, seen = eng.shadow.trades[-2:]
+    assert blind.features["climb_read"] == "failed" and "climb_read" not in seen.features
+    for st in (blind, seen):
+        st.exit_ts, st.ret_pct, st.reason = NOW + 600, 10.0, "test"
+    text = "\n".join(eng.shadow.scorecard(NOW + 700))
+    assert "bought without the climb read (no small-buy check): 1 of 2 buys (0 timed out, 1 failed)" in text
 
 
 async def test_the_scorecard_puts_the_fast_numbers_next_to_the_history():
