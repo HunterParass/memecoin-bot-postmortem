@@ -257,6 +257,26 @@ Pools rebuilt trade by trade on 55 complete tapes (every trade's SOL within 0.00
   (#264), mostly coins that dumped at or right after graduation. With ~15% never graduating, about a quarter of
   buys are near-total losses.
 
+## 14. Risk vs reward (Oct 7, research/risk_reward_study.py)
+
+- **Pops show early:** of the 3x+ coins at the 300 s sale (10 of 297; ±25-30 points), ~70-80% were at 1.1x the
+  graduation price at g+30 (only ~50-70% by g+15); on 689 climbed graduates, 78% of 3x+ coins by g+30.
+- **Policies** (30 pre-registered: 300 s, 30 s, partial sales, "sell at g+15/30 unless X x graduation", each with and
+  without the steady filter): 0 of 6 families pass walk-forward; the g+30 hybrid beats 300 s by +6.6 bp a trade
+  of growth at a 5% bet (90% CI -10.8 to +23.5): noise-level. The whole-trade spread (never-graduates included) is
+  78% at 300 s, 41% at 30 s, 65-68% for the hybrids: the never-graduates carry half the risk whatever the exit.
+- **The jackpot rate decides** (net a trade at a 5% bet, book costs; 10x+ per 100 trades 0 / 0.1 / 0.36 / 0.7):
+  85% graduating at 300 s -2.5 / -1.3 / +1.9 / +6.0%; 88% at 300 s 0 / +1.2 / +4.4 / +8.5%; 88% with the g+30 hybrid
+  +1.0 / +2.0 / +4.5 / +7.8%; a plain 30 s sale is negative at every rate (it keeps ~12% of a jackpot's value, the
+  hybrid ~82%). October: 0 jackpots in ~349 trades; with Jul-Sep history ~0.26 per 100.
+- **30 days at 1%, 30% kill switch, 10% daily limit** (median SOL, kill switch trips), at 88% graduating, book
+  costs, jackpots 0 / 0.1 / 0.36 / 0.7 per 100: 300 s 0.61 / 0.63 / 0.82 / 1.48 SOL (99 / 98 / 85 / 57% of months);
+  g+30 hybrid 0.62 / 0.65 / 0.95 / 1.66 (95 / 89 / 63 / 33%); at 3-5% bets the kill switch trips in 74-100% of
+  months in every case. The kill switch is a bet on the jackpot rate: it protects at 0.1, costs at 0.36.
+- **Sweet spot**, only if paper shows 88%+ graduating: 1% a trade, kill switch 30%, daily limit 10%, the 300 s sale
+  or the g+30 hybrid; 2% (or a 40% kill switch) once paper shows 0.36+ jackpots per 100. The report now shows the
+  g+30 hybrid on our own coins (Ideas #265).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

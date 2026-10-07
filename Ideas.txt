@@ -2511,6 +2511,9 @@ and graduation price curves (`memebot migration-curve`).
 
 
 261. Sell 30 s after graduation instead of 300 s? Same money, far less gamble   [MEASURED: IN THE REPORT]
+    CORRECTION Oct 7 (#265): on graduates alone it looked like the same money with less gamble. Counting the
+    never-graduates (half the risk whatever the exit) and the jackpots (a 30 s sale keeps ~12% of their value),
+    a plain 30 s sale loses in every case. The better compromise is the g+30 hybrid in #265.
     research/exit_edge_study.py, 390 exit rules in 13 families, walk-forward (fit on two sets, test on the other
     two, both ways): nothing beats the 300 s sale out of sample (one family passed, about what chance gives).
     But a plain sale 30 s after graduation (filled 3 s late) on 297 graduates: mean +15.6% vs +17.1%, median
@@ -2558,6 +2561,26 @@ and graduation price curves (`memebot migration-curve`).
     group markers (#256) nor the entry features (#262) predicted the at-graduation dumps.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KNOW IT
 
+
+265. Risk vs reward: where the sweet spot is   [RESEARCHED: THE JACKPOT RATE DECIDES]
+    research/risk_reward_study.py, your question ("low risk is low reward; jackpots should cover the month").
+    Pops show early: of the coins at 3x+ at the 300 s sale, ~80% were already at 1.1x the graduation price
+    30 s after graduating (only ~half by 15 s). So a hybrid exit, "sell at g+30 unless already 1.1x+, else
+    hold to 300 s", keeps ~82% of a jackpot's value and cuts slow losers; a plain 30 s sale keeps ~12%.
+    Net a trade at a 5% bet, book costs, by 10x+ jackpots per 100 trades (0 / 0.1 / 0.36 / 0.7):
+      85% graduating, 300 s: -2.5 / -1.3 / +1.9 / +6.0%    (no bet grows the bankroll below ~0.36)
+      88% graduating, 300 s:  0.0 / +1.2 / +4.4 / +8.5%
+      88% graduating, g+30 hybrid: +1.0 / +2.0 / +4.5 / +7.8%   (the only one positive with no jackpots)
+    October had 0 jackpots in ~349 trades; with Jul-Sep history the rate is ~0.26 per 100. Your point holds
+    only if the rate is ~0.36+ AND ~88%+ graduate. At ~2,600 trades a month, a 30% kill switch trips in most
+    months at 3-5% bets; at 1% it's survivable. The kill switch is itself a bet on the jackpot rate (it helps at
+    0.1 per 100, costs at 0.36). Nothing tuned here passed walk-forward (0 of 6 families): treat it as a map.
+    Sweet spot if paper confirms 88%+ graduating: 1% a trade (risk_per_trade_pct 0.3, min_position_sol 0.005),
+    kill switch 30%, daily limit 10%, the 300 s sale or the g+30 hybrid (if paper's pops reach 1.1x by g+30);
+    raise to 2% (or a 40% kill switch) only once paper shows 0.36+ jackpots per 100. The report now shows
+    the g+30 hybrid on our own coins next to 15 s / 30 s.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: MEASURE IN PAPER, THEN DECIDE
+
 ================================================================================
  MY TOP LIST (updated Oct 6)
    Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the
@@ -2568,6 +2591,10 @@ and graduation price curves (`memebot migration-curve`).
    money stays off: at ~90 trades a day no size works on this data. 8 bugs at 24/7 load fixed. Next: the
    home PC's own paper week (`memebot share`) decides. Watch the small-buy skip: in October it dropped
    6 of 20 buys, all graduates (#203).
+   Oct 7 (#261-#265): the jackpot rate and the graduation share decide the risk/reward: at 88%+ graduating and
+   ~0.36+ 10x coins per 100 trades the strategy grows at ~1-2% bets; below either it doesn't, whatever the exit.
+   A "sell at g+30 unless 1.1x+" exit keeps most jackpots and cuts losers; a sale timed to the buyback agent's
+   buys adds ~0.5 points; nothing else (fees, entries, groups) moves the margin. Paper measures all of it now.
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,
    every entry from 5 minutes to 6 hours after graduation, loses on October's 1,011
    graduations once the luckiest 2% are left out; other launchpads have no buyback of their

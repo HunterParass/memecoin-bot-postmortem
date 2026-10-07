@@ -86,8 +86,11 @@ SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
 MODEL_KEY = "boost_grad_model"  # the fitted graduation model (plain numbers)
-VARIANT_BACKFILL_S = 14 * 86400.0
-STEADY_CUT_PCT = 1.5           # #262: a buy within this % of its 30-minute high came in "steady"  # rule variants added later are replayed on this much history
+VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
+STEADY_CUT_PCT = 1.5           # #262: a buy within this % of its 30-minute high came in "steady"
+# #265: the hybrid exit measured in the report: sell HYBRID_AT_S after graduation unless the coin is already at
+# HYBRID_HOLD_X the graduation price (most of October's 3x+ coins were by then), else hold to the normal sale
+HYBRID_AT_S, HYBRID_HOLD_X = 30.0, 1.1
 CLOSED_CHECKS = 5              # lookups a resolver pass keeps for closed trades (settling variants, re-scoring)
 # An open shadow trade this long after its trigger and under NEAR_GRAD_FRAC at its last lookup is looked up only
 # every SLOW_CHECK_EVERY_S: ~28% of triggers never reach 85% and stay open for 6 h, and the replay gives the same
@@ -1667,6 +1670,7 @@ class ShadowBook:
         if self.store is None:
             return None
         diffs: dict[int, list[float]] = {t: [] for t in times}
+        hybrid: list[float] = []   # #265: sell at g+30 unless the coin is already at 1.1x the graduation price
         for t in self.trades:
             if (not t.closed or t.graduated_at is None or t.reason != "sold into BOOST"
                     or now - t.ts > days * 86400):
@@ -1690,6 +1694,11 @@ class ShadowBook:
                 p = at(t.graduated_at + s + TICK_DELAY_S)
                 if p:
                     diffs[s].append((p / base - 1) * gross * 100)
+            seen = at(t.graduated_at + HYBRID_AT_S)
+            if seen:
+                p = base if seen >= HYBRID_HOLD_X * GRAD_PRICE_SOL else at(t.graduated_at + HYBRID_AT_S + TICK_DELAY_S)
+                if p:
+                    hybrid.append((p / base - 1) * gross * 100)
         n = max((len(v) for v in diffs.values()), default=0)
         if n < 5:
             return None
@@ -1698,6 +1707,9 @@ class ShadowBook:
             if len(v) > 1:
                 se = statistics.stdev(v) / len(v) ** 0.5
                 cells.append(f"{s} s {statistics.mean(v):+.1f} (±{2 * se:.1f})")
+        if len(hybrid) > 1:
+            se = statistics.stdev(hybrid) / len(hybrid) ** 0.5
+            cells.append(f"{HYBRID_AT_S:.0f} s unless {HYBRID_HOLD_X:g}x+ {statistics.mean(hybrid):+.1f} (±{2 * se:.1f})")
         return (f"  selling at other times after graduation, on {n} of our own coins' price paths, points a trade vs "
                 f"{self.exit_after_s:.0f} s: " + ", ".join(cells))
 
