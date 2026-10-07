@@ -1623,11 +1623,13 @@ class ShadowBook:
             line += f"; {no_path} coins that never graduated have no price path yet"
         return line + "   [history: +2.2 / +5.0 / +0.6, no graduate sold]"
 
-    def exit_timing_line(self, now: float, days: float = 14.0, times=(240, 270, 285, 315, 330, 360)) -> str | None:
+    def exit_timing_line(self, now: float, days: float = 14.0,
+                         times=(15, 30, 240, 270, 285, 315, 330, 360)) -> str | None:
         """Ideas #210: selling earlier or later than `exit_after_s` after graduation, on our own coins' stored price
         paths (one price a second, kept to 2 minutes past the sale). pump.fun's buyback (~17.6 SOL in ~30 buys)
         runs for the first ~5.5 minutes and BOOST farmers sell around 300 s; 1-minute candles couldn't time this.
-        Points a trade against today's sale, with two standard errors."""
+        Points a trade against today's sale, with two standard errors. 15 and 30 s (#261): on October's replay a
+        sale 30 s after graduation made about the same on average with a third of the spread."""
         if self.store is None:
             return None
         diffs: dict[int, list[float]] = {t: [] for t in times}

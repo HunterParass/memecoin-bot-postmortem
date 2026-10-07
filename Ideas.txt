@@ -2509,6 +2509,19 @@ and graduation price curves (`memebot migration-curve`).
     transaction + per position + year-end balances) and record SOL/USD and USD/CAD from the first real trade.
     IMPORTANCE 6 | RISK - | COST free | EFFORT M | MY CALL: BUILD BEFORE REAL MONEY
 
+
+261. Sell 30 s after graduation instead of 300 s? Same money, far less gamble   [MEASURED: IN THE REPORT]
+    research/exit_edge_study.py, 390 exit rules in 13 families, walk-forward (fit on two sets, test on the other
+    two, both ways): nothing beats the 300 s sale out of sample (one family passed, about what chance gives).
+    But a plain sale 30 s after graduation (filled 3 s late) on 297 graduates: mean +15.6% vs +17.1%, median
+    +8.9 points higher (CI +3.6 to +12.6), losers 28% vs 44%, spread a third (0.31 vs 0.82), 2x+ coins 0.7%
+    vs 10%: it swaps the jackpots for fewer losers at about the same average. Real fills: sales of 0.5 SOL
+    or less got 0.985-0.989 of the price at every second from g+0 to g+320 (the pool fee); no extra early
+    penalty. With 10% never-graduates, 2% a trade and a 30% kill switch, the kill switch trips in ~45% of
+    simulated months vs ~99% at 300 s. It doesn't make the strategy profitable; it makes it steadier. The
+    report's "selling at other times" line now shows 15 and 30 s on our own coins. Decide after the paper data.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: DECIDE ON PAPER DATA
+
 ================================================================================
  MY TOP LIST (updated Oct 6)
    Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the

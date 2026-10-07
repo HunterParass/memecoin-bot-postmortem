@@ -212,6 +212,21 @@ Not changed (your call): slot counts, trade size, kill switch, the 120-minute ho
   Jul-Sep history it removed 5-13% of buys and a quarter to a third of the never-graduates. Too few coins to act on;
   the report's "small-buy climbs skipped" line on our own trades decides it.
 
+## 11. Exits, walk-forward (Oct 7, research/exit_edge_study.py)
+
+390 exit rules in 13 families (fixed sale times 10-330 s; sell early if the price at g+15-120 s is under or over a
+level against our fill, the graduation price or the post-graduation high; activity; partial sales; stops), each
+fitted on sets 1+2 and tested on 3+4 and the reverse, with a fill penalty measured from real trades: nothing beats
+the 300 s sale out of sample (one family passed, as chance would; shuffled data gives 1.66 passes on average).
+Real fills: sales of 0.5 SOL or less got 0.985-0.989 of the replayed price at every second from g+0 to g+320
+(the pool fee, already in costs); the flippers' ~15% loss is the price falling under them, which the replay's
+3 s delay already charges.
+
+The trade-off worth knowing: a sale 30 s after graduation (297 graduates) averages +15.6% vs +17.1%, but the median
+is ~9 points higher, losers fall from 44% to 28%, the spread from 0.82 to 0.31 and 2x+ coins from 10% to under 1%.
+Same average, a third of the gamble: with 10% never-graduates, 2% a trade and a 30% kill switch, the kill switch
+trips in ~45% of simulated months instead of ~99%. The report now shows 15 and 30 s on our own coins (#261).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

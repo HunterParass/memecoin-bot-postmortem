@@ -2361,6 +2361,7 @@ def test_exit_timing_compares_other_sale_times_on_stored_paths():
     line = book.exit_timing_line(NOW + 1000)
     assert line and "on 6 of our own coins" in line
     assert "360 s -" in line and "240 s -" in line         # both earlier (lower) and later (after the drop) lose
+    assert "30 s -" in line                                 # the early sales (#261) are in the line too
 
 
 def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break_even():
