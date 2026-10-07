@@ -2522,6 +2522,20 @@ and graduation price curves (`memebot migration-curve`).
     report's "selling at other times" line now shows 15 and 30 s on our own coins. Decide after the paper data.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: DECIDE ON PAPER DATA
 
+
+262. Steady vs choppy coins at the buy   [WEAK LEAD: MEASURING IN THE REPORT]
+    research/entry_edge_study.py: 21 features known at the look (momentum, activity, dips, the drawdown while
+    waiting, how far under its 30-minute high, the high itself, entry level, age, hour, climb speed, failed
+    looks), the bot's full rule on 319 graduates of four sets, cuts fixed on two sets and tested on the other two
+    both ways: 11 of 84 tests passed strictly at the look vs 4.2 for shuffled data (p 0.05); nothing predicts
+    the 2x+ pops. The family that held: coins that came in steady (barely under their 30-minute high, few dips,
+    a quiet last minute) beat choppy ones: under 1.5% below the high +15.5% vs -5.8% (sets 3+4, cut fixed on
+    1+2) and +22.0% vs +9.2% (the reverse), before costs, graduates only. Live (20 buys): steady +40.6% vs
+    choppy -22.5%, but steady held 2 of the 3 never-graduates, so it doesn't avoid them; even skipping choppy
+    coins only reaches break-even after costs. BUILT Oct 7: the report shows our own buys split steady/choppy
+    with each side's average and graduation share (never-graduates included). Act only if that line agrees.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ THE PAPER DATA
+
 ================================================================================
  MY TOP LIST (updated Oct 6)
    Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the

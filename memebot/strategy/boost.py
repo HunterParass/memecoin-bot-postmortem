@@ -86,7 +86,8 @@ SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
 MODEL_KEY = "boost_grad_model"  # the fitted graduation model (plain numbers)
-VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
+VARIANT_BACKFILL_S = 14 * 86400.0
+STEADY_CUT_PCT = 1.5           # #262: a buy within this % of its 30-minute high came in "steady"  # rule variants added later are replayed on this much history
 CLOSED_CHECKS = 5              # lookups a resolver pass keeps for closed trades (settling variants, re-scoring)
 # An open shadow trade this long after its trigger and under NEAR_GRAD_FRAC at its last lookup is looked up only
 # every SLOW_CHECK_EVERY_S: ~28% of triggers never reach 85% and stay open for 6 h, and the replay gives the same
@@ -1372,6 +1373,39 @@ class ShadowBook:
         out.append(f"  Verdict: nothing looks broken, {money}. Still not proof (research/LIVE_READINESS.md).")
         return out
 
+    def steady_line(self, now: float, days: float = 14.0, cut_pct: float = STEADY_CUT_PCT) -> str | None:
+        """Ideas #262: the rule's buys that came in steady (within `cut_pct` of their 30-minute high at the buy) vs
+        choppy, on our own shadow trades' price paths, never-graduates included. research/entry_edge_study.py found
+        steady beat choppy out of sample on October's graduates (+20% vs +5% a trade before costs) but held as many
+        never-graduates in a live watch; only our own trades, with their graduation share, can settle it."""
+        if self.store is None:
+            return None
+        groups: dict[str, list[ShadowTrade]] = {"steady": [], "choppy": []}
+        for t in self.trades:
+            if (not t.closed or t.entry_ts is None or now - t.ts > days * 86400
+                    or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
+                continue
+            data = self.store.path_get(t.mint)
+            if not data or not data.get("path"):
+                continue
+            t0 = data.get("t0", t.ts)
+            pts = [p for s, p in data["path"] if p and t.entry_ts - 1800 <= t0 + s <= t.entry_ts]
+            if len(pts) < 10:
+                continue
+            off = (1 - pts[-1] / max(pts)) * 100
+            groups["steady" if off <= cut_pct else "choppy"].append(t)
+        if sum(len(v) for v in groups.values()) < 10:
+            return None
+        cells = []
+        for name, rows in groups.items():
+            if rows:
+                rets = [t.ret_pct for t in rows]
+                grad = sum(t.graduated_at is not None for t in rows) / len(rows)
+                cells.append(f"{name} {len(rows)}: {statistics.mean(rets):+.1f}% a trade (typical "
+                             f"{statistics.median(rets):+.1f}%), {grad:.0%} graduated")
+        return (f"  steady vs choppy at the buy (within {cut_pct:g}% of its 30-minute high or not), last {days:.0f} days: "
+                + "; ".join(cells) + "   [Oct replay, graduates: steady +20% / choppy +5% before costs]")
+
     def entry_rule_lines(self, now: float, days: float = 14.0) -> list[str]:
         """Ideas #191: first sight vs looking again at +15 s vs the minute close, replayed on our own shadow trades'
         price paths over the last `days` (the research's comparison, kept checking on fresh coins)."""
@@ -1958,7 +1992,8 @@ class ShadowBook:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
         lines.extend(self.entry_rule_lines(now))
-        for extra in (self.realistic_cost_line(now), self.exit_timing_line(now), self.dead_coin_line(now),
+        for extra in (self.realistic_cost_line(now), self.exit_timing_line(now), self.steady_line(now),
+                      self.dead_coin_line(now),
                       self.ticks_vs_candles(now),
                       self.slippage_line(now),
                       self.alarm_line(self.store.closed_positions()) if self.store is not None else None):

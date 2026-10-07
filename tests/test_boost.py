@@ -2364,6 +2364,26 @@ def test_exit_timing_compares_other_sale_times_on_stored_paths():
     assert "30 s -" in line                                 # the early sales (#261) are in the line too
 
 
+def test_steady_line_splits_our_buys_by_how_far_they_were_under_their_high_at_the_buy():
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"), exit_after_s=300.0)
+    for i in range(12):
+        steady = i < 6
+        st = book.record(trig(f"S{i}", ts=NOW), traded=True)
+        st.entry_ts, st.exit_ts, st.reason = NOW + 600, NOW + 1200, "sold into BOOST"
+        st.ret_pct = 20.0 if steady else -10.0
+        st.graduated_at = NOW + 900 if steady or i < 10 else None   # two choppy coins never graduate
+        # steady: a climb to 0.9 at the buy; choppy: up to 0.95, back to 0.88 at the buy (7% under its high)
+        path = [[s, gp * (0.6 + 0.3 * s / 600)] for s in range(0, 601)] if steady else \
+            [[s, gp * (0.95 if 300 <= s < 500 else 0.88)] for s in range(0, 601)]
+        book.store.path_put(st.mint, NOW, {"t0": NOW, "path": path})
+    line = book.steady_line(NOW + 2000)
+    assert line and "steady 6: +20.0% a trade" in line and "100% graduated" in line
+    assert "choppy 6: -10.0% a trade" in line and "67% graduated" in line
+
+
 def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break_even():
     from memebot.strategy.boost import failfast_cuts, middle_mean
 

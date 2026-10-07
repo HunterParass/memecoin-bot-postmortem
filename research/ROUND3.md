@@ -227,6 +227,19 @@ is ~9 points higher, losers fall from 44% to 28%, the spread from 0.82 to 0.31 a
 Same average, a third of the gamble: with 10% never-graduates, 2% a trade and a 30% kill switch, the kill switch
 trips in ~45% of simulated months instead of ~99%. The report now shows 15 and 30 s on our own coins (#261).
 
+## 12. Entries, walk-forward (Oct 7, research/entry_edge_study.py)
+
+21 features known at the bot's look (and again at the fill), 4 outcomes, the bot's full rule on 319 graduates of
+the four sets (longwin candles for sets 1-3, set 4's own), cuts fixed on two sets and tested on the other two both
+ways, against 1,000 shuffles: at the look 11 of 84 tests pass strictly (shuffled mean 4.2, p 0.05); at the fill
+9 (4.0, p 0.10). Nothing predicts the 2x+ pops. What held is one correlated family: coins that came in steady
+(within ~1.5% of their 30-minute high, a small drawdown while waiting, few dips under 85%, a quiet last minute)
+beat choppy ones: +15.5% vs -5.8% (test sets 3+4) and +22.0% vs +9.2% (test sets 1+2), before costs. It holds
+against the graduation price too, so it isn't only the cheaper-buy arithmetic. Live (20 buys, nothing fitted):
+steady +40.6% vs choppy -22.5% (one-sided p ~0.03), but steady held 2 of the 3 never-graduates. After costs the
+steady half is about break-even at 85% graduating; skipping choppy coins moves the strategy from losing to about
+break-even, no more. The report now splits our own buys steady/choppy with graduation shares (#262).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

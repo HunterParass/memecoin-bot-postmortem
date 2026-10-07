@@ -1,6 +1,78 @@
-"""At the moment of the buy, can we tell which BOOST coins will pop and which will slide? (Oct 7)
+"""At the moment of the buy, can we tell which BOOST coins will pop, slide or never graduate? (Oct 7)
 
-DOCSTRING_RESULTS_PLACEHOLDER
+On the corrected replay the graduates our BOOST rule buys make ~+17% a trade before costs (median +6%), but about
+half lose at the 300 s sale ("slide"), a few pop 2-6x, and ~15% of buys never graduate (-71% live, -88% Jul-Sep).
+Earlier tries found nothing at the buy (Ideas #183 the 30 s wait, #198/#203 coin types and small-buy climbs, #172
+holders, #180 farmer crowding, #247 crash vs pump, ROUND3 section 7 group-pump markers), mostly on the old replay or
+90-s windows. This asks again on the corrected rule, with 30 minutes of history before the buy:
+
+  trades    the bot's full rule (research/longwin_study.run V4: trigger at 60%, first sight of 85% of the NOMINAL
+            graduation price P, a look 15 s later that buys only at 85-97% (else again every 60 s), the fill 7 s
+            after the look, the sale 300 s after graduation) on sets 1-3 (data/longwin: 1-s candles from 30 min
+            before graduation, 1-min candles back to creation) and on set 4's own candles (data/cliff_oct7b: one
+            backwards page of 1-s candles, from creation for most coins; 11 buys whose candles start above 60% after
+            creation can't be timed and are left out; holdout_check.rule_coins on the same set is printed next to
+            it). Graduates only, before costs: set 1 Oct 4-5 157 trades, set 2 Oct 5-6 75, set 3 Oct 6 am 40,
+            set 4 Oct 6 pm 47
+  features  21, fixed before looking, all from 1-s closes up to the fill: the wait from first 85% (wait_s), failed
+            looks, the climb from 60% to 85% (climb_s), age, entry level, momentum over 15 / 30 / 60 / 300 s, the
+            max drawdown during the wait (dd_wait), the share of the wait at 85%+, dips back under 85%, the slip
+            from the 30-min high (off_high), that high over P (peak_level), 60-s volatility (vol60), seconds with
+            trades in the last 60 s / 5 min and their ratio, SOL traded in the last 60 s (not set 4), hour (UTC),
+            under 60 s old (a one-buy launch). wait_s and failed_looks split the same way (the median buy is the
+            first look); young has too few trades to split (23; live 1, a never-graduate)
+  outcomes  the trade (sale / buy): its mean; its median, as a Mann-Whitney rank test; slide (under 1.061x, a loss
+            after the book's 6.1% costs); pop (2x+)
+  test      halves A = sets 1+2 (232 trades) and B = sets 3+4 (87). Per feature and outcome: the cut is the
+            training half's median and the better side is picked there; the other half scores it (better minus
+            other, with its z). Fit on A, test on B, and the reverse. "Same way": both training halves pick the
+            same side and both test halves agree; "STRICT": and z >= 1 on both test halves. Run at the fill (as
+            asked) and again at the look, 7 s earlier, where the bot actually decides
+  baseline  1000 shuffles: each set's trades shuffled among its own coins (features kept, so their correlations
+            stay), the whole test re-run: the number of survivors, the best single test (the smaller of its two
+            test z), and a unit-weighted score of every feature (signs from the training half)
+  checks    each STRICT feature at the look: per set, at the fill, on the sale over P (the arithmetic of a cheaper
+            buy taken out), on the live watches (research/nongrad_study.replay on data/nongrad + watch2: 20 buys, 3
+            never graduated; the cut is the replay's, nothing is fitted there), and after costs (share x the
+            graduates' mean + (1 - share) x the never-graduates' loss - round trip, from the out-of-sample split)
+
+Result: nothing reliable enough to act on. 168 tests (21 features x 4 outcomes, at the fill and at the look):
+  at the fill  9 of 84 STRICT (shuffles: mean 4.0, P 0.10), 39 the same way (29.4, P 0.11); the best single test
+               (peak_level, rank; z +1.88 on its weaker half) is matched by the best of a shuffle 9% of the time
+  at the look  11 of 84 STRICT (shuffles 4.2, P 0.05), 36 the same way (30.6, P 0.25); best single test off_high /
+               slide (z +1.61), matched 27% of the time. With z >= 1.5 instead of 1: 2 STRICT vs 0.7 (P 0.17)
+  one score    of all features: test A rank correlation +0.16 (shuffles reach it 0.7% of the time), test B +0.12
+               (12%); pop AUC under 0.5 on both halves
+The STRICT tests at the look are one correlated family (rank correlations +0.06 to +0.51): dd_wait, dips, off_high,
+peak_level, vol60. Better: a coin at its 30-min high at the look, no big dip since first sight, a high under ~92% of
+P, a quiet last minute. Worse: one that spiked, fell back and chops. off_high (cut ~1.5% under the high), mean /
+median / slide: test B (cut from A) 43 trades +15.5% / +8.8% / 47% vs 44 trades -5.8% / -5.3% / 64%; test A (cut
+from B) 119 trades +22.0% / +15.4% / 39% vs 113 +9.2% / -8.7% / 59%. dd_wait (cut ~8-9%): test B +15.1% / +3.3% vs
+-8.7% / -5.3%; test A +22.7% / +15.9% vs +9.9% / -3.8%. It holds on the sale over P (off_high rank z +1.9 / +2.2),
+so it isn't the cheaper buy's arithmetic; it fails at the fill for off_high (the 7 s after the look mix in). Nothing
+predicts a pop (0-1 STRICT, as shuffles); entry level, momentum, activity, age, hour, the wait and climb speed are
+not STRICT at the look. Per set: off_high's better side wins in all four; in set 3 (Oct 6 morning, the
+weak day) dd_wait and peak_level are mixed and vol60 reversed.
+  live      at the replay's cut the steady side did better on the 20 live buys: off_high 12 buys mean +40.6%, median
+            +15.2% (without its best +8.4%) vs 8 buys -22.5% / -9.6% (rank one-sided p ~0.03; dd_wait, dips, vol60
+            alike), but it held 2 of the 3 never-graduates (off_high 10 of 12 graduated vs 7 of 8; dd_wait 9/11 vs
+            8/9; peak_level 9/11 vs 8/9, its never-graduates all at 0.88-0.92 of P). Three never-graduates can't
+            tell; they don't lean the steady side's way
+  costs     out of sample (both test halves) the steady half makes +20.3% gross vs +5.0% (off_high; dd_wait +20.3%
+            vs +5.6%), on the 1-s-sight rule (+12.6% pooled, below the four sets' +17%). At 85% graduating on both
+            sides and -71% for a never-graduate: +0.5% vs -12.5% a trade at book costs (+2.0% vs -11.0% realistic);
+            skipping the choppy half takes 100 buys from -5.9 to +0.2 stakes (half size on it: -2.8). The steady
+            half breaks even at 84% graduating (83% realistic); at the live split's 83% it makes -1.0%, with -88%
+            never-graduates -2.1% even at 85%. So the best case is break-even, not an edge, and it needs the
+            steady coins to graduate as often as the rest
+What it changes: no rule change. Worth recording, so our own paper trades can settle the graduation question: the
+slip from the high at the look (the bot computes below_peak_pct from pump.fun's ath_market_cap at the trigger; the
+same at the look gives it) and the drawdown since first sight, with a report line by bucket (trades and graduation
+share), or a shadow variant "skip if more than ~1.5% under its high at the look" (a 5-s scan sees a coarser high
+than 1-s candles, so the cut needs checking on the bot's own numbers).
+
+  python research/entry_edge_study.py                 # ~75 s, local data only (--shuffles 1000, --z 1)
+  python research/entry_edge_study.py --z 1.5         # the stricter bar
 """
 
 from __future__ import annotations
@@ -9,7 +81,6 @@ import argparse
 import bisect
 import json
 import math
-import random
 import statistics as st
 import sys
 import time
@@ -477,7 +548,7 @@ def deep_dive(f: str, rows: list[dict], live: list[dict], tests: dict) -> None:
     print(f"\n-- {f} ({FEATURES[f]}), at the look")
     oks = [o for o in OUTCOMES if res[(f, o)][3]] or [o for o in OUTCOMES if res[(f, o)][2]]
     d0 = res[(f, oks[0])][0]["dir"]
-    print(f"   at the look: " + "; ".join(f"{o} {'STRICT' if res[(f, o)][3] else 'same way' if res[(f, o)][2] else 'fails'}"
+    print("   at the look: " + "; ".join(f"{o} {'STRICT' if res[(f, o)][3] else 'same way' if res[(f, o)][2] else 'fails'}"
                                        for o in OUTCOMES)
           + "   | at the fill: " + "; ".join(
               f"{o} {'STRICT' if tests['f']['res'][(f, o)][3] else 'same way' if tests['f']['res'][(f, o)][2] else 'fails'}"
@@ -532,7 +603,8 @@ def deep_dive(f: str, rows: list[dict], live: list[dict], tests: dict) -> None:
         f"{(r['symbol'] or r['mint'][:6])[:10]} {r[key][f]:.3g}" for r in live if not r["grad"])
           + (f"; {int((~okl).sum())} live buys without a value" if (~okl).sum() else ""))
     nb_, ng_ = len(by), len(gy)
-    print(f"   after costs (graduates' gross from the out-of-sample split above; never-graduates' loss; per 100 buys):")
+    print("   after costs (graduates' gross from the out-of-sample split above; never-graduates' loss; per 100 buys,"
+          " in stakes):")
     for loss in (LOSS_LIVE, LOSS_OLD):
         for cost in (COST_BOOK, COST_REAL):
             for lab, sg, sb_ in (("both sides 85% graduating", GRAD_LIVE, GRAD_LIVE),
@@ -548,9 +620,12 @@ def deep_dive(f: str, rows: list[dict], live: list[dict], tests: dict) -> None:
 
 
 def main() -> None:
+    global Z_STRICT
     ap = argparse.ArgumentParser()
     ap.add_argument("--shuffles", type=int, default=N_SHUFFLE)
+    ap.add_argument("--z", type=float, default=Z_STRICT, help="the test z both halves need for 'STRICT'")
     args = ap.parse_args()
+    Z_STRICT = args.z
     t_start = time.time()
 
     rows = replay_sets123()
