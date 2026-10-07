@@ -18,7 +18,7 @@ import math
 from dataclasses import dataclass
 
 from ..config import ExitConfig
-from ..constants import BOOST_WINDOW_S, PUMP_GRADUATION_MCAP_SOL
+from ..constants import BOOST_WINDOW_S, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
 from ..models import MarketSnapshot, Position
 
 
@@ -141,6 +141,16 @@ def decide_exit(
                             boost=True)
     if cfg.sell_into_boost_pct > 0 and pos.migrated_at is not None and not pos.boost_sold:
         since = now - pos.migrated_at
+        if cfg.boost_hybrid_at_s > 0 and since >= cfg.boost_hybrid_at_s and not pos.hybrid_held \
+                and snap is not None and snap.price_sol:
+            # #265: a coin not already well above its graduation price by now mostly slides: sell it, keep the rest
+            level = snap.price_sol * PUMP_TOTAL_SUPPLY_TOKENS / PUMP_GRADUATION_MCAP_SOL
+            if level >= cfg.boost_hybrid_hold_x:
+                pos.hybrid_held = True
+            else:
+                return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
+                                    f"hybrid exit: {level:.2f}x the graduation price {since:.0f}s after graduation, "
+                                    f"under {cfg.boost_hybrid_hold_x:g}x ({gain:+.0f}%)", boost=True)
         if cfg.boost_sell_on_agent_buy and since < cfg.boost_agent_deadline_s:
             # #263: sell into the lift of the buyback agent's next buy, not at a fixed second of its 12 s cycle
             seen = pos.agent_buy_at is not None and pos.agent_buy_at >= pos.migrated_at + cfg.boost_agent_from_s

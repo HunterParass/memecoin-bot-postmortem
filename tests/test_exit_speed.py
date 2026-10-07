@@ -358,3 +358,32 @@ def test_a_dead_coin_on_the_curve_is_sold_once_it_stays_under_the_line():
     assert d is not None and d.sell_fraction == 1.0 and "dead coin" in d.reason
     pos.dead_since, pos.migrated_at = None, 18.0                    # graduated: the rule is for the curve only
     assert decide_exit(pos, 0.6, on, 20.0) is None and decide_exit(pos, 0.6, on, 30.0) is None
+
+
+def test_the_hybrid_exit_sells_a_slider_at_30_s_and_keeps_a_coin_already_above_1_1x():
+    from memebot.config import ExitConfig
+    from memebot.constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+    from memebot.models import MarketSnapshot, Position, Stage
+    from memebot.portfolio.exits import decide_exit
+
+    grad = PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
+    g = 1000.0
+    cfg = ExitConfig(sell_into_boost_pct=100.0, boost_sell_after_s=300.0, exit_after_graduation_s=360.0,
+                     boost_hybrid_at_s=30.0, boost_hybrid_hold_x=1.1)
+
+    def snap(x):
+        return MarketSnapshot(mint="H", ts=0.0, price_sol=grad * x, price_usd=grad * x * 100, sol_price_usd=100.0)
+
+    def pos():
+        return Position(mint="H", symbol="H", strategy="boost", stage=Stage.MIGRATED, entry_price_usd=grad * 0.9 * 100,
+                        entry_sol=0.05, tokens=100.0, opened_at=g - 60, migrated_at=g)
+
+    slider = pos()
+    assert decide_exit(slider, grad * 0.95 * 100, cfg, g + 20, snap(0.95)) is None      # not yet 30 s
+    d = decide_exit(slider, grad * 0.95 * 100, cfg, g + 31, snap(0.95))
+    assert d is not None and d.boost and "hybrid exit" in d.reason
+    runner = pos()
+    assert decide_exit(runner, grad * 1.4 * 100, cfg, g + 31, snap(1.4)) is None and runner.hybrid_held
+    assert decide_exit(runner, grad * 1.0 * 100, cfg, g + 60, snap(1.0)) is None          # kept: no second look
+    d = decide_exit(runner, grad * 1.6 * 100, cfg, g + 300, snap(1.6))
+    assert d is not None and "sell into BOOST buyback" in d.reason                        # the normal sale

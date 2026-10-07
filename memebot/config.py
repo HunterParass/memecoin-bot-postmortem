@@ -472,6 +472,11 @@ class ExitConfig(BaseModel):
     # time stop, ~-70 to -90%, and they block a slot). 0 = off.
     dead_coin_pct: float = 0.0
     dead_coin_hold_s: float = 5.0
+    # Ideas #265: the hybrid exit. boost_hybrid_at_s after graduation, sell unless the coin is already at
+    # boost_hybrid_hold_x its graduation price (most of October's 3x+ coins were by 30 s); otherwise hold to the normal
+    # BOOST sale. Cuts the slow sliders, keeps most jackpots. 0 = off.
+    boost_hybrid_at_s: float = 0.0
+    boost_hybrid_hold_x: float = 1.1
     # Sell whatever is left this many seconds after graduation (a failed BOOST sell gets a second
     # try once the window closes). 0 = off.
     exit_after_graduation_s: float = 0.0
