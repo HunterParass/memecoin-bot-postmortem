@@ -2401,9 +2401,11 @@ def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break
         return book.scorecard(NOW)[-1]
 
     assert "too early" in verdict(40, 5)
-    assert "nothing looks broken, and 92% graduating is above" in verdict(110, 10)
-    assert "too close to call" in verdict(48, 12)                      # 80%
-    assert "below the ~80%" in verdict(140, 60, grad_ret=40.0)         # 70%, not broken, but losing
+    # the bar comes from the trades' own winners and losers: s x graduates + (1 - s) x (-90%) = 0
+    assert "nothing looks broken, and 92% graduating is above the ~75%" in verdict(110, 10, grad_ret=30.0)
+    assert "too close to call" in verdict(110, 10)                     # 92% vs the ~95% that +5% winners need
+    assert "too close to call" in verdict(48, 12, grad_ret=22.5)       # 80% vs ~80%
+    assert "below the ~82%" in verdict(140, 60, grad_ret=20.0)         # 70%, not broken, but losing
     v = verdict(30, 30)                                                 # 50% graduate
     assert "something looks broken: only 50% graduated (under 65%)" in v
 
@@ -2582,3 +2584,17 @@ async def test_a_buy_with_an_unknown_outcome_blocks_the_coin_and_alerts():
     assert await eng.boost_once() == 0
     assert "NEW" in eng.risk.state.blacklist and not eng.portfolio.open_positions()
     assert any(k == "error" and "outcome is unknown" in m and "SIG" in m for k, m in sent)
+
+
+def test_paper_vs_shadow_splits_the_gap_by_exit_so_a_new_exit_shows_what_it_adds():
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    rows = []
+    for i, (paper, twin, why) in enumerate([(-30.0, -85.0, "dead coin: 30%+ below our buy for 6s on the curve (-31%)"),
+                                            (-40.0, -90.0, "dead coin: 30%+ below our buy for 5s on the curve (-41%)"),
+                                            (10.0, 10.0, "sell into BOOST buyback (301s after graduation, +10%)")]):
+        st = book.record(trig(f"P{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.ret_pct, st.reason = NOW - 60, twin, "test"
+        rows.append({"strategy": "boost", "mint": st.mint, "entry_sol": 0.05, "pnl_sol": paper / 100 * 0.05,
+                     "exit_reason": why})
+    line = book.paper_vs_shadow(rows)
+    assert "by exit: dead coin 2 +52.5, 300 s sale 1 +0.0" in line

@@ -53,6 +53,22 @@ FAILFAST_CUTS = ((50, -37.4, 0.64), (75, -33.8, 0.67), (100, -32.6, 0.68), (150,
 BREAK_EVEN_GRAD = 0.80   # share of buys that must graduate for the rule to break even (history: 74-86%)
 
 
+def break_even_grad(trades) -> tuple[float, bool]:
+    """(the graduation share the rule needs to break even, measured?). From the trades' own results once there are 5+
+    graduates and 3+ coins that never graduated: s x graduates' average + (1 - s) x the others' = 0, so the bar moves
+    with how big the winners are (October's replay: ~88%). Otherwise the history's BREAK_EVEN_GRAD."""
+    won = [t.ret_pct for t in trades if t.graduated_at is not None and t.ret_pct is not None]
+    lost = [t.ret_pct for t in trades if t.graduated_at is None and t.ret_pct is not None]
+    if len(won) < 5 or len(lost) < 3:
+        return BREAK_EVEN_GRAD, False
+    a, b = statistics.mean(won), statistics.mean(lost)
+    if a <= 0:
+        return 1.0, True      # the graduates themselves lose: no share breaks even
+    if b >= 0:
+        return 0.0, True
+    return min(1.0, -b / (a - b)), True
+
+
 def failfast_cuts(n: int) -> tuple[float, float] | None:
     """(middle-80% average cut, graduation share cut) for n trades, or None under the first row's count."""
     if n < FAILFAST_CUTS[0][0]:
@@ -309,6 +325,14 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
     sell = costs.sell_amm_pct if amm else costs.sell_curve_pct
     ret = (exit_px / entry_price * (1 - costs.buy_pct / 100) * (1 - sell / 100) - costs.fixed_pct / 100 - 1) * 100
     return exit_t, ret, reason
+
+
+def exit_kind(reason: str) -> str:
+    """The family of a BOOST position's exit, for comparing it with its shadow twin (#266, #265, #263)."""
+    r = reason.lower()
+    return ("dead coin" if r.startswith("dead coin") else "hybrid" if r.startswith("hybrid exit")
+            else "agent-timed" if "after the agent's buy" in r else "300 s sale" if "sell into boost" in r
+            else "buyback done" if "boost buyback" in r else "time stop" if "time stop" in r else "other")
 
 
 # Ideas #217: a coin that has stayed 30% below our entry for 5 s never came back in the history (1 of 45 such coins
@@ -1329,11 +1353,16 @@ class ShadowBook:
             grad = sum(t.graduated_at is not None for t in kept) / len(kept)
             se = (grad * (1 - grad) / len(kept)) ** 0.5
             jack = sum(r >= 200 for r in rets)
+            bar, measured = break_even_grad(kept)
             out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest}, "
                        f"middle 80% {mid:+.1f}%   [average +6.7% to +22.6% a trade]")
-            out.append(f"  graduated after the buy: {grad:.0%} (+-{se:.0%})   [about {BREAK_EVEN_GRAD:.0%} needed to break "
-                       f"even; every new coin Sept 25-28: 74%; called coins: 84-90%]")
+            out.append(f"  graduated after the buy: {grad:.0%} (+-{se:.0%})   [about {bar:.0%} needed to break even"
+                       + (" on these trades' own winners and losers" if measured else "")
+                       + "; October replay ~88%; every new coin Sept 25-28: 74%; called coins: 84-90%]")
             out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 2-6 per 100]")
+            ten = sum(r >= 900 for r in rets)
+            out.append(f"  10x+ coins: {ten} ({ten / len(kept) * 100:.2f} per 100)   [~0.36 per 100 makes the month pay "
+                       f"at ~88% graduating (#265); October replay: 0 in ~350]")
         if skipped:
             xs = statistics.mean(t.ret_pct for t in skipped)
             out.append(f"  small-buy climbs skipped: {len(skipped)}, they averaged {xs:+.0f}% in the shadow book   "
@@ -1364,14 +1393,15 @@ class ShadowBook:
                        f"changed the BOOST.")
             return out
         se = (grad * (1 - grad) / len(kept)) ** 0.5
-        if grad - 1.64 * se > BREAK_EVEN_GRAD:
-            money = (f"and {grad:.0%} graduating is above the ~{BREAK_EVEN_GRAD:.0%} it needs: likely profitable if "
+        bar, _ = break_even_grad(kept)
+        if grad - 1.64 * se > bar:
+            money = (f"and {grad:.0%} graduating is above the ~{bar:.0%} it needs: likely profitable if "
                      f"the winners are as big as in the history")
-        elif grad + 1.64 * se < BREAK_EVEN_GRAD:
-            money = (f"but {grad:.0%} graduating is below the ~{BREAK_EVEN_GRAD:.0%} it needs: likely losing unless "
+        elif grad + 1.64 * se < bar:
+            money = (f"but {grad:.0%} graduating is below the ~{bar:.0%} it needs: likely losing unless "
                      f"jackpots carry it")
         else:
-            money = (f"and whether {grad:.0%} graduating beats the ~{BREAK_EVEN_GRAD:.0%} it needs is too close to "
+            money = (f"and whether {grad:.0%} graduating beats the ~{bar:.0%} it needs is too close to "
                      f"call yet")
         out.append(f"  Verdict: nothing looks broken, {money}. Still not proof (research/LIVE_READINESS.md).")
         return out
@@ -1942,14 +1972,21 @@ class ShadowBook:
         than the shadow replay assumes and the switch is too optimistic."""
         shadow = {t.mint: t.ret_pct for t in self.trades if t.closed}
         pairs = []
+        kinds: dict[str, list[float]] = {}
         for r in closed_positions:
             if r["strategy"] == "boost" and r["mint"] in shadow and r["entry_sol"]:
                 pairs.append(((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]))
+                why = (r["exit_reason"] if "exit_reason" in r.keys() else None) or ""
+                kinds.setdefault(exit_kind(why), []).append(pairs[-1][0] - pairs[-1][1])
         if not pairs:
             return None
         paper, twin = statistics.mean(p for p, _ in pairs), statistics.mean(s for _, s in pairs)
-        return (f"  paper vs shadow: {len(pairs)} paper BOOST trades averaged {paper:+.1f}%, their shadow twins "
+        line = (f"  paper vs shadow: {len(pairs)} paper BOOST trades averaged {paper:+.1f}%, their shadow twins "
                 f"{twin:+.1f}% (gap {paper - twin:+.1f} points)")
+        if set(kinds) - {"300 s sale"}:   # an exit other than the shadow's own: its gap is what it adds or costs
+            line += "; by exit: " + ", ".join(f"{k} {len(v)} {statistics.mean(v):+.1f}"
+                                               for k, v in sorted(kinds.items(), key=lambda kv: -len(kv[1])))
+        return line
 
     def recording_line(self, now: float, hours: float = 24.0) -> str | None:
         """How many recent triggers got their curve trades and holders recorded (#137)."""
