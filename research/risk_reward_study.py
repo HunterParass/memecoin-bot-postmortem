@@ -13,7 +13,8 @@ before it (#262's cut; data/longwin for sets 1-3, set 4's own candles, 21 of who
 The live watches (data/nongrad + watch2: 20 buys, 17 graduated; the other 3 -90 / -92 / -32% at the time stop) give
 the never-graduates' share and loss only.
 
-Method, fixed before the results (every variant counted):
+Method, fixed before the results except the Monte Carlo's four policies (picked after part 3, reasons below) and the
+wider visibility check (added after part 1); every variant counted:
   1 pop visibility: of the coins at 2x+ / 3x+ at the 300 s sale, the share at >= 1.0-1.3x the nominal graduation price
     at g+15 / 30 / 60 (Wilson 95%); as a wider check the same on every climbed BOOST graduate of the four sets
   2 policies, 15 exits x 2 entries (every coin / steady coins only) = 30:
@@ -42,7 +43,69 @@ Method, fixed before the results (every variant counted):
     in-sample best hybrid fails the walk-forward); bets 1 / 2 / 3 / 5%; 85% graduating at book costs, 88% book, 88%
     realistic. Then the kill switch at 30 / 40 / 50% / off and the daily limit at 10 / 15% at 1-2% bets
 
-RESULTS_PLACEHOLDER
+Results (Oct 7; 297 graduates with 10 at 3x+ and none at 10x+, and 20 live buys: thin. No parameter picked here holds
+out of sample, and nothing below is a proven edge):
+  1 Pop visibility, our rule's coins, at >= 1.05 / 1.1 / 1.2 / 1.3x graduation (Wilson intervals +-20-30 points):
+      3x+ (10)  g+15 80 / 70 / 40 / 30%   g+30 90 / 80 / 70 / 60%   g+60 90 / 90 / 80 / 80%
+      2x+ (30)  g+15 77 / 63 / 43 / 20%   g+30 87 / 80 / 53 / 43%   g+60 83 / 77 / 70 / 57%
+    every coin: 46 / 34 / 19 / 11% at g+15, 48 / 38 / 23 / 14% at g+30 (a 1.1x hybrid sells ~2 coins in 3). Wider
+    check, 689 climbed BOOST graduates by their own 300 s price: 3x+ (23) 57 / 48 / 35 / 26% at g+15 but 83 / 78 / 70
+    / 52% at g+30; all three 5x+ were at 1.3x by g+30. Pops show by g+30; g+15 misses a third to a half of them.
+  2 Graduates before costs, pooled, mean / median / sd / downside dev. / losers / 2x+:
+      P0 300 s            +17.1 / +5.7 / 82 / 34 / 44% / 10%     P1 30 s             +15.4 / +10.4 / 31 / 13 / 28% / 1%
+      P2 50% at 30 s      +16.2 / +9.4 / 50 / 19 / 37% / 5%      P3 g+15 under 1.1x  +18.4 / +6.7 / 65 / 19 / 32% / 6%
+      P3 g+30 under 1.1x  +18.3 / +5.0 / 69 / 20 / 37% / 8%      steady coins (120), P0: +23.6 / +8.3 / 88 / 31 / 39% / 12%
+    One trade with the never-graduates (85% graduate, -71%, book costs, at 5%): P0 -2.5%, P1 -3.9%, P2 -3.0 to -3.7%,
+    P3 -0.1 to -4.0% (1.1x: -1.4 / -1.5%). Its sd: P0 78%, P1 41%, hybrids 65-68%: the never-graduates keep half the
+    spread whatever the exit. On every coin no exit grows the bankroll at any bet (Kelly 0); steady P0 +2.7%, Kelly
+    4.9%. At 90% graduating P0 +1.7% (Kelly 3.8%), P1 +0.2% (0), the 1.1x hybrids +2.7-2.8% (7.7-8.9%); at 80% all
+    lose 6-8%; -88% never-graduates cost ~2 more points. The ranking flips by set (net at 5%: P0 is best on set 1, P1 and
+    the g+30 hybrid on set 4; sets 2-3 lose under every policy).
+    Walk-forward: 0 of 6 families pass (P2, P3, any of the 15; every coin and steady). 1+2 picks g+15 >= 1.0x (3+4:
+    +5.0 bp), 3+4 picks g+30 >= 1.1x (1+2: -2.8 bp). Pooled gains over P0 at 5%, 90% bootstrap: P1 -1.8 bp [-28.8,
+    +25.8] (mean -1.8 points [-8.8, +5.4]); g+15 under 1.1x +7.6 [-11.1, +25.6] (+1.3 [-3.5, +5.9]); g+30 under 1.1x
+    +6.6 [-10.8, +23.5] (+1.2 [-3.3, +5.5]). Steady minus choppy at P0 +10.8 points [-4.8, +27.4] (per set +13.0 /
+    -4.2 / +24.1 / +36.8; it holds on set 4's 32 fully covered coins), but the 1.5% cut came from these same sets.
+  3 Jackpots. Share of a 14x coin kept: P0 100%, P1 12%, P2 50% 56%, g+15 under 1.1x 73%, g+30 under 1.1x 82%. Net a
+    trade at 5% / Kelly bet at 0 / 0.1 / 0.36 / 0.7 per 100 trades, book costs, every coin:
+      85%  P0 -2.5 / -1.3 / +1.9 / +6.0%, Kelly 0 / 0 / 2.4 / 5.3%    g+30 under 1.1x -1.5 / -0.6 / +2.0 / +5.2%, 0 / 0 /
+           3.3 / 6.3%    P1 -3.9 / -3.8 / -3.7 / -3.6%, Kelly 0 at every rate
+      88%  P0 +0.0 / +1.2 / +4.4 / +8.5%, Kelly 0 / 0 / 5.4 / 8.2%    g+30 under 1.1x +1.0 / +2.0 / +4.5 / +7.8%, 3.6 /
+           5.0 / 7.8 / 10.7%    P1 -1.4% at every rate
+    With few jackpots a lower-spread hybrid edges P0; from ~0.36 per 100, P0 and the 1.1x hybrids are equal in mean and
+    the hybrid grows a little faster at 2-5% (less spread); P1 never grows. The Kelly bet is poorly pinned: P0 at 88%
+    and 0.36 per 100, 5th-95th percentile 0-14% (median 5.2%); g+30 under 1.1x 0-18% (8.5%). At ~2,600 trades a month
+    0.1 per 100 is ~2.6 jackpots (7% chance of none), 0.36 ~9. October had 0 in ~349 trades (28% likely at 0.36, 9% at
+    0.7); pooled with the earlier 3 in ~820, ~0.26 per 100.
+  4 30 days, kill switch 30% and daily limit 10% obeyed; median SOL (kill-switch trips) at 0 / 0.1 / 0.36 / 0.7 per 100:
+      85% book, every coin, 1-5%: every cell loses (best medians 0.66 / 0.67 / 0.75 / 0.94); the kill switch trips in
+           77-100% of months for every policy and bet, by day 3-14
+      88% book, every coin, 1%: P0 0.61 / 0.63 / 0.82 / 1.48 (99 / 98 / 85 / 57%); g+30 under 1.1x 0.62 / 0.65 / 0.95 /
+           1.66 (95 / 89 / 63 / 33%); g+15 under 1.1x 0.61 / 0.64 / 0.93 / 1.57; P1 0.56-0.57 (100%) at every rate.
+           At 2% g+30 0.70 / 0.76 / 1.01 / 1.50 (87-99%); at 3-5% 74-100% trips in every case
+      88% realistic, every coin, 1%: g+15 under 1.1x 0.69 / 0.83 / 1.31 / 1.94 (69 / 55 / 29 / 12%); P0 0.63 / 0.69 /
+           1.06 / 1.96
+      88% book, steady coins only (55 trades a day), 1%: P0 1.14 / 1.31 / 1.73 / 2.31 (20 / 16 / 7 / 3%; losing months
+           14 / 9 / 3 / 1%): the only setup where the kill switch rarely trips. At 85%: 0.76 / 0.89 / 1.32 / 1.87
+    Why: ~2,600 trades a month at a 40-80% spread a trade make a 2% bet's month swing 40-80% of the account, so a 30%
+    fall from a peak is routine even with an edge, and P1's spread is mostly never-graduates. The kill switch is a bet
+    on the jackpot rate: at 0.1 per 100 it protects (88%, P0 2%: 10th percentile month 0.56 vs 0.25 with it off), at
+    0.36 it costs (g+15 hybrid 2%: median 1.00 at 30% / 10% vs 1.52 at 50% / 15%, 1.61 off). At 1% the 0.005 SOL floor
+    stops trading near 0.5 SOL anyway (a 40% switch trips in 0-23% of months there). The 10% daily limit fires on
+    0-3 days a month at 1% (fewest with the hybrids and steady coins), 1-4.5 at 2%.
+Sweet spot, in plain words:
+  - At the live 85% graduation share no exit, bet or jackpot rate up to 0.36 per 100 makes the typical month positive
+    on every coin. The 30 s sale is not low risk: it keeps the never-graduates' losses, gives up the jackpots and loses
+    in every case. The real risk/reward knob is the bet size against the kill switch, and the jackpot rate decides it.
+  - Paper now: keep 300 s. Measure the graduation share (>= 88% needed), the 10x+ rate per 100 trades (a month at
+    ~2,600 trades tells 0.1 from 0.36), each 2x+ / 3x+ / 10x+ coin's price at g+15 / g+30 against graduation (does a
+    g+30 hybrid keep them?), the steady / choppy line with its graduation shares, and a shadow "sell at g+30 unless
+    >= 1.1x graduation".
+  - First real-money month, only if paper shows >= 88% graduating: 300 s, or the g+30 hybrid if paper shows its pops
+    at 1.1x by g+30; 1% a trade (risk_per_trade_pct 0.3 at the 30% sizing stop, min_position_sol 0.005); kill switch
+    30% and daily limit 10% as in the profile. It bets on >= ~0.36 jackpots per 100 (median month 0.82-0.95 SOL at book
+    costs, 1.06-1.33 realistic); at 0.1 per 100 it loses (0.63-0.83). 2% or a 40% kill switch only once paper shows
+    >= 0.36 per 100; steady-only entry at 1% if paper confirms steady coins graduate as often and beat choppy ones.
 
   python research/risk_reward_study.py            # ~8 min (Monte Carlo 1000 runs a cell); --no-mc for parts 1-3 (~1 min)
 """
@@ -87,7 +150,6 @@ NG_HIST = (bs.NG_LO, bs.NG_HI)                     # Jul-Sep never-graduates: gr
 JP_RATES = (0.0, 0.1, 0.36, 0.7)                   # 10x+ coins per 100 trades
 JP_MULTS = (11.0, 14.0, 17.0)
 WF_SIZE = 0.05        # walk-forward score: expected log-growth per trade at a 5% bet (85%, -71%, book costs)
-TRADES_MONTH = 90 * 30
 
 
 # ---------------------------------------------------------------------------------------------- data
@@ -294,7 +356,7 @@ def pop_visibility(c: dict) -> None:
                 lo, hi = wilson(k, int(m.sum()))
                 cells.append(f"{k:2d}/{m.sum():2d} {k / m.sum():4.0%} [{lo:3.0%}-{hi:3.0%}]")
             print(f"     {x:5.2f} | " + " | ".join(f"{s:^22}" for s in cells))
-    print(f"   every coin (what a hybrid holds): " + "; ".join(
+    print("   every coin (what a hybrid holds): " + "; ".join(
         f"g+{t}: " + " / ".join(f"{np.mean(R[:, t] * lv >= x):.0%}" for x in (1.0, 1.05, 1.1, 1.2, 1.3))
         for t in (15, 30, 60)) + "  (at 1.0 / 1.05 / 1.1 / 1.2 / 1.3x)")
     # a wider check: every climbed BOOST graduate of the four sets whose last curve close is 0.85-1.05x the nominal

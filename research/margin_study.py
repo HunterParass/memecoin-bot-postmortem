@@ -27,6 +27,8 @@ sys.path.insert(0, str(ROOT))
 from memebot.constants import PUMP_AMM_PROGRAM, PUMP_PROGRAM  # noqa: E402
 from memebot.strategy.boost import GRAD_PRICE_SOL  # noqa: E402
 
+PUMP_GRAD_MCAP = GRAD_PRICE_SOL * 1e9      # ~411 SOL
+
 TAPES = (ROOT / "data/wallets", ROOT / "data/agent")
 # pump.fun's curve (constant product of 30 virtual SOL x 1.073B virtual tokens) completes at 115.005 virtual SOL
 CURVE_K = 30.0 * 1_073_000_191.0
@@ -394,6 +396,20 @@ def section_policy(coins: list[dict]) -> None:
                          ("schedule", "timed from its rhythm"), ("before1", "1 s before an agent buy (worst)")):
             print(f"      {label:>40}: {ci(o[k]['rel'])} of the sale, {ci(o[k]['pts'])} pts of the stake "
                   f"(0.6x+ coins only: {ci(o[k]['ok'])} pts)")
+    # robustness: the 2 s-poll rule (lands 1.5 s after deciding) on each half of the coins, by graduation time
+    order = sorted(coins, key=lambda c: c["g"])
+    for name, half in (("first half by time", order[:len(order) // 2]), ("second half", order[len(order) // 2:])):
+        v = []
+        for c in half:
+            vv = []
+            for j in range(60):
+                T = 285.0 + 0.5 * j
+                u2 = rnd.uniform(0, 2)
+                a = first_agent_after(c, T - 6.0, 14.0)
+                if a is not None:
+                    vv.append(gain(c, a + rnd.uniform(0, 2) + 1.5, T + u2 + 1.5)[1])
+            v.append(vv)
+        print(f"   2 s polls, lands 1.5 s after deciding, {name} ({len(half)} coins): {ci(boot(v))} pts of the stake")
     sched_err.sort()
     print(f"   the rhythm (mean gap of the agent's earlier buys) misses its real next buy by median "
           f"{sched_err[len(sched_err) // 2]:.2f} s, 90th pct {sched_err[int(0.9 * len(sched_err))]:.2f} s")
@@ -432,7 +448,7 @@ def section_phase(coins: list[dict]) -> None:
 
 
 def section_drift(coins: list[dict]) -> None:
-    print("\n== 1d. THE DRIFT AROUND 300 s (cost of a later sale): mean price change from t to t + d, t every 0.25 s "
+    print("\n== 1e. THE DRIFT AROUND 300 s (cost of a later sale): mean price change from t to t + d, t every 0.25 s "
           "in 290-310 s, one value a coin")
     for d in (0.27, 0.54, 1.0, 2.0, 3.0, 6.0):
         vals = []
@@ -455,45 +471,49 @@ def section_drift(coins: list[dict]) -> None:
 # ---------------------------------------------------------------------------------------------- 2. fee tiers
 
 def section_tiers(coins: list[dict]) -> None:
-    tok = our_tokens()
-    print("\n== 2a. PUMPSWAP FEE TIER OF OUR SALE (pump.fun/docs/fees: under 420 SOL of market cap 1.25% = 0.30 creator +"
-          " 0.93 protocol + 0.02 LP; 420-1,470 SOL 1.20% = 0.95 + 0.05 + 0.20; market cap = price x mint supply, after"
-          " the BOOST burns)")
-    # the tape says which tier each sale paid: its SOL against the rebuilt pool's output
-    hits = defaultdict(int)
+    print("\n== 2a. PUMPSWAP FEE TIER OF OUR SALE (pump.fun/docs/fees, read Oct 7: under 420 SOL of market cap 1.25% = 0.30"
+          " creator + 0.93 protocol + 0.02 LP; 420-1,470 SOL 1.20% = 0.95 + 0.05 + 0.20; market cap = price x mint supply,"
+          " FEE_PROGRAM_README.md)")
+    # the tape says which tier each sale paid: its SOL against the rebuilt pool's output (nearest of 1.20 / 1.25%; the
+    # rebuilt state drifts up to ~0.04% above 420 SOL, where the LP keeps 0.2%)
+    hits: dict[tuple[str, str], int] = defaultdict(int)
+    paid: dict[str, list[float]] = defaultdict(list)
     for c in coins:
         for i in range(1, len(c["t"])):
-            if c["is_buy"][i] or c["sol"][i] < 0.01:
+            tp = tier_paid(c, i)
+            if tp is None:
                 continue
-            k, y = c["k"][i - 1], c["y"][i - 1]
-            x = k / y
-            dy = c["y"][i] - y
-            gross = x * dy / (y + dy)
-            fee = 1 - c["sol"][i] / gross
-            m_burn = x / y * c["supply"][i - 1]
-            m_1b = x / y * SUPPLY0
+            m_burn, fee = tp
+            m_1b = m_burn / c["supply"][i - 1] * SUPPLY0
             if 380 <= m_1b <= 470:
-                side = ("<420" if m_burn < 420 else ">=420") + " burned supply / " + ("<420" if m_1b < 420 else ">=420") \
-                    + " 1B"
-                hits[(side, "1.25%" if abs(fee - 0.0125) < 0.0003 else "1.20%" if abs(fee - 0.012) < 0.0003 else "other")] += 1
-    print("   sales of 0.01+ SOL at 380-470 SOL market cap (1B supply), by the fee they paid (from the tape):")
+                side = ("<420" if m_burn < 420 else ">=420") + " with burns / " + ("<420" if m_1b < 420 else ">=420") \
+                    + " on 1B"
+                hits[(side, "1.25%" if abs(fee - 0.0125) < abs(fee - 0.012) else "1.20%")] += 1
+            if 300 <= m_burn <= 600:
+                paid["<420" if m_burn < 420 else ">=420"].append(fee)
+    print("   sales of 0.01+ SOL at 380-470 SOL of market cap on a 1B supply, by the tier they paid (from the tape):")
     for side in sorted({s for s, _ in hits}):
-        row = {f: hits[(side, f)] for f in ("1.25%", "1.20%", "other")}
-        print(f"      market cap {side:>34}: {row}")
+        print(f"      market cap {side:>30}: " + ", ".join(f"{f} {hits[(side, f)]}" for f in ("1.25%", "1.20%")))
+    for side, v in sorted(paid.items()):
+        v.sort()
+        print(f"   sales at 300-600 SOL, market cap {side:>5} (with burns): fee paid median {v[len(v) // 2]:.3%}, "
+              f"10-90% {v[len(v) // 10]:.3%}-{v[9 * len(v) // 10]:.3%} ({len(v)} sales)")
     m300 = [mcap_at(c, SALE_T) for c in coins]
     lo = sum(1 for m in m300 if m < 420)
     print(f"   our sale at 300 s: market cap median {st.median(m300):.0f} SOL (10-90%: {sorted(m300)[len(m300) // 10]:.0f}-"
           f"{sorted(m300)[9 * len(m300) // 10]:.0f}); {lo} of {len(m300)} coins in the 1.25% tier, "
           f"{len(m300) - lo} in the 1.20% tier; burned by then: median "
-          f"{st.median(1 - c['supply'][max(idx_at(c, SALE_T), 0)] / SUPPLY0 for c in coins):.1%} of supply")
+          f"{st.median(1 - c['supply'][max(idx_at(c, SALE_T), 0)] / SUPPLY0 for c in coins):.1%} of supply, so the "
+          f"cut-off is ~{420 / (1 - st.median(1 - c['supply'][max(idx_at(c, SALE_T), 0)] / SUPPLY0 for c in coins)) / PUMP_GRAD_MCAP:.2f}x"
+          f" the graduation price")
     # the best moment in 280-320 s for the fee alone
-    gain = []
+    best = []
     for c in coins:
         f300 = tier(mcap_at(c, SALE_T))[1]
         fbest = min(tier(mcap_at(c, SALE_T + d))[1] for d in range(-20, 21))
-        gain.append(f300 - fbest)
-    print(f"   picking the cheapest tier anywhere in 280-320 s would save {st.mean(gain):.3%} a trade on average "
-          f"(only coins near 420 SOL can move tier, and only by 0.05 points)")
+        best.append(f300 - fbest)
+    print(f"   choosing the cheapest tier anywhere in 280-320 s would save {st.mean(best):.3%} of the sale on average "
+          f"(only coins near 420 SOL can change tier, and by 0.05 points)")
 
 
 # ---------------------------------------------------------------------------------------------- RPC (sections 2b, 3)
@@ -720,51 +740,6 @@ def tier_paid(c: dict, i: int) -> tuple[float, float] | None:
     return x / y * c["supply"][i - 1], 1 - c["sol"][i] / (x * dy / (y + dy))
 
 
-def section_rpc_tier_probe(coins: list[dict], rpc: Rpc, n: int = 5) -> None:
-    """Sales above 450 SOL of market cap: most pay the 1.20% tier, some still 1.25% (section 2a). Read a pair on each
-    of `n` coins (same coin, close in time) to see what differs."""
-    print(f"\n== 2c. WHY SOME SALES ABOVE 420 SOL STILL PAY 1.25%: pairs of sales on {n} coins (one of each, close in time)")
-    done = 0
-    for c in coins:
-        if done >= n:
-            break
-        d = json.loads(((ROOT / "data" / c["src"]) / f"{c['mint']}.json").read_text())
-        by_key = {(t["slot"], round(t["sol"], 9)): t for t in d["trades"] if not t["is_buy"]}
-        hi, lo = [], []
-        for i in range(1, len(c["t"])):
-            tp = tier_paid(c, i)
-            if tp is None or tp[0] < 450:
-                continue
-            (lo if abs(tp[1] - 0.0125) < 0.0003 else hi if abs(tp[1] - 0.012) < 0.0003 else []).append(i)
-        if not hi or not lo:
-            continue
-        i1 = lo[len(lo) // 2]
-        i2 = min(hi, key=lambda j: abs(c["t"][j] - c["t"][i1]))
-        for i in (i1, i2):
-            t = by_key.get((c["slot"][i], round(c["sol"][i], 9)))
-            if t is None:
-                continue
-            try:
-                tx = get_tx(rpc, t["tx"])
-            except RuntimeError as exc:
-                print(f"   {c['symbol'][:10]}: {exc}")
-                continue
-            if not tx:
-                continue
-            ev = next((e for e in (decode_amm_event(p) for p in event_payloads(tx)) if e and e["side"] == "sell"), None)
-            keys = [k["pubkey"] if isinstance(k, dict) else k for k in tx["transaction"]["message"]["accountKeys"]]
-            keys += (tx["meta"].get("loadedAddresses") or {}).get("writable", []) + \
-                (tx["meta"].get("loadedAddresses") or {}).get("readonly", [])
-            progs = sorted({keys[ix["programIdIndex"]][:6] for ix in tx["transaction"]["message"]["instructions"]})
-            mc, fee = tier_paid(c, i)
-            print(f"   {c['symbol'][:10]:>10} {c['t'][i]:6.1f} s mcap {mc:5.0f} paid {fee:.4%}: " + (
-                f"event lp/protocol/creator/cashback/buyback bps {ev['lp_bps']}/{ev['protocol_bps']}/{ev['creator_bps']}/"
-                f"{ev['cashback_bps']}/{ev['buyback_bps']}, event mcap "
-                f"{(ev['pool_quote'] + ev['virtual_quote']) * (ev['base_supply'] or SUPPLY0) / ev['pool_base']:.0f}"
-                if ev else "no SellEvent decoded") + f"; top-level programs {progs}")
-        done += 1
-
-
 def section_rpc_landing(rows: list[dict], rpc: Rpc, our_cu_limit: int, our_fee_sol: float) -> None:
     our_price = our_fee_sol * 1e15 / our_cu_limit
     print(f"\n== 3. LANDING THE SALE: our sale sets {our_cu_limit:,} CU at {our_price:,.0f} micro-lamports/CU "
@@ -842,7 +817,6 @@ def main() -> None:
         exe = ExecutionConfig()
         rpc = Rpc()
         rows = section_rpc_fees(coins, rpc, args.rpc_coins)
-        section_rpc_tier_probe(coins, rpc)
         section_rpc_landing(rows, rpc, exe.build_compute_units, exe.priority_fee_sol)
         print(f"\n   ({rpc.calls} public RPC calls)")
 
