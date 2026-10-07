@@ -240,6 +240,23 @@ steady +40.6% vs choppy -22.5% (one-sided p ~0.03), but steady held 2 of the 3 n
 steady half is about break-even at 85% graduating; skipping choppy coins moves the strategy from losing to about
 break-even, no more. The report now splits our own buys steady/choppy with graduation shares (#262).
 
+## 13. Margins (Oct 7, research/margin_study.py)
+
+Pools rebuilt trade by trade on 55 complete tapes (every trade's SOL within 0.006% of the rebuilt pool after fees;
+30 on-chain sales near 300 s within 0.015%):
+- **The agent's buys move the price:** +1.87% [1.61, 2.15] each (0.60 SOL, every ~11.8 s), fading in ~3 s (~3 pool
+  trades a second). A sale timed to the first agent buy after 294 s (seen as a drop in the mint's supply, since
+  the agent's tokens are burned, in the bot's existing 2 s pool reads) gains about +0.4 to +0.8 points a trade
+  against today's fixed 300 s, depending on reaction time; positive in both time halves (#263, not built).
+- **Fee tiers:** at 300 s the median market cap is 391 SOL (the agent's burns lower the supply); 33 of 55 coins pay
+  1.25%, 22 pay 1.20%; timing to the cheaper tier saves ~0.003%. The creator fee is fixed for SOL coins (pump.fun
+  docs, Sep 12; 0 of 55 curves carry a creator-set fee).
+- **Landing:** 0.0001 SOL over our ~300k compute-unit limit is ~333k micro-lamports a unit, above 94-100% of recent
+  slots' landing price on PumpSwap; halving it would save ~0.2 points a round trip.
+- **The wipe-outs:** 8-12% of the rule's graduates are under 0.3x the graduation price at 300 s on the four sets
+  (#264), mostly coins that dumped at or right after graduation. With ~15% never graduating, about a quarter of
+  buys are near-total losses.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

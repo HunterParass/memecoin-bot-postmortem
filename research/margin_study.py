@@ -1,9 +1,74 @@
 """Margin on the BOOST sale: timing it around the agent's buys, PumpSwap's fee tiers, and landing it (Oct 7)
 
-DRAFT: results are filled in below once the run is final.
+METHOD
+- 55 complete trade tapes (data/wallets: 50 of the rule's Oct 5-6 coins, every trade -120..+450 s; data/agent: the 5
+  complete ones of Oct 4-5, 0..+420 s). No downloads.
+- The pool is rebuilt trade by trade from the tokens alone: constant product on the effective reserves (real + virtual
+  SOL), starting after the buy that completes the curve at 84.990 SOL x 206.9M tokens (what the first pool trade of 50
+  tapes implies exactly), k growing by the tier's LP fee. pump.fun's SOL per trade is only used as a check: every
+  trade matches the rebuilt pool after its fee (median error 0.006%); the 1-s candles of data/cliff_oct6 agree; 30
+  on-chain SellEvents near 300 s (--rpc) agree with the rebuilt reserves to 0.015% (median, max 0.037%) and with the
+  rebuilt mint supply exactly.
+- The agent: 8+ buys after graduation, no sells, the most SOL. 26-30 buys a coin, 17.585 SOL, 0.60 SOL each (5-95%
+  0.38-0.86), every 11.8 s (5-95% 11.0-12.6), first at 1-19 s, last at 328-358 s. Its tokens are burned: the mint
+  supply falls at each of its buys (the fee tier and the events' base_supply both follow the burned supply).
+- Times from the slot (block time fitted on slot, 0.268 s a slot). Our sale: the tokens of a 0.053 SOL buy at 0.91x of
+  the graduation price, sold into the rebuilt pool (impact + that moment's fee tier). Gains in % of the sale and in
+  points of the stake; 95% CIs resample coins. Graduates only.
 
-  python research/margin_study.py                 # the tapes only (no network)
-  python research/margin_study.py --rpc           # + a few public-RPC reads (fee events, priority fees)
+RESULTS
+1. Timing the sale around the agent's buys: a real ~2% sawtooth, worth ~+0.5 pts a trade after our latency.
+   - Each agent buy lifts the price +1.87% [1.61, 2.15]. Few trades follow (2.9 pool trades a second at 290-310 s), so
+     the lift holds ~3 s, then sellers take it back. Price by time since the agent's last buy, against the mean of its
+     12 s cycle: 0-1 s +1.28% [0.56, 2.20], 1-2 s +1.13%, 2-3 s +0.81%, 4-5 s +0.08%, 8-9 s -0.87% [-1.23, -0.48].
+   - 300 s falls at a random phase of that cycle (2.2 to 9.5 s after the agent's last buy, 10-90%), so no fixed sale
+     time can aim at the lift.
+   - One sale a coin: 1.5 s after the agent buy nearest 300 s against 1.5 s before it: +1.04% of the sale [-0.17,
+     +2.14], +1.32 pts of the stake [+0.29, +2.38]; against exactly 300.0 s: -0.92% [-2.60, +0.76] (one sale a coin has
+     a ~6% spread; 300 s was itself a median 4.8 s after a buy). Too noisy alone, hence the sweep:
+   - Policies, the sale time T swept over 285-315 s, against today's rule (decide at T + the 0-2 s price poll, land `lat`
+     s later): sell on the first agent buy (a fall in the mint supply) seen from T - 6 s by today's 2 s pool polls:
+     lat 1 s +0.58 pts [+0.31, +0.86], lat 2 s +0.51 [+0.06, +0.92], lat 3 s +0.51 [-0.09, +1.03]; by 1 s polls lat 1 s
+     +0.84 [+0.39, +1.34]; timing it from the agent's rhythm (misses its real buy by a median 0.47 s) +0.80 at lat 1 s.
+     Both halves of the coins by time: +0.52 and +0.38 pts (lat 1.5 s). Coins still at 0.6x+ at 300 s gain more
+     (+0.8 pts at lat 1 s); crashed coins little, in SOL. The agent-timed sale lands 0.7 s earlier on average.
+   - Drift at 290-310 s: -0.09%/s [-0.30, +0.12] (-0.03% a slot), against 1.65% of noise a second.
+   - Feasibility: fast_exits_once already reads every held pool every 2 s (PoolPriceWatcher.prices, one
+     getMultipleAccounts); adding the coin's mint to that call shows its supply, and a drop between polls is an agent
+     buy. Sell on the first drop from boost_sell_after_s - 6 s, with a deadline (~306 s). No new RPC calls, no websocket
+     (the only stream client is PumpPortal's, whose token-trade feed is metered). The live sell path (two balance reads,
+     Jupiter /build, simulate, send) puts ~1.5-2.5 s between decision and landing; reading the balances beforehand helps.
+2. Fee tiers: nothing to gain.
+   - Our sale at 300 s: market cap median 391 SOL (10-90% 42-673): 33 of 55 coins pay 1.25% (0.30 creator + 0.93
+     protocol + 0.02 LP), 22 pay 1.20% (0.95 + 0.05 + 0.20). Market cap = effective price x the mint supply after the
+     agent's burns (3.8% by 300 s): the cut-off is ~1.06x the graduation price. In the tapes, 743 sales above 420 SOL on
+     a 1B supply but under it after burns all paid 1.25%; on-chain events show only (125 bps, creator 30) and (120 bps,
+     creator 95), with buyback_fee_bps 5000.
+   - Picking the moment in 280-320 s with the cheaper tier: 0.003% a trade. No route avoids it (Jupiter routes to the
+     canonical pool; non-canonical pools charge 0.30% but don't hold these coins).
+   - The creator part is not variable per coin for SOL-paired coins: pump-public-docs (Sep 12) says the curve's and
+     pool's creator_fee_bps is for custom-pair coins only, "on SOL- and USDC-paired coins the value is ignored". 0 of
+     our 55 coins' curves carry a non-zero value; all 30 on-chain sales paid exactly the schedule. decode_curve's byte
+     115 matches the current IDL (pump.json, Sep 12), so the reader is right, but max_creator_fee_bps guards against a
+     fee SOL coins can't charge: a SOL coin it skips is a wrongly skipped trade (worth checking the bot's
+     "BOOST: creator fee" skips).
+3. Landing: 0.0001 SOL is plenty.
+   - 0.0001 SOL over the 300,000 CU limit = 333,333 micro-lamports/CU. PumpSwap sales near 300 s used 96k CU (median;
+     10-90% 86k-227k). The per-slot minimum price that landed over the last 150 slots (getRecentPrioritizationFees, two
+     snapshots Oct 7): PumpSwap program median 0, 90th pct 4.6k-46k; live pools 0-8k. Ours beats 94-100% of slots and
+     57% of what other sellers paid at 300 s on our coins (their median 173k, median fee 0.0001 SOL): it lands in the
+     next slot or two.
+   - A slower landing costs ~0.03% a slot at a fixed-time sale (the drift, not significant). Halving the fee to
+     0.00005 SOL saves 0.09% of the stake a transaction (0.19 pts a round trip), break-even at ~3-4 slots of delay;
+     at the per-slot minima above it would not delay. For an agent-timed sale speed matters more (the lift fades
+     ~0.3-0.4%/s after 2 s).
+
+VERDICT: build the agent-timed sale (~+0.5 pts a trade, CI ~0 to +0.9; ~1 day). Optional: priority fee 0.00005 SOL on
+BOOST buys and sales (+0.19 pts a round trip, config only; watch landing on live fills). Fee tiers: nothing.
+
+  python research/margin_study.py                         # the tapes only (no network, ~15 s)
+  python research/margin_study.py --rpc --rpc-coins 30    # + ~60 public-RPC reads (fee events, priority fees)
+  python research/margin_study.py --per-coin              # section 1c coin by coin
 """
 
 from __future__ import annotations
@@ -11,7 +76,6 @@ from __future__ import annotations
 import argparse
 import base64
 import bisect
-import glob
 import json
 import math
 import random
@@ -24,7 +88,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from memebot.constants import PUMP_AMM_PROGRAM, PUMP_PROGRAM  # noqa: E402
+from memebot.constants import PUMP_AMM_PROGRAM  # noqa: E402
 from memebot.strategy.boost import GRAD_PRICE_SOL  # noqa: E402
 
 PUMP_GRAD_MCAP = GRAD_PRICE_SOL * 1e9      # ~411 SOL
@@ -566,7 +630,6 @@ B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 EVENT_IX_TAG = bytes.fromhex("e445a52e51cb9a1d")      # anchor emit_cpi! prefix
 SELL_EVENT = bytes([62, 47, 55, 10, 165, 3, 220, 42])
 BUY_EVENT = bytes([103, 244, 82, 31, 44, 245, 119, 119])
-TRADE_EVENT = bytes([189, 219, 127, 211, 78, 230, 97, 238])
 COMPUTE_BUDGET = "ComputeBudget111111111111111111111111111111"
 
 
@@ -617,14 +680,6 @@ def decode_amm_event(raw: bytes) -> dict | None:
     ev["virtual_quote"] = int.from_bytes(raw[off:off + 16], "little", signed=True) / 1e9
     ev["base_supply"] = u(off + 17) / 1e6 if len(raw) >= off + 25 else None
     return ev
-
-
-def decode_trade_event(raw: bytes) -> dict | None:
-    """pump (bonding curve) TradeEvent: the fee rates it charged."""
-    if raw[:8] != TRADE_EVENT or len(raw) < 225:
-        return None
-    u = lambda off: struct.unpack_from("<Q", raw, off)[0]  # noqa: E731
-    return {"sol": u(40) / 1e9, "fee_bps": u(161), "creator_fee_bps": u(209)}
 
 
 def compute_budget(tx: dict) -> tuple[int | None, int | None]:

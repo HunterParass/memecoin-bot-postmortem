@@ -2536,6 +2536,28 @@ and graduation price curves (`memebot migration-curve`).
     with each side's average and graduation share (never-graduates included). Act only if that line agrees.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ THE PAPER DATA
 
+
+263. Time the BOOST sale to land just after one of the buyback agent's buys   [MEASURED: BUILD LATER, YOUR CALL]
+    research/margin_study.py rebuilt each pool trade by trade on 55 complete tapes (checked against on-chain
+    sales to 0.015%): each agent buy (0.60 SOL, every ~11.8 s) lifts the price +1.87% [1.61, 2.15], and with
+    only ~3 pool trades a second the lift lasts ~3 s. Our 300 s sale lands at a random point in that cycle.
+    "From 294 s, sell when the next agent buy shows" (the mint's supply drops at each buy: the agent's tokens
+    are burned, so it can be read in the bot's existing 2 s pool reads, no new calls) gains about +0.4 to
+    +0.8 points a trade depending on reaction time, positive in both halves of the coins. ~10% of the round
+    trip's cost; about a day to build with a 306 s deadline. Not built: it changes how the bot sells.
+    Also measured: PumpSwap's fee tier doesn't move (391 SOL median market cap at 300 s, 1.20-1.25%); the
+    creator fee is fixed for SOL coins (0 of 55 curves carry one); 0.0001 SOL priority beats 94-100% of slots
+    (0.00005 would save ~0.2 points, check landing on live fills first).
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD BEFORE REAL MONEY
+
+264. One graduate in ten is already wiped out at the 300 s sale   [MEASURED]
+    On the corrected rule's four October sets, 8-12% of graduates are under 0.3x the graduation price at 300 s
+    (16 of 141, 8 of 71, 4 of 32, 4 of 53): most crash at or right after graduation, so "the cliff before
+    300 s on 1-4%" (which counts only coins that held 0.6x first) understates it. With ~15% never graduating,
+    about a quarter of buys end as near-total losses: that, not the slow sliders, is the risk mass. Neither the
+    group markers (#256) nor the entry features (#262) predicted the at-graduation dumps.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KNOW IT
+
 ================================================================================
  MY TOP LIST (updated Oct 6)
    Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the
