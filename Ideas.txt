@@ -2542,14 +2542,18 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ THE PAPER DATA
 
 
-263. Time the BOOST sale to land just after one of the buyback agent's buys   [MEASURED: BUILD LATER, YOUR CALL]
+263. Time the BOOST sale to land just after one of the buyback agent's buys   [BUILT, OFF: YOUR CALL]
     research/margin_study.py rebuilt each pool trade by trade on 55 complete tapes (checked against on-chain
     sales to 0.015%): each agent buy (0.60 SOL, every ~11.8 s) lifts the price +1.87% [1.61, 2.15], and with
     only ~3 pool trades a second the lift lasts ~3 s. Our 300 s sale lands at a random point in that cycle.
     "From 294 s, sell when the next agent buy shows" (the mint's supply drops at each buy: the agent's tokens
     are burned, so it can be read in the bot's existing 2 s pool reads, no new calls) gains about +0.4 to
     +0.8 points a trade depending on reaction time, positive in both halves of the coins. ~10% of the round
-    trip's cost; about a day to build with a 306 s deadline. Not built: it changes how the bot sells.
+    trip's cost. BUILT Oct 7, off by default (it changes how the bot sells): the pool reads now carry the
+    mint's supply; `exits.boost.boost_sell_on_agent_buy: true` sells from 294 s on the agent's next buy,
+    at the latest 306 s. To try it in paper: `memebot set exits.boost.boost_sell_on_agent_buy=true` and
+    `memebot restart`; the shadow book still records every coin's 300 s result, so paper vs shadow shows
+    the gain.
     Also measured: PumpSwap's fee tier doesn't move (391 SOL median market cap at 300 s, 1.20-1.25%); the
     creator fee is fixed for SOL coins (0 of 55 curves carry one); 0.0001 SOL priority beats 94-100% of slots
     (0.00005 would save ~0.2 points, check landing on live fills first).

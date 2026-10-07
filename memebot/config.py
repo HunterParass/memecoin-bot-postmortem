@@ -461,6 +461,12 @@ class ExitConfig(BaseModel):
     # ...this many seconds after graduation (the window closes 30 s before BOOST ends at 300 s). Selling
     # later in the window did better in the Aug-Sep 2026 data (research/DEEP_RESEARCH.md, #11).
     boost_sell_after_s: float = 20.0
+    # Ideas #263: from boost_agent_from_s after graduation, sell when pump.fun's buyback agent is next seen buying (its
+    # buys lift the price ~1.9% for ~3 s, every ~12 s; research/margin_study.py: ~+0.4-0.8 points a trade), at
+    # the latest at boost_agent_deadline_s. Off: the sale stays at boost_sell_after_s.
+    boost_sell_on_agent_buy: bool = False
+    boost_agent_from_s: float = 294.0
+    boost_agent_deadline_s: float = 306.0
     # Sell whatever is left this many seconds after graduation (a failed BOOST sell gets a second
     # try once the window closes). 0 = off.
     exit_after_graduation_s: float = 0.0

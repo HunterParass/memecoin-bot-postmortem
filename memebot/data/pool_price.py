@@ -63,6 +63,8 @@ class PoolPrice:
     quote_sol: float     # SOL side of the pool, virtual SOL included (what the price is made of)
     base_tokens: float
     virtual_quote_sol: float = 0.0   # the part of quote_sol that is virtual (pump.fun's BOOST)
+    supply_raw: int | None = None    # the mint's supply: pump.fun's buyback agent burns what it buys, so it falls
+                                     # at each of its buys (Ideas #263)
 
 
 VIRTUAL_QUOTE_OFFSET = 245   # PumpSwap Pool: 8 discriminator, bump, index, 6 pubkeys, lp_supply, coin_creator, 2 flags
@@ -124,6 +126,16 @@ def decode_curve(data_b64: str) -> CurvePrice | None:
     if v_tok <= 0 or quote not in SOL_QUOTE_BYTES or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
         return None
     return CurvePrice(v_sol / v_tok, v_sol, False, fee)
+
+
+def _mint_supply(acc: dict | None) -> int | None:
+    """The raw supply of a jsonParsed mint account (SPL Token or Token-2022), or None."""
+    data = (acc or {}).get("data")
+    info = ((data.get("parsed") or {}).get("info") or {}) if isinstance(data, dict) else {}
+    try:
+        return int(info["supply"])
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def _token_amount(acc: dict | None) -> tuple[float | None, str | None, str | None]:
@@ -205,7 +217,7 @@ class PoolPriceWatcher:
         live = [(m, v) for m, p in items if (v := self.vaults.get(m)) is not None and v.pool == p]
         if not live:
             return {}
-        addrs = [a for _, v in live for a in (v.base_vault, v.quote_vault, v.pool)]
+        addrs = [a for m, v in live for a in (v.base_vault, v.quote_vault, v.pool, m)]
         accounts = await self.rpc.get_multiple_accounts_parsed(addrs)
         by_addr = dict(zip(addrs, accounts))
         out: dict[str, PoolPrice] = {}
@@ -217,7 +229,8 @@ class PoolPriceWatcher:
             # pump.fun prices against the SOL account plus the virtual SOL, which can be negative; it guarantees the
             # sum isn't, so a sum at or under zero is a misread and gets no price
             if base and base > 0 and quote is not None and virtual is not None and quote + virtual > 0:
-                out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual)
+                out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual,
+                                      _mint_supply(by_addr.get(mint)))
         return out
 
     async def curve_prices(self, mints: list[str]) -> dict[str, CurvePrice]:

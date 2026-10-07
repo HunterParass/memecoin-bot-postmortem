@@ -273,3 +273,69 @@ async def test_one_slow_sell_does_not_hold_up_another_and_nothing_sells_twice():
     release.set()
     await first
     assert not a.is_open
+
+
+async def test_pool_reads_carry_the_mint_supply_the_buyback_agent_burns():
+    # Ideas #263: the agent burns what it buys, so the mint's supply (read in the same call) falls at each of its buys
+    rpc = PoolRpc()
+    mint, pool = pk(), pk()
+    rpc.pools[pool] = (mint, 583_900_000.0, 24.0)
+    accounts = rpc.get_multiple_accounts_parsed
+    supply = 999_000_000_000_000
+
+    async def with_mint(addrs):
+        got = await accounts(addrs)
+        return [{"data": {"parsed": {"info": {"supply": str(supply), "decimals": 6}}}} if a == mint else g
+                for a, g in zip(addrs, got)]
+
+    rpc.get_multiple_accounts_parsed = with_mint
+    w = PoolPriceWatcher(rpc)
+    assert (await w.prices([(mint, pool)]))[mint].supply_raw == 999_000_000_000_000
+    rpc.get_multiple_accounts_parsed = accounts                      # a node without the mint: still a price
+    got = (await w.prices([(mint, pool)]))[mint]
+    assert got.supply_raw is None and got.price_sol > 0
+
+
+async def test_fast_reads_note_when_the_buyback_agent_buys():
+    eng, market, clock = make_engine()
+    p = await open_position(eng, clock)
+    p.pair_address = "PoolOfGood"
+    price = p.entry_price_usd / eng.sol_price
+    supply = {"v": 1_000_000}
+
+    class SupplyPrices(FakePoolPrices):
+        async def prices(self, items):
+            return {m: PoolPrice(price, 300.0, 1.0, supply_raw=supply["v"]) for m, _ in items}
+
+    eng.pool_prices = SupplyPrices()
+    await eng.fast_exits_once()
+    assert p.agent_buy_at is None                   # the first read only sets the baseline
+    clock.advance(2)
+    await eng.fast_exits_once()
+    assert p.agent_buy_at is None                   # unchanged supply: no buy
+    clock.advance(2)
+    supply["v"] = 990_000                           # the agent bought and burned
+    await eng.fast_exits_once()
+    assert p.agent_buy_at == clock.now()
+
+
+def test_the_boost_sale_waits_for_the_agents_buy_when_switched_on():
+    from memebot.config import ExitConfig
+    from memebot.models import Position, Stage
+    from memebot.portfolio.exits import decide_exit
+
+    g = 1000.0
+    pos = Position(mint="M", symbol="M", strategy="boost", stage=Stage.MIGRATED, entry_price_usd=1.0, entry_sol=0.05,
+                   tokens=100.0, opened_at=g - 60, migrated_at=g)
+    off = ExitConfig(sell_into_boost_pct=100.0, boost_sell_after_s=300.0, exit_after_graduation_s=360.0)
+    on = off.model_copy(update={"boost_sell_on_agent_buy": True})
+    assert decide_exit(pos, 1.0, off, g + 300) is not None              # off: the fixed 300 s sale, as today
+    assert decide_exit(pos, 1.0, on, g + 300) is None                   # on: waits for the agent's next buy
+    pos.agent_buy_at = g + 290                                          # a buy before the window doesn't count
+    assert decide_exit(pos, 1.0, on, g + 300) is None
+    pos.agent_buy_at = g + 301
+    d = decide_exit(pos, 1.0, on, g + 302)
+    assert d is not None and d.boost and "after the agent's buy" in d.reason
+    pos.agent_buy_at = None
+    d = decide_exit(pos, 1.0, on, g + 306)                              # no buy seen: the deadline sells
+    assert d is not None and d.boost

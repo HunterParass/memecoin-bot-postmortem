@@ -239,6 +239,7 @@ class Engine:
         self._boost_above: dict[str, float] = {}   # mint -> first scan at buy_frac or more (Ideas #182)
         self._boost_check_due: dict[str, float] = {}   # mint -> when to look again (buy_check_s)
         self._boost_slot_wait: dict[str, float] = {}   # mint -> when its look found every slot taken
+        self._mint_supply: dict[str, int] = {}   # mint -> its supply at the last pool read (#263)
         self._boost_refused = ""   # why the last _boost_buy's order was refused ("slots full", ...)
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self._boost_pending_restored = False
@@ -1662,6 +1663,12 @@ class Engine:
                 continue
             if p.strategy == "boost" and self.shadow is not None:
                 self._note_pool_boost(p.mint, pp.virtual_quote_sol)
+            if pp.supply_raw is not None:
+                # the buyback agent burns what it buys: a smaller supply than the last read means it just bought (#263)
+                last = self._mint_supply.get(p.mint)
+                if last is not None and pp.supply_raw < last:
+                    p.agent_buy_at = now
+                self._mint_supply[p.mint] = pp.supply_raw
             snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=pp.price_sol, price_usd=pp.price_sol * self.sol_price,
                                   liquidity_usd=2 * pp.quote_sol * self.sol_price, sol_price_usd=self.sol_price,
                                   pair_address=p.pair_address, dex_id="pumpswap",  # only PumpSwap-style pools verify
@@ -1906,6 +1913,7 @@ class Engine:
         self.tapes.pop(pos.mint, None)
         self._fast_price_at.pop(pos.mint, None)
         self._price_src.pop(pos.mint, None)
+        self._mint_supply.pop(pos.mint, None)
         if self.pool_prices is not None:
             self.pool_prices.forget(pos.mint)
 
