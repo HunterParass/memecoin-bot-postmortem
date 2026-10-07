@@ -206,7 +206,10 @@ Not changed (your call): slot counts, trade size, kill switch, the 120-minute ho
   seen at 80%+ followed to graduation or 4 hours, the bot's full rule replayed on 1-second candles at the
   nominal level): 20 buys, 17 graduated (85.0%, Wilson 95% 64.0-94.8%). Non-graduates -71% at the 120-minute
   time stop (-83% 30 minutes after the buy). The scan saw 18 of 18 rule graduates (100%). The graduates in the
-  watch made +30.6% (median +8.8%; one +394%).
+  watch made +30.6% (median +8.8%; one +394%). Oct 7: a third watch (03:51-03:19 UTC, cut short when the cloud
+  machine paused background jobs) added one buy, which never graduated (-63% at the time stop): 17 of 21 buys
+  graduated, 81.0% [Wilson 95% 60.0-92.3%]; never-graduates -69% on average; every buy +11.6% before costs
+  (median -1.2%). The small-buy skip still dropped 6 buys, all graduates.
 - **The small-buy skip (#203) looks different in October:** it dropped 6 of the 20 buys, all 6 graduates; on the
   group-pump study's coins it would drop 11 of 26 and 11 of 25 graduates, which did no worse than the rest. On
   Jul-Sep history it removed 5-13% of buys and a quarter to a third of the never-graduates. Too few coins to act on;

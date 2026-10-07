@@ -2444,7 +2444,9 @@ and graduation price curves (`memebot migration-curve`).
     Corrected, graduates, before costs, four sets Oct 4-6: +25.1% (141 coins), +9.2% (71), -0.1% (32, Oct 6
     morning), +16.8% (53, Oct 6 afternoon-evening); pooled 297: +17.1%, median +5.7%. The Oct 6 morning dip
     didn't last. Graduation share measured live (research/nongrad_study.py): 17 of 20 buys (85%, 95% CI
-    64-95%); the 3 others -71%. At 85% the rule is ~-2% a trade after book costs; break-even ~88-90% (paper
+    64-95%); the 3 others -71%. Oct 7 update: an overnight watch (cut short at 03:19 UTC when the cloud
+    machine paused its background jobs) added one buy that never graduated: 17 of 21 (81%, CI 60-92%), the
+    4 others -69%; the small-buy skip still dropped only graduates (6 of 6). At 85% the rule is ~-2% a trade after book costs; break-even ~88-90% (paper
     week 90.5%). The buyback itself is unchanged. No rule change; the home PC's paper data decides.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: READ THE HOME PC DATA
 
