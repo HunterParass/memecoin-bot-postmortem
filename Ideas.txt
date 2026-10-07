@@ -2493,8 +2493,11 @@ and graduation price curves (`memebot migration-curve`).
     BOOST unchanged since Jul 21, funded from each coin's own liquidity. Since Sep 30 a pool's virtual SOL
     can be negative: our price clamped it to 0 (fixed). The ~Oct 2 program upgrade doesn't break our
     decoder (checked live). Idea: a daily check of pump.fun's public docs repository for new commits, with
-    an email, as an early warning (pump.fun ships breaking upgrades every ~3 months).
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+    an email, as an early warning (pump.fun ships breaking upgrades every ~3 months). Oct 7: skipped for now:
+    the bot already reads PumpSwap's on-chain settings hourly and emails any change (the BOOST switch, pool
+    fees, the buyback's share; #194), which covers what matters most; the simulate-before-send check and the
+    price-source fields (#259) catch a breaking upgrade at the first trade.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: LATER
 
 259. The 24/7 load fixes   [BUILT]
     A read-only audit at ~90 trades a day found 8 problems, all fixed (385 tests): the slots-full drop
