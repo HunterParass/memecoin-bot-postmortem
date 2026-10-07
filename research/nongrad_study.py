@@ -34,7 +34,16 @@ months-old coins on other curves). So this watches forward instead, and replays 
 
 All pump.fun requests share one rate limit (default 0.4/s; Retry-After honoured): other jobs use the same address.
 
-RESULTS_PLACEHOLDER
+Result (Oct 6; two watches, 15:01-16:35 and 21:45-22:45 UTC, 154 min; 709 of 980 scans answered, the rest refused
+by pump.fun's shared rate limit): 51 coins first reached 85% of the nominal graduation price inside the watches and
+the bot's rule bought 20 of them. 17 graduated while held, 3 did not: 85.0% [Wilson 95% 64.0%, 94.8%]. With the
+small-buy skip (it dropped 6 buys, all graduates) 11 of 14: 78.6% [52.4%, 92.4%]. The 3: -92% and -90% (still on the
+curve 4 h later) and -32% (sold by the time stop; it graduated 130 min after the buy): -71% on average (-83% 30 min
+after the buy). The graduates made +30.6% a trade (median +8.8%; one +394%). The scan saw every one of the 18
+graduates the rule buys. With the October graduates' +12.6% / +17.3% (research/longwin_study.py) the bar is 87-94%
+graduating; at the measured share the rule loses ~8-15% a trade after costs (95% CI of the share: about -40% to
++5%). Below the bar, but 14-20 buys can't rule it out. 4 coins were still in their 120-min look window at the last
+fetch (44-75 min without a look at 85-97%; in the first watch all 3 such coins were never bought).
 
   python research/nongrad_study.py watch --minutes 120 --out data/nongrad
   python research/nongrad_study.py resolve --out data/nongrad          # again later for coins not yet final

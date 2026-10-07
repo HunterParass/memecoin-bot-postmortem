@@ -11,12 +11,14 @@ from the saved data by the main session before it went in. Scripts are in resear
    graduated in one giant buy were "bought" at 7%: both 18-20x "jackpots" of Oct 5-6 and Oct 6 were impossible
    trades. Replaying the bot's full rule (research/longwin_study.py) takes the October trade from +31.8% to
    +12.6-17.3% before costs (graduates only). rule_coins is fixed (it now matches the full replay).
-2. **On the corrected replay, October is about break-even and getting worse day by day:** +25.1% / +9.2% /
-   -0.1% a trade before costs on Oct 4-5 / Oct 5-6 / Oct 6 (medians +7.5 / +7.2 / -15.0%); after costs and
-   10% never-graduates about +8% / -7% / -15%. Oct 6 is 32 coins in the quiet hours, so this is a warning, not a
-   verdict. A fourth set is being downloaded. Nothing here changes the rule; the bot's own paper data decides.
-3. **The coins that never graduate decide everything.** The data has graduates only. At 5% never-graduating the
-   month is clearly positive, at 15% clearly negative; break-even is ~10-12% (our late-September paper week: 9.5%).
+2. **On the corrected replay, October is about break-even after costs.** Before costs (graduates):
+   +25.1% / +9.2% / -0.1% / +16.8% a trade on four sets from Oct 4 to Oct 6 evening (297 coins pooled: +17.1%,
+   median +5.7%). Oct 6 morning (32 coins, quiet hours) looked like a decline; the fourth set (Oct 6 afternoon
+   and evening, 53 coins) came back to normal, so it was a dip, not a trend.
+3. **The coins that never graduate decide everything, and October is near the bar.** Measured live on Oct 6
+   (research/nongrad_study.py, two watches, 154 min): the rule bought 20 coins, 17 graduated: 85% (95% CI
+   64-95%); the 3 that didn't lost 71% on average. At 85% the rule is about -2% a trade after book costs
+   (-1% realistic); break-even needs ~88-90%. The late-September paper week had 90.5%.
 4. **Real money stays off.** With ~90 trades a day, betting 6.7% a trade trips the kill switch within ~2 days in
    every simulated month, and on the corrected data no size/kill-switch setting makes money in the median month.
 5. **The 24/7 bot makes many more trades than we planned for** (~90 a day with 2 slots, not ~24), and that load
@@ -194,9 +196,24 @@ Not changed (your call): slot counts, trade size, kill switch, the 120-minute ho
 - The journal lacks what a tax export needs: CAD values (no SOL/USD or USD/CAD stored), block times, fees split
   from refundable rent, the wallet address. A `memebot tax-export` is listed as an idea.
 
+## 10. The fourth set and the live graduation share (Oct 7, after the agents)
+
+- **Fourth set** (data/cliff_oct7b: 382 graduates, Oct 6 14:01-21:34 UTC): 7.0 rule coins an hour (45% of climbed
+  BOOST coins, back to normal), mean +16.8% [+1.7, +33.6], median +7.0%, 3x+ 3.8%, no 10x+; after book costs at 90%
+  graduating +0.2% (break-even at 90%). Against Oct 6 morning: median +22.0 points [+6.3, +35.3]. Four sets
+  pooled: 297 coins, +17.1% [+9.4, +25.3], median +5.7%.
+- **Graduation share, live** (research/nongrad_study.py: the bot's scan every 5 s for 154 minutes, every coin
+  seen at 80%+ followed to graduation or 4 hours, the bot's full rule replayed on 1-second candles at the
+  nominal level): 20 buys, 17 graduated (85.0%, Wilson 95% 64.0-94.8%). Non-graduates -71% at the 120-minute
+  time stop (-83% 30 minutes after the buy). The scan saw 18 of 18 rule graduates (100%). The graduates in the
+  watch made +30.6% (median +8.8%; one +394%).
+- **The small-buy skip (#203) looks different in October:** it dropped 6 of the 20 buys, all 6 graduates; on the
+  group-pump study's coins it would drop 11 of 26 and 11 of 25 graduates, which did no worse than the rest. On
+  Jul-Sep history it removed 5-13% of buys and a quarter to a third of the never-graduates. Too few coins to act on;
+  the report's "small-buy climbs skipped" line on our own trades decides it.
+
 ## Still open
 
-- The October share of buys that never graduate (agent running).
-- Group pumps on our own coins (agent running).
-- A fourth set (Oct 6 14:00 onward, downloading).
-- The bot's own October paper data, from the home PC (`memebot share`).
+- The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
+  line and the entry-level line decide whether there is an edge.
+- More live graduation-share watches (20 buys is a wide interval).

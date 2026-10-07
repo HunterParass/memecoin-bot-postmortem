@@ -2440,12 +2440,12 @@ and graduation price curves (`memebot migration-curve`).
     the bot itself was never affected (it uses the real level and the look).
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: DONE
 
-252. October on the bot's real rule: about break-even, worse each day   [MEASURED: WATCH]
-    Corrected, graduates, before costs: Oct 4-5 +25.1% (141 coins), Oct 5-6 +9.2% (71), Oct 6 -0.1% (32);
-    medians +7.5 / +7.2 / -15.0%; after costs and 10% never-graduates ~+8 / -7 / -15%. Oct 6 is 32 coins
-    in the quiet hours (00-06 UTC is the weakest slot pooled), so a warning, not a verdict. The buyback
-    itself is unchanged. A fourth set (Oct 6 afternoon on) is downloading; the bot's own paper data on the
-    home PC is the real test. No rule change.
+252. October on the bot's real rule: about break-even after costs   [MEASURED: WATCH]
+    Corrected, graduates, before costs, four sets Oct 4-6: +25.1% (141 coins), +9.2% (71), -0.1% (32, Oct 6
+    morning), +16.8% (53, Oct 6 afternoon-evening); pooled 297: +17.1%, median +5.7%. The Oct 6 morning dip
+    didn't last. Graduation share measured live (research/nongrad_study.py): 17 of 20 buys (85%, 95% CI
+    64-95%); the 3 others -71%. At 85% the rule is ~-2% a trade after book costs; break-even ~88-90% (paper
+    week 90.5%). The buyback itself is unchanged. No rule change; the home PC's paper data decides.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: READ THE HOME PC DATA
 
 253. Trades a day and the slots   [MEASURED + FIXED]
@@ -2513,11 +2513,12 @@ and graduation price curves (`memebot migration-curve`).
  MY TOP LIST (updated Oct 6)
    Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the
    wrong level and skipped the look's price check; the two 18-20x coins were impossible buys). On the bot's
-   real rule October is about break-even after costs and getting worse day by day (+25 / +9 /
-   0% a trade before costs, 32 coins on the last day). The buyback is unchanged and the farm feeding it is
+   real rule October is about break-even after costs (+17% a trade before costs on 297 coins over four sets;
+   85% of buys graduated in a live watch, ~88-90% is needed). The buyback is unchanged and the farm feeding it is
    very profitable, so the coins keep coming; nobody else trades it better; group markers don't help. Real
    money stays off: at ~90 trades a day no size works on this data. 8 bugs at 24/7 load fixed. Next: the
-   home PC's own paper week (`memebot share`) and a fourth day of data decide.
+   home PC's own paper week (`memebot share`) decides. Watch the small-buy skip: in October it dropped
+   6 of 20 buys, all graduates (#203).
    Oct 5, evening (#235, #243-#245): is there anything besides BOOST? No. Every coin type,
    every entry from 5 minutes to 6 hours after graduation, loses on October's 1,011
    graduations once the luckiest 2% are left out; other launchpads have no buyback of their
