@@ -216,6 +216,7 @@ class Position:
     asleep_s: float = 0.0                # the computer slept, or the bot was off, this long while it was open
     code_version: str = ""               # the bot's git commit when it opened (Ideas #226)
     agent_buy_at: float | None = None    # last time pump.fun's buyback agent was seen buying (its burn; #263)
+    dead_since: float | None = None      # on the curve, below the dead-coin line since (#266; not persisted)
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

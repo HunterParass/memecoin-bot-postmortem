@@ -119,6 +119,17 @@ def decide_exit(
     if creator_sold and cfg.exit_on_creator_sell:
         return ExitDecision(1.0, "emergency: creator is selling", urgent=True)
 
+    # 1b. A dead coin on the curve (#266): stayed dead_coin_pct below our entry for dead_coin_hold_s
+    if cfg.dead_coin_pct > 0 and pos.migrated_at is None:
+        if gain <= -cfg.dead_coin_pct:
+            if pos.dead_since is None:
+                pos.dead_since = now
+            elif now - pos.dead_since >= cfg.dead_coin_hold_s:
+                return ExitDecision(1.0, f"dead coin: {cfg.dead_coin_pct:.0f}%+ below our buy for "
+                                         f"{now - pos.dead_since:.0f}s on the curve ({gain:+.0f}%)")
+        else:
+            pos.dead_since = None   # back above the line: the clock starts over
+
     # 2. Sell into pump.fun's post-graduation BOOST buys (known buyer for the first 5 minutes)
     # NONE only counts a minute in: a real buyback starts within seconds (IN_PROGRESS by ~10 s), and a stale record
     # can still say NONE just after graduation (data audit, Oct 6)

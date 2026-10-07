@@ -467,6 +467,11 @@ class ExitConfig(BaseModel):
     boost_sell_on_agent_buy: bool = False
     boost_agent_from_s: float = 294.0
     boost_agent_deadline_s: float = 306.0
+    # Ideas #216/#217: sell a coin still on the bonding curve once its price has stayed this % below our entry for
+    # dead_coin_hold_s (coins that sink that far almost never graduate; the bot otherwise holds them to the curve
+    # time stop, ~-70 to -90%, and they block a slot). 0 = off.
+    dead_coin_pct: float = 0.0
+    dead_coin_hold_s: float = 5.0
     # Sell whatever is left this many seconds after graduation (a failed BOOST sell gets a second
     # try once the window closes). 0 = off.
     exit_after_graduation_s: float = 0.0

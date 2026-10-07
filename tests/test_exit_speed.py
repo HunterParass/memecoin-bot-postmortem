@@ -339,3 +339,22 @@ def test_the_boost_sale_waits_for_the_agents_buy_when_switched_on():
     pos.agent_buy_at = None
     d = decide_exit(pos, 1.0, on, g + 306)                              # no buy seen: the deadline sells
     assert d is not None and d.boost
+
+
+def test_a_dead_coin_on_the_curve_is_sold_once_it_stays_under_the_line():
+    from memebot.config import ExitConfig
+    from memebot.models import Position, Stage
+    from memebot.portfolio.exits import decide_exit
+
+    pos = Position(mint="D", symbol="D", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0, entry_sol=0.05,
+                   tokens=100.0, opened_at=0.0)
+    off = ExitConfig(stop_loss_pct=100.0, emergency_price_crash_pct=1e9, time_stop_minutes=120.0)
+    on = off.model_copy(update={"dead_coin_pct": 30.0, "dead_coin_hold_s": 5.0})
+    assert decide_exit(pos, 0.6, off, 10.0) is None                 # off: held, as today
+    assert decide_exit(pos, 0.6, on, 10.0) is None and pos.dead_since == 10.0   # the clock starts
+    assert decide_exit(pos, 0.75, on, 12.0) is None and pos.dead_since is None  # back above the line: starts over
+    assert decide_exit(pos, 0.65, on, 14.0) is None
+    d = decide_exit(pos, 0.62, on, 19.5)
+    assert d is not None and d.sell_fraction == 1.0 and "dead coin" in d.reason
+    pos.dead_since, pos.migrated_at = None, 18.0                    # graduated: the rule is for the curve only
+    assert decide_exit(pos, 0.6, on, 20.0) is None and decide_exit(pos, 0.6, on, 30.0) is None
