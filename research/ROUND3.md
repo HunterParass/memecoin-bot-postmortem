@@ -401,6 +401,14 @@ later. All 12 watches together:
   just after the 120-minute stop: cummies, SHARKCAT).
 - The watch's own buys after costs: -7.3% a trade at book costs, -5.8% at 4.6% (31 buys; noisy).
 
+Interim, Oct 8 13:05 UTC, with three daytime watches added (watch17-19, 09:17-10:46 UTC; 15 watches in all):
+- As configured: 34 buys, 26 graduated, **76.5% [60-88%]**. Without the skip: 42 buys, 34 graduated, 81.0% [67-90%];
+  no new coin was skipped, so the skip is still 8 skipped, 8 graduated.
+- From the bot's own scans: 39 buys, 35 graduated, 90% [76-96%].
+- The 8 never-graduates lost 65% on average at the time stop; graduates sold at g+300 made +14.2% on average
+  (median -2.5%). The watch's own buys after costs: -10.5% a trade at book costs, -9.0% at 4.6% (34 buys).
+- Watches 20-24 are still being resolved; the final numbers replace this paragraph.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
