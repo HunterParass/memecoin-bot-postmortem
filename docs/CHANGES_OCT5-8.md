@@ -219,6 +219,20 @@ early. The code's fallback break-even was 80%, now 87% (`e47ba69`).
 
 ---
 
+## 7c. Oct 8 evening: four checks before Thursday
+
+- **Code audit** (`e47ba69`): six real bugs fixed with tests. The worst: an `exit_overrides.boost.…` setting replaced
+  BOOST's whole exit setup (a 25% stop, no 300 s sale). It now changes only its own key, and a mistyped value stops
+  the bot at start-up instead of breaking every exit.
+- **Research audit** (`1370ec9`): the corrections in 7b.
+- **pump.fun's Oct 8 release** (`f5a9504`, Ideas #279): BOOST is still on and unchanged. Fees can now stay in a pool
+  until someone sweeps them, and the buy that completes a curve can keep buying at the new pool's price ("synthetic
+  migration"). Our prices were already right; the BOOST-size alert now counts the kept fees.
+- **Paper smoke test** of this exact version (`aca62dd`): 45 minutes against the real APIs, a real BOOST sale 301 s
+  after graduation, clean restarts, an old journal upgraded without loss. Fixed what it found: no traceback on
+  Ctrl-C, one report row for all BOOST sales, an honest low end in live-check, `memebot set` catches `buy_frac=85`,
+  tax CSVs open correctly in Excel.
+
 ## 8. Thursday at the home PC
 
 1. First read what the running bot measured: `memebot report` (or `memebot share` and send the file).
@@ -230,7 +244,7 @@ memebot set execution.router=build execution.priority_fee_sol=0.0001 strategies.
 memebot restart
 ```
 
-3. Optional paper trials, one at a time:
+3. Optional paper trials, one at a time (safe since `e47ba69`: before it, these replaced BOOST's other exits):
 
 ```
 memebot set exit_overrides.boost.boost_sell_on_agent_buy=true
