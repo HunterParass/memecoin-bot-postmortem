@@ -654,6 +654,7 @@ def rpc_collect(curves: list[dict], pools: list[dict], n_tx: int) -> dict:
             if len(raw) >= 123 and struct.unpack_from("<Q", raw, 115)[0]:
                 flags["creator_fee_set"] += 1
     out["curves"] = dict(flags)
+    out["rent"] = {str(n): rpc.call("getMinimumBalanceForRentExemption", [n]) / 1e9 for n in (165, 170)}
     out["calls"] = rpc.calls
     return out
 

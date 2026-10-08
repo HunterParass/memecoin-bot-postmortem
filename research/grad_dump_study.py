@@ -1,6 +1,112 @@
 """The wipe-outs: BOOST graduates already under 0.3x the graduation price at our 300 s sale (Ideas #264, Oct 7)
 
-DOCSTRING_RESULTS_PLACEHOLDER
+Ideas #264 counted 8-12% of the BOOST rule's graduates under 0.3x the graduation price at our 300 s sale and read
+them as dumps "at or right after graduation". This study takes them apart. Four questions: when and how they crash
+and who sells; whether anything at our buy warns of them; whether a fast exit after graduation saves part of them,
+and at what cost on the normal graduates; what the bot's emergency exits do today. Local data only, no downloads.
+
+METHOD
+- Wipe-out: under 0.3x the nominal graduation price P (GRAD_PRICE_SOL) at g+300. Graduates only, before costs.
+- Candles: the corrected rule's 297 graduates of the four sets (holdout_check.rule_coins; data/cliff, cliff_oct6,
+  cliff_oct7, cliff_oct7b; 1-s closes to g+340), plus all 736 climbed BOOST graduates for the crash timing.
+- Tapes: the 55 complete trade tapes (data/wallets, data/agent; -120..+450 s) with the pool rebuilt trade by trade
+  (research/margin_study.py, exact to ~0.01%). Roles: the agent; on the 23 coins with a full curve tape from creation
+  (data/grouppump) the creator, launch crowd (creation slot + 2) and earlier holders, elsewhere 'held before g-120'
+  (sold more than it bought in the tape, a lower bound); late curve buyers (first buy in the last 120 s of the
+  curve); post-graduation buyers. The crash = the last trade at 0.8x+ P to the first under 0.3x.
+- Warnings: (a) entry_edge_study's 20 features at the look and at the fill on the bot's full rule (longwin V4, 319
+  graduates, 37 wipe-outs): cut at the training half's median, the side with more wipe-outs there is 'risky', scored
+  on the other half (A = sets 1+2, B = sets 3+4, both ways); STRICT = same side both ways and z >= 1 on both test
+  halves; plus one unit-weighted score of all 20 (signs from the training half); 1000 within-set shuffles of the
+  wipe-outs as the chance baseline. (b) group_pump_study's 12 markers (71 coins, 9 wipe-outs): AUC per set, counted
+  'consistent' if on the same side on all three sets; 1000 shuffles.
+- Escape (candles): the bot reads the pool every 2 s from g+2 (two phases); a sale fills at the close 2-3 s after
+  the read (1.5-2.5 s to land). 167 variants in 9 families: A check once at g+k (5-60 s) under x P (0.7-1.1); B price
+  under x P (0.3-0.7); C fell y% since the last read (the 'first big sell' as 2 s reads see it); D fell y% in 10 s;
+  E under x P on two reads running; F under x P and falling fast; G y% under the post-graduation high; H and I = B
+  and A on #262's choppy coins only (1.5%+ under the 30-min high at the look). Each with windows to g+60 / g+120 /
+  297 s. Walk-forward: the best mean gain on sets 1+2 tested on 3+4 and the reverse; PASS = both test halves gain.
+  Chance: each coin's rule and 300 s results swapped at random, the whole walk-forward rerun 500 times. Fixed, not
+  fitted: the bot's emergency rules at their defaults (X, Y) and the built hybrid exit (Z, #265).
+- Escape (tapes, real fills): our 0.053 SOL buy's tokens sold into the rebuilt pool (impact and fee tier included),
+  reads every 2 s at 4 phases, landing 1.5 / 2.0 / 2.5 s later, against today's sale on the first read at 300 s+.
+  The tapes hold 20% wipe-outs (set 2 was a bad day), so results are also reweighted to the sets' 10.8%. Plus a
+  hypothetical trade-stream rule (sell 0.4 s after the first pool sale of 2/3/5+ SOL) and perfect foresight.
+
+RESULTS (Oct 7-8)
+1. Anatomy: not at graduation, a stampede during the buyback, mostly a cascade.
+   - 32 of 297 graduates (10.8%; 16/141, 8/71, 4/32, 4/53). They cost -8.9 points a trade (each -83% on average;
+     the rest +29.2%). All 32 have boost_mode COMPLETED; on all 11 tape wipe-outs the agent made its usual 28-30
+     buys, 17.58 SOL, first at ~2 s, last at ~339 s, buying through and after the crash. Not Mayhem (no buyback),
+     not a different mode that slipped through.
+   - When: first close under 0.5x P a median 88 s after graduation [IQR 64-147], under 0.3x at 138 s [77-205]; only
+     1 of 32 is under 0.5x within 10 s and 4 within 30 s (on all 736 climbed graduates: 129 wipe-outs, under 0.5x at
+     96 s, 18 within 30 s). They are weak from the start, though: median 0.98x P at g+2 vs 1.04x, 0.94x vs 1.04x at
+     g+15, 0.93x vs 1.05x at g+30; on the tapes the pool's first 25-50 trades (to ~2-5 s) are 60% sells by SOL vs
+     45% (AUC 0.81-0.82, in sample, 11 vs 44 coins). 17 of 32 first rose to 1.1x+ (5 to 1.5x+).
+   - How: from the last 0.8x to the first 0.3x a median 24 s on candles [8-81] (1-2 s on 5 of 32, 3-10 s 5, 11-60 s
+     14, over 60 s 8). On the tapes: 27 s, 121 sells from ~117 wallets (16-297); the biggest single sale is 12% of
+     the log drop (max 22%), the 3 biggest 31%, the steepest slot 24%. One coin (email) fell in one burst: 16
+     wallets in 2 slots (78% of the drop in one slot), a coordinated bundle. Never one giant sale.
+   - Who: from graduation to 300 s everyone but the agent sold 61% of the curve's 793M tokens into the pool on the
+     wipe-outs vs 5% on the others. The excess is the holders: wallets holding before g-120 (the farm and earlier
+     buyers) +60% vs +23%, late curve buyers (the flippers who bought with us) +23% vs +7%; post-graduation buyers
+     absorb about as usual (-22% vs -27%); the creator ~0, the launch crowd +0.2-0.4%. In the crash itself: earlier
+     holders and late curve buyers ~60-75% of the SOL, post-graduation bounce buyers 10-42%; the top wallet 4-18%;
+     44-88% of the tokens sold in it were already held at our fill. The agent's 0.6 SOL every 12 s can't absorb it.
+2. Warning at the buy: yes, the 'choppy' family of #262, but it marks volatility, not a skip.
+   - At the look: 5 of 20 features STRICT vs 1.0 by chance (as many or more 1.8% of shuffles): 60-s volatility,
+     SOL traded in the last 60 s, the drawdown while waiting, the slip from the 30-min high, the 30-min high itself
+     (one correlated family). One score of all 20: test AUC 0.74 (B) and 0.71 (A); shuffles reach 0.71 in 0.0% of
+     1000 (median 0.48). At the fill: 6 STRICT (0.9%), AUC 0.68 / 0.63.
+   - Out of sample (both test halves pooled), the score's riskier half: 160 trades, 29 of the 37 wipe-outs (18% vs
+     5%), mean +7.5% vs +18.0%; without the wipe-outs it makes +27.4% vs +23.4%: at the rest's wipe-out rate it would
+     make +21.8%. The riskier coins are the volatile ones both ways (vol60's risky half: 20% wipe-outs, but +33.9%
+     without them vs +19.0%). Skipping the riskier half costs -3.7 points per candidate before costs (about -0.7
+     after book costs) and halves the trades. #262's steady cut: choppy 14% wipe-outs vs steady 9%.
+   - Live (20 buys, nothing fitted): the one wiped-out graduate was on the volatile side; the never-graduates 1 vs 2.
+   - Group markers (#256): 5 of 12 consistent on all three sets vs 2.9 by chance (17%): nothing (3 wipe-outs a set).
+3. Escape after graduation: nothing beats the 300 s sale beyond chance.
+   - The prize: selling exactly the wipe-outs at the first read would add +9.6 points a trade (+89 each).
+   - Walk-forward: 2 of 9 families pass (A: at g+10-15 under 1.0x P, both test halves +1.45 [90% -2.47, +5.10];
+     I: the same on choppy coins only, +1.33 [-2.55, +4.86]); swapping each coin's results at random gives 2.00
+     passes on average, as many or more 58% of the time. Every stop family fails (B -1.37 [-3.09, +0.34], C -3.08,
+     D -6.00, E -0.66, F -0.44, G -0.11, H -0.92 points a trade out of sample). The A pick is #261's knife-edge
+     "g+15 under 1.1x" again (exit_edge_study), not a crash detector.
+   - Why stops lose: a cascade is slow enough to get out (a stop under 0.5x P fills at 0.42x P on the wipe-outs,
+     +22 points each; real fills on the tapes +22) but 49 of the 265 other graduates also close under 0.5x before
+     300 s and come back (0.65x at 300 s on average; -20 points each sold). At the moment it fires the two look
+     alike (fired at 88 vs 108 s, at 0.42x vs 0.47x).
+   - Real fills on the tapes, reweighted to 10.8% wipe-outs (points a trade): under 0.3x P -1.49, 0.4x -0.65, 0.5x
+     -1.74, 0.6x -0.82, 0.7x -0.18; fell 20% in one read -3.99, 30% -2.61, 45% +0.51; the trade stream's first 2+ /
+     3+ / 5+ SOL sale -1.16 / -4.06 / -6.66 (it sells nearly every coin); the hybrid -0.06 (it gets 11 of 11 tape
+     wipe-outs out at 0.4-1.06 of the stake instead of 0.08-0.33, and costs -12 points on 27 of 44 others); perfect
+     foresight +8.74. What the bot could have got on each tape wipe-out (share of the stake: 0.5x stop / 0.7x stop
+     / 45% crash rule / hybrid / 300 s): e.g. BONDY 0.53 / 0.63 / 0.12 / 1.06 / 0.12; email 0.12 / 0.12 / 0.12 /
+     0.91 / 0.12 (one 0.3 s burst: no stop can help).
+4. The bot today: exit_overrides.boost sets emergency_price_crash_pct and emergency_liquidity_drop_pct to 1e9 (off),
+   stop_loss_pct 100, exit_on_creator_sell False; the hybrid, the agent-timed sale and the insider alarm's selling
+   are off. A BOOST coin is held to 300 s whatever happens. Switched on at their defaults:
+   - crash 45% between two reads (never on the first pool read: the curve -> pool feed change): it fires late, at
+     the bottom of a cascade: 14 of 32 wipe-outs (+4 points each), 9.5 others (-14 each); +0.01 points a trade in
+     all (+0.85 | -2.08 by half; tapes +0.51 reweighted). Harmless and useless.
+   - liquidity drop 50%: entry liquidity is 2x the curve's virtual SOL (~106-113 at our fill), the pool's 2x its SOL
+     incl. the 17.6 virtual BOOST SOL (85 at the start): the hand-over is only a 20-25% drop, so 50% is a price stop
+     at ~0.39-0.44x P. It sells all 32 wipe-outs (+15 each) and 35 others (-20 each): -0.81 points a trade (-0.74 |
+     -0.98 by half; tapes -2.09 reweighted). It would hurt.
+
+VERDICT: keep both emergency rules off for BOOST, and no stop. The wipe-outs are a stampede of the coin's own holders
+during the buyback (median ~1.5-2 min after graduation, 10-110 s of cascade), not one dump at graduation; dips that
+come back look the same at any level a stop could use. The real warning is the #262 choppy family at the look
+(18% vs 5% wipe-outs, out of sample, p ~0.02), already split in the report; it does not justify skipping (the
+volatile coins also pop) but it does say half-size on choppy coins is the lever to test in paper if any is. The
+g+30 hybrid (built, off) is the only exit that gets most wipe-outs out (25 of 32 on candles, 11 of 11 tapes), at
+about zero net (+1.32 in sample, -1.01 | +7.12 by half; -0.06 on the reweighted tapes): its case stays #265's
+(less gamble), not the wipe-outs. Rule count: 40 feature tests + 2 scores, 12 group markers, 167 + 3 + 16 exit
+rules, each against its own chance baseline.
+
+  python research/grad_dump_study.py                       # ~60 s, local data only (--reps 500, --shuffles 1000)
+  python research/grad_dump_study.py --skip 2a,2b          # skip the warning sections (~15 s)
 """
 
 from __future__ import annotations
@@ -9,7 +115,6 @@ import argparse
 import bisect
 import json
 import math
-import random
 import statistics as st
 import sys
 from collections import defaultdict

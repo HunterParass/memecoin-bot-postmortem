@@ -1,8 +1,89 @@
 """Cutting the never-graduates' losses on the curve without selling coins that would have graduated (Oct 7)
 
-DOCSTRING_PLACEHOLDER
+The question: a buy that never graduates is held on the curve until the 120-min time stop and loses ~70-90% (live
+watch: -69% at the stop); can a rule acting while the coin is still on the curve cut that loss without selling coins
+that would have graduated? Jul-Sep history said yes (Ideas #216 / #217: 30% under the fill for 5 s caught the crashes
+and no graduate went that low; built as the measured dead-coin line and the switchable exit dead_coin_pct, off).
+This checks it on October, where the cost side can now be measured second by second.
 
-  python research/curve_loss_study.py
+Data (local only, nothing downloaded):
+  graduates (the cost side)   sets 1-3 (data/longwin, 1-s candles from 30 min before graduation; Oct 4-5, Oct 5-6,
+                              Oct 6 morning): the bot's full rule, longwin_study.run(den="nominal") V4 (look at
+                              +15 s, retries every 60 s, fill 7 s later, 120-min limits): 270 graduates while held
+                              (2 more were held to the time stop and graduated later: counted on the curve side);
+                              plus the live watches' graduates (research/nongrad_study.py replay). Set 4 (Oct 6
+                              evening, data/cliff_oct7b, 90-s windows, holdout_check.rule_coins) only has coins
+                              bought within ~70 s of graduation: a separate check, with a like-for-like cut of sets 1-3
+  coins on the curve          the live watches' buys that never graduated while held (nongrad_study replay, 1-s
+  (the benefit side)          candles to 4 h); as checks: the Oct sets' 2 time-stop coins and the live watches'
+                              never-bought non-graduates ("data ends before a buy", "never at 85-97% at a look"),
+                              given a pretend fill at their first 85% + 22 s; and the Jul-Sep numbers of #216 / #217
+Method, fixed before the results:
+  - prices: the 1-s close (last one carried forward); every rule acts from the fill to graduation (or the time stop)
+    and fills 2 s after the second that set it off (TICK_DELAY_S), at the close then; the same rules on the 1-s lows
+    as a check. Book costs at 0.053 SOL (buy 3.34%, PumpSwap sale 2.31%, curve sale 3.34%, fixed 0.42%); realistic
+    4.6% as a check. Each rule against today's exit (g+300, or the 120-min stop), paired, per coin.
+  - net a trade = s x (mean change on graduates) + (1 - s) x (mean change on coins left on the curve), at the live
+    graduation share s = 81-85% (75-90% as sensitivity); bootstrap 90% CI (each side resampled).
+  - families (33 rows, 31 distinct rules, every one counted): 1 dead coin, X% under the fill for S s, X 20/25/30/40%
+    x S 5/30/120 s (#217 is 30%/5 s, #216 ~30%/2 min); 2 crash guard, the first close X% under (30/40/50%), sold 2 s
+    later; 3 curve time stop 20/30/60 min; 4 time and price, after T min (10/30) under Y (50/70%) of the graduation
+    price for 5 s. Added after the first results (post hoc): 5 slow dead coin, 30/40/50% x 2/5/10 min; 6 two
+    combinations (30%/5 s + a 30-min stop; 40%/5 min + a 60-min stop).
+  - walk-forward: fit on sets 1-2's graduates + the curve coins that are not our live buys (pretend fills, the Oct
+    time-stop coins); test on set 3 + the live graduates and the live buys that never graduated. (a) money: each
+    family's best net a trade; (b) slot: the least slot time among rules selling <= 1% of the fit's graduates.
+    Chance: the same picks on 400 random halves of the graduates: how much a pick flatters itself in-sample.
+  - slot time: a coin on the curve holds one of the 2 BOOST slots for 120 min today; slot minutes a trade, and trades
+    a day with 2 slots for 60 / 108 / 168 rule coins a day (random arrivals; a coin finding both slots busy is
+    dropped, so both books undercount alike).
+
+Results (Oct 8, 00:45 UTC; live watches nongrad, watch2, watch3, watch6: 22 live buys, 18 graduated, 4 did not; watch6
+added one graduate and no never-graduate; watch7 had no data yet):
+  - October graduates dip deep, the history's didn't. 30%+ under our fill (1-s close) before graduating: 15/157,
+    4/75, 2/38 on sets 1-3 and 4/18 live: 25 of 288 (8.7%), vs 0 of 385 in Jul-Sep. They are the coins that wait:
+    20 of 143 (14%) that first saw 85% more than 90 s before graduation, 1 of 127 that saw it in the last 90 s (set 4,
+    which only has those: 0 of 53). The dips are real (sells of up to 42 SOL); the price sits 30-50% under the fill for
+    0.5-6 min, then a big buy takes the coin to graduation (2qf4Sc -73% 8 s after our fill, graduated 2.8 min later;
+    the live AM -32..-39% for 6 min, graduated, +394% at g+300).
+  - The coins left on the curve: the 4 live buys -18/+5/+6/-17% at 1 min, -76/-27/+4/-82% at 2 min, at the time stop
+    -90/-92/-32/-63% (cummies came back and graduated 130 min after the buy); the 9 never-bought non-graduates and
+    the 2 Oct time-stop coins look the same. All 13 curve coins went 30% / 40% under the fill for 10+ min, starting
+    0.1-31 min after the buy.
+  - #217 as built, 30% for 5 s: sells 23 of 288 graduates (8.0%, 95% upper 11.7%): 14/157, 3/75, 2/38, 4/18; their
+    300 s result -4% / -25% / -13% / +101% (with AM); -2.4 / -0.5 / -1.1 / -28.3 points a graduate, pooled -3.4 (one
+    3x+ coin of 7, AM). Saves +30.3 points a live never-graduate (4/4 sold, slot freed ~118 min), +17.5 on the
+    never-bought, history ~+25. Net a trade at 75 / 81 / 85 / 90% graduating: +5.0 / +3.0 / +1.7 / 0.0 points
+    (81%: 90% CI -1.8..+7.5); with the history's save +2.0 / +0.9 at 81 / 85%. The crash guard is the same rule
+    (30% first close: 25 sold, +2.2 / +0.9; 40%: 15 sold (5.2%), +3.5 / +2.3, the best in-sample row of 33).
+    Slower holds sell fewer graduates and save much less (30%/120 s: 8 sold, +3.4 a never-graduate, -1.6 / -1.8).
+  - Time stops: 20 min sells 7 (AM among them), 30 min 4, 60 min 2; net -1.7 / -2.0 / -0.1 at 81% (the live
+    never-graduates bounce off their lows: a 30-min stop does 8.7 points worse on them than 120 min).
+    Time and price: -0.1 to -2.1 at 81%. Nothing on the money side clears its noise.
+  - Walk-forward (fit sets 1-2 + curve coins that aren't our buys; test set 3 + live): every family's money pick
+    fails: dead coin 20%/5 s fit +2.1 -> test -1.9, crash 30% +2.1 -> -3.4, time stop 30 min +0.5 -> -2.8, time and
+    price +0.4 -> -2.8, slow 30%/2 min +0.8 -> -8.6, combined +1.0 -> -3.0 (the test's live graduates include AM).
+    Chance: a pick on half the graduates flatters itself by +1.5 points a trade, the size of every in-sample gain
+    above. The slot pick (least slot time selling <= 1% of the fit's graduates) is 30% for 5 min: test sells 2 of
+    56 incl. AM (6.3 min under 30%); on random halves it sells >1% of the other half 38% of the time.
+  - Slot time (2 slots; a curve coin holds one 120 min today): 27 slot-min a trade today; a fast rule 5.7, a slow
+    one ~8; trades a day at 60 / 108 / 168 rule coins a day 46 / 65 / 78 today, ~57 / 96 / 134 with a slow rule
+    (+50% at 108). It multiplies the edge, which is ~0 in October.
+  - Slow lines with a margin: apart from two coins that revived and graduated 95 min after the buy (GPPYbJ +32%,
+    CNn1zv +23%, sold by every slot-freeing rule incl. the 60-min stop), no graduate stayed under 40% of the fill
+    for more than 2.4 min (live HIROI, BACKERS) or under 50% for more than 1.4 min; 12 of 13 curve coins stay under
+    50% for 10+ min. 50% for 5 min: 2 of 288 graduates (0.7%, upper 2.5%), 0/53 on set 4, net -0.6 a trade (81%:
+    -3.6..+2.4), -0.7 on the live never-graduates, slot 27 -> 8.3 min a trade. Chosen after seeing the data.
+
+Verdict: no curve rule makes money in October. The history's clean line is gone: ~9% of graduates sit 30%+ under
+the fill and come back, so every rule fast enough to save money on the 15-19% never-graduates sells 5-9% of the
+graduates (among them the live watch's +394% coin), and nets +1 to +3 points a trade in-sample at 81-85%, inside the
+noise, zero at 90%, and negative out of sample. Keep the #217 exit off (dead_coin_pct 0) and keep measuring it
+(the report's dead-coin line). For the slot only: dead_coin_pct 50, dead_coin_hold_s 300 is money-neutral, sells
+only coins that revive 1.5 h later, and frees a never-graduate's slot ~110 min sooner; reasonable to run in paper
+(the shadow book keeps the baseline), not a reason for anything in real money.
+
+  python research/curve_loss_study.py              # --detail lists every graduate each rule sells
 """
 
 from __future__ import annotations
