@@ -2408,6 +2408,16 @@ def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break
     assert "below the ~82%" in verdict(140, 60, grad_ret=20.0)         # 70%, not broken, but losing
     v = verdict(30, 30)                                                 # 50% graduate
     assert "something looks broken: only 50% graduated (under 65%)" in v
+    # with costs, the graduation line also gives the bar at audited costs (#268): lower, since the book reads low
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"), costs=CostModel(Config().execution))
+    for i in range(60):
+        st = book.record(trig(f"A{i}", ts=NOW - 3600), traded=True)
+        st.exit_ts, st.reason = NOW - 60, "test"
+        st.ret_pct, st.graduated_at = (20.0, NOW - 600) if i < 50 else (-80.0, None)
+    line = next(x for x in book.scorecard(NOW) if x.startswith("  graduated after the buy"))
+    book_bar = int(line.split("about ")[1].split("%")[0])
+    audited = int(line.split("~")[1].split("% at audited costs")[0])
+    assert book_bar == 80 and 74 <= audited < book_bar                # 80 / (80 + 20) vs a few points lower
 
 
 def test_dead_coin_sale_waits_out_a_dip_but_sells_a_crash_that_stays_down():

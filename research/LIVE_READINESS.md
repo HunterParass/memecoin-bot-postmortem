@@ -10,6 +10,12 @@ costs, worse each day), and at the ~90 trades a day a 24/7 bot makes, the sizing
 trade, a 25-30% kill switch) trips the kill switch within ~2 days in every simulated month; on that data no
 size and kill-switch setting ends the median month above the start. The paper data from the home PC decides.
 
+**Oct 8 update (research/ROUND3.md 15-17, Ideas #266-#276): still NO-GO, a little closer.** The cost audit found
+the book ~4 points a trade too pessimistic (real costs on our prices are ~3% a round trip), so break-even is ~85%
+graduating, not ~88%; the live watches show 18 of 22 (82%). No rule cuts the big losses (the dead-coin exit and
+every stop failed out of sample). Built for real money: a 10% limit on the BOOST sale (at 3% ~1 sale in 5 failed
+and sold 10 s later into the dump), faster sales, live P&L that no longer counts the refundable token-account rent.
+
 ## Why not now
 
 1. **No proven edge.** Replayed trade by trade on every coin it could have bought (all 2,373 downloaded,
@@ -88,6 +94,7 @@ size and kill-switch setting ends the median month above the start. The paper da
 | 132 | `execution.dynamic_priority_fee: true` | Pays the going rate instead of a fixed fee |
 | 133 | Keep `execution.simulate_before_send: true` (the default) | A broken or malicious transaction is caught before it's sent |
 | 131, 218, 235 | BOOST buys at `strategies.boost.buy_slippage_bps: 800` (the default since Oct 3) | Sandwich bots take up to the slippage limit; 8% refuses 0–1.2% of buys (research/COSTS.md). Measured Oct 5: 0 of 4,326 curve buys and 0 of 1,202 sales at our size (0.01–0.1 SOL) were sandwiched on 74 BOOST coins; after the first live week, `memebot sandwich-check` checks our own fills. Sept 29's "5–10% skips the fast graduators" was at first sight; with the look at +15 s the price barely moves before the buy lands |
+| 269, 270, 271 | `strategies.boost.sell_slippage_bps: 1000` (the default since Oct 8), faster sales, rent booked as refundable | At 3% the BOOST sale failed on 13–26% of trades and the retry 10 s later cost ~1.2 points a trade; 0 of 1,202 sales at our size were sandwiched. Each second of sale latency costs ~1 point. Before Oct 8 every live trade's P&L read ~3% low (the token account's rent, refunded at the close, was booked as a cost). Optional: `strategies.boost.priority_fee_sol: 0.00002` once real fills show buys land (Ideas #272) |
 | 222 | The shadow switch on the graduation share, not the average | Replayed on today's rule, "last 20 trades above +5%" kept -327 of +1,433 points in Jul–Aug and the result flips with the window (research/EXTERNAL_STRATEGIES.md). A graduation switch almost never trips on healthy history and still catches a broken run. Built Oct 3 and on by default (`strategies.boost.shadow_gate_mode: graduation`, last 50 trades, off under ~64%): check your config.yaml doesn't set `average` |
 | – | A fresh wallet holding only the stake (`memebot wallet new`), backed up offline | The key never leaves your PC, but keep the risk small |
 | – | Size | The bot sizes BOOST at `risk.risk_per_trade_pct` ÷ 30%. `memebot init --bankroll 0.8` set 2.0, so ~6.7% of equity (~0.053 SOL), with a 0.04 SOL floor (`risk.min_position_sol`). Fine for paper. With real money, use 2–3% (`risk_per_trade_pct` 0.6–0.9). On 0.8 SOL that is 0.016–0.024 SOL, under the floor, so the bot would skip every trade. Either fund 1.5–2.5 SOL, or lower the floor and pay the higher fees in the table above |

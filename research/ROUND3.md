@@ -257,7 +257,7 @@ Pools rebuilt trade by trade on 55 complete tapes (every trade's SOL within 0.00
 - **Landing:** 0.0001 SOL over our ~300k compute-unit limit is ~333k micro-lamports a unit, above 94-100% of recent
   slots' landing price on PumpSwap; halving it would save ~0.2 points a round trip.
 - **The wipe-outs:** 8-12% of the rule's graduates are under 0.3x the graduation price at 300 s on the four sets
-  (#264), mostly coins that dumped at or right after graduation. With ~15% never graduating, about a quarter of
+  (#264), falling a median ~1.5 minutes after graduation (section 16 corrects "at graduation"). With ~15% never graduating, about a quarter of
   buys are near-total losses.
 
 ## 14. Risk vs reward (Oct 7, research/risk_reward_study.py)
@@ -280,8 +280,70 @@ Pools rebuilt trade by trade on 55 complete tapes (every trade's SOL within 0.00
   or the g+30 hybrid; 2% (or a 40% kill switch) once paper shows 0.36+ jackpots per 100. The report now shows the
   g+30 hybrid on our own coins (Ideas #265).
 
+## 15. Losses on the curve (Oct 8, research/curve_loss_study.py)
+
+288 graduates held under the bot's full rule (sets 1-3 + 18 live) and the 4 live buys that never graduated; 31
+rules counted, 9 added after seeing results.
+- **October broke the dead-coin line:** 25 of 288 graduates (8.7%) went 30%+ under our fill before graduating (Jul-Sep
+  0 of 385). They are the coins that wait at 85% (20 of 143 that waited 90 s+, 1 of 127 that didn't); the dip lasts
+  0.5-6 minutes, then one big buy graduates them. Live AM: 32-39% under the fill for 6 minutes, then +394%.
+- **Money rules fail:** the #217 exit (30% for 5 s) sells 23 graduates (8.0%) and makes +3.0 points a trade at 81%
+  graduating in sample, 0 at 90%; walk-forward (fit on sets 1-2, test on set 3 + live) every family's pick fails
+  (dead coin +2.1 -> -1.9, crash guard +2.1 -> -3.4, 30-minute time stop +0.5 -> -2.8). A random half of the
+  graduates looks +1.5 points better in sample by chance: the size of every in-sample gain.
+- **Slots:** a never-graduate holds a slot for the 120-minute time stop (27 slot-minutes a trade). 50% under the fill
+  for 5 minutes sold 2 of 288 graduates (both revived ~95 minutes later), is money-neutral (-0.6, CI -3.6 to +2.4)
+  and cuts slot time to 8 minutes (~65 -> ~96 trades a day at 108 rule coins). Measured in the report, not on.
+- The benefit side rests on 4 live never-graduates; the script picks up new watches automatically.
+
+## 16. The wipe-outs (Oct 8, research/grad_dump_study.py)
+
+- **32 of 297 graduates (10.8%)** are under 0.3x the graduation price at 300 s: -83% each, -8.9 points a trade.
+- **Timing (corrects #264):** first close under 0.5x a median 88 s after graduation (IQR 64-147; 1 of 32 within 10 s;
+  96 s on all 736 climbed graduates). A cascade: 0.8x -> 0.3x in a median 24 s; ~120 sells from ~117 wallets, the
+  biggest 12% of the drop. Weak from the start (0.94x vs 1.04x at g+15).
+- **Who sells:** everyone but the agent sold 61% of the curve's tokens into the pool by 300 s (5% on normal coins);
+  the excess comes from wallets that held before g-120 (+60% vs +23%) and late curve buyers (+23% vs +7%). The agent
+  makes its usual 28-30 buys (17.58 SOL) through the crash; all 32 are boost_mode COMPLETED.
+- **At the buy:** 5 of 20 features pass strictly (chance 1.0, p 0.018), all the choppy family (#262); one score of all
+  20 has out-of-sample AUC 0.74 / 0.71. The riskier half holds 29 of 37 wipe-outs but pops more (+27% vs +23%
+  without them): skipping it costs ~0.7 points a trade after costs. Group markers: 5 of 12 vs 2.9 (p 0.17).
+- **After graduation:** 167 escape rules, 9 families, walk-forward both ways, fills 2-3 s after 2 s reads: 2 families
+  pass, chance 2.0 (58% of shuffles do as well). A 0.5x stop fills at 0.42x on a wipe-out (+22 each) but 49 of 265
+  others dip there and recover (-20 each). Real tape fills (reweighted to 10.8%): stops at 0.3x / 0.5x / 0.7x
+  -1.49 / -1.74 / -0.18 points a trade; first 2 SOL+ sale -1.16; g+30 hybrid -0.06; perfect foresight +8.74.
+- **Emergency exits (off for BOOST, rightly):** a 45% one-read crash never fires on the first pool read and fires at
+  the bottom later (+0.01); a 50% liquidity drop is really a 0.39-0.44x price stop (-0.81 a trade).
+- **Lead:** SOL share sold in the pool's first 25-50 trades: 60% vs 45% (AUC 0.81, in sample, 11 wipe-outs). Not tested
+  out of sample (Ideas #275).
+
+## 17. The cost audit (Oct 8, research/cost_audit_study.py)
+
+196 curve tapes, 55 pools rebuilt trade by trade, our 0.053 SOL round trip replayed at 0.5-3 s latency, 50 on-chain
+reads.
+- **Buys:** our buy pays +0.05% drift by landing (1.5 s): ~1.34% all in (fee 1.25). Real buyers at our size pay +2.15%
+  (they pile into rising seconds). The book charges 3.34%.
+- **Sales:** -3.19 points [-4.6, -1.9] against the price seen at 1.5 s latency (fee 1.29, impact 0.07, the rest the
+  dump: pool selling jumps from ~0.3 to ~0.8 SOL a second at 300 s); ~0.7-1.2 points per second of latency.
+- **The book vs real, same trades:** shadow book -3.89 points a trade [-5.0, -2.9] (too pessimistic: its 2 s-late
+  prices already carry the drift, the 2% / 1% padding charges it again); without the padding -0.72; the old
+  realistic line -2.31; paper's own fills +0.71 (no sale latency).
+- **Sale slippage:** at 3% the sale fails on 13-26% of trades and the retry 10 s later costs -1.16 [-4.0, +0.7]; at 10%
+  ~3% fail (-0.07). 0 of 1,202 sales at our size sandwiched. Buy limit: keep 8%.
+- **Priority:** the median slot's minimum to land is 0; 0.00002 SOL beats 87-100% of slots (+0.15 points a trade).
+- **Rent:** a pump coin's token account now costs 0.00151384 SOL (Solana's rent cut; checked on-chain). Live P&L
+  booked it into the buy and never got the refund back into the trade: -2.9 points a trade, reading only.
+- **Nothing else:** no Token-2022 transfer fees (0 of 194 mints), no cashback or Mayhem curves, curve fees exactly
+  95 + 30 bp, fee-tier timing 0.003%.
+- **What it means:** on the prices our replays use, a round trip costs ~3% (not 6.1% book / 4.6% "realistic").
+  October's graduates (+17.1% before costs) make ~+14% after, and break-even is ~85% graduating instead of ~88%
+  (live so far 18 of 22, 82%). Built: the 10% sale limit, faster sales, rent booked as refundable, the audited
+  cost line in the report (Ideas #268-#271).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
   line and the entry-level line decide whether there is an edge.
 - More live graduation-share watches (20 buys is a wide interval).
+- The slot rule's and the audited cost line's verdict on our own coins (2-3 weeks of the report).
+- A wipe-out warning from the pool's first seconds of order flow (needs a few hundred more tapes).

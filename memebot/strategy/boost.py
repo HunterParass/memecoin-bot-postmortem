@@ -53,12 +53,14 @@ FAILFAST_CUTS = ((50, -37.4, 0.64), (75, -33.8, 0.67), (100, -32.6, 0.68), (150,
 BREAK_EVEN_GRAD = 0.80   # share of buys that must graduate for the rule to break even (history: 74-86%)
 
 
-def break_even_grad(trades) -> tuple[float, bool]:
+def break_even_grad(trades, ret=None) -> tuple[float, bool]:
     """(the graduation share the rule needs to break even, measured?). From the trades' own results once there are 5+
     graduates and 3+ coins that never graduated: s x graduates' average + (1 - s) x the others' = 0, so the bar moves
-    with how big the winners are (October's replay: ~88%). Otherwise the history's BREAK_EVEN_GRAD."""
-    won = [t.ret_pct for t in trades if t.graduated_at is not None and t.ret_pct is not None]
-    lost = [t.ret_pct for t in trades if t.graduated_at is None and t.ret_pct is not None]
+    with how big the winners are (October's replay: ~88% at the book's costs, ~85% audited). Otherwise the history's
+    BREAK_EVEN_GRAD. `ret(trade)` re-scores a trade (e.g. at audited costs); default its book result."""
+    ret = ret or (lambda t: t.ret_pct)
+    won = [ret(t) for t in trades if t.graduated_at is not None and t.ret_pct is not None]
+    lost = [ret(t) for t in trades if t.graduated_at is None and t.ret_pct is not None]
     if len(won) < 5 or len(lost) < 3:
         return BREAK_EVEN_GRAD, False
     a, b = statistics.mean(won), statistics.mean(lost)
@@ -1365,11 +1367,15 @@ class ShadowBook:
             se = (grad * (1 - grad) / len(kept)) ** 0.5
             jack = sum(r >= 200 for r in rets)
             bar, measured = break_even_grad(kept)
+            c0, c1 = self.costs, self.realistic_costs
+            audited = (break_even_grad(kept, lambda t: c1.renet(c0, t.ret_pct, t.graduated_at is not None))[0]
+                       if measured and c0 is not None and c1 is not None else None)
             out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest}, "
                        f"middle 80% {mid:+.1f}%   [average +6.7% to +22.6% a trade]")
             out.append(f"  graduated after the buy: {grad:.0%} (+-{se:.0%})   [about {bar:.0%} needed to break even"
                        + (" on these trades' own winners and losers" if measured else "")
-                       + "; October replay ~88%; every new coin Sept 25-28: 74%; called coins: 84-90%]")
+                       + (f", ~{audited:.0%} at audited costs (#268)" if audited is not None else "")
+                       + "; October replay ~88%, ~85% audited; every new coin Sept 25-28: 74%; called coins: 84-90%]")
             out.append(f"  jackpots (3x or more): {jack} ({jack / len(kept) * 100:.1f} per 100)   [about 2-6 per 100]")
             ten = sum(r >= 900 for r in rets)
             out.append(f"  10x+ coins: {ten} ({ten / len(kept) * 100:.2f} per 100)   [~0.36 per 100 makes the month pay "

@@ -2,12 +2,20 @@
  MEMEBOT IDEAS: riskier and more innovative additions for you to accept or trash
 ================================================================================
 
->>> NEXT TIME AT THE HOME PC (Oct 5): in the ClaudeBot folder, with the venv on, run these three lines
->>> (they switch on the fee-free route and the lower fees, #218, and load everything built since Oct 4):
+>>> NEXT TIME AT THE HOME PC (Oct 8): first read what the running bot measured (`memebot report`, or
+>>> `memebot share` and send Claude the file). Then, in the ClaudeBot folder with the venv on:
 
       git pull
       memebot set execution.router=build execution.priority_fee_sol=0.0001 strategies.boost.priority_fee_sol=0.0001
       memebot restart
+
+>>> (the set line is the Oct 5 one: harmless to run again.) What changes in paper: a coin turned away by full
+>>> slots now waits for one (#253); everything else since Oct 5 is measurement (the report's new lines: exit
+>>> timing incl. the hybrid, steady/choppy, audited costs, the slot rule, 10x rate) or real-money safety. Optional, to try in
+>>> paper (the shadow book keeps every coin's 300 s result, so the report shows what each adds):
+>>>   memebot set exit_overrides.boost.boost_sell_on_agent_buy=true    (sell on the buyback agent's buy, #263)
+>>>   memebot set exit_overrides.boost.boost_hybrid_at_s=30            (sell at g+30 unless 1.1x+, #265)
+>>> Try one at a time, and only if you want to; then `memebot restart`.
 
 >>> Then, when you have a minute: `memebot telegram-setup --allow-update` (phone control), and
 >>> `memebot doctor` should show HELIUS_API_KEY set (holder data, #172). After a week: `memebot share`
@@ -2564,7 +2572,8 @@ and graduation price curves (`memebot migration-curve`).
 
 264. One graduate in ten is already wiped out at the 300 s sale   [MEASURED]
     On the corrected rule's four October sets, 8-12% of graduates are under 0.3x the graduation price at 300 s
-    (16 of 141, 8 of 71, 4 of 32, 4 of 53): most crash at or right after graduation, so "the cliff before
+    (16 of 141, 8 of 71, 4 of 32, 4 of 53). CORRECTION Oct 8 (#267): they don't crash at graduation; they fall a
+    median ~1.5 minutes after it, during the buyback. Older text: most crash at or right after graduation, so "the cliff before
     300 s on 1-4%" (which counts only coins that held 0.6x first) understates it. With ~15% never graduating,
     about a quarter of buys end as near-total losses: that, not the slow sliders, is the risk mass. Neither the
     group markers (#256) nor the entry features (#262) predicted the at-graduation dumps.
@@ -2590,8 +2599,127 @@ and graduation price curves (`memebot migration-curve`).
     the g+30 hybrid on our own coins next to 15 s / 30 s.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: MEASURE IN PAPER, THEN DECIDE
 
+
+-- Oct 8, the losses and fees round (research/ROUND3.md sections 15-17): three studies, every number re-run --
+
+266. The dead-coin exit on October's coins   [TESTED: NOT FOR MONEY; SLOT RULE MEASURED IN THE REPORT]
+    research/curve_loss_study.py, 288 graduates held under the bot's full rule + 4 live buys that never graduated,
+    31 rules (dead coin, crash guard, shorter time stops, time-and-price). October broke #217's clean line: 25 of
+    288 graduates (8.7%) went 30%+ under our fill before graduating (0 of 385 in Jul-Sep). They are the coins that
+    wait at 85% (20 of 143 that waited 90 s+ vs 1 of 127 that didn't); the dip lasts 0.5-6 minutes, then one big
+    buy graduates them. The live watch's AM sat 32-39% under the fill for 6 minutes, graduated, and was +394%.
+    The #217 rule (30% for 5 s) sells 8% of graduates; in sample +3.0 points a trade at 81% graduating, 0 at 90%,
+    and every family's best pick fails walk-forward (dead coin +2.1 -> -1.9; crash guard +2.1 -> -3.4; 30-minute
+    time stop +0.5 -> -2.8). A random half of the graduates looks +1.5 better in sample by chance alone.
+    The slow line, 50% below our fill for 5 minutes, sold 2 of 288 graduates (both revived ~95 minutes later),
+    is money-neutral (-0.6 a trade, noise ±3) and frees a never-graduate's slot ~110 minutes sooner (slot time
+    27 -> 8 minutes a trade: ~65 -> ~96 trades a day at 108 rule coins). That only multiplies the edge we have.
+    BUILT Oct 8: the report's dead-coin lines now measure both settings on our own coins (the slow one also says
+    how many slot-minutes it would free). The exit itself stays off (exit_overrides.boost.dead_coin_pct: 0).
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP OFF; SLOT RULE ONLY IF THE REPORT AGREES
+
+267. The wipe-outs: when and why one graduate in ten ends near zero   [MEASURED: NOTHING TO BUILD]
+    research/grad_dump_study.py: 32 of 297 graduates (10.8%) are under 0.3x the graduation price at the 300 s sale
+    (-83% each, -8.9 points a trade over all graduates). Corrects #264: they don't crash at graduation. The first
+    close under 0.5x comes a median 88 s after it (only 1 of 32 within 10 s); the fall from 0.8x to 0.3x takes a
+    median 24 s, a cascade of ~120 sells from ~117 wallets (biggest single sale 12% of the drop). Who sells: the
+    wallets that held before g-120 (the farm and earlier holders) sold 60% of the curve's tokens into the pool vs
+    23% on normal coins; late curve buyers like us +23% vs +7%. The buyback agent keeps buying all the way down
+    (28-30 buys, 17.58 SOL, every coin COMPLETED: not Mayhem, not a broken buyback).
+    Warning at the buy: the "choppy" family (#262: 60-s volatility, recent volume, the drawdown while waiting,
+    how far under the 30-minute high) holds 29 of 37 wipe-outs in its riskier half (out-of-sample AUC 0.71-0.74,
+    never reached by 1,000 shuffles). But those coins also pop more: without the wipe-outs they make +27% vs +23%,
+    so skipping them halves the trades and costs ~0.7 points a trade after costs. Group markers: chance (p 0.17).
+    Escape after graduation: 167 rules in 9 families, fitted on half the sets and tested on the other: 2 families
+    pass, chance gives 2.0. A stop at 0.5x gets a wipe-out out at 0.42x (+22 points each) but 49 of 265 normal
+    graduates dip there too and recover (-20 each). The emergency exits (45% crash in one read, 50% liquidity
+    drop) are rightly off for BOOST: on real fills the first is useless (+0.01), the second costs -0.8 a trade.
+    The g+30 hybrid (#265) gets 25 of 32 out early at about zero net: its case stays "less gamble".
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KEEP 300 s, NO STOP, EMERGENCIES OFF
+
+268. What a round trip really costs: the audit   [MEASURED + BUILT]
+    research/cost_audit_study.py: 196 curve tapes, 55 pools rebuilt trade by trade, our 0.053 SOL buy and sale
+    replayed into them at 0.5-3 s latency, 50 on-chain reads. Real cost against the prices the bot sees: ~5.1
+    points (2.5 fees, 0.4 network, ~2 for selling 1.5 s into the dump at 300 s). The book (6.1% + its padding)
+    reads 3.9 points a trade TOO LOW [2.9, 5.0]: its prices, taken 2 s late, already carry the drift, and the 2%
+    buy / 1% sale padding charges it again. Without the padding it is 0.7 conservative; the old "realistic" line
+    was 2.3 low; paper's own fills are 0.7 rosy (they sell at the price seen, no latency).
+    What that means: on the prices our replays use, a round trip costs ~3%, not 6.1%. October's graduates (+17.1%
+    before costs) make ~+14% after, and break-even moves from ~88% graduating to ~85% (live so far: 18 of 22,
+    82%). Closer, still not there. The jackpot rate (#265) still decides it.
+    BUILT Oct 8: the report's realistic-cost line is now the audited one (no padding; second-by-second results
+    where replayed). The book itself stays as it is, so its history, the scorecard and the live gate stay
+    comparable: read it as ~4 points a trade conservative. Nothing else to save: no Token-2022 transfer fees (0 of
+    194 coins), no cashback or Mayhem curves, fee tier timing 0.003%, our buys never sandwiched at this size.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: DONE; READ THE AUDITED LINE
+
+269. The BOOST sale's slippage limit: 3% -> 10%   [BUILT, ON: REAL MONEY ONLY]
+    At execution.default_slippage_bps (3%) the sale into the 300 s dump lands under its limit and fails on 13-26%
+    of trades (1-2.5 s latency), and the retry 10 s later sells deeper into the dump: -1.16 points a trade
+    [-4.0, +0.7]. At 10% ~3% fail (-0.07). 0 of 1,202 sales at our size were sandwiched. New setting
+    strategies.boost.sell_slippage_bps: 1000 (only BOOST's graduated, non-emergency sales; a slippage failure
+    still widens it, capped at 12% for the first 3 tries). Paper never fails on slippage, so it changes nothing
+    there. The buy keeps 8% (5% would refuse 1.2% of buys, and the "saving" was the refused buys happening to lose).
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
+
+270. Faster live sales   [BUILT]
+    Each second a BOOST sale lands later costs ~0.7-1.2 points of the stake (pool selling jumps from ~0.3 to
+    ~0.8 SOL a second at 300 s). A live sale read the token balance, then read the SOL and token balances again
+    before asking Jupiter for the route. Now the sale reuses its first read and the SOL read runs alongside the
+    route request (every check stays). ~+0.6 points a trade per half second saved. Real money only.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
+
+271. Live P&L read ~3% a trade too low: the token account's rent   [FIXED]
+    A live buy booked the whole wallet change as its cost, including the token account's rent, which comes back
+    when the bot closes the account 5-8 s after the sale (and the daily sweep catches any it misses). Every live
+    trade read ~2.9 points worse than it was. The buy now books the rent as refundable (only the close's fee
+    counts, as in paper), from the transaction's own record. Also: Solana cut rent, a pump coin's token account
+    is now 0.00151384 SOL (was 0.00203928); the constant is updated.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: FIXED
+
+272. Buy priority fee 0.0001 -> 0.00002 SOL   [IDEA: CHECK ON THE FIRST REAL FILLS]
+    Recent slots: the median minimum to land is 0; 0.00002 SOL at 150k CU beats 87-100% of slots on pump.fun's
+    programs. Buys aren't a race (drift over 1.5 s: +0.05%). Saves ~0.15 points a trade. Keep the sale's 0.0001
+    (one slot of sale delay costs ~0.3 points). Worth it only with real fills to confirm landing times.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT S (a setting) | MY CALL: AT THE FIRST REAL TRADES
+
+273. Close the token account inside the sale transaction   [IDEA: BEFORE REAL MONEY]
+    One less transaction per trade (5,440 lamports, +0.01 points) and the rent back at once instead of 5-8 s
+    later. Small money; mostly tidiness. Needs route_build.assemble to append a close-account instruction when
+    the sale empties the account (and the allowlist to accept it).
+    IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: LATER
+
+274. Half size on choppy coins   [IDEA: WAIT FOR THE STEADY LINE]
+    #262 + #267: choppy coins at the look hold most wipe-outs but also pop more. Skipping them costs ~0.7 points
+    a trade after costs; half size would cost ~0.35 and cut the wipe-out exposure. Needs the 30-minute high at the
+    buy inside the engine (today it's computed afterwards from the stored price path). Only if our own report's
+    steady/choppy line shows the same split over 2-3 weeks.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT M | MY CALL: MAYBE, AFTER THE PAPER DATA
+
+275. The pool's first seconds as a wipe-out warning   [LEAD: NEEDS MORE TAPES]
+    On the 55 complete tapes, the share of SOL sold in the pool's first 25-50 trades (~2-5 s) was 60% on the 11
+    wipe-outs vs 44-45% on the others (AUC 0.81, in sample only; 11 coins). Price-based escapes all failed, but
+    this one is order flow and hasn't been tested out of sample. Would need the bot to read the pool's trades in
+    the first seconds (pump.fun's trade feed) and a few hundred more tapes before any rule.
+    IMPORTANCE 4 | RISK - | COST free | EFFORT M | MY CALL: COLLECT TAPES, TEST LATER
+
+276. `memebot set` refuses settings the bot would ignore   [FIXED]
+    The commands I gave for the agent-timed sale (#263) and the hybrid exit (#265) used exits.boost.*, which
+    loads fine and does nothing: BOOST's exits are exit_overrides.boost.*. Every key is now checked against the
+    config before saving, the right path is named, and an exits.<strategy> section in config.yaml is flagged at
+    start-up. The docs are corrected.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT S | MY CALL: FIXED
+
 ================================================================================
- MY TOP LIST (updated Oct 6)
+ MY TOP LIST (updated Oct 8)
+   Oct 8 (#266-#276, research/ROUND3.md 15-17): losses and fees. The big losses can't be cut by any rule we
+   could find: October's graduates dip 30%+ before graduating too often for a dead-coin exit (it would have sold
+   the +394% coin), and the one-in-ten wipe-outs after graduation fall during the buyback looking exactly like the
+   dips that recover (167 escape rules, chance-level). Fees: the book has been ~4 points a trade too pessimistic
+   (it charged price drift twice); real costs on our prices are ~3% a round trip, so break-even is ~85%
+   graduating, not ~88%. Built for real money: a 10% sale slippage limit (3% failed ~1 in 5 sales), faster
+   sales, live P&L no longer counting the refundable rent. `memebot set` now refuses settings the bot ignores
+   (my exits.boost.* commands did nothing). Still paper; the graduation share and the jackpot rate decide.
    Oct 6, night (#251-#260, research/ROUND3.md): our October replay was too optimistic (it bought at the
    wrong level and skipped the look's price check; the two 18-20x coins were impossible buys). On the bot's
    real rule October is about break-even after costs (+17% a trade before costs on 297 coins over four sets;
