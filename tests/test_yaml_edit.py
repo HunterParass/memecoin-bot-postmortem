@@ -75,3 +75,16 @@ def test_memebot_set_refuses_a_setting_the_bot_would_silently_ignore(tmp_path, c
     assert load_config(str(cfg)).exits_for("boost").boost_sell_on_agent_buy is True
     # a section written the old way is flagged at start-up
     assert any("exits.boost section" in m for m in stale_settings({"exits": {"boost": {"boost_hybrid_at_s": 30}}}))
+
+
+def test_memebot_set_catches_a_fraction_given_as_a_percent(tmp_path, capsys):
+    """Smoke test, Oct 8: buy_frac=85 was accepted (BOOST would never buy), max_drawdown_pct=0.25 silently meant 0.25%."""
+    from memebot.cli import cmd_set
+
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(TEXT, encoding="utf-8")
+    assert cmd_set(argparse.Namespace(config=str(cfg), pairs=["strategies.boost.buy_frac=85"])) == 1
+    assert "is a fraction" in capsys.readouterr().out and cfg.read_text() == TEXT
+    assert cmd_set(argparse.Namespace(config=str(cfg), pairs=["strategies.boost.buy_frac=0.85"])) == 0
+    assert cmd_set(argparse.Namespace(config=str(cfg), pairs=["risk.max_drawdown_pct=0.25"])) == 0
+    assert "means 0.25%, not 25%" in capsys.readouterr().out

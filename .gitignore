@@ -34,3 +34,7 @@ reports/
 
 # Claude Code agents' temporary worktrees
 /.claude/worktrees/
+
+# personal records the bot writes (memebot share, memebot tax-export)
+memebot_share_*.txt
+tax_*/

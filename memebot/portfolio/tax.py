@@ -186,7 +186,7 @@ def summary_lines(ex: Export, year: int, include_paper: bool) -> list[str]:
 
     res_sol, _ = tot(ex.positions, "result_sol")
     res_cad, gap_cad = tot(ex.positions, "result_cad")
-    fees_sol, _ = tot(tx, "fees_sol")
+    fees_sol, _ = tot(tx, "fees_sol")       # every order of the year, failed ones and open positions' buys too
     fees_cad, gap_fees = tot(tx, "fees_cad")
     bought = sum(t["sol_amount"] for t in landed if t["side"] == "buy")
     sold = sum(t["sol_amount"] for t in landed if t["side"] == "sell")
@@ -199,8 +199,8 @@ def summary_lines(ex: Export, year: int, include_paper: bool) -> list[str]:
         f"SOL spent on buys {bought:.6f}, received from sells {sold:.6f}.",
         f"Closed positions: {len(ex.positions)}; result {res_sol:+.6f} SOL, {res_cad:+,.2f} CAD"
         + (" (some positions lack a rate: see the blank cells)" if gap_cad else "") + ".",
-        f"Fees inside those results: {fees_sol:.6f} SOL, {fees_cad:,.2f} CAD"
-        + (" (some without a rate)" if gap_fees else "") + ".",
+        f"Fees on all of the year's orders (failed ones and still-open positions' buys included): {fees_sol:.6f} SOL, "
+        f"{fees_cad:,.2f} CAD" + (" (some without a rate)" if gap_fees else "") + ".",
         "",
         "How the CAD values are made: SOL/USD at each fill (recorded by the bot) x the Bank of Canada's daily USD/CAD "
         "(the last published day for weekends and holidays). Each position's cost is valued on its buy day and its "
@@ -221,7 +221,7 @@ def write(ex: Export, folder: Path, year: int, include_paper: bool) -> list[Path
     paths = []
     for name, rows in (("transactions.csv", ex.transactions), ("positions.csv", ex.positions)):
         p = folder / name
-        with p.open("w", newline="", encoding="utf-8") as f:
+        with p.open("w", newline="", encoding="utf-8-sig") as f:   # the BOM lets Excel read symbols correctly
             if rows:
                 w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
                 w.writeheader()

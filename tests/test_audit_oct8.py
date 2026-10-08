@@ -103,3 +103,15 @@ def test_journal_columns_are_added_once_and_a_real_error_is_not_swallowed(tmp_pa
     Store(path).close()                       # and opening it again doesn't try to add them twice
     cols = {r[1] for r in sqlite3.connect(path).execute("PRAGMA table_info(trades)")}
     assert {"latency_ms", "sol_usd"} <= cols
+
+
+def test_report_groups_every_boost_sale_in_one_exit_row():
+    """Smoke test, Oct 8: each sale time was its own row ("sell into boost buyback (301s ")."""
+    from memebot.backtest.report import exit_bucket
+
+    assert exit_bucket("sell into BOOST buyback (301s after graduation, -11%)") == "BOOST sale"
+    assert exit_bucket("sell into BOOST buyback (305s after graduation, +40%)") == "BOOST sale"
+    assert exit_bucket("BOOST buyback finished (25s after graduation, +3%)") == "BOOST sale"
+    assert exit_bucket("sell into BOOST buyback, after the agent's buy 2s ago (297s, +5%)") == "agent-timed sale"
+    assert exit_bucket("hybrid exit: 0.95x the graduation price at g+30") == "hybrid exit"
+    assert exit_bucket("stop loss -25%") == "stop loss"

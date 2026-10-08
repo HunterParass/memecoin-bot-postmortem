@@ -412,6 +412,17 @@ def cmd_set(args: argparse.Namespace) -> int:
         if problem:   # the config would load and silently ignore it
             console.print(f"[red]Not changed:[/] {problem}")
             return 1
+        # the config mixes fractions (buy_frac 0.85) and percents (max_drawdown_pct 25): catch the easy mix-up
+        name = key.strip().rsplit(".", 1)[-1]
+        number = yaml.safe_load(raw) if raw.strip() else None
+        if isinstance(number, (int, float)) and not isinstance(number, bool):
+            if name.endswith("_frac") and not 0 < number <= 1:
+                console.print(f"[red]Not changed:[/] {key.strip()} is a fraction (0.85 = 85%), so {raw.strip()} can't be "
+                              f"right")
+                return 1
+            if name.endswith("_pct") and 0 < number < 1:
+                console.print(f"[yellow]Note:[/] {key.strip()} is in percent: {raw.strip()} means {number}%, not "
+                              f"{number * 100:g}%. If you meant {number * 100:g}%, set it to {number * 100:g}.")
         value = yaml.safe_load(raw) if raw.strip() else ""
         text, old = set_value(text, key.strip(), value)
         changes.append((key.strip(), old, raw.strip()))
@@ -505,6 +516,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             logging.getLogger("memebot").info(note)
     try:
         return asyncio.run(_run(cfg, Secrets.from_env()))
+    except KeyboardInterrupt:   # Ctrl-C on Windows: the bot already saved and stopped; no traceback on top of that
+        return 0
     finally:
         lock.release()
 
@@ -701,8 +714,10 @@ def live_check(cfg, store, book, now: float, days: float = 14.0,
     grads = [t.graduated_at is not None for t in book.trades if t.closed and t.exit_ts is not None
              and now - t.exit_ts <= days * 86400 and not small_climb(t, book.cfg.min_climb_avg_buy_sol)]
     if grads:
-        g = sum(grads) / len(grads)
-        low = g - 1.64 * (g * (1 - g) / len(grads)) ** 0.5
+        g, n, z = sum(grads) / len(grads), len(grads), 1.64
+        # Wilson's lower bound: the plain interval collapses to 100% when every trade graduated (2 of 2 read "low end
+        # 100%"; smoke test, Oct 8)
+        low = (g + z * z / (2 * n) - z * ((g * (1 - g) + z * z / (4 * n)) / n) ** 0.5) / (1 + z * z / n)
         check(low >= BREAK_EVEN_GRAD, f"graduated after the buy: {g:.0%} of {len(grads)} (low end {low:.0%}), "
                                        f"{BREAK_EVEN_GRAD:.0%} needed to break even")
     else:

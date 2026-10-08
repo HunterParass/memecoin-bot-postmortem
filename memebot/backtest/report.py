@@ -128,7 +128,12 @@ def _median(xs: list[float]) -> float:
 
 def exit_bucket(reason: str) -> str:
     r = (reason or "").lower()
-    for key in ("emergency", "break-even", "stop loss", "take profit", "trailing", "time stop", "max hold"):
+    if "after the agent's buy" in r:
+        return "agent-timed sale"
+    if r.startswith("sell into boost") or r.startswith("boost buyback"):
+        return "BOOST sale"      # one row, not one per sale time ("(301s after graduation...)")
+    for key in ("emergency", "break-even", "stop loss", "take profit", "trailing", "time stop", "max hold",
+                "dead coin", "hybrid exit"):
         if key in r:
             return key
     return r[:30] or "unknown"
