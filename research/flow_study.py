@@ -213,6 +213,76 @@ async def fresh(out: Path, after_g: float, rate: float) -> None:
         await api.close()
 
 
+async def latency(n: int, rate: float) -> None:
+    """Feasibility: how soon do a fresh pool's trades show in pump.fun's trade feed? For `n` live graduations (from
+    PumpPortal's free migration events): read the feed's newest page at g+3 .. g+15, each read timed from when it was
+    sent (a plain client, no rate limiter: run it while nothing else calls pump.fun), and compare with a read at g+60.
+    For each early read: of the trades whose block time is 1 / 2 / 3 s+ older than the read, how many it showed."""
+    import httpx
+
+    from memebot.data.pumpportal import PumpMigration, PumpPortalStream
+
+    stream = PumpPortalStream("wss://pumpportal.fun/api/data", new_tokens=False, migrations=True)
+    queue: asyncio.Queue = asyncio.Queue()
+    client = httpx.AsyncClient(base_url="https://swap-api.pump.fun", timeout=20.0,
+                               headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+
+    async def handler(ev):
+        if isinstance(ev, PumpMigration):
+            await queue.put((ev.mint, time.time()))
+    task = asyncio.create_task(stream.run(handler))
+    rows = []
+
+    async def read(mint: str) -> tuple[float, dict]:
+        sent = time.time()
+        r = await client.get(f"/v2/coins/{mint}/trades", params={"limit": 100,
+                                                                 "cursor": f"9999999999999999999999-{int((sent + 5) * 1000)}"})
+        r.raise_for_status()
+        from datetime import datetime
+        got = {t["slotIndexId"]: datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
+               for t in (r.json() or {}).get("trades") or []}
+        return sent, got
+
+    async def watch(mint: str, seen_at: float) -> None:
+        early = []
+        for k in (3, 6, 9, 12, 15):
+            await asyncio.sleep(max(0.0, seen_at + k - time.time()))
+            try:
+                early.append(await read(mint))
+            except Exception as exc:
+                print(f"{mint[:8]} read at +{k}: {exc}", flush=True)
+        await asyncio.sleep(max(0.0, seen_at + 60 - time.time()))
+        try:
+            _, full = await read(mint)
+        except Exception as exc:
+            print(f"{mint[:8]} full read: {exc}", flush=True)
+            return
+        for sent, got in early:
+            for age in (1, 2, 3):
+                want = [k for k, ts in full.items() if ts <= sent - age and ts >= sent - 30]
+                if want:
+                    rows.append((age, len(want), sum(k in got for k in want)))
+        print(f"{mint[:8]}: event {round(time.time() - seen_at)} s ago; reads {len(early)}", flush=True)
+
+    watchers = []
+    try:
+        while len(watchers) < n:
+            mint, seen_at = await queue.get()
+            watchers.append(asyncio.create_task(watch(mint, seen_at)))
+            await asyncio.sleep(20)       # one graduation at a time: ~6 requests a minute
+        await asyncio.gather(*watchers)
+    finally:
+        stream.stop()
+        task.cancel()
+        await client.aclose()
+    for age in (1, 2, 3):
+        rs = [r for r in rows if r[0] == age]
+        if rs:
+            print(f"trades {age} s+ older than the read: the read showed {sum(r[2] for r in rs)} of "
+                  f"{sum(r[1] for r in rs)} ({sum(r[2] for r in rs) / sum(r[1] for r in rs):.0%}), {len(rs)} reads")
+    print(f"{len(watchers)} graduations read")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -224,12 +294,17 @@ def main() -> None:
     fr.add_argument("--after", type=float, default=None, help="graduations after this unix time (default: the "
                                                                    "newest in data/cliff_oct7b)")
     fr.add_argument("--rate", type=float, default=2.0)
+    la = sub.add_parser("latency")
+    la.add_argument("--n", type=int, default=8)
+    la.add_argument("--rate", type=float, default=0.5)
     an = sub.add_parser("analyse")
     an.add_argument("--stage", choices=("dev", "all"), default="dev")
     args = ap.parse_args()
     if args.cmd == "download":
         asyncio.run(download([ROOT / s if not Path(s).is_absolute() else Path(s) for s in args.sets.split(",")],
                              args.rate))
+    elif args.cmd == "latency":
+        asyncio.run(latency(args.n, args.rate))
     elif args.cmd == "fresh":
         after = args.after
         if after is None:
