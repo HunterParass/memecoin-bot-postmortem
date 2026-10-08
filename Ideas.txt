@@ -1746,7 +1746,11 @@ and graduation price curves (`memebot migration-curve`).
     period); on measured coins only (428 of 441 buys, 53 of the 56 non-graduates) the climbs under 0.3 SOL
     graduated 56 / 40 / 49% and averaged -17.5 / -59.0 / -52.6% a trade (the rest 92 / 90 / 78%, +5.7 /
     +14.8 / +34.7%); AUC for graduating 0.68 / 0.74 / 0.62.
-    IMPORTANCE 6 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: ON, CHECK AFTER 2-3 WEEKS
+    Oct 6-8, twenty live watches (research/ROUND3.md 20): the opposite. The skip dropped 13 of 54 buys and all
+    13 graduated (+47% a trade on average, median +17%); the kept 41 graduated 78% (+0.7%). 13 of 13 at a 78%
+    base rate is a 4% chance, and four came from one half hour. Read the home PC's "small-buy climbs skipped"
+    line first; if it agrees, set 0.
+    IMPORTANCE 7 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: ON FOR NOW, LIKELY OFF AFTER THE PAPER WEEK
 
 204. Our own footprint when we scale up   [NOTE FOR LATER] (your idea)
     Does paper account for our trades moving the market? Partly. Paper fills
@@ -2782,8 +2786,12 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: MEASURE A WEEK, THEN SWITCH ON IF IT HOLDS
 
 ================================================================================
- MY TOP LIST (updated Oct 9, morning)
-   Oct 9, morning: the order-flow study failed both of its pre-registered tests (#275 closed: the flow predicts
+ MY TOP LIST (updated Oct 8, afternoon)
+   Oct 8, afternoon: twenty live watches, final (research/ROUND3.md 20). As configured the rule graduated 32 of
+   41 buys (78%, about -4% a trade after costs); without the small-buy skip 45 of 54 (83%, about +7%); from the
+   bot's own scans 44 of 49 (90%). The skip dropped 13 coins and all 13 graduated (+47% a trade on average),
+   the opposite of Jul-Sep: the first thing to read in the home PC's paper week (#203). Noisy, not proof.
+   Oct 8, morning: the order-flow study failed both of its pre-registered tests (#275 closed: the flow predicts
    wipe-outs no better than the price does). Twelve live watches now: the rule as configured graduated 24 of 31 buys
    (77%), without the small-buy skip 32 of 39 (82%), and replayed from the bot's own scans 30 of 33 (91%). The skip
    has dropped 8 coins and all 8 graduated: check the home PC's "small-buy climbs skipped" line first on Thursday.

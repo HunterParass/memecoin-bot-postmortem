@@ -45,6 +45,11 @@ graduating; at the measured share the rule loses ~8-15% a trade after costs (95%
 +5%). Below the bar, but 14-20 buys can't rule it out. 4 coins were still in their 120-min look window at the last
 fetch (44-75 min without a look at 85-97%; in the first watch all 3 such coins were never bought).
 
+Final (Oct 8 afternoon; twenty watches Oct 6-8, 144 coins, each coin counted once; research/ROUND3.md 20): as
+configured 41 buys, 32 graduated, 78.0% [63-88%], about -4% a trade after 4.6% costs; without the small-buy skip 54
+buys, 45 graduated, 83.3% [71-91%], about +7%; the skip dropped 13 coins and all 13 graduated (+47% a trade on
+average). From the bot's own scans 49 buys, 44 graduated (90%). The 9 never-graduates: -67% at the time stop.
+
   python research/nongrad_study.py watch --minutes 120 --out data/nongrad
   python research/nongrad_study.py resolve --out data/nongrad          # again later for coins not yet final
   python research/nongrad_study.py analyse --out data/nongrad data/nongrad/watch2
@@ -455,6 +460,14 @@ def analyse(outs: list[Path]) -> None:
             f.write(json.dumps(r) + "\n")
 
     inside = [r for r in rows if r.get("t85") and r["why"] != "first at 85% outside the watch"]
+    # a coin seen in two watches is counted once, at its earliest 85% crossing: the later watch's candles start 30 min
+    # before its own sighting and can miss the first crossing (SKY was "bought" in watch17 and again in watch20)
+    first: dict[str, dict] = {}
+    for r in sorted(inside, key=lambda r: r["t85"]):
+        first.setdefault(r["mint"], r)
+    if len(first) < len(inside):
+        print(f"\n   ({len(inside) - len(first)} coins were in two watches; each is counted once, at its earliest crossing)")
+    inside = sorted(first.values(), key=lambda r: r["t85"])
     print(f"\n== coins first at 85%+ of the nominal graduation price inside a watch (1-second candles): {len(inside)}")
     for src in ("scan", "migration"):
         sel = [r for r in inside if r["source"] == src]

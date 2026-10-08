@@ -14,8 +14,9 @@ size and kill-switch setting ends the median month above the start. The paper da
 points a trade too pessimistic, but an independent audit then showed the research's own prices need ~4.5-5 points
 of costs, never-graduates lose ~80%, and the live share for the rule as configured (small-buy skip on) is 12 of 16
 (75%; 18 of 22 = 82% without the skip). Break-even is ~86-90% graduating; the audit's estimate is about -5% a trade
-(90% range -21% to +9%). Oct 9, twelve watches: 24 of 31 (77%) as configured, 32 of 39 (82%) without the skip, 30 of
-33 (91%) replayed from the bot's own scans; only the home PC's paper trades can say which one the bot really gets. No rule cuts the big losses (the dead-coin exit and
+(90% range -21% to +9%). Oct 8, twenty watches (final): 32 of 41 (78%) as configured, 45 of 54 (83%) without the skip,
+44 of 49 (90%) replayed from the bot's own scans; only the home PC's paper trades can say which one the bot really gets.
+The skip dropped 13 coins there and all 13 graduated (Jul-Sep said the opposite), so it is the first rule to check. No rule cuts the big losses (the dead-coin exit and
 every stop failed out of sample). Built for real money: a 10% limit on the BOOST sale (at 3% ~1 sale in 5 failed
 and sold 10 s later into the dump), faster sales, live P&L that no longer counts the refundable token-account rent.
 

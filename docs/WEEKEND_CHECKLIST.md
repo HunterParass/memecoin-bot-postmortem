@@ -30,12 +30,15 @@ Most urgent first. Paper trading only throughout; real money stays off.
 
 The questions the week answers, most important first:
 
-8. **Graduation share.** The scorecard's "graduated after the buy" against the ~87% bar. October's 12 live watches
-   (Oct 9 update): 77% for the rule as configured (24 of 31), 82% without the small-buy skip, 91% when replayed from
-   the bot's own scans: the replays disagree, so the home PC's real number is the one that counts. If it sits well
-   under ~80% over 100+ trades, BOOST as it stands loses money.
-9. **The small-buy skip.** The "small-buy climbs skipped" line: did the skipped coins graduate and make money? In the
-   live watches all 8 skipped coins graduated. If the home PC agrees, turn it off:
+8. **Graduation share.** The scorecard's "graduated after the buy" against the ~87% bar. October's 20 live watches
+   (final, Oct 8 afternoon): 78% for the rule as configured (32 of 41), 83% without the small-buy skip (45 of 54),
+   90% when replayed from the bot's own scans: the replays disagree, so the home PC's real number is the one that
+   counts. If it sits well under ~80% over 100+ trades, BOOST as it stands loses money.
+9. **The small-buy skip: now the first decision.** The "small-buy climbs skipped" line: did the skipped coins
+   graduate and make money? In the live watches the skip dropped 13 coins and **all 13 graduated** (+47% a trade
+   on average), so the rule as configured made about -4% a trade after costs there and without the skip about +7%
+   (both very noisy). In Jul-Sep the same coins lost money, which is why the skip exists. If the home PC's line
+   also shows the skipped coins doing at least as well as the bought ones, turn it off:
    `memebot set strategies.boost.min_climb_avg_buy_sol=0` (then `memebot restart`).
 10. **10x coins.** "10x+ coins per 100": October had 0 in 319 buys; ~0.36 per 100 is what makes a month pay.
 11. **Costs.** The "at audited costs" line next to the book's.

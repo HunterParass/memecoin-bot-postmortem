@@ -386,32 +386,32 @@ The last lead for the wipe-outs (#275): on 55 tapes, the share of SOL sold in a 
 - Verdict: no order-flow exit; #275 closed. Perfect foresight is still worth ~+7 points a trade, so the wipe-outs
   remain the biggest prize nobody can see coming.
 
-## 20. The overnight live watches (Oct 8-9, research/nongrad_study.py)
+## 20. The live watches (Oct 6-8, research/nongrad_study.py)
 
-Nine more 30-minute watches (watch8-16, Oct 8 00:43-05:13 UTC; the session paused after that), resolved 4+ hours
-later. All 12 watches together:
-- The rule as configured (small-buy skip on), replayed on 1-s candles: 31 buys, 24 graduated, **77.4% [Wilson 60-89%]**.
-- Without the skip: 39 buys, 32 graduated, 82.1% [67-91%]. The skip dropped 8 coins and **all 8 graduated** (Jul-Sep:
-  the same kind of coin graduated less often in every period). At a ~77% base rate, 8 of 8 is a 1-in-8 chance:
-  suggestive, not proof. The home PC's "small-buy climbs skipped" line decides it.
-- The bot's decisions replayed from its own 5-second scans instead (closest to how it really buys; no trigger
-  filters): 33 buys, 30 graduated, **91% [76-97%]**. The two replays share only 27 of their buys; which one the real
-  bot matches is something only its own paper trades can show.
-- The 7 coins that never graduated lost 62% on average at the time stop (two recovered most of the way and graduated
-  just after the 120-minute stop: cummies, SHARKCAT).
-- The watch's own buys after costs: -7.3% a trade at book costs, -5.8% at 4.6% (31 buys; noisy).
-
-Interim, Oct 8 13:05 UTC, with three daytime watches added (watch17-19, 09:17-10:46 UTC; 15 watches in all):
-- As configured: 34 buys, 26 graduated, **76.5% [60-88%]**. Without the skip: 42 buys, 34 graduated, 81.0% [67-90%];
-  no new coin was skipped, so the skip is still 8 skipped, 8 graduated.
-- From the bot's own scans: 39 buys, 35 graduated, 90% [76-96%].
-- The 8 never-graduates lost 65% on average at the time stop; graduates sold at g+300 made +14.2% on average
-  (median -2.5%). The watch's own buys after costs: -10.5% a trade at book costs, -9.0% at 4.6% (34 buys).
-- Watches 20-24 are still being resolved; the final numbers replace this paragraph.
+Twenty watches: four on Oct 6-7, nine overnight Oct 8 (watch8-16, 00:43-05:14 UTC) and eight in the daytime
+(watch17-24, 09:16-13:17 UTC), each coin followed up to 4.1 hours after it was first seen. 144 coins first reached
+85% of the nominal graduation price inside a watch (two coins seen in two watches are counted once, at their
+earliest crossing; until Oct 8 afternoon SKY was counted twice). Replayed on 1-second candles:
+- **The rule as configured (small-buy skip on): 41 buys, 32 graduated, 78.0% [Wilson 95% 63-88%].** Before costs
+  +0.7% a trade (median -8.5%); after costs -5.4% at book costs, -3.9% at 4.6% (watch-block 90% range of the
+  before-cost mean -22% to +21%).
+- **Without the skip: 54 buys, 45 graduated, 83.3% [71-91%];** +11.9% a trade before costs (median -2.5%), +7.3% at
+  4.6% costs (90% range of the before-cost mean -12% to +34%).
+- **The small-buy skip dropped 13 coins and all 13 graduated,** +47% a trade on average (median +17%; +34% without
+  the best one). If skipped coins graduated like the kept ones (78%), 13 of 13 would happen 4% of the time; four
+  of the 13 came from one half hour (watch24), so the coins are not fully independent. This is the opposite of
+  Jul-Sep, where the same coins graduated 40-56% of the time and lost 18-59% a trade (research/POSTMORTEM.md,
+  428 coins). Either October's small-buy climbs are different or this is a run of luck; the home PC's
+  "small-buy climbs skipped" line (the bot follows every skipped coin) is the third opinion.
+- The bot's decisions replayed from its own 5-second scans instead (no trigger filters): 49 buys, 44 graduated,
+  90% [78-96%]; the two replays share 39 of their buys.
+- The 9 coins that never graduated lost 67% on average at the time stop (median -82%); two of them graduated just
+  after the 120-minute stop (cummies, SHARKCAT).
+- The scan saw every graduate the rule buys (47 of 47) at 80%+.
 
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
   line and the entry-level line decide whether there is an edge.
-- More live graduation-share watches (20 buys is a wide interval).
+- More live graduation-share watches (41 buys as configured is still a wide interval: 63-88%).
 - The slot rule's and the audited cost line's verdict on our own coins (2-3 weeks of the report).
