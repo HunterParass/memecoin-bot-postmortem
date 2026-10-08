@@ -2737,6 +2737,28 @@ and graduation price curves (`memebot migration-curve`).
     still running.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: KNOW IT
 
+279. pump.fun's Oct 8 release: what changed for us   [CHECKED + 1 FIX]
+    Web research agent (pump-public-docs commit 8cda1fa, dev channel posts 45-46, on-chain reads). BOOST is still on
+    (PumpSwap GlobalConfig boost_enabled = true at 01:45 UTC; ~1,400 boost buys an hour, ~0.6 SOL every ~11.6 s,
+    17.58 SOL a pool), unchanged. New today: v3 curve / v2 pool trades that keep the protocol and creator fees in
+    the curve or pool until anyone sweeps them; multi-hop swaps; coins paired against other pump coins; and a
+    "synthetic migration": the buy that completes a curve can keep buying past it at the new pool's price, so the
+    pool opens where that buy stopped (not for Mayhem coins). For us: prices stay right (we already price on the
+    pool's SOL account plus its signed virtual SOL, which nets out the kept fees); account layouts only gained fields
+    at the end (our byte offsets hold); the BOOST-size alert (#241) read the virtual SOL alone, which now drops by the
+    kept fees, so it now adds them back (Pool.protocol_fees + creator_fees, bytes 271-286). Unknown yet: whether
+    synthetic migrations change who sells into the BOOST first; the home PC's paper data after Oct 8 will show it.
+    Solana's rent cut (SIMD-0437 step 2) is live; steps 3-5 are expected ~Nov 2026.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH THE REPORT AFTER OCT 8
+
+280. Live trade feeds for an order-flow exit, if #275 ever passes   [RESEARCHED]
+    pump.fun's own trade feed shows a pool's trades within ~2 s (#278), one request a coin. Faster: PumpSwap writes
+    its Buy/Sell/BoostBuyAndBurn events into the transaction logs, so a Helius logsSubscribe on the pool gives
+    decodable trades at "processed" speed; at ~100 coins a day x 300 trades that is ~90k credits a month, inside
+    Helius's free 1M. PumpPortal's token-trade feed is easiest (JSON) but metered (0.01 SOL per 10k messages, ~0.9
+    SOL a month at this volume). Yellowstone gRPC (Triton etc.) only if milliseconds mattered ($125+ up front).
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: ONLY IF THE FLOW STUDY PASSES
+
 ================================================================================
  MY TOP LIST (updated Oct 8, evening)
    Oct 8, evening (#277, #278): two independent audits. The honest picture is worse than this morning's: the bot as

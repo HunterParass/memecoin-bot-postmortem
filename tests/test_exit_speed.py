@@ -387,3 +387,22 @@ def test_the_hybrid_exit_sells_a_slider_at_30_s_and_keeps_a_coin_already_above_1
     assert decide_exit(runner, grad * 1.0 * 100, cfg, g + 60, snap(1.0)) is None          # kept: no second look
     d = decide_exit(runner, grad * 1.6 * 100, cfg, g + 300, snap(1.6))
     assert d is not None and "sell into BOOST buyback" in d.reason                        # the normal sale
+
+
+def test_a_pools_boost_counts_the_fees_it_keeps_since_the_oct_8_release():
+    """pump.fun's Oct 8 release keeps protocol and creator fees in the pool and subtracts them from its virtual SOL until
+    they're swept: a boosted pool reads 17.585 - fees there, so the BOOST is the virtual SOL plus the kept fees."""
+    import base64
+
+    from memebot.data.pool_price import PoolPrice, pool_kept_fees_sol
+
+    acc = pumpswap_pool_account(17.585 - 0.4)
+    raw = bytearray(base64.b64decode(acc["data"][0]))
+    raw[271:279] = int(0.3e9).to_bytes(8, "little")      # protocol_fees
+    raw[279:287] = int(0.1e9).to_bytes(8, "little")      # creator_fees
+    acc["data"][0] = base64.b64encode(bytes(raw)).decode()
+    kept = pool_kept_fees_sol(acc)
+    assert kept == pytest.approx(0.4)
+    assert PoolPrice(1.0, 20.0, 1.0, 17.185, None, kept).boost_sol == pytest.approx(17.585)
+    short = {"owner": acc["owner"], "data": [base64.b64encode(bytes(raw[:270])).decode(), "base64"]}
+    assert pool_kept_fees_sol(short) == 0.0 and pool_kept_fees_sol(None) == 0.0     # older accounts: none kept

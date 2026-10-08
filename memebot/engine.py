@@ -1679,7 +1679,7 @@ class Engine:
             if pp is None:
                 continue
             if p.strategy == "boost" and self.shadow is not None:
-                self._note_pool_boost(p.mint, pp.virtual_quote_sol)
+                self._note_pool_boost(p.mint, pp.boost_sol)
             if pp.supply_raw is not None:
                 # the buyback agent burns what it buys: a smaller supply than the last read means it just bought (#263)
                 last = self._mint_supply.get(p.mint)

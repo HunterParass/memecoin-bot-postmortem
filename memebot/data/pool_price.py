@@ -62,12 +62,37 @@ class PoolPrice:
     price_sol: float
     quote_sol: float     # SOL side of the pool, virtual SOL included (what the price is made of)
     base_tokens: float
-    virtual_quote_sol: float = 0.0   # the part of quote_sol that is virtual (pump.fun's BOOST)
+    virtual_quote_sol: float = 0.0   # the part of quote_sol that is virtual (pump.fun's BOOST, less kept fees)
     supply_raw: int | None = None    # the mint's supply: pump.fun's buyback agent burns what it buys, so it falls
                                      # at each of its buys (Ideas #263)
+    kept_fees_sol: float = 0.0       # protocol + creator fees waiting in the pool's SOL account (Oct 8 release)
+
+    @property
+    def boost_sol(self) -> float:
+        """The pool's BOOST: since pump.fun's Oct 8 release, fees kept in the pool are subtracted from its virtual
+        SOL until swept, so the BOOST is the virtual SOL plus those fees (pump-public-docs,
+        VIRTUAL_QUOTE_RESERVES_FEE_ADJUSTMENT.md)."""
+        return self.virtual_quote_sol + self.kept_fees_sol
 
 
 VIRTUAL_QUOTE_OFFSET = 245   # PumpSwap Pool: 8 discriminator, bump, index, 6 pubkeys, lp_supply, coin_creator, 2 flags
+# appended Oct 8 after virtual_quote_reserves (i128), creator_fee_bps (u64) and two flags: protocol_fees, creator_fees
+KEPT_FEES_OFFSET = 271
+
+
+def pool_kept_fees_sol(acc: dict | None) -> float:
+    """Protocol + creator fees a PumpSwap pool holds until they're swept (pump.fun's Oct 8 release); 0 for older
+    pool accounts, other programs, or anything unreadable."""
+    try:
+        if not acc or acc.get("owner") != PUMP_AMM_PROGRAM:
+            return 0.0
+        raw = base64.b64decode(acc["data"][0])
+        if len(raw) < KEPT_FEES_OFFSET + 16:
+            return 0.0
+        protocol, creator = struct.unpack_from("<QQ", raw, KEPT_FEES_OFFSET)
+        return (protocol + creator) / 1e9
+    except (KeyError, IndexError, TypeError, ValueError, struct.error):
+        return 0.0
 
 
 def pool_virtual_quote_sol(acc: dict | None) -> float | None:
@@ -230,7 +255,7 @@ class PoolPriceWatcher:
             # sum isn't, so a sum at or under zero is a misread and gets no price
             if base and base > 0 and quote is not None and virtual is not None and quote + virtual > 0:
                 out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual,
-                                      _mint_supply(by_addr.get(mint)))
+                                      _mint_supply(by_addr.get(mint)), pool_kept_fees_sol(by_addr.get(v.pool)))
         return out
 
     async def curve_prices(self, mints: list[str]) -> dict[str, CurvePrice]:
