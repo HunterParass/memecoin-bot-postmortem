@@ -904,8 +904,13 @@ STALE_SETTINGS = (
 
 
 def stale_settings(raw: dict) -> list[str]:
-    """Warnings for settings in a config file that override a default research has since changed."""
+    """Warnings for settings in a config file that override a default research has since changed, and for an
+    exits.<strategy> section, which the bot never reads (BOOST's exits are exit_overrides.boost)."""
     out = []
+    for name, section in ((raw.get("exits") or {}) if isinstance(raw.get("exits"), dict) else {}).items():
+        if name in StrategyExitOverrides.model_fields and isinstance(section, dict):
+            out.append(f"config.yaml has an exits.{name} section, which the bot ignores: move its lines to "
+                       f"exit_overrides.{name} (e.g. memebot set exit_overrides.{name}.KEY=VALUE).")
     for path, is_stale, why in STALE_SETTINGS:
         node = raw
         for key in path:
@@ -913,6 +918,35 @@ def stale_settings(raw: dict) -> list[str]:
         if node is not None and is_stale(node):
             out.append(f"config.yaml sets {'.'.join(path)}: {node!r}, but {why}.")
     return out
+
+
+def setting_problem(key: str) -> str | None:
+    """Why the dotted `key` names nothing the bot reads, or None. Settings the config doesn't know are ignored without
+    a word, so `memebot set exits.boost.x=...` saved fine and changed nothing (BOOST's exits are
+    exit_overrides.boost; Oct 8). exit_overrides.<strategy>.<key> takes the exits' keys; other dicts take any key."""
+    import types
+    import typing
+
+    node: object = Config
+    parts = key.split(".")
+    for i, part in enumerate(parts):
+        here = ".".join(parts[:i + 1])
+        if isinstance(node, type) and issubclass(node, BaseModel):
+            fields = node.model_fields
+            if part not in fields:
+                hint = (f"; a strategy's own exits are exit_overrides.{'.'.join(parts[1:])}"
+                        if parts[0] == "exits" and part in StrategyExitOverrides.model_fields else "")
+                return f"{here} is not a setting{hint}"
+            ann = fields[part].annotation
+            if typing.get_origin(ann) in (typing.Union, types.UnionType):   # `X | None`: the model, if one
+                ann = next((a for a in typing.get_args(ann) if isinstance(a, type) and issubclass(a, BaseModel)),
+                           ann)
+            node = ExitConfig if node is StrategyExitOverrides else ann   # exit_overrides.<strategy>.<exit setting>
+        else:
+            # a dict (variants, extra headers) takes any key; past a plain value nothing more can follow
+            is_dict = node is dict or typing.get_origin(node) is dict
+            return None if is_dict else f"{'.'.join(parts[:i])} is a single value, not a section"
+    return None
 
 
 def live_trading_confirmed() -> bool:

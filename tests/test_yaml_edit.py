@@ -51,3 +51,27 @@ def test_memebot_set_writes_valid_changes_and_refuses_bad_ones(tmp_path, capsys)
     assert "execution.router: auto -> build" in capsys.readouterr().out
     assert cmd_set(argparse.Namespace(config=str(cfg), pairs=["execution.router=teleport"])) == 1
     assert yaml.safe_load(cfg.read_text())["execution"]["router"] == "build"     # untouched
+
+
+def test_memebot_set_refuses_a_setting_the_bot_would_silently_ignore(tmp_path, capsys):
+    """Oct 8: `memebot set exits.boost.boost_sell_on_agent_buy=true` saved and changed nothing (unknown keys load
+    fine and are ignored; BOOST's exits are exit_overrides.boost). Now it is refused and the right path named."""
+    from memebot.cli import cmd_set
+    from memebot.config import setting_problem, stale_settings
+
+    assert setting_problem("exit_overrides.boost.boost_sell_on_agent_buy") is None
+    assert setting_problem("strategies.boost.sell_slippage_bps") is None
+    assert setting_problem("strategies.boost.shadow_variants.anything.stop_pct") is None   # a dict: any key
+    assert "exit_overrides.boost.boost_hybrid_at_s" in setting_problem("exits.boost.boost_hybrid_at_s")
+    assert "not a setting" in setting_problem("exit_overrides.boost.no_such_exit")
+    assert "single value" in setting_problem("execution.router.fast")
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text(TEXT, encoding="utf-8")
+    assert cmd_set(argparse.Namespace(config=str(cfg), pairs=["exits.boost.boost_sell_on_agent_buy=true"])) == 1
+    assert "exit_overrides.boost.boost_sell_on_agent_buy" in capsys.readouterr().out
+    assert cfg.read_text() == TEXT                                                          # untouched
+    assert cmd_set(argparse.Namespace(config=str(cfg), pairs=["exit_overrides.boost.boost_sell_on_agent_buy=true"])) == 0
+    from memebot.config import load_config
+    assert load_config(str(cfg)).exits_for("boost").boost_sell_on_agent_buy is True
+    # a section written the old way is flagged at start-up
+    assert any("exits.boost section" in m for m in stale_settings({"exits": {"boost": {"boost_hybrid_at_s": 30}}}))

@@ -840,7 +840,7 @@ def section_ranking(models, buyers, our_buy, sellers, our_sale, clock, pvr, live
          cap_gain, "noisy (CIs include 0); 0 of 1,202 sales at our size were sandwiched"),
         ("sale latency, per 0.5 s cut (live.py sell: reuse the balance read; skip the SOL read for sells)",
          f"{pts(l15)} vs the price seen at 1.5 s", f"{pts(l1)} at 1.0 s", l1 - l15, "code; the mean is a few dumping coins"),
-        ("agent-timed sale (exits.boost.boost_sell_on_agent_buy: true; built, off)", "fixed 300 s", "agent's next buy",
+        ("agent-timed sale (exit_overrides.boost.boost_sell_on_agent_buy: true; built, off)", "fixed 300 s", "agent's next buy",
          0.005, "research/margin_study.py: +0.4-0.8 pts, CI ~0 to +0.9"),
         ("buy priority fee 0.0001 -> 0.00002 SOL (strategies.boost.priority_fee_sol)", "0.198%", "0.047%",
          0.00008 / STAKE, "buys don't race: drift +0.05% over 1.5 s; keep the sale's 0.0001 (a slot of sale delay ~0.2 pts)"),

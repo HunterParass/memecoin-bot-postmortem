@@ -399,12 +399,18 @@ def cmd_set(args: argparse.Namespace) -> int:
     if not path.exists():
         console.print(f"[red]no {path}[/]: run `memebot init` first")
         return 1
+    from .config import setting_problem
+
     text = path.read_text(encoding="utf-8-sig")
     changes = []
     for item in args.pairs:
         key, sep, raw = item.partition("=")
         if not sep or not key.strip():
             console.print(f"[red]{item!r}[/]: write it as section.key=value, e.g. execution.router=build")
+            return 1
+        problem = setting_problem(key.strip())
+        if problem:   # the config would load and silently ignore it
+            console.print(f"[red]Not changed:[/] {problem}")
             return 1
         value = yaml.safe_load(raw) if raw.strip() else ""
         text, old = set_value(text, key.strip(), value)

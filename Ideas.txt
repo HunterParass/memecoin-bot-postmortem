@@ -2553,8 +2553,8 @@ and graduation price curves (`memebot migration-curve`).
     are burned, so it can be read in the bot's existing 2 s pool reads, no new calls) gains about +0.4 to
     +0.8 points a trade depending on reaction time, positive in both halves of the coins. ~10% of the round
     trip's cost. BUILT Oct 7, off by default (it changes how the bot sells): the pool reads now carry the
-    mint's supply; `exits.boost.boost_sell_on_agent_buy: true` sells from 294 s on the agent's next buy,
-    at the latest 306 s. To try it in paper: `memebot set exits.boost.boost_sell_on_agent_buy=true` and
+    mint's supply; `exit_overrides.boost.boost_sell_on_agent_buy: true` sells from 294 s on the agent's next buy,
+    at the latest 306 s. To try it in paper: `memebot set exit_overrides.boost.boost_sell_on_agent_buy=true` and
     `memebot restart`; the shadow book still records every coin's 300 s result, so paper vs shadow shows
     the gain.
     Also measured: PumpSwap's fee tier doesn't move (391 SOL median market cap at 300 s, 1.20-1.25%); the
