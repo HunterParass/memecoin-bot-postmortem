@@ -11,7 +11,10 @@ anything to the price at the same moment, and is an exit on it worth money?
 PRE-REGISTERED DESIGN (written and committed before the test and holdout sets were analysed)
 - Coins: SOL-paired graduations with pump.fun's buyback (boost_mode not NONE), on the curve 60 s+ (not one-buy
   launches), 1-s candles to g+300 and a pool tape (pump.fun's trades, g-2 .. g+31 s) that pages to its start and
-  holds the migration record (the 85.005 SOL / 793.1M token deposit that opens the pool). Population A: all of
+  shows where the pool begins: the buy that completes the curve (its virtual SOL after the buy is 115.005, from the
+  trade's SOL and tokens alone, as research/margin_study.py does). AMENDED Oct 8 before any outcome was looked at:
+  the design first named the migration record (85.005 SOL / 793.1M tokens), which pump.fun's feed only shows for
+  one-buy launches; the boundary rule doesn't touch the hypotheses. Population A: all of
   them. Population B: the coins our rule buys (holdout_check.rule_coins on the same folders).
 - Label: a wipe-out = the 1-s close at g+300 under 0.3x GRAD_PRICE_SOL (P).
 - Sets, by time: DEV = data/cliff + cliff_oct6 (Oct 4 16:34 - Oct 6 01:32 UTC; holds the 55 discovery tapes);
@@ -251,6 +254,7 @@ LAND_S = 2.0          # decision to landing
 SALE_T = 302.0        # today's sale: the first 2 s read at 300 s+, landing ~2 s later
 FEE = 0.0125
 MIG_SOL, MIG_TOK = 85.005359, 793.1e6
+CURVE_K, CURVE_DONE_SOL = 30.0 * 1_073_000_191.0, 115.005359
 
 
 def candles_of(d: dict):
@@ -265,15 +269,26 @@ def candles_of(d: dict):
     return cs, at
 
 
+def curve_v(t: dict) -> float:
+    """The curve's virtual SOL just before a buy, from its SOL and tokens alone (constant product, K = 30 x 1.073B)."""
+    import math
+    x, y = t["sol"], t["tokens"]
+    return (-x + math.sqrt(x * x + 4 * CURVE_K * x / y)) / 2
+
+
 def pool_of(tape: dict, g: float):
-    """The pool's trades (after the migration record), the agent's wallet, or None if the tape can't be read."""
+    """The pool's trades (after the buy that completes the curve), the agent's wallet, or None if the tape doesn't
+    show where the pool begins."""
     tr = sorted((t for t in tape.get("trades") or [] if t["sol"] > 0 and t["tokens"] > 0),
                 key=lambda t: (t["slot"], t["idx"]))
-    mig = next((i for i, t in enumerate(tr) if t["is_buy"] and abs(t["sol"] - MIG_SOL) < 0.02
-                and abs(t["tokens"] - MIG_TOK) < 2e6), None)
-    if mig is None:
+    done = next((i for i, t in enumerate(tr) if t["is_buy"] and abs(t["ts"] - g) <= 6
+                 and abs(curve_v(t) + t["sol"] - CURVE_DONE_SOL) < 5e-4), None)
+    if done is None:
+        done = next((i for i, t in enumerate(tr) if t["is_buy"] and abs(t["sol"] - MIG_SOL) < 0.02
+                     and abs(t["tokens"] - MIG_TOK) < 2e6), None)
+    if done is None:
         return None
-    pool = tr[mig + 1:]
+    pool = tr[done + 1:]
     by: dict[str, list] = {}
     for t in pool:
         by.setdefault(t["wallet"], []).append(t)
@@ -337,7 +352,7 @@ def load_coins() -> list[dict]:
                 continue
             got = pool_of(tape, g)
             if got is None:
-                why["no migration record"] = why.get("no migration record", 0) + 1
+                why["no pool start in the tape"] = why.get("no pool start in the tape", 0) + 1
                 continue
             pool, agent = got
             cs, at = candles_of(d)
