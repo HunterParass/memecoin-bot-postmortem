@@ -55,6 +55,9 @@ FAILFAST_CUTS = ((50, -37.4, 0.64), (75, -33.8, 0.67), (100, -32.6, 0.68), (150,
 # never-graduates losing ~70-80% put it at ~86-90%; it was 0.80, so the alert email and live-check passed shares
 # that lose money.
 BREAK_EVEN_GRAD = 0.87
+# The scorecard compares the skipped small-buy climbs with the bought coins from this many on: the Oct 6-8 live
+# watches' 13 skipped coins (all graduated) were a 4% chance at the bought coins' 78%, so ~15 can tell (#203).
+SKIP_VERDICT_N = 15
 
 
 def break_even_grad(trades, ret=None) -> tuple[float, bool]:
@@ -1400,9 +1403,24 @@ class ShadowBook:
             out.append(f"  10x+ coins: {ten} ({ten / len(kept) * 100:.2f} per 100)   [~0.36 per 100 makes the month pay "
                        f"at ~88% graduating (#265); October replay: 0 in ~350]")
         if skipped:
-            xs = statistics.mean(t.ret_pct for t in skipped)
-            out.append(f"  small-buy climbs skipped: {len(skipped)}, they averaged {xs:+.0f}% in the shadow book   "
-                       f"[-18% to -59%]")
+            rets = [t.ret_pct for t in skipped]
+            xs, sg = statistics.mean(rets), sum(t.graduated_at is not None for t in skipped) / len(skipped)
+            out.append(f"  small-buy climbs skipped: {len(skipped)}, graduated {sg:.0%}, they averaged {xs:+.0f}% "
+                       f"(typical {statistics.median(rets):+.0f}%) in the shadow book   [Jul-Sep: graduated 40-56%, "
+                       f"-18% to -59%; October live watches: 13 of 13 graduated, +47%]")
+            if kept and len(skipped) >= SKIP_VERDICT_N:
+                ka = statistics.mean(t.ret_pct for t in kept)
+                if sg >= grad and xs >= ka:
+                    out.append("  -> the skipped coins did at least as well as the bought ones: the skip is costing "
+                               "money (to turn it off: memebot set strategies.boost.min_climb_avg_buy_sol=0)")
+                elif sg < grad and xs < ka:
+                    out.append("  -> the skipped coins did worse than the bought ones: the skip is doing its job")
+                else:
+                    out.append("  -> mixed: the skipped coins did better on one count and worse on the other; keep "
+                               "watching")
+            elif kept:
+                out.append(f"  -> {len(skipped)} skipped so far; the line compares them with the bought coins from "
+                           f"{SKIP_VERDICT_N} on")
         bought = [t for t in self.trades if now - t.ts <= days * 86400 and t.decision.startswith("bought")]
         blind = [t for t in bought if t.features.get("climb_read")]
         if blind:   # the climb read timed out or failed: bought without the small-buy check (#203)

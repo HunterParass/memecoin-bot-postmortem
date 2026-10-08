@@ -2316,7 +2316,8 @@ async def test_the_scorecard_puts_the_fast_numbers_next_to_the_history():
     text = "\n".join(book.scorecard(NOW))
     assert "4 trades: average +43.0%, typical +5.0%, without the best one -26.0%" in text
     assert "graduated after the buy: 75%" in text and "jackpots (3x or more): 1 (25.0 per 100)" in text
-    assert "small-buy climbs skipped: 1, they averaged -60%" in text and "Verdict: too early" in text
+    assert "small-buy climbs skipped: 1, graduated 0%, they averaged -60% (typical -60%)" in text
+    assert "1 skipped so far" in text and "Verdict: too early" in text
     eng = boost_engine([10.0] * 20)
     tg = TelegramCommander("TOKEN", "42", eng)
     assert (await tg.handle("/scorecard")).startswith("BOOST scorecard")
@@ -2695,3 +2696,27 @@ def test_spike_exit_line_measures_a_5x_take_profit_and_the_3x_trail_on_stored_pa
     assert "sold 2;" in tp            # only the spikes reached 5x
     assert trail.split("sold ")[1].startswith("4")   # the spikes, and the 3.2x coins that turned over
     assert float(tp.split(" ")[0]) > 0 and float(trail.split(" ")[0]) > float(tp.split(" ")[0])
+
+
+def test_the_scorecard_says_whether_the_small_buy_skip_is_costing_money():
+    """Ideas #203: in the Oct 6-8 live watches all 13 skipped coins graduated; the paper week's line has to show
+    the skipped coins' graduation share next to the bought ones', and say which way it points."""
+    from memebot.strategy.boost import SKIP_VERDICT_N
+
+    def book_with(skipped_ret, skipped_grad):
+        book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+        rows = ([(10.0, True, False)] * 16 + [(-80.0, False, False)] * 4
+                + [(skipped_ret, skipped_grad, True)] * SKIP_VERDICT_N)
+        for i, (ret, grad, small) in enumerate(rows):
+            st = book.record(trig(f"S{i}", ts=NOW - 3600), traded=True)
+            st.exit_ts, st.ret_pct, st.reason = NOW - 60, ret, "test"
+            st.graduated_at = NOW - 600 if grad else None
+            if small:
+                st.decision = "small-buy climb"
+        return "\n".join(book.scorecard(NOW))
+
+    text = book_with(40.0, True)
+    assert f"small-buy climbs skipped: {SKIP_VERDICT_N}, graduated 100%, they averaged +40%" in text
+    assert "the skip is costing money" in text and "min_climb_avg_buy_sol=0" in text
+    assert "the skip is doing its job" in book_with(-60.0, False)
+    assert "mixed" in book_with(-60.0, True)
