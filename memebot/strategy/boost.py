@@ -50,7 +50,11 @@ FILL_MODEL = 5   # bumped when the replay changes; closed shadow trades from the
 # (best and worst 10% dropped) and the graduation share fall below these cuts in fewer than 1 in 10 healthy runs.
 FAILFAST_CUTS = ((50, -37.4, 0.64), (75, -33.8, 0.67), (100, -32.6, 0.68), (150, -30.5, 0.69), (200, -29.1, 0.70),
                  (300, -27.6, 0.71), (500, -26.0, 0.72))
-BREAK_EVEN_GRAD = 0.80   # share of buys that must graduate for the rule to break even (history: 74-86%)
+# The share of buys that must graduate for the rule to break even when our own trades can't measure it yet.
+# Oct 8 audit: October's graduates (+12-17% before costs, ~5 points of real costs on those prices) against
+# never-graduates losing ~70-80% put it at ~86-90%; it was 0.80, so the alert email and live-check passed shares
+# that lose money.
+BREAK_EVEN_GRAD = 0.87
 
 
 def break_even_grad(trades, ret=None) -> tuple[float, bool]:
@@ -353,6 +357,16 @@ DEAD_COIN_PCT = 30.0
 DEAD_COIN_S = 5.0
 SLOT_DEAD_PCT = 50.0
 SLOT_DEAD_S = 300.0
+
+
+def off_high_pct(candles: list, entry_ts: float, window_s: float = 1800.0) -> float | None:
+    """How far (%) the last 1-minute close before `entry_ts` sat under the highest close of the `window_s` before it
+    (Ideas #262's "steady vs choppy"), from the resolver's candles (time, open, high, low, close). None with under 5
+    candles in the window."""
+    closes = [c[4] for c in candles if entry_ts - window_s <= c[0] <= entry_ts and c[4]]
+    if len(closes) < 5:
+        return None
+    return round((1 - closes[-1] / max(closes)) * 100, 3)
 
 
 def dead_coin_sale(path: list, t0: float, entry_ts: float, entry_price: float, until: float,
@@ -1047,6 +1061,9 @@ class ShadowBook:
                         t.no_entry = False
                         t.exit_ts, t.ret_pct, t.reason = r["exit_ts"], r["ret"], r["reason"]
                         t.entry_ts, t.entry_price = r["entry_ts"], r["entry_px"]
+                        off = off_high_pct(candles, t.entry_ts)
+                        if off is not None:
+                            t.features["off_high30_pct"] = off   # the steady line (#262; audit Oct 8)
                         closed += not was_done
             if self._touch_pending(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, now,
@@ -1425,24 +1442,19 @@ class ShadowBook:
 
     def steady_line(self, now: float, days: float = 14.0, cut_pct: float = STEADY_CUT_PCT) -> str | None:
         """Ideas #262: the rule's buys that came in steady (within `cut_pct` of their 30-minute high at the buy) vs
-        choppy, on our own shadow trades' price paths, never-graduates included. research/entry_edge_study.py found
-        steady beat choppy out of sample on October's graduates (+20% vs +5% a trade before costs) but held as many
-        never-graduates in a live watch; only our own trades, with their graduation share, can settle it."""
-        if self.store is None:
-            return None
+        choppy, on our own shadow trades, never-graduates included. research/entry_edge_study.py found steady beat
+        choppy out of sample on October's graduates (+20% vs +5% a trade before costs) but held as many
+        never-graduates in a live watch; only our own trades, with their graduation share, can settle it. The high
+        comes from the resolver's 1-minute candles (off_high30_pct, recorded since Oct 8): the stored price paths
+        start only 3 minutes before the buy, which made the first version measure a 3-minute high (audit, Oct 8)."""
         groups: dict[str, list[ShadowTrade]] = {"steady": [], "choppy": []}
         for t in self.trades:
             if (not t.closed or t.entry_ts is None or now - t.ts > days * 86400
                     or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
                 continue
-            data = self.store.path_get(t.mint)
-            if not data or not data.get("path"):
+            off = t.features.get("off_high30_pct")
+            if off is None:
                 continue
-            t0 = data.get("t0", t.ts)
-            pts = [p for s, p in data["path"] if p and t.entry_ts - 1800 <= t0 + s <= t.entry_ts]
-            if len(pts) < 10:
-                continue
-            off = (1 - pts[-1] / max(pts)) * 100
             groups["steady" if off <= cut_pct else "choppy"].append(t)
         if sum(len(v) for v in groups.values()) < 10:
             return None

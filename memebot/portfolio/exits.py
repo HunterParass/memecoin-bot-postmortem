@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 from ..config import ExitConfig
 from ..constants import BOOST_WINDOW_S, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
-from ..models import MarketSnapshot, Position
+from ..models import MarketSnapshot, Position, Stage
 
 
 @dataclass
@@ -120,7 +120,7 @@ def decide_exit(
         return ExitDecision(1.0, "emergency: creator is selling", urgent=True)
 
     # 1b. A dead coin on the curve (#266): stayed dead_coin_pct below our entry for dead_coin_hold_s
-    if cfg.dead_coin_pct > 0 and pos.migrated_at is None:
+    if cfg.dead_coin_pct > 0 and pos.migrated_at is None and pos.stage == Stage.CURVE:
         if gain <= -cfg.dead_coin_pct:
             if pos.dead_since is None:
                 pos.dead_since = now

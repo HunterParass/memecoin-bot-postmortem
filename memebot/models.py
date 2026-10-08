@@ -217,7 +217,8 @@ class Position:
     code_version: str = ""               # the bot's git commit when it opened (Ideas #226)
     agent_buy_at: float | None = None    # last time pump.fun's buyback agent was seen buying (its burn; #263)
     dead_since: float | None = None      # on the curve, below the dead-coin line since (#266; not persisted)
-    hybrid_held: bool = False            # the hybrid exit looked and kept it for the normal sale (#265)
+    hybrid_held: bool = False            # the hybrid exit looked and kept it for the normal sale (#265; restored
+                                         # after a restart, so a kept coin isn't judged again)
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

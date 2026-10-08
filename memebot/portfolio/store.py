@@ -149,12 +149,13 @@ class Store:
         self.conn = sqlite3.connect(str(path), check_same_thread=not THREADED_BACKUP)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        have = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}
         for col in ("latency_ms REAL",   # added after the first release: how long each order took, decision -> fill
                     "sol_usd REAL"):     # SOL/USD at the fill (Oct 8): `memebot tax-export` values trades in CAD
-            try:
+            # only what's missing; any other error (a database locked by a reader) must stop the start-up rather
+            # than leave a journal every trade write then fails on (audit, Oct 8)
+            if col.split()[0] not in have:
                 self.conn.execute(f"ALTER TABLE trades ADD COLUMN {col}")
-            except sqlite3.OperationalError:
-                pass
         self.conn.commit()
 
     @classmethod

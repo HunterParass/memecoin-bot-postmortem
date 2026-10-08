@@ -44,11 +44,11 @@ def test_live_check_says_go_only_when_every_required_box_passes():
     cfg.risk.max_drawdown_pct = 40.0
     store = Store(":memory:")
     book = ShadowBook(cfg.strategies.boost, store)
-    for i in range(240):                        # 15 days, 90% graduated, a 3x every 20 trades
+    for i in range(240):                        # 15 days, 95% graduated, a 3x every 20 trades
         st = book.record(trig(f"L{i}", ts=NOW - 15 * 86400 + i * 5000), traded=True)
         st.exit_ts, st.reason = st.ts + 400, "test"
-        st.ret_pct = 220.0 if i % 20 == 0 else (-85.0 if i % 10 == 9 else 4.0)
-        st.graduated_at = None if i % 10 == 9 else st.ts + 100
+        st.ret_pct = 220.0 if i % 20 == 0 else (-85.0 if i % 20 == 19 else 4.0)
+        st.graduated_at = None if i % 20 == 19 else st.ts + 100
         if i >= 140:                            # the last 100 also traded on paper, matching their twins
             p = Position(mint=st.mint, symbol=st.symbol, strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0,
                          entry_sol=0.05, tokens=1.0, opened_at=st.ts)

@@ -313,7 +313,7 @@ class Engine:
                     pair_address=d.get("pair_address"), entry_mcap_usd=d.get("entry_mcap_usd"),
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
                     boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
-                    code_version=d.get("code_version", ""),
+                    code_version=d.get("code_version", ""), hybrid_held=d.get("hybrid_held", False),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 self.portfolio.positions[pos.mint] = pos
@@ -1654,18 +1654,19 @@ class Engine:
                 or not self.sol_price:
             return 0
         now = self.clock.now()
-        # graduated BOOST coins past their sale time with no pool to price from: sell on the last price (#E4)
+        # graduated BOOST coins past their sale time with no pool to price from: sell on the last price (#E4). They
+        # run with the other positions' exits, not before them: one slow sale mustn't hold up the rest (audit Oct 8)
+        jobs = []
         for p in self.portfolio.open_positions():
             ex = self.cfg.exits_for(p.strategy)
             if (p.stage != Stage.CURVE and not p.pair_address and p.migrated_at is not None and not p.boost_sold
                     and ex.sell_into_boost_pct > 0 and now - p.migrated_at >= ex.boost_sell_after_s):
-                await self._manage_locked(p, None, now)
+                jobs.append(self._manage_locked(p, None, now))
         held = [p for p in self.portfolio.open_positions() if p.stage != Stage.CURVE and p.pair_address]
         on_curve = [p for p in self.portfolio.open_positions() if p.stage == Stage.CURVE]
-        if not held and not on_curve:
+        if not held and not on_curve and not jobs:
             return 0
         now = self.clock.now()
-        jobs = []
         if on_curve:
             jobs += await self._curve_price_jobs(on_curve, now)
         try:
@@ -1853,12 +1854,10 @@ class Engine:
                                                   f"({fill.error}); the bot tries again and closes the position if "
                                                   f"the tokens are gone.")
             if fill.error == "no token balance":
-                # Sold manually or transferred out: stop managing a position we no longer hold.
-                self.portfolio.write_off(pos, now, "no tokens left in wallet")
-                self.store.upsert_position(pos)
-                self.reclaim_accounts([pos.mint])
-                await self._on_closed(pos, "no tokens left in wallet", now, emergency=False)
-                await self.notifier.send("sell", f"{pos.symbol}: wallet has no tokens left, position closed")
+                # The tokens are gone: an earlier sale whose outcome was unknown may have landed (its transaction
+                # record says what it paid; audit Oct 8: this used to book a landed sale as a total loss), or they
+                # were sold by hand or moved out.
+                await self._close_missing(pos, now, why="the wallet has no tokens left")
             elif self._unsellable(pos, now):
                 reason = (f"unsellable: {pos.failed_sells} sell attempts failed over "
                           f"{(now - (pos.first_failed_sell_at or now)) / 60:.0f} min ({fill.error})")
@@ -2040,7 +2039,8 @@ class Engine:
             self._missing.pop(mint)
         return closed
 
-    async def _close_missing(self, pos: Position, now: float) -> None:
+    async def _close_missing(self, pos: Position, now: float,
+                             why: str = "no tokens in the wallet on two checks in a row") -> None:
         """Close a position whose tokens are gone. A sale of it whose outcome was unknown may have landed: its
         transaction record says what it paid. Without one the realised amount is unknown and the rest is written
         off, which the exit reason says."""
@@ -2072,7 +2072,7 @@ class Engine:
         self.store.event("reconcile", note, pos.mint, ts=now)
         await self._on_closed(pos, note, now, emergency=False)
         self.reclaim_accounts([pos.mint])
-        msg = f"{pos.symbol}: no tokens in the wallet on two checks in a row; position closed as {note}."
+        msg = f"{pos.symbol}: {why}; position closed as {note}."
         log.warning(msg)
         await self.notifier.send("error", msg)
 

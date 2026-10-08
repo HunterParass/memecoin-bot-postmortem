@@ -786,11 +786,17 @@ class Config(BaseModel):
         return v.lower()
 
     def exits_for(self, strategy: str) -> ExitConfig:
-        """Base exit config merged with the strategy's overrides."""
-        overrides = getattr(self.exit_overrides, strategy, None) or {}
-        if not overrides:
+        """Base exit config merged with the strategy's built-in overrides and then the user's. A user's
+        exit_overrides.<strategy> section only changes the keys it names: before Oct 8 it replaced the built-in dict,
+        so `memebot set exit_overrides.boost.boost_hybrid_at_s=30` silently gave BOOST a 25% stop and no 300 s sale.
+        Values are type-checked (a "50%" fails at load, not inside every exit decision)."""
+        field = StrategyExitOverrides.model_fields.get(strategy)
+        builtin = field.default_factory() if field is not None and field.default_factory else {}
+        user = getattr(self.exit_overrides, strategy, None) or {}
+        merged = {**builtin, **user}
+        if not merged:
             return self.exits
-        return self.exits.model_copy(update=overrides)
+        return ExitConfig.model_validate({**self.exits.model_dump(), **merged})
 
     def strategy_config(self, name: str) -> StrategyToggle:
         return getattr(self.strategies, name)
@@ -866,6 +872,8 @@ def load_config(path: str | Path | None = "config.yaml") -> Config:
     if path is not None and Path(path).exists():
         data = yaml.safe_load(Path(path).read_text(encoding="utf-8-sig")) or {}
     cfg = Config.model_validate(data)
+    for name in StrategyExitOverrides.model_fields:   # a bad exit override fails here, not in every exit decision
+        cfg.exits_for(name)
     helius = os.getenv("HELIUS_API_KEY")
     if helius and cfg.api.rpc_url == ApiConfig().rpc_url:
         cfg.api.rpc_url = f"https://mainnet.helius-rpc.com/?api-key={helius}"

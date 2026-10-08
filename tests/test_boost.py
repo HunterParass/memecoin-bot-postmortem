@@ -2366,7 +2366,7 @@ def test_exit_timing_compares_other_sale_times_on_stored_paths():
 
 
 def test_steady_line_splits_our_buys_by_how_far_they_were_under_their_high_at_the_buy():
-    from memebot.strategy.boost import GRAD_PRICE_SOL
+    from memebot.strategy.boost import GRAD_PRICE_SOL, off_high_pct
 
     gp = GRAD_PRICE_SOL
     book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"), exit_after_s=300.0)
@@ -2376,13 +2376,21 @@ def test_steady_line_splits_our_buys_by_how_far_they_were_under_their_high_at_th
         st.entry_ts, st.exit_ts, st.reason = NOW + 600, NOW + 1200, "sold into BOOST"
         st.ret_pct = 20.0 if steady else -10.0
         st.graduated_at = NOW + 900 if steady or i < 10 else None   # two choppy coins never graduate
-        # steady: a climb to 0.9 at the buy; choppy: up to 0.95, back to 0.88 at the buy (7% under its high)
-        path = [[s, gp * (0.6 + 0.3 * s / 600)] for s in range(0, 601)] if steady else \
-            [[s, gp * (0.95 if 300 <= s < 500 else 0.88)] for s in range(0, 601)]
-        book.store.path_put(st.mint, NOW, {"t0": NOW, "path": path})
+        # steady: a climb to 0.9 at the buy; choppy: up to 0.95 twenty minutes earlier, back to 0.88 at the buy
+        # (7% under its 30-minute high): 1-minute candles (t, o, h, l, c), as the resolver reads them
+        closes = [gp * (0.6 + 0.3 * m / 30) for m in range(31)] if steady else \
+            [gp * (0.95 if 8 <= m < 12 else 0.88) for m in range(31)]
+        candles = [(NOW + 600 - 1800 + 60 * m, c, c, c, c) for m, c in enumerate(closes)]
+        off = off_high_pct(candles, NOW + 600)
+        assert (off == 0.0) if steady else (off == pytest.approx(7.37, abs=0.01))
+        st.features["off_high30_pct"] = off
     line = book.steady_line(NOW + 2000)
     assert line and "steady 6: +20.0% a trade" in line and "100% graduated" in line
     assert "choppy 6: -10.0% a trade" in line and "67% graduated" in line
+    # a 3-minute price path alone (what the first version measured) no longer counts: no feature, no line
+    book.trades[0].features.pop("off_high30_pct")
+    assert "steady 5" in book.steady_line(NOW + 2000)
+    assert off_high_pct(candles[-3:], NOW + 600) is None
 
 
 def test_scorecard_verdict_flags_a_broken_run_and_reads_graduation_against_break_even():
