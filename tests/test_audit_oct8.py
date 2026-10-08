@@ -115,3 +115,33 @@ def test_report_groups_every_boost_sale_in_one_exit_row():
     assert exit_bucket("sell into BOOST buyback, after the agent's buy 2s ago (297s, +5%)") == "agent-timed sale"
     assert exit_bucket("hybrid exit: 0.95x the graduation price at g+30") == "hybrid exit"
     assert exit_bucket("stop loss -25%") == "stop loss"
+
+
+def test_the_documented_spike_exit_settings_sell_a_5x_spike_and_a_turned_3x_run_before_the_sale(tmp_path):
+    """Ideas #281's switch-on commands, through memebot set and the real exit rules: before the 300 s sale a 5x spike
+    is sold by the take-profit, a 3x run that falls 40% from its high by the trailing stop, and a 2x coin is kept."""
+    import argparse
+
+    from memebot.cli import cmd_set
+    from memebot.portfolio.exits import decide_exit
+
+    cfg_path = tmp_path / "config.yaml"
+    cfg_path.write_text(open("config.example.yaml", encoding="utf-8").read(), encoding="utf-8")
+    for pairs in (["exit_overrides.boost.trailing_activate_pct=200", "exit_overrides.boost.trailing_distance_pct=40"],
+                  ["exit_overrides.boost.trailing_tighten=1"],
+                  ["exit_overrides.boost.take_profits=[{gain_pct: 400, sell_fraction: 1.0}]"]):
+        assert cmd_set(argparse.Namespace(config=str(cfg_path), pairs=pairs)) == 0
+    ex = load_config(cfg_path).exits_for("boost")
+    assert ex.sell_into_boost_pct > 0 and ex.boost_sell_after_s == 300.0 and ex.stop_loss_pct == 100.0
+
+    def pos(high_x):
+        p = Position(mint="M", symbol="m", strategy="boost", stage=Stage.MIGRATED, entry_price_usd=1.0, entry_sol=0.05,
+                     tokens=1000.0, opened_at=0.0, remaining_tokens=1000.0, migrated_at=100.0)
+        p.high_price_usd, p.boost_mode = high_x, "IN_PROGRESS"
+        return p
+
+    d = decide_exit(pos(5.0), 5.0, ex, 200.0)                     # 100 s after graduation, at 5x
+    assert d is not None and d.sell_fraction == 1.0 and "take profit" in d.reason
+    d = decide_exit(pos(3.2), 3.2 * 0.59, ex, 200.0)              # was 3.2x, now 41% off its high
+    assert d is not None and "trailing stop" in d.reason
+    assert decide_exit(pos(2.0), 1.9, ex, 200.0) is None          # 2x and wobbling: kept for the 300 s sale
