@@ -8,8 +8,9 @@ Jupiter developer docs (see RESEARCH.md).
 SOL_MINT = "So11111111111111111111111111111111111111112"
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 LAMPORTS_PER_SOL = 1_000_000_000
-# Rent-exempt deposit for an SPL token account (165 bytes). Refunded when the account is closed.
-TOKEN_ACCOUNT_RENT_SOL = 0.00203928
+# Rent-exempt deposit for a token account, refunded when the account is closed. pump.fun coins are Token-2022 (170
+# bytes); Solana's rent cut took it from 0.00203928 to 0.00151384 SOL (getMinimumBalanceForRentExemption, Oct 8).
+TOKEN_ACCOUNT_RENT_SOL = 0.00151384
 
 # Programs
 TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"

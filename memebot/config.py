@@ -363,6 +363,11 @@ class BoostStrategyConfig(StrategyToggle):
     # price 1-2 s after the decision was more than 8% higher on 0-1.2% of them (5%: 2.3-4.2%), so 8% costs almost
     # no fills. Paper's simulated slippage never reaches it; it protects real money.
     buy_slippage_bps: int | None = 800
+    # The BOOST sale's limit (a graduated coin, not an emergency; real money only, paper never hits it). At
+    # execution.default_slippage_bps (3%) the sale lands under its limit and fails on ~13-26% of trades, selling
+    # 10 s later into the dump (-1.2 points a trade); at 10% ~3% fail, and 0 of 1,202 sales of our size were
+    # sandwiched (research/cost_audit_study.py, Ideas #268). None = execution.default_slippage_bps.
+    sell_slippage_bps: int | None = 1000
     # Live money only after the shadow trades have proven themselves (paper mode ignores this):
     # this many closed over at least this many days, averaging above this (second-by-second results where
     # replayed), with the average minus `live_min_shadow_sd` standard errors still above it.

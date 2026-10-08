@@ -2445,6 +2445,11 @@ def test_dead_coin_line_measures_the_exit_on_our_own_paths():
     assert "1 coins that never graduated have no price path yet" in line
     gain = float(line.split("days): ")[1].split(" points")[0])
     assert gain > 0      # the dead coin sold near -60% instead of ending at -90%
+    fast, slow = line.split("\n")
+    assert "#217" in fast and "slot-minutes" not in fast
+    # the slot rule (50% for 300 s): sold at 20 + 300 + 2 s, 3,278 s before the time stop's sale -> 54.6 min / 7 trades
+    assert "sell once 50% below our entry for 300 s" in slow and "it would have sold 1, 0 of which" in slow
+    assert "it frees 8 slot-minutes a trade" in slow
 
 
 async def test_boost_buys_send_a_tight_slippage_limit_against_sandwiches():
@@ -2467,17 +2472,21 @@ def test_realistic_costs_rescore_shadow_trades_without_touching_the_book():
     cm = CostModel(ExecutionConfig(router="auto", priority_fee_sol=0.0005))   # the book's costs before Oct 5
     book_costs = SideCosts.from_model(cm, 0.07, 150.0, 0.0002)
     real = SideCosts.realistic(cm, 0.07, 150.0)
-    assert 4.0 < real.round_trip_pct < 5.0 < 7.0 < book_costs.round_trip_pct < 8.5
+    # #268: the fees as charged, no slippage padding (the replays' 2 s-late prices already carry the drift)
+    assert 2.5 < real.round_trip_pct < 3.5 < 7.0 < book_costs.round_trip_pct < 8.5
     assert cm.exe.router == "auto"                                    # the bot's own settings are untouched
     assert abs(book_costs.renet(book_costs, 12.3, True) - 12.3) < 1e-9
-    assert real.renet(book_costs, 0.0, True) > 3.0                    # a break-even trade in the book makes ~+3%
+    assert real.renet(book_costs, 0.0, True) > 4.0                    # a break-even trade in the book makes ~+5%
     book = ShadowBook(Config().strategies.boost, Store(":memory:"), costs=cm)
     for i, r in enumerate([0.0, 10.0, -5.0, 300.0, -88.0, 2.0]):
         st = book.record(trig(f"R{i}", ts=NOW - 3600), traded=True)
         st.exit_ts, st.ret_pct, st.reason = NOW - 60, r, "test"
         st.graduated_at = None if r == -88.0 else NOW - 600
     line = book.realistic_cost_line(NOW)
-    assert "6 trades average" in line and "round trip vs 7.6% in the book" in line
+    assert "6 trades (0 second by second) average" in line and "round trip vs 7.6% in the book" in line
+    book.trades[1].tick_ret_pct = 20.0                                 # the second-by-second result is preferred
+    assert book.realistic_cost_line(NOW).split("average ")[1] != line.split("average ")[1]
+    assert "(1 second by second)" in book.realistic_cost_line(NOW)
 
 
 async def test_one_email_when_graduation_falls_under_break_even_and_one_when_it_recovers():
@@ -2598,3 +2607,41 @@ def test_paper_vs_shadow_splits_the_gap_by_exit_so_a_new_exit_shows_what_it_adds
                      "exit_reason": why})
     line = book.paper_vs_shadow(rows)
     assert "by exit: dead coin 2 +52.5, 300 s sale 1 +0.0" in line
+
+
+async def test_the_boost_sale_has_its_own_slippage_limit_and_still_widens_after_a_slippage_failure():
+    """Ideas #268: at execution.default_slippage_bps (3%) the sale into the 300 s dump fails on ~13-26% of trades and
+    sells 10 s later; the BOOST sale gets 10%. Off (None), it keeps the execution default."""
+    from memebot.models import Fill, MarketSnapshot, Side
+
+    async def sale_limits(boost_limit):
+        eng = boost_engine([10.0] * 20)
+        old_exits(eng.cfg)
+        eng.cfg.strategies.boost.sell_slippage_bps = boost_limit
+        await eng.boost_once()
+        [p] = eng.portfolio.open_positions()
+        p.stage, p.migrated_at = Stage.MIGRATED, eng.clock.now()
+        real_sell, limits = eng.executor.sell, []
+
+        async def flaky(req):
+            limits.append(req.slippage_bps)
+            if len(limits) == 1:
+                return Fill(False, Side.SELL, req.mint, error="simulated transaction fails: {'Custom': 6004}")
+            return await real_sell(req)
+
+        eng.executor.sell = flaky
+
+        def snap():
+            return MarketSnapshot(mint=p.mint, ts=eng.clock.now(), price_usd=p.entry_price_usd * 1.5,
+                                  sol_price_usd=117.0, sources=["dexscreener"])
+
+        eng.clock.advance(185)
+        await eng._manage_position(p, snap(), eng.clock.now())
+        eng.clock.advance(11)
+        await eng._manage_position(p, snap(), eng.clock.now())
+        assert not p.is_open
+        return limits
+
+    assert Config().strategies.boost.sell_slippage_bps == 1000 and Config().execution.default_slippage_bps == 300
+    assert await sale_limits(1000) == [1000, 1200]     # 10%, then x1.6 capped at max_normal_slippage_bps (12%)
+    assert await sale_limits(None) == [300, 480]       # off: the execution default, widening as before

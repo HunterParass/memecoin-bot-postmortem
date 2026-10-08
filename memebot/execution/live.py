@@ -43,11 +43,14 @@ log = logging.getLogger(__name__)
 UNKNOWN_OUTCOME = "unknown outcome"   # a sent transaction we couldn't settle: it may have landed
 UNSAFE_ROUTE = "unsafe route"         # a /build route refused before signing (route_build.check_route)
 EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (60-90 s): past this a tx can't land
+CLOSE_ACCOUNT_FEE_SOL = 0.00001       # closing the emptied token account after the exit (5,000-5,440 lamports)
 
 
-def fill_from_tx(tx: dict | None, owner: str, mint: str) -> dict | None:
+def fill_from_tx(tx: dict | None, owner: str, mint: str, new_accounts: Iterable[str] = ()) -> dict | None:
     """Our side of one landed transaction, from getTransaction's meta: {"err", "d_lamports" (our wallet's SOL
-    change, fee included), "d_raw" (our token change in raw units), "decimals", "fee" (lamports)}, or None."""
+    change, fee included), "d_raw" (our token change in raw units), "decimals", "fee" (lamports), "rent" (lamports
+    deposited into those of `new_accounts` the transaction created: our token account, whose rent comes back when
+    it's closed after the exit)}, or None."""
     meta = (tx or {}).get("meta")
     if not meta:
         return None
@@ -73,8 +76,18 @@ def fill_from_tx(tx: dict | None, owner: str, mint: str) -> dict | None:
         return total, dec
     pre, dec1 = tok(meta.get("preTokenBalances"))
     post, dec2 = tok(meta.get("postTokenBalances"))
+    rent = 0
+    for acc in set(new_accounts):
+        if acc in keys:
+            j = keys.index(acc)
+            try:
+                before, after = int(meta["preBalances"][j]), int(meta["postBalances"][j])
+            except (KeyError, IndexError, TypeError, ValueError):
+                continue
+            if before == 0 and after > 0:
+                rent += after
     return {"err": meta.get("err"), "d_lamports": d_lamports, "d_raw": post - pre,
-            "decimals": dec2 if dec2 is not None else dec1, "fee": int(meta.get("fee") or 0)}
+            "decimals": dec2 if dec2 is not None else dec1, "fee": int(meta.get("fee") or 0), "rent": rent}
 
 
 def signature_of(signed: bytes) -> str | None:
@@ -178,7 +191,7 @@ class LiveExecutor:
         if amount >= raw * 0.995:
             amount = raw
         if self.exe.router == "build":
-            return await self._build_trade(req, req.mint, SOL_MINT, amount)
+            return await self._build_trade(req, req.mint, SOL_MINT, amount, token_read=(raw, decimals))
         if self._use_pumpportal(req):
             pct = "100%" if amount == raw else amount / 10**decimals
             return await self._pumpportal_trade(req, "sell", pct, denominated_in_sol=False)
@@ -262,9 +275,13 @@ class LiveExecutor:
         if state != "confirmed":
             return Fill(False, side, req.mint, signature=sig, error=f"{UNKNOWN_OUTCOME}: {err}")
         meas = None
+        try:
+            new_accounts = token_accounts(me, req.mint) if side == Side.BUY else []
+        except ValueError:   # not a real address (tests): no rent to find
+            new_accounts = []
         for k in range(self.meta_tries):
             try:
-                meas = fill_from_tx(await self.rpc.get_transaction(sig), me, req.mint)
+                meas = fill_from_tx(await self.rpc.get_transaction(sig), me, req.mint, new_accounts)
             except Exception as exc:
                 log.debug("getTransaction %s failed: %s", sig, exc)
             if meas is not None:
@@ -277,8 +294,14 @@ class LiveExecutor:
             sol = abs(meas["d_lamports"]) / LAMPORTS_PER_SOL
             tokens = abs(meas["d_raw"]) / 10**dec
             fees = meas["fee"] / LAMPORTS_PER_SOL
+            rent = meas.get("rent", 0) / LAMPORTS_PER_SOL if self.exe.close_empty_accounts else 0.0
+            if side == Side.BUY and rent > 0:
+                # our new token account's rent comes back when it's closed after the exit (engine.reclaim_accounts),
+                # so it isn't a cost of this trade: booking it made every live trade read ~3% worse than it was
+                # (research/cost_audit_study.py, Ideas #268). The close transaction's fee is booked instead, as in paper.
+                sol = max(0.0, sol - rent) + CLOSE_ACCOUNT_FEE_SOL
             if side == Side.BUY and spend_lamports:
-                fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)   # the fee plus new accounts' rent
+                fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)   # the fee (plus any other new account's rent)
         else:
             # the node never returned the record: fall back to the wallet, re-reading while a lagging node shows
             # no change (other trades landing meanwhile can still blur this, so it's logged)
@@ -306,14 +329,29 @@ class LiveExecutor:
                     signature=sig)
 
     # ---- Jupiter /build (fee-free, assembled here) -------------------------------
-    async def _build_trade(self, req: OrderRequest, in_mint: str, out_mint: str, amount: int) -> Fill:
+    async def _build_trade(self, req: OrderRequest, in_mint: str, out_mint: str, amount: int,
+                           token_read: tuple[int, int] | None = None) -> Fill:
         side = req.side
         me = self.wallet.pubkey
-        sol_before = await self.rpc.get_balance_sol(me)
-        tok_before, decimals = await self.rpc.get_token_balance(me, req.mint)
-        try:
+
+        async def wallet() -> tuple[float, tuple[int, int]]:
+            sol = await self.rpc.get_balance_sol(me)
+            return sol, (token_read if token_read is not None else await self.rpc.get_token_balance(me, req.mint))
+
+        async def route():
             fee = await self._priority_fee(req)
-            build = await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
+            return fee, await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
+
+        # the wallet reads (the simulation's baseline) run alongside the route request instead of before it: each
+        # second a BOOST sale lands later costs ~1.2 points of the stake (research/cost_audit_study.py, Ideas #268)
+        read, routed = await asyncio.gather(wallet(), route(), return_exceptions=True)
+        if isinstance(read, BaseException):
+            raise read
+        sol_before, (tok_before, decimals) = read
+        try:
+            if isinstance(routed, BaseException):
+                raise routed
+            fee, build = routed
             swap = assemble(build, me, self.exe.build_compute_units, fee, mints=(in_mint, out_mint))
         except UnsafeRoute as exc:
             # a broken or tampered response, not a market problem: nothing is signed or sent

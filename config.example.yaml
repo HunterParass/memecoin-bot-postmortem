@@ -73,6 +73,7 @@ strategies:
     paper_ignores_switch: true    # paper buys even while the switch is off, to measure the rule (real money never)
     priority_fee_sol: 0.0001      # buys aren't a race (0.0001 since Oct 5, Ideas #218)
     buy_slippage_bps: 800         # most a BOOST buy may fill above the price seen: limits sandwich bots (research/COSTS.md)
+    sell_slippage_bps: 1000       # the BOOST sale's limit (real money): at 3% it failed on ~1 in 5 and sold 10 s later into the dump (Ideas #268)
     live_gate: true               # live mode: no real-money BOOST trades until the shadow trades prove it:
     live_min_shadow_trades: 200   #   this many closed ...
     live_min_shadow_days: 14      #   ... over at least this many days ...

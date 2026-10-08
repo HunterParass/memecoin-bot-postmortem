@@ -1799,6 +1799,9 @@ class Engine:
         exe = self.cfg.execution
         slippage = exe.emergency_slippage_bps if urgent else (
             exe.curve_slippage_bps if pos.stage == Stage.CURVE else exe.default_slippage_bps)
+        boost_sale = self.cfg.strategies.boost.sell_slippage_bps
+        if pos.strategy == "boost" and pos.migrated_at is not None and not urgent and boost_sale:
+            slippage = boost_sale   # selling into the dump at 300 s: a tight limit fails and sells later (#268)
         slip_fails = self._slip_fails.get(pos.mint, 0)
         if slip_fails:
             # Each attempt that failed on slippage widens it; a stuck exit costs more than a bad fill. But loose

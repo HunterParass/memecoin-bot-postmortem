@@ -118,7 +118,11 @@ TAPE_TRIES = 3
 RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space the retries out
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 REALISTIC_PRIORITY_FEE_SOL = 0.0001   # Ideas #218: recent pump.fun slots show ~0.00003-0.00007 SOL lands
-REALISTIC_BUY_SLIPPAGE_PCT = 0.5      # measured drift + our impact, vs the model's 2% (Ideas #218)
+# Ideas #268 (research/cost_audit_study.py, 55 pools rebuilt trade by trade): prices taken 2 s after the decision
+# already carry the drift a real fill pays (buy +0.06%, sale -0.34% vs our real fills), so the book's 2% buy and 1%
+# sale padding charge it twice: the book reads ~3.9 points a trade too low, the fees alone ~0.7 too low.
+REALISTIC_BUY_SLIPPAGE_PCT = 0.0
+REALISTIC_SELL_SLIPPAGE_PCT = 0.0
 PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
 PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: the first touch of 85% (#191)
@@ -256,15 +260,18 @@ class SideCosts:
         """What a trade would really cost (Ideas #218): no router fee (Jupiter's /build), a priority fee recent
         pump.fun transactions show is plenty, and the slippage measured on 430 history buys (the price a second
         or two after the decision moved -0.03% / -0.2% on average, our own impact ~0.07%) instead of the
-        model's 2% padding; sells keep 1% (selling 2-5 s into the farmers' exit at ~300 s costs 0.7-1.8%).
-        Sandwiches and failed transactions aren't in it: only real fills can measure those."""
+        model's 2% padding. Ideas #268 audited it against real fills on 55 rebuilt pools: the replays' prices,
+        taken 2 s after the decision, already carry the drift of selling into the farmers' exit at ~300 s, so
+        neither side keeps padding (what's left is the fees: ~3.1% a round trip at 0.053 SOL). Sandwiches (0 of
+        1,202 sales at our size) and failed transactions aren't in it: only real fills can measure those."""
         import copy
 
         exe = copy.copy(costs.exe)
         exe.router, exe.priority_fee_sol = "build", priority_fee_sol
         c = cls.from_model(CostModel(exe), size_sol, sol_price_usd, priority_fee_sol)
-        pad = 2.0 - REALISTIC_BUY_SLIPPAGE_PCT
-        return cls(c.buy_pct - pad, c.sell_amm_pct, c.sell_curve_pct - 1.0, c.fixed_pct, c.extra_sell_pct)
+        buy_pad, sell_pad = 2.0 - REALISTIC_BUY_SLIPPAGE_PCT, 1.0 - REALISTIC_SELL_SLIPPAGE_PCT
+        return cls(c.buy_pct - buy_pad, c.sell_amm_pct - sell_pad, c.sell_curve_pct - buy_pad, c.fixed_pct,
+                   c.extra_sell_pct)
 
     @property
     def round_trip_pct(self) -> float:
@@ -337,9 +344,13 @@ def exit_kind(reason: str) -> str:
 
 # Ideas #217: a coin that has stayed 30% below our entry for 5 s never came back in the history (1 of 45 such coins
 # graduated; none of 385 graduates went that low), and selling then beat holding by +2.2 / +5.0 / +0.6 points a trade.
-# Measured on our own coins' price paths (ShadowBook.dead_coin_line) before it may ever trade.
+# Measured on our own coins' price paths (ShadowBook.dead_coin_line) before it may ever trade. October changed it
+# (#266): 8% of graduates dipped 30%+ under the fill first, so the fast rule sells graduates. The slow line, 50% for
+# 5 minutes, sold 2 of 288 graduates and frees a never-graduate's slot ~110 minutes sooner (money-neutral).
 DEAD_COIN_PCT = 30.0
 DEAD_COIN_S = 5.0
+SLOT_DEAD_PCT = 50.0
+SLOT_DEAD_S = 300.0
 
 
 def dead_coin_sale(path: list, t0: float, entry_ts: float, entry_price: float, until: float,
@@ -1589,8 +1600,9 @@ class ShadowBook:
         return out
 
     def realistic_cost_line(self, now: float, days: float = 7.0) -> str | None:
-        """Ideas #218: the last `days` of closed shadow trades re-scored at realistic costs, next to the book's own
-        conservative model (which the scorecard and the live gate keep using)."""
+        """Ideas #218 / #268: the last `days` of closed shadow trades re-scored at audited costs, next to the book's
+        own conservative model (which the scorecard and the live gate keep using). Second-by-second results where
+        replayed (their prices are the ones the audit checked against real fills), else the candles'."""
         c0, c1 = self.costs, self.realistic_costs
         if c0 is None or c1 is None:
             return None
@@ -1598,12 +1610,14 @@ class ShadowBook:
                 and now - t.exit_ts <= days * 86400 and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
         if len(rows) < 5:
             return None
-        rets = sorted(c1.renet(c0, t.ret_pct, t.graduated_at is not None) for t in rows)
+        rets = sorted(c1.renet(c0, t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct,
+                               t.graduated_at is not None) for t in rows)
+        ticks = sum(t.tick_ret_pct is not None for t in rows)
         rest = statistics.mean(rets[:-3]) if len(rets) > 3 else float("nan")
-        return (f"  at realistic costs (#218: fee-free routing, measured slippage, {REALISTIC_PRIORITY_FEE_SOL:g} SOL "
-                f"priority fee; {c1.round_trip_pct:.1f}% a round trip vs {c0.round_trip_pct:.1f}% in the book): "
-                f"{len(rets)} trades average {statistics.mean(rets):+.1f}%, typical {statistics.median(rets):+.1f}%, "
-                f"without the best 3 {rest:+.1f}%")
+        return (f"  at audited costs (#268: the fees as charged, no slippage padding, {REALISTIC_PRIORITY_FEE_SOL:g} SOL "
+                f"priority fee; {c1.round_trip_pct:.1f}% a round trip vs {c0.round_trip_pct:.1f}% in the book, which "
+                f"reads ~4 points a trade low): {len(rets)} trades ({ticks} second by second) average "
+                f"{statistics.mean(rets):+.1f}%, typical {statistics.median(rets):+.1f}%, without the best 3 {rest:+.1f}%")
 
     async def runners_once(self, now: float, max_n: int = 1) -> int:
         """Ideas #249: for closed winners, read pump.fun's 1-second candles to 900 s after graduation (one request,
@@ -1649,46 +1663,60 @@ class ShadowBook:
                 f"[Oct 4-5: +6.5 a trade; the next day, out of sample: -2.8]")
 
     def dead_coin_line(self, now: float, days: float = 14.0) -> str | None:
-        """Ideas #217, measured before it may trade: selling a coin once it has stayed DEAD_COIN_PCT% below our entry
-        for DEAD_COIN_S seconds, on our own closed trades' stored price paths, against holding as today. A graduate
-        with no path counts 0 (none fell that far in the history); a coin that never graduated and has no path yet
-        is left out and counted."""
+        """Ideas #217 and #266, measured before either may trade: selling a coin once it has stayed X% below our entry
+        for Y seconds, on our own closed trades' stored price paths, against holding as today, for the fast rule
+        (DEAD_COIN_PCT / DEAD_COIN_S) and the slot rule (SLOT_DEAD_PCT / SLOT_DEAD_S, also how many minutes of a
+        BOOST slot it would have freed). A graduate with no path counts 0; a coin that never graduated and has no
+        path yet is left out and counted."""
         if self.store is None:
             return None
+        rules = ((DEAD_COIN_PCT, DEAD_COIN_S, "#217", "[history: +2.2 / +5.0 / +0.6; October: sold 8% of graduates]"),
+                 (SLOT_DEAD_PCT, SLOT_DEAD_S, "#266, frees slots",
+                  "[October: -0.6 a trade, noise ±3; sold 2 of 288 graduates]"))
         c = self.costs
-        diffs: list[float] = []
-        sold = sold_grad = no_path = 0
-        for t in self.trades:
-            if (not t.closed or t.ret_pct is None or not t.entry_price or now - t.ts > days * 86400
-                    or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
-                continue
-            data = self.store.path_get(t.mint)
-            if not data or not data.get("path"):
-                if t.graduated_at is not None:
+        out: list[str] = []
+        for pct, hold_s, tag, note in rules:
+            diffs: list[float] = []
+            freed: list[float] = []
+            sold = sold_grad = no_path = 0
+            for t in self.trades:
+                if (not t.closed or t.ret_pct is None or not t.entry_price or now - t.ts > days * 86400
+                        or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
+                    continue
+                data = self.store.path_get(t.mint)
+                if not data or not data.get("path"):
+                    if t.graduated_at is not None:
+                        diffs.append(0.0)
+                        freed.append(0.0)
+                    else:
+                        no_path += 1
+                    continue
+                until = t.graduated_at if t.graduated_at is not None else (t.exit_ts or now)
+                hit = dead_coin_sale(data["path"], data.get("t0", t.ts), t.entry_ts or t.ts, t.entry_price, until,
+                                     pct=pct, hold_s=hold_s)
+                if hit is None:
                     diffs.append(0.0)
-                else:
-                    no_path += 1
+                    freed.append(0.0)
+                    continue
+                px = hit[1]
+                ret = ((px / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_curve_pct / 100) - c.fixed_pct / 100
+                        - 1) * 100 if c is not None else (px / t.entry_price - 1) * 100)
+                diffs.append(ret - t.ret_pct)
+                freed.append(max(0.0, ((t.exit_ts or now) - hit[0]) / 60) if t.graduated_at is None else 0.0)
+                sold += 1
+                sold_grad += t.graduated_at is not None
+            if len(diffs) < 5:
                 continue
-            until = t.graduated_at if t.graduated_at is not None else (t.exit_ts or now)
-            hit = dead_coin_sale(data["path"], data.get("t0", t.ts), t.entry_ts or t.ts, t.entry_price, until)
-            if hit is None:
-                diffs.append(0.0)
-                continue
-            px = hit[1]
-            ret = ((px / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_curve_pct / 100) - c.fixed_pct / 100 - 1)
-                   * 100 if c is not None else (px / t.entry_price - 1) * 100)
-            diffs.append(ret - t.ret_pct)
-            sold += 1
-            sold_grad += t.graduated_at is not None
-        if len(diffs) < 5:
-            return None
-        noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5
-        line = (f"  dead-coin exit (#217: sell once {DEAD_COIN_PCT:.0f}% below our entry for {DEAD_COIN_S:.0f} s), on "
-                f"{len(diffs)} of our own trades (last {days:.0f} days): {statistics.mean(diffs):+.1f} points a trade vs "
-                f"holding (noise ±{noise:.1f}); it would have sold {sold}, {sold_grad} of which graduated anyway")
-        if no_path:
-            line += f"; {no_path} coins that never graduated have no price path yet"
-        return line + "   [history: +2.2 / +5.0 / +0.6, no graduate sold]"
+            noise = 2 * statistics.stdev(diffs) / len(diffs) ** 0.5
+            line = (f"  dead-coin exit ({tag}: sell once {pct:.0f}% below our entry for {hold_s:.0f} s), on "
+                    f"{len(diffs)} of our own trades (last {days:.0f} days): {statistics.mean(diffs):+.1f} points a trade "
+                    f"vs holding (noise ±{noise:.1f}); it would have sold {sold}, {sold_grad} of which graduated anyway")
+            if hold_s >= 60:
+                line += f"; it frees {statistics.mean(freed):.0f} slot-minutes a trade"
+            if no_path:
+                line += f"; {no_path} coins that never graduated have no price path yet"
+            out.append(line + "   " + note)
+        return "\n".join(out) or None
 
     def exit_timing_line(self, now: float, days: float = 14.0,
                          times=(15, 30, 240, 270, 285, 315, 330, 360)) -> str | None:

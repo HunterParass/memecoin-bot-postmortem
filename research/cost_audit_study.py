@@ -1,6 +1,90 @@
 """Cost audit of a BOOST round trip at 0.053 SOL: the paper book's charges, line by line, against real fills (Oct 7)
 
-DOCSTRING_RESULTS_PLACEHOLDER
+METHOD
+- The code's charges, itemised from the code itself (section 0): the shadow book (strategy/boost.py SideCosts.from_model,
+  what the scorecard, the variants and the live gate use), the report's "realistic" line, and the engine's paper fills
+  (execution/paper.py PaperExecutor).
+- Buys (1a-1c): every curve trade we hold (data/wallets, data/agent, data/grouppump, data/sandwich: 196 coins). The curve
+  state before each trade is exact from its SOL and tokens (consecutive trades chain to ~3e-9); times from the slot.
+  Real buyers at 85-97% of the graduation price against the curve 1 s before; our 0.053 SOL buy decided at the rule's
+  looks (54) and every 1 s of the last 120 s at 85-97% (7,007), quoted 0.3 s later, landing 0.5-5 s later.
+- Sales (2a-2c): the 55 complete tapes, pools rebuilt trade by trade by research/margin_study.py (checked there to
+  0.006% against every trade and to 0.015% against on-chain events). Our sale is decided on the bot's 2-s pool read
+  300-302 s after it saw the curve complete, quoted 0.3 s later, landing `lat` s later; a failed sale (slippage limit)
+  is retried 10 s later (engine BOOST_RETRY_S) with the limit x1.6.
+- Paper vs real (3): the same trades (50 coins, a buy every 2 s of the last 120 s at 85-97%, 4 sale phases each):
+  real = exact SOL in and out (fees, impact, latency) less 2 x 105,000 lamports and the close transaction; the book =
+  its tick replay (median trade price within 1 s, 2 s late; pump.fun's priceSol taken as amountSol / baseAmount) with
+  its costs; paper fills = the decision prices with PaperExecutor's charges. Graduates only (no never-graduates in the
+  tapes); 95% CIs resample coins.
+- Live path (4): the code, plus ~50 public-RPC calls 0.7 s apart (--rpc, saved to data/cost_audit/rpc.json): per-slot
+  landing prices (getRecentPrioritizationFees: all, pump, PumpSwap, two live curves, two live pools), 12 real buys and 12
+  real sales of 0.01-0.1 SOL in the BOOST window (compute, priority, route, token-account rent, fee events), the last
+  1,000 transactions of each program (failures), our 196 coins' mints (token program, extensions) and curves (flags),
+  and the rent-exempt minimum. No pump.fun downloads.
+
+RESULTS (Oct 7-8; lat 1.5 s unless said)
+0. What we charge a 0.053 SOL round trip. Shadow book 6.07% (6.01% at the configured shadow_size_sol 0.07): curve fee
+   1.25 + buy slippage pad 2.0 + impact 0.088 + PumpSwap fee 1.25 + sale pad 1.0 + impact 0.062 + 2 x 0.198 network +
+   0.019 close, on tick prices already taken 2 s late. Realistic line 4.57% (buy pad 0.5). Engine paper fills ~4.03% on the
+   decision prices (random slippage 0.48% a side, no latency), plus 4% failed transactions; their slippage never reaches
+   the order's limit, so paper never sees a refused buy or a failed sale.
+1. Buys. Real buyers of 0.01-0.1 SOL at 85-97% (6,596) paid +2.15% (median +1.73%) over the curve 1 s before: fee 1.25,
+   impact 0.05, drift +0.84% (median +0.43%; they buy into rising seconds). Our buy at a random decision moment: +0.05%
+   [-0.01, +0.10] at 1.5 s (+0.03% at 1 s, +0.10% at 3 s), median 0; at the rule's looks -0.18% [-0.96, +0.56]; the
+   curve completes before landing on 0.6% (a failed transaction). Slippage limit refusals at 1-2 s: 8%: 0.2-0.4% (grid)
+   / 0-1.9% (looks); 5%: 0.7-1.7% / 1.9-3.7%; 3%: 2.0-4.3% / 9-17%. The refused trades averaged a loss (5% cap: 1.2% of
+   buys at -22% net), so a lower cap "gains" +0.27 pts [-0.24, +0.76]: noise; nothing to save from sandwiches at our
+   size (0 of 4,326 buys of 0.01-0.1 SOL, research/sandwich_study.py). Real cost of a buy: fee 1.235% of the SOL spent
+   + impact 0.05% + drift ~0.05%, against the book's 3.34%.
+2. Sales. Real sellers of 0.01-0.1 SOL at 290-310 s (608) got -2.00% (median -1.32%) against the pool 1 s before: fee
+   1.24, impact 0.06, drift -0.71% (median 0; p10 -5.8%): the farmers' exit at 300 s. Our sale against the price the bot
+   saw: -2.61 pts at 1.0 s, -3.19 [-4.62, -1.93] at 1.5 s, -3.79 at 2.0 s (fee and impact are -1.36 of it): latency costs
+   ~1.2 pts a second here (pool sales jump from ~0.3 to ~0.8 SOL/s per coin at 300 s), mostly from a few dumping coins
+   (median one-second cost ~0). The 3% slippage limit (execution.default_slippage_bps, used for the BOOST sale) fails
+   13-26% of sales at 1-2.5 s latency; the 10 s retry then costs -1.16 pts [-3.99, +0.67] a trade at 1.5 s (-0.6 to -1.1
+   over latencies); a 10% limit fails 2-7% and costs -0.07 [-0.58, +0.34]; 15%: +0.15. Fee tier: 1.23% average.
+3. Paper vs real, same trades (real +5.24% a trade, graduates, before never-graduates): the shadow book reads -3.89 pts
+   [-5.01, -2.89] too low (-4.50 at 1 s, -3.22 at 2.5 s); the "realistic" line -2.31 [-3.24, -1.50]; the book without its
+   2% / 1% slippage pads -0.72 [-1.52, +0.02]; the engine's paper fills +0.71 [-0.61, +2.25] too high (no sale latency).
+   The tick replay's own prices already match our real fills (buy +0.06% [-0.07, +0.20], sale -0.34% [-0.85, +0.32]), so
+   the pads charge the drift a second time. The real round-trip cost against the prices the bot sees is ~5.1 pts
+   (gross +10.33% -> real +5.24%): 2.5 protocol fees, 0.41 network, ~2 sale latency in the 300 s dump, ~0.1 the rest.
+4. Live path. One transaction per swap: Jupiter /build's setup instructions create the token account and wrap SOL in
+   the swap (wSOL closed in the same transaction); no separate ATA transaction, no transfer, no tip, no Jupiter fee.
+   Priority 0.0001 SOL over a 300k-CU limit = 333k uL/CU on buys and sales: above 87-100% of recent slots' landing price
+   (pump / PumpSwap programs: median 0, 90th pct 389-450k; live curves and pools 0-194k); 0.00002 SOL at 150k CU would
+   beat 87-100% too. Real BOOST-window trades of our size used 105k CU (buys, max 219k) and 92k (sales, max 305k; the
+   one Jupiter sale 103k), set 125-151k limits and paid 0.0001-0.0004 SOL. Curve fees paid exactly 95 + 30 bps (11 of
+   11), PumpSwap 93+30+2 or 5+95+20 bps; cashback 0; pump.fun's token incentives: nothing unclaimed. Token account rent
+   is now 0.00151384 SOL (Token-2022, 170 bytes; constants.TOKEN_ACCOUNT_RENT_SOL 0.00203928 is stale), created inside
+   the buy, closed by a separate 5,440-lamport transaction ~5-8 s after the sale (3 s wait + confirm), daily catch-all
+   otherwise: the tie-up is nothing. But the live fill books the rent into the buy (live._send_and_measure: the wallet's
+   whole change) and the refund never returns to the trade: live P&L reads 2.9 pts a trade too low. Token-2022: 194 of
+   196 mints, extensions metadataPointer + tokenMetadata only: no transfer fee. 0 mayhem, 0 cashback curves. Failed
+   transactions: 69% of the last 1,000 pump-program transactions failed (snipers), 9% on PumpSwap; ours fail only
+   between simulation and landing: ~1% of buys (cap + graduation, 0.2% fee each: ~0.002 pts), 13-26% of sales at the
+   3% limit (fee ~0.03-0.05 pts, plus the retry above). Rounding: under 1 lamport a side. Reserve: risk.reserve_sol never
+   binds (2 x 0.053 SOL of ~0.8), idle SOL earns nothing either way.
+
+RANKED SAVINGS (points of a 0.053 SOL stake a round trip, real money)
+  +1.1  BOOST sale slippage limit 3% -> 10%: execution.default_slippage_bps 300 -> 1000 (BOOST is the only strategy on;
+        engine._sell passes it for a graduated non-urgent sale). CIs include 0; no sandwiches at our size.
+  +0.6  each 0.5 s cut from the sale's decision-to-landing time (code: live.sell reads the token balance, then
+        _build_trade reads SOL and the token balance again: reuse the first read, skip the SOL read on sells).
+  +0.5  the agent-timed sale, built and off: exits.boost_sell_on_agent_buy (margin_study, CI ~0 to +0.9).
+  +0.15 buy priority 0.0001 -> 0.00002 SOL: strategies.boost.priority_fee_sol (buys don't race; keep the sale's 0.0001:
+        one slot of sale delay costs ~0.3 pts). build_compute_units can stay 300k (a real buy used 219k).
+  +0.27 buy slippage limit 8% -> 5% (strategies.boost.buy_slippage_bps): noise, not a saving; leave 800.
+  +0.01 close the token account inside the sale (route_build.assemble + accounts.close_account_ix on a full-balance
+        sale): fixes the 2.9-pt live P&L error more than it saves.
+   0    fee tier timing (0.003%), Token-2022 transfer fees, cashback, rounding, reserve.
+PAPER BOOK: too pessimistic by ~3.9 pts a trade (3.2-4.5 by latency). Fix: SideCosts.from_model's '+ 2.0' (buy) and
+'+ 1.0' (sale) slippage pads -> 0 (residual -0.7 [-1.5, 0.0]); set strategies.boost.shadow_size_sol 0.053 (+0.05). The
+engine's paper fills are ~0.7 pts too rosy (no sale latency): paper.extra_slippage_bps 80 -> ~140 would cover it.
+
+  python research/cost_audit_study.py          # the tapes + the saved on-chain reads (~25 s, no network)
+  python research/cost_audit_study.py --rpc    # + ~50 public-RPC calls (0.7 s apart), refreshes data/cost_audit/rpc.json
 """
 
 from __future__ import annotations
@@ -16,7 +100,7 @@ import statistics as st
 import struct
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -379,8 +463,8 @@ def section_our_sale(pools: list[dict]) -> dict:
 
 def section_sale_clock(pools: list[dict]) -> dict:
     tok = ms.our_tokens()
-    print(f"\n== 2c. WHAT A SECOND OF SALE LATENCY COSTS: our sale landing at 300 + x s against landing at 300.0 s, points of "
-          f"the stake (mean, 95% CI resampling coins), and the pool's sales a second (SOL a coin)")
+    print("\n== 2c. WHAT A SECOND OF SALE LATENCY COSTS: our sale landing at 300 + x s against landing at 300.0 s, points of "
+          "the stake (mean, 95% CI resampling coins), and the pool's sales a second (SOL a coin)")
     vol = Counter()
     for c in pools:
         for i in range(len(c["t"])):
@@ -471,6 +555,8 @@ def round_trips(curves: list[dict], pools: list[dict], models: dict, lat_b: floa
                     return x_px / e_px * (1 - sc.buy_pct / 100) * (1 - sc.sell_amm_pct / 100) - sc.fixed_pct / 100 - 1
                 rows.append({
                     "grad_first": False, "real": real, "book": bk(book), "book07": bk(book07), "realistic": bk(realistic),
+                    "book0": bk(SideCosts(book.buy_pct - 2.0, book.sell_amm_pct - 1.0, book.sell_curve_pct - 2.0,
+                                          book.fixed_pct)),
                     "paper": paper, "gross": seen / spot0 - 1,
                     # parts: the book's prices against the real fill's, costs excluded
                     "e_timing": e_px / (STAKE / (1 + CURVE_FEE) / tok) - 1,    # book entry px vs our real avg curve price
@@ -495,15 +581,16 @@ def section_paper_vs_real(curves: list[dict], pools: list[dict], models: dict) -
         n_all = sum(len(rows) for _, rows in res)
         n_grad = sum(1 for _, rows in res for r in rows if r["grad_first"])
         mm = {k: ms.boot([[r[k] for r in rows] for _, rows in ok]) for k in
-              ("real", "book", "book07", "realistic", "paper", "gross", "e_timing", "x_timing")}
+              ("real", "book", "book07", "realistic", "book0", "paper", "gross", "e_timing", "x_timing")}
         diff = {k: ms.boot([[r[k] - r["real"] for r in rows] for _, rows in ok]) for k in
-                ("book", "book07", "realistic", "paper")}
+                ("book", "book07", "realistic", "book0", "paper")}
         out[lat] = {"mm": mm, "diff": diff, "res": res}
         print(f"   lat {lat:.1f} s (buy and sale): {len(ok)} coins, {n_all} decisions x 4 sale phases "
               f"({n_grad} decisions graduated before the buy landed: no trade)")
         print(f"      gross at the prices the bot saw {ci(mm['gross'])}; real {ci(mm['real'])}")
         for k, name in (("book", f"shadow book at {STAKE}"), ("book07", "shadow book as configured (shadow_size_sol 0.07)"),
-                        ("realistic", "the report's 'realistic costs' line"), ("paper", "the engine's paper fills")):
+                        ("realistic", "the report's 'realistic costs' line"),
+                        ("book0", "the book without its slippage pads (2% / 1%)"), ("paper", "the engine's paper fills")):
             print(f"      {name:<48} {ci(mm[k])}   minus real: {ci(diff[k], 2, 'pts')} pts")
         print(f"      the book's prices vs our real fill (costs excluded): buy {ci(mm['e_timing'])} (the tick median 2 s "
               f"late vs our fill), sale {ci(mm['x_timing'])} (tick median at g+302 vs our sale before its fee)")
@@ -520,7 +607,8 @@ def section_paper_vs_real(curves: list[dict], pools: list[dict], models: dict) -
         m = ms.boot(per)
         caps[cap] = {"share": len(refused) / n, "mean_refused": st.mean(refused) if refused else None, "cost": m}
         print(f"   cap {cap:4.0%}: refuses {len(refused) / n:5.1%} of buys; those trades averaged "
-              f"{pct(st.mean(refused)) if refused else '  n/a'} net; lost a trade: {ci(m, 3, 'pts')} pts")
+              f"{pct(st.mean(refused)) if refused else '  n/a'} net; their share of the average trade (what the cap "
+              f"gives up; negative = refusing them helped): {ci(m, 3, 'pts')} pts")
     out["caps"] = caps
     return out
 
@@ -662,7 +750,7 @@ def rpc_collect(curves: list[dict], pools: list[dict], n_tx: int) -> dict:
 def section_live(rpc_data: dict | None, models: dict) -> dict:
     exe = ExecutionConfig()
     our_price = exe.priority_fee_sol * 1e15 / exe.build_compute_units
-    print(f"\n== 4. THE LIVE PATH (execution/live.py, route_build.py, accounts.py; engine.reclaim_accounts)")
+    print("\n== 4. THE LIVE PATH (execution/live.py, route_build.py, accounts.py; engine.reclaim_accounts)")
     print(f"   a) per transaction: base 5,000 lamports + priority = execution.priority_fee_sol (sales) / strategies.boost."
           f"priority_fee_sol (buys), {exe.priority_fee_sol} SOL each, spread over a {exe.build_compute_units:,}-CU limit "
           f"(build_compute_units) = {our_price:,.0f} micro-lamports/CU; the fee is price x LIMIT, so the limit sets the"
@@ -672,17 +760,19 @@ def section_live(rpc_data: dict | None, models: dict) -> dict:
           "wrap/unwrap SOL inside the swap; the wSOL account is closed in the same transaction (rent back at once). No "
           "separate ATA transaction, no extra transfer, no tip (a route with a tip is refused). Simulation is a free RPC "
           "call. The only extra transaction is the token-account close after the sale.")
-    print("   c) the token account: ~0.00207 SOL rent (pump coins are Token-2022: 170 bytes) paid inside the buy. After a "
+    rent = (rpc_data or {}).get("rent", {}).get("170", ATA_RENT[TOKEN_2022_PROGRAM])
+    print(f"   c) the token account: {rent:.8f} SOL rent (pump coins are Token-2022: 170 bytes; constants.py's "
+          f"TOKEN_ACCOUNT_RENT_SOL 0.00203928 is the old rate) paid inside the buy. After a "
           "full exit engine._sell -> reclaim_accounts spawns close_token_accounts: 3 s wait, getTokenAccountsByOwner "
           "(confirmed), one close transaction (5,440 lamports, preflight on), confirmed in ~1-3 s: the rent is back ~5-8 s "
-          "after the sale. Missed only if the RPC still shows tokens, the close fails, or the position was written off "
+          f"after the sale. Missed only if the RPC still shows tokens, the close fails, or the position was written off "
           "unsellable (tokens left): then the daily catch-all (engine.record_equity_once at the UTC day change) closes it. "
-          "Tie-up: ~0.002 SOL a held coin for ~6 min (2 slots) -> nothing.")
+          f"Tie-up: {rent:.4f} SOL a held coin for ~6 min (2 slots) -> nothing.")
     print("   d) accounting: live._send_and_measure books the buy's SOL as the wallet's whole change (fee AND rent; "
           "live.py:253-257) and open_from_fill makes that entry_sol (portfolio.py:61), while the rent comes back through "
-          f"the wallet sync, not the trade: every live trade's P&L reads {0.00207408 / STAKE:.1%} worse than it was "
+          f"the wallet sync, not the trade: every live trade's P&L reads {rent / STAKE:.1%} worse than it was "
           "(and the fee-only fees_sol is overstated the same way). Not a cost, but the live record would charge it.")
-    out = {"our_price": our_price}
+    out = {"our_price": our_price, "rent": rent}
     if not rpc_data:
         print("   (run with --rpc for the on-chain measurements: priority fees, real trades' compute, failures, mints)")
         return out
@@ -730,6 +820,46 @@ def section_live(rpc_data: dict | None, models: dict) -> dict:
           f"(transferFeeConfig = a transfer fee)")
     print(f"      their curves: {rpc_data['curves']} (mayhem / cashback flags, creator-set fee)")
     return out
+
+
+
+# ---------------------------------------------------------------------------------------------- 5. ranking
+
+def section_ranking(models, buyers, our_buy, sellers, our_sale, clock, pvr, live, rpc_data) -> None:
+    lat = LAT
+    c3, c10 = our_sale["caps"][(lat, 0.03)], our_sale["caps"][(lat, 0.10)]
+    cap_gain = c10["cost"][0] - c3["cost"][0]
+    l1, l15 = our_sale["lat"][1.0][0], our_sale["lat"][1.5][0]
+    b5, b8 = pvr["caps"][0.05]["cost"][0], pvr["caps"][0.08]["cost"][0]
+    d = pvr[lat]["diff"]
+    rent = live.get("rent", ATA_RENT[TOKEN_2022_PROGRAM])
+    print(f"\n== 5. RANKED: points of a {STAKE} SOL stake saved per round trip (real money), lat {lat} s")
+    rows = [
+        ("BOOST sale slippage limit 3% -> 10% (execution.default_slippage_bps 300 -> 1000; BOOST is the only strategy on)",
+         f"fails {c3['fail']:.0%} of sales, retry {pts(c3['cost'][0])}", f"fails {c10['fail']:.0%}, {pts(c10['cost'][0])}",
+         cap_gain, "noisy (CIs include 0); 0 of 1,202 sales at our size were sandwiched"),
+        ("sale latency, per 0.5 s cut (live.py sell: reuse the balance read; skip the SOL read for sells)",
+         f"{pts(l15)} vs the price seen at 1.5 s", f"{pts(l1)} at 1.0 s", l1 - l15, "code; the mean is a few dumping coins"),
+        ("agent-timed sale (exits.boost.boost_sell_on_agent_buy: true; built, off)", "fixed 300 s", "agent's next buy",
+         0.005, "research/margin_study.py: +0.4-0.8 pts, CI ~0 to +0.9"),
+        ("buy priority fee 0.0001 -> 0.00002 SOL (strategies.boost.priority_fee_sol)", "0.198%", "0.047%",
+         0.00008 / STAKE, "buys don't race: drift +0.05% over 1.5 s; keep the sale's 0.0001 (a slot of sale delay ~0.2 pts)"),
+        ("buy slippage limit 8% -> 5% (strategies.boost.buy_slippage_bps)", f"refuses {pvr['caps'][0.08]['share']:.1%}",
+         f"refuses {pvr['caps'][0.05]['share']:.1%}", -(b5 - b8), "noise: the refused buys happened to lose; no sandwiches"),
+        ("close the token account inside the sale (route_build.assemble + accounts.close_account_ix)",
+         f"{CLOSE_TX_SOL * 1e9:,.0f}-lamport close tx ~5-8 s later", "in the sale", CLOSE_TX_SOL / STAKE,
+         f"also books the {rent:.5f} SOL rent back into the trade (live P&L now {rent / STAKE:.1%} too low)"),
+        ("fee tier timing, Token-2022 transfer fee, cashback, rounding, reserve", "-", "-", 0.0,
+         "0 of 194 Token-2022 mints carry a transfer fee; 0 cashback coins; fee tier 0.003%"),
+    ]
+    for name, now, could, gain, risk in sorted(rows, key=lambda r: -r[3]):
+        print(f"   {pts(gain):>6}  {name}\n           now {now}; could be {could}; {risk}")
+    print(f"\n   THE PAPER BOOK (decisions, not money): the shadow book reads {pts(d['book'][0])} pts a trade against real "
+          f"[{pts(d['book'][1])}, {pts(d['book'][2])}] (too pessimistic); the report's realistic line {pts(d['realistic'][0])}; "
+          f"without the 2% / 1% slippage pads {pts(d['book0'][0])}; the engine's paper fills {pts(d['paper'][0])} "
+          f"(optimistic: no sale latency). The tick replay's own prices match real fills (buy "
+          f"{pct(pvr[lat]['mm']['e_timing'][0])}, sale {pct(pvr[lat]['mm']['x_timing'][0])}), so the pads charge the drift "
+          f"twice. strategy/boost.py SideCosts.from_model: '+ 2.0' (buy) and '+ 1.0' (sale) -> 0.")
 
 
 # ---------------------------------------------------------------------------------------------- main

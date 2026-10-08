@@ -326,3 +326,58 @@ async def test_an_unsafe_route_is_recorded_every_time_and_told_once():
     rows = eng.store.query("SELECT message FROM events WHERE kind='unsafe_route'")
     assert len(rows) == 2 and "a SOL transfer to X" in rows[0]["message"]
     assert [k for k, m in sent if "safety check" in m] == ["error"] and p.is_open
+
+
+class RentRpc(BuildRpc):
+    """A buy that creates our token account: its record shows the account going from 0 to the rent (0.00151384 SOL
+    for a Token-2022 account since Solana's rent cut), and the wallet paying the stake, the fee and that rent."""
+
+    RENT = 1_513_840
+
+    def __init__(self):
+        super().__init__(after_sol=10 - 0.05 - self.RENT / LAMPORTS_PER_SOL - 0.000005)
+        self.balance_reads = 0
+
+    async def get_token_balance(self, owner, mint):
+        self.balance_reads += 1
+        return await super().get_token_balance(owner, mint)
+
+    async def get_transaction(self, sig):
+        tx = await super().get_transaction(sig)
+        ata = token_accounts(self.owner, self.mint)[1]           # pump coins are Token-2022
+        tx["transaction"]["message"]["accountKeys"].append(ata)
+        tx["meta"]["preBalances"].append(0)
+        tx["meta"]["postBalances"].append(self.RENT)
+        return tx
+
+
+async def test_a_live_buy_books_the_token_accounts_rent_as_refundable_not_as_a_cost():
+    """Ideas #268: the rent comes back when the account is closed after the exit, so booking it as part of the
+    buy made every live trade read ~3% worse than it was (0.0015 SOL on a 0.05 SOL trade)."""
+    kp = Keypair()
+    rpc = RentRpc()
+    fill = await executor(rpc, BuildJupiter(build_response(kp.pubkey())), kp).buy(buy())
+    assert fill.success and fill.sol_amount == pytest.approx(0.05 + 0.000005 + 0.00001)   # stake, fee, the close's fee
+    assert fill.fees_sol == pytest.approx(0.000015)
+    # an account that won't be closed: its rent is a cost of the trade
+    rpc = RentRpc()
+    ex = LiveExecutor(ExecutionConfig(router="build", close_empty_accounts=False), Wallet(kp), rpc,
+                      BuildJupiter(build_response(kp.pubkey())), pumpportal=None)
+    fill = await ex.buy(buy())
+    assert fill.success and fill.sol_amount == pytest.approx(0.05 + 0.000005 + 0.00151384)
+
+
+async def test_a_build_sale_reads_the_token_balance_once():
+    """Ideas #268: each second a BOOST sale lands later costs ~1.2 points; the sale used to read the token balance
+    twice (and the wallet before asking for the route): now once, with the SOL read alongside the route."""
+    kp = Keypair()
+    sell = OrderRequest(mint=MINT, side=Side.SELL, stage=Stage.MIGRATED, token_amount=1.0, slippage_bps=1000,
+                        sol_price_usd=150.0)
+    rpc = RentRpc()
+    rpc.token_raw, rpc.after_tokens, rpc.after_sol = 1_000_000, 0, 10.059
+    jup = BuildJupiter(build_response(kp.pubkey(), out=60_000_000, min_out=54_000_000))
+    fill = await executor(rpc, jup, kp).sell(sell)
+    assert fill.success and fill.sol_amount == pytest.approx(0.059) and rpc.balance_reads == 1
+    # a route that fails still reports cleanly with the reads running alongside it
+    fill = await executor(RentRpc(), BuildJupiter(error=ApiError("HTTP 400", status=400, body="no route")), kp).buy(buy())
+    assert not fill.success and "jupiter build" in fill.error
