@@ -1750,7 +1750,12 @@ and graduation price curves (`memebot migration-curve`).
     13 graduated (+47% a trade on average, median +17%); the kept 41 graduated 78% (+0.7%). 13 of 13 at a 78%
     base rate is a 4% chance, and four came from one half hour. Read the home PC's "small-buy climbs skipped"
     line first; if it agrees, set 0.
-    IMPORTANCE 7 | RISK LOW | COST 1 request a buy | EFFORT done | MY CALL: ON FOR NOW, LIKELY OFF AFTER THE PAPER WEEK
+    Oct 8 evening, the 272 October graduates the rule buys (research/skip_oct_study.py, ROUND3 21): small-buy
+    climbs +20.8% a trade (median +14.7%), the rest +5.8% (median -9.2%), difference +14.9% [90% +0.7%, +28.4%];
+    every cut 0.2-0.5 agrees. The rule's October graduates: +8.6% with the skip, +12.6% without. Both October
+    checks say the skip now drops the better coins (crowds of small buyers: BOOST farms). The scorecard keeps
+    following these coins with the skip off and says if turning it back on would help.
+    IMPORTANCE 8 | RISK LOW | COST 1 request a buy | EFFORT a setting | MY CALL: TURN IT OFF (YOUR CALL)
 
 204. Our own footprint when we scale up   [NOTE FOR LATER] (your idea)
     Does paper account for our trades moving the market? Partly. Paper fills
@@ -2786,7 +2791,11 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: MEASURE A WEEK, THEN SWITCH ON IF IT HOLDS
 
 ================================================================================
- MY TOP LIST (updated Oct 8, afternoon)
+ MY TOP LIST (updated Oct 8, evening)
+   Oct 8, evening: the small-buy skip (#203) on the 272 October graduates the rule buys: the skipped kind made
+   +20.8% a trade, the bought kind +5.8%. With the watches' 13 of 13 graduating, both October checks say the skip
+   drops the better coins: my call is to turn it off (`memebot set strategies.boost.min_climb_avg_buy_sol=0`), your
+   call when. Also: October's +12.6% for the graduates was the rule without the skip; with it, +8.6%.
    Oct 8, afternoon: twenty live watches, final (research/ROUND3.md 20). As configured the rule graduated 32 of
    41 buys (78%, about -4% a trade after costs); without the small-buy skip 45 of 54 (83%, about +7%); from the
    bot's own scans 44 of 49 (90%). The skip dropped 13 coins and all 13 graduated (+47% a trade on average),

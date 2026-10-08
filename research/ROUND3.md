@@ -409,6 +409,25 @@ earliest crossing; until Oct 8 afternoon SKY was counted twice). Replayed on 1-s
   after the 120-minute stop (cummies, SHARKCAT).
 - The scan saw every graduate the rule buys (47 of 47) at 80%+.
 
+## 21. The small-buy skip on October's graduates (Oct 8 evening, research/skip_oct_study.py)
+
+The watches (20) found all 13 skipped coins graduating. The other half, checked on more coins: the 272 October
+graduates the bot's full rule buys (longwin V4, three sets, 1-s candles), each coin's climb read the way the bot
+reads it before buying (its curve trades up to its first sight at 85%; 256 readable). Fixed before the download:
+the 0.3 SOL cut, the difference of the two groups' mean sale / buy at g+300, a bootstrap 90% interval.
+- **Small-buy climbs (the skip drops them): 90 coins, +20.8% a trade, median +14.7%.** The rest (bought): 166
+  coins, +5.8%, median -9.2%. Difference **+14.9% a trade [90% +0.7%, +28.4%]**.
+- Same direction at every cut (0.2: +17.7% [+4%, +31%]; 0.5: +25.1% [+9%, +41%]) and in two of the three sets
+  (the third, Oct 7, a tie: -5.6% vs -5.8%).
+- The small-buy climbs are crowds of small buyers (median 66 buyers on the climb vs 12): October's BOOST farms
+  push coins with many small buys, and those coins both graduate (13 of 13 live) and do better after graduation.
+- **A correction to the break-even math:** October's +12.6% a trade for the graduates (used in 15-20 and in
+  research/nongrad_study.py) is the rule *without* the skip (all 272 buys). With the skip on the bot's October
+  graduates made +8.6% (182 buys, median -3.2%), so the rule as configured needs ~94-95% graduating, not ~87%.
+- Verdict: in October the skip removes the better coins on both counts. Jul-Sep (428 coins) said the opposite,
+  so this is a change in who makes small-buy climbs, not a fluke of one sample. Turning it off is the user's
+  call (Ideas #203); the scorecard keeps following these coins either way.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

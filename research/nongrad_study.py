@@ -89,7 +89,8 @@ FOLLOW_S = WAIT_S + FILL_S + TIME_STOP_S + 300.0   # a non-graduate's candles re
 AFTER_S = 900.0                  # graduates: candles to this long after graduation
 CANDLE_PAGES = 15
 COSTS, OLD_LOSS = (0.061, 0.046), -0.88
-# the graduates' gross trade on the bot's full rule, October sets pooled (research/longwin_study.py, corrected Oct 6)
+# the graduates' gross trade on the bot's full rule, October sets pooled (research/longwin_study.py, corrected Oct 6);
+# both are the rule *without* the small-buy skip: with it, V4's graduates made +8.6% (research/skip_oct_study.py)
 GRAD_MEANS = {"Oct sets, bot's rule on 1-s sight (longwin V4, 272)": 0.126,
               "Oct sets, bot's rule on 5-s scans (longwin V5, 252)": 0.173}
 BOOT, SEED = 5000, 1

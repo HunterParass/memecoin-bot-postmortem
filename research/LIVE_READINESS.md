@@ -16,7 +16,9 @@ of costs, never-graduates lose ~80%, and the live share for the rule as configur
 (75%; 18 of 22 = 82% without the skip). Break-even is ~86-90% graduating; the audit's estimate is about -5% a trade
 (90% range -21% to +9%). Oct 8, twenty watches (final): 32 of 41 (78%) as configured, 45 of 54 (83%) without the skip,
 44 of 49 (90%) replayed from the bot's own scans; only the home PC's paper trades can say which one the bot really gets.
-The skip dropped 13 coins there and all 13 graduated (Jul-Sep said the opposite), so it is the first rule to check. No rule cuts the big losses (the dead-coin exit and
+The skip dropped 13 coins there and all 13 graduated (Jul-Sep said the opposite), and on the 272 October graduates
+the skipped kind made +21% a trade against +6% (ROUND3 21): with the skip on, October's graduates made +8.6%, not
++12.6%, so the rule as configured needs ~94% graduating. Turning the skip off is the first change to make. No rule cuts the big losses (the dead-coin exit and
 every stop failed out of sample). Built for real money: a 10% limit on the BOOST sale (at 3% ~1 sale in 5 failed
 and sold 10 s later into the dump), faster sales, live P&L that no longer counts the refundable token-account rent.
 

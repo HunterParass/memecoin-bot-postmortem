@@ -37,9 +37,11 @@ The questions the week answers, most important first:
 9. **The small-buy skip: now the first decision.** The "small-buy climbs skipped" line: did the skipped coins
    graduate and make money? In the live watches the skip dropped 13 coins and **all 13 graduated** (+47% a trade
    on average), so the rule as configured made about -4% a trade after costs there and without the skip about +7%
-   (both very noisy). In Jul-Sep the same coins lost money, which is why the skip exists. If the home PC's line
-   also shows the skipped coins doing at least as well as the bought ones, turn it off:
-   `memebot set strategies.boost.min_climb_avg_buy_sol=0` (then `memebot restart`).
+   (both very noisy). On the 272 October graduates the rule buys, small-buy climbs made +21% a trade against +6%
+   for the rest (research/ROUND3.md 21). In Jul-Sep the same coins lost money, which is why the skip exists. Two
+   October checks now agree, so my recommendation is to turn it off (it's paper; the report's line keeps following
+   these coins and says if turning it back on would help): `memebot set strategies.boost.min_climb_avg_buy_sol=0`
+   (then `memebot restart`). Your call: if you'd rather keep this week clean, do it when the week is read.
 10. **10x coins.** "10x+ coins per 100": October had 0 in 319 buys; ~0.36 per 100 is what makes a month pay.
 11. **Costs.** The "at audited costs" line next to the book's.
 12. **pump.fun's Oct 8 release.** The BOOST health line (does every coin still get the 17.58 SOL BOOST?) and the

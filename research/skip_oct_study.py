@@ -12,6 +12,11 @@ Fixed before the download: the cut is the bot's 0.3 SOL; the test is the differe
 sale / buy at g+300, with a bootstrap 90% interval (coins resampled), plus medians and means without each group's
 best coin; 0.2 and 0.5 are shown as a check, not chosen from.
 
+Result (Oct 8 evening; 272 coins, 256 climbs readable): small-buy climbs 90 coins, +20.8% a trade (median +14.7%),
+the rest 166 coins, +5.8% (median -9.2%): small minus rest +14.9% [bootstrap 90% +0.7%, +28.4%]. Every cut agrees
+(0.2: +17.7%, 0.5: +25.1%), two of three sets agree and the third ties. With the skip on the October graduates
+made +8.6% a trade (182 buys), without it +12.6% (272). In October the skip drops the better coins.
+
   python research/skip_oct_study.py download      # ~1-3 pump.fun requests a coin, cached in data/skip_oct/
   python research/skip_oct_study.py analyse
 """

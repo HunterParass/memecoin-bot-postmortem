@@ -2317,7 +2317,7 @@ async def test_the_scorecard_puts_the_fast_numbers_next_to_the_history():
     assert "4 trades: average +43.0%, typical +5.0%, without the best one -26.0%" in text
     assert "graduated after the buy: 75%" in text and "jackpots (3x or more): 1 (25.0 per 100)" in text
     assert "small-buy climbs skipped: 1, graduated 0%, they averaged -60% (typical -60%)" in text
-    assert "1 skipped so far" in text and "Verdict: too early" in text
+    assert "1 so far" in text and "Verdict: too early" in text
     eng = boost_engine([10.0] * 20)
     tg = TelegramCommander("TOKEN", "42", eng)
     assert (await tg.handle("/scorecard")).startswith("BOOST scorecard")
@@ -2703,8 +2703,10 @@ def test_the_scorecard_says_whether_the_small_buy_skip_is_costing_money():
     the skipped coins' graduation share next to the bought ones', and say which way it points."""
     from memebot.strategy.boost import SKIP_VERDICT_N
 
-    def book_with(skipped_ret, skipped_grad):
-        book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    def book_with(skipped_ret, skipped_grad, cut=0.3):
+        cfg = Config().strategies.boost
+        cfg.min_climb_avg_buy_sol = cut
+        book = ShadowBook(cfg, Store(":memory:"))
         rows = ([(10.0, True, False)] * 16 + [(-80.0, False, False)] * 4
                 + [(skipped_ret, skipped_grad, True)] * SKIP_VERDICT_N)
         for i, (ret, grad, small) in enumerate(rows):
@@ -2712,7 +2714,9 @@ def test_the_scorecard_says_whether_the_small_buy_skip_is_costing_money():
             st.exit_ts, st.ret_pct, st.reason = NOW - 60, ret, "test"
             st.graduated_at = NOW - 600 if grad else None
             if small:
-                st.decision = "small-buy climb"
+                st.features.update(climb_seen=True, climb_avg_buy=0.1)
+                if cut > 0:
+                    st.decision = "small-buy climb"
         return "\n".join(book.scorecard(NOW))
 
     text = book_with(40.0, True)
@@ -2720,3 +2724,8 @@ def test_the_scorecard_says_whether_the_small_buy_skip_is_costing_money():
     assert "the skip is costing money" in text and "min_climb_avg_buy_sol=0" in text
     assert "the skip is doing its job" in book_with(-60.0, False)
     assert "mixed" in book_with(-60.0, True)
+    # with the skip off the line keeps following the same coins, and the headline counts every bought coin
+    off = book_with(40.0, True, cut=0)
+    assert f"the skip is off, so these were bought): {SKIP_VERDICT_N}, graduated 100%" in off
+    assert f"{20 + SKIP_VERDICT_N} trades:" in off and "leaving the skip off is right" in off
+    assert "min_climb_avg_buy_sol=0.3" in book_with(-60.0, False, cut=0)
