@@ -1539,7 +1539,7 @@ async def _swap_check_coin(console, rpc, jup, swap_api, exe, mint: str, sol: flo
         amount = lamports if side == "buy" else min(held, bought or held // 10)
         try:
             build = await jup.build(in_mint, out_mint, amount, taker=taker, slippage_bps=exe.curve_slippage_bps)
-            swap = assemble(build, taker, exe.build_compute_units, exe.priority_fee_sol)
+            swap = assemble(build, taker, exe.build_compute_units, exe.priority_fee_sol, mints=(in_mint, out_mint))
         except (BuildError, ApiError) as exc:
             console.print(f"  {side}: [red]no transaction[/] ({exc} {getattr(exc, 'body', '') or ''})")
             ok = False
@@ -1945,6 +1945,12 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                              "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
         line(not errors, "errors in the last 24 h: " + ("none" if not errors else
                                                           "; ".join(f"{r['message'][:80]} ({r['n']})" for r in errors)))
+        rec = store.kv_get("reconcile")   # live only: the engine's last wallet-vs-positions check
+        if rec:
+            orphans = sorted((rec.get("orphans") or {}).items(), key=lambda kv: -kv[1])
+            age = (now - float(rec.get("ts") or now)) / 60
+            line(None if orphans else True, f"wallet tokens without a position ({age:,.0f} min ago): " + (
+                ", ".join(f"{m} ~{v:.4f} SOL" for m, v in orphans[:5]) if orphans else "none"))
     console.print("[bold]Updates[/]")
     behind = commits_behind()
     line(None if behind is None else not behind,

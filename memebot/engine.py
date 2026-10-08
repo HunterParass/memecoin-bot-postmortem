@@ -28,13 +28,13 @@ from .ml.graduation import graduation_features
 from .ml.model import MLScorer
 from .portfolio.vault import ProfitVault
 from .config import Config
-from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT, USDC_MINT
 from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, BoostTrigger
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
 from .execution.base import Executor
-from .models import Candidate, MarketSnapshot, OrderRequest, Position, SafetyReport, Side, Signal, Stage
+from .models import Candidate, Fill, MarketSnapshot, OrderRequest, Position, SafetyReport, Side, Signal, Stage
 from .notify.popup import popup
 from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
@@ -119,6 +119,9 @@ def _iso_ts(s) -> float | None:
 
 
 UNKNOWN_OUTCOME = "unknown outcome"   # execution.live: a sent order we couldn't settle (it may have landed)
+UNSAFE_ROUTE = "unsafe route"         # execution.live: a swap refused before signing (it could move our funds)
+RECONCILE_KEY = "reconcile"           # kv: the last reconciliation's orphans (memebot doctor) and alerted mints
+RECONCILE_SELL_TRIES = 3              # orphan sales tried per coin before leaving it to the owner
 SLIPPAGE_MARKERS = ("slippage", "0x1771", "6001", "6002", "6003", "6004", "too little", "too much sol",
                     "price impact", "no route", "could not find any route")
 
@@ -228,6 +231,14 @@ class Engine:
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
         self._slip_fails: dict[str, int] = {}   # failed sells a wider slippage could fix, per mint
+        # live reconciliation (reconcile_once): buys in flight, sweeps in a row a position read no tokens, and coins
+        # held without a position (sweeps in a row seen, alerted, sale attempts)
+        self._buying: set[str] = set()
+        self._missing: dict[str, int] = {}
+        self._orphan_seen: dict[str, int] = {}
+        self._orphan_alerted: set[str] | None = None   # loaded from the journal on the first sweep
+        self._orphan_sells: dict[str, int] = {}
+        self._unsafe_alerted: set[str] = set()
         self._price_src: dict[str, str] = {}  # mint -> feed of the last price used for exits
         self._kill_reset_seen = 0.0
         self.swing = None  # SwingPlanner (strategy/swing.py), set by the CLI when strategies.swing is on
@@ -886,6 +897,7 @@ class Engine:
             priority_fee_sol=buy_fee, dex_id=snap.dex_id,
         )
         t0 = time.monotonic()
+        self._buying.add(sig.mint)   # its tokens land before its position opens: not an orphan meanwhile
         try:
             fill = await self.executor.buy(req)
         except Exception as exc:
@@ -893,6 +905,8 @@ class Engine:
             self.stats.failed_orders += 1
             self.store.event("error", f"buy exception: {exc}", sig.mint, ts=now)
             return None
+        finally:
+            self._buying.discard(sig.mint)
         latency_ms = (time.monotonic() - t0) * 1000
         if not fill.success:
             self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
@@ -900,6 +914,8 @@ class Engine:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
             self.store.event("order_failed", fill.error or "", sig.mint, ts=now)
+            if (fill.error or "").startswith(UNSAFE_ROUTE):
+                await self._unsafe_route(sig.symbol, fill, now)
             if (fill.error or "").startswith(UNKNOWN_OUTCOME):
                 # it may have landed: never buy this coin again, and tell the owner to look (live audit, Oct 6)
                 self.risk.state.blacklist.add(sig.mint)
@@ -1827,6 +1843,8 @@ class Engine:
             if pos.first_failed_sell_at is None:
                 pos.first_failed_sell_at = now
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
+            if (fill.error or "").startswith(UNSAFE_ROUTE):
+                await self._unsafe_route(pos.symbol, fill, now)
             if (fill.error or "").startswith(UNKNOWN_OUTCOME):
                 await self.notifier.send("error", f"A sale of {pos.symbol} was sent but its outcome is unknown "
                                                   f"({fill.error}); the bot tries again and closes the position if "
@@ -1959,6 +1977,199 @@ class Engine:
         tag = "PAPER " if fill.simulated else ""
         await self.notifier.send("sell", f"{tag}Banked {amount:.3f} SOL of profit as ${fill.token_amount:,.2f} USDC. "
                                          + self.vault.line())
+
+    # ------------------------------------------------- live safety checks
+    async def _unsafe_route(self, symbol: str, fill: Fill, now: float) -> None:
+        """A swap refused before signing because it could move our funds elsewhere (route_build.check_route):
+        a broken or tampered swap API. Recorded every time, told once per coin."""
+        self.store.event("unsafe_route", fill.error or "", fill.mint, ts=now)
+        if fill.mint in self._unsafe_alerted:
+            return
+        self._unsafe_alerted.add(fill.mint)
+        msg = (f"Refused to sign a {fill.side.value} of {symbol}: the swap Jupiter built failed the safety check "
+               f"({fill.error}). Nothing was sent. If this repeats, the swap API or the connection to it may be "
+               f"tampered with: stop the bot and look before trading again.")
+        log.error(msg)
+        await self.notifier.send("error", msg)
+
+    async def reconcile_once(self) -> int:
+        """Live only: the wallet's tokens against the open positions. An order whose outcome was unknown can leave
+        tokens in the wallet without a position, or a position whose tokens were sold. Runs every
+        execution.reconcile_interval_s; returns how many coins needed action."""
+        holdings = getattr(self.executor, "token_holdings", None)
+        if self.executor.simulated or holdings is None or self.offline_since is not None:
+            return 0
+        now = self.clock.now()
+        try:
+            held = await holdings()
+        except Exception as exc:   # a failed read must never look like an empty wallet
+            log.warning("reconciliation: couldn't read the wallet's tokens (%s)", exc)
+            return 0
+        return await self._reconcile_missing(held, now) + await self._reconcile_orphans(held, now)
+
+    async def _reconcile_missing(self, held: dict[str, tuple[int, int]], now: float) -> int:
+        """Close each position whose tokens read zero on two sweeps in a row and on a last read of its own."""
+        closed = 0
+        for pos in self.portfolio.open_positions():
+            lock = self._pos_locks.setdefault(pos.mint, asyncio.Lock())
+            if lock.locked():
+                continue   # a sale in flight settles it itself
+            if held.get(pos.mint, (0, 0))[0] > 0:
+                self._missing.pop(pos.mint, None)
+                continue
+            n = self._missing[pos.mint] = self._missing.get(pos.mint, 0) + 1
+            if n < 2:
+                continue   # one read can lag a buy that just landed
+            try:
+                raw, _ = await self.executor.token_balance(pos.mint)
+            except Exception as exc:
+                log.warning("reconciliation: balance of %s unavailable (%s)", pos.symbol, exc)
+                continue
+            if raw > 0:
+                self._missing.pop(pos.mint, None)
+                continue
+            async with lock:
+                if pos.is_open:
+                    await self._close_missing(pos, now)
+                    closed += 1
+            self._missing.pop(pos.mint, None)
+        for mint in [m for m in self._missing if m not in self.portfolio.positions]:
+            self._missing.pop(mint)
+        return closed
+
+    async def _close_missing(self, pos: Position, now: float) -> None:
+        """Close a position whose tokens are gone. A sale of it whose outcome was unknown may have landed: its
+        transaction record says what it paid. Without one the realised amount is unknown and the rest is written
+        off, which the exit reason says."""
+        rows = self.store.query("SELECT DISTINCT signature FROM trades WHERE position_id=? AND side='sell' AND success=0"
+                                " AND signature IS NOT NULL AND error LIKE ?", (pos.id, UNKNOWN_OUTCOME + "%"))
+        sigs = [r["signature"] for r in rows]
+        landed = []
+        for s in sigs:
+            try:
+                f = await self.executor.landed_sale(s, pos.mint)
+            except Exception as exc:
+                log.warning("reconciliation: looking up %s failed (%s)", s, exc)
+                f = None
+            if f is not None:
+                landed.append(f)
+        reason = "sold or missing on-chain (reconciliation)"
+        if landed:
+            fill = Fill(True, Side.SELL, pos.mint, sol_amount=sum(f.sol_amount for f in landed),
+                        token_amount=pos.remaining_tokens, fees_sol=sum(f.fees_sol for f in landed),
+                        signature=landed[-1].signature)
+            note = f"{reason}: {len(landed)} sale(s) of unknown outcome landed for {fill.sol_amount:.4f} SOL"
+            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note))
+            self.portfolio.apply_sell(pos, fill, now, note)
+        else:
+            note = f"{reason}: realised amount unknown ({'none of its sales is on-chain' if sigs else 'no sale to look up'})"
+            self.portfolio.write_off(pos, now, note)
+        self.store.upsert_position(pos)
+        self.store.event("reconcile", note, pos.mint, ts=now)
+        await self._on_closed(pos, note, now, emergency=False)
+        self.reclaim_accounts([pos.mint])
+        msg = f"{pos.symbol}: no tokens in the wallet on two checks in a row; position closed as {note}."
+        log.warning(msg)
+        await self.notifier.send("error", msg)
+
+    async def _reconcile_orphans(self, held: dict[str, tuple[int, int]], now: float) -> int:
+        """Tokens worth execution.reconcile_min_sol or more held without a position on two sweeps in a row: an event
+        and one alert per coin, and a sale through the normal sell path if execution.reconcile_sell_orphans is on."""
+        exe = self.cfg.execution
+        if self._orphan_alerted is None:
+            self._orphan_alerted = set((self.store.kv_get(RECONCILE_KEY) or {}).get("alerted") or [])
+        # wrapped SOL and the profit vault's stablecoin are held on purpose
+        skip = {p.mint for p in self.portfolio.open_positions()} | self._buying \
+            | {SOL_MINT, USDC_MINT, self.cfg.profit_sweep.stable_mint}
+        found = {m: v for m, v in held.items() if v[0] > 0 and m not in skip}
+        self._orphan_alerted &= set(found)   # one that's gone and comes back is news again
+        prices = await self._orphan_prices(list(found)) if found else {}
+        report: dict[str, float] = {}
+        acted = 0
+        for mint, (raw, dec) in found.items():
+            price, stage = prices.get(mint, (0.0, Stage.MIGRATED))
+            value = raw / 10**dec * price
+            if value < exe.reconcile_min_sol:
+                continue
+            report[mint] = round(value, 6)
+            seen = self._orphan_seen[mint] = self._orphan_seen.get(mint, 0) + 1
+            if seen < 2:
+                continue   # a buy settling right now looks the same for a moment
+            acted += 1
+            if mint not in self._orphan_alerted:
+                self._orphan_alerted.add(mint)
+                msg = (f"{raw / 10**dec:,.0f} tokens of {mint} (~{value:.4f} SOL) are in the wallet without a "
+                       f"position, probably from an order whose outcome was unknown. "
+                       + ("The bot is selling them." if exe.reconcile_sell_orphans else
+                          "Sell them by hand, or set execution.reconcile_sell_orphans: true."))
+                self.store.event("orphan", msg, mint, data={"raw": raw, "value_sol": value}, ts=now)
+                log.warning(msg)
+                await self.notifier.send("error", msg)
+            if exe.reconcile_sell_orphans and self._orphan_sells.get(mint, 0) < RECONCILE_SELL_TRIES \
+                    and mint not in self._buying and mint not in self.portfolio.positions:
+                await self._sell_orphan(mint, raw, dec, price, stage, now)
+        for mint in [m for m in self._orphan_seen if m not in report]:
+            self._orphan_seen.pop(mint)
+        self.store.kv_set(RECONCILE_KEY, {"ts": now, "orphans": report, "alerted": sorted(self._orphan_alerted)})
+        return acted
+
+    async def _orphan_prices(self, mints: list[str]) -> dict[str, tuple[float, Stage]]:
+        """SOL per whole token, and where it trades: the bonding curve on-chain, else the pool on-chain, else the
+        market feed's price."""
+        out: dict[str, tuple[float, Stage]] = {}
+        if self.pool_prices is not None:
+            try:
+                for m, cp in (await self.pool_prices.curve_prices(mints)).items():
+                    if not cp.complete:
+                        out[m] = (cp.price_sol, Stage.CURVE)
+            except Exception as exc:
+                log.debug("reconciliation: curve prices failed: %s", exc)
+        rest = [m for m in mints if m not in out]
+        if not rest:
+            return out
+        try:
+            snaps = await self.market.snapshots(rest, enrich=False)
+        except Exception as exc:
+            log.debug("reconciliation: snapshots failed: %s", exc)
+            snaps = {}
+        pools = [(m, s.pair_address) for m, s in snaps.items() if s is not None and s.pair_address]
+        if pools and self.pool_prices is not None:
+            try:
+                for m, pp in (await self.pool_prices.prices(pools)).items():
+                    out[m] = (pp.price_sol, Stage.MIGRATED)
+            except Exception as exc:
+                log.debug("reconciliation: pool prices failed: %s", exc)
+        for m, s in snaps.items():
+            if m not in out and s is not None:
+                px = s.price_sol or (s.price_usd / self.sol_price if s.price_usd and self.sol_price else None)
+                if px:
+                    out[m] = (px, Stage.MIGRATED)
+        return out
+
+    async def _sell_orphan(self, mint: str, raw: int, dec: int, price_sol: float, stage: Stage, now: float) -> None:
+        """Sell tokens held without a position: only that amount, so a position bought since keeps its own."""
+        exe = self.cfg.execution
+        self._orphan_sells[mint] = self._orphan_sells.get(mint, 0) + 1
+        req = OrderRequest(
+            mint=mint, side=Side.SELL, stage=stage, token_amount=raw / 10**dec, decimals=dec,
+            slippage_bps=exe.curve_slippage_bps if stage == Stage.CURVE else exe.default_slippage_bps,
+            reason="tokens without a position (reconciliation)", sol_price_usd=self.sol_price,
+            reference_price_usd=price_sol * self.sol_price if self.sol_price else None,
+        )
+        try:
+            fill = await self.executor.sell(req)
+        except Exception as exc:
+            log.warning("orphan sale of %s failed: %s", mint, exc)
+            self.store.event("error", f"orphan sale exception: {exc}", mint, ts=now)
+            return
+        self._journal(lambda: self.store.trade(now, None, mint[:6], "reconcile", fill, req.reason))
+        if not fill.success:
+            self.store.event("order_failed", f"orphan sale: {fill.error}", mint, ts=now)
+            return
+        self._orphan_seen.pop(mint, None)
+        msg = f"Sold {fill.token_amount:,.0f} tokens of {mint} held without a position for {fill.sol_amount:.4f} SOL."
+        self.store.event("orphan_sold", msg, mint, ts=now)
+        await self.notifier.send("sell", msg)
 
     def find_position(self, query: str) -> Position | None:
         q = query.strip().lower()
@@ -2309,6 +2520,9 @@ class Engine:
             asyncio.create_task(self._loop("pool_tapes", self.refresh_pool_tapes_once, self.cfg.crowd.loop_interval_s)),
             asyncio.create_task(self._loop("migration_curves", self.record_migration_curves_once, 20.0)),
         ]
+        if not self.executor.simulated and self.cfg.execution.reconcile_interval_s > 0:   # real money only
+            tasks.append(asyncio.create_task(self._loop("reconcile", self.reconcile_once,
+                                                        self.cfg.execution.reconcile_interval_s)))
         if self.swing is not None and self.cfg.strategies.swing.enabled:
             tasks.append(asyncio.create_task(self._loop("swing", self.swing_once,
                                                         self.cfg.strategies.swing.check_interval_s)))

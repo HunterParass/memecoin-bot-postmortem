@@ -181,6 +181,7 @@ execution:
   jupiter_tx_cost_sol: 0.0005     # estimate of the network fee Jupiter picks for its trades
   close_empty_accounts: true      # get the ~0.002 SOL token-account deposit back after each exit
   max_normal_slippage_bps: 1200   # retried normal sells stay under 12% (loose slippage feeds sandwich bots)
+  reconcile_sell_orphans: false   # live: also sell tokens found in the wallet without a position (else: one alert)
 
 paper:
   latency_ms: 900

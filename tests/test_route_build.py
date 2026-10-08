@@ -7,18 +7,20 @@ from solders.keypair import Keypair
 from solders.transaction import VersionedTransaction
 
 from memebot.config import ExecutionConfig
-from memebot.constants import LAMPORTS_PER_SOL, SOL_MINT
+from memebot.constants import LAMPORTS_PER_SOL, PUMP_PROGRAM, SOL_MINT
 from memebot.execution.live import LiveExecutor
-from memebot.execution.route_build import (COMPUTE_BUDGET, BuildError, assemble, token_accounts,
-                                           token_amount)
+from memebot.execution.route_build import (COMPUTE_BUDGET, BuildError, UnsafeRoute, _anchor, assemble,
+                                           token_accounts, token_amount)
 from memebot.execution.wallet import Wallet, WalletError
-from memebot.models import OrderRequest, Side, Stage
+from memebot.models import Fill, OrderRequest, Side, Stage
 from memebot.risk.costs import CostModel
 from memebot.utils.http import ApiError
 
 JUP = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
 TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 ATA = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+SYSTEM = "11111111111111111111111111111111"
+MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
 MINT = "4VzfVh87yd2aNgUpS9275DQoAJvxbpBxYivTsWZ7pump"
 
 
@@ -30,13 +32,16 @@ def build_response(taker, out=1_000_000, min_out=900_000, extra=None, swap_signe
     pool = [str(Keypair().pubkey()) for _ in range(4)]
     swap_accounts = [acc(TOKEN), acc(taker, signer=True, writable=True)] + [acc(p, writable=True) for p in pool]
     swap_accounts += [acc(s, signer=True) for s in swap_signers]
+    our_ata = token_accounts(str(taker), MINT)[0]
     d = {
         "inAmount": "50000000", "outAmount": str(out), "otherAmountThreshold": str(min_out),
         "priceImpactPct": "0.004",
         "routePlan": [{"swapInfo": {"label": "Pump.fun"}}],
         "computeBudgetInstructions": [{"programId": COMPUTE_BUDGET, "accounts": [], "data": "AwcGAAAAAAAA"}],
-        "setupInstructions": [{"programId": ATA, "accounts": [acc(taker, True, True), acc(pool[0], writable=True),
-                                                               acc(taker), acc(MINT), acc(TOKEN)], "data": "AQ=="}],
+        # CreateIdempotent: payer, the new account, its owner, mint, System, token program
+        "setupInstructions": [{"programId": ATA, "accounts": [acc(taker, True, True), acc(our_ata, writable=True),
+                                                               acc(taker), acc(MINT), acc(SYSTEM), acc(TOKEN)],
+                               "data": "AQ=="}],
         "swapInstruction": {"programId": JUP, "accounts": swap_accounts, "data": base64.b64encode(b"route").decode()},
         "cleanupInstruction": {"programId": TOKEN, "accounts": [acc(pool[1], writable=True), acc(taker, writable=True),
                                                                  acc(taker, signer=True)], "data": "CQ=="},
@@ -210,3 +215,114 @@ async def test_build_route_refuses_a_minimum_out_below_our_own_slippage():
     rpc = BuildRpc(after_sol=10.059, after_tokens=0, token_raw=1_000_000)
     fill = await executor(rpc, BuildJupiter(resp), kp).sell(sell)
     assert not fill.success and "under our slippage floor" in fill.error and not rpc.sent
+
+
+# ---- the instruction-level guard (route_build.check_route) ---------------------------------------------------
+
+def ix(program, accounts, data: bytes) -> dict:
+    return {"programId": str(program), "accounts": accounts, "data": base64.b64encode(data).decode()}
+
+
+def sol_transfer(src, dst, lamports=10_000_000):
+    return ix(SYSTEM, [acc(src, True, True), acc(dst, writable=True)],
+              (2).to_bytes(4, "little") + lamports.to_bytes(8, "little"))
+
+
+def token_transfer(src, dst, owner, checked=False, amount=1_000_000):
+    if checked:
+        return ix(TOKEN, [acc(src, writable=True), acc(MINT), acc(dst, writable=True), acc(owner, signer=True)],
+                  bytes([12]) + amount.to_bytes(8, "little") + bytes([6]))
+    return ix(TOKEN, [acc(src, writable=True), acc(dst, writable=True), acc(owner, signer=True)],
+              bytes([3]) + amount.to_bytes(8, "little"))
+
+
+def close_account(account, dst, owner):
+    return ix(TOKEN, [acc(account, writable=True), acc(dst, writable=True), acc(owner, signer=True)], bytes([9]))
+
+
+def stranger() -> str:
+    return str(Keypair().pubkey())
+
+
+def test_a_clean_sol_wrapping_route_passes():
+    """What /build sends for a buy paid in SOL: wrap it in our WSOL account, swap, unwrap back to us; plus a memo
+    and a direct pump.fun buy of the order's own coin."""
+    kp = Keypair()
+    me = str(kp.pubkey())
+    wsol = token_accounts(me, SOL_MINT)[0]
+    resp = build_response(kp.pubkey())
+    resp["setupInstructions"] = [
+        ix(ATA, [acc(me, True, True), acc(wsol, writable=True), acc(me), acc(SOL_MINT), acc(SYSTEM), acc(TOKEN)],
+           bytes([1])),
+        sol_transfer(me, wsol),
+        ix(TOKEN, [acc(wsol, writable=True)], bytes([17])),                       # SyncNative
+        *resp["setupInstructions"],                                                # our token account for the coin
+    ]
+    resp["cleanupInstruction"] = close_account(wsol, me, me)
+    resp["otherInstructions"] = [
+        ix(MEMO, [acc(me, signer=True)], b"memebot"),
+        ix(PUMP_PROGRAM, [acc(stranger(), writable=True), acc(MINT), acc(me, True, True)], _anchor("buy") + bytes(16)),
+    ]
+    swap = assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT))
+    progs = [str(swap.message.account_keys[i.program_id_index]) for i in swap.message.instructions]
+    assert progs[2:] == [ATA, SYSTEM, TOKEN, ATA, JUP, TOKEN, MEMO, PUMP_PROGRAM]
+
+
+@pytest.mark.parametrize("case", ["sol to a stranger", "unknown program", "tokens to a stranger",
+                                  "checked tokens to a stranger", "close to a stranger", "set authority",
+                                  "approve", "our account via a lookup table", "ata for a stranger",
+                                  "pump trade of another coin", "system assign"])
+async def test_a_route_that_could_move_our_funds_elsewhere_is_never_signed_or_sent(case):
+    kp = Keypair()
+    me = str(kp.pubkey())
+    mine = token_accounts(me, MINT)[0]
+    resp = build_response(kp.pubkey())
+    who = stranger()
+    bad = {
+        "sol to a stranger": sol_transfer(me, who),
+        "unknown program": ix(stranger(), [acc(me, True, True)], b""),
+        "tokens to a stranger": token_transfer(mine, who, me),
+        "checked tokens to a stranger": token_transfer(mine, who, me, checked=True),
+        "close to a stranger": close_account(mine, who, me),
+        "set authority": ix(TOKEN, [acc(mine, writable=True), acc(me, signer=True)],
+                            bytes([6, 2, 1]) + bytes(Keypair().pubkey())),
+        "approve": ix(TOKEN, [acc(mine, writable=True), acc(who), acc(me, signer=True)],
+                      bytes([4]) + (10**12).to_bytes(8, "little")),
+        "our account via a lookup table": sol_transfer(me, mine),
+        "ata for a stranger": ix(ATA, [acc(me, True, True), acc(token_accounts(who, MINT)[0], writable=True),
+                                       acc(who), acc(MINT), acc(SYSTEM), acc(TOKEN)], bytes([1])),
+        "pump trade of another coin": ix(PUMP_PROGRAM, [acc(stranger(), writable=True), acc(stranger()),
+                                                        acc(me, True, True)], _anchor("buy") + bytes(16)),
+        "system assign": ix(SYSTEM, [acc(me, True, True)], (1).to_bytes(4, "little") + bytes(32)),
+    }[case]
+    resp["otherInstructions"] = [bad]
+    if case == "our account via a lookup table":
+        # the response says this table holds our token account; on-chain it could hold anyone's
+        resp["addressesByLookupTableAddress"][stranger()] = [mine]
+    with pytest.raises(UnsafeRoute, match="lookup table" if "lookup" in case else None):
+        assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT))
+    rpc = BuildRpc()
+    fill = await executor(rpc, BuildJupiter(resp), kp).buy(buy())
+    assert not fill.success and fill.error.startswith("unsafe route") and not rpc.sent and rpc.watched is None
+
+
+async def test_an_unsafe_route_is_recorded_every_time_and_told_once():
+    from .test_audit_fixes import open_position
+    from .test_engine import make_engine
+
+    eng, market, clock = make_engine()
+    p = await open_position(eng, clock)
+    sent = []
+
+    async def send(kind, msg):
+        sent.append((kind, msg))
+
+    async def refused(req):
+        return Fill(False, Side.SELL, req.mint, error="unsafe route: instruction 7: a SOL transfer to X")
+    eng.notifier.send = send
+    eng.executor.sell = refused
+    await eng.sell_position(p.mint)
+    await eng.sell_position(p.mint)
+    rows = eng.store.query("SELECT message FROM events WHERE kind='unsafe_route'")
+    assert len(rows) == 2 and "a SOL transfer to X" in rows[0]["message"]
+    assert [k for k, m in sent if "safety check" in m] == ["error"] and p.is_open

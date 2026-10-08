@@ -35,12 +35,13 @@ from ..models import Fill, OrderRequest, Side, Stage
 from ..utils.http import ApiError
 from ..utils.clock import Clock
 from .accounts import plan_reclaim, reclaim_accounts
-from .route_build import BuildError, assemble, token_accounts, token_amount
+from .route_build import BuildError, UnsafeRoute, assemble, token_accounts, token_amount
 from .wallet import Wallet
 
 log = logging.getLogger(__name__)
 
 UNKNOWN_OUTCOME = "unknown outcome"   # a sent transaction we couldn't settle: it may have landed
+UNSAFE_ROUTE = "unsafe route"         # a /build route refused before signing (route_build.check_route)
 EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (60-90 s): past this a tx can't land
 
 
@@ -126,6 +127,29 @@ class LiveExecutor:
         if res.closed:
             log.info("closed %d empty token account(s), reclaimed %.5f SOL", res.closed, res.sol_reclaimed)
         return res.closed
+
+    # ---- reconciliation (engine.reconcile_once) -------------------------------------
+    async def token_holdings(self) -> dict[str, tuple[int, int]]:
+        """Every token in the wallet: mint -> (raw amount, decimals), summed over its token accounts."""
+        out: dict[str, tuple[int, int]] = {}
+        for acc in await self.rpc.get_token_accounts(self.wallet.pubkey):
+            raw, _ = out.get(acc.mint, (0, acc.decimals))
+            out[acc.mint] = (raw + acc.amount, acc.decimals)
+        return out
+
+    async def token_balance(self, mint: str) -> tuple[int, int]:
+        return await self.rpc.get_token_balance(self.wallet.pubkey, mint)
+
+    async def landed_sale(self, signature: str, mint: str) -> Fill | None:
+        """A sale whose outcome was unknown, measured from its transaction record: a Fill if it landed and sold
+        `mint`, else None (not found, failed, or no tokens of ours moved)."""
+        meas = fill_from_tx(await self.rpc.get_transaction(signature), self.wallet.pubkey, mint)
+        if meas is None or meas["err"] or meas["d_raw"] >= 0:
+            return None
+        dec = meas["decimals"] if meas["decimals"] is not None else 6
+        return Fill(True, Side.SELL, mint, sol_amount=max(0, meas["d_lamports"]) / LAMPORTS_PER_SOL,
+                    token_amount=-meas["d_raw"] / 10**dec, fees_sol=meas["fee"] / LAMPORTS_PER_SOL,
+                    signature=signature)
 
     def _use_pumpportal(self, req: OrderRequest) -> bool:
         return self.exe.router == "auto" and req.stage == Stage.CURVE and self.pumpportal is not None
@@ -290,7 +314,11 @@ class LiveExecutor:
         try:
             fee = await self._priority_fee(req)
             build = await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
-            swap = assemble(build, me, self.exe.build_compute_units, fee)
+            swap = assemble(build, me, self.exe.build_compute_units, fee, mints=(in_mint, out_mint))
+        except UnsafeRoute as exc:
+            # a broken or tampered response, not a market problem: nothing is signed or sent
+            log.error("refusing %s of %s: %s", side.value, req.mint, exc)
+            return Fill(False, side, req.mint, error=f"{UNSAFE_ROUTE}: {exc}"[:300])
         except BuildError as exc:
             return Fill(False, side, req.mint, error=f"jupiter build: {exc}")
         except ApiError as exc:   # no route, a bad amount, Jupiter down: a failed order, not a crash

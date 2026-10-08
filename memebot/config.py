@@ -602,6 +602,13 @@ class ExecutionConfig(BaseModel):
     # Retried non-emergency sells never widen past this for their first 3 tries (loose slippage
     # invites sandwich bots). Emergencies and stuck exits can go wider.
     max_normal_slippage_bps: int = 1200
+    # Live only: this often (0 = never) the wallet's tokens are compared with the open positions, since an order
+    # whose outcome was unknown can leave tokens without a position, or a position whose tokens are gone. Tokens
+    # worth reconcile_min_sol or more held without a position get one alert each (and are sold through the normal
+    # sell path if reconcile_sell_orphans is on); a position with no tokens on two checks in a row is closed.
+    reconcile_interval_s: float = 600.0
+    reconcile_min_sol: float = 0.001
+    reconcile_sell_orphans: bool = False
 
 
 class PaperConfig(BaseModel):
