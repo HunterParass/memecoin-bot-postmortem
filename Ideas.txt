@@ -2706,12 +2706,18 @@ and graduation price curves (`memebot migration-curve`).
     steady/choppy line shows the same split over 2-3 weeks.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT M | MY CALL: MAYBE, AFTER THE PAPER DATA
 
-275. The pool's first seconds as a wipe-out warning   [LEAD: NEEDS MORE TAPES]
+275. The pool's first seconds as a wipe-out warning   [TESTED OCT 8: NO, IT ADDS NOTHING TO THE PRICE]
     On the 55 complete tapes, the share of SOL sold in the pool's first 25-50 trades (~2-5 s) was 60% on the 11
     wipe-outs vs 44-45% on the others (AUC 0.81, in sample only; 11 coins). Price-based escapes all failed, but
     this one is order flow and hasn't been tested out of sample. Would need the bot to read the pool's trades in
     the first seconds (pump.fun's trade feed) and a few hundred more tapes before any rule.
-    IMPORTANCE 4 | RISK - | COST free | EFFORT M | MY CALL: COLLECT TAPES, TEST LATER
+    TESTED Oct 8 (research/flow_study.py, pre-registered and committed before the test sets were read; 982 graduations,
+    DEV Oct 4-6 / TEST Oct 6 / HOLDOUT Oct 7): the flow does predict wipe-outs on new coins (AUC ~0.65-0.70, the 55-tape
+    0.81 shrank to ~0.65), but the price at the same moment predicts them just as well and adding the flow changes the
+    AUC by +0.00 (CI across 0 on both new sets). The exit chosen on DEV made +2.1 / +2.8 points a trade on the new sets
+    but no better than selling random coins (p = 0.22); most of it was the day (selling everything at g+15 made +9 on
+    the weak Oct 6 and -2 on Oct 7). pump.fun's trade feed is fast enough (~2 s, #278); there's just nothing in it.
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: CLOSED
 
 276. `memebot set` refuses settings the bot would ignore   [FIXED]
     The commands I gave for the agent-timed sale (#263) and the hybrid exit (#265) used exits.boost.*, which

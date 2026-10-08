@@ -39,6 +39,32 @@ PRE-REGISTERED DESIGN (written and committed before the test and holdout sets we
 - Replication of the discovery: SELL over the first 25 / 50 pool trades, agent included, AUC per set.
 - Only if H1 and H2 both pass: build it into the bot as a switchable exit, off by default, measured in the report.
 
+RESULTS (Oct 8, 04:10 UTC; all as pre-registered, plus the one amendment above)
+- Coins: 982 usable (DEV 490 / TEST 230 / HOLDOUT 262 in population A; our rule's coins 205 / 85 / 103). Left out:
+  1,778 one-buy launches, 621 without the buyback or not SOL-paired, 22 tapes that don't show the pool's start. The
+  buyback agent was identified on 93-96%. Wipe-outs: 18.2% / 15.2% / 16.0% of A; 23 / 8 / 9 of our rule's coins.
+- The discovery doesn't hold at its size: on the 55 tapes the first 25-50 pool trades' SOL share sold had AUC 0.81-0.82;
+  on DEV it is 0.62-0.63, on TEST 0.66 / 0.64, on HOLDOUT 0.66 / 0.67.
+- H1 FAILS. The flow signal is real out of sample (primary g+10: TEST AUC 0.668 [0.579, 0.753], HOLDOUT 0.652
+  [0.571, 0.728]), but the price at the same moment predicts the wipe-outs as well (0.661 / 0.658), and adding the flow
+  to the price changes nothing: M2 - M0 = +0.005 [-0.019, +0.030] on TEST, +0.002 [-0.021, +0.025] on HOLDOUT (every
+  decision time: -0.004 to +0.016, every CI across 0). Selling and falling are the same thing seen twice (on the
+  discovery tapes the two correlate at -0.82). The exploratory all-features model reaches 0.71-0.80 but can't be
+  separated from price without its own test.
+- H2 FAILS. DEV-B chose "at g+20 sell if M2's score is above DEV's 60th percentile" (+4.67 in sample; price only:
+  at g+15, 50th percentile, +5.12). On new coins: M2 +2.13 [-5.10, +8.39] (TEST-B) and +2.80 [-3.74, +9.13]
+  (HOLDOUT-B); pooled +2.50 a trade, permutation p = 0.22. Price only: +2.28 / +3.33, pooled +2.85, p = 0.27. Both
+  sell most wipe-outs (14 of 17) and ~30% of the rest. What drives it is the day: selling EVERY coin at g+15 made
+  +9.2 on TEST (Oct 6, a weak day) and -2.1 on HOLDOUT (Oct 7), -4.1 on DEV; against a random 40% sold at the same
+  time (+3.6 / -0.9), the scores added -1.5 on TEST and +3.7 on HOLDOUT. Chance-level, as grad_dump_study.py found for
+  the price rules (2 of 9 families, chance 2.0).
+- Perfect foresight (sell exactly the wipe-outs at g+10's landing) is worth +7.7 / +6.5 points a trade: the prize is
+  real; nothing seen in the first 30 s finds it better than the price does.
+- Feasibility (latency subcommand, 6 live graduations): pump.fun's trade feed shows every trade 2 s+ older than the read
+  (198 of 198) and 95% of those 1 s+ old: a live exit could have read the flow; it has nothing to add.
+VERDICT: no order-flow exit. Ideas #275 closed. The report's existing lines (the g+30 hybrid, selling at 15/30 s,
+the spike exits of #281) keep measuring the price-based versions on our own coins.
+
   python research/flow_study.py download --sets data/cliff,data/cliff_oct6,data/cliff_oct7,data/cliff_oct7b
   python research/flow_study.py fresh --out data/flow_fresh        # list + candles + tapes for graduations since
                                                                    # the last saved set (the forward holdout)

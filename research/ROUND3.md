@@ -372,10 +372,23 @@ when the retry found no tokens; past-due sales ran one after another; the hybrid
 restart; the journal migration swallowed a locked database; the steady/choppy line measured a 3-minute high. Also
 the static break-even (80%) used by live-check and the alert email is now 87%.
 
+## 19. Order flow in the pool's first seconds (Oct 8, research/flow_study.py)
+
+The last lead for the wipe-outs (#275): on 55 tapes, the share of SOL sold in a pool's first 25-50 trades had AUC
+0.81 for a wipe-out. Tested on 982 graduations with the design committed before the test sets were read (DEV Oct
+4-6, TEST Oct 6, HOLDOUT Oct 7 06:00 to Oct 8 00:45, a set no study had touched).
+- The signal is real but shrinks to AUC ~0.65-0.70 on new coins, and the price at the same moment does as well:
+  price + flow vs price alone, +0.005 [-0.019, +0.030] (TEST) and +0.002 [-0.021, +0.025] (HOLDOUT) at g+10.
+- The DEV-chosen exit made +2.1 / +2.8 points a trade on the new sets, no better than selling random coins at the same
+  time (permutation p = 0.22; price only p = 0.27). Selling everything at g+15 made +9.2 on Oct 6 and -2.1 on Oct 7:
+  the day, not the coin.
+- pump.fun's trade feed shows a pool's trades within ~2 s, so a flow exit was feasible; it has nothing to add.
+- Verdict: no order-flow exit; #275 closed. Perfect foresight is still worth ~+7 points a trade, so the wipe-outs
+  remain the biggest prize nobody can see coming.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
   line and the entry-level line decide whether there is an edge.
 - More live graduation-share watches (20 buys is a wide interval).
 - The slot rule's and the audited cost line's verdict on our own coins (2-3 weeks of the report).
-- A wipe-out warning from the pool's first seconds of order flow (needs a few hundred more tapes).
