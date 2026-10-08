@@ -2782,7 +2782,11 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: MEASURE A WEEK, THEN SWITCH ON IF IT HOLDS
 
 ================================================================================
- MY TOP LIST (updated Oct 8, evening)
+ MY TOP LIST (updated Oct 9, morning)
+   Oct 9, morning: the order-flow study failed both of its pre-registered tests (#275 closed: the flow predicts
+   wipe-outs no better than the price does). Twelve live watches now: the rule as configured graduated 24 of 31 buys
+   (77%), without the small-buy skip 32 of 39 (82%), and replayed from the bot's own scans 30 of 33 (91%). The skip
+   has dropped 8 coins and all 8 graduated: check the home PC's "small-buy climbs skipped" line first on Thursday.
    Oct 8, evening (#277, #278): two independent audits. The honest picture is worse than this morning's: the bot as
    configured graduated 12 of 16 live buys (75%), real costs on our research prices are ~4.5-5 points, never-graduates
    lose ~80%, so break-even is ~86-90% graduating and the best estimate is about -5% a trade (wide range, -21% to

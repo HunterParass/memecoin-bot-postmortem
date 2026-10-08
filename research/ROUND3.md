@@ -386,6 +386,21 @@ The last lead for the wipe-outs (#275): on 55 tapes, the share of SOL sold in a 
 - Verdict: no order-flow exit; #275 closed. Perfect foresight is still worth ~+7 points a trade, so the wipe-outs
   remain the biggest prize nobody can see coming.
 
+## 20. The overnight live watches (Oct 8-9, research/nongrad_study.py)
+
+Nine more 30-minute watches (watch8-16, Oct 8 00:43-05:13 UTC; the session paused after that), resolved 4+ hours
+later. All 12 watches together:
+- The rule as configured (small-buy skip on), replayed on 1-s candles: 31 buys, 24 graduated, **77.4% [Wilson 60-89%]**.
+- Without the skip: 39 buys, 32 graduated, 82.1% [67-91%]. The skip dropped 8 coins and **all 8 graduated** (Jul-Sep:
+  the same kind of coin graduated less often in every period). At a ~77% base rate, 8 of 8 is a 1-in-8 chance:
+  suggestive, not proof. The home PC's "small-buy climbs skipped" line decides it.
+- The bot's decisions replayed from its own 5-second scans instead (closest to how it really buys; no trigger
+  filters): 33 buys, 30 graduated, **91% [76-97%]**. The two replays share only 27 of their buys; which one the real
+  bot matches is something only its own paper trades can show.
+- The 7 coins that never graduated lost 62% on average at the time stop (two recovered most of the way and graduated
+  just after the 120-minute stop: cummies, SHARKCAT).
+- The watch's own buys after costs: -7.3% a trade at book costs, -5.8% at 4.6% (31 buys; noisy).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

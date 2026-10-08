@@ -30,11 +30,13 @@ Most urgent first. Paper trading only throughout; real money stays off.
 
 The questions the week answers, most important first:
 
-8. **Graduation share.** The scorecard's "graduated after the buy" against the ~87% bar. October's live watches
-   showed 75% for the rule as configured. If the week sits well under ~80% over 100+ trades, BOOST as it stands
-   loses money.
-9. **The small-buy skip.** The "small-buy climbs skipped" line: did the skipped coins graduate and make money (in
-   October all 6 did)? This decides whether to turn the skip off.
+8. **Graduation share.** The scorecard's "graduated after the buy" against the ~87% bar. October's 12 live watches
+   (Oct 9 update): 77% for the rule as configured (24 of 31), 82% without the small-buy skip, 91% when replayed from
+   the bot's own scans: the replays disagree, so the home PC's real number is the one that counts. If it sits well
+   under ~80% over 100+ trades, BOOST as it stands loses money.
+9. **The small-buy skip.** The "small-buy climbs skipped" line: did the skipped coins graduate and make money? In the
+   live watches all 8 skipped coins graduated. If the home PC agrees, turn it off:
+   `memebot set strategies.boost.min_climb_avg_buy_sol=0` (then `memebot restart`).
 10. **10x coins.** "10x+ coins per 100": October had 0 in 319 buys; ~0.36 per 100 is what makes a month pay.
 11. **Costs.** The "at audited costs" line next to the book's.
 12. **pump.fun's Oct 8 release.** The BOOST health line (does every coin still get the 17.58 SOL BOOST?) and the
@@ -49,9 +51,8 @@ The questions the week answers, most important first:
 ## D. Next weekend and later
 
 15. **Telegram:** `memebot telegram-setup --allow-update` (Commands.txt section H).
-16. **Unfinished research.** The order-flow study (Ideas #275) and six more live graduation watches were running in
-    a cloud session. Their downloads aren't saved in the repo, so they may need a rerun. The study's design is fixed
-    in `research/flow_study.py`.
+16. **Done overnight:** the order-flow study (Ideas #275) failed both pre-registered tests, so there's no flow exit;
+    nine more live watches were resolved (above). Still measuring in your report: the spike take-profit (#281).
 17. **The biggest open lever:** predicting which coins won't graduate. Never-graduates are half the risk, and no
     exit rule has cut them so far.
 18. **Real money:** not until `research/LIVE_READINESS.md` says GO (graduation share and jackpot rate both clear their
