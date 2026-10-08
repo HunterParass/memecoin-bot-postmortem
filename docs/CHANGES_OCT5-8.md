@@ -104,7 +104,7 @@ All of these measure on our own coins; none trades.
 - **Steady vs choppy coins at the buy** (`92e2d54`): each side's average and graduation share.
 - **Break-even graduation share measured from our own trades** (`85dade4`); since Oct 8 also **at audited costs**.
 - **Paper vs shadow, split by exit** (`85dade4`): shows what each new exit adds.
-- **Audited cost line** (`57369f6`): our trades re-scored at the costs the Oct 8 audit measured (~3% a round trip),
+- **Audited cost line** (`57369f6`): our trades re-scored at the costs the Oct 8 audit measured (~3% a round trip on the shadow book's 2-s-late prices),
   second-by-second results where replayed. The book itself stays as it was (conservative by ~4 points a trade).
 - **Dead-coin lines** (`57369f6`): the fast rule (30% for 5 s) and the slot rule (50% for 5 minutes, with the
   slot-minutes it would free).
@@ -137,9 +137,13 @@ our research replays were.
 
 ### The numbers that decide it
 
-- **Graduation share:** live watches show **18 of 22 buys graduated (82%)**. Coins that never graduate lose ~70%.
-- **Break-even:** with the cost audit, about **84–85%** graduating (it was ~88% at the book's costs).
-- **Jackpots:** **0 coins at 10x+ in ~350 October trades**; history averages ~0.26 per 100; ~0.36 per 100 makes a
+> **CORRECTED Oct 8, after an independent audit (section 7b).** The first version of this list was too optimistic.
+
+- **Graduation share:** for the rule as the bot runs it (with the small-buy skip), the live watches show **12 of
+  16 buys graduated (75%, 95% range 50–90%)**. Without the skip it was 18 of 22 (82%): the 6 skipped coins all
+  graduated. Coins that never graduate lose ~70–80%.
+- **Break-even:** about **86–90%** graduating (central ~88%); ~85% if 10x coins come at the historical rate.
+- **Jackpots:** **0 coins at 10x+ in 319 October buys** (best 6.1x); the rate before October is ~0.33 per 100; ~0.36 per 100 makes a
   month pay.
 - **Bet size if paper confirms:** about 1% a trade, a 30% kill switch, a 10% daily limit (#265).
 
@@ -168,8 +172,30 @@ our research replays were.
 
 ### Costs (the Oct 8 audit, #268)
 
-Real costs on the prices our replays use are **~3% a round trip**, not the book's 6.1%. The book charged price drift
-twice (its prices are already 2 s late). No hidden fees: no Token-2022 transfer fees, no cashback curves.
+The bot's shadow book is ~4 points a trade too pessimistic: its prices are already 2 s late, and it charged price
+drift again on top. On those 2-s-late prices the real cost is ~3% a round trip. **Correction:** the research
+replays sell at the g+300 price itself, and selling 2 s later is 1.4 points worse on our coins, so on the replays'
++17.1% the real cost is **~4.5–5 points**, not 3. No hidden fees: no Token-2022 transfer fees, no cashback curves.
+
+### 7b. The independent audit (Oct 8, evening)
+
+A research audit re-ran every headline number. It confirmed the data (the +17.1%, the 10.8% wipe-outs, the cost
+audit's -3.9) but found four things I had got wrong in the write-up:
+
+- **The live graduation share quoted (82%) was the rule without the small-buy skip.** The bot runs with the skip:
+  12 of 16 = 75%. The 6 coins the skip dropped all graduated, so in October the skip cost us; in Jul–Sep the same
+  kind of coin graduated less often. The report's "small-buy climbs skipped" line measures it on our own coins.
+- **The ~3% cost was applied to the wrong prices** (above): October's graduates make ~+12% after costs, not ~+14%.
+- **+17.1% is the simplified replay.** The bot's full rule replayed second by second makes +12.6% to +17.3% before
+  costs depending on how often it scans.
+- **Never-graduates probably lose ~80%**, not 69% (4 live coins: -69%; 13 coins left on the curve: -81%; Jul–Sep
+  -85 to -88%).
+
+Its estimate for the rule as configured, at real costs: **about -5% a trade** (90% range -21% to +9%; about a 28%
+chance it's positive); about -2% without the small-buy skip. So October puts us roughly 10 points of graduation
+share short, not "close". It also found the dead-coin exit **inconclusive rather than disproven** (it's worth more if
+the share really is ~75%), and that exit comparisons gave the 300 s sale a ~1.5-point timing edge on the coins sold
+early. The code's fallback break-even was 80%, now 87% (`e47ba69`).
 
 ### Corrections to earlier claims
 
@@ -184,7 +210,12 @@ twice (its prices are already 2 s late). No hidden fees: no Token-2022 transfer 
   of a wipe-out? The design was committed before any results. Pump.fun's rate limit makes the download take hours;
   early sign on 55 tapes: the share of SOL being sold moves almost in lockstep with the price (−0.82), so it may add
   little.
-- **Six live graduation watches** resolving automatically, to tighten the 82%.
+- **Six live graduation watches** resolving automatically, to tighten the 75% / 82%.
+- **Fixed after the code audit** (`e47ba69`): an `exit_overrides.boost.…` setting used to *replace* BOOST's whole
+  exit setup (a 25% stop and no 300 s sale): it now changes only its own key. A sale whose outcome was unknown is
+  looked up on-chain instead of being written off; past-due sales no longer wait on each other; the hybrid exit's
+  decision survives a restart; the journal upgrade no longer hides a locked database; the steady/choppy line uses a
+  real 30-minute high.
 
 ---
 

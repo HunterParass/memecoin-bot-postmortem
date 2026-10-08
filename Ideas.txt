@@ -2653,6 +2653,10 @@ and graduation price curves (`memebot migration-curve`).
     What that means: on the prices our replays use, a round trip costs ~3%, not 6.1%. October's graduates (+17.1%
     before costs) make ~+14% after, and break-even moves from ~88% graduating to ~85% (live so far: 18 of 22,
     82%). Closer, still not there. The jackpot rate (#265) still decides it.
+    CORRECTION Oct 8 evening (#277): the ~3% is the cost on prices taken 2 s late (the shadow book's); the research
+    replays sell at the g+300 price itself, and selling 2 s later is 1.4 points worse, so on the +17.1% the cost is
+    ~4.5-5 points (graduates ~+12% after costs) and break-even is ~86-90%. The live share quoted was without the
+    small-buy skip: the rule as configured is 12 of 16 (75%).
     BUILT Oct 8: the report's realistic-cost line is now the audited one (no padding; second-by-second results
     where replayed). The book itself stays as it is, so its history, the scorecard and the live gate stay
     comparable: read it as ~4 points a trade conservative. Nothing else to save: no Token-2022 transfer fees (0 of
@@ -2716,8 +2720,30 @@ and graduation price curves (`memebot migration-curve`).
     start-up. The docs are corrected.
     IMPORTANCE 6 | RISK - | COST free | EFFORT S | MY CALL: FIXED
 
+277. Independent audits of this week's research and code   [DONE: CORRECTIONS + 6 FIXES]
+    Two read-only agents (research/ROUND3.md section 18). The research audit confirmed the data but corrected the
+    write-up: the bot as configured (small-buy skip on) graduated 12 of 16 live buys (75%, 95% range 50-90%), not 82%
+    (that was without the skip; the 6 skipped coins all graduated); the ~3% real cost applies to prices taken 2 s late,
+    so on the research's +17.1% the cost is ~4.5-5 points (graduates ~+12% after costs); never-graduates lose ~80%;
+    break-even ~86-90%. Its estimate: about -5% a trade for the rule as configured (90% range -21% to +9%), -2% without
+    the skip. The code audit found 6 real defects, all fixed (e47ba69), the worst: any exit_overrides.boost.<key>
+    replaced BOOST's whole exit setup (25% stop, no 300 s sale), which the commands I'd documented would have done.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: READ THE HOME PC'S DATA WITH THESE NUMBERS IN MIND
+
+278. Can a live exit see a new pool's first seconds?   [MEASURED: YES, ~2 s LAG]
+    research/flow_study.py latency, 6 live graduations, reads timed from the send: pump.fun's trade feed showed every
+    trade 2 s+ older than the read (198 of 198) and 95% of those 1 s+ old. So an order-flow exit (#275) could read the
+    pool's first 10 s at ~g+12 with one request a coin. Whether the flow says anything beyond the price is the study
+    still running.
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: KNOW IT
+
 ================================================================================
- MY TOP LIST (updated Oct 8)
+ MY TOP LIST (updated Oct 8, evening)
+   Oct 8, evening (#277, #278): two independent audits. The honest picture is worse than this morning's: the bot as
+   configured graduated 12 of 16 live buys (75%), real costs on our research prices are ~4.5-5 points, never-graduates
+   lose ~80%, so break-even is ~86-90% graduating and the best estimate is about -5% a trade (wide range, -21% to
+   +9%). Real money stays off; the home PC's paper data decides, read with these numbers. Six code bugs fixed,
+   the worst: an exit_overrides.boost setting replaced BOOST's whole exit setup.
    Oct 8 (#266-#276, research/ROUND3.md 15-17): losses and fees. The big losses can't be cut by any rule we
    could find: October's graduates dip 30%+ before graduating too often for a dead-coin exit (it would have sold
    the +394% coin), and the one-in-ten wipe-outs after graduation fall during the buyback looking exactly like the

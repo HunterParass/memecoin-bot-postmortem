@@ -337,8 +337,40 @@ reads.
   95 + 30 bp, fee-tier timing 0.003%.
 - **What it means:** on the prices our replays use, a round trip costs ~3% (not 6.1% book / 4.6% "realistic").
   October's graduates (+17.1% before costs) make ~+14% after, and break-even is ~85% graduating instead of ~88%
-  (live so far 18 of 22, 82%). Built: the 10% sale limit, faster sales, rent booked as refundable, the audited
+  (live so far 18 of 22, 82%). CORRECTED in section 18: ~+12%, ~86-90%, and 12 of 16 (75%) for the rule as
+  configured. Built: the 10% sale limit, faster sales, rent booked as refundable, the audited
   cost line in the report (Ideas #268-#271).
+
+## 18. The independent audits (Oct 8, evening)
+
+Two read-only audit agents checked this round's research and the bot's code changes since Oct 5; their scripts
+are in /tmp only (not kept). Everything below was re-checked by the main session before it went in.
+
+**Research audit (numbers and methods).** Confirmed: the +17.1% (and per set), the 32 of 297 wipe-outs, the cost
+audit's -3.89 on the shadow book, the grad-dump escape result (2 of 9 families, chance 2.0), and CIs robust to
+hour-blocked bootstraps. Corrected:
+- The live graduation share quoted (18 of 22, 82%) is the rule *without* the small-buy skip; the bot runs with it:
+  12 of 16 = 75% [Wilson 50-90%]. The 6 skipped coins all graduated (re-run: nongrad_study analyse).
+- The ~3% real cost was measured on prices taken 2 s late (the shadow book's sale at g+302); the research replays
+  sell at the g+300 close, which is 1.42 points higher on the 297 coins (re-run here). On the replays' prices the
+  real cost is ~4.5-5 points: graduates ~+12% after costs, not ~+14%.
+- +17.1% is the simplified replay (holdout_check.rule_coins, which finds the first 85% in the last 90 s before a
+  known graduation time); the bot's full rule at 1-s sight is +12.6%, at 5-s scans +17.3%.
+- Never-graduates: -69% rests on 4 coins; 13 coins left on the curve average -81%; Jul-Sep -85 to -88%.
+- Jackpots: 0 at 10x+ in 319 observed buys (best 6.1x); the earlier "0.26 per 100" double-counted Oct 4-5; ~0.33.
+- Curve-loss rules: inconclusive rather than "no rule makes money" (the one pre-set split fails on one coin, AM;
+  at a 75% share the dead-coin exit is +5.0 [-0.7, +10.5] in sample).
+- Exit comparisons filled early sales 2-3 s late but the 300 s baseline at the exact g+300 close: ~1.5 points in
+  the baseline's favour on the coins sold early (the tape comparisons were symmetric).
+The audit's estimate for the rule as configured, at real costs: about -5% a trade (90% range -21% to +9%, ~28%
+chance above zero); about -2% without the skip. Break-even ~88% (85-91% across reasonable inputs).
+
+**Code audit.** Six confirmed defects, all fixed with regression tests (e47ba69, tests/test_audit_oct8.py): an
+exit_overrides.<strategy> setting replaced the built-in exit dict (BOOST lost its 300 s sale and got a 25% stop:
+the commands in the docs would have done this); a landed sale of unknown outcome was written off as a total loss
+when the retry found no tokens; past-due sales ran one after another; the hybrid exit's decision was lost on a
+restart; the journal migration swallowed a locked database; the steady/choppy line measured a 3-minute high. Also
+the static break-even (80%) used by live-check and the alert email is now 87%.
 
 ## Still open
 

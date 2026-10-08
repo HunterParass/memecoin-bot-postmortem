@@ -10,9 +10,11 @@ costs, worse each day), and at the ~90 trades a day a 24/7 bot makes, the sizing
 trade, a 25-30% kill switch) trips the kill switch within ~2 days in every simulated month; on that data no
 size and kill-switch setting ends the median month above the start. The paper data from the home PC decides.
 
-**Oct 8 update (research/ROUND3.md 15-17, Ideas #266-#276): still NO-GO, a little closer.** The cost audit found
-the book ~4 points a trade too pessimistic (real costs on our prices are ~3% a round trip), so break-even is ~85%
-graduating, not ~88%; the live watches show 18 of 22 (82%). No rule cuts the big losses (the dead-coin exit and
+**Oct 8 update (research/ROUND3.md 15-18, Ideas #266-#278): still NO-GO.** The cost audit found the shadow book ~4
+points a trade too pessimistic, but an independent audit then showed the research's own prices need ~4.5-5 points
+of costs, never-graduates lose ~80%, and the live share for the rule as configured (small-buy skip on) is 12 of 16
+(75%; 18 of 22 = 82% without the skip). Break-even is ~86-90% graduating; the audit's estimate is about -5% a trade
+(90% range -21% to +9%). No rule cuts the big losses (the dead-coin exit and
 every stop failed out of sample). Built for real money: a 10% limit on the BOOST sale (at 3% ~1 sale in 5 failed
 and sold 10 s later into the dump), faster sales, live P&L that no longer counts the refundable token-account rent.
 
