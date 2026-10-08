@@ -859,6 +859,31 @@ def cmd_sandwich_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tax_export(args: argparse.Namespace) -> int:
+    """Ideas #260: the year's real trades as CSV files valued in CAD, for an accountant (general information, not tax
+    advice)."""
+    import datetime as _dt
+
+    from .portfolio import tax
+    from .portfolio.store import Store
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    year = args.year or _dt.datetime.now(_dt.timezone.utc).year
+    ex = tax.build(Store(path), year, include_paper=args.include_paper, fetch=None if args.offline else tax.fetch_boc)
+    folder = Path(args.out or f"tax_{year}{'_paper' if args.include_paper else ''}")
+    files = tax.write(ex, folder, year, args.include_paper)
+    for line in tax.summary_lines(ex, year, args.include_paper):
+        console.print(line, markup=False, highlight=False)
+    console.print(f"\nWrote {', '.join(str(f) for f in files)}")
+    if not ex.transactions and not args.include_paper:
+        console.print("No real trades that year (paper trades are left out; --include-paper adds them, marked).")
+    return 0
+
+
 def cmd_test_email(args: argparse.Namespace) -> int:
     from .notify.email import EmailError, send_email
 
@@ -2107,6 +2132,14 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--net", action="store_true", help="also test every service (slower)")
     sh.add_argument("--out", default=None, help="file to write (default: memebot_share_<date>.txt)")
     sh.set_defaults(fn=cmd_share)
+    tx = sub.add_parser("tax-export", help="the year's real trades as CSV files valued in Canadian dollars, for an "
+                                            "accountant (general information, not tax advice)")
+    tx.add_argument("--db", default=None)
+    tx.add_argument("--year", type=int, default=None, help="calendar year, UTC (default: this year)")
+    tx.add_argument("--out", default=None, help="folder to write (default: tax_<year>)")
+    tx.add_argument("--include-paper", action="store_true", help="add paper trades, marked as paper (a dry run)")
+    tx.add_argument("--offline", action="store_true", help="don't fetch exchange rates; use the cached ones")
+    tx.set_defaults(fn=cmd_tax_export)
     tg = sub.add_parser("telegram-setup", help="connect the bot to your Telegram: checks the token, finds your chat "
                                                "id, writes .env and config.yaml, sends a test message")
     tg.add_argument("--token", help="the BotFather token (default: TELEGRAM_BOT_TOKEN in .env, else asks)")

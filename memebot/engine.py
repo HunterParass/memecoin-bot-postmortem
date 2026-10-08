@@ -910,7 +910,7 @@ class Engine:
         latency_ms = (time.monotonic() - t0) * 1000
         if not fill.success:
             self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
-                                                   latency_ms=latency_ms))
+                                                   latency_ms=latency_ms, sol_usd=self.sol_price))
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
             self.store.event("order_failed", fill.error or "", sig.mint, ts=now)
@@ -929,7 +929,7 @@ class Engine:
         # the position first: a journal write that fails (a locked database) must not lose a filled buy
         pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
         self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
-                                               latency_ms=latency_ms))
+                                               latency_ms=latency_ms, sol_usd=self.sol_price))
         self._journal(lambda: self.store.upsert_position(pos))
         self.stats.entries += 1
         if self.outcomes is not None:
@@ -1836,7 +1836,7 @@ class Engine:
             return False
         latency_ms = (time.monotonic() - t0) * 1000
         self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
-                                               latency_ms=latency_ms))
+                                               latency_ms=latency_ms, sol_usd=req.sol_price_usd or self.sol_price))
         if not fill.success:
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
@@ -2062,7 +2062,8 @@ class Engine:
                         token_amount=pos.remaining_tokens, fees_sol=sum(f.fees_sol for f in landed),
                         signature=landed[-1].signature)
             note = f"{reason}: {len(landed)} sale(s) of unknown outcome landed for {fill.sol_amount:.4f} SOL"
-            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note))
+            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
+                                                   sol_usd=self.sol_price))
             self.portfolio.apply_sell(pos, fill, now, note)
         else:
             note = f"{reason}: realised amount unknown ({'none of its sales is on-chain' if sigs else 'no sale to look up'})"
@@ -2165,7 +2166,8 @@ class Engine:
             log.warning("orphan sale of %s failed: %s", mint, exc)
             self.store.event("error", f"orphan sale exception: {exc}", mint, ts=now)
             return
-        self._journal(lambda: self.store.trade(now, None, mint[:6], "reconcile", fill, req.reason))
+        self._journal(lambda: self.store.trade(now, None, mint[:6], "reconcile", fill, req.reason,
+                                               sol_usd=self.sol_price))
         if not fill.success:
             self.store.event("order_failed", f"orphan sale: {fill.error}", mint, ts=now)
             return

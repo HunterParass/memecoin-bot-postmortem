@@ -2515,12 +2515,18 @@ and graduation price curves (`memebot migration-curve`).
     backup freezing the bot.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE
 
-260. `memebot tax-export` before any real money   [IDEA]
+260. `memebot tax-export` before any real money   [BUILT Oct 8]
     Canada (general information, not tax advice): a bot making dozens of short trades a day likely counts as
     business income; every swap is a disposition valued in CAD at the time; records for 6 years. The
     journal has no CAD values, block times, separate rent/fees or wallet address. Build an export (CSV per
     transaction + per position + year-end balances) and record SOL/USD and USD/CAD from the first real trade.
-    IMPORTANCE 6 | RISK - | COST free | EFFORT M | MY CALL: BUILD BEFORE REAL MONEY
+    BUILT Oct 8: every journaled trade now records SOL/USD at the fill; `memebot tax-export --year 2026` writes
+    transactions.csv (every landed order, and failed ones' fees), positions.csv (each closed position's SOL in and
+    out and its result in CAD, each leg valued on its own day) and summary.txt, using the Bank of Canada's daily
+    USD/CAD (the last published day for weekends and holidays), cached in the journal. Paper trades are left out
+    unless --include-paper. Not in it: wallet deposits/withdrawals and SOL's own gain while held (said in the
+    summary; keep the wallet's explorer history too).
+    IMPORTANCE 6 | RISK - | COST free | EFFORT M | MY CALL: BUILT
 
 
 261. Sell 30 s after graduation instead of 300 s? Same money, far less gamble   [MEASURED: IN THE REPORT]

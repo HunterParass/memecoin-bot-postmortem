@@ -347,6 +347,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot test-email` | Send a test email with the Gmail settings from `.env` |
 | `memebot simulate [--hours 24 --runs 3 --seed 7]` | Run the full bot on a synthetic market, offline |
 | `memebot share` | Report, doctor, feature-report, graduation-model, size-check and live-check in one text file (`memebot_share_<date>.txt`) with emails, keys, tokens and addresses taken out: the thing to send Claude after a week (Ideas #225) |
+| `memebot tax-export [--year 2026]` | The year's real trades as `transactions.csv`, `positions.csv` and `summary.txt` in `tax_<year>/`, every trade valued in Canadian dollars (SOL/USD at the fill x the Bank of Canada's daily USD/CAD, cached in the journal so later runs work offline). Paper trades are left out (`--include-paper` adds them, marked: a dry run). General information for an accountant, not tax advice (Ideas #260) |
 | `memebot size-check` | Real-money trade size against the kill switch: our own shadow trades resampled into months at 1-10% of the balance a trade, with how often `risk.max_drawdown_pct` would stop a normal month (Ideas #228) |
 | `memebot sandwich-check` | Real money only: looks up each real buy and sale in pump.fun's trades and says whether an MEV bot sandwiched it, and what it took (Ideas #235) |
 | `memebot set key=value ...` | Change settings in config.yaml without editing YAML by hand (e.g. `memebot set execution.router=build`); the file must still load or nothing is written |

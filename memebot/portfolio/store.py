@@ -149,10 +149,12 @@ class Store:
         self.conn = sqlite3.connect(str(path), check_same_thread=not THREADED_BACKUP)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
-        try:  # added after the first release: how long each order took, decision -> fill
-            self.conn.execute("ALTER TABLE trades ADD COLUMN latency_ms REAL")
-        except sqlite3.OperationalError:
-            pass
+        for col in ("latency_ms REAL",   # added after the first release: how long each order took, decision -> fill
+                    "sol_usd REAL"):     # SOL/USD at the fill (Oct 8): `memebot tax-export` values trades in CAD
+            try:
+                self.conn.execute(f"ALTER TABLE trades ADD COLUMN {col}")
+            except sqlite3.OperationalError:
+                pass
         self.conn.commit()
 
     @classmethod
@@ -198,11 +200,11 @@ class Store:
         self.conn.commit()
 
     def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str,
-              latency_ms: float | None = None) -> None:
+              latency_ms: float | None = None, sol_usd: float | None = None) -> None:
         self.conn.execute(
             "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, price_usd,"
-            " fees_sol, signature, simulated, success, reason, error, latency_ms)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " fees_sol, signature, simulated, success, reason, error, latency_ms, sol_usd)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 ts,
                 pos_id,
@@ -220,6 +222,7 @@ class Store:
                 reason,
                 fill.error,
                 latency_ms,
+                sol_usd,
             ),
         )
         self.conn.commit()
