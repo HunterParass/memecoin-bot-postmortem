@@ -5,8 +5,8 @@ UTC). The home PC runs whatever version it had before; none of this reaches it u
 `memebot restart`. Our bot stays in paper mode throughout.
 
 How to read this: section 1 is what changes how paper trades. Section 2 is real-money behaviour (inactive in
-paper). Sections 3–5 are tools and report lines. Section 6 is research: what we learned and the corrections to
-earlier claims. Section 7 is Thursday's steps.
+paper). Sections 3–5 are tools and report lines, section 6 the switchable exits, section 7 research: what we learned and the corrections to
+earlier claims. Section 8 is Thursday's steps.
 
 ---
 
@@ -16,7 +16,7 @@ Only four changes affect which coins paper buys or how it sells:
 
 | Change | Commit | Effect |
 |---|---|---|
-| **Fee-free route and 0.0001 SOL priority fees by default** (#218) | `a25a339` | New configs use Jupiter's fee-free `/build` route and 0.0001 SOL fees. Your config.yaml at home still has the old values until you run the `memebot set` line in section 7. Cuts the book's round trip from ~8% to ~6%. |
+| **Fee-free route and 0.0001 SOL priority fees by default** (#218) | `a25a339` | New configs use Jupiter's fee-free `/build` route and 0.0001 SOL fees. Your config.yaml at home still has the old values until you run the `memebot set` line in section 8. Cuts the book's round trip from ~8% to ~6%. |
 | **A coin turned away by full slots now waits for a slot** (#253) | `4077035` | Before, a coin that passed the look while both BOOST slots were busy was dropped for good. Now it waits for a slot while it still passes the look. More trades a day at the same rule. |
 | **The look uses on-chain prices while pump.fun scans fail** (#259) | `21d03c6` | Watched coins aren't missed when pump.fun refuses scans. |
 | **BOOST scans SOL-paired coins only** | `a6a1444` | Coins paired with another asset were mis-priced; they're skipped. |
@@ -115,7 +115,7 @@ All of these measure on our own coins; none trades.
 
 ## 6. Switchable exits (built, OFF by default)
 
-Each can be tried in paper with one `memebot set` line (section 7). The shadow book keeps every coin's 300 s
+Each can be tried in paper with one `memebot set` line (section 8). The shadow book keeps every coin's 300 s
 result, so the report shows what an exit adds.
 
 | Exit | Setting | Evidence |
