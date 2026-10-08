@@ -113,6 +113,8 @@ STEADY_CUT_PCT = 1.5           # #262: a buy within this % of its 30-minute high
 # #265: the hybrid exit measured in the report: sell HYBRID_AT_S after graduation unless the coin is already at
 # HYBRID_HOLD_X the graduation price (most of October's 3x+ coins were by then), else hold to the normal sale
 HYBRID_AT_S, HYBRID_HOLD_X = 30.0, 1.1
+# Ideas #281: spike exits before the BOOST sale, measured on our own coins (spike_exit_line)
+SPIKE_TP_X, SPIKE_ARM_X, SPIKE_TRAIL = 5.0, 3.0, 0.40
 CLOSED_CHECKS = 5              # lookups a resolver pass keeps for closed trades (settling variants, re-scoring)
 # An open shadow trade this long after its trigger and under NEAR_GRAD_FRAC at its last lookup is looked up only
 # every SLOW_CHECK_EVERY_S: ~28% of triggers never reach 85% and stay open for 6 h, and the replay gives the same
@@ -1789,6 +1791,64 @@ class ShadowBook:
         return (f"  selling at other times after graduation, on {n} of our own coins' price paths, points a trade vs "
                 f"{self.exit_after_s:.0f} s: " + ", ".join(cells))
 
+    def spike_exit_line(self, now: float, days: float = 14.0) -> str | None:
+        """Ideas #281, measured, not traded: before the 300 s sale, (a) take profit once the price reaches SPIKE_TP_X
+        times our entry, (b) the same plus, once it has reached SPIKE_ARM_X, sell when it falls SPIKE_TRAIL from its
+        high. On our own coins' stored price paths, filled TICK_DELAY_S after the moment that set it off; coins where
+        nothing fires count 0. October's replay (402 of the rule's buys): +1.9 and +2.8 points a trade, positive in
+        both halves, but from only 8 and 14 coins and the best of 11 rules tried."""
+        if self.store is None:
+            return None
+        res: dict[str, list[float]] = {"tp": [], "trail": []}
+        fired = {"tp": 0, "trail": 0}
+        for t in self.trades:
+            if (not t.closed or t.graduated_at is None or t.reason != "sold into BOOST" or not t.entry_price
+                    or now - t.ts > days * 86400):
+                continue
+            data = self.store.path_get(t.mint)
+            if not data or not data.get("path"):
+                continue
+            t0 = data.get("t0", t.ts)
+            secs = [x[0] for x in data["path"]]
+            px = [x[1] for x in data["path"]]
+
+            def at(x: float) -> float | None:
+                i = bisect.bisect_right(secs, x - t0) - 1
+                return px[i] if i >= 0 and secs[-1] >= x - t0 - 1 else None
+
+            sale_t = t.graduated_at + self.exit_after_s
+            base = at(sale_t + TICK_DELAY_S)
+            if not base:
+                continue
+            gross = 1 + (t.ret_pct or 0.0) / 100 + (self.costs.fixed_pct / 100 if self.costs else 0.0)
+            start = (t.entry_ts or t.ts) + TICK_DELAY_S
+            seen = [(t0 + s, p) for s, p in zip(secs, px) if p and start <= t0 + s < sale_t]
+            hit_tp = next((x for x, p in seen if p >= SPIKE_TP_X * t.entry_price), None)
+            hit_trail, high = None, 0.0
+            for x, p in seen:
+                if p >= SPIKE_TP_X * t.entry_price:
+                    hit_trail = x
+                    break
+                high = max(high, p)
+                if high >= SPIKE_ARM_X * t.entry_price and p <= high * (1 - SPIKE_TRAIL):
+                    hit_trail = x
+                    break
+            for name, hit in (("tp", hit_tp), ("trail", hit_trail)):
+                fill = at(hit + TICK_DELAY_S) if hit is not None else None
+                res[name].append((fill / base - 1) * gross * 100 if fill else 0.0)
+                fired[name] += fill is not None
+        if len(res["tp"]) < 5:
+            return None
+
+        def cell(v: list[float]) -> str:
+            se = statistics.stdev(v) / len(v) ** 0.5 if len(v) > 1 else 0.0
+            return f"{statistics.mean(v):+.1f} (±{2 * se:.1f})"
+        return (f"  spike exits before the {self.exit_after_s:.0f} s sale (#281, measured, not traded), on "
+                f"{len(res['tp'])} of our own coins, points a trade vs the sale: take profit at {SPIKE_TP_X:g}x "
+                f"{cell(res['tp'])}, sold {fired['tp']}; once {SPIKE_ARM_X:g}x sell on a {SPIKE_TRAIL:.0%} drop or at "
+                f"{SPIKE_TP_X:g}x {cell(res['trail'])}, sold {fired['trail']}   [October replay: +1.9 / +2.8 from 8 and 14 "
+                f"of 402 buys]")
+
     def ticks_vs_candles(self, now: float, days: float = 14.0) -> str | None:
         """How far the 1-minute candle replay (which the switch uses) is from the second-level one."""
         pairs = [(t.tick_ret_pct, t.ret_pct) for t in self.trades
@@ -2087,7 +2147,8 @@ class ShadowBook:
             lines.append(f"  the model scoring new triggers was fitted {day(self.model.trained_at)} on {self.model.n} "
                          f"trades (lift check {'passed' if self.model.useful else 'not passed'}); it is refitted weekly")
         lines.extend(self.entry_rule_lines(now))
-        for extra in (self.realistic_cost_line(now), self.exit_timing_line(now), self.steady_line(now),
+        for extra in (self.realistic_cost_line(now), self.exit_timing_line(now), self.spike_exit_line(now),
+                      self.steady_line(now),
                       self.dead_coin_line(now),
                       self.ticks_vs_candles(now),
                       self.slippage_line(now),

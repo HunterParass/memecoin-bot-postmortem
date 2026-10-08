@@ -1336,6 +1336,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         etl = book.exit_timing_line(now)
         if etl:
             plain(etl)
+        spk = book.spike_exit_line(now)
+        if spk:
+            plain(spk)
         sty = book.steady_line(now)
         if sty:
             plain(sty)

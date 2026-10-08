@@ -2663,3 +2663,35 @@ async def test_the_boost_sale_has_its_own_slippage_limit_and_still_widens_after_
     assert Config().strategies.boost.sell_slippage_bps == 1000 and Config().execution.default_slippage_bps == 300
     assert await sale_limits(1000) == [1000, 1200]     # 10%, then x1.6 capped at max_normal_slippage_bps (12%)
     assert await sale_limits(None) == [300, 480]       # off: the execution default, widening as before
+
+
+def test_spike_exit_line_measures_a_5x_take_profit_and_the_3x_trail_on_stored_paths():
+    """Ideas #281: a coin that spikes to 6x and crashes before the sale gains from both rules; one that runs to 3.5x and
+    holds there (falling under 40% from its high never) is untouched; a quiet coin counts 0."""
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    gp = GRAD_PRICE_SOL
+    book = ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:"), exit_after_s=300.0)
+    entry = 0.9 * gp
+    shapes = {
+        # graduation at +100 s, the sale at +400 s (+402 with the delay)
+        "SPIKE": lambda s: entry * (6.0 if 150 <= s < 170 else 0.5 if s >= 170 else 1.0),
+        "RUN": lambda s: entry * (3.5 if s >= 150 else 1.0),
+        # 3.2x, then -53% (the trail sells here), sliding on to 0.6x by the sale
+        "TURN": lambda s: entry * (3.2 if 150 <= s < 200 else 1.5 if 200 <= s < 300 else 0.6 if s >= 300 else 1.0),
+        "QUIET": lambda s: entry * 1.1,
+    }
+    for i in range(2):
+        for name, f in shapes.items():
+            st = book.record(trig(f"{name}{i}", ts=NOW), traded=True)
+            st.entry_ts, st.entry_price, st.graduated_at = NOW + 10, entry, NOW + 100
+            st.exit_ts, st.reason = NOW + 402, "sold into BOOST"
+            st.ret_pct = (f(402) / entry - 1) * 100
+            book.store.path_put(st.mint, NOW, {"t0": NOW, "path": [[s, f(s)] for s in range(0, 520)]})
+    line = book.spike_exit_line(NOW + 1000)
+    assert line and "on 8 of our own coins" in line
+    tp = line.split("take profit at 5x ")[1]
+    trail = line.split("drop or at 5x ")[1]
+    assert "sold 2;" in tp            # only the spikes reached 5x
+    assert trail.split("sold ")[1].startswith("4")   # the spikes, and the 3.2x coins that turned over
+    assert float(tp.split(" ")[0]) > 0 and float(trail.split(" ")[0]) > float(tp.split(" ")[0])

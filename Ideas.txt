@@ -2759,6 +2759,22 @@ and graduation price curves (`memebot migration-curve`).
     SOL a month at this volume). Yellowstone gRPC (Triton etc.) only if milliseconds mattered ($125+ up front).
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: ONLY IF THE FLOW STUDY PASSES
 
+281. Sell big spikes before the 300 s sale: a 5x take-profit and a trail once 3x   [MEASURED IN THE REPORT, OFF]
+    Your idea (Oct 8, late). Of ~330 climbed BOOST graduates a day, ~4 touch 10x the graduation price within 15 min
+    but none of October's was still there at the 300 s sale: the peaks are spikes. On the rule's 402 buys (Oct 4-7),
+    filled 2 s after the trigger, against today's sale: a take-profit at 2x-4x hurts or flips sign between halves
+    (a 2x coin is as likely to run on as to crash); at 5x it sells 8 coins (2%) for +1.9 points a trade (+2.4 / +1.3
+    by half); "once 3x, sell on a 40% drop from the high, or at 5x" sells 14 for +2.8 (+3.5 / +2.1); 10x never fired
+    (our best buy reached 7.4x before the sale). Caveats: 8-14 coins, the best of 11 rules tried on the same data, and
+    no 10x coin in October to show what the trail would cost on a real jackpot. Predicting the peak at the buy doesn't
+    work (#262: nothing at the look predicts the 2x+ pops); reacting to the price after it rises does.
+    BUILT Oct 8: the report's "spike exits" line measures both on our own coins, second by second. To switch it on
+    after the paper week, if the line agrees (existing settings, no new code):
+      memebot set exit_overrides.boost.trailing_activate_pct=200 exit_overrides.boost.trailing_distance_pct=40
+      memebot set exit_overrides.boost.trailing_tighten=1
+      memebot set "exit_overrides.boost.take_profits=[{gain_pct: 400, sell_fraction: 1.0}]"
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: MEASURE A WEEK, THEN SWITCH ON IF IT HOLDS
+
 ================================================================================
  MY TOP LIST (updated Oct 8, evening)
    Oct 8, evening (#277, #278): two independent audits. The honest picture is worse than this morning's: the bot as
