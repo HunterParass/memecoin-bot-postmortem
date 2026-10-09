@@ -1904,6 +1904,57 @@ def cmd_new_journal(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_paper_topup(args: argparse.Namespace) -> int:
+    """Refill the paper bankroll and keep the journal (Oct 9): below ~0.63 SOL a 0.8 SOL profile can't size a
+    0.05 SOL buy (8% of equity), so paper stops buying while the shadow book goes on. `new-journal` would also
+    throw away the shadow book and its 14-day clock; this only changes the paper cash."""
+    from .portfolio.store import Store
+    from .utils.singleton import AlreadyRunning, InstanceLock
+
+    cfg = load_config(args.config)
+    path = Path(cfg.storage.db_path)
+    if cfg.mode != "paper":
+        console.print("[red]Paper only:[/] a live bot's cash is the wallet's real balance.")
+        return 1
+    if not path.exists():
+        console.print(f"No journal at {path} yet: the next start uses risk.starting_balance_sol.")
+        return 0
+    lock = InstanceLock(path.with_suffix(".lock"))
+    try:
+        lock.acquire()
+    except AlreadyRunning:
+        console.print("[red]The bot is running.[/] Stop it first (Ctrl+C, or `Stop-ScheduledTask -TaskName memebot` "
+                      "for the background task), run this again, then start it.")
+        return 1
+    try:
+        store = Store(path)
+        if store.kv_get("mode") == "live":
+            console.print("[red]This journal belongs to a live run:[/] its cash is the wallet's.")
+            return 1
+        if store.open_positions():
+            console.print("[yellow]Positions are still open:[/] top up once they have closed (`memebot status`).")
+            return 1
+        old = float(store.kv_get("cash_sol") or 0.0)
+        to = args.to if args.to is not None else cfg.risk.starting_balance_sol
+        if to <= old:
+            console.print(f"Paper cash is {old:.4f} SOL, already at or above {to:.4f}: nothing to do.")
+            return 0
+        rs = store.kv_get("risk_state") or {}
+        rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": to, "halted_until_day": None,
+                   "day_start_equity": to})
+        store.kv_set("cash_sol", to)
+        store.kv_set("risk_state", rs)
+        store.kv_set("start_equity", to)         # the vault rebuilds from here before banking again
+        store.event("paper_topup", f"paper cash {old:.4f} -> {to:.4f} SOL (+{to - old:.4f}); trades, the shadow "
+                                   f"book and the vault are unchanged")
+        store.close()
+    finally:
+        lock.release()
+    console.print(f"[green]Paper cash {old:.4f} -> {to:.4f} SOL.[/] Trades, the shadow book and the profit vault are "
+                  f"unchanged; the kill switch and drawdown are measured from now. Start the bot again.")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     """One screen of health checks: settings, keys, RPC, journal, BOOST, errors, updates (Ideas #146)."""
     import time as _time
@@ -2305,6 +2356,10 @@ def main(argv: list[str] | None = None) -> int:
     nj = sub.add_parser("new-journal", help="start a fresh paper journal and keep the old one")
     nj.add_argument("--name", help="a word to put in the old journal's file name, e.g. before-fix")
     nj.set_defaults(fn=cmd_new_journal)
+    pt = sub.add_parser("paper-topup", help="refill the paper bankroll, keeping the journal and the shadow book "
+                                            "(stop the bot first)")
+    pt.add_argument("--to", type=float, help="paper cash afterwards in SOL (default: risk.starting_balance_sol)")
+    pt.set_defaults(fn=cmd_paper_topup)
     dr = sub.add_parser("doctor", help="one screen of health checks: settings, keys, RPC, journal, BOOST, updates")
     dr.add_argument("--db", help="journal path (default: storage.db_path)")
     dr.add_argument("--net", action="store_true", help="also test every service the bot uses")
