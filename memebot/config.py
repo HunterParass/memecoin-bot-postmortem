@@ -278,6 +278,9 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "climbed from 60% in <= 3 min": ShadowVariant(max_climb_min=3),
         # Ideas #153: the bot's own graduation model, refitted weekly; only triggers after each fit are scored
         "graduation model's top third": ShadowVariant(feature_min={"grad_rank": 0.67}),
+        # Oct 10: 00-06 UTC was the worst quarter of the day on the home PC's shadow trades (-21% vs +2-3%, 118 of
+        # 684) and on October's graduates (median -13% vs +2 to +12%); measured here before any rule uses it
+        "skip 00-06 UTC": ShadowVariant(skip_hours_utc=[0, 1, 2, 3, 4, 5]),
     }
 
 

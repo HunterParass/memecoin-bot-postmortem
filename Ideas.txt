@@ -2612,6 +2612,12 @@ and graduation price curves (`memebot migration-curve`).
     kill switch 30%, daily limit 10%, the 300 s sale or the g+30 hybrid (if paper's pops reach 1.1x by g+30);
     raise to 2% (or a 40% kill switch) only once paper shows 0.36+ jackpots per 100. The report now shows
     the g+30 hybrid on our own coins next to 15 s / 30 s.
+    Oct 10, two weeks of the home PC (research/ROUND3.md 23): on 317 of our own coins' price paths the hybrid
+    beat the 300 s sale by +10.1 points a trade (+-5.7), a plain 15 s sale by +17.3 (+-7.8). On October's
+    1-s candles the hybrid was ahead in every set (+3.8 / +5.8 / +5.8; +4.6 +-5.3 pooled) while the plain early
+    sale went from -1.0 (Oct 1-5) to +12 (Oct 6-7): the post-graduation slide got worse (price at g+300, median
+    0.99x -> 0.80-0.87x; 2x+ at g+300 9% -> 1-3%). The hybrid keeps the coins that pop, so it is the safer one.
+    MY CALL: TRY THE HYBRID IN PAPER NOW (memebot set exit_overrides.boost.boost_hybrid_at_s=30). YOUR CALL.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: MEASURE IN PAPER, THEN DECIDE
 
 
@@ -2791,7 +2797,12 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: MEASURE A WEEK, THEN SWITCH ON IF IT HOLDS
 
 ================================================================================
- MY TOP LIST (updated Oct 8, evening)
+ MY TOP LIST (updated Oct 10)
+   Oct 10, the home PC's two weeks: shadow trades +1.6% a trade over 14 days (real money gate: NO, low end
+   -1.9%), 85% graduating; the skip off is confirmed (112 small-buy coins, 90% graduated, +24%). The biggest lever
+   left is the exit: the g+30 hybrid (#265) beat the 300 s sale by +10 points a trade on our coins and was ahead
+   in every October set. My call: try it in paper now. Also measured from today: skip 00-06 UTC (our worst
+   hours, and October's), and steady vs choppy (+17% vs -11%, 87 trades so far, #274).
    Oct 8, evening: the small-buy skip (#203) on the 272 October graduates the rule buys: the skipped kind made
    +20.8% a trade, the bought kind +5.8%. With the watches' 13 of 13 graduating, both October checks say the skip
    drops the better coins: my call is to turn it off (`memebot set strategies.boost.min_climb_avg_buy_sol=0`), your

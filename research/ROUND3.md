@@ -444,6 +444,26 @@ the 0.3 SOL cut, the difference of the two groups' mean sale / buy at g+300, a b
 - By hour (UTC): 00-06 -24% (110 trades), the others -0% to +12%: one bucket of four, watch it.
 - 10x+ coins: 2 in 682 shadow trades (0.3 per 100); every held coin had the full 17.585 SOL BOOST.
 
+## 23. Two weeks on the home PC (report of Oct 10; the skip off and the paper bankroll refilled on Oct 9)
+
+- Shadow book, 14 days: +1.6% a trade (the real-money gate's low end -1.9%: NO). Last 7 days, 684 trades:
+  -1.2% (book costs), 85% graduated (+-1%) against ~86% needed on these trades' own winners and losers; last 3
+  days +4.3%. The first day on the new code: 105 shadow trades, +6.7%, 93% graduated; 69 paper trades, +20.6%.
+- The skip, off: 112 small-buy coins bought, 90% graduated, +24% a trade (typical +23%).
+- **The exit.** On 317 of our coins' price paths, against the 300 s sale: 15 s +17.3 points (+-7.8), 30 s +14.6
+  (+-7.0), the g+30 hybrid (sell at 30 s unless 1.1x+ the graduation price) +10.1 (+-5.7). October's 1-s candles
+  (270 coins sold at g+300): the hybrid +3.8 / +5.8 / +5.8 by set (+4.6 +-5.3 pooled), a plain 15 s sale -1.0 /
+  +11.8 / +12.0. The coins slide more after graduation than early in October: the price at g+300 fell from 0.99x
+  (Oct 1-5) to 0.95x, 0.80x (Oct 6-7) and 0.87x on our coins; 2x+ at g+300 from 9% to 1-3%. The 1-minute
+  candle variants (180 / 240 s: -1.3 / -0.8) can't see the first 30 s, where the difference is. The hybrid is
+  ahead in every sample and keeps the coins that pop: recommended for paper (Ideas #265).
+- Hours: 00-06 UTC -21% a trade (118 trades) against +2% to +3%; on October's graduates the same quarter was the
+  worst (mean +1%, median -13%, against +6% to +26%). Added as a measured shadow variant ("skip 00-06 UTC").
+- Steady vs choppy at the buy (#262, 14 days): steady 56 trades +16.8% (95% graduated), choppy 31 -11.2% (84%);
+  the October replay had the same order. Too few yet for #274 (half size on choppy coins).
+- Spike exits (#281): sold 1 of 317 (+0.1 points): no 5x spikes in two weeks. Let winners run (#249): -1.2.
+- Paper vs shadow by exit: the 300 s sales 108 trades, -2.3 points (paper realistic); uptime 137 of 168 h.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

@@ -49,6 +49,9 @@ The questions the week answers, most important first:
     new pool's price. Watch whether the result after graduation changes.
 13. **The measured-but-off ideas,** each with its own report line: selling at other times (g+30 hybrid, 15/30 s),
     steady vs choppy (now a real 30-minute high), the dead-coin slot rule (50% for 5 minutes), paper vs shadow by exit.
+13b. **Oct 10, after two weeks:** the skip is off (confirmed by the bot: 112 coins, 90% graduated, +24%). Next
+    change, my recommendation: the g+30 hybrid exit in paper (`memebot set exit_overrides.boost.boost_hybrid_at_s=30`,
+    then `memebot restart`): +10 points a trade on our coins, ahead in every October set (research/ROUND3.md 23).
 14. **Then decide, one change at a time:** keep the rule as is; turn the small-buy skip off; try the agent-timed
     sale in paper (`memebot set exit_overrides.boost.boost_sell_on_agent_buy=true`); or rethink BOOST if 8 and 10
     both fall short.
