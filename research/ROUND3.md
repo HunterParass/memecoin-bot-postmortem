@@ -428,6 +428,22 @@ the 0.3 SOL cut, the difference of the two groups' mean sale / buy at g+300, a b
   so this is a change in who makes small-buy climbs, not a fluke of one sample. Turning it off is the user's
   call (Ideas #203); the scorecard keeps following these coins either way.
 
+## 22. The home PC's first two weeks (report of Oct 9, code e622b8c, before the Oct 6-8 updates)
+
+- Shadow book, last 7 days, the rule as configured (skip on): 519 trades, -5.2% a trade (typical -13.3%) at book
+  costs, -2.1% at audited costs; 83% graduated (+-2%). The old report's "~80% needed" bar is the pre-audit one.
+- **The small-buy skip, third check, same answer:** the 92 skipped coins averaged +19% a trade; by climb type,
+  small buys (under 0.5 SOL) +16% with 89% graduating against -13% / 83% for "the rest". All 611 trades together
+  (the skip off): -1.6% at book costs, about +1.5% at audited costs. Latest days: Oct 7 -0.2%, Oct 8 +1.0%.
+- Paper journal: 84 trades, +0.51 SOL, all from one +1,220% coin (without it -0.21 SOL, -5.4% a trade). No paper
+  trades are stamped with the Oct 5 code, and 132 triggers were skipped as "size too small": to check with
+  `memebot status` (paper balance after an 82.5% drawdown?).
+- Uptime: the bot watched 130 of 168 h; 11 trades left open while the computer slept lost 0.27 SOL net.
+- Selling at 285 s beat 300 s by +2.6 points (+-1.4) on 274 of our coins' paths; on October's 270 graduates with
+  1-s candles it was +0.4 (+-2.1), and every time 240-310 s was within noise. Not a lead: 300 s stays.
+- By hour (UTC): 00-06 -24% (110 trades), the others -0% to +12%: one bucket of four, watch it.
+- 10x+ coins: 2 in 682 shadow trades (0.3 per 100); every held coin had the full 17.585 SOL BOOST.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
