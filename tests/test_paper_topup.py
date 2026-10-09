@@ -58,20 +58,52 @@ def test_topup_refills_paper_cash_and_keeps_the_rest(tmp_path):
     assert eng.portfolio.cash_sol == 0.8 and not eng.risk.state.kill_switch
 
 
-def test_topup_refuses_live_a_running_bot_and_open_positions(tmp_path):
+def test_topup_refuses_live_and_open_positions_when_the_bot_is_stopped(tmp_path):
     args, store, db = make_journal(tmp_path, mode="live")
     store.close()
     assert cmd_paper_topup(args) == 1                                   # live config
 
     args, store, db = make_journal(tmp_path / "b")
-    lock = InstanceLock(db.with_suffix(".lock"))
-    lock.acquire()
-    try:
-        assert cmd_paper_topup(args) == 1                               # the bot is running
-    finally:
-        lock.release()
     store.upsert_position(Position(mint="M", symbol="m", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0,
                                    entry_sol=0.05, tokens=1.0, opened_at=1.0, remaining_tokens=1.0))
     store.close()
     assert cmd_paper_topup(args) == 1                                   # a position is open
     assert Store(db).kv_get("cash_sol") == 0.2541
+
+
+async def test_a_running_bot_applies_the_topup_within_a_minute_once_no_position_is_open(tmp_path):
+    """Oct 9: the background task (install-autostart -AtStartup) is hard to stop without an Administrator
+    PowerShell, so the command leaves a request the running bot picks up, like reset-kill-switch."""
+    from memebot.engine import PAPER_TOPUP_KEY, Engine
+    from memebot.utils.clock import SimClock
+
+    from .test_engine import FakeMarket
+    from .test_reconcile import FakeLive
+
+    args, store, db = make_journal(tmp_path)
+    store.close()
+    clock = SimClock()
+    ex = FakeLive()
+    ex.simulated = True
+    eng = Engine(Config(), FakeMarket(clock), ex, Store(db), clock=clock)
+    eng.restore_state()
+    assert eng.portfolio.cash_sol == 0.2541 and eng.risk.state.kill_switch
+    lock = InstanceLock(db.with_suffix(".lock"))
+    lock.acquire()                                                      # the bot holds the journal's lock
+    try:
+        assert cmd_paper_topup(args) == 0
+    finally:
+        lock.release()
+    assert eng.store.kv_get(PAPER_TOPUP_KEY)["to"] == 0.8
+
+    pos = Position(mint="M", symbol="m", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0, entry_sol=0.05,
+                   tokens=1.0, opened_at=1.0, remaining_tokens=1.0)
+    eng.portfolio.positions["M"] = pos
+    eng._pick_up_paper_topup()
+    assert eng.portfolio.cash_sol == 0.2541                             # waits for the open position
+    del eng.portfolio.positions["M"]
+    await eng.record_equity_once()
+    assert eng.portfolio.cash_sol == 0.8 and not eng.risk.state.kill_switch and eng.start_equity == 0.8
+    assert eng.store.kv_get(PAPER_TOPUP_KEY) is None and eng.store.kv_get("cash_sol") == 0.8
+    eng.restore_state()
+    assert eng.portfolio.cash_sol == 0.8                                # survives a restart, applied only once

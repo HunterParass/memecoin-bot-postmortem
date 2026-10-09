@@ -1919,13 +1919,25 @@ def cmd_paper_topup(args: argparse.Namespace) -> int:
     if not path.exists():
         console.print(f"No journal at {path} yet: the next start uses risk.starting_balance_sol.")
         return 0
+    to = args.to if args.to is not None else cfg.risk.starting_balance_sol
     lock = InstanceLock(path.with_suffix(".lock"))
     try:
         lock.acquire()
-    except AlreadyRunning:
-        console.print("[red]The bot is running.[/] Stop it first (Ctrl+C, or `Stop-ScheduledTask -TaskName memebot` "
-                      "for the background task), run this again, then start it.")
-        return 1
+    except AlreadyRunning:      # the running bot applies it within a minute, once no position is open
+        import time as _time
+
+        from .engine import PAPER_TOPUP_KEY
+
+        store = Store(path)
+        if store.kv_get("mode") == "live":
+            console.print("[red]This journal belongs to a live run:[/] its cash is the wallet's.")
+            return 1
+        store.kv_set(PAPER_TOPUP_KEY, {"to": to, "at": _time.time()})
+        store.close()
+        console.print(f"The bot is running: it sets its paper cash to {to:.4f} SOL within a minute (once no position "
+                      f"is open). `memebot status` shows it. A bot older than Oct 9 ignores this: `git pull` and "
+                      f"`memebot restart` first.")
+        return 0
     try:
         store = Store(path)
         if store.kv_get("mode") == "live":
@@ -1935,7 +1947,6 @@ def cmd_paper_topup(args: argparse.Namespace) -> int:
             console.print("[yellow]Positions are still open:[/] top up once they have closed (`memebot status`).")
             return 1
         old = float(store.kv_get("cash_sol") or 0.0)
-        to = args.to if args.to is not None else cfg.risk.starting_balance_sol
         if to <= old:
             console.print(f"Paper cash is {old:.4f} SOL, already at or above {to:.4f}: nothing to do.")
             return 0
@@ -2357,7 +2368,7 @@ def main(argv: list[str] | None = None) -> int:
     nj.add_argument("--name", help="a word to put in the old journal's file name, e.g. before-fix")
     nj.set_defaults(fn=cmd_new_journal)
     pt = sub.add_parser("paper-topup", help="refill the paper bankroll, keeping the journal and the shadow book "
-                                            "(stop the bot first)")
+                                            "(a running bot applies it within a minute)")
     pt.add_argument("--to", type=float, help="paper cash afterwards in SOL (default: risk.starting_balance_sol)")
     pt.set_defaults(fn=cmd_paper_topup)
     dr = sub.add_parser("doctor", help="one screen of health checks: settings, keys, RPC, journal, BOOST, updates")

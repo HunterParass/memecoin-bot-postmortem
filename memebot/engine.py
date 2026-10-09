@@ -101,6 +101,7 @@ BOOST_RETRY_S = 10.0     # a failed sell into the BOOST window is retried this o
 CRASH_PREV_MAX_AGE_S = 300.0  # an older last price doesn't make a drop a "crash in one update"
 QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is probably blocked
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
+PAPER_TOPUP_KEY = "paper_topup_request"   # `memebot paper-topup` while the bot runs: {"to": SOL, "at": ts}
 
 
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
@@ -2385,6 +2386,24 @@ class Engine:
             log.warning("automatic pauses cleared by hand; drawdown and today's loss are measured from here")
             self.risk.resume(equity)
 
+    def _pick_up_paper_topup(self) -> None:
+        """`memebot paper-topup` run while the bot is running (Oct 9): applied here once no position is open, or
+        the bot's own state (saved every minute) would write the old cash straight back."""
+        req = self.store.kv_get(PAPER_TOPUP_KEY)
+        if not req or not self.executor.simulated or self.portfolio.open_positions():
+            return
+        self.store.kv_set(PAPER_TOPUP_KEY, None)
+        old, to = self.portfolio.cash_sol, float(req["to"])
+        if to <= old:
+            return
+        self.portfolio.cash_sol = to
+        self.risk.resume(to)
+        self.risk.state.peak_equity = to
+        self.start_equity = to                  # the vault rebuilds from here before banking again
+        msg = f"paper cash {old:.4f} -> {to:.4f} SOL (+{to - old:.4f}); trades, the shadow book and the vault are unchanged"
+        log.warning(msg)
+        self.store.event("paper_topup", msg)
+
     async def record_equity_once(self) -> float:
         now = self.clock.now()
         self.creators.prune(now)
@@ -2405,6 +2424,8 @@ class Engine:
                 self.reputation.prune(now, self.cfg.reputation.prune_days)
         if self.outcomes is not None:
             self.outcomes.flush(now)
+        self._pick_up_paper_topup()
+        equity = self.portfolio.equity_sol(self.sol_price)
         risk_equity = self.portfolio.risk_equity_sol(self.sol_price)   # unsold paper gains don't set the peak
         self._pick_up_manual_reset(risk_equity)
         for msg in self.risk.update_equity(risk_equity, now):

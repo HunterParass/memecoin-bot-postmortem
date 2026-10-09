@@ -212,7 +212,7 @@ G. OTHER COMMANDS
   memebot check <TOKEN_MINT>         Safety + score report for one coin (no trading).
   memebot simulate --hours 24 --runs 3    Offline test on a fake market.
   memebot new-journal --name before-fix   Start a fresh journal, keeping the old one.
-  memebot paper-topup                  Refill the paper bankroll (bot stopped); keeps trades and the shadow book.
+  memebot paper-topup --to 0.8         Refill the paper bankroll; keeps trades and the shadow book (the bot can run).
   memebot resume-strategy boost      Un-pause a strategy the bot paused by itself.
   memebot reset-kill-switch          Clear the kill switch / daily loss limit pause.
   memebot review                     Ask Claude to review recent trading (needs ANTHROPIC_API_KEY).
