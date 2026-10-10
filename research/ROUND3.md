@@ -464,6 +464,21 @@ the 0.3 SOL cut, the difference of the two groups' mean sale / buy at g+300, a b
 - Spike exits (#281): sold 1 of 317 (+0.1 points): no 5x spikes in two weeks. Let winners run (#249): -1.2.
 - Paper vs shadow by exit: the 300 s sales 108 trades, -2.3 points (paper realistic); uptime 137 of 168 h.
 
+## 24. Five-agent round (Oct 10 evening)
+
+- **Hybrid exit audit** (tests/test_hybrid_audit.py): two bugs fixed (a failed sale was judged again on the retry;
+  an indexer's curve quote read ~1.0x); the level, price source and timing match the research. Ideas #282.
+- **Hybrid parameters** (research/hybrid_exit_study.py): (30 s, 1.1x) +4.4 points a trade vs the 300 s sale on
+  October's 1-s candles, ahead in every set, within noise of the best cell out of sample; 15-20 s or 1.2-1.3x lean
+  ~+2. The slide: price at g+120 / g+300, median 1.01 / 0.99 (Oct 1-5), 0.90 / 0.95 (Oct 6), 0.80 / 0.80 (Oct 7).
+  Ideas #283.
+- **Steady vs choppy** (research/entry_quality_study.py): lookahead (the feature read the price up to a minute after
+  the buy); without it no difference. Fixed. Ideas #284.
+- **Hours** (research/hours_study.py): 00-06 UTC worse in every set, mechanism a deeper slide and fewer buyers, the
+  buyback unchanged; too few nights for a rule. Ideas #285.
+- **Web** (verified against pump-fun/pump-public-docs): synthetic migration lets the completing buy keep buying
+  at the pool price (#286); 200 ms slots scheduled for Oct 9 (#287, #288); coins quoted in pump coins (#289).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

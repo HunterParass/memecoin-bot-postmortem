@@ -2363,7 +2363,7 @@ def test_exit_timing_compares_other_sale_times_on_stored_paths():
     assert line and "on 6 of our own coins" in line
     assert "360 s -" in line and "240 s -" in line         # both earlier (lower) and later (after the drop) lose
     assert "30 s -" in line                                 # the early sales (#261) are in the line too
-    assert "30 s unless 1.1x+" in line                      # and the hybrid (#265): these coins are under 1.1x at +30 s
+    assert "30 s unless 1.1x+" in line and "15 s unless 1.1x+" in line   # the hybrid (#265), judged at 30 s and 15 s
 
 
 def test_steady_line_splits_our_buys_by_how_far_they_were_under_their_high_at_the_buy():
