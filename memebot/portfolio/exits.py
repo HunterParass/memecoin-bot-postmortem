@@ -33,6 +33,8 @@ class ExitDecision:
 
 ROUND_MCAP_STEPS = (1.0, 2.0, 2.5, 5.0)
 GRADUATION_MULTIPLES = (2.0, 3.0, 5.0, 10.0)
+# the hybrid exit (#265) judges a coin within this long after boost_hybrid_at_s, or leaves it to the normal sale
+HYBRID_LATE_S = 30.0
 
 
 def crowd_walls_usd(sol_price_usd: float | None) -> list[float]:
@@ -141,16 +143,26 @@ def decide_exit(
                             boost=True)
     if cfg.sell_into_boost_pct > 0 and pos.migrated_at is not None and not pos.boost_sold:
         since = now - pos.migrated_at
-        if cfg.boost_hybrid_at_s > 0 and since >= cfg.boost_hybrid_at_s and not pos.hybrid_held \
-                and snap is not None and snap.price_sol:
-            # #265: a coin not already well above its graduation price by now mostly slides: sell it, keep the rest
-            level = snap.price_sol * PUMP_TOTAL_SUPPLY_TOKENS / PUMP_GRADUATION_MCAP_SOL
-            if level >= cfg.boost_hybrid_hold_x:
-                pos.hybrid_held = True
-            else:
+        if cfg.boost_hybrid_at_s > 0 and since >= cfg.boost_hybrid_at_s and not pos.hybrid_held:
+            # #265: a coin not already well above its graduation price by now mostly slides: sell it, keep the rest.
+            # Judged once (a failed sale is retried, not judged again), on a pool price only (an indexer can still
+            # quote the finished curve, which always reads ~1.0x), and only near the moment the research measured:
+            # a bot that was off or found no pool price until later leaves the coin to the normal sale (audit, Oct 10)
+            if pos.hybrid_sell:
                 return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
-                                    f"hybrid exit: {level:.2f}x the graduation price {since:.0f}s after graduation, "
-                                    f"under {cfg.boost_hybrid_hold_x:g}x ({gain:+.0f}%)", boost=True)
+                                    f"hybrid exit (retry, {since:.0f}s after graduation, {gain:+.0f}%)", boost=True)
+            on_pool = snap is not None and snap.price_sol and (snap.dex_id or "").lower() != "pumpfun"
+            if since > cfg.boost_hybrid_at_s + HYBRID_LATE_S:
+                pos.hybrid_held = True
+            elif on_pool:
+                level = snap.price_sol * PUMP_TOTAL_SUPPLY_TOKENS / PUMP_GRADUATION_MCAP_SOL
+                if level >= cfg.boost_hybrid_hold_x:
+                    pos.hybrid_held = True
+                else:
+                    pos.hybrid_sell = True
+                    return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
+                                        f"hybrid exit: {level:.2f}x the graduation price {since:.0f}s after "
+                                        f"graduation, under {cfg.boost_hybrid_hold_x:g}x ({gain:+.0f}%)", boost=True)
         if cfg.boost_sell_on_agent_buy and since < cfg.boost_agent_deadline_s:
             # #263: sell into the lift of the buyback agent's next buy, not at a fixed second of its 12 s cycle
             seen = pos.agent_buy_at is not None and pos.agent_buy_at >= pos.migrated_at + cfg.boost_agent_from_s

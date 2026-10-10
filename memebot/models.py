@@ -219,6 +219,8 @@ class Position:
     dead_since: float | None = None      # on the curve, below the dead-coin line since (#266; not persisted)
     hybrid_held: bool = False            # the hybrid exit looked and kept it for the normal sale (#265; restored
                                          # after a restart, so a kept coin isn't judged again)
+    hybrid_sell: bool = False            # the hybrid exit looked and sold: a failed sale is retried, not judged
+                                         # again on the retry's price (audit, Oct 10; restored too)
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

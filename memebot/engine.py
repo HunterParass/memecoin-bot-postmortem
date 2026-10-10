@@ -315,6 +315,7 @@ class Engine:
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
                     boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
                     code_version=d.get("code_version", ""), hybrid_held=d.get("hybrid_held", False),
+                    hybrid_sell=d.get("hybrid_sell", False),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 self.portfolio.positions[pos.mint] = pos

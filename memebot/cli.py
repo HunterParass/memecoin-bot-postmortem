@@ -1325,6 +1325,10 @@ def cmd_report(args: argparse.Namespace) -> int:
         pvs = book.paper_vs_shadow(awake)
         if pvs:
             plain(pvs)
+            hyb = cfg.exits_for("boost").boost_hybrid_at_s
+            if hyb > 0:   # audit, Oct 10: the shadow book still scores the 300 s sale
+                plain(f"    (paper sells with the g+{hyb:.0f} hybrid exit, the shadow book with the 300 s sale: the gap "
+                      f"includes the hybrid's effect; 'selling at other times' compares the two on the same coins)")
         al = book.alarm_line(awake)
         if al:
             plain(al)
