@@ -27,11 +27,12 @@ candles; checked: the 1-min candle's close is the last 1-s close in [T, T+60) on
          the "last close" is the price a full minute after the buy
   CLEAN  no future: the closes of complete minutes in the 30 min before the buy plus the price at the buy. The
          only version the engine could use to size a buy (#274)
-  LA60   CLEAN measured 60 s after the buy (the price a minute later against the 30-min high): the shadow book's
-         timing, to see how much the live line's split can come from the minute after the buy
+  LA60   CLEAN measured 60 s after the buy (the price a minute later against the 30-min high; on the coins BOT
+         has, so the three compare like for like): the shadow book's timing, to see how much of the live line's
+         split can come from the minute after the buy
   At least 5 closes in the window, as off_high_pct (else no feature: left out of the split, bought full size in
-  the policies). Window coverage: A reaches creation (1-min candles before the 1-s window); W's candles start up to
-  30 min before the first sighting, so for some buys the start of the 30-min window is missing (counted)
+  the policies). Window coverage (counted): A reaches creation (1-min candles before the 1-s window); W's candle
+  pages reach back far enough on all 54 buys
 
 Pre-registered (fixed before any number below was computed):
   PRIMARY   steady (off <= 1.5%) vs choppy, BOT definition:
@@ -54,7 +55,45 @@ Pre-registered (fixed before any number below was computed):
   ALSO      the paper bot's new exit (#265: sale at g+30 unless at 1.1x+ the graduation price) on the graduates, by
             side, BOT and CLEAN
 
-Results (Oct 10): see RESULTS below, filled in after the run.
+Results (Oct 10; 17 s). 190 of A's 272 buys and 44 of W's 54 have the feature (the rest: under 5 minutes of
+candles; A's 82 such coins made +24.2% a trade). BOT is 0 on 136 of 190: the minute that closes after the buy is
+usually the 30-min high itself.
+  PRIMARY (a), A, steady minus choppy (graduates' trade at g+300):
+    BOT    steady 139 +9.2% (median +4.2%) vs choppy 51 +3.5% (-3.3%): +5.7% [90% -14.7%, +25.0%]; per set +1.9 /
+           -0.3 / +23.2. FAILS the pre-registered bar (CI includes 0)
+    CLEAN  156 +6.4% vs 34 +13.2%: -6.8% [-33.3%, +16.6%]; per set -16.8 / -13.5 / +24.5. Reversed
+    LA60   87 +21.8% vs 103 -4.3%: +26.1% [+10.4%, +42.7%]; per set +27.2 / +28.5 / +7.4
+    The split grows with the future the feature sees: 0 s -6.8, ~0-59 s (BOT) +5.7, 60 s +26.1. The live line
+    (+16.8% vs -11.2%, a 28-point gap) is measured with the 60-s lookahead and looks like LA60, not like an
+    entry signal. The quoted "+20% / +5%" (entry_edge_study's 1-s high at the look, no lookahead) is reproduced
+    on all 272 (+20.4% vs +5.2%, +15.2% [-0.1%, +31.0%]) but on the 190 coins the bot's line can score it is
+    +6.8% [-9.6%, +22.9%]: the young coins it can't classify carry the steady side
+  PRIMARY (b), W, every buy incl. never-graduates:
+    BOT    steady 28 +7.8%, 86% graduated vs choppy 16 -2.3%, 81%: +10.0% [-42%, +56%], graduation p 0.69. Fresh
+           (watch3+) 22 vs 7: +50.0% [+18%, +83%], 86% vs 71% (p 0.57); discovery watches reversed (-29.1%)
+    CLEAN  36 +12.8%, 83% vs 8 -34.8%, 88%: +47.5% [+2%, +90%], from the discovery watches (5 choppy, -46%);
+           fresh has 3 choppy coins (all graduated)
+    LA60   21 -5.3% vs 23 +12.7%: -18.0%. Graduation share: no side differs on any definition (p >= 0.57)
+  With the paper bot's exit (g+30 unless 1.1x+), the graduates show no steady edge: A BOT +11.4% vs +10.7%, CLEAN
+  +10.3% vs +15.2%; W graduates BOT +14.0% vs +32.9%
+  POLICIES (net of 4.6%, per coin; stakes): A BOT buy all +8.0% (+21.9) / skip choppy +8.3% (+22.5) / half +8.2%;
+  A CLEAN +8.0 / +7.0 (+19.0) / +7.5. W BOT +7.3% (+3.9) / +9.3% (+5.0) / +8.3%; W CLEAN +7.3 / +13.1 (+7.1) / +10.2;
+  W fresh CLEAN +5.3 / +7.1 / +6.2. Differences of 1-3 stakes on 54-272 coins: inside the noise
+  CUTS (shape only): A diff by cut 0.5/1/1.5/3/5%: BOT +5.5 / +5.5 / +5.7 / +9.0 / -0.9; CLEAN +5.5 / -1.5 / -6.8 /
+  -9.3 / -14.0. No dose-response; CLEAN reverses as the cut widens. W's choppy side shrinks to 3-4 coins
+  SECONDARY (exploratory): none passes Bonferroni (best: A last-minute change rho -0.14, p 0.022; the bins are
+  degenerate, 239 of 251 buys rose 2%+ in the last minute). Entry level: A 91-94% -0.7% (40) vs <88% +12.7%, 94%+
+  +25.3% (median -6.4%), rank p 0.31; W reversed (91-94% +45%, 7). Age at the trigger: A 30-120 min -0.8% (19),
+  2 h+ +5.2% (5): the report's 30-120 +22% / 2 h+ -18% is not there. Looks: A 2 looks -8.9% (32) between 1 look
+  +15.4% and 3+ +16.4%; W 3+ looks -40% (7). Choppy (CLEAN) is mostly the cheap buys: 33% of <88% entries, 0% of
+  94%+ (rho -0.39), so it is partly the entry level in another form
+  VERDICT: steady/choppy as the bot measures it: noise as an entry signal; its live split is most likely the
+  lookahead (fix off_high_pct to stop at the buy before reading the line again). Without lookahead: noise on A,
+  plausible-at-best on W (8 choppy buys, 5 from the watches that suggested it). Graduation share: no difference.
+  #274 (half size) and a skip: not supported. Entry level, age, looks, last minute: noise
+  Caveats: A is graduates only and is the data the line was found on; W is 54 buys / 9 never-graduates in 21
+  half-hour-to-2-hour watches (coins in one watch are not independent; bootstrap ignores that); the replay's fill
+  is mid-minute while the shadow book's is a minute start, so LA60 approximates its timing
 
   python research/entry_quality_study.py           # ~20 s, local files only
 """
@@ -110,6 +149,7 @@ class Tape:
         for m in m1 or []:                               # (t, open, high, low, close), minute starts
             if m[0] < s1_from and m[4]:
                 mins[m[0]] = m[4]
+        self.s1_from, self.m1 = s1_from, sorted(mins.items())
         for t, p in s1:                                  # the last 1-s close of each minute is its close
             if t >= s1_from and p:
                 mins[t // 60 * 60] = p
@@ -131,6 +171,16 @@ class Tape:
     def off_bot(self, t: float) -> float | None:
         return off_high_pct(self.candles(), t, WINDOW_S)
 
+    def off_1s(self, t: float) -> float | None:
+        """Reference only: entry_edge_study's off_high (1 - price / highest 1-s close of the 30 min before), with
+        1-min closes for the minutes before the 1-s candles; no minimum history."""
+        p = self.at(t)
+        if not p:
+            return None
+        hi = self.px[bisect.bisect_left(self.ts, t - WINDOW_S):bisect.bisect_right(self.ts, t)]
+        hi += [c for T, c in self.m1 if T >= t - WINDOW_S - 60 and T + 60 <= self.s1_from]
+        return round((1 - p / max(hi + [p])) * 100, 3)
+
     def off_clean(self, t: float) -> float | None:
         lo, hi = bisect.bisect_left(self.mts, t - WINDOW_S), bisect.bisect_right(self.mts, t - 60)
         p = self.at(t)
@@ -150,8 +200,10 @@ def hybrid(tp: Tape, g: float, entry: float, ret300: float) -> float:
 
 def features(tp: Tape, fill: float, trig: float) -> dict:
     p, p60 = tp.at(fill), tp.at(fill - 60)
-    return {"BOT": tp.off_bot(fill), "CLEAN": tp.off_clean(fill), "LA60": tp.off_clean(fill + 60),
-            "full": tp.full(fill), "age": (trig - tp.created) / 60, "mom": p / p60 - 1 if p and p60 else None}
+    bot = tp.off_bot(fill)
+    return {"BOT": bot, "CLEAN": tp.off_clean(fill), "LA60": tp.off_clean(fill + 60) if bot is not None else None,
+            "REF": tp.off_1s(fill - lw.FILL_S), "full": tp.full(fill), "age": (trig - tp.created) / 60,
+            "mom": p / p60 - 1 if p and p60 else None}
 
 
 # ------------------------------------------------------------------------------------------- the two data sets
@@ -307,12 +359,23 @@ def main() -> None:
         for s in SETS:
             compare(s, [r for r in A if r["set"] == s], key, rng, grad=False)
         compare("pooled", A, key, rng, grad=False)
+    young = [r for r in A if r["BOT"] is None]
+    print(f"   no feature (under 5 minutes of candles in the window): {cell(young)}; bought full size in the policies")
+    print("  REF (not pre-registered; entry_edge_study's definition behind the report's quoted +20% / +5%: 1-s closes, "
+          "at the look, every coin)")
+    for s in SETS:
+        compare(s, [r for r in A if r["set"] == s], "REF", rng, grad=False)
+    compare("pooled", A, "REF", rng, grad=False)
+    compare("pooled, BOT's 190", [r for r in A if r["BOT"] is not None], "REF", rng, grad=False)
     print(f"\n== PRIMARY (b): W, every buy (never-graduates at the time stop), graduation share (Wilson 95%, Fisher p)")
     for key in ("BOT", "CLEAN", "LA60"):
         print(f"  {key}")
         compare("all watches", W, key, rng, grad=True)
         compare("fresh (watch3+)", fresh, key, rng, grad=True)
         compare("discovery (1-2)", [r for r in W if r["set"] == "discovery"], key, rng, grad=True)
+    print("  REF (not pre-registered)")
+    compare("all watches", W, "REF", rng, grad=True)
+    compare("fresh (watch3+)", fresh, "REF", rng, grad=True)
     print("\n== the paper bot's exit (#265, g+30 unless 1.1x+) on the graduates' trade, by side")
     for data, rows in (("A", A), ("W grads", [r for r in W if r["grad"]])):
         for key in ("BOT", "CLEAN"):

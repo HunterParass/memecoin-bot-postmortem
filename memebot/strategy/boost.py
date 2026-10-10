@@ -365,14 +365,19 @@ SLOT_DEAD_PCT = 50.0
 SLOT_DEAD_S = 300.0
 
 
-def off_high_pct(candles: list, entry_ts: float, window_s: float = 1800.0) -> float | None:
-    """How far (%) the last 1-minute close before `entry_ts` sat under the highest close of the `window_s` before it
-    (Ideas #262's "steady vs choppy"), from the resolver's candles (time, open, high, low, close). None with under 5
-    candles in the window."""
-    closes = [c[4] for c in candles if entry_ts - window_s <= c[0] <= entry_ts and c[4]]
+def off_high_pct(candles: list, entry_ts: float, entry_px: float | None = None,
+                 window_s: float = 1800.0) -> float | None:
+    """How far (%) the price at the buy (`entry_px`, else the last complete minute's close) sat under the highest
+    1-minute close of the `window_s` before it (Ideas #262's "steady vs choppy"), from the resolver's candles (time,
+    open, high, low, close). Only minutes that ended by `entry_ts` count: a candle is stamped with its minute's start
+    and closes on the minute's last trade, so the first version read the price up to a minute after the buy (the
+    shadow book's entry_ts is a minute start: the whole next minute) and its 28-point split was lookahead
+    (research/entry_quality_study.py, Oct 10). None with under 5 complete minutes in the window."""
+    closes = [c[4] for c in candles if entry_ts - window_s <= c[0] and c[0] + 60 <= entry_ts and c[4]]
     if len(closes) < 5:
         return None
-    return round((1 - closes[-1] / max(closes)) * 100, 3)
+    now = entry_px or closes[-1]
+    return round(max(0.0, 1 - now / max(closes + [now])) * 100, 3)
 
 
 def dead_coin_sale(path: list, t0: float, entry_ts: float, entry_price: float, until: float,
@@ -1067,9 +1072,9 @@ class ShadowBook:
                         t.no_entry = False
                         t.exit_ts, t.ret_pct, t.reason = r["exit_ts"], r["ret"], r["reason"]
                         t.entry_ts, t.entry_price = r["entry_ts"], r["entry_px"]
-                        off = off_high_pct(candles, t.entry_ts)
+                        off = off_high_pct(candles, t.entry_ts, t.entry_price)
                         if off is not None:
-                            t.features["off_high30_pct"] = off   # the steady line (#262; audit Oct 8)
+                            t.features["off_high_pre_pct"] = off   # the steady line (#262; lookahead fixed Oct 10)
                         closed += not was_done
             if self._touch_pending(t):
                 r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, now,
@@ -1474,14 +1479,15 @@ class ShadowBook:
         choppy, on our own shadow trades, never-graduates included. research/entry_edge_study.py found steady beat
         choppy out of sample on October's graduates (+20% vs +5% a trade before costs) but held as many
         never-graduates in a live watch; only our own trades, with their graduation share, can settle it. The high
-        comes from the resolver's 1-minute candles (off_high30_pct, recorded since Oct 8): the stored price paths
-        start only 3 minutes before the buy, which made the first version measure a 3-minute high (audit, Oct 8)."""
+        comes from the resolver's 1-minute candles (off_high_pre_pct, recorded since Oct 10): the stored price paths
+        start only 3 minutes before the buy, which made the first version measure a 3-minute high (audit, Oct 8),
+        and the second (off_high30_pct, Oct 8-10) read the price a minute after the buy (lookahead, Oct 10)."""
         groups: dict[str, list[ShadowTrade]] = {"steady": [], "choppy": []}
         for t in self.trades:
             if (not t.closed or t.entry_ts is None or now - t.ts > days * 86400
                     or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
                 continue
-            off = t.features.get("off_high30_pct")
+            off = t.features.get("off_high_pre_pct")
             if off is None:
                 continue
             groups["steady" if off <= cut_pct else "choppy"].append(t)
@@ -1495,7 +1501,8 @@ class ShadowBook:
                 cells.append(f"{name} {len(rows)}: {statistics.mean(rets):+.1f}% a trade (typical "
                              f"{statistics.median(rets):+.1f}%), {grad:.0%} graduated")
         return (f"  steady vs choppy at the buy (within {cut_pct:g}% of its 30-minute high or not), last {days:.0f} days: "
-                + "; ".join(cells) + "   [Oct replay, graduates: steady +20% / choppy +5% before costs]")
+                + "; ".join(cells) + "   [Oct replay without lookahead: no difference (-7 points, 90% -33 to +17); "
+                "Oct 8-10's line read the price a minute after the buy]")
 
     def entry_rule_lines(self, now: float, days: float = 14.0) -> list[str]:
         """Ideas #191: first sight vs looking again at +15 s vs the minute close, replayed on our own shadow trades'

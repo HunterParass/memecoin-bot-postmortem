@@ -2384,12 +2384,17 @@ def test_steady_line_splits_our_buys_by_how_far_they_were_under_their_high_at_th
         candles = [(NOW + 600 - 1800 + 60 * m, c, c, c, c) for m, c in enumerate(closes)]
         off = off_high_pct(candles, NOW + 600)
         assert (off == 0.0) if steady else (off == pytest.approx(7.37, abs=0.01))
-        st.features["off_high30_pct"] = off
+        # the minute that starts at the buy closes after it: a jump there must not change the reading (lookahead)
+        late = candles + [(NOW + 600, gp, gp * 1.5, gp, gp * 1.5)]
+        assert off_high_pct(late, NOW + 600) == off
+        assert off_high_pct(candles, NOW + 600, entry_px=closes[-2] * 0.9) == pytest.approx(
+            (1 - closes[-2] * 0.9 / max(closes[:-1])) * 100, abs=0.01)                # the price at the buy itself
+        st.features["off_high_pre_pct"] = off
     line = book.steady_line(NOW + 2000)
     assert line and "steady 6: +20.0% a trade" in line and "100% graduated" in line
     assert "choppy 6: -10.0% a trade" in line and "67% graduated" in line
     # a 3-minute price path alone (what the first version measured) no longer counts: no feature, no line
-    book.trades[0].features.pop("off_high30_pct")
+    book.trades[0].features.pop("off_high_pre_pct")
     assert "steady 5" in book.steady_line(NOW + 2000)
     assert off_high_pct(candles[-3:], NOW + 600) is None
 
