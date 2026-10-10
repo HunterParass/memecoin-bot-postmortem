@@ -2839,7 +2839,7 @@ and graduation price curves (`memebot migration-curve`).
     day-block interval below 0. The "skip 00-06 UTC" shadow variant measures exactly that.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: WAIT FOR 10+ NEW NIGHTS
 
-286. Synthetic migration: the buy that completes a curve keeps buying at the pool price   [RESEARCH]
+286. Synthetic migration: the buy that completes a curve keeps buying at the pool price   [MEASURED: NO LEAD; IN THE REPORT]
     pump.fun's Oct 7-8 release (docs/SYNTHETIC_MIGRATION.md in pump-fun/pump-public-docs, read Oct 10): a v3 buy
     that empties the curve has no maximum size; past the curve it buys from the tokens meant for the pool at the
     pool's constant-product price, and the pool opens where that buy stopped. Its size is on-chain
@@ -2848,16 +2848,24 @@ and graduation price curves (`memebot migration-curve`).
     slide since Oct 8. Test: record post_complete_quote_in at every graduation we hold (one curve-account read, which
     the bot already does) and split the slide and the hybrid's result by it. If big completing buys slide harder,
     the hybrid could judge those at g+0-15.
-    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S-M | MY CALL: RECORD IT NEXT
+    Oct 10 (research/postgrad_fresh_study.py, 82 coins graduated Oct 9-10): the completing wallet also bought in the
+    pool within a second on 54 of 82 coins, so it is common; but a 1+ SOL pool part (19 coins) didn't slide harder
+    (g+300 median 0.89x vs 0.84x). BUILT: each held coin records how high its pool opened (pool_open_x, the first
+    on-chain pool read after graduation) and the report splits results at 1.05x, in case our own coins say otherwise.
+    IMPORTANCE 3 | RISK LOW | COST free | EFFORT done | MY CALL: WATCH THE LINE
 
-287. Does the BOOST buyback still last ~5 minutes?   [RESEARCH: MEASURE IN THE REPORT]
+287. Does the BOOST buyback still last ~5 minutes?   [MEASURED: YES; IN THE REPORT]
     Solana's slot time went 400 -> 350 -> 250 ms (Aug 22, Sep 18) with 200 ms scheduled for Oct 9 (Anza; we found no
     confirmation it went live). If the buyback agent's rhythm is counted in slots, the 17.58 SOL is spent sooner and
     the 300 s sale can come after the bid is gone. The October tapes show ~2.9 agent buys in the first 30 s (~10 s
     apart, 0.58 SOL each), so the agent still ran ~5 minutes in early October; nothing has measured it since Oct 9.
     Add the time of the buyback's end (boost_mode COMPLETED) to the BOOST health line; if it is now well under 300 s,
     the normal sale should follow the buyback's end, not the clock (sell_when_boost_done already sells 20 s after it).
-    IMPORTANCE 6 | RISK LOW | COST free | EFFORT S | MY CALL: MEASURE
+    Oct 10 (82 coins after the switch): the agent buys 0.60 SOL every 12 s (10-90%: 11-12 s) from g+2, still at
+    g+290-300 on 88% and g+320-330 on 85%, done by g+350-360 on 87%: unchanged; the 300 s sale lands inside it.
+    BUILT: the report's buyback line (after BOOST health) counts our held coins whose buyback was still running at
+    the sale, sold early because it had finished, and the median time to COMPLETED where the bot saw it.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: DONE
 
 288. 200 ms slots and live sends   [CHECK BEFORE REAL MONEY]
     At 200 ms a blockhash expires after ~150 slots = ~30 s (it was ~60 s at 400 ms) and each block holds less
@@ -2931,6 +2939,22 @@ and graduation price curves (`memebot migration-curve`).
     either start with ~3-5 SOL at risk_per_trade_pct 0.3-0.6 (1-2% a trade), or accept that 0.8 SOL trades at ~6%
     and lean on the daily limit and the weekly rule (#293). The money manager's auto target follows the size you set.
     IMPORTANCE 8 | RISK - | COST free | EFFORT a setting | MY CALL: DECIDE BEFORE REAL MONEY
+
+295. Switch exits by regime (hybrid on sliding days, 300 s on popping days)?   [TESTED OCT 10: NO]
+    research/adaptive_exit_study.py, pre-registered walk-forward on 1,094 SOL-paired buyback graduations (Oct 4-10):
+    signals from the last 25 / 50 / 100 graduations resolved before each coin's g+30 (the median of g+300 / g+30, or
+    the hybrid's recent mean gain). On the test two thirds always-hybrid made +3.1 points a trade against the 300 s
+    sale (90% by day +0.4 to +4.2); the rule chosen on training never switched, every rule that did lost 0.5-3
+    points. The hybrid's gain doesn't carry over from day to day, 6-hour block or 25-100 coins (lag-1 r -0.12 to
+    +0.10, all p > 0.25); it lost on no merged day; its bad patches are a few coins that triple after g+30.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE HYBRID AS IS
+
+296. Review fixes for the money manager, the weekly pause and the top-up   [FIXED OCT 10]
+    tests/test_review_oct10.py: the money manager could bank cash against an open coin's unsold gain (now judged
+    on equity with open coins at cost) and queued profits as "pending" while keeping them (now not queued);
+    `memebot reset-kill-switch` was lost if the bot stopped within a minute of it (the applied reset is now saved),
+    and an offline reset or paper top-up kept today's loss count or the weekly-pause count (now cleared).
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: DONE
 
 ================================================================================
  MY TOP LIST (updated Oct 10, night)

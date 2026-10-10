@@ -1309,6 +1309,10 @@ def cmd_report(args: argparse.Namespace) -> int:
         health = book.boost_health_line(now)
         if health:
             plain(health)
+        awake = [r for r in store.closed_positions() if not unwatched(r)]
+        bbl = book.buyback_line(awake, now)
+        if bbl:
+            plain(bbl)
         cap = book.capture_line(now)
         for line in book.daily_lines(now) + book.jackpot_lines(now) + ([cap] if cap else []) \
                 + book.version_lines(now, rows):
@@ -1321,7 +1325,6 @@ def cmd_report(args: argparse.Namespace) -> int:
                       f"{s.median_pct:+.1f}%), win rate {s.win_rate:.0%}")
         for line in book.breakdown(now):
             plain(line)
-        awake = [r for r in store.closed_positions() if not unwatched(r)]
         pvs = book.paper_vs_shadow(awake)
         if pvs:
             plain(pvs)
@@ -1329,6 +1332,9 @@ def cmd_report(args: argparse.Namespace) -> int:
             if hyb > 0:   # audit, Oct 10: the shadow book still scores the 300 s sale
                 plain(f"    (paper sells with the g+{hyb:.0f} hybrid exit, the shadow book with the 300 s sale: the gap "
                       f"includes the hybrid's effect; 'selling at other times' compares the two on the same coins)")
+        pol = book.pool_open_line(awake, now)
+        if pol:
+            plain(pol)
         al = book.alarm_line(awake)
         if al:
             plain(al)
@@ -1963,7 +1969,7 @@ def cmd_paper_topup(args: argparse.Namespace) -> int:
             return 0
         rs = store.kv_get("risk_state") or {}
         rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": to, "halted_until_day": None,
-                   "day_start_equity": to})
+                   "day_start_equity": to, "halt_reason": None, "limit_days": []})
         store.kv_set("cash_sol", to)
         store.kv_set("risk_state", rs)
         store.kv_set("start_equity", to)         # the vault rebuilds from here before banking again
@@ -2189,7 +2195,7 @@ def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
     if rs.get("halted_until_day"):
         cleared.append(f"{rs.get('halt_reason') or 'daily loss limit'} (was paused until {rs['halted_until_day']} UTC)")
     rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0, "halted_until_day": None,
-               "halt_reason": None, "limit_days": []})
+               "halt_reason": None, "limit_days": [], "day": ""})   # today's loss counts from the restart
     store.kv_set("risk_state", rs)
     store.kv_set("kill_switch_reset_at", _time.time())  # a running bot picks this up within a minute
     store.event("kill_switch_reset", "manually reset: " + (", ".join(cleared) or "nothing was on"))

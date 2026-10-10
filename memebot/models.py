@@ -221,6 +221,10 @@ class Position:
                                          # after a restart, so a kept coin isn't judged again)
     hybrid_sell: bool = False            # the hybrid exit looked and sold: a failed sale is retried, not judged
                                          # again on the retry's price (audit, Oct 10; restored too)
+    pool_open_x: float | None = None     # the first on-chain PumpSwap price read after graduation, over the nominal
+                                         # graduation price (#286: since Oct 8 the completing buy can keep buying into
+                                         # the pool, so it can open above 1.0x; measured, not traded on)
+    pool_open_s: float | None = None     # ...read this many seconds after graduation (the sampling delay)
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

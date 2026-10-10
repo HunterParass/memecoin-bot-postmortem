@@ -33,6 +33,7 @@ from ..config import BoostStrategyConfig, ShadowVariant
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT
 from ..data.pool_price import POOL_BOOST_SOL
 from ..models import Stage
+from ..portfolio.store import unwatched
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
 from ..utils.version import code_version
 
@@ -118,6 +119,9 @@ STEADY_CUT_PCT = 1.5           # #262: a buy within this % of its 30-minute high
 # HYBRID_HOLD_X the graduation price (most of October's 3x+ coins were by then), else hold to the normal sale
 HYBRID_AT_S, HYBRID_HOLD_X = 30.0, 1.1
 HYBRID_EARLY_S = 15.0   # the report also shows the hybrid judged at g+15 (research/hybrid_exit_study.py, Oct 10)
+# Ideas #286: the report splits held coins at this pool opening (Position.pool_open_x). A first pool read later than
+# POOL_OPEN_LATE_S after graduation (a restart, a slow pool lookup) is mostly the slide, not the opening: left out
+POOL_OPEN_HIGH_X, POOL_OPEN_LATE_S = 1.05, 15.0
 # Ideas #281: spike exits before the BOOST sale, measured on our own coins (spike_exit_line)
 SPIKE_TP_X, SPIKE_ARM_X, SPIKE_TRAIL = 5.0, 3.0, 0.40
 CLOSED_CHECKS = 5              # lookups a resolver pass keeps for closed trades (settling variants, re-scoring)
@@ -353,6 +357,15 @@ def exit_kind(reason: str) -> str:
     return ("dead coin" if r.startswith("dead coin") else "hybrid" if r.startswith("hybrid exit")
             else "agent-timed" if "after the agent's buy" in r else "300 s sale" if "sell into boost" in r
             else "buyback done" if "boost buyback" in r else "time stop" if "time stop" in r else "other")
+
+
+def position_data(row) -> dict:
+    """A stored position row's whole record (its `data` JSON: boost_mode, migrated_at, pool_open_x, ...); {} if the
+    row has none or it can't be read."""
+    try:
+        return json.loads(row["data"] or "{}")
+    except (ValueError, TypeError, KeyError, IndexError):
+        return {}
 
 
 # Ideas #217: a coin that has stayed 30% below our entry for 5 s never came back in the history (1 of 45 such coins
@@ -1560,6 +1573,106 @@ class ShadowBook:
         return line + ("   [Oct 4-5, every coin with the buyback: 0.92x at 300 s (median), 14% at 2x+; Sept: 10-14% at "
                        "2x+; the coins our rule buys graduate 84-90% (called), 74% (every new coin)]")
 
+    def buyback_line(self, closed_positions, now: float, days: float = 7.0) -> str | None:
+        """Ideas #287: is pump.fun's buyback still running when we sell? Solana's slots got shorter (250 ms since
+        Sept 18, 200 ms planned for Oct 9): if the agent counts its rhythm in slots, the 17.58 SOL is spent sooner and
+        the 300 s sale can come after it. For held coins that graduated: pump.fun's status (boost_mode, read every 10 s
+        until our sale) at the 300 s sale, how many sold earlier because it said COMPLETED or NONE
+        (sell_when_boost_done), and how long after graduation the bot first saw COMPLETED (boost_mode_seen on the
+        shadow twin). The bot stops reading at its sale, so an end after it is never seen: the median is of the
+        early ends only, and the hybrid's g+30 sales say nothing about the end."""
+        seen = {t.mint: t.features["boost_mode_seen"] for t in self.trades
+                if isinstance(t.features.get("boost_mode_seen"), dict)}
+        at_sale: dict[str, int] = {}
+        early: dict[str, int] = {}
+        hybrid, done_s = 0, []
+        for r in closed_positions:
+            if r["strategy"] != "boost" or unwatched(r) or now - (r["closed_at"] or 0.0) > days * 86400:
+                continue
+            d = position_data(r)
+            if d.get("migrated_at") is None:
+                continue   # never graduated while we held it
+            why = r["exit_reason"] or ""
+            kind, mode = exit_kind(why), d.get("boost_mode") or "not read"
+            if kind in ("300 s sale", "agent-timed") or why.startswith(("BOOST sale without a fresh price",
+                                                                        "graduated ")):   # the sale's fallbacks
+                at_sale[mode] = at_sale.get(mode, 0) + 1
+            elif kind == "buyback done":
+                early[mode] = early.get(mode, 0) + 1
+            elif kind == "hybrid":
+                hybrid += 1
+            else:
+                continue
+            s = (seen.get(r["mint"]) or {}).get("COMPLETED")
+            if s is None and kind == "buyback done" and mode == "COMPLETED" and r["closed_at"]:
+                s = r["closed_at"] - d["migrated_at"]   # no shadow twin: the sale followed the read within seconds
+            if s is not None:
+                done_s.append(float(s))
+        n = sum(at_sale.values()) + sum(early.values()) + hybrid
+        if not n:
+            return None
+        line = f"  buyback at our sale, {n} held coins that graduated (last {days:.0f} days): "
+        if at_sale:
+            line += (f"at the 300 s sale {at_sale.get('IN_PROGRESS', 0)} still IN_PROGRESS, "
+                     f"{at_sale.get('COMPLETED', 0)} COMPLETED"
+                     + "".join(f", {v} {k}" for k, v in sorted(at_sale.items())
+                               if k not in ("IN_PROGRESS", "COMPLETED")))
+        else:
+            line += "none reached the 300 s sale"
+        if early:
+            line += "; sold before it because pump.fun said: " + ", ".join(f"{k} {v}" for k, v in sorted(early.items()))
+        if done_s:
+            line += (f"; COMPLETED first seen {statistics.median(done_s):.0f} s after graduation (median of "
+                     f"{len(done_s)}, {min(done_s):.0f}-{max(done_s):.0f} s; read every 10 s, only until our sale)")
+        if hybrid:
+            line += f"; {hybrid} sold by the hybrid at g+30 (not followed after)"
+        return line + ("   [Sept 26, 12 coins: still IN_PROGRESS at 290-356 s, COMPLETED first seen at 338-393 s; "
+                       "early October's tapes: the agent bought ~0.58 SOL every ~10-12 s for ~5 min]")
+
+    def pool_open_line(self, closed_positions, now: float, days: float = 14.0) -> str | None:
+        """Ideas #286: how high each new pool opened. Since pump.fun's Oct 8 release the buy that completes a curve
+        can keep buying into the new pool at its opening price ("synthetic migration"), so a pool can open above the
+        graduation price. Held coins' paper results split at POOL_OPEN_HIGH_X by the first on-chain pool price the
+        bot read after graduation (Position.pool_open_x; reads later than POOL_OPEN_LATE_S left out), and, of those
+        the hybrid exit judged, how many it sold. The first read comes a few seconds in (the curve's end is noticed
+        on a 2 s poll, then pump.fun is asked for the pool), after the pool's first trades: near the opening, not it."""
+        rows, late = [], 0
+        for r in closed_positions:
+            if r["strategy"] != "boost" or not r["entry_sol"] or unwatched(r) \
+                    or now - (r["closed_at"] or 0.0) > days * 86400:
+                continue
+            d = position_data(r)
+            x, s = d.get("pool_open_x"), d.get("pool_open_s")
+            if x is None or s is None:
+                continue
+            if s > POOL_OPEN_LATE_S:
+                late += 1
+                continue
+            sold = exit_kind(r["exit_reason"] or "") == "hybrid"
+            judged = sold or bool(d.get("hybrid_held") or d.get("hybrid_sell"))   # the hybrid was on for it
+            rows.append((x, s, (r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, judged, sold))
+        if not rows and not late:
+            return None
+        line = f"  pool opening (first pool price after graduation over the graduation price), last {days:.0f} days: "
+        if rows:
+            line += (f"{len(rows)} held coins, read {statistics.median(r[1] for r in rows):.0f} s after graduation, "
+                     f"opened at {statistics.median(r[0] for r in rows):.2f}x (medians)")
+            for label, grp in ((f"{POOL_OPEN_HIGH_X:g}x+", [r for r in rows if r[0] >= POOL_OPEN_HIGH_X]),
+                               (f"under {POOL_OPEN_HIGH_X:g}x", [r for r in rows if r[0] < POOL_OPEN_HIGH_X])):
+                rets = [r[2] for r in grp]
+                line += f"; {label} {len(grp)}"
+                if rets:
+                    line += f": {statistics.mean(rets):+.1f}% a trade (typical {statistics.median(rets):+.1f}%)"
+                judged = [r for r in grp if r[3]]
+                if judged:
+                    line += f", the hybrid sold {sum(r[4] for r in judged)} of {len(judged)}"
+        else:
+            line += "no held coin read in time"
+        if late:
+            line += f"; {late} first read later than {POOL_OPEN_LATE_S:.0f} s left out"
+        return line + ("   [before pump.fun's Oct 8 release a pool opened at the curve's last price, 1.0x; since "
+                       "then the buy that completes a curve can keep buying into it (#286)]")
+
     def jackpot_lines(self, now: float) -> list[str]:
         """Ideas #248: the big winners, counted. They are the strategy (our first week's 3x+ trades made more than its
         whole profit), so they're tracked over the long run, never trimmed: the last 30 days and all time."""
@@ -2164,6 +2277,10 @@ class ShadowBook:
         health = self.boost_health_line(now)
         if health:
             lines.append(health.strip())
+        closed = self.store.closed_positions() if self.store is not None else []
+        for extra in (self.buyback_line(closed, now), self.pool_open_line(closed, now)):
+            if extra:
+                lines.append(extra.strip())
         lines += self.daily_lines(now) + self.jackpot_lines(now)
         cap = self.capture_line(now)
         if cap:

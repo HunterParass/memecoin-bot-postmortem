@@ -282,7 +282,9 @@ class Engine:
         cash = self.store.kv_get("cash_sol")
         if cash is not None and self.executor.simulated:  # live mode reads cash from the wallet
             self.portfolio.cash_sol = float(cash)
-        self._kill_reset_seen = float(self.store.kv_get("kill_switch_reset_at") or 0.0)
+        # a reset made while the bot was stopping (its last save wrote the old pauses back) still applies: compare
+        # with the last reset this bot applied, not with the newest request (review, Oct 10)
+        self._kill_reset_seen = float(self.store.kv_get("kill_switch_reset_seen") or 0.0)
         rs = self.store.kv_get("risk_state")
         if rs:
             s = self.risk.state
@@ -319,7 +321,8 @@ class Engine:
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
                     boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
                     code_version=d.get("code_version", ""), hybrid_held=d.get("hybrid_held", False),
-                    hybrid_sell=d.get("hybrid_sell", False),
+                    hybrid_sell=d.get("hybrid_sell", False), pool_open_x=d.get("pool_open_x"),
+                    pool_open_s=d.get("pool_open_s"),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 self.portfolio.positions[pos.mint] = pos
@@ -359,6 +362,7 @@ class Engine:
             self.store.kv_set(LEADERS_KEY, self.leaders.to_dict())
         if self.start_equity is not None:
             self.store.kv_set("start_equity", self.start_equity)
+        self.store.kv_set("kill_switch_reset_seen", self._kill_reset_seen)
 
     # ------------------------------------------------------------- discovery
     async def add_candidate(self, cand: Candidate) -> None:
@@ -570,6 +574,8 @@ class Engine:
                 if g is not None and pos.is_open and pos.migrated_at is not None and g < pos.migrated_at - 1:
                     log.info("%s graduated %.0f s before we noticed: sale clock moved back", pos.symbol,
                              pos.migrated_at - g)
+                    if pos.pool_open_s is not None:   # a pool read before this (#286) counts from the real moment too
+                        pos.pool_open_s = round(pos.pool_open_s + pos.migrated_at - g, 1)
                     pos.migrated_at = g
                     self.store.upsert_position(pos)
                 return
@@ -1689,6 +1695,11 @@ class Engine:
                 continue
             if p.strategy == "boost" and self.shadow is not None:
                 self._note_pool_boost(p.mint, pp.boost_sol)
+            if p.strategy == "boost" and p.migrated_at is not None and p.pool_open_x is None and p.is_open:
+                # #286: how high the pool opened, from the first pool price we read (the report splits results by
+                # it); kept once, through restarts, so a later read never stands in for the opening
+                p.pool_open_x, p.pool_open_s = round(pp.price_sol / GRAD_PRICE_SOL, 4), round(now - p.migrated_at, 1)
+                self.store.upsert_position(p)
             if pp.supply_raw is not None:
                 # the buyback agent burns what it buys: a smaller supply than the last read means it just bought (#263)
                 last = self._mint_supply.get(p.mint)
@@ -1938,7 +1949,8 @@ class Engine:
         for msg in self.risk.update_equity(self.portfolio.risk_equity_sol(self.sol_price), now):
             self.store.event("halt", msg, ts=now)
             await self.notifier.send("halt", msg)
-        self.vault.on_close(pnl)
+        if not self.cfg.money_manager.enabled:   # the money manager keeps profits in the bankroll instead
+            self.vault.on_close(pnl)
         self.tapes.pop(pos.mint, None)
         self._fast_price_at.pop(pos.mint, None)
         self._price_src.pop(pos.mint, None)
@@ -1964,10 +1976,13 @@ class Engine:
     async def _maybe_sweep(self, now: float) -> None:
         if not self.cfg.profit_sweep.enabled:
             return
-        equity = self.portfolio.equity_sol(self.sol_price)
         start = self.start_equity if self.start_equity is not None else self.cfg.risk.starting_balance_sol
-        amount = self.vault.sweep_amount(equity, start, self.portfolio.cash_sol, self.cfg.risk.reserve_sol,
-                                         compound_target_sol(self.cfg, start))
+        target = compound_target_sol(self.cfg, start)
+        # the money manager banks only what the bankroll holds above its target: an open coin's unsold gain isn't
+        # cash, so it counts at cost (review, Oct 10)
+        equity = (self.portfolio.risk_equity_sol(self.sol_price) if target is not None
+                  else self.portfolio.equity_sol(self.sol_price))
+        amount = self.vault.sweep_amount(equity, start, self.portfolio.cash_sol, self.cfg.risk.reserve_sol, target)
         if amount <= 0:
             return
         swap = getattr(self.executor, "swap_to_stable", None)
