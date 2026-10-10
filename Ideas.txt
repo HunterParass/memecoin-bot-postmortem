@@ -2877,6 +2877,18 @@ and graduation price curves (`memebot migration-curve`).
     results by it, so a market-wide risk-off hour can't pass for a change in BOOST.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD WITH #287
 
+291. A -50% stop-loss to stop the -90% trades?   [TESTED OCT 10: NO]
+    Your question. research/stop_loss_study.py, second by second: stops at -30/-40/-50/-60/-70%, triggered on the
+    1-s low, filled 2 s later, against the paper bot's exit (hybrid, 120-min time stop). Every level loses on both
+    local sets: on the live watches (54 buys incl. 9 never-graduates) a -50% stop costs -6.8 points a trade
+    (+-7.0), on October's 272 graduates -2.5 (+-1.9); the home PC's own table (875 trades) says -0.2 (+-0.5).
+    Why: most big losses fall from -50% to -80% in 0-20 seconds (one big sale), so the stop fills near the bottom
+    anyway (-60% to -91%); the slow bleeds it would catch (3 of 9 never-graduates) look exactly like the dips that
+    recover (7 watch graduates were 50%+ under the buy and finished +6% on average; October: 34 graduates a -50% stop
+    would have sold). The defence that works is size: at 0.05 SOL a trade a -90% loss is 0.045 SOL, and the
+    kill switch stops real money after a run of them. The report keeps measuring stop -30% / -50% on our coins.
+    IMPORTANCE 5 | RISK HIGH IF ADDED | COST free | EFFORT done | MY CALL: NO STOP
+
 ================================================================================
  MY TOP LIST (updated Oct 10, evening)
    Oct 10, evening (#282-#290): five-agent round. The hybrid exit you switched on had two bugs (fixed: git pull +

@@ -479,6 +479,14 @@ the 0.3 SOL cut, the difference of the two groups' mean sale / buy at g+300, a b
 - **Web** (verified against pump-fun/pump-public-docs): synthetic migration lets the completing buy keep buying
   at the pool price (#286); 200 ms slots scheduled for Oct 9 (#287, #288); coins quoted in pump coins (#289).
 
+## 25. Would a -50% stop stop the -90% losses? (Oct 10, research/stop_loss_study.py)
+
+No, on every set. Live watches (54 buys, 9 never graduated): a -50% stop -6.8 points a trade (+-7.0), -30% -13.2,
+-70% -2.2; October's 272 graduates: -50% -2.5 (+-1.9); the home PC's variant table: -0.2 (+-0.5). Most big losses
+drop from -50% to -80% within seconds (11 of 17 big October losses, and tig, clankr, SP live), so the stop fills
+near the bottom; the slow bleeds a stop would catch look like the dips that recover (7 watch graduates were 50%+
+under the buy and finished +6%). Ideas #291.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
