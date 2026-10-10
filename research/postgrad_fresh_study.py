@@ -21,6 +21,19 @@ over the 300 s sale, split by the size of the completing wallet's pool buy.
 
   python research/postgrad_fresh_study.py download     # ~10 requests a coin
   python research/postgrad_fresh_study.py analyse
+
+Results (Oct 10, 82 coins graduated Oct 9 22:46 - Oct 10 20:01; pump.fun's graduation list stops ~1,000 coins back, so
+no "before" sample: early October's tapes, research/flow_study.py, are the comparison):
+  The buyback is unchanged. The agent was found on 95% (its rule only accepts 9-15 s gaps): a buy every 12 s (10-90%:
+  11-12 s), 0.60 SOL, the first 2 s after graduation, still buying at g+290-300 on 88% and g+320-330 on 85%, done by
+  g+350-360 on 87%. The 300 s sale still lands inside the buyback.
+  The slide goes on (median 0.95x the graduation price at g+30, 0.84x at g+300), but the hybrid averaged -2.5 points a
+  trade against the 300 s sale on these coins: a few coins that triple after g+30 carry the mean
+  (research/adaptive_exit_study.py: over 1,094 graduations since Oct 4 the hybrid is +3.1 out of sample and no merged
+  day lost).
+  Synthetic migration is common: the completing wallet also bought in the new pool within a second on 54 of 82 coins.
+  It doesn't predict a harder slide: with a 1+ SOL pool part (19 coins) g+300 median 0.89x and the hybrid -10.2;
+  smaller or none (63) 0.84x and -0.2. Ideas #286 / #287.
 """
 
 from __future__ import annotations
@@ -142,8 +155,8 @@ def coin_stats(d: dict) -> dict | None:
         out["late"] = {w: any(t["wallet"] == agent and t["is_buy"] for t in v) for w, v in (d.get("late") or {}).items()}
         out["late_n"] = {w: len(v) for w, v in (d.get("late") or {}).items()}
     # the hybrid against the 300 s sale, in points of the graduation price (our fill is ~0.9 of it)
-    sell30 = price_at(cs, g + 32)
-    out["hybrid"] = 0.0 if p30 >= 1.1 * GRAD_PRICE_SOL else (sell30 - p300) / (0.9 * GRAD_PRICE_SOL) * 100
+    seen30 = price_at(cs, g + 30)                 # judged on the price at g+30, sold 2 s later (the bot's rule)
+    out["hybrid"] = 0.0 if seen30 is None or seen30 >= 1.1 * GRAD_PRICE_SOL else (p30 - p300) / (0.9 * GRAD_PRICE_SOL) * 100
     return out
 
 
