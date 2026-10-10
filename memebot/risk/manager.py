@@ -189,6 +189,7 @@ class RiskManager:
         sol_price_usd: float | None,
         exposure_sol: float = 0.0,
         floor_to_min: bool = False,
+        cap_sol: float | None = None,
     ) -> tuple[float, str]:
         """(size in SOL, the cap that bound it). Below `min_position_sol` the trade is skipped (0.0), unless
         `floor_to_min` (paper keeps measuring after a drawdown): then it trades the minimum if the caps allow."""
@@ -203,6 +204,8 @@ class RiskManager:
             "free cash": cash - c.reserve_sol,
             "exposure": equity * c.max_total_exposure_pct / 100.0 - exposure_sol,
         }
+        if cap_sol is not None:
+            caps["best size"] = cap_sol   # the money manager (#292): past it, price impact eats the edge
         liq = sig.snapshot.liquidity_usd
         if liq and sol_price_usd:
             caps["pool share"] = liq * c.max_pool_share_pct / 100.0 / sol_price_usd

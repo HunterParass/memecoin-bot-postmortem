@@ -229,6 +229,12 @@ reputation:                       # long-term memory of every creator wallet
   max_creator_launches: 20        # reject serial launchers with this many earlier launches (0 = off)
   max_launches_without_graduation: 5   # ...or this many earlier launches and none graduated (0 = off)
 
+money_manager:                    # Ideas #292: grow the bankroll with its profits up to a target, then bank the rest
+  enabled: false                  # off: profit_sweep banks part of every win (below)
+  target_sol: auto                # or a number of SOL. auto: where a trade reaches its best size (memebot capacity)
+  assumed_edge_pct: 4.0           # the edge a trade keeps at small size; paper measures the real one
+  cap_size_at_optimum: true       # never a bigger trade than the best size (price impact eats the edge past it)
+
 profit_sweep:                     # bank part of every win in USDC (the bot never trades the vault)
   enabled: true
   stable_pct: 50                  # % of each profit to bank

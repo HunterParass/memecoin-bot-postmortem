@@ -27,6 +27,8 @@ from .ml.features import extract_features
 from .ml.graduation import graduation_features
 from .ml.model import MLScorer
 from .portfolio.vault import ProfitVault
+from .portfolio.capacity import compound_target_sol, size_cap_sol
+from .portfolio.capacity import summary_line as money_line
 from .config import Config
 from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT, USDC_MINT
 from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, BoostTrigger
@@ -865,6 +867,7 @@ class Engine:
             sig, equity, self.portfolio.cash_sol, sizing_stop,
             self.regime.state.multiplier if getattr(self.cfg.strategy_config(sig.strategy), "regime_sizing", True) else 1.0,
             sol_price, self.portfolio.exposure_sol(), floor_to_min=self.risk.ignore_pauses,
+            cap_sol=size_cap_sol(self.cfg) if sig.strategy == "boost" else None,
         )
         if size <= 0:
             self.stats.skip("size too small")
@@ -1959,7 +1962,8 @@ class Engine:
             return
         equity = self.portfolio.equity_sol(self.sol_price)
         start = self.start_equity if self.start_equity is not None else self.cfg.risk.starting_balance_sol
-        amount = self.vault.sweep_amount(equity, start, self.portfolio.cash_sol, self.cfg.risk.reserve_sol)
+        amount = self.vault.sweep_amount(equity, start, self.portfolio.cash_sol, self.cfg.risk.reserve_sol,
+                                         compound_target_sol(self.cfg, start))
         if amount <= 0:
             return
         swap = getattr(self.executor, "swap_to_stable", None)
@@ -2600,6 +2604,9 @@ class Engine:
         lines.append(f"Equity: {eq:.4f} SOL{usd}, {chg:+.1f}% since the start ({base:.4f} SOL)")
         if self.vault.state.sweeps or self.vault.state.pending_sol:
             lines.append("Profit vault: " + self.vault.line())
+        mm = money_line(self.cfg, eq, base)
+        if mm:
+            lines.append(mm)
         closed = [p for p in self.portfolio.closed if p.closed_at is not None and start <= p.closed_at < end]
         pnl = sum(p.realized_sol - p.entry_sol for p in closed)
         wins = sum(1 for p in closed if p.realized_sol > p.entry_sol)

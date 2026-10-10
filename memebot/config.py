@@ -732,6 +732,19 @@ class ReputationConfig(BaseModel):
     max_launches_without_graduation: int = 5    # ...or this many earlier launches and none graduated
 
 
+class MoneyManagerConfig(BaseModel):
+    """Ideas #292, your idea: grow the trading bankroll with its own profits (nothing banked) until it reaches
+    `target_sol`, then bank everything above that in the profit vault. "auto" is the bankroll at which one BOOST
+    trade reaches its best size, where its own price impact takes half the edge (memebot/portfolio/capacity.py,
+    research/capacity_study.py: ~1 SOL a trade at a 4% edge, ~20 SOL of bankroll at 5% a trade); more money than
+    that can't be put to work. Off by default; with it on, profit_sweep's stable_pct is not used."""
+
+    enabled: bool = False
+    target_sol: float | Literal["auto"] = "auto"
+    assumed_edge_pct: float = 4.0      # a trade's edge at small size after fees (paper measures the real one)
+    cap_size_at_optimum: bool = True   # and never buy more than the best size, whatever the bankroll
+
+
 class ProfitSweepConfig(BaseModel):
     """Move part of every profit into a stablecoin vault the bot never trades."""
 
@@ -781,6 +794,7 @@ class Config(BaseModel):
     ml: MLConfig = Field(default_factory=MLConfig)
     reputation: ReputationConfig = Field(default_factory=ReputationConfig)
     profit_sweep: ProfitSweepConfig = Field(default_factory=ProfitSweepConfig)
+    money_manager: MoneyManagerConfig = Field(default_factory=MoneyManagerConfig)
     review: ReviewConfig = Field(default_factory=ReviewConfig)
 
     @field_validator("mode")

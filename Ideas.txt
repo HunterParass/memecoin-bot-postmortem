@@ -2889,6 +2889,23 @@ and graduation price curves (`memebot migration-curve`).
     kill switch stops real money after a run of them. The report keeps measuring stop -30% / -50% on our coins.
     IMPORTANCE 5 | RISK HIGH IF ADDED | COST free | EFFORT done | MY CALL: NO STOP
 
+292. Money manager: grow the bankroll to the amount BOOST can use, then bank the rest   [BUILT, OFF: YOUR CALL]
+    Your idea. research/capacity_study.py: a trade moves the price against itself twice (the buy on a nearly full
+    curve, ~108 SOL deep at 89%; the sale into a ~90 SOL pool), ~2% of the trade per SOL of size (exact
+    constant-product math: 0.05 SOL 0.1%, 1 SOL 2.0%, 5 SOL 9.8%). With an edge E a trade at small size, a trade of X
+    SOL makes X * (E - 2% * X): most at ~1 SOL for a 4% edge (0.5 / 1.5 / 2.5 SOL at 2 / 6 / 10%), nothing past twice
+    that. And at 89% of the graduation price only ~6.5 SOL of buying is left before the coin graduates. At the bot's
+    5% a trade the best size is reached at a ~20 SOL bankroll (10-50 SOL by edge); past it more money only sits there.
+    The whole strategy can make ~1.4 SOL a day at a 4% edge at most (70 trades), whatever the bankroll: a million
+    dollars would want ~435 SOL a trade.
+    BUILT Oct 10: money_manager (off by default). On: nothing is banked until the trading bankroll reaches
+    target_sol ("auto" = the bankroll for the best size, or your number), then everything above it goes to the
+    vault; BOOST trades are capped at the best size. `memebot capacity` prints the table for your settings;
+    `memebot status` and the daily email show the progress. The edge is an assumption (4%) until paper measures it.
+      memebot set money_manager.enabled=true            (auto target)
+      memebot set money_manager.target_sol=10           (or your own number)
+    IMPORTANCE 6 | RISK MEDIUM (compounding also compounds losses) | COST free | EFFORT done | MY CALL: ON IN PAPER
+
 ================================================================================
  MY TOP LIST (updated Oct 10, evening)
    Oct 10, evening (#282-#290): five-agent round. The hybrid exit you switched on had two bugs (fixed: git pull +

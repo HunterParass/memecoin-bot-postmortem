@@ -46,8 +46,16 @@ class ProfitVault:
             self.persist()
 
     def sweep_amount(self, trading_equity_sol: float, start_equity_sol: float, cash_sol: float,
-                     reserve_sol: float) -> float:
-        if not self.cfg.enabled or self.state.pending_sol < self.cfg.min_sweep_sol:
+                     reserve_sol: float, compound_target_sol: float | None = None) -> float:
+        if not self.cfg.enabled:
+            return 0.0
+        if compound_target_sol is not None:
+            # the money manager (#292): nothing is banked until the bankroll reaches its target, then everything
+            # above it (more money than that can't be put to work)
+            amount = max(0.0, trading_equity_sol - compound_target_sol)
+            amount = min(amount, max(0.0, cash_sol - reserve_sol - 0.02))
+            return round(amount, 6) if amount >= self.cfg.min_sweep_sol else 0.0
+        if self.state.pending_sol < self.cfg.min_sweep_sol:
             return 0.0
         amount = self.state.pending_sol
         if self.cfg.only_above_start:

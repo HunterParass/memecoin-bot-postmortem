@@ -1673,6 +1673,12 @@ def cmd_status(args: argparse.Namespace) -> int:
     vault = store.kv_get("vault_state")
     if vault and (vault.get("sweeps") or vault.get("pending_sol")):
         console.print(f"Profit vault: ${vault['stable_usd']:,.2f} USDC banked, {vault['pending_sol']:.3f} SOL pending")
+    if eq:
+        from .portfolio.capacity import summary_line as money_line
+
+        mm = money_line(cfg, eq[0]["equity_sol"], store.kv_get("start_equity") or cfg.risk.starting_balance_sol)
+        if mm:
+            console.print(mm, markup=False, highlight=False)
     obs = store.query("SELECT COUNT(*) n, SUM(done) d FROM observations")[0]
     if obs["n"]:
         console.print(f"ML training data: {obs['d'] or 0} labeled of {obs['n']} observed tokens "
@@ -1967,6 +1973,35 @@ def cmd_paper_topup(args: argparse.Namespace) -> int:
         lock.release()
     console.print(f"[green]Paper cash {old:.4f} -> {to:.4f} SOL.[/] Trades, the shadow book and the profit vault are "
                   f"unchanged; the kill switch and drawdown are measured from now. Start the bot again.")
+    return 0
+
+
+def cmd_capacity(args: argparse.Namespace) -> int:
+    """Ideas #292: how much money BOOST can put to work, for this config (research/capacity_study.py)."""
+    from .portfolio import capacity as cap
+
+    cfg = load_config(args.config)
+    frac, k = cap.position_fraction(cfg), cap.impact_per_sol()
+    mm = cfg.money_manager
+    console.print(f"A trade costs ~{k * 100:.1f}% of itself per SOL of size in price impact (buy on the curve at "
+                  f"~{cap.BUY_FRAC:.0%} + sale into the pool); the bot puts {frac:.0%} of the bankroll in a trade.",
+                  highlight=False)
+    console.print("  edge | best trade | bankroll for it | SOL a trade | SOL a day (70) | stops paying at", highlight=False)
+    for e in sorted({2.0, 4.0, 6.0, 10.0, mm.assumed_edge_pct}):
+        best = cap.optimal_size_sol(e)
+        console.print(f"{e:>5g}% | {best:>6.2f} SOL | {best / frac if frac else 0:>11.1f} SOL | "
+                      f"{cap.profit_per_trade_sol(best, e):>11.4f} | {70 * cap.profit_per_trade_sol(best, e):>14.2f} | "
+                      f"{2 * best:>11.2f} SOL", highlight=False)
+    console.print("Past the bankroll for the best size, more money adds nothing: the extra just sits there. "
+                  "The edge is a guess until paper measures it.", highlight=False)
+    if mm.enabled:
+        start = cfg.risk.starting_balance_sol
+        console.print(f"Money manager ON: grows the bankroll to {cap.compound_target_sol(cfg, start):.2f} SOL, then "
+                      f"banks everything above it" + (f"; trades capped at {cap.size_cap_sol(cfg):.2f} SOL"
+                                                      if cap.size_cap_sol(cfg) else ""), highlight=False)
+    else:
+        console.print("Money manager OFF (profit_sweep banks part of every profit). To grow the bankroll to the "
+                      "best amount first: memebot set money_manager.enabled=true", highlight=False)
     return 0
 
 
@@ -2371,6 +2406,8 @@ def main(argv: list[str] | None = None) -> int:
     nj = sub.add_parser("new-journal", help="start a fresh paper journal and keep the old one")
     nj.add_argument("--name", help="a word to put in the old journal's file name, e.g. before-fix")
     nj.set_defaults(fn=cmd_new_journal)
+    cp = sub.add_parser("capacity", help="how much money BOOST can put to work, and the money manager's target")
+    cp.set_defaults(fn=cmd_capacity)
     pt = sub.add_parser("paper-topup", help="refill the paper bankroll, keeping the journal and the shadow book "
                                             "(a running bot applies it within a minute)")
     pt.add_argument("--to", type=float, help="paper cash afterwards in SOL (default: risk.starting_balance_sol)")
