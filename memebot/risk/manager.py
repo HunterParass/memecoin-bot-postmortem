@@ -38,6 +38,8 @@ class RiskState:
     day: str = ""
     day_start_equity: float = 0.0
     halted_until_day: str | None = None
+    halt_reason: str | None = None          # why new entries are paused until halted_until_day
+    limit_days: list[str] = field(default_factory=list)   # UTC days the daily loss limit was hit (the weekly rule)
     kill_switch: bool = False
     kill_reason: str | None = None
     consecutive_losses: int = 0
@@ -63,7 +65,7 @@ class RiskManager:
             s.day = day
             s.day_start_equity = equity
             if s.halted_until_day and s.halted_until_day <= day:
-                s.halted_until_day = None
+                s.halted_until_day = s.halt_reason = None
         s.peak_equity = max(s.peak_equity, equity)
         if s.peak_equity > 0 and not s.kill_switch:
             dd = (1 - equity / s.peak_equity) * 100
@@ -76,11 +78,30 @@ class RiskManager:
         if s.day_start_equity > 0 and s.halted_until_day is None:
             day_loss = (1 - equity / s.day_start_equity) * 100
             if day_loss >= self.cfg.daily_loss_limit_pct:
-                s.halted_until_day = self._next_day(day)
+                s.halted_until_day, s.halt_reason = self._next_day(day), "daily loss limit"
                 msgs.append(f"Daily loss limit hit ({day_loss:.1f}%). " + (
                     f"Real money would pause new entries until {s.halted_until_day} UTC; paper keeps trading."
                     if self.ignore_pauses else f"New entries paused until {s.halted_until_day} UTC."))
+                msgs += self._weekly_rule(day)
         return msgs
+
+    def _weekly_rule(self, day: str) -> list[str]:
+        """Ideas #293 (your idea): the daily loss limit hit `weekly_limit_hits` times within `weekly_window_days`
+        pauses new entries for `weekly_pause_days` more days (research/pause_rule_study.py)."""
+        s, c = self.state, self.cfg
+        if c.weekly_limit_hits <= 0:
+            return []
+        today = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+        s.limit_days = [d for d in s.limit_days if d != day and today - datetime.strptime(d, "%Y-%m-%d").replace(
+            tzinfo=timezone.utc).timestamp() < c.weekly_window_days * 86_400] + [day]
+        if len(s.limit_days) < c.weekly_limit_hits:
+            return []
+        s.halted_until_day = utc_day(today + (c.weekly_pause_days + 1) * 86_400)
+        s.halt_reason = f"daily loss limit hit {len(s.limit_days)} times in {c.weekly_window_days} days"
+        s.limit_days = []
+        return [f"The {s.halt_reason}. " + (
+            f"Real money would pause new entries until {s.halted_until_day} UTC; paper keeps trading."
+            if self.ignore_pauses else f"New entries paused until {s.halted_until_day} UTC.")]
 
     @staticmethod
     def _next_day(day: str) -> str:
@@ -103,7 +124,8 @@ class RiskManager:
         Drawdown and today's loss count from the current equity."""
         s = self.state
         self.reset_kill_switch()
-        s.halted_until_day = None
+        s.halted_until_day = s.halt_reason = None
+        s.limit_days = []
         s.cooldown_until = 0.0
         s.consecutive_losses = 0
         s.day_start_equity = equity

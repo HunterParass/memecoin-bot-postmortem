@@ -290,6 +290,8 @@ class Engine:
             s.kill_switch = rs.get("kill_switch", False)
             s.kill_reason = rs.get("kill_reason")
             s.halted_until_day = rs.get("halted_until_day")
+            s.halt_reason = rs.get("halt_reason")
+            s.limit_days = list(rs.get("limit_days") or [])
             s.blacklist = set(rs.get("blacklist", []))
             # the daily loss limit counts from the day's first equity, across restarts (engine audit, Oct 6)
             s.day = rs.get("day", "") or s.day
@@ -343,6 +345,8 @@ class Engine:
                 "kill_switch": s.kill_switch,
                 "kill_reason": s.kill_reason,
                 "halted_until_day": s.halted_until_day,
+                "halt_reason": s.halt_reason,
+                "limit_days": s.limit_days,
                 "blacklist": sorted(s.blacklist),
                 "day": s.day,
                 "day_start_equity": s.day_start_equity,

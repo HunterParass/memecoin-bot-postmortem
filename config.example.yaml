@@ -162,6 +162,9 @@ risk:                             # `memebot init --bankroll 0.8` tunes this sec
   max_open_positions: 5
   max_positions_per_strategy: 3
   daily_loss_limit_pct: 8         # stop opening trades for the rest of the UTC day
+  weekly_limit_hits: 3            # hit the daily limit this often within weekly_window_days (0 = off) ...
+  weekly_window_days: 7
+  weekly_pause_days: 3            # ... and pause new trades this many more days (Ideas #293; paper only reports it)
   max_drawdown_pct: 25            # kill switch: stop everything until you reset it
   paper_ignores_pauses: true      # paper keeps trading through the kill switch / daily limit and reports
                                   # when real money would have stopped (real money always obeys them)

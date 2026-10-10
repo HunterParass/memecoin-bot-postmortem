@@ -544,6 +544,12 @@ class RiskConfig(BaseModel):
     max_positions_per_strategy: int = 3
     max_total_exposure_pct: float = 35.0
     daily_loss_limit_pct: float = 8.0
+    # Ideas #293: hit the daily loss limit this many times within weekly_window_days and new entries pause for
+    # weekly_pause_days more days (0 = off). Simulated (research/pause_rule_study.py) it trims the worst runs when bad
+    # days come in stretches and costs a little when they don't; at 1% a trade it hardly ever fires.
+    weekly_limit_hits: int = 3
+    weekly_window_days: int = 7
+    weekly_pause_days: int = 3
     max_drawdown_pct: float = 25.0     # from equity peak: kill switch
     # In paper mode the kill switch, the daily loss limit and the loss-streak cooldown only report when real
     # money would have stopped; paper keeps buying. BOOST is a lottery (many small losses, rare 10x coins):

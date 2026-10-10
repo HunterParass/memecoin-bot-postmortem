@@ -2906,8 +2906,37 @@ and graduation price curves (`memebot migration-curve`).
       memebot set money_manager.target_sol=10           (or your own number)
     IMPORTANCE 6 | RISK MEDIUM (compounding also compounds losses) | COST free | EFFORT done | MY CALL: ON IN PAPER
 
+293. Pause for a few days after 3 daily-loss-limit days in a week   [BUILT, ON: REAL MONEY ONLY]
+    Your idea, with the money manager. research/pause_rule_study.py simulates two-month runs of the bot as it trades
+    (70 trades a day, a trade +0.8% on average after costs at 85% graduating, October's graduates under the hybrid
+    exit and the watches' never-graduates), with independent days and with bad stretches that persist (90% / 80%
+    graduating days). Median bankroll after two months / the worst 10% of runs:
+      a trade's size   no limit        8% daily limit   + 3 in 7 days -> pause 3 days
+      1%               1.21 / 0.71     1.21 / 0.74      1.21 / 0.72   (independent; the rule pauses <1 day)
+      2%               1.23 / 0.42     1.18 / 0.47      1.11 / 0.51   (13 days paused of 56)
+      5% (today's)     0.48 / 0.04     0.70 / 0.13      0.76 / 0.24   (the bankroll shrinks in 60% of runs)
+      2%, stretches    1.38 / 0.28     1.81 / 0.52      1.80 / 0.61
+      5%, stretches    0.63 / 0.01     2.33 / 0.26      1.72 / 0.36
+    So the daily limit is worth a lot when bad days come in stretches, and the weekly rule mostly trims the worst
+    runs for a small cost in the median. BUILT Oct 10: risk.weekly_limit_hits 3, weekly_window_days 7,
+    weekly_pause_days 3 (0 = off); real money obeys it, paper reports when real money would have paused; `memebot
+    status` shows the reason and `memebot reset-kill-switch` clears it.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: ON FOR REAL MONEY
+
+294. A trade's size: 5% of the bankroll is too big for this edge   [FINDING, BEFORE REAL MONEY]
+    Same simulation: at +0.8% a trade the bankroll grows at 1-2% a trade and shrinks at 5% (the -90% coins cost
+    more than the average win pays at that size; the growth-best size is roughly the edge over the variance, ~1-2%).
+    But a trade under ~0.05 SOL pays ~0.0002 SOL of fixed fees (0.4% at 0.05 SOL, 2% at 0.01), so 1-2% a trade
+    needs a bankroll of ~2.5-5 SOL; on 0.8 SOL the 0.05 SOL minimum makes every trade ~6%. Before real money:
+    either start with ~3-5 SOL at risk_per_trade_pct 0.3-0.6 (1-2% a trade), or accept that 0.8 SOL trades at ~6%
+    and lean on the daily limit and the weekly rule (#293). The money manager's auto target follows the size you set.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT a setting | MY CALL: DECIDE BEFORE REAL MONEY
+
 ================================================================================
- MY TOP LIST (updated Oct 10, evening)
+ MY TOP LIST (updated Oct 10, night)
+   Oct 10, night (#291-#294): no stop-loss (a -50% stop loses on every set: big losses fall through it in seconds);
+   the money manager (grow to ~20 SOL, then bank) and the weekly pause are built; the biggest finding is size: at
+   +0.8% a trade, 5% of the bankroll a trade shrinks it, 1-2% grows it, which needs ~3-5 SOL (the 0.05 SOL minimum).
    Oct 10, evening (#282-#290): five-agent round. The hybrid exit you switched on had two bugs (fixed: git pull +
    memebot restart); its 30 s / 1.1x setting holds up out of sample (judging at 15 s may add ~2 points: measuring).
    The steady/choppy split was lookahead (fixed; #274 dropped). Night hours are plausible, not proven: measuring

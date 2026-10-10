@@ -1667,7 +1667,8 @@ def cmd_status(args: argparse.Namespace) -> int:
     if rs.get("kill_switch"):
         console.print(f"[red]KILL SWITCH ON[/]: {rs.get('kill_reason')}{paper_note}")
     if rs.get("halted_until_day"):
-        console.print(f"[yellow]New entries paused until {rs['halted_until_day']} (daily loss limit)[/]{paper_note}")
+        console.print(f"[yellow]New entries paused until {rs['halted_until_day']} "
+                      f"({rs.get('halt_reason') or 'daily loss limit'})[/]{paper_note}")
     for name, why in paused.items():
         console.print(f"[yellow]paused strategy {name}[/]: {why}")
     vault = store.kv_get("vault_state")
@@ -2186,8 +2187,9 @@ def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
     if rs.get("kill_switch"):
         cleared.append(f"kill switch ({rs.get('kill_reason')})")
     if rs.get("halted_until_day"):
-        cleared.append(f"daily loss limit (was paused until {rs['halted_until_day']} UTC)")
-    rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0, "halted_until_day": None})
+        cleared.append(f"{rs.get('halt_reason') or 'daily loss limit'} (was paused until {rs['halted_until_day']} UTC)")
+    rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0, "halted_until_day": None,
+               "halt_reason": None, "limit_days": []})
     store.kv_set("risk_state", rs)
     store.kv_set("kill_switch_reset_at", _time.time())  # a running bot picks this up within a minute
     store.event("kill_switch_reset", "manually reset: " + (", ".join(cleared) or "nothing was on"))
