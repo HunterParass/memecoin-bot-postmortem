@@ -268,11 +268,16 @@ class Jupiter(HttpApi):
         amount: int,
         taker: str,
         slippage_bps: int,
+        blockhash_slots: int | None = None,
     ) -> dict:
         """The fee-free router (Metis): the route's instructions, for the bot to assemble, sign and send
-        itself (memebot.execution.route_build). No Jupiter swap fee, unlike /order."""
+        itself (memebot.execution.route_build). No Jupiter swap fee, unlike /order. `blockhash_slots`: ask for a
+        blockhash that expires this many slots out (blockhashSlotsToExpiry), so a dropped transaction is known
+        dead sooner (web round, Oct 11); None: Jupiter's default (~150 slots, ~30 s at 200 ms slots)."""
         params = {"inputMint": input_mint, "outputMint": output_mint, "amount": str(amount), "taker": taker,
                   "slippageBps": slippage_bps}
+        if blockhash_slots:
+            params["blockhashSlotsToExpiry"] = int(blockhash_slots)
         return await self.get("/swap/v2/build", params=params) or {}
 
     async def execute(self, signed_tx_b64: str, request_id: str) -> dict:

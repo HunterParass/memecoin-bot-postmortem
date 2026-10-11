@@ -586,6 +586,10 @@ class ExecutionConfig(BaseModel):
     # the most compute units a "build" swap may ask for: each one asks for what its simulation used x1.3 (+10k), up to
     # this; the priority fee in SOL is the same either way, spread over fewer units (live audit, Oct 10)
     build_compute_units: int = 300_000
+    # Live only, off (0): ask Jupiter's /build for a blockhash that expires this many slots out instead of ~150, so
+    # a dropped sale is known dead and rebuilt sooner (40: ~8-10 s instead of ~30 s; web round, Oct 11). Too short
+    # and a slow RPC lets sends expire before they land: check the first real fills before turning it on.
+    build_blockhash_slots: int = 0
     # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
     # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
     simulate_before_send: bool = True

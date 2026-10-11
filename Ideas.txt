@@ -3003,8 +3003,57 @@ and graduation price curves (`memebot migration-curve`).
     SOL trade); with dynamic fees off the fixed 0.0001 applies.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; RE-RUN `memebot live-check --swap` BEFORE LIVE
 
+300. Report line: the trade size our own trades support   [BUILT OCT 11, MEASUREMENT ONLY]
+    Under the "Ready for real money" line in `memebot report` and the daily email: the share of the bankroll a trade
+    that grows it fastest on the gate's own trades (the best average of log(1 + share x a trade's return), with an
+    80% range from resampling), next to the 5% the bot trades, and the bankroll real money would need at that size
+    (2 x the 0.05 SOL minimum / the size, #298). On 980 simulated trades like ours: ~1.5% (80% range 0-8%), so two
+    weeks of trades can't pin it down; the line says so. memebot/portfolio/growth.py.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ IT NEXT TO THE GATE
+
+301. Report audit: nine numbers the go/no-go decision rests on were wrong   [FIXED OCT 11]
+    tests/test_report_audit_oct11.py. The two that could have said YES too early:
+      - the real-money gate counted the small-buy climbs the rule skips (in October they did better than the coins
+        it buys); it now judges only what the rule buys, like every other "as the rule buys them" number
+      - its 14 days started at the oldest trade in memory, so one old trial trade made 9 days of trades count as 14
+    Also fixed: a coin sold on the curve that graduated later counted as a graduate if the bot looked late (the
+    graduation share, the number to read first); the rule-variant table compared against coins the rule skips
+    (a variant's verdict could read backwards); the daily email lost the day's trades from before a restart, read a
+    paper top-up as money made back and left out profit banked in the vault (the home PC's -68% on Oct 9 was about
+    even); `memebot report`'s drawdown read a vault sweep as a loss; "last 7 days" showed an 8th, half day.
+    Verified right: the gate's maths, the graduation share's denominator, the skip verdict, the g+15/g+30 cells.
+    Not fixed (noted): the gate and the size line replay the 300 s sale, not the hybrid the bot now sells with.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: DONE; `git pull` + `memebot restart` ON THE HOME PC
+
+302. Exits judged by growth, not the average   [TESTED OCT 11: KEEP THE HYBRID]
+    research/exit_growth_study.py. Pre-registered: the 300 s sale, today's hybrid (g+30, 1.1x), the hybrid judged
+    at g+15, 1.0x / 1.2x bars, half and thirds splits, half-hybrid, all at g+30; chosen on the earlier third of 315
+    coins our rule bought, scored on the later 210 (and on 1,094 graduations as a second opinion). The order by growth
+    is the order by the average: the swings that hurt growth are the never-graduates' losses, which no exit changes;
+    the splits give up 3-5 points a trade to save 0.1-0.3. Nothing beat today's hybrid convincingly: g+15 +0.75
+    growth points (90% range -4.4 to +5.2); 1.2x passed on these coins but lost on both earlier thirds and tied on
+    the 1,094 (likely luck: one in five with 8 exits compared).
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE G+30 / 1.1x HYBRID; WATCH THE G+15 LINE
+
+303. What changed outside, Sept 28 - Oct 11   [WEB ROUND OCT 11]
+    Sources in the scratchpad notes (summarised in research/ROUND3.md 30). BOOST: no change, pause or end announced;
+    pump.fun's program description is identical before and after Oct 8. Every graduate that isn't a Mayhem coin gets
+    the buyback, custom-pair coins included (68 of 68 on Oct 9-10; #297's open question). Fewer coins we can buy:
+    Mayhem coins (no buyback, the bot skips them) were 31% of SOL graduations on Oct 9-10 against 16-21% on Oct 4-8,
+    and pump.fun's activity is cooling (PumpSwap fees ~$1.0M a day from $1.4-1.7M). Solana's 200 ms slots went live
+    Oct 9 14:41 UTC and run cleanly (~217 ms measured; a blockhash lives ~150 blocks, ~32 s). Jupiter's /build is
+    unchanged (fee-free, the same fields). No product sells this play; one open-source sniper can now sell after
+    graduation (no BOOST timing).
+    BUILT, OFF: execution.build_blockhash_slots (live only): ask Jupiter for a blockhash that expires ~40 slots out,
+    so a dropped sale is known dead ~20 s sooner. Try only after the first real fills land reliably.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: WATCH THE MAYHEM SHARE (FEWER TRADES A DAY)
+
 ================================================================================
- MY TOP LIST (updated Oct 11, early)
+ MY TOP LIST (updated Oct 11, midday)
+   Oct 11, midday (#300-#303): an audit of the report found the real-money gate counted coins the rule skips and
+   could reach "14 days" early, and the daily email misread top-ups and the vault: fixed (git pull + restart). The
+   report now shows the trade size our own trades support. Exits judged by growth: keep the hybrid. Outside: BOOST
+   unchanged, but more Mayhem coins (no buyback) means fewer coins to buy.
    Oct 11 (#298, #299): the smallest real-money setup that grows depends on the graduation share: ~5 SOL at 2% at
    88%, ~10 SOL at 1% at 85% (only just), nothing at 82%; 0.8 SOL at 5% wouldn't trade at all live (0.04 SOL is
    under the 0.05 minimum). Six live-path problems from Solana's faster blocks fixed (paper unaffected).

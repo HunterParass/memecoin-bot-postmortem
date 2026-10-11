@@ -46,6 +46,7 @@ EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (~30
 CLOSE_ACCOUNT_FEE_SOL = 0.00001       # closing the emptied token account after the exit (5,000-5,440 lamports)
 BASE_FEE_SOL = 0.000005               # the signature fee every landed transaction pays, even one that fails
 BUILD_FRESH_S = 10.0                  # a /build route older than this when its checks finish is built again
+SLOT_S = 0.2                          # Solana's slot time since Oct 9 (SIMD-0525; measured ~0.22 s)
 HEIGHT_CHECK_S = 2.0                  # how often a pending transaction's blockhash is checked for expiry
 COMPUTE_MARGIN = 1.3                  # compute limit = what the simulation used x this (+ COMPUTE_PAD)
 COMPUTE_PAD = 10_000
@@ -373,8 +374,14 @@ class LiveExecutor:
             sol = await self.rpc.get_balance_sol(me)
             return sol, (token_read if token_read is not None else await self.rpc.get_token_balance(me, req.mint))
 
+        slots = self.exe.build_blockhash_slots
+        extra = {"blockhash_slots": slots} if slots else {}
+        # a short-lived blockhash leaves less time between the build and the send: half its life at most
+        fresh_s = min(BUILD_FRESH_S, slots * SLOT_S / 2) if slots else BUILD_FRESH_S
+
         async def route() -> dict:
-            return await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
+            return await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps,
+                                            **extra)
 
         # the wallet reads (the simulation's baseline) run alongside the route request instead of before it: each
         # second a BOOST sale lands later costs ~1.2 points of the stake (research/cost_audit_study.py, Ideas #268)
@@ -422,7 +429,7 @@ class LiveExecutor:
             if problem:
                 log.warning("refusing %s of %s: %s", side, req.mint, problem)
                 return Fill(False, side, req.mint, error=problem)
-            if self.clock.now() - built_at <= BUILD_FRESH_S:
+            if self.clock.now() - built_at <= fresh_s:
                 break
             log.warning("%s of %s: the route is %.0f s old after its checks; %s", side.value, req.mint,
                         self.clock.now() - built_at, "building it again" if not attempt else "not sending it")

@@ -270,3 +270,25 @@ async def test_the_fallbacks_keep_the_old_behaviour():
     rpc = NoRecord(SimClock())
     fill = await live(rpc, FreshJupiter(rpc, kp.pubkey()), kp).sell(boost_sale())
     assert not fill.success and fill.fees_sol == pytest.approx(PRIORITY_FEE_SOL + BASE_FEE_SOL)
+
+
+async def test_a_short_blockhash_is_asked_for_only_when_set():
+    """execution.build_blockhash_slots (off by default): passed to Jupiter's /build as blockhashSlotsToExpiry, and a
+    build that sat longer than half that life during its checks is built again."""
+    kp = Keypair()
+
+    class Asks(FreshJupiter):
+        def __init__(self, rpc, taker):
+            super().__init__(rpc, taker)
+            self.asked = []
+
+        async def build(self, input_mint, output_mint, amount, taker, slippage_bps, **kw):
+            self.asked.append(kw.get("blockhash_slots"))
+            return await super().build(input_mint, output_mint, amount, taker, slippage_bps)
+
+    rpc = SlotRpc(SimClock())
+    jup = Asks(rpc, kp.pubkey())
+    assert (await live(rpc, jup, kp).sell(boost_sale())).success and jup.asked == [None]
+    rpc = SlotRpc(SimClock(), slow_first_sim_s=5.0)        # 5 s > half of 40 slots (4 s): built again
+    jup = Asks(rpc, kp.pubkey())
+    assert (await live(rpc, jup, kp, build_blockhash_slots=40).sell(boost_sale())).success and jup.asked == [40, 40]

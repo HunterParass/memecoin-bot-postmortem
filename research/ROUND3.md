@@ -512,6 +512,26 @@ went stale during a slow simulation rebuilt instead of sent, fees booked on a sa
 priority fee priced on the coin's pool accounts (it asked about a program id nobody write-locks), the compute limit
 set from the simulation (x1.3 + 10k instead of 300k), each coin's exit run as its own task. Paper is unaffected.
 
+## 29. Exits judged by growth (Oct 11, research/exit_growth_study.py, Ideas #302)
+
+Pre-registered walk-forward on 315 coins our rule bought (test: the later 210) and 1,094 graduations: ranked by the
+bankroll's growth at 1/2/5% a trade, the exits fall in the same order as by the mean. Splitting the sale cuts the
+swing a little and gives up 3-5 points a trade. Nothing beats the g+30 / 1.1x hybrid beyond noise.
+
+## 30. Outside changes, Sept 28 - Oct 11 (web round, Ideas #303)
+
+BOOST unchanged (pump.fun's tech channel, pump-public-docs commit 2293f9a of Oct 8, the PumpSwap program description
+identical before and after Oct 8). Every non-Mayhem graduate gets the buyback, custom pairs included (68 of 68 in
+pump.fun's Oct 9-10 graduation list). Mayhem's share of SOL graduations rose to 31% on Oct 9-10 (16-21% on Oct 4-8):
+fewer coins for our bot. Solana's 200 ms slots active from epoch 1053 (Oct 9 14:41 UTC), ~217 ms measured, 0.02%
+skip rate; Alpenglow not on mainnet. Jupiter /build unchanged; blockhashSlotsToExpiry shortens a build's blockhash
+life (built as execution.build_blockhash_slots, off).
+
+## 31. Report audit (Oct 11, tests/test_report_audit_oct11.py, Ideas #301)
+
+Nine confirmed errors in the numbers the go/no-go decision rests on, all fixed; the worst two could open the
+real-money gate early (it counted the small-buy climbs the rule skips; its 14 days could start at one old trade).
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
