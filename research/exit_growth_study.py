@@ -65,7 +65,7 @@ Verdict rule. An exit "beats today's hybrid beyond noise" only if, on B's TEST, 
   G at 2% is above 0 AND A's TEST difference at 2% is also above 0. The answer is about the walk-forward pick first,
   then any other candidate that meets the rule.
 
-  python research/exit_growth_study.py        # local data only, no download; ~55 s
+  python research/exit_growth_study.py        # local data only, no download; ~1 min
 
 RESULTS (Oct 11; the design above was not changed after the first run. Four "added after the run" lines in the
 checks only explain or calibrate: the swing cost, the two big spikes on A, the 1.1-1.2x band, the calibration.)
@@ -100,17 +100,18 @@ Paired difference against today's hybrid on TEST, 90% interval (coins resampled)
   -1.9 [-3.4, -0.3] | -2.4; all at g+30 +4.8 [-0.9, +11.3] | +5.1 [-0.8, +11.6]. Two coins our rule did not buy, at
   25x and 16x the graduation price at g+32, carry most of that: without them all at g+30 +0.9 | +1.4, split 2 -1.6.
   By A's TEST day (Oct 5 / 6 / 7-8 / 9-10): all at g+30 +7.2 / +9.6 / -3.7 / +15.6; split 2 +0.8 / +2.0 / -3.9 / +7.5.
-Growth against the mean. On both populations the order by log growth is the order by the mean at 1%. At 2-5% the
-  only swaps are between near-neighbours. Why: the swing that hurts growth most is the never-graduates' -70%, and no
-  exit changes it. The graduates' own swing costs today's hybrid 0.10 / 0.41 / 2.47 %/day at 1 / 2 / 5% (B TEST).
+Growth against the mean. On both populations the order by log growth is the order by the mean at 1%. At 2-5%
+  the only change is one swap of two neighbours. Why: the swing that hurts growth most is the never-graduates' -70%,
+  and no exit changes it. The graduates' own swing costs today's hybrid 0.10 / 0.41 / 2.47 %/day at 1 / 2 / 5% (B
+  TEST).
   The splits' smaller swing (sd 45 against 58) is worth only +0.07 / +0.14 / +0.33 points of mean gain a trade, while
   they give up 3.4-4.9 points of it. All at g+30 cuts the swing most (sd 30; worth +0.12 / +0.24 / +0.57 points). On A
   the splits don't cut the swing at all (sd 96 against 82: half of every coin stays in to g+300).
 The 1.2x bar's lead comes from the 27 B TEST coins that were 1.1-1.2x at g+30 (+2.2 points a trade). The same band
   lost on B's TRAIN (15 coins, -2.8) and A's TRAIN (-0.8), and is +0.0 on A's TEST.
-Checks. Fees at a 0.1 SOL stake move no difference by more than 0.15 %/day. All coins (TRAIN + TEST), log growth at
-  2% against today's: B g+15 +1.07, 1.2x +0.66, all at g+30 -1.97, split 2 -3.63; A g+15 +0.16, 1.2x -0.23, all at
-  g+30 +1.84, split 2 -1.35. Calibration: on pause_rule_study's own pool this simulation gives 1.23 / 0.73, 1.13 /
+Checks. Fees at a 0.1 SOL stake move no difference by more than 0.25 %/day (split 3, two extra sales). All coins
+  (TRAIN + TEST), log growth at 2% against today's: B g+15 +1.07, 1.2x +0.66, all at g+30 -1.97, split 2 -3.63; A
+  g+15 +0.16, 1.2x -0.23, all at g+30 +1.84, split 2 -1.35. Calibration: on pause_rule_study's own pool this simulation gives 1.23 / 0.73, 1.13 /
   0.49, 0.74 / 0.22 (pause_rule_study printed 1.21 / 0.71, 1.11 / 0.51, 0.76 / 0.24). Every 8-week number above is
   lower than pause_rule_study's, for three reasons: the TEST two thirds miss Oct 4's jackpots (B's TEST trade at 85%
   is ~+0.1% after costs, not +0.8%); the 0.43% fixed fees; and the 2 s fill on the held coins (pause_rule_study sells
