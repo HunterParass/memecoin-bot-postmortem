@@ -295,6 +295,28 @@ pump.fun rate-limits shared IPs, and VPN servers are shared. If the log says `BO
 refused N scans in a row`, the strategy can't see any coins. Switch VPN servers, or run without the VPN
 on a network that doesn't block crypto sites.
 
+### Watching it trade: `memebot dashboard`
+
+A web page that shows the bot as it trades, on the PC or a phone. It only reads the bot's journal: it has no
+buttons, can't trade, and starting or stopping it does nothing to the bot.
+
+```powershell
+memebot dashboard            # opens http://127.0.0.1:8787 in your browser (Ctrl+C stops the page, not the bot)
+memebot dashboard --lan      # also on your phone over home Wi-Fi: it prints the address to type in
+memebot dashboard --demo     # made-up data, to see the page without the bot running
+```
+
+What's on it: a status line (paper or live, when the bot last checked in, equity, today's result); one lane per
+open coin (its price as a multiple of the graduation price since our buy, a line where we bought, when it
+graduated, the 30 s check and the 300 s sale, with countdowns); closed trades with a small price line each; the
+numbers that decide (the result since the start, the graduation share against break-even, the real-money check,
+the trade size our trades support); equity; the result by day; and a feed of everything the bot did.
+
+The charts need the bot to save each held coin's price (from Oct 11): `git pull`, then `memebot restart`, once.
+On a phone, "Add to Home Screen" makes it open like an app. Away from home, use [Tailscale](https://tailscale.com)
+(free; it links your phone and PC privately) and `memebot dashboard --lan`; never open the port on your router.
+The design notes are in `docs/DASHBOARD_DESIGN.md`.
+
 ### How fast does it sell?
 From the moment the price really moves to a confirmed sell, for a graduated token:
 
@@ -362,6 +384,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot doctor [--net]` | One screen of health checks: settings (and stale ones), which keys are set (names only), public or private RPC, journal size, last BOOST trigger, scoring backlog, switch state, errors of the last day, and whether there's a newer version to pull |
 | `memebot restart` | Restart a bot that runs under `memebot supervise` (it stops cleanly within a minute and comes straight back), e.g. after `git pull`. Telegram: `/restart yes`, or `/update yes` to download the newest version first |
 | `memebot capacity` | How much money BOOST can put to work: a trade's best size and the bankroll for it at each edge; the money manager's target (`money_manager.enabled`, Ideas #292) |
+| `memebot dashboard [--lan] [--demo]` | A read-only web page that shows the bot trading: each open coin's price since the buy with where we bought, when it graduated and when it sells; closed trades; the numbers that decide; equity; the activity feed. Opens in your browser; `--lan` for a phone on the same Wi-Fi; `--demo` shows made-up data. It can't trade |
 | `memebot paper-topup [--to 0.8]` | Refill the paper bankroll when it is too small to buy (a running bot applies it within a minute); keeps the trades, the shadow book and the vault, unlike `new-journal` |
 | `memebot new-journal [--name before-fix]` | Start a fresh paper journal and keep the old one (stop the bot first); `memebot report --db <old file>` still reads the old one |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |

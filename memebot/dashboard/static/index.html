@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d0d">
+<title>memebot</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="bar" id="bar" aria-live="polite"><span class="name">memebot</span><span class="muted">connecting…</span></header>
+<main class="page" id="page">
+  <section class="lanes" aria-labelledby="h-open">
+    <h2 id="h-open">Open positions <span class="count" id="open-count"></span></h2>
+    <div id="lanes"></div>
+  </section>
+  <aside class="side">
+    <section aria-labelledby="h-decide">
+      <h2 id="h-decide">The numbers that decide</h2>
+      <dl class="numbers" id="numbers"></dl>
+      <div class="size" id="size"></div>
+    </section>
+    <section aria-labelledby="h-equity">
+      <h2 id="h-equity">Equity, last 30 days <span class="count">SOL, vault included, top-ups left out</span></h2>
+      <div class="chart" id="equity-chart" tabindex="0" aria-label="Equity over the last 30 days"></div>
+      <details><summary>Show as a table</summary><table id="equity-table"></table></details>
+    </section>
+    <section aria-labelledby="h-daily">
+      <h2 id="h-daily">Result by day, last 14 days <span class="count">SOL, UTC days</span></h2>
+      <div class="chart" id="daily-chart" tabindex="0" aria-label="Result by day"></div>
+      <details><summary>Show as a table</summary><table id="daily-table"></table></details>
+    </section>
+    <section aria-labelledby="h-feed">
+      <h2 id="h-feed">Activity</h2>
+      <ol class="feed" id="feed"></ol>
+    </section>
+  </aside>
+  <section class="closed" aria-labelledby="h-closed">
+    <h2 id="h-closed">Closed trades <span class="count" id="closed-count"></span></h2>
+    <div class="scroll"><table id="closed"></table></div>
+  </section>
+</main>
+<footer id="foot">Read-only: this page can't trade. Data from the bot's journal, every 2 s.</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

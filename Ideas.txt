@@ -3061,7 +3061,7 @@ and graduation price curves (`memebot migration-curve`).
         top-up waits for a sweep in flight
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; PAPER BENEFITS FROM THE STOP FIX TOO
 
-305. A spectator page: watch our bot trade live, from the PC or a phone   [IDEA OCT 11: NOT BUILT, YOUR CALL]
+305. A spectator page: watch our bot trade live, from the PC or a phone   [v1 BUILT OCT 11: `memebot dashboard`]
     Your idea. Today the only windows into the bot are `memebot status` / `report`, the daily email and Telegram
     (built, not set up). A BOOST trade has a natural story to watch: a coin climbs to 85%, the bot looks 15 s
     later, buys, the coin graduates, pump.fun's buyback agent buys every 12 s, our bot sells at g+30 (the hybrid)
@@ -3092,8 +3092,15 @@ and graduation price curves (`memebot migration-curve`).
     and off): the research says single trades are noise and stops/manual exits lost money (#291); the page should
     make the weekly numbers louder than the single trade. (2) Security once it's reachable from outside: read-only,
     no keys in it, Tailscale only. (3) None for trading: a separate read-only process.
-    IMPORTANCE 4 (for results) / 7 (for enjoying and trusting the bot) | RISK LOW | COST free | EFFORT ~1-2 days
-    MY CALL: WORTH BUILDING AS v1 WHEN YOU WANT IT; LOCAL + TAILSCALE, READ-ONLY, NUMBERS FIRST
+    BUILT Oct 11 (v1 and most of v2): `memebot dashboard` (README, "Watching it trade"). Design researched first
+    (docs/DASHBOARD_DESIGN.md: what makes pages look AI-made and what we do instead; trading-terminal density;
+    Tufte). A lane per open coin with where we bought, graduation, the 30 s check and the 300 s sale; closed trades
+    with sparklines; the numbers that decide; equity and daily results; the activity feed; dark and light; phone
+    layout; read-only journal, GET only, strict content-security policy, coin names never inserted as HTML. The bot
+    now saves each held coin's price once a second (price_ticks, kept 7 days) for the charts. `--demo` for made-up
+    data. Next if wanted: the coin's climb before the buy (the trigger tape), sounds on a buy or sale.
+    IMPORTANCE 4 (for results) / 7 (for enjoying and trusting the bot) | RISK LOW | COST free | EFFORT done
+    MY CALL: BUILT; LOCAL + TAILSCALE, READ-ONLY, NUMBERS FIRST
 
 ================================================================================
  MY TOP LIST (updated Oct 11, midday)

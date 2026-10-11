@@ -104,6 +104,7 @@ CRASH_PREV_MAX_AGE_S = 300.0  # an older last price doesn't make a drop a "crash
 QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is probably blocked
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 PAPER_TOPUP_KEY = "paper_topup_request"   # `memebot paper-topup` while the bot runs: {"to": SOL, "at": ts}
+TICKS_KEEP_S = 7 * 86_400   # held coins' price ticks for the dashboard (#305)
 EXIT_PASS_WAIT_S = 1.0   # a pass waits this long at most for its exits; a sale still settling goes on by itself
 PAPER_TOPUPS_KEY = "paper_topups"   # {"first_start": SOL, "added": SOL}: money added by hand, not made
 
@@ -223,6 +224,8 @@ class Engine:
         self._bg_tasks: set[asyncio.Task] = set()
         self._exit_tasks: set[asyncio.Task] = set()   # sales running past their pass: awaited at stop (audit Oct 11)
         self._sweep_lock = asyncio.Lock()             # one profit sweep at a time (concurrency audit, Oct 11)
+        self._ticks: list[tuple] = []                 # held coins' prices waiting to be written (dashboard, #305)
+        self._tick_at: dict[str, float] = {}          # mint -> last tick kept (one a second at most)
         self.review_hook: Callable[[], Awaitable[Any]] | None = None
         self.extra_runners: list[Callable[[], Awaitable[Any]]] = []
         self._last_review_day = ""
@@ -995,6 +998,7 @@ class Engine:
 
     # ----------------------------------------------------------------- exits
     async def manage_positions_once(self) -> None:
+        self._flush_ticks()
         positions = self.portfolio.open_positions()
         if not positions or self.offline_since is not None:
             # Offline: prices are stale and orders can't land. Stale data must not trigger the
@@ -1678,8 +1682,31 @@ class Engine:
             return True
         return rpc_host in self.net.blocked_hosts()
 
+    def _note_tick(self, mint: str, now: float, snap: MarketSnapshot | None, price_usd: float, src: str) -> None:
+        """Keep a held coin's price (once a second at most) for `memebot dashboard`'s charts. A measurement: the
+        rows are written at the start of the next pass, never on a sale's path."""
+        if now - self._tick_at.get(mint, -1e9) < 1.0:
+            return
+        self._tick_at[mint] = now
+        price_sol = snap.price_sol if snap is not None and snap.price_sol else (
+            price_usd / self.sol_price if self.sol_price else None)
+        self._ticks.append((mint, now, price_sol, price_usd, src or None))
+
+    def _flush_ticks(self) -> None:
+        if not self._ticks:
+            return
+        rows, self._ticks = self._ticks, []
+        try:
+            self.store.ticks_put(rows)
+        except Exception as exc:   # a measurement: never worth a pass
+            log.debug("price ticks not saved: %s", exc)
+        held = {p.mint for p in self.portfolio.open_positions()}
+        for m in [m for m in self._tick_at if m not in held]:
+            self._tick_at.pop(m, None)
+
     async def fast_exits_once(self) -> int:
         """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
+        self._flush_ticks()
         if self.pool_prices is None or not self.cfg.exits.fast_price or self._sell_path_down() \
                 or not self.sol_price:
             return 0
@@ -1814,6 +1841,7 @@ class Engine:
         self._price_src[pos.mint] = src
         pos.high_price_usd = max(pos.high_price_usd, price)
         pos.price_samples.append((now, price))
+        self._note_tick(pos.mint, now, snap, price, src)
         tape = self.tapes.get(pos.mint)
         creator_sold = False
         if tape is not None and pos.creator:
@@ -2506,6 +2534,11 @@ class Engine:
                 self.reputation.prune(now, self.cfg.reputation.prune_days)
         if self.outcomes is not None:
             self.outcomes.flush(now)
+        if int(now) % 86_400 < 60:   # once a day: the dashboard's price ticks are kept a week
+            try:
+                self.store.ticks_prune(now - TICKS_KEEP_S)
+            except Exception as exc:
+                log.debug("price ticks not pruned: %s", exc)
         self._pick_up_paper_topup()
         equity = self.portfolio.equity_sol(self.sol_price)
         risk_equity = self.portfolio.risk_equity_sol(self.sol_price)   # unsold paper gains don't set the peak

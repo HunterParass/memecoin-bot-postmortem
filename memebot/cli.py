@@ -1950,6 +1950,63 @@ def cmd_new_journal(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dashboard(args: argparse.Namespace) -> int:
+    """A read-only page that shows the bot trading (Ideas #305; docs/DASHBOARD_DESIGN.md). Its own process: it
+    reads the journal and never writes it, so it can run, stop and crash without touching trading."""
+    import socket
+    import webbrowser
+
+    from .dashboard import demo as demo_mod
+    from .dashboard.server import Dashboard, serve
+
+    cfg = load_config(args.config)
+    live_demo = None
+    if args.demo:
+        # the demo sells with the hybrid (#265, on in paper): show its 30 s check whatever this config says
+        cfg.exit_overrides.boost = {**(cfg.exit_overrides.boost or {}), "boost_hybrid_at_s": 30.0}
+        path = demo_mod.make()
+        live_demo = demo_mod.LiveDemo(path)
+        live_demo.start()
+    else:
+        path = Path(args.db or cfg.storage.db_path)
+        if not path.exists():
+            console.print(f"[red]No journal at {path}.[/] Start the bot first (`memebot run`), or try `memebot "
+                          f"dashboard --demo` to see the page with made-up data.")
+            return 1
+    host = args.host or ("0.0.0.0" if args.lan else "127.0.0.1")
+    dash = Dashboard(cfg, path, demo=args.demo)
+    try:
+        server = serve(dash, host, args.port)
+    except OSError as exc:
+        console.print(f"[red]Can't listen on {host}:{args.port}:[/] {exc}. Another dashboard running? Try --port 8788.")
+        return 1
+    url = f"http://127.0.0.1:{args.port}/"
+    console.print(f"[green]Dashboard:[/] {url}  (read-only; Ctrl+C stops it, the bot keeps running)"
+                  + ("  [yellow]DEMO DATA[/]" if args.demo else ""))
+    if host != "127.0.0.1":
+        try:
+            lan_ip = socket.gethostbyname(socket.gethostname())
+        except OSError:
+            lan_ip = "this-computer's-address"
+        console.print(f"From a phone on the same Wi-Fi: http://{lan_ip}:{args.port}/  Anyone on this network can "
+                      f"open it (it's read-only). Away from home use Tailscale; never forward the port on your router.")
+    if not args.no_browser:
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        dash.close()
+        if live_demo is not None:
+            live_demo.stop.set()
+    return 0
+
+
 def cmd_paper_topup(args: argparse.Namespace) -> int:
     """Refill the paper bankroll and keep the journal (Oct 9): below ~0.63 SOL a 0.8 SOL profile can't size a
     0.05 SOL buy (8% of equity), so paper stops buying while the shadow book goes on. `new-journal` would also
@@ -2452,6 +2509,16 @@ def main(argv: list[str] | None = None) -> int:
                                             "(a running bot applies it within a minute)")
     pt.add_argument("--to", type=float, help="paper cash afterwards in SOL (default: risk.starting_balance_sol)")
     pt.set_defaults(fn=cmd_paper_topup)
+    db_ = sub.add_parser("dashboard", help="a read-only web page that shows the bot trading (open coins, trades, "
+                                           "the numbers that decide)")
+    db_.add_argument("--port", type=int, default=8787)
+    db_.add_argument("--lan", action="store_true", help="also reachable from other devices on this network (a phone "
+                                                        "on the same Wi-Fi, or over Tailscale)")
+    db_.add_argument("--host", default=None, help="the address to listen on (default 127.0.0.1; --lan: 0.0.0.0)")
+    db_.add_argument("--db", default=None, help="journal path (default: storage.db_path)")
+    db_.add_argument("--demo", action="store_true", help="made-up data in a throwaway journal, to see the page")
+    db_.add_argument("--no-browser", action="store_true", help="don't open the page in the browser")
+    db_.set_defaults(fn=cmd_dashboard)
     dr = sub.add_parser("doctor", help="one screen of health checks: settings, keys, RPC, journal, BOOST, updates")
     dr.add_argument("--db", help="journal path (default: storage.db_path)")
     dr.add_argument("--net", action="store_true", help="also test every service the bot uses")

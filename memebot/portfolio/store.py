@@ -90,6 +90,10 @@ CREATE TABLE IF NOT EXISTS shadow_candles (mint TEXT PRIMARY KEY, ts REAL NOT NU
 CREATE TABLE IF NOT EXISTS late_buyers (mint TEXT NOT NULL, wallet TEXT NOT NULL, ts REAL NOT NULL,
                                         PRIMARY KEY (mint, wallet));
 CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
+-- Each held coin's price, about once a second, for `memebot dashboard`'s charts (Ideas #305; kept 7 days).
+CREATE TABLE IF NOT EXISTS price_ticks (mint TEXT NOT NULL, ts REAL NOT NULL, price_sol REAL, price_usd REAL,
+                                        src TEXT);
+CREATE INDEX IF NOT EXISTS idx_ticks_mint_ts ON price_ticks(mint, ts);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 """
@@ -383,6 +387,17 @@ class Store:
 
     def candles_all(self) -> dict[str, dict]:
         return {r["mint"]: json.loads(r["data"]) for r in self.conn.execute("SELECT mint, data FROM shadow_candles")}
+
+    def ticks_put(self, rows: list[tuple]) -> None:
+        """(mint, ts, price_sol, price_usd, src) rows: held coins' prices for the dashboard's charts."""
+        if rows:
+            self.conn.executemany("INSERT INTO price_ticks(mint, ts, price_sol, price_usd, src) VALUES (?,?,?,?,?)",
+                                  rows)
+            self.conn.commit()
+
+    def ticks_prune(self, before: float) -> None:
+        self.conn.execute("DELETE FROM price_ticks WHERE ts < ?", (before,))
+        self.conn.commit()
 
     def query(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         return self.conn.execute(sql, params).fetchall()

@@ -1395,21 +1395,25 @@ class ShadowBook:
                 per_rule[r].append(res[r])
         return n, per_rule
 
+    def scorecard_sets(self, now: float, days: float = 7.0) -> tuple[list[ShadowTrade], list[ShadowTrade]]:
+        """The scorecard's trades: (the ones the rule buys today, the small-buy climbs it skips or, with the skip
+        off, still follows at SKIP_REF_CUT), closed in the last `days`. `memebot dashboard` reads the same sets."""
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400]
+        cut = self.cfg.min_climb_avg_buy_sol
+        ref = cut if cut > 0 else SKIP_REF_CUT       # with the skip off the line keeps following the same coins
+        skipped = [t for t in rows if small_climb(t, ref)]
+        kept = [t for t in rows if not small_climb(t, ref)] if cut > 0 else rows
+        return kept, skipped
+
     def scorecard(self, now: float, days: float = 7.0) -> list[str]:
         """The few numbers that settle first, next to what the history says they should be (for a quick read of a
         paper run: `memebot report`, the daily email, Telegram /scorecard)."""
-        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400]
-        if not rows:
+        kept, skipped = self.scorecard_sets(now, days)
+        if not kept and not skipped:
             return [f"BOOST scorecard: no shadow trades closed in the last {days:.0f} days yet."]
         cut = self.cfg.min_climb_avg_buy_sol
-        ref = cut if cut > 0 else SKIP_REF_CUT       # with the skip off the line keeps following the same coins
-
-        def small(t: ShadowTrade) -> bool:
-            return small_climb(t, ref)
-
-        others = [t for t in rows if not small(t)]
-        kept = others if cut > 0 else rows
-        skipped = [t for t in rows if small(t)]
+        ref = cut if cut > 0 else SKIP_REF_CUT
+        others = [t for t in kept if not small_climb(t, ref)]   # the coins the skip line compares the climbs with
         out = [f"BOOST scorecard, last {days:.0f} days (shadow trades under today's rules; [what the history says]):"]
         grad = mid = 0.0
         if kept:

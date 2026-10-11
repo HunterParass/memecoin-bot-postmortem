@@ -44,6 +44,9 @@ memebot = "memebot.cli:main"
 [tool.setuptools.packages.find]
 include = ["memebot*"]
 
+[tool.setuptools.package-data]
+"memebot.dashboard" = ["static/*"]   # the dashboard's page, stylesheet and script (Ideas #305)
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
