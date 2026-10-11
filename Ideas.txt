@@ -2,24 +2,18 @@
  MEMEBOT IDEAS: riskier and more innovative additions for you to accept or trash
 ================================================================================
 
->>> NEXT TIME AT THE HOME PC (Oct 8): first read what the running bot measured (`memebot report`, or
->>> `memebot share` and send Claude the file). Then, in the ClaudeBot folder with the venv on:
+>>> NEXT TIME AT THE HOME PC (Oct 11): in the ClaudeBot folder with the venv on (Command Prompt):
 
       git pull
-      memebot set execution.router=build execution.priority_fee_sol=0.0001 strategies.boost.priority_fee_sol=0.0001
+      memebot export-shadow shadow_oct11.csv
       memebot restart
 
->>> (the set line is the Oct 5 one: harmless to run again.) What changes in paper: a coin turned away by full
->>> slots now waits for one (#253); everything else since Oct 5 is measurement (the report's new lines: exit
->>> timing incl. the hybrid, steady/choppy, audited costs, the slot rule, 10x rate) or real-money safety. Optional, to try in
->>> paper (the shadow book keeps every coin's 300 s result, so the report shows what each adds):
->>>   memebot set exit_overrides.boost.boost_sell_on_agent_buy=true    (sell on the buyback agent's buy, #263)
->>>   memebot set exit_overrides.boost.boost_hybrid_at_s=30            (sell at g+30 unless 1.1x+, #265)
->>> Try one at a time, and only if you want to; then `memebot restart`.
-
->>> Then, when you have a minute: `memebot telegram-setup --allow-update` (phone control), and
->>> `memebot doctor` should show HELIUS_API_KEY set (holder data, #172). After a week: `memebot share`
->>> and send Claude the file it writes.
+>>> Then send Claude shadow_oct11.csv (or commit it under research/ and push): it is the out-of-sample test of
+>>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read. The pull
+>>> also makes the dashboard's Settings tab show what a trade comes to in SOL (restart `memebot dashboard` too).
+>>> Optional, one change at a time: the hybrid exit (#265) went on Oct 10; after a week of it, the next one to try in
+>>> paper is the sale timed to the buyback agent's buy (#263, about +0.4 to +0.8 points a trade):
+>>>   memebot set exit_overrides.boost.boost_sell_on_agent_buy=true    then  memebot restart
 
 How to read the ratings:
   IMPORTANCE  1-10   how much I think it would improve results or safety
