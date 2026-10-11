@@ -42,8 +42,21 @@ log = logging.getLogger(__name__)
 
 UNKNOWN_OUTCOME = "unknown outcome"   # a sent transaction we couldn't settle: it may have landed
 UNSAFE_ROUTE = "unsafe route"         # a /build route refused before signing (route_build.check_route)
-EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (60-90 s): past this a tx can't land
+EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (~30 s at 200 ms slots, 60 s at 400 ms)
 CLOSE_ACCOUNT_FEE_SOL = 0.00001       # closing the emptied token account after the exit (5,000-5,440 lamports)
+BASE_FEE_SOL = 0.000005               # the signature fee every landed transaction pays, even one that fails
+BUILD_FRESH_S = 10.0                  # a /build route older than this when its checks finish is built again
+HEIGHT_CHECK_S = 2.0                  # how often a pending transaction's blockhash is checked for expiry
+COMPUTE_MARGIN = 1.3                  # compute limit = what the simulation used x this (+ COMPUTE_PAD)
+COMPUTE_PAD = 10_000
+
+
+def compute_limit(units_used: int | None, configured: int) -> int:
+    """The compute unit limit for a swap the simulation says uses `units_used`: that plus a margin, never above the
+    configured limit (and the configured limit when the simulation didn't say)."""
+    if not units_used or units_used <= 0:
+        return configured
+    return min(configured, int(units_used * COMPUTE_MARGIN) + COMPUTE_PAD)
 
 
 def fill_from_tx(tx: dict | None, owner: str, mint: str, new_accounts: Iterable[str] = ()) -> dict | None:
@@ -254,9 +267,11 @@ class LiveExecutor:
 
     async def _send_and_measure(self, req: OrderRequest, signed: bytes, sol_before: float, tok_before: int,
                                 decimals: int | None, last_valid_block_height: int | None = None,
-                                spend_lamports: int | None = None) -> Fill:
+                                spend_lamports: int | None = None, fee_sol: float | None = None) -> Fill:
         """Send a signed transaction through our RPC, settle it, and measure the fill from the transaction's own
-        record. Never raises after the send: an outcome we can't settle comes back as UNKNOWN_OUTCOME."""
+        record. Never raises after the send: an outcome we can't settle comes back as UNKNOWN_OUTCOME. A transaction
+        that landed and failed still paid its fees: the failed Fill carries them (from its record, else `fee_sol`,
+        what it was built to pay)."""
         side, me = req.side, self.wallet.pubkey
         b64 = base64.b64encode(signed).decode()
         sig = signature_of(signed)
@@ -270,7 +285,9 @@ class LiveExecutor:
             state, err = await self._confirm(sig, signed, last_valid_block_height)
         except Exception as exc:   # belt and braces: _confirm guards its own calls
             state, err = "unknown", f"confirmation check failed: {exc}"
-        if state in ("failed", "expired"):
+        if state == "failed":
+            return Fill(False, side, req.mint, signature=sig, error=err, fees_sol=await self._fee_paid(sig, fee_sol))
+        if state == "expired":
             return Fill(False, side, req.mint, signature=sig, error=err)
         if state != "confirmed":
             return Fill(False, side, req.mint, signature=sig, error=f"{UNKNOWN_OUTCOME}: {err}")
@@ -289,7 +306,8 @@ class LiveExecutor:
             await asyncio.sleep(self.meta_wait_s)
         if meas is not None:
             if meas["err"]:
-                return Fill(False, side, req.mint, signature=sig, error=f"tx error: {meas['err']}")
+                return Fill(False, side, req.mint, signature=sig, error=f"tx error: {meas['err']}",
+                            fees_sol=meas["fee"] / LAMPORTS_PER_SOL)
             dec = meas["decimals"] if meas["decimals"] is not None else (decimals or req.decimals)
             sol = abs(meas["d_lamports"]) / LAMPORTS_PER_SOL
             tokens = abs(meas["d_raw"]) / 10**dec
@@ -328,6 +346,23 @@ class LiveExecutor:
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, fees_sol=fees,
                     signature=sig)
 
+    async def _fee_paid(self, sig: str, fee_sol: float | None) -> float:
+        """What a landed, failed transaction paid (the base fee and its whole priority fee: price x requested units),
+        from its record; `fee_sol` (what it was built to pay) when the node doesn't return it. A slippage failure
+        on a BOOST sale is retried every 10 s, so leaving this out let the book drift above the wallet (audit Oct 10).
+        One look when `fee_sol` is known (it is the fee to within rounding), so the retry isn't held up."""
+        tries = 1 if fee_sol else 3
+        for k in range(tries):
+            try:
+                meta = ((await self.rpc.get_transaction(sig)) or {}).get("meta") or {}
+                if meta.get("fee") is not None:
+                    return int(meta["fee"]) / LAMPORTS_PER_SOL
+            except Exception as exc:
+                log.debug("getTransaction %s failed: %s", sig, exc)
+            if k < tries - 1:
+                await asyncio.sleep(self.meta_wait_s)
+        return fee_sol or 0.0
+
     # ---- Jupiter /build (fee-free, assembled here) -------------------------------
     async def _build_trade(self, req: OrderRequest, in_mint: str, out_mint: str, amount: int,
                            token_read: tuple[int, int] | None = None) -> Fill:
@@ -338,9 +373,8 @@ class LiveExecutor:
             sol = await self.rpc.get_balance_sol(me)
             return sol, (token_read if token_read is not None else await self.rpc.get_token_balance(me, req.mint))
 
-        async def route():
-            fee = await self._priority_fee(req)
-            return fee, await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
+        async def route() -> dict:
+            return await self.jupiter.build(in_mint, out_mint, amount, taker=me, slippage_bps=req.slippage_bps)
 
         # the wallet reads (the simulation's baseline) run alongside the route request instead of before it: each
         # second a BOOST sale lands later costs ~1.2 points of the stake (research/cost_audit_study.py, Ideas #268)
@@ -348,49 +382,101 @@ class LiveExecutor:
         if isinstance(read, BaseException):
             raise read
         sol_before, (tok_before, decimals) = read
-        try:
-            if isinstance(routed, BaseException):
-                raise routed
-            fee, build = routed
-            swap = assemble(build, me, self.exe.build_compute_units, fee, mints=(in_mint, out_mint))
-        except UnsafeRoute as exc:
-            # a broken or tampered response, not a market problem: nothing is signed or sent
-            log.error("refusing %s of %s: %s", side.value, req.mint, exc)
-            return Fill(False, side, req.mint, error=f"{UNSAFE_ROUTE}: {exc}"[:300])
-        except BuildError as exc:
-            return Fill(False, side, req.mint, error=f"jupiter build: {exc}")
-        except ApiError as exc:   # no route, a bad amount, Jupiter down: a failed order, not a crash
-            return Fill(False, side, req.mint, error=f"jupiter build: {exc} {exc.body or ''}"[:300])
-        if swap.price_impact_pct is not None and swap.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
-            return Fill(False, side, req.mint, error=f"price impact {swap.price_impact_pct:.1f}% too high")
-        # the floor the simulation checks against comes from the same response: hold it to our own slippage, so a
-        # broken or tampered route can't pass with a near-zero floor (live audit, Oct 6)
-        floor = int(swap.out_amount * (1 - req.slippage_bps / 10_000) * 0.995)
-        if swap.out_amount <= 0 or swap.min_out < floor:
-            return Fill(False, side, req.mint, error=f"jupiter build: minimum out {swap.min_out} under our slippage "
-                                                     f"floor {floor} (quote {swap.out_amount})")
-        signed = self.wallet.sign_message(swap.message)
-        problem = await self._check_built(base64.b64encode(signed).decode(), req, sol_before, tok_before,
-                                          amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0, swap.min_out, fee)
-        if problem:
-            log.warning("refusing %s of %s: %s", side, req.mint, problem)
-            return Fill(False, side, req.mint, error=problem)
+        for attempt in range(2):
+            if attempt:
+                # the first build went stale while it was simulated (a slow RPC: 10 s timeout x 3 tries): at 200 ms
+                # slots its blockhash lives ~30 s from the moment Jupiter read it, so it may be dead or nearly so
+                # when sent. Build again rather than broadcast what can't land (live audit, Oct 10)
+                try:
+                    routed = await route()
+                except Exception as exc:   # handled below, as for the first build
+                    routed = exc
+            built_at = self.clock.now()
+            try:
+                if isinstance(routed, BaseException):
+                    raise routed
+                build = routed
+                # the fee is priced on the accounts this swap write-locks (its pool), not a program id (audit Oct 10)
+                fee = await self._priority_fee(req, self._pool_accounts(build, in_mint, out_mint))
+                swap = assemble(build, me, self.exe.build_compute_units, fee, mints=(in_mint, out_mint))
+            except UnsafeRoute as exc:
+                # a broken or tampered response, not a market problem: nothing is signed or sent
+                log.error("refusing %s of %s: %s", side.value, req.mint, exc)
+                return Fill(False, side, req.mint, error=f"{UNSAFE_ROUTE}: {exc}"[:300])
+            except BuildError as exc:
+                return Fill(False, side, req.mint, error=f"jupiter build: {exc}")
+            except ApiError as exc:   # no route, a bad amount, Jupiter down: a failed order, not a crash
+                return Fill(False, side, req.mint, error=f"jupiter build: {exc} {exc.body or ''}"[:300])
+            if swap.price_impact_pct is not None and swap.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
+                return Fill(False, side, req.mint, error=f"price impact {swap.price_impact_pct:.1f}% too high")
+            # the floor the simulation checks against comes from the same response: hold it to our own slippage, so a
+            # broken or tampered route can't pass with a near-zero floor (live audit, Oct 6)
+            floor = int(swap.out_amount * (1 - req.slippage_bps / 10_000) * 0.995)
+            if swap.out_amount <= 0 or swap.min_out < floor:
+                return Fill(False, side, req.mint, error=f"jupiter build: minimum out {swap.min_out} under our "
+                                                         f"slippage floor {floor} (quote {swap.out_amount})")
+            signed = self.wallet.sign_message(swap.message)
+            problem, units = await self._check_built(base64.b64encode(signed).decode(), req, sol_before, tok_before,
+                                                     amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0,
+                                                     swap.min_out, fee)
+            if problem:
+                log.warning("refusing %s of %s: %s", side, req.mint, problem)
+                return Fill(False, side, req.mint, error=problem)
+            if self.clock.now() - built_at <= BUILD_FRESH_S:
+                break
+            log.warning("%s of %s: the route is %.0f s old after its checks; %s", side.value, req.mint,
+                        self.clock.now() - built_at, "building it again" if not attempt else "not sending it")
+        else:
+            return Fill(False, side, req.mint, error="route went stale before it could be sent (slow RPC)")
+        limit = compute_limit(units, self.exe.build_compute_units)
+        if limit < self.exe.build_compute_units:
+            # ask for what the swap uses plus a margin, not a flat 300k: the scheduler ranks by fee per requested
+            # unit and reserves the requested units, so the same fee buys ~2x the priority. Assembling is local and
+            # the fee in SOL stays the same; only the limit and the price per unit change (live audit, Oct 10)
+            try:
+                swap = assemble(build, me, limit, fee, mints=(in_mint, out_mint))
+                signed = self.wallet.sign_message(swap.message)
+            except (BuildError, UnsafeRoute) as exc:   # can't happen for a route that just assembled; keep the first
+                log.warning("re-assembling %s with %d units failed: %s", req.mint, limit, exc)
         return await self._send_and_measure(req, signed, sol_before, tok_before, decimals,
                                             last_valid_block_height=getattr(swap, "last_valid_block_height", None),
-                                            spend_lamports=amount if side == Side.BUY else None)
+                                            spend_lamports=amount if side == Side.BUY else None,
+                                            fee_sol=fee + BASE_FEE_SOL)
+
+    def _pool_accounts(self, build: dict, in_mint: str, out_mint: str) -> list[str]:
+        """The accounts a /build swap write-locks other than ours (the pool, its vaults, fee accounts): where the
+        priority fee competes. Empty when the response doesn't list them."""
+        me = self.wallet.pubkey
+        try:
+            ours = {me, *token_accounts(me, in_mint), *token_accounts(me, out_mint)}
+        except ValueError:   # not a real address (tests)
+            ours = {me}
+        swap_ix = build.get("swapInstruction") if isinstance(build, dict) else None
+        accounts = (swap_ix or {}).get("accounts") or []
+        return [a["pubkey"] for a in accounts if isinstance(a, dict) and a.get("isWritable") and not a.get("isSigner")
+                and a.get("pubkey") and a["pubkey"] not in ours][:128]
 
     async def _check_built(self, b64: str, req: OrderRequest, sol_before: float, tok_before: int,
-                           spend_sol: float, min_out: int, fee_sol: float) -> str | None:
+                           spend_sol: float, min_out: int, fee_sol: float) -> tuple[str | None, int | None]:
         """Simulate a /build swap: it must succeed, take no more SOL than the order allows, and deliver what
         the route promised (the tokens of a buy, the SOL of a sell). Always on for this route: the bot
-        assembled the transaction from instructions it didn't write."""
+        assembled the transaction from instructions it didn't write. Returns (why not to send it, or None;
+        the compute units the simulation used, when it said)."""
         me = self.wallet.pubkey
         atas = token_accounts(me, req.mint) if req.side == Side.BUY else []
         try:
             res = await self.rpc.simulate_transaction(b64, watch=[me, *atas])
         except Exception as exc:
-            return None if req.urgent else f"simulation unavailable: {exc}"
+            return (None if req.urgent else f"simulation unavailable: {exc}"), None
         value = (res or {}).get("value") or {}
+        try:
+            units = int(value.get("unitsConsumed") or 0) or None
+        except (TypeError, ValueError):
+            units = None
+        return self._judge_built(value, req, sol_before, tok_before, spend_sol, min_out, fee_sol), units
+
+    def _judge_built(self, value: dict, req: OrderRequest, sol_before: float, tok_before: int,
+                     spend_sol: float, min_out: int, fee_sol: float) -> str | None:
         if value.get("err"):
             return f"simulated transaction fails: {value['err']}"
         accounts = value.get("accounts") or []
@@ -414,8 +500,9 @@ class LiveExecutor:
                 return f"simulated sell pays {change:+.5f} SOL, the route promised at least {min_out / LAMPORTS_PER_SOL:.5f}"
         return None
 
-    async def _priority_fee(self, req: OrderRequest) -> float:
-        """The configured fee (or the order's own, lower one), or what the network is paying now."""
+    async def _priority_fee(self, req: OrderRequest, accounts: list[str] | None = None) -> float:
+        """The configured fee (or the order's own, lower one), or what the network is paying now for a
+        transaction that write-locks `accounts` (the trade's pool; pump.fun's program when not known)."""
         fee = self.exe.priority_fee_sol if req.priority_fee_sol is None else req.priority_fee_sol
         if self.exe.dynamic_priority_fee:
             if self._fees is None:
@@ -426,7 +513,7 @@ class LiveExecutor:
                     self.exe.priority_fee_compute_units
                 self._fees = PriorityFeeEstimator(self.rpc, self.exe.priority_fee_percentile, units,
                                                   self.exe.priority_fee_min_sol, self.exe.priority_fee_max_sol)
-            live = await self._fees.estimate()
+            live = await self._fees.estimate(accounts or None)
             if live is not None:
                 # a buy that asked for a lower fee (not a race) keeps it; everything else pays the going rate
                 fee = min(fee, live) if req.priority_fee_sol is not None and req.side == Side.BUY else live
@@ -463,6 +550,7 @@ class LiveExecutor:
         start = self.clock.now()
         give_up = start + max(self.exe.confirm_timeout_s, self.expiry_wait_s)
         resend_at = start + 2.0
+        height_at = start + HEIGHT_CHECK_S
         b64 = base64.b64encode(signed).decode()
         expired = False
 
@@ -480,7 +568,10 @@ class LiveExecutor:
                 log.debug("signature status %s failed: %s", sig, exc)
             if st and (v := verdict(st)):
                 return v
-            if last_valid_block_height is not None and self.clock.now() - start >= self.exe.confirm_timeout_s:
+            if last_valid_block_height is not None and self.clock.now() >= height_at:
+                # checked all along, not only after confirm_timeout_s: at 200 ms slots a blockhash lives ~30 s, so a
+                # dropped sale is known dead (and retried) ~15 s sooner (live audit, Oct 10)
+                height_at = self.clock.now() + HEIGHT_CHECK_S
                 try:
                     expired = await self.rpc.get_block_height() > last_valid_block_height
                 except Exception as exc:

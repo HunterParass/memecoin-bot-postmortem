@@ -498,6 +498,20 @@ schedule), Zora, Clanker, four.meme, flap. Inside pump.fun only USDC pairs (BOOS
 by 300 s, #237) and custom pairs (eligibility unknown) are left. BOOST: no change announced; funded from each coin's
 migration reserve.
 
+## 27. The smallest real-money bankroll (Oct 11, research/bankroll_floor_study.py, Ideas #298)
+
+A live round trip pays ~0.000215 SOL whatever its size (two 0.0001 SOL priority fees, base fees, the token account's
+close; its rent comes back). In #293's two-month simulation with real money's rule (a trade under 0.05 SOL is
+skipped), the smallest setup that grows in the median is ~10 SOL at 1% a trade at 85% graduating (1.10x, worst 10%
+0.63x), ~5 SOL at 2% at 88% (3.9x / 1.6x), and none at 82%. 0.8 SOL at today's 5% never trades live (0.04 SOL).
+
+## 28. The live path at 200 ms slots (Oct 11, tests/test_live_audit_oct10.py, Ideas #299)
+
+A blockhash now lives ~30 s. Fixed: expiry checked every 2 s (a dropped sale known dead ~15 s sooner), a build that
+went stale during a slow simulation rebuilt instead of sent, fees booked on a sale that lands and fails, the dynamic
+priority fee priced on the coin's pool accounts (it asked about a program id nobody write-locks), the compute limit
+set from the simulation (x1.3 + 10k instead of 300k), each coin's exit run as its own task. Paper is unaffected.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip

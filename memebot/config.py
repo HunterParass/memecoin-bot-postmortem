@@ -583,12 +583,15 @@ class ExecutionConfig(BaseModel):
     # first with `memebot swap-check`.
     # Oct 5: "build" is the default (#218: ~1 point a trade cheaper); `memebot live-check --swap` dry-runs it
     router: Literal["jupiter", "auto", "build"] = "build"
-    build_compute_units: int = 300_000   # compute unit limit for "build" swaps (priority fee is spread over it)
+    # the most compute units a "build" swap may ask for: each one asks for what its simulation used x1.3 (+10k), up to
+    # this; the priority fee in SOL is the same either way, spread over fewer units (live audit, Oct 10)
+    build_compute_units: int = 300_000
     # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
     # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
     simulate_before_send: bool = True
-    # Live only: price the priority fee from what recent pump.fun transactions paid (Ideas #132) instead of
-    # the fixed priority_fee_sol: this percentile, for a trade of this many compute units, clamped. Buys
+    # Live only: price the priority fee from what recent transactions on the trade's own pool paid (Ideas #132;
+    # pump.fun's program when the pool isn't known) instead of the fixed priority_fee_sol: this percentile, for a
+    # trade of this many compute units, clamped. Buys
     # that set a lower fee (BOOST) keep the lower one; urgent sells still pay 3x.
     dynamic_priority_fee: bool = False
     priority_fee_percentile: float = 75.0

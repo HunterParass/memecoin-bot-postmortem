@@ -2969,8 +2969,45 @@ and graduation price curves (`memebot migration-curve`).
     graduations, but pump.fun cuts features quickly (Tokenized Agents, Cashback, callout rewards in weeks).
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: STAY ON SOL-PAIRED BOOST; CHECK CUSTOM PAIRS LATER
 
+298. How much to start real money with, and at what size   [RESEARCHED OCT 11, BEFORE REAL MONEY]
+    research/bankroll_floor_study.py. A live round trip pays ~0.000215 SOL whatever its size (two 0.0001 SOL
+    priority fees, the base fees, closing the token account; the account's ~0.0015 SOL rent comes back), so fees
+    are 0.4% of a 0.05 SOL trade and 2% of a 0.01 SOL one. Then #293's two-month simulation, with real money's rule
+    that a trade under risk.min_position_sol (0.05) is skipped, not raised. Median bankroll after 8 weeks x start:
+      graduating   what grows (median / worst 10%)                         what doesn't
+      88%          5 SOL at 2% 3.9 / 1.6; 3 SOL at 1% with min 0.02 2.7 / 1.5   5% grows less, riskier (10 SOL 1.5 / 0.5)
+      85%          10 SOL at 1% 1.10 / 0.63 (41% of runs below start)        everything under ~10 SOL
+      82%          nothing                                                   every bankroll and size
+    Today's 0.8 SOL at 5% never trades with real money (5% = 0.04 SOL, under the 0.05 minimum); paper raises it to
+    0.05 and stops for good under 0.625 SOL. A bankroll started at exactly minimum / size (5 SOL at 1%) freezes
+    after its first losses: it needs ~2x that to trade through the 30-50% drawdowns these coins produce.
+    So the graduation share decides more than the bankroll: at the home PC's 85%, ~10 SOL at 1% a trade is the
+    smallest setup that grows, and only just. Not a reason to go live; the numbers to use if the gate ever says yes.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: 0.8 SOL CAN'T TRADE LIVE AS SET; DECIDE AT THE GATE
+
+299. Live-path fixes for 200 ms slots   [FIXED OCT 11, REAL MONEY ONLY]
+    Solana moved to 200 ms slots (Oct 9): a transaction's blockhash now lives ~30 s, not ~60 s. An audit of the live
+    path (tests/test_live_audit_oct10.py, 7 tests) found six things that would cost time or SOL with real money;
+    paper never runs this code. Fixed:
+      - a dropped sale was only declared dead 45 s after sending; its blockhash is now checked every 2 s, so the
+        retry starts ~30 s in, not ~45 s (each second late costs ~1.2 points of the stake, #268)
+      - a sale whose checks took 10+ s (a slow RPC) could be sent with a dead blockhash: it is now built again
+      - a sale that landed and failed (slippage) paid its fees but booked none: the book drifted above the wallet
+      - the live priority fee (execution.dynamic_priority_fee, off) asked about pump.fun's program, which no trade
+        locks, so it always paid the floor: it now asks about the coin's own pool accounts
+      - every swap asked for 300,000 compute units; it now asks for what its simulation used x1.3: the same fee
+        buys ~2x the priority, and smaller 200 ms blocks fit it more easily
+      - one slow sale froze every other coin's exit check until it settled (coin B's g+30 hybrid decision could
+        miss its window): each coin's exit now runs on its own
+    Not done: cap the live priority fee relative to the trade's size (priority_fee_max_sol 0.003 is 6% of a 0.05
+    SOL trade); with dynamic fees off the fixed 0.0001 applies.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; RE-RUN `memebot live-check --swap` BEFORE LIVE
+
 ================================================================================
- MY TOP LIST (updated Oct 10, night)
+ MY TOP LIST (updated Oct 11, early)
+   Oct 11 (#298, #299): the smallest real-money setup that grows depends on the graduation share: ~5 SOL at 2% at
+   88%, ~10 SOL at 1% at 85% (only just), nothing at 82%; 0.8 SOL at 5% wouldn't trade at all live (0.04 SOL is
+   under the 0.05 minimum). Six live-path problems from Solana's faster blocks fixed (paper unaffected).
    Oct 10, night (#291-#294): no stop-loss (a -50% stop loses on every set: big losses fall through it in seconds);
    the money manager (grow to ~20 SOL, then bank) and the weekly pause are built; the biggest finding is size: at
    +0.8% a trade, 5% of the bankroll a trade shrinks it, 1-2% grows it, which needs ~3-5 SOL (the 0.05 SOL minimum).

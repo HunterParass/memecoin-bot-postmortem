@@ -1712,8 +1712,22 @@ class Engine:
                                   sources=["onchain"])
             self._fast_price_at[p.mint] = now
             jobs.append(self._manage_locked(p, snap, now))
-        await asyncio.gather(*jobs)
+        await self._run_exit_jobs(jobs)
         return len(jobs)
+
+    async def _run_exit_jobs(self, jobs: list) -> None:
+        """Run each position's exit as its own task and wait for them at most one fast-price interval. A sale still
+        settling then carries on by itself (live: 2-4 s when it lands, ~30 s when it's dropped) while the next pass
+        prices and judges the other coins: awaiting them all froze every other coin's g+30 hybrid decision behind
+        one slow transaction (live audit, Oct 10). The per-position lock keeps a coin whose sale is in flight from
+        getting a second decision."""
+        if not jobs:
+            return
+        tasks = [asyncio.ensure_future(j) for j in jobs]
+        for t in tasks:
+            self._bg_tasks.add(t)
+            t.add_done_callback(self._bg_tasks.discard)
+        await asyncio.wait(tasks, timeout=max(0.01, self.cfg.exits.fast_price_interval_s))
 
     def _note_pool_boost(self, mint: str, virtual_sol: float) -> None:
         """The BOOST is virtual SOL in each graduated coin's PumpSwap pool (Ideas #209): record it once per held
