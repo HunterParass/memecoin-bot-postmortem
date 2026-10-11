@@ -33,7 +33,46 @@ PRE-REGISTERED (Oct 11, before any 24 h result for these policies was computed)
                doesn't lose on S24. Otherwise B stays.
   Second question (features at the sale, research/runner_features_study.py): fixed in that script's docstring.
 
+ADDED AFTER THE O24 RUN, BEFORE ANY S24 DATA EXISTED (Oct 11, 23:30 UTC): O24 showed the runners were cheap at the
+  sale (0.8-1.2x the graduation price) and peaked ~1 h later, so every price cut above misses them. One more policy:
+    U20    sell 80% at t_s, hold 20% on EVERY coin with T20's 50% trailing stop on 1-minute closes, at the latest 24 h
+  (#189 tried this to 1-4 h on September data: noise.) Found on O24, so O24 can't test it: it is a lead only if on S24
+  it gains with the 90% interval's low end above 0. Its O24 row is shown, marked exploratory.
+
 RESULTS: below, after the runs.
+
+RESULTS (O24, Oct 11): every policy loses, in both halves, with the whole 90% interval below 0. B stays.
+  Set: 157 trades, all of the rule's 157 Oct 4-5 buys (data/cliff, V4); the Oct 5-6 / 6-7 buys (115) have no
+  market_map file. DATA PROBLEM: market_map was fetched on Oct 5 (15:13 / 22:14 UTC), so only 2 of the 157 files
+  reach 24 h after graduation (1.2-22.3 h, median 14.0 h; 17 of all 1,049). The minutes after each file's fetch were
+  fetched on Oct 11 with the same request (data/runner_o24/, --download-o24); on the 21,462 minutes both have the
+  two agree exactly. Units: the 1-minute closes equal the 1-second close at the minute's end on all 3,193 minutes
+  inside the 1-second windows (ratio 1.0000). B: +24.0% a graduate (median +8.8%); 99 sold at g+32, 58 at g+300.
+  Change vs B in points a graduate [bootstrap 90%] (half 1 / half 2; a buy at 85% graduating = 0.85x):
+    H(1 h)   -50.9 [-84.0, -12.5] (-58.1 / -43.7)    S20(1 h)  -10.2 [-16.6, -2.5] (-11.6 / -8.7)
+    H(6 h)   -59.4 [-98.5, -10.2] (-93.8 / -24.5)    S20(6 h)  -11.9 [-19.6, -1.9] (-18.8 / -4.9)
+    H(24 h) -104.2 [-120.8, -84.3] (-116.6 / -91.6)  S20(24 h) -20.8 [-24.1, -17.1] (-23.3 / -18.3)
+    C20(1.5) -7.0 [-9.7, -4.5] (20 held)   C20(2) -5.2 [-7.8, -2.9] (13)   C20(3) -3.0 [-5.4, -1.1] (5)
+    T20      -2.1 [-3.7, -0.7] (13 held); growth (mean log(1 + f r)) is lower than B for every policy at f = 2% and 5%
+  Medians: -95 to -104 points for H, -19 to -21 for S20 (the median coin is 0.07x its sale price at 1 h, 0.06x at
+  6 h and 24 h). Slices ending 3x+ / 10x+ their sale price: 7 / 1 at 1 h, 6 / 2 at 6 h, 1 / 1 at 24 h; none under the
+  C20 cuts or T20. Not a cost effect: with no extra sale cost every interval is still below 0.
+  Runner rate: 21 of 157 (13.4%) had a 1-minute close 3x+ p_s within 24 h and 5 (3.2%) 10x+, peaking 0-7 h after
+  graduation (median ~1 h); 1 (0.6%) was still 3x+ (and 10x+) at 24 h: BACKERS, sold by B at g+32 at 0.80x the
+  graduation price, 15.9x p_s at 24 h. The runners mostly looked like nothing at the sale: 12 of 21 were sold at
+  g+32 (under 1.1x at g+30), and none of the five 10x runners was at 1.5x+ the graduation price at its sale
+  (0.80-1.23x), so the C20 / T20 cuts never hold them. The coins already 2x+ at the sale had made their move: all 13
+  were at 0.01-0.32x p_s at 24 h.
+  U20 (added after this run, exploratory here): -13.1 [-15.6, -10.3] (-13.2 / -13.0), 2 slices ended 3x+. Even on the
+  set it was found on it loses: the runners crash with the rest at the cliff (~6 min) before they run, so a 50% trail
+  sells them in the crash. Catching them means holding through a -90% fall on every coin, which is H: -51 to -104.
+
+  python research/runner_study.py --download-o24 --rate 0.2   # the O24 top-up into data/runner_o24/ (resumable)
+  python research/runner_study.py --set O24
+  python research/runner_study.py --set S24                    # data/runner/*.json, once downloaded
+  Notes: B is stop_loss_study.exit_of as is (the g+30 decision filled at g+32, the g+300 sale at g+300). "At h" is
+  the close of the last 1-minute candle that ended by g+h (carried forward). The extra sale costs 2.25 points of the
+  held part's stake. Halves: by graduation time, the median coin in half 1 (79 / 78).
 """
 
 from __future__ import annotations
@@ -124,7 +163,8 @@ def hname(h: float) -> str:
 POLICIES = ([(f"H({hname(h)})", hold_to(h, 1.0)) for h in HOURS]
             + [(f"S20({hname(h)})", hold_to(h, SLICE)) for h in HOURS]
             + [(f"C20({k:g})", cut(k, hold_to(DAY, SLICE))) for k in CUTS]
-            + [("T20", cut(TRAIL_CUT, trail))])
+            + [("T20", cut(TRAIL_CUT, trail))]
+            + [("U20*", trail)])   # added after O24 (exploratory there), tested on S24
 
 
 # ---------------------------------------------------------------- the table (any set)
@@ -196,7 +236,10 @@ def table(name: str, trades: list[dict], verdict_on: str = "O24") -> None:
         h = {k: [x for x, r in zip(d, rows) if r["half"] == k] for k in (1, 2)}
         hm = {k: st.mean(v) if v else float("nan") for k, v in h.items()}
         mean = st.mean(d)
-        if verdict_on == "O24":
+        if pname.endswith("*"):   # added after O24: exploratory there, its test is S24's interval
+            verdict = ("exploratory (found here)" if verdict_on == "O24"
+                       else "LEAD" if lo > 0 else "not a lead (B stays)")
+        elif verdict_on == "O24":
             lead = hm[1] > 0 and hm[2] > 0 and lo > 0
             verdict = "lead if S24 doesn't lose" if lead else "not a lead (B stays)"
         else:
