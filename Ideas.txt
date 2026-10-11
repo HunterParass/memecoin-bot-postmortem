@@ -3048,12 +3048,26 @@ and graduation price curves (`memebot migration-curve`).
     so a dropped sale is known dead ~20 s sooner. Try only after the first real fills land reliably.
     IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: WATCH THE MAYHEM SHARE (FEWER TRADES A DAY)
 
+304. Exits running past their pass, and restarts mid-sale   [FIXED OCT 11]
+    tests/test_concurrency_audit_oct11.py (9 confirmed, 5 verified). Since this morning each coin's exit runs on
+    its own (#299); an audit of every sell path found no coin can be sold twice, but:
+      - a sale still settling when the bot stopped was lost (paper: its cash; live: written off at 0 SOL after the
+        restart). The bot now lets sales in flight finish (up to ~75 s) before saving and stopping
+      - live: the minute's wallet read could book a settling sale twice (cash and the kill switch's peak too high);
+        cash now comes from the wallet after each sale, and the read waits while a trade is in flight
+      - two closes a moment apart could bank the same profit twice (one sweep at a time now)
+      - the slower positions loop still waited for every sale (now like the fast one)
+      - the hybrid's verdict is saved before its sale goes out; a restart keeps when failed sales began; a paper
+        top-up waits for a sweep in flight
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; PAPER BENEFITS FROM THE STOP FIX TOO
+
 ================================================================================
  MY TOP LIST (updated Oct 11, midday)
    Oct 11, midday (#300-#303): an audit of the report found the real-money gate counted coins the rule skips and
    could reach "14 days" early, and the daily email misread top-ups and the vault: fixed (git pull + restart). The
    report now shows the trade size our own trades support. Exits judged by growth: keep the hybrid. Outside: BOOST
-   unchanged, but more Mayhem coins (no buyback) means fewer coins to buy.
+   unchanged, but more Mayhem coins (no buyback) means fewer coins to buy. A second audit fixed sales lost at a
+   stop or restart and a live double count of sale proceeds (#304).
    Oct 11 (#298, #299): the smallest real-money setup that grows depends on the graduation share: ~5 SOL at 2% at
    88%, ~10 SOL at 1% at 85% (only just), nothing at 82%; 0.8 SOL at 5% wouldn't trade at all live (0.04 SOL is
    under the 0.05 minimum). Six live-path problems from Solana's faster blocks fixed (paper unaffected).

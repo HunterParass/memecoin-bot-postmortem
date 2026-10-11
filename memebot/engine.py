@@ -104,6 +104,7 @@ CRASH_PREV_MAX_AGE_S = 300.0  # an older last price doesn't make a drop a "crash
 QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is probably blocked
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 PAPER_TOPUP_KEY = "paper_topup_request"   # `memebot paper-topup` while the bot runs: {"to": SOL, "at": ts}
+EXIT_PASS_WAIT_S = 1.0   # a pass waits this long at most for its exits; a sale still settling goes on by itself
 PAPER_TOPUPS_KEY = "paper_topups"   # {"first_start": SOL, "added": SOL}: money added by hand, not made
 
 
@@ -220,6 +221,8 @@ class Engine:
         self.vault = ProfitVault(cfg.profit_sweep, store)
         self.start_equity: float | None = None
         self._bg_tasks: set[asyncio.Task] = set()
+        self._exit_tasks: set[asyncio.Task] = set()   # sales running past their pass: awaited at stop (audit Oct 11)
+        self._sweep_lock = asyncio.Lock()             # one profit sweep at a time (concurrency audit, Oct 11)
         self.review_hook: Callable[[], Awaitable[Any]] | None = None
         self.extra_runners: list[Callable[[], Awaitable[Any]]] = []
         self._last_review_day = ""
@@ -332,6 +335,7 @@ class Engine:
                     migrated_at=d.get("migrated_at"), boost_sold=d.get("boost_sold", False),
                     boost_mode=d.get("boost_mode"), asleep_s=d.get("asleep_s", 0.0),
                     code_version=d.get("code_version", ""), hybrid_held=d.get("hybrid_held", False),
+                    first_failed_sell_at=d.get("first_failed_sell_at"),
                     hybrid_sell=d.get("hybrid_sell", False), pool_open_x=d.get("pool_open_x"),
                     pool_open_s=d.get("pool_open_s"),
                 )
@@ -1012,7 +1016,7 @@ class Engine:
             return
         snaps = await self.market.snapshots([p.mint for p in positions], enrich=False)
         # All positions in parallel: one slow sell must not delay another position's exit.
-        await asyncio.gather(*(self._manage_locked(p, snaps.get(p.mint), now) for p in positions))
+        await self._run_exit_jobs([self._manage_locked(p, snaps.get(p.mint), now) for p in positions])
 
     async def _manage_locked(self, pos: Position, snap: MarketSnapshot | None, now: float) -> None:
         lock = self._pos_locks.setdefault(pos.mint, asyncio.Lock())
@@ -1726,7 +1730,7 @@ class Engine:
         await self._run_exit_jobs(jobs)
         return len(jobs)
 
-    async def _run_exit_jobs(self, jobs: list) -> None:
+    async def _run_exit_jobs(self, jobs: list, wait_s: float | None = None) -> None:
         """Run each position's exit as its own task and wait for them at most one fast-price interval. A sale still
         settling then carries on by itself (live: 2-4 s when it lands, ~30 s when it's dropped) while the next pass
         prices and judges the other coins: awaiting them all froze every other coin's g+30 hybrid decision behind
@@ -1736,9 +1740,11 @@ class Engine:
             return
         tasks = [asyncio.ensure_future(j) for j in jobs]
         for t in tasks:
-            self._bg_tasks.add(t)
-            t.add_done_callback(self._bg_tasks.discard)
-        await asyncio.wait(tasks, timeout=max(0.01, self.cfg.exits.fast_price_interval_s))
+            for held in (self._bg_tasks, self._exit_tasks):   # _exit_tasks: the ones run() lets finish at stop
+                held.add(t)
+                t.add_done_callback(held.discard)
+        wait_s = self.cfg.exits.fast_price_interval_s if wait_s is None else wait_s
+        await asyncio.wait(tasks, timeout=max(0.01, min(wait_s, EXIT_PASS_WAIT_S)))
 
     def _note_pool_boost(self, mint: str, virtual_sol: float) -> None:
         """The BOOST is virtual SOL in each graduated coin's PumpSwap pool (Ideas #209): record it once per held
@@ -1822,6 +1828,9 @@ class Engine:
                 break
             if decision.boost and now < self._boost_retry_at.get(pos.mint, 0.0):
                 break  # a BOOST sell just failed: try again 10 s after the last attempt
+            # saved before the sale goes out: a crash or restart mid-sale kept no hybrid verdict, and the coin was
+            # judged again later at another price (concurrency audit, Oct 11)
+            self.store.upsert_position(pos)
             sold = await self._sell(pos, decision.sell_fraction, decision.reason, decision.urgent, now, price,
                                     snap, decision.tp_level)
             if decision.boost:
@@ -1919,6 +1928,7 @@ class Engine:
         if tp_level is not None and tp_level not in pos.tp_levels_hit:
             pos.tp_levels_hit.append(tp_level)
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
+        await self._cash_from_wallet()
         self.store.upsert_position(pos)
         if pos.strategy == "boost" and self.shadow is not None:
             # the feed the sale was priced on: a degraded RPC shows up in the data as indexer or stale prices
@@ -1998,7 +2008,23 @@ class Engine:
 
         self._spawn(run())
 
+    async def _cash_from_wallet(self) -> None:
+        """Live: after a sale is booked, cash is the wallet's balance, not the old cash plus the proceeds: the
+        minute's wallet read may already hold them (a sale settling, or one of unknown outcome that landed), and
+        adding them again inflated cash and the peak the kill switch measures from (concurrency audit, Oct 11)."""
+        if self.executor.simulated or self.wallet_balance is None:
+            return
+        try:
+            self.portfolio.cash_sol = await self.wallet_balance()
+        except Exception as exc:
+            log.debug("wallet balance after a sale failed: %s", exc)
+
     async def _maybe_sweep(self, now: float) -> None:
+        # one at a time: two closes a moment apart both computed the same amount and banked it twice (audit Oct 11)
+        async with self._sweep_lock:
+            await self._sweep(now)
+
+    async def _sweep(self, now: float) -> None:
         if not self.cfg.profit_sweep.enabled:
             return
         start = self.start_equity if self.start_equity is not None else self.cfg.risk.starting_balance_sol
@@ -2115,6 +2141,7 @@ class Engine:
             self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
                                                    sol_usd=self.sol_price))
             self.portfolio.apply_sell(pos, fill, now, note)
+            await self._cash_from_wallet()
         else:
             note = f"{reason}: realised amount unknown ({'none of its sales is on-chain' if sigs else 'no sale to look up'})"
             self.portfolio.write_off(pos, now, note)
@@ -2435,11 +2462,15 @@ class Engine:
             log.warning("automatic pauses cleared by hand; drawdown and today's loss are measured from here")
             self.risk.resume(equity)
 
+    def _trading_in_flight(self) -> bool:
+        """A sale, a buy or a profit sweep is running right now."""
+        return bool(self._buying) or self._sweep_lock.locked() or any(lk.locked() for lk in self._pos_locks.values())
+
     def _pick_up_paper_topup(self) -> None:
         """`memebot paper-topup` run while the bot is running (Oct 9): applied here once no position is open, or
         the bot's own state (saved every minute) would write the old cash straight back."""
         req = self.store.kv_get(PAPER_TOPUP_KEY)
-        if not req or not self.executor.simulated or self.portfolio.open_positions():
+        if not req or not self.executor.simulated or self.portfolio.open_positions() or self._trading_in_flight():
             return
         self.store.kv_set(PAPER_TOPUP_KEY, None)
         old, to = self.portfolio.cash_sol, float(req["to"])
@@ -2460,7 +2491,8 @@ class Engine:
         self.snipers.prune(now)
         for mint in [m for m, b in self.copy_buys.items() if max(b.values(), default=0) < now - 86_400]:
             self.copy_buys.pop(mint, None)
-        if self.wallet_balance is not None:
+        # not while a trade is settling: its proceeds or stake would be booked on top of a balance that has them
+        if self.wallet_balance is not None and not self._trading_in_flight():
             try:
                 self.portfolio.cash_sol = await self.wallet_balance()
             except Exception as exc:
@@ -2631,6 +2663,13 @@ class Engine:
             for t in tasks:
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+            # a sale still settling finishes and is booked before the state is saved: cancelled or left running,
+            # a paper sale's cash was lost on restart and a live one was written off at 0 SOL (concurrency audit,
+            # Oct 11). Bounded by a live sale's longest settle.
+            exits = [t for t in self._exit_tasks if not t.done()]
+            if exits:
+                log.info("waiting for %d sale(s) in flight before stopping", len(exits))
+                await asyncio.wait(exits, timeout=self.cfg.execution.confirm_timeout_s + 30)
             self.persist_state()
             await self.notifier.send("status", "memebot stopped. " + self.summary_line())
 
