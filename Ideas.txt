@@ -3123,8 +3123,33 @@ and graduation price curves (`memebot migration-curve`).
     exit at 10 or 30 min would have changed), so this can be re-checked on the home PC's data.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE 2 h TIME STOP; WATCH THE INSIGHTS TAB
 
+307. Tell the never-graduates apart at the buy, on our own shadow book   [TESTED OCT 11 ON S AND W: NO; F PENDING]
+    The follow-up #306 pointed to. A never-graduate costs -72 to -82% after costs, so on our own data a perfect filter
+    would add +7.8 (home PC, Sept 25 - Oct 2) to +11.8 (live watches) points a trade: the biggest lever there is, if
+    anything shows it. research/nevergrad_entry_study.py, pre-registered (committed before the run): the eight leads
+    earlier studies left "recording" for our own data (#172 big top holder, on the tape and on chain; #179 selling
+    share; #285 night; #198 one-wallet climbs; #208 one-buy launches; #203 small-buy climbs; #185 crowded climbs), on
+    the home PC's Oct 2 export (169 buys, 16 never graduated) and the watches (55, 9).
+      - none passes: never-graduate shares of 9-12% flagged vs 7-9% unflagged on S, p 0.17-0.60. Crowded and
+        one-wallet climbs went the wrong way on the watches
+      - small-buy climbs: 0 of 14 never graduated on the watches (+49 a trade), so turning that skip off (Oct 8) was
+        right again
+      - night: worse on both sets (12% vs 7%, 21% vs 14%), significant on neither; the #285 shadow variant decides it
+      - 26 other recorded numbers: the best p is 0.14, what chance gives across 26
+      - the variant table: "buy at 90%" had fewer never-graduates (6% vs 9%) and +24 a trade vs +15, but the same total
+        (fewer buys). October's replay pointed the other way (#247)
+    So at the buy, the coins that won't graduate look like the ones that will, as the Jul-Sep studies found. The
+    home PC's journal since Oct 2 has 2-3x the never-graduates plus the at-buy climb and crowd numbers (S only has
+    trigger-time ones). The same test, fixed in advance, runs on it in a minute: on the home PC `memebot
+    export-shadow shadow_oct11.csv`, send or commit the file, then `python research/nevergrad_entry_study.py --fresh
+    research/shadow_oct11.csv`. Read once; no cut re-tuned.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done (F: 1 command) | MY CALL: NOTHING TO BUILD; RUN F ON THE HOME PC'S EXPORT
+
 ================================================================================
- MY TOP LIST (updated Oct 11, evening)
+ MY TOP LIST (updated Oct 11, night)
+   Oct 11, night (#307): telling the never-graduates apart at the buy, on our own shadow book and the watches: none of
+   the eight leads earlier studies left for our own data passes, nor any of 26 other recorded numbers. The real test
+   is the home PC's journal since Oct 2: `memebot export-shadow shadow_oct11.csv`, then send the file.
    Oct 11, evening (#305 v2, #306): the dashboard has tabs, your time zone, settings, a chart per closed trade and an
    Insights tab. Your idea of selling coins that haven't graduated after N minutes: tested, no (late graduates
    include the best trades; the never-graduates lose most of it in the first minutes).

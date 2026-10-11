@@ -44,12 +44,43 @@ VERDICT RULES (fixed now)
   F             a lead becomes a shadow-variant skip only if, on F alone, Fisher p < 0.05 / 8 (Bonferroni across the
                 eight leads) AND the skip value's 90% interval is above 0; "plausible, keep measuring" if p < 0.05
                 and the skip value > 0. F is read once; no cut is re-tuned on it.
+ADDED AFTER THE S/W RUN, BEFORE F EXISTS (a lead from S, so F is its test)
+  V90  the shadow book's own "buy at 90%" variant against the rule, on the same triggers: total points per day (sum
+       of each one's results), its never-graduate share, and a day-block bootstrap 90% interval of the mean daily
+       difference (variant - rule). On S it bought 106 coins (6% never graduated) for +24.2 a trade, the rule 169 (9%)
+       for +14.9: the same total (+2,565 vs +2,518 points) from fewer buys. October's replay pointed the other way
+       (#247: buys under 90% made more, mostly because the sale is tied to the graduation price). On F: "worth a paper
+       switch" only if the interval is above 0; otherwise the rule stays at 85%.
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
 fail here means "not big", not "nothing".
 
   python research/nevergrad_entry_study.py [--fresh path/to/export.csv]
 
-RESULTS: below, after the run.
+RESULTS (Oct 11, S and W; F not yet)
+  What the never-graduates cost: S 16 of 169 buys (9%) averaged -82 after costs, so a perfect filter would add +7.8
+  points a trade (the rule made +14.9); W 9 of 55 (16%), -72, +11.8 points. The biggest single lever, if visible.
+  Pre-registered leads: none passes. Never-graduate share flagged vs the rest, and the skip value:
+    L1 top wallet 8%+ of the tape          S  10% vs 8%    p 0.38   skip +1.0 [-5.1, +7.3]
+    L2 selling share, top third            S   9% vs 9%    p 0.60   skip -0.2
+    L3 biggest on-chain holder, top third  S   9% vs 7%    p 0.45   skip -9.8 (the flagged coins made +29 a trade)
+    L4 night 00-05 UTC                     S  12% vs 7%    p 0.17   skip -0.3;  W 21% vs 14%, p 0.37, skip +4.7
+                                           [+0.8, +9.1]: the same way on both, not enough on either (#285 measures it)
+    L5 one-wallet climb                    W  13% vs 18%   p 0.78   (wrong way)
+    L6 one-buy launch                      W  no such buy in the watches
+    L7 small-buy climb                     W   0% vs 22%   (0 of 14 never graduated, +49 a trade: the skip, off since
+                                           Oct 8, would have cost 12.6 points a trade; October's graduates agree)
+    L8 crowded climb                       W  11% vs 19%   (wrong way: crowded climbs did better)
+  Exploratory, S, 26 features: the smallest permutation p is 0.14 (flipper share, AUC 0.39), what 26 coin flips give;
+  nothing near BH. The holder and tape numbers in S are read at the TRIGGER (median 2.4 min before the buy, 10% over
+  27 min), not at the buy; the at-buy climb and crowd numbers exist only from Sept 30, so F is where they count.
+  S's variant table (the bot's own side-by-side rules on the same triggers): "buy at 90%" bought 106 coins, 6% never
+  graduated, +24.2 a trade, against the rule's 169, 9%, +14.9: the same total (+6 points a day [-131, +168]). That's V90.
+ANSWER (so far): no. At the trigger and at the buy, the coins that won't graduate look like the ones that will on
+  every number we record, as the Jul-Sep studies found and the dumper census explained (#218: the dumpers look like
+  ordinary farmers until they sell). Nothing to build. F, the home PC's shadow book since Oct 2 (~2-3x the
+  never-graduates, with the at-buy numbers), is the real test of the same eight leads and V90:
+    memebot export-shadow shadow_oct11.csv     (on the home PC; then send the file or commit it under research/)
+    python research/nevergrad_entry_study.py --fresh research/shadow_oct11.csv
 """
 
 from __future__ import annotations
@@ -261,6 +292,44 @@ def exploratory(rows, label, min_ng=8, shuffles=4000, seed=11):
     return keep
 
 
+V90 = "variant: buy at 90%"
+
+
+def variant_vs_rule(path: Path, after: str | None, label: str, n=4000, seed=5) -> None:
+    """V90: the 90% variant's daily total against the rule's, with a day-block bootstrap of the mean difference."""
+    from collections import defaultdict
+
+    days = defaultdict(lambda: [0.0, 0.0, 0, 0, 0, 0])   # rule sum, variant sum, rule n, variant n, rule ng, var ng
+    for r in csv.DictReader(open(path, encoding="utf-8-sig")):
+        if after and r["time_utc"] <= after:
+            continue
+        d = days[r["time_utc"][:10]]
+        if r.get("bought_by_rule") == "True" and r.get("closed") == "True" and num(r.get("ret_pct")) is not None:
+            d[0] += num(r["ret_pct"])
+            d[2] += 1
+            d[4] += r["graduated"] != "True"
+        v = num(r.get(V90))
+        if v is not None:
+            d[1] += v
+            d[3] += 1
+            d[5] += r["graduated"] != "True"
+    keys = sorted(k for k, d in days.items() if d[2] or d[3])
+    if len(keys) < 3:
+        print(f"  V90 {label}: fewer than 3 days")
+        return
+    diffs = [days[k][1] - days[k][0] for k in keys]
+    rng = random.Random(seed)
+    boot = sorted(st.mean(rng.choice(diffs) for _ in diffs) for _ in range(n))
+    lo, hi = boot[int(0.05 * n)], boot[int(0.95 * n)]
+    rn, vn = sum(days[k][2] for k in keys), sum(days[k][3] for k in keys)
+    rs, vs = sum(days[k][0] for k in keys), sum(days[k][1] for k in keys)
+    print(f"  V90 {label}: {len(keys)} days; rule {rn} buys avg {rs / max(1, rn):+.1f} sum {rs:+.0f}, never graduated"
+          f" {sum(days[k][4] for k in keys) / max(1, rn):.0%}; buy at 90% {vn} buys avg {vs / max(1, vn):+.1f} sum"
+          f" {vs:+.0f}, never graduated {sum(days[k][5] for k in keys) / max(1, vn):.0%}; daily difference"
+          f" {st.mean(diffs):+.0f} points [{lo:+.0f}, {hi:+.0f}]"
+          + ("" if label != "F" else f"  -> {'WORTH A PAPER SWITCH' if lo > 0 else 'no: keep 85%'}"))
+
+
 def decomposition(rows, label):
     n = len(rows)
     ng = [r for r in rows if r["ng"]]
@@ -300,6 +369,8 @@ def main() -> None:
         verdict[name] = bool(ok) and all(x["p"] < 0.05 and x["v"] > 0 for x in ok)
     print("  screen passed: " + (", ".join(k for k, v in verdict.items() if v) or "none"))
     exploratory(S, "S")
+    print("\n== V90 (the lead from S's variant table; S is where it was found)")
+    variant_vs_rule(S_CSV, None, "S")
     if args.fresh:
         F = shadow_rows(Path(args.fresh), after=S_LAST)
         print(f"\n== F: the fresh export, buys after {S_LAST} UTC")
@@ -312,6 +383,7 @@ def main() -> None:
             call = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(LEADS) and x["lo"] > 0
                     else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
             print(f"     -> {call}")
+        variant_vs_rule(Path(args.fresh), S_LAST, "F")
 
 
 if __name__ == "__main__":
