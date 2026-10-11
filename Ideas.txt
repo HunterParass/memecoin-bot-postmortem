@@ -203,8 +203,8 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     (Possible upgrade: keep paper-trading a paused strategy and auto-resume it
     if the paper results recover.)
 
-30. Web dashboard (live positions, PnL chart, rejections, kill switch button)
-    A local web page instead of reading logs.
+30. Web dashboard (live positions, PnL chart, rejections, kill switch button)   [SEE #305]
+    A local web page instead of reading logs. Planned in full as #305 (Oct 11).
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD LATER
 
 31. Telegram command bot (/status, /pause, /sellall, /report from your phone)   [BUILT]
@@ -3060,6 +3060,40 @@ and graduation price curves (`memebot migration-curve`).
       - the hybrid's verdict is saved before its sale goes out; a restart keeps when failed sales began; a paper
         top-up waits for a sweep in flight
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; PAPER BENEFITS FROM THE STOP FIX TOO
+
+305. A spectator page: watch our bot trade live, from the PC or a phone   [IDEA OCT 11: NOT BUILT, YOUR CALL]
+    Your idea. Today the only windows into the bot are `memebot status` / `report`, the daily email and Telegram
+    (built, not set up). A BOOST trade has a natural story to watch: a coin climbs to 85%, the bot looks 15 s
+    later, buys, the coin graduates, pump.fun's buyback agent buys every 12 s, our bot sells at g+30 (the hybrid)
+    or g+300. A page that shows that story as it happens is fun, and useful for spotting a bug or a stuck sale.
+    WHAT IT WOULD SHOW (top to bottom):
+      - the numbers that matter first: paper result since the start (vault and top-ups counted right, #301), the
+        graduation share against ~85% break-even, the real-money gate, the size line (#300). Kept on top on purpose:
+        one trade says nothing; the decision rests on weeks of them
+      - "now": each open coin as a timeline card (curve % -> bought -> graduated -> g+30 check -> 300 s sale) with a
+        countdown, its price as a multiple of the graduation price, a small 1-second chart from the bot's own pool
+        reads, and the buyback agent's buys ticking in; links to pump.fun, DexScreener and Solscan
+      - a live feed of the bot's decisions in plain words: "BASED at 86%: look in 15 s", "bought 0.05 SOL at 0.89x",
+        "skipped: Mayhem coin", "g+30: 0.97x, under 1.1x: sold, +4%"
+      - recent trades with results, the equity curve, today's / this week's numbers, the shadow book's triggers
+    HOW (my recommendation):
+      v1 `memebot dashboard`: a read-only page served from the home PC, as its own process that only reads the
+         journal (the SQLite file the bot already writes), so a page bug can never touch trading. Opens at
+         http://localhost:8787 on the PC, and on a phone on the same Wi-Fi. Refreshes every 2-3 s. No buttons that
+         trade. Works as a "home screen app" on a phone (a PWA), no app store. ~1 day of work, free.
+      v2 live detail: the bot writes a small live snapshot (prices, countdowns, agent buys) every second for the
+         page to read; per-coin 1-second charts. Another ~1 day.
+      Away from home (school): Tailscale (free private network between your PC and your phone; nothing opened to
+         the internet). Never port-forward the router. Not a public website: the page would show the wallet's
+         activity, and a public page is something to attack.
+      Telegram (#31, built) covers push alerts ("bought X", "sold X +23%"); the page covers watching. Both can
+         coexist; the page doesn't replace the email.
+    RISKS: (1) watching every trade invites stepping in by hand (selling early on a scary dip, turning rules on
+    and off): the research says single trades are noise and stops/manual exits lost money (#291); the page should
+    make the weekly numbers louder than the single trade. (2) Security once it's reachable from outside: read-only,
+    no keys in it, Tailscale only. (3) None for trading: a separate read-only process.
+    IMPORTANCE 4 (for results) / 7 (for enjoying and trusting the bot) | RISK LOW | COST free | EFFORT ~1-2 days
+    MY CALL: WORTH BUILDING AS v1 WHEN YOU WANT IT; LOCAL + TAILSCALE, READ-ONLY, NUMBERS FIRST
 
 ================================================================================
  MY TOP LIST (updated Oct 11, midday)
