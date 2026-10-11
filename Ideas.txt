@@ -3139,6 +3139,38 @@ and graduation price curves (`memebot migration-curve`).
     research/shadow_oct11.csv`. Read once; no cut re-tuned.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done (F: 1 command) | MY CALL: NOTHING TO BUILD; RUN F ON THE HOME PC'S EXPORT
 
+308. Let the jackpots run? Holding winners for hours, after two big wins held by accident   [TESTED OCT 11: NO]
+    Your observation: the +1,220% paper coin was sold ~24 h after the buy ("time stop") and another ~6 h for ~+200%,
+    both because the computer was off. research/runner_study.py, pre-registered (committed before the run), on the
+    rule's 157 Oct 4-5 buys with 24 h of 1-minute prices, against today's exit (the hybrid):
+      - hold everything 1 / 6 / 24 h: -51 / -59 / -104 points a graduate; keep 20% for 1 / 6 / 24 h: -10 / -12 / -21;
+        keep 20% only on coins at 1.5x / 2x / 3x+ at the sale: -7 / -5 / -3; with a 50% trailing stop: -2. Every 90%
+        interval below 0, in both halves. Growth at 2% and 5% a trade lower for every one
+      - the runners are real but can't be held: 21 of 157 coins (13%) touched 3x their sale price within 24 h (peak
+        ~1 h after graduation), 5 touched 10x, but only 1 (BACKERS) was still 3x+ at 24 h. They were cheap at the sale
+        (0.8-1.2x the graduation price) and crashed with the rest at the ~6-minute cliff before running, so a trailing
+        slice sells them in the crash (a 20% trailed slice on every coin: -13 points). The median coin is at 0.06x its
+        sale price 6 h later
+      - our own: SI, the first week's 10x coin, made +1,593% in the shadow book, which sells at 300 s: that jackpot was
+        made in the first 5 minutes. The Oct 9 report: the 11 trades left open while the computer slept lost 0.27 SOL
+        net. A held-by-accident +1,220% is a BACKERS: about 1 coin in 150
+      - the web (2024-26 data): ~1% of graduates ever reached $10M, ~0.3% held $1M at a given date; 60% of migrations
+        fell under 0.2x within 20 minutes; no study gives a tested way to pick runners after the crash; trading after
+        graduation (PumpSwap) fell from ~$645M a day in August to ~$337M in October, fewer buyers to carry a runner
+    What the code did (read-only audit, fixed Oct 11): a shutdown with an open coin, then a restart hours later. Since
+    Oct 1 such trades are marked unwatched and left out of the report, but the +1,220% coin closed before that, so it
+    counted as a normal trade everywhere (the report, the review, the dashboard's Insights; the vault banked half). Its
+    "time stop" label came from the first price after the restart: a quote that names no exchange (Jupiter) left the
+    graduated coin "on the curve", so the 2 h time stop sold it and the graduation was never recorded. Fixed: BOOST
+    trades closed before Oct 1 and held over 3 h are kept apart (the report's rule, now also the dashboard's); after a
+    restart the on-chain curve read decides first whether a coin graduated; paper no longer sells a restored coin on
+    the price saved before the shutdown. Not changed (your call): the vault still banks half of an unwatched paper win.
+    Before real money: stop the PC restarting with open coins (Windows Update), and cap a non-urgent sale's slippage
+    escalation (it widens to 99% after six failures) at ~25% with an alert.
+    So: the jackpots we keep are the ones that happen inside the 5-minute buyback; holding longer is a lottery ticket
+    that costs ~50-100 points a trade to buy. The lever for more jackpots stays more tickets (the PC running 24/7).
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KEEP SELLING AT THE BUYBACK; KEEP THE PC FROM RESTARTING
+
 ================================================================================
  MY TOP LIST (updated Oct 11, night)
    Oct 11, night (#307): telling the never-graduates apart at the buy, on our own shadow book and the watches: none of
