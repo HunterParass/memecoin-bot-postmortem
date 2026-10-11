@@ -12,23 +12,31 @@ Oct 6-8, 46). For each coin, from pump.fun's swap API (memebot's PumpSwapApi, as
                before g-60 s:
                  watch coins   reused from their watch file (data/nongrad/watch*/coins/<mint>.json `candles`)
                  shadow coins  pump.fun keeps 1-second candles for about a week (none for any coin graduated by
-                               Oct 2 when fetched on Oct 11), so they are rebuilt from the coin's trades
-                               (/v2/coins/{mint}/trades, 100 a page, backwards from g+900 and from g+330): close =
-                               the last trade of the second in (slot, place) order, low = the lowest of the
-                               second's trades and the previous second's close, which is how pump.fun builds its
-                               1-second candles (--check compares the two on watch coins); a coin graduated
-                               within 6 days gets the 1-second candles themselves
+                               Oct 2 when fetched on Oct 11; the Oct 6 watch coins still have them), so they are
+                               rebuilt from the coin's trades (/v2/coins/{mint}/trades, 100 a page, newest first):
+                               close = the second's last trade in (slot, place) order, low = the lowest of the
+                               second's trades and the previous second's close (pump.fun's own candles take one
+                               of the second's trades as the close in no fixed order, so seconds with several
+                               trades differ by their spread; --check). Every trade g-60..g+900 is ~50-60 pages a
+                               coin (~12 h for 153 coins at 0.2/s; --full), so by default only the seconds the
+                               baseline reads: one page ending at g, g+32 and g+302 (and at g+30 / g+300 when the
+                               later page doesn't reach back): 100 trades, ~10-40 s of complete seconds, before
+                               each anchor
+  sec_spans    the [from, to] times whose every trade is in sec_candles (the first second of a span has the right
+               close, its low may miss trades); between spans a shadow coin's series has gaps, where Path1s carries
+               the last price forward, so its prices are right at g, g+30, g+32, g+300 and g+302 (what
+               stop_loss_study.exit_of reads), not in between
   entry_frac   the entry price / GRAD_PRICE_SOL: the replay's fill (watch coins); the shadow book's buy_fill_frac
                where recorded (24 of 153), else null
   fetched      when the 1-minute prices were downloaded (a download short of g+24 h is not a coin that stopped)
 
 One JSON per mint in data/runner/; a run skips what is done, so it resumes. Rate 0.2 requests/s (another
 downloader shares the IP), Retry-After honoured up to 90 s. Pass 1 fetches g and the minutes for every coin, pass 2
-the shadow coins' trades (the long part: ~10-40 pages a coin).
+the shadow coins' trades (3-5 pages a coin; --full: every trade, ~50-60 pages).
 
   python research/runner_download.py                # download (resumable), then the report
   python research/runner_download.py --report       # the report only
-  python research/runner_download.py --check 2      # trades-built seconds vs pump.fun's 1-s candles, 2 watch coins
+  python research/runner_download.py --check 6      # trades-built seconds vs pump.fun's 1-s candles, 6 watch coins
 
 The report: unit checks (1-minute vs 1-second closes where both exist; the price at g against GRAD_PRICE_SOL), and,
 descriptively, how often S24 coins ran after graduation + 300 s (the shadow book's sale) and the stories of the
@@ -64,7 +72,8 @@ DAY = 86400.0
 MIN_BEFORE = 120.0
 SEC_BEFORE, SEC_AFTER, SEC_SPLIT = 60.0, 900.0, 330.0
 FRESH_1S = 6 * DAY              # pump.fun still has 1-second candles for coins graduated this recently
-TRADE_PAGES = 80                # per segment (8,000 trades)
+TRADE_PAGES = 80                # --full: per segment (8,000 trades)
+ANCHORS = ((0, None), (32, 30), (302, 300))   # (a page of trades ending at g+a, and at g+b if it doesn't reach back)
 BIG = {"8d5UvXa93ivPy82DuKBwLJ7hpdVsrUFsx4obwncDpump": "SI", "A71Uf3jwg57fNedSao9eFwm9eKSLYFbVJ85T4fuXpump": "cNFTs",
        "F1Zx9ye3wRxUmCVcbxgrW6raDh4F64zH25jQyW7Y1L1N": "ANTI", "4bAdGJBAnyAbtuDq27da1szAfYTtP8nSvPLtbRBLpump": "WLEE"}
 
@@ -152,14 +161,16 @@ async def seconds_candles(api: PumpSwapApi, mint: str, g: float) -> list[list]:
     return window(list(seen.values()), g - SEC_BEFORE, g + SEC_AFTER)
 
 
-async def trades_back(api: PumpSwapApi, mint: str, since_s: float, before_s: float, pages: int) -> tuple[dict, bool]:
-    """PumpSwapApi.trades_between's paging, keeping each trade's (slot, place) and price:
-    {(slot, place): (ts, price SOL per token)}, plus whether the pages reached `since_s`."""
-    cursor, out, complete = f"9999999999999999999999-{int(before_s * 1000)}", {}, False
+async def trades_back(api: PumpSwapApi, mint: str, since_s: float | None, before_s: float,
+                      pages: int) -> tuple[dict, float | None]:
+    """PumpSwapApi.trades_between's paging (100 a page, newest first, the cursor's time included), keeping each
+    trade's (slot, place) and price: {(slot, place): (ts, price SOL per token)}, and the time from which every trade
+    is in it (the oldest trade's second, whose close is right but whose low may miss trades; -inf at the coin's
+    first trade; None if `pages` ran out before `since_s`). since_s None: one page."""
+    cursor, out, covered = f"9999999999999999999999-{int(before_s * 1000)}", {}, None
     for _ in range(pages):
         d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
         rows = (d or {}).get("trades") or []
-        oldest = None
         for x in rows:
             try:
                 key = parse_slot_index(x["slotIndexId"])
@@ -167,23 +178,26 @@ async def trades_back(api: PumpSwapApi, mint: str, since_s: float, before_s: flo
                 p = float(x.get("priceSol") or 0)
             except (KeyError, TypeError, ValueError):
                 continue
-            oldest = ts if oldest is None else min(oldest, ts)
             if p > 0:
                 out[key] = (ts, p)
         page = (d or {}).get("pagination") or {}
+        oldest = min((ts for ts, _ in out.values()), default=None)
         if not rows or not page.get("hasMore"):
-            complete = d is not None
+            covered = float("-inf") if d is not None else None
             break
-        if oldest is not None and oldest < since_s:
-            complete = True
+        if since_s is None or (oldest is not None and oldest < since_s):
+            covered = oldest
             break
         cursor = page["nextCursor"]
-    return out, complete
+    return out, covered
 
 
-def trades_to_seconds(trades: dict) -> list[list]:
-    """[t, low, close] per traded second the way pump.fun's 1-s candles are built: close = the second's last trade
-    (slot, place order), low = min(the second's trades, the previous second's close)."""
+def trades_to_seconds(trades: dict, spans: list[list]) -> list[list]:
+    """[t, low, close] per traded second the way pump.fun's 1-s candles are built: close = the second's last trade,
+    low = min(the second's trades, the previous second's close when that second is in the same covered span).
+    pump.fun's own candles take one of the second's trades as the close in no fixed order (--check), so a second
+    with several trades can differ from theirs by those trades' spread; the last trade in (slot, place) order is the
+    price the second ended at."""
     last: dict[int, float] = {}
     low: dict[int, float] = {}
     for key in sorted(trades):
@@ -193,18 +207,49 @@ def trades_to_seconds(trades: dict) -> list[list]:
         low[s] = min(low.get(s, p), p)
     out, prev = [], None
     for s in sorted(last):
-        out.append([float(s), min(low[s], prev) if prev is not None else low[s], last[s]])
-        prev = last[s]
+        same = prev is not None and any(a <= prev[0] and s <= b for a, b in spans)
+        out.append([float(s), min(low[s], prev[1]) if same else low[s], last[s]])
+        prev = (s, last[s])
     return out
 
 
-async def seconds_from_trades(api: PumpSwapApi, mint: str, g: float) -> tuple[list[list], bool, float | None]:
-    """Two segments (g+330 back to g-60, g+900 back to g+330) so a capped late segment can't cost the early one."""
-    early, ok1 = await trades_back(api, mint, g - SEC_BEFORE, g + SEC_SPLIT + 1, TRADE_PAGES)
-    late, ok2 = await trades_back(api, mint, g + SEC_SPLIT, g + SEC_AFTER + 1, TRADE_PAGES)
-    rows = trades_to_seconds({**early, **late})
-    first = min((ts for ts, _ in early.values()), default=None)
-    return window(rows, g - SEC_BEFORE, g + SEC_AFTER), ok1 and ok2, first
+def merge(spans: list[list]) -> list[list]:
+    out: list[list] = []
+    for a, b in sorted(spans):
+        if out and a <= out[-1][1] + 1:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+async def seconds_anchors(api: PumpSwapApi, mint: str, g: float) -> tuple[list[list], list[list]]:
+    """The seconds the runner study's baseline reads (stop_loss_study.exit_of: the price at g+30, then g+32 or
+    g+300): one page of trades ending at each anchor (g, g+32, g+302), and one ending at g+30 / g+300 if the
+    later page doesn't reach back that far. Returns the rows and the spans they cover completely."""
+    trades, spans = {}, []
+    for a, need in ANCHORS:
+        tr, cov = await trades_back(api, mint, None, g + a, 1)
+        trades.update(tr)
+        if cov is not None:
+            spans.append([max(cov, g - SEC_BEFORE - 600), g + a])
+        if need is not None and (cov is None or cov > g + need):
+            tr, cov = await trades_back(api, mint, None, g + need, 1)
+            trades.update(tr)
+            if cov is not None:
+                spans.append([max(cov, g - SEC_BEFORE - 600), g + need])
+    spans = merge(spans)
+    return trades_to_seconds(trades, spans), spans
+
+
+async def seconds_full(api: PumpSwapApi, mint: str, g: float) -> tuple[list[list], list[list]]:
+    """--full: every trade g-60 to g+900, in two segments (g+330 back to g-60, g+900 back to g+330) so a capped
+    late segment can't cost the early one. ~50-60 pages a coin for busy graduations."""
+    early, cov1 = await trades_back(api, mint, g - SEC_BEFORE, g + SEC_SPLIT, TRADE_PAGES)
+    late, cov2 = await trades_back(api, mint, g + SEC_SPLIT, g + SEC_AFTER, TRADE_PAGES)
+    spans = merge([[max(c, g - SEC_BEFORE - 600), e] for c, e in ((cov1, g + SEC_SPLIT), (cov2, g + SEC_AFTER))
+                   if c is not None])
+    return window(trades_to_seconds({**early, **late}, spans), g - SEC_BEFORE, g + SEC_AFTER), spans
 
 
 def save(f: Path, d: dict) -> None:
@@ -213,7 +258,7 @@ def save(f: Path, d: dict) -> None:
     os.replace(tmp, f)
 
 
-async def download(coins: list[dict], rate: float) -> None:
+async def download(coins: list[dict], rate: float, full: bool) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     api = PumpSwapApi(rate_per_s=rate)
     api.max_retry_wait_s, api.max_retries = 90.0, 8
@@ -234,19 +279,20 @@ async def download(coins: list[dict], rate: float) -> None:
                     print(f"{c['symbol']} {c['mint'][:8]}: graduated under 24 h ago, later", flush=True)
                     continue
                 mins = await minutes(api, c["mint"], g, now)
-                sec, src, complete, sec_from = None, None, None, None
+                sec, src, spans = None, None, None
                 if c["source"] == "watch":
                     wd = json.loads((ROOT / c["watch_file"]).read_text())
                     sec = window([[r[0], r[1], r[2]] for r in wd.get("candles") or []], g - SEC_BEFORE, g + SEC_AFTER)
-                    src, complete = "watch file", wd.get("t0", g) <= g - SEC_BEFORE and wd.get("t1", 0) >= g + SEC_AFTER
+                    src = "watch file (pump.fun 1-s candles)"
+                    spans = [[max(wd.get("t0", g - SEC_BEFORE), g - SEC_BEFORE), min(wd.get("t1", g), g + SEC_AFTER)]]
                 elif g > now - FRESH_1S:
-                    sec, src = await seconds_candles(api, c["mint"], g), "1s candles"
-                    complete = bool(sec)
+                    sec, src = await seconds_candles(api, c["mint"], g), "pump.fun 1-s candles"
+                    spans = [[g - SEC_BEFORE, g + SEC_AFTER]] if sec else None
             except Exception as exc:                # retried on the next run
                 print(f"{c['symbol']} {c['mint'][:8]}: {exc}", flush=True)
                 continue
-            save(f, {**c, "g": g, "fetched": now, "sec_source": src, "sec_complete": complete,
-                     "sec_from": sec_from, "sec_candles": sec, "min_candles": mins})
+            save(f, {**c, "g": g, "fetched": now, "sec_source": src, "sec_spans": spans, "sec_candles": sec,
+                     "min_candles": mins})
             if i % 20 == 0:
                 print(f"pass 1: {i}/{len(todo)}, {time.time() - t0:.0f} s", flush=True)
         # pass 2: the shadow coins' seconds from their trades (the coins with a recorded entry first, then the big four)
@@ -256,25 +302,29 @@ async def download(coins: list[dict], rate: float) -> None:
             if f.exists() and json.loads(f.read_text()).get("sec_candles") is None:
                 todo.append(c)
         todo.sort(key=lambda c: (c["entry_frac"] is None, c["mint"] not in BIG))
-        print(f"pass 2: {len(todo)} coins' trades", flush=True)
+        print(f"pass 2: {len(todo)} coins' trades ({'every trade g-60..g+900' if full else 'pages at the anchors'})",
+              flush=True)
         for i, c in enumerate(todo, 1):
             f = OUT / f"{c['mint']}.json"
             d = json.loads(f.read_text())
             t1 = time.time()
             try:
-                sec, complete, first = await seconds_from_trades(api, c["mint"], d["g"])
+                sec, spans = await (seconds_full if full else seconds_anchors)(api, c["mint"], d["g"])
             except Exception as exc:
                 print(f"{c['symbol']} {c['mint'][:8]}: {exc}", flush=True)
                 continue
-            d.update(sec_source="trades", sec_complete=complete, sec_from=first, sec_candles=sec)
+            d.update(sec_source="trades, every one g-60..g+900" if full else "trades, pages ending at the anchors",
+                     sec_spans=spans, sec_candles=sec)
             save(f, d)
-            print(f"pass 2: {i}/{len(todo)} {c['symbol'][:10]:<10} {len(sec):4d} s, complete {complete}, "
-                  f"{time.time() - t1:.0f} s (total {(time.time() - t0) / 60:.0f} min)", flush=True)
+            if i % 10 == 0 or full:
+                print(f"pass 2: {i}/{len(todo)} {c['symbol'][:10]:<10} {len(sec):4d} s, spans "
+                      f"{[[round(a - d['g']), round(b - d['g'])] for a, b in spans]}, "
+                      f"{time.time() - t1:.0f} s (total {(time.time() - t0) / 60:.0f} min)", flush=True)
     finally:
         await api.close()
 
 
-async def check(n: int, rate: float) -> None:
+async def check(n: int, rate: float, full: bool) -> None:
     """Rebuild the seconds of `n` watch coins from their trades and compare with pump.fun's 1-s candles (the watch
     files), second by second: the method check for the shadow coins' seconds."""
     api = PumpSwapApi(rate_per_s=rate)
@@ -287,16 +337,20 @@ async def check(n: int, rate: float) -> None:
         coins.append((len(inside), c, d))
     coins.sort(key=lambda x: x[0])
     try:
-        for k, c, d in coins[len(coins) // 3: len(coins) // 3 + n]:
+        for k, c, d in coins[len(coins) // (2 * n)::max(1, len(coins) // n)][:n]:
             g = d["g"]
-            rows, complete, _ = await seconds_from_trades(api, c["mint"], g)
+            rows, spans = await (seconds_full if full else seconds_anchors)(api, c["mint"], g)
             ref = {r[0]: r for r in d["candles"]}
             both = [(r, ref[r[0]]) for r in rows if r[0] in ref and g - SEC_BEFORE <= r[0] <= g + SEC_AFTER]
-            close_eq = sum(abs(a[2] / b[2] - 1) < 1e-6 for a, b in both)
+            close = sorted(a[2] / b[2] for a, b in both)
             low_eq = sum(abs(a[1] / b[1] - 1) < 1e-6 for a, b in both)
             mine = sum(1 for r in rows if g - SEC_BEFORE <= r[0] <= g + SEC_AFTER)
-            print(f"{c['symbol']}: {k} seconds in pump.fun's candles, {mine} from trades (complete {complete}), "
-                  f"{len(both)} in both: close equal {close_eq}, low equal {low_eq}", flush=True)
+            mp, rp = sl.Path1s([(r[0], r[1], r[2]) for r in rows]), sl.Path1s([(r[0], r[1], r[2]) for r in d["candles"]])
+            anchors = " ".join(f"g+{a}: {mp.at(g + a) / rp.at(g + a):.3f}" for a in (0, 30, 32, 300, 302))
+            print(f"{c['symbol']}: {k} seconds in pump.fun's candles g-60..g+900, {mine} from trades (spans "
+                  f"{[[round(a - g), round(b - g)] for a, b in spans]}), {len(both)} in both: close equal "
+                  f"{sum(abs(x - 1) < 1e-6 for x in close)}, within 1% {sum(abs(x - 1) < 0.01 for x in close)}, "
+                  f"median {st.median(close):.4f}; low equal {low_eq}; price ours/theirs at {anchors}", flush=True)
     finally:
         await api.close()
 
@@ -335,13 +389,13 @@ def report() -> None:
           f"shadow, {sum(c['source'] == 'watch' for c in coins)} watch)")
     missing = [c for c in coins if c["mint"] not in have]
     if missing:
-        print(f"   not saved: {', '.join(c['symbol'] + ' ' + c['mint'][:6] for c in missing)}")
+        print(f"   not saved ({len(missing)}): {', '.join(c['symbol'] + ' ' + c['mint'][:6] for c in missing[:12])}"
+              + (" ..." if len(missing) > 12 else ""))
     srcs = {}
     for d in files:
         k = d.get("sec_source") or "none yet"
         srcs[k] = srcs.get(k, 0) + 1
-    print(f"   1-second source: {srcs}; seconds incomplete: "
-          f"{sum(1 for d in files if d.get('sec_candles') is not None and not d.get('sec_complete'))}; "
+    print(f"   1-second source: {srcs}; "
           f"with an entry_frac: {sum(d.get('entry_frac') is not None for d in files)}; "
           f"downloaded before g+24 h: {sum(d['fetched'] < d['g'] + DAY for d in files)}")
     dg = [abs(d["g"] - d["watch_g"]) for d in files if d.get("watch_g")]
@@ -349,33 +403,36 @@ def report() -> None:
         print(f"   watch coins: API g vs the watch file's g, max difference {max(dg):.0f} s")
 
     # unit checks
-    ratio_1m1s, at_g, at_g1m = [], [], []
+    ratio_1m1s, at_g, at_g1m, by_src = [], [], [], {}
     for d in files:
         m = Minutes(d["min_candles"])
         sec = d.get("sec_candles") or []
         if sec:
             p = sl.Path1s([(r[0], r[1], r[2]) for r in sec])
             if p.at(d["g"]):
-                at_g.append(p.at(d["g"]) / GRAD_PRICE_SOL)
-            lo = max(d["g"] - SEC_BEFORE, d.get("sec_from") or 0)
+                at_g.append((p.at(d["g"] - 1) or p.at(d["g"])) / GRAD_PRICE_SOL)
+                by_src.setdefault(d["source"], []).append(at_g[-1])
             for t, c in zip(m.ts, m.px):
-                if lo <= t and t + 60 <= d["g"] + SEC_AFTER:
-                    inside = [r for r in sec if t <= r[0] < t + 60]
-                    if inside:
-                        ratio_1m1s.append(inside[-1][2] / c)
+                # the minute's last trade is known if a covered span holds its end and a trade inside the minute
+                for a, b in d.get("sec_spans") or []:
+                    if a <= t + 59 <= b:
+                        inside = [r for r in sec if max(a, t) <= r[0] <= t + 59]
+                        if inside:
+                            ratio_1m1s.append(c / inside[-1][2])
         curve = [p for t, p in zip(m.ts, m.px) if t + 60 <= d["g"]]
         if curve:
             at_g1m.append(curve[-1] / GRAD_PRICE_SOL)
     if ratio_1m1s:
         r = sorted(ratio_1m1s)
-        print(f"\n== units: a minute's 1-minute close / its last 1-second close, {len(r)} minutes inside the 1-second "
-              f"window: median {st.median(r):.4f}, 5-95% {r[len(r) // 20]:.3f}-{r[-1 - len(r) // 20]:.3f}, "
+        print(f"\n== units: a minute's 1-minute close / its last 1-second close, {len(r)} minutes whose end the 1-second "
+              f"data covers: median {st.median(r):.4f}, 5-95% {r[len(r) // 20]:.3f}-{r[-1 - len(r) // 20]:.3f}, "
               f"within 1% {sum(abs(x - 1) < 0.01 for x in r) / len(r):.0%}")
     if at_g:
-        print(f"   the price at g (last 1-second close at or before g) / GRAD_PRICE_SOL ({GRAD_PRICE_SOL:.4g}): median "
-              f"{st.median(at_g):.3f} over {len(at_g)} coins (quartiles {sorted(at_g)[len(at_g) // 4]:.3f}-"
-              f"{sorted(at_g)[3 * len(at_g) // 4]:.3f}); the close of the last 1-minute candle ending by g: median "
-              f"{st.median(at_g1m):.3f}")
+        print(f"   the price at graduation (the last 1-second close before g's second: the curve's end; g's own second "
+              f"already has pool trades) / GRAD_PRICE_SOL ({GRAD_PRICE_SOL:.4g}): median {st.median(at_g):.3f} over "
+              f"{len(at_g)} coins (quartiles {sorted(at_g)[len(at_g) // 4]:.3f}-{sorted(at_g)[3 * len(at_g) // 4]:.3f}"
+              f"; {', '.join(f'{k} {st.median(v):.3f}' for k, v in sorted(by_src.items()))}); the close of the last "
+              f"1-minute candle ending by g: median {st.median(at_g1m):.3f}")
 
     # descriptive: after the 300 s sale
     print("\n== after graduation + 300 s (p300 = the 1-second close at g+300; 1-minute closes after it)")
@@ -435,13 +492,14 @@ async def main() -> None:
     ap.add_argument("--rate", type=float, default=0.2)
     ap.add_argument("--report", action="store_true", help="the report only, no download")
     ap.add_argument("--check", type=int, default=0, help="compare trades-built seconds with 1-s candles on n watch coins")
+    ap.add_argument("--full", action="store_true", help="every trade g-60..g+900 for the shadow coins (~12 h at 0.2/s)")
     args = ap.parse_args()
     os.chdir(ROOT)                        # stop_loss_study.watches() reads relative paths
     if args.check:
-        await check(args.check, args.rate)
+        await check(args.check, args.rate, args.full)
         return
     if not args.report:
-        await download(all_coins(), args.rate)
+        await download(all_coins(), args.rate, args.full)
     report()
 
 

@@ -17,11 +17,13 @@ needed)
           flow_study's 0.91 x the graduation price.
   DATA NOTES (checked before writing this)
     - data/flow's tapes end at g+31 s (all 1,026: g-2 .. g+24-31 s; a few early data/cliff tapes reach g+120), so
-      f3-f8 can't be read from them. The pool's trades g-2 .. g+301 are downloaded for this study (`download`, the
-      same pump.fun endpoint and 429-safe wrapper as flow_study.fetch_trades, into --data/tapes). The pool's start
-      is found on that tape with flow_study.pool_of; the agent's wallet is the one flow_study found on data/flow's
-      tape (its rule asks for 9-15 s between ALL of the agent's buys, which one late block in 300 s would break). A
-      coin whose 300 s tape doesn't page back to g-2 or doesn't show the pool's start is left out and counted.
+      f3-f8 can't be read from them. The pool's trades g+30 .. g+301 are downloaded for this study (`download`,
+      the same pump.fun endpoint and 429-safe wrapper as flow_study.fetch_trades, into --data/tapes; pump.fun's
+      Cloudflare limit bans for 60 s past ~20 quick requests, so it runs at ~0.5 a second) and joined with
+      data/flow's tape by slot and index. The pool's start is found on the joined tape with flow_study.pool_of; the
+      agent's wallet is the one flow_study found on data/flow's tape (its rule asks for 9-15 s between ALL of the
+      agent's buys, which one late block in 300 s would break). A coin whose download doesn't page back to g+30 is
+      left out and counted.
     - data/market_map was fetched on Oct 5, 1-22 h after these graduations: its complete minutes are joined with the
       minutes after its fetch from data/runner_o24 (runner_study's top-up, the rule's buys) or, for the other coins,
       this study's top-up with the same request (--data/minutes), merged as runner_study.o24() does.
@@ -58,7 +60,7 @@ needed)
           same slice kept on every TEST coin.
     Verdict  a lead only if TEST's p < 0.05 AND the policy's interval is above 0. An outcome with fewer than 10
           positives in DEV or TEST is reported but the verdict rests on KEEP.
-  Check   the downloaded tapes against data/flow's: the share of its pool trades (block time g .. g+29) found again.
+  Check   the download against data/flow's tape where they overlap (block time g+30 .. g+31): the share found again.
 
 RESULTS: below, after the run.
 
@@ -91,7 +93,7 @@ TOP_UP = ROOT / "data/runner_o24"          # runner_study's minutes after market
 DATA = ROOT / "data/runner_features"       # this study's downloads: tapes/ and minutes/
 SOL_MINT = fs.SOL_MINT
 DAY, HOUR, SALE, LAST = 86400.0, 3600.0, 300.0, 60.0
-TAPE, PAGES = (-2.0, 301.0), 200
+TAPE, PAGES = (30.0, 301.0), 200
 SLICE, COST = 0.20, 2.25
 ENTRY = 0.91 * GRAD_PRICE_SOL
 PERM, BOOT = 2000, 5000
@@ -150,7 +152,7 @@ def candidates() -> tuple[list[dict], Counter]:
         if got is None:
             why["flow tape cut / no pool start"] += 1
             continue
-        pool0, agent = got
+        _, agent = got
         if agent is None:
             why["agent not identified"] += 1
             continue
@@ -160,7 +162,7 @@ def candidates() -> tuple[list[dict], Counter]:
             why["1-s candles short of g+300"] += 1
             continue
         hi = max([c[2] for c in cs if g <= c[0] <= g + SALE] + [p_s])
-        out.append({"mint": d["mint"], "g": g, "agent": agent, "p_s": p_s, "hi": hi, "pool0": pool0,
+        out.append({"mint": d["mint"], "g": g, "agent": agent, "p_s": p_s, "hi": hi, "tape0": tape["trades"],
                     "fetched": m["fetched"], "mm": m["candles"]})
     return out, why
 
@@ -228,15 +230,20 @@ def load(data: Path) -> tuple[list[dict], Counter, tuple[int, int]]:
             why["no 300 s tape"] += 1
             continue
         tape = json.loads(tf.read_text())
-        got = fs.pool_of(tape, g) if tape.get("complete") else None
-        if got is None:
-            why["300 s tape cut / no pool start"] += 1
+        if not tape.get("complete"):
+            why["download short of g+30"] += 1
             continue
-        pool = got[0]
-        keys = {(t["slot"], t["idx"]) for t in pool}
-        old = [(t["slot"], t["idx"]) for t in c["pool0"] if g <= t["ts"] <= g + 29]
+        keys = {(t["slot"], t["idx"]) for t in tape["trades"]}
+        old = [(t["slot"], t["idx"]) for t in c["tape0"] if t["ts"] >= g + TAPE[0]]
         seen_old += len(old)
         found_old += sum(k in keys for k in old)
+        joined = {(t["slot"], t["idx"]): t for t in c["tape0"]}
+        joined.update({(t["slot"], t["idx"]): t for t in tape["trades"]})
+        got = fs.pool_of({"trades": list(joined.values())}, g)
+        if got is None:
+            why["joined tape shows no pool start"] += 1
+            continue
+        pool = got[0]
         mins = [(t, p) for t, p in c["mm"] if t + 60.0 <= c["fetched"]]
         if c["fetched"] < g + DAY:
             src = next((p for p in (TOP_UP / f"{mint}.json", data / "minutes" / f"{mint}.json") if p.exists()), None)
@@ -298,7 +305,7 @@ def analyse(data: Path) -> None:
     t0 = time.strftime("%m-%d %H:%M", time.gmtime(min(r["g"] for r in rows)))
     t1 = time.strftime("%m-%d %H:%M", time.gmtime(max(r["g"] for r in rows)))
     print(f"coins: {len(rows)} (graduated {t0} .. {t1} UTC); left out: {dict(why)}")
-    print(f"check: data/flow's pool trades g .. g+29 found again in the 300 s tapes: {found} of {seen} "
+    print(f"check: data/flow's trades at g+30 .. g+31 found again in the download: {found} of {seen} "
           f"({found / max(seen, 1):.1%})")
     sp = {s: [r for r in rows if r["split"] == s] for s in ("DEV", "TEST")}
     for s, rs in sp.items():
@@ -369,12 +376,15 @@ def analyse(data: Path) -> None:
 
 
 def main() -> None:
+    import logging
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("memebot.utils.http").setLevel(logging.DEBUG)      # shows each 429 wait
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("download")
     d.add_argument("--data", type=Path, default=DATA)
-    d.add_argument("--rate", type=float, default=2.0)
-    d.add_argument("--workers", type=int, default=3)
+    d.add_argument("--rate", type=float, default=0.5)
+    d.add_argument("--workers", type=int, default=1)
     a = sub.add_parser("analyse")
     a.add_argument("--data", type=Path, default=DATA)
     args = ap.parse_args()
