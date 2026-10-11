@@ -1387,6 +1387,10 @@ def cmd_report(args: argparse.Namespace) -> int:
               f"{cfg.strategies.boost.live_min_shadow_days:.0f}+ days averaging above "
               f"{cfg.strategies.boost.live_min_shadow_avg_pct:+.0f}% by more than luck; "
               f"see research/LIVE_READINESS.md)")
+        from .portfolio.growth import report_lines   # Ideas #294 / #298: the size the gate's trades support
+
+        for line in report_lines(book, cfg, now):
+            plain(line)
     rejects = store.query(
         "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails ORDER BY n DESC LIMIT 8")
     if rejects:

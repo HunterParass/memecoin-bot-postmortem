@@ -2715,6 +2715,9 @@ class Engine:
             lines.append(f"BOOST trading is {'ON' if ok else 'OFF'}: {why}")
             ready, rwhy = self.shadow.readiness(now)
             lines.append(f"Ready for real money: {'yes' if ready else 'not yet'} ({rwhy})")
+            from .portfolio.growth import report_lines   # Ideas #294 / #298: the size the gate's trades support
+
+            lines.extend(report_lines(self.shadow, self.cfg, now))
         if self.migration_curves is not None:
             from .analysis.grad_baseline import baseline_line
 
