@@ -2956,6 +2956,19 @@ and graduation price curves (`memebot migration-curve`).
     and an offline reset or paper top-up kept today's loss count or the weekly-pause count (now cleared).
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: DONE
 
+297. A second market: does any other launchpad have a BOOST-like bid?   [RESEARCHED OCT 10: NO]
+    Web round (sources in research/ROUND3.md 26): no launchpad on any chain puts a fixed-size bid on every new
+    graduate at a fixed time. bonk.fun / Raydium LaunchLab burn or lock the LP and buy BONK with fees; Bags, Moonshot,
+    Believe, Heaven, Boop, Jupiter's launchpad: nothing after graduation; StonkFun buys back the platform's top-10
+    coins every few minutes (size undisclosed); Argus (Arc L1) lets creators route a trade tax into buy-and-burn at no
+    set time; Zora, Clanker, four.meme, flap: fees go to their own tokens or creators. pump.fun's PUMP buyback
+    (~$1M a day) is noise for one coin's price, Holder Rewards buys nothing. The only candidates are inside pump.fun:
+    USDC-paired coins (BOOST ~$2,516; but #237 found them at 0.59x at 300 s vs 0.92x for SOL pairs) and the Sep 9
+    "custom pairs" (coins quoted in PUMP, xStocks, BTC; #289; nobody says whether BOOST covers them). Nothing
+    announced on BOOST changing or ending; it is paid from each coin's own migration reserve, so it scales with
+    graduations, but pump.fun cuts features quickly (Tokenized Agents, Cashback, callout rewards in weeks).
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: STAY ON SOL-PAIRED BOOST; CHECK CUSTOM PAIRS LATER
+
 ================================================================================
  MY TOP LIST (updated Oct 10, night)
    Oct 10, night (#291-#294): no stop-loss (a -50% stop loses on every set: big losses fall through it in seconds);

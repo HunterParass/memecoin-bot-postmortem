@@ -487,6 +487,17 @@ drop from -50% to -80% within seconds (11 of 17 big October losses, and tig, cla
 near the bottom; the slow bleeds a stop would catch look like the dips that recover (7 watch graduates were 50%+
 under the buy and finished +6%). Ideas #291.
 
+## 26. A second market? (Oct 10 web round, Ideas #297)
+
+No other launchpad has a fixed-size, fixed-time bid on every graduate. Checked with primary sources where they exist
+(platform docs, pump.fun/pump-token, pump.fun/docs/fees updated Oct 8, t.me/s/pump_tech_updates, Dune adam_tehc
+memecoin-wars and pumpfun dashboards, The Block 2026-09-06 and 07-29, Pine Analytics Raydium Q3 report, the Argus
+README on GitHub): bonk.fun / LaunchLab (LP burned or locked, fees buy BONK), Bags, Moonshot, Believe, Heaven, Boop,
+Jupiter Studio, StonkFun (fees buy the platform's top-10 coins), Argus on Arc (creator-set tax into buy-and-burn, no
+schedule), Zora, Clanker, four.meme, flap. Inside pump.fun only USDC pairs (BOOST ~$2,516, but they slide to 0.59x
+by 300 s, #237) and custom pairs (eligibility unknown) are left. BOOST: no change announced; funded from each coin's
+migration reserve.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
