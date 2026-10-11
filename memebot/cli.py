@@ -1233,6 +1233,31 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def equity_curve(store, eq_rows) -> list[float]:
+    """The journal's equity (the trading account) with the profit moved to the vault added back and paper top-ups
+    taken out, for the report's max drawdown: banking a profit isn't a loss and a top-up isn't a gain (report audit,
+    Oct 11: 0.5 SOL banked read as a 25% drawdown)."""
+    import re
+
+    moves: list[tuple[float, float]] = []
+    try:
+        moves += [(r["ts"], float(r["sol_amount"] or 0.0)) for r in store.query("SELECT ts, sol_amount FROM vault_sweeps")]
+        for r in store.query("SELECT ts, message FROM events WHERE kind='paper_topup'"):
+            m = re.search(r"\(\+([\d.]+)", r["message"] or "")
+            if m:
+                moves.append((r["ts"], -float(m.group(1))))
+    except Exception as exc:   # an older journal: the plain curve
+        log.debug("vault sweeps / top-ups unreadable: %s", exc)
+    moves.sort()
+    out, k, adj = [], 0, 0.0
+    for r in eq_rows:   # by time
+        while k < len(moves) and moves[k][0] <= r["ts"]:
+            adj += moves[k][1]
+            k += 1
+        out.append((r["equity_sol"] or 0.0) + adj)
+    return out
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     from .backtest.report import build_report, trades_from_rows
     from .portfolio.store import Store, unwatched
@@ -1258,7 +1283,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         eq_rows = [r for r in eq_rows if r["ts"] >= since]
     slept = [r for r in rows if unwatched(r)]
     rows = [r for r in rows if not unwatched(r)]
-    rep = build_report(trades_from_rows(rows), [r["equity_sol"] for r in eq_rows])
+    rep = build_report(trades_from_rows(rows), equity_curve(store, eq_rows))
     console.rule(f"Journal {path}")
     if since:
         console.print(f"Paper trades opened since {args.since} (UTC); the shadow lines below cover their own windows")
@@ -1971,9 +1996,12 @@ def cmd_paper_topup(args: argparse.Namespace) -> int:
         if to <= old:
             console.print(f"Paper cash is {old:.4f} SOL, already at or above {to:.4f}: nothing to do.")
             return 0
+        from .engine import note_paper_topup
+
         rs = store.kv_get("risk_state") or {}
         rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": to, "halted_until_day": None,
                    "day_start_equity": to, "halt_reason": None, "limit_days": []})
+        note_paper_topup(store, store.kv_get("start_equity"), to - old)
         store.kv_set("cash_sol", to)
         store.kv_set("risk_state", rs)
         store.kv_set("start_equity", to)         # the vault rebuilds from here before banking again

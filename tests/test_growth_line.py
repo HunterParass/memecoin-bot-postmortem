@@ -146,9 +146,9 @@ def gate_book(n_window=40, live_min_trades=None):
     book = ShadowBook(cfg)
     old = book.record(trig("OLD", ts=NOW - 20 * 86400), traded=False)      # starts the 14 days; outside the window
     old.exit_ts, old.ret_pct = NOW - 19 * 86400, 500.0
-    for i in range(n_window):
-        st = book.record(trig(f"M{i}", ts=NOW - 3 * 86400), traded=False)
-        st.exit_ts, st.ret_pct = NOW - 2 * 86400 + i, (8.0 if i % 3 else -20.0)
+    for i in range(n_window):   # spread over the 14 days: the gate needs its own trades to cover them
+        st = book.record(trig(f"M{i}", ts=NOW - 13.5 * 86400 + i * 3600), traded=False)
+        st.exit_ts, st.ret_pct = st.ts + 1800, (8.0 if i % 3 else -20.0)
         if i % 4 == 0:
             st.tick_ret_pct = st.ret_pct - 5.0        # the second-by-second replay, where there is one
     book.record(trig("OPEN", ts=NOW - 600), traded=False)                  # still open: not counted
@@ -186,6 +186,9 @@ def test_report_lines_never_break_the_report():
         @property
         def trades(self):
             raise RuntimeError("journal gone")
+
+        def gate_trades(self, now):
+            return self.trades
     assert report_lines(Broken(), Config(), NOW) == ["Size: not available (journal gone)"]
 
 

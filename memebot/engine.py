@@ -104,6 +104,17 @@ CRASH_PREV_MAX_AGE_S = 300.0  # an older last price doesn't make a drop a "crash
 QUIET_SCANNER_S = 2 * 3600.0   # no BOOST trigger for this long: something is probably blocked
 STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while some are overdue
 PAPER_TOPUP_KEY = "paper_topup_request"   # `memebot paper-topup` while the bot runs: {"to": SOL, "at": ts}
+PAPER_TOPUPS_KEY = "paper_topups"   # {"first_start": SOL, "added": SOL}: money added by hand, not made
+
+
+def note_paper_topup(store, start_before: float | None, added: float) -> None:
+    """Keep what `memebot paper-topup` added and the start it was added to: the daily email's "% since the start"
+    leaves it out, so 0.6 SOL put back by hand doesn't read as 0.6 SOL made back (report audit, Oct 11)."""
+    rec = store.kv_get(PAPER_TOPUPS_KEY) or {}
+    if rec.get("first_start") is None and start_before:
+        rec["first_start"] = float(start_before)
+    rec["added"] = float(rec.get("added") or 0.0) + max(0.0, float(added))
+    store.kv_set(PAPER_TOPUPS_KEY, rec)
 
 
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
@@ -2434,6 +2445,7 @@ class Engine:
         old, to = self.portfolio.cash_sol, float(req["to"])
         if to <= old:
             return
+        note_paper_topup(self.store, self.start_equity, to - old)
         self.portfolio.cash_sol = to
         self.risk.resume(to)
         self.risk.state.peak_equity = to
@@ -2622,6 +2634,31 @@ class Engine:
             self.persist_state()
             await self.notifier.send("status", "memebot stopped. " + self.summary_line())
 
+    def _closed_between(self, start: float, end: float) -> list:
+        """Positions closed in [start, end): this run's, plus the journal's from before a restart (restore_state
+        reloads open positions only, so a restart mid-day dropped the day's earlier trades; report audit, Oct 11)."""
+        from types import SimpleNamespace
+
+        out = {p.id: p for p in self.portfolio.closed if p.closed_at is not None and start <= p.closed_at < end}
+        try:
+            rows = self.store.conn.execute("SELECT id, data FROM positions WHERE status='closed' AND closed_at >= ? "
+                                           "AND closed_at < ?", (start, end)).fetchall()
+        except Exception as exc:
+            log.debug("closed positions read failed: %s", exc)
+            rows = []
+        for row in rows:
+            if row["id"] in out:
+                continue
+            try:
+                d = json.loads(row["data"])
+                out[row["id"]] = SimpleNamespace(
+                    id=row["id"], symbol=d.get("symbol", "?"), strategy=d.get("strategy", "?"),
+                    entry_sol=float(d.get("entry_sol") or 0.0), realized_sol=float(d.get("realized_sol") or 0.0),
+                    closed_at=d.get("closed_at"), exit_reason=d.get("exit_reason"), asleep_s=d.get("asleep_s", 0.0))
+            except Exception as exc:
+                log.debug("closed position %s unreadable: %s", row["id"], exc)
+        return list(out.values())
+
     def daily_report(self, day: str) -> str:
         """Plain-text daily summary (the daily email / Telegram message)."""
         from datetime import datetime, timezone
@@ -2632,15 +2669,24 @@ class Engine:
         mode = "PAPER" if self.executor.simulated else "LIVE"
         lines = [f"Daily summary for {day} (UTC), {mode} mode", ""]
         base = self.start_equity or self.cfg.risk.starting_balance_sol
-        chg = (eq / base - 1) * 100 if base else 0.0
+        # the result since the very start: profit banked in the vault counts, paper top-ups don't (report audit,
+        # Oct 11: the email read -68% while the whole was about even, and +0% after losing 60% and topping up)
+        tops = self.store.kv_get(PAPER_TOPUPS_KEY) or {}
+        first = float(tops.get("first_start") or base or 0.0)
+        added = float(tops.get("added") or 0.0)
+        banked = self.vault.state.swept_sol
+        chg = (eq + banked - first - added) / first * 100 if first else 0.0
+        notes = ([f"{banked:.4f} SOL banked in the vault counted"] if banked else []) + \
+            ([f"{added:.4f} SOL of paper top-ups left out"] if added else [])
         usd = f" (~${eq * self.sol_price:,.0f})" if self.sol_price else ""
-        lines.append(f"Equity: {eq:.4f} SOL{usd}, {chg:+.1f}% since the start ({base:.4f} SOL)")
+        lines.append(f"Equity: {eq:.4f} SOL{usd}, {chg:+.1f}% since the start ({first:.4f} SOL"
+                     + "".join(f"; {n}" for n in notes) + ")")
         if self.vault.state.sweeps or self.vault.state.pending_sol:
             lines.append("Profit vault: " + self.vault.line())
         mm = money_line(self.cfg, eq, base)
         if mm:
             lines.append(mm)
-        closed = [p for p in self.portfolio.closed if p.closed_at is not None and start <= p.closed_at < end]
+        closed = self._closed_between(start, end)
         pnl = sum(p.realized_sol - p.entry_sol for p in closed)
         wins = sum(1 for p in closed if p.realized_sol > p.entry_sol)
         lines.append(f"Closed that day: {len(closed)} trade(s), {wins} won, net {pnl:+.4f} SOL")

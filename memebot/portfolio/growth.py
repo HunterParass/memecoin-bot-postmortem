@@ -164,13 +164,10 @@ def size_lines(returns: list[float], current: float, min_position_sol: float, la
 
 
 def gate_returns(book, now: float) -> list[float]:
-    """The returns (fractions) of the trades the real-money gate averages, chosen exactly as
-    ShadowBook.readiness chooses them: closed shadow trades with an exit in the last live_min_shadow_days, the
-    second-by-second replay where there is one, else the candle replay; both after the book's costs."""
-    days = book.cfg.live_min_shadow_days
-    closed = [t for t in book.trades if t.closed and t.exit_ts is not None]
-    return [(t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct) / 100.0
-            for t in closed if now - t.exit_ts <= days * 86400]
+    """The returns (fractions) of the trades the real-money gate averages (ShadowBook.gate_trades: closed, as the
+    rule buys them, an exit in the last live_min_shadow_days), the second-by-second replay where there is one, else
+    the candle replay; both after the book's costs."""
+    return [(t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct) / 100.0 for t in book.gate_trades(now)]
 
 
 def report_lines(book, cfg, now: float) -> list[str]:

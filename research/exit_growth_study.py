@@ -111,7 +111,8 @@ The 1.2x bar's lead comes from the 27 B TEST coins that were 1.1-1.2x at g+30 (+
   lost on B's TRAIN (15 coins, -2.8) and A's TRAIN (-0.8), and is +0.0 on A's TEST.
 Checks. Fees at a 0.1 SOL stake move no difference by more than 0.25 %/day (split 3, two extra sales). All coins
   (TRAIN + TEST), log growth at 2% against today's: B g+15 +1.07, 1.2x +0.66, all at g+30 -1.97, split 2 -3.63; A
-  g+15 +0.16, 1.2x -0.23, all at g+30 +1.84, split 2 -1.35. Calibration: on pause_rule_study's own pool this simulation gives 1.23 / 0.73, 1.13 /
+  g+15 +0.16, 1.2x -0.23, all at g+30 +1.84, split 2 -1.35.
+  Calibration: on pause_rule_study's own pool this simulation gives 1.23 / 0.73, 1.13 /
   0.49, 0.74 / 0.22 (pause_rule_study printed 1.21 / 0.71, 1.11 / 0.51, 0.76 / 0.24). Every 8-week number above is
   lower than pause_rule_study's, for three reasons: the TEST two thirds miss Oct 4's jackpots (B's TEST trade at 85%
   is ~+0.1% after costs, not +0.8%); the 0.43% fixed fees; and the 2 s fill on the held coins (pause_rule_study sells

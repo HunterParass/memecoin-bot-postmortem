@@ -336,16 +336,19 @@ def simulate(entry_ts: float, entry_price: float, candles: list[tuple], graduate
             break
         if t >= entry_ts + hold_s:
             exit_px, exit_t = o, t
+            amm = graduated_at is not None and t >= graduated_at
             break
         if curve_time_stop_s is not None and t >= entry_ts + curve_time_stop_s \
                 and (graduated_at is None or t < graduated_at):
-            exit_px, exit_t, reason = o, t, "time stop"
+            # a sale on the curve, whatever the coin did after it (report audit, Oct 11)
+            exit_px, exit_t, reason, amm = o, t, "time stop", False
             break
     if exit_px is None:
         limit = hold_s if curve_time_stop_s is None or graduated_at is not None else curve_time_stop_s
         if now < entry_ts + limit + 120 or last is None:
             return None
         exit_t, exit_px = last
+        amm = graduated_at is not None and exit_t >= graduated_at
     sell = costs.sell_amm_pct if amm else costs.sell_curve_pct
     ret = (exit_px / entry_price * (1 - costs.buy_pct / 100) * (1 - sell / 100) - costs.fixed_pct / 100 - 1) * 100
     return exit_t, ret, reason
@@ -1078,7 +1081,9 @@ class ShadowBook:
                         t.tick_ret_pct = t.tick_reason = None
                         t.path_tries = 0
                         t.touch = {}   # the entry rules' reference is re-scored below
-                    t.graduated_at = g
+                    # graduated while we held it: a coin we sold on the curve (the time stop) that graduated later
+                    # is a never-graduate for this trade, however late the bot looked it up (report audit, Oct 11)
+                    t.graduated_at = g if g is None or r["ret"] is None or g <= r["exit_ts"] else None
                     t.fill_model = FILL_MODEL
                     if r["ret"] is None:
                         t.no_entry, t.reason, t.ret_pct, t.exit_ts = True, r["reason"], None, None
@@ -1315,7 +1320,11 @@ class ShadowBook:
             until = start + EARLY_PATH_S if early_only else exit_ts + 120
             try:
                 if t.graduated_at is None:  # trades closed by older versions didn't keep it
-                    t.graduated_at = self._grad.get(t.mint) or await api.graduated_at(t.mint)
+                    g = self._grad.get(t.mint) or await api.graduated_at(t.mint)
+                    if g is not None:
+                        self._grad[t.mint] = g
+                    # kept only if it graduated while held, as resolve_once keeps it (report audit, Oct 11)
+                    t.graduated_at = g if g is None or not t.closed or t.exit_ts is None or g <= t.exit_ts else None
                 rows, covered = await api.trades_between(t.mint, start - PATH_LEAD_S, until, PATH_PAGES)
             except Exception as exc:
                 log.debug("price path of %s: %s", t.symbol, exc)
@@ -1720,9 +1729,12 @@ class ShadowBook:
         """Ideas #242: the last `days` UTC days of closed shadow trades (as the rule buys them), one line a day, to
         see whether a week is one lucky day."""
         cut = self.cfg.min_climb_avg_buy_sol
+        # from a UTC midnight: today so far and the days - 1 before it, each whole (7 x 24 h grouped by date showed
+        # an 8th, half day as a quiet one; report audit, Oct 11)
+        start = now - now % 86400 - (days - 1) * 86400
         by_day: dict[str, list[ShadowTrade]] = {}
         for t in self.trades:
-            if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400 and not small_climb(t, cut):
+            if t.closed and t.exit_ts is not None and t.exit_ts >= start and not small_climb(t, cut):
                 by_day.setdefault(datetime.fromtimestamp(t.exit_ts, tz=timezone.utc).strftime("%a %b %d"), []).append(t)
         if not by_day:
             return []
@@ -2029,6 +2041,14 @@ class ShadowBook:
         by_mint.update({t.mint: t for t in self.trades})  # memory is at least as fresh as the store
         return sorted(by_mint.values(), key=lambda t: t.ts)
 
+    def gate_trades(self, now: float) -> list[ShadowTrade]:
+        """The trades the real-money gate judges: closed shadow trades with an exit in the last live_min_shadow_days,
+        as the rule buys them (the small-buy skip applied, like every other "as the rule buys them" number: counting
+        the climbs it skips could open the gate on coins real money would never buy; report audit, Oct 11)."""
+        days, cut = self.cfg.live_min_shadow_days, self.cfg.min_climb_avg_buy_sol
+        return [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
+                and not small_climb(t, cut)]
+
     def readiness(self, now: float) -> tuple[bool, str]:
         """May BOOST trade real money? Only after enough shadow trades, over enough days, came out ahead."""
         cfg = self.cfg
@@ -2039,9 +2059,15 @@ class ShadowBook:
         span = (now - min(t.ts for t in closed)) / 86400
         if span < days:
             return False, f"{span:.1f} of {days:.0f} days of shadow trades so far"
+        trades = self.gate_trades(now)
+        # the trades it averages must cover the period themselves: one old trial trade doesn't make 9 days 14 (a day's
+        # slack for the first trade's exact time; report audit, Oct 11)
+        covered = (now - min(t.ts for t in trades)) / 86400 if trades else 0.0
+        if covered < days - 1:
+            return False, (f"the last {days:.0f} days' shadow trades start only {covered:.1f} days ago (the bot "
+                           f"wasn't running before that)")
         # The second-by-second replay where it exists: the candles flatter crashes (#136, #171).
-        window = [t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
-                  for t in closed if now - t.exit_ts <= days * 86400]
+        window = [t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct for t in trades]
         if len(window) < cfg.live_min_shadow_trades:
             return False, f"{len(window)} of {cfg.live_min_shadow_trades} shadow trades in the last {days:.0f} days"
         avg = statistics.mean(window)
@@ -2165,8 +2191,11 @@ class ShadowBook:
         counting 0 for it, so it compares total profit. The noise band is two standard errors of that
         paired difference; a variant only "leads" or "trails" outside it, on `min_triggers`+ triggers."""
         names = list(self.cfg.shadow_variants)
+        # the small-buy climbs the current rules skip are left out on both sides: counted, the "current rules" were
+        # charged with coins they never buy and a variant that dropped them read backwards (report audit, Oct 11)
+        cut = self.cfg.min_climb_avg_buy_sol
         rows = [t for t in self.trades if t.done and now - t.ts <= days * 86400
-                and all(n in t.variants for n in names)]
+                and all(n in t.variants for n in names) and not small_climb(t, cut)]
         base = [t.ret_pct for t in rows if t.ret_pct is not None]
         if not names or not rows or not base:
             return []
