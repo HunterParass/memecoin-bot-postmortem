@@ -1,6 +1,7 @@
 """Laptop mode: staying awake, and noticing when the computer slept anyway."""
 
 import argparse
+import asyncio
 import sys
 
 from memebot.engine import Engine
@@ -279,3 +280,141 @@ def test_a_paper_journal_cant_start_real_money():
     assert "paper mode" in paper_journal_reason(store2)
     store2.kv_set("mode", "live")
     assert paper_journal_reason(store2) is None
+
+
+def test_boost_trades_held_far_past_the_time_stop_before_the_marking_are_kept_apart(tmp_path, capsys):
+    """The +1,220% coin closed before Oct 1, when nothing marked a shutdown: its exit read "time stop (~1430m)", so the
+    report, the review, paper-vs-shadow and the dashboard counted it as a watched trade (ROUND3 22: "+0.51 SOL, all
+    from one +1,220% coin"). A watched BOOST trade ends within ~2 h."""
+    from memebot.cli import cmd_report
+    from memebot.dashboard.data import insights
+    from memebot.config import Config
+    from memebot.models import Position, PositionStatus, Stage
+    from memebot.portfolio.store import unwatched
+
+    db = tmp_path / "j.db"
+    s = Store(str(db))
+    for i, (pnl, why, held_min, strat) in enumerate([
+            (0.61, "time stop (1430m, +1220.0%)", 1430, "boost"),                        # PC off, no mark
+            (-0.04, "time stop (120m, -80.0%)", 120, "boost"),                           # watched
+            (0.01, "sell into BOOST buyback (301s after graduation, +20%)", 125, "boost"),  # graduated at 120 min
+            (0.01, "time stop (300m, +2.0%)", 300, "momentum")]):                        # other strategies: unchanged
+        p = Position(mint=f"M{i}", symbol=f"S{i}", strategy=strat, stage=Stage.CURVE, entry_price_usd=1.0,
+                     entry_sol=0.05, tokens=1.0, opened_at=1_790_000_000.0)
+        p.realized_sol, p.status, p.exit_reason = 0.05 + pnl, PositionStatus.CLOSED, why
+        p.closed_at = p.opened_at + held_min * 60
+        s.upsert_position(p)
+    rows = {r["mint"]: r for r in s.closed_positions()}
+    assert "held 23.8 h" in unwatched(rows["M0"])
+    assert not any(unwatched(rows[m]) for m in ("M1", "M2", "M3"))
+    from memebot.portfolio.store import MARKED_SINCE, why_unwatched
+    # after Oct 1 the marking (asleep_s) decides: a long watched hold under a longer time stop isn't flagged
+    assert why_unwatched(0.0, "time stop (300m, -50%)", "boost", 5 * 3600, MARKED_SINCE + 86400) is None
+    kinds = {e["kind"]: e["pnl_sol"] for e in insights(s, Config(), 1_790_000_000.0 + 86400)["exits"]}
+    assert round(kinds["time stop"], 4) == -0.03             # the Insights tab's time stops no longer hold the +0.61
+    s.close()
+    cmd_report(argparse.Namespace(config="does-not-exist.yaml", db=str(db), since=None))
+    out = capsys.readouterr().out
+    assert "Trades: 3" in out and "1 unwatched trade(s)" in out
+
+
+async def test_a_coin_that_graduated_while_the_bot_was_off_is_not_time_stopped_on_an_indexer_quote():
+    """PC off 23 h with a BOOST coin on the curve; it graduated meanwhile. At start-up the positions loop runs before the
+    on-chain loop has a SOL price, and the indexer answered through Jupiter (no dex id): the coin stayed "on the curve"
+    and the 120-minute time stop sold it, so the graduation was never recorded."""
+    from datetime import datetime, timezone
+
+    from memebot.data.pool_price import CurvePrice, PoolPrice
+    from memebot.models import MarketSnapshot, Position, Stage
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    eng, market, clock = make_engine()
+    t0, entry = clock.now(), GRAD_PRICE_SOL * 0.85
+    p = Position(mint="WIN", symbol="WIN", strategy="boost", stage=Stage.CURVE, entry_price_usd=entry * 117.0,
+                 entry_sol=0.05, tokens=0.05 / entry, opened_at=t0)
+    eng.portfolio.positions[p.mint] = p
+    eng.store.upsert_position(p)
+    clock.advance(600)
+    await eng.record_equity_once()
+    clock.advance(23 * 3600)                                          # shut down, no clean stop
+
+    class Chain:
+        async def curve_prices(self, mints):
+            return {m: CurvePrice(0.0, 0.0, True) for m in mints}     # the curve completed
+
+        async def prices(self, items):
+            return {m: PoolPrice(entry * 13.2, 100.0, 1.0) for m, _ in items}
+
+        def forget(self, mint):
+            pass
+
+    class PumpSwap:
+        async def pool(self, mint):
+            return {"address": "POOL", "timestamp": datetime.fromtimestamp(t0 + 1200, tz=timezone.utc).isoformat()}
+
+    async def jupiter_quote(mints, enrich=True):
+        return {m: MarketSnapshot(mint=m, ts=clock.now(), price_usd=entry * 13.2 * 117.0, liquidity_usd=150_000,
+                                  pair_address="BondingCurve", sol_price_usd=117.0, sources=["jupiter"]) for m in mints}
+
+    market.snapshots = jupiter_quote
+    eng2 = Engine(eng.cfg, market, eng.executor, eng.store, clock=clock)
+    eng2.pool_prices, eng2.pumpswap = Chain(), PumpSwap()
+    eng2.restore_state()
+    q = eng2.portfolio.positions["WIN"]
+    await eng2.manage_positions_once()                                # first pass, as run() starts
+    assert q.is_open, q.exit_reason
+    await eng2.fast_exits_once()                                      # the curve read: graduated
+    for _ in range(3):
+        await asyncio.sleep(0)                                        # the pool lookup moves the clock back
+    clock.advance(2)
+    await eng2.fast_exits_once()
+    await asyncio.sleep(0)
+    assert not q.is_open and q.exit_reason.startswith("graduated ") and q.migrated_at == t0 + 1200
+    assert q.asleep_s >= 23 * 3600
+
+
+async def test_paper_does_not_sell_a_restored_graduate_on_the_price_saved_before_a_shutdown():
+    """The PC died between a coin's graduation and finding its pool. At the next start the fast loop's "past the sale,
+    no pool to price from" rule sold it on pos.last_price_usd, the price saved before the shutdown (23 h old)."""
+    from memebot.models import MarketSnapshot, Position, Stage
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    eng, market, clock = make_engine()
+    t0, entry = clock.now(), GRAD_PRICE_SOL * 0.85
+    p = Position(mint="G", symbol="G", strategy="boost", stage=Stage.MIGRATED, entry_price_usd=entry * 117.0,
+                 entry_sol=0.05, tokens=0.05 / entry, opened_at=t0, migrated_at=t0 + 1200)
+    p.last_price_usd = entry * 1.05 * 117.0
+    eng.portfolio.positions[p.mint] = p
+    eng.store.upsert_position(p)
+    clock.advance(1300)
+    await eng.record_equity_once()
+    clock.advance(23 * 3600)
+
+    class Chain:
+        async def curve_prices(self, mints):
+            return {}
+
+        async def prices(self, items):
+            return {}
+
+        def forget(self, mint):
+            pass
+
+    eng2 = Engine(eng.cfg, market, eng.executor, eng.store, clock=clock)
+    eng2.pool_prices = Chain()
+    eng2.restore_state()
+    eng2.sol_price = 117.0
+    q = eng2.portfolio.positions["G"]
+    await eng2.fast_exits_once()
+    await asyncio.sleep(0)
+    assert q.is_open                                                  # not on the 23-hour-old price
+
+    async def pool_quote(mints, enrich=True):
+        return {m: MarketSnapshot(mint=m, ts=clock.now(), price_usd=entry * 3.0 * 117.0, liquidity_usd=150_000,
+                                  dex_id="pumpswap", pair_address="POOL", sol_price_usd=117.0,
+                                  sources=["dexscreener"]) for m in mints}
+
+    market.snapshots = pool_quote
+    clock.advance(10)
+    await eng2.manage_positions_once()
+    assert not q.is_open and q.exit_reason.startswith("graduated ") and q.realized_sol > 0.12   # today's price

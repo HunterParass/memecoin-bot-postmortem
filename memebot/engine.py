@@ -343,6 +343,10 @@ class Engine:
                     pool_open_s=d.get("pool_open_s"),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
+                # the on-chain curve read decides first whether a curve coin graduated while the bot was off: the
+                # positions loop runs first at start-up, and an indexer quote naming no AMM (Jupiter's fallback) left
+                # a graduate on the curve, so the time stop sold it ("time stop (1390m, +1220%)", no graduation kept)
+                self._fast_price_at[pos.mint] = self.clock.now()
                 self.portfolio.positions[pos.mint] = pos
             except Exception as exc:
                 log.warning("could not restore position %s: %s", row["id"], exc)
@@ -1811,8 +1815,11 @@ class Engine:
             snap = tape_snap if snap is None else tape_snap.merge(snap)
         price = snap.price_usd if snap else None
         ex = self.cfg.exits_for(pos.strategy)
+        # paper needs a price seen in this run: after a restart the last one was saved before the bot stopped (hours
+        # old after a shutdown) and a paper sale on it is a made-up result (the no-price emergency below still sells)
+        last_ok = not self.executor.simulated or pos.mint in self._price_src
         if not price and pos.migrated_at is not None and not pos.boost_sold and ex.sell_into_boost_pct > 0 \
-                and now - pos.migrated_at >= ex.boost_sell_after_s:
+                and now - pos.migrated_at >= ex.boost_sell_after_s and last_ok:
             # past the BOOST sale with no fresh price: sell on the last one rather than ride into the dump
             # (engine audit, Oct 6)
             await self._sell(pos, 1.0, f"BOOST sale without a fresh price ({now - pos.migrated_at:.0f}s after "

@@ -100,16 +100,27 @@ CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 
 
 LATE_SALE_S = 900.0   # a BOOST coin sells ~300-400 s after graduation; a sale 15+ min after it wasn't watched
+# A watched BOOST trade is over within ~2 h: the curve time stop (120 min, no minimum gain) or the sale at most 360 s
+# after graduation. One held far longer sat through a shutdown, a sleep or an outage. Before Oct 1 nothing marked
+# those, and only a "graduated Ns ago" sale was recognised: the +1,220% coin ("time stop" ~24 h after the buy) counted.
+BOOST_WATCHED_HOLD_S = 3 * 3600.0
+MARKED_SINCE = 1_790_816_103.0   # Oct 1 2026, 00:55 UTC (6046d01): from then on asleep_s marks them, so a longer
+                                 # time stop set later can't make a watched trade look unwatched
 
 
-def why_unwatched(asleep: float, exit_reason: str | None) -> str | None:
+def why_unwatched(asleep: float, exit_reason: str | None, strategy: str | None = None,
+                  held_s: float | None = None, closed_at: float | None = None) -> str | None:
     """Why a closed trade's result doesn't measure the strategy (the bot wasn't watching when it should have sold),
-    or None. Marked trades (asleep) since Oct 1; older ones show it as a sale long after graduation."""
+    or None. Marked trades (asleep) since Oct 1; older ones show it as a sale long after graduation, or as a BOOST
+    trade held far past the 2-hour time stop."""
     if asleep and asleep > 0:
         return f"open while the computer slept or the bot was off ({asleep / 60:.0f} min)"
     m = re.search(r"graduated (\d+)s ago", exit_reason or "")
     if m and float(m.group(1)) >= LATE_SALE_S:
         return f"sold {float(m.group(1)) / 60:.0f} min after graduation (the bot wasn't running)"
+    if strategy == "boost" and held_s is not None and held_s > BOOST_WATCHED_HOLD_S \
+            and closed_at is not None and closed_at < MARKED_SINCE:
+        return f"held {held_s / 3600:.1f} h (a watched BOOST trade ends within ~2 h: the bot wasn't running)"
     return None
 
 
@@ -119,7 +130,12 @@ def unwatched(row) -> str | None:
         reason = row["exit_reason"]
     except (KeyError, IndexError):
         reason = None
-    return why_unwatched(asleep_s(row), reason)
+    try:
+        strategy, opened, closed = row["strategy"], row["opened_at"], row["closed_at"]
+    except (KeyError, IndexError):
+        strategy, opened, closed = None, None, None
+    held = closed - opened if opened is not None and closed is not None else None
+    return why_unwatched(asleep_s(row), reason, strategy, held, closed)
 
 
 def asleep_s(row) -> float:

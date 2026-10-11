@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..portfolio.store import Store
+from ..portfolio.store import Store, why_unwatched
 from ..strategy.boost import GRAD_PRICE_SOL, HYBRID_HOLD_X, break_even_grad
 
 TICK_POINTS = 600          # most points a lane chart gets (downsampled evenly)
@@ -99,6 +99,15 @@ def _position(d: dict, store: Store, cfg, now: float) -> dict:
     }
 
 
+def _unwatched(d: dict) -> bool:
+    """The report's rule (store.why_unwatched) for a position's saved record: marked as slept through, or (before the
+    marking, Oct 1) sold long after graduation or held far past BOOST's 2-hour time stop."""
+    opened, closed = _num(d.get("opened_at")), _num(d.get("closed_at"))
+    held = closed - opened if opened is not None and closed is not None else None
+    return why_unwatched(_num(d.get("asleep_s")) or 0.0, d.get("exit_reason"), d.get("strategy"), held,
+                         closed) is not None
+
+
 def _closed(d: dict, store: Store) -> dict:
     tokens = _num(d.get("tokens")) or 0.0
     entry_sol = _num(d.get("entry_sol")) or 0.0
@@ -110,7 +119,7 @@ def _closed(d: dict, store: Store) -> dict:
         "opened_at": opened, "closed_at": closed, "entry_sol": entry_sol, "pnl_sol": pnl,
         "pnl_pct": pnl / entry_sol * 100 if entry_sol else None, "reason": str(d.get("exit_reason") or ""),
         "entry_px": entry_sol / tokens if tokens > 0 else None, "graduated_at": _num(d.get("migrated_at")),
-        "unwatched": (_num(d.get("asleep_s")) or 0.0) > 0,
+        "unwatched": _unwatched(d),
         "ticks": _ticks(store, d["mint"], opened, closed, SPARK_POINTS) if opened is not None else [],
     }
 
@@ -338,7 +347,7 @@ def insights(store: Store, cfg, now: float, days: float = 30.0) -> dict:
         except ValueError:
             continue
         entry = _num(d.get("entry_sol")) or 0.0
-        if entry <= 0 or (_num(d.get("asleep_s")) or 0) > 0:      # unwatched trades are kept apart, as in the report
+        if entry <= 0 or _unwatched(d):      # unwatched trades are kept apart, as in the report
             continue
         pnl = (_num(d.get("realized_sol")) or 0.0) - entry
         pct = pnl / entry * 100
