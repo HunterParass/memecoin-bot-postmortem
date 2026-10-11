@@ -14,39 +14,121 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="bar" id="bar" aria-live="polite"><span class="name">memebot</span><span class="muted">connecting…</span></header>
-<main class="page" id="page">
-  <section class="lanes" aria-labelledby="h-open">
-    <h2 id="h-open">Open positions <span class="count" id="open-count"></span></h2>
-    <div id="lanes"></div>
+<header class="top">
+  <div class="bar" id="bar" aria-live="polite"><span class="name">memebot</span><span class="muted">connecting…</span></div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#live" data-tab="live">Live</a>
+    <a href="#trades" data-tab="trades">Trades</a>
+    <a href="#results" data-tab="results">Results</a>
+    <a href="#insights" data-tab="insights">Insights</a>
+    <a href="#settings" data-tab="settings">Settings</a>
+  </nav>
+</header>
+
+<main id="page">
+  <!-- Live: what the bot holds right now, and what it just did -->
+  <section class="view two" id="view-live" aria-labelledby="h-open">
+    <div class="main">
+      <h2 id="h-open">Open positions <span class="count" id="open-count"></span></h2>
+      <div id="lanes"></div>
+    </div>
+    <aside class="side">
+      <h2>Today</h2>
+      <dl class="numbers" id="today"></dl>
+      <h2 class="gap">Activity</h2>
+      <ol class="feed" id="feed"></ol>
+    </aside>
   </section>
-  <aside class="side">
-    <section aria-labelledby="h-decide">
+
+  <!-- Trades: every closed trade; hover (or tap) a row for its chart -->
+  <section class="view" id="view-trades" aria-labelledby="h-trades" hidden>
+    <h2 id="h-trades">Closed trades</h2>
+    <div class="filters" id="filters">
+      <span class="group" data-filter="kind">
+        <button data-v="all" aria-pressed="true">All</button>
+        <button data-v="won" aria-pressed="false">Won</button>
+        <button data-v="lost" aria-pressed="false">Lost</button>
+        <button data-v="timestop" aria-pressed="false">Time stops</button>
+      </span>
+      <span class="group" data-filter="period">
+        <button data-v="1" aria-pressed="false">Today</button>
+        <button data-v="7" aria-pressed="true">7 days</button>
+        <button data-v="30" aria-pressed="false">30 days</button>
+        <button data-v="all" aria-pressed="false">All</button>
+      </span>
+      <input type="search" id="trade-search" placeholder="Find a coin" aria-label="Find a coin" autocomplete="off">
+    </div>
+    <p class="summary-line" id="trades-summary"></p>
+    <div class="scroll"><table id="trades-table"></table></div>
+    <p class="muted small">Hover a row (or tap it on a phone) to see the coin's price while we held it, where we bought and where we sold.</p>
+  </section>
+
+  <!-- Results: the numbers the real-money decision rests on -->
+  <section class="view two" id="view-results" aria-labelledby="h-decide" hidden>
+    <div class="main narrow">
       <h2 id="h-decide">The numbers that decide</h2>
       <dl class="numbers" id="numbers"></dl>
       <div class="size" id="size"></div>
-    </section>
-    <section aria-labelledby="h-equity">
-      <h2 id="h-equity">Equity, last 30 days <span class="count">SOL, vault included, top-ups left out</span></h2>
+    </div>
+    <div class="side wide">
+      <h2>Equity, last 30 days <span class="count">SOL, vault included, top-ups left out</span></h2>
       <div class="chart" id="equity-chart" tabindex="0" aria-label="Equity over the last 30 days"></div>
       <details><summary>Show as a table</summary><table id="equity-table"></table></details>
-    </section>
-    <section aria-labelledby="h-daily">
-      <h2 id="h-daily">Result by day, last 14 days <span class="count">SOL, UTC days</span></h2>
+      <h2 class="gap">Result by day, last 14 days <span class="count" id="daily-tz"></span></h2>
       <div class="chart" id="daily-chart" tabindex="0" aria-label="Result by day"></div>
       <details><summary>Show as a table</summary><table id="daily-table"></table></details>
-    </section>
-    <section aria-labelledby="h-feed">
-      <h2 id="h-feed">Activity</h2>
-      <ol class="feed" id="feed"></ol>
-    </section>
-  </aside>
-  <section class="closed" aria-labelledby="h-closed">
-    <h2 id="h-closed">Closed trades <span class="count" id="closed-count"></span></h2>
-    <div class="scroll"><table id="closed"></table></div>
+    </div>
+  </section>
+
+  <!-- Insights: patterns in our own trades, and the nightly Claude review -->
+  <section class="view" id="view-insights" aria-labelledby="h-insights" hidden>
+    <h2 id="h-insights">What our trades show <span class="count" id="ins-span"></span></h2>
+    <ol class="findings" id="findings"></ol>
+    <div class="cols">
+      <div>
+        <h2 class="gap">How each kind of exit did <span class="count">SOL in total</span></h2>
+        <div class="chart" id="exit-chart" tabindex="0" aria-label="Result by exit type"></div>
+      </div>
+      <div>
+        <h2 class="gap">Result by hour of the buy <span class="count" id="hour-tz"></span></h2>
+        <div class="chart" id="hour-chart" tabindex="0" aria-label="Average result by hour"></div>
+      </div>
+    </div>
+    <h2 class="gap">Graduated after the buy, week by week <span class="count">shadow trades as the rule buys them</span></h2>
+    <div class="chart" id="week-chart" tabindex="0" aria-label="Graduation share by week"></div>
+    <h2 class="gap">The big losers <span class="count">trades that lost 50% or more, with saved prices</span></h2>
+    <div class="scroll"><table id="losers"></table></div>
+    <h2 class="gap">The nightly Claude review</h2>
+    <div id="review" class="review"></div>
+  </section>
+
+  <!-- Settings: this page's options, and the bot's own settings (read-only) -->
+  <section class="view two" id="view-settings" aria-labelledby="h-page" hidden>
+    <div class="main narrow">
+      <h2 id="h-page">This page</h2>
+      <form class="prefs" id="prefs">
+        <label>Time <select name="tz"><option value="local">Your time zone</option><option value="UTC">UTC</option></select></label>
+        <label>Clock <select name="clock"><option value="auto">Like this computer</option><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+        <label>Theme <select name="theme"><option value="auto">Like this computer</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+        <label>Updates <select name="refresh"><option value="1">Every second</option><option value="2">Every 2 s</option><option value="5">Every 5 s</option><option value="10">Every 10 s</option></select></label>
+        <label>Amounts <select name="usd"><option value="0">SOL</option><option value="1">SOL and US$</option></select></label>
+        <label>Sound on a buy or a sale <select name="sound"><option value="0">Off</option><option value="1">On</option></select></label>
+        <button type="button" id="sound-test">Play the sounds</button>
+      </form>
+      <p class="muted small">Saved in this browser only. Nothing here changes the bot.</p>
+      <h2 class="gap">About</h2>
+      <dl class="numbers" id="about"></dl>
+    </div>
+    <div class="side wide">
+      <h2>The bot's settings <span class="count">read-only</span></h2>
+      <p class="muted small">What the bot runs with. Change one with <span class="mono">memebot set key=value</span> in a terminal, then <span class="mono">memebot restart</span>.</p>
+      <table id="bot-settings"></table>
+    </div>
   </section>
 </main>
-<footer id="foot">Read-only: this page can't trade. Data from the bot's journal, every 2 s.</footer>
+
+<div class="pop" id="pop" hidden></div>
+<footer id="foot">Read-only: this page can't trade. Data from the bot's journal.</footer>
 <script src="/app.js" defer></script>
 </body>
 </html>

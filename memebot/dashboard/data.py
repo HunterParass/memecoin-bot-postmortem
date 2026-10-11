@@ -178,6 +178,7 @@ def live(store: Store, cfg, now: float, demo: bool = False) -> dict:
     risk = _kv(store, "risk_state") or {}
     paused = _kv(store, "paused_strategies") or {}
     symbols = {p["mint"]: p["symbol"] for p in opened + closed}
+    usd = _rows(store, "SELECT sol_usd FROM trades WHERE sol_usd > 0 ORDER BY ts DESC LIMIT 1")
     return {
         "now": now, "demo": demo, "mode": (_kv(store, "mode") or cfg.mode or "paper"),
         "bot_seen_at": max(seen) if seen else None,
@@ -187,7 +188,7 @@ def live(store: Store, cfg, now: float, demo: bool = False) -> dict:
         "kill_switch": bool(risk.get("kill_switch")), "kill_reason": risk.get("kill_reason"),
         "halt_reason": risk.get("halt_reason") if risk.get("halted_until_day") else None,
         "paused": sorted(paused) if isinstance(paused, dict) else [], "manual_pause": bool(_kv(store, "manual_pause")),
-        "grad_price_sol": GRAD_PRICE_SOL, "hold_x": HYBRID_HOLD_X,
+        "grad_price_sol": GRAD_PRICE_SOL, "hold_x": HYBRID_HOLD_X, "sol_usd": _num(usd[0]["sol_usd"]) if usd else None,
         "positions": opened, "closed": closed, "feed": _feed(store, now, symbols),
     }
 
@@ -224,6 +225,10 @@ def summary(store: Store, cfg, now: float) -> dict:
                    (_utc_midnight(now) - 13 * 86400,)):
         day = datetime.fromtimestamp(r["closed_at"], tz=timezone.utc).strftime("%Y-%m-%d")
         daily.setdefault(day, []).append(r["pnl_sol"] or 0.0)
+    # each trade's close and result, so the page can group by day in the viewer's own time zone
+    out["closed_15d"] = [[r["closed_at"], _num(r["pnl_sol"]) or 0.0] for r in _rows(
+        store, "SELECT closed_at, pnl_sol FROM positions WHERE status='closed' AND closed_at >= ? ORDER BY closed_at",
+        (now - 15 * 86400,))]
     days = [datetime.fromtimestamp(_utc_midnight(now) - k * 86400, tz=timezone.utc).strftime("%Y-%m-%d")
             for k in range(13, -1, -1)]
     out["daily"] = [{"day": d, "pnl_sol": sum(daily.get(d, [])), "trades": len(daily.get(d, []))} for d in days]
@@ -246,3 +251,234 @@ def summary(store: Store, cfg, now: float) -> dict:
     except Exception as exc:   # a measurement: the rest of the page still shows
         out["boost"] = {"error": f"{type(exc).__name__}: {exc}"}
     return out
+
+
+# ---- the Trades tab: the closed-trade history, and one trade's full path for the popup chart ----------------------
+
+def trades(store: Store, limit: int = 300) -> list[dict]:
+    """Closed trades, newest first, each with a sparkline."""
+    out = []
+    for r in _rows(store, "SELECT data FROM positions WHERE status='closed' ORDER BY closed_at DESC LIMIT ?",
+                   (max(1, min(int(limit), 1000)),)):
+        try:
+            d = json.loads(r["data"])
+            c = _closed(d, store)
+            c["id"] = d.get("id")
+            out.append(c)
+        except (ValueError, KeyError):
+            continue
+    return out
+
+
+def trade(store: Store, cfg, pos_id: str, now: float) -> dict | None:
+    """One position (open or closed) with its full price path, for the popup chart."""
+    rows = _rows(store, "SELECT data, status FROM positions WHERE id=?", (pos_id,))
+    if not rows:
+        return None
+    d = json.loads(rows[0]["data"])
+    if rows[0]["status"] == "open":
+        out = _position(d, store, cfg, now)
+    else:
+        out = _closed(d, store)
+        out["ticks"] = _ticks(store, d["mint"], out["opened_at"], out["closed_at"], TICK_POINTS)
+        ex = cfg.exits_for(d.get("strategy") or "boost")
+        g, hyb = out["graduated_at"], _num(getattr(ex, "boost_hybrid_at_s", 0.0)) or 0.0
+        out["hybrid_at"] = g + hyb if g is not None and hyb > 0 else None
+        out["sale_at"] = (g + ex.boost_sell_after_s) if g is not None and ex.sell_into_boost_pct > 0 else None
+        out["exit_px"] = out["ticks"][-1][1] if out["ticks"] else None
+    out["id"], out["status"] = d.get("id"), rows[0]["status"]
+    return out
+
+
+# ---- the Insights tab ----------------------------------------------------------------------------------------------
+
+def _price_at(ticks: list[list[float]], sec: float) -> float | None:
+    best = None
+    for t, p in ticks:
+        if t > sec:
+            break
+        best = p
+    return best
+
+
+def _latest_review(cfg) -> dict | None:
+    """The newest nightly Claude review the bot wrote (reports/review-DATE.json), if there is one."""
+    folder = Path(getattr(cfg.review, "out_dir", "reports") or "reports")
+    files = sorted(folder.glob("review-*.json")) if folder.is_dir() else []
+    files = [f for f in files if not f.name.endswith("-context.json")]
+    if not files:
+        return None
+    try:
+        r = json.loads(files[-1].read_text(encoding="utf-8")).get("review") or {}
+    except (OSError, ValueError):
+        return None
+    keep = ("headline", "verdict", "what_worked", "what_lost_money", "filter_analysis", "proposals")
+    return {"day": files[-1].stem.replace("review-", ""), **{k: r.get(k) for k in keep}}
+
+
+def insights(store: Store, cfg, now: float, days: float = 30.0) -> dict:
+    """Patterns in our own trades, worked out from the journal (no AI needed): how each kind of exit did, the big
+    losers' shape (their peak after the buy, from the saved prices), what selling coins still on the bonding curve
+    after N minutes would have changed (Ideas #306), and the graduation share week by week. Plus the latest nightly
+    Claude review, when the bot has written one. `rows` let the page group by hour in the viewer's own time zone."""
+    from ..strategy.boost import exit_kind
+
+    rows, losers, lag = [], [], {10: [0, 0.0, 0, 0], 30: [0, 0.0, 0, 0]}   # n, SOL change, never-grads, late grads
+    by_exit: dict[str, list[float]] = {}
+    for r in _rows(store, "SELECT data FROM positions WHERE status='closed' AND closed_at >= ? ORDER BY closed_at",
+                   (now - days * 86400,)):
+        try:
+            d = json.loads(r["data"])
+        except ValueError:
+            continue
+        entry = _num(d.get("entry_sol")) or 0.0
+        if entry <= 0 or (_num(d.get("asleep_s")) or 0) > 0:      # unwatched trades are kept apart, as in the report
+            continue
+        pnl = (_num(d.get("realized_sol")) or 0.0) - entry
+        pct = pnl / entry * 100
+        opened, closed = _num(d.get("opened_at")), _num(d.get("closed_at"))
+        g = _num(d.get("migrated_at"))
+        kind = exit_kind(str(d.get("exit_reason") or ""))
+        by_exit.setdefault(kind, []).append(pnl)
+        rows.append([opened, round(pct, 2), round(pnl, 6), kind, g is not None and g <= (closed or now)])
+        tokens = _num(d.get("tokens")) or 0.0
+        entry_px = entry / tokens if tokens > 0 else None
+        ticks = _ticks(store, d["mint"], opened, closed, 10_000) if opened and closed and entry_px else []
+        if ticks and pct <= -50:
+            peak = max(ticks, key=lambda k: k[1])
+            losers.append({"symbol": str(d.get("symbol") or "?"), "pct": pct, "peak_pct": (peak[1] / entry_px - 1) * 100,
+                           "peak_s": peak[0], "held_s": (closed - opened), "graduated": g is not None})
+        for n, acc in lag.items():   # still on the curve n minutes in, and we still held it then
+            at = opened + n * 60 if opened else None
+            if not ticks or at is None or closed is None or closed <= at or (g is not None and g <= at):
+                continue
+            px = _price_at(ticks, n * 60)
+            if px is None or ticks[-1][0] < n * 60:
+                continue
+            acc[0] += 1
+            acc[1] += entry * (px / entry_px - 1) - pnl          # sold then, against what really happened
+            acc[2 if g is None else 3] += 1
+    total_loss = -sum(x for v in by_exit.values() for x in v if x < 0)
+    exits = sorted(({"kind": k, "n": len(v), "pnl_sol": sum(v), "avg_pct": None, "share_of_losses":
+                     (-sum(x for x in v if x < 0) / total_loss) if total_loss > 0 else 0.0}
+                    for k, v in by_exit.items()), key=lambda e: e["pnl_sol"])
+    pct_by_kind: dict[str, list[float]] = {}
+    for row in rows:
+        pct_by_kind.setdefault(row[3], []).append(row[1])
+    for e in exits:
+        e["avg_pct"] = sum(pct_by_kind[e["kind"]]) / len(pct_by_kind[e["kind"]])
+    weeks = []
+    try:
+        from ..cli import boost_book
+
+        book = boost_book(cfg, store)
+        for k in range(3, -1, -1):
+            lo, hi = now - (k + 1) * 7 * 86400, now - k * 7 * 86400
+            ts = [t for t in book.trades if t.closed and t.exit_ts is not None and lo < t.exit_ts <= hi]
+            kept, _ = book.scorecard_sets(hi, 7.0)
+            if kept:
+                weeks.append({"end": hi, "n": len(kept),
+                              "graduated": sum(t.graduated_at is not None for t in kept) / len(kept),
+                              "avg_pct": sum(t.ret_pct for t in kept) / len(kept), "all": len(ts)})
+    except Exception as exc:
+        weeks = [{"error": f"{type(exc).__name__}: {exc}"}]
+    findings = _findings(exits, losers, lag, weeks, len(rows))
+    return {"days": days, "rows": rows, "exits": exits, "losers": losers[-30:],
+            "laggards": {str(n): {"n": a[0], "change_sol": a[1], "never_graduated": a[2], "graduated_later": a[3]}
+                         for n, a in lag.items()},
+            "weeks": weeks, "findings": findings, "review": _latest_review(cfg)}
+
+
+def _findings(exits, losers, lag, weeks, n) -> list[dict]:
+    """Plain sentences, the most useful first. Each says how many trades it rests on."""
+    out = []
+    few = (lambda k: k < 30)
+    names = {"time stop": "ran to the 2-hour time stop (never graduated in time)", "hybrid": "sold at the 30 s check",
+             "300 s sale": "sold into the buyback at 300 s", "dead coin": "sold as a dead coin",
+             "agent-timed": "sold on the buyback agent's rhythm", "buyback done": "sold after the buyback ended",
+             "other": "ended another way"}
+    for e in exits:
+        if e["kind"] == "time stop" and e["n"]:
+            out.append({"text": f"{e['n']} trade{'s' if e['n'] != 1 else ''} {names['time stop']}: "
+                                f"{e['pnl_sol']:+.4f} SOL, {e['share_of_losses']:.0%} of all the money lost "
+                                f"(average {e['avg_pct']:+.0f}%).", "n": e["n"], "weak": few(e["n"])})
+    if exits:
+        best = max(exits, key=lambda e: e["pnl_sol"])
+        out.append({"text": f"Most of the profit came from trades {names.get(best['kind'], best['kind'])}: "
+                            f"{best['n']} trades, {best['pnl_sol']:+.4f} SOL (average {best['avg_pct']:+.1f}%).",
+                    "n": best["n"], "weak": few(best["n"])})
+    if losers:
+        up = [x for x in losers if x["peak_pct"] > 0]
+        import statistics as st
+        out.append({"text": f"Of the {len(losers)} trades that lost 50% or more (with saved prices), {len(up)} went above "
+                            f"our buy first" + (f": a median peak of {st.median(x['peak_pct'] for x in up):+.0f}% "
+                                                f"{st.median(x['peak_s'] for x in up) / 60:.1f} min after the buy"
+                                                if up else "") +
+                            ". In the live-watch data those early peaks were small and the late graduates looked the "
+                            "same, so no exit rule gained (research/laggard_exit_study.py).",
+                    "n": len(losers), "weak": few(len(losers))})
+    for k, a in lag.items():
+        if a[0]:
+            out.append({"text": f"Selling every coin still on the bonding curve {k} min after the buy would have changed "
+                                f"the result by {a[1]:+.4f} SOL on {a[0]} trades ({a[2]} never graduated, {a[3]} "
+                                f"graduated later). Careful reading this: the coins that graduate late include some of "
+                                f"the best trades, and in the live-watch data they cost more than such a rule saved "
+                                f"(research/laggard_exit_study.py, Ideas #306)" + ("; none among these yet." if not a[3]
+                                                                                  else "."),
+                        "n": a[0], "weak": few(a[0])})
+    good_weeks = [w for w in weeks if "graduated" in w]
+    if len(good_weeks) >= 2:
+        a, b = good_weeks[-2], good_weeks[-1]
+        out.append({"text": f"Graduated after the buy (shadow trades as the rule buys them): {b['graduated']:.0%} in "
+                            f"the last 7 days ({b['n']} trades), {a['graduated']:.0%} the week before ({a['n']}).",
+                    "n": b["n"], "weak": few(b["n"])})
+    if not out:
+        out.append({"text": "Not enough closed trades yet to say anything.", "n": n, "weak": True})
+    return out
+
+
+# ---- the Settings tab: the bot's own settings, read-only -------------------------------------------------------------
+
+def bot_settings(cfg) -> list[dict]:
+    """The settings that shape how our bot trades, as it runs them (read-only: change them with `memebot set`)."""
+    b, r, ex = cfg.strategies.boost, cfg.risk, cfg.exits_for("boost")
+    frac = None
+    try:
+        from ..portfolio.capacity import position_fraction
+
+        frac = position_fraction(cfg)
+    except Exception:
+        pass
+    pct = (lambda x: f"{x * 100:g}%" if x is not None else "off")
+    rows = [
+        ("Mode", "mode", cfg.mode, "paper: no real money moves"),
+        ("BOOST strategy", "strategies.boost.enabled", "on" if b.enabled else "off", ""),
+        ("Buys at", "strategies.boost.buy_frac", pct(b.buy_frac), "of the graduation price, after a second look"),
+        ("Second look after", "strategies.boost.buy_check_s", f"{b.buy_check_s:g} s", ""),
+        ("Small-buy skip", "strategies.boost.min_climb_avg_buy_sol",
+         f"{b.min_climb_avg_buy_sol:g} SOL a buy" if b.min_climb_avg_buy_sol else "off", ""),
+        ("Skips Mayhem coins", "strategies.boost.skip_mayhem", "yes" if b.skip_mayhem else "no", "no buyback on them"),
+        ("Trade size", "risk.risk_per_trade_pct", f"{frac * 100:.1f}% of equity" if frac else "-",
+         f"risk_per_trade_pct {r.risk_per_trade_pct:g} / sizing_stop_pct {b.sizing_stop_pct:g}"),
+        ("Smallest trade", "risk.min_position_sol", f"{r.min_position_sol:g} SOL", ""),
+        ("Open at once, at most", "risk.max_open_positions", str(r.max_open_positions), ""),
+        ("30 s check", "exit_overrides.boost.boost_hybrid_at_s",
+         f"at {ex.boost_hybrid_at_s:g} s, sells under 1.1x" if ex.boost_hybrid_at_s else "off",
+         "after graduation"),
+        ("Sale into the buyback", "exit_overrides.boost.boost_sell_after_s", f"{ex.boost_sell_after_s:g} s after graduation", ""),
+        ("Time stop", "exit_overrides.boost.time_stop_minutes", f"{ex.time_stop_minutes:g} min" if ex.time_stop_minutes < 1e6 else "off",
+         "for coins still on the curve"),
+        ("Stop-loss", "exit_overrides.boost.stop_loss_pct", f"{ex.stop_loss_pct:g}%" if ex.stop_loss_pct < 100 else "none",
+         "every stop tested lost money (#291)"),
+        ("Daily loss limit", "risk.daily_loss_limit_pct", f"{r.daily_loss_limit_pct:g}%", ""),
+        ("Weekly pause", "risk.weekly_limit_hits",
+         f"{r.weekly_limit_hits} limit days in {r.weekly_window_days} -> {r.weekly_pause_days} days off" if r.weekly_limit_hits else "off", ""),
+        ("Kill switch", "risk.max_drawdown_pct", f"{r.max_drawdown_pct:g}% under the peak", ""),
+        ("Paper ignores pauses", "risk.paper_ignores_pauses", "yes" if r.paper_ignores_pauses else "no",
+         "paper keeps trading and says when real money would have stopped"),
+        ("Profit vault", "profit_sweep.enabled",
+         f"{cfg.profit_sweep.stable_pct:g}% of profits to USDC" if cfg.profit_sweep.enabled else "off", ""),
+        ("Money manager", "money_manager.enabled", "on" if cfg.money_manager.enabled else "off", ""),
+        ("Nightly Claude review", "review.enabled", "on" if cfg.review.enabled else "off", "needs ANTHROPIC_API_KEY"),
+    ]
+    return [{"label": a, "key": k, "value": v, "note": n} for a, k, v, n in rows]

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import math
 import threading
 import time
@@ -21,6 +22,8 @@ log = logging.getLogger(__name__)
 
 STATIC = Path(__file__).parent / "static"
 SUMMARY_TTL_S = 25.0
+INSIGHTS_TTL_S = 60.0
+ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")   # a position id (uuid hex): anything else is refused before the query
 MANIFEST = {"name": "memebot", "short_name": "memebot", "start_url": "/", "display": "standalone",
             "background_color": "#1a1a19", "theme_color": "#0d0d0d"}
 FILES = {"/": ("index.html", "text/html; charset=utf-8"), "/index.html": ("index.html", "text/html; charset=utf-8"),
@@ -56,6 +59,7 @@ class Dashboard:
         self.store = data.open_journal(db_path)
         self._lock = threading.Lock()
         self._summary: tuple[float, dict] | None = None
+        self._insights: tuple[float, dict] | None = None
         self.files = {path: ((STATIC / name).read_bytes(), ctype) for path, (name, ctype) in FILES.items()}
         self.files["/manifest.json"] = (json.dumps(MANIFEST).encode(), "application/manifest+json")
 
@@ -71,6 +75,29 @@ class Dashboard:
             out = data.summary(self.store, self.cfg, now)
         self._summary = (now, out)
         return out
+
+    def insights(self) -> dict:
+        now = self.clock()
+        if self._insights is not None and now - self._insights[0] < INSIGHTS_TTL_S:
+            return self._insights[1]
+        with self._lock:
+            out = data.insights(self.store, self.cfg, now)
+        self._insights = (now, out)
+        return out
+
+    def trades(self, limit: int) -> list:
+        with self._lock:
+            return data.trades(self.store, limit)
+
+    def trade(self, pos_id: str) -> dict | None:
+        with self._lock:
+            return data.trade(self.store, self.cfg, pos_id, self.clock())
+
+    def config(self) -> dict:
+        from ..utils.version import code_version
+
+        return {"settings": data.bot_settings(self.cfg), "version": code_version(), "journal": str(self.store.path),
+                "demo": self.demo}
 
     def close(self) -> None:
         self.store.close()
@@ -93,13 +120,37 @@ def make_handler(dash: Dashboard) -> type[BaseHTTPRequestHandler]:
                 self.wfile.write(body)
 
         def do_GET(self) -> None:   # noqa: N802 (the stdlib's name)
-            path = self.path.split("?", 1)[0]
+            from urllib.parse import parse_qs, urlsplit
+
+            parts = urlsplit(self.path)
+            path, query = parts.path, parse_qs(parts.query)
             if path in dash.files:
                 body, ctype = dash.files[path]
                 return self._send(200, body, ctype)
-            if path in ("/api/live", "/api/summary"):
+            if path == "/api/trade":
+                pos_id = (query.get("id") or [""])[0]
+                if not ID_RE.match(pos_id):
+                    return self._send(400, b'{"error":"bad id"}', "application/json")
+            if path in ("/api/live", "/api/summary", "/api/insights", "/api/trades", "/api/trade", "/api/config"):
                 try:
-                    payload = dash.live() if path == "/api/live" else dash.summary()
+                    if path == "/api/live":
+                        payload = dash.live()
+                    elif path == "/api/summary":
+                        payload = dash.summary()
+                    elif path == "/api/insights":
+                        payload = dash.insights()
+                    elif path == "/api/config":
+                        payload = dash.config()
+                    elif path == "/api/trades":
+                        try:
+                            limit = int((query.get("limit") or ["300"])[0])
+                        except ValueError:
+                            limit = 300
+                        payload = {"trades": dash.trades(limit)}
+                    else:
+                        payload = dash.trade(pos_id)
+                        if payload is None:
+                            return self._send(404, b'{"error":"no such trade"}', "application/json")
                     body = json.dumps(_clean(payload), allow_nan=False, separators=(",", ":")).encode()
                 except Exception as exc:   # the page shows its last data and says it can't reach us
                     log.exception("dashboard read failed")

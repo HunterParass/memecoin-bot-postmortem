@@ -306,11 +306,20 @@ memebot dashboard --lan      # also on your phone over home Wi-Fi: it prints the
 memebot dashboard --demo     # made-up data, to see the page without the bot running
 ```
 
-What's on it: a status line (paper or live, when the bot last checked in, equity, today's result); one lane per
-open coin (its price as a multiple of the graduation price since our buy, a line where we bought, when it
-graduated, the 30 s check and the 300 s sale, with countdowns); closed trades with a small price line each; the
-numbers that decide (the result since the start, the graduation share against break-even, the real-money check,
-the trade size our trades support); equity; the result by day; and a feed of everything the bot did.
+Five tabs, with a status line on top (paper or live, when the bot last checked in, equity, today's result, the
+time in your own time zone):
+- **Live**: one lane per open coin (its price as a multiple of the graduation price since our buy, a line where we
+  bought, when it graduated, the 30 s check and the 300 s sale, with countdowns), today's numbers, and a feed of
+  everything the bot did.
+- **Trades**: every closed trade, filtered by won / lost / time stops and by period, with a small price line each.
+  Hover a row (tap it on a phone) for its chart: where we bought, where we sold, when it graduated.
+- **Results**: the numbers that decide (the result since the start, the graduation share against break-even, the
+  real-money check, the trade size our trades support), equity, and the result by day.
+- **Insights**: patterns in our own trades (how each kind of exit did, the big losers' shape, results by hour of the
+  day, the graduation share week by week) and the nightly Claude review when there is one (it needs an
+  ANTHROPIC_API_KEY in .env).
+- **Settings**: your time zone or UTC, 12- or 24-hour clock, dark or light, how often it updates, amounts in SOL or
+  also US$, a sound on each buy and sale; and the bot's own settings, read-only (change them with `memebot set`).
 
 The charts need the bot to save each held coin's price (from Oct 11): `git pull`, then `memebot restart`, once.
 On a phone, "Add to Home Screen" makes it open like an app. Away from home, use [Tailscale](https://tailscale.com)

@@ -3098,12 +3098,36 @@ and graduation price curves (`memebot migration-curve`).
     with sparklines; the numbers that decide; equity and daily results; the activity feed; dark and light; phone
     layout; read-only journal, GET only, strict content-security policy, coin names never inserted as HTML. The bot
     now saves each held coin's price once a second (price_ticks, kept 7 days) for the charts. `--demo` for made-up
-    data. Next if wanted: the coin's climb before the buy (the trigger tape), sounds on a buy or sale.
+    data. v2 the same day (your notes): tabs (Live, Trades, Results, Insights, Settings), times in your own time
+    zone, a popup chart on each closed trade (where we bought and sold), settings (time zone, clock, theme,
+    refresh, US$, sounds) and the bot's settings read-only, and an Insights tab that finds patterns in our own trades
+    plus the nightly Claude review. Next if wanted: the coin's climb before the buy (the trigger tape).
     IMPORTANCE 4 (for results) / 7 (for enjoying and trusting the bot) | RISK LOW | COST free | EFFORT done
     MY CALL: BUILT; LOCAL + TAILSCALE, READ-ONLY, NUMBERS FIRST
 
+306. Sell coins that haven't graduated after N minutes instead of holding them to the 2 h time stop?   [TESTED OCT 11: NO]
+    Your observation: most -90% trades are held to the 2-hour time stop, and their charts show a peak before one big
+    crash. research/laggard_exit_study.py, pre-registered, on the live watches (55 buys, the 9 that never graduated
+    included, 1-second prices) and October's 272 graduates:
+      - the never-graduates' peak after our buy was small and early: +1% to +25% (median +8%) within 0.1-2.3 min.
+        Three crashed -90% within 5 minutes (one big sale), the rest bled. Holding them the full 2 h cost little
+        more than selling at 10 min (-67% vs -57% on average): the damage is done in the first minutes
+      - the coins that graduate LATE are the problem for any such rule: AM graduated 21 min after the buy and made
+        +394% (the best trade of all 55), PARILP 30 min +74%, SKY 57 min +59%; 16 of 46 graduates were under the buy
+        10 minutes in, most by 20-50%, looking exactly like the losers
+      - every rule lost: sell at 5/10/20/30/60 min -11.0/-13.6/-11.9/-4.8/-1.8 points a trade; sell on a 20-30% drop
+        from the peak -10 to -14; sell laggards on the way back to the buy price -7 to -9. Still negative without AM.
+    The charts look like "a peak then a crash" partly because a small chart stretches a +8% bump to its full height.
+    What would help is telling the never-graduates apart at the BUY (entry selection), not selling them later. The
+    dashboard's Insights tab now measures the same thing on our own trades (the big losers' peak and when; what an
+    exit at 10 or 30 min would have changed), so this can be re-checked on the home PC's data.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE 2 h TIME STOP; WATCH THE INSIGHTS TAB
+
 ================================================================================
- MY TOP LIST (updated Oct 11, midday)
+ MY TOP LIST (updated Oct 11, evening)
+   Oct 11, evening (#305 v2, #306): the dashboard has tabs, your time zone, settings, a chart per closed trade and an
+   Insights tab. Your idea of selling coins that haven't graduated after N minutes: tested, no (late graduates
+   include the best trades; the never-graduates lose most of it in the first minutes).
    Oct 11, midday (#300-#303): an audit of the report found the real-money gate counted coins the rule skips and
    could reach "14 days" early, and the daily email misread top-ups and the vault: fixed (git pull + restart). The
    report now shows the trade size our own trades support. Exits judged by growth: keep the hybrid. Outside: BOOST

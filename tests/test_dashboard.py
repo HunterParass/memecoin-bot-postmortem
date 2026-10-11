@@ -156,3 +156,47 @@ def test_the_demo_moves_open_coins(tmp_path):
     finally:
         live.stop.set()
         live.join(5)
+
+
+def test_trades_trade_insights_and_settings(journal, tmp_path):
+    journal.close()
+    store = data.open_journal(tmp_path / "j.db")
+    cfg = Config()
+    cfg.exit_overrides.boost = {"boost_hybrid_at_s": 30.0}
+    ts = data.trades(store, 50)
+    assert ts and all(t["id"] for t in ts) and ts[0]["closed_at"] >= ts[-1]["closed_at"]
+    one = data.trade(store, cfg, ts[0]["id"], NOW)
+    assert one["status"] == "closed" and one["ticks"] and one["exit_px"] == one["ticks"][-1][1]
+    assert data.trade(store, cfg, "no-such-id", NOW) is None
+    ins = data.insights(store, cfg, NOW)
+    assert ins["rows"] and ins["exits"] and ins["findings"] and set(ins["laggards"]) == {"10", "30"}
+    kinds = {e["kind"] for e in ins["exits"]}
+    assert "hybrid" in kinds and abs(sum(e["share_of_losses"] for e in ins["exits"]) - 1) < 1e-9
+    json.dumps(ins, allow_nan=False)
+    labels = {r["label"]: r["value"] for r in data.bot_settings(cfg)}
+    assert labels["30 s check"].startswith("at 30 s") and labels["Mode"] == "paper"
+    store.close()
+
+
+def test_the_new_routes(journal, tmp_path):
+    journal.close()
+    dash = Dashboard(Config(), tmp_path / "j.db", clock=lambda: NOW)
+    server = serve(dash, "127.0.0.1", 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        code, _, body = _get(base + "/api/trades?limit=5")
+        trades = json.loads(body)["trades"]
+        assert code == 200 and len(trades) == 5
+        code, _, body = _get(base + "/api/trade?id=" + trades[0]["id"])
+        assert code == 200 and json.loads(body)["ticks"]
+        assert _get(base + "/api/trade?id=x%27%20OR%201%3D1")[0] == 400     # not an id: refused before any query
+        assert _get(base + "/api/trade?id=nothing")[0] == 404
+        code, _, body = _get(base + "/api/insights")
+        assert code == 200 and json.loads(body)["findings"]
+        code, _, body = _get(base + "/api/config")
+        assert code == 200 and json.loads(body)["settings"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        dash.close()

@@ -42,6 +42,10 @@ Closed trades keep a small version of their lane (a sparkline with the buy and t
 
 ## Layout
 
+(v2, Oct 11: five tabs, Live / Trades / Results / Insights / Settings, as plain text links with the chosen one
+underlined; the status line stays on top. Times in the viewer's own time zone. Below is the v1 layout, which the Live
+and Results tabs keep.)
+
 One page, no tabs. Desktop: a status bar across the top; a wide main column (open lanes, then closed trades);
 a narrow side column (the numbers that decide, the equity line, the daily results, the activity feed). Phone:
 the same blocks in one column, open lanes first.
