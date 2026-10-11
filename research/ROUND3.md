@@ -532,6 +532,14 @@ life (built as execution.build_blockhash_slots, off).
 Nine confirmed errors in the numbers the go/no-go decision rests on, all fixed; the worst two could open the
 real-money gate early (it counted the small-buy climbs the rule skips; its 14 days could start at one old trade).
 
+## 32. Watches on Oct 11 (two partial runs)
+
+The cloud container is reclaimed soon after the session goes idle, which killed the 30-minute watches twice
+(04:41-05:00 and 09:42-09:57 UTC kept; data/nongrad/watch25_partial, watch25). They added 11 coins and one buy
+(graduated). All watches together, each coin once: the rule with the small-buy skip off (as the home PC runs) 55
+buys, 46 graduated (83.6%, Wilson 95% 72-91%); with the skip 41 / 32 (78%); the bot's own scans 50 / 45 (90%). Future
+watches need a session that stays active for their ~4.5 h (watch + resolve), or the home PC's paper journal instead.
+
 ## Still open
 
 - The bot's own October paper data, from the home PC (`memebot share`): its graduation share, the small-buy skip
