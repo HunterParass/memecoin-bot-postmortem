@@ -96,7 +96,9 @@ class Dashboard:
     def config(self) -> dict:
         from ..utils.version import code_version
 
-        return {"settings": data.bot_settings(self.cfg), "version": code_version(), "journal": str(self.store.path),
+        with self._lock:
+            eq = data.latest_equity(self.store)
+        return {"settings": data.bot_settings(self.cfg, eq), "version": code_version(), "journal": str(self.store.path),
                 "demo": self.demo}
 
     def close(self) -> None:

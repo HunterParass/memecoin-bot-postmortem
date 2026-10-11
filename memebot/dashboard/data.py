@@ -151,6 +151,12 @@ def _feed(store: Store, now: float, symbols: dict[str, str]) -> list[dict]:
     return out[:FEED_ROWS]
 
 
+def latest_equity(store: Store) -> float | None:
+    """The trading account's latest equity in SOL (what the bot sizes its trades from), or None before the first."""
+    eq = _rows(store, "SELECT equity_sol FROM equity ORDER BY ts DESC LIMIT 1")
+    return float(eq[0]["equity_sol"]) if eq and eq[0]["equity_sol"] is not None else None
+
+
 def live(store: Store, cfg, now: float, demo: bool = False) -> dict:
     """The fast read (every 2 s)."""
     eq = _rows(store, "SELECT ts, equity_sol, cash_sol, open_positions FROM equity ORDER BY ts DESC LIMIT 1")
@@ -439,7 +445,26 @@ def _findings(exits, losers, lag, weeks, n) -> list[dict]:
 
 # ---- the Settings tab: the bot's own settings, read-only -------------------------------------------------------------
 
-def bot_settings(cfg) -> list[dict]:
+def trade_size_note(cfg, frac: float | None, equity_sol: float | None) -> str:
+    """What a trade comes to in SOL at today's equity, and what happens under the smallest trade (risk.size_position:
+    real money skips it; paper with paper_ignores_pauses buys the minimum, so the share it really trades is higher)."""
+    r = cfg.risk
+    base = f"risk_per_trade_pct {r.risk_per_trade_pct:g} / sizing_stop_pct {cfg.strategies.boost.sizing_stop_pct:g}"
+    if not frac or not equity_sol or equity_sol <= 0:
+        return base
+    size = min(equity_sol * frac, r.max_position_sol)
+    if size >= r.min_position_sol:
+        cap = " (capped by risk.max_position_sol)" if equity_sol * frac > r.max_position_sol else ""
+        return f"{size:.3f} SOL a trade at today's {equity_sol:.3f} SOL{cap}; {base}"
+    if cfg.mode == "paper" and r.paper_ignores_pauses:
+        return (f"{size:.3f} SOL at today's {equity_sol:.3f} SOL, under the {r.min_position_sol:g} SOL smallest trade: "
+                f"paper buys {r.min_position_sol:g} SOL ({r.min_position_sol / equity_sol:.1%} of equity), real money "
+                f"would skip the trade; {base}")
+    return (f"{size:.3f} SOL at today's {equity_sol:.3f} SOL, under the {r.min_position_sol:g} SOL smallest trade: the "
+            f"bot skips the trade; {base}")
+
+
+def bot_settings(cfg, equity_sol: float | None = None) -> list[dict]:
     """The settings that shape how our bot trades, as it runs them (read-only: change them with `memebot set`)."""
     b, r, ex = cfg.strategies.boost, cfg.risk, cfg.exits_for("boost")
     frac = None
@@ -459,7 +484,7 @@ def bot_settings(cfg) -> list[dict]:
          f"{b.min_climb_avg_buy_sol:g} SOL a buy" if b.min_climb_avg_buy_sol else "off", ""),
         ("Skips Mayhem coins", "strategies.boost.skip_mayhem", "yes" if b.skip_mayhem else "no", "no buyback on them"),
         ("Trade size", "risk.risk_per_trade_pct", f"{frac * 100:.1f}% of equity" if frac else "-",
-         f"risk_per_trade_pct {r.risk_per_trade_pct:g} / sizing_stop_pct {b.sizing_stop_pct:g}"),
+         trade_size_note(cfg, frac, equity_sol)),
         ("Smallest trade", "risk.min_position_sol", f"{r.min_position_sol:g} SOL", ""),
         ("Open at once, at most", "risk.max_open_positions", str(r.max_open_positions), ""),
         ("30 s check", "exit_overrides.boost.boost_hybrid_at_s",

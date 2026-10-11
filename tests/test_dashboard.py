@@ -175,7 +175,21 @@ def test_trades_trade_insights_and_settings(journal, tmp_path):
     json.dumps(ins, allow_nan=False)
     labels = {r["label"]: r["value"] for r in data.bot_settings(cfg)}
     assert labels["30 s check"].startswith("at 30 s") and labels["Mode"] == "paper"
+    assert data.latest_equity(store) > 0
     store.close()
+
+
+def test_trade_size_note_says_what_a_trade_comes_to():
+    cfg = Config()
+    cfg.risk.risk_per_trade_pct, cfg.strategies.boost.sizing_stop_pct = 0.6, 30   # 2% of equity a trade
+    cfg.risk.min_position_sol, cfg.risk.max_position_sol = 0.04, 0.12
+    notes = {r["label"]: r["note"] for r in data.bot_settings(cfg, 0.8)}
+    assert "0.016 SOL" in notes["Trade size"] and "paper buys 0.04 SOL (5.0% of equity)" in notes["Trade size"]
+    cfg.mode = "live"
+    assert "the bot skips the trade" in data.trade_size_note(cfg, 0.02, 0.8)
+    assert data.trade_size_note(cfg, 0.02, 5.0).startswith("0.100 SOL a trade at today's 5.000 SOL;")
+    assert data.trade_size_note(cfg, 0.02, 10.0).startswith("0.120 SOL a trade at today's 10.000 SOL (capped")
+    assert data.trade_size_note(cfg, 0.02, None).startswith("risk_per_trade_pct")
 
 
 def test_the_new_routes(journal, tmp_path):
