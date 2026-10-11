@@ -19,7 +19,7 @@ needed)
     - data/flow's tapes end at g+31 s (all 1,026: g-2 .. g+24-31 s; a few early data/cliff tapes reach g+120), so
       f3-f8 can't be read from them. The pool's trades g+30 .. g+301 are downloaded for this study (`download`,
       the same pump.fun endpoint and 429-safe wrapper as flow_study.fetch_trades, into --data/tapes; pump.fun's
-      Cloudflare limit bans for 60 s past ~20 quick requests, so it runs at ~0.5 a second) and joined with
+      Cloudflare limit bans for 60 s past ~30 requests a minute, so it runs at 0.4 a second) and joined with
       data/flow's tape by slot and index. The pool's start is found on the joined tape with flow_study.pool_of; the
       agent's wallet is the one flow_study found on data/flow's tape (its rule asks for 9-15 s between ALL of the
       agent's buys, which one late block in 300 s would break). A coin whose download doesn't page back to g+30 is
@@ -383,7 +383,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("download")
     d.add_argument("--data", type=Path, default=DATA)
-    d.add_argument("--rate", type=float, default=0.5)
+    d.add_argument("--rate", type=float, default=0.4)
     d.add_argument("--workers", type=int, default=1)
     a = sub.add_parser("analyse")
     a.add_argument("--data", type=Path, default=DATA)
