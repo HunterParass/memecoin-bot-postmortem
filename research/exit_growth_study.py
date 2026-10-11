@@ -65,11 +65,76 @@ Verdict rule. An exit "beats today's hybrid beyond noise" only if, on B's TEST, 
   G at 2% is above 0 AND A's TEST difference at 2% is also above 0. The answer is about the walk-forward pick first,
   then any other candidate that meets the rule.
 
-  python research/exit_growth_study.py        # local data only, no download; RUN TIME
+  python research/exit_growth_study.py        # local data only, no download; ~55 s
 
-RESULTS (filled in after the run)
+RESULTS (Oct 11; the design above was not changed after the first run. Four "added after the run" lines in the
+checks only explain or calibrate: the swing cost, the two big spikes on A, the 1.1-1.2x band, the calibration.)
+Coins. B: 315 graduates our rule bought (cliff 157, cliff_oct6 75, cliff_oct7 38, live watches 45), Oct 4 16:47 -
+  Oct 8 13:40; TRAIN 105 (to Oct 5 06:11), TEST 210. A: 1,094 graduations, Oct 4 16:43 - Oct 10 20:01; TRAIN 364 (to
+  Oct 5 16:08), TEST 730. Never-graduates: 9, -67.4% before costs.
+The walk-forward pick (best log growth on TRAIN, 85%): on B the hybrid judged at g+15, at all three sizes; on A
+  today's hybrid, at all three.
+TEST, population B (our coins). A graduate's trade after costs: mean %, against the 300 s sale (points), spread
+  (standard deviation, points); log growth at 1 / 2 / 5% of the bankroll, 85% graduating, % a day; the 8-week
+  simulation at 85%: median / worst 10% of the ending bankroll (x the start) at 1 / 2 / 5%.
+     exit              mean  vs300   sd   G 1% /  2% /  5%         8 weeks 1%    2%            5%
+     300 s sale        +5.9   0.0    72   -4.11 / -8.58 / -24.09   0.20 / 0.14   0.17 / 0.11   0.11 / 0.06
+     hybrid 30/1.1    +12.6  +6.7    58   -0.05 / -0.37 /  -2.84   0.96 / 0.60   0.84 / 0.41   0.61 / 0.20  today
+     hybrid 15/1.1    +13.2  +7.3    50   +0.30 / +0.38 /  -0.63   1.17 / 0.76   1.12 / 0.55   0.81 / 0.27  pick
+     hybrid 30/1.0     +8.7  +2.8    62   -2.40 / -5.08 / -14.79   0.30 / 0.21   0.26 / 0.16   0.16 / 0.08
+     hybrid 30/1.2    +14.8  +8.9    57   +1.27 / +2.28 /  +3.84   1.99 / 1.26   2.49 / 1.08   1.97 / 0.45
+     split 2           +9.3  +3.4    45   -2.02 / -4.21 / -11.89   0.34 / 0.23   0.26 / 0.17   0.18 / 0.10
+     split 3           +7.7  +1.8    43   -2.92 / -6.01 / -16.34   0.22 / 0.16   0.18 / 0.12   0.12 / 0.08
+     half-hybrid       +9.1  +3.2    62   -2.15 / -4.58 / -13.55   0.34 / 0.22   0.28 / 0.17   0.18 / 0.09
+     all at g+30      +13.0  +7.1    30   +0.26 / +0.40 /  +0.05   1.16 / 0.83   1.20 / 0.64   0.95 / 0.36
+  At 82% every exit shrinks the bankroll (best: 1.2x 0.74 / 0.47 at 1%; today's 0.39 / 0.25). At 88%, 1% / 2%:
+  today's 2.57 / 1.58, 3.83 / 1.51; g+15 3.13 / 2.02, 6.35 / 2.57; 1.2x 5.52 / 3.40, 17.75 / 6.58; the splits 0.37-0.83.
+Paired difference against today's hybrid on TEST, 90% interval (coins resampled): mean points | log growth at 2%,
+  %/day. B: 300 s -6.7 [-11.3, -1.9] | -8.2 [-13.6, -2.2]; g+15 +0.6 [-4.0, +4.4] | +0.75 [-4.35, +5.22]; 1.0x -3.9
+  [-6.4, -1.6] | -4.7; 1.2x +2.2 [+0.4, +4.2] | +2.65 [+0.43, +5.00]; split 2 -3.4 [-7.2, +0.2] | -3.8 [-8.2, +0.6];
+  split 3 -4.9 [-9.0, -0.9] | -5.6; half-hybrid -3.5 [-5.9, -1.1] | -4.2; all at g+30 +0.4 [-5.7, +6.0] | +0.8 [-6.2,
+  +7.4]. By TEST day (Oct 5 / Oct 6 / Oct 7-8: 121 / 61 / 28 coins), log growth at 2%: g+15 +3.9 / -5.4 / +0.7; 1.2x
+  +3.5 / +2.0 / +0.1; split 2 -4.1 / -3.4 / -3.7; all at g+30 +2.4 / +1.0 / -6.9.
+  A (second opinion): 300 s -3.6 [-6.6, -0.3] | -4.6; g+15 +0.8 [-1.8, +3.3] | +1.0 [-2.1, +4.0]; 1.0x -0.1 | -0.2;
+  1.2x +0.0 [-1.5, +1.5] | +0.08 [-1.70, +1.87]; split 2 +0.4 [-2.9, +4.1] | +0.3; split 3 -0.9 | -1.1; half-hybrid
+  -1.9 [-3.4, -0.3] | -2.4; all at g+30 +4.8 [-0.9, +11.3] | +5.1 [-0.8, +11.6]. Two coins our rule did not buy, at
+  25x and 16x the graduation price at g+32, carry most of that: without them all at g+30 +0.9 | +1.4, split 2 -1.6.
+  By A's TEST day (Oct 5 / 6 / 7-8 / 9-10): all at g+30 +7.2 / +9.6 / -3.7 / +15.6; split 2 +0.8 / +2.0 / -3.9 / +7.5.
+Growth against the mean. On both populations the order by log growth is the order by the mean at 1%. At 2-5% the
+  only swaps are between near-neighbours. Why: the swing that hurts growth most is the never-graduates' -70%, and no
+  exit changes it. The graduates' own swing costs today's hybrid 0.10 / 0.41 / 2.47 %/day at 1 / 2 / 5% (B TEST).
+  The splits' smaller swing (sd 45 against 58) is worth only +0.07 / +0.14 / +0.33 points of mean gain a trade, while
+  they give up 3.4-4.9 points of it. All at g+30 cuts the swing most (sd 30; worth +0.12 / +0.24 / +0.57 points). On A
+  the splits don't cut the swing at all (sd 96 against 82: half of every coin stays in to g+300).
+The 1.2x bar's lead comes from the 27 B TEST coins that were 1.1-1.2x at g+30 (+2.2 points a trade). The same band
+  lost on B's TRAIN (15 coins, -2.8) and A's TRAIN (-0.8), and is +0.0 on A's TEST.
+Checks. Fees at a 0.1 SOL stake move no difference by more than 0.15 %/day. All coins (TRAIN + TEST), log growth at
+  2% against today's: B g+15 +1.07, 1.2x +0.66, all at g+30 -1.97, split 2 -3.63; A g+15 +0.16, 1.2x -0.23, all at
+  g+30 +1.84, split 2 -1.35. Calibration: on pause_rule_study's own pool this simulation gives 1.23 / 0.73, 1.13 /
+  0.49, 0.74 / 0.22 (pause_rule_study printed 1.21 / 0.71, 1.11 / 0.51, 0.76 / 0.24). Every 8-week number above is
+  lower than pause_rule_study's, for three reasons: the TEST two thirds miss Oct 4's jackpots (B's TEST trade at 85%
+  is ~+0.1% after costs, not +0.8%); the 0.43% fixed fees; and the 2 s fill on the held coins (pause_rule_study sells
+  them at g+300 exactly: 0.2 points a trade more, which alone moves its 1% median from 1.12 to 1.21). That shows how
+  touchy the 8-week median is. 0.2 points of mean a trade is ~8% of the ending bankroll at 1%, so the simulation's
+  gaps between exits are exactly as uncertain as the mean-point intervals above.
 
 ANSWER
+Judged by growth, the exits rank the same as by the mean gain. At 1-5% of the bankroll a trade, the swing that hurts
+growth is the never-graduates' loss, which no exit changes. The split exits' smaller swing is worth only 0.1-0.3
+points a trade, against the 3-5 points of gain they give up on our coins. So no split beats today's hybrid, on
+either population. Nothing beats today's hybrid convincingly:
+- The walk-forward pick (judging at g+15) is +0.75 %/day at 2%, with a 90% interval of -4.4 to +5.2. That is noise:
+  about +1 point a trade on both populations, in line with history's "~2 points, within noise".
+- The 1.2x bar passes the pre-registered rule as written (B TEST +2.65 [+0.43, +5.00], A TEST +0.08). But it lost
+  on both earlier thirds, ties on the 1,094 graduations (-0.23 overall) and rests on ~27 coins. With 8 exits
+  compared, a pass like this comes by luck roughly one time in five.
+Keep today's hybrid. If anything is worth measuring live, it is the 1.2x bar next to the g+15 look the report
+already shows.
+Caveats: B's TEST is 210 coins over ~3 days and A's misses Oct 8 01:00 - Oct 9 22:45; the coin bootstrap ignores
+day clustering (only 3-4 TEST days). The 9 never-graduates set every absolute level (but not the ranking). A's entry
+is a stand-in and A holds coins our rule would not buy. The splits' smaller sales would cost slightly less in price
+impact (not modelled; a few tenths of a point at most). The simulation assumes independent days and one position
+at a time.
 """
 
 from __future__ import annotations
