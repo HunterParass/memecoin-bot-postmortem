@@ -874,6 +874,14 @@ class Secrets(BaseModel):
 
     __str__ = __repr__
 
+    def __rich_repr__(self):  # pydantic's own __rich_repr__ (console.print, pretty_repr) lists every value
+        yield "set", [k for k, v in self.model_dump().items() if v]
+
+    def secret_values(self) -> list[str]:
+        """The secrets themselves (8+ characters, longest first), to take out of any text verbatim."""
+        vals = {v for k, v in self.model_dump().items() if v and len(v) >= 8 and k != "telegram_chat_id"}
+        return sorted(vals, key=len, reverse=True)
+
 
 def load_dotenv(path: str | Path = ".env") -> None:
     """Minimal .env loader (KEY=VALUE lines). Existing env vars win. Empty values are skipped, and if a key

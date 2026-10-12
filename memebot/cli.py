@@ -495,7 +495,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         return EXIT_REFUSED
     if args.paper:
         cfg.mode = "paper"
-    setup_logging(cfg.storage.log_dir, args.log_level)
+    setup_logging(cfg.storage.log_dir, args.log_level, Secrets.from_env().secret_values())
     warn_stale_settings(args.config)
     if cfg.mode == "live" and not live_trading_confirmed():
         console.print(
@@ -642,7 +642,7 @@ def cmd_share(args: argparse.Namespace) -> int:
             except Exception as exc:   # one broken section must not lose the rest
                 console.print(f"(this section failed: {type(exc).__name__}: {exc})")
         parts += ["", "=" * 20 + f" {title} " + "=" * 20, cap.text().rstrip()]
-    text = scrub("\n".join(parts) + "\n")
+    text = scrub("\n".join(parts) + "\n", Secrets.from_env().secret_values())
     out.write_text(text, encoding="utf-8")
     console.print(f"Wrote {out} ({len(text.splitlines())} lines). Emails, keys and addresses are taken out; open it "
                   f"to check, then send it or paste it to Claude.")
@@ -1434,7 +1434,7 @@ def cmd_wallet(args: argparse.Namespace) -> int:
         except WalletError as exc:
             console.print(f"[red]{exc}[/]")
             return 1
-        console.print(f"[green]New wallet created[/]: {w.pubkey}\nKeypair file: {args.path} (permissions 600)\n"
+        console.print(f"[green]New wallet created[/]: {w.pubkey}\nKeypair file: {args.path} (readable by your user only)\n"
                       f"Add to .env: MEMEBOT_WALLET_KEYPAIR_PATH={args.path}\n"
                       "[bold]Back this file up somewhere safe and offline. Anyone with it controls the funds.[/]")
         return 0

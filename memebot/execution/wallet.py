@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import base64
 import json
+import os
+import subprocess
 from pathlib import Path
 
 from solders.keypair import Keypair
@@ -55,12 +57,17 @@ class Wallet:
     def generate(cls, path: str | Path) -> "Wallet":
         """Create a new keypair file (Solana CLI JSON format)."""
         p = Path(path).expanduser()
-        if p.exists():
-            raise WalletError(f"{p} already exists; refusing to overwrite a wallet")
         kp = Keypair()
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(list(bytes(kp))))
-        p.chmod(0o600)
+        try:   # created owner-only and exclusively: never readable by others, not even between write and chmod
+            fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            raise WalletError(f"{p} already exists; refusing to overwrite a wallet") from None
+        with os.fdopen(fd, "w") as f:
+            f.write(json.dumps(list(bytes(kp))))
+        if os.name == "nt":   # chmod can't restrict a Windows file: drop inherited access, grant only this user
+            subprocess.run(["icacls", str(p), "/inheritance:r", "/grant:r", f"{os.environ.get('USERNAME', '')}:F"],
+                           capture_output=True, timeout=30)
         return cls(kp)
 
     def sign_tx_bytes(self, raw: bytes) -> bytes:

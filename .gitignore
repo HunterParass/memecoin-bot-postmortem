@@ -15,8 +15,10 @@ dist/
 .env*
 !.env.example
 *.keypair.json
-wallet*.json
+*keypair*.json
+*wallet*.json
 id.json
+keys/
 
 # Runtime data and your own settings
 config.yaml
