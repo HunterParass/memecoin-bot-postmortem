@@ -2,7 +2,8 @@
 
 S24 is the home PC's shadow book graduates that the rule bought (research/shadow_oct2.csv: bought_by_rule, closed,
 graduated; Sept 25 - Oct 2, 153) and the live watches' graduates (research/stop_loss_study.watches() with grad,
-Oct 6-8, 46). For each coin, from pump.fun's swap API (memebot's PumpSwapApi, as research/market_map_study.py does):
+Oct 6-8 and one Oct 11, 46). For each coin, from pump.fun's swap API (memebot's PumpSwapApi, as
+research/market_map_study.py does):
 
   g            api.graduated_at(mint) (the PumpSwap pool's creation)
   min_candles  1-minute [t, close], SOL per token, g-120 s to g+24 h: /v2/coins/{mint}/candles interval 1m, paging
@@ -345,7 +346,8 @@ async def check(n: int, rate: float, full: bool) -> None:
             close = sorted(a[2] / b[2] for a, b in both)
             low_eq = sum(abs(a[1] / b[1] - 1) < 1e-6 for a, b in both)
             mine = sum(1 for r in rows if g - SEC_BEFORE <= r[0] <= g + SEC_AFTER)
-            mp, rp = sl.Path1s([(r[0], r[1], r[2]) for r in rows]), sl.Path1s([(r[0], r[1], r[2]) for r in d["candles"]])
+            mp = sl.Path1s([(r[0], r[1], r[2]) for r in rows])
+            rp = sl.Path1s([(r[0], r[1], r[2]) for r in d["candles"]])
             anchors = " ".join(f"g+{a}: {mp.at(g + a) / rp.at(g + a):.3f}" for a in (0, 30, 32, 300, 302))
             print(f"{c['symbol']}: {k} seconds in pump.fun's candles g-60..g+900, {mine} from trades (spans "
                   f"{[[round(a - g), round(b - g)] for a, b in spans]}), {len(both)} in both: close equal "
@@ -358,7 +360,8 @@ async def check(n: int, rate: float, full: bool) -> None:
 # ---------------------------------------------------------------- report
 
 class Minutes:
-    """market_map_study's convention: the price at t is the close of the last 1-minute candle starting at or before t."""
+    """market_map_study's convention: the price at t is the close of the last 1-minute candle starting at or
+    before t."""
 
     def __init__(self, rows):
         self.ts = [r[0] for r in rows]
@@ -378,15 +381,15 @@ def share(xs, k):
 
 
 def hm(s):
-    return f"{s / 60:.0f} min" if s < 3600 else f"{s / 3600:.1f} h"
+    return f"{s / 60:.1f} min" if s < 3600 else f"{s / 3600:.1f} h"
 
 
 def report() -> None:
     files = [json.loads(f.read_text()) for f in sorted(OUT.glob("*.json"))]
     coins = all_coins()
     have = {d["mint"] for d in files}
-    print(f"== data/runner: {len(files)} of {len(coins)} S24 coins saved ({sum(c['source'] == 'shadow' for c in coins)} "
-          f"shadow, {sum(c['source'] == 'watch' for c in coins)} watch)")
+    n_sh = sum(c["source"] == "shadow" for c in coins)
+    print(f"== data/runner: {len(files)} of {len(coins)} S24 coins saved ({n_sh} shadow, {len(coins) - n_sh} watch)")
     missing = [c for c in coins if c["mint"] not in have]
     if missing:
         print(f"   not saved ({len(missing)}): {', '.join(c['symbol'] + ' ' + c['mint'][:6] for c in missing[:12])}"
@@ -403,14 +406,15 @@ def report() -> None:
         print(f"   watch coins: API g vs the watch file's g, max difference {max(dg):.0f} s")
 
     # unit checks
-    ratio_1m1s, at_g, at_g1m, by_src = [], [], [], {}
+    ratio_1m1s, at_g, at_g0, at_g1m, by_src = {}, [], [], [], {}
     for d in files:
         m = Minutes(d["min_candles"])
         sec = d.get("sec_candles") or []
         if sec:
             p = sl.Path1s([(r[0], r[1], r[2]) for r in sec])
-            if p.at(d["g"]):
-                at_g.append((p.at(d["g"] - 1) or p.at(d["g"])) / GRAD_PRICE_SOL)
+            if p.at(d["g"] - 1):
+                at_g.append(p.at(d["g"] - 1) / GRAD_PRICE_SOL)
+                at_g0.append(p.at(d["g"]) / GRAD_PRICE_SOL)
                 by_src.setdefault(d["source"], []).append(at_g[-1])
             for t, c in zip(m.ts, m.px):
                 # the minute's last trade is known if a covered span holds its end and a trade inside the minute
@@ -418,21 +422,24 @@ def report() -> None:
                     if a <= t + 59 <= b:
                         inside = [r for r in sec if max(a, t) <= r[0] <= t + 59]
                         if inside:
-                            ratio_1m1s.append(c / inside[-1][2])
+                            ratio_1m1s.setdefault(d["source"], []).append(c / inside[-1][2])
         curve = [p for t, p in zip(m.ts, m.px) if t + 60 <= d["g"]]
         if curve:
             at_g1m.append(curve[-1] / GRAD_PRICE_SOL)
-    if ratio_1m1s:
-        r = sorted(ratio_1m1s)
-        print(f"\n== units: a minute's 1-minute close / its last 1-second close, {len(r)} minutes whose end the 1-second "
-              f"data covers: median {st.median(r):.4f}, 5-95% {r[len(r) // 20]:.3f}-{r[-1 - len(r) // 20]:.3f}, "
-              f"within 1% {sum(abs(x - 1) < 0.01 for x in r) / len(r):.0%}")
+    print("\n== units: a minute's 1-minute close / its last 1-second close, minutes whose end the 1-second data covers")
+    for src, r in sorted(ratio_1m1s.items()):
+        r = sorted(r)
+        print(f"   {src}: {len(r)} minutes, median {st.median(r):.4f}, 5-95% {r[len(r) // 20]:.3f}-"
+              f"{r[-1 - len(r) // 20]:.3f}, within 1% {sum(abs(x - 1) < 0.01 for x in r) / len(r):.0%}, within 5% "
+              f"{sum(abs(x - 1) < 0.05 for x in r) / len(r):.0%}")
     if at_g:
-        print(f"   the price at graduation (the last 1-second close before g's second: the curve's end; g's own second "
-              f"already has pool trades) / GRAD_PRICE_SOL ({GRAD_PRICE_SOL:.4g}): median {st.median(at_g):.3f} over "
-              f"{len(at_g)} coins (quartiles {sorted(at_g)[len(at_g) // 4]:.3f}-{sorted(at_g)[3 * len(at_g) // 4]:.3f}"
-              f"; {', '.join(f'{k} {st.median(v):.3f}' for k, v in sorted(by_src.items()))}); the close of the last "
-              f"1-minute candle ending by g: median {st.median(at_g1m):.3f}")
+        print(f"   the price at graduation (the last 1-second close before g's second: the curve's end; g's own "
+              f"second already has pool trades) / GRAD_PRICE_SOL ({GRAD_PRICE_SOL:.4g}): median "
+              f"{st.median(at_g):.3f} over {len(at_g)} coins (quartiles {sorted(at_g)[len(at_g) // 4]:.3f}-"
+              f"{sorted(at_g)[3 * len(at_g) // 4]:.3f}"
+              f"; {', '.join(f'{k} {st.median(v):.3f}' for k, v in sorted(by_src.items()))}); with g's own second "
+              f"{st.median(at_g0):.3f}; the close of the last 1-minute candle ending by g: median "
+              f"{st.median(at_g1m):.3f}")
 
     # descriptive: after the 300 s sale
     print("\n== after graduation + 300 s (p300 = the 1-second close at g+300; 1-minute closes after it)")
@@ -465,7 +472,7 @@ def report() -> None:
               + " | ".join(cells))
 
     # the four biggest shadow coins
-    print("\n== the shadow book's four biggest coins (x GRAD_PRICE_SOL)")
+    print("\n== the shadow book's four biggest coins, prices x GRAD_PRICE_SOL (1-minute closes unless marked 1-s)")
     for mint, sym in BIG.items():
         d = next((x for x in files if x["mint"] == mint), None)
         if d is None:
@@ -474,24 +481,27 @@ def report() -> None:
         g, m = d["g"], Minutes(d["min_candles"])
         sec = d.get("sec_candles")
         p = sl.Path1s([(r[0], r[1], r[2]) for r in sec]) if sec else None
-        x = lambda v: f"{v / GRAD_PRICE_SOL:.2f}x" if v else "-"   # noqa: E731
+
+        def x(v):
+            return f"{v / GRAD_PRICE_SOL:.2f}x" if v else "-"
         b_all, t_all = m.best(g - 60, g + DAY)
         b_after, t_after = m.best(g + 300, g + DAY)
-        peak = max(sec, key=lambda r: r[2]) if sec else None
-        print(f"   {sym:<6} shadow {d['shadow_ret_pct']:+.0f}%, entry {x(d['entry_frac'] * GRAD_PRICE_SOL) if d.get('entry_frac') else '-'}"
-              f"; at g {x(p.at(g) if p else m.at(g))}, g+30 {x(p.at(g + 30) if p else None)}, "
-              f"g+300 {x(p.at(g + 300) if p else m.at(g + 300))}"
-              + (f"; 1-s peak {x(peak[2])} at g+{peak[0] - g:.0f} s" if peak else "")
-              + f"; best 1-min close {x(b_all)} at g+{hm(t_all - g)}; best after g+300 {x(b_after)} at "
-              f"g+{hm(t_after - g) if t_after else '-'}; at 1 h {x(m.at(g + 3600))}, 6 h {x(m.at(g + 6 * 3600))}, "
-              f"24 h {x(m.at(g + DAY))}")
+        path = ", ".join(f"{(t + 60 - g) / 60:.1f} {x(c)}" for t, c in zip(m.ts, m.px) if g - 60 <= t < g + 900)
+        print(f"   {sym} ({time.strftime('%m-%d %H:%M', time.gmtime(g))} UTC), shadow {d['shadow_ret_pct']:+.0f}% at "
+              f"the 300 s sale: 1-s at g {x(p.at(g - 1) if p else None)}, g+30 {x(p.at(g + 30) if p else None)}, "
+              f"g+300 {x(p.at(g + 300) if p else None)}")
+        print(f"      best 1-minute close in 24 h {x(b_all)} (the minute ending g+{hm(t_all + 60 - g)}); best of the "
+              f"minutes starting after g+300 {x(b_after)}{f' (ending g+{hm(t_after + 60 - g)})' if t_after else ''}; "
+              f"at 1 h {x(m.at(g + 3600))}, 6 h {x(m.at(g + 6 * 3600))}, 24 h {x(m.at(g + DAY))}")
+        print(f"      minute closes to g+15 min (by the minute's end, min after g): {path}")
 
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rate", type=float, default=0.2)
     ap.add_argument("--report", action="store_true", help="the report only, no download")
-    ap.add_argument("--check", type=int, default=0, help="compare trades-built seconds with 1-s candles on n watch coins")
+    ap.add_argument("--check", type=int, default=0,
+                    help="compare trades-built seconds with 1-s candles on n watch coins")
     ap.add_argument("--full", action="store_true", help="every trade g-60..g+900 for the shadow coins (~12 h at 0.2/s)")
     args = ap.parse_args()
     os.chdir(ROOT)                        # stop_loss_study.watches() reads relative paths
