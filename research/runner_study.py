@@ -67,6 +67,29 @@ RESULTS (O24, Oct 11): every policy loses, in both halves, with the whole 90% in
   set it was found on it loses: the runners crash with the rest at the cliff (~6 min) before they run, so a 50% trail
   sells them in the crash. Catching them means holding through a -90% fall on every coin, which is H: -51 to -104.
 
+RESULTS (S24, Oct 12): the same. Every policy loses on our own coins, and U20 is not a lead.
+  Set: 198 of 199 graduates (153 from the home PC's shadow book Sept 25 - Oct 2, 45 from the live watches; 1 not
+  fetched), 24 h of 1-minute prices downloaded Oct 11-12 (research/runner_download.py, after g + 24 h for every coin;
+  a coin's last candle is its last trade). DEVIATION: 129 shadow coins have no recorded fill, so their entry is the
+  bot's average 0.89x the graduation price; the 69 with a recorded fill alone give the same answer (below). The
+  shadow coins' 1-second prices come from trade pages around the anchors (gaps between), so the unit check is looser
+  (within 1% on 61% of minutes; 89% on the 69). B: +28.4% a graduate (median +9.3%); 124 sold at g+32, 74 at g+300.
+  Change vs B in points a graduate [bootstrap 90%] (half 1 / half 2):
+    H(1 h)   -76.1 [-99.6, -51.5] (-60.2 / -91.9)     S20(1 h)  -15.2 [-19.9, -10.6]
+    H(6 h)  -104.5 [-123.0, -89.5]                    S20(6 h)  -20.9 [-24.6, -17.9]
+    H(24 h) -116.6 [-134.4, -103.0]                   S20(24 h) -23.3 [-26.9, -20.6]
+    C20(1.5) -7.3 (25 held)   C20(2) -5.1 (12)   C20(3) -2.7 (3)   T20 -3.5 (12)
+    U20     -12.8 [-17.2, -9.0] (-11.4 / -14.2): not a lead
+  The 69 with a recorded fill: H -89 / -102 / -109, S20 -18 / -20 / -22, U20 -13.3 [-15.9, -10.6].
+  Runner rate: 18 of 198 (9%) had a 1-minute close 3x+ p_s within 24 h, 2 (1%) 10x+; none was still 3x+ at 24 h. The
+  median coin is at 0.09x its sale price at 1 h, 0.06x at 24 h; 4 of 198 were above it at 24 h.
+  Our four biggest (x the graduation price): SI 16.47x at g+300 (the shadow book's +1,593%), 0.05x at 1 h; cNFTs 8.14x
+  at g+300, 21.3x at 37 min, 12.4x at 1 h, 0.21x at 24 h; ANTI 2.72x, 0.25x at 1 h; WLEE 2.56x, 5.80x at 7 min, 1.46x
+  at 1 h, 0.05x at 6 h. Our jackpots were made inside the buyback; holding them gave it back.
+ANSWER: no. On both sets every way of holding past the buyback loses, in both halves, with every interval below 0.
+  About 1 coin in 10 runs 3x+ after our sale, but on the way it crashes with the rest at the ~6-minute cliff and
+  almost none is still up 24 h later, so a held slice pays the crash on every coin for a run it rarely keeps.
+
   python research/runner_study.py --download-o24 --rate 0.2   # the O24 top-up into data/runner_o24/ (resumable)
   python research/runner_study.py --set O24
   python research/runner_study.py --set S24                    # data/runner/*.json, once downloaded
@@ -366,7 +389,10 @@ def top_up_check(top_up: Path = TOP_UP) -> None:
           f"largest difference {worst:.2%}")
 
 
-def s24(folder: Path = RUNNER) -> list[dict]:
+DEFAULT_ENTRY_FRAC = 0.89   # the bot's average fill (memebot.portfolio.capacity.BUY_FRAC) for shadow coins without one
+
+
+def s24(folder: Path = RUNNER, recorded_only: bool = False) -> list[dict]:
     """S24 (stub until data/runner/ is complete): one JSON per graduate {mint, symbol, g, entry_frac (entry / the
     graduation price), fill_t (may be null), sec_candles [[t, low, close]...] around graduation, min_candles
     [[t, price]...] for 24 h, fetched (optional)}. entry = entry_frac x GRAD_PRICE_SOL (the nominal graduation price,
@@ -374,9 +400,12 @@ def s24(folder: Path = RUNNER) -> list[dict]:
     out, drop = [], Counter()
     for f in sorted(folder.glob("*.json")):
         d = json.loads(f.read_text())
-        if not d.get("g") or not d.get("entry_frac"):
+        if not d.get("g") or (recorded_only and not d.get("entry_frac")):
             drop["no graduation time or entry"] += 1
             continue
+        if not d.get("entry_frac"):
+            drop["(kept) entry taken as 0.89x the graduation price"] += 1
+            d["entry_frac"] = DEFAULT_ENTRY_FRAC
         if not d.get("sec_candles"):
             drop["no 1-second prices"] += 1
             continue
@@ -440,7 +469,7 @@ def main() -> None:
     ap.add_argument("--set", choices=("O24", "S24"), default="O24")
     ap.add_argument("--top-up", type=Path, default=TOP_UP, help="O24's 1-minute prices after market_map's fetch")
     ap.add_argument("--download-o24", action="store_true", help="fetch the O24 top-up first")
-    ap.add_argument("--rate", type=float, default=2.0)
+    ap.add_argument("--rate", type=float, default=0.2)
     args = ap.parse_args()
     if args.download_o24:
         asyncio.run(download_o24(args.top_up, args.rate))
@@ -450,6 +479,7 @@ def main() -> None:
         table("O24  Oct 4-5 graduates the rule buys, 24 h after graduation", trades, "O24")
     else:
         table("S24  shadow book and live-watch graduates, 24 h after graduation", s24(), "S24")
+        table("S24, only the coins with a recorded fill (a check on the 0.89x entry)", s24(recorded_only=True), "S24")
 
 
 if __name__ == "__main__":

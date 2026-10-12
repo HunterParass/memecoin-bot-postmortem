@@ -3139,7 +3139,7 @@ and graduation price curves (`memebot migration-curve`).
     research/shadow_oct11.csv`. Read once; no cut re-tuned.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done (F: 1 command) | MY CALL: NOTHING TO BUILD; RUN F ON THE HOME PC'S EXPORT
 
-308. Let the jackpots run? Holding winners for hours, after two big wins held by accident   [TESTED OCT 11: NO]
+308. Let the jackpots run? Holding winners for hours, after two big wins held by accident   [TESTED OCT 11-12: NO]
     Your observation: the +1,220% paper coin was sold ~24 h after the buy ("time stop") and another ~6 h for ~+200%,
     both because the computer was off. research/runner_study.py, pre-registered (committed before the run), on the
     rule's 157 Oct 4-5 buys with 24 h of 1-minute prices, against today's exit (the hybrid):
@@ -3151,9 +3151,14 @@ and graduation price curves (`memebot migration-curve`).
         (0.8-1.2x the graduation price) and crashed with the rest at the ~6-minute cliff before running, so a trailing
         slice sells them in the crash (a 20% trailed slice on every coin: -13 points). The median coin is at 0.06x its
         sale price 6 h later
-      - our own: SI, the first week's 10x coin, made +1,593% in the shadow book, which sells at 300 s: that jackpot was
-        made in the first 5 minutes. The Oct 9 report: the 11 trades left open while the computer slept lost 0.27 SOL
-        net. A held-by-accident +1,220% is a BACKERS: about 1 coin in 150
+      - our own coins agree (198 graduates of the home PC's shadow book and the live watches, 24 h downloaded Oct 12):
+        hold everything 1 / 6 / 24 h -76 / -105 / -117 points; a 20% slice -15 / -21 / -23; the price cuts -3 to -7; a
+        trailed 20% slice on every coin -13 (the one policy added after October: not a lead). 18 of 198 touched 3x
+        their sale price, none was still there at 24 h
+      - our biggest coins: SI was 16.5x the graduation price at the 300 s sale (the shadow book's +1,593%) and 0.05x an
+        hour later; cNFTs 8.1x at 300 s, 21x at 37 min, 0.21x at 24 h. Our jackpots happen inside the buyback, and
+        holding them gives it back. The Oct 9 report: the 11 trades left open while the computer slept lost 0.27 SOL
+        net. A held-by-accident +1,220% is a BACKERS: about 1 coin in 150-200
       - the web (2024-26 data): ~1% of graduates ever reached $10M, ~0.3% held $1M at a given date; 60% of migrations
         fell under 0.2x within 20 minutes; no study gives a tested way to pick runners after the crash; trading after
         graduation (PumpSwap) fell from ~$645M a day in August to ~$337M in October, fewer buyers to carry a runner
