@@ -5,6 +5,7 @@ import gzip
 import json
 import math
 import random
+import time
 
 import httpx
 import pytest
@@ -235,12 +236,15 @@ async def test_telegram_commands_and_authorization():
     await eng.evaluate_once()
     assert eng.portfolio.open_positions()
     base = "https://api.telegram.org/botTOKEN"
+    def m(chat, text, sender=None):
+        return {"chat": {"id": chat, "type": "private"}, "from": {"id": sender or chat}, "date": int(time.time()),
+                "text": text}
     updates = [
-        {"update_id": 1, "message": {"chat": {"id": 999}, "text": "/sellall yes"}},   # stranger: ignored
-        {"update_id": 2, "message": {"chat": {"id": 42}, "text": "/pause"}},
-        {"update_id": 3, "message": {"chat": {"id": 42}, "text": "/sellall"}},        # needs confirmation
-        {"update_id": 4, "message": {"chat": {"id": 42}, "text": "/sell good"}},
-        {"update_id": 5, "message": {"chat": {"id": 42}, "text": "/status"}},
+        {"update_id": 1, "message": m(999, "/sellall yes")},   # stranger: ignored
+        {"update_id": 2, "message": m(42, "/pause")},
+        {"update_id": 3, "message": m(42, "/sellall")},        # needs confirmation
+        {"update_id": 4, "message": m(42, "/sell good")},
+        {"update_id": 5, "message": m(42, "/status")},
     ]
     respx.get(f"{base}/getUpdates").mock(return_value=httpx.Response(200, json={"ok": True, "result": updates}))
     sent = respx.post(f"{base}/sendMessage").mock(return_value=httpx.Response(200, json={"ok": True}))

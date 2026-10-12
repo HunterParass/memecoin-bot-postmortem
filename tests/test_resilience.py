@@ -174,19 +174,23 @@ async def test_telegram_update_lists_then_installs_only_when_allowed(monkeypatch
 
     eng, _, _ = make_engine()
     tg = TelegramCommander("TOKEN", "42", eng)
-    pulls = []
-    monkeypatch.setattr(version, "pending_commits", lambda limit=8: ["abc123 Faster exits", "def456 New report"])
-    monkeypatch.setattr(version, "pull_update",
-                        lambda: pulls.append(1) or version.PullResult(True, "updated 111 -> 222", "111", "222"))
+    installs = []
+    plan = version.UpdatePlan("abcdef1234567890", ["abcdef1 G Claude: Faster exits", "0123456 G Claude: New report"],
+                              2, "3 files changed", [])
+    monkeypatch.setattr(version, "update_plan", lambda limit=8: plan)
+    monkeypatch.setattr(version, "install_exact",
+                        lambda t: installs.append(t) or version.PullResult(True, "updated 111 -> 222", "111", "222"))
     listing = await tg.handle("/update")
-    assert "2 new version(s)" in listing and "Faster exits" in listing and "/update yes" in listing
-    assert "is off" in await tg.handle("/update yes") and not pulls          # off by default
+    assert "2 new commit(s)" in listing and "Faster exits" in listing and "/update abcdef123456" in listing
+    assert "is off" in await tg.handle("/update abcdef123456") and not installs          # off by default
     eng.cfg.notify.telegram_allow_update = True
-    assert "not running under" in await tg.handle("/update yes") and not pulls   # no supervisor to restart it
+    assert "not running under" in await tg.handle("/update abcdef123456") and not installs
     eng.heartbeat_file = str(tmp_path / "heartbeat")
-    reply = await tg.handle("/update yes")
-    assert "updated 111 -> 222" in reply and pulls == [1] and eng.exit_code == EXIT_RESTART
-    monkeypatch.setattr(version, "pending_commits", lambda limit=8: [])
+    assert "not the version on offer" in await tg.handle("/update yes") and not installs   # "yes" no longer installs
+    assert "not the version on offer" in await tg.handle("/update 99999999999999") and not installs
+    reply = await tg.handle("/update abcdef123456")
+    assert "updated 111 -> 222" in reply and installs == ["abcdef1234567890"] and eng.exit_code == EXIT_RESTART
+    monkeypatch.setattr(version, "update_plan", lambda limit=8: None)
     assert "up to date" in await tg.handle("/update")
     assert "/restart yes" in await tg.handle("/restart")
     await tg.close()

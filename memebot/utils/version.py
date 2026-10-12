@@ -9,6 +9,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+# git, pip and the build scripts pip runs never get these (everything else, e.g. PATH and proxies, passes)
+SECRET_ENV = ("MEMEBOT_WALLET_PRIVATE_KEY", "MEMEBOT_WALLET_KEYPAIR_PATH", "TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY",
+              "EMAIL_APP_PASSWORD", "JUPITER_API_KEY", "HELIUS_API_KEY", "PUMPPORTAL_API_KEY", "RUGCHECK_API_KEY",
+              "HEARTBEAT_URL")
+RISKY = ("pyproject.toml", "requirements.lock", "setup.py", "setup.cfg", ".gitattributes")   # run code at install/start
+
+
+def _env() -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if k not in SECRET_ENV}
+    env.update(GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+    return env
 
 
 @functools.lru_cache(maxsize=1)
@@ -35,7 +46,7 @@ def commits_behind(timeout_s: float = 15.0) -> int | None:
     (not a git checkout, no network, no upstream). Never prompts for a login."""
     if not (REPO / ".git").exists():
         return None
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    env = _env()
     try:
         subprocess.run(["git", "fetch", "--quiet"], cwd=REPO, env=env, timeout=timeout_s,
                        capture_output=True, check=True)
@@ -54,8 +65,7 @@ def update_line(behind: int | None) -> str | None:
 
 
 def _git(*args: str, timeout_s: float = 60.0) -> str:
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
-    out = subprocess.run(["git", *args], cwd=REPO, env=env, timeout=timeout_s, capture_output=True, text=True)
+    out = subprocess.run(["git", *args], cwd=REPO, env=_env(), timeout=timeout_s, capture_output=True, text=True)
     if out.returncode != 0:
         raise RuntimeError((out.stderr or out.stdout).strip().splitlines()[-1] if (out.stderr or out.stdout).strip()
                            else f"git {args[0]} failed")
@@ -67,6 +77,49 @@ def pending_commits(limit: int = 8) -> list[str]:
     _git("fetch", "--quiet")
     out = _git("log", "--format=%h %s", f"-{limit}", "HEAD..@{u}")
     return [x for x in out.splitlines() if x.strip()]
+
+
+@dataclass
+class UpdatePlan:
+    target: str          # the full commit the remote branch points at after the fetch
+    commits: list[str]   # "<hash> <signature: G good, N none, ...> <author>: <subject>", newest first
+    count: int
+    stat: str            # "N files changed, X insertions(+), Y deletions(-)"
+    risky: list[str]     # changed files that run outside the bot's own code (libraries, start-up scripts)
+
+    def text(self) -> str:
+        more = f"\n(+{self.count - len(self.commits)} older)" if self.count > len(self.commits) else ""
+        return (f"{self.count} new commit(s), up to {self.target[:12]}:\n" + "\n".join(self.commits) + more
+                + f"\n{self.stat}" + (f"\nCHANGES {', '.join(self.risky)}" if self.risky else ""))
+
+
+def update_plan(limit: int = 8) -> UpdatePlan | None:
+    """What an update would install, after a fetch: None when up to date."""
+    _git("fetch", "--quiet")
+    target = _git("rev-parse", "@{u}")
+    count = int(_git("rev-list", "--count", f"HEAD..{target}"))
+    if not count:
+        return None
+    commits = [x for x in _git("log", "--format=%h %G? %an: %s", f"-{limit}", f"HEAD..{target}").splitlines() if x]
+    files = _git("diff", "--name-only", "HEAD", target).splitlines()
+    risky = [f for f in files if f in RISKY or f.startswith("scripts/") or f.endswith((".bat", ".ps1", ".pth"))]
+    return UpdatePlan(target, commits, count, _git("diff", "--shortstat", "HEAD", target), risky)
+
+
+def install_exact(target: str) -> "PullResult":
+    """Fast-forward to exactly `target`, the commit the owner confirmed (no second fetch: what the remote holds
+    now doesn't matter). `git config merge.verifySignatures true` on the PC makes this refuse unsigned tips."""
+    if not (REPO / ".git").exists():
+        return PullResult(False, "this copy of the bot isn't a git checkout, so it can't update itself")
+    try:
+        if _git("status", "--porcelain", "--untracked-files=no"):
+            return PullResult(False, "files of the bot were edited on this PC; update by hand (git status shows them)")
+        old = _git("rev-parse", "--short", "HEAD")
+        _git("merge", "--ff-only", "--quiet", target, timeout_s=120.0)
+        new = _git("rev-parse", "--short", "HEAD")
+    except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
+        return PullResult(False, f"update failed: {exc}")
+    return PullResult(True, f"updated {old} -> {new}", old, new)
 
 
 @dataclass
@@ -103,7 +156,7 @@ def install_deps(timeout_s: float = 600.0) -> str | None:
 
     try:
         out = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-e", ".[all]"], cwd=REPO,
-                             timeout=timeout_s, capture_output=True, text=True)
+                             timeout=timeout_s, capture_output=True, text=True, env=_env())
     except (OSError, subprocess.SubprocessError) as exc:
         return str(exc)
     if out.returncode != 0:

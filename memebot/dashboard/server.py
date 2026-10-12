@@ -6,6 +6,7 @@ otherwise (`--lan`, for a phone on the same Wi-Fi or a Tailscale address)."""
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import logging
 import re
@@ -105,6 +106,22 @@ class Dashboard:
         self.store.close()
 
 
+def host_allowed(host_header: str | None) -> bool:
+    """An IP address, localhost, a one-word computer name, a .local name or a Tailscale name (*.ts.net): a web page
+    on an attacker's domain re-pointed at 127.0.0.1 (DNS rebinding) arrives with its own name in the Host header and
+    is refused. None of the allowed names can be registered by someone else on the public internet."""
+    host = (host_header or "").strip().lower()
+    host = host[1:host.index("]")] if host.startswith("[") and "]" in host else host.rsplit(":", 1)[0]
+    host = host.rstrip(".")
+    if host == "localhost" or (host and "." not in host) or host.endswith((".ts.net", ".local")):
+        return True
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
 def make_handler(dash: Dashboard) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "memebot-dashboard"
@@ -124,6 +141,8 @@ def make_handler(dash: Dashboard) -> type[BaseHTTPRequestHandler]:
         def do_GET(self) -> None:   # noqa: N802 (the stdlib's name)
             from urllib.parse import parse_qs, urlsplit
 
+            if not host_allowed(self.headers.get("Host")):
+                return self._send(421, b"open the dashboard by its address", "text/plain; charset=utf-8")
             parts = urlsplit(self.path)
             path, query = parts.path, parse_qs(parts.query)
             if path in dash.files:
