@@ -3119,6 +3119,10 @@ and graduation price curves (`memebot migration-curve`).
     What would help is telling the never-graduates apart at the BUY (entry selection), not selling them later. The
     dashboard's Insights tab now measures the same thing on our own trades (the big losers' peak and when; what an
     exit at 10 or 30 min would have changed), so this can be re-checked on the home PC's data.
+    Oct 12, your follow-up ("if it looks like a time stop but touches +1%, sell"): U(N, +1%) on the same coins, after
+    N = 0 / 2 / 5 / 10 / 20 / 30 / 60 min: -15.7 / -7.1 / -7.0 / -8.9 / -8.5 / -1.2 / +0.2 points a trade (October's
+    graduates -8.7 to 0.0). 7 of the 9 never-graduates were last at +1% within 0.1-2.4 min of the buy, when every coin
+    is still climbing; the coins that come back to +1% later are mostly late graduates, so the rule sells winners.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE 2 h TIME STOP; WATCH THE INSIGHTS TAB
 
 307. Tell the never-graduates apart at the buy, on our own shadow book   [TESTED OCT 11 ON S AND W: NO; F PENDING]

@@ -50,6 +50,10 @@ RESULTS (Oct 11)
     U(10,10)  -8.9  [-23.3, -0.3]     +0   -488  | -0.4
   Every rule loses on both sets. Without AM (the +394% coin that graduated 21 min after the buy) they still lose:
   T(10) -6.1, T(30) -4.9, G(5,30) -5.8, U(10,0) -1.5 points a trade on W.
+  FOLLOW-UP (Oct 12, the user's version, not pre-registered): U(N, +1%), sell the first close at the buy +1% once
+  still on the curve N minutes in. W: N = 0 / 2 / 5 / 10 / 20 / 30 / 60 min -15.7 / -7.1 / -7.0 / -8.9 / -8.5 / -1.2 /
+  +0.2 points a trade (O: -8.7 / -3.1 / -2.9 / -0.8 / -0.2 / -0.2 / 0.0). The never-graduates were last at +1% within
+  0.1-2.4 min of the buy (7 of 9; Mario64 5.4 min, cummies 47 min, CELL never).
 ANSWER: no. The 2-hour hold isn't where the loss comes from: the never-graduates lose most of their value in the
   first minutes, after a small early peak (median +8% within ~1 min), before anything that waits for graduation can
   tell them from the late graduates, which dip just as hard and include the best trades. Keep the time stop. What
