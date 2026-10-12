@@ -131,6 +131,38 @@ def bonding_curve_address(mint: str) -> str:
     return derive_pda([b"bonding-curve", mint], PUMP_PROGRAM)
 
 
+def canonical_pool(mint: str) -> str:
+    """The PumpSwap pool pump.fun's migration creates for a SOL-quoted coin: index 0, created by pump.fun's
+    pool-authority PDA. Nobody else can create it, so it can't be spoofed (Oct 12: 61/61 pump.fun API pool_address,
+    30/30 graduated pools on-chain)."""
+    auth = derive_pda([b"pool-authority", mint], PUMP_PROGRAM)
+    return derive_pda([b"pool", (0).to_bytes(2, "little"), auth, mint, SOL_MINT], PUMP_AMM_PROGRAM)
+
+
+PUMP_MINT_EXTENSIONS = {"metadataPointer", "tokenMetadata"}   # all create_v2 sets (Oct 12: 99/99 Token-2022 mints)
+
+
+def mint_problem(acc: dict | None) -> str | None:
+    """Why a jsonParsed mint account isn't a plain pump.fun mint (None if it is): SPL Token or Token-2022, mint and
+    freeze authorities revoked, no extension beyond the metadata ones (no transfer fee/hook, permanent delegate,
+    default-frozen accounts, ...). Unreadable fails closed."""
+    if not acc:
+        return "mint account not found"
+    if acc.get("owner") not in (TOKEN_PROGRAM, TOKEN_2022_PROGRAM):
+        return f"mint owned by {acc.get('owner')}"
+    parsed = acc.get("data", {}).get("parsed") if isinstance(acc.get("data"), dict) else None
+    if not isinstance(parsed, dict) or parsed.get("type") != "mint":
+        return "mint account unreadable"
+    info = parsed.get("info") or {}
+    if info.get("mintAuthority"):
+        return "mint authority not revoked"
+    if info.get("freezeAuthority"):
+        return "freeze authority set"
+    extra = {str(e.get("extension")) for e in info.get("extensions") or [] if isinstance(e, dict)}
+    extra -= PUMP_MINT_EXTENSIONS
+    return f"Token-2022 extensions: {', '.join(sorted(extra))}" if extra else None
+
+
 def decode_curve(data_b64: str) -> CurvePrice | None:
     """pump.fun bonding-curve account: 8-byte discriminator, then virtual token reserves, virtual SOL
     reserves, real token reserves, real SOL reserves, total supply (u64 each), complete (bool); newer
@@ -217,7 +249,7 @@ class PoolPriceWatcher:
             pool_acc = by_addr.get(pool)
             self.vaults.pop(mint, None)
             self.unsupported.pop(mint, None)
-            if base is not None and qm == SOL_MINT and qowner == pool:
+            if base is not None and qm == SOL_MINT and qowner == pool and (pool_acc or {}).get("owner") == PUMP_AMM_PROGRAM:
                 self.vaults[mint] = PoolVaults(pool, base, quote)
                 self.misses.pop(mint, None)
             elif any(by_addr.get(a) for a in (base_a, base_b, quote)) \
@@ -272,6 +304,11 @@ class PoolPriceWatcher:
                 if cp is not None:
                     out[mint] = cp
         return out
+
+    async def mint_problems(self, mints: list[str]) -> dict[str, str | None]:
+        """mint_problem() of each mint, one RPC call."""
+        accounts = await self.rpc.get_multiple_accounts_parsed(mints)
+        return {m: mint_problem(a) for m, a in zip(mints, accounts)}
 
     def forget(self, mint: str) -> None:
         self.vaults.pop(mint, None)

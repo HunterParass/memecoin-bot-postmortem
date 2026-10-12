@@ -22,7 +22,7 @@ from .analysis.regime import RegimeDetector
 from .analysis.reputation import ReputationDB
 from .analysis.scoring import score_token
 from .data.metadata import MetadataFetcher
-from .data.pool_price import POOL_BOOST_SOL
+from .data.pool_price import POOL_BOOST_SOL, canonical_pool
 from .ml.features import extract_features
 from .ml.graduation import graduation_features
 from .ml.model import MLScorer
@@ -448,8 +448,10 @@ class Engine:
             self.regime.record_migration(ev.ts)
             self.store.event("graduation", mint=ev.mint, ts=ev.ts)   # #249: how many the BOOST scanner caught
             held = self.portfolio.positions.get(ev.mint)
-            if held is not None:
+            if held is not None and self.pool_prices is None:
                 self._mark_graduated(held, ev.ts)
+            elif held is not None:   # a feed's word: the curve account decides (security audit)
+                self._spawn(self._confirm_graduation(held, ev.ts))
             if self.migration_curves is not None:
                 self.migration_curves.on_migration(ev.mint, ev.ts)
             if self.reputation is not None:
@@ -528,6 +530,8 @@ class Engine:
                 return skip("graduated before the copy")
             if cp is not None:
                 price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
+            if cp is not None and self.cfg.mode == "live" and (problem := await self._mint_problem(ev.mint)):
+                return skip(problem)
         snap = None
         if price_sol is None:
             snap = (await self.market.snapshots([ev.mint], enrich=False)).get(ev.mint)
@@ -568,14 +572,40 @@ class Engine:
             return
         pos.stage = Stage.MIGRATED
         pos.migrated_at = ts
-        # the curve's address isn't the new pool: let the next snapshot fill in the PumpSwap pool
-        pos.pair_address = None
+        # the curve's address isn't the new pool: the canonical PumpSwap pool is derived, never taken from a feed
+        try:
+            pos.pair_address = canonical_pool(pos.mint)
+        except ValueError:   # not a real address (tests)
+            pos.pair_address = None
         if self.pool_prices is not None:
             self.pool_prices.forget(pos.mint)
         self.store.upsert_position(pos)   # a crash right after must not restore it as a curve position
         if self.pumpswap is not None:
             self._spawn(self._find_pool(pos))
         log.info("%s graduated while held", pos.symbol)
+
+    async def _mint_problem(self, mint: str) -> str | None:
+        """Why the mint isn't a plain pump.fun mint, read on-chain (pool_price.mint_problem); unreadable fails closed."""
+        try:
+            return (await self.pool_prices.mint_problems([mint])).get(mint, "mint not read")
+        except Exception as exc:
+            return f"mint unreadable ({exc})"
+
+    async def _confirm_graduation(self, pos: Position, ts: float) -> None:
+        """A graduation a feed reported (PumpPortal, an indexer's pair) is refused only when the curve account reads
+        not complete: anyone can open a pool for a curve coin. When the chain can't be read the feed's word stands,
+        as before: missing a real graduation (held through the dump ~6 min later) costs far more than a fake one."""
+        try:
+            cp = (await self.pool_prices.curve_prices([pos.mint])).get(pos.mint)
+        except Exception as exc:
+            log.debug("graduation check for %s failed: %s", pos.symbol, exc)
+            cp = None
+        if not pos.is_open or pos.stage != Stage.CURVE:
+            return
+        if cp is not None and not cp.complete:
+            log.info("%s: a feed reported a graduation the curve account doesn't show; ignored", pos.symbol)
+            return
+        self._mark_graduated(pos, min(ts, self.clock.now()))
 
     async def _find_pool(self, pos: Position) -> None:
         """Ask pump.fun for a just-graduated position's PumpSwap pool, so on-chain pricing picks it up
@@ -1347,6 +1377,12 @@ class Engine:
                 return 0
             if cp is not None:
                 price_sol, v_sol, src = cp.price_sol, cp.v_sol, "onchain-curve"
+            if cp is not None and self.cfg.mode == "live" and (problem := await self._mint_problem(t.mint)):
+                # real money only buys a plain pump.fun mint: the API's list isn't the authority (security audit)
+                self.store.event("skip", f"BOOST: {problem}", t.mint, ts=now)
+                if st is not None and self.shadow is not None:
+                    self.shadow.set_decision(st, "unsafe mint")
+                return 0
         mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
         live_frac = mcap_sol / PUMP_GRADUATION_MCAP_SOL
         if self.cfg.mode == "live" and src != "onchain-curve":
@@ -1834,10 +1870,14 @@ class Engine:
             return
         if snap is not None:
             if pos.stage == Stage.CURVE and (snap.dex_id or "").lower() in AMM_DEXES:
-                self._mark_graduated(pos, snap.pair_created_at or now)
+                if self.pool_prices is None:
+                    self._mark_graduated(pos, snap.pair_created_at or now)
+                else:   # an indexer's AMM pair isn't proof: anyone can open a pool for a curve coin (security audit)
+                    self._spawn(self._confirm_graduation(pos, now))
+                    return
             # a lagging bonding-curve quote for a graduated coin: its address isn't the pool
             curve_quote = pos.stage != Stage.CURVE and (snap.dex_id or "").lower() == "pumpfun"
-            if not curve_quote:
+            if not curve_quote and pos.strategy != "boost":   # BOOST coins: the derived canonical pool only
                 pos.pair_address = pos.pair_address or snap.pair_address
         # A one-update "crash" is only real if both prices came from the same feed: an indexer
         # running behind the chain would fake one when the bot switches between them. Nor is it one

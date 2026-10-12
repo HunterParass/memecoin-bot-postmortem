@@ -191,6 +191,15 @@ def sol_quoted(coin: dict) -> bool:
     return coin.get("quote_mint") in (None, "", *SOL_QUOTES)
 
 
+def plain_pump_coin(coin: dict) -> bool:
+    """pump.fun's own program and a token program, no transfer fee or hook. The list carries these fields (all
+    0/empty on Oct 12); absent fields pass, the on-chain mint check before a real buy decides."""
+    return (coin.get("program") in (None, "pump") and not coin.get("transfer_hook_program")
+            and not float(coin.get("transfer_fee_bps") or 0)
+            and coin.get("token_program") in (None, "", "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                                              "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"))
+
+
 def trigger_features(c: dict, now: float) -> dict:
     """What pump.fun's list says about a coin at its trigger: kept with every shadow trade so a few
     weeks of the bot's own unbiased triggers can show which of these predict a BOOST sale."""
@@ -225,7 +234,8 @@ class BoostScanner:
         cfg, out = self.cfg, []
         for c in coins:
             mint = c.get("mint")
-            if not mint or c.get("complete") or mint in self.seen or not sol_quoted(c) or not standard_curve(c):
+            if not mint or c.get("complete") or mint in self.seen or not sol_quoted(c) or not standard_curve(c) \
+                    or not plain_pump_coin(c):
                 continue
             mcap = float(c.get("market_cap") or 0.0)
             frac = mcap / PUMP_GRADUATION_MCAP_SOL
