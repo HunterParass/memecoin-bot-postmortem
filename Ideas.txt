@@ -3163,6 +3163,10 @@ and graduation price curves (`memebot migration-curve`).
         hour later; cNFTs 8.1x at 300 s, 21x at 37 min, 0.21x at 24 h. Our jackpots happen inside the buyback, and
         holding them gives it back. The Oct 9 report: the 11 trades left open while the computer slept lost 0.27 SOL
         net. A held-by-accident +1,220% is a BACKERS: about 1 coin in 150-200
+      - nothing at the sale picks the runners (research/runner_features_study.py, pre-registered, 314 October
+        graduates, the pool's every trade to g+300): the coins that spiked highest in the first 5 minutes fall slower
+        over the next hour (held-out half: 22% still above the sale price at 1 h vs 12%, p 0.01), but a slice kept on
+        them still loses 7 points a coin by 24 h (median 0.05x). Order flow, buyers, selling: nothing
       - the web (2024-26 data): ~1% of graduates ever reached $10M, ~0.3% held $1M at a given date; 60% of migrations
         fell under 0.2x within 20 minutes; no study gives a tested way to pick runners after the crash; trading after
         graduation (PumpSwap) fell from ~$645M a day in August to ~$337M in October, fewer buyers to carry a runner

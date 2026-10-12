@@ -62,7 +62,18 @@ needed)
           positives in DEV or TEST is reported but the verdict rests on KEEP.
   Check   the download against data/flow's tape where they overlap (block time g+30 .. g+31): the share found again.
 
-RESULTS: below, after the run.
+RESULTS (Oct 12): no lead.
+  Coins: 314 Oct 4-5 BOOST graduates (left out: 487 one-buy launches, 154 not BOOST / not SOL, 5 tapes without the
+  pool's start, 23 without the agent found). Check: all 5,825 of data/flow's trades at g+30 .. g+31 found again in the
+  download. DEV 157 coins (KEEP 13, RUN 3), TEST 157 (KEEP 22, RUN 5): the median coin is at 0.13-0.25x its 300 s
+  price an hour later and 0.07-0.08x at 24 h. On DEV nothing reached p < 0.08 for either outcome.
+  KEEP: carried f2 (the best 1-second price by g+300, high), flag >= 1.80x the graduation price. TEST: AUC 0.648, p 0.010
+    (flagged 22% KEEP vs 12%): the coins that spiked higher in the first 5 minutes hold up better for an hour, but
+    the 20% slice kept to 24 h on them makes -7.4 points a coin [-10.6, -3.9] (their median close at 24 h is 0.05x
+    p_s; kept on every coin -16.5). Not a lead: it picks the slower fallers, not money.
+  RUN: 3 and 5 positives, too few; the carried f7 pointed the wrong way on TEST (AUC 0.31). Reported only.
+ANSWER: no. What the pool shows by our sale tells, weakly, which coins fall slower over the next hour, not which run
+  and stay up, so no runner slice pays (research/runner_study.py: neither does any price rule).
 
   python research/runner_features_study.py download --data data/runner_features   # resumable
   python research/runner_features_study.py analyse --data data/runner_features
