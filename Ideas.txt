@@ -2597,7 +2597,7 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KNOW IT
 
 
-265. Risk vs reward: where the sweet spot is   [RESEARCHED: THE JACKPOT RATE DECIDES]
+265. Risk vs reward: where the sweet spot is   [RESEARCHED; THE HYBRID IS THE DEFAULT EXIT SINCE OCT 13]
     research/risk_reward_study.py, your question ("low risk is low reward; jackpots should cover the month").
     Pops show early: of the coins at 3x+ at the 300 s sale, ~80% were already at 1.1x the graduation price
     30 s after graduating (only ~half by 15 s). So a hybrid exit, "sell at g+30 unless already 1.1x+, else

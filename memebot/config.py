@@ -530,6 +530,9 @@ class StrategyExitOverrides(BaseModel):
         # the 300 s sale lands just after one of the buyback agent's buys (#263): confirmed Oct 13 on a fresh day's
         # 53 held coins, +1.06 points a graduate [90% +0.24, +1.94] (research/LEADS_OCT13.md, Ideas #310)
         "boost_sell_on_agent_buy": True,
+        # the hybrid (#265): at g+30 sell a coin under 1.1x its graduation price, hold the rest to the sale above.
+        # The exit every study since Oct 10 measures against; on by default since Oct 13 (it was opt-in)
+        "boost_hybrid_at_s": 30.0,
     })
     # Swing trades are closed by the daily rule; these only guard against a crash between checks.
     swing: dict = Field(default_factory=lambda: {

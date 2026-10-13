@@ -349,6 +349,8 @@ def test_boost_sells_on_the_agents_buy_by_default():
     cfg = Config()
     assert cfg.exits_for("boost").boost_sell_on_agent_buy is True     # confirmed Oct 13 (Ideas #310)
     assert cfg.exits_for("momentum").boost_sell_on_agent_buy is False
+    assert cfg.exits_for("boost").boost_hybrid_at_s == 30.0           # the hybrid, the default exit since Oct 13
+    assert cfg.exits_for("momentum").boost_hybrid_at_s == 0.0
 
 
 def test_a_dead_coin_on_the_curve_is_sold_once_it_stays_under_the_line():
