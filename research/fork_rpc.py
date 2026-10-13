@@ -30,6 +30,7 @@ from solders.address_lookup_table_account import AddressLookupTable
 from solders.clock import Clock
 from solders.litesvm import LiteSVM
 from solders.pubkey import Pubkey
+from solders.rent import Rent
 from solders.transaction import VersionedTransaction
 from solders.transaction_metadata import FailedTransactionMetadata
 
@@ -39,6 +40,7 @@ from memebot.execution.accounts import TokenAccount
 UPGRADEABLE_LOADER = "BPFLoaderUpgradeab1e11111111111111111111111"
 LOADER_V2 = "BPFLoader2111111111111111111111111111111111"
 CLOCK = "SysvarC1ock11111111111111111111111111111111"
+RENT = "SysvarRent111111111111111111111111111111111"
 # runtime builtins: LiteSVM has its own
 BUILTINS = {
     "11111111111111111111111111111111", "ComputeBudget111111111111111111111111111111",
@@ -98,6 +100,7 @@ class ForkRpc:
         # frozen: accounts already in the fork stay as they are (a round trip measured on the programs alone, without
         # other traders' moves between our buy and our sale); new ones are still copied in
         self.frozen = False
+        self.rent_synced = False
 
     # ---- mainnet -> fork ------------------------------------------------------------------------------------------
     async def _fetch(self, keys: list[str], up: Any = None) -> list[dict | None]:
@@ -131,6 +134,14 @@ class ForkRpc:
         self.programs.add(key)
 
     async def sync_clock(self) -> None:
+        if not self.rent_synced:
+            # mainnet's rent, not LiteSVM's default: mainnet charges 5,080 lamports a byte (Oct 2026) against LiteSVM's
+            # 6,960, and pump.fun's program tops its curve account up to the rent it computes, so with the default
+            # every fork buy paid an extra ~0.0001-0.00055 SOL into the curve that real buys never pay
+            [r] = await self._fetch([RENT])
+            lpb, thr, burn = struct.unpack("<QdB", base64.b64decode(r["data"][0])[:17])
+            self.svm.set_rent(Rent(lpb, thr, burn))
+            self.rent_synced = True
         [c] = await self._fetch([CLOCK])
         slot, epoch_start, epoch, leader_epoch, unix = struct.unpack("<QqQQq", base64.b64decode(c["data"][0])[:40])
         if slot > self.svm.get_clock().slot:
