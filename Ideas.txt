@@ -3244,8 +3244,40 @@ and graduation price curves (`memebot migration-curve`).
     once when one is upgraded (an unannounced change to BOOST would show there first).
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: AGENT SALE ON; THE REST KEEP MEASURING
 
+311. Real trades rehearsed on a mainnet fork before any real money   [BUILT OCT 13: 1 BLOCKER FIXED]
+    Paper signs nothing, so the first real trade would have been the first time the live path ran.
+    research/fork_rpc.py + research/live_rehearsal.py run the bot's own LiveExecutor against Jupiter's real /build
+    routes and the real deployed code of pump.fun, PumpSwap, Jupiter and the token programs (LiteSVM, part of the
+    bot's solders library), on mainnet accounts copied in before every transaction, with a throwaway wallet funded
+    inside the fork. Nothing is sent to mainnet.
+      - BLOCKER, fixed: Jupiter now returns route_v2 / shared_accounts_route_v2, which the signing guard (#309) didn't
+        know, so every live buy and sale would have been refused as an "unsafe route". v2 gets the same checks (our
+        authority and token accounts, the on-chain limits, no platform fee, no cut above the quote); tests use two
+        real responses and crafted attacks, 16 of them fail on the old guard
+      - four BOOST trades end to end on live state: bought at 88-96% on the curve, held through graduation (7 s to
+        24 min later), sold by the hybrid at g+30 on a 30-second-old pool (2) or on the buyback agent's buy at
+        g+305-307 (2), token account closed; the book matched the wallet to 0.01 points every time (+20.0, +3.3,
+        -11.4, -17.1%: four trades say nothing about the edge)
+      - costs on the real programs: 1.25% each way on the curve (pump.fun's on-chain fee config: 0.95 protocol, half
+        of it funding the BOOST buyback, + 0.30 creator) and on PumpSwap (its tiers as in the cost model); 0.000105
+        SOL a transaction; ~0.0037 SOL once per wallet for pump.fun's and PumpSwap's volume accounts
+      - OPEN: in the fork, Jupiter's curve buys (pump.fun's BuyExactQuoteInV3) also left a fixed ~0.0001 SOL (coins at
+        30-40%) to ~0.00055 SOL (85-96%) in the bonding curve, outside its reserves: ~1.1% of a 0.05 SOL buy near
+        graduation. Real mainnet buys through the older instruction show no such charge. Real fills measure whatever
+        it is (the bot books the wallet's actual SOL); the first real buys settle it
+      - also found: some transactions now use version 1, which the bot's funder tracing asked the RPC to refuse
+        (fixed); pump.fun's list names SOL as the System program id (the scanner already handled it)
+    Limits: no network delay, no other traders between our build and the send, no sandwiches; the priority fee is
+    not tested against competition. Those need the first real fills (#272, #288).
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: RE-RUN THE WEEK YOU GO LIVE (live_rehearsal.py curve, pool)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
+   Oct 13, evening (#311): real trades rehearsed on a mainnet fork found a blocker: Jupiter's new route format
+   would have made the signing guard refuse every live trade. Fixed. Four BOOST trades then ran end to end through
+   the bot's own live code (buy on the curve, graduation, the hybrid or agent-timed sale, account closed). Also a
+   research review: the hybrid exit is now the default, the small-buy skip off by default, and research/STATUS.md
+   says where every idea stands.
    Oct 13, later (#310): four open leads tested on a fresh day. The agent-timed sale (#263) confirmed (+1.06 points a
    graduate) and is now on by default: git pull + memebot restart on the home PC turns it on. Judging the hybrid at
    15 s: inconclusive, keep 30 s. The graduates are doing better than Oct 4-7 (+28% a graduate vs +17%); the
