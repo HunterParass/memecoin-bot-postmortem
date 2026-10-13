@@ -84,8 +84,10 @@ class ForkRpc:
     """The SolanaRpc surface LiveExecutor and reclaim_accounts use, on a LiteSVM mainnet fork. `upstream` is a real
     SolanaRpc for mainnet reads (accounts, the clock, block height, priority fees)."""
 
-    def __init__(self, upstream: Any, me: str, sol: float = 10.0) -> None:
+    def __init__(self, upstream: Any, me: str, sol: float = 10.0, programs_upstream: Any = None) -> None:
         self.up = upstream
+        # program code (~1 MB an account) from this one: some free RPCs refuse responses that big
+        self.prog_up = programs_upstream or upstream
         self.me = me
         self.svm = LiteSVM().with_sigverify(False).with_blockhash_check(False)
         self.svm.airdrop(Pubkey.from_string(me), int(sol * 1e9))
@@ -98,12 +100,12 @@ class ForkRpc:
         self.frozen = False
 
     # ---- mainnet -> fork ------------------------------------------------------------------------------------------
-    async def _fetch(self, keys: list[str]) -> list[dict | None]:
+    async def _fetch(self, keys: list[str], up: Any = None) -> list[dict | None]:
         out: list[dict | None] = []
         for i in range(0, len(keys), 100):
             for attempt in range(6):   # a free RPC's rate limit: wait it out (the bot's own reads fail fast)
                 try:
-                    res = await self.up.call("getMultipleAccounts",
+                    res = await (up or self.up).call("getMultipleAccounts",
                                              [keys[i:i + 100], {"encoding": "base64", "commitment": "processed"}])
                     break
                 except Exception:
@@ -119,7 +121,7 @@ class ForkRpc:
         data = base64.b64decode(v["data"][0])
         if v["owner"] == UPGRADEABLE_LOADER:
             pd_key = str(Pubkey.from_bytes(data[4:36]))
-            [pd] = await self._fetch([pd_key])
+            [pd] = await self._fetch([pd_key], self.prog_up)
             elf = base64.b64decode(pd["data"][0])[45:]
         elif v["owner"] == LOADER_V2:
             elf = data

@@ -50,14 +50,13 @@ from memebot.risk.costs import CostModel  # noqa: E402
 log = logging.getLogger("rehearsal")
 GRAD_MCAP_SOL = 410.9           # the nominal graduation market cap (research/longwin_study.py)
 SOL_USD = 150.0                 # only for the price fields; every number below is in SOL
-UPSTREAM = "https://solana-rpc.publicnode.com"   # free, and less strict than api.mainnet-beta for the fork's reads
 
 
 class Bench:
     def __init__(self, size: float, sol: float = 2.0) -> None:
         self.cfg = Config()
         self.size = size
-        self.up = SolanaRpc(UPSTREAM, 8.0)
+        self.up = SolanaRpc(self.cfg.api.rpc_url, 3.0)   # the public RPC (or the configured one)
         self.wallet = Wallet(Keypair())
         self.rpc = ForkRpc(self.up, self.wallet.pubkey, sol=sol)
         self.jup = Jupiter(self.cfg.api.jupiter_base_url, 0.5)
