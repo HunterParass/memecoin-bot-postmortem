@@ -2213,12 +2213,13 @@ async def test_a_climb_made_of_small_buys_is_not_bought():
                 _curve_trade(before - 60 + i, f"W{i}", True, size, 0.76 + i * 0.01) for i in range(10)], True
 
     cfg = Config()
+    cfg.strategies.boost.min_climb_avg_buy_sol = 0.3   # the skip, off by default since Oct 13 (#203)
     cfg.strategies.migration.enabled = False
     cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
     clock = SimClock(start=NOW)
     eng = Engine(cfg, FakeMarket(clock), PaperExecutor(cfg.paper, cfg.execution, clock=clock, sleep_for_latency=False),
                  Store(":memory:"), clock=clock)
-    assert cfg.strategies.boost.min_climb_avg_buy_sol == 0.3 and cfg.strategies.boost.record_trigger_context
+    assert cfg.strategies.boost.record_trigger_context
     eng.boost_scanner = BoostScanner(cfg.strategies.boost)
     eng.shadow = healthy_book(NOW)
     eng.shadow.cfg = cfg.strategies.boost
@@ -2257,6 +2258,7 @@ async def test_the_climb_read_uses_the_fast_client_and_a_slow_one_never_blocks_t
     # an answer slower than the timeout: the bot buys without it
     monkeypatch.setattr(engine_mod, "CLIMB_READ_TIMEOUT_S", 0.05)
     cfg = Config()
+    cfg.strategies.boost.min_climb_avg_buy_sol = 0.3   # the skip on (off by default since Oct 13)
     cfg.strategies.migration.enabled = False
     cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
     clock = SimClock(start=NOW)
@@ -2279,6 +2281,7 @@ async def test_a_failed_climb_read_is_recorded_and_counted_in_the_scorecard():
             raise RuntimeError("HTTP 429")
 
     cfg = Config()
+    cfg.strategies.boost.min_climb_avg_buy_sol = 0.3   # the skip on (off by default since Oct 13)
     cfg.strategies.migration.enabled = False
     cfg.paper.fail_rate, cfg.paper.extra_slippage_bps = 0.0, 0
     clock = SimClock(start=NOW)
@@ -2304,7 +2307,7 @@ async def test_a_failed_climb_read_is_recorded_and_counted_in_the_scorecard():
 async def test_the_scorecard_puts_the_fast_numbers_next_to_the_history():
     from memebot.notify.telegram_bot import TelegramCommander
 
-    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    book = ShadowBook(Config().strategies.boost.model_copy(update={"min_climb_avg_buy_sol": 0.3}), Store(":memory:"))
     assert "no shadow trades closed" in book.scorecard(NOW)[0]
     for i, (ret, grad, small) in enumerate([(20.0, True, False), (-10.0, True, False), (250.0, True, False),
                                             (-88.0, False, False), (-60.0, False, True)]):

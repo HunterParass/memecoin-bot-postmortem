@@ -226,7 +226,7 @@ def test_verified_scorecard_graduation_share_denominator_and_break_even():
     trigger (Mayhem, no_entry) and 1 trade closed 8 days ago (none counted). 11 trades, average (160 - 240) / 11 =
     -7.3%, graduated 8/11 = 73% +- sqrt(.727 x .273 / 11) = 13%. Break-even from their own winners and losers:
     80 / (20 + 80) = 80%. The skip line: 2 skipped, 100% graduated, +50%, 'from 15 on'."""
-    book = ShadowBook(Config().strategies.boost)
+    book = ShadowBook(Config().strategies.boost.model_copy(update={"min_climb_avg_buy_sol": 0.3}))   # skip on
     rows = [shadow(i, NOW - 86400, 20.0) for i in range(8)]
     rows += [shadow(10 + i, NOW - 86400, -80.0, grad=False, exit_after=7200) for i in range(3)]
     rows += [shadow(20 + i, NOW - 86400, 50.0, small=True) for i in range(2)]

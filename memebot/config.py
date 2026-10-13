@@ -355,7 +355,10 @@ class BoostStrategyConfig(StrategyToggle):
     # climbs graduated less often in all three history periods; any cut from 0.2 to 0.5 SOL added +2 to +7
     # points a coin in every period, 0.3 skips 5-13% of buys and a quarter to a third of the coins that never
     # graduated. 0 = off. Skipped coins show as "small-buy climb" in the report, with their shadow results.
-    min_climb_avg_buy_sol: float = 0.3
+    # OFF by default since Oct 13: in October the skipped coins did better every time it was checked (the live
+    # watches, 13 of 13 graduating; the 272 replayed graduates, +20.8% vs +5.8% a trade; the home PC's 112, 90%
+    # graduating, +24%; the watches again Oct 11, 0 of 14 never graduated). Jul-Sep's opposite didn't hold.
+    min_climb_avg_buy_sol: float = 0.0
     shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
     # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep

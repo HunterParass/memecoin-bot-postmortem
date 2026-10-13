@@ -1724,7 +1724,7 @@ and graduation price curves (`memebot migration-curve`).
     trade, jackpots per 100, first sight vs look again on our own coins.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: KEEP PAPER TRADING FOR WEEKS, NOT DAYS
 
-203. Skip climbs made of small buys   [BUILT: ON AT 0.3 SOL]
+203. Skip climbs made of small buys   [BUILT; OFF BY DEFAULT SINCE OCT 13]
     Follow-up to #198 on graduation, which is yes/no and far less noisy than
     returns. Among the check rule's buys (~300, 56 never graduated), the climb's
     average buy predicts graduation in every period (AUC 0.68 / 0.71 / 0.60;
