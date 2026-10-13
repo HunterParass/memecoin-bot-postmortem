@@ -14,8 +14,16 @@ from memebot.config import ExecutionConfig
 from memebot.data.jupiter import parse_order
 from memebot.data.solana_rpc import MintInfo
 from memebot.execution.live import LiveExecutor
+from memebot.execution.route_build import token_accounts
 from memebot.execution.wallet import Wallet
 from memebot.models import OrderRequest, Side, Stage
+
+COIN = "4VzfVh87yd2aNgUpS9275DQoAJvxbpBxYivTsWZ7pump"   # a real address: our token accounts for it are derived
+
+
+def token_account(amount: int) -> dict:
+    raw = bytes(64) + amount.to_bytes(8, "little") + bytes(93)
+    return {"lamports": 2_039_280, "data": [base64.b64encode(raw).decode(), "base64"]}
 
 
 def unsigned_tx_for(pubkey) -> bytes:
@@ -70,9 +78,15 @@ class FakeRpc:
         self.sent.append(b64)
         return "SIG"
 
+    async def get_token_accounts(self, owner):
+        return []
+
     async def simulate_transaction(self, b64, watch=None):
+        """As a node answers: the wallet after a 0.5 SOL buy (or a 0.25 SOL sale) and our token accounts."""
         self.simulated = getattr(self, "simulated", 0) + 1
-        return {"value": {"err": None, "accounts": None}}
+        sol = 10.25 if self.token_raw else 9.5
+        toks = [token_account(0 if self.token_raw else 2_000 * 10**self.decimals) for _ in (watch or [])[1:]]
+        return {"value": {"err": None, "accounts": [{"lamports": int(sol * 1e9)}, *toks]}}
 
     async def signature_status(self, sig):
         return {"confirmationStatus": "confirmed", "err": None}
@@ -106,7 +120,7 @@ async def test_jupiter_buy_uses_onchain_decimals_and_signs():
     rpc = FakeRpc(decimals=9)
     jup = FakeJupiter(kp.pubkey(), out_amount=2_000 * 10**9)
     ex = LiveExecutor(ExecutionConfig(router="jupiter"), w, rpc, jup, None)
-    req = OrderRequest(mint="MINT", side=Side.BUY, stage=Stage.MIGRATED, sol_amount=0.5, sol_price_usd=117.0)
+    req = OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.MIGRATED, sol_amount=0.5, sol_price_usd=117.0)
     fill = await ex.buy(req)
     assert fill.success and jup.executed == "r1"
     assert fill.token_amount == 2_000  # 9 decimals respected, not 6
@@ -119,7 +133,7 @@ async def test_jupiter_partial_sell_amount():
     rpc = FakeRpc(decimals=9, token_raw=2_000 * 10**9)
     jup = FakeJupiter(kp.pubkey(), out_amount=250_000_000)
     ex = LiveExecutor(ExecutionConfig(router="jupiter"), Wallet(kp), rpc, jup, None)
-    req = OrderRequest(mint="MINT", side=Side.SELL, stage=Stage.MIGRATED, token_amount=1_000, sol_price_usd=117.0)
+    req = OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.MIGRATED, token_amount=1_000, sol_price_usd=117.0)
     fill = await ex.sell(req)
     assert fill.success
     assert jup.orders[-1][2] == 1_000 * 10**9  # sold half, not everything
@@ -129,7 +143,7 @@ async def test_jupiter_partial_sell_amount():
 async def test_sell_with_empty_wallet_reports_no_balance():
     kp = Keypair()
     ex = LiveExecutor(ExecutionConfig(), Wallet(kp), FakeRpc(token_raw=0), FakeJupiter(kp.pubkey(), 1), None)
-    fill = await ex.sell(OrderRequest(mint="M", side=Side.SELL, stage=Stage.MIGRATED, token_amount=5))
+    fill = await ex.sell(OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.MIGRATED, token_amount=5))
     assert not fill.success and fill.error == "no token balance"
 
 
@@ -160,7 +174,7 @@ async def test_pumpportal_curve_buy_signs_and_sends():
 
     rpc = BalRpc()
     ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), rpc, None, FakePP())
-    fill = await ex.buy(OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
+    fill = await ex.buy(OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
                                      slippage_bps=1500, sol_price_usd=117.0, priority_fee_sol=0.0002))
     assert fill.success and fill.signature == "SIG"
     assert fill.token_amount == 3_000_000
@@ -187,7 +201,7 @@ async def test_pumpportal_transactions_are_simulated_and_refused_when_they_fail_
 
     def buy(rpc):
         ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), rpc, None, FakePP())
-        return ex.buy(OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
+        return ex.buy(OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
                                    slippage_bps=1500, sol_price_usd=117.0))
 
     failing = SimRpc({"err": {"InstructionError": [0, "Custom"]}, "accounts": None})
@@ -196,14 +210,14 @@ async def test_pumpportal_transactions_are_simulated_and_refused_when_they_fail_
     drain = SimRpc({"err": None, "accounts": [{"lamports": 0}]})            # would empty the 10 SOL wallet
     fill = await buy(drain)
     assert not fill.success and "would take 10.0000 SOL" in fill.error and not drain.sent
-    fine = SimRpc({"err": None, "accounts": [{"lamports": int(9.45 * 1e9)}]})
+    fine = SimRpc({"err": None, "accounts": [{"lamports": int(9.45 * 1e9)}, token_account(10**9), None]})
     assert (await buy(fine)).success and fine.sent
     down = SimRpc(RuntimeError("rpc down"))
     fill = await buy(down)
     assert not fill.success and "simulation unavailable" in fill.error      # never buy blind
     ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), SimRpc(RuntimeError("rpc down")), None, FakePP())
     ex.rpc.token_raw = 5 * 10**6
-    sell = await ex.sell(OrderRequest(mint="M", side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
+    sell = await ex.sell(OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
                                       slippage_bps=2500, sol_price_usd=117.0, urgent=True))
     assert ex.rpc.sent                                                       # an urgent sell still goes out
 
@@ -241,10 +255,10 @@ async def test_priority_fee_follows_the_network_when_asked_and_stays_clamped():
 
     ex = LiveExecutor(ExecutionConfig(router="auto", dynamic_priority_fee=True), Wallet(kp), R(decimals=6), None,
                       FakePP())
-    await ex.buy(OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.1, slippage_bps=1500,
+    await ex.buy(OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.1, slippage_bps=1500,
                               sol_price_usd=117.0, priority_fee_sol=0.0001))
     ex.rpc.token_raw = 5 * 10**6
-    await ex.sell(OrderRequest(mint="M", side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
+    await ex.sell(OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
                                slippage_bps=2500, sol_price_usd=117.0, urgent=True))
     assert seen[0] == pytest.approx(0.0001)                 # a cheap buy keeps its lower fee
     assert seen[1] == pytest.approx(0.0006)                 # an urgent sell pays the going rate x3
@@ -279,7 +293,7 @@ def curve_buy_executor(rpc, kp):
 
 
 def curve_buy():
-    return OrderRequest(mint="M", side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5, slippage_bps=1500,
+    return OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5, slippage_bps=1500,
                         sol_price_usd=117.0)
 
 

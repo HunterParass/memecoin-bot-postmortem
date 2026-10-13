@@ -22,16 +22,30 @@ ATA = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
 SYSTEM = "11111111111111111111111111111111"
 MEMO = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
 MINT = "4VzfVh87yd2aNgUpS9275DQoAJvxbpBxYivTsWZ7pump"
+EVENT_AUTHORITY = "D8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf"
 
 
 def acc(pubkey, signer=False, writable=False):
     return {"pubkey": str(pubkey), "isSigner": signer, "isWritable": writable}
 
 
+def jupiter_route(taker, in_mint, out_mint, in_amount, out, min_out, pool=(), signers=()):
+    """Jupiter v6 `route` as in its IDL: our authority, our source and destination accounts, no separate destination
+    or platform fee account (the program id stands for None), the AMM leg's accounts after; data: the route plan,
+    in_amount, quoted_out_amount, slippage_bps (what makes min_out on-chain), platform_fee_bps."""
+    me = str(taker)
+    slip = (out - min_out) * 10_000 // out if out else 0
+    data = (_anchor("route") + (1).to_bytes(4, "little") + bytes([33, 100, 0, 1]) + in_amount.to_bytes(8, "little")
+            + out.to_bytes(8, "little") + slip.to_bytes(2, "little") + bytes([0]))
+    accounts = [acc(TOKEN), acc(me, signer=True), acc(token_accounts(me, in_mint)[0], writable=True),
+                acc(token_accounts(me, out_mint)[0], writable=True), acc(JUP), acc(out_mint), acc(JUP),
+                acc(EVENT_AUTHORITY), acc(JUP)] + [acc(p, writable=True) for p in pool] + [acc(s, signer=True) for s in signers]
+    return {"programId": JUP, "accounts": accounts, "data": base64.b64encode(data).decode(),
+            "fit": [str(taker), out, min_out, list(pool), [str(s) for s in signers]]}
+
+
 def build_response(taker, out=1_000_000, min_out=900_000, extra=None, swap_signers=()):
     pool = [str(Keypair().pubkey()) for _ in range(4)]
-    swap_accounts = [acc(TOKEN), acc(taker, signer=True, writable=True)] + [acc(p, writable=True) for p in pool]
-    swap_accounts += [acc(s, signer=True) for s in swap_signers]
     our_ata = token_accounts(str(taker), MINT)[0]
     d = {
         "inAmount": "50000000", "outAmount": str(out), "otherAmountThreshold": str(min_out),
@@ -42,7 +56,7 @@ def build_response(taker, out=1_000_000, min_out=900_000, extra=None, swap_signe
         "setupInstructions": [{"programId": ATA, "accounts": [acc(taker, True, True), acc(our_ata, writable=True),
                                                                acc(taker), acc(MINT), acc(SYSTEM), acc(TOKEN)],
                                "data": "AQ=="}],
-        "swapInstruction": {"programId": JUP, "accounts": swap_accounts, "data": base64.b64encode(b"route").decode()},
+        "swapInstruction": jupiter_route(taker, SOL_MINT, MINT, 50_000_000, out, min_out, pool, swap_signers),
         "cleanupInstruction": {"programId": TOKEN, "accounts": [acc(pool[1], writable=True), acc(taker, writable=True),
                                                                  acc(taker, signer=True)], "data": "CQ=="},
         "otherInstructions": extra or [],
@@ -129,6 +143,9 @@ class BuildRpc:
     async def signature_status(self, sig):
         return {"confirmationStatus": "confirmed", "err": None}
 
+    async def get_token_accounts(self, owner):
+        return []
+
 
 class BuildJupiter:
     def __init__(self, response=None, error=None):
@@ -138,6 +155,11 @@ class BuildJupiter:
         self.calls.append((input_mint, output_mint, amount, slippage_bps))
         if self.error:
             raise self.error
+        fit = (self.response.get("swapInstruction") or {}).get("fit")
+        if fit:   # Jupiter's route for what was asked: from our input token account to our output one
+            me, out, min_out, pool, signers = fit
+            self.response = dict(self.response, swapInstruction=jupiter_route(me, input_mint, output_mint, amount,
+                                                                              out, min_out, pool, signers))
         return self.response
 
 
@@ -259,13 +281,15 @@ def test_a_clean_sol_wrapping_route_passes():
         *resp["setupInstructions"],                                                # our token account for the coin
     ]
     resp["cleanupInstruction"] = close_account(wsol, me, me)
-    resp["otherInstructions"] = [
-        ix(MEMO, [acc(me, signer=True)], b"memebot"),
-        ix(PUMP_PROGRAM, [acc(stranger(), writable=True), acc(MINT), acc(me, True, True)], _anchor("buy") + bytes(16)),
-    ]
-    swap = assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT))
+    resp["otherInstructions"] = [ix(MEMO, [acc(me, signer=True)], b"memebot")]
+    swap = assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
     progs = [str(swap.message.account_keys[i.program_id_index]) for i in swap.message.instructions]
-    assert progs[2:] == [ATA, SYSTEM, TOKEN, ATA, JUP, TOKEN, MEMO, PUMP_PROGRAM]
+    assert progs[2:] == [ATA, SYSTEM, TOKEN, ATA, JUP, TOKEN, MEMO]
+    # a direct pump.fun buy of the order's own coin as the route's swap: buy(tokens out, max SOL in)
+    resp["swapInstruction"] = ix(PUMP_PROGRAM, [acc(stranger(), writable=True), acc(MINT), acc(me, True, True)],
+                                 _anchor("buy") + (900_000).to_bytes(8, "little") + (50_000_000).to_bytes(8, "little"))
+    swap = assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
+    assert str(swap.message.account_keys[swap.message.instructions[6].program_id_index]) == PUMP_PROGRAM
 
 
 @pytest.mark.parametrize("case", ["sol to a stranger", "unknown program", "tokens to a stranger",

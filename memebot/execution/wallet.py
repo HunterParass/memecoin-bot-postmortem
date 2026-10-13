@@ -13,6 +13,7 @@ import subprocess
 from pathlib import Path
 
 from solders.keypair import Keypair
+from solders.pubkey import Pubkey
 from solders.message import to_bytes_versioned
 from solders.transaction import VersionedTransaction
 
@@ -21,6 +22,18 @@ from ..config import Secrets
 
 class WalletError(RuntimeError):
     pass
+
+
+ADVANCE_NONCE = (4).to_bytes(4, "little")   # System AdvanceNonceAccount
+
+
+def _check_expires(msg) -> None:
+    """A durable-nonce transaction never expires: whoever holds it could land it at any later time, after the bot
+    has written it off as expired. None of ours uses one."""
+    keys = list(msg.account_keys)
+    if any(keys[ix.program_id_index] == Pubkey.default() and bytes(ix.data)[:4] == ADVANCE_NONCE
+           for ix in msg.instructions):
+        raise WalletError("transaction uses a durable nonce; refusing to sign")
 
 
 class Wallet:
@@ -83,6 +96,7 @@ class Wallet:
         me = self._kp.pubkey()
         if me not in signers:
             raise WalletError("transaction does not require our signature; refusing to sign")
+        _check_expires(msg)
         sigs = list(tx.signatures)
         sigs[signers.index(me)] = self._kp.sign_message(to_bytes_versioned(msg))
         return bytes(VersionedTransaction.populate(msg, sigs))
@@ -92,6 +106,7 @@ class Wallet:
         signers = list(msg.account_keys)[:msg.header.num_required_signatures]
         if signers != [self._kp.pubkey()]:
             raise WalletError("transaction must be signed by our wallet alone; refusing to sign")
+        _check_expires(msg)
         return bytes(VersionedTransaction(msg, [self._kp]))
 
     def sign_tx_b64(self, tx_b64: str) -> str:

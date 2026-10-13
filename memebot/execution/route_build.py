@@ -61,6 +61,14 @@ def _anchor(name: str) -> bytes:
 
 # pump.fun / PumpSwap trades (Anchor discriminators): one called directly must trade the order's own coin
 POOL_TRADES = {_anchor(n) for n in ("buy", "sell", "buy_exact_sol_in", "buy_exact_quote_in")}
+# the only other pump.fun instructions a route may carry: our own volume account (create_pool, deposit, withdraw,
+# create, set_creator... could put our tokens in someone's pool or make us pay for theirs)
+POOL_SETUP = {_anchor(n) for n in ("init_user_volume_accumulator", "sync_user_volume_accumulator")}
+# Jupiter v6's exact-in swaps (jup-ag/jupiter-cpi idl.json). Both end in in_amount u64, quoted_out_amount u64,
+# slippage_bps u16, platform_fee_bps u8: what the program enforces on-chain, whatever the JSON says.
+JUP_ROUTE, JUP_SHARED = _anchor("route"), _anchor("shared_accounts_route")
+# (authority, our source, our destination) account positions in each
+JUP_ACCOUNTS = {JUP_ROUTE: (1, 2, 3), JUP_SHARED: (2, 3, 6)}
 
 
 class BuildError(ValueError):
@@ -106,7 +114,7 @@ def _blockhash(meta: dict | None) -> Hash:
 
 
 def assemble(build: dict, payer: str, compute_units: int, priority_fee_sol: float,
-             mints: tuple[str, ...] = ()) -> BuiltSwap:
+             mints: tuple[str, ...] = (), max_in: int | None = None) -> BuiltSwap:
     """One v0 transaction message from a /build response. Jupiter's compute budget is replaced by ours:
     `compute_units` as the limit and a price that pays `priority_fee_sol` in total. `mints`: the order's
     input and output mints (check_route). Raises UnsafeRoute for a route that must not be signed."""
@@ -117,6 +125,7 @@ def assemble(build: dict, payer: str, compute_units: int, priority_fee_sol: floa
     ixs = [set_compute_unit_limit(compute_units), set_compute_unit_price(price)]
     extra = [d for d in (build.get("setupInstructions") or []) if d.get("programId") != COMPUTE_BUDGET]
     ixs += [_ix(d) for d in extra]   # a second compute budget would make the transaction invalid
+    swap_at = len(ixs)
     ixs.append(_ix(build["swapInstruction"]))
     if build.get("cleanupInstruction"):
         ixs.append(_ix(build["cleanupInstruction"]))
@@ -130,7 +139,9 @@ def assemble(build: dict, payer: str, compute_units: int, priority_fee_sol: floa
     signers = list(msg.account_keys)[:msg.header.num_required_signatures]
     if signers != [me]:
         raise BuildError(f"the route needs other signers: {[str(s) for s in signers]}")
-    check_route(msg, alts, payer, mints)   # the compiled message: exactly what would be signed
+    min_out = int(build.get("otherAmountThreshold") or 0)
+    # the compiled message: exactly what would be signed
+    check_route(msg, alts, payer, mints, swap_at=swap_at, max_in=max_in, min_out=min_out)
     impact = build.get("priceImpactPct")
     try:
         impact_pct = abs(float(impact)) * 100.0 if impact is not None else None   # a decimal ratio
@@ -140,7 +151,7 @@ def assemble(build: dict, payer: str, compute_units: int, priority_fee_sol: floa
         message=msg,
         in_amount=int(build.get("inAmount") or 0),
         out_amount=int(build.get("outAmount") or 0),
-        min_out=int(build.get("otherAmountThreshold") or 0),
+        min_out=min_out,
         route=[(r.get("swapInfo") or {}).get("label") or "?" for r in build.get("routePlan") or []],
         price_impact_pct=impact_pct,
         last_valid_block_height=(build.get("blockhashWithMetadata") or {}).get("lastValidBlockHeight"),
@@ -173,7 +184,8 @@ def _ata(owner: str, token_program: str, mint: str) -> str:
     return str(Pubkey.find_program_address(seeds, Pubkey.from_string(ATA_PROGRAM))[0])
 
 
-def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: str, mints: tuple[str, ...] = ()) -> None:
+def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: str, mints: tuple[str, ...] = (),
+                swap_at: int | None = None, max_in: int | None = None, min_out: int | None = None) -> None:
     """Raise UnsafeRoute for a message that could move our funds to someone else.
 
     Every instruction must belong to SWAP_PROGRAMS. The System, SPL Token and associated-token instructions
@@ -183,7 +195,12 @@ def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: st
     instruction are refused. Those accounts of ours must be the message's own keys: a lookup table's contents
     come from the same response and could hold another address on-chain. The swap programs (Jupiter, pump.fun,
     PumpSwap) move funds by their own rules, and the simulation checks that what the route promised arrives;
-    a pump.fun or PumpSwap trade called directly must be of the order's own coin."""
+    a pump.fun or PumpSwap trade called directly must be of the order's own coin.
+
+    With `swap_at` (the swap instruction's index), that instruction is the route's only trade: no other Jupiter
+    instruction or pool trade, pump.fun/PumpSwap only for a trade or our volume account, and the limits the program
+    enforces on-chain (not the JSON's) hold: at most `max_in` in, at least `min_out` out, no platform fee, from and to
+    our own token accounts for the order's mints."""
     keys, n_static = _resolve(msg, alts)
     ixs = []
     for ix in msg.instructions:
@@ -214,6 +231,12 @@ def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: st
                 raise UnsafeRoute(f"instruction {n}: {what} to {accs[i]}, not our wallet or its token accounts")
             if not static[i]:
                 raise UnsafeRoute(f"instruction {n}: {what} to our {accs[i]} through a lookup table")
+        if swap_at is not None and (prog == JUPITER_V6 or (prog in POOL_PROGRAMS and data[:8] in POOL_TRADES)):
+            if n != swap_at:
+                raise UnsafeRoute(f"instruction {n}: a second swap in the route")
+            _check_swap(prog, accs, static, data, owner, mints, max_in, min_out)
+        elif swap_at is not None and prog in POOL_PROGRAMS and data[:8] not in POOL_SETUP:
+            raise UnsafeRoute(f"instruction {n}: pump.fun/PumpSwap instruction {data[:8].hex()} isn't part of a swap")
         if prog in (COMPUTE_BUDGET, JUPITER_V6) or prog in MEMO_PROGRAMS:
             continue
         if prog in POOL_PROGRAMS:
@@ -252,10 +275,68 @@ def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: st
             raise UnsafeRoute(f"instruction {n}: unexpected program {prog} in the route")
 
 
+def _check_swap(prog: str, accs: list[str], static: list[bool], data: bytes, owner: str, mints: tuple[str, ...],
+                max_in: int | None, min_out: int | None) -> None:
+    """The route's one trade: what it may take and must give, as the program will enforce it."""
+    if prog == JUPITER_V6:
+        where = JUP_ACCOUNTS.get(data[:8])
+        if where is None or len(data) < 27:
+            raise UnsafeRoute(f"Jupiter instruction {data[:8].hex()} isn't an exact-in route we can check")
+        if len(mints) >= 2 and max(where) < len(accs):
+            auth, src, dst = where
+            if accs[auth] != owner:
+                raise UnsafeRoute("the Jupiter route spends from another authority")
+            for i, mint, what in ((src, mints[0], "takes from"), (dst, mints[1], "pays to")):
+                if accs[i] not in token_accounts(owner, mint) or not static[i]:
+                    raise UnsafeRoute(f"the Jupiter route {what} {accs[i]}, not our {mint[:8]} account")
+            if data[:8] == JUP_ROUTE and accs[4] not in (JUPITER_V6, accs[dst]):
+                raise UnsafeRoute(f"the Jupiter route pays to {accs[4]}")
+        elif len(mints) >= 2:
+            raise UnsafeRoute("the Jupiter route lacks its accounts")
+        amount_in, quoted = int.from_bytes(data[-19:-11], "little"), int.from_bytes(data[-11:-3], "little")
+        slip, fee = int.from_bytes(data[-3:-1], "little"), data[-1]
+        floor_out = quoted * max(0, 10_000 - slip) // 10_000
+        if fee:
+            raise UnsafeRoute(f"the Jupiter route takes a {fee} bps platform fee")
+    else:   # pump.fun / PumpSwap: buy(amount out, max in); sell, buy_exact_*(amount in, min out)
+        if len(data) < 24:
+            raise UnsafeRoute("a pump.fun/PumpSwap trade without its amounts")
+        a, b = int.from_bytes(data[8:16], "little"), int.from_bytes(data[16:24], "little")
+        amount_in, floor_out = (b, a) if data[:8] == _anchor("buy") else (a, b)
+    if max_in is not None and amount_in > max_in:
+        raise UnsafeRoute(f"the swap may take {amount_in}, the order allows {max_in}")
+    if min_out is not None and floor_out < min_out - min_out // 1000:   # 0.1% for rounding
+        raise UnsafeRoute(f"the swap accepts {floor_out} out on-chain, under the route's minimum {min_out}")
+
+
 def token_accounts(owner: str, mint: str) -> list[str]:
     """`owner`'s associated token account for `mint` under both token programs (pump.fun's newer coins
     are Token-2022): the swap fills one of them."""
     return [_ata(owner, tp, mint) for tp in TOKEN_PROGRAMS]
+
+
+def token_guard(watched: list[str], after: list, held: dict[str, int], owner: str,
+                spend: dict[str, int]) -> str | None:
+    """Why a simulated transaction harms our other tokens, or None. `held`: our token accounts holding tokens before
+    it (address -> raw amount); `after`: the simulation's watched accounts, in `watched` order; `spend`: what the order
+    may take from its own input accounts. Every other account must keep its tokens, its owner, and no delegate or
+    close authority: whatever program moved them (a Jupiter leg, a pool, an Approve, a SetAuthority)."""
+    me = bytes(Pubkey.from_string(owner))
+    for addr, acct in zip(watched, after):
+        if addr not in held:
+            continue
+        data = (acct or {}).get("data") if isinstance(acct, dict) else None
+        raw = base64.b64decode(data[0] if isinstance(data, list) else data) if data else b""
+        if len(raw) < 165:   # closed: only the order's own input account may go (its tokens sold, wSOL unwrapped)
+            if addr not in spend:
+                return f"the transaction closes our token account {addr}"
+            continue
+        if raw[32:64] != me or raw[72:76] != bytes(4) or raw[129:133] != bytes(4):
+            return f"the transaction gives someone else a hold on our token account {addr} (owner/delegate/close)"
+        taken = held[addr] - int.from_bytes(raw[64:72], "little")
+        if taken > spend.get(addr, 0):
+            return f"the transaction takes {taken} tokens from our account {addr} (the order allows {spend.get(addr, 0)})"
+    return None
 
 
 def token_amount(account: dict | None) -> int | None:
