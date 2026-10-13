@@ -53,6 +53,8 @@ the same for every variant, except where noted).
 - **CONSISTENT (keep measuring):** above 0 on both, the pooled interval crosses 0.
 - **REJECTED:** at or below 0 on F1.
 - L2 fires on few coins; with fewer than 5 coins fired on F1 it is "not enough coins", whatever the sign.
+- ADDED Oct 13, before any F1 data existed (the validator found the gap): above 0 on F1 but at or below 0 on S24 is
+  **INCONCLUSIVE (keep measuring, don't switch on)**.
 
 ## The health check (descriptive, no verdict)
 
