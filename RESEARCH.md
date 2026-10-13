@@ -4,6 +4,13 @@ This is the research behind the bot's design: what the market looks like right n
 made and lost, what infrastructure exists, and which choices follow from that. It is written for someone
 new to trading. Sources are listed at the bottom.
 
+> **Status, Oct 13.** Written Sept 23, before the BOOST strategy existed (research/POSTMORTEM.md, Sept 30), for a
+> bot that scored brand-new launches. Sections 1-3 and 5 are still background. What the bot does now: it buys
+> pump.fun coins at 85-97% of the graduation market cap and sells into pump.fun's buyback after graduation, with
+> no stop-loss (Ideas #291) and no take-profit ladder, so section 6's exits describe the original design, not
+> today's. Each finding in the table below now says what our own data showed. Current numbers:
+> research/LIVE_READINESS.md (go/no-go), research/COSTS.md (costs), Ideas.txt (every idea and its status).
+
 > **Read this first.** Memecoins are among the riskiest things you can trade. Most tokens go to zero,
 > often within an hour. A bot does not remove that risk. It lets you apply rules consistently, faster
 > than a person can, and without emotion. It does not guarantee profit. The bot starts in **paper
@@ -62,7 +69,9 @@ sizes when conditions are cold.
   cap is ~28 SOL; at completion it's ~410+ SOL.
 - **Fees (dynamic since Sept 2025, "Project Ascend")**: about 1.25% total per trade on the curve (0.95%
   protocol plus 0.30% creator). Canonical PumpSwap pools start at ~1.25% for new graduates and step down as
-  market cap rises (~0.30% above $20M). The bot's cost model uses these numbers.
+  market cap rises (~0.30% above $20M). The bot's cost model uses these numbers. Checked on-chain Oct 13 (the fee
+  program's own config, and real trades on a mainnet fork, Ideas #311): unchanged, except that a curve buy also
+  pays a fixed ~0.0001 SOL (~0.2 points of a 0.05 SOL trade); our live fills measure it.
 - New in 2026: USDC-paired coins (`buy_v2`/`sell_v2`), "holder rewards" coins where the creator fee goes to
   holders, and "Mayhem mode", where an AI agent trades the coin for its first 24h using an extra 1B minted
   tokens. Mayhem coins behave differently, so the bot flags them.
@@ -94,14 +103,14 @@ sizes when conditions are cold.
    control, not from speed.**
 
 ### What the research says predicts outcomes
-| Finding | Source | How the bot uses it |
+| Finding | Source | How the bot uses it (status Oct 13) |
 |---|---|---|
-| Rugs can be predicted from the **first 5 minutes** of trading (XGBoost, AUC-PR ~0.76–0.80) using 23 features: tx counts, unique buyers/sellers, SOL volumes, buy/sell ratios, price change, volatility, timing | "Catching the Rug" (arXiv 2608.20271, 6.4M tokens) | `analysis/flow.py` computes the same families of features from live trades. The ML hook is ready for when we collect our own labels |
+| Rugs can be predicted from the **first 5 minutes** of trading (XGBoost, AUC-PR ~0.76–0.80) using 23 features: tx counts, unique buyers/sellers, SOL volumes, buy/sell ratios, price change, volatility, timing | "Catching the Rug" (arXiv 2608.20271, 6.4M tokens) | `analysis/flow.py` computes the same families of features. **Tested on BOOST coins, no signal:** the pool's first seconds after graduation add nothing to the price (Ideas #275, pre-registered); the climb's trades before our buy don't tell the coins that won't graduate (#183, #307) |
 | Tokens that advertise a **Telegram** channel graduate at **1.49% vs 0.17%** (8.9× lift). Each extra social channel adds a little more | Graduation survival analysis (arXiv 2607.02823, 832k launches) | Recorded on every coin (Ideas #113). **Checked, doesn't apply to BOOST** (it's about coins at launch; we buy at 85% of the curve, where 85-90% graduate anyway): 221 of our rule's 226 coins list a social, and on ~27k graduates coins with no socials did best after graduation (research/REAL_DATA_RESULTS.md B); the preprint's model fails on new data (research/BEYOND_BOOST.md) |
-| Sniper cohorts target better launches (+16% first-30-min buyers after matching) | arXiv 2607.02795 | Cohort detection feature (repeat co-buyers) |
-| Copy-trading **KOL wallets** loses to manipulation (bundle bots, comment bots). A filtered multi-agent system reached only **~3% average return per coin** after frictions | ACM Web Conf 2026 (arXiv 2601.08641) | Copy trading requires **consensus** from several wallets plus the normal safety filters. It stays off by default |
-| Graduation probability depends on SOL already in the curve plus behavioral variables | Marino et al. (arXiv 2602.14860) | The curve strategy uses curve progress as a core input |
-| Only ~0.2% of launches graduate; fewer than half of new tokens still trade after a day | Multiple | Time stops: a position that isn't moving gets closed |
+| Sniper cohorts target better launches (+16% first-30-min buyers after matching) | arXiv 2607.02795 | **Tested, no signal for BOOST:** coins pumped by a group or by repeat "graduation farmers" did no worse at 85% (#83, #180, #205: chance level; #256). Holder groups by funding wallet are recorded (#61) |
+| Copy-trading **KOL wallets** loses to manipulation (bundle bots, comment bots). A filtered multi-agent system reached only **~3% average return per coin** after frictions | ACM Web Conf 2026 (arXiv 2601.08641) | **Tested on our own walk-forward, failed** (#70): skill doesn't last and copiers pay an imitation penalty (research/PROFITABLE_BOTS.md). Off |
+| Graduation probability depends on SOL already in the curve plus behavioral variables | Marino et al. (arXiv 2602.14860) | BOOST buys at 85-97% of the curve, where 85-90% graduate. A graduation model on our own shadow trades is built but only measured (#153: AUC 0.59, not passed); it gates nothing |
+| Only ~0.2% of launches graduate; fewer than half of new tokens still trade after a day | Multiple | A coin still on the curve is sold by the 120-minute time stop. Selling earlier (5-60 min, or at +1%) lost on every set (#306) |
 
 ---
 
@@ -122,6 +131,10 @@ Every round trip (buy + sell) pays:
 moves**. On a 1 SOL buy it's 0.5%. The bot's `CostModel` estimates total round-trip cost and **refuses
 trades whose expected move doesn't clear costs by a safety multiple**. On brand-new tokens a realistic
 round trip is **5–12%**, so a trade has to gain that much just to break even.
+
+Since Oct 5 the bot swaps through Jupiter's fee-free `/build` (no aggregator fee) with 0.0001 SOL priority fees
+and no Jito tip, and closes each token account to get its rent back: a BOOST round trip at ~0.05 SOL measures
+~4.6% (research/COSTS.md; on a mainnet fork, Oct 13, ~2.9% for the venue fees, impact and transaction fees alone).
 
 ---
 

@@ -11,6 +11,17 @@ The line we keep: we only read **public market data** and choose **when and at w
 trade**. Sandwiching other users, spoofing, wash trading, bundling our own launches, and fake
 social activity stay on the "never" list (Ideas.txt, section F).
 
+> **Status, Oct 13.** This round found pump.fun's BOOST (section 2A), which became the bot's only strategy: buy at
+> 85% of the curve, sell into the buyback after graduation (research/POSTMORTEM.md). The other plays here fed
+> strategies that are now off (they lost on real data). Section 4's open questions, answered on BOOST coins:
+> 1. **After the buyback:** it runs ~5-6.5 min (Ideas #287); one graduate in ten is already near zero at the 300 s
+>    sale and the median coin is ~0.96x its graduation price then (#264, #267); holding on loses (#308).
+> 2. **Early buyers still loaded:** a big top-1 holder at our buy is recorded on every coin (#172); no rule passed
+>    on our own data yet (#307).
+> 3. **Take-profits below walls:** tops don't cluster under round market caps (8,023 calls): off.
+> 4. **Flush reversal:** -6.7% a trade vs -6.0% for random entries (670 trades): not used.
+> BOOST's numbers as checked on-chain Oct 13: 17.58 SOL a coin, an agent buy every ~12 s, 50% of fees.
+
 Evidence strength: **Strong** = protocol rule, peer-reviewed paper, or large dataset.
 **Medium** = large practitioner dataset or a consistent pattern across sources.
 **Weak** = logic plus anecdote; test on our own data before trusting it.

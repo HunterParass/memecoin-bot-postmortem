@@ -5,6 +5,18 @@ regime. Round one (market structure and infrastructure) is in [RESEARCH.md](RESE
 finding lists its source and how much to trust it. The last section lists what was changed in the
 bot because of it.
 
+> **Status, Oct 13.** Written before the BOOST strategy (Sept 30). The filters and exits in section 6 were built for
+> the migration, momentum, curve, copy and swing strategies, which are all **off**: each lost to random entries or
+> after fees on real data (research/REAL_DATA_RESULTS.md, research/POSTMORTEM.md). Only BOOST runs, and it uses none
+> of section 6 except the cost check. Section 7's open questions, answered:
+> 1. **Stops:** BOOST has none; a -50% stop lost on every set (Ideas #291).
+> 2. **Migration strategy:** no edge, -7.2% a trade at real PumpSwap fees on 1,125 replayed graduations: off.
+> 3. **Base-then-breakout:** -8.1% a trade, worse than random entries (-6.0%) on 507 unbiased trades: not used.
+> 4. **Tweet-riding:** after graduation, tweet links did no worse than profile links (27k graduations); social links
+>    don't apply at BOOST's 85% buy (RESEARCH.md, table).
+> Section 2a's Telegram claim, 2e's timing and 5's regime were re-checked for BOOST: see RESEARCH.md's table, Ideas
+> #285 (night hours, measuring) and #295 (exits by regime: no).
+
 Evidence strength: **Strong** = peer-reviewed or large dataset with a proper time split.
 **Medium** = large practitioner dataset or a single study. **Weak** = anecdotal or survivor-biased
 backtest.
