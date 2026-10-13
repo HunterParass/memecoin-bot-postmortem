@@ -1353,10 +1353,13 @@ def cmd_report(args: argparse.Namespace) -> int:
         pvs = book.paper_vs_shadow(awake)
         if pvs:
             plain(pvs)
-            hyb = cfg.exits_for("boost").boost_hybrid_at_s
-            if hyb > 0:   # audit, Oct 10: the shadow book still scores the 300 s sale
-                plain(f"    (paper sells with the g+{hyb:.0f} hybrid exit, the shadow book with the 300 s sale: the gap "
-                      f"includes the hybrid's effect; 'selling at other times' compares the two on the same coins)")
+            ex = cfg.exits_for("boost")
+            hyb = ex.boost_hybrid_at_s
+            if hyb > 0 or ex.boost_sell_on_agent_buy:   # audit, Oct 10: the shadow book still scores the 300 s sale
+                how = " and ".join(([f"the g+{hyb:.0f} hybrid exit"] if hyb > 0 else [])
+                                   + (["the sale on the buyback agent's buy"] if ex.boost_sell_on_agent_buy else []))
+                plain(f"    (paper sells with {how}, the shadow book with the 300 s sale: the gap includes their "
+                      f"effect; 'selling at other times' compares them on the same coins)")
         pol = book.pool_open_line(awake, now)
         if pol:
             plain(pol)

@@ -38,7 +38,6 @@ from solders.pubkey import Pubkey  # noqa: E402
 
 from fork_rpc import ForkRpc  # noqa: E402
 from memebot.config import Config  # noqa: E402
-from memebot.constants import SOL_MINT  # noqa: E402
 from memebot.data.jupiter import Jupiter  # noqa: E402
 from memebot.data.pumpfun import PumpFunApi  # noqa: E402
 from memebot.data.solana_rpc import SolanaRpc, pump_bonding_curve  # noqa: E402
@@ -46,6 +45,7 @@ from memebot.execution.live import LiveExecutor  # noqa: E402
 from memebot.execution.wallet import Wallet  # noqa: E402
 from memebot.models import Fill, OrderRequest, Side, Stage  # noqa: E402
 from memebot.risk.costs import CostModel  # noqa: E402
+from memebot.strategy.boost import sol_quoted, standard_curve  # noqa: E402
 
 log = logging.getLogger("rehearsal")
 GRAD_MCAP_SOL = 410.9           # the nominal graduation market cap (research/longwin_study.py)
@@ -161,8 +161,11 @@ async def pick_curve(bench: Bench, lo: float = 0.0, hi: float = 0.97) -> dict | 
         log.warning("pump.fun list failed: %s", exc)
         await asyncio.sleep(30)
         return None
-    rows = [r for r in rows if not r.get("complete") and (r.get("quote_mint") in (None, SOL_MINT))
-            and r.get("program") in (None, "pump") and lo * GRAD_MCAP_SOL <= (r.get("market_cap") or 0) <= hi * GRAD_MCAP_SOL]
+    # the bot's own scanner tests (memebot/strategy/boost.py): SOL-quoted (pump.fun lists SOL as the System program
+    # id), the standard curve, not Mayhem (boost_mode only says "NONE" until graduation: no filter there)
+    rows = [r for r in rows if not r.get("complete") and sol_quoted(r) and standard_curve(r)
+            and not (r.get("mayhem_state") or r.get("is_mayhem_mode"))
+            and lo * GRAD_MCAP_SOL <= (r.get("market_cap") or 0) <= hi * GRAD_MCAP_SOL]
     rows.sort(key=lambda r: -(r.get("market_cap") or 0))
     return rows[0] if rows else None
 
@@ -188,7 +191,7 @@ async def cmd_pool(a) -> None:
             c = {"mint": a.mint, "symbol": a.mint[:6], "pool_address": "canonical", "market_cap": 0}
         else:
             rows = await bench.pf.recently_traded(limit=50, graduated=True)
-            rows = [r for r in rows if (r.get("quote_mint") in (None, SOL_MINT)) and r.get("pool_address")]
+            rows = [r for r in rows if sol_quoted(r) and r.get("pool_address")]
             if not rows:
                 print("no graduated coin found")
                 return
@@ -207,7 +210,7 @@ async def lifecycle_one(bench: Bench, max_wait_s: float, seen: set) -> dict | No
     coin = None
     while time.time() < deadline and coin is None:
         c = await pick_curve(bench, 0.85, 0.97)
-        if c and c["mint"] not in seen and not c.get("is_cashback_enabled") and c.get("boost_mode") != "NONE":
+        if c and c["mint"] not in seen:
             st = await read_curve(bench, c["mint"])
             if st and not st["complete"] and 0.85 <= mcap_sol(st) / GRAD_MCAP_SOL <= 0.97:
                 coin = c

@@ -61,7 +61,8 @@ strategies:
     skip_mayhem: true             # pump.fun's Mayhem (AI-agent) coins get no BOOST buyback
     insider_alarm: false          # sell on the curve if the biggest holders at the buy sell 10% of their bag (#179)
     buy_wait_minutes: 120         # stop watching a trigger after this long
-                                  # BOOST has no stop now and sells 300 s after graduation: exit_overrides.boost
+                                  # BOOST has no stop; it sells at g+30 under 1.1x (the hybrid), else on the
+                                  # buyback agent's buy at 294-306 s: exit_overrides.boost (README)
     max_below_peak_pct: 15        # skip coins already 15%+ below their high
     max_positions: 2
     shadow_gate: true             # real money only trades while the shadow trades say the BOOST still works
