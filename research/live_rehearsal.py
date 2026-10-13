@@ -112,7 +112,8 @@ async def read_curve(bench: Bench, mint: str) -> dict | None:
 
 
 def mcap_sol(st: dict) -> float:
-    return st["vS"] / st["vT"] * 1e9 if st["vT"] else 0.0   # price in SOL a token x 1e9 tokens
+    # lamports per raw unit x 1e15 raw units (1e9 tokens, 6 decimals) / 1e9 lamports a SOL
+    return st["vS"] / st["vT"] * 1e6 if st["vT"] else 0.0
 
 
 async def round_trip(bench: Bench, mint: str, stage: Stage, label: str) -> dict:

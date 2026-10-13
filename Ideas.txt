@@ -2888,11 +2888,14 @@ and graduation price curves (`memebot migration-curve`).
     used as a quote graduate more often or slide less? Needs data we don't record yet.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT M | MY CALL: LATER
 
-290. Risk-off hours: record SOL's last-hour move at every buy   [IDEA]
+290. Risk-off hours: record SOL's last-hour move at every buy   [BUILT OCT 13: RECORDING]
     Oct 8-9's market sell-off (BTC under $81k, SOL -5%, ~$1B of longs liquidated) overlaps the deeper slide we
     measured. Record SOL's 1-hour return at each trigger (the bot already tracks SOL's price) and split the report's
     results by it, so a market-wide risk-off hour can't pass for a change in BOOST.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD WITH #287
+    BUILT Oct 13 (found unbuilt in the research review): every trigger records sol_1h_pct, SOL's move from the
+    price the bot fetched 50-70 min earlier; `memebot feature-report` splits the shadow results by it like any
+    other recorded number. Read it with the home PC's data after a few weeks.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: RECORDING; READ IN A FEW WEEKS
 
 291. A -50% stop-loss to stop the -90% trades?   [TESTED OCT 10: NO]
     Your question. research/stop_loss_study.py, second by second: stops at -30/-40/-50/-60/-70%, triggered on the

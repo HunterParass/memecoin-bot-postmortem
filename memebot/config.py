@@ -605,7 +605,8 @@ class ExecutionConfig(BaseModel):
     priority_fee_percentile: float = 75.0
     priority_fee_compute_units: int = 200_000
     priority_fee_min_sol: float = 0.00005
-    priority_fee_max_sol: float = 0.003
+    # the ceiling: 0.003 until Oct 13 was 6% of a 0.05 SOL trade; 0.0005 is 1% (research/LIVE_READINESS.md, #132)
+    priority_fee_max_sol: float = 0.0005
     default_slippage_bps: int = 300
     curve_slippage_bps: int = 1500
     emergency_slippage_bps: int = 2500

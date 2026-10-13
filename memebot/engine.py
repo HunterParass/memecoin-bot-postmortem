@@ -282,6 +282,7 @@ class Engine:
         self._grad_warned = False   # #232: told that the graduation share is under break-even
         self._pool_warned = False   # #241: told that the pools' BOOST changed size
         self._last_trigger_at: float | None = None    # last BOOST trigger seen (quiet-scanner alert)
+        self._sol_seen: list[tuple[float, float]] = []   # (time, SOL/USD) the bot fetched, last ~2 h (Ideas #290)
         self._quiet_warned_at = -1e18
         self._stuck_warned_at = -1e18
         self._health_started: float | None = None
@@ -1145,8 +1146,11 @@ class Engine:
         self._last_trigger_at = now
         ok, why = self._boost_can_buy(now)
         self.sol_price = await self.market.sol_price() or self.sol_price
+        sol_1h = self._sol_move_1h(now)
         cfg = self.cfg.strategies.boost
         for t in triggers:
+            if sol_1h is not None:
+                t.features["sol_1h_pct"] = sol_1h   # a market-wide risk-off hour shouldn't pass for a BOOST change
             st = None
             if self.shadow is not None:
                 st = self.shadow.record(t, traded=ok)
@@ -1702,6 +1706,17 @@ class Engine:
         log.warning(msg)
         self.store.event("boost_pool", msg, ts=now)
         await self.notifier.send("status", msg)
+
+    def _sol_move_1h(self, now: float) -> float | None:
+        """SOL's move over the last hour in percent (Ideas #290), from the prices the bot fetched: the reading closest to
+        an hour ago, 50-70 minutes back. None until there is one (the bot just started, or a gap)."""
+        if self.sol_price:
+            self._sol_seen.append((now, self.sol_price))
+        self._sol_seen = [(ts, p) for ts, p in self._sol_seen if now - ts <= 2 * 3600]
+        then = [(abs(now - ts - 3600), p) for ts, p in self._sol_seen if 3000 <= now - ts <= 4200 and p]
+        if not then or not self.sol_price:
+            return None
+        return round((self.sol_price / min(then)[1] - 1) * 100, 2)
 
     async def _boost_health(self, now: float) -> None:
         """Say when the BOOST switch flips, when the scanner goes quiet, and when shadow trades stop

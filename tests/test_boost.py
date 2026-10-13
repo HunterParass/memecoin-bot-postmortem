@@ -2779,3 +2779,20 @@ async def test_the_program_watch_alerts_once_when_pump_fun_redeploys_a_program()
     assert await eng.program_watch_once() is True
     assert len(sent) == 1 and "pump.fun fees (slot 454596000 -> 456132171)" in sent[0][1]
     assert await eng.program_watch_once() is False and len(sent) == 1
+
+
+async def test_every_trigger_records_sols_move_over_the_last_hour():
+    """Ideas #290: a market-wide risk-off hour (SOL -5%) mustn't pass for a change in BOOST, so each trigger keeps
+    SOL's 1-hour move; the feature report then splits results by it like any other recorded number."""
+    eng = boost_engine([10.0] * 20)
+    eng.sol_price = 100.0
+    assert eng._sol_move_1h(NOW - 3600) is None                    # nothing an hour before that yet
+    eng.sol_price = 102.0
+    assert eng._sol_move_1h(NOW - 1800) is None                    # 30 min back: too recent to count
+
+    async def sol_price():
+        return 95.0
+    eng.market.sol_price = sol_price
+    await eng.boost_once()
+    assert eng.shadow.trades[-1].features["sol_1h_pct"] == -5.0    # 100 -> 95, the reading an hour back
+    assert all(now >= NOW - 2 * 3600 for now, _ in eng._sol_seen)

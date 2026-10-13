@@ -1550,7 +1550,8 @@ async def _swap_check(cfg: Config, secrets: Secrets, mints: list[str], sol: floa
         console.print("[green]The fee-free route works today.[/] To use it with real money set "
                       "execution.router: build (and run this again the week you go live).")
     else:
-        console.print("[red]Something above would fail: keep execution.router: auto.[/]")
+        console.print("[red]Something above would fail: don't trade real money until this passes; send Claude the "
+                      "output (`router: auto` is no safe fallback: PumpPortal's route can skim its fee slack).[/]")
     return 0 if ok_all else 1
 
 
