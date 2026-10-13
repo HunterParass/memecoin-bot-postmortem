@@ -55,6 +55,10 @@ The questions the week answers, most important first:
 14. **Then decide, one change at a time:** keep the rule as is; turn the small-buy skip off; try the agent-timed
     sale in paper (`memebot set exit_overrides.boost.boost_sell_on_agent_buy=true`); or rethink BOOST if 8 and 10
     both fall short.
+14b. **Oct 13, back at the home PC:** `git pull` and `memebot restart` turn on the agent-timed sale (confirmed on a
+    fresh day, +1.06 points a graduate, Ideas #310; its report line is paper vs shadow by exit). Then, before
+    anything else, `memebot export-shadow shadow_oct11.csv` and send the file (#307's last test). Judging the hybrid
+    at 15 s stays off: the report's "selling at other times" line keeps measuring it (#283).
 
 ## D. Next weekend and later
 

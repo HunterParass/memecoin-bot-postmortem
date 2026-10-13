@@ -2567,7 +2567,7 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ THE PAPER DATA
 
 
-263. Time the BOOST sale to land just after one of the buyback agent's buys   [BUILT, OFF: YOUR CALL]
+263. Time the BOOST sale to land just after one of the buyback agent's buys   [CONFIRMED OCT 13: ON BY DEFAULT]
     research/margin_study.py rebuilt each pool trade by trade on 55 complete tapes (checked against on-chain
     sales to 0.015%): each agent buy (0.60 SOL, every ~11.8 s) lifts the price +1.87% [1.61, 2.15], and with
     only ~3 pool trades a second the lift lasts ~3 s. Our 300 s sale lands at a random point in that cycle.
@@ -2582,7 +2582,10 @@ and graduation price curves (`memebot migration-curve`).
     Also measured: PumpSwap's fee tier doesn't move (391 SOL median market cap at 300 s, 1.20-1.25%); the
     creator fee is fixed for SOL coins (0 of 55 curves carry one); 0.0001 SOL priority beats 94-100% of slots
     (0.00005 would save ~0.2 points, check landing on live fills first).
-    IMPORTANCE 6 | RISK LOW | COST free | EFFORT M | MY CALL: BUILD BEFORE REAL MONEY
+    Oct 13 (#310): confirmed on a fresh day it was never tuned on (53 held coins, the agent found on all 53): +1.06
+    points a graduate [90% +0.24, +1.94], +1.96 on a coin it sells. On by default for BOOST since then (git pull +
+    memebot restart); off: `memebot set exit_overrides.boost.boost_sell_on_agent_buy=false`.
+    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: ON
 
 264. One graduate in ten is already wiped out at the 300 s sale   [MEASURED]
     On the corrected rule's four October sets, 8-12% of graduates are under 0.3x the graduation price at 300 s
@@ -2793,6 +2796,8 @@ and graduation price curves (`memebot migration-curve`).
       memebot set exit_overrides.boost.trailing_activate_pct=200 exit_overrides.boost.trailing_distance_pct=40
       memebot set exit_overrides.boost.trailing_tighten=1
       memebot set "exit_overrides.boost.take_profits=[{gain_pct: 400, sell_fraction: 1.0}]"
+    Oct 13 (#310), a fresh day: the 5x sale fired on 0 of 95 graduates, the 3x trail on 1 (+26 points on that coin,
+    +0.3 a graduate). Too rare to test in a day: the report's line on our own coins stays the judge.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: MEASURE A WEEK, THEN SWITCH ON IF IT HOLDS
 
 282. Hybrid exit: judge once, on a pool price, near g+30   [FIXED OCT 10]
@@ -2805,7 +2810,7 @@ and graduation price curves (`memebot migration-curve`).
     at g+30-33 like the research's fill. The report notes that paper-vs-shadow now includes the hybrid's effect.
     IMPORTANCE 8 | RISK LOW | COST free | EFFORT done | MY CALL: DONE (git pull + memebot restart)
 
-283. Hybrid timing: judge at 15-20 s, or hold at 1.2-1.3x?   [MEASURING IN THE REPORT]
+283. Hybrid timing: judge at 15-20 s, or hold at 1.2-1.3x?   [OCT 13: INCONCLUSIVE, KEEP MEASURING]
     research/hybrid_exit_study.py, October 1-s candles, 270 coins, pre-registered grid with walk-forward across the
     three sets: (30 s, 1.1x) +4.4 points a trade vs the 300 s sale [90% -0.2, +8.6], ahead in every set, 5 of 6
     jackpots kept, 7th of 25 hybrids by worst set. The surface leans the same way everywhere: an earlier look (15-20
@@ -2814,7 +2819,10 @@ and graduation price curves (`memebot migration-curve`).
     sale is regime-dependent (-0.3 / +14.5 / +13.1) and keeps no jackpots. The coin's own graduation price instead of
     the nominal one changes 15 of 270 decisions for -1.4 points: keep nominal. The report's "selling at other
     times" line now shows the hybrid at 15 s next to 30 s.
-    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: SWITCH TO 15 S ONLY IF OUR LINE AGREES FOR 2 WEEKS
+    Oct 13 (#310), pre-registered: 15 s added +3.0 points a graduate on a fresh day [90% +0.4, +5.8] but -0.9 on our
+    own 137 coins (S24: the home PC's shadow coins +2.4, the live watches -7.8); pooled +0.7 [-3.2, +3.9]. It helps
+    on some days and hurts on others. 1.2x and 1.3x lost on the fresh day.
+    IMPORTANCE 5 | RISK LOW | COST free | EFFORT done | MY CALL: KEEP 30 S; SWITCH ONLY IF OUR LINE AGREES FOR 2 WEEKS
 
 284. Steady vs choppy was lookahead   [FIXED OCT 10; #274 NOT SUPPORTED]
     research/entry_quality_study.py: the report's feature kept the 1-minute candle stamped at the buy's minute
@@ -2826,7 +2834,7 @@ and graduation price curves (`memebot migration-curve`).
     minute's change: none passes a multiple-comparison bar. Half size or skip on choppy coins: not supported.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; WATCH THE CLEAN LINE
 
-285. Skip 00-06 UTC?   [PLAUSIBLE: MEASURING AS A SHADOW VARIANT]
+285. Skip 00-06 UTC?   [PLAUSIBLE: MEASURING AS A SHADOW VARIANT; 2 MORE NIGHTS OCT 13]
     research/hours_study.py: night is worse in every set (October graduates -14 points a trade, the watches'
     graduation share 78% vs 86%, the Sep 25-Oct 2 shadow week -29 points), but each October set has only 2 nights,
     matched by day the October gap shrinks to -5 points, and the shadow week's day-block interval crosses 0. The
@@ -2836,6 +2844,8 @@ and graduation price curves (`memebot migration-curve`).
     worst slide; 00-06 was chosen from the data that flagged it. Pre-registered adoption rule: on 10+ NEW nights, the
     night median trails the same day's other hours on most days, and the night mean after costs is below 0 with a
     day-block interval below 0. The "skip 00-06 UTC" shadow variant measures exactly that.
+    Oct 13 (#310): two new nights point the same way: 9 night graduates +10.8% vs 86 day +29.9%; the watches pooled
+    graduate 77% at night vs 86% by day. 2 of the 10 nights the rule needs.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: WAIT FOR 10+ NEW NIGHTS
 
 286. Synthetic migration: the buy that completes a curve keeps buying at the pool price   [MEASURED: NO LEAD; IN THE REPORT]
@@ -3210,8 +3220,35 @@ and graduation price curves (`memebot migration-curve`).
     before going live; GitHub two-factor; Telegram two-step verification; the key file outside the ClaudeBot folder.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: DONE IN CODE; DO THE 5 STEPS BEFORE REAL MONEY
 
+310. Four open leads on a fresh day, and is the edge holding up?   [TESTED OCT 13: AGENT SALE ON, THE REST WAIT]
+    Four tweaks were left "measuring" on the home PC, which can't be read for ~4 days. research/LEADS_OCT13.md,
+    pre-registered (committed before the data was downloaded): every coin that graduated in the 24 h to Oct 13
+    00:37 UTC (244; the rule buys 98, 95 graduates), 1-second prices and the pool's trades around the 300 s sale,
+    against today's exit (the 30 s hybrid). Points a graduate, before costs:
+      - #263 sell on the buyback agent's next buy from 294 s: +1.06 [90% +0.24, +1.94] (53 held coins, the agent found
+        on all 53; it sold on the agent's buy on 46, at 306 s on 7). CONFIRMED: now on by default for BOOST
+      - #283 judge the hybrid at 15 s: +3.0 [+0.4, +5.8] on the fresh day, -0.9 on our own 137 coins: INCONCLUSIVE,
+        keep 30 s. 1.2x / 1.3x bars lost on the fresh day
+      - #281 spike exits: 5x fired on 0 coins, the 3x trail on 1: too rare to judge in a day
+      - #285 night: 9 night graduates +10.8% vs +29.9% by day; 2 of the 10 new nights its rule needs
+    The edge's health: the graduates did better than Oct 4-7 (+28.1% a graduate vs +17.0%; median +10.6% vs +8.1%;
+    without the best 2 +23.4% vs +13.6%; 3x+ at the sale 3.2% vs 2.0%), with a gentler early slide (median 1.13x
+    the graduation price at g+30 vs 1.02x), but fewer coins (103 a day vs 137). The graduation share, which decides
+    the edge, could only be read on the live watches: an 83-minute watch (3 buys, 2 graduated) pooled with the 55
+    earlier buys gives 48 of 58, 82.8% [Wilson 95% 71%, 90%], against a ~85-88% break-even: not enough to call.
+    The platform: BOOST unchanged on chain (still 50% of fees, the agent every ~12 s, 17.58 SOL a coin); pump.fun's
+    fee program was upgraded Oct 12 17:40 UTC without notice; Mayhem (no buyback) 26% of launches; recurring users
+    -35% and PumpSwap fees -22% since Oct 10. New: the bot checks pump.fun's three programs every hour and alerts
+    once when one is upgraded (an unannounced change to BOOST would show there first).
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: AGENT SALE ON; THE REST KEEP MEASURING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
+   Oct 13, later (#310): four open leads tested on a fresh day. The agent-timed sale (#263) confirmed (+1.06 points a
+   graduate) and is now on by default: git pull + memebot restart on the home PC turns it on. Judging the hybrid at
+   15 s: inconclusive, keep 30 s. The graduates are doing better than Oct 4-7 (+28% a graduate vs +17%); the
+   graduation share on the watches (83%) is still the open question. The bot now alerts when pump.fun upgrades a
+   program.
    Oct 13 (#309): a security round. Before it, a tampered Jupiter/PumpPortal response, a malicious commit installed
    with /update yes, or a replayed Telegram command could have cost the wallet (paper signs nothing, so nothing was
    lost). Fixed and tested; the five steps that are yours are at the end of research/SECURITY.md.

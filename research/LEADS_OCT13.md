@@ -62,3 +62,45 @@ On F1 with today's exit: the result a graduate (mean, median, without the best 2
 sale, the median price at g+30 and g+300 over the graduation price, the coins a day the rule buys; next to the same
 numbers on the Oct 4-7 sets with identical code. On W2: the graduation share of the rule's buys with a Wilson 95%
 interval, against the ~85-88% break-even (research/LIVE_READINESS.md).
+
+## RESULTS (added Oct 13, after the run; nothing above was changed)
+
+Commands: `python research/leads_validation_study.py --set ALL --data data/fresh_oct13 --w2 data/nongrad/watch29`
+and `python research/agent_sale_validation.py --data data/fresh_oct13`. F1: 244 graduations Oct 12 01:51 - Oct 13
+00:37 UTC (0.95 days); the rule buys 98, 95 of them held at graduation (3 sold on the curve by the time stop: F1 is
+pump.fun's graduated list, so it holds only coins that graduated). The hybrid sold 45 at g+32 and held 53.
+
+| Lead | F1 | S24 | Pooled 90% | Verdict (the rule above) |
+|---|---|---|---|---|
+| L3 agent-timed sale | +1.06 [+0.24, +1.94] (53 held coins, the agent found on all 53) | no tapes | F1's | **CONFIRMED: on in paper** |
+| L1 judge at 15 s | +3.0 [+0.4, +5.8] (95) | -0.9 [-7.0, +4.4] (137) | +0.7 [-3.2, +3.9] | **INCONCLUSIVE: keep measuring** (the amendment) |
+| L1 (20 s, 1.1x), not decided | +2.3 | -2.9 | -1.0 [-4.2, +1.7] | would be inconclusive |
+| L1 (30 s, 1.2x), not decided | -1.2 | +1.2 | +0.4 [-1.6, +2.4] | would be rejected |
+| L1 (30 s, 1.3x), not decided | -2.1 | +0.3 | -0.5 [-3.8, +2.6] | would be rejected |
+| L2 (a) 5x take-profit | fired on 0 | - | - | **not enough coins** |
+| L2 (b) 3x-armed 40% trail | fired on 1 (UZICAT, +26 points on it) | - | - | **not enough coins** |
+| L4 night (00-06 UTC) | 9 graduates +10.8% vs 86 +29.9% (-19.1 points) | - | - | reported, not decided |
+
+Points of the stake a graduate, before costs (L3 costs the same: one sale either way). L3 in detail: it sold on the
+agent's buy on 46 coins (a median 2.2 s after the buy) and at the 306 s deadline on 7; a coin it sells +1.96 [+0.39,
++3.61] points (+1.26% of the sale), better on 31 of 53; with only pool_of's own pick of the agent (52 coins) +1.02
+[+0.19, +1.92]. L1 split on S24: the home PC's shadow coins +2.4, the live watches' -7.8: the 15 s look helps on some
+days and hurts on others, the same pattern as the October grid.
+
+**W2** (the live watch, Oct 13 00:36-01:59 UTC, 83 minutes before the container restart): 3 buys, 2 graduated (67%
+[Wilson 95% 21%, 94%]); with the small-buy skip 2 of 2. Too few to read alone. Pooled with the 55 earlier watch buys
+(separate line): 48 of 58 graduated, **82.8% [71.1%, 90.4%]**, under the ~85-88% break-even with an interval that
+covers it. Night on the pooled watches: 17 of 22 (77.3%) vs day 31 of 36 (86.1%).
+
+**Health (descriptive).** The graduates did better on F1 than on Oct 4-7: mean +28.1% a graduate vs +17.0%
+(median +10.6% vs +8.1%; without the best 2 coins +23.4% vs +13.6%), 2x+ at the sale 6.3% vs 7.0%, 3x+ 3.2% vs
+2.0%. The early slide was gentler: the median coin at g+30 was 1.126x the graduation price (Oct: 1.016x) and at g+300
+1.035x (0.958x), so the hybrid held more coins (56% vs 32%). Fewer coins: 103 graduates a day the rule buys vs 137.
+So the graduates' side of the edge held up; the side that decides it, the graduation share, is only measured on the
+watches (82.8%, not enough to call).
+
+**The platform (read on chain and on the web Oct 13).** BOOST unchanged: still on (buyback 50% of fees), the agent
+still buys every ~12.0 s and each coin still gets 17.58 SOL. pump.fun upgraded its fee program on Oct 12 17:40 UTC
+without notice (the curve and PumpSwap programs unchanged); Mayhem coins (no buyback) 26% of launches; recurring
+users -35% since Oct 10, PumpSwap fees -22%. The bot now checks the three programs' deploy slots every hour and
+alerts once when one changes (c4e8dab).
