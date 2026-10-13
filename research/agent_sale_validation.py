@@ -1,9 +1,11 @@
 """Lead L3 of research/LEADS_OCT13.md: the sale timed to the buyback agent's buy (Ideas #263) on data it wasn't found on
 
 THE TEST (pre-registered Oct 13 in research/LEADS_OCT13.md, commit 099ea8c; implemented as written)
-- Coins: F1 (data/fresh_oct13), the graduates the bot's full rule buys (research/longwin_study.run V4, nominal
-  graduation price, the +15 s look, fill 7 s after it). L3 only touches the coins today's hybrid holds to the 300 s
-  sale (research/stop_loss_study.exit_of: kept at g+30 when the 1-s close is 1.1x+ the nominal graduation price).
+- Coins: F1 (data/fresh_oct13, research/fresh_oct13_download.py), the graduates the bot's full rule buys
+  (research/longwin_study.run V4 on F1's longwin files, nominal graduation price, the +15 s look, fill 7 s after it,
+  as that downloader's docstring reloads them). L3 only touches the coins today's hybrid holds to the 300 s sale
+  (research/stop_loss_study.exit_of, applied as stop_loss_study.october does: kept at g+30 when the 1-s close is
+  1.1x+ the nominal graduation price).
 - L3: such a coin is sold instead at the first buy of the buyback agent at or after g+294 s, filled at the first pool
   trade 2 s or more after it (the bot reads the pool every 2 s), at the latest at g+306 s.
 - Against: the hybrid's 300 s sale, its 1-s close (the pool after its last trade with block time <= g+300).
@@ -16,20 +18,48 @@ METHOD: margin_study's pricing, on a tape that starts at g+285
 - A sale is priced as research/margin_study.py prices it (sale_at): the tokens of a 0.053 SOL stake bought at the
   coin's entry, sold into the pool rebuilt trade by trade (constant product on real + 17.585 virtual SOL, k growing by
   the tier's LP fee, the agent's tokens burned), less that moment's fee tier. Times are margin_study's: block time
-  fitted on the slot. The pool loop below is margin_study.load_coin's, line for line, but starts from a given state.
-- F1's tapes (flow_study's format) hold the pool's trades g+285..g+312 only, so the pool's state when the tape starts
-  is fitted to the tape itself: every trade's tokens are exact, so a starting state (price, token reserve) predicts
-  every trade's SOL (a buy with or without the fee, as margin_study checks them); the state with the smallest log
-  errors (robust least squares) is kept. The mint supply, which only sets the fee tier, starts at 1B less
-  margin_study's median burn by g+285 (3.6%) and falls at each agent buy.
-- The agent: flow_study.pool_of's rule inside the window, the wallet whose trades are 2+ buys and nothing else, each
-  0.3-0.95 SOL, every gap 9-15 s (if several, the most buys, then gaps nearest 12 s). pool_of's "first buy within
-  20 s of graduation" can't be seen from g+285 and is dropped. A held coin with no agent found is left out, counted.
-- The entry (it only scales the points): F1's own fill price if its files carry one, else V4 rerun here on F1's
-  candles, else V4 without its trigger filters, else margin_study's 0.91x.
+  fitted on the slot (on a 27 s tape: the set's median seconds a slot, from tapes with 40+ trades, and each tape's
+  own intercept; a 27 s fit of the slope alone is noisy on thin coins). The pool loop below is
+  margin_study.load_coin's, line for line, but starts from a given state.
+- F1's tapes (flow_study's format) hold two spans, g-2..g+31 and g+285..g+312, so the pool can't be rebuilt from its
+  start: its state when the late span starts is fitted to that span's trades. Every trade's tokens are exact, so a
+  starting state (price, token reserve) predicts every trade's SOL (a buy with or without the fee, as margin_study
+  checks them); the state with the smallest log errors (robust least squares) is kept. The mint supply, which only
+  sets the fee tier, starts at 1B less margin_study's median burn by g+285 (3.6%) and falls at each agent buy.
+- The agent (identify): flow_study.pool_of on the first span, as the downloader stores it ("agent"). pool_of returns
+  the first wallet that passes its test (2+ buys and nothing else, 0.3-0.95 SOL each, gaps 9-15 s, the first within
+  20 s of graduation), and an early bot can pass too, so the passing wallets are taken in pool_of's order and the
+  first that also buys (and doesn't sell) at 285-312 s is kept; if none does, pool_of's own pick stands (its L3 sale
+  is the 306 s deadline). With no pool start or no passing wallet in the first span: pool_of's test applied inside
+  the late span. A held coin with no agent is left out, counted. A sensitivity line uses pool_of's own pick only.
+- The stake is bought at the rule's fill (the 1-s close at V4's fill time); it only scales the points.
 
-PROOF ON DATA ALREADY ON DISK (Oct 13, before F1; `--discovery`, `--truncated`)
-- (filled in from the runs below)
+PROOF ON DATA ALREADY ON DISK (Oct 13, before F1 existed; `--discovery`, `--truncated`)
+- Discovery set, a reproduction only (the 55 tapes of #263: data/wallets, the rule's Oct 5-6 coins, and data/agent's
+  5 of Oct 4-5; every trade g-120..g+450 s). The pool loop here gives margin_study's prices exactly on 55 of 55.
+  #263's design (the same rule moved whole over 31 sale times, -15..+15 s, one mean a coin): +0.51 [+0.16, +0.86]
+  points a coin, as #263 (+0.51 at 2 s polls + 2 s landing). L3 exactly as written (one sale a coin, at 300 s's own
+  phase of the agent's 12 s cycle): -0.16 [-1.49, +1.14] on all 55 (28 better): one sale a coin carries ~6 points of
+  noise, so the single-time number can't tell +0.5 from 0 on 55 coins. Under the hybrid (16 held): +2.71 [+0.69,
+  +4.85] a held coin, +0.79 [+0.16, +1.46] a graduate (the sweep: +0.32 [+0.03, +0.61] a graduate). In sample.
+- The F1 method on the same tapes cut to F1's two spans: the fitted state at g+285 is within 0.003% (median; max
+  0.1%) of the full rebuild's token reserve and 0.011% (max 0.04%) of its price; trades' SOL fit to 0.0002%. The
+  agent is identified on 54 of 55, all right (47 pool_of's pick, 1 its next wallet, 6 the late-span test where the
+  first span shows no pool start or no passing wallet; 1 none). Per coin the L3 change matches the full rebuild
+  (median difference 0.000, 90% within 0.29 points; 15 of 54 fill on another trade, because the 27 s clock and the
+  full tape's differ by ~1 s): held by the hybrid +2.65 vs +2.71 a coin, +0.74 vs +0.79 a graduate. Run end to end
+  on a fake F1 in the downloader's exact layout (those tapes cut to the two spans, data/longwin's files; scratch
+  only): V4 buys 42, the hybrid holds 11, all 11 identified, +0.49 [-0.08, +1.15] a graduate.
+- Truncated, NOT part of the verdict: research/runner_features_study.py's g+30..g+301 tapes (joined with data/flow's
+  g-2..g+31; 309 Oct 4-5 graduates, discovery coins out). identify with a 27 s late span (g+273..g+300) picks the
+  whole tape's agent (15+ buys, no sells, ~12 s apart) on 307 of 309 (pool_of's own pick on 301, its next wallet
+  on 6; pool_of picked an early bot on 2). L3 can be read only where the sale lands by g+300 (agent buy at
+  294-~298 s: 52 of the 115 held coins, a sample chosen by the agent's phase): +1.53 [-0.25, +3.31] points a coin
+  it sells (+1.49% [+0.39, +2.63] of the sale). The F1 fit on 50 of them cut to g+285..g+300: token reserve within
+  0.003% (median).
+- Power (added, not a criterion): with ~30% of graduates held and ~5 points of noise a held coin, ~100 F1 graduates
+  give an interval of about +-0.5 points a graduate around an expected ~+0.3: CONSISTENT is the likeliest outcome,
+  REJECTED by noise alone ~12%.
 
   python research/agent_sale_validation.py --data data/fresh_oct13      # the pre-registered L3 table on F1
   python research/agent_sale_validation.py --discovery                  # reproduction on #263's 55 tapes (+ fit check)
@@ -59,10 +89,11 @@ import stop_loss_study as sl  # noqa: E402
 from memebot.strategy.boost import GRAD_PRICE_SOL  # noqa: E402
 
 FROM_S, REACT_S, DEADLINE_S, SALE_S = 294.0, 2.0, 306.0, sl.SALE_S     # L3 as pre-registered; the 300 s sale
-WINDOW = (285.0, 312.0)              # F1's tapes (seconds after graduation, block time)
+WINDOW = (285.0, 312.0)              # F1's tapes, the late span (seconds after graduation, block time)
+EARLY_END = 31.0                     # ... and the first span, g-2..g+31 (flow_study.TAPE)
 BOOT, SEED = 5000, 1
 STAKE = ms.TRADE_SOL                 # 0.053 SOL, margin_study's trade
-BURNED_285 = 0.036                   # median share of the supply the agent has burned by g+285 (the 55 tapes): fee tier only
+BURNED_285 = 0.036                   # median share of the supply burned by the agent by g+285 (55 tapes); fee tier only
 AGENT_SOL, AGENT_GAP = (0.3, 0.95), (9.0, 15.0)     # flow_study.pool_of's agent
 MIN_TRADES = 6
 SOL_MINT = "11111111111111111111111111111111"
@@ -170,6 +201,23 @@ def window_agent(tr: list[dict]) -> tuple[str | None, int]:
     return (max(cands)[2] if cands else None), len(cands)
 
 
+def tape_agent(trades: list[dict], g: float) -> str | None:
+    """The agent on a tape from graduation to ~300 s, unambiguously: 15+ buys after g, no sells, median gap 9-15 s
+    (margin_study.agent_of's "most SOL" and pool_of's first-31-s rule each pick a wrong wallet now and then on
+    these tapes)."""
+    by: dict[str, list[dict]] = {}
+    for t in sorted_trades(trades):
+        if t["ts"] >= g:
+            by.setdefault(t["wallet"], []).append(t)
+    cands = []
+    for w, v in by.items():
+        if len(v) >= 15 and all(t["is_buy"] for t in v):
+            gaps = [q["ts"] - p["ts"] for p, q in zip(v, v[1:])]
+            if AGENT_GAP[0] <= st.median(gaps) <= AGENT_GAP[1]:
+                cands.append((len(v), w))
+    return max(cands)[1] if cands else None
+
+
 def fit_state(tr: list[dict], g: float, supply: float, agent: str | None, a: float, b: float):
     """The pool's state before tr[0] (k, token reserve) that best predicts every trade's SOL from its tokens."""
     from scipy.optimize import least_squares
@@ -193,22 +241,52 @@ def fit_state(tr: list[dict], g: float, supply: float, agent: str | None, a: flo
     return p * y * y, y
 
 
-def load_window(trades: list[dict], g: float, slope: float, lo: float = WINDOW[0], hi: float = WINDOW[1]) -> dict | str:
-    """A tape of the window alone (F1's): the clock (the pooled slope, this tape's intercept) and the agent from the
-    window, the starting state fitted."""
+def load_window(trades: list[dict], g: float, slope: float, agent: str | None, lo: float = WINDOW[0],
+                hi: float = WINDOW[1]) -> dict | str:
+    """A tape of the window alone (F1's g+285..g+312): the clock (the pooled slope, this tape's intercept), the
+    starting state fitted, the agent given (identify)."""
     tr = window_trades(trades, g, lo, hi)
     if len(tr) < MIN_TRADES:
         return f"under {MIN_TRADES} pool trades in the window"
     a, b = clock(tr, slope)
-    agent, n_cand = window_agent(tr)
     supply = ms.SUPPLY0 * (1 - BURNED_285)
     k, y = fit_state(tr, g, supply, agent, a, b)
     c = rebuild(tr, g, k, y, supply, agent, a, b)
     if c is None:
         return "fit failed"
-    c["n_cand"] = n_cand
     c["fit_err"] = st.median(abs(e) for e in c["res"])
     return c
+
+
+def identify(trades: list[dict], g: float, late: tuple[float, float] = WINDOW) -> tuple[str | None, str, str | None]:
+    """The agent, flow_study's identification: pool_of on the tape's first span (g-2..g+31, as F1's downloader stores
+    it in "agent"). pool_of takes the first wallet that passes; an early bot can pass too, so the passing wallets are
+    taken in pool_of's order and the first one also buying (and not selling) in the late span is kept. Without the
+    pool's start or a passing wallet: pool_of's test inside the late span (window_agent).
+    (agent, how, pool_of's own pick)."""
+    early = [t for t in trades if t["ts"] <= g + EARLY_END]
+    lat = window_trades(trades, g, *late)
+    cands, tr = [], early
+    got = fs.pool_of({"trades": tr}, g)
+    start = got is not None
+    while got and got[1]:
+        cands.append(got[1])
+        tr = [t for t in tr if t["wallet"] != got[1]]
+        got = fs.pool_of({"trades": tr}, g)
+
+    def buys_late(w: str) -> bool:
+        v = [t for t in lat if t["wallet"] == w]
+        return bool(v) and all(t["is_buy"] for t in v)
+    if cands:
+        w = next((w for w in cands if buys_late(w)), None)
+        if w == cands[0]:
+            return w, "pool_of's wallet, buying at 285-312", cands[0]
+        if w:
+            return w, "pool_of's next wallet (its first doesn't buy at 285-312)", cands[0]
+        return cands[0], "pool_of's wallet, not buying at 285-312 (deadline sale)", cands[0]
+    w, _ = window_agent(lat)
+    why = "no pool start in g-2..g+31" if not start else "no wallet passes pool_of"
+    return w, (f"pool_of's test at 285-312 ({why})" if w else f"none ({why})"), None
 
 
 # ---------------------------------------------------------------------------------------------- L3
@@ -264,12 +342,14 @@ def describe(rows: list[dict], label: str, n_zero: int = 0) -> None:
     rel = [100 * r["rel"] for r in rows]
     agent = [r for r in rows if r["how"] == "agent"]
     lag = [r["lag"] for r in agent]
-    print(f"   {label}: {len(rows)} held coins; L3 sold on the agent's buy on {len(agent)} (fill a median "
-          f"{st.median(lag) if lag else float('nan'):.1f} s after it), at the 306 s deadline on {len(rows) - len(agent)}")
-    print(f"      a held coin:  {fmt(boot90(pts))} points of the stake (median {st.median(pts):+.2f}, better on "
+    lag_s = f"{st.median(lag):.1f}" if lag else "-"
+    print(f"   {label}: {len(rows)} coins L3 sells; on the agent's buy on {len(agent)} (fill a median {lag_s} s "
+          f"after it), at the 306 s deadline on {len(rows) - len(agent)}")
+    print(f"      a coin it sells: {fmt(boot90(pts))} points of the stake (median {st.median(pts):+.2f}, better on "
           f"{sum(p > 0 for p in pts)} of {len(pts)}); {fmt(boot90(rel))}% of the sale")
     if n_zero:
-        print(f"      a graduate:   {fmt(boot90(pts + [0.0] * n_zero))} points ({n_zero} coins sold at g+32 count 0)")
+        print(f"      a graduate:      {fmt(boot90(pts + [0.0] * n_zero))} points ({n_zero} coins sold at g+32 "
+              f"count 0)")
 
 
 # ---------------------------------------------------------------------------------------------- discovery tapes
@@ -292,13 +372,16 @@ def discovery() -> None:
         r = {"mint": m["mint"], "sym": m["symbol"][:10], "held": held, **l3(c, tokens)}
         full.append(r)
         sweep.append({"held": held, "pts": st.mean(l3(c, tokens, s)["pts"] for s in range(-15, 16))})
-        w = load_window(d["trades"], d["g"], slope)
+        g = d["g"]
+        spans = [t for t in d["trades"] if -2 <= t["ts"] - g <= EARLY_END or WINDOW[0] <= t["ts"] - g <= WINDOW[1]]
+        agent, how, _ = identify(spans, g)
+        ident[how + (", right" if agent == m["agent"] else ", WRONG" if agent else "")] += 1
+        if agent is None:
+            why["no agent identified"] += 1
+            continue
+        w = load_window(spans, g, slope, agent)
         if isinstance(w, str):
             why[w] += 1
-            continue
-        ident["found" if w["agent"] == m["agent"] else ("none" if w["agent"] is None else "wrong")] += 1
-        if w["agent"] is None:
-            why["no agent found in the window"] += 1
             continue
         i0 = bisect.bisect_right(c["ts"], WINDOW[0] - 1e-9) - 1          # the true state before the window
         rw = {**l3(w, tokens), "held": held, "mint": m["mint"],
@@ -306,19 +389,20 @@ def discovery() -> None:
         win.append((r, rw))
     held = [r for r in full if r["held"]]
     print(f"   check: the pool loop here gives margin_study.load_coin's prices exactly on {same} of {len(coins)}")
-    print("   L3 vs the 300 s sale (its 1-s close); the full rebuild, margin_study's clock and agent; points of a 0.053 "
-          "SOL stake bought at 0.91x; bootstrap 90% interval (5,000, seed 1). #263: +0.4 to +0.8 a trade, all coins, "
-          "from a sweep of the sale time over 285-315 s:")
+    print("   L3 vs the 300 s sale (its 1-s close); the full rebuild, margin_study's clock and agent; points of a "
+          "0.053 SOL stake bought at 0.91x; bootstrap 90% interval (5,000, seed 1). #263: +0.4 to +0.8 a trade, "
+          "all coins, from a sweep of the sale time over 285-315 s:")
     describe(full, "L3 as pre-registered, all 55 (#263's population: every coin sold at 300 s)")
     describe(held, "L3 as pre-registered, held by the hybrid (1.1x+ at g+30)", n_zero=len(full) - len(held))
     m_all = boot90([r["pts"] for r in sweep])
     m_held = boot90([r["pts"] for r in sweep if r["held"]] + [0.0] * (len(full) - len(held)))
     print(f"   #263's design, the same rule moved whole over 31 sale times (294/300/306 s shifted by -15..+15 s, one "
           f"mean a coin): all 55 {fmt(m_all)} points; a graduate under the hybrid {fmt(m_held)}")
-    print(f"\n   THE F1 METHOD on the same tapes cut to g+{WINDOW[0]:.0f}..g+{WINDOW[1]:.0f} s (clock: {slope:.4f} s a "
-          f"slot pooled, each tape's own intercept; state fitted; agent from the window): {len(win)} of {len(coins)} "
-          f"usable ({dict(why) or 'none left out'})")
-    print(f"      agent from the window vs margin_study's: {dict(ident)}")
+    print(f"\n   THE F1 METHOD on the same tapes cut to F1's spans, g-2..g+31 and g+{WINDOW[0]:.0f}..g+{WINDOW[1]:.0f} "
+          f"s "
+          f"(the pool rebuilt from g+285 only: clock {slope:.4f} s a slot pooled, each tape's own intercept; state "
+          f"fitted; agent by identify): {len(win)} of {len(coins)} usable ({dict(why) or 'none left out'})")
+    print(f"      agent identification against margin_study's: {dict(ident)}")
     ye = sorted(abs(rw["y_err"]) for _, rw in win)
     pe = sorted(abs(rw["p_err"]) for _, rw in win)
     print(f"      fitted state at g+285 vs the full rebuild: token reserve |error| median {st.median(ye):.3%}, "
@@ -358,14 +442,14 @@ def truncated(tapes: Path) -> None:
         if not t2.get("complete") or not t1.get("complete"):
             why["no complete data/flow tape"] += 1
             continue
-        pool = fs.pool_of(t1, g)
-        if pool is None or pool[1] is None:
-            why["no agent on data/flow's tape (flow_study.pool_of)"] += 1
-            continue
         joined = {(t["slot"], t["idx"]): t for t in t1["trades"]}
         joined.update({(t["slot"], t["idx"]): t for t in t2["trades"]})
         trades = [t for t in joined.values() if t["ts"] - g <= end]
-        coins.append((mint, g, trades, pool[1]))
+        agent = tape_agent(trades, g)
+        if agent is None:
+            why["no agent on the joined tape"] += 1
+            continue
+        coins.append((mint, g, trades, agent))
     slope = pooled_slope([window_trades(tr, g, WINDOW[0], end) for _, g, tr, _ in coins])
     ident = Counter()
     for mint, g, trades, agent in coins:
@@ -373,8 +457,8 @@ def truncated(tapes: Path) -> None:
         if isinstance(c, str):
             why["no pool start"] += 1
             continue
-        w_id, _ = window_agent(window_trades(trades, g, end - (WINDOW[1] - WINDOW[0]), end))   # a 27 s window, as F1's
-        ident["found" if w_id == c["agent"] else ("none" if w_id is None else "wrong")] += 1
+        w_id, how, _ = identify(trades, g, (end - (WINDOW[1] - WINDOW[0]), end))        # a 27 s late span, as F1's
+        ident[how.replace("285-312", "273-300") + (", right" if w_id == c["agent"] else ", WRONG" if w_id else "")] += 1
         if price_at_ts(c, sl.HYB_S) < sl.HYB_X * GRAD_PRICE_SOL:
             why["sold by the hybrid at g+32"] += 1
             continue
@@ -383,16 +467,18 @@ def truncated(tapes: Path) -> None:
             why["held, sale lands after the tape's end"] += 1
             continue
         rows.append(l3(c, tokens))
-        w = load_window(trades, g, slope, WINDOW[0], end)
+        w = load_window(trades, g, slope, c["agent"], WINDOW[0], end)
         if not isinstance(w, str):
             i0 = bisect.bisect_right(c["ts"], WINDOW[0] - 1e-9) - 1
             fits.append((w["y"][0] / c["y"][i0] - 1, w["p"][0] / c["p"][i0] - 1))
     print(f"\n== TRUNCATED CHECK, NOT PART OF THE VERDICT: {tapes} (g+30..g+301, joined with data/flow's g-2..g+31; "
           f"Oct 4-5 graduates, entry 0.91x), discovery coins left out. Only held coins whose L3 sale lands by g+300 "
-          f"(the agent's buy at 294-~298 s): chosen by the agent's phase, so not L3's population. Agent: flow_study.pool_of on "
-          f"data/flow's tape (as runner_features_study). Left out: {dict(why)}")
-    print(f"   agent identification, flow_study's rule in a 27 s window (g+273..g+300) against the agent flow_study.pool_of "
-          f"finds on data/flow's g-2..g+31 tape: {dict(ident)} ({ident['found'] / max(1, sum(ident.values())):.0%})")
+          f"(the agent's buy at 294-~298 s): chosen by the agent's phase, so not L3's population. Agent: the "
+          f"wallet with 15+ buys, no sells, a median gap of 9-15 s on the whole tape. Left out: {dict(why)}")
+    n_id, n_ok = sum(ident.values()), sum(v for k, v in ident.items() if k.endswith("right"))
+    print(f"   agent identification as on F1 (identify: pool_of on data/flow's g-2..g+31, the late span g+273..g+300) "
+          f"against the whole g-2..g+300 tape's agent: right on {n_ok} of {n_id} ({n_ok / max(1, n_id):.0%}): "
+          f"{dict(ident)}")
     describe(rows, "truncated")
     if fits:
         ye = sorted(abs(y) for y, _ in fits)
@@ -404,91 +490,76 @@ def truncated(tapes: Path) -> None:
 
 # ---------------------------------------------------------------------------------------------- F1
 
-def candles_of(d: dict) -> list[tuple]:
-    """(t, high, low, close) 1-s candles from the cliff format [t, low, close] (or with a high / an open)."""
-    out = {}
-    for c in d.get("candles") or d.get("s1") or []:
-        if len(c) == 3:
-            out[c[0]] = (c[0], c[2], c[1], c[2])
-        elif len(c) == 4:
-            out[c[0]] = (c[0], c[1], c[2], c[3])
-        else:
-            out[c[0]] = (c[0], c[2], c[3], c[4])
-    return sorted(out.values())
-
-
-def entry_of(d: dict, tape: dict, cs: list[tuple]) -> tuple[float | None, float | None, str]:
-    """(fill time, entry price, source): F1's own fill if its files carry one, else V4 rerun here."""
-    for src in (d, tape):
-        ft = src.get("fill_t")
-        e = src.get("fill") or src.get("entry_price") or src.get("entry_sol")
-        if ft and e:
-            return ft, e, "F1's files"
-    created = d["created_ms"] / 1000 if d.get("created_ms") else (d.get("created") or cs[0][0])
-    coin = lw.Coin({"mint": d["mint"], "set": "F1", "g": d["g"], "created": created, "candles": cs,
-                    "s1_from": d.get("s1_from") or (created if cs[0][0] <= created + 2 else cs[0][0]),
-                    "m1": d.get("m1") or []})
-    for kw, name in (({}, "V4 rerun here"), ({"filters": False}, "V4 without its trigger filters")):
-        r = lw.run(coin, den="nominal", **kw)
-        if r["trade"]:
-            return r["fill_t"], coin.at(r["fill_t"]), name
-    return None, 0.91 * GRAD_PRICE_SOL, "0.91x (no fill found)"
-
-
 def f1(data: Path) -> None:
-    tapes_dir = data / "tapes"
-    tape_files = {f.stem: f for f in tapes_dir.glob("*.json")} if tapes_dir.exists() else {}
-    why, held_rows, zero, src, ident = Counter(), [], 0, Counter(), Counter()
-    n_grad = 0
-    for f in sorted(data.glob("*.json")):
-        if f.stem not in tape_files:
-            continue                                  # F1's tapes are the rule's buys
-        d = json.loads(f.read_text())
-        g = d.get("g")
-        cs = candles_of(d)
-        if d.get("skipped") or not g or not cs:
-            why["no graduation / candles"] += 1
-            continue
-        tape = json.loads(tape_files[f.stem].read_text())
-        fill_t, entry, s = entry_of(d, tape, cs)
-        src[s] += 1
-        path = sl.Path1s([(c[0], c[2], c[3]) for c in cs])
-        t_exit, _, grad = sl.exit_of(path, g, fill_t if fill_t is not None else g - 60)
-        n_grad += 1
-        if not grad or t_exit != g + sl.SALE_S:
-            zero += 1                                 # sold at g+32 by the hybrid (or on the curve): L3 changes nothing
-            continue
-        tr = [t for t in sorted_trades(tape.get("trades") or []) if WINDOW[0] <= t["ts"] - g <= WINDOW[1]]
-        if not tape.get("complete") and (not tr or tr[0]["ts"] - g > 290):
-            why["held, tape cut after g+290"] += 1
-            continue
-        c = load_window(tape.get("trades") or [], g)
-        if isinstance(c, str):
-            why[f"held, {c}"] += 1
-            continue
-        ident["several qualify" if c["n_cand"] > 1 else ("found" if c["agent"] else "not found")] += 1
-        if c["agent"] is None:
-            why["held, no agent found in the tape"] += 1
-            continue
-        held_rows.append({"mint": d["mint"], **l3(c, STAKE / entry), "fit_err": c["fit_err"]})
-    n_tapes = len(tape_files)
-    print(f"\n== L3 ON F1 ({data}): the agent-timed sale against the hybrid's 300 s sale, points of the stake, before "
-          f"costs; bootstrap 90% interval (coins resampled 5,000 times, seed 1)")
-    if not n_tapes:
-        print(f"   no tapes under {tapes_dir}: nothing to read yet")
+    """The pre-registered table. F1 as research/fresh_oct13_download.py saves it: the rule's buys are V4 on the
+    longwin-format files (its docstring's reload), the hybrid as stop_loss_study.october applies it, the pool's
+    trades in tapes/ (two spans: g-2..g+31 for pool_of, g+285..g+312 for the sale)."""
+    print(f"\n== L3 ON F1 ({data}): the agent-timed sale (first agent buy at/after g+294, filled at the first pool "
+          f"trade 2 s+ later, at the latest g+306) against the hybrid's 300 s sale; points of the stake, before costs; "
+          f"bootstrap 90% interval (coins resampled 5,000 times, seed 1)")
+    if not (data / "longwin").exists():
+        print(f"   no {data / 'longwin'}: nothing to read yet")
         return
-    held_n = len(held_rows) + sum(v for k, v in why.items() if k.startswith("held"))
-    print(f"   {n_tapes} tapes (the rule's buys); graduates read {n_grad}: the hybrid sold {zero} at g+32 (change 0), held "
-          f"{held_n} to the 300 s sale; left out {dict(why) or 'none'}")
-    print(f"   entry from: {dict(src)}")
-    print(f"   agent identification on held coins' tapes: {dict(ident)} -> "
-          f"{sum(v for k, v in ident.items() if k != 'not found') / max(1, sum(ident.values())):.0%} found; trades' SOL "
-          f"vs the fitted pool: median |error| {st.median(r['fit_err'] for r in held_rows) if held_rows else float('nan'):.4%}")
-    describe(held_rows, "F1", n_zero=zero)
-    if held_rows:
-        m = boot90([r["pts"] for r in held_rows] + [0.0] * zero)
-        print(f"\n   L3 VERDICT (pre-registered; F1 only, S24 has no tapes): change a graduate {fmt(m)} points -> "
-              f"{verdict(m)}")
+    _, old = lw.selection([str(data)])
+    coins = lw.load(data / "longwin", old)
+    buys = [(c, r) for c in coins if (r := lw.run(c, den="nominal"))["trade"]]
+    disc = {m["mint"] for m in ms.load_all()}
+    why, held, zero, ident = Counter(), [], 0, Counter()
+    for c, r in buys:
+        if c.mint in disc:
+            why["a discovery coin (#263's 55)"] += 1
+            continue
+        path = sl.Path1s([(x[0], x[2], x[3]) for x in c.cs])
+        t_exit, _, grad = sl.exit_of(path, c.g, r["fill_t"])
+        if not grad or t_exit != c.g + sl.SALE_S:
+            zero += 1                         # sold at g+32 by the hybrid (or on the curve): L3 changes nothing
+            continue
+        tf = data / "tapes" / f"{c.mint}.json"
+        if not tf.exists():
+            why["held, no tape"] += 1
+            continue
+        tape = json.loads(tf.read_text())
+        late_ok = (tape.get("span_complete") or [tape.get("complete")] * 2)[-1]
+        tr = window_trades(tape.get("trades") or [], c.g)
+        if not late_ok and (not tr or tr[0]["ts"] - c.g > FROM_S - 4):
+            why["held, g+285.. span cut after g+290"] += 1
+            continue
+        held.append((c, r, tape, tr))
+    slope = pooled_slope([tr for *_, tr in held])
+    rows, rows_pool = [], []
+    for c, r, tape, _ in held:
+        trades = tape.get("trades") or []
+        agent, how, first = identify(trades, c.g)
+        ident[how] += 1
+        if agent is None:
+            why["held, no agent identified"] += 1
+            continue
+        w = load_window(trades, c.g, slope, agent)
+        if isinstance(w, str):
+            why[f"held, {w}"] += 1
+            continue
+        tokens = STAKE / c.at(r["fill_t"])                      # the stake bought at the rule's fill
+        rows.append({"mint": c.mint, **l3(w, tokens), "fit_err": w["fit_err"]})
+        if first is not None:                                   # sensitivity: pool_of's own pick, nothing else
+            wp = w if first == agent else load_window(trades, c.g, slope, first)
+            if not isinstance(wp, str):
+                rows_pool.append(l3(wp, tokens)["pts"])
+    n_held = len(held) + sum(v for k, v in why.items() if k.startswith("held, no tape") or "span cut" in k)
+    print(f"   {len(coins)} F1 coins, {len(buys)} bought by the rule (V4): the hybrid sold {zero} at g+32 (change 0), "
+          f"held {n_held} to the 300 s sale; left out: {dict(why) or 'none'}")
+    n_id = sum(ident.values())
+    print(f"   agent identification on the held coins (flow_study.pool_of, see identify): "
+          f"{(n_id - sum(v for k, v in ident.items() if k.startswith('none'))) / max(1, n_id):.0%} of {n_id}: "
+          f"{dict(ident)}")
+    print(f"   clock {slope:.4f} s a slot (pooled), each tape's own intercept; trades' SOL vs the fitted pool: median "
+          f"|error| {st.median(r['fit_err'] for r in rows) if rows else float('nan'):.4%}")
+    describe(rows, "F1", n_zero=zero)
+    if rows:
+        m = boot90([r["pts"] for r in rows] + [0.0] * zero)
+        print(f"      sensitivity, pool_of's own pick only ({len(rows_pool)} held coins): "
+              f"{fmt(boot90(rows_pool + [0.0] * zero))} points a graduate")
+        print(f"\n   L3 VERDICT (as pre-registered; F1 only: S24 has no pool tapes, so F1's interval is the pooled "
+              f"one): change a graduate {fmt(m)} points -> {verdict(m)}")
 
 
 def main() -> None:
