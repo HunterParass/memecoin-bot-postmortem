@@ -67,8 +67,15 @@ POOL_SETUP = {_anchor(n) for n in ("init_user_volume_accumulator", "sync_user_vo
 # Jupiter v6's exact-in swaps (jup-ag/jupiter-cpi idl.json). Both end in in_amount u64, quoted_out_amount u64,
 # slippage_bps u16, platform_fee_bps u8: what the program enforces on-chain, whatever the JSON says.
 JUP_ROUTE, JUP_SHARED = _anchor("route"), _anchor("shared_accounts_route")
+# Their v2 (the program's on-chain IDL; what /build returns since ~Oct 2026, found by the fork rehearsal, Ideas #311):
+# the amounts come first (after shared's u8 id): in_amount u64, quoted_out_amount u64, slippage_bps u16,
+# platform_fee_bps u16, positive_slippage_bps u16 (a share of any output above the quote), then the route plan
+JUP_ROUTE_V2, JUP_SHARED_V2 = _anchor("route_v2"), _anchor("shared_accounts_route_v2")
+JUP_V2_AT = {JUP_ROUTE_V2: 8, JUP_SHARED_V2: 9}
 # (authority, our source, our destination) account positions in each
-JUP_ACCOUNTS = {JUP_ROUTE: (1, 2, 3), JUP_SHARED: (2, 3, 6)}
+JUP_ACCOUNTS = {JUP_ROUTE: (1, 2, 3), JUP_SHARED: (2, 3, 6), JUP_ROUTE_V2: (0, 1, 2), JUP_SHARED_V2: (1, 2, 5)}
+# the optional destination_token_account of the non-shared routes (the program id stands for None)
+JUP_DEST = {JUP_ROUTE: 4, JUP_ROUTE_V2: 7}
 
 
 class BuildError(ValueError):
@@ -280,7 +287,8 @@ def _check_swap(prog: str, accs: list[str], static: list[bool], data: bytes, own
     """The route's one trade: what it may take and must give, as the program will enforce it."""
     if prog == JUPITER_V6:
         where = JUP_ACCOUNTS.get(data[:8])
-        if where is None or len(data) < 27:
+        at = JUP_V2_AT.get(data[:8])
+        if where is None or len(data) < (at + 26 if at else 27):
             raise UnsafeRoute(f"Jupiter instruction {data[:8].hex()} isn't an exact-in route we can check")
         if len(mints) >= 2 and max(where) < len(accs):
             auth, src, dst = where
@@ -289,12 +297,20 @@ def _check_swap(prog: str, accs: list[str], static: list[bool], data: bytes, own
             for i, mint, what in ((src, mints[0], "takes from"), (dst, mints[1], "pays to")):
                 if accs[i] not in token_accounts(owner, mint) or not static[i]:
                     raise UnsafeRoute(f"the Jupiter route {what} {accs[i]}, not our {mint[:8]} account")
-            if data[:8] == JUP_ROUTE and accs[4] not in (JUPITER_V6, accs[dst]):
-                raise UnsafeRoute(f"the Jupiter route pays to {accs[4]}")
+            d = JUP_DEST.get(data[:8])
+            if d is not None and (len(accs) <= d or accs[d] not in (JUPITER_V6, accs[dst])):
+                raise UnsafeRoute(f"the Jupiter route pays to {accs[d] if len(accs) > d else 'nothing'}")
         elif len(mints) >= 2:
             raise UnsafeRoute("the Jupiter route lacks its accounts")
-        amount_in, quoted = int.from_bytes(data[-19:-11], "little"), int.from_bytes(data[-11:-3], "little")
-        slip, fee = int.from_bytes(data[-3:-1], "little"), data[-1]
+        if at:
+            def u(i: int, n: int) -> int:
+                return int.from_bytes(data[at + i:at + i + n], "little")
+            amount_in, quoted, slip, fee, surplus = u(0, 8), u(8, 8), u(16, 2), u(18, 2), u(20, 2)
+            if surplus:
+                raise UnsafeRoute(f"the Jupiter route keeps {surplus} bps of any output above the quote")
+        else:
+            amount_in, quoted = int.from_bytes(data[-19:-11], "little"), int.from_bytes(data[-11:-3], "little")
+            slip, fee = int.from_bytes(data[-3:-1], "little"), data[-1]
         floor_out = quoted * max(0, 10_000 - slip) // 10_000
         if fee:
             raise UnsafeRoute(f"the Jupiter route takes a {fee} bps platform fee")

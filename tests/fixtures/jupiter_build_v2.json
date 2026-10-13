@@ -1,0 +1,1096 @@
+{
+ "buy": {
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "outputMint": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+  "inAmount": "50000000",
+  "outAmount": "1624645539795",
+  "otherAmountThreshold": "1462180985816",
+  "swapMode": "ExactIn",
+  "slippageBps": 1000,
+  "priceImpactPct": "0.0153436670165249441578819644",
+  "routePlan": [
+   {
+    "percent": 100,
+    "bps": 10000,
+    "swapInfo": {
+     "ammKey": "DWjBk9LdXvGQrf5TmXJjev8eycWawLam8CAkj6yf4pcG",
+     "label": "Pump.fun Amm",
+     "inputMint": "So11111111111111111111111111111111111111112",
+     "outputMint": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+     "inAmount": "50000000",
+     "outAmount": "1624645539795"
+    }
+   }
+  ],
+  "computeBudgetInstructions": [
+   {
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "accounts": [],
+    "data": "A04PAAAAAAAA"
+   }
+  ],
+  "setupInstructions": [
+   {
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "accounts": [
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": true,
+      "isWritable": true
+     },
+     {
+      "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+      "isSigner": false,
+      "isWritable": true
+     },
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "So11111111111111111111111111111111111111112",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "11111111111111111111111111111111",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "isSigner": false,
+      "isWritable": false
+     }
+    ],
+    "data": "AQ=="
+   },
+   {
+    "programId": "11111111111111111111111111111111",
+    "accounts": [
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": true,
+      "isWritable": true
+     },
+     {
+      "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+      "isSigner": false,
+      "isWritable": true
+     }
+    ],
+    "data": "AgAAAIDw+gIAAAAA"
+   },
+   {
+    "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "accounts": [
+     {
+      "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+      "isSigner": false,
+      "isWritable": true
+     }
+    ],
+    "data": "EQ=="
+   },
+   {
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "accounts": [
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": true,
+      "isWritable": true
+     },
+     {
+      "pubkey": "GMqPiMTtUL5uQgcBzcKcy8pRbwHPaf85yQmHTA4mhnu2",
+      "isSigner": false,
+      "isWritable": true
+     },
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "11111111111111111111111111111111",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "isSigner": false,
+      "isWritable": false
+     }
+    ],
+    "data": "AQ=="
+   }
+  ],
+  "swapInstruction": {
+   "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+   "accounts": [
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": true,
+     "isWritable": false
+    },
+    {
+     "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "GMqPiMTtUL5uQgcBzcKcy8pRbwHPaf85yQmHTA4mhnu2",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "So11111111111111111111111111111111111111112",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "D8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "DWjBk9LdXvGQrf5TmXJjev8eycWawLam8CAkj6yf4pcG",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "So11111111111111111111111111111111111111112",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "GMqPiMTtUL5uQgcBzcKcy8pRbwHPaf85yQmHTA4mhnu2",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "EwbSULYWMtqbdHtht9RNwqiPo5fW1kmqay1vmhr56bPR",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "82NeBYHUChcNAzwuU3qXeMKwyDqiWwbecpFMWs6G2jSM",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "11111111111111111111111111111111",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "Atsc8MeurfvPyW41YSLuy8C5UVAMriqQEvRQi5dQbvdG",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "AktftA98kSWAxn6kVSoqBXBELUArjKu2H9WmKB48ULFY",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": true,
+     "isWritable": true
+    },
+    {
+     "pubkey": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+     "isSigner": false,
+     "isWritable": false
+    }
+   ],
+   "data": "u2T6zDHErxSA8PoCAAAAANOXa0R6AQAA6AMAAAAAAQAAAMEAECcAAQ=="
+  },
+  "cleanupInstruction": {
+   "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "accounts": [
+    {
+     "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": true,
+     "isWritable": false
+    }
+   ],
+   "data": "CQ=="
+  },
+  "otherInstructions": [],
+  "tipInstruction": null,
+  "addressesByLookupTableAddress": {
+   "4M8nn7CHSq2pH6QkYUSwisN3Ur1Y8fWbrAWwiHprqd6H": [
+    "AktftA98kSWAxn6kVSoqBXBELUArjKu2H9WmKB48ULFY",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "82NeBYHUChcNAzwuU3qXeMKwyDqiWwbecpFMWs6G2jSM",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+    "So11111111111111111111111111111111111111112",
+    "DWjBk9LdXvGQrf5TmXJjev8eycWawLam8CAkj6yf4pcG",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "EwbSULYWMtqbdHtht9RNwqiPo5fW1kmqay1vmhr56bPR",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "q1eWdVTAKz8oxrsTFAPvJjh7pqzR1tq85KFJ5ZVpump",
+    "5NbxAu2RAYgfkDWbGSb9NJKVjEGzuNcVss8xhEe1ENEd",
+    "4yTVtPkSjuhWygHMoVpK6yBDgK2ZUE1xSepU8LZoBqVj",
+    "FwmuKXbM3Cs5GSCZ9tXtrQEwuuAMpeSDiG6XHkNdiqpJ",
+    "So11111111111111111111111111111111111111112",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "ErXcTCQoJnXA7mjgX8m4XPeWh8fDttNDU7ck3j2BwPGq",
+    "8vkTg3aqubQ2YGEvniXFyVGckRpRd8hmaHVf2TM2tDTG",
+    "D4P9KnkK8yESwLbS1f2TwE6u6eMPg7WAJJGKk9saG7sd",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "792HFD9SuySCvt6HUUvZ9H1caeTXeMq5YisHLSTXXn71",
+    "9YheFXHS9aBYpwxbijbANJshRykwSQLvvrjHu7WRTQ2x",
+    "G1mnXg94o9QJpdApDZxN5ERnWGRUqPbpLowZo29tDehq",
+    "So11111111111111111111111111111111111111112",
+    "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
+    "D1ZN9Wj1fRSUQfCjhvnu1hqDMT7hzjzBBpi12nVniYD6",
+    "GoYR5QQqpov5cY9nuv7NVm2HSwJtrzohAHF5kK2pxTjG",
+    "6st9DhY8CugEdmHPmGnjqEKkX8XLeWHyFXM6Td8eAn5V",
+    "4ANaUP4vtHwC4Hy9kiBShypuHYF7ckLcoqTQZ33zyQF6",
+    "8sWe4GzK1YqG3vyzKHf8ZyB1WB5asofw2o6TqgFePtPo",
+    "235uPveZGYFwSP6fLH8v3VgQCiNrZsnGH1Dyr92VwLBw",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GYH1Gae1wJytMSvMvw8JVcv7nuAbxi8i9erNVbERnzXd",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "8U4QNstVBCUD7jUBiDNDDExHSU7KmZLc5PCfevLQMnM3",
+    "F7Nutb73iU3BDNTbw2EXeKMG4cHQPksFWWsuZSHpump",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "e1sRSvEA3v1Vmu9bRQzHmeY9pqtVadAQTER4gw7HqTU",
+    "qkYdTGRPHbWTWuBMz45bCiU6a23axRqf6sBHm9295WY",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "6AZSdpLoUeCb1aynm7NSfh1WCgtumv197FM3WURJwrJ1",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "So11111111111111111111111111111111111111112",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GAFuhgcd328SkkBYHpfadzmef9hTGAFRCi9QoCnsZQug",
+    "So11111111111111111111111111111111111111112",
+    "eYPUJqVPzCU3Rr6VVrSvbG9mvM2dawmwQK3HZrDpump",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "G15cUXuTbwd7k36kuBW4RiZt6FHimaQ9qFWAQRzT1n4S",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "qMcs8BmJppuNpxXY5cq5A3x43NuaViVJ38fGRJnpump",
+    "So11111111111111111111111111111111111111112",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "AMU1SkTdQBGJDk47tv9VnrbsELZiSv1bwD3a4DDSd7AJ",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "H2x7seDRnDKYQfGTeL93JGdqZDvoHZc3jBujDqmbaXgr",
+    "So11111111111111111111111111111111111111112",
+    "2frds1rrt8M3tTQAtgUJ3S62xAmT4eHvhVQwZ9idyEkb",
+    "5GJtDdvg4Uh8WG4Rtk8B8fJLKophouCrjhbiqqJ2pump",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "GAFuhgcd328SkkBYHpfadzmef9hTGAFRCi9QoCnsZQug",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "131ociPm9saKpMsjfJYu4tftpq4pWwqRZ81aHtq5WLr",
+    "7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ",
+    "So11111111111111111111111111111111111111112",
+    "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL",
+    "Er45QirYqvJZD5EY87E9gY7Vo1ykvDhjBUuPr8V9oaSR",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "8qLqVCmZx8jyuigrMftDQekoU3JCQhbA6ryxUT1Vmftx",
+    "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "8N3GDaZ2iwN65oxVatKTLPNooAVUJTbfiVJ1ahyqwjSk",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "3Ro3SreMTCnu8X2XBFrDVHtk6VjaA48fyG79H2fgVWkG",
+    "BbaTgCuZN2ZUsuKsR1HC9qj7vk7nUDhGTGS56JTsrZVn",
+    "2rNiHmvKs68cNauAx7q3v9gBTxjdsNfR5jxxSjV5YTpj",
+    "C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "CA7v8gHfbquYXyDnDx6QxWW8hmL1H7X6Y2RYDrGLnuck",
+    "F3v7uoHfRB21LogncmNFd73RNVb3LvLinbW8rQKndDZC",
+    "4Q9gN7L7bMboZz7KEC5Q7sdi4RraBbhdJ3p2B5xSLrVj",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "3rmHSu74h1ZcmAisVcWerTCiRDQbUrBKmcwptYGjHfet",
+    "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+    "Dp4Bs3SeeAik1Hr8FMi2VuSJUPD1YHn2hMyTjXEyNKYw",
+    "ezq3bNyXdAEh2X4RA4D5kkeL2NT6kSGabJyQy9qhvvd",
+    "So11111111111111111111111111111111111111112",
+    "8Q88H2GNWuZputSAobsdnc9zCCHvBKLVvTxNqjrQzaDv",
+    "3B9uewBMMfSahmuewepne2gWK2AWuLf7QWb8i2wRn9uY",
+    "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "EjXpk7c9m62yimp7a4w4ML7QEo5r9bMNmQG9DrB9j5jK",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "CYq8CYieiDwTMvRANWv97LSQiGewoquYGhEBboNun6py",
+    "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "So11111111111111111111111111111111111111112",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "8N3GDaZ2iwN65oxVatKTLPNooAVUJTbfiVJ1ahyqwjSk",
+    "BTAn9sni9EMu6QZ9CbAYfmJHQnpB3Y21MpPEQ8WWbonk",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6",
+    "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "So11111111111111111111111111111111111111112",
+    "HwFoZDpym8z3jPMuWjoVzri3QuJxz93ei5714Bk22PvB",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "5EfwqeSXpYEPUzsZ4qMKQUmtQ9mnKiGQ2YN2RHb3pump",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "CMew6HSQJo6g1TvRnfKZsSHLRmT1sZoXnCq31uQXvnK4",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "GYH1Gae1wJytMSvMvw8JVcv7nuAbxi8i9erNVbERnzXd",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "5oKdWCDPAKw3GoYVAR6Vzk2vFqHRyfALQdU67WyuGh5",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "8AecmwGp8DXu94MXtAfZjNNcvmTcU9TwuB3VSp3homzP",
+    "7GXDNxqSxzGRFmzdKJsFwrLjY5YWu6TQVk1zeor5MbVE",
+    "9L3dnhw9aoHL7WvhFrrqX3z5MZ9sK22zn8baQasvH5rK",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "So11111111111111111111111111111111111111112",
+    "8N3GDaZ2iwN65oxVatKTLPNooAVUJTbfiVJ1ahyqwjSk",
+    "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "DCHqHpwHReJ1nXsBS4Kb6rFfDjzqeC1i9B1edPtKg3Td",
+    "C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw",
+    "HCnpXaGCrrcpySSm5puZzAmVpddtdJQM6VuSte1fydyg",
+    "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD",
+    "2mEkoSQkoPa9b8af2j6uBysKtsvxFqBoZPFwzb9826uw",
+    "HtsSzXxuyv5XJ1bNDdoCMaahfD6J2QzHEHdN9md6pEL1",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "So11111111111111111111111111111111111111112",
+    "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC",
+    "GRB6q1W4toF1pXYbmAXDT3k9gmHYy3zKGD3Fdvmp8niH",
+    "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "8bZcXdJYU5AVpJ7fYfNJkuBLRjqd1BLKTbGN6h386yz6",
+    "FFy955RtG2HpjyuFNE7EEtWqrgu5uGeBdm8bXFCsdzcJ",
+    "56NassuNhpsHHSzuTF865ciG69iYBcwbEMJckf6DQYAA",
+    "3rmHSu74h1ZcmAisVcWerTCiRDQbUrBKmcwptYGjHfet",
+    "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+    "AFXxwF6qeBwtMepVJUAEHUXFN1GyKVdK9RUTPUvCEHCF",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "6MwHoA8PJBGRinEbwT4CqgqN1j8gtNzyAqfkQiNSn6TX",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+    "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+    "Gb5K3iSW4oRcjtgpujeq4tkoiTCPi5Lj33KTmzpyurL6",
+    "4ERwUz3AKfBw2J34W8sBBsWh4ohXGvcD1qa7iKo7KeHm",
+    "DRi3rd3AA8yACoNJNNk8nvq15oikL5f315kVzhto3ceT",
+    "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "TbyRWWDoyt4x83PhtgpzJCTejmCjEGiJ3piEaumWCgm",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "4oPAZSnEuLevUoeZwMeEiCjKBTCyA5Nx6DdquLazVH2f",
+    "CExf3HJ6zpjg6vtwTFsxuiFzL2A9TsMc41HWmpkcRNZ",
+    "2L1DF6SgyVvanFNZdqw7QjfkHW7JcpCjHYtQrWXmpump",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "45JAaRVkGJaNiJLPHjSGyET1ft75gF6hXjZzrDCKtd26",
+    "8fShSgrPYmin4pvt8CkELEKTqGoW21M7DLmXR3bDt1t4",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "9n3tN5niE7JC8YcnTRmCMKd1ueKCT93Tb9U6KZJTZWkm",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw",
+    "HmEsKWDkb2paqbUJPjwfcgPPjx9LWocB9Va3nndig6Vh",
+    "AfKAiWweZ6A5tAcxzB2z75d9d87Wc9yrH6t3DKdkAjNn",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "9b5uQeEv4d1ZtjX1jATGk6YEajQrNyK1kvXjVsSNyNgD",
+    "4N6QZBs8unToQi5EuuG1dhFEGB5Nv3i4A4RZp4LHzDn6",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "So11111111111111111111111111111111111111112",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "NL6NMbnbPBpyWL4cU1EuUDFrqizHoKvJ5seYHimg8W2",
+    "B4UaL2ey4vABphNjDfSQsEvz943VidLVykqi6w8g7kVL",
+    "8nvxMvXVSYKjEfe7hRkm9wFWik3yHxs4hUE1uDmypJBs",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "CRRS5ieQmBrZjWhcj99JuGrT5tyuWDaGAXLXLFjbAtjQ"
+   ]
+  },
+  "blockhashWithMetadata": {
+   "blockhash": [
+    242,
+    245,
+    128,
+    81,
+    86,
+    150,
+    76,
+    219,
+    162,
+    120,
+    44,
+    213,
+    238,
+    13,
+    85,
+    172,
+    31,
+    69,
+    43,
+    221,
+    3,
+    142,
+    22,
+    220,
+    103,
+    70,
+    139,
+    5,
+    240,
+    105,
+    153,
+    229
+   ],
+   "lastValidBlockHeight": 434490268,
+   "fetchedAt": {
+    "secs_since_epoch": 1791896999,
+    "nanos_since_epoch": 886194268
+   }
+  },
+  "transactionVersion": 0
+ },
+ "sell": {
+  "inputMint": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+  "outputMint": "So11111111111111111111111111111111111111112",
+  "inAmount": "1000000000",
+  "outAmount": "29950",
+  "otherAmountThreshold": "26955",
+  "swapMode": "ExactIn",
+  "slippageBps": 1000,
+  "priceImpactPct": "0.0116528003002608250814179092",
+  "routePlan": [
+   {
+    "percent": 100,
+    "bps": 10000,
+    "swapInfo": {
+     "ammKey": "DWjBk9LdXvGQrf5TmXJjev8eycWawLam8CAkj6yf4pcG",
+     "label": "Pump.fun Amm",
+     "inputMint": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+     "outputMint": "So11111111111111111111111111111111111111112",
+     "inAmount": "1000000000",
+     "outAmount": "29950"
+    }
+   }
+  ],
+  "computeBudgetInstructions": [
+   {
+    "programId": "ComputeBudget111111111111111111111111111111",
+    "accounts": [],
+    "data": "A1ITAAAAAAAA"
+   }
+  ],
+  "setupInstructions": [
+   {
+    "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "accounts": [
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": true,
+      "isWritable": true
+     },
+     {
+      "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+      "isSigner": false,
+      "isWritable": true
+     },
+     {
+      "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "So11111111111111111111111111111111111111112",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "11111111111111111111111111111111",
+      "isSigner": false,
+      "isWritable": false
+     },
+     {
+      "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "isSigner": false,
+      "isWritable": false
+     }
+    ],
+    "data": "AQ=="
+   }
+  ],
+  "swapInstruction": {
+   "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+   "accounts": [
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": true,
+     "isWritable": false
+    },
+    {
+     "pubkey": "GMqPiMTtUL5uQgcBzcKcy8pRbwHPaf85yQmHTA4mhnu2",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "So11111111111111111111111111111111111111112",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "D8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "DWjBk9LdXvGQrf5TmXJjev8eycWawLam8CAkj6yf4pcG",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "So11111111111111111111111111111111111111112",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "GMqPiMTtUL5uQgcBzcKcy8pRbwHPaf85yQmHTA4mhnu2",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "EwbSULYWMtqbdHtht9RNwqiPo5fW1kmqay1vmhr56bPR",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "82NeBYHUChcNAzwuU3qXeMKwyDqiWwbecpFMWs6G2jSM",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "11111111111111111111111111111111",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "Atsc8MeurfvPyW41YSLuy8C5UVAMriqQEvRQi5dQbvdG",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "AktftA98kSWAxn6kVSoqBXBELUArjKu2H9WmKB48ULFY",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+     "isSigner": false,
+     "isWritable": false
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": true,
+     "isWritable": true
+    },
+    {
+     "pubkey": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+     "isSigner": false,
+     "isWritable": false
+    }
+   ],
+   "data": "u2T6zDHErxQAypo7AAAAAP50AAAAAAAA6AMAAAAAAQAAAMIAECcAAQ=="
+  },
+  "cleanupInstruction": {
+   "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "accounts": [
+    {
+     "pubkey": "AF3YQGSuA343GdbDfVk8aSkGzRjokC5yF1ov3sFgWQ1U",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": false,
+     "isWritable": true
+    },
+    {
+     "pubkey": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+     "isSigner": true,
+     "isWritable": false
+    }
+   ],
+   "data": "CQ=="
+  },
+  "otherInstructions": [],
+  "tipInstruction": null,
+  "addressesByLookupTableAddress": {
+   "4M8nn7CHSq2pH6QkYUSwisN3Ur1Y8fWbrAWwiHprqd6H": [
+    "AktftA98kSWAxn6kVSoqBXBELUArjKu2H9WmKB48ULFY",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "82NeBYHUChcNAzwuU3qXeMKwyDqiWwbecpFMWs6G2jSM",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+    "So11111111111111111111111111111111111111112",
+    "DWjBk9LdXvGQrf5TmXJjev8eycWawLam8CAkj6yf4pcG",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "EwbSULYWMtqbdHtht9RNwqiPo5fW1kmqay1vmhr56bPR",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "q1eWdVTAKz8oxrsTFAPvJjh7pqzR1tq85KFJ5ZVpump",
+    "5NbxAu2RAYgfkDWbGSb9NJKVjEGzuNcVss8xhEe1ENEd",
+    "4yTVtPkSjuhWygHMoVpK6yBDgK2ZUE1xSepU8LZoBqVj",
+    "FwmuKXbM3Cs5GSCZ9tXtrQEwuuAMpeSDiG6XHkNdiqpJ",
+    "So11111111111111111111111111111111111111112",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "ErXcTCQoJnXA7mjgX8m4XPeWh8fDttNDU7ck3j2BwPGq",
+    "8vkTg3aqubQ2YGEvniXFyVGckRpRd8hmaHVf2TM2tDTG",
+    "D4P9KnkK8yESwLbS1f2TwE6u6eMPg7WAJJGKk9saG7sd",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "792HFD9SuySCvt6HUUvZ9H1caeTXeMq5YisHLSTXXn71",
+    "9YheFXHS9aBYpwxbijbANJshRykwSQLvvrjHu7WRTQ2x",
+    "G1mnXg94o9QJpdApDZxN5ERnWGRUqPbpLowZo29tDehq",
+    "So11111111111111111111111111111111111111112",
+    "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
+    "D1ZN9Wj1fRSUQfCjhvnu1hqDMT7hzjzBBpi12nVniYD6",
+    "GoYR5QQqpov5cY9nuv7NVm2HSwJtrzohAHF5kK2pxTjG",
+    "6st9DhY8CugEdmHPmGnjqEKkX8XLeWHyFXM6Td8eAn5V",
+    "4ANaUP4vtHwC4Hy9kiBShypuHYF7ckLcoqTQZ33zyQF6",
+    "8sWe4GzK1YqG3vyzKHf8ZyB1WB5asofw2o6TqgFePtPo",
+    "235uPveZGYFwSP6fLH8v3VgQCiNrZsnGH1Dyr92VwLBw",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GYH1Gae1wJytMSvMvw8JVcv7nuAbxi8i9erNVbERnzXd",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "8U4QNstVBCUD7jUBiDNDDExHSU7KmZLc5PCfevLQMnM3",
+    "F7Nutb73iU3BDNTbw2EXeKMG4cHQPksFWWsuZSHpump",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "e1sRSvEA3v1Vmu9bRQzHmeY9pqtVadAQTER4gw7HqTU",
+    "qkYdTGRPHbWTWuBMz45bCiU6a23axRqf6sBHm9295WY",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "6AZSdpLoUeCb1aynm7NSfh1WCgtumv197FM3WURJwrJ1",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "So11111111111111111111111111111111111111112",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GAFuhgcd328SkkBYHpfadzmef9hTGAFRCi9QoCnsZQug",
+    "So11111111111111111111111111111111111111112",
+    "eYPUJqVPzCU3Rr6VVrSvbG9mvM2dawmwQK3HZrDpump",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "G15cUXuTbwd7k36kuBW4RiZt6FHimaQ9qFWAQRzT1n4S",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "qMcs8BmJppuNpxXY5cq5A3x43NuaViVJ38fGRJnpump",
+    "So11111111111111111111111111111111111111112",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "AMU1SkTdQBGJDk47tv9VnrbsELZiSv1bwD3a4DDSd7AJ",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "H2x7seDRnDKYQfGTeL93JGdqZDvoHZc3jBujDqmbaXgr",
+    "So11111111111111111111111111111111111111112",
+    "2frds1rrt8M3tTQAtgUJ3S62xAmT4eHvhVQwZ9idyEkb",
+    "5GJtDdvg4Uh8WG4Rtk8B8fJLKophouCrjhbiqqJ2pump",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "GAFuhgcd328SkkBYHpfadzmef9hTGAFRCi9QoCnsZQug",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "131ociPm9saKpMsjfJYu4tftpq4pWwqRZ81aHtq5WLr",
+    "7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ",
+    "So11111111111111111111111111111111111111112",
+    "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL",
+    "Er45QirYqvJZD5EY87E9gY7Vo1ykvDhjBUuPr8V9oaSR",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "8qLqVCmZx8jyuigrMftDQekoU3JCQhbA6ryxUT1Vmftx",
+    "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "8N3GDaZ2iwN65oxVatKTLPNooAVUJTbfiVJ1ahyqwjSk",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "3Ro3SreMTCnu8X2XBFrDVHtk6VjaA48fyG79H2fgVWkG",
+    "BbaTgCuZN2ZUsuKsR1HC9qj7vk7nUDhGTGS56JTsrZVn",
+    "2rNiHmvKs68cNauAx7q3v9gBTxjdsNfR5jxxSjV5YTpj",
+    "C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "CA7v8gHfbquYXyDnDx6QxWW8hmL1H7X6Y2RYDrGLnuck",
+    "F3v7uoHfRB21LogncmNFd73RNVb3LvLinbW8rQKndDZC",
+    "4Q9gN7L7bMboZz7KEC5Q7sdi4RraBbhdJ3p2B5xSLrVj",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "3rmHSu74h1ZcmAisVcWerTCiRDQbUrBKmcwptYGjHfet",
+    "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+    "Dp4Bs3SeeAik1Hr8FMi2VuSJUPD1YHn2hMyTjXEyNKYw",
+    "ezq3bNyXdAEh2X4RA4D5kkeL2NT6kSGabJyQy9qhvvd",
+    "So11111111111111111111111111111111111111112",
+    "8Q88H2GNWuZputSAobsdnc9zCCHvBKLVvTxNqjrQzaDv",
+    "3B9uewBMMfSahmuewepne2gWK2AWuLf7QWb8i2wRn9uY",
+    "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "EjXpk7c9m62yimp7a4w4ML7QEo5r9bMNmQG9DrB9j5jK",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "CYq8CYieiDwTMvRANWv97LSQiGewoquYGhEBboNun6py",
+    "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "So11111111111111111111111111111111111111112",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "8N3GDaZ2iwN65oxVatKTLPNooAVUJTbfiVJ1ahyqwjSk",
+    "BTAn9sni9EMu6QZ9CbAYfmJHQnpB3Y21MpPEQ8WWbonk",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6",
+    "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "So11111111111111111111111111111111111111112",
+    "HwFoZDpym8z3jPMuWjoVzri3QuJxz93ei5714Bk22PvB",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "5EfwqeSXpYEPUzsZ4qMKQUmtQ9mnKiGQ2YN2RHb3pump",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "CMew6HSQJo6g1TvRnfKZsSHLRmT1sZoXnCq31uQXvnK4",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "GYH1Gae1wJytMSvMvw8JVcv7nuAbxi8i9erNVbERnzXd",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "5oKdWCDPAKw3GoYVAR6Vzk2vFqHRyfALQdU67WyuGh5",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "8AecmwGp8DXu94MXtAfZjNNcvmTcU9TwuB3VSp3homzP",
+    "7GXDNxqSxzGRFmzdKJsFwrLjY5YWu6TQVk1zeor5MbVE",
+    "9L3dnhw9aoHL7WvhFrrqX3z5MZ9sK22zn8baQasvH5rK",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "So11111111111111111111111111111111111111112",
+    "8N3GDaZ2iwN65oxVatKTLPNooAVUJTbfiVJ1ahyqwjSk",
+    "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "DCHqHpwHReJ1nXsBS4Kb6rFfDjzqeC1i9B1edPtKg3Td",
+    "C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw",
+    "HCnpXaGCrrcpySSm5puZzAmVpddtdJQM6VuSte1fydyg",
+    "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD",
+    "2mEkoSQkoPa9b8af2j6uBysKtsvxFqBoZPFwzb9826uw",
+    "HtsSzXxuyv5XJ1bNDdoCMaahfD6J2QzHEHdN9md6pEL1",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "So11111111111111111111111111111111111111112",
+    "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC",
+    "GRB6q1W4toF1pXYbmAXDT3k9gmHYy3zKGD3Fdvmp8niH",
+    "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "8bZcXdJYU5AVpJ7fYfNJkuBLRjqd1BLKTbGN6h386yz6",
+    "FFy955RtG2HpjyuFNE7EEtWqrgu5uGeBdm8bXFCsdzcJ",
+    "56NassuNhpsHHSzuTF865ciG69iYBcwbEMJckf6DQYAA",
+    "3rmHSu74h1ZcmAisVcWerTCiRDQbUrBKmcwptYGjHfet",
+    "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+    "AFXxwF6qeBwtMepVJUAEHUXFN1GyKVdK9RUTPUvCEHCF",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "6MwHoA8PJBGRinEbwT4CqgqN1j8gtNzyAqfkQiNSn6TX",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+    "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+    "Gb5K3iSW4oRcjtgpujeq4tkoiTCPi5Lj33KTmzpyurL6",
+    "4ERwUz3AKfBw2J34W8sBBsWh4ohXGvcD1qa7iKo7KeHm",
+    "DRi3rd3AA8yACoNJNNk8nvq15oikL5f315kVzhto3ceT",
+    "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "TbyRWWDoyt4x83PhtgpzJCTejmCjEGiJ3piEaumWCgm",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "4oPAZSnEuLevUoeZwMeEiCjKBTCyA5Nx6DdquLazVH2f",
+    "CExf3HJ6zpjg6vtwTFsxuiFzL2A9TsMc41HWmpkcRNZ",
+    "2L1DF6SgyVvanFNZdqw7QjfkHW7JcpCjHYtQrWXmpump",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "45JAaRVkGJaNiJLPHjSGyET1ft75gF6hXjZzrDCKtd26",
+    "8fShSgrPYmin4pvt8CkELEKTqGoW21M7DLmXR3bDt1t4",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "9n3tN5niE7JC8YcnTRmCMKd1ueKCT93Tb9U6KZJTZWkm",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw",
+    "HmEsKWDkb2paqbUJPjwfcgPPjx9LWocB9Va3nndig6Vh",
+    "AfKAiWweZ6A5tAcxzB2z75d9d87Wc9yrH6t3DKdkAjNn",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "9b5uQeEv4d1ZtjX1jATGk6YEajQrNyK1kvXjVsSNyNgD",
+    "4N6QZBs8unToQi5EuuG1dhFEGB5Nv3i4A4RZp4LHzDn6",
+    "BqaZiuYoDGSQKMVbn6ALSQzuNNNChKEeUR7HDpwqQNvu",
+    "So11111111111111111111111111111111111111112",
+    "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "NL6NMbnbPBpyWL4cU1EuUDFrqizHoKvJ5seYHimg8W2",
+    "B4UaL2ey4vABphNjDfSQsEvz943VidLVykqi6w8g7kVL",
+    "8nvxMvXVSYKjEfe7hRkm9wFWik3yHxs4hUE1uDmypJBs",
+    "GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR",
+    "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "CRRS5ieQmBrZjWhcj99JuGrT5tyuWDaGAXLXLFjbAtjQ"
+   ]
+  },
+  "blockhashWithMetadata": {
+   "blockhash": [
+    232,
+    20,
+    90,
+    181,
+    36,
+    76,
+    190,
+    135,
+    120,
+    181,
+    20,
+    51,
+    129,
+    108,
+    28,
+    184,
+    105,
+    179,
+    220,
+    95,
+    74,
+    172,
+    167,
+    104,
+    4,
+    120,
+    85,
+    172,
+    143,
+    228,
+    27,
+    13
+   ],
+   "lastValidBlockHeight": 434490280,
+   "fetchedAt": {
+    "secs_since_epoch": 1791897002,
+    "nanos_since_epoch": 492045556
+   }
+  },
+  "transactionVersion": 0
+ },
+ "taker": "CsDh3s83ckNRp9sWPsYhqKksL1KCWm5sU8nFmf1B7mNj",
+ "coin": "B4tZzRwK3bx57mYfm8yatrKnXvRpguZ5WwNTBN9Zpump",
+ "note": "Jupiter /swap/v2/build responses captured Oct 13 2026 (route_v2 era), research/live_rehearsal.py"
+}

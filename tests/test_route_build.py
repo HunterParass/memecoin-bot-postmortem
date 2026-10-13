@@ -1,6 +1,8 @@
 """The fee-free swap route (Jupiter /build, assembled and signed here): no network, real signing."""
 
 import base64
+import json
+from pathlib import Path
 
 import pytest
 from solders.keypair import Keypair
@@ -405,3 +407,78 @@ async def test_a_build_sale_reads_the_token_balance_once():
     # a route that fails still reports cleanly with the reads running alongside it
     fill = await executor(RentRpc(), BuildJupiter(error=ApiError("HTTP 400", status=400, body="no route")), kp).buy(buy())
     assert not fill.success and "jupiter build" in fill.error
+
+
+# ---- Jupiter's v2 routes (Ideas #311: since ~Oct 2026 /build returns route_v2, which the guard didn't know, so every
+# live trade on the default route would have been refused as an "unsafe route"; found by research/live_rehearsal.py)
+
+V2_FIXTURE = Path(__file__).parent / "fixtures" / "jupiter_build_v2.json"
+TOKEN22 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+
+
+def test_real_v2_build_responses_for_a_pump_coin_pass_the_guard():
+    d = json.loads(V2_FIXTURE.read_text())
+    me, coin = d["taker"], d["coin"]
+    for side, mints, amount in (("buy", (SOL_MINT, coin), 50_000_000), ("sell", (coin, SOL_MINT), 1_000_000_000)):
+        resp = d[side]
+        assert base64.b64decode(resp["swapInstruction"]["data"])[:8] == _anchor("route_v2")
+        swap = assemble(resp, me, 300_000, 0.0001, mints=mints, max_in=amount)
+        assert swap.min_out == int(resp["otherAmountThreshold"]) and swap.route == ["Pump.fun Amm"]
+        with pytest.raises(UnsafeRoute, match="may take"):   # the amounts are read from the v2 layout
+            assemble(resp, me, 300_000, 0.0001, mints=mints, max_in=amount - 1)
+
+
+def jupiter_route_v2(taker, in_mint, out_mint, in_amount=50_000_000, out=1_000_000, slip=1000, fee=0, surplus=0,
+                     dest=None, src=None, authority=None, shared=False):
+    """Jupiter v6 `route_v2` / `shared_accounts_route_v2` as in the program's on-chain IDL: in_amount u64,
+    quoted_out_amount u64, slippage_bps u16, platform_fee_bps u16, positive_slippage_bps u16 first (after shared's u8
+    id), the route plan after."""
+    me = str(taker)
+    src = src or token_accounts(me, in_mint)[0]
+    dst = token_accounts(me, out_mint)[0]
+    head = _anchor("shared_accounts_route_v2") + bytes([3]) if shared else _anchor("route_v2")
+    data = (head + in_amount.to_bytes(8, "little") + out.to_bytes(8, "little") + slip.to_bytes(2, "little")
+            + fee.to_bytes(2, "little") + surplus.to_bytes(2, "little") + (1).to_bytes(4, "little")
+            + bytes([77, 16, 39, 0, 1]))
+    auth = acc(authority or me, signer=authority is None)
+    tail = [acc(in_mint), acc(out_mint), acc(TOKEN), acc(TOKEN22), acc(EVENT_AUTHORITY), acc(JUP)]
+    if shared:
+        accounts = ([acc(stranger()), auth, acc(src, writable=True), acc(stranger(), writable=True),
+                     acc(stranger(), writable=True), acc(dst, writable=True)] + tail)
+    else:
+        accounts = ([auth, acc(src, writable=True), acc(dst, writable=True)] + tail[:4]
+                    + [acc(dest or JUP, writable=bool(dest))] + tail[4:])
+    accounts += [acc(stranger(), writable=True) for _ in range(3)]
+    return {"programId": JUP, "accounts": accounts, "data": base64.b64encode(data).decode()}
+
+
+@pytest.mark.parametrize("shared", [False, True])
+def test_a_clean_v2_route_passes(shared):
+    kp = Keypair()
+    me = str(kp.pubkey())
+    resp = build_response(kp.pubkey())
+    resp["swapInstruction"] = jupiter_route_v2(me, SOL_MINT, MINT, shared=shared)
+    swap = assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
+    assert swap.min_out == 900_000
+
+
+@pytest.mark.parametrize("case, kw, why", [
+    ("platform fee", {"fee": 50}, "platform fee"),
+    ("a cut of the output above the quote", {"surplus": 5000}, "above the quote"),
+    ("pays another account", {"dest": "stranger"}, "pays to"),
+    ("spends from another authority", {"authority": "stranger"}, "another authority"),
+    ("takes from someone else's account", {"src": "stranger"}, "takes from"),
+    ("takes more than the order", {"in_amount": 60_000_000}, "may take"),
+    ("near-zero floor on-chain", {"slip": 9900}, "under the route's minimum"),
+])
+@pytest.mark.parametrize("shared", [False, True])
+def test_a_v2_route_that_could_cost_us_is_refused(case, kw, why, shared):
+    if shared and case == "pays another account":
+        pytest.skip("the shared route has no separate destination account")
+    kp = Keypair()
+    me = str(kp.pubkey())
+    kw = {k: (stranger() if v == "stranger" else v) for k, v in kw.items()}
+    resp = build_response(kp.pubkey())
+    resp["swapInstruction"] = jupiter_route_v2(me, SOL_MINT, MINT, shared=shared, **kw)
+    with pytest.raises(UnsafeRoute, match=why):
+        assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
