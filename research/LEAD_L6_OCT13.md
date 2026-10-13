@@ -40,3 +40,21 @@ at 30 s turns that around.
 
 Reported, not decided: the coins the curve rule didn't buy alone (the trades L6 would add); the sale timed to the
 agent's buy (L3: +1.26% of the sale on average) added to the exit; 1.2x and 1.3x bars instead of 1.1x; by day.
+
+## RESULTS (added Oct 13, after the run; nothing above was changed)
+
+`python research/strong_graduate_study.py`. After 3.0% costs, a trade:
+
+| Set | Graduates | At 1.1x+ at g+30 | L6 trades | Mean [90%] | Median | Above 0 |
+|---|---|---|---|---|---|---|
+| B, F1 (Oct 12) | 244 | 49% | 119 (125 a day) | -2.1% [-9.9, +5.9] | -8.6% | 39% |
+| C, postgrad (Oct 9-10) | 90 | 31% | 28 | -16.6% [-31.6, -0.7] | -8.9% | 36% |
+| A, Oct 4-7 | 617 | 35% | 215 (114 a day) | -2.1% [-9.3, +5.3] | -12.0% | 40% |
+
+**Verdict: NO** (at or below 0 on B; below 0 on every set). Not built.
+
+From g+32 to g+300 the strong coins are about flat on average before costs (~+1% on B and A, carried by a few big
+coins; -14% on C) and the typical one falls 6-9%. The hybrid makes money on the coins it holds because they were
+bought on the curve at 0.85-0.97x the graduation price, not because strength at 30 s carries on. Reported, not
+decided: the coins the curve rule didn't buy -3.7% (B) / -4.8% (A); the agent-timed sale -0.8% on both; higher bars
+no better (1.2x -5.3% / -2.8%, 1.3x -10.1% / -0.8% on B / A); by day on A +7.0% (Oct 4), -3.5%, -12.4%.

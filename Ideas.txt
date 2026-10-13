@@ -3284,8 +3284,20 @@ and graduation price curves (`memebot migration-curve`).
     set): a lead at most.
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE HYBRID'S IMMEDIATE SALE
 
+313. Buy the graduates already strong at 30 s (no never-graduate risk)?   [TESTED OCT 13: NO]
+    The hybrid holds coins at 1.1x+ at g+30 because they tend to keep rising; buying such coins at g+30 would be a
+    second entry with no never-graduate risk, open to every buyback graduate. research/LEAD_L6_OCT13.md,
+    pre-registered: buy at g+32 when the 1-s close at g+30 is 1.1x+, sell at g+300, 3% costs. A trade after costs:
+    Oct 12 -2.1% [-9.9, +5.9] (119 trades), Oct 9-10 -16.6% [-31.6, -0.7] (28), Oct 4-7 -2.1% [-9.3, +5.3] (215);
+    medians -9 to -12%. From g+32 to g+300 these coins are about flat on average before costs (a few big ones carry
+    the mean) and the typical one falls 6-9%: the hybrid's held coins pay because they were bought cheap on the
+    curve, not because strength at 30 s carries on. 1.2x / 1.3x bars no better.
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO; THE CURVE ENTRY IS THE EDGE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
+   Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
+   -2% a trade after costs on two sets and -17% on a third. The curve entry at 85-97% is where the edge is.
    Oct 13, late (#312): timing the hybrid's 30 s sale to the agent's buy too: no (the wait costs more than the lift
    on sliding coins). The agent timing stays on the 300 s sale only.
    Oct 13, evening (#311): real trades rehearsed on a mainnet fork found a blocker: Jupiter's new route format

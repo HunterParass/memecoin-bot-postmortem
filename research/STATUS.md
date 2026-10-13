@@ -77,6 +77,7 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 | Other launchpads, other pump.fun plays | nothing else has a BOOST-like bid | 243, 297 |
 | Sizing up on "likely pumps" | reversed out of sample | 247 |
 | Timing the 30 s hybrid sale to the agent's buy | the wait costs more than the lift on sliding days (-2.8 a graduate Oct 4-6) | 312 |
+| Buying graduates already at 1.1x+ at 30 s (no curve risk) | -2% a trade after costs (Oct 4-7, Oct 12), -17% (Oct 9-10) | 313 |
 
 ## 5. Later or optional
 
