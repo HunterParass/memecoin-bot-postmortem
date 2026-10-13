@@ -50,3 +50,24 @@ more by waiting); the wait from g+30 to the fill; the share sold on the agent's 
 
 Power (not a criterion): ~45 coins sold on B with ~5 points of noise a coin gives an interval of about +-1.3 points a
 coin sold (~+-0.6 a graduate). The lift is ~+1.9% of the sale; what the slide costs during the wait is unknown.
+
+## RESULTS (added Oct 13, after the run; nothing above was changed)
+
+`python research/agent_hybrid_validation.py analyse`. Method check first (#263's 39 hybrid-sold tapes cut to B's
+spans vs the full rebuild): median difference 0.000 points, 90% within 0.53, the same sale on 34 of 39 (the rest a
+~0.5 s clock edge at g+30).
+
+| Set | Coins the hybrid sells | Filled after g+30 (median) | A coin it sells | A graduate |
+|---|---|---|---|---|
+| B, F1 (Oct 12) | 41 (30 on the agent's buy, 11 at g+42) | 10.3 s | +1.37 [-1.21, +4.02] | +0.60 [-0.54, +1.78] |
+| A, #263's tapes (Oct 4-6) | 39 (27 / 12) | 10.5 s | -3.94 [-7.61, -0.44] | **-2.79 [-5.56, -0.33]** |
+| Pooled | | | | -0.65 [-1.95, +0.51] |
+
+**Verdict: INCONCLUSIVE (keep measuring, don't switch on):** above 0 on B, below 0 on A. Not adopted.
+
+Why: the hybrid sells sliding coins, and L5 sells them ~8 s later (10 s after g+30 against the hybrid's 2 s). The
+agent's lift (~1.9%) is smaller than what a slide can take in 8 s: on Oct 4-6 (deeper slides: median 1.02x the
+graduation price at g+30) a few coins fell hard during the wait (median -0.08 points, mean -3.94); on Oct 12 (median
+1.13x at g+30) the wait paid a little. The 300 s sale (L3) is different: by then the price moves slowly and only the
+lift matters. Reported, not decided: a g+36 deadline (mostly no agent buy in time) -0.59 [-1.39, +0.28] a graduate on
+B; L5 only on coins at 0.8x+ at g+30 +0.84 [-0.09, +1.79] on B (one set, chosen after nothing; a lead at most).

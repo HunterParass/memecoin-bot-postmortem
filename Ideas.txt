@@ -3272,8 +3272,22 @@ and graduation price curves (`memebot migration-curve`).
     not tested against competition. Those need the first real fills (#272, #288).
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: RE-RUN THE WEEK YOU GO LIVE (live_rehearsal.py curve, pool)
 
+312. Time the hybrid's 30 s sale to the buyback agent's buy too?   [TESTED OCT 13: INCONCLUSIVE, NOT ADOPTED]
+    L3 (#263, #310) confirmed that the 300 s sale does better landing just after an agent buy. About half the graduates
+    never get there: the hybrid sells them at g+30. research/LEAD_L5_OCT13.md, pre-registered: sell those on the
+    agent's first buy at/after g+30 (fill 2 s later, at the latest g+42), against the hybrid's g+32 sale.
+      - Oct 12's fresh day (41 coins): +0.60 points a graduate [-0.54, +1.78]
+      - #263's Oct 4-6 tapes (39 coins): -2.79 [-5.56, -0.33]; pooled -0.65 [-1.95, +0.51]
+    The wait (fills ~10 s after g+30 instead of 2 s) costs more than the agent's ~1.9% lift on sliding days: a few
+    coins fall hard in those seconds. The 30 s sale has to be fast; the 300 s sale can wait for the lift because the
+    price moves slowly by then. Only on coins still at 0.8x+ at g+30 did it lean positive (+0.84 [-0.09, +1.79], one
+    set): a lead at most.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE HYBRID'S IMMEDIATE SALE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
+   Oct 13, late (#312): timing the hybrid's 30 s sale to the agent's buy too: no (the wait costs more than the lift
+   on sliding coins). The agent timing stays on the 300 s sale only.
    Oct 13, evening (#311): real trades rehearsed on a mainnet fork found a blocker: Jupiter's new route format
    would have made the signing guard refuse every live trade. Fixed. Four BOOST trades then ran end to end through
    the bot's own live code (buy on the curve, graduation, the hybrid or agent-timed sale, account closed). Also a

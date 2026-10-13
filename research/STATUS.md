@@ -76,6 +76,7 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 | Other strategies (migration, momentum, swing, base, flush, survivor) | no better than random entries after fees | POSTMORTEM, REAL_DATA_RESULTS |
 | Other launchpads, other pump.fun plays | nothing else has a BOOST-like bid | 243, 297 |
 | Sizing up on "likely pumps" | reversed out of sample | 247 |
+| Timing the 30 s hybrid sale to the agent's buy | the wait costs more than the lift on sliding days (-2.8 a graduate Oct 4-6) | 312 |
 
 ## 5. Later or optional
 
