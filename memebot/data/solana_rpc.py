@@ -195,9 +195,10 @@ class SolanaRpc(HttpApi):
 
     async def get_transaction(self, signature: str) -> dict | None:
         """A landed transaction with its meta (fee, every account's SOL and token balances before and after), or
-        None while the node doesn't have it yet."""
+        None while the node doesn't have it yet. Version 1 accepted: some transactions use it (Oct 2026), and asking
+        for 0 makes the node answer those with an error."""
         return await self.call("getTransaction", [signature, {"encoding": "json", "commitment": "confirmed",
-                                                              "maxSupportedTransactionVersion": 0}])
+                                                              "maxSupportedTransactionVersion": 1}])
 
     async def get_block_height(self) -> int:
         return int(await self.call("getBlockHeight", [{"commitment": "confirmed"}]))

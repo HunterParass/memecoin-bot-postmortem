@@ -187,7 +187,7 @@ class ReputationDB:
             if sigs and len(sigs) < 1000:  # we can see the wallet's first transaction
                 oldest = sigs[-1]["signature"]
                 tx = await self.rpc.call("getTransaction", [oldest, {"encoding": "jsonParsed",
-                                                                     "maxSupportedTransactionVersion": 0}])
+                                                                     "maxSupportedTransactionVersion": 1}])
                 funder = find_funder_in_tx(tx, creator)
         except Exception as exc:
             log.debug("funder trace failed for %s: %s", creator, exc)

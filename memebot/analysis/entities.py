@@ -78,7 +78,7 @@ class FunderTracer:
                 if not sigs or len(sigs) >= 1000:
                     return UNKNOWN  # can't see the first transaction of a very busy wallet
                 tx = await self.rpc.call("getTransaction", [sigs[-1]["signature"], {
-                    "encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}])
+                    "encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
                 return find_funder_in_tx(tx, wallet) or UNKNOWN
             except Exception as exc:
                 log.debug("funder trace failed for %s: %s", wallet, exc)
