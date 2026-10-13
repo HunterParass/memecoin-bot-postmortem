@@ -53,7 +53,8 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
   failed as "unsafe route". Fixed and tested Oct 13. `memebot live-check --swap` must pass the week you go live.
 - **#311:** the live path now has a full rehearsal on a mainnet fork (research/live_rehearsal.py): real Jupiter
   routes and pump.fun's real programs, a throwaway wallet, no money. Real costs there: 1.25% each way on the curve
-  and on PumpSwap, ~0.0001 SOL a transaction, a one-time ~0.004 SOL of pump.fun accounts per wallet.
+  and on PumpSwap, ~0.0001 SOL a transaction, a one-time ~0.0027 SOL of pump.fun accounts per wallet: exactly what
+  the cost model assumes.
 - **#309:** the five security steps at the end of research/SECURITY.md (yours).
 - **#294, #298:** size and bankroll: `risk.risk_per_trade_pct` (default 1.5 = 5% of equity a trade, which shrinks the
   bankroll at this edge; 0.3 at 10 SOL), from the graduation share you measure.

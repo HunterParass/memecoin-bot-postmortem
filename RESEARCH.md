@@ -70,8 +70,8 @@ sizes when conditions are cold.
 - **Fees (dynamic since Sept 2025, "Project Ascend")**: about 1.25% total per trade on the curve (0.95%
   protocol plus 0.30% creator). Canonical PumpSwap pools start at ~1.25% for new graduates and step down as
   market cap rises (~0.30% above $20M). The bot's cost model uses these numbers. Checked on-chain Oct 13 (the fee
-  program's own config, and real trades on a mainnet fork, Ideas #311): unchanged, except that a curve buy also
-  pays a fixed ~0.0001 SOL (~0.2 points of a 0.05 SOL trade); our live fills measure it.
+  program's own config, and real trades on a mainnet fork, Ideas #311): unchanged. Half of the 0.95% protocol fee
+  now funds the BOOST buyback; the buyer pays the same 1.25%.
 - New in 2026: USDC-paired coins (`buy_v2`/`sell_v2`), "holder rewards" coins where the creator fee goes to
   holders, and "Mayhem mode", where an AI agent trades the coin for its first 24h using an extra 1B minted
   tokens. Mayhem coins behave differently, so the bot flags them.

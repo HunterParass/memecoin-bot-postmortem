@@ -3260,11 +3260,12 @@ and graduation price curves (`memebot migration-curve`).
         -11.4, -17.1%: four trades say nothing about the edge)
       - costs on the real programs: 1.25% each way on the curve (pump.fun's on-chain fee config: 0.95 protocol, half
         of it funding the BOOST buyback, + 0.30 creator) and on PumpSwap (its tiers as in the cost model); 0.000105
-        SOL a transaction; ~0.0037 SOL once per wallet for pump.fun's and PumpSwap's volume accounts
-      - OPEN: in the fork, Jupiter's curve buys (pump.fun's BuyExactQuoteInV3) also left a fixed ~0.0001 SOL (coins at
-        30-40%) to ~0.00055 SOL (85-96%) in the bonding curve, outside its reserves: ~1.1% of a 0.05 SOL buy near
-        graduation. Real mainnet buys through the older instruction show no such charge. Real fills measure whatever
-        it is (the bot books the wallet's actual SOL); the first real buys settle it
+        SOL a transaction; ~0.0027 SOL once per wallet for pump.fun's and PumpSwap's volume accounts (at mainnet's
+        rent, 5,080 lamports a byte; a token account is 0.0015 SOL, refunded when closed). A buy now matches the
+        stake + 1.25% + fees + rent to the lamport: the cost model's numbers
+      - a false alarm, kept for the record: the first fork runs used LiteSVM's default rent (6,960 lamports a byte),
+        and pump.fun's program topped each curve up to that rent from our buyer (0.0001-0.00055 SOL a buy). Real
+        mainnet buys (both instructions) pay nothing extra; with mainnet's rent copied in, neither does the fork
       - also found: some transactions now use version 1, which the bot's funder tracing asked the RPC to refuse
         (fixed); pump.fun's list names SOL as the System program id (the scanner already handled it)
     Limits: no network delay, no other traders between our build and the send, no sandwiches; the priority fee is
