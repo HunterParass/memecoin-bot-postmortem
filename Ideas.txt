@@ -15,6 +15,7 @@
 >>> the paper journal's headline drops (ROUND3 22: +0.51 SOL with it, -0.21 without): that's the honest number.
 >>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours, or
 >>> pause updates while it runs.
+>>> Telegram's update is now two steps: /update shows the exact version, then /update <hash> installs it (#309).
 >>> Optional, one change at a time: the hybrid exit (#265) went on Oct 10; after a week of it, the next one to try in
 >>> paper is the sale timed to the buyback agent's buy (#263, about +0.4 to +0.8 points a trade):
 >>>   memebot set exit_overrides.boost.boost_sell_on_agent_buy=true    then  memebot restart
@@ -3188,8 +3189,33 @@ and graduation price curves (`memebot migration-curve`).
     that costs ~50-100 points a trade to buy. The lever for more jackpots stays more tickets (the PC running 24/7).
     IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KEEP SELLING AT THE BUYBACK; KEEP THE PC FROM RESTARTING
 
+309. Can the bot be drained, or its secrets leaked?   [AUDITED OCT 12-13: 4 FIXES IN, A FEW STEPS ARE YOURS]
+    The issue no round had looked at: what real money faces that paper can't. Five audits (signing, secrets, remote
+    control and updates, hostile coins and feeds, the web's real incidents), each with crafted attacks or fake
+    secrets; every fix checked and tested (research/SECURITY.md has the table):
+      - signing: the profit sweep signed Jupiter's /order transaction blind; PumpPortal's after a SOL-only check; on
+        /build a second Jupiter route could pay someone else from our USDC. Now nothing third-party built is signed
+        until one trade per route, its on-chain limits, and every token account we hold are checked, on an unsigned
+        simulation (13 crafted attacks, 12 got through before)
+      - remote: /update yes installed whatever was pushed, with the wallet key loaded; Telegram replayed /restart yes
+        (a loop for up to 24 h) and ran commands sent while the PC was off; group members counted as the owner. Now
+        '/update <hash>' installs exactly the listed commit, commands are confirmed before acting, expire after 5 min
+        and only count from your private chat
+      - coins and feeds: a fake pool or a feed's message could force an early sale at 25% slippage; graduations are
+        now checked on the curve account, exits priced from the derived pool, and a live buy reads the mint first
+        (100 sampled pump.fun mints: all plain)
+      - secrets: no leak found anywhere, history clean, repo private; tracebacks and printed settings are now masked
+        too, wallet files owner-only, .gitignore wider
+    Yours (research/SECURITY.md, end): a small real-money wallet with profits moved out; `memebot live-check --swap`
+    before going live; GitHub two-factor; Telegram two-step verification; the key file outside the ClaudeBot folder.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: DONE IN CODE; DO THE 5 STEPS BEFORE REAL MONEY
+
 ================================================================================
- MY TOP LIST (updated Oct 11, night)
+ MY TOP LIST (updated Oct 13)
+   Oct 13 (#309): a security round. Before it, a tampered Jupiter/PumpPortal response, a malicious commit installed
+   with /update yes, or a replayed Telegram command could have cost the wallet (paper signs nothing, so nothing was
+   lost). Fixed and tested; the five steps that are yours are at the end of research/SECURITY.md.
+   Oct 12 (#308): letting winners run loses on every set; the jackpots we keep happen inside the buyback.
    Oct 11, night (#307): telling the never-graduates apart at the buy, on our own shadow book and the watches: none of
    the eight leads earlier studies left for our own data passes, nor any of 26 other recorded numbers. The real test
    is the home PC's journal since Oct 2: `memebot export-shadow shadow_oct11.csv`, then send the file.

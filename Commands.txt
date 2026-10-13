@@ -120,7 +120,8 @@ C. START / STOP / RESTART
 -----------------------------------------------------------------------
 D. UPDATING TO THE NEWEST VERSION
 -----------------------------------------------------------------------
-  Easiest: double-click scripts\windows\update-memebot.bat, or send /update yes on Telegram.
+  Easiest: double-click scripts\windows\update-memebot.bat, or on Telegram send /update, then the
+  /update <hash> it shows (installs exactly that version; library or script changes need the PC).
   Both download the new code and restart the bot, and reinstall only when it needs new libraries.
 
   By hand:
@@ -239,12 +240,13 @@ H. TELEGRAM COMMANDS (from your phone, only your chat id is obeyed)
   /sell <symbol>     sell one position now
   /sellall yes       sell everything now
   /killswitch        stop all trading (reset with: memebot reset-kill-switch)
-  /update            list new versions of the bot
-  /update yes        download them and restart (needs the setting below + supervise)
+  /update            list what a new version would install (hash, authors, files)
+  /update <hash>     install exactly that version and restart (needs the setting below + supervise;
+                     add  live  when trading real money)
   /restart yes       restart the bot
   /help              this list
 
-  To allow /update yes: open config.yaml (notepad config.yaml), find the  notify:  section and set
+  To allow /update <hash>: open config.yaml (notepad config.yaml), find the  notify:  section and set
       telegram_allow_update: true
   and to turn Telegram on at all:
       telegram_enabled: true

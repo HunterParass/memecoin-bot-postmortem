@@ -277,9 +277,12 @@ restarting the PC, if autostart is installed). Open positions and all state are 
    `/positions`, `/report`, `/pause`, `/sellall yes`. This covers almost everything, and works on mobile
    data when a school network blocks crypto sites.
 3. Updates from your phone: set `notify.telegram_allow_update: true` in `config.yaml`. Then `/update`
-   lists new versions of the bot and `/update yes` downloads them (a fast-forward `git pull`, which never
-   overwrites files you edited) and restarts the bot on them. `/restart yes` restarts without updating.
-   Both need the bot to run under `memebot supervise` (autostart does that).
+   lists what a new version would install (its commit hash, each commit's author and signature, the files it
+   changes) and `/update <hash>` installs exactly that commit, nothing pushed after the listing, then restarts
+   the bot on it (add `live` when the bot trades real money: the new code gets the wallet key). An update that
+   changes the libraries or the start-up scripts has to be installed at the PC. `/restart yes` restarts without
+   updating. Both need the bot to run under `memebot supervise` (autostart does that). Commands only count from
+   your private chat with the bot, and a command sent more than 5 minutes ago (while the PC was off) is ignored.
 4. The heartbeat check (above) emails you if the PC goes off.
 5. For anything else, a remote desktop: [Chrome Remote Desktop](https://remotedesktop.google.com/access)
    is free, needs no router changes, and works from a browser or the phone app. Never open Windows'
@@ -391,7 +394,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot feature-report` | Which recorded trigger features (holders, curve trades, creator history, socials, coin age) separate good BOOST shadow trades from bad; a feature is only called consistent when it holds in both halves of the data. Needs 60+ closed shadow trades |
 | `memebot graduation-model` | A small model of which BOOST triggers graduate, from every recorded feature; trained on one half of the shadow trades and tested on the other, both ways. Only called useful if it ranks the other half well both times. Needs 100+ closed shadow trades and scikit-learn. The running bot also refits it weekly and scores every later trigger (`grad_rank`); the shadow variant "graduation model's top third" and the "live picks" line show how its picks do on triggers it never saw. It never gates real trades |
 | `memebot doctor [--net]` | One screen of health checks: settings (and stale ones), which keys are set (names only), public or private RPC, journal size, last BOOST trigger, scoring backlog, switch state, errors of the last day, and whether there's a newer version to pull |
-| `memebot restart` | Restart a bot that runs under `memebot supervise` (it stops cleanly within a minute and comes straight back), e.g. after `git pull`. Telegram: `/restart yes`, or `/update yes` to download the newest version first |
+| `memebot restart` | Restart a bot that runs under `memebot supervise` (it stops cleanly within a minute and comes straight back), e.g. after `git pull`. Telegram: `/restart yes`, or `/update` then `/update <hash>` to install the listed version first |
 | `memebot capacity` | How much money BOOST can put to work: a trade's best size and the bankroll for it at each edge; the money manager's target (`money_manager.enabled`, Ideas #292) |
 | `memebot dashboard [--lan] [--demo]` | A read-only web page that shows the bot trading: each open coin's price since the buy with where we bought, when it graduated and when it sells; closed trades; the numbers that decide; equity; the activity feed. Opens in your browser; `--lan` for a phone on the same Wi-Fi; `--demo` shows made-up data. It can't trade |
 | `memebot paper-topup [--to 0.8]` | Refill the paper bankroll when it is too small to buy (a running bot applies it within a minute); keeps the trades, the shadow book and the vault, unlike `new-journal` |

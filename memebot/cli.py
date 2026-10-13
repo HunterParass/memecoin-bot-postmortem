@@ -584,7 +584,7 @@ def cmd_telegram_setup(args: argparse.Namespace) -> int:
                 return 1
             console.print(f"[green]Connected to {who}.[/] Saved TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in {args.env} "
                           f"and turned Telegram on in {args.config}"
-                          + (" (with /update yes allowed)" if args.allow_update else "") + ".")
+                          + (" (with /update allowed)" if args.allow_update else "") + ".")
             console.print("3. Restart the bot so it picks this up:  memebot restart   (or Ctrl+C and start it again). "
                           "Then send /status to the bot.")
             return 0
@@ -2360,7 +2360,7 @@ def main(argv: list[str] | None = None) -> int:
                                                "id, writes .env and config.yaml, sends a test message")
     tg.add_argument("--token", help="the BotFather token (default: TELEGRAM_BOT_TOKEN in .env, else asks)")
     tg.add_argument("--chat-id", help="skip the wait and use this chat id")
-    tg.add_argument("--allow-update", action="store_true", help="also allow /update yes (download + restart)")
+    tg.add_argument("--allow-update", action="store_true", help="also allow /update <hash> (install a listed version + restart)")
     tg.add_argument("--env", default=".env", help="the .env file to write (default: .env)")
     tg.add_argument("--wait", type=float, default=180.0, help="seconds to wait for your message (default 180)")
     tg.set_defaults(fn=cmd_telegram_setup)
