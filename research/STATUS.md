@@ -1,0 +1,83 @@
+# Where everything stands (Oct 13)
+
+One page: what the bot does now, what is waiting on the home PC's data and what decides each one, what must happen
+before real money, and what was tested and dropped. Ideas.txt has every idea in full. Its "MY CALL" lines are as
+written at the time, so an old "BUILD NEXT" can sit on something built weeks ago; this page is the current state.
+The early research docs (RESEARCH.md, STRATEGY_RESEARCH.md, CROWD_RESEARCH.md) predate BOOST and now say so at the
+top.
+
+## 1. What the bot does now (built-in defaults)
+
+Only BOOST trades; every other strategy is off because it lost on real data (research/POSTMORTEM.md).
+
+| Step | Setting | Why (Ideas #) |
+|---|---|---|
+| Find coins | pump.fun curve coins at 60%+ of the graduation market cap; Mayhem coins skipped (no buyback) | #74, #81 |
+| Buy | a second look 15 s after a coin first reaches 85%, buy if it's at 85-97%; 8% slippage limit; 0.0001 SOL priority fee | #184, #218, #131 |
+| Small-buy skip | **off** (default since Oct 13; four October checks found it skipped the better coins); still recorded | #203 |
+| On the curve | no stop-loss; a coin not graduated in 120 min is sold | #291, #306 |
+| After graduation | **the hybrid**: at 30 s sell a coin under 1.1x its graduation price, hold the rest (default since Oct 13) | #265, #283 |
+| The sale | 294-306 s after graduation, on the buyback agent's next buy (default since Oct 13); 10% slippage limit | #263, #310, #269 |
+| Real money only | the shadow switch on the graduation share; a weekly pause after 3 loss-limit days; the kill switch | #222, #293, #199 |
+| Safety | every transaction checked before signing (incl. Jupiter's route_v2 since Oct 13), graduation read on-chain, mint checked before a live buy, hourly watch on pump.fun's programs | #309, #311, #310 |
+
+Your config.yaml can override any of these (`memebot set ...`; `memebot doctor` flags some outdated ones). Yours
+already has the hybrid on and the small-buy skip off; the agent-timed sale turns on with `git pull` + restart.
+
+## 2. Waiting on the home PC's data (read in this order)
+
+Paper data since Oct 2. Every line below is already measured by the bot; the decision rule was fixed in advance.
+
+| # | What | Where | Decides |
+|---|---|---|---|
+| 212 | **The graduation share** of the rule's buys (break-even ~85-88%) | `memebot report` scorecard; `memebot live-check` | Real money at all (research/LIVE_READINESS.md) |
+| 307 | Telling never-graduates apart at the buy, out of sample | `memebot export-shadow shadow_oct11.csv`, then `python research/nevergrad_entry_study.py --fresh ...` | An entry filter, if anything passes |
+| 263, 265 | The agent-timed sale and the hybrid on our own coins | report: paper vs shadow by exit; "selling at other times" | Keeping them on (expect ~+1 and ~+10 points) |
+| 283 | Judging the hybrid at 15 s instead of 30 s | "selling at other times" (15 s vs 30 s) | Switch only if 15 s leads for 2 weeks |
+| 285 | Skipping 00-06 UTC | shadow variant "skip 00-06 UTC" | 10+ new nights, night below day on most of them |
+| 281 | Spike exits (5x take-profit; 3x then a 40% trail) | report: "spike exits" | Switch on if it gains for a week |
+| 217, 216 | The dead-coin exit (sell a curve crash that doesn't bounce) | report: "dead coin" lines | Switch on if it gains and sells no graduates |
+| 198, 208 | Coin types: one-buy launches, one-wallet climbs, small buys | report: "by how it climbed to 85%" | Skip a type that keeps losing for 2-3 weeks |
+| 262, 274 | Steady vs choppy coins at the buy | report: steady/choppy line | Half size on choppy, only if it splits the same way |
+| 152 | The shadow variant table (buy at 90%, model's top third, ...) | report: variants, with a noise band | Adopt by hand only a variant that keeps leading |
+| 153 | The graduation model's live picks | `memebot graduation-model` | Gate trades only if its picks lead |
+| 172, 107-109, 112, 290 | Holders, creator history, livestream, socials, SOL's 1-hour move (new) | `memebot feature-report` | Nothing passes until it holds in both halves |
+| 179 | The insider alarm (sell when the biggest holders sell) | report: insider alarm line | Switch on if it beats holding |
+| 210 | Selling at other times inside the buyback | report: 240-360 s line | Move the sale only if one time keeps winning |
+| 188, 248 | What jackpot coins looked like at the buy; jackpots a month | report; feature-report | Sizing stays small unless they share something visible |
+
+## 3. Before the first real trade
+
+research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
+- **#311:** Jupiter's /build now returns `route_v2`, which the signing guard refused: every live trade would have
+  failed as "unsafe route". Fixed and tested Oct 13. `memebot live-check --swap` must pass the week you go live.
+- **#311:** the live path now has a full rehearsal on a mainnet fork (research/live_rehearsal.py): real Jupiter
+  routes and pump.fun's real programs, a throwaway wallet, no money. Real costs there: 1.25% each way on the curve
+  and on PumpSwap, ~0.0001 SOL a transaction, a one-time ~0.004 SOL of pump.fun accounts per wallet.
+- **#309:** the five security steps at the end of research/SECURITY.md (yours).
+- **#294, #298:** size and bankroll: `risk.risk_per_trade_pct` (default 1.5 = 5% of equity a trade, which shrinks the
+  bankroll at this edge; 0.3 at 10 SOL), from the graduation share you measure.
+- **#132:** the dynamic priority fee's ceiling is 0.0005 SOL since Oct 13 (was 0.003, 6% of a trade).
+- **#272, #288, #303:** on the first real fills: landing times, a lower buy priority fee, a shorter blockhash.
+
+## 4. Tested and dropped (don't revisit without new data)
+
+| Idea | Result | # |
+|---|---|---|
+| A stop-loss | crashes go through it in seconds; loses on every set | 291 |
+| Holding winners longer | the runners crash with the rest first; -50 to -100 points a trade | 308 |
+| Selling never-graduates early (after N min, or at +1%) | late graduates are the best trades; every rule lost | 306 |
+| Telling never-graduates apart at the buy (8 leads, 26 numbers) | nothing passed on our own data (the export is the last test) | 307 |
+| Order flow after graduation as a wipe-out warning | adds nothing to the price | 275 |
+| Creator/group pumps, BOOST farmers, climb buyers' records | chance level | 83, 180, 205, 256 |
+| Copy trading, KOL calls, paid promotion, socials | no edge; promotion is the promoters' exit | 70, 249, RESEARCH.md |
+| Exits by market regime | no | 295 |
+| Other strategies (migration, momentum, swing, base, flush, survivor) | no better than random entries after fees | POSTMORTEM, REAL_DATA_RESULTS |
+| Other launchpads, other pump.fun plays | nothing else has a BOOST-like bid | 243, 297 |
+| Sizing up on "likely pumps" | reversed out of sample | 247 |
+
+## 5. Later or optional
+
+A server instead of the home PC (#95, docs/VPS.md); Telegram commands (`memebot telegram-setup --allow-update`); more
+BOOST slots once the edge is shown (#253); Robinhood Chain / Pons (#37, #44); closing the token account inside the
+sale (#273).

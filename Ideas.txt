@@ -2,23 +2,22 @@
  MEMEBOT IDEAS: riskier and more innovative additions for you to accept or trash
 ================================================================================
 
->>> NEXT TIME AT THE HOME PC (Oct 11): in the ClaudeBot folder with the venv on (Command Prompt):
+>>> WHERE EVERYTHING STANDS: research/STATUS.md (Oct 13). The "MY CALL" lines below are as written at the time; an
+>>> old "BUILD NEXT" can sit on something built weeks ago. STATUS.md says what's on, what waits on data, what's dropped.
+
+>>> NEXT TIME AT THE HOME PC (Oct 13): in the ClaudeBot folder with the venv on (Command Prompt):
 
       git pull
       memebot export-shadow shadow_oct11.csv
       memebot restart
 
->>> Then send Claude shadow_oct11.csv (or commit it under research/ and push): it is the out-of-sample test of
->>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read. The pull
->>> also makes the dashboard's Settings tab show what a trade comes to in SOL (restart `memebot dashboard` too), and
->>> the report and the dashboard now keep the +1,220% coin apart as unwatched (held ~24 h with the PC off, #308), so
->>> the paper journal's headline drops (ROUND3 22: +0.51 SOL with it, -0.21 without): that's the honest number.
->>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours, or
->>> pause updates while it runs.
->>> Telegram's update is now two steps: /update shows the exact version, then /update <hash> installs it (#309).
->>> Optional, one change at a time: the hybrid exit (#265) went on Oct 10; after a week of it, the next one to try in
->>> paper is the sale timed to the buyback agent's buy (#263, about +0.4 to +0.8 points a trade):
->>>   memebot set exit_overrides.boost.boost_sell_on_agent_buy=true    then  memebot restart
+>>> The pull turns on the sale timed to the buyback agent's buy (#263: confirmed on a fresh day, +1.06 points a
+>>> graduate, #310). Your hybrid exit and small-buy skip setting stay as you set them (both are now also the
+>>> defaults). Then send Claude shadow_oct11.csv (or commit it under research/ and push): the out-of-sample test of
+>>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read.
+>>> Optional, 2 minutes: `memebot telegram-setup --allow-update`, then `memebot restart`, so the next update can be
+>>> installed from your phone with /update (Commands.txt section H; turn on Telegram's two-step verification).
+>>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours.
 
 How to read the ratings:
   IMPORTANCE  1-10   how much I think it would improve results or safety
