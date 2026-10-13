@@ -1502,6 +1502,37 @@ class Engine:
         await self.notifier.send("error", msg)
         return True
 
+    async def program_watch_once(self) -> bool:
+        """Alert when pump.fun redeploys one of the programs BOOST depends on (Ideas #310): its ProgramData slot moves.
+        The settings check above can't see an upgrade that keeps the settings (pump_fees, Oct 12 2026). Nothing in
+        the trading changes; it's the cue to watch the next trades and re-run `memebot live-check --swap` before
+        real money. Returns whether a program changed."""
+        from .data.pumpswap_config import read_program_slots
+
+        if self.pool_prices is None:
+            return False
+        try:
+            slots = await read_program_slots(self.pool_prices.rpc)
+        except Exception as exc:
+            log.debug("program slot read failed: %s", exc)
+            return False
+        if not slots:
+            return False
+        before = self.store.kv_get("pump_program_slots")
+        if before == slots:
+            return False
+        self.store.kv_set("pump_program_slots", slots)
+        if not before:
+            return False   # first read: nothing to compare with
+        changed = [f"{name} (slot {before.get(name)} -> {slot})" for name, slot in slots.items() if before.get(name) != slot]
+        if not changed:
+            return False
+        msg = (f"pump.fun redeployed {', '.join(changed)}. The bot trades on; check the next few BOOST trades look "
+               f"normal, and run `memebot live-check --swap` before trading real money.")
+        self.store.event("platform", msg, ts=self.clock.now())
+        await self.notifier.send("error", msg)
+        return True
+
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
         rules sell at once when it says the buyback is finished or isn't coming."""
@@ -2723,6 +2754,7 @@ class Engine:
             tasks.append(asyncio.create_task(self._loop("boost_mode", self.boost_mode_once, 10.0)))
             if self.pool_prices is not None:
                 tasks.append(asyncio.create_task(self._loop("boost_watch", self.boost_watch_once, 3600.0)))
+                tasks.append(asyncio.create_task(self._loop("program_watch", self.program_watch_once, 3600.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))

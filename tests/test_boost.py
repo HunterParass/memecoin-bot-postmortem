@@ -2734,3 +2734,48 @@ def test_the_scorecard_says_whether_the_small_buy_skip_is_costing_money():
     assert f"the skip is off, so these were bought): {SKIP_VERDICT_N}, graduated 100%" in off
     assert f"{20 + SKIP_VERDICT_N} trades:" in off and "leaving the skip off is right" in off
     assert "min_climb_avg_buy_sol=0.3" in book_with(-60.0, False, cut=0)
+
+
+async def test_the_program_watch_alerts_once_when_pump_fun_redeploys_a_program():
+    """Ideas #310: pump.fun upgraded its fee program on Oct 12 without notice; the settings check couldn't see it."""
+    import base64
+    import struct
+
+    from solders.keypair import Keypair
+
+    from memebot.data.pumpswap_config import PUMP_PROGRAMS
+
+    eng = boost_engine([10.0] * 20)
+    sent = []
+
+    class Notifier:
+        async def send(self, kind, text):
+            sent.append((kind, text))
+
+    pdas = {name: Keypair().pubkey() for name in PUMP_PROGRAMS}
+    slots = {name: 454_596_000 for name in PUMP_PROGRAMS}
+
+    class Rpc:
+        async def call(self, method, params):
+            addrs = params[0]
+            out = []
+            for a in addrs:
+                prog = next((n for n, addr in PUMP_PROGRAMS.items() if addr == a), None)
+                if prog is not None:
+                    raw = struct.pack("<I", 2) + bytes(pdas[prog])
+                else:
+                    prog = next(n for n, pk in pdas.items() if str(pk) == a)
+                    raw = struct.pack("<IQ", 3, slots[prog])
+                out.append({"data": [base64.b64encode(raw).decode(), "base64"]})
+            return {"value": out}
+
+    class Pools:
+        rpc = Rpc()
+
+    eng.notifier, eng.pool_prices = Notifier(), Pools()
+    assert await eng.program_watch_once() is False and not sent     # first read: remembered
+    assert await eng.program_watch_once() is False                   # unchanged
+    slots["pump.fun fees"] = 456_132_171
+    assert await eng.program_watch_once() is True
+    assert len(sent) == 1 and "pump.fun fees (slot 454596000 -> 456132171)" in sent[0][1]
+    assert await eng.program_watch_once() is False and len(sent) == 1
