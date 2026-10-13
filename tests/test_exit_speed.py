@@ -339,6 +339,16 @@ def test_the_boost_sale_waits_for_the_agents_buy_when_switched_on():
     pos.agent_buy_at = None
     d = decide_exit(pos, 1.0, on, g + 306)                              # no buy seen: the deadline sells
     assert d is not None and d.boost
+    early = on.model_copy(update={"boost_sell_after_s": 180.0})        # a sale moved out of the window keeps its time
+    assert decide_exit(pos, 1.0, early, g + 180) is not None
+
+
+def test_boost_sells_on_the_agents_buy_by_default():
+    from memebot.config import Config
+
+    cfg = Config()
+    assert cfg.exits_for("boost").boost_sell_on_agent_buy is True     # confirmed Oct 13 (Ideas #310)
+    assert cfg.exits_for("momentum").boost_sell_on_agent_buy is False
 
 
 def test_a_dead_coin_on_the_curve_is_sold_once_it_stays_under_the_line():

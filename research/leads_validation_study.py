@@ -564,7 +564,7 @@ def verdicts(f1: dict, s24: dict | None, l1_f1: dict, l1_s24: dict | None, l2: d
         elif ma <= 0:
             v = "REJECTED (at or below 0 on F1)"
         elif mb is not None and mb <= 0:
-            v = "NO RULE APPLIES (above 0 on F1, at or below 0 on S24: neither CONFIRMED nor CONSISTENT nor REJECTED)"
+            v = "INCONCLUSIVE, keep measuring (above 0 on F1, at or below 0 on S24: the Oct 13 amendment, made before F1)"
         elif lo > 0:
             v = "CONFIRMED (switch on in paper)"
         else:

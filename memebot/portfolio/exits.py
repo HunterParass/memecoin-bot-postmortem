@@ -163,8 +163,10 @@ def decide_exit(
                     return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
                                         f"hybrid exit: {level:.2f}x the graduation price {since:.0f}s after "
                                         f"graduation, under {cfg.boost_hybrid_hold_x:g}x ({gain:+.0f}%)", boost=True)
-        if cfg.boost_sell_on_agent_buy and since < cfg.boost_agent_deadline_s:
-            # #263: sell into the lift of the buyback agent's next buy, not at a fixed second of its 12 s cycle
+        if (cfg.boost_sell_on_agent_buy and since < cfg.boost_agent_deadline_s
+                and cfg.boost_agent_from_s <= cfg.boost_sell_after_s <= cfg.boost_agent_deadline_s):
+            # #263: sell into the lift of the buyback agent's next buy, not at a fixed second of its 12 s cycle (only
+            # for a sale set inside the agent's window: a sale moved elsewhere, e.g. 180 s, keeps its own time)
             seen = pos.agent_buy_at is not None and pos.agent_buy_at >= pos.migrated_at + cfg.boost_agent_from_s
             if since >= cfg.boost_agent_from_s and seen:
                 return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),

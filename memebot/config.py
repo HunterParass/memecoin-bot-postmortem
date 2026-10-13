@@ -471,7 +471,8 @@ class ExitConfig(BaseModel):
     boost_sell_after_s: float = 20.0
     # Ideas #263: from boost_agent_from_s after graduation, sell when pump.fun's buyback agent is next seen buying (its
     # buys lift the price ~1.9% for ~3 s, every ~12 s; research/margin_study.py: ~+0.4-0.8 points a trade), at
-    # the latest at boost_agent_deadline_s. Off: the sale stays at boost_sell_after_s.
+    # the latest at boost_agent_deadline_s. Off, or a boost_sell_after_s outside that window: the sale stays at
+    # boost_sell_after_s. On for BOOST since Oct 13 (Ideas #310).
     boost_sell_on_agent_buy: bool = False
     boost_agent_from_s: float = 294.0
     boost_agent_deadline_s: float = 306.0
@@ -523,6 +524,9 @@ class StrategyExitOverrides(BaseModel):
         # sell 300 s after graduation: the buyback runs until ~340-390 s (Ideas #78); 270-300 s beat 180 s
         "emergency_liquidity_drop_pct": 1e9, "sell_into_boost_pct": 100.0, "boost_sell_after_s": 300.0,
         "exit_after_graduation_s": 360.0, "sell_when_boost_done": True,
+        # the 300 s sale lands just after one of the buyback agent's buys (#263): confirmed Oct 13 on a fresh day's
+        # 53 held coins, +1.06 points a graduate [90% +0.24, +1.94] (research/LEADS_OCT13.md, Ideas #310)
+        "boost_sell_on_agent_buy": True,
     })
     # Swing trades are closed by the daily rule; these only guard against a crash between checks.
     swing: dict = Field(default_factory=lambda: {
