@@ -51,6 +51,9 @@ From each curve trade's transaction (public RPC, getTransaction), for the coin's
 - **PLAUSIBLE:** p < 0.05 and skip value > 0 on one set, the same direction on the other: record it, no variant.
 - **NO:** anything else. Nothing is built.
 
+ADDED Oct 14 before the download (writing the script): the bottom-third cut is the value a third of the way up the
+set's sorted values (index n//3 - 1), coins tied at it flagged too; a top-third read mirrors it.
+
 Reported, not decided: tau_app as a number (AUC for never graduating, permutation p); the paper's own cut (tau_app
 under 0.3); the ROUTED and DIRECT shares and the share with a Jito tip (top third flagged, both directions shown,
 exploratory only); the same over the last 15 buys.
