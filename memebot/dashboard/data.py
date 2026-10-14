@@ -210,17 +210,14 @@ def live(store: Store, cfg, now: float, demo: bool = False) -> dict:
 
 def _since_start(store: Store, cfg, equity: float | None) -> dict:
     """The result since the very start, as the daily email counts it (#301): profit banked in the vault counts,
-    paper top-ups don't."""
+    paper top-ups don't, and the % is on the money put in (portfolio/topups.since_start)."""
+    from ..portfolio.topups import since_start
+
     start = _num(_kv(store, "start_equity")) or cfg.risk.starting_balance_sol
-    tops = _kv(store, "paper_topups") or {}
-    first = _num(tops.get("first_start")) or start
-    added = _num(tops.get("added")) or 0.0
     vault = _kv(store, "vault_state") or {}
-    banked = _num(vault.get("swept_sol")) or 0.0
-    made = (equity or 0.0) + banked - first - added if equity is not None else None
-    return {"start_sol": first, "topped_up_sol": added, "banked_sol": banked,
-            "vault_usd": _num(vault.get("stable_usd")) or 0.0, "pending_sol": _num(vault.get("pending_sol")) or 0.0,
-            "made_sol": made, "made_pct": made / first * 100 if made is not None and first else None}
+    out = since_start(store, equity, start, _num(vault.get("swept_sol")) or 0.0)
+    out.update(vault_usd=_num(vault.get("stable_usd")) or 0.0, pending_sol=_num(vault.get("pending_sol")) or 0.0)
+    return {k: _num(v) if isinstance(v, float) else v for k, v in out.items()}
 
 
 def summary(store: Store, cfg, now: float) -> dict:

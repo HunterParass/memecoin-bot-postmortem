@@ -133,8 +133,10 @@ def build_context(store: Store, cfg: Config, now: float | None = None, hours: fl
             "entry_components": json.loads(ev[0]["components"]) if ev and ev[0]["components"] else None,
         })
     rep_window = build_report(trades_from_rows(closed))
+    from .cli import growth_index   # the drawdown with vault sweeps and paper top-ups taken out (Oct 14)
+
     rep_all = build_report(trades_from_rows(all_closed),
-                           [r["equity_sol"] for r in store.query("SELECT equity_sol FROM equity ORDER BY ts")])
+                           growth_index(store, store.query("SELECT ts, equity_sol FROM equity ORDER BY ts")))
 
     rejects = Counter(_first_reason(r["hard_fails"]) for r in store.query(
         "SELECT hard_fails FROM evaluations WHERE safety_passed=0 AND ts>=?", (since,)))
@@ -186,11 +188,15 @@ def build_context(store: Store, cfg: Config, now: float | None = None, hours: fl
                 pass
 
     eq = store.query("SELECT ts, equity_sol FROM equity WHERE ts>=? ORDER BY ts", (since,))
+    from .portfolio.topups import topups
+
+    topped = sum(added for at, _, added in topups(store) if at >= since)
     return {
         "window_hours": hours,
         "generated_at": datetime.fromtimestamp(now, tz=timezone.utc).isoformat(),
         "mode": cfg.mode,
-        "equity": {"start": eq[0]["equity_sol"] if eq else None, "end": eq[-1]["equity_sol"] if eq else None},
+        "equity": {"start": eq[0]["equity_sol"] if eq else None, "end": eq[-1]["equity_sol"] if eq else None,
+                   "paper_topups_in_window_sol": round(topped, 4)},   # added by hand, not made
         "window_performance": rep_window.lines(),
         "all_time_performance": rep_all.lines(),
         "closed_trades_in_window": trades,

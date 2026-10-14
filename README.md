@@ -316,8 +316,9 @@ time in your own time zone):
   everything the bot did.
 - **Trades**: every closed trade, filtered by won / lost / time stops and by period, with a small price line each.
   Hover a row (tap it on a phone) for its chart: where we bought, where we sold, when it graduated.
-- **Results**: the numbers that decide (the result since the start, the graduation share against break-even, the
-  real-money check, the trade size our trades support), equity, and the result by day.
+- **Results**: the numbers that decide (the result since the start, as a % of the money put in, and since the last
+  paper top-up; the graduation share against break-even, the real-money check, the trade size our trades
+  support), equity, and the result by day.
 - **Insights**: patterns in our own trades (how each kind of exit did, the big losers' shape, results by hour of the
   day, the graduation share week by week) and the nightly Claude review when there is one (it needs an
   ANTHROPIC_API_KEY in .env).
@@ -397,7 +398,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot restart` | Restart a bot that runs under `memebot supervise` (it stops cleanly within a minute and comes straight back), e.g. after `git pull`. Telegram: `/restart yes`, or `/update` then `/update <hash>` to install the listed version first |
 | `memebot capacity` | How much money BOOST can put to work: a trade's best size and the bankroll for it at each edge; the money manager's target (`money_manager.enabled`, Ideas #292) |
 | `memebot dashboard [--lan] [--demo]` | A read-only web page that shows the bot trading: each open coin's price since the buy with where we bought, when it graduated and when it sells; closed trades; the numbers that decide; equity; the activity feed. Opens in your browser; `--lan` for a phone on the same Wi-Fi; `--demo` shows made-up data. It can't trade |
-| `memebot paper-topup [--to 0.8]` | Refill the paper bankroll when it is too small to buy (a running bot applies it within a minute); keeps the trades, the shadow book and the vault, unlike `new-journal` |
+| `memebot paper-topup [--to 0.8]` | Refill the paper bankroll when it is too small to buy (a running bot applies it within a minute); keeps the trades, the shadow book and the vault, unlike `new-journal`. Results count the top-up as money put in, not made |
 | `memebot new-journal [--name before-fix]` | Start a fresh paper journal and keep the old one (stop the bot first); `memebot report --db <old file>` still reads the old one |
 | `memebot net-check` | Tests every service the bot uses and says in plain words which ones are blocked (web filters, VPN rate limits) |
 | `memebot backtest-boost [--stop 40] [--exit-after 240] [--confirm 97] [--min tape_buyers_5m=100] [--variant NAME] [--bar 5] [--fetch]` | Replays every BOOST trigger the bot recorded under other rules (stop, exit time, confirmation, filters on any recorded feature, switch bar) and compares them with the current rules on the same triggers, with and without the shadow switch, week by week, with a noise band |

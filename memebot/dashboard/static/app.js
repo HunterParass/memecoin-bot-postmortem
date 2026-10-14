@@ -498,9 +498,16 @@ function renderNumbers() {
   const ss = S.since_start || {};
   const notes = [];
   if (ss.banked_sol) notes.push(fixed(ss.banked_sol, 4) + " SOL banked in the vault counted");
-  if (ss.topped_up_sol) notes.push(fixed(ss.topped_up_sol, 4) + " SOL of top-ups left out");
+  const putIn = ss.topped_up_sol
+    ? fixed(ss.put_in_sol, 4) + " SOL put in (" + fixed(ss.start_sol, 4) + " at the start + " + fixed(ss.topped_up_sol, 4) + " topped up)"
+    : fixed(ss.start_sol, 4) + " SOL";
   add("Result since the start", delta(ss.made_pct, 1, "%"),
-      signed(ss.made_sol, 4, " SOL") + usd(ss.made_sol) + " on " + fixed(ss.start_sol, 4) + " SOL" + (notes.length ? "; " + notes.join("; ") : ""));
+      signed(ss.made_sol, 4, " SOL") + usd(ss.made_sol) + " on " + putIn + (notes.length ? "; " + notes.join("; ") : ""));
+  if (ss.last_topup_at != null) {
+    add("Since the last top-up", delta(ss.since_topup_pct, 1, "%"),
+        signed(ss.since_topup_sol, 4, " SOL") + usd(ss.since_topup_sol) + " on " + fixed(ss.last_topup_to_sol, 4) +
+        " SOL, since " + fmtDay(ss.last_topup_at) + " " + fmtTime(ss.last_topup_at));
+  }
   const b = S.boost || {};
   if (b.error) {
     add("BOOST numbers", h("span", { class: "muted" }, "not available"), b.error);

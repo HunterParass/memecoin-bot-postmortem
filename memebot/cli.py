@@ -1233,28 +1233,53 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0
 
 
-def equity_curve(store, eq_rows) -> list[float]:
-    """The journal's equity (the trading account) with the profit moved to the vault added back and paper top-ups
-    taken out, for the report's max drawdown: banking a profit isn't a loss and a top-up isn't a gain (report audit,
-    Oct 11: 0.5 SOL banked read as a 25% drawdown)."""
-    import re
+def _account_moves(store) -> tuple[list[tuple[float, float]], float]:
+    """SOL that left or entered the trading account without a trade, by time: + a profit moved to the vault, - a
+    paper top-up; and the total topped up."""
+    from .portfolio.topups import topups
 
     moves: list[tuple[float, float]] = []
     try:
         moves += [(r["ts"], float(r["sol_amount"] or 0.0)) for r in store.query("SELECT ts, sol_amount FROM vault_sweeps")]
-        for r in store.query("SELECT ts, message FROM events WHERE kind='paper_topup'"):
-            m = re.search(r"\(\+([\d.]+)", r["message"] or "")
-            if m:
-                moves.append((r["ts"], -float(m.group(1))))
-    except Exception as exc:   # an older journal: the plain curve
-        log.debug("vault sweeps / top-ups unreadable: %s", exc)
-    moves.sort()
-    out, k, adj = [], 0, 0.0
+    except Exception as exc:   # an older journal: no sweeps
+        log.debug("vault sweeps unreadable: %s", exc)
+    tops = topups(store)
+    moves += [(at, -added) for at, _, added in tops]
+    return sorted(moves), sum(added for _, _, added in tops)
+
+
+def equity_curve(store, eq_rows) -> list[float]:
+    """The bot's money over time: the trading account with the profit moved to the vault added back and paper
+    top-ups counted from the start, so banking a profit isn't a loss and a top-up isn't a gain (report audit, Oct 11:
+    0.5 SOL banked read as a 25% drawdown). It starts at the money put in and ends at what's there now (Oct 14:
+    with the top-ups taken out of the later days instead, a bankroll topped up from 0.8 to 10 SOL drew at ~1 SOL)."""
+    moves, added = _account_moves(store)
+    out, k, adj = [], 0, added
     for r in eq_rows:   # by time
         while k < len(moves) and moves[k][0] <= r["ts"]:
             adj += moves[k][1]
             k += 1
         out.append((r["equity_sol"] or 0.0) + adj)
+    return out
+
+
+def growth_index(store, eq_rows) -> list[float]:
+    """The trading account's growth from 1.0, every top-up and sweep taken out of the step it falls in (a
+    time-weighted return): the report's max drawdown, in % of the money at stake at the time. Oct 14: on a curve in SOL
+    a 0.5 SOL dip at 10 SOL read as a 40%+ drawdown when the top-up was taken out of the later days, and an early
+    60% loss on 0.8 SOL as 6% when it is counted from the start."""
+    moves, _ = _account_moves(store)
+    out, k, prev, idx = [], 0, None, 1.0
+    for r in eq_rows:   # by time
+        flow = 0.0
+        while k < len(moves) and moves[k][0] <= r["ts"]:
+            flow += moves[k][1]
+            k += 1
+        eq = r["equity_sol"] or 0.0
+        if prev and prev > 0:
+            idx *= max(0.0, (eq + flow) / prev)
+        prev = eq
+        out.append(idx)
     return out
 
 
@@ -1283,7 +1308,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         eq_rows = [r for r in eq_rows if r["ts"] >= since]
     slept = [r for r in rows if unwatched(r)]
     rows = [r for r in rows if not unwatched(r)]
-    rep = build_report(trades_from_rows(rows), equity_curve(store, eq_rows))
+    rep = build_report(trades_from_rows(rows), growth_index(store, eq_rows))
     console.rule(f"Journal {path}")
     if since:
         console.print(f"Paper trades opened since {args.since} (UTC); the shadow lines below cover their own windows")
@@ -2057,7 +2082,7 @@ def cmd_paper_topup(args: argparse.Namespace) -> int:
         if to <= old:
             console.print(f"Paper cash is {old:.4f} SOL, already at or above {to:.4f}: nothing to do.")
             return 0
-        from .engine import note_paper_topup
+        from .portfolio.topups import note_paper_topup
 
         rs = store.kv_get("risk_state") or {}
         rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": to, "halted_until_day": None,

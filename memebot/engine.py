@@ -26,6 +26,7 @@ from .data.pool_price import POOL_BOOST_SOL, canonical_pool
 from .ml.features import extract_features
 from .ml.graduation import graduation_features
 from .ml.model import MLScorer
+from .portfolio.topups import note_paper_topup, since_start
 from .portfolio.vault import ProfitVault
 from .portfolio.capacity import compound_target_sol, size_cap_sol
 from .portfolio.capacity import summary_line as money_line
@@ -106,19 +107,6 @@ STUCK_RESOLVER_S = 3600.0      # no shadow trade resolved for this long while so
 PAPER_TOPUP_KEY = "paper_topup_request"   # `memebot paper-topup` while the bot runs: {"to": SOL, "at": ts}
 TICKS_KEEP_S = 7 * 86_400   # held coins' price ticks for the dashboard (#305)
 EXIT_PASS_WAIT_S = 1.0   # a pass waits this long at most for its exits; a sale still settling goes on by itself
-PAPER_TOPUPS_KEY = "paper_topups"   # {"first_start": SOL, "added": SOL}: money added by hand, not made
-
-
-def note_paper_topup(store, start_before: float | None, added: float) -> None:
-    """Keep what `memebot paper-topup` added and the start it was added to: the daily email's "% since the start"
-    leaves it out, so 0.6 SOL put back by hand doesn't read as 0.6 SOL made back (report audit, Oct 11)."""
-    rec = store.kv_get(PAPER_TOPUPS_KEY) or {}
-    if rec.get("first_start") is None and start_before:
-        rec["first_start"] = float(start_before)
-    rec["added"] = float(rec.get("added") or 0.0) + max(0.0, float(added))
-    store.kv_set(PAPER_TOPUPS_KEY, rec)
-
-
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
 PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
@@ -2587,7 +2575,7 @@ class Engine:
         """A sale, a buy or a profit sweep is running right now."""
         return bool(self._buying) or self._sweep_lock.locked() or any(lk.locked() for lk in self._pos_locks.values())
 
-    def _pick_up_paper_topup(self) -> None:
+    def _pick_up_paper_topup(self, now: float | None = None) -> None:
         """`memebot paper-topup` run while the bot is running (Oct 9): applied here once no position is open, or
         the bot's own state (saved every minute) would write the old cash straight back."""
         req = self.store.kv_get(PAPER_TOPUP_KEY)
@@ -2604,7 +2592,7 @@ class Engine:
         self.start_equity = to                  # the vault rebuilds from here before banking again
         msg = f"paper cash {old:.4f} -> {to:.4f} SOL (+{to - old:.4f}); trades, the shadow book and the vault are unchanged"
         log.warning(msg)
-        self.store.event("paper_topup", msg)
+        self.store.event("paper_topup", msg, ts=now)   # the time of the equity reading that holds it
 
     async def record_equity_once(self) -> float:
         now = self.clock.now()
@@ -2632,7 +2620,7 @@ class Engine:
                 self.store.ticks_prune(now - TICKS_KEEP_S)
             except Exception as exc:
                 log.debug("price ticks not pruned: %s", exc)
-        self._pick_up_paper_topup()
+        self._pick_up_paper_topup(now)
         equity = self.portfolio.equity_sol(self.sol_price)
         risk_equity = self.portfolio.risk_equity_sol(self.sol_price)   # unsold paper gains don't set the peak
         self._pick_up_manual_reset(risk_equity)
@@ -2836,17 +2824,19 @@ class Engine:
         lines = [f"Daily summary for {day} (UTC), {mode} mode", ""]
         base = self.start_equity or self.cfg.risk.starting_balance_sol
         # the result since the very start: profit banked in the vault counts, paper top-ups don't (report audit,
-        # Oct 11: the email read -68% while the whole was about even, and +0% after losing 60% and topping up)
-        tops = self.store.kv_get(PAPER_TOPUPS_KEY) or {}
-        first = float(tops.get("first_start") or base or 0.0)
-        added = float(tops.get("added") or 0.0)
+        # Oct 11: the email read -68% while the whole was about even, and +0% after losing 60% and topping up); the %
+        # is on the money put in (Oct 14: +0.3 SOL on a bankroll topped up from 0.8 to 10 SOL read as +37%)
         banked = self.vault.state.swept_sol
-        chg = (eq + banked - first - added) / first * 100 if first else 0.0
-        notes = ([f"{banked:.4f} SOL banked in the vault counted"] if banked else []) + \
-            ([f"{added:.4f} SOL of paper top-ups left out"] if added else [])
+        ss = since_start(self.store, eq, base, banked)
         usd = f" (~${eq * self.sol_price:,.0f})" if self.sol_price else ""
-        lines.append(f"Equity: {eq:.4f} SOL{usd}, {chg:+.1f}% since the start ({first:.4f} SOL"
-                     + "".join(f"; {n}" for n in notes) + ")")
+        on = (f"{ss['made_sol']:+.4f} SOL on the {ss['put_in_sol']:.4f} SOL put in: {ss['start_sol']:.4f} at the start "
+              f"+ {ss['topped_up_sol']:.4f} of paper top-ups" if ss["topped_up_sol"] else f"{ss['start_sol']:.4f} SOL")
+        lines.append(f"Equity: {eq:.4f} SOL{usd}, {ss['made_pct'] or 0.0:+.1f}% since the start ({on}"
+                     + (f"; {banked:.4f} SOL banked in the vault counted" if banked else "") + ")")
+        if ss["last_topup_at"] is not None:
+            when = datetime.fromtimestamp(ss["last_topup_at"], tz=timezone.utc).strftime("%b %d %H:%M UTC")
+            lines.append(f"Since the last paper top-up ({when}, to {ss['last_topup_to_sol']:.4f} SOL): "
+                         f"{ss['since_topup_sol']:+.4f} SOL ({ss['since_topup_pct'] or 0.0:+.1f}%)")
         if self.vault.state.sweeps or self.vault.state.pending_sol:
             lines.append("Profit vault: " + self.vault.line())
         mm = money_line(self.cfg, eq, base)

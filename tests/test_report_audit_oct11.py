@@ -386,7 +386,9 @@ async def test_daily_email_since_the_start_does_not_count_a_paper_topup_as_recov
     says "Equity: 1.0000 SOL, +0.0% since the start (1.0000 SOL)". The bot lost 60% of its bankroll; the 0.6 SOL
     added by hand reads as money it made back. Every later day's "% since the start" carries the same error, on the
     line a beginner reads as the paper result. Fix: keep the total topped up (the paper_topup events, or a kv sum) and
-    report (equity + banked - start - top-ups), with the top-up named on the line."""
+    report (equity + banked - start - top-ups), with the top-up named on the line.
+    Oct 14: the % is on the money put in (1.6 SOL: the start and the top-up), not on the first start alone: -0.6 SOL
+    is -37.5%, and the line after it gives the result since the top-up (0)."""
     clock = SimClock(start=DAY0 + 3600)
     eng = paper_engine(clock)
     await eng.record_equity_once()
@@ -396,7 +398,11 @@ async def test_daily_email_since_the_start_does_not_count_a_paper_topup_as_recov
     clock.advance(60)
     await eng.record_equity_once()
     assert eng.portfolio.cash_sol == 1.0
-    assert since_start_pct(eng.daily_report(DAY)) == pytest.approx(-60.0, abs=0.5)
+    report = eng.daily_report(DAY)
+    assert since_start_pct(report) == pytest.approx(-37.5, abs=0.05)
+    assert "-0.6000 SOL on the 1.6000 SOL put in: 1.0000 at the start + 0.6000 of paper top-ups" in report
+    [line] = [x for x in report.splitlines() if x.startswith("Since the last paper top-up")]
+    assert "to 1.0000 SOL): +0.0000 SOL (+0.0%)" in line
 
 
 async def test_daily_email_since_the_start_counts_profit_banked_in_the_vault():
@@ -449,8 +455,11 @@ def test_report_max_drawdown_is_not_profit_moved_to_the_vault(tmp_path, capsys):
 
 def test_report_equity_curve_takes_paper_topups_out(tmp_path):
     """FIXED with the vault case: a paper top-up (`memebot paper-topup`, logged as a paper_topup event) isn't a
-    gain, so the report's drawdown curve takes it out: 1.0 -> 0.4 (a 60% loss) -> topped up to 1.0 stays at 0.4."""
-    from memebot.cli import equity_curve
+    gain. Oct 14: the curve counts it from the start (1.0 -> 0.4, topped up by 0.6 to 1.0, then 0.9 reads 1.6, 1.0,
+    1.0, 0.9: it ends at the money there now), and the report's drawdown is taken on the growth with the top-up
+    taken out of its step: the 60% loss, then 10% more of what was there."""
+    from memebot.backtest.report import max_drawdown
+    from memebot.cli import equity_curve, growth_index
 
     store = Store(str(tmp_path / "j.db"))
     t0 = NOW - 86400
@@ -459,4 +468,6 @@ def test_report_equity_curve_takes_paper_topups_out(tmp_path):
     store.event("paper_topup", "paper cash 0.4000 -> 1.0000 SOL (+0.6000); trades, the shadow book and the vault "
                                "are unchanged", ts=t0 + 2 * 60 - 1)
     rows = store.query("SELECT ts, equity_sol FROM equity ORDER BY ts")
-    assert equity_curve(store, rows) == pytest.approx([1.0, 0.4, 0.4, 0.3])
+    assert equity_curve(store, rows) == pytest.approx([1.6, 1.0, 1.0, 0.9])
+    assert growth_index(store, rows) == pytest.approx([1.0, 0.4, 0.4, 0.36])
+    assert max_drawdown(growth_index(store, rows)) == pytest.approx(64.0)
