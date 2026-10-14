@@ -34,7 +34,7 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 | 307 | Telling never-graduates apart at the buy, out of sample | `memebot export-shadow shadow_oct11.csv`, then `python research/nevergrad_entry_study.py --fresh ...` | An entry filter, if anything passes |
 | 263, 265 | The agent-timed sale and the hybrid on our own coins | report: paper vs shadow by exit; "selling at other times" | Keeping them on (expect ~+1 and ~+10 points) |
 | 283 | Judging the hybrid at 15 s instead of 30 s | "selling at other times" (15 s vs 30 s) | Switch only if 15 s leads for 2 weeks |
-| 285 | Skipping 00-06 UTC | shadow variant "skip 00-06 UTC" | 10+ new nights, night below day on most of them |
+| 285 | Skipping 00-06 UTC (**second look on the export, Oct 14**) | the export's hour column; shadow variant "skip 00-06 UTC" | 10+ new nights, night below day on most of them; then whether to stop buying in those hours |
 | 281 | Spike exits (5x take-profit; 3x then a 40% trail) | report: "spike exits" | Switch on if it gains for a week |
 | 217, 216 | The dead-coin exit (sell a curve crash that doesn't bounce) | report: "dead coin" lines | Switch on if it gains and sells no graduates |
 | 198, 208 | Coin types: one-buy launches, one-wallet climbs, small buys | report: "by how it climbed to 85%" | Skip a type that keeps losing for 2-3 weeks |
@@ -45,6 +45,15 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 | 179 | The insider alarm (sell when the biggest holders sell) | report: insider alarm line | Switch on if it beats holding |
 | 210 | Selling at other times inside the buyback | report: 240-360 s line | Move the sale only if one time keeps winning |
 | 188, 248 | What jackpot coins looked like at the buy; jackpots a month | report; feature-report | Sizing stays small unless they share something visible |
+
+### When the home PC's export arrives (`memebot export-shadow`)
+
+1. **#307:** the never-graduate test at the buy, one command (`python research/nevergrad_entry_study.py --fresh ...`).
+2. **#285, night trading (asked for Oct 14):** a second look at 00-06 UTC and every other block of hours on the
+   export, against the rule above. If the night keeps losing, decide whether to stop buying in those hours. The bot
+   needs a new setting for that (today only the shadow variant skips hours): paper first.
+3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
+4. **#314:** the pump.fun app's share of the climb's buys, if its screen on S and W passes (research/LEAD_T_OCT14.md).
 
 ## 3. Before the first real trade
 

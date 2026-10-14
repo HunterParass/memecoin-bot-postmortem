@@ -15,6 +15,12 @@
 >>> graduate, #310). Your hybrid exit and small-buy skip setting stay as you set them (both are now also the
 >>> defaults). Then send Claude shadow_oct11.csv (or commit it under research/ and push): the out-of-sample test of
 >>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read.
+>>> SECOND LOOK AT NIGHT TRADING (you asked, Oct 14): the same export holds every shadow buy since Oct 2 with its
+>>> hour, so it's the big read of #285. Claude reads the night (00-06 UTC) against the rule fixed on Oct 10 (10+ new
+>>> nights since Oct 10, night below the same day's other hours on most of them, night mean after costs below 0)
+>>> and any other bad block of hours, then decides with you whether to stop buying in those hours. The bot has no
+>>> switch for that yet (only the shadow variant "skip 00-06 UTC"): if the answer is yes, it's a small setting to
+>>> add, paper first.
 >>> Optional, 2 minutes: `memebot telegram-setup --allow-update`, then `memebot restart`, so the next update can be
 >>> installed from your phone with /update (Commands.txt section H; turn on Telegram's two-step verification).
 >>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours.
@@ -2845,7 +2851,13 @@ and graduation price curves (`memebot migration-curve`).
     day-block interval below 0. The "skip 00-06 UTC" shadow variant measures exactly that.
     Oct 13 (#310): two new nights point the same way: 9 night graduates +10.8% vs 86 day +29.9%; the watches pooled
     graduate 77% at night vs 86% by day. 2 of the 10 nights the rule needs.
-    IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: WAIT FOR 10+ NEW NIGHTS
+    Oct 14, your request: take a second look when the home PC's export arrives (it has every shadow buy since Oct 2
+    with its hour; nights from Oct 10 on are new, ~8 by Oct 18, 10 by Oct 20) and consider stopping buys in the bad
+    hours. Read: the rule above on the export and the report's "skip 00-06 UTC" variant; also the 4-hour bins
+    (04-08 had the worst slide), in case the bad block isn't exactly 00-06. To act on it the bot needs a setting it
+    doesn't have yet (real buys skipped in chosen UTC hours; today only the shadow variant skips them): small to add,
+    paper first. Also on the list in research/STATUS.md and at the top of this file.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done (the switch: S) | MY CALL: SECOND LOOK ON THE EXPORT, THEN DECIDE
 
 286. Synthetic migration: the buy that completes a curve keeps buying at the pool price   [MEASURED: NO LEAD; IN THE REPORT]
     pump.fun's Oct 7-8 release (docs/SYNTHETIC_MIGRATION.md in pump-fun/pump-public-docs, read Oct 10): a v3 buy
