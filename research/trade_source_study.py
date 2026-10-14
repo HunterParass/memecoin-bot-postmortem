@@ -75,14 +75,45 @@ def w_rows() -> list[dict]:
 
 # ---- the transactions ----------------------------------------------------------------------------------------------
 
-def call(rpc: ms.Rpc, method: str, params: list):
-    for _ in range(8):
-        try:
-            return rpc.call(method, params)
-        except RuntimeError as exc:   # the public RPC's data allowance (413): wait it out
-            print(f"   ({str(exc)[:80]}; waiting 35 s)", flush=True)
-            time.sleep(35)
-    return None
+class Rpc:
+    """The public endpoint, one call at a time, `gap` s apart; every throttle is printed (margin_study.Rpc slept on
+    them silently, which turned a 15 s coin into 5 minutes)."""
+
+    def __init__(self, gap: float = 1.0) -> None:
+        import httpx
+
+        self.http = httpx.Client(timeout=30.0)
+        self.gap, self.last, self.calls, self.waited, self.ok = gap, 0.0, 0, 0.0, 0
+
+    def call(self, method: str, params: list):
+        for attempt in range(8):
+            wait = self.last + self.gap - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            self.last = time.time()
+            self.calls += 1
+            retry_after = 0.0
+            try:
+                r = self.http.post(ms.RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+                retry_after = float(r.headers.get("retry-after") or 0)
+                d = r.json() if r.status_code == 200 else {"error": {"code": r.status_code}}
+            except Exception as exc:
+                d = {"error": {"code": "net", "message": str(exc)[:60]}}
+            if "error" not in d:
+                self.ok += 1
+                if self.ok % 40 == 0:                 # clear for a while: a little faster
+                    self.gap = max(0.4, self.gap * 0.95)
+                return d.get("result")
+            self.gap = min(2.5, self.gap * 1.3)        # throttled: slower (each 429 costs ~10 s)
+            pause = min(60.0, retry_after) or 5.0 * (attempt + 1)
+            print(f"   ({method}: {d['error']}; waiting {pause:.0f} s)", flush=True)
+            self.waited += pause
+            time.sleep(pause)
+        return None
+
+
+def call(rpc: "Rpc", method: str, params: list):
+    return rpc.call(method, params)
 
 
 def classify(tx: dict, mint: str) -> dict | None:
@@ -113,7 +144,7 @@ def classify(tx: dict, mint: str) -> dict | None:
     return ev
 
 
-def download_one(rpc: ms.Rpc, mint: str, buy_t: float) -> dict:
+def download_one(rpc: Rpc, mint: str, buy_t: float) -> dict:
     curve = bonding_curve_address(mint)
     sigs, before, pages = [], None, 0
     while pages < MAX_PAGES:
@@ -146,8 +177,8 @@ def download_one(rpc: ms.Rpc, mint: str, buy_t: float) -> dict:
 
 def download() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    rpc = ms.Rpc(gap=0.3)
-    rows = s_rows() + w_rows()
+    rpc = Rpc()
+    rows = w_rows() + s_rows()      # W first: the fresher set, done sooner
     print(f"{len(rows)} buys: S {sum(r['set'] == 'S' for r in rows)}, W {sum(r['set'] == 'W' for r in rows)}", flush=True)
     for k, r in enumerate(rows):
         f = OUT / f"{r['set']}_{r['mint']}_{int(r['buy_t'])}.json"
@@ -156,7 +187,7 @@ def download() -> None:
         d = download_one(rpc, r["mint"], r["buy_t"])
         f.write_text(json.dumps(d))
         print(f"  {k + 1}/{len(rows)} {r['set']} {r['mint'][:6]} ng={r['ng']}: {len(d['trades'])} trades, "
-              f"{sum(t['buy'] for t in d['trades'])} buys, {rpc.calls} calls", flush=True)
+              f"{sum(t['buy'] for t in d['trades'])} buys, {rpc.calls} calls, {rpc.waited:.0f} s throttled, gap {rpc.gap:.2f} s", flush=True)
 
 
 # ---- the tables ----------------------------------------------------------------------------------------------------
