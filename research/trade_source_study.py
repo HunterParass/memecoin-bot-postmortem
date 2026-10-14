@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import statistics as st
 import struct
@@ -83,6 +84,10 @@ class Rpc:
         import httpx
 
         self.http = httpx.Client(timeout=30.0)
+        # a keyed RPC (SOLANA_RPC_URL in the environment) skips the public endpoint's throttle; never printed
+        self.url = os.environ.get("SOLANA_RPC_URL") or ms.RPC_URL
+        if self.url != ms.RPC_URL:
+            gap = min(gap, 0.05)
         self.gap, self.last, self.calls, self.waited, self.ok = gap, 0.0, 0, 0.0, 0
 
     def call(self, method: str, params: list):
@@ -94,7 +99,7 @@ class Rpc:
             self.calls += 1
             retry_after = 0.0
             try:
-                r = self.http.post(ms.RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+                r = self.http.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
                 retry_after = float(r.headers.get("retry-after") or 0)
                 d = r.json() if r.status_code == 200 else {"error": {"code": r.status_code}}
             except Exception as exc:
