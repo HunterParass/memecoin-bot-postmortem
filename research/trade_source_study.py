@@ -149,7 +149,51 @@ def classify(tx: dict, mint: str) -> dict | None:
     return ev
 
 
+def api_buys(mint: str, buy_t: float) -> list[dict] | None:
+    """The curve buys in the window before our buy, newest first, from pump.fun's trade list (one call: it pages
+    backwards from a time and says buy or sell, so only the buys need a getTransaction). None if it doesn't answer."""
+    import httpx
+
+    url = f"https://swap-api.pump.fun/v2/coins/{mint}/trades"
+    for attempt in range(4):
+        try:
+            r = httpx.get(url, params={"limit": 100, "cursor": f"9999999999999999999999-{int(buy_t * 1000)}"},
+                          headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}, timeout=30)
+            if r.status_code == 200:
+                rows = r.json().get("trades") or []
+                break
+        except Exception:
+            pass
+        time.sleep(3 * (attempt + 1))
+    else:
+        return None
+    out = []
+    for t in rows:
+        try:
+            ts = datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
+        except (KeyError, ValueError):
+            continue
+        if t.get("program") == "pump" and t.get("type") == "buy" and buy_t - BACK_S <= ts < buy_t and t.get("tx"):
+            out.append({"signature": t["tx"], "blockTime": ts})
+    return sorted(out, key=lambda s: -s["blockTime"])
+
+
 def download_one(rpc: Rpc, mint: str, buy_t: float) -> dict:
+    buys = api_buys(mint, buy_t)
+    if buys is not None:                                     # buys only: ~40% fewer RPC calls than every trade
+        trades = []
+        for s in buys:
+            tx = call(rpc, "getTransaction", [s["signature"], {"encoding": "json", "maxSupportedTransactionVersion": 1,
+                                                                "commitment": "confirmed"}])
+            c = classify(tx, mint) if tx else None
+            if c is None or not c["buy"]:
+                continue
+            c.update(sig=s["signature"], ts=s["blockTime"])
+            trades.append(c)
+            if len(trades) >= N_BUYS:
+                break
+        return {"mint": mint, "buy_t": buy_t, "via": "pump.fun trade list", "sigs_in_window": len(buys),
+                "trades": trades, "reached_window": True}
     curve = bonding_curve_address(mint)
     sigs, before, pages = [], None, 0
     while pages < MAX_PAGES:
