@@ -35,7 +35,7 @@ from ..data.pool_price import POOL_BOOST_SOL
 from ..models import Stage
 from ..portfolio.store import unwatched
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
-from ..utils.version import code_version
+from ..utils.version import code_version, describe_commit
 
 log = logging.getLogger(__name__)
 
@@ -95,6 +95,19 @@ def small_climb(t: "ShadowTrade", cut: float) -> bool:
     """A trigger the small-buy skip (#203) keeps the bot from buying: its climb to 85% averaged under `cut` SOL a buy."""
     f = t.features
     return t.decision == "small-buy climb" or bool(cut > 0 and f.get("climb_seen") and f.get("climb_avg_buy", 1e9) < cut)
+
+
+def hour_skipped(t: "ShadowTrade", hours: list[int]) -> bool:
+    """A trigger the night skip (#285) keeps the bot from buying: the rule's buy falls in one of `hours` (UTC)."""
+    return bool(hours) and datetime.fromtimestamp(t.entry_ts or t.ts, tz=timezone.utc).hour in hours
+
+
+def hours_label(hours: list[int]) -> str:
+    """[0, 1, 2, 3, 4, 5] -> "00-06"; anything not one block -> "00, 03, 22"."""
+    hs = sorted(set(hours))
+    if hs and hs == list(range(hs[0], hs[-1] + 1)):
+        return f"{hs[0]:02d}-{hs[-1] + 1:02d}"
+    return ", ".join(f"{h:02d}" for h in hs)
 
 
 def middle_mean(xs: list[float]) -> float:
@@ -995,7 +1008,7 @@ class ShadowBook:
         """(share of the last `n` closed shadow trades, as the rule buys them, that graduated, how many there are);
         None while fewer than `n` have closed."""
         rows = sorted((t for t in self.trades if t.closed and t.exit_ts is not None and t.exit_ts <= now
-                       and not small_climb(t, self.cfg.min_climb_avg_buy_sol)), key=lambda t: t.exit_ts)[-n:]
+                       and not self.rule_skips(t)), key=lambda t: t.exit_ts)[-n:]
         if len(rows) < n:
             return None, len(rows)
         return sum(t.graduated_at is not None for t in rows) / n, n
@@ -1405,6 +1418,11 @@ class ShadowBook:
                 per_rule[r].append(res[r])
         return n, per_rule
 
+    def rule_skips(self, t: ShadowTrade) -> bool:
+        """A trigger today's rule doesn't buy: a small-buy climb (with that skip on) or a coin in a skipped hour
+        (#285). Every "as the rule buys them" number leaves these out; the shadow book still follows them."""
+        return small_climb(t, self.cfg.min_climb_avg_buy_sol) or hour_skipped(t, self.cfg.skip_hours_utc)
+
     def scorecard_sets(self, now: float, days: float = 7.0) -> tuple[list[ShadowTrade], list[ShadowTrade]]:
         """The scorecard's trades: (the ones the rule buys today, the small-buy climbs it skips or, with the skip
         off, still follows at SKIP_REF_CUT), closed in the last `days`. `memebot dashboard` reads the same sets."""
@@ -1412,8 +1430,34 @@ class ShadowBook:
         cut = self.cfg.min_climb_avg_buy_sol
         ref = cut if cut > 0 else SKIP_REF_CUT       # with the skip off the line keeps following the same coins
         skipped = [t for t in rows if small_climb(t, ref)]
-        kept = [t for t in rows if not small_climb(t, ref)] if cut > 0 else rows
+        kept = [t for t in rows if not (cut > 0 and small_climb(t, ref)) and not hour_skipped(t, self.cfg.skip_hours_utc)]
         return kept, skipped
+
+    def _night_lines(self, now: float, days: float, kept: list[ShadowTrade]) -> list[str]:
+        """#285: the coins the night skip didn't buy, as the shadow book followed them, against the coins bought."""
+        hours = self.cfg.skip_hours_utc
+        night = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
+                 and hour_skipped(t, hours)]
+        if not night:
+            return []
+        rets = [t.ret_pct for t in night]
+        ng, xs = sum(t.graduated_at is not None for t in night) / len(night), statistics.mean(rets)
+        line = (f"  skipped hours ({hours_label(hours)} UTC, not bought, #285): {len(night)} in the shadow book, "
+                f"graduated {ng:.0%}, averaged {xs:+.0f}% (typical {statistics.median(rets):+.0f}%)")
+        if not kept:
+            return [line]
+        kg, ka = sum(t.graduated_at is not None for t in kept) / len(kept), statistics.mean(t.ret_pct for t in kept)
+        out = [line + f"; the coins bought {kg:.0%} and {ka:+.0f}%"]
+        if len(night) < SKIP_VERDICT_N:
+            out.append(f"  -> {len(night)} so far; the line judges the skip from {SKIP_VERDICT_N} on")
+        elif ng >= kg and xs >= ka:
+            out.append("  -> they did at least as well as the coins bought: the night skip is costing money (to turn it "
+                       "off: memebot set strategies.boost.skip_hours_utc=[])")
+        elif ng < kg and xs < ka:
+            out.append("  -> they did worse than the coins bought: the night skip is doing its job")
+        else:
+            out.append("  -> mixed: better on one count and worse on the other; keep watching")
+        return out
 
     def scorecard(self, now: float, days: float = 7.0) -> list[str]:
         """The few numbers that settle first, next to what the history says they should be (for a quick read of a
@@ -1472,6 +1516,7 @@ class ShadowBook:
             elif others:
                 out.append(f"  -> {len(skipped)} so far; the line compares them with the other coins from "
                            f"{SKIP_VERDICT_N} on")
+        out += self._night_lines(now, days, kept)
         bought = [t for t in self.trades if now - t.ts <= days * 86400 and t.decision.startswith("bought")]
         blind = [t for t in bought if t.features.get("climb_read")]
         if blind:   # the climb read timed out or failed: bought without the small-buy check (#203)
@@ -1522,7 +1567,7 @@ class ShadowBook:
         groups: dict[str, list[ShadowTrade]] = {"steady": [], "choppy": []}
         for t in self.trades:
             if (not t.closed or t.entry_ts is None or now - t.ts > days * 86400
-                    or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
+                    or self.rule_skips(t)):
                 continue
             off = t.features.get("off_high_pre_pct")
             if off is None:
@@ -1567,7 +1612,7 @@ class ShadowBook:
         the price 300 s after graduation against the graduation price (stored price paths), the share at 2x+, and
         how many held coins pump.fun gave no buyback (boost_mode NONE)."""
         rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
-                and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
+                and not self.rule_skips(t)]
         if len(rows) < 10:
             return None
         grad = [t for t in rows if t.graduated_at is not None]
@@ -1702,7 +1747,7 @@ class ShadowBook:
         cut = self.cfg.min_climb_avg_buy_sol
         out = []
         for label, days, pool in (("last 30 days", 30.0, self.trades), ("all time", None, self.all_trades())):
-            rows = [t for t in pool if t.closed and t.exit_ts is not None and not small_climb(t, cut)
+            rows = [t for t in pool if t.closed and t.exit_ts is not None and not self.rule_skips(t)
                     and (days is None or now - t.exit_ts <= days * 86400)]
             if not rows:
                 continue
@@ -1748,7 +1793,7 @@ class ShadowBook:
         start = now - now % 86400 - (days - 1) * 86400
         by_day: dict[str, list[ShadowTrade]] = {}
         for t in self.trades:
-            if t.closed and t.exit_ts is not None and t.exit_ts >= start and not small_climb(t, cut):
+            if t.closed and t.exit_ts is not None and t.exit_ts >= start and not self.rule_skips(t):
                 by_day.setdefault(datetime.fromtimestamp(t.exit_ts, tz=timezone.utc).strftime("%a %b %d"), []).append(t)
         if not by_day:
             return []
@@ -1774,7 +1819,9 @@ class ShadowBook:
                 first[v] = min(first.get(v, t.ts), t.ts)
         if not any(v != "older" for v in groups):
             return []
-        out = [f"  by code version (last {days:.0f} days; `git log` shows what each changed):"]
+        out = [f"  by code version (last {days:.0f} days), each with its date and what it changed: the trades of one version"
+               f" are never mixed with another's here; `memebot report --since YYYY-MM-DD` keeps the rest of the report to"
+               f" one stretch"]
         paper: dict[str, list[float]] = {}
         for r in paper_rows or []:
             try:
@@ -1790,7 +1837,8 @@ class ShadowBook:
                     f"{sum(g) / len(g):.0%} graduated")
             if paper.get(v):
                 line += f"; {len(paper[v])} paper trades, {statistics.mean(paper[v]):+.1f}% average"
-            out.append(line)
+            what = describe_commit(v)
+            out.append(line + (f"\n             ({what})" if what else ""))
         return out
 
     def realistic_cost_line(self, now: float, days: float = 7.0) -> str | None:
@@ -1801,7 +1849,7 @@ class ShadowBook:
         if c0 is None or c1 is None:
             return None
         rows = [t for t in self.trades if t.closed and t.exit_ts is not None and t.ret_pct is not None
-                and now - t.exit_ts <= days * 86400 and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
+                and now - t.exit_ts <= days * 86400 and not self.rule_skips(t)]
         if len(rows) < 5:
             return None
         rets = sorted(c1.renet(c0, t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct,
@@ -1844,7 +1892,7 @@ class ShadowBook:
     def runner_line(self, now: float, days: float = 30.0) -> str | None:
         """Ideas #249 on our own coins: holding the 2x+ winners with a trailing stop instead of selling at 300 s."""
         rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
-                and not small_climb(t, self.cfg.min_climb_avg_buy_sol)]
+                and not self.rule_skips(t)]
         held = [t.features["runner"] for t in rows if isinstance(t.features.get("runner"), dict)
                 and t.features["runner"].get("run") is not None]
         if len(rows) < 20 or len(held) < 3:
@@ -1875,7 +1923,7 @@ class ShadowBook:
             sold = sold_grad = no_path = 0
             for t in self.trades:
                 if (not t.closed or t.ret_pct is None or not t.entry_price or now - t.ts > days * 86400
-                        or small_climb(t, self.cfg.min_climb_avg_buy_sol)):
+                        or self.rule_skips(t)):
                     continue
                 data = self.store.path_get(t.mint)
                 if not data or not data.get("path"):
@@ -2061,7 +2109,7 @@ class ShadowBook:
         the climbs it skips could open the gate on coins real money would never buy; report audit, Oct 11)."""
         days, cut = self.cfg.live_min_shadow_days, self.cfg.min_climb_avg_buy_sol
         return [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
-                and not small_climb(t, cut)]
+                and not small_climb(t, cut) and not hour_skipped(t, self.cfg.skip_hours_utc)]
 
     def readiness(self, now: float) -> tuple[bool, str]:
         """May BOOST trade real money? Only after enough shadow trades, over enough days, came out ahead."""
@@ -2205,11 +2253,12 @@ class ShadowBook:
         counting 0 for it, so it compares total profit. The noise band is two standard errors of that
         paired difference; a variant only "leads" or "trails" outside it, on `min_triggers`+ triggers."""
         names = list(self.cfg.shadow_variants)
-        # the small-buy climbs the current rules skip are left out on both sides: counted, the "current rules" were
-        # charged with coins they never buy and a variant that dropped them read backwards (report audit, Oct 11)
-        cut = self.cfg.min_climb_avg_buy_sol
+        # the coins the current rules skip (small-buy climbs, skipped hours) are left out on both sides: counted, the
+        # "current rules" were charged with coins they never buy and a variant that dropped them read backwards (report
+        # audit, Oct 11). With the night skip on, "skip 00-06 UTC" equals the rules; the scorecard's night line follows
+        # the night instead
         rows = [t for t in self.trades if t.done and now - t.ts <= days * 86400
-                and all(n in t.variants for n in names) and not small_climb(t, cut)]
+                and all(n in t.variants for n in names) and not self.rule_skips(t)]
         base = [t.ret_pct for t in rows if t.ret_pct is not None]
         if not names or not rows or not base:
             return []

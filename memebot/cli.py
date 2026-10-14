@@ -651,10 +651,8 @@ def cmd_share(args: argparse.Namespace) -> int:
 
 def boost_rule_returns(book, now: float, days: float) -> tuple[list[float], float]:
     """(net % of every closed shadow trade the rule would buy in the last `days`, the days they span)."""
-    from .strategy.boost import small_climb
-
     rows = [t for t in book.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
-            and not small_climb(t, book.cfg.min_climb_avg_buy_sol)]
+            and not book.rule_skips(t)]
     if not rows:
         return [], 0.0
     span = max(1.0, (max(t.exit_ts for t in rows) - min(t.exit_ts for t in rows)) / 86400)
@@ -709,10 +707,8 @@ def live_check(cfg, store, book, now: float, days: float = 14.0,
     ready, why = book.readiness(now)
     check(ready, f"shadow book: {why}")
     rets, span = boost_rule_returns(book, now, days)
-    from .strategy.boost import small_climb
-
     grads = [t.graduated_at is not None for t in book.trades if t.closed and t.exit_ts is not None
-             and now - t.exit_ts <= days * 86400 and not small_climb(t, book.cfg.min_climb_avg_buy_sol)]
+             and now - t.exit_ts <= days * 86400 and not book.rule_skips(t)]
     if grads:
         g, n, z = sum(grads) / len(grads), len(grads), 1.64
         # Wilson's lower bound: the plain interval collapses to 100% when every trade graduated (2 of 2 read "low end

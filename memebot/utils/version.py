@@ -41,6 +41,21 @@ def code_version() -> str:
         return "unknown"
 
 
+@functools.lru_cache(maxsize=64)
+def describe_commit(short: str) -> str | None:
+    """'Oct 10: Hybrid exit on by default' for a commit hash this checkout knows (the report's by-version lines), or
+    None (an unknown hash, or no git)."""
+    if not short or not all(c in "0123456789abcdef" for c in short):
+        return None
+    try:
+        out = subprocess.run(["git", "log", "-1", "--date=format:%b %d", "--format=%cd: %s", short], cwd=REPO,
+                             timeout=5, capture_output=True, text=True, env=_env())
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = out.stdout.strip() if out.returncode == 0 else ""
+    return (text[:77] + "...") if len(text) > 80 else text or None
+
+
 def commits_behind(timeout_s: float = 15.0) -> int | None:
     """How many commits the checked-out branch is behind its remote, or None if that can't be told
     (not a git checkout, no network, no upstream). Never prompts for a login."""

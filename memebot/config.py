@@ -359,6 +359,20 @@ class BoostStrategyConfig(StrategyToggle):
     # watches, 13 of 13 graduating; the 272 replayed graduates, +20.8% vs +5.8% a trade; the home PC's 112, 90%
     # graduating, +24%; the watches again Oct 11, 0 of 14 never graduated). Jul-Sep's opposite didn't hold.
     min_climb_avg_buy_sol: float = 0.0
+    # Ideas #285: no buys (paper or real) in these UTC hours; the shadow book still records every coin then, so the
+    # night keeps being measured ("skipped hour" in the report, and the "skip 00-06 UTC" variant). On by default
+    # since Oct 14 at the owner's call, before the rule set Oct 10 (10+ new nights) was met: night was worse in every
+    # set so far (the home PC's week -21% a trade vs +2-3%; October's graduates +1% vs +6 to +26%; the watches 77%
+    # graduating vs 86%; Oct 12 +10.8% a graduate vs +29.9%). [] = buy at any hour.
+    skip_hours_utc: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5])
+
+    @field_validator("skip_hours_utc")
+    @classmethod
+    def _hours(cls, v: list[int]) -> list[int]:
+        if any(not 0 <= h <= 23 for h in v):
+            raise ValueError("skip_hours_utc takes UTC hours 0-23, e.g. [0, 1, 2, 3, 4, 5]")
+        return sorted(set(v))
+
     shadow_size_sol: float = 0.07      # trade size the shadow trades' fees are computed for
     # Entries aren't a race (the research bought up to a minute after the trigger), so the buy pays a
     # lower priority fee: 0.0003 SOL less per trade is ~0.5 points on a 0.05-0.07 SOL trade. Sells keep

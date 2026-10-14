@@ -15,12 +15,11 @@
 >>> graduate, #310). Your hybrid exit and small-buy skip setting stay as you set them (both are now also the
 >>> defaults). Then send Claude shadow_oct11.csv (or commit it under research/ and push): the out-of-sample test of
 >>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read.
->>> SECOND LOOK AT NIGHT TRADING (you asked, Oct 14): the same export holds every shadow buy since Oct 2 with its
->>> hour, so it's the big read of #285. Claude reads the night (00-06 UTC) against the rule fixed on Oct 10 (10+ new
->>> nights since Oct 10, night below the same day's other hours on most of them, night mean after costs below 0)
->>> and any other bad block of hours, then decides with you whether to stop buying in those hours. The bot has no
->>> switch for that yet (only the shadow variant "skip 00-06 UTC"): if the answer is yes, it's a small setting to
->>> add, paper first.
+>>> NIGHT TRADING (you asked, Oct 14): the pull also turns on the night skip: no buys 00:00-06:00 UTC
+>>> (strategies.boost.skip_hours_utc). The shadow book still follows every night coin, and the report's "skipped
+>>> hours" line says whether the skip pays. The export then gets a second look (research/STATUS.md lists the three
+>>> checks, fixed now): keep 00-06, move the hours, or swap it for a stricter night rule. If the night turns out no
+>>> worse: `memebot set strategies.boost.skip_hours_utc=[]`.
 >>> Optional, 2 minutes: `memebot telegram-setup --allow-update`, then `memebot restart`, so the next update can be
 >>> installed from your phone with /update (Commands.txt section H; turn on Telegram's two-step verification).
 >>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours.
@@ -2839,7 +2838,7 @@ and graduation price curves (`memebot migration-curve`).
     minute's change: none passes a multiple-comparison bar. Half size or skip on choppy coins: not supported.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; WATCH THE CLEAN LINE
 
-285. Skip 00-06 UTC?   [PLAUSIBLE: MEASURING AS A SHADOW VARIANT; 2 MORE NIGHTS OCT 13]
+285. Skip 00-06 UTC?   [ON SINCE OCT 14 (YOUR CALL); THE EXPORT DECIDES]
     research/hours_study.py: night is worse in every set (October graduates -14 points a trade, the watches'
     graduation share 78% vs 86%, the Sep 25-Oct 2 shadow week -29 points), but each October set has only 2 nights,
     matched by day the October gap shrinks to -5 points, and the shadow week's day-block interval crosses 0. The
@@ -2857,7 +2856,14 @@ and graduation price curves (`memebot migration-curve`).
     (04-08 had the worst slide), in case the bad block isn't exactly 00-06. To act on it the bot needs a setting it
     doesn't have yet (real buys skipped in chosen UTC hours; today only the shadow variant skips them): small to add,
     paper first. Also on the list in research/STATUS.md and at the top of this file.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done (the switch: S) | MY CALL: SECOND LOOK ON THE EXPORT, THEN DECIDE
+    Oct 14, later: BUILT AND ON at your call (you: "if we're that confident night loses, cut it out, or use a much
+    stricter filter at night"), before the 10-night rule was met. strategies.boost.skip_hours_utc, default 00-06 UTC:
+    no paper or real buys then; the shadow book still follows the night coins; every "as the rule buys them" number
+    (scorecard, real-money gate, size line, variant table) leaves them out, and a "skipped hours" line in the report
+    compares them with the coins bought (a verdict from 15 night coins on). The stricter-night alternative (buy only
+    at 90%+ at night) is checked on the export with the shadow book's own "buy at 90%" variant: research/STATUS.md
+    has the three checks, fixed before the export exists.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: ON; THE EXPORT DECIDES KEEP / MOVE / STRICTER / OFF
 
 286. Synthetic migration: the buy that completes a curve keeps buying at the pool price   [MEASURED: NO LEAD; IN THE REPORT]
     pump.fun's Oct 7-8 release (docs/SYNTHETIC_MIGRATION.md in pump-fun/pump-public-docs, read Oct 10): a v3 buy

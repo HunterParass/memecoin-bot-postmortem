@@ -42,6 +42,7 @@ def test_live_check_says_go_only_when_every_required_box_passes():
     cfg = Config()
     cfg.risk.risk_per_trade_pct = 0.3          # 1% of the balance a trade
     cfg.risk.max_drawdown_pct = 40.0
+    cfg.strategies.boost.skip_hours_utc = []   # trades at every hour; the night skip (#285) has its own tests
     store = Store(":memory:")
     book = ShadowBook(cfg.strategies.boost, store)
     for i in range(240):                        # 15 days, 95% graduated, a 3x every 20 trades

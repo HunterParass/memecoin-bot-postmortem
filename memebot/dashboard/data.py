@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ..portfolio.store import Store, why_unwatched
-from ..strategy.boost import GRAD_PRICE_SOL, HYBRID_HOLD_X, break_even_grad
+from ..strategy.boost import GRAD_PRICE_SOL, HYBRID_HOLD_X, break_even_grad, hours_label
 
 TICK_POINTS = 600          # most points a lane chart gets (downsampled evenly)
 SPARK_POINTS = 60          # most points a closed trade's sparkline gets
@@ -489,6 +489,8 @@ def bot_settings(cfg, equity_sol: float | None = None) -> list[dict]:
         ("Small-buy skip", "strategies.boost.min_climb_avg_buy_sol",
          f"{b.min_climb_avg_buy_sol:g} SOL a buy" if b.min_climb_avg_buy_sol else "off", ""),
         ("Skips Mayhem coins", "strategies.boost.skip_mayhem", "yes" if b.skip_mayhem else "no", "no buyback on them"),
+        ("No buys in these hours", "strategies.boost.skip_hours_utc",
+         f"{hours_label(b.skip_hours_utc)} UTC" if b.skip_hours_utc else "none", "the night was worse (#285)"),
         ("Trade size", "risk.risk_per_trade_pct", f"{frac * 100:.1f}% of equity" if frac else "-",
          trade_size_note(cfg, frac, equity_sol)),
         ("Smallest trade", "risk.min_position_sol", f"{r.min_position_sol:g} SOL", ""),

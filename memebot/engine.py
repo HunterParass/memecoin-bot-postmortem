@@ -146,7 +146,7 @@ def _decision(why: str) -> str:
                        ("position", "slots full"), ("exposure", "exposure limit"), ("edge", "edge too small"),
                        ("size", "size too small"), ("paused", "paused"), ("kill", "kill switch"),
                        ("daily", "daily loss limit"), ("cooldown", "cooldown"), ("order failed", "order failed"),
-                       ("small-buy climb", "small-buy climb")):
+                       ("small-buy climb", "small-buy climb"), ("skipped hour", "skipped hour")):
         if key in w:
             return label
     return w[:40] or "not bought"
@@ -1212,6 +1212,9 @@ class Engine:
             ok, why = False, halt or "entries paused"
         elif ok and (pause := self.risk.pause(now)):
             why = f"{pause}, paper buys anyway" + (f"; {why}" if why else "")
+        hour = time.gmtime(now).tm_hour
+        if ok and hour in self.cfg.strategies.boost.skip_hours_utc:   # #285: the shadow book still records it
+            ok, why = False, f"skipped hour: {hour:02d}:00 UTC is in strategies.boost.skip_hours_utc (#285)"
         return ok, why
 
     def _drop_pending(self, mint: str, st, decision: str) -> None:

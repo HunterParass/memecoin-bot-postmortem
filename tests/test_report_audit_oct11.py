@@ -126,7 +126,7 @@ def test_verified_ready_for_real_money_standard_error_and_second_by_second_subst
     candle result where there is one: the 100 winners replayed at -10% make the mean -10% -> NO. Open trades and
     never-bought triggers (no_entry) don't count; never-graduates do."""
     def book_of(win):
-        b = ShadowBook(Config().strategies.boost)
+        b = ShadowBook(Config().strategies.boost.model_copy(update={"skip_hours_utc": []}))   # trades at every hour; the night skip (#285) has its own tests
         for i in range(200):
             b.trades.append(shadow(i, NOW - 14.01 * 86400 + i * 6000, win if i % 2 else -10.0, grad=bool(i % 2),
                                    exit_after=1800))
@@ -281,6 +281,7 @@ def test_rule_variant_table_compares_against_the_trades_the_current_rules_buy():
     variant with the small-buy skip applied (leave small_climb() triggers out of `rows`, or count them as not bought
     on both sides)."""
     cfg = Config().strategies.boost
+    cfg.skip_hours_utc = []   # the rules buy at every hour here, so the variant that skips the night differs
     cfg.shadow_variants = {"skip 00-06 UTC": ShadowVariant(skip_hours_utc=[0, 1, 2, 3, 4, 5])}
     book = ShadowBook(cfg)
     i = 0
@@ -306,7 +307,7 @@ def test_by_day_lines_do_not_show_a_half_day_as_a_full_one():
     one trade an hour, Sun Oct 04 shows 12 trades next to 24 on every other day: a quiet day that never happened, on
     the line meant to show whether a week was one lucky day. Fix: start the window at a UTC midnight (7 full days plus
     today so far), or leave the partial first day out."""
-    book = ShadowBook(Config().strategies.boost)
+    book = ShadowBook(Config().strategies.boost.model_copy(update={"skip_hours_utc": []}))   # trades at every hour; the night skip (#285) has its own tests
     for h in range(1, 24 * 8):
         book.trades.append(shadow(h, NOW - h * 3600 - 400, 5.0))
     lines = book.daily_lines(NOW)[1:]

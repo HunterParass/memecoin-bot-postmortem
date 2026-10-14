@@ -1,4 +1,4 @@
-# Where everything stands (Oct 13)
+# Where everything stands (Oct 14)
 
 One page: what the bot does now, what is waiting on the home PC's data and what decides each one, what must happen
 before real money, and what was tested and dropped. Ideas.txt has every idea in full. Its "MY CALL" lines are as
@@ -15,6 +15,7 @@ Only BOOST trades; every other strategy is off because it lost on real data (res
 | Find coins | pump.fun curve coins at 60%+ of the graduation market cap; Mayhem coins skipped (no buyback) | #74, #81 |
 | Buy | a second look 15 s after a coin first reaches 85%, buy if it's at 85-97%; 8% slippage limit; 0.0001 SOL priority fee | #184, #218, #131 |
 | Small-buy skip | **off** (default since Oct 13; four October checks found it skipped the better coins); still recorded | #203 |
+| Night skip | **no buys 00:00-06:00 UTC** (default since Oct 14, your call before the 10-night rule was met; the night was worse in every set); night coins still recorded, the report says if it pays | #285 |
 | On the curve | no stop-loss; a coin not graduated in 120 min is sold | #291, #306 |
 | After graduation | **the hybrid**: at 30 s sell a coin under 1.1x its graduation price, hold the rest (default since Oct 13) | #265, #283 |
 | The sale | 294-306 s after graduation, on the buyback agent's next buy (default since Oct 13); 10% slippage limit | #263, #310, #269 |
@@ -34,7 +35,7 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 | 307 | Telling never-graduates apart at the buy, out of sample | `memebot export-shadow shadow_oct11.csv`, then `python research/nevergrad_entry_study.py --fresh ...` | An entry filter, if anything passes |
 | 263, 265 | The agent-timed sale and the hybrid on our own coins | report: paper vs shadow by exit; "selling at other times" | Keeping them on (expect ~+1 and ~+10 points) |
 | 283 | Judging the hybrid at 15 s instead of 30 s | "selling at other times" (15 s vs 30 s) | Switch only if 15 s leads for 2 weeks |
-| 285 | Skipping 00-06 UTC (**second look on the export, Oct 14**) | the export's hour column; shadow variant "skip 00-06 UTC" | 10+ new nights, night below day on most of them; then whether to stop buying in those hours |
+| 285 | The night skip, now on (**second look on the export, Oct 14**) | the export's hour column; the report's "skipped hours" line | Keep it, change the hours, or swap it for a stricter night rule (below) |
 | 281 | Spike exits (5x take-profit; 3x then a 40% trail) | report: "spike exits" | Switch on if it gains for a week |
 | 217, 216 | The dead-coin exit (sell a curve crash that doesn't bounce) | report: "dead coin" lines | Switch on if it gains and sells no graduates |
 | 198, 208 | Coin types: one-buy launches, one-wallet climbs, small buys | report: "by how it climbed to 85%" | Skip a type that keeps losing for 2-3 weeks |
@@ -49,9 +50,13 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 ### When the home PC's export arrives (`memebot export-shadow`)
 
 1. **#307:** the never-graduate test at the buy, one command (`python research/nevergrad_entry_study.py --fresh ...`).
-2. **#285, night trading (asked for Oct 14):** a second look at 00-06 UTC and every other block of hours on the
-   export, against the rule above. If the night keeps losing, decide whether to stop buying in those hours. The bot
-   needs a new setting for that (today only the shadow variant skips hours): paper first.
+2. **#285, night trading (asked for Oct 14; the skip is on from the pull):** fixed now, before the export exists. On
+   the export's buys since Oct 10, by UTC day: (a) 00-06 against the rest of the same day, the Oct 10 rule (night
+   below day on most days, night mean after costs below 0); (b) every 4-hour block the same way, in case the bad
+   block is another one (04-08 had the worst slide); (c) a stricter night instead of none: the night coins the
+   shadow book's "buy at 90%" variant would have bought, against skipping them. Keep 00-06 if (a) holds; move the
+   hours only if another block passes (a)'s test on its own; switch to (c) only if it beats skipping on most nights.
+   If (a) fails (night no worse), turn the skip off: `memebot set strategies.boost.skip_hours_utc=[]`.
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. **#314:** the pump.fun app's share of the climb's buys, if its screen on S and W passes (research/LEAD_T_OCT14.md).
 

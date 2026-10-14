@@ -58,6 +58,7 @@ strategies:
     buy_confirm_s: 0              # older wait (used only with buy_check_s: 0)
     max_creator_fee_bps: 100      # skip coins whose creator set a fee above 1% a side (Ideas #195)
     min_climb_avg_buy_sol: 0.0    # off: skipping small-buy climbs dropped the better coins in October (#203)
+    skip_hours_utc: [0, 1, 2, 3, 4, 5]   # no buys 00:00-06:00 UTC, the night was worse (#285); [] = any hour
     skip_mayhem: true             # pump.fun's Mayhem (AI-agent) coins get no BOOST buyback
     insider_alarm: false          # sell on the curve if the biggest holders at the buy sell 10% of their bag (#179)
     buy_wait_minutes: 120         # stop watching a trigger after this long

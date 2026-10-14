@@ -610,6 +610,7 @@ def asdict_(t):
 
 def test_live_readiness_needs_enough_shadow_trades_days_and_profit():
     cfg = old_levels(Config()).strategies.boost
+    cfg.skip_hours_utc = []   # trades at every hour; the night skip (#285) has its own tests
     book = ShadowBook(cfg)
     ready, why = book.readiness(NOW)
     assert not ready and "no shadow trades" in why

@@ -141,6 +141,7 @@ def test_a_large_window_stays_fast():
 
 def gate_book(n_window=40, live_min_trades=None):
     cfg = Config().strategies.boost
+    cfg.skip_hours_utc = []   # trades at every hour; the night skip (#285) has its own tests
     if live_min_trades is not None:
         cfg.live_min_shadow_trades = live_min_trades
     book = ShadowBook(cfg)
