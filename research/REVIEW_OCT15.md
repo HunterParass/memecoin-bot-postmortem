@@ -18,3 +18,14 @@ against the files it cites; all nine hold. What each means for us and what we do
 The reviewer's three new test ideas (decisions unchanged by future data; outcomes collected for every eligible
 buy, the unresolved ones booked as total losses; the result without each of the five biggest launch operators) are
 sound and go in Ideas.txt as leads.
+
+## The reviewer's dry run of its go/no-go (Oct 15), checked
+
+On research/shadow_oct2.csv (the only trade-level file in the repo): 169 buys, +14.872% a trade, 90.5% graduated,
++5.48% without the best coin, score 1.686878 on the 6 whole days: all reproduced exactly here. Its own verdict:
+insufficient data (6 days, 152 buys), as designed. At a zero edge its simulated test said GO in 0.03% of two-year
+runs. Its time-to-GO table is optimistic for two reasons it partly states: it resampled only 6 days (their spread is
+about half a single trade's, so the bad swings are missing) and ran at that week's 25 buys a day (the shadow book now
+records ~100). It found a real weakness in its own design, which our version shares: tests that renew on a timer,
+each needing a higher bar, leave a chance of never passing even with a real edge. To revisit once real data is in:
+one test per settings version instead of a 90-day timer. Its break-even share on that week: ~75%, 95% range 69-83%.
