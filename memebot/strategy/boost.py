@@ -499,6 +499,49 @@ def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_
     return exit_t, ret, reason
 
 
+def hybrid_on_path(path: dict, graduated_at: float, ref_ret: float, at_s: float, hold_x: float, sale_s: float,
+                   fixed_pct: float) -> tuple[float, str, str] | None:
+    """The hybrid (#265) on a stored 1-second price path, against the trade's fixed-sale result `ref_ret`: judged on the
+    price at g+`at_s` as the bot judges it; a coin under `hold_x` the graduation price sells TICK_DELAY_S later, the
+    rest keeps the fixed sale. The difference is priced on the same path as the report's exit-timing line (points of
+    the stake). None when the path doesn't cover the moments."""
+    t0, rows = path.get("t0"), path.get("path") or []
+    if t0 is None or not rows:
+        return None
+    secs = [r[0] for r in rows]
+
+    def at(x: float) -> float | None:
+        i = bisect.bisect_right(secs, x - t0) - 1
+        return rows[i][1] if i >= 0 and secs[-1] >= x - t0 - 1 else None
+
+    seen = at(graduated_at + at_s)
+    if seen is None:
+        return None
+    if seen >= hold_x * GRAD_PRICE_SOL:
+        return ref_ret, f"held past {at_s:g}s ({seen / GRAD_PRICE_SOL:.2f}x)", "ticks"
+    p, base = at(graduated_at + at_s + TICK_DELAY_S), at(graduated_at + sale_s + TICK_DELAY_S)
+    if not p or not base:
+        return None
+    gross = 1 + ref_ret / 100 + fixed_pct / 100
+    return (ref_ret + (p / base - 1) * gross * 100,
+            f"hybrid exit: {seen / GRAD_PRICE_SOL:.2f}x at {at_s:g}s, under {hold_x:g}x", "ticks")
+
+
+def hybrid_on_candles(candles: list, graduated_at: float, entry_price: float | None, ref_ret: float, at_s: float,
+                      hold_x: float, costs: "SideCosts") -> tuple[float, str, str] | None:
+    """The same on saved 1-minute candles (no 1-second path): the price at g+`at_s` read inside its minute, as the
+    fixed sale reads its own; a coin under `hold_x` sells there."""
+    x = graduated_at + at_s
+    c = next((c for c in candles if c[0] <= x < c[0] + 60), None)
+    if c is None or not entry_price:
+        return None
+    seen = c[1] + (c[4] - c[1]) * (x - c[0]) / 60
+    if seen >= hold_x * GRAD_PRICE_SOL:
+        return ref_ret, f"held past {at_s:g}s ({seen / GRAD_PRICE_SOL:.2f}x)", "candles"
+    ret = (seen / entry_price * (1 - costs.buy_pct / 100) * (1 - costs.sell_amm_pct / 100) - costs.fixed_pct / 100 - 1)
+    return ret * 100, f"hybrid exit: {seen / GRAD_PRICE_SOL:.2f}x at {at_s:g}s, under {hold_x:g}x", "candles"
+
+
 def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: ShadowVariant,
                    candles: list[tuple], graduated_at: float | None, now: float, costs: SideCosts,
                    stop_pct: float, exit_after_s: float, curve_time_stop_s: float | None,
@@ -801,6 +844,12 @@ class ShadowTrade:
     # {"ret": None} if it never got there): the entry rules' common reference (#191) while the buy rule
     # itself enters on a candle close
     touch: dict = field(default_factory=dict)
+    # the same trade under the exits the bot trades when they differ from the fixed sale above (the 30 s hybrid; outside
+    # review, finding 1, Oct 15): `policy_key` names the exits that scored it, `policy_src` "ticks" or "candles"
+    policy_ret_pct: float | None = None
+    policy_reason: str | None = None
+    policy_key: str = ""
+    policy_src: str = ""
 
     def reference(self) -> dict | None:
         """The trade the entry rules are compared on (#191): the first-touch replay, else the shadow trade."""
@@ -920,8 +969,11 @@ class ShadowBook:
 
     def __init__(self, cfg: BoostStrategyConfig, store=None, api=None, costs: CostModel | None = None,
                  sol_price_usd: float = 150.0, stop_pct: float = 30.0, exit_after_s: float = 180.0,
-                 curve_time_stop_s: float | None = None, rpc=None, record_api=None) -> None:
+                 curve_time_stop_s: float | None = None, rpc=None, record_api=None, hybrid_at_s: float = 0.0,
+                 hybrid_hold_x: float = HYBRID_HOLD_X) -> None:
         self.cfg = cfg
+        # the bot's 30 s hybrid (#265), when on: scored as each trade's policy result (policy_once), beside the fixed sale
+        self.hybrid_at_s, self.hybrid_hold_x = hybrid_at_s, hybrid_hold_x
         self.rpc = rpc  # SolanaRpc: the largest holders at each trigger
         # PumpSwapApi for curve tapes and price paths (#136/#137): a separate, slower client, so their
         # page-heavy downloads can't rate-limit the lookups that trading depends on
@@ -1103,6 +1155,7 @@ class ShadowBook:
                         # readiness gate prefers it to the candle result
                         t.tick_ret_pct = t.tick_reason = None
                         t.path_tries = 0
+                        t.policy_key = ""   # and under the bot's exits again (policy_once)
                         t.touch = {}   # the entry rules' reference is re-scored below
                     # graduated while we held it: a coin we sold on the curve (the time stop) that graduated later
                     # is a never-graduate for this trade, however late the bot looked it up (report audit, Oct 11)
@@ -1366,6 +1419,7 @@ class ShadowBook:
             if res is not None:
                 _, t.tick_ret_pct, t.tick_reason = res
                 t.tick_ret_pct = round(t.tick_ret_pct, 3)
+                t.policy_key = ""   # re-scored under the bot's exits on this path (policy_once)
                 done += 1
             if self.store is not None and ticks:
                 per_s: dict[int, float] = {}
@@ -1418,6 +1472,55 @@ class ShadowBook:
                 per_rule[r].append(res[r])
         return n, per_rule
 
+    @property
+    def policy_key(self) -> str:
+        """The exits a policy result was scored under ("" while they're the fixed sale itself)."""
+        if not self.hybrid_at_s:
+            return ""
+        return f"hybrid {self.hybrid_at_s:g}s {self.hybrid_hold_x:g}x, sale {self.exit_after_s:g}s"
+
+    def result(self, t: ShadowTrade) -> float:
+        """A closed trade's net % under the exits the bot trades: with the 30 s hybrid on, its policy result once
+        scored (outside review, finding 1, Oct 15: the gate, the scorecard and the size line judged the fixed 300 s sale
+        while the bot sold with the hybrid); else, or until then, the fixed sale, second by second where replayed."""
+        key = self.policy_key
+        if key and t.policy_key == key and t.policy_ret_pct is not None:
+            return t.policy_ret_pct
+        return t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+
+    def policy_once(self, now: float, max_n: int = 300, persist: bool = True) -> int:
+        """Score closed trades under the bot's exits (the hybrid) from what the journal already holds: the 1-second
+        price path where there is one, else the saved candles. No lookups. Returns how many were scored."""
+        key = self.policy_key
+        if not key or self.costs is None:
+            return 0
+        todo = [t for t in self.trades if t.closed and t.exit_ts is not None and t.policy_key != key][:max_n]
+        candles = None
+        for t in todo:
+            ref = t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+            g = t.graduated_at
+            res = None
+            if g is None or t.exit_ts < g + self.hybrid_at_s:
+                res = (ref, t.tick_reason or t.reason, "ticks" if t.tick_ret_pct is not None else "candles")
+            elif self.store is not None:
+                path = self.store.path_get(t.mint)
+                if path and path.get("path"):
+                    res = hybrid_on_path(path, g, ref, self.hybrid_at_s, self.hybrid_hold_x, self.exit_after_s,
+                                         self.costs.fixed_pct)
+                if res is None:
+                    if candles is None:
+                        candles = self.store.candles_all()
+                    saved = candles.get(t.mint) or {}
+                    res = hybrid_on_candles(saved.get("candles") or [], g, t.entry_price, t.ret_pct,
+                                            self.hybrid_at_s, self.hybrid_hold_x, self.costs)
+            if res is None:
+                continue
+            t.policy_ret_pct, t.policy_reason, t.policy_src = round(res[0], 3), res[1], res[2]
+            t.policy_key = key
+        if persist and todo:
+            self._persist(todo)
+        return len(todo)
+
     def rule_skips(self, t: ShadowTrade) -> bool:
         """A trigger today's rule doesn't buy: a small-buy climb (with that skip on) or a coin in a skipped hour
         (#285). Every "as the rule buys them" number leaves these out; the shadow book still follows them."""
@@ -1440,13 +1543,13 @@ class ShadowBook:
                  and hour_skipped(t, hours)]
         if not night:
             return []
-        rets = [t.ret_pct for t in night]
+        rets = [self.result(t) for t in night]
         ng, xs = sum(t.graduated_at is not None for t in night) / len(night), statistics.mean(rets)
         line = (f"  skipped hours ({hours_label(hours)} UTC, not bought, #285): {len(night)} in the shadow book, "
                 f"graduated {ng:.0%}, averaged {xs:+.0f}% (typical {statistics.median(rets):+.0f}%)")
         if not kept:
             return [line]
-        kg, ka = sum(t.graduated_at is not None for t in kept) / len(kept), statistics.mean(t.ret_pct for t in kept)
+        kg, ka = sum(t.graduated_at is not None for t in kept) / len(kept), statistics.mean(self.result(t) for t in kept)
         out = [line + f"; the coins bought {kg:.0%} and {ka:+.0f}%"]
         if len(night) < SKIP_VERDICT_N:
             out.append(f"  -> {len(night)} so far; the line judges the skip from {SKIP_VERDICT_N} on")
@@ -1469,17 +1572,21 @@ class ShadowBook:
         ref = cut if cut > 0 else SKIP_REF_CUT
         others = [t for t in kept if not small_climb(t, ref)]   # the coins the skip line compares the climbs with
         out = [f"BOOST scorecard, last {days:.0f} days (shadow trades under today's rules; [what the history says]):"]
+        if self.policy_key and kept:
+            scored = sum(t.policy_key == self.policy_key for t in kept)
+            out.append(f"  results under the bot's exits (the {self.hybrid_at_s:g} s hybrid, then the {self.exit_after_s:g} s "
+                       f"sale): {scored} of {len(kept)} scored, the rest at the fixed sale until they are")
         grad = mid = 0.0
         if kept:
-            rets = [t.ret_pct for t in kept]
+            rets = [self.result(t) for t in kept]   # under the bot's exits (finding 1, Oct 15)
             avg, med, mid = statistics.mean(rets), statistics.median(rets), middle_mean(rets)
             rest = f"{statistics.mean(sorted(rets)[:-1]):+.1f}%" if len(rets) > 1 else "n/a"
             grad = sum(t.graduated_at is not None for t in kept) / len(kept)
             se = (grad * (1 - grad) / len(kept)) ** 0.5
             jack = sum(r >= 200 for r in rets)
-            bar, measured = break_even_grad(kept)
+            bar, measured = break_even_grad(kept, self.result)
             c0, c1 = self.costs, self.realistic_costs
-            audited = (break_even_grad(kept, lambda t: c1.renet(c0, t.ret_pct, t.graduated_at is not None))[0]
+            audited = (break_even_grad(kept, lambda t: c1.renet(c0, self.result(t), t.graduated_at is not None))[0]
                        if measured and c0 is not None and c1 is not None else None)
             out.append(f"  {len(kept)} trades: average {avg:+.1f}%, typical {med:+.1f}%, without the best one {rest}, "
                        f"middle 80% {mid:+.1f}%   [average +6.7% to +22.6% a trade]")
@@ -1543,7 +1650,7 @@ class ShadowBook:
                        f"changed the BOOST.")
             return out
         se = (grad * (1 - grad) / len(kept)) ** 0.5
-        bar, _ = break_even_grad(kept)
+        bar, _ = break_even_grad(kept, self.result)
         if grad - 1.64 * se > bar:
             money = (f"and {grad:.0%} graduating is above the ~{bar:.0%} it needs: likely profitable if "
                      f"the winners are as big as in the history")
@@ -1852,8 +1959,7 @@ class ShadowBook:
                 and now - t.exit_ts <= days * 86400 and not self.rule_skips(t)]
         if len(rows) < 5:
             return None
-        rets = sorted(c1.renet(c0, t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct,
-                               t.graduated_at is not None) for t in rows)
+        rets = sorted(c1.renet(c0, self.result(t), t.graduated_at is not None) for t in rows)
         ticks = sum(t.tick_ret_pct is not None for t in rows)
         rest = statistics.mean(rets[:-3]) if len(rets) > 3 else float("nan")
         return (f"  at audited costs (#268: the fees as charged, no slippage padding, {REALISTIC_PRIORITY_FEE_SOL:g} SOL "
@@ -2129,7 +2235,7 @@ class ShadowBook:
             return False, (f"the last {days:.0f} days' shadow trades start only {covered:.1f} days ago (the bot "
                            f"wasn't running before that)")
         # The second-by-second replay where it exists: the candles flatter crashes (#136, #171).
-        window = [t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct for t in trades]
+        window = [self.result(t) for t in trades]   # under the bot's exits (the hybrid), second by second where replayed
         if len(window) < cfg.live_min_shadow_trades:
             return False, f"{len(window)} of {cfg.live_min_shadow_trades} shadow trades in the last {days:.0f} days"
         avg = statistics.mean(window)

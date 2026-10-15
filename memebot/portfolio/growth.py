@@ -167,7 +167,7 @@ def gate_returns(book, now: float) -> list[float]:
     """The returns (fractions) of the trades the real-money gate averages (ShadowBook.gate_trades: closed, as the
     rule buys them, an exit in the last live_min_shadow_days), the second-by-second replay where there is one, else
     the candle replay; both after the book's costs."""
-    return [(t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct) / 100.0 for t in book.gate_trades(now)]
+    return [book.result(t) / 100.0 for t in book.gate_trades(now)]   # the gate's own numbers (finding 1, Oct 15)
 
 
 def report_lines(book, cfg, now: float) -> list[str]:

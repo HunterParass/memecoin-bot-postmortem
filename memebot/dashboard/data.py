@@ -250,13 +250,13 @@ def summary(store: Store, cfg, now: float) -> dict:
         book = boost_book(cfg, store)
         kept, skipped = book.scorecard_sets(now)
         grad = sum(t.graduated_at is not None for t in kept) / len(kept) if kept else None
-        bar, measured = break_even_grad(kept) if kept else (None, False)
+        bar, measured = break_even_grad(kept, book.result) if kept else (None, False)
         ready, why = book.readiness(now)
         out["boost"] = {
             "trades_7d": len(kept), "graduated": grad,
             "graduated_se": (grad * (1 - grad) / len(kept)) ** 0.5 if kept and grad is not None else None,
             "break_even": bar, "break_even_measured": measured,
-            "avg_pct_7d": sum(t.ret_pct for t in kept) / len(kept) if kept else None,
+            "avg_pct_7d": sum(book.result(t) for t in kept) / len(kept) if kept else None,
             "ready": ready, "ready_why": why, "size_lines": report_lines(book, cfg, now),
             "trade_fraction": position_fraction(cfg),
         }
@@ -391,7 +391,7 @@ def insights(store: Store, cfg, now: float, days: float = 30.0) -> dict:
             if kept:
                 weeks.append({"end": hi, "n": len(kept),
                               "graduated": sum(t.graduated_at is not None for t in kept) / len(kept),
-                              "avg_pct": sum(t.ret_pct for t in kept) / len(kept), "all": len(ts)})
+                              "avg_pct": sum(book.result(t) for t in kept) / len(kept), "all": len(ts)})
     except Exception as exc:
         weeks = [{"error": f"{type(exc).__name__}: {exc}"}]
     findings = _findings(exits, losers, lag, weeks, len(rows))

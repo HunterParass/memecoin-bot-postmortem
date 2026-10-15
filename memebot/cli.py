@@ -479,8 +479,14 @@ def boost_book(cfg, store, **kw):
 
     ex = cfg.exits_for("boost")
     kw.setdefault("costs", CostModel(cfg.execution))
-    return ShadowBook(cfg.strategies.boost, store, stop_pct=ex.stop_loss_pct, exit_after_s=ex.boost_sell_after_s,
-                      curve_time_stop_s=ex.time_stop_minutes * 60 if ex.time_stop_minutes < 1e6 else None, **kw)
+    book = ShadowBook(cfg.strategies.boost, store, stop_pct=ex.stop_loss_pct, exit_after_s=ex.boost_sell_after_s,
+                      curve_time_stop_s=ex.time_stop_minutes * 60 if ex.time_stop_minutes < 1e6 else None,
+                      hybrid_at_s=ex.boost_hybrid_at_s, hybrid_hold_x=ex.boost_hybrid_hold_x, **kw)
+    if "api" not in kw and store is not None:   # a reader of the journal (report, live-check, dashboard): score
+        import time as _time                   # what the running bot hasn't yet, in memory only
+
+        book.policy_once(_time.time(), max_n=10**6, persist=False)
+    return book
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -656,7 +662,7 @@ def boost_rule_returns(book, now: float, days: float) -> tuple[list[float], floa
     if not rows:
         return [], 0.0
     span = max(1.0, (max(t.exit_ts for t in rows) - min(t.exit_ts for t in rows)) / 86400)
-    return [t.ret_pct for t in rows], span
+    return [book.result(t) for t in rows], span   # under the bot's exits (finding 1, Oct 15)
 
 
 def size_check_lines(cfg, book, now: float, days: float = 30.0, per_month: int | None = None) -> list[str]:

@@ -1652,7 +1652,9 @@ class Engine:
         if msg:
             log.info(msg)
             self.store.event("boost_model", msg, ts=now)
-        return n + await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
+        n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
+        self.shadow.policy_once(now)   # the same trades under the bot's exits, from the journal (finding 1, Oct 15)
+        return n
 
     async def _grad_watch(self, now: float) -> None:
         """Ideas #232: one email when the last 50 shadow trades graduate under the ~80% the rule needs to break even
