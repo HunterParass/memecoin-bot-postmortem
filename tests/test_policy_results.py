@@ -75,3 +75,40 @@ def test_the_gate_and_the_size_line_read_the_trade_under_the_bots_exits(tmp_path
     plain = ShadowBook(cfg.strategies.boost, store, exit_after_s=300.0)
     plain.trades = [t]
     assert plain.policy_key == "" and plain.result(t) == -20.0
+
+
+def test_a_never_graduates_2h_sale_is_priced_on_the_curves_own_trades(tmp_path):
+    """Finding 5: a trade held over an hour kept only its first 15 minutes of trades, so the gate scored its curve sale
+    on candles while short trades got second-by-second prices. Now: the last trade before the sale is the curve's price."""
+    import asyncio
+
+    from memebot.strategy.boost import curve_exit
+
+    t0 = NOW - 4 * 3600
+    path = {"t0": t0, "path": [[s, 0.9 * GRAD_PRICE_SOL] for s in range(0, 900)]}
+    sale = t0 + 7200 + TICK_DELAY_S
+    rows = [[t0 + 5000, "W", False, 0.1, 1e5, 0.3 * GRAD_PRICE_SOL], [t0 + 6000, "W", False, 0.1, 1e5, 0.2 * GRAD_PRICE_SOL]]
+    ret = curve_exit(path, rows, t0, sale, COSTS)       # nobody traded at the sale: the last trade, 0.2x, is the price
+    assert ret == pytest.approx((0.2 / 0.9 * (1 - 0.0125) * (1 - 0.0125) - 0.005 - 1) * 100)
+    assert curve_exit(None, rows, t0, sale, COSTS) is None and curve_exit(path, [], t0, sale, COSTS) is None
+
+    class Api:
+        calls = 0
+
+        async def trades_between(self, mint, since, before, pages):
+            Api.calls += 1
+            return rows, True
+
+    store = Store(str(tmp_path / "j.db"))
+    cfg = Config()
+    cfg.strategies.boost.skip_hours_utc = []
+    book = boost_book(cfg, store, record_api=Api(), api=None)
+    t = shadow(1, t0, -75.0, grad=False, exit_after=7260)
+    t.tick_reason = "first 15 minutes only (for the entry rules)"
+    book.trades = [t]
+    store.path_put(t.mint, t.ts, path)
+    assert asyncio.run(book.late_exits_once(NOW)) == 1 and Api.calls == 1
+    mine = curve_exit(path, rows, t0, sale, book.costs)   # the book's own costs
+    assert t.tick_ret_pct == pytest.approx(mine, abs=1e-3) and t.tick_reason.startswith("time stop, priced")
+    assert book.result(t) == pytest.approx(mine, abs=1e-3)
+    assert asyncio.run(book.late_exits_once(NOW)) == 0          # priced once

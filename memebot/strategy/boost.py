@@ -499,6 +499,24 @@ def simulate_ticks(entry_ts: float, ticks: list[tuple[float, float]], graduated_
     return exit_t, ret, reason
 
 
+def curve_exit(path: dict | None, rows: list[list], entry_ts: float, sale_ts: float, costs: "SideCosts") -> float | None:
+    """A curve sale's net % (finding 5): the entry on the stored first-15-minute path (1-s prices, TICK_DELAY_S after the
+    buy), the exit at the curve's price at `sale_ts`: the median of the trades within a second of it, else the last
+    trade before it. `rows` [ts, wallet, is_buy, sol, tokens, price_sol] oldest first. None without either price."""
+    if not path or not path.get("path") or path.get("t0") is None:
+        return None
+    t0, prow = path["t0"], path["path"]
+    secs = [r[0] for r in prow]
+    i = bisect.bisect_right(secs, entry_ts + TICK_DELAY_S - t0) - 1
+    entry = prow[i][1] if i >= 0 else None
+    trades = [(r[0], r[5]) for r in rows if r[5] and r[5] > 0 and r[0] <= sale_ts + 1.0]
+    if not entry or not trades:
+        return None
+    near = [px for ts, px in trades if abs(ts - sale_ts) <= 1.0]
+    exit_px = statistics.median(near) if near else trades[-1][1]
+    return (exit_px / entry * (1 - costs.buy_pct / 100) * (1 - costs.sell_curve_pct / 100) - costs.fixed_pct / 100 - 1) * 100
+
+
 def hybrid_on_path(path: dict, graduated_at: float, ref_ret: float, at_s: float, hold_x: float, sale_s: float,
                    fixed_pct: float) -> tuple[float, str, str] | None:
     """The hybrid (#265) on a stored 1-second price path, against the trade's fixed-sale result `ref_ret`: judged on the
@@ -840,6 +858,7 @@ class ShadowTrade:
     tick_ret_pct: float | None = None   # the same trade replayed on every trade's price (#136)
     tick_reason: str | None = None
     path_tries: int = 0
+    late_tries: int = 0                 # lookups of a long trade's exit on the curve's own trades (finding 5)
     # the same trigger bought at first touch of the buy level ({"ret", "entry_ts", "entry_px", "exit_ts"},
     # {"ret": None} if it never got there): the entry rules' common reference (#191) while the buy rule
     # itself enters on a candle close
@@ -1429,6 +1448,52 @@ class ShadowBook:
                                                                         for s, p in sorted(per_s.items())]})
             self._persist([t])
         return done
+
+    async def late_exits_once(self, now: float, max_n: int = 2) -> int:
+        """Outside review, finding 5 (Oct 15): a trade held over an hour (nearly always a coin that never graduated, sold
+        on the curve by the 2 h time stop) keeps only its first 15 minutes of trades, so the gate scored its exit on
+        candles while the short trades got second-by-second prices. Its sale is now priced on the curve's own trades:
+        a bonding curve's price moves only when someone trades, so the last trade before the sale moment is the price
+        a sale would get then (plus our own small impact, which the book's costs already carry); the entry comes from
+        the first-15-minute path already kept. One lookup a trade. Returns how many were priced."""
+        api = self.record_api
+        if (api is None or self.costs is None or self.store is None or self.curve_time_stop_s is None
+                or not hasattr(api, "trades_between")):
+            return 0
+        todo = [t for t in self.trades if t.closed and t.tick_ret_pct is None and t.graduated_at is None
+                and t.exit_ts is not None and t.exit_ts - t.ts > PATH_MAX_WINDOW_S and now - t.exit_ts >= 120
+                and now - t.ts <= VARIANT_BACKFILL_S and t.late_tries < TAPE_TRIES
+                and now >= self._retry_at.get(f"late:{t.mint}", 0.0)]
+        todo.sort(key=lambda t: -t.ts)
+        done = 0
+        for t in todo[:max_n]:
+            t.late_tries += 1
+            path = self.store.path_get(t.mint)
+            sale = (t.entry_ts or t.ts) + self.curve_time_stop_s + TICK_DELAY_S
+            try:
+                rows, _ = await api.trades_between(t.mint, None, sale + 1.0, 1)   # the last 100 trades up to the sale
+            except Exception as exc:
+                log.debug("late exit of %s: %s", t.symbol, exc)
+                self._retry_at[f"late:{t.mint}"] = now + RETRY_AFTER_S
+                self._persist([t])
+                break  # usually a rate limit
+            res = curve_exit(path, rows, t.entry_ts or t.ts, sale, self.costs)
+            if res is not None:
+                t.tick_ret_pct, t.tick_reason = round(res, 3), "time stop, priced on the curve's own trades"
+                t.policy_key = ""   # scored again under the bot's exits (unchanged for a never-graduate)
+                done += 1
+            self._persist([t])
+        return done
+
+    def late_exit_line(self, now: float, days: float = 14.0) -> str | None:
+        """Finding 5: the never-graduates' 2 h sales on the curve's own trades next to the same sales on candles."""
+        rows = [t for t in self.trades if t.closed and t.graduated_at is None and t.tick_ret_pct is not None
+                and (t.tick_reason or "").startswith("time stop, priced") and now - t.ts <= days * 86400]
+        if len(rows) < 3:
+            return None
+        ticks, cand = statistics.mean(t.tick_ret_pct for t in rows), statistics.mean(t.ret_pct for t in rows)
+        return (f"  never-graduates' time-stop sales, {len(rows)} in {days:.0f} days: {ticks:+.1f}% priced on the curve's "
+                f"own trades vs {cand:+.1f}% on candles ({ticks - cand:+.1f} points; the gate uses the first)")
 
     def slippage_line(self, now: float, days: float = 14.0) -> str | None:
         """Where the bot's BOOST buys really filled vs where the shadow replay assumed (task #67)."""
@@ -2399,7 +2464,7 @@ class ShadowBook:
         """What the insider alarm (#179) did or would have done. Sold paper trades are compared with their shadow
         twins (which held); in watch mode, selling at the recorded alarm price is compared with holding, over
         every watched trigger the buy rule bought. Positive means the alarm saves money."""
-        shadow = {t.mint: t.ret_pct for t in self.trades if t.closed}
+        shadow = {t.mint: self.result(t) for t in self.trades if t.closed}   # under the bot's exits (Oct 15)
         pairs = [((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]) for r in closed_positions
                  if r["strategy"] == "boost" and (r["exit_reason"] or "").startswith("insiders sold")
                  and r["mint"] in shadow and r["entry_sol"]]

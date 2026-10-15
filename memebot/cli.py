@@ -1381,12 +1381,12 @@ def cmd_report(args: argparse.Namespace) -> int:
         if pvs:
             plain(pvs)
             ex = cfg.exits_for("boost")
-            hyb = ex.boost_hybrid_at_s
-            if hyb > 0 or ex.boost_sell_on_agent_buy:   # audit, Oct 10: the shadow book still scores the 300 s sale
-                how = " and ".join(([f"the g+{hyb:.0f} hybrid exit"] if hyb > 0 else [])
-                                   + (["the sale on the buyback agent's buy"] if ex.boost_sell_on_agent_buy else []))
-                plain(f"    (paper sells with {how}, the shadow book with the 300 s sale: the gap includes their "
-                      f"effect; 'selling at other times' compares them on the same coins)")
+            if ex.boost_hybrid_at_s > 0 or ex.boost_sell_on_agent_buy:
+                # Oct 15 (outside review, finding 1): the twins are scored under the same hybrid exit, so the gap is the
+                # fills; the agent-timed sale isn't in the twins (it needs the agent's buys, ~+1 point)
+                plain("    (the twins are scored under the bot's own exits: the gap is the fills"
+                      + ("; the sale on the buyback agent's buy isn't in the twins, ~+1 point to paper"
+                         if ex.boost_sell_on_agent_buy else "") + ")")
         pol = book.pool_open_line(awake, now)
         if pol:
             plain(pol)
@@ -1410,6 +1410,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         dcl = book.dead_coin_line(now)
         if dcl:
             plain(dcl)
+        lel = book.late_exit_line(now)
+        if lel:
+            plain(lel)
         run = book.runner_line(now)
         if run:
             plain(run)
