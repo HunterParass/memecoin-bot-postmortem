@@ -20,6 +20,8 @@
 >>> hours" line says whether the skip pays. The export then gets one test fixed in advance (research/STATUS.md):
 >>> it passes, the skip stays; it fails, `memebot set strategies.boost.skip_hours_utc=[]`. Moving the hours or a
 >>> stricter night rule are only reported on the export and need a later stretch of data (outside review, Oct 15).
+>>> ALSO AT HOME (Oct 15, #316): `python research/pace_week_study.py` (2 minutes, reads the journal, no export):
+>>> do slow market hours or weekends lose? Both tests are fixed in advance; paste Claude what it prints.
 >>> Optional, 2 minutes: `memebot telegram-setup --allow-update`, then `memebot restart`, so the next update can be
 >>> installed from your phone with /update (Commands.txt section H; turn on Telegram's two-step verification).
 >>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours.
@@ -1092,7 +1094,7 @@ and graduation price curves (`memebot migration-curve`).
     features holding in both halves, the graduation model's AUC and verdict, the fill checks, readiness.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: BUILT
 
-140. Market pace log   [BUILD LATER]
+140. Market pace log   [DONE OCT 15 (#316): THE JOURNAL ALREADY HELD IT; NOW ON EVERY TRIGGER]
     Store pump.fun's launches and graduations per hour (from the free stream) so
     regime questions can be checked against our own trades later.
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
@@ -1207,16 +1209,16 @@ and graduation price curves (`memebot migration-curve`).
 
  -- New hypotheses to research --
 
-155. Narrative contagion   [RESEARCH]
+155. Narrative contagion   [RESEARCH; NAMES RECORDED FROM OCT 15 (#316)]
     When a coin graduates big, do other coins with the same theme reach 60%
     and graduate more often in the next hour?
     IMPORTANCE 3 | RISK - | COST free | EFFORT M | MY CALL: RESEARCH LATER
 
-156. Weekends vs weekdays for BOOST   [RESEARCH]
+156. Weekends vs weekdays for BOOST   [PRE-REGISTERED OCT 15 (#316): RUNS AT HOME]
     Check with two weeks of shadow data.
     IMPORTANCE 2 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
 
-157. Graduations per hour as a live switch input   [RESEARCH]
+157. Graduations per hour as a live switch input   [PRE-REGISTERED OCT 15 (#316): RUNS AT HOME]
     The day-ahead version failed (#98). An hour-level version from the bot's own
     stream (#140) hasn't been tested.
     IMPORTANCE 3 | RISK - | COST free | EFFORT S | MY CALL: AFTER #140
@@ -1292,12 +1294,12 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT S | MY CALL: AFTER ~30 PAPER TRADES
     Sept 29: after ~30 paper BOOST trades, compare the paper fills with the shadow fills (#91).
 
-168. Scam-name filter   [BUILD LATER]
+168. Scam-name filter   [NAMES RECORDED FROM OCT 15 (#316)]
     Skip tickers that impersonate big coins or promise freebies (USDC, SOL,
     "airdrop", "claim", "reward"). Cheap and obvious.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
 
-169. Reused images   [MAYBE]
+169. Reused images   [PICTURES RECORDED FROM OCT 15 (#316)]
     Record an image hash per trigger; the same picture across launches marks a
     low-effort clone farm. Test on shadow data.
     IMPORTANCE 2 | RISK LOW | COST free | EFFORT S | MY CALL: RECORD IT
@@ -3332,6 +3334,30 @@ and graduation price curves (`memebot migration-curve`).
     scored), and paper fills get a little worse where coins moved during the ~1 s latency. Both are the honest
     numbers; a step in the paper line at the pull is this, not the market.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done (3 of 9) | MY CALL: KEEP THE REVIEWER ON STATISTICS
+
+316. Four cheap things while ChatGPT researches: pace, weekends, pictures, launch operators   [BUILT OCT 15; 2 TESTS AT HOME]
+    Picked from the open ideas (#140, #155-#157, #168, #169) and the outside review's concentration check.
+    - Market pace (#140, #157): the journal already holds it (every launch for 30 days, every graduation for 45), so
+      "do slow hours lose?" can be tested on our own buys since Oct 2 with nothing new to wait for. Pre-registered in
+      research/pace_week_study.py before the journal is read. SLOW = the bottom third of graduations in the hour
+      before the buy. It is a LEAD only if SLOW trails the rest with a day-block 90% interval below 0, SLOW loses
+      money, and SLOW trails on most days. A lead is measured for two weeks before any rule. Each trigger now also
+      records launches_1h, grads_1h and launch_gap_1h_s (a long gap means the feed was down).
+    - Weekends (#156): the same script and the same bar; needs 4+ weekend days. Earlier looks found nothing, so the
+      expected verdict is NO.
+    - Name and picture (#155, #168, #169): every trigger now records the coin's name, its picture link and the
+      picture's host, the metadata host, pump.fun's own moderation verdict, and the cashback and AI-agent flags.
+      Found while checking: the picture's host names the launch tool. That is pump.fun's own uploader
+      (pump.mypinata.cloud), ipfs.io, or bot hosts (metadata.j7tracker.io, m.rapidlaunch.io, gmgn.ai): a free "who
+      launched it" label at the buy, like #314's trade-source test. pump.fun still serves the picture link for old
+      coins, so the export's coins can be labelled after the fact. A lead, not a test yet: it comes after #314's verdict.
+    - Launch operators (outside review): `memebot report` shows the mean a trade without each of the five operators
+      that launched the most of the gate's buys, and warns if leaving one out flips the sign. An operator is the
+      creator's funding wallet where the journal traced it, else the creator. A farm that uses a fresh wallet per coin
+      looks like many operators here, so a second line splits the same buys by launch tool once pictures are
+      recorded (measured only).
+    - The shadow export now also carries each trade's result under the bot's exits (policy_ret_pct, policy_key).
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: RUN pace_week_study.py IN THE FIRST WEEK HOME
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

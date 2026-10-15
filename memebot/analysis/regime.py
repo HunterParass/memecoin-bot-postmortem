@@ -41,6 +41,16 @@ class RegimeDetector:
     def record_trade_outcome(self, won: bool) -> None:
         self._outcomes.append(won)
 
+    def pace(self, now: float) -> dict:
+        """The market's pace over the last hour, stamped on every BOOST trigger (Ideas #140, #157): launches and
+        graduations seen, and the longest stretch without a launch (pump.fun launches every few seconds, so a long
+        one means the stream was down and the counts are short)."""
+        cut = now - 3600
+        launches = sorted(t for t in self._launches if cut <= t <= now)
+        edges = [cut] + launches + [now]
+        return {"launches_1h": len(launches), "grads_1h": sum(1 for t in self._migrations if cut <= t <= now),
+                "launch_gap_1h_s": round(max(b - a for a, b in zip(edges, edges[1:])), 1)}
+
     @staticmethod
     def _rate_per_hour(q: deque[float], now: float) -> float | None:
         while q and q[0] < now - 3600:

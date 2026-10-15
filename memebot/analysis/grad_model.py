@@ -17,7 +17,7 @@ import math
 import statistics
 from dataclasses import asdict, dataclass, field
 
-SKIP = {"hour", "tape_tries", "tape_complete"}
+SKIP = {"hour", "tape_tries", "tape_complete", "launch_gap_1h_s"}   # the last: our launch feed's health, not the coin
 RETRAIN_S = 7 * 86400.0
 
 

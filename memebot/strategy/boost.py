@@ -26,6 +26,7 @@ import statistics
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 from ..analysis.holders import compute_holder_stats, owner_from_parsed_account
 from ..analysis.tape import curve_tape_features
@@ -231,7 +232,32 @@ def trigger_features(c: dict, now: float) -> dict:
         "mayhem": bool(c.get("mayhem_state") or c.get("is_mayhem_mode") or c.get("mayhem")),  # pump.fun's AI-agent coins
         "ath_usd": c.get("ath_market_cap"),
         "hour": datetime.fromtimestamp(now, tz=timezone.utc).hour,
+        # Oct 15 (Ideas #168, #169, #155): the name and picture, for the scam-name, clone-farm and theme checks. The
+        # picture's host names the launch tool that made the coin (pump.fun's own uploader, or a bot's: j7tracker,
+        # rapidlaunch, gmgn, ...); pump.fun also keeps its own moderation verdict on every coin
+        "name": (c.get("name") or "")[:64] or None,
+        "image": (c.get("image_uri") or "")[:200] or None,
+        "image_host": url_host(c.get("image_uri")),
+        "meta_host": url_host(c.get("metadata_uri")),
+        "pf_verdict": verdict_label(c.get("security_verdict")),
+        "cashback": bool(c.get("is_cashback_enabled")),
+        "tokenized_agent": bool(c.get("tokenized_agent")),
     }
+
+
+def url_host(url) -> str | None:
+    """The host of a coin's picture or metadata link ("ipfs.io", "metadata.j7tracker.io"), or None."""
+    try:
+        return urlparse(url).hostname if isinstance(url, str) and url else None
+    except ValueError:
+        return None
+
+
+def verdict_label(v) -> str | None:
+    """pump.fun's moderation verdict as "allow: benign", or None when the list doesn't carry one."""
+    if not isinstance(v, dict) or not v.get("verdict"):
+        return None
+    return f"{v['verdict']}: {', '.join(str(r) for r in v.get('reasons') or [])}".rstrip(": ")[:80]
 
 
 class BoostScanner:
@@ -711,7 +737,7 @@ def feature_report(trades: list[ShadowTrade], min_trades: int = 60) -> list[str]
     half = len(rows) // 2
     parts = (rows[:half], rows[half:])
     keys = sorted({k for t in rows for k, v in t.features.items()
-                   if isinstance(v, (int, float, bool)) and k not in ("hour", "tape_tries")})
+                   if isinstance(v, (int, float, bool)) and k not in ("hour", "tape_tries", "launch_gap_1h_s")})
     results = []
     for key in keys:
         vals = [t.features.get(key) for t in rows if isinstance(t.features.get(key), (int, float, bool))]
@@ -2319,7 +2345,8 @@ class ShadowBook:
         feats = sorted({k for t in trades for k in t.features})
         names = list(dict.fromkeys(n for t in trades for n in t.variants))
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
-                "minutes_to_graduation", "tick_ret_pct", "tick_reason", "bought_by_rule", "minutes_to_buy", "decision"]
+                "minutes_to_graduation", "tick_ret_pct", "tick_reason", "bought_by_rule", "minutes_to_buy", "decision",
+                "policy_ret_pct", "policy_key"]
 
         def var(t: ShadowTrade, n: str):
             r = t.variants.get(n)
@@ -2334,7 +2361,8 @@ class ShadowBook:
                             t.reason, t.graduated_at is not None,
                             None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2),
                             t.tick_ret_pct, t.tick_reason, not t.no_entry if t.done else None,
-                            None if t.entry_ts is None else round((t.entry_ts - t.ts) / 60, 2), t.decision]
+                            None if t.entry_ts is None else round((t.entry_ts - t.ts) / 60, 2), t.decision,
+                            t.policy_ret_pct, t.policy_key or None]
                            + [t.features.get(k) for k in feats] + [var(t, n) for n in names])
         return len(trades)
 

@@ -208,7 +208,9 @@ def test_memebot_report_shows_the_size_line_under_the_real_money_gate(tmp_path, 
         st.exit_ts, st.ret_pct, st.reason = now - 600, r * 100, "sold into BOOST"
         book.set_decision(st, "bought")
     store.close()
-    cmd_report(argparse.Namespace(config="does-not-exist.yaml", db=str(db), since=None))
+    cfg = tmp_path / "config.yaml"                     # trades an hour ago: no night skip (fails 01-07 UTC otherwise)
+    cfg.write_text("strategies:\n  boost:\n    skip_hours_utc: []\n")
+    cmd_report(argparse.Namespace(config=str(cfg), db=str(db), since=None))
     out = " ".join(capsys.readouterr().out.split())     # rich wraps long lines at the terminal's width
     gate = out.index("Ready for real money: NO")
     size = out.index("Size: our 400 shadow trades in the last 14 days grow the bankroll most at ~1.5% a trade")

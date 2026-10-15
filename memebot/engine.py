@@ -1145,10 +1145,12 @@ class Engine:
         ok, why = self._boost_can_buy(now)
         self.sol_price = await self.market.sol_price() or self.sol_price
         sol_1h = self._sol_move_1h(now)
+        pace = self.regime.pace(now) if self.stream is not None else {}
         cfg = self.cfg.strategies.boost
         for t in triggers:
             if sol_1h is not None:
                 t.features["sol_1h_pct"] = sol_1h   # a market-wide risk-off hour shouldn't pass for a BOOST change
+            t.features.update(pace)                 # Ideas #157: launches and graduations in the last hour
             st = None
             if self.shadow is not None:
                 st = self.shadow.record(t, traded=ok)

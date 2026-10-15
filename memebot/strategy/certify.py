@@ -10,7 +10,8 @@ To keep every bet's factor above 1/2, a day may lose at most STAKE_CAP stakes, c
 loss: the day stops admitting buys before that (the bot's daily loss limit, 8% at 1% sizing, already does this for
 real money; here it is applied to the shadow book's buys in time order).
 
-Shown in `memebot report` next to the current gate, which still decides; the day-resampled lines are diagnostics.
+Shown in `memebot report` next to the current gate, which still decides; the day-resampled lines are diagnostics, and
+so is the review's concentration check (operator_lines: the result without each of the five biggest launch operators).
 """
 
 from __future__ import annotations
@@ -193,4 +194,73 @@ def lines(book, store, now: float) -> list[str]:
         out.append(f"  day-resampled (whole days, 95%), last 14 days: graduated {grad:.0%} "
                    f"[{bs['p'][0]:.0%}, {bs['p'][1]:.0%}], net {mu * 100:+.1f}% a trade {pct('mu')}" + star
                    + f"; graduates {pct('a')}, the rest {pct('b')}")
+    return out
+
+
+TOP_OPERATORS = 5
+MIN_OPERATOR_ROWS = 20
+
+
+def _operators(store, creators: set[str]) -> dict[str, str]:
+    """creator -> operator: the creator's funding wallet where the journal traced one, else the creator itself."""
+    out = {c: c for c in creators}
+    conn = getattr(store, "conn", None)
+    if conn is None or not creators:
+        return out
+    try:
+        for r in conn.execute(f"SELECT creator, funder FROM creators WHERE funder IS NOT NULL AND funder != '' AND "
+                              f"creator IN ({','.join('?' * len(creators))})", sorted(creators)):
+            out[r["creator"]] = r["funder"]
+    except Exception:   # an older journal: creators only
+        pass
+    return out
+
+
+def _without(rows: list[tuple[str | None, float]], drop: set) -> float | None:
+    xs = [r for k, r in rows if k not in drop]
+    return statistics.mean(xs) if xs else None
+
+
+def operator_lines(book, store, now: float) -> list[str]:
+    """The outside review's concentration check (Oct 15): the trades the real-money gate judges, the mean a trade with
+    all of them and without each of the five launch operators that made the most of them, then without all five. An
+    operator is the creator's funding wallet where the journal traced it, else the creator. An edge that rests on one
+    coin farm ends when the farm stops. Then the same trades by launch tool (the coin picture's host, recorded from
+    Oct 15), measured only."""
+    trades = book.gate_trades(now)
+    if len(trades) < MIN_OPERATOR_ROWS:
+        return []
+    out = []
+    ops = _operators(store, {t.features.get("creator") for t in trades if t.features.get("creator")})
+    rows = [(ops.get(t.features.get("creator")), book.result(t)) for t in trades]
+    counts = _counts(k for k, _ in rows)
+    if counts:
+        top = sorted(counts, key=lambda k: (-counts[k], k))[:TOP_OPERATORS]
+        whole = statistics.mean(r for _, r in rows)
+        each = [_without(rows, {k}) for k in top]
+        rest = _without(rows, set(top))
+        line = (f"  launch operators (outside review, Oct 15): {len(rows)} buys from {len(counts)} operators; the "
+                f"{len(top)} biggest made {sum(counts[k] for k in top)}. Mean a trade {whole:+.1f}%; without each of "
+                f"them " + ", ".join("n/a" if x is None else f"{x:+.1f}" for x in each)
+                + ("" if rest is None else f"; without all {len(top)} {rest:+.1f}%"))
+        if any(x is not None and (x > 0) != (whole > 0) for x in each):
+            line += " -> leaving out one operator turns the result's sign: it rests on a few coin farms"
+        out.append(line)
+    by_tool: dict[str, list] = {}
+    for t in trades:
+        if t.features.get("image_host"):
+            by_tool.setdefault(t.features["image_host"], []).append(t)
+    if sum(len(v) for v in by_tool.values()) >= MIN_OPERATOR_ROWS:
+        top = sorted(by_tool, key=lambda k: (-len(by_tool[k]), k))[:TOP_OPERATORS]
+        out.append("  by launch tool (the coin picture's host, recorded from Oct 15; measured only): " + ", ".join(
+            f"{k} {len(by_tool[k])} ({statistics.mean(book.result(t) for t in by_tool[k]):+.0f}%, graduated "
+            f"{sum(t.graduated_at is not None for t in by_tool[k]) / len(by_tool[k]):.0%})" for k in top))
+    return out
+
+
+def _counts(keys) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for k in keys:
+        if k:
+            out[k] = out.get(k, 0) + 1
     return out

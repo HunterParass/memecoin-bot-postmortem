@@ -61,6 +61,11 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    night coins vs skipping them), which also needs a later stretch to be adopted.
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. **#314:** the pump.fun app's share of the climb's buys, if its screen on S and W passes (research/LEAD_T_OCT14.md).
+5. **#157, #156 (pre-registered Oct 15, #316):** `python research/pace_week_study.py` on the home PC. It reads the
+   journal itself, so no export is needed. Do slow market hours lose (the bottom third of graduations in the hour
+   before the buy)? Do weekends? Each is only a LEAD by the bar in the script's docstring, and a lead is measured
+   for two more weeks before any rule. Run it in the first week home: the journal forgets launches after 30 days, so
+   the oldest buys drop out.
 
 ## 3. Before the first real trade
 

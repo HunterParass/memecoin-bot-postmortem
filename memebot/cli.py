@@ -1356,8 +1356,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         for line in book.scorecard(now):
             plain(line)
         from .strategy.certify import lines as certify_lines
+        from .strategy.certify import operator_lines
 
-        for line in certify_lines(book, store, now):
+        for line in certify_lines(book, store, now) + operator_lines(book, store, now):
             plain(line)
         rcl = book.realistic_cost_line(now)
         if rcl:
