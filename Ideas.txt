@@ -3316,14 +3316,18 @@ and graduation price curves (`memebot migration-curve`).
     curve, not because strength at 30 s carries on. 1.2x / 1.3x bars no better.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO; THE CURVE ENTRY IS THE EDGE
 
-315. An outside review: ChatGPT read the repo and the research, read-only   [OCT 15: 9 FINDINGS, ALL HOLD; 3 FIXED]
+315. An outside review: ChatGPT read the repo and the research, read-only   [OCT 15: 9 FINDINGS, ALL HOLD; 6 DONE]
     research/REVIEW_OCT15.md has the nine, each checked against the code. Fixed Oct 15: (1) the real-money gate, the
     scorecard, the break-even bar and the size line judged the fixed 300 s sale while the bot sells with the 30 s
     hybrid: each shadow trade now also has its result under the bot's exits, and those numbers read it; (4) paper
     slept through its latency without the price moving: it now reads the coin's price again on-chain and fills at
     that; (6) the night test's export plan had dropped the original interval: restored before the export exists.
-    Next for the reviewer: a go/no-go procedure that handles repeated looks and the break-even's own uncertainty
-    (findings 2 and 7). Before real money: the live-path items (finding 9).
+    Then (Oct 15, later): (5) the never-graduates' 2 h curve sales are priced on the curve's own trades, not candles;
+    and the reviewer's go/no-go spec (findings 2 and 7) is a score in `memebot report`: "real-money certification",
+    a betting score on whole days that no number of looks can fool (GO needs 40 on the first test, 14 days, 1,000
+    buys). It starts at the first midnight after the pull. At our measured 0-2% a trade it will likely never say GO
+    within its 90 days; at +6% it would in ~6-9 weeks. The current gate still decides until we switch.
+    Before real money: the live-path items (finding 9).
     What changes after `git pull`: the shadow numbers move to the hybrid's results (the scorecard says how many are
     scored), and paper fills get a little worse where coins moved during the ~1 s latency. Both are the honest
     numbers; a step in the paper line at the pull is this, not the market.

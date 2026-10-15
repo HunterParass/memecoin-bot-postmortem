@@ -64,6 +64,8 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 
 ## 3. Before the first real trade
 
+**The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Switch the gate to it once it has run a while.
+
 research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 - **#311:** Jupiter's /build now returns `route_v2`, which the signing guard refused: every live trade would have
   failed as "unsafe route". Fixed and tested Oct 13. `memebot live-check --swap` must pass the week you go live.

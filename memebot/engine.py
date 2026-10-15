@@ -287,6 +287,14 @@ class Engine:
     # ------------------------------------------------------------------ state
     def restore_state(self) -> None:
         """Reload cash, risk state and open positions after a restart."""
+        if self.shadow is not None:   # the outside review's certification test (#315): started or renewed here
+            from .strategy.boost import FILL_MODEL
+            from .strategy.certify import ensure_test, policy_fingerprint
+
+            try:
+                ensure_test(self.store, policy_fingerprint(self.cfg, FILL_MODEL), self.clock.now())
+            except Exception as exc:
+                log.debug("certification test not started: %s", exc)
         cash = self.store.kv_get("cash_sol")
         if cash is not None and self.executor.simulated:  # live mode reads cash from the wallet
             self.portfolio.cash_sol = float(cash)
