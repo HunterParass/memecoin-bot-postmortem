@@ -3369,6 +3369,10 @@ and graduation price curves (`memebot migration-curve`).
     at the old price, and a failed sale's fees count against its trade. Real money was never on.
     The mainnet-fork rehearsal's pool round trip passes on the fixed code (the book within 0.01 points of the
     wallet). Before the first real trade: its curve mode on the home PC (`python research/live_rehearsal.py curve`).
+    Then (Oct 15, later) ChatGPT re-read the fixes: four were only partial and two had made new problems (two
+    adopters of the same landed buy; a failed save clearing its recovery record). All checked, all fixed and
+    tested (research/REVIEW_OCT15.md, "The fix review"). A written-off sale whose record turns up later is now booked
+    to its position, and an estimated buy cost is corrected from its record.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: REHEARSE ON THE FORK, THEN THE GATE DECIDES
 
 ================================================================================

@@ -230,11 +230,15 @@ class Store:
         """A live transaction about to be sent, written before it goes out (live-path audit Oct 15, finding 2): a
         bot that dies while it settles finds it at the restart as a trade of unknown outcome, which the
         reconciliation looks up by its signature. trade() then replaces it with the outcome."""
-        self.conn.execute(
-            "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, signature,"
-            " simulated, success, reason, error) VALUES (?,?,?,?,?,?,?,?,?,0,0,?,?)",
-            (ts, pos_id, mint, symbol, strategy, side, sol_amount, token_amount, signature, reason, IN_FLIGHT))
-        self.conn.commit()
+        try:
+            self.conn.execute(
+                "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, signature,"
+                " simulated, success, reason, error) VALUES (?,?,?,?,?,?,?,?,?,0,0,?,?)",
+                (ts, pos_id, mint, symbol, strategy, side, sol_amount, token_amount, signature, reason, IN_FLIGHT))
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
 
     def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str,
               latency_ms: float | None = None, sol_usd: float | None = None, position: Any = None) -> None:
@@ -246,16 +250,43 @@ class Store:
                   int(fill.simulated), int(fill.success), reason, fill.error, latency_ms, sol_usd)
         cols = ("ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, price_usd, fees_sol, "
                 "signature, simulated, success, reason, error, latency_ms, sol_usd")
-        cur = None
-        if fill.signature:
-            cur = self.conn.execute(
-                f"UPDATE trades SET ({cols}) = ({','.join('?' * len(values))}) WHERE id = (SELECT id FROM trades "
-                f"WHERE signature = ? AND error = ? ORDER BY id DESC LIMIT 1)", (*values, fill.signature, IN_FLIGHT))
-        if cur is None or cur.rowcount == 0:
-            self.conn.execute(f"INSERT INTO trades({cols}) VALUES ({','.join('?' * len(values))})", values)
-        if position is not None:
-            self._upsert_position(position)
-        self.conn.commit()
+        try:
+            cur = None
+            if fill.signature:
+                cur = self.conn.execute(
+                    f"UPDATE trades SET ({cols}) = ({','.join('?' * len(values))}) WHERE id = (SELECT id FROM trades "
+                    f"WHERE signature = ? AND error = ? ORDER BY id DESC LIMIT 1)", (*values, fill.signature, IN_FLIGHT))
+            if cur is None or cur.rowcount == 0:
+                self.conn.execute(f"INSERT INTO trades({cols}) VALUES ({','.join('?' * len(values))})", values)
+            if position is not None:
+                self._upsert_position(position)
+            self.conn.commit()
+        except Exception:
+            # all or nothing: a half-written settlement left pending would ride along with the next commit
+            self.conn.rollback()
+            raise
+
+    def adjust_position(self, pos_id: str, d_entry: float = 0.0, d_realized: float = 0.0, note: str = "") -> bool:
+        """Correct a saved position's entry cost or proceeds (a sale found after its write-off, a buy's real cost
+        found after an estimate): its columns and its saved state together. False if there's no such position."""
+        row = self.conn.execute("SELECT data, status FROM positions WHERE id=?", (pos_id,)).fetchone()
+        if row is None:
+            return False
+        try:
+            d = json.loads(row["data"] or "{}")
+            d["entry_sol"] = float(d.get("entry_sol") or 0.0) + d_entry
+            d["realized_sol"] = float(d.get("realized_sol") or 0.0) + d_realized
+            if note and d.get("exit_reason"):
+                d["exit_reason"] = f"{d['exit_reason']}; {note}"
+            pnl = d["realized_sol"] - d["entry_sol"] if row["status"] != "open" else None
+            self.conn.execute("UPDATE positions SET entry_sol=?, realized_sol=?, pnl_sol=?, exit_reason=?, data=? "
+                              "WHERE id=?", (d["entry_sol"], d["realized_sol"], pnl, d.get("exit_reason"),
+                                             json.dumps(d, separators=(",", ":")), pos_id))
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+        return True
 
     def upsert_position(self, p: Any) -> None:
         self._upsert_position(p)

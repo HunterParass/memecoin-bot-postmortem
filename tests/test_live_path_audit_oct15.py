@@ -11,7 +11,7 @@ from solders.keypair import Keypair
 from solders.transaction import VersionedTransaction
 
 from memebot.config import Config, ExecutionConfig
-from memebot.engine import BUYS_IN_FLIGHT_KEY, LOOKUP_GRACE_S, UNKNOWN_OUTCOME
+from memebot.engine import BUYS_IN_FLIGHT_KEY, ENTRY_FIXES_KEY, LATE_SALES_KEY, LOOKUP_GRACE_S, UNKNOWN_OUTCOME
 from memebot.execution.live import LiveExecutor
 from memebot.execution.paper import PaperExecutor
 from memebot.execution.wallet import Wallet
@@ -202,8 +202,11 @@ async def test_2_a_landed_buy_without_its_record_is_adopted_from_the_wallet_afte
     assert await eng._adopt_buys() == 1
     p = eng.portfolio.positions["NEW"]
     assert p.stage == Stage.CURVE and p.entry_sol == pytest.approx(0.05) and p.tokens == pytest.approx(3.0)
-    # a buy that never landed is dropped once its blockhash is long dead
+    # a buy that never landed is dropped once its blockhash is long dead and the wallet has read empty twice a
+    # minute apart: one zero read can be a lagging node (fix review, Oct 15)
     eng.store.kv_set(BUYS_IN_FLIGHT_KEY, {"SIGX": {"mint": "NONE", "sol": 0.05, "ts": clock.now() - 700}})
+    assert await eng._adopt_buys() == 0 and "SIGX" in eng.store.kv_get(BUYS_IN_FLIGHT_KEY)
+    clock.advance(61)
     assert await eng._adopt_buys() == 0 and eng.store.kv_get(BUYS_IN_FLIGHT_KEY) == {}
 
 
@@ -274,7 +277,14 @@ async def test_3_an_hour_of_failed_look_ups_writes_off_and_names_the_signatures(
     await eng._sell(a, 1.0, "hybrid exit", False, clock.now(), a.entry_price_usd)
     clock.advance(31)
     await eng._sell(a, 1.0, "hybrid exit", False, clock.now(), a.entry_price_usd)
-    assert not a.is_open and "check SIG0" in a.exit_reason
+    assert not a.is_open and "SIG0 are looked up again" in a.exit_reason and a.realized_sol == 0.0
+    # the write-off isn't the end: when the record turns up, the sale is booked to the closed position
+    assert "SIG0" in eng.store.kv_get(LATE_SALES_KEY)[a.id]["sigs"]
+    chain.landed_sale = lambda signature, mint: asyncio.sleep(0, chain.landed.get(signature))
+    assert await eng.corrections_once() == 1
+    assert a.realized_sol == pytest.approx(PROCEEDS) and "landed for 0.0600 SOL" in a.exit_reason
+    saved = eng.store.query("SELECT realized_sol FROM positions WHERE id=?", (a.id,))[0]
+    assert saved["realized_sol"] == pytest.approx(PROCEEDS) and eng.store.kv_get(LATE_SALES_KEY) == {}
 
 
 # --- 5: no transaction record: never the whole wallet's SOL --------------------------------------------------------
@@ -372,3 +382,202 @@ async def test_8_a_negative_net_sale_is_booked_negative_live_on_recovery_and_in_
                                          slippage_bps=5000, reference_price_usd=1e-9, liquidity_usd=1e9,
                                          sol_price_usd=150.0))
     assert dust.success and dust.sol_amount < 0
+
+
+# === The fix review (ChatGPT, read-only, at b0416fb): what the first fixes left open, and what they broke =========
+
+async def test_r1_one_adopter_at_a_time_and_a_buy_journaled_meanwhile_survives(tmp_path):
+    chain = BuyChain(sol=1.0)
+    eng, clock = live(chain, Store(tmp_path / "j.db"))
+    eng.store.kv_set(BUYS_IN_FLIGHT_KEY, {"SIGA": {"mint": "AAA", "symbol": "a", "strategy": "boost",
+                                                   "stage": "curve", "sol": 0.05, "ts": clock.now()}})
+    chain.tokens["AAA"] = 1_000_000
+    chain.bought["SIGA"] = Fill(True, Side.BUY, "AAA", sol_amount=0.051, token_amount=1.0, signature="SIGA")
+    gate, inner = asyncio.Event(), chain.token_balance
+
+    async def slow_balance(mint):
+        await gate.wait()
+        return await inner(mint)
+    chain.token_balance = slow_balance
+    first = asyncio.ensure_future(eng._adopt_buys())
+    await asyncio.sleep(0)
+    second = await eng._adopt_buys()                       # a second adopter while the first waits: none
+    pending = eng.store.kv_get(BUYS_IN_FLIGHT_KEY)         # a new buy journaled while the first waits on the node
+    pending["SIGB"] = {"mint": "BBB", "sol": 0.05, "ts": clock.now()}
+    eng.store.kv_set(BUYS_IN_FLIGHT_KEY, pending)
+    gate.set()
+    assert await first == 1 and second == 0
+    assert list(eng.store.kv_get(BUYS_IN_FLIGHT_KEY)) == ["SIGB"]          # kept, and SIGA settled once
+    assert len([p for p in eng.portfolio.positions.values() if p.mint == "AAA"]) == 1
+
+
+async def test_r2_a_buy_that_cant_be_journaled_isnt_sent_but_a_sale_is():
+    rpc = SimRpc({"err": None, "accounts": [{"lamports": int(9.45e9)}, token_account(10**9), None]})
+    ex, _ = pp_executor(rpc)
+
+    def locked(sig):
+        raise RuntimeError("database is locked")
+    fill = await ex.buy(OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5, slippage_bps=1500,
+                                     sol_price_usd=117.0, on_send=locked))
+    assert not fill.success and fill.error.startswith("not sent") and not rpc.sent
+    rpc.sim = {"err": None, "accounts": [{"lamports": int(10.2e9)}]}
+    rpc.token_raw = 5 * 10**6
+    fill = await ex.sell(sale(on_send=locked))
+    assert fill.success and rpc.sent                          # an exit isn't held up by the journal
+
+
+async def test_r2_a_buys_recovery_record_stays_until_its_position_is_on_disk():
+    eng, market, clock = make_engine()
+    eng.executor.simulated = False                            # as live: recovery records are kept
+    inner_buy = eng.executor.buy
+
+    async def buy(req):
+        req.on_send("SIGB")
+        return await inner_buy(req)
+    eng.executor.buy = buy
+    real_trade = eng.store.trade
+
+    def locked_trade(*a, **kw):
+        if kw.get("position") is not None and a[4].side == Side.BUY:
+            raise RuntimeError("database is locked")
+        return real_trade(*a, **kw)
+    eng.store.trade = locked_trade
+    await open_position(eng, clock)
+    assert "SIGB" in eng.store.kv_get(BUYS_IN_FLIGHT_KEY)      # the save failed: a restart can still adopt it
+
+
+def test_r2_a_settlement_that_fails_halfway_is_rolled_back(tmp_path):
+    from memebot.models import Position
+    store = Store(tmp_path / "j.db")
+    store.trade_in_flight(1.0, "P1", "M", "m", "boost", "sell", "SIG", None, 5.0, "exit")
+    pos = Position(mint="M", symbol="m", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0, entry_sol=0.05,
+                   tokens=5.0, opened_at=0.0, id="P1")
+    pos.price_samples = object()                              # unserialisable: the position write raises
+
+    def boom(p):
+        raise RuntimeError("disk full")
+    store._upsert_position = boom
+    with pytest.raises(RuntimeError):
+        store.trade(2.0, "P1", "m", "boost", Fill(True, Side.SELL, "M", sol_amount=0.06, token_amount=5.0,
+                                                  signature="SIG"), "exit", position=pos)
+    store.kv_set("x", 1)                                      # a later commit must not carry the half
+    [row] = store.query("SELECT success, error FROM trades")
+    assert row["success"] == 0 and row["error"] == IN_FLIGHT
+
+
+class SaleStatusChain(Chain):
+    """Chain with the live executor's three-way look-up: each signature's answer is set by the test."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.status = {}
+
+    async def sale_status(self, signature, mint):
+        st = self.status.get(signature, "missing")
+        return (st, self.landed.get(signature)) if st == "landed" else (st, None)
+
+
+async def test_r3_no_record_yet_isnt_proof_of_no_sale_and_a_partial_find_doesnt_close():
+    chain = SaleStatusChain(sol=1.0)
+    eng, clock = live(chain)
+    a = at_g31(eng, clock)
+    a.remaining_tokens = 2.0
+    for sig in ("S1", "S2"):
+        eng.store.trade(clock.now(), a.id, a.symbol, a.strategy,
+                        Fill(False, Side.SELL, "AAA", signature=sig, error="unknown outcome: x"), "exit")
+    chain.landed["S1"] = Fill(True, Side.SELL, "AAA", sol_amount=0.03, token_amount=1.0, signature="S1")
+    chain.status["S1"] = "landed"                             # half the tokens; S2's record isn't there yet
+    assert await eng._close_missing(a, clock.now()) is False and a.is_open
+    clock.advance(30)
+    assert await eng._close_missing(a, clock.now()) is False   # looked at once a minute at most
+    chain.landed["S2"] = Fill(True, Side.SELL, "AAA", sol_amount=0.03, token_amount=1.0, signature="S2")
+    chain.status["S2"] = "landed"
+    clock.advance(31)
+    assert await eng._close_missing(a, clock.now()) is True
+    assert a.realized_sol == pytest.approx(0.06)
+
+
+async def test_r3_a_recovered_sale_survives_a_stop_during_the_wallet_read(tmp_path):
+    db, crash_db = tmp_path / "j.db", tmp_path / "crash.db"
+    chain = SaleStatusChain(sol=1.0)
+    eng, clock = live(chain, Store(db))
+    a = at_g31(eng, clock)
+    eng.store.upsert_position(a)
+    eng.store.trade_in_flight(clock.now(), a.id, "AAA", a.symbol, a.strategy, "sell", "S1", None, a.remaining_tokens,
+                              "exit")
+    chain.landed["S1"] = Fill(True, Side.SELL, "AAA", sol_amount=PROCEEDS, token_amount=a.remaining_tokens,
+                              signature="S1")
+    chain.status["S1"] = "landed"
+
+    async def dies():
+        shutil.copy(db, crash_db)
+        raise asyncio.CancelledError
+    eng.wallet_balance = dies
+    with pytest.raises(asyncio.CancelledError):
+        await eng._close_missing(a, clock.now())
+    j = Store(crash_db)
+    saved = j.query("SELECT status, realized_sol FROM positions WHERE id=?", (a.id,))[0]
+    assert saved["status"] == "closed" and saved["realized_sol"] == pytest.approx(PROCEEDS)
+    assert [r["success"] for r in j.query("SELECT success FROM trades WHERE signature='S1'")] == [1]
+
+
+async def test_r5_a_skipped_wallet_sync_keeps_the_cash_out_of_the_risk_peak():
+    chain = Chain(sol=1.0)
+    eng, clock = live(chain)
+    eng.portfolio.cash_sol = 1.06                             # a recovered sale booked on top of a wallet that had it
+    eng.risk.state.peak_equity = 1.0
+
+    async def busy_read():
+        with eng._order_out():                                # another order goes out during the read
+            pass
+        return chain.sol
+    eng.wallet_balance = busy_read
+    await eng._cash_from_wallet()
+    assert eng._cash_dirty and eng.portfolio.cash_sol == pytest.approx(1.06)
+    eng.wallet_balance = busy_read
+    await eng.record_equity_once()
+    assert eng.risk.state.peak_equity == pytest.approx(1.0)   # the double count never set the peak
+
+    async def quiet():
+        return chain.sol
+    eng.wallet_balance = quiet
+    await eng.record_equity_once()
+    assert not eng._cash_dirty and eng.portfolio.cash_sol == pytest.approx(1.0)
+
+
+async def test_r6_an_estimated_entry_is_corrected_from_its_record(tmp_path):
+    chain = BuyChain(sol=1.0)
+    eng, clock = live(chain, Store(tmp_path / "j.db"))
+    eng.store.kv_set(BUYS_IN_FLIGHT_KEY, {"SIGB": {"mint": "NEW", "symbol": "new", "strategy": "boost",
+                                                   "stage": "curve", "sol": 0.05, "ts": clock.now() - 200}})
+    chain.tokens["NEW"] = 3_000_000
+    assert await eng._adopt_buys() == 1
+    p = eng.portfolio.positions["NEW"]
+    assert p.entry_sol == pytest.approx(0.05) and p.id in eng.store.kv_get(ENTRY_FIXES_KEY)
+    assert await eng.corrections_once() == 0                  # no record yet: still waiting
+    chain.bought["SIGB"] = Fill(True, Side.BUY, "NEW", sol_amount=0.0531, token_amount=3.0, signature="SIGB")
+    assert await eng.corrections_once() == 1
+    assert p.entry_sol == pytest.approx(0.0531) and eng.store.kv_get(ENTRY_FIXES_KEY) == {}
+
+
+async def test_r4_slippage_ceiling_is_absolute_and_paper_has_no_price_without_a_quote():
+    eng, market, clock = make_engine()
+    p = await open_position(eng, clock)
+    eng.cfg.execution.emergency_slippage_bps = 6000           # above the ceiling: the ceiling still holds
+    seen = []
+
+    async def failing(req):
+        seen.append(req.slippage_bps)
+        return Fill(False, Side.SELL, req.mint, error="slippage exceeded")
+    eng.executor.sell = failing
+    await eng._sell(p, 1.0, "emergency: crash", True, clock.now(), 1.0)
+    assert seen[-1] == eng.cfg.execution.max_slippage_bps
+
+    from types import SimpleNamespace
+
+    class Silent:
+        async def curve_prices(self, mints):
+            return {}                                         # the node answered without the curve
+    eng.pool_prices, eng.sol_price = Silent(), 150.0
+    with pytest.raises(LookupError):
+        await eng._paper_requote(SimpleNamespace(stage=Stage.CURVE, mint="X"))

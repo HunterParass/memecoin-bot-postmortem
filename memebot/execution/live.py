@@ -41,6 +41,7 @@ from .wallet import Wallet
 log = logging.getLogger(__name__)
 
 UNKNOWN_OUTCOME = "unknown outcome"   # a sent transaction we couldn't settle: it may have landed
+NOT_JOURNALED = "not sent: the buy couldn't be journaled first"   # nothing went out
 UNSAFE_ROUTE = "unsafe route"         # a /build route refused before signing (route_build.check_route)
 EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (~30 s at 200 ms slots, 60 s at 400 ms)
 CLOSE_ACCOUNT_FEE_SOL = 0.00001       # closing the emptied token account after the exit (5,000-5,440 lamports)
@@ -168,35 +169,50 @@ class LiveExecutor:
     async def token_balance(self, mint: str) -> tuple[int, int]:
         return await self.rpc.get_token_balance(self.wallet.pubkey, mint)
 
-    async def landed_sale(self, signature: str, mint: str) -> Fill | None:
-        """A sale whose outcome was unknown, measured from its transaction record: a Fill if it landed and sold
-        `mint`, else None (not found, failed, or no tokens of ours moved)."""
-        meas = fill_from_tx(await self.rpc.get_transaction(signature), self.wallet.pubkey, mint)
+    async def sale_status(self, signature: str, mint: str) -> tuple[str, Fill | None]:
+        """A sale whose outcome was unknown, from its transaction record: ("landed", its Fill), ("failed", None) when
+        the record shows it failed or sold none of `mint`, or ("missing", None) when the node has no record (yet).
+        Missing is not "no sale": the node may lag or have dropped old history (fix review, Oct 15)."""
+        tx = await self.rpc.get_transaction(signature)
+        if not tx:
+            return "missing", None
+        meas = fill_from_tx(tx, self.wallet.pubkey, mint)
         if meas is None or meas["err"] or meas["d_raw"] >= 0:
-            return None
+            return "failed", None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
         # signed: a sale of a near-worthless coin can net less than its fees (live-path audit Oct 15, finding 8)
-        return Fill(True, Side.SELL, mint, sol_amount=meas["d_lamports"] / LAMPORTS_PER_SOL,
-                    token_amount=-meas["d_raw"] / 10**dec, fees_sol=meas["fee"] / LAMPORTS_PER_SOL,
-                    signature=signature)
+        return "landed", Fill(True, Side.SELL, mint, sol_amount=meas["d_lamports"] / LAMPORTS_PER_SOL,
+                              token_amount=-meas["d_raw"] / 10**dec, fees_sol=meas["fee"] / LAMPORTS_PER_SOL,
+                              signature=signature)
 
-    async def landed_buy(self, signature: str, mint: str) -> Fill | None:
-        """A buy whose outcome was unknown (or that was in flight when the bot stopped), measured from its
-        transaction record: a Fill if it landed and bought `mint`, else None (not found, failed, or no tokens came)."""
+    async def landed_sale(self, signature: str, mint: str) -> Fill | None:
+        """sale_status's Fill when it landed, else None."""
+        return (await self.sale_status(signature, mint))[1]
+
+    async def buy_status(self, signature: str, mint: str) -> tuple[str, Fill | None]:
+        """A buy whose outcome was unknown (or that was in flight when the bot stopped), from its transaction record:
+        ("landed", its Fill), ("failed", None), or ("missing", None) when the node has no record (yet)."""
         try:
             new_accounts = token_accounts(self.wallet.pubkey, mint)
         except ValueError:
             new_accounts = []
-        meas = fill_from_tx(await self.rpc.get_transaction(signature), self.wallet.pubkey, mint, new_accounts)
+        tx = await self.rpc.get_transaction(signature)
+        if not tx:
+            return "missing", None
+        meas = fill_from_tx(tx, self.wallet.pubkey, mint, new_accounts)
         if meas is None or meas["err"] or meas["d_raw"] <= 0:
-            return None
+            return "failed", None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
         sol = -meas["d_lamports"] / LAMPORTS_PER_SOL
         rent = meas.get("rent", 0) / LAMPORTS_PER_SOL if self.exe.close_empty_accounts else 0.0
         if rent > 0:
             sol = max(0.0, sol - rent) + CLOSE_ACCOUNT_FEE_SOL
-        return Fill(True, Side.BUY, mint, sol_amount=sol, token_amount=meas["d_raw"] / 10**dec,
-                    fees_sol=meas["fee"] / LAMPORTS_PER_SOL, signature=signature)
+        return "landed", Fill(True, Side.BUY, mint, sol_amount=sol, token_amount=meas["d_raw"] / 10**dec,
+                              fees_sol=meas["fee"] / LAMPORTS_PER_SOL, signature=signature)
+
+    async def landed_buy(self, signature: str, mint: str) -> Fill | None:
+        """buy_status's Fill when it landed, else None."""
+        return (await self.buy_status(signature, mint))[1]
 
     async def _held(self) -> dict[str, int]:
         """Our token accounts that hold tokens (address -> raw amount): a transaction we sign must leave them alone,
@@ -266,7 +282,8 @@ class LiveExecutor:
             return Fill(False, side, req.mint, error=problem)
         signed = self.wallet.sign_tx_b64(order.transaction)
         sig = signature_of(base64.b64decode(signed))
-        self._before_send(req, sig)
+        if not self._before_send(req, sig):
+            return Fill(False, side, req.mint, error=NOT_JOURNALED)
         try:
             res = await self.jupiter.execute(signed, order.request_id)
         except Exception as exc:
@@ -320,16 +337,20 @@ class LiveExecutor:
                                             spend_lamports=int(float(amount) * LAMPORTS_PER_SOL)
                                             if action == "buy" else None)
 
-    def _before_send(self, req: OrderRequest, sig: str | None) -> None:
+    def _before_send(self, req: OrderRequest, sig: str | None) -> bool:
         """Hand the signature to the order's journal hook before the transaction first goes out: a bot that dies
-        while it settles still knows what it sent (live-path audit Oct 15, finding 2). A journal that can't be
-        written doesn't stop the trade."""
+        while it settles still knows what it sent (live-path audit Oct 15, finding 2). False when a BUY couldn't be
+        journaled: it isn't sent (a missed buy costs nothing; an untracked one can cost the stake). A sale goes out
+        anyway, logged: a late exit can cost real money, a sale missing from the journal only a booking that the
+        wallet's balance still holds (fix review, Oct 15)."""
         if req.on_send is None or not sig:
-            return
+            return True
         try:
             req.on_send(sig)
         except Exception as exc:
             log.error("couldn't journal %s before sending it: %s", sig, exc)
+            return req.side != Side.BUY
+        return True
 
     async def _send_and_measure(self, req: OrderRequest, signed: bytes, sol_before: float, tok_before: int,
                                 decimals: int | None, last_valid_block_height: int | None = None,
@@ -341,7 +362,8 @@ class LiveExecutor:
         side, me = req.side, self.wallet.pubkey
         b64 = base64.b64encode(signed).decode()
         sig = signature_of(signed)
-        self._before_send(req, sig)
+        if not self._before_send(req, sig):
+            return Fill(False, side, req.mint, error=NOT_JOURNALED)
         try:
             sig = await self.rpc.send_transaction(b64) or sig
         except Exception as exc:
@@ -359,6 +381,7 @@ class LiveExecutor:
         if state != "confirmed":
             return Fill(False, side, req.mint, signature=sig, error=f"{UNKNOWN_OUTCOME}: {err}")
         meas = None
+        estimated = False
         try:
             new_accounts = token_accounts(me, req.mint) if side == Side.BUY else []
         except ValueError:   # not a real address (tests): no rent to find
@@ -399,7 +422,9 @@ class LiveExecutor:
         else:
             # A buy: the SOL it spent is the order's own (slippage is on the tokens), and the tokens are this coin's,
             # which no other trade moves (one position per coin): neither needs the wallet-wide balance
-            log.warning("no transaction record for %s: the buy's tokens read from the wallet, its SOL from the order", sig)
+            log.warning("no transaction record for %s: the buy's tokens read from the wallet, its SOL from the order "
+                        "(an estimate the reconciliation corrects from the record later)", sig)
+            estimated = True
             tokens = 0.0
             sol = spend_lamports / LAMPORTS_PER_SOL + (fee_sol or 0.0)
             fees = fee_sol or 0.0
@@ -419,7 +444,7 @@ class LiveExecutor:
                         error=f"{UNKNOWN_OUTCOME}: confirmed, but no {req.mint[:6]} tokens moved in our record of it")
         price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd and sol > 0) else None
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, fees_sol=fees,
-                    signature=sig)
+                    signature=sig, estimated=estimated)
 
     async def _fee_paid(self, sig: str, fee_sol: float | None) -> float:
         """What a landed, failed transaction paid (the base fee and its whole priority fee: price x requested units),

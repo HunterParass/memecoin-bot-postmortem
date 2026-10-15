@@ -53,3 +53,31 @@ Fork rehearsal re-run on this code (Oct 15, research/live_rehearsal.py pool, a g
 buy and sale both OK through the bot's own LiveExecutor, the book -5.60% against the wallet's -5.59%. The curve
 mode needs pump.fun's coin list, which refuses this cloud server (HTTP 403): run `python research/live_rehearsal.py
 curve` on the home PC before the first real trade. Still open from earlier: #272/#288 on the first real fills.
+
+## The fix review (Oct 15, ChatGPT read-only, the diff 0165f3a..b0416fb), checked and fixed
+
+It re-read the ten fixes: 1, 4 (under defaults), 5, 6, 7 and 8 closed; 2, 3, 9 and 10 partly; and six new problems,
+two of them made by the fixes themselves. Every claim checked against the code holds. All fixed, each with a fault
+test (tests/test_live_path_audit_oct15.py, the r-tests; the adoption fixes mutation-checked):
+
+| Claim | Fix |
+|---|---|
+| A failed pre-send journal still sent the transaction | A buy that can't be journaled first isn't sent (a missed buy costs nothing). A sale still goes out, logged: a late exit can cost money, a missing journal row only a booking the wallet still holds |
+| A buy's recovery record was cleared even when its position failed to save; the same for adoption | Cleared only once the position is on disk |
+| `Store.trade` had no rollback: a failed position write left the trade update pending for the next commit | All or nothing: rolled back on any error |
+| A recovered sale (`_close_missing`) still wrote the trade, awaited the wallet, then saved the position | One write before any await |
+| "No record" was treated as "no sale"; one found sale closed a position another unresolved sale may have sold | Look-ups answer landed / failed / missing; a position closes only when its found sales cover its tokens or nothing is unresolved; missing waits up to an hour (looked at once a minute) |
+| After the hour, the write-off was final | Its unresolved sales are looked up with every reconciliation for a week; a landed one is booked to the closed position |
+| Adoption read the pending list, waited on the node, then wrote the old list back (a buy journaled meanwhile was lost); two adopters could both adopt | One adopter at a time; the list is re-read before it's written; the coin is checked again for a position after every wait |
+| A pending buy was dropped on one zero read | Only when its record says it failed, or the wallet reads empty twice a minute apart long after its blockhash died |
+| Estimated buy costs (no record in time) became final | Flagged as estimated and corrected from the record when it turns up |
+| A skipped wallet sync could keep a double-counted recovered sale in the cash that sets the kill switch's peak | The risk checks wait for the next clean wallet read |
+| `max_slippage_bps` wasn't absolute (`max()` with the emergency limit) | Absolute |
+| Failed-sale fees were saved separately from the failed trade | One write |
+| Paper filled at the old price when the chain answered without a quote | No quote is no price: the order fails |
+
+Kept on purpose (its third "riskiest path"): an urgent sale on the default /build route may still be signed when the
+simulation is unavailable. check_route has read every instruction by then: only swap programs, nothing of ours sent
+to anyone else, and the swap instruction's own on-chain limits (at most the order's input, at least its minimum out)
+checked. The worst an unsimulated urgent sale can do is fill at its minimum, which max_slippage_bps (50%) bounds.
+The fork rehearsal's pool round trip passes again on this code (the book -5.60%, the wallet -5.59%).

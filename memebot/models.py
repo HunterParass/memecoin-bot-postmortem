@@ -177,6 +177,8 @@ class Fill:
     error: str | None = None
     ts: float = field(default_factory=time.time)
     simulated: bool = False
+    # live: the SOL was taken from the order, not a transaction record (none came back in time); corrected later
+    estimated: bool = False
 
 
 class PositionStatus(str, enum.Enum):

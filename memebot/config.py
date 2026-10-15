@@ -649,9 +649,9 @@ class ExecutionConfig(BaseModel):
     # Retried non-emergency sells never widen past this for their first 3 tries (loose slippage
     # invites sandwich bots). Emergencies and stuck exits can go wider.
     max_normal_slippage_bps: int = 1200
-    # The widest a retried sale ever goes. A normal sale stops at emergency_slippage_bps; an urgent one (a crash,
-    # a rug) may widen to this. It was 9,900 (a 99% loss allowed) for both after 6 failed tries: a stuck exit
-    # signed away almost all of the quote (live-path audit Oct 15, finding 4).
+    # The widest any sale ever goes, whatever the other limits say. A normal retried sale stops at
+    # emergency_slippage_bps; an urgent one (a crash, a rug) may widen to this. It was 9,900 (a 99% loss allowed) for
+    # both after 6 failed tries: a stuck exit signed away almost all of the quote (live-path audit Oct 15, finding 4).
     max_slippage_bps: int = 5000
     # Live only: this often (0 = never) the wallet's tokens are compared with the open positions, since an order
     # whose outcome was unknown can leave tokens without a position, or a position whose tokens are gone. Tokens
