@@ -1579,12 +1579,12 @@ async def _swap_check(cfg: Config, secrets: Secrets, mints: list[str], sol: floa
         if not mints:
             for graduated in (False, True):
                 try:
-                    coins = await pump.recently_traded(40, graduated=graduated)
+                    coins, _ = await pump.scan_coins(graduated=graduated)
                 except ApiError as exc:
                     console.print(f"[yellow]pump.fun didn't list coins ({exc}); try again in a minute or pass --mint[/]")
                     coins = []
-                coins = [c for c in coins if (c.get("usd_market_cap") or 0) > 8000
-                         and (c.get("pump_swap_pool") or not graduated)]   # BOOST sells on PumpSwap
+                coins = [c for c in coins if (c.get("usd_market_cap") or 0) > 8000 and c.get("program") in (None, "pump")
+                         and (c.get("pump_swap_pool") or c.get("pool_address") or not graduated)]   # BOOST sells on PumpSwap
                 if coins:
                     mints.append(coins[0]["mint"])
         if not mints:
@@ -1829,8 +1829,7 @@ def cmd_find_insiders(args: argparse.Namespace) -> int:
         pf = PumpFunApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)
         try:
             if len(coins) < args.coins:  # top up with recent graduations; winners only, so outcome unknown
-                for c in await pf.get("/coins", params={"offset": 0, "limit": 100, "sort": "last_trade_timestamp",
-                                                        "order": "DESC", "includeNsfw": "true", "complete": "true"}) or []:
+                for c in (await pf.scan_coins(graduated=True))[0]:
                     created = (c.get("created_timestamp") or 0) / 1000
                     if created and _time.time() - created < 7 * 86400:
                         coins.append((c["mint"], created, None))

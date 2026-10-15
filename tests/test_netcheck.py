@@ -31,7 +31,7 @@ async def test_a_filtered_network_is_reported_as_blocked_with_advice():
     assert not results["DexScreener"].ok and "web filter" in results["DexScreener"].verdict
     assert not results["Jupiter"].ok and results["Solana RPC"].ok
     tips = " ".join(advice(list(results.values())))
-    assert "school-managed" in tips and "Jupiter" in tips and "Rate-limited: pump.fun coin list" in tips
+    assert "school-managed" in tips and "Jupiter" in tips and "Rate-limited: pump.fun coin board" in tips
 
 
 def test_rpc_host_is_shown_without_the_api_key():

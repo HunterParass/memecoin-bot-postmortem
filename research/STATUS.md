@@ -25,6 +25,10 @@ Only BOOST trades; every other strategy is off because it lost on real data (res
 Your config.yaml can override any of these (`memebot set ...`; `memebot doctor` flags some outdated ones). Yours
 already has the hybrid on and the small-buy skip off; the agent-timed sale turns on with `git pull` + restart.
 
+**Oct 16, the scanner (Ideas #319):** pump.fun put its old coin list behind a browser check and the home PC saw no
+BOOST triggers for 16 h. Fixed: the scanner reads pump.fun's "graduating" board and checks each candidate's curve
+on-chain. Needs the pull. Triggers from then on record `scan_source: board`; the 16 h gap has no triggers.
+
 ## 2. Waiting on the home PC's data (read in this order)
 
 Paper data since Oct 2. Every line below is already measured by the bot; the decision rule was fixed in advance.

@@ -3412,6 +3412,16 @@ and graduation price curves (`memebot migration-curve`).
     research/REVIEW_OCT15.md has the table. No trading change.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: RUN THE TESTS AT HOME AS WRITTEN
 
+319. The scanner went blind: pump.fun moved its coin list   [OCT 16: FIXED, NEEDS A PULL AT HOME]
+    The home PC emailed "no BOOST triggers for 16 h". Not Helius and not a rate limit: pump.fun now answers the old
+    coin list (/coins) with Cloudflare's browser check (HTTP 403, "Just a moment..."), from the cloud too, and its
+    coin records no longer carry the curve's reserves, which the scanner's standard-curve check needed. The scanner
+    now reads the "graduating" board pump.fun's own app uses (the ~150 curve coins nearest graduation, fresh within
+    seconds; coins at 60%+ sat as deep as row 56), reads each new candidate's curve on-chain (reserves and the Mayhem
+    flag, one request), and falls back to the old list. Checked live: real triggers within a minute. Each trigger
+    records scan_source ("board"), so the data before and after can be told apart. The 16 h gap is lost.
+    IMPORTANCE 10 | RISK low | COST free | EFFORT done | MY CALL: PULL AND RESTART (OR TELEGRAM /update)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

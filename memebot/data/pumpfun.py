@@ -9,6 +9,11 @@
 
 Undocumented endpoints; frontend-api rate-limits hard from shared IPs, so callers go slow, cache, and
 never block trading when a lookup fails.
+
+Oct 16: the legacy `/coins` list now answers scripts with Cloudflare's browser check (HTTP 403, "Just a moment...";
+the home PC's scanner saw no coins for 16 h), and pump.fun's coin records no longer carry the curve's reserves. The
+scanner reads the boards pump.fun's own app reads (`/coins/boards/graduating`: the ~150 curve coins nearest
+graduation) and falls back to the old list; a creator's launches come from `/coins-v2/user-created-coins`.
 """
 
 from __future__ import annotations
@@ -18,10 +23,13 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 
-from ..utils.http import HttpApi
+from ..utils.http import ApiError, HttpApi
 
 log = logging.getLogger(__name__)
 CACHE_S = 6 * 3600
+SOLANA_CHAIN = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"   # CAIP-2: the boards also list other chains' coins
+BOARD_ROWS = 150          # the most a board returns (its "AIA window"); coins at 60%+ sat as deep as row 56 on Oct 16
+CREATED_PAGE, CREATED_MAX = 50, 200
 
 
 @dataclass
@@ -44,8 +52,19 @@ class PumpFunApi(HttpApi):
         hit = self._cache.get(creator)
         if hit and time.time() - hit[0] < CACHE_S:
             return hit[1]
-        d = await self.get("/coins", params={"creator": creator, "limit": 200, "offset": 0, "includeNsfw": "true"})
-        coins = d if isinstance(d, list) else (d or {}).get("coins") or []
+        try:
+            coins: list[dict] = []
+            while len(coins) < CREATED_MAX:   # 50 a page
+                d = await self.get(f"/coins-v2/user-created-coins/{creator}",
+                                   params={"limit": CREATED_PAGE, "offset": len(coins)})
+                page = (d or {}).get("coins") or [] if isinstance(d, dict) else []
+                coins += page
+                if len(page) < CREATED_PAGE or len(coins) >= int((d or {}).get("count") or 0):
+                    break
+        except ApiError as exc:
+            log.debug("user-created-coins failed (%s): the old list", exc)
+            d = await self.get("/coins", params={"creator": creator, "limit": 200, "offset": 0, "includeNsfw": "true"})
+            coins = d if isinstance(d, list) else (d or {}).get("coins") or []
         self._cache[creator] = (time.time(), coins)
         return coins
 
@@ -58,11 +77,29 @@ class PumpFunApi(HttpApi):
         return await self.get(f"/coins-v2/{mint}", allow_404=True)  # /coins/{mint} answers 404 on this API
 
     async def recently_traded(self, limit: int = 100, graduated: bool = False) -> list[dict]:
-        """Bonding-curve coins (or with `graduated`, coins on PumpSwap) with the most recent trades."""
+        """Bonding-curve coins (or with `graduated`, coins on PumpSwap) with the most recent trades. The legacy list:
+        behind a browser check for scripts since Oct 16 (scan_coins tries the boards first)."""
         d = await self.get("/coins", params={"offset": 0, "limit": limit, "sort": "last_trade_timestamp",
                                              "order": "DESC", "includeNsfw": "true",
                                              "complete": "true" if graduated else "false"})
         return d if isinstance(d, list) else (d or {}).get("coins") or []
+
+    async def board(self, name: str, limit: int = BOARD_ROWS) -> list[dict]:
+        """A pump.fun coin board, Solana coins only: "graduating" (the curve coins nearest graduation),
+        "graduated", "new", "movers". Its rows carry no curve reserves."""
+        d = await self.get(f"/coins/boards/{name}", params={"limit": limit, "chains": SOLANA_CHAIN})
+        if not isinstance(d, dict) or not isinstance(d.get("coins"), list):
+            raise ApiError(f"{self.name} board {name}: unexpected answer")
+        return d["coins"]
+
+    async def scan_coins(self, graduated: bool = False) -> tuple[list[dict], str]:
+        """(coins, source) for the BOOST scanner: the "graduating" board ("graduated" with `graduated`), else the
+        legacy recently-traded list. Raises only when both fail."""
+        try:
+            return await self.board("graduated" if graduated else "graduating"), "board"
+        except ApiError as exc:
+            log.debug("pump.fun board failed (%s): the old list", exc)
+        return await self.recently_traded(100, graduated), "list"
 
 
 class PumpSwapApi(HttpApi):

@@ -261,8 +261,8 @@ def verdict_label(v) -> str | None:
 
 
 class BoostScanner:
-    """Turns pump.fun's "recently traded" list into triggers. Each coin is judged once: the first
-    time it is seen at or above the entry level."""
+    """Turns pump.fun's coin list (the "graduating" board since Oct 16, the "recently traded" list before) into
+    triggers. Each coin is judged once: the first time it is seen at or above the entry level."""
 
     def __init__(self, cfg: BoostStrategyConfig, already_seen: dict[str, float] | None = None) -> None:
         self.cfg = cfg

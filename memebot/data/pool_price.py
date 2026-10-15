@@ -121,9 +121,11 @@ class CurvePrice:
     v_sol: float         # virtual SOL reserves
     complete: bool       # the curve sold out: the coin graduated
     creator_fee_bps: int = 0   # a fee the creator set for this coin (0: pump.fun's default applies)
+    mayhem: bool = False       # pump.fun's Mayhem mode (an AI agent trades it): the flag at byte 81
 
 
 QUOTE_MINT_OFFSET = 83   # newer curves: complete at 48, then the creator (32 bytes) and two flags
+MAYHEM_OFFSET = 81       # the first of the two flags (Oct 16: 1 on every Mayhem coin checked, 0 on the plain ones)
 SOL_QUOTE_BYTES = (bytes(32), bytes(Pubkey.from_string(SOL_MINT)))   # pump.fun writes SOL as the zero address
 
 
@@ -175,14 +177,15 @@ def decode_curve(data_b64: str) -> CurvePrice | None:
         complete = bool(raw[48])
         fee = struct.unpack_from("<Q", raw, 115)[0] if len(raw) >= 123 else 0
         quote = raw[QUOTE_MINT_OFFSET:QUOTE_MINT_OFFSET + 32] if len(raw) >= QUOTE_MINT_OFFSET + 32 else bytes(32)
+        mayhem = len(raw) > MAYHEM_OFFSET and raw[MAYHEM_OFFSET] == 1
     except (ValueError, struct.error, IndexError):
         return None
     v_tok, v_sol = v_tok / 1e6, v_sol / 1e9
     if complete:  # graduated: after the migration the reserves read zero, so there is no curve price
-        return CurvePrice(v_sol / v_tok if v_tok > 0 else 0.0, v_sol, True, fee)
+        return CurvePrice(v_sol / v_tok if v_tok > 0 else 0.0, v_sol, True, fee, mayhem)
     if v_tok <= 0 or quote not in SOL_QUOTE_BYTES or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02:
         return None
-    return CurvePrice(v_sol / v_tok, v_sol, False, fee)
+    return CurvePrice(v_sol / v_tok, v_sol, False, fee, mayhem)
 
 
 def _mint_supply(acc: dict | None) -> int | None:

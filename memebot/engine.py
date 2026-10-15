@@ -32,7 +32,7 @@ from .portfolio.vault import ProfitVault
 from .portfolio.capacity import compound_target_sol, size_cap_sol
 from .portfolio.capacity import summary_line as money_line
 from .config import Config
-from .constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT, USDC_MINT
+from .constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT, USDC_MINT
 from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, BoostTrigger
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
@@ -111,6 +111,7 @@ EXIT_PASS_WAIT_S = 1.0   # a pass waits this long at most for its exits; a sale 
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
 PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
+SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
 POOL_WATCH_N, POOL_WATCH_TOL = 5, 0.10   # #241: 3 of the last 5 held pools 10%+ off the usual BOOST: say so
 
 
@@ -236,6 +237,7 @@ class Engine:
         self._last_awake_check: float | None = None
         self._last_probe = 0.0
         self._pending_chain_at = 0.0
+        self._scan_curve_skip: dict[str, float] = {}   # mint -> when its curve may be read again (Oct 16)
         self.probe_host = probe            # (host) -> None if it answered, else the error
         self.sleeps_today = 0
         self.asleep_s_today = 0.0
@@ -1220,7 +1222,7 @@ class Engine:
             # backing off pump.fun: the watched coins still get their look and buy from on-chain curve prices
             return await self._boost_pending_check([], now)
         try:
-            coins = await self.boost_api.recently_traded(100)
+            coins, source = await self.boost_api.scan_coins()
         except Exception as exc:
             # Usually HTTP 429: pump.fun rate-limits shared IPs (VPNs, cloud). Back off, and say so,
             # because a scanner that can't see coins makes the strategy silently idle.
@@ -1238,10 +1240,13 @@ class Engine:
             return await self._boost_pending_check([], now)
         self._boost_fails = 0
         entries = await self._boost_pending_check(coins, now)
+        await self._scan_curves(coins, now)
         triggers = self.boost_scanner.scan(coins, now)
         if not triggers:
             return entries
         self._last_trigger_at = now
+        for t in triggers:
+            t.features["scan_source"] = source   # "board" (from Oct 16) or the old "list"
         ok, why = self._boost_can_buy(now)
         self.sol_price = await self.market.sol_price() or self.sol_price
         sol_1h = self._sol_move_1h(now)
@@ -1288,6 +1293,45 @@ class Engine:
                 continue
             entries += await self._boost_buy(t, st, ok, why, now)
         return entries
+
+    async def _scan_curves(self, coins: list[dict], now: float) -> None:
+        """pump.fun's coin records stopped carrying the curve's reserves on Oct 16, so the scanner's standard-curve
+        check would pass nothing. Each coin the scanner is about to judge (at the trigger level, not judged yet) has
+        its bonding curve read on-chain, all in one request: the reserves and the Mayhem flag come from the chain. A
+        curve the chain doesn't confirm (not pump.fun's standard SOL curve, or not readable yet) is left without them
+        and read again after SCAN_CURVE_RETRY_S. Without an on-chain reader, pump.fun's own fields stand in."""
+        cfg = self.cfg.strategies.boost
+        need = [c for c in coins if c.get("mint") and c.get("virtual_sol_reserves") is None and not c.get("complete")
+                and c["mint"] not in self.boost_scanner.seen
+                and float(c.get("market_cap") or 0.0) / PUMP_GRADUATION_MCAP_SOL >= cfg.entry_frac
+                and now >= self._scan_curve_skip.get(c["mint"], 0.0)][:100]
+        if not need:
+            return
+        if self.pool_prices is None:
+            for c in need:
+                if c.get("program") in (None, "pump") and int(c.get("total_supply") or 0) == 10**15:
+                    v_sol = (float(c.get("market_cap") or 0.0) / PUMP_TOTAL_SUPPLY_TOKENS * PUMP_CURVE_K) ** 0.5
+                    if v_sol > 0:
+                        c["virtual_sol_reserves"], c["virtual_token_reserves"] = v_sol * 1e9, PUMP_CURVE_K / v_sol * 1e6
+            return
+        try:
+            curves = await self.pool_prices.curve_prices([c["mint"] for c in need])
+        except Exception as exc:
+            log.debug("scan curves on-chain: %s", exc)
+            return
+        for c in need:
+            cp = curves.get(c["mint"])
+            if cp is None or cp.v_sol <= 0:
+                self._scan_curve_skip[c["mint"]] = now + SCAN_CURVE_RETRY_S
+                continue
+            if cp.complete:
+                c["complete"] = True
+                continue
+            c["virtual_sol_reserves"], c["virtual_token_reserves"] = cp.v_sol * 1e9, PUMP_CURVE_K / cp.v_sol * 1e6
+            if cp.mayhem and not c.get("mayhem"):
+                c["mayhem"] = True
+        for m in [m for m, t in self._scan_curve_skip.items() if t < now - 3600]:
+            del self._scan_curve_skip[m]
 
     async def _boost_pending_onchain(self, seen: dict, now: float) -> dict[str, dict]:
         """Watched coins missing from the scan: pump.fun's recently-traded list spans only ~15 s of trading (a
@@ -1448,8 +1492,10 @@ class Engine:
                     self._spawn(self.shadow.climb_at_buy(st, first))   # recorded for the report (#198)
             if not self.sol_price:
                 self.sol_price = await self.market.sol_price() or self.sol_price
-            live = BoostTrigger(mint, t.symbol, now, mcap, frac, t.below_peak_pct, t.created_at,
-                                float(c.get("virtual_sol_reserves") or 0) / 1e9)
+            # the board carries no reserves (Oct 16): the standard curve's virtual SOL at this market cap stands in
+            v_sol = (float(c.get("virtual_sol_reserves") or 0) / 1e9
+                     or (mcap / PUMP_TOTAL_SUPPLY_TOKENS * PUMP_CURVE_K) ** 0.5)
+            live = BoostTrigger(mint, t.symbol, now, mcap, frac, t.below_peak_pct, t.created_at, v_sol)
             log.info("BOOST %s reached %.0f%%: %s", t.symbol, frac * 100, "buying" if ok else f"not buying, {why}")
             bought = await self._boost_buy(live, st, ok, why, now, again)
             if not bought and self._boost_refused == "slots full":

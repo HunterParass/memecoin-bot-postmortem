@@ -170,14 +170,47 @@ async def test_http_retries_on_429():
 async def test_pumpfun_creator_history_counts_other_coins_and_caches():
     from memebot.data.pumpfun import PumpFunApi
 
-    route = respx.get("https://frontend-api-v3.pump.fun/coins").mock(return_value=httpx.Response(200, json=[
-        {"mint": "THIS", "complete": True}, {"mint": "A", "complete": True}, {"mint": "B", "complete": False}]))
+    rows = [{"mint": "THIS", "complete": True}, {"mint": "A", "complete": True}, {"mint": "B", "complete": False}]
+    # Oct 16: a creator's coins come from /coins-v2/user-created-coins (the old list sits behind a browser check)
+    route = respx.get("https://frontend-api-v3.pump.fun/coins-v2/user-created-coins/CREATOR").mock(
+        return_value=httpx.Response(200, json={"limit": 50, "offset": 0, "count": 3, "coins": rows}))
     api = PumpFunApi(rate_per_s=100)
     h = await api.creator_history("CREATOR", exclude_mint="THIS")
     assert (h.launches, h.graduated) == (2, 1)
-    assert route.calls[0].request.url.params["creator"] == "CREATOR"
     await api.creator_history("CREATOR", exclude_mint="THIS")
     assert len(route.calls) == 1                     # cached
+    # the new address refused: the old list still answers where it can
+    respx.get("https://frontend-api-v3.pump.fun/coins-v2/user-created-coins/OTHER").mock(
+        return_value=httpx.Response(404, json={}))
+    old = respx.get("https://frontend-api-v3.pump.fun/coins").mock(return_value=httpx.Response(200, json=rows))
+    h = await api.creator_history("OTHER", exclude_mint="THIS")
+    assert (h.launches, h.graduated) == (2, 1) and old.calls[0].request.url.params["creator"] == "OTHER"
+    await api.close()
+
+
+@respx.mock
+async def test_the_scanner_reads_the_graduating_board_and_falls_back_to_the_old_list():
+    from memebot.data.pumpfun import BOARD_ROWS, SOLANA_CHAIN, PumpFunApi
+
+    board = respx.get("https://frontend-api-v3.pump.fun/coins/boards/graduating").mock(
+        return_value=httpx.Response(200, json={"board": "graduating", "version": "1", "as_of_ms": 1,
+                                               "coins": [{"mint": "B1", "market_cap": 300.0}]}))
+    old = respx.get("https://frontend-api-v3.pump.fun/coins").mock(
+        return_value=httpx.Response(200, json=[{"mint": "L1", "market_cap": 300.0}]))
+    api = PumpFunApi(rate_per_s=100)
+    coins, source = await api.scan_coins()
+    assert source == "board" and [c["mint"] for c in coins] == ["B1"] and not old.calls
+    q = board.calls[0].request.url.params
+    assert q["limit"] == str(BOARD_ROWS) and q["chains"] == SOLANA_CHAIN
+    # the board down (pump.fun answers 503 while its list service is off): the old list
+    board.mock(return_value=httpx.Response(503, json={"degraded_lanes": ["trade_api.list_coins"]}))
+    api.max_retries = 0
+    coins, source = await api.scan_coins()
+    assert source == "list" and [c["mint"] for c in coins] == ["L1"]
+    # both refused (the old list's browser check): the scan fails, the engine backs off and says so
+    old.mock(return_value=httpx.Response(403, text="<html><title>Just a moment...</title></html>"))
+    with pytest.raises(Exception):
+        await api.scan_coins()
     await api.close()
 
 

@@ -40,9 +40,8 @@ class Result:
 def services(cfg: Config) -> list[Service]:
     a = cfg.api
     return [
-        Service("pump.fun coin list", "BOOST scanner (coins near graduation)", "GET",
-                "https://frontend-api-v3.pump.fun/coins?offset=0&limit=1&sort=last_trade_timestamp&order=DESC"
-                "&includeNsfw=true&complete=false", needed_by_boost=True),
+        Service("pump.fun coin board", "BOOST scanner (coins near graduation)", "GET",
+                "https://frontend-api-v3.pump.fun/coins/boards/graduating?limit=1", needed_by_boost=True),
         Service("pump.fun swap API", "BOOST shadow trades (candles), new pool after graduation", "GET",
                 f"https://swap-api.pump.fun/v1/pools/pump-pool?base={SOL}", needed_by_boost=True),
         Service("Solana RPC", "on-chain prices, balances, sending trades", "POST", a.rpc_url,

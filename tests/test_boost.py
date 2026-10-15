@@ -259,11 +259,15 @@ def test_boost_exit_overrides_and_the_post_graduation_fallback():
 
 
 class FakeScanApi:
+    """pump.fun's list as the scanner reads it (scan_coins: the board, Oct 16)."""
     def __init__(self, coins):
         self.coins = coins
 
     async def recently_traded(self, limit=100):
         return self.coins
+
+    async def scan_coins(self):
+        return await self.recently_traded(), "list"
 
 
 def boost_engine(gate_rets):
@@ -460,7 +464,7 @@ async def test_scanner_backs_off_and_warns_when_pump_fun_refuses_it():
     class Refusing:
         calls = 0
 
-        async def recently_traded(self, limit=100):
+        async def scan_coins(self):
             Refusing.calls += 1
             raise RuntimeError("HTTP 429")
 
@@ -1687,7 +1691,7 @@ async def test_watched_coins_get_their_look_from_the_chain_while_pump_fun_refuse
             return {m: CurvePrice(0.89 * PUMP_GRADUATION_MCAP_SOL / 1e9, 80.0, False) for m in mints}
 
     class Refused:
-        async def recently_traded(self, limit=100):
+        async def scan_coins(self):
             raise httpx.HTTPStatusError("429", request=httpx.Request("GET", "https://x"), response=httpx.Response(429))
 
     cfg = Config()
