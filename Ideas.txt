@@ -3373,6 +3373,10 @@ and graduation price curves (`memebot migration-curve`).
     adopters of the same landed buy; a failed save clearing its recovery record). All checked, all fixed and
     tested (research/REVIEW_OCT15.md, "The fix review"). A written-off sale whose record turns up later is now booked
     to its position, and an estimated buy cost is corrected from its record.
+    Round 3 (Oct 15, night): the new correction code could credit a late sale twice after a stop, and my written
+    claim that an unsimulated urgent sale can lose at most its slippage was wrong (a direct pool instruction's
+    direction wasn't checked, so a tampered sale could have been a buy). Both fixed and tested, with five smaller
+    ones (research/REVIEW_OCT15.md, "Round 3").
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: REHEARSE ON THE FORK, THEN THE GATE DECIDES
 
 ================================================================================

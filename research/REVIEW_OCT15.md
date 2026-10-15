@@ -79,5 +79,22 @@ test (tests/test_live_path_audit_oct15.py, the r-tests; the adoption fixes mutat
 Kept on purpose (its third "riskiest path"): an urgent sale on the default /build route may still be signed when the
 simulation is unavailable. check_route has read every instruction by then: only swap programs, nothing of ours sent
 to anyone else, and the swap instruction's own on-chain limits (at most the order's input, at least its minimum out)
-checked. The worst an unsimulated urgent sale can do is fill at its minimum, which max_slippage_bps (50%) bounds.
+checked. ~~The worst an unsimulated urgent sale can do is fill at its minimum~~: round 3 showed this didn't hold (below).
 The fork rehearsal's pool round trip passes again on this code (the book -5.60%, the wallet -5.59%).
+
+## Round 3 (Oct 15, the diff b0416fb..02a3334), checked and fixed
+
+The round-2 fixes held where it looked (adopter races, rollback, the slippage ceiling, failed-sale fees, empty paper
+quotes). The new correction code didn't, and the loss bound above was wrong. Every claim holds; all fixed, with fault
+tests (the q-tests; the direction check and the once-only correction mutation-checked):
+
+| Claim | Fix |
+|---|---|
+| **The urgent /build bound didn't hold:** a direct pump.fun/PumpSwap instruction's limits were checked without its direction, so a sale could carry a buy of the same coin whose SOL limit was compared with the sale's raw token budget (millions of units): a tampered route could have spent SOL instead of selling | A direct pool trade must go the order's way (a buy instruction only in a buy order, a sell only in a sale), so its limits are read in the right units. With that, the bound in the paragraph above holds |
+| A late sale could be credited again after a stop between the credit and its removal from the pending list | Applied once: a landed row for that signature means it has applied; the credit, its trade row and the pending list are one commit |
+| A correction whose write failed was still marked done; the in-memory position changed first | It stays pending; memory changes only after the write holds |
+| An estimated buy cleared its recovery record before registering its correction; a write-off saved before registering its late sales | Both in the same commit as the position |
+| The cash-dirty guard didn't cover a position's close or the profit sweep | Neither moves the risk peak nor banks on an unconfirmed cash figure |
+| A correction left the trade rows and fees behind | The sale's row becomes the landed sale and its fees join the position's; an estimated buy's row takes the record's SOL and fees, marked as corrected |
+| An unreadable record counted as "failed" | Only a readable record of a transaction our wallet wasn't in is a failure; no meta or unparseable balances are unresolved |
+

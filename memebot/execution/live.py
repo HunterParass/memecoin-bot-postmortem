@@ -106,6 +106,14 @@ def fill_from_tx(tx: dict | None, owner: str, mint: str, new_accounts: Iterable[
             "decimals": dec2 if dec2 is not None else dec1, "fee": int(meta.get("fee") or 0), "rent": rent}
 
 
+def _has_key(tx: dict, owner: str) -> bool:
+    """Whether `owner` is among a transaction record's account keys (loaded ones included)."""
+    msg = ((tx.get("transaction") or {}).get("message") or {})
+    keys = [k if isinstance(k, str) else (k or {}).get("pubkey") for k in msg.get("accountKeys") or []]
+    loaded = (tx.get("meta") or {}).get("loadedAddresses") or {}
+    return owner in keys + list(loaded.get("writable") or []) + list(loaded.get("readonly") or [])
+
+
 def signature_of(signed: bytes) -> str | None:
     """The transaction's signature, known before sending (so a send that errors can still be looked up)."""
     try:
@@ -174,10 +182,12 @@ class LiveExecutor:
         the record shows it failed or sold none of `mint`, or ("missing", None) when the node has no record (yet).
         Missing is not "no sale": the node may lag or have dropped old history (fix review, Oct 15)."""
         tx = await self.rpc.get_transaction(signature)
-        if not tx:
-            return "missing", None
-        meas = fill_from_tx(tx, self.wallet.pubkey, mint)
-        if meas is None or meas["err"] or meas["d_raw"] >= 0:
+        meas = fill_from_tx(tx, self.wallet.pubkey, mint) if tx else None
+        if meas is None:
+            # no record, or one we can't read (no meta, unparseable balances): unresolved. Only a readable record of
+            # a transaction our wallet wasn't in is a failure (fix review, round 3)
+            return ("failed" if tx and tx.get("meta") and not _has_key(tx, self.wallet.pubkey) else "missing"), None
+        if meas["err"] or meas["d_raw"] >= 0:
             return "failed", None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
         # signed: a sale of a near-worthless coin can net less than its fees (live-path audit Oct 15, finding 8)
@@ -197,10 +207,10 @@ class LiveExecutor:
         except ValueError:
             new_accounts = []
         tx = await self.rpc.get_transaction(signature)
-        if not tx:
-            return "missing", None
-        meas = fill_from_tx(tx, self.wallet.pubkey, mint, new_accounts)
-        if meas is None or meas["err"] or meas["d_raw"] <= 0:
+        meas = fill_from_tx(tx, self.wallet.pubkey, mint, new_accounts) if tx else None
+        if meas is None:
+            return ("failed" if tx and tx.get("meta") and not _has_key(tx, self.wallet.pubkey) else "missing"), None
+        if meas["err"] or meas["d_raw"] <= 0:
             return "failed", None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
         sol = -meas["d_lamports"] / LAMPORTS_PER_SOL

@@ -7,6 +7,7 @@ Only the injected MarketData, Executor and Clock differ.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import logging
 import time
@@ -1028,12 +1029,11 @@ class Engine:
         # the position first: a journal write that fails (a locked database) must not lose a filled buy. The trade and
         # the position are one write, so a stop between them can't keep one without the other (finding 2)
         pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
-        if self._journal(lambda: self.store.trade(now, pos.id, sig.symbol, sig.strategy, fill, sig.reason,
-                                                  latency_ms=latency_ms, sol_usd=self.sol_price, position=pos)):
-            self._settled_buy(fill.signature)   # only once the position is on disk: until then a restart adopts it
-        if fill.estimated:   # no record came back in time: its real cost is booked when the record turns up
-            self._add_correction(ENTRY_FIXES_KEY, pos.id, {"mint": sig.mint, "sigs": [fill.signature], "ts": now,
-                                                           "recorded": fill.sol_amount})
+        # the buy's recovery record goes in the same commit as its position (until then a restart adopts it), and an
+        # estimated cost (no record in time) registers its correction there too (fix review, round 3)
+        kv = None if self.executor.simulated else self._settle_buy_kv(fill, pos, now)
+        self._journal(lambda: self.store.trade(now, pos.id, sig.symbol, sig.strategy, fill, sig.reason,
+                                               latency_ms=latency_ms, sol_usd=self.sol_price, position=pos, kv=kv))
         self.stats.entries += 1
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
@@ -1071,6 +1071,22 @@ class Engine:
                 self._orders_out -= 1
                 self._trade_epoch += 1
         return out()
+
+    def _settle_buy_kv(self, fill: Fill, pos: Position, now: float) -> dict:
+        """The journal records a settled buy changes, for the commit that saves its position: its recovery record
+        gone, and its entry registered for a correction when its cost was estimated. Read and built with no await in
+        between, so nothing else changes them meanwhile."""
+        kv: dict = {}
+        info = self.store.kv_get(BUYS_IN_FLIGHT_KEY) or {}
+        if fill.signature in info:
+            info.pop(fill.signature)
+            kv[BUYS_IN_FLIGHT_KEY] = info
+        if fill.estimated:
+            fixes = self.store.kv_get(ENTRY_FIXES_KEY) or {}
+            fixes[pos.id] = {"mint": pos.mint, "sigs": [fill.signature], "ts": now, "recorded": fill.sol_amount,
+                             "recorded_fees": fill.fees_sol}
+            kv[ENTRY_FIXES_KEY] = fixes
+        return kv
 
     def _settled_buy(self, signature: str | None) -> None:
         """A buy's outcome is known: it needs no adopting after a restart."""
@@ -2211,7 +2227,9 @@ class Engine:
                     msg = f"Stopped copying {leader[:6]}...: {dropped}."
                     self.store.event("copy_leader_dropped", msg, ts=now)
                     await self.notifier.send("status", msg)
-        for msg in self.risk.update_equity(self.portfolio.risk_equity_sol(self.sol_price), now):
+        # not on a cash figure the wallet hasn't confirmed since a skipped sync (fix review, round 3)
+        for msg in ([] if self._cash_dirty and not self.executor.simulated
+                    else self.risk.update_equity(self.portfolio.risk_equity_sol(self.sol_price), now)):
             self.store.event("halt", msg, ts=now)
             await self.notifier.send("halt", msg)
         if not self.cfg.money_manager.enabled:   # the money manager keeps profits in the bankroll instead
@@ -2268,6 +2286,8 @@ class Engine:
     async def _sweep(self, now: float) -> None:
         if not self.cfg.profit_sweep.enabled:
             return
+        if self._cash_dirty and not self.executor.simulated:
+            return   # banked only from a cash figure the wallet has confirmed (fix review, round 3)
         start = self.start_equity if self.start_equity is not None else self.cfg.risk.starting_balance_sol
         target = compound_target_sol(self.cfg, start)
         # the money manager banks only what the bankroll holds above its target: an open coin's unsold gain isn't
@@ -2389,12 +2409,10 @@ class Engine:
                 continue
             pos = self.portfolio.adopt(d, fill, now, decimals=dec, sol_price=self.sol_price)
             note = f"adopted: a buy the bot sent and never settled ({signature}); its tokens are in the wallet"
+            kv = self._settle_buy_kv(fill, pos, now)
             if not self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
-                                                          sol_usd=self.sol_price, position=pos)):
+                                                          sol_usd=self.sol_price, position=pos, kv=kv)):
                 continue   # managed from memory; the pending record stays until a save holds it
-            if fill.estimated:
-                self._add_correction(ENTRY_FIXES_KEY, pos.id, {"mint": mint, "sigs": [signature], "ts": now,
-                                                               "recorded": fill.sol_amount})
             self.risk.state.blacklist.discard(mint)   # it's ours to manage now, not a coin to keep away from
             done.add(signature)
             adopted += 1
@@ -2420,87 +2438,83 @@ class Engine:
         except Exception:
             return False
 
-    def _add_correction(self, key: str, pos_id: str, entry: dict) -> None:
-        """Something to price later from a transaction record (a sale found after a write-off, a buy's real cost
-        after an estimate): kept in the journal until the record is found or a week passes."""
-        try:
-            pending = self.store.kv_get(key) or {}
-            pending[pos_id] = entry
-            self.store.kv_set(key, pending)
-        except Exception as exc:
-            log.error("couldn't keep %s for a later correction: %s", pos_id, exc)
-
     async def corrections_once(self) -> int:
         """Live, with each reconciliation: sales of written-off positions whose records turn up are booked to them,
-        and estimated buy costs are replaced by the record's (fix review, Oct 15). Returns how many were corrected."""
+        and estimated buy costs are replaced by the record's. Each correction, its trade row and its removal from the
+        pending list are one commit, and one that already applied is never applied again (a replay after a stop
+        credits nothing twice); one whose write fails stays pending (fix review, round 3). Returns how many applied."""
         if self.executor.simulated:
             return 0
         now, fixed = self.clock.now(), 0
         for key in (LATE_SALES_KEY, ENTRY_FIXES_KEY):
-            pending = self.store.kv_get(key) or {}
-            if not pending:
-                continue
-            done = set()
-            for pos_id, e in list(pending.items()):
+            for pos_id, e in list((self.store.kv_get(key) or {}).items()):
                 if now - float(e.get("ts") or now) > CORRECTION_KEEP_S:
-                    done.add(pos_id)
+                    self._journal(lambda: self.store.save(kv={key: self._pending_without(key, pos_id, None)}))
                     continue
-                left = []
-                for signature in e.get("sigs") or []:
+                for signature in list(e.get("sigs") or []):
                     try:
                         st, fill = (await self._sale_status(signature, e["mint"]) if key == LATE_SALES_KEY
                                     else await self._buy_status(signature, e["mint"]))
                     except Exception as exc:
                         log.debug("correction look-up %s failed: %s", signature, exc)
-                        st, fill = "error", None
+                        continue
                     if st == "landed" and fill is not None:
-                        if key == LATE_SALES_KEY:
-                            self._correct_position(pos_id, 0.0, fill.sol_amount, fill,
-                                                   f"a sale written off as unknown landed for {fill.sol_amount:.4f} SOL")
-                        else:
-                            delta = fill.sol_amount - float(e.get("recorded") or 0.0)
-                            self._correct_position(pos_id, delta, 0.0, None,
-                                                   f"entry corrected from its record ({delta:+.5f} SOL)")
-                        fixed += 1
-                    elif st in ("missing", "error"):
-                        left.append(signature)
-                if left:
-                    e["sigs"] = left
-                else:
-                    done.add(pos_id)
-            fresh = self.store.kv_get(key) or {}
-            for pos_id in done:
-                fresh.pop(pos_id, None)
-            for pos_id, e in pending.items():
-                if pos_id not in done and pos_id in fresh:
-                    fresh[pos_id] = e
-            self.store.kv_set(key, fresh)
+                        applied = self._correct_position(pos_id, key, e, fill)
+                        if applied is None:
+                            break          # not written: it stays pending, tried again next time
+                        fixed += applied
+                    elif st == "failed":
+                        self._journal(lambda: self.store.save(kv={key: self._pending_without(key, pos_id, signature)}))
         if fixed:
             await self._cash_from_wallet()
         return fixed
 
-    def _correct_position(self, pos_id: str, d_entry: float, d_realized: float, fill: Fill | None, note: str) -> None:
-        """Apply a correction to a position, open or closed, in memory and on disk, and tell the owner."""
-        pos = next((p for p in [*self.portfolio.positions.values(), *self.portfolio.closed] if p.id == pos_id), None)
-        if pos is not None:
-            pos.entry_sol += d_entry
-            pos.realized_sol += d_realized
-            if note and not pos.is_open and pos.exit_reason:
-                pos.exit_reason = f"{pos.exit_reason}; {note}"
-            if fill is not None:
-                self._journal(lambda: self.store.trade(self.clock.now(), pos.id, pos.symbol, pos.strategy, fill, note,
-                                                       sol_usd=self.sol_price, position=pos))
+    def _pending_without(self, key: str, pos_id: str, signature: str | None) -> dict:
+        """The pending list as it stands now, without `signature` of `pos_id` (or without `pos_id` at all)."""
+        pending = self.store.kv_get(key) or {}
+        e = pending.get(pos_id)
+        if e is not None:
+            left = [x for x in e.get("sigs") or [] if signature is not None and x != signature]
+            if left:
+                e["sigs"] = left
             else:
-                self._journal(lambda: self.store.upsert_position(pos))
-        else:
-            if fill is not None:
-                self._journal(lambda: self.store.trade(self.clock.now(), pos_id, fill.mint[:6], "", fill, note,
-                                                       sol_usd=self.sol_price))
-            self._journal(lambda: self.store.adjust_position(pos_id, d_entry, d_realized, note))
-        msg = f"Position {pos.symbol if pos else pos_id}: {note}."
-        log.warning(msg)
-        self.store.event("reconcile", msg, fill.mint if fill else None, ts=self.clock.now())
-        self._spawn(self.notifier.send("error", msg))
+                pending.pop(pos_id)
+        return pending
+
+    def _correct_position(self, pos_id: str, key: str, e: dict, fill: Fill) -> bool | None:
+        """Apply one correction from its record (store.apply_correction): True if it applied, False if it had already,
+        None if it couldn't be written (the in-memory position is changed only once the write holds)."""
+        sale = key == LATE_SALES_KEY
+        note = (f"a sale written off as unknown landed for {fill.sol_amount:.4f} SOL" if sale
+                else f"entry corrected from its record ({fill.sol_amount - float(e.get('recorded') or 0.0):+.5f} SOL)")
+        pos = next((p for p in [*self.portfolio.positions.values(), *self.portfolio.closed] if p.id == pos_id), None)
+        new = None
+        if pos is not None:
+            new = dataclasses.replace(pos)
+            if sale:
+                new.realized_sol += fill.sol_amount
+                new.fees_sol += fill.fees_sol
+            else:
+                new.entry_sol += fill.sol_amount - float(e.get("recorded") or 0.0)
+                new.fees_sol += fill.fees_sol - float(e.get("recorded_fees") or 0.0)
+            if not new.is_open and new.exit_reason:
+                new.exit_reason = f"{new.exit_reason}; {note}"
+        try:
+            applied = self.store.apply_correction(pos_id, "sale" if sale else "entry", fill, note,
+                                                  sol_usd=self.sol_price, position=new,
+                                                  kv={key: self._pending_without(key, pos_id, fill.signature)})
+        except Exception as exc:
+            log.error("correction of %s not written (%s): it stays pending", pos_id, exc)
+            return None
+        if applied and pos is not None:
+            for f in ("entry_sol", "realized_sol", "fees_sol", "exit_reason"):
+                setattr(pos, f, getattr(new, f))
+        if applied:
+            msg = f"Position {pos.symbol if pos else pos_id}: {note}."
+            log.warning(msg)
+            self.store.event("reconcile", msg, fill.mint, ts=self.clock.now())
+            self._spawn(self.notifier.send("error", msg))
+        return applied
 
     async def _sale_status(self, signature: str, mint: str) -> tuple[str, Fill | None]:
         """The executor's three-way look-up; an executor with only landed_sale answers landed or failed."""
@@ -2609,6 +2623,11 @@ class Engine:
         self._lookup_failed_since.pop(pos.mint, None)
         self._lookup_retry_at.pop(pos.mint, None)
         reason = "sold or missing on-chain (reconciliation)"
+        kv = None
+        if unresolved and not covered:   # registered in the commit that closes it (fix review, round 3)
+            late = self.store.kv_get(LATE_SALES_KEY) or {}
+            late[pos.id] = {"mint": pos.mint, "sigs": unresolved, "ts": now}
+            kv = {LATE_SALES_KEY: late}
         if landed:
             fill = Fill(True, Side.SELL, pos.mint, sol_amount=sum(f.sol_amount for f in landed),
                         token_amount=pos.remaining_tokens, fees_sol=sum(f.fees_sol for f in landed),
@@ -2617,15 +2636,13 @@ class Engine:
             self.portfolio.apply_sell(pos, fill, now, note)
             # the sale and the position it closes are one write, before anything is awaited (fix review, Oct 15)
             self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
-                                                   sol_usd=self.sol_price, position=pos))
+                                                   sol_usd=self.sol_price, position=pos, kv=kv))
         else:
             what = ("its sales have no record after an hour: " + ", ".join(unresolved) + " are looked up again"
                     if unresolved else "none of its sales is on-chain" if sigs else "no sale to look up")
             note = f"{reason}: realised amount unknown ({what})"
             self.portfolio.write_off(pos, now, note)
-            self._journal(lambda: self.store.upsert_position(pos))
-        if unresolved and not covered:
-            self._add_correction(LATE_SALES_KEY, pos.id, {"mint": pos.mint, "sigs": unresolved, "ts": now})
+            self._journal(lambda: self.store.save(position=pos, kv=kv))
         await self._cash_from_wallet()
         self.store.event("reconcile", note, pos.mint, ts=now)
         await self._on_closed(pos, note, now, emergency=False)

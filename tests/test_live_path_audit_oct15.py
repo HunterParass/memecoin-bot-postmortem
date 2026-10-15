@@ -581,3 +581,140 @@ async def test_r4_slippage_ceiling_is_absolute_and_paper_has_no_price_without_a_
     eng.pool_prices, eng.sol_price = Silent(), 150.0
     with pytest.raises(LookupError):
         await eng._paper_requote(SimpleNamespace(stage=Stage.CURVE, mint="X"))
+
+
+# === Round 3 (ChatGPT, read-only, the diff b0416fb..02a3334) ======================================================
+
+def _closed_with_unknown_sale(store, sig="S1"):
+    from memebot.models import Position
+    pos = Position(mint="AAA", symbol="a", strategy="boost", stage=Stage.MIGRATED, entry_price_usd=1.0,
+                   entry_sol=0.05, tokens=5.0, opened_at=0.0, id="P1")
+    pos.remaining_tokens, pos.exit_reason = 0.0, "written off"
+    from memebot.models import PositionStatus
+    pos.status, pos.closed_at = PositionStatus.CLOSED, 1.0
+    store.upsert_position(pos)
+    store.trade(1.0, "P1", "a", "boost", Fill(False, Side.SELL, "AAA", signature=sig, error="unknown outcome: x"), "x")
+    return pos
+
+
+def test_q1_a_late_sale_is_credited_once_however_often_it_is_replayed(tmp_path):
+    store = Store(tmp_path / "j.db")
+    _closed_with_unknown_sale(store)
+    sale_fill = Fill(True, Side.SELL, "AAA", sol_amount=0.06, token_amount=5.0, fees_sol=0.0001, signature="S1")
+    assert store.apply_correction("P1", "sale", sale_fill, "late sale", kv={LATE_SALES_KEY: {}}) is True
+    assert store.apply_correction("P1", "sale", sale_fill, "late sale", kv={LATE_SALES_KEY: {}}) is False
+    row = store.query("SELECT realized_sol, fees_sol, pnl_sol FROM positions WHERE id='P1'")[0]
+    assert row["realized_sol"] == pytest.approx(0.06) and row["fees_sol"] == pytest.approx(0.0001)
+    assert row["pnl_sol"] == pytest.approx(0.01)
+    assert [(r["success"], r["sol_amount"]) for r in store.query("SELECT * FROM trades WHERE signature='S1'")] == \
+        [(1, 0.06)]                                       # one record of the sale, now landed
+
+
+async def test_q1_q2_a_restart_after_the_credit_applies_nothing_and_a_failed_write_stays_pending(tmp_path):
+    chain = SaleStatusChain(sol=1.0)
+    eng, clock = live(chain, Store(tmp_path / "j.db"))
+    _closed_with_unknown_sale(eng.store)
+    eng.store.kv_set(LATE_SALES_KEY, {"P1": {"mint": "AAA", "sigs": ["S1"], "ts": clock.now()}})
+    chain.landed["S1"] = Fill(True, Side.SELL, "AAA", sol_amount=0.06, token_amount=5.0, signature="S1")
+    chain.status["S1"] = "landed"
+    real = eng.store.apply_correction
+
+    def broken(*a, **kw):
+        raise RuntimeError("database is locked")
+    eng.store.apply_correction = broken
+    assert await eng.corrections_once() == 0
+    assert "P1" in eng.store.kv_get(LATE_SALES_KEY)                        # not written: still pending
+    eng.store.apply_correction = real
+    assert await eng.corrections_once() == 1 and eng.store.kv_get(LATE_SALES_KEY) == {}
+    eng.store.kv_set(LATE_SALES_KEY, {"P1": {"mint": "AAA", "sigs": ["S1"], "ts": clock.now()}})   # a replay
+    assert await eng.corrections_once() == 0 and eng.store.kv_get(LATE_SALES_KEY) == {}
+    row = eng.store.query("SELECT realized_sol FROM positions WHERE id='P1'")[0]
+    assert row["realized_sol"] == pytest.approx(0.06)                       # credited once
+
+
+async def test_q3_q5_an_estimated_buy_registers_its_correction_in_the_same_commit_and_the_fix_corrects_its_row():
+    eng, market, clock = make_engine()
+    eng.executor.simulated = False
+    eng.store.kv_set(BUYS_IN_FLIGHT_KEY, {"SIGB": {"mint": "GOOD"}})
+    inner = eng.executor.buy
+
+    async def estimated_buy(req):
+        f = await inner(req)
+        f.signature, f.estimated = "SIGB", True
+        return f
+    eng.executor.buy = estimated_buy
+    p = await open_position(eng, clock)
+    assert eng.store.kv_get(BUYS_IN_FLIGHT_KEY) == {}                      # cleared...
+    fix = eng.store.kv_get(ENTRY_FIXES_KEY)[p.id]                           # ...and registered, together
+    assert fix["sigs"] == ["SIGB"] and fix["recorded"] == pytest.approx(p.entry_sol)
+    record = Fill(True, Side.BUY, "GOOD", sol_amount=p.entry_sol + 0.002, token_amount=p.tokens,
+                  fees_sol=fix["recorded_fees"] + 0.0005, signature="SIGB")
+    fees0 = p.fees_sol
+    assert eng._correct_position(p.id, ENTRY_FIXES_KEY, fix, record) is True
+    assert p.entry_sol == pytest.approx(record.sol_amount) and p.fees_sol == pytest.approx(fees0 + 0.0005)
+    [row] = eng.store.query("SELECT sol_amount, fees_sol, reason FROM trades WHERE signature='SIGB'")
+    assert row["sol_amount"] == pytest.approx(record.sol_amount) and "corrected from its record" in row["reason"]
+    assert eng._correct_position(p.id, ENTRY_FIXES_KEY, fix, record) is False   # once
+    assert p.entry_sol == pytest.approx(record.sol_amount)
+
+
+async def test_q4_closing_and_sweeping_wait_for_a_clean_wallet_read():
+    chain = Chain(sol=1.0)
+    eng, clock = live(chain)
+    a = at_g31(eng, clock)
+    eng.risk.state.peak_equity = 1.0
+    eng.portfolio.cash_sol = 1.5                                            # double-counted, not yet confirmed
+    eng._cash_dirty = True
+    a.realized_sol, a.remaining_tokens = 0.06, 0.0
+    eng.portfolio.write_off(a, clock.now(), "test")
+    await eng._on_closed(a, "test", clock.now(), emergency=False)
+    assert eng.risk.state.peak_equity == pytest.approx(1.0)                # no phantom peak
+    swept = []
+    eng.executor.swap_to_stable = lambda *a: swept.append(a)
+    eng.cfg.profit_sweep.enabled = True
+    await eng._sweep(clock.now())
+    assert swept == []
+
+
+def test_q6_a_direct_pool_trade_must_go_the_orders_way():
+    from memebot.constants import PUMP_PROGRAM, SOL_MINT
+    from memebot.execution.route_build import UnsafeRoute, _anchor, assemble, token_accounts
+
+    from .test_route_build import MINT, acc, build_response
+
+    def pump(kind, a, b, me):
+        data = _anchor(kind) + a.to_bytes(8, "little") + b.to_bytes(8, "little")
+        return {"programId": PUMP_PROGRAM, "accounts": [acc(MINT), acc(token_accounts(me, MINT)[0], writable=True),
+                                                        acc(me, signer=True, writable=True)],
+                "data": base64.b64encode(data).decode()}
+    kp = Keypair()
+    me = str(kp.pubkey())
+    resp = build_response(kp.pubkey())
+    # a sale (10^12 raw tokens in, 900,000 lamports out at least) carrying a BUY of the same coin: 5 SOL in
+    resp["swapInstruction"] = pump("buy", 1_000_000, 5_000_000_000, me)
+    with pytest.raises(UnsafeRoute, match="buy in a sale order"):
+        assemble(resp, me, 300_000, 0.0003, mints=(MINT, SOL_MINT), max_in=10**12)
+    resp["swapInstruction"] = pump("sell", 10**12, 900_000, me)              # the sale it should be: passes
+    assert assemble(resp, me, 300_000, 0.0003, mints=(MINT, SOL_MINT), max_in=10**12).min_out == 900_000
+    resp["swapInstruction"] = pump("sell", 50_000_000, 900_000, me)         # and a sale in a buy order: refused
+    with pytest.raises(UnsafeRoute, match="sale in a buy order"):
+        assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
+
+
+async def test_q7_an_unreadable_record_is_unresolved_and_only_a_stranger_transaction_is_a_failure():
+    kp = Keypair()
+
+    class R(SimRpc):
+        record = None
+
+        async def get_transaction(self, sig):
+            return R.record
+    ex = LiveExecutor(ExecutionConfig(), Wallet(kp), R(None), None, None)
+    R.record = {"transaction": {"message": {"accountKeys": [str(kp.pubkey())]}}}             # no meta yet
+    assert (await ex.sale_status("S", COIN))[0] == "missing"
+    R.record = {"transaction": {"message": {"accountKeys": [str(kp.pubkey())]}}, "meta": {"err": None}}
+    assert (await ex.sale_status("S", COIN))[0] == "missing"                                  # unparseable
+    R.record = {"transaction": {"message": {"accountKeys": [str(Keypair().pubkey())]}},
+                "meta": {"err": None, "preBalances": [1], "postBalances": [1]}}
+    assert (await ex.sale_status("S", COIN))[0] == "failed"                                   # not ours
+    assert (await ex.buy_status("S", COIN))[0] == "failed"

@@ -61,6 +61,10 @@ def _anchor(name: str) -> bytes:
 
 # pump.fun / PumpSwap trades (Anchor discriminators): one called directly must trade the order's own coin
 POOL_TRADES = {_anchor(n) for n in ("buy", "sell", "buy_exact_sol_in", "buy_exact_quote_in")}
+# ...the ones that spend SOL for the coin (pump.fun's curve; PumpSwap's canonical pools, the coin as base and SOL as
+# quote): only a buy order may carry one, and only a sale order a `sell` (fix review, Oct 15: the amounts were
+# checked without the direction, so a sale's token budget could stand in for a buy's SOL limit)
+POOL_BUYS = {_anchor(n) for n in ("buy", "buy_exact_sol_in", "buy_exact_quote_in")}
 # the only other pump.fun instructions a route may carry: our own volume account (create_pool, deposit, withdraw,
 # create, set_creator... could put our tokens in someone's pool or make us pay for theirs)
 POOL_SETUP = {_anchor(n) for n in ("init_user_volume_accumulator", "sync_user_volume_accumulator")}
@@ -317,6 +321,11 @@ def _check_swap(prog: str, accs: list[str], static: list[bool], data: bytes, own
     else:   # pump.fun / PumpSwap: buy(amount out, max in); sell, buy_exact_*(amount in, min out)
         if len(data) < 24:
             raise UnsafeRoute("a pump.fun/PumpSwap trade without its amounts")
+        if len(mints) >= 2:
+            is_buy, order_buy = data[:8] in POOL_BUYS, mints[0] == SOL_MINT
+            if is_buy != order_buy or (order_buy and mints[1] == SOL_MINT):
+                raise UnsafeRoute(f"a pump.fun/PumpSwap {'buy' if is_buy else 'sale'} in a "
+                                  f"{'buy' if order_buy else 'sale'} order: its limits would be read in the wrong units")
         a, b = int.from_bytes(data[8:16], "little"), int.from_bytes(data[16:24], "little")
         amount_in, floor_out = (b, a) if data[:8] == _anchor("buy") else (a, b)
     if max_in is not None and amount_in > max_in:
