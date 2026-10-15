@@ -74,11 +74,13 @@ class Bench:
                             sol_price_usd=SOL_USD, decimals=6, priority_fee_sol=b.priority_fee_sol,
                             reason="rehearsal")
 
-    def sale_req(self, mint: str, tokens: float, stage: Stage) -> OrderRequest:
+    def sale_req(self, mint: str, tokens: float, stage: Stage, ref_usd: float | None = None) -> OrderRequest:
+        """`ref_usd`: our own price for the coin (USD a token), as the engine always passes one; the executor's price
+        floor (outside review, round 5) then checks the real route against it."""
         exe, b = self.cfg.execution, self.cfg.strategies.boost
         slip = b.sell_slippage_bps if stage == Stage.MIGRATED else exe.curve_slippage_bps
         return OrderRequest(mint=mint, side=Side.SELL, stage=stage, token_amount=tokens, slippage_bps=slip,
-                            sol_price_usd=SOL_USD, decimals=6, reason="rehearsal",
+                            sol_price_usd=SOL_USD, decimals=6, reason="rehearsal", reference_price_usd=ref_usd,
                             dex_id="pumpswap" if stage == Stage.MIGRATED else "pumpfun")
 
     async def sol(self) -> int:
@@ -129,7 +131,8 @@ async def round_trip(bench: Bench, mint: str, stage: Stage, label: str) -> dict:
     after_buy = await bench.sol()
     rpc.frozen = True
     t = time.time()
-    sale = await bench.ex.sell(bench.sale_req(mint, buy.token_amount, stage))
+    # the price the buy just paid is our price for the sale, as the engine's last read would be
+    sale = await bench.ex.sell(bench.sale_req(mint, buy.token_amount, stage, ref_usd=buy.price_usd))
     t_sale = time.time() - t
     rpc.frozen = False
     show("sale", sale, bench.record(sale))

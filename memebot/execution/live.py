@@ -42,6 +42,12 @@ log = logging.getLogger(__name__)
 
 UNKNOWN_OUTCOME = "unknown outcome"   # a sent transaction we couldn't settle: it may have landed
 NOT_JOURNALED = "not sent: the buy couldn't be journaled first"   # nothing went out
+# Outside review, round 5 (an attacker controlling one API or one RPC node, Oct 16): routes built whole by someone
+# else (Jupiter's /order, PumpPortal) can only be simulated, and a simulation shows balances, not where each
+# instruction sends what. Live trades and sweeps go through /build only, whose every instruction check_route reads.
+UNCHECKED_ROUTER = ("not sent: execution.router {!r} builds whole transactions this bot can't check instruction by "
+                    "instruction; real money uses router: build")
+REF_TOLERANCE = 0.10   # a route's minimum out may sit this far under our own price, beyond the order's slippage
 UNSAFE_ROUTE = "unsafe route"         # a /build route refused before signing (route_build.check_route)
 EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (~30 s at 200 ms slots, 60 s at 400 ms)
 CLOSE_ACCOUNT_FEE_SOL = 0.00001       # closing the emptied token account after the exit (5,000-5,440 lamports)
@@ -137,6 +143,7 @@ def signature_of(signed: bytes) -> str | None:
 
 class LiveExecutor:
     simulated = False
+    unchecked_routers = False   # tests of the /order and PumpPortal paths only; never in a real run
     poll_s = 0.8                    # signature status polls while confirming
     expiry_wait_s = EXPIRY_WAIT_S
     meta_tries, meta_wait_s = 8, 1.0   # the node may not have the landed transaction's record at once
@@ -149,10 +156,14 @@ class LiveExecutor:
         jupiter: Jupiter,
         pumpportal: PumpPortalTrader | None,
         clock: Clock | None = None,
+        verify_rpc: SolanaRpc | None = None,
     ) -> None:
         self.exe = exe
         self.wallet = wallet
         self.rpc = rpc
+        # a second, independent node: a transaction record (what a fill is booked from) counts only when it agrees
+        # (round 5: one dishonest node could otherwise report a sale that never landed, with any proceeds)
+        self.verify_rpc = verify_rpc
         self.jupiter = jupiter
         self.pumpportal = pumpportal
         self.clock = clock or Clock()
@@ -198,6 +209,8 @@ class LiveExecutor:
             # no record, or one we can't read in full (no meta, no account keys, no token balances): unresolved. Only
             # a complete record of a transaction our wallet wasn't in is a failure (fix review, rounds 3-4)
             return ("failed" if _complete(tx) and not _has_key(tx, self.wallet.pubkey) else "missing"), None
+        if not await self._agrees(signature, tx, mint):
+            return "missing", None
         if meas["err"] or meas["d_raw"] >= 0:
             return "failed", None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
@@ -221,6 +234,8 @@ class LiveExecutor:
         meas = fill_from_tx(tx, self.wallet.pubkey, mint, new_accounts) if _complete(tx) else None
         if meas is None:
             return ("failed" if _complete(tx) and not _has_key(tx, self.wallet.pubkey) else "missing"), None
+        if not await self._agrees(signature, tx, mint, new_accounts):
+            return "missing", None
         if meas["err"] or meas["d_raw"] <= 0:
             return "failed", None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
@@ -247,7 +262,14 @@ class LiveExecutor:
     def _use_pumpportal(self, req: OrderRequest) -> bool:
         return self.exe.router == "auto" and req.stage == Stage.CURVE and self.pumpportal is not None
 
+    def _unchecked(self, req: OrderRequest) -> Fill | None:
+        if self.exe.router != "build" and not self.unchecked_routers:
+            return Fill(False, req.side, req.mint, error=UNCHECKED_ROUTER.format(self.exe.router))
+        return None
+
     async def buy(self, req: OrderRequest) -> Fill:
+        if (refused := self._unchecked(req)) is not None:
+            return refused
         size = req.sol_amount or 0.0
         balance = await self.rpc.get_balance_sol(self.wallet.pubkey)
         if balance < size + 0.01:
@@ -262,9 +284,16 @@ class LiveExecutor:
         return await self._jupiter_swap(req, SOL_MINT, req.mint, int(size * LAMPORTS_PER_SOL), token_decimals=decimals)
 
     async def sell(self, req: OrderRequest) -> Fill:
+        if (refused := self._unchecked(req)) is not None:
+            return refused
         raw, decimals = await self.rpc.get_token_balance(self.wallet.pubkey, req.mint)
         if raw <= 0:
             return Fill(False, Side.SELL, req.mint, error="no token balance")
+        if decimals != req.decimals:
+            # the node's decimals turn the order's amount into raw units: one that disagrees with the position's
+            # would sell 10x (or a tenth) of it (round 5). pump.fun coins have 6
+            return Fill(False, Side.SELL, req.mint, error=f"token decimals disagree: the node says {decimals}, the "
+                                                          f"position {req.decimals}; not sent")
         want = int((req.token_amount or 0) * 10**decimals)
         amount = min(raw, want) if want > 0 else raw
         # Selling (almost) everything: sell the exact full balance so no dust is left.
@@ -293,7 +322,12 @@ class LiveExecutor:
         sol_before, held = await asyncio.gather(self.rpc.get_balance_sol(me), self._held())
         coin = out_mint if side == Side.BUY else in_mint
         tok_before = sum(held.get(a, 0) for a in token_accounts(me, coin))
-        min_out = int(order.out_amount * (1 - max(req.slippage_bps, int(float(order.slippage_bps or 0))) / 10_000))
+        # our own slippage, never the response's (round 5: a response saying 100% made the minimum zero), and never
+        # under our own price
+        min_out = int(order.out_amount * (1 - req.slippage_bps / 10_000))
+        ref = self._reference_floor(req, amount, token_decimals if token_decimals is not None else req.decimals)
+        if ref is not None and min_out < ref:
+            return Fill(False, side, req.mint, error=f"the order's minimum out {min_out} is under our price floor {ref}")
         problem, _ = await self._check_built(order.transaction, req, sol_before, tok_before,
                                              amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0, min_out,
                                              ORDER_FEE_SOL, held, self._spend(in_mint, amount), out_mint,
@@ -358,6 +392,38 @@ class LiveExecutor:
                                             spend_lamports=int(float(amount) * LAMPORTS_PER_SOL)
                                             if action == "buy" else None)
 
+    async def _agrees(self, signature: str, tx: dict | None, mint: str, new_accounts: Iterable[str] = ()) -> bool:
+        """With a second node configured (execution.verify_rpc_url), a transaction record counts only when that node
+        returns the same one for our wallet: the same error, SOL and token changes, fee. Without one, the main node
+        is trusted (a stated assumption: research/REVIEW_OCT15.md, round 5)."""
+        if self.verify_rpc is None:
+            return True
+        try:
+            other = await self.verify_rpc.get_transaction(signature)
+        except Exception as exc:
+            log.debug("the second node's getTransaction %s failed: %s", signature, exc)
+            return False
+        if not _complete(other):
+            return False
+        me = self.wallet.pubkey
+        return fill_from_tx(other, me, mint, new_accounts) == fill_from_tx(tx, me, mint, new_accounts)
+
+    def _reference_floor(self, req: OrderRequest, amount: int, decimals: int | None) -> int | None:
+        """The least a swap may pay out, from our own price (req.reference_price_usd: the engine's on-chain or
+        indexer read, never the route's): what `amount` raw in is worth there, less the order's slippage and
+        REF_TOLERANCE. None without a price. Round 5: a route's own quote set its own floor, so a tampered one could
+        sell the coin into a pool of the attacker's at almost nothing."""
+        price, sol_usd = req.reference_price_usd, req.sol_price_usd
+        if not price or not sol_usd or price <= 0 or amount <= 0:
+            return None
+        dec = decimals if decimals else req.decimals
+        keep = max(0.0, 1 - req.slippage_bps / 10_000 - REF_TOLERANCE)
+        if req.side == Side.BUY:   # lamports in -> raw tokens out
+            expected = amount / LAMPORTS_PER_SOL * sol_usd / price * 10**dec
+        else:                      # raw tokens in -> lamports out
+            expected = amount / 10**dec * price / sol_usd * LAMPORTS_PER_SOL
+        return int(expected * keep)
+
     def _before_send(self, req: OrderRequest, sig: str | None) -> bool:
         """Hand the signature to the order's journal hook before the transaction first goes out: a bot that dies
         while it settles still knows what it sent (live-path audit Oct 15, finding 2). False when a BUY couldn't be
@@ -386,7 +452,12 @@ class LiveExecutor:
         if not self._before_send(req, sig):
             return Fill(False, side, req.mint, error=NOT_JOURNALED)
         try:
-            sig = await self.rpc.send_transaction(b64) or sig
+            sent = await self.rpc.send_transaction(b64)
+            if sig is None:
+                sig = sent
+            elif sent and sent != sig:
+                # the signature is the transaction's own: a node answering another one is wrong or lying (round 5)
+                log.warning("the node answered %s for our transaction %s; following ours", sent, sig)
         except Exception as exc:
             if sig is None:
                 return Fill(False, side, req.mint, error=f"send failed: {exc}")
@@ -409,7 +480,10 @@ class LiveExecutor:
             new_accounts = []
         for k in range(self.meta_tries):
             try:
-                meas = fill_from_tx(await self.rpc.get_transaction(sig), me, req.mint, new_accounts)
+                tx = await self.rpc.get_transaction(sig)
+                meas = fill_from_tx(tx, me, req.mint, new_accounts)
+                if meas is not None and not await self._agrees(sig, tx, req.mint, new_accounts):
+                    meas = None   # the second node doesn't have it, or not the same: no record yet
             except Exception as exc:
                 log.debug("getTransaction %s failed: %s", sig, exc)
             if meas is not None:
@@ -433,7 +507,7 @@ class LiveExecutor:
                 sol = max(0.0, sol - rent) + CLOSE_ACCOUNT_FEE_SOL
             if side == Side.BUY and spend_lamports:
                 fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)   # the fee (plus any other new account's rent)
-        elif side == Side.SELL or not spend_lamports:
+        elif side == Side.SELL or not spend_lamports or self.verify_rpc is not None:
             # The node never returned the record. The wallet's SOL can't stand in for it: another trade settling at
             # the same moment moves it too, and two sales measured that way each booked both (live-path audit Oct
             # 15, finding 5). The sale stays unresolved; its record prices it later (engine._close_missing).
@@ -543,6 +617,10 @@ class LiveExecutor:
             if swap.out_amount <= 0 or swap.min_out < floor:
                 return Fill(False, side, req.mint, error=f"jupiter build: minimum out {swap.min_out} under our "
                                                          f"slippage floor {floor} (quote {swap.out_amount})")
+            ref = self._reference_floor(req, amount, decimals)
+            if ref is not None and swap.min_out < ref:
+                return Fill(False, side, req.mint, error=f"jupiter build: minimum out {swap.min_out} under our own "
+                                                         f"price floor {ref} (the route's quote: {swap.out_amount})")
             problem, units = await self._check_built(swap.unsigned_b64(), req, sol_before, tok_before,
                                                      amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0,
                                                      swap.min_out, fee, held, self._spend(in_mint, amount),
@@ -768,8 +846,10 @@ class LiveExecutor:
         balance = await self.rpc.get_balance_sol(self.wallet.pubkey)
         if balance < sol_amount + 0.02:
             return Fill(False, Side.SELL, stable_mint, error=f"insufficient SOL for sweep ({balance:.4f})")
+        # through /build like every trade (round 5: the sweep signed Jupiter's /order transaction, checked only by
+        # simulation); its price floor is $1 a stablecoin
         req = OrderRequest(mint=stable_mint, side=Side.BUY, stage=Stage.ESTABLISHED, sol_amount=sol_amount,
-                           slippage_bps=50, sol_price_usd=sol_price_usd, decimals=6)
-        fill = await self._jupiter_swap(req, SOL_MINT, stable_mint, int(sol_amount * LAMPORTS_PER_SOL), token_decimals=6)
+                           slippage_bps=50, sol_price_usd=sol_price_usd, decimals=6, reference_price_usd=1.0)
+        fill = await self._build_trade(req, SOL_MINT, stable_mint, int(sol_amount * LAMPORTS_PER_SOL))
         fill.side = Side.SELL
         return fill

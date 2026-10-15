@@ -3394,6 +3394,11 @@ and graduation price curves (`memebot migration-curve`).
     must hold a swap and a sale may move no SOL), and three bookkeeping paths could still double-book a sale or lose
     a correction after a refused write (positions now remember which sales they hold; refused writes are retried).
     All fixed and tested. Four rounds, ~45 claims, every one real.
+    Round 5 (Oct 16, ChatGPT as an attacker controlling one API or one RPC node): seven ways in, all closed. The worst:
+    the profit sweep (on by default) signed Jupiter /order transactions, which a tampered response could turn into a
+    transfer to the attacker. Now real money signs only /build routes (every instruction read), every route's minimum
+    must clear our own price, and a second RPC node (execution.verify_rpc_url) can confirm every fill: set it before
+    real money.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: REHEARSE ON THE FORK, THEN THE GATE DECIDES
 
 ================================================================================

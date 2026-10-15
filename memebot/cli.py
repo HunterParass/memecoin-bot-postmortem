@@ -224,10 +224,25 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
         from .execution.live import LiveExecutor
         from .execution.wallet import Wallet
 
+        if cfg.execution.router != "build":
+            console.print(f"[red]Not starting real money with execution.router {cfg.execution.router!r}:[/] it signs "
+                          "transactions built whole by Jupiter's /order or PumpPortal, which the bot can only simulate, "
+                          "not check instruction by instruction (outside review, round 5). Set it back: "
+                          "`memebot set execution.router=build`.")
+            return 1
         wallet = Wallet.from_secrets(secrets)
         pp = PumpPortalTrader(cfg.api.pumpportal_trade_url, 2.0)
         clients.append(pp)
-        executor = LiveExecutor(cfg.execution, wallet, rpc, jup, pp)
+        verify = None
+        if cfg.execution.verify_rpc_url:
+            from .data.solana_rpc import SolanaRpc
+
+            verify = SolanaRpc(cfg.execution.verify_rpc_url, cfg.api.rpc_rps, timeout_s=cfg.api.timeout_s)
+            clients.append(verify)
+        else:
+            console.print("[yellow]No second RPC node (execution.verify_rpc_url): fills are booked from one node's "
+                          "word. Set one from another provider before trading real money.[/]")
+        executor = LiveExecutor(cfg.execution, wallet, rpc, jup, pp, verify_rpc=verify)
         why = paper_journal_reason(store)
         if why:
             console.print(f"[red]Not starting real money on this journal:[/] {why}. Paper positions, the paper kill "

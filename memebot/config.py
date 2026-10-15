@@ -618,6 +618,10 @@ class ExecutionConfig(BaseModel):
     # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133). Since Oct 15
     # a third-party transaction is simulated whatever this says, urgent sales included (live-path audit, finding 1).
     simulate_before_send: bool = True
+    # A second RPC node (another provider than api.rpc_url): a transaction record counts, and a fill is booked from
+    # it, only when this node returns the same one. Set it before real money (outside review, round 5: one dishonest
+    # node could report a sale that never landed). Empty: the main node is trusted.
+    verify_rpc_url: str = ""
     # Live only: price the priority fee from what recent transactions on the trade's own pool paid (Ideas #132;
     # pump.fun's program when the pool isn't known) instead of the fixed priority_fee_sol: this percentile, for a
     # trade of this many compute units, clamped. Buys

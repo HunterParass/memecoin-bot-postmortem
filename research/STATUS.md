@@ -79,6 +79,10 @@ ceiling (was 99%), no wallet-wide fill measurement, signed proceeds, failed-sale
 longer filling at an old price (research/REVIEW_OCT15.md). The fork rehearsal's pool round trip passes on this code;
 run its curve mode on the home PC (`python research/live_rehearsal.py curve`) before the first real trade.
 
+**Before real money (outside review, round 5, Oct 16):** set `execution.verify_rpc_url` to a second RPC node from
+another provider (a fill is booked only when both nodes agree); keep `execution.router: build` (a live start refuses
+anything else). Profit sweeps now go through /build too.
+
 research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 - **#311:** Jupiter's /build now returns `route_v2`, which the signing guard refused: every live trade would have
   failed as "unsafe route". Fixed and tested Oct 13. `memebot live-check --swap` must pass the week you go live.

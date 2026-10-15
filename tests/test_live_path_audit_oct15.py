@@ -33,6 +33,13 @@ def fast_settling(monkeypatch):
     monkeypatch.setattr(LiveExecutor, "expiry_wait_s", 0.2)
 
 
+@pytest.fixture(autouse=True)
+def unchecked_routers_for_these_tests(monkeypatch):
+    """These tests drive the /order and PumpPortal paths themselves (their own guards); a real run refuses those
+    routers outright since round 5 (live.UNCHECKED_ROUTER), which test_live_path_audit_oct15 covers."""
+    monkeypatch.setattr(LiveExecutor, "unchecked_routers", True)
+
+
 class FakePP:
     def __init__(self, kp):
         self.kp = kp
@@ -853,3 +860,119 @@ async def test_w5_correcting_a_closed_position_keeps_its_remaining_tokens_at_zer
     saved = _json.loads(eng.store.query("SELECT data FROM positions WHERE id=?", (a.id,))[0]["data"])
     assert a.remaining_tokens == 0.0 and saved["remaining_tokens"] == 0.0 and saved["realized_sol"] == pytest.approx(0.06)
     assert eng._correct_position(a.id, LATE_SALES_KEY, {"sigs": ["S1"]}, fill) is False      # once
+
+
+# === Round 5 (ChatGPT as an attacker who controls one API or one RPC node, at 5a9b96e) =============================
+
+async def test_v1_v4_a_real_run_signs_nothing_built_whole_by_jupiter_order_or_pumpportal(monkeypatch):
+    monkeypatch.setattr(LiveExecutor, "unchecked_routers", False)
+    for router in ("auto", "jupiter"):
+        rpc = SimRpc({"err": None, "accounts": [{"lamports": int(9.45e9)}, token_account(10**9), None]})
+        rpc.token_raw = 5 * 10**6
+        kp = Keypair()
+        jup = FakeJupiter(kp.pubkey(), out_amount=250_000_000)
+        ex = LiveExecutor(ExecutionConfig(router=router), Wallet(kp), rpc, jup, FakePP(kp))
+        for fill in (await ex.buy(OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
+                                               slippage_bps=1500, sol_price_usd=117.0)),
+                     await ex.sell(sale())):
+            assert not fill.success and "real money uses router: build" in fill.error
+        assert not rpc.sent and jup.executed is None
+
+
+def test_v3_closing_an_input_account_that_holds_more_than_the_order_is_refused():
+    from memebot.execution.route_build import token_guard
+    kp = Keypair()
+    me = str(kp.pubkey())
+    acct = "InputAccount1111111111111111111111111111111"
+    closed = {"data": ["", "base64"]}
+    assert "closes our token account" in token_guard([acct], [closed], {acct: 5_000}, me, {acct: 1_000})
+    assert token_guard([acct], [closed], {acct: 1_000}, me, {acct: 1_000}) is None   # a full sale may close it
+
+
+async def test_v1_an_order_response_cant_widen_our_slippage_or_set_its_own_price():
+    kp = Keypair()
+    rpc = SimRpc({"err": None, "accounts": [{"lamports": int(10.25e9)}]})
+    rpc.token_raw = 5 * 10**6
+    jup = FakeJupiter(kp.pubkey(), out_amount=1)            # a quote of 1 lamport for 5 tokens
+
+    async def wide(in_mint, out_mint, amount, taker=None, slippage_bps=None):
+        from memebot.data.jupiter import parse_order
+        tx = base64.b64encode(unsigned_tx_for(kp.pubkey())).decode()
+        return parse_order({"requestId": "r1", "transaction": tx, "inAmount": str(amount), "outAmount": "1",
+                            "slippageBps": 10000, "priceImpact": 0, "feeBps": 0})
+    jup.order = wide
+    ex = LiveExecutor(ExecutionConfig(router="jupiter"), Wallet(kp), rpc, jup, None)
+    fill = await ex.sell(sale(reference_price_usd=1e-4))   # our price: 5 tokens at $0.0001 = ~4,300 lamports, not 1
+    assert not fill.success and "price floor" in fill.error and jup.executed is None
+
+
+async def test_v5_the_nodes_signature_is_never_taken_and_a_second_node_must_agree():
+    from .test_route_build import BuildJupiter, BuildRpc, build_response
+    from .test_route_build import buy as build_buy
+    kp = Keypair()
+
+    class Liar(BuildRpc):
+        async def send_transaction(self, b64, skip_preflight=True):
+            self.sent.append(b64)
+            return "SOMEONE-ELSES-SIGNATURE"
+    rpc = Liar(after_sol=9.95, after_tokens=1_000_000)
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc, BuildJupiter(build_response(kp.pubkey())), None)
+    fill = await ex.buy(build_buy())
+    assert fill.success and fill.signature != "SOMEONE-ELSES-SIGNATURE" and len(fill.signature) > 60
+    # a second node that has no such transaction: the fill isn't booked (unknown until both agree)
+    rpc = BuildRpc(after_sol=9.95, after_tokens=1_000_000)
+
+    class Empty:
+        async def get_transaction(self, sig):
+            return None
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc, BuildJupiter(build_response(kp.pubkey())),
+                      None, verify_rpc=Empty())
+    fill = await ex.buy(build_buy())
+    assert not fill.success and fill.error.startswith(UNKNOWN_OUTCOME)
+    # ...and one that returns the same record: booked
+    honest = BuildRpc(after_sol=9.95, after_tokens=1_000_000)
+    rpc = BuildRpc(after_sol=9.95, after_tokens=1_000_000)
+
+    class Same:
+        async def get_transaction(self, sig):
+            honest.owner, honest.mint = rpc.owner, rpc.mint
+            return await honest.get_transaction(sig)
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc, BuildJupiter(build_response(kp.pubkey())),
+                      None, verify_rpc=Same())
+    assert (await ex.buy(build_buy())).success
+
+
+async def test_v6_a_node_reporting_other_decimals_cant_inflate_a_sale():
+    from .test_route_build import BuildJupiter, BuildRpc, build_response
+    kp = Keypair()
+
+    class TenX(BuildRpc):
+        async def get_token_balance(self, owner, mint):
+            raw, _ = await super().get_token_balance(owner, mint)
+            return raw, 7                                   # pump.fun coins have 6
+    rpc = TenX(token_raw=5_000_000)
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc, BuildJupiter(build_response(kp.pubkey())), None)
+    fill = await ex.sell(OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.CURVE, token_amount=1.0, decimals=6,
+                                      slippage_bps=1000, sol_price_usd=150.0))
+    assert not fill.success and "decimals disagree" in fill.error and not rpc.sent
+
+
+async def test_v7_a_build_routes_minimum_must_clear_our_own_price():
+    from .test_route_build import BuildJupiter, BuildRpc, build_response
+    kp = Keypair()
+    # a buy of 0.05 SOL at $150 a SOL and $7.50 a token is 1 token (1,000,000 raw at 6 decimals); a route promising
+    # a tenth of that
+    rpc = BuildRpc(after_sol=9.95, after_tokens=100_000)
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc,
+                      BuildJupiter(build_response(kp.pubkey(), out=100_000, min_out=99_000)), None)
+    fill = await ex.buy(OrderRequest(mint="4VzfVh87yd2aNgUpS9275DQoAJvxbpBxYivTsWZ7pump", side=Side.BUY,
+                                     stage=Stage.CURVE, sol_amount=0.05, slippage_bps=1500, sol_price_usd=150.0,
+                                     reference_price_usd=7.5))
+    assert not fill.success and "own price floor" in fill.error and not rpc.sent
+    # at our price: it goes
+    rpc = BuildRpc(after_sol=9.95, after_tokens=1_000_000)
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc,
+                      BuildJupiter(build_response(kp.pubkey(), out=1_000_000, min_out=900_000)), None)
+    assert (await ex.buy(OrderRequest(mint="4VzfVh87yd2aNgUpS9275DQoAJvxbpBxYivTsWZ7pump", side=Side.BUY,
+                                      stage=Stage.CURVE, sol_amount=0.05, slippage_bps=1500, sol_price_usd=150.0,
+                                      reference_price_usd=7.5))).success

@@ -14,11 +14,17 @@ from memebot.config import ExecutionConfig
 from memebot.data.jupiter import parse_order
 from memebot.data.solana_rpc import MintInfo
 from memebot.execution.live import LiveExecutor
-from memebot.execution.route_build import token_accounts
 from memebot.execution.wallet import Wallet
 from memebot.models import OrderRequest, Side, Stage
 
 COIN = "4VzfVh87yd2aNgUpS9275DQoAJvxbpBxYivTsWZ7pump"   # a real address: our token accounts for it are derived
+
+
+@pytest.fixture(autouse=True)
+def unchecked_routers_for_these_tests(monkeypatch):
+    """These tests drive the /order and PumpPortal paths themselves (their own guards); a real run refuses those
+    routers outright since round 5 (live.UNCHECKED_ROUTER), which test_live_path_audit_oct15 covers."""
+    monkeypatch.setattr(LiveExecutor, "unchecked_routers", True)
 
 
 def token_account(amount: int) -> dict:
@@ -133,7 +139,8 @@ async def test_jupiter_partial_sell_amount():
     rpc = FakeRpc(decimals=9, token_raw=2_000 * 10**9)
     jup = FakeJupiter(kp.pubkey(), out_amount=250_000_000)
     ex = LiveExecutor(ExecutionConfig(router="jupiter"), Wallet(kp), rpc, jup, None)
-    req = OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.MIGRATED, token_amount=1_000, sol_price_usd=117.0)
+    req = OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.MIGRATED, token_amount=1_000, sol_price_usd=117.0,
+                       decimals=9)   # the position's decimals: a node saying otherwise is refused (round 5)
     fill = await ex.sell(req)
     assert fill.success
     assert jup.orders[-1][2] == 1_000 * 10**9  # sold half, not everything
@@ -176,7 +183,8 @@ async def test_pumpportal_curve_buy_signs_and_sends():
     ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), rpc, None, FakePP())
     fill = await ex.buy(OrderRequest(mint=COIN, side=Side.BUY, stage=Stage.CURVE, sol_amount=0.5,
                                      slippage_bps=1500, sol_price_usd=117.0, priority_fee_sol=0.0002))
-    assert fill.success and fill.signature == "SIG"
+    # the transaction's own signature, never the one the node answers with (round 5)
+    assert fill.success and fill.signature not in (None, "SIG") and len(fill.signature) > 60
     assert fill.token_amount == 3_000_000
     assert abs(fill.sol_amount - 0.51) < 1e-9
     assert rpc.sent

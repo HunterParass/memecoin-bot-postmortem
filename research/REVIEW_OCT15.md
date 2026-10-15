@@ -113,3 +113,23 @@ the swap-slot rule, the booked-sales filter and the copy fix mutation-checked):
 | A pending entry correction without its buy row (the previous revision could leave one) was deleted as "already corrected" | Three outcomes: applied, already, unresolved. Without a buy row the record's row is written and the entry corrected; without a position it stays pending |
 | Some incomplete records (no account keys; no token balances) still counted as "failed" | Only a complete record (keys, balances and token balances present) of a transaction our wallet wasn't in is a failure |
 | Correcting a closed position saved it with its full size as "remaining" (`dataclasses.replace` re-ran `__post_init__`) | A plain copy, every field kept |
+
+## Round 5 (Oct 16): ChatGPT as an attacker (one API or one RPC node, not our key), at 5a9b96e
+
+Seven findings. Every acceptance path it named exists in the code; all are closed (the v-tests, plus the sweep test
+in tests/test_signing_guard.py):
+
+| # | Attack | Fix |
+|---|---|---|
+| 1 | A tampered Jupiter `/order` response: a plain transfer to the attacker in place of the swap, with `slippageBps: 10000` so our minimum became zero. **The profit sweep (on by default) signed `/order` transactions.** | A real run signs nothing built whole by someone else: `/order` and PumpPortal are refused for live trades (and live start refuses `execution.router` other than `build`). The sweep goes through `/build`, where every instruction is read. The order's minimum out uses our slippage only |
+| 2 | Either whole-transaction builder adds a CloseAccount of one of our empty token accounts to the attacker (unwatched by the simulation) | Closed by 1 (those builders aren't signed); on /build, check_route only lets a close pay us |
+| 3 | Closing the input account skipped the simulated token-spend check | A closed input account counts as spending everything it held |
+| 4 | PumpPortal buy replaced by a transfer to the attacker plus one raw token unit | Closed by 1 |
+| 5 | One dishonest RPC node reports a sale that never landed (confirmation and record), or returns another signature | The node's returned signature is never taken over our own. A second node (`execution.verify_rpc_url`, another provider) can be set: a record counts, and a fill is booked, only when both nodes return the same one. Without it, the main node is trusted: **set it before real money** (the live start says so) |
+| 6 | A node reporting other decimals turns the order's amount into 10x the raw tokens | A sale whose node-reported decimals differ from the position's (6 for pump.fun coins) isn't sent |
+| 7 | A `/build` route through an attacker's pool with a near-zero quote and minimum (the floor came from the same response) | Every /build swap's minimum must also clear our own price (the engine's on-chain or indexer read): what the input is worth there, less the order's slippage and 10 points. The fork rehearsal now passes our price on its sales (the buy's fill price): two real round trips passed it, so the units are right |
+
+Assumptions now stated, not fixed: with no second node, one dishonest RPC node can still misreport balances and
+records; Jupiter's /build is trusted to quote, and each swap's on-chain limits plus our price floor bound what a bad
+route can cost (slippage + 10 points). The /order and PumpPortal paths stay in the code with their own guards and
+tests, for paper/research use, and can't sign in a real run.

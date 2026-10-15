@@ -374,6 +374,10 @@ def token_guard(watched: list[str], after: list, held: dict[str, int], owner: st
         if len(raw) < 165:   # closed: only the order's own input account may go (its tokens sold, wSOL unwrapped)
             if addr not in spend:
                 return f"the transaction closes our token account {addr}"
+            if held[addr] > spend[addr]:
+                # closing it took everything it held, which the order may not (round 5: a close skipped the check)
+                return (f"the transaction closes our token account {addr} holding {held[addr]} tokens (the order "
+                        f"allows {spend[addr]})")
             continue
         if raw[32:64] != me or raw[72:76] != bytes(4) or raw[129:133] != bytes(4):
             return f"the transaction gives someone else a hold on our token account {addr} (owner/delegate/close)"

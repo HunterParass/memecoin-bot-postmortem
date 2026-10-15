@@ -10,17 +10,16 @@ import pytest
 from solders.keypair import Keypair
 from solders.transaction import VersionedTransaction
 
-from memebot.config import ExecutionConfig
 from memebot.constants import LAMPORTS_PER_SOL, SOL_MINT, TOKEN_2022_PROGRAM, USDC_MINT
 from memebot.execution.live import LiveExecutor
-from memebot.execution.wallet import Wallet, WalletError
+from memebot.execution.wallet import WalletError
 from memebot.models import OrderRequest, Side, Stage
 from tests.test_route_build import (ATA, MINT, SYSTEM, BuildJupiter, acc, build_response, buy, executor, ix,
                                     stranger)
 
-from tests.sec_attacks import (EvilOrderJupiter, EvilPP, SimRpc, advance_nonce, approve, auto, coin_ata, curve_buy,
+from tests.sec_attacks import (EvilPP, SimRpc, advance_nonce, approve, auto, coin_ata, curve_buy,
                                 jup_route, pump_sell, pumpswap_create_pool, sell_req, set_authority, sys_transfer,
-                                token_account_bytes, unsigned_tx, usdc_ata, wsol_ata)
+                                token_account_bytes, usdc_ata, wsol_ata)
 
 
 @pytest.fixture(autouse=True)
@@ -28,6 +27,13 @@ def fast(monkeypatch):
     monkeypatch.setattr(LiveExecutor, "poll_s", 0.0)
     monkeypatch.setattr(LiveExecutor, "meta_wait_s", 0.0)
     monkeypatch.setattr(LiveExecutor, "expiry_wait_s", 0.2)
+
+
+@pytest.fixture(autouse=True)
+def unchecked_routers_for_these_tests(monkeypatch):
+    """These tests drive the /order and PumpPortal paths themselves (their own guards); a real run refuses those
+    routers outright since round 5 (live.UNCHECKED_ROUTER), which test_live_path_audit_oct15 covers."""
+    monkeypatch.setattr(LiveExecutor, "unchecked_routers", True)
 
 
 def refused(fill, rpc, *words):
@@ -174,15 +180,28 @@ async def test_normal_pumpportal_trades_still_go():
 
 # ---------------- Jupiter /order (profit sweep) -----------------------------------------------------------------
 
-async def test_J1_the_profit_sweep_simulates_before_signing():
+async def test_J1_the_profit_sweep_goes_through_build_and_its_checks():
+    """Round 5: the sweep signed Jupiter's /order transaction, checked only by simulation. It now goes through /build
+    like every trade: check_route reads each instruction, and its minimum out must clear $1 a USDC."""
+    from tests.test_route_build import BuildRpc
     kp = Keypair(); me = str(kp.pubkey()); who = stranger()
-    jup = EvilOrderJupiter(me, [sys_transfer(me, who, 9 * LAMPORTS_PER_SOL), set_authority(usdc_ata(me), me, who)])
-    rpc = SimRpc(me, after_sol=10 - 9.2, post={usdc_ata(me): usdc_after(me, owner=who)})
-    fill = await LiveExecutor(ExecutionConfig(), Wallet(kp), rpc, jup, None).swap_to_stable(0.2, 150.0, USDC_MINT)
-    assert not fill.success and jup.executed is None and "would take" in fill.error
-    assert not rpc.simulated_signature_valid()
-    # the honest sweep: 0.2 SOL in, the USDC arrives in the account we already hold
-    jup = EvilOrderJupiter(me, [sys_transfer(me, wsol_ata(me), 200_000_000)])
-    rpc = SimRpc(me, after_sol=10 - 0.2001, post={usdc_ata(me): usdc_after(me, 500_001_000)})
-    fill = await LiveExecutor(ExecutionConfig(), Wallet(kp), rpc, jup, None).swap_to_stable(0.2, 150.0, USDC_MINT)
-    assert fill.success and jup.executed
+    LiveExecutor.unchecked_routers = False
+    try:
+        # a route that also pays someone: refused before signing, nothing sent
+        jup = BuildJupiter(build_response(kp.pubkey(), out=30_000_000, min_out=29_900_000,
+                                          extra=[sys_transfer(me, who, 9 * LAMPORTS_PER_SOL)]))
+        rpc = BuildRpc(after_sol=9.799, after_tokens=30_000_000)
+        fill = await executor(rpc, jup, kp).swap_to_stable(0.2, 150.0, USDC_MINT)
+        assert not fill.success and "unsafe route" in fill.error and not rpc.sent
+        # a quote far under $1 a USDC: refused by our own price floor
+        jup = BuildJupiter(build_response(kp.pubkey(), out=1_000_000, min_out=995_000))
+        rpc = BuildRpc(after_sol=9.799, after_tokens=1_000_000)
+        fill = await executor(rpc, jup, kp).swap_to_stable(0.2, 150.0, USDC_MINT)
+        assert not fill.success and "price floor" in fill.error and not rpc.sent
+        # the honest sweep: 0.2 SOL in at $150, ~30 USDC out
+        jup = BuildJupiter(build_response(kp.pubkey(), out=30_000_000, min_out=29_900_000))
+        rpc = BuildRpc(after_sol=9.799, after_tokens=30_000_000)
+        fill = await executor(rpc, jup, kp).swap_to_stable(0.2, 150.0, USDC_MINT)
+        assert fill.success and rpc.sent and jup.calls[-1][:2] == (SOL_MINT, USDC_MINT)
+    finally:
+        LiveExecutor.unchecked_routers = True
