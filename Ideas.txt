@@ -17,9 +17,9 @@
 >>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read.
 >>> NIGHT TRADING (you asked, Oct 14): the pull also turns on the night skip: no buys 00:00-06:00 UTC
 >>> (strategies.boost.skip_hours_utc). The shadow book still follows every night coin, and the report's "skipped
->>> hours" line says whether the skip pays. The export then gets a second look (research/STATUS.md lists the three
->>> checks, fixed now): keep 00-06, move the hours, or swap it for a stricter night rule. If the night turns out no
->>> worse: `memebot set strategies.boost.skip_hours_utc=[]`.
+>>> hours" line says whether the skip pays. The export then gets one test fixed in advance (research/STATUS.md):
+>>> it passes, the skip stays; it fails, `memebot set strategies.boost.skip_hours_utc=[]`. Moving the hours or a
+>>> stricter night rule are only reported on the export and need a later stretch of data (outside review, Oct 15).
 >>> Optional, 2 minutes: `memebot telegram-setup --allow-update`, then `memebot restart`, so the next update can be
 >>> installed from your phone with /update (Commands.txt section H; turn on Telegram's two-step verification).
 >>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours.
@@ -2862,8 +2862,12 @@ and graduation price curves (`memebot migration-curve`).
     (scorecard, real-money gate, size line, variant table) leaves them out, and a "skipped hours" line in the report
     compares them with the coins bought (a verdict from 15 night coins on). The stricter-night alternative (buy only
     at 90%+ at night) is checked on the export with the shadow book's own "buy at 90%" variant: research/STATUS.md
-    has the three checks, fixed before the export exists.
-    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: ON; THE EXPORT DECIDES KEEP / MOVE / STRICTER / OFF
+    has the checks, fixed before the export exists.
+    Oct 15, outside review (research/REVIEW_OCT15.md, finding 6): the evidence for the skip is the thinnest of the
+    adopted rules, and the export plan had dropped the original interval and let a search over other hours stand in
+    for it. Fixed before the export exists: one primary test, the Oct 10 rule unchanged (interval included) keeps or
+    ends the skip; other hours and a stricter night are reported only and need a later stretch of data.
+    IMPORTANCE 7 | RISK LOW | COST free | EFFORT done | MY CALL: ON; THE EXPORT'S ONE TEST KEEPS IT OR ENDS IT
 
 286. Synthetic migration: the buy that completes a curve keeps buying at the pool price   [MEASURED: NO LEAD; IN THE REPORT]
     pump.fun's Oct 7-8 release (docs/SYNTHETIC_MIGRATION.md in pump-fun/pump-public-docs, read Oct 10): a v3 buy

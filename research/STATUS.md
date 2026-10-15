@@ -50,13 +50,15 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 ### When the home PC's export arrives (`memebot export-shadow`)
 
 1. **#307:** the never-graduate test at the buy, one command (`python research/nevergrad_entry_study.py --fresh ...`).
-2. **#285, night trading (asked for Oct 14; the skip is on from the pull):** fixed now, before the export exists. On
-   the export's buys since Oct 10, by UTC day: (a) 00-06 against the rest of the same day, the Oct 10 rule (night
-   below day on most days, night mean after costs below 0); (b) every 4-hour block the same way, in case the bad
-   block is another one (04-08 had the worst slide); (c) a stricter night instead of none: the night coins the
-   shadow book's "buy at 90%" variant would have bought, against skipping them. Keep 00-06 if (a) holds; move the
-   hours only if another block passes (a)'s test on its own; switch to (c) only if it beats skipping on most nights.
-   If (a) fails (night no worse), turn the skip off: `memebot set strategies.boost.skip_hours_utc=[]`.
+2. **#285, night trading (asked for Oct 14; the skip is on from the pull):** fixed before the export exists, and
+   tightened Oct 15 after an outside review (research/REVIEW_OCT15.md, finding 6: the first wording dropped the
+   original rule's interval and let a search over other hours replace it). ONE primary test, the Oct 10 rule
+   unchanged: on the export's buys from Oct 10 on, 10+ nights, 00-06 UTC against the same day's other hours: night
+   below day on most days AND the night mean after costs below 0 with its day-block 90% interval below 0. Passes:
+   keep the skip. Fails: turn it off (`memebot set strategies.boost.skip_hours_utc=[]`), whatever else shows.
+   Reported, never decided on the export: the other 4-hour blocks (six looks: a block counts only at p < 0.05 / 6
+   and then has to hold on a later stretch of data before the hours move) and a stricter night ("buy at 90%" on the
+   night coins vs skipping them), which also needs a later stretch to be adopted.
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. **#314:** the pump.fun app's share of the climb's buys, if its screen on S and W passes (research/LEAD_T_OCT14.md).
 
