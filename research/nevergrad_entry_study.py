@@ -51,6 +51,23 @@ ADDED AFTER THE S/W RUN, BEFORE F EXISTS (a lead from S, so F is its test)
        for +14.9: the same total (+2,565 vs +2,518 points) from fewer buys. October's replay pointed the other way
        (#247: buys under 90% made more, mostly because the sale is tied to the graduation price). On F: "worth a paper
        switch" only if the interval is above 0; otherwise the rule stays at 85%.
+ADDED OCT 16, BEFORE F EXISTS (an outside review of the pre-registrations, research/REVIEW_OCT15.md; nothing of F seen)
+  F's population: the export's triggers whose rule replay bought them (bought_by_rule True), whatever today's night or
+     small-buy skip says (so L4 and L7 have their night and small-climb coins), closed with a result. Result ret_pct,
+     as registered; the same under the bot's exits (policy_ret_pct, the 30 s hybrid, where scored) is reported only.
+  F's window: triggers after S_LAST whose mint isn't in S, up to 8 h before the export's newest trigger (a trigger's buy
+     comes within the 2 h wait, its sale within 6 h). Unresolved rule buys in it (no result yet, or the replay hasn't
+     decided whether the rule bought) are left out and counted; over 5% of the window and F is NOT READ: export again
+     later. The first --fresh run that is read is F's verdict; no later export re-reads it.
+  L4 is the hour of the BUY (buy_time_utc, else trigger + minutes_to_buy, else the trigger's hour), as the bot's own
+     night skip reads it; W already used the fill's hour. On S this moves a few buys between hours (rerun Oct 16).
+  The skip value is over ALL the set's buys: a buy without the feature isn't flagged (not skipped), so it adds 0; Fisher
+     stays on the buys that have the feature.
+  V90 is read on a fixed cohort: the window's triggers where BOTH sides are settled (the rule: bought and closed, or
+     never bought = 0; the variant: a result, or "no trade" = 0); a trigger with either side unresolved is left out and
+     counted (over 5%: not read). Days are trigger days for both. Its never-graduate share uses the variant's own
+     "graduated while held" (recorded from Oct 16; the export's `graduated` is the rule's hold); reported only.
+
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
 fail here means "not big", not "nothing".
 
@@ -75,6 +92,10 @@ RESULTS (Oct 11, S and W; F not yet)
   27 min), not at the buy; the at-buy climb and crowd numbers exist only from Sept 30, so F is where they count.
   S's variant table (the bot's own side-by-side rules on the same triggers): "buy at 90%" bought 106 coins, 6% never
   graduated, +24.2 a trade, against the rule's 169, 9%, +14.9: the same total (+6 points a day [-131, +168]). That's V90.
+  RERUN Oct 16 (the ADDED OCT 16 rules: L4 on the buy's hour, the skip value over all buys, V90 on triggers settled on
+  both sides): L4 S 10/83 (12%) vs 6/86 (7%), p 0.19, skip -0.1 [-6.7, +6.3]; L1 S skip +1.0 [-5.1, +6.8]; L3 S -7.8
+  [-27.1, +4.3]; W unchanged; V90 S unchanged (448 triggers settled on both sides, 13 left out; +6 points a day [-131,
+  +168]). The screen's verdict is the same: none passes.
 ANSWER (so far): no. At the trigger and at the buy, the coins that won't graduate look like the ones that will on
   every number we record, as the Jul-Sep studies found and the dumper census explained (#218: the dumpers look like
   ordinary farmers until they sell). Nothing to build. F, the home PC's shadow book since Oct 2 (~2-3x the
@@ -92,6 +113,7 @@ import math
 import random
 import statistics as st
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +125,8 @@ S_CSV = ROOT / "research/shadow_oct2.csv"
 S_LAST = "2026-10-02 02:09:17"
 COST_PTS = 4.6          # realistic round trip, points (research/COSTS.md), for W and O (S carries the book's own)
 LEADS = ("L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8")
+WINDOW_END_S = 8 * 3600.0   # F stops this long before the export's newest trigger: the 2 h buy wait + the 6 h settle
+MAX_UNRESOLVED = 0.05       # over this share of F's window unresolved: not read
 
 
 def num(x):
@@ -115,16 +139,47 @@ def num(x):
 
 # ---- the sets --------------------------------------------------------------------------------------------------------
 
-def shadow_rows(path: Path, after: str | None = None) -> list[dict]:
-    """Closed buys the rule made, one per row: {ng, ret (points, after the book's costs), feats}."""
-    out = []
-    for r in csv.DictReader(open(path, encoding="utf-8-sig")):
+def stamp_ts(s: str) -> float:
+    return datetime.strptime(s, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+
+
+def buy_ts(r: dict) -> float | None:
+    """The rule's buy: buy_time_utc (exported from Oct 16), else the trigger + minutes_to_buy, else None."""
+    if r.get("buy_time_utc"):
+        return stamp_ts(r["buy_time_utc"])
+    m = num(r.get("minutes_to_buy"))
+    return None if m is None else stamp_ts(r["time_utc"]) + m * 60
+
+
+def window(path: Path, after: str | None, until_end: bool, skip_mints: set | None):
+    """The export's rows in the window: trigger after `after`, mint not in `skip_mints`, and with `until_end` up to
+    WINDOW_END_S before the export's newest trigger."""
+    rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
+    until = max(stamp_ts(r["time_utc"]) for r in rows) - WINDOW_END_S if until_end and rows else None
+    return [r for r in rows if not (after and r["time_utc"] <= after) and not (skip_mints and r["mint"] in skip_mints)
+            and not (until is not None and stamp_ts(r["time_utc"]) > until)]
+
+
+def shadow_rows(path: Path, after: str | None = None, until_end: bool = False, skip_mints: set | None = None,
+                counts: dict | None = None) -> list[dict]:
+    """Closed buys the rule made, one per row: {ng, ret (points, after the book's costs), ret_h (the same under the
+    bot's exits where scored), bh (the buy's UTC hour), feats}. `counts` gets the window's unresolved rule buys."""
+    out, unresolved, n = [], 0, 0
+    for r in window(path, after, until_end, skip_mints):
+        if r.get("bought_by_rule") == "False":
+            continue                       # the rule never bought it
+        n += 1
         if r.get("bought_by_rule") != "True" or r.get("closed") != "True" or num(r.get("ret_pct")) is None:
-            continue
-        if after and r["time_utc"] <= after:
+            unresolved += 1                # no result yet, or not yet known whether the rule bought it
             continue
         feats = {k: v for k, v in r.items() if not k.startswith("variant")}
-        out.append({"ng": r["graduated"] != "True", "ret": num(r["ret_pct"]), "f": feats, "t": r["time_utc"]})
+        b = buy_ts(r)
+        ret = num(r["ret_pct"])
+        h = num(r.get("policy_ret_pct"))
+        out.append({"ng": r["graduated"] != "True", "ret": ret, "ret_h": ret if h is None else h, "f": feats,
+                    "t": r["time_utc"], "bh": None if b is None else int(b // 3600 % 24), "mint": r["mint"]})
+    if counts is not None:
+        counts.update(window=n, unresolved=unresolved)
     return out
 
 
@@ -143,7 +198,7 @@ def watch_rows() -> list[dict]:
         f = {k: climb.get(k) for k in ("climb_seen", "climb_top1_pct", "climb_start_sol", "climb_avg_buy",
                                         "climb_buyers", "climb_bundle", "climb_s", "climb_sell_pct")}
         f["hour"] = int(t["fill_t"] // 3600 % 24)
-        out.append({"ng": not t["grad"], "ret": t["ret"] * 100 - COST_PTS, "f": f, "sym": t["sym"]})
+        out.append({"ng": not t["grad"], "ret": t["ret"] * 100 - COST_PTS, "f": f, "sym": t["sym"], "bh": f["hour"]})
     return out
 
 
@@ -181,7 +236,7 @@ def lead_flag(name: str, rows: list[dict]):
         cut = third_cut(rows, "holders_top1_pct")
         return f"holders_top1_pct >= {cut} (top third)", lambda r: _ge(r, "holders_top1_pct", cut)
     if name == "L4":
-        return "hour 00-05 UTC", lambda r: None if num(r["f"].get("hour")) is None else num(r["f"]["hour"]) < 6
+        return "buy hour 00-05 UTC", lambda r: None if buy_hour(r) is None else buy_hour(r) < 6
     if name == "L5":
         return "climb_top1_pct >= 40", lambda r: _ge(r, "climb_top1_pct", 40, climb=True)
     if name == "L6":
@@ -193,6 +248,11 @@ def lead_flag(name: str, rows: list[dict]):
         cut = third_cut([r for r in rows if not _climb_missing(r, "climb_buyers")], "climb_buyers")
         return f"climb_buyers >= {cut} (top third)", lambda r: _ge(r, "climb_buyers", cut, climb=True)
     raise KeyError(name)
+
+
+def buy_hour(r):
+    """The buy's UTC hour (Oct 16), else the trigger's (a set without buy times)."""
+    return r["bh"] if r.get("bh") is not None else num(r["f"].get("hour"))
 
 
 def _climb_missing(r, key):
@@ -216,14 +276,15 @@ def fisher_greater(a, b, c, d):
     return sum(math.comb(n1, x) * math.comb(n - n1, k - x) for x in range(a, min(n1, k) + 1)) / total
 
 
-def skip_value(rows, flags):
-    return -sum(r["ret"] for r, f in zip(rows, flags) if f) / len(rows)
+def skip_value(rows, flags, key="ret"):
+    """Points a trade over ALL `rows` if the flagged ones are skipped (a row without the feature: flag False)."""
+    return -sum(r[key] for r, f in zip(rows, flags) if f) / len(rows)
 
 
-def boot_ci(rows, flags, n=4000, seed=7):
+def boot_ci(rows, flags, n=4000, seed=7, key="ret"):
     rng = random.Random(seed)
     pairs = list(zip(rows, flags))
-    vals = sorted(skip_value(*zip(*[rng.choice(pairs) for _ in pairs])) for _ in range(n))
+    vals = sorted(skip_value(*zip(*[rng.choice(pairs) for _ in pairs]), key=key) for _ in range(n))
     return vals[int(0.05 * n)], vals[int(0.95 * n)]
 
 
@@ -238,24 +299,30 @@ def auc(pos, neg):
     return s / (len(pos) * len(neg))
 
 
-def read_lead(name, rows, label):
+def read_lead(name, rows, label, hybrid=False):
+    """Fisher on the buys that have the feature; the skip value and its interval over ALL buys (Oct 16)."""
     desc, flag = lead_flag(name, rows)
-    use = [(r, flag(r)) for r in rows]
-    use = [(r, f) for r, f in use if f is not None]
+    flags = [flag(r) for r in rows]
+    use = [(r, f) for r, f in zip(rows, flags) if f is not None]
     if len(use) < 10:
         return None
-    rs, fs = [r for r, _ in use], [f for _, f in use]
     a = sum(r["ng"] and f for r, f in use)
     b = sum((not r["ng"]) and f for r, f in use)
     c = sum(r["ng"] and not f for r, f in use)
     d = sum((not r["ng"]) and not f for r, f in use)
     p = fisher_greater(a, b, c, d)
-    v = skip_value(rs, fs)
-    lo, hi = boot_ci(rs, fs)
+    skip = [bool(f) for f in flags]           # missing feature: not flagged, so not skipped
+    v = skip_value(rows, skip)
+    lo, hi = boot_ci(rows, skip)
     fl = [r["ret"] for r, f in use if f]
-    print(f"  {name} {label:2s} {desc:38s} flagged {a + b:3d} of {len(use):3d}: never graduated {a}/{a + b}"
-          f" ({a / max(1, a + b):.0%}) vs {c}/{c + d} ({c / max(1, c + d):.0%})  Fisher p {p:.3f}"
+    print(f"  {name} {label:2s} {desc:38s} flagged {a + b:3d} of {len(use):3d} with it ({len(rows)} buys): never"
+          f" graduated {a}/{a + b} ({a / max(1, a + b):.0%}) vs {c}/{c + d} ({c / max(1, c + d):.0%})  Fisher p {p:.3f}"
           f"  flagged avg {st.mean(fl) if fl else float('nan'):+.1f}  skip value {v:+.1f} [{lo:+.1f}, {hi:+.1f}]")
+    if hybrid:
+        hv = skip_value(rows, skip, key="ret_h")
+        hlo, hhi = boot_ci(rows, skip, key="ret_h")
+        print(f"       reported only, under the bot's exits (the hybrid where scored): skip value {hv:+.1f}"
+              f" [{hlo:+.1f}, {hhi:+.1f}]")
     return {"p": p, "v": v, "lo": lo, "hi": hi, "n": len(use), "a": a, "b": b}
 
 
@@ -295,39 +362,73 @@ def exploratory(rows, label, min_ng=8, shuffles=4000, seed=11):
 V90 = "variant: buy at 90%"
 
 
-def variant_vs_rule(path: Path, after: str | None, label: str, n=4000, seed=5) -> None:
-    """V90: the 90% variant's daily total against the rule's, with a day-block bootstrap of the mean difference."""
+V90_GRAD = "variant graduated: buy at 90%"
+
+
+def rule_side(r: dict):
+    """The rule on this trigger: its result, 0.0 if it never bought, None while unresolved."""
+    if r.get("bought_by_rule") == "False":
+        return 0.0
+    if r.get("bought_by_rule") == "True" and r.get("closed") == "True":
+        return num(r.get("ret_pct"))
+    return None
+
+
+def variant_side(r: dict):
+    """The 90% variant on this trigger: its result, 0.0 for a confirmed "no trade", None while unresolved."""
+    v = r.get(V90)
+    return 0.0 if v == "no trade" else num(v)
+
+
+def variant_vs_rule(path: Path, after: str | None, label: str, until_end: bool = False, skip_mints: set | None = None,
+                    n=4000, seed=5) -> str | None:
+    """V90: the 90% variant's daily total against the rule's on the same settled triggers (Oct 16: a trigger counts only
+    when both sides are settled), with a day-block bootstrap of the mean difference. Returns the call on F."""
     from collections import defaultdict
 
-    days = defaultdict(lambda: [0.0, 0.0, 0, 0, 0, 0])   # rule sum, variant sum, rule n, variant n, rule ng, var ng
-    for r in csv.DictReader(open(path, encoding="utf-8-sig")):
-        if after and r["time_utc"] <= after:
+    days = defaultdict(lambda: [0.0, 0.0, 0, 0, 0, 0, 0])   # rule sum, var sum, rule n, var n, rule ng, var ng, known
+    rows = window(path, after, until_end, skip_mints)
+    left = 0
+    for r in rows:
+        a, b = rule_side(r), variant_side(r)
+        if a is None or b is None:
+            left += 1
             continue
         d = days[r["time_utc"][:10]]
-        if r.get("bought_by_rule") == "True" and r.get("closed") == "True" and num(r.get("ret_pct")) is not None:
-            d[0] += num(r["ret_pct"])
+        d[0] += a
+        d[1] += b
+        if r.get("bought_by_rule") == "True":
             d[2] += 1
             d[4] += r["graduated"] != "True"
-        v = num(r.get(V90))
-        if v is not None:
-            d[1] += v
+        if r.get(V90) != "no trade":
             d[3] += 1
-            d[5] += r["graduated"] != "True"
-    keys = sorted(k for k, d in days.items() if d[2] or d[3])
+            g = r.get(V90_GRAD)
+            if g in ("True", "False"):
+                d[5] += g == "False"
+                d[6] += 1
+    print(f"  V90 {label}: {len(rows) - left} triggers with both sides settled, {left} left out (either unresolved)")
+    if label == "F" and rows and left / len(rows) > MAX_UNRESOLVED:
+        print(f"  V90 F: NOT READ, {left} of {len(rows)} triggers unresolved (over {MAX_UNRESOLVED:.0%}): export again later")
+        return "not read"
+    keys = sorted(days)
     if len(keys) < 3:
         print(f"  V90 {label}: fewer than 3 days")
-        return
+        return None
     diffs = [days[k][1] - days[k][0] for k in keys]
     rng = random.Random(seed)
     boot = sorted(st.mean(rng.choice(diffs) for _ in diffs) for _ in range(n))
     lo, hi = boot[int(0.05 * n)], boot[int(0.95 * n)]
     rn, vn = sum(days[k][2] for k in keys), sum(days[k][3] for k in keys)
     rs, vs = sum(days[k][0] for k in keys), sum(days[k][1] for k in keys)
+    known = sum(days[k][6] for k in keys)
+    vng = (f"{sum(days[k][5] for k in keys) / known:.0%} of the {known} with the variant's own record" if known
+           else "n/a (the variant's own record starts Oct 16)")
+    call = "WORTH A PAPER SWITCH" if lo > 0 else "no: keep 85%"
     print(f"  V90 {label}: {len(keys)} days; rule {rn} buys avg {rs / max(1, rn):+.1f} sum {rs:+.0f}, never graduated"
           f" {sum(days[k][4] for k in keys) / max(1, rn):.0%}; buy at 90% {vn} buys avg {vs / max(1, vn):+.1f} sum"
-          f" {vs:+.0f}, never graduated {sum(days[k][5] for k in keys) / max(1, vn):.0%}; daily difference"
-          f" {st.mean(diffs):+.0f} points [{lo:+.0f}, {hi:+.0f}]"
-          + ("" if label != "F" else f"  -> {'WORTH A PAPER SWITCH' if lo > 0 else 'no: keep 85%'}"))
+          f" {vs:+.0f}, never graduated while held {vng}; daily difference"
+          f" {st.mean(diffs):+.0f} points [{lo:+.0f}, {hi:+.0f}]" + ("" if label != "F" else f"  -> {call}"))
+    return call
 
 
 def decomposition(rows, label):
@@ -372,18 +473,32 @@ def main() -> None:
     print("\n== V90 (the lead from S's variant table; S is where it was found)")
     variant_vs_rule(S_CSV, None, "S")
     if args.fresh:
-        F = shadow_rows(Path(args.fresh), after=S_LAST)
-        print(f"\n== F: the fresh export, buys after {S_LAST} UTC")
-        decomposition(F, "F")
-        for name in LEADS:
-            x = read_lead(name, F, "F")
-            if not x:
-                print(f"  {name} F  not enough rows with the feature")
-                continue
-            call = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(LEADS) and x["lo"] > 0
-                    else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
-            print(f"     -> {call}")
-        variant_vs_rule(Path(args.fresh), S_LAST, "F")
+        run_f(Path(args.fresh))
+
+
+def run_f(path: Path) -> dict:
+    """F, read once (the window and the rules in the docstring's ADDED OCT 16). Returns {lead: call, "V90": call}."""
+    s_mints = {r["mint"] for r in csv.DictReader(open(S_CSV, encoding="utf-8-sig"))} if S_CSV.exists() else set()
+    counts: dict = {}
+    F = shadow_rows(path, after=S_LAST, until_end=True, skip_mints=s_mints, counts=counts)
+    print(f"\n== F: the fresh export, triggers after {S_LAST} UTC to {WINDOW_END_S / 3600:g} h before its newest; "
+          f"{counts['window']} rule buys in the window, {counts['unresolved']} unresolved")
+    if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
+        print(f"  F: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
+        return {"F": "not read"}
+    decomposition(F, "F")
+    calls = {}
+    for name in LEADS:
+        x = read_lead(name, F, "F", hybrid=True)
+        if not x:
+            print(f"  {name} F  not enough rows with the feature")
+            calls[name] = "no"
+            continue
+        calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(LEADS) and x["lo"] > 0
+                       else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
+        print(f"     -> {calls[name]}")
+    calls["V90"] = variant_vs_rule(path, S_LAST, "F", until_end=True, skip_mints=s_mints)
+    return calls
 
 
 if __name__ == "__main__":

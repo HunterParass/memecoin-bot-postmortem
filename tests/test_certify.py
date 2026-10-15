@@ -8,8 +8,8 @@ import pytest
 from memebot.config import Config
 from memebot.portfolio.store import Store
 from memebot.strategy.boost import ShadowBook
-from memebot.strategy.certify import (KV_KEY, Cohort, alpha, cohorts, day_bootstrap, ensure_test, lines,
-                                      policy_fingerprint, score)
+from memebot.strategy.certify import (DEFAULT_RESERVE, KV_KEY, Cohort, alpha, cohorts, day_bootstrap, ensure_test,
+                                      lines, policy_fingerprint, score)
 
 from .test_report_audit_oct11 import shadow
 
@@ -59,7 +59,7 @@ def test_a_day_stops_buying_before_its_loss_budget_and_unsettled_buys_count_as_l
     assert cohorts(trades, book.result, DAY + 86400 + 3600, DAY) == []
     # a buy that never settled counts as a total loss
     [c2] = cohorts([open_one], book.result, now, DAY)
-    assert c2.unresolved == 1 and c2.s == pytest.approx(-1.01)
+    assert c2.unresolved == 1 and c2.s == pytest.approx(-DEFAULT_RESERVE)
 
 
 def test_a_test_starts_at_the_next_midnight_and_a_settings_change_starts_the_next_one(tmp_path):

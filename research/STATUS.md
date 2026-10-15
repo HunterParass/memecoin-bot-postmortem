@@ -50,27 +50,33 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 ### When the home PC's export arrives (`memebot export-shadow`)
 
 1. **#307:** the never-graduate test at the buy, one command (`python research/nevergrad_entry_study.py --fresh ...`).
-2. **#285, night trading (asked for Oct 14; the skip is on from the pull):** fixed before the export exists, and
-   tightened Oct 15 after an outside review (research/REVIEW_OCT15.md, finding 6: the first wording dropped the
-   original rule's interval and let a search over other hours replace it). ONE primary test, the Oct 10 rule
-   unchanged: on the export's buys from Oct 10 on, 10+ nights, 00-06 UTC against the same day's other hours: night
-   below day on most days AND the night mean after costs below 0 with its day-block 90% interval below 0. Passes:
-   keep the skip. Fails: turn it off (`memebot set strategies.boost.skip_hours_utc=[]`), whatever else shows.
-   Reported, never decided on the export: the other 4-hour blocks (six looks: a block counts only at p < 0.05 / 6
-   and then has to hold on a later stretch of data before the hours move) and a stricter night ("buy at 90%" on the
-   night coins vs skipping them), which also needs a later stretch to be adopted.
+   Since Oct 16 (outside review of the pre-registrations) its window, population and missing-outcome rules are
+   fixed in the script's docstring ("ADDED OCT 16"): the hour is the buy's, the skip value is over all buys, V90 only
+   compares triggers settled on both sides, and over 5% unresolved means "export again later", not a reading.
+2. **#285, night trading (asked for Oct 14; the skip is on from the pull):** `python research/night_test.py` on the
+   home PC (it reads the journal; no export needed). The Oct 10 rule, written out in full on Oct 16 after a second
+   outside review (research/REVIEW_OCT15.md, "The pre-registration review": "night below day" didn't say mean or
+   median, and the interval was for night minus day, not the night mean). Buys by the hour of the BUY, whole UTC days
+   from Oct 10, at audited costs under the bot's exits. A qualifying night has 3+ buys each side; 10 needed, else
+   INSUFFICIENT (run again later, nothing changes). PASS needs all three: the night median below the same day's other
+   hours' median on more than half the nights, the night mean below 0, and its day-block 90% interval below 0. PASS:
+   keep the skip. FAIL: turn it off (`memebot set strategies.boost.skip_hours_utc=[]`). The first decisive run is
+   written next to the journal and later runs repeat it. The report's skipped-hours line is a diagnostic only.
+   Reported, never decided on: the other 4-hour blocks (six looks: a block counts only at p < 0.05 / 6 and then has
+   to hold on a later stretch of data before the hours move) and a stricter night ("buy at 90%" on the night coins
+   vs skipping them), which also needs a later stretch to be adopted.
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. ~~**#314:** the pump.fun app's share of the climb's buys~~: screened Oct 16 on S and W, **NO** (nothing to run on
    the export; research/LEAD_T_OCT14.md).
 5. **#157, #156 (pre-registered Oct 15, #316):** `python research/pace_week_study.py` on the home PC. It reads the
    journal itself, so no export is needed. Do slow market hours lose (the bottom third of graduations in the hour
    before the buy)? Do weekends? Each is only a LEAD by the bar in the script's docstring, and a lead is measured
-   for two more weeks before any rule. Run it in the first week home: the journal forgets launches after 30 days, so
-   the oldest buys drop out.
+   for two more weeks before any rule (`--confirm-from DATE --cut G`; the numbers that decide it were fixed Oct 16).
+   Run it in the first week home: the journal forgets launches after 30 days, so the oldest buys drop out.
 
 ## 3. Before the first real trade
 
-**The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Switch the gate to it once it has run a while.
+**The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Switch the gate to it once it has run a while. Since Oct 16 it scores the whole test from a ledger the bot writes once per settled day (not the 30 days in memory), counts every rule buy whatever the paper bot did, starts a new test when a cost setting changes, and keeps its test count in `certify_tests.json` next to the journal, so `memebot new-journal` doesn't reset it (leave that file in place).
 
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never
 signing a third party's transaction unsimulated, every transaction journaled before it is sent (a stop mid-trade is

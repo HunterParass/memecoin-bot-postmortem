@@ -43,20 +43,22 @@ def test_the_rule_as_it_trades_leaves_the_night_out_and_the_night_line_follows_i
     lines = book.scorecard(now)
     night = [x for x in lines if "skipped hours (00-06 UTC" in x]
     assert night and "graduated 0%, averaged -30%" in night[0] and "the coins bought 100% and +10%" in night[0]
-    assert any("so far; the line judges the skip from 15 on" in x for x in lines)  # under 15 night coins: no verdict
+    assert any("so far; the line reads them from 15 on" in x for x in lines)  # under 15 night coins: no reading
     # with the skip off the night counts again
     book.cfg.skip_hours_utc = []
     assert len(book.gate_trades(now)) == 40 and not any("skipped hours" in x for x in book.scorecard(now))
 
 
-def test_the_night_line_judges_the_skip_from_fifteen_coins():
+def test_the_night_line_reads_from_fifteen_coins_and_never_decides():
     now = DAY + 3 * 86400
     book = ShadowBook(Config().strategies.boost)
     for k in range(70):
         ts = now - 71 * 3600 + k * 3600
         night = datetime.fromtimestamp(ts, tz=timezone.utc).hour < 6
         book.trades.append(shadow(k, ts, 40.0 if night else 10.0))
-    assert any("the night skip is costing money" in x and "skip_hours_utc=[]" in x for x in book.scorecard(now))
+    lines = book.scorecard(now)
+    assert any("they did at least as well as the coins bought" in x and "night_test.py decides" in x for x in lines)
+    assert not any("skip_hours_utc=[]" in x for x in lines)   # a diagnostic: the pre-registered test decides (Oct 16)
 
 
 def test_hours_are_checked_and_shown_plainly():

@@ -1370,10 +1370,12 @@ def cmd_report(args: argparse.Namespace) -> int:
     if book.trades:
         for line in book.scorecard(now):
             plain(line)
+        from .strategy.boost import FILL_MODEL
         from .strategy.certify import lines as certify_lines
-        from .strategy.certify import operator_lines
+        from .strategy.certify import operator_lines, policy_fingerprint
 
-        for line in certify_lines(book, store, now) + operator_lines(book, store, now):
+        for line in (certify_lines(book, store, now, policy_fingerprint(cfg, FILL_MODEL))
+                     + operator_lines(book, store, now)):
             plain(line)
         rcl = book.realistic_cost_line(now)
         if rcl:

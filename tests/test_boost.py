@@ -747,7 +747,11 @@ def test_simulate_can_take_a_big_pop_before_the_boost_exit():
 
 
 def replay(v, cs, g=None, features=None, frac=0.62, costs=COSTS):
-    return replay_variant(NOW, 1.0, frac, features or {}, v, cs, g, NOW + 7 * 3600, costs, 30.0, 180.0, 1800.0)
+    """The variant's result without its graduated-while-held flag (tests/test_prereg_review_oct16.py checks it)."""
+    r = replay_variant(NOW, 1.0, frac, features or {}, v, cs, g, NOW + 7 * 3600, costs, 30.0, 180.0, 1800.0)
+    if r is not None:
+        r.pop("grad", None)
+    return r
 
 
 def test_rule_variants_replay_stops_splits_confirmation_and_filters():
@@ -793,11 +797,13 @@ async def test_shadow_book_settles_variants_after_the_trade_closes_and_backfills
     book.record(t, traded=False)
     assert await book.resolve_once(NOW + 300) == 1
     [st] = book.trades
-    assert st.reason == "stop" and st.variants == {"within 5%": {"ret": pytest.approx(st.ret_pct, abs=1e-3), "reason": "stop"}}
+    assert st.reason == "stop" and st.variants == {"within 5%": {"ret": pytest.approx(st.ret_pct, abs=1e-3), "reason": "stop",
+                                                                 "grad": False}}
     api.grad = NOW + 200
     api.rows += [(NOW + 60 * i, p0 * 1.5, p0 * 1.6, p0 * 1.4, p0 * 1.5) for i in range(3, 10)]
     assert await book.resolve_once(NOW + 900) == 0   # the current rules already closed
     assert st.variants["stop -40%"]["reason"] == "sold into BOOST" and st.variants["stop -40%"]["ret"] > 30
+    assert st.variants["stop -40%"]["grad"] and not st.variants["within 5%"]["grad"]   # held through it, or not (Oct 16)
     calls = api.calls
     await book.resolve_once(NOW + 1000)
     assert api.calls == calls                         # everything settled: no more lookups

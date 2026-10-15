@@ -47,6 +47,27 @@ TEST W (#156), one primary
 Two tests, each only a lead that needs a forward check before anything trades differently, so no correction for
 the second test.
 
+ADDED OCT 16, BEFORE THE JOURNAL IS READ (an outside review of the pre-registrations, research/REVIEW_OCT15.md):
+- The window ends 6 h before the journal's newest trade (any shadow trade's trigger, as written above; the first
+  version used the newest CLOSED buy). Rule buys in the window without a result are left out and counted; over 5% of
+  the window's buys and both tests are NOT ENOUGH DATA (run again once the replays catch up).
+- RESULT falls back, where the hybrid can't be scored from the journal's path or candles, to the fixed 300 s sale
+  (second by second where replayed, else candles); how many of each is printed.
+- P needs 30+ covered buys on 5+ days, else NOT ENOUGH DATA (in the code from the start, not in the rule above).
+- W's per-weekend comparison counts an ISO week only if its Saturday AND Sunday have buys and 3+ of its Mon-Fri do;
+  it needs 2+ such weeks, else NOT ENOUGH YET.
+- READ ONCE: each test's first verdict that isn't NOT ENOUGH is final; it's written to pace_week_verdict.json next to
+  the journal (with the window and P's cut) and a later run prints it first, its own numbers after it only as reported.
+- FORWARD CHECKS, numbers fixed now (python research/pace_week_study.py --confirm-from YYYY-MM-DD [--cut G]; the date
+  is the first UTC midnight after the discovery window's end, which the discovery run prints):
+    P  the frozen cut G <= c from the discovery run; the 14 whole UTC days from that date, covered buys only. HOLDS iff
+       SLOW's mean is below REST's, SLOW's mean is below 0, and SLOW trails the same day's REST on more than half of
+       the days with 3+ buys each. Needs 30+ covered buys and 10+ SLOW buys: if the 14 days have fewer, the period
+       becomes 28 days (decided by the counts alone, once); still fewer: NO. Not holding: NO, and no skip.
+    W  the first two ISO weeks starting on or after that date that qualify as above (both weekend days and 3+
+       weekdays with buys). HOLDS iff in BOTH weeks the weekend's mean is below its own weekdays' mean AND the two
+       weekends' buys together average below 0. No two qualifying weeks within 4 weeks of the date: NO.
+
   python research/pace_week_study.py                 # on the home PC (reads config.yaml's journal)
   python research/pace_week_study.py --db copy.db    # a copied journal
 
@@ -57,6 +78,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import json
 import math
 import random
 import shutil
@@ -76,6 +98,10 @@ SETTLE_S = 6 * 3600.0
 MAX_GAP_S = 120.0
 DRAWS = 5000
 MIN_WEEKEND_DAYS, MIN_WEEKDAYS = 4, 10
+MIN_WEEK_WEEKDAYS, MIN_WEEKS = 3, 2      # a week the per-weekend comparison counts; how many it needs (Oct 16)
+MAX_UNRESOLVED = 0.05
+CONFIRM_DAYS, CONFIRM_MAX_DAYS, CONFIRM_WEEKS = 14, 28, 4
+VERDICT_FILE = "pace_week_verdict.json"
 
 
 def day_of(ts: float) -> str:
@@ -86,8 +112,9 @@ def buy_time(t) -> float:
     return t.entry_ts or t.ts
 
 
-def load(db: str, config: str | None):
-    """(the rule's buys as dicts {ts, day, ret, grad}, graduation events [(ts, mint)], launch times), from a copy."""
+def load(db: str, config: str | None, start: float = START):
+    """(the rule's buys as dicts {ts, day, ret, grad}, graduation events [(ts, mint)], launch times, info), from a copy.
+    info: the window's end, its unresolved rule buys, and where each result came from."""
     from memebot.cli import boost_book
     from memebot.config import load_config
     from memebot.portfolio.store import Store
@@ -103,17 +130,23 @@ def load(db: str, config: str | None):
     book = boost_book(cfg, store, api=None)
     book.trades = book.all_trades()
     book.policy_once(time.time(), max_n=10**6, persist=False)
-    closed = [t for t in book.trades if t.closed and t.exit_ts is not None]
-    newest = max((buy_time(t) for t in closed), default=0.0)
+    end = max((t.ts for t in book.trades), default=0.0) - SETTLE_S     # 6 h before the journal's newest trade
+    rule = [t for t in book.trades if not t.no_entry and not book.rule_skips(t) and start <= buy_time(t) <= end]
+    closed = [t for t in rule if t.closed and t.exit_ts is not None]
+    key = book.policy_key
+    src = {"hybrid": 0, "fixed sale, second by second": 0, "fixed sale, candles": 0}
+    for t in closed:
+        src["hybrid" if key and t.policy_key == key and t.policy_ret_pct is not None
+            else "fixed sale, second by second" if t.tick_ret_pct is not None else "fixed sale, candles"] += 1
+    info = {"end": end, "window": len(rule), "unresolved": len(rule) - len(closed), "sources": src}
     buys = [{"ts": buy_time(t), "day": day_of(buy_time(t)), "ret": book.result(t),
-             "grad": t.graduated_at is not None, "mint": t.mint}
-            for t in closed if not book.rule_skips(t) and START <= buy_time(t) <= newest - SETTLE_S]
+             "grad": t.graduated_at is not None, "mint": t.mint} for t in closed]
     c = store.conn
     grads = [(r["ts"], r["mint"]) for r in c.execute("SELECT ts, mint FROM events WHERE kind = 'graduation'")]
     launches = sorted(r["ts"] for r in c.execute("SELECT ts FROM launches WHERE ts IS NOT NULL"))
     c.close()
     shutil.rmtree(tmp.parent, ignore_errors=True)
-    return buys, grads, launches
+    return buys, grads, launches, info
 
 
 def add_pace(buys: list[dict], grads: list[tuple[float, str]], launches: list[float]) -> list[dict]:
@@ -238,8 +271,28 @@ def pace_test(rows: list[dict]) -> tuple[str, list[str]]:
     return ("LEAD: freeze G <= %g and measure it for two weeks" % cut if lead else "NO"), out
 
 
+def is_weekend(r: dict) -> bool:
+    return datetime.strptime(r["day"], "%Y-%m-%d").weekday() >= 5
+
+
+def weeks(rows: list[dict]) -> dict[str, dict]:
+    """ISO week -> {"we": weekend results, "wd": weekday results, "monday": its Monday, "ok": it qualifies (both
+    weekend days and MIN_WEEK_WEEKDAYS+ weekdays have buys)}, in order."""
+    out: dict[str, dict] = {}
+    for r in rows:
+        d = datetime.strptime(r["day"], "%Y-%m-%d")
+        iso = d.isocalendar()
+        w = out.setdefault(f"{iso[0]}-W{iso[1]:02d}", {"we": [], "wd": [], "days": set(),
+                                                     "monday": (d.toordinal() - d.weekday())})
+        w["we" if is_weekend(r) else "wd"].append(r["ret"])
+        w["days"].add(d.weekday())
+    for w in out.values():
+        w["ok"] = {5, 6} <= w["days"] and len(w["days"] - {5, 6}) >= MIN_WEEK_WEEKDAYS
+    return dict(sorted(out.items()))
+
+
 def week_test(rows: list[dict]) -> tuple[str, list[str]]:
-    wk = lambda r: datetime.strptime(r["day"], "%Y-%m-%d").weekday() >= 5  # noqa: E731
+    wk = is_weekend
     days_we = {r["day"] for r in rows if wk(r)}
     days_wd = {r["day"] for r in rows if not wk(r)}
     out = [f"W (#156): {len(rows)} buys on {len(days_we)} weekend days and {len(days_wd)} weekdays"]
@@ -247,13 +300,11 @@ def week_test(rows: list[dict]) -> tuple[str, list[str]]:
         return "NOT ENOUGH YET", out + [f"  needs {MIN_WEEKEND_DAYS}+ weekend days and {MIN_WEEKDAYS}+ weekdays"]
     we, wd = [r for r in rows if wk(r)], [r for r in rows if not wk(r)]
     point, ci, kept = day_block(rows, wk)
-    # each weekend against the weekdays of its own week (Mon-Fri before it)
-    weeks: dict[str, dict[str, list[float]]] = {}
-    for r in rows:
-        d = datetime.strptime(r["day"], "%Y-%m-%d")
-        iso = d.isocalendar()
-        weeks.setdefault(f"{iso[0]}-W{iso[1]:02d}", {"we": [], "wd": []})["we" if wk(r) else "wd"].append(r["ret"])
-    pairs = [(k, st.mean(v["we"]), st.mean(v["wd"])) for k, v in sorted(weeks.items()) if v["we"] and v["wd"]]
+    # each weekend against the weekdays of its own week (Mon-Fri before it); whole weeks only (Oct 16)
+    pairs = [(k, st.mean(v["we"]), st.mean(v["wd"])) for k, v in weeks(rows).items() if v["ok"]]
+    if len(pairs) < MIN_WEEKS:
+        return "NOT ENOUGH YET", out + [f"  needs {MIN_WEEKS}+ weeks with both weekend days and {MIN_WEEK_WEEKDAYS}+ "
+                                        f"weekdays with buys ({len(pairs)} so far)"]
     worse = sum(a < b for _, a, b in pairs)
     out += ["  " + describe("WEEKEND", we), "  " + describe("WEEKDAY", wd),
             f"  PRIMARY WEEKEND - WEEKDAY: {point:+.1f}% a trade, day-block 90% "
@@ -265,10 +316,54 @@ def week_test(rows: list[dict]) -> tuple[str, list[str]]:
     return ("LEAD: the next two weekends decide" if lead else "NO"), out
 
 
+def confirm_pace(rows: list[dict], cut: float, start: float, end: float) -> tuple[str, list[str]]:
+    """P's forward check (fixed Oct 16): the frozen cut on the 14 (or, short of buys, 28) days from `start`."""
+    out = [f"P forward check: the frozen cut G <= {cut:g}, from {day_of(start)}"]
+    for days in (CONFIRM_DAYS, CONFIRM_MAX_DAYS):
+        stop = start + days * 86400
+        if end < stop:
+            return "NOT YET", out + [f"  the {days} days end {day_of(stop - 1)}; the journal reaches {day_of(end)}"]
+        cov = [r for r in rows if r["covered"] and start <= r["ts"] < stop]
+        s, rest = [r for r in cov if r["G"] <= cut], [r for r in cov if r["G"] > cut]
+        if len(cov) >= 30 and len(s) >= 10 and rest:
+            break
+        out.append(f"  {days} days: {len(cov)} covered buys, {len(s)} SLOW (30 and 10 needed)")
+    else:
+        return "NO", out + ["  still too few buys after 28 days: NO"]
+    worse, ndays = per_day_trails(cov, lambda r: r["G"] <= cut)
+    ms, mr = st.mean(r["ret"] for r in s), st.mean(r["ret"] for r in rest)
+    out += [f"  {days} days: " + describe("SLOW", s), "  " + describe("REST", rest),
+            f"  SLOW trails the same day's REST on {worse} of {ndays} days with 3+ buys each"]
+    holds = ms < mr and ms < 0 and ndays > 0 and worse > ndays / 2
+    return ("HOLDS: a slow-hours skip may be proposed" if holds else "NO"), out
+
+
+def confirm_week(rows: list[dict], start: float, end: float) -> tuple[str, list[str]]:
+    """W's forward check (fixed Oct 16): the first two qualifying ISO weeks starting on or after `start`."""
+    first = datetime.fromtimestamp(start, tz=timezone.utc).date().toordinal()
+    ws = [(k, w) for k, w in weeks([r for r in rows if r["ts"] >= start]).items() if w["monday"] >= first]
+    done = [(k, w) for k, w in ws if datetime.fromordinal(w["monday"] + 7).replace(tzinfo=timezone.utc).timestamp()
+            <= end]
+    ok = [(k, w) for k, w in done if w["ok"]][:2]
+    out = [f"W forward check: the first two qualifying weeks from {day_of(start)}"]
+    if len(ok) < 2:
+        limit = start + CONFIRM_WEEKS * 7 * 86400
+        if end >= limit:
+            return "NO", out + [f"  {len(ok)} qualifying weeks in the {CONFIRM_WEEKS} weeks: NO"]
+        return "NOT YET", out + [f"  {len(ok)} qualifying weeks so far"]
+    out += [f"  {k}: weekend {st.mean(w['we']):+.1f}%, weekdays {st.mean(w['wd']):+.1f}%" for k, w in ok]
+    pooled = st.mean([x for _, w in ok for x in w["we"]])
+    out.append(f"  the two weekends together: {pooled:+.1f}%")
+    holds = all(st.mean(w["we"]) < st.mean(w["wd"]) for _, w in ok) and pooled < 0
+    return ("HOLDS: a weekend skip may be proposed" if holds else "NO"), out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", help="the journal (default: config's storage.db_path)")
     ap.add_argument("--config", help="config.yaml (default: the repo's)")
+    ap.add_argument("--confirm-from", help="the forward checks: the first UTC midnight after the discovery window")
+    ap.add_argument("--cut", type=float, help="P's frozen cut from the discovery run (with --confirm-from)")
     a = ap.parse_args(argv)
     db = a.db
     if not db:
@@ -277,13 +372,40 @@ def main(argv: list[str] | None = None) -> int:
     if not Path(db).exists():
         print(f"no journal at {db}")
         return 1
-    buys, grads, launches = load(db, a.config)
-    print(f"{len(buys)} buys by today's rule from {day_of(START)}; {len(grads)} graduation events; "
-          f"{len(launches)} launches in the journal" + (f" (from {day_of(launches[0])})" if launches else ""))
-    for verdict, lines in (pace_test(add_pace(buys, grads, launches)), week_test(buys)):
+    if a.confirm_from:
+        start = datetime.strptime(a.confirm_from, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+        buys, grads, launches, info = load(db, a.config, start)
+        print(f"forward checks from {a.confirm_from}; the journal's window ends {day_of(info['end'])}")
+        checks = [confirm_week(buys, start, info["end"])]
+        if a.cut is not None:
+            checks.insert(0, confirm_pace(add_pace(buys, grads, launches), a.cut, start, info["end"]))
+        for verdict, lines in checks:
+            print()
+            print("\n".join(lines))
+            print(f"  VERDICT: {verdict}")
+        return 0
+    record = Path(db).resolve().parent / VERDICT_FILE
+    first = json.loads(record.read_text()) if record.exists() else {}
+    for k, v in first.items():
+        print(f"THE {k} VERDICT (first decisive run, {v['run_utc']}, window to {v['end']}): {v['verdict']}")
+    buys, grads, launches, info = load(db, a.config)
+    print(f"{len(buys)} buys by today's rule from {day_of(START)} to {day_of(info['end'])} (6 h before the newest trade; "
+          f"the forward checks start {day_of(info['end'] - info['end'] % 86400 + 86400)}); {info['unresolved']} of "
+          f"{info['window']} unresolved; results: " + ", ".join(f"{k} {v}" for k, v in info["sources"].items()))
+    print(f"{len(grads)} graduation events; {len(launches)} launches in the journal"
+          + (f" (from {day_of(launches[0])})" if launches else ""))
+    if info["window"] and info["unresolved"] / info["window"] > MAX_UNRESOLVED:
+        print(f"NOT ENOUGH DATA: over {MAX_UNRESOLVED:.0%} of the window's buys have no result yet; run it again later")
+        return 0
+    for name, (verdict, lines) in (("P", pace_test(add_pace(buys, grads, launches))), ("W", week_test(buys))):
         print()
         print("\n".join(lines))
-        print(f"  VERDICT: {verdict}")
+        after = name in first
+        print(f"  VERDICT: {verdict}" + (" (after the verdict: reported only)" if after else ""))
+        if not after and not verdict.startswith("NOT ENOUGH"):
+            first[name] = {"verdict": verdict, "end": day_of(info["end"]),
+                           "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
+            record.write_text(json.dumps(first, indent=1))
     return 0
 
 

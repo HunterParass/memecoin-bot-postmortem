@@ -1,0 +1,87 @@
+"""research/night_test.py (#285's one pre-registered test, written out Oct 16): its plumbing and every verdict on a
+made-up journal before the real one is read."""
+
+import importlib.util
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from memebot.config import Config
+from memebot.portfolio.store import Store
+from memebot.strategy.boost import ShadowBook
+
+from .test_report_audit_oct11 import shadow
+
+spec = importlib.util.spec_from_file_location("night_test",
+                                              Path(__file__).resolve().parent.parent / "research" / "night_test.py")
+nt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(nt)
+nt.DRAWS = 400
+
+DAY0 = datetime(2026, 10, 9, tzinfo=timezone.utc).timestamp()   # a day before the window: never read
+
+
+def journal(path, days, night_ret, rest_ret=10.0, unresolved=0):
+    store = Store(str(path))
+    book = ShadowBook(Config().strategies.boost, store)
+    i = 0
+    for d in range(days + 1):
+        for h in (1, 2, 3, 4, 9, 12, 15, 18):
+            ret = night_ret(d, h) if h < 6 else rest_ret
+            book.trades.append(shadow(i, DAY0 + d * 86400 + h * 3600, ret, grad=ret > 0))
+            i += 1
+    for k in range(unresolved):                         # rule buys whose outcome never came
+        t = shadow(i + k, DAY0 + 86400 + 7 * 3600 + k * 60, 0.0)
+        t.ret_pct, t.exit_ts = None, None
+        book.trades.append(t)
+    book.trades.append(shadow(10**6, DAY0 + (days + 1) * 86400 + 7 * 3600, 5.0))   # the newest trade
+    book._persist(book.trades)
+    store.conn.commit()
+    store.conn.close()
+
+
+def run(tmp_path, *a, **kw):
+    db = tmp_path / "j.db"
+    journal(db, *a, **kw)
+    rows, unresolved, src, newest = nt.load(str(db), str(tmp_path / "none.yaml"))
+    assert all(r["ts"] >= nt.START for r in rows)          # Oct 9 isn't a new night
+    return nt.night_test(rows, unresolved), src
+
+
+def test_losing_nights_pass_and_the_window_is_whole_new_days(tmp_path):
+    (verdict, lines), src = run(tmp_path, 12, lambda d, h: -30.0)
+    assert verdict.startswith("PASS"), lines
+    assert "12 qualifying nights" in lines[0] and "on 12 of 12 nights" in lines[1]
+    assert sum(src.values()) == 12 * 8
+
+
+def test_nights_that_do_as_well_fail_and_a_mixed_night_set_fails_on_its_interval(tmp_path):
+    (verdict, lines), _ = run(tmp_path, 12, lambda d, h: 10.0)
+    assert verdict.startswith("FAIL") and "skip_hours_utc=[]" in verdict
+    # medians below on most nights and a negative mean, but two jackpot nights put the interval across 0
+    (verdict, lines), _ = run(tmp_path / "b", 12, lambda d, h: 300.0 if d in (3, 8) and h == 1 else -20.0)
+    assert verdict.startswith("FAIL"), lines
+    assert lines[1].endswith(": yes") and lines[2].endswith(": below 0") and lines[3].endswith(": not below 0")
+
+
+def test_too_few_nights_or_missing_outcomes_are_insufficient_not_a_fail(tmp_path):
+    (verdict, lines), _ = run(tmp_path, 8, lambda d, h: -30.0)
+    assert verdict == "INSUFFICIENT" and "8 qualifying nights" in lines[0]
+    (verdict, lines), _ = run(tmp_path / "u", 12, lambda d, h: -30.0, unresolved=10)
+    assert verdict == "INSUFFICIENT" and "have no result yet" in lines[-1]
+
+
+def test_the_first_decisive_run_is_the_verdict(tmp_path, capsys):
+    db = tmp_path / "j.db"
+    journal(db, 6, lambda d, h: -30.0)
+    args = ["--db", str(db), "--config", str(tmp_path / "none.yaml")]
+    assert nt.main(args) == 0 and not (tmp_path / nt.VERDICT_FILE).exists()       # insufficient: nothing kept
+    db.unlink()
+    journal(db, 12, lambda d, h: -30.0)
+    nt.main(args)
+    first = json.loads((tmp_path / nt.VERDICT_FILE).read_text())
+    assert first["verdict"].startswith("PASS") and first["window"] == "2026-10-10 to 2026-10-21"
+    capsys.readouterr()
+    nt.main(args)
+    out = capsys.readouterr().out
+    assert out.startswith("THE VERDICT (first decisive run") and "(after the verdict: not a decision)" in out

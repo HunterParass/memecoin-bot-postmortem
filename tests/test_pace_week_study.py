@@ -54,7 +54,7 @@ def journal(path, weekend_ret=None):
 def test_the_study_reads_a_journal_and_finds_a_real_slow_hour_effect(tmp_path):
     db = tmp_path / "j.db"
     journal(db)
-    buys, grads, launches = study.load(str(db), str(tmp_path / "none.yaml"))
+    buys, grads, launches, info = study.load(str(db), str(tmp_path / "none.yaml"))
     assert all(datetime.fromtimestamp(b["ts"], tz=timezone.utc).hour >= 8 for b in buys)     # no night buys
     assert len(launches) == DAYS * 1440
     rows = study.add_pace(buys, grads, launches)
@@ -71,7 +71,7 @@ def test_the_study_reads_a_journal_and_finds_a_real_slow_hour_effect(tmp_path):
 def test_no_pace_effect_and_a_weekend_effect(tmp_path):
     db = tmp_path / "j.db"
     journal(db, weekend_ret=-30.0)
-    buys, grads, launches = study.load(str(db), str(tmp_path / "none.yaml"))
+    buys, grads, launches, info = study.load(str(db), str(tmp_path / "none.yaml"))
     for b in buys:                                   # no pace effect: every weekday buy makes the same
         if datetime.fromtimestamp(b["ts"], tz=timezone.utc).weekday() < 5:
             b["ret"] = 10.0

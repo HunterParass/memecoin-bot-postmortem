@@ -133,3 +133,27 @@ Assumptions now stated, not fixed: with no second node, one dishonest RPC node c
 records; Jupiter's /build is trusted to quote, and each swap's on-chain limits plus our price floor bound what a bad
 route can cost (slippage + 10 points). The /order and PumpPortal paths stay in the code with their own guards and
 tests, for paper/research use, and can't sign in a real run.
+
+## The pre-registration review (Oct 16, ChatGPT read-only at e462ea9), checked and fixed
+
+ChatGPT read the certification score and the tests waiting on the home PC's data (F, V90, the night test, P and W)
+for ways a result could be read favourably after the fact. Ten findings; each checked in the code, and all ten hold
+(one sub-point I first read as wrong, the V90 graduation share, holds too: the export's `graduated` is "graduated
+while the rule held it"). Everything was fixed before any of the data exists; each script marks its change "ADDED OCT
+16". Tests: tests/test_certify_history_oct16.py, tests/test_night_test.py, tests/test_prereg_review_oct16.py.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | The certification score read only the 30 days the shadow book keeps in memory, so a 90-day test silently became a rolling one (old losing days dropping out could raise it) | It scores every day since the test began. The bot writes each settled day into a ledger in the journal once (7 h after the day ends, an hour after a start); a written day never changes, even if its trades are rescored. The report reads the ledger and computes the days not yet written the same way |
+| 2 | The night rule said "night below day" without mean or median; its interval was for night minus day, not the night mean; the report's night line used a different, pooled test from 15 coins | `research/night_test.py`: the one test, written out in full (buy hours, whole days from Oct 10, audited costs, 3+ buys a side, 10 nights, medians on more than half the nights, the night mean and its own day-block interval below 0, INSUFFICIENT apart from FAIL, the first decisive run kept). The report line is now a diagnostic that never recommends a setting |
+| 3 | Certification counted an unresolved trade only if the paper bot had bought it, so a missing outcome could drop out | Every trigger today's rule buys counts, whatever the paper bot did; any result not in by the day's deadline counts as a total loss |
+| 4 | F and L4 used the trigger's time; the night skip uses the buy's | The export has `buy_time_utc`; L4 is the buy's hour (rerun on S: same verdict). F's window is defined on trigger times on purpose (that's what keeps it apart from S) and now has an end. ret_pct stays F's registered result; the hybrid is reported beside it |
+| 5 | V90 summed the rule's settled trades and the variant's numeric ones separately, so an unresolved side counted as 0 on one side only; its never-graduate share reused the rule's own "graduated while held" | V90 compares only triggers settled on both sides (no trade = 0 on either); over 5% unresolved and it isn't read. Each variant now records its own graduated-while-held and the export carries it |
+| 6 | The settings fingerprint missed the execution cost settings; the report never checked today's settings or the 90-day end; the test count lived in the journal, so a fresh journal reset alpha spending | The fingerprint covers the cost settings, the trigger and wait settings and the agent-timed sale's window. The report shows a test whose settings changed from its ledger only, never as GO, and says when a test has ended; the bot renews it while running. The count lives in `certify_tests.json` next to the journal as well and continues from the higher of the two |
+| 7 | F's skip value ("over ALL buys") was over the buys that had the feature | The skip value and its interval are over every buy (a missing feature = not skipped); Fisher stays on the covered ones. Rerun on S/W: the screen's verdict is unchanged (none) |
+| 8 | P/W ended at the newest closed buy, not 6 h before the newest trade; W compared partial weeks; the hybrid's fallback wasn't stated | The end is 6 h before the journal's newest trade; unresolved buys are counted (over 5%: not read); W counts a week only with both weekend days and 3+ weekdays (2+ weeks needed); where each result came from is printed |
+| 9 | F had no end to its window; P/W's forward checks had no numbers; P's minimum data wasn't in its rule | F stops 8 h before the export's newest trigger and is read once. P/W's forward checks are coded with their numbers (`--confirm-from`, P's frozen `--cut`); the minimums are written into the rule; each discovery verdict is written next to the journal and repeated, not re-decided |
+| 10 | The open-trade reserve (1.01 stakes) wasn't tied to the cost model, settled results weren't checked against it, and the null wasn't stated | One buy's worst case comes from the book's costs (the stake plus a buy's and two sales' fixed fees); a settled result past it is counted and blocks a GO. The null is now written in the module: given the earlier days, each day's capped result has a mean at or below 0 |
+
+Nothing here changes what the bot buys or sells, or the paper numbers. The certification test hadn't started yet (it
+begins at the first midnight after the home PC pulls), so the broader fingerprint costs no alpha.

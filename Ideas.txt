@@ -3401,6 +3401,17 @@ and graduation price curves (`memebot migration-curve`).
     real money.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: REHEARSE ON THE FORK, THEN THE GATE DECIDES
 
+318. The pre-registered tests, read by an outsider for loopholes   [OCT 16: 10 FINDINGS, ALL HOLD, ALL FIXED]
+    ChatGPT read the certification score and the tests waiting on the home PC (F, V90, night, P, W) for choices that
+    could be made after seeing the data. The two that mattered most: the certification score only saw the 30 days in
+    memory (a 90-day test quietly became a rolling one), and the night rule never said mean or median. Now the bot
+    writes each settled day into a ledger once and scores the whole test, and `research/night_test.py` is the one
+    night test with every choice fixed (it decides whether the night skip stays; the report's line is a diagnostic).
+    F reads the buy's hour, has an end and counts the skip value over all buys; V90 compares only triggers settled on
+    both sides; P/W end where written and have numbered forward checks; every test keeps its first verdict.
+    research/REVIEW_OCT15.md has the table. No trading change.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: RUN THE TESTS AT HOME AS WRITTEN
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

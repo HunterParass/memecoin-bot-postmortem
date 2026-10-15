@@ -2,13 +2,32 @@
 
 The real-money gate asks "is the average above zero by one standard error?" and asks it on every scan, so luck gets
 many tries. This scores the shadow book day by day instead (each UTC entry day's buys are one cohort; S_d is the day's
-net result in stakes), as a mixture of bets M = mean over k of prod(1 + 2^-k S_d). If the true day result is at or
-below 0, M stays under 1/alpha with probability at least 1 - alpha however often it's read (Ville's inequality), so a
-GO is never a lucky look. alpha_j = 0.05 / (j (j + 1)) spends the 5% across every test this bot ever runs.
+net result in stakes), as a mixture of bets M = mean over k of prod(1 + 2^-k S_d) over EVERY settled day since the
+test began (not a rolling window: dropping old days could raise the score without new evidence; outside review of the
+pre-registrations, Oct 16, finding 1).
 
-To keep every bet's factor above 1/2, a day may lose at most STAKE_CAP stakes, counting each open trade as a total
-loss: the day stops admitting buys before that (the bot's daily loss limit, 8% at 1% sizing, already does this for
-real money; here it is applied to the shadow book's buys in time order).
+THE NULL, precisely (the same review, finding 10): for every day d, E[S_d | S_1, ..., S_{d-1}] <= 0, i.e. given all
+the earlier days, the day's capped net result has a mean at or below zero. Under it each factor's mean is at most 1, so
+M is a nonnegative supermartingale and P(M ever reaches 1/alpha) <= alpha however often it's read (Ville's inequality):
+a GO is never a lucky look. It is a test against "no edge on any stretch"; an edge that came and went can pass it,
+which is why GO also needs the last 14 days positive. alpha_j = 0.05 / (j (j + 1)) spends the 5% across every test the
+bot ever runs, counted in a file next to the journal that a fresh journal doesn't reset (finding 6).
+
+THE BOUND it needs: every factor must stay above 0, so a day may lose at most STAKE_CAP stakes. Each buy is admitted
+only while the day's settled result, less the worst case of every open buy and the new one, stays above -STAKE_CAP.
+The worst case of one buy (`reserve`) comes from the book's own costs: all of the stake plus the fixed fees of a buy
+and two sales (the result formula can't go below that). A settled result below it would break the bound: it's counted
+and blocks a GO. With the largest bet 2^-4 a day's factor stays at or above 1 - 8/16 = 1/2.
+
+WHICH BUYS (finding 3): every trigger today's rule buys (not a small-buy climb or skipped hour, not one the entry
+replay found it never bought), whatever the paper bot decided. A buy whose result isn't known SETTLE_S after its day
+ends, or that closed later than that, counts as a total loss (-reserve). Unknown outcomes can't make the edge.
+
+THE LEDGER: the bot writes each day into the journal LEDGER_AT_S after it ends (the 6 h settle plus an hour for the
+replays), once; a written day never changes, even if a replay later rescores its trades. The report reads the ledger
+and computes the days the bot hasn't written yet the same way (marked so). A test is tied to the settings that change
+what a trade makes (policy_fingerprint): a change, or TEST_DAYS, starts the next test at the next UTC midnight; the
+report checks today's settings against the test's and stops scoring a test whose settings changed.
 
 Shown in `memebot report` next to the current gate, which still decides; the day-resampled lines are diagnostics, and
 so is the review's concentration check (operator_lines: the result without each of the five biggest launch operators).
@@ -20,18 +39,23 @@ import hashlib
 import json
 import random
 import statistics
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 
-STAKE_CAP = 8.0             # the most a day's buys may lose, in stakes (each open trade counted as a total loss)
-OPEN_RESERVE = 1.01         # an open trade's worst case: the stake and its fees
+STAKE_CAP = 8.0             # the most a day's buys may lose, in stakes (each open trade counted at its worst case)
+DEFAULT_RESERVE = 1.05      # one buy's worst case when the book has no cost model (a reader without one)
 BET_KS = tuple(range(4, 11))   # bets 1/16 .. 1/1024 of the score per stake of a day's result
 ALPHA = 0.05
 MIN_DAYS, MIN_FILLS = 14, 1000
 SETTLE_S = 6 * 3600.0       # a day's buys are all settled 6 h after it ends (the longest hold)
+LEDGER_AT_S = SETTLE_S + 3600.0   # ...and written into the ledger an hour after that (the replays catch up)
+START_GRACE_S = 3600.0      # after a start the bot waits this long before writing (the replays of the gap catch up)
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
+LEDGER_KEY = "certify_ledger"
+LIFETIME_FILE = "certify_tests.json"   # every test ever started, next to the journal: a fresh journal keeps counting
 
 
 @dataclass
@@ -41,6 +65,7 @@ class Cohort:
     s: float        # their net result, in stakes
     capped: int     # buys the day's loss budget turned away
     unresolved: int
+    violations: int = 0   # settled results below the reserve: the bound broke (blocks a GO)
 
 
 def alpha(j: int) -> float:
@@ -48,17 +73,22 @@ def alpha(j: int) -> float:
 
 
 def policy_fingerprint(cfg, fill_model: int) -> str:
-    """The settings that change what a trade makes (entries, exits, sizes, costs). A change starts a new test."""
-    b, ex, r = cfg.strategies.boost, cfg.exits_for("boost"), cfg.risk
+    """The settings that change what a trade makes (which triggers, entries, exits, sizes, costs). A change starts a
+    new test. Oct 16 (finding 6): the execution settings the cost model reads, and the trigger and wait settings."""
+    b, ex, r, e = cfg.strategies.boost, cfg.exits_for("boost"), cfg.risk, cfg.execution
     keys = {
-        "boost": {k: getattr(b, k) for k in ("buy_frac", "max_buy_frac", "buy_check_s", "min_climb_avg_buy_sol",
-                                             "skip_mayhem", "skip_hours_utc", "max_creator_fee_bps",
-                                             "buy_slippage_bps", "sell_slippage_bps", "priority_fee_sol",
-                                             "shadow_size_sol")},
+        "boost": {k: getattr(b, k) for k in ("entry_frac", "max_frac", "buy_frac", "max_buy_frac", "buy_wait_minutes",
+                                             "buy_confirm_s", "buy_check_s", "max_below_peak_pct", "max_age_hours",
+                                             "min_climb_avg_buy_sol", "skip_mayhem", "skip_hours_utc",
+                                             "max_creator_fee_bps", "buy_slippage_bps", "sell_slippage_bps",
+                                             "priority_fee_sol", "shadow_size_sol")},
         "exits": {k: getattr(ex, k) for k in ("boost_hybrid_at_s", "boost_hybrid_hold_x", "boost_sell_after_s",
-                                              "boost_sell_on_agent_buy", "time_stop_minutes", "stop_loss_pct")},
+                                              "boost_sell_on_agent_buy", "boost_agent_from_s",
+                                              "boost_agent_deadline_s", "time_stop_minutes", "stop_loss_pct")},
         "risk": {k: getattr(r, k) for k in ("risk_per_trade_pct", "min_position_sol", "max_position_sol")},
-        "router": cfg.execution.router, "fill_model": fill_model,
+        "costs": {k: getattr(e, k) for k in ("priority_fee_sol", "jito_tip_sol", "jupiter_tx_cost_sol",
+                                             "close_empty_accounts", "aggregator_fee_bps")},
+        "router": e.router, "fill_model": fill_model,
     }
     return hashlib.sha256(json.dumps(keys, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
@@ -67,46 +97,145 @@ def next_midnight(ts: float) -> float:
     return ts - ts % 86400 + 86400
 
 
+def day_name(ts: float) -> str:
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+
+
+def day_start(name: str) -> float:
+    return datetime.strptime(name, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+
+
+def end_of(test: dict) -> float:
+    return test["start"] + TEST_DAYS * 86400
+
+
+def _lifetime_path(store) -> Path | None:
+    p = getattr(store, "path", None)
+    if not p or p == ":memory:":
+        return None
+    return Path(p).resolve().parent / LIFETIME_FILE
+
+
+def lifetime(store) -> list[dict]:
+    """Every test this bot started, from the file next to the journal ([] without one)."""
+    p = _lifetime_path(store)
+    if p is None or not p.exists():
+        return []
+    try:
+        return [x for x in json.loads(p.read_text()).get("tests", []) if isinstance(x, dict)]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def _record(store, past: list[dict], t: dict) -> None:
+    p = _lifetime_path(store)
+    if p is None or any(x.get("j") == t["j"] and x.get("start") == t["start"] for x in past):
+        return
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"tests": past + [dict(t, journal=Path(store.path).name)]}, indent=1))
+    tmp.replace(p)
+
+
 def ensure_test(store, fingerprint: str, now: float) -> dict:
     """The running test, started or renewed by the bot: a new one (the next share of alpha) when the settings change
-    or the old one is TEST_DAYS old. It starts at the next UTC midnight, so its first day is whole."""
+    or the old one has run TEST_DAYS. It starts at the next UTC midnight, so its first day is whole. The test number
+    counts on from the highest in the journal or in the lifetime file, whichever is higher."""
     t = store.kv_get(KV_KEY) or {}
-    if not t or t.get("policy") != fingerprint or now - t.get("start", now) > TEST_DAYS * 86400:
-        t = {"j": int(t.get("j", 0)) + 1, "start": next_midnight(now), "policy": fingerprint}
+    past = lifetime(store)
+    if not t or t.get("policy") != fingerprint or now >= end_of(t):
+        j = max([int(t.get("j", 0))] + [int(x.get("j", 0)) for x in past]) + 1
+        t = {"j": j, "start": next_midnight(now), "policy": fingerprint}
         store.kv_set(KV_KEY, t)
+    _record(store, past, t)
     return t
 
 
-def cohorts(trades, result, now: float, since: float, cap: float = STAKE_CAP) -> list[Cohort]:
-    """Each settled UTC day from `since`: its buys in entry order, each admitted only while the day's settled result
-    so far, less every open trade and the new one as total losses, stays above -cap. An unsettled trade counts as a
-    total loss (the review: a missing outcome can't make the edge)."""
+def reserve(book) -> float:
+    """One buy's worst case in stakes: the whole stake plus the book's fixed fees (a buy, a sale, the account's close)
+    and one more sale's (split exits). From the book's own cost model, so a costlier setting reserves more."""
+    c = getattr(book, "costs", None)
+    if c is None:
+        return DEFAULT_RESERVE
+    return 1 + (c.fixed_pct + c.extra_sell_pct) / 100
+
+
+def eligible(book, trades) -> list:
+    """The rule's buys, whatever the paper bot decided and whether or not the outcome is known (finding 3)."""
+    return [t for t in trades if not book.rule_skips(t) and not t.no_entry]
+
+
+def cohorts(trades, result, now: float, since: float, until: float | None = None, cap: float = STAKE_CAP,
+            res: float = DEFAULT_RESERVE, due_s: float = SETTLE_S) -> list[Cohort]:
+    """Each UTC day from `since` to `until` (exclusive) that ended at least `due_s` ago, days without buys included:
+    its buys in entry order, each admitted only while the day's settled result so far, less every open buy and the
+    new one at `res` each, stays above -cap. A buy without a result SETTLE_S after its day ends counts as -res."""
     by_day: dict[str, list] = {}
     for t in trades:
         start = t.entry_ts or t.ts
-        if start >= since:
-            by_day.setdefault(datetime.fromtimestamp(start, tz=timezone.utc).strftime("%Y-%m-%d"), []).append(t)
+        if start >= since and (until is None or start < until):
+            by_day.setdefault(day_name(start), []).append(t)
     out = []
-    for day in sorted(by_day):
-        end = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() + 86400
-        if now < end + SETTLE_S:
-            continue
+    d0 = since - since % 86400
+    while (until is None or d0 < until) and now >= d0 + 86400 + due_s:
+        day, end = day_name(d0), d0 + 86400
+        d0 += 86400
         admitted: list[tuple[float, float]] = []   # (exit time, result in stakes)
-        capped = unresolved = 0
-        for t in sorted(by_day[day], key=lambda t: t.entry_ts or t.ts):
+        capped = unresolved = bad = 0
+        for t in sorted(by_day.get(day, []), key=lambda t: t.entry_ts or t.ts):
             at = t.entry_ts or t.ts
             settled = sum(r for x, r in admitted if x <= at)
             still_open = sum(1 for x, _ in admitted if x > at)
-            if settled - (still_open + 1) * OPEN_RESERVE < -cap:
+            if settled - (still_open + 1) * res < -cap:
                 capped += 1
                 continue
-            if t.closed and t.exit_ts is not None:
-                admitted.append((t.exit_ts, result(t) / 100))
+            if t.closed and t.exit_ts is not None and t.exit_ts <= end + SETTLE_S:
+                r = result(t) / 100
+                bad += r < -res - 1e-9
+                admitted.append((t.exit_ts, r))
             else:
                 unresolved += 1
-                admitted.append((end + SETTLE_S, -OPEN_RESERVE))
-        out.append(Cohort(day, len(admitted), sum(r for _, r in admitted), capped, unresolved))
+                admitted.append((end + SETTLE_S, -res))
+        out.append(Cohort(day, len(admitted), sum(r for _, r in admitted), capped, unresolved, bad))
     return out
+
+
+def ledger(store, test: dict) -> list[Cohort]:
+    """The days the bot has written for this test (never rewritten)."""
+    led = store.kv_get(LEDGER_KEY) or {}
+    if led.get("j") != test["j"] or led.get("start") != test["start"]:
+        return []
+    return [Cohort(**d) for d in led.get("days", [])]
+
+
+def _next_day(test: dict, days: list[Cohort]) -> float:
+    return day_start(days[-1].day) + 86400 if days else test["start"]
+
+
+def settle(store, book, now: float, test: dict) -> int:
+    """Write every day of the running test that ended LEDGER_AT_S ago and isn't in the ledger yet. Returns how many.
+    Cheap when nothing is due (one journal read); reads the whole shadow book only when a day is."""
+    days = ledger(store, test)
+    nxt = _next_day(test, days)
+    if nxt >= end_of(test) or now < nxt + 86400 + LEDGER_AT_S:
+        return 0
+    new = cohorts(eligible(book, book.all_trades()), book.result, now, nxt, until=end_of(test),
+                  res=reserve(book), due_s=LEDGER_AT_S)
+    if new:
+        store.kv_set(LEDGER_KEY, {"j": test["j"], "start": test["start"], "policy": test["policy"],
+                                  "days": [asdict(c) for c in days + new]})
+    return len(new)
+
+
+def scored_days(book, store, test: dict, now: float, current: bool = True) -> tuple[list[Cohort], int]:
+    """(every settled day of the test, how many of them came from the ledger). The days the bot hasn't written yet are
+    computed here the same way, only while today's settings are still the test's (`current`)."""
+    days = ledger(store, test)
+    written = len(days)
+    nxt = _next_day(test, days)
+    if current and nxt < end_of(test):
+        days = days + cohorts(eligible(book, book.all_trades()), book.result, now, nxt, until=end_of(test),
+                              res=reserve(book))
+    return days, written
 
 
 def score(days: list[Cohort]) -> float:
@@ -152,37 +281,52 @@ def day_bootstrap(groups: list[list[tuple[bool, float]]], n: int = RESAMPLES, se
     return out
 
 
-def lines(book, store, now: float) -> list[str]:
-    """The report's lines: the running test's score and its conditions, then the day-resampled diagnostics."""
+def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
+    """The report's lines: the running test's score and its conditions, then the day-resampled diagnostics.
+    `fingerprint`: today's settings; a test registered under others is shown from its ledger only, never as a GO."""
     test = store.kv_get(KV_KEY) if store is not None else None
-    # the rule's buys: the settled ones, and the ones the paper bot bought that never settled (counted as losses)
-    kept = [t for t in book.trades if not book.rule_skips(t) and not t.no_entry
-            and (t.closed or (t.decision or "").startswith("bought"))]
     out = []
     if not test:
         out.append("  real-money certification (outside review, Oct 15): starts at the bot's next restart with this "
                    "version, from the next UTC midnight")
     else:
-        days = cohorts(kept, book.result, now, test["start"])
+        changed = fingerprint is not None and fingerprint != test["policy"]
+        days, written = scored_days(book, store, test, now, current=not changed)
         m, need = score(days), 1 / alpha(test["j"])
+        active = [c for c in days if c.n]
         fills = sum(c.n for c in days)
-        last = days[-MIN_DAYS:]
+        last = active[-MIN_DAYS:]
         recent = sum(c.s for c in last)
+        bad = sum(c.violations for c in days)
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
-        go = m >= need and len(days) >= MIN_DAYS and fills >= MIN_FILLS and recent > 0
+        ended = now >= end_of(test)
+        go = (m >= need and len(active) >= MIN_DAYS and fills >= MIN_FILLS and recent > 0 and not bad
+              and not changed)
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
-                   f"{len(days)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys; last {len(last)} days "
-                   f"{recent:+.1f} stakes [test {test['j']} since {since}, settings {test['policy']}] -> "
+                   f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys; last {len(last)} days "
+                   f"{recent:+.1f} stakes [test {test['j']} since {since}, settings {test['policy']}; {written} of "
+                   f"{len(days)} days written by the bot] -> "
                    + ("GO by this test (the current gate still decides)" if go else "not yet"))
+        if changed:
+            out.append(f"    today's settings ({fingerprint}) aren't the test's: it stops at its written days, and "
+                       f"the bot starts test {test['j'] + 1} at its next start")
+        elif ended:
+            out.append(f"    test {test['j']} ran its {TEST_DAYS} days (to "
+                       f"{datetime.fromtimestamp(end_of(test), tz=timezone.utc):%b %d}); the bot starts the next "
+                       f"one at its next start")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "
                        f"{sum(c.unresolved for c in days)} unresolved counted as total losses")
+        if bad:
+            out.append(f"    {bad} results below one buy's worst case ({reserve(book):.3f} stakes): the loss bound "
+                       f"broke, no GO from this test")
+    kept = [t for t in eligible(book, book.trades) if t.closed]
     groups: dict[str, list[tuple[bool, float]]] = {}
     for t in kept:
-        if t.closed and now - (t.exit_ts or now) <= 14 * 86400:
-            day = datetime.fromtimestamp(t.entry_ts or t.ts, tz=timezone.utc).strftime("%Y-%m-%d")
-            groups.setdefault(day, []).append((t.graduated_at is not None, book.result(t) / 100))
+        if now - (t.exit_ts or now) <= 14 * 86400:
+            groups.setdefault(day_name(t.entry_ts or t.ts), []).append((t.graduated_at is not None,
+                                                                       book.result(t) / 100))
     bs = day_bootstrap(list(groups.values()))
     if bs and "mu" in bs:
         pct = lambda k, f=100: f"[{bs[k][0] * f:+.1f}, {bs[k][1] * f:+.1f}]" if k in bs else "[n/a]"  # noqa: E731

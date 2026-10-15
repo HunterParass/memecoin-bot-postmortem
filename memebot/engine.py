@@ -309,13 +309,10 @@ class Engine:
     def restore_state(self) -> None:
         """Reload cash, risk state and open positions after a restart."""
         if self.shadow is not None:   # the outside review's certification test (#315): started or renewed here
-            from .strategy.boost import FILL_MODEL
-            from .strategy.certify import ensure_test, policy_fingerprint
+            from .strategy.certify import START_GRACE_S
 
-            try:
-                ensure_test(self.store, policy_fingerprint(self.cfg, FILL_MODEL), self.clock.now())
-            except Exception as exc:
-                log.debug("certification test not started: %s", exc)
+            self._certify_after = self.clock.now() + START_GRACE_S   # the replays of the gap catch up first
+            self._certify_once(self.clock.now(), write=False)
         cash = self.store.kv_get("cash_sol")
         if cash is not None and self.executor.simulated:  # live mode reads cash from the wallet
             self.portfolio.cash_sol = float(cash)
@@ -1791,7 +1788,23 @@ class Engine:
         n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
         n += await self.shadow.late_exits_once(now)   # the 2 h curve sales on the curve's own trades (finding 5)
         self.shadow.policy_once(now)   # the same trades under the bot's exits, from the journal (finding 1, Oct 15)
+        self._certify_once(now)
         return n
+
+    def _certify_once(self, now: float, write: bool = True) -> None:
+        """The certification test (#315): started, or renewed when the settings changed or it ran its 90 days, and
+        each settled day written into its ledger once (outside review of the pre-registrations, Oct 16)."""
+        from .strategy.boost import FILL_MODEL
+        from .strategy.certify import ensure_test, policy_fingerprint, settle
+
+        try:
+            test = ensure_test(self.store, policy_fingerprint(self.cfg, FILL_MODEL), now)
+            if write and now >= getattr(self, "_certify_after", 0.0):
+                n = settle(self.store, self.shadow, now, test)
+                if n:
+                    log.info("certification: %d settled day(s) written to test %d's ledger", n, test["j"])
+        except Exception as exc:
+            log.debug("certification: %s", exc)
 
     async def _grad_watch(self, now: float) -> None:
         """Ideas #232: one email when the last 50 shadow trades graduate under the ~80% the rule needs to break even

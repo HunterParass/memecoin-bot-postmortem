@@ -665,7 +665,9 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
     if len({leg[0] for leg in legs}) > 1:
         ret -= costs.extra_sell_pct  # the two halves were sold separately
     reasons = list(dict.fromkeys(leg[2] for leg in legs))
-    out = {"ret": round(ret, 3), "reason": " / ".join(reasons)}
+    # graduated while this variant held it (the rule's own flag is for the rule's hold; outside review, Oct 16)
+    out = {"ret": round(ret, 3), "reason": " / ".join(reasons),
+           "grad": graduated_at is not None and graduated_at <= max(leg[0] for leg in legs)}
     if with_exit:
         out.update(exit_ts=max(leg[0] for leg in legs), entry_ts=entry_ts, entry_px=entry_px)
     return out
@@ -1628,7 +1630,9 @@ class ShadowBook:
         return kept, skipped
 
     def _night_lines(self, now: float, days: float, kept: list[ShadowTrade]) -> list[str]:
-        """#285: the coins the night skip didn't buy, as the shadow book followed them, against the coins bought."""
+        """#285: the coins the night skip didn't buy, as the shadow book followed them, against the coins bought. A
+        diagnostic only (outside review of the pre-registrations, Oct 16, finding 2): it pools means and graduation
+        shares over the last `days`; whether the skip stays is research/night_test.py's one pre-registered test."""
         hours = self.cfg.skip_hours_utc
         night = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
                  and hour_skipped(t, hours)]
@@ -1642,15 +1646,15 @@ class ShadowBook:
             return [line]
         kg, ka = sum(t.graduated_at is not None for t in kept) / len(kept), statistics.mean(self.result(t) for t in kept)
         out = [line + f"; the coins bought {kg:.0%} and {ka:+.0f}%"]
+        decides = "a diagnostic: research/night_test.py decides the skip, once it has 10 nights"
         if len(night) < SKIP_VERDICT_N:
-            out.append(f"  -> {len(night)} so far; the line judges the skip from {SKIP_VERDICT_N} on")
+            out.append(f"  -> {len(night)} so far; the line reads them from {SKIP_VERDICT_N} on ({decides})")
         elif ng >= kg and xs >= ka:
-            out.append("  -> they did at least as well as the coins bought: the night skip is costing money (to turn it "
-                       "off: memebot set strategies.boost.skip_hours_utc=[])")
+            out.append(f"  -> they did at least as well as the coins bought ({decides})")
         elif ng < kg and xs < ka:
-            out.append("  -> they did worse than the coins bought: the night skip is doing its job")
+            out.append(f"  -> they did worse than the coins bought ({decides})")
         else:
-            out.append("  -> mixed: better on one count and worse on the other; keep watching")
+            out.append(f"  -> mixed: better on one count and worse on the other ({decides})")
         return out
 
     def scorecard(self, now: float, days: float = 7.0) -> list[str]:
@@ -2344,26 +2348,36 @@ class ShadowBook:
         trades = self.all_trades()
         feats = sorted({k for t in trades for k in t.features})
         names = list(dict.fromkeys(n for t in trades for n in t.variants))
+        # time_utc is the TRIGGER; buy_time_utc the rule's buy (outside review of the pre-registrations, Oct 16:
+        # an hour or day of the buy must come from it). `graduated` means graduated while the rule held the coin;
+        # `variant graduated: x` the same for variant x (recorded from Oct 16; empty before)
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
                 "minutes_to_graduation", "tick_ret_pct", "tick_reason", "bought_by_rule", "minutes_to_buy", "decision",
-                "policy_ret_pct", "policy_key"]
+                "policy_ret_pct", "policy_key", "buy_time_utc"]
+        stamp = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")  # noqa: E731
 
         def var(t: ShadowTrade, n: str):
             r = t.variants.get(n)
             return None if r is None else ("no trade" if r["ret"] is None else round(r["ret"], 2))
 
+        def var_grad(t: ShadowTrade, n: str):
+            r = t.variants.get(n)
+            return None if r is None or r.get("ret") is None else r.get("grad")
+
         with open(path, "w", newline="", encoding="utf-8") as f:   # coin names hold emoji
             w = csv.writer(f)
-            w.writerow(base + feats + [f"variant: {n}" for n in names])
+            w.writerow(base + feats + [f"variant: {n}" for n in names] + [f"variant graduated: {n}" for n in names])
             for t in sorted(trades, key=lambda t: t.ts):
-                w.writerow([t.mint, t.symbol, datetime.fromtimestamp(t.ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                w.writerow([t.mint, t.symbol, stamp(t.ts),
                             round(t.frac, 3), t.traded, t.closed, None if t.ret_pct is None else round(t.ret_pct, 2),
                             t.reason, t.graduated_at is not None,
                             None if t.graduated_at is None else round((t.graduated_at - t.ts) / 60, 2),
                             t.tick_ret_pct, t.tick_reason, not t.no_entry if t.done else None,
                             None if t.entry_ts is None else round((t.entry_ts - t.ts) / 60, 2), t.decision,
-                            t.policy_ret_pct, t.policy_key or None]
-                           + [t.features.get(k) for k in feats] + [var(t, n) for n in names])
+                            t.policy_ret_pct, t.policy_key or None,
+                            stamp(t.entry_ts or t.ts) if t.done and not t.no_entry else None]
+                           + [t.features.get(k) for k in feats] + [var(t, n) for n in names]
+                           + [var_grad(t, n) for n in names])
         return len(trades)
 
     def breakdown(self, now: float, hours: float = 168.0) -> list[str]:
