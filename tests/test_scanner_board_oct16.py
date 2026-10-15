@@ -52,6 +52,9 @@ async def test_board_rows_become_triggers_once_the_chain_confirms_the_curve():
     assert eng.pool_prices.asked[0] == ["A", "B", "C"]               # one request, only coins at the trigger level
     assert got["A"].features["scan_source"] == "board" and not got["A"].features["mayhem"]
     assert got["C"].features["mayhem"]                                  # the flag the board doesn't carry
+    # fields the board leaves out read as unknown, not as "no"
+    f = got["A"].features
+    assert f["twitter"] is None and f["creator_named"] is None and f["replies"] is None
     # B is read again only after a minute (the buys' own price reads aside), then triggers once the chain confirms it
     n = len(eng.pool_prices.asked)
     eng.clock.advance(5)

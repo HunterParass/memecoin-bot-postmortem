@@ -219,15 +219,20 @@ def trigger_features(c: dict, now: float) -> dict:
     weeks of the bot's own unbiased triggers can show which of these predict a BOOST sale."""
     created = (c.get("created_timestamp") or 0) / 1000.0
     last_reply = (c.get("last_reply") or 0) / 1000.0
+
+    def flag(key: str) -> bool | None:
+        # None when pump.fun's record doesn't carry the field (Oct 16: the boards leave out the links, the replies and
+        # the profile name), so a study never reads "unknown" as "no"
+        return bool(c.get(key)) if key in c else None
     return {
         "age_min": round((now - created) / 60, 2) if created else None,
         "replies": c.get("reply_count"),
         "min_since_reply": round((now - last_reply) / 60, 2) if last_reply else None,
-        "live": bool(c.get("is_currently_live")),
-        "twitter": bool(c.get("twitter")), "telegram": bool(c.get("telegram")), "website": bool(c.get("website")),
-        "nsfw": bool(c.get("nsfw")),
-        "holder_reward": bool(c.get("is_holder_reward")),   # creator fees shared with holders
-        "creator_named": bool(c.get("username")),             # the creator set a pump.fun profile name
+        "live": flag("is_currently_live"),
+        "twitter": flag("twitter"), "telegram": flag("telegram"), "website": flag("website"),
+        "nsfw": flag("nsfw"),
+        "holder_reward": flag("is_holder_reward"),   # creator fees shared with holders
+        "creator_named": flag("username"),            # the creator set a pump.fun profile name
         "creator": c.get("creator"),
         "mayhem": bool(c.get("mayhem_state") or c.get("is_mayhem_mode") or c.get("mayhem")),  # pump.fun's AI-agent coins
         "ath_usd": c.get("ath_market_cap"),
