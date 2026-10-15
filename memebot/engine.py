@@ -7,7 +7,7 @@ Only the injected MarketData, Executor and Clock differ.
 from __future__ import annotations
 
 import asyncio
-import dataclasses
+import copy
 import json
 import logging
 import time
@@ -259,6 +259,9 @@ class Engine:
         self._adopt_lock = asyncio.Lock()                  # one adopter of in-flight buys at a time
         self._adopt_zero_seen: dict[str, float] = {}       # an in-flight buy's wallet first read empty at
         self._cash_dirty = False   # a wallet sync was skipped: risk equity waits for the next clean read
+        # settlement writes the journal refused (a locked database): retried every minute until they hold, each one
+        # rebuilding its journal records then (round 4: a position saved by a later write without its settlement)
+        self._unsaved: list[Callable[[], None]] = []
         # live-path audit Oct 15, finding 7: every order out bumps the epoch as it starts and ends, so a wallet read
         # that spanned one isn't taken for the cash (a buy landing during the read was deducted twice)
         self._trade_epoch = 0
@@ -357,7 +360,8 @@ class Engine:
                     code_version=d.get("code_version", ""), hybrid_held=d.get("hybrid_held", False),
                     first_failed_sell_at=d.get("first_failed_sell_at"),
                     hybrid_sell=d.get("hybrid_sell", False), pool_open_x=d.get("pool_open_x"),
-                    pool_open_s=d.get("pool_open_s"),
+                    pool_open_s=d.get("pool_open_s"), booked_sigs=list(d.get("booked_sigs") or []),
+                    entry_sig=d.get("entry_sig"), entry_estimated=d.get("entry_estimated", False),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 # the on-chain curve read decides first whether a curve coin graduated while the bot was off: the
@@ -1031,9 +1035,10 @@ class Engine:
         pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
         # the buy's recovery record goes in the same commit as its position (until then a restart adopts it), and an
         # estimated cost (no record in time) registers its correction there too (fix review, round 3)
-        kv = None if self.executor.simulated else self._settle_buy_kv(fill, pos, now)
-        self._journal(lambda: self.store.trade(now, pos.id, sig.symbol, sig.strategy, fill, sig.reason,
-                                               latency_ms=latency_ms, sol_usd=self.sol_price, position=pos, kv=kv))
+        live = not self.executor.simulated
+        self._settle_write(lambda: self.store.trade(now, pos.id, sig.symbol, sig.strategy, fill, sig.reason,
+                                                    latency_ms=latency_ms, sol_usd=self.sol_price, position=pos,
+                                                    kv=self._settle_buy_kv(fill, pos, now) if live else None))
         self.stats.entries += 1
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
@@ -1056,6 +1061,22 @@ class Engine:
             log.error("journal write failed: %s", exc)
             return False
         return True
+
+    def _settle_write(self, write: Callable[[], None]) -> bool:
+        """A settlement write (a trade with its position and journal records): if the journal refuses it, it is kept
+        and tried again every minute until it holds."""
+        if self._journal(write):
+            return True
+        self._unsaved.append(write)
+        return False
+
+    def _retry_unsaved(self) -> None:
+        pending, self._unsaved = self._unsaved, []
+        for write in pending:
+            if not self._journal(write):
+                self._unsaved.append(write)
+        if pending and not self._unsaved:
+            log.warning("%d settlement write(s) the journal refused earlier are saved now", len(pending))
 
     def _order_out(self):
         """Around every order the executor sends: counts it out and bumps the trade epoch at both ends (finding 7)."""
@@ -2144,9 +2165,9 @@ class Engine:
                 self._slip_fails[pos.mint] = self._slip_fails.get(pos.mint, 0) + 1
             if pos.first_failed_sell_at is None:
                 pos.first_failed_sell_at = now
-            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
-                                                   latency_ms=latency_ms, sol_usd=req.sol_price_usd or self.sol_price,
-                                                   position=pos))
+            self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
+                                                        latency_ms=latency_ms,
+                                                        sol_usd=req.sol_price_usd or self.sol_price, position=pos))
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
             if (fill.error or "").startswith(UNSAFE_ROUTE):
                 await self._unsafe_route(pos.symbol, fill, now)
@@ -2172,9 +2193,9 @@ class Engine:
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
         # the sale and the position it closed are one write, before anything else is awaited (finding 2: a stop
         # between two writes restored an open position whose tokens were sold, and wrote it off as a total loss)
-        self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
-                                               latency_ms=latency_ms, sol_usd=req.sol_price_usd or self.sol_price,
-                                               position=pos))
+        self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
+                                                    latency_ms=latency_ms,
+                                                    sol_usd=req.sol_price_usd or self.sol_price, position=pos))
         await self._cash_from_wallet()
         if pos.strategy == "boost" and self.shadow is not None:
             # the feed the sale was priced on: a degraded RPC shows up in the data as indexer or stale prices
@@ -2374,8 +2395,16 @@ class Engine:
                 done.add(signature)
                 continue
             if mint in self.portfolio.positions:
-                if self._saved(self.portfolio.positions[mint]):
-                    done.add(signature)   # it settled and its position is on disk
+                held = self.portfolio.positions[mint]
+                if self._buy_settled(signature):
+                    done.add(signature)        # its settlement (trade, position, records) is on disk
+                elif held.entry_sig == signature and not self._unsaved:
+                    # its position was saved some other way but its settlement never was (round 4): write it now
+                    fill = Fill(True, Side.BUY, mint, sol_amount=held.entry_sol, token_amount=held.tokens,
+                                fees_sol=held.fees_sol, signature=signature, estimated=held.entry_estimated)
+                    self._settle_write(lambda held=held, fill=fill, now=now: self.store.trade(   # bound now: a
+                        held.opened_at, held.id, held.symbol, held.strategy, fill, "settled at reconciliation",  # retry
+                        sol_usd=self.sol_price, position=held, kv=self._settle_buy_kv(fill, held, now)))  # runs later
                 continue
             if mint in self._buying or read is None:
                 continue
@@ -2432,9 +2461,11 @@ class Engine:
             await self._cash_from_wallet()   # the wallet already paid for them: cash is what it holds
         return adopted
 
-    def _saved(self, pos: Position) -> bool:
+    def _buy_settled(self, signature: str) -> bool:
+        """A buy's settlement is on disk: its row landed (written in the same commit as its position and records)."""
         try:
-            return bool(self.store.query("SELECT 1 FROM positions WHERE id=?", (pos.id,)))
+            return bool(self.store.query("SELECT 1 FROM trades WHERE signature=? AND side='buy' AND success=1",
+                                         (signature,)))
         except Exception:
             return False
 
@@ -2482,39 +2513,51 @@ class Engine:
         return pending
 
     def _correct_position(self, pos_id: str, key: str, e: dict, fill: Fill) -> bool | None:
-        """Apply one correction from its record (store.apply_correction): True if it applied, False if it had already,
-        None if it couldn't be written (the in-memory position is changed only once the write holds)."""
+        """Apply one correction from its record (store.apply_correction): True if it applied, False if there was
+        nothing to do (it had already, or the sale's proceeds are already booked; the pending entry goes), None if it
+        stays pending (not written, or no position to correct yet). The in-memory position changes only once the
+        write holds, and its copy keeps every field as it is (round 4: dataclasses.replace re-ran __post_init__,
+        which set a closed position's zero remaining tokens back to its full size)."""
         sale = key == LATE_SALES_KEY
         note = (f"a sale written off as unknown landed for {fill.sol_amount:.4f} SOL" if sale
                 else f"entry corrected from its record ({fill.sol_amount - float(e.get('recorded') or 0.0):+.5f} SOL)")
         pos = next((p for p in [*self.portfolio.positions.values(), *self.portfolio.closed] if p.id == pos_id), None)
+        if sale and pos is not None and fill.signature in pos.booked_sigs:
+            # its proceeds are in the position already (another write saved them): only the pending entry goes
+            ok = self._journal(lambda: self.store.save(kv={key: self._pending_without(key, pos_id, fill.signature)}))
+            return False if ok else None
         new = None
         if pos is not None:
-            new = dataclasses.replace(pos)
+            new = copy.copy(pos)
             if sale:
                 new.realized_sol += fill.sol_amount
                 new.fees_sol += fill.fees_sol
+                new.booked_sigs = [*pos.booked_sigs, fill.signature]
             else:
                 new.entry_sol += fill.sol_amount - float(e.get("recorded") or 0.0)
                 new.fees_sol += fill.fees_sol - float(e.get("recorded_fees") or 0.0)
+                new.entry_estimated = False
             if not new.is_open and new.exit_reason:
                 new.exit_reason = f"{new.exit_reason}; {note}"
         try:
-            applied = self.store.apply_correction(pos_id, "sale" if sale else "entry", fill, note,
-                                                  sol_usd=self.sol_price, position=new,
-                                                  kv={key: self._pending_without(key, pos_id, fill.signature)})
+            status = self.store.apply_correction(pos_id, "sale" if sale else "entry", fill, note,
+                                                 sol_usd=self.sol_price, position=new,
+                                                 kv={key: self._pending_without(key, pos_id, fill.signature)},
+                                                 recorded=e.get("recorded"), recorded_fees=e.get("recorded_fees"))
         except Exception as exc:
             log.error("correction of %s not written (%s): it stays pending", pos_id, exc)
             return None
-        if applied and pos is not None:
-            for f in ("entry_sol", "realized_sol", "fees_sol", "exit_reason"):
+        if status == "unresolved":
+            return None
+        if status == "applied" and pos is not None:
+            for f in ("entry_sol", "realized_sol", "fees_sol", "exit_reason", "booked_sigs", "entry_estimated"):
                 setattr(pos, f, getattr(new, f))
-        if applied:
+        if status == "applied":
             msg = f"Position {pos.symbol if pos else pos_id}: {note}."
             log.warning(msg)
             self.store.event("reconcile", msg, fill.mint, ts=self.clock.now())
             self._spawn(self.notifier.send("error", msg))
-        return applied
+        return status == "applied"
 
     async def _sale_status(self, signature: str, mint: str) -> tuple[str, Fill | None]:
         """The executor's three-way look-up; an executor with only landed_sale answers landed or failed."""
@@ -2600,7 +2643,8 @@ class Engine:
             return False
         rows = self.store.query("SELECT DISTINCT signature FROM trades WHERE position_id=? AND side='sell' AND success=0"
                                 " AND signature IS NOT NULL AND error LIKE ?", (pos.id, UNKNOWN_OUTCOME + "%"))
-        sigs = [r["signature"] for r in rows]
+        # a sale whose proceeds are already in the position (whichever write saved them) is never booked again
+        sigs = [r["signature"] for r in rows if r["signature"] not in pos.booked_sigs]
         landed, unresolved = [], []
         for s in sigs:
             try:
@@ -2634,15 +2678,16 @@ class Engine:
                         signature=landed[-1].signature)
             note = f"{reason}: {len(landed)} sale(s) of unknown outcome landed for {fill.sol_amount:.4f} SOL"
             self.portfolio.apply_sell(pos, fill, now, note)
+            pos.booked_sigs.extend(f.signature for f in landed[:-1] if f.signature)
             # the sale and the position it closes are one write, before anything is awaited (fix review, Oct 15)
-            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
-                                                   sol_usd=self.sol_price, position=pos, kv=kv))
+            self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
+                                                        sol_usd=self.sol_price, position=pos, kv=kv))
         else:
             what = ("its sales have no record after an hour: " + ", ".join(unresolved) + " are looked up again"
                     if unresolved else "none of its sales is on-chain" if sigs else "no sale to look up")
             note = f"{reason}: realised amount unknown ({what})"
             self.portfolio.write_off(pos, now, note)
-            self._journal(lambda: self.store.save(position=pos, kv=kv))
+            self._settle_write(lambda: self.store.save(position=pos, kv=kv))
         await self._cash_from_wallet()
         self.store.event("reconcile", note, pos.mint, ts=now)
         await self._on_closed(pos, note, now, emergency=False)
@@ -2987,6 +3032,7 @@ class Engine:
 
     async def record_equity_once(self) -> float:
         now = self.clock.now()
+        self._retry_unsaved()
         self.creators.prune(now)
         self.snipers.prune(now)
         for mint in [m for m, b in self.copy_buys.items() if max(b.values(), default=0) < now - 86_400]:

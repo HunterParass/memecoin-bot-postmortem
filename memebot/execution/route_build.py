@@ -233,6 +233,15 @@ def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: st
         except ValueError:   # not an address: nothing of ours
             pass
     coins = {m for m in mints if m != SOL_MINT}
+    if swap_at is not None:
+        # the route's swap must be a swap: a Jupiter exact-in route or a pump.fun/PumpSwap trade (round 4: anything
+        # else in its place, a plain SOL transfer to one of our token accounts, passed the per-instruction checks)
+        sp, _, _, sd = ixs[swap_at] if swap_at < len(ixs) else (None, None, None, b"")
+        if not ((sp == JUPITER_V6 and sd[:8] in JUP_ACCOUNTS) or (sp in POOL_PROGRAMS and sd[:8] in POOL_TRADES)):
+            raise UnsafeRoute(f"instruction {swap_at}, the route's swap, isn't a swap ({sp})")
+    buying = len(mints) >= 2 and mints[0] == SOL_MINT
+    wsol = {_ata(owner, TOKEN_PROGRAM, SOL_MINT)} if len(mints) >= 2 else set()
+    sent = 0
 
     for n, (prog, accs, static, data) in enumerate(ixs):
         def to_us(i: int, what: str) -> None:
@@ -257,6 +266,16 @@ def check_route(msg: MessageV0, alts: list[AddressLookupTableAccount], owner: st
             op = int.from_bytes(data[:4], "little") if len(data) >= 4 else -1
             if op == SYS_TRANSFER:
                 to_us(1, "a SOL transfer")
+                if len(mints) >= 2:
+                    # SOL leaves the wallet only to wrap a buy's input: into our wrapped-SOL account, at most the
+                    # order's amount in all. A sale has nothing to wrap (round 4)
+                    if not buying or accs[1] not in wsol:
+                        raise UnsafeRoute(f"instruction {n}: a SOL transfer to {accs[1]} in a "
+                                          f"{'buy' if buying else 'sale'} order (only a buy wraps SOL, into our "
+                                          "wrapped-SOL account)")
+                    sent += int.from_bytes(data[4:12], "little") if len(data) >= 12 else 0
+                    if max_in is not None and sent > max_in:
+                        raise UnsafeRoute(f"the route moves {sent} lamports out of the wallet, the order allows {max_in}")
             elif op == SYS_CREATE_ACCOUNT:
                 to_us(1, "a new account")
             else:

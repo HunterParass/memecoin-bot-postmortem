@@ -601,8 +601,8 @@ def test_q1_a_late_sale_is_credited_once_however_often_it_is_replayed(tmp_path):
     store = Store(tmp_path / "j.db")
     _closed_with_unknown_sale(store)
     sale_fill = Fill(True, Side.SELL, "AAA", sol_amount=0.06, token_amount=5.0, fees_sol=0.0001, signature="S1")
-    assert store.apply_correction("P1", "sale", sale_fill, "late sale", kv={LATE_SALES_KEY: {}}) is True
-    assert store.apply_correction("P1", "sale", sale_fill, "late sale", kv={LATE_SALES_KEY: {}}) is False
+    assert store.apply_correction("P1", "sale", sale_fill, "late sale", kv={LATE_SALES_KEY: {}}) == "applied"
+    assert store.apply_correction("P1", "sale", sale_fill, "late sale", kv={LATE_SALES_KEY: {}}) == "already"
     row = store.query("SELECT realized_sol, fees_sol, pnl_sol FROM positions WHERE id='P1'")[0]
     assert row["realized_sol"] == pytest.approx(0.06) and row["fees_sol"] == pytest.approx(0.0001)
     assert row["pnl_sol"] == pytest.approx(0.01)
@@ -714,7 +714,142 @@ async def test_q7_an_unreadable_record_is_unresolved_and_only_a_stranger_transac
     assert (await ex.sale_status("S", COIN))[0] == "missing"
     R.record = {"transaction": {"message": {"accountKeys": [str(kp.pubkey())]}}, "meta": {"err": None}}
     assert (await ex.sale_status("S", COIN))[0] == "missing"                                  # unparseable
-    R.record = {"transaction": {"message": {"accountKeys": [str(Keypair().pubkey())]}},
-                "meta": {"err": None, "preBalances": [1], "postBalances": [1]}}
+    full = {"err": None, "preBalances": [1], "postBalances": [1], "preTokenBalances": [], "postTokenBalances": []}
+    R.record = {"transaction": {"message": {"accountKeys": [str(Keypair().pubkey())]}}, "meta": full}
     assert (await ex.sale_status("S", COIN))[0] == "failed"                                   # not ours
     assert (await ex.buy_status("S", COIN))[0] == "failed"
+    # round 4: a record without its account keys, or without its token balances, isn't proof of anything
+    R.record = {"transaction": {"message": {}}, "meta": full}
+    assert (await ex.sale_status("S", COIN))[0] == "missing" and (await ex.buy_status("S", COIN))[0] == "missing"
+    R.record = {"transaction": {"message": {"accountKeys": [str(kp.pubkey())]}},
+                "meta": {"err": None, "preBalances": [10**9], "postBalances": [2 * 10**9]}}
+    assert (await ex.sale_status("S", COIN))[0] == "missing" and (await ex.buy_status("S", COIN))[0] == "missing"
+
+
+# === Round 4 (ChatGPT, read-only, the diff 02a3334..a3f2631) ======================================================
+
+def test_w1_the_swap_slot_must_hold_a_swap_and_sol_leaves_only_to_wrap_a_buy():
+    from memebot.constants import SOL_MINT
+    from memebot.execution.route_build import SYSTEM_PROGRAM, UnsafeRoute, _ata, assemble, token_accounts
+
+    from .test_route_build import MINT, acc, build_response, jupiter_route
+
+    kp = Keypair()
+    me = str(kp.pubkey())
+
+    def transfer(dst, lamports):
+        data = (2).to_bytes(4, "little") + lamports.to_bytes(8, "little")
+        return {"programId": SYSTEM_PROGRAM, "accounts": [acc(me, signer=True, writable=True), acc(dst, writable=True)],
+                "data": base64.b64encode(data).decode()}
+    sale_mints = (MINT, SOL_MINT)
+    # a "sale" whose swap is a SOL transfer into one of our own token accounts: refused before signing
+    resp = build_response(kp.pubkey())
+    resp["swapInstruction"] = transfer(token_accounts(me, MINT)[0], 2_000_000_000)
+    with pytest.raises(UnsafeRoute, match="isn't a swap"):
+        assemble(resp, me, 300_000, 0.0003, mints=sale_mints, max_in=10**12)
+    # a genuine sale route plus a setup SOL transfer: a sale has nothing to wrap
+    resp = build_response(kp.pubkey())
+    resp["swapInstruction"] = jupiter_route(kp.pubkey(), MINT, SOL_MINT, 10**9, 1_000_000, 900_000)
+    resp["setupInstructions"].append(transfer(_ata(me, "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", SOL_MINT), 5_000))
+    with pytest.raises(UnsafeRoute, match="in a sale order"):
+        assemble(resp, me, 300_000, 0.0003, mints=sale_mints, max_in=10**12)
+    # a buy wraps its input into our wrapped-SOL account, at most the order's amount
+    wsol = _ata(me, "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", SOL_MINT)
+    resp = build_response(kp.pubkey())
+    resp["setupInstructions"].append(transfer(wsol, 50_000_000))
+    assert assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000).min_out == 900_000
+    resp["setupInstructions"].append(transfer(wsol, 1))
+    with pytest.raises(UnsafeRoute, match="lamports out of the wallet"):
+        assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
+
+
+async def test_w2_a_sale_saved_by_another_write_is_never_booked_again(tmp_path):
+    chain = SaleStatusChain(sol=1.0)
+    eng, clock = live(chain, Store(tmp_path / "j.db"))
+    a = at_g31(eng, clock)
+    chain.tokens["AAA"] = 55_555
+    eng.store.upsert_position(a)
+    half = a.remaining_tokens / 2
+
+    async def partial(req):
+        req.on_send("S")
+        chain.tokens["AAA"] = 0                       # the rest goes some other way later
+        fill = Fill(True, Side.SELL, "AAA", sol_amount=0.03, token_amount=half, signature="S")
+        chain.landed["S"], chain.status["S"] = fill, "landed"
+        return fill
+    chain.sell = partial
+    real = eng.store.trade
+
+    def locked(*a_, **kw):
+        if a_[4].signature == "S" and a_[4].success:
+            raise RuntimeError("database is locked")
+        return real(*a_, **kw)
+    eng.store.trade = locked
+    await eng._sell(a, 0.5, "take profit", False, clock.now(), a.entry_price_usd)
+    assert a.realized_sol == pytest.approx(0.03) and len(eng._unsaved) == 1
+    eng.store.upsert_position(a)                      # a later ordinary save keeps the proceeds and the signature
+    saved = eng.store.query("SELECT data FROM positions WHERE id=?", (a.id,))[0]
+    assert '"booked_sigs":["S"]' in saved["data"]
+    # the remaining tokens are gone: the recovery finds S still "unknown" in the journal, but its proceeds are booked
+    assert await eng._close_missing(a, clock.now()) is True
+    assert a.realized_sol == pytest.approx(0.03)      # not 0.06
+    eng.store.trade = real
+    eng._retry_unsaved()                              # and the refused settlement lands later, once
+    assert [r["success"] for r in eng.store.query("SELECT success FROM trades WHERE signature='S'")] == [1]
+    assert eng._unsaved == []
+
+
+async def test_w3_an_estimated_buy_whose_settlement_failed_is_settled_and_corrected_later(tmp_path):
+    chain = BuyChain(sol=1.0)
+    eng, clock = live(chain, Store(tmp_path / "j.db"))
+    from memebot.models import Position
+    p = Position(mint="NEW", symbol="new", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0, entry_sol=0.05,
+                 tokens=3.0, opened_at=clock.now() - 300, entry_sig="SIGB", entry_estimated=True)
+    eng.portfolio.positions["NEW"] = p
+    eng.store.upsert_position(p)                      # saved by an ordinary write; its settlement never was
+    eng.store.kv_set(BUYS_IN_FLIGHT_KEY, {"SIGB": {"mint": "NEW", "sol": 0.05, "ts": clock.now() - 300}})
+    chain.tokens["NEW"] = 3_000_000
+    await eng._adopt_buys()
+    assert eng.store.kv_get(BUYS_IN_FLIGHT_KEY) == {}                       # settled, from the position...
+    assert eng.store.query("SELECT success FROM trades WHERE signature='SIGB'")[0]["success"] == 1
+    assert p.id in eng.store.kv_get(ENTRY_FIXES_KEY)                        # ...with its correction registered
+    chain.bought["SIGB"] = Fill(True, Side.BUY, "NEW", sol_amount=0.0531, token_amount=3.0, signature="SIGB")
+    assert await eng.corrections_once() == 1 and p.entry_sol == pytest.approx(0.0531)
+
+
+def test_w3_a_legacy_entry_correction_without_its_buy_row_is_written_or_kept(tmp_path):
+    from memebot.models import Position
+    store = Store(tmp_path / "j.db")
+    record = Fill(True, Side.BUY, "NEW", sol_amount=0.0531, token_amount=3.0, fees_sol=0.0002, signature="SIGB")
+    # no position yet: unresolved, the pending entry stays
+    assert store.apply_correction("PX", "entry", record, "fix", kv={ENTRY_FIXES_KEY: {}}, recorded=0.05,
+                                  recorded_fees=0.0) == "unresolved"
+    store.kv_set(ENTRY_FIXES_KEY, {"PX": {"sigs": ["SIGB"]}})
+    assert store.apply_correction("PX", "entry", record, "fix", kv={ENTRY_FIXES_KEY: {}}, recorded=0.05,
+                                  recorded_fees=0.0) == "unresolved"
+    assert "PX" in store.kv_get(ENTRY_FIXES_KEY)
+    p = Position(mint="NEW", symbol="new", strategy="boost", stage=Stage.CURVE, entry_price_usd=1.0, entry_sol=0.05,
+                 tokens=3.0, opened_at=0.0, id="PX")
+    store.upsert_position(p)                          # the position is saved, its buy row never was
+    assert store.apply_correction("PX", "entry", record, "fix", kv={ENTRY_FIXES_KEY: {}}, recorded=0.05,
+                                  recorded_fees=0.0) == "applied"
+    row = store.query("SELECT entry_sol, fees_sol FROM positions WHERE id='PX'")[0]
+    assert row["entry_sol"] == pytest.approx(0.0531) and row["fees_sol"] == pytest.approx(0.0002)
+    assert store.query("SELECT sol_amount FROM trades WHERE signature='SIGB' AND side='buy'")[0]["sol_amount"] == 0.0531
+    assert store.kv_get(ENTRY_FIXES_KEY) == {}
+
+
+async def test_w5_correcting_a_closed_position_keeps_its_remaining_tokens_at_zero(tmp_path):
+    chain = SaleStatusChain(sol=1.0)
+    eng, clock = live(chain, Store(tmp_path / "j.db"))
+    a = at_g31(eng, clock)
+    eng.portfolio.write_off(a, clock.now(), "written off")
+    eng.store.upsert_position(a)
+    eng.store.trade(clock.now(), a.id, a.symbol, a.strategy,
+                    Fill(False, Side.SELL, "AAA", signature="S1", error="unknown outcome: x"), "x")
+    fill = Fill(True, Side.SELL, "AAA", sol_amount=0.06, token_amount=a.tokens, signature="S1")
+    assert eng._correct_position(a.id, LATE_SALES_KEY, {"sigs": ["S1"]}, fill) is True
+    import json as _json
+    saved = _json.loads(eng.store.query("SELECT data FROM positions WHERE id=?", (a.id,))[0]["data"])
+    assert a.remaining_tokens == 0.0 and saved["remaining_tokens"] == 0.0 and saved["realized_sol"] == pytest.approx(0.06)
+    assert eng._correct_position(a.id, LATE_SALES_KEY, {"sigs": ["S1"]}, fill) is False      # once

@@ -230,6 +230,12 @@ class Position:
                                          # graduation price (#286: since Oct 8 the completing buy can keep buying into
                                          # the pool, so it can open above 1.0x; measured, not traded on)
     pool_open_s: float | None = None     # ...read this many seconds after graduation (the sampling delay)
+    # Live bookkeeping (outside review, round 4, Oct 16): the signatures whose proceeds are in realized_sol (whichever
+    # write saved them, a recovery never books one twice), and the buy that opened it (its cost estimated from the
+    # order when no record came back in time, so a restart can still settle and correct it)
+    booked_sigs: list[str] = field(default_factory=list)
+    entry_sig: str | None = None
+    entry_estimated: bool = False
     # recent (ts, price) observations for the volatility-adaptive trailing stop (not persisted)
     price_samples: deque = field(default_factory=lambda: deque(maxlen=120), repr=False)
 

@@ -72,6 +72,7 @@ class Portfolio:
             entry_mcap_usd=sig.snapshot.market_cap_usd,
             code_version=code_version(),
         )
+        pos.entry_sig, pos.entry_estimated = fill.signature, fill.estimated
         self.cash_sol -= fill.sol_amount
         self.positions[sig.mint] = pos
         return pos
@@ -104,6 +105,8 @@ class Portfolio:
             decimals=decimals,
             pair_address=info.get("pair_address"),
             code_version=code_version(),
+            entry_sig=fill.signature,
+            entry_estimated=fill.estimated,
         )
         self.cash_sol -= fill.sol_amount
         self.positions[fill.mint] = pos
@@ -114,6 +117,8 @@ class Portfolio:
         sold = min(fill.token_amount, pos.remaining_tokens)
         pos.remaining_tokens -= sold
         pos.realized_sol += fill.sol_amount
+        if fill.signature and not fill.simulated:
+            pos.booked_sigs.append(fill.signature)
         pos.fees_sol += fill.fees_sol
         self.cash_sol += fill.sol_amount
         # Treat dust (<0.5% of the original position) as fully sold.

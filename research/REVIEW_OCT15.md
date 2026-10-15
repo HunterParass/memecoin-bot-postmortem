@@ -98,3 +98,18 @@ tests (the q-tests; the direction check and the once-only correction mutation-ch
 | A correction left the trade rows and fees behind | The sale's row becomes the landed sale and its fees join the position's; an estimated buy's row takes the record's SOL and fees, marked as corrected |
 | An unreadable record counted as "failed" | Only a readable record of a transaction our wallet wasn't in is a failure; no meta or unparseable balances are unresolved |
 
+
+## Round 4 (Oct 16, the diff 02a3334..a3f2631), checked and fixed
+
+The round-3 fixes held where it looked (the replay window, failed corrections, cash-dirty on closes and sweeps,
+trade rows and fees, the opcode reversal). Five new findings, all holding; all fixed, with fault tests (the w-tests;
+the swap-slot rule, the booked-sales filter and the copy fix mutation-checked):
+
+| Claim | Fix |
+|---|---|
+| **An urgent sale could still sign a plain SOL transfer as its "swap"**: nothing required the swap slot to hold a swap, and a SOL transfer only had to land in one of our accounts (into one of our token accounts, out of the spendable wallet, with no sale) | The swap slot must hold a Jupiter exact-in route or a pump.fun/PumpSwap trade. SOL leaves the wallet only to wrap a buy's input, into our wrapped-SOL account, at most the order's amount in all; a sale route may move none. The real /build buy and sale (fixtures, fork rehearsal) still pass. With the direction check of round 3, an unsimulated urgent sale is now bounded by its own limits |
+| A partial sale whose settlement write failed, its proceeds then saved by an ordinary position save, could be booked again by the recovery or a late correction | Each position keeps the signatures whose proceeds it holds (booked_sigs, saved with it whichever write saves it); recoveries and corrections skip them. A refused settlement write is kept and retried every minute until it holds |
+| An estimated buy whose settlement failed lost its correction, and adoption dropped its record because a position row existed | The position remembers the buy that opened it and whether its cost was estimated; adoption settles such a buy from its position (trade row, recovery record, correction in one commit); the settlement write is retried too |
+| A pending entry correction without its buy row (the previous revision could leave one) was deleted as "already corrected" | Three outcomes: applied, already, unresolved. Without a buy row the record's row is written and the entry corrected; without a position it stays pending |
+| Some incomplete records (no account keys; no token balances) still counted as "failed" | Only a complete record (keys, balances and token balances present) of a transaction our wallet wasn't in is a failure |
+| Correcting a closed position saved it with its full size as "remaining" (`dataclasses.replace` re-ran `__post_init__`) | A plain copy, every field kept |

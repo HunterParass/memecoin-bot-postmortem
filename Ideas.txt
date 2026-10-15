@@ -3390,6 +3390,10 @@ and graduation price curves (`memebot migration-curve`).
     claim that an unsimulated urgent sale can lose at most its slippage was wrong (a direct pool instruction's
     direction wasn't checked, so a tampered sale could have been a buy). Both fixed and tested, with five smaller
     ones (research/REVIEW_OCT15.md, "Round 3").
+    Round 4 (Oct 16): an urgent sale could still sign a plain SOL transfer in place of its swap (now the swap slot
+    must hold a swap and a sale may move no SOL), and three bookkeeping paths could still double-book a sale or lose
+    a correction after a refused write (positions now remember which sales they hold; refused writes are retried).
+    All fixed and tested. Four rounds, ~45 claims, every one real.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: REHEARSE ON THE FORK, THEN THE GATE DECIDES
 
 ================================================================================

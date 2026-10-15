@@ -424,7 +424,8 @@ def test_real_v2_build_responses_for_a_pump_coin_pass_the_guard():
         assert base64.b64decode(resp["swapInstruction"]["data"])[:8] == _anchor("route_v2")
         swap = assemble(resp, me, 300_000, 0.0001, mints=mints, max_in=amount)
         assert swap.min_out == int(resp["otherAmountThreshold"]) and swap.route == ["Pump.fun Amm"]
-        with pytest.raises(UnsafeRoute, match="may take"):   # the amounts are read from the v2 layout
+        # the amounts are read from the v2 layout (a buy's wrap transfer is held to the order's amount too, round 4)
+        with pytest.raises(UnsafeRoute, match="may take|lamports out of the wallet"):
             assemble(resp, me, 300_000, 0.0001, mints=mints, max_in=amount - 1)
 
 

@@ -289,59 +289,88 @@ class Store:
             raise
 
     def apply_correction(self, pos_id: str, kind: str, fill: Any, note: str, sol_usd: float | None = None,
-                         position: Any = None, kv: dict | None = None) -> bool:
-        """A correction from a transaction record, once, in one commit (fix review, round 3):
+                         position: Any = None, kv: dict | None = None, recorded: float | None = None,
+                         recorded_fees: float | None = None) -> str:
+        """A correction from a transaction record, once, in one commit (fix review, rounds 3-4):
           "sale": a sale of unknown outcome found after its position was written off. Its row becomes the landed
-                  sale; the position gets its proceeds and fees. Applied only if no landed row for that signature
-                  exists yet, so a replay after a stop credits nothing twice.
-          "entry": a buy whose cost was taken from the order. Its row gets the record's SOL and fees and a mark;
-                  the position its entry and the fee difference. Applied only while the row isn't marked.
+                  sale; the position gets its proceeds, its fees and the signature among its booked sales. Skipped
+                  when that signature's proceeds are already in the position (a landed row, or its booked sales,
+                  whichever write saved them), so nothing is credited twice.
+          "entry": a buy whose cost was taken from the order (`recorded`, `recorded_fees`). Its row gets the
+                  record's SOL and fees and a mark; the position its entry and the fee difference. A buy row that
+                  was never written (its settlement failed) is written now from the record.
         `position`, when the caller holds it in memory, already carries the corrected amounts and is saved as is;
-        otherwise the saved row is adjusted here. `kv` goes in the same commit whether or not anything applied.
-        Returns whether the correction applied (False: it had already)."""
+        otherwise the saved row is adjusted here. Returns "applied", "already" (nothing to do), or "unresolved"
+        (no position to correct yet). `kv` is written with the first two only."""
         try:
-            applied = False
+            status, d_entry, d_realized, d_fees = "unresolved", 0.0, 0.0, 0.0
+            saved = self._position_data(pos_id)
             if kind == "sale":
                 done = self.conn.execute("SELECT 1 FROM trades WHERE signature=? AND position_id=? AND success=1",
                                          (fill.signature, pos_id)).fetchone()
-                if not done:
+                # booked by another write: the caller checks its in-memory position (whose copy here already
+                # carries the new signature); a saved-only position is checked here
+                booked = (saved or {}).get("booked_sigs") or [] if position is None else []
+                if done or fill.signature in booked:
+                    status = "already"
+                elif saved is not None or position is not None:
                     cur = self.conn.execute(
                         "UPDATE trades SET success=1, error=NULL, sol_amount=?, token_amount=?, fees_sol=?, reason=?,"
                         " sol_usd=? WHERE id = (SELECT id FROM trades WHERE signature=? AND position_id=? AND success=0"
                         " ORDER BY id DESC LIMIT 1)",
                         (fill.sol_amount, fill.token_amount, fill.fees_sol, note, sol_usd, fill.signature, pos_id))
                     if cur.rowcount == 0:
-                        self.conn.execute(
-                            "INSERT INTO trades(ts, position_id, mint, side, sol_amount, token_amount, fees_sol, signature,"
-                            " simulated, success, reason, sol_usd) VALUES (?,?,?,?,?,?,?,?,0,1,?,?)",
-                            (time.time(), pos_id, fill.mint, "sell", fill.sol_amount, fill.token_amount, fill.fees_sol,
-                             fill.signature, note, sol_usd))
-                    d_entry, d_realized, d_fees, applied = 0.0, fill.sol_amount, fill.fees_sol, True
+                        self._insert_correction_row(pos_id, "sell", fill, note, sol_usd)
+                    status, d_realized, d_fees = "applied", fill.sol_amount, fill.fees_sol
             else:
-                row = self.conn.execute("SELECT id, sol_amount, fees_sol FROM trades WHERE signature=? AND side='buy' "
-                                        "AND success=1 AND position_id=? AND reason NOT LIKE ? ORDER BY id DESC LIMIT 1",
-                                        (fill.signature, pos_id, f"%{ENTRY_MARK}%")).fetchone()
-                if row is not None:
-                    self.conn.execute("UPDATE trades SET sol_amount=?, fees_sol=?, reason=COALESCE(reason, '') || ? "
-                                      "WHERE id=?", (fill.sol_amount, fill.fees_sol, f" {ENTRY_MARK}", row["id"]))
+                row = self.conn.execute("SELECT id, sol_amount, fees_sol, reason FROM trades WHERE signature=? AND "
+                                        "side='buy' AND success=1 ORDER BY id DESC LIMIT 1",
+                                        (fill.signature,)).fetchone()
+                if row is not None and ENTRY_MARK in (row["reason"] or ""):
+                    status = "already"
+                elif row is not None:
+                    self.conn.execute("UPDATE trades SET sol_amount=?, fees_sol=?, position_id=?, "
+                                      "reason=COALESCE(reason, '') || ? WHERE id=?",
+                                      (fill.sol_amount, fill.fees_sol, pos_id, f" {ENTRY_MARK}", row["id"]))
                     d_entry = fill.sol_amount - float(row["sol_amount"] or 0.0)
                     d_fees = fill.fees_sol - float(row["fees_sol"] or 0.0)
-                    d_realized, applied = 0.0, True
-            if applied:
+                    status = "applied"
+                elif (saved is not None or position is not None) and recorded is not None:
+                    # its settlement never reached the journal: the buy's row from the record, the entry corrected
+                    self._insert_correction_row(pos_id, "buy", fill, f"{note} {ENTRY_MARK}", sol_usd)
+                    d_entry = fill.sol_amount - recorded
+                    d_fees = fill.fees_sol - (recorded_fees or 0.0)
+                    status = "applied"
+            if status == "applied":
                 if position is not None:
                     self._upsert_position(position)
                 else:
-                    self._adjust_position(pos_id, d_entry, d_realized, d_fees, note)
-            self._kv_write(kv)
+                    self._adjust_position(pos_id, d_entry, d_realized, d_fees, note,
+                                          booked=fill.signature if kind == "sale" else None)
+            if status != "unresolved":
+                self._kv_write(kv)
             self.conn.commit()
         except Exception:
             self.conn.rollback()
             raise
-        return applied
+        return status
 
-    def _adjust_position(self, pos_id: str, d_entry: float, d_realized: float, d_fees: float, note: str) -> bool:
-        """A saved position's entry, proceeds and fees moved by these amounts: its columns and its saved state
-        together (no commit). False if there's no such position."""
+    def _position_data(self, pos_id: str) -> dict | None:
+        row = self.conn.execute("SELECT data FROM positions WHERE id=?", (pos_id,)).fetchone()
+        return json.loads(row["data"] or "{}") if row is not None else None
+
+    def _insert_correction_row(self, pos_id: str, side: str, fill: Any, reason: str, sol_usd: float | None) -> None:
+        self.conn.execute(
+            "INSERT INTO trades(ts, position_id, mint, side, sol_amount, token_amount, fees_sol, signature, simulated,"
+            " success, reason, sol_usd) VALUES (?,?,?,?,?,?,?,?,0,1,?,?)",
+            (time.time(), pos_id, fill.mint, side, fill.sol_amount, fill.token_amount, fill.fees_sol,
+             fill.signature, reason, sol_usd))
+
+    def _adjust_position(self, pos_id: str, d_entry: float, d_realized: float, d_fees: float, note: str,
+                         booked: str | None = None) -> bool:
+        """A saved position's entry, proceeds and fees moved by these amounts (and `booked`, a sale's signature,
+        added to its booked sales): its columns and its saved state together (no commit). False if there's no such
+        position."""
         row = self.conn.execute("SELECT data, status FROM positions WHERE id=?", (pos_id,)).fetchone()
         if row is None:
             return False
@@ -349,6 +378,8 @@ class Store:
         d["entry_sol"] = float(d.get("entry_sol") or 0.0) + d_entry
         d["realized_sol"] = float(d.get("realized_sol") or 0.0) + d_realized
         d["fees_sol"] = float(d.get("fees_sol") or 0.0) + d_fees
+        if booked:
+            d["booked_sigs"] = [*(d.get("booked_sigs") or []), booked]
         if note and d.get("exit_reason"):
             d["exit_reason"] = f"{d['exit_reason']}; {note}"
         pnl = d["realized_sol"] - d["entry_sol"] if row["status"] != "open" else None
