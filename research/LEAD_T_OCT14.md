@@ -64,3 +64,24 @@ big.
 
   python research/trade_source_study.py download     # the transactions (public RPC, resumable, ~1 h)
   python research/trade_source_study.py              # the tables
+
+## RESULTS (run once, Oct 15-16, after the download of all 224 coins finished; nothing above changed)
+
+    python research/trade_source_study.py     # full output: below, abridged
+
+- 7,849 curve trades classified: ROUTED 77%, DIRECT 19%, **APP 4%** (buys: 5,277 routed, 1,056 direct, 305 app);
+  9% Jito-tipped. The climbs the rule buys are traded almost entirely by terminals and bots: the median coin's
+  tau_app is 0.00 on both sets.
+- **T1 (pre-registered), S:** tau_app bottom third (<= 0.000, ties flagged: 96 of 167) never graduated 8/96 (8%) vs
+  8/71 (11%), Fisher p 0.817; skip value -14.2 points a trade [-34.5, +1.4].
+- **T1, W:** bottom third (<= 0.000: 38 of 55) never graduated 6/38 (16%) vs 3/17 (18%), p 0.722; skip value -8.0
+  [-20.3, +3.4].
+- **VERDICT: NO.** Wrong direction on both sets (the flagged coins did better), nothing near p < 0.05. Nothing built.
+- Reported only: tau_app AUC 0.52 on both (permutation p 0.73, 0.76); the paper's own cut (under 0.3) holds 156 of
+  167 and 55 of 55 coins, so it can't separate ours. Exploratory shares disagree between the sets (S: a high
+  routed share / low direct share did worse, p 0.07-0.08; W: the opposite, the low routed share did worse); app_15's
+  p 0.048 on S comes with a negative skip value and the reverse direction on W. With eight looks a set, that's noise.
+
+What it means: the paper's predictor was measured on all launches at 76% of the graduation price, when the
+pump.fun app still traded them. By 85%, the coins BOOST buys are a bots' market, so there is almost no app share to
+read. Closed; #314's line in research/STATUS.md is struck.

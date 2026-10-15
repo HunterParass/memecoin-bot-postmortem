@@ -3318,6 +3318,19 @@ and graduation price curves (`memebot migration-curve`).
     curve, not because strength at 30 s carries on. 1.2x / 1.3x bars no better.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO; THE CURVE ENTRY IS THE EDGE
 
+314. Who buys the climb: the pump.fun app or bots? (online filter comparison, Oct 14)   [TESTED OCT 16: NO]
+    You asked how the best filters online compare with ours. The terminals' filters (Axiom, GMGN, Mobula: holders,
+    snipers, bundlers, socials, smart wallets) are numbers we record or already tested at chance. One published
+    predictor was new: Marino et al. (655,770 launches) found coins mostly bought through the pump.fun website
+    graduated far more often than bot-traded ones (75% vs 36% at 76% of the graduation price). Pre-registered before
+    any data was downloaded (research/LEAD_T_OCT14.md), then 7,849 trades of our own 224 bought coins (S and W) were
+    classified from their transactions.
+    Result: the climbs we buy at 85% are a bots' market. Only 4% of trades came from the app (77% through terminals
+    and routers); the typical coin had no app buy in its last 30. The flagged coins (least app buying) did slightly
+    BETTER on both sets (S: 8% never graduated vs 11%, p 0.82; W: 16% vs 18%, p 0.72). NO; nothing built.
+    The picture-host idea in #316 (which tool launched the coin) is the next "who's behind it" lead.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: CLOSED
+
 315. An outside review: ChatGPT read the repo and the research, read-only   [OCT 15: 9 FINDINGS, ALL HOLD; 6 DONE]
     research/REVIEW_OCT15.md has the nine, each checked against the code. Fixed Oct 15: (1) the real-money gate, the
     scorecard, the break-even bar and the size line judged the fixed 300 s sale while the bot sells with the 30 s
