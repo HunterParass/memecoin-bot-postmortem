@@ -3316,6 +3316,19 @@ and graduation price curves (`memebot migration-curve`).
     curve, not because strength at 30 s carries on. 1.2x / 1.3x bars no better.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO; THE CURVE ENTRY IS THE EDGE
 
+315. An outside review: ChatGPT read the repo and the research, read-only   [OCT 15: 9 FINDINGS, ALL HOLD; 3 FIXED]
+    research/REVIEW_OCT15.md has the nine, each checked against the code. Fixed Oct 15: (1) the real-money gate, the
+    scorecard, the break-even bar and the size line judged the fixed 300 s sale while the bot sells with the 30 s
+    hybrid: each shadow trade now also has its result under the bot's exits, and those numbers read it; (4) paper
+    slept through its latency without the price moving: it now reads the coin's price again on-chain and fills at
+    that; (6) the night test's export plan had dropped the original interval: restored before the export exists.
+    Next for the reviewer: a go/no-go procedure that handles repeated looks and the break-even's own uncertainty
+    (findings 2 and 7). Before real money: the live-path items (finding 9).
+    What changes after `git pull`: the shadow numbers move to the hybrid's results (the scorecard says how many are
+    scored), and paper fills get a little worse where coins moved during the ~1 s latency. Both are the honest
+    numbers; a step in the paper line at the pull is this, not the market.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done (3 of 9) | MY CALL: KEEP THE REVIEWER ON STATISTICS
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

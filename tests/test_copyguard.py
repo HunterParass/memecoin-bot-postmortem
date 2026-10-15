@@ -131,6 +131,7 @@ async def test_a_losing_leader_is_dropped_after_its_copies_close():
     await eng.on_pump_event(trade("LEAD", True, 1.0e-7))
     await settle(eng)
     [p] = eng.portfolio.open_positions()
+    eng.pool_prices.price = 0.5e-7   # the curve after the dump (paper's fill reads it again after its latency, Oct 15)
     await eng.on_pump_event(trade("LEAD", False, 0.5e-7, ts=NOW + 120))  # it dumps; our mirror sell loses
     await settle(eng)
     assert "LEAD" in eng.leaders.dropped

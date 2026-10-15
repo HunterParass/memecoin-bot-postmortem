@@ -8,12 +8,16 @@ come out a little worse than a naive backtest, which is intended.
 
 from __future__ import annotations
 
+import logging
 import random
+from typing import Awaitable, Callable
 
 from ..config import ExecutionConfig, PaperConfig
 from ..models import Fill, OrderRequest, Side, Stage
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
 from ..utils.clock import Clock
+
+log = logging.getLogger(__name__)
 
 
 class PaperExecutor:
@@ -31,6 +35,8 @@ class PaperExecutor:
         self.rng = random.Random(paper.seed)
         self.clock = clock or Clock()
         self.sleep_for_latency = sleep_for_latency
+        # the coin's price read again after the latency (the engine sets it: the curve or the pool on-chain)
+        self.requote: Callable[[OrderRequest], Awaitable[float | None]] | None = None
 
     async def close(self) -> None:
         return None
@@ -48,6 +54,20 @@ class PaperExecutor:
         if self.sleep_for_latency and self.paper.latency_ms > 0:
             await self.clock.sleep(self.paper.latency_ms / 1000.0)
 
+    async def _price_after_latency(self, req: OrderRequest) -> float | None:
+        """The price an order fills against: the coin's price read again after the latency when the engine can, else
+        the one the decision saw. Outside review, finding 4 (Oct 15): the latency was a sleep that didn't move the
+        price, so a coin falling while the order was on its way cost paper nothing."""
+        if self.requote is not None:
+            try:
+                p = await self.requote(req)
+            except Exception as exc:
+                log.debug("paper requote of %s failed: %s", req.mint, exc)
+                p = None
+            if p and p > 0:
+                return p
+        return req.reference_price_usd
+
     def _fee_pct(self, req: OrderRequest, market_cap: float | None) -> float:
         return (venue_fee_pct(req.stage, market_cap, req.dex_id, req.sol_price_usd)
                 + self.costs.aggregator_fee_pct(req.stage, req.token_age_hours))
@@ -63,7 +83,7 @@ class PaperExecutor:
             return Fill(False, Side.BUY, req.mint, fees_sol=tx_fee, error="simulated: tx failed to land", simulated=True)
         # plus the token-account deposit (lost unless reclaimed after the exit, see close_empty_accounts)
         fixed = tx_fee + self.costs.account_cost_sol()
-        price = req.reference_price_usd
+        price = await self._price_after_latency(req)
         sol_price = req.sol_price_usd
         size = req.sol_amount or 0.0
         if not price or not sol_price or size <= 0:
@@ -90,7 +110,7 @@ class PaperExecutor:
         fail_rate = self.paper.fail_rate * (0.5 if req.urgent else 1.0)
         if self.rng.random() < fail_rate:
             return Fill(False, Side.SELL, req.mint, fees_sol=fixed, error="simulated: tx failed to land", simulated=True)
-        price = req.reference_price_usd
+        price = await self._price_after_latency(req)
         sol_price = req.sol_price_usd
         tokens = req.token_amount or 0.0
         if not price or not sol_price or tokens <= 0:

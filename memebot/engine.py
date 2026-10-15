@@ -175,6 +175,8 @@ class Engine:
         self.cfg = cfg
         self.market = market
         self.executor = executor
+        if hasattr(executor, "requote"):   # paper: its fill price is read again after its latency (finding 4)
+            executor.requote = self._paper_requote
         self.store = store
         self.clock = clock or Clock()
         self.notifier = notifier or Notifier()
@@ -1195,6 +1197,22 @@ class Engine:
             return {}
         return {m: {"mint": m, "market_cap": cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, "complete": cp.complete,
                     "virtual_sol_reserves": cp.v_sol * 1e9} for m, cp in curves.items()}
+
+    async def _paper_requote(self, req: OrderRequest) -> float | None:
+        """Paper's fill price after its latency (outside review, finding 4): the curve's or the pool's price read
+        again on-chain, so a move while the order is on its way costs paper what it would cost a real one. None (the
+        decision's price stands) without an on-chain reader, a SOL price, or the coin's pool."""
+        if self.pool_prices is None or not self.sol_price:
+            return None
+        if req.stage == Stage.CURVE:
+            cp = (await self.pool_prices.curve_prices([req.mint])).get(req.mint)
+            # a curve that completed meanwhile has no curve price left: the decision's stands
+            return cp.price_sol * self.sol_price if cp is not None and not cp.complete and cp.price_sol else None
+        pos = self.portfolio.positions.get(req.mint)
+        if pos is None or not pos.pair_address:
+            return None
+        pp = (await self.pool_prices.prices([(req.mint, pos.pair_address)])).get(req.mint)
+        return pp.price_sol * self.sol_price if pp is not None and pp.price_sol else None
 
     def _boost_can_buy(self, now: float) -> tuple[bool, str]:
         """(may buy a BOOST coin now, why not): the shadow switch, the live readiness gate, risk halts."""
