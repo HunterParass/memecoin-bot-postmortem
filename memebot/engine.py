@@ -123,6 +123,10 @@ def _iso_ts(s) -> float | None:
 
 
 UNKNOWN_OUTCOME = "unknown outcome"   # execution.live: a sent order we couldn't settle (it may have landed)
+BUYS_IN_FLIGHT_KEY = "buys_in_flight"   # live buys sent and not settled: what's needed to manage one that landed
+ZERO_CONFIRM_S = 30.0       # a sale that reads no tokens closes the position only if they still read none this later
+LOOKUP_GRACE_S = 3600.0     # a missing position whose sales can't be looked up waits this long before a write-off
+ADOPT_WAIT_S = 120.0        # a landed buy without its record yet: looked up again for this long, then the order's SOL
 UNSAFE_ROUTE = "unsafe route"         # execution.live: a swap refused before signing (it could move our funds)
 RECONCILE_KEY = "reconcile"           # kv: the last reconciliation's orphans (memebot doctor) and alerted mints
 RECONCILE_SELL_TRIES = 3              # orphan sales tried per coin before leaving it to the owner
@@ -245,6 +249,12 @@ class Engine:
         # held without a position (sweeps in a row seen, alerted, sale attempts)
         self._buying: set[str] = set()
         self._missing: dict[str, int] = {}
+        self._zero_since: dict[str, float] = {}       # a sale first read no tokens of this coin at (finding 3)
+        self._lookup_failed_since: dict[str, float] = {}   # its sales' look-ups first failed at (finding 3)
+        # live-path audit Oct 15, finding 7: every order out bumps the epoch as it starts and ends, so a wallet read
+        # that spanned one isn't taken for the cash (a buy landing during the read was deducted twice)
+        self._trade_epoch = 0
+        self._orders_out = 0
         self._orphan_seen: dict[str, int] = {}
         self._orphan_alerted: set[str] | None = None   # loaded from the journal on the first sweep
         self._orphan_sells: dict[str, int] = {}
@@ -962,10 +972,25 @@ class Engine:
             market_cap_usd=snap.market_cap_usd, sol_price_usd=sol_price, token_age_hours=age_h,
             priority_fee_sol=buy_fee, dex_id=snap.dex_id,
         )
+        creator = self.watchlist[sig.mint].cand.creator if sig.mint in self.watchlist else None
+
+        def journal_send(signature: str) -> None:
+            """Before the buy goes out: its row, and what's needed to manage it if it lands while the bot is down."""
+            self.store.trade_in_flight(now, None, sig.mint, sig.symbol, sig.strategy, "buy", signature, size, None,
+                                       sig.reason)
+            info = self.store.kv_get(BUYS_IN_FLIGHT_KEY) or {}
+            info[signature] = {"mint": sig.mint, "symbol": sig.symbol, "strategy": sig.strategy,
+                               "stage": getattr(sig.stage, "value", str(sig.stage)), "sol": size, "ts": now,
+                               "reason": sig.reason, "creator": creator, "decimals": req.decimals,
+                               "pair_address": sig.snapshot.pair_address, "score": sig.score,
+                               "price_usd": snap.price_usd, "liquidity_usd": snap.liquidity_usd}
+            self.store.kv_set(BUYS_IN_FLIGHT_KEY, info)
+        req.on_send = journal_send
         t0 = time.monotonic()
         self._buying.add(sig.mint)   # its tokens land before its position opens: not an orphan meanwhile
         try:
-            fill = await self.executor.buy(req)
+            with self._order_out():
+                fill = await self.executor.buy(req)
         except Exception as exc:
             log.exception("buy failed for %s", sig.mint)
             self.stats.failed_orders += 1
@@ -977,6 +1002,8 @@ class Engine:
         if not fill.success:
             self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
                                                    latency_ms=latency_ms, sol_usd=self.sol_price))
+            if not (fill.error or "").startswith(UNKNOWN_OUTCOME):
+                self._settled_buy(fill.signature)     # it can't have landed: nothing to adopt later
             self.portfolio.cash_sol -= fill.fees_sol
             self.stats.failed_orders += 1
             self.store.event("order_failed", fill.error or "", sig.mint, ts=now)
@@ -991,12 +1018,12 @@ class Engine:
                 log.error(msg)
                 await self.notifier.send("error", msg)
             return None
-        creator = self.watchlist[sig.mint].cand.creator if sig.mint in self.watchlist else None
-        # the position first: a journal write that fails (a locked database) must not lose a filled buy
+        # the position first: a journal write that fails (a locked database) must not lose a filled buy. The trade and
+        # the position are one write, so a stop between them can't keep one without the other (finding 2)
         pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
-        self._journal(lambda: self.store.trade(now, None, sig.symbol, sig.strategy, fill, sig.reason,
-                                               latency_ms=latency_ms, sol_usd=self.sol_price))
-        self._journal(lambda: self.store.upsert_position(pos))
+        self._journal(lambda: self.store.trade(now, pos.id, sig.symbol, sig.strategy, fill, sig.reason,
+                                               latency_ms=latency_ms, sol_usd=self.sol_price, position=pos))
+        self._settled_buy(fill.signature)
         self.stats.entries += 1
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
@@ -1016,6 +1043,32 @@ class Engine:
             write()
         except Exception as exc:
             log.error("journal write failed: %s", exc)
+
+    def _order_out(self):
+        """Around every order the executor sends: counts it out and bumps the trade epoch at both ends (finding 7)."""
+        from contextlib import contextmanager
+
+        @contextmanager
+        def out():
+            self._trade_epoch += 1
+            self._orders_out += 1
+            try:
+                yield
+            finally:
+                self._orders_out -= 1
+                self._trade_epoch += 1
+        return out()
+
+    def _settled_buy(self, signature: str | None) -> None:
+        """A buy's outcome is known: it needs no adopting after a restart."""
+        if not signature or self.executor.simulated:
+            return
+        try:
+            info = self.store.kv_get(BUYS_IN_FLIGHT_KEY) or {}
+            if info.pop(signature, None) is not None:
+                self.store.kv_set(BUYS_IN_FLIGHT_KEY, info)
+        except Exception as exc:
+            log.error("couldn't clear the in-flight buy %s: %s", signature, exc)
 
     def _edge_multiple(self, now: float) -> float:
         r = self.cfg.risk
@@ -2004,14 +2057,16 @@ class Engine:
         if slip_fails:
             # Each attempt that failed on slippage widens it; a stuck exit costs more than a bad fill. But loose
             # slippage is what sandwich bots feed on, so normal exits widen slowly, and only for failures wider
-            # slippage can fix (not RPC hiccups or timeouts: live audit, Oct 6).
-            if urgent or slip_fails >= 6:
-                cap = 9_900
+            # slippage can fix (not RPC hiccups or timeouts: live audit, Oct 6). Never past max_slippage_bps (it
+            # was 9,900 after 6 tries, a 99% loss signed for: live-path audit Oct 15, finding 4).
+            if urgent:
+                cap = max(exe.max_slippage_bps, exe.emergency_slippage_bps)
             elif slip_fails >= 3:
                 cap = exe.emergency_slippage_bps
             else:
                 cap = exe.max_normal_slippage_bps
             slippage = int(min(cap, max(slippage, slippage * 1.6**slip_fails)))
+        slippage = min(slippage, max(exe.max_slippage_bps, exe.emergency_slippage_bps))
         req = OrderRequest(
             mint=pos.mint, side=Side.SELL, stage=pos.stage, token_amount=tokens, slippage_bps=slippage,
             reason=reason, urgent=urgent, reference_price_usd=price,
@@ -2022,9 +2077,13 @@ class Engine:
             # a graduated pump.fun coin trades on PumpSwap even when the price came from the chain
             dex_id=(snap.dex_id if snap and snap.dex_id else ("pumpswap" if pos.migrated_at is not None else None)),
         )
+        # journaled before it goes out: a stop while it settles leaves a row the restart looks up (finding 2)
+        req.on_send = lambda signature: self.store.trade_in_flight(now, pos.id, pos.mint, pos.symbol, pos.strategy,
+                                                                   "sell", signature, None, tokens, reason)
         t0 = time.monotonic()
         try:
-            fill = await self.executor.sell(req)
+            with self._order_out():
+                fill = await self.executor.sell(req)
         except Exception as exc:
             log.exception("sell failed for %s", pos.symbol)
             self.store.event("error", f"sell exception: {exc}", pos.mint, ts=now)
@@ -2033,10 +2092,19 @@ class Engine:
                 pos.first_failed_sell_at = now
             return False
         latency_ms = (time.monotonic() - t0) * 1000
-        self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
-                                               latency_ms=latency_ms, sol_usd=req.sol_price_usd or self.sol_price))
+        if fill.error == "no token balance":
+            # Nothing was sent. One zero read isn't proof the tokens are gone (a lagging or failing node reads zero
+            # too): the position closes only when they still read none ZERO_CONFIRM_S later, on a fresh read
+            # (live-path audit Oct 15, finding 3; reconciliation already asked for two sweeps)
+            return await self._tokens_gone(pos, now)
+        self._zero_since.pop(pos.mint, None)
         if not fill.success:
+            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
+                                                   latency_ms=latency_ms, sol_usd=req.sol_price_usd or self.sol_price))
             self.portfolio.cash_sol -= fill.fees_sol
+            # a failed sale's fees are this position's cost too: they left the wallet but not its profit (finding 9)
+            pos.realized_sol -= fill.fees_sol
+            pos.fees_sol += fill.fees_sol
             self.stats.failed_orders += 1
             pos.failed_sells += 1
             if _slippage_failure(fill.error):
@@ -2050,12 +2118,7 @@ class Engine:
                 await self.notifier.send("error", f"A sale of {pos.symbol} was sent but its outcome is unknown "
                                                   f"({fill.error}); the bot tries again and closes the position if "
                                                   f"the tokens are gone.")
-            if fill.error == "no token balance":
-                # The tokens are gone: an earlier sale whose outcome was unknown may have landed (its transaction
-                # record says what it paid; audit Oct 8: this used to book a landed sale as a total loss), or they
-                # were sold by hand or moved out.
-                await self._close_missing(pos, now, why="the wallet has no tokens left")
-            elif self._unsellable(pos, now):
+            if self._unsellable(pos, now):
                 reason = (f"unsellable: {pos.failed_sells} sell attempts failed over "
                           f"{(now - (pos.first_failed_sell_at or now)) / 60:.0f} min ({fill.error})")
                 self.portfolio.write_off(pos, now, reason)
@@ -2071,8 +2134,12 @@ class Engine:
         if tp_level is not None and tp_level not in pos.tp_levels_hit:
             pos.tp_levels_hit.append(tp_level)
         closed = self.portfolio.apply_sell(pos, fill, now, reason)
+        # the sale and the position it closed are one write, before anything else is awaited (finding 2: a stop
+        # between two writes restored an open position whose tokens were sold, and wrote it off as a total loss)
+        self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
+                                               latency_ms=latency_ms, sol_usd=req.sol_price_usd or self.sol_price,
+                                               position=pos))
         await self._cash_from_wallet()
-        self.store.upsert_position(pos)
         if pos.strategy == "boost" and self.shadow is not None:
             # the feed the sale was priced on: a degraded RPC shows up in the data as indexer or stale prices
             st = next((t for t in reversed(self.shadow.trades) if t.mint == pos.mint), None)
@@ -2157,10 +2224,16 @@ class Engine:
         adding them again inflated cash and the peak the kill switch measures from (concurrency audit, Oct 11)."""
         if self.executor.simulated or self.wallet_balance is None:
             return
+        epoch = self._trade_epoch
         try:
-            self.portfolio.cash_sol = await self.wallet_balance()
+            balance = await self.wallet_balance()
         except Exception as exc:
             log.debug("wallet balance after a sale failed: %s", exc)
+            return
+        # another order out (or one that started or ended) during the read: its SOL may or may not be in it, and
+        # the books already hold it or will. The next quiet minute reads the wallet again (finding 7)
+        if epoch == self._trade_epoch and self._orders_out == 0:
+            self.portfolio.cash_sol = balance
 
     async def _maybe_sweep(self, now: float) -> None:
         # one at a time: two closes a moment apart both computed the same amount and banked it twice (audit Oct 11)
@@ -2183,7 +2256,8 @@ class Engine:
         if swap is None:
             return
         try:
-            fill = await swap(amount, self.sol_price, self.cfg.profit_sweep.stable_mint)
+            with self._order_out():
+                fill = await swap(amount, self.sol_price, self.cfg.profit_sweep.stable_mint)
         except Exception as exc:
             log.warning("profit sweep failed: %s", exc)
             return
@@ -2221,12 +2295,77 @@ class Engine:
         if self.executor.simulated or holdings is None or self.offline_since is not None:
             return 0
         now = self.clock.now()
+        adopted = await self._adopt_buys()
         try:
             held = await holdings()
         except Exception as exc:   # a failed read must never look like an empty wallet
             log.warning("reconciliation: couldn't read the wallet's tokens (%s)", exc)
+            return adopted
+        return adopted + await self._reconcile_missing(held, now) + await self._reconcile_orphans(held, now)
+
+    async def _adopt_buys(self) -> int:
+        """Live: buys sent but never settled (the bot stopped while one was out, or its outcome came back unknown)
+        whose tokens are in the wallet become positions again, managed like any other: measured from the
+        transaction's record, else (after ADOPT_WAIT_S without one) the tokens in the wallet for the order's SOL.
+        Before Oct 15 they were orphans: alerted, never sold by default, a BOOST coin left to ride to zero
+        (live-path audit, finding 2). Returns how many were adopted."""
+        if self.executor.simulated:
             return 0
-        return await self._reconcile_missing(held, now) + await self._reconcile_orphans(held, now)
+        info = self.store.kv_get(BUYS_IN_FLIGHT_KEY) or {}
+        if not info:
+            return 0
+        now = self.clock.now()
+        read = getattr(self.executor, "token_balance", None)
+        landed_buy = getattr(self.executor, "landed_buy", None)
+        adopted, changed = 0, False
+        for signature, d in list(info.items()):
+            mint = d.get("mint")
+            if not mint or mint in self.portfolio.positions:
+                info.pop(signature)
+                changed = True
+                continue
+            if mint in self._buying or read is None:
+                continue
+            try:
+                raw, dec = await read(mint)
+            except Exception as exc:
+                log.warning("in-flight buy %s: balance unavailable (%s)", signature, exc)
+                continue
+            if raw <= 0:
+                if now - d.get("ts", now) > 600:   # long past its blockhash: it never landed
+                    info.pop(signature)
+                    changed = True
+                continue
+            fill = None
+            if landed_buy is not None:
+                try:
+                    fill = await landed_buy(signature, mint)
+                except Exception as exc:
+                    log.warning("in-flight buy %s: look-up failed (%s)", signature, exc)
+            if fill is None:
+                if now - d.get("ts", now) < ADOPT_WAIT_S:
+                    continue
+                fill = Fill(True, Side.BUY, mint, sol_amount=float(d.get("sol") or 0.0), token_amount=raw / 10**dec,
+                            signature=signature)
+            pos = self.portfolio.adopt(d, fill, now, decimals=dec, sol_price=self.sol_price)
+            note = f"adopted: a buy the bot sent and never settled ({signature}); its tokens are in the wallet"
+            self._journal(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, note,
+                                                   sol_usd=self.sol_price, position=pos))
+            self.risk.state.blacklist.discard(mint)   # it's ours to manage now, not a coin to keep away from
+            info.pop(signature)
+            changed = True
+            adopted += 1
+            msg = (f"{pos.symbol}: a buy sent before a stop (or of unknown outcome) landed: "
+                   f"{fill.token_amount:,.0f} tokens for {fill.sol_amount:.4f} SOL. Managed as a {pos.strategy} "
+                   f"position from now on.")
+            log.warning(msg)
+            self.store.event("reconcile", msg, mint, ts=now)
+            await self.notifier.send("error", msg)
+        if changed:
+            self.store.kv_set(BUYS_IN_FLIGHT_KEY, info)
+        if adopted:
+            await self._cash_from_wallet()   # the wallet already paid for them: cash is what it holds
+        return adopted
 
     async def _reconcile_missing(self, held: dict[str, tuple[int, int]], now: float) -> int:
         """Close each position whose tokens read zero on two sweeps in a row and on a last read of its own."""
@@ -2250,31 +2389,65 @@ class Engine:
                 self._missing.pop(pos.mint, None)
                 continue
             async with lock:
-                if pos.is_open:
-                    await self._close_missing(pos, now)
+                if pos.is_open and await self._close_missing(pos, now):
                     closed += 1
-            self._missing.pop(pos.mint, None)
+            if not pos.is_open:
+                self._missing.pop(pos.mint, None)
         for mint in [m for m in self._missing if m not in self.portfolio.positions]:
             self._missing.pop(mint)
         return closed
 
+    async def _tokens_gone(self, pos: Position, now: float) -> bool:
+        """A sale read no tokens. Close the position (pricing any sale of unknown outcome that landed) only once they
+        have read none for ZERO_CONFIRM_S and a fresh read agrees; until then nothing changes and the exit retries."""
+        first = self._zero_since.setdefault(pos.mint, now)
+        if now - first < ZERO_CONFIRM_S:
+            return False
+        read = getattr(self.executor, "token_balance", None)
+        if read is not None:
+            try:
+                raw, _ = await read(pos.mint)
+            except Exception as exc:
+                log.warning("%s: the balance check before closing failed (%s); trying again later", pos.symbol, exc)
+                return False
+            if raw > 0:
+                log.warning("%s: a sale read no tokens but they're there: the read lagged", pos.symbol)
+                self._zero_since.pop(pos.mint, None)
+                return False
+        self._zero_since.pop(pos.mint, None)
+        # The tokens are gone: an earlier sale whose outcome was unknown may have landed (its transaction record says
+        # what it paid; audit Oct 8: this used to book a landed sale as a total loss), or they were sold by hand or
+        # moved out.
+        await self._close_missing(pos, now, why="the wallet has no tokens left")
+        return False
+
     async def _close_missing(self, pos: Position, now: float,
-                             why: str = "no tokens in the wallet on two checks in a row") -> None:
+                             why: str = "no tokens in the wallet on two checks in a row") -> bool:
         """Close a position whose tokens are gone. A sale of it whose outcome was unknown may have landed: its
         transaction record says what it paid. Without one the realised amount is unknown and the rest is written
-        off, which the exit reason says."""
+        off, which the exit reason says. While a look-up fails (the node can't answer) and nothing has landed, the
+        position waits up to LOOKUP_GRACE_S instead: a write-off is final, and the sale it missed may be the one that
+        landed (live-path audit Oct 15, finding 3). Returns whether it closed."""
         rows = self.store.query("SELECT DISTINCT signature FROM trades WHERE position_id=? AND side='sell' AND success=0"
                                 " AND signature IS NOT NULL AND error LIKE ?", (pos.id, UNKNOWN_OUTCOME + "%"))
         sigs = [r["signature"] for r in rows]
-        landed = []
+        landed, failed = [], []
         for s in sigs:
             try:
                 f = await self.executor.landed_sale(s, pos.mint)
             except Exception as exc:
                 log.warning("reconciliation: looking up %s failed (%s)", s, exc)
+                failed.append(s)
                 f = None
             if f is not None:
                 landed.append(f)
+        if failed and not landed:
+            since = self._lookup_failed_since.setdefault(pos.mint, now)
+            if now - since < LOOKUP_GRACE_S:
+                log.warning("%s: tokens gone but %d sale(s) couldn't be looked up; trying again later",
+                            pos.symbol, len(failed))
+                return False
+        self._lookup_failed_since.pop(pos.mint, None)
         reason = "sold or missing on-chain (reconciliation)"
         if landed:
             fill = Fill(True, Side.SELL, pos.mint, sol_amount=sum(f.sol_amount for f in landed),
@@ -2286,7 +2459,9 @@ class Engine:
             self.portfolio.apply_sell(pos, fill, now, note)
             await self._cash_from_wallet()
         else:
-            note = f"{reason}: realised amount unknown ({'none of its sales is on-chain' if sigs else 'no sale to look up'})"
+            what = ("its sales couldn't be looked up for an hour: check " + ", ".join(failed) if failed
+                    else "none of its sales is on-chain" if sigs else "no sale to look up")
+            note = f"{reason}: realised amount unknown ({what})"
             self.portfolio.write_off(pos, now, note)
         self.store.upsert_position(pos)
         self.store.event("reconcile", note, pos.mint, ts=now)
@@ -2295,6 +2470,7 @@ class Engine:
         msg = f"{pos.symbol}: {why}; position closed as {note}."
         log.warning(msg)
         await self.notifier.send("error", msg)
+        return True
 
     async def _reconcile_orphans(self, held: dict[str, tuple[int, int]], now: float) -> int:
         """Tokens worth execution.reconcile_min_sol or more held without a position on two sweeps in a row: an event
@@ -2381,7 +2557,8 @@ class Engine:
             reference_price_usd=price_sol * self.sol_price if self.sol_price else None,
         )
         try:
-            fill = await self.executor.sell(req)
+            with self._order_out():
+                fill = await self.executor.sell(req)
         except Exception as exc:
             log.warning("orphan sale of %s failed: %s", mint, exc)
             self.store.event("error", f"orphan sale exception: {exc}", mint, ts=now)
@@ -2636,10 +2813,16 @@ class Engine:
             self.copy_buys.pop(mint, None)
         # not while a trade is settling: its proceeds or stake would be booked on top of a balance that has them
         if self.wallet_balance is not None and not self._trading_in_flight():
+            epoch = self._trade_epoch
             try:
-                self.portfolio.cash_sol = await self.wallet_balance()
+                balance = await self.wallet_balance()
             except Exception as exc:
                 log.debug("wallet balance refresh failed: %s", exc)
+            else:
+                # an order that started while the balance was being read (a buy landing then was deducted twice:
+                # live-path audit Oct 15, finding 7) leaves the books as they are until the next quiet minute
+                if epoch == self._trade_epoch and not self._trading_in_flight():
+                    self.portfolio.cash_sol = balance
         equity = self.portfolio.equity_sol(self.sol_price)
         if self.start_equity is None and equity > 0:
             self.start_equity = equity
@@ -2749,6 +2932,8 @@ class Engine:
 
     async def run(self) -> None:
         self.restore_state()
+        if not self.executor.simulated:
+            self._spawn(self._adopt_buys())   # a buy that landed while the bot was down (finding 2)
         if self.check_updates:
             self._spawn(self._check_updates(announce=True))
         if self.copy_wallets and self.stream:

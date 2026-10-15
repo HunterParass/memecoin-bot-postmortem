@@ -20,6 +20,10 @@ from ..utils.clock import Clock
 log = logging.getLogger(__name__)
 
 
+class PriceUnavailable(Exception):
+    """The coin's price couldn't be read again after the latency."""
+
+
 class PaperExecutor:
     simulated = True
 
@@ -57,13 +61,15 @@ class PaperExecutor:
     async def _price_after_latency(self, req: OrderRequest) -> float | None:
         """The price an order fills against: the coin's price read again after the latency when the engine can, else
         the one the decision saw. Outside review, finding 4 (Oct 15): the latency was a sleep that didn't move the
-        price, so a coin falling while the order was on its way cost paper nothing."""
+        price, so a coin falling while the order was on its way cost paper nothing. A read that fails raises
+        PriceUnavailable: live can't trade then either (no route, no simulation), so paper doesn't fill at the
+        decision's old price (live-path audit Oct 15, finding 10). No reader, or nothing to read (a curve that just
+        completed), keeps the decision's price."""
         if self.requote is not None:
             try:
                 p = await self.requote(req)
             except Exception as exc:
-                log.debug("paper requote of %s failed: %s", req.mint, exc)
-                p = None
+                raise PriceUnavailable(str(exc)) from exc
             if p and p > 0:
                 return p
         return req.reference_price_usd
@@ -83,7 +89,10 @@ class PaperExecutor:
             return Fill(False, Side.BUY, req.mint, fees_sol=tx_fee, error="simulated: tx failed to land", simulated=True)
         # plus the token-account deposit (lost unless reclaimed after the exit, see close_empty_accounts)
         fixed = tx_fee + self.costs.account_cost_sol()
-        price = await self._price_after_latency(req)
+        try:
+            price = await self._price_after_latency(req)
+        except PriceUnavailable as exc:
+            return Fill(False, Side.BUY, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
         sol_price = req.sol_price_usd
         size = req.sol_amount or 0.0
         if not price or not sol_price or size <= 0:
@@ -110,7 +119,10 @@ class PaperExecutor:
         fail_rate = self.paper.fail_rate * (0.5 if req.urgent else 1.0)
         if self.rng.random() < fail_rate:
             return Fill(False, Side.SELL, req.mint, fees_sol=fixed, error="simulated: tx failed to land", simulated=True)
-        price = await self._price_after_latency(req)
+        try:
+            price = await self._price_after_latency(req)
+        except PriceUnavailable as exc:
+            return Fill(False, Side.SELL, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
         sol_price = req.sol_price_usd
         tokens = req.token_amount or 0.0
         if not price or not sol_price or tokens <= 0:
@@ -125,8 +137,9 @@ class PaperExecutor:
         fee_pct = self._fee_pct(req, req.market_cap_usd)
         out_sol = tokens * fill_price / sol_price
         net = out_sol * (1 - fee_pct / 100.0) - fixed
+        # signed, as live books it: a near-worthless coin's sale can cost more in fees than it brings (finding 8)
         return Fill(
-            True, Side.SELL, req.mint, sol_amount=max(0.0, net), token_amount=tokens, price_usd=fill_price,
+            True, Side.SELL, req.mint, sol_amount=net, token_amount=tokens, price_usd=fill_price,
             fees_sol=out_sol * fee_pct / 100.0 + fixed, signature=f"paper-{self.rng.getrandbits(48):x}", simulated=True,
         )
 

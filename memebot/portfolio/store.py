@@ -160,6 +160,11 @@ def _json(obj: Any) -> str:
     return json.dumps(obj, default=default, separators=(",", ":"))
 
 
+# A live order's row while its transaction is out (trade_in_flight): it begins like every unknown outcome, so the
+# reconciliation's look-ups (engine._close_missing, _adopt_buys) find the ones a stopped bot never settled.
+IN_FLIGHT = "unknown outcome: in flight (journaled before sending; the bot stopped before it settled)"
+
+
 class Store:
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
@@ -220,35 +225,43 @@ class Store:
         )
         self.conn.commit()
 
-    def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str,
-              latency_ms: float | None = None, sol_usd: float | None = None) -> None:
+    def trade_in_flight(self, ts: float, pos_id: str | None, mint: str, symbol: str, strategy: str, side: str,
+                        signature: str, sol_amount: float | None, token_amount: float | None, reason: str) -> None:
+        """A live transaction about to be sent, written before it goes out (live-path audit Oct 15, finding 2): a
+        bot that dies while it settles finds it at the restart as a trade of unknown outcome, which the
+        reconciliation looks up by its signature. trade() then replaces it with the outcome."""
         self.conn.execute(
-            "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, price_usd,"
-            " fees_sol, signature, simulated, success, reason, error, latency_ms, sol_usd)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                ts,
-                pos_id,
-                fill.mint,
-                symbol,
-                strategy,
-                getattr(fill.side, "value", str(fill.side)),
-                fill.sol_amount,
-                fill.token_amount,
-                fill.price_usd,
-                fill.fees_sol,
-                fill.signature,
-                int(fill.simulated),
-                int(fill.success),
-                reason,
-                fill.error,
-                latency_ms,
-                sol_usd,
-            ),
-        )
+            "INSERT INTO trades(ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, signature,"
+            " simulated, success, reason, error) VALUES (?,?,?,?,?,?,?,?,?,0,0,?,?)",
+            (ts, pos_id, mint, symbol, strategy, side, sol_amount, token_amount, signature, reason, IN_FLIGHT))
+        self.conn.commit()
+
+    def trade(self, ts: float, pos_id: str | None, symbol: str, strategy: str, fill: Any, reason: str,
+              latency_ms: float | None = None, sol_usd: float | None = None, position: Any = None) -> None:
+        """One order's outcome. It replaces the order's in-flight row (same signature) when there is one. With
+        `position`, the position is saved in the same commit: a sale's proceeds and the position they closed can't
+        be split by a crash between two writes (live-path audit Oct 15, finding 2)."""
+        values = (ts, pos_id, fill.mint, symbol, strategy, getattr(fill.side, "value", str(fill.side)),
+                  fill.sol_amount, fill.token_amount, fill.price_usd, fill.fees_sol, fill.signature,
+                  int(fill.simulated), int(fill.success), reason, fill.error, latency_ms, sol_usd)
+        cols = ("ts, position_id, mint, symbol, strategy, side, sol_amount, token_amount, price_usd, fees_sol, "
+                "signature, simulated, success, reason, error, latency_ms, sol_usd")
+        cur = None
+        if fill.signature:
+            cur = self.conn.execute(
+                f"UPDATE trades SET ({cols}) = ({','.join('?' * len(values))}) WHERE id = (SELECT id FROM trades "
+                f"WHERE signature = ? AND error = ? ORDER BY id DESC LIMIT 1)", (*values, fill.signature, IN_FLIGHT))
+        if cur is None or cur.rowcount == 0:
+            self.conn.execute(f"INSERT INTO trades({cols}) VALUES ({','.join('?' * len(values))})", values)
+        if position is not None:
+            self._upsert_position(position)
         self.conn.commit()
 
     def upsert_position(self, p: Any) -> None:
+        self._upsert_position(p)
+        self.conn.commit()
+
+    def _upsert_position(self, p: Any) -> None:
         pnl = p.realized_sol - p.entry_sol if not p.is_open else None
         self.conn.execute(
             "INSERT OR REPLACE INTO positions(id, mint, symbol, strategy, stage, opened_at, closed_at, entry_price_usd,"
@@ -274,7 +287,6 @@ class Store:
                 _json({k: v for k, v in asdict(p).items() if k != "price_samples"}),
             ),
         )
-        self.conn.commit()
 
     def equity(self, ts: float, equity_sol: float, cash_sol: float, open_positions: int, regime: str) -> None:
         self.conn.execute(

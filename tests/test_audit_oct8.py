@@ -65,6 +65,9 @@ async def test_a_landed_sale_of_unknown_outcome_is_booked_when_the_retry_finds_n
         return Fill(False, Side.SELL, req.mint, error="no token balance")
     ex.sell = no_tokens
     await eng._sell(pos, 1.0, "sell into BOOST", False, clock.now(), 1e-5)
+    assert pos.is_open                       # one zero read isn't proof (live-path audit Oct 15, finding 3)
+    clock.advance(31)
+    await eng._sell(pos, 1.0, "sell into BOOST", False, clock.now(), 1e-5)
     assert not pos.is_open and pos.realized_sol == pytest.approx(0.15)
     assert "landed for 0.1500 SOL" in pos.exit_reason
     assert any("wallet has no tokens left" in m for _, m in sent)

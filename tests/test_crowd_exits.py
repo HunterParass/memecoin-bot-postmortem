@@ -94,7 +94,12 @@ async def test_retried_normal_sells_keep_slippage_tight():
         await eng._sell(p, 1.0, "stop loss", False, clock.now(), 1.0)
     assert max(seen[:3]) <= eng.cfg.execution.max_normal_slippage_bps
     assert max(seen[3:6]) <= eng.cfg.execution.emergency_slippage_bps
-    assert seen[6] > eng.cfg.execution.emergency_slippage_bps
+    # a normal sale never goes past the emergency limit, however many tries fail (it reached 9,900 = a 99% loss
+    # signed for after 6: live-path audit Oct 15, finding 4); an urgent one stops at max_slippage_bps
+    assert seen[6] == eng.cfg.execution.emergency_slippage_bps
+    eng._slip_fails[p.mint] = 12
+    await eng._sell(p, 1.0, "emergency: crash", True, clock.now(), 1.0)
+    assert seen[-1] == eng.cfg.execution.max_slippage_bps == 5000
 
 
 def test_quiet_hours_raise_the_edge_bar():

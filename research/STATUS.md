@@ -71,6 +71,13 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 
 **The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Switch the gate to it once it has run a while.
 
+**Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never
+signing a third party's transaction unsimulated, every transaction journaled before it is sent (a stop mid-trade is
+settled at the restart, a landed buy adopted), no write-off on one zero read or a failed look-up, a 50% slippage
+ceiling (was 99%), no wallet-wide fill measurement, signed proceeds, failed-sale fees on the position, and paper no
+longer filling at an old price (research/REVIEW_OCT15.md). The fork rehearsal's pool round trip passes on this code;
+run its curve mode on the home PC (`python research/live_rehearsal.py curve`) before the first real trade.
+
 research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 - **#311:** Jupiter's /build now returns `route_v2`, which the signing guard refused: every live trade would have
   failed as "unsafe route". Fixed and tested Oct 13. `memebot live-check --swap` must pass the week you go live.

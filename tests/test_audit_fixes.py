@@ -77,6 +77,9 @@ async def test_tokens_gone_from_wallet_still_count_as_a_closed_trade():
 
     eng.executor.sell = gone
     await eng.sell_position(p.mint)
+    assert p.is_open                       # one zero read proves nothing (live-path audit Oct 15, finding 3)
+    clock.advance(31)
+    await eng.sell_position(p.mint)        # still none 30 s later: gone
     assert not p.is_open and eng.stats.exits == 1
     assert eng.risk.state.consecutive_losses == 1
 

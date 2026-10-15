@@ -615,7 +615,8 @@ class ExecutionConfig(BaseModel):
     # and a slow RPC lets sends expire before they land: check the first real fills before turning it on.
     build_blockhash_slots: int = 0
     # Simulate every transaction the bot builds from a third-party API (PumpPortal) before sending it, and
-    # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133).
+    # refuse one that would fail or move more SOL out of the wallet than the order allows (Ideas #133). Since Oct 15
+    # a third-party transaction is simulated whatever this says, urgent sales included (live-path audit, finding 1).
     simulate_before_send: bool = True
     # Live only: price the priority fee from what recent transactions on the trade's own pool paid (Ideas #132;
     # pump.fun's program when the pool isn't known) instead of the fixed priority_fee_sol: this percentile, for a
@@ -648,6 +649,10 @@ class ExecutionConfig(BaseModel):
     # Retried non-emergency sells never widen past this for their first 3 tries (loose slippage
     # invites sandwich bots). Emergencies and stuck exits can go wider.
     max_normal_slippage_bps: int = 1200
+    # The widest a retried sale ever goes. A normal sale stops at emergency_slippage_bps; an urgent one (a crash,
+    # a rug) may widen to this. It was 9,900 (a 99% loss allowed) for both after 6 failed tries: a stuck exit
+    # signed away almost all of the quote (live-path audit Oct 15, finding 4).
+    max_slippage_bps: int = 5000
     # Live only: this often (0 = never) the wallet's tokens are compared with the open positions, since an order
     # whose outcome was unknown can leave tokens without a position, or a position whose tokens are gone. Tokens
     # worth reconcile_min_sol or more held without a position get one alert each (and are sold through the normal

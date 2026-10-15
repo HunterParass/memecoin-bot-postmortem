@@ -260,7 +260,11 @@ async def test_a_landed_sale_of_unknown_outcome_is_booked_on_top_of_a_wallet_rea
     await settle(eng)
     assert a.is_open and chain.sent == ["SIG0"] and eng.portfolio.cash_sol == pytest.approx(1.0)
     await eng.record_equity_once()      # the wallet read has its SOL
-    clock.advance(10)                   # the BOOST retry: no tokens, so the landed sale is found and booked
+    clock.advance(10)                   # the BOOST retry reads no tokens: not proof yet (live-path audit Oct 15, #3)
+    await eng.fast_exits_once()
+    await settle(eng)
+    assert a.is_open
+    clock.advance(31)                   # still none 30 s later: the landed sale is found and booked
     await eng.fast_exits_once()
     await settle(eng)
     assert not a.is_open and a.realized_sol == pytest.approx(PROCEEDS)
@@ -574,6 +578,9 @@ async def test_verified_a_journaled_sale_of_unknown_outcome_that_landed_is_booke
     assert b.hybrid_sell and b.failed_sells == 1
     await eng2.fast_exits_once()
     await settle(eng2)
+    eng2.clock.advance(31)              # the zero read confirmed 30 s on (live-path audit Oct 15, finding 3)
+    await eng2.fast_exits_once()
+    await settle(eng2)
     assert chain.sent == ["SIG0"]
     assert not b.is_open and b.realized_sol == pytest.approx(PROCEEDS)
     eng2.store.close()
@@ -604,7 +611,11 @@ async def test_verified_each_failed_sale_books_its_fee_once_across_background_re
         await settle(eng)
         clock.advance(10)
     assert len(tries) == 4 and not a.is_open
-    assert eng.portfolio.cash_sol == pytest.approx(cash0 - 3 * fee + a.realized_sol)
+    # the three failed attempts' fees are the position's cost too (live-path audit Oct 15, finding 9): its result
+    # and the cash agree, and its fees count them
+    proceeds = eng.store.query("SELECT sol_amount FROM trades WHERE success=1 AND side='sell'")[0]["sol_amount"]
+    assert a.realized_sol == pytest.approx(proceeds - 3 * fee) and a.fees_sol >= 3 * fee
+    assert eng.portfolio.cash_sol == pytest.approx(cash0 + a.realized_sol)
     assert tries[1] > tries[0] and eng._slip_fails.get("AAA") is None
     failed = eng.store.query("SELECT fees_sol FROM trades WHERE success=0")
     assert [r["fees_sol"] for r in failed] == [fee] * 3

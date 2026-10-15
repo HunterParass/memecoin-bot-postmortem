@@ -7,7 +7,7 @@ import time
 import uuid
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 
 class Stage(str, enum.Enum):
@@ -159,6 +159,9 @@ class OrderRequest:
     decimals: int = 6
     priority_fee_sol: float | None = None  # PumpPortal priority fee for this order (None = execution default)
     dex_id: str | None = None              # where the token trades (venue fee tier)
+    # Live: called with the transaction's signature just before it is first sent, so the journal holds it even if
+    # the bot dies before the outcome comes back (outside review, live-path audit Oct 15, finding 2)
+    on_send: Callable[[str], None] | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass

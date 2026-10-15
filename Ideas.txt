@@ -3359,6 +3359,18 @@ and graduation price curves (`memebot migration-curve`).
     - The shadow export now also carries each trade's result under the bot's exits (policy_ret_pct, policy_key).
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: RUN pace_week_study.py IN THE FIRST WEEK HOME
 
+317. The live-path audit: ChatGPT read the real-money code, read-only   [OCT 15: 10 FINDINGS, ALL HOLD, ALL FIXED]
+    research/REVIEW_OCT15.md has the table. The worst three before the fix: (1) on the PumpPortal and Jupiter /order
+    routers (not the default), an urgent sale signed a transaction built by someone else without simulating it when
+    the node couldn't simulate, so a tampered builder could have sent the wallet away during a crash; (2) a bot that
+    stopped mid-trade lost track of it: a landed buy became an untracked holding left to ride, a landed sale was
+    written off as a total loss; (4) a sale whose retries kept failing widened to 99% slippage. All fixed and tested
+    by injecting each fault. Paper changes slightly: a failed price re-read now fails the order instead of filling
+    at the old price, and a failed sale's fees count against its trade. Real money was never on.
+    The mainnet-fork rehearsal's pool round trip passes on the fixed code (the book within 0.01 points of the
+    wallet). Before the first real trade: its curve mode on the home PC (`python research/live_rehearsal.py curve`).
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: REHEARSE ON THE FORK, THEN THE GATE DECIDES
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

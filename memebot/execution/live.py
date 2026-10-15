@@ -175,9 +175,28 @@ class LiveExecutor:
         if meas is None or meas["err"] or meas["d_raw"] >= 0:
             return None
         dec = meas["decimals"] if meas["decimals"] is not None else 6
-        return Fill(True, Side.SELL, mint, sol_amount=max(0, meas["d_lamports"]) / LAMPORTS_PER_SOL,
+        # signed: a sale of a near-worthless coin can net less than its fees (live-path audit Oct 15, finding 8)
+        return Fill(True, Side.SELL, mint, sol_amount=meas["d_lamports"] / LAMPORTS_PER_SOL,
                     token_amount=-meas["d_raw"] / 10**dec, fees_sol=meas["fee"] / LAMPORTS_PER_SOL,
                     signature=signature)
+
+    async def landed_buy(self, signature: str, mint: str) -> Fill | None:
+        """A buy whose outcome was unknown (or that was in flight when the bot stopped), measured from its
+        transaction record: a Fill if it landed and bought `mint`, else None (not found, failed, or no tokens came)."""
+        try:
+            new_accounts = token_accounts(self.wallet.pubkey, mint)
+        except ValueError:
+            new_accounts = []
+        meas = fill_from_tx(await self.rpc.get_transaction(signature), self.wallet.pubkey, mint, new_accounts)
+        if meas is None or meas["err"] or meas["d_raw"] <= 0:
+            return None
+        dec = meas["decimals"] if meas["decimals"] is not None else 6
+        sol = -meas["d_lamports"] / LAMPORTS_PER_SOL
+        rent = meas.get("rent", 0) / LAMPORTS_PER_SOL if self.exe.close_empty_accounts else 0.0
+        if rent > 0:
+            sol = max(0.0, sol - rent) + CLOSE_ACCOUNT_FEE_SOL
+        return Fill(True, Side.BUY, mint, sol_amount=sol, token_amount=meas["d_raw"] / 10**dec,
+                    fees_sol=meas["fee"] / LAMPORTS_PER_SOL, signature=signature)
 
     async def _held(self) -> dict[str, int]:
         """Our token accounts that hold tokens (address -> raw amount): a transaction we sign must leave them alone,
@@ -240,15 +259,25 @@ class LiveExecutor:
         min_out = int(order.out_amount * (1 - max(req.slippage_bps, int(float(order.slippage_bps or 0))) / 10_000))
         problem, _ = await self._check_built(order.transaction, req, sol_before, tok_before,
                                              amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0, min_out,
-                                             ORDER_FEE_SOL, held, self._spend(in_mint, amount), out_mint)
+                                             ORDER_FEE_SOL, held, self._spend(in_mint, amount), out_mint,
+                                             third_party=True)
         if problem:
             log.warning("refusing %s of %s: %s", side.value, req.mint, problem)
             return Fill(False, side, req.mint, error=problem)
         signed = self.wallet.sign_tx_b64(order.transaction)
-        res = await self.jupiter.execute(signed, order.request_id)
+        sig = signature_of(base64.b64decode(signed))
+        self._before_send(req, sig)
+        try:
+            res = await self.jupiter.execute(signed, order.request_id)
+        except Exception as exc:
+            # Jupiter may have landed it before the answer was lost (a timeout): its signature is ours to look up,
+            # like any send whose outcome we couldn't settle (live-path audit Oct 15, finding 6)
+            log.warning("jupiter execute of %s failed (%s); its outcome is unknown", sig, exc)
+            return Fill(False, side, req.mint, signature=sig, error=f"{UNKNOWN_OUTCOME}: execute failed: {exc}"[:300])
         ok = res.get("status") == "Success"
         if not ok:
-            return Fill(False, side, req.mint, signature=res.get("signature"), error=f"execute failed: code {res.get('code')} {res.get('error', '')}")
+            return Fill(False, side, req.mint, signature=res.get("signature") or sig,
+                        error=f"execute failed: code {res.get('code')} {res.get('error', '')}")
         in_amt = int(res.get("totalInputAmount") or res.get("inputAmountResult") or 0)
         out_amt = int(res.get("totalOutputAmount") or res.get("outputAmountResult") or 0)
         decimals = token_decimals if token_decimals is not None else req.decimals
@@ -261,7 +290,7 @@ class LiveExecutor:
         price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
         fee_sol = sol * order.fee_bps / 10_000
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price,
-                    fees_sol=fee_sol, signature=res.get("signature"))
+                    fees_sol=fee_sol, signature=res.get("signature") or sig)
 
     # ---- PumpPortal (bonding curve) ------------------------------------------
     async def _pumpportal_trade(self, req: OrderRequest, action: str, amount: float | str, denominated_in_sol: bool) -> Fill:
@@ -291,6 +320,17 @@ class LiveExecutor:
                                             spend_lamports=int(float(amount) * LAMPORTS_PER_SOL)
                                             if action == "buy" else None)
 
+    def _before_send(self, req: OrderRequest, sig: str | None) -> None:
+        """Hand the signature to the order's journal hook before the transaction first goes out: a bot that dies
+        while it settles still knows what it sent (live-path audit Oct 15, finding 2). A journal that can't be
+        written doesn't stop the trade."""
+        if req.on_send is None or not sig:
+            return
+        try:
+            req.on_send(sig)
+        except Exception as exc:
+            log.error("couldn't journal %s before sending it: %s", sig, exc)
+
     async def _send_and_measure(self, req: OrderRequest, signed: bytes, sol_before: float, tok_before: int,
                                 decimals: int | None, last_valid_block_height: int | None = None,
                                 spend_lamports: int | None = None, fee_sol: float | None = None) -> Fill:
@@ -301,6 +341,7 @@ class LiveExecutor:
         side, me = req.side, self.wallet.pubkey
         b64 = base64.b64encode(signed).decode()
         sig = signature_of(signed)
+        self._before_send(req, sig)
         try:
             sig = await self.rpc.send_transaction(b64) or sig
         except Exception as exc:
@@ -335,7 +376,9 @@ class LiveExecutor:
                 return Fill(False, side, req.mint, signature=sig, error=f"tx error: {meas['err']}",
                             fees_sol=meas["fee"] / LAMPORTS_PER_SOL)
             dec = meas["decimals"] if meas["decimals"] is not None else (decimals or req.decimals)
-            sol = abs(meas["d_lamports"]) / LAMPORTS_PER_SOL
+            # a buy's SOL out, a sale's SOL in: signed, so a sale that nets less than its fees books a loss, not the
+            # same amount as a gain (live-path audit Oct 15, finding 8)
+            sol = (-meas["d_lamports"] if side == Side.BUY else meas["d_lamports"]) / LAMPORTS_PER_SOL
             tokens = abs(meas["d_raw"]) / 10**dec
             fees = meas["fee"] / LAMPORTS_PER_SOL
             rent = meas.get("rent", 0) / LAMPORTS_PER_SOL if self.exe.close_empty_accounts else 0.0
@@ -346,29 +389,35 @@ class LiveExecutor:
                 sol = max(0.0, sol - rent) + CLOSE_ACCOUNT_FEE_SOL
             if side == Side.BUY and spend_lamports:
                 fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)   # the fee (plus any other new account's rent)
+        elif side == Side.SELL or not spend_lamports:
+            # The node never returned the record. The wallet's SOL can't stand in for it: another trade settling at
+            # the same moment moves it too, and two sales measured that way each booked both (live-path audit Oct
+            # 15, finding 5). The sale stays unresolved; its record prices it later (engine._close_missing).
+            log.warning("no transaction record for %s yet: its fill stays unknown until the record is found", sig)
+            return Fill(False, side, req.mint, signature=sig,
+                        error=f"{UNKNOWN_OUTCOME}: confirmed, but the node has no record of it yet")
         else:
-            # the node never returned the record: fall back to the wallet, re-reading while a lagging node shows
-            # no change (other trades landing meanwhile can still blur this, so it's logged)
-            log.warning("no transaction record for %s: measuring the fill from the wallet instead", sig)
-            tokens = sol = 0.0
-            fees = 0.0
+            # A buy: the SOL it spent is the order's own (slippage is on the tokens), and the tokens are this coin's,
+            # which no other trade moves (one position per coin): neither needs the wallet-wide balance
+            log.warning("no transaction record for %s: the buy's tokens read from the wallet, its SOL from the order", sig)
+            tokens = 0.0
+            sol = spend_lamports / LAMPORTS_PER_SOL + (fee_sol or 0.0)
+            fees = fee_sol or 0.0
             for k in range(self.meta_tries):
                 try:
-                    sol_after = await self.rpc.get_balance_sol(me)
                     tok_after, dec2 = await self.rpc.get_token_balance(me, req.mint)
                 except Exception as exc:
                     log.debug("balance read failed: %s", exc)
                     await asyncio.sleep(self.meta_wait_s)
                     continue
-                dec = dec2 or decimals or req.decimals
-                tokens, sol = abs(tok_after - tok_before) / 10**dec, abs(sol_after - sol_before)
+                tokens = max(0, tok_after - tok_before) / 10**(dec2 or decimals or req.decimals)
                 if tokens > 0:
                     break
                 await asyncio.sleep(self.meta_wait_s)
         if tokens <= 0:
             return Fill(False, side, req.mint, signature=sig,
                         error=f"{UNKNOWN_OUTCOME}: confirmed, but no {req.mint[:6]} tokens moved in our record of it")
-        price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd) else None
+        price = (sol * req.sol_price_usd / tokens) if (tokens and req.sol_price_usd and sol > 0) else None
         return Fill(True, side, req.mint, sol_amount=sol, token_amount=tokens, price_usd=price, fees_sol=fees,
                     signature=sig)
 
@@ -492,41 +541,54 @@ class LiveExecutor:
 
     async def _check_built(self, b64: str, req: OrderRequest, sol_before: float, tok_before: int,
                            spend_sol: float, min_out: int, fee_sol: float, held: dict[str, int] | None = None,
-                           spend: dict[str, int] | None = None, out_mint: str | None = None
-                           ) -> tuple[str | None, int | None]:
+                           spend: dict[str, int] | None = None, out_mint: str | None = None,
+                           third_party: bool = False) -> tuple[str | None, int | None]:
         """Simulate a /build swap: it must succeed, take no more SOL than the order allows, and deliver what
         the route promised (the tokens of a buy, the SOL of a sell), and leave every other token account of ours
         as it was (`held`, token_guard). Always on for this route: the bot assembled the transaction from
         instructions it didn't write. `b64` is unsigned. Returns (why not to send it, or None; the compute units the
-        simulation used, when it said)."""
+        simulation used, when it said).
+
+        An urgent sale may go out without a complete simulation only on the /build route, whose every instruction
+        check_route has already read (only swap programs, nothing of ours sent elsewhere, the minimum out enforced
+        on-chain). A `third_party` transaction (Jupiter's /order, built whole by someone else) is never signed
+        unsimulated, urgent or not: nothing else stands between it and the wallet (live-path audit Oct 15, finding 1)."""
         me = self.wallet.pubkey
+        relax = req.urgent and not third_party
         atas = token_accounts(me, out_mint or req.mint) if req.side == Side.BUY else []
         others = [a for a in held or {} if a not in atas]
         try:
             res = await self.rpc.simulate_transaction(b64, watch=[me, *atas, *others])
         except Exception as exc:
-            return (None if req.urgent else f"simulation unavailable: {exc}"), None
+            if relax:
+                log.error("URGENT SALE of %s signed WITHOUT a simulation (%s): the route's structure was checked, "
+                          "its outcome was not", req.mint, exc)
+                return None, None
+            return f"simulation unavailable: {exc}", None
         value = (res or {}).get("value") or {}
         try:
             units = int(value.get("unitsConsumed") or 0) or None
         except (TypeError, ValueError):
             units = None
         accounts = value.get("accounts") or []
-        problem = self._judge_built(value, req, sol_before, tok_before, spend_sol, min_out, fee_sol, len(atas))
+        problem = self._judge_built(value, req, sol_before, tok_before, spend_sol, min_out, fee_sol, len(atas),
+                                    relax=relax)
         if problem is None and others and not value.get("err") and len(accounts) == 1 + len(atas) + len(others):
             problem = token_guard(others, accounts[1 + len(atas):], held or {}, me, spend or {})
-        elif problem is None and others and not req.urgent:
+        elif problem is None and others and not relax:
             problem = "simulation didn't return our token accounts"
         return problem, units
 
     def _judge_built(self, value: dict, req: OrderRequest, sol_before: float, tok_before: int,
-                     spend_sol: float, min_out: int, fee_sol: float, n_atas: int = 2) -> str | None:
+                     spend_sol: float, min_out: int, fee_sol: float, n_atas: int = 2,
+                     relax: bool | None = None) -> str | None:
+        relax = req.urgent if relax is None else relax
         if value.get("err"):
             return f"simulated transaction fails: {value['err']}"
         accounts = value.get("accounts") or []
         after = accounts[0] if accounts else None
         if not after or after.get("lamports") is None:
-            return None if req.urgent else "simulation didn't return the wallet"
+            return None if relax else "simulation didn't return the wallet"
         change = after["lamports"] / LAMPORTS_PER_SOL - sol_before
         if req.side == Side.BUY:
             # exactly `spend_sol` goes in (slippage is on the tokens out), plus the fee and new accounts' rent:
@@ -570,16 +632,17 @@ class LiveExecutor:
         A program error always refuses. So does a wallet that would lose more SOL than the order allows
         (the buy amount with its slippage, plus fees and a token account's rent; a sell must not cost more
         than fees), which is what a malicious or broken transaction builder would do."""
-        if not self.exe.simulate_before_send:
-            return None
+        # Always, whatever simulate_before_send says and however urgent the sale: PumpPortal builds the whole
+        # transaction, and the signer checks only who signs, not where the SOL goes. An urgent sale whose simulation
+        # is unavailable fails and is retried (BOOST: every 10 s) rather than signed blind (live-path audit Oct 15,
+        # finding 1: a tampered builder could otherwise send the whole wallet away during a crash).
         me = self.wallet.pubkey
         atas = token_accounts(me, req.mint) if req.side == Side.BUY else []
         others = [a for a in held or {} if a not in atas]
         try:
             res = await self.rpc.simulate_transaction(b64, watch=[me, *atas, *others])
         except Exception as exc:
-            # the RPC itself failed: don't block an urgent sell on that, but don't buy blind either
-            return None if req.urgent else f"simulation unavailable: {exc}"
+            return f"simulation unavailable: {exc}"
         value = (res or {}).get("value") or {}
         if value.get("err"):
             return f"simulated transaction fails: {value['err']}"

@@ -215,11 +215,15 @@ async def test_pumpportal_transactions_are_simulated_and_refused_when_they_fail_
     down = SimRpc(RuntimeError("rpc down"))
     fill = await buy(down)
     assert not fill.success and "simulation unavailable" in fill.error      # never buy blind
-    ex = LiveExecutor(ExecutionConfig(router="auto"), Wallet(kp), SimRpc(RuntimeError("rpc down")), None, FakePP())
-    ex.rpc.token_raw = 5 * 10**6
-    sell = await ex.sell(OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.CURVE, token_amount=5.0, decimals=6,
-                                      slippage_bps=2500, sol_price_usd=117.0, urgent=True))
-    assert ex.rpc.sent                                                       # an urgent sell still goes out
+    # an urgent sale isn't signed blind either: PumpPortal builds the whole transaction, and a tampered one could
+    # send the wallet away (live-path audit Oct 15, finding 1). It fails and is retried.
+    for switch in (True, False):
+        ex = LiveExecutor(ExecutionConfig(router="auto", simulate_before_send=switch), Wallet(kp),
+                          SimRpc(RuntimeError("rpc down")), None, FakePP())
+        ex.rpc.token_raw = 5 * 10**6
+        sell = await ex.sell(OrderRequest(mint=COIN, side=Side.SELL, stage=Stage.CURVE, token_amount=5.0,
+                                          decimals=6, slippage_bps=2500, sol_price_usd=117.0, urgent=True))
+        assert not sell.success and "simulation unavailable" in sell.error and not ex.rpc.sent
 
 
 async def test_priority_fee_follows_the_network_when_asked_and_stays_clamped():

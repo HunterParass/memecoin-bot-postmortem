@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..models import Fill, Position, PositionStatus, Signal
+from ..models import Fill, Position, PositionStatus, Signal, Stage
 from ..utils.version import code_version
 
 
@@ -74,6 +74,39 @@ class Portfolio:
         )
         self.cash_sol -= fill.sol_amount
         self.positions[sig.mint] = pos
+        return pos
+
+    def adopt(self, info: dict, fill: Fill, now: float, decimals: int = 6, sol_price: float | None = None) -> Position:
+        """A live buy that landed without being settled (the bot stopped while it was out, or its outcome came back
+        unknown), opened as the position it would have been, from what was saved before it was sent (engine
+        BUYS_IN_FLIGHT_KEY) and its measured fill (live-path audit Oct 15, finding 2)."""
+        try:
+            stage = Stage(info.get("stage") or Stage.CURVE.value)
+        except ValueError:
+            stage = Stage.CURVE
+        price = fill.price_usd or ((fill.sol_amount * sol_price / fill.token_amount)
+                                   if sol_price and fill.token_amount else 0.0) or float(info.get("price_usd") or 0.0)
+        pos = Position(
+            mint=fill.mint,
+            symbol=info.get("symbol") or fill.mint[:6],
+            strategy=info.get("strategy") or "boost",
+            stage=stage,
+            entry_price_usd=price,
+            entry_sol=fill.sol_amount,
+            tokens=fill.token_amount,
+            opened_at=float(info.get("ts") or now),
+            fees_sol=fill.fees_sol,
+            entry_liquidity_usd=info.get("liquidity_usd"),
+            last_price_usd=price,
+            last_update=now,
+            score=float(info.get("score") or 0.0),
+            creator=info.get("creator"),
+            decimals=decimals,
+            pair_address=info.get("pair_address"),
+            code_version=code_version(),
+        )
+        self.cash_sol -= fill.sol_amount
+        self.positions[fill.mint] = pos
         return pos
 
     def apply_sell(self, pos: Position, fill: Fill, now: float, reason: str) -> bool:

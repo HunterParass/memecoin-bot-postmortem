@@ -29,3 +29,27 @@ about half a single trade's, so the bad swings are missing) and ran at that week
 records ~100). It found a real weakness in its own design, which our version shares: tests that renew on a timer,
 each needing a higher bar, leave a chance of never passing even with a real edge. To revisit once real data is in:
 one test per settings version instead of a 90-day timer. Its break-even share on that week: ~75%, 95% range 69-83%.
+
+## The live-path audit (Oct 15, ChatGPT read-only at 9e606a0), checked and fixed
+
+Ten findings on the real-money path (paper unaffected except 8 and 10). All ten hold against the code; all ten are
+fixed, each with a test that injects the fault (tests/test_live_path_audit_oct15.py; two were mutation-checked: the
+test fails with its fix taken out). Real money was never on, so nothing was lost.
+
+| # | Finding (short) | Checked | Fix |
+|---|---|---|---|
+| 1 | An urgent sale signs a third party's transaction unchecked when the simulation is unavailable (PumpPortal; Jupiter /order) | holds on the two non-default routers; the default /build route's instructions are checked one by one (check_route) | PumpPortal and /order transactions are never signed without a simulation, urgent or not, whatever `simulate_before_send` says: the sale fails and retries. /build keeps its urgent fallback, logged as an error |
+| 2 | A stop mid-trade: a buy is journaled only after it settles; a sale's row and its position are two writes with a wallet read between them | holds | Every live transaction is journaled (signature, side, size) just before it is first sent; the outcome replaces that row. A sale and its position are one commit, before any await. A buy that landed while the bot was down (or came back unknown) is adopted as the position it would have been, from its record, else the wallet's tokens for the order's SOL after 2 min |
+| 3 | One zero read closes a position; a failed look-up writes it off for good | holds | A zero read closes only if a fresh read 30 s later agrees. A look-up that fails postpones the close (up to an hour, then the write-off names the signatures to check) |
+| 4 | Retries widen any sale to 9,900 bps (a 99% loss signed for) | holds | `execution.max_slippage_bps` (5,000): a normal sale stops at the emergency limit (2,500), an urgent one at 5,000 |
+| 5 | Without a transaction record, two sales measured from the wallet each book both | holds | No wallet-wide SOL ever: a sale without its record stays unknown until the record prices it; a buy reads its own coin's tokens and the order's SOL |
+| 6 | Jupiter /order: a timed-out execute escapes without its signature | holds (non-default router) | The signature is journaled before execute; a failed execute is an unknown outcome with it |
+| 7 | The minute's wallet read can span a buy and deduct it twice | likely, as stated | Every order bumps a trade epoch at its start and end; a wallet read that spanned one isn't taken (the next quiet minute is) |
+| 8 | A sale that nets less than its fees is booked as a positive amount | holds (live: abs(); recovery and paper: clamped to 0) | Signed proceeds everywhere (live, recovery, paper) |
+| 9 | Failed-sale fees leave the cash but not the position's result | holds | They are charged to the position (its result and its fees) |
+| 10 | Paper fills at the decision's old price when its price re-read fails | holds | A failed re-read fails the paper order (live can't trade then either); no reader keeps the old price |
+
+Fork rehearsal re-run on this code (Oct 15, research/live_rehearsal.py pool, a graduated October coin, 0.05 SOL):
+buy and sale both OK through the bot's own LiveExecutor, the book -5.60% against the wallet's -5.59%. The curve
+mode needs pump.fun's coin list, which refuses this cloud server (HTTP 403): run `python research/live_rehearsal.py
+curve` on the home PC before the first real trade. Still open from earlier: #272/#288 on the first real fills.

@@ -44,9 +44,12 @@ async def test_paper_fills_at_the_price_read_after_its_latency():
 
     async def broken(r):
         raise RuntimeError("rpc down")
-    for q in (broken, None):
-        ex.requote = q
-        assert (await ex.sell(req(Side.SELL))).price_usd == pytest.approx(base.price_usd)
+    ex.requote = broken                         # live can't trade without the chain either: no fill at an old price
+    for side in (Side.SELL, Side.BUY):          # (live-path audit Oct 15, finding 10)
+        f = await getattr(ex, side.value)(req(side))
+        assert not f.success and "price unavailable" in f.error
+    ex.requote = None                           # no reader at all: the decision's price
+    assert (await ex.sell(req(Side.SELL))).price_usd == pytest.approx(base.price_usd)
 
 
 class Reader:
