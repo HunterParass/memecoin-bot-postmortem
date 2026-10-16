@@ -3422,6 +3422,20 @@ and graduation price curves (`memebot migration-curve`).
     records scan_source ("board"), so the data before and after can be told apart. The 16 h gap is lost.
     IMPORTANCE 10 | RISK low | COST free | EFFORT done | MY CALL: PULL AND RESTART (OR TELEGRAM /update)
 
+320. An insider-wallet tracker ("KestrelTerminal", seen in a video Oct 16)   [IDEA, NOT BUILT: WAIT FOR F]
+    A video pitched "KestrelTerminal" for following insider wallets ("legal, stupid money"). Two web searches
+    (Oct 16) found no website, docs, reviews or mentions of it, so treat the video as an ad until shown otherwise.
+    Watching wallets is legal (it's all public on-chain data); the money claim is the pitch. What we already know:
+    copying "smart" wallets lost 7.6% a trade at 5 s behind and broke even at 1 s (#70, research/copy_trading_study.py),
+    and the typical memecoin "insider" is the dev's sniper cluster that sells into the first buyers (#101; `memebot
+    find-insiders` is built, off). So not as a copy-trader. The one use that could pay: insiders as a FILTER on
+    BOOST buys (skip a coin whose launch cluster still holds a lot at 85%, or is selling) and as an exit (#179's alarm
+    already watches the biggest holders). F, the home PC's export, already tests the concentration leads this rests on
+    (L1 top wallet's share of the tape, L3 biggest holder, L5 one-wallet climb). Plan: read F first; only if one of
+    those leads holds, build a cluster tracker on what exists (funder tracing #25/#61, the holder snapshot at each
+    trigger, PumpPortal account trades), pre-register it, and paper-test it as a shadow variant.
+    IMPORTANCE 4 | RISK HIGH as copy-trading, low as a filter | COST free (Helius) | EFFORT medium | MY CALL: WAIT FOR F
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
