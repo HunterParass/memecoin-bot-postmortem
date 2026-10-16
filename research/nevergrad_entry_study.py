@@ -433,11 +433,15 @@ def variant_vs_rule(path: Path, after: str | None, label: str, until_end: bool =
 
 def decomposition(rows, label):
     n = len(rows)
+    if not n:
+        print(f"  {label}: no buys")
+        return
     ng = [r for r in rows if r["ng"]]
     gr = [r for r in rows if not r["ng"]]
-    print(f"  {label}: {n} buys, {len(ng)} never graduated ({len(ng) / n:.0%}), avg {st.mean(r['ret'] for r in rows):+.1f}"
-          f" a trade after costs; never-graduates avg {st.mean(r['ret'] for r in ng):+.1f}, graduates"
-          f" {st.mean(r['ret'] for r in gr):+.1f}; a perfect never-graduate filter would add"
+    m = lambda xs: st.mean(xs) if xs else float("nan")  # noqa: E731
+    print(f"  {label}: {n} buys, {len(ng)} never graduated ({len(ng) / n:.0%}), avg {m([r['ret'] for r in rows]):+.1f}"
+          f" a trade after costs; never-graduates avg {m([r['ret'] for r in ng]):+.1f}, graduates"
+          f" {m([r['ret'] for r in gr]):+.1f}; a perfect never-graduate filter would add"
           f" {-sum(r['ret'] for r in ng) / n:+.1f} points a trade")
 
 
@@ -445,6 +449,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fresh", help="a newer `memebot export-shadow` CSV: the out-of-sample test F")
     args = ap.parse_args()
+    if not (ROOT / "data/nongrad/replay.jsonl").exists():
+        # the screen's sets W and O live in data/, which only the research machine has (the home PC: F alone)
+        print("The screen's data (W, O) isn't on this PC: it ran Oct 11 and Oct 16 (RESULTS above). F only.")
+        if args.fresh:
+            run_f(Path(args.fresh))
+        return
     S = shadow_rows(S_CSV)
     W = watch_rows()
     O = october_rows()
