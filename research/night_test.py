@@ -38,7 +38,8 @@ EVERY CHOICE, fixed now:
   python research/night_test.py                 # on the home PC (reads config.yaml's journal)
   python research/night_test.py --db copy.db    # a copied journal
 
-RESULTS: not run yet (needs the home PC's journal).
+RESULTS: Oct 16, the home PC: INSUFFICIENT, 5 qualifying nights (Oct 10-14; the scanner outage took Oct 15-16), 429
+  resolved buys, 0 unresolved. Nothing kept; run it again from Oct 22 (10 nights by then).
 """
 
 from __future__ import annotations

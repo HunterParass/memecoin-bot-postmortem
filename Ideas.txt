@@ -1214,11 +1214,14 @@ and graduation price curves (`memebot migration-curve`).
     and graduate more often in the next hour?
     IMPORTANCE 3 | RISK - | COST free | EFFORT M | MY CALL: RESEARCH LATER
 
-156. Weekends vs weekdays for BOOST   [PRE-REGISTERED OCT 15 (#316): RUNS AT HOME]
+156. Weekends vs weekdays for BOOST   [OCT 16: NOT ENOUGH YET (9 WEEKDAYS); RUN AGAIN AFTER MONDAY]
     Check with two weeks of shadow data.
     IMPORTANCE 2 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
 
-157. Graduations per hour as a live switch input   [PRE-REGISTERED OCT 15 (#316): RUNS AT HOME]
+157. Graduations per hour as a live switch input   [OCT 16: LEAD; FORWARD CHECK OCT 17-30]
+    Oct 16 (research/pace_week_study.py): buys after a slow hour (G <= 40 graduations, the bottom third) made
+    -5.5% a trade against +3.1%, -8.6 points [-15.1, -2.5], worse on 7 of 9 days, the same graduation share.
+    Frozen; no trading change until it holds on Oct 17-30 (`--confirm-from 2026-10-17 --cut 40`, from Oct 31).
     The day-ahead version failed (#98). An hour-level version from the bot's own
     stream (#140) hasn't been tested.
     IMPORTANCE 3 | RISK - | COST free | EFFORT S | MY CALL: AFTER #140
@@ -2840,7 +2843,7 @@ and graduation price curves (`memebot migration-curve`).
     minute's change: none passes a multiple-comparison bar. Half size or skip on choppy coins: not supported.
     IMPORTANCE 6 | RISK LOW | COST free | EFFORT done | MY CALL: DONE; WATCH THE CLEAN LINE
 
-285. Skip 00-06 UTC?   [ON SINCE OCT 14 (YOUR CALL); THE EXPORT DECIDES]
+285. Skip 00-06 UTC?   [ON; OCT 16: 5 OF 10 NIGHTS, research/night_test.py AGAIN FROM OCT 22; F's L4 PLAUSIBLE]
     research/hours_study.py: night is worse in every set (October graduates -14 points a trade, the watches'
     graduation share 78% vs 86%, the Sep 25-Oct 2 shadow week -29 points), but each October set has only 2 nights,
     matched by day the October gap shrinks to -5 points, and the shadow week's day-block interval crosses 0. The
@@ -3162,7 +3165,7 @@ and graduation price curves (`memebot migration-curve`).
     is still climbing; the coins that come back to +1% later are mostly late graduates, so the rule sells winners.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE 2 h TIME STOP; WATCH THE INSIGHTS TAB
 
-307. Tell the never-graduates apart at the buy, on our own shadow book   [TESTED OCT 11 ON S AND W: NO; F PENDING]
+307. Tell the never-graduates apart at the buy, on our own shadow book   [F OCT 16: NO; L3, L4 PLAUSIBLE]
     The follow-up #306 pointed to. A never-graduate costs -72 to -82% after costs, so on our own data a perfect filter
     would add +7.8 (home PC, Sept 25 - Oct 2) to +11.8 (live watches) points a trade: the biggest lever there is, if
     anything shows it. research/nevergrad_entry_study.py, pre-registered (committed before the run): the eight leads

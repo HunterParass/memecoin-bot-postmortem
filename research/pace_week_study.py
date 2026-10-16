@@ -71,7 +71,14 @@ ADDED OCT 16, BEFORE THE JOURNAL IS READ (an outside review of the pre-registrat
   python research/pace_week_study.py                 # on the home PC (reads config.yaml's journal)
   python research/pace_week_study.py --db copy.db    # a copied journal
 
-RESULTS: not run yet (needs the home PC's journal).
+RESULTS (Oct 16, the home PC, buys Oct 2-16; 0 of 869 unresolved; 852 scored under the hybrid, 17 on candles):
+  P  LEAD (against the expected NO). 843 covered buys; SLOW = G <= 40 (median 49): 288 buys -5.5% a trade (median
+     -1.3%), REST 555 +3.1% (median -0.6%); SLOW - REST -8.6% [-15.1, -2.5]; worse on 7 of 9 days. Graduated 84% vs
+     85%: the gap is in what the graduates make. Reported only: slow for its hour -7.4% [-13.5, -1.3]; launches
+     (L) and G / L show nothing. The cut is frozen at G <= 40; the forward check reads Oct 17-30:
+       python research/pace_week_study.py --confirm-from 2026-10-17 --cut 40     (from Oct 31)
+     A caution for it: G counts PumpPortal's migration feed; an hour the feed missed reads slow.
+  W  NOT ENOUGH YET: 4 weekend days, 9 weekdays (the scanner outage Oct 14-16 took Oct 15). Run again after Monday.
 """
 
 from __future__ import annotations

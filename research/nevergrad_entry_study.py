@@ -96,7 +96,25 @@ RESULTS (Oct 11, S and W; F not yet)
   both sides): L4 S 10/83 (12%) vs 6/86 (7%), p 0.19, skip -0.1 [-6.7, +6.3]; L1 S skip +1.0 [-5.1, +6.8]; L3 S -7.8
   [-27.1, +4.3]; W unchanged; V90 S unchanged (448 triggers settled on both sides, 13 left out; +6 points a day [-131,
   +168]). The screen's verdict is the same: none passes.
-ANSWER (so far): no. At the trigger and at the buy, the coins that won't graduate look like the ones that will on
+RESULTS F (Oct 16, read once): research/shadow_oct16.csv, the home PC's export (its own run stopped at the W screen,
+  whose files only the research machine has, before reading F; F was then run there, unchanged). 1,147 rule buys in
+  the window, 0 unresolved; 189 never graduated (16%) at -83.9 after the book's costs, graduates +13.6, all -2.4 a
+  trade (ret_pct, the fixed 300 s sale): a perfect filter would add +13.8 points. Leads (Bonferroni bar p < 0.00625):
+    L1 top wallet 8%+ of the tape     17% vs 16%  p 0.39   skip +5.1 [+2.6, +7.5]  no (its skip value comes from
+                                      losing graduates, not never-graduates: not what L1 tests; reported only)
+    L2 selling share, top third       17% vs 16%  p 0.40   skip +3.4 [+1.2, +5.4]  no
+    L3 biggest holder, top third      20% vs 15%  p 0.013  skip +0.7 [-2.2, +3.3]  PLAUSIBLE, KEEP MEASURING
+    L4 buy hour 00-05 UTC             22% vs 15%  p 0.017  skip +3.6 [+2.5, +4.9]  PLAUSIBLE, KEEP MEASURING (the
+                                      night skip, on since the pull, already leaves these out; #285's test decides it)
+    L5 one-wallet climb               17% vs 15%  p 0.29                            no
+    L6 one-buy launch                 2 of 4      p 0.12                            no (4 such buys)
+    L7 small-buy climb                15% vs 16%  p 0.67   skip -3.5 [-5.1, -2.0]  no: they did better (+20 a trade)
+    L8 crowded climb                  15% vs 16%  p 0.67   skip -3.3 [-4.8, -1.9]  no: they did better
+  V90 on 3,351 triggers settled on both sides: buy at 90% +141 points a day [-46, +344] -> no: keep 85%.
+  Under the bot's exits (the hybrid, reported only) the same signs.
+ANSWER: no shadow skip. No lead reaches the bar; L3 (a big top holder) and L4 (night) are plausible and stay
+  measured. A never-graduate filter is still the biggest lever, and nothing we record at the buy finds it.
+ANSWER (Oct 11, before F): no. At the trigger and at the buy, the coins that won't graduate look like the ones that will on
   every number we record, as the Jul-Sep studies found and the dumper census explained (#218: the dumpers look like
   ordinary farmers until they sell). Nothing to build. F, the home PC's shadow book since Oct 2 (~2-3x the
   never-graduates, with the at-buy numbers), is the real test of the same eight leads and V90:

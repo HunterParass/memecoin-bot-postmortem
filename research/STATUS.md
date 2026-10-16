@@ -53,7 +53,8 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 
 ### When the home PC's export arrives (`memebot export-shadow`)
 
-1. **#307:** the never-graduate test at the buy, one command (`python research/nevergrad_entry_study.py --fresh ...`).
+1. ~~**#307:**~~ **read Oct 16: NO.** No lead reached the bar; a big top holder (L3) and night buys (L4) are
+   plausible and stay measured; V90 no, keep 85% (research/nevergrad_entry_study.py, RESULTS F).
    Since Oct 16 (outside review of the pre-registrations) its window, population and missing-outcome rules are
    fixed in the script's docstring ("ADDED OCT 16"): the hour is the buy's, the skip value is over all buys, V90 only
    compares triggers settled on both sides, and over 5% unresolved means "export again later", not a reading.
