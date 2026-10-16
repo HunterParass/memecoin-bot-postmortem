@@ -28,6 +28,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
+from ..analysis.entities import FunderTracer, group_holders
 from ..analysis.holders import compute_holder_stats, owner_from_parsed_account
 from ..analysis.tape import curve_tape_features
 from ..config import BoostStrategyConfig, ShadowVariant
@@ -125,6 +126,7 @@ TOUCH_REACT_S = 7.0
 GRAD_PRICE_SOL = PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
 SEEN_TTL_S = 24 * 3600.0
 KEEP_S = 30 * 86400.0          # in memory; the store keeps every shadow trade
+ENTITY_NEW_TRACES = 12         # new funder lookups per buy (2 RPC calls each; known wallets are free)
 STORE_KEY = "boost_shadow"     # where shadow trades lived before they got their own table
 MODEL_KEY = "boost_grad_model"  # the fitted graduation model (plain numbers)
 VARIANT_BACKFILL_S = 14 * 86400.0  # rule variants added later are replayed on this much history
@@ -1038,6 +1040,7 @@ class ShadowBook:
         self.costs = (SideCosts.from_model(costs, cfg.shadow_size_sol, sol_price_usd, cfg.priority_fee_sol)
                       if costs else None)
         self.realistic_costs = SideCosts.realistic(costs, cfg.shadow_size_sol, sol_price_usd) if costs else None
+        self._tracer = None   # FunderTracer for entities_at_buy (Ideas #320), made on first use
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
         self._retry_at: dict[str, float] = {}   # "tape:mint" / "path:mint" -> earliest retry after a failure
@@ -1273,19 +1276,15 @@ class ShadowBook:
         st.features.update(features)
         self._persist([st])
 
-    async def holders_at_trigger(self, st: ShadowTrade) -> bool:
-        """Who holds the coin at the trigger (Ideas #107, #108): the top wallet's and the top 10's share of
-        the supply, and the creator's, leaving out the bonding curve and other program accounts. Must run
-        at the trigger: holders change by the second. Returns whether it worked."""
-        if self.rpc is None or not self.cfg.record_trigger_context:
-            return False
+    async def _holder_stats(self, st: ShadowTrade, when: str):
+        """The coin's holders right now (HolderStats: the curve and other program accounts left out), or None."""
         try:
             largest = await self.rpc.get_largest_accounts(st.mint)
             addrs = [a["address"] for a in largest if a.get("address")]
             accounts = await self.rpc.get_multiple_accounts_parsed(addrs) if addrs else []
         except Exception as exc:
-            log.debug("holders of %s at the trigger: %s", st.symbol, exc)
-            return False
+            log.debug("holders of %s at the %s: %s", st.symbol, when, exc)
+            return None
         owners = {a: owner_from_parsed_account(acc) for a, acc in zip(addrs, accounts)}
         supply = PUMP_TOTAL_SUPPLY_TOKENS
         if hasattr(self.rpc, "get_mint_info"):  # some coins mint more than the usual 1 billion
@@ -1298,10 +1297,56 @@ class ShadowBook:
         hs = compute_holder_stats(largest, owners, supply, st.features.get("creator"))
         if hs.program_held_pct + hs.top10_pct > 100.5:  # the supply is still wrong: don't record nonsense
             log.debug("holders of %s add up to over 100%% of the supply; not recorded", st.symbol)
+            return None
+        return hs
+
+    async def holders_at_trigger(self, st: ShadowTrade) -> bool:
+        """Who holds the coin at the trigger (Ideas #107, #108): the top wallet's and the top 10's share of
+        the supply, and the creator's, leaving out the bonding curve and other program accounts. Must run
+        at the trigger: holders change by the second. Returns whether it worked."""
+        if self.rpc is None or not self.cfg.record_trigger_context:
+            return False
+        hs = await self._holder_stats(st, "trigger")
+        if hs is None:
             return False
         st.features.update({"holders_top1_pct": round(hs.top1_pct, 3), "holders_top10_pct": round(hs.top10_pct, 3),
                             "holders_creator_pct": round(hs.creator_pct, 3),
                             "holders_program_pct": round(hs.program_held_pct, 3)})
+        self._persist([st])
+        return True
+
+    async def entities_at_buy(self, st: ShadowTrade, max_new: int = ENTITY_NEW_TRACES) -> bool:
+        """Ideas #320 (Oct 16): who holds the coin at the buy point, as entities. The top 10 holders (the curve and
+        other programs left out) are merged when they share a funder, funded each other, or trace back to the
+        creator or the creator's funder (analysis/entities.py; a wallet's first funder is looked up once and kept;
+        a funder of dozens of wallets is an exchange and links no one). The rugs in the big-losers table (a cluster
+        dumps everything within a minute of the buy) need that cluster to hold much of what was bought: recorded at
+        every buy so the next export can test it (research/nevergrad_entry_study.py, leads E1-E3). Measured only."""
+        if self.rpc is None or self.store is None or not self.cfg.record_trigger_context or "ent_traced" in st.features:
+            return False
+        hs = await self._holder_stats(st, "buy")
+        if hs is None:
+            return False
+        if self._tracer is None:
+            self._tracer = FunderTracer(self.store, self.rpc)
+        creator = st.features.get("creator")
+        wallets = [w for w, _ in hs.top_wallets if not w.startswith("unknown:")]
+        try:
+            funders = await self._tracer.funders(wallets + ([creator] if creator else []), max_new)
+        except Exception as exc:
+            log.debug("funders of %s's holders: %s", st.symbol, exc)
+            return False
+        public = {f for f in set(funders.values()) if f and self._tracer.is_public(f)}
+        ent = group_holders([(w, p) for w, p in hs.top_wallets if w in wallets], funders, creator,
+                            funders.get(creator) if creator else None, public)
+        st.features.update({
+            "buy_top1_pct": round(hs.top1_pct, 3), "buy_top10_pct": round(hs.top10_pct, 3),
+            "buy_creator_pct": round(hs.creator_pct, 3),
+            "ent_largest_pct": round(ent.largest_entity_pct, 3),      # the biggest group of 2+ linked wallets
+            "ent_linked_pct": round(ent.linked_pct, 3),               # everything held in groups of 2+
+            "ent_creator_linked_pct": round(ent.creator_linked_pct, 3),   # the creator and the wallets tied to them
+            "ent_groups": sum(1 for e in ent.entities if len(e.wallets) >= 2),
+            "ent_traced": ent.traced, "ent_untraced": ent.untraced})
         self._persist([st])
         return True
 

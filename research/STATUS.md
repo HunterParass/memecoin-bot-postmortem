@@ -73,6 +73,9 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. ~~**#314:** the pump.fun app's share of the climb's buys~~: screened Oct 16 on S and W, **NO** (nothing to run on
    the export; research/LEAD_T_OCT14.md).
+6. **#320, wallet clusters at the buy (recording from the Oct 16 pull):** export again from ~Oct 24 (400+ buys
+   with the recording), then `python research/nevergrad_entry_study.py --entities research/shadow_<date>.csv`.
+
 5. **#157, #156 (pre-registered Oct 15, #316):** `python research/pace_week_study.py` on the home PC. It reads the
    journal itself, so no export is needed. Do slow market hours lose (the bottom third of graduations in the hour
    before the buy)? Do weekends? Each is only a LEAD by the bar in the script's docstring, and a lead is measured

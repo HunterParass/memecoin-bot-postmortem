@@ -68,6 +68,21 @@ ADDED OCT 16, BEFORE F EXISTS (an outside review of the pre-registrations, resea
      counted (over 5%: not read). Days are trigger days for both. Its never-graduate share uses the variant's own
      "graduated while held" (recorded from Oct 16; the export's `graduated` is the rule's hold); reported only.
 
+PRE-REGISTERED OCT 16, BEFORE ANY OF ITS DATA EXISTS: E, wallet clusters at the buy (Ideas #320)
+  F's never-graduates were mostly not slow failures: 57 of 191 had their curve drained to under 15% of the price within
+  two minutes of the buy (a cluster selling everything at once), and F's L3 (a big single holder) was plausible. From
+  the pull of Oct 16 the bot records at every buy point the top 10 holders grouped into entities (shared funder,
+  funded by each other, or tied to the creator: ShadowBook.entities_at_buy). Three leads, the same tests as F:
+    E1 ent_largest_pct top third         the biggest group of 2+ linked wallets
+    E2 ent_linked_pct top third          everything held by groups of 2+ linked wallets
+    E3 ent_creator_linked_pct > 0        the creator, or a wallet tied to the creator, among the top 10
+  Top-third cuts from E's own values (if the cut is 0: flagged means > 0). Population as F's (the rule's buys, closed,
+  whatever the night or small-buy skip says), from the first trigger that carries the recording to 8 h before the
+  export's newest trigger; over 5% unresolved, or fewer than 400 buys: not read yet. A lead becomes a shadow-variant
+  skip only if Fisher p < 0.05 / 3 AND the skip value's 90% interval (over all buys) is above 0; "plausible, keep
+  measuring" if p < 0.05 and the skip value > 0. Read once:
+    python research/nevergrad_entry_study.py --entities path/to/export.csv
+
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
 fail here means "not big", not "nothing".
 
@@ -143,6 +158,8 @@ S_CSV = ROOT / "research/shadow_oct2.csv"
 S_LAST = "2026-10-02 02:09:17"
 COST_PTS = 4.6          # realistic round trip, points (research/COSTS.md), for W and O (S carries the book's own)
 LEADS = ("L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8")
+E_LEADS = ("E1", "E2", "E3")
+E_MIN_BUYS = 400
 WINDOW_END_S = 8 * 3600.0   # F stops this long before the export's newest trigger: the 2 h buy wait + the 6 h settle
 MAX_UNRESOLVED = 0.05       # over this share of F's window unresolved: not read
 
@@ -265,6 +282,16 @@ def lead_flag(name: str, rows: list[dict]):
     if name == "L8":
         cut = third_cut([r for r in rows if not _climb_missing(r, "climb_buyers")], "climb_buyers")
         return f"climb_buyers >= {cut} (top third)", lambda r: _ge(r, "climb_buyers", cut, climb=True)
+    if name in ("E1", "E2"):
+        key = "ent_largest_pct" if name == "E1" else "ent_linked_pct"
+        cut = third_cut(rows, key)
+        if cut is not None and cut <= 0:
+            return f"{key} > 0 (the top-third cut is 0)", lambda r: None if num(r["f"].get(key)) is None \
+                else num(r["f"][key]) > 0
+        return f"{key} >= {cut} (top third)", lambda r: _ge(r, key, cut)
+    if name == "E3":
+        return "ent_creator_linked_pct > 0", lambda r: (None if num(r["f"].get("ent_creator_linked_pct")) is None
+                                                      else num(r["f"]["ent_creator_linked_pct"]) > 0)
     raise KeyError(name)
 
 
@@ -466,7 +493,11 @@ def decomposition(rows, label):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fresh", help="a newer `memebot export-shadow` CSV: the out-of-sample test F")
+    ap.add_argument("--entities", help="an export with the wallet-cluster recording: the test E (Ideas #320)")
     args = ap.parse_args()
+    if args.entities:
+        run_e(Path(args.entities))
+        return
     if not (ROOT / "data/nongrad/replay.jsonl").exists():
         # the screen's sets W and O live in data/, which only the research machine has (the home PC: F alone)
         print("The screen's data (W, O) isn't on this PC: it ran Oct 11 and Oct 16 (RESULTS above). F only.")
@@ -502,6 +533,39 @@ def main() -> None:
     variant_vs_rule(S_CSV, None, "S")
     if args.fresh:
         run_f(Path(args.fresh))
+
+
+def run_e(path: Path) -> dict:
+    """E, read once (PRE-REGISTERED OCT 16 in the docstring). Returns {lead: call} or {"E": why not read}."""
+    rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
+    started = sorted(r["time_utc"] for r in rows if r.get("ent_traced") not in (None, ""))
+    if not started:
+        print("E: the export has no wallet-cluster recording yet (it starts with the Oct 16 pull)")
+        return {"E": "no recording"}
+    after = datetime.fromtimestamp(stamp_ts(started[0]) - 1, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    counts: dict = {}
+    E = shadow_rows(path, after=after, until_end=True, counts=counts)
+    print(f"== E: wallet clusters at the buy, triggers from {started[0]} UTC to {WINDOW_END_S / 3600:g} h before the "
+          f"newest; {counts['window']} rule buys, {counts['unresolved']} unresolved, "
+          f"{sum(1 for r in E if num(r['f'].get('ent_traced')) is not None)} with the recording")
+    if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
+        print(f"  E: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
+        return {"E": "not read"}
+    if len(E) < E_MIN_BUYS:
+        print(f"  E: NOT READ YET, {len(E)} of {E_MIN_BUYS} buys: export again later")
+        return {"E": "not enough"}
+    decomposition(E, "E")
+    calls = {}
+    for name in E_LEADS:
+        x = read_lead(name, E, "E", hybrid=True)
+        if not x:
+            print(f"  {name} E  not enough rows with the feature")
+            calls[name] = "no"
+            continue
+        calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(E_LEADS) and x["lo"] > 0
+                       else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
+        print(f"     -> {calls[name]}")
+    return calls
 
 
 def run_f(path: Path) -> dict:

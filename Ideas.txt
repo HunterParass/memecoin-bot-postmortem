@@ -3425,7 +3425,7 @@ and graduation price curves (`memebot migration-curve`).
     records scan_source ("board"), so the data before and after can be told apart. The 16 h gap is lost.
     IMPORTANCE 10 | RISK low | COST free | EFFORT done | MY CALL: PULL AND RESTART (OR TELEGRAM /update)
 
-320. An insider-wallet tracker ("KestrelTerminal", seen in a video Oct 16)   [IDEA, NOT BUILT: WAIT FOR F]
+320. An insider-wallet tracker ("KestrelTerminal", seen in a video Oct 16)   [OCT 16: RECORDING; TEST E PRE-REGISTERED]
     A video pitched "KestrelTerminal" for following insider wallets ("legal, stupid money"). Two web searches
     (Oct 16) found no website, docs, reviews or mentions of it, so treat the video as an ad until shown otherwise.
     Watching wallets is legal (it's all public on-chain data); the money claim is the pitch. What we already know:
@@ -3437,7 +3437,13 @@ and graduation price curves (`memebot migration-curve`).
     (L1 top wallet's share of the tape, L3 biggest holder, L5 one-wallet climb). Plan: read F first; only if one of
     those leads holds, build a cluster tracker on what exists (funder tracing #25/#61, the holder snapshot at each
     trigger, PumpPortal account trades), pre-register it, and paper-test it as a shadow variant.
-    IMPORTANCE 4 | RISK HIGH as copy-trading, low as a filter | COST free (Helius) | EFFORT medium | MY CALL: WAIT FOR F
+    Oct 16, after F: F's never-graduates cost 4x the graduates that crashed (-16,044 vs -4,236 points on 1,167 buys),
+    and 57 of the 191 had their curve drained to under 15% within two minutes of the buy: a cluster selling at once,
+    which no exit can beat. Built: at every buy point the bot records the top 10 holders as wallet clusters
+    (ShadowBook.entities_at_buy, on analysis/entities.py's funder tracing: ent_largest_pct, ent_linked_pct,
+    ent_creator_linked_pct, ...). ~25 RPC calls a coin, funders cached forever. Measured only. The test E is fixed
+    in research/nevergrad_entry_study.py (three leads, Bonferroni / 3, read once with --entities, 400+ buys).
+    IMPORTANCE 7 | RISK low (measured only) | COST free (Helius) | EFFORT done | MY CALL: READ E FROM ~OCT 24
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
