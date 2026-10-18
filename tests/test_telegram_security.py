@@ -143,3 +143,46 @@ def test_dashboard_refuses_a_rebound_domain():
     assert host_allowed("home-pc.tail1234.ts.net:8787") and host_allowed("home-pc.local:8787")
     assert host_allowed("DESKTOP-ABC123:8787")
     assert not host_allowed("ts.net.attacker.example") and not host_allowed("evil.localhost.example")
+
+
+async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkeypatch):
+    """Oct 18: /research <name> runs a pre-registered test on the home PC and sends its output to the phone. Only the
+    listed names; nothing from the message reaches the command line; one at a time; long output in a few messages."""
+    import memebot.notify.telegram_bot as tb
+
+    ran = []
+
+    def fake_run(argv, timeout_s=tb.RESEARCH_TIMEOUT_S):
+        ran.append(argv)
+        if "export-shadow" in argv:
+            return 0, "wrote 4000 shadow trades"
+        return 0, "VERDICT: INSUFFICIENT\n" + "x" * 9000           # long: split over messages
+    monkeypatch.setattr(tb, "run_research", fake_run)
+    eng, _, _ = make_engine()
+    fake = FakeTelegram([msg("/research night; rm -rf /")])
+    tg = fake.commander(eng)
+    assert "Started night" in await tg.handle("/research night")
+    assert "already running" in await tg.handle("/research paceweek")
+    await asyncio.gather(*list(eng._bg_tasks))
+    assert ran == [[tb.sys.executable, "research/night_test.py"]]
+    assert fake.sent[0].startswith("/research night\nVERDICT: INSUFFICIENT") and len(fake.sent) == 4
+    assert all(len(t) <= 4000 for t in fake.sent)
+    assert "Runs a pre-registered test" in await tg.handle("/research anything-else")
+    ran.clear()
+    fake.sent.clear()
+    await tg.handle("/research entities")
+    await asyncio.gather(*list(eng._bg_tasks))
+    export = ran[0][-1]
+    assert ran[0][1:4] == ["-m", "memebot", "export-shadow"] and export.startswith("research/shadow_")
+    assert ran[1] == [tb.sys.executable, "research/nevergrad_entry_study.py", "--entities", export]
+
+
+def test_research_steps_run_in_the_bot_folder_with_utf8_output():
+    import sys
+
+    from memebot.notify.telegram_bot import run_research
+
+    code, out = run_research([sys.executable, "-c", "import os; print('→ ok', os.getcwd())"])
+    assert code == 0 and "→ ok" in out
+    code, out = run_research([sys.executable, "-c", "import time; time.sleep(5)"], timeout_s=0.5)
+    assert code == 1 and "stopped after" in out

@@ -273,7 +273,8 @@ restarting the PC, if autostart is installed). Open positions and all state are 
 1. Autostart with `-AtStartup` (above), so the bot comes back after a power cut or a Windows Update
    restart without anyone logging in. In the PC's BIOS, set "Restore on AC power loss" to "Power On" if
    it has that option, and in Windows Update set "active hours" to cover the night.
-2. Telegram (`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`): from your phone, `/status`,
+2. Telegram (`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`; `memebot telegram-setup` does it): `/research
+   night|paceweek|paceconfirm|entities` runs a pre-registered test on the PC and sends you its output. From your phone, `/status`,
    `/positions`, `/report`, `/pause`, `/sellall yes`. This covers almost everything, and works on mobile
    data when a school network blocks crypto sites.
 3. Updates from your phone: set `notify.telegram_allow_update: true` in `config.yaml`. Then `/update`

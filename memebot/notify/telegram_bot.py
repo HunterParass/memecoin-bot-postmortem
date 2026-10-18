@@ -17,6 +17,8 @@ Commands:
   /update [<hash>]     list new versions of the bot; with the listed hash, install exactly that and restart
                        (needs notify.telegram_allow_update and `memebot supervise`)
   /restart yes         restart the bot (needs `memebot supervise`)
+  /research <name>     run one of the pre-registered tests on this PC and send its output (Oct 18: from the phone
+                       while away): night, paceweek, paceconfirm, entities (exports the shadow book first)
   /help
 """
 
@@ -24,7 +26,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import subprocess
+import sys
 import time
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import httpx
@@ -38,6 +44,17 @@ if TYPE_CHECKING:  # pragma: no cover
 log = logging.getLogger(__name__)
 
 MAX_COMMAND_AGE_S = 300   # a command sent while the bot was down is not run hours later when it comes back
+ROOT = Path(__file__).resolve().parents[2]
+# /research: a fixed list (nothing from the message reaches the command line); each runs with the bot's own Python
+RESEARCH = {
+    "night": [["research/night_test.py"]],
+    "paceweek": [["research/pace_week_study.py"]],
+    "paceconfirm": [["research/pace_week_study.py", "--confirm-from", "2026-10-17", "--cut", "40"]],
+    "entities": [["-m", "memebot", "export-shadow", "{export}"],
+                 ["research/nevergrad_entry_study.py", "--entities", "{export}"]],
+}
+RESEARCH_TIMEOUT_S = 1800.0
+MESSAGE_CHARS, MAX_MESSAGES = 3900, 6
 
 HELP = (
     "memebot commands:\n"
@@ -46,8 +63,20 @@ HELP = (
     "/pause - stop new entries\n/resume - allow new entries\n/sell <symbol|mint> - sell one\n"
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
     "/review - run the Claude review now\n/update - new versions of the bot (/update <hash> installs one)\n"
-    "/restart yes - restart the bot"
+    "/restart yes - restart the bot\n"
+    "/research night|paceweek|paceconfirm|entities - run a test here and send its output"
 )
+
+
+def run_research(argv: list[str], timeout_s: float = RESEARCH_TIMEOUT_S) -> tuple[int, str]:
+    """(exit code, output) of one /research step, run in the bot's folder; UTF-8 so Windows can print any coin
+    name. A step past the time limit is stopped."""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    try:
+        r = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=timeout_s, env=env)
+    except subprocess.TimeoutExpired:
+        return 1, f"stopped after {timeout_s / 60:.0f} min"
+    return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace")
 
 
 class TelegramCommander:
@@ -202,7 +231,51 @@ class TelegramCommander:
             return "Restarting. The 'started' message follows in a minute or so."
         if cmd == "/update":
             return await self._update(args)
+        if cmd == "/research":
+            name = args[0].lower() if args else ""
+            if name not in RESEARCH:
+                return "Runs a pre-registered test on this PC and sends you its output: /research " + " | ".join(RESEARCH)
+            if getattr(self, "_research_running", False):
+                return "A test is already running; its output follows when it's done."
+            self._research_running = True
+            e._spawn(self._research(name))
+            return (f"Started {name}; its output follows when it's done (a few minutes"
+                    + ("; the export comes first)." if name == "entities" else ")."))
         return f"Unknown command {cmd}. /help lists commands."
+
+    async def _research(self, name: str) -> None:
+        """Run a /research test (RESEARCH) and send its output, a few messages long at most."""
+        try:
+            export = f"research/shadow_{time.strftime('%Y%m%d', time.gmtime())}.csv"
+            out = []
+            for step in RESEARCH[name]:
+                argv = [sys.executable, *(a.replace("{export}", export) for a in step)]
+                code, text = await asyncio.to_thread(run_research, argv)
+                out.append(text.strip())
+                if code != 0:
+                    out.append(f"(stopped: exit code {code})")
+                    break
+            await self.reply_long(f"/research {name}\n" + "\n\n".join(out))
+        except Exception as exc:
+            await self.reply(f"/research {name} failed: {exc}")
+        finally:
+            self._research_running = False
+
+    async def reply_long(self, text: str) -> None:
+        """Text over several messages, split at line ends; past MAX_MESSAGES the rest is cut and said so."""
+        chunks, cur = [], ""
+        for line in text.splitlines():
+            for i in range(0, max(len(line), 1), MESSAGE_CHARS):   # a line longer than a message goes in pieces
+                piece = line[i:i + MESSAGE_CHARS]
+                if cur and len(cur) + len(piece) + 1 > MESSAGE_CHARS:
+                    chunks.append(cur)
+                    cur = ""
+                cur += piece + "\n"
+        if cur.strip():
+            chunks.append(cur)
+        for i, c in enumerate(chunks[:MAX_MESSAGES]):
+            more = len(chunks) > MAX_MESSAGES and i == MAX_MESSAGES - 1
+            await self.reply(c + ("\n(cut here: the full output is in the bot's window)" if more else ""))
 
     async def _update(self, args: list[str]) -> str:
         from ..utils import version
