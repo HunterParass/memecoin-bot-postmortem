@@ -157,3 +157,16 @@ while the rule held it"). Everything was fixed before any of the data exists; ea
 
 Nothing here changes what the bot buys or sells, or the paper numbers. The certification test hadn't started yet (it
 begins at the first midnight after the home PC pulls), so the broader fingerprint costs no alpha.
+
+
+## ChatGPT's research review of the losses (Oct 19, read-only at 36ee25e), checked
+
+| # | Claim | Verdict | Done |
+|---|---|---|---|
+| 1 | The paper bot and the shadow replay can make different g+30 calls (graduation time, decision time, price source, missing prices) | Holds (memebot/portfolio/exits.py: first pool price in g+30..g+60, none means hold; boost.py hybrid_on_path: the last path price before g+30) | The candle-scored trades are now scored on 1-second prices like the paper bot's call; per-position logging of the paper call is the next step |
+| 1a | The 1-minute candle score reads the minute's close (look-ahead) | Holds. On 364 graduates with 1-second truth: +2.2 points a graduate too good, a different call on 12% | ShadowBook.hybrid_seconds_once rescoring (one request a trade) |
+| 1b | A path read at g+30 can be stale; seconds are floored | Holds in the code; on the 1-second sets the last price before g+30 was 0 s old (median), at most 6 s | Rescoring requires a price no older than 10 s |
+| 2 | The wallet-cluster snapshot runs beside the buy, not before it | Holds | ent_read_s recorded; E counts a read 10 s+ late as missing (amended before E is read) |
+| 2b | "Public funder" = 30+ cached wallets is a heuristic | Holds | Noted |
+| 3-5 | Dump-operator inventory, consolidation before the dump, linked holders' sales after graduation | Ideas | Parked (Ideas #324) |
+| - | The insider alarm counts balance drops as sales | Holds | Noted (the alarm is in watch mode) |

@@ -82,6 +82,10 @@ PRE-REGISTERED OCT 16, BEFORE ANY OF ITS DATA EXISTS: E, wallet clusters at the 
   skip only if Fisher p < 0.05 / 3 AND the skip value's 90% interval (over all buys) is above 0; "plausible, keep
   measuring" if p < 0.05 and the skip value > 0. Read once:
     python research/nevergrad_entry_study.py --entities path/to/export.csv
+  AMENDED OCT 19, before E is read (outside review: the snapshot runs beside the buy, not before it): from this
+  version each snapshot records ent_read_s, how long after the buy point the holders were read; a read more than
+  10 s after counts as missing. Rows recorded before the amendment have no ent_read_s and are kept (their read began
+  at the buy point and takes a few seconds).
 
 PRE-REGISTERED OCT 19, BEFORE ANY OF ITS DATA EXISTS: T, a thin crowd on the trigger's tape (exploratory on F)
   An exploratory scan of every recorded feature on F (rank AUC for never graduating, 2,000 shuffles, BH at q 0.10:
@@ -172,6 +176,7 @@ COST_PTS = 4.6          # realistic round trip, points (research/COSTS.md), for 
 LEADS = ("L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8")
 E_LEADS = ("E1", "E2", "E3")
 E_MIN_BUYS = 400
+E_MAX_READ_S = 10.0     # AMENDED OCT 19: a holder snapshot read later than this after the buy point is missing
 T_LEADS = ("T1", "T2")
 T_AFTER = "2026-10-16 22:18:24"     # the last trigger in F's export (research/shadow_oct16.csv)
 T1_MAX_BUYERS, T2_MIN_AVG_BUY = 123.0, 0.544
@@ -297,6 +302,19 @@ def lead_flag(name: str, rows: list[dict]):
     if name == "L8":
         cut = third_cut([r for r in rows if not _climb_missing(r, "climb_buyers")], "climb_buyers")
         return f"climb_buyers >= {cut} (top third)", lambda r: _ge(r, "climb_buyers", cut, climb=True)
+    if name in ("E1", "E2", "E3"):   # AMENDED OCT 19: a holder snapshot read too late after the buy is missing
+        desc, flag = _e_flag(name, rows)
+        return desc, lambda r: None if (num(r["f"].get("ent_read_s")) or 0) > E_MAX_READ_S else flag(r)
+    if name == "T1":
+        return f"tape_buyers <= {T1_MAX_BUYERS:g}", lambda r: (None if num(r["f"].get("tape_buyers")) is None
+                                                             else num(r["f"]["tape_buyers"]) <= T1_MAX_BUYERS)
+    if name == "T2":
+        return f"tape_avg_buy_sol >= {T2_MIN_AVG_BUY:g}", lambda r: (
+            None if num(r["f"].get("tape_avg_buy_sol")) is None else num(r["f"]["tape_avg_buy_sol"]) >= T2_MIN_AVG_BUY)
+    raise KeyError(name)
+
+
+def _e_flag(name: str, rows: list[dict]):
     if name in ("E1", "E2"):
         key = "ent_largest_pct" if name == "E1" else "ent_linked_pct"
         cut = third_cut(rows, key)
@@ -304,12 +322,6 @@ def lead_flag(name: str, rows: list[dict]):
             return f"{key} > 0 (the top-third cut is 0)", lambda r: None if num(r["f"].get(key)) is None \
                 else num(r["f"][key]) > 0
         return f"{key} >= {cut} (top third)", lambda r: _ge(r, key, cut)
-    if name == "T1":
-        return f"tape_buyers <= {T1_MAX_BUYERS:g}", lambda r: (None if num(r["f"].get("tape_buyers")) is None
-                                                             else num(r["f"]["tape_buyers"]) <= T1_MAX_BUYERS)
-    if name == "T2":
-        return f"tape_avg_buy_sol >= {T2_MIN_AVG_BUY:g}", lambda r: (
-            None if num(r["f"].get("tape_avg_buy_sol")) is None else num(r["f"]["tape_avg_buy_sol"]) >= T2_MIN_AVG_BUY)
     if name == "E3":
         return "ent_creator_linked_pct > 0", lambda r: (None if num(r["f"].get("ent_creator_linked_pct")) is None
                                                       else num(r["f"]["ent_creator_linked_pct"]) > 0)

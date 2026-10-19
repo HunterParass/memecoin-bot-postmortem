@@ -1324,9 +1324,11 @@ class ShadowBook:
         every buy so the next export can test it (research/nevergrad_entry_study.py, leads E1-E3). Measured only."""
         if self.rpc is None or self.store is None or not self.cfg.record_trigger_context or "ent_traced" in st.features:
             return False
+        started = time.monotonic()
         hs = await self._holder_stats(st, "buy")
         if hs is None:
             return False
+        read_s = round(time.monotonic() - started, 2)   # how long after the buy point the holders were read (Oct 19)
         if self._tracer is None:
             self._tracer = FunderTracer(self.store, self.rpc)
         creator = st.features.get("creator")
@@ -1346,7 +1348,7 @@ class ShadowBook:
             "ent_linked_pct": round(ent.linked_pct, 3),               # everything held in groups of 2+
             "ent_creator_linked_pct": round(ent.creator_linked_pct, 3),   # the creator and the wallets tied to them
             "ent_groups": sum(1 for e in ent.entities if len(e.wallets) >= 2),
-            "ent_traced": ent.traced, "ent_untraced": ent.untraced})
+            "ent_traced": ent.traced, "ent_untraced": ent.untraced, "ent_read_s": read_s})
         self._persist([st])
         return True
 
@@ -2111,6 +2113,52 @@ class ShadowBook:
                 f"priority fee; {c1.round_trip_pct:.1f}% a round trip vs {c0.round_trip_pct:.1f}% in the book, which "
                 f"reads ~4 points a trade low): {len(rets)} trades ({ticks} second by second) average "
                 f"{statistics.mean(rets):+.1f}%, typical {statistics.median(rets):+.1f}%, without the best 3 {rest:+.1f}%")
+
+    async def hybrid_seconds_once(self, now: float, max_n: int = 2) -> int:
+        """The hybrid's g+30 call, again on 1-second prices, for the trades policy_once could only score on 1-minute
+        candles (outside review, Oct 19: the candle score reads the price at g+30 between the minute's open and its
+        CLOSE, ~30 s ahead; on 364 replayed graduates that flattered the hybrid by +2.2 points a graduate and changed the
+        call on 12%). One small request a trade (1-second candles from g+20 to g+45); a trade whose seconds can't be
+        read keeps its candle score. Returns how many were rescored."""
+        api, key = self.record_api, self.policy_key
+        if api is None or not hasattr(api, "get") or not key or self.costs is None:
+            return 0
+        todo = [t for t in self.trades if t.closed and t.policy_key == key and t.policy_src == "candles"
+                and t.graduated_at is not None and t.entry_price and now >= t.graduated_at + self.hybrid_at_s + 60
+                and t.features.get("hybrid_1s_tries", 0) < 3][:max_n]
+        done = 0
+        for t in todo:
+            t.features["hybrid_1s_tries"] = t.features.get("hybrid_1s_tries", 0) + 1
+            at = t.graduated_at + self.hybrid_at_s
+            try:
+                rows = await api.get(f"/v2/coins/{t.mint}/candles", params={
+                    "interval": "1s", "currency": "SOL", "limit": 100,
+                    "createdTs": int((at - 10) * 1000), "beforeTs": int((at + 15) * 1000)})
+                closes = sorted((int(x["timestamp"]) / 1000, float(x["close"])) for x in rows or [] if x.get("close"))
+            except Exception as exc:
+                log.debug("hybrid seconds for %s: %s", t.symbol, exc)
+                continue
+
+            def last(x: float, fresh_s: float = 10.0) -> float | None:
+                xs = [c for ts, c in closes if x - fresh_s <= ts <= x]   # a price no older than fresh_s
+                return xs[-1] if xs else None
+            seen = last(at)
+            if seen is None:
+                self._persist([t])
+                continue
+            if seen >= self.hybrid_hold_x * GRAD_PRICE_SOL:
+                res, why = t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct, \
+                    f"held past {self.hybrid_at_s:g}s ({seen / GRAD_PRICE_SOL:.2f}x, 1 s)"
+            else:
+                p = last(at + TICK_DELAY_S) or seen
+                c = self.costs
+                res = (p / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_amm_pct / 100) - c.fixed_pct / 100 - 1) * 100
+                why = (f"hybrid exit: {seen / GRAD_PRICE_SOL:.2f}x at {self.hybrid_at_s:g}s, under "
+                       f"{self.hybrid_hold_x:g}x (1 s)")
+            t.policy_ret_pct, t.policy_reason, t.policy_src = round(res, 3), why, "seconds"
+            self._persist([t])
+            done += 1
+        return done
 
     async def runners_once(self, now: float, max_n: int = 1) -> int:
         """Ideas #249: for closed winners, read pump.fun's 1-second candles to 900 s after graduation (one request,

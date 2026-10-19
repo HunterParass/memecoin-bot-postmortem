@@ -3474,6 +3474,23 @@ and graduation price curves (`memebot migration-curve`).
     triggers after F's export (research/nevergrad_entry_study.py, PRE-REGISTERED OCT 19), `/research entities`.
     IMPORTANCE 8 | RISK low (measured first) | COST free | EFFORT done | MY CALL: READ IT FIRST THING ON OCT 24
 
+324. ChatGPT's research review of the losses (Oct 19)   [2 FIXED; 3 IDEAS PARKED]
+    Checked in the code, both hold: (1) the paper bot and the shadow book make the g+30 call differently (paper: the
+    first pool price in g+30..g+60, none means hold; shadow: the last path price before g+30, else 1-minute candles);
+    (2) the candle score reads the price at g+30 between the minute's open and its close, ~30 s ahead. Measured on 364
+    replayed graduates with 1-second truth: +2.2 points a graduate too good, a different call on 12%; ~60% of our
+    graduates were candle-scored, so the shadow book read ~1 point a trade high. FIXED: those trades are scored again
+    on 1-second prices (ShadowBook.hybrid_seconds_once, one small request each). Also: the wallet-cluster snapshot
+    runs beside the buy, not before it; it now records ent_read_s, and test E counts a read 10 s+ late as missing
+    (amended before E is read). Caveats noted, not changed: a funder of 30+ cached wallets is called an exchange (it
+    could hide a big operator); the insider alarm counts a balance drop as a sale (a transfer counts too).
+    Parked for later (each needs data we don't collect yet): B, the share held by wallets seen in 2+ earlier
+    coordinated dumps (needs a dump-operator index); consolidation, tokens moved into one wallet by 2+ holders in the
+    30 s before a dump (only useful if it comes before the sale, not in the same transaction); after graduation, sales
+    by the wallets linked at the buy (#5 there; our Oct 8 flow study found generic selling flow added nothing).
+    Next step on parity: log the paper bot's own g+30 inputs (time, price, source) per position, to compare per coin.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done (fixes) | MY CALL: FIXES IN; THE THREE IDEAS AFTER E AND T
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

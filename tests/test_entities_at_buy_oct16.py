@@ -50,6 +50,7 @@ async def test_the_buy_point_records_the_holders_as_wallet_clusters():
     assert f["ent_creator_linked_pct"] == pytest.approx(8)        # the creator and the wallet it funded
     assert f["ent_linked_pct"] == pytest.approx(53) and f["ent_groups"] == 2
     assert f["ent_traced"] == 8 and f["ent_untraced"] == 1        # `odd` couldn't be traced (no RPC history here)
+    assert 0 <= f["ent_read_s"] < 10                              # when the holders were read (Oct 19 amendment)
     assert not await book.entities_at_buy(st)                     # once a buy
     assert not await ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:")).entities_at_buy(st)
 

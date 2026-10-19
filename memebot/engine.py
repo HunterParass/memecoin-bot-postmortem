@@ -1836,6 +1836,7 @@ class Engine:
         n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
         n += await self.shadow.late_exits_once(now)   # the 2 h curve sales on the curve's own trades (finding 5)
         self.shadow.policy_once(now)   # the same trades under the bot's exits, from the journal (finding 1, Oct 15)
+        n += await self.shadow.hybrid_seconds_once(now)   # the candle-scored ones again on 1-second prices (Oct 19)
         self._certify_once(now)
         return n
 
