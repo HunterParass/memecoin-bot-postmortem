@@ -31,7 +31,17 @@ PRE-REGISTERED (written before any number below was computed)
 
   python research/held_exit_study.py
 
-RESULTS: not run yet.
+RESULTS (Oct 19, the first run; nothing above changed)
+  TRAIN Oct 4-6: 90 held coins, the base sale +47.4% a coin (median +25.8%), 11 lost 50%+, 19 made 100%+.
+  TEST Oct 12-13: 53 held coins, +49.1% (median +44.3%), 1 lost 50%+, 5 made 100%+.
+    P1 under the graduation price   TRAIN -6.7 points a held coin (saved 20, cut 7 winners)  TEST -1.7 [-7.9, +4.7]
+    P2 30% under the high           TRAIN -8.0 (saved 19, cut 5)                              TEST -2.2 [-9.8, +5.7]
+    P3 50% under the high           TRAIN -6.2 (saved 11, cut 2)                              TEST -2.3 [-5.1, +0.4]
+    P4 under our buy price          TRAIN -4.9 (saved 18, cut 3)                              TEST -2.9 [-7.8, +2.2]
+  Every median 0 (most held coins never trigger). The pick, P4, fails on TEST. Real fills in a crash land under the
+  1-second close this replay uses, so a live stop would do worse still.
+ANSWER: no. Each rule saves some of the coins that dump, and sells more dips that come back; on both sets the held
+  coins are worth more held. Same as Oct 7's study on the plain sale. Keep the hybrid as it is.
 """
 
 from __future__ import annotations

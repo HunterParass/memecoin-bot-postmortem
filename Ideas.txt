@@ -3456,6 +3456,14 @@ and graduation price curves (`memebot migration-curve`).
     better on 41, worse on 59. The one exit-side lever left: the 37 held coins that dumped.
     IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE HYBRID; THE LEVER IS THE RUGS (#320)
 
+322. Protect the held coins? A stop for the graduates the hybrid keeps (Oct 19)   [TESTED: NO]
+    research/held_exit_study.py, pre-registered and committed before its run: four rules armed from g+30 (back under
+    the graduation price, 30% or 50% under the high, under our buy), against the hybrid's ~300 s sale, on the bot's own
+    rule replayed on 1-second candles. TRAIN Oct 4-6 (90 held coins): all four lose, -4.9 to -8.0 points a held coin.
+    TEST Oct 12-13 (53): all four lose, -1.7 to -2.9, every interval across 0. They save some dumps and sell more dips
+    that come back. Keep the hybrid; the losses to fix are the rugs (#320).
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO CHANGE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
