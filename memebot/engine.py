@@ -361,6 +361,8 @@ class Engine:
                     hybrid_sell=d.get("hybrid_sell", False), pool_open_x=d.get("pool_open_x"),
                     pool_open_s=d.get("pool_open_s"), booked_sigs=list(d.get("booked_sigs") or []),
                     entry_sig=d.get("entry_sig"), entry_estimated=d.get("entry_estimated", False),
+                    hybrid_call=d.get("hybrid_call", ""), hybrid_x=d.get("hybrid_x"), hybrid_s=d.get("hybrid_s"),
+                    migrated_moved_s=d.get("migrated_moved_s", 0.0),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 # the on-chain curve read decides first whether a curve coin graduated while the bot was off: the
@@ -648,6 +650,7 @@ class Engine:
                              pos.migrated_at - g)
                     if pos.pool_open_s is not None:   # a pool read before this (#286) counts from the real moment too
                         pos.pool_open_s = round(pos.pool_open_s + pos.migrated_at - g, 1)
+                    pos.migrated_moved_s = round(pos.migrated_moved_s + pos.migrated_at - g, 1)
                     pos.migrated_at = g
                     self.store.upsert_position(pos)
                 return
@@ -3408,6 +3411,9 @@ class Engine:
             pvs = self.shadow.paper_vs_shadow(awake)
             if pvs:
                 lines.append(pvs)
+                hcl = self.shadow.hybrid_call_line(awake)
+                if hcl:
+                    lines.append(hcl)
             al = self.shadow.alarm_line(awake)
             if al:
                 lines.append(al)

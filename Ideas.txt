@@ -3488,7 +3488,11 @@ and graduation price curves (`memebot migration-curve`).
     coordinated dumps (needs a dump-operator index); consolidation, tokens moved into one wallet by 2+ holders in the
     30 s before a dump (only useful if it comes before the sale, not in the same transaction); after graduation, sales
     by the wallets linked at the buy (#5 there; our Oct 8 flow study found generic selling flow added nothing).
-    Next step on parity: log the paper bot's own g+30 inputs (time, price, source) per position, to compare per coin.
+    Parity, built Oct 19: each BOOST position records the paper bot's own g+30 call (sell / hold / "late": no pool
+    price by g+60, kept), the price it judged, when, and how far the pool lookup later moved the graduation time back.
+    The report's new "g+30 call, paper vs shadow" line sets it next to the shadow twin coin by coin: how often they
+    agree and what each disagreement cost. The paper-vs-shadow gap line (and live-check's) now compares the twin under
+    the bot's exits; it compared the fixed 300 s sale, so the hybrid's own effect read as a gap.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done (fixes) | MY CALL: FIXES IN; THE THREE IDEAS AFTER E AND T
 
 ================================================================================

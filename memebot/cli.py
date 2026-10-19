@@ -750,7 +750,7 @@ def live_check(cfg, store, book, now: float, days: float = 14.0,
                                     f"(needs above +2% and above 0)")
     else:
         check(False, f"paper: {len(pr)} watched BOOST trades in the last {days:.0f} days (needs 50+)")
-    shadow = {t.mint: t.ret_pct for t in book.trades if t.closed}
+    shadow = {t.mint: book.result(t) for t in book.trades if t.closed}   # under the bot's exits (Oct 19)
     pairs = [((r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, shadow[r["mint"]]) for r in paper if r["mint"] in shadow]
     if len(pairs) >= 10:
         gap = _st.mean(p - s for p, s in pairs)
@@ -1402,6 +1402,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         pvs = book.paper_vs_shadow(awake)
         if pvs:
             plain(pvs)
+            hcl = book.hybrid_call_line(awake)
+            if hcl:
+                plain(hcl)
             ex = cfg.exits_for("boost")
             if ex.boost_hybrid_at_s > 0 or ex.boost_sell_on_agent_buy:
                 # Oct 15 (outside review, finding 1): the twins are scored under the same hybrid exit, so the gap is the

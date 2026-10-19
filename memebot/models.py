@@ -226,6 +226,14 @@ class Position:
                                          # after a restart, so a kept coin isn't judged again)
     hybrid_sell: bool = False            # the hybrid exit looked and sold: a failed sale is retried, not judged
                                          # again on the retry's price (audit, Oct 10; restored too)
+    # the hybrid's g+30 call as this bot made it (outside review, Oct 19: paper and the shadow replay can decide
+    # differently; recorded so each coin can be compared): "sell", "hold" or "late" (no pool price by g+60, kept),
+    # the price it judged (x the graduation price), seconds after graduation, and how far the pool lookup later moved
+    # the graduation time back (the call was made on the clock as it stood then)
+    hybrid_call: str = ""
+    hybrid_x: float | None = None
+    hybrid_s: float | None = None
+    migrated_moved_s: float = 0.0
     pool_open_x: float | None = None     # the first on-chain PumpSwap price read after graduation, over the nominal
                                          # graduation price (#286: since Oct 8 the completing buy can keep buying into
                                          # the pool, so it can open above 1.0x; measured, not traded on)

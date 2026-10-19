@@ -2628,9 +2628,10 @@ class ShadowBook:
         return ("  insider alarm: " + "; ".join(parts)) if parts else None
 
     def paper_vs_shadow(self, closed_positions) -> str | None:
-        """Paper BOOST trades next to their shadow twins (same coin). If paper keeps trailing, fills are worse
-        than the shadow replay assumes and the switch is too optimistic."""
-        shadow = {t.mint: t.ret_pct for t in self.trades if t.closed}
+        """Paper BOOST trades next to their shadow twins (same coin) under the same exits (Oct 19: the twin's result
+        under the bot's exits, the hybrid; it was the fixed 300 s sale, so the hybrid's own effect read as a gap). If
+        paper keeps trailing, fills are worse than the shadow replay assumes and the switch is too optimistic."""
+        shadow = {t.mint: self.result(t) for t in self.trades if t.closed}
         pairs = []
         kinds: dict[str, list[float]] = {}
         for r in closed_positions:
@@ -2646,6 +2647,39 @@ class ShadowBook:
         if set(kinds) - {"300 s sale"}:   # an exit other than the shadow's own: its gap is what it adds or costs
             line += "; by exit: " + ", ".join(f"{k} {len(v)} {statistics.mean(v):+.1f}"
                                                for k, v in sorted(kinds.items(), key=lambda kv: -len(kv[1])))
+        return line
+
+    def hybrid_call_line(self, closed_positions) -> str | None:
+        """The hybrid's g+30 call, paper next to its shadow twin, coin by coin (outside review, Oct 19): how often they
+        agree, and what each disagreement cost. Paper decides on the first pool price in g+30..g+60 (none: kept, "late");
+        the twin on the 1-second path, or on 1-second candles."""
+        twins = {t.mint: t for t in self.trades if t.closed and t.policy_key and t.policy_key == self.policy_key}
+        rows = []
+        for r in closed_positions:
+            if r["strategy"] != "boost" or r["mint"] not in twins or not r["entry_sol"]:
+                continue
+            try:
+                d = json.loads(r["data"]) if "data" in r.keys() and r["data"] else {}
+            except (TypeError, ValueError):
+                d = {}
+            paper = d.get("hybrid_call") or ""
+            why = twins[r["mint"]].policy_reason or ""
+            twin = "hold" if why.startswith("held past") else "sell" if why.startswith("hybrid exit") else ""
+            if paper and twin:
+                rows.append((paper, twin, (r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, self.result(twins[r["mint"]]),
+                             d.get("migrated_moved_s") or 0.0))
+        if not rows:
+            return None
+        same = [x for x in rows if (x[0] == "late" and x[1] == "hold") or x[0] == x[1]]
+        line = f"  g+30 call, paper vs shadow: {len(rows)} coins, the same call on {len(same)} ({len(same) / len(rows):.0%})"
+        for p, s in (("hold", "sell"), ("late", "sell"), ("sell", "hold")):
+            xs = [x for x in rows if x[0] == p and x[1] == s]
+            if xs:
+                line += (f"; paper {'kept (no pool price by g+60)' if p == 'late' else p}, shadow {s}: {len(xs)}, "
+                         f"paper {statistics.mean(x[2] for x in xs):+.0f}% vs shadow {statistics.mean(x[3] for x in xs):+.0f}%")
+        moved = [x for x in rows if x[4] > 5]
+        if moved:
+            line += f"; graduation clock moved back 5 s+ after the call on {len(moved)}"
         return line
 
     def recording_line(self, now: float, hours: float = 24.0) -> str | None:
