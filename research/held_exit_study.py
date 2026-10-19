@@ -13,7 +13,10 @@ PRE-REGISTERED (written before any number below was computed)
   +15 s look, fill 7 s later), graduates sold at g+300 (not the 2 h time stop), HELD by the hybrid: the close at g+30
   is 1.1x+ GRAD_PRICE_SOL. TRAIN = the October sets in data/longwin (cliff, cliff_oct6, cliff_oct7: Oct 4-6, the
   sets Oct 7's study used); TEST = data/fresh_oct13 (every BOOST graduation of the ~24 h to Oct 13, not used for
-  any exit question).
+  any exit question). [Corrected Oct 19, a second outside review: it was used for exit questions. Oct 13's leads
+  (research/LEADS_OCT13.md) read the agent-timed sale on the same 53 held coins and the hybrid's other variants there.
+  None of those asked about selling a held coin on the way down, and the variants here were picked on TRAIN alone,
+  but TEST was not untouched.]
 - BASE: the hybrid as the bot runs it: hold, sell at the close of g+300+2 s.
 - Variants, armed from g+30 to g+300, decided on each 1-second close (the bot reads prices every ~2 s), filled at
   the close 2 s later (TICK_DELAY_S), else the base sale:
@@ -42,6 +45,11 @@ RESULTS (Oct 19, the first run; nothing above changed)
   1-second close this replay uses, so a live stop would do worse still.
 ANSWER: no. Each rule saves some of the coins that dump, and sells more dips that come back; on both sets the held
   coins are worth more held. Same as Oct 7's study on the plain sale. Keep the hybrid as it is.
+  What "no" means (second review, Oct 19): the pick failed the adoption bar. TEST's intervals all reach above 0,
+  so harm isn't shown on TEST; it is on TRAIN (every variant below 0). Checked then: no held coin was dropped for
+  candles that stop before g+302 (0 of 90 and 0 of 53; a dead pool's last price would stand, and none needed it), and
+  no base sale read a close more than 10 s old. A confirmation, if this is asked again, needs coins no exit question
+  has seen (the home PC's own paths).
 """
 
 from __future__ import annotations

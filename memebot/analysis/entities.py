@@ -71,7 +71,9 @@ class FunderTracer:
         rows = self.store.query(f"SELECT wallet, funder FROM wallet_funders WHERE wallet IN ({q})", tuple(wallets))
         return {r["wallet"]: r["funder"] or UNKNOWN for r in rows}
 
-    async def _trace(self, wallet: str) -> str:
+    async def _trace(self, wallet: str) -> str | None:
+        """The wallet's first funder; UNKNOWN when its history doesn't show one; None when the lookup failed (a rate
+        limit, a timeout: not kept, so it is tried again next time; outside review, Oct 19)."""
         async with self._sem:
             try:
                 sigs = await self.rpc.get_signatures(wallet, limit=1000)
@@ -82,24 +84,27 @@ class FunderTracer:
                 return find_funder_in_tx(tx, wallet) or UNKNOWN
             except Exception as exc:
                 log.debug("funder trace failed for %s: %s", wallet, exc)
-                return UNKNOWN
+                return None
 
     async def funders(self, wallets: list[str], max_new: int = 12) -> dict[str, str]:
         """Funder of each wallet (UNKNOWN when it can't be found). New lookups are capped per call."""
         have = self.cached(wallets)
         todo = [w for w in wallets if w not in have][:max_new]
         if todo:
-            found = await asyncio.gather(*(self._trace(w) for w in todo))
+            found = [(w, f) for w, f in zip(todo, await asyncio.gather(*(self._trace(w) for w in todo)))
+                     if f is not None]
             now = time.time()
             self.store.conn.executemany(
                 "INSERT OR REPLACE INTO wallet_funders(wallet, funder, checked) VALUES (?,?,?)",
-                [(w, f, now) for w, f in zip(todo, found)])
+                [(w, f, now) for w, f in found])
             self.store.conn.commit()
-            have.update(zip(todo, found))
+            have.update(found)
         return have
 
     def is_public(self, funder: str) -> bool:
-        """A source that funded many unrelated wallets (exchange hot wallet, bridge, faucet)."""
+        """A source that funded many unrelated wallets (exchange hot wallet, bridge, faucet). By count alone: a big
+        operator funding 30+ of its own wallets reads the same, so entities_at_buy records what such funders' wallets
+        hold (ent_public_pct) rather than drop it unseen."""
         row = self.store.query("SELECT COUNT(*) n FROM wallet_funders WHERE funder=?", (funder,))
         return bool(row and row[0]["n"] >= self.public_funder_min)
 

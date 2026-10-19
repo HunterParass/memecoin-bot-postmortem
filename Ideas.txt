@@ -3501,6 +3501,12 @@ and graduation price curves (`memebot migration-curve`).
     agree and what each disagreement cost. The paper-vs-shadow gap line (and live-check's) now compares the twin under
     the bot's exits; it compared the fixed 300 s sale, so the hybrid's own effect read as a gap.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done (fixes) | MY CALL: FIXES IN; THE THREE IDEAS AFTER E AND T
+    Second review, Oct 19 (research/REVIEW_OCT15.md, 13 findings, all held): the 1-second rescoring asked pump.fun for
+    the wrong window (beforeTs in ms: the API answered with candles days later, so most trades kept the biased candle
+    score), read each second's close a second early, and judged the last price before g+30 where paper takes the
+    first from g+30. Rebuilt as paper's call (hybrid_on_seconds), versioned. E's snapshot is now timed from the bot's
+    decision and E counts only timely, traced snapshots (cuts from them alone); E and T keep their first verdicts
+    with the export's fingerprint; the forward checks keep their gates; /research saves its output and masks secrets.
 
 325. Change how the bot trades? What the evidence allows (Oct 19)   [PLAN; SWITCHES READY]
     The owner's question after a bad paper week: fix the results by changing the trades. Every lever, where it is:

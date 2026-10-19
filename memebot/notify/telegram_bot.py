@@ -30,6 +30,7 @@ import asyncio
 import functools
 import logging
 import os
+import re
 import subprocess
 import sys
 import time
@@ -66,6 +67,7 @@ SWITCHES = {
 }
 RESEARCH_TIMEOUT_S = 1800.0
 MESSAGE_CHARS, MAX_MESSAGES = 3900, 6
+VERDICT_LINE = re.compile(r"VERDICT|->|NOT READ|NOT ENOUGH|NOT YET|HOLDS|ADOPT|PASSES")
 
 HELP = (
     "memebot commands:\n"
@@ -278,7 +280,14 @@ class TelegramCommander:
         return f"Unknown command {cmd}. /help lists commands."
 
     async def _research(self, name: str) -> None:
-        """Run a /research test (RESEARCH) and send its output, a few messages long at most."""
+        """Run a /research test (RESEARCH) and send its output, a few messages long at most. The whole output is
+        saved on the PC first (logs/research/), secrets masked as in the logs, and a cut message says where; a cut
+        output sends its verdict lines first (second review, Oct 19: it said the rest was "in the bot's window",
+        where nothing printed it)."""
+        from ..config import Secrets
+        from ..utils.logging import redact
+
+        secrets = Secrets.from_env().secret_values()
         try:
             export = f"research/shadow_{time.strftime('%Y%m%d', time.gmtime())}.csv"
             out = []
@@ -289,14 +298,24 @@ class TelegramCommander:
                 if code != 0:
                     out.append(f"(stopped: exit code {code})")
                     break
-            await self.reply_long(f"/research {name}\n" + "\n\n".join(out))
+            text = redact(f"/research {name}\n" + "\n\n".join(out), secrets)
+            saved = None
+            try:
+                folder = Path(self.engine.cfg.storage.log_dir) / "research"
+                folder.mkdir(parents=True, exist_ok=True)
+                saved = folder / f"{name}_{time.strftime('%Y%m%d_%H%M%S', time.gmtime())}.txt"
+                saved.write_text(text, encoding="utf-8")
+            except Exception as exc:
+                log.warning("couldn't save the /research output: %s", exc)
+            await self.reply_long(text, saved)
         except Exception as exc:
-            await self.reply(f"/research {name} failed: {exc}")
+            await self.reply(redact(f"/research {name} failed: {exc}", secrets))
         finally:
             self._research_running = False
 
-    async def reply_long(self, text: str) -> None:
-        """Text over several messages, split at line ends; past MAX_MESSAGES the rest is cut and said so."""
+    async def reply_long(self, text: str, saved: Path | None = None) -> None:
+        """Text over several messages, split at line ends. Past MAX_MESSAGES: the verdict lines first, then the start
+        of the output, and where the whole of it is saved."""
         chunks, cur = [], ""
         for line in text.splitlines():
             for i in range(0, max(len(line), 1), MESSAGE_CHARS):   # a line longer than a message goes in pieces
@@ -307,9 +326,18 @@ class TelegramCommander:
                 cur += piece + "\n"
         if cur.strip():
             chunks.append(cur)
-        for i, c in enumerate(chunks[:MAX_MESSAGES]):
-            more = len(chunks) > MAX_MESSAGES and i == MAX_MESSAGES - 1
-            await self.reply(c + ("\n(cut here: the full output is in the bot's window)" if more else ""))
+        if len(chunks) <= MAX_MESSAGES:
+            for c in chunks:
+                await self.reply(c)
+            return
+        where = f"the whole output is saved on the PC: {saved}" if saved else "the whole output couldn't be saved"
+        verdicts = [x.strip() for x in text.splitlines() if VERDICT_LINE.search(x)]
+        head = "\n".join([f"Long output ({len(chunks)} messages); {where}. Its verdict lines:"]
+                         + (verdicts or ["(none found)"]))
+        await self.reply(head[:MESSAGE_CHARS])
+        for c in chunks[:MAX_MESSAGES - 2]:
+            await self.reply(c)
+        await self.reply(f"(cut here: {where})")
 
     async def _switch(self, args: list[str]) -> str:
         """/switch: list the SWITCHES; /switch <name> on|off asks for a 'yes'; with it, writes config.yaml and

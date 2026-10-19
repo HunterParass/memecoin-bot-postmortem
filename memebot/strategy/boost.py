@@ -35,6 +35,7 @@ from ..config import BoostStrategyConfig, ShadowVariant
 from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT
 from ..data.pool_price import POOL_BOOST_SOL
 from ..models import Stage
+from ..portfolio.exits import HYBRID_LATE_S
 from ..portfolio.store import unwatched
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
 from ..utils.version import code_version, describe_commit
@@ -104,6 +105,15 @@ def hour_skipped(t: "ShadowTrade", hours: list[int]) -> bool:
     return bool(hours) and datetime.fromtimestamp(t.entry_ts or t.ts, tz=timezone.utc).hour in hours
 
 
+def result_source(t: "ShadowTrade", key: str) -> str:
+    """Where ShadowBook.result(t) comes from, for the studies' counts (second review, Oct 19: hybrid scores on a
+    1-second path, on 1-second candles and on 1-minute candles are counted apart)."""
+    if key and t.policy_key == key and t.policy_ret_pct is not None:
+        return {"ticks": "hybrid, 1-second path", "seconds": "hybrid, 1-second candles",
+                "candles": "hybrid, 1-minute candles"}.get(t.policy_src, f"hybrid, {t.policy_src or 'unknown'}")
+    return "fixed sale, second by second" if t.tick_ret_pct is not None else "fixed sale, 1-minute candles"
+
+
 def pace_features(pace: dict) -> dict:
     """Store.market_pace's numbers as a shadow trade's features (#157)."""
     return {"pace_g": pace["g"], "pace_launches": pace["launches"], "pace_gap_s": round(pace["gap_s"], 1)}
@@ -171,6 +181,7 @@ RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space
 # feeds were down and the count can't be read (research/pace_week_study.py's MAX_GAP_S); PACE_REF_CUT is P's frozen
 # cut, which the report's line follows while the skip is off
 PACE_MAX_GAP_S, PACE_REF_CUT = 120.0, 40
+HYBRID_1S_VERSION = 2   # hybrid_seconds_once's method (2: Oct 19, the second review); recorded with each score
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 REALISTIC_PRIORITY_FEE_SOL = 0.0001   # Ideas #218: recent pump.fun slots show ~0.00003-0.00007 SOL lands
 # Ideas #268 (research/cost_audit_study.py, 55 pools rebuilt trade by trade): prices taken 2 s after the decision
@@ -598,6 +609,36 @@ def hybrid_on_path(path: dict, graduated_at: float, ref_ret: float, at_s: float,
     gross = 1 + ref_ret / 100 + fixed_pct / 100
     return (ref_ret + (p / base - 1) * gross * 100,
             f"hybrid exit: {seen / GRAD_PRICE_SOL:.2f}x at {at_s:g}s, under {hold_x:g}x", "ticks")
+
+
+def hybrid_on_seconds(closes: list[tuple[float, float]], graduated_at: float, at_s: float,
+                      hold_x: float) -> dict | None:
+    """The hybrid's call (#265) on 1-second candles [(start of the second, close)], as the paper bot makes it
+    (portfolio/exits.py): from g+`at_s` it judges the first pool price it has, and with none by g+`at_s`+HYBRID_LATE_S
+    it holds. A candle's close is known once its second is over (pump.fun's timestamp is the second's start). A pool
+    price stands until the next trade (an AMM's price only moves on trades), so the newest close since graduation is
+    the price at any moment; `carried` says no trade landed between the decision and its fill TICK_DELAY_S later.
+    Returns {"call": "sell" | "hold" | "late", "at_s": seconds after graduation it was judged, "seen", "fill",
+    "carried"}, or None when the candles don't reach back to graduation (an incomplete answer: no reading)."""
+    g = graduated_at
+    if not closes or closes[0][0] > g:
+        return None
+    pool = [(ts, c) for ts, c in closes if ts >= g]
+
+    def price(x: float) -> float | None:   # the pool price known at time x
+        known = [c for ts, c in pool if ts + 1 <= x]
+        return known[-1] if known else None
+
+    first = g + at_s
+    x = first if price(first) is not None else next((ts + 1 for ts, _ in pool if ts + 1 >= first), None)
+    if x is None or x > first + HYBRID_LATE_S:
+        return {"call": "late", "at_s": None, "seen": None, "fill": None, "carried": None}
+    seen = price(x)
+    if seen >= hold_x * GRAD_PRICE_SOL:
+        return {"call": "hold", "at_s": round(x - g, 1), "seen": seen, "fill": None, "carried": None}
+    fill = price(x + TICK_DELAY_S)
+    return {"call": "sell", "at_s": round(x - g, 1), "seen": seen, "fill": fill,
+            "carried": not any(x <= ts <= x + TICK_DELAY_S - 1 for ts, _ in pool)}
 
 
 def hybrid_on_candles(candles: list, graduated_at: float, entry_price: float | None, ref_ret: float, at_s: float,
@@ -1337,20 +1378,28 @@ class ShadowBook:
         self._persist([st])
         return True
 
-    async def entities_at_buy(self, st: ShadowTrade, max_new: int = ENTITY_NEW_TRACES) -> bool:
+    async def entities_at_buy(self, st: ShadowTrade, max_new: int = ENTITY_NEW_TRACES, decided_at: float | None = None,
+                              clock=time.time) -> bool:
         """Ideas #320 (Oct 16): who holds the coin at the buy point, as entities. The top 10 holders (the curve and
         other programs left out) are merged when they share a funder, funded each other, or trace back to the
         creator or the creator's funder (analysis/entities.py; a wallet's first funder is looked up once and kept;
         a funder of dozens of wallets is an exchange and links no one). The rugs in the big-losers table (a cluster
         dumps everything within a minute of the buy) need that cluster to hold much of what was bought: recorded at
-        every buy so the next export can test it (research/nevergrad_entry_study.py, leads E1-E3). Measured only."""
+        every buy so the next export can test it (research/nevergrad_entry_study.py, leads E1-E3). Measured only.
+        Timing (second review, Oct 19): `decided_at` is the bot's buy decision (its clock); ent_seen_s is how long after
+        it the holders were read, waiting to start included, and ent_done_s when the features were complete (the
+        funder lookups too). Coverage: ent_found_pct is the share of the top 10's holding whose first funder was
+        found (a wallet that couldn't be traced can't show a link: low coverage reads as no cluster); ent_public_pct
+        what wallets funded by a many-wallet source hold (ignored as links)."""
         if self.rpc is None or self.store is None or not self.cfg.record_trigger_context or "ent_traced" in st.features:
             return False
+        base = decided_at if decided_at is not None else clock()
         started = time.monotonic()
         hs = await self._holder_stats(st, "buy")
         if hs is None:
             return False
-        read_s = round(time.monotonic() - started, 2)   # how long after the buy point the holders were read (Oct 19)
+        seen_s = round(clock() - base, 2)
+        read_s = round(time.monotonic() - started, 2)   # how long the holder lookup took (Oct 19)
         if self._tracer is None:
             self._tracer = FunderTracer(self.store, self.rpc)
         creator = st.features.get("creator")
@@ -1361,8 +1410,9 @@ class ShadowBook:
             log.debug("funders of %s's holders: %s", st.symbol, exc)
             return False
         public = {f for f in set(funders.values()) if f and self._tracer.is_public(f)}
-        ent = group_holders([(w, p) for w, p in hs.top_wallets if w in wallets], funders, creator,
-                            funders.get(creator) if creator else None, public)
+        top = [(w, p) for w, p in hs.top_wallets if w in wallets]
+        ent = group_holders(top, funders, creator, funders.get(creator) if creator else None, public)
+        held = sum(p for _, p in top) or 1e-9
         st.features.update({
             "buy_top1_pct": round(hs.top1_pct, 3), "buy_top10_pct": round(hs.top10_pct, 3),
             "buy_creator_pct": round(hs.creator_pct, 3),
@@ -1370,7 +1420,11 @@ class ShadowBook:
             "ent_linked_pct": round(ent.linked_pct, 3),               # everything held in groups of 2+
             "ent_creator_linked_pct": round(ent.creator_linked_pct, 3),   # the creator and the wallets tied to them
             "ent_groups": sum(1 for e in ent.entities if len(e.wallets) >= 2),
-            "ent_traced": ent.traced, "ent_untraced": ent.untraced, "ent_read_s": read_s})
+            "ent_traced": ent.traced, "ent_untraced": ent.untraced, "ent_read_s": read_s,
+            "ent_found_pct": round(sum(p for w, p in top if funders.get(w)) / held * 100, 1),
+            "ent_public_pct": round(sum(p for w, p in top if funders.get(w) in public), 3),
+            "ent_decided_at": round(decided_at, 2) if decided_at is not None else None,
+            "ent_seen_s": seen_s, "ent_done_s": round(clock() - base, 2)})
         self._persist([st])
         return True
 
@@ -2182,44 +2236,52 @@ class ShadowBook:
         """The hybrid's g+30 call, again on 1-second prices, for the trades policy_once could only score on 1-minute
         candles (outside review, Oct 19: the candle score reads the price at g+30 between the minute's open and its
         CLOSE, ~30 s ahead; on 364 replayed graduates that flattered the hybrid by +2.2 points a graduate and changed the
-        call on 12%). One small request a trade (1-second candles from g+20 to g+45); a trade whose seconds can't be
-        read keeps its candle score. Returns how many were rescored."""
+        call on 12%). Judged as the paper bot judges it (hybrid_on_seconds). One small request a trade; a trade whose
+        seconds can't be read keeps its candle score. Returns how many were rescored.
+        Oct 19, second review: version 1 asked for the candles with beforeTs in milliseconds (the API takes seconds, so
+        it answered with the coin's newest candles, days later, and most trades kept their candle score), read a
+        candle's close at its own timestamp (its start: ~1 s ahead) and judged the last price before g+30 where paper
+        takes the first quote from g+30 on. Version-1 scores are scored again."""
         api, key = self.record_api, self.policy_key
         if api is None or not hasattr(api, "get") or not key or self.costs is None:
             return 0
+        for t in self.trades:   # version 1's scores: back to the candle score, then again below
+            if t.policy_src == "seconds" and (t.features.get("hybrid_1s") or {}).get("v") != HYBRID_1S_VERSION:
+                t.policy_key, t.features["hybrid_1s_tries"] = "", 0
+        # only trades whose fixed sale came from the same candle replay as their entry price (no tick replay)
         todo = [t for t in self.trades if t.closed and t.policy_key == key and t.policy_src == "candles"
-                and t.graduated_at is not None and t.entry_price and now >= t.graduated_at + self.hybrid_at_s + 60
+                and t.tick_ret_pct is None and t.graduated_at is not None and t.entry_price
+                and now >= t.graduated_at + self.hybrid_at_s + HYBRID_LATE_S + 60
                 and t.features.get("hybrid_1s_tries", 0) < 3][:max_n]
         done = 0
         for t in todo:
             t.features["hybrid_1s_tries"] = t.features.get("hybrid_1s_tries", 0) + 1
-            at = t.graduated_at + self.hybrid_at_s
-            try:
+            g = t.graduated_at
+            before = g + self.hybrid_at_s + HYBRID_LATE_S + TICK_DELAY_S + 1
+            try:   # the newest `limit` candles before beforeTs (seconds; createdTs, in ms, doesn't page)
                 rows = await api.get(f"/v2/coins/{t.mint}/candles", params={
-                    "interval": "1s", "currency": "SOL", "limit": 100,
-                    "createdTs": int((at - 10) * 1000), "beforeTs": int((at + 15) * 1000)})
+                    "interval": "1s", "currency": "SOL", "limit": 200,
+                    "createdTs": int((g - 60) * 1000), "beforeTs": int(before)})
                 closes = sorted((int(x["timestamp"]) / 1000, float(x["close"])) for x in rows or [] if x.get("close"))
             except Exception as exc:
                 log.debug("hybrid seconds for %s: %s", t.symbol, exc)
                 continue
-
-            def last(x: float, fresh_s: float = 10.0) -> float | None:
-                xs = [c for ts, c in closes if x - fresh_s <= ts <= x]   # a price no older than fresh_s
-                return xs[-1] if xs else None
-            seen = last(at)
-            if seen is None:
+            call = hybrid_on_seconds(closes, g, self.hybrid_at_s, self.hybrid_hold_x)
+            if call is None:   # the answer doesn't cover the moments: no reading (tried again, 3 times at most)
                 self._persist([t])
                 continue
-            if seen >= self.hybrid_hold_x * GRAD_PRICE_SOL:
-                res, why = t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct, \
-                    f"held past {self.hybrid_at_s:g}s ({seen / GRAD_PRICE_SOL:.2f}x, 1 s)"
-            else:
-                p = last(at + TICK_DELAY_S) or seen
+            if call["call"] == "sell":
                 c = self.costs
-                res = (p / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_amm_pct / 100) - c.fixed_pct / 100 - 1) * 100
-                why = (f"hybrid exit: {seen / GRAD_PRICE_SOL:.2f}x at {self.hybrid_at_s:g}s, under "
+                res = (call["fill"] / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_amm_pct / 100)
+                       - c.fixed_pct / 100 - 1) * 100
+                why = (f"hybrid exit: {call['seen'] / GRAD_PRICE_SOL:.2f}x {call['at_s']:g}s after graduation, under "
                        f"{self.hybrid_hold_x:g}x (1 s)")
+            else:   # held (or no pool price by g+60, which paper holds too): the fixed sale stands
+                res = t.ret_pct
+                why = (f"held past {self.hybrid_at_s:g}s ({call['seen'] / GRAD_PRICE_SOL:.2f}x, 1 s)" if call["seen"]
+                       else f"held: no pool price by {self.hybrid_at_s + HYBRID_LATE_S:g}s (1 s)")
             t.policy_ret_pct, t.policy_reason, t.policy_src = round(res, 3), why, "seconds"
+            t.features["hybrid_1s"] = {"v": HYBRID_1S_VERSION, **{k: call[k] for k in ("call", "at_s", "carried")}}
             self._persist([t])
             done += 1
         return done
@@ -2516,7 +2578,7 @@ class ShadowBook:
         # `variant graduated: x` the same for variant x (recorded from Oct 16; empty before)
         base = ["mint", "symbol", "time_utc", "frac", "traded", "closed", "ret_pct", "reason", "graduated",
                 "minutes_to_graduation", "tick_ret_pct", "tick_reason", "bought_by_rule", "minutes_to_buy", "decision",
-                "policy_ret_pct", "policy_key", "buy_time_utc"]
+                "policy_ret_pct", "policy_key", "buy_time_utc", "policy_src"]
         stamp = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")  # noqa: E731
 
         def var(t: ShadowTrade, n: str):
@@ -2538,7 +2600,8 @@ class ShadowBook:
                             t.tick_ret_pct, t.tick_reason, not t.no_entry if t.done else None,
                             None if t.entry_ts is None else round((t.entry_ts - t.ts) / 60, 2), t.decision,
                             t.policy_ret_pct, t.policy_key or None,
-                            stamp(t.entry_ts or t.ts) if t.done and not t.no_entry else None]
+                            stamp(t.entry_ts or t.ts) if t.done and not t.no_entry else None,
+                            (t.policy_src or None) if t.policy_key else None]
                            + [t.features.get(k) for k in feats] + [var(t, n) for n in names]
                            + [var_grad(t, n) for n in names])
         return len(trades)

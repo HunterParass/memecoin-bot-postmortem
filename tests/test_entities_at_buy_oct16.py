@@ -3,6 +3,8 @@ funder, funded by each other, tied to the creator), and the test E that will jud
 
 import csv
 import importlib.util
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -51,13 +53,18 @@ async def test_the_buy_point_records_the_holders_as_wallet_clusters():
     assert f["ent_linked_pct"] == pytest.approx(53) and f["ent_groups"] == 2
     assert f["ent_traced"] == 8 and f["ent_untraced"] == 1        # `odd` couldn't be traced (no RPC history here)
     assert 0 <= f["ent_read_s"] < 10                              # when the holders were read (Oct 19 amendment)
+    # second review, Oct 19: funders found for 8 of the 9 top wallets, 57 of their 58%; the exchange's two hold 4%
+    assert f["ent_found_pct"] == pytest.approx(57 / 58 * 100, abs=0.1) and f["ent_public_pct"] == pytest.approx(4)
+    assert f["ent_decided_at"] is None and f["ent_seen_s"] >= 0 and f["ent_done_s"] >= f["ent_seen_s"]
     assert not await book.entities_at_buy(st)                     # once a buy
     assert not await ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:")).entities_at_buy(st)
 
 
-def e_export(path, n, recorded_from=0, flagged_fail=True):
-    cols = ["mint", "time_utc", "bought_by_rule", "closed", "ret_pct", "graduated", "minutes_to_buy",
-            "ent_traced", "ent_largest_pct", "ent_linked_pct", "ent_creator_linked_pct"]
+def e_export(path, n, recorded_from=0, flagged_fail=True, timed=True, seen_s=lambda i: 2.0, found=lambda i: 80.0,
+             largest=lambda i, big: 40 if big else 5):
+    cols = ["mint", "time_utc", "bought_by_rule", "closed", "ret_pct", "graduated", "minutes_to_buy", "buy_time_utc",
+            "ent_traced", "ent_largest_pct", "ent_linked_pct", "ent_creator_linked_pct", "ent_decided_at",
+            "ent_seen_s", "ent_found_pct", "policy_src"]
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, cols)
         w.writeheader()
@@ -65,11 +72,16 @@ def e_export(path, n, recorded_from=0, flagged_fail=True):
             big = i % 3 == 0                                       # a third held by one big cluster
             ng_ = big and i % 2 == 0 if flagged_fail else i % 7 == 0
             rec = i >= recorded_from
-            w.writerow({"mint": f"E{i}", "time_utc": f"2026-10-{17 + i // 60:02d} {i % 60 // 3:02d}:{i % 60:02d}:00",
+            t = f"2026-10-{17 + i // 60:02d} {i % 60 // 3:02d}:{i % 60:02d}:00"
+            buy = ng.stamp_ts(t) + 60
+            w.writerow({"mint": f"E{i}", "time_utc": t,
                         "bought_by_rule": "True", "closed": "True", "ret_pct": -85 if ng_ else 15,
                         "graduated": str(not ng_), "minutes_to_buy": 1,
-                        "ent_traced": 9 if rec else "", "ent_largest_pct": (40 if big else 5) if rec else "",
-                        "ent_linked_pct": (50 if big else 8) if rec else "", "ent_creator_linked_pct": 0 if rec else ""})
+                        "buy_time_utc": datetime.fromtimestamp(buy, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                        "ent_traced": 9 if rec else "", "ent_largest_pct": largest(i, big) if rec else "",
+                        "ent_linked_pct": (50 if big else 8) if rec else "", "ent_creator_linked_pct": 0 if rec else "",
+                        "ent_decided_at": buy if rec and timed else "", "ent_seen_s": seen_s(i) if rec else "",
+                        "ent_found_pct": found(i) if rec else "", "policy_src": "candles"})
 
 
 def test_e_is_read_only_with_its_recording_and_enough_buys(tmp_path):
@@ -84,6 +96,49 @@ def test_e_is_read_only_with_its_recording_and_enough_buys(tmp_path):
     assert calls["E3"] == "no"                                    # nobody creator-linked: never flagged
     e_export(p, 600, flagged_fail=False)
     assert ng.run_e(p)["E1"] == "no"
+
+
+def test_e_counts_only_timely_traced_snapshots_and_they_alone_set_the_cuts(tmp_path, capsys):
+    """Second review, Oct 19: an untimed, late or untraced snapshot is missing: never flagged, and kept out of the
+    top-third cuts (a late snapshot used to move which timely ones were flagged)."""
+    p = tmp_path / "e.csv"
+    e_export(p, 600, timed=False)                                 # recorded before timing existed: not E's data
+    assert ng.run_e(p) == {"E": "no recording"} and "600 untimed recordings" in capsys.readouterr().out
+    # every fourth snapshot was read 30 s after the decision, with a huge value: it can't flag or move the cut
+    e_export(p, 600, seen_s=lambda i: 30.0 if i % 4 == 1 else 2.0,
+             largest=lambda i, big: 99 if i % 4 == 1 else (40 if big else 5))
+    rows = ng.shadow_rows(p)
+    late = [r for r in rows if r["mint"] in {f"E{i}" for i in range(1, 600, 4)}]
+    assert late and not any(ng.e_counts(r) for r in late)
+    desc, flag = ng.lead_flag("E1", rows)
+    assert desc == "ent_largest_pct >= 40.0 (top third)"          # from the timely snapshots only (with them: 99)
+    assert all(flag(r) is None for r in late)
+    # funders found for under half of the top 10's holding: missing, not "no cluster"
+    e_export(p, 600, found=lambda i: 30.0)
+    assert ng.run_e(p) == {"E": "not enough rows with the feature"} and "0 that count" in capsys.readouterr().out
+    # read after the rule's buy in the replay (the decision itself came 20 s after it): missing
+    rows = ng.shadow_rows(p)
+    r = dict(rows[0], f=dict(rows[0]["f"], ent_found_pct="80", ent_decided_at=str(ng.buy_ts(rows[0]["f"]) + 20)))
+    assert not ng.e_counts(r)
+
+
+def test_e_and_t_are_read_once_each_on_their_own_first_read(tmp_path, capsys):
+    p, record = tmp_path / "e.csv", tmp_path / "entities_verdict.json"
+    e_export(p, 300)
+    assert ng.run_e(p, record) == {"E": "not enough"} and not record.exists()   # not decisive: nothing kept
+    e_export(p, 600)
+    first = ng.run_e(p, record)
+    assert first["E1"] == "ADOPT AS A SHADOW SKIP" and record.exists()
+    kept = json.loads(record.read_text())["E"]
+    assert kept["buys"] == 576 and len(kept["export_sha256"]) == 64 and kept["reported_hybrid_sources"] == {"candles": 576}
+    e_export(p, 600, flagged_fail=False)                          # a later export says otherwise: reported only
+    capsys.readouterr()
+    assert ng.run_e(p, record) == first
+    out = capsys.readouterr().out
+    assert "THE E VERDICT (first decisive read" in out and "after the verdict: reported only" in out
+    # T reads on its own data, its own day: this export has no tape features, which is no verdict (not a final "no")
+    assert ng.run_t(p, record) == {"T": "not enough rows with the feature"}
+    assert "T" not in json.loads(record.read_text())
 
 
 def test_t_reads_the_frozen_cuts_only_on_triggers_after_fs_export(tmp_path):

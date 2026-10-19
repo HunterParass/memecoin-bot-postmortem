@@ -86,12 +86,12 @@ def window_end(newest: float) -> float:
 
 def rows_from_book(book, newest: float) -> tuple[list[dict], int, dict]:
     """(the window's resolved buys as {ts, day, night, ret, ret_book, grad}, unresolved buys, result sources)."""
-    from memebot.strategy.boost import small_climb
+    from memebot.strategy.boost import result_source, small_climb
 
     end = window_end(newest)
     cut = book.cfg.min_climb_avg_buy_sol
     real, c0 = book.realistic_costs, book.costs
-    rows, unresolved, src = [], 0, {"hybrid": 0, "fixed sale, second by second": 0, "fixed sale, candles": 0}
+    rows, unresolved, src = [], 0, {}
     key = book.policy_key
     for t in book.trades:
         at = t.entry_ts or t.ts
@@ -101,8 +101,8 @@ def rows_from_book(book, newest: float) -> tuple[list[dict], int, dict]:
             unresolved += 1
             continue
         r = book.result(t)
-        src["hybrid" if key and t.policy_key == key and t.policy_ret_pct is not None
-            else "fixed sale, second by second" if t.tick_ret_pct is not None else "fixed sale, candles"] += 1
+        k = result_source(t, key)   # each scoring method counted apart (second review, Oct 19)
+        src[k] = src.get(k, 0) + 1
         grad = t.graduated_at is not None
         rows.append({"ts": at, "day": day_of(at), "night": is_night(at), "grad": grad, "ret_book": r,
                      "ret": real.renet(c0, r, grad) if real is not None and c0 is not None else r})
@@ -230,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n".join(lines))
     print(f"  VERDICT: {verdict}" + (" (after the verdict: not a decision)" if first else ""))
     if not first and not verdict.startswith("INSUFFICIENT"):
-        record.write_text(json.dumps({"verdict": verdict, "window": window,
+        record.write_text(json.dumps({"verdict": verdict, "window": window, "sources": src,
                                       "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}, indent=1))
         print(f"  written to {record}: later runs repeat it")
     return 0

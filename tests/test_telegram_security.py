@@ -145,7 +145,7 @@ def test_dashboard_refuses_a_rebound_domain():
     assert not host_allowed("ts.net.attacker.example") and not host_allowed("evil.localhost.example")
 
 
-async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkeypatch):
+async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkeypatch, tmp_path):
     """Oct 18: /research <name> runs a pre-registered test on the home PC and sends its output to the phone. Only the
     listed names; nothing from the message reaches the command line; one at a time; long output in a few messages."""
     import memebot.notify.telegram_bot as tb
@@ -159,6 +159,7 @@ async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkey
         return 0, "VERDICT: INSUFFICIENT\n" + "x" * 9000           # long: split over messages
     monkeypatch.setattr(tb, "run_research", fake_run)
     eng, _, _ = make_engine()
+    eng.cfg.storage.log_dir = str(tmp_path)          # where the whole output is saved (Oct 19)
     fake = FakeTelegram([msg("/research night; rm -rf /")])
     tg = fake.commander(eng)
     assert "Started night" in await tg.handle("/research night")

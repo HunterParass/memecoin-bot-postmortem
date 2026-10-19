@@ -170,3 +170,27 @@ begins at the first midnight after the home PC pulls), so the broader fingerprin
 | 2b | "Public funder" = 30+ cached wallets is a heuristic | Holds | Noted |
 | 3-5 | Dump-operator inventory, consolidation before the dump, linked holders' sales after graduation | Ideas | Parked (Ideas #324) |
 | - | The insider alarm counts balance drops as sales | Holds | Noted (the alarm is in watch mode) |
+
+
+## The second review of Oct 19 (ChatGPT read-only, the diff 1f4501a..ff28db2), checked and fixed
+
+| # | Claim | Verdict | Done |
+|---|---|---|---|
+| 1 | The 1-second replay still decides differently from paper (last candle g+20..g+30 vs paper's first pool quote from g+30; no search of the rest of the window) | Holds | `hybrid_on_seconds`: from g+30 the first pool price known, none by g+60 means hold ("late"), as paper; both clocks are the pool's creation time from swap-api (paper moves its clock to it after its pool lookup, `migrated_moved_s`) |
+| 2 | beforeTs sent in milliseconds; everything else sends seconds; the fake API shared the mistake | Holds, and worse than "likely": checked live, the ms request answered with the coin's newest candles (g+854 s to 5 days later), never g+20..g+30, so most trades kept their candle score | Seconds; the test's fake API now answers as the live one does (newest `limit` candles before beforeTs in seconds) and asserts the units |
+| 3 | Scoring methods mix under one policy key; the entry stays the candle replay's | Holds (no double count) | Each 1-second score records its method version (`hybrid_1s.v` = 2); version-1 scores are scored again; only trades whose fixed sale and entry come from the same candle replay are rescored; the export has `policy_src`; the studies count 1-second path, 1-second candle and 1-minute candle scores apart and their verdict records keep the counts |
+| 4 | A 1-second candle's close is read at its own timestamp; the g+32 fill can reuse an older price | Holds. Checked live on two coins: a candle's close matches the trades of the second that STARTS at its timestamp (39 of 89 seconds vs 10 for the second ending there) | A close is known only once its second is over; a pool price stands until the next trade (an AMM), so carrying it is the real price, and `carried` records when no trade landed between decision and fill |
+| 5 | ent_read_s starts inside the task and ends before the funder lookups; it doesn't tie to the replay's buy; untimed rows are accepted | Holds | The snapshot records the bot's decision (`ent_decided_at`), the holder read after it, waiting included (`ent_seen_s`), and completion (`ent_done_s`). E counts a snapshot only if read within 10 s of the decision AND within 10 s of the replay's buy; untimed rows are kept out and counted; E's window starts at the first timed one |
+| 6 | Late snapshots still set E's cuts | Holds | The top-third cuts come from the counting snapshots alone |
+| 7 | E's and T's "read once" isn't enforced; T runs when E isn't read | Holds | `entities_verdict.json` next to the journal: each test's first decisive verdict with its window, buys, export SHA-256 and result sources; later runs print it first. E and T read independently. Found while testing: a lead with under 10 rows of its feature returned a final "no"; it is now "not read yet" |
+| 8 | The forward checks skip the unresolved gate; W can reach past its four weeks; paceconfirm gives P's date to W without W's verdict | Holds | Each forward check gates on its own period's unresolved buys, runs only on its own discovery LEAD, W from W's own date; W's two weeks come from the first four that start on or after its date |
+| 9 | The held-exit sample needs candles to g+302, which could drop the crashes | Holds in the code; checked: 0 of 90 and 0 of 53 held coins dropped, no base sale on a close 10 s+ old | Written into the study |
+| 10 | The held-exit TEST wasn't untouched by exit research; "NO" doesn't mean harm | Holds | The docstring is corrected (Oct 13's leads used the same 53 coins) and says what "no" means |
+| 11 | "Public" funder by count can erase an operator; failed lookups read as unlinked | Holds | A failed lookup (rate limit, timeout) is no longer kept and is tried again; `ent_found_pct` (the share of the top 10's holding traced) and `ent_public_pct` are recorded; E counts a snapshot only with funders found for 50%+ of the top 10's holding |
+| 12 | /research keeps only what fits in six messages and says the rest is "in the bot's window" | Holds | The whole output is saved in logs/research/; a long one sends its verdict lines first and says where the file is |
+| 13 | stderr and exception text go to Telegram unredacted | Holds (no leak found) | Both pass through the log redactor with the .env secrets |
+| - | T's boundary: record the exploratory population | Done | research/shadow_oct16.csv: 3,914 trades, SHA-256 647e836449ea7c8e..., newest trigger 2026-10-16 22:18:24 = T_AFTER |
+
+None of this changes what the bot buys or sells. Any version-1 score a journal holds is scored again by itself. E's
+data starts with the pull that carries this version: at ~60 rule buys a day it needs about a week for its 400 buys,
+so E reads from about a week after that pull; T (no timing involved) reads from Oct 24 as planned.

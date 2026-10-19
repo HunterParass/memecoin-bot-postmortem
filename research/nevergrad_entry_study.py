@@ -86,6 +86,22 @@ PRE-REGISTERED OCT 16, BEFORE ANY OF ITS DATA EXISTS: E, wallet clusters at the 
   version each snapshot records ent_read_s, how long after the buy point the holders were read; a read more than
   10 s after counts as missing. Rows recorded before the amendment have no ent_read_s and are kept (their read began
   at the buy point and takes a few seconds).
+  AMENDED OCT 19 AGAIN, before E is read (a second outside review: ent_read_s timed the holder lookup only, from
+  inside the background task, so it couldn't show a snapshot was known at the buy; a late snapshot still moved the
+  cuts; a wallet whose funder lookup failed reads as unlinked). From this version each snapshot records the bot's
+  buy decision (ent_decided_at), when after it the holders were read, waiting included (ent_seen_s), when the
+  features were complete (ent_done_s), and the share of the top 10's holding whose first funder was found
+  (ent_found_pct). A snapshot COUNTS only if all hold: timed; read within 10 s of the decision; read no later than 10 s
+  after the rule's buy in the replay (buy_time_utc); funders found for 50%+ of the top 10's holding. Any other
+  snapshot is missing: never flagged, adding 0 to the skip value over all buys, left out of Fisher and of the cuts
+  (the top-third cuts come from the counting snapshots alone). E's window starts at the first TIMED recording; the
+  untimed rows before it are counted and kept out of the test. A failed funder lookup is no longer kept as "no
+  funder" (it is tried again at the next buy); a funder of 30+ wallets still links no one, and what its wallets hold
+  is recorded (ent_public_pct, reported only).
+  READ ONCE, enforced (same review): E's and T's first decisive verdicts are written to entities_verdict.json next
+  to the journal with their window, buys, the export's SHA-256 and where the results came from; a later run prints
+  them first and its own numbers as reported only. E and T read independently: each on the first export where IT
+  has enough buys.
 
 PRE-REGISTERED OCT 19, BEFORE ANY OF ITS DATA EXISTS: T, a thin crowd on the trigger's tape (exploratory on F)
   An exploratory scan of every recorded feature on F (rank AUC for never graduating, 2,000 shuffles, BH at q 0.10:
@@ -95,7 +111,9 @@ PRE-REGISTERED OCT 19, BEFORE ANY OF ITS DATA EXISTS: T, a thin crowd on the tri
   tape_avg_buy_sol >= 0.544 flagged 379, 23% vs 13%. Chosen on F, so F can't test them. Two leads, cuts frozen:
     T1 tape_buyers <= 123          T2 tape_avg_buy_sol >= 0.544
   Population as F's, triggers after 2026-10-16 22:18:24 UTC (the last in F's export) to 8 h before the export's
-  newest; 400+ buys and at most 5% unresolved, else not read yet. A lead becomes a shadow-variant skip only if Fisher
+  newest; 400+ buys and at most 5% unresolved, else not read yet. The exploratory population: research/shadow_oct16.csv,
+  3,914 trades, SHA-256 647e836449ea7c8e..., newest trigger 2026-10-16 22:18:24 (checked Oct 19, second review).
+  A lead becomes a shadow-variant skip only if Fisher
   p < 0.05 / 2 AND the skip value's 90% interval (over all buys) is above 0; "plausible" if p < 0.05 and the skip
   value > 0. Read once, with E: python research/nevergrad_entry_study.py --entities path/to/export.csv
 
@@ -157,6 +175,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import random
@@ -177,6 +196,8 @@ LEADS = ("L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8")
 E_LEADS = ("E1", "E2", "E3")
 E_MIN_BUYS = 400
 E_MAX_READ_S = 10.0     # AMENDED OCT 19: a holder snapshot read later than this after the buy point is missing
+E_MIN_FOUND_PCT = 50.0  # AMENDED OCT 19 again: funders found for less of the top 10's holding: the snapshot is missing
+VERDICT_FILE = "entities_verdict.json"
 T_LEADS = ("T1", "T2")
 T_AFTER = "2026-10-16 22:18:24"     # the last trigger in F's export (research/shadow_oct16.csv)
 T1_MAX_BUYERS, T2_MIN_AVG_BUY = 123.0, 0.544
@@ -302,9 +323,9 @@ def lead_flag(name: str, rows: list[dict]):
     if name == "L8":
         cut = third_cut([r for r in rows if not _climb_missing(r, "climb_buyers")], "climb_buyers")
         return f"climb_buyers >= {cut} (top third)", lambda r: _ge(r, "climb_buyers", cut, climb=True)
-    if name in ("E1", "E2", "E3"):   # AMENDED OCT 19: a holder snapshot read too late after the buy is missing
-        desc, flag = _e_flag(name, rows)
-        return desc, lambda r: None if (num(r["f"].get("ent_read_s")) or 0) > E_MAX_READ_S else flag(r)
+    if name in ("E1", "E2", "E3"):   # AMENDED OCT 19 twice: only snapshots that count, for the cuts and the flags
+        desc, flag = _e_flag(name, [r for r in rows if e_counts(r)])
+        return desc, lambda r: flag(r) if e_counts(r) else None
     if name == "T1":
         return f"tape_buyers <= {T1_MAX_BUYERS:g}", lambda r: (None if num(r["f"].get("tape_buyers")) is None
                                                              else num(r["f"]["tape_buyers"]) <= T1_MAX_BUYERS)
@@ -312,6 +333,15 @@ def lead_flag(name: str, rows: list[dict]):
         return f"tape_avg_buy_sol >= {T2_MIN_AVG_BUY:g}", lambda r: (
             None if num(r["f"].get("tape_avg_buy_sol")) is None else num(r["f"]["tape_avg_buy_sol"]) >= T2_MIN_AVG_BUY)
     raise KeyError(name)
+
+
+def e_counts(r) -> bool:
+    """E's snapshot counts (AMENDED OCT 19 again): timed, read within E_MAX_READ_S of the bot's buy decision and of the
+    rule's buy in the replay, and funders found for E_MIN_FOUND_PCT+ of the top 10's holding."""
+    f = r["f"]
+    dec, seen, found, b = num(f.get("ent_decided_at")), num(f.get("ent_seen_s")), num(f.get("ent_found_pct")), buy_ts(f)
+    return (None not in (dec, seen, found, b) and seen <= E_MAX_READ_S and dec + seen <= b + E_MAX_READ_S
+            and found >= E_MIN_FOUND_PCT)
 
 
 def _e_flag(name: str, rows: list[dict]):
@@ -529,8 +559,10 @@ def main() -> None:
     ap.add_argument("--entities", help="an export with the wallet-cluster recording: the test E (Ideas #320)")
     args = ap.parse_args()
     if args.entities:
-        run_e(Path(args.entities))
-        run_t(Path(args.entities))
+        export = Path(args.entities)
+        record = verdict_record(export)
+        run_e(export, record)
+        run_t(export, record)
         return
     if not (ROOT / "data/nongrad/replay.jsonl").exists():
         # the screen's sets W and O live in data/, which only the research machine has (the home PC: F alone)
@@ -569,63 +601,114 @@ def main() -> None:
         run_f(Path(args.fresh))
 
 
-def run_e(path: Path) -> dict:
-    """E, read once (PRE-REGISTERED OCT 16 in the docstring). Returns {lead: call} or {"E": why not read}."""
+def run_e(path: Path, record: Path | None = None) -> dict:
+    """E, read once (PRE-REGISTERED OCT 16 and its amendments in the docstring). Returns {lead: call} (the recorded
+    first verdict, once there is one) or {"E": why not read}."""
+    first = recorded(record, "E")
     rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
-    started = sorted(r["time_utc"] for r in rows if r.get("ent_traced") not in (None, ""))
+    started = sorted(r["time_utc"] for r in rows if num(r.get("ent_decided_at")) is not None)
+    untimed = sum(1 for r in rows if r.get("ent_traced") not in (None, "") and num(r.get("ent_decided_at")) is None)
     if not started:
-        print("E: the export has no wallet-cluster recording yet (it starts with the Oct 16 pull)")
-        return {"E": "no recording"}
+        print("E: the export has no timed wallet-cluster recording yet (from the Oct 19 second-review version)"
+              + (f"; {untimed} untimed recordings before it are kept out of the test" if untimed else ""))
+        return first["calls"] if first else {"E": "no recording"}
     after = datetime.fromtimestamp(stamp_ts(started[0]) - 1, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     counts: dict = {}
     E = shadow_rows(path, after=after, until_end=True, counts=counts)
-    print(f"== E: wallet clusters at the buy, triggers from {started[0]} UTC to {WINDOW_END_S / 3600:g} h before the "
-          f"newest; {counts['window']} rule buys, {counts['unresolved']} unresolved, "
-          f"{sum(1 for r in E if num(r['f'].get('ent_traced')) is not None)} with the recording")
+    print(f"== E: wallet clusters at the buy, triggers from {started[0]} UTC (the first timed recording) to "
+          f"{WINDOW_END_S / 3600:g} h before the newest; {counts['window']} rule buys, {counts['unresolved']} unresolved, "
+          f"{sum(1 for r in E if num(r['f'].get('ent_decided_at')) is not None)} with a timed snapshot, "
+          f"{sum(1 for r in E if e_counts(r))} that count (timely and traced); {untimed} untimed recordings before "
+          f"the window, kept out")
     if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
         print(f"  E: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
-        return {"E": "not read"}
+        return first["calls"] if first else {"E": "not read"}
     if len(E) < E_MIN_BUYS:
         print(f"  E: NOT READ YET, {len(E)} of {E_MIN_BUYS} buys: export again later")
-        return {"E": "not enough"}
+        return first["calls"] if first else {"E": "not enough"}
     decomposition(E, "E")
     calls = {}
     for name in E_LEADS:
         x = read_lead(name, E, "E", hybrid=True)
-        if not x:
-            print(f"  {name} E  not enough rows with the feature")
-            calls[name] = "no"
-            continue
+        if not x:   # fewer than 10 buys carry it: not read (a missing recording mustn't become a final "no")
+            print(f"  {name} E  not enough rows with the feature: E is not read yet")
+            return first["calls"] if first else {"E": "not enough rows with the feature"}
         calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(E_LEADS) and x["lo"] > 0
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
-        print(f"     -> {calls[name]}")
-    return calls
+        print(f"     -> {calls[name]}" + (" (after the verdict: reported only)" if first else ""))
+    return keep(record, "E", first, calls, E, path)
 
 
-def run_t(path: Path) -> dict:
-    """T, read once (PRE-REGISTERED OCT 19 in the docstring), with E's export."""
+def run_t(path: Path, record: Path | None = None) -> dict:
+    """T, read once (PRE-REGISTERED OCT 19 in the docstring), on E's export but on its own first read."""
+    first = recorded(record, "T")
     counts: dict = {}
     T = shadow_rows(path, after=T_AFTER, until_end=True, counts=counts)
     print(f"\n== T: a thin crowd on the trigger's tape, triggers after {T_AFTER} UTC; {counts['window']} rule buys, "
           f"{counts['unresolved']} unresolved")
     if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
         print(f"  T: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
-        return {"T": "not read"}
+        return first["calls"] if first else {"T": "not read"}
     if len(T) < E_MIN_BUYS:
         print(f"  T: NOT READ YET, {len(T)} of {E_MIN_BUYS} buys: export again later")
-        return {"T": "not enough"}
+        return first["calls"] if first else {"T": "not enough"}
     decomposition(T, "T")
     calls = {}
     for name in T_LEADS:
         x = read_lead(name, T, "T", hybrid=True)
-        if not x:
-            print(f"  {name} T  not enough rows with the feature")
-            calls[name] = "no"
-            continue
+        if not x:   # fewer than 10 buys carry it: not read (a missing recording mustn't become a final "no")
+            print(f"  {name} T  not enough rows with the feature: T is not read yet")
+            return first["calls"] if first else {"T": "not enough rows with the feature"}
         calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(T_LEADS) and x["lo"] > 0
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
-        print(f"     -> {calls[name]}")
+        print(f"     -> {calls[name]}" + (" (after the verdict: reported only)" if first else ""))
+    return keep(record, "T", first, calls, T, path)
+
+
+def recorded(record: Path | None, test: str) -> dict | None:
+    """`test`'s first decisive verdict from the record (read once, Oct 19), printed first."""
+    if record is None or not record.exists():
+        return None
+    first = json.loads(record.read_text(encoding="utf-8")).get(test)
+    if first:
+        print(f"THE {test} VERDICT (first decisive read, {first['run_utc']}, triggers {first['window'][0]} to "
+              f"{first['window'][1]}, {first['buys']} buys, export {first['export_sha256'][:16]}): {first['calls']}")
+        print("The numbers below are after the verdict: reported only.")
+    return first
+
+
+def keep(record: Path | None, test: str, first: dict | None, calls: dict, rows: list[dict], export: Path) -> dict:
+    """Write `test`'s first decisive verdict with what it was read on; return the verdict that stands."""
+    if first:
+        return first["calls"]
+    if record is not None:
+        srcs: dict[str, int] = {}
+        for r in rows:
+            k = r["f"].get("policy_src") or "not scored under the bot's exits"
+            srcs[k] = srcs.get(k, 0) + 1
+        data = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+        data[test] = {"calls": calls, "window": [min(r["t"] for r in rows), max(r["t"] for r in rows)],
+                      "buys": len(rows), "export": str(export),
+                      "export_sha256": hashlib.sha256(export.read_bytes()).hexdigest(),
+                      "result": "ret_pct (the fixed sale, the registered result)",
+                      "reported_hybrid_sources": srcs,
+                      "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
+        record.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        print(f"  {test}'s verdict written to {record}: later runs repeat it")
     return calls
+
+
+def verdict_record(export: Path) -> Path:
+    """Where E's and T's verdicts live: next to the journal (config.yaml's storage.db_path), as the other studies keep
+    theirs, else next to the export."""
+    cfg = ROOT / "config.yaml"
+    if cfg.exists():
+        try:
+            from memebot.config import load_config
+            return Path(load_config(str(cfg)).storage.db_path).resolve().parent / VERDICT_FILE
+        except Exception:
+            pass
+    return export.resolve().parent / VERDICT_FILE
 
 
 def run_f(path: Path) -> dict:

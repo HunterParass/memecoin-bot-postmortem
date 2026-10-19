@@ -83,6 +83,9 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    before the buy)? Do weekends? Each is only a LEAD by the bar in the script's docstring, and a lead is measured
    for two more weeks before any rule (`--confirm-from DATE --cut G`; the numbers that decide it were fixed Oct 16).
    Run it in the first week home: the journal forgets launches after 30 days, so the oldest buys drop out.
+   E's window starts again at the first TIMED snapshot (the second review, Oct 19): it needs about a week after the
+   home PC pulls that version. Running `/research entities` before then is harmless: it says NOT READ YET and
+   records nothing; each of E and T keeps its own first verdict in entities_verdict.json next to the journal.
    P's skip is built and off (Oct 19, Ideas #157): if the forward check HOLDS, `/switch slowmarket on` on Telegram
    (or `memebot set strategies.boost.slow_market_max_grads=40`) turns it on. The trading plan: Ideas #325.
 

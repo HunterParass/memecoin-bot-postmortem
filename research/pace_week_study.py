@@ -59,7 +59,10 @@ ADDED OCT 16, BEFORE THE JOURNAL IS READ (an outside review of the pre-registrat
 - READ ONCE: each test's first verdict that isn't NOT ENOUGH is final; it's written to pace_week_verdict.json next to
   the journal (with the window and P's cut) and a later run prints it first, its own numbers after it only as reported.
 - FORWARD CHECKS, numbers fixed now (python research/pace_week_study.py --confirm-from YYYY-MM-DD [--cut G]; the date
-  is the first UTC midnight after the discovery window's end, which the discovery run prints):
+  is the first UTC midnight after the discovery window's end, which the discovery run prints). ADDED OCT 19 (a second
+  outside review; no number changed): each forward check runs only on its own test's discovery LEAD in the verdict
+  record, W from W's own window's date (the command's date is P's); each applies the 5% unresolved gate to its own
+  period; W's two weeks come from the first CONFIRM_WEEKS weeks that start on or after its date, however late it runs.
     P  the frozen cut G <= c from the discovery run; the 14 whole UTC days from that date, covered buys only. HOLDS iff
        SLOW's mean is below REST's, SLOW's mean is below 0, and SLOW trails the same day's REST on more than half of
        the days with 3+ buys each. Needs 30+ covered buys and 10+ SLOW buys: if the 14 days have fewer, the period
@@ -99,7 +102,7 @@ import statistics as st
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,11 +150,14 @@ def load(db: str, config: str | None, start: float = START):
     rule = [t for t in book.trades if not t.no_entry and not book.rule_skips(t) and start <= buy_time(t) <= end]
     closed = [t for t in rule if t.closed and t.exit_ts is not None]
     key = book.policy_key
-    src = {"hybrid": 0, "fixed sale, second by second": 0, "fixed sale, candles": 0}
-    for t in closed:
-        src["hybrid" if key and t.policy_key == key and t.policy_ret_pct is not None
-            else "fixed sale, second by second" if t.tick_ret_pct is not None else "fixed sale, candles"] += 1
-    info = {"end": end, "window": len(rule), "unresolved": len(rule) - len(closed), "sources": src}
+    from memebot.strategy.boost import result_source
+
+    src: dict[str, int] = {}
+    for t in closed:   # each scoring method counted apart (second review, Oct 19)
+        k = result_source(t, key)
+        src[k] = src.get(k, 0) + 1
+    info = {"end": end, "window": len(rule), "unresolved": len(rule) - len(closed), "sources": src,
+            "unresolved_ts": sorted(buy_time(t) for t in rule if not (t.closed and t.exit_ts is not None))}
     buys = [{"ts": buy_time(t), "day": day_of(buy_time(t)), "ret": book.result(t),
              "grad": t.graduated_at is not None, "mint": t.mint} for t in closed]
     c = store.conn
@@ -329,13 +335,25 @@ def week_test(rows: list[dict]) -> tuple[str, list[str]]:
     return ("LEAD: the next two weekends decide" if lead else "NO"), out
 
 
-def confirm_pace(rows: list[dict], cut: float, start: float, end: float) -> tuple[str, list[str]]:
+def too_unresolved(rows: list[dict], unresolved_ts, a: float, z: float) -> str | None:
+    """The written gate (ADDED OCT 16) on a forward check's own period [a, z) (second review, Oct 19: the forward
+    checks skipped it): over MAX_UNRESOLVED of its rule buys without a result and it is NOT ENOUGH DATA."""
+    u = sum(a <= x < z for x in unresolved_ts)
+    n = u + sum(a <= r["ts"] < z for r in rows)
+    if n and u / n > MAX_UNRESOLVED:
+        return f"  {u} of {n} buys in {day_of(a)} to {day_of(z - 1)} have no result yet: run it again once they do"
+    return None
+
+
+def confirm_pace(rows: list[dict], cut: float, start: float, end: float, unresolved_ts=()) -> tuple[str, list[str]]:
     """P's forward check (fixed Oct 16): the frozen cut on the 14 (or, short of buys, 28) days from `start`."""
     out = [f"P forward check: the frozen cut G <= {cut:g}, from {day_of(start)}"]
     for days in (CONFIRM_DAYS, CONFIRM_MAX_DAYS):
         stop = start + days * 86400
         if end < stop:
             return "NOT YET", out + [f"  the {days} days end {day_of(stop - 1)}; the journal reaches {day_of(end)}"]
+        if (why := too_unresolved(rows, unresolved_ts, start, stop)):
+            return "NOT ENOUGH DATA", out + [why]
         cov = [r for r in rows if r["covered"] and start <= r["ts"] < stop]
         s, rest = [r for r in cov if r["G"] <= cut], [r for r in cov if r["G"] > cut]
         if len(cov) >= 30 and len(s) >= 10 and rest:
@@ -351,24 +369,67 @@ def confirm_pace(rows: list[dict], cut: float, start: float, end: float) -> tupl
     return ("HOLDS: a slow-hours skip may be proposed" if holds else "NO"), out
 
 
-def confirm_week(rows: list[dict], start: float, end: float) -> tuple[str, list[str]]:
-    """W's forward check (fixed Oct 16): the first two qualifying ISO weeks starting on or after `start`."""
-    first = datetime.fromtimestamp(start, tz=timezone.utc).date().toordinal()
-    ws = [(k, w) for k, w in weeks([r for r in rows if r["ts"] >= start]).items() if w["monday"] >= first]
-    done = [(k, w) for k, w in ws if datetime.fromordinal(w["monday"] + 7).replace(tzinfo=timezone.utc).timestamp()
-            <= end]
-    ok = [(k, w) for k, w in done if w["ok"]][:2]
-    out = [f"W forward check: the first two qualifying weeks from {day_of(start)}"]
+def confirm_week(rows: list[dict], start: float, end: float, unresolved_ts=()) -> tuple[str, list[str]]:
+    """W's forward check (fixed Oct 16): the first two qualifying ISO weeks starting on or after `start`, among the
+    first CONFIRM_WEEKS weeks that start then (second review, Oct 19: a late run could reach past them)."""
+    day0 = datetime.fromtimestamp(start, tz=timezone.utc).date()
+    monday0 = day0.toordinal() + (7 - day0.weekday()) % 7          # the first Monday on or after the date
+    candidates = [monday0 + 7 * i for i in range(CONFIRM_WEEKS)]
+    by_monday = {w["monday"]: (k, w) for k, w in weeks([r for r in rows if r["ts"] >= start]).items()}
+    out = [f"W forward check: the first two qualifying weeks of the {CONFIRM_WEEKS} from {day_of(start)}"]
+    ok = []
+    for m in candidates:
+        week_end = datetime.fromordinal(m + 7).replace(tzinfo=timezone.utc).timestamp()
+        if week_end > end:
+            return "NOT YET", out + [f"  {len(ok)} qualifying weeks so far"]
+        k, w = by_monday.get(m, (None, None))
+        if w is not None and w["ok"]:
+            ok.append((k, w, m))
+        if len(ok) == 2:
+            break
     if len(ok) < 2:
-        limit = start + CONFIRM_WEEKS * 7 * 86400
-        if end >= limit:
-            return "NO", out + [f"  {len(ok)} qualifying weeks in the {CONFIRM_WEEKS} weeks: NO"]
-        return "NOT YET", out + [f"  {len(ok)} qualifying weeks so far"]
-    out += [f"  {k}: weekend {st.mean(w['we']):+.1f}%, weekdays {st.mean(w['wd']):+.1f}%" for k, w in ok]
-    pooled = st.mean([x for _, w in ok for x in w["we"]])
+        return "NO", out + [f"  {len(ok)} qualifying weeks in the {CONFIRM_WEEKS} weeks: NO"]
+    a = datetime.fromordinal(ok[0][2]).replace(tzinfo=timezone.utc).timestamp()
+    z = datetime.fromordinal(ok[1][2] + 7).replace(tzinfo=timezone.utc).timestamp()
+    if (why := too_unresolved(rows, unresolved_ts, a, z)):
+        return "NOT ENOUGH DATA", out + [why]
+    out += [f"  {k}: weekend {st.mean(w['we']):+.1f}%, weekdays {st.mean(w['wd']):+.1f}%" for k, w, _ in ok]
+    pooled = st.mean([x for _, w, _ in ok for x in w["we"]])
     out.append(f"  the two weekends together: {pooled:+.1f}%")
-    holds = all(st.mean(w["we"]) < st.mean(w["wd"]) for _, w in ok) and pooled < 0
+    holds = all(st.mean(w["we"]) < st.mean(w["wd"]) for _, w, _ in ok) and pooled < 0
     return ("HOLDS: a weekend skip may be proposed" if holds else "NO"), out
+
+
+def next_day(day: str) -> str:
+    """The first UTC midnight after a discovery window that ended on `day` (the forward checks' date)."""
+    return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def forward_checks(db: str, config: str | None, confirm_from: str, cut: float | None, first: dict) -> list:
+    """(verdict, lines) for each forward check this run may make (second review, Oct 19): P only on its own discovery
+    LEAD and W only on its own, each from its own date (W's from W's discovery window, never P's)."""
+    checks = []
+    p = first.get("P")
+    if cut is not None:
+        if p and not p["verdict"].startswith("LEAD"):
+            checks.append(("NO FORWARD CHECK", [f"P: its discovery verdict was {p['verdict']}: nothing to confirm"]))
+        else:
+            start = datetime.strptime(confirm_from, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+            buys, grads, launches, info = load(db, config, start)
+            note = ([] if p is None or next_day(p["end"]) == confirm_from else
+                    [f"  note: P's discovery record ends {p['end']}, so its check starts {next_day(p['end'])}"])
+            v, lines = confirm_pace(add_pace(buys, grads, launches), cut, start, info["end"], info["unresolved_ts"])
+            checks.append((v, lines + note))
+    w = first.get("W")
+    if w and w["verdict"].startswith("LEAD"):
+        day = next_day(w["end"])
+        start = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+        buys, _, _, info = load(db, config, start)
+        checks.append(confirm_week(buys, start, info["end"], info["unresolved_ts"]))
+    else:
+        checks.append(("NO FORWARD CHECK", ["W: its discovery verdict is "
+                                            + (w["verdict"] if w else "not decided yet") + ": nothing to confirm"]))
+    return checks
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -385,20 +446,15 @@ def main(argv: list[str] | None = None) -> int:
     if not Path(db).exists():
         print(f"no journal at {db}")
         return 1
+    record = Path(db).resolve().parent / VERDICT_FILE
+    first = json.loads(record.read_text()) if record.exists() else {}
     if a.confirm_from:
-        start = datetime.strptime(a.confirm_from, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
-        buys, grads, launches, info = load(db, a.config, start)
-        print(f"forward checks from {a.confirm_from}; the journal's window ends {day_of(info['end'])}")
-        checks = [confirm_week(buys, start, info["end"])]
-        if a.cut is not None:
-            checks.insert(0, confirm_pace(add_pace(buys, grads, launches), a.cut, start, info["end"]))
-        for verdict, lines in checks:
+        print(f"forward checks: P from {a.confirm_from}; W from its own discovery window, if it found a lead")
+        for verdict, lines in forward_checks(db, a.config, a.confirm_from, a.cut, first):
             print()
             print("\n".join(lines))
             print(f"  VERDICT: {verdict}")
         return 0
-    record = Path(db).resolve().parent / VERDICT_FILE
-    first = json.loads(record.read_text()) if record.exists() else {}
     for k, v in first.items():
         print(f"THE {k} VERDICT (first decisive run, {v['run_utc']}, window to {v['end']}): {v['verdict']}")
     buys, grads, launches, info = load(db, a.config)
@@ -416,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
         after = name in first
         print(f"  VERDICT: {verdict}" + (" (after the verdict: reported only)" if after else ""))
         if not after and not verdict.startswith("NOT ENOUGH"):
-            first[name] = {"verdict": verdict, "end": day_of(info["end"]),
+            first[name] = {"verdict": verdict, "end": day_of(info["end"]), "sources": info["sources"],
                            "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
             record.write_text(json.dumps(first, indent=1))
     return 0
