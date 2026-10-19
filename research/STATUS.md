@@ -83,6 +83,8 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    before the buy)? Do weekends? Each is only a LEAD by the bar in the script's docstring, and a lead is measured
    for two more weeks before any rule (`--confirm-from DATE --cut G`; the numbers that decide it were fixed Oct 16).
    Run it in the first week home: the journal forgets launches after 30 days, so the oldest buys drop out.
+   P's skip is built and off (Oct 19, Ideas #157): if the forward check HOLDS, `/switch slowmarket on` on Telegram
+   (or `memebot set strategies.boost.slow_market_max_grads=40`) turns it on. The trading plan: Ideas #325.
 
 ## 3. Before the first real trade
 

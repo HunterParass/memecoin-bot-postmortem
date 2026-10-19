@@ -104,6 +104,24 @@ def hour_skipped(t: "ShadowTrade", hours: list[int]) -> bool:
     return bool(hours) and datetime.fromtimestamp(t.entry_ts or t.ts, tz=timezone.utc).hour in hours
 
 
+def pace_features(pace: dict) -> dict:
+    """Store.market_pace's numbers as a shadow trade's features (#157)."""
+    return {"pace_g": pace["g"], "pace_launches": pace["launches"], "pace_gap_s": round(pace["gap_s"], 1)}
+
+
+def pace_covered(t: "ShadowTrade") -> bool:
+    """The feeds were up the whole hour before the buy, so its graduation count can be read (#157)."""
+    gap = t.features.get("pace_gap_s")
+    return gap is not None and gap <= PACE_MAX_GAP_S
+
+
+def slow_market(t: "ShadowTrade", cut: int) -> bool:
+    """A trigger the slow-market skip (#157) keeps the bot from buying: `cut` or fewer coins graduated in the hour
+    before its buy, with the feeds up that hour. Off (cut 0), nothing is: research/pace_week_study.py reads every buy."""
+    return cut > 0 and (t.decision == "slow market"
+                        or (pace_covered(t) and t.features.get("pace_g", 10**9) <= cut))
+
+
 def hours_label(hours: list[int]) -> str:
     """[0, 1, 2, 3, 4, 5] -> "00-06"; anything not one block -> "00, 03, 22"."""
     hs = sorted(set(hours))
@@ -149,6 +167,10 @@ TAPE_PAGES = 3                 # up to 300 curve trades before each trigger (one
 TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the trigger first
 TAPE_TRIES = 3
 RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space the retries out
+# Ideas #157: the market's pace in the hour before a buy (Store.market_pace). A launch gap over PACE_MAX_GAP_S means the
+# feeds were down and the count can't be read (research/pace_week_study.py's MAX_GAP_S); PACE_REF_CUT is P's frozen
+# cut, which the report's line follows while the skip is off
+PACE_MAX_GAP_S, PACE_REF_CUT = 120.0, 40
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 REALISTIC_PRIORITY_FEE_SOL = 0.0001   # Ideas #218: recent pump.fun slots show ~0.00003-0.00007 SOL lands
 # Ideas #268 (research/cost_audit_study.py, 55 pools rebuilt trade by trade): prices taken 2 s after the decision
@@ -1667,9 +1689,24 @@ class ShadowBook:
         return len(todo)
 
     def rule_skips(self, t: ShadowTrade) -> bool:
-        """A trigger today's rule doesn't buy: a small-buy climb (with that skip on) or a coin in a skipped hour
-        (#285). Every "as the rule buys them" number leaves these out; the shadow book still follows them."""
-        return small_climb(t, self.cfg.min_climb_avg_buy_sol) or hour_skipped(t, self.cfg.skip_hours_utc)
+        """A trigger today's rule doesn't buy: a small-buy climb (with that skip on), a coin in a skipped hour (#285)
+        or, with that skip on, in a slow market (#157). Every "as the rule buys them" number leaves these out; the
+        shadow book still follows them."""
+        return (small_climb(t, self.cfg.min_climb_avg_buy_sol) or hour_skipped(t, self.cfg.skip_hours_utc)
+                or slow_market(t, self.cfg.slow_market_max_grads))
+
+    def pace_once(self, now: float, max_n: int = 500) -> int:
+        """#157: the market's pace in the hour before each settled buy, for the trades the bot didn't record it for at
+        its own buy decision (coins it never got to, trades from before Oct 19). At the replay's buy time, as
+        research/pace_week_study.py reads it. Returns how many it filled."""
+        if self.store is None or not hasattr(self.store, "market_pace"):
+            return 0
+        todo = [t for t in self.trades if t.done and not t.no_entry and "pace_g" not in t.features
+                and now - (t.entry_ts or t.ts) >= 60][:max_n]
+        for t in todo:
+            t.features.update(pace_features(self.store.market_pace(t.entry_ts or t.ts)))
+        self._persist(todo)
+        return len(todo)
 
     def scorecard_sets(self, now: float, days: float = 7.0) -> tuple[list[ShadowTrade], list[ShadowTrade]]:
         """The scorecard's trades: (the ones the rule buys today, the small-buy climbs it skips or, with the skip
@@ -1678,7 +1715,8 @@ class ShadowBook:
         cut = self.cfg.min_climb_avg_buy_sol
         ref = cut if cut > 0 else SKIP_REF_CUT       # with the skip off the line keeps following the same coins
         skipped = [t for t in rows if small_climb(t, ref)]
-        kept = [t for t in rows if not (cut > 0 and small_climb(t, ref)) and not hour_skipped(t, self.cfg.skip_hours_utc)]
+        kept = [t for t in rows if not (cut > 0 and small_climb(t, ref)) and not hour_skipped(t, self.cfg.skip_hours_utc)
+                and not slow_market(t, self.cfg.slow_market_max_grads)]
         return kept, skipped
 
     def _night_lines(self, now: float, days: float, kept: list[ShadowTrade]) -> list[str]:
@@ -1707,6 +1745,31 @@ class ShadowBook:
             out.append(f"  -> they did worse than the coins bought ({decides})")
         else:
             out.append(f"  -> mixed: better on one count and worse on the other ({decides})")
+        return out
+
+    def _pace_lines(self, now: float, days: float) -> list[str]:
+        """#157: the buys in a slow market (P's frozen cut, PACE_REF_CUT graduations or fewer in the hour before the
+        buy) against the rest, the last `days`. A diagnostic only: research/pace_week_study.py's forward check (Oct
+        17-30, read from Oct 31) decides whether the skip goes on. With the skip on, the slow ones are the coins it
+        didn't buy, as the shadow book followed them."""
+        cut = self.cfg.slow_market_max_grads
+        ref = cut or PACE_REF_CUT
+        rows = [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
+                and not t.no_entry and not small_climb(t, self.cfg.min_climb_avg_buy_sol)
+                and not hour_skipped(t, self.cfg.skip_hours_utc) and "pace_g" in t.features]
+        cov = [t for t in rows if pace_covered(t) or t.decision == "slow market"]
+        if not cov:
+            return []
+        is_slow = lambda t: t.decision == "slow market" or t.features["pace_g"] <= ref  # noqa: E731
+        slow, rest = [t for t in cov if is_slow(t)], [t for t in cov if not is_slow(t)]
+        part = lambda xs: (f"{len(xs)}, graduated {sum(t.graduated_at is not None for t in xs) / len(xs):.0%}, "  # noqa: E731
+                           f"averaged {statistics.mean(self.result(t) for t in xs):+.1f}%" if xs else "none")
+        label = "skipped, not bought" if cut > 0 else "the skip is off, so these were bought"
+        out = [f"  slow market ({ref} or fewer graduations in the hour before the buy, #157; {label}): {part(slow)}; "
+               f"the rest {part(rest)}   [P, Oct 2-16: -5.5% vs +3.1% a trade]"]
+        if len(rows) > len(cov):
+            out.append(f"    {len(rows) - len(cov)} more buys had the feeds down part of that hour (not counted)")
+        out.append("  -> a diagnostic: the forward check decides the skip (/research paceconfirm, from Oct 31)")
         return out
 
     def scorecard(self, now: float, days: float = 7.0) -> list[str]:
@@ -1771,6 +1834,7 @@ class ShadowBook:
                 out.append(f"  -> {len(skipped)} so far; the line compares them with the other coins from "
                            f"{SKIP_VERDICT_N} on")
         out += self._night_lines(now, days, kept)
+        out += self._pace_lines(now, days)
         bought = [t for t in self.trades if now - t.ts <= days * 86400 and t.decision.startswith("bought")]
         blind = [t for t in bought if t.features.get("climb_read")]
         if blind:   # the climb read timed out or failed: bought without the small-buy check (#203)
@@ -2408,7 +2472,8 @@ class ShadowBook:
         the climbs it skips could open the gate on coins real money would never buy; report audit, Oct 11)."""
         days, cut = self.cfg.live_min_shadow_days, self.cfg.min_climb_avg_buy_sol
         return [t for t in self.trades if t.closed and t.exit_ts is not None and now - t.exit_ts <= days * 86400
-                and not small_climb(t, cut) and not hour_skipped(t, self.cfg.skip_hours_utc)]
+                and not small_climb(t, cut) and not hour_skipped(t, self.cfg.skip_hours_utc)
+                and not slow_market(t, self.cfg.slow_market_max_grads)]
 
     def readiness(self, now: float) -> tuple[bool, str]:
         """May BOOST trade real money? Only after enough shadow trades, over enough days, came out ahead."""

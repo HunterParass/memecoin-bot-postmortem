@@ -96,6 +96,9 @@ CREATE TABLE IF NOT EXISTS price_ticks (mint TEXT NOT NULL, ts REAL NOT NULL, pr
 CREATE INDEX IF NOT EXISTS idx_ticks_mint_ts ON price_ticks(mint, ts);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
+-- the market's pace before each BOOST buy (Ideas #157, Store.market_pace)
+CREATE INDEX IF NOT EXISTS idx_events_kind_ts ON events(kind, ts);
+CREATE INDEX IF NOT EXISTS idx_launch_ts ON launches(ts);
 """
 
 
@@ -203,6 +206,18 @@ class Store:
             (ts or time.time(), kind, mint, message, _json(data) if data is not None else None),
         )
         self.conn.commit()
+
+    def market_pace(self, ts: float, window_s: float = 3600.0) -> dict:
+        """Ideas #157 (research/pace_week_study.py's G and L): the coins that graduated (distinct mints in the
+        "graduation" events, PumpPortal's migration feed) and the launches in the `window_s` before `ts`, and the
+        longest gap between launches in it, the window's edges included (pump.fun launches every few seconds, so a
+        long gap means the feeds were down and the count reads too low)."""
+        a = ts - window_s
+        g = self.conn.execute("SELECT COUNT(DISTINCT mint) FROM events WHERE kind = 'graduation' AND ts >= ? AND ts < ?",
+                              (a, ts)).fetchone()[0]
+        times = [r[0] for r in self.conn.execute("SELECT ts FROM launches WHERE ts >= ? AND ts < ? ORDER BY ts", (a, ts))]
+        edges = [a, *times, ts]
+        return {"g": g, "launches": len(times), "gap_s": max(y - x for x, y in zip(edges, edges[1:]))}
 
     def evaluation(self, ts: float, cand: Any, safety: Any, score: Any, decision: str, snapshot: Any) -> None:
         self.conn.execute(

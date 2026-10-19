@@ -186,3 +186,35 @@ def test_research_steps_run_in_the_bot_folder_with_utf8_output():
     assert code == 0 and "→ ok" in out
     code, out = run_research([sys.executable, "-c", "import time; time.sleep(5)"], timeout_s=0.5)
     assert code == 1 and "stopped after" in out
+
+
+async def test_switch_flips_only_the_tested_switches_to_their_frozen_values(tmp_path):
+    """Oct 19: /switch turns a pre-registered trading switch on or off from the phone, once its test has read. Only
+    the listed switches and their frozen values; it needs the update permission, the supervisor and a 'yes'."""
+    from memebot.config import load_config
+    from memebot.supervisor import EXIT_RESTART
+
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text("mode: paper\nstrategies:\n  boost:\n    skip_hours_utc: [0, 1, 2, 3, 4, 5]   # the night\n"
+                        "    slow_market_max_grads: 0\n", encoding="utf-8")
+    eng, _, _ = make_engine()
+    tg = TelegramCommander("TOKEN", "42", eng)
+    listing = await tg.handle("/switch")
+    assert "slowmarket: off" in listing and "night: on" in listing
+    assert "Changing settings from Telegram is off" in await tg.handle("/switch slowmarket on yes")
+    eng.cfg.notify.telegram_allow_update = True
+    assert "not running under `memebot supervise`" in await tg.handle("/switch slowmarket on yes")
+    eng.heartbeat_file = str(tmp_path / "heartbeat")
+    assert "which config file" in await tg.handle("/switch slowmarket on yes")
+    eng.config_path = str(cfg_file)
+    ask = await tg.handle("/switch slowmarket on")
+    assert "slow_market_max_grads to 40" in ask and "/switch slowmarket on yes" in ask and eng.exit_code != EXIT_RESTART
+    assert "already on" in await tg.handle("/switch night on")
+    assert "Send /switch" in await tg.handle("/switch slowmarket 15")      # no other values reach the file
+    assert "Trading switches" in await tg.handle("/switch risk.max_position_sol")
+    done = await tg.handle("/switch slowmarket on yes")
+    assert "0 -> 40" in done and eng.exit_code == EXIT_RESTART
+    assert load_config(str(cfg_file)).strategies.boost.slow_market_max_grads == 40
+    await tg.handle("/switch night off yes")
+    text = cfg_file.read_text(encoding="utf-8")
+    assert load_config(str(cfg_file)).strategies.boost.skip_hours_utc == [] and "# the night" in text

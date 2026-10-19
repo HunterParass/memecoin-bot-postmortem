@@ -1218,10 +1218,17 @@ and graduation price curves (`memebot migration-curve`).
     Check with two weeks of shadow data.
     IMPORTANCE 2 | RISK - | COST free | EFFORT S | MY CALL: CHECK IN 2 WEEKS
 
-157. Graduations per hour as a live switch input   [OCT 16: LEAD; FORWARD CHECK OCT 17-30]
+157. Graduations per hour as a live switch input   [OCT 16: LEAD; FORWARD CHECK OCT 17-30; SWITCH BUILT, OFF]
     Oct 16 (research/pace_week_study.py): buys after a slow hour (G <= 40 graduations, the bottom third) made
     -5.5% a trade against +3.1%, -8.6 points [-15.1, -2.5], worse on 7 of 9 days, the same graduation share.
     Frozen; no trading change until it holds on Oct 17-30 (`--confirm-from 2026-10-17 --cut 40`, from Oct 31).
+    BUILT Oct 19, OFF (strategies.boost.slow_market_max_grads, 0): with it at 40 the bot doesn't buy when 40 or
+    fewer coins graduated in the hour before, counted from the journal as the study does, and only when the feeds
+    were up that whole hour (no launch gap over 2 minutes; otherwise it buys). The shadow book follows the skipped
+    coins ("slow market"); every buy now records pace_g / pace_launches / pace_gap_s, and the scorecard's "slow
+    market" line shows the slow buys against the rest each week (a diagnostic). The study reads every buy whatever
+    the switch says, so turning it on early can't empty its SLOW group. If the check HOLDS: /switch slowmarket on
+    (Telegram) or `memebot set strategies.boost.slow_market_max_grads=40`; it starts a new certification test.
     The day-ahead version failed (#98). An hour-level version from the bot's own
     stream (#140) hasn't been tested.
     IMPORTANCE 3 | RISK - | COST free | EFFORT S | MY CALL: AFTER #140
@@ -3494,6 +3501,24 @@ and graduation price curves (`memebot migration-curve`).
     agree and what each disagreement cost. The paper-vs-shadow gap line (and live-check's) now compares the twin under
     the bot's exits; it compared the fixed 300 s sale, so the hybrid's own effect read as a gap.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done (fixes) | MY CALL: FIXES IN; THE THREE IDEAS AFTER E AND T
+
+325. Change how the bot trades? What the evidence allows (Oct 19)   [PLAN; SWITCHES READY]
+    The owner's question after a bad paper week: fix the results by changing the trades. Every lever, where it is:
+    - Ready to turn on the day its test passes (each a fixed value, /switch on Telegram, a new certification test):
+      the slow-market skip (#157, from Oct 31) and the night skip (#285, on since Oct 14; /research night from Oct
+      22 decides whether it stays).
+    - Read Oct 24 with the export, then measured as shadow skips before any trade (as pre-registered): T, a thin
+      crowd on the trigger's tape (#323), and E, wallet clusters at the buy (#320).
+    - Tested and turned down, so not changed: stops on the coins the hybrid holds (#322), the dead-coin and crash
+      exits (#217, #266), 167 escape rules (#267), letting winners run past the sale, buying at 90% (V90), the
+      small-buy skip (#203, off).
+    - How the paper bot carries out the rule, not the rule: the g+30 call line (#324) shows whether paper sells
+      when the shadow book would; if they differ, that is a bug to fix, no test needed.
+    Why not change on a hunch: the shadow book, not the paper balance, is what every test and the certification
+    read, and it follows every coin whatever the bot buys, so the data is the same with or without a change. A
+    change made on noise does damage twice: it trades worse and it restarts the certification clock. In sample,
+    a random half of the coins looks +1.5 points better by chance alone (#266); most leads here were that size.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: SWITCH ON WHAT PASSES, NOTHING ELSE
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

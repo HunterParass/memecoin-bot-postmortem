@@ -68,6 +68,11 @@ ADDED OCT 16, BEFORE THE JOURNAL IS READ (an outside review of the pre-registrat
        weekdays with buys). HOLDS iff in BOTH weeks the weekend's mean is below its own weekdays' mean AND the two
        weekends' buys together average below 0. No two qualifying weeks within 4 weeks of the date: NO.
 
+ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a switch, off
+(strategies.boost.slow_market_max_grads; 40 once the forward check HOLDS). Whatever it is set to, this script reads
+every buy as the rule made them without it: the slow buys are the test, so a skip switched on early can't empty the
+SLOW group.
+
   python research/pace_week_study.py                 # on the home PC (reads config.yaml's journal)
   python research/pace_week_study.py --db copy.db    # a copied journal
 
@@ -127,6 +132,7 @@ def load(db: str, config: str | None, start: float = START):
     from memebot.portfolio.store import Store
 
     cfg = load_config(config or str(ROOT / "config.yaml"))
+    cfg.strategies.boost.slow_market_max_grads = 0   # P reads every buy, the skip on or off (ADDED OCT 19)
     tmp = Path(tempfile.mkdtemp()) / "journal.db"
     src = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
     dst = sqlite3.connect(str(tmp))

@@ -193,7 +193,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     return asyncio.run(_check(cfg, Secrets.from_env(), args.mint, args.size))
 
 
-async def _run(cfg: Config, secrets: Secrets) -> int:
+async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) -> int:
     from .data.pumpportal import PumpPortalStream, PumpPortalTrader
     from .supervisor import HEARTBEAT_ENV, RESTART_ENV
     from .utils.net import NET
@@ -285,6 +285,7 @@ async def _run(cfg: Config, secrets: Secrets) -> int:
     engine = Engine(cfg, market, executor, store, notifier=notifier, stream=stream, discovery_pollers=pollers,
                     wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
                     metadata=metadata, net=NET)
+    engine.config_path = config_path
     if cfg.mode == "live":
         engine.portfolio.cash_sol = bal   # the wallet, not the paper bankroll, until the next balance read
     if cfg.exits.fast_price:
@@ -536,7 +537,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         if note := keep_awake():
             logging.getLogger("memebot").info(note)
     try:
-        return asyncio.run(_run(cfg, Secrets.from_env()))
+        return asyncio.run(_run(cfg, Secrets.from_env(), args.config))
     except KeyboardInterrupt:   # Ctrl-C on Windows: the bot already saved and stopped; no traceback on top of that
         return 0
     finally:

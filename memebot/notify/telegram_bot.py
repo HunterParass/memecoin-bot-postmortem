@@ -19,12 +19,15 @@ Commands:
   /restart yes         restart the bot (needs `memebot supervise`)
   /research <name>     run one of the pre-registered tests on this PC and send its output (Oct 18: from the phone
                        while away): night, paceweek, paceconfirm, entities (exports the shadow book first)
+  /switch [<name> on|off]  the pre-registered trading switches (Oct 19): slowmarket (#157), night (#285); changes
+                       config.yaml and restarts (needs notify.telegram_allow_update and `memebot supervise`)
   /help
 """
 
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
 import os
 import subprocess
@@ -53,6 +56,14 @@ RESEARCH = {
     "entities": [["-m", "memebot", "export-shadow", "{export}"],
                  ["research/nevergrad_entry_study.py", "--entities", "{export}"]],
 }
+# /switch: the trading switches a pre-registered test decides, each with the one value its test froze (nothing from
+# the message reaches config.yaml but the name and on/off). Changing one starts a new certification test.
+SWITCHES = {
+    "slowmarket": ("strategies.boost.slow_market_max_grads", 40, 0,
+                   "no buys when 40 or fewer coins graduated in the hour before (#157; /research paceconfirm decides)"),
+    "night": ("strategies.boost.skip_hours_utc", [0, 1, 2, 3, 4, 5], [],
+              "no buys 00-06 UTC (#285; /research night decides)"),
+}
 RESEARCH_TIMEOUT_S = 1800.0
 MESSAGE_CHARS, MAX_MESSAGES = 3900, 6
 
@@ -64,8 +75,29 @@ HELP = (
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
     "/review - run the Claude review now\n/update - new versions of the bot (/update <hash> installs one)\n"
     "/restart yes - restart the bot\n"
-    "/research night|paceweek|paceconfirm|entities - run a test here and send its output"
+    "/research night|paceweek|paceconfirm|entities - run a test here and send its output\n"
+    "/switch - the tested trading switches (/switch slowmarket on)"
 )
+
+
+def write_setting(path: str, key: str, value) -> str | None:
+    """Set one dotted setting in the config file, keeping its comments (as `memebot set`). The edited file must load
+    or nothing is written (raises). Returns the old value as written (None: it wasn't in the file)."""
+    import tempfile
+
+    from ..config import load_config
+    from ..utils.yaml_edit import set_value
+
+    p = Path(path)
+    text, old = set_value(p.read_text(encoding="utf-8-sig"), key, value)
+    with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as tmp:
+        tmp.write(text)
+    try:
+        load_config(tmp.name)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+    p.write_text(text, encoding="utf-8")
+    return old
 
 
 def run_research(argv: list[str], timeout_s: float = RESEARCH_TIMEOUT_S) -> tuple[int, str]:
@@ -231,6 +263,8 @@ class TelegramCommander:
             return "Restarting. The 'started' message follows in a minute or so."
         if cmd == "/update":
             return await self._update(args)
+        if cmd == "/switch":
+            return await self._switch(args)
         if cmd == "/research":
             name = args[0].lower() if args else ""
             if name not in RESEARCH:
@@ -276,6 +310,44 @@ class TelegramCommander:
         for i, c in enumerate(chunks[:MAX_MESSAGES]):
             more = len(chunks) > MAX_MESSAGES and i == MAX_MESSAGES - 1
             await self.reply(c + ("\n(cut here: the full output is in the bot's window)" if more else ""))
+
+    async def _switch(self, args: list[str]) -> str:
+        """/switch: list the SWITCHES; /switch <name> on|off asks for a 'yes'; with it, writes config.yaml and
+        restarts the bot."""
+        e = self.engine
+        state = {}
+        for name, (key, on, off, _) in SWITCHES.items():
+            cur = functools.reduce(getattr, key.split("."), e.cfg)
+            state[name] = "on" if cur == on else "off" if cur == off else f"set to {cur} by hand"
+        if not args or args[0].lower() not in SWITCHES:
+            return "\n".join(["Trading switches (changing one starts a new certification test):"]
+                             + [f"{n}: {state[n]} - {SWITCHES[n][3]}" for n in SWITCHES]
+                             + ["Send /switch <name> on or /switch <name> off."])
+        name = args[0].lower()
+        key, on, off, what = SWITCHES[name]
+        want = args[1].lower() if len(args) > 1 else ""
+        if want not in ("on", "off"):
+            return f"{name} is {state[name]} ({what}). Send /switch {name} on or /switch {name} off."
+        if state[name] == want:
+            return f"{name} is already {want}."
+        if not e.cfg.notify.telegram_allow_update:
+            return ("Changing settings from Telegram is off. Set notify.telegram_allow_update: true in config.yaml "
+                    f"(on the PC, once), or by hand: memebot set {key}={on if want == 'on' else off}")
+        if not e.heartbeat_file:
+            return "I'm not running under `memebot supervise`, so nothing would start me again. Not changing it."
+        if not e.config_path:
+            return "I don't know which config file I was started with. Not changing it."
+        value = on if want == "on" else off
+        if len(args) < 3 or args[2].lower() != "yes":
+            money = "REAL money" if not e.executor.simulated else "paper"
+            return (f"This sets {key} to {value} in {Path(e.config_path).name} and restarts the bot: it changes what "
+                    f"it buys ({money}) and starts a new certification test. Send '/switch {name} {want} yes'.")
+        try:
+            old = await asyncio.to_thread(write_setting, e.config_path, key, value)
+        except Exception as exc:
+            return f"Not changed: {exc}"
+        e.request_restart(f"/switch {name} {want} on Telegram")
+        return f"{key}: {old if old is not None else '(default)'} -> {value}. Restarting; the 'started' message follows."
 
     async def _update(self, args: list[str]) -> str:
         from ..utils import version

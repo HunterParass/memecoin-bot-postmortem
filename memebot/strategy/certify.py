@@ -90,6 +90,8 @@ def policy_fingerprint(cfg, fill_model: int) -> str:
                                              "close_empty_accounts", "aggregator_fee_bps")},
         "router": e.router, "fill_model": fill_model,
     }
+    if b.slow_market_max_grads:   # Oct 19 (#157): only when on, so the fingerprint of a bot that never uses it stays put
+        keys["boost"]["slow_market_max_grads"] = b.slow_market_max_grads
     return hashlib.sha256(json.dumps(keys, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
 

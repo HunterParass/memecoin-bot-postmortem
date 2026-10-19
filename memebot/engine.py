@@ -33,7 +33,7 @@ from .portfolio.capacity import compound_target_sol, size_cap_sol
 from .portfolio.capacity import summary_line as money_line
 from .config import Config
 from .constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT, USDC_MINT
-from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, BoostTrigger
+from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, PACE_MAX_GAP_S, BoostTrigger, pace_features
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -155,7 +155,8 @@ def _decision(why: str) -> str:
                        ("position", "slots full"), ("exposure", "exposure limit"), ("edge", "edge too small"),
                        ("size", "size too small"), ("paused", "paused"), ("kill", "kill switch"),
                        ("daily", "daily loss limit"), ("cooldown", "cooldown"), ("order failed", "order failed"),
-                       ("small-buy climb", "small-buy climb"), ("skipped hour", "skipped hour")):
+                       ("small-buy climb", "small-buy climb"), ("skipped hour", "skipped hour"),
+                       ("slow market", "slow market")):
         if key in w:
             return label
     return w[:40] or "not bought"
@@ -242,6 +243,7 @@ class Engine:
         self.sleeps_today = 0
         self.asleep_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
+        self.config_path: str | None = None     # the config file it was started with (Telegram /switch)
         self.exit_code = 0                       # what `memebot run` exits with (4: restart me)
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
         self.check_updates = False               # look for a newer version with git (the real run only)
@@ -1395,6 +1397,15 @@ class Engine:
         hour = time.gmtime(now).tm_hour
         if ok and hour in self.cfg.strategies.boost.skip_hours_utc:   # #285: the shadow book still records it
             ok, why = False, f"skipped hour: {hour:02d}:00 UTC is in strategies.boost.skip_hours_utc (#285)"
+        cut = self.cfg.strategies.boost.slow_market_max_grads
+        if ok and cut > 0:   # #157: only with the feeds up the whole hour; without them (or the journal) it buys
+            try:
+                pace = self.store.market_pace(now)
+            except Exception as exc:
+                log.warning("market pace read failed, buying without the slow-market check: %s", exc)
+                pace = {"g": cut + 1, "gap_s": float("inf")}
+            if pace["gap_s"] <= PACE_MAX_GAP_S and pace["g"] <= cut:
+                ok, why = False, f"slow market: {pace['g']} graduations in the last hour, {cut} or fewer (#157)"
         return ok, why
 
     def _drop_pending(self, mint: str, st, decision: str) -> None:
@@ -1471,8 +1482,16 @@ class Engine:
             again = mint in self._boost_slot_wait
             if again and self.risk.slots_full("boost", self.portfolio, cfg.max_positions):
                 continue
-            if first is not None and st is not None and self.shadow is not None and not again:
-                self.shadow.add_features(st, {"held_buy_level_s": round(now - first, 1)})
+            if st is not None and self.shadow is not None and not again:
+                # the market's pace at the buy decision (#157), bought or not
+                try:
+                    feats = pace_features(self.store.market_pace(now))
+                except Exception as exc:
+                    log.debug("market pace read failed: %s", exc)
+                    feats = {}
+                if first is not None:
+                    feats["held_buy_level_s"] = round(now - first, 1)
+                self.shadow.add_features(st, feats)
             ok, why = self._boost_can_buy(now)
             if first is not None and st is not None and self.shadow is not None and cfg.record_trigger_context \
                     and not again:
@@ -1838,6 +1857,7 @@ class Engine:
             self.store.event("boost_model", msg, ts=now)
         n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
         n += await self.shadow.late_exits_once(now)   # the 2 h curve sales on the curve's own trades (finding 5)
+        n += self.shadow.pace_once(now)   # the market's pace before the buys the bot didn't decide itself (#157)
         self.shadow.policy_once(now)   # the same trades under the bot's exits, from the journal (finding 1, Oct 15)
         n += await self.shadow.hybrid_seconds_once(now)   # the candle-scored ones again on 1-second prices (Oct 19)
         self._certify_once(now)
