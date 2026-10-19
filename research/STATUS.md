@@ -73,8 +73,10 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. ~~**#314:** the pump.fun app's share of the climb's buys~~: screened Oct 16 on S and W, **NO** (nothing to run on
    the export; research/LEAD_T_OCT14.md).
-6. **#320, wallet clusters at the buy (recording from the Oct 16 pull):** export again from ~Oct 24 (400+ buys
-   with the recording), then `python research/nevergrad_entry_study.py --entities research/shadow_<date>.csv`.
+6. **#320 and #323, wallet clusters and a thin crowd at the buy:** from ~Oct 24, Telegram `/research entities` (or
+   export, then `python research/nevergrad_entry_study.py --entities research/shadow_<date>.csv`). It reads E (the
+   wallet clusters, recorded from the Oct 16 pull) and T (few buyers / big buys on the trigger's tape, cuts frozen
+   Oct 19 from an exploratory scan of F: +3 points a buy on F, unproven).
 
 5. **#157, #156 (pre-registered Oct 15, #316):** `python research/pace_week_study.py` on the home PC. It reads the
    journal itself, so no export is needed. Do slow market hours lose (the bottom third of graduations in the hour

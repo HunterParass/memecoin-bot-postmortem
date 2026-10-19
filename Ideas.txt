@@ -3464,6 +3464,16 @@ and graduation price curves (`memebot migration-curve`).
     that come back. Keep the hybrid; the losses to fix are the rugs (#320).
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NO CHANGE
 
+323. A thin crowd at the trigger: few buyers, big buys (Oct 19, exploratory on F)   [PRE-REGISTERED; READ ~OCT 24]
+    An exploratory scan of all 48 recorded features on F (rank AUC for never graduating, 2,000 shuffles, BH q 0.10):
+    8 survive and they agree: the coins that never graduated had fewer distinct buyers on the curve before the
+    trigger (AUC 0.41), a bigger average buy (0.59), more churn per wallet (0.59), more held by the top holders
+    (0.56): a few wallets pushing the coin. With cuts taken from F itself, skipping tape_buyers <= 123 would have
+    flagged 387 buys (22% never graduated vs 13%; -9.4% vs +3.3% a trade): +3.1 points a buy, enough to turn the
+    book from -1% to about +2%. Chosen on F, so only new data can test it: T1/T2, cuts frozen, read with E on the
+    triggers after F's export (research/nevergrad_entry_study.py, PRE-REGISTERED OCT 19), `/research entities`.
+    IMPORTANCE 8 | RISK low (measured first) | COST free | EFFORT done | MY CALL: READ IT FIRST THING ON OCT 24
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

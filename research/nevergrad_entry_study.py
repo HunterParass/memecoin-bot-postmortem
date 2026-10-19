@@ -83,6 +83,18 @@ PRE-REGISTERED OCT 16, BEFORE ANY OF ITS DATA EXISTS: E, wallet clusters at the 
   measuring" if p < 0.05 and the skip value > 0. Read once:
     python research/nevergrad_entry_study.py --entities path/to/export.csv
 
+PRE-REGISTERED OCT 19, BEFORE ANY OF ITS DATA EXISTS: T, a thin crowd on the trigger's tape (exploratory on F)
+  An exploratory scan of every recorded feature on F (rank AUC for never graduating, 2,000 shuffles, BH at q 0.10:
+  8 of 48 survive, the strongest AUC 0.59) points one way: the never-graduates had fewer distinct buyers on the curve
+  tape before the trigger, a bigger average buy and more churn per wallet (a few wallets pushing the coin). On F, cuts
+  taken from F itself: tape_buyers <= 123 flagged 387 buys, 22% never graduated vs 13%, -9.4% a trade vs +3.3%;
+  tape_avg_buy_sol >= 0.544 flagged 379, 23% vs 13%. Chosen on F, so F can't test them. Two leads, cuts frozen:
+    T1 tape_buyers <= 123          T2 tape_avg_buy_sol >= 0.544
+  Population as F's, triggers after 2026-10-16 22:18:24 UTC (the last in F's export) to 8 h before the export's
+  newest; 400+ buys and at most 5% unresolved, else not read yet. A lead becomes a shadow-variant skip only if Fisher
+  p < 0.05 / 2 AND the skip value's 90% interval (over all buys) is above 0; "plausible" if p < 0.05 and the skip
+  value > 0. Read once, with E: python research/nevergrad_entry_study.py --entities path/to/export.csv
+
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
 fail here means "not big", not "nothing".
 
@@ -160,6 +172,9 @@ COST_PTS = 4.6          # realistic round trip, points (research/COSTS.md), for 
 LEADS = ("L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8")
 E_LEADS = ("E1", "E2", "E3")
 E_MIN_BUYS = 400
+T_LEADS = ("T1", "T2")
+T_AFTER = "2026-10-16 22:18:24"     # the last trigger in F's export (research/shadow_oct16.csv)
+T1_MAX_BUYERS, T2_MIN_AVG_BUY = 123.0, 0.544
 WINDOW_END_S = 8 * 3600.0   # F stops this long before the export's newest trigger: the 2 h buy wait + the 6 h settle
 MAX_UNRESOLVED = 0.05       # over this share of F's window unresolved: not read
 
@@ -289,6 +304,12 @@ def lead_flag(name: str, rows: list[dict]):
             return f"{key} > 0 (the top-third cut is 0)", lambda r: None if num(r["f"].get(key)) is None \
                 else num(r["f"][key]) > 0
         return f"{key} >= {cut} (top third)", lambda r: _ge(r, key, cut)
+    if name == "T1":
+        return f"tape_buyers <= {T1_MAX_BUYERS:g}", lambda r: (None if num(r["f"].get("tape_buyers")) is None
+                                                             else num(r["f"]["tape_buyers"]) <= T1_MAX_BUYERS)
+    if name == "T2":
+        return f"tape_avg_buy_sol >= {T2_MIN_AVG_BUY:g}", lambda r: (
+            None if num(r["f"].get("tape_avg_buy_sol")) is None else num(r["f"]["tape_avg_buy_sol"]) >= T2_MIN_AVG_BUY)
     if name == "E3":
         return "ent_creator_linked_pct > 0", lambda r: (None if num(r["f"].get("ent_creator_linked_pct")) is None
                                                       else num(r["f"]["ent_creator_linked_pct"]) > 0)
@@ -497,6 +518,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.entities:
         run_e(Path(args.entities))
+        run_t(Path(args.entities))
         return
     if not (ROOT / "data/nongrad/replay.jsonl").exists():
         # the screen's sets W and O live in data/, which only the research machine has (the home PC: F alone)
@@ -563,6 +585,32 @@ def run_e(path: Path) -> dict:
             calls[name] = "no"
             continue
         calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(E_LEADS) and x["lo"] > 0
+                       else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
+        print(f"     -> {calls[name]}")
+    return calls
+
+
+def run_t(path: Path) -> dict:
+    """T, read once (PRE-REGISTERED OCT 19 in the docstring), with E's export."""
+    counts: dict = {}
+    T = shadow_rows(path, after=T_AFTER, until_end=True, counts=counts)
+    print(f"\n== T: a thin crowd on the trigger's tape, triggers after {T_AFTER} UTC; {counts['window']} rule buys, "
+          f"{counts['unresolved']} unresolved")
+    if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
+        print(f"  T: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
+        return {"T": "not read"}
+    if len(T) < E_MIN_BUYS:
+        print(f"  T: NOT READ YET, {len(T)} of {E_MIN_BUYS} buys: export again later")
+        return {"T": "not enough"}
+    decomposition(T, "T")
+    calls = {}
+    for name in T_LEADS:
+        x = read_lead(name, T, "T", hybrid=True)
+        if not x:
+            print(f"  {name} T  not enough rows with the feature")
+            calls[name] = "no"
+            continue
+        calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(T_LEADS) and x["lo"] > 0
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
         print(f"     -> {calls[name]}")
     return calls

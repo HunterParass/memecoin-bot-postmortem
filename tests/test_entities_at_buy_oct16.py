@@ -83,3 +83,26 @@ def test_e_is_read_only_with_its_recording_and_enough_buys(tmp_path):
     assert calls["E3"] == "no"                                    # nobody creator-linked: never flagged
     e_export(p, 600, flagged_fail=False)
     assert ng.run_e(p)["E1"] == "no"
+
+
+def test_t_reads_the_frozen_cuts_only_on_triggers_after_fs_export(tmp_path):
+    p = tmp_path / "t.csv"
+    cols = ["mint", "time_utc", "bought_by_rule", "closed", "ret_pct", "graduated", "minutes_to_buy",
+            "tape_buyers", "tape_avg_buy_sol"]
+    def write(n, start_day, thin_fails=True):
+        with open(p, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, cols)
+            w.writeheader()
+            for i in range(n):
+                thin = i % 3 == 0
+                fail = (thin and i % 2 == 0) if thin_fails else i % 7 == 0
+                w.writerow({"mint": f"T{i}", "time_utc": f"2026-10-{start_day + i // 60:02d} {i % 60 // 3:02d}:{i % 60:02d}:00",
+                            "bought_by_rule": "True", "closed": "True", "ret_pct": -85 if fail else 15,
+                            "graduated": str(not fail), "minutes_to_buy": 1,
+                            "tape_buyers": 60 if thin else 300, "tape_avg_buy_sol": 0.9 if thin else 0.2})
+    write(600, 10)                                    # every trigger before F's export ended: none read
+    assert ng.run_t(p) == {"T": "not enough"}
+    write(600, 17)
+    assert ng.run_t(p) == {"T1": "ADOPT AS A SHADOW SKIP", "T2": "ADOPT AS A SHADOW SKIP"}
+    write(600, 17, thin_fails=False)
+    assert ng.run_t(p)["T1"] == "no"
