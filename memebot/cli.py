@@ -257,8 +257,10 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         console.print(f"[bold green]PAPER TRADING[/] with a simulated {cfg.risk.starting_balance_sol} SOL bankroll")
 
     channels: list[Notifier] = []
+    tg_out = None
     if cfg.notify.telegram_enabled and secrets.telegram_bot_token and secrets.telegram_chat_id:
-        channels.append(TelegramNotifier(secrets.telegram_bot_token, secrets.telegram_chat_id, cfg.notify.notify_on))
+        tg_out = TelegramNotifier(secrets.telegram_bot_token, secrets.telegram_chat_id, cfg.notify.notify_on)
+        channels.append(tg_out)
     emailer = None
     if cfg.notify.email_enabled and secrets.email_address and secrets.email_app_password:
         from .notify.email import EmailNotifier
@@ -286,6 +288,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                     wallet_balance=wallet_balance, creators=creators, reputation=market.reputation, ml=ml,
                     metadata=metadata, net=NET)
     engine.config_path = config_path
+    engine.telegram_out = tg_out
     if cfg.mode == "live":
         engine.portfolio.cash_sol = bal   # the wallet, not the paper bankroll, until the next balance read
     if cfg.exits.fast_price:
@@ -377,6 +380,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         from .notify.telegram_bot import TelegramCommander
 
         commander = TelegramCommander(secrets.telegram_bot_token, secrets.telegram_chat_id, engine)
+        engine.telegram = commander
         engine.extra_runners.append(commander.run)
 
     loop = asyncio.get_running_loop()
@@ -2160,6 +2164,42 @@ def cmd_capacity(args: argparse.Namespace) -> int:
     return 0
 
 
+def telegram_checks(cfg, get=None) -> list[tuple[bool | None, str]]:
+    """Why Telegram commands might go unanswered (Oct 20): the settings, the .env keys, and Telegram's own view of the
+    bot (is the token valid, is a webhook blocking the reader). Never prints the token."""
+    import httpx
+
+    n = cfg.notify
+    out: list[tuple[bool | None, str]] = [
+        (bool(n.telegram_enabled), f"notify.telegram_enabled: {n.telegram_enabled}"
+         + ("" if n.telegram_enabled else " (nothing is sent or read: memebot telegram-setup turns it on)")),
+        (bool(n.telegram_commands), f"notify.telegram_commands: {n.telegram_commands}"),
+        (None, f"notify.telegram_allow_update: {n.telegram_allow_update} (/update and /switch need it)")]
+    token, chat = os.getenv("TELEGRAM_BOT_TOKEN", ""), os.getenv("TELEGRAM_CHAT_ID", "")
+    if not token or not chat:
+        out.append((False, "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID: " + ("both missing" if not (token or chat) else
+                                                                         "one is missing") + " in .env"))
+        return out
+    if chat.lstrip().startswith("-"):
+        out.append((False, "TELEGRAM_CHAT_ID is a group's id: the bot only obeys your private chat with it "
+                           "(memebot telegram-setup finds the right one)"))
+    get = get or (lambda url: httpx.get(url, timeout=10))
+    base = f"https://api.telegram.org/bot{token}"
+    try:
+        me = get(f"{base}/getMe")
+        if me.status_code != 200:
+            out.append((False, f"Telegram rejects the bot token (HTTP {me.status_code}): memebot telegram-setup"))
+            return out
+        out.append((True, f"bot token works: @{(me.json().get('result') or {}).get('username', '?')}"))
+        hook = (get(f"{base}/getWebhookInfo").json().get("result") or {}).get("url")
+        out.append((not hook, "no webhook set" if not hook else
+                    "a webhook is set on this bot (another tool?): it blocks reading commands; the bot removes it "
+                    "when it starts"))
+    except Exception as exc:
+        out.append((False, f"can't reach api.telegram.org ({type(exc).__name__}): the internet, a VPN or a firewall"))
+    return out
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     """One screen of health checks: settings, keys, RPC, journal, BOOST, errors, updates (Ideas #146)."""
     import time as _time
@@ -2202,6 +2242,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         line(True if present else needed, f"{key}: {'set' if present else 'not set'} ({what})")
     if cfg.mode == "paper" and (os.getenv("MEMEBOT_WALLET_PRIVATE_KEY") or os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH")):
         line(None, "a wallet key is set in .env, but paper mode never needs one: safer to remove it until live")
+    console.print("[bold]Telegram[/]")
+    for ok, text in telegram_checks(cfg):
+        line(ok, text)
     public = PUBLIC_RPC_HOST in cfg.api.rpc_url
     line(None if public else True, "RPC: " + ("the free public one (no holder data at triggers)" if public
                                              else "private (holder data at triggers is recorded)"))

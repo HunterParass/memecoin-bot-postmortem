@@ -228,6 +228,8 @@ class Engine:
         self._tick_at: dict[str, float] = {}          # mint -> last tick kept (one a second at most)
         self.review_hook: Callable[[], Awaitable[Any]] | None = None
         self.extra_runners: list[Callable[[], Awaitable[Any]]] = []
+        self.telegram = None       # the command reader (notify/telegram_bot.TelegramCommander), when it runs
+        self.telegram_out = None   # the Telegram message sender (notify/telegram.TelegramNotifier), when it runs
         self._last_review_day = ""
         # unattended operation
         self.net = net
@@ -3353,6 +3355,22 @@ class Engine:
                 log.debug("closed position %s unreadable: %s", row["id"], exc)
         return list(out.values())
 
+    def telegram_line(self) -> str:
+        """Are Telegram commands getting through, and messages going out? Why not, in words (Oct 20: commands went
+        unanswered and nothing said why)."""
+        n = self.cfg.notify
+        if self.telegram is not None:
+            line = self.telegram.health_line(self.clock.now())
+        elif not n.telegram_enabled:
+            line = "Telegram commands: off (notify.telegram_enabled is false: memebot telegram-setup turns it on)"
+        elif not n.telegram_commands:
+            line = "Telegram commands: off (notify.telegram_commands is false)"
+        else:
+            line = "Telegram commands: off (TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing in .env: memebot telegram-setup)"
+        if self.telegram_out is not None and self.telegram_out.problem:
+            line += f"; messages to you fail: {self.telegram_out.problem}"
+        return line
+
     def daily_report(self, day: str) -> str:
         """Plain-text daily summary (the daily email / Telegram message)."""
         from datetime import datetime, timezone
@@ -3394,6 +3412,7 @@ class Engine:
             lines.append(f"  {r:+.4f} SOL ({pct:+.0f}%)  {p.symbol} [{p.strategy}]  {p.exit_reason or ''}{slept}")
         open_pos = self.portfolio.open_positions()
         lines.append(f"Open now: {len(open_pos)}")
+        lines.append(self.telegram_line())
         for p in open_pos:
             g = p.gain_pct(p.last_price_usd) if p.last_price_usd else 0.0
             lines.append(f"  {p.symbol} [{p.strategy}] {g:+.0f}% on {p.entry_sol:.3f} SOL")

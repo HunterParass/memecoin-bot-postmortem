@@ -85,6 +85,26 @@ HELP = (
 )
 
 
+ALARM_AFTER_S = 900.0   # a Telegram problem this old is announced once, by email too
+
+
+def _explain(code: int, desc: str) -> str:
+    """What a failed getUpdates means, in words the owner can act on."""
+    d = desc.lower()
+    if code == 401:
+        return "the bot token was rejected (revoked or changed in BotFather): run memebot telegram-setup"
+    if code == 404:
+        return "the bot token is malformed: run memebot telegram-setup"
+    if code == 409 and "webhook" in d:
+        return "a webhook is set on this bot and couldn't be removed"
+    if code == 409:
+        return ("another program is reading this bot's messages: a second copy of the bot running with the same "
+                "token (another PC, a second window)?")
+    if code == 429:
+        return "Telegram is rate-limiting this bot"
+    return f"Telegram answered HTTP {code}" + (f" ({desc[:120]})" if desc else "")
+
+
 def setting_in_file(path: str, key: str):
     """The value `key` will have when the bot next starts from this config file."""
     from ..config import load_config
@@ -134,6 +154,12 @@ class TelegramCommander:
         self.poll_timeout = poll_timeout
         self.offset = 0
         self._stop = asyncio.Event()
+        # health (Oct 20: the owner's commands went unanswered and nothing said why): the last good read, what is
+        # wrong now and since when, a command from a chat that isn't the owner's, whether the alarm went out
+        self.last_ok_at: float | None = None
+        self.problem, self.problem_since, self.alerted = "", None, False
+        self.ignored: tuple[float, str] | None = None
+        self._webhook_cleared = False
 
     async def close(self) -> None:
         self._stop.set()
@@ -161,9 +187,22 @@ class TelegramCommander:
                                    params={"offset": self.offset, "timeout": self.poll_timeout,
                                            "allowed_updates": '["message"]'})
         if r.status_code != 200:   # 401 revoked token, 409 another poller or a webhook, 429: don't spin
-            log.warning("Telegram getUpdates answered HTTP %s", r.status_code)
+            try:
+                desc = str((r.json() or {}).get("description") or "")
+            except ValueError:
+                desc = ""
+            log.warning("Telegram getUpdates answered HTTP %s %s", r.status_code, desc)
+            if r.status_code == 409 and "webhook" in desc.lower() and not self._webhook_cleared:
+                # a webhook on this bot (set by another tool) blocks reading messages: ours is the only reader
+                self._webhook_cleared = True
+                await self._client.get(f"{self.base}/deleteWebhook")
+                self._trouble("a webhook was set on this bot (another tool?), which blocks reading commands; "
+                              "removed it")
+            else:
+                self._trouble(_explain(r.status_code, desc))
             await asyncio.sleep(10)
             return 0
+        self.last_ok_at, self.problem, self.problem_since, self.alerted = time.time(), "", None, False
         updates = r.json().get("result") or []
         if not updates:
             return 0
@@ -181,13 +220,26 @@ class TelegramCommander:
             if not self._authorized(msg):
                 log.warning("ignored Telegram command from chat %s, user %s", (msg.get("chat") or {}).get("id"),
                             (msg.get("from") or {}).get("id"))
+                chat = msg.get("chat") or {}
+                self.ignored = (time.time(), "a group chat" if chat.get("type") != "private" else
+                                "a forwarded message" if msg.get("forward_origin") or msg.get("forward_date") else
+                                "a chat that isn't TELEGRAM_CHAT_ID (another account, or the wrong chat id in .env)")
                 continue
             age = time.time() - float(msg.get("date") or 0)
             if age > MAX_COMMAND_AGE_S:
                 await self.reply(f"Ignored {text.split()[0]}: sent {age / 60:.0f} min ago, while I was offline. "
                                  f"Send it again if you still want it.")
                 continue
-            await self.reply(await self.handle(text))
+            try:
+                answer = await self.handle(text)
+            except Exception as exc:   # one broken command mustn't go unanswered, or stop the reader (Oct 20)
+                from ..config import Secrets
+                from ..utils.logging import redact
+
+                log.exception("Telegram command %s failed", text.split()[0])
+                answer = redact(f"{text.split()[0]} failed: {type(exc).__name__}: {exc}",
+                                Secrets.from_env().secret_values())
+            await self.reply(answer)
             handled += 1
         return handled
 
@@ -201,8 +253,45 @@ class TelegramCommander:
                 raise
             except Exception as exc:
                 log.debug("telegram poll error: %s", exc)
+                self._trouble(f"can't reach api.telegram.org ({type(exc).__name__}): the PC's internet, a VPN or a "
+                              f"firewall" if isinstance(exc, httpx.HTTPError) else
+                              f"the command reader failed ({type(exc).__name__}: {str(exc)[:80]})")
                 await asyncio.sleep(backoff)
                 backoff = min(60.0, backoff * 2)
+            await self._alarm()
+
+    def _trouble(self, what: str) -> None:
+        if what != self.problem:
+            self.problem = what
+        if self.problem_since is None:
+            self.problem_since = time.time()
+
+    async def _alarm(self) -> None:
+        """Once a problem has lasted ALARM_AFTER_S, say so once by every channel (the email gets through when
+        Telegram doesn't)."""
+        if self.problem and not self.alerted and self.problem_since is not None \
+                and time.time() - self.problem_since >= ALARM_AFTER_S:
+            self.alerted = True
+            try:
+                await self.engine.notifier.send("error", "Telegram commands aren't working: " + self.problem
+                                                + ". The bot itself keeps running.")
+            except Exception as exc:
+                log.debug("telegram alarm failed: %s", exc)
+
+    def health_line(self, now: float | None = None) -> str:
+        """One line for /status, the daily email and the report: are commands getting through, and if not, why."""
+        now = time.time() if now is None else now
+        if self.problem:
+            since = time.strftime("%H:%M UTC", time.gmtime(self.problem_since or now))
+            line = f"Telegram commands: NOT WORKING since {since}: {self.problem}"
+        elif self.last_ok_at is None:
+            line = "Telegram commands: no read from Telegram yet"
+        else:
+            line = f"Telegram commands: working (last read {max(0.0, now - self.last_ok_at):.0f} s ago)"
+        if self.ignored and now - self.ignored[0] < 86400:
+            line += (f"; a command was ignored {(now - self.ignored[0]) / 60:.0f} min ago: it came from "
+                     f"{self.ignored[1]}")
+        return line
 
     async def handle(self, text: str) -> str:
         parts = text.split()
@@ -212,7 +301,7 @@ class TelegramCommander:
         if cmd in ("/help", "/start"):
             return HELP
         if cmd == "/status":
-            lines = [e.summary_line()]
+            lines = [e.summary_line(), e.telegram_line()]
             ok, why = e.risk.can_trade(e.clock.now())
             if not ok:
                 lines.append(f"New entries blocked: {why}")

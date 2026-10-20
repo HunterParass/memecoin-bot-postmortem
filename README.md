@@ -276,7 +276,9 @@ restarting the PC, if autostart is installed). Open positions and all state are 
 2. Telegram (`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`; `memebot telegram-setup` does it): `/research
    night|paceweek|paceconfirm|entities` runs a pre-registered test on the PC and sends you its output; `/switch`
    turns a tested trading switch on or off once its test has read (slowmarket, night; needs the update setting
-   in step 3). From your phone, `/status`,
+   in step 3). If commands go unanswered, the daily email's "Telegram commands" line says why (a rejected token,
+   another copy of the bot reading the same bot, a wrong chat id, no internet), the bot emails you once a problem has
+   lasted 15 minutes, and `memebot doctor` checks the whole setup. From your phone, `/status`,
    `/positions`, `/report`, `/pause`, `/sellall yes`. This covers almost everything, and works on mobile
    data when a school network blocks crypto sites.
 3. Updates from your phone: set `notify.telegram_allow_update: true` in `config.yaml`. Then `/update`
