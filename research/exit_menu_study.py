@@ -57,7 +57,7 @@ import longwin_study as lw  # noqa: E402
 import stop_loss_study as sl  # noqa: E402
 from memebot.config import Config  # noqa: E402
 from memebot.risk.costs import CostModel  # noqa: E402
-from memebot.strategy.boost import GRAD_PRICE_SOL, SideCosts  # noqa: E402
+from memebot.strategy.boost import SideCosts  # noqa: E402
 
 REACT = sl.REACT_S
 W_AFTER_S = 900.0   # the watches fetched graduates to g+900 (research/nongrad_study.py)

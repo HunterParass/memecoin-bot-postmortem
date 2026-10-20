@@ -41,7 +41,6 @@ from __future__ import annotations
 import csv
 import math
 import random
-import statistics as st
 import sys
 from pathlib import Path
 
@@ -168,7 +167,7 @@ def bots_own_model(rows, y, ret, pol):
     seen it: its recorded grad_p is out of sample by construction. How did it do?"""
     idx = [i for i, r in enumerate(rows) if r.get("grad_p") not in ("", None)]
     gp = np.array([num(rows[i]["grad_p"]) for i in idx])
-    yy, rr, pp = y[idx], ret[idx], pol[idx]
+    yy, rr = y[idx], ret[idx]
     risk = 1 - gp
     auc = roc_auc_score(yy, risk)
     lo, hi = boot_auc(yy, risk)
