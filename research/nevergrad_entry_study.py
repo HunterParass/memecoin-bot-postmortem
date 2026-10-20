@@ -104,6 +104,9 @@ PRE-REGISTERED OCT 16, BEFORE ANY OF ITS DATA EXISTS: E, wallet clusters at the 
   could otherwise pass with ten usable rows). What E tests: whether the clusters a delayed snapshot shows go with
   never graduating (an association). A deployable skip also needs the funder lookups done before the decision
   (ent_done_s, recorded, not gated): if E passes, that is measured before any trading change.
+  AMENDED OCT 20 AGAIN, before E is read (a fourth review): a snapshot didn't say which method made it, so one made
+  before the coverage fix could count as the new measure. Each snapshot now records ent_v (the method; 3 from this
+  version); only ent_v 3 snapshots count, and E's window starts at the first of them.
   READ ONCE, enforced (same review): E's and T's first decisive verdicts are written to entities_verdict.json next
   to the journal with their window, buys, the export's SHA-256 and where the results came from; a later run prints
   them first and its own numbers as reported only. E and T read independently: each on the first export where IT
@@ -138,6 +141,11 @@ PRE-REGISTERED OCT 20, BEFORE ANY OF ITS DATA IS SEEN: M, a frozen model's riski
   Reported only: the skip value over all buys and a random fifth's, under the bot's exits too. M is read on the same
   buys as T (its trees use T's features among others): three readings of one export, each at its own bar, and said so.
   Read once, as E and T: python research/nevergrad_entry_study.py --entities path/to/export.csv
+  AMENDED OCT 20, before M is read (a fourth review): nothing said when the features recorded after the trigger
+  (holders, the climb, the crowd, the time held at the buy level) were observed, and some describe the paper bot's
+  moment, which can come after the replay's buy. From this version each such group records when it was observed
+  (*_obs_at); for M a group observed after the replay's buy is missing. Buys recorded before that are read as
+  recorded, and both counts are printed.
 
 AMENDED OCT 20, BEFORE ANY OF E's, T's OR M's DATA IS READ (B.2 of the fourth outside review; research/power_study.py,
 simulated on F alone): at 400 buys each of T1, T2 and M1 passes its bar only 27-29% of the time even if its effect is
@@ -145,7 +153,8 @@ as big as on F (T's cuts were chosen on F, so that is its most it can be; M's is
 at half that; at 1,200 buys 52-74% and 19-25%. With no effect each passes ~1% of the time at any size. E at 200
 counting snapshots passes 3% of the time if its clusters are like F's biggest-holder lead (L3), and 13% even if they
 were as telling as T1 (40% at 600). So, numbers changed, bars unchanged: T and M read only with 1,200+ buys in their
-window (TM_MIN_BUYS), E only with 600+ snapshots that count (E_MIN_COUNTING). Waiting costs nothing (none of them
+window (TM_MIN_BUYS), E only with 800+ snapshots that count (E_MIN_COUNTING; 600 at first, 800 after the fourth
+review's own estimate the same day: 52% power if as telling as T1). Waiting costs nothing (none of them
 changes a trade until it has also held as a shadow skip); reading early mostly wastes the one read.
 
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
@@ -230,9 +239,10 @@ E_MIN_BUYS = 400
 E_MAX_READ_S = 10.0     # AMENDED OCT 19: a holder snapshot read later than this after the buy point is missing
 E_MIN_FOUND_PCT = 50.0  # AMENDED OCT 19 again: funders found for less of the top 10's holding: the snapshot is missing
 E_MAX_EARLY_S = 60.0    # AMENDED OCT 20: a snapshot read more than this BEFORE the replay's buy describes another moment
-E_MIN_COUNTING = 600    # AMENDED OCT 20 (twice): E reads only with this many snapshots that count (200, then 600:
-                        # research/power_study.py)
+E_MIN_COUNTING = 800    # AMENDED OCT 20 (three times): E reads only with this many snapshots that count
+                        # (200, 600, then 800: research/power_study.py and the fourth review)
 TM_MIN_BUYS = 1200      # AMENDED OCT 20: T and M read only with this many buys in their window (400 before)
+E_MIN_VERSION = 3       # AMENDED OCT 20 (fourth review): only snapshots of this method (ent_v, memebot ENT_VERSION) count
 VERDICT_FILE = "entities_verdict.json"
 T_LEADS = ("T1", "T2")
 T_AFTER = "2026-10-16 22:18:24"     # the last trigger in F's export (research/shadow_oct16.csv)
@@ -375,6 +385,8 @@ def e_counts(r) -> bool:
     """E's snapshot counts (AMENDED OCT 19 again): timed, read within E_MAX_READ_S of the bot's buy decision and of the
     rule's buy in the replay, and funders found for E_MIN_FOUND_PCT+ of the top 10's holding."""
     f = r["f"]
+    if (num(f.get("ent_v")) or 0) < E_MIN_VERSION:   # an earlier method's coverage: not E's measure (fourth review)
+        return False
     dec, seen, found, b = num(f.get("ent_decided_at")), num(f.get("ent_seen_s")), num(f.get("ent_found_pct")), buy_ts(f)
     return (None not in (dec, seen, found, b) and seen <= E_MAX_READ_S and dec + seen <= b + E_MAX_READ_S
             and dec + seen >= b - E_MAX_EARLY_S and found >= E_MIN_FOUND_PCT)
@@ -600,9 +612,14 @@ def main() -> None:
         record = verdict_record(args.config)
         if record is None:
             return
-        run_e(export, record)
-        run_t(export, record)
-        run_m(export, record)
+        try:   # one reading at a time, on a record that reads cleanly (fourth review, Oct 20)
+            with registry.lock(record):
+                registry.read(record)
+                run_e(export, record)
+                run_t(export, record)
+                run_m(export, record)
+        except registry.RegistryError as exc:
+            print(f"NOT READ: {exc}")
         return
     if not (ROOT / "data/nongrad/replay.jsonl").exists():
         # the screen's sets W and O live in data/, which only the research machine has (the home PC: F alone)
@@ -656,20 +673,20 @@ def run_e(path: Path, record: Path | None = None) -> dict:
     first verdict, once there is one) or {"E": why not read}."""
     first = recorded(record, "E")
     rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
-    started = sorted(r["time_utc"] for r in rows if num(r.get("ent_decided_at")) is not None)
-    untimed = sum(1 for r in rows if r.get("ent_traced") not in (None, "") and num(r.get("ent_decided_at")) is None)
+    started = sorted(r["time_utc"] for r in rows if (num(r.get("ent_v")) or 0) >= E_MIN_VERSION)
+    untimed = sum(1 for r in rows if r.get("ent_traced") not in (None, "") and (num(r.get("ent_v")) or 0) < E_MIN_VERSION)
     if not started:
-        print("E: the export has no timed wallet-cluster recording yet (from the Oct 19 second-review version)"
-              + (f"; {untimed} untimed recordings before it are kept out of the test" if untimed else ""))
+        print(f"E: the export has no wallet-cluster recording of method {E_MIN_VERSION} yet (from the Oct 20 fourth-"
+              f"review version)" + (f"; {untimed} earlier recordings are kept out of the test" if untimed else ""))
         return first["calls"] if first else {"E": "no recording"}
     after = datetime.fromtimestamp(stamp_ts(started[0]) - 1, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     counts: dict = {}
     E = shadow_rows(path, after=after, until_end=True, counts=counts)
-    print(f"== E: wallet clusters at the buy, triggers from {started[0]} UTC (the first timed recording) to "
+    print(f"== E: wallet clusters at the buy, triggers from {started[0]} UTC (the first of method {E_MIN_VERSION}) to "
           f"{WINDOW_END_S / 3600:g} h before the newest; {counts['window']} rule buys, {counts['unresolved']} unresolved, "
           f"{sum(1 for r in E if num(r['f'].get('ent_decided_at')) is not None)} with a timed snapshot, "
-          f"{sum(1 for r in E if e_counts(r))} that count (timely and traced); {untimed} untimed recordings before "
-          f"the window, kept out")
+          f"{sum(1 for r in E if e_counts(r))} that count (timely and traced); {untimed} recordings of earlier methods, "
+          f"kept out")
     if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
         print(f"  E: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
         return first["calls"] if first else {"E": "not read"}
@@ -736,11 +753,15 @@ def run_m(path: Path, record: Path | None = None) -> dict:
         print(f"  M: NOT READ YET, {len(M)} of {TM_MIN_BUYS} buys: export again later")
         return first["calls"] if first else {"M": "not enough"}
 
-    def val(r, k):
-        v = num(r["f"].get(k)) if r["f"].get(k) not in ("True", "False") else float(r["f"][k] == "True")
-        return v
-    flags = [ngrad_model.risk(model, [val(r, k) for k in model["features"]]) >= model["cut"] for r in M]
-    missing = sum(all(val(r, k) is None for k in model["features"] if k.startswith("tape_")) for r in M)
+    seen = [as_of_buy(r["f"]) for r in M]   # AMENDED OCT 20: a group observed after the replay's buy is missing
+    late, unstamped = sum(1 for _, n, _ in seen if n), sum(1 for _, _, s_ in seen if not s_)
+    print(f"  {late} buys had a feature group observed after the replay's buy (read as missing); {unstamped} were "
+          f"recorded before observation times existed (read as recorded)")
+
+    def val(f, k):
+        return num(f.get(k)) if f.get(k) not in ("True", "False") else float(f[k] == "True")
+    flags = [ngrad_model.risk(model, [val(f, k) for k in model["features"]]) >= model["cut"] for f, _, _ in seen]
+    missing = sum(all(val(f, k) is None for k in model["features"] if k.startswith("tape_")) for f, _, _ in seen)
     a = sum(r["ng"] and f for r, f in zip(M, flags))
     b = sum((not r["ng"]) and f for r, f in zip(M, flags))
     c = sum(r["ng"] and not f for r, f in zip(M, flags))
@@ -761,6 +782,30 @@ def run_m(path: Path, record: Path | None = None) -> dict:
             "plausible, keep measuring" if diff > 0 and p < 0.05 else "no")
     print(f"     -> {call}" + (" (after the verdict: reported only)" if first else ""))
     return keep(record, "M", first, {"M1": call}, M, path)
+
+
+# AMENDED OCT 20 (fourth review): the feature groups recorded after the trigger, each with when it was observed; for M a
+# group observed after the replay's buy is missing (its trees route a missing value the way they learned)
+M_OBSERVED = (("holders_", "holders_obs_at"), ("climb_", "climb_obs_at"), ("crowd_", "crowd_obs_at"),
+              ("farm_share", "crowd_obs_at"), ("held_buy_level_s", "held_obs_at"))
+
+
+def as_of_buy(f: dict) -> tuple[dict, int, bool]:
+    """(the features with every group observed after the replay's buy blanked, how many groups were, whether any
+    group carried its observation time)."""
+    b = buy_ts(f)
+    out, late, stamped = dict(f), 0, False
+    for prefix, stamp in M_OBSERVED:
+        obs = num(f.get(stamp))
+        if obs is None:
+            continue
+        stamped = True
+        if b is not None and obs > b:
+            late += 1
+            for k in out:
+                if k.startswith(prefix) and k != stamp:
+                    out[k] = None
+    return out, late, stamped
 
 
 def kept_minus_flagged(rows, flags, key="ret", n=4000, seed=7):
@@ -807,12 +852,12 @@ def verdict_record(config: str | None) -> Path | None:
     """Where E's, T's and M's verdicts live: next to the journal of the bot's config (as the other studies keep
     theirs). None when the config can't be read: the tests then aren't read at all (third review, Oct 20: a fallback
     next to the export meant a fresh record wherever the export happened to be)."""
-    cfg = Path(config) if config else ROOT / "config.yaml"
-    try:
+    try:   # fourth review, Oct 20: the config must exist (load_config falls back to the defaults without one)
+        cfg = registry.config_file(config, ROOT / "config.yaml")
         from memebot.config import load_config
         return Path(load_config(str(cfg)).storage.db_path).resolve().parent / VERDICT_FILE
     except Exception as exc:
-        print(f"can't read {cfg} ({exc}): the verdict record's place is unknown, so nothing is read")
+        print(f"can't use the config ({exc}): the verdict record's place is unknown, so nothing is read")
         return None
 
 

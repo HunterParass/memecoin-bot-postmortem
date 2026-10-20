@@ -559,6 +559,10 @@ class Store:
                           (mint, ts, _json(data)))
         self.conn.commit()
 
+    def candles_get(self, mint: str) -> dict | None:
+        row = self.conn.execute("SELECT data FROM shadow_candles WHERE mint=?", (mint,)).fetchone()
+        return json.loads(row["data"]) if row else None
+
     def candles_all(self) -> dict[str, dict]:
         return {r["mint"]: json.loads(r["data"]) for r in self.conn.execute("SELECT mint, data FROM shadow_candles")}
 

@@ -2,7 +2,7 @@
 candles, so it buys coins the bot's own look can't. The report's decision lines now say how many and what they did."""
 
 from memebot.config import Config
-from memebot.strategy.boost import ShadowBook
+from memebot.strategy.boost import GRAD_PRICE_SOL, ShadowBook
 
 from .test_report_audit_oct11 import shadow
 
@@ -16,7 +16,7 @@ def test_the_decision_lines_split_off_the_buys_the_bots_look_couldnt_make():
     book.trades += [shadow(10, NOW - 7200, -80.0, grad=False, decision="never reached 85%"),
                     shadow(11, NOW - 9000, 4.0, decision="graduated during the 15s wait at 85%")]
     lines = book.decision_lines(NOW)
-    assert len(lines) == 2
+    assert len(lines) == 3
     assert ("couldn't make (B.1): 2 of 8, avg -38.0% (50% never graduated); the 6 it could, avg +10.0% (0%)"
             in lines[1])
     assert lines[1].endswith("the book reads -2.0% a buy where the bot's own buys made +10.0%")
@@ -25,4 +25,26 @@ def test_the_decision_lines_split_off_the_buys_the_bots_look_couldnt_make():
 def test_no_split_when_the_bot_could_buy_them_all():
     book = ShadowBook(Config().strategies.boost)
     book.trades = [shadow(i, NOW - 3600 * (i + 1), 10.0) for i in range(3)]
-    assert len(book.decision_lines(NOW)) == 1
+    lines = book.decision_lines(NOW)
+    assert len(lines) == 2 and "couldn't make" not in "".join(lines)
+
+
+def test_every_trigger_both_ways_and_how_far_the_replays_entry_is_from_papers():
+    """Fourth review, Oct 20: the parity line saw only paper positions with a closed twin; this counts every resolved
+    trigger: both buy, only the replay, only the bot's look, neither."""
+    book = ShadowBook(Config().strategies.boost)
+    for i in range(4):                                             # both: paper decided 30 s after the trigger
+        t = shadow(i, NOW - 3600 * (i + 1), 10.0)
+        t.entry_ts, t.entry_price = t.ts + 70, 0.9 * GRAD_PRICE_SOL
+        t.features.update(buy_delay_s=30.0, buy_fill_frac=0.88)
+        book.trades.append(t)
+    book.trades.append(shadow(10, NOW - 9000, 4.0, decision="graduated during the 15s wait at 85%"))  # replay only
+    look = shadow(11, NOW - 9500, 0.0)                             # the bot's look bought it; the replay didn't
+    look.no_entry, look.ret_pct = True, None
+    gone = shadow(12, NOW - 9600, 0.0, decision="never reached 85%")   # neither
+    gone.no_entry, gone.ret_pct = True, None
+    book.trades += [look, gone]
+    line = book.decision_lines(NOW)[-1]
+    assert line.startswith("  every trigger both ways, last 7 days: both buy 4, only the replay 1, only the bot's "
+                           "look 1, neither 1")
+    assert "a median +40 s from the bot's decision (4) and +2.3% from paper's fill price (4)" in line

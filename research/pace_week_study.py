@@ -491,11 +491,24 @@ def main(argv: list[str] | None = None) -> int:
     db = a.db
     if not db:
         from memebot.config import load_config
-        db = load_config(a.config or str(ROOT / "config.yaml")).storage.db_path
+        try:   # fourth review, Oct 20: a missing config gave the defaults' journal and another record
+            db = load_config(str(registry.config_file(a.config, ROOT / "config.yaml"))).storage.db_path
+        except registry.RegistryError as exc:
+            print(f"NOT READ: {exc}")
+            return 1
     if not Path(db).exists():
         print(f"no journal at {db}")
         return 1
     record = Path(db).resolve().parent / VERDICT_FILE
+    try:
+        with registry.lock(record):
+            return _read(a, db, record)
+    except registry.RegistryError as exc:
+        print(f"NOT READ: {exc}")
+        return 1
+
+
+def _read(a, db: str, record: Path) -> int:
     first = registry.read(record)
     if a.confirm or a.confirm_from or a.cut is not None:
         print("forward checks: each from its own discovery record")
@@ -504,8 +517,9 @@ def main(argv: list[str] | None = None) -> int:
             print("\n".join(lines))
             print(f"  VERDICT: {verdict}")
         return 0
-    for k, v in first.items():
-        print(f"THE {k} VERDICT (first decisive run, {v['run_utc']}, window to {v['end']}): {v['verdict']}")
+    for k, v in first.items():   # discoveries end on a day, forward checks start on one (fourth review, Oct 20)
+        when = f"window to {v['end']}" if "end" in v else f"from {v.get('from', '?')}"
+        print(f"THE {k} VERDICT (first decisive run, {v.get('run_utc', '?')}, {when}): {v.get('verdict')}")
     buys, grads, launches, info = load(db, a.config)
     print(f"{len(buys)} buys by today's rule from {day_of(START)} to {day_of(info['end'])} (6 h before the newest trade; "
           f"the forward checks start {day_of(info['end'] - info['end'] % 86400 + 86400)}); {info['unresolved']} of "

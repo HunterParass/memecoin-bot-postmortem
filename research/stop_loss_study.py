@@ -105,7 +105,7 @@ def watches():
         if p_exit is None:
             continue
         out.append({"sym": r.get("symbol"), "path": path, "entry": r["fill"], "fill_t": r["fill_ts"], "g": g,
-                    "exit_t": t_exit, "ret": p_exit / r["fill"] - 1, "grad": grad, "set": "W"})
+                    "exit_t": t_exit, "ret": p_exit / r["fill"] - 1, "grad": grad, "set": "W", "t1": d.get("t1")})
     return out
 
 

@@ -3535,6 +3535,9 @@ and graduation price curves (`memebot migration-curve`).
     good as today and steadier (75-79% wins, median +12-15% on graduates), but today's rule keeps the rare runners
     that make the mean; the report's exit-timing line already measures it on our own coins. Selling in parts lands
     in between. The money is lost on the never-graduates (~-10 points a trade), which no exit fixes.
+    RERUN the same day after the fourth outside review (one fill delay for every rule, decisions on prices already
+    known, the watches' real data ends): the same answer. Quick sales at g+5 / g+15 +1.3 / +2.0 points a graduate,
+    intervals across 0 (no clear difference, either way); holding 2x coins to g+900 -11.4 [-23.3, -1.1].
     IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP; READ THE EXIT-TIMING LINE IN /report
 
 327. Spot the never-graduates before buying: how much is there to find? (Oct 20)   [PRE-REGISTERED: TEST M]
@@ -3579,7 +3582,9 @@ and graduation price curves (`memebot migration-curve`).
     price sat at 85%+ for a median 16 s, and only 6 were still there 15 s after the replay's entry). Net: the book
     reads -1.2% a buy where the buys the bot's own look could make read +5.8%: about 7 points too LOW on our own data
     (on clean graduates, with no spikes, 1-5 points too HIGH). 30% of the jackpot points were coins too fast for it.
-    BUILT: the report's decision lines now show the split ("couldn't make (B.1)"). NOT changed: the gate, the
+    BUILT: the report's decision lines now show the split ("couldn't make (B.1)") and, after the fourth outside
+    review, every trigger both ways (both buy, only the replay, only the bot's look, neither; where both buy, how far
+    the replay's entry is from paper's in seconds and price). NOT changed: the gate, the
     certification and the pre-registered tests still read the replay's buys, as registered. Reading only the buys the
     bot's own look could make (its recorded decision) is the obvious fix; it changes what every test measures, so it's
     for the next outside review to agree before it's built.
@@ -3591,7 +3596,7 @@ and graduation price curves (`memebot migration-curve`).
     the night test 50% at 10 nights; P's forward check holds 26-34% of the time with NO effect at all, and would switch
     the slow-market skip on. Together, with nothing real, 32-42% that at least one passes. AMENDED before any of their
     data was read: night 20 nights (about Nov 1), P 28 days with its day-block interval below 0 (from Nov 14), T and
-    M with 1,200 buys (about Nov 1), E with 600 counting snapshots. No bar was lowered; with nothing real, 13-23% that
+    M with 1,200 buys (about Nov 1), E with 800 counting snapshots. No bar was lowered; with nothing real, 13-23% that
     one passes, and each pass still needs its forward check before a trade changes. Power with the amendments: T 52-
     71%, M 74%, night 60-85%, P 56-58% at the effects as found; at half the effects 19-27%.
     IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE AMENDMENTS; DON'T RUN THE TESTS EARLY
@@ -3611,6 +3616,17 @@ and graduation price curves (`memebot migration-curve`).
     The other lever is tickets: every skip switched on wrongly removes jackpots with the losers, which is one more
     reason for #330's stricter bars.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ THE ENTRY-RULES LINE IN /report NOW
+
+332. Three holder features the trading tools use, defined exactly (fourth outside review, Oct 20)   [PROPOSED]
+    The reviewer read GMGN's, Axiom's, BullX's and Photon's published definitions: they describe patterns, none is
+    shown to predict a coin failing to graduate from 85%. Three worth recording (not skipping on), each with the time
+    it was observed: (1) same-slot cohort share: the supply held by wallets that bought in a group of 4+ distinct
+    buyers in one slot, before the decision (our climb_bundle counts one second, not one slot); (2) fresh, commonly
+    funded share: top holders first funded within 10 minutes before the launch who share a non-exchange funder with
+    another holder (incomplete history = unknown); (3) transfer-only share: top holders who got their tokens by plain
+    transfers and never bought (creator-linked ones and known reward drops apart). Each needs RPC per buy and its own
+    latency check; with #328 they are the next collectors, after E, T and M are read.
+    IMPORTANCE 5 | RISK - | COST RPC | EFFORT M-L | MY CALL: AFTER E/T/M; RECORD BEFORE ANY RULE
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

@@ -49,7 +49,7 @@ RESULTS (Oct 20; chance to pass the bar that changes something, 2,000-4,000 draw
   All together, nothing real: at least one test passes 32-42% of the time, almost all of it P's forward check.
   AMENDED as a result, before any of their data was read: the night test needs 20 nights (research/night_test.py),
   P's forward check reads 28 days and needs its interval below 0 (research/pace_week_study.py), T and M read with
-  1,200 buys and E with 600 counting snapshots (research/nevergrad_entry_study.py). With them, nothing real: at
+  1,200 buys and E with 800 counting snapshots (research/nevergrad_entry_study.py). With them, nothing real: at
   least one passes 13% of the time (23% if the day breaks even, where the night's extra passes cost nothing), and
   every pass still needs its own forward check or shadow-skip stage before a trade changes.
 
@@ -360,7 +360,7 @@ def main() -> None:
                   + ", ".join(line))
 
     # the family under "nothing is real": independent groups (T/M on one export, E, night, P); E's three leads at most
-    # three times one lead's rate. As registered before Oct 20, and as amended (T/M 1,200 buys, E 600 snapshots, read
+    # three times one lead's rate. As registered before Oct 20, and as amended (T/M 1,200 buys, E 800 snapshots, read
     # here at 400, night 20 nights, P 28 days with its interval)
     for rules, n, nights, days, strict in (("as registered", 400, 10, 14, False), ("as amended", 1200, 20, 28, True)):
         for base_label in ("F's level", "break-even"):

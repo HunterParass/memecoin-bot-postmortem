@@ -32,7 +32,8 @@ from .portfolio.vault import ProfitVault
 from .portfolio.capacity import compound_target_sol, size_cap_sol
 from .portfolio.capacity import summary_line as money_line
 from .config import Config
-from .constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT, USDC_MINT
+from .constants import (PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOKEN_DECIMALS, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT,
+                        USDC_MINT)
 from .strategy.boost import BREAK_EVEN_GRAD, GRAD_PRICE_SOL, PACE_MAX_GAP_S, BoostTrigger, pace_features
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
@@ -288,6 +289,7 @@ class Engine:
         self._boost_check_due: dict[str, float] = {}   # mint -> when to look again (buy_check_s)
         self._boost_slot_wait: dict[str, float] = {}   # mint -> when its look found every slot taken
         self._mint_supply: dict[str, int] = {}   # mint -> its supply at the last pool read (#263)
+        self._pool_base: dict[str, float] = {}   # mint -> its pool's tokens at that read
         self._boost_refused = ""   # why the last _boost_buy's order was refused ("slots full", ...)
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self._boost_pending_restored = False
@@ -1493,7 +1495,7 @@ class Engine:
                     log.debug("market pace read failed: %s", exc)
                     feats = {}
                 if first is not None:
-                    feats["held_buy_level_s"] = round(now - first, 1)
+                    feats["held_buy_level_s"], feats["held_obs_at"] = round(now - first, 1), round(now, 1)
                 self.shadow.add_features(st, feats)
             ok, why = self._boost_can_buy(now)
             if first is not None and st is not None and self.shadow is not None and cfg.record_trigger_context \
@@ -2051,11 +2053,17 @@ class Engine:
                 p.pool_open_x, p.pool_open_s = round(pp.price_sol / GRAD_PRICE_SOL, 4), round(now - p.migrated_at, 1)
                 self.store.upsert_position(p)
             if pp.supply_raw is not None:
-                # the buyback agent burns what it buys: a smaller supply than the last read means it just bought (#263)
+                # the buyback agent burns what it buys from the pool: a smaller supply than the last read, with the
+                # pool's tokens down by at least half of it, means it just bought (#263). A holder burning their own
+                # tokens lowers the supply but not the pool (fourth review, Oct 20: any burn counted)
                 last = self._mint_supply.get(p.mint)
                 if last is not None and pp.supply_raw < last:
-                    p.agent_buy_at = now
+                    base = self._pool_base.get(p.mint)
+                    burned = (last - pp.supply_raw) / 10 ** PUMP_TOKEN_DECIMALS
+                    if base is None or base - pp.base_tokens >= burned / 2:
+                        p.agent_buy_at = now
                 self._mint_supply[p.mint] = pp.supply_raw
+                self._pool_base[p.mint] = pp.base_tokens
             snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=pp.price_sol, price_usd=pp.price_sol * self.sol_price,
                                   liquidity_usd=2 * pp.quote_sol * self.sol_price, sol_price_usd=self.sol_price,
                                   pair_address=p.pair_address, dex_id="pumpswap",  # only PumpSwap-style pools verify
@@ -2352,6 +2360,7 @@ class Engine:
         self._fast_price_at.pop(pos.mint, None)
         self._price_src.pop(pos.mint, None)
         self._mint_supply.pop(pos.mint, None)
+        self._pool_base.pop(pos.mint, None)
         if self.pool_prices is not None:
             self.pool_prices.forget(pos.mint)
 

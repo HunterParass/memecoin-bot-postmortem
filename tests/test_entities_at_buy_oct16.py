@@ -56,6 +56,7 @@ async def test_the_buy_point_records_the_holders_as_wallet_clusters():
     # second review, Oct 19: funders found for 8 of the 9 top wallets, 57 of their 58%; the exchange's two hold 4%
     assert f["ent_found_pct"] == pytest.approx(57 / 58 * 100, abs=0.1) and f["ent_public_pct"] == pytest.approx(4)
     assert f["ent_decided_at"] is None and f["ent_seen_s"] >= 0 and f["ent_done_s"] >= f["ent_seen_s"]
+    assert f["ent_v"] == 3                                        # the method, so E knows which snapshots count
     assert not await book.entities_at_buy(st)                     # once a buy
     assert not await ShadowBook(old_levels(Config()).strategies.boost, Store(":memory:")).entities_at_buy(st)
 
@@ -64,7 +65,7 @@ def e_export(path, n, recorded_from=0, flagged_fail=True, timed=True, seen_s=lam
              largest=lambda i, big: 40 if big else 5):
     cols = ["mint", "time_utc", "bought_by_rule", "closed", "ret_pct", "graduated", "minutes_to_buy", "buy_time_utc",
             "ent_traced", "ent_largest_pct", "ent_linked_pct", "ent_creator_linked_pct", "ent_decided_at",
-            "ent_seen_s", "ent_found_pct", "policy_src"]
+            "ent_seen_s", "ent_found_pct", "policy_src", "ent_v"]
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, cols)
         w.writeheader()
@@ -81,7 +82,8 @@ def e_export(path, n, recorded_from=0, flagged_fail=True, timed=True, seen_s=lam
                         "ent_traced": 9 if rec else "", "ent_largest_pct": largest(i, big) if rec else "",
                         "ent_linked_pct": (50 if big else 8) if rec else "", "ent_creator_linked_pct": 0 if rec else "",
                         "ent_decided_at": buy if rec and timed else "", "ent_seen_s": seen_s(i) if rec else "",
-                        "ent_found_pct": found(i) if rec else "", "policy_src": "candles"})
+                        "ent_found_pct": found(i) if rec else "", "policy_src": "candles",
+                        "ent_v": 3 if rec and timed else ""})
 
 
 def test_e_is_read_only_with_its_recording_and_enough_buys(tmp_path):
@@ -90,11 +92,11 @@ def test_e_is_read_only_with_its_recording_and_enough_buys(tmp_path):
     assert ng.run_e(p) == {"E": "no recording"}
     e_export(p, 300)
     assert ng.run_e(p) == {"E": "not enough"}
-    e_export(p, 720)                                              # 600+ snapshots that count (amended Oct 20)
+    e_export(p, 900)                                              # 800+ snapshots that count (amended Oct 20)
     calls = ng.run_e(p)
     assert calls["E1"] == "ADOPT AS A SHADOW SKIP" and calls["E2"] == "ADOPT AS A SHADOW SKIP"
     assert calls["E3"] == "no"                                    # nobody creator-linked: never flagged
-    e_export(p, 720, flagged_fail=False)
+    e_export(p, 900, flagged_fail=False)
     assert ng.run_e(p)["E1"] == "no"
 
 
@@ -103,7 +105,7 @@ def test_e_counts_only_timely_traced_snapshots_and_they_alone_set_the_cuts(tmp_p
     top-third cuts (a late snapshot used to move which timely ones were flagged)."""
     p = tmp_path / "e.csv"
     e_export(p, 600, timed=False)                                 # recorded before timing existed: not E's data
-    assert ng.run_e(p) == {"E": "no recording"} and "600 untimed recordings" in capsys.readouterr().out
+    assert ng.run_e(p) == {"E": "no recording"} and "600 earlier recordings" in capsys.readouterr().out
     # every fourth snapshot was read 30 s after the decision, with a huge value: it can't flag or move the cut
     e_export(p, 600, seen_s=lambda i: 30.0 if i % 4 == 1 else 2.0,
              largest=lambda i, big: 99 if i % 4 == 1 else (40 if big else 5))
@@ -131,12 +133,12 @@ def test_e_and_t_are_read_once_each_on_their_own_first_read(tmp_path, capsys):
     p, record = tmp_path / "e.csv", tmp_path / "entities_verdict.json"
     e_export(p, 300)
     assert ng.run_e(p, record) == {"E": "not enough"} and not record.exists()   # not decisive: nothing kept
-    e_export(p, 720)
+    e_export(p, 900)
     first = ng.run_e(p, record)
     assert first["E1"] == "ADOPT AS A SHADOW SKIP" and record.exists()
     kept = json.loads(record.read_text())["E"]
-    assert kept["buys"] == 696 and len(kept["export_sha256"]) == 64 and kept["reported_hybrid_sources"] == {"candles": 696}
-    e_export(p, 720, flagged_fail=False)                          # a later export says otherwise: reported only
+    assert kept["buys"] == 876 and len(kept["export_sha256"]) == 64 and kept["reported_hybrid_sources"] == {"candles": 876}
+    e_export(p, 900, flagged_fail=False)                          # a later export says otherwise: reported only
     capsys.readouterr()
     assert ng.run_e(p, record) == first
     out = capsys.readouterr().out
@@ -174,3 +176,14 @@ def test_t_reads_the_frozen_cuts_only_on_triggers_after_fs_export(tmp_path):
     assert ng.run_t(p) == {"T": "not enough rows with the feature"}
     write(1300, 17, thin_fails=False)
     assert ng.run_t(p)["T1"] == "no"
+
+
+def test_e_counts_only_snapshots_of_the_current_method(tmp_path):
+    """Fourth review, Oct 20: a snapshot made before the coverage fix said nothing of its method, so it could count as
+    the new measure. Only ent_v 3 snapshots count; E's window starts at the first of them."""
+    p = tmp_path / "e.csv"
+    e_export(p, 900)
+    rows = ng.shadow_rows(p)
+    assert all(ng.e_counts(r) for r in rows[:50])
+    old = dict(rows[0], f=dict(rows[0]["f"], ent_v=""))
+    assert not ng.e_counts(old)

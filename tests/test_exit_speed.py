@@ -301,11 +301,11 @@ async def test_fast_reads_note_when_the_buyback_agent_buys():
     p = await open_position(eng, clock)
     p.pair_address = "PoolOfGood"
     price = p.entry_price_usd / eng.sol_price
-    supply = {"v": 1_000_000}
+    supply = {"v": 1_000_000_000, "pool": 200.0}    # raw supply (6 decimals) and the pool's tokens
 
     class SupplyPrices(FakePoolPrices):
         async def prices(self, items):
-            return {m: PoolPrice(price, 300.0, 1.0, supply_raw=supply["v"]) for m, _ in items}
+            return {m: PoolPrice(price, 300.0, supply["pool"], supply_raw=supply["v"]) for m, _ in items}
 
     eng.pool_prices = SupplyPrices()
     await eng.fast_exits_once()
@@ -314,7 +314,12 @@ async def test_fast_reads_note_when_the_buyback_agent_buys():
     await eng.fast_exits_once()
     assert p.agent_buy_at is None                   # unchanged supply: no buy
     clock.advance(2)
-    supply["v"] = 990_000                           # the agent bought and burned
+    supply["v"] -= 10_000_000                       # a holder burned 10 of their own tokens: the pool kept its own
+    await eng.fast_exits_once()
+    assert p.agent_buy_at is None                   # fourth review, Oct 20: not the agent
+    clock.advance(2)
+    supply["v"] -= 10_000_000                       # the agent bought 10 from the pool and burned them
+    supply["pool"] -= 10.0
     await eng.fast_exits_once()
     assert p.agent_buy_at == clock.now()
 

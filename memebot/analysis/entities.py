@@ -82,16 +82,31 @@ class FunderTracer:
 
     async def _trace_once(self, wallet: str) -> str | None:
         """_trace, shared by concurrent callers of the same wallet, and not retried within RETRY_AFTER_S of a
-        failure (third review, Oct 20: a failing RPC was asked again at every buy)."""
-        if time.time() < self._retry_at.get(wallet, 0.0):
+        failure (third review, Oct 20: a failing RPC was asked again at every buy). The shared task keeps its own
+        result and cooldown (fourth review, Oct 20: they were kept by the caller, so a lookup whose callers were all
+        cancelled finished and was thrown away)."""
+        now = time.time()
+        if now < self._retry_at.get(wallet, 0.0):
             return None
+        if len(self._retry_at) > 1000:   # expired cooldowns go
+            self._retry_at = {w: t for w, t in self._retry_at.items() if t > now}
         fut = self._inflight.get(wallet)
         if fut is None:
-            fut = self._inflight[wallet] = asyncio.ensure_future(self._trace(wallet))
+            fut = self._inflight[wallet] = asyncio.ensure_future(self._trace_and_keep(wallet))
             fut.add_done_callback(lambda _f, w=wallet: self._inflight.pop(w, None))
-        found = await asyncio.shield(fut)
+        return await asyncio.shield(fut)
+
+    async def _trace_and_keep(self, wallet: str) -> str | None:
+        found = await self._trace(wallet)
         if found is None:
             self._retry_at[wallet] = time.time() + RETRY_AFTER_S
+            return None
+        try:
+            self.store.conn.execute("INSERT OR REPLACE INTO wallet_funders(wallet, funder, checked) VALUES (?,?,?)",
+                                    (wallet, found, time.time()))
+            self.store.conn.commit()
+        except Exception as exc:   # the journal closed while the lookup ran (shutdown): nothing to keep it in
+            log.debug("funder of %s not kept: %s", wallet, exc)
         return found
 
     async def _trace(self, wallet: str) -> str | None:
@@ -113,15 +128,9 @@ class FunderTracer:
         """Funder of each wallet (UNKNOWN when it can't be found). New lookups are capped per call."""
         have = self.cached(wallets)
         todo = [w for w in wallets if w not in have][:max_new]
-        if todo:
-            found = [(w, f) for w, f in zip(todo, await asyncio.gather(*(self._trace_once(w) for w in todo)))
-                     if f is not None]
-            now = time.time()
-            self.store.conn.executemany(
-                "INSERT OR REPLACE INTO wallet_funders(wallet, funder, checked) VALUES (?,?,?)",
-                [(w, f, now) for w, f in found])
-            self.store.conn.commit()
-            have.update(found)
+        if todo:   # each lookup keeps what it finds itself (_trace_and_keep)
+            have.update((w, f) for w, f in zip(todo, await asyncio.gather(*(self._trace_once(w) for w in todo)))
+                        if f is not None)
         return have
 
     def is_public(self, funder: str) -> bool:

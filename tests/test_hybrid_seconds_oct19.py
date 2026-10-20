@@ -59,9 +59,12 @@ async def test_a_candle_scored_trade_is_scored_again_on_one_second_prices():
     assert call["seen"] == pytest.approx(1.02 * GRAD_PRICE_SOL) and call["fill"] == pytest.approx(1.00 * GRAD_PRICE_SOL)
     assert book.result(t) == pytest.approx(sold_at(book, 1.00), abs=1e-3)
     assert await book.hybrid_seconds_once(NOW) == 0                  # once
-    # 1.1x+ at g+30: held, the fixed sale stands
+    # 1.1x+ at g+30: held to the fixed sale, priced on the same 1-second prices (version 3, fourth review Oct 20; the
+    # candle replay's +40% read its sale inside the minute, toward the close)
     book, t = book_with({28: 1.2, 31: 1.3})
-    assert await book.hybrid_seconds_once(NOW) == 1 and t.policy_ret_pct == pytest.approx(40.0)
+    assert await book.hybrid_seconds_once(NOW) == 1 and t.policy_ret_pct == pytest.approx(sold_at(book, 1.3), abs=1e-3)
+    assert t.features["hybrid_1s"]["sale"] == pytest.approx(1.3 * GRAD_PRICE_SOL)
+    assert f"sold {book.exit_after_s:g}s after" in t.policy_reason
 
 
 async def test_the_second_at_g_plus_30_is_not_known_at_g_plus_30():
@@ -79,9 +82,9 @@ async def test_no_pool_trade_yet_at_g_plus_30_waits_for_the_first_like_paper_and
     assert t.features["hybrid_1s"]["call"] == "sell" and t.features["hybrid_1s"]["at_s"] == 42.0
     assert t.features["hybrid_1s"]["carried"]                         # no trade between g+42 and the fill at g+44
     assert t.policy_ret_pct == pytest.approx(sold_at(book, 1.03), abs=1e-3)
-    book, t = book_with({75: 1.03})                                   # nothing by g+60: paper keeps it ("late")
+    book, t = book_with({75: 1.03, 150: 1.2})                         # nothing by g+60: paper keeps it ("late")
     await book.hybrid_seconds_once(NOW)
-    assert t.features["hybrid_1s"]["call"] == "late" and t.policy_ret_pct == pytest.approx(40.0)
+    assert t.features["hybrid_1s"]["call"] == "late" and t.policy_ret_pct == pytest.approx(sold_at(book, 1.2), abs=1e-3)
     assert "no pool price by 60s" in t.policy_reason
 
 
@@ -89,7 +92,7 @@ async def test_the_request_asks_for_the_moments_in_the_apis_units_and_a_short_an
     book, t = book_with({28: 1.02})
     await book.hybrid_seconds_once(NOW)
     path, params = book.record_api.calls[0]
-    assert params["beforeTs"] == int(G + 30 + 30 + 2 + 1) and params["interval"] == "1s"
+    assert params["beforeTs"] == int(G + book.exit_after_s + 2 + 2) and params["interval"] == "1s"   # through the sale
     # an answer that doesn't reach back to graduation can't say what the price was: no reading, the candle score stays
     assert hybrid_on_seconds([(G + 10, 1.0)], G, 30.0, 1.1) is None
     book, t = book_with({28: 1.02}, before_g=())
@@ -123,3 +126,58 @@ def test_a_path_price_is_known_once_its_second_is_over():
     assert path_known_price(path, 1031.0) == 1.0
     assert path_known_price(path, 1031.9) == 1.0 and path_known_price(path, 1032.0) == 2.0
     assert path_known_price(path, 1040.0) is None                    # the path stops long before: unknown
+
+
+def test_an_old_version_two_record_doesnt_stop_the_scoring_and_is_read_again():
+    """Fourth review, Oct 20: d8078fd stored version-2 calls without "seen" or "fill"; reusing a "hold" raised a KeyError
+    that stopped policy_once (and the certification after it). Such a record can't be used: the trade goes back to its
+    candle score and is read again."""
+    book, t = book_with({28: 1.2, 31: 1.3})
+    t.policy_src, t.policy_key = "candles", ""
+    t.features["hybrid_1s"] = {"v": 2, "call": "hold", "at_s": 30.0, "carried": None}     # d8078fd's shape
+    t.exit_ts = t.graduated_at + 302
+    other = shadow(2, NOW - 3500, 10.0, grad=False)
+    book.trades.append(other)
+    book.policy_once(NOW)
+    assert other.policy_key == book.policy_key and t.policy_src == "candles"          # nothing stopped
+    assert book._seconds_result(t) is None
+
+
+async def test_a_stored_call_counts_only_for_the_graduation_and_settings_it_was_made_under():
+    book, t = book_with({28: 1.02, 31: 1.00})
+    await book.hybrid_seconds_once(NOW)
+    assert book._call_usable(t, t.features["hybrid_1s"])
+    t.graduated_at += 5                                                # another graduation time: not this call
+    assert not book._call_usable(t, t.features["hybrid_1s"])
+    t.graduated_at -= 5
+    book.hybrid_hold_x = 1.2                                           # another hybrid setting: not this call
+    assert not book._call_usable(t, t.features["hybrid_1s"])
+    # version 2's "sell" was already priced on seconds: it still counts when its call follows from what it saw
+    book.hybrid_hold_x = 1.1
+    old = {"v": 2, "call": "sell", "at_s": 30.0, "carried": False, "seen": 1.02 * GRAD_PRICE_SOL,
+           "fill": 1.0 * GRAD_PRICE_SOL}
+    assert book._call_usable(t, old) and not book._call_usable(t, dict(old, call="hold"))
+
+
+def test_one_bad_trade_or_many_unscorable_ones_dont_stop_the_others():
+    book, t = book_with({})
+    good = [shadow(10 + i, NOW - 3000 + i, 5.0, grad=False) for i in range(3)]
+    stuck = []
+    for i in range(4):                                                 # graduated, no path or candles: not scorable
+        s_ = shadow(20 + i, NOW - 5000 + i, 5.0)
+        s_.exit_ts = s_.graduated_at + 300
+        stuck.append(s_)
+    book.trades = stuck + good
+    book.policy_once(NOW, max_n=4)                                     # the stuck four came first
+    assert not any(x.policy_key for x in good)
+    book.policy_once(NOW, max_n=4)                                     # now they go to the back
+    assert all(x.policy_key == book.policy_key for x in good)
+
+    def boom(_):
+        raise KeyError("seen")
+    book2, _ = book_with({})
+    book2.trades = [shadow(30, NOW - 3000, 5.0, grad=False), shadow(31, NOW - 2900, 6.0, grad=False)]
+    real = book2._policy_result
+    book2._policy_result = lambda x: boom(x) if x.mint == "M30" else real(x)
+    book2.policy_once(NOW)
+    assert book2.trades[1].policy_key == book2.policy_key and not book2.trades[0].policy_key

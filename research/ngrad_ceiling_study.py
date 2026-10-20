@@ -34,6 +34,13 @@ RESULTS (Oct 20; 1,340 buys, 208 never graduated (15.5%, -83.9% each); a perfect
   buys at AUC 0.492 [0.455, 0.530]: no better than chance, so its "graduation model's top third" variant is no guide.
   FROZEN for test M (research/nevergrad_entry_study.py, pre-registered Oct 20): the trees refitted on all 1,340 buys,
   cut at the riskiest fifth; read on T's window with the next export.
+RERUN (Oct 20, after the fourth review: the discovery chose each cut from the TEST period's scores, while M uses a cut
+  fixed on its training scores; the random baseline skipped q rather than the share actually flagged; and training
+  buys right before the test could still have been open then). Now: cuts from the training scores, the random
+  baseline at the flagged share, and the training buys within 8 h of the first test buy left out. Trees, riskiest
+  20% by the training cut: split A flags 17% of the test, +4.3 [+2.0, +6.4] points a buy vs a random 17% +1.1; split
+  B 19%, +5.1 [+3.1, +7.0] vs +0.3. Never graduated 25% of the flagged vs 17% and 14% kept. The same as before (the
+  frozen model M is unchanged). The bot's own model's lines now use a cut too (they had been passed the share).
 """
 
 from __future__ import annotations
@@ -110,9 +117,10 @@ def boot_auc(y, s):
     return out[int(0.05 * len(out))], out[int(0.95 * len(out)) - 1]
 
 
-def skip_value(s, ret, q):
-    """Points a trade over ALL test buys from skipping the riskiest q (skipped = 0), and its bootstrap 90% interval."""
-    cut = np.quantile(s, 1 - q)
+def skip_value(s, ret, cut):
+    """Points a trade over ALL test buys from skipping the buys scored at `cut` or more (skipped = 0), and its
+    bootstrap 90% interval. The cut comes from the training scores (fourth review, Oct 20: it was the test period's
+    own quantile, which M can't know)."""
     skip = s >= cut
     diff = np.where(skip, -ret, 0.0)            # the change per buy: a skipped buy gives up its result
     rng = random.Random(SEED)
@@ -121,9 +129,22 @@ def skip_value(s, ret, q):
     return float(np.mean(diff)), ms[int(0.05 * DRAWS)], ms[int(0.95 * DRAWS) - 1], int(skip.sum())
 
 
+PURGE_S = 8 * 3600.0   # training buys this close to the first test buy may not have settled then: left out
+
+
+def buy_time(r) -> float:
+    from datetime import datetime, timezone
+    return datetime.strptime(r.get("buy_time_utc") or r["time_utc"], "%Y-%m-%d %H:%M:%S").replace(
+        tzinfo=timezone.utc).timestamp()
+
+
 def run_split(name, X, y, ret, pol, rows, a):
-    Xtr, Xte, ytr, yte = X[:a], X[a:], y[:a], y[a:]
-    print(f"\n== {name}: fit on {a} buys ({ytr.sum()} never graduated, {rows[0]['time_utc'][:10]} to "
+    # fourth review, Oct 20: training buys whose outcome could still be open when the test period starts are purged
+    t0 = buy_time(rows[a])
+    keep = np.array([buy_time(r) <= t0 - PURGE_S for r in rows[:a]])
+    Xtr, Xte, ytr, yte = X[:a][keep], X[a:], y[:a][keep], y[a:]
+    print(f"\n== {name}: fit on {keep.sum()} buys (the last {a - keep.sum()} before the test, within "
+          f"{PURGE_S / 3600:g} h of it, purged; {ytr.sum()} never graduated, {rows[0]['time_utc'][:10]} to "
           f"{rows[a - 1]['time_utc'][:10]}), score {len(yte)} ({yte.sum()} never graduated, to "
           f"{rows[-1]['time_utc'][:10]}); test mean {np.mean(ret[a:]):+.1f}% a buy (bot's exits {np.mean(pol[a:]):+.1f}%)")
     models = {
@@ -139,19 +160,21 @@ def run_split(name, X, y, ret, pol, rows, a):
             a_tr, a_te = Xtr, Xte
         m.fit(a_tr, ytr)
         s = m.predict_proba(a_te)[:, 1]
+        s_tr = m.predict_proba(a_tr)[:, 1]
         auc = roc_auc_score(yte, s)
         lo, hi = boot_auc(yte, s)
         print(f"  {mname:6s} AUC {auc:.3f} [{lo:.3f}, {hi:.3f}]  (0.5 = a coin flip)")
         for q in (0.1, 0.2, 0.3):
-            cut = np.quantile(s, 1 - q)
+            cut = np.quantile(s_tr, 1 - q)            # as M: the training scores' quantile, fixed before the test
             sk = s >= cut
-            r_te, p_te = ret[len(Xtr):], pol[len(Xtr):]
-            v, vlo, vhi, k = skip_value(s, r_te, q)
-            pv, plo, phi, _ = skip_value(s, p_te, q)
-            rnd = -q * float(np.mean(r_te))          # skipping a random q of the buys, on average
-            print(f"    skip the riskiest {q:.0%} ({k}): never graduated {yte[sk].mean():.0%} of them vs "
+            r_te, p_te = ret[a:], pol[a:]
+            v, vlo, vhi, k = skip_value(s, r_te, cut)
+            pv, plo, phi, _ = skip_value(s, p_te, cut)
+            rnd = -sk.mean() * float(np.mean(r_te))   # skipping a random share as large as the flagged one
+            print(f"    skip the riskiest {q:.0%} by the training cut ({k}, {sk.mean():.0%} of the test): never "
+                  f"graduated {yte[sk].mean():.0%} of them vs "
                   f"{yte[~sk].mean():.0%} kept; kept buys average {np.mean(r_te[~sk]):+.1f}% vs {np.mean(r_te):+.1f}%; "
-                  f"{v:+.1f} points a buy [{vlo:+.1f}, {vhi:+.1f}], a random {q:.0%} {rnd:+.1f} (bot's exits "
+                  f"{v:+.1f} points a buy [{vlo:+.1f}, {vhi:+.1f}], a random {sk.mean():.0%} {rnd:+.1f} (bot's exits "
                   f"{pv:+.1f} [{plo:+.1f}, {phi:+.1f}])")
         out[mname] = (m, a_te, s)
     m, a_te, s = out["trees"]
@@ -173,16 +196,25 @@ def bots_own_model(rows, y, ret, pol):
     lo, hi = boot_auc(yy, risk)
     print(f"\n== the bot's own model (grad_p, recorded live, each from a fit that hadn't seen the coin): {len(idx)} buys "
           f"from {rows[idx[0]]['time_utc'][:10]}, {yy.sum()} never graduated; AUC {auc:.3f} [{lo:.3f}, {hi:.3f}]")
-    for q in (0.1, 0.2, 0.3):
-        sk = risk >= np.quantile(risk, 1 - q)
-        v, vlo, vhi, k = skip_value(risk, rr, q)
+    for q in (0.1, 0.2, 0.3):   # its scores are out of sample already; the cut is this period's (a diagnostic)
+        cut = np.quantile(risk, 1 - q)
+        sk = risk >= cut
+        v, vlo, vhi, k = skip_value(risk, rr, cut)
         print(f"    skip its riskiest {q:.0%} ({k}): never graduated {yy[sk].mean():.0%} vs {yy[~sk].mean():.0%} kept; "
-              f"{v:+.1f} points a buy [{vlo:+.1f}, {vhi:+.1f}], a random {q:.0%} {-q * float(np.mean(rr)):+.1f}")
+              f"{v:+.1f} points a buy [{vlo:+.1f}, {vhi:+.1f}], a random {sk.mean():.0%} "
+              f"{-sk.mean() * float(np.mean(rr)):+.1f}")
 
 
 FROZEN = dict(max_depth=3, learning_rate=0.05, max_iter=200, l2_regularization=1.0, min_samples_leaf=40,
               random_state=SEED)   # the settings of the runs above, chosen before them; not tuned
 M_SKIP_SHARE = 0.20               # test M flags the riskiest fifth: the cut is the training scores' 80th percentile
+
+
+def plain_model(clf, features: list[str]) -> dict:
+    """A fitted HistGradientBoostingClassifier as plain numbers (research/ngrad_model.py's format)."""
+    trees = [[[float(n["value"]), int(n["feature_idx"]), float(n["num_threshold"]), bool(n["missing_go_to_left"]),
+               int(n["left"]), int(n["right"]), bool(n["is_leaf"])] for n in it[0].nodes] for it in clf._predictors]
+    return {"features": features, "baseline": float(np.ravel(clf._baseline_prediction)[0]), "trees": trees}
 
 
 def freeze() -> None:
@@ -197,14 +229,7 @@ def freeze() -> None:
 
     rows, X, y, _, _ = load()
     clf = HistGradientBoostingClassifier(**FROZEN).fit(X, y)
-    trees = []
-    for it in clf._predictors:
-        nodes = it[0].nodes
-        trees.append([[float(n["value"]), int(n["feature_idx"]), float(n["num_threshold"]),
-                       bool(n["missing_go_to_left"]), int(n["left"]), int(n["right"]), bool(n["is_leaf"])]
-                      for n in nodes])
-    model = {"features": KNOWN, "baseline": float(np.ravel(clf._baseline_prediction)[0]), "trees": trees,
-             "trained_on": str(EXPORT.relative_to(ROOT)), "trained_sha256": hashlib.sha256(EXPORT.read_bytes()).hexdigest(),
+    model = {**plain_model(clf, KNOWN), "trained_on": str(EXPORT.relative_to(ROOT)), "trained_sha256": hashlib.sha256(EXPORT.read_bytes()).hexdigest(),
              "trained_buys": len(rows), "trained_never_graduated": int(y.sum()), "settings": FROZEN,
              "sklearn": sklearn.__version__, "frozen_utc": "2026-10-20"}
     sk = clf.predict_proba(X)[:, 1]
@@ -212,7 +237,7 @@ def freeze() -> None:
     assert np.max(np.abs(sk - mine)) < 1e-9, "the plain-number model doesn't match scikit-learn"
     model["cut"] = float(np.quantile(mine, 1 - M_SKIP_SHARE))
     ngrad_model.MODEL_FILE.write_text(json.dumps(model), encoding="utf-8")
-    print(f"wrote {ngrad_model.MODEL_FILE.name}: {len(trees)} trees, cut {model['cut']:.4f} (flags "
+    print(f"wrote {ngrad_model.MODEL_FILE.name}: {len(model['trees'])} trees, cut {model['cut']:.4f} (flags "
           f"{np.mean(mine >= model['cut']):.0%} of F), matches scikit-learn to {np.max(np.abs(sk - mine)):.1e}")
 
 

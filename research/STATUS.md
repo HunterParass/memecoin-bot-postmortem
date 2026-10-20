@@ -78,7 +78,7 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    export, then `python research/nevergrad_entry_study.py --entities research/shadow_<date>.csv`). It reads E (the
    wallet clusters, recorded from the Oct 16 pull) and T (few buyers / big buys on the trigger's tape, cuts frozen
    Oct 19 from an exploratory scan of F: +3 points a buy on F, unproven). Since the power study (Oct 20, Ideas #330):
-   T and M read only with 1,200 buys in their window (about Nov 1), E with 600 snapshots that count; earlier runs say
+   T and M read only with 1,200 buys in their window (about Nov 1), E with 800 snapshots that count; earlier runs say
    NOT READ YET and keep nothing.
 
 5. **#157, #156 (pre-registered Oct 15, #316):** `python research/pace_week_study.py` on the home PC. It reads the
@@ -93,6 +93,10 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    `/research entities` run, once, with 1,200 buys (about Nov 1).
    P's forward check (amended Oct 20, Ideas #330): 28 days, Oct 17 - Nov 13, and its day-block interval must be below
    0 too (as written it held a third of the time with no effect): `/research paceconfirm` from Nov 14.
+   The fourth outside review (Oct 20, REVIEW_OCT15.md, last section): the certification test restarts under its next
+   number when the home PC pulls it (1-second scoring version 3, candle hybrids count their fixed sale); E counts
+   only snapshots of the new method (ent_v 3) and reads with 800 of them; M reads a feature group observed after the
+   replay's buy as missing. A damaged verdict record now stops a reading instead of being skipped.
    E's window starts again at the first TIMED snapshot (the second review, Oct 19): it needs about a week after the
    home PC pulls that version. Running `/research entities` before then is harmless: it says NOT READ YET and
    records nothing; each of E and T keeps its own first verdict in entities_verdict.json next to the journal.

@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from memebot.config import BoostStrategyConfig, Config
 from memebot.engine import _decision
 from memebot.portfolio.store import Store
-from memebot.strategy.boost import FILL_MODEL, ShadowBook, pace_features, slow_market
+from memebot.strategy.boost import FILL_MODEL, PACE_VERSION, ShadowBook, pace_features, slow_market
 from memebot.strategy.certify import policy_fingerprint
 from memebot.utils.clock import SimClock
 
@@ -68,7 +68,7 @@ def test_off_by_default_and_on_it_skips_only_a_slow_hour_with_the_feeds_up():
 def paced(i, ts, ret, g, gap=5.0, decision="bought"):
     t = shadow(i, ts, ret, decision=decision)
     t.entry_ts = ts + 60
-    t.features.update(pace_features({"g": g, "launches": 300, "gap_s": gap}))
+    t.features.update(pace_features({"g": g, "launches": 300, "gap_s": gap}), pace_v=PACE_VERSION)   # as pace_once
     return t
 
 
@@ -94,9 +94,14 @@ def test_the_rule_as_it_trades_leaves_slow_buys_out_only_with_the_skip_on():
     kept, _ = book.scorecard_sets(now)
     assert len(kept) == 21 and len(book.gate_trades(now)) == 21
     assert any("skipped, not bought): 10" in x for x in book.scorecard(now))
-    # a coin the bot itself skipped counts as skipped whatever its recorded count; off, nothing is skipped
+    # fourth review, Oct 20: the replayed rule is judged on the replay's own count; the paper bot's "slow market"
+    # decision, made at its own moment, doesn't make a buy slow for it. Off, nothing is skipped
     t = paced(100, now - 3600, 5.0, 80, decision="slow market")
+    assert not slow_market(t, 40)
+    t = paced(101, now - 3600, 5.0, 30)
     assert slow_market(t, 40) and not slow_market(t, 0)
+    t.features.pop("pace_v")                                       # a count of the old method: not read
+    assert not slow_market(t, 40)
 
 
 def test_the_backfill_reads_the_pace_at_the_replays_buy_for_coins_the_bot_never_decided():
@@ -141,3 +146,17 @@ def test_p_reads_every_buy_whatever_the_switch_says(tmp_path):
     rows = study.add_pace(buys, grads, launches)
     assert sum(datetime.fromtimestamp(r["ts"], tz=timezone.utc).hour in SLOW_HOURS for r in rows) == 18 * 6 * 2
     assert study.pace_test(rows)[0].startswith("LEAD")
+
+
+def test_counts_of_the_old_method_are_counted_again_at_the_replays_buy():
+    """Fourth review, Oct 20: before the split, pace_g held the bot's own decision-time count; pace_once only filled
+    missing ones, so the old values stayed under the replay's name. Now they are counted again (pace_v)."""
+    store = Store(":memory:")
+    feed(store, NOON, 12)
+    book = ShadowBook(Config().strategies.boost, store)
+    t = shadow(1, NOON - 120, 10.0)
+    t.entry_ts = NOON
+    t.features.update(pace_g=77, pace_launches=300, pace_gap_s=5.0)   # the old method's count, no pace_v
+    book.trades.append(t)
+    assert book.pace_once(NOON + 120) == 1
+    assert t.features["pace_g"] == 12 and t.features["pace_v"] == PACE_VERSION

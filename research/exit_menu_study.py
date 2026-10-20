@@ -24,21 +24,25 @@ COSTS: audited, as a real trade would pay (SideCosts.realistic at 0.07 SOL: ~3% 
 
   python research/exit_menu_study.py
 
-RESULTS (Oct 20; net after ~3% costs; "vs NOW" = points a graduate against the bot's rule, O and F13 pooled, 90%
-interval; BLEND as above; NOW: O +12.5% a trade at 60% wins, F13 +22.6% at 59%, never-graduates -68.6%, BLEND +2.6)
-  QUICK SELLS RAISE THE WIN RATE, NOT THE PROFIT. Take profit +2%: 56% wins, BLEND -1.3 (a +2% sale is a loss after
-    3% costs); +5%: 77% wins, +0.3; +10%: 78% wins, +2.8; +20%: 67%, +3.4; on the curve only +5% / +10%: +1.3 / +4.0.
-    vs NOW on graduates: -12.8 / -9.6 / -4.6 / -1.3. They save part of the never-graduates (-22% to -57% instead of
+RESULTS (Oct 20, rerun after the fourth review the same day: decisions on the price known when made, every sale
+filled 2 s after its decision (today's held sale used to fill at g+300 sharp, the others at +2 s), "hold 2x" decided
+on the price known at g+300, and the watches' never-graduates ending where their prices were fetched; net after ~3%
+costs; "vs NOW" = points a graduate against the bot's rule, O and F13 pooled, 90% interval; BLEND as above; NOW: O
++11.4% a trade at 60% wins, F13 +21.9% at 60%, never-graduates -68.6%, BLEND +1.8)
+  QUICK SELLS RAISE THE WIN RATE, NOT THE PROFIT. Take profit +2%: 55% wins, BLEND -1.1 (a +2% sale is a loss after
+    3% costs); +5%: 73% wins, +0.1; +10%: 78% wins, +2.9; +20%: 66%, +3.2; on the curve only +5% / +10%: +1.1 / +3.7.
+    vs NOW on graduates: -11.6 / -8.8 / -3.4 / -0.5. They save part of the never-graduates (-22% to -57% instead of
     -69%: most tick up a few % after our buy first) and give up more on the graduates' BOOST sale. No rule reaches 90%:
     the never-graduates that fall from the moment we buy, and the fees, keep it near 80% at best.
-  HOLDING LONGER LOSES: sell at g+600 / g+890 (W) -25% / -37% a trade; hold 2x+ coins to g+900 (W) -8.0 a graduate
-    [-19.1, +0.3]. The buyback's lift is over by ~5 minutes (#177, #249 agree).
-  SELLING SOONER IS AS GOOD, AND STEADIER: g+5 / g+15 s +0.3 [-4.5, +4.9] / +0.9 [-3.7, +5.5] a graduate vs NOW,
-    win rate 75-79% vs 60%, median +11.6 / +14.6% vs +4.5% on O. Not better in a way this can show: NOW keeps the
-    rare runners (W's NOW +11.4% a trade vs +4.8% at g+15 rests on one +394% coin). g+60 to g+300: worse (-2.6 to
-    -4.9).
-  SELLING IN PARTS lands between the two rules it mixes (half at +20%: -0.7; half at g+30 / half at g+300: -2.4).
-  The never-graduates (-69% each, ~15% of buys: ~-10 points a trade) are what no selling rule fixes.
+  HOLDING LONGER LOSES: sell at g+600 / g+890 (W) -45 / -60 points a graduate vs NOW; hold 2x+ coins to g+900 (W)
+    -11.4 [-23.3, -1.1]. The buyback's lift is over by ~5 minutes (#177, #249 agree).
+  SELLING SOONER: NO CLEAR DIFFERENCE. g+5 / g+15 s +1.3 [-3.7, +6.1] / +2.0 [-2.8, +6.7] a graduate vs NOW, win rate
+    75-79% vs 60%, median +11.6 / +14.6% vs +4.0% on O. The intervals sit across 0 both ways (the fourth review: "as
+    good" claimed more than they show), and NOW keeps the rare runners (W's NOW +12.7% a trade vs +4.8% at g+15 rests on
+    one +394% coin). g+60 to g+300: worse (-1.6 to -3.9).
+  SELLING IN PARTS lands between the two rules it mixes (half at +20%: -0.4; half at g+30 / half at g+300: -1.4).
+  The never-graduates (-69% each, ~15% of buys: ~-10 points a trade) are what no selling rule fixes. The BLEND's own
+  uncertainty is wider than the graduates' paired interval shown: its never-graduate side rests on 9 coins.
   Already measured on our own coins: the report's exit-timing line (ShadowBook.exit_timing_line) prices 15 and 30 s
   and both hybrids against the 300 s sale on the home PC's 1-second paths. Nothing changes in the bot.
 """
@@ -90,9 +94,30 @@ def net(t: dict, sales: list[tuple[float, float, bool]]) -> float:
     return (back - c.fixed_pct / 100 - c.extra_sell_pct / 100 * (len(sales) - 1) - 1) * 100
 
 
+def known(path, x: float) -> float | None:
+    """The price known at time x: the last 1-second close whose second was over by then (fourth review, Oct 20:
+    Path1s.at reads a second's close at its start, up to a second early)."""
+    i = lw.bisect.bisect_right(path.ts, x - 1) - 1
+    return path.rows[i][2] if i >= 0 else None
+
+
+def redo_exit(t: dict) -> dict:
+    """Today's exit with the same clock as every rule here (fourth review, Oct 20): the g+30 call on the price known
+    then, and every sale filling REACT after its decision (the held sale was at g+300 sharp, the alternatives at
+    g+302). Sets exit_t (the decision), exit_px (the fill) and held (kept past g+30)."""
+    path, g = t["path"], t["g"]
+    if t["grad"]:
+        seen = known(path, g + sl.HYB_S)
+        held = not (seen is not None and seen < sl.HYB_X * lw.GRAD_PRICE_SOL)
+        dec = g + sl.SALE_S if held else g + sl.HYB_S
+    else:
+        held, dec = False, t["fill_t"] + sl.TIME_STOP_S
+    covered = dec + REACT <= t.get("end", float("inf"))
+    return dict(t, exit_t=dec, held=held, exit_px=path.at(dec + REACT) if covered else None)
+
+
 def now_sale(t: dict) -> tuple[float, float, bool]:
-    p = t["path"].at(t["exit_t"])
-    return t["exit_t"], p, not t["grad"]
+    return t["exit_t"], t["exit_px"], not t["grad"]
 
 
 def first_cross(t: dict, level: float, until: float, curve_only: bool) -> tuple[float, float, bool] | None:
@@ -103,9 +128,11 @@ def first_cross(t: dict, level: float, until: float, curve_only: bool) -> tuple[
     for r in path.rows[i:]:
         if r[0] >= stop:
             return None
-        if r[2] >= level:
-            p = path.at(r[0] + REACT)
-            return r[0] + REACT, p, not (t["g"] and r[0] + REACT >= t["g"])
+        if r[2] >= level:   # its close is known when its second is over; the sale fills REACT later
+            fill = r[0] + 1 + REACT
+            if fill > t.get("end", float("inf")):
+                return None
+            return fill, path.at(fill), not (t["g"] and fill >= t["g"])
     return None
 
 
@@ -113,7 +140,7 @@ def rule(t: dict, name: str, x: float = 0.0) -> float | None:
     path, g = t["path"], t["g"]
     if name == "NOW":
         _, p, curve = now_sale(t)
-        return net(t, [(1.0, p, curve)])
+        return None if p is None else net(t, [(1.0, p, curve)])
     if name == "FIXED":
         if not t["grad"]:
             return rule(t, "NOW")
@@ -127,28 +154,31 @@ def rule(t: dict, name: str, x: float = 0.0) -> float | None:
         _, p, curve = hit
         if name == "HALF TP":
             _, p2, curve2 = now_sale(t)
-            return net(t, [(0.5, p, curve), (0.5, p2, curve2)])
+            return None if p2 is None else net(t, [(0.5, p, curve), (0.5, p2, curve2)])
         return net(t, [(1.0, p, curve)])
     if name == "HALF g+30":
         if not t["grad"]:
             return rule(t, "NOW")
+        if g + 300 + REACT > t.get("end", float("inf")):
+            return None
         return net(t, [(0.5, path.at(g + 30 + REACT), False), (0.5, path.at(g + 300 + REACT), False)])
     if name == "HOLD 2x":
-        if not t["grad"] or t["exit_t"] != g + 300:
+        if not t["grad"] or not t["held"]:
             return rule(t, "NOW")
-        if t.get("end", float("inf")) < g + 900:
+        last = g + 900 - REACT              # its last sale fills at g+900, where the watches' prices end
+        if t.get("end", float("inf")) < last + REACT:
             return None
-        p300 = path.at(g + 300 + REACT)
-        if p300 < 2 * t["entry"]:
+        p300 = known(path, g + 300)          # decided on what is known at the moment of today's sale
+        if p300 is None or p300 < 2 * t["entry"]:
             return rule(t, "NOW")
-        hi, i = p300, lw.bisect.bisect_left(path.ts, g + 300 + REACT)
+        hi, i = p300, lw.bisect.bisect_left(path.ts, g + 300)
         for r in path.rows[i:]:
-            if r[0] > g + 900:
+            if r[0] + 1 > last:
                 break
             hi = max(hi, r[2])
-            if r[2] < 0.7 * hi:
-                return net(t, [(1.0, path.at(r[0] + REACT), False)])
-        return net(t, [(1.0, path.at(g + 900), False)])
+            if r[2] < 0.7 * hi:          # known when its second is over, sold REACT later
+                return net(t, [(1.0, path.at(r[0] + 1 + REACT), False)])
+        return net(t, [(1.0, path.at(last + REACT), False)])
     raise KeyError(name)
 
 
@@ -183,8 +213,10 @@ def boot(xs: list[float], n: int = 2000, seed: int = 3) -> tuple[float, float]:
 
 def main() -> None:
     # where each set's prices were fetched to (a pool price stands until the next trade, so the last trade isn't it)
-    sets = {"O": [dict(t, end=t["g"] + lw.AFTER_S) for t in sl.october()], "F13": fresh_oct13(),
-            "W": [dict(t, end=t["g"] + W_AFTER_S if t["g"] else float("inf")) for t in sl.watches()]}
+    # the watches' never-graduates end where their prices were fetched to (fourth review: infinity hid missing data)
+    sets = {"O": [redo_exit(dict(t, end=t["g"] + lw.AFTER_S)) for t in sl.october()],
+            "F13": [redo_exit(t) for t in fresh_oct13()],
+            "W": [redo_exit(dict(t, end=t["g"] + W_AFTER_S if t["g"] else t["t1"])) for t in sl.watches()]}
     grads = sets["O"] + sets["F13"]
     never = [t for t in sets["W"] if not t["grad"]]
     print(f"O {len(sets['O'])} graduates, F13 {len(sets['F13'])} graduates, W {len(sets['W'])} buys "
@@ -206,7 +238,7 @@ def main() -> None:
         blend = (GRAD_SHARE * st.mean(gr) + (1 - GRAD_SHARE) * st.mean(ng)) if gr and ng else float("nan")
         win = (GRAD_SHARE * sum(r > 0 for r in gr) / len(gr) + (1 - GRAD_SHARE) * sum(r > 0 for r in ng) / len(ng)
                if gr and ng else float("nan"))
-        diff = [rule(t, name, x) - rule(t, "NOW") for t in pool if rule(t, name, x) is not None]
+        diff = [a - b for a, b in ((rule(t, name, x), rule(t, "NOW")) for t in pool) if a is not None and b is not None]
         lo, hi = boot(diff)
         print(f"{label(name, x):30s} | {cols[0]:30s} | {cols[1]:30s} | {cols[2]:30s} | "
               f"{st.mean(ng) if ng else float('nan'):+7.1f} | {blend:+6.1f} ({win:.0%} win) | graduates vs NOW "

@@ -52,8 +52,10 @@ SETTLE_S = 6 * 3600.0       # a day's buys are all settled 6 h after it ends (th
 LEDGER_AT_S = SETTLE_S + 3600.0   # ...and written into the ledger an hour after that (the replays catch up)
 START_GRACE_S = 3600.0      # after a start the bot waits this long before writing (the replays of the gap catch up)
 # a day waits for its trades' final scores (third review, Oct 20: a day was written while some trades were still to be
-# scored again) for at most this long after it ends; a trade still unscored then is written with the score it has
+# scored again) for at most this long after it ends; a trade whose hybrid is still scored on 1-minute candles then
+# counts its fixed sale (final_result)
 SCORING_WAIT_S = 48 * 3600.0
+CERT_RESULT_VERSION = 2     # what a trade counts here (2: Oct 20, final_result); in the fingerprint
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
@@ -97,7 +99,7 @@ def policy_fingerprint(cfg, fill_model: int) -> str:
         keys["boost"]["slow_market_max_grads"] = b.slow_market_max_grads
     # how results are scored (third review, Oct 20): a scoring change starts a new test, as a settings change does
     from .boost import HYBRID_1S_VERSION, POLICY_SCORING_VERSION
-    keys["scoring"] = {"policy": POLICY_SCORING_VERSION, "seconds": HYBRID_1S_VERSION}
+    keys["scoring"] = {"policy": POLICY_SCORING_VERSION, "seconds": HYBRID_1S_VERSION, "cert": CERT_RESULT_VERSION}
     return hashlib.sha256(json.dumps(keys, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
 
@@ -174,6 +176,25 @@ def scoring_pending(book, t) -> bool:
             and t.features.get(f"hybrid_1s_tries_v{HYBRID_1S_VERSION}", 0) < 3)
 
 
+def final_result(book, t) -> float:
+    """What a closed trade counts in the certification (fourth review, Oct 20): the book's result under the bot's
+    exits, except a hybrid scored on 1-minute candles, whose g+30 call read the minute's close (~30 s ahead): that one
+    counts its fixed sale, which the hybrid was adopted for beating, so a score the 1-second rescoring couldn't settle
+    never flatters the test. The ledger and the report's score both use this."""
+    if t.policy_src == "candles":
+        return t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+    return book.result(t)
+
+
+def _until_scored(book, trades, new: list, now: float) -> list:
+    """`new` days up to the first one still waiting for a trade's final score (at most SCORING_WAIT_S after it ends)."""
+    waiting = {day_name(t.entry_ts or t.ts) for t in trades if scoring_pending(book, t)}
+    for i, c in enumerate(new):
+        if c.day in waiting and now < day_start(c.day) + 86400 + SCORING_WAIT_S:
+            return new[:i]
+    return new
+
+
 def reserve(book) -> float:
     """One buy's worst case in stakes: the whole stake plus the book's fixed fees (a buy, a sale, the account's close)
     and one more sale's (split exits). From the book's own cost model, so a costlier setting reserves more."""
@@ -243,13 +264,10 @@ def settle(store, book, now: float, test: dict) -> int:
     if nxt >= end_of(test) or now < nxt + 86400 + LEDGER_AT_S:
         return 0
     trades = eligible(book, book.all_trades())
-    new = cohorts(trades, book.result, now, nxt, until=end_of(test), res=reserve(book), due_s=LEDGER_AT_S)
+    new = cohorts(trades, lambda t: final_result(book, t), now, nxt, until=end_of(test), res=reserve(book),
+                  due_s=LEDGER_AT_S)
     # a day is written only once its trades have their final scores (or SCORING_WAIT_S after it ended)
-    waiting = {day_name(t.entry_ts or t.ts) for t in trades if scoring_pending(book, t)}
-    for i, c in enumerate(new):
-        if c.day in waiting and now < day_start(c.day) + 86400 + SCORING_WAIT_S:
-            new = new[:i]
-            break
+    new = _until_scored(book, trades, new, now)
     if new:
         store.kv_set(LEDGER_KEY, {"j": test["j"], "start": test["start"], "policy": test["policy"],
                                   "days": [asdict(c) for c in days + new]})
@@ -258,13 +276,16 @@ def settle(store, book, now: float, test: dict) -> int:
 
 def scored_days(book, store, test: dict, now: float, current: bool = True) -> tuple[list[Cohort], int]:
     """(every settled day of the test, how many of them came from the ledger). The days the bot hasn't written yet are
-    computed here the same way, only while today's settings are still the test's (`current`)."""
+    computed here the same way, only while today's settings are still the test's (`current`), and only up to the
+    first one the ledger would still wait for (fourth review, Oct 20: the report's GO counted days the ledger was
+    holding back for their final scores)."""
     days = ledger(store, test)
     written = len(days)
     nxt = _next_day(test, days)
     if current and nxt < end_of(test):
-        days = days + cohorts(eligible(book, book.all_trades()), book.result, now, nxt, until=end_of(test),
-                              res=reserve(book))
+        trades = eligible(book, book.all_trades())
+        new = cohorts(trades, lambda t: final_result(book, t), now, nxt, until=end_of(test), res=reserve(book))
+        days = days + _until_scored(book, trades, new, now)
     return days, written
 
 

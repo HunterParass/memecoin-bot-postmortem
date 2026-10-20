@@ -240,5 +240,35 @@ B.2, "power and the chance one passes by luck" (research/power_study.py, Ideas #
 before any pending test's data: as registered, T and M at 400 buys passed 27-29% of the time at the effect as found,
 the night test 50% at 10 nights, and P's forward check held 26-34% of the time with no effect at all; together a 32-42%
 chance that something passes with nothing real. Amended before their data is read (no bar lowered): night 20 nights,
-P's forward check 28 days with its day-block interval below 0, T and M 1,200 buys, E 600 counting snapshots. With
+P's forward check 28 days with its day-block interval below 0, T and M 1,200 buys, E 800 counting snapshots. With
 nothing real, 13-23% that one passes; each pass still needs its forward check.
+
+## The fourth review (Oct 20, GPT read-only, the diff d8078fd..d6fb95b), checked and fixed
+
+| # | Finding | Verdict | What was done |
+|---|---|---|---|
+| 1 | The shadow book's entry is a different rule from the bot's look (a minute's close, no look when the trigger is already past 85%, no 97% cap, no 2-h wait) | Holds (it is B.1) | Measured on the same 1-second prices and on the journal's own decisions (research/entry_bias_study.py): on our triggers the book reads ~7 points a buy LOW (brief spikes the look refuses, -63% each), on clean graduates 1-5 HIGH. The report shows the split and now every trigger both ways (both buy, only the replay, only the bot's look, neither, and where both buy how far the replay's entry is from paper's in time and price). Not changed: the replay that every pending test reads, as registered; switching the tests and the certification to the bot's own look is put to the next review with the rest of "is the edge real" |
+| 2 | Version-2 calls saved by d8078fd lack "seen"/"fill": reusing a "hold" raises and stops policy_once and the certification after it | Holds | A stored call is used only if complete, of a method that decides as today's, made for the trade's graduation time and today's settings (version 3 records them); anything else is read again. policy_once guards each trade, puts the ones it can't score yet at the back of the queue and reads one coin's candles at a time |
+| 3 | The report's GO counted days the ledger was holding back; after 48 h a candle score counted as final | Holds | One rule for both: the report stops where the ledger waits, and a hybrid still scored on 1-minute candles counts its fixed sale (certify.final_result). In the fingerprint, so the test restarts under its next number |
+| 4 | A "1-second" hold kept the candle replay's sale, which reads into the minute's close | Holds | Version 3 of the 1-second scoring prices a kept coin's sale on the same 1-second prices with the same fill rule as the hybrid's sale (one request, to g+304). T, M and E keep their registered outcome (ret_pct) |
+| 5 | Read-once can fail: a missing config gives defaults; JSON-only verdicts aren't in the log; no lock; damage skipped | Holds | research/registry.py: a damaged record or log stops the reading; JSON-only verdicts are copied into the log before any write; a lock file per reading (a stale one taken over after 2 h); the studies need the config file to exist |
+| 6 | M's features carry no time they became known; some describe the paper bot's moment | Holds (size unknown) | The holders, climb, crowd and held-time groups now record when they were observed; M reads a group observed after the replay's buy as missing, and prints how many buys that hit and how many predate the stamps |
+| 7 | The exit menu's baseline sold at g+300 while the alternatives filled at g+302; "hold 2x" peeked at g+302; reads up to a second early; never-graduates had no data end | Holds | Fixed and rerun: no conclusion changes (quick sales +1.3 / +2.0 points a graduate, intervals across 0: "no clear difference", not "as good") |
+| 8 | The ceiling study chose its cut from the test period, compared with a random q rather than the flagged share, and didn't purge | Holds | Training cuts, the flagged share, an 8-h purge: +4.3 and +5.1 points a buy vs +1.1 and +0.3 random (before +4.4 / +4.0); M itself unchanged |
+| 9 | The slow-market skip mixed the paper bot's decision into the replay; old live counts stayed under the replay's name | Holds | Judged on the replay's own count only; counts carry a method version and older ones are counted again; the gap isn't rounded at all |
+| 10 | E couldn't tell old-method snapshots from new | Holds | Each snapshot records ent_v; only method 3 counts and E's window starts at the first of them |
+| 11 | A kept forward check broke the ordinary pace run (no "end") | Holds | Each record printed by its own fields |
+| 12 | A funder lookup whose callers were cancelled was thrown away | Holds | The shared lookup keeps its own result and cooldown; expired cooldowns are dropped |
+| p2 | The path writer used int(), not floor | Holds (one second late, before t0 only) | floor |
+| p7 | The pace gap was still rounded to the ms | Holds | Not rounded |
+| - | Rescoring loaded every saved candle set each pass; unscorable trades blocked the queue | Holds | Per-coin reads, a fair queue (finding 2) |
+| - | M's plain scorer vs scikit-learn at the thresholds | Checked | A synthetic test at every split threshold, a hair either side and missing: identical to 1e-9 |
+| B.3 | A coin without quote metadata passes as SOL | Covered already | The scanner reads each coin's bonding curve on-chain, and a curve not quoted in SOL decodes to nothing, so it never triggers; only the no-RPC fallback trusts the field |
+| B.3 | Any supply decrease counted as the BOOST agent's buy | Holds | A burn counts only with the pool's tokens down by at least half as much: the agent buys from the pool, a holder burning their own doesn't touch it |
+| B.1 | The entry-rules line read the path a second early | Holds | Read when each second is over |
+| B.2 | Power: E 800 snapshots and 14 days, 20-30 nights, P with day-block evidence | Agreed | Night 20, P 28 days with its interval, T/M 1,200 buys (done before this review arrived); E now 800 |
+| B.4 | Three tool-style features to record (same-slot cohort share, fresh commonly funded share, transfer-only share) | Recorded | Ideas #332, with Ideas #328: new collectors, after E/T/M read |
+
+Not verifiable from code (the reviewer's UNKNOWN): whether every amendment preceded any look at its data. What the
+repository shows: the night test printed counts only (INSUFFICIENT); T, M, E and P's forward check have never run;
+`/research` keeps every run's output in logs/research on the home PC, which is where a reader would check.

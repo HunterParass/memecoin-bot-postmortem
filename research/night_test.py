@@ -223,11 +223,24 @@ def main(argv: list[str] | None = None) -> int:
     db = a.db
     if not db:
         from memebot.config import load_config
-        db = load_config(a.config or str(ROOT / "config.yaml")).storage.db_path
+        try:   # fourth review, Oct 20: a missing config gave the defaults' journal and another record
+            db = load_config(str(registry.config_file(a.config, ROOT / "config.yaml"))).storage.db_path
+        except registry.RegistryError as exc:
+            print(f"NOT READ: {exc}")
+            return 1
     if not Path(db).exists():
         print(f"no journal at {db}")
         return 1
     record = Path(db).resolve().parent / VERDICT_FILE
+    try:
+        with registry.lock(record):
+            return _read(a, db, record)
+    except registry.RegistryError as exc:
+        print(f"NOT READ: {exc}")
+        return 1
+
+
+def _read(a, db: str, record: Path) -> int:
     first = registry.first(record, "night")
     if first is None and record.exists():   # written before Oct 20: the whole file was the verdict
         old = json.loads(record.read_text(encoding="utf-8"))
