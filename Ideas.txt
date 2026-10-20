@@ -3526,6 +3526,17 @@ and graduation price curves (`memebot migration-curve`).
     a random half of the coins looks +1.5 points better by chance alone (#266); most leads here were that size.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: SWITCH ON WHAT PASSES, NOTHING ELSE
 
+326. Quick sells for a 99% win rate, or hold the big coins? (Oct 20)   [TESTED: KEEP TODAY'S SALE]
+    research/exit_menu_study.py: 22 selling rules on the same coins (Oct 4-6 and Oct 12-13 graduates, 370; the live
+    watches with their 9 never-graduates), after ~3% costs. A high win rate costs profit: take profit +5% wins 77%
+    of trades and makes +0.3% a trade (blended at 85% graduating) against +2.6% today; +2% is a loss after fees.
+    No rule passes ~80% wins: the never-graduates that fall from our buy can't be sold at a profit. Holding longer
+    loses (10 min after graduation -25%, 2x+ coins held to 15 min -8 points). Selling 5-15 s after graduation is as
+    good as today and steadier (75-79% wins, median +12-15% on graduates), but today's rule keeps the rare runners
+    that make the mean; the report's exit-timing line already measures it on our own coins. Selling in parts lands
+    in between. The money is lost on the never-graduates (~-10 points a trade), which no exit fixes.
+    IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP; READ THE EXIT-TIMING LINE IN /report
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
