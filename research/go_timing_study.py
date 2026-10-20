@@ -33,6 +33,14 @@ RESULTS (Oct 20; 4,000 tests of 90 days each, the day library 6,500 days a scena
   this spread can't be told from zero in 90 days by any honest test (a plain t-test would need about 7,000 buys, ~110
   days, for one look). Real money needs a bigger edge first (an exit or entry change worth +4 points a buy or more),
   not a faster test.
+  ADDED OCT 21 (the owner's question, what gets +4 points a buy): the same test on only the coins the bot's own look
+  could buy (B.1's split: the replay also "buys" fast graduates inside the 15 s look and brief spikes the bot never
+  sees at 85%). 568 of the 957: +8.1% a buy (the other 389 -6.2%), median buy +3.3% (all: +0.1%), 8 of 13 days up,
+  Oct 2-8 +12.6% and Oct 9-14 +4.8%. GO within 90 days 86% / 76% / 70% (tests 1-3, median day 45-58); without its
+  best coin (+5.7%) 60% / 43% / 36%; without its best 3 (+4.6%) 36% / 23% / 17%; no edge 0%. So most of the missing
+  "+4 points" is in what the certification counts, not in the trading. Caveats: F was read already (B.1 was found
+  on it); these are still the replay's prices (B.1: ~1-2% dearer than the bot's own on shared buys); and 91 of the
+  paper bot's buys (90% graduated) have no replay result and are left out.
 
   python research/go_timing_study.py          # ~1 minute
 """
@@ -70,11 +78,16 @@ def ts_of(s: str) -> float:
     return datetime.strptime(s, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
 
 
-def load() -> dict[str, list[tuple[float, float, float]]]:
-    """{day: [(buy time, exit time, result in stakes at book costs)]}, daytime rule buys of F's whole days."""
+def load(look_only: bool = False) -> dict[str, list[tuple[float, float, float]]]:
+    """{day: [(buy time, exit time, result in stakes at book costs)]}, daytime rule buys of F's whole days.
+    `look_only`: only the coins the bot's own look could buy (its recorded decision; B.1, research/entry_bias_study.py)."""
+    from memebot.strategy.boost import CANT_BUY
+
     out: dict[str, list] = {d: [] for d in DAYS}
     for r in csv.DictReader(EXPORT.open(encoding="utf-8")):
         if r.get("bought_by_rule") != "True" or r.get("closed") != "True":
+            continue
+        if look_only and r["decision"].startswith(CANT_BUY):
             continue
         res = next((num(r[k]) for k in ("policy_ret_pct", "tick_ret_pct", "ret_pct") if num(r.get(k)) is not None),
                    None)
@@ -102,12 +115,13 @@ def admit(buys, res: float) -> tuple[float, int]:
     return settled + sum(r for _, r in open_), admitted
 
 
-def library(days, shift: float, drop_best: bool, res: float, rng) -> tuple[np.ndarray, np.ndarray]:
-    """LIBRARY simulated days per source day: (results in stakes, buys admitted)."""
-    best = max((b for d in days.values() for b in d), key=lambda b: b[2])
+def library(days, shift: float, drop_best: int, res: float, rng) -> tuple[np.ndarray, np.ndarray]:
+    """LIBRARY simulated days per source day: (results in stakes, buys admitted). `drop_best`: leave out that many
+    of the best coins."""
+    best = set(sorted((b for d in days.values() for b in d), key=lambda b: -b[2])[:int(drop_best)])
     s, n = [], []
     for d in DAYS:
-        pool = [(a, e, r + shift) for a, e, r in days[d] if not (drop_best and (a, e, r) == best)]
+        pool = [(a, e, r + shift) for a, e, r in days[d] if (a, e, r) not in best]
         for _ in range(LIBRARY):
             pick = [pool[i] for i in rng.integers(0, len(pool), len(pool))]
             x, k = admit(pick, res)
@@ -152,8 +166,8 @@ def main() -> None:
     print(f"   the 13 days as they came: score {score(sample):.2f} (GO needs 40 / 120 / 240 for tests 1 / 2 / 3)")
 
     no_best = (sum(flat) - best) / (len(flat) - 1)
-    for label, shift, drop in (("as found", 0.0, False), ("without its best coin", 0.0, True),
-                               ("half the edge", -mean / 2, False), ("no edge (null)", -mean, False)):
+    for label, shift, drop in (("as found", 0.0, 0), ("without its best coin", 0.0, 1),
+                               ("half the edge", -mean / 2, 0), ("no edge (null)", -mean, 0)):
         s_lib, n_lib = library(days, shift, drop, res, rng)
         print(f"\n== {label}: {np.mean(s_lib) / max(1, np.mean(n_lib)) * 100:+.1f}% a buy admitted, a day "
               f"{np.mean(s_lib):+.2f} stakes (sd {np.std(s_lib):.2f}), {np.mean(n_lib):.0f} buys"
@@ -167,7 +181,7 @@ def main() -> None:
 
     print("\n== what a buy would have to make (F's days moved up to it) for the test to say GO in time")
     for target in (0.04, 0.06, 0.08, 0.10):
-        s_lib, n_lib = library(days, target - mean, False, res, rng)
+        s_lib, n_lib = library(days, target - mean, 0, res, rng)
         cells = []
         for j in (1, 2, 3):
             g = go_days(s_lib, n_lib, j, rng, sims=SIMS // 2)
@@ -179,10 +193,31 @@ def main() -> None:
     # the tail: capped at +200% F's mean a buy is about 0
     for cap in (5.0, 2.0):
         capped = {d: [(a, e, min(r, cap)) for a, e, r in v] for d, v in days.items()}
-        s_lib, n_lib = library(capped, 0.0, False, res, rng)
+        s_lib, n_lib = library(capped, 0.0, 0, res, rng)
         g = go_days(s_lib, n_lib, 2, rng, sims=SIMS // 2)
         print(f"   F with each buy capped at +{cap * 100:.0f}% in the score: {np.mean(np.minimum(flat, cap)) * 100:+.1f}% "
               f"a buy, test 2 GO by 90 days {np.mean(g <= TEST_DAYS):.0%}")
+
+    # Oct 21 (the owner's question: what gets +4 points a buy?): the same test on the coins the bot's own look could
+    # buy. The replay also "buys" coins no bot can (B.1): fast graduates in the 15 s look, brief spikes it never sees
+    look = load(look_only=True)
+    lflat = [b[2] for d in look.values() for b in d]
+    lmean = float(np.mean(lflat))
+    print(f"\n== only the coins the bot's own look could buy: {len(lflat)} of the {len(flat)}, {lmean * 100:+.1f}% a buy "
+          f"(the rest {(sum(flat) - sum(lflat)) / (len(flat) - len(lflat)) * 100:+.1f}%)")
+    top = sorted(lflat, reverse=True)
+    for label, shift, drop in (("as found", 0.0, 0), ("without its best coin", 0.0, 1),
+                               ("without its best 3", 0.0, 3), ("no edge (null)", -lmean, 0)):
+        s_lib, n_lib = library(look, shift, drop, res, rng)
+        left = (sum(lflat) - sum(top[:drop])) / (len(lflat) - drop)
+        cells = []
+        for j in (1, 2, 3):
+            g = go_days(s_lib, n_lib, j, rng)
+            done = g <= TEST_DAYS
+            cells.append(f"test {j} by 30 {np.mean(g <= 30):.0%} / 60 {np.mean(g <= 60):.0%} / 90 {np.mean(done):.0%}"
+                         + (f" (median {int(np.median(g[done]))})" if done.any() else ""))
+        print(f"   {label} ({left * 100 + shift * 100:+.1f}% a buy, a day {np.mean(s_lib):+.2f} sd "
+              f"{np.std(s_lib):.2f}, {np.mean(n_lib):.0f} buys): " + "; ".join(cells))
 
 
 if __name__ == "__main__":

@@ -3666,6 +3666,24 @@ and graduation price curves (`memebot migration-curve`).
     the night's PASS, where keeping the skip costs nothing).
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP; RUN THE TESTS ON THEIR DATES, NOT BEFORE
 
+336. What could add +4 points a buy? (the owner's question, Oct 21)   [MEASURED ON F: MOSTLY THE COUNTING]
+    #334 said the certification needs about +4 points a buy more than F's +2.3% (book costs, daytime) to say GO in 90
+    days. Where it could come from, on data already read, largest first:
+    (1) What is counted. The certification scores every replay buy, ~40% of which the bot's look can't make (B.1,
+        #329). Only the coins the look could buy: +8.1% a buy on F's daytime (the rest -6.2%), GO within 90 days
+        70-86% (36-60% without the best coin). Not a trading change: the bot already trades only these. Caveats:
+        F was read already, replay prices, 91 of paper's buys without a replay result. Next: count them (EDGE_TEST.md).
+    (2) Skipping likely never-graduates: M's frozen settings, out of sample on F's daytime look coins, skip 13% of
+        them (33% never graduate vs 12%) and add +2.1 [+0.4, +4.1] points a buy. Pre-registered, reads ~Nov 1. T
+        reads with it (+3 on F, but its cuts were chosen on F, so optimistic); the two use the same tape features.
+    (3) The slow-market skip (P): if the discovery's -8.6 points on the slowest third holds, about +3 points a buy
+        on the rest. Its forward check reads Nov 14.
+    (4) Costs: the audited costs read +3.4 points a buy better than the book's (+11.5% vs +8.1% on the look coins).
+        Only real fills can settle that, so nothing counts it until real trades show it.
+    Not there: exits (the hybrid and the agent timing are on; quicker sales +1-2 points a graduate, unclear; holding
+    longer loses) and a faster entry (it adds the fast graduates, ~+5% each, below the +8% average, and the spikes).
+    IMPORTANCE 9 | RISK - | COST free | EFFORT S (1) / done (2-4) | MY CALL: (1) WITH THE PENDING UPDATE, IF YOU AGREE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

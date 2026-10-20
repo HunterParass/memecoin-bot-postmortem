@@ -50,8 +50,16 @@ can't be told from zero in 90 days by any honest test.
 
 ## My call
 
-Record now (done), build 2 and 3 when there is an edge candidate worth +4 points a buy or more (an entry or exit
-change that earns it), or earlier if you want a second opinion beside the certification. Meanwhile the
-certification keeps running unchanged. One caution for every update: a change to the settings that change what a
-trade makes starts the certification's next test number, which needs a higher score (40, then 120, then 240). At a
-real edge each step costs a few days; batch such changes into one update when you can.
+Oct 21, after running the same simulation on only the coins the bot's own look could buy (research/go_timing_study.py,
+last section): on F those made +8.1% a buy at book costs against +2.3% for everything the replay counts, and the
+certification would say GO within 90 days 70-86% of the time instead of 2-8% (36-60% without the single best coin).
+So the population is most of the answer, and this test matters now, not later. A first step needs no new scorer:
+the certification counting only the replay's buys whose recorded decision says the bot's look could make them (the
+report's B.1 split), priced as today. It leaves out the paper bot's buys the replay never made (on F 91, 90%
+graduated) until the decision-anchored scorer (2) exists. It changes the certification's fingerprint, so it is best
+done in the same update as the pending one (one new test number, not two). The night, P, T, M and E tests keep the
+population they were registered with.
+
+One caution for every update: a change to the settings that change what a trade makes starts the certification's
+next test number, which needs a higher score (40, then 120, then 240). At a real edge each step costs a few days;
+batch such changes into one update when you can.
