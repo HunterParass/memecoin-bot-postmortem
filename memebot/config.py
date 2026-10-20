@@ -371,8 +371,9 @@ class BoostStrategyConfig(StrategyToggle):
     # (no gap over 2 minutes between launches; without them the bot buys). The shadow book still follows every coin
     # ("slow market" in the report). 0 = off. P's discovery run (the home PC, buys Oct 2-16) found the slowest third,
     # 40 or fewer, -5.5% a trade against +3.1% for the rest (-8.6 points, 90% interval -15.1 to -2.5; worse on 7 of 9
-    # days). Its pre-registered forward check reads Oct 17-30 (`/research paceconfirm` from Oct 31): OFF until it
-    # HOLDS, then 40, the frozen cut. Turning it on starts a new certification test (strategy/certify.py).
+    # days). Its pre-registered forward check reads Oct 17 - Nov 13 (28 days since Oct 20; `/research paceconfirm`
+    # from Nov 14): OFF until it HOLDS, then 40, the frozen cut. Turning it on starts a new certification test
+    # (strategy/certify.py).
     slow_market_max_grads: int = Field(default=0, ge=0)
 
     @field_validator("skip_hours_utc")

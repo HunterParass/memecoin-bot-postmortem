@@ -62,8 +62,9 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    home PC (it reads the journal; no export needed). The Oct 10 rule, written out in full on Oct 16 after a second
    outside review (research/REVIEW_OCT15.md, "The pre-registration review": "night below day" didn't say mean or
    median, and the interval was for night minus day, not the night mean). Buys by the hour of the BUY, whole UTC days
-   from Oct 10, at audited costs under the bot's exits. A qualifying night has 3+ buys each side; 10 needed, else
-   INSUFFICIENT (run again later, nothing changes). PASS needs all three: the night median below the same day's other
+   from Oct 10, at audited costs under the bot's exits. A qualifying night has 3+ buys each side; 20 needed (10 until
+   the power study of Oct 20, research/power_study.py: at 10 a real night effect failed half the time), else
+   INSUFFICIENT (run again later, nothing changes; about Nov 1). PASS needs all three: the night median below the same day's other
    hours' median on more than half the nights, the night mean below 0, and its day-block 90% interval below 0. PASS:
    keep the skip. FAIL: turn it off (`memebot set strategies.boost.skip_hours_utc=[]`). The first decisive run is
    written next to the journal and later runs repeat it. The report's skipped-hours line is a diagnostic only.
@@ -73,10 +74,12 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 3. **#263, #265:** the agent-timed sale and the hybrid on our own coins (paper vs shadow by exit).
 4. ~~**#314:** the pump.fun app's share of the climb's buys~~: screened Oct 16 on S and W, **NO** (nothing to run on
    the export; research/LEAD_T_OCT14.md).
-6. **#320 and #323, wallet clusters and a thin crowd at the buy:** from ~Oct 24, Telegram `/research entities` (or
+6. **#320 and #323, wallet clusters and a thin crowd at the buy:** from ~Nov 1, Telegram `/research entities` (or
    export, then `python research/nevergrad_entry_study.py --entities research/shadow_<date>.csv`). It reads E (the
    wallet clusters, recorded from the Oct 16 pull) and T (few buyers / big buys on the trigger's tape, cuts frozen
-   Oct 19 from an exploratory scan of F: +3 points a buy on F, unproven).
+   Oct 19 from an exploratory scan of F: +3 points a buy on F, unproven). Since the power study (Oct 20, Ideas #330):
+   T and M read only with 1,200 buys in their window (about Nov 1), E with 600 snapshots that count; earlier runs say
+   NOT READ YET and keep nothing.
 
 5. **#157, #156 (pre-registered Oct 15, #316):** `python research/pace_week_study.py` on the home PC. It reads the
    journal itself, so no export is needed. Do slow market hours lose (the bottom third of graduations in the hour
@@ -87,7 +90,9 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    record next to the journal (it refuses without one); the certification test restarts under its next number when the
    home PC pulls this (the scoring versions joined its fingerprint); every policy result is scored again.
    M (pre-registered Oct 20, Ideas #327): a model frozen on F, its riskiest fifth skipped; read with T on the same
-   `/research entities` run from Oct 24, once.
+   `/research entities` run, once, with 1,200 buys (about Nov 1).
+   P's forward check (amended Oct 20, Ideas #330): 28 days, Oct 17 - Nov 13, and its day-block interval must be below
+   0 too (as written it held a third of the time with no effect): `/research paceconfirm` from Nov 14.
    E's window starts again at the first TIMED snapshot (the second review, Oct 19): it needs about a week after the
    home PC pulls that version. Running `/research entities` before then is harmless: it says NOT READ YET and
    records nothing; each of E and T keeps its own first verdict in entities_verdict.json next to the journal.

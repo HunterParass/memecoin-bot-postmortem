@@ -189,18 +189,31 @@ def test_w_counts_whole_weeks_only_and_its_forward_check_is_fixed(tmp_path):
     assert pw.confirm_week(rows[:0], d0, d0 + 29 * 86400)[0] == "NO"
 
 
-def test_p_forward_check_keeps_the_frozen_cut_and_grows_once_on_counts():
+def test_p_forward_check_reads_28_days_and_needs_its_interval_below_0():
+    """AMENDED OCT 20 (research/power_study.py): one period of 28 days, and HOLDS also needs SLOW - REST's day-block
+    90% interval below 0 (as written it held about a third of the time with no effect at all)."""
     start = datetime(2026, 11, 2, tzinfo=timezone.utc).timestamp()
-    rows = []
-    for d in range(28):
-        for k in range(4):
-            slow = k == 0 and d % 3 == 0              # a slow buy every third day only
-            rows.append({"ts": start + d * 86400 + (8 + k * 3) * 3600, "day": f"d{d}", "covered": True,
-                         "G": 2 if slow else 12, "ret": -40.0 if slow else 5.0, "grad": True})
-    v, lines = pw.confirm_pace(rows, 3, start, start + 40 * 86400)
-    assert "14 days: 56 covered buys, 5 SLOW" in lines[1] and lines[2].startswith("  28 days:")
-    assert v == "NO"                                  # holds on means, but no day has 3+ SLOW buys: not most days
-    assert pw.confirm_pace(rows, 3, start, start + 10 * 86400)[0] == "NOT YET"
+
+    def rows(slow_ret, slow_days=range(28)):
+        out = []
+        for d in range(28):
+            for h in (8, 11, 14, 17):
+                out.append({"ts": start + d * 86400 + h * 3600, "day": f"d{d}", "covered": True, "G": 12,
+                            "ret": 5.0, "grad": True})
+            if d in slow_days:
+                for h in (9, 10, 12):
+                    out.append({"ts": start + d * 86400 + h * 3600, "day": f"d{d}", "covered": True, "G": 2,
+                                "ret": slow_ret(d), "grad": True})
+        return out
+    v, lines = pw.confirm_pace(rows(lambda d: -20.0), 3, start, start + 40 * 86400)
+    assert v.startswith("HOLDS") and "the 28 days from" in lines[0] and "trails the same day's REST on 28 of 28" in lines[3]
+    assert pw.confirm_pace(rows(lambda d: -20.0), 3, start, start + 20 * 86400)[0] == "NOT YET"
+    # worse on most days and on average, below 0: what used to hold. Two big days put the interval across 0: NO
+    v, lines = pw.confirm_pace(rows(lambda d: 300.0 if d in (5, 19) else -30.0), 3, start, start + 40 * 86400)
+    assert v == "NO" and "trails the same day's REST on 26 of 28" in lines[3], lines
+    # too few SLOW buys in the 28 days: NO, never a longer period
+    v, lines = pw.confirm_pace(rows(lambda d: -20.0, slow_days=(0, 9, 18)), 3, start, start + 60 * 86400)
+    assert v == "NO" and "9 SLOW (30 and 10 needed)" in lines[-1]
 
 
 def test_pw_writes_each_verdict_once(tmp_path, capsys):

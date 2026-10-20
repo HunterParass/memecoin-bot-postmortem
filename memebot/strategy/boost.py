@@ -758,6 +758,9 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
     return out
 
 
+# the bot's decisions for a coin its own look couldn't buy (B.1, Oct 20): it graduated in the wait, the look found it
+# back under or past the range, or the bot never saw it at the buy level; the replay can still buy these on candles
+CANT_BUY = ("graduated during", "graduated before", "never reached", "back under", "past ")
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
 ONE_WALLET_PCT = 40.0    # ...or one wallet did more than this share of the climb's buying
 ONE_BUY_LAUNCH_SOL = 20.0   # ...or it got most of the way in a single buy this big (often the launch itself)
@@ -1348,7 +1351,23 @@ class ShadowBook:
             groups.setdefault(t.decision, []).append(t.ret_pct)
         cells = [f"{d} {len(xs)} (avg {statistics.mean(xs):+.0f}%, sum {sum(xs):+.0f}%)"
                  for d, xs in sorted(groups.items(), key=lambda kv: -len(kv[1]))]
-        return [f"  triggers of the last {days:.0f} days by decision, with their shadow results: " + "; ".join(cells)]
+        out = [f"  triggers of the last {days:.0f} days by decision, with their shadow results: " + "; ".join(cells)]
+        # B.1 (fourth outside review, Oct 20; research/entry_bias_study.py): the replay buys on 1-minute candles, so it
+        # buys coins the bot's own look can't (graduated in its 15 s wait, or a minute that closed on a brief spike)
+        rule = [t for t in rows if not t.no_entry and t.ret_pct is not None]
+        cant = [t for t in rule if t.decision.startswith(CANT_BUY)]
+        if cant:
+            can = [t for t in rule if not t.decision.startswith(CANT_BUY)]
+
+            def avg(ts):
+                return f"{statistics.mean(self.result(t) for t in ts):+.1f}%" if ts else "-"
+
+            def ng(ts):
+                return f"{sum(t.graduated_at is None for t in ts) / len(ts):.0%}" if ts else "-"
+            out.append(f"  the rule's buys the bot's own look couldn't make (B.1): {len(cant)} of {len(rule)}, avg "
+                       f"{avg(cant)} ({ng(cant)} never graduated); the {len(can)} it could, avg {avg(can)} ({ng(can)}): "
+                       f"the book reads {avg(rule)} a buy where the bot's own buys made {avg(can)}")
+        return out
 
     def add_features(self, st: ShadowTrade, features: dict) -> None:
         st.features.update(features)
@@ -1811,7 +1830,7 @@ class ShadowBook:
             return [line]
         kg, ka = sum(t.graduated_at is not None for t in kept) / len(kept), statistics.mean(self.result(t) for t in kept)
         out = [line + f"; the coins bought {kg:.0%} and {ka:+.0f}%"]
-        decides = "a diagnostic: research/night_test.py decides the skip, once it has 10 nights"
+        decides = "a diagnostic: research/night_test.py decides the skip, once it has 20 nights"
         if len(night) < SKIP_VERDICT_N:
             out.append(f"  -> {len(night)} so far; the line reads them from {SKIP_VERDICT_N} on ({decides})")
         elif ng >= kg and xs >= ka:
@@ -1825,7 +1844,7 @@ class ShadowBook:
     def _pace_lines(self, now: float, days: float) -> list[str]:
         """#157: the buys in a slow market (P's frozen cut, PACE_REF_CUT graduations or fewer in the hour before the
         buy) against the rest, the last `days`. A diagnostic only: research/pace_week_study.py's forward check (Oct
-        17-30, read from Oct 31) decides whether the skip goes on. With the skip on, the slow ones are the coins it
+        17 - Nov 13, read from Nov 14) decides whether the skip goes on. With the skip on, the slow ones are the coins it
         didn't buy, as the shadow book followed them."""
         cut = self.cfg.slow_market_max_grads
         ref = cut or PACE_REF_CUT
@@ -1844,7 +1863,7 @@ class ShadowBook:
                f"the rest {part(rest)}   [P, Oct 2-16: -5.5% vs +3.1% a trade]"]
         if len(rows) > len(cov):
             out.append(f"    {len(rows) - len(cov)} more buys had the feeds down part of that hour (not counted)")
-        out.append("  -> a diagnostic: the forward check decides the skip (/research paceconfirm, from Oct 31)")
+        out.append("  -> a diagnostic: the forward check decides the skip (/research paceconfirm, from Nov 14)")
         return out
 
     def scorecard(self, now: float, days: float = 7.0) -> list[str]:

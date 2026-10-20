@@ -139,6 +139,15 @@ PRE-REGISTERED OCT 20, BEFORE ANY OF ITS DATA IS SEEN: M, a frozen model's riski
   buys as T (its trees use T's features among others): three readings of one export, each at its own bar, and said so.
   Read once, as E and T: python research/nevergrad_entry_study.py --entities path/to/export.csv
 
+AMENDED OCT 20, BEFORE ANY OF E's, T's OR M's DATA IS READ (B.2 of the fourth outside review; research/power_study.py,
+simulated on F alone): at 400 buys each of T1, T2 and M1 passes its bar only 27-29% of the time even if its effect is
+as big as on F (T's cuts were chosen on F, so that is its most it can be; M's is its out-of-sample size), and 7-9%
+at half that; at 1,200 buys 52-74% and 19-25%. With no effect each passes ~1% of the time at any size. E at 200
+counting snapshots passes 3% of the time if its clusters are like F's biggest-holder lead (L3), and 13% even if they
+were as telling as T1 (40% at 600). So, numbers changed, bars unchanged: T and M read only with 1,200+ buys in their
+window (TM_MIN_BUYS), E only with 600+ snapshots that count (E_MIN_COUNTING). Waiting costs nothing (none of them
+changes a trade until it has also held as a shadow skip); reading early mostly wastes the one read.
+
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
 fail here means "not big", not "nothing".
 
@@ -221,7 +230,9 @@ E_MIN_BUYS = 400
 E_MAX_READ_S = 10.0     # AMENDED OCT 19: a holder snapshot read later than this after the buy point is missing
 E_MIN_FOUND_PCT = 50.0  # AMENDED OCT 19 again: funders found for less of the top 10's holding: the snapshot is missing
 E_MAX_EARLY_S = 60.0    # AMENDED OCT 20: a snapshot read more than this BEFORE the replay's buy describes another moment
-E_MIN_COUNTING = 200    # AMENDED OCT 20: E reads only with this many snapshots that count (not just 400 buys)
+E_MIN_COUNTING = 600    # AMENDED OCT 20 (twice): E reads only with this many snapshots that count (200, then 600:
+                        # research/power_study.py)
+TM_MIN_BUYS = 1200      # AMENDED OCT 20: T and M read only with this many buys in their window (400 before)
 VERDICT_FILE = "entities_verdict.json"
 T_LEADS = ("T1", "T2")
 T_AFTER = "2026-10-16 22:18:24"     # the last trigger in F's export (research/shadow_oct16.csv)
@@ -692,8 +703,8 @@ def run_t(path: Path, record: Path | None = None) -> dict:
     if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
         print(f"  T: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
         return first["calls"] if first else {"T": "not read"}
-    if len(T) < E_MIN_BUYS:
-        print(f"  T: NOT READ YET, {len(T)} of {E_MIN_BUYS} buys: export again later")
+    if len(T) < TM_MIN_BUYS:
+        print(f"  T: NOT READ YET, {len(T)} of {TM_MIN_BUYS} buys: export again later")
         return first["calls"] if first else {"T": "not enough"}
     if (why := preflight(T_LEADS, T)):
         print(f"  T: not read yet ({why})")
@@ -721,8 +732,8 @@ def run_m(path: Path, record: Path | None = None) -> dict:
     if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
         print(f"  M: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
         return first["calls"] if first else {"M": "not read"}
-    if len(M) < E_MIN_BUYS:
-        print(f"  M: NOT READ YET, {len(M)} of {E_MIN_BUYS} buys: export again later")
+    if len(M) < TM_MIN_BUYS:
+        print(f"  M: NOT READ YET, {len(M)} of {TM_MIN_BUYS} buys: export again later")
         return first["calls"] if first else {"M": "not enough"}
 
     def val(r, k):

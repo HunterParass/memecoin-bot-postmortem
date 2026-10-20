@@ -493,7 +493,7 @@ def bot_settings(cfg, equity_sol: float | None = None) -> list[dict]:
          f"{hours_label(b.skip_hours_utc)} UTC" if b.skip_hours_utc else "none", "the night was worse (#285)"),
         ("Slow-market skip", "strategies.boost.slow_market_max_grads",
          f"{b.slow_market_max_grads} or fewer graduations in the last hour" if b.slow_market_max_grads else "off",
-         "waits for its Oct 31 check (#157)"),
+         "waits for its Nov 14 check (#157)"),
         ("Trade size", "risk.risk_per_trade_pct", f"{frac * 100:.1f}% of equity" if frac else "-",
          trade_size_note(cfg, frac, equity_sol)),
         ("Smallest trade", "risk.min_position_sol", f"{r.min_position_sol:g} SOL", ""),

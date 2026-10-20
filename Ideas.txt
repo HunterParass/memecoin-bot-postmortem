@@ -3511,10 +3511,10 @@ and graduation price curves (`memebot migration-curve`).
 325. Change how the bot trades? What the evidence allows (Oct 19)   [PLAN; SWITCHES READY]
     The owner's question after a bad paper week: fix the results by changing the trades. Every lever, where it is:
     - Ready to turn on the day its test passes (each a fixed value, /switch on Telegram, a new certification test):
-      the slow-market skip (#157, from Oct 31) and the night skip (#285, on since Oct 14; /research night from Oct
-      22 decides whether it stays).
-    - Read Oct 24 with the export, then measured as shadow skips before any trade (as pre-registered): T, a thin
-      crowd on the trigger's tape (#323), and E, wallet clusters at the buy (#320).
+      the slow-market skip (#157, from Oct 31; Nov 14 since #330) and the night skip (#285, on since Oct 14;
+      /research night from Oct 22, about Nov 1 since #330, decides whether it stays).
+    - Read Oct 24 (about Nov 1 since #330) with the export, then measured as shadow skips before any trade (as
+      pre-registered): T, a thin crowd on the trigger's tape (#323), and E, wallet clusters at the buy (#320).
     - Tested and turned down, so not changed: stops on the coins the hybrid holds (#322), the dead-coin and crash
       exits (#217, #266), 167 escape rules (#267), letting winners run past the sale, buying at 90% (V90), the
       small-buy skip (#203, off).
@@ -3567,6 +3567,50 @@ and graduation price curves (`memebot migration-curve`).
     each buy (RPC per buy). The money lever is real (never-graduates ~-10 points a trade) but each collector is days of
     work and costs RPC; after E, T and M read.
     IMPORTANCE 6 | RISK - | COST RPC | EFFORT L | MY CALL: AFTER E/T/M READ; (1) FIRST IF E SHOWS CLUSTERS MATTER
+
+329. Does the shadow book buy what the bot buys? (B.1, fourth outside review, Oct 20)   [MEASURED: A REPORT LINE]
+    research/entry_bias_study.py. The shadow book replays the rule on 1-minute candles (the open after a minute that
+    closes at 85%+); the bot looks 15 s after it sees 85% and buys at 85-97%. On the same 1-second prices (the never-
+    graduate watches, 138 coins, and the Oct 4-7 graduates, 593) they share most buys; on shared buys the replay pays
+    ~1-2% more (-0.9 to -1.7 points). The 97% cap hides nothing, and a minute-close look makes the same per trigger.
+    The real gap is coins the bot's look can't buy at all. On our own journal (Oct 2-16) that's 498 of the replay's
+    1,178 buys: 294 graduated during the 15 s wait (+5%), 81 before the bot saw 85% (+5%) and 113 brief spikes the bot
+    never saw at 85% in 120 min (-63%, 80% never graduated; on the 18 with 1-second prices still kept by pump.fun, the
+    price sat at 85%+ for a median 16 s, and only 6 were still there 15 s after the replay's entry). Net: the book
+    reads -1.2% a buy where the buys the bot's own look could make read +5.8%: about 7 points too LOW on our own data
+    (on clean graduates, with no spikes, 1-5 points too HIGH). 30% of the jackpot points were coins too fast for it.
+    BUILT: the report's decision lines now show the split ("couldn't make (B.1)"). NOT changed: the gate, the
+    certification and the pre-registered tests still read the replay's buys, as registered. Reading only the buys the
+    bot's own look could make (its recorded decision) is the obvious fix; it changes what every test measures, so it's
+    for the next outside review to agree before it's built.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done (line) / M (gate) | MY CALL: ASK THE REVIEW; READ THE LINE MEANWHILE
+
+330. How likely are the pending tests to pass, and to pass by luck? (B.2, Oct 20)   [SIMULATED: FOUR AMENDMENTS]
+    research/power_study.py, on data already read (F; the night test's own window untouched). As registered: T, M at
+    400 buys pass ~27-29% of the time even if the effect is as big as found (7-9% at half); E at 200 snapshots 3-13%;
+    the night test 50% at 10 nights; P's forward check holds 26-34% of the time with NO effect at all, and would switch
+    the slow-market skip on. Together, with nothing real, 32-42% that at least one passes. AMENDED before any of their
+    data was read: night 20 nights (about Nov 1), P 28 days with its day-block interval below 0 (from Nov 14), T and
+    M with 1,200 buys (about Nov 1), E with 600 counting snapshots. No bar was lowered; with nothing real, 13-23% that
+    one passes, and each pass still needs its forward check before a trade changes. Power with the amendments: T 52-
+    71%, M 74%, night 60-85%, P 56-58% at the effects as found; at half the effects 19-27%.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE AMENDMENTS; DON'T RUN THE TESTS EARLY
+
+331. Jackpot-maxxing, round 2 (Oct 20)   [TESTED: NOTHING NEW; ONE LINE TO READ]
+    Your question again: anything that gets us more or bigger jackpots? What's been tried and failed: a moonbag (keep
+    20% for 1-24 h: -10 to -23 points a graduate, research/runner_study.py #308: the runners crash at the ~6-minute
+    dump with everything else before they run), holding winners (#249, #326), buying again after the dump (-13 to
+    -23% a trade, BEYOND_BOOST.md 2), buying graduates strong at 30 s (#313). New today (research/entry_bias_study.py):
+    the 97% cap at the look misses nothing, and a slower minute-close look catches no more. Where the jackpots go:
+    on our own journal all the bot-buyable profit is jackpots (+3,936 points, -3,861 without its 43 coins at +100%+),
+    and 30% of the jackpot points were coins that graduated within the bot's 15 s look. Catching those needs a faster
+    buy, which #219 found buys the crashing spikes too (the same 113 brief spikes of #329, -63% each). The report's
+    "entry rules on N of our own shadow trades" line has measured exactly this since Oct 3 ("first sight in 1 s" vs
+    "look again at +15 s", with jackpots counted): it's now 2.5 weeks old, the point #219 said to read it. If first
+    sight in 1 s clearly beats the look there, a real-time trade feed is the next build; if not, the look stays.
+    The other lever is tickets: every skip switched on wrongly removes jackpots with the losers, which is one more
+    reason for #330's stricter bars.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: READ THE ENTRY-RULES LINE IN /report NOW
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

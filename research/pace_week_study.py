@@ -79,6 +79,14 @@ the night skip on (00-06 UTC), the small-buy skip off, the slow-market skip off,
 W's deadline, stated exactly: the first four ISO weeks that start on or after its date (a date mid-week waits for the
 next Monday); the unresolved gate covers all of them that have ended before any is chosen.
 
+AMENDED OCT 20, before P's forward period is read (B.2 of the fourth outside review; research/power_study.py,
+simulated on the discovery's own days, Oct 2-16): as written, P's forward check HOLDS 26-34% of the time when slow
+hours are no worse at all (it asks only that SLOW's mean is below REST's and below 0 and trails on most days, each
+close to a coin flip with no effect), and that would switch the skip on. Now: one period of 28 whole UTC days from the
+date (Oct 17 - Nov 13; read from Nov 14), 30+ covered buys and 10+ SLOW buys or NO, and HOLDS needs, besides the three
+conditions above, SLOW - REST's day-block 90% interval below 0 (as the discovery needed). With no effect it holds
+7-8% of the time; with the discovery's -8.6 points 56-58% (half that: 26-27%). W's check is unchanged.
+
 ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a switch, off
 (strategies.boost.slow_market_max_grads; 40 once the forward check HOLDS). Whatever it is set to, this script reads
 every buy as the rule made them without it: the slow buys are the test, so a skip switched on early can't empty the
@@ -92,7 +100,8 @@ RESULTS (Oct 16, the home PC, buys Oct 2-16; 0 of 869 unresolved; 852 scored und
      -1.3%), REST 555 +3.1% (median -0.6%); SLOW - REST -8.6% [-15.1, -2.5]; worse on 7 of 9 days. Graduated 84% vs
      85%: the gap is in what the graduates make. Reported only: slow for its hour -7.4% [-13.5, -1.3]; launches
      (L) and G / L show nothing. The cut is frozen at G <= 40; the forward check reads Oct 17-30:
-       python research/pace_week_study.py --confirm-from 2026-10-17 --cut 40     (from Oct 31)
+       python research/pace_week_study.py --confirm-from 2026-10-17 --cut 40     (from Oct 31; AMENDED OCT 20:
+       28 days, from Nov 14, with --confirm)
      A caution for it: G counts PumpPortal's migration feed; an hour the feed missed reads slow.
   W  NOT ENOUGH YET: 4 weekend days, 9 weekdays (the scanner outage Oct 14-16 took Oct 15). Run again after Monday.
 """
@@ -125,7 +134,7 @@ DRAWS = 5000
 MIN_WEEKEND_DAYS, MIN_WEEKDAYS = 4, 10
 MIN_WEEK_WEEKDAYS, MIN_WEEKS = 3, 2      # a week the per-weekend comparison counts; how many it needs (Oct 16)
 MAX_UNRESOLVED = 0.05
-CONFIRM_DAYS, CONFIRM_MAX_DAYS, CONFIRM_WEEKS = 14, 28, 4
+CONFIRM_DAYS, CONFIRM_WEEKS = 28, 4     # AMENDED OCT 20: P's period is 28 days (14, or 28 short of buys)
 VERDICT_FILE = "pace_week_verdict.json"
 
 
@@ -359,26 +368,26 @@ def too_unresolved(rows: list[dict], unresolved_ts, a: float, z: float) -> str |
 
 
 def confirm_pace(rows: list[dict], cut: float, start: float, end: float, unresolved_ts=()) -> tuple[str, list[str]]:
-    """P's forward check (fixed Oct 16): the frozen cut on the 14 (or, short of buys, 28) days from `start`."""
-    out = [f"P forward check: the frozen cut G <= {cut:g}, from {day_of(start)}"]
-    for days in (CONFIRM_DAYS, CONFIRM_MAX_DAYS):
-        stop = start + days * 86400
-        if end < stop:
-            return "NOT YET", out + [f"  the {days} days end {day_of(stop - 1)}; the journal reaches {day_of(end)}"]
-        if (why := too_unresolved(rows, unresolved_ts, start, stop)):
-            return "NOT ENOUGH DATA", out + [why]
-        cov = [r for r in rows if r["covered"] and start <= r["ts"] < stop]
-        s, rest = [r for r in cov if r["G"] <= cut], [r for r in cov if r["G"] > cut]
-        if len(cov) >= 30 and len(s) >= 10 and rest:
-            break
-        out.append(f"  {days} days: {len(cov)} covered buys, {len(s)} SLOW (30 and 10 needed)")
-    else:
-        return "NO", out + ["  still too few buys after 28 days: NO"]
-    worse, ndays = per_day_trails(cov, lambda r: r["G"] <= cut)
+    """P's forward check (fixed Oct 16; AMENDED OCT 20): the frozen cut on the CONFIRM_DAYS days from `start`."""
+    out = [f"P forward check: the frozen cut G <= {cut:g}, the {CONFIRM_DAYS} days from {day_of(start)}"]
+    stop = start + CONFIRM_DAYS * 86400
+    if end < stop:
+        return "NOT YET", out + [f"  the {CONFIRM_DAYS} days end {day_of(stop - 1)}; the journal reaches {day_of(end)}"]
+    if (why := too_unresolved(rows, unresolved_ts, start, stop)):
+        return "NOT ENOUGH DATA", out + [why]
+    cov = [r for r in rows if r["covered"] and start <= r["ts"] < stop]
+    s, rest = [r for r in cov if r["G"] <= cut], [r for r in cov if r["G"] > cut]
+    if len(cov) < 30 or len(s) < 10 or not rest:
+        return "NO", out + [f"  {len(cov)} covered buys, {len(s)} SLOW (30 and 10 needed): NO"]
+    def slow(r):
+        return r["G"] <= cut
+    worse, ndays = per_day_trails(cov, slow)
     ms, mr = st.mean(r["ret"] for r in s), st.mean(r["ret"] for r in rest)
-    out += [f"  {days} days: " + describe("SLOW", s), "  " + describe("REST", rest),
-            f"  SLOW trails the same day's REST on {worse} of {ndays} days with 3+ buys each"]
-    holds = ms < mr and ms < 0 and ndays > 0 and worse > ndays / 2
+    d, ci, _ = day_block(cov, slow)
+    out += ["  " + describe("SLOW", s), "  " + describe("REST", rest),
+            f"  SLOW trails the same day's REST on {worse} of {ndays} days with 3+ buys each",
+            f"  SLOW - REST {gap_text(d, ci)}"]
+    holds = ms < mr and ms < 0 and ndays > 0 and worse > ndays / 2 and ci is not None and ci[1] < 0
     return ("HOLDS: a slow-hours skip may be proposed" if holds else "NO"), out
 
 

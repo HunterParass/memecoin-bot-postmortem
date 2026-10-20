@@ -23,7 +23,8 @@ EVERY CHOICE, fixed now:
 - UNRESOLVED: a rule buy in the window without a result is left out and counted. If they are over 5% of the window's
   buys the verdict is INSUFFICIENT (the outcomes must be in before the rule is judged).
 - VERDICT:
-    INSUFFICIENT  fewer than 10 qualifying nights (or too many unresolved): run it again later; nothing changes.
+    INSUFFICIENT  fewer than 10 qualifying nights (AMENDED OCT 20: 20), or too many unresolved: run it again later;
+                  nothing changes.
     PASS          all three: (a) the NIGHT median is below the same day's REST median on MORE than half of the
                   qualifying nights (a tie counts as not below); (b) the mean of every NIGHT buy on the qualifying
                   nights is below 0; (c) its 90% day-block interval is below 0 (the qualifying days drawn with
@@ -38,8 +39,15 @@ EVERY CHOICE, fixed now:
   python research/night_test.py                 # on the home PC (reads config.yaml's journal)
   python research/night_test.py --db copy.db    # a copied journal
 
+AMENDED OCT 20, BEFORE ANY NIGHT OF THE WINDOW IS READ (B.2 of the fourth outside review; the Oct 16 run printed only
+counts, as INSUFFICIENT does): research/power_study.py simulated this test on F's daytime buys of Oct 2-9 (none of this
+window's). With the discovery's effect (NIGHT 14.4 points under REST) it passes 50% of the time at 10 nights and 60%
+at 20 (72% and 85% if the day itself breaks even); with no night effect 2-12%. A FAIL turns the skip off, so at 10
+nights a real effect would be thrown away half the time. MIN_NIGHTS is 20 (was 10); nothing else changes, and the
+skip stays on meanwhile.
+
 RESULTS: Oct 16, the home PC: INSUFFICIENT, 5 qualifying nights (Oct 10-14; the scanner outage took Oct 15-16), 429
-  resolved buys, 0 unresolved. Nothing kept; run it again from Oct 22 (10 nights by then).
+  resolved buys, 0 unresolved. Nothing kept; run it again once 20 nights qualify (about Nov 1; 10 were needed then).
 """
 
 from __future__ import annotations
@@ -65,7 +73,7 @@ START = datetime(2026, 10, 10, tzinfo=timezone.utc).timestamp()
 SETTLE_S = 6 * 3600.0
 NIGHT_HOURS = range(0, 6)
 MIN_SIDE = 3
-MIN_NIGHTS = 10
+MIN_NIGHTS = 20          # AMENDED OCT 20 (was 10): research/power_study.py
 MAX_UNRESOLVED = 0.05
 DRAWS = 5000
 SEED = 285

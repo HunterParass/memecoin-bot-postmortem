@@ -224,3 +224,21 @@ in dates and scoring, so they aren't independent confirmations, are noted; a joi
 What this costs: every policy result is scored again (from the journal; the 1-second calls are reused), and the
 certification test restarts under the next number when the home PC updates. Trading is unchanged except the paper bot's
 g+30 deadline, now judged on the price's real arrival.
+
+## The fourth review's Part B (Oct 20): B.1 and B.2, measured
+
+B.1, "is the shadow book's entry biased?" (research/entry_bias_study.py, Ideas #329): yes, two ways that pull apart.
+On the same 1-second prices the 1-minute replay and the bot's look share most buys, and on shared buys the replay pays
+~1-2% more; on clean graduates it reads 1-5 points a buy high (it "buys" fast graduates at a minute's open seconds
+before graduation, which no bot could fill). On our own journal (Oct 2-16) 498 of its 1,178 buys were coins the bot's
+look couldn't make, among them 113 brief spikes that closed a minute at 85%+ and crashed (-63%, 80% never graduated):
+the book reads -1.2% a buy where the bot's own buys read +5.8%. Built: the split in the report's decision lines. Not
+built: the gate and the tests still read the replay's buys as registered; reading only the bot's own look's buys is
+put to the next review.
+
+B.2, "power and the chance one passes by luck" (research/power_study.py, Ideas #330), simulated on data already read,
+before any pending test's data: as registered, T and M at 400 buys passed 27-29% of the time at the effect as found,
+the night test 50% at 10 nights, and P's forward check held 26-34% of the time with no effect at all; together a 32-42%
+chance that something passes with nothing real. Amended before their data is read (no bar lowered): night 20 nights,
+P's forward check 28 days with its day-block interval below 0, T and M 1,200 buys, E 600 counting snapshots. With
+nothing real, 13-23% that one passes; each pass still needs its forward check.
