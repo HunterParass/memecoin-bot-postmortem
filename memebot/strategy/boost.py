@@ -22,6 +22,7 @@ import copy
 import csv
 import json
 import logging
+import math
 import statistics
 import time
 from dataclasses import asdict, dataclass, field
@@ -114,9 +115,11 @@ def result_source(t: "ShadowTrade", key: str) -> str:
     return "fixed sale, second by second" if t.tick_ret_pct is not None else "fixed sale, 1-minute candles"
 
 
-def pace_features(pace: dict) -> dict:
-    """Store.market_pace's numbers as a shadow trade's features (#157)."""
-    return {"pace_g": pace["g"], "pace_launches": pace["launches"], "pace_gap_s": round(pace["gap_s"], 1)}
+def pace_features(pace: dict, prefix: str = "pace") -> dict:
+    """Store.market_pace's numbers as a shadow trade's features (#157): "pace_*" at the replay's buy (what the rule
+    results use), "pace_live_*" at the bot's own decision. The gap unrounded (third review, Oct 20: 120.04 s rounded to
+    120.0 read as covered where the live check said not)."""
+    return {f"{prefix}_g": pace["g"], f"{prefix}_launches": pace["launches"], f"{prefix}_gap_s": round(pace["gap_s"], 3)}
 
 
 def pace_covered(t: "ShadowTrade") -> bool:
@@ -182,6 +185,9 @@ RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space
 # cut, which the report's line follows while the skip is off
 PACE_MAX_GAP_S, PACE_REF_CUT = 120.0, 40
 HYBRID_1S_VERSION = 2   # hybrid_seconds_once's method (2: Oct 19, the second review); recorded with each score
+# how policy results are scored (in policy_key, so a change scores every trade again, and in the certification's
+# fingerprint): 2 = Oct 20, a trade's price is known once its second is over on the path too (third outside review)
+POLICY_SCORING_VERSION = 2
 TICK_DELAY_S = 2.0             # our reaction time: a sell lands this long after the price that set it off
 REALISTIC_PRIORITY_FEE_SOL = 0.0001   # Ideas #218: recent pump.fun slots show ~0.00003-0.00007 SOL lands
 # Ideas #268 (research/cost_audit_study.py, 55 pools rebuilt trade by trade): prices taken 2 s after the decision
@@ -583,20 +589,29 @@ def curve_exit(path: dict | None, rows: list[list], entry_ts: float, sale_ts: fl
     return (exit_px / entry * (1 - costs.buy_pct / 100) * (1 - costs.sell_curve_pct / 100) - costs.fixed_pct / 100 - 1) * 100
 
 
+def path_known_price(path: dict, x: float) -> float | None:
+    """The price known at time `x` on a stored 1-second path: the last trade whose second was over by then (a trade
+    stamped with block time T happened within [T, T+1), so it is known from T+1). Rows hold [floor(T - t0), price], so
+    T = ceil(t0) + the row's offset. None when the path doesn't reach x. Third outside review, Oct 20: the path was read
+    at its own second, up to a second ahead, as the 1-second candles were before."""
+    t0, rows = path.get("t0"), path.get("path") or []
+    if t0 is None or not rows:
+        return None
+    base = math.ceil(t0)
+    if base + rows[-1][0] < x - 2:
+        return None
+    i = bisect.bisect_right([r[0] for r in rows], x - 1 - base) - 1
+    return rows[i][1] if i >= 0 else None
+
+
 def hybrid_on_path(path: dict, graduated_at: float, ref_ret: float, at_s: float, hold_x: float, sale_s: float,
                    fixed_pct: float) -> tuple[float, str, str] | None:
     """The hybrid (#265) on a stored 1-second price path, against the trade's fixed-sale result `ref_ret`: judged on the
     price at g+`at_s` as the bot judges it; a coin under `hold_x` the graduation price sells TICK_DELAY_S later, the
     rest keeps the fixed sale. The difference is priced on the same path as the report's exit-timing line (points of
     the stake). None when the path doesn't cover the moments."""
-    t0, rows = path.get("t0"), path.get("path") or []
-    if t0 is None or not rows:
-        return None
-    secs = [r[0] for r in rows]
-
     def at(x: float) -> float | None:
-        i = bisect.bisect_right(secs, x - t0) - 1
-        return rows[i][1] if i >= 0 and secs[-1] >= x - t0 - 1 else None
+        return path_known_price(path, x)
 
     seen = at(graduated_at + at_s)
     if seen is None:
@@ -1412,7 +1427,9 @@ class ShadowBook:
         public = {f for f in set(funders.values()) if f and self._tracer.is_public(f)}
         top = [(w, p) for w, p in hs.top_wallets if w in wallets]
         ent = group_holders(top, funders, creator, funders.get(creator) if creator else None, public)
-        held = sum(p for _, p in top) or 1e-9
+        # coverage over ALL of the top 10's holding: a holder whose owner couldn't be resolved is untraced, not left
+        # out (third review, Oct 20: tracing the few resolved ones read as full coverage)
+        held = sum(p for _, p in hs.top_wallets) or 1e-9
         st.features.update({
             "buy_top1_pct": round(hs.top1_pct, 3), "buy_top10_pct": round(hs.top10_pct, 3),
             "buy_creator_pct": round(hs.creator_pct, 3),
@@ -1698,7 +1715,8 @@ class ShadowBook:
         """The exits a policy result was scored under ("" while they're the fixed sale itself)."""
         if not self.hybrid_at_s:
             return ""
-        return f"hybrid {self.hybrid_at_s:g}s {self.hybrid_hold_x:g}x, sale {self.exit_after_s:g}s"
+        return (f"hybrid {self.hybrid_at_s:g}s {self.hybrid_hold_x:g}x, sale {self.exit_after_s:g}s"
+                + f", scoring v{POLICY_SCORING_VERSION}")
 
     def result(self, t: ShadowTrade) -> float:
         """A closed trade's net % under the exits the bot trades: with the 30 s hybrid on, its policy result once
@@ -1728,6 +1746,8 @@ class ShadowBook:
                 if path and path.get("path"):
                     res = hybrid_on_path(path, g, ref, self.hybrid_at_s, self.hybrid_hold_x, self.exit_after_s,
                                          self.costs.fixed_pct)
+                if res is None and t.tick_ret_pct is None:   # a 1-second call already read (hybrid_seconds_once)
+                    res = self._seconds_result(t)
                 if res is None:
                     if candles is None:
                         candles = self.store.candles_all()
@@ -1750,11 +1770,12 @@ class ShadowBook:
                 or slow_market(t, self.cfg.slow_market_max_grads))
 
     def pace_once(self, now: float, max_n: int = 500) -> int:
-        """#157: the market's pace in the hour before each settled buy, for the trades the bot didn't record it for at
-        its own buy decision (coins it never got to, trades from before Oct 19). At the replay's buy time, as
-        research/pace_week_study.py reads it. Returns how many it filled."""
+        """#157: the market's pace in the hour before each settled buy, at the replay's buy time, as
+        research/pace_week_study.py reads it: the count the rule's results use (the bot's own count at its decision is
+        kept apart as pace_live_*). Returns how many it filled."""
         if self.store is None or not hasattr(self.store, "market_pace"):
             return 0
+        # every buy at the replay's buy time, whether or not the bot recorded its own count at its decision
         todo = [t for t in self.trades if t.done and not t.no_entry and "pace_g" not in t.features
                 and now - (t.entry_ts or t.ts) >= 60][:max_n]
         for t in todo:
@@ -1818,7 +1839,7 @@ class ShadowBook:
         slow, rest = [t for t in cov if is_slow(t)], [t for t in cov if not is_slow(t)]
         part = lambda xs: (f"{len(xs)}, graduated {sum(t.graduated_at is not None for t in xs) / len(xs):.0%}, "  # noqa: E731
                            f"averaged {statistics.mean(self.result(t) for t in xs):+.1f}%" if xs else "none")
-        label = "skipped, not bought" if cut > 0 else "the skip is off, so these were bought"
+        label = "skipped, not bought" if cut > 0 else "the skip is off: the rule buys these"
         out = [f"  slow market ({ref} or fewer graduations in the hour before the buy, #157; {label}): {part(slow)}; "
                f"the rest {part(rest)}   [P, Oct 2-16: -5.5% vs +3.1% a trade]"]
         if len(rows) > len(cov):
@@ -2232,6 +2253,25 @@ class ShadowBook:
                 f"reads ~4 points a trade low): {len(rets)} trades ({ticks} second by second) average "
                 f"{statistics.mean(rets):+.1f}%, typical {statistics.median(rets):+.1f}%, without the best 3 {rest:+.1f}%")
 
+    def _seconds_result(self, t: ShadowTrade) -> tuple[float, str, str] | None:
+        """The policy result from a stored 1-second call of the current method (hybrid_seconds_once), or None."""
+        call = t.features.get("hybrid_1s")
+        if not isinstance(call, dict) or call.get("v") != HYBRID_1S_VERSION or not t.entry_price:
+            return None
+        if call.get("call") == "sell":
+            if not call.get("fill"):
+                return None
+            c = self.costs
+            res = (call["fill"] / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_amm_pct / 100)
+                   - c.fixed_pct / 100 - 1) * 100
+            return res, (f"hybrid exit: {call['seen'] / GRAD_PRICE_SOL:.2f}x {call['at_s']:g}s after graduation, under "
+                         f"{self.hybrid_hold_x:g}x (1 s)"), "seconds"
+        if call.get("call") == "hold":
+            return t.ret_pct, f"held past {self.hybrid_at_s:g}s ({call['seen'] / GRAD_PRICE_SOL:.2f}x, 1 s)", "seconds"
+        if call.get("call") == "late":
+            return t.ret_pct, f"held: no pool price by {self.hybrid_at_s + HYBRID_LATE_S:g}s (1 s)", "seconds"
+        return None
+
     async def hybrid_seconds_once(self, now: float, max_n: int = 2) -> int:
         """The hybrid's g+30 call, again on 1-second prices, for the trades policy_once could only score on 1-minute
         candles (outside review, Oct 19: the candle score reads the price at g+30 between the minute's open and its
@@ -2247,15 +2287,18 @@ class ShadowBook:
             return 0
         for t in self.trades:   # version 1's scores: back to the candle score, then again below
             if t.policy_src == "seconds" and (t.features.get("hybrid_1s") or {}).get("v") != HYBRID_1S_VERSION:
-                t.policy_key, t.features["hybrid_1s_tries"] = "", 0
-        # only trades whose fixed sale came from the same candle replay as their entry price (no tick replay)
+                t.policy_key = ""
+        # only trades whose fixed sale came from the same candle replay as their entry price (no tick replay). Attempts
+        # count per method version (third review, Oct 20: version 1's three failed tries, asked in the wrong units,
+        # left trades on their candle score for good)
+        tries = f"hybrid_1s_tries_v{HYBRID_1S_VERSION}"
         todo = [t for t in self.trades if t.closed and t.policy_key == key and t.policy_src == "candles"
                 and t.tick_ret_pct is None and t.graduated_at is not None and t.entry_price
                 and now >= t.graduated_at + self.hybrid_at_s + HYBRID_LATE_S + 60
-                and t.features.get("hybrid_1s_tries", 0) < 3][:max_n]
+                and t.features.get(tries, 0) < 3][:max_n]
         done = 0
         for t in todo:
-            t.features["hybrid_1s_tries"] = t.features.get("hybrid_1s_tries", 0) + 1
+            t.features[tries] = t.features.get(tries, 0) + 1
             g = t.graduated_at
             before = g + self.hybrid_at_s + HYBRID_LATE_S + TICK_DELAY_S + 1
             try:   # the newest `limit` candles before beforeTs (seconds; createdTs, in ms, doesn't page)
@@ -2267,21 +2310,15 @@ class ShadowBook:
                 log.debug("hybrid seconds for %s: %s", t.symbol, exc)
                 continue
             call = hybrid_on_seconds(closes, g, self.hybrid_at_s, self.hybrid_hold_x)
-            if call is None:   # the answer doesn't cover the moments: no reading (tried again, 3 times at most)
+            if call is None:   # the answer doesn't reach back to graduation: no reading (tried again, 3 times at most)
+                t.features["hybrid_1s_miss"] = "no candles" if not closes else "starts after graduation"
                 self._persist([t])
                 continue
-            if call["call"] == "sell":
-                c = self.costs
-                res = (call["fill"] / t.entry_price * (1 - c.buy_pct / 100) * (1 - c.sell_amm_pct / 100)
-                       - c.fixed_pct / 100 - 1) * 100
-                why = (f"hybrid exit: {call['seen'] / GRAD_PRICE_SOL:.2f}x {call['at_s']:g}s after graduation, under "
-                       f"{self.hybrid_hold_x:g}x (1 s)")
-            else:   # held (or no pool price by g+60, which paper holds too): the fixed sale stands
-                res = t.ret_pct
-                why = (f"held past {self.hybrid_at_s:g}s ({call['seen'] / GRAD_PRICE_SOL:.2f}x, 1 s)" if call["seen"]
-                       else f"held: no pool price by {self.hybrid_at_s + HYBRID_LATE_S:g}s (1 s)")
-            t.policy_ret_pct, t.policy_reason, t.policy_src = round(res, 3), why, "seconds"
-            t.features["hybrid_1s"] = {"v": HYBRID_1S_VERSION, **{k: call[k] for k in ("call", "at_s", "carried")}}
+            # held, or no pool price by g+60 (which paper holds too): the fixed sale stands
+            t.features["hybrid_1s"] = {"v": HYBRID_1S_VERSION, **{k: call[k] for k in ("call", "at_s", "carried")},
+                                       "seen": call["seen"], "fill": call["fill"]}
+            res, why, src = self._seconds_result(t)
+            t.policy_ret_pct, t.policy_reason, t.policy_src = round(res, 3), why, src
             self._persist([t])
             done += 1
         return done
@@ -2404,13 +2441,10 @@ class ShadowBook:
             data = self.store.path_get(t.mint)
             if not data or not data.get("path"):
                 continue
-            t0 = data.get("t0", t.ts)
-            secs = [x[0] for x in data["path"]]
-            px = [x[1] for x in data["path"]]
+            data.setdefault("t0", t.ts)
 
-            def at(x: float) -> float | None:
-                i = bisect.bisect_right(secs, x - t0) - 1
-                return px[i] if i >= 0 and secs[-1] >= x - t0 - 1 else None
+            def at(x: float, data=data) -> float | None:
+                return path_known_price(data, x)
 
             base = at(t.graduated_at + self.exit_after_s + TICK_DELAY_S)
             if not base:
@@ -2458,13 +2492,10 @@ class ShadowBook:
             data = self.store.path_get(t.mint)
             if not data or not data.get("path"):
                 continue
-            t0 = data.get("t0", t.ts)
-            secs = [x[0] for x in data["path"]]
-            px = [x[1] for x in data["path"]]
+            data.setdefault("t0", t.ts)
 
-            def at(x: float) -> float | None:
-                i = bisect.bisect_right(secs, x - t0) - 1
-                return px[i] if i >= 0 and secs[-1] >= x - t0 - 1 else None
+            def at(x: float, data=data) -> float | None:
+                return path_known_price(data, x)
 
             sale_t = t.graduated_at + self.exit_after_s
             base = at(sale_t + TICK_DELAY_S)
@@ -2472,7 +2503,8 @@ class ShadowBook:
                 continue
             gross = 1 + (t.ret_pct or 0.0) / 100 + (self.costs.fixed_pct / 100 if self.costs else 0.0)
             start = (t.entry_ts or t.ts) + TICK_DELAY_S
-            seen = [(t0 + s, p) for s, p in zip(secs, px) if p and start <= t0 + s < sale_t]
+            known0 = math.ceil(data["t0"]) + 1   # a trade is known once its second is over (path_known_price)
+            seen = [(known0 + s, p) for s, p in data["path"] if p and start <= known0 + s < sale_t]
             hit_tp = next((x for x, p in seen if p >= SPIKE_TP_X * t.entry_price), None)
             hit_trail, high = None, 0.0
             for x, p in seen:
@@ -2777,12 +2809,26 @@ class ShadowBook:
                                                for k, v in sorted(kinds.items(), key=lambda kv: -len(kv[1])))
         return line
 
+    def twin_call(self, t: ShadowTrade) -> tuple[str, str]:
+        """(the shadow twin's g+30 call: "sell" / "hold" / "late" / "", how it was read: "1-second path", "1-second
+        candles" or "1-minute candles"), from the stored 1-second call where there is one (structured), else from
+        the policy reason (third review, Oct 20: parsing prose dropped the "late" calls)."""
+        call = t.features.get("hybrid_1s")
+        if t.policy_src == "seconds" and isinstance(call, dict) and call.get("v") == HYBRID_1S_VERSION:
+            return call.get("call") or "", "1-second candles"
+        why = t.policy_reason or ""
+        c = ("hold" if why.startswith("held past") else "sell" if why.startswith("hybrid exit")
+             else "late" if why.startswith("held: no pool price") else "")
+        return c, "1-second path" if t.policy_src == "ticks" else "1-minute candles"
+
     def hybrid_call_line(self, closed_positions) -> str | None:
         """The hybrid's g+30 call, paper next to its shadow twin, coin by coin (outside review, Oct 19): how often they
-        agree, and what each disagreement cost. Paper decides on the first pool price in g+30..g+60 (none: kept, "late");
-        the twin on the 1-second path, or on 1-second candles."""
+        agree, how each twin was read, and what each disagreement cost. Paper decides on the first pool price in
+        g+30..g+60 (none: kept, "late"). Third review, Oct 20: "decision cost" prices paper's call on the twin's own
+        prices (paper kept a coin the twin sold: the twin's fixed sale against its hybrid sale), so it leaves out the
+        entry and fill differences the total gap carries; the clock counts only moves after the call."""
         twins = {t.mint: t for t in self.trades if t.closed and t.policy_key and t.policy_key == self.policy_key}
-        rows = []
+        rows, how = [], {}
         for r in closed_positions:
             if r["strategy"] != "boost" or r["mint"] not in twins or not r["entry_sol"]:
                 continue
@@ -2791,23 +2837,35 @@ class ShadowBook:
             except (TypeError, ValueError):
                 d = {}
             paper = d.get("hybrid_call") or ""
-            why = twins[r["mint"]].policy_reason or ""
-            twin = "hold" if why.startswith("held past") else "sell" if why.startswith("hybrid exit") else ""
-            if paper and twin:
-                rows.append((paper, twin, (r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, self.result(twins[r["mint"]]),
-                             d.get("migrated_moved_s") or 0.0))
+            t = twins[r["mint"]]
+            twin, method = self.twin_call(t)
+            if not (paper and twin):
+                continue
+            how[method] = how.get(method, 0) + 1
+            ref = t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+            decision = (ref - self.result(t)) if paper in ("hold", "late") and twin == "sell" else None
+            moved = (d.get("migrated_moved_s") or 0.0) - (d.get("hybrid_moved_s") or 0.0) \
+                if d.get("hybrid_moved_s") is not None else None
+            rows.append({"paper": paper, "twin": "hold" if twin == "late" else twin, "method": method,
+                         "pnl": (r["pnl_sol"] or 0.0) / r["entry_sol"] * 100, "twin_ret": self.result(t),
+                         "decision": decision, "moved": moved})
         if not rows:
             return None
-        same = [x for x in rows if (x[0] == "late" and x[1] == "hold") or x[0] == x[1]]
-        line = f"  g+30 call, paper vs shadow: {len(rows)} coins, the same call on {len(same)} ({len(same) / len(rows):.0%})"
+        same = [x for x in rows if (x["paper"] == "late" and x["twin"] == "hold") or x["paper"] == x["twin"]]
+        line = (f"  g+30 call, paper vs shadow: {len(rows)} coins (twins read on "
+                + ", ".join(f"{k} {v}" for k, v in sorted(how.items())) + f"), the same call on {len(same)} "
+                f"({len(same) / len(rows):.0%})")
         for p, s in (("hold", "sell"), ("late", "sell"), ("sell", "hold")):
-            xs = [x for x in rows if x[0] == p and x[1] == s]
+            xs = [x for x in rows if x["paper"] == p and x["twin"] == s]
             if xs:
+                dec = [x["decision"] for x in xs if x["decision"] is not None]
                 line += (f"; paper {'kept (no pool price by g+60)' if p == 'late' else p}, shadow {s}: {len(xs)}, "
-                         f"paper {statistics.mean(x[2] for x in xs):+.0f}% vs shadow {statistics.mean(x[3] for x in xs):+.0f}%")
-        moved = [x for x in rows if x[4] > 5]
-        if moved:
-            line += f"; graduation clock moved back 5 s+ after the call on {len(moved)}"
+                         f"paper {statistics.mean(x['pnl'] for x in xs):+.0f}% vs shadow "
+                         f"{statistics.mean(x['twin_ret'] for x in xs):+.0f}%"
+                         + (f", the call itself {statistics.mean(dec):+.1f} points on the shadow's prices" if dec else ""))
+        late = [x for x in rows if x["moved"] is not None and x["moved"] > 5]
+        if late:
+            line += f"; graduation clock moved back 5 s+ after the call on {len(late)}"
         return line
 
     def recording_line(self, now: float, hours: float = 24.0) -> str | None:

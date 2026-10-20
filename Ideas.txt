@@ -3550,6 +3550,24 @@ and graduation price curves (`memebot migration-curve`).
     buys. Removing most of them needs information we don't have yet at the buy (E's wallet clusters are the next try).
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: READ M WITH T; IF IT HOLDS, A SHADOW SKIP
 
+328. Two new never-graduate signals from the third outside review (Oct 20)   [PROPOSED: NEEDS NEW COLLECTORS]
+    (1) Repeat dump participants: skip when 10%+ of the supply is held by top-10 owners who took part in 2+ earlier
+    drains on other coins (a drain: the curve price to 15% or less of its level 120 s before; taking part: net sales
+    of 5%+ of that coin's supply in that window), both recorded completely 5 s+ before this decision; the history
+    built only from newly collected data. (2) Inventory concentrating before the buy: skip if, in [decision - 32 s,
+    decision - 2 s], one non-program owner receives 10%+ of the supply from 2+ distinct top-10 owners by plain
+    transfers (no swap in the transaction). The reviewer's protocol for both, to freeze before collecting: every new
+    rule buy, missing or late features = don't skip; 56 days from the first full UTC day after the freeze (no earlier
+    than Oct 22); primary = net points per baseline buy (a skipped buy counts 0); pass = +1 point or more, a one-sided
+    97.5% day-block bootstrap lower bound above 0 (20,000 draws, seed 325) and positive in each 28-day half, the two
+    sharing a 5% error budget; minimum 2,000 buys, 100 flagged on 20+ days, else INCONCLUSIVE; read once after the
+    window settles; a pass earns a second prospective check before any trading. Power to be simulated before starting.
+    Neither can run yet: (1) needs a drain index (which wallets sold into each drain, from the curve trades the bot
+    already fetches for its own coins only), (2) needs token-transfer monitoring of the top holders in the 30 s before
+    each buy (RPC per buy). The money lever is real (never-graduates ~-10 points a trade) but each collector is days of
+    work and costs RPC; after E, T and M read.
+    IMPORTANCE 6 | RISK - | COST RPC | EFFORT L | MY CALL: AFTER E/T/M READ; (1) FIRST IF E SHOWS CLUSTERS MATTER
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

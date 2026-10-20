@@ -196,3 +196,27 @@ def test_memebot_report_prints_both_lines(tmp_path, capsys):
     for text in (out, weekly):
         assert "buyback at our sale, 1 held coins that graduated" in text and "1 still IN_PROGRESS" in text
         assert "pool opening (first pool price after graduation" in text and "1.05x+ 1: +5.0% a trade" in text
+
+
+async def test_a_pool_price_is_judged_when_it_came_back_not_when_it_was_asked_for(tmp_path):
+    """Third outside review (Oct 20): a read asked at g+59 s and answered at g+65 s is past the hybrid's g+60 deadline:
+    the coin is kept ("late"), as paper does with no price in time, not judged on a stale clock."""
+    clock = SimClock()
+    eng = engine(tmp_path / "j.db", clock)
+    p = held(eng, since=59.0)
+
+    class SlowPools(Pools):
+        async def prices(self, pairs):
+            clock.advance(6)                                          # the answer takes 6 s
+            return await super().prices(pairs)
+    eng.pool_prices = SlowPools({"OPEN": GRAD_PRICE_SOL * 1.0})       # under 1.1x: on time it would be sold
+    await eng.fast_exits_once()
+    assert p.hybrid_call == "late" and p.is_open and p.hybrid_s == 65.0
+
+
+def test_the_feed_gap_is_kept_unrounded():
+    from memebot.strategy.boost import pace_features, slow_market
+    from .test_report_audit_oct11 import shadow
+    t = shadow(1, 1.79e9, 5.0)
+    t.features.update(pace_features({"g": 10, "launches": 300, "gap_s": 120.04}))
+    assert t.features["pace_gap_s"] == 120.04 and not slow_market(t, 40)   # 120.0 would have read as covered

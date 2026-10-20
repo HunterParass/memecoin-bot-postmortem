@@ -79,7 +79,7 @@ def test_the_first_decisive_run_is_the_verdict(tmp_path, capsys):
     db.unlink()
     journal(db, 12, lambda d, h: -30.0)
     nt.main(args)
-    first = json.loads((tmp_path / nt.VERDICT_FILE).read_text())
+    first = json.loads((tmp_path / nt.VERDICT_FILE).read_text())["night"]   # the shared registry (Oct 20)
     assert first["verdict"].startswith("PASS") and first["window"] == "2026-10-10 to 2026-10-21"
     capsys.readouterr()
     nt.main(args)

@@ -165,7 +165,8 @@ async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkey
     assert "Started night" in await tg.handle("/research night")
     assert "already running" in await tg.handle("/research paceweek")
     await asyncio.gather(*list(eng._bg_tasks))
-    assert ran == [[tb.sys.executable, "research/night_test.py"]]
+    cfg = str((tb.Path("config.yaml")).resolve())                  # the bot's own config (third review, Oct 20)
+    assert ran == [[tb.sys.executable, "research/night_test.py", "--config", cfg]]
     assert fake.sent[0].startswith("/research night\nVERDICT: INSUFFICIENT") and len(fake.sent) == 4
     assert all(len(t) <= 4000 for t in fake.sent)
     assert "Runs a pre-registered test" in await tg.handle("/research anything-else")
@@ -174,8 +175,8 @@ async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkey
     await tg.handle("/research entities")
     await asyncio.gather(*list(eng._bg_tasks))
     export = ran[0][-1]
-    assert ran[0][1:4] == ["-m", "memebot", "export-shadow"] and export.startswith("research/shadow_")
-    assert ran[1] == [tb.sys.executable, "research/nevergrad_entry_study.py", "--entities", export]
+    assert ran[0][1:6] == ["-m", "memebot", "--config", cfg, "export-shadow"] and export.startswith("research/shadow_")
+    assert ran[1] == [tb.sys.executable, "research/nevergrad_entry_study.py", "--config", cfg, "--entities", export]
 
 
 def test_research_steps_run_in_the_bot_folder_with_utf8_output():
@@ -216,6 +217,15 @@ async def test_switch_flips_only_the_tested_switches_to_their_frozen_values(tmp_
     done = await tg.handle("/switch slowmarket on yes")
     assert "0 -> 40" in done and eng.exit_code == EXIT_RESTART
     assert load_config(str(cfg_file)).strategies.boost.slow_market_max_grads == 40
+    # third review (Oct 20): the state comes from the file (the next start), one change waits for the restart
+    assert "slowmarket: on" in await tg.handle("/switch")
+    assert "waiting for the restart" in await tg.handle("/switch night off yes")
+    tg._switch_pending = None                                         # as after the restart
     await tg.handle("/switch night off yes")
     text = cfg_file.read_text(encoding="utf-8")
     assert load_config(str(cfg_file)).strategies.boost.skip_hours_utc == [] and "# the night" in text
+    assert not list(tmp_path.glob("*.switch.tmp"))                   # written next to it, then renamed over it
+    tg._switch_pending = None
+    eng.executor.simulated = False                                    # real money: changed at the PC only
+    assert "REAL money" in await tg.handle("/switch slowmarket off yes")
+    assert load_config(str(cfg_file)).strategies.boost.slow_market_max_grads == 40

@@ -154,10 +154,10 @@ def decide_exit(
             on_pool = snap is not None and snap.price_sol and (snap.dex_id or "").lower() != "pumpfun"
             if since > cfg.boost_hybrid_at_s + HYBRID_LATE_S:
                 pos.hybrid_held = True
-                pos.hybrid_call, pos.hybrid_s = "late", round(since, 1)
+                pos.hybrid_call, pos.hybrid_s, pos.hybrid_moved_s = "late", round(since, 1), pos.migrated_moved_s
             elif on_pool:
                 level = snap.price_sol * PUMP_TOTAL_SUPPLY_TOKENS / PUMP_GRADUATION_MCAP_SOL
-                pos.hybrid_x, pos.hybrid_s = round(level, 4), round(since, 1)
+                pos.hybrid_x, pos.hybrid_s, pos.hybrid_moved_s = round(level, 4), round(since, 1), pos.migrated_moved_s
                 if level >= cfg.boost_hybrid_hold_x:
                     pos.hybrid_held = True
                     pos.hybrid_call = "hold"

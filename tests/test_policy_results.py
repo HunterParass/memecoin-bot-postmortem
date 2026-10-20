@@ -16,25 +16,30 @@ from .test_report_audit_oct11 import NOW, shadow
 COSTS = SideCosts(buy_pct=1.25, sell_curve_pct=1.25, sell_amm_pct=1.25, fixed_pct=0.5)
 
 
-def path_for(t0, g, at30, at302):
-    """A 1-second path from t0 to g+320: flat at the graduation price, `at30` from g+30, `at302` from g+300."""
+def path_for(t0, g, at30, at302, start=30):
+    """A 1-second path from t0 to g+320: flat at the graduation price, `at30` from g+`start`, `at302` from g+300."""
     rows = []
     for s in range(0, int(g - t0) + 321):
         x = t0 + s
-        p = at302 if x >= g + 300 else at30 if x >= g + 30 else GRAD_PRICE_SOL
+        p = at302 if x >= g + 300 else at30 if x >= g + start else GRAD_PRICE_SOL
         rows.append([s, p])
     return {"t0": t0, "path": rows}
 
 
 def test_hybrid_on_a_path_sells_a_sliding_coin_and_keeps_a_strong_one():
     t0, g = 1000.0, 1600.0
-    # under 1.1x at 30 s: sold then, at 0.95x; the fixed sale at 300 s would have got 0.8x
+    # third review (Oct 20): a trade in second g+30 is known only at g+31, so the call at g+30 reads g+29's price
     res = hybrid_on_path(path_for(t0, g, 0.95 * GRAD_PRICE_SOL, 0.8 * GRAD_PRICE_SOL), g, -10.0, 30.0, 1.1, 300.0, 0.5)
+    assert res[1].startswith("hybrid exit: 1.00x at 30s")
+    # under 1.1x at 30 s (traded at 0.95x from g+29): sold then, at 0.95x; the fixed sale at 300 s would have got 0.8x
+    res = hybrid_on_path(path_for(t0, g, 0.95 * GRAD_PRICE_SOL, 0.8 * GRAD_PRICE_SOL, start=29), g, -10.0, 30.0, 1.1,
+                         300.0, 0.5)
     gross = 1 - 0.10 + 0.005
     assert res[0] == pytest.approx(-10.0 + (0.95 / 0.8 - 1) * gross * 100) and res[2] == "ticks"
     assert res[1].startswith("hybrid exit: 0.95x at 30s")
     # 1.2x at 30 s: held to the fixed sale, whatever it made
-    res = hybrid_on_path(path_for(t0, g, 1.2 * GRAD_PRICE_SOL, 0.8 * GRAD_PRICE_SOL), g, -10.0, 30.0, 1.1, 300.0, 0.5)
+    res = hybrid_on_path(path_for(t0, g, 1.2 * GRAD_PRICE_SOL, 0.8 * GRAD_PRICE_SOL, start=29), g, -10.0, 30.0, 1.1,
+                         300.0, 0.5)
     assert res[0] == -10.0 and res[1].startswith("held past 30s")
     # a path that doesn't reach g+30: no answer from it
     assert hybrid_on_path({"t0": t0, "path": [[0, 1.0], [10, 1.0]]}, g, -10.0, 30.0, 1.1, 300.0, 0.5) is None
@@ -55,12 +60,12 @@ def test_the_gate_and_the_size_line_read_the_trade_under_the_bots_exits(tmp_path
     cfg = Config()
     cfg.strategies.boost.skip_hours_utc = []
     book = boost_book(cfg, store)
-    assert book.policy_key == "hybrid 30s 1.1x, sale 300s"
+    assert book.policy_key == "hybrid 30s 1.1x, sale 300s, scoring v2"   # the scoring version (third review)
     t = shadow(1, NOW - 3600, -20.0)                     # the fixed sale lost 20% on a coin sliding to 0.8x
     t.graduated_at, t.exit_ts = NOW - 3000, NOW - 2690
     t.tick_ret_pct = -20.0
     book.trades = [t]
-    store.path_put(t.mint, t.ts, path_for(t.ts, t.graduated_at, 0.97 * GRAD_PRICE_SOL, 0.8 * GRAD_PRICE_SOL))
+    store.path_put(t.mint, t.ts, path_for(t.ts, t.graduated_at, 0.97 * GRAD_PRICE_SOL, 0.8 * GRAD_PRICE_SOL, start=29))
     assert book.result(t) == -20.0                       # not scored yet: the fixed sale
     assert book.policy_once(NOW) == 1
     assert t.policy_src == "ticks" and t.policy_reason.startswith("hybrid exit: 0.97x")

@@ -98,6 +98,12 @@ PRE-REGISTERED OCT 16, BEFORE ANY OF ITS DATA EXISTS: E, wallet clusters at the 
   untimed rows before it are counted and kept out of the test. A failed funder lookup is no longer kept as "no
   funder" (it is tried again at the next buy); a funder of 30+ wallets still links no one, and what its wallets hold
   is recorded (ent_public_pct, reported only).
+  AMENDED OCT 20, before E is read (a third outside review): the coverage share counts the top 10's holders whose
+  owner couldn't be resolved as untraced (they were left out of it); a snapshot read more than 60 s BEFORE the
+  replay's buy describes another moment and is missing too; E reads only with 200+ snapshots that count (400 buys
+  could otherwise pass with ten usable rows). What E tests: whether the clusters a delayed snapshot shows go with
+  never graduating (an association). A deployable skip also needs the funder lookups done before the decision
+  (ent_done_s, recorded, not gated): if E passes, that is measured before any trading change.
   READ ONCE, enforced (same review): E's and T's first decisive verdicts are written to entities_verdict.json next
   to the journal with their window, buys, the export's SHA-256 and where the results came from; a later run prints
   them first and its own numbers as reported only. E and T read independently: each on the first export where IT
@@ -203,6 +209,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registry  # noqa: E402
 import stop_loss_study as sl  # noqa: E402
 
 S_CSV = ROOT / "research/shadow_oct2.csv"
@@ -213,6 +220,8 @@ E_LEADS = ("E1", "E2", "E3")
 E_MIN_BUYS = 400
 E_MAX_READ_S = 10.0     # AMENDED OCT 19: a holder snapshot read later than this after the buy point is missing
 E_MIN_FOUND_PCT = 50.0  # AMENDED OCT 19 again: funders found for less of the top 10's holding: the snapshot is missing
+E_MAX_EARLY_S = 60.0    # AMENDED OCT 20: a snapshot read more than this BEFORE the replay's buy describes another moment
+E_MIN_COUNTING = 200    # AMENDED OCT 20: E reads only with this many snapshots that count (not just 400 buys)
 VERDICT_FILE = "entities_verdict.json"
 T_LEADS = ("T1", "T2")
 T_AFTER = "2026-10-16 22:18:24"     # the last trigger in F's export (research/shadow_oct16.csv)
@@ -357,7 +366,7 @@ def e_counts(r) -> bool:
     f = r["f"]
     dec, seen, found, b = num(f.get("ent_decided_at")), num(f.get("ent_seen_s")), num(f.get("ent_found_pct")), buy_ts(f)
     return (None not in (dec, seen, found, b) and seen <= E_MAX_READ_S and dec + seen <= b + E_MAX_READ_S
-            and found >= E_MIN_FOUND_PCT)
+            and dec + seen >= b - E_MAX_EARLY_S and found >= E_MIN_FOUND_PCT)
 
 
 def _e_flag(name: str, rows: list[dict]):
@@ -573,10 +582,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fresh", help="a newer `memebot export-shadow` CSV: the out-of-sample test F")
     ap.add_argument("--entities", help="an export with the wallet-cluster recording: the test E (Ideas #320)")
+    ap.add_argument("--config", help="the bot's config.yaml (where the verdict record lives; default: the repo's)")
     args = ap.parse_args()
     if args.entities:
         export = Path(args.entities)
-        record = verdict_record(export)
+        record = verdict_record(args.config)
+        if record is None:
+            return
         run_e(export, record)
         run_t(export, record)
         run_m(export, record)
@@ -618,6 +630,16 @@ def main() -> None:
         run_f(Path(args.fresh))
 
 
+def preflight(names, rows) -> str | None:
+    """Why a test can't be read (a lead with fewer than 10 buys carrying its feature), checked before any result is
+    printed (third review, Oct 20: a lead read and shown, then a later one missing, left nothing recorded)."""
+    for name in names:
+        _, flag = lead_flag(name, rows)
+        if sum(flag(r) is not None for r in rows) < 10:
+            return f"{name} has fewer than 10 buys with its feature"
+    return None
+
+
 def run_e(path: Path, record: Path | None = None) -> dict:
     """E, read once (PRE-REGISTERED OCT 16 and its amendments in the docstring). Returns {lead: call} (the recorded
     first verdict, once there is one) or {"E": why not read}."""
@@ -643,13 +665,17 @@ def run_e(path: Path, record: Path | None = None) -> dict:
     if len(E) < E_MIN_BUYS:
         print(f"  E: NOT READ YET, {len(E)} of {E_MIN_BUYS} buys: export again later")
         return first["calls"] if first else {"E": "not enough"}
+    counting = sum(1 for r in E if e_counts(r))
+    if counting < E_MIN_COUNTING:
+        print(f"  E: NOT READ YET, {counting} of {E_MIN_COUNTING} snapshots that count: export again later")
+        return first["calls"] if first else {"E": "not enough snapshots"}
+    if (why := preflight(E_LEADS, E)):
+        print(f"  E: not read yet ({why})")
+        return first["calls"] if first else {"E": "not enough rows with the feature"}
     decomposition(E, "E")
     calls = {}
     for name in E_LEADS:
         x = read_lead(name, E, "E", hybrid=True)
-        if not x:   # fewer than 10 buys carry it: not read (a missing recording mustn't become a final "no")
-            print(f"  {name} E  not enough rows with the feature: E is not read yet")
-            return first["calls"] if first else {"E": "not enough rows with the feature"}
         calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(E_LEADS) and x["lo"] > 0
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
         print(f"     -> {calls[name]}" + (" (after the verdict: reported only)" if first else ""))
@@ -669,13 +695,13 @@ def run_t(path: Path, record: Path | None = None) -> dict:
     if len(T) < E_MIN_BUYS:
         print(f"  T: NOT READ YET, {len(T)} of {E_MIN_BUYS} buys: export again later")
         return first["calls"] if first else {"T": "not enough"}
+    if (why := preflight(T_LEADS, T)):
+        print(f"  T: not read yet ({why})")
+        return first["calls"] if first else {"T": "not enough rows with the feature"}
     decomposition(T, "T")
     calls = {}
     for name in T_LEADS:
         x = read_lead(name, T, "T", hybrid=True)
-        if not x:   # fewer than 10 buys carry it: not read (a missing recording mustn't become a final "no")
-            print(f"  {name} T  not enough rows with the feature: T is not read yet")
-            return first["calls"] if first else {"T": "not enough rows with the feature"}
         calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(T_LEADS) and x["lo"] > 0
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
         print(f"     -> {calls[name]}" + (" (after the verdict: reported only)" if first else ""))
@@ -740,9 +766,7 @@ def kept_minus_flagged(rows, flags, key="ret", n=4000, seed=7):
 
 def recorded(record: Path | None, test: str) -> dict | None:
     """`test`'s first decisive verdict from the record (read once, Oct 19), printed first."""
-    if record is None or not record.exists():
-        return None
-    first = json.loads(record.read_text(encoding="utf-8")).get(test)
+    first = registry.first(record, test)
     if first:
         print(f"THE {test} VERDICT (first decisive read, {first['run_utc']}, triggers {first['window'][0]} to "
               f"{first['window'][1]}, {first['buys']} buys, export {first['export_sha256'][:16]}): {first['calls']}")
@@ -759,29 +783,26 @@ def keep(record: Path | None, test: str, first: dict | None, calls: dict, rows: 
         for r in rows:
             k = r["f"].get("policy_src") or "not scored under the bot's exits"
             srcs[k] = srcs.get(k, 0) + 1
-        data = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
-        data[test] = {"calls": calls, "window": [min(r["t"] for r in rows), max(r["t"] for r in rows)],
-                      "buys": len(rows), "export": str(export),
-                      "export_sha256": hashlib.sha256(export.read_bytes()).hexdigest(),
-                      "result": "ret_pct (the fixed sale, the registered result)",
-                      "reported_hybrid_sources": srcs,
-                      "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
-        record.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        registry.save(record, test, {
+            "calls": calls, "window": [min(r["t"] for r in rows), max(r["t"] for r in rows)], "buys": len(rows),
+            "export": str(export), "export_sha256": hashlib.sha256(export.read_bytes()).hexdigest(),
+            "result": "ret_pct (the fixed sale, the registered result)", "reported_hybrid_sources": srcs,
+            "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")})
         print(f"  {test}'s verdict written to {record}: later runs repeat it")
     return calls
 
 
-def verdict_record(export: Path) -> Path:
-    """Where E's and T's verdicts live: next to the journal (config.yaml's storage.db_path), as the other studies keep
-    theirs, else next to the export."""
-    cfg = ROOT / "config.yaml"
-    if cfg.exists():
-        try:
-            from memebot.config import load_config
-            return Path(load_config(str(cfg)).storage.db_path).resolve().parent / VERDICT_FILE
-        except Exception:
-            pass
-    return export.resolve().parent / VERDICT_FILE
+def verdict_record(config: str | None) -> Path | None:
+    """Where E's, T's and M's verdicts live: next to the journal of the bot's config (as the other studies keep
+    theirs). None when the config can't be read: the tests then aren't read at all (third review, Oct 20: a fallback
+    next to the export meant a fresh record wherever the export happened to be)."""
+    cfg = Path(config) if config else ROOT / "config.yaml"
+    try:
+        from memebot.config import load_config
+        return Path(load_config(str(cfg)).storage.db_path).resolve().parent / VERDICT_FILE
+    except Exception as exc:
+        print(f"can't read {cfg} ({exc}): the verdict record's place is unknown, so nothing is read")
+        return None
 
 
 def run_f(path: Path) -> dict:

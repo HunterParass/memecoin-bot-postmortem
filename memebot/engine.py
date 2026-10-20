@@ -364,7 +364,7 @@ class Engine:
                     pool_open_s=d.get("pool_open_s"), booked_sigs=list(d.get("booked_sigs") or []),
                     entry_sig=d.get("entry_sig"), entry_estimated=d.get("entry_estimated", False),
                     hybrid_call=d.get("hybrid_call", ""), hybrid_x=d.get("hybrid_x"), hybrid_s=d.get("hybrid_s"),
-                    migrated_moved_s=d.get("migrated_moved_s", 0.0),
+                    migrated_moved_s=d.get("migrated_moved_s", 0.0), hybrid_moved_s=d.get("hybrid_moved_s"),
                 )
                 pos.last_update = self.clock.now()   # the restart gap isn't "no price data" (engine audit, Oct 6)
                 # the on-chain curve read decides first whether a curve coin graduated while the bot was off: the
@@ -1483,9 +1483,10 @@ class Engine:
             if again and self.risk.slots_full("boost", self.portfolio, cfg.max_positions):
                 continue
             if st is not None and self.shadow is not None and not again:
-                # the market's pace at the buy decision (#157), bought or not
+                # the market's pace at the bot's own decision (#157), bought or not; the replay's count comes later
                 try:
-                    feats = pace_features(self.store.market_pace(now))
+                    feats = pace_features(self.store.market_pace(now), "pace_live")
+                    feats["pace_live_at"] = round(now, 1)
                 except Exception as exc:
                     log.debug("market pace read failed: %s", exc)
                     feats = {}
@@ -2033,6 +2034,9 @@ class Engine:
         except Exception as exc:
             log.debug("on-chain pool prices failed: %s", exc)
             prices = {}
+        # judged at the moment the prices came back, not when they were asked for: a read asked at g+59 s and
+        # answered at g+65 s is a g+65 s price (outside review, Oct 20: the hybrid's g+60 deadline let it through)
+        now = self.clock.now()
         for p in held:
             pp = prices.get(p.mint)
             if pp is None:
@@ -2090,6 +2094,7 @@ class Engine:
         except Exception as exc:
             log.debug("on-chain curve prices failed: %s", exc)
             return []
+        now = max(now, self.clock.now())   # the prices are as of their answer (Oct 20)
         jobs = []
         for p in positions:
             cp = curves.get(p.mint)

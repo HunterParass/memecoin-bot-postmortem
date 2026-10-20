@@ -115,7 +115,12 @@ def test_e_counts_only_timely_traced_snapshots_and_they_alone_set_the_cuts(tmp_p
     assert all(flag(r) is None for r in late)
     # funders found for under half of the top 10's holding: missing, not "no cluster"
     e_export(p, 600, found=lambda i: 30.0)
-    assert ng.run_e(p) == {"E": "not enough rows with the feature"} and "0 that count" in capsys.readouterr().out
+    assert ng.run_e(p) == {"E": "not enough snapshots"} and "0 that count" in capsys.readouterr().out
+    # a few that count among 400+ buys aren't enough either (third review: 200 needed), and nothing about the
+    # outcomes is printed before that is known
+    e_export(p, 600, found=lambda i: 80.0 if i < 150 else 30.0)
+    assert ng.run_e(p) == {"E": "not enough snapshots"}
+    assert "never graduated" not in capsys.readouterr().out
     # read after the rule's buy in the replay (the decision itself came 20 s after it): missing
     rows = ng.shadow_rows(p)
     r = dict(rows[0], f=dict(rows[0]["f"], ent_found_pct="80", ent_decided_at=str(ng.buy_ts(rows[0]["f"]) + 20)))

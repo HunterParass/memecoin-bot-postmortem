@@ -28,11 +28,37 @@ class FlakyRpc:
 
 async def test_a_failed_funder_lookup_is_tried_again_and_only_a_real_answer_is_kept():
     store = Store(":memory:")
-    tr = FunderTracer(store, FlakyRpc())
+    rpc = FlakyRpc()
+    tr = FunderTracer(store, rpc)
     assert await tr.funders(["W1"]) == {}             # a rate limit: no answer, nothing kept
     assert store.query("SELECT COUNT(*) n FROM wallet_funders")[0]["n"] == 0
+    assert await tr.funders(["W1"]) == {} and rpc.calls == 1   # third review: not asked again within the cooldown
+    tr._retry_at.clear()                              # ...ten minutes later
     assert await tr.funders(["W1"]) == {"W1": UNKNOWN}   # asked again: this time an answer, kept
     assert tr.cached(["W1"]) == {"W1": UNKNOWN}
+
+
+class SlowRpc:
+    def __init__(self):
+        self.calls = 0
+
+    async def get_signatures(self, wallet, limit=1000):
+        self.calls += 1
+        await asyncio.sleep(0.01)
+        return []
+
+
+async def test_one_lookup_per_wallet_at_a_time_and_old_unknowns_are_traced_once_more():
+    store = Store(":memory:")
+    rpc = SlowRpc()
+    tr = FunderTracer(store, rpc)
+    a, b = await asyncio.gather(tr.funders(["W2"]), tr.funders(["W2"]))   # two buys asking at once
+    assert a == b == {"W2": UNKNOWN} and rpc.calls == 1
+    # an "unknown" kept before Oct 20 may have been a failed lookup: traced again; a later one is trusted
+    store.conn.execute("INSERT INTO wallet_funders(wallet, funder, checked) VALUES ('OLD', '', 1000)")
+    assert tr.cached(["OLD", "W2"]) == {"W2": UNKNOWN}
+    await tr.funders(["OLD"])
+    assert rpc.calls == 2 and tr.cached(["OLD"]) == {"OLD": UNKNOWN}
 
 
 def day(d):
@@ -75,14 +101,35 @@ def test_forward_checks_keep_the_unresolved_gate():
 
 
 def test_each_forward_check_needs_its_own_discovery_lead():
-    checks = pw.forward_checks("unused.db", None, "2026-10-17", 40.0,
-                               {"P": {"verdict": "NO", "end": "2026-10-16"}})
+    """Third review (Oct 20): the record, not the command, dates each check and gives P's cut."""
+    checks = pw.forward_checks("unused.db", None, {"P": {"verdict": "NO", "end": "2026-10-16"}}, "2026-10-17", 40.0)
     assert checks[0][0] == "NO FORWARD CHECK" and "P: its discovery verdict was NO" in checks[0][1][0]
-    assert checks[1][0] == "NO FORWARD CHECK" and "W: its discovery verdict is not decided yet" in checks[1][1][0]
-    checks = pw.forward_checks("unused.db", None, "2026-10-17", None,
-                               {"W": {"verdict": "NOT ENOUGH YET", "end": "2026-10-16"}})
-    assert len(checks) == 1 and "W: its discovery verdict is NOT ENOUGH YET" in checks[0][1][0]
+    assert checks[1][0] == "NO FORWARD CHECK" and "W: no discovery verdict" in checks[1][1][0]
+    assert pw.forward_checks("unused.db", None, {})[0][0] == "NO FORWARD CHECK"   # no record: nothing runs
+    lead = {"verdict": "LEAD: freeze G <= 40 and measure it for two weeks", "end": "2026-10-16"}
+    assert pw.record_cut(lead) == 40.0 and pw.record_cut({"verdict": "NO"}) is None
+    v, lines = pw.forward_checks("unused.db", None, {"P": lead}, "2026-10-18", None)[0]
+    assert v == "REFUSED" and "fixes 2026-10-17 and G <= 40.0" in lines[0]
+    assert pw.forward_checks("unused.db", None, {"P": lead}, None, 35.0)[0][0] == "REFUSED"
     assert pw.next_day("2026-10-16") == "2026-10-17" and pw.next_day("2026-10-31") == "2026-11-01"
+
+
+def test_the_registry_keeps_a_first_verdict_when_its_json_is_lost(tmp_path):
+    import registry
+    rec = tmp_path / "v.json"
+    registry.save(rec, "P", {"verdict": "LEAD"})
+    registry.save(rec, "P", {"verdict": "NO"})                         # a later one never replaces the first
+    assert registry.first(rec, "P") == {"verdict": "LEAD"}
+    rec.unlink()                                                      # the JSON gone: the log still holds it
+    assert registry.first(rec, "P") == {"verdict": "LEAD"} and registry.first(rec, "W") is None
+
+
+def test_w_gates_every_ended_candidate_week_before_choosing():
+    start = day(2)
+    rows = week_rows([day(9), day(16)])                               # week 1 has no resolved buys at all
+    stuck = [start + 3600 * k for k in range(20)]                     # ...because its 20 buys are unresolved
+    v, lines = pw.confirm_week(rows, start, day(30), stuck)
+    assert v == "NOT ENOUGH DATA"                                     # it used to choose weeks 2-3 and pass
 
 
 async def test_research_saves_the_whole_output_masks_secrets_and_leads_with_the_verdicts(monkeypatch, tmp_path):

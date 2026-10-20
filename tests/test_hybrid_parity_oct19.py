@@ -52,11 +52,19 @@ def test_the_report_sets_the_paper_call_next_to_the_shadow_twins():
         st.exit_ts, st.ret_pct, st.reason = NOW - 60, 99.0, "sold into BOOST"
         st.policy_key, st.policy_reason, st.policy_ret_pct = book.policy_key, twin_why, twin_ret
         rows.append({"strategy": "boost", "mint": st.mint, "entry_sol": 0.05, "pnl_sol": paper_ret / 100 * 0.05,
-                     "exit_reason": "x", "data": json.dumps({"hybrid_call": paper, "migrated_moved_s": 12.0 if i == 1 else 0})})
+                     "exit_reason": "x", "data": json.dumps({"hybrid_call": paper, "migrated_moved_s": 12.0 if i == 1 else 0,
+                                                             "hybrid_moved_s": 0.0})})
     line = book.hybrid_call_line(rows)
-    assert "4 coins, the same call on 2 (50%)" in line
-    assert "paper hold, shadow sell: 1, paper -93% vs shadow +15%" in line
+    assert "4 coins (twins read on 1-minute candles 4), the same call on 2 (50%)" in line
+    # third review (Oct 20): the call's own cost on the twin's prices (its fixed sale +99% vs its hybrid sale +15%)
+    assert "paper hold, shadow sell: 1, paper -93% vs shadow +15%, the call itself +84.0 points" in line
     assert "paper kept (no pool price by g+60), shadow sell: 1, paper -60% vs shadow +5%" in line
     assert "graduation clock moved back 5 s+ after the call on 1" in line
+    # a move before the call (recorded at the call) isn't counted as after it; a twin's own "late" call is read
+    rows[1]["data"] = json.dumps({"hybrid_call": "hold", "migrated_moved_s": 12.0, "hybrid_moved_s": 12.0})
+    twin = next(t for t in book.trades if t.mint == rows[0]["mint"])
+    twin.policy_reason = "held: no pool price by 60s (1 s)"
+    line = book.hybrid_call_line(rows)
+    assert "moved back" not in line and "the same call on 2" in line
     # the gap line compares the twins under the bot's exits now, not the fixed sale (all 99% here)
     assert "their shadow twins +15.5%" in book.paper_vs_shadow(rows)

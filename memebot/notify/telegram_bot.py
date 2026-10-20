@@ -50,12 +50,13 @@ log = logging.getLogger(__name__)
 MAX_COMMAND_AGE_S = 300   # a command sent while the bot was down is not run hours later when it comes back
 ROOT = Path(__file__).resolve().parents[2]
 # /research: a fixed list (nothing from the message reaches the command line); each runs with the bot's own Python
+# {config}: the config file the bot runs with, so a test reads this bot's journal (third review, Oct 20)
 RESEARCH = {
-    "night": [["research/night_test.py"]],
-    "paceweek": [["research/pace_week_study.py"]],
-    "paceconfirm": [["research/pace_week_study.py", "--confirm-from", "2026-10-17", "--cut", "40"]],
-    "entities": [["-m", "memebot", "export-shadow", "{export}"],
-                 ["research/nevergrad_entry_study.py", "--entities", "{export}"]],
+    "night": [["research/night_test.py", "--config", "{config}"]],
+    "paceweek": [["research/pace_week_study.py", "--config", "{config}"]],
+    "paceconfirm": [["research/pace_week_study.py", "--config", "{config}", "--confirm"]],
+    "entities": [["-m", "memebot", "--config", "{config}", "export-shadow", "{export}"],
+                 ["research/nevergrad_entry_study.py", "--config", "{config}", "--entities", "{export}"]],
 }
 # /switch: the trading switches a pre-registered test decides, each with the one value its test froze (nothing from
 # the message reaches config.yaml but the name and on/off). Changing one starts a new certification test.
@@ -67,7 +68,9 @@ SWITCHES = {
 }
 RESEARCH_TIMEOUT_S = 1800.0
 MESSAGE_CHARS, MAX_MESSAGES = 3900, 6
-VERDICT_LINE = re.compile(r"VERDICT|->|NOT READ|NOT ENOUGH|NOT YET|HOLDS|ADOPT|PASSES")
+# a line that says what a test decided, or why it didn't (any case: "not enough rows with the feature")
+VERDICT_LINE = re.compile(r"verdict|->|not read|not enough|not yet|holds|adopt|passes|insufficient|refused|"
+                          r"no forward check|written to|stopped", re.IGNORECASE)
 
 HELP = (
     "memebot commands:\n"
@@ -82,23 +85,30 @@ HELP = (
 )
 
 
+def setting_in_file(path: str, key: str):
+    """The value `key` will have when the bot next starts from this config file."""
+    from ..config import load_config
+
+    return functools.reduce(getattr, key.split("."), load_config(path))
+
+
 def write_setting(path: str, key: str, value) -> str | None:
     """Set one dotted setting in the config file, keeping its comments (as `memebot set`). The edited file must load
-    or nothing is written (raises). Returns the old value as written (None: it wasn't in the file)."""
-    import tempfile
-
-    from ..config import load_config
+    AND give `key` exactly `value`, or nothing is written (raises). Written next to the file, then renamed over it, so
+    a crash midway leaves the old file (third review, Oct 20). Returns the old value as written (None: not there)."""
     from ..utils.yaml_edit import set_value
 
     p = Path(path)
     text, old = set_value(p.read_text(encoding="utf-8-sig"), key, value)
-    with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as tmp:
-        tmp.write(text)
+    tmp = p.with_name(p.name + ".switch.tmp")
+    tmp.write_text(text, encoding="utf-8")
     try:
-        load_config(tmp.name)
+        got = setting_in_file(str(tmp), key)
+        if got != value:
+            raise ValueError(f"the edited file would give {key} = {got!r}, not {value!r} (an unusual layout?)")
+        os.replace(tmp, p)
     finally:
-        Path(tmp.name).unlink(missing_ok=True)
-    p.write_text(text, encoding="utf-8")
+        tmp.unlink(missing_ok=True)
     return old
 
 
@@ -291,8 +301,9 @@ class TelegramCommander:
         try:
             export = f"research/shadow_{time.strftime('%Y%m%d', time.gmtime())}.csv"
             out = []
+            config = str(Path(self.engine.config_path or "config.yaml").resolve())
             for step in RESEARCH[name]:
-                argv = [sys.executable, *(a.replace("{export}", export) for a in step)]
+                argv = [sys.executable, *(a.replace("{export}", export).replace("{config}", config) for a in step)]
                 code, text = await asyncio.to_thread(run_research, argv)
                 out.append(text.strip())
                 if code != 0:
@@ -303,8 +314,9 @@ class TelegramCommander:
             try:
                 folder = Path(self.engine.cfg.storage.log_dir) / "research"
                 folder.mkdir(parents=True, exist_ok=True)
-                saved = folder / f"{name}_{time.strftime('%Y%m%d_%H%M%S', time.gmtime())}.txt"
-                saved.write_text(text, encoding="utf-8")
+                target = folder / f"{name}_{time.strftime('%Y%m%d_%H%M%S', time.gmtime())}.txt"
+                target.write_text(text, encoding="utf-8")
+                saved = target   # only once it is really written (third review, Oct 20)
             except Exception as exc:
                 log.warning("couldn't save the /research output: %s", exc)
             await self.reply_long(text, saved)
@@ -332,20 +344,35 @@ class TelegramCommander:
             return
         where = f"the whole output is saved on the PC: {saved}" if saved else "the whole output couldn't be saved"
         verdicts = [x.strip() for x in text.splitlines() if VERDICT_LINE.search(x)]
-        head = "\n".join([f"Long output ({len(chunks)} messages); {where}. Its verdict lines:"]
-                         + (verdicts or ["(none found)"]))
-        await self.reply(head[:MESSAGE_CHARS])
-        for c in chunks[:MAX_MESSAGES - 2]:
+        # the verdict lines first, over as many messages as they need (never cut); then the start of the output
+        head, cur = [], f"Long output ({len(chunks)} messages); {where}. Its verdict lines:\n"
+        for line in verdicts or ["(none found)"]:
+            if len(cur) + len(line) + 1 > MESSAGE_CHARS:
+                head.append(cur)
+                cur = ""
+            cur += line[:MESSAGE_CHARS - 1] + "\n"
+        head.append(cur)
+        for h in head:
+            await self.reply(h)
+        for c in chunks[:max(1, MAX_MESSAGES - len(head) - 1)]:
             await self.reply(c)
         await self.reply(f"(cut here: {where})")
 
     async def _switch(self, args: list[str]) -> str:
         """/switch: list the SWITCHES; /switch <name> on|off asks for a 'yes'; with it, writes config.yaml and
         restarts the bot."""
+        from ..config import Secrets
+        from ..utils.logging import redact
+
         e = self.engine
         state = {}
         for name, (key, on, off, _) in SWITCHES.items():
-            cur = functools.reduce(getattr, key.split("."), e.cfg)
+            # what the file says (the next start), not the settings this process started with (third review, Oct 20:
+            # "on" then "off" before the restart answered "already off" while the file said on)
+            try:
+                cur = setting_in_file(e.config_path, key) if e.config_path else functools.reduce(getattr, key.split("."), e.cfg)
+            except Exception:
+                cur = functools.reduce(getattr, key.split("."), e.cfg)
             state[name] = "on" if cur == on else "off" if cur == off else f"set to {cur} by hand"
         if not args or args[0].lower() not in SWITCHES:
             return "\n".join(["Trading switches (changing one starts a new certification test):"]
@@ -365,15 +392,19 @@ class TelegramCommander:
             return "I'm not running under `memebot supervise`, so nothing would start me again. Not changing it."
         if not e.config_path:
             return "I don't know which config file I was started with. Not changing it."
+        if not e.executor.simulated:   # third review, Oct 20: trading settings for real money are changed at the PC
+            return f"The bot trades REAL money: change this at the PC (memebot set {key}=...), not from Telegram."
+        if getattr(self, "_switch_pending", None):
+            return f"A change is waiting for the restart ({self._switch_pending}). Send it again once I'm back."
         value = on if want == "on" else off
         if len(args) < 3 or args[2].lower() != "yes":
-            money = "REAL money" if not e.executor.simulated else "paper"
             return (f"This sets {key} to {value} in {Path(e.config_path).name} and restarts the bot: it changes what "
-                    f"it buys ({money}) and starts a new certification test. Send '/switch {name} {want} yes'.")
+                    f"paper buys and starts a new certification test. Send '/switch {name} {want} yes'.")
         try:
             old = await asyncio.to_thread(write_setting, e.config_path, key, value)
         except Exception as exc:
-            return f"Not changed: {exc}"
+            return redact(f"Not changed: {exc}", Secrets.from_env().secret_values())
+        self._switch_pending = f"/switch {name} {want}"
         e.request_restart(f"/switch {name} {want} on Telegram")
         return f"{key}: {old if old is not None else '(default)'} -> {value}. Restarting; the 'started' message follows."
 

@@ -234,6 +234,7 @@ class Position:
     hybrid_x: float | None = None
     hybrid_s: float | None = None
     migrated_moved_s: float = 0.0
+    hybrid_moved_s: float | None = None   # migrated_moved_s when the g+30 call was made (third review, Oct 20)
     pool_open_x: float | None = None     # the first on-chain PumpSwap price read after graduation, over the nominal
                                          # graduation price (#286: since Oct 8 the completing buy can keep buying into
                                          # the pool, so it can open above 1.0x; measured, not traded on)

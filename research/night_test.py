@@ -58,6 +58,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registry  # noqa: E402
 
 START = datetime(2026, 10, 10, tzinfo=timezone.utc).timestamp()
 SETTLE_S = 6 * 3600.0
@@ -218,7 +220,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no journal at {db}")
         return 1
     record = Path(db).resolve().parent / VERDICT_FILE
-    first = json.loads(record.read_text()) if record.exists() else None
+    first = registry.first(record, "night")
+    if first is None and record.exists():   # written before Oct 20: the whole file was the verdict
+        old = json.loads(record.read_text(encoding="utf-8"))
+        first = old if "verdict" in old else None
     if first:
         print(f"THE VERDICT (first decisive run, {first['run_utc']}, window {first['window']}): {first['verdict']}")
         print("The numbers below are after the verdict: reported only.\n")
@@ -230,8 +235,8 @@ def main(argv: list[str] | None = None) -> int:
     print("\n".join(lines))
     print(f"  VERDICT: {verdict}" + (" (after the verdict: not a decision)" if first else ""))
     if not first and not verdict.startswith("INSUFFICIENT"):
-        record.write_text(json.dumps({"verdict": verdict, "window": window, "sources": src,
-                                      "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}, indent=1))
+        registry.save(record, "night", {"verdict": verdict, "window": window, "sources": src,
+                                        "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")})
         print(f"  written to {record}: later runs repeat it")
     return 0
 

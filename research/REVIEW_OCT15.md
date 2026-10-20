@@ -194,3 +194,33 @@ begins at the first midnight after the home PC pulls), so the broader fingerprin
 None of this changes what the bot buys or sells. Any version-1 score a journal holds is scored again by itself. E's
 data starts with the pull that carries this version: at ~60 rule buys a day it needs about a week for its 400 buys,
 so E reads from about a week after that pull; T (no timing involved) reads from Oct 24 as planned.
+
+
+## The third review of Oct 20 (GPT read-only, the diff ff28db2..d8078fd), checked and fixed
+
+| # | Claim | Verdict | Done |
+|---|---|---|---|
+| 1 | The paper bot stamps a pool price with the time it asked, so an answer at g+65 passes the g+60 deadline | Holds | `fast_exits_once` (and the curve reads) judge prices at the time they came back; a test fails on the old code |
+| 2 | The 1-second scores don't reproduce paper's quote failures and clock; the tick path reads a trade at its own second (look-ahead) | The second holds; the first is by design | `path_known_price`: a trade is known once its second is over, on the path as on the candles (the hybrid, the exit-timing and spike lines). The shadow book scores the RULE with prices as they were; paper's own misses (no quote, a late clock) are what the parity line measures, not something to copy into the book. Scoring is versioned (`POLICY_SCORING_VERSION` 2, in `policy_key`), so every trade is scored again |
+| 3 | Trades whose version-1 tries ran out keep their biased candle score for good | Holds | Tries count per method version (`hybrid_1s_tries_v2`); why a reading failed is recorded; a stored 1-second call is reused when a trade is scored again (no new request) |
+| 4 | Certification can mix scoring rules: the fingerprint lacks the scoring versions, and a day can be written before its trades' final scores | Holds | Both versions are in the fingerprint (a change starts the next test number; old ledgers stay as they were); a day is written only once its trades are finally scored, or 48 h after it ends |
+| 5 | P's forward check can run without its record, or on a date and cut the command gives | Holds | The record dates each check and gives P's cut (from "cut", or the verdict's "G <= c" for older records); a command that disagrees is refused; no record, no check. `/research paceconfirm` now passes `--confirm` only |
+| 6 | P/W read today's night and small-buy settings; /research reads the repo's config, not the bot's | Holds | P/W's population is frozen as the discovery read it (night skip on, small-buy and slow-market skips off); /research passes the bot's own config to every step |
+| 7 | The slow-market count mixes the bot's decision-time count with the replay's; the gap was rounded | Holds | `pace_live_*` (the bot's decision) and `pace_*` (the replay's buy, which the rule results use) are kept apart; the gap is kept to the millisecond; the scorecard says "the rule buys these", not "were bought" |
+| 8 | E's coverage leaves unresolved owners out of its denominator; 400 buys can pass with 10 usable rows | Holds | Coverage is over the whole top 10's holding; E reads only with 200+ snapshots that count (amended before E is read) |
+| 9 | E tests a delayed snapshot, not a deployable filter; no lower bound against the replay's buy | Holds | Stated in the pre-registration (an association; deployability measured before any trading change); a snapshot more than 60 s before the replay's buy is missing |
+| 10 | Read-once depends on files and order: E/T fell back to the export's folder; outcomes printed before a later lead turned out unreadable; forward checks weren't kept | Holds | `research/registry.py`: a record plus an append-only log, the first verdict in either counts, the JSON replaced atomically; E/T/M refuse to read without the bot's config; every lead is checked readable before any outcome is printed; forward checks keep their first verdict |
+| 11 | W chooses weeks before the unresolved gate; its deadline wording | Holds | The gate covers every candidate week that has ended before any is chosen; the deadline is stated exactly (the first four ISO weeks starting on or after the date) |
+| 12 | The parity line accepts minute-candle twins, drops "late", miscounts clock moves, mixes entry differences into the cost | Holds | Structured twin calls (and how each was read, counted); "late" read; clock moves counted after the call only (`hybrid_moved_s`); "the call itself" priced on the twin's own prices, apart from the total gap |
+| 13 | /switch writes non-atomically, doesn't verify the result, reads stale state, works in live, errors unredacted | Holds | Written beside the file and renamed over it after checking the setting comes out as asked; state read from the file; one change per restart; refused in live mode (change real-money settings at the PC); errors redacted |
+| 14 | Failed funder lookups retried at every buy; old "unknown" entries stuck | Holds | A 10-minute cooldown per failing wallet; one lookup per wallet at a time, shared; "unknown" entries kept before Oct 20 are traced once more |
+| 15 | The /research summary misses lowercase stops, cuts its header, claims a file it didn't save | Holds | Case-insensitive, wider verdict-line match; the verdict lines span as many messages as they need; "saved" only after the write succeeds |
+
+Part B, recorded not built: two new entry hypotheses (repeat dump participants among the holders; transfers concentrating
+inventory before the buy) need collectors we don't have; they are written up with the reviewer's protocol in Ideas #328.
+The reviewer's ranking (night best supported, then P; T most exposed to noise) and its caution that our studies overlap
+in dates and scoring, so they aren't independent confirmations, are noted; a joint false-positive estimate is open.
+
+What this costs: every policy result is scored again (from the journal; the 1-second calls are reused), and the
+certification test restarts under the next number when the home PC updates. Trading is unchanged except the paper bot's
+g+30 deadline, now judged on the price's real arrival.

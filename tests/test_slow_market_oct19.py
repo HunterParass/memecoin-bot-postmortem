@@ -85,7 +85,7 @@ def test_the_rule_as_it_trades_leaves_slow_buys_out_only_with_the_skip_on():
     assert len(kept) == 31
     lines = book.scorecard(now)
     line = next(x for x in lines if x.startswith("  slow market (40 or fewer"))
-    assert "the skip is off, so these were bought): 10, graduated 100%, averaged -20.0%" in line
+    assert "the skip is off: the rule buys these): 10, graduated 100%, averaged -20.0%" in line
     assert "the rest 20, graduated 100%, averaged +10.0%" in line
     assert any("1 more buys had the feeds down" in x for x in lines)
     assert any("/research paceconfirm" in x for x in lines)

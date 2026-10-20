@@ -1575,7 +1575,7 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     assert [p.mint for p in eng.portfolio.open_positions()] == ["FAST"]
     fast = next(t for t in eng.shadow.trades if t.mint == "FAST")
     assert fast.decision == "bought" and fast.features["held_buy_level_s"] == 30.0
-    assert fast.features["pace_g"] == 0 and fast.features["pace_gap_s"] == 3600.0   # #157: no feed in this test
+    assert fast.features["pace_live_g"] == 0 and fast.features["pace_live_gap_s"] == 3600.0   # #157: no feed here
     clock.advance(30)
     eng.boost_api = FakeScanApi([coin("W", frac=0.86, now=NOW)])
     assert await eng.boost_once() == 0                              # reached 85%: the wait starts

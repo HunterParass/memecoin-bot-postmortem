@@ -53,7 +53,10 @@ async def test_a_candle_scored_trade_is_scored_again_on_one_second_prices():
     book, t = book_with({25: 1.05, 28: 1.02, 31: 1.00, 40: 1.6})
     assert await book.hybrid_seconds_once(NOW) == 1
     assert t.policy_src == "seconds" and t.policy_ret_pct == pytest.approx(sold_at(book, 1.00), abs=1e-3)
-    assert t.features["hybrid_1s"] == {"v": HYBRID_1S_VERSION, "call": "sell", "at_s": 30.0, "carried": False}
+    call = t.features["hybrid_1s"]
+    assert {k: call[k] for k in ("v", "call", "at_s", "carried")} == {"v": HYBRID_1S_VERSION, "call": "sell",
+                                                                       "at_s": 30.0, "carried": False}
+    assert call["seen"] == pytest.approx(1.02 * GRAD_PRICE_SOL) and call["fill"] == pytest.approx(1.00 * GRAD_PRICE_SOL)
     assert book.result(t) == pytest.approx(sold_at(book, 1.00), abs=1e-3)
     assert await book.hybrid_seconds_once(NOW) == 0                  # once
     # 1.1x+ at g+30: held, the fixed sale stands
@@ -97,3 +100,26 @@ async def test_version_one_scores_are_scored_again():
     book, t = book_with({28: 1.02, 31: 1.00})
     t.policy_src, t.policy_ret_pct = "seconds", -50.0                # scored by version 1, no version recorded
     assert await book.hybrid_seconds_once(NOW) == 0 and t.policy_key == ""   # back to policy_once's candle score
+
+
+async def test_tries_count_per_version_and_a_stored_call_is_reused_when_the_trade_is_scored_again():
+    """Third review, Oct 20: version 1's three failed tries (wrong units) mustn't keep a trade on its candle score;
+    a re-score (a new scoring version) reuses the stored 1-second call instead of asking again."""
+    book, t = book_with({28: 1.02, 31: 1.00})
+    t.features["hybrid_1s_tries"] = 3                                # version 1 gave up
+    assert await book.hybrid_seconds_once(NOW) == 1 and t.policy_src == "seconds"
+    first = t.policy_ret_pct
+    t.policy_key, t.policy_src, t.policy_ret_pct = "", "", None    # scored again under a new key
+    book.trades = [t]
+    t.exit_ts = t.graduated_at + 302
+    book.policy_once(NOW)
+    assert t.policy_src == "seconds" and t.policy_ret_pct == pytest.approx(first) and len(book.record_api.calls) == 1
+
+
+def test_a_path_price_is_known_once_its_second_is_over():
+    from memebot.strategy.boost import path_known_price
+    path = {"t0": 1000.4, "path": [[29, 1.0], [30, 2.0]]}           # trades in seconds 1030 and 1031
+    assert path_known_price(path, 1030.5) is None                    # 1030's trade isn't known until 1031
+    assert path_known_price(path, 1031.0) == 1.0
+    assert path_known_price(path, 1031.9) == 1.0 and path_known_price(path, 1032.0) == 2.0
+    assert path_known_price(path, 1040.0) is None                    # the path stops long before: unknown

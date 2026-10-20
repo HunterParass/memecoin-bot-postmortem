@@ -51,6 +51,9 @@ MIN_DAYS, MIN_FILLS = 14, 1000
 SETTLE_S = 6 * 3600.0       # a day's buys are all settled 6 h after it ends (the longest hold)
 LEDGER_AT_S = SETTLE_S + 3600.0   # ...and written into the ledger an hour after that (the replays catch up)
 START_GRACE_S = 3600.0      # after a start the bot waits this long before writing (the replays of the gap catch up)
+# a day waits for its trades' final scores (third review, Oct 20: a day was written while some trades were still to be
+# scored again) for at most this long after it ends; a trade still unscored then is written with the score it has
+SCORING_WAIT_S = 48 * 3600.0
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
@@ -92,6 +95,9 @@ def policy_fingerprint(cfg, fill_model: int) -> str:
     }
     if b.slow_market_max_grads:   # Oct 19 (#157): only when on, so the fingerprint of a bot that never uses it stays put
         keys["boost"]["slow_market_max_grads"] = b.slow_market_max_grads
+    # how results are scored (third review, Oct 20): a scoring change starts a new test, as a settings change does
+    from .boost import HYBRID_1S_VERSION, POLICY_SCORING_VERSION
+    keys["scoring"] = {"policy": POLICY_SCORING_VERSION, "seconds": HYBRID_1S_VERSION}
     return hashlib.sha256(json.dumps(keys, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
 
@@ -150,6 +156,22 @@ def ensure_test(store, fingerprint: str, now: float) -> dict:
         store.kv_set(KV_KEY, t)
     _record(store, past, t)
     return t
+
+
+def scoring_pending(book, t) -> bool:
+    """A closed trade whose result can still change: not yet scored under the bot's current exits and scoring version,
+    or a 1-minute candle score the 1-second rescoring hasn't settled (ShadowBook.hybrid_seconds_once)."""
+    if not t.closed or t.exit_ts is None:
+        return False
+    key = getattr(book, "policy_key", "")
+    if not key:
+        return False
+    if t.policy_key != key:
+        return True
+    from .boost import HYBRID_1S_VERSION
+    return (t.policy_src == "candles" and t.graduated_at is not None and t.tick_ret_pct is None and bool(t.entry_price)
+            and getattr(book, "record_api", None) is not None
+            and t.features.get(f"hybrid_1s_tries_v{HYBRID_1S_VERSION}", 0) < 3)
 
 
 def reserve(book) -> float:
@@ -220,8 +242,14 @@ def settle(store, book, now: float, test: dict) -> int:
     nxt = _next_day(test, days)
     if nxt >= end_of(test) or now < nxt + 86400 + LEDGER_AT_S:
         return 0
-    new = cohorts(eligible(book, book.all_trades()), book.result, now, nxt, until=end_of(test),
-                  res=reserve(book), due_s=LEDGER_AT_S)
+    trades = eligible(book, book.all_trades())
+    new = cohorts(trades, book.result, now, nxt, until=end_of(test), res=reserve(book), due_s=LEDGER_AT_S)
+    # a day is written only once its trades have their final scores (or SCORING_WAIT_S after it ended)
+    waiting = {day_name(t.entry_ts or t.ts) for t in trades if scoring_pending(book, t)}
+    for i, c in enumerate(new):
+        if c.day in waiting and now < day_start(c.day) + 86400 + SCORING_WAIT_S:
+            new = new[:i]
+            break
     if new:
         store.kv_set(LEDGER_KEY, {"j": test["j"], "start": test["start"], "policy": test["policy"],
                                   "days": [asdict(c) for c in days + new]})

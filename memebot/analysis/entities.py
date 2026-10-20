@@ -35,6 +35,9 @@ CREATE TABLE IF NOT EXISTS wallet_funders (wallet TEXT PRIMARY KEY, funder TEXT,
 CREATE INDEX IF NOT EXISTS idx_wallet_funder ON wallet_funders(funder);
 """
 UNKNOWN = ""  # traced, but the first funding transfer couldn't be found (old or very busy wallet)
+RETRY_AFTER_S = 600.0   # a failed lookup (rate limit, timeout) isn't tried again for this long
+# "unknown" funders kept before this (Oct 20 2026 UTC) may be failed lookups (kept as unknown until then): traced again
+UNKNOWN_TRUSTED_FROM = 1792454400.0
 
 
 @dataclass
@@ -62,14 +65,34 @@ class FunderTracer:
         self.rpc = rpc
         self.public_funder_min = public_funder_min
         self._sem = asyncio.Semaphore(concurrency)
+        self._retry_at: dict[str, float] = {}           # a failed lookup waits RETRY_AFTER_S before the next try
+        self._inflight: dict[str, asyncio.Future] = {}  # one lookup per wallet at a time, shared by its callers
         store.conn.executescript(SCHEMA)
 
     def cached(self, wallets: list[str]) -> dict[str, str]:
+        """Known funders. An "unknown" kept before UNKNOWN_TRUSTED_FROM may have been a failed lookup (they were kept
+        then): it counts as not looked up, so it is traced once more (third review, Oct 20)."""
         if not wallets:
             return {}
         q = ",".join("?" * len(wallets))
-        rows = self.store.query(f"SELECT wallet, funder FROM wallet_funders WHERE wallet IN ({q})", tuple(wallets))
-        return {r["wallet"]: r["funder"] or UNKNOWN for r in rows}
+        rows = self.store.query(f"SELECT wallet, funder, checked FROM wallet_funders WHERE wallet IN ({q})",
+                                tuple(wallets))
+        return {r["wallet"]: r["funder"] or UNKNOWN for r in rows
+                if r["funder"] or (r["checked"] or 0) >= UNKNOWN_TRUSTED_FROM}
+
+    async def _trace_once(self, wallet: str) -> str | None:
+        """_trace, shared by concurrent callers of the same wallet, and not retried within RETRY_AFTER_S of a
+        failure (third review, Oct 20: a failing RPC was asked again at every buy)."""
+        if time.time() < self._retry_at.get(wallet, 0.0):
+            return None
+        fut = self._inflight.get(wallet)
+        if fut is None:
+            fut = self._inflight[wallet] = asyncio.ensure_future(self._trace(wallet))
+            fut.add_done_callback(lambda _f, w=wallet: self._inflight.pop(w, None))
+        found = await asyncio.shield(fut)
+        if found is None:
+            self._retry_at[wallet] = time.time() + RETRY_AFTER_S
+        return found
 
     async def _trace(self, wallet: str) -> str | None:
         """The wallet's first funder; UNKNOWN when its history doesn't show one; None when the lookup failed (a rate
@@ -91,7 +114,7 @@ class FunderTracer:
         have = self.cached(wallets)
         todo = [w for w in wallets if w not in have][:max_new]
         if todo:
-            found = [(w, f) for w, f in zip(todo, await asyncio.gather(*(self._trace(w) for w in todo)))
+            found = [(w, f) for w, f in zip(todo, await asyncio.gather(*(self._trace_once(w) for w in todo)))
                      if f is not None]
             now = time.time()
             self.store.conn.executemany(

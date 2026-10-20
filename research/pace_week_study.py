@@ -71,6 +71,14 @@ ADDED OCT 16, BEFORE THE JOURNAL IS READ (an outside review of the pre-registrat
        weekdays with buys). HOLDS iff in BOTH weeks the weekend's mean is below its own weekdays' mean AND the two
        weekends' buys together average below 0. No two qualifying weeks within 4 weeks of the date: NO.
 
+ADDED OCT 20, before any forward check is read (a third outside review; no number changed): the forward checks take
+their date and P's cut from the discovery record next to the journal, never from the command (one that disagrees is
+refused); with no record they don't run. Each check's first decisive verdict is kept as the discovery's are (the
+record and an append-only log beside it, research/registry.py). The population is frozen as the discovery read it:
+the night skip on (00-06 UTC), the small-buy skip off, the slow-market skip off, whatever the bot trades with later.
+W's deadline, stated exactly: the first four ISO weeks that start on or after its date (a date mid-week waits for the
+next Monday); the unresolved gate covers all of them that have ended before any is chosen.
+
 ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a switch, off
 (strategies.boost.slow_market_max_grads; 40 once the forward check HOLDS). Whatever it is set to, this script reads
 every buy as the rule made them without it: the slow buys are the test, so a skip switched on early can't empty the
@@ -93,9 +101,9 @@ from __future__ import annotations
 
 import argparse
 import bisect
-import json
 import math
 import random
+import re
 import shutil
 import sqlite3
 import statistics as st
@@ -107,6 +115,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registry  # noqa: E402
 
 START = datetime(2026, 10, 2, tzinfo=timezone.utc).timestamp()
 SETTLE_S = 6 * 3600.0
@@ -135,7 +145,10 @@ def load(db: str, config: str | None, start: float = START):
     from memebot.portfolio.store import Store
 
     cfg = load_config(config or str(ROOT / "config.yaml"))
-    cfg.strategies.boost.slow_market_max_grads = 0   # P reads every buy, the skip on or off (ADDED OCT 19)
+    # the population as the discovery run read it, whatever today's trading settings say (ADDED OCT 19 and OCT 20):
+    # the night skip on (00-06 UTC), the small-buy skip off, the slow-market skip off
+    b = cfg.strategies.boost
+    b.slow_market_max_grads, b.skip_hours_utc, b.min_climb_avg_buy_sol = 0, [0, 1, 2, 3, 4, 5], 0.0
     tmp = Path(tempfile.mkdtemp()) / "journal.db"
     src = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
     dst = sqlite3.connect(str(tmp))
@@ -376,7 +389,17 @@ def confirm_week(rows: list[dict], start: float, end: float, unresolved_ts=()) -
     monday0 = day0.toordinal() + (7 - day0.weekday()) % 7          # the first Monday on or after the date
     candidates = [monday0 + 7 * i for i in range(CONFIRM_WEEKS)]
     by_monday = {w["monday"]: (k, w) for k, w in weeks([r for r in rows if r["ts"] >= start]).items()}
-    out = [f"W forward check: the first two qualifying weeks of the {CONFIRM_WEEKS} from {day_of(start)}"]
+    out = [f"W forward check: the first two qualifying weeks of the {CONFIRM_WEEKS} ISO weeks starting on or after "
+           f"{day_of(start)}"]
+    # the unresolved gate on every candidate week that has ended, before any is chosen (third review, Oct 20: a week
+    # left out for unresolved buys could escape the gate)
+    ended = [m for m in candidates
+             if datetime.fromordinal(m + 7).replace(tzinfo=timezone.utc).timestamp() <= end]
+    if ended:
+        a = datetime.fromordinal(candidates[0]).replace(tzinfo=timezone.utc).timestamp()
+        z = datetime.fromordinal(ended[-1] + 7).replace(tzinfo=timezone.utc).timestamp()
+        if (why := too_unresolved(rows, unresolved_ts, a, z)):
+            return "NOT ENOUGH DATA", out + [why]
     ok = []
     for m in candidates:
         week_end = datetime.fromordinal(m + 7).replace(tzinfo=timezone.utc).timestamp()
@@ -389,10 +412,6 @@ def confirm_week(rows: list[dict], start: float, end: float, unresolved_ts=()) -
             break
     if len(ok) < 2:
         return "NO", out + [f"  {len(ok)} qualifying weeks in the {CONFIRM_WEEKS} weeks: NO"]
-    a = datetime.fromordinal(ok[0][2]).replace(tzinfo=timezone.utc).timestamp()
-    z = datetime.fromordinal(ok[1][2] + 7).replace(tzinfo=timezone.utc).timestamp()
-    if (why := too_unresolved(rows, unresolved_ts, a, z)):
-        return "NOT ENOUGH DATA", out + [why]
     out += [f"  {k}: weekend {st.mean(w['we']):+.1f}%, weekdays {st.mean(w['wd']):+.1f}%" for k, w, _ in ok]
     pooled = st.mean([x for _, w, _ in ok for x in w["we"]])
     out.append(f"  the two weekends together: {pooled:+.1f}%")
@@ -405,30 +424,50 @@ def next_day(day: str) -> str:
     return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
 
 
-def forward_checks(db: str, config: str | None, confirm_from: str, cut: float | None, first: dict) -> list:
-    """(verdict, lines) for each forward check this run may make (second review, Oct 19): P only on its own discovery
-    LEAD and W only on its own, each from its own date (W's from W's discovery window, never P's)."""
+def record_cut(entry: dict) -> float | None:
+    """P's frozen cut from its discovery record ("cut", or the verdict's "G <= c" for records written before Oct 20)."""
+    if entry.get("cut") is not None:
+        return float(entry["cut"])
+    m = re.search(r"G <= ([0-9.]+)", entry.get("verdict", ""))
+    return float(m.group(1)) if m else None
+
+
+def forward_checks(db: str, config: str | None, first: dict, confirm_from: str | None = None, cut: float | None = None,
+                   record: Path | None = None) -> list:
+    """(verdict, lines) for each forward check (ADDED OCT 19 and OCT 20, outside reviews): each runs only on its own
+    discovery LEAD in the record, from the date and with the cut that record fixes; a command giving another date or
+    cut is refused, not followed. Each check's first decisive verdict is kept like the discovery's."""
     checks = []
-    p = first.get("P")
-    if cut is not None:
-        if p and not p["verdict"].startswith("LEAD"):
-            checks.append(("NO FORWARD CHECK", [f"P: its discovery verdict was {p['verdict']}: nothing to confirm"]))
-        else:
-            start = datetime.strptime(confirm_from, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
-            buys, grads, launches, info = load(db, config, start)
-            note = ([] if p is None or next_day(p["end"]) == confirm_from else
-                    [f"  note: P's discovery record ends {p['end']}, so its check starts {next_day(p['end'])}"])
-            v, lines = confirm_pace(add_pace(buys, grads, launches), cut, start, info["end"], info["unresolved_ts"])
-            checks.append((v, lines + note))
-    w = first.get("W")
-    if w and w["verdict"].startswith("LEAD"):
-        day = next_day(w["end"])
+    for name, check in (("P", "P_confirm"), ("W", "W_confirm")):
+        d = first.get(name)
+        if not d:
+            checks.append(("NO FORWARD CHECK", [f"{name}: no discovery verdict in the record next to the journal "
+                                                f"({VERDICT_FILE}): nothing to confirm (recover the record first)"]))
+            continue
+        if not d["verdict"].startswith("LEAD"):
+            checks.append(("NO FORWARD CHECK", [f"{name}: its discovery verdict was {d['verdict']}: nothing to confirm"]))
+            continue
+        day = next_day(d["end"])
+        rcut = record_cut(d) if name == "P" else None
+        if name == "P" and ((confirm_from and confirm_from != day) or (cut is not None and cut != rcut)):
+            checks.append(("REFUSED", [f"P: asked for {confirm_from or day} with cut {cut if cut is not None else rcut}, "
+                                       f"but its discovery record fixes {day} and G <= {rcut}: nothing read"]))
+            continue
+        if name == "P" and rcut is None:
+            checks.append(("REFUSED", ["P: its discovery record has no cut: nothing read"]))
+            continue
+        kept = first.get(check)
+        lines = ([f"THE {check} VERDICT (first decisive run, {kept['run_utc']}): {kept['verdict']}; the numbers below "
+                  f"are after it: reported only"] if kept else [])
         start = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
-        buys, _, _, info = load(db, config, start)
-        checks.append(confirm_week(buys, start, info["end"], info["unresolved_ts"]))
-    else:
-        checks.append(("NO FORWARD CHECK", ["W: its discovery verdict is "
-                                            + (w["verdict"] if w else "not decided yet") + ": nothing to confirm"]))
+        buys, grads, launches, info = load(db, config, start)
+        v, out = (confirm_pace(add_pace(buys, grads, launches), rcut, start, info["end"], info["unresolved_ts"])
+                  if name == "P" else confirm_week(buys, start, info["end"], info["unresolved_ts"]))
+        if not kept and (v.startswith("HOLDS") or v == "NO") and record is not None:
+            registry.save(record, check, {"verdict": v, "from": day, "cut": rcut, "sources": info["sources"],
+                                          "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")})
+            out.append(f"  written to {record.name}: later runs repeat it")
+        checks.append((v + (" (after the verdict: reported only)" if kept else ""), lines + out))
     return checks
 
 
@@ -436,8 +475,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", help="the journal (default: config's storage.db_path)")
     ap.add_argument("--config", help="config.yaml (default: the repo's)")
-    ap.add_argument("--confirm-from", help="the forward checks: the first UTC midnight after the discovery window")
-    ap.add_argument("--cut", type=float, help="P's frozen cut from the discovery run (with --confirm-from)")
+    ap.add_argument("--confirm", action="store_true", help="the forward checks, dated and cut by the discovery record")
+    ap.add_argument("--confirm-from", help="optional check: the date the record should give (refused if it doesn't)")
+    ap.add_argument("--cut", type=float, help="optional check: P's cut the record should give (refused if it doesn't)")
     a = ap.parse_args(argv)
     db = a.db
     if not db:
@@ -447,10 +487,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no journal at {db}")
         return 1
     record = Path(db).resolve().parent / VERDICT_FILE
-    first = json.loads(record.read_text()) if record.exists() else {}
-    if a.confirm_from:
-        print(f"forward checks: P from {a.confirm_from}; W from its own discovery window, if it found a lead")
-        for verdict, lines in forward_checks(db, a.config, a.confirm_from, a.cut, first):
+    first = registry.read(record)
+    if a.confirm or a.confirm_from or a.cut is not None:
+        print("forward checks: each from its own discovery record")
+        for verdict, lines in forward_checks(db, a.config, first, a.confirm_from, a.cut, record):
             print()
             print("\n".join(lines))
             print(f"  VERDICT: {verdict}")
@@ -472,9 +512,11 @@ def main(argv: list[str] | None = None) -> int:
         after = name in first
         print(f"  VERDICT: {verdict}" + (" (after the verdict: reported only)" if after else ""))
         if not after and not verdict.startswith("NOT ENOUGH"):
-            first[name] = {"verdict": verdict, "end": day_of(info["end"]), "sources": info["sources"],
-                           "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
-            record.write_text(json.dumps(first, indent=1))
+            entry = {"verdict": verdict, "end": day_of(info["end"]), "sources": info["sources"],
+                     "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
+            if name == "P":
+                entry["cut"] = record_cut(entry)
+            registry.save(record, name, entry)
     return 0
 
 
