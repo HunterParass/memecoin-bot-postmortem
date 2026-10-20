@@ -3682,7 +3682,10 @@ and graduation price curves (`memebot migration-curve`).
         Only real fills can settle that, so nothing counts it until real trades show it.
     Not there: exits (the hybrid and the agent timing are on; quicker sales +1-2 points a graduate, unclear; holding
     longer loses) and a faster entry (it adds the fast graduates, ~+5% each, below the +8% average, and the spikes).
-    IMPORTANCE 9 | RISK - | COST free | EFFORT S (1) / done (2-4) | MY CALL: (1) WITH THE PENDING UPDATE, IF YOU AGREE
+    BUILT (1), Oct 21, your go-ahead: the certification counts only the replay's buys whose recorded decision says
+    the look could make them (certify.eligible, boost.look_could_buy; a watch a restart cut short doesn't count
+    either). In the fingerprint (CERT_RESULT_VERSION 3), so it rides the pending update's new test number.
+    IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: /update; THEN M AND P ON THEIR DATES
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

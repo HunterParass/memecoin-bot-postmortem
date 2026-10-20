@@ -773,6 +773,13 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
 # the bot's decisions for a coin its own look couldn't buy (B.1, Oct 20): it graduated in the wait, the look found it
 # back under or past the range, or the bot never saw it at the buy level; the replay can still buy these on candles
 CANT_BUY = ("graduated during", "graduated before", "never reached", "back under", "past ")
+
+
+def look_could_buy(t) -> bool:
+    """The bot's own look decided it could buy this coin (Oct 21, Ideas #336): a decision was recorded, the watch
+    ended (not "waiting for", which only a restart leaves standing) and it isn't one of CANT_BUY. Whatever came after
+    the look (the gate, the slots, the order) doesn't matter here."""
+    return bool(t.decision) and not t.decision.startswith(("waiting for",) + CANT_BUY)
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
 ONE_WALLET_PCT = 40.0    # ...or one wallet did more than this share of the climb's buying
 ONE_BUY_LAUNCH_SOL = 20.0   # ...or it got most of the way in a single buy this big (often the launch itself)

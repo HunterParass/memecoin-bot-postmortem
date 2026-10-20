@@ -22,6 +22,12 @@ and blocks a GO. With the largest bet 2^-4 a day's factor stays at or above 1 - 
 WHICH BUYS (finding 3): every trigger today's rule buys (not a small-buy climb or skipped hour, not one the entry
 replay found it never bought), whatever the paper bot decided. A buy whose result isn't known SETTLE_S after its day
 ends, or that closed later than that, counts as a total loss (-reserve). Unknown outcomes can't make the edge.
+Oct 21 (Ideas #336; the fifth outside review's Part B): only the coins the bot's own look could buy
+(boost.look_could_buy). The replay also "buys" coins no bot can: fast graduates inside the 15 s look and brief spikes
+the bot never sees at 85% (B.1, research/entry_bias_study.py); on the Oct 2-14 data those averaged -6.2% a buy against
++8.1% for the ones the look could make. What came after the look (the gate, the slots, the order) still doesn't
+matter. Left out until a scorer anchored at the bot's own decision exists (research/EDGE_TEST.md): the paper bot's
+buys the replay never made, which have no replay result.
 
 THE LEDGER: the bot writes each day into the journal LEDGER_AT_S after it ends (the 6 h settle plus an hour for the
 replays), once; a written day never changes, even if a replay later rescores its trades. The report reads the ledger
@@ -55,7 +61,7 @@ START_GRACE_S = 3600.0      # after a start the bot waits this long before writi
 # scored again) for at most this long after it ends; a trade whose hybrid is still scored on 1-minute candles then
 # counts its fixed sale (final_result)
 SCORING_WAIT_S = 48 * 3600.0
-CERT_RESULT_VERSION = 2     # what a trade counts here (2: Oct 20, final_result); in the fingerprint
+CERT_RESULT_VERSION = 3     # what a trade counts here, in the fingerprint (2: final_result; 3: Oct 21, look_could_buy)
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
@@ -205,8 +211,11 @@ def reserve(book) -> float:
 
 
 def eligible(book, trades) -> list:
-    """The rule's buys, whatever the paper bot decided and whether or not the outcome is known (finding 3)."""
-    return [t for t in trades if not book.rule_skips(t) and not t.no_entry]
+    """The rule's buys the bot's own look could make (Oct 21), whatever the paper bot then decided and whether or not
+    the outcome is known (finding 3)."""
+    from .boost import look_could_buy
+
+    return [t for t in trades if not book.rule_skips(t) and not t.no_entry and look_could_buy(t)]
 
 
 def cohorts(trades, result, now: float, since: float, until: float | None = None, cap: float = STAKE_CAP,
@@ -354,7 +363,8 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         go = (m >= need and len(active) >= MIN_DAYS and fills >= MIN_FILLS and recent > 0 and not bad
               and not changed)
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
-                   f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys; last {len(last)} days "
+                   f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot's look could buy); "
+                   f"last {len(last)} days "
                    f"{recent:+.1f} stakes [test {test['j']} since {since}, settings {test['policy']}; {written} of "
                    f"{len(days)} days written by the bot] -> "
                    + ("GO by this test (the current gate still decides)" if go else "not yet"))
