@@ -3537,6 +3537,19 @@ and graduation price curves (`memebot migration-curve`).
     in between. The money is lost on the never-graduates (~-10 points a trade), which no exit fixes.
     IMPORTANCE 5 | RISK - | COST free | EFFORT done | MY CALL: KEEP; READ THE EXIT-TIMING LINE IN /report
 
+327. Spot the never-graduates before buying: how much is there to find? (Oct 20)   [PRE-REGISTERED: TEST M]
+    research/ngrad_ceiling_study.py, on the home PC's export of Oct 16 (1,340 buys, 208 never graduated, -84% each; a
+    perfect filter would add +13 points a buy). All 43 features known at the buy, combined in boosted trees, fitted on
+    the earlier buys and scored on later ones: they rank the never-graduates only a little better than chance (AUC
+    ~0.58), yet skipping the riskiest fifth adds +4.0 to +4.4 points a buy, ~+3-4 more than skipping a random fifth,
+    in every setting tried. It leans on the trigger's tape (a few wallets with most of it, few buyers) and the farmer
+    share, as T does. The bot's own weekly model was no better than chance on the same buys (AUC 0.49).
+    Frozen as test M (research/ngrad_model_oct20.json, scored without scikit-learn): read once with E and T from
+    `/research entities` (Oct 24+). A pass makes it a measured shadow skip; trading only after that holds too.
+    What it can't do: a filter this weak removes ~a quarter of the never-graduates at the cost of a fifth of the
+    buys. Removing most of them needs information we don't have yet at the buy (E's wallet clusters are the next try).
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: READ M WITH T; IF IT HOLDS, A SHADOW SKIP
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

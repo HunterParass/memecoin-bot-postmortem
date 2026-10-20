@@ -117,6 +117,22 @@ PRE-REGISTERED OCT 19, BEFORE ANY OF ITS DATA EXISTS: T, a thin crowd on the tri
   p < 0.05 / 2 AND the skip value's 90% interval (over all buys) is above 0; "plausible" if p < 0.05 and the skip
   value > 0. Read once, with E: python research/nevergrad_entry_study.py --entities path/to/export.csv
 
+PRE-REGISTERED OCT 20, BEFORE ANY OF ITS DATA IS SEEN: M, a frozen model's riskiest fifth (Ideas #327)
+  research/ngrad_ceiling_study.py (exploratory, on F only) fitted boosted trees on the 43 features known at the buy and
+  scored later F buys it hadn't seen: AUC 0.57-0.60, and skipping its riskiest 20% beat skipping a random 20% by +2.4 to
+  +4.9 points a buy in all 18 settings tried (fit on the first 2/3 or 1/2 of F, score the rest). The bot's own weekly
+  model (linear, early fits on the old rule's trades) scored F at AUC 0.49. One model is now frozen, fitted on all of
+  F's 1,340 buys with the settings used before any of those runs: research/ngrad_model_oct20.json (200 trees, the
+  features in order, cut 0.2224 = F's 80th percentile of risk), scored by research/ngrad_model.py (plain Python).
+    M1 the frozen model's risk >= its frozen cut (a missing feature goes the way the tree learned)
+  Population and window as T's (triggers after 2026-10-16 22:18:24 to 8 h before the export's newest; 400+ buys, at
+  most 5% unresolved). PRIMARY: kept buys' mean ret_pct minus flagged buys' mean ret_pct (the filter beating a random
+  one), its 90% interval from 4,000 bootstrap draws of the buys (seed 7). A shadow-variant skip only if that interval
+  is above 0 AND Fisher p < 0.05 (never-graduate share flagged vs kept); "plausible" if the difference > 0 and p < 0.05.
+  Reported only: the skip value over all buys and a random fifth's, under the bot's exits too. M is read on the same
+  buys as T (its trees use T's features among others): three readings of one export, each at its own bar, and said so.
+  Read once, as E and T: python research/nevergrad_entry_study.py --entities path/to/export.csv
+
 POWER: with 9-16 never-graduates a set, only a lead that flags most of them while flagging few graduates can pass. A
 fail here means "not big", not "nothing".
 
@@ -563,6 +579,7 @@ def main() -> None:
         record = verdict_record(export)
         run_e(export, record)
         run_t(export, record)
+        run_m(export, record)
         return
     if not (ROOT / "data/nongrad/replay.jsonl").exists():
         # the screen's sets W and O live in data/, which only the research machine has (the home PC: F alone)
@@ -663,6 +680,62 @@ def run_t(path: Path, record: Path | None = None) -> dict:
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
         print(f"     -> {calls[name]}" + (" (after the verdict: reported only)" if first else ""))
     return keep(record, "T", first, calls, T, path)
+
+
+def run_m(path: Path, record: Path | None = None) -> dict:
+    """M, read once (PRE-REGISTERED OCT 20 in the docstring), on T's window of the export."""
+    import ngrad_model
+
+    first = recorded(record, "M")
+    model = ngrad_model.load()
+    counts: dict = {}
+    M = shadow_rows(path, after=T_AFTER, until_end=True, counts=counts)
+    print(f"\n== M: the frozen model's riskiest fifth (cut {model['cut']:.4f}), triggers after {T_AFTER} UTC; "
+          f"{counts['window']} rule buys, {counts['unresolved']} unresolved")
+    if counts["window"] and counts["unresolved"] / counts["window"] > MAX_UNRESOLVED:
+        print(f"  M: NOT READ, over {MAX_UNRESOLVED:.0%} unresolved: export again once the replays have caught up")
+        return first["calls"] if first else {"M": "not read"}
+    if len(M) < E_MIN_BUYS:
+        print(f"  M: NOT READ YET, {len(M)} of {E_MIN_BUYS} buys: export again later")
+        return first["calls"] if first else {"M": "not enough"}
+
+    def val(r, k):
+        v = num(r["f"].get(k)) if r["f"].get(k) not in ("True", "False") else float(r["f"][k] == "True")
+        return v
+    flags = [ngrad_model.risk(model, [val(r, k) for k in model["features"]]) >= model["cut"] for r in M]
+    missing = sum(all(val(r, k) is None for k in model["features"] if k.startswith("tape_")) for r in M)
+    a = sum(r["ng"] and f for r, f in zip(M, flags))
+    b = sum((not r["ng"]) and f for r, f in zip(M, flags))
+    c = sum(r["ng"] and not f for r, f in zip(M, flags))
+    d = sum((not r["ng"]) and not f for r, f in zip(M, flags))
+    if a + b < 10 or c + d < 10:
+        print(f"  M: {a + b} flagged of {len(M)}: too few on one side, not read yet")
+        return first["calls"] if first else {"M": "too few flagged"}
+    p = fisher_greater(a, b, c, d)
+    diff, lo, hi = kept_minus_flagged(M, flags)
+    hdiff, hlo, hhi = kept_minus_flagged(M, flags, key="ret_h")
+    v = skip_value(M, flags)
+    rnd = -sum(1 for f in flags if f) / len(M) * st.mean(r["ret"] for r in M)
+    print(f"  M1 flagged {a + b} of {len(M)} ({(a + b) / len(M):.0%}; {missing} without the trigger's tape): never "
+          f"graduated {a}/{a + b} ({a / (a + b):.0%}) vs {c}/{c + d} ({c / (c + d):.0%})  Fisher p {p:.3f}")
+    print(f"     PRIMARY kept minus flagged {diff:+.1f}% a buy [{lo:+.1f}, {hi:+.1f}]; reported: skip value {v:+.1f} vs a "
+          f"random share's {rnd:+.1f}; under the bot's exits kept minus flagged {hdiff:+.1f} [{hlo:+.1f}, {hhi:+.1f}]")
+    call = ("ADOPT AS A SHADOW SKIP" if lo > 0 and p < 0.05 else
+            "plausible, keep measuring" if diff > 0 and p < 0.05 else "no")
+    print(f"     -> {call}" + (" (after the verdict: reported only)" if first else ""))
+    return keep(record, "M", first, {"M1": call}, M, path)
+
+
+def kept_minus_flagged(rows, flags, key="ret", n=4000, seed=7):
+    """Mean result of the kept buys minus the flagged ones', and its bootstrap 90% interval (buys resampled)."""
+    def d(pairs):
+        k = [r[key] for r, f in pairs if not f]
+        g = [r[key] for r, f in pairs if f]
+        return (st.mean(k) - st.mean(g)) if k and g else None
+    pairs = list(zip(rows, flags))
+    rng = random.Random(seed)
+    vals = sorted(x for x in (d([rng.choice(pairs) for _ in pairs]) for _ in range(n)) if x is not None)
+    return d(pairs), vals[int(0.05 * len(vals))], vals[int(0.95 * len(vals)) - 1]
 
 
 def recorded(record: Path | None, test: str) -> dict | None:
