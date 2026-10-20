@@ -55,13 +55,19 @@ def test_losing_nights_pass_and_the_window_is_whole_new_days(tmp_path):
     assert sum(src.values()) == 22 * 8
 
 
-def test_nights_that_do_as_well_fail_and_a_mixed_night_set_fails_on_its_interval(tmp_path):
+def test_only_nights_shown_to_pay_turn_the_skip_off_and_the_rest_is_inconclusive(tmp_path):
+    """AMENDED OCT 20 (fifth review, Part B): FAIL turned the skip off whenever PASS failed, though not showing that
+    nights lose isn't showing that they pay. Three outcomes now."""
     (verdict, lines), _ = run(tmp_path, 22, lambda d, h: 10.0)
-    assert verdict.startswith("FAIL") and "skip_hours_utc=[]" in verdict
-    # medians below on most nights and a negative mean, but four jackpot nights put the interval across 0
+    assert verdict.startswith("NIGHTS PAY") and "skip_hours_utc=[]" in verdict
+    # medians below on most nights and a negative mean, but four jackpot nights put the interval across 0: that
+    # used to FAIL and turn the skip off
     (verdict, lines), _ = run(tmp_path / "b", 22, lambda d, h: 300.0 if d in (3, 8, 13, 18) and h == 1 else -20.0)
-    assert verdict.startswith("FAIL"), lines
+    assert verdict.startswith("INCONCLUSIVE: the night skip stays on"), lines
     assert lines[1].endswith(": yes") and lines[2].endswith(": below 0") and lines[3].endswith(": not below 0")
+    # nights that swing around 0 (a losing night, then a winning one): not a reason to drop the skip either
+    (verdict, lines), _ = run(tmp_path / "c", 22, lambda d, h: -25.0 if d % 2 else 20.0)
+    assert verdict.startswith("INCONCLUSIVE"), lines
 
 
 def test_too_few_nights_or_missing_outcomes_are_insufficient_not_a_fail(tmp_path):

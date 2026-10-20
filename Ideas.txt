@@ -3607,7 +3607,9 @@ and graduation price curves (`memebot migration-curve`).
     dump with everything else before they run), holding winners (#249, #326), buying again after the dump (-13 to
     -23% a trade, BEYOND_BOOST.md 2), buying graduates strong at 30 s (#313). New today (research/entry_bias_study.py):
     the 97% cap at the look misses nothing, and a slower minute-close look catches no more. Where the jackpots go:
-    on our own journal all the bot-buyable profit is jackpots (+3,936 points, -3,861 without its 43 coins at +100%+),
+    on our own journal all the bot-buyable profit is jackpots (+3,936 points, -3,861 without its 43 coins at +100%+,
+    6.3% of 680, at the book's costs; at the audited costs +6,202 and -2,690 without its 50, 7.4%; fifth review: the
+    680 are the replay's buys the look could make, not the bot's own buys, 96 of which the replay never bought),
     and 30% of the jackpot points were coins that graduated within the bot's 15 s look. Catching those needs a faster
     buy, which #219 found buys the crashing spikes too (the same 113 brief spikes of #329, -63% each). The report's
     "entry rules on N of our own shadow trades" line has measured exactly this since Oct 3 ("first sight in 1 s" vs
@@ -3627,6 +3629,42 @@ and graduation price curves (`memebot migration-curve`).
     transfers and never bought (creator-linked ones and known reward drops apart). Each needs RPC per buy and its own
     latency check; with #328 they are the next collectors, after E, T and M are read.
     IMPORTANCE 5 | RISK - | COST RPC | EFFORT M-L | MY CALL: AFTER E/T/M; RECORD BEFORE ANY RULE
+
+333. The opportunity ledger: what the bot could have bought, kept (fifth outside review, Part B, Oct 20)   [BUILT]
+    The shadow book keeps one decision a coin, the last: a coin that passed its look, found every slot taken and then
+    graduated reads "slots full", and the replay's population isn't the bot's anyway (#329: 96 of the bot's 407 buys
+    the replay never bought). The engine now writes each BOOST trigger's stages as "opp" events, kept forever and
+    never overwritten: watch (the trigger), look (its look passed: the bot's own rule could buy it), decide (the
+    gate's and the order's answer: bought with its fill, or why not), end (it left the watch, and why), restore
+    (watched again after a restart), and the scanner's hours ("up": scans that worked, failed, backed off or found the
+    bot offline; cut at any 2-minute gap, so a sleep never counts as up). The report's decision lines end with the
+    funnel ("opportunity ledger, last 7 days: watched, look passed, bought; not bought after the look: ...; scanner up
+    N% of the window"). Recording only: no decision changes. It is the population of the proposed forward edge test
+    (research/EDGE_TEST.md) and of any later study of the bot's own decisions.
+    IMPORTANCE 7 | RISK - | COST free | EFFORT done | MY CALL: PULL AND RESTART (IT STARTS FILLING THEN)
+
+334. How long would the certification take to say GO? (fifth outside review, Part B, Oct 20)   [SIMULATED]
+    research/go_timing_study.py, on F's own days (Oct 2-14, already read; days drawn whole, their buys drawn again,
+    admitted under the 8-stake daily budget, scored with certify's own function). At F's +2.3% a buy (book costs),
+    GO within the 90-day test 8% / 4% / 2% of the time for tests 1 / 2 / 3; without F's single best coin (+0.9%)
+    about never. At +4% a buy 39-60%, at +6% 84-94% (median day 40-53), at +8% always (median day 26-35). A day swings
+    ~8 stakes against a mean of ~1, mostly from the many -30 to -80% losers; capping the jackpots in the score keeps
+    it valid but leaves no edge (+200% cap: about 0). Plainly: the test works, the edge we've seen is too thin for any
+    honest 90-day test to tell from zero, and real money needs a change worth +4 points a buy or more first. Each
+    settings change that starts a new test number costs a few days at a real edge: batch them.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: HUNT A +4-POINT CHANGE; DON'T EXPECT GO ON TODAY'S RULE
+
+335. Three-way verdicts for the night skip and the slow-market skip (fifth outside review, Part B, Oct 20)   [AMENDED]
+    Both tests could only say "keep/propose" or the opposite, and the opposite fired whenever the first failed. Not
+    showing that nights lose isn't showing that they pay. Amended before any of their data was read: the night test
+    says PASS (keep the skip), NIGHTS PAY (the night mean's day-block interval above 0: turn it off) or INCONCLUSIVE
+    (the skip stays, nothing claimed). Simulated (research/power_study.py): with the night loss as found, a wrong
+    turn-off went from 40% of runs to 0%; if nights in fact pay like the day (+7), the skip stays 81% of the time (the
+    price of not dropping a skip on no evidence). P's forward check proposes the slow-market skip only if, besides
+    HOLDS, SLOW's own mean has its interval below 0 (the skip's gain); "HOLDS, NO GAIN SHOWN" leaves it off. With
+    nothing real anywhere, at least one pending test passes 9% of the time (20% if the day breaks even, almost all
+    the night's PASS, where keeping the skip costs nothing).
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP; RUN THE TESTS ON THEIR DATES, NOT BEFORE
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

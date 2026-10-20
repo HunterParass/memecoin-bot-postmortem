@@ -66,7 +66,10 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    the power study of Oct 20, research/power_study.py: at 10 a real night effect failed half the time), else
    INSUFFICIENT (run again later, nothing changes; about Nov 1). PASS needs all three: the night median below the same day's other
    hours' median on more than half the nights, the night mean below 0, and its day-block 90% interval below 0. PASS:
-   keep the skip. FAIL: turn it off (`memebot set strategies.boost.skip_hours_utc=[]`). The first decisive run is
+   keep the skip. Amended Oct 20 before any night of its window was read (fifth outside review, Part B): FAIL used
+   to turn the skip off whenever PASS failed, which threw a real night loss away 40% of the time. Now NIGHTS PAY
+   (the night mean's interval above 0) turns it off (`memebot set strategies.boost.skip_hours_utc=[]`), and anything
+   else is INCONCLUSIVE: the skip stays, nothing is claimed. The first decisive run is
    written next to the journal and later runs repeat it. The report's skipped-hours line is a diagnostic only.
    Reported, never decided on: the other 4-hour blocks (six looks: a block counts only at p < 0.05 / 6 and then has
    to hold on a later stretch of data before the hours move) and a stricter night ("buy at 90%" on the night coins
@@ -101,11 +104,13 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    home PC pulls that version. Running `/research entities` before then is harmless: it says NOT READ YET and
    records nothing; each of E and T keeps its own first verdict in entities_verdict.json next to the journal.
    P's skip is built and off (Oct 19, Ideas #157): if the forward check HOLDS, `/switch slowmarket on` on Telegram
-   (or `memebot set strategies.boost.slow_market_max_grads=40`) turns it on. The trading plan: Ideas #325.
+   (or `memebot set strategies.boost.slow_market_max_grads=40`) turns it on. Amended Oct 20 (fifth review, Part
+   B): only "HOLDS: a slow-hours skip may be proposed" turns it on, which also needs the SLOW buys' own mean below 0
+   with its day-block interval (the skip's gain); "HOLDS, NO GAIN SHOWN" leaves it off. The trading plan: Ideas #325.
 
 ## 3. Before the first real trade
 
-**The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Switch the gate to it once it has run a while. Since Oct 16 it scores the whole test from a ledger the bot writes once per settled day (not the 30 days in memory), counts every rule buy whatever the paper bot did, starts a new test when a cost setting changes, and keeps its test count in `certify_tests.json` next to the journal, so `memebot new-journal` doesn't reset it (leave that file in place).
+**The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Measured Oct 20 on F's own days (research/go_timing_study.py, fifth review Part B): at F's +2.3% a buy (book costs) GO within the 90-day test 8% / 4% / 2% of the time for test 1 / 2 / 3, without its best coin about never; at +6% a buy 84-94% (median day 40-53), at +8% always (median day 26-35). The test is fine; the edge is too thin to show. Switch the gate to it once it has run a while. Since Oct 16 it scores the whole test from a ledger the bot writes once per settled day (not the 30 days in memory), counts every rule buy whatever the paper bot did, starts a new test when a cost setting changes, and keeps its test count in `certify_tests.json` next to the journal, so `memebot new-journal` doesn't reset it (leave that file in place).
 
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never
 signing a third party's transaction unsimulated, every transaction journaled before it is sent (a stop mid-trade is

@@ -113,6 +113,9 @@ CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#2
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
 PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
+OPP_VERSION = 1              # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B)
+OPP_UPTIME_S = 3600.0        # the BOOST scanner's uptime goes into the ledger once an hour
+OPP_GAP_S = 120.0            # no scan for this long: the scanner wasn't up (asleep, stalled), and its hour is cut there
 POOL_WATCH_N, POOL_WATCH_TOL = 5, 0.10   # #241: 3 of the last 5 held pools 10%+ off the usual BOOST: say so
 
 
@@ -296,6 +299,7 @@ class Engine:
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
         self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
+        self._opp_up: dict = {}   # this hour's BOOST scans for the opportunity ledger: "from" and counts by outcome
         self._boost_retry_at: dict[str, float] = {}
         self._boost_gate_on: bool | None = None       # last known switch state (alert when it flips)
         self._grad_warned = False   # #232: told that the graduation share is under break-even
@@ -1224,17 +1228,22 @@ class Engine:
     async def boost_once(self) -> int:
         """BOOST strategy scan: record every trigger as a shadow trade; buy it while the shadow
         trades of the last day are in profit. Returns the number of entries."""
-        if self.boost_scanner is None or self.boost_api is None or self.offline_since is not None:
+        if self.boost_scanner is None or self.boost_api is None:
             return 0
         now = self.clock.now()
+        if self.offline_since is not None:
+            self._opp_scan(now, "offline")
+            return 0
         if now < self._boost_resume_at:
             # backing off pump.fun: the watched coins still get their look and buy from on-chain curve prices
+            self._opp_scan(now, "backoff")
             return await self._boost_pending_check([], now)
         try:
             coins, source = await self.boost_api.scan_coins()
         except Exception as exc:
             # Usually HTTP 429: pump.fun rate-limits shared IPs (VPNs, cloud). Back off, and say so,
             # because a scanner that can't see coins makes the strategy silently idle.
+            self._opp_scan(now, "failed")
             self._boost_fails += 1
             if self._boost_fails >= 5:
                 self._boost_resume_at = now + min(120.0, 5.0 * self._boost_fails)
@@ -1248,12 +1257,14 @@ class Engine:
                 log.debug("boost scan failed: %s", exc)
             return await self._boost_pending_check([], now)
         self._boost_fails = 0
+        self._opp_scan(now, "scans")
         entries = await self._boost_pending_check(coins, now)
         await self._scan_curves(coins, now)
         triggers = self.boost_scanner.scan(coins, now)
         if not triggers:
             return entries
         self._last_trigger_at = now
+        self._opp_up["triggers"] = self._opp_up.get("triggers", 0) + len(triggers)
         for t in triggers:
             t.features["scan_source"] = source   # "board" (from Oct 16) or the old "list"
         ok, why = self._boost_can_buy(now)
@@ -1294,14 +1305,44 @@ class Engine:
                     f"({t.below_peak_pct:.0f}% below its high): {action}")
             log.info("BOOST trigger: %s", note)
             self.store.event("boost_trigger", note, t.mint, ts=now)
+            self._opp("watch", t.mint, now, symbol=t.symbol, frac=round(t.frac, 4),
+                      below_peak_pct=round(t.below_peak_pct, 1), waits=waiting, gate=ok, gate_why=why)
             if waiting:
                 # bought when it has reached (and held) buy_frac, checked on every scan, unless it graduates first
                 self._boost_pending[t.mint] = (t, st, now)
                 if st is not None:
                     self.shadow.set_decision(st, f"waiting for {cfg.buy_frac:.0%}")
                 continue
-            entries += await self._boost_buy(t, st, ok, why, now)
+            self._opp("look", t.mint, now, frac=round(t.frac, 4), held_s=0.0, watched_s=0.0)
+            bought = await self._boost_buy(t, st, ok, why, now)
+            self._opp("end", t.mint, now, why="decided", bought=bool(bought))
+            entries += bought
         return entries
+
+    def _opp(self, stage: str, mint: str | None, now: float, **data) -> None:
+        """The opportunity ledger (fifth outside review, Part B, Oct 20): each BOOST trigger's stages as they
+        happen, never overwritten. "watch" (the trigger), "look" (its look passed: the coin was buyable by the rule),
+        "decide" (the gate's and the order's answer: bought, or why not), "end" (it left the watch, and why); "restore"
+        (watched again after a restart) and "up" (the scanner's hour: scans that worked, failed, backed off, offline).
+        The shadow book keeps one decision a coin, the last (a coin that passed its look and found no slot reads
+        "slots full" whatever ended its watch); this keeps them all, so the coins the bot's own rule could buy are
+        counted apart from the replay's and from what it did buy. Recording only: it changes no decision."""
+        try:
+            self.store.event("opp", stage, mint, data={"v": OPP_VERSION, "stage": stage, **data}, ts=now)
+        except Exception as exc:
+            log.debug("opportunity ledger: %s", exc)
+
+    def _opp_scan(self, now: float, outcome: str) -> None:
+        """Count one BOOST scan for the ledger's "up" records: from the first scan to the last, written when the hour
+        is over or when the scans stopped for a while (a sleep, a stall, a restart), so a gap is never counted up."""
+        up = self._opp_up
+        if up and (now - up["from"] >= OPP_UPTIME_S or now - up["last"] > OPP_GAP_S):
+            span = {"from": round(up.pop("from"), 1), "to": round(up.pop("last"), 1)}
+            self._opp("up", None, now, **span, **up)
+            up.clear()
+        up.setdefault("from", now)
+        up["last"] = now
+        up[outcome] = up.get(outcome, 0) + 1
 
     async def _scan_curves(self, coins: list[dict], now: float) -> None:
         """pump.fun's coin records stopped carrying the curve's reserves on Oct 16, so the scanner's standard-curve
@@ -1416,7 +1457,9 @@ class Engine:
         self._boost_pending.pop(mint, None)
         self._boost_above.pop(mint, None)
         self._boost_check_due.pop(mint, None)
-        if self._boost_slot_wait.pop(mint, None) is not None:
+        waited = self._boost_slot_wait.pop(mint, None)
+        self._opp("end", mint, self.clock.now(), why=decision, slot_wait_since=waited)
+        if waited is not None:
             decision = "slots full"   # it passed its look but never got a slot: that's why it wasn't bought
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
@@ -1430,7 +1473,9 @@ class Engine:
                 if st.decision.startswith("waiting for") and now - st.ts < cfg.buy_wait_minutes * 60:
                     t = BoostTrigger(st.mint, st.symbol, st.ts, st.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, st.frac,
                                      float(st.features.get("below_peak_pct") or 0.0), st.created_at, 0.0)
-                    self._boost_pending.setdefault(st.mint, (t, st, st.ts))
+                    if st.mint not in self._boost_pending:
+                        self._boost_pending[st.mint] = (t, st, st.ts)
+                        self._opp("restore", st.mint, now, since=round(st.ts, 1))
         if not self._boost_pending or cfg.buy_frac is None:
             return 0
         if now < self.entries_blocked_until:
@@ -1484,6 +1529,9 @@ class Engine:
             # its look found every slot taken: it stays watched and is bought once one frees, while it still
             # passes the look; the climb read and the buy point's recordings were done then
             again = mint in self._boost_slot_wait
+            if not again:
+                self._opp("look", mint, now, frac=round(frac, 4), mcap_sol=round(mcap, 2),
+                          held_s=None if first is None else round(now - first, 1), watched_s=round(now - since, 1))
             if again and self.risk.slots_full("boost", self.portfolio, cfg.max_positions):
                 continue
             if st is not None and self.shadow is not None and not again:
@@ -1535,12 +1583,22 @@ class Engine:
             self._boost_pending.pop(mint, None)
             self._boost_above.pop(mint, None)
             self._boost_check_due.pop(mint, None)
+            self._opp("end", mint, now, why="decided", bought=bool(bought), slot_wait_since=waited)
             entries += bought
         return entries
 
     async def _boost_buy(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
         """Buy a BOOST coin at the live curve price. Returns 1 if bought. `again`: a coin back after waiting for
-        a slot, whose buy point was recorded the first time."""
+        a slot, whose buy point was recorded the first time. The opportunity ledger gets the answer."""
+        bought = await self._boost_order(t, st, ok, why, now, again)
+        f = st.features if st is not None and bought else {}
+        self._opp("decide", t.mint, now, bought=bool(bought), again=again, gate=ok, gate_why=why,
+                  decision=(st.decision if st is not None else "bought" if bought else self._boost_refused or "no"),
+                  decided_frac=f.get("buy_decided_frac"), fill_frac=f.get("buy_fill_frac"),
+                  price_src=f.get("buy_price_src"))
+        return bought
+
+    async def _boost_order(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
         cfg = self.cfg.strategies.boost
         feats = st.features if st is not None else t.features
         self._boost_refused = ""

@@ -31,6 +31,7 @@ EVERY CHOICE, fixed now:
                   replacement 5,000 times, all of a drawn day's NIGHT buys along; the 95th percentile of the draws'
                   NIGHT means is below 0). Keep the skip.
     FAIL          enough nights and not PASS. Turn the skip off: memebot set strategies.boost.skip_hours_utc=[]
+                  (AMENDED OCT 20, below: three outcomes)
 - READ ONCE: the first run that isn't INSUFFICIENT is the verdict. It's written to night_test_verdict.json next to the
   journal with its window; a later run prints that verdict first and its own numbers only as "after the verdict".
 - Reported only, never decided on: NIGHT minus REST (pooled, with its day-block interval, as hours_study.py), the
@@ -45,6 +46,15 @@ window's). With the discovery's effect (NIGHT 14.4 points under REST) it passes 
 at 20 (72% and 85% if the day itself breaks even); with no night effect 2-12%. A FAIL turns the skip off, so at 10
 nights a real effect would be thrown away half the time. MIN_NIGHTS is 20 (was 10); nothing else changes, and the
 skip stays on meanwhile.
+
+AMENDED OCT 20 again, BEFORE ANY NIGHT OF THE WINDOW IS READ (fifth outside review, Part B): failing to show that
+nights lose is not showing that they pay, and with 20 nights a real night loss fails PASS 40% of the time
+(research/power_study.py). FAIL as written turned the skip off on either. Now three outcomes, PASS unchanged:
+    PASS          as above: keep the skip.
+    NIGHTS PAY    the NIGHT mean's day-block 90% interval (the one in (c)) is ABOVE 0: night buys make money on their
+                  own, so skipping them costs money. Turn the skip off: memebot set strategies.boost.skip_hours_utc=[]
+    INCONCLUSIVE  neither. The skip stays on (the shadow book keeps every night coin, so nothing is lost for later
+                  research) and the test claims nothing either way. It is decisive like the others (kept, read once).
 
 RESULTS: Oct 16, the home PC: INSUFFICIENT, 5 qualifying nights (Oct 10-14; the scanner outage took Oct 15-16), 429
   resolved buys, 0 unresolved. Nothing kept; run it again once 20 nights qualify (about Nov 1; 10 were needed then).
@@ -211,8 +221,11 @@ def night_test(rows: list[dict], unresolved: int) -> tuple[str, list[str]]:
             f"{st.mean(r['ret'] for r in v['night']):+.1f}% | REST {len(v['rest'])} median "
             f"{st.median(r['ret'] for r in v['rest']):+.1f}% mean {st.mean(r['ret'] for r in v['rest']):+.1f}%"
             for k, v in qual.items()]
-    return ("PASS: keep the night skip" if a and b and c
-            else "FAIL: turn the night skip off (memebot set strategies.boost.skip_hours_utc=[])"), out
+    if a and b and c:
+        return "PASS: keep the night skip", out
+    if lo > 0:   # AMENDED OCT 20 (fifth review, Part B): only nights shown to pay turn the skip off
+        return "NIGHTS PAY: turn the night skip off (memebot set strategies.boost.skip_hours_utc=[])", out
+    return "INCONCLUSIVE: the night skip stays on; nothing is claimed either way", out
 
 
 def main(argv: list[str] | None = None) -> int:

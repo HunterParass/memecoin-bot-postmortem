@@ -87,6 +87,11 @@ date (Oct 17 - Nov 13; read from Nov 14), 30+ covered buys and 10+ SLOW buys or 
 conditions above, SLOW - REST's day-block 90% interval below 0 (as the discovery needed). With no effect it holds
 7-8% of the time; with the discovery's -8.6 points 56-58% (half that: 26-27%). W's check is unchanged.
 
+AMENDED OCT 20 again, before P's forward period is read (fifth outside review, Part B): SLOW trailing REST is not
+what the skip earns. Skipping SLOW buys adds money only if they lose money on their own, so the skip is proposed only
+if, besides HOLDS, SLOW's own mean has its day-block 90% interval below 0 (the night test's (c)). HOLDS without it is
+kept as "HOLDS, NO GAIN SHOWN" and the skip stays off. research/power_study.py prints how often each outcome comes up.
+
 ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a switch, off
 (strategies.boost.slow_market_max_grads; 40 once the forward check HOLDS). Whatever it is set to, this script reads
 every buy as the rule made them without it: the slow buys are the test, so a skip switched on early can't empty the
@@ -235,6 +240,26 @@ def day_block(rows: list[dict], sel, key: str = "ret", draws: int | None = None,
     if len(ds) < draws // 2:
         return point, None, len(ds)
     return point, (ds[int(0.05 * len(ds))], ds[int(0.95 * len(ds)) - 1]), len(ds)
+
+
+def mean_block(rows: list[dict], sel, key: str = "ret", draws: int | None = None, seed: int = 12):
+    """The selected buys' mean and its 90% day-block interval (None with no selected buys)."""
+    draws = draws or DRAWS
+    days: dict[str, list[dict]] = {}
+    for r in rows:
+        days.setdefault(r["day"], []).append(r)
+    names = sorted(days)
+    xs = [r[key] for r in rows if sel(r)]
+    if not xs:
+        return None, None
+    rng = random.Random(seed)
+    ms = []
+    for _ in range(draws):
+        pick = [r[key] for _ in names for r in days[names[rng.randrange(len(names))]] if sel(r)]
+        if pick:
+            ms.append(st.mean(pick))
+    ms.sort()
+    return st.mean(xs), (ms[int(0.05 * len(ms))], ms[int(0.95 * len(ms)) - 1])
 
 
 def per_day_trails(rows: list[dict], sel, min_n: int = 3) -> tuple[int, int]:
@@ -388,6 +413,14 @@ def confirm_pace(rows: list[dict], cut: float, start: float, end: float, unresol
             f"  SLOW trails the same day's REST on {worse} of {ndays} days with 3+ buys each",
             f"  SLOW - REST {gap_text(d, ci)}"]
     holds = ms < mr and ms < 0 and ndays > 0 and worse > ndays / 2 and ci is not None and ci[1] < 0
+    # AMENDED OCT 20 (fifth review, Part B): SLOW trailing REST doesn't show that skipping it pays; the skip's gain is
+    # the SLOW buys' own losses, so their mean's day-block interval must be below 0 too
+    _, sci = mean_block(cov, slow)
+    gain = sci is not None and sci[1] < 0
+    out.append(f"  the skip's gain: SLOW's own mean {ms:+.1f}%, day-block 90% interval "
+               + (f"[{sci[0]:+.1f}, {sci[1]:+.1f}]" if sci else "-") + (": below 0" if gain else ": not below 0"))
+    if holds and not gain:
+        return "HOLDS, NO GAIN SHOWN: the skip stays off", out
     return ("HOLDS: a slow-hours skip may be proposed" if holds else "NO"), out
 
 

@@ -51,7 +51,16 @@ RESULTS (Oct 20; chance to pass the bar that changes something, 2,000-4,000 draw
   P's forward check reads 28 days and needs its interval below 0 (research/pace_week_study.py), T and M read with
   1,200 buys and E with 800 counting snapshots (research/nevergrad_entry_study.py). With them, nothing real: at
   least one passes 13% of the time (23% if the day breaks even, where the night's extra passes cost nothing), and
-  every pass still needs its own forward check or shadow-skip stage before a trade changes.
+  every pass still needs its own forward check or shadow-skip stage before a trade changes. With the second
+  amendment (P's gain): 9% (20% at break-even, almost all the night's PASS, where keeping the skip costs nothing).
+  AMENDED OCT 20 again (fifth outside review, Part B; rerun with the same seed, its draws now in another order: PASS
+  reads 50 / 60 / 70%, 71 / 87 / 94% at break-even, within noise of the above): the night test's FAIL (everything not
+  PASS, which turned the skip off) is now NIGHTS PAY (its interval above 0) or INCONCLUSIVE (the skip stays). At 20
+  nights: with the night loss as found, PASS 60%, NIGHTS PAY 0% (FAIL threw a real effect away 40% of the time); no
+  night effect, the day at F's level (+7.1, so nights pay too), PASS 2%, NIGHTS PAY 17%, INCONCLUSIVE 81% (the skip
+  then costs the nights' +7: the price of not dropping a skip on no evidence); at break-even 11% / 1%; nights as much
+  better as they were found worse, NIGHTS PAY 95%. P's forward check also needs the skip's own gain (SLOW's mean, its
+  interval below 0): 28 days, holds and proposed 48% (as found), 19% (half), 3% (none); 54 / 24 / 5% at break-even.
 
   python research/power_study.py              # ~2 minutes
 """
@@ -216,9 +225,10 @@ def by_day(rows, days, hours) -> dict[str, list[dict]]:
     return out
 
 
-def night_sim(rows, nights: int, delta: float, base_shift: float, rng, sims=SIMS, boot=400) -> float:
-    """The night test's PASS rate (a) median below the same day's REST on more than half the nights, (b) NIGHT mean
-    below 0, (c) day-block 90% upper end below 0."""
+def night_sim(rows, nights: int, delta: float, base_shift: float, rng, sims=SIMS, boot=400) -> tuple[float, float]:
+    """The night test's (PASS rate, NIGHTS PAY rate). PASS: (a) median below the same day's REST on more than half
+    the nights, (b) NIGHT mean below 0, (c) day-block 90% upper end below 0. NIGHTS PAY (amended Oct 20, fifth review
+    Part B; it replaced FAIL): the lower end above 0. The rest is INCONCLUSIVE."""
     from memebot.cli import boost_book
     from memebot.config import Config
 
@@ -234,7 +244,7 @@ def night_sim(rows, nights: int, delta: float, base_shift: float, rng, sims=SIMS
             c = counts.setdefault(r["day"], [0, 0])
             c[r["hour"] < 6] += 1
     pairs = [(c[0], c[1]) for c in counts.values() if c[0] >= 3 and c[1] >= 3]
-    wins = 0
+    wins = pays = 0
     for _ in range(sims):
         night_means, night_n, below = [], [], 0
         for _ in range(nights):
@@ -247,17 +257,18 @@ def night_sim(rows, nights: int, delta: float, base_shift: float, rng, sims=SIMS
             night_n.append(n_night)
         s, n = np.array(night_means), np.array(night_n)
         mean = s.sum() / n.sum()
-        if not (below > nights / 2 and mean < 0):
-            continue
         draws = rng.integers(0, nights, (boot, nights))
-        bm = s[draws].sum(1) / n[draws].sum(1)
-        wins += np.percentile(bm, 95) < 0
-    return wins / sims
+        lo, hi = np.percentile(s[draws].sum(1) / n[draws].sum(1), [5, 95])
+        wins += bool(below > nights / 2 and mean < 0 and hi < 0)
+        pays += bool(lo > 0)
+    return wins / sims, pays / sims
 
 
-def p_sim(rows, days: int, delta: float, base_shift: float, rng, sims=SIMS, strict=False) -> float:
+def p_sim(rows, days: int, delta: float, base_shift: float, rng, sims=SIMS, strict=False,
+          gain=False) -> float:
     """P's forward check HOLDS rate: SLOW mean below REST's, SLOW mean below 0, SLOW trails the same day's REST on
-    more than half of the days with 3+ each. `strict`: also the day-block 90% interval of SLOW - REST below 0."""
+    more than half of the days with 3+ each. `strict`: also the day-block 90% interval of SLOW - REST below 0. `gain`
+    (amended Oct 20, fifth review Part B): also SLOW's own mean's day-block interval below 0 (the skip is proposed)."""
     src_days = sorted({r["day"] for r in rows if r["day"] >= PACE_START and r["day"] <= "2026-10-16"})
     day = by_day(rows, set(src_days), range(6, 24))
     src = {d: (np.array([r["res"] for r in v]) + base_shift, np.array([r["hour"] for r in v]))
@@ -287,6 +298,8 @@ def p_sim(rows, days: int, delta: float, base_shift: float, rng, sims=SIMS, stri
             ok = (t[:, 1] > 0) & (t[:, 3] > 0)
             diff = t[ok, 0] / t[ok, 1] - t[ok, 2] / t[ok, 3]
             if np.percentile(diff, 95) >= 0:
+                continue
+            if gain and np.percentile(t[ok, 0] / t[ok, 1], 95) >= 0:
                 continue
         holds += 1
     return holds / sims
@@ -328,7 +341,8 @@ def main() -> None:
         p = simulate_flags(frows, big, 400, {"T1": 1.0, "T2": 1.0, "M1": 1.0, "E1": 1.0}, rng, sims=SIMS // 2, e_n=e_n)
         print(f"   E1 if its clusters were as telling as T1 on F: {e_n} counting snapshots {p['E1']:.0%}")
 
-    print("\n== the night test (PASS keeps the skip): chance to pass")
+    print("\n== the night test: chance of PASS (keeps the skip) / NIGHTS PAY (turns it off; amended Oct 20, it was FAIL, "
+          "everything not PASS); the rest is INCONCLUSIVE (the skip stays)")
     night = {}
     for base_label, base in (("F's level", 0.0), ("break-even", None)):
         if base is None:
@@ -340,9 +354,11 @@ def main() -> None:
             print(f"   (daytime buys Oct 2-9 at audited costs average {-base:+.1f}: break-even moves them by {base:+.1f})")
         for nights in (10, 20, 30):
             line = []
-            for lab, d in (("as found", NIGHT_DISCOVERY), ("half", NIGHT_DISCOVERY / 2), ("none", 0.0)):
-                night[(base_label, nights, lab)] = night_sim(rows, nights, d, base, rng, sims=SIMS // 2)
-                line.append(f"{lab} ({d:+.1f}) {night[(base_label, nights, lab)]:.0%}")
+            for lab, d in (("as found", NIGHT_DISCOVERY), ("half", NIGHT_DISCOVERY / 2), ("none", 0.0),
+                           ("opposite", -NIGHT_DISCOVERY)):
+                ps, pay = night_sim(rows, nights, d, base, rng, sims=SIMS // 2)
+                night[(base_label, nights, lab)] = ps
+                line.append(f"{lab} ({d:+.1f}) {ps:.0%} / {pay:.0%}")
             print(f"   {base_label:<11} {nights} nights: " + ", ".join(line))
 
     print("\n== P's forward check (HOLDS turns the slow-market skip on at 40): chance to hold")
@@ -351,21 +367,24 @@ def main() -> None:
         if base is None:
             day = [r["res"] for r in rows if PACE_START <= r["day"] <= "2026-10-16" and r["hour"] >= 6]
             base = -float(np.mean(day))
-        for days, strict in ((14, False), (14, True), (28, False), (28, True)):
+        for days, strict, gain in ((14, False, False), (14, True, False), (28, False, False), (28, True, False),
+                                   (28, True, True)):
             line = []
             for lab, d in (("as found", P_DISCOVERY), ("half", P_DISCOVERY / 2), ("none", 0.0)):
-                pp[(base_label, days, strict, lab)] = p_sim(rows, days, d, base, rng, sims=SIMS // 2, strict=strict)
-                line.append(f"{lab} ({d:+.1f}) {pp[(base_label, days, strict, lab)]:.0%}")
-            print(f"   {base_label:<11} {days} days, {'+ interval below 0' if strict else 'as written':<19}: "
-                  + ", ".join(line))
+                pp[(base_label, days, strict, gain, lab)] = p_sim(rows, days, d, base, rng, sims=SIMS // 2,
+                                                                  strict=strict, gain=gain)
+                line.append(f"{lab} ({d:+.1f}) {pp[(base_label, days, strict, gain, lab)]:.0%}")
+            what = "+ its gain below 0" if gain else "+ interval below 0" if strict else "as written"
+            print(f"   {base_label:<11} {days} days, {what:<19}: " + ", ".join(line))
 
     # the family under "nothing is real": independent groups (T/M on one export, E, night, P); E's three leads at most
     # three times one lead's rate. As registered before Oct 20, and as amended (T/M 1,200 buys, E 800 snapshots, read
     # here at 400, night 20 nights, P 28 days with its interval)
-    for rules, n, nights, days, strict in (("as registered", 400, 10, 14, False), ("as amended", 1200, 20, 28, True)):
+    for rules, n, nights, days, strict, gain in (("as registered", 400, 10, 14, False, False),
+                                                 ("as amended", 1200, 20, 28, True, True)):
         for base_label in ("F's level", "break-even"):
             tm, e = null[n][0], min(1.0, 3 * null[n][1])
-            pn, pf = night[(base_label, nights, "none")], pp[(base_label, days, strict, "none")]
+            pn, pf = night[(base_label, nights, "none")], pp[(base_label, days, strict, gain, "none")]
             any_ = 1 - (1 - tm) * (1 - e) * (1 - pn) * (1 - pf)
             print(f"\n== with no real effect anywhere, {rules} ({base_label}): T1/T2/M1 {tm:.1%}, E {e:.1%}, night "
                   f"{pn:.1%}, P forward {pf:.1%}: at least one passes {any_:.0%}")

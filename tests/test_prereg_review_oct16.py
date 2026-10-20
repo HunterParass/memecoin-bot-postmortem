@@ -211,6 +211,11 @@ def test_p_forward_check_reads_28_days_and_needs_its_interval_below_0():
     # worse on most days and on average, below 0: what used to hold. Two big days put the interval across 0: NO
     v, lines = pw.confirm_pace(rows(lambda d: 300.0 if d in (5, 19) else -30.0), 3, start, start + 40 * 86400)
     assert v == "NO" and "trails the same day's REST on 26 of 28" in lines[3], lines
+    # AMENDED OCT 20 again (fifth review, Part B): SLOW trails REST everywhere, but on its own it doesn't lose
+    # enough to show the skip pays (REST +5, SLOW about 0): HOLDS, no gain shown, the skip stays off
+    v, lines = pw.confirm_pace(rows(lambda d: (-30.0, 0.0, 30.0)[d % 3] - 3.0), 3, start, start + 40 * 86400)
+    assert v == "HOLDS, NO GAIN SHOWN: the skip stays off", lines
+    assert "the skip's gain: SLOW's own mean -4.1%" in lines[-1] and lines[-1].endswith(": not below 0")
     # too few SLOW buys in the 28 days: NO, never a longer period
     v, lines = pw.confirm_pace(rows(lambda d: -20.0, slow_days=(0, 9, 18)), 3, start, start + 60 * 86400)
     assert v == "NO" and "9 SLOW (30 and 10 needed)" in lines[-1]

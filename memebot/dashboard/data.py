@@ -21,7 +21,7 @@ TICK_POINTS = 600          # most points a lane chart gets (downsampled evenly)
 SPARK_POINTS = 60          # most points a closed trade's sparkline gets
 CLOSED_ROWS = 40
 FEED_ROWS = 60
-QUIET_EVENTS = ("evaluation",)   # event kinds too frequent for the feed
+QUIET_EVENTS = ("evaluation", "opp")   # event kinds too frequent for the feed ("opp": the opportunity ledger)
 
 
 def open_journal(path: str | Path) -> Store:

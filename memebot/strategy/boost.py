@@ -1383,7 +1383,49 @@ class ShadowBook:
                        f"the book reads {avg(rule)} a buy where the bot's own buys made {avg(can)}")
         if (line := self._entry_parity_line(now, days)) is not None:
             out.append(line)
+        if (line := self.opportunity_line(now, days)) is not None:
+            out.append(line)
         return out
+
+    def opportunity_line(self, now: float, days: float = 7.0) -> str | None:
+        """The bot's own funnel from the opportunity ledger (the engine's "opp" events, from Oct 20; fifth outside
+        review, Part B): triggers watched, looks passed (buyable by the bot's own rule), bought, and why the others
+        weren't; and how much of the window the scanner was up."""
+        if self.store is None:
+            return None
+        a = now - days * 86400
+        try:
+            rows = self.store.query("SELECT ts, mint, data FROM events WHERE kind = 'opp' AND ts >= ? AND ts < ?",
+                                    (a, now))
+        except Exception as exc:
+            log.debug("opportunity ledger: %s", exc)
+            return None
+        if not rows:
+            return None
+        by: dict[str, set] = {}
+        last: dict[str, str] = {}
+        up_s, scans, bad = 0.0, 0, 0
+        for r in rows:
+            d = json.loads(r["data"])
+            stage = d.get("stage")
+            if stage == "up":
+                up_s += min(d["to"], now) - max(d["from"], a)
+                scans += d.get("scans", 0)
+                bad += d.get("failed", 0) + d.get("backoff", 0) + d.get("offline", 0)
+                continue
+            by.setdefault(stage, set()).add(r["mint"])
+            if stage == "decide":
+                last[r["mint"]] = "bought" if d.get("bought") else d.get("decision") or "?"
+        refused: dict[str, int] = {}
+        for m, why in last.items():
+            if why != "bought":
+                refused[why] = refused.get(why, 0) + 1
+        top = ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda kv: -kv[1])[:4])
+        up = (f"; scanner up {up_s / (now - a):.0%} of the window, {bad / (scans + bad):.0%} of its scans failed"
+              if scans + bad else "")
+        return (f"  opportunity ledger, last {days:.0f} days: watched {len(by.get('watch', ()))}, look passed "
+                f"{len(by.get('look', ()))}, bought {sum(1 for w in last.values() if w == 'bought')}"
+                + (f"; not bought after the look: {top}" if top else "") + up)
 
     def _entry_parity_line(self, now: float, days: float) -> str | None:
         """Every resolved trigger both ways (fourth review, Oct 20): the replay buys it or not, the bot's look passes

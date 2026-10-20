@@ -272,3 +272,17 @@ nothing real, 13-23% that one passes; each pass still needs its forward check.
 Not verifiable from code (the reviewer's UNKNOWN): whether every amendment preceded any look at its data. What the
 repository shows: the night test printed counts only (INSUFFICIENT); T, M, E and P's forward check have never run;
 `/research` keeps every run's output in logs/research on the home PC, which is where a reader would check.
+
+## The fifth review's Part B (Oct 20, GPT read-only, against dbdab92): is the edge real, and how would we know?
+
+| # | Point | Verdict | What was done |
+|---|---|---|---|
+| 1 | The population: the shadow book's "680 coins the bot could make" are the replay's buys filtered by the look, not the bot's own buys | Holds | 96 of the bot's 407 buys were never bought by the replay. Said so in entry_bias_study.py and Ideas #331. The fix is a population of the bot's own decisions: the opportunity ledger below |
+| 2 | No record of what the bot could have bought: the shadow book keeps one decision a coin, the last ("slots full" overwrites what ended the watch) | Holds | **Built: the opportunity ledger.** Each trigger's stages as "opp" events, kept forever, never overwritten: watch, look passed, the gate's and the order's answer (bought, or why not), the end of the watch (and why), restores after a restart, and the scanner's hours (scans that worked, failed, backed off, offline; a sleep is never counted as up). A report line shows the funnel. Recording only: no decision changes |
+| 3 | GO timing under fat tails: how long would the certification take? | Holds (worse than thought) | research/go_timing_study.py on F's own days: at F's +2.3% a buy, GO within 90 days 8% / 4% / 2% (tests 1-3); +6% a buy 84-94%; +8% always. The certification works; the edge is too thin for any 90-day test to show |
+| 4 | A forward edge test of the bot's own decisions, with a frozen reference portfolio and 1-second scoring anchored at the decision | Agreed, proposed | research/EDGE_TEST.md: the protocol, what exists (the certification), what is missing (the decision-anchored scorer, the reference portfolio). Not started: at today's edge it can't answer in 90 days either |
+| 5 | The night test's FAIL turned the skip off whenever PASS failed: not showing nights lose isn't showing they pay | Holds | Amended before any night of its window was read: PASS keeps the skip, NIGHTS PAY (the night mean's interval above 0) turns it off, anything else is INCONCLUSIVE and the skip stays. Simulated: with the night loss as found, a wrong turn-off went from 40% to 0% |
+| 6 | P's forward check HOLDS on SLOW trailing REST, which doesn't show that skipping SLOW pays | Holds | Amended before its period was read: the skip is proposed only if SLOW's own mean has its day-block interval below 0 too; "HOLDS, NO GAIN SHOWN" leaves it off. With no effect it now holds-and-proposes 3-5% of the time (7% before) |
+| 7 | The jackpot counts mix cost bases | Holds | 43 coins (6.3%) at the book's costs, 50 (7.4%) at the audited ones; both now stated |
+| 8 | Each settings change starts the certification's next test, with a higher bar | Holds | Measured (item 3): a few days each at a real edge. Said in EDGE_TEST.md and STATUS: batch such changes |
+| 9 | Paper against the replay, and a decay watch | Mostly there | The report's four-way "every trigger both ways" line and the certification's last-14-days rule; the reference portfolio (item 4) would make the paper comparison exact |

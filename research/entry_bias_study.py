@@ -53,7 +53,9 @@ RESULTS (Oct 20)
      replay's entry (83 of 105 of the bot's buys): the replay enters at the open after a minute that closed on the
      spike, which the bot's look would refuse. 30% of F's jackpot points (+3,544 of +11,340 at +100%+) were coins the
      bot's look couldn't buy, nearly all fast graduates; the bot-buyable buys made +3,936 points, -3,861 without
-     their 43 jackpots.
+     their 43 jackpots (all at the book's costs; at the audited costs +6,202, -2,690 without their 50 jackpots: 7.4%
+     of the 680 rather than 6.3%, fifth outside review). The 680 are the replay's buys filtered to the coins the look
+     could make, not the bot's own buys: 96 of those the replay never bought.
   ANSWER: the shadow book's entry differs from the bot's in two ways that pull in opposite directions. On clean data
   (no spikes in O, few in W) it reads 1.4-5 points a buy too HIGH (fast graduates no bot can fill in time). On our own
   triggers the brief spikes dominate and it reads ~7 points a buy too LOW. The report's decision lines now show the
