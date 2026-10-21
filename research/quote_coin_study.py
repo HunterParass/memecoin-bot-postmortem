@@ -259,8 +259,9 @@ async def trade_path(api: PumpSwapApi, mint: str, a: float, z: float,
     return sorted((t, v[0]) for t, v in last.items()), sorted((t, v[1]) for t, v in last.items()), reached
 
 
-async def hist_download(n_sol: int = 150) -> None:
-    """For each H coin (every non-SOL one, `n_sol` SOL ones drawn at random): k from its curve trades, its 1-minute
+async def hist_download(n_sol: int = 40) -> None:
+    """For each H coin (every non-SOL one, `n_sol` SOL ones drawn at random, to check the trade prices against the
+    O set's candles on the same coins): k from its curve trades, its 1-minute
     QUOTE candles from launch to graduation (to find the trigger), then 1-second prices from its trades
     (trade_path) from the trigger to the sale window."""
     HIST.mkdir(parents=True, exist_ok=True)
@@ -502,7 +503,25 @@ def main() -> None:
         hc, hs = hist_coins()
         print(f"\n== set H: the Oct 4-5 graduations, graduates only ({len(hc)} coins; left out: "
               + (", ".join(f"{k} {v}" for k, v in hs.items()) or "none") + ")")
-        by_quote(hc, run(hc), book)
+        hrows = run(hc)
+        by_quote(hc, hrows, book)
+        lo, hi = min(x["g"] for x in hist_pick()), max(x["g"] for x in hist_pick())
+        oc = [{**c, "q": "SOL", "qs": []} for c in eb.o_coins() if lo <= c["g"] <= hi]
+        print(f"\n== the control: set O's SOL graduates of the same hours (research/longwin_study.py, 1-second candles "
+              f"saved Oct 6; {len(oc)} coins)")
+        orows = run(oc)
+        table("SOL (O)", oc, orows, book)
+        # the same SOL coins in both: the trade-built prices against the candles, buy for buy
+        om = {(r["mint"], r["ph"]): r for r in orows}
+        both = [(r, om[(r["mint"], r["ph"])]) for r in hrows if r["q"] == "SOL" and (r["mint"], r["ph"]) in om]
+        hm = {c["mint"] for c in hc if c["q"] == "SOL"} & {c["mint"] for c in oc}
+        if hm:
+            hb = sum(r["q"] == "SOL" and r["mint"] in hm for r in hrows) / 5
+            ob = sum(r["mint"] in hm for r in orows) / 5
+            same = [abs(a["ret"] - b["ret"]) for a, b in both]
+            print(f"   check, the {len(hm)} SOL coins in both sets: buys {hb:.1f} (trades) vs {ob:.1f} (candles); on the "
+                  f"{len(both)} (coin, phase) buys in both, the 300-s return differs by a median "
+                  f"{st.median(same) * 100 if same else 0:.1f} points")
 
 
 if __name__ == "__main__":
