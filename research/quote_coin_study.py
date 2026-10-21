@@ -48,6 +48,35 @@ SOL <-> quote round trip as measured on Jupiter at 0.05 SOL on Oct 21 (SWAP_PTS:
 0.1, ANTHRP 0.76, thin memecoin quotes 2), and with 2 points of swaps for every quote as a stress. Intervals are 90%,
 resampling coins (a coin's five scan phases move together).
 
+RESULTS (Oct 21; Ideas #339):
+  How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something else: PUMP 34, USDC 14, other 20.
+  The scanner could trigger on 45 of them (28 PUMP, 17 other; every USDC one was a Mayhem coin or a one-buy launch),
+  next to 342 SOL coins of our kind: +13% coins. Live on Oct 21, 03:08-07:04 UTC: 10 of 260 new graduations (3.8%).
+  The rule on them (set H, graduates only, in SOL with the quote's swaps; O: the SOL graduates of the same hours):
+                    coins  buys        300 s sale                 hybrid
+    not SOL (H)       40   13.8   -22.2% [-45.3, +4.1]    -8.4% [-29.6, +15.6]
+      PUMP            25    9.4   -19.8%                  -3.2%
+      other           15    4.4   -27.3%                 -19.5%
+    SOL (O)          333  135.0   +18.1% [+7.2, +29.7]   +18.3% [+9.7, +28.4]
+    not SOL minus SOL            -40.3 [-65.6, -9.7]    -26.8 [-49.4, +0.5]   points a buy
+  Graduates only flatters both sides; never-graduates could only make the non-SOL side worse.
+  Why: they sell off after graduating. The price over the graduation price, median (share above 1x):
+                    g+30          g+60          g+120         g+300
+    SOL (O)       1.03 (57%)    1.01 (54%)    0.99 (49%)    0.93 (46%)
+    PUMP (H)      0.93 (44%)    0.86 (32%)    0.73 (36%)    0.54 (20%)
+    other (H)     1.02 (60%)    0.97 (47%)    1.02 (53%)    0.68 (33%)
+  The buyback runs for them (the agent in 27 of 28 PUMP pools and 16 of 17 others: a median 25 buys, 13.4 SOL;
+  ~17.6 SOL on a SOL coin) but doesn't hold the price.
+  Not the reason: the quote's own move over a hold (mean +0.05%, sd 0.16%) and the swaps (PUMP 0.03 points).
+  The method: k from trades reads every standard SOL curve's 32.19e9 to 1 in 10^5; the QUOTE candles on that scale
+  over the on-chain progress, median 1.002 (290 reads); trade-built prices against O's candles on the same 14 SOL
+  coins: 6.4 buys vs 6.0, the return a median 2.8 points apart, and those SOL coins read +38.6% a buy (so the method
+  doesn't make the non-SOL loss).
+  Live, Oct 21 (3.9 h, night hours, too few to read): PUMP 4 coins at 60%+, 1 buy; its graduates at g+300 0.81x
+  median (25% above), the night's SOL graduates 0.79x (39% above).
+  MY CALL: don't extend the scanner to non-SOL quotes. +13% coins at a loss each; re-check only if a longer live
+  watch shows non-SOL graduates holding up after graduation.
+
   python research/quote_watch.py --hours 2           # the live watch, in pieces
   python research/quote_coin_study.py --download     # after a watch (resumable)
   python research/quote_coin_study.py --history      # set H (resumable; ~2 min a coin, the trades API is slow)
@@ -657,10 +686,11 @@ def main() -> None:
         if hm:
             hb = sum(r["q"] == "SOL" and r["mint"] in hm for r in hrows) / 5
             ob = sum(r["mint"] in hm for r in orows) / 5
-            same = [abs(a["ret"] - b["ret"]) for a, b in both]
-            print(f"   check, the {len(hm)} SOL coins in both sets: buys {hb:.1f} (trades) vs {ob:.1f} (candles); on the "
-                  f"{len(both)} (coin, phase) buys in both, the 300-s return differs by a median "
-                  f"{st.median(same) * 100 if same else 0:.1f} points")
+            diff = [a["ret"] - b["ret"] for a, b in both]
+            if diff:
+                print(f"   check, the {len(hm)} SOL coins in both sets: buys {hb:.1f} (trades) vs {ob:.1f} (candles); on "
+                      f"the {len(both)} (coin, phase) buys in both, the 300-s return (trades minus candles) differs by "
+                      f"a median {st.median(map(abs, diff)) * 100:.1f} points, {st.mean(diff) * 100:+.1f} on average")
 
 
 if __name__ == "__main__":

@@ -155,6 +155,7 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 | Sizing up on "likely pumps" | reversed out of sample | 247 |
 | Timing the 30 s hybrid sale to the agent's buy | the wait costs more than the lift on sliding days (-2.8 a graduate Oct 4-6) | 312 |
 | Buying graduates already at 1.1x+ at 30 s (no curve risk) | -2% a trade after costs (Oct 4-7, Oct 12), -17% (Oct 9-10) | 313 |
+| Coins quoted in PUMP, USDC and other tokens (+13% coins) | they sell off after graduating: -22% / -8% a buy vs +18% on SOL graduates of the same hours (Oct 4-5) | 339 |
 
 ## 5. Later or optional
 

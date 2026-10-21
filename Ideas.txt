@@ -3739,11 +3739,32 @@ and graduation price curves (`memebot migration-curve`).
     Other sources of coins:
     - nights (+21% of triggers): the night test decides, about Nov 7;
     - uptime: every hour the PC is off costs ~2-3 coins; the opportunity ledger now shows the scanner's uptime;
-    - coins quoted in USDC and other assets (~6% of graduations, about +19% on our kind): BOOST buys them too, but
-      the scanner trades SOL curves only and the market map found them worse after graduation; untested with our
-      rule;
+    - coins quoted in USDC and other assets (~6% of graduations, about +13% on our kind): BOOST buys them too, but
+      the scanner trades SOL curves only and the market map found them worse after graduation; tested with our
+      rule in #339: they lose;
     - the trigger filters (age over 12 h, 15%+ below the high): small and researched before.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE LOOK; 24/7 UPTIME; READ THE ENTRY-RULES LINE
+
+339. Coins quoted in PUMP, USDC and other tokens (the owner's question, Oct 21)   [MEASURED: THEY LOSE]
+    research/quote_coin_study.py (and research/quote_watch.py, a live watcher).
+    How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something other than SOL. The scanner could
+    trigger on 45 of them (28 in PUMP, 17 in other tokens; every USDC one was a Mayhem coin or a one-buy launch),
+    next to 342 SOL coins of our kind: +13% coins a day. Live on Oct 21 (night): 10 of 260 new graduations (3.8%).
+    The rule on them, Oct 4-5 graduates only (the flattering case for both sides), a buy in SOL after costs:
+    - not SOL (40 coins, 13.8 buys): -22% with the 300 s sale, -8% with the hybrid;
+    - SOL graduates of the same hours (333 coins, 135 buys): +18% and +18%;
+    - the difference: -40 points [-66, -10] and -27 points [-49, +0.5].
+    Why: they sell off after graduating. Five minutes after graduation a PUMP coin sits at a median 0.54x its
+    graduation price (20% above it), a SOL coin at 0.93x (46% above). The buyback agent does buy them (found in 43
+    of 45 pools, ~13 SOL each, vs ~17.6 on a SOL coin) but doesn't hold the price. The quote's own move against SOL
+    over a hold and the swap into PUMP cost next to nothing; that isn't it.
+    How it was measured (the hard part): each curve's constant comes from its own trades, so prices in any quote
+    sit exactly on the graduation-price scale (every SOL curve reads the standard constant to 1 in 10^5). Oct 4-5's
+    1-second candles are gone from pump.fun, so those prices were rebuilt from the trades; on SOL coins priced both
+    ways the results agree (6.4 vs 6.0 buys, returns a median 2.8 points apart, both strongly positive).
+    Live Oct 21 (3.9 h at night): 4 PUMP coins reached 60%, the rule bought 1; too few to read.
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: DON'T EXTEND THE SCANNER; RE-CHECK ONLY IF A LONGER
+    LIVE WATCH SHOWS NON-SOL GRADUATES HOLDING UP
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
