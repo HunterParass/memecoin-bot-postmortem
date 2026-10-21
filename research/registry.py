@@ -10,6 +10,11 @@ could have let a test be read a second time; verdicts kept only in the JSON (wri
 into the log before anything new is written; a reading holds a lock file beside the record, so two runs at once can't
 both take the first read; and the studies need the bot's config file to exist (load_config falls back to defaults
 without one, which put the record somewhere else).
+
+Sixth outside review, Oct 21 (finding 8): every entry is checked when read, a log line must be [test name, entry] and
+a JSON item test name: entry, each entry a dict with a verdict (or a model's calls). {"night": null} used to read as
+"no verdict", the same as a test nobody has read; anything malformed now stops the reading (RegistryError) like a
+damaged file does.
 """
 
 from __future__ import annotations
@@ -35,6 +40,13 @@ def _is_entry(entry) -> bool:
     return isinstance(entry, dict) and ("verdict" in entry or "calls" in entry)
 
 
+def _checked(test, entry, where: str):
+    if not isinstance(test, str) or not test or not _is_entry(entry):
+        raise RegistryError(f"{where} isn't a verdict ({str([test, entry])[:80]}): nothing is read until it is "
+                            f"repaired by hand")
+    return test, entry
+
+
 def read(record: Path | None) -> dict:
     """{test: its first decisive entry}: the log's first entry of each test, then the JSON for any the log lacks."""
     out: dict = {}
@@ -45,10 +57,14 @@ def read(record: Path | None) -> dict:
             if not line.strip():
                 continue
             try:
-                test, entry = json.loads(line)
-            except (ValueError, TypeError) as exc:
+                item = json.loads(line)
+            except ValueError as exc:
                 raise RegistryError(f"{_log(record)} line {n} is damaged ({exc}): nothing is read until it is "
                                     f"repaired by hand (keep every intact line)") from exc
+            if not isinstance(item, list) or len(item) != 2:
+                raise RegistryError(f"{_log(record)} line {n} isn't [test, verdict]: nothing is read until it is "
+                                    f"repaired by hand (keep every intact line)")
+            test, entry = _checked(item[0], item[1], f"{_log(record)} line {n}")
             out.setdefault(test, entry)
     if record.exists():
         try:
@@ -58,7 +74,7 @@ def read(record: Path | None) -> dict:
         if not isinstance(data, dict):
             raise RegistryError(f"{record} isn't a record of verdicts: nothing is read until it is repaired by hand")
         for test, entry in data.items():
-            out.setdefault(test, entry)
+            out.setdefault(*_checked(test, entry, f"{record}'s {test!r}"))
     return out
 
 
@@ -69,6 +85,7 @@ def first(record: Path | None, test: str) -> dict | None:
 def migrate(record: Path) -> int:
     """Copy into the log every verdict the JSON holds and the log doesn't (written before the log existed), so losing
     the JSON can't lose them. Returns how many."""
+    read(record)                  # checks every entry first
     logged: set = set()
     if _log(record).exists():
         for line in _log(record).read_text(encoding="utf-8").splitlines():
@@ -77,7 +94,7 @@ def migrate(record: Path) -> int:
     if not record.exists():
         return 0
     data = json.loads(record.read_text(encoding="utf-8"))
-    todo = [(k, v) for k, v in data.items() if k not in logged and _is_entry(v)]
+    todo = [(k, v) for k, v in data.items() if k not in logged]
     if todo:
         with open(_log(record), "a", encoding="utf-8") as fh:
             for k, v in todo:

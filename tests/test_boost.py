@@ -598,8 +598,11 @@ async def test_paper_sells_of_graduated_coins_pay_the_pumpswap_fee():
 
 
 def test_shadow_trades_live_in_their_own_table_and_old_ones_move_there():
+    import time
+
     store = Store(":memory:")
-    old = closed_book([10.0])
+    # the book loads the last KEEP_S of real time: trades at the fixed NOW aged out of it on Oct 21
+    old = closed_book([10.0], now=time.time())
     store.kv_set("boost_shadow", [asdict_(t) for t in old.trades])        # the old key-value format
     book = ShadowBook(old_levels(Config()).strategies.boost, store)
     assert len(book.trades) == 1 and store.kv_get("boost_shadow") is None
@@ -1604,13 +1607,18 @@ async def test_triggers_are_watched_at_60_percent_and_bought_once_they_reach_the
     eng.cfg.strategies.boost.max_positions = 5   # FAST and W are still held
     eng.boost_api = FakeScanApi([coin("NOW1", frac=0.9, now=NOW)])
     assert await eng.boost_once() == 1
-    # and one that never gets there is dropped after buy_wait_minutes
+    # and one that never gets there is dropped after buy_wait_minutes; one the bot stopped seeing (no scan, no chain
+    # read for its last minutes) isn't said to have never got there (sixth outside review, finding 5)
+    eng.boost_api = FakeScanApi([coin("SLOW", frac=0.65, now=NOW), coin("GONE", frac=0.65, now=NOW)])
+    await eng.boost_once()
+    clock.advance(120 * 60 - 30)
     eng.boost_api = FakeScanApi([coin("SLOW", frac=0.65, now=NOW)])
     await eng.boost_once()
-    clock.advance(121 * 60)
+    clock.advance(90)
     eng.boost_api = FakeScanApi([])
     await eng.boost_once()
     assert next(t for t in eng.shadow.trades if t.mint == "SLOW").decision == "never reached 85%"
+    assert next(t for t in eng.shadow.trades if t.mint == "GONE").decision == "wait ran out unobserved"
 
 
 async def test_a_second_look_skips_a_spike_that_fell_back_and_looks_again_each_minute():

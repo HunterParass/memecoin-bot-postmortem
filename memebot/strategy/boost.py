@@ -785,7 +785,11 @@ ACCOUNT_DECISIONS = ("slots full", "size too small", "exposure limit", "edge too
 RULE_DECISIONS = ("creator fee too high", "unsafe mint", "Mayhem coin", "blacklisted", "already holding it",
                   "no on-chain price at the buy", "small-buy climb", "skipped hour", "slow market",
                   "pump.fun's boost buyback")
-DECISION_CLASSES_VERSION = 1   # change it with the lists above: the certification's fingerprint reads it
+# Sixth outside review, finding 1 (Oct 21): the engine now runs the rule's own checks (the fresh on-chain curve read,
+# the mint) before the account's, and records whether they ran ("rule_check": "pass", or "unchecked" when the curve
+# couldn't be read and paper went on with the list's price). An account refusal then means the rule passed in full;
+# a bought or refused coin whose rule check is "unchecked" is unresolved and doesn't count. 2: that check.
+DECISION_CLASSES_VERSION = 2   # change it with the lists above: the certification's fingerprint reads it
 # the read-once records of the two pending skip tests, next to the journal: until each holds its verdict, the report
 # shows that test's coins as counts only (fifth outside review, Part A, finding 2)
 NIGHT_RECORD, PACE_RECORD = ("night_test_verdict.json", "night"), ("pace_week_verdict.json", "P_confirm")
@@ -809,8 +813,10 @@ def decision_class(decision: str | None) -> str:
 
 def bot_would_buy(t) -> bool:
     """Today's rule buys this coin with a free account (Oct 21, Ideas #336): it bought it, or only paper's own state
-    refused it after the look. What the certification counts."""
-    return decision_class(t.decision) in ("bought", "account")
+    refused it after the look, and the rule's own checks ran on-chain (sixth review, finding 1; trades recorded before
+    that check existed keep their class alone). What the certification counts."""
+    return (decision_class(t.decision) in ("bought", "account")
+            and (t.features or {}).get("rule_check", "pass") == "pass")
 
 
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
@@ -1451,12 +1457,18 @@ class ShadowBook:
             return None
         by: dict[str, set] = {}
         last: dict[str, str] = {}
-        up_s, scans, bad = 0.0, 0, 0
+        up_s, ok_s, old_s, scans, bad = 0.0, 0.0, 0.0, 0, 0
         for r in rows:
             d = json.loads(r["data"])
             stage = d.get("stage")
             if stage == "up":
-                up_s += min(d["to"], now) - max(d["from"], a)
+                span = min(d["to"], now) - max(d["from"], a)
+                up_s += span
+                # sixth review, finding 6: the time scans worked (ok_s, ledger version 2), in the window's share
+                if d.get("ok_s") is not None and d["to"] > d["from"]:
+                    ok_s += d["ok_s"] * max(0.0, span) / (d["to"] - d["from"])
+                elif d.get("ok_s") is None:
+                    old_s += span   # version 1 kept no ok_s: its span only
                 scans += d.get("scans", 0)
                 bad += d.get("failed", 0) + d.get("backoff", 0) + d.get("offline", 0)
                 continue
@@ -1468,36 +1480,42 @@ class ShadowBook:
             if why != "bought":
                 refused[why] = refused.get(why, 0) + 1
         top = ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda kv: -kv[1])[:4])
-        up = (f"; scanner up {up_s / (now - a):.0%} of the window, {bad / (scans + bad):.0%} of its scans failed"
-              if scans + bad else "")
+        up = (f"; scanner running {up_s / (now - a):.0%} of the window, seeing coins {ok_s / (now - a):.0%}"
+              + (f" (+{old_s / (now - a):.0%} from older records that can't tell)" if old_s else "")
+              + f", {bad / (scans + bad):.0%} of its scans failed" if scans + bad else "")
         return (f"  opportunity ledger, last {days:.0f} days: watched {len(by.get('watch', ()))}, look passed "
                 f"{len(by.get('look', ()))}, bought {sum(1 for w in last.values() if w == 'bought')}"
                 + (f"; not bought after the look: {top}" if top else "") + up)
 
     def _entry_parity_line(self, now: float, days: float) -> str | None:
-        """Every resolved trigger both ways (fourth review, Oct 20): the replay buys it or not, the bot's look passes
-        it or not (its recorded decision; Mayhem coins left out, both skip them). Where both buy and paper filled,
-        how much later and dearer the replay's entry was than paper's."""
-        trigs = [t for t in self.trades if t.done and t.decision and now - t.ts <= days * 86400
-                 and not t.decision.startswith(("waiting for", "Mayhem")) and not t.features.get("mayhem")]
+        """Every resolved trigger both ways (fourth review, Oct 20): the replay buys it or not, the bot's rule buys it
+        or not (bot_would_buy, the certification's own population since the sixth review, finding 9; Mayhem coins and
+        undecided ones left out). Where both buy and paper filled, how much later and dearer the replay's entry was
+        than paper's, from the decision's own recorded time."""
+        undecided = sum(1 for t in self.trades if t.done and now - t.ts <= days * 86400
+                        and decision_class(t.decision) == "unknown")
+        trigs = [t for t in self.trades if t.done and now - t.ts <= days * 86400
+                 and decision_class(t.decision) != "unknown" and not t.features.get("mayhem")
+                 and not (t.decision or "").startswith("Mayhem")]
         if not trigs:
             return None
-        look = lambda t: not t.decision.startswith(CANT_BUY)  # noqa: E731
+        look = bot_would_buy
         both = [t for t in trigs if not t.no_entry and look(t)]
         late, dear = [], []
         for t in both:
             f = t.features
-            if f.get("buy_delay_s") is not None and t.entry_ts:
-                late.append(t.entry_ts - (t.ts + f["buy_delay_s"]))
+            if f.get("buy_decided_at") is not None and t.entry_ts:
+                late.append(t.entry_ts - f["buy_decided_at"])
             if f.get("buy_fill_frac") and t.entry_price:
                 dear.append((t.entry_price / GRAD_PRICE_SOL / f["buy_fill_frac"] - 1) * 100)
         gaps = (f"; where both buy, the replay's entry is a median {statistics.median(late):+.0f} s from the bot's "
                 f"decision ({len(late)})" if late else "")
         gaps += (f" and {statistics.median(dear):+.1f}% from paper's fill price ({len(dear)})" if dear else "")
         return (f"  every trigger both ways, last {days:.0f} days: both buy {len(both)}, only the replay "
-                f"{sum(1 for t in trigs if not t.no_entry and not look(t))}, only the bot's look "
+                f"{sum(1 for t in trigs if not t.no_entry and not look(t))}, only the bot's rule "
                 f"{sum(1 for t in trigs if t.no_entry and look(t))}, neither "
-                f"{sum(1 for t in trigs if t.no_entry and not look(t))}" + gaps)
+                f"{sum(1 for t in trigs if t.no_entry and not look(t))}"
+                + (f", undecided {undecided}" if undecided else "") + gaps)
 
     def add_features(self, st: ShadowTrade, features: dict) -> None:
         st.features.update(features)
@@ -1959,22 +1977,34 @@ class ShadowBook:
 
     def verdict_kept(self, record: tuple[str, str]) -> bool | None:
         """Whether a pre-registered test's first verdict is in its read-once record (research/registry.py: the JSON
-        next to the journal, or the log beside it). None without a journal file (tests, readers in memory)."""
+        next to the journal, or the log beside it). None without a journal file (tests, readers in memory). Only a
+        real verdict counts (sixth outside review, finding 8): {"night": null}, or a log line that isn't [test,
+        verdict], reads as not kept, so the test's coins stay hidden until the record is repaired."""
         path = getattr(self.store, "path", None)
         if not path or path == ":memory:":
             return None
         name, test = record
         rec = Path(path).resolve().parent / name
+
+        def real(entry) -> bool:
+            return isinstance(entry, dict) and ("verdict" in entry or "calls" in entry)
         try:
-            if test in json.loads(rec.read_text(encoding="utf-8")):
+            data = json.loads(rec.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and real(data.get(test)):
                 return True
         except (OSError, ValueError, TypeError):
             pass
         try:
-            return any(line.startswith(f'["{test}"') for line in rec.with_suffix(".log").read_text(encoding="utf-8")
-                       .splitlines())
+            for line in rec.with_suffix(".log").read_text(encoding="utf-8").splitlines():
+                try:
+                    item = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(item, list) and len(item) == 2 and item[0] == test and real(item[1]):
+                    return True
         except OSError:
-            return False
+            pass
+        return False
 
     def _hidden(self) -> set[str]:
         """The decisions whose shadow results the report hides: a pending skip test's own coins."""

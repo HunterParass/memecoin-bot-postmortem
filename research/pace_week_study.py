@@ -92,6 +92,12 @@ what the skip earns. Skipping SLOW buys adds money only if they lose money on th
 if, besides HOLDS, SLOW's own mean has its day-block 90% interval below 0 (the night test's (c)). HOLDS without it is
 kept as "HOLDS, NO GAIN SHOWN" and the skip stays off. research/power_study.py prints how often each outcome comes up.
 
+AMENDED OCT 21, before P's forward period is read (sixth outside review, finding 3): the counts above are of buys,
+and the intervals resample days. A single day of 10 SLOW buys at -20% and 20 REST at +5% passed every condition (both
+intervals collapse onto that day, and it trails on 1 of 1). P's check now also needs 20+ covered UTC days of its 28
+and 10+ days with both SLOW and REST buys; fewer is NOT ENOUGH DAYS, a decisive verdict (kept like the others) under
+which the skip stays off, since the period can't grow.
+
 ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a switch, off
 (strategies.boost.slow_market_max_grads; 40 once the forward check HOLDS). Whatever it is set to, this script reads
 every buy as the rule made them without it: the slow buys are the test, so a skip switched on early can't empty the
@@ -140,6 +146,9 @@ MIN_WEEKEND_DAYS, MIN_WEEKDAYS = 4, 10
 MIN_WEEK_WEEKDAYS, MIN_WEEKS = 3, 2      # a week the per-weekend comparison counts; how many it needs (Oct 16)
 MAX_UNRESOLVED = 0.05
 CONFIRM_DAYS, CONFIRM_WEEKS = 28, 4     # AMENDED OCT 20: P's period is 28 days (14, or 28 short of buys)
+# AMENDED OCT 21 (sixth outside review, finding 3), before any forward check is read: P's check also needs this many
+# covered UTC days, and this many days with both SLOW and REST buys, or it can't say anything (NOT ENOUGH DAYS)
+CONFIRM_MIN_DAYS, CONFIRM_MIN_BOTH = 20, 10
 VERDICT_FILE = "pace_week_verdict.json"
 
 
@@ -404,6 +413,14 @@ def confirm_pace(rows: list[dict], cut: float, start: float, end: float, unresol
     s, rest = [r for r in cov if r["G"] <= cut], [r for r in cov if r["G"] > cut]
     if len(cov) < 30 or len(s) < 10 or not rest:
         return "NO", out + [f"  {len(cov)} covered buys, {len(s)} SLOW (30 and 10 needed): NO"]
+    # AMENDED OCT 21 (sixth review, finding 3): the day-block intervals need days, not just buys. One day of 10 SLOW
+    # and 20 REST buys passed every condition above (its intervals collapse onto that day)
+    days_cov = {r["day"] for r in cov}
+    both = {r["day"] for r in s} & {r["day"] for r in rest}
+    if len(days_cov) < CONFIRM_MIN_DAYS or len(both) < CONFIRM_MIN_BOTH:
+        return "NOT ENOUGH DAYS: the skip stays off", out + [
+            f"  {len(days_cov)} covered days ({CONFIRM_MIN_DAYS} needed), {len(both)} with both SLOW and REST buys "
+            f"({CONFIRM_MIN_BOTH} needed): too few independent days to read, so no skip"]
     def slow(r):
         return r["G"] <= cut
     worse, ndays = per_day_trails(cov, slow)
@@ -505,7 +522,7 @@ def forward_checks(db: str, config: str | None, first: dict, confirm_from: str |
         buys, grads, launches, info = load(db, config, start)
         v, out = (confirm_pace(add_pace(buys, grads, launches), rcut, start, info["end"], info["unresolved_ts"])
                   if name == "P" else confirm_week(buys, start, info["end"], info["unresolved_ts"]))
-        if not kept and (v.startswith("HOLDS") or v == "NO") and record is not None:
+        if not kept and (v.startswith(("HOLDS", "NOT ENOUGH DAYS")) or v == "NO") and record is not None:
             registry.save(record, check, {"verdict": v, "from": day, "cut": rcut, "sources": info["sources"],
                                           "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")})
             out.append(f"  written to {record.name}: later runs repeat it")

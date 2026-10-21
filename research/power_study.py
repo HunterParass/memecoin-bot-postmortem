@@ -62,6 +62,10 @@ RESULTS (Oct 20; chance to pass the bar that changes something, 2,000-4,000 draw
   better as they were found worse, NIGHTS PAY 95%. P's forward check also needs the skip's own gain (SLOW's mean, its
   interval below 0): 28 days, holds and proposed 48% (as found), 19% (half), 3% (none); 54 / 24 / 5% at break-even.
 
+AMENDED OCT 21 (sixth outside review, finding 3): P's check also needs 20 covered days and 10 with both SLOW and REST
+buys (p_sim). It changes nothing here, where every simulated day is covered and has both: rerun at 28 days with the
+gain, 1,000 sims, seed 5: as found 49% / 41% / 49% (random / block / fixed slow hours), none 2.7% / 1.8% / 9.5%.
+
 RERUN Oct 21 (fifth outside review, Part A, findings 4 and 5), same seed:
   - The simulation now reads T and E as their readers do:
     - Fisher only on the buys that carry the feature, with the 10-buy preflight;
@@ -340,6 +344,10 @@ def p_sim(rows, days: int, delta: float, base_shift: float, rng, sims=SIMS, stri
         sl = np.concatenate([r[s] for r, s in per_day])
         rs = np.concatenate([r[~s] for r, s in per_day])
         if len(sl) < 10 or len(sl) + len(rs) < 30:
+            continue
+        # AMENDED OCT 21 (sixth review, finding 3): 20 covered days (here every simulated day is covered) and 10 with
+        # both groups
+        if days < 20 or sum(1 for _, s in per_day if s.any() and (~s).any()) < 10:
             continue
         ok_days = [(r[s].mean() < r[~s].mean()) for r, s in per_day if s.sum() >= 3 and (~s).sum() >= 3]
         if not (sl.mean() < rs.mean() and sl.mean() < 0 and sum(ok_days) > len(ok_days) / 2):

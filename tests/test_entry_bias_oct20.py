@@ -48,7 +48,8 @@ def test_every_trigger_both_ways_and_how_far_the_replays_entry_is_from_papers():
     for i in range(4):                                             # both: paper decided 30 s after the trigger
         t = shadow(i, NOW - 3600 * (i + 1), 10.0)
         t.entry_ts, t.entry_price = t.ts + 70, 0.9 * GRAD_PRICE_SOL
-        t.features.update(buy_delay_s=30.0, buy_fill_frac=0.88)
+        # the decision's own time (sixth review, finding 5: buy_delay_s from the rebuilt trigger was always 0)
+        t.features.update(buy_delay_s=30.0, buy_decided_at=t.ts + 30, buy_fill_frac=0.88)
         book.trades.append(t)
     book.trades.append(shadow(10, NOW - 9000, 4.0, decision="graduated during the 15s wait at 85%"))  # replay only
     look = shadow(11, NOW - 9500, 0.0)                             # the bot's look bought it; the replay didn't
@@ -58,5 +59,5 @@ def test_every_trigger_both_ways_and_how_far_the_replays_entry_is_from_papers():
     book.trades += [look, gone]
     line = book.decision_lines(NOW)[-1]
     assert line.startswith("  every trigger both ways, last 7 days: both buy 4, only the replay 1, only the bot's "
-                           "look 1, neither 1")
+                           "rule 1, neither 1")
     assert "a median +40 s from the bot's decision (4) and +2.3% from paper's fill price (4)" in line

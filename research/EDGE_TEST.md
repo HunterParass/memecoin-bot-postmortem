@@ -37,8 +37,9 @@ data: at F's +2.3% a buy at book costs, GO within 90 days 8% / 4% / 2% of the ti
 without F's single best coin. At +4% a buy 39-60%, at +6% 84-94% (median day 40-53), at +8% always (median day 26-35).
 A day's result swings by ~8 stakes against a mean of ~1: most of the swing is the many -30 to -80% losers, and the
 edge itself is the tail (capping winners in the score keeps it valid but leaves nothing to find). So a forward test
-of today's rule, this one or the certification, can only confirm an edge of +4 points a buy or more. A thinner one
-can't be told from zero in 90 days by any honest test.
+of today's rule, this one or the certification, can only confirm an edge of +4 points a buy or more in 90 days. A
+thinner one is hard to tell from zero in that time: a plain t-test on F's spread needs ~7,000 buys for +2% a buy. That
+is a power calculation under F's distribution, not a proof that no test could (sixth outside review, finding 10).
 
 ## What has to be built before the clock starts
 

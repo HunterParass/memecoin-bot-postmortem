@@ -104,16 +104,23 @@ async def test_the_scanners_hours_go_into_the_ledger_and_a_sleep_isnt_counted_up
     [(_, msg, up)] = ledger(eng)
     assert msg == "up" and (up["from"], up["to"]) == (NOW, NOW + 14)
     assert (up["scans"], up["failed"], up["backoff"], up["offline"]) == (1, 5, 1, 1)
+    assert up["ok_s"] == 0.0           # sixth review, finding 6: failing, backing off and offline aren't seeing coins
+    s0 = NOW + 14 + 3 * 3600
     for _ in range(60):                                       # then an hour of scans a minute apart
         clock.advance(60)
         await eng.boost_once()
-    up = ledger(eng)[-1][2]
-    assert (up["from"], up["to"], up["scans"]) == (NOW + 14 + 3 * 3600, NOW + 14 + 3 * 3600 + 3540, 60)
+    ups = [d for _, m, d in ledger(eng) if m == "up"]
+    # written every 10 minutes now (a crash loses less), back to back: each goes on from the last one's end, and with
+    # every scan working, the whole of each counts as seeing coins
+    assert ups[1]["from"] == s0 and len(ups) == 7
+    assert all(b["from"] == a["to"] for a, b in zip(ups[1:], ups[2:]))
+    assert all(d["ok_s"] == d["to"] - d["from"] for d in ups[1:])
 
     book = eng.shadow
     book.store = eng.store
     line = book.opportunity_line(clock.now() + 1, days=1)
-    assert line.endswith("scanner up 4% of the window, 10% of its scans failed")   # 3554 s of 86400; 7 of 68
+    # 14 + 6 x 540 s running of 86400, 3240 of them seeing coins; 7 of 63 scans failed
+    assert line.endswith("scanner running 4% of the window, seeing coins 4%, 11% of its scans failed")
 
 
 async def test_the_look_records_its_own_on_chain_prices(monkeypatch):

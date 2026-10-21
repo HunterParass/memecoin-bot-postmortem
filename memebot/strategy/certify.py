@@ -64,12 +64,15 @@ START_GRACE_S = 3600.0      # after a start the bot waits this long before writi
 # scored again) for at most this long after it ends; a trade whose hybrid is still scored on 1-minute candles then
 # counts its fixed sale (final_result)
 SCORING_WAIT_S = 48 * 3600.0
-CERT_RESULT_VERSION = 4     # what a trade counts, in the fingerprint (2: final_result; 3-4, Oct 21: bot_would_buy)
+# what a trade counts, in the fingerprint (2: final_result; 3-4, Oct 21: bot_would_buy; 5, the sixth review: the lower
+# of a candle-scored hybrid and its fixed sale, the calendar's last 14 days)
+CERT_RESULT_VERSION = 5
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
 LEDGER_KEY = "certify_ledger"
 LIFETIME_FILE = "certify_tests.json"   # every test ever started, next to the journal: a fresh journal keeps counting
+RECENT_DAYS, RECENT_MIN_ACTIVE = 14, 10   # GO needs the last 14 calendar days positive, 10 of them with buys
 
 
 @dataclass
@@ -136,35 +139,133 @@ def _lifetime_path(store) -> Path | None:
     return Path(p).resolve().parent / LIFETIME_FILE
 
 
-def lifetime(store) -> list[dict]:
-    """Every test this bot started, from the file next to the journal ([] without one)."""
+class HistoryError(Exception):
+    """The lifetime record of tests can't be trusted: no test starts or renews until it is repaired (sixth outside
+    review, finding 4: a damaged or lost record let the test number, and with it alpha's share, start over)."""
+
+
+def _parse_lifetime(text: str) -> list[dict]:
+    data = json.loads(text)
+    tests = data.get("tests") if isinstance(data, dict) else None
+    if not isinstance(tests, list):
+        raise ValueError("no list of tests")
+    for x in tests:
+        if not (isinstance(x, dict) and isinstance(x.get("j"), int) and x["j"] >= 1
+                and isinstance(x.get("start"), (int, float)) and isinstance(x.get("policy"), str)):
+            raise ValueError(f"a test entry isn't one: {str(x)[:80]}")
+    return tests
+
+
+def _old_journal_tests(store) -> list[int]:
+    """The test numbers the journals beside this one held (`memebot new-journal` keeps the old journal next to the
+    new one): what a lost lifetime record is rebuilt from. Raises HistoryError for one it can't read."""
+    import sqlite3
+
+    me = Path(store.path).resolve()
+    out = []
+    for f in sorted(me.parent.glob(f"{me.stem}*{me.suffix}")):
+        if f == me:
+            continue
+        try:
+            con = sqlite3.connect(f"file:{f}?mode=ro", uri=True)
+            try:
+                row = con.execute("SELECT value FROM kv WHERE key = ?", (KV_KEY,)).fetchone()
+            finally:
+                con.close()
+        except sqlite3.Error as exc:
+            raise HistoryError(f"the lifetime record {LIFETIME_FILE} is missing and the old journal {f.name} can't be "
+                               f"read ({exc}): restore {LIFETIME_FILE} (or its .bak) before a test can start") from exc
+        if row:
+            out.append(int(json.loads(row[0]).get("j", 0)))
+    return out
+
+
+def lifetime(store, strict: bool = False) -> list[dict]:
+    """Every test this bot started, from the file next to the journal (or its .bak). `strict` (the bot, before it
+    starts or renews a test): a damaged record raises HistoryError, and so does a missing one beside a fresh journal
+    when old journals sit next to it that can't be read; a missing one is otherwise rebuilt from those journals' own
+    test numbers. Not strict (the report): [] for anything it can't read."""
     p = _lifetime_path(store)
-    if p is None or not p.exists():
+    if p is None:
         return []
-    try:
-        return [x for x in json.loads(p.read_text()).get("tests", []) if isinstance(x, dict)]
-    except (OSError, ValueError, AttributeError):
+    bak = p.with_suffix(".bak")
+    for f in (p, bak):
+        if not f.exists():
+            continue
+        try:
+            return _parse_lifetime(f.read_text())
+        except (OSError, ValueError, AttributeError) as exc:
+            if not strict:
+                return []
+            if f == p and bak.exists():
+                continue                      # the backup may still be good
+            raise HistoryError(f"the lifetime record {f.name} is damaged ({exc}): no test starts until it is repaired "
+                               f"(its .bak, or a backup)") from exc
+    if not strict:
         return []
+    return [{"j": j, "start": 0.0, "policy": "?", "rebuilt": True} for j in _old_journal_tests(store) if j >= 1]
 
 
 def _record(store, past: list[dict], t: dict) -> None:
     p = _lifetime_path(store)
     if p is None or any(x.get("j") == t["j"] and x.get("start") == t["start"] for x in past):
         return
-    tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"tests": past + [dict(t, journal=Path(store.path).name)]}, indent=1))
-    tmp.replace(p)
+    _write_lifetime(p, past + [dict(t, journal=Path(store.path).name)])
+
+
+def _write_lifetime(p: Path, tests: list[dict]) -> None:
+    text = json.dumps({"tests": tests}, indent=1)
+    for f in (p, p.with_suffix(".bak")):     # the backup is written the same way: a damaged file leaves the other
+        tmp = f.with_suffix(f.suffix + ".tmp")
+        tmp.write_text(text)
+        tmp.replace(f)
+
+
+def _finished(store, t: dict, now: float) -> bool:
+    """A test past its TEST_DAYS whose days are all in its ledger, or that has waited as long as a day can be held."""
+    return (_next_day(t, ledger(store, t)) >= end_of(t)
+            or now >= end_of(t) + LEDGER_AT_S + SCORING_WAIT_S + 3600)
+
+
+def _archive(store, t: dict, past: list[dict]) -> None:
+    """A test being replaced: its ledger kept under its own key, its final state added to its lifetime entry."""
+    days = ledger(store, t)
+    if days:
+        store.kv_set(f"{LEDGER_KEY}_{t['j']}", store.kv_get(LEDGER_KEY))
+    p = _lifetime_path(store)
+    if p is None:
+        return
+    final = {"days": len(days), "active": sum(1 for c in days if c.n), "buys": sum(c.n for c in days),
+             "score": round(score(days), 4), "needed": round(1 / alpha(t["j"]), 1),
+             "violations": sum(c.violations for c in days), "complete": _next_day(t, days) >= end_of(t)}
+    tests = [dict(x, final=final) if x.get("j") == t["j"] and x.get("start") == t["start"] else x for x in past]
+    _write_lifetime(p, tests)
 
 
 def ensure_test(store, fingerprint: str, now: float) -> dict:
     """The running test, started or renewed by the bot: a new one (the next share of alpha) when the settings change
-    or the old one has run TEST_DAYS. It starts at the next UTC midnight, so its first day is whole. The test number
-    counts on from the highest in the journal or in the lifetime file, whichever is higher."""
+    or the old one has run TEST_DAYS. A settings change starts the next one at the next UTC midnight, so its first day
+    is whole. The test number counts on from the highest in the journal or in the lifetime file (HistoryError when that
+    record is damaged, or lost and can't be rebuilt: sixth outside review, finding 4).
+    Sixth review, finding 7: a test that has run its TEST_DAYS stays until its last days are in its ledger (they settle
+    LEDGER_AT_S after they end, up to SCORING_WAIT_S more), so renewing never drops them; then its ledger is kept under
+    its own key, its final state goes into the lifetime record, and the next test starts at its end (a date fixed when
+    it started, so the tests run back to back and nothing about the start is chosen later)."""
     t = store.kv_get(KV_KEY) or {}
-    past = lifetime(store)
-    if not t or t.get("policy") != fingerprint or now >= end_of(t):
+    past = lifetime(store, strict=True)
+    ended = bool(t) and now >= end_of(t)
+    if ended and t.get("policy") == fingerprint and not _finished(store, t, now):
+        _record(store, past, t)
+        return t
+    if not t or t.get("policy") != fingerprint or ended:
         j = max([int(t.get("j", 0))] + [int(x.get("j", 0)) for x in past]) + 1
-        t = {"j": j, "start": next_midnight(now), "policy": fingerprint}
+        start = end_of(t) if ended and t.get("policy") == fingerprint else next_midnight(now)
+        if t:
+            _record(store, past, t)
+            past = lifetime(store, strict=True)
+            _archive(store, t, past)
+            past = lifetime(store, strict=True)
+        t = {"j": j, "start": start, "policy": fingerprint}
         store.kv_set(KV_KEY, t)
     _record(store, past, t)
     return t
@@ -188,11 +289,15 @@ def scoring_pending(book, t) -> bool:
 
 def final_result(book, t) -> float:
     """What a closed trade counts in the certification (fourth review, Oct 20): the book's result under the bot's
-    exits, except a hybrid scored on 1-minute candles, whose g+30 call read the minute's close (~30 s ahead): that one
-    counts its fixed sale, which the hybrid was adopted for beating, so a score the 1-second rescoring couldn't settle
-    never flatters the test. The ledger and the report's score both use this."""
+    exits, except a hybrid scored on 1-minute candles, whose g+30 call read the minute's close (~30 s ahead). That one
+    counted its fixed sale until the sixth review (finding 2, Oct 21) showed the fixed sale can flatter too (a coin
+    under 1.1x at g+30, which the hybrid sells at a loss, can recover by g+300): it now counts the lower of the two.
+    The ledger and the report's score both use this. Still not the bot's own sale: the 300 s sale is scored at g+300,
+    not on the buyback agent's next buy in 294-306 s (measured +1.06 points a graduate for the agent's timing, L3, so
+    it should understate on average; that is a measurement, not a bound)."""
     if t.policy_src == "candles":
-        return t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+        fixed = t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
+        return min(fixed, book.result(t))
     return book.result(t)
 
 
@@ -359,26 +464,33 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         m, need = score(days), 1 / alpha(test["j"])
         active = [c for c in days if c.n]
         fills = sum(c.n for c in days)
-        last = active[-MIN_DAYS:]
-        recent = sum(c.s for c in last)
+        # the last RECENT_DAYS calendar days, not the last active ones (sixth review, finding 7: after an outage, old
+        # positive days could stand in), and most of them with buys
+        cut = day_start(day_name(now)) - RECENT_DAYS * 86400
+        last = [c for c in days if day_start(c.day) >= cut]
+        recent, recent_active = sum(c.s for c in last), sum(1 for c in last if c.n)
         bad = sum(c.violations for c in days)
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
         ended = now >= end_of(test)
-        go = (m >= need and len(active) >= MIN_DAYS and fills >= MIN_FILLS and recent > 0 and not bad
-              and not changed)
+        go = (m >= need and len(active) >= MIN_DAYS and fills >= MIN_FILLS and recent > 0
+              and recent_active >= RECENT_MIN_ACTIVE and not bad and not changed)
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
                    f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot would buy); "
-                   f"last {len(last)} days "
-                   f"{recent:+.1f} stakes [test {test['j']} since {since}, settings {test['policy']}; {written} of "
-                   f"{len(days)} days written by the bot] -> "
+                   f"the last {RECENT_DAYS} calendar days {recent:+.1f} stakes on {recent_active} days with buys "
+                   f"({RECENT_MIN_ACTIVE} needed) [test {test['j']} since {since}, settings {test['policy']}; "
+                   f"{written} of {len(days)} days written by the bot] -> "
                    + ("GO by this test (the current gate still decides)" if go else "not yet"))
         if changed:
             out.append(f"    today's settings ({fingerprint}) aren't the test's: it stops at its written days, and "
                        f"the bot starts test {test['j'] + 1} at its next start")
         elif ended:
             out.append(f"    test {test['j']} ran its {TEST_DAYS} days (to "
-                       f"{datetime.fromtimestamp(end_of(test), tz=timezone.utc):%b %d}); the bot starts the next "
-                       f"one at its next start")
+                       f"{datetime.fromtimestamp(end_of(test), tz=timezone.utc):%b %d}): its last days settle, then "
+                       f"the bot keeps its ledger and starts test {test['j'] + 1} from that date")
+        try:
+            lifetime(store, strict=True)
+        except HistoryError as exc:
+            out.append(f"    STOPPED: {exc}")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "

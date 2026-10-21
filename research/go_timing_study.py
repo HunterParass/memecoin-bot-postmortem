@@ -29,10 +29,10 @@ RESULTS (Oct 20; 4,000 tests of 90 days each, the day library 6,500 days a scena
   edge; at F's edge every test number is close to hopeless.
   Capping winners in the score keeps it valid but doesn't help: the edge IS the tail (capped at +500% F makes +1.2%
   a buy, at +200% about 0), and most of a day's swing comes from the many -30 to -80% losers, not the jackpots.
-  So: at the edge F showed, the certification won't say GO this year, and that is the test working: +2% a buy with
-  this spread can't be told from zero in 90 days by any honest test (a plain t-test would need about 7,000 buys, ~110
-  days, for one look). Real money needs a bigger edge first (an exit or entry change worth +4 points a buy or more),
-  not a faster test.
+  So: at the edge F showed, the certification won't say GO this year, and that is the test working. +2% a buy with
+  this spread is hard to tell from zero in 90 days: a plain t-test on it would need about 7,000 buys, ~110 days, for
+  one look (a power calculation for these conditions, not a proof that no test could; sixth review, finding 10).
+  Real money needs a bigger edge first (an exit or entry change worth +4 points a buy or more), not a faster test.
   ADDED OCT 21 (the owner's question, what gets +4 points a buy): the same test on only the coins the bot's own look
   could buy (B.1's split: the replay also "buys" fast graduates inside the 15 s look and brief spikes the bot never
   sees at 85%). 568 of the 957: +8.1% a buy (the other 389 -6.2%), median buy +3.3% (all: +0.1%), 8 of 13 days up,
@@ -43,6 +43,26 @@ RESULTS (Oct 20; 4,000 tests of 90 days each, the day library 6,500 days a scena
   "+4 points" is in what the certification counts, not in the trading. Caveats: F was read already (B.1 was found
   on it); these are still the replay's prices (B.1: ~1-2% dearer than the bot's own on shared buys); and 91 of the
   paper bot's buys (90% graduated) have no replay result and are left out.
+
+WHAT THESE NUMBERS ARE (sixth outside review, finding 10, Oct 21): conditional simulations under F's empirical
+distribution, not a forecast of the next 90 days. Where they differ from the bot's own test:
+  - exits: a graduate is sold at g+300 and anything else at the 2 h stop; the hybrid's early sales and the agent's
+    timing aren't modelled, so the day's loss budget sees longer holds than the bot's (which trades it admits can go
+    either way);
+  - days: one of 13 days drawn independently for each of 90, its buys resampled: no run of good or bad days, nothing
+    the 13 days didn't hold;
+  - the score's arithmetic matches certify.score (checked on one sequence of days), not the whole settle-and-renew
+    pipeline;
+  - "the last 14 days" was read by calendar position here while the bot read its last 14 ACTIVE days; the bot now
+    reads calendar days too (certify, same finding 7);
+  - the needed-edge rows add a constant to every buy: a location shift, not what an entry filter or more jackpots
+    would do;
+  - results come from policy_ret_pct where scored; the bot's certification also has final_result's candle rule, and
+    F's small-buy exception (would_buy) isn't the bot's forward classifier;
+  - "no edge" shifts F's mean a buy to 0; that isn't the certification's null (every day's conditional mean at or
+    below 0), so its false-GO rate is an illustration, not a check of Ville's bound.
+The probabilities are therefore too sure of themselves as forecasts: they condition on a small, already-explored
+period. research/edge_forecast_study.py shrinks F's level toward 0 for that reason.
 
   python research/go_timing_study.py          # ~1 minute
 """
