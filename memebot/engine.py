@@ -1774,7 +1774,8 @@ class Engine:
             skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
                     else "already holding it" if self.portfolio.has_position(t.mint) else None)
             if st is not None and self.shadow is not None:
-                self.shadow.add_features(st, {"rule_check": rule_check})
+                # the decision's time: a decision-anchored scorer's anchor, bought or refused (Part B, 1b)
+                self.shadow.add_features(st, {"rule_check": rule_check, "decided_at": round(now, 1)})
         self._boost_rule_check = rule_check if skip is None or decision_class(skip) == "account" else "refused"
         if skip:
             # _boost_refused stays "": a gate reason _decision reads as "slots full" mustn't start a wait for a slot
@@ -2044,6 +2045,7 @@ class Engine:
             self.store.event("boost_model", msg, ts=now)
         n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
         n += await self.shadow.late_exits_once(now)   # the 2 h curve sales on the curve's own trades (finding 5)
+        n += await self.shadow.decision_paths_once(now)   # every coin the bot's rule passed, around its decision
         n += self.shadow.pace_once(now)   # the market's pace before the buys the bot didn't decide itself (#157)
         self.shadow.policy_once(now)   # the same trades under the bot's exits, from the journal (finding 1, Oct 15)
         n += await self.shadow.hybrid_seconds_once(now)   # the candle-scored ones again on 1-second prices (Oct 19)

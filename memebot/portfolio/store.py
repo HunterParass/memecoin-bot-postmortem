@@ -85,6 +85,10 @@ CREATE TABLE IF NOT EXISTS trigger_tapes (mint TEXT PRIMARY KEY, ts REAL NOT NUL
 CREATE TABLE IF NOT EXISTS price_paths (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 -- Each settled shadow trade's 1-minute candles and graduation time, for `memebot backtest-boost` (#138).
 CREATE TABLE IF NOT EXISTS shadow_candles (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+-- Each coin the bot's own rule passed, bought or not (sixth outside review, Part B, 1b): its own trades' prices around
+-- the decision, the graduation and the time stop, and the buyback agent's buys. Kept forever (never pruned): what a
+-- scorer anchored at the bot's decision reads.
+CREATE TABLE IF NOT EXISTS decision_paths (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 -- Wallets that bought each BOOST coin in the minutes before its buy point (Ideas #180): how often a wallet
 -- turns up there is how much of a BOOST farmer it is.
 CREATE TABLE IF NOT EXISTS late_buyers (mint TEXT NOT NULL, wallet TEXT NOT NULL, ts REAL NOT NULL,
@@ -552,6 +556,15 @@ class Store:
 
     def path_get(self, mint: str) -> dict | None:
         row = self.conn.execute("SELECT data FROM price_paths WHERE mint=?", (mint,)).fetchone()
+        return json.loads(row["data"]) if row else None
+
+    def decision_path_put(self, mint: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO decision_paths(mint, ts, data) VALUES (?,?,?)",
+                          (mint, ts, _json(data)))
+        self.conn.commit()
+
+    def decision_path_get(self, mint: str) -> dict | None:
+        row = self.conn.execute("SELECT data FROM decision_paths WHERE mint=?", (mint,)).fetchone()
         return json.loads(row["data"]) if row else None
 
     def candles_put(self, mint: str, ts: float, data: dict) -> None:

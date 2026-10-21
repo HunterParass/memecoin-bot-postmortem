@@ -208,6 +208,12 @@ PATH_PAGES = 30                # up to 3,000 trades from the trigger to the exit
 PATH_MAX_WINDOW_S = 3600.0     # second-level replays only for trades that closed within an hour
 PATH_LEAD_S = 180.0            # paths start this long before the shadow entry: the first touch of 85% (#191)
 EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes: enough to judge entry rules
+# decision paths (sixth outside review, Part B, 1b): every coin the bot's own rule passed, bought or not, around the
+# moments the bot's exits decide: the decision (DECISION_ENTRY_S after it), the graduation (to g+DECISION_GRAD_S), the
+# time stop; DECISION_PATH_PAGES a window. Version 1, Oct 21
+DECISION_PATH_VERSION = 1
+DECISION_LEAD_S, DECISION_ENTRY_S, DECISION_GRAD_S = 60.0, 900.0, 310.0
+DECISION_PATH_PAGES = 40
 # Ideas #249, measured only: a coin at RUNNER_MIN_MULT x our buy at the 300 s sale is held instead, and sold once it is
 # RUNNER_TRAIL below its peak since then (filled RUNNER_LAG_S later), or at RUNNER_UNTIL_S after graduation
 RUNNER_MIN_MULT, RUNNER_TRAIL, RUNNER_LAG_S, RUNNER_UNTIL_S = 2.0, 0.20, 3.0, 900.0
@@ -809,6 +815,24 @@ def decision_class(decision: str | None) -> str:
     if d.startswith(RULE_DECISIONS):
         return "rule"
     return "unknown"
+
+
+def _agent_buys(rows: list[list], g: float) -> list[float]:
+    """The BOOST buyback agent's buy times after the graduation `g` in trades_between's rows ([ts, wallet, is_buy, sol,
+    ...]): a wallet with 5+ trades, all buys of 0.1-1.5 SOL, 80% of them 8-16 s apart, the first within 20 s of g
+    (research/flow_study.pool_of's rule, loosened for quotes whose SOL value moves: research/quote_coin_study.agent_of).
+    [] when there is none."""
+    by: dict[str, list] = {}
+    for r in rows:
+        if r[0] >= g:
+            by.setdefault(r[1], []).append(r)
+    for v in by.values():
+        if len(v) < 5 or not all(r[2] and 0.1 <= r[3] <= 1.5 for r in v) or v[0][0] - g > 20:
+            continue
+        gaps = [b[0] - a[0] for a, b in zip(v, v[1:])]
+        if sum(8 <= x <= 16 for x in gaps) >= 0.8 * len(gaps):
+            return [round(r[0], 1) for r in v]
+    return []
 
 
 def bot_would_buy(t) -> bool:
@@ -1790,6 +1814,59 @@ class ShadowBook:
                 self.store.path_put(t.mint, t.ts, {"t0": t.ts, "path": [[s, float(f"{p:.6g}")]
                                                                         for s, p in sorted(per_s.items())]})
             self._persist([t])
+        return done
+
+    async def decision_paths_once(self, now: float, max_n: int = 1) -> int:
+        """The prices a scorer anchored at the bot's own decision needs, for every coin the bot's rule passed, bought
+        or not (sixth outside review, Part B, 1b: paths were kept only for the replay's buys, a long hold's for its
+        first 15 minutes, so the coins the replay never bought had none). From the coin's own trades, each second's
+        last post-trade price as a share of the graduation price, in three windows: the decision (from DECISION_LEAD_S
+        before it to DECISION_ENTRY_S after), the graduation (from a minute before to g+DECISION_GRAD_S: the hybrid's
+        call, the agent's sale and the fixed sale) or else the time stop; plus the buyback agent's buys after the
+        graduation (a wallet that only buys, 0.1-1.5 SOL, 80% of them 8-16 s apart, from within 20 s). Taken once the
+        longest possible hold is over; each window says whether its trades reached its start. Kept forever."""
+        api = self.record_api
+        if api is None or self.store is None or not hasattr(api, "trades_between") or not hasattr(self.store,
+                                                                                                    "decision_path_put"):
+            return 0
+        stop = self.curve_time_stop_s or 7200.0
+        todo = [t for t in self.trades if bot_would_buy(t) and t.features.get("decided_at") is not None
+                and t.features.get("decision_path") is None and t.features.get("decision_path_tries", 0) < TAPE_TRIES
+                and now >= t.features["decided_at"] + stop + DECISION_GRAD_S + 120
+                and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
+        todo.sort(key=lambda t: t.features["decided_at"])
+        done = 0
+        for t in todo[:max_n]:
+            d = float(t.features["decided_at"])
+            t.features["decision_path_tries"] = t.features.get("decision_path_tries", 0) + 1
+            try:
+                g = t.graduated_at or self._grad.get(t.mint) or await api.graduated_at(t.mint)
+                windows = {"entry": (d - DECISION_LEAD_S, d + DECISION_ENTRY_S)}
+                if g is not None and g <= d + stop:
+                    windows["graduation"] = (g - 60.0, g + DECISION_GRAD_S)
+                else:
+                    windows["stop"] = (d + stop - 120.0, d + stop + 60.0)
+                out: dict = {"v": DECISION_PATH_VERSION, "decided_at": d, "graduated_at": g, "windows": {}}
+                for name, (a, z) in windows.items():
+                    rows, covered = await api.trades_between(t.mint, a, z, DECISION_PATH_PAGES)
+                    per_s: dict[int, float] = {}
+                    for r in rows:
+                        if a <= r[0] <= z and r[5] and r[5] > 0:
+                            per_s[math.floor(r[0] - d)] = r[5] / GRAD_PRICE_SOL
+                    w = {"from": round(a, 1), "to": round(z, 1), "covered": bool(covered), "trades": len(rows),
+                         "path": [[k, float(f"{v:.5g}")] for k, v in sorted(per_s.items())]}
+                    if name == "graduation":
+                        w["agent_buys"] = _agent_buys(rows, g)
+                    out["windows"][name] = w
+            except Exception as exc:
+                log.debug("decision path of %s: %s", t.symbol, exc)
+                self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
+                self._persist([t])
+                break  # usually a rate limit
+            self.store.decision_path_put(t.mint, d, out)
+            t.features["decision_path"] = DECISION_PATH_VERSION
+            self._persist([t])
+            done += 1
         return done
 
     async def late_exits_once(self, now: float, max_n: int = 2) -> int:

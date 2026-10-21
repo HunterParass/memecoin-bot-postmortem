@@ -47,8 +47,71 @@ is a power calculation under F's distribution, not a proof that no test could (s
    needs the pull and a restart; it starts filling then.
 2. A scorer anchored at the bot's decision: each ledger coin entered at its decision time plus the fill delay on the
    1-second prices, sold by the bot's exits. Not built. Its inputs are recorded from Oct 21: the ledger's "price"
-   events hold the curve on-chain at each look and 7 s later, for every coin the look passed (bought or not).
+   events hold the curve on-chain at each look and 7 s later, for every coin the look passed (bought or not); and
+   (sixth review) each coin the rule passed, bought or not, gets a decision path once its longest hold is over
+   (ShadowBook.decision_paths_once, the journal's `decision_paths`, kept forever): its own trades' prices from a
+   minute before the decision to 15 minutes after, around the graduation to g+310 s (or around the 2 h stop), and
+   the buyback agent's buys. Its specification is below.
 3. The reference portfolio over the ledger, and a read-once script with its record (research/registry.py). Not built.
+
+## The sixth review (Oct 21): what to record, and the scorer to build
+
+The opportunity record, after the sixth review's Part A (research/REVIEW_OCT15.md):
+- the rule's own checks run before the account's, and each coin records whether they ran (`rule_check`);
+- the decision's own time (`decided_at`, the ledger's `decided_at` / `scan_at`);
+- every watch has an end, through restarts;
+- the scanner's coverage counts only the time scans worked (`ok_s`);
+- the decision paths above.
+
+Not recorded: local quote-receipt and submission times apart from the decision's, failed attempts' costs, and
+account-level state over midnight. They come with the reference account.
+
+THE SCORER, adopted as its specification (GPT's twelve steps):
+1. Freeze the contract before the first eligible midnight: the entry rule, the clock, costs, the latency model, the
+   reference account's rules, the missing-data rule, the scoring version.
+2. Opportunities come from the ledger, not the replay; every observed candidate, with its id.
+3. Decisions read only what was known by then (a candle's close after the candle).
+4. The full rule judged apart from the account's gates; a check that couldn't run stays unresolved.
+5. The decision's own time (validation done), with the earlier observations beside it.
+6. One continuous reference account in time order: slots, balance, exposure, the slot wait, loss limits; positions
+   and reserved capital carried across midnight.
+7. Entry execution at the modelled landing (a latency distribution frozen from measurement, fixed seed), priced on
+   the state then; failures and paid retries modelled.
+8. The bot's own exit machine: g+30 on what was known then, else the agent's buy in the window and the sale's delay;
+   the 2 h stop from the entry.
+9. Each result with its token amounts, fees, cash flows and exit time, so capital is released when it really is.
+10. Missing data conservatively: an admitted position is never dropped; a frozen worst-case rule; no GO when
+    unresolved eligibility or coverage passes its registered limit.
+11. Paired diagnostics: paper against the reference account on the same opportunities and costs, the population,
+    execution and pricing differences reported apart.
+12. Settle and archive as the certification now does: admissions stop at day 90, the last days settle, the verdict is
+    archived before the next test (certify.ensure_test, Part A finding 7).
+
+The paired diagnostic it replaces the report's "every trigger both ways" line with, keyed by opportunity. Each kind of
+mismatch, and what it points to:
+
+| Mismatch | Points to |
+|---|---|
+| replay buys, rule refuses | the entry population |
+| rule passes, replay doesn't buy | a missing opportunity |
+| the account admits, paper doesn't | gates, slots, balance, execution |
+| paper buys, the account refuses | an implementation disagreement |
+| both buy at different prices | the clock, freshness, delay, impact or fees |
+| entries match, exits differ | the hybrid, the agent's timing, graduation detection |
+| gross matches, net differs | the costs |
+
+GPT's proposed alarms: no unexplained rule or admission disagreement; unmatched eligible records over 1%
+investigated; a paired mean gap over 2 points after 100 matched outcomes inspected. These are engineering checks, not
+tests.
+
+COVERAGE (GPT's point 4): the certification already keeps every calendar day, a day without buys at 0, and never drops
+a poorly covered day after the fact (an outage can coincide with the market's worst hours). The reference account
+should do the same: no new admissions while the bot can't trade, conservative accounting for what it already holds.
+
+THE FORECAST (GPT, 1a): an explicit sceptical model on F's two weeks (+12.6% and +4.8%, weighted 1:3, prior N(0, 5^2),
+sampling sd 6, regime sd 3) gives about +2.8 points a buy forward, about 29% that it is at or below 0, 90% model range
+-5.3 to +10.8. research/edge_forecast_study.py (Ideas #337) gave +2.5 to +6.7 and about 9 in 10 above 0 under its
+priors. Plan on about +3% a buy; whatever the next untouched blocks show replaces both.
 
 ## My call
 

@@ -242,3 +242,42 @@ async def test_the_buy_records_its_delay_from_the_trigger_and_its_own_time():
     live = BoostTrigger("W", "W", NOW, 0.9 * PUMP_GRADUATION_MCAP_SOL, 0.9, 0.0, NOW - 3600, 50.0)
     assert await eng._boost_buy(live, st, True, "", NOW) == 1
     assert st.features["buy_delay_s"] == 300.0 and st.features["buy_decided_at"] == NOW
+
+
+# ---------------------------------------------------------------- Part B, 1b
+
+async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not():
+    """Part B, 1b: a scorer anchored at the decision needs prices for every coin the rule passed; paths were kept only
+    for the replay's buys."""
+    from memebot.strategy.boost import GRAD_PRICE_SOL
+
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store)
+    d, g = NOW, NOW + 400
+    kept = shadow(1, d - 100, 5.0, decision="paused")                    # refused by the account: counted
+    kept.no_entry, kept.ret_pct, kept.graduated_at = True, None, None    # and the replay never bought it
+    kept.features.update(rule_check="pass", decided_at=d)
+    other = shadow(2, d - 100, 5.0, decision="creator fee too high")     # refused by the rule: not counted
+    other.features.update(decided_at=d)
+    book.trades += [kept, other]
+
+    class Api:
+        calls = []
+
+        async def graduated_at(self, mint):
+            return g
+
+        async def trades_between(self, mint, since, before, pages):
+            self.calls.append((mint, since, before))
+            rows = [[since + 5, "w1", True, 1.0, 1e6, 0.9 * GRAD_PRICE_SOL]]
+            if since < g < before:                                       # the agent, every 12 s from g+3
+                rows += [[g + 3 + 12 * k, "AGENT", True, 0.5, 1e6, 1.02 * GRAD_PRICE_SOL] for k in range(6)]
+            return rows, True
+    book._record_api = Api()
+    assert await book.decision_paths_once(d + 7200) == 0                 # its longest hold isn't over yet
+    assert await book.decision_paths_once(d + 7200 + 500, max_n=5) == 1
+    p = store.decision_path_get(kept.mint)
+    assert p["decided_at"] == d and p["graduated_at"] == g and set(p["windows"]) == {"entry", "graduation"}
+    assert p["windows"]["entry"]["path"][0] == [-55, 0.9] and p["windows"]["entry"]["covered"] is True
+    assert p["windows"]["graduation"]["agent_buys"] == [g + 3 + 12 * k for k in range(6)]
+    assert store.decision_path_get(other.mint) is None and kept.features["decision_path"] == 1

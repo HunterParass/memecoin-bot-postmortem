@@ -114,6 +114,40 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 
 **The go/no-go is changing (Oct 15, outside review):** `memebot report` now shows a "real-money certification" score next to the old gate: a betting score on whole days that a lucky look can't fool (research/REVIEW_OCT15.md, memebot/strategy/certify.py). It starts at the first midnight after the pull. At the 0-2% a trade measured so far it won't reach GO; at +6% it would in ~6-9 weeks. Measured Oct 20 on F's own days (research/go_timing_study.py, fifth review Part B): at F's +2.3% a buy (book costs) GO within the 90-day test 8% / 4% / 2% of the time for test 1 / 2 / 3, without its best coin about never; at +6% a buy 84-94% (median day 40-53), at +8% always (median day 26-35). The test is fine; the edge is too thin to show. But Oct 21 (Ideas #336): counting only the coins the bot's own look could buy, F reads +8.1% a buy and GO within 90 days 70-86% (36-60% without the best coin): most of the gap is what the test counts. Oct 21, an honest forecast (Ideas #337, research/edge_forecast_study.py): on these coins GO needs a bigger edge than the replay-population table above says. There are ~42 a day, not ~65, so exactly +6% a buy gives GO in 90 days only ~30%, and +8% ~70-75%. Averaged over the uncertainty about the edge (a sceptical prior), a GO in the first 90 days is about 1 in 4, up to 1 in 2 if F's level is the truth; the edge being above 0 is about 9 in 10. Built Oct 21: it now counts only those (certify.eligible, boost.bot_would_buy: by explicit decision classes since the fifth review's Part A, so a coin the rule refuses after the look, or a decision nobody listed, doesn't count), in the same update as the pending one, so the home PC starts one new test number, not two. Switch the gate to it once it has run a while. Since Oct 16 it scores the whole test from a ledger the bot writes once per settled day (not the 30 days in memory), counts every rule buy the bot's look could make (since Oct 21) whatever the paper bot then did, starts a new test when a cost setting changes, and keeps its test count in `certify_tests.json` next to the journal, so `memebot new-journal` doesn't reset it (leave that file in place).
 
+**The sixth outside review (Oct 21, research/REVIEW_OCT15.md):** keep paper mode. The certification is advisory
+and the old gate still decides. A GO, from either, must never turn real money on by itself: it is followed by the
+checks below and your own decision. What changed:
+- The certification counts a coin only when the bot's rule passed it in full, read fresh on-chain
+  (`rule_check`). A candle-scored hybrid counts the lower of its two scores. GO needs the last 14 calendar days
+  positive, with 10 of them having buys.
+- An expired test waits for its last days, then hands on to the next.
+- A damaged or lost `certify_tests.json` stops the test rather than starting over. The file now has a `.bak` beside
+  it; keep both.
+- These change the fingerprint (DECISION_CLASSES_VERSION 2, CERT_RESULT_VERSION 5): one new test number with this
+  update, together with the pending one.
+- Every coin the rule passed now gets its own decision path (prices at the decision, around the graduation or the
+  time stop, and the buyback agent's buys), the input of the scorer the review asks for (research/EDGE_TEST.md).
+- Plan on about +3% a buy forward, not F's +8.1%.
+
+Still to do before money:
+1. The decision-anchored scorer with a reference account (EDGE_TEST.md's twelve steps).
+2. A cost audit on other wallets' real fills at our size (Ideas #341).
+3. A measured landing time. The research assumes the fill ~7 s after the look and paper fills after 900 ms;
+   neither is measured.
+
+The first live stage the review proposes, to freeze before the first order and start only with your approval. It
+is an execution check, not a profitability test:
+- **Size:** a fixed 0.05 SOL, one open position, no compounding or top-ups.
+- **Length:** stop after 100 round trips or 14 days, with a manual review after the first 10.
+- **Loss limits:** pause for the day at 0.10 SOL lost; end at 0.25 SOL lost or 0.25 SOL down from the peak. Every
+  open stake counts as lost, and fees, failures and retries are included.
+- **Pause on:** any unexplained balance or position mismatch, a duplicate or unexpected transaction, an unknown
+  outcome, a program change, or a confirmed sandwich.
+- **Timing:** no entry on a quote over 2 s old. Pause after a decision-to-landing delay over 20 s, or 2 over 10 s in
+  the last 10.
+- **Costs:** after 20 round trips, pause if execution drag is more than 2 points over the model.
+- **After any pause:** nothing loosens by itself, and it resumes only with a written diagnosis and your approval.
+
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never
 signing a third party's transaction unsimulated, every transaction journaled before it is sent (a stop mid-trade is
 settled at the restart, a landed buy adopted), no write-off on one zero read or a failed look-up, a 50% slippage

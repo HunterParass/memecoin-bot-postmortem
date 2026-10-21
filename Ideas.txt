@@ -3784,6 +3784,31 @@ and graduation price curves (`memebot migration-curve`).
     nights, #338).
     IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO FIX; THE BOARD IS A COMPLETE SOURCE
 
+341. A cost audit on other wallets' real fills at our size (sixth outside review, Part B, Oct 21)   [PROPOSED]
+    The cheapest way to check the cost model without spending our own money: what wallets buying BOOST coins at our
+    size actually paid. It measures execution costs, not our own landing delay (that needs the live pilot,
+    research/STATUS.md section 3).
+    The design, to freeze before it runs:
+    - Sample: the first 200 qualifying buys, across at least 30 mints and 14 UTC days, at 0.05-0.075 and
+      0.075-0.10 SOL.
+    - Coins: on BOOST coins at 85-97% of the graduation price, judged from the curve before the trade, graduated or
+      not.
+    - Sales: follow each wallet's sales at g+30, around the agent's window and at the time stop, keeping unmatched
+      buys (not only the round trips that worked); 200+ sale legs.
+    - Reconcile from each transaction's metadata: SOL and wSOL, the token amounts, the network fee and tips, the
+      pool, creator and router fees, account rent and refunds, failed attempts that landed.
+    - Compare what each received with the finite-size quote from the reserves at that moment, so the price's own
+      move, the fees and the trade's impact are separate. Fees are decoded from the fee program's configuration
+      at the time, not assumed (they're dynamic).
+    - Report the mean, median, 95th percentile and worst cases, clustered by day and wallet, and extend only to reach
+      a frozen precision (a one-point half-width on the mean extra drag).
+    What we have already: pump.fun's trade records give every curve trade's marginal and fill price (Ideas #339's
+    method), so the mechanical price impact is exact without any RPC; fees, rent and failed attempts need the
+    transactions themselves.
+    Break-even: the edge F showed is erased by 8.1 points of extra drag beyond the book's costs (11.5 beyond the
+    audited ones); the planning forecast (+2.8) by about 2.8.
+    IMPORTANCE 7 | RISK - | COST free (RPC reads) | EFFORT M | MY CALL: RUN IT AFTER THE SCORER, BEFORE ANY LIVE STAGE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

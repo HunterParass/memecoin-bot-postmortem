@@ -327,3 +327,21 @@ The decision table the reviewer listed matches the code; "already holding it" st
 a reference portfolio handles duplicate positions (Part B). Whether each amendment preceded any look at its data:
 unchanged since the fifth review (none of P, T, M, E or the night test has read its window); this review's one
 amendment (P's days) is before P's period ends on Nov 13.
+
+## The sixth review's Part B (Oct 21, GPT read-only, at 193259b): research
+
+| # | Point | Verdict | What was done |
+|---|---|---|---|
+| 1a | Don't carry F's +8.1% forward: a sceptical model gives ~+2.8 points a buy, ~29% at or below 0, 90% range -5.3 to +10.8; M's forward-only +1.4 [-0.4, +4.5] is the planning number, not +2.1 | Agreed | Recorded in EDGE_TEST.md beside research/edge_forecast_study.py's +2.5 to +6.7: plan on about +3% a buy. M's forward-only figure was already the one quoted (#336) |
+| 1b | Start preserving the scorer's inputs now, for every candidate including those paper never buys; paths existed only for the replay's buys, a long hold's for 15 minutes | Holds | Built: decision paths for every coin the bot's rule passed, bought or not (ShadowBook.decision_paths_once; the journal's `decision_paths`, kept forever): prices from the coin's own trades at the decision, around the graduation (or the time stop), and the buyback agent's buys. With Part A's decision times, rule checks, watch ends and coverage. The twelve-step scorer is adopted as the specification (EDGE_TEST.md). pump.fun's retention: unknown, as the reviewer says (Oct 4-5's 1-second candles were gone by Oct 21 while their trades weren't: an observation, not a guarantee) |
+| 1c | The daily loss budget isn't a reference portfolio: no two-slot limit, no balance across days | Holds | Recorded: the reference account (scorer step 6) comes before calling the certification evidence about an account's earnings. Not built |
+| 1d | A cost audit on other wallets' fills, frozen design, before any live stage | Agreed | Ideas #341 (proposed; after the scorer). The trade records already give exact price impact; fees, rent and failures need the transactions |
+| 1e | Replace the four-way line with a paired table keyed by opportunity; alarms | Agreed | The mismatch table and alarms in EDGE_TEST.md, built with the scorer. Part A finding 9 fixed the current line's population and timing meanwhile |
+| 2 | Finish E/T/M/P before any new trading rule; the three holder features are collectors, not alpha | Agreed | No new rule. Ideas #332 stays a collector, after E/T/M read |
+| 3 | A GO must not turn real money on by itself; the paper default latency is 900 ms, not 7 s; sandwich protection isn't guaranteed; a first live stage with frozen limits | Agreed | Said in STATUS.md (section 3), with the proposed first stage (0.05 SOL, one position, 100 round trips or 14 days, 0.10 SOL a day / 0.25 SOL in all, the timing, cost and pause rules), to freeze before the first order and start only with the owner's approval. The ~7 s fill is a research assumption (#220: 1 s vs 7 s changed nothing); the real landing time is unmeasured |
+| 4 | The biggest risk is certifying a surrogate population and exit, then deploying a different account; deleting poorly covered days after the fact is a selection | Agreed | The certification keeps every calendar day (a day without buys at 0) and drops none; the reference account should do the same (EDGE_TEST.md) |
+
+The reviewer's three first changes: (1) a trustworthy opportunity record: done in Part A and 1b above; (2) the
+decision-anchored reference-account scorer: specified, not built; (3) freezing the research before reading fresh
+outcomes: P's day count amended before its period is read, the night/E/T/M holds unchanged, the cost and latency
+audits before any live stage.
