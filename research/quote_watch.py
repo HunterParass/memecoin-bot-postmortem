@@ -12,7 +12,8 @@ coins, so this watches live, as the never-graduate watches did (research/nongrad
                    progress to graduation, frac = ((virtual tokens - real tokens) / virtual tokens)^2, the same for
                    every quote (every curve completes at 279.9M virtual tokens)
   every GRAD_S     the "graduated" board (the last ~150 graduations): which coins graduated, and every graduation's
-                   quote (the share of non-SOL coins among them)
+                   quote (the share of non-SOL coins among them) and boost_mode (NONE: a Mayhem coin; saved from Oct 21
+                   07:10 UTC; research/board_capture_study.py reads it from each coin's record)
 
 Appends JSON lines to data/quote_watch/: board.jsonl, chain.jsonl, graduated.jsonl. Resumable; reads nothing
 private and trades nothing.
@@ -117,7 +118,8 @@ async def main(hours: float) -> None:
                     for x in (d or {}).get("coins") or []:
                         fh.write(json.dumps({"t": round(now, 1), "mint": x["mint"], "q": x.get("quote_mint"),
                                              "created": x.get("created_timestamp"), "sym": x.get("symbol"),
-                                             "pool": x.get("pump_swap_pool") or x.get("pool_address")}) + "\n")
+                                             "pool": x.get("pump_swap_pool") or x.get("pool_address"),
+                                             "boost": x.get("boost_mode")}) + "\n")
             await asyncio.sleep(max(1.0, POLL_S - (time.time() - now)))
 
 
