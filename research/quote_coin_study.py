@@ -78,11 +78,12 @@ RESULTS (Oct 21; Ideas #339):
   falls.
   Not the reason: the quote's own move over a hold (mean +0.05%, sd 0.16%) and the swaps (PUMP 0.03 points).
   The method: k from trades reads every standard SOL curve's 32.19e9 to 1 in 10^5; the QUOTE candles on that scale
-  over the on-chain progress, median 1.002 (290 reads); trade-built prices against O's candles on the same 37 SOL
+  over the on-chain progress, median 1.000 (2,313 reads); trade-built prices against O's candles on the same 37 SOL
   coins: 15.0 buys vs 15.2, the 300-s return a median 0.9 points apart (-1.3 on average), and those SOL coins read
   +47% / +22% a buy from their trades (so the method doesn't make the non-SOL loss).
-  Live, Oct 21 (3.9 h, night hours, too few to read): PUMP 4 coins at 60%+, 1 buy; its graduates at g+300 0.81x
-  median (25% above).
+  Live, Oct 21 03:08-10:58 UTC (7.8 h; too few to read alone, the same direction): 11 non-SOL coins at 60%+ (4 PUMP,
+  7 other; 73% graduated), the rule bought 3.0: -32% a buy with the 300 s sale, -24% with the hybrid (in SOL; a thin
+  quote moved 7-9% against SOL over a hold). The scale's check on the live set: median 1.000 over 2,313 reads.
   MY CALL: don't extend the scanner to non-SOL quotes. +13% coins at a loss each; re-check only if a longer live
   watch shows non-SOL graduates holding up after graduation.
 

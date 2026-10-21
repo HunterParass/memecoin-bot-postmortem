@@ -3765,7 +3765,8 @@ and graduation price curves (`memebot migration-curve`).
     sit exactly on the graduation-price scale (every SOL curve reads the standard constant to 1 in 10^5). Oct 4-5's
     1-second candles are gone from pump.fun, so those prices were rebuilt from the trades; on 37 SOL coins priced
     both ways the results agree (15.0 vs 15.2 buys, returns a median 0.9 points apart, both strongly positive).
-    Live Oct 21 (3.9 h at night): 4 PUMP coins reached 60%, the rule bought 1; too few to read.
+    Live Oct 21, 03:08-10:58 UTC: 11 non-SOL coins reached 60%, the rule bought 3.0 and lost 32% / 24% a buy (300 s
+    sale / hybrid); too few to read alone, but the same direction.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: DON'T EXTEND THE SCANNER; RE-CHECK ONLY IF A LONGER
     LIVE WATCH SHOWS NON-SOL GRADUATES HOLDING UP
 
