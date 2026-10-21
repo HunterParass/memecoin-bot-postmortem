@@ -11,10 +11,19 @@ time (PumpSwap's pool) and its Mayhem flag (the curve account). Nothing from the
 never-graduates both, as the watch saw them, so the never-graduate share is the real one.
 
 PROGRESS: frac = ((virtual tokens - real tokens) / virtual tokens)^2 on-chain, the share of the graduation price,
-the same formula for every quote (every curve completes at 279.9M virtual tokens). A coin's candle prices are put
-on that scale by its own on-chain reads: p_end = candle price / frac at each read (median), so frac(t) = p(t) /
-p_end. For a non-SOL quote, a candle in SOL drifts with the quote's SOL price; over the minutes from 85% to
-graduation that is small.
+the same formula for every quote (every curve completes at 279.9M virtual tokens). The rule's prices are pump.fun's
+1-second candles in the coin's own quote token ("QUOTE"), put on that scale by the curve's constant k = virtual
+quote x virtual tokens: the graduation price is k / 279.9M^2. k comes from the coin's own curve trades: each trade
+gives its post-trade virtual tokens as tokens / (marginal price / fill price - 1) (a sell: 1 - that ratio), so
+k = marginal price x virtual tokens^2, the median over ~100 trades (they agree to 1 in 10^6). k is fixed for a
+curve but set at launch, so it differs between coins of the same quote (TTWO's start between 14.7 and 20.1 virtual
+quote). A first try put the SOL candles on the scale by matching them to the 30-s on-chain reads; a candle and a
+read a second apart differ by up to 30% near graduation, so that was dropped. SOL curves off the standard k by over
+2% are left out: the bot's scanner doesn't price them (memebot/data/pool_price.decode_curve).
+
+Returns are in the quote token, as the curve and the pool trade. The bot pays and is paid in SOL, so a non-SOL
+buy also carries the quote's own move against SOL over the hold: shown apart, from the SOL candles (the same
+seconds in SOL / in QUOTE), and in the SOL-terms column.
 
 THE RULE: the bot's, as research/entry_bias_study.py replays it on 1-second prices (THE CLOCK there). The trigger
 is the first on-chain read at 60%+: skipped if first seen past 97%, older than 12 h, 15%+ below its high, or a
@@ -37,10 +46,12 @@ import argparse
 import asyncio
 import base64
 import json
+import random
 import statistics as st
 import sys
 import time
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -49,16 +60,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import entry_bias_study as eb  # noqa: E402
 
+from memebot.constants import PUMP_CURVE_K, PUMP_INITIAL_REAL_TOKENS, PUMP_INITIAL_VIRTUAL_TOKENS  # noqa: E402
 from memebot.data.pool_price import MAYHEM_OFFSET  # noqa: E402
 from memebot.data.pumpfun import PumpSwapApi  # noqa: E402
 from memebot.strategy.boost import GRAD_PRICE_SOL  # noqa: E402
 
 W = Path("data/quote_watch")
 COINS = W / "coins"
+HIST = W / "history"                    # set H: the Oct 4-5 graduations (research/market_map_study.py's list)
+HIST_LIST, HIST_G = Path("data/sandwich/list.jsonl"), Path("data/market_map")
 SOLS = {None, "11111111111111111111111111111111", "So11111111111111111111111111111111111111112"}
 NAMES = {"pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn": "PUMP", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "USDC",
          "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo": "TTWO", "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw": "ANTHRP"}
-DEEP = {"PUMP", "USDC"}                 # quotes with deep SOL pools: a cheap swap each way
+# a SOL <-> quote round trip on Jupiter at 0.05 SOL, Oct 21 (points); "other": the thin memecoin quotes measured
+# 1 to 7, so 2 as a floor
+SWAP_PTS = {"SOL": 0.0, "USDC": 0.003, "PUMP": 0.03, "TTWO": 0.1, "ANTHRP": 0.76, "other": 2.0}
+VT_END = PUMP_INITIAL_VIRTUAL_TOKENS - PUMP_INITIAL_REAL_TOKENS     # 279.9M: every curve's virtual tokens at the end
+K_TOL = 0.02                            # the scanner's tolerance on a SOL curve's k
 TRIGGER, MAX_FIRST = 0.60, 0.97
 MAX_AGE_S, MAX_BELOW_PCT = 12 * 3600.0, 15.0
 WAIT_S, STOP_S, AFTER_S = 120 * 60.0, 120 * 60.0, 420.0
@@ -104,13 +122,15 @@ def trigger_of(c: dict, watch_start: float) -> tuple[float, str] | None:
     return t, ""
 
 
-async def candles(api: PumpSwapApi, mint: str, a: float, z: float) -> list[tuple[float, float]]:
-    """pump.fun's 1-second closes (SOL) from `a` to `z`, newest pages first (only seconds that traded)."""
+async def candles(api: PumpSwapApi, mint: str, a: float, z: float,
+                  currency: str = "SOL") -> list[tuple[float, float]]:
+    """pump.fun's 1-second closes from `a` to `z` in SOL or the coin's QUOTE token, newest pages first (only seconds
+    that traded)."""
     seen: dict[float, float] = {}
     before = int(z)
     for _ in range(20):
         rows = await api.get(f"/v2/coins/{mint}/candles", params={
-            "interval": "1s", "currency": "SOL", "limit": 1000, "createdTs": int(a * 1000), "beforeTs": before})
+            "interval": "1s", "currency": currency, "limit": 1000, "createdTs": int(a * 1000), "beforeTs": before})
         xs = [(int(x["timestamp"]) / 1000, float(x["close"])) for x in rows or []]
         seen.update(xs)
         if len(xs) < 1000 or min(t for t, _ in xs) <= a:
@@ -119,14 +139,47 @@ async def candles(api: PumpSwapApi, mint: str, a: float, z: float) -> list[tuple
     return sorted((t, p) for t, p in seen.items() if a <= t <= z)
 
 
+async def curve_k(api: PumpSwapApi, mint: str, before: float) -> tuple[float, int, float] | None:
+    """(k, trades used, their spread q90/q10 - 1) of the coin's curve from its curve trades before `before` (see
+    PROGRESS above), or None without any."""
+    ks = []
+    cursor = f"9999999999999999999999-{int(before * 1000)}"
+    for _ in range(3):
+        d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
+        for t in (d or {}).get("trades") or []:
+            if t.get("program") != "pump":
+                continue
+            try:
+                b, q = float(t["baseAmount"]), float(t["quoteAmount"])
+                r = float(t["priceSol"]) / float(t["fillPriceSol"])
+            except (KeyError, TypeError, ValueError, ZeroDivisionError):
+                continue
+            vt = b / (r - 1) if t.get("type") == "buy" else b / (1 - r)
+            if b > 0 and abs(r - 1) > 1e-5 and vt > 0:      # a tiny trade's ratio is all rounding
+                ks.append(q / b * r * vt * vt)
+        page = (d or {}).get("pagination") or {}
+        if len(ks) >= 50 or not page.get("hasMore"):
+            break
+        cursor = page["nextCursor"]
+    if not ks:
+        return None
+    ks.sort()
+    return st.median(ks), len(ks), ks[len(ks) * 9 // 10] / ks[len(ks) // 10] - 1
+
+
 async def download(now: float) -> None:
+    """Each settled coin's candles (SOL and QUOTE), graduation time, Mayhem flag and k. Coins already downloaded
+    before the QUOTE scale get the missing parts."""
     COINS.mkdir(parents=True, exist_ok=True)
     coins = load_watch()
     start = min(t for c in coins.values() for t, _ in c["board"])
     todo = []
     for m, c in coins.items():
         tr = trigger_of(c, start)
-        if tr is None or tr[1] or (COINS / f"{m}.json").exists():
+        if tr is None or tr[1]:
+            continue
+        f = COINS / f"{m}.json"
+        if f.exists() and "k" in json.loads(f.read_text()):
             continue
         todo.append((m, c, tr[0]))
     api = PumpSwapApi(rate_per_s=2.0)
@@ -134,46 +187,187 @@ async def download(now: float) -> None:
     async with httpx.AsyncClient(timeout=30) as rpc:
         try:
             for m, c, t0 in todo:
-                g = await api.graduated_at(m)
-                if g is None and now - t0 < WAIT_S + STOP_S + 600:
-                    continue                      # not settled yet: the next run takes it
-                if g is not None and now < g + AFTER_S + 60:
-                    continue
-                z = (g + AFTER_S) if g is not None else t0 + WAIT_S + STOP_S + 60
-                s1 = await candles(api, m, t0 - 120, z)
-                mayhem = None
-                try:
-                    r = await rpc.post(RPC, json={"jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
-                                                  "params": [c["bc"], {"encoding": "base64"}]})
-                    raw = base64.b64decode(r.json()["result"]["value"]["data"][0])
-                    mayhem = len(raw) > MAYHEM_OFFSET and raw[MAYHEM_OFFSET] == 1
-                except (httpx.HTTPError, KeyError, TypeError, ValueError):
-                    pass
-                (COINS / f"{m}.json").write_text(json.dumps({"mint": m, "trig": t0, "g": g, "z": z, "s1": s1,
-                                                            "mayhem": mayhem}))
+                f = COINS / f"{m}.json"
+                d = json.loads(f.read_text()) if f.exists() else None
+                if d is None:
+                    g = await api.graduated_at(m)
+                    if g is None and now - t0 < WAIT_S + STOP_S + 600:
+                        continue                      # not settled yet: the next run takes it
+                    if g is not None and now < g + AFTER_S + 60:
+                        continue
+                    z = (g + AFTER_S) if g is not None else t0 + WAIT_S + STOP_S + 60
+                    d = {"mint": m, "trig": t0, "g": g, "z": z, "s1": await candles(api, m, t0 - 120, z)}
+                    mayhem = None
+                    try:
+                        r = await rpc.post(RPC, json={"jsonrpc": "2.0", "id": 1, "method": "getAccountInfo",
+                                                      "params": [c["bc"], {"encoding": "base64"}]})
+                        raw = base64.b64decode(r.json()["result"]["value"]["data"][0])
+                        mayhem = len(raw) > MAYHEM_OFFSET and raw[MAYHEM_OFFSET] == 1
+                    except (httpx.HTTPError, KeyError, TypeError, ValueError):
+                        pass
+                    d["mayhem"] = mayhem
+                d["s1q"] = await candles(api, m, d["trig"] - 120, d["z"], "QUOTE")
+                k = await curve_k(api, m, min(d["g"] or d["z"], d["trig"] + 60))
+                d["k"], d["k_n"], d["k_spread"] = k if k else (None, 0, None)
+                f.write_text(json.dumps(d))
         finally:
             await api.close()
 
 
-def to_coin(c: dict, d: dict) -> dict | None:
-    """The coin on the graduation-price scale entry_bias_study's rule reads (prices as frac x GRAD_PRICE_SOL)."""
-    s1 = d["s1"]
-    if len(s1) < 5:
-        return None
-    ts = [t for t, _ in s1]
-    ends = []
-    for t, f, done in c["chain"]:
-        if done or f < 0.3 or not (s1[0][0] <= t <= s1[-1][0]):
+def hist_pick() -> list[dict]:
+    """Set H's coins: every Oct 4-5 graduation the scanner could trigger on (not a one-buy launch, not Mayhem), with
+    its graduation time from the market map."""
+    out = []
+    for line in open(HIST_LIST):
+        r = json.loads(line)
+        f = HIST_G / f"{r['mint']}.json"
+        if r.get("boost_mode") == "NONE" or not f.exists():
             continue
-        i = eb.bisect.bisect_right(ts, t) - 1
-        if i >= 0:
-            ends.append(s1[i][1] / f)
-    if not ends:
-        return None
-    p_end = st.median(ends)
+        g = json.loads(f.read_text()).get("g")
+        if g is None or g - r["created_ms"] / 1000 < 60:
+            continue
+        out.append({**r, "g": g, "q": quote_name(r.get("quote_mint"))})
+    return out
+
+
+async def trade_path(api: PumpSwapApi, mint: str, a: float, z: float,
+                     max_pages: int = 200) -> tuple[list, list, bool]:
+    """1-second prices from the coin's own trades, `a` to `z`: (QUOTE closes, SOL closes, reached `a`). Each trade's
+    marginal price in the quote is quote amount / tokens x (marginal / fill, both in SOL); a second's close is its
+    last trade (slot, index). For set H, whose 1-second candles pump.fun no longer keeps: on Oct 21's coins these
+    closes match the candles' (median ratio 1.000, 80% of seconds within 2%, both before and after graduation)."""
+    cursor, rows, reached = f"9999999999999999999999-{int(z * 1000)}", [], False
+    for _ in range(max_pages):
+        d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
+        page = (d or {}).get("trades") or []
+        for t in page:
+            try:
+                ts = datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
+                b, qa, ps = float(t["baseAmount"]), float(t["quoteAmount"]), float(t["priceSol"])
+                rows.append((t["slotIndexId"], ts, qa / b * ps / float(t["fillPriceSol"]), ps))
+            except (KeyError, TypeError, ValueError, ZeroDivisionError):
+                continue
+        nxt = (d or {}).get("pagination") or {}
+        if not page or not nxt.get("hasMore") or (rows and rows[-1][1] < a):
+            reached = d is not None
+            break
+        cursor = nxt["nextCursor"]
+    last: dict[float, tuple[float, float]] = {}
+    for _, ts, pq, ps in sorted(rows):
+        if a <= ts <= z and pq > 0:
+            last[ts] = (pq, ps)
+    return sorted((t, v[0]) for t, v in last.items()), sorted((t, v[1]) for t, v in last.items()), reached
+
+
+async def hist_download(n_sol: int = 150) -> None:
+    """For each H coin (every non-SOL one, `n_sol` SOL ones drawn at random): k from its curve trades, its 1-minute
+    QUOTE candles from launch to graduation (to find the trigger), then 1-second prices from its trades
+    (trade_path) from the trigger to the sale window."""
+    HIST.mkdir(parents=True, exist_ok=True)
+    picks = hist_pick()
+    sol = [c for c in picks if c["q"] == "SOL"]
+    random.Random(1).shuffle(sol)
+    api = PumpSwapApi(rate_per_s=1.5)
+    api.max_retry_wait_s, api.max_retries = 90.0, 8
+    n = 0
+    try:
+        for c in [c for c in picks if c["q"] != "SOL"] + sol[:n_sol]:
+            f = HIST / f"{c['mint']}.json"
+            if f.exists() and json.loads(f.read_text()).get("v") == 2:
+                continue
+            m, g, created = c["mint"], c["g"], c["created_ms"] / 1000
+            d = {"v": 2, "mint": m, "q": c["q"], "sym": c.get("symbol"), "g": g, "created": created, "k": None}
+            k = await curve_k(api, m, g)
+            if k:
+                d["k"], d["k_n"], d["k_spread"] = k
+                p60 = TRIGGER * d["k"] / VT_END ** 2
+                rows = await api.get(f"/v2/coins/{m}/candles", params={
+                    "interval": "1m", "currency": "QUOTE", "limit": 1000,
+                    "createdTs": int(max(created, g - 13 * 3600) * 1000), "beforeTs": int(g)})
+                mins = sorted((int(x["timestamp"]) / 1000, float(x["close"])) for x in rows or [])
+                first = next((t for t, p in mins if p >= p60 and t < g), None)
+                if first is not None:
+                    a, z = first - 120, min(g + AFTER_S, first + 60 + WAIT_S + STOP_S + 60)
+                    s1q, s1, reached = await trade_path(api, m, a, z)
+                    d.update(m1_first=first, z=z, s1q=s1q, s1=s1, reached=reached)
+            f.write_text(json.dumps(d))
+            n += 1
+            if n % 25 == 0:
+                print(f"{n} coins", flush=True)
+    finally:
+        await api.close()
+
+
+def hist_coins() -> tuple[list[dict], dict[str, int]]:
+    """Set H on the scale, with its triggers: the first second at 60% (in the minute the 1-minute closes first
+    reach it), skipped past 97% or 12 h after launch."""
+    coins, skipped = [], defaultdict(int)
+    for f in sorted(HIST.glob("*.json")):
+        d = json.loads(f.read_text())
+        if not d.get("k"):
+            skipped["no curve trades"] += 1
+            continue
+        if d.get("m1_first") is None:
+            skipped["never at 60% in the minutes"] += 1
+            continue
+        if not d.get("reached"):
+            skipped["trades not reaching the trigger"] += 1
+            continue
+        c, why = to_coin(d["q"], d.get("sym"), d | {"trig": 0.0})
+        if c is None:
+            skipped[why] += 1
+            continue
+        trig = next(((t, p) for t, p in c["s1"] if p >= TRIGGER * GRAD_PRICE_SOL and t < d["g"]), None)
+        if trig is None:
+            trig = (d["m1_first"] + 59, eb.known(c, d["m1_first"] + 60))
+        if trig[1] is None or trig[1] > MAX_FIRST * GRAD_PRICE_SOL:
+            skipped["first seen past 97%"] += 1
+            continue
+        if trig[0] - d["created"] > MAX_AGE_S:
+            skipped["older than 12 h"] += 1
+            continue
+        c["trig"] = trig[0]
+        coins.append(c)
+    return coins, skipped
+
+
+def to_coin(q: str, sym: str | None, d: dict) -> tuple[dict | None, str]:
+    """(the coin, quoted in `q`, on the graduation-price scale entry_bias_study's rule reads, prices as frac x
+    GRAD_PRICE_SOL; or None and why). Its quote's SOL price per second (SOL candle / QUOTE candle, same second)
+    rides along."""
+    s1q = d.get("s1q") or []
+    if not d.get("k"):
+        return None, "no curve trades"
+    if len(s1q) < 5:
+        return None, "no prices"
+    if q == "SOL" and abs(d["k"] / PUMP_CURVE_K - 1) > K_TOL:
+        return None, "non-standard SOL curve"
+    p_end = d["k"] / VT_END ** 2
+    sol = dict((t, p) for t, p in d["s1"])
+    qs = sorted((t, sol[t] / p) for t, p in s1q if t in sol and p > 0)
     return {"mint": d["mint"], "g": d["g"], "trig": d["trig"], "price": None, "t85": None,
-            "s1": [(t, p / p_end * GRAD_PRICE_SOL) for t, p in s1], "s1_end": d["z"], "p_end": p_end,
-            "q": quote_name(c.get("q")), "sym": c.get("sym")}
+            "s1": [(t, p / p_end * GRAD_PRICE_SOL) for t, p in s1q], "s1_end": d["z"], "p_end": p_end,
+            "qs": qs, "q": q, "sym": sym}, ""
+
+
+def quote_move(c: dict, t0: float, t1: float) -> float:
+    """The quote's SOL price at `t1` over that at `t0` (1 for SOL coins), from the nearest earlier seconds."""
+    qs = c["qs"]
+    if c["q"] == "SOL" or not qs:
+        return 1.0
+    ts = [t for t, _ in qs]
+    a = qs[max(0, eb.bisect.bisect_right(ts, t0) - 1)][1]
+    b = qs[max(0, eb.bisect.bisect_right(ts, t1) - 1)][1]
+    return b / a
+
+
+def exit_times(c: dict, entry_t: float) -> tuple[float, float]:
+    """(the common exit's time, the hybrid's), as one_exit and hybrid_exit choose them."""
+    g = c["g"]
+    if g is None or g > entry_t + STOP_S:
+        return entry_t + STOP_S, entry_t + STOP_S
+    p30 = eb.traded(c, g + 30)
+    return g + 300, (g + 30 if p30 is not None and p30 < 1.1 * GRAD_PRICE_SOL else g + 300)
 
 
 def hybrid_exit(c: dict, entry_t: float, entry_frac: float) -> float | None:
@@ -197,8 +391,11 @@ def run(coins: list[dict]) -> list[dict]:
             if not r["buy"]:
                 continue
             h = hybrid_exit(c, r["fill_t"], r["entry"])
+            x1, x2 = exit_times(c, r["fill_t"])
+            m1, m2 = quote_move(c, r["fill_t"], x1), quote_move(c, r["fill_t"], x2)
             out.append({"mint": c["mint"], "q": c["q"], "ph": ph, "ret": r["ret"], "hyb": h,
-                        "grad": r["grad"], "entry": r["entry"]})
+                        "ret_sol": (1 + r["ret"]) * m1 - 1, "hyb_sol": None if h is None else (1 + h) * m2 - 1,
+                        "move": m2 - 1, "grad": r["grad"], "entry": r["entry"]})
     return out
 
 
@@ -208,7 +405,7 @@ def table(label: str, coins: list[dict], rows: list[dict], book) -> None:
     n = len(coins)
     grads = sum(c["g"] is not None for c in coins)
     buys = len(rows) / 5
-    print(f"   {label:<12} {n:>4} coins at 60%+ ({grads / n:.0%} graduated); the bot buys {buys:5.1f} "
+    print(f"   {label:<10} {n:>4} coins at 60%+ ({grads / n:.0%} graduated); the bot buys {buys:5.1f} "
           f"({buys / n:.0%})", end="")
     if not rows:
         print()
@@ -219,24 +416,39 @@ def table(label: str, coins: list[dict], rows: list[dict], book) -> None:
         if not xs:
             continue
         gross = st.mean(r[key] for r in xs) * 100
-        cells = []
-        for extra in (0.0, 0.6, 2.0):
-            net = st.mean(book.renet(eb.ZERO, r[key] * 100, r["grad"]) - extra for r in xs)
-            cells.append(f"{net:+.1f}%")
-        pts = sum(book.renet(eb.ZERO, r[key] * 100, r["grad"]) for r in xs) / 5 / n
+        net = st.mean(book.renet(eb.ZERO, r[key] * 100, r["grad"]) for r in xs)
+        sol = [book.renet(eb.ZERO, r[key + "_sol"] * 100, r["grad"]) - SWAP_PTS[r["q"]] for r in xs]
+        stress = st.mean(x - 2.0 + SWAP_PTS[r["q"]] for x, r in zip(sol, xs))
+        pts = sum(sol) / 5 / n
         jack = sum(r[key] >= 2.0 for r in xs) / 5
-        print(f"\n      {name:<11} never graduated {ng:.0%}; gross {gross:+.1f}% a buy; net (book costs, + 0 / 0.6 / "
-              f"2 points of quote swaps) {' / '.join(cells)}; {pts:+.1f} points a coin at 60%+; 3x+ {jack:.1f}",
-              end="")
+        print(f"\n      {name:<10} never graduated {ng:.0%}; gross {gross:+.1f}% a buy; net {net:+.1f}% (book "
+              f"costs, in the quote); in SOL with the quote's swaps {st.mean(sol):+.1f}% (2 points of swaps: "
+              f"{stress:+.1f}%); {pts:+.1f} points a coin at 60%+; 3x+ {jack:.1f}", end="")
+    moves = [r["move"] * 100 for r in rows if r["q"] != "SOL"]
+    if moves:
+        print(f"\n      the quote against SOL over the hold: mean {st.mean(moves):+.2f}%, "
+              f"sd {st.pstdev(moves):.2f}%", end="")
     print()
+
+
+def by_quote(coins: list[dict], rows: list[dict], book) -> None:
+    for label, pick in (("SOL", lambda q: q == "SOL"), ("not SOL", lambda q: q != "SOL"),
+                        ("  PUMP", lambda q: q == "PUMP"), ("  USDC", lambda q: q == "USDC"),
+                        ("  TTWO", lambda q: q == "TTWO"), ("  ANTHRP", lambda q: q == "ANTHRP"),
+                        ("  other", lambda q: q == "other")):
+        table(label, [c for c in coins if pick(c["q"])], [r for r in rows if pick(r["q"])], book)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--download", action="store_true")
+    ap.add_argument("--history", action="store_true", help="download set H (the Oct 4-5 graduations)")
     a = ap.parse_args()
     if a.download:
         asyncio.run(download(time.time()))
+        return
+    if a.history:
+        asyncio.run(hist_download())
         return
     from memebot.cli import boost_book
     from memebot.config import Config
@@ -266,32 +478,31 @@ def main() -> None:
         if d.get("mayhem"):
             skipped["Mayhem"] += 1
             continue
-        c = to_coin(watch[d["mint"]], d)
+        w = watch[d["mint"]]
+        c, why = to_coin(quote_name(w.get("q")), w.get("sym"), d)
         if c is None:
-            skipped["no prices"] += 1
+            skipped[why] += 1
             continue
         coins.append(c)
     print(f"\n== the rule on the coins whose window is settled ({len(coins)}; left out: "
           + (", ".join(f"{k} {v}" for k, v in skipped.items()) or "none") + ")")
-    rows = run(coins)
-    for label, pick in (("SOL", lambda q: q == "SOL"), ("not SOL", lambda q: q != "SOL"),
-                        ("  PUMP", lambda q: q == "PUMP"), ("  USDC", lambda q: q == "USDC"),
-                        ("  TTWO", lambda q: q == "TTWO"), ("  ANTHRP", lambda q: q == "ANTHRP"),
-                        ("  other", lambda q: q == "other")):
-        cs = [c for c in coins if pick(c["q"])]
-        table(label, cs, [r for r in rows if pick(r["q"])], book)
-    # the calibration: for graduated coins p_end should match the last curve price before graduation
-    chk = []
-    for c in coins:
-        if c["g"] is None:
-            continue
-        p = eb.traded(c, c["g"] - 1)
-        if p:
-            chk.append(p / GRAD_PRICE_SOL)
+    by_quote(coins, run(coins), book)
+    # the scale's check against the 30-s on-chain reads (exact, but a read and a candle can be a second or two
+    # apart, which near graduation is a few percent either way): the median should be 1
+    chk = sorted(p / (f * GRAD_PRICE_SOL) for c in coins for t, f, done in watch[c["mint"]]["chain"]
+                 if not done and f >= 0.3 and c["s1"][0][0] <= t <= c["s1_end"] for p in [eb.traded(c, t)] if p)
     if chk:
-        print(f"\n   check: graduated coins' last curve price on the on-chain scale, median {st.median(chk):.3f} "
-              f"(1 = the graduation price; q10 {sorted(chk)[len(chk) // 10]:.3f}, q90 "
-              f"{sorted(chk)[len(chk) * 9 // 10]:.3f})")
+        print(f"\n   check: the candle scale over the on-chain progress at each 30-s read, median {st.median(chk):.3f} "
+              f"(q25 {chk[len(chk) // 4]:.3f}, q75 {chk[len(chk) * 3 // 4]:.3f}, {len(chk)} reads)")
+    spread = sorted(json.loads(f.read_text()).get("k_spread") or 0 for f in COINS.glob("*.json"))
+    if spread:
+        print(f"   k from the trades: the spread q90/q10 - 1 within a coin, median {st.median(spread):.1e}, "
+              f"max {spread[-1]:.1e}")
+    if HIST.exists():
+        hc, hs = hist_coins()
+        print(f"\n== set H: the Oct 4-5 graduations, graduates only ({len(hc)} coins; left out: "
+              + (", ".join(f"{k} {v}" for k, v in hs.items()) or "none") + ")")
+        by_quote(hc, run(hc), book)
 
 
 if __name__ == "__main__":
