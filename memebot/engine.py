@@ -116,6 +116,7 @@ SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confi
 OPP_VERSION = 1              # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B)
 OPP_UPTIME_S = 3600.0        # the BOOST scanner's uptime goes into the ledger once an hour
 OPP_GAP_S = 120.0            # no scan for this long: the scanner wasn't up (asleep, stalled), and its hour is cut there
+OPP_PRICE_AFTER_S = (0.0, 7.0)   # the ledger's on-chain curve reads after a look: at it, and when a fill would land
 POOL_WATCH_N, POOL_WATCH_TOL = 5, 0.10   # #241: 3 of the last 5 held pools 10%+ off the usual BOOST: say so
 
 
@@ -1323,7 +1324,8 @@ class Engine:
         """The opportunity ledger (fifth outside review, Part B, Oct 20): each BOOST trigger's stages as they
         happen, never overwritten. "watch" (the trigger), "look" (its look passed: the coin was buyable by the rule),
         "decide" (the gate's and the order's answer: bought, or why not), "end" (it left the watch, and why); "restore"
-        (watched again after a restart) and "up" (the scanner's hour: scans that worked, failed, backed off, offline).
+        (watched again after a restart), "price" (the curve on-chain at the look and when a fill would land) and "up"
+        (the scanner's hour: scans that worked, failed, backed off, offline).
         The shadow book keeps one decision a coin, the last (a coin that passed its look and found no slot reads
         "slots full" whatever ended its watch); this keeps them all, so the coins the bot's own rule could buy are
         counted apart from the replay's and from what it did buy. Recording only: it changes no decision."""
@@ -1331,6 +1333,25 @@ class Engine:
             self.store.event("opp", stage, mint, data={"v": OPP_VERSION, "stage": stage, **data}, ts=now)
         except Exception as exc:
             log.debug("opportunity ledger: %s", exc)
+
+    async def _opp_prices(self, mint: str, at: float) -> None:
+        """The look's own prices for the ledger: the curve read on-chain at the look and OPP_PRICE_AFTER_S later, as
+        shares of the graduation price (1.0: graduated by then). A scorer anchored at the bot's decision
+        (research/EDGE_TEST.md, item 2) needs an entry price for every coin the look passed, bought or not; paper
+        fills only the ones it buys. Recording only."""
+        out: dict[str, float | None] = {}
+        for d in OPP_PRICE_AFTER_S:
+            wait = at + d - self.clock.now()
+            if wait > 0:
+                await asyncio.sleep(wait)   # as _price_after_buy: real seconds, whatever clock the engine runs on
+            try:
+                cp = (await self.pool_prices.curve_prices([mint])).get(mint)
+            except Exception as exc:
+                log.debug("ledger price for %s: %s", mint, exc)
+                cp = None
+            out[f"{d:g}"] = (None if cp is None else 1.0 if cp.complete
+                             else round(cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS / PUMP_GRADUATION_MCAP_SOL, 5))
+        self._opp("price", mint, self.clock.now(), look_at=round(at, 1), frac=out)
 
     def _opp_scan(self, now: float, outcome: str) -> None:
         """Count one BOOST scan for the ledger's "up" records: from the first scan to the last, written when the hour
@@ -1532,6 +1553,8 @@ class Engine:
             if not again:
                 self._opp("look", mint, now, frac=round(frac, 4), mcap_sol=round(mcap, 2),
                           held_s=None if first is None else round(now - first, 1), watched_s=round(now - since, 1))
+                if self.pool_prices is not None:
+                    self._spawn(self._opp_prices(mint, now))
             if again and self.risk.slots_full("boost", self.portfolio, cfg.max_positions):
                 continue
             if st is not None and self.shadow is not None and not again:

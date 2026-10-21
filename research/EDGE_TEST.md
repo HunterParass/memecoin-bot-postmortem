@@ -45,7 +45,8 @@ can't be told from zero in 90 days by any honest test.
 1. The opportunity ledger: **built Oct 20** (memebot/engine.py `_opp`; the report's "opportunity ledger" line). It
    needs the pull and a restart; it starts filling then.
 2. A scorer anchored at the bot's decision: each ledger coin entered at its decision time plus the fill delay on the
-   1-second prices, sold by the bot's exits. Not built.
+   1-second prices, sold by the bot's exits. Not built. Its inputs are recorded from Oct 21: the ledger's "price"
+   events hold the curve on-chain at each look and 7 s later, for every coin the look passed (bought or not).
 3. The reference portfolio over the ledger, and a read-once script with its record (research/registry.py). Not built.
 
 ## My call

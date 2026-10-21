@@ -114,3 +114,24 @@ async def test_the_scanners_hours_go_into_the_ledger_and_a_sleep_isnt_counted_up
     book.store = eng.store
     line = book.opportunity_line(clock.now() + 1, days=1)
     assert line.endswith("scanner up 4% of the window, 10% of its scans failed")   # 3554 s of 86400; 7 of 68
+
+
+async def test_the_look_records_its_own_on_chain_prices(monkeypatch):
+    """A decision-anchored scorer (research/EDGE_TEST.md item 2) needs an entry price for every coin the look passed,
+    bought or not: the curve on-chain at the look and when a fill would land."""
+    import memebot.engine as engine_mod
+    from memebot.constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
+    from memebot.data.pool_price import CurvePrice
+
+    monkeypatch.setattr(engine_mod, "OPP_PRICE_AFTER_S", (0.0, 0.01))
+    eng, clock = engine()
+    reads = iter([0.88, 0.91])
+
+    class Chain:
+        async def curve_prices(self, mints):
+            return {m: CurvePrice(next(reads) * PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS, 100.0, False)
+                    for m in mints}
+    eng.pool_prices = Chain()
+    await eng._opp_prices("WAIT", clock.now())
+    [(mint, msg, d)] = [x for x in ledger(eng) if x[1] == "price"]
+    assert mint == "WAIT" and d["frac"] == {"0": 0.88, "0.01": 0.91} and d["look_at"] == NOW
