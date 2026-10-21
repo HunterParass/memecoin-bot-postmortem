@@ -5,10 +5,20 @@ tokens ("Anthropic PreStock") and in other memecoins, and the BOOST buyback buys
 only accepts curves quoted in SOL. Ideas #338: on Oct 4-5 these were ~6% of graduations; on Oct 21 about a quarter
 of the curve coins nearest graduation.
 
-DATA: research/quote_watch.py's live watch of pump.fun's "graduating" board and of every listed coin's bonding curve
-on-chain (from Oct 21), then for each coin that reached 60%: pump.fun's 1-second candles (in SOL), its graduation
-time (PumpSwap's pool) and its Mayhem flag (the curve account). Nothing from the bot's own journal. Graduates and
-never-graduates both, as the watch saw them, so the never-graduate share is the real one.
+DATA, two sets, nothing from the bot's own journal:
+  live  research/quote_watch.py's watch of pump.fun's "graduating" board and of every listed coin's bonding curve
+        on-chain (from Oct 21, in pieces), then for each coin that reached 60%: pump.fun's 1-second candles (in SOL
+        and in its QUOTE), its graduation time (PumpSwap's pool), its Mayhem flag (the curve account) and k (below).
+        Graduates and never-graduates both, as the watch saw them, so the never-graduate share is the real one.
+  H     the Oct 4-5 graduations (data/sandwich/list.jsonl, research/market_map_study.py: 1,049 in 22 h): every
+        non-SOL one the scanner could trigger on (not a one-buy launch, not Mayhem: 28 PUMP, 17 other quotes, no
+        USDC: 10 of 14 USDC graduations were Mayhem coins and the rest one-buy launches), with 40 SOL ones drawn at
+        random. Graduates only, which flatters any rule (no never-graduates); the SOL control flatters the same way:
+        set O, the SOL graduates of the same hours whose 1-second candles were saved on Oct 6 (research/
+        longwin_study.py, research/entry_bias_study.o_coins). pump.fun no longer keeps H's 1-second candles, so its
+        prices come from its trades (trade_path); the 40 SOL coins check those against O's candles, buy for buy.
+        The trigger is the first second at 60% in the minute the 1-minute closes first reach it (the 15%-below-high
+        filter isn't applied to H).
 
 PROGRESS: frac = ((virtual tokens - real tokens) / virtual tokens)^2 on-chain, the share of the graduation price,
 the same formula for every quote (every curve completes at 279.9M virtual tokens). The rule's prices are pump.fun's
@@ -33,10 +43,15 @@ Mayhem coin. Then:
   - the fill 7 s after the look;
   - two exits: the common one (sale 300 s after graduation, or the 120-min time stop), and the hybrid (at g+30 sell a
     coin under 1.1x its graduation price, else at g+300).
-Gross, then at the book's costs (SideCosts) with an extra round trip for the quote swaps: 0, 0.6 points (USDC,
-PUMP: deep pools) and 2 points (thin quotes). The SOL coins of the same watch are the control.
+Gross, then at the book's costs (SideCosts) in the quote, then in SOL: the quote's own move over the hold and a
+SOL <-> quote round trip as measured on Jupiter at 0.05 SOL on Oct 21 (SWAP_PTS: USDC 0.003 points, PUMP 0.03, TTWO
+0.1, ANTHRP 0.76, thin memecoin quotes 2), and with 2 points of swaps for every quote as a stress. Intervals are 90%,
+resampling coins (a coin's five scan phases move together).
 
+  python research/quote_watch.py --hours 2           # the live watch, in pieces
   python research/quote_coin_study.py --download     # after a watch (resumable)
+  python research/quote_coin_study.py --history      # set H (resumable; ~2 min a coin, the trades API is slow)
+  python research/quote_coin_study.py --agents       # the buyback agent in each H pool
   python research/quote_coin_study.py
 """
 
@@ -465,6 +480,26 @@ def coin_ci(rows: list[dict], vals: list[float], boot: int = 2000) -> str:
     return f"[{means[int(.05 * boot)]:+.1f}, {means[int(.95 * boot) - 1]:+.1f}]"
 
 
+def diff_ci(a: list[dict], b: list[dict], key: str, book, boot: int = 2000) -> str:
+    """The mean a buy in SOL (with the quote's swaps) of `a` minus `b`, with a 90% interval resampling coins in
+    each."""
+    def groups(rows):
+        by: dict[str, list[float]] = defaultdict(list)
+        for r in rows:
+            if r[key] is not None:
+                by[r["mint"]].append(book.renet(eb.ZERO, r[key + "_sol"] * 100, r["grad"]) - SWAP_PTS[r["q"]])
+        return list(by.values())
+    ga, gb = groups(a), groups(b)
+    if len(ga) < 3 or len(gb) < 3:
+        return "too few"
+    mean = lambda gs: sum(map(sum, gs)) / sum(map(len, gs))  # noqa: E731
+    rng, ds = random.Random(1), []
+    for _ in range(boot):
+        ds.append(mean([rng.choice(ga) for _ in ga]) - mean([rng.choice(gb) for _ in gb]))
+    ds.sort()
+    return f"{mean(ga) - mean(gb):+.1f} points [{ds[int(.05 * boot)]:+.1f}, {ds[int(.95 * boot) - 1]:+.1f}]"
+
+
 def table(label: str, coins: list[dict], rows: list[dict], book) -> None:
     if not coins:
         return
@@ -596,6 +631,9 @@ def main() -> None:
               f"saved Oct 6; {len(oc)} coins)")
         orows = run(oc)
         table("SOL (O)", oc, orows, book)
+        nons = [r for r in hrows if r["q"] != "SOL"]
+        print(f"   not SOL (H) minus SOL (O), a buy in SOL: the 300 s sale {diff_ci(nons, orows, 'ret', book)}; the "
+              f"hybrid {diff_ci(nons, orows, 'hyb', book)}")
         print("\n== why: after graduation (the price over the graduation price)")
         after_graduation("SOL (O)", oc)
         for q in ("PUMP", "other"):
