@@ -3693,6 +3693,30 @@ and graduation price curves (`memebot migration-curve`).
     or a decision nobody listed doesn't count (CERT_RESULT_VERSION 4). On F: 566 coins, +8.1% a buy, unchanged.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: /update; THEN M AND P ON THEIR DATES
 
+337. How much of F's +8.1% to expect, and the honest chance of GO (Oct 21)   [MEASURED ON F]
+    research/edge_forecast_study.py, on F's daytime coins the bot would buy (already read).
+    - F alone: +8.1% a buy, 90% interval [+0.8, +15.8] over whole days, 3.5% of resamples at or below 0. Without
+      the best coin +5.7% (8% at or below 0), without the best 3 +4.6% (14%).
+    - No measurable fade inside F: the day-by-day trend is -0.05 points a day [-2.3, +1.7]. Week 1 against week 2
+      (+12.6% vs +4.8%) is within noise.
+    - With a sceptical prior centred on 0 (sd 3 / 5 / 10 points), expect +2.5 / +4.4 / +6.7% a buy forward, with a
+      16 / 9 / 5% chance the edge is at or below 0.
+    - CORRECTION to #334 and #336: on these coins GO needs a bigger edge than the replay-population table said.
+      There are ~42 a day, not ~65, so less evidence a day. Exactly +4 / +6 / +8 / +10% a buy gives GO within 90
+      days 5-7% / 30-32% / 69-75% / 93-94% (tests 2-3).
+    - Averaged over the uncertainty instead of assuming +8.1%: 57-59% with F alone, 47-48% with prior sd 10, 25-27%
+      with prior sd 5, 7-9% with prior sd 3.
+    - Dropping the mixture's smallest bets (1/256-1/1024, which can't pay within 90 days) only moves 27% to 30%: the
+      test's design isn't the bottleneck.
+    - Outside: no announcement of a change to pump.fun's BOOST buyback (live since July 21; the latest coverage is
+      about pre-IPO tokens and the PUMP buyback split of April), and the bot already watches the buyback on-chain
+      (#194).
+    Plainly: the edge on the coins the bot buys is probably real (about 9 in 10 under a sceptical prior) but
+    probably smaller than +8%. A GO in the first 90 days is about 1 in 4, up to 1 in 2 if F's level holds; a test
+    without a GO starts the next, with a higher bar. What would change the odds is a bigger edge (M's skip, ~+1.4
+    points, reads ~Nov 1) or more coins a day, not a cleverer test.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: EXPECT NO GO BEFORE ~JAN; KEEP PAPER RUNNING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

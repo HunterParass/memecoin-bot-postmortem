@@ -53,7 +53,7 @@ can't be told from zero in 90 days by any honest test.
 Oct 21, after running the same simulation on only the coins the bot's own look could buy (research/go_timing_study.py,
 last section): on F those made +8.1% a buy at book costs against +2.3% for everything the replay counts, and the
 certification would say GO within 90 days 70-86% of the time instead of 2-8% (36-60% without the single best coin).
-So the population is most of the answer, and this test matters now, not later. A first step needs no new scorer
+So the population is most of the answer, and this test matters now, not later. (Oct 21, research/edge_forecast_study.py: there are fewer of these coins a day, so on them +6% a buy gives GO in 90 days only ~30% and +8% ~70-75%; averaged over a sceptical belief about the edge, a GO in the first 90 days is about 1 in 4.) A first step needs no new scorer
 (BUILT Oct 21, certify.eligible with boost.bot_would_buy, by explicit decision classes since the fifth review's Part A):
 the certification counting only the replay's buys whose recorded decision says the bot's look could make them (the
 report's B.1 split), priced as today. It leaves out the paper bot's buys the replay never made (on F 91, 90%
