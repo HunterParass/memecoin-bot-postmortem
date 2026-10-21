@@ -6,15 +6,21 @@ browser check): the 150 curve coins nearest graduation, read every 5 s. Ideas #3
 coin from a capture check on the OLD source (Oct 6, 7 of 7). This checks the board on a full night of graduations.
 
 DATA: research/quote_watch.py's live watch (the same board read every 20 s, and the "graduated" board every 10 min,
-from Oct 21). For every SOL coin that graduated during the watch: pump.fun's record (created, boost_mode: NONE is a
-Mayhem coin), its graduation time (PumpSwap's pool) and, for our kind (not Mayhem, not a one-buy launch), its
-1-second candles from 2 h before graduation to g+310 s. A coin the rule could buy sits at 85%+ for at least 22 s
+from Oct 21). For every SOL coin that graduated during the watch: pump.fun's record (created, program, boost_mode:
+NONE is a Mayhem coin; the graduated board also lists other launchpads' coins, Meteora DBC on Oct 21, left apart),
+its graduation time (PumpSwap's pool) and, for our kind (not Mayhem, not a one-buy launch), its 1-second candles
+from 2 h before graduation to g+310 s. A coin the rule could buy sits at 85%+ for at least 22 s
 before graduating (the look at +15 s, the fill at +7 s), longer than the watch's 20-s polls, so "the rule would have
 bought it and it was never on the board" is a miss of the source itself, not of the watch's polling.
 
 THE RULE: research/entry_bias_study.rule_1s on the candles as if the coin were seen at its first second at 60% (the
 scan grid's five phases averaged), skipped if that was 12 h+ after launch or already past 97%. Graduates only (the
 graduated board lists no never-graduates).
+
+RESULTS (Oct 21, 03:08-09:00 UTC; Ideas #340): 357 SOL-quoted graduations on the board: another launchpad's 235
+(Meteora DBC), 77 one-buy launches, 45 of our kind, no Mayhem coins. All 45 were on the graduating board before
+graduating (first seen a median 2.8 min before). The rule would buy 7.8 of them seen at their first 60%, and 7.8 as
+the board showed them: none lost to the source.
 
   python research/board_capture_study.py --download    # after a watch (resumable)
   python research/board_capture_study.py
@@ -68,7 +74,8 @@ async def one(fun: PumpFunApi, swap: PumpSwapApi, m: str) -> dict:
     info = await fun.coin(m) or {}
     g = await swap.graduated_at(m)
     created = (info.get("created_timestamp") or 0) / 1000 or None
-    d = {"mint": m, "g": g, "created": created, "boost_mode": info.get("boost_mode"), "sym": info.get("symbol")}
+    d = {"mint": m, "g": g, "created": created, "boost_mode": info.get("boost_mode"), "sym": info.get("symbol"),
+         "program": info.get("program")}
     if g is not None and created and g - created >= CLIMB_S and info.get("boost_mode") != "NONE":
         d["s1"] = await qs.candles(swap, m, max(created, g - BACK_S), g + AFTER_S)
     return d
@@ -84,6 +91,10 @@ async def download() -> None:
         for m in graduations():
             f = OUT / f"{m}.json"
             if f.exists():
+                d = json.loads(f.read_text())
+                if "program" not in d:                  # records saved before the program was kept
+                    d["program"] = (await fun.coin(m) or {}).get("program")
+                    f.write_text(json.dumps(d))
                 continue
             try:
                 d = await asyncio.wait_for(one(fun, swap, m), 300)   # one coin hung for 2 h on Oct 21
@@ -128,8 +139,10 @@ def main() -> None:
     rows = [d for d in rows if d.get("g") is None or d["g"] > lo + 60]
     kinds = defaultdict(list)
     for d in rows:
-        if d.get("boost_mode") == "NONE":
-            kinds["no buyback (Mayhem)"].append(d)       # most have no PumpSwap pump-pool record either
+        if d.get("program") not in (None, "pump"):
+            kinds[f"another launchpad ({d['program']})"].append(d)   # on pump.fun's board, not its curve
+        elif d.get("boost_mode") == "NONE":
+            kinds["Mayhem (no buyback)"].append(d)
         elif not d.get("created") or not d.get("g"):
             kinds["no record"].append(d)
         elif d["g"] - d["created"] < CLIMB_S:

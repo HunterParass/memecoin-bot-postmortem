@@ -51,7 +51,8 @@ resampling coins (a coin's five scan phases move together).
 RESULTS (Oct 21; Ideas #339):
   How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something else: PUMP 34, USDC 14, other 20.
   The scanner could trigger on 45 of them (28 PUMP, 17 other; every USDC one was a Mayhem coin or a one-buy launch),
-  next to 342 SOL coins of our kind: +13% coins. Live on Oct 21, 03:08-07:04 UTC: 10 of 260 new graduations (3.8%).
+  next to 342 SOL coins of our kind: +13% coins. Live on Oct 21, 03:08-09:00 UTC: 12 of pump.fun's 136 graduations
+  (8.8%; its graduated board also lists another launchpad's coins, 235 Meteora DBC ones that night, left out).
   The rule on them (set H, graduates only, in SOL with the quote's swaps; O: the SOL graduates of the same hours):
                     coins  buys        300 s sale                 hybrid
     not SOL (H)       40   13.8   -22.2% [-45.3, +4.1]    -8.4% [-29.6, +15.6]

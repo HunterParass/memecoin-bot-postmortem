@@ -3722,7 +3722,8 @@ and graduation price curves (`memebot migration-curve`).
     - pump.fun launches tens of thousands of coins and ~1% graduate.
     - Of the graduates, about a third are our kind (Oct 4-5 market map: 342 of 1,049). The rest are one-buy launches
       no bot can buy (46%), Mayhem coins with no buyback (15%) and coins quoted in USDC or other assets (6%).
-    - The scanner already sees our kind (the Oct 6 capture check: 7 of 7, a median 68 s before graduating).
+    - The scanner already sees our kind (the Oct 6 capture check: 7 of 7, a median 68 s before graduating; on the
+      new source, Oct 21: 45 of 45, none of the rule's buys lost, #340).
     On F (Oct 2-14, all hours):
     - 260 triggers a day at 60%, of which 163 graduate.
     - The bot would buy 56 of those 163, plus ~9 a day that never graduate.
@@ -3749,7 +3750,8 @@ and graduation price curves (`memebot migration-curve`).
     research/quote_coin_study.py (and research/quote_watch.py, a live watcher).
     How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something other than SOL. The scanner could
     trigger on 45 of them (28 in PUMP, 17 in other tokens; every USDC one was a Mayhem coin or a one-buy launch),
-    next to 342 SOL coins of our kind: +13% coins a day. Live on Oct 21 (night): 10 of 260 new graduations (3.8%).
+    next to 342 SOL coins of our kind: +13% coins a day. Live on Oct 21 (night): 12 of pump.fun's 136 graduations
+    (8.8%).
     The rule on them, Oct 4-5 graduates only (the flattering case for both sides), a buy in SOL after costs:
     - not SOL (40 coins, 13.8 buys): -22% with the 300 s sale, -8% with the hybrid;
     - SOL graduates of the same hours (333 coins, 135 buys): +18% and +18%;
@@ -3766,6 +3768,20 @@ and graduation price curves (`memebot migration-curve`).
     Live Oct 21 (3.9 h at night): 4 PUMP coins reached 60%, the rule bought 1; too few to read.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: DON'T EXTEND THE SCANNER; RE-CHECK ONLY IF A LONGER
     LIVE WATCH SHOWS NON-SOL GRADUATES HOLDING UP
+
+340. Does the scanner's board show every coin the rule would buy? (more coins a day, Oct 21)   [MEASURED: YES]
+    research/board_capture_study.py, on the live quote watch (Oct 21, 03:08-09:00 UTC).
+    Since Oct 16 the scanner's only source is pump.fun's "graduating" board (#319). #338's "the scanner sees our
+    kind" came from a 7-coin check on the old source, so this checks the board on a whole night of graduations.
+    - pump.fun's graduated board listed 357 SOL-quoted graduations: 235 were another launchpad's coins (Meteora
+      DBC, not pump.fun's curve: the bot can't and doesn't trade them), 77 one-buy launches and 45 of our kind. No
+      Mayhem coins graduated that night.
+    - All 45 of our kind were on the graduating board before graduating, first seen a median 2.8 min before.
+    - The rule would buy 7.8 of them if it saw each at its first 60%, and 7.8 as the board actually showed them:
+      none lost to the source.
+    So there is no hidden pool of coins the board misses; more coins a day has to come from elsewhere (uptime,
+    nights, #338).
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO FIX; THE BOARD IS A COMPLETE SOURCE
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
