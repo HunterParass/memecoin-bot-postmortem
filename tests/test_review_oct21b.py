@@ -56,7 +56,9 @@ async def test_an_account_refusal_counts_only_once_the_rule_passed_on_chain():
     assert ok.decision == "paused" and ok.features["rule_check"] == "pass" and bot_would_buy(ok)
     decide = {m: d for m, msg, d in ledger(eng) if msg == "decide"}
     assert decide["UNDER"]["rule"] == "refused" and decide["OK"]["rule"] == "pass"
-    assert decide["OK"]["decided_at"] == NOW and decide["OK"]["scan_at"] == NOW
+    assert decide["OK"]["validated_at"] == NOW and decide["OK"]["scan_at"] == NOW   # the clocks (seventh review, 3)
+    assert decide["OK"]["outcome_at"] == NOW and ok.features["rule_passes"] == [NOW]
+    assert "rule_passes" not in under.features                           # refused by the rule: never passed
 
 
 async def test_a_coin_whose_curve_couldnt_be_read_is_unresolved_not_buyable():
@@ -81,12 +83,15 @@ async def test_paper_checks_the_mint_too_but_only_a_real_problem_refuses_it():
     assert await eng._boost_buy(t, st, True, "", NOW) == 0 and st.decision == "unsafe mint"
     t, st = trigger(eng, "UNREAD")
     assert await eng._boost_buy(t, st, True, "", NOW) == 1           # the RPC's state, not the coin's: paper buys
-    assert st.features["mint_check"] == "unread" and st.features["rule_check"] == "pass"
+    # but live refuses a mint it couldn't read, so the rule's check didn't pass (seventh review, 1)
+    assert st.features["mint_check"] == "unread" and st.features["rule_check"] == "unchecked"
+    assert not bot_would_buy(st) and "rule_passes" not in st.features
 
 
 def test_old_trades_without_the_check_keep_their_class():
     t = shadow(1, NOW, 5.0, decision="slots full")
-    assert "rule_check" not in t.features and bot_would_buy(t)
+    t.features.pop("rule_check", None)                                   # recorded before the check existed
+    assert bot_would_buy(t) and not bot_would_buy(t, strict=True)        # the report reads its class; GO doesn't
 
 
 # ---------------------------------------------------------------- finding 2
@@ -213,24 +218,65 @@ def test_a_null_verdict_isnt_read_as_unread(tmp_path):
 # ---------------------------------------------------------------- finding 5
 
 async def test_a_restart_restores_a_slot_wait_and_ends_a_watch_that_ran_out():
-    """Finding 5: a coin waiting for a slot wasn't restored after a restart, and a watch past its wait got no end."""
+    """Finding 5: a coin waiting for a slot wasn't restored after a restart, and a watch past its wait got no end.
+    Seventh review, finding 2: the restored clock is the one the running loop kept, each end is written once even
+    across restarts (the ledger is read first), and only watches since the ledger began are touched."""
     eng, clock = engine()
     eng.sol_price = 150.0
+    eng._opp("watch", "OLD", NOW - 3 * 3600)                             # the ledger's first record
     t, st = trigger(eng, "SLOT")
     st.decision = "slots full"
     st.features.update(slot_wait_since=NOW - 60, above_at=NOW - 80)
+    t, wait = trigger(eng, "WAIT")
+    wait.decision = "waiting for 85%"
+    wait.features.update(above_at=NOW - 30, look_due=NOW + 45)           # its look moved on by a minute: kept so
     t2, old = trigger(eng, "OLD")
     old.ts = NOW - 3 * 3600
     old.decision = "waiting for 85%"
+    t3, pre = trigger(eng, "PRE")                                        # before the ledger: never had a watch there
+    pre.ts = NOW - 4 * 3600
+    pre.decision = "waiting for 85%"
     eng._restore_watches(NOW)
     assert "SLOT" in eng._boost_pending and eng._boost_slot_wait["SLOT"] == NOW - 60
-    assert eng._boost_above["SLOT"] == NOW - 80 and eng._boost_check_due["SLOT"] == NOW - 80 + 15 + 120   # the 60-s looks: -65, -5, +55
+    assert eng._boost_above["SLOT"] == NOW - 80 and "SLOT" not in eng._boost_check_due   # no look: it waits for a slot
+    assert eng._boost_check_due["WAIT"] == NOW + 45                      # exactly the running loop's clock
     rows = {(m, msg): d for m, msg, d in ledger(eng)}
     assert rows[("OLD", "end")]["why"] == "the wait ran out while the bot was down"
     assert old.decision == "wait ran out unobserved" and old.features["watch_ended"] == NOW
-    assert rows[("SLOT", "restore")]["slot_wait_since"] == NOW - 60
+    assert rows[("SLOT", "restore")]["slot_wait_since"] == NOW - 60 and rows[("WAIT", "restore")]["look_due"] == NOW + 45
+    assert ("PRE", "end") not in rows and "PRE" not in eng._boost_pending and pre.decision == "waiting for 85%"
     eng._restore_watches(NOW + 1)                                        # once only
     assert sum(1 for m, msg, _ in ledger(eng) if m == "OLD" and msg == "end") == 1
+
+
+async def test_an_end_already_in_the_ledger_isnt_written_again_after_a_lost_trade_update():
+    """Seventh review, finding 2: the end was written but the trade's own "ended" mark was lost (a crash between the
+    two); the next restart finds the end in the ledger and only marks the trade."""
+    eng, clock = engine()
+    eng._opp("watch", "X", NOW - 3 * 3600)
+    eng._opp("end", "X", NOW - 3600, why="never reached 85%")
+    t, x = trigger(eng, "X")
+    x.ts, x.decision = NOW - 3 * 3600, "waiting for 85%"
+    eng._restore_watches(NOW)
+    assert sum(1 for m, msg, _ in ledger(eng) if m == "X" and msg == "end") == 1 and x.features["watch_ended"] == NOW
+
+
+async def test_a_failed_end_write_leaves_the_watch_open_for_the_next_restart():
+    eng, clock = engine()
+    eng._opp("watch", "Y", NOW - 3 * 3600)
+    t, y = trigger(eng, "Y")
+    y.ts, y.decision = NOW - 3 * 3600, "waiting for 85%"
+    real = eng.store.event
+
+    def broken(*a, **k):
+        raise OSError("disk full")
+    eng.store.event = broken
+    eng._restore_watches(NOW)
+    assert "watch_ended" not in y.features and eng._opp_failed == 1      # not marked ended: no end on record
+    eng.store.event = real
+    eng._restore_watches(NOW + 60)
+    assert y.features["watch_ended"] == NOW + 60
+    assert sum(1 for m, msg, _ in ledger(eng) if m == "Y" and msg == "end") == 1
 
 
 async def test_the_buy_records_its_delay_from_the_trigger_and_its_own_time():
@@ -246,20 +292,11 @@ async def test_the_buy_records_its_delay_from_the_trigger_and_its_own_time():
 
 # ---------------------------------------------------------------- Part B, 1b
 
-async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not():
-    """Part B, 1b: a scorer anchored at the decision needs prices for every coin the rule passed; paths were kept only
-    for the replay's buys."""
-    from memebot.strategy.boost import GRAD_PRICE_SOL
+def _pump_api(g, covered=True):
+    """trades_between gives one trade at the window's start and the agent's buys; get pages pump.fun's raw trades."""
+    from datetime import datetime, timezone
 
-    store = Store(":memory:")
-    book = ShadowBook(Config().strategies.boost, store)
-    d, g = NOW, NOW + 400
-    kept = shadow(1, d - 100, 5.0, decision="paused")                    # refused by the account: counted
-    kept.no_entry, kept.ret_pct, kept.graduated_at = True, None, None    # and the replay never bought it
-    kept.features.update(rule_check="pass", decided_at=d)
-    other = shadow(2, d - 100, 5.0, decision="creator fee too high")     # refused by the rule: not counted
-    other.features.update(decided_at=d)
-    book.trades += [kept, other]
+    from memebot.strategy.boost import GRAD_PRICE_SOL
 
     class Api:
         calls = []
@@ -269,15 +306,89 @@ async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not()
 
         async def trades_between(self, mint, since, before, pages):
             self.calls.append((mint, since, before))
-            rows = [[since + 5, "w1", True, 1.0, 1e6, 0.9 * GRAD_PRICE_SOL]]
+            rows = [[since - 30, "w0", True, 1.0, 1e6, 0.88 * GRAD_PRICE_SOL],      # the price standing at its start
+                    [since + 5, "w1", True, 1.0, 1e6, 0.9 * GRAD_PRICE_SOL]]
             if since < g < before:                                       # the agent, every 12 s from g+3
                 rows += [[g + 3 + 12 * k, "AGENT", True, 0.5, 1e6, 1.02 * GRAD_PRICE_SOL] for k in range(6)]
-            return rows, True
-    book._record_api = Api()
-    assert await book.decision_paths_once(d + 7200) == 0                 # its longest hold isn't over yet
-    assert await book.decision_paths_once(d + 7200 + 500, max_n=5) == 1
+            return rows, covered
+
+        async def get(self, path, params):
+            z = int(params["cursor"].split("-")[1]) / 1000
+            iso = lambda ts: datetime.fromtimestamp(ts, timezone.utc).isoformat().replace("+00:00", "Z")   # noqa: E731
+            return {"trades": [{"timestamp": iso(ts), "slotIndexId": f"{int(ts * 2.5):012d}0000070000", "type": "buy",
+                                "amountSol": "0.5", "baseAmount": "1000000", "priceSol": "0.00000004",
+                                "fillPriceSol": "0.00000004", "program": "pump", "userAddress": "W", "tx": f"tx{ts:.0f}"}
+                               for ts in (z - 5, z - 200)],                # newest first, as pump.fun pages
+                    "pagination": {"hasMore": True, "nextCursor": "next"}}
+    return Api()
+
+
+async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not():
+    """Part B, 1b: a scorer anchored at the decision needs prices for every coin the rule passed; paths were kept only
+    for the replay's buys. Seventh review, finding 6: chosen by the rule's passes (kept when they happen, so a coin
+    that passed and was refused later still counts), windows to g+420, each window's opening price, the agent as a
+    scorer could know it, and the raw trades around each exit moment."""
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store)
+    d, g = NOW, NOW + 400
+    kept = shadow(1, d - 100, 5.0, decision="paused")                    # refused by the account: counted
+    kept.no_entry, kept.ret_pct, kept.graduated_at = True, None, None    # and the replay never bought it
+    kept.features.update(rule_check="pass", rule_passes=[d, d + 60])
+    later = shadow(3, d - 100, 5.0, decision="back under 85% at the buy")   # passed, then refused at a later look
+    later.no_entry, later.ret_pct, later.graduated_at = True, None, None
+    later.features.update(rule_passes=[d])
+    other = shadow(2, d - 100, 5.0, decision="creator fee too high")     # refused by the rule: not counted
+    other.features.pop("rule_check", None)
+    book.trades += [kept, later, other]
+    book._record_api = _pump_api(g)
+    assert await book.decision_paths_once(d + 7200 + 600) == 0           # its longest hold isn't over yet
+    assert await book.decision_paths_once(d + 7200 + 720, max_n=5) == 2
     p = store.decision_path_get(kept.mint)
-    assert p["decided_at"] == d and p["graduated_at"] == g and set(p["windows"]) == {"entry", "graduation"}
-    assert p["windows"]["entry"]["path"][0] == [-55, 0.9] and p["windows"]["entry"]["covered"] is True
-    assert p["windows"]["graduation"]["agent_buys"] == [g + 3 + 12 * k for k in range(6)]
-    assert store.decision_path_get(other.mint) is None and kept.features["decision_path"] == 1
+    assert p["decided_at"] == d and p["passes"] == [d, d + 60] and p["anchor"] == "validated_at"
+    assert p["graduated_at"] == g and set(p["windows"]) == {"entry", "graduation"} and p["complete"] is True
+    e, gw = p["windows"]["entry"], p["windows"]["graduation"]
+    assert e["path"][0] == [-55, 0.9] and e["covered"] is True and e["open"] == [-90.0, 0.88]
+    assert (gw["from"], gw["to"]) == (g - 60, g + 420)
+    assert gw["agent_buys"] == [g + 3 + 12 * k for k in range(6)]
+    assert gw["agent_buys_causal"] == [g + 3 + 12 * k for k in range(2, 6)]   # known from its third buy on
+    raw = store.decision_raw_get(kept.mint)["windows"]
+    assert set(raw) == {"entry", "hybrid", "sale"} and all(w["covered"] for w in raw.values())
+    [tr] = raw["sale"]["trades"]
+    assert tr[2] == pytest.approx(g + 355) and tr[10] == f"tx{g + 355:.0f}" and tr[0] == int((g + 355) * 2.5)
+    assert store.decision_path_get(later.mint) is not None and store.decision_path_get(other.mint) is None
+    assert kept.features["decision_path"] == 2
+
+
+async def test_a_coin_near_the_time_stop_gets_both_windows():
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store)
+    d = NOW
+    g = d + 7200 - 60                                                    # graduated a minute before the stop
+    t = shadow(1, d - 100, 5.0, decision="paused")
+    t.no_entry, t.ret_pct, t.graduated_at = True, None, None
+    t.features.update(rule_check="pass", rule_passes=[d])
+    book.trades.append(t)
+    book._record_api = _pump_api(g)
+    assert await book.decision_paths_once(d + 7200 + 720) == 1
+    assert set(store.decision_path_get(t.mint)["windows"]) == {"entry", "graduation", "stop"}
+    assert set(store.decision_raw_get(t.mint)["windows"]) == {"entry", "hybrid", "sale", "stop"}
+
+
+async def test_a_window_that_didnt_reach_its_start_is_tried_again_then_kept_as_incomplete():
+    from memebot.strategy.boost import RETRY_AFTER_S, TAPE_TRIES
+
+    store = Store(":memory:")
+    book = ShadowBook(Config().strategies.boost, store)
+    d = NOW
+    t = shadow(1, d - 100, 5.0, decision="paused")
+    t.no_entry, t.ret_pct, t.graduated_at = True, None, None
+    t.features.update(rule_check="pass", rule_passes=[d])
+    book.trades.append(t)
+    book._record_api = _pump_api(d + 400, covered=False)
+    now = d + 7200 + 720
+    for k in range(TAPE_TRIES):
+        assert await book.decision_paths_once(now) == 1
+        assert store.decision_path_get(t.mint)["complete"] is False
+        assert ("decision_path" in t.features) == (k == TAPE_TRIES - 1)  # final only on the last try
+        now += RETRY_AFTER_S
+    assert await book.decision_paths_once(now) == 0

@@ -10,7 +10,6 @@ import asyncio
 import copy
 import json
 import logging
-import math
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -123,7 +122,6 @@ OPP_UPTIME_S = 600.0         # the BOOST scanner's uptime goes into the ledger t
 OPP_GAP_S = 120.0            # no scan for this long: the scanner wasn't up (asleep, stalled), and its hour is cut there
 OPP_PRICE_AFTER_S = (0.0, 7.0)   # the ledger's on-chain curve reads after a look: at it, and when a fill would land
 OPP_FAIL_WARN_S = 3600.0     # a ledger write that fails is warned about at most this often (with the count)
-OPP_RESTORE_MAX_AGE_S = 2 * 86400.0   # watches older than this aren't restored or ended after a restart
 # the mint check's answers that say the RPC didn't answer, not that the mint is unsafe (pool_price.mint_problem)
 MINT_UNREAD = ("mint not read", "mint unreadable", "mint account not found", "mint account unreadable")
 POOL_WATCH_N, POOL_WATCH_TOL = 5, 0.10   # #241: 3 of the last 5 held pools 10%+ off the usual BOOST: say so
@@ -305,6 +303,7 @@ class Engine:
         self._pool_base: dict[str, float] = {}   # mint -> its pool's tokens at that read
         self._boost_refused = ""   # why the last _boost_buy's order was refused ("slots full", ...)
         self._boost_rule_check = ""   # the last order's rule check: "pass", "unchecked" (no on-chain read), "refused"
+        self._boost_times: dict[str, float] = {}   # the last order's clocks: scan_at, validated_at, submitted_at
         self._boost_seen: dict[str, float] = {}   # mint -> last scan that saw the watched coin (board or chain)
         self._opp_failed, self._opp_warned_at = 0, -1e18   # ledger writes that failed, and when that was last said
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
@@ -1328,12 +1327,12 @@ class Engine:
                 continue
             self._opp("look", t.mint, now, frac=round(t.frac, 4), held_s=0.0, watched_s=0.0)
             bought = await self._boost_buy(t, st, ok, why, now)
-            self._opp("end", t.mint, now, why="decided", bought=bool(bought))
-            self._watch_ended(st, now)
+            if self._opp("end", t.mint, now, why="decided", bought=bool(bought)):
+                self._watch_ended(st, now)   # only once the end is written: a failed write is ended at the restart
             entries += bought
         return entries
 
-    def _opp(self, stage: str, mint: str | None, now: float, **data) -> None:
+    def _opp(self, stage: str, mint: str | None, now: float, **data) -> bool:
         """The opportunity ledger (fifth outside review, Part B, Oct 20): each BOOST trigger's stages as they
         happen, never overwritten. "watch" (the trigger), "look" (its look passed: the coin was buyable by the rule),
         "decide" (the gate's and the order's answer: bought, or why not), "end" (it left the watch, and why); "restore"
@@ -1344,12 +1343,14 @@ class Engine:
         counted apart from the replay's and from what it did buy. Recording only: it changes no decision."""
         try:
             self.store.event("opp", stage, mint, data={"v": OPP_VERSION, "stage": stage, **data}, ts=now)
+            return True
         except Exception as exc:
             # a lost record is a gap in the ledger the certification can't see: said out loud (sixth review, finding 5)
             self._opp_failed += 1
             if now - self._opp_warned_at >= OPP_FAIL_WARN_S:
                 self._opp_warned_at = now
                 log.warning("opportunity ledger: %d write(s) failed so far, the latest: %s", self._opp_failed, exc)
+            return False
 
     async def _opp_prices(self, mint: str, at: float) -> None:
         """The look's own prices for the ledger: the curve read on-chain at the look and OPP_PRICE_AFTER_S later, as
@@ -1465,7 +1466,11 @@ class Engine:
             if cp is None or (not cp.complete and not cp.price_sol):
                 # the chain answered without this coin's curve: no price, as live would have no route (fix review)
                 raise LookupError(f"no curve price for {req.mint}")
-            # a curve that completed meanwhile has no curve price left: the decision's stands
+            if cp.complete and req.side == Side.BUY:
+                # completed while the buy was on its way: the curve takes no more trades until the migration, so
+                # live's buy fails; paper's mustn't fill at the decision's price (seventh review, finding 14)
+                raise LookupError("the curve completed before the fill")
+            # a sale from a curve that completed meanwhile: the decision's price stands (the position moves to the pool)
             return cp.price_sol * self.sol_price if not cp.complete else None
         pos = self.portfolio.positions.get(req.mint)
         if pos is None or not pos.pair_address:
@@ -1524,34 +1529,59 @@ class Engine:
         self._boost_seen.pop(mint, None)
         waited = self._boost_slot_wait.pop(mint, None)
         now = self.clock.now()
-        self._opp("end", mint, now, why=decision, slot_wait_since=waited)
+        written = self._opp("end", mint, now, why=decision, slot_wait_since=waited)
         if waited is not None:
             decision = "slots full"   # it passed its look but never got a slot: that's why it wasn't bought
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
-        self._watch_ended(st, now)
+        if written:
+            self._watch_ended(st, now)
+
+    def _set_due(self, mint: str, st, due: float) -> None:
+        """The next look's time, also kept in the shadow trade, so a restart restores it exactly (seventh review)."""
+        self._boost_check_due[mint] = due
+        if st is not None and self.shadow is not None and st.features.get("look_due") != round(due, 1):
+            self.shadow.add_features(st, {"look_due": round(due, 1)})
+
+    def _ended_in_ledger(self, mint: str, since: float) -> bool:
+        """Whether the ledger already holds this watch's end (a restart after a crash mustn't write a second one)."""
+        try:
+            return bool(self.store.query("SELECT 1 FROM events WHERE kind = 'opp' AND message = 'end' AND mint = ? "
+                                         "AND ts >= ? LIMIT 1", (mint, since)))
+        except Exception as exc:
+            log.debug("ledger read for %s: %s", mint, exc)
+            return False
 
     def _restore_watches(self, now: float) -> None:
-        """After a restart, every watch the last run left open (sixth outside review, finding 5, Oct 21). Within its
-        wait it is watched again with its look's clock as its shadow trade kept it (the first scan at the buy level,
-        so the next look keeps the 15 s + 60 s schedule; a wait for a slot); past its wait it gets its end in the
-        ledger, so no watch stays open. A watch whose wait ran out while the bot was down wasn't seen to never reach
-        the level, and isn't called that."""
+        """After a restart, every watch the last run left open (sixth outside review, finding 5; seventh review,
+        finding 2). Within its wait it is watched again with its look's clock as its shadow trade kept it: the first
+        scan at the buy level and the next look's time (a look that fell due while the bot was down is made at the
+        first scan after the restart, as the running loop makes an overdue one), or its wait for a slot (no look
+        scheduled: the running loop drops it after the look that found the slots full). Past its wait it gets its
+        end in the ledger, once (the ledger is read first), so no watch since the ledger began stays open. A watch
+        whose wait ran out while the bot was down wasn't seen to never reach the level, and isn't called that."""
         cfg = self.cfg.strategies.boost
         wait = cfg.buy_wait_minutes * 60
+        try:
+            row = self.store.query("SELECT MIN(ts) AS t FROM events WHERE kind = 'opp'", ())
+            first = row[0]["t"] if row and row[0]["t"] is not None else now
+        except Exception as exc:
+            log.debug("ledger start: %s", exc)
+            first = now - 2 * 86400
         for st in self.shadow.trades:
             f = st.features
-            if f.get("watch_ended") or now - st.ts > OPP_RESTORE_MAX_AGE_S:
-                continue
+            if f.get("watch_ended") or st.ts < first - 60:
+                continue                       # ended, or older than the ledger (it never had a watch there)
             slot = st.decision.startswith("slots full") and f.get("slot_wait_since") is not None
             if not (st.decision.startswith("waiting for") or slot) or st.mint in self._boost_pending:
                 continue
             if now - st.ts >= wait:
-                self._opp("end", st.mint, now, why="the wait ran out while the bot was down",
-                          slot_wait_since=f.get("slot_wait_since"))
-                if not slot:
-                    self.shadow.set_decision(st, "wait ran out unobserved")
-                self._watch_ended(st, now)
+                if self._ended_in_ledger(st.mint, st.ts) or self._opp(
+                        "end", st.mint, now, why="the wait ran out while the bot was down",
+                        slot_wait_since=f.get("slot_wait_since")):
+                    if not slot:
+                        self.shadow.set_decision(st, "wait ran out unobserved")
+                    self._watch_ended(st, now)
                 continue
             t = BoostTrigger(st.mint, st.symbol, st.ts, st.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, st.frac,
                              float(f.get("below_peak_pct") or 0.0), st.created_at, 0.0)
@@ -1559,15 +1589,12 @@ class Engine:
             above = f.get("above_at")
             if above is not None:
                 self._boost_above[st.mint] = above
-                if cfg.buy_check_s > 0:
-                    due = above + cfg.buy_check_s
-                    if due < now:
-                        due += 60.0 * math.ceil((now - due) / 60.0)
-                    self._boost_check_due[st.mint] = due
+                if cfg.buy_check_s > 0 and not slot:
+                    self._boost_check_due[st.mint] = f.get("look_due") or above + cfg.buy_check_s
             if slot:
                 self._boost_slot_wait[st.mint] = f["slot_wait_since"]
             self._opp("restore", st.mint, now, since=round(st.ts, 1), above_at=above,
-                      slot_wait_since=f.get("slot_wait_since"))
+                      look_due=self._boost_check_due.get(st.mint), slot_wait_since=f.get("slot_wait_since"))
 
     async def _boost_pending_check(self, coins: list[dict], now: float) -> int:
         """Watched triggers that have reached the buy level since: buy them (if the switch allows)."""
@@ -1586,8 +1613,11 @@ class Engine:
             c = by_mint.get(mint)
             if now - since > cfg.buy_wait_minutes * 60:
                 seen = self._boost_seen.get(mint)
-                self._drop_pending(mint, st, f"never reached {cfg.buy_frac:.0%}"
-                                   if seen is not None and now - seen <= OPP_GAP_S else "wait ran out unobserved")
+                # seen at the level but no look in range isn't "never reached" (seventh review, finding 2)
+                why = ("wait ran out unobserved" if seen is None or now - seen > OPP_GAP_S
+                       else "no look in range before the wait ran out" if mint in self._boost_above
+                       else f"never reached {cfg.buy_frac:.0%}")
+                self._drop_pending(mint, st, why)
                 continue
             if c is None:
                 continue
@@ -1614,7 +1644,7 @@ class Engine:
                 if not cfg.buy_frac <= frac <= cfg.max_buy_frac:
                     while due <= now:   # not at the level at the look (a spike that fell back): again in a minute
                         due += 60.0
-                    self._boost_check_due[mint] = due
+                    self._set_due(mint, st, due)
                     continue
                 self._boost_check_due.pop(mint, None)
             elif cfg.buy_confirm_s > 0:
@@ -1691,25 +1721,26 @@ class Engine:
             self._boost_above.pop(mint, None)
             self._boost_check_due.pop(mint, None)
             self._boost_seen.pop(mint, None)
-            self._opp("end", mint, now, why="decided", bought=bool(bought), slot_wait_since=waited)
-            self._watch_ended(st, now)
+            if self._opp("end", mint, now, why="decided", bought=bool(bought), slot_wait_since=waited):
+                self._watch_ended(st, now)
             entries += bought
         return entries
 
     async def _boost_buy(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
         """Buy a BOOST coin at the live curve price. Returns 1 if bought. `again`: a coin back after waiting for
         a slot, whose buy point was recorded the first time. The opportunity ledger gets the answer."""
-        self._boost_rule_check = ""
+        self._boost_rule_check, self._boost_times = "", {}
         bought = await self._boost_order(t, st, ok, why, now, again)
         f = st.features if st is not None and bought else {}
-        # stamped when the order's answer came (the curve read, the mint check, the order), the scan's time beside it
-        # (sixth review, finding 5); rule: the rule's own checks, apart from the account's answer (finding 1)
+        # the decision's clocks (seventh review, finding 3): the scan that saw it, the rule's checks done, the order
+        # sent (if one was), and the answer (outcome_at, also the event's time); rule: the rule's own checks, apart
+        # from the account's answer (sixth review, finding 1)
         done = self.clock.now()
         self._opp("decide", t.mint, done, bought=bool(bought), again=again, gate=ok, gate_why=why,
                   decision=(st.decision if st is not None else "bought" if bought else self._boost_refused or "no"),
-                  rule=self._boost_rule_check or None, scan_at=round(now, 1), decided_at=round(done, 1),
-                  decided_frac=f.get("buy_decided_frac"), fill_frac=f.get("buy_fill_frac"),
-                  price_src=f.get("buy_price_src"))
+                  rule=self._boost_rule_check or None, **{"scan_at": round(now, 1), **self._boost_times},
+                  outcome_at=round(done, 1), decided_frac=f.get("buy_decided_frac"),
+                  fill_frac=f.get("buy_fill_frac"), price_src=f.get("buy_price_src"))
         return bought
 
     async def _boost_order(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
@@ -1730,6 +1761,7 @@ class Engine:
         skip = ("Mayhem coin (no BOOST)" if cfg.skip_mayhem and feats.get("mayhem")
                 else "blacklisted" if t.mint in self.risk.state.blacklist else None)
         price_sol, v_sol, src = t.price_sol, t.v_sol, "pumpfun"
+        unread = False   # the mint check didn't answer: live would refuse it, paper buys on (seventh review, 1)
         if skip is None and self.pool_prices is not None:
             # pump.fun's list is a few seconds old: buy at (and paper-fill at) the live curve price
             try:
@@ -1754,9 +1786,14 @@ class Engine:
                 if problem and (self.cfg.mode == "live" or not problem.startswith(MINT_UNREAD)):
                     self.store.event("skip", f"BOOST: {problem}", t.mint, ts=now)
                     skip = "unsafe mint"
-                elif problem and st is not None and self.shadow is not None:
-                    self.shadow.add_features(st, {"mint_check": "unread"})
-        rule_check = "unchecked"   # the rule passed on the list's price only (the curve read failed)
+                elif problem:
+                    unread = True
+                    if st is not None and self.shadow is not None:
+                        self.shadow.add_features(st, {"mint_check": "unread"})
+        # "unchecked": the rule couldn't be checked in full, so the certification doesn't count it: the curve read
+        # failed (paper went on with the list's price), the mint check didn't answer, or the small-buy rule is on and
+        # its climb read never came (seventh review, finding 1)
+        rule_check = "unchecked"
         if skip is None:
             mcap_sol = price_sol * PUMP_TOTAL_SUPPLY_TOKENS
             live_frac = mcap_sol / PUMP_GRADUATION_MCAP_SOL
@@ -1768,14 +1805,22 @@ class Engine:
                 skip = f"back under {cfg.buy_frac:.0%} at the buy"
             elif cfg.buy_frac is not None and live_frac > cfg.max_buy_frac:
                 skip = f"past {cfg.max_buy_frac:.0%} at the buy"
-            elif src == "onchain-curve":
+            elif (src == "onchain-curve" and not unread
+                  and not (cfg.min_climb_avg_buy_sol > 0 and "climb_type" not in feats)):
                 rule_check = "pass"
+        # the decision's clocks (seventh review, finding 3): the scan that saw it (`now`), the rule's checks done
+        # (validated_at: a decision-anchored scorer's anchor), the order sent, its answer
+        validated = self.clock.now()
+        self._boost_times = {"scan_at": round(now, 1), "validated_at": round(validated, 1)}
         if skip is None:
             skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
                     else "already holding it" if self.portfolio.has_position(t.mint) else None)
             if st is not None and self.shadow is not None:
-                # the decision's time: a decision-anchored scorer's anchor, bought or refused (Part B, 1b)
-                self.shadow.add_features(st, {"rule_check": rule_check, "decided_at": round(now, 1)})
+                f = {"rule_check": rule_check, "scan_at": round(now, 1), "validated_at": round(validated, 1),
+                     "decided_at": round(validated, 1)}
+                if rule_check == "pass":   # every pass kept, never overwritten: the collector reads these
+                    f["rule_passes"] = list(st.features.get("rule_passes") or []) + [round(validated, 1)]
+                self.shadow.add_features(st, f)
         self._boost_rule_check = rule_check if skip is None or decision_class(skip) == "account" else "refused"
         if skip:
             # _boost_refused stays "": a gate reason _decision reads as "slots full" mustn't start a wait for a slot
@@ -1792,6 +1837,7 @@ class Engine:
                      reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now,
                      slippage_bps=cfg.buy_slippage_bps)
         skips = sum(self.stats.skipped.values())
+        self._boost_times["submitted_at"] = round(self.clock.now(), 1)
         if await self.try_enter(sig) is not None:
             self._price_src[t.mint] = src
             decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought, real money paused"
@@ -1805,10 +1851,11 @@ class Engine:
                     "buy_decided_frac": round(mcap_sol / PUMP_GRADUATION_MCAP_SOL, 4),
                     "buy_fill_frac": round(pos.entry_price_usd / sol * PUMP_TOTAL_SUPPLY_TOKENS
                                            / PUMP_GRADUATION_MCAP_SOL, 4),
-                    # from the coin's trigger to the decision, and the decision's own time (sixth review, finding 5:
-                    # a watched coin's order is rebuilt at the look, so now - t.ts was always 0 there)
-                    "buy_delay_s": round(now - (st.ts if st is not None else t.ts), 1),
-                    "buy_decided_at": round(now, 1)})
+                    # from the coin's trigger to the rule's checks done, and that time itself (sixth review, finding
+                    # 5; seventh review, finding 3: the scan's time came before the awaited reads)
+                    "buy_delay_s": round(validated - (st.ts if st is not None else t.ts), 1),
+                    "buy_decided_at": round(validated, 1),
+                    "buy_submitted_at": self._boost_times["submitted_at"]})
                 if self.pool_prices is not None:
                     self._spawn(self._price_after_buy(st, t.mint))
         else:
@@ -2056,10 +2103,17 @@ class Engine:
         """The certification test (#315): started, or renewed when the settings changed or it ran its 90 days, and
         each settled day written into its ledger once (outside review of the pre-registrations, Oct 16)."""
         from .strategy.boost import FILL_MODEL
-        from .strategy.certify import HistoryError, ensure_test, policy_fingerprint, settle
+        from .strategy.certify import KV_KEY, HistoryError, ensure_test, policy_fingerprint, settle
 
         try:
-            test = ensure_test(self.store, policy_fingerprint(self.cfg, FILL_MODEL), now)
+            fp = policy_fingerprint(self.cfg, FILL_MODEL)
+            # the running test's due days are written before it can be renewed (seventh review, finding 4: a restart
+            # past the wait archived a test without its last days); only under its own settings: a test whose
+            # settings changed stops at its written days
+            current = self.store.kv_get(KV_KEY)
+            if current and current.get("policy") == fp and write and now >= getattr(self, "_certify_after", 0.0):
+                settle(self.store, self.shadow, now, current)
+            test = ensure_test(self.store, fp, now)
             if write and now >= getattr(self, "_certify_after", 0.0):
                 n = settle(self.store, self.shadow, now, test)
                 if n:

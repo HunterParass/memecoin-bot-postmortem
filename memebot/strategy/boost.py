@@ -211,9 +211,17 @@ EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes:
 # decision paths (sixth outside review, Part B, 1b): every coin the bot's own rule passed, bought or not, around the
 # moments the bot's exits decide: the decision (DECISION_ENTRY_S after it), the graduation (to g+DECISION_GRAD_S), the
 # time stop; DECISION_PATH_PAGES a window. Version 1, Oct 21
-DECISION_PATH_VERSION = 1
-DECISION_LEAD_S, DECISION_ENTRY_S, DECISION_GRAD_S = 60.0, 900.0, 310.0
+# 2 (seventh outside review, finding 6): read from every rule pass, never the final decision; the graduation window to
+# g+420 (a sale at 306 s landing late, retries); both windows near the 2 h boundary; each window's price at its start;
+# windows that didn't reach their start retried; raw trades with their slot, order and transaction around each exit
+# moment (journal table decision_raw, pruned after storage.raw_retain_days); the agent found from what was known
+DECISION_PATH_VERSION = 2
+DECISION_LEAD_S, DECISION_ENTRY_S, DECISION_GRAD_S = 60.0, 900.0, 420.0
+DECISION_STOP_MARGIN_S = 180.0   # graduation this close to the 2 h stop: both windows (the fill comes after the decision)
 DECISION_PATH_PAGES = 40
+# the raw windows: (name, from, to) relative to the decision ("d"), the graduation ("g") or the stop ("s")
+DECISION_RAW = (("entry", "d", -10.0, 60.0), ("hybrid", "g", 20.0, 60.0), ("sale", "g", 280.0, 360.0),
+                ("stop", "s", -30.0, 90.0))
 # Ideas #249, measured only: a coin at RUNNER_MIN_MULT x our buy at the 300 s sale is held instead, and sold once it is
 # RUNNER_TRAIL below its peak since then (filled RUNNER_LAG_S later), or at RUNNER_UNTIL_S after graduation
 RUNNER_MIN_MULT, RUNNER_TRAIL, RUNNER_LAG_S, RUNNER_UNTIL_S = 2.0, 0.20, 3.0, 900.0
@@ -779,7 +787,7 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
 
 # the bot's decisions for a coin its own look couldn't buy (B.1, Oct 20): it graduated in the wait, the look found it
 # back under or past the range, or the bot never saw it at the buy level; the replay can still buy these on candles
-CANT_BUY = ("graduated during", "graduated before", "never reached", "back under", "past ")
+CANT_BUY = ("graduated during", "graduated before", "never reached", "back under", "past ", "no look in range")
 # Fifth outside review, Part A (Oct 21): every recorded decision in one of five classes, from explicit lists, so a
 # decision nobody listed is UNKNOWN and never counts as buyable. LOOK: the look couldn't buy it (CANT_BUY). ACCOUNT:
 # the look passed and only paper's own state refused it (its slots, size, switch, pauses, halts, a simulated order
@@ -795,7 +803,9 @@ RULE_DECISIONS = ("creator fee too high", "unsafe mint", "Mayhem coin", "blackli
 # the mint) before the account's, and records whether they ran ("rule_check": "pass", or "unchecked" when the curve
 # couldn't be read and paper went on with the list's price). An account refusal then means the rule passed in full;
 # a bought or refused coin whose rule check is "unchecked" is unresolved and doesn't count. 2: that check.
-DECISION_CLASSES_VERSION = 2   # change it with the lists above: the certification's fingerprint reads it
+# 3 (seventh review, Oct 21): "no look in range" (seen at the level, no look in range before the wait ran out) is
+# LOOK; the certification counts only trades whose rule check is recorded "pass" (bot_would_buy's strict reading)
+DECISION_CLASSES_VERSION = 3   # change it with the lists above: the certification's fingerprint reads it
 # the read-once records of the two pending skip tests, next to the journal: until each holds its verdict, the report
 # shows that test's coins as counts only (fifth outside review, Part A, finding 2)
 NIGHT_RECORD, PACE_RECORD = ("night_test_verdict.json", "night"), ("pace_week_verdict.json", "P_confirm")
@@ -835,12 +845,57 @@ def _agent_buys(rows: list[list], g: float) -> list[float]:
     return []
 
 
-def bot_would_buy(t) -> bool:
+def _agent_buys_causal(rows: list[list], g: float) -> list[float]:
+    """The agent's buys as a scorer could know them (seventh review, finding 6): a buy counts once its wallet's trades
+    up to and including it (3+, from within 20 s of g) are all buys of 0.1-1.5 SOL with 80% of the gaps 8-16 s.
+    Unlike _agent_buys, nothing after the buy decides it."""
+    by: dict[str, list] = {}
+    out = []
+    for r in sorted((r for r in rows if r[0] >= g), key=lambda r: r[0]):
+        v = by.setdefault(r[1], [])
+        v.append(r)
+        if len(v) < 3 or v[0][0] - g > 20 or not all(x[2] and 0.1 <= x[3] <= 1.5 for x in v):
+            continue
+        gaps = [b[0] - a[0] for a, b in zip(v, v[1:])]
+        if sum(8 <= x <= 16 for x in gaps) >= 0.8 * len(gaps):
+            out.append(round(r[0], 1))
+    return out
+
+
+async def _raw_trades(api, mint: str, a: float, z: float, pages: int = 10) -> dict:
+    """Every trade from `a` to `z` as pump.fun reports it: [slot, place in the slot, ts, buy?, SOL, tokens, marginal
+    price, fill price (SOL), program, wallet, transaction], in slot order; and whether the pages reached `a`."""
+    from ..execution.sandwich import parse_slot_index
+
+    cursor, rows, reached = f"9999999999999999999999-{int(z * 1000)}", [], False
+    for _ in range(pages):
+        d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
+        page = (d or {}).get("trades") or []
+        for x in page:
+            try:
+                ts = datetime.fromisoformat(x["timestamp"].replace("Z", "+00:00")).timestamp()
+                slot, idx = parse_slot_index(x["slotIndexId"]) if x.get("slotIndexId") else (None, None)
+                rows.append([slot, idx, ts, x.get("type") == "buy",
+                             float(x["amountSol"]), float(x["baseAmount"]), float(x.get("priceSol") or 0),
+                             float(x.get("fillPriceSol") or 0), x.get("program"), x.get("userAddress"), x.get("tx")])
+            except (KeyError, TypeError, ValueError):
+                continue
+        nxt = (d or {}).get("pagination") or {}
+        if not page or not nxt.get("hasMore") or (rows and rows[-1][2] < a):
+            reached = d is not None
+            break
+        cursor = nxt["nextCursor"]
+    keep = sorted((r for r in rows if a <= r[2] <= z), key=lambda r: (r[0] or 0, r[1] or 0, r[2]))
+    return {"from": round(a, 1), "to": round(z, 1), "covered": reached, "trades": keep}
+
+
+def bot_would_buy(t, strict: bool = False) -> bool:
     """Today's rule buys this coin with a free account (Oct 21, Ideas #336): it bought it, or only paper's own state
-    refused it after the look, and the rule's own checks ran on-chain (sixth review, finding 1; trades recorded before
-    that check existed keep their class alone). What the certification counts."""
-    return (decision_class(t.decision) in ("bought", "account")
-            and (t.features or {}).get("rule_check", "pass") == "pass")
+    refused it after the look, and the rule's own checks ran on-chain (sixth review, finding 1). The report reads a
+    trade recorded before that check existed by its class alone; the certification (`strict`, seventh review,
+    finding 1) only counts one whose check is recorded "pass"."""
+    rc = (t.features or {}).get("rule_check")
+    return decision_class(t.decision) in ("bought", "account") and (rc == "pass" or (rc is None and not strict))
 
 
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
@@ -1486,7 +1541,7 @@ class ShadowBook:
             d = json.loads(r["data"])
             stage = d.get("stage")
             if stage == "up":
-                span = min(d["to"], now) - max(d["from"], a)
+                span = max(0.0, min(d["to"], now) - max(d["from"], a))   # a record wholly before the window: 0
                 up_s += span
                 # sixth review, finding 6: the time scans worked (ok_s, ledger version 2), in the window's share
                 if d.get("ok_s") is not None and d["to"] > d["from"]:
@@ -1818,53 +1873,80 @@ class ShadowBook:
 
     async def decision_paths_once(self, now: float, max_n: int = 1) -> int:
         """The prices a scorer anchored at the bot's own decision needs, for every coin the bot's rule passed, bought
-        or not (sixth outside review, Part B, 1b: paths were kept only for the replay's buys, a long hold's for its
-        first 15 minutes, so the coins the replay never bought had none). From the coin's own trades, each second's
-        last post-trade price as a share of the graduation price, in three windows: the decision (from DECISION_LEAD_S
-        before it to DECISION_ENTRY_S after), the graduation (from a minute before to g+DECISION_GRAD_S: the hybrid's
-        call, the agent's sale and the fixed sale) or else the time stop; plus the buyback agent's buys after the
-        graduation (a wallet that only buys, 0.1-1.5 SOL, 80% of them 8-16 s apart, from within 20 s). Taken once the
-        longest possible hold is over; each window says whether its trades reached its start. Kept forever."""
+        or not (sixth outside review, Part B, 1b; seventh review, finding 6). Read from the trade's rule passes (each
+        kept when it happens, never overwritten: a coin that passed and was later refused still counts), anchored at
+        the first pass's validated_at. From the coin's own trades, each second's last post-trade price as a share of
+        the graduation price, in windows: the decision (from DECISION_LEAD_S before the anchor to DECISION_ENTRY_S
+        after), the graduation (a minute before it to g+DECISION_GRAD_S: the hybrid's call, the agent's sale, a late
+        fill) and/or the time stop (both when the graduation is within DECISION_STOP_MARGIN_S of it), each with its
+        price at its start (the last trade before it). Plus the raw trades of short windows around each exit moment
+        (slot, place in the slot, transaction, amounts, prices: DECISION_RAW, pruned after raw_retain_days) and the
+        buyback agent's buys, found from what was known at each buy and, apart, from the whole window. Taken once the
+        longest possible hold is over; a window whose trades didn't reach its start is tried again (TAPE_TRIES), then
+        kept as incomplete. "covered" says the pages reached the start, not that pump.fun kept every trade."""
         api = self.record_api
-        if api is None or self.store is None or not hasattr(api, "trades_between") or not hasattr(self.store,
-                                                                                                    "decision_path_put"):
+        if api is None or self.store is None or not hasattr(api, "trades_between") or not hasattr(api, "get") \
+                or not hasattr(self.store, "decision_path_put"):
             return 0
         stop = self.curve_time_stop_s or 7200.0
-        todo = [t for t in self.trades if bot_would_buy(t) and t.features.get("decided_at") is not None
-                and t.features.get("decision_path") is None and t.features.get("decision_path_tries", 0) < TAPE_TRIES
-                and now >= t.features["decided_at"] + stop + DECISION_GRAD_S + 120
+        todo = [t for t in self.trades if t.features.get("rule_passes")
+                and t.features.get("decision_path", 0) < DECISION_PATH_VERSION
+                and t.features.get("decision_path_tries", 0) < TAPE_TRIES
+                and now >= t.features["rule_passes"][0] + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
                 and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
-        todo.sort(key=lambda t: t.features["decided_at"])
+        todo.sort(key=lambda t: t.features["rule_passes"][0])
         done = 0
         for t in todo[:max_n]:
-            d = float(t.features["decided_at"])
+            passes = [float(x) for x in t.features["rule_passes"]]
+            d = passes[0]
             t.features["decision_path_tries"] = t.features.get("decision_path_tries", 0) + 1
+            last_try = t.features["decision_path_tries"] >= TAPE_TRIES
             try:
                 g = t.graduated_at or self._grad.get(t.mint) or await api.graduated_at(t.mint)
                 windows = {"entry": (d - DECISION_LEAD_S, d + DECISION_ENTRY_S)}
-                if g is not None and g <= d + stop:
+                if g is not None and g <= d + stop + DECISION_STOP_MARGIN_S:
                     windows["graduation"] = (g - 60.0, g + DECISION_GRAD_S)
-                else:
-                    windows["stop"] = (d + stop - 120.0, d + stop + 60.0)
-                out: dict = {"v": DECISION_PATH_VERSION, "decided_at": d, "graduated_at": g, "windows": {}}
+                if g is None or g > d + stop - DECISION_STOP_MARGIN_S:
+                    windows["stop"] = (d + stop - 120.0, d + stop + DECISION_STOP_MARGIN_S)
+                out: dict = {"v": DECISION_PATH_VERSION, "anchor": "validated_at", "decided_at": d, "passes": passes,
+                             "graduated_at": g, "windows": {}}
                 for name, (a, z) in windows.items():
                     rows, covered = await api.trades_between(t.mint, a, z, DECISION_PATH_PAGES)
                     per_s: dict[int, float] = {}
+                    before = [r for r in rows if r[0] < a and r[5] and r[5] > 0]
                     for r in rows:
                         if a <= r[0] <= z and r[5] and r[5] > 0:
                             per_s[math.floor(r[0] - d)] = r[5] / GRAD_PRICE_SOL
                     w = {"from": round(a, 1), "to": round(z, 1), "covered": bool(covered), "trades": len(rows),
+                         # the price standing at the window's start: a quiet curve keeps its last trade's price
+                         "open": ([round(before[-1][0] - d, 1), float(f"{before[-1][5] / GRAD_PRICE_SOL:.5g}")]
+                                  if before else None),
                          "path": [[k, float(f"{v:.5g}")] for k, v in sorted(per_s.items())]}
                     if name == "graduation":
-                        w["agent_buys"] = _agent_buys(rows, g)
+                        w["agent_buys_causal"] = _agent_buys_causal(rows, g)
+                        w["agent_buys"] = _agent_buys(rows, g)   # the whole window's pattern (retrospective)
                     out["windows"][name] = w
+                raw = {}
+                for name, ref, lo, hi in DECISION_RAW:
+                    base = d if ref == "d" else g if ref == "g" else d + stop
+                    if base is None or (ref == "g" and "graduation" not in windows) or (ref == "s"
+                                                                                       and "stop" not in windows):
+                        continue
+                    raw[name] = await _raw_trades(api, t.mint, base + lo, base + hi)
             except Exception as exc:
                 log.debug("decision path of %s: %s", t.symbol, exc)
                 self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
                 self._persist([t])
                 break  # usually a rate limit
+            whole = all(w["covered"] for w in out["windows"].values()) and all(r["covered"] for r in raw.values())
+            out["complete"] = whole
             self.store.decision_path_put(t.mint, d, out)
-            t.features["decision_path"] = DECISION_PATH_VERSION
+            if hasattr(self.store, "decision_raw_put"):
+                self.store.decision_raw_put(t.mint, d, {"v": DECISION_PATH_VERSION, "decided_at": d, "windows": raw})
+            if whole or last_try:
+                t.features["decision_path"] = DECISION_PATH_VERSION   # final, complete or not (the record says)
+            else:
+                self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
             self._persist([t])
             done += 1
         return done
@@ -2054,9 +2136,10 @@ class ShadowBook:
 
     def verdict_kept(self, record: tuple[str, str]) -> bool | None:
         """Whether a pre-registered test's first verdict is in its read-once record (research/registry.py: the JSON
-        next to the journal, or the log beside it). None without a journal file (tests, readers in memory). Only a
-        real verdict counts (sixth outside review, finding 8): {"night": null}, or a log line that isn't [test,
-        verdict], reads as not kept, so the test's coins stay hidden until the record is repaired."""
+        next to the journal, or the log beside it). None without a journal file (tests, readers in memory). It reads
+        the record as research/registry.py does (sixth and seventh outside reviews, finding 8): anything malformed in
+        either file, or a verdict that isn't one, reads as not kept, so the test's coins stay hidden until it is
+        repaired."""
         path = getattr(self.store, "path", None)
         if not path or path == ":memory:":
             return None
@@ -2064,24 +2147,28 @@ class ShadowBook:
         rec = Path(path).resolve().parent / name
 
         def real(entry) -> bool:
-            return isinstance(entry, dict) and ("verdict" in entry or "calls" in entry)
+            return isinstance(entry, dict) and (
+                (isinstance(entry.get("verdict"), str) and entry["verdict"].strip() != "")
+                or ("verdict" not in entry and isinstance(entry.get("calls"), (dict, list)) and bool(entry["calls"])))
+        kept = False
         try:
-            data = json.loads(rec.read_text(encoding="utf-8"))
-            if isinstance(data, dict) and real(data.get(test)):
-                return True
-        except (OSError, ValueError, TypeError):
-            pass
-        try:
-            for line in rec.with_suffix(".log").read_text(encoding="utf-8").splitlines():
-                try:
+            if rec.exists():
+                data = json.loads(rec.read_text(encoding="utf-8"))
+                if not isinstance(data, dict) or not all(isinstance(k, str) and real(v) for k, v in data.items()):
+                    return False
+                kept = test in data
+            log_path = rec.with_suffix(".log")
+            if log_path.exists():
+                for line in log_path.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
                     item = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(item, list) and len(item) == 2 and item[0] == test and real(item[1]):
-                    return True
-        except OSError:
-            pass
-        return False
+                    if not (isinstance(item, list) and len(item) == 2 and isinstance(item[0], str) and real(item[1])):
+                        return False
+                    kept = kept or item[0] == test
+        except (OSError, ValueError, TypeError):
+            return False
+        return kept
 
     def _hidden(self) -> set[str]:
         """The decisions whose shadow results the report hides: a pending skip test's own coins."""

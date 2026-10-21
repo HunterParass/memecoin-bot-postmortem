@@ -47,10 +47,10 @@ def test_the_change_starts_a_new_test(monkeypatch):
     import memebot.strategy.boost as boost
     import memebot.strategy.certify as cert
 
-    assert CERT_RESULT_VERSION == 5 and boost.DECISION_CLASSES_VERSION == 2   # the sixth review's, with the update's
+    assert CERT_RESULT_VERSION == 5 and boost.DECISION_CLASSES_VERSION == 3   # the 6th/7th reviews', in one update
     fp = policy_fingerprint(Config(), 1)
     monkeypatch.setattr(cert, "CERT_RESULT_VERSION", 4)
     assert policy_fingerprint(Config(), 1) != fp          # one new test number, with the pending update's
     monkeypatch.setattr(cert, "CERT_RESULT_VERSION", 5)
-    monkeypatch.setattr(boost, "DECISION_CLASSES_VERSION", 3)
+    monkeypatch.setattr(boost, "DECISION_CLASSES_VERSION", 4)
     assert policy_fingerprint(Config(), 1) != fp          # changing the lists does too

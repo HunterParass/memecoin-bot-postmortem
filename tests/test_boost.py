@@ -598,11 +598,8 @@ async def test_paper_sells_of_graduated_coins_pay_the_pumpswap_fee():
 
 
 def test_shadow_trades_live_in_their_own_table_and_old_ones_move_there():
-    import time
-
     store = Store(":memory:")
-    # the book loads the last KEEP_S of real time: trades at the fixed NOW aged out of it on Oct 21
-    old = closed_book([10.0], now=time.time())
+    old = closed_book([10.0])          # the book's clock is pinned near NOW (conftest._shadow_book_clock)
     store.kv_set("boost_shadow", [asdict_(t) for t in old.trades])        # the old key-value format
     book = ShadowBook(old_levels(Config()).strategies.boost, store)
     assert len(book.trades) == 1 and store.kv_get("boost_shadow") is None

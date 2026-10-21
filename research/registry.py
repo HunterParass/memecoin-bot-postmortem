@@ -37,7 +37,13 @@ def _log(record: Path) -> Path:
 
 
 def _is_entry(entry) -> bool:
-    return isinstance(entry, dict) and ("verdict" in entry or "calls" in entry)
+    """A verdict (a non-empty string) or a model's calls (a non-empty dict or list); seventh review: key presence
+    alone let {"verdict": null} through."""
+    if not isinstance(entry, dict):
+        return False
+    if "verdict" in entry:
+        return isinstance(entry["verdict"], str) and entry["verdict"].strip() != ""
+    return isinstance(entry.get("calls"), (dict, list)) and bool(entry["calls"])
 
 
 def _checked(test, entry, where: str):

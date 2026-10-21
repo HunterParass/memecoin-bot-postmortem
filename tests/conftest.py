@@ -34,3 +34,18 @@ def make_snapshot(mint: str = "MINT1", now: float = 1_790_000_000.0, **kw) -> Ma
 
 def make_candidate(mint: str = "MINT1", stage: Stage = Stage.ESTABLISHED, **kw) -> Candidate:
     return Candidate(mint=mint, source="test", symbol=kw.pop("symbol", "TEST"), stage=stage, **kw)
+
+
+@pytest.fixture(autouse=True)
+def _shadow_book_clock(monkeypatch):
+    """The shadow book loads its journal's last 30 days of wall-clock time (boost.KEEP_S); the tests' trades sit at
+    fixed dates (test_boost.NOW, Sep 21 2026), which aged out of that window on Oct 21. Its clock is pinned a day
+    after NOW, so no test depends on the day it runs."""
+    import time as _time
+    import types
+
+    import memebot.strategy.boost as boost
+
+    stub = types.SimpleNamespace(**{k: getattr(_time, k) for k in dir(_time) if not k.startswith("__")})
+    stub.time = lambda: 1_790_000_000.0 + 86400
+    monkeypatch.setattr(boost, "time", stub)

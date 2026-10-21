@@ -89,6 +89,9 @@ CREATE TABLE IF NOT EXISTS shadow_candles (mint TEXT PRIMARY KEY, ts REAL NOT NU
 -- the decision, the graduation and the time stop, and the buyback agent's buys. Kept forever (never pruned): what a
 -- scorer anchored at the bot's decision reads.
 CREATE TABLE IF NOT EXISTS decision_paths (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+-- ...and the raw trades around its exit moments (each with its slot, place in the slot and transaction): pruned with
+-- the other raw tables after storage.raw_retain_days (seventh outside review, finding 6).
+CREATE TABLE IF NOT EXISTS decision_raw (mint TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 -- Wallets that bought each BOOST coin in the minutes before its buy point (Ideas #180): how often a wallet
 -- turns up there is how much of a BOOST farmer it is.
 CREATE TABLE IF NOT EXISTS late_buyers (mint TEXT NOT NULL, wallet TEXT NOT NULL, ts REAL NOT NULL,
@@ -475,6 +478,7 @@ class Store:
         """Delete the raw curve trades and price paths saved at BOOST triggers before `before_ts`."""
         n = self.conn.execute("DELETE FROM trigger_tapes WHERE ts < ?", (before_ts,)).rowcount
         n += self.conn.execute("DELETE FROM price_paths WHERE ts < ?", (before_ts,)).rowcount
+        n += self.conn.execute("DELETE FROM decision_raw WHERE ts < ?", (before_ts,)).rowcount
         self.conn.commit()
         return n
 
@@ -562,6 +566,14 @@ class Store:
         self.conn.execute("INSERT OR REPLACE INTO decision_paths(mint, ts, data) VALUES (?,?,?)",
                           (mint, ts, _json(data)))
         self.conn.commit()
+
+    def decision_raw_put(self, mint: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO decision_raw(mint, ts, data) VALUES (?,?,?)", (mint, ts, _json(data)))
+        self.conn.commit()
+
+    def decision_raw_get(self, mint: str) -> dict | None:
+        row = self.conn.execute("SELECT data FROM decision_raw WHERE mint=?", (mint,)).fetchone()
+        return json.loads(row["data"]) if row else None
 
     def decision_path_get(self, mint: str) -> dict | None:
         row = self.conn.execute("SELECT data FROM decision_paths WHERE mint=?", (mint,)).fetchone()

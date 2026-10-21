@@ -176,7 +176,14 @@ def _old_journal_tests(store) -> list[int]:
             raise HistoryError(f"the lifetime record {LIFETIME_FILE} is missing and the old journal {f.name} can't be "
                                f"read ({exc}): restore {LIFETIME_FILE} (or its .bak) before a test can start") from exc
         if row:
-            out.append(int(json.loads(row[0]).get("j", 0)))
+            try:
+                j = json.loads(row[0]).get("j")
+                if not isinstance(j, int) or j < 1:
+                    raise ValueError(f"test number {j!r}")
+            except (ValueError, TypeError, AttributeError) as exc:   # seventh review: not an ordinary exception
+                raise HistoryError(f"the old journal {f.name} holds a test record it can't read ({exc}): repair it "
+                                   f"or restore {LIFETIME_FILE} before a test can start") from exc
+            out.append(j)
     return out
 
 
@@ -221,6 +228,31 @@ def _write_lifetime(p: Path, tests: list[dict]) -> None:
         tmp.replace(f)
 
 
+def recent_window(days: list[Cohort], test: dict, at: float) -> tuple[list[Cohort], bool]:
+    """The last RECENT_DAYS calendar days before `at` that are due (ended SETTLE_S ago) and in the test, and whether
+    every one of them is settled (seventh review, finding 4: days still waiting for their scores, maybe the losses,
+    mustn't drop out of the window)."""
+    last = day_start(day_name(at - SETTLE_S)) - 86400
+    want = [day_name(last - i * 86400) for i in range(RECENT_DAYS) if last - i * 86400 >= test["start"]]
+    have = {c.day: c for c in days}
+    return [have[d] for d in want if d in have], all(d in have for d in want)
+
+
+def go_check(days: list[Cohort], test: dict, at: float) -> tuple[bool, dict]:
+    """GO by this test's own conditions at `at`, with what each was: the score past 1/alpha_j, MIN_DAYS active days,
+    MIN_FILLS buys, the last RECENT_DAYS calendar days settled and positive with RECENT_MIN_ACTIVE of them active, no
+    broken bound. One function for the report and the archive."""
+    m, need = score(days), 1 / alpha(test["j"])
+    recent, complete = recent_window(days, test, at)
+    d = {"score": round(m, 4), "needed": round(need, 1), "active": sum(1 for c in days if c.n),
+         "buys": sum(c.n for c in days), "recent": round(sum(c.s for c in recent), 3),
+         "recent_active": sum(1 for c in recent if c.n), "recent_complete": complete,
+         "violations": sum(c.violations for c in days)}
+    go = (m >= need and d["active"] >= MIN_DAYS and d["buys"] >= MIN_FILLS and complete and d["recent"] > 0
+          and d["recent_active"] >= RECENT_MIN_ACTIVE and not d["violations"])
+    return go, d
+
+
 def _finished(store, t: dict, now: float) -> bool:
     """A test past its TEST_DAYS whose days are all in its ledger, or that has waited as long as a day can be held."""
     return (_next_day(t, ledger(store, t)) >= end_of(t)
@@ -228,16 +260,19 @@ def _finished(store, t: dict, now: float) -> bool:
 
 
 def _archive(store, t: dict, past: list[dict]) -> None:
-    """A test being replaced: its ledger kept under its own key, its final state added to its lifetime entry."""
+    """A test being replaced: its ledger kept under its own key, its final verdict added to its lifetime entry (seventh
+    review: the whole GO check at its end, the first day it said GO, and whether its ledger is complete: an
+    incomplete one is marked invalid, never read as a full test)."""
     days = ledger(store, t)
     if days:
         store.kv_set(f"{LEDGER_KEY}_{t['j']}", store.kv_get(LEDGER_KEY))
     p = _lifetime_path(store)
     if p is None:
         return
-    final = {"days": len(days), "active": sum(1 for c in days if c.n), "buys": sum(c.n for c in days),
-             "score": round(score(days), 4), "needed": round(1 / alpha(t["j"]), 1),
-             "violations": sum(c.violations for c in days), "complete": _next_day(t, days) >= end_of(t)}
+    complete = _next_day(t, days) >= end_of(t)
+    go, d = go_check(days, t, end_of(t) + SETTLE_S)   # as of its last day
+    final = {"days": len(days), **d, "go_at_end": go and complete, "first_go": t.get("first_go"),
+             "complete": complete, "invalid": not complete}
     tests = [dict(x, final=final) if x.get("j") == t["j"] and x.get("start") == t["start"] else x for x in past]
     _write_lifetime(p, tests)
 
@@ -258,7 +293,10 @@ def ensure_test(store, fingerprint: str, now: float) -> dict:
         _record(store, past, t)
         return t
     if not t or t.get("policy") != fingerprint or ended:
-        j = max([int(t.get("j", 0))] + [int(x.get("j", 0)) for x in past]) + 1
+        # the old journals beside this one count too, every time (seventh review: a stale but readable backup beside
+        # a fresh journal could hand out a number already spent)
+        olds = _old_journal_tests(store) if _lifetime_path(store) is not None else []
+        j = max([int(t.get("j", 0))] + [int(x.get("j", 0)) for x in past] + olds) + 1
         start = end_of(t) if ended and t.get("policy") == fingerprint else next_midnight(now)
         if t:
             _record(store, past, t)
@@ -324,7 +362,7 @@ def eligible(book, trades) -> list:
     whether or not the outcome is known (finding 3)."""
     from .boost import bot_would_buy
 
-    return [t for t in trades if not book.rule_skips(t) and not t.no_entry and bot_would_buy(t)]
+    return [t for t in trades if not book.rule_skips(t) and not t.no_entry and bot_would_buy(t, strict=True)]
 
 
 def cohorts(trades, result, now: float, since: float, until: float | None = None, cap: float = STAKE_CAP,
@@ -389,6 +427,11 @@ def settle(store, book, now: float, test: dict) -> int:
     if new:
         store.kv_set(LEDGER_KEY, {"j": test["j"], "start": test["start"], "policy": test["policy"],
                                   "days": [asdict(c) for c in days + new]})
+        # the first day the written ledger said GO, kept with the test (its archive reports it; seventh review)
+        if not test.get("first_go") and go_check(days + new, test, day_start(new[-1].day) + 86400 + SETTLE_S)[0]:
+            test["first_go"] = new[-1].day
+            if (store.kv_get(KV_KEY) or {}).get("j") == test["j"]:
+                store.kv_set(KV_KEY, test)
     return len(new)
 
 
@@ -460,26 +503,33 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
                    "version, from the next UTC midnight")
     else:
         changed = fingerprint is not None and fingerprint != test["policy"]
+        try:                       # a history it can't trust blocks GO, before anything is said (seventh review)
+            lifetime(store, strict=True)
+            if _lifetime_path(store) is not None:
+                _old_journal_tests(store)
+            history = None
+        except HistoryError as exc:
+            history = str(exc)
         days, written = scored_days(book, store, test, now, current=not changed)
         m, need = score(days), 1 / alpha(test["j"])
         active = [c for c in days if c.n]
         fills = sum(c.n for c in days)
-        # the last RECENT_DAYS calendar days, not the last active ones (sixth review, finding 7: after an outage, old
-        # positive days could stand in), and most of them with buys
-        cut = day_start(day_name(now)) - RECENT_DAYS * 86400
-        last = [c for c in days if day_start(c.day) >= cut]
-        recent, recent_active = sum(c.s for c in last), sum(1 for c in last if c.n)
-        bad = sum(c.violations for c in days)
+        # the last RECENT_DAYS calendar days, not the last active ones (sixth review, finding 7), all of them settled
+        # (seventh review), and most of them with buys
+        ok, d = go_check(days, test, now)
+        recent, recent_active = d["recent"], d["recent_active"]
+        bad = d["violations"]
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
         ended = now >= end_of(test)
-        go = (m >= need and len(active) >= MIN_DAYS and fills >= MIN_FILLS and recent > 0
-              and recent_active >= RECENT_MIN_ACTIVE and not bad and not changed)
+        go = ok and not changed and history is None
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
                    f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot would buy); "
                    f"the last {RECENT_DAYS} calendar days {recent:+.1f} stakes on {recent_active} days with buys "
-                   f"({RECENT_MIN_ACTIVE} needed) [test {test['j']} since {since}, settings {test['policy']}; "
+                   f"({RECENT_MIN_ACTIVE} needed" + ("" if d["recent_complete"] else "; some not settled yet")
+                   + f") [test {test['j']} since {since}, settings {test['policy']}; "
                    f"{written} of {len(days)} days written by the bot] -> "
-                   + ("GO by this test (the current gate still decides)" if go else "not yet"))
+                   + ("GO by this test (the current gate still decides)" if go
+                      else "STOPPED: the test's history can't be trusted" if history else "not yet"))
         if changed:
             out.append(f"    today's settings ({fingerprint}) aren't the test's: it stops at its written days, and "
                        f"the bot starts test {test['j'] + 1} at its next start")
@@ -487,10 +537,8 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
             out.append(f"    test {test['j']} ran its {TEST_DAYS} days (to "
                        f"{datetime.fromtimestamp(end_of(test), tz=timezone.utc):%b %d}): its last days settle, then "
                        f"the bot keeps its ledger and starts test {test['j'] + 1} from that date")
-        try:
-            lifetime(store, strict=True)
-        except HistoryError as exc:
-            out.append(f"    STOPPED: {exc}")
+        if history:
+            out.append(f"    STOPPED: {history}")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "
