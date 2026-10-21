@@ -299,6 +299,55 @@ async def hist_download(n_sol: int = 40) -> None:
         await api.close()
 
 
+async def agent_of(api: PumpSwapApi, mint: str, g: float) -> dict:
+    """The BOOST buyback agent in the pool's first 5 minutes, found much as research/flow_study.pool_of finds it,
+    loosened for a quote whose SOL value moves: a wallet with 5+ trades, all buys of 0.1-1.5 SOL (SOL value), 80% of
+    them 8-16 s apart, from within 20 s of graduation (a PUMP pool's agent: 25 buys of 0.37-0.73 SOL, 11-12 s
+    apart). {"buys", "sol"} (0 and 0.0 when there is none) and the pool's own buy and sell SOL."""
+    cursor, by, rows = f"9999999999999999999999-{int((g + 300) * 1000)}", defaultdict(list), []
+    for _ in range(60):
+        d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
+        page = (d or {}).get("trades") or []
+        for t in page:
+            try:
+                ts = datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
+                rows.append((ts, t["userAddress"], t["type"] == "buy", float(t["amountSol"]), t.get("program")))
+            except (KeyError, TypeError, ValueError):
+                continue
+        nxt = (d or {}).get("pagination") or {}
+        if not page or not nxt.get("hasMore") or (rows and rows[-1][0] < g):
+            break
+        cursor = nxt["nextCursor"]
+    pool = sorted(r for r in rows if r[0] >= g and r[4] != "pump")
+    for r in pool:
+        by[r[1]].append(r)
+    out = {"buys": 0, "sol": 0.0, "pool_buy": sum(r[3] for r in pool if r[2]),
+           "pool_sell": sum(r[3] for r in pool if not r[2])}
+    for v in by.values():
+        if len(v) < 5 or not all(r[2] and 0.1 <= r[3] <= 1.5 for r in v) or v[0][0] - g > 20:
+            continue
+        gaps = [b[0] - a[0] for a, b in zip(v, v[1:])]
+        if sum(8 <= x <= 16 for x in gaps) >= 0.8 * len(gaps):
+            out.update(buys=len(v), sol=sum(r[3] for r in v))
+            break
+    return out
+
+
+async def hist_agents() -> None:
+    """agent_of for every downloaded H coin that lacks it."""
+    api = PumpSwapApi(rate_per_s=1.0)
+    api.max_retry_wait_s, api.max_retries = 90.0, 8
+    try:
+        for f in sorted(HIST.glob("*.json")):
+            d = json.loads(f.read_text())
+            if "agent" in d:
+                continue
+            d["agent"] = await agent_of(api, d["mint"], d["g"])
+            f.write_text(json.dumps(d))
+    finally:
+        await api.close()
+
+
 def hist_coins() -> tuple[list[dict], dict[str, int]]:
     """Set H on the scale, with its triggers: the first second at 60% (in the minute the 1-minute closes first
     reach it), skipped past 97% or 12 h after launch."""
@@ -400,6 +449,22 @@ def run(coins: list[dict]) -> list[dict]:
     return out
 
 
+def coin_ci(rows: list[dict], vals: list[float], boot: int = 2000) -> str:
+    """A 90% interval of the mean a buy, resampling coins (a coin's five scan phases move together)."""
+    by: dict[str, list[float]] = defaultdict(list)
+    for r, v in zip(rows, vals):
+        by[r["mint"]].append(v)
+    groups = list(by.values())
+    if len(groups) < 3:
+        return ""
+    rng, means = random.Random(1), []
+    for _ in range(boot):
+        pick = [rng.choice(groups) for _ in groups]
+        means.append(sum(map(sum, pick)) / sum(map(len, pick)))
+    means.sort()
+    return f"[{means[int(.05 * boot)]:+.1f}, {means[int(.95 * boot) - 1]:+.1f}]"
+
+
 def table(label: str, coins: list[dict], rows: list[dict], book) -> None:
     if not coins:
         return
@@ -423,13 +488,27 @@ def table(label: str, coins: list[dict], rows: list[dict], book) -> None:
         pts = sum(sol) / 5 / n
         jack = sum(r[key] >= 2.0 for r in xs) / 5
         print(f"\n      {name:<10} never graduated {ng:.0%}; gross {gross:+.1f}% a buy; net {net:+.1f}% (book "
-              f"costs, in the quote); in SOL with the quote's swaps {st.mean(sol):+.1f}% (2 points of swaps: "
-              f"{stress:+.1f}%); {pts:+.1f} points a coin at 60%+; 3x+ {jack:.1f}", end="")
+              f"costs, in the quote); in SOL with the quote's swaps {st.mean(sol):+.1f}% {coin_ci(xs, sol)} (2 "
+              f"points of swaps: {stress:+.1f}%); {pts:+.1f} points a coin at 60%+; 3x+ {jack:.1f}", end="")
     moves = [r["move"] * 100 for r in rows if r["q"] != "SOL"]
     if moves:
         print(f"\n      the quote against SOL over the hold: mean {st.mean(moves):+.2f}%, "
               f"sd {st.pstdev(moves):.2f}%", end="")
     print()
+
+
+def after_graduation(label: str, coins: list[dict]) -> None:
+    """Why: each graduate's price over the graduation price 30, 60, 120 and 300 s after graduating (the BOOST
+    window), the median and the share above it."""
+    gs = [c for c in coins if c["g"] is not None]
+    if not gs:
+        return
+    cells = []
+    for dt in (30, 60, 120, 300):
+        xs = sorted(p / GRAD_PRICE_SOL for c in gs for p in [eb.traded(c, c["g"] + dt)] if p)
+        if xs:
+            cells.append(f"g+{dt} median {st.median(xs):.2f}x, {sum(x > 1 for x in xs) / len(xs):.0%} above")
+    print(f"   {label:<10} {len(gs):>4} graduates: " + "; ".join(cells))
 
 
 def by_quote(coins: list[dict], rows: list[dict], book) -> None:
@@ -444,12 +523,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--history", action="store_true", help="download set H (the Oct 4-5 graduations)")
+    ap.add_argument("--agents", action="store_true", help="find the buyback agent in each H coin's pool")
     a = ap.parse_args()
     if a.download:
         asyncio.run(download(time.time()))
         return
     if a.history:
         asyncio.run(hist_download())
+        return
+    if a.agents:
+        asyncio.run(hist_agents())
         return
     from memebot.cli import boost_book
     from memebot.config import Config
@@ -511,6 +594,22 @@ def main() -> None:
               f"saved Oct 6; {len(oc)} coins)")
         orows = run(oc)
         table("SOL (O)", oc, orows, book)
+        print("\n== why: after graduation (the price over the graduation price)")
+        after_graduation("SOL (O)", oc)
+        for q in ("PUMP", "other"):
+            after_graduation(q + " (H)", [c for c in hc if c["q"] == q])
+        ag = defaultdict(list)
+        for f in HIST.glob("*.json"):
+            d = json.loads(f.read_text())
+            if "agent" in d:
+                ag[d["q"]].append(d["agent"])
+        for q, v in sorted(ag.items()):
+            have = [a for a in v if a["buys"]]
+            sells = [a["pool_sell"] / (a["pool_buy"] + a["pool_sell"]) for a in v if a["pool_buy"] + a["pool_sell"]]
+            print(f"   the buyback agent, {q}: found in {len(have)} of {len(v)} pools"
+                  + (f", a median {st.median(a['buys'] for a in have):.0f} buys, {st.median(a['sol'] for a in have):.1f}"
+                     f" SOL" if have else "")
+                  + (f"; the pool's first 5 min were {st.median(sells):.0%} sells (SOL value, median)" if sells else ""))
         # the same SOL coins in both: the trade-built prices against the candles, buy for buy
         om = {(r["mint"], r["ph"]): r for r in orows}
         both = [(r, om[(r["mint"], r["ph"])]) for r in hrows if r["q"] == "SOL" and (r["mint"], r["ph"]) in om]
