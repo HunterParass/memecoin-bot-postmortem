@@ -3717,6 +3717,34 @@ and graduation price curves (`memebot migration-curve`).
     points, reads ~Nov 1) or more coins a day, not a cleverer test.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: EXPECT NO GO BEFORE ~JAN; KEEP PAPER RUNNING
 
+338. More coins a day: where they are (the owner's question, Oct 21)   [MEASURED: THE LOOK STAYS AT 15 S]
+    The funnel, per day:
+    - pump.fun launches tens of thousands of coins and ~1% graduate.
+    - Of the graduates, about a third are our kind (Oct 4-5 market map: 342 of 1,049). The rest are one-buy launches
+      no bot can buy (46%), Mayhem coins with no buyback (15%) and coins quoted in USDC or other assets (6%).
+    - The scanner already sees our kind (the Oct 6 capture check: 7 of 7, a median 68 s before graduating).
+    On F (Oct 2-14, all hours):
+    - 260 triggers a day at 60%, of which 163 graduate.
+    - The bot would buy 56 of those 163, plus ~9 a day that never graduate.
+    - 102 a day graduate too fast for it: 56 during its 15 s look, 47 before it ever sees 85%. That is the big pool,
+      twice what it buys.
+    - 85 a day never graduate and never hold 85% at a look: the spikes the look exists to refuse.
+    A shorter look, on the same 1-second prices (corrected clock, the 5-s scan grid averaged over its phases, book
+    costs), in points a trigger:
+    - W (138 coins, the realistic mix with the spikes): +0 s -3.7, +3 s +1.6, +5 s +1.7, +10 s +2.3, +15 s +3.0,
+      +20 s +3.0, +30 s +3.0. The extra coins a shorter look buys net about nothing or less after fees.
+    - O (graduates only, which flatters fast looks: no spikes in it): +0 s +7.7 ... +15 s +4.5.
+    So the 15 s look stays, as #184 and #219 found. The forward answer on our own coins is the report's "entry
+    rules" line (first sight in 1 s vs the look at +15 s, since Oct 3).
+    Other sources of coins:
+    - nights (+21% of triggers): the night test decides, about Nov 7;
+    - uptime: every hour the PC is off costs ~2-3 coins; the opportunity ledger now shows the scanner's uptime;
+    - coins quoted in USDC and other assets (~6% of graduations, about +19% on our kind): BOOST buys them too, but
+      the scanner trades SOL curves only and the market map found them worse after graduation; untested with our
+      rule;
+    - the trigger filters (age over 12 h, 15%+ below the high): small and researched before.
+    IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE LOOK; 24/7 UPTIME; READ THE ENTRY-RULES LINE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
