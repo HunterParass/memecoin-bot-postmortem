@@ -64,6 +64,16 @@ def graduations() -> dict[str, float]:
     return out
 
 
+async def one(fun: PumpFunApi, swap: PumpSwapApi, m: str) -> dict:
+    info = await fun.coin(m) or {}
+    g = await swap.graduated_at(m)
+    created = (info.get("created_timestamp") or 0) / 1000 or None
+    d = {"mint": m, "g": g, "created": created, "boost_mode": info.get("boost_mode"), "sym": info.get("symbol")}
+    if g is not None and created and g - created >= CLIMB_S and info.get("boost_mode") != "NONE":
+        d["s1"] = await qs.candles(swap, m, max(created, g - BACK_S), g + AFTER_S)
+    return d
+
+
 async def download() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fun = PumpFunApi(rate_per_s=2.0)
@@ -75,12 +85,11 @@ async def download() -> None:
             f = OUT / f"{m}.json"
             if f.exists():
                 continue
-            info = await fun.coin(m) or {}
-            g = await swap.graduated_at(m)
-            created = (info.get("created_timestamp") or 0) / 1000 or None
-            d = {"mint": m, "g": g, "created": created, "boost_mode": info.get("boost_mode"), "sym": info.get("symbol")}
-            if g is not None and created and g - created >= CLIMB_S and info.get("boost_mode") != "NONE":
-                d["s1"] = await qs.candles(swap, m, max(created, g - BACK_S), g + AFTER_S)
+            try:
+                d = await asyncio.wait_for(one(fun, swap, m), 300)   # one coin hung for 2 h on Oct 21
+            except asyncio.TimeoutError:
+                print(f"{m[:8]}: timed out, the next run tries again", flush=True)
+                continue
             f.write_text(json.dumps(d))
     finally:
         await fun.close()
@@ -115,17 +124,16 @@ def main() -> None:
         return
     seen = board_seen()
     rows = [json.loads(f.read_text()) for f in sorted(OUT.glob("*.json"))]
-    rows = [d for d in rows if d.get("g")]
     lo = min(t for v in seen.values() for t in v)
-    rows = [d for d in rows if d["g"] > lo + 60]
+    rows = [d for d in rows if d.get("g") is None or d["g"] > lo + 60]
     kinds = defaultdict(list)
     for d in rows:
-        if not d.get("created"):
+        if d.get("boost_mode") == "NONE":
+            kinds["no buyback (Mayhem)"].append(d)       # most have no PumpSwap pump-pool record either
+        elif not d.get("created") or not d.get("g"):
             kinds["no record"].append(d)
         elif d["g"] - d["created"] < CLIMB_S:
             kinds["one-buy launch"].append(d)
-        elif d.get("boost_mode") == "NONE":
-            kinds["Mayhem"].append(d)
         else:
             kinds["our kind"].append(d)
     print(f"SOL graduations during the watch: {len(rows)} ("
