@@ -6,6 +6,11 @@ written at the time, so an old "BUILD NEXT" can sit on something built weeks ago
 The early research docs (RESEARCH.md, STRATEGY_RESEARCH.md, CROWD_RESEARCH.md) predate BOOST and now say so at the
 top.
 
+**The project's goal (the owner, Oct 21):** to find out whether we can trade at a profit, in trading as a whole, not
+only memecoins. BOOST is the current attempt, not the whole aim. Any idea, in any market, is judged the same way: its
+average result per trade after costs, the rare big losses included, on data that wasn't used to pick it. A win rate
+alone says almost nothing.
+
 ## 1. What the bot does now (built-in defaults)
 
 Only BOOST trades; every other strategy is off because it lost on real data (research/POSTMORTEM.md).
@@ -195,6 +200,7 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 
 | Idea | Result | # |
 |---|---|---|
+| Averaging down by doubling, banking each small rebound (a "98.9% win rate" bot; any market) | a simulation, Oct 21 (7 doublings 2% apart, sold at +1% over the average, 0.1% fees, 20 years of made-up hourly prices): a 98.5-98.9% win rate in every market, but the average loss is ~85x the average win. It lost with fees in random, rising, falling and sideways markets alike. Never selling at a loss makes every closed trade a win but leaves a losing bag (up to 19 years open), and in a rising market buying and holding made far more. Doubling only reshapes the results; it adds no edge. Only a real tendency to bounce back could pay, traded at a fixed size with a stop | - |
 | A stop-loss | crashes go through it in seconds; loses on every set | 291 |
 | Holding winners longer | the runners crash with the rest first; -50 to -100 points a trade | 308 |
 | Selling never-graduates early (after N min, or at +1%) | late graduates are the best trades; every rule lost | 306 |
