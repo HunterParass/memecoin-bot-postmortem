@@ -571,6 +571,8 @@ def main() -> None:
     print(f"\n== the rule on the coins whose window is settled ({len(coins)}; left out: "
           + (", ".join(f"{k} {v}" for k, v in skipped.items()) or "none") + ")")
     by_quote(coins, run(coins), book)
+    for q in ("SOL", "PUMP", "USDC", "TTWO", "ANTHRP", "other"):
+        after_graduation(q, [c for c in coins if c["q"] == q])
     # the scale's check against the 30-s on-chain reads (exact, but a read and a candle can be a second or two
     # apart, which near graduation is a few percent either way): the median should be 1
     chk = sorted(p / (f * GRAD_PRICE_SOL) for c in coins for t, f, done in watch[c["mint"]]["chain"]
