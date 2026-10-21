@@ -86,6 +86,13 @@ HELP = (
 
 
 ALARM_AFTER_S = 900.0   # a Telegram problem this old is announced once, by email too
+WEBHOOK_TRIES = 3       # a webhook that blocks reading is removed with at most this many requests a process
+
+
+def mask_id(value) -> str:
+    """A chat or user id for the logs: its last 3 digits only (fifth outside review, Part A, finding 9)."""
+    v = str(value or "")
+    return ("..." + v[-3:]) if len(v) > 3 else (v or "?")
 
 
 def _explain(code: int, desc: str) -> str:
@@ -96,7 +103,8 @@ def _explain(code: int, desc: str) -> str:
     if code == 404:
         return "the bot token is malformed: run memebot telegram-setup"
     if code == 409 and "webhook" in d:
-        return "a webhook is set on this bot and couldn't be removed"
+        return ("a webhook is set on this bot (another tool?) and removing it failed: remove it where it was set, "
+                "then restart the bot")
     if code == 409:
         return ("another program is reading this bot's messages: a second copy of the bot running with the same "
                 "token (another PC, a second window)?")
@@ -159,19 +167,52 @@ class TelegramCommander:
         self.last_ok_at: float | None = None
         self.problem, self.problem_since, self.alerted = "", None, False
         self.ignored: tuple[float, str] | None = None
-        self._webhook_cleared = False
+        self._webhook_cleared, self._webhook_tries = False, 0
+        # fifth review, Part A (finding 6): replies that don't go out are a problem of their own, with its own clock
+        self.send_problem, self.send_since, self.send_alerted = "", None, False
+        self._token = token
 
     async def close(self) -> None:
         self._stop.set()
         if self._owns:
             await self._client.aclose()
 
-    async def reply(self, text: str) -> None:
+    def _safe(self, text: str) -> str:
+        """Text for the health state, /status and the alarm: the token, the .env secrets and the chat id taken out
+        (fifth review, Part A, finding 9: raw API and exception text went into them)."""
+        from ..config import Secrets
+        from ..utils.logging import redact
+
+        out = redact(text, [self._token, *Secrets.from_env().secret_values()])
+        return out.replace(self.chat_id, mask_id(self.chat_id)) if len(self.chat_id) > 3 else out
+
+    async def reply(self, text: str) -> bool:
+        """Send `text` to the owner. Returns whether Telegram took it; a failure is kept as the send problem (finding
+        6: a reply that didn't go out used to leave the health saying "working"). Only the message is retried, never
+        the command."""
         try:
-            await self._client.post(f"{self.base}/sendMessage",
-                                    json={"chat_id": self.chat_id, "text": text[:4000], "disable_web_page_preview": True})
+            r = await self._client.post(f"{self.base}/sendMessage",
+                                        json={"chat_id": self.chat_id, "text": text[:4000],
+                                              "disable_web_page_preview": True})
+            try:
+                body = r.json() or {}
+            except ValueError:
+                body = {}
+            if r.status_code == 200 and body.get("ok") is True:
+                self.send_problem, self.send_since, self.send_alerted = "", None, False
+                return True
+            desc = str(body.get("description") or "")
+            why = (f"Telegram refused the reply (HTTP {r.status_code}" + (f", {desc[:120]}" if desc else "") + ")"
+                   + (": TELEGRAM_CHAT_ID is wrong, or you haven't sent the bot /start"
+                      if "chat not found" in desc.lower() else ""))
         except Exception as exc:
-            log.debug("telegram reply failed: %s", exc)
+            log.debug("telegram reply failed: %s", type(exc).__name__)
+            why = f"replies can't reach api.telegram.org ({type(exc).__name__})"
+        self.send_problem = self._safe(why)
+        if self.send_since is None:
+            self.send_since = time.time()
+        log.warning("Telegram reply not sent: %s", self.send_problem)
+        return False
 
     def _authorized(self, msg: dict) -> bool:
         """Only the owner's private chat with the bot (there the chat id IS the owner's user id). Group members,
@@ -191,19 +232,35 @@ class TelegramCommander:
                 desc = str((r.json() or {}).get("description") or "")
             except ValueError:
                 desc = ""
-            log.warning("Telegram getUpdates answered HTTP %s %s", r.status_code, desc)
-            if r.status_code == 409 and "webhook" in desc.lower() and not self._webhook_cleared:
-                # a webhook on this bot (set by another tool) blocks reading messages: ours is the only reader
-                self._webhook_cleared = True
-                await self._client.get(f"{self.base}/deleteWebhook")
-                self._trouble("a webhook was set on this bot (another tool?), which blocks reading commands; "
-                              "removed it")
+            log.warning("Telegram getUpdates answered HTTP %s %s", r.status_code, self._safe(desc))
+            if r.status_code == 409 and "webhook" in desc.lower() and not self._webhook_cleared \
+                    and self._webhook_tries < WEBHOOK_TRIES:
+                # a webhook on this bot (set by another tool) blocks reading messages: this bot is the only reader
+                # of its token, by design (README). Done only once Telegram confirms it (finding 10)
+                self._webhook_tries += 1
+                if await self._delete_webhook():
+                    self._webhook_cleared = True
+                    self._trouble("a webhook was set on this bot (another tool?), which blocks reading commands; "
+                                  "removed it")
+                else:
+                    self._trouble(f"a webhook is set on this bot (another tool?), which blocks reading commands, and "
+                                  f"removing it failed ({self._webhook_tries} of {WEBHOOK_TRIES} tries)")
             else:
                 self._trouble(_explain(r.status_code, desc))
             await asyncio.sleep(10)
             return 0
+        # healthy only once the answer reads as Telegram's list of updates (finding 6: a broken 200 used to reset it)
+        try:
+            body = r.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict) or body.get("ok") is not True or not isinstance(body.get("result"), list):
+            self._trouble("Telegram answered with something that isn't a list of messages (a proxy or filter in the "
+                          "way?)")
+            await asyncio.sleep(10)
+            return 0
         self.last_ok_at, self.problem, self.problem_since, self.alerted = time.time(), "", None, False
-        updates = r.json().get("result") or []
+        updates = body["result"]
         if not updates:
             return 0
         nxt = max(int(u.get("update_id", 0)) for u in updates) + 1
@@ -218,8 +275,8 @@ class TelegramCommander:
             if not text.startswith("/"):
                 continue
             if not self._authorized(msg):
-                log.warning("ignored Telegram command from chat %s, user %s", (msg.get("chat") or {}).get("id"),
-                            (msg.get("from") or {}).get("id"))
+                log.warning("ignored Telegram command from chat %s, user %s",
+                            mask_id((msg.get("chat") or {}).get("id")), mask_id((msg.get("from") or {}).get("id")))
                 chat = msg.get("chat") or {}
                 self.ignored = (time.time(), "a group chat" if chat.get("type") != "private" else
                                 "a forwarded message" if msg.get("forward_origin") or msg.get("forward_date") else
@@ -233,12 +290,8 @@ class TelegramCommander:
             try:
                 answer = await self.handle(text)
             except Exception as exc:   # one broken command mustn't go unanswered, or stop the reader (Oct 20)
-                from ..config import Secrets
-                from ..utils.logging import redact
-
                 log.exception("Telegram command %s failed", text.split()[0])
-                answer = redact(f"{text.split()[0]} failed: {type(exc).__name__}: {exc}",
-                                Secrets.from_env().secret_values())
+                answer = self._safe(f"{text.split()[0]} failed: {type(exc).__name__}: {exc}")
             await self.reply(answer)
             handled += 1
         return handled
@@ -260,7 +313,17 @@ class TelegramCommander:
                 backoff = min(60.0, backoff * 2)
             await self._alarm()
 
+    async def _delete_webhook(self) -> bool:
+        """Whether Telegram confirmed the webhook's removal (HTTP 200 and ok). Pending updates are kept."""
+        try:
+            r = await self._client.get(f"{self.base}/deleteWebhook")
+            return r.status_code == 200 and (r.json() or {}).get("ok") is True
+        except Exception as exc:
+            log.debug("deleteWebhook failed: %s", type(exc).__name__)
+            return False
+
     def _trouble(self, what: str) -> None:
+        what = self._safe(what)
         if what != self.problem:
             self.problem = what
         if self.problem_since is None:
@@ -268,15 +331,31 @@ class TelegramCommander:
 
     async def _alarm(self) -> None:
         """Once a problem has lasted ALARM_AFTER_S, say so once by every channel (the email gets through when
-        Telegram doesn't)."""
-        if self.problem and not self.alerted and self.problem_since is not None \
-                and time.time() - self.problem_since >= ALARM_AFTER_S:
-            self.alerted = True
+        Telegram doesn't): reading commands, replying to them, or the bot's own messages (finding 6: the last two
+        never started the clock)."""
+        now = time.time()
+        out = getattr(self.engine, "telegram_out", None)
+        checks = [("problem", "Telegram commands aren't working: "), ("send", "Replies to your Telegram commands "
+                                                                              "aren't going out: ")]
+        if out is not None and getattr(out, "problem_since", None) is not None:
+            checks.append(("out", "The bot's Telegram messages to you aren't going out: "))
+        for which, head in checks:
+            what, since, done = {"problem": (self.problem, self.problem_since, self.alerted),
+                                 "send": (self.send_problem, self.send_since, self.send_alerted),
+                                 "out": (getattr(out, "problem", ""), getattr(out, "problem_since", None),
+                                         getattr(out, "alerted", False))}[which]
+            if not what or done or since is None or now - since < ALARM_AFTER_S:
+                continue
+            if which == "problem":
+                self.alerted = True
+            elif which == "send":
+                self.send_alerted = True
+            else:
+                out.alerted = True
             try:
-                await self.engine.notifier.send("error", "Telegram commands aren't working: " + self.problem
-                                                + ". The bot itself keeps running.")
+                await self.engine.notifier.send("error", head + self._safe(what) + ". The bot itself keeps running.")
             except Exception as exc:
-                log.debug("telegram alarm failed: %s", exc)
+                log.debug("telegram alarm failed: %s", type(exc).__name__)
 
     def health_line(self, now: float | None = None) -> str:
         """One line for /status, the daily email and the report: are commands getting through, and if not, why."""
@@ -288,6 +367,9 @@ class TelegramCommander:
             line = "Telegram commands: no read from Telegram yet"
         else:
             line = f"Telegram commands: working (last read {max(0.0, now - self.last_ok_at):.0f} s ago)"
+        if self.send_problem:
+            line += f"; replies fail since {time.strftime('%H:%M UTC', time.gmtime(self.send_since or now))}: " \
+                    f"{self.send_problem}"
         if self.ignored and now - self.ignored[0] < 86400:
             line += (f"; a command was ignored {(now - self.ignored[0]) / 60:.0f} min ago: it came from "
                      f"{self.ignored[1]}")

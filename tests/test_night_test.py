@@ -3,7 +3,6 @@ made-up journal before the real one is read."""
 
 import importlib.util
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 from memebot.config import Config
@@ -18,7 +17,7 @@ nt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(nt)
 nt.DRAWS = 400
 
-DAY0 = datetime(2026, 10, 9, tzinfo=timezone.utc).timestamp()   # a day before the window: never read
+DAY0 = nt.START - 86400   # a day before the window: never read
 
 
 def journal(path, days, night_ret, rest_ret=10.0, unresolved=0):
@@ -44,7 +43,7 @@ def run(tmp_path, *a, **kw):
     db = tmp_path / "j.db"
     journal(db, *a, **kw)
     rows, unresolved, src, newest = nt.load(str(db), str(tmp_path / "none.yaml"))
-    assert all(r["ts"] >= nt.START for r in rows)          # Oct 9 isn't a new night
+    assert all(r["ts"] >= nt.START for r in rows)          # the day before isn't a new night
     return nt.night_test(rows, unresolved), src
 
 
@@ -86,8 +85,13 @@ def test_the_first_decisive_run_is_the_verdict(tmp_path, capsys):
     journal(db, 22, lambda d, h: -30.0)
     nt.main(args)
     first = json.loads((tmp_path / nt.VERDICT_FILE).read_text())["night"]   # the shared registry (Oct 20)
-    assert first["verdict"].startswith("PASS") and first["window"] == "2026-10-10 to 2026-10-31"
+    assert first["verdict"].startswith("PASS") and first["window"] == "2026-10-17 to 2026-11-07"
     capsys.readouterr()
     nt.main(args)
     out = capsys.readouterr().out
     assert out.startswith("THE VERDICT (first decisive run") and "(after the verdict: not a decision)" in out
+
+
+def test_the_window_starts_oct_17_after_every_night_f_had_read():
+    """AMENDED OCT 21 (fifth review, Part A, finding 2): the Oct 16 read of F reported its nights through Oct 16."""
+    assert nt.day_of(nt.START) == "2026-10-17"

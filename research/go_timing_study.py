@@ -37,7 +37,9 @@ RESULTS (Oct 20; 4,000 tests of 90 days each, the day library 6,500 days a scena
   could buy (B.1's split: the replay also "buys" fast graduates inside the 15 s look and brief spikes the bot never
   sees at 85%). 568 of the 957: +8.1% a buy (the other 389 -6.2%), median buy +3.3% (all: +0.1%), 8 of 13 days up,
   Oct 2-8 +12.6% and Oct 9-14 +4.8%. GO within 90 days 86% / 76% / 70% (tests 1-3, median day 45-58); without its
-  best coin (+5.7%) 60% / 43% / 36%; without its best 3 (+4.6%) 36% / 23% / 17%; no edge 0%. So most of the missing
+  best coin (+5.7%) 60% / 43% / 36%; without its best 3 (+4.6%) 36% / 23% / 17%; no edge 0%. RERUN Oct 21 with the
+  certification's explicit decision classes (fifth review, Part A; would_buy): 566 of the 957, +8.1% a buy (the rest
+  -6.1%); GO 86% / 76% / 70%; without the best coin 59% / 43% / 35%; without the best 3 39% / 23% / 18%. So most of the missing
   "+4 points" is in what the certification counts, not in the trading. Caveats: F was read already (B.1 was found
   on it); these are still the replay's prices (B.1: ~1-2% dearer than the bot's own on shared buys); and 91 of the
   paper bot's buys (90% graduated) have no replay result and are left out.
@@ -78,16 +80,22 @@ def ts_of(s: str) -> float:
     return datetime.strptime(s, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
 
 
+def would_buy(decision: str) -> bool:
+    """The certification's own test (boost.bot_would_buy, by explicit decision classes), with one change for F: its
+    small-buy climbs were refused by that week's rule, and today's rule (the skip off) buys them."""
+    from memebot.strategy.boost import decision_class
+
+    return decision_class(decision) in ("bought", "account") or decision.startswith("small-buy climb")
+
+
 def load(look_only: bool = False) -> dict[str, list[tuple[float, float, float]]]:
     """{day: [(buy time, exit time, result in stakes at book costs)]}, daytime rule buys of F's whole days.
-    `look_only`: only the coins the bot's own look could buy (its recorded decision; B.1, research/entry_bias_study.py)."""
-    from memebot.strategy.boost import CANT_BUY
-
+    `look_only`: only the coins the bot would buy (would_buy: its recorded decision; B.1, entry_bias_study.py)."""
     out: dict[str, list] = {d: [] for d in DAYS}
     for r in csv.DictReader(EXPORT.open(encoding="utf-8")):
         if r.get("bought_by_rule") != "True" or r.get("closed") != "True":
             continue
-        if look_only and r["decision"].startswith(CANT_BUY):
+        if look_only and not would_buy(r["decision"]):
             continue
         res = next((num(r[k]) for k in ("policy_ret_pct", "tick_ret_pct", "ret_pct") if num(r.get(k)) is not None),
                    None)
@@ -203,8 +211,9 @@ def main() -> None:
     look = load(look_only=True)
     lflat = [b[2] for d in look.values() for b in d]
     lmean = float(np.mean(lflat))
-    print(f"\n== only the coins the bot's own look could buy: {len(lflat)} of the {len(flat)}, {lmean * 100:+.1f}% a buy "
-          f"(the rest {(sum(flat) - sum(lflat)) / (len(flat) - len(lflat)) * 100:+.1f}%)")
+    print(f"\n== only the coins the bot would buy: {len(lflat)} of the {len(flat)}, {lmean * 100:+.1f}% a buy "
+          f"(the rest {(sum(flat) - sum(lflat)) / (len(flat) - len(lflat)) * 100:+.1f}%), median "
+          f"{np.median(lflat) * 100:+.1f}%")
     top = sorted(lflat, reverse=True)
     for label, shift, drop in (("as found", 0.0, 0), ("without its best coin", 0.0, 1),
                                ("without its best 3", 0.0, 3), ("no edge (null)", -lmean, 0)):

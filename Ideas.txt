@@ -3579,7 +3579,8 @@ and graduation price curves (`memebot migration-curve`).
     The real gap is coins the bot's look can't buy at all. On our own journal (Oct 2-16) that's 498 of the replay's
     1,178 buys: 294 graduated during the 15 s wait (+5%), 81 before the bot saw 85% (+5%) and 113 brief spikes the bot
     never saw at 85% in 120 min (-63%, 80% never graduated; on the 18 with 1-second prices still kept by pump.fun, the
-    price sat at 85%+ for a median 16 s, and only 6 were still there 15 s after the replay's entry). Net: the book
+    price sat at 85%+ for a median 16 s (28 s, counted in seconds rather than candles: the fifth review), and only 6
+    were still there 15 s after the replay's entry). Net: the book
     reads -1.2% a buy where the buys the bot's own look could make read +5.8%: about 7 points too LOW on our own data
     (on clean graduates, with no spikes, 1-5 points too HIGH). 30% of the jackpot points were coins too fast for it.
     BUILT: the report's decision lines now show the split ("couldn't make (B.1)") and, after the fourth outside
@@ -3674,7 +3675,9 @@ and graduation price curves (`memebot migration-curve`).
         70-86% (36-60% without the best coin). Not a trading change: the bot already trades only these. Caveats:
         F was read already, replay prices, 91 of paper's buys without a replay result. Next: count them (EDGE_TEST.md).
     (2) Skipping likely never-graduates: M's frozen settings, out of sample on F's daytime look coins, skip 13% of
-        them (33% never graduate vs 12%) and add +2.1 [+0.4, +4.1] points a buy. Pre-registered, reads ~Nov 1. T
+        them (33% never graduate vs 12%) and add +2.1 [+0.4, +4.1] points a buy. That was cross-fitted (one half
+        also fitted on the later half); forward only (fitted on Oct 2-7, scored on Oct 8-14, 374 buys): +1.4
+        [-0.4, +4.5] (the fifth review, Part A). Pre-registered, reads ~Nov 1. T
         reads with it (+3 on F, but its cuts were chosen on F, so optimistic); the two use the same tape features.
     (3) The slow-market skip (P): if the discovery's -8.6 points on the slowest third holds, about +3 points a buy
         on the rest. Its forward check reads Nov 14.
@@ -3685,6 +3688,9 @@ and graduation price curves (`memebot migration-curve`).
     BUILT (1), Oct 21, your go-ahead: the certification counts only the replay's buys whose recorded decision says
     the look could make them (certify.eligible, boost.look_could_buy; a watch a restart cut short doesn't count
     either). In the fingerprint (CERT_RESULT_VERSION 3), so it rides the pending update's new test number.
+    The fifth review's Part A (Oct 21): by explicit decision classes (boost.decision_class, bot_would_buy: bought,
+    or refused only by paper's own state), so a coin the rule refuses after the look (creator fee, an unsafe mint)
+    or a decision nobody listed doesn't count (CERT_RESULT_VERSION 4). On F: 566 coins, +8.1% a buy, unchanged.
     IMPORTANCE 9 | RISK - | COST free | EFFORT done | MY CALL: /update; THEN M AND P ON THEIR DATES
 
 ================================================================================

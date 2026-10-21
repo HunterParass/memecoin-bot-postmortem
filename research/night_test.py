@@ -14,6 +14,7 @@ EVERY CHOICE, fixed now:
   trigger), as the bot's own skip reads them, never the trigger's.
 - WINDOW: whole UTC days from 2026-10-10 00:00 (the rule was written Oct 10 02:58 UTC from data that ended Oct 9 23:27,
   so every night from Oct 10 is new) to the last UTC day that ended at least 6 h before the journal's newest trade.
+  AMENDED OCT 21: from 2026-10-17 00:00 (below).
 - RESULT: the bot's exits (ShadowBook.result: the 30 s hybrid where it can be scored from the journal's 1-second path
   or candles, scored in memory; else the fixed sale, second by second where replayed, else on candles; the count of
   each is printed), re-costed at the audited costs (the realistic round trip the Oct 10 study used: SideCosts.realistic,
@@ -56,6 +57,15 @@ nights lose is not showing that they pay, and with 20 nights a real night loss f
     INCONCLUSIVE  neither. The skip stays on (the shadow book keeps every night coin, so nothing is lost for later
                   research) and the test claims nothing either way. It is decisive like the others (kept, read once).
 
+AMENDED OCT 21, BEFORE ANY NIGHT FROM OCT 17 IS READ (fifth outside review, Part A, finding 2): the window starts
+Oct 17 00:00 UTC, not Oct 10. The nights of Oct 10-16 were not untouched: the Oct 16 read of F (the home PC's export,
+research/nevergrad_entry_study.py, "RESULTS F") reported its night buys as lead L4 (22% never graduated vs 15%, skip
++3.6), and the B.1 study's journal totals (Oct 2-16) included them. F's last trigger was Oct 16 22:18 UTC, so every
+night from Oct 17 is new. As of Oct 21 no one who sets or amends these tests (Claude, the outside reviewer) has read
+a night result after Oct 16. The bot's report hides the skipped-hours results until this test has its verdict
+(ShadowBook.verdict_kept); the dashboard still lists each coin to the owner, who changes no test. Nothing else
+changes: 20 qualifying nights (about Nov 7 at the earliest), the same three outcomes; the skip stays on meanwhile.
+
 RESULTS: Oct 16, the home PC: INSUFFICIENT, 5 qualifying nights (Oct 10-14; the scanner outage took Oct 15-16), 429
   resolved buys, 0 unresolved. Nothing kept; run it again once 20 nights qualify (about Nov 1; 10 were needed then).
 """
@@ -79,7 +89,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import registry  # noqa: E402
 
-START = datetime(2026, 10, 10, tzinfo=timezone.utc).timestamp()
+START = datetime(2026, 10, 17, tzinfo=timezone.utc).timestamp()   # AMENDED OCT 21 (was Oct 10): see the docstring
 SETTLE_S = 6 * 3600.0
 NIGHT_HOURS = range(0, 6)
 MIN_SIDE = 3

@@ -2191,7 +2191,16 @@ def telegram_checks(cfg, get=None) -> list[tuple[bool | None, str]]:
             out.append((False, f"Telegram rejects the bot token (HTTP {me.status_code}): memebot telegram-setup"))
             return out
         out.append((True, f"bot token works: @{(me.json().get('result') or {}).get('username', '?')}"))
-        hook = (get(f"{base}/getWebhookInfo").json().get("result") or {}).get("url")
+        info = get(f"{base}/getWebhookInfo")
+        try:
+            body = info.json() if info.status_code == 200 else {}
+        except ValueError:
+            body = {}
+        if not isinstance(body, dict) or body.get("ok") is not True or not isinstance(body.get("result"), dict):
+            # fifth review, Part A (finding 10): an answer that isn't Telegram's doesn't mean "no webhook"
+            out.append((False, f"couldn't check for a webhook (HTTP {info.status_code}): run memebot doctor again"))
+            return out
+        hook = body["result"].get("url")
         out.append((not hook, "no webhook set" if not hook else
                     "a webhook is set on this bot (another tool?): it blocks reading commands; the bot removes it "
                     "when it starts"))

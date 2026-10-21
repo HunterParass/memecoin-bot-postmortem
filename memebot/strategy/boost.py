@@ -25,6 +25,7 @@ import logging
 import math
 import statistics
 import time
+from pathlib import Path
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -773,13 +774,45 @@ def replay_variant(ts: float, price_sol: float, frac: float, features: dict, v: 
 # the bot's decisions for a coin its own look couldn't buy (B.1, Oct 20): it graduated in the wait, the look found it
 # back under or past the range, or the bot never saw it at the buy level; the replay can still buy these on candles
 CANT_BUY = ("graduated during", "graduated before", "never reached", "back under", "past ")
+# Fifth outside review, Part A (Oct 21): every recorded decision in one of five classes, from explicit lists, so a
+# decision nobody listed is UNKNOWN and never counts as buyable. LOOK: the look couldn't buy it (CANT_BUY). ACCOUNT:
+# the look passed and only paper's own state refused it (its slots, size, switch, pauses, halts, a simulated order
+# failure). RULE: today's rule refuses it after the look (creator fee, Mayhem, an unsafe mint, the skips...). UNKNOWN:
+# no decision, a watch a restart cut short, or a string not listed here.
+ACCOUNT_DECISIONS = ("slots full", "size too small", "exposure limit", "edge too small", "switch warming up",
+                     "switch off", "not ready for real money", "paused", "kill switch", "daily loss limit", "cooldown",
+                     "order failed", "no SOL price")
+RULE_DECISIONS = ("creator fee too high", "unsafe mint", "Mayhem coin", "blacklisted", "already holding it",
+                  "no on-chain price at the buy", "small-buy climb", "skipped hour", "slow market",
+                  "pump.fun's boost buyback")
+DECISION_CLASSES_VERSION = 1   # change it with the lists above: the certification's fingerprint reads it
+# the read-once records of the two pending skip tests, next to the journal: until each holds its verdict, the report
+# shows that test's coins as counts only (fifth outside review, Part A, finding 2)
+NIGHT_RECORD, PACE_RECORD = ("night_test_verdict.json", "night"), ("pace_week_verdict.json", "P_confirm")
 
 
-def look_could_buy(t) -> bool:
-    """The bot's own look decided it could buy this coin (Oct 21, Ideas #336): a decision was recorded, the watch
-    ended (not "waiting for", which only a restart leaves standing) and it isn't one of CANT_BUY. Whatever came after
-    the look (the gate, the slots, the order) doesn't matter here."""
-    return bool(t.decision) and not t.decision.startswith(("waiting for",) + CANT_BUY)
+def decision_class(decision: str | None) -> str:
+    """"bought", "account", "look", "rule" or "unknown" (see ACCOUNT_DECISIONS)."""
+    d = decision or ""
+    if not d or d.startswith("waiting for"):
+        return "unknown"
+    if d.startswith("bought"):
+        return "bought"
+    if d.startswith(CANT_BUY):
+        return "look"
+    if d.startswith(ACCOUNT_DECISIONS):
+        return "account"
+    if d.startswith(RULE_DECISIONS):
+        return "rule"
+    return "unknown"
+
+
+def bot_would_buy(t) -> bool:
+    """Today's rule buys this coin with a free account (Oct 21, Ideas #336): it bought it, or only paper's own state
+    refused it after the look. What the certification counts."""
+    return decision_class(t.decision) in ("bought", "account")
+
+
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
 ONE_WALLET_PCT = 40.0    # ...or one wallet did more than this share of the climb's buying
 ONE_BUY_LAUNCH_SOL = 20.0   # ...or it got most of the way in a single buy this big (often the launch itself)
@@ -1370,15 +1403,19 @@ class ShadowBook:
         groups: dict[str, list[float]] = {}
         for t in rows:
             groups.setdefault(t.decision, []).append(t.ret_pct)
-        cells = [f"{d} {len(xs)} (avg {statistics.mean(xs):+.0f}%, sum {sum(xs):+.0f}%)"
+        hidden = self._hidden()
+        cells = [f"{d} {len(xs)} (results hidden until its test reads them)" if d.startswith(tuple(hidden)) and hidden
+                 else f"{d} {len(xs)} (avg {statistics.mean(xs):+.0f}%, sum {sum(xs):+.0f}%)"
                  for d, xs in sorted(groups.items(), key=lambda kv: -len(kv[1]))]
         out = [f"  triggers of the last {days:.0f} days by decision, with their shadow results: " + "; ".join(cells)]
         # B.1 (fourth outside review, Oct 20; research/entry_bias_study.py): the replay buys on 1-minute candles, so it
-        # buys coins the bot's own look can't (graduated in its 15 s wait, or a minute that closed on a brief spike)
+        # buys coins the bot's own look can't (graduated in its 15 s wait, or a minute that closed on a brief spike).
+        # Fifth review (Oct 21): the coins the bot would buy are those of the explicit classes (bot_would_buy)
         rule = [t for t in rows if not t.no_entry and t.ret_pct is not None]
-        cant = [t for t in rule if t.decision.startswith(CANT_BUY)]
+        cant = [t for t in rule if decision_class(t.decision) == "look"]
         if cant:
-            can = [t for t in rule if not t.decision.startswith(CANT_BUY)]
+            can = [t for t in rule if bot_would_buy(t)]
+            other = len(rule) - len(cant) - len(can)
 
             def avg(ts):
                 return f"{statistics.mean(self.result(t) for t in ts):+.1f}%" if ts else "-"
@@ -1386,8 +1423,11 @@ class ShadowBook:
             def ng(ts):
                 return f"{sum(t.graduated_at is None for t in ts) / len(ts):.0%}" if ts else "-"
             out.append(f"  the rule's buys the bot's own look couldn't make (B.1): {len(cant)} of {len(rule)}, avg "
-                       f"{avg(cant)} ({ng(cant)} never graduated); the {len(can)} it could, avg {avg(can)} ({ng(can)}): "
-                       f"the book reads {avg(rule)} a buy where the bot's own buys made {avg(can)}")
+                       f"{avg(cant)} ({ng(cant)} never graduated); the {len(can)} the bot would buy (bought, or "
+                       f"refused only by paper's slots, size or switch), avg {avg(can)} ({ng(can)})"
+                       + (f"; {other} refused by the rule or undecided, left out" if other else "")
+                       + f": the book reads {avg(rule)} a buy, the coins the bot would buy {avg(can)} (shadow prices, "
+                         f"not paper's fills)")
         if (line := self._entry_parity_line(now, days)) is not None:
             out.append(line)
         if (line := self.opportunity_line(now, days)) is not None:
@@ -1917,6 +1957,30 @@ class ShadowBook:
                 and not slow_market(t, self.cfg.slow_market_max_grads)]
         return kept, skipped
 
+    def verdict_kept(self, record: tuple[str, str]) -> bool | None:
+        """Whether a pre-registered test's first verdict is in its read-once record (research/registry.py: the JSON
+        next to the journal, or the log beside it). None without a journal file (tests, readers in memory)."""
+        path = getattr(self.store, "path", None)
+        if not path or path == ":memory:":
+            return None
+        name, test = record
+        rec = Path(path).resolve().parent / name
+        try:
+            if test in json.loads(rec.read_text(encoding="utf-8")):
+                return True
+        except (OSError, ValueError, TypeError):
+            pass
+        try:
+            return any(line.startswith(f'["{test}"') for line in rec.with_suffix(".log").read_text(encoding="utf-8")
+                       .splitlines())
+        except OSError:
+            return False
+
+    def _hidden(self) -> set[str]:
+        """The decisions whose shadow results the report hides: a pending skip test's own coins."""
+        return ({"skipped hour"} if self.verdict_kept(NIGHT_RECORD) is False else set()) | (
+            {"slow market"} if self.verdict_kept(PACE_RECORD) is False else set())
+
     def _night_lines(self, now: float, days: float, kept: list[ShadowTrade]) -> list[str]:
         """#285: the coins the night skip didn't buy, as the shadow book followed them, against the coins bought. A
         diagnostic only (outside review of the pre-registrations, Oct 16, finding 2): it pools means and graduation
@@ -1926,6 +1990,10 @@ class ShadowBook:
                  and hour_skipped(t, hours)]
         if not night:
             return []
+        if "skipped hour" in self._hidden():   # the night test reads these: nobody sees them first
+            return [f"  skipped hours ({hours_label(hours)} UTC, not bought, #285): {len(night)} in the shadow book; "
+                    f"their results stay hidden until research/night_test.py has read them (/research night, about "
+                    f"Nov 7; it decides the skip)"]
         rets = [self.result(t) for t in night]
         ng, xs = sum(t.graduated_at is not None for t in night) / len(night), statistics.mean(rets)
         line = (f"  skipped hours ({hours_label(hours)} UTC, not bought, #285): {len(night)} in the shadow book, "
@@ -1960,6 +2028,10 @@ class ShadowBook:
             return []
         is_slow = lambda t: t.features["pace_g"] <= ref  # noqa: E731
         slow, rest = [t for t in cov if is_slow(t)], [t for t in cov if not is_slow(t)]
+        if "slow market" in self._hidden():   # P's forward check reads these: nobody sees them first
+            return [f"  slow market ({ref} or fewer graduations in the hour before the buy, #157): {len(slow)} buys, "
+                    f"the rest {len(cov) - len(slow)}; their results stay hidden until P's forward check has read them "
+                    f"(/research paceconfirm, from Nov 14; it decides the skip)"]
         part = lambda xs: (f"{len(xs)}, graduated {sum(t.graduated_at is not None for t in xs) / len(xs):.0%}, "  # noqa: E731
                            f"averaged {statistics.mean(self.result(t) for t in xs):+.1f}%" if xs else "none")
         label = "skipped, not bought" if cut > 0 else "the skip is off: the rule buys these"

@@ -17,9 +17,21 @@ def test_the_decision_lines_split_off_the_buys_the_bots_look_couldnt_make():
                     shadow(11, NOW - 9000, 4.0, decision="graduated during the 15s wait at 85%")]
     lines = book.decision_lines(NOW)
     assert len(lines) == 3
-    assert ("couldn't make (B.1): 2 of 8, avg -38.0% (50% never graduated); the 6 it could, avg +10.0% (0%)"
-            in lines[1])
-    assert lines[1].endswith("the book reads -2.0% a buy where the bot's own buys made +10.0%")
+    assert ("couldn't make (B.1): 2 of 8, avg -38.0% (50% never graduated); the 6 the bot would buy (bought, or "
+            "refused only by paper's slots, size or switch), avg +10.0% (0%)" in lines[1])
+    # fifth review, Part A: these are shadow results on the coins the bot would buy, not what the bot made
+    assert lines[1].endswith("the book reads -2.0% a buy, the coins the bot would buy +10.0% (shadow prices, not "
+                             "paper's fills)")
+
+
+def test_coins_the_rule_refuses_after_the_look_or_undecided_are_left_out_and_said_so():
+    book = ShadowBook(Config().strategies.boost)
+    book.trades = [shadow(i, NOW - 3600 * (i + 1), 10.0) for i in range(3)]
+    book.trades += [shadow(10, NOW - 7200, -80.0, grad=False, decision="never reached 85%"),
+                    shadow(11, NOW - 7300, 90.0, decision="creator fee too high"),
+                    shadow(12, NOW - 7400, 50.0, decision="waiting for 85%")]
+    line = book.decision_lines(NOW)[1]
+    assert "the 3 the bot would buy" in line and "; 2 refused by the rule or undecided, left out" in line
 
 
 def test_no_split_when_the_bot_could_buy_them_all():
