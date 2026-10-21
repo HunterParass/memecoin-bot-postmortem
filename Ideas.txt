@@ -3755,13 +3755,14 @@ and graduation price curves (`memebot migration-curve`).
     - SOL graduates of the same hours (333 coins, 135 buys): +18% and +18%;
     - the difference: -40 points [-66, -10] and -27 points [-49, +0.5].
     Why: they sell off after graduating. Five minutes after graduation a PUMP coin sits at a median 0.54x its
-    graduation price (20% above it), a SOL coin at 0.93x (46% above). The buyback agent does buy them (found in 43
-    of 45 pools, ~13 SOL each, vs ~17.6 on a SOL coin) but doesn't hold the price. The quote's own move against SOL
-    over a hold and the swap into PUMP cost next to nothing; that isn't it.
+    graduation price (20% above it), a SOL coin at 0.93x (46% above). The buyback agent buys them as it buys SOL
+    coins (found in 43 of 45 pools, 25 buys, ~13.4 SOL; on SOL coins 25 buys, 15.0 SOL) and their pools' first 5
+    minutes are as balanced (~50% sells), yet the price falls. The quote's own move against SOL over a hold and
+    the swap into PUMP cost next to nothing; that isn't it either.
     How it was measured (the hard part): each curve's constant comes from its own trades, so prices in any quote
     sit exactly on the graduation-price scale (every SOL curve reads the standard constant to 1 in 10^5). Oct 4-5's
-    1-second candles are gone from pump.fun, so those prices were rebuilt from the trades; on SOL coins priced both
-    ways the results agree (6.4 vs 6.0 buys, returns a median 2.8 points apart, both strongly positive).
+    1-second candles are gone from pump.fun, so those prices were rebuilt from the trades; on 37 SOL coins priced
+    both ways the results agree (15.0 vs 15.2 buys, returns a median 0.9 points apart, both strongly positive).
     Live Oct 21 (3.9 h at night): 4 PUMP coins reached 60%, the rule bought 1; too few to read.
     IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: DON'T EXTEND THE SCANNER; RE-CHECK ONLY IF A LONGER
     LIVE WATCH SHOWS NON-SOL GRADUATES HOLDING UP

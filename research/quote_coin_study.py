@@ -65,13 +65,15 @@ RESULTS (Oct 21; Ideas #339):
     SOL (O)       1.03 (57%)    1.01 (54%)    0.99 (49%)    0.93 (46%)
     PUMP (H)      0.93 (44%)    0.86 (32%)    0.73 (36%)    0.54 (20%)
     other (H)     1.02 (60%)    0.97 (47%)    1.02 (53%)    0.68 (33%)
-  The buyback runs for them (the agent in 27 of 28 PUMP pools and 16 of 17 others: a median 25 buys, 13.4 SOL;
-  ~17.6 SOL on a SOL coin) but doesn't hold the price.
+  The buyback runs for them as for SOL coins (the agent in 27 of 28 PUMP pools and 16 of 17 others, a median 25
+  buys and 13.4 SOL; in 38 of 40 SOL pools, 25 buys and 15.0 SOL), and their pools' first 5 minutes are as balanced
+  (~50% sells by SOL value in each group). What sinks them isn't the buyback or the overall selling; the price still
+  falls.
   Not the reason: the quote's own move over a hold (mean +0.05%, sd 0.16%) and the swaps (PUMP 0.03 points).
   The method: k from trades reads every standard SOL curve's 32.19e9 to 1 in 10^5; the QUOTE candles on that scale
-  over the on-chain progress, median 1.002 (290 reads); trade-built prices against O's candles on the same 14 SOL
-  coins: 6.4 buys vs 6.0, the return a median 2.8 points apart, and those SOL coins read +38.6% a buy (so the method
-  doesn't make the non-SOL loss).
+  over the on-chain progress, median 1.002 (290 reads); trade-built prices against O's candles on the same 37 SOL
+  coins: 15.0 buys vs 15.2, the 300-s return a median 0.9 points apart (-1.3 on average), and those SOL coins read
+  +47% / +22% a buy from their trades (so the method doesn't make the non-SOL loss).
   Live, Oct 21 (3.9 h, night hours, too few to read): PUMP 4 coins at 60%+, 1 buy; its graduates at g+300 0.81x
   median (25% above), the night's SOL graduates 0.79x (39% above).
   MY CALL: don't extend the scanner to non-SOL quotes. +13% coins at a loss each; re-check only if a longer live
