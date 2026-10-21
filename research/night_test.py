@@ -62,8 +62,11 @@ Oct 17 00:00 UTC, not Oct 10. The nights of Oct 10-16 were not untouched: the Oc
 research/nevergrad_entry_study.py, "RESULTS F") reported its night buys as lead L4 (22% never graduated vs 15%, skip
 +3.6), and the B.1 study's journal totals (Oct 2-16) included them. F's last trigger was Oct 16 22:18 UTC, so every
 night from Oct 17 is new. As of Oct 21 no one who sets or amends these tests (Claude, the outside reviewer) has read
-a night result after Oct 16. The bot's report hides the skipped-hours results until this test has its verdict
-(ShadowBook.verdict_kept); the dashboard still lists each coin to the owner, who changes no test. Nothing else
+a night result from the bot's journal after Oct 16. One exception, disclosed (seventh outside review, finding 11):
+on Oct 21 the non-SOL quote study printed its own replay of the rule on the SOL coins of 03:08-07:04 that day,
+about 5 h after this amendment (research/EXPOSURE_LOG.md). That night stays in the test as registered. The bot's
+report hides the skipped-hours results until this test has its verdict (ShadowBook.verdict_kept); the dashboard
+still lists each coin to the owner, who changes no test. Nothing else
 changes: 20 qualifying nights (about Nov 7 at the earliest), the same three outcomes; the skip stays on meanwhile.
 
 RESULTS: Oct 16, the home PC: INSUFFICIENT, 5 qualifying nights (Oct 10-14; the scanner outage took Oct 15-16), 429

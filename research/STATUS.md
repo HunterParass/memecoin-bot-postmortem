@@ -129,11 +129,30 @@ checks below and your own decision. What changed:
   time stop, and the buyback agent's buys), the input of the scorer the review asks for (research/EDGE_TEST.md).
 - Plan on about +3% a buy forward, not F's +8.1%.
 
-Still to do before money:
-1. The decision-anchored scorer with a reference account (EDGE_TEST.md's twelve steps).
-2. A cost audit on other wallets' real fills at our size (Ideas #341).
+**The seventh outside review (Oct 21, at 6d6d14f; research/REVIEW_OCT15.md):** the sixth review's fixes were real but
+"every finding fixed" said too much. What changed:
+- A coin counts for the certification only when its rule check is recorded "pass": the mint check answered and,
+  with the small-buy rule on, the climb was read. Paper still buys a mint it couldn't read; that buy doesn't count.
+- Each decision keeps four times (the scan, the fresh read, the order, the outcome) and every time the rule passed.
+- A restart restores each watch exactly: its next look at the same time, a slot wait without a look, one end per
+  watch even after a crash.
+- The certification fails closed: a history it can't trust shows STOPPED, not GO. GO waits until every one of the
+  last 14 days is settled. A test's due days are written before it is renewed. An early stop is archived as
+  invalid.
+- Paper no longer fills a buy at the old price when the curve completed while the order was on its way.
+- These change the fingerprint again (CERT_RESULT_VERSION 6, DECISION_CLASSES_VERSION 3), in the same pending
+  update: one new test number. Keep `certify_tests.json` and its `.bak`.
+- Research corrected: the non-SOL study is "not enough reason to add them", not "they lose" (#339). The board study
+  saw no miss but proves nothing (#340). One disclosed look at an Oct 21 night is on research/EXPOSURE_LOG.md;
+  that night stays in the test.
+
+Still to do before money, in this order (the seventh review's finding 12):
+1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
+2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).
+   Its clock starts only after its contract is timestamped.
 3. A measured landing time. The research assumes the fill ~7 s after the look and paper fills after 900 ms;
-   neither is measured.
+   neither is measured. The cost audit can't measure it either (it sees landed swaps only), so it comes from the
+   first live stage below. Until then a GO is conditional on the frozen execution model.
 
 The first live stage the review proposes, to freeze before the first order and start only with your approval. It
 is an execution check, not a profitability test:
@@ -189,8 +208,8 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 | Sizing up on "likely pumps" | reversed out of sample | 247 |
 | Timing the 30 s hybrid sale to the agent's buy | the wait costs more than the lift on sliding days (-2.8 a graduate Oct 4-6) | 312 |
 | Buying graduates already at 1.1x+ at 30 s (no curve risk) | -2% a trade after costs (Oct 4-7, Oct 12), -17% (Oct 9-10) | 313 |
-| Coins quoted in PUMP, USDC and other tokens (+13% coins) | they sell off after graduating: -22% / -8% a buy vs +18% on SOL graduates of the same hours (Oct 4-5) | 339 |
-| A better coin source than the graduating board | it already shows every coin the rule would buy (45 of 45 of our kind, Oct 21 night; none of 7.8 buys lost) | 340 |
+| Coins quoted in PUMP, USDC and other tokens (+13% coins) | not enough reason to add them: they sell off after graduating, -26% / -11% a buy vs +47% / +22% on SOL coins built the same way and +18% on SOL graduates of the same hours (Oct 4-5, graduates only; neither control is fair, so not proof they lose) | 339 |
+| A better coin source than the graduating board | no miss seen: 45 of 45 of our kind, none of 7.8 buys lost, every poll at 85%+ listed the coin (Oct 21 night). Not proof the board is complete | 340 |
 
 ## 5. Later or optional
 

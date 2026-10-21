@@ -166,3 +166,20 @@ def test_an_uptime_record_with_a_backwards_span_counts_nothing():
     store.event("opp", "watch", "A", data={"v": 2, "stage": "watch"}, ts=now - 50)
     line = book.opportunity_line(now, days=600 / 86400)
     assert "scanner running 100% of the window, seeing coins 100%" in line
+
+
+async def test_the_last_uptime_interval_is_written_at_a_clean_stop_and_failed_curve_reads_are_counted():
+    """Finding 5: the interval since the last "up" record was lost at a stop, and a good list scan whose on-chain
+    curve reads then failed counted as seeing coins with nothing said."""
+    from memebot.constants import PUMP_GRADUATION_MCAP_SOL
+
+    eng, clock = engine()
+    eng.pool_prices = chain({}, fail=True)
+    eng._opp_scan(NOW, "scans")
+    eng._opp_scan(NOW + 10, "scans")
+    await eng._scan_curves([{"mint": "NEW", "market_cap": 0.9 * PUMP_GRADUATION_MCAP_SOL}], NOW + 10)
+    eng._opp_flush(NOW + 12)
+    [up] = [d for m, msg, d in ledger(eng) if msg == "up"]
+    assert (up["from"], up["to"], up["ok_s"], up["scans"], up["curve_failed"]) == (NOW, NOW + 10, 10.0, 2, 1)
+    eng._opp_flush(NOW + 13)                                 # nothing since: nothing written
+    assert sum(1 for _, msg, _ in ledger(eng) if msg == "up") == 1

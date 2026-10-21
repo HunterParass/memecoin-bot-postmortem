@@ -1,0 +1,43 @@
+# Exposure and amendment log
+
+Who saw which outcomes inside a pre-registered test's window, and every change to a test's rules, in time order. A
+test's verdict means what it claims only if its rules were fixed before anyone who sets or amends tests (Claude,
+the outside reviewer) saw outcomes from its window. When that slips, this log keeps the slip on record. The exposed
+block is neither dropped nor renamed "untouched". Started Oct 21 after the seventh outside review (finding 11), and
+backfilled from the commit history and the studies' own notes.
+
+The tests and their windows:
+
+| Test | Reads | Window | Rules frozen |
+|---|---|---|---|
+| Night test (research/night_test.py) | the bot's journal, buys 00:00-05:59 UTC against the same day's rest | from Oct 17 00:00 UTC (amended Oct 21), 20 qualifying nights, about Nov 7 | Oct 16; window amended Oct 21 01:57 UTC (193259b) |
+| P, slow market (research/pace_week_study.py, `/research paceconfirm`) | the bot's journal | Oct 17 - Nov 13 | Oct 16; day requirement Oct 21 (b0503d7) |
+| Certification (memebot/strategy/certify.py) | the bot's own ledger of settled days | from each test's start midnight | each test's settings fingerprint |
+| Edge test (research/EDGE_TEST.md) | the bot's journal | from Oct 21 | not frozen yet (the scorer isn't built) |
+
+## Log
+
+| When (UTC) | Who | What was seen | Overlaps | What was done |
+|---|---|---|---|---|
+| Oct 16 | Claude | F, the home PC's shadow export through Oct 16 22:18 (shadow_oct16.csv), including its night buys (lead L4: 22% never graduated vs 15%, skip +3.6) and the B.1 study's journal totals for Oct 2-16 | the night test's original window (from Oct 10) | Fifth review, Part A, finding 2: the window moved to Oct 17 00:00, after F's last trigger, before any later night was read (amended Oct 21 01:57, 193259b). F stays exploratory data. |
+| Oct 21, between 07:04 (the end of the data printed) and 09:11 | Claude (printed in this session; the numbers later went into research/quote_coin_study.py's docstring, which the outside reviewer read at 6d6d14f) | The non-SOL quote study's live set printed the rule's results on the SOL coins of the research watch, Oct 21 03:08-07:04: 28 coins, 2.8 buys, -24% / -8% a buy (300 s sale / hybrid), median 0.79x at g+300. Replayed from pump.fun's 1-second candles, not the bot's journal, but the same kind of coins in the same hours. | Night test: the Oct 21 night, 03:08-05:59, and its comparison hours 06:00-07:04. P: all of it (P reads every hour from Oct 17). The edge test's first hours. The certification's days. | Hidden from then on (4f50706, 09:11): the live set's SOL results aren't printed. Disclosed in the study's BLINDING note. No test's rules changed because of it; all were frozen before (the night window at 01:57 the same day). The Oct 21 night stays in the night test as registered. |
+| Oct 21, 03:08-09:00 | Claude | The board capture study printed counts on SOL graduates of that night: 45 of our kind, the rule would buy 7.8, all on the board. Counts of buys only, no returns. | The same hours as above | Counts only; nothing changed. Logged because a count is still information about the window. |
+| Oct 21, at 6d6d14f | the outside reviewer | The repository, including the disclosed numbers above. Read-only by its own statement: no data files or exports opened. | As above | None. |
+| Oct 21 (seventh review) | Claude | The quote study rerun after its fixes. The live set's SOL results stay hidden. The non-SOL coins and Oct 4-5 (set H, set O) are outside every test's window. | None | The statements that "no one who sets or amends a test has read a night result after Oct 16" (research/night_test.py, research/REVIEW_OCT15.md) now name this exception. |
+
+## Amendments to tests (rules, windows, thresholds)
+
+| When (UTC) | Test | Change | Before any outcome in the new window was read? |
+|---|---|---|---|
+| Oct 21 01:57 (193259b) | Night test | Window from Oct 17 00:00 (was Oct 10) | Yes. The exposure above came about 4.5 h later and touched one night inside the window. |
+| Oct 21 13:51 (b0503d7) | P | 20 covered days, and 10 days with both groups, needed (the sixth review's finding 3) | No. It came about 5 h after the Oct 21 exposure above. It came from the review's finding (one day of buys could pass every condition), a structural fix that reads no outcomes, and it can only make P harder to pass. P's own journal outcomes from Oct 17 haven't been read. |
+| each settings change | Certification | A new test number and fingerprint (CERT_RESULT_VERSION 6 and DECISION_CLASSES_VERSION 3 from the seventh review, in one update) | The ledger is written by the bot; nobody reads it before it is written |
+
+## The rule going forward
+
+- Any printout of a SOL coin's result from inside a registered window goes on this log the same day: who saw it,
+  what, and which tests it overlaps.
+- An exposed block stays in its test as registered. If independent confirmation is needed, register a separate
+  later block before it starts.
+- The check that settles "who saw what" is the run and access history: the commits, the session transcripts and the
+  verdict records (research/registry.py). Another look at the outcomes doesn't settle it.

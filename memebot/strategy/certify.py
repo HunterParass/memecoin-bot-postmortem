@@ -65,8 +65,9 @@ START_GRACE_S = 3600.0      # after a start the bot waits this long before writi
 # counts its fixed sale (final_result)
 SCORING_WAIT_S = 48 * 3600.0
 # what a trade counts, in the fingerprint (2: final_result; 3-4, Oct 21: bot_would_buy; 5, the sixth review: the lower
-# of a candle-scored hybrid and its fixed sale, the calendar's last 14 days)
-CERT_RESULT_VERSION = 5
+# of a candle-scored hybrid and its fixed sale, the calendar's last 14 days; 6, the seventh review: only a recorded
+# "pass" of the rule's checks, and the last 14 days all settled)
+CERT_RESULT_VERSION = 6
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
@@ -332,7 +333,8 @@ def final_result(book, t) -> float:
     under 1.1x at g+30, which the hybrid sells at a loss, can recover by g+300): it now counts the lower of the two.
     The ledger and the report's score both use this. Still not the bot's own sale: the 300 s sale is scored at g+300,
     not on the buyback agent's next buy in 294-306 s (measured +1.06 points a graduate for the agent's timing, L3, so
-    it should understate on average; that is a measurement, not a bound)."""
+    it should understate on average; that is a measurement, not a bound). The lower of the two isn't a bound on the
+    real hybrid's execution either (seventh review): both estimates can be optimistic about the same trade."""
     if t.policy_src == "candles":
         fixed = t.tick_ret_pct if t.tick_ret_pct is not None else t.ret_pct
         return min(fixed, book.result(t))

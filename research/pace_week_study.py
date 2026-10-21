@@ -96,7 +96,10 @@ AMENDED OCT 21, before P's forward period is read (sixth outside review, finding
 and the intervals resample days. A single day of 10 SLOW buys at -20% and 20 REST at +5% passed every condition (both
 intervals collapse onto that day, and it trails on 1 of 1). P's check now also needs 20+ covered UTC days of its 28
 and 10+ days with both SLOW and REST buys; fewer is NOT ENOUGH DAYS, a decisive verdict (kept like the others) under
-which the skip stays off, since the period can't grow.
+which the skip stays off, since the period can't grow. What those words mean (seventh outside review, finding 5; the
+wording only, no rule changed): a "covered day" is a UTC date with at least one covered buy, not a fully observed
+day (hours the PC was off still leave it counted), and a day "with both" has at least one SLOW and one REST buy, not
+three of each. The power simulation (research/power_study.py) assumes every generated day is covered.
 
 ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a switch, off
 (strategies.boost.slow_market_max_grads; 40 once the forward check HOLDS). Whatever it is set to, this script reads

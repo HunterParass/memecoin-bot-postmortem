@@ -51,41 +51,63 @@ resampling coins (a coin's five scan phases move together).
 BLINDING: the live set's SOL coins are the forward tests' period (the night test and the edge test read the bot's
 own journal from Oct 17 and Oct 21, research/night_test.py, research/EDGE_TEST.md), so the rule's results on them
 are not printed. An early run did print them for Oct 21 03:08-07:04 UTC (28 coins, 2.8 buys, -24% / -8% a buy, and
-their median 0.79x at g+300): an unplanned look at one night of the night test's window. Those tests' rules were
-frozen before it, and nothing is changed because of it. The non-SOL coins and the counts stay shown.
+their median 0.79x at g+300): an unplanned look at one night of the night test's window, logged in
+research/EXPOSURE_LOG.md. Those tests' rules were frozen before it and stay as they are: that night is neither
+dropped nor relabelled untouched. The non-SOL coins and the counts stay shown.
 
-RESULTS (Oct 21; Ideas #339):
+RESULTS (Oct 21; Ideas #339; rerun after the seventh outside review, below):
   How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something else: PUMP 34, USDC 14, other 20.
   The scanner could trigger on 45 of them (28 PUMP, 17 other; every USDC one was a Mayhem coin or a one-buy launch),
   next to 342 SOL coins of our kind: +13% coins. Live on Oct 21, 03:08-09:00 UTC: 12 of pump.fun's 136 graduations
   (8.8%; its graduated board also lists another launchpad's coins, 235 Meteora DBC ones that night, left out).
-  The rule on them (set H, graduates only, in SOL with the quote's swaps; O: the SOL graduates of the same hours):
+  The rule on them (set H, graduates only, in SOL with the quote's swaps), against two SOL controls: H's own SOL
+  coins (the same selection and the same trade-built prices) and O (the SOL graduates of the same hours, on candles):
                     coins  buys        300 s sale                 hybrid
-    not SOL (H)       40   13.8   -22.2% [-45.3, +4.1]    -8.4% [-29.6, +15.6]
-      PUMP            25    9.4   -19.8%                  -3.2%
-      other           15    4.4   -27.3%                 -19.5%
-    SOL (O)          333  135.0   +18.1% [+7.2, +29.7]   +18.3% [+9.7, +28.4]
-    not SOL minus SOL            -40.3 [-65.6, -9.7]    -26.8 [-49.4, +0.5]   points a buy
-  Graduates only flatters both sides; never-graduates could only make the non-SOL side worse.
+    not SOL (H)       36   12.2   -25.7% [-51.2, +6.0]   -10.8% [-30.8, +14.8]
+      PUMP            25    9.4   -19.8%                  -1.0%
+      other           11    2.8   -45.5%                 -43.5%
+    SOL (H)           37   15.0   +47.3% [+9.9, +85.6]   +22.2% [-6.0, +49.9]
+    SOL (O)          333  135.0   +18.1% [+7.2, +29.7]   +17.6% [+8.9, +27.5]
+    not SOL minus SOL (H)        -73.0 [-119.7, -24.2]  -32.9 [-68.7, +8.0]   points a buy
+    not SOL minus SOL (O)        -43.8 [-71.0, -11.6]   -28.3 [-50.3, -1.0]
+  Neither control is a fair estimate of the quote's own effect (seventh review, finding 9): both sides are graduates
+  only (which flatters a rule, by different amounts on each side); H skips the 15%-below-high filter and finds its
+  trigger from 1-minute closes, O applies the filter and has its own trigger; neither is matched hour by hour or by
+  operator; and the intervals resample coins alone (shared hours and operators would widen them). Never-graduates
+  aren't a bound either way: one can still sell above its entry at the 2 h stop. Exploration, not a measurement.
   Why: they sell off after graduating. The price over the graduation price, median (share above 1x):
                     g+30          g+60          g+120         g+300
     SOL (O)       1.03 (57%)    1.01 (54%)    0.99 (49%)    0.93 (46%)
     PUMP (H)      0.93 (44%)    0.86 (32%)    0.73 (36%)    0.54 (20%)
-    other (H)     1.02 (60%)    0.97 (47%)    1.02 (53%)    0.68 (33%)
+    other (H)     1.00 (55%)    1.09 (55%)    0.82 (45%)    0.63 (27%)
   The buyback runs for them as for SOL coins (the agent in 27 of 28 PUMP pools and 16 of 17 others, a median 25
   buys and 13.4 SOL; in 38 of 40 SOL pools, 25 buys and 15.0 SOL), and their pools' first 5 minutes are as balanced
   (~50% sells by SOL value in each group). What sinks them isn't the buyback or the overall selling; the price still
   falls.
-  Not the reason: the quote's own move over a hold (mean +0.05%, sd 0.16%) and the swaps (PUMP 0.03 points).
+  Not the reason: the quote's own move over a hold (mean -0.00%, sd 0.16%) and the swaps (PUMP 0.03 points).
   The method: k from trades reads every standard SOL curve's 32.19e9 to 1 in 10^5; the QUOTE candles on that scale
-  over the on-chain progress, median 1.000 (2,313 reads); trade-built prices against O's candles on the same 37 SOL
-  coins: 15.0 buys vs 15.2, the 300-s return a median 0.9 points apart (-1.3 on average), and those SOL coins read
-  +47% / +22% a buy from their trades (so the method doesn't make the non-SOL loss).
-  Live, Oct 21 03:08-10:58 UTC (7.8 h; too few to read alone, the same direction): 11 non-SOL coins at 60%+ (4 PUMP,
-  7 other; 73% graduated), the rule bought 3.0: -32% a buy with the 300 s sale, -24% with the hybrid (in SOL; a thin
-  quote moved 7-9% against SOL over a hold). The scale's check on the live set: median 1.000 over 2,313 reads.
-  MY CALL: don't extend the scanner to non-SOL quotes. +13% coins at a loss each; re-check only if a longer live
-  watch shows non-SOL graduates holding up after graduation.
+  over the on-chain progress, median 1.000 (2,303 reads). Trade-built prices against O's candles on the same 37 SOL
+  coins, decision by decision (method_check): of 185 (coin, phase), 71 bought by both, 105 by neither, 4 by the
+  trades only and 5 by the candles only (all 9 from the graduation's timing: one says it graduated before a look in
+  range or the fill, the other bought); on the 71, the fill a median 0 s apart (max 115 s: a look a minute or two
+  later), the entry 0.1% apart (q90 4.0%), the hybrid's call the same on all 71, the 300-s return a median 0.9
+  points apart (-1.3 on average). Approximate reconstruction, not the same decisions on every coin; the trade-built
+  SOL coins read +47% / +22% a buy, so the method doesn't make the non-SOL loss.
+  Live, Oct 21 03:08-10:58 UTC (7.8 h; too few to read alone, the same direction): 9 non-SOL coins at 60%+ (4 PUMP,
+  5 other; 67% graduated), the rule bought 3.0: -32% a buy with the 300 s sale, -24% with the hybrid (in SOL; a thin
+  quote moved 7-9% against SOL over a hold).
+  THE SEVENTH REVIEW'S FIXES, and what they moved: k is computed only where the two prices differ (an exact ratio of
+  1 divided by zero) and without the trade that completes the curve, and a coin is used only if its trades' k agree
+  within the scanner's 2% (K_MAX_SPREAD): 8 coins read 3% to 114%, all non-SOL (4 of set H's "other" coins had been
+  in the table: other went from 15 coins at -27% / -20% to 11 at -46% / -44%); trade prices bucketed into whole
+  seconds explicitly; the hybrid's g+30 call reads the last second closed by then (it read the second starting at
+  g+30), its sale the second it lands in; a quote's SOL price older than 2 minutes, or none before the buy, is
+  missing (it was read as no move, or taken from later); a buy without an exit price is counted, not dropped (none
+  here); the trade/candle check is the full table above, not matched returns alone; the same-pipeline SOL control.
+  MY CALL: not enough reason to extend the scanner to non-SOL quotes (+13% coins, every comparison here at a loss
+  each, one non-SOL quote's swaps and pricing to build). That is not a finding that non-SOL quotes lose: a frozen
+  comparison going forward (the same eligibility and prices for both, never-graduates included, by hour) would settle
+  it; re-check if a longer live watch shows non-SOL graduates holding up after graduation.
 
   python research/quote_watch.py --hours 2           # the live watch, in pieces
   python research/quote_coin_study.py --download     # after a watch (resumable)
@@ -131,6 +153,10 @@ NAMES = {"pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn": "PUMP", "EPjFWdd5AufqSSq
 SWAP_PTS = {"SOL": 0.0, "USDC": 0.003, "PUMP": 0.03, "TTWO": 0.1, "ANTHRP": 0.76, "other": 2.0}
 VT_END = PUMP_INITIAL_VIRTUAL_TOKENS - PUMP_INITIAL_REAL_TOKENS     # 279.9M: every curve's virtual tokens at the end
 K_TOL = 0.02                            # the scanner's tolerance on a SOL curve's k
+# k is accepted only from enough trades that agree (seventh outside review, finding 7): their spread (q90/q10 - 1)
+# within the scanner's own 2% on a SOL curve's k. Most coins' trades agree to 0.03% (median); 8 of the 158 coins
+# read spreads of 3% to 114% (all non-SOL), trades that aren't one plain curve leg each, so their scale is unknown
+K_MIN_N, K_MAX_SPREAD = 10, K_TOL
 TRIGGER, MAX_FIRST = 0.60, 0.97
 MAX_AGE_S, MAX_BELOW_PCT = 12 * 3600.0, 15.0
 WAIT_S, STOP_S, AFTER_S = 120 * 60.0, 120 * 60.0, 420.0
@@ -195,7 +221,12 @@ async def candles(api: PumpSwapApi, mint: str, a: float, z: float,
 
 async def curve_k(api: PumpSwapApi, mint: str, before: float) -> tuple[float, int, float] | None:
     """(k, trades used, their spread q90/q10 - 1) of the coin's curve from its curve trades before `before` (see
-    PROGRESS above), or None without any."""
+    PROGRESS above), or None without any. The identity holds for one plain constant-product leg whose fill price
+    excludes fees; the trade that completes the curve is left out (pump.fun can split it into a curve leg and a pool
+    leg, and a combined record isn't one ordinary swap: its post-trade virtual tokens would read at or under the
+    curve's end), as is any trade whose two prices are too close to tell apart. Whether every API field has exactly
+    that meaning isn't proven here; the acceptance rule (K_MIN_N, K_MAX_SPREAD, in to_coin) turns away a coin whose
+    trades disagree."""
     ks = []
     cursor = f"9999999999999999999999-{int(before * 1000)}"
     for _ in range(3):
@@ -208,8 +239,10 @@ async def curve_k(api: PumpSwapApi, mint: str, before: float) -> tuple[float, in
                 r = float(t["priceSol"]) / float(t["fillPriceSol"])
             except (KeyError, TypeError, ValueError, ZeroDivisionError):
                 continue
+            if b <= 0 or abs(r - 1) <= 1e-5:                  # a tiny trade's ratio is all rounding (and r = 1: no vt)
+                continue
             vt = b / (r - 1) if t.get("type") == "buy" else b / (1 - r)
-            if b > 0 and abs(r - 1) > 1e-5 and vt > 0:      # a tiny trade's ratio is all rounding
+            if vt > VT_END * (1 + 1e-4):                     # not the completing trade, nor a nonsense one
                 ks.append(q / b * r * vt * vt)
         page = (d or {}).get("pagination") or {}
         if len(ks) >= 50 or not page.get("hasMore"):
@@ -288,8 +321,11 @@ async def trade_path(api: PumpSwapApi, mint: str, a: float, z: float,
                      max_pages: int = 200) -> tuple[list, list, bool]:
     """1-second prices from the coin's own trades, `a` to `z`: (QUOTE closes, SOL closes, reached `a`). Each trade's
     marginal price in the quote is quote amount / tokens x (marginal / fill, both in SOL); a second's close is its
-    last trade (slot, index). For set H, whose 1-second candles pump.fun no longer keeps: on Oct 21's coins these
-    closes match the candles' (median ratio 1.000, 80% of seconds within 2%, both before and after graduation)."""
+    last trade (slot, index), bucketed explicitly into the whole second it happened in (a candle is stamped with
+    the start of its second). For set H, whose 1-second candles pump.fun no longer keeps: on Oct 21's coins these
+    closes match the candles' (median ratio 1.000, 80% of seconds within 2%, both before and after graduation).
+    The slotIndexId order and whole-second timestamps are what pump.fun's API returned in the samples read, not a
+    documented contract."""
     cursor, rows, reached = f"9999999999999999999999-{int(z * 1000)}", [], False
     for _ in range(max_pages):
         d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
@@ -307,9 +343,9 @@ async def trade_path(api: PumpSwapApi, mint: str, a: float, z: float,
             break
         cursor = nxt["nextCursor"]
     last: dict[float, tuple[float, float]] = {}
-    for _, ts, pq, ps in sorted(rows):
+    for _, ts, pq, ps in sorted(rows):       # slot order; each trade in the second it happened in, as candles are
         if a <= ts <= z and pq > 0:
-            last[ts] = (pq, ps)
+            last[float(int(ts))] = (pq, ps)
     return sorted((t, v[0]) for t, v in last.items()), sorted((t, v[1]) for t, v in last.items()), reached
 
 
@@ -442,6 +478,8 @@ def to_coin(q: str, sym: str | None, d: dict) -> tuple[dict | None, str]:
     s1q = d.get("s1q") or []
     if not d.get("k"):
         return None, "no curve trades"
+    if (d.get("k_n") or 0) < K_MIN_N or (d.get("k_spread") or 0) > K_MAX_SPREAD:
+        return None, "k not settled by its trades"
     if len(s1q) < 5:
         return None, "no prices"
     if q == "SOL" and abs(d["k"] / PUMP_CURVE_K - 1) > K_TOL:
@@ -454,15 +492,24 @@ def to_coin(q: str, sym: str | None, d: dict) -> tuple[dict | None, str]:
             "qs": qs, "q": q, "sym": sym}, ""
 
 
-def quote_move(c: dict, t0: float, t1: float) -> float:
-    """The quote's SOL price at `t1` over that at `t0` (1 for SOL coins), from the nearest earlier seconds."""
+QS_STALE_S = 120.0     # a quote's SOL price older than this isn't its price now
+
+
+def quote_move(c: dict, t0: float, t1: float) -> float | None:
+    """The quote's SOL price at `t1` over that at `t0` (1 for SOL coins), from the nearest earlier seconds; None
+    when either has no SOL price from the QS_STALE_S before it (seventh review, finding 8: a missing one read as no
+    move, and one before the first point took a later one)."""
     qs = c["qs"]
-    if c["q"] == "SOL" or not qs:
+    if c["q"] == "SOL":
         return 1.0
     ts = [t for t, _ in qs]
-    a = qs[max(0, eb.bisect.bisect_right(ts, t0) - 1)][1]
-    b = qs[max(0, eb.bisect.bisect_right(ts, t1) - 1)][1]
-    return b / a
+    out = []
+    for t in (t0, t1):
+        i = eb.bisect.bisect_right(ts, t) - 1
+        if i < 0 or t - ts[i] > QS_STALE_S:
+            return None
+        out.append(qs[i][1])
+    return out[1] / out[0]
 
 
 def exit_times(c: dict, entry_t: float) -> tuple[float, float]:
@@ -470,19 +517,21 @@ def exit_times(c: dict, entry_t: float) -> tuple[float, float]:
     g = c["g"]
     if g is None or g > entry_t + STOP_S:
         return entry_t + STOP_S, entry_t + STOP_S
-    p30 = eb.traded(c, g + 30)
+    p30 = eb.known(c, g + 30)
     return g + 300, (g + 30 if p30 is not None and p30 < 1.1 * GRAD_PRICE_SOL else g + 300)
 
 
 def hybrid_exit(c: dict, entry_t: float, entry_frac: float) -> float | None:
-    """The hybrid: at g+30 sell a coin under 1.1x its graduation price, else at g+300; the time stop otherwise."""
+    """The hybrid: at g+30 sell a coin under 1.1x its graduation price, else at g+300; the time stop otherwise. The
+    call reads the last second closed by g+30 (THE CLOCK, research/entry_bias_study.py; seventh review, finding 8:
+    it read the second starting at g+30); the sale trades in the second it lands in."""
     g = c["g"]
     if g is None or g > entry_t + STOP_S:
         return eb.one_exit(c, entry_t, entry_frac)
-    p30 = eb.traded(c, g + 30)
+    p30 = eb.known(c, g + 30)
     if p30 is None or g + 300 > c["s1_end"]:
         return None
-    p = p30 if p30 < 1.1 * GRAD_PRICE_SOL else eb.traded(c, g + 300)
+    p = eb.traded(c, g + 30) if p30 < 1.1 * GRAD_PRICE_SOL else eb.traded(c, g + 300)
     return p / (entry_frac * GRAD_PRICE_SOL) - 1 if p else None
 
 
@@ -492,14 +541,18 @@ def run(coins: list[dict]) -> list[dict]:
     for c in coins:
         for ph in range(5):
             r = eb.rule_1s(c, phase=float(ph))
-            if not r["buy"]:
+            if not r["buy"] and r.get("why") != "no exit price":
                 continue
+            # a buy whose exit has no price stays a buy (seventh review, finding 8: it dropped out of the count)
+            ret = r["ret"] if r["buy"] else None
             h = hybrid_exit(c, r["fill_t"], r["entry"])
             x1, x2 = exit_times(c, r["fill_t"])
             m1, m2 = quote_move(c, r["fill_t"], x1), quote_move(c, r["fill_t"], x2)
-            out.append({"mint": c["mint"], "q": c["q"], "ph": ph, "ret": r["ret"], "hyb": h,
-                        "ret_sol": (1 + r["ret"]) * m1 - 1, "hyb_sol": None if h is None else (1 + h) * m2 - 1,
-                        "move": m2 - 1, "grad": r["grad"], "entry": r["entry"]})
+            out.append({"mint": c["mint"], "q": c["q"], "ph": ph, "ret": ret, "hyb": h, "fill_t": r["fill_t"],
+                        "ret_sol": None if ret is None or m1 is None else (1 + ret) * m1 - 1,
+                        "hyb_sol": None if h is None or m2 is None else (1 + h) * m2 - 1,
+                        "move": None if m2 is None else m2 - 1, "grad": r["grad"], "entry": r["entry"],
+                        "call": exit_times(c, r["fill_t"])[1]})
     return out
 
 
@@ -525,7 +578,7 @@ def diff_ci(a: list[dict], b: list[dict], key: str, book, boot: int = 2000) -> s
     def groups(rows):
         by: dict[str, list[float]] = defaultdict(list)
         for r in rows:
-            if r[key] is not None:
+            if r[key + "_sol"] is not None:
                 by[r["mint"]].append(book.renet(eb.ZERO, r[key + "_sol"] * 100, r["grad"]) - SWAP_PTS[r["q"]])
         return list(by.values())
     ga, gb = groups(a), groups(b)
@@ -557,14 +610,20 @@ def table(label: str, coins: list[dict], rows: list[dict], book) -> None:
             continue
         gross = st.mean(r[key] for r in xs) * 100
         net = st.mean(book.renet(eb.ZERO, r[key] * 100, r["grad"]) for r in xs)
-        sol = [book.renet(eb.ZERO, r[key + "_sol"] * 100, r["grad"]) - SWAP_PTS[r["q"]] for r in xs]
-        stress = st.mean(x - 2.0 + SWAP_PTS[r["q"]] for x, r in zip(sol, xs))
+        xq = [r for r in xs if r[key + "_sol"] is not None]
+        sol = [book.renet(eb.ZERO, r[key + "_sol"] * 100, r["grad"]) - SWAP_PTS[r["q"]] for r in xq]
+        stress = st.mean(x - 2.0 + SWAP_PTS[r["q"]] for x, r in zip(sol, xq)) if sol else float("nan")
         pts = sum(sol) / 5 / n
         jack = sum(r[key] >= 2.0 for r in xs) / 5
+        # kept in the count, not in the means: a buy without an exit price, one without the quote's SOL price
+        gaps = (f"; {(len(rows) - len(xs)) / 5:.1f} buys without an exit price" if len(xs) < len(rows) else "") + (
+            f"; {(len(xs) - len(xq)) / 5:.1f} without the quote's SOL price" if len(xq) < len(xs) else "")
         print(f"\n      {name:<10} never graduated {ng:.0%}; gross {gross:+.1f}% a buy; net {net:+.1f}% (book "
-              f"costs, in the quote); in SOL with the quote's swaps {st.mean(sol):+.1f}% {coin_ci(xs, sol)} (2 "
-              f"points of swaps: {stress:+.1f}%); {pts:+.1f} points a coin at 60%+; 3x+ {jack:.1f}", end="")
-    moves = [r["move"] * 100 for r in rows if r["q"] != "SOL"]
+              f"costs, in the quote); in SOL with the quote's swaps "
+              + (f"{st.mean(sol):+.1f}% {coin_ci(xq, sol)}" if sol else "n/a")
+              + f" (2 points of swaps: {stress:+.1f}%); {pts:+.1f} points a coin at 60%+; 3x+ {jack:.1f}{gaps}",
+              end="")
+    moves = [r["move"] * 100 for r in rows if r["q"] != "SOL" and r["move"] is not None]
     if moves:
         print(f"\n      the quote against SOL over the hold: mean {st.mean(moves):+.2f}%, "
               f"sd {st.pstdev(moves):.2f}%", end="")
@@ -595,6 +654,51 @@ def by_quote(coins: list[dict], rows: list[dict], book, sol: bool = True) -> Non
                         ("  TTWO", lambda q: q == "TTWO"), ("  ANTHRP", lambda q: q == "ANTHRP"),
                         ("  other", lambda q: q == "other")):
         table(label, [c for c in coins if pick(c["q"])], [r for r in rows if pick(r["q"])], book)
+
+
+def method_check(hc: list[dict], oc: list[dict]) -> None:
+    """The trade-built prices (H) against the candles (O) on the SOL coins in both sets, decision by decision
+    (seventh review, finding 8: buy counts and matched returns alone don't show the same decisions): each (coin,
+    phase) as bought, bought without an exit price, or not, in a full table with why they disagree; on the ones both
+    buy, the fill time, the entry price, the hybrid's call (sold at g+30 or held) and the 300-s return."""
+    hm, om = {c["mint"]: c for c in hc if c["q"] == "SOL"}, {c["mint"]: c for c in oc}
+    both = sorted(set(hm) & set(om))
+    if not both:
+        return
+    kind = lambda r: "buy" if r["buy"] else "unpriced" if r.get("why") == "no exit price" else "no"  # noqa: E731
+    cells, why = defaultdict(int), defaultdict(int)
+    dt, dp, dr, same_call = [], [], [], [0, 0]
+    for m in both:
+        for ph in range(5):
+            a, b = eb.rule_1s(hm[m], phase=float(ph)), eb.rule_1s(om[m], phase=float(ph))
+            cells[(kind(a), kind(b))] += 1
+            if kind(a) != kind(b):
+                why[(a.get("why") or "bought", b.get("why") or "bought")] += 1
+            if "fill_t" in a and "fill_t" in b:
+                dt.append(abs(a["fill_t"] - b["fill_t"]))
+                dp.append(abs(a["entry"] / b["entry"] - 1) * 100)
+                ca, cb = exit_times(hm[m], a["fill_t"])[1], exit_times(om[m], b["fill_t"])[1]
+                if hm[m]["g"] is not None and om[m]["g"] is not None:
+                    same_call[0] += (ca - hm[m]["g"] < 100) == (cb - om[m]["g"] < 100)
+                    same_call[1] += 1
+                if a["ret"] is not None and b["ret"] is not None:
+                    dr.append((a["ret"] - b["ret"]) * 100)
+    ks = ("buy", "unpriced", "no")
+    print(f"   method check, the {len(both)} SOL coins in both sets, each (coin, phase), trades (rows) by candles:")
+    print("      " + " " * 10 + "".join(f"{k:>10}" for k in ks))
+    for x in ks:
+        print(f"      {x:<10}" + "".join(f"{cells[(x, y)]:>10}" for y in ks))
+    if why:
+        print("      where they disagree (trades' reason / candles'): "
+              + "; ".join(f"{a} / {b} {n}" for (a, b), n in sorted(why.items(), key=lambda kv: -kv[1])))
+    if dt:
+        dt.sort()
+        dp.sort()
+        print(f"      on the {len(dt)} both buy: the fill a median {st.median(dt):.0f} s apart (max {dt[-1]:.0f}), "
+              f"the entry price a median {st.median(dp):.1f}% apart (q90 {dp[int(.9 * len(dp))]:.1f}%); the hybrid's "
+              f"call the same on {same_call[0]} of {same_call[1]}"
+              + (f"; the 300-s return a median {st.median(map(abs, dr)):.1f} points apart, {st.mean(dr):+.1f} on "
+                 f"average" if dr else ""))
 
 
 def main() -> None:
@@ -675,6 +779,13 @@ def main() -> None:
         orows = run(oc)
         table("SOL (O)", oc, orows, book)
         nons = [r for r in hrows if r["q"] != "SOL"]
+        sols = [r for r in hrows if r["q"] == "SOL"]
+        # like for like first (seventh review, finding 9): H's own SOL coins went through the same selection and the
+        # same trade-built prices; O differs in both (it applies the 15%-below-high filter, its own trigger, its
+        # candles) and is matched only on the hours overall, not coin by coin. Graduates only in both, and coins
+        # resampled alone (shared hours and operators would widen these): exploration, not the quote's effect.
+        print(f"   not SOL (H) minus SOL (H), same pipeline, a buy in SOL: the 300 s sale "
+              f"{diff_ci(nons, sols, 'ret', book)}; the hybrid {diff_ci(nons, sols, 'hyb', book)}")
         print(f"   not SOL (H) minus SOL (O), a buy in SOL: the 300 s sale {diff_ci(nons, orows, 'ret', book)}; the "
               f"hybrid {diff_ci(nons, orows, 'hyb', book)}")
         print("\n== why: after graduation (the price over the graduation price)")
@@ -693,18 +804,7 @@ def main() -> None:
                   + (f", a median {st.median(a['buys'] for a in have):.0f} buys, {st.median(a['sol'] for a in have):.1f}"
                      f" SOL" if have else "")
                   + (f"; the pool's first 5 min were {st.median(sells):.0%} sells (SOL value, median)" if sells else ""))
-        # the same SOL coins in both: the trade-built prices against the candles, buy for buy
-        om = {(r["mint"], r["ph"]): r for r in orows}
-        both = [(r, om[(r["mint"], r["ph"])]) for r in hrows if r["q"] == "SOL" and (r["mint"], r["ph"]) in om]
-        hm = {c["mint"] for c in hc if c["q"] == "SOL"} & {c["mint"] for c in oc}
-        if hm:
-            hb = sum(r["q"] == "SOL" and r["mint"] in hm for r in hrows) / 5
-            ob = sum(r["mint"] in hm for r in orows) / 5
-            diff = [a["ret"] - b["ret"] for a, b in both]
-            if diff:
-                print(f"   check, the {len(hm)} SOL coins in both sets: buys {hb:.1f} (trades) vs {ob:.1f} (candles); on "
-                      f"the {len(both)} (coin, phase) buys in both, the 300-s return (trades minus candles) differs by "
-                      f"a median {st.median(map(abs, diff)) * 100:.1f} points, {st.mean(diff) * 100:+.1f} on average")
+        method_check(hc, oc)
 
 
 if __name__ == "__main__":

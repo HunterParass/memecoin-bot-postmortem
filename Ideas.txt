@@ -3723,7 +3723,7 @@ and graduation price curves (`memebot migration-curve`).
     - Of the graduates, about a third are our kind (Oct 4-5 market map: 342 of 1,049). The rest are one-buy launches
       no bot can buy (46%), Mayhem coins with no buyback (15%) and coins quoted in USDC or other assets (6%).
     - The scanner already sees our kind (the Oct 6 capture check: 7 of 7, a median 68 s before graduating; on the
-      new source, Oct 21: 45 of 45, none of the rule's buys lost, #340).
+      new source, Oct 21: 45 of 45, none of the rule's buys lost: no miss seen in that sample, #340).
     On F (Oct 2-14, all hours):
     - 260 triggers a day at 60%, of which 163 graduate.
     - The bot would buy 56 of those 163, plus ~9 a day that never graduate.
@@ -3742,35 +3742,46 @@ and graduation price curves (`memebot migration-curve`).
     - uptime: every hour the PC is off costs ~2-3 coins; the opportunity ledger now shows the scanner's uptime;
     - coins quoted in USDC and other assets (~6% of graduations, about +13% on our kind): BOOST buys them too, but
       the scanner trades SOL curves only and the market map found them worse after graduation; tested with our
-      rule in #339: they lose;
+      rule in #339: they did worse in every comparison, not enough reason to add them;
     - the trigger filters (age over 12 h, 15%+ below the high): small and researched before.
     IMPORTANCE 6 | RISK - | COST free | EFFORT done | MY CALL: KEEP THE LOOK; 24/7 UPTIME; READ THE ENTRY-RULES LINE
 
-339. Coins quoted in PUMP, USDC and other tokens (the owner's question, Oct 21)   [MEASURED: THEY LOSE]
-    research/quote_coin_study.py (and research/quote_watch.py, a live watcher).
+339. Coins quoted in PUMP, USDC and other tokens (the owner's question, Oct 21)   [MEASURED: NOT ENOUGH REASON]
+    research/quote_coin_study.py (and research/quote_watch.py, a live watcher). Rerun Oct 21 after the seventh
+    outside review's fixes (finding 7-9; the numbers below are the rerun's).
     How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something other than SOL. The scanner could
     trigger on 45 of them (28 in PUMP, 17 in other tokens; every USDC one was a Mayhem coin or a one-buy launch),
     next to 342 SOL coins of our kind: +13% coins a day. Live on Oct 21 (night): 12 of pump.fun's 136 graduations
     (8.8%).
-    The rule on them, Oct 4-5 graduates only (the flattering case for both sides), a buy in SOL after costs:
-    - not SOL (40 coins, 13.8 buys): -22% with the 300 s sale, -8% with the hybrid;
-    - SOL graduates of the same hours (333 coins, 135 buys): +18% and +18%;
-    - the difference: -40 points [-66, -10] and -27 points [-49, +0.5].
+    The rule on them, Oct 4-5 graduates only, a buy in SOL after costs (300 s sale / hybrid):
+    - not SOL (36 coins, 12.2 buys): -26% / -11%; PUMP -20% / -1%, other quotes -46% / -44%;
+    - SOL coins built the same way (37 coins, 15.0 buys): +47% / +22%;
+    - SOL graduates of the same hours on candles (333 coins, 135 buys): +18% / +18%;
+    - the difference: -73 points [-120, -24] / -33 [-69, +8] against the first, -44 [-71, -12] / -28 [-50, -1]
+      against the second.
+    Neither control is a fair measure of what the quote itself does: both sides are graduates only (flattering
+    each by a different amount), the selections differ (the 15%-below-high filter, how the trigger is found), and
+    nothing is matched hour by hour or by operator. Never-graduates aren't a bound either way. Exploration.
     Why: they sell off after graduating. Five minutes after graduation a PUMP coin sits at a median 0.54x its
     graduation price (20% above it), a SOL coin at 0.93x (46% above). The buyback agent buys them as it buys SOL
     coins (found in 43 of 45 pools, 25 buys, ~13.4 SOL; on SOL coins 25 buys, 15.0 SOL) and their pools' first 5
     minutes are as balanced (~50% sells), yet the price falls. The quote's own move against SOL over a hold and
     the swap into PUMP cost next to nothing; that isn't it either.
     How it was measured (the hard part): each curve's constant comes from its own trades, so prices in any quote
-    sit exactly on the graduation-price scale (every SOL curve reads the standard constant to 1 in 10^5). Oct 4-5's
-    1-second candles are gone from pump.fun, so those prices were rebuilt from the trades; on 37 SOL coins priced
-    both ways the results agree (15.0 vs 15.2 buys, returns a median 0.9 points apart, both strongly positive).
-    Live Oct 21, 03:08-10:58 UTC: 11 non-SOL coins reached 60%, the rule bought 3.0 and lost 32% / 24% a buy (300 s
+    sit exactly on the graduation-price scale (every SOL curve reads the standard constant to 1 in 10^5). A coin
+    is used only if its trades agree on the constant within 2%: 8 coins, all non-SOL, read 3% to 114%, and 4 of
+    them had been in the first table. Oct 4-5's 1-second candles are gone from pump.fun, so those prices were
+    rebuilt from the trades. On 37 SOL coins priced both ways, decision by decision, 176 of 185 (coin, scan phase)
+    agree on buy or not. The other 9 come from the graduation's timing. On the 71 both buy, the fill is a median
+    0 s apart, the entry 0.1%, the hybrid's call the same on all 71, the return a median 0.9 points apart. That is
+    approximate reconstruction, not identical decisions. The seventh review's other fixes: the hybrid's g+30 call
+    reads a completed second, a missing quote price stays missing, and an unpriced buy is counted.
+    Live Oct 21, 03:08-10:58 UTC: 9 non-SOL coins reached 60%, the rule bought 3.0 and lost 32% / 24% a buy (300 s
     sale / hybrid); too few to read alone, but the same direction.
-    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: DON'T EXTEND THE SCANNER; RE-CHECK ONLY IF A LONGER
-    LIVE WATCH SHOWS NON-SOL GRADUATES HOLDING UP
+    IMPORTANCE 4 | RISK - | COST free | EFFORT done | MY CALL: NOT ENOUGH REASON TO EXTEND THE SCANNER (NOT PROOF
+    THEY LOSE); A FROZEN FORWARD COMPARISON, NEVER-GRADUATES INCLUDED, WOULD SETTLE IT
 
-340. Does the scanner's board show every coin the rule would buy? (more coins a day, Oct 21)   [MEASURED: YES]
+340. Does the scanner's board show every coin the rule would buy? (more coins a day, Oct 21)   [NO MISS SEEN]
     research/board_capture_study.py, on the live quote watch (Oct 21, 03:08-09:00 UTC).
     Since Oct 16 the scanner's only source is pump.fun's "graduating" board (#319). #338's "the scanner sees our
     kind" came from a 7-coin check on the old source, so this checks the board on a whole night of graduations.
@@ -3778,11 +3789,16 @@ and graduation price curves (`memebot migration-curve`).
       DBC, not pump.fun's curve: the bot can't and doesn't trade them), 77 one-buy launches and 45 of our kind. No
       Mayhem coins graduated that night.
     - All 45 of our kind were on the graduating board before graduating, first seen a median 2.8 min before.
-    - The rule would buy 7.8 of them if it saw each at its first 60%, and 7.8 as the board actually showed them:
-      none lost to the source.
-    So there is no hidden pool of coins the board misses; more coins a day has to come from elsewhere (uptime,
-    nights, #338).
-    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO FIX; THE BOARD IS A COMPLETE SOURCE
+    - The rule would buy 7.8 of them if it saw each at its first 60%, and 7.8 as the board actually showed them.
+    - The polls (added after the seventh review): 1,407 answered, gaps a median 20 s, at most 46 s. Every one of
+      the 45 polls made while one of our coins stood at 85%+ listed it. The graduated board's polls overlapped by
+      a median 137 coins, but once by just 1, so a busier night could drop graduations from the denominator.
+    The seventh review (finding 10) showed the first write-up's proof was wrong: the rule doesn't need 22
+    continuous seconds at 85%, a price above 85% isn't a place in a ranked top-150 board, and the 20 s poll is a
+    target, not a maximum. So: no miss seen in this sample (45 graduates, one night), not a proof that the board is
+    complete. What would settle it: a launch and migration list independent of pump.fun, the watch's timed poll
+    completions (now written to polls.jsonl), and never-graduates.
+    IMPORTANCE 3 | RISK - | COST free | EFFORT done | MY CALL: NOTHING TO FIX NOW; "THE BOARD IS COMPLETE" WITHDRAWN
 
 341. A cost audit on other wallets' real fills at our size (sixth outside review, Part B, Oct 21)   [PROPOSED]
     The cheapest way to check the cost model without spending our own money: what wallets buying BOOST coins at our
@@ -3800,14 +3816,25 @@ and graduation price curves (`memebot migration-curve`).
     - Compare what each received with the finite-size quote from the reserves at that moment, so the price's own
       move, the fees and the trade's impact are separate. Fees are decoded from the fee program's configuration
       at the time, not assumed (they're dynamic).
-    - Report the mean, median, 95th percentile and worst cases, clustered by day and wallet, and extend only to reach
-      a frozen precision (a one-point half-width on the mean extra drag).
+    - Report the mean, median, 95th percentile and worst cases, clustered by day and wallet, on a FIXED maximum
+      sample: 400 buys and 400 sale legs, read once at the end (seventh review, finding 12: an interval looked at
+      again and again shouldn't decide when to stop). The one-point half-width on the mean extra drag is reported,
+      not used as a stopping rule.
+    - Frozen before it runs, with the rest: how wallets are chosen (the first qualifying buy of each wallet and
+      mint, in time order), which sale legs count (the first sale after each window opens), and how partial and
+      unmatched sales are treated (a partial sale counts in proportion; a buy never sold is kept, marked unmatched,
+      and its cost reported without a sale).
+    - What it can't measure: our own decision-to-landing delay and how often our attempts fail (an attempt that
+      never landed leaves no swap to sample, and another wallet's submission time isn't visible). Those need the
+      bot's own live attempts. Failed transactions pay fees too, and pump.fun's fee depends on market cap: both
+      go in the model.
     What we have already: pump.fun's trade records give every curve trade's marginal and fill price (Ideas #339's
     method), so the mechanical price impact is exact without any RPC; fees, rent and failed attempts need the
     transactions themselves.
     Break-even: the edge F showed is erased by 8.1 points of extra drag beyond the book's costs (11.5 beyond the
     audited ones); the planning forecast (+2.8) by about 2.8.
-    IMPORTANCE 7 | RISK - | COST free (RPC reads) | EFFORT M | MY CALL: RUN IT AFTER THE SCORER, BEFORE ANY LIVE STAGE
+    IMPORTANCE 7 | RISK - | COST free (RPC reads) | EFFORT M | MY CALL: FREEZE ITS DESIGN NOW (ABOVE); RUN IT BEFORE
+    THE SCORER'S CLOCK STARTS AND BEFORE ANY LIVE STAGE (research/EDGE_TEST.md, the seventh review's order)
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

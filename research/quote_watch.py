@@ -15,8 +15,10 @@ coins, so this watches live, as the never-graduate watches did (research/nongrad
                    quote (the share of non-SOL coins among them) and boost_mode (NONE: a Mayhem coin; saved from Oct 21
                    07:10 UTC; research/board_capture_study.py reads it from each coin's record)
 
-Appends JSON lines to data/quote_watch/: board.jsonl, chain.jsonl, graduated.jsonl. Resumable; reads nothing
-private and trades nothing.
+Appends JSON lines to data/quote_watch/: board.jsonl, chain.jsonl, graduated.jsonl, and polls.jsonl (every board
+poll, answered or not, with when it finished: the gaps the capture study needs; from the Oct 21 evening version).
+POLL_S is a target: the board, the chain batches and the graduated board run one after another, with retries, so a
+gap can be longer. Resumable; reads nothing private and trades nothing.
 
   python research/quote_watch.py --hours 2       # run in pieces; each piece appends
 """
@@ -81,6 +83,9 @@ async def main(hours: float) -> None:
             now = time.time()
             d = await get_json(c, f"{API}/coins/boards/graduating", limit=150, chains=CHAIN)
             coins = (d or {}).get("coins") or []
+            with open(OUT / "polls.jsonl", "a") as fh:   # every poll, answered or not, and when it finished
+                fh.write(json.dumps({"t": round(now, 1), "done": round(time.time(), 1), "ok": d is not None,
+                                     "n": len(coins)}) + "\n")
             with open(OUT / "board.jsonl", "a") as fh:
                 for x in coins:
                     fh.write(json.dumps({"t": round(now, 1), "mint": x["mint"], "q": x.get("quote_mint"),

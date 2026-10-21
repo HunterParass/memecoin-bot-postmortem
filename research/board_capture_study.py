@@ -9,9 +9,22 @@ DATA: research/quote_watch.py's live watch (the same board read every 20 s, and 
 from Oct 21). For every SOL coin that graduated during the watch: pump.fun's record (created, program, boost_mode:
 NONE is a Mayhem coin; the graduated board also lists other launchpads' coins, Meteora DBC on Oct 21, left apart),
 its graduation time (PumpSwap's pool) and, for our kind (not Mayhem, not a one-buy launch), its 1-second candles
-from 2 h before graduation to g+310 s. A coin the rule could buy sits at 85%+ for at least 22 s
-before graduating (the look at +15 s, the fill at +7 s), longer than the watch's 20-s polls, so "the rule would have
-bought it and it was never on the board" is a miss of the source itself, not of the watch's polling.
+from 2 h before graduation to g+310 s.
+
+WHAT IT CAN AND CAN'T SHOW (seventh outside review, finding 10). An earlier version argued that a coin the rule
+could buy sits at 85%+ for at least 22 s, longer than the watch's polls, so a miss would be the source's. That
+doesn't hold: the rule reads discrete looks and a later fill, not 22 continuous seconds at 85%; time above a price
+isn't time inside a ranked top-150 board; and the watch's 20 s is a target, not a maximum (the board, the chain
+batches and the graduated board run one after another, with retries). So this measures, it doesn't prove:
+  - the gaps between the board polls that answered (POLLS below);
+  - per poll, whether each of our coins sitting at 85%+ before graduating was on the board then;
+  - whether the graduated board (the latest ~150, read every 10 min) overlapped from one poll to the next (no
+    overlap: graduations between them could have scrolled off unseen).
+Its denominator is still the graduated board itself: graduates only (no never-graduates), coins graduating within a
+minute of launch set apart by that proxy, and no list independent of pump.fun's. An independent launch and
+migration list (the chain's own migration events), the watch's timestamped poll completions (quote_watch.py writes
+polls.jsonl from Oct 21 evening) and never-graduates would settle whether the board is a complete source; until
+then "the board is complete" is withdrawn: no miss was seen in this sample.
 
 THE RULE: research/entry_bias_study.rule_1s on the candles as if the coin were seen at its first second at 60% (the
 scan grid's five phases averaged), skipped if that was 12 h+ after launch or already past 97%. Graduates only (the
@@ -20,7 +33,13 @@ graduated board lists no never-graduates).
 RESULTS (Oct 21, 03:08-09:00 UTC; Ideas #340): 357 SOL-quoted graduations on the board: another launchpad's 235
 (Meteora DBC), 77 one-buy launches, 45 of our kind, no Mayhem coins. All 45 were on the graduating board before
 graduating (first seen a median 2.8 min before). The rule would buy 7.8 of them seen at their first 60%, and 7.8 as
-the board showed them: none lost to the source.
+the board showed them: no miss seen in this sample (45 graduates, one night), which isn't a proof of completeness.
+POLLS (rerun after the seventh review): 1,407 board polls answered; the gaps between them a median 20 s, q90 20 s,
+max 46 s, none over a minute. 45 polls were made while one of our coins stood at 85%+ before graduating (on 23 of
+the 45 coins; the other 22 crossed 85% and graduated between polls), and the board listed the coin in all 45. The
+graduated board's 49 polls shared a median 137 coins with the one before, but once only 1: that 10 minutes nearly
+scrolled off graduations unseen (another launchpad's burst), so a busier night could lose coins from this
+denominator. Within this sample: no miss of the source seen, at the poll level or the rule's.
 
   python research/board_capture_study.py --download    # after a watch (resumable)
   python research/board_capture_study.py
@@ -127,6 +146,56 @@ def as_seen(d: dict) -> dict | None:
     return {"mint": d["mint"], "g": g, "trig": trig, "s1": s1, "s1_end": g + AFTER_S, "price": p0, "t85": None}
 
 
+def polls_line(seen: dict[str, list[float]]) -> None:
+    """The board polls that answered and the gaps between them (a failed poll writes nothing: its gap shows here),
+    and the graduated board's overlap from one poll to the next."""
+    polls = sorted({t for v in seen.values() for t in v})
+    gaps = sorted(b - a for a, b in zip(polls, polls[1:]))
+    if gaps:
+        long = [x for x in gaps if x > 60]
+        print(f"   the board polls that answered: {len(polls)}; the gap between them a median {st.median(gaps):.0f} s, "
+              f"q90 {gaps[int(.9 * len(gaps))]:.0f} s, max {gaps[-1]:.0f} s; {len(long)} over 60 s "
+              f"({sum(long) / 60:.0f} min in all)")
+    g: dict[float, set] = defaultdict(set)
+    for line in open(W / "graduated.jsonl"):
+        r = json.loads(line)
+        g[r["t"]].add(r["mint"])
+    ts = sorted(g)
+    ov = [len(g[b] & g[a]) for a, b in zip(ts, ts[1:])]
+    if ov:
+        print(f"   the graduated board: {len(ts)} polls, up to {max(b - a for a, b in zip(ts, ts[1:])) / 60:.0f} min "
+              f"apart, each sharing a median {st.median(ov):.0f} and at least {min(ov)} coins with the one before "
+              f"(0 would mean graduations between them could have scrolled off unseen)")
+
+
+def at85_polls(ours: list[dict], seen: dict[str, list[float]]) -> None:
+    """For each of our coins, the board polls made while its last closed second stood at 85%+ before it graduated,
+    and how many of them listed it: a coin at the buy level that a poll didn't list is a moment the source missed."""
+    polls = sorted({t for v in seen.values() for t in v})
+    made = listed = coins = 0
+    never = []
+    for d in ours:
+        s1, g = d.get("s1") or [], d["g"]
+        if not s1:
+            continue
+        c = {"s1": s1}
+        lo = s1[0][0]
+        mine = set(seen.get(d["mint"], []))
+        at = [t for t in polls if lo <= t < g and (eb.known(c, t) or 0) >= eb.BUY_FRAC * GRAD_PRICE_SOL]
+        if not at:
+            continue
+        coins += 1
+        made += len(at)
+        hit = sum(t in mine for t in at)
+        listed += hit
+        if not hit:
+            never.append(d)
+    if made:
+        print(f"   polls made while one of our coins stood at 85%+ before graduating: {made} (on {coins} coins); the "
+              f"board listed the coin in {listed} ({listed / made:.1%}); coins at 85%+ that no such poll listed: "
+              f"{len(never)}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--download", action="store_true")
@@ -156,6 +225,8 @@ def main() -> None:
     leads = [d["g"] - min(seen[d["mint"]]) for d in on]
     print(f"   our kind on the board before graduating: {len(on)} of {len(ours)}"
           + (f" (first seen a median {st.median(leads) / 60:.1f} min before)" if leads else ""))
+    polls_line(seen)
+    at85_polls(ours, seen)
     buys = via = 0.0
     lost = []
     for d in ours:

@@ -1375,16 +1375,14 @@ class Engine:
         """Count one BOOST scan for the ledger's "up" records: from the first scan to the last, written every
         OPP_UPTIME_S or when the scans stopped for a while (a sleep, a stall, a restart), so a gap is never counted up.
         ok_s (sixth review, finding 6): only the time between two scans that both worked counts as seeing coins; a
-        scan that failed, backed off or ran offline breaks it, so failing for an hour isn't an hour up."""
+        scan that failed, backed off or ran offline breaks it, so failing for an hour isn't an hour up. It measures the
+        coin list's scans, not every read behind a decision (seventh review, finding 5): the on-chain curve reads that
+        failed after a good scan are counted apart (curve_failed; those coins are read again at the next scan)."""
         up = self._opp_up
         if up and (now - up["from"] >= OPP_UPTIME_S or now - up["last"] > OPP_GAP_S):
             gap = now - up["last"] > OPP_GAP_S
             last, ok_last = up["last"], up.get("ok_last")
-            span = {"from": round(up.pop("from"), 1), "to": round(up.pop("last"), 1)}
-            up.pop("ok_last", None)
-            up["ok_s"] = round(up.get("ok_s", 0.0), 1)
-            self._opp("up", None, now, **span, **up)
-            up.clear()
+            self._opp_flush(now)
             if not gap:   # a record full of time: the next goes on from its end, the chain of scans unbroken
                 up.update({"from": last, "last": last, "ok_last": ok_last})
         up.setdefault("from", now)
@@ -1396,6 +1394,18 @@ class Engine:
             up["ok_last"] = now
         else:
             up["ok_last"] = None
+
+    def _opp_flush(self, now: float) -> None:
+        """Write the scans since the last "up" record and start afresh (also at a clean stop: seventh review,
+        finding 5, the last interval was lost)."""
+        up = self._opp_up
+        if up.get("from") is None:
+            return
+        span = {"from": round(up.pop("from"), 1), "to": round(up.pop("last"), 1)}
+        up.pop("ok_last", None)
+        up["ok_s"] = round(up.get("ok_s", 0.0), 1)
+        self._opp("up", None, now, **span, **up)
+        up.clear()
 
     async def _scan_curves(self, coins: list[dict], now: float) -> None:
         """pump.fun's coin records stopped carrying the curve's reserves on Oct 16, so the scanner's standard-curve
@@ -1421,6 +1431,7 @@ class Engine:
             curves = await self.pool_prices.curve_prices([c["mint"] for c in need])
         except Exception as exc:
             log.debug("scan curves on-chain: %s", exc)
+            self._opp_up["curve_failed"] = self._opp_up.get("curve_failed", 0) + 1
             return
         for c in need:
             cp = curves.get(c["mint"])
@@ -3579,6 +3590,7 @@ class Engine:
             if exits:
                 log.info("waiting for %d sale(s) in flight before stopping", len(exits))
                 await asyncio.wait(exits, timeout=self.cfg.execution.confirm_timeout_s + 30)
+            self._opp_flush(self.clock.now())
             self.persist_state()
             await self.notifier.send("status", "memebot stopped. " + self.summary_line())
 
