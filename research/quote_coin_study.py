@@ -48,6 +48,12 @@ SOL <-> quote round trip as measured on Jupiter at 0.05 SOL on Oct 21 (SWAP_PTS:
 0.1, ANTHRP 0.76, thin memecoin quotes 2), and with 2 points of swaps for every quote as a stress. Intervals are 90%,
 resampling coins (a coin's five scan phases move together).
 
+BLINDING: the live set's SOL coins are the forward tests' period (the night test and the edge test read the bot's
+own journal from Oct 17 and Oct 21, research/night_test.py, research/EDGE_TEST.md), so the rule's results on them
+are not printed. An early run did print them for Oct 21 03:08-07:04 UTC (28 coins, 2.8 buys, -24% / -8% a buy, and
+their median 0.79x at g+300): an unplanned look at one night of the night test's window. Those tests' rules were
+frozen before it, and nothing is changed because of it. The non-SOL coins and the counts stay shown.
+
 RESULTS (Oct 21; Ideas #339):
   How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something else: PUMP 34, USDC 14, other 20.
   The scanner could trigger on 45 of them (28 PUMP, 17 other; every USDC one was a Mayhem coin or a one-buy launch),
@@ -76,7 +82,7 @@ RESULTS (Oct 21; Ideas #339):
   coins: 15.0 buys vs 15.2, the 300-s return a median 0.9 points apart (-1.3 on average), and those SOL coins read
   +47% / +22% a buy from their trades (so the method doesn't make the non-SOL loss).
   Live, Oct 21 (3.9 h, night hours, too few to read): PUMP 4 coins at 60%+, 1 buy; its graduates at g+300 0.81x
-  median (25% above), the night's SOL graduates 0.79x (39% above).
+  median (25% above).
   MY CALL: don't extend the scanner to non-SOL quotes. +13% coins at a loss each; re-check only if a longer live
   watch shows non-SOL graduates holding up after graduation.
 
@@ -578,8 +584,12 @@ def after_graduation(label: str, coins: list[dict]) -> None:
     print(f"   {label:<10} {len(gs):>4} graduates: " + "; ".join(cells))
 
 
-def by_quote(coins: list[dict], rows: list[dict], book) -> None:
-    for label, pick in (("SOL", lambda q: q == "SOL"), ("not SOL", lambda q: q != "SOL"),
+def by_quote(coins: list[dict], rows: list[dict], book, sol: bool = True) -> None:
+    """The table by quote. `sol` False: the SOL coins' results stay hidden (the live set; see BLINDING)."""
+    if not sol:
+        n = sum(c["q"] == "SOL" for c in coins)
+        print(f"   SOL         {n:>4} coins at 60%+: results hidden (BLINDING)")
+    for label, pick in ((("SOL", lambda q: q == "SOL"),) if sol else ()) + (("not SOL", lambda q: q != "SOL"),
                         ("  PUMP", lambda q: q == "PUMP"), ("  USDC", lambda q: q == "USDC"),
                         ("  TTWO", lambda q: q == "TTWO"), ("  ANTHRP", lambda q: q == "ANTHRP"),
                         ("  other", lambda q: q == "other")):
@@ -637,8 +647,8 @@ def main() -> None:
         coins.append(c)
     print(f"\n== the rule on the coins whose window is settled ({len(coins)}; left out: "
           + (", ".join(f"{k} {v}" for k, v in skipped.items()) or "none") + ")")
-    by_quote(coins, run(coins), book)
-    for q in ("SOL", "PUMP", "USDC", "TTWO", "ANTHRP", "other"):
+    by_quote(coins, run(coins), book, sol=False)
+    for q in ("PUMP", "USDC", "TTWO", "ANTHRP", "other"):
         after_graduation(q, [c for c in coins if c["q"] == q])
     # the scale's check against the 30-s on-chain reads (exact, but a read and a candle can be a second or two
     # apart, which near graduation is a few percent either way): the median should be 1
