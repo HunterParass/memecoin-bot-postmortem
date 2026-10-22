@@ -182,10 +182,15 @@ the old test is kept, marked as stopped by the settings change. Details at the e
 **The tenth outside review (Oct 22, narrow):** the report could say GO on a day it computed before the bot had
 written it; GO is now the written ledger's alone. Paper now fails an order the way live would when the price moves
 on the way (live's price floor before sending, the slippage limit on-chain), and a manual or alarm sale takes the
-chain's price, not a lagging indexer's. The pool is read every 0.5 s around the hybrid's 30 s call (+0.2 to +0.7
-points a coin it sells, not proven). That exit setting joins the pending update: still one new test number.
+chain's price, not a lagging indexer's. A faster pool read around the hybrid's 30 s call was built, then
+taken out by the eleventh review (on the whole exit it gains nothing).
 Measured for the owner: with 2 BOOST slots the bot takes 68-74% of the rule's buys, with 3 about 85-88% (F,
 Oct 2-16); the slot count is the owner's call (Ideas #344) and doesn't restart the certification.
+
+**The eleventh outside review (Oct 22, narrow):** four findings, all fixed. A GO now needs the written ledger
+and everything settled since; paper's order checks compare the same numbers live does (a test runs both on a grid);
+the faster read at 30 s is gone again. A paired 2-vs-3-slot replay is registered (Ideas #344). No settings changed
+this round: the pending update still starts one new test number.
 
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
@@ -208,7 +213,11 @@ is an execution check, not a profitability test:
 - **Costs:** after 20 round trips, pause if execution drag is more than 2 points over the model.
 - **Buy fee (Ideas #272):** each buy's priority fee 0.0001 or 0.00002 SOL at random; the sale's stays 0.0001.
   Count failures and landing delay by fee; keep 0.0001 unless the cheaper one is clearly no worse (100 trades can
-  only show a large difference).
+  only show a large difference). Primary outcome (eleventh review): net value per assigned buy opportunity, missed
+  and failed buys included; the cheaper fee wins only inside a non-inferiority margin frozen before the first order.
+- **Timings (eleventh review):** every attempt records decision, quote, simulation, send, landing slot and confirmation
+  separately, with the built quote, the minimum out, our price floor and what it paid, unsent refusals included.
+  Not built yet: before the first order.
 - **After any pause:** nothing loosens by itself, and it resumes only with a written diagnosis and your approval.
 
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never

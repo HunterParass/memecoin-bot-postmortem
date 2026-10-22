@@ -490,13 +490,43 @@ Reproduced first: 26 written days of 38 buys (988, under the 1,000 needed) and a
 | Idea | Verdict | What was done |
 |---|---|---|
 | 1. Uptime: the supervisor, autostart and an outside heartbeat | Holds; already built | The owner's weekend list (README: `-AtStartup`, the BIOS "Restore on AC power loss", healthchecks.io) |
-| 2. Poll the pool every 0.5 s around the two sales | Half holds | research/poll_speed_study.py on margin_study's Oct 4-6 tapes, paired: at the ~300 s agent-timed sale nothing at the live path's 1.5-2.5 s to landing (+0.19 [-0.19, +0.68] at best); the review's "1.2 points a second" was the sale's landing latency, not the poll. At the g+30 hybrid's call, +0.24 to +0.72 points a coin it sells, every interval spanning 0, and the shadow book already judges at exactly g+30. Built for the hybrid only: `hybrid_poll_s` 0.5 s from one interval before g+30 until the call is made |
+| 2. Poll the pool every 0.5 s around the two sales | Half holds | research/poll_speed_study.py on margin_study's Oct 4-6 tapes, paired: at the ~300 s agent-timed sale nothing at the live path's 1.5-2.5 s to landing (+0.19 [-0.19, +0.68] at best); the review's "1.2 points a second" was the sale's landing latency, not the poll. At the g+30 hybrid's call, +0.24 to +0.72 points a coin it sells, every interval spanning 0, and the shadow book already judges at exactly g+30. Built for the hybrid only: `hybrid_poll_s` 0.5 s from one interval before g+30 until the call is made (taken out in the eleventh review: on the whole exit it gains nothing) |
 | 3. A lower buy priority fee | Holds as a live question | Ideas #272: a random 0.0001 / 0.00002 SOL per buy in the first live stage (below), never in paper |
 | 4. A third BOOST slot | Holds, larger than the review guessed | F (Oct 2-16, exploratory): with 2 slots the bot takes 68-74% of the rule's buys, with 3 84-88%; the extra buys average the same as the rest. Not changed: Ideas #253 left slots to the owner. `max_positions` isn't in the fingerprint, so it doesn't restart the certification |
 | 5. JitoSOL bought at a discount to its redemption value | Doesn't hold today | One read (Oct 22): Jupiter pays 11 bps under the stake pool's value, the size of the exit fee; the review's 1% trigger is 9x that. Parked |
-| Cost 2: paper fills whatever the price did on the way | Holds | Paper now reads the price as the order is built and again after its latency, and applies live's two checks: the price floor before sending (unsent, no fees) and the slippage on the way (failed, fees paid). Found while fixing it: a manual or alarm sale (`sell_position`) priced its order from the indexer, whose lag after a crash sets a floor live refuses; it now takes the chain's price first |
+| Cost 2: paper fills whatever the price did on the way | Holds | Paper now reads the price as the order is built and again after its latency, and applies live's two checks (compared on the wrong quantities until the eleventh review): the price floor before sending (unsent, no fees) and the slippage on the way (failed, fees paid). Found while fixing it: a manual or alarm sale (`sell_position`) priced its order from the indexer, whose lag after a crash sets a floor live refuses; it now takes the chain's price first |
 | Costs 1, 3, 4, 5: the delay chain, fixed fees, the pads, the 60 SOL curve depth | Known or small | The delay chain needs the live stage (KNOWN AND OPEN); the fees and pads are in research/cost_audit_study.py; at 0.05 SOL a never-graduate's sale moves a ~30 SOL curve by ~0.1% |
 
 Tests: tests/test_review_oct22c.py (the GO from the written ledger, the burst's window, paper's two checks, the
 chain's price for a manual sale); tests/test_paper_requote.py and tests/test_trading.py read prices as the build and
 the landing now do.
+
+## The eleventh review (Oct 22, GPT read-only, narrow, at bdd19b5)
+
+Four Part A findings; all four hold.
+
+| Point | Verdict | What was done |
+|---|---|---|
+| 1. The written-only GO ignored newer evidence: a settled loss, a day still waiting for its scores or a broken bound left a written GO standing | Holds (the tenth round's fix dropped the old condition) | GO needs both: the written ledger passes as of its last day, and everything settled now (the computed days included) passes too. A line says when the ledger's GO is withdrawn for now. Reproduced first |
+| 2. Paper's two checks compared the wrong quantities: impact counted against the slippage (a 9% fall with 1% impact failed a 10% sale live fills), and a move in the order's favour before the build didn't count toward the floor | Holds | Paper compares outputs as live does: the quote (the build's price less fees and the impact, quoted at the build's price) less the slippage against live's floor, then the landing against the quote. A test decides a grid of 324 orders a side both ways (cases within 0.1% of a boundary left out), live's own `_reference_floor` on the same numbers: it fails on the tenth round's code and passes now |
+| 3. The 0.5 s burst was a sleep after each pass (curve reads, pool reads and up to 1 s of exit jobs before it), sped up every held coin's reads, and shared the 8-a-second RPC limit with buys and sales | Holds | Moot: the burst is gone (4) |
+| 4. The poll study fixed the hybrid's call at 30 s; a faster read can call a coin differently | Holds, and it decides | research/poll_speed_study.py now replays the whole exit on every graduate: -0.02 [-1.36, +1.27] to +0.27 points; a 0.5 s read calls ~5% of draws differently, mostly selling a coin rising through 1.1x that the 2 s read keeps, and those are worth what the earlier sales gain. The burst and its setting are taken out; the exit settings are as before bdd19b5, so this round adds nothing to the fingerprint |
+
+Part B, checked:
+- **A third slot (its first pick):** the paired test it asks for doesn't need two paper accounts: the shadow book holds
+  every rule buy with its sale time, so 2 and 3 slots can be replayed on the same buys. Registered in Ideas #344 (28
+  days from Oct 23, read once, a kill rule). Its exposure point stands: 0.10 to 0.15 SOL open at once, 15% of a 1 SOL
+  bankroll if three never-graduates overlap.
+- **A shorter sale path:** the wallet branch read the SOL balance, the token balance and the account inventory one after
+  another; they now run together (memebot/execution/live.py, `_build_trade`). It saves time only when that branch is
+  slower than the route request, which only the live stage can show; per-stage timings are added to its list.
+- **The buy-fee experiment:** its primary outcome is now net value per assigned opportunity, missed and failed buys
+  included, and the cheaper fee needs a frozen non-inferiority margin to win (research/STATUS.md).
+- **Exchange-coin reversal (#342):** Kraken's entry tier is 0.40% maker / 0.80% taker (its fee page, Oct 1, 2026); at
+  0.05 SOL a trade we never leave it. A 1.6% round trip instead of the study's 0.30% leaves ~+0.84% a trade.
+- **Spot/futures carry:** Kraken's derivatives aren't offered to Canadian residents; at this bankroll it's ~0.0001 SOL
+  a day anyway. Not pursued.
+
+Tests: tests/test_review_oct22c.py (the withdrawn GO; paper against live on the same numbers); the burst's test is
+gone with it.
+

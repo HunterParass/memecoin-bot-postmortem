@@ -611,13 +611,14 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         bad = d["violations"]
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
         ended = now >= end_of(test)
-        # a GO stands on the ledger as written, as of its last day (tenth review: a day only this report computed
-        # could tip it before the bot wrote it), and a day past its last write time that isn't written holds it back
-        # (ninth review: with the ledger lost, the report recomputed every day and could say GO on them)
+        # a GO needs the ledger as written, as of its last day (tenth review: a day only this report computed could
+        # tip it before the bot wrote it), and everything settled since, the computed days included, can withdraw it
+        # (eleventh review: a newer loss, a day still waiting for its scores or a broken bound left a written GO
+        # standing); a day past its last write time that isn't written holds it back (ninth review)
         led = days[:written]
         go_led = bool(led) and go_check(led, test, day_start(led[-1].day) + 86400 + SETTLE_S)[0]
         overdue = sum(1 for c in days[written:] if now >= day_start(c.day) + 86400 + LEDGER_AT_S + SCORING_WAIT_S)
-        go = go_led and not changed and history is None and not overdue
+        go = ok and go_led and not changed and history is None and not overdue
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
                    f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot would buy); "
                    f"the last {RECENT_DAYS} calendar days {recent:+.1f} stakes on {recent_active} days with buys "
@@ -641,6 +642,9 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         elif ok and not go_led and not changed:
             out.append(f"    with the {len(days) - written} day(s) computed here it would be GO, but they're not in the "
                        f"ledger yet: GO counts written days only, so it waits for the bot to write them")
+        elif go_led and not ok and not changed:
+            out.append("    the ledger as written says GO, but what has settled since (or is still waiting for its "
+                       "scores) withdraws it for now")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "

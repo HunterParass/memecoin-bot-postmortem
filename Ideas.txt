@@ -3873,11 +3873,15 @@ and graduation price curves (`memebot migration-curve`).
     about 13 a year, too few to build or certify anything on.
     What it would take: an exchange account (the owner's ID, the owner's decision), then a forward paper test of
     the frozen rule on live hourly prices, before any money.
+    Costs at a real exchange (eleventh outside review, Oct 22): Kraken's entry tier is 0.40% maker / 0.80% taker
+    (support.kraken.com, Oct 1, 2026), and at 0.05 SOL a trade we never leave it: 1.6% a round trip instead of
+    0.30% leaves ~+0.84% a trade before spread, about 0.0001 SOL a day. Limit orders at 0.40% would be +1.64% if
+    they filled on the bounce, which they may not.
     IMPORTANCE 6 | RISK medium (crash fills, collapses) | COST free to test | EFFORT S (paper) | MY CALL: PARKED;
     REAL ON EXCHANGE COINS, NOT ON WHAT OUR WALLET CAN TRADE. REVISIT IF AN EXCHANGE ACCOUNT IS ON THE TABLE
 
 
-343. Read the pool every 0.5 s around the hybrid's 30 s call (tenth outside review, Part B, Oct 22)   [BUILT]
+343. Read the pool every 0.5 s around the hybrid's 30 s call (tenth outside review, Part B, Oct 22)   [TESTED: NO, TAKEN OUT]
     research/poll_speed_study.py, paired on margin_study's Oct 4-6 tapes (exploratory). The g+30 hybrid sells a coin
     under 1.1x at the first 2 s poll from 30 s, up to 2 s late on a coin that's mostly sliding: a 0.5 s poll there
     is +0.24 to +0.72 points a coin it sells (1.5-2.5 s to landing; every interval spans 0). At the ~300 s agent-timed
@@ -3885,7 +3889,10 @@ and graduation price curves (`memebot migration-curve`).
     lands on almost the same part of its ~3 s lift. Built for the hybrid only (exit_overrides.boost.hybrid_poll_s
     0.5, from one interval before g+30 until the call): a few more RPC reads a graduate. The shadow book already
     judges at exactly g+30, so this brings paper and live nearer the certification's own count.
-    IMPORTANCE 3 | RISK LOW | COST a few RPC reads | EFFORT done | MY CALL: ON, IN THE PENDING UPDATE
+    Eleventh review: that was the sale alone, with the call fixed at 30 s. On the whole exit (the call on the price
+    each read sees, then its sale or the hold) it's -0.02 to +0.27 points, intervals about +-1.3: a faster read sells
+    more of the coins rising through 1.1x, which the 2 s read keeps. Taken out before it ever ran.
+    IMPORTANCE 1 | RISK LOW | COST - | EFFORT - | MY CALL: NO
 
 344. A third BOOST slot (tenth outside review, Part B; #125, #253)   [MEASURED: YOUR CALL]
     F (Oct 2-16, exploratory), the rule's buys in time order, a graduate holding its slot to ~5 min after
@@ -3896,8 +3903,16 @@ and graduation price curves (`memebot migration-curve`).
     points on each never-graduate but costs ~65 on each graduate that takes longer (40 of 548, +41% each, held).
     It doesn't restart the certification (max_positions isn't in its fingerprint, which counts every rule buy
     anyway): it scales what paper and live make of the same edge, and their worst case (3 never-graduates at once).
-    IMPORTANCE 5 | RISK MED (more stakes open) | COST free | EFFORT a setting | MY CALL: 3 IN PAPER NOW; LIVE AFTER
-    THE FIRST STAGE
+    Exposure (eleventh review): 0.10 -> 0.15 SOL open at once, 15% of a 1 SOL bankroll if three never-graduates
+    overlap. REGISTERED Oct 22, read once: the bot's journal, Oct 23 00:00 - Nov 19 24:00 UTC (28 days; a day the
+    scanner was up under half of is left out and named; under 20 days left extends the window day by day to 20).
+    The certification's own buys (the rule's passes the bot's look could buy) in time order through 2 and through 3
+    slots, each holding its slot from its buy to its recorded sale, one stake each, the shadow book's results.
+    Primary: 3 minus 2 slots in stakes, 95% interval resampling whole days. Kill: not above 0 -> 2 slots everywhere;
+    live gets a third slot only with the interval's lower end above 0. Also shown: buys a day each way, the most
+    stakes open at once, the worst day.
+    IMPORTANCE 5 | RISK MED (more stakes open) | COST free | EFFORT a setting | MY CALL: 3 IN PAPER NOW; LIVE ONLY ON
+    THE REGISTERED REPLAY AND AFTER THE FIRST STAGE
 
 345. Buying JitoSOL under its redemption value (tenth outside review, Part B; outside memecoins)   [CHECKED: PARKED]
     One read on Oct 22: the stake pool holds 1.307684 SOL per JitoSOL; Jupiter pays 1.306261 for 1-1,000 JitoSOL,

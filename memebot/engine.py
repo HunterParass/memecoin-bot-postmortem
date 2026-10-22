@@ -44,7 +44,7 @@ from .models import Candidate, Fill, MarketSnapshot, OrderRequest, Position, Saf
 from .notify.popup import popup
 from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
-from .portfolio.exits import HYBRID_LATE_S, crowd_walls_usd, decide_exit
+from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import THREADED_BACKUP, Store, backup_journal, unwatched, why_unwatched
 from .risk.costs import CostModel
@@ -2447,22 +2447,6 @@ class Engine:
         for m in [m for m in self._tick_at if m not in held]:
             self._tick_at.pop(m, None)
 
-    def _fast_exit_interval(self) -> float:
-        """The fast-exit loop's wait: fast_price_interval_s, or a held graduate's hybrid_poll_s from one interval before
-        its hybrid call is due until the call is made (tenth outside review, Part B: the 2 s poll judged a sliding
-        coin up to 2 s late)."""
-        base = self.cfg.exits.fast_price_interval_s
-        now = self.clock.now()
-        for p in self.portfolio.open_positions():
-            ex = self.cfg.exits_for(p.strategy)
-            if (ex.hybrid_poll_s <= 0 or ex.boost_hybrid_at_s <= 0 or p.migrated_at is None or p.hybrid_held
-                    or p.hybrid_sell or p.boost_sold):
-                continue
-            since = now - p.migrated_at
-            if ex.boost_hybrid_at_s - base <= since <= ex.boost_hybrid_at_s + HYBRID_LATE_S:
-                return min(base, ex.hybrid_poll_s)
-        return base
-
     async def fast_exits_once(self) -> int:
         """Re-price held tokens straight from their pools on-chain and run the exit rules at once."""
         self._flush_ticks()
@@ -3695,8 +3679,7 @@ class Engine:
         self._spawn(self.review_hook())
 
     # ------------------------------------------------------------- live loop
-    async def _loop(self, name: str, fn: Callable[[], Awaitable[Any]],
-                    interval: float | Callable[[], float]) -> None:
+    async def _loop(self, name: str, fn: Callable[[], Awaitable[Any]], interval: float) -> None:
         while not self._stop.is_set():
             try:
                 await fn()
@@ -3705,12 +3688,7 @@ class Engine:
             except Exception:
                 log.exception("%s loop error", name)
             try:
-                wait = interval() if callable(interval) else interval
-            except Exception:
-                log.exception("%s loop interval", name)
-                wait = 2.0
-            try:
-                await asyncio.wait_for(self._stop.wait(), timeout=wait)
+                await asyncio.wait_for(self._stop.wait(), timeout=interval)
             except asyncio.TimeoutError:
                 pass
 
@@ -3754,7 +3732,7 @@ class Engine:
             log.info("no watchlist strategies enabled: candidate discovery and evaluation are idle")
         tasks += [
             asyncio.create_task(self._loop("positions", self.manage_positions_once, self.cfg.exits.check_interval_s)),
-            asyncio.create_task(self._loop("fast_exits", self.fast_exits_once, self._fast_exit_interval)),
+            asyncio.create_task(self._loop("fast_exits", self.fast_exits_once, self.cfg.exits.fast_price_interval_s)),
             asyncio.create_task(self._loop("regime", self.update_regime_once, self.cfg.regime.update_interval_s)),
             asyncio.create_task(self._loop("equity", self.record_equity_once, 60.0)),
             asyncio.create_task(self._loop("outcomes", self.update_outcomes_once, 60.0)),

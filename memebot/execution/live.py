@@ -564,9 +564,12 @@ class LiveExecutor:
         me = self.wallet.pubkey
 
         async def wallet() -> tuple[float, tuple[int, int], dict[str, int]]:
-            sol = await self.rpc.get_balance_sol(me)
-            tok = token_read if token_read is not None else await self.rpc.get_token_balance(me, req.mint)
-            return sol, tok, await self._held()
+            # three independent reads at once, not one after another (eleventh outside review: the branch is on the
+            # sale's path whenever it takes longer than the route request)
+            tok = (asyncio.sleep(0, token_read) if token_read is not None
+                   else self.rpc.get_token_balance(me, req.mint))
+            sol, tok_read, held = await asyncio.gather(self.rpc.get_balance_sol(me), tok, self._held())
+            return sol, tok_read, held
 
         slots = self.exe.build_blockhash_slots
         extra = {"blockhash_slots": slots} if slots else {}

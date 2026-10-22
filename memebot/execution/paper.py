@@ -81,32 +81,35 @@ class PaperExecutor:
                 + self.costs.aggregator_fee_pct(req.stage, req.token_age_hours))
 
     @staticmethod
-    def _against_pct(side: Side, frm: float | None, to: float | None) -> float:
-        """How far a move from `frm` to `to` went against an order, in % of what it pays out (0 for a move its way)."""
+    def _paid_ratio(side: Side, frm: float | None, to: float | None) -> float:
+        """What an order pays out at price `to` against what it pays at `frm`: >1 for a move its way, <1 against it
+        (a buy gets tokens, so a higher price pays less)."""
         if not frm or not to or frm <= 0 or to <= 0:
-            return 0.0
-        out = frm / to if side == Side.BUY else to / frm
-        return max(0.0, (1 - out) * 100)
+            return 1.0
+        return frm / to if side == Side.BUY else to / frm
 
-    def _route_check(self, req: OrderRequest, build: float | None, landed: float, impact: float, slip: float,
+    def _route_check(self, req: OrderRequest, build: float | None, landed: float, build_impact: float, slip: float,
                      fee_pct: float) -> Fill | None:
-        """Live's two checks on a swap (tenth outside review, Oct 22: paper filled whatever the price did). Before
-        sending: the route's quote at the build, less the slippage, under the floor from the decision's price (less
-        the slippage and REF_TOLERANCE) is refused unsent. On-chain: a price that moved past the slippage between the
-        build and the landing fails the swap, its fees paid. None when it goes through."""
+        """Live's two checks on a swap, on the quantities live compares (tenth outside review, Oct 22: paper filled
+        whatever the price did; eleventh: compare outputs, not percentages added up). The route's quote at the build
+        pays out at the build's price less the fees and the impact; its minimum out is that less the slippage.
+        Before sending, a minimum under the floor from the decision's price (its output at that price, no fees, less
+        the slippage and REF_TOLERANCE) is refused unsent (execution/live.py, _reference_floor). On-chain, the swap
+        fails when what it pays at the landing (the quote moved by the price, less paper's extra slippage) is under
+        its minimum, fees paid. None when it goes through."""
         s = req.slippage_bps / 10_000
-        drift = self._against_pct(req.side, req.reference_price_usd, build)
-        quoted = (1 - drift / 100) * (1 - (fee_pct + impact) / 100)
+        quoted = (self._paid_ratio(req.side, req.reference_price_usd, build) * (1 - fee_pct / 100)
+                  * (1 - build_impact / 100))
         if req.reference_price_usd and build and quoted * (1 - s) < 1 - s - REF_TOLERANCE:
-            return Fill(False, req.side, req.mint, error=f"simulated: the route pays under our price floor (the price "
-                                                         f"moved {drift:.1f}% against the order since the decision)",
-                        simulated=True)
-        moved = self._against_pct(req.side, build, landed)
-        if moved + impact + slip > req.slippage_bps / 100.0:
+            return Fill(False, req.side, req.mint, simulated=True,
+                        error=f"simulated: the route pays under our price floor (its quote is {quoted:.3f}x what "
+                              f"the decision's price pays, fees and impact included)")
+        landed_ratio = self._paid_ratio(req.side, build, landed) * (1 - slip / 100)
+        if landed_ratio < 1 - s:
             fees = self.costs.fixed_cost_sol(req.stage, req.priority_fee_sol if req.side == Side.BUY else None)
             return Fill(False, req.side, req.mint, fees_sol=fees, simulated=True,
-                        error=f"simulated: slippage {moved + impact + slip:.1f}% > limit (the price moved {moved:.1f}% "
-                              f"while it was on its way)")
+                        error=f"simulated: slippage: it paid {landed_ratio:.3f}x its quote, under the "
+                              f"{1 - s:.2f}x minimum (the price moved while it was on its way)")
         return None
 
     def _slip_pct(self, urgent: bool) -> float:
@@ -170,7 +173,9 @@ class PaperExecutor:
         impact = self._impact_pct(req, gross_sol, sol_price)
         slip = self._slip_pct(req.urgent)
         fee_pct = self._fee_pct(req, req.market_cap_usd)
-        refused = self._route_check(req, build, price, impact, slip, fee_pct)
+        # the route quoted its impact at the build's price
+        quoted_impact = self._impact_pct(req, tokens * build / sol_price, sol_price) if build else impact
+        refused = self._route_check(req, build, price, quoted_impact, slip, fee_pct)
         if refused is not None:
             return refused
         fill_price = price * (1 - (impact + slip) / 100.0)
