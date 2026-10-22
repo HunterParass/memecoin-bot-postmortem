@@ -3911,6 +3911,10 @@ and graduation price curves (`memebot migration-curve`).
     Primary: 3 minus 2 slots in stakes, 95% interval resampling whole days. Kill: not above 0 -> 2 slots everywhere;
     live gets a third slot only with the interval's lower end above 0. Also shown: buys a day each way, the most
     stakes open at once, the worst day.
+    BUILT Oct 22 (the owner: "track the data in every way we can"): research/slot_test.py runs that registered replay
+    (Telegram /research slots, read once), and `memebot report` shows every day how many coins 1, 2, 3 or unlimited
+    slots would buy, with the third slot's extra coins' results (the window's own as a count until the test reads).
+    The shadow book already kept every skipped coin with its result (decision "slots full").
     IMPORTANCE 5 | RISK MED (more stakes open) | COST free | EFFORT a setting | MY CALL: 3 IN PAPER NOW; LIVE ONLY ON
     THE REGISTERED REPLAY AND AFTER THE FIRST STAGE
 

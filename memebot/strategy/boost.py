@@ -809,6 +809,23 @@ DECISION_CLASSES_VERSION = 3   # change it with the lists above: the certificati
 # the read-once records of the two pending skip tests, next to the journal: until each holds its verdict, the report
 # shows that test's coins as counts only (fifth outside review, Part A, finding 2)
 NIGHT_RECORD, PACE_RECORD = ("night_test_verdict.json", "night"), ("pace_week_verdict.json", "P_confirm")
+# Ideas #344's registered 2-vs-3 slot replay (research/slot_test.py): its window's results stay hidden until it reads
+SLOT_RECORD = ("slot_test_verdict.json", "slots")
+SLOT_WINDOW_START = datetime(2026, 10, 23, tzinfo=timezone.utc).timestamp()
+
+
+def slot_replay(trades: list, slots: int | None, now: float) -> list:
+    """The trades `slots` BOOST slots take, in entry order (Ideas #344): each holds its slot from its entry to its sale
+    (to `now` while it's open); one that arrives with every slot held is skipped. None: no limit."""
+    held: list[float] = []
+    taken = []
+    for t in sorted(trades, key=lambda t: t.entry_ts or t.ts):
+        at = t.entry_ts or t.ts
+        held = [end for end in held if end > at]
+        if slots is None or len(held) < slots:
+            held.append(t.exit_ts if t.closed and t.exit_ts else now)
+            taken.append(t)
+    return taken
 
 
 def decision_class(decision: str | None) -> str:
@@ -1519,11 +1536,45 @@ class ShadowBook:
                        + (f"; {other} refused by the rule or undecided, left out" if other else "")
                        + f": the book reads {avg(rule)} a buy, the coins the bot would buy {avg(can)} (shadow prices, "
                          f"not paper's fills)")
+        if (line := self.slot_line(now, days)) is not None:
+            out.append(line)
         if (line := self._entry_parity_line(now, days)) is not None:
             out.append(line)
         if (line := self.opportunity_line(now, days)) is not None:
             out.append(line)
         return out
+
+    def slot_line(self, now: float, days: float = 7.0) -> str | None:
+        """How many of the coins the bot would buy (with a free account) 1, 2, 3 or unlimited slots take, each coin
+        holding its slot from its buy to its sale (the owner's question, Oct 22; Ideas #344). The third slot's extra
+        buys show their results, except those of research/slot_test.py's window until it has read them."""
+        rule = [t for t in self.trades if not t.no_entry and t.entry_ts and bot_would_buy(t)
+                and now - t.entry_ts <= days * 86400]
+        if not rule:
+            return None
+        span = max(1.0, (now - min(t.entry_ts for t in rule)) / 86400)
+        taken = {n: slot_replay(rule, n, now) for n in (1, 2, 3, None)}
+        mine = self.cfg.max_positions
+        cells = ", ".join(f"{'no limit' if n is None else n}{' (now)' if n == mine else ''} {len(ts) / span:.1f}"
+                          for n, ts in taken.items())
+        two = {id(t) for t in taken[2]}
+        extra = [t for t in taken[3] if id(t) not in two]
+        line = (f"  slots (#344): the {len(rule)} coins the bot would buy in the last {days:.0f} days, bought a day "
+                f"with {cells}")
+        if not extra:
+            return line + "; a third slot adds none"
+        line += f"; a third slot adds {len(extra)}"
+        hide = self.verdict_kept(SLOT_RECORD) is False
+        shown = [t for t in extra if t.closed and not (hide and t.entry_ts >= SLOT_WINDOW_START)]
+        if len(shown) < len(extra) and hide:
+            line += (f" ({len(extra) - len(shown)} of them inside research/slot_test.py's window: results hidden until "
+                     f"it reads them, /research slots, about Nov 20)")
+        if shown:
+            rets = [self.result(t) for t in shown]
+            line += (f"; their results{' (the rest)' if len(shown) < len(extra) else ''}: avg "
+                     f"{statistics.mean(rets):+.1f}%, sum {sum(rets) / 100:+.2f} stakes, "
+                     f"{sum(t.graduated_at is None for t in shown)} never graduated")
+        return line
 
     def opportunity_line(self, now: float, days: float = 7.0) -> str | None:
         """The bot's own funnel from the opportunity ledger (the engine's "opp" events, from Oct 20; fifth outside

@@ -117,6 +117,11 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    (or `memebot set strategies.boost.slow_market_max_grads=40`) turns it on. Amended Oct 20 (fifth review, Part
    B): only "HOLDS: a slow-hours skip may be proposed" turns it on, which also needs the SLOW buys' own mean below 0
    with its day-block interval (the skip's gain); "HOLDS, NO GAIN SHOWN" leaves it off. The trading plan: Ideas #325.
+7. **#344, a third BOOST slot (registered Oct 22):** Telegram `/research slots` (or `python research/slot_test.py`)
+   from about Nov 20. It replays the same rule buys through 2 and 3 slots over 28 days from Oct 23 (days with the
+   scanner up 12 h+; it runs on until 20 such days) and reads once: THIRD SLOT, KEEP TWO or INCONCLUSIVE. Meanwhile
+   `memebot report` shows how many coins 1, 2, 3 or unlimited slots would buy, and the third slot's extra coins
+   from before the window with their results; the window's own stay a count until the test reads them.
 
 ## 3. Before the first real trade
 
