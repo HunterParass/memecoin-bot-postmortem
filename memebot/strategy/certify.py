@@ -92,7 +92,9 @@ def alpha(j: int) -> float:
 
 def policy_fingerprint(cfg, fill_model: int) -> str:
     """The settings that change what a trade makes (which triggers, entries, exits, sizes, costs). A change starts a
-    new test. Oct 16 (finding 6): the execution settings the cost model reads, and the trigger and wait settings."""
+    new test. Oct 16 (finding 6): the execution settings the cost model reads, and the trigger and wait settings.
+    A short check that the settings are the test's, not a freeze of the whole contract: a scorer's freeze needs the
+    code and every value (research/EDGE_TEST.md, the freeze list)."""
     b, ex, r, e = cfg.strategies.boost, cfg.exits_for("boost"), cfg.risk, cfg.execution
     keys = {
         "boost": {k: getattr(b, k) for k in ("entry_frac", "max_frac", "buy_frac", "max_buy_frac", "buy_wait_minutes",
@@ -100,9 +102,9 @@ def policy_fingerprint(cfg, fill_model: int) -> str:
                                              "min_climb_avg_buy_sol", "skip_mayhem", "skip_hours_utc",
                                              "max_creator_fee_bps", "buy_slippage_bps", "sell_slippage_bps",
                                              "priority_fee_sol", "shadow_size_sol")},
-        "exits": {k: getattr(ex, k) for k in ("boost_hybrid_at_s", "boost_hybrid_hold_x", "boost_sell_after_s",
-                                              "boost_sell_on_agent_buy", "boost_agent_from_s",
-                                              "boost_agent_deadline_s", "time_stop_minutes", "stop_loss_pct")},
+        # every exit setting BOOST's trades run under (eighth review: sell_when_boost_done, exit_after_graduation_s
+        # and max_hold_hours change what a trade makes, and weren't in it)
+        "exits": ex.model_dump(),
         "risk": {k: getattr(r, k) for k in ("risk_per_trade_pct", "min_position_sol", "max_position_sol")},
         "costs": {k: getattr(e, k) for k in ("priority_fee_sol", "jito_tip_sol", "jupiter_tx_cost_sol",
                                              "close_empty_accounts", "aggregator_fee_bps")},
@@ -248,7 +250,9 @@ def go_check(days: list[Cohort], test: dict, at: float) -> tuple[bool, dict]:
     d = {"score": round(m, 4), "needed": round(need, 1), "active": sum(1 for c in days if c.n),
          "buys": sum(c.n for c in days), "recent": round(sum(c.s for c in recent), 3),
          "recent_active": sum(1 for c in recent if c.n), "recent_complete": complete,
-         "violations": sum(c.violations for c in days)}
+         # a buy past its reserve, or a day past the budget however it got there (eighth review: the score's floor
+         # stays out of reach only while every day keeps its STAKE_CAP)
+         "violations": sum(c.violations for c in days) + sum(1 for c in days if c.s < -STAKE_CAP - 1e-9)}
     go = (m >= need and d["active"] >= MIN_DAYS and d["buys"] >= MIN_FILLS and complete and d["recent"] > 0
           and d["recent_active"] >= RECENT_MIN_ACTIVE and not d["violations"])
     return go, d
@@ -270,10 +274,16 @@ def _archive(store, t: dict, past: list[dict]) -> None:
     p = _lifetime_path(store)
     if p is None:
         return
-    complete = _next_day(t, days) >= end_of(t)
+    nxt = _next_day(t, days)
+    complete = nxt >= end_of(t)
     go, d = go_check(days, t, end_of(t) + SETTLE_S)   # as of its last day
-    final = {"days": len(days), **d, "go_at_end": go and complete, "first_go": t.get("first_go"),
-             "complete": complete, "invalid": not complete}
+    broken = ledger_problem(store, t)
+    # what it never settled (eighth review): named, not dropped silently. A test stopped by a settings change keeps
+    # only the days written under its own settings; the rest are its unresolved obligations
+    final = {"days": len(days), **d, "go_at_end": go and complete and broken is None, "first_go": t.get("first_go"),
+             "complete": complete, "invalid": not complete or broken is not None, "ledger_problem": broken,
+             "unsettled_from": None if complete else day_name(nxt),
+             "unsettled_days": 0 if complete else int((end_of(t) - nxt) // 86400)}
     tests = [dict(x, final=final) if x.get("j") == t["j"] and x.get("start") == t["start"] else x for x in past]
     _write_lifetime(p, tests)
 
@@ -402,6 +412,22 @@ def cohorts(trades, result, now: float, since: float, until: float | None = None
     return out
 
 
+def ledger_problem(store, test: dict) -> str | None:
+    """What's wrong with this test's ledger, or None (eighth review: completeness was inferred from the last day
+    written): the days must be unique, in order and back to back from the test's start, with nothing past its
+    end."""
+    days = ledger(store, test)
+    want = test["start"]
+    for c in days:
+        if day_start(c.day) != want:
+            return (f"the ledger of test {test['j']} has {c.day} where {day_name(want)} was due (a gap, a repeat or "
+                    f"days out of order)")
+        want += 86400
+    if days and day_start(days[-1].day) >= end_of(test):
+        return f"the ledger of test {test['j']} runs past the test's end"
+    return None
+
+
 def ledger(store, test: dict) -> list[Cohort]:
     """The days the bot has written for this test (never rewritten)."""
     led = store.kv_get(LEDGER_KEY) or {}
@@ -429,11 +455,16 @@ def settle(store, book, now: float, test: dict) -> int:
     if new:
         store.kv_set(LEDGER_KEY, {"j": test["j"], "start": test["start"], "policy": test["policy"],
                                   "days": [asdict(c) for c in days + new]})
-        # the first day the written ledger said GO, kept with the test (its archive reports it; seventh review)
-        if not test.get("first_go") and go_check(days + new, test, day_start(new[-1].day) + 86400 + SETTLE_S)[0]:
-            test["first_go"] = new[-1].day
-            if (store.kv_get(KV_KEY) or {}).get("j") == test["j"]:
-                store.kv_set(KV_KEY, test)
+        # the first day the written ledger said GO, kept with the test (its archive reports it; seventh review).
+        # Each day of a catch-up is checked in turn (eighth review: a GO that came and went inside one batch was
+        # missed, and a later one was dated to the batch's last day)
+        if not test.get("first_go"):
+            for i in range(len(new)):
+                if go_check(days + new[:i + 1], test, day_start(new[i].day) + 86400 + SETTLE_S)[0]:
+                    test["first_go"] = new[i].day
+                    if (store.kv_get(KV_KEY) or {}).get("j") == test["j"]:
+                        store.kv_set(KV_KEY, test)
+                    break
     return len(new)
 
 
@@ -509,7 +540,7 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
             lifetime(store, strict=True)
             if _lifetime_path(store) is not None:
                 _old_journal_tests(store)
-            history = None
+            history = ledger_problem(store, test)   # and a ledger with a gap, a repeat or days out of order (eighth)
         except HistoryError as exc:
             history = str(exc)
         days, written = scored_days(book, store, test, now, current=not changed)

@@ -262,21 +262,28 @@ async def test_an_end_already_in_the_ledger_isnt_written_again_after_a_lost_trad
 
 
 async def test_a_failed_end_write_leaves_the_watch_open_for_the_next_restart():
-    eng, clock = engine()
-    eng._opp("watch", "Y", NOW - 3 * 3600)
-    t, y = trigger(eng, "Y")
-    y.ts, y.decision = NOW - 3 * 3600, "waiting for 85%"
-    real = eng.store.event
+    """A failed end write isn't marked ended: it is tried again at the next scan, and (eighth review) a real restart,
+    which keeps nothing in memory, finds it from the ledger itself."""
+    for restart in (False, True):
+        eng, clock = engine()
+        eng._opp("watch", "Y", NOW - 3 * 3600)
+        t, y = trigger(eng, "Y")
+        y.ts, y.decision = NOW - 3 * 3600, "waiting for 85%"
+        real = eng.store.event
 
-    def broken(*a, **k):
-        raise OSError("disk full")
-    eng.store.event = broken
-    eng._restore_watches(NOW)
-    assert "watch_ended" not in y.features and eng._opp_failed == 1      # not marked ended: no end on record
-    eng.store.event = real
-    eng._restore_watches(NOW + 60)
-    assert y.features["watch_ended"] == NOW + 60
-    assert sum(1 for m, msg, _ in ledger(eng) if m == "Y" and msg == "end") == 1
+        def broken(*a, **k):
+            raise OSError("disk full")
+        eng.store.event = broken
+        eng._restore_watches(NOW)
+        assert "watch_ended" not in y.features and eng._opp_failed == 1      # not marked ended: no end on record
+        eng.store.event = real
+        if restart:
+            eng._ends_unwritten.clear()                                      # a new process remembers nothing
+            eng._restore_watches(NOW + 60)
+        else:
+            eng._retry_ends(NOW + 60)                                        # the next scan
+        assert y.features["watch_ended"] == NOW + 60
+        assert sum(1 for m, msg, _ in ledger(eng) if m == "Y" and msg == "end") == 1
 
 
 async def test_the_buy_records_its_delay_from_the_trigger_and_its_own_time():
@@ -342,11 +349,13 @@ async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not()
     book.trades += [kept, later, other]
     book._record_api = _pump_api(g)
     assert await book.decision_paths_once(d + 7200 + 600) == 0           # its longest hold isn't over yet
-    assert await book.decision_paths_once(d + 7200 + 720, max_n=5) == 2
+    assert await book.decision_paths_once(d + 7200 + 720, max_n=5) == 1  # `later`; `kept` passed again at d+60
+    assert await book.decision_paths_once(d + 7200 + 780, max_n=5) == 1  # (eighth review: the last pass counts)
     p = store.decision_path_get(kept.mint)
     assert p["decided_at"] == d and p["passes"] == [d, d + 60] and p["anchor"] == "validated_at"
     assert p["graduated_at"] == g and set(p["windows"]) == {"entry", "graduation"} and p["complete"] is True
     e, gw = p["windows"]["entry"], p["windows"]["graduation"]
+    assert (e["from"], e["to"]) == (d - 60, d + 60 + 900)              # first pass to the last pass + 15 min
     assert e["path"][0] == [-55, 0.9] and e["covered"] is True and e["open"] == [-90.0, 0.88]
     assert (gw["from"], gw["to"]) == (g - 60, g + 420)
     assert gw["agent_buys"] == [g + 3 + 12 * k for k in range(6)]

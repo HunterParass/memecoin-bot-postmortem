@@ -74,7 +74,8 @@ async def test_the_engine_reads_the_curve_or_the_pool_again():
     eng.pool_prices = Reader(curve=CurvePrice(2e-8, 115.0, True))                # graduated meanwhile:
     with pytest.raises(LookupError, match="completed before the fill"):           # a buy can't fill (7th review)
         await eng._paper_requote(req(Side.BUY, Stage.CURVE))
-    assert await eng._paper_requote(req(Side.SELL, Stage.CURVE)) is None          # a sale keeps the decision's
+    with pytest.raises(LookupError, match="completed before the fill"):           # nor a sale (8th review): it is
+        await eng._paper_requote(req(Side.SELL, Stage.CURVE))                     # tried again, then on the pool
     eng.pool_prices = Reader(pool=3e-8)
     assert await eng._paper_requote(req(Side.SELL)) is None                       # no position, no pool to read
     eng.portfolio.positions["M"] = Position(mint="M", symbol="m", strategy="boost", stage=Stage.MIGRATED,

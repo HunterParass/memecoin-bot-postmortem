@@ -867,7 +867,7 @@ async def _raw_trades(api, mint: str, a: float, z: float, pages: int = 10) -> di
     price, fill price (SOL), program, wallet, transaction], in slot order; and whether the pages reached `a`."""
     from ..execution.sandwich import parse_slot_index
 
-    cursor, rows, reached = f"9999999999999999999999-{int(z * 1000)}", [], False
+    cursor, rows, reached, skipped = f"9999999999999999999999-{int(z * 1000)}", [], False, 0
     for _ in range(pages):
         d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
         page = (d or {}).get("trades") or []
@@ -879,14 +879,18 @@ async def _raw_trades(api, mint: str, a: float, z: float, pages: int = 10) -> di
                              float(x["amountSol"]), float(x["baseAmount"]), float(x.get("priceSol") or 0),
                              float(x.get("fillPriceSol") or 0), x.get("program"), x.get("userAddress"), x.get("tx")])
             except (KeyError, TypeError, ValueError):
+                skipped += 1
                 continue
         nxt = (d or {}).get("pagination") or {}
         if not page or not nxt.get("hasMore") or (rows and rows[-1][2] < a):
-            reached = d is not None
+            # covered: pump.fun answered with its trades list, and the pages reached `a` (eighth review: an empty
+            # non-answer counted, and so did a page with trades it couldn't read)
+            reached = isinstance(d, dict) and "trades" in d
             break
         cursor = nxt["nextCursor"]
     keep = sorted((r for r in rows if a <= r[2] <= z), key=lambda r: (r[0] or 0, r[1] or 0, r[2]))
-    return {"from": round(a, 1), "to": round(z, 1), "covered": reached, "trades": keep}
+    return {"from": round(a, 1), "to": round(z, 1), "covered": reached and not skipped, "skipped": skipped,
+            "trades": keep}
 
 
 def bot_would_buy(t, strict: bool = False) -> bool:
@@ -1536,7 +1540,7 @@ class ShadowBook:
             return None
         by: dict[str, set] = {}
         last: dict[str, str] = {}
-        up_s, ok_s, old_s, scans, bad = 0.0, 0.0, 0.0, 0, 0
+        up_s, ok_s, old_s, scans, bad, missed = 0.0, 0.0, 0.0, 0, 0, 0
         for r in rows:
             d = json.loads(r["data"])
             stage = d.get("stage")
@@ -1550,6 +1554,7 @@ class ShadowBook:
                     old_s += span   # version 1 kept no ok_s: its span only
                 scans += d.get("scans", 0)
                 bad += d.get("failed", 0) + d.get("backoff", 0) + d.get("offline", 0)
+                missed += d.get("curve_missing", 0)
                 continue
             by.setdefault(stage, set()).add(r["mint"])
             if stage == "decide":
@@ -1561,7 +1566,8 @@ class ShadowBook:
         top = ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda kv: -kv[1])[:4])
         up = (f"; scanner running {up_s / (now - a):.0%} of the window, seeing coins {ok_s / (now - a):.0%}"
               + (f" (+{old_s / (now - a):.0%} from older records that can't tell)" if old_s else "")
-              + f", {bad / (scans + bad):.0%} of its scans failed" if scans + bad else "")
+              + f", {bad / (scans + bad):.0%} of its scans failed" if scans + bad else "") + (
+            f"; {missed} on-chain curve reads didn't answer (read again at the next scan)" if missed else "")
         return (f"  opportunity ledger, last {days:.0f} days: watched {len(by.get('watch', ()))}, look passed "
                 f"{len(by.get('look', ()))}, bought {sum(1 for w in last.values() if w == 'bought')}"
                 + (f"; not bought after the look: {top}" if top else "") + up)
@@ -1889,27 +1895,31 @@ class ShadowBook:
                 or not hasattr(self.store, "decision_path_put"):
             return 0
         stop = self.curve_time_stop_s or 7200.0
+        # the last moment a position could have been held from (eighth review: a slot wait can buy long after the
+        # first pass): the last pass, or the actual entry if later
+        last_of = lambda t: max([float(x) for x in t.features["rule_passes"]] + [t.entry_ts or 0.0])  # noqa: E731
         todo = [t for t in self.trades if t.features.get("rule_passes")
                 and t.features.get("decision_path", 0) < DECISION_PATH_VERSION
                 and t.features.get("decision_path_tries", 0) < TAPE_TRIES
-                and now >= t.features["rule_passes"][0] + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
+                and now >= last_of(t) + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
                 and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
         todo.sort(key=lambda t: t.features["rule_passes"][0])
         done = 0
         for t in todo[:max_n]:
             passes = [float(x) for x in t.features["rule_passes"]]
-            d = passes[0]
+            d, last = passes[0], last_of(t)
             t.features["decision_path_tries"] = t.features.get("decision_path_tries", 0) + 1
             last_try = t.features["decision_path_tries"] >= TAPE_TRIES
             try:
                 g = t.graduated_at or self._grad.get(t.mint) or await api.graduated_at(t.mint)
-                windows = {"entry": (d - DECISION_LEAD_S, d + DECISION_ENTRY_S)}
-                if g is not None and g <= d + stop + DECISION_STOP_MARGIN_S:
+                # from the first pass to the last (or the actual entry): a buy after a slot wait is inside them
+                windows = {"entry": (d - DECISION_LEAD_S, last + DECISION_ENTRY_S)}
+                if g is not None and g <= last + stop + DECISION_STOP_MARGIN_S:
                     windows["graduation"] = (g - 60.0, g + DECISION_GRAD_S)
                 if g is None or g > d + stop - DECISION_STOP_MARGIN_S:
-                    windows["stop"] = (d + stop - 120.0, d + stop + DECISION_STOP_MARGIN_S)
+                    windows["stop"] = (d + stop - 120.0, last + stop + DECISION_STOP_MARGIN_S)
                 out: dict = {"v": DECISION_PATH_VERSION, "anchor": "validated_at", "decided_at": d, "passes": passes,
-                             "graduated_at": g, "windows": {}}
+                             "entry_ts": t.entry_ts, "graduated_at": g, "windows": {}}
                 for name, (a, z) in windows.items():
                     rows, covered = await api.trades_between(t.mint, a, z, DECISION_PATH_PAGES)
                     per_s: dict[int, float] = {}
@@ -1928,7 +1938,7 @@ class ShadowBook:
                     out["windows"][name] = w
                 raw = {}
                 for name, ref, lo, hi in DECISION_RAW:
-                    base = d if ref == "d" else g if ref == "g" else d + stop
+                    base = d if ref == "d" else g if ref == "g" else (t.entry_ts or d) + stop
                     if base is None or (ref == "g" and "graduation" not in windows) or (ref == "s"
                                                                                        and "stop" not in windows):
                         continue
@@ -1936,6 +1946,11 @@ class ShadowBook:
             except Exception as exc:
                 log.debug("decision path of %s: %s", t.symbol, exc)
                 self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
+                if last_try:   # out of tries: an explicit incomplete record, not a coin that silently drops out
+                    self.store.decision_path_put(t.mint, d, {"v": DECISION_PATH_VERSION, "anchor": "validated_at",
+                                                             "decided_at": d, "passes": passes, "windows": {},
+                                                             "complete": False, "failed": str(exc)[:200]})
+                    t.features["decision_path"] = DECISION_PATH_VERSION
                 self._persist([t])
                 break  # usually a rate limit
             whole = all(w["covered"] for w in out["windows"].values()) and all(r["covered"] for r in raw.values())
@@ -2143,18 +2158,15 @@ class ShadowBook:
         path = getattr(self.store, "path", None)
         if not path or path == ":memory:":
             return None
+        from .readonce import entry_ok   # the registry's own rule (eighth review: the two differed)
+
         name, test = record
         rec = Path(path).resolve().parent / name
-
-        def real(entry) -> bool:
-            return isinstance(entry, dict) and (
-                (isinstance(entry.get("verdict"), str) and entry["verdict"].strip() != "")
-                or ("verdict" not in entry and isinstance(entry.get("calls"), (dict, list)) and bool(entry["calls"])))
         kept = False
         try:
             if rec.exists():
                 data = json.loads(rec.read_text(encoding="utf-8"))
-                if not isinstance(data, dict) or not all(isinstance(k, str) and real(v) for k, v in data.items()):
+                if not isinstance(data, dict) or not all(entry_ok(k, v) for k, v in data.items()):
                     return False
                 kept = test in data
             log_path = rec.with_suffix(".log")
@@ -2163,7 +2175,7 @@ class ShadowBook:
                     if not line.strip():
                         continue
                     item = json.loads(line)
-                    if not (isinstance(item, list) and len(item) == 2 and isinstance(item[0], str) and real(item[1])):
+                    if not (isinstance(item, list) and len(item) == 2 and entry_ok(item[0], item[1])):
                         return False
                     kept = kept or item[0] == test
         except (OSError, ValueError, TypeError):

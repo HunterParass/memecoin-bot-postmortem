@@ -304,6 +304,9 @@ class Engine:
         self._boost_refused = ""   # why the last _boost_buy's order was refused ("slots full", ...)
         self._boost_rule_check = ""   # the last order's rule check: "pass", "unchecked" (no on-chain read), "refused"
         self._boost_times: dict[str, float] = {}   # the last order's clocks: scan_at, validated_at, submitted_at
+        self._buy_sent_at: dict[str, float] = {}   # when a buy went to the executor, by mint (eighth review)
+        # watch ends whose ledger write failed, retried at each scan until one is on record (eighth review)
+        self._ends_unwritten: dict[str, tuple] = {}
         self._boost_seen: dict[str, float] = {}   # mint -> last scan that saw the watched coin (board or chain)
         self._opp_failed, self._opp_warned_at = 0, -1e18   # ledger writes that failed, and when that was last said
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
@@ -312,6 +315,7 @@ class Engine:
         self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
         self._boost_fails, self._boost_resume_at, self._boost_warned_at = 0, 0.0, -1e18
         self._opp_up: dict = {}   # this hour's BOOST scans for the opportunity ledger: "from" and counts by outcome
+        self._up_unwritten: list[dict] = []   # "up" records whose write failed, written at the next flush
         self._boost_retry_at: dict[str, float] = {}
         self._boost_gate_on: bool | None = None       # last known switch state (alert when it flips)
         self._grad_warned = False   # #232: told that the graduation share is under break-even
@@ -1024,6 +1028,7 @@ class Engine:
         req.on_send = journal_send
         t0 = time.monotonic()
         self._buying.add(sig.mint)   # its tokens land before its position opens: not an orphan meanwhile
+        self._buy_sent_at[sig.mint] = self.clock.now()   # the order goes to the executor now (eighth review)
         try:
             with self._order_out():
                 fill = await self.executor.buy(req)
@@ -1327,8 +1332,7 @@ class Engine:
                 continue
             self._opp("look", t.mint, now, frac=round(t.frac, 4), held_s=0.0, watched_s=0.0)
             bought = await self._boost_buy(t, st, ok, why, now)
-            if self._opp("end", t.mint, now, why="decided", bought=bool(bought)):
-                self._watch_ended(st, now)   # only once the end is written: a failed write is ended at the restart
+            self._end_watch(t.mint, st, now, why="decided", bought=bool(bought))
             entries += bought
         return entries
 
@@ -1397,15 +1401,19 @@ class Engine:
 
     def _opp_flush(self, now: float) -> None:
         """Write the scans since the last "up" record and start afresh (also at a clean stop: seventh review,
-        finding 5, the last interval was lost)."""
+        finding 5, the last interval was lost). A record whose write fails is kept and written, in order, at the
+        next flush (eighth review: a failed write dropped the interval)."""
+        while self._up_unwritten and self._opp("up", None, now, **self._up_unwritten[0]):
+            self._up_unwritten.pop(0)
         up = self._opp_up
         if up.get("from") is None:
             return
-        span = {"from": round(up.pop("from"), 1), "to": round(up.pop("last"), 1)}
+        rec = {"from": round(up.pop("from"), 1), "to": round(up.pop("last"), 1)}
         up.pop("ok_last", None)
-        up["ok_s"] = round(up.get("ok_s", 0.0), 1)
-        self._opp("up", None, now, **span, **up)
+        rec.update(up, ok_s=round(up.get("ok_s", 0.0), 1))
         up.clear()
+        if self._up_unwritten or not self._opp("up", None, now, **rec):
+            self._up_unwritten = (self._up_unwritten + [rec])[-1000:]
 
     async def _scan_curves(self, coins: list[dict], now: float) -> None:
         """pump.fun's coin records stopped carrying the curve's reserves on Oct 16, so the scanner's standard-curve
@@ -1432,6 +1440,13 @@ class Engine:
         except Exception as exc:
             log.debug("scan curves on-chain: %s", exc)
             self._opp_up["curve_failed"] = self._opp_up.get("curve_failed", 0) + 1
+            curves = {}
+        # every coin whose curve didn't come back, a failed batch's included (eighth review: only thrown batches
+        # were counted); those coins are read again at the next scan
+        missing = sum(1 for c in need if curves.get(c["mint"]) is None)
+        if missing:
+            self._opp_up["curve_missing"] = self._opp_up.get("curve_missing", 0) + missing
+        if not curves:
             return
         for c in need:
             cp = curves.get(c["mint"])
@@ -1477,12 +1492,13 @@ class Engine:
             if cp is None or (not cp.complete and not cp.price_sol):
                 # the chain answered without this coin's curve: no price, as live would have no route (fix review)
                 raise LookupError(f"no curve price for {req.mint}")
-            if cp.complete and req.side == Side.BUY:
-                # completed while the buy was on its way: the curve takes no more trades until the migration, so
-                # live's buy fails; paper's mustn't fill at the decision's price (seventh review, finding 14)
+            if cp.complete:
+                # completed while the order was on its way: the curve takes no more trades, buys or sales, until the
+                # migration (pump.fun's own documentation), so live's order fails; paper's mustn't fill at the
+                # decision's price (seventh review, finding 14, for buys; eighth review, for sales: the sale is
+                # tried again and goes through the pool once the position has moved there)
                 raise LookupError("the curve completed before the fill")
-            # a sale from a curve that completed meanwhile: the decision's price stands (the position moves to the pool)
-            return cp.price_sol * self.sol_price if not cp.complete else None
+            return cp.price_sol * self.sol_price
         pos = self.portfolio.positions.get(req.mint)
         if pos is None or not pos.pair_address:
             return None
@@ -1540,13 +1556,62 @@ class Engine:
         self._boost_seen.pop(mint, None)
         waited = self._boost_slot_wait.pop(mint, None)
         now = self.clock.now()
-        written = self._opp("end", mint, now, why=decision, slot_wait_since=waited)
+        self._end_watch(mint, st, now, why=decision, slot_wait_since=waited)
         if waited is not None:
             decision = "slots full"   # it passed its look but never got a slot: that's why it wasn't bought
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
-        if written:
+
+    def _end_watch(self, mint: str, st, now: float, **data) -> bool:
+        """A watch's one end in the ledger (eighth review). The trade is marked ended only once its end is on
+        record; a failed write is kept and tried again at every scan (_retry_ends) and, after a restart, the ledger
+        itself is read for watches without an end (_reconcile_ends), whatever the trade's decision says by then."""
+        if self._opp("end", mint, now, **data):
+            self._ends_unwritten.pop(mint, None)
             self._watch_ended(st, now)
+            return True
+        self._ends_unwritten[mint] = (st, data)
+        return False
+
+    def _retry_ends(self, now: float) -> None:
+        """The watch ends whose write failed, tried again (one each, never two: the ledger is read first)."""
+        for mint, (st, data) in list(self._ends_unwritten.items()):
+            if self._ledger_end(mint, (st.ts if st is not None else 0.0) - 1.0) is not None:
+                self._ends_unwritten.pop(mint, None)
+                self._watch_ended(st, now)
+            else:
+                self._end_watch(mint, st, now, **data, retried=True)
+
+    def _reconcile_ends(self, now: float) -> int:
+        """After a restart, every watch in the ledger without an end after it gets one (eighth review), unless it is
+        being watched again: a terminal decision whose end write failed, a crash between a watch and its end, a
+        trade older than the shadow book's 30 days in memory. The ledger decides, not the trade's decision. Returns
+        how many it wrote."""
+        try:
+            rows = self.store.query("SELECT mint, message, MAX(ts) AS t FROM events WHERE kind = 'opp' AND message "
+                                    "IN ('watch', 'end') AND mint IS NOT NULL GROUP BY mint, message", ())
+        except Exception as exc:
+            log.debug("ledger reconciliation: %s", exc)
+            return 0
+        last: dict[str, dict] = {}
+        for r in rows:
+            last.setdefault(r["mint"], {})[r["message"]] = r["t"]
+        trades = {st.mint: st for st in self.shadow.trades} if self.shadow is not None else {}
+        n = 0
+        for mint, d in last.items():
+            w, e = d.get("watch"), d.get("end")
+            if w is None or (e is not None and e >= w) or mint in self._boost_pending or mint in self._ends_unwritten:
+                continue
+            st = trades.get(mint)
+            why = "the watch's end was lost" + (f" ({st.decision})" if st is not None and st.decision else "")
+            n += self._end_watch(mint, st, now, why=why, lost=True)
+        return n
+
+    def _clear_due(self, mint: str, st) -> None:
+        """The look passed: no look scheduled, here and in the shadow trade (a restart then schedules none either)."""
+        self._boost_check_due.pop(mint, None)
+        if st is not None and self.shadow is not None and st.features.get("look_due") is not None:
+            self.shadow.add_features(st, {"look_due": None})
 
     def _set_due(self, mint: str, st, due: float) -> None:
         """The next look's time, also kept in the shadow trade, so a restart restores it exactly (seventh review)."""
@@ -1554,23 +1619,32 @@ class Engine:
         if st is not None and self.shadow is not None and st.features.get("look_due") != round(due, 1):
             self.shadow.add_features(st, {"look_due": round(due, 1)})
 
-    def _ended_in_ledger(self, mint: str, since: float) -> bool:
-        """Whether the ledger already holds this watch's end (a restart after a crash mustn't write a second one)."""
+    def _ledger_end(self, mint: str, since: float) -> dict | None:
+        """The watch's end already in the ledger, if any (a restart after a crash mustn't write a second one)."""
         try:
-            return bool(self.store.query("SELECT 1 FROM events WHERE kind = 'opp' AND message = 'end' AND mint = ? "
-                                         "AND ts >= ? LIMIT 1", (mint, since)))
+            rows = self.store.query("SELECT data FROM events WHERE kind = 'opp' AND message = 'end' AND mint = ? "
+                                    "AND ts >= ? ORDER BY ts LIMIT 1", (mint, since))
         except Exception as exc:
             log.debug("ledger read for %s: %s", mint, exc)
-            return False
+            return None
+        if not rows:
+            return None
+        try:
+            return json.loads(rows[0]["data"]) or {}
+        except (TypeError, ValueError):
+            return {}
 
     def _restore_watches(self, now: float) -> None:
-        """After a restart, every watch the last run left open (sixth outside review, finding 5; seventh review,
-        finding 2). Within its wait it is watched again with its look's clock as its shadow trade kept it: the first
-        scan at the buy level and the next look's time (a look that fell due while the bot was down is made at the
-        first scan after the restart, as the running loop makes an overdue one), or its wait for a slot (no look
-        scheduled: the running loop drops it after the look that found the slots full). Past its wait it gets its
-        end in the ledger, once (the ledger is read first), so no watch since the ledger began stays open. A watch
-        whose wait ran out while the bot was down wasn't seen to never reach the level, and isn't called that."""
+        """After a restart, every watch the last run left open (sixth outside review, finding 5; seventh and eighth
+        reviews, finding 2). A watch the ledger already ended (a crash after its end, before its decision was saved)
+        isn't restored: it takes the end's reason. One within its wait (the running loop's test: more than the wait
+        since its trigger ends it) is watched again with the running loop's own state, kept in its shadow trade: the
+        first scan at the buy level, the next look's time if one is scheduled (look_due: a passed look clears it, a
+        look that found the coin out of range sets the next; slot waits included), and its wait for a slot. A look
+        that fell due while the bot was down is made at the first scan in range, as the running loop makes an
+        overdue one. Past its wait it gets its end. Then every watch in the ledger still without an end gets one
+        (_reconcile_ends), so no watch is left open, whatever its trade says and however old it is. A watch whose
+        wait ran out while the bot was down wasn't seen to never reach the level, and isn't called that."""
         cfg = self.cfg.strategies.boost
         wait = cfg.buy_wait_minutes * 60
         try:
@@ -1586,13 +1660,18 @@ class Engine:
             slot = st.decision.startswith("slots full") and f.get("slot_wait_since") is not None
             if not (st.decision.startswith("waiting for") or slot) or st.mint in self._boost_pending:
                 continue
-            if now - st.ts >= wait:
-                if self._ended_in_ledger(st.mint, st.ts) or self._opp(
-                        "end", st.mint, now, why="the wait ran out while the bot was down",
-                        slot_wait_since=f.get("slot_wait_since")):
-                    if not slot:
-                        self.shadow.set_decision(st, "wait ran out unobserved")
-                    self._watch_ended(st, now)
+            end = self._ledger_end(st.mint, st.ts - 1.0)
+            if end is not None:                # ended before the crash: its decision from the end, not watched again
+                why = end.get("why")
+                if why and why != "decided" and not slot:
+                    self.shadow.set_decision(st, why)
+                self._watch_ended(st, now)
+                continue
+            if now - st.ts > wait:
+                if not slot:
+                    self.shadow.set_decision(st, "wait ran out unobserved")
+                self._end_watch(st.mint, st, now, why="the wait ran out while the bot was down",
+                                slot_wait_since=f.get("slot_wait_since"))
                 continue
             t = BoostTrigger(st.mint, st.symbol, st.ts, st.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, st.frac,
                              float(f.get("below_peak_pct") or 0.0), st.created_at, 0.0)
@@ -1600,12 +1679,13 @@ class Engine:
             above = f.get("above_at")
             if above is not None:
                 self._boost_above[st.mint] = above
-                if cfg.buy_check_s > 0 and not slot:
-                    self._boost_check_due[st.mint] = f.get("look_due") or above + cfg.buy_check_s
+            if cfg.buy_check_s > 0 and f.get("look_due") is not None:
+                self._boost_check_due[st.mint] = f["look_due"]
             if slot:
                 self._boost_slot_wait[st.mint] = f["slot_wait_since"]
             self._opp("restore", st.mint, now, since=round(st.ts, 1), above_at=above,
                       look_due=self._boost_check_due.get(st.mint), slot_wait_since=f.get("slot_wait_since"))
+        self._reconcile_ends(now)
 
     async def _boost_pending_check(self, coins: list[dict], now: float) -> int:
         """Watched triggers that have reached the buy level since: buy them (if the switch allows)."""
@@ -1613,6 +1693,8 @@ class Engine:
         if not self._boost_pending_restored and self.shadow is not None and cfg.buy_frac is not None:
             self._boost_pending_restored = True  # after a restart, keep watching what was being watched
             self._restore_watches(now)
+        if self._ends_unwritten:
+            self._retry_ends(now)
         if not self._boost_pending or cfg.buy_frac is None:
             return 0
         if now < self.entries_blocked_until:
@@ -1657,7 +1739,7 @@ class Engine:
                         due += 60.0
                     self._set_due(mint, st, due)
                     continue
-                self._boost_check_due.pop(mint, None)
+                self._clear_due(mint, st)
             elif cfg.buy_confirm_s > 0:
                 first = self._boost_above.get(mint)
                 # wait until it has held the buy level for buy_confirm_s, then buy at the first scan in range
@@ -1732,8 +1814,7 @@ class Engine:
             self._boost_above.pop(mint, None)
             self._boost_check_due.pop(mint, None)
             self._boost_seen.pop(mint, None)
-            if self._opp("end", mint, now, why="decided", bought=bool(bought), slot_wait_since=waited):
-                self._watch_ended(st, now)
+            self._end_watch(mint, st, now, why="decided", bought=bool(bought), slot_wait_since=waited)
             entries += bought
         return entries
 
@@ -1741,17 +1822,27 @@ class Engine:
         """Buy a BOOST coin at the live curve price. Returns 1 if bought. `again`: a coin back after waiting for
         a slot, whose buy point was recorded the first time. The opportunity ledger gets the answer."""
         self._boost_rule_check, self._boost_times = "", {}
-        bought = await self._boost_order(t, st, ok, why, now, again)
-        f = st.features if st is not None and bought else {}
-        # the decision's clocks (seventh review, finding 3): the scan that saw it, the rule's checks done, the order
-        # sent (if one was), and the answer (outcome_at, also the event's time); rule: the rule's own checks, apart
-        # from the account's answer (sixth review, finding 1)
-        done = self.clock.now()
-        self._opp("decide", t.mint, done, bought=bool(bought), again=again, gate=ok, gate_why=why,
-                  decision=(st.decision if st is not None else "bought" if bought else self._boost_refused or "no"),
-                  rule=self._boost_rule_check or None, **{"scan_at": round(now, 1), **self._boost_times},
-                  outcome_at=round(done, 1), decided_frac=f.get("buy_decided_frac"),
-                  fill_frac=f.get("buy_fill_frac"), price_src=f.get("buy_price_src"))
+        bought, error = 0, None
+        try:
+            bought = await self._boost_order(t, st, ok, why, now, again)
+        except Exception as exc:   # still answered in the ledger, then raised (eighth review)
+            error = f"{type(exc).__name__}: {exc}"
+            raise
+        finally:
+            f = st.features if st is not None and bought else {}
+            # the decision's clocks (seventh review, finding 3): the scan that saw it, the rule's checks done, the
+            # order sent (if one was), and the answer (outcome_at, also the event's time), never earlier than the one
+            # before; rule: the rule's own checks, apart from the account's answer (sixth review, finding 1)
+            times = {"scan_at": round(now, 1), **self._boost_times}
+            done = round(max([self.clock.now()] + list(times.values())), 1)
+            decision = (f"error: {error}" if error else st.decision if st is not None
+                        else "bought" if bought else self._boost_refused or "no")
+            self._opp("decide", t.mint, done, bought=bool(bought), again=again, gate=ok, gate_why=why,
+                      decision=decision, rule=self._boost_rule_check or None, **times, outcome_at=done,
+                      decided_frac=f.get("buy_decided_frac"), fill_frac=f.get("buy_fill_frac"),
+                      price_src=f.get("buy_price_src"))
+            if st is not None and self.shadow is not None:   # every decision's clocks on the trade too
+                self.shadow.add_features(st, {"decision_clocks": {**times, "outcome_at": done}})
         return bought
 
     async def _boost_order(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
@@ -1819,9 +1910,15 @@ class Engine:
             elif (src == "onchain-curve" and not unread
                   and not (cfg.min_climb_avg_buy_sol > 0 and "climb_type" not in feats)):
                 rule_check = "pass"
+                if cfg.min_climb_avg_buy_sol > 0 and not feats.get("climb_seen"):
+                    # the climb read came back but didn't reach the climb's start: the small-buy check couldn't
+                    # judge, and the rule (live too) buys without it (eighth review): said, not hidden
+                    if st is not None and self.shadow is not None:
+                        self.shadow.add_features(st, {"climb_check": "incomplete"})
         # the decision's clocks (seventh review, finding 3): the scan that saw it (`now`), the rule's checks done
-        # (validated_at: a decision-anchored scorer's anchor), the order sent, its answer
-        validated = self.clock.now()
+        # (validated_at: a decision-anchored scorer's anchor), the order sent, its answer. Never earlier than the one
+        # before (eighth review: the clock is the wall clock, which can step back)
+        validated = max(self.clock.now(), now)
         self._boost_times = {"scan_at": round(now, 1), "validated_at": round(validated, 1)}
         if skip is None:
             skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
@@ -1829,7 +1926,10 @@ class Engine:
             if st is not None and self.shadow is not None:
                 f = {"rule_check": rule_check, "scan_at": round(now, 1), "validated_at": round(validated, 1),
                      "decided_at": round(validated, 1)}
-                if rule_check == "pass":   # every pass kept, never overwritten: the collector reads these
+                # every full pass kept, never overwritten: the collector reads these. A pass only once every
+                # refusal is known (eighth review: a rule refusal the caller passed in, the small-buy climb, the
+                # skipped hours, a slow market, was recorded as a pass); the account's refusals still count
+                if rule_check == "pass" and (skip is None or decision_class(skip) == "account"):
                     f["rule_passes"] = list(st.features.get("rule_passes") or []) + [round(validated, 1)]
                 self.shadow.add_features(st, f)
         self._boost_rule_check = rule_check if skip is None or decision_class(skip) == "account" else "refused"
@@ -1848,8 +1948,14 @@ class Engine:
                      reason=f"BOOST: {t.frac:.0%} of graduation, {why}", stage=Stage.CURVE, snapshot=snap, ts=now,
                      slippage_bps=cfg.buy_slippage_bps)
         skips = sum(self.stats.skipped.values())
-        self._boost_times["submitted_at"] = round(self.clock.now(), 1)
-        if await self.try_enter(sig) is not None:
+        self._buy_sent_at.pop(t.mint, None)
+        entered = await self.try_enter(sig)
+        # the order's own send time, stamped where the executor is called (eighth review: it was stamped before the
+        # account's checks, which can refuse without sending anything); none when nothing was sent
+        sent = self._buy_sent_at.pop(t.mint, None)
+        if sent is not None:
+            self._boost_times["submitted_at"] = round(max(sent, validated), 1)
+        if entered is not None:
             self._price_src[t.mint] = src
             decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought, real money paused"
                                 if "paper buys anyway" in why else "bought"), 1
@@ -1866,7 +1972,7 @@ class Engine:
                     # 5; seventh review, finding 3: the scan's time came before the awaited reads)
                     "buy_delay_s": round(validated - (st.ts if st is not None else t.ts), 1),
                     "buy_decided_at": round(validated, 1),
-                    "buy_submitted_at": self._boost_times["submitted_at"]})
+                    "buy_submitted_at": self._boost_times.get("submitted_at")})
                 if self.pool_prices is not None:
                     self._spawn(self._price_after_buy(st, t.mint))
         else:
@@ -2114,7 +2220,7 @@ class Engine:
         """The certification test (#315): started, or renewed when the settings changed or it ran its 90 days, and
         each settled day written into its ledger once (outside review of the pre-registrations, Oct 16)."""
         from .strategy.boost import FILL_MODEL
-        from .strategy.certify import KV_KEY, HistoryError, ensure_test, policy_fingerprint, settle
+        from .strategy.certify import KV_KEY, HistoryError, end_of, ensure_test, policy_fingerprint, settle
 
         try:
             fp = policy_fingerprint(self.cfg, FILL_MODEL)
@@ -2122,8 +2228,14 @@ class Engine:
             # past the wait archived a test without its last days); only under its own settings: a test whose
             # settings changed stops at its written days
             current = self.store.kv_get(KV_KEY)
-            if current and current.get("policy") == fp and write and now >= getattr(self, "_certify_after", 0.0):
-                settle(self.store, self.shadow, now, current)
+            if current and current.get("policy") == fp:
+                if not write or now < getattr(self, "_certify_after", 0.0):
+                    if now >= end_of(current):
+                        # eighth review: the start (write=False) and the start grace renewed an expired test
+                        # before its last days were written; renewal waits for the first pass that settles
+                        return
+                else:
+                    settle(self.store, self.shadow, now, current)
             test = ensure_test(self.store, fp, now)
             if write and now >= getattr(self, "_certify_after", 0.0):
                 n = settle(self.store, self.shadow, now, test)

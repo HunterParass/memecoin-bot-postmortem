@@ -153,6 +153,19 @@ checks below and your own decision. What changed:
   saw no miss but proves nothing (#340). One disclosed look at an Oct 21 night is on research/EXPOSURE_LOG.md;
   that night stays in the test.
 
+**The eighth outside review (Oct 22, at 0a611f3; research/REVIEW_OCT15.md):** still paper only. What changed:
+- Every watch gets exactly one end, decided by the ledger itself: a failed write is retried, and a restart ends
+  every watch left open, even ones older than the 30 days in memory. A restart now keeps the running loop's exact
+  look schedule, slot waits included.
+- A coin counts as a rule pass only after every refusal is known. The order's send time is stamped where it really
+  goes out. Every decision keeps its clocks, even when something throws.
+- The certification no longer renews an expired test at startup before writing its last days. A gap in its
+  ledger stops GO. The first GO day is found inside a catch-up. An archive names the days it never settled.
+- Every exit setting is now in the fingerprint. That changes it again in the same pending update: still one new
+  test number. Keep `certify_tests.json` and its `.bak`.
+- Paper no longer sells at an old price from a curve that just completed: the sale waits for the pool, as live.
+- The cost audit (#341) is now a fixed, read-once protocol, and its result sets the scorer's primary costs.
+
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).

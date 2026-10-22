@@ -35,8 +35,10 @@ RESULTS (Oct 21, 03:08-09:00 UTC; Ideas #340): 357 SOL-quoted graduations on the
 graduating (first seen a median 2.8 min before). The rule would buy 7.8 of them seen at their first 60%, and 7.8 as
 the board showed them: no miss seen in this sample (45 graduates, one night), which isn't a proof of completeness.
 POLLS (rerun after the seventh review): 1,407 board polls answered; the gaps between them a median 20 s, q90 20 s,
-max 46 s, none over a minute. 45 polls were made while one of our coins stood at 85%+ before graduating (on 23 of
-the 45 coins; the other 22 crossed 85% and graduated between polls), and the board listed the coin in all 45. The
+max 46 s, none over a minute. These are rebuilt from the coins' poll times (this watch predates polls.jsonl), so
+an answer with no coins wouldn't show (eighth review). 45 (coin, poll) pairs had one of our coins at 85%+ before
+graduating (on 23 of the 45 coins; the other 22 crossed 85% and graduated between polls), and the board listed the
+coin in all 45. "No miss detected among these observed graduates" is the claim, not completeness. The
 graduated board's 49 polls shared a median 137 coins with the one before, but once only 1: that 10 minutes nearly
 scrolled off graduations unseen (another launchpad's burst), so a busier night could lose coins from this
 denominator. Within this sample: no miss of the source seen, at the poll level or the rule's.
@@ -147,15 +149,24 @@ def as_seen(d: dict) -> dict | None:
 
 
 def polls_line(seen: dict[str, list[float]]) -> None:
-    """The board polls that answered and the gaps between them (a failed poll writes nothing: its gap shows here),
-    and the graduated board's overlap from one poll to the next."""
-    polls = sorted({t for v in seen.values() for t in v})
-    gaps = sorted(b - a for a, b in zip(polls, polls[1:]))
+    """The board polls that answered and the gaps between them, and the graduated board's overlap from one poll to
+    the next. From polls.jsonl (every poll, answered or not, and when it finished) when the watch wrote one; before
+    that, from the times of the coins the polls returned (eighth review: an answer with no coins leaves no trace
+    there, so a gap can be an empty answer, not a failed poll)."""
+    log = W / "polls.jsonl"
+    rows = [json.loads(x) for x in log.read_text().splitlines() if x.strip()] if log.exists() else []
+    if rows:
+        ok = sorted(r["done"] for r in rows if r.get("ok"))
+        src = f"polls.jsonl, {len(rows)} polls, {len(rows) - len(ok)} unanswered, finish times"
+    else:
+        ok = sorted({t for v in seen.values() for t in v})
+        src = "the returned coins' poll times (no polls.jsonl for this watch)"
+    gaps = sorted(b - a for a, b in zip(ok, ok[1:]))
     if gaps:
         long = [x for x in gaps if x > 60]
-        print(f"   the board polls that answered: {len(polls)}; the gap between them a median {st.median(gaps):.0f} s, "
-              f"q90 {gaps[int(.9 * len(gaps))]:.0f} s, max {gaps[-1]:.0f} s; {len(long)} over 60 s "
-              f"({sum(long) / 60:.0f} min in all)")
+        print(f"   the board polls that answered: {len(ok)} ({src}); the gap between them a median "
+              f"{st.median(gaps):.0f} s, q90 {gaps[int(.9 * len(gaps))]:.0f} s, max {gaps[-1]:.0f} s; {len(long)} "
+              f"over 60 s ({sum(long) / 60:.0f} min in all)")
     g: dict[float, set] = defaultdict(set)
     for line in open(W / "graduated.jsonl"):
         r = json.loads(line)
@@ -173,7 +184,7 @@ def at85_polls(ours: list[dict], seen: dict[str, list[float]]) -> None:
     and how many of them listed it: a coin at the buy level that a poll didn't list is a moment the source missed."""
     polls = sorted({t for v in seen.values() for t in v})
     made = listed = coins = 0
-    never = []
+    never, distinct = [], set()
     for d in ours:
         s1, g = d.get("s1") or [], d["g"]
         if not s1:
@@ -186,14 +197,15 @@ def at85_polls(ours: list[dict], seen: dict[str, list[float]]) -> None:
             continue
         coins += 1
         made += len(at)
+        distinct.update(at)
         hit = sum(t in mine for t in at)
         listed += hit
         if not hit:
             never.append(d)
     if made:
-        print(f"   polls made while one of our coins stood at 85%+ before graduating: {made} (on {coins} coins); the "
-              f"board listed the coin in {listed} ({listed / made:.1%}); coins at 85%+ that no such poll listed: "
-              f"{len(never)}")
+        print(f"   (coin, poll) pairs with one of our coins at 85%+ before graduating: {made} ({len(distinct)} polls, "
+              f"{coins} coins); the board listed the coin in {listed} ({listed / made:.1%}); coins at 85%+ that no "
+              f"such poll listed: {len(never)}")
 
 
 def main() -> None:

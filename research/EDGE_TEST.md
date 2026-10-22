@@ -24,7 +24,7 @@ the proposal in two ways:
 | Population | Every coin whose look passed in the **opportunity ledger** ("opp" events, recorded from this pull): the coins the bot's own rule could buy, whatever the gate, the slots or paper then did. Mayhem coins out; the night skip as frozen at the start. |
 | Entry | The ledger's decision time plus the bot's measured fill delay, at the 1-second price then. |
 | Exit | The bot's: the 30 s hybrid and the agent-timed sale on 1-second prices (HYBRID_1S_VERSION 3), the 2 h time stop. |
-| Costs | The book's (primary, as the certification); the audited ones reported beside them. |
+| Costs | The larger of the book's and the cost audit's, per component (Ideas #341), fixed before the clock starts. Amended Oct 22 (eighth review): the audited costs used to be reported beside a book-cost primary, which wouldn't answer the question if the audit found the book too kind. |
 | Admission | A frozen **reference portfolio**: the bot's slot count, the certification's 8-stake daily loss budget, a constant stake. A coin that finds every slot taken is not bought, as live. |
 | Coverage | Every calendar day counts, a day without buys at 0; no day is dropped after the fact (an outage can coincide with the market's worst hours). While the scanner is down the reference account admits nothing new and holds what it has at its frozen worst case. The ledger's "up" records measure the gaps; a registered coverage limit, if passed, means no GO, not a shorter test. (Amended Oct 21, seventh review, finding 13: this row used to leave out days with under half uptime, which contradicted the COVERAGE section below. The section's rule stands.) |
 | Score | certify's mixture on whole days, under the next test number from certify_tests.json (it spends its own share of the 5%), 90 days. Read any time (Ville's inequality allows it); it decides at GO or at day 90. |
@@ -192,6 +192,63 @@ THE THREE FIRST CHANGES, and where they stand:
    old journal, an incomplete recent window, settling before renewal, an early stop archived as invalid, and the
    engine never writing an old test's days under new settings.
 3. The reference-account scorer against complete evidence: not built. Its cost contract (#341) is frozen first.
+
+## The eighth review (Oct 22): the contract, tightened
+
+THE ORDER, as the review set it: (1) freeze the cost audit's sampling protocol (Ideas #341, rewritten); (2) run it
+and read it once; (3) settle and freeze the scorer's primary execution model from it; (4) check the scorer on
+fixtures from data already seen; (5) start its clock at a new eligible midnight. The software can be written
+alongside. A model changed after seeing forward results needs a new test.
+
+THE EXIT MACHINE is more than "g+30, then the agent's buy". The scorer reproduces, through the engine's own decision
+code or as frozen rules, each of (memebot/portfolio/exits.py, the engine's sale loop): the g+30 hybrid call, and its
+late case (first judged more than HYBRID_LATE_S after g+30: held to the normal sale, not judged); a hybrid sale once
+decided stays decided and is retried; a failed BOOST sale is tried again every 10 s while its window is open, the
+slippage limit x1.6 for each slippage failure, up to its cap; the agent-timed sale's window (boost_agent_from_s to
+boost_agent_deadline_s) and its fallback; the buyback-done exit (sell_when_boost_done); the g+360 fallback
+(exit_after_graduation_s); the 2 h time stop and max_hold_hours. Every exit setting is now in the certification's
+fingerprint too.
+
+MISSING EVIDENCE, corrected. "Removing a price never raises the score" isn't true for an account: with one slot, a
+position held unpriced to its deadline can keep out later trades that would have lost, so charging its own worst
+case can still beat the fully observed run. The rule instead:
+- missing evidence that could change eligibility, admission, an exit's timing or a later slot means no GO until it
+  is resolved;
+- an admitted obligation that is otherwise unambiguous is kept and charged the frozen loss and fee reserve.
+The fixture: missing data that changes later admissions must block GO.
+
+FREEZE CONCRETE VALUES, not subjects: the full code and config hash (the certification's 8-character fingerprint
+checks settings, it isn't a freeze), the account's balance and stake, the order admissions are made in, every
+enabled exit, the latency and failure model and its seed, retry and fee bounds, what evidence is kept and for how
+long, the missing-data decisions, the coverage limits, the settlement deadlines, test-number allocation and the
+exposure history (research/EXPOSURE_LOG.md). The check: two people implementing it from the same events produce the
+same account ledger without making a policy choice.
+
+THE SCORE'S FLOOR: the argument (bets at most 1/16 a stake, days at -8 stakes or better, so every factor stays at
+0.5 or more) holds while the bound holds. `score()` itself applies the floor to whatever it gets, so a corrupt day
+could hide behind it: the GO check now counts any day under the budget as a broken bound, which blocks GO, and a
+ledger with a gap, a repeat or days out of order stops it.
+
+THE COLLECTOR, after the eighth review: windows run from the first pass to the last pass or the actual entry, so a
+buy after a slot wait is inside them; a window counts as covered only on a real answer with every trade read; a
+coin whose fetch keeps failing gets an explicit incomplete record. Still not kept: reserves, the fee configuration,
+failed attempts, the landing slot, and the observations the engine's own agent detector uses (supply and pool-token
+changes at its observation time). The causal trade-pattern detector is a different detector, so the scorer either
+keeps those observations or freezes which detector it uses.
+
+MEASURING EXECUTION before money, cheapest first:
+
+| Step | What it can show | What it can't |
+|---|---|---|
+| Instrumented paper, transaction building, simulation, the fork rehearsal | local delays, quote and build failures, compute, accounting, recovery | landing delay on mainnet, the real failure rate |
+| A few tiny mainnet memo or self-transfer probes, if approved | this machine's and this provider's landing and confirmation times, with fees but no position | contention on the swap accounts, price moves, route failures |
+| The bounded live stage (STATUS.md section 3) | our own attempts, landed and failed, their fees, delays and drag | how far a small sample generalizes |
+
+A simulated transaction isn't sent, and a sendTransaction answer isn't a landing; devnet tokens aren't real. No
+step without spending shows the full mainnet failure rate. Before any pilot every attempt is recorded, landed or not:
+the validation, build, send, acknowledgement, first sight and confirmation times; the signature, landing slot,
+route, fees, retries and final state; an unknown outcome kept apart from a confirmed failure; failure rates over
+attempts, not round trips.
 
 ## My call
 

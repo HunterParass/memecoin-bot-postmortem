@@ -118,10 +118,11 @@ async def main(hours: float) -> None:
                     await asyncio.sleep(1.0)
             if now >= next_grad:
                 next_grad = now + GRAD_S
+                tg = time.time()   # its own request's time, not the loop's (eighth review)
                 d = await get_json(c, f"{API}/coins/boards/graduated", limit=150, chains=CHAIN)
                 with open(OUT / "graduated.jsonl", "a") as fh:
                     for x in (d or {}).get("coins") or []:
-                        fh.write(json.dumps({"t": round(now, 1), "mint": x["mint"], "q": x.get("quote_mint"),
+                        fh.write(json.dumps({"t": round(tg, 1), "mint": x["mint"], "q": x.get("quote_mint"),
                                              "created": x.get("created_timestamp"), "sym": x.get("symbol"),
                                              "pool": x.get("pump_swap_pool") or x.get("pool_address"),
                                              "boost": x.get("boost_mode")}) + "\n")

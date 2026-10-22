@@ -25,6 +25,14 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+try:
+    from memebot.strategy.readonce import entry_ok
+except ImportError:   # run from research/ without the repository on the path
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from memebot.strategy.readonce import entry_ok
+
 LOCK_STALE_S = 2 * 3600.0   # a lock older than this was left by a run that died: taken over
 
 
@@ -36,18 +44,9 @@ def _log(record: Path) -> Path:
     return record.with_suffix(".log")
 
 
-def _is_entry(entry) -> bool:
-    """A verdict (a non-empty string) or a model's calls (a non-empty dict or list); seventh review: key presence
-    alone let {"verdict": null} through."""
-    if not isinstance(entry, dict):
-        return False
-    if "verdict" in entry:
-        return isinstance(entry["verdict"], str) and entry["verdict"].strip() != ""
-    return isinstance(entry.get("calls"), (dict, list)) and bool(entry["calls"])
-
-
 def _checked(test, entry, where: str):
-    if not isinstance(test, str) or not test or not _is_entry(entry):
+    # the same rule the report reads records by (memebot.strategy.readonce; eighth review)
+    if not entry_ok(test, entry):
         raise RegistryError(f"{where} isn't a verdict ({str([test, entry])[:80]}): nothing is read until it is "
                             f"repaired by hand")
     return test, entry

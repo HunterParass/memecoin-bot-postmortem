@@ -3804,32 +3804,41 @@ and graduation price curves (`memebot migration-curve`).
     The cheapest way to check the cost model without spending our own money: what wallets buying BOOST coins at our
     size actually paid. It measures execution costs, not our own landing delay (that needs the live pilot,
     research/STATUS.md section 3).
-    The design, to freeze before it runs:
-    - Sample: the first 200 qualifying buys, across at least 30 mints and 14 UTC days, at 0.05-0.075 and
-      0.075-0.10 SOL.
-    - Coins: on BOOST coins at 85-97% of the graduation price, judged from the curve before the trade, graduated or
-      not.
-    - Sales: follow each wallet's sales at g+30, around the agent's window and at the time stop, keeping unmatched
-      buys (not only the round trips that worked); 200+ sale legs.
+    The design, to freeze in a commit before it runs (rewritten Oct 22 after the eighth review: the first version
+    mixed "the first 200" with a maximum of 400 and left the windows and the inventory rules open):
+    - Window: the 14 UTC days from the first midnight after the freeze, all hours. Never extended.
+    - Buys: every buy of 0.05-0.10 SOL on a BOOST coin (not Mayhem) whose curve stood at 85-97% of the
+      graduation price just before it, graduated or not; one per wallet and mint (its first). Taken in time order
+      up to a fixed maximum of 400 in all, 200 in each size band (0.05-0.075 and 0.075-0.10 SOL). A band that
+      falls short stays short and is reported so.
+    - Read once, at the follow-up deadline below: with fewer than 100 buys or fewer than 7 days with one, the
+      verdict is TOO FEW, kept like the others, and the window isn't extended.
+    - Sales: each sampled buy's tokens followed until 3 h after it (the 2 h stop plus an hour). A sale falls in
+      exactly one window: the hybrid's [g+20, g+60), the agent's [g+280, g+370), the time stop's
+      [buy+7,140, buy+7,320), else "other"; never counted twice. No set number of sale legs is promised.
+    - Inventory: first in, first out for each wallet and mint. Only the sampled buy's tokens are followed; tokens
+      that came in by transfer, or past the bought amount, aren't. A partial sale counts per token sold. A fee is
+      charged in full to the transaction that paid it, never spread away. A buy never sold by the deadline is kept,
+      marked unmatched, with its buy-side costs.
     - Reconcile from each transaction's metadata: SOL and wSOL, the token amounts, the network fee and tips, the
-      pool, creator and router fees, account rent and refunds, failed attempts that landed.
+      pool, creator and router fees, account rent and refunds, failed attempts that landed. A transaction that
+      can't be decoded is counted as unreadable and reported, never replaced.
     - Compare what each received with the finite-size quote from the reserves at that moment, so the price's own
       move, the fees and the trade's impact are separate. Fees are decoded from the fee program's configuration
-      at the time, not assumed (they're dynamic).
-    - Report the mean, median, 95th percentile and worst cases, clustered by day and wallet, on a FIXED maximum
-      sample: 400 buys and 400 sale legs, read once at the end (seventh review, finding 12: an interval looked at
-      again and again shouldn't decide when to stop). The one-point half-width on the mean extra drag is reported,
-      not used as a stopping rule.
-    - Frozen before it runs, with the rest: how wallets are chosen (the first qualifying buy of each wallet and
-      mint, in time order), which sale legs count (the first sale after each window opens), and how partial and
-      unmatched sales are treated (a partial sale counts in proportion; a buy never sold is kept, marked unmatched,
-      and its cost reported without a sale).
+      at the time, not assumed (they're dynamic and depend on market cap). The reserve reconstruction is checked
+      against decoded transactions; the trade records' two prices alone don't prove impact is exact.
+    - Report the mean, median, 95th percentile and worst cases of the extra drag beyond the book's costs, by day
+      and by wallet, with the precision actually reached (400 buys don't guarantee a one-point half-width).
+    - What it changes: the scorer's primary costs are the larger of the book's and the audit's, per component,
+      decided before the scorer's clock starts (eighth review: printing the audited costs beside a kinder primary
+      wouldn't answer the question). The book's own costs change only by a settings change, which starts a new
+      certification test.
     - What it can't measure: our own decision-to-landing delay and how often our attempts fail (an attempt that
-      never landed leaves no swap to sample, and another wallet's submission time isn't visible). Those need the
-      bot's own live attempts. Failed transactions pay fees too, and pump.fun's fee depends on market cap: both
-      go in the model.
+      never landed leaves no swap to sample, and another wallet's submission time isn't visible). Other wallets'
+      routes, priority fees, tips, account creation and adverse selection can differ from ours: it calibrates the
+      mechanics, not our execution. Those need the bot's own live attempts (research/STATUS.md section 3).
     What we have already: pump.fun's trade records give every curve trade's marginal and fill price (Ideas #339's
-    method), so the mechanical price impact is exact without any RPC; fees, rent and failed attempts need the
+    method), which estimate the mechanical price impact without any RPC; fees, rent and failed attempts need the
     transactions themselves.
     Break-even: the edge F showed is erased by 8.1 points of extra drag beyond the book's costs (11.5 beyond the
     audited ones); the planning forecast (+2.8) by about 2.8.

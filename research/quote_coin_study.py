@@ -48,12 +48,13 @@ SOL <-> quote round trip as measured on Jupiter at 0.05 SOL on Oct 21 (SWAP_PTS:
 0.1, ANTHRP 0.76, thin memecoin quotes 2), and with 2 points of swaps for every quote as a stress. Intervals are 90%,
 resampling coins (a coin's five scan phases move together).
 
-BLINDING: the live set's SOL coins are the forward tests' period (the night test and the edge test read the bot's
-own journal from Oct 17 and Oct 21, research/night_test.py, research/EDGE_TEST.md), so the rule's results on them
-are not printed. An early run did print them for Oct 21 03:08-07:04 UTC (28 coins, 2.8 buys, -24% / -8% a buy, and
-their median 0.79x at g+300): an unplanned look at one night of the night test's window, logged in
-research/EXPOSURE_LOG.md. Those tests' rules were frozen before it and stay as they are: that night is neither
-dropped nor relabelled untouched. The non-SOL coins and the counts stay shown.
+BLINDING: the live set's SOL coins are the forward tests' period (the night test and P read the bot's own journal
+from Oct 17, research/night_test.py, research/pace_week_study.py; the edge test, research/EDGE_TEST.md, hasn't
+started its clock), so the rule's results on them are not printed. An early run did print them for Oct 21
+03:08-07:04 UTC (28 coins, 2.8 buys, -24% / -8% a buy, and their median 0.79x at g+300): an unplanned look at one
+night of the night test's window, logged in research/EXPOSURE_LOG.md. The night test's rules were frozen before it;
+P's day requirement came about 5 h after it (a structural fix that can only make P harder to pass). That night is
+neither dropped nor relabelled untouched. The non-SOL coins and the counts stay shown.
 
 RESULTS (Oct 21; Ideas #339; rerun after the seventh outside review, below):
   How many: on Oct 4-5, 68 of 1,049 graduations (6.5%) were quoted in something else: PUMP 34, USDC 14, other 20.
@@ -423,6 +424,26 @@ async def agent_of(api: PumpSwapApi, mint: str, g: float) -> dict:
     return out
 
 
+async def rek() -> None:
+    """k again for every saved coin with today's curve_k (eighth review: the saved values came from its first
+    version, which kept the completing trade and divided before its check), marked k_v 2. Resumable."""
+    api = PumpSwapApi(rate_per_s=0.7)
+    api.max_retry_wait_s, api.max_retries = 90.0, 10
+    try:
+        for f in sorted(COINS.glob("*.json")) + sorted(HIST.glob("*.json")):
+            d = json.loads(f.read_text())
+            if d.get("k_v") == 2 or not d.get("k"):
+                continue
+            before = d["g"] if f.parent == HIST else min(d["g"] or d["z"], d["trig"] + 60)
+            k = await curve_k(api, d["mint"], before)
+            d["k_old"] = d["k"]
+            d["k"], d["k_n"], d["k_spread"] = k if k else (None, 0, None)
+            d["k_v"] = 2
+            f.write_text(json.dumps(d))
+    finally:
+        await api.close()
+
+
 async def hist_agents() -> None:
     """agent_of for every downloaded H coin that lacks it."""
     api = PumpSwapApi(rate_per_s=1.0)
@@ -706,7 +727,11 @@ def main() -> None:
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--history", action="store_true", help="download set H (the Oct 4-5 graduations)")
     ap.add_argument("--agents", action="store_true", help="find the buyback agent in each H coin's pool")
+    ap.add_argument("--rek", action="store_true", help="every saved coin's k again with today's curve_k")
     a = ap.parse_args()
+    if a.rek:
+        asyncio.run(rek())
+        return
     if a.download:
         asyncio.run(download(time.time()))
         return
