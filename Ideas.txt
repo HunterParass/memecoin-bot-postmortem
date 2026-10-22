@@ -3836,6 +3836,28 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 7 | RISK - | COST free (RPC reads) | EFFORT M | MY CALL: FREEZE ITS DESIGN NOW (ABOVE); RUN IT BEFORE
     THE SCORER'S CLOCK STARTS AND BEFORE ANY LIVE STAGE (research/EDGE_TEST.md, the seventh review's order)
 
+342. Buying large coins after a sharp drop (outside memecoins; Oct 22)   [MEASURED: HELD OUT, EDGE]
+    research/reversal_study.py. The owner's question about a "98.9% win rate" doubling bot led here: doubling adds
+    no edge (STATUS section 4), so this tests the one thing that could pay, a real bounce after drops, at a fixed
+    size with no doubling, on real prices (Binance 1-hour candles, 10 large coins, 2020 - Sep 2026).
+    The rule: an hour closes 12%+ below the highest close of the 24 h before it; buy at the next hour's open, sell
+    24 h later; one position a coin; 0.30% a round trip. Chosen as the best of 12 versions on 2020-2023, frozen in
+    a commit (98ce052), then read once on Jan 2024 - Sep 2026:
+    - 226 trades, 66% won, +2.14% a trade after costs [+0.99, +3.19], +2.48 points over just holding the coin that
+      month; at double the costs +1.84%. Pre-registered verdict: EDGE.
+    - The account (one stake per coin): +48% over 2.6 years (+16% a year), worst drawdown -6%, invested 2.3% of
+      the time, against +28% for holding the 10 coins.
+    - Holds on 16 other large coins picked as of Jan 2024 (+1.37% a trade), an hour late (+2.01%), and without the
+      best 5 weeks (+1.20%).
+    - The cautions: 57% of the profit comes from 5 crash weeks; 2025 alone is +1.16% [-0.56, +2.68]; at the worst
+      prices inside the entry and exit hours it loses (-0.92%); and a coin that collapses (FTT, LUNA in 2022) costs
+      one to two stakes in its collapse.
+    What it would take: a forward paper test (frozen rule, live hourly prices), then a venue. These coins trade on
+    exchanges; on Solana only SOL, and wrapped BTC and ETH, are liquid enough (3 of the 10, 36 of the 226 trades).
+    An exchange account needs the owner's ID and is the owner's decision.
+    IMPORTANCE 8 | RISK medium (crash fills, collapses) | COST free to test | EFFORT S (paper) | MY CALL: THE MOST
+    PROMISING NON-MEMECOIN LEAD SO FAR; A FORWARD PAPER TEST FIRST, NO MONEY
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

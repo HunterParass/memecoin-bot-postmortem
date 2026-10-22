@@ -9,7 +9,9 @@ top.
 **The project's goal (the owner, Oct 21):** to find out whether we can trade at a profit, in trading as a whole, not
 only memecoins. BOOST is the current attempt, not the whole aim. Any idea, in any market, is judged the same way: its
 average result per trade after costs, the rare big losses included, on data that wasn't used to pick it. A win rate
-alone says almost nothing.
+alone says almost nothing. The first lead outside memecoins (Oct 22, Ideas #342, research/reversal_study.py): large
+coins bounce back after a 12% drop. Held out on Jan 2024 - Sep 2026 it made +2.1% a trade after costs; it is
+concentrated in crash weeks and weaker in 2025. Next is a forward paper test, no money.
 
 ## 1. What the bot does now (built-in defaults)
 

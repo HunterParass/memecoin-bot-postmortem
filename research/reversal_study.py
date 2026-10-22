@@ -63,7 +63,31 @@ RESULTS
     For context (deciding nothing): the same pattern as TRAIN, the bigger the drop the bigger the bounce. 3-5% drops
     lose after costs (-0.07 to -0.29% a trade at 6-24 h); 8%, 24 h +0.69 [+0.16, +1.25]; 12%, 72 h +3.60
     [+1.90, +5.18].
-  AFTER THE VERDICT (--test --robust; deciding nothing): being run.
+  AFTER THE VERDICT (--test --robust, and the collapse check below; deciding nothing):
+  - Not one lucky week: the 226 trades fall in 43 weeks. The best 5 weeks make 57% of the profit (crash weeks:
+    Feb-Mar 2024, Aug 2024, Dec 2024, Feb 2026); without them +1.20% a trade, without the best one +1.93%.
+  - By year: 2024 +3.27% [+1.88, +4.51] (96 trades), 2025 +1.16% [-0.56, +2.68] (107), 2026 to Sep +1.94%
+    [-3.43, +5.08] (23). Weaker after 2024: 2025 alone can't tell it from zero.
+  - Every coin positive (BTC 2 trades, ETH 11, SOL 23, the alts 23-36 each).
+  - Late: an hour late, +2.01% a trade [+0.98, +3.11]. Worst prices (bought at the entry hour's high, sold at the
+    exit hour's low): -0.92% [-2.20, +0.34]. So it needs fills near the price when the signal fires; latency of an
+    hour doesn't hurt, a bad fill inside a crash hour can.
+  - Not the coins picked: 16 more coins, the next largest on Binance as of Jan 2024 (DOT, TRX, MATIC to its
+    delisting, SHIB, UNI, ATOM, NEAR, BCH, ETC, FIL, APT, OP, ARB, ICP, INJ, SUI): TRAIN +1.44% [+0.58, +2.29] (1,275
+    trades), TEST +1.37% [+0.31, +2.41] (630).
+  - The account: one stake a coin (10 in all), idle cash earning nothing: +48% over 2.6 years (+16% a year), the
+    worst drawdown -6% (booked at each exit, so a mark-to-market one is deeper), invested 2.3% of the time; holding
+    the 10 coins equally did +28% over the same months.
+  - The tail risk, a coin that collapses (not in either universe, which is the point): FTT in Nov 2022, 7 buys on
+    the way down, -169% of a stake that month (-75%, -54%, -39% the worst), though +59% over 2021-2023 in all.
+    LUNA in May 2022: three buys at -50%, -93%, -100%; its "wins" after that are bounces near zero while Binance had
+    halted it, not real. A collapsing coin costs one to two stakes; with one stake a coin that is a few years of
+    that coin's profit. A collapse rule (stop buying a coin far below its month's high, say) would need its own
+    pre-registered test.
+  What it means: a real, held-out bounce after sharp drops in large coins, the bigger the drop the bigger the
+  bounce, likely forced selling (liquidations) overshooting (a mechanism, not shown here). It survives costs twice
+  the base, an hour's delay and another 16 coins. It is concentrated in crash weeks, weaker in 2025, and needs good
+  fills inside crash hours. Next: a forward paper test before any money (Ideas #342).
 """
 
 from __future__ import annotations
@@ -253,6 +277,18 @@ def robust(data, d: float, h: int) -> None:
         rr = [(t, g - COST) for s_ in COINS for t, g, _ in trades(data[s_], d, h, lo, 1e12, **kw)]
         m = week_ci(rr)
         print(f"   {name}: {len(rr)} trades, {m[0] * 100:+.2f}% a trade [{m[1] * 100:+.2f}, {m[2] * 100:+.2f}]")
+    # the account: one stake per coin (10 stakes in all), idle cash earning nothing, each trade booked at its exit
+    pnl = sorted((t + h * 3600, g - COST) for s_, t, g, _ in rows)
+    eq, peak, dd = 10.0, 10.0, 0.0
+    for _, v in pnl:
+        eq += v
+        peak = max(peak, eq)
+        dd = min(dd, eq / peak - 1)
+    yrs = (pnl[-1][0] - lo) / (365.25 * 86400)
+    hold = sum(data[s_][-1][2] / next(b for b in data[s_] if b[0] >= lo)[1] for s_ in COINS) / len(COINS) - 1
+    print(f"   the account (one stake a coin, 10 in all, idle cash at 0%): {eq / 10 - 1:+.0%} over {yrs:.1f} years "
+          f"({(eq / 10) ** (1 / yrs) - 1:+.0%} a year), worst drawdown {dd:.0%}, invested "
+          f"{len(rows) * h / (len(COINS) * yrs * 8766):.1%} of the time; holding the 10 coins equally: {hold:+.0%}")
     extra = {s_: load(s_) for s_ in EXTRA}
     have = [s_ for s_ in EXTRA if extra[s_]]
     for label, a_, b_ in (("TRAIN", 0.0, TRAIN_END), ("TEST", TRAIN_END, 1e12)):
