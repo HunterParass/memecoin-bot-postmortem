@@ -355,6 +355,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
     NET.offline_after_s = cfg.resilience.offline_after_s
     if emailer is not None:
         engine.extra_runners.append(emailer.run)
+    engine.heartbeat_alarm = bool(secrets.heartbeat_url)   # the start message says so when it isn't set
     if secrets.heartbeat_url:
         from .notify.heartbeat import Heartbeat
 

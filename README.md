@@ -261,10 +261,13 @@ nobody logged in, run the same command with `-AtStartup` from an **Administrator
 start by hand, double-click `scripts\windows\start-memebot.bat`. To remove the task, run
 `uninstall-autostart.ps1`. Linux (systemd) and macOS (launchd) files are in `scripts/`.
 
-**Get told when the PC is off.** The bot can't email you if the power or internet is out. A free
-[healthchecks.io](https://healthchecks.io) check can: create one (period 10 min, grace 20 min) and
-put its ping URL in `.env` as `HEARTBEAT_URL`. If the pings stop, they email you. When it comes
-back up, the bot's "started" email says how long it was down.
+**Get told when the PC is off.** The bot can't message you if the power or internet is out: its own
+Telegram and email go down with it, so on its own you only hear about an outage once it's over. A
+free [healthchecks.io](https://healthchecks.io) check can tell you while it's happening: create one
+(period 10 min, grace 20 min), put its ping URL in `.env` as `HEARTBEAT_URL`, and in the check's
+Integrations add Telegram (or keep the default email) so the alert reaches your phone. If the pings
+stop, it tells you; when they resume, it tells you again. Until `HEARTBEAT_URL` is set, the bot's
+"started" message says no outside alarm is set up, and `memebot doctor` lists it.
 
 If you're away and it stops, anyone can restart it by double-clicking `start-memebot.bat` (or
 restarting the PC, if autostart is installed). Open positions and all state are restored.

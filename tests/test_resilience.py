@@ -80,7 +80,18 @@ async def test_startup_note_reports_downtime_and_restart_reason():
     eng.store.equity(clock.now() - 3 * 3600, 5.0, 5.0, 0, "neutral")
     eng.restart_note = "it crashed with exit code 1 after 30 min"
     note = eng._startup_note(clock.now())
-    assert "crashed" in note and "3.0 h" in note
+    assert "crashed" in note and "3.0 h" in note and "outside alarm" not in note   # not known: no warning
+
+
+async def test_the_start_message_says_when_no_outside_alarm_is_set_up():
+    """Oct 22: the PC was off for 36 h and nothing said so until it was back: HEARTBEAT_URL wasn't watching."""
+    eng, market, clock = make_engine()
+    eng.store.equity(clock.now() - 36 * 3600, 5.0, 5.0, 0, "neutral")
+    eng.heartbeat_alarm = False
+    note = eng._startup_note(clock.now())
+    assert "36.0 h (1 d 12 h)" in note and "Nothing told you while it was down" in note and "HEARTBEAT_URL" in note
+    eng.heartbeat_alarm = True
+    assert "HEARTBEAT_URL" not in eng._startup_note(clock.now())
 
 
 async def test_heartbeat_file_is_touched(tmp_path):

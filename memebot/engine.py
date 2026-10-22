@@ -257,6 +257,8 @@ class Engine:
         self.sleeps_today = 0
         self.asleep_s_today = 0.0
         self.heartbeat_file: str | None = None  # touched every minute for the supervisor's stall check
+        # whether HEARTBEAT_URL (the outside dead man's switch) is set; None when not known (tests, other runners)
+        self.heartbeat_alarm: bool | None = None
         self.config_path: str | None = None     # the config file it was started with (Telegram /switch)
         self.exit_code = 0                       # what `memebot run` exits with (4: restart me)
         self.restart_note: str | None = None    # why the supervisor restarted us, if it did
@@ -3423,8 +3425,18 @@ class Engine:
         if self.restart_note:
             parts.append(f"Restarted automatically ({self.restart_note}).")
         last = self.store.last_equity_ts()
-        if last is not None and now - last > self.cfg.resilience.downtime_alert_minutes * 60:
-            parts.append(f"The bot was not running for {(now - last) / 3600:.1f} h before this start.")
+        down = last is not None and now - last > self.cfg.resilience.downtime_alert_minutes * 60
+        if down:
+            h = (now - last) / 3600
+            parts.append(f"The bot was not running for {h:.1f} h" + (f" ({int(h // 24)} d {h % 24:.0f} h)" if h >= 24
+                                                                        else "") + " before this start.")
+        if self.heartbeat_alarm is False:
+            # the one alarm that works while the PC is off (Oct 22: a 36 h outage was only reported once it was
+            # over, because nothing outside the PC was watching)
+            parts.append(("Nothing told you while it was down: " if down else "")
+                         + "no outside alarm is set up. Create a free healthchecks.io check (period 10 min, grace "
+                           "20 min), put its ping URL in .env as HEARTBEAT_URL, and connect its Telegram integration "
+                           "to hear on your phone when this PC goes silent (README, \"Get told when the PC is off\").")
         return " ".join(parts)
 
     def request_restart(self, why: str) -> None:
