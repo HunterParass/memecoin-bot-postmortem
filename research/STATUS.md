@@ -197,6 +197,11 @@ and everything settled since; paper's order checks compare the same numbers live
 the faster read at 30 s is gone again. A paired 2-vs-3-slot replay is registered (Ideas #344). No settings changed
 this round: the pending update still starts one new test number.
 
+**More data from the update on (Oct 22, Ideas #346):** every graduation (not only the bot's coins) is kept and
+read again 24 h later: its price at 5 min to 24 h, the day's high and low, when it stopped trading. `memebot
+export-graduates graduates.csv` writes it out for a study; `memebot doctor` counts it. The market's pace (launches,
+graduations, SOL price) is kept every ~10 minutes. None of it changes how the bot trades or the certification.
+
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).

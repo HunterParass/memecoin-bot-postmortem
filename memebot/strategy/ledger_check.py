@@ -123,7 +123,19 @@ def decision_paths(store) -> tuple[bool | None, str]:
     return None, f"decision paths: {len(rows)} kept, {done} complete, {failed} whose fetch kept failing"
 
 
+def graduates(store) -> tuple[bool | None, str]:
+    """Every graduation kept for its 24 h follow-up (memebot/strategy/followup.py): counts only."""
+    try:
+        n, done, gave_up = store.graduates_count()
+    except Exception:
+        return None, "graduations followed for 24 h: no table yet"
+    if not n:
+        return None, "graduations followed for 24 h: none yet (each is read 24 h after it graduates)"
+    return None, (f"graduations followed for 24 h: {n} kept, {done} with their follow-up, {gave_up} whose candles "
+                  f"never came")
+
+
 def journal_checks(store, cfg, now: float, fingerprint: str | None = None) -> list[tuple[bool | None, str]]:
     wait_s = cfg.strategies.boost.buy_wait_minutes * 60
     return [watch_ends(store, now, wait_s), decision_clocks(store), uptime_records(store),
-            certification(store, fingerprint, now), decision_paths(store)]
+            certification(store, fingerprint, now), decision_paths(store), graduates(store)]

@@ -97,6 +97,12 @@ CREATE TABLE IF NOT EXISTS decision_raw (mint TEXT PRIMARY KEY, ts REAL NOT NULL
 CREATE TABLE IF NOT EXISTS late_buyers (mint TEXT NOT NULL, wallet TEXT NOT NULL, ts REAL NOT NULL,
                                         PRIMARY KEY (mint, wallet));
 CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
+-- Every graduation the stream reported, kept forever (the owner, Oct 22: "track the data in every way we can"):
+-- its pool, and from 24 h after it a summary of its price path (memebot/strategy/followup.py); done once it has one
+-- or its reads ran out.
+CREATE TABLE IF NOT EXISTS graduates (mint TEXT PRIMARY KEY, ts REAL NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+                                      next_try REAL NOT NULL DEFAULT 0, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_graduates_due ON graduates(done, ts);
 -- Each held coin's price, about once a second, for `memebot dashboard`'s charts (Ideas #305; kept 7 days).
 CREATE TABLE IF NOT EXISTS price_ticks (mint TEXT NOT NULL, ts REAL NOT NULL, price_sol REAL, price_usd REAL,
                                         src TEXT);
@@ -578,6 +584,28 @@ class Store:
     def decision_path_get(self, mint: str) -> dict | None:
         row = self.conn.execute("SELECT data FROM decision_paths WHERE mint=?", (mint,)).fetchone()
         return json.loads(row["data"]) if row else None
+
+    def graduate_put(self, mint: str, ts: float, data: dict) -> None:
+        """A graduation, once (the stream can repeat one; the first stays)."""
+        self.conn.execute("INSERT OR IGNORE INTO graduates(mint, ts, done, data) VALUES (?,?,0,?)", (mint, ts, _json(data)))
+        self.conn.commit()
+
+    def graduates_due(self, before_ts: float, now: float, limit: int) -> list[tuple[str, float, dict]]:
+        """The oldest graduations up to `before_ts` without their follow-up yet, whose next try has come."""
+        rows = self.conn.execute("SELECT mint, ts, data FROM graduates WHERE done = 0 AND ts <= ? AND next_try <= ? "
+                                 "ORDER BY ts LIMIT ?", (before_ts, now, limit)).fetchall()
+        return [(r["mint"], r["ts"], json.loads(r["data"])) for r in rows]
+
+    def graduate_update(self, mint: str, data: dict, done: bool, next_try: float = 0.0) -> None:
+        self.conn.execute("UPDATE graduates SET data = ?, done = ?, next_try = ? WHERE mint = ?",
+                          (_json(data), int(done), next_try, mint))
+        self.conn.commit()
+
+    def graduates_count(self) -> tuple[int, int, int]:
+        """(graduations kept, with their 24 h follow-up, whose follow-up gave up)."""
+        row = self.conn.execute("SELECT COUNT(*) n, COALESCE(SUM(done), 0) d, COALESCE(SUM(CASE WHEN done = 1 AND "
+                                "data NOT LIKE '%\"after24\"%' THEN 1 ELSE 0 END), 0) f FROM graduates").fetchone()
+        return int(row["n"]), int(row["d"]) - int(row["f"]), int(row["f"])
 
     def candles_put(self, mint: str, ts: float, data: dict) -> None:
         self.conn.execute("INSERT OR REPLACE INTO shadow_candles(mint, ts, data) VALUES (?,?,?)",

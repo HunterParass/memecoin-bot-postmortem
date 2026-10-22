@@ -1,0 +1,78 @@
+"""What every graduated coin does in the 24 h after it graduates (the owner, Oct 22: "track the data in every way we
+can"). Measured, never traded. The bot sells its own coins by ~300 s after graduation; this keeps what the rest of
+the day did, for every graduation the stream reports, ours and all the others. It answers questions the shadow book
+can't: would holding longer have paid, how the rule's picks compare with every graduate, whether a coin the bot gave
+up on (the 2 h time stop) graduated after all, and how the market's graduates behave day to day.
+
+pump.fun's 1-minute candles (the shadow book's own request), read 24 h after the graduation in two windows of at most
+900 minutes each: under the request's 1,000-candle limit, so each window comes back whole whichever end the API keeps.
+Kept per coin, in multiples of the graduation price (GRAD_PRICE_SOL): the price at 5 min, 30 min, 1 h, 6 h and 24 h,
+the 24 h high and the minute it came, the low, the last minute the coin traded and how many minutes it traded, and a
+close every 15 minutes (~1.5 KB a coin, kept forever in the journal's graduates table)."""
+
+from __future__ import annotations
+
+import bisect
+import logging
+
+from .boost import GRAD_PRICE_SOL
+
+log = logging.getLogger(__name__)
+
+FOLLOW_S = 24 * 3600.0
+WINDOW_S = 900 * 60.0            # one request's window: 900 one-minute candles at most
+DUE_AFTER_S = FOLLOW_S + 600.0   # read once the day's last candles have settled
+CHECKPOINTS = (("x5m", 300.0), ("x30m", 1800.0), ("x1h", 3600.0), ("x6h", 6 * 3600.0), ("x24h", FOLLOW_S))
+STEP_S = 900.0                   # the kept series: a close every 15 minutes
+TRIES = 6
+RETRY_S = 3600.0                 # a failed read waits an hour: a site block (Cloudflare, Oct 22) passes
+
+
+def _r(x: float | None) -> float | None:
+    return None if x is None else float(f"{x:.4g}")
+
+
+def summarize(candles: list[tuple], graduated_at: float) -> dict | None:
+    """The 24 h after `graduated_at` from 1-minute candles [(t, open, high, low, close)], or None with none in it. A
+    price at a moment is the last close at or before it (an AMM's price only moves on trades)."""
+    g = graduated_at
+    pts = sorted(c for c in candles if g - 60 <= c[0] <= g + FOLLOW_S)
+    after = [c for c in pts if c[0] >= g]
+    if not after:
+        return None
+    ts = [c[0] for c in pts]
+
+    def x_at(t: float) -> float | None:
+        i = bisect.bisect_right(ts, t) - 1
+        return _r(pts[i][4] / GRAD_PRICE_SOL) if i >= 0 else None
+    hi = max(after, key=lambda c: c[2])
+    out: dict = {name: x_at(g + s) for name, s in CHECKPOINTS}
+    out.update(max_x=_r(hi[2] / GRAD_PRICE_SOL), max_at_min=round((hi[0] - g) / 60, 1),
+               min_x=_r(min(c[3] for c in after) / GRAD_PRICE_SOL), last_min=round((after[-1][0] - g) / 60, 1),
+               minutes=len(after), c15=[x_at(g + k * STEP_S) for k in range(1, int(FOLLOW_S / STEP_S) + 1)])
+    return out
+
+
+async def followups_once(store, api, now: float, max_n: int = 2) -> int:
+    """Read the 24 h follow-up of up to `max_n` graduations that are due; returns how many got one. A failed read, or
+    an answer without candles, is tried again RETRY_S later, TRIES times in all, then given up."""
+    if api is None or not hasattr(api, "candles"):
+        return 0
+    got = 0
+    for mint, g, data in store.graduates_due(now - DUE_AFTER_S, now, max_n):
+        data["tries"] = int(data.get("tries", 0)) + 1
+        try:
+            first = await api.candles(mint, int(g * 1000), g + WINDOW_S)
+            second = await api.candles(mint, int((g + WINDOW_S) * 1000), g + FOLLOW_S + 60)
+        except Exception as exc:
+            log.debug("graduate follow-up of %s: %s", mint, exc)
+            store.graduate_update(mint, data, done=data["tries"] >= TRIES, next_try=now + RETRY_S)
+            continue
+        summary = summarize(list({c[0]: c for c in list(first) + list(second)}.values()), g)
+        if summary is None:
+            store.graduate_update(mint, data, done=data["tries"] >= TRIES, next_try=now + RETRY_S)
+            continue
+        data["after24"] = summary
+        store.graduate_update(mint, data, done=True)
+        got += 1
+    return got

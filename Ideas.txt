@@ -3877,6 +3877,10 @@ and graduation price curves (`memebot migration-curve`).
     (support.kraken.com, Oct 1, 2026), and at 0.05 SOL a trade we never leave it: 1.6% a round trip instead of
     0.30% leaves ~+0.84% a trade before spread, about 0.0001 SOL a day. Limit orders at 0.40% would be +1.64% if
     they filled on the bounce, which they may not.
+    FORWARD WINDOW, registered Oct 22 (no recorder needed: the candles stay downloadable): the frozen rule (98ce052)
+    on the same 10 coins from 2026-10-23 00:00 UTC, read once after 12 months or 60 trades, whichever is later, at
+    Kraken's entry-tier taker fee (0.80% a side) with Binance's 1-hour candles as before. EDGE only with the mean
+    after those costs above 0 and its 4-week-block 95% interval above 0; otherwise it stays parked.
     IMPORTANCE 6 | RISK medium (crash fills, collapses) | COST free to test | EFFORT S (paper) | MY CALL: PARKED;
     REAL ON EXCHANGE COINS, NOT ON WHAT OUR WALLET CAN TRADE. REVISIT IF AN EXCHANGE ACCOUNT IS ON THE TABLE
 
@@ -3923,6 +3927,27 @@ and graduation price curves (`memebot migration-curve`).
     -11 bps, the size of the exit fee. The review's trigger (a 1% discount) is 9x that and comes in a stress event, if
     ever. A collector would mostly wait. Revisit only if a stress event shows discounts.
     IMPORTANCE 2 | RISK MED | COST free | EFFORT M | MY CALL: PARKED
+
+346. Track the data in every way we can (the owner, Oct 22)   [BUILT]
+    Already kept before: every coin the rule picks, bought or not, with why not and its result (the shadow book); its
+    curve trades at the trigger (any entry level can be replayed: `memebot backtest-boost --entry-frac 0.872`); its
+    holders and wallet clusters at the buy; second-level paths to the sale; the trades around every decision; the
+    opportunity ledger (every watch, look, decision and end).
+    Added Oct 22:
+    - Every graduation the stream reports, ours and all the others, kept forever (journal table graduates) and read
+      24 h later from pump.fun's 1-minute candles (memebot/strategy/followup.py): the price at 5 min, 30 min, 1 h,
+      6 h and 24 h as a multiple of the graduation price, the day's high and when, the low, when it stopped trading,
+      and a 15-minute series. It answers: would holding longer have paid (jackpot research needed one-off downloads
+      until now), our picks against every graduate, coins the bot gave up on that graduated later (join by mint),
+      and the market's graduates day to day. `memebot export-graduates` writes it to a CSV; `memebot doctor` counts.
+    - The market's pace every ~10 minutes, apart from the triggers: launches and graduations in the last hour and the
+      SOL price, in the scanner's uptime records (for slow-market and regime research).
+    - The coins a third slot would buy (#344): the report line and the registered test.
+    Not recorded, on purpose: exchange coins' prices (#342): their full history can be downloaded at any time, so
+    a forward test only needs its start fixed (in #342). Seen Oct 22 from the cloud container: pump.fun's whole site
+    and API answered with Cloudflare's browser check (it worked from there that morning); `memebot net-check` on the
+    home PC shows whether its connection is affected.
+    IMPORTANCE 6 | RISK - | COST 2 candle reads a graduation, ~1.5 KB a coin | EFFORT done | MY CALL: ON IN THE UPDATE
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

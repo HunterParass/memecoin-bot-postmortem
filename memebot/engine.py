@@ -52,6 +52,7 @@ from .risk.manager import RiskManager
 from .strategy.base import EvalContext
 from .strategy.copyguard import STORE_KEY as LEADERS_KEY
 from .strategy.copyguard import LeaderBook
+from .strategy.followup import followups_once
 from .strategy.strategies import build_strategies
 from .utils.clock import Clock
 
@@ -502,6 +503,10 @@ class Engine:
         elif isinstance(ev, PumpMigration):
             self.regime.record_migration(ev.ts)
             self.store.event("graduation", mint=ev.mint, ts=ev.ts)   # #249: how many the BOOST scanner caught
+            try:   # every graduation kept for its 24 h follow-up (memebot/strategy/followup.py; Oct 22)
+                self.store.graduate_put(ev.mint, ev.ts, {"pool": ev.pool})
+            except Exception as exc:
+                log.debug("graduates table: %s", exc)
             held = self.portfolio.positions.get(ev.mint)
             if held is not None and self.pool_prices is None:
                 self._mark_graduated(held, ev.ts)
@@ -1418,6 +1423,9 @@ class Engine:
         rec = {"from": round(up.pop("from"), 1), "to": round(up.pop("last"), 1)}
         up.pop("ok_last", None)
         rec.update(up, ok_s=round(up.get("ok_s", 0.0), 1))
+        # the market's pace with it, a time series every ~10 min apart from the triggers (Oct 22): launches and
+        # graduations in the last hour, and the SOL price
+        rec.update(self.regime.pace(now), sol_usd=round(self.sol_price, 2) if self.sol_price else None)
         up.clear()
         if self._up_unwritten or not self._opp("up", None, now, **rec):
             self._up_unwritten = (self._up_unwritten + [rec])[-1000:]
@@ -2278,6 +2286,7 @@ class Engine:
             log.info(msg)
             self.store.event("boost_model", msg, ts=now)
         n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
+        n += await followups_once(self.store, self.shadow.record_api, now)   # every graduate's next 24 h (Oct 22)
         n += await self.shadow.late_exits_once(now)   # the 2 h curve sales on the curve's own trades (finding 5)
         n += await self.shadow.decision_paths_once(now)   # every coin the bot's rule passed, around its decision
         n += self.shadow.pace_once(now)   # the market's pace before the buys the bot didn't decide itself (#157)

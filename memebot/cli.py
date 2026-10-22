@@ -2374,6 +2374,39 @@ def cmd_export_shadow(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_graduates(args: argparse.Namespace) -> int:
+    """Every graduation the bot kept, with its 24 h follow-up (memebot/strategy/followup.py) and whether the BOOST
+    rule watched the coin (it's in the shadow book), to a CSV (Oct 22)."""
+    import csv
+    import json
+    from datetime import datetime, timezone
+
+    from .portfolio.store import Store
+    from .strategy.followup import CHECKPOINTS
+
+    cfg = load_config(args.config)
+    path = args.db or cfg.storage.db_path
+    if not Path(path).exists():
+        console.print(f"[yellow]no journal at {path} yet[/]")
+        return 1
+    store = Store(path)
+    ours = {r["mint"] for r in store.conn.execute("SELECT mint FROM shadow_trades")}
+    keys = [k for k, _ in CHECKPOINTS] + ["max_x", "max_at_min", "min_x", "last_min", "minutes"]
+    n = 0
+    with open(args.out, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["mint", "graduated_utc", "pool", "rule_watched", "followed"] + keys + ["c15"])
+        for r in store.conn.execute("SELECT mint, ts, data FROM graduates ORDER BY ts"):
+            d = json.loads(r["data"])
+            a = d.get("after24") or {}
+            w.writerow([r["mint"], datetime.fromtimestamp(r["ts"], tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                        d.get("pool", ""), r["mint"] in ours, bool(a)] + [a.get(k, "") for k in keys]
+                       + [" ".join("" if x is None else str(x) for x in a.get("c15", []))])
+            n += 1
+    console.print(f"wrote {n} graduations to {args.out}")
+    return 0
+
+
 def cmd_resume_strategy(args: argparse.Namespace) -> int:
     from .portfolio.store import Store
 
@@ -2582,6 +2615,10 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("--out", dest="out_flag", help="same as giving the file name directly")
     ex.add_argument("--db", help="journal path (default: storage.db_path)")
     ex.set_defaults(fn=cmd_export_shadow)
+    eg = sub.add_parser("export-graduates", help="write every graduation the bot kept, with its next 24 h, to a CSV")
+    eg.add_argument("out", nargs="?", default="graduates.csv")
+    eg.add_argument("--db", help="journal path (default: storage.db_path)")
+    eg.set_defaults(fn=cmd_export_graduates)
     bb = sub.add_parser("backtest-boost", help="replay the recorded BOOST triggers under other rules and compare")
     bb.add_argument("--variant", help="use one of strategies.boost.shadow_variants by name")
     bb.add_argument("--old-rules", action="store_true",
