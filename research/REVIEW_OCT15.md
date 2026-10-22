@@ -401,3 +401,42 @@ checked against the code:
 Tests: tests/test_review_oct22.py, one for each counterexample the review described (20 tests), plus the updated
 ones in tests/test_review_oct21b.py and tests/test_paper_requote.py. The reviewer's point about the clock pin in
 tests/conftest.py stands: it hides the 30-day loading boundary, so tests of that boundary set their own clock.
+
+## The ninth review (Oct 22, GPT read-only, at aa4d6ae), checked and fixed
+
+The reviewer read aa4d6ae (it didn't move during the review). Its most serious finding was a bug the eighth round
+added; the rest narrowed the eighth round's claims.
+
+| Point | Verdict | What was done |
+|---|---|---|
+| Two end-write failures in a row: the retry passed `retried` twice and raised TypeError, every scan, before the watched coins were checked | Holds (new bug, the worst) | The retry merges its keyword; any error in it is logged and never stops the scan |
+| A failed ledger read meant "no end", so a second end could follow | Holds | `_ledger_end` raises LedgerUnread; a watch it can't check is neither restored nor ended, and is tried again. `_end_watch` reads the ledger before every write and defers on a failed read |
+| Reconciliation gave up after one failed read, and matched only a mint's latest watch | Holds | Retried at each scan until it reads; every watch is matched with its own end (before the same mint's next watch) |
+| A failed state write can leave a restart with an older look time than the running loop | Holds, not fixed | Known and open (below): both are writes to the same journal; when one fails the other usually does too. A restart could look up to a minute earlier |
+| An account pause hid the night skip and the slow-market skip, so a coin the rule refuses was recorded as a pass | Holds | The rule's own refusals run whatever the account says and win over it |
+| An exception after the order went out lost `submitted_at` and said "not bought" even with a position open | Holds | The send time is carried over in a `finally`; the error record says bought when a position opened |
+| A restored journal could carry on a spent or closed test | Holds | `identity_problem`: a test number whose start or settings differ from the record, a test older than the record's latest (unless it is being renewed: then it gets a new number) or one the record closed stops the test (HistoryError) and the report (STOPPED) |
+| A ledger of another test or other settings read as an empty one, and the report recomputed every day, so GO was possible on days never written | Holds | `ledger_problem` names a ledger of another test or other settings; a day past its write time that only the report computed holds GO back ("not in the ledger yet") |
+| `first_go` could be lost by a crash between writes | Holds | Derived from the written ledger itself (`first_go_day`) in the archive |
+| `unsettled_*` described only a missing suffix | Holds | Every missing day of the 90 is counted, wherever it falls |
+| `{"trades": null}`, `{}` and skipped rows counted as covered, in both readers | Holds | Both readers need a real trades list with every trade read (a raw trade also needs its transaction and price) |
+| "Actual entry" was the replay's entry | Holds | The windows follow the bot's own order (`buy_submitted_at`), else the last pass; the record keeps both |
+| A covered window with no price counted as complete; old v2 records were never revisited | Holds | Complete needs an opening price or a trade in each window; DECISION_PATH_VERSION 3 collects old records again, with tries counted per version |
+| Board capture rebuilt its at-85% polls from returned coins | Holds | Uses polls.jsonl when the watch wrote one |
+| #341's windows overlap near the stop; the band edge, prior inventory and the cost statistic were open; a plain cap could fill in a few days | Holds | Windows by precedence (hybrid, agent, stop, other); bands [0.05, 0.075) and [0.075, 0.10]; prior holdings first out; the component's mean sets the cost; at most 15 a day per band |
+| The reversal study's split wasn't clean; the excess was gross; week blocks may be too short; the universe is today's survivors; the "account" isn't one; the Solana check isn't a venue comparison; published evidence is mixed | Holds | A clean-boundary diagnostic (the same pick; TEST +2.14%, excess net of costs +2.18 [+1.06, +3.15], 4-week blocks [+1.07, +3.10]); the rest stated in its docstring. The registered verdicts stand |
+| `--rek` and the "all 158" claim can't be checked from source | Noted | The study now says when a saved k predates today's code |
+| EDGE_TEST.md still held the superseded "removing a price never raises the score" | Holds | Marked superseded; the certification's limits (replay-priced, no no_entry coins) stated; the scorer to call the engine's own exit decision |
+
+KNOWN AND OPEN after the ninth review (a later review needn't report these unless new code makes them worse):
+- watch ends and the trade's own marks are separate writes (made safe to repeat, not one transaction), and a failed
+  state write can leave a restart with an older look time;
+- no immutable watch or attempt ids;
+- the clocks are wall-clock times, clamped into order;
+- the engine's own agent-detector observations, reserves, fee configuration and landing slots aren't kept;
+- the reference account and scorer aren't built; the certification is replay-priced and leaves out no_entry coins;
+- the reversal study's universe is today's survivors, and its "account" isn't a cash simulation;
+- no measured latency or failure rate.
+
+Tests: tests/test_review_oct22b.py, one for each counterexample (15 tests); the certification tests that expected
+GO on unwritten days now write the ledger first.

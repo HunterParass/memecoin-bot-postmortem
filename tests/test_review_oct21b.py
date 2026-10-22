@@ -315,7 +315,7 @@ def _pump_api(g, covered=True):
             self.calls.append((mint, since, before))
             rows = [[since - 30, "w0", True, 1.0, 1e6, 0.88 * GRAD_PRICE_SOL],      # the price standing at its start
                     [since + 5, "w1", True, 1.0, 1e6, 0.9 * GRAD_PRICE_SOL]]
-            if since < g < before:                                       # the agent, every 12 s from g+3
+            if g is not None and since < g < before:                     # the agent, every 12 s from g+3
                 rows += [[g + 3 + 12 * k, "AGENT", True, 0.5, 1e6, 1.02 * GRAD_PRICE_SOL] for k in range(6)]
             return rows, covered
 
@@ -365,7 +365,7 @@ async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not()
     [tr] = raw["sale"]["trades"]
     assert tr[2] == pytest.approx(g + 355) and tr[10] == f"tx{g + 355:.0f}" and tr[0] == int((g + 355) * 2.5)
     assert store.decision_path_get(later.mint) is not None and store.decision_path_get(other.mint) is None
-    assert kept.features["decision_path"] == 2
+    assert kept.features["decision_path"] == 3
 
 
 async def test_a_coin_near_the_time_stop_gets_both_windows():

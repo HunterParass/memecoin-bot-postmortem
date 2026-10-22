@@ -307,7 +307,7 @@ async def test_a_decision_path_that_keeps_failing_ends_as_an_explicit_incomplete
         await book.decision_paths_once(now)
         now += RETRY_AFTER_S
     p = store.decision_path_get(t.mint)
-    assert p["complete"] is False and "429" in p["failed"] and t.features["decision_path"] == 2
+    assert p["complete"] is False and "429" in p["failed"] and t.features["decision_path"] == 3
 
 
 async def test_a_raw_window_isnt_covered_by_a_non_answer_or_an_unreadable_trade():

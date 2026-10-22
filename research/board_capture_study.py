@@ -181,8 +181,12 @@ def polls_line(seen: dict[str, list[float]]) -> None:
 
 def at85_polls(ours: list[dict], seen: dict[str, list[float]]) -> None:
     """For each of our coins, the board polls made while its last closed second stood at 85%+ before it graduated,
-    and how many of them listed it: a coin at the buy level that a poll didn't list is a moment the source missed."""
-    polls = sorted({t for v in seen.values() for t in v})
+    and how many of them listed it: a coin at the buy level that a poll didn't list is a moment the source missed.
+    The polls come from polls.jsonl when the watch wrote one (every answered poll, empty ones too: ninth review),
+    else from the times of the coins the polls returned."""
+    log = W / "polls.jsonl"
+    rows = [json.loads(x) for x in log.read_text().splitlines() if x.strip()] if log.exists() else []
+    polls = sorted(r["t"] for r in rows if r.get("ok")) if rows else sorted({t for v in seen.values() for t in v})
     made = listed = coins = 0
     never, distinct = [], set()
     for d in ours:

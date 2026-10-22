@@ -215,7 +215,7 @@ EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes:
 # g+420 (a sale at 306 s landing late, retries); both windows near the 2 h boundary; each window's price at its start;
 # windows that didn't reach their start retried; raw trades with their slot, order and transaction around each exit
 # moment (journal table decision_raw, pruned after storage.raw_retain_days); the agent found from what was known
-DECISION_PATH_VERSION = 2
+DECISION_PATH_VERSION = 3   # 3 (ninth review): stricter coverage, the bot's own entry, usable prices; v2 re-collected
 DECISION_LEAD_S, DECISION_ENTRY_S, DECISION_GRAD_S = 60.0, 900.0, 420.0
 DECISION_STOP_MARGIN_S = 180.0   # graduation this close to the 2 h stop: both windows (the fill comes after the decision)
 DECISION_PATH_PAGES = 40
@@ -870,22 +870,24 @@ async def _raw_trades(api, mint: str, a: float, z: float, pages: int = 10) -> di
     cursor, rows, reached, skipped = f"9999999999999999999999-{int(z * 1000)}", [], False, 0
     for _ in range(pages):
         d = await api.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
-        page = (d or {}).get("trades") or []
+        page = d["trades"] if isinstance(d, dict) and isinstance(d.get("trades"), list) else []
         for x in page:
             try:
                 ts = datetime.fromisoformat(x["timestamp"].replace("Z", "+00:00")).timestamp()
-                slot, idx = parse_slot_index(x["slotIndexId"]) if x.get("slotIndexId") else (None, None)
+                slot, idx = parse_slot_index(x["slotIndexId"])
+                if not x.get("tx") or not float(x.get("priceSol") or 0):   # no identity or no price: not readable
+                    raise ValueError("no transaction or price")
                 rows.append([slot, idx, ts, x.get("type") == "buy",
-                             float(x["amountSol"]), float(x["baseAmount"]), float(x.get("priceSol") or 0),
-                             float(x.get("fillPriceSol") or 0), x.get("program"), x.get("userAddress"), x.get("tx")])
-            except (KeyError, TypeError, ValueError):
+                             float(x["amountSol"]), float(x["baseAmount"]), float(x["priceSol"]),
+                             float(x.get("fillPriceSol") or 0), x.get("program"), x.get("userAddress"), x["tx"]])
+            except (KeyError, TypeError, ValueError, AttributeError):
                 skipped += 1
                 continue
         nxt = (d or {}).get("pagination") or {}
         if not page or not nxt.get("hasMore") or (rows and rows[-1][2] < a):
             # covered: pump.fun answered with its trades list, and the pages reached `a` (eighth review: an empty
             # non-answer counted, and so did a page with trades it couldn't read)
-            reached = isinstance(d, dict) and "trades" in d
+            reached = isinstance(d, dict) and isinstance(d.get("trades"), list)
             break
         cursor = nxt["nextCursor"]
     keep = sorted((r for r in rows if a <= r[2] <= z), key=lambda r: (r[0] or 0, r[1] or 0, r[2]))
@@ -1897,10 +1899,13 @@ class ShadowBook:
         stop = self.curve_time_stop_s or 7200.0
         # the last moment a position could have been held from (eighth review: a slot wait can buy long after the
         # first pass): the last pass, or the actual entry if later
-        last_of = lambda t: max([float(x) for x in t.features["rule_passes"]] + [t.entry_ts or 0.0])  # noqa: E731
+        # the bot's own buy (its order's send time; ninth review: entry_ts is the replay's), else the last pass
+        held_from = lambda t: t.features.get("buy_submitted_at") or float(t.features["rule_passes"][-1])  # noqa: E731
+        last_of = lambda t: max([float(x) for x in t.features["rule_passes"]] + [held_from(t)])  # noqa: E731
+        tries = f"decision_path_tries_v{DECISION_PATH_VERSION}"   # each version gets its own tries
         todo = [t for t in self.trades if t.features.get("rule_passes")
                 and t.features.get("decision_path", 0) < DECISION_PATH_VERSION
-                and t.features.get("decision_path_tries", 0) < TAPE_TRIES
+                and t.features.get(tries, 0) < TAPE_TRIES
                 and now >= last_of(t) + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
                 and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
         todo.sort(key=lambda t: t.features["rule_passes"][0])
@@ -1908,8 +1913,8 @@ class ShadowBook:
         for t in todo[:max_n]:
             passes = [float(x) for x in t.features["rule_passes"]]
             d, last = passes[0], last_of(t)
-            t.features["decision_path_tries"] = t.features.get("decision_path_tries", 0) + 1
-            last_try = t.features["decision_path_tries"] >= TAPE_TRIES
+            t.features[tries] = t.features.get(tries, 0) + 1
+            last_try = t.features[tries] >= TAPE_TRIES
             try:
                 g = t.graduated_at or self._grad.get(t.mint) or await api.graduated_at(t.mint)
                 # from the first pass to the last (or the actual entry): a buy after a slot wait is inside them
@@ -1919,7 +1924,8 @@ class ShadowBook:
                 if g is None or g > d + stop - DECISION_STOP_MARGIN_S:
                     windows["stop"] = (d + stop - 120.0, last + stop + DECISION_STOP_MARGIN_S)
                 out: dict = {"v": DECISION_PATH_VERSION, "anchor": "validated_at", "decided_at": d, "passes": passes,
-                             "entry_ts": t.entry_ts, "graduated_at": g, "windows": {}}
+                             "bot_entry_at": t.features.get("buy_submitted_at"), "replay_entry_ts": t.entry_ts,
+                             "graduated_at": g, "windows": {}}
                 for name, (a, z) in windows.items():
                     rows, covered = await api.trades_between(t.mint, a, z, DECISION_PATH_PAGES)
                     per_s: dict[int, float] = {}
@@ -1938,7 +1944,7 @@ class ShadowBook:
                     out["windows"][name] = w
                 raw = {}
                 for name, ref, lo, hi in DECISION_RAW:
-                    base = d if ref == "d" else g if ref == "g" else (t.entry_ts or d) + stop
+                    base = (held_from(t) if ref == "d" else g if ref == "g" else held_from(t) + stop)
                     if base is None or (ref == "g" and "graduation" not in windows) or (ref == "s"
                                                                                        and "stop" not in windows):
                         continue
@@ -1953,7 +1959,10 @@ class ShadowBook:
                     t.features["decision_path"] = DECISION_PATH_VERSION
                 self._persist([t])
                 break  # usually a rate limit
-            whole = all(w["covered"] for w in out["windows"].values()) and all(r["covered"] for r in raw.values())
+            # complete: every window reached its start and has a price to use (its opening price or a trade in it;
+            # ninth review: a covered window with no price passed), and every raw window was read in full
+            whole = (all(w["covered"] and (w["open"] is not None or w["path"]) for w in out["windows"].values())
+                     and all(r["covered"] for r in raw.values()))
             out["complete"] = whole
             self.store.decision_path_put(t.mint, d, out)
             if hasattr(self.store, "decision_raw_put"):

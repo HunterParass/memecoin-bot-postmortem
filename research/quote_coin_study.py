@@ -792,6 +792,10 @@ def main() -> None:
     if chk:
         print(f"\n   check: the candle scale over the on-chain progress at each 30-s read, median {st.median(chk):.3f} "
               f"(q25 {chk[len(chk) // 4]:.3f}, q75 {chk[len(chk) * 3 // 4]:.3f}, {len(chk)} reads)")
+    stale = sum(1 for f in list(COINS.glob("*.json")) + list(HIST.glob("*.json"))
+                if json.loads(f.read_text()).get("k") and json.loads(f.read_text()).get("k_v") != 2)
+    if stale:   # ninth review: say when a saved k predates today's curve_k (python ... --rek recomputes it)
+        print(f"   {stale} saved coins' k predate today's curve_k: run --rek first")
     spread = sorted(json.loads(f.read_text()).get("k_spread") or 0 for f in COINS.glob("*.json"))
     if spread:
         print(f"   k from the trades: the spread q90/q10 - 1 within a coin, median {st.median(spread):.1e}, "

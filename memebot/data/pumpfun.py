@@ -132,24 +132,28 @@ class PumpSwapApi(HttpApi):
     async def trades_between(self, mint: str, since_s: float | None, before_s: float,
                              pages: int = 10) -> tuple[list[list], bool]:
         """Trades before `before_s` back to `since_s` (or the coin's first trade), oldest first, plus
-        whether `pages` pages were enough to get there."""
-        cursor, out, complete = f"9999999999999999999999-{int(before_s * 1000)}", [], False
+        whether `pages` pages were enough to get there. Complete only when pump.fun answered with its trades
+        list and every trade on those pages could be read (ninth review: an empty non-answer, or trades skipped
+        as unreadable, still counted as complete)."""
+        cursor, out, complete, skipped = f"9999999999999999999999-{int(before_s * 1000)}", [], False, 0
         for _ in range(pages):
             d = await self.get(f"/v2/coins/{mint}/trades", params={"limit": 100, "cursor": cursor})
-            rows = (d or {}).get("trades") or []
+            listed = isinstance(d, dict) and isinstance(d.get("trades"), list)
+            rows = d["trades"] if listed else []
             for t in rows:
                 try:
                     ts = datetime.fromisoformat(t["timestamp"].replace("Z", "+00:00")).timestamp()
                     out.append([ts, t["userAddress"], t["type"] == "buy", float(t["amountSol"]),
                                 float(t["baseAmount"]), float(t.get("priceSol") or 0)])
-                except (KeyError, TypeError, ValueError):
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    skipped += 1
                     continue
             page = (d or {}).get("pagination") or {}
             if not rows or not page.get("hasMore"):
-                complete = d is not None
+                complete = listed and not skipped
                 break
             if since_s is not None and out and out[-1][0] < since_s:
-                complete = True  # the API pages backwards: this page reached `since_s`
+                complete = not skipped  # the API pages backwards: this page reached `since_s`
                 break
             cursor = page["nextCursor"]
         return out[::-1], complete

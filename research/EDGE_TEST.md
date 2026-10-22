@@ -166,7 +166,9 @@ that opportunity?
   deadline: charge the reserved worst case, including the bounded fee allowance.
 - Refused: keep the paper buy as an admission mismatch. Don't force it into the reference portfolio.
 - Can't tell whether it was eligible or admitted: keep it unresolved and apply the registered no-GO rule.
-The fixture: removing price evidence never raises the score or silently frees capital. One mismatch is already
+The fixture: removing price evidence never raises the score or silently frees capital. (Superseded Oct 22 by the
+eighth review's correction below: for an account it can, through later slots; missing evidence that could change an
+admission blocks GO.) One mismatch is already
 fixed: paper used to keep its pre-latency price when the curve completed before the fill. It now refuses the buy,
 as the research replay does (graduated before the fill).
 
@@ -228,6 +230,13 @@ THE SCORE'S FLOOR: the argument (bets at most 1/16 a stake, days at -8 stakes or
 0.5 or more) holds while the bound holds. `score()` itself applies the floor to whatever it gets, so a corrupt day
 could hide behind it: the GO check now counts any day under the budget as a broken bound, which blocks GO, and a
 ledger with a gap, a repeat or days out of order stops it.
+
+WHAT THE CERTIFICATION ISN'T (ninth review): it scores the replay's buys the bot's look could make, priced by the
+replay, and leaves out the coins the replay never bought (no_entry). More days of it can't show the intended
+account's return; that needs the reference account above. Its GO stands only on the ledger as written (days past
+their write time that only the report computed hold it back, since Oct 22), and on a test whose identity matches the
+lifetime record. The scorer should call the engine's own exit decision (decide_exit, its precedence of emergency,
+dead-coin and other enabled exits included), not re-implement this page's paragraph.
 
 THE COLLECTOR, after the eighth review: windows run from the first pass to the last pass or the actual entry, so a
 buy after a slot wait is inside them; a window counts as covered only on a real answer with every trade read; a

@@ -158,6 +158,10 @@ def _slippage_failure(error: str | None) -> bool:
     return any(m in e for m in SLIPPAGE_MARKERS)
 
 
+class LedgerUnread(Exception):
+    """The opportunity ledger couldn't be read, which isn't the same as "it holds nothing" (ninth review)."""
+
+
 def _decision(why: str) -> str:
     """A short, groupable reason for not buying a BOOST trigger (Ideas #154)."""
     w = (why or "").lower()
@@ -309,6 +313,7 @@ class Engine:
         self._buy_sent_at: dict[str, float] = {}   # when a buy went to the executor, by mint (eighth review)
         # watch ends whose ledger write failed, retried at each scan until one is on record (eighth review)
         self._ends_unwritten: dict[str, tuple] = {}
+        self._reconcile_due = False   # the restart's ledger reconciliation couldn't read the ledger: again next scan
         self._boost_seen: dict[str, float] = {}   # mint -> last scan that saw the watched coin (board or chain)
         self._opp_failed, self._opp_warned_at = 0, -1e18   # ledger writes that failed, and when that was last said
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
@@ -1525,18 +1530,20 @@ class Engine:
             ok, why = False, halt or "entries paused"
         elif ok and (pause := self.risk.pause(now)):
             why = f"{pause}, paper buys anyway" + (f"; {why}" if why else "")
+        # the rule's own refusals run whatever the account said, and win over it (ninth review: a paused account
+        # hid them, so a coin the night skip refuses was recorded as an account refusal of a passing coin)
         hour = time.gmtime(now).tm_hour
-        if ok and hour in self.cfg.strategies.boost.skip_hours_utc:   # #285: the shadow book still records it
-            ok, why = False, f"skipped hour: {hour:02d}:00 UTC is in strategies.boost.skip_hours_utc (#285)"
+        if hour in self.cfg.strategies.boost.skip_hours_utc:   # #285: the shadow book still records it
+            return False, f"skipped hour: {hour:02d}:00 UTC is in strategies.boost.skip_hours_utc (#285)"
         cut = self.cfg.strategies.boost.slow_market_max_grads
-        if ok and cut > 0:   # #157: only with the feeds up the whole hour; without them (or the journal) it buys
+        if cut > 0:   # #157: only with the feeds up the whole hour; without them (or the journal) it buys
             try:
                 pace = self.store.market_pace(now)
             except Exception as exc:
                 log.warning("market pace read failed, buying without the slow-market check: %s", exc)
                 pace = {"g": cut + 1, "gap_s": float("inf")}
             if pace["gap_s"] <= PACE_MAX_GAP_S and pace["g"] <= cut:
-                ok, why = False, f"slow market: {pace['g']} graduations in the last hour, {cut} or fewer (#157)"
+                return False, f"slow market: {pace['g']} graduations in the last hour, {cut} or fewer (#157)"
         return ok, why
 
     def _mark_above(self, mint: str, st, now: float) -> None:
@@ -1564,49 +1571,77 @@ class Engine:
         if st is not None and self.shadow is not None:
             self.shadow.set_decision(st, decision)
 
-    def _end_watch(self, mint: str, st, now: float, **data) -> bool:
-        """A watch's one end in the ledger (eighth review). The trade is marked ended only once its end is on
-        record; a failed write is kept and tried again at every scan (_retry_ends) and, after a restart, the ledger
-        itself is read for watches without an end (_reconcile_ends), whatever the trade's decision says by then."""
-        if self._opp("end", mint, now, **data):
+    def _end_watch(self, mint: str, st, now: float, since: float | None = None, until: float | None = None,
+                   **data) -> bool:
+        """A watch's one end in the ledger (eighth and ninth reviews). Written only when the ledger, read first,
+        holds no end of this watch (since its trigger); a read that fails defers it, never writes blind. The trade
+        is marked ended only once its end is on record. A deferred or failed end is kept and tried again at every
+        scan (_retry_ends); after a restart the ledger itself is read for watches without an end (_reconcile_ends),
+        whatever the trade's decision says by then."""
+        since = since if since is not None else (st.ts if st is not None else now) - 1.0
+        try:
+            if self._ledger_end(mint, since, until) is not None:
+                self._ends_unwritten.pop(mint, None)
+                self._watch_ended(st, now)
+                return True
+        except LedgerUnread as exc:
+            log.debug("%s", exc)
+            self._ends_unwritten[mint] = (st, since, until, data)
+            return False
+        if until is not None:   # an earlier watch's end, written after a later watch: dated just before that one
+            data = {**data, "for_watch_at": round(since + 1.0, 1)}
+        if self._opp("end", mint, now if until is None else min(now, until - 0.1), **data):
             self._ends_unwritten.pop(mint, None)
             self._watch_ended(st, now)
             return True
-        self._ends_unwritten[mint] = (st, data)
+        self._ends_unwritten[mint] = (st, since, until, data)
         return False
 
     def _retry_ends(self, now: float) -> None:
-        """The watch ends whose write failed, tried again (one each, never two: the ledger is read first)."""
-        for mint, (st, data) in list(self._ends_unwritten.items()):
-            if self._ledger_end(mint, (st.ts if st is not None else 0.0) - 1.0) is not None:
-                self._ends_unwritten.pop(mint, None)
-                self._watch_ended(st, now)
-            else:
-                self._end_watch(mint, st, now, **data, retried=True)
+        """The watch ends deferred or failed, tried again (one each, never two: the ledger is read first). Never
+        stops the scan it runs in (ninth review: a second failure raised TypeError there, every scan)."""
+        for mint, (st, since, until, data) in list(self._ends_unwritten.items()):
+            try:
+                self._end_watch(mint, st, now, since=since, until=until, **{**data, "retried": True})
+            except Exception as exc:
+                log.warning("watch end for %s: %s", mint, exc)
+        if self._reconcile_due:
+            self._reconcile_ends(now)
 
     def _reconcile_ends(self, now: float) -> int:
-        """After a restart, every watch in the ledger without an end after it gets one (eighth review), unless it is
-        being watched again: a terminal decision whose end write failed, a crash between a watch and its end, a
-        trade older than the shadow book's 30 days in memory. The ledger decides, not the trade's decision. Returns
-        how many it wrote."""
+        """After a restart, every watch in the ledger without an end after it (before the same mint's next watch)
+        gets one, unless it is being watched again: a terminal decision whose end write failed, a crash between a
+        watch and its end, a trade older than the shadow book's 30 days in memory. The ledger decides, not the
+        trade's decision. A ledger it can't read is tried again at the next scan (ninth review: it was given up on
+        until the next restart). Returns how many ends it wrote."""
         try:
-            rows = self.store.query("SELECT mint, message, MAX(ts) AS t FROM events WHERE kind = 'opp' AND message "
-                                    "IN ('watch', 'end') AND mint IS NOT NULL GROUP BY mint, message", ())
+            rows = self.store.query("SELECT mint, message, ts FROM events WHERE kind = 'opp' AND message IN "
+                                    "('watch', 'end') AND mint IS NOT NULL ORDER BY mint, ts, id", ())
         except Exception as exc:
             log.debug("ledger reconciliation: %s", exc)
+            self._reconcile_due = True
             return 0
-        last: dict[str, dict] = {}
-        for r in rows:
-            last.setdefault(r["mint"], {})[r["message"]] = r["t"]
+        self._reconcile_due = False
         trades = {st.mint: st for st in self.shadow.trades} if self.shadow is not None else {}
+        open_watches: list[tuple[str, float, float | None]] = []   # (mint, its watch, the mint's next watch)
+        last: dict[str, float | None] = {}     # each mint's latest watch still without an end
+        for r in rows:
+            m, msg, ts = r["mint"], r["message"], r["ts"]
+            if msg == "watch":
+                if last.get(m) is not None:    # a second watch while the first had no end: that one is open
+                    open_watches.append((m, last[m], ts))
+                last[m] = ts
+            elif last.get(m) is not None:      # the end of the watch before it
+                last[m] = None
+        open_watches += [(m, ts, None) for m, ts in last.items() if ts is not None]
         n = 0
-        for mint, d in last.items():
-            w, e = d.get("watch"), d.get("end")
-            if w is None or (e is not None and e >= w) or mint in self._boost_pending or mint in self._ends_unwritten:
+        for mint, ts, nxt in open_watches:
+            if mint in self._boost_pending or mint in self._ends_unwritten:
                 continue
             st = trades.get(mint)
+            st = st if st is not None and abs(st.ts - ts) < 3600 else None   # this watch's trade, not a later one
             why = "the watch's end was lost" + (f" ({st.decision})" if st is not None and st.decision else "")
-            n += self._end_watch(mint, st, now, why=why, lost=True)
+            n += self._end_watch(mint, st, now, since=ts - 1.0, until=nxt, why=why, lost=True)
         return n
 
     def _clear_due(self, mint: str, st) -> None:
@@ -1621,14 +1656,16 @@ class Engine:
         if st is not None and self.shadow is not None and st.features.get("look_due") != round(due, 1):
             self.shadow.add_features(st, {"look_due": round(due, 1)})
 
-    def _ledger_end(self, mint: str, since: float) -> dict | None:
-        """The watch's end already in the ledger, if any (a restart after a crash mustn't write a second one)."""
+    def _ledger_end(self, mint: str, since: float, until: float | None = None) -> dict | None:
+        """The watch's end already in the ledger, if any (a restart after a crash mustn't write a second one): from
+        `since` (its trigger) up to `until` (the same mint's next watch, if any: that one's end isn't this one's). A
+        read that fails raises LedgerUnread (ninth review: it read as "no end", and a second end followed)."""
         try:
             rows = self.store.query("SELECT data FROM events WHERE kind = 'opp' AND message = 'end' AND mint = ? "
-                                    "AND ts >= ? ORDER BY ts LIMIT 1", (mint, since))
+                                    "AND ts >= ? AND ts < ? ORDER BY ts LIMIT 1",
+                                    (mint, since, until if until is not None else 1e18))
         except Exception as exc:
-            log.debug("ledger read for %s: %s", mint, exc)
-            return None
+            raise LedgerUnread(f"ledger read for {mint}: {exc}") from exc
         if not rows:
             return None
         try:
@@ -1662,7 +1699,12 @@ class Engine:
             slot = st.decision.startswith("slots full") and f.get("slot_wait_since") is not None
             if not (st.decision.startswith("waiting for") or slot) or st.mint in self._boost_pending:
                 continue
-            end = self._ledger_end(st.mint, st.ts - 1.0)
+            try:
+                end = self._ledger_end(st.mint, st.ts - 1.0)
+            except LedgerUnread as exc:        # can't tell: neither restored nor ended now; reconciled later
+                log.debug("%s", exc)
+                self._reconcile_due = True
+                continue
             if end is not None:                # ended before the crash: its decision from the end, not watched again
                 why = end.get("why")
                 if why and why != "decided" and not slot:
@@ -1695,7 +1737,7 @@ class Engine:
         if not self._boost_pending_restored and self.shadow is not None and cfg.buy_frac is not None:
             self._boost_pending_restored = True  # after a restart, keep watching what was being watched
             self._restore_watches(now)
-        if self._ends_unwritten:
+        if self._ends_unwritten or self._reconcile_due:
             self._retry_ends(now)
         if not self._boost_pending or cfg.buy_frac is None:
             return 0
@@ -1825,10 +1867,13 @@ class Engine:
         a slot, whose buy point was recorded the first time. The opportunity ledger gets the answer."""
         self._boost_rule_check, self._boost_times = "", {}
         bought, error = 0, None
+        held_before = self.portfolio.has_position(t.mint)
         try:
             bought = await self._boost_order(t, st, ok, why, now, again)
         except Exception as exc:   # still answered in the ledger, then raised (eighth review)
             error = f"{type(exc).__name__}: {exc}"
+            # a position the order opened before the exception is a buy (ninth review: it read as not bought)
+            bought = int(not held_before and self.portfolio.has_position(t.mint))
             raise
         finally:
             f = st.features if st is not None and bought else {}
@@ -1951,12 +1996,15 @@ class Engine:
                      slippage_bps=cfg.buy_slippage_bps)
         skips = sum(self.stats.skipped.values())
         self._buy_sent_at.pop(t.mint, None)
-        entered = await self.try_enter(sig)
-        # the order's own send time, stamped where the executor is called (eighth review: it was stamped before the
-        # account's checks, which can refuse without sending anything); none when nothing was sent
-        sent = self._buy_sent_at.pop(t.mint, None)
-        if sent is not None:
-            self._boost_times["submitted_at"] = round(max(sent, validated), 1)
+        try:
+            entered = await self.try_enter(sig)
+        finally:
+            # the order's own send time, stamped where the executor is called (eighth review: it was stamped before
+            # the account's checks, which can refuse without sending anything); none when nothing was sent; kept
+            # when something after the send raised (ninth review)
+            sent = self._buy_sent_at.pop(t.mint, None)
+            if sent is not None:
+                self._boost_times["submitted_at"] = round(max(sent, validated), 1)
         if entered is not None:
             self._price_src[t.mint] = src
             decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought, real money paused"

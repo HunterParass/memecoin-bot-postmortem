@@ -231,6 +231,15 @@ def _write_lifetime(p: Path, tests: list[dict]) -> None:
         tmp.replace(f)
 
 
+def first_go_day(days: list[Cohort], test: dict) -> str | None:
+    """The first day of the written ledger at which the test said GO (each prefix as of its own last day), or None.
+    From the ledger itself, so a crash between writes can't lose or move it (ninth review)."""
+    for i in range(len(days)):
+        if go_check(days[:i + 1], test, day_start(days[i].day) + 86400 + SETTLE_S)[0]:
+            return days[i].day
+    return None
+
+
 def recent_window(days: list[Cohort], test: dict, at: float) -> tuple[list[Cohort], bool]:
     """The last RECENT_DAYS calendar days before `at` that are due (ended SETTLE_S ago) and in the test, and whether
     every one of them is settled (seventh review, finding 4: days still waiting for their scores, maybe the losses,
@@ -274,18 +283,41 @@ def _archive(store, t: dict, past: list[dict]) -> None:
     p = _lifetime_path(store)
     if p is None:
         return
-    nxt = _next_day(t, days)
-    complete = nxt >= end_of(t)
     go, d = go_check(days, t, end_of(t) + SETTLE_S)   # as of its last day
     broken = ledger_problem(store, t)
-    # what it never settled (eighth review): named, not dropped silently. A test stopped by a settings change keeps
-    # only the days written under its own settings; the rest are its unresolved obligations
-    final = {"days": len(days), **d, "go_at_end": go and complete and broken is None, "first_go": t.get("first_go"),
-             "complete": complete, "invalid": not complete or broken is not None, "ledger_problem": broken,
-             "unsettled_from": None if complete else day_name(nxt),
-             "unsettled_days": 0 if complete else int((end_of(t) - nxt) // 86400)}
+    # every day of the test that isn't in its ledger, wherever it falls (eighth review: named, not dropped silently;
+    # ninth: a gap inside the ledger was missed when only the last day was read). A test stopped by a settings change
+    # keeps only the days written under its own settings; the rest are its unresolved obligations, disclosed here
+    have = {c.day for c in days}
+    missing = [day_name(t["start"] + i * 86400) for i in range(TEST_DAYS)
+               if day_name(t["start"] + i * 86400) not in have]
+    complete = not missing and broken is None
+    final = {"days": len(days), **d, "go_at_end": go and complete,
+             # derived from the ledger as written (ninth review: a crash between the day's write and this one lost it)
+             "first_go": None if broken else first_go_day(days, t),
+             "complete": complete, "invalid": not complete, "ledger_problem": broken,
+             "unsettled_from": missing[0] if missing else None, "unsettled_days": len(missing)}
     tests = [dict(x, final=final) if x.get("j") == t["j"] and x.get("start") == t["start"] else x for x in past]
     _write_lifetime(p, tests)
+
+
+def identity_problem(t: dict, past: list[dict], renewing: bool = False) -> str | None:
+    """Whether the journal's running test is the lifetime record's own (ninth review: a journal restored from
+    elsewhere could carry on a test the record had already closed, or one older than its latest). A test the record
+    closed is fine only while it is being renewed (a renewal a crash cut short)."""
+    if not t or not past:
+        return None
+    same = [x for x in past if x.get("j") == t.get("j")]
+    if any((x.get("start"), x.get("policy")) != (t.get("start"), t.get("policy")) for x in same):
+        return (f"the journal's test {t.get('j')} isn't the lifetime record's test {t.get('j')} (another start or "
+                f"settings): repair the record or the journal before a test can continue")
+    top = max(int(x.get("j", 0)) for x in past)
+    if top > int(t.get("j", 0)) and not renewing:   # renewed, it gets a number past every one spent: no reuse
+        return (f"the journal is running test {t.get('j')} but the lifetime record has reached test {top}: a stale "
+                f"journal mustn't carry on a spent test")
+    if any(x.get("final") for x in same) and not renewing:
+        return f"test {t.get('j')} was closed in the lifetime record, but the journal is still running it"
+    return None
 
 
 def ensure_test(store, fingerprint: str, now: float) -> dict:
@@ -300,6 +332,10 @@ def ensure_test(store, fingerprint: str, now: float) -> dict:
     t = store.kv_get(KV_KEY) or {}
     past = lifetime(store, strict=True)
     ended = bool(t) and now >= end_of(t)
+    problem = identity_problem(t, past, renewing=ended or t.get("policy") != fingerprint)
+    if problem:
+        raise HistoryError(problem)
+    # the record's own entry for the running test must say the same (ninth review: j and start alone were enough)
     if ended and t.get("policy") == fingerprint and not _finished(store, t, now):
         _record(store, past, t)
         return t
@@ -312,8 +348,9 @@ def ensure_test(store, fingerprint: str, now: float) -> dict:
         if t:
             _record(store, past, t)
             past = lifetime(store, strict=True)
-            _archive(store, t, past)
-            past = lifetime(store, strict=True)
+            if not any(x.get("j") == t["j"] and x.get("final") for x in past):   # a renewal a crash cut short
+                _archive(store, t, past)                                       # isn't archived twice
+                past = lifetime(store, strict=True)
         t = {"j": j, "start": start, "policy": fingerprint}
         store.kv_set(KV_KEY, t)
     _record(store, past, t)
@@ -416,6 +453,14 @@ def ledger_problem(store, test: dict) -> str | None:
     """What's wrong with this test's ledger, or None (eighth review: completeness was inferred from the last day
     written): the days must be unique, in order and back to back from the test's start, with nothing past its
     end."""
+    led = store.kv_get(LEDGER_KEY) or {}
+    if led and (led.get("j"), led.get("start")) == (test["j"], test["start"]) and led.get("policy") != test["policy"]:
+        return (f"the ledger of test {test['j']} was written under other settings ({led.get('policy')}, the test's "
+                f"are {test['policy']})")
+    if led and led.get("j") is not None and (led["j"] > test["j"] or (led["j"] == test["j"]
+                                                                       and led.get("start") != test["start"])):
+        # ninth review: a ledger for another test read as an empty one, and the report recomputed the days instead
+        return f"the journal's ledger is test {led['j']}'s, not test {test['j']}'s (a journal restored from elsewhere?)"
     days = ledger(store, test)
     want = test["start"]
     for c in days:
@@ -458,13 +503,12 @@ def settle(store, book, now: float, test: dict) -> int:
         # the first day the written ledger said GO, kept with the test (its archive reports it; seventh review).
         # Each day of a catch-up is checked in turn (eighth review: a GO that came and went inside one batch was
         # missed, and a later one was dated to the batch's last day)
-        if not test.get("first_go"):
-            for i in range(len(new)):
-                if go_check(days + new[:i + 1], test, day_start(new[i].day) + 86400 + SETTLE_S)[0]:
-                    test["first_go"] = new[i].day
-                    if (store.kv_get(KV_KEY) or {}).get("j") == test["j"]:
-                        store.kv_set(KV_KEY, test)
-                    break
+        if not test.get("first_go"):   # a copy for the report; the archive derives it from the ledger itself
+            first = first_go_day(days + new, test)
+            if first:
+                test["first_go"] = first
+                if (store.kv_get(KV_KEY) or {}).get("j") == test["j"]:
+                    store.kv_set(KV_KEY, test)
     return len(new)
 
 
@@ -540,7 +584,8 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
             lifetime(store, strict=True)
             if _lifetime_path(store) is not None:
                 _old_journal_tests(store)
-            history = ledger_problem(store, test)   # and a ledger with a gap, a repeat or days out of order (eighth)
+            history = (identity_problem(test, lifetime(store, strict=True), renewing=changed or now >= end_of(test))
+                       or ledger_problem(store, test))   # and a ledger with a gap, a repeat or days out of order
         except HistoryError as exc:
             history = str(exc)
         days, written = scored_days(book, store, test, now, current=not changed)
@@ -554,7 +599,10 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         bad = d["violations"]
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
         ended = now >= end_of(test)
-        go = ok and not changed and history is None
+        # a GO stands on the ledger as written: a day past its last write time that only this report computed holds
+        # it back (ninth review: with the ledger lost, the report recomputed every day and could say GO on them)
+        overdue = sum(1 for c in days[written:] if now >= day_start(c.day) + 86400 + LEDGER_AT_S + SCORING_WAIT_S)
+        go = ok and not changed and history is None and not overdue
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
                    f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot would buy); "
                    f"the last {RECENT_DAYS} calendar days {recent:+.1f} stakes on {recent_active} days with buys "
@@ -572,6 +620,9 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
                        f"the bot keeps its ledger and starts test {test['j'] + 1} from that date")
         if history:
             out.append(f"    STOPPED: {history}")
+        elif overdue:
+            out.append(f"    {overdue} day(s) past their write time aren't in the ledger yet: no GO until the bot "
+                       f"has written them (it does at its next settling pass, once it runs)")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "

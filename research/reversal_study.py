@@ -98,11 +98,30 @@ RESULTS
   2024 +0.92%, 2025 -0.49%, 2026 -0.09%. The bounce is in the large exchange-traded coins, not in the tokens the
   bot's own wallet can swap; of the first ten only SOL, BTC and ETH (wrapped) trade on Solana with depth, 36 of the
   226 TEST trades, about 13 a year.
+  THE NINTH OUTSIDE REVIEW (Oct 22), diagnostics only, the registered verdicts stand:
+  - The split wasn't clean: the registered runs filtered the signal hour, so a Dec 31 signal could enter or exit in
+    January, and the month's drift came from every bar. With the entry and exit inside each period and the drift
+    from holds inside it too (--robust, clean_check): TRAIN picks the same rule; TEST is the same 226 trades,
+    +2.14% a trade [+0.99, +3.19].
+  - The excess was gross minus the gross drift; net of costs it is +2.18 points [+1.06, +3.15], still above 0.
+    With 4-week blocks in place of weeks (crash episodes span weeks) the net's interval is [+1.07, +3.10].
+  - Still true and not repaired: the ten coins are today's survivors, not a universe chosen as of 2020 (the 16
+    extra coins chosen as of Jan 2024 and the FTT/LUNA checks are disclosures, not a repair); the "account" adds
+    fixed stakes at exits, with no cash limit or marking of open losses, so it isn't an account simulation; a
+    collapse cost is an observation, not a bound (the rule can re-enter a falling coin daily); and printing all 12
+    versions on TEST used that period up for choosing between them.
+  - The Solana check used Binance's prices of Solana tokens with a DEX-like cost, not trades on Solana, so it says
+    the rule did nothing on those coins, not that the venue made the difference.
+  - Published evidence is mixed: short-term reversal in crypto shows up mostly away from the largest coins, which
+    tend to show daily momentum (Zaremba and coauthors); a contrarian response after large negative moves is found
+    in some coins (Caporale and Plastun). Forced liquidations overwhelming buyers is a plausible mechanism, not one
+    this study shows.
   What it means: a real, held-out bounce after sharp drops in large coins, the bigger the drop the bigger the
   bounce, likely forced selling (liquidations) overshooting (a mechanism, not shown here). It survives costs twice
   the base, an hour's delay and another 16 coins. It is concentrated in crash weeks, weaker in 2025, and needs good
-  fills inside crash hours, and on Solana's own tokens it isn't there. Parked (Ideas #342): worth a forward paper test
-only with an exchange account in view.
+  fills inside crash hours, and on Solana's own tokens it isn't there. Parked (Ideas #342). A forward paper check
+needs no account (the prices are public), but at ~80 trades a year, clustered in crashes, a few months of paper only
+checks the mechanics; it can't confirm the edge.
 """
 
 from __future__ import annotations
@@ -176,23 +195,28 @@ def month_of(t: float) -> str:
     return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m")
 
 
-def month_drift(bars, hold: int) -> dict[str, float]:
-    """{month: the coin's mean HOLD-hour return from every hour's open in that month}."""
+def month_drift(bars, hold: int, lo: float = 0.0, hi: float = 1e12) -> dict[str, float]:
+    """{month: the coin's mean HOLD-hour return from every hour's open in that month}, from holds that start and end
+    inside [lo, hi) (the clean diagnostic's bounds; the registered run used every bar)."""
     by = defaultdict(list)
     for j in range(len(bars) - hold):
+        if not (lo <= bars[j][0] and bars[j + hold][0] < hi):
+            continue
         if bars[j + hold][0] - bars[j][0] == hold * 3600 and bars[j][1] > 0:
             by[month_of(bars[j][0])].append(bars[j + hold][1] / bars[j][1] - 1)
     return {k: sum(v) / len(v) for k, v in by.items()}
 
 
 def trades(bars, drop: float, hold: int, lo: float, hi: float, late: int = 0,
-           worst: bool = False) -> list[tuple[float, float, float]]:
+           worst: bool = False, clean: bool = False) -> list[tuple[float, float, float]]:
     """[(entry time, gross return, the coin's mean HOLD-hour return that month)] for one coin, entries in [lo, hi).
     One position at a time. `late`: enter that many hours after the next open (latency); `worst`: buy at the entry
-    hour's high and sell at the exit hour's low (the worst prices those hours traded at)."""
+    hour's high and sell at the exit hour's low (the worst prices those hours traded at). `clean` (the ninth review's
+    diagnostic): the entry and the exit both inside [lo, hi), and the month's drift from holds inside it too; the
+    registered runs filtered the signal hour only, so a Dec 31 signal could enter or exit in January."""
     out = []
     n = len(bars)
-    drift = month_drift(bars, hold)
+    drift = month_drift(bars, hold, lo, hi) if clean else month_drift(bars, hold)
     i = LOOKBACK
     while i < n - hold - 1:
         t = bars[i][0]
@@ -205,6 +229,9 @@ def trades(bars, drop: float, hold: int, lo: float, hi: float, late: int = 0,
             continue
         top = max(b[2] for b in bars[i - LOOKBACK:i])
         e, x = i + 1 + late, i + 1 + late + hold
+        if clean and x < n and not (lo <= bars[e][0] and bars[x][0] < hi):
+            i += 1
+            continue
         if bars[i][2] <= top * (1 - drop) and x < n:
             a = bars[e][3] if worst else bars[e][1]
             z = bars[x][4] if worst else bars[x][1]
@@ -216,11 +243,11 @@ def trades(bars, drop: float, hold: int, lo: float, hi: float, late: int = 0,
     return out
 
 
-def week_ci(rows: list[tuple[float, float]]) -> tuple[float, float, float]:
-    """(mean, 5th, 95th percentile) of the mean, resampling whole calendar weeks."""
+def week_ci(rows: list[tuple[float, float]], block_days: int = 7) -> tuple[float, float, float]:
+    """(mean, 5th, 95th percentile) of the mean, resampling whole calendar blocks (weeks unless said)."""
     by = defaultdict(list)
     for t, v in rows:
-        by[int(t // (7 * 86400))].append(v)
+        by[int(t // (block_days * 86400))].append(v)
     groups = list(by.values())
     mean = sum(map(sum, groups)) / sum(map(len, groups))
     rng, ms = random.Random(1), []
@@ -316,6 +343,30 @@ def robust(data, d: float, h: int) -> None:
                   f"{len(rr)} trades, {m[0] * 100:+.2f}% a trade [{m[1] * 100:+.2f}, {m[2] * 100:+.2f}]")
 
 
+def clean_check(data, d: float, h: int) -> None:
+    """The ninth review's diagnostic, deciding nothing (the registered verdict stands): the split with clean
+    boundaries, TRAIN's pick again under it, the frozen version's TEST under it, the excess net of costs (the
+    verdict's excess was gross minus the gross drift), and 4-week blocks for a longer dependence."""
+    print("\n== DIAGNOSTIC (ninth review; the registered verdict stands): clean boundaries")
+    best = None
+    for dd in DROPS:
+        for hh in HOLDS:
+            rows = [x for s_ in COINS for x in trades(data[s_], dd, hh, 0.0, TRAIN_END, clean=True)]
+            if len(rows) >= MIN_TRADES:
+                e = sum(g - r for _, g, r in rows) / len(rows)
+                if best is None or e > best[2]:
+                    best = (dd, hh, e)
+    print(f"   TRAIN's pick with clean boundaries: drop {best[0]:.0%}, hold {best[1]} h"
+          + (" (the same as frozen)" if (best[0], best[1]) == (d, h) else f" (frozen: drop {d:.0%}, hold {h} h)"))
+    rows = [x for s_ in COINS for x in trades(data[s_], d, h, TRAIN_END, 1e12, clean=True)]
+    net = week_ci([(t, g - COST) for t, g, _ in rows])
+    exc = week_ci([(t, g - r - COST) for t, g, r in rows])
+    blk = week_ci([(t, g - COST) for t, g, _ in rows], block_days=28)
+    print(f"   TEST, frozen version, clean: {len(rows)} trades; net {net[0] * 100:+.2f}% [{net[1] * 100:+.2f}, "
+          f"{net[2] * 100:+.2f}]; excess net of costs {exc[0] * 100:+.2f} [{exc[1] * 100:+.2f}, {exc[2] * 100:+.2f}]; "
+          f"net with 4-week blocks [{blk[1] * 100:+.2f}, {blk[2] * 100:+.2f}]")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--download", action="store_true")
@@ -390,6 +441,7 @@ def main() -> None:
         d, h = FROZEN
         print(f"\n== AFTER THE VERDICT (deciding nothing): drop {d:.0%}, hold {h} h, TEST")
         robust(data, d, h)
+        clean_check(data, d, h)
 
 
 if __name__ == "__main__":

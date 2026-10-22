@@ -167,6 +167,12 @@ checks below and your own decision. What changed:
 - Paper no longer sells at an old price from a curve that just completed: the sale waits for the pool, as live.
 - The cost audit (#341) is now a fixed, read-once protocol, and its result sets the scorer's primary costs.
 
+**The ninth outside review (Oct 22, at aa4d6ae):** it found a bug the eighth round added (two failed ledger writes
+in a row crashed every scan's retry, before the watched coins were checked), now fixed. Also: an unreadable ledger
+no longer leads to a second watch end; a paused account no longer hides the night or slow-market skip; a GO now
+needs the ledger as written and a test whose identity matches the lifetime record; decision paths follow the bot's
+own buys and are collected again (version 3). The known-open list is at the end of REVIEW_OCT15.md.
+
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).

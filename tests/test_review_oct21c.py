@@ -37,6 +37,7 @@ def test_a_history_it_cant_trust_says_stopped_in_place_of_go(tmp_path):
     store, book = go_book(tmp_path)
     store.kv_set(KV_KEY, {"j": 1, "start": DAY, "policy": "p"})
     now = DAY + 31 * 86400
+    settle(store, book, now, store.kv_get(KV_KEY))                       # a GO stands on the written ledger
     assert lines(book, store, now)[0].endswith(GO)
     (tmp_path / LIFETIME_FILE).write_text("{not json")
     (tmp_path / "certify_tests.bak").write_text("{not json either")

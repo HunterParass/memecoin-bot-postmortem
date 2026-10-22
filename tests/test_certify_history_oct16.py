@@ -151,6 +151,8 @@ def test_one_buys_worst_case_comes_from_the_costs_and_a_result_past_it_blocks_go
     out = lines(book, store, DAY + 31 * 86400)
     assert out[0].endswith("not yet") and any("the loss bound broke" in x for x in out)
     book.trades[0].ret_pct = -90.0
+    assert "aren't in the ledger yet" in " ".join(lines(book, store, DAY + 31 * 86400))   # not written: no GO
+    settle(store, book, DAY + 31 * 86400, store.kv_get(KV_KEY))
     assert lines(book, store, DAY + 31 * 86400)[0].endswith("GO by this test (the current gate still decides)")
 
 
