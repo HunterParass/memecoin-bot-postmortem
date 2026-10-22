@@ -57,7 +57,13 @@ RESULTS
   The bigger the drop, the bigger the bounce, in every hold. 2020-2023 holds the March 2020 crash, the 2021 boom,
   the May 2021 and 2022 crashes (LUNA, FTX). The pick is the best of 12 on the same data, so TRAIN flatters it;
   TEST decides.
-  TEST: not read yet.
+  TEST (Jan 2024 - Sep 2026, read once on Oct 22, after the freeze in 98ce052), the frozen version (12% drop, 24 h):
+    226 trades, 66% won; net +2.14% a trade [+0.99, +3.19]; excess over the month's drift +2.48 [+1.36, +3.45].
+    VERDICT: EDGE. At 0.60% costs: +1.84% [+0.69, +2.89], EDGE too.
+    For context (deciding nothing): the same pattern as TRAIN, the bigger the drop the bigger the bounce. 3-5% drops
+    lose after costs (-0.07 to -0.29% a trade at 6-24 h); 8%, 24 h +0.69 [+0.16, +1.25]; 12%, 72 h +3.60
+    [+1.90, +5.18].
+  AFTER THE VERDICT (--test --robust; deciding nothing): being run.
 """
 
 from __future__ import annotations
@@ -113,8 +119,9 @@ def download() -> None:
         print(f"{s} done", flush=True)
 
 
-def load(s: str) -> list[tuple[float, float, float]]:
-    """[(open time s, open, close)] in time order. Binance's archive switched to microseconds in Jan 2025."""
+def load(s: str) -> list[tuple[float, float, float, float, float]]:
+    """[(open time s, open, close, high, low)] in time order. Binance's archive switched to microseconds in Jan
+    2025."""
     rows = {}
     for f in sorted(DATA.glob(f"{s}-*.csv")):
         for r in csv.reader(f.read_text().splitlines()):
@@ -122,7 +129,7 @@ def load(s: str) -> list[tuple[float, float, float]]:
                 continue
             t = int(r[0])
             t = t / 1e6 if t > 1e14 else t / 1e3
-            rows[t] = (t, float(r[1]), float(r[4]))
+            rows[t] = (t, float(r[1]), float(r[4]), float(r[2]), float(r[3]))
     return [rows[t] for t in sorted(rows)]
 
 
@@ -139,9 +146,11 @@ def month_drift(bars, hold: int) -> dict[str, float]:
     return {k: sum(v) / len(v) for k, v in by.items()}
 
 
-def trades(bars, drop: float, hold: int, lo: float, hi: float) -> list[tuple[float, float, float]]:
+def trades(bars, drop: float, hold: int, lo: float, hi: float, late: int = 0,
+           worst: bool = False) -> list[tuple[float, float, float]]:
     """[(entry time, gross return, the coin's mean HOLD-hour return that month)] for one coin, entries in [lo, hi).
-    One position at a time."""
+    One position at a time. `late`: enter that many hours after the next open (latency); `worst`: buy at the entry
+    hour's high and sell at the exit hour's low (the worst prices those hours traded at)."""
     out = []
     n = len(bars)
     drift = month_drift(bars, hold)
@@ -156,11 +165,13 @@ def trades(bars, drop: float, hold: int, lo: float, hi: float) -> list[tuple[flo
             i += 1
             continue
         top = max(b[2] for b in bars[i - LOOKBACK:i])
-        if bars[i][2] <= top * (1 - drop):
-            a, z = bars[i + 1][1], bars[i + 1 + hold][1]
-            if bars[i + 1 + hold][0] - bars[i + 1][0] == hold * 3600 and a > 0:
-                out.append((bars[i + 1][0], z / a - 1, drift.get(month_of(bars[i + 1][0]), 0.0)))
-                i += 1 + hold
+        e, x = i + 1 + late, i + 1 + late + hold
+        if bars[i][2] <= top * (1 - drop) and x < n:
+            a = bars[e][3] if worst else bars[e][1]
+            z = bars[x][4] if worst else bars[x][1]
+            if bars[x][0] - bars[i + 1][0] == (late + hold) * 3600 and a > 0:
+                out.append((bars[e][0], z / a - 1, drift.get(month_of(bars[e][0]), 0.0)))
+                i = x
                 continue
         i += 1
     return out
@@ -207,14 +218,64 @@ def verdict(v: dict) -> str:
     return "NO EDGE"
 
 
+EXTRA = ("DOT", "TRX", "MATIC", "SHIB", "UNI", "ATOM", "NEAR", "BCH", "ETC", "FIL", "APT", "OP", "ARB", "ICP",
+         "INJ", "SUI")   # the next large coins on Binance as of Jan 2024 (none chosen by what happened after)
+
+
+def robust(data, d: float, h: int) -> None:
+    """After the verdict, deciding nothing: is the TEST result a few weeks, a few coins, coins known to have survived,
+    or prices nobody could get?"""
+    lo = TRAIN_END
+    rows = [(s, t, g, r) for s in COINS for t, g, r in trades(data[s], d, h, lo, 1e12)]
+    by_w = defaultdict(list)
+    for s_, t, g, r in rows:
+        by_w[int(t // (7 * 86400))].append(g - COST)
+    weeks = sorted(by_w.items(), key=lambda kv: -sum(kv[1]))
+    tot = sum(map(sum, by_w.values()))
+    print(f"   {len(rows)} trades in {len(by_w)} weeks; the total {tot * 100:+.0f}% of a stake")
+    for k in (1, 3, 5):
+        keep = [v for _, vs in weeks[k:] for v in vs]
+        print(f"   without the best {k} week(s) ({sum(sum(vs) for _, vs in weeks[:k]) / tot:.0%} of the total): "
+              f"{len(keep)} trades, {sum(keep) / len(keep) * 100:+.2f}% a trade")
+    for wk, vs in weeks[:5]:
+        print(f"      week of {datetime.fromtimestamp(wk * 7 * 86400, timezone.utc):%Y-%m-%d}: {len(vs)} trades, "
+              f"{sum(vs) * 100:+.0f}% of a stake")
+    by_y, by_c = defaultdict(list), defaultdict(list)
+    for s_, t, g, r in rows:
+        by_y[datetime.fromtimestamp(t, timezone.utc).year].append((t, g - COST))
+        by_c[s_].append(g - COST)
+    for y, v in sorted(by_y.items()):
+        m = week_ci(v)
+        print(f"   {y}: {len(v):3d} trades, {m[0] * 100:+.2f}% a trade [{m[1] * 100:+.2f}, {m[2] * 100:+.2f}]")
+    print("   by coin: " + ", ".join(f"{c} {len(v)} at {sum(v) / len(v) * 100:+.1f}%" for c, v in sorted(by_c.items())))
+    for name, kw in (("an hour late", {"late": 1}), ("bought at the entry hour's high, sold at the exit hour's low",
+                                                     {"worst": True})):
+        rr = [(t, g - COST) for s_ in COINS for t, g, _ in trades(data[s_], d, h, lo, 1e12, **kw)]
+        m = week_ci(rr)
+        print(f"   {name}: {len(rr)} trades, {m[0] * 100:+.2f}% a trade [{m[1] * 100:+.2f}, {m[2] * 100:+.2f}]")
+    extra = {s_: load(s_) for s_ in EXTRA}
+    have = [s_ for s_ in EXTRA if extra[s_]]
+    for label, a_, b_ in (("TRAIN", 0.0, TRAIN_END), ("TEST", TRAIN_END, 1e12)):
+        rr = [(t, g - COST) for s_ in have for t, g, _ in trades(extra[s_], d, h, a_, b_)]
+        if rr:
+            m = week_ci(rr)
+            print(f"   {len(have)} more coins (Jan 2024's next largest, delisted ones to their last day), {label}: "
+                  f"{len(rr)} trades, {m[0] * 100:+.2f}% a trade [{m[1] * 100:+.2f}, {m[2] * 100:+.2f}]")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--train", action="store_true")
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--robust", action="store_true", help="after the verdict: concentration, years, coins, costs")
     a = ap.parse_args()
     if a.download:
         download()
+        if a.robust:
+            global COINS
+            COINS = EXTRA
+            download()
         return
     data = {s: load(s) for s in COINS}
     for s in COINS:
@@ -247,6 +308,10 @@ def main() -> None:
             for hh in HOLDS:
                 if (dd, hh) != (d, h):
                     print(f"   drop {dd:4.0%}, hold {hh:2d} h: {fmt(version(data, dd, hh, TRAIN_END, 1e12))}")
+    if a.robust:
+        d, h = FROZEN
+        print(f"\n== AFTER THE VERDICT (deciding nothing): drop {d:.0%}, hold {h} h, TEST")
+        robust(data, d, h)
 
 
 if __name__ == "__main__":
