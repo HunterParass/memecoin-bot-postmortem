@@ -115,12 +115,13 @@ async def test_a_buy_that_raises_after_its_order_went_out_keeps_its_send_time():
 def test_a_stale_journal_cant_carry_on_a_spent_test(tmp_path):
     store = Store(str(tmp_path / "memebot.db"))
     t1 = ensure_test(store, "p1", DAY)
-    ensure_test(store, "p2", DAY + 3600)                                 # test 2; test 1 closed
+    later = DAY + 86400 + 3600                                           # test 1 has started
+    ensure_test(store, "p2", later)                                      # test 2; test 1 closed
     store.kv_set(KV_KEY, t1)                                             # an old journal restored over it
     with pytest.raises(HistoryError, match="reached test 2"):
-        ensure_test(store, "p1", DAY + 7200)
-    assert ensure_test(store, "p3", DAY + 7200)["j"] == 3                # renewing it spends a new number: fine
-    out = lines(ShadowBook(Config().strategies.boost, store), store, DAY + 7200)
+        ensure_test(store, "p1", later + 60)
+    assert ensure_test(store, "p3", later + 60)["j"] == 3                # renewing it spends a new number: fine
+    out = lines(ShadowBook(Config().strategies.boost, store), store, later + 60)
     assert not out[0].endswith("GO by this test (the current gate still decides)")
 
 
@@ -253,3 +254,16 @@ async def test_the_windows_follow_the_bots_own_buy_not_the_replays():
     assert p["windows"]["entry"]["to"] == NOW + 600 + 900 and p["windows"]["stop"]["to"] == NOW + 600 + 7200 + 180
     raw = store.decision_raw_get(t.mint)["windows"]
     assert raw["stop"]["from"] == NOW + 600 + 7200 - 30
+
+
+def test_a_settings_change_before_a_tests_first_day_keeps_its_number(tmp_path):
+    """Oct 22 smoke run: changed settings on update day burned test 1 though it had seen nothing (the bar went from
+    40 to 120). A test that hasn't started is replaced under the same number; once it has, a new one starts."""
+    store = Store(str(tmp_path / "memebot.db"))
+    t = ensure_test(store, "p1", DAY + 3600)                            # starts at the next midnight
+    t2 = ensure_test(store, "p2", DAY + 7200)
+    assert t2["j"] == 1 and t2["policy"] == "p2" and t2["replaced_before_start"] == ["p1"]
+    assert [(x["j"], x["policy"]) for x in lifetime(store)] == [(1, "p2")]   # the record agrees: no stale test
+    assert ensure_test(store, "p2", DAY + 86400 + 60) == t2             # the same test, running
+    assert ensure_test(store, "p3", DAY + 86400 + 120)["j"] == 2        # started: a change spends the next number
+    assert t["j"] == 1

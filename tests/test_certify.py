@@ -70,7 +70,10 @@ def test_a_test_starts_at_the_next_midnight_and_a_settings_change_starts_the_nex
     assert t == {"j": 1, "start": DAY + 86400, "policy": fp}
     assert ensure_test(store, fp, DAY + 7200) == t                       # unchanged settings: the same test
     cfg.strategies.boost.skip_hours_utc = []
-    t2 = ensure_test(store, policy_fingerprint(cfg, 5), DAY + 7200)
+    t1b = ensure_test(store, policy_fingerprint(cfg, 5), DAY + 7200)     # before its first day: it saw nothing,
+    assert t1b["j"] == 1 and t1b["policy"] != fp                         # so the new settings take its number
+    cfg.strategies.boost.skip_hours_utc = [3]
+    t2 = ensure_test(store, policy_fingerprint(cfg, 5), DAY + 86400 + 3600)   # once it has started: a new one
     assert t2["j"] == 2 and alpha(2) == pytest.approx(0.05 / 6)        # the next share of the 5%
     assert ensure_test(store, t2["policy"], DAY + 100 * 86400)["j"] == 3  # retired after 90 days
 

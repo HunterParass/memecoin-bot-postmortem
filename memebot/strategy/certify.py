@@ -335,7 +335,19 @@ def ensure_test(store, fingerprint: str, now: float) -> dict:
     problem = identity_problem(t, past, renewing=ended or t.get("policy") != fingerprint)
     if problem:
         raise HistoryError(problem)
-    # the record's own entry for the running test must say the same (ninth review: j and start alone were enough)
+    if (t and t.get("policy") != fingerprint and now < t["start"] and not ledger(store, t)
+            and all(int(x.get("j", 0)) <= int(t["j"]) for x in past)):   # and no later number was handed out
+        # a test whose first day hasn't begun observed nothing, so its share of alpha isn't spent: the new settings
+        # take its number (Oct 22 smoke run: a setting changed on update day burned test 1 and tripled the bar)
+        new = {"j": t["j"], "start": next_midnight(now), "policy": fingerprint,
+               "replaced_before_start": list(t.get("replaced_before_start") or []) + [t["policy"]]}
+        store.kv_set(KV_KEY, new)
+        p = _lifetime_path(store)
+        if p is not None:
+            entry = dict(new, journal=Path(store.path).name)
+            _write_lifetime(p, [entry if x.get("j") == t["j"] and x.get("start") == t["start"] else x for x in past]
+                            + ([] if any(x.get("j") == t["j"] for x in past) else [entry]))
+        return new
     if ended and t.get("policy") == fingerprint and not _finished(store, t, now):
         _record(store, past, t)
         return t

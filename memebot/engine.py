@@ -35,7 +35,7 @@ from .config import Config
 from .constants import (PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOKEN_DECIMALS, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT,
                         USDC_MINT)
 from .strategy.boost import (BREAK_EVEN_GRAD, GRAD_PRICE_SOL, PACE_MAX_GAP_S, BoostTrigger, decision_class,
-                             pace_features)
+                             pace_features, plain_pump_coin)
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -1429,8 +1429,11 @@ class Engine:
         curve the chain doesn't confirm (not pump.fun's standard SOL curve, or not readable yet) is left without them
         and read again after SCAN_CURVE_RETRY_S. Without an on-chain reader, pump.fun's own fields stand in."""
         cfg = self.cfg.strategies.boost
+        # only plain pump.fun coins: another launchpad's coins on the board (Meteora DBC) never have a pump.fun
+        # curve, and the scanner skips them anyway (Oct 22 smoke run: re-read every minute, they made most of the
+        # "curve reads that didn't answer")
         need = [c for c in coins if c.get("mint") and c.get("virtual_sol_reserves") is None and not c.get("complete")
-                and c["mint"] not in self.boost_scanner.seen
+                and plain_pump_coin(c) and c["mint"] not in self.boost_scanner.seen
                 and float(c.get("market_cap") or 0.0) / PUMP_GRADUATION_MCAP_SOL >= cfg.entry_frac
                 and now >= self._scan_curve_skip.get(c["mint"], 0.0)][:100]
         if not need:
@@ -1442,18 +1445,20 @@ class Engine:
                     if v_sol > 0:
                         c["virtual_sol_reserves"], c["virtual_token_reserves"] = v_sol * 1e9, PUMP_CURVE_K / v_sol * 1e6
             return
+        failed = False
         try:
             curves = await self.pool_prices.curve_prices([c["mint"] for c in need])
         except Exception as exc:
             log.debug("scan curves on-chain: %s", exc)
             self._opp_up["curve_failed"] = self._opp_up.get("curve_failed", 0) + 1
-            curves = {}
+            curves, failed = {}, True
         # every coin whose curve didn't come back, a failed batch's included (eighth review: only thrown batches
-        # were counted); those coins are read again at the next scan
+        # were counted). A failed batch is read again at the next scan; a coin the chain answered without is read
+        # again after SCAN_CURVE_RETRY_S (below; the Oct 22 smoke run found an empty answer re-read every scan)
         missing = sum(1 for c in need if curves.get(c["mint"]) is None)
         if missing:
             self._opp_up["curve_missing"] = self._opp_up.get("curve_missing", 0) + missing
-        if not curves:
+        if failed:
             return
         for c in need:
             cp = curves.get(c["mint"])

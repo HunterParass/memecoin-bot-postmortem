@@ -118,7 +118,7 @@ def test_cost_settings_start_a_new_test_and_the_report_checks_todays_settings(tm
 def test_the_test_count_survives_a_fresh_journal(tmp_path):
     a = Store(str(tmp_path / "memebot.db"))
     t1 = ensure_test(a, "p1", DAY)
-    t2 = ensure_test(a, "p2", DAY + 3600)
+    t2 = ensure_test(a, "p2", DAY + 86400 + 3600)                     # after test 1's first day began
     assert (t1["j"], t2["j"]) == (1, 2) and (tmp_path / LIFETIME_FILE).exists()
     b = Store(str(tmp_path / "memebot-fresh.db"))                     # `memebot new-journal`: same folder
     assert ensure_test(b, "p2", DAY + 7200)["j"] == 3
