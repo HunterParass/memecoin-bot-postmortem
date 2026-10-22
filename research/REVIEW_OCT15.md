@@ -440,3 +440,36 @@ KNOWN AND OPEN after the ninth review (a later review needn't report these unles
 
 Tests: tests/test_review_oct22b.py, one for each counterexample (15 tests); the certification tests that expected
 GO on unwritten days now write the ledger first.
+
+## The Oct 22 live paper smoke run and upgrade test (before the home PC's update)
+
+The code at aa4d6ae plus the ninth round's fixes, run live in paper in the cloud container against the real APIs,
+each run on its own scratch journal. Read only through the mechanics checks (memebot/strategy/ledger_check.py: counts,
+orderings, the certification record) and a warnings/errors grep; one slip while stopping a run is in EXPOSURE_LOG.md.
+
+| Run | What it checked | Result |
+|---|---|---|
+| 1: default settings (night skip on), 02:20-02:32 UTC | first start, the ledger, a clean stop | No errors; 3 watches, 3 ends; clocks in order; the stop flushed its uptime record |
+| 2: the same journal, night skip off, 02:32-02:44 | a settings change at a start, real paper buys | 2 paper buys, rule "pass", their clocks in order; 5 watches, 5 ends. Found the two bugs below |
+| 3: the same journal, restarted, 02:45-02:49 | restore and reconcile | The coin still watched at the stop was restored, and its end written a second later (it graduated while the bot was off); uptime records leave the gap, none overlap |
+| Upgrade A: the Oct 18 version (36ee25e, the home PC's most likely) for 5 minutes, then today's code on its journal | schema upgrade, a stale lock file, a test not yet started | No warnings or errors; the lock didn't block; the test kept its number under the new settings (`replaced_before_start` names the old) |
+| Upgrade B: as A, with the old test moved back to Oct 19 and its days written by the Oct 18 code's own `settle` | the home PC's case: a test that started and has days written | Test 1 archived with its 2 written days under its own key, marked invalid with 88 days unwritten (the settings changed); test 2 starts at the next midnight; the record and its `.bak` agree |
+
+The certification record and its fingerprint are the same from 36ee25e to ee2f3ff (Oct 20 01:47) apart from a
+setting that's off by default, so upgrade A and B cover every version the home PC could be on (it stopped answering
+on Oct 20 morning, before 82b2ed9).
+
+Two bugs found and fixed (6f7e3f0):
+- **Curve reads for other launchpads' coins.** The scan asked the chain for the curve of every coin on the
+  graduating board, Meteora DBC coins included. Those never have a pump.fun curve, and an empty answer was read
+  again at every scan, so they made most of the "curve reads that didn't answer" (290 in 10 minutes). Only plain
+  pump.fun coins are read now, and a coin the chain answered without waits a minute; a failed batch is still read
+  again at the next scan. Run 2 after the fix: 37 in 10 minutes, at the same scan rate.
+- **A settings change before a test's first day spent a test number.** Run 2's start archived test 1 (which had
+  observed nothing) and started test 2, so the GO bar rose from 40 to 120 for nothing seen. A test that hasn't
+  started and has no ledger days now takes the new settings and keeps its number, unless a later number was already
+  handed out. On the home PC this doesn't apply (its test started Oct 17): the update starts one new number, as
+  planned.
+
+Tests: tests/test_smoke_oct22.py; tests/test_review_oct22b.py (the kept number); the certification tests that
+counted on a new number before a test's start now change the settings after it.

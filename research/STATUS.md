@@ -173,6 +173,12 @@ no longer leads to a second watch end; a paused account no longer hides the nigh
 needs the ledger as written and a test whose identity matches the lifetime record; decision paths follow the bot's
 own buys and are collected again (version 3). The known-open list is at the end of REVIEW_OCT15.md.
 
+**Before the update, a live paper run (Oct 22):** today's code ran live in paper here for 25 minutes over
+three starts, and then upgraded a journal written by the Oct 18 version (the home PC's most likely one). No errors.
+Two bugs were found and fixed: the scan re-read other launchpads' coins on-chain every minute, and a settings change
+before a test's first day spent a test number. On the home PC the update starts one new test number, as planned;
+the old test is kept, marked as stopped by the settings change. Details at the end of REVIEW_OCT15.md.
+
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).
