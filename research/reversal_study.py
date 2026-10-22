@@ -34,6 +34,13 @@ PRE-REGISTERED (written before any result was read):
            NO EDGE  otherwise.
   At 0.60% costs the same verdict is printed beside it, as a stress; it doesn't change the verdict.
 
+  SOLANA (pre-registered Oct 22, before any of these coins' results were read): could the bot trade it from its
+  own wallet? The frozen rule (FROZEN, unchanged) on the Solana-native tokens Binance lists (SOLANA_NATIVE below:
+  every one with a Binance USDT pair, whatever its history), which a Solana wallet swaps through Jupiter; none was in
+  TRAIN, TEST or the 16 extra coins. All their hours from listing to Sep 2026. Costs 0.60% a round trip as the
+  primary here (a Jupiter swap's fees and impact at a small size), 1.0% as the stress. Same verdicts: EDGE (net
+  and excess both above 0), DRIFT, NO EDGE. Run once with --solana.
+
   python research/reversal_study.py --download     # ~810 monthly files, ~35 MB, resumable
   python research/reversal_study.py --train        # TRAIN only, and the pick
   python research/reversal_study.py --test         # TEST, once FROZEN is set
@@ -242,6 +249,8 @@ def verdict(v: dict) -> str:
     return "NO EDGE"
 
 
+SOLANA_NATIVE = ("JUP", "BONK", "WIF", "PYTH", "JTO", "RAY", "W", "BOME", "TNSR", "RENDER", "ORCA", "MEW", "POPCAT",
+                 "PNUT", "KMNO", "ME", "TRUMP")   # Solana-native tokens with Binance USDT pairs (Oct 22)
 EXTRA = ("DOT", "TRX", "MATIC", "SHIB", "UNI", "ATOM", "NEAR", "BCH", "ETC", "FIL", "APT", "OP", "ARB", "ICP",
          "INJ", "SUI")   # the next large coins on Binance as of Jan 2024 (none chosen by what happened after)
 
@@ -305,13 +314,38 @@ def main() -> None:
     ap.add_argument("--train", action="store_true")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--robust", action="store_true", help="after the verdict: concentration, years, coins, costs")
+    ap.add_argument("--solana", action="store_true", help="the frozen rule on Solana-native tokens, once")
     a = ap.parse_args()
+    global COINS
     if a.download:
         download()
         if a.robust:
-            global COINS
             COINS = EXTRA
             download()
+        if a.solana:
+            COINS = SOLANA_NATIVE
+            download()
+        return
+    if a.solana:
+        COINS = tuple(c for c in SOLANA_NATIVE if load(c))
+        data = {c: load(c) for c in COINS}
+        d, h = FROZEN
+        print(f"== SOLANA-NATIVE, the frozen rule (drop {d:.0%}, hold {h} h), every hour since listing; "
+              f"{len(COINS)} coins with data: {', '.join(COINS)}")
+        for cost, label in ((0.0060, "primary, 0.60%"), (0.0100, "stress, 1.0%")):
+            v = version(data, d, h, 0.0, 1e12, cost=cost)
+            print(f"   {label}: {fmt(v)} -> {verdict(v)}")
+        rows = [(s_, t, g) for s_ in COINS for t, g, _ in trades(data[s_], d, h, 0.0, 1e12)]
+        by = defaultdict(list)
+        for s_, t, g in rows:
+            by[s_].append(g - 0.0060)
+        print("   by coin: " + ", ".join(f"{c} {len(v)} at {sum(v) / len(v) * 100:+.1f}%" for c, v in sorted(by.items())))
+        by_y = defaultdict(list)
+        for s_, t, g in rows:
+            by_y[datetime.fromtimestamp(t, timezone.utc).year].append((t, g - 0.0060))
+        for y, v in sorted(by_y.items()):
+            m = week_ci(v)
+            print(f"   {y}: {len(v):3d} trades, {m[0] * 100:+.2f}% a trade [{m[1] * 100:+.2f}, {m[2] * 100:+.2f}]")
         return
     data = {s: load(s) for s in COINS}
     for s in COINS:
