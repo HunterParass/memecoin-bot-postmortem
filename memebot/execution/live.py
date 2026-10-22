@@ -27,7 +27,7 @@ import logging
 from typing import Iterable
 
 from ..config import ExecutionConfig
-from ..constants import LAMPORTS_PER_SOL, SOL_MINT
+from ..constants import LAMPORTS_PER_SOL, REF_TOLERANCE, SOL_MINT
 from ..data.jupiter import Jupiter
 from ..data.pumpportal import PumpPortalTrader
 from ..data.solana_rpc import SolanaRpc
@@ -47,7 +47,6 @@ NOT_JOURNALED = "not sent: the buy couldn't be journaled first"   # nothing went
 # instruction sends what. Live trades and sweeps go through /build only, whose every instruction check_route reads.
 UNCHECKED_ROUTER = ("not sent: execution.router {!r} builds whole transactions this bot can't check instruction by "
                     "instruction; real money uses router: build")
-REF_TOLERANCE = 0.10   # a route's minimum out may sit this far under our own price, beyond the order's slippage
 UNSAFE_ROUTE = "unsafe route"         # a /build route refused before signing (route_build.check_route)
 EXPIRY_WAIT_S = 90.0                  # a blockhash is good for ~150 blocks (~30 s at 200 ms slots, 60 s at 400 ms)
 CLOSE_ACCOUNT_FEE_SOL = 0.00001       # closing the emptied token account after the exit (5,000-5,440 lamports)

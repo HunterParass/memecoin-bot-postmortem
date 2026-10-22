@@ -514,6 +514,11 @@ class ExitConfig(BaseModel):
     # BOOST sale. Cuts the slow sliders, keeps most jackpots. 0 = off.
     boost_hybrid_at_s: float = 0.0
     boost_hybrid_hold_x: float = 1.1
+    # Read the pool this often (s) around the hybrid's call, from one fast_price_interval_s before boost_hybrid_at_s
+    # until the call is made, instead of every fast_price_interval_s: a coin it sells is mostly sliding, and the 2 s
+    # poll judged it up to 2 s late (research/poll_speed_study.py: +0.24 to +0.72 points a coin it sells, every
+    # interval spanning 0, Oct 4-6 tapes; the shadow book already judges at exactly boost_hybrid_at_s). 0 = off.
+    hybrid_poll_s: float = 0.0
     # Sell whatever is left this many seconds after graduation (a failed BOOST sell gets a second
     # try once the window closes). 0 = off.
     exit_after_graduation_s: float = 0.0
@@ -558,6 +563,8 @@ class StrategyExitOverrides(BaseModel):
         # the hybrid (#265): at g+30 sell a coin under 1.1x its graduation price, hold the rest to the sale above.
         # The exit every study since Oct 10 measures against; on by default since Oct 13 (it was opt-in)
         "boost_hybrid_at_s": 30.0,
+        # the hybrid's call read every 0.5 s around g+30 (tenth outside review, Part B; research/poll_speed_study.py)
+        "hybrid_poll_s": 0.5,
     })
     # Swing trades are closed by the daily rule; these only guard against a crash between checks.
     swing: dict = Field(default_factory=lambda: {

@@ -179,6 +179,14 @@ Two bugs were found and fixed: the scan re-read other launchpads' coins on-chain
 before a test's first day spent a test number. On the home PC the update starts one new test number, as planned;
 the old test is kept, marked as stopped by the settings change. Details at the end of REVIEW_OCT15.md.
 
+**The tenth outside review (Oct 22, narrow):** the report could say GO on a day it computed before the bot had
+written it; GO is now the written ledger's alone. Paper now fails an order the way live would when the price moves
+on the way (live's price floor before sending, the slippage limit on-chain), and a manual or alarm sale takes the
+chain's price, not a lagging indexer's. The pool is read every 0.5 s around the hybrid's 30 s call (+0.2 to +0.7
+points a coin it sells, not proven). That exit setting joins the pending update: still one new test number.
+Measured for the owner: with 2 BOOST slots the bot takes 68-74% of the rule's buys, with 3 about 85-88% (F,
+Oct 2-16); the slot count is the owner's call (Ideas #344) and doesn't restart the certification.
+
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).
@@ -198,6 +206,9 @@ is an execution check, not a profitability test:
 - **Timing:** no entry on a quote over 2 s old. Pause after a decision-to-landing delay over 20 s, or 2 over 10 s in
   the last 10.
 - **Costs:** after 20 round trips, pause if execution drag is more than 2 points over the model.
+- **Buy fee (Ideas #272):** each buy's priority fee 0.0001 or 0.00002 SOL at random; the sale's stays 0.0001.
+  Count failures and landing delay by fee; keep 0.0001 unless the cheaper one is clearly no worse (100 trades can
+  only show a large difference).
 - **After any pause:** nothing loosens by itself, and it resumes only with a written diagnosis and your approval.
 
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never

@@ -2724,6 +2724,7 @@ and graduation price curves (`memebot migration-curve`).
     Recent slots: the median minimum to land is 0; 0.00002 SOL at 150k CU beats 87-100% of slots on pump.fun's
     programs. Buys aren't a race (drift over 1.5 s: +0.05%). Saves ~0.15 points a trade. Keep the sale's 0.0001
     (one slot of sale delay costs ~0.3 points). Worth it only with real fills to confirm landing times.
+    Oct 22 (tenth outside review): in the first live stage, a random 0.0001 / 0.00002 SOL per buy (research/STATUS.md).
     IMPORTANCE 3 | RISK LOW | COST free | EFFORT S (a setting) | MY CALL: AT THE FIRST REAL TRADES
 
 273. Close the token account inside the sale transaction   [IDEA: BEFORE REAL MONEY]
@@ -3874,6 +3875,35 @@ and graduation price curves (`memebot migration-curve`).
     the frozen rule on live hourly prices, before any money.
     IMPORTANCE 6 | RISK medium (crash fills, collapses) | COST free to test | EFFORT S (paper) | MY CALL: PARKED;
     REAL ON EXCHANGE COINS, NOT ON WHAT OUR WALLET CAN TRADE. REVISIT IF AN EXCHANGE ACCOUNT IS ON THE TABLE
+
+
+343. Read the pool every 0.5 s around the hybrid's 30 s call (tenth outside review, Part B, Oct 22)   [BUILT]
+    research/poll_speed_study.py, paired on margin_study's Oct 4-6 tapes (exploratory). The g+30 hybrid sells a coin
+    under 1.1x at the first 2 s poll from 30 s, up to 2 s late on a coin that's mostly sliding: a 0.5 s poll there
+    is +0.24 to +0.72 points a coin it sells (1.5-2.5 s to landing; every interval spans 0). At the ~300 s agent-timed
+    sale nothing (+0.19 [-0.19, +0.68] at best; -0.10 at 2.5 s): with 1.5 s+ to landing, seeing the agent's buy sooner
+    lands on almost the same part of its ~3 s lift. Built for the hybrid only (exit_overrides.boost.hybrid_poll_s
+    0.5, from one interval before g+30 until the call): a few more RPC reads a graduate. The shadow book already
+    judges at exactly g+30, so this brings paper and live nearer the certification's own count.
+    IMPORTANCE 3 | RISK LOW | COST a few RPC reads | EFFORT done | MY CALL: ON, IN THE PENDING UPDATE
+
+344. A third BOOST slot (tenth outside review, Part B; #125, #253)   [MEASURED: YOUR CALL]
+    F (Oct 2-16, exploratory), the rule's buys in time order, a graduate holding its slot to ~5 min after
+    graduating and a never-graduate to the 2 h time stop: 2 slots take 74% of them (68% on Oct 9-16, the days paper
+    traded: 16-44% a day were turned away for full slots), 3 take 88% (84%), 4 take 94%. The extra buys average the
+    same as the rest (Oct 9-16: +3.7% each against +3.2%); the totals are noisy (3 vs 2, whole days resampled: +250
+    stake-% [-175, +675] over 7 days). Freeing the slots sooner instead loses: a 30-min curve time stop saves ~7
+    points on each never-graduate but costs ~65 on each graduate that takes longer (40 of 548, +41% each, held).
+    It doesn't restart the certification (max_positions isn't in its fingerprint, which counts every rule buy
+    anyway): it scales what paper and live make of the same edge, and their worst case (3 never-graduates at once).
+    IMPORTANCE 5 | RISK MED (more stakes open) | COST free | EFFORT a setting | MY CALL: 3 IN PAPER NOW; LIVE AFTER
+    THE FIRST STAGE
+
+345. Buying JitoSOL under its redemption value (tenth outside review, Part B; outside memecoins)   [CHECKED: PARKED]
+    One read on Oct 22: the stake pool holds 1.307684 SOL per JitoSOL; Jupiter pays 1.306261 for 1-1,000 JitoSOL,
+    -11 bps, the size of the exit fee. The review's trigger (a 1% discount) is 9x that and comes in a stress event, if
+    ever. A collector would mostly wait. Revisit only if a stress event shows discounts.
+    IMPORTANCE 2 | RISK MED | COST free | EFFORT M | MY CALL: PARKED
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

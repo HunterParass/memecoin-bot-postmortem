@@ -63,3 +63,7 @@ JUPITER_FEE_DEFAULT_BPS = 10
 # must fetch the current list from the block engine's getTipAccounts method so
 # SOL is never sent to a stale address.
 JITO_TIP_FLOOR_URL = "https://bundles.jito.wtf/api/v1/bundles/tip_floor"
+
+# a swap's minimum out may sit this far under our own price, beyond the order's slippage, before it's refused unsent
+# (execution/live.py's price floor; paper applies the same check)
+REF_TOLERANCE = 0.10

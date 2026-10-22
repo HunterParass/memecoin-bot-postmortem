@@ -606,15 +606,18 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         fills = sum(c.n for c in days)
         # the last RECENT_DAYS calendar days, not the last active ones (sixth review, finding 7), all of them settled
         # (seventh review), and most of them with buys
-        ok, d = go_check(days, test, now)
+        ok, d = go_check(days, test, now)   # the figures shown: the written days and the ones computed here
         recent, recent_active = d["recent"], d["recent_active"]
         bad = d["violations"]
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
         ended = now >= end_of(test)
-        # a GO stands on the ledger as written: a day past its last write time that only this report computed holds
-        # it back (ninth review: with the ledger lost, the report recomputed every day and could say GO on them)
+        # a GO stands on the ledger as written, as of its last day (tenth review: a day only this report computed
+        # could tip it before the bot wrote it), and a day past its last write time that isn't written holds it back
+        # (ninth review: with the ledger lost, the report recomputed every day and could say GO on them)
+        led = days[:written]
+        go_led = bool(led) and go_check(led, test, day_start(led[-1].day) + 86400 + SETTLE_S)[0]
         overdue = sum(1 for c in days[written:] if now >= day_start(c.day) + 86400 + LEDGER_AT_S + SCORING_WAIT_S)
-        go = ok and not changed and history is None and not overdue
+        go = go_led and not changed and history is None and not overdue
         out.append(f"  real-money certification (outside review, Oct 15): score {m:.2f}, GO needs {need:.0f}; "
                    f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot would buy); "
                    f"the last {RECENT_DAYS} calendar days {recent:+.1f} stakes on {recent_active} days with buys "
@@ -635,6 +638,9 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
         elif overdue:
             out.append(f"    {overdue} day(s) past their write time aren't in the ledger yet: no GO until the bot "
                        f"has written them (it does at its next settling pass, once it runs)")
+        elif ok and not go_led and not changed:
+            out.append(f"    with the {len(days) - written} day(s) computed here it would be GO, but they're not in the "
+                       f"ledger yet: GO counts written days only, so it waits for the bot to write them")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "

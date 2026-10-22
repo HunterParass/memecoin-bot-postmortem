@@ -13,6 +13,7 @@ import random
 from typing import Awaitable, Callable
 
 from ..config import ExecutionConfig, PaperConfig
+from ..constants import REF_TOLERANCE
 from ..models import Fill, OrderRequest, Side, Stage
 from ..risk.costs import CostModel, price_impact_pct, venue_fee_pct
 from ..utils.clock import Clock
@@ -58,9 +59,10 @@ class PaperExecutor:
         if self.sleep_for_latency and self.paper.latency_ms > 0:
             await self.clock.sleep(self.paper.latency_ms / 1000.0)
 
-    async def _price_after_latency(self, req: OrderRequest) -> float | None:
-        """The price an order fills against: the coin's price read again after the latency when the engine can, else
-        the one the decision saw. Outside review, finding 4 (Oct 15): the latency was a sleep that didn't move the
+    async def _read_price(self, req: OrderRequest) -> float | None:
+        """The coin's price read again when the engine can, else the one the decision saw: once as the order is built
+        (live builds its swap at once: the quote its minimum out comes from) and once after the latency (the price it
+        fills against). Outside review, finding 4 (Oct 15): the latency was a sleep that didn't move the
         price, so a coin falling while the order was on its way cost paper nothing. A read that fails raises
         PriceUnavailable: live can't trade then either (no route, no simulation), so paper doesn't fill at the
         decision's old price (live-path audit Oct 15, finding 10). No reader, or nothing to read (a curve that just
@@ -78,11 +80,44 @@ class PaperExecutor:
         return (venue_fee_pct(req.stage, market_cap, req.dex_id, req.sol_price_usd)
                 + self.costs.aggregator_fee_pct(req.stage, req.token_age_hours))
 
+    @staticmethod
+    def _against_pct(side: Side, frm: float | None, to: float | None) -> float:
+        """How far a move from `frm` to `to` went against an order, in % of what it pays out (0 for a move its way)."""
+        if not frm or not to or frm <= 0 or to <= 0:
+            return 0.0
+        out = frm / to if side == Side.BUY else to / frm
+        return max(0.0, (1 - out) * 100)
+
+    def _route_check(self, req: OrderRequest, build: float | None, landed: float, impact: float, slip: float,
+                     fee_pct: float) -> Fill | None:
+        """Live's two checks on a swap (tenth outside review, Oct 22: paper filled whatever the price did). Before
+        sending: the route's quote at the build, less the slippage, under the floor from the decision's price (less
+        the slippage and REF_TOLERANCE) is refused unsent. On-chain: a price that moved past the slippage between the
+        build and the landing fails the swap, its fees paid. None when it goes through."""
+        s = req.slippage_bps / 10_000
+        drift = self._against_pct(req.side, req.reference_price_usd, build)
+        quoted = (1 - drift / 100) * (1 - (fee_pct + impact) / 100)
+        if req.reference_price_usd and build and quoted * (1 - s) < 1 - s - REF_TOLERANCE:
+            return Fill(False, req.side, req.mint, error=f"simulated: the route pays under our price floor (the price "
+                                                         f"moved {drift:.1f}% against the order since the decision)",
+                        simulated=True)
+        moved = self._against_pct(req.side, build, landed)
+        if moved + impact + slip > req.slippage_bps / 100.0:
+            fees = self.costs.fixed_cost_sol(req.stage, req.priority_fee_sol if req.side == Side.BUY else None)
+            return Fill(False, req.side, req.mint, fees_sol=fees, simulated=True,
+                        error=f"simulated: slippage {moved + impact + slip:.1f}% > limit (the price moved {moved:.1f}% "
+                              f"while it was on its way)")
+        return None
+
     def _slip_pct(self, urgent: bool) -> float:
         base = self.paper.extra_slippage_bps / 100.0
         return self.rng.uniform(0.2, 1.0) * base * (2.0 if urgent else 1.0)
 
     async def buy(self, req: OrderRequest) -> Fill:
+        try:
+            build = await self._read_price(req)
+        except PriceUnavailable as exc:
+            return Fill(False, Side.BUY, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
         await self._latency()
         tx_fee = self.costs.fixed_cost_sol(req.stage, req.priority_fee_sol)
         if self.rng.random() < self.paper.fail_rate:
@@ -90,7 +125,7 @@ class PaperExecutor:
         # plus the token-account deposit (lost unless reclaimed after the exit, see close_empty_accounts)
         fixed = tx_fee + self.costs.account_cost_sol()
         try:
-            price = await self._price_after_latency(req)
+            price = await self._read_price(req)
         except PriceUnavailable as exc:
             return Fill(False, Side.BUY, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
         sol_price = req.sol_price_usd
@@ -99,10 +134,10 @@ class PaperExecutor:
             return Fill(False, Side.BUY, req.mint, error="simulated: missing price", simulated=True)
         impact = self._impact_pct(req, size, sol_price)
         slip = self._slip_pct(req.urgent)
-        if impact + slip > req.slippage_bps / 100.0:
-            return Fill(False, Side.BUY, req.mint, fees_sol=tx_fee,
-                        error=f"simulated: slippage {impact + slip:.1f}% > limit", simulated=True)
         fee_pct = self._fee_pct(req, req.market_cap_usd)
+        refused = self._route_check(req, build, price, impact, slip, fee_pct)
+        if refused is not None:
+            return refused
         swap_sol = size * (1 - fee_pct / 100.0)
         fill_price = price * (1 + (impact + slip) / 100.0)
         tokens = swap_sol * sol_price / fill_price
@@ -113,6 +148,10 @@ class PaperExecutor:
         )
 
     async def sell(self, req: OrderRequest) -> Fill:
+        try:
+            build = await self._read_price(req)
+        except PriceUnavailable as exc:
+            return Fill(False, Side.SELL, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
         await self._latency()
         fixed = self.costs.fixed_cost_sol(req.stage)
         # Urgent sells use more aggressive fees/slippage, so they land more reliably.
@@ -120,7 +159,7 @@ class PaperExecutor:
         if self.rng.random() < fail_rate:
             return Fill(False, Side.SELL, req.mint, fees_sol=fixed, error="simulated: tx failed to land", simulated=True)
         try:
-            price = await self._price_after_latency(req)
+            price = await self._read_price(req)
         except PriceUnavailable as exc:
             return Fill(False, Side.SELL, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
         sol_price = req.sol_price_usd
@@ -130,11 +169,11 @@ class PaperExecutor:
         gross_sol = tokens * price / sol_price
         impact = self._impact_pct(req, gross_sol, sol_price)
         slip = self._slip_pct(req.urgent)
-        if impact + slip > req.slippage_bps / 100.0:
-            return Fill(False, Side.SELL, req.mint, fees_sol=fixed,
-                        error=f"simulated: slippage {impact + slip:.1f}% > limit", simulated=True)
-        fill_price = price * (1 - (impact + slip) / 100.0)
         fee_pct = self._fee_pct(req, req.market_cap_usd)
+        refused = self._route_check(req, build, price, impact, slip, fee_pct)
+        if refused is not None:
+            return refused
+        fill_price = price * (1 - (impact + slip) / 100.0)
         out_sol = tokens * fill_price / sol_price
         net = out_sol * (1 - fee_pct / 100.0) - fixed
         # signed, as live books it: a near-worthless coin's sale can cost more in fees than it brings (finding 8)

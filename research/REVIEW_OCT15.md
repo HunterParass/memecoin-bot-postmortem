@@ -473,3 +473,30 @@ Two bugs found and fixed (6f7e3f0):
 
 Tests: tests/test_smoke_oct22.py; tests/test_review_oct22b.py (the kept number); the certification tests that
 counted on a new number before a test's start now change the settings after it.
+
+## The tenth review (Oct 22, GPT read-only, narrow: Part A at most 5 findings, Part B ideas that add edge)
+
+The reviewer started at dac557c and finished at a2ef806 (the smoke-run commits landed during it), read-only.
+
+**Part A: one finding, and it holds.** The report's GO came from the written ledger plus the days it computed itself,
+and the ninth review's guard held GO back only for a day 55 hours past its end. A day settled 6 hours after it ended
+could tip the report to GO before the bot had written it (a restart's grace holds the write back an hour). Fixed: the
+GO is the written ledger's own, as of its last day (the same check the archive's `first_go_day` makes); the figures
+shown still include the days computed here, and a line says when those would make it GO but aren't written yet.
+Reproduced first: 26 written days of 38 buys (988, under the 1,000 needed) and a 27th settled but unwritten read GO.
+
+**Part B and its cost section, checked:**
+
+| Idea | Verdict | What was done |
+|---|---|---|
+| 1. Uptime: the supervisor, autostart and an outside heartbeat | Holds; already built | The owner's weekend list (README: `-AtStartup`, the BIOS "Restore on AC power loss", healthchecks.io) |
+| 2. Poll the pool every 0.5 s around the two sales | Half holds | research/poll_speed_study.py on margin_study's Oct 4-6 tapes, paired: at the ~300 s agent-timed sale nothing at the live path's 1.5-2.5 s to landing (+0.19 [-0.19, +0.68] at best); the review's "1.2 points a second" was the sale's landing latency, not the poll. At the g+30 hybrid's call, +0.24 to +0.72 points a coin it sells, every interval spanning 0, and the shadow book already judges at exactly g+30. Built for the hybrid only: `hybrid_poll_s` 0.5 s from one interval before g+30 until the call is made |
+| 3. A lower buy priority fee | Holds as a live question | Ideas #272: a random 0.0001 / 0.00002 SOL per buy in the first live stage (below), never in paper |
+| 4. A third BOOST slot | Holds, larger than the review guessed | F (Oct 2-16, exploratory): with 2 slots the bot takes 68-74% of the rule's buys, with 3 84-88%; the extra buys average the same as the rest. Not changed: Ideas #253 left slots to the owner. `max_positions` isn't in the fingerprint, so it doesn't restart the certification |
+| 5. JitoSOL bought at a discount to its redemption value | Doesn't hold today | One read (Oct 22): Jupiter pays 11 bps under the stake pool's value, the size of the exit fee; the review's 1% trigger is 9x that. Parked |
+| Cost 2: paper fills whatever the price did on the way | Holds | Paper now reads the price as the order is built and again after its latency, and applies live's two checks: the price floor before sending (unsent, no fees) and the slippage on the way (failed, fees paid). Found while fixing it: a manual or alarm sale (`sell_position`) priced its order from the indexer, whose lag after a crash sets a floor live refuses; it now takes the chain's price first |
+| Costs 1, 3, 4, 5: the delay chain, fixed fees, the pads, the 60 SOL curve depth | Known or small | The delay chain needs the live stage (KNOWN AND OPEN); the fees and pads are in research/cost_audit_study.py; at 0.05 SOL a never-graduate's sale moves a ~30 SOL curve by ~0.1% |
+
+Tests: tests/test_review_oct22c.py (the GO from the written ledger, the burst's window, paper's two checks, the
+chain's price for a manual sale); tests/test_paper_requote.py and tests/test_trading.py read prices as the build and
+the landing now do.

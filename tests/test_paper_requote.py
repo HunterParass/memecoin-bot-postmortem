@@ -34,8 +34,10 @@ async def test_paper_fills_at_the_price_read_after_its_latency():
     ex = paper()
     base = await ex.sell(req(Side.SELL))
 
-    async def fell(r):
-        return 0.8                                # the coin fell 20% while the order was on its way
+    reads = iter((1.0, 0.8, 1.0, 0.8))
+
+    async def fell(r):                            # read as the order is built, then after its latency:
+        return next(reads)                        # the coin fell 20% while the order was on its way
     ex.requote = fell
     moved = await ex.sell(req(Side.SELL))
     assert moved.price_usd == pytest.approx(base.price_usd * 0.8) and moved.sol_amount < base.sol_amount
