@@ -3845,7 +3845,7 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 7 | RISK - | COST free (RPC reads) | EFFORT M | MY CALL: FREEZE ITS DESIGN NOW (ABOVE); RUN IT BEFORE
     THE SCORER'S CLOCK STARTS AND BEFORE ANY LIVE STAGE (research/EDGE_TEST.md, the seventh review's order)
 
-342. Buying large coins after a sharp drop (outside memecoins; Oct 22)   [MEASURED: HELD OUT, EDGE]
+342. Buying large coins after a sharp drop (outside memecoins; Oct 22)   [MEASURED: EDGE ON EXCHANGE COINS ONLY]
     research/reversal_study.py. The owner's question about a "98.9% win rate" doubling bot led here: doubling adds
     no edge (STATUS section 4), so this tests the one thing that could pay, a real bounce after drops, at a fixed
     size with no doubling, on real prices (Binance 1-hour candles, 10 large coins, 2020 - Sep 2026).
@@ -3861,11 +3861,15 @@ and graduation price curves (`memebot migration-curve`).
     - The cautions: 57% of the profit comes from 5 crash weeks; 2025 alone is +1.16% [-0.56, +2.68]; at the worst
       prices inside the entry and exit hours it loses (-0.92%); and a coin that collapses (FTT, LUNA in 2022) costs
       one to two stakes in its collapse.
-    What it would take: a forward paper test (frozen rule, live hourly prices), then a venue. These coins trade on
-    exchanges; on Solana only SOL, and wrapped BTC and ETH, are liquid enough (3 of the 10, 36 of the 226 trades).
-    An exchange account needs the owner's ID and is the owner's decision.
-    IMPORTANCE 8 | RISK medium (crash fills, collapses) | COST free to test | EFFORT S (paper) | MY CALL: THE MOST
-    PROMISING NON-MEMECOIN LEAD SO FAR; A FORWARD PAPER TEST FIRST, NO MONEY
+    Could the bot trade it from its own wallet? Pre-registered and read once (Oct 22): the same frozen rule on the
+    15 Solana-native tokens with Binance data (JUP, BONK, WIF, PYTH, JTO, RAY and others), 1,270 trades at Jupiter-
+    like costs (0.60% a round trip): -0.04% a trade [-0.74, +0.74], NO EDGE. The bounce is in the big exchange-
+    traded coins. Of those, only SOL and wrapped BTC/ETH trade on Solana with depth: 36 of the 226 TEST trades,
+    about 13 a year, too few to build or certify anything on.
+    What it would take: an exchange account (the owner's ID, the owner's decision), then a forward paper test of
+    the frozen rule on live hourly prices, before any money.
+    IMPORTANCE 6 | RISK medium (crash fills, collapses) | COST free to test | EFFORT S (paper) | MY CALL: PARKED;
+    REAL ON EXCHANGE COINS, NOT ON WHAT OUR WALLET CAN TRADE. REVISIT IF AN EXCHANGE ACCOUNT IS ON THE TABLE
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

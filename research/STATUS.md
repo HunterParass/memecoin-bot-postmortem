@@ -11,7 +11,8 @@ only memecoins. BOOST is the current attempt, not the whole aim. Any idea, in an
 average result per trade after costs, the rare big losses included, on data that wasn't used to pick it. A win rate
 alone says almost nothing. The first lead outside memecoins (Oct 22, Ideas #342, research/reversal_study.py): large
 coins bounce back after a 12% drop. Held out on Jan 2024 - Sep 2026 it made +2.1% a trade after costs; it is
-concentrated in crash weeks and weaker in 2025. Next is a forward paper test, no money.
+concentrated in crash weeks and weaker in 2025. On the Solana tokens the bot's own wallet can swap it shows no edge
+(-0.04% a trade over 1,270), so it is parked until an exchange account is on the table.
 
 ## 1. What the bot does now (built-in defaults)
 

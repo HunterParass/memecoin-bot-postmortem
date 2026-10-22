@@ -103,8 +103,13 @@ RESULTS (Oct 21; Ideas #339; rerun after the seventh outside review, below):
   in the table: other went from 15 coins at -27% / -20% to 11 at -46% / -44%); trade prices bucketed into whole
   seconds explicitly; the hybrid's g+30 call reads the last second closed by then (it read the second starting at
   g+30), its sale the second it lands in; a quote's SOL price older than 2 minutes, or none before the buy, is
-  missing (it was read as no move, or taken from later); a buy without an exit price is counted, not dropped (none
-  here); the trade/candle check is the full table above, not matched returns alone; the same-pipeline SOL control.
+  missing (it was read as no move, or taken from later); a buy without an exit price is counted in the buys but not
+  in the means (none here); the trade/candle check is the full table above, not matched returns alone; the
+  same-pipeline SOL control.
+  THE EIGHTH REVIEW: the saved k values came from curve_k's first version, so the completing-trade fix hadn't
+  reached them. All 158 recomputed with today's code (--rek, Oct 22): each moved by at most 0.014% (median 1e-9),
+  and the rerun prints exactly the same tables. The 2% rule is on the q90/q10 spread, not the largest discrepancy;
+  decoded transactions would be the real check of what the API's fields mean.
   MY CALL: not enough reason to extend the scanner to non-SOL quotes (+13% coins, every comparison here at a loss
   each, one non-SOL quote's swaps and pricing to build). That is not a finding that non-SOL quotes lose: a frozen
   comparison going forward (the same eligibility and prices for both, never-graduates included, by hour) would settle

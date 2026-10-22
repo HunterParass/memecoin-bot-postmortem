@@ -91,10 +91,18 @@ RESULTS
     halted it, not real. A collapsing coin costs one to two stakes; with one stake a coin that is a few years of
     that coin's profit. A collapse rule (stop buying a coin far below its month's high, say) would need its own
     pre-registered test.
+  SOLANA (pre-registered in b7e689c, read once Oct 22): the frozen rule on the 15 Solana-native tokens with Binance
+  data (JUP, BONK, WIF, PYTH, JTO, RAY, W, BOME, TNSR, RENDER, ORCA, PNUT, KMNO, ME, TRUMP; MEW and POPCAT have no
+  Binance spot data), every hour since listing, 1,270 trades: net -0.04% a trade [-0.74, +0.74] at 0.60% a round
+  trip, excess over the month's drift +0.38 [-0.31, +1.10]. VERDICT: NO EDGE (at 1.0%: -0.44%, NO EDGE). By year,
+  2024 +0.92%, 2025 -0.49%, 2026 -0.09%. The bounce is in the large exchange-traded coins, not in the tokens the
+  bot's own wallet can swap; of the first ten only SOL, BTC and ETH (wrapped) trade on Solana with depth, 36 of the
+  226 TEST trades, about 13 a year.
   What it means: a real, held-out bounce after sharp drops in large coins, the bigger the drop the bigger the
   bounce, likely forced selling (liquidations) overshooting (a mechanism, not shown here). It survives costs twice
   the base, an hour's delay and another 16 coins. It is concentrated in crash weeks, weaker in 2025, and needs good
-  fills inside crash hours. Next: a forward paper test before any money (Ideas #342).
+  fills inside crash hours, and on Solana's own tokens it isn't there. Parked (Ideas #342): worth a forward paper test
+only with an exchange account in view.
 """
 
 from __future__ import annotations
