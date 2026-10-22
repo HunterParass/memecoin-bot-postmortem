@@ -2246,8 +2246,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                               ("EMAIL_ADDRESS", None, "email reports"), ("EMAIL_APP_PASSWORD", None, "email reports"),
                               ("TELEGRAM_BOT_TOKEN", None, "phone control: memebot telegram-setup"),
                               ("JUPITER_API_KEY", None, "Jupiter prices and swaps after graduation"),
-                              ("HEARTBEAT_URL", None, "healthchecks.io emails you if the PC or the bot goes silent: "
-                                                      "the one alarm that works when the bot can't send anything")):
+                              # FIX, not a note (Oct 22: a 36 h outage was only reported once it was over)
+                              ("HEARTBEAT_URL", False, "healthchecks.io tells you if the PC or the bot goes silent: "
+                                                       "the one alarm that works when the bot can't send anything")):
         present = bool(os.getenv(key))
         line(True if present else needed, f"{key}: {'set' if present else 'not set'} ({what})")
     if cfg.mode == "paper" and (os.getenv("MEMEBOT_WALLET_PRIVATE_KEY") or os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH")):
@@ -2299,6 +2300,12 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             on, why = book.gate(now)
             paper = not on and cfg.mode == "paper" and cfg.strategies.boost.paper_ignores_switch
             line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}" + (" (paper buys anyway)" if paper else ""))
+        from .strategy.boost import FILL_MODEL
+        from .strategy.certify import policy_fingerprint
+        from .strategy.ledger_check import journal_checks
+
+        for ok, text in journal_checks(store, cfg, now, policy_fingerprint(cfg, FILL_MODEL)):   # mechanics only
+            line(ok, text)
         errors = store.query("SELECT message, COUNT(*) n FROM events WHERE kind='error' AND ts >= ? "
                              "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
         line(not errors, "errors in the last 24 h: " + ("none" if not errors else
