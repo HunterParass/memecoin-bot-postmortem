@@ -90,7 +90,7 @@ landing paths (research/LANDING_OCT26.md, Ideas #360), cold sweep (research/COLD
 default, live only; the books check counts its moves), security backlog (TOTP for /update /sellall /switch
 /restart, a hashed requirements.lock, the --lan dashboard key, 16-char update hashes, normal slippage for /sellall).
 RPC budget (research/RPC_BUDGET_OCT26.md, Ideas #361), price data without pump.fun (Ideas #362, merged OFF: the
-owner decides whether GeckoTerminal-scored results count).
+owner decides whether GeckoTerminal-scored results count; Oct 26 ~15:35 UTC the owner said: leave it off for now).
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
