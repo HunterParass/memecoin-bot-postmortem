@@ -41,6 +41,12 @@ on-chain. Needs the pull. Triggers from then on record `scan_source: board`; the
 
 Paper data since Oct 2. Every line below is already measured by the bot; the decision rule was fixed in advance.
 
+**The calendar and how the tests interact: research/TEST_CALENDAR_OCT26.md** (Oct 26 audit; its five code bugs fixed
+the same day, before any data was read). The rule that matters most: hold every settings-changing verdict (NIGHTS PAY,
+P HOLDS, a buy-level WINS) and apply them together at one UTC midnight, after the graduates test reads (~Dec 11) or
+at test 2's end (Jan 25): each change restarts the certification at a higher bar (120, 240, 400, 600) and mixes the
+other tests' windows. A third slot is the exception (any time after Nov 20). Never run a test on the laptop's journal.
+
 | # | What | Where | Decides |
 |---|---|---|---|
 | 212 | **The graduation share** of the rule's buys (break-even ~85-88%) | `memebot report` scorecard; `memebot live-check` | Real money at all (research/LIVE_READINESS.md) |

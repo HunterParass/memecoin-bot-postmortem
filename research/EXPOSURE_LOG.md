@@ -47,6 +47,10 @@ The tests and their windows:
 | Oct 26 (the thirteenth review) | Certification (GO) | Also the last 14 days' mean a buy above 0, with the 28-day share rule (CERT_RESULT_VERSION 8) | Yes: no test has started under 7 or 8 (the PC is down) |
 | Oct 26 (the thirteenth review) | Park the give-ups (#351) | Its reported-only lines (the rule's graduates' holding shares) print only with the verdict, not on every run | Yes: its window starts Oct 28 |
 | each settings change | Certification | A new test number and fingerprint (CERT_RESULT_VERSION 6 and DECISION_CLASSES_VERSION 3 from the seventh review, in one update) | The ledger is written by the bot; nobody reads it before it is written |
+| Oct 26 (registered-test audit, research/TEST_CALENDAR_OCT26.md) | P forward check (#157) | A buy's G, L and launch gap come from the bot's own record on the trade (pace_once, the same count), else the journal's tables: the bot prunes launches after 30 days, so a read after Nov 16 would have called P's first days uncovered. And a run without --confirm (W's) no longer prints P's results while its forward check waits | Yes: P's forward period (Oct 17 - Nov 13) is unread |
+| Oct 26 (registered-test audit) | F2 (stablecoin watcher) | The reader keeps only the trades closed by its registered read moment (the later of Mar 1, 2027 and the 40th close, or May 1), so a later run can't give a new verdict on more data | Yes: no F2 data exists (it starts Nov 2) |
+| Oct 26 (registered-test audit) | Park the give-ups (#351) | Until 400 give-ups a run prints only how many there are and how many were left out, not how many graduated late (H1's driver) | Yes: its window starts Oct 28 |
+| Oct 26 (registered-test audit) | Buy level (#347) | Its population is the rule as registered, frozen (night skip 00-05 UTC, small-buy and slow-market skips off), not read from the config at the read: a night skip switched off mid-window would have moved the window | Yes: its window starts after the PC's update (~Oct 28) |
 
 ## The rule going forward
 

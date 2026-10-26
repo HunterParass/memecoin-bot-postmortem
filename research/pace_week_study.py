@@ -106,6 +106,13 @@ ADDED OCT 19 (no rule or number above changed): the bot now has P's skip as a sw
 every buy as the rule made them without it: the slow buys are the test, so a skip switched on early can't empty the
 SLOW group.
 
+AMENDED OCT 26, before P's forward period is read (registered-test audit, research/TEST_CALENDAR_OCT26.md, bugs 1
+and 2; no rule or number above changed): a buy's G, L and launch gap come from the bot's own record of them on the
+trade (ShadowBook.pace_once: the same count, Store.market_pace, from the same tables), else from the journal's tables
+as before. The bot deletes launches older than 30 days that didn't graduate (reputation.prune), so read from the
+tables alone a late read would call P's first days uncovered. And a run without --confirm (the one W needs) doesn't
+print P's results while P's LEAD waits on its forward check: they are inside its forward window.
+
   python research/pace_week_study.py                 # on the home PC (reads config.yaml's journal)
   python research/pace_week_study.py --db copy.db    # a copied journal
 
@@ -197,8 +204,16 @@ def load(db: str, config: str | None, start: float = START):
         src[k] = src.get(k, 0) + 1
     info = {"end": end, "window": len(rule), "unresolved": len(rule) - len(closed), "sources": src,
             "unresolved_ts": sorted(buy_time(t) for t in rule if not (t.closed and t.exit_ts is not None))}
+    from memebot.strategy.boost import PACE_VERSION
+
+    def recorded(t):   # the bot's own count at the replay's buy (pace_once), kept with the trade and never pruned
+        f = t.features
+        if f.get("pace_v") == PACE_VERSION and f.get("pace_gap_s") is not None:
+            return f["pace_g"], f["pace_launches"], float(f["pace_gap_s"])
+        return None
+
     buys = [{"ts": buy_time(t), "day": day_of(buy_time(t)), "ret": book.result(t),
-             "grad": t.graduated_at is not None, "mint": t.mint} for t in closed]
+             "grad": t.graduated_at is not None, "mint": t.mint, "pace": recorded(t)} for t in closed]
     c = store.conn
     grads = [(r["ts"], r["mint"]) for r in c.execute("SELECT ts, mint FROM events WHERE kind = 'graduation'")]
     launches = sorted(r["ts"] for r in c.execute("SELECT ts FROM launches WHERE ts IS NOT NULL"))
@@ -213,6 +228,10 @@ def add_pace(buys: list[dict], grads: list[tuple[float, str]], launches: list[fl
     times = [g[0] for g in gts]
     out = []
     for b in buys:
+        if b.get("pace"):   # recorded on the trade: the journal's launches thin out after 30 days (AMENDED OCT 26)
+            g, n, gap = b["pace"]
+            out.append(dict(b, G=g, L=n, gap=gap, covered=gap <= MAX_GAP_S))
+            continue
         a, z = b["ts"] - 3600, b["ts"]
         i, j = bisect.bisect_left(launches, a), bisect.bisect_left(launches, z)
         edges = [a] + launches[i:j] + [z]
@@ -582,7 +601,13 @@ def _read(a, db: str, record: Path) -> int:
     if info["window"] and info["unresolved"] / info["window"] > MAX_UNRESOLVED:
         print(f"NOT ENOUGH DATA: over {MAX_UNRESOLVED:.0%} of the window's buys have no result yet; run it again later")
         return 0
-    for name, (verdict, lines) in (("P", pace_test(add_pace(buys, grads, launches))), ("W", week_test(buys))):
+    # P's results over buys to date are inside its forward window while its LEAD waits on that check (AMENDED OCT 26)
+    blind = "P" in first and str(first["P"].get("verdict", "")).startswith("LEAD") and "P_confirm" not in first
+    if blind:
+        print()
+        print("P (#157): not shown: its LEAD's forward check hasn't read yet (research/pace_week_study.py --confirm)")
+    tests = ([] if blind else [("P", pace_test(add_pace(buys, grads, launches)))]) + [("W", week_test(buys))]
+    for name, (verdict, lines) in tests:
         print()
         print("\n".join(lines))
         after = name in first

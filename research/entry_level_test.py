@@ -25,7 +25,11 @@ EVERY CHOICE, fixed now:
 - THE TRIGGERS: every shadow trade triggered on a counting day that today's rule doesn't skip for a reason other than
   its level (ShadowBook.rule_skips: the night skip at the 85% buy's hour, else the trigger's; the small-buy and
   slow-market skips while on). The report's variant table reads the same ones. A trigger is ONE pair: 85%'s result
-  and each alternative's, on the same coin.
+  and each alternative's, on the same coin. AMENDED OCT 26, before the window opened (registered-test audit,
+  research/TEST_CALENDAR_OCT26.md bug 5): "today's rule" is the rule as registered, frozen: the night skip at 00-05
+  UTC, the small-buy and slow-market skips off, whatever the config says at the read. Read from the config, a night
+  skip switched off mid-window (a NIGHTS PAY verdict) would add every night trigger back to the start and move the
+  day the window closes.
 - STOPPING RULE (counts only, no outcome): the window ends with the first counting day by which there are 28 counting
   days and 6,000 triggers. Later days are never read. Until then: INSUFFICIENT.
 - A BUY THE BOT COULD MAKE: a level's replay buy counts only if it bought at or under 97% of the graduation price
@@ -125,6 +129,7 @@ import registry  # noqa: E402
 from slot_test import day_of, uptime_by_day, window_end  # noqa: E402  (the same day, uptime and settle rules)
 
 NOT_BEFORE = datetime(2026, 10, 27, tzinfo=timezone.utc).timestamp()
+FROZEN_SKIP_HOURS = (0, 1, 2, 3, 4, 5)   # the night skip as registered; the small-buy and slow-market skips off
 BASE = "85%"
 ALTS = {"buy at 87.5%": 0.875, "buy at 90%": 0.9}   # frozen; memebot.strategy.boost.ENTRY_TEST_LEVELS must match
 LOOK_S = 20.0
@@ -337,6 +342,9 @@ def load(db: str, config: str | None):
     from memebot.portfolio.store import Store
 
     cfg = load_config(config or str(ROOT / "config.yaml"))
+    # the population as registered (AMENDED OCT 26), whatever a later verdict switches: as pace_week_study freezes P's
+    b = cfg.strategies.boost
+    b.skip_hours_utc, b.min_climb_avg_buy_sol, b.slow_market_max_grads = list(FROZEN_SKIP_HOURS), 0.0, 0
     tmp = Path(tempfile.mkdtemp()) / "journal.db"
     src = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
     dst = sqlite3.connect(str(tmp))

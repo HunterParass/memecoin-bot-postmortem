@@ -123,7 +123,9 @@ def test_h1_sells_when_nothing_graduates_later_and_is_inconclusive_in_between(tm
 
 def test_h1_waits_for_its_n_the_follow_ups_and_the_curve_reads(tmp_path):
     verdict, lines = run(tmp_path, gt.H1_N - 1, late_every=8)
-    assert verdict == "INSUFFICIENT" and f"{gt.H1_N - 1} give-ups, {gt.H1_N} needed" in lines[-1]
+    text = "\n".join(lines)
+    assert verdict == "INSUFFICIENT" and f"{gt.H1_N - 1} give-ups so far" in text and f"{gt.H1_N} needed" in text
+    assert "graduated" not in text   # counts only until N (amended Oct 26): the late share is H1's driver
     n = gt.H1_N + 20
     late = -(-n // 8)
     # 3 late graduates still waiting for their follow-up and 3 given up: over 10% of them

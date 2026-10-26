@@ -47,6 +47,8 @@ EVERY CHOICE, fixed now (the prereg has the why, the effect size and the power):
   any of the window's data existed): G with every kept non-graduate at the floor (the bound the journal alone
   gives), the late graduates' share and value, and the owner's descriptive questions on the window's graduations
   (dead by 6 h and by 23 h; the rule's graduates against the others that held the buyback at 1 h, 6 h and 24 h).
+  AMENDED OCT 26 too, before the window opened (registered-test audit, research/TEST_CALENDAR_OCT26.md bug 4): until
+  N give-ups a run prints only how many there are and how many were left out, not how many graduated late.
 
   python research/graduates_test.py                 # on the home PC (reads config.yaml's journal and RPC)
   python research/graduates_test.py --db copy.db    # a copied journal
@@ -184,12 +186,13 @@ def h1(rows: list[dict], pending: int, uncovered: int) -> tuple[str, list[str]]:
                                                          "graduation missed", "curve unread")}
     n_late = how["late"] + how["follow-up failed"] + pending
     n_kept = how["curve at 24 h"] + how["graduation missed"] + how["curve unread"]
+    if len(rows) < H1_N:   # counts only until N (AMENDED OCT 26): the late share is H1's driver
+        return "INSUFFICIENT", [f"  H1 park the give-ups: {len(rows)} give-ups so far ({uncovered} left out: the "
+                                f"scanner up under {MIN_COVER:.0%} of their 24 h); {H1_N} needed: run it again later"]
     lines = [f"  H1 park the give-ups: {len(rows)} give-ups ({uncovered} left out: the scanner up under "
              f"{MIN_COVER:.0%} of their 24 h); {n_late} graduated within 24 h ({how['follow-up failed']} without a "
              f"follow-up, {pending} waiting for it); the others' curve at 24 h read on {how['curve at 24 h']}, sold "
              f"out without a graduation in the table on {how['graduation missed']}, unread on {how['curve unread']}"]
-    if len(rows) < H1_N:
-        return "INSUFFICIENT", lines + [f"  {len(rows)} give-ups, {H1_N} needed: run it again later"]
     if n_late and (pending + how["follow-up failed"]) / n_late > MAX_MISSING:
         return "INSUFFICIENT", lines + [f"  {pending + how['follow-up failed']} of the {n_late} late graduates have no "
                                         f"follow-up: run it again later (or mend the follow-up reads: memebot doctor)"]

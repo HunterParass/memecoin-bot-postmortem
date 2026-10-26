@@ -297,8 +297,15 @@ def forward_f2(paths: list[str], now: float | None = None) -> None:
         return trades
 
     tr = run(False)
+    # read once (AMENDED OCT 26, registered-test audit bug 3, before any F2 data existed): at the later of Mar 1 and
+    # the 40th trade's close, or May 1; a later run reads the same trades, never the ones closed after that moment
+    closes = [x[0] + x[3] * 3600 for x in tr]
+    read_at = min(F2_LAST, max(F2_READ, closes[F2_MIN_TRADES - 1])) if len(closes) >= F2_MIN_TRADES else F2_LAST
+    upto = min(now, read_at)
+    if now >= read_at:
+        tr = [x for x, c in zip(tr, closes) if c <= read_at]
     print(f"F2: {len(rec)} quotes, {len(by)} coins; {len(tr)} closed trades from 2026-11-02 to "
-          f"{datetime.fromtimestamp(min(now, F2_LAST), timezone.utc):%Y-%m-%d %H:%M} UTC")
+          f"{datetime.fromtimestamp(upto, timezone.utc):%Y-%m-%d %H:%M} UTC")
     ready = (len(tr) >= F2_MIN_TRADES and now >= F2_READ) or now >= F2_LAST
     if not tr:
         print("   no trades yet")
@@ -314,7 +321,7 @@ def forward_f2(paths: list[str], now: float | None = None) -> None:
     print(f"   net {ci_str(ci, 1e4, ' bps')} a trade -> {verdict}; by coin "
           f"{dict((s, sum(1 for x in tr if x[2] == s)) for s in by)}; "
           f"median hold {np.median([x[3] for x in tr]):.1f} h")
-    lt = run(True)
+    lt = [x for x in run(True) if x[0] + x[3] * 3600 <= upto]
     if lt:
         print(f"   deciding nothing: filled at the next minute's quote, {len(lt)} trades, "
               f"{ci_str(week_ci([x[0] for x in lt], [x[1] for x in lt]), 1e4, ' bps')}")

@@ -4111,6 +4111,18 @@ and graduation price curves (`memebot migration-curve`).
     experiment, and pausing on a mismatch, duplicate, program change or sandwich. No change to paper or its numbers.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: KEEP; FREEZE THE STAGE'S END-LOSS BEFORE THE FIRST ORDER
 
+357. The registered tests as one portfolio: an audit, the calendar, and five fixes (Oct 26, round 4)   [FIXED]
+    research/TEST_CALENDAR_OCT26.md, tests/test_registered_audit_oct26.py. Five bugs, none in a verdict yet, all fixed
+    before any of their data was read (EXPOSURE_LOG.md, Amendments): P's forward check judged coverage from launches
+    the bot deletes after 30 days (now from each buy's own pace record); the pace rerun W needs printed P's results
+    inside P's forward window (now hidden); F2 had no read-once moment (now cut at it); the graduates test printed its
+    late-graduation count before its verdict (now counts only); the buy-level test's population followed the config
+    at the read, so switching the night skip off would have moved its window (now frozen). The calendar: night ~Nov
+    12, P from Nov 14, T/M ~Nov 5-7, third slot Nov 20, buy level ~Nov 28, graduates Nov 30 - Dec 11, GO possible from
+    ~Nov 21 (bar 120). With no real effect, ~11% that some BOOST test still changes a setting. Batch the settings
+    changes (each one restarts the certification at a higher bar); never test on the laptop's journal.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: KEEP; BATCH VERDICTS
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

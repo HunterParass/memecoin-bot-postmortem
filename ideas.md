@@ -71,14 +71,20 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   live-path test): run the other agents' tests after each merge.
 - Date things in UTC (`date -u`); the owner's "morning" isn't a new UTC day.
 - `memebot set` now warns when a change touches the certification's fingerprint.
+- Never use bare `git stash`/`stash pop` in the main checkout: the stash stack is shared with the agents' worktrees.
+- Don't `cd` into an agent's worktree in Bash (the session then treats it as the working directory): use
+  `git -C <worktree>` and absolute paths.
+- A registered-test fix: check the agent's scratch copy against main (it may predate a merge), apply by hand,
+  log it in EXPOSURE_LOG's Amendments with "before any data was read?", and update the test's own docstring.
 
 ## 4. Round 4 (launched Oct 26 ~13:00 UTC, 15 agents) status
 
 Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean),
-live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint).
-Still running when this was written: decision-anchored scorer (Fable), price data without pump.fun (Fable), RPC
-budget, security backlog (TOTP, hashed lock, dashboard token), cold sweep, registered tests audit + calendar,
-soak/scale test, landing paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers, wallet-vs-book reconciliation.
+live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint),
+registered tests audit + calendar (research/TEST_CALENDAR_OCT26.md, Ideas #357: five fixes, logged as amendments).
+Reported, merge next: scorer (Fable), reconciliation, cold sweep, security backlog.
+Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
+paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
 When ALL of round 4 is merged: give the owner a SHORT report: what each topic researched or built, and whether it
 changes the edge or the numbers (the expected result a buy, costs, GO timing, sizing) and how.
@@ -90,6 +96,9 @@ Notes for that report (one line a topic, as merged):
 - Live pause rules: protect the first real-money weeks (stale quotes, slow landings, cost drag, unknown outcomes);
   no effect on paper or the edge; the stage ends on its loss rule ~half the time whatever the edge (decide the
   end-loss, 0.25 or 0.5 SOL, in writing first).
+- Tests audit + calendar: five bugs that could have spoiled test answers, fixed before any data was read; the
+  calendar (night ~Nov 12, P Nov 14, slots Nov 20, buy level ~Nov 28, graduates ~Dec 11, GO possible ~Nov 21);
+  batch the setting changes. No effect on the edge; protects the answers (~11% false-change risk overall).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
