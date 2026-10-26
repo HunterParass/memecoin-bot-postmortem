@@ -4099,6 +4099,18 @@ and graduation price curves (`memebot migration-curve`).
     #354 (providing liquidity), the outside-memecoins search says: park idle money in USDC lending or JitoSOL.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: PARK IDLE FUNDS; F2 ONLY IF THE PC HAS ROOM
 
+356. The first live stage's pause rules, enforced by the bot (Oct 26, round 4)   [BUILT, LIVE ONLY]
+    memebot/risk/stage.py, research/LIVE_READINESS.md "The first live stage": a buy whose quote is over 2 s old at
+    the send is refused unsent (sales and profit sweeps exempt); new buys pause on a landing over 20 s, 2 landings over
+    10 s within 10 in a row, execution drag over +2 points a round trip against the cost model's estimate from 20 round
+    trips (the estimate is now kept with each buy's attempt), or a transaction sent and never settled. A pause sells
+    nothing, survives restarts, sends a "halt" message and holds until `memebot reset-kill-switch` (the rules then read
+    only the orders after it). Paper only says when real money would have paused. `memebot report` shows the stage's
+    length (round trips of 100, day of 14) and buys by priority fee (#272). Left to the owner: the size, the length,
+    the loss limits in SOL (set as percentages: daily 10/B, kill switch 25/B on a bankroll of B SOL), the #272 fee
+    experiment, and pausing on a mismatch, duplicate, program change or sandwich. No change to paper or its numbers.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: KEEP; FREEZE THE STAGE'S END-LOSS BEFORE THE FIRST ORDER
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

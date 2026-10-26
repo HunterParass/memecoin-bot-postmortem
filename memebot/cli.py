@@ -1474,6 +1474,13 @@ def cmd_report(args: argparse.Namespace) -> int:
     # every order attempt step by step (the first live stage's timing and refusal lines): mechanics only
     for line in attempt_lines(store, _time.time(), getattr(args, "attempt_days", None) or 7.0):
         console.print(line, markup=False, highlight=False)
+    from .risk.costs import CostModel
+    from .risk.stage import stage_lines
+
+    # the first live stage's state: its length, its pause rules' readings, buys by priority fee (#272), any pause
+    for line in stage_lines(store, _time.time(), store.kv_get("risk_state") or {},
+                            (store.kv_get("mode") or cfg.mode) != "live", CostModel(cfg.execution).account_cost_sol()):
+        console.print(line, markup=False, highlight=False)
     opens = store.open_positions()
     if opens:
         def age(r) -> str:
@@ -1895,6 +1902,11 @@ def cmd_status(args: argparse.Namespace) -> int:
     if rs.get("halted_until_day"):
         console.print(f"[yellow]New entries paused until {rs['halted_until_day']} "
                       f"({rs.get('halt_reason') or 'daily loss limit'})[/]{paper_note}")
+    if rs.get("stage_pause"):   # the first live stage's rules (risk/stage.py); paper only reports them
+        from .risk.stage import status_text
+
+        console.print(status_text(rs["stage_pause"], (store.kv_get("mode") or cfg.mode) == "live"), markup=False,
+                      highlight=False)
     for name, why in paused.items():
         console.print(f"[yellow]paused strategy {name}[/]: {why}")
     vault = store.kv_get("vault_state")
@@ -2473,6 +2485,14 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             age = (now - float(rec.get("ts") or now)) / 60
             line(None if orphans else True, f"wallet tokens without a position ({age:,.0f} min ago): " + (
                 ", ".join(f"{m} ~{v:.4f} SOL" for m, v in orphans[:5]) if orphans else "none"))
+        from rich.markup import escape
+
+        from .risk.stage import doctor_line
+
+        # the first live stage's pause rules (a live pause holds new buys until `memebot reset-kill-switch`)
+        if (st := doctor_line(store, now, store.kv_get("risk_state") or {},
+                              (store.kv_get("mode") or cfg.mode) != "live")) is not None:
+            line(st[0], escape(st[1]))
     console.print("[bold]Updates[/]")
     behind = commits_behind()
     line(None if behind is None else not behind,
@@ -2601,17 +2621,28 @@ def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
         cleared.append(f"kill switch ({rs.get('kill_reason')})")
     if rs.get("halted_until_day"):
         cleared.append(f"{rs.get('halt_reason') or 'daily loss limit'} (was paused until {rs['halted_until_day']} UTC)")
+    now = _time.time()
+    if rs.get("stage_pause"):   # the live stage's rules (risk/stage.py): their evidence starts again from now
+        cleared.append(f"live stage rule ({rs['stage_pause'].get('rule')}: {rs['stage_pause'].get('why')})")
+        rs["stage_since"] = now
     rs.update({"kill_switch": False, "kill_reason": None, "peak_equity": 0.0, "halted_until_day": None,
-               "halt_reason": None, "limit_days": [], "day": ""})   # today's loss counts from the restart
+               "halt_reason": None, "limit_days": [], "day": "",   # today's loss counts from the restart
+               "stage_pause": None})
     store.kv_set("risk_state", rs)
-    store.kv_set("kill_switch_reset_at", _time.time())  # a running bot picks this up within a minute
+    store.kv_set("kill_switch_reset_at", now)  # a running bot picks this up within a minute
     store.event("kill_switch_reset", "manually reset: " + (", ".join(cleared) or "nothing was on"))
     if cleared:
-        console.print("[green]Cleared:[/] " + "; ".join(cleared) + ". Drawdown and today's loss are measured "
+        from rich.markup import escape
+
+        # escaped: a stage rule's reason can quote an error's [brackets]
+        console.print("[green]Cleared:[/] " + escape("; ".join(cleared)) + ". Drawdown and today's loss are measured "
                       "from now. A running bot picks this up within a minute.")
     else:
         console.print("Nothing was paused (no kill switch, no daily loss limit). `memebot status` shows the "
                       "current state.")
+    if rs.get("stage_since") == now:
+        console.print("The live stage's rules now read only the orders from here on. Its protocol: keep the written "
+                      "diagnosis of the pause with the journal (research/STATUS.md section 3).")
     if store.kv_get("manual_pause"):
         console.print("[yellow]New trades are also paused by hand (Telegram /pause): send /resume to undo.[/]")
     return 0
@@ -2875,8 +2906,8 @@ def main(argv: list[str] | None = None) -> int:
     rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
     rs.add_argument("strategy")
     rs.set_defaults(fn=cmd_resume_strategy)
-    sub.add_parser("reset-kill-switch", help="clear the kill switch and the daily loss limit pause"
-                   ).set_defaults(fn=cmd_reset_kill_switch)
+    sub.add_parser("reset-kill-switch", help="clear the kill switch, the daily loss limit pause and a live stage "
+                                             "rule's pause").set_defaults(fn=cmd_reset_kill_switch)
     sub.add_parser("resume-trading", help="same as reset-kill-switch").set_defaults(fn=cmd_reset_kill_switch)
 
     args = p.parse_args(argv)

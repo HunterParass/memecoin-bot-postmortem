@@ -131,6 +131,8 @@ class Attempt:
                   reference_price_usd=req.reference_price_usd, sol_price_usd=req.sol_price_usd)
         if req.decided_at is not None or req.decided_mono is not None:
             att.stamps["decided"] = (req.decided_at, req.decided_mono)
+        if getattr(req, "model_cost_pct", None) is not None:   # the drag rule's yardstick (risk/stage.py)
+            att.extra["model_cost_pct"] = round(float(req.model_cost_pct), 3)
         att.mark("started")
         return att
 

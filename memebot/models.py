@@ -170,6 +170,9 @@ class OrderRequest:
     position_id: str | None = field(default=None, repr=False, compare=False)
     strategy: str | None = field(default=None, repr=False, compare=False)
     attempt: Any = field(default=None, repr=False, compare=False)
+    # a buy's round trip as the cost model estimated it at the decision (risk/costs.py, percent of the stake): the
+    # first live stage's drag rule measures execution against it (risk/stage.py). Recording only
+    model_cost_pct: float | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass

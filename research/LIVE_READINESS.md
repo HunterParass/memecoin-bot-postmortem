@@ -110,7 +110,59 @@ and sold 10 s later into the dump), faster sales, live P&L that no longer counts
 | 294, 298 | Bankroll and size (Oct 11) | The bot sizes BOOST at `risk.risk_per_trade_pct` ÷ 30% (1.5 today: 5% of equity) and real money skips any trade under `risk.min_position_sol` (0.05). So 0.8 SOL at 5% never trades live (0.04 SOL). research/bankroll_floor_study.py, eight weeks simulated: the smallest setup that grows in the median is ~10 SOL at 1% a trade (`risk_per_trade_pct` 0.3) when 85% of buys graduate (+10%, 41% of runs below start), ~5 SOL at 2% (0.6) at 88%, and none at 82%. A bankroll of exactly minimum ÷ size freezes after its first losses: fund ~2x that. Read the graduation share first, then pick the bankroll |
 | 199 | Kill switch sized to the strategy | Paper ignores the kill switch now (`risk.paper_ignores_pauses`), real money doesn't. Replayed over 300 trades, a 25–30% kill switch trips in 97–100% of runs at 5–7% a trade, good months included; at 2% a trade a 40% kill switch trips in ~7%. Pick `risk_per_trade_pct` and `max_drawdown_pct` together, from that table (POSTMORTEM, Sept 30) |
 | 207 | Trade size vs fees | Today's rule by trade size (Sept 30, per trade Jul–Aug / Aug–Sep / Sep 25–28): 0.01 SOL +1.6 / +9.5 / +17.6%, 0.02 SOL +5.2 / +13.1 / +21.1%, 0.05 SOL +7.3 / +15.2 / +23.2%, 0.10–0.25 SOL +7.8 / +15.6 / +23.6%, 1 SOL +5.6 / +13.3 / +21.1%. Fees stop mattering around 0.05 SOL; above ~0.25 SOL watch for sandwich bots (#204) |
-| – | First live week | `risk.max_open_positions: 1` and the smallest size. The point is to check fills and landing times against paper, not to make money |
+| – | First live week | `risk.max_open_positions: 1` and the smallest size. The point is to check fills and landing times against paper, not to make money. Since Oct 26 this is the first live stage below |
+
+## The first live stage (Oct 26, round 4)
+
+The stage research/STATUS.md section 3 proposes (0.05 SOL fixed, one position, 100 round trips or 14 days, the day
+paused at 0.10 SOL lost, the end at 0.25 SOL lost or 0.25 SOL down from the peak, its timing, cost and pause rules)
+is an **execution check, not a profitability test**. It measures what nothing without money can: landing times,
+failures and costs on our own fills. Freeze it before the first order and start it only with your approval.
+
+**Expect it to end early, whatever the edge** (research/TAILS_OCT26.md section 4, the stage simulated as proposed at
+~20 buys a day; 0.25 SOL is 5 stakes, about one bad day's spread):
+
+| Edge a buy | Ends on its loss rule | After a median | Reaches 100 round trips | Ends in profit |
+|---|---|---|---|---|
+| F's (+11%) | 35% | 55 round trips | 65% | 80% |
+| +4% | 51% | 52 | 49% | 61% |
+| +3% | 54% | 53 | 47% | 58% |
+| zero | 61% | 50 | 39% | 46% |
+
+So read it as an execution check only. ~50 landed round trips measure landing times and failure rates well enough,
+but an early end says nothing against the edge (half the stages at +4% end that way), and a profit nothing for it
+(46% of zero-edge stages end up). **The end-loss is your decision, made in writing before the first order:** 0.25 SOL
+(as proposed) gives the measurement in about half the stages and ends the rest after ~50 round trips; ~0.5 SOL (10
+stakes) is what it takes to reach 100 round trips most of the time, at up to twice the money at risk for a
+measurement 50 round trips mostly give already. The result must not change it.
+
+**What the bot enforces** (memebot/risk/stage.py, execution/live.py; tests/test_live_stage_oct26.py):
+- No entry on a quote over 2 s old: a buy whose route quote is over 2 s old at the send is refused unsent (a missed
+  buy costs nothing). Sales, urgent or not, and profit sweeps are exempt: refusing a sale keeps the stake in a coin
+  being sold for a reason (each second a BOOST sale lands later costs ~1.2 points), its minimum out is held to our own
+  price floor whatever the quote's age, and the 10 s rebuild still guards its blockhash.
+- New buys pause after: a decision-to-landing delay over 20 s; 2 landings over 10 s within 10 in a row; from 20 round
+  trips on, execution drag more than 2 points a round trip over the cost model's estimate made at the decision (what
+  the buy and its sales paid short of the decisions' own prices, plus every transaction fee, failed sales and failed
+  buys included); an unknown outcome (a transaction sent and never settled).
+- A pause sells nothing: open positions are still managed and sold. It is saved with the risk state (a restart keeps
+  it), sent by Telegram and email with the rule and its numbers, and nothing loosens by itself: only `memebot
+  reset-kill-switch`, after a written diagnosis, clears it. The rules then read only the orders after that reset.
+- `memebot report` has the stage's lines (round trips of 100, day of 14, each rule's reading, buys by priority fee for
+  #272, the pause in force); `memebot doctor` and `memebot status` show a pause. Paper computes the same rules on its
+  simulated steps and only says when real money would have paused; it trades on, its buys labelled as before.
+
+**Not enforced by the code (yours to set or watch):**
+- The size: 0.05 SOL fixed and `risk.max_open_positions: 1`.
+- The length: the report counts the round trips and the days, says when either is up and reminds you of the review
+  by hand after the first 10; stop it then (`/pause`, or `mode: paper`).
+- The loss limits in SOL: the daily limit and the kill switch are percentages of equity. On a bankroll of B SOL,
+  `risk.daily_loss_limit_pct` 10/B and `risk.max_drawdown_pct` 25/B (50/B for a 0.5 SOL end) set them from the
+  start. They count an open position at its value when it's down, not as lost: at most one stake apart with one slot.
+- A balance or position mismatch, a duplicate transaction, a program change (an alert only) or a sandwich: the
+  reconciliation, the alerts and `memebot sandwich-check` show them; the pause is yours.
+- The buy-fee experiment (#272): the random 0.0001 / 0.00002 SOL assignment isn't built. Its non-inferiority margin
+  must be frozen before it is; the report already counts failures and landing times by the fee each buy paid.
 
 ## How to go live (only when every box above is ticked)
 

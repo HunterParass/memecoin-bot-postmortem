@@ -36,8 +36,9 @@ from ..data.jupiter import Jupiter
 from ..data.pumpportal import PumpPortalTrader
 from ..data.solana_rpc import SolanaRpc
 from ..models import Fill, OrderRequest, Side, Stage
-from ..utils.http import ApiError
+from ..risk.stage import MAX_BUY_QUOTE_AGE_S, STALE_QUOTE
 from ..utils.clock import Clock
+from ..utils.http import ApiError
 from .accounts import plan_reclaim, reclaim_accounts
 from .attempts import Recorded, expected_out, note, scaled
 from .route_build import BuildError, UnsafeRoute, assemble, token_accounts, token_amount, token_guard
@@ -327,10 +328,12 @@ class LiveExecutor(Recorded):
         slippage = None if (self.exe.jupiter_auto_slippage and not req.urgent) else req.slippage_bps
         note(att, "quote_asked", in_raw=amount)
         order = await self.jupiter.order(in_mint, out_mint, amount, taker=self.wallet.pubkey, slippage_bps=slippage)
+        quoted_at = self.clock.now()
         # the answer is the quote and the transaction at once
         note(att, ("quoted", "built"), quoted_out=order.out_amount, request_id=getattr(order, "request_id", None))
         if not order.transaction:
-            return Fill(False, side, req.mint, error=f"jupiter order not executable: {order.error_code} {order.error_message}")
+            return Fill(False, side, req.mint,
+                        error=f"jupiter order not executable: {order.error_code} {order.error_message}")
         if order.price_impact_pct is not None and order.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
             return Fill(False, side, req.mint, error=f"price impact {order.price_impact_pct:.1f}% too high")
         # Jupiter lands it, so this is the last look: the same checks as a /build swap, on the unsigned transaction
@@ -345,7 +348,8 @@ class LiveExecutor(Recorded):
         note(att, min_out=min_out, floor_out=ref,
              expected_out=expected_out(req, amount, token_decimals if token_decimals is not None else req.decimals))
         if ref is not None and min_out < ref:
-            return Fill(False, side, req.mint, error=f"the order's minimum out {min_out} is under our price floor {ref}")
+            return Fill(False, side, req.mint,
+                        error=f"the order's minimum out {min_out} is under our price floor {ref}")
         problem, _ = await self._check_built(order.transaction, req, sol_before, tok_before,
                                              amount / LAMPORTS_PER_SOL if side == Side.BUY else 0.0, min_out,
                                              ORDER_FEE_SOL, held, self._spend(in_mint, amount), out_mint,
@@ -355,6 +359,8 @@ class LiveExecutor(Recorded):
             return Fill(False, side, req.mint, error=problem)
         signed = self.wallet.sign_tx_b64(order.transaction)
         sig = signature_of(base64.b64decode(signed))
+        if (stale := self._stale_quote(req, quoted_at)) is not None:
+            return stale
         if not self._before_send(req, sig):
             return Fill(False, side, req.mint, error=NOT_JOURNALED)
         note(att, "sent", signature=sig)
@@ -386,7 +392,8 @@ class LiveExecutor(Recorded):
                     fees_sol=fee_sol, signature=res.get("signature") or sig)
 
     # ---- PumpPortal (bonding curve) ------------------------------------------
-    async def _pumpportal_trade(self, req: OrderRequest, action: str, amount: float | str, denominated_in_sol: bool) -> Fill:
+    async def _pumpportal_trade(self, req: OrderRequest, action: str, amount: float | str,
+                                denominated_in_sol: bool) -> Fill:
         assert self.pumpportal is not None
         side, att = req.side, req.attempt
         sol_before, (tok_before, decimals), held = await asyncio.gather(
@@ -403,6 +410,7 @@ class LiveExecutor(Recorded):
             slippage_pct=req.slippage_bps / 100.0,
             priority_fee_sol=fee,
         )
+        quoted_at = self.clock.now()
         note(att, ("quoted", "built"))   # PumpPortal returns the whole transaction: no quote or minimum apart from it
         sold = 0 if action == "buy" else (tok_before if amount == "100%" else int(float(amount) * 10**decimals))
         note(att, in_raw=scaled(float(amount), LAMPORTS_PER_SOL) if action == "buy" else sold)
@@ -416,7 +424,7 @@ class LiveExecutor(Recorded):
         signed = self.wallet.sign_tx_bytes(raw_tx)   # only after its checks: the simulating RPC never holds it
         return await self._send_and_measure(req, signed, sol_before, tok_before, decimals,
                                             spend_lamports=int(float(amount) * LAMPORTS_PER_SOL)
-                                            if action == "buy" else None)
+                                            if action == "buy" else None, quoted_at=quoted_at)
 
     async def _agrees(self, signature: str, tx: dict | None, mint: str, new_accounts: Iterable[str] = ()) -> bool:
         """With a second node configured (execution.verify_rpc_url), a transaction record counts only when that node
@@ -465,16 +473,36 @@ class LiveExecutor(Recorded):
             return req.side != Side.BUY
         return True
 
+    def _stale_quote(self, req: OrderRequest, quoted_at: float | None) -> Fill | None:
+        """The first live stage: no entry on a quote over 2 s old at the send (research/STATUS.md section 3; Oct 26,
+        round 4). The buy is refused unsent: the price it was quoted has moved on, and a missed buy costs nothing.
+        Sales are exempt, urgent or not: refusing one leaves the stake in a coin being sold for a reason (each second
+        a BOOST sale lands later costs ~1.2 points, Ideas #268), its minimum out is held to our own price floor
+        whatever the quote's age, and the 10 s rebuild (BUILD_FRESH_S) still guards its blockhash. So is a profit
+        sweep: not an entry, and its floor is $1 a stablecoin."""
+        if req.side != Side.BUY or req.strategy == "sweep" or quoted_at is None:
+            return None
+        age = self.clock.now() - quoted_at
+        if age <= MAX_BUY_QUOTE_AGE_S:
+            return None
+        note(req.attempt, quote_age_s=round(age, 2))
+        log.warning("not sending the buy of %s: its quote is %.1f s old", req.mint, age)
+        return Fill(False, Side.BUY, req.mint, error=f"{STALE_QUOTE}, {age:.1f} s old at the send (the first live "
+                                                     f"stage's limit is {MAX_BUY_QUOTE_AGE_S:g} s)")
+
     async def _send_and_measure(self, req: OrderRequest, signed: bytes, sol_before: float, tok_before: int,
                                 decimals: int | None, last_valid_block_height: int | None = None,
-                                spend_lamports: int | None = None, fee_sol: float | None = None) -> Fill:
+                                spend_lamports: int | None = None, fee_sol: float | None = None,
+                                quoted_at: float | None = None) -> Fill:
         """Send a signed transaction through our RPC, settle it, and measure the fill from the transaction's own
         record. Never raises after the send: an outcome we can't settle comes back as UNKNOWN_OUTCOME. A transaction
         that landed and failed still paid its fees: the failed Fill carries them (from its record, else `fee_sol`,
-        what it was built to pay)."""
+        what it was built to pay). A buy whose quote (`quoted_at`) is too old by now isn't sent (_stale_quote)."""
         side, me, att = req.side, self.wallet.pubkey, req.attempt
         b64 = base64.b64encode(signed).decode()
         sig = signature_of(signed)
+        if (stale := self._stale_quote(req, quoted_at)) is not None:
+            return stale
         if not self._before_send(req, sig):
             return Fill(False, side, req.mint, error=NOT_JOURNALED)
         note(att, "sent", signature=sig)
@@ -535,10 +563,12 @@ class LiveExecutor(Recorded):
             if side == Side.BUY and rent > 0:
                 # our new token account's rent comes back when it's closed after the exit (engine.reclaim_accounts),
                 # so it isn't a cost of this trade: booking it made every live trade read ~3% worse than it was
-                # (research/cost_audit_study.py, Ideas #268). The close transaction's fee is booked instead, as in paper.
+                # (research/cost_audit_study.py, Ideas #268). The close transaction's fee is booked instead, as in
+                # paper.
                 sol = max(0.0, sol - rent) + CLOSE_ACCOUNT_FEE_SOL
             if side == Side.BUY and spend_lamports:
-                fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)   # the fee (plus any other new account's rent)
+                # the fee (plus any other new account's rent)
+                fees = max(fees, sol - spend_lamports / LAMPORTS_PER_SOL)
         elif side == Side.SELL or not spend_lamports or self.verify_rpc is not None:
             # The node never returned the record. The wallet's SOL can't stand in for it: another trade settling at
             # the same moment moves it too, and two sales measured that way each booked both (live-path audit Oct
@@ -659,8 +689,9 @@ class LiveExecutor(Recorded):
                 return Fill(False, side, req.mint, error=f"jupiter build: {exc} {exc.body or ''}"[:300])
             note(att, "built", priority_fee_sol=fee, compute_units=self.exe.build_compute_units,
                  quoted_out=swap.out_amount, min_out=swap.min_out, price_impact_pct=swap.price_impact_pct)
-            if swap.price_impact_pct is not None and swap.price_impact_pct > req.slippage_bps / 100.0 and not req.urgent:
-                return Fill(False, side, req.mint, error=f"price impact {swap.price_impact_pct:.1f}% too high")
+            impact = swap.price_impact_pct
+            if impact is not None and impact > req.slippage_bps / 100.0 and not req.urgent:
+                return Fill(False, side, req.mint, error=f"price impact {impact:.1f}% too high")
             # the floor the simulation checks against comes from the same response: hold it to our own slippage, so a
             # broken or tampered route can't pass with a near-zero floor (live audit, Oct 6)
             floor = int(swap.out_amount * (1 - req.slippage_bps / 10_000) * 0.995)
@@ -703,7 +734,7 @@ class LiveExecutor(Recorded):
         return await self._send_and_measure(req, signed, sol_before, tok_before, decimals,
                                             last_valid_block_height=getattr(swap, "last_valid_block_height", None),
                                             spend_lamports=amount if side == Side.BUY else None,
-                                            fee_sol=fee + BASE_FEE_SOL)
+                                            fee_sol=fee + BASE_FEE_SOL, quoted_at=built_at)
 
     def _pool_accounts(self, build: dict, in_mint: str, out_mint: str) -> list[str]:
         """The accounts a /build swap write-locks other than ours (the pool, its vaults, fee accounts): where the
@@ -731,7 +762,8 @@ class LiveExecutor(Recorded):
         An urgent sale may go out without a complete simulation only on the /build route, whose every instruction
         check_route has already read (only swap programs, nothing of ours sent elsewhere, the minimum out enforced
         on-chain). A `third_party` transaction (Jupiter's /order, built whole by someone else) is never signed
-        unsimulated, urgent or not: nothing else stands between it and the wallet (live-path audit Oct 15, finding 1)."""
+        unsimulated, urgent or not: nothing else stands between it and the wallet (live-path audit Oct 15,
+        finding 1)."""
         me = self.wallet.pubkey
         relax = req.urgent and not third_party
         atas = token_accounts(me, out_mint or req.mint) if req.side == Side.BUY else []
@@ -785,7 +817,8 @@ class LiveExecutor(Recorded):
             # the SOL out, less our priority fee and the base fee; a token account closed on the way adds rent
             floor = min_out / LAMPORTS_PER_SOL - fee_sol - 0.0001
             if change < floor:
-                return f"simulated sell pays {change:+.5f} SOL, the route promised at least {min_out / LAMPORTS_PER_SOL:.5f}"
+                return (f"simulated sell pays {change:+.5f} SOL, the route promised at least "
+                        f"{min_out / LAMPORTS_PER_SOL:.5f}")
         return None
 
     async def _priority_fee(self, req: OrderRequest, accounts: list[str] | None = None) -> float:

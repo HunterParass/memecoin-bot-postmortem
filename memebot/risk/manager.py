@@ -46,6 +46,10 @@ class RiskState:
     cooldown_until: float = 0.0
     token_cooldowns: dict[str, float] = field(default_factory=dict)
     blacklist: set[str] = field(default_factory=set)
+    # the first live stage's rules on the order record (risk/stage.py): the one that paused new buys ({rule, why,
+    # at}) until the owner's reset, and that reset's time (the rules read only the attempts after it)
+    stage_pause: dict | None = None
+    stage_since: float = 0.0
 
 
 class RiskManager:
@@ -54,6 +58,9 @@ class RiskManager:
         self.state = RiskState()
         # paper mode with risk.paper_ignores_pauses: the pauses are tracked and reported, never enforced
         self.ignore_pauses = False
+        # the live stage's rules stop real money only: paper reports them whatever paper_ignores_pauses says
+        self.stage_enforced = True
+        self.stage_seen: tuple | None = None   # the record those rules last read (risk/stage.fire)
 
     # ---- equity tracking --------------------------------------------------
     def update_equity(self, equity: float, now: float) -> list[str]:
@@ -119,10 +126,13 @@ class RiskManager:
         self.state.kill_reason = None
         self.state.peak_equity = 0.0
 
-    def resume(self, equity: float) -> None:
-        """A human cleared every automatic pause: kill switch, daily loss limit, loss-streak cooldown.
-        Drawdown and today's loss count from the current equity."""
+    def resume(self, equity: float, now: float | None = None) -> None:
+        """A human cleared every automatic pause: kill switch, daily loss limit, loss-streak cooldown, a live stage
+        rule. Drawdown and today's loss count from the current equity; a cleared stage rule's evidence from `now`."""
         s = self.state
+        if s.stage_pause and now is not None:
+            s.stage_since = max(s.stage_since, now)
+        s.stage_pause = None
         self.reset_kill_switch()
         s.halted_until_day = s.halt_reason = None
         s.limit_days = []
@@ -154,10 +164,13 @@ class RiskManager:
 
     # ---- gates ----------------------------------------------------------------
     def pause(self, now: float) -> str:
-        """The automatic pause in force (kill switch, daily loss limit, loss-streak cooldown), or ""."""
+        """The automatic pause in force (kill switch, a live stage rule, daily loss limit, loss-streak cooldown),
+        or ""."""
         s = self.state
         if s.kill_switch:
             return f"kill switch ({s.kill_reason})"
+        if s.stage_pause and self.stage_enforced:   # "paused" first: a BOOST refusal's account class (engine._decision)
+            return f"paused by a live stage rule: {s.stage_pause.get('rule')} (until `memebot reset-kill-switch`)"
         if s.halted_until_day and utc_day(now) < s.halted_until_day:
             return f"daily loss limit (paused until {s.halted_until_day})"
         if now < s.cooldown_until:
@@ -175,7 +188,8 @@ class RiskManager:
             return True, ""
         return False, why
 
-    def can_open(self, sig: Signal, pf: Portfolio, equity: float, now: float, max_per_strategy: int | None = None) -> tuple[bool, str]:
+    def can_open(self, sig: Signal, pf: Portfolio, equity: float, now: float,
+                 max_per_strategy: int | None = None) -> tuple[bool, str]:
         ok, why = self.can_trade(now)
         if not ok:
             return ok, why

@@ -74,13 +74,22 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 4. Round 4 (launched Oct 26 ~13:00 UTC, 15 agents) status
 
-Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean).
-Still running when this was written: decision-anchored scorer (Fable), price data without pump.fun (Fable), live
-pause rules, RPC budget, security backlog (TOTP, hashed lock, dashboard token), cold sweep, registered tests audit +
-calendar, soak/scale test, landing paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers, wallet-vs-book
-reconciliation. Merge each as it reports (the owner asked: "merge them as they come in").
+Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean),
+live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint).
+Still running when this was written: decision-anchored scorer (Fable), price data without pump.fun (Fable), RPC
+budget, security backlog (TOTP, hashed lock, dashboard token), cold sweep, registered tests audit + calendar,
+soak/scale test, landing paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers, wallet-vs-book reconciliation.
+Merge each as it reports (the owner asked: "merge them as they come in").
 When ALL of round 4 is merged: give the owner a SHORT report: what each topic researched or built, and whether it
 changes the edge or the numbers (the expected result a buy, costs, GO timing, sizing) and how.
+Notes for that report (one line a topic, as merged):
+- Runbook: the owner's step-by-step guide; no effect on the numbers.
+- Hosting: stay at home (Cloudflare blocks servers); buy a UPS; no effect on the edge.
+- Thirteenth review: the 28-day rule could pass on a dying edge, so GO also needs the last 14 days' mean > 0
+  (version 8); GO can only come later or the same, never sooner; no effect on the expected result a buy.
+- Live pause rules: protect the first real-money weeks (stale quotes, slow landings, cost drag, unknown outcomes);
+  no effect on paper or the edge; the stage ends on its loss rule ~half the time whatever the edge (decide the
+  end-loss, 0.25 or 0.5 SOL, in writing first).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

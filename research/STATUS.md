@@ -257,7 +257,12 @@ is an execution check, not a profitability test:
   BUILT Oct 26: the journal's order_attempts table, one row a try (live, and paper marked simulated), and `memebot
   report`'s "Order attempts" lines (outcomes, decision -> landing median/p90/max with the over-20 s and 2-of-10 counts,
   the quote's age at the send, failures by reason). Not yet: a sale's decision has no monotonic stamp (the exit pass's
-  time), and the per-trade model estimate the drag rule needs isn't stored.
+  time).
+- **The rules, BUILT Oct 26 (round 4; memebot/risk/stage.py):** live refuses a buy whose quote is over 2 s old at the
+  send (sales and sweeps exempt), and pauses new buys on a landing over 20 s, 2 over 10 s within 10, drag over +2
+  points from 20 round trips (the model's estimate is now kept with each buy's attempt) or an unknown outcome, until
+  `memebot reset-kill-switch`; paper only reports them. What's left to you, and the tail study's point that the stage
+  ends on its loss rule about half the time whatever the edge: research/LIVE_READINESS.md, "The first live stage".
 - **After any pause:** nothing loosens by itself, and it resumes only with a written diagnosis and your approval.
 
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never

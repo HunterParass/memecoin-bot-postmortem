@@ -444,7 +444,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot simulate --models models` | Simulate with your trained models loaded |
 | `memebot wallet new \| show` | Create a trading wallet / show its SOL balance |
 | `memebot wallet reclaim [--yes] [--burn MINT]` | Close empty token accounts to get their ~0.002 SOL deposits back |
-| `memebot reset-kill-switch` (or `resume-trading`) | Clear the kill switch and the daily-loss-limit pause by hand; drawdown and today's loss count from then on. Works while the bot runs |
+| `memebot reset-kill-switch` (or `resume-trading`) | Clear the kill switch, the daily-loss-limit pause and a live stage rule's pause (slow landings, execution drag, an unknown outcome: research/LIVE_READINESS.md) by hand; drawdown and today's loss count from then on. Works while the bot runs |
 
 ## Key settings (`config.yaml`)
 

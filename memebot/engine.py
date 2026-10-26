@@ -48,6 +48,7 @@ from .utils.net import NetHealth, probe
 from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import THREADED_BACKUP, Store, backup_journal, unwatched, why_unwatched
+from .risk import stage as live_stage
 from .risk.costs import CostModel
 from .risk.manager import RiskManager
 from .strategy.base import EvalContext
@@ -217,6 +218,7 @@ class Engine:
         self.portfolio = Portfolio(cfg.risk.starting_balance_sol)
         self.risk = RiskManager(cfg.risk)
         self.risk.ignore_pauses = executor.simulated and cfg.risk.paper_ignores_pauses
+        self.risk.stage_enforced = not executor.simulated   # the live stage's rules: paper only reports them
         self.costs = CostModel(cfg.execution)
         self.regime = RegimeDetector(cfg.regime)
         self.strategies = [s for s in build_strategies(cfg.strategies) if s.enabled]
@@ -378,6 +380,8 @@ class Engine:
             # the daily loss limit counts from the day's first equity, across restarts (engine audit, Oct 6)
             s.day = rs.get("day", "") or s.day
             s.day_start_equity = rs.get("day_start_equity", 0.0) or s.day_start_equity
+            # a live stage rule's pause holds across restarts until the owner's reset (risk/stage.py)
+            s.stage_pause, s.stage_since = rs.get("stage_pause"), float(rs.get("stage_since") or 0.0)
         self.paused_strategies = self.store.kv_get("paused_strategies") or {}
         self.manual_pause = bool(self.store.kv_get("manual_pause"))
         self.leaders = LeaderBook.from_dict(self.store.kv_get(LEADERS_KEY))
@@ -441,6 +445,8 @@ class Engine:
                 "blacklist": sorted(s.blacklist),
                 "day": s.day,
                 "day_start_equity": s.day_start_equity,
+                "stage_pause": s.stage_pause,
+                "stage_since": s.stage_since,
             },
         )
         self.store.kv_set("mode", self.cfg.mode)   # a live run refuses a paper journal (engine audit, Oct 6)
@@ -1037,7 +1043,7 @@ class Engine:
             priority_fee_sol=buy_fee, dex_id=snap.dex_id,
             # its attempt records' links: the position takes this id if it fills
             decided_at=decided_at, decided_mono=decided_mono, position_id=uuid.uuid4().hex[:12],
-            strategy=sig.strategy,
+            strategy=sig.strategy, model_cost_pct=cost.total_pct,   # the live stage's drag rule measures against it
         )
         creator = self.watchlist[sig.mint].cand.creator if sig.mint in self.watchlist else None
 
@@ -1113,8 +1119,29 @@ class Engine:
 
     def _record_attempt(self, att) -> None:
         """An order attempt's record (execution/attempts.py), from the executor once its outcome is known: one journal
-        write. A write that fails is logged and dropped, never retried on the order's path (the executor guards it)."""
+        write. A write that fails is logged and dropped, never retried on the order's path (the executor guards it).
+        The live stage's rules read it then, before the engine can send another order."""
         self.store.attempt(att.row())
+        if (msg := self._stage_check()) is not None:
+            self._spawn(self.notifier.send("halt", msg))
+
+    def _stage_check(self, now: float | None = None) -> str | None:
+        """The first live stage's pause rules on the order record (risk/stage.py; Oct 26, round 4): the owner's
+        message when one just broke, else None. Saved at once, so a restart keeps it. Never in a trade's way."""
+        try:
+            now = self.clock.now() if now is None else now
+            msg = live_stage.fire(self.risk, self.store, self.executor.simulated, now, self.costs.account_cost_sol())
+        except Exception as exc:
+            log.warning("the live stage's rules couldn't be checked: %s", exc)
+            return None
+        if msg is not None:
+            s = self.risk.state
+            log.warning(msg)
+            self._journal(lambda: self.store.kv_set("risk_state", {**(self.store.kv_get("risk_state") or {}),
+                                                                   "stage_pause": s.stage_pause,
+                                                                   "stage_since": s.stage_since}))
+            self._journal(lambda: self.store.event("halt", msg, ts=now))
+        return msg
 
     def _paper_cash_kv(self) -> dict | None:
         """Paper mode: the cash, for the trade's own commit. It was saved apart from the trade, once a minute
@@ -2844,6 +2871,8 @@ class Engine:
                                                 count_streak=getattr(scfg, "loss_streak_cooldown", True)):
             await self.notifier.send("halt", msg)
             self.store.event("halt", msg, ts=now)
+        if (msg := self._stage_check(now)) is not None:   # a round trip just ended: the drag rule's evidence
+            await self.notifier.send("halt", msg)
         self.regime.record_trade_outcome(pnl > 0)
         await self._review_strategy(pos.strategy, pnl, now)
         if pos.strategy == "copytrade":
@@ -3636,7 +3665,7 @@ class Engine:
         if requested > self._kill_reset_seen:
             self._kill_reset_seen = requested
             log.warning("automatic pauses cleared by hand; drawdown and today's loss are measured from here")
-            self.risk.resume(equity)
+            self.risk.resume(equity, now=requested)   # a stage rule's evidence counts from the reset (risk/stage.py)
 
     def _trading_in_flight(self) -> bool:
         """A sale, a buy or a profit sweep is running right now."""
@@ -3654,7 +3683,7 @@ class Engine:
             return
         note_paper_topup(self.store, self.start_equity, to - old)
         self.portfolio.cash_sol = to
-        self.risk.resume(to)
+        self.risk.resume(to, now=self.clock.now())
         self.risk.state.peak_equity = to
         self.start_equity = to                  # the vault rebuilds from here before banking again
         msg = f"paper cash {old:.4f} -> {to:.4f} SOL (+{to - old:.4f}); trades, the shadow book and the vault are unchanged"
@@ -3699,6 +3728,8 @@ class Engine:
         equity = self.portfolio.equity_sol(self.sol_price)
         risk_equity = self.portfolio.risk_equity_sol(self.sol_price)   # unsold paper gains don't set the peak
         self._pick_up_manual_reset(risk_equity)
+        if (msg := self._stage_check(now)) is not None:   # also after a restart: the record decides, not memory
+            await self.notifier.send("halt", msg)
         # a cash figure the wallet hasn't confirmed since a skipped sync (it may count a sale twice) mustn't set the
         # peak the kill switch measures from: the risk checks wait for the next clean read (fix review, Oct 15)
         for msg in ([] if self._cash_dirty and not self.executor.simulated
@@ -3968,6 +3999,8 @@ class Engine:
                              f"(risk.paper_ignores_pauses); `memebot reset-kill-switch` clears it.")
             else:
                 lines.append(f"KILL SWITCH ON: {st.kill_reason}. Trading stays off until `memebot reset-kill-switch`.")
+        if st.stage_pause:
+            lines.append(live_stage.status_text(st.stage_pause, self.risk.stage_enforced))
         if self.paused_strategies:
             lines.append("Paused strategies: " + ", ".join(sorted(self.paused_strategies)))
         if self.manual_pause:
