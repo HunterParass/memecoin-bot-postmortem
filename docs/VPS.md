@@ -1,5 +1,9 @@
 # Running the bot on a small cloud server (VPS)
 
+> **Oct 26: not recommended for now.** pump.fun's web APIs answer cloud servers with a Cloudflare challenge (since
+> Oct 22), and the shadow book still needs them (shadow trades never close there). Run the bot at home; see
+> research/HOSTING_OCT26.md for when a server makes sense again.
+
 Why: a school-managed laptop filters crypto sites on every network, a shared VPN gets rate-limited by
 pump.fun, and the bot stops whenever the PC sleeps. A small Linux server avoids all three. It costs
 about $5–7 a month and runs 24/7. Paper mode needs no wallet or private key on the server.

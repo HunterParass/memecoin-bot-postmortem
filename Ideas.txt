@@ -5,26 +5,9 @@
 >>> WHERE EVERYTHING STANDS: research/STATUS.md (Oct 13). The "MY CALL" lines below are as written at the time; an
 >>> old "BUILD NEXT" can sit on something built weeks ago. STATUS.md says what's on, what waits on data, what's dropped.
 
->>> NEXT TIME AT THE HOME PC (Oct 13): in the ClaudeBot folder with the venv on (Command Prompt):
-
-      git pull
-      memebot export-shadow shadow_oct11.csv
-      memebot restart
-
->>> The pull turns on the sale timed to the buyback agent's buy (#263: confirmed on a fresh day, +1.06 points a
->>> graduate, #310). Your hybrid exit and small-buy skip setting stay as you set them (both are now also the
->>> defaults). Then send Claude shadow_oct11.csv (or commit it under research/ and push): the out-of-sample test of
->>> #307 (can the bot tell the never-graduates apart at the buy?), fixed in advance, one command to read.
->>> NIGHT TRADING (you asked, Oct 14): the pull also turns on the night skip: no buys 00:00-06:00 UTC
->>> (strategies.boost.skip_hours_utc). The shadow book still follows every night coin, and the report's "skipped
->>> hours" line says whether the skip pays. The export then gets one test fixed in advance (research/STATUS.md):
->>> it passes, the skip stays; it fails, `memebot set strategies.boost.skip_hours_utc=[]`. Moving the hours or a
->>> stricter night rule are only reported on the export and need a later stretch of data (outside review, Oct 15).
->>> ALSO AT HOME (Oct 15, #316): `python research/pace_week_study.py` (2 minutes, reads the journal, no export):
->>> do slow market hours or weekends lose? Both tests are fixed in advance; paste Claude what it prints.
->>> Optional, 2 minutes: `memebot telegram-setup --allow-update`, then `memebot restart`, so the next update can be
->>> installed from your phone with /update (Commands.txt section H; turn on Telegram's two-step verification).
->>> To keep the PC from restarting with an open coin: Windows Settings > Windows Update > set your active hours.
+>>> AT THE HOME PC: follow docs/RUNBOOK.md (Oct 26). It replaces the old "NEXT TIME AT THE HOME PC" steps that were
+>>> here (Oct 13-15: a plain git pull, a shadow export to send, telegram-setup), which are now done or wrong. It has the
+>>> order of steps when the PC is back, the daily checks, the tests' calendar, updating, and the checklist before money.
 
 How to read the ratings:
   IMPORTANCE  1-10   how much I think it would improve results or safety

@@ -96,14 +96,17 @@ C. START / STOP / RESTART
       To make Proton VPN reconnect on its own: update it, then Settings > General > turn on
       Auto Connect (recent versions reconnect after waking from sleep when it's on).
 
-  MOVING TO THE HOME PC (keeps everything recorded so far):
-    1. On the laptop: Ctrl+C in the bot window (wait for "memebot stopped").
-    2. Copy the whole  data  folder from the laptop's ClaudeBot folder (a USB stick is fine; it
-       holds the journal and the shadow book), plus config.yaml. NOT the .venv folder: it only
+  BACK ON THE HOME PC after running on the laptop (Oct 26): each computer keeps its own journal.
+    Stop the laptop's bot first, and NEVER copy the laptop's data folder (or its certify_tests.json)
+    over the PC's: it would replace the PC's journal and its certification record. The steps are in
+    docs/RUNBOOK.md, section 1.
+  SETTING UP A NEW COMPUTER that has no journal yet (keeps everything recorded so far):
+    1. On the old one: Ctrl+C in the bot window (wait for "memebot stopped").
+    2. Copy the whole  data  folder (the journal is memebot.db with memebot.db-wal beside it, and
+       certify_tests.json; a USB stick is fine), plus config.yaml. NOT the .venv folder: it only
        works on the computer that made it.
-    3. On the PC: do section A, then put the copied data folder and config.yaml into
-       %USERPROFILE%\ClaudeBot (replace when asked). Re-type the keys into .env by hand rather
-       than emailing the file.
+    3. On the new one: do section A, then put the copied data folder and config.yaml into
+       %USERPROFILE%\ClaudeBot. Re-type the keys into .env by hand rather than emailing the file.
     4. memebot status   then   memebot supervise --paper
     Never run the bot on both computers at once: Telegram answers only one of them, and the two
     journals would split the record.

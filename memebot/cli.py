@@ -1011,7 +1011,7 @@ def cmd_supervise(args: argparse.Namespace) -> int:
 
 
 def cmd_restart(args: argparse.Namespace) -> int:
-    """Ask the running bot to stop cleanly and start again (after `git pull`, say). Only a bot started
+    """Ask the running bot to stop cleanly and start again (after an update, say). Only a bot started
     with `memebot supervise` comes back by itself."""
     import time as _time
 
@@ -2432,11 +2432,14 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             line((now - last) < 2 * 3600, f"last BOOST trigger {(now - last) / 60:,.0f} min ago")
             overdue = [t for t in book.trades if not t.done and now - t.ts > 7 * 3600]   # never-bought ones are done
             line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}")
-            for text in filter(None, (book.summary_line(now), book.recording_line(now))):
-                line(None, text.strip())
-            on, why = book.gate(now)
-            paper = not on and cfg.mode == "paper" and cfg.strategies.boost.paper_ignores_switch
-            line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}" + (" (paper buys anyway)" if paper else ""))
+            # mechanics only: the owner sends this output to Claude while the registered tests are blind, and the
+            # shadow summary (average, win rate) and the gate's reason are results (the Oct 26 runbook review)
+            rec = book.recording_line(now)
+            if rec:
+                line(None, rec.strip())
+            if cfg.mode == "live":   # real money needs to know; paper buys whatever the gate says
+                on, why = book.gate(now)
+                line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}")
         from .strategy.boost import FILL_MODEL
         from .strategy.certify import policy_fingerprint
         from .strategy.ledger_check import journal_checks
@@ -2686,7 +2689,7 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--paper", action="store_true", help="force paper mode regardless of config")
     sv.add_argument("--log-level", default="INFO")
     sv.set_defaults(fn=cmd_supervise)
-    rt = sub.add_parser("restart", help="restart a bot running under `memebot supervise` (e.g. after git pull)")
+    rt = sub.add_parser("restart", help="restart a bot running under `memebot supervise` (e.g. after an update)")
     rt.add_argument("--reason", help="noted in the log and the 'started' message")
     rt.set_defaults(fn=cmd_restart)
     up = sub.add_parser("update", help="list a new version of the bot, install exactly it once you type yes, restart "

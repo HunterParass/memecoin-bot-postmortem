@@ -607,7 +607,7 @@ class TelegramCommander:
             return plan.text() + f"\n\nTo install exactly this version and restart, send '{confirm}'."
         if not e.cfg.notify.telegram_allow_update:
             return (plan.text() + "\n\nUpdating from Telegram is off. Set notify.telegram_allow_update: true in "
-                    "config.yaml (on the PC, once), or update by hand: `git pull`, then `memebot restart`.")
+                    "config.yaml (on the PC, once), or update at the PC: `memebot update`.")
         if not e.heartbeat_file:
             return "I'm not running under `memebot supervise`, so nothing would start me again. Not updating."
         want = args[0].lower()

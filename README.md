@@ -10,6 +10,8 @@ and manages every position with automatic exits and account-level circuit breake
 > profit over hundreds of trades. Only use money you can afford to lose, from a fresh wallet that
 > holds nothing else. Nothing here is financial advice.
 
+**Running it at home:** [docs/RUNBOOK.md](docs/RUNBOOK.md) is the short, current guide (when the PC is back, daily checks, the tests' calendar, updates, the journal, real money, taxes, troubleshooting).
+
 See **[RESEARCH.md](RESEARCH.md)** for the market research behind the design,
 **[STRATEGY_RESEARCH.md](STRATEGY_RESEARCH.md)** for what the 2026 evidence says about entries, exits,
 filters and sizing, **[CROWD_RESEARCH.md](CROWD_RESEARCH.md)** for who trades against us and how the bot
@@ -221,7 +223,11 @@ config, or raise `risk.max_position_sol` by hand.
 already does this after every exit). Add `--yes` to do it. `--burn <MINT>` also burns a dead token's
 leftovers so its account can be closed.
 
-### Running 24/7 on a cloud server (recommended)
+### Running 24/7 on a cloud server (not recommended for now)
+
+**Oct 26:** pump.fun's web APIs answer cloud servers with a Cloudflare challenge (since Oct 22), and the shadow book
+still needs them, so on a server the shadow trades never close. Run it at home for now; research/HOSTING_OCT26.md says
+when a server makes sense again. The steps below are kept for then.
 A $5–7/month Linux server runs the bot around the clock, with no school filter, no VPN and no sleeping PC.
 Step-by-step: [docs/VPS.md](docs/VPS.md) (includes a ready systemd service, `deploy/memebot.service`).
 

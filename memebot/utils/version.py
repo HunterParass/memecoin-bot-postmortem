@@ -82,8 +82,8 @@ def commits_behind(timeout_s: float = 15.0) -> int | None:
 def update_line(behind: int | None) -> str | None:
     if not behind:
         return None
-    return (f"{behind} update(s) available: send /update on Telegram, or run `git pull` and then "
-            f"`memebot restart`.")
+    return (f"{behind} update(s) available: send /update on Telegram, or run `memebot update` on the PC "
+            f"(update-memebot.bat), which shows what it installs first.")
 
 
 def _git(*args: str, timeout_s: float = 60.0) -> str:
