@@ -131,6 +131,12 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    buy_frac, which starts a new certification test), KEEP 85% or INCONCLUSIVE (85% stays either way). F (Oct 2-16)
    had 85% at or near the top of 60-90%, 90% within its noise. Until it reads, the report's variant table shows the
    87.5% and 90% rows as counts only.
+9. **#351, park the give-ups (registered Oct 26, research/GRADUATES_PREREG.md):** `python research/graduates_test.py`
+   (needs the RPC in config.yaml) once 400 rule buys from Oct 28 have been given up at the 2 h time stop (~32-42
+   days, about early December). On F, 6.8% of give-ups graduated within 24 h and got the buyback (worth 1.42 stakes
+   against 0.53 at the time-stop sale); keeping every give-up 24 h instead of selling it gained +0.045 stakes a
+   give-up [+0.003, +0.093], ~+0.7 points a rule buy, on only 13 late graduates. Reads once: PARK (build it as a
+   shadow line, then paper), SELL (the time stop stays) or INCONCLUSIVE (nothing is built).
 
 ## 3. Before the first real trade
 

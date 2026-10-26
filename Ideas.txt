@@ -4018,6 +4018,22 @@ and graduation price curves (`memebot migration-curve`).
     sceptical prior: one registration, read once.
     IMPORTANCE 3 | RISK - | COST free (the bot collects it) | EFFORT a script | MY CALL: ONCE ~400 ARE KEPT
 
+351. Park the give-ups: hold a coin past the 2 h time stop, slot freed, in case it graduates   [REGISTERED]
+    research/day_after_study.py (Oct 26, coins that graduated Oct 2-16, exploratory): what every graduate does in the
+    next 24 h. Half of all graduations are Mayhem coins that dump at once; the buyback graduates fall to ~0.07x the
+    graduation price within the hour whoever picked them (R / the rest: 0.068 / 0.080 at 1 h, median); no second entry
+    after the buyback (216 cells, 0 positive medians, as #243). But 6.8% [4.0%, 11.4%] of the rule's give-ups (sold on
+    the curve at the 2 h time stop) graduated within 24 h of the buy, got the buyback, and were worth 1.42 stakes 5 min
+    after graduation against 0.53 at the give-up sale. Two thirds of the give-ups are at the curve's floor at 2 h (they
+    can't fall further and never graduated); those at 0.2x+ graduated 12 of 31 times. Keeping every give-up 24 h:
+    +0.045 stakes a give-up [+0.003, +0.093], ~+0.7 points a rule buy, on 13 late graduates.
+    REGISTERED Oct 26 (research/GRADUATES_PREREG.md, research/graduates_test.py, read once): rule buys from Oct 28,
+    400 give-ups, G = keep - sell a give-up, days resampled. PARK (interval above 0): build it as a shadow line; SELL;
+    INCONCLUSIVE. Power ~82% if the effect is as measured, ~10% at half. Not tested: the stake a parked coin keeps tied
+    up (~13 at once, ~0.65 SOL at 0.05 SOL stakes).
+    IMPORTANCE 5 | RISK LOW | COST free (the bot collects the graduations; the test reads curves once) | EFFORT done |
+    MY CALL: LET THE TEST DECIDE (about early December)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
