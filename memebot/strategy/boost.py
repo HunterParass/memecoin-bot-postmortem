@@ -365,11 +365,16 @@ class BoostScanner:
             if created is not None and now - created > cfg.max_age_hours * 3600:
                 continue
             usd, ath = row_num(c.get("usd_market_cap")), row_num(c.get("ath_market_cap"))
+            if not (usd and ath) and row_num(c.get("chain_peak_mcap_sol")):
+                usd, ath = mcap, row_num(c.get("chain_peak_mcap_sol"))   # the curve feed's high since it saw the coin
             below = max(0.0, (1 - usd / ath) * 100) if usd and ath else 0.0
             if below > cfg.max_below_peak_pct:
                 continue
+            features = trigger_features(c, now)
+            if c.get("chain") is not None:
+                features["chain"] = c["chain"]   # the on-chain feed's view of it (data/curve_feed.py), to compare
             out.append(BoostTrigger(mint, c.get("symbol") or mint[:6], now, mcap, frac, below, created,
-                                    row_num(c.get("virtual_sol_reserves")) / 1e9, trigger_features(c, now)))
+                                    row_num(c.get("virtual_sol_reserves")) / 1e9, features))
         for m in [m for m, t in self.seen.items() if now - t > SEEN_TTL_S]:
             del self.seen[m]
         return out

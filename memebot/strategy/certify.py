@@ -112,6 +112,8 @@ def policy_fingerprint(cfg, fill_model: int) -> str:
     }
     if b.slow_market_max_grads:   # Oct 19 (#157): only when on, so the fingerprint of a bot that never uses it stays put
         keys["boost"]["slow_market_max_grads"] = b.slow_market_max_grads
+    if b.scan_source != "board":   # Oct 26: finding coins on-chain (data/curve_feed.py), likewise only when on
+        keys["boost"]["scan_source"] = b.scan_source
     # how results are scored (third review, Oct 20): a scoring change starts a new test, as a settings change does
     from .boost import DECISION_CLASSES_VERSION, HYBRID_1S_VERSION, POLICY_SCORING_VERSION
     keys["scoring"] = {"policy": POLICY_SCORING_VERSION, "seconds": HYBRID_1S_VERSION, "cert": CERT_RESULT_VERSION,

@@ -58,9 +58,19 @@ def services(cfg: Config) -> list[Service]:
     ]
 
 
-def classify(exc: BaseException | None, status: int | None) -> tuple[bool, str]:
+CLOUDFLARE = "BLOCKED by Cloudflare's browser check"
+
+
+def cloudflare_challenge(status: int | None, body: str = "", headers=None) -> bool:
+    """Cloudflare's "Just a moment..." page: pump.fun's web APIs answer scripts with it from cloud servers (Oct 16)."""
+    return status == 403 and ("Just a moment" in body or (headers or {}).get("cf-mitigated") == "challenge")
+
+
+def classify(exc: BaseException | None, status: int | None, body: str = "", headers=None) -> tuple[bool, str]:
     """(reachable?, plain-language verdict)."""
     if exc is None:
+        if cloudflare_challenge(status, body, headers):
+            return False, f"{CLOUDFLARE} (HTTP 403 \"Just a moment...\"): scripts are refused from this connection"
         if status == 429:
             return True, "reachable, but rate-limited (HTTP 429): shared IP (VPN?) or too many requests"
         if status in (401, 403):
@@ -83,7 +93,7 @@ def classify(exc: BaseException | None, status: int | None) -> tuple[bool, str]:
 async def check_one(client: httpx.AsyncClient, svc: Service) -> Result:
     try:
         resp = await client.request(svc.method, svc.url, json=svc.json)
-        ok, verdict = classify(None, resp.status_code)
+        ok, verdict = classify(None, resp.status_code, resp.text[:2000], resp.headers)
     except Exception as exc:  # noqa: BLE001 - every failure is reported, none raised
         cause = exc.__cause__ or exc.__context__ or exc
         ok, verdict = classify(cause if isinstance(cause, ssl.SSLError) else exc, None)
@@ -118,6 +128,9 @@ def advice(results: list[Result]) -> list[str]:
     if boost_blocked:
         out.append("The BOOST strategy can't work until these are reachable: "
                    + ", ".join(r.service.name for r in boost_blocked) + ".")
+    if any(r.service.name == "pump.fun coin board" and CLOUDFLARE in r.verdict for r in results):
+        out.append("pump.fun's board refuses this connection: BOOST can find its coins on-chain instead. Test it with "
+                   "`memebot chain-scan`, then `memebot set strategies.boost.scan_source=fallback`.")
     if limited:
         out.append("Rate-limited: " + ", ".join(r.service.name for r in limited)
                    + ". On a VPN, switch servers; the bot backs off on its own.")

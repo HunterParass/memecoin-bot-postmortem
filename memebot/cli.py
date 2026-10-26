@@ -348,6 +348,18 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                                timeout_s=cfg.api.timeout_s, max_retries=0)
             clients.append(bb_rpc)
             engine.buyback_watch = BuybackWatch(store, bb_rpc, bc.buyback_watch_per_hour)
+        if bc.scan_source != "board":
+            from .data.curve_feed import ScanSources, feed_for
+
+            feed = feed_for(cfg)
+            clients.append(feed.rpc)
+            if stream is not None:
+                stream.taps.append(feed.note_event)   # each launch names its curve: no lookup for it
+            engine.extra_runners.append(feed.run)
+            engine.boost_api = ScanSources(scan_api, feed, bc.scan_source, bc.chain_fallback_after_s)
+            console.print("BOOST: finding coins on-chain " + ("only (strategies.boost.scan_source=chain)"
+                          if bc.scan_source == "chain" else f"whenever pump.fun's board has failed for "
+                          f"{bc.chain_fallback_after_s:.0f} s (strategies.boost.scan_source=fallback)"))
         if (bc.insider_alarm or bc.insider_alarm_watch) and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             from .data.solana_rpc import SolanaRpc
             from .strategy.insider_alarm import InsiderAlarm
@@ -1917,6 +1929,27 @@ def cmd_net_check(args: argparse.Namespace) -> int:
     return 0 if all(r.ok for r in results if r.service.needed_by_boost) else 1
 
 
+def cmd_chain_scan(args: argparse.Namespace) -> int:
+    """Run the on-chain curve feed for a few minutes beside pump.fun's board (research/ONCHAIN_DISCOVERY_OCT26.md)."""
+    from .utils.chainscan import chain_scan
+
+    cfg = load_config(args.config)
+    console.print(f"Finding BOOST's coins on-chain for {args.minutes:g} min (Ctrl+C stops early)...")
+    try:
+        res = asyncio.run(chain_scan(cfg, args.minutes, say=console.print))
+    except KeyboardInterrupt:
+        return 1
+    for line in res.summary():
+        console.print(line)
+    if not res.writes:
+        console.print("[red]No curve writes arrived: the RPC node's websocket refused the subscription or can't be "
+                      "reached. Leave strategies.boost.scan_source on board.[/]")
+        return 1
+    console.print("The feed works here. To use it when the board fails: memebot set strategies.boost.scan_source="
+                  "fallback")
+    return 0
+
+
 def cmd_find_insiders(args: argparse.Namespace) -> int:
     """Score the wallets that trade coins' opening minutes: who buys first, and who pays for it."""
     import time as _time
@@ -2749,6 +2782,10 @@ def main(argv: list[str] | None = None) -> int:
     fi.set_defaults(fn=cmd_find_insiders)
     sub.add_parser("net-check", help="test whether every service the bot uses is reachable (web filters, VPNs)"
                    ).set_defaults(fn=cmd_net_check)
+    cs = sub.add_parser("chain-scan", help="find BOOST's coins on-chain for a few minutes, next to pump.fun's board "
+                        "(the test of strategies.boost.scan_source)")
+    cs.add_argument("--minutes", type=float, default=10.0)
+    cs.set_defaults(fn=cmd_chain_scan)
     ex = sub.add_parser("export-shadow", help="write every BOOST shadow trade (with trigger features) to a CSV")
     ex.add_argument("out", nargs="?", default="boost_shadow.csv")
     ex.add_argument("--out", dest="out_flag", help="same as giving the file name directly")

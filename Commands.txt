@@ -173,6 +173,8 @@ E. CHECKING HOW IT'S DOING
   memebot doctor                 One screen of health checks (settings, keys, RPC, journal, updates).
   memebot doctor --net           ...and also tests every website/service the bot uses.
   memebot net-check              Only the website/service test (school filters, VPNs).
+  memebot chain-scan             Finds BOOST's coins on-chain for 10 min next to pump.fun's board
+                                 (if the board is blocked: memebot set strategies.boost.scan_source=fallback).
   memebot test-email             Sends a test email.
   memebot share                  Writes report, doctor, feature-report, graduation-model, size-check
                                  and live-check into ONE text file (memebot_share_<date>.txt)

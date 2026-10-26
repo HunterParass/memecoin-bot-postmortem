@@ -304,6 +304,13 @@ class BoostStrategyConfig(StrategyToggle):
     enabled: bool = True
     confirmations: int = 1
     scan_interval_s: float = 5.0
+    # Where the scanner finds its coins (research/ONCHAIN_DISCOVERY_OCT26.md). "board": pump.fun's graduating board, a
+    # web API behind Cloudflare (it refuses cloud servers; home connections, unknown). "fallback": the board,
+    # and the RPC node's curve feed (programSubscribe, no pump.fun web API) while the board has failed for
+    # `chain_fallback_after_s`. "chain": the feed only. Each trigger records its source (scan_source). Anything but
+    # "board" changes which coins trigger when the board is down, so it is in the certification's fingerprint.
+    scan_source: Literal["board", "fallback", "chain"] = "board"
+    chain_fallback_after_s: float = Field(default=300.0, ge=0)
     # Watching and buying are separate. Every coin first seen between `entry_frac` and `max_frac` of the
     # graduation market cap is a trigger: it becomes a shadow trade and its curve trades and holders are
     # recorded (the most informative moment, and every entry level stays testable as a variant). The bot

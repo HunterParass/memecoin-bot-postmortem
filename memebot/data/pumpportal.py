@@ -55,6 +55,7 @@ class PumpCreate:
     pool: str
     signature: str
     ts: float = field(default_factory=time.time)
+    curve: str | None = None   # PumpPortal's bondingCurveKey (the curve feed derives its own: data/curve_feed.py)
 
     @property
     def dev_buy_pct(self) -> float:
@@ -122,6 +123,7 @@ def parse_message(d: dict, now: float | None = None) -> PumpEvent | None:
             pool=pool,
             signature=d.get("signature", ""),
             ts=ts,
+            curve=d.get("bondingCurveKey") or None,
         )
     if tx_type in ("buy", "sell"):
         return PumpTrade(
@@ -176,6 +178,8 @@ class PumpPortalStream:
         self._ws: Any = None
         self._stop = asyncio.Event()
         self.connected = asyncio.Event()
+        # called with every event before the handler (the on-chain curve feed learns each launch's curve here)
+        self.taps: list[Callable[[PumpEvent], None]] = []
 
     async def _send(self, payload: dict) -> None:
         if self._ws is not None:
@@ -238,6 +242,11 @@ class PumpPortalStream:
                             continue  # subscription acks
                         event = parse_message(msg)
                         if event is not None:
+                            for tap in self.taps:
+                                try:
+                                    tap(event)
+                                except Exception:
+                                    log.exception("pumpportal tap error")
                             try:
                                 await handler(event)
                             except Exception:
