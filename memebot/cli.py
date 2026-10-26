@@ -207,9 +207,12 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
     from .portfolio.store import Store
     from .supervisor import HEARTBEAT_ENV, RESTART_ENV
     from .utils.net import NET
+    from .utils.usage import METER
 
     store = Store(cfg.storage.db_path)
     market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets, store)
+    # every request counted, the RPC's credits against the month's budget (Oct 26, round 4: utils/usage.py)
+    METER.configure(cfg.api.rpc_url, cfg.api.rpc_monthly_credits, cfg.api.rpc_cycle_day, cfg.api.rpc_throttle, store)
     d = cfg.discovery
     stream = None
     if d.pumpportal_new_tokens or d.pumpportal_migrations or cfg.strategies.copytrade.enabled:
@@ -243,6 +246,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             from .data.solana_rpc import SolanaRpc
 
             verify = SolanaRpc(cfg.execution.verify_rpc_url, cfg.api.rpc_rps, timeout_s=cfg.api.timeout_s)
+            verify.meter_tag = "rpc:verify"
             clients.append(verify)
         else:
             console.print("[yellow]No second RPC node (execution.verify_rpc_url): fills are booked from one node's "
@@ -322,6 +326,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         scan_api.max_retries = 0  # a missed scan is replaced by the next one seconds later
         swap_api = PumpSwapApi(timeout_s=cfg.api.timeout_s)
         record_api = PumpSwapApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # tapes and price paths only
+        scan_api.meter_tag, record_api.meter_tag = "pumpfun:scan", "pumpswap-api:record"
         clients += [scan_api, swap_api, record_api]
         holder_rpc = None
         if cfg.strategies.boost.record_trigger_context and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
@@ -329,6 +334,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             from .data.solana_rpc import SolanaRpc
 
             holder_rpc = SolanaRpc(cfg.api.rpc_url, 2.0, timeout_s=cfg.api.timeout_s, max_retries=0)
+            holder_rpc.meter_tag = "rpc:holders"
             clients.append(holder_rpc)
             console.print("BOOST: recording the largest holders at every trigger (private RPC)")
         elif cfg.strategies.boost.record_trigger_context:
@@ -347,12 +353,14 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             # its own client: its reads must never queue behind the ones that price open positions
             bb_rpc = SolanaRpc(cfg.api.rpc_url, 0.5 if PUBLIC_RPC_HOST in cfg.api.rpc_url else 1.0,
                                timeout_s=cfg.api.timeout_s, max_retries=0)
+            bb_rpc.meter_tag = "rpc:buyback"
             clients.append(bb_rpc)
             engine.buyback_watch = BuybackWatch(store, bb_rpc, bc.buyback_watch_per_hour)
         if bc.scan_source != "board":
             from .data.curve_feed import ScanSources, feed_for
 
             feed = feed_for(cfg)
+            feed.rpc.meter_tag = "rpc:curve_feed"
             clients.append(feed.rpc)
             if stream is not None:
                 stream.taps.append(feed.note_event)   # each launch names its curve: no lookup for it
@@ -366,6 +374,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             from .strategy.insider_alarm import InsiderAlarm
 
             alarm_rpc = SolanaRpc(cfg.api.rpc_url, 5.0, timeout_s=cfg.api.timeout_s, max_retries=0)
+            alarm_rpc.meter_tag = "rpc:insider"
             clients.append(alarm_rpc)
             engine.insider_alarm = InsiderAlarm(alarm_rpc, bc.insider_alarm_share, bc.insider_alarm_top_k)
             console.print(f"BOOST: selling on the curve if the largest holders sell {bc.insider_alarm_share:.0%} "
@@ -381,6 +390,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
     NET.offline_after_s = cfg.resilience.offline_after_s
     if emailer is not None:
         engine.extra_runners.append(emailer.run)
+    engine.extra_runners.append(lambda: METER.run(store, notifier))   # hourly into the journal, an alert past budget
     engine.heartbeat_alarm = bool(secrets.heartbeat_url)   # the start message says so when it isn't set
     if secrets.heartbeat_url:
         from .notify.heartbeat import Heartbeat
@@ -2549,6 +2559,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
             for ok, text in doctor_lines(store, now):   # pump.fun's buyback on-chain and its switch
                 line(ok, text)
+        from .utils.usage import doctor_lines as usage_lines
+
+        for ok, text in usage_lines(store, cfg.api, now):   # the month's RPC credits against the budget (Oct 26)
+            line(ok, text)
         errors = store.query("SELECT message, COUNT(*) n FROM events WHERE kind='error' AND ts >= ? "
                              "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
         line(not errors, "errors in the last 24 h: " + ("none" if not errors else

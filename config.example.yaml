@@ -12,6 +12,8 @@ api:
   dexscreener_rps: 4.0
   rugcheck_rps: 2.0
   rpc_rps: 8.0
+  rpc_monthly_credits: 1000000   # your RPC plan's credits a month (Helius free 1M, Developer 10M): `memebot doctor`
+                                 # shows the month's use and projection (research/RPC_BUDGET_OCT26.md)
 
 discovery:
   pumpportal_new_tokens: true     # free stream of new pump.fun launches (curve strategy + launch stats)

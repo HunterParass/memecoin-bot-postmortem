@@ -1,0 +1,274 @@
+"""What the bot asks of every outside service, counted (Oct 26, round 4; research/RPC_BUDGET_OCT26.md).
+
+Each API client (utils.http.HttpApi) reports every request it sends, retries included, by client and method: the
+JSON-RPC method for the Solana node, the path for web APIs (coin and wallet addresses folded to "*"). Requests to the
+configured RPC node (api.rpc_url) are also priced in its credits, Helius's table: 1 a call, 10 for the heavy methods,
+2 per 0.1 MB a websocket receives (helius.dev/docs/billing/credits, read Oct 26 2026). The public node has no credits
+and isn't priced.
+
+Every hour the counts go to the journal (an events row "usage" per hour, the billing month's totals in kv
+"usage_month"); `memebot doctor` shows the month so far and where it is heading at the last day's rate against
+api.rpc_monthly_credits; one message goes out when that projection passes the budget. While it does (`tight`), the
+recording-only RPC features slow down (strategy/buyback_watch.py's sample of others' graduations, the insider watch
+that only records); the reads that price open positions, the buy checks and the sales never do. Counting only: nothing
+here sends a request.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from typing import Any, Callable
+from urllib.parse import urlsplit
+
+log = logging.getLogger(__name__)
+
+PUBLIC_RPC_HOSTS = ("api.mainnet-beta.solana.com", "api.mainnet.solana.com")   # no credits, rate limits only
+HELIUS_FREE_CREDITS = 1_000_000   # a month (helius.dev/pricing, read Oct 26 2026; Developer $49: 10M)
+# Helius's methods at 10 credits (the rest are 1): getProgramAccounts, the DAS API, history by address, Jito bundles
+TEN_CREDITS = frozenset({"getProgramAccounts", "getTransfersByAddress", "getTransactionsForAddress", "sendBundle",
+                         "getAsset", "getAssetBatch", "getAssetsByOwner", "getAssetsByCreator", "getAssetsByGroup",
+                         "getAssetsByAuthority", "searchAssets", "getTokenAccounts", "getSignaturesForAsset"})
+WS_CREDITS_PER_100KB = 2.0
+KV_KEY = "usage_month"
+FLUSH_S = 3600.0
+RATE_WINDOW_S = 86400.0        # the projection runs at the last day's rate...
+RATE_MIN_S = 3 * 3600.0        # ...once it covers this much metered time (else the month's average)
+CLEAR_AT = 0.9                 # a projection back under this share of the budget clears the warning
+ADDRESS = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
+LONG_SEGMENT = re.compile(r"(?<=/)[^/]{25,}")   # anything else long (a token in a path) never reaches the journal
+LIST = re.compile(r"\*(,\*)+")                  # a batch of addresses is one method, whatever its size
+NUMBER = re.compile(r"(?<=/)\d+(?=/|$)")
+
+
+def host_of(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def label(method: str, path: str, body: Any = None) -> str:
+    """A request's method for the counts: the JSON-RPC method, else the HTTP verb and the path without its query."""
+    if isinstance(body, dict) and "jsonrpc" in body and body.get("method"):
+        return str(body["method"])
+    p = urlsplit(path).path if path.startswith("http") else path.split("?")[0]
+    p = NUMBER.sub("N", LONG_SEGMENT.sub("*", LIST.sub("*", ADDRESS.sub("*", p))))
+    return f"{method} {p or '/'}"
+
+
+def credits_of(method: str) -> float:
+    return 10.0 if method in TEN_CREDITS else 1.0
+
+
+def cycle_bounds(now: float, cycle_day: int = 1) -> tuple[float, float]:
+    """The billing month holding `now` (UTC): from `cycle_day` 00:00 to the same day of the next month."""
+    d = max(1, min(28, int(cycle_day)))
+    t = datetime.fromtimestamp(now, tz=timezone.utc)
+    y, m = (t.year, t.month) if t.day >= d else ((t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12))
+    start = datetime(y, m, d, tzinfo=timezone.utc)
+    end = datetime(y + (m == 12), m % 12 + 1, d, tzinfo=timezone.utc)
+    return start.timestamp(), end.timestamp()
+
+
+def _num(x: float) -> str:
+    return f"{x / 1e6:.2f}M" if x >= 1e6 else f"{x / 1e3:.0f}k" if x >= 1e4 else f"{x:,.0f}"
+
+
+class UsageMeter:
+    """Counts since the last flush, in memory; the month's totals live in the journal."""
+
+    def __init__(self, clock: Callable[[], float] = time.time) -> None:
+        self.clock = clock
+        self.billed_host: str | None = None   # the RPC node whose calls cost credits
+        self.budget = 0.0                      # credits a billing month (0: none)
+        self.cycle_day = 1
+        self.throttle = True
+        self.tight = False                     # the projection is over the budget: recording-only features slow down
+        self._reset(None)
+
+    def _reset(self, since: float | None) -> None:
+        self.counts: Counter = Counter()       # (client, method) -> requests
+        self.billed: Counter = Counter()       # (client, method) -> credits, the billed node's only
+        self.ws_bytes: Counter = Counter()     # client -> bytes received on a billed websocket
+        self.since = since
+        self.peak_rps, self._sec, self._sec_n = 0, -1, 0
+
+    def configure(self, rpc_url: str, budget: float = HELIUS_FREE_CREDITS, cycle_day: int = 1, throttle: bool = True,
+                  store=None) -> None:
+        host = host_of(rpc_url)
+        self.billed_host = host if host and host not in PUBLIC_RPC_HOSTS else None
+        self.budget = float(budget or 0) if self.billed_host else 0.0
+        self.cycle_day, self.throttle = cycle_day, throttle
+        self.since = self.clock()
+        # a restart keeps the month's verdict until the next flush
+        m = _month(store, self.since, cycle_day) if store is not None else {}
+        self.tight = bool(throttle and self.budget and m.get("projected", 0.0) > self.budget)
+
+    # --- counting (called by the clients) --------------------------------------------------------------------------
+
+    def request(self, client: str, method: str, path: str, body: Any = None, url: str = "") -> None:
+        lab = label(method, path, body)
+        self.counts[(client, lab)] += 1
+        if self.since is None:
+            self.since = self.clock()
+        if self.billed_host and host_of(url) == self.billed_host:
+            self.billed[(client, lab)] += credits_of(lab)
+            sec = int(self.clock())
+            self._sec_n = self._sec_n + 1 if sec == self._sec else 1
+            self._sec = sec
+            self.peak_rps = max(self.peak_rps, self._sec_n)
+
+    def websocket(self, client: str, url: str, nbytes: int) -> None:
+        if self.billed_host and host_of(url) == self.billed_host:
+            self.ws_bytes[client] += nbytes
+
+    @property
+    def credits(self) -> float:
+        return sum(self.billed.values()) + sum(self.ws_bytes.values()) / 100_000 * WS_CREDITS_PER_100KB
+
+    # --- the journal --------------------------------------------------------------------------------------------------
+
+    def flush(self, store, now: float | None = None) -> dict | None:
+        """This hour's counts into the journal (an events row and the month's kv). Returns the row, None if empty."""
+        now = self.clock() if now is None else now
+        since = self.since if self.since is not None else now
+        if not self.counts and not self.ws_bytes:
+            self.since = now
+            return None
+        credits = self.credits
+        row = {"from": round(since, 1), "to": round(now, 1), "credits": round(credits, 1), "peak_rps": self.peak_rps,
+               "billed_host": bool(self.billed_host),
+               "requests": {f"{c} {m}": n for (c, m), n in sorted(self.counts.items())},
+               "billed": {f"{c} {m}": round(v, 1) for (c, m), v in sorted(self.billed.items())},
+               **({"ws_bytes": dict(self.ws_bytes)} if self.ws_bytes else {})}
+        m = _month(store, now, self.cycle_day)
+        m["credits"] = round(m.get("credits", 0.0) + credits, 1)
+        m["requests"] = m.get("requests", 0) + sum(self.counts.values())
+        m["metered_s"] = round(m.get("metered_s", 0.0) + max(0.0, now - since), 1)
+        by, cr = m.setdefault("by", {}), m.setdefault("by_credits", {})
+        for k, n in row["requests"].items():
+            by[k] = by.get(k, 0) + n
+        for k, v in row["billed"].items():
+            cr[k] = round(cr.get(k, 0.0) + v, 1)
+        if self.ws_bytes:
+            cr["websocket"] = round(cr.get("websocket", 0.0) + credits - sum(self.billed.values()), 1)
+        m["peak_rps"] = max(m.get("peak_rps", 0), self.peak_rps)
+        m["budget"] = self.budget
+        store.event("usage", f"{sum(self.counts.values())} requests, {credits:,.0f} RPC credits", data=row, ts=now)
+        m["projected"] = round(project(store, m, now, self.cycle_day)[1], 1)
+        store.kv_set(KV_KEY, m)
+        self.tight = bool(self.throttle and self.budget and m["projected"] > self.budget)
+        self._reset(now)
+        return row
+
+    async def check(self, store, notifier, now: float | None = None) -> str | None:
+        """One message when the month's projection passes the budget (and when the credits run out), one when it's
+        back under CLEAR_AT of it. Returns the message sent, if any."""
+        now = self.clock() if now is None else now
+        if not self.budget:
+            return None
+        m = _month(store, now, self.cycle_day)
+        used, proj = m.get("credits", 0.0), m.get("projected", 0.0)
+        msg, kind = None, "status"
+        if used >= self.budget and not m.get("spent_at"):
+            m["spent_at"] = now
+            kind, msg = "error", (f"RPC budget used up: {_num(used)} of {_num(self.budget)} credits this month. The "
+                                  f"node may refuse requests (prices of open positions included) until it resets: "
+                                  f"top up or upgrade the plan. {top_line(m)}")
+        elif proj > self.budget and not m.get("warned_at"):
+            m["warned_at"] = now
+            msg = (f"RPC budget: {_num(used)} credits used this month, on course for {_num(proj)} of "
+                   f"{_num(self.budget)}. " + ("The recording-only RPC features slow down until it's back under "
+                                               "(prices and sales don't). " if self.throttle else "")
+                   + f"{top_line(m)} (research/RPC_BUDGET_OCT26.md)")
+        elif m.get("warned_at") and proj < CLEAR_AT * self.budget:
+            m["warned_at"] = None
+            msg = f"RPC budget: back on course, {_num(proj)} of {_num(self.budget)} credits projected this month."
+        if msg is None:
+            return None
+        store.kv_set(KV_KEY, m)
+        log.warning(msg)
+        store.event("usage_alert", msg, ts=now)
+        await notifier.send(kind, msg)
+        return msg
+
+    async def run(self, store, notifier, every_s: float = FLUSH_S) -> None:
+        """The engine's runner: flush and check every hour, and flush once more at the stop."""
+        try:
+            while True:
+                await asyncio.sleep(every_s)
+                try:
+                    self.flush(store)
+                    await self.check(store, notifier)
+                except Exception as exc:   # a meter must never take the bot down
+                    log.debug("usage meter: %s", exc)
+        finally:
+            try:
+                self.flush(store)
+            except Exception as exc:
+                log.debug("usage meter at the stop: %s", exc)
+
+
+def _month(store, now: float, cycle_day: int = 1) -> dict:
+    """The billing month's totals from the journal; a fresh record when the stored one is another month's."""
+    start, _ = cycle_bounds(now, cycle_day)
+    m = store.kv_get(KV_KEY) or {}
+    return m if m.get("start") == start else {"start": start, "credits": 0.0, "requests": 0, "metered_s": 0.0}
+
+
+def project(store, month: dict, now: float, cycle_day: int = 1) -> tuple[float, float]:
+    """(credits used this month, credits by its end at the last day's rate, running 24/7 from now on)."""
+    used = month.get("credits", 0.0)
+    rows = [r["data"] for r in store.query("SELECT data FROM events WHERE kind='usage' AND ts >= ?",
+                                           (now - RATE_WINDOW_S,))]
+    got = [json.loads(d) for d in rows if d]
+    covered = sum(max(0.0, g["to"] - g["from"]) for g in got)
+    if covered >= RATE_MIN_S:
+        rate = sum(g.get("credits", 0.0) for g in got) / covered
+    else:
+        rate = used / month["metered_s"] if month.get("metered_s") else 0.0
+    _, end = cycle_bounds(now, cycle_day)
+    return used, used + rate * max(0.0, end - now)
+
+
+def top_line(month: dict, n: int = 3) -> str:
+    cr = month.get("by_credits") or {}
+    total = sum(cr.values()) or 1.0
+    top = sorted(cr.items(), key=lambda kv: -kv[1])[:n]
+    return ("Biggest: " + ", ".join(f"{k} {v / total:.0%}" for k, v in top) + ".") if top else ""
+
+
+def doctor_lines(store, api_cfg, now: float) -> list[tuple[bool | None, str]]:
+    """`memebot doctor`: the month's RPC credits so far and projected against the budget (FIX when over it)."""
+    host = host_of(api_cfg.rpc_url)
+    budget = float(getattr(api_cfg, "rpc_monthly_credits", HELIUS_FREE_CREDITS) or 0)
+    day = getattr(api_cfg, "rpc_cycle_day", 1)
+    m = store.kv_get(KV_KEY) or {}
+    start, _ = cycle_bounds(now, day)
+    if m.get("start") != start:
+        return [(None, "RPC usage: nothing metered this month yet (the running bot writes it hourly)")]
+    used, proj = project(store, m, now, day)
+    hours = m.get("metered_s", 0.0) / 3600
+    head = f"RPC usage: {_num(used)} credits this month ({hours:,.0f} h metered, peak {m.get('peak_rps', 0)} req/s)"
+    if host in PUBLIC_RPC_HOSTS or not host:
+        return [(None, f"{head}; the public RPC has no monthly credits, only rate limits (100 requests per 10 s per "
+                       f"IP); {m.get('requests', 0):,} requests to all services")]
+    if not budget:
+        return [(None, f"{head}, on course for {_num(proj)}; no budget set (api.rpc_monthly_credits)")]
+    return [(proj <= budget, f"{head}, on course for {_num(proj)} of {_num(budget)}" + (
+        f": over budget, {top_line(m)} See research/RPC_BUDGET_OCT26.md" if proj > budget else ""))]
+
+
+# Shared by every API client in the process (see utils.http), like utils.net.NET.
+METER = UsageMeter()
+
+
+def budget_tight() -> bool:
+    """Over the month's RPC budget: recording-only features read less (never prices, buy checks or sales)."""
+    return METER.tight

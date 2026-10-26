@@ -37,6 +37,7 @@ from ..constants import (
     TOKEN_PROGRAM,
 )
 from ..utils.scrub import URL_SECRET, UUID
+from ..utils.usage import METER
 from .pool_price import bonding_curve_address, decode_curve
 
 log = logging.getLogger(__name__)
@@ -441,6 +442,7 @@ class CurveFeed:
                         log.info("curve feed connected (%s)", self.url.split("://")[-1].split("/")[0].split("?")[0])
                         while not self._stop.is_set():
                             raw = await asyncio.wait_for(ws.recv(), SILENT_S)
+                            METER.websocket("curve_feed", self.url, len(raw))   # Helius bills websockets by the MB
                             self.on_message(raw)
                             backoff = 1.0
                 except asyncio.CancelledError:

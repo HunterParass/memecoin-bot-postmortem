@@ -29,6 +29,7 @@ from solders.pubkey import Pubkey
 from ..constants import PUMP_AMM_PROGRAM, SOL_MINT, TOKEN_PROGRAM
 from ..data.pool_price import canonical_pool, pool_kept_fees_sol, pool_virtual_quote_sol
 from ..data.solana_rpc import derive_ata, derive_pda
+from ..utils.usage import budget_tight
 
 log = logging.getLogger(__name__)
 
@@ -314,7 +315,9 @@ class BuybackWatch:
         due = [(m, g) for m, g in self.store.buyback_due(now - LOOKBACK_S, now - PROBE_AFTER_S)
                if now >= self._retry_at.get(m, 0.0)]
         picks = [x for x in due if x[0] in own][:MAX_OWN]
-        if self.per_hour > 0 and now >= self._next_other:
+        # over the month's RPC budget (utils/usage.py): the bot's own coins only, the others' sample waits (Oct 26,
+        # round 4: ~40k of Helius free's 1M credits a month; research/RPC_BUDGET_OCT26.md)
+        if self.per_hour > 0 and now >= self._next_other and not budget_tight():
             other = next((x for x in due if x[0] not in own), None)
             if other is not None:
                 picks.append(other)

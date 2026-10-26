@@ -12,6 +12,7 @@ import httpx
 
 from .net import NET
 from .ratelimit import RateLimiter
+from .usage import METER
 
 log = logging.getLogger(__name__)
 
@@ -80,6 +81,12 @@ class HttpApi:
         last_exc: Exception | None = None
         for attempt in range(self.max_retries + 1):
             await self.limiter.acquire()
+            # counted per client and method, retries too: each one costs the provider's quota (Oct 26, round 4).
+            # A count that fails is dropped: the meter never stands in a request's way
+            try:
+                METER.request(getattr(self, "meter_tag", None) or self.name, method, path, json, url)
+            except Exception as exc:
+                log.debug("usage meter: %s", exc)
             try:
                 resp = await self.client.request(method, url, params=params, json=json, headers=hdrs)
             except (httpx.TransportError, httpx.TimeoutException) as exc:

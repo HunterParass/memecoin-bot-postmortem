@@ -4157,6 +4157,17 @@ and graduation price curves (`memebot migration-curve`).
     re-broadcast. Follow-up: the bot asks for `confirmed` commitment in ~20 places, which Solana will remove.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: KEEP THE PATH; MEASURE IN THE FIRST STAGE
 
+361. Will the free RPC plan last the month? A meter and a budget (Oct 26, round 4)   [BUILT]
+    research/RPC_BUDGET_OCT26.md, memebot/utils/usage.py, research/rpc_budget_study.py (the real engine on a fake
+    network, markets drawn from F). Paper, BOOST only: ~0.65-0.71M Helius credits a month at ~70 triggers a day (65-71%
+    of the free 1M), ~1.47M at early October's ~300 a day; the free plan runs out at ~150-200 triggers a day. Half is
+    pricing held curve coins every 2 s (most of it on never-graduates through the 2 h time stop), ~29% re-reading
+    watched coins off pump.fun's board. The meter counts every request by client and method, `memebot doctor` shows the
+    month's projection against api.rpc_monthly_credits, alerts at the limit, and past it slows only record-only reads
+    (the buyback monitor, the record-only insider watch). Move to Helius Developer ($49/month) before real money or if
+    doctor says FIX for a day. Estimates until the meter has real days from the PC.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: WATCH DOCTOR'S LINE; PAID PLAN BEFORE LIVE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

@@ -32,6 +32,12 @@ class ApiConfig(BaseModel):
     dexscreener_rps: float = 4.0
     rugcheck_rps: float = 2.0
     rpc_rps: float = 8.0
+    # Oct 26, round 4 (utils/usage.py, research/RPC_BUDGET_OCT26.md): the RPC plan's credits a month (Helius free 1M,
+    # Developer 10M; 0 = no budget) and the day they reset. `memebot doctor` and an alert compare the month's projection
+    # with it; past it, rpc_throttle slows the recording-only RPC features (never prices, buy checks or sales).
+    rpc_monthly_credits: float = Field(default=1_000_000, ge=0)
+    rpc_cycle_day: int = Field(default=1, ge=1, le=28)
+    rpc_throttle: bool = True
     timeout_s: float = 10.0
     # Secrets are pulled from the environment at runtime (see Secrets).
 

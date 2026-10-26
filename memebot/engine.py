@@ -45,6 +45,7 @@ from .models import Candidate, Fill, MarketSnapshot, OrderRequest, Position, Saf
 from .notify.popup import popup
 from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
+from .utils.usage import budget_tight
 from .portfolio.exits import crowd_walls_usd, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import THREADED_BACKUP, Store, backup_journal, unwatched, why_unwatched
@@ -116,6 +117,7 @@ EXIT_PASS_WAIT_S = 1.0   # a pass waits this long at most for its exits; a sale 
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
 PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
+TIGHT_INSIDER_S = 60.0        # the insider watch's poll in watch mode while the RPC budget is tight (utils/usage.py)
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
 # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B). 2 (sixth review, Oct 21): "up"
 # records carry ok_s (the seconds between scans that worked) and are written every OPP_UPTIME_S; "decide" carries
@@ -2304,6 +2306,9 @@ class Engine:
             return 0
         cfg = self.cfg.strategies.boost
         now = self.clock.now()
+        if not cfg.insider_alarm and budget_tight() and now - getattr(self, "_insider_at", -1e18) < TIGHT_INSIDER_S:
+            return 0   # over the month's RPC budget, the watch that only records reads once a minute (Oct 26, round 4)
+        self._insider_at = now
         held = {p.mint: p for p in self.portfolio.open_positions() if p.strategy == "boost"}
         prices = {}
         if self.pool_prices is not None:
