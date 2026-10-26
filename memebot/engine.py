@@ -46,7 +46,7 @@ from .notify.popup import popup
 from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
 from .utils.usage import budget_tight
-from .portfolio.exits import crowd_walls_usd, decide_exit
+from .portfolio.exits import crowd_walls_usd, curve_price_free, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import THREADED_BACKUP, Store, backup_journal, unwatched, why_unwatched
 from .risk import stage as live_stage
@@ -116,7 +116,13 @@ TICKS_KEEP_S = 7 * 86_400   # held coins' price ticks for the dashboard (#305)
 EXIT_PASS_WAIT_S = 1.0   # a pass waits this long at most for its exits; a sale still settling goes on by itself
 CLIMB_READ_TIMEOUT_S = 5.0   # the most a BOOST buy waits for the climb read (#203)
 PROBE_EVERY_S = 30.0          # how often a blocked site is asked directly whether it answers again
-PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain
+PENDING_CHAIN_EVERY_S = 10.0  # how often watched BOOST coins missing from the scan are read on-chain...
+# ...but only once a minute while the scan works and each was last seen 10+ points under the buy level (RPC budget,
+# Oct 26: those reads only label the coins that dumped off the board; research/RPC_BUDGET_OCT26.md)
+PENDING_CHAIN_SLOW_S, PENDING_NEAR_FRAC = 60.0, 0.10
+# a BOOST coin held on the curve and last read under this share of its graduation price is read every
+# CURVE_LOW_EVERY_S, not at every fast pass: none of its exits there reads a price (RPC budget, Oct 26)
+CURVE_LOW_FRAC, CURVE_LOW_EVERY_S = 0.5, 10.0
 TIGHT_INSIDER_S = 60.0        # the insider watch's poll in watch mode while the RPC budget is tight (utils/usage.py)
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
 # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B). 2 (sixth review, Oct 21): "up"
@@ -269,6 +275,7 @@ class Engine:
         self._last_awake_check: float | None = None
         self._last_probe = 0.0
         self._pending_chain_at = 0.0
+        self._pending_read_at = 0.0   # the last of those 10 s slots that read the chain (PENDING_CHAIN_SLOW_S)
         self._scan_curve_skip: dict[str, float] = {}   # mint -> when its curve may be read again (Oct 16)
         self.probe_host = probe            # (host) -> None if it answered, else the error
         self.sleeps_today = 0
@@ -285,6 +292,7 @@ class Engine:
         self.pool_prices = pool_prices  # on-chain pool reserves for held tokens (fast exits)
         self._pos_locks: dict[str, asyncio.Lock] = {}
         self._fast_price_at: dict[str, float] = {}
+        self._curve_low: dict[str, float] = {}   # mint -> last curve read of a BOOST coin held far below graduation
         self._slip_fails: dict[str, int] = {}   # failed sells a wider slippage could fix, per mint
         # live reconciliation (reconcile_once): buys in flight, sweeps in a row a position read no tokens, and coins
         # held without a position (sweeps in a row seen, alerted, sale attempts)
@@ -334,6 +342,7 @@ class Engine:
         self._ends_unwritten: dict[str, tuple] = {}
         self._reconcile_due = False   # the restart's ledger reconciliation couldn't read the ledger: again next scan
         self._boost_seen: dict[str, float] = {}   # mint -> last scan that saw the watched coin (board or chain)
+        self._boost_frac: dict[str, float] = {}   # mint -> its share of the graduation market cap then
         self._opp_failed, self._opp_warned_at = 0, -1e18   # ledger writes that failed, and when that was last said
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self.buyback_watch = None   # BuybackWatch: the buyback read from the chain (strategy/buyback_watch.py)
@@ -1552,13 +1561,18 @@ class Engine:
         """Watched coins missing from the scan: pump.fun's recently-traded list spans only ~15 s of trading (a
         coin near 85% is in it on ~80% of scans) and drops a coin once it graduates, so a coin that graduated
         unseen used to time out as "never reached 85%". Read their bonding curves on-chain instead, all in one
-        request, at most every PENDING_CHAIN_EVERY_S."""
+        request, at most every PENDING_CHAIN_EVERY_S. While the scan works and none of them needs it (_pending_near),
+        only every PENDING_CHAIN_SLOW_S (RPC budget, Oct 26); the 10 s slots stay where they were, so a coin near the
+        buy level, or any coin once the scan fails, is read when it always was."""
         if self.pool_prices is None or now - self._pending_chain_at < PENDING_CHAIN_EVERY_S:
             return {}
         missing = [m for m in self._boost_pending if m not in seen][:100]
         if not missing:
             return {}
         self._pending_chain_at = now
+        if seen and now - self._pending_read_at < PENDING_CHAIN_SLOW_S and not self._pending_near(missing, now):
+            return {}
+        self._pending_read_at = now
         try:
             curves = await self.pool_prices.curve_prices(missing)
         except Exception as exc:
@@ -1566,6 +1580,19 @@ class Engine:
             return {}
         return {m: {"mint": m, "market_cap": cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, "complete": cp.complete,
                     "virtual_sol_reserves": cp.v_sol * 1e9} for m, cp in curves.items()}
+
+    def _pending_near(self, missing: list[str], now: float) -> bool:
+        """Whether a watched coin missing from a working scan still needs the 10 s read: last seen within
+        PENDING_NEAR_FRAC of the buy level (its look or buy can hang on that read: the board's fallback, the old
+        recently-traded list, misses a coin at 85% on ~1 scan in 5), or unseen since before the last slow read (it
+        failed: a coin unseen for OPP_GAP_S when its wait runs out is "unobserved", not "never reached")."""
+        near = self.cfg.strategies.boost.buy_frac - PENDING_NEAR_FRAC
+        for m in missing:
+            t, _, since = self._boost_pending[m]
+            if self._boost_frac.get(m, getattr(t, "frac", 1.0)) >= near \
+                    or now - self._boost_seen.get(m, since) > PENDING_CHAIN_SLOW_S:
+                return True
+        return False
 
     async def _onchain_price_usd(self, pos: Position) -> float | None:
         """A held coin's price read now from its curve or pool on-chain, or None (no reader, no pool, a failed read)."""
@@ -1657,6 +1684,7 @@ class Engine:
         self._boost_above.pop(mint, None)
         self._boost_check_due.pop(mint, None)
         self._boost_seen.pop(mint, None)
+        self._boost_frac.pop(mint, None)
         waited = self._boost_slot_wait.pop(mint, None)
         now = self.clock.now()
         self._end_watch(mint, st, now, why=decision, slot_wait_since=waited)
@@ -1867,6 +1895,7 @@ class Engine:
                 continue
             mcap = row_num(c.get("market_cap"))
             frac = mcap / PUMP_GRADUATION_MCAP_SOL
+            self._boost_frac[mint] = frac
             if frac >= cfg.buy_frac:
                 self._mark_above(mint, st, now)
             if cfg.buy_check_s > 0:
@@ -1956,6 +1985,7 @@ class Engine:
             self._boost_above.pop(mint, None)
             self._boost_check_due.pop(mint, None)
             self._boost_seen.pop(mint, None)
+            self._boost_frac.pop(mint, None)
             self._end_watch(mint, st, now, why="decided", bought=bool(bought), slot_wait_since=waited)
             entries += bought
         return entries
@@ -2636,7 +2666,10 @@ class Engine:
 
     async def _curve_price_jobs(self, positions: list[Position], now: float) -> list:
         """Bonding-curve positions: price from the curve account on-chain; a completed curve means
-        the coin just graduated (the BOOST exit clock starts now)."""
+        the coin just graduated (the BOOST exit clock starts now). One request reads them all: it is skipped only
+        while every one of them can wait (_curve_read_waits); otherwise those ride along for free."""
+        if all(self._curve_read_waits(p, now) for p in positions):
+            return []
         try:
             curves = await self.pool_prices.curve_prices([p.mint for p in positions])
         except Exception as exc:
@@ -2651,6 +2684,10 @@ class Engine:
             if cp.complete:
                 self._mark_graduated(p, now)
                 continue  # the pool price takes over from the next update
+            if p.strategy == "boost" and cp.price_sol < CURVE_LOW_FRAC * GRAD_PRICE_SOL:
+                self._curve_low[p.mint] = now
+            else:
+                self._curve_low.pop(p.mint, None)
             snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=cp.price_sol, price_usd=cp.price_sol * self.sol_price,
                                   liquidity_usd=2 * cp.v_sol * self.sol_price, sol_price_usd=self.sol_price,
                                   market_cap_sol=cp.price_sol * PUMP_TOTAL_SUPPLY_TOKENS, dex_id="pumpfun",
@@ -2659,6 +2696,20 @@ class Engine:
             self._fast_price_at[p.mint] = now
             jobs.append(self._manage_locked(p, snap, now))
         return jobs
+
+    def _curve_read_waits(self, pos: Position, now: float) -> bool:
+        """A BOOST coin held on the curve and last read under CURVE_LOW_FRAC of its graduation price is read every
+        CURVE_LOW_EVERY_S, not at every fast pass (RPC budget, Oct 26: the buys that never graduate sit near 15% until
+        the 2 h time stop). Only while none of its exits reads a curve price (curve_price_free), and not from one pass
+        before its time stop or max hold, which still fire at the pass they always did. A graduation is still caught
+        at once by PumpPortal's migration event (_confirm_graduation reads the curve itself), or with the stream down
+        by the next read: from 50% of the graduation price it takes ~34 SOL of net buys."""
+        at = self._curve_low.get(pos.mint)
+        if at is None or now - at >= CURVE_LOW_EVERY_S:
+            return False
+        ex = self.cfg.exits_for(pos.strategy)
+        due = pos.opened_at + min(ex.time_stop_minutes * 60, ex.max_hold_hours * 3600)
+        return curve_price_free(pos, ex) and now + self.cfg.exits.fast_price_interval_s < due
 
     async def _manage_position(self, pos: Position, snap: MarketSnapshot | None, now: float) -> None:
         tape_snap = self._tape_snapshot(pos.mint, now) if pos.stage == Stage.CURVE else None
@@ -2902,6 +2953,7 @@ class Engine:
             self.vault.on_close(pnl)
         self.tapes.pop(pos.mint, None)
         self._fast_price_at.pop(pos.mint, None)
+        self._curve_low.pop(pos.mint, None)
         self._price_src.pop(pos.mint, None)
         self._mint_supply.pop(pos.mint, None)
         self._pool_base.pop(pos.mint, None)

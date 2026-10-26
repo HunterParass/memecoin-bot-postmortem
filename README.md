@@ -466,7 +466,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | Setting | Default | Meaning |
 |---|---|---|
 | `mode` | `paper` | `paper` = fake money; `live` = real money |
-| `api.rpc_monthly_credits` / `rpc_cycle_day` / `rpc_throttle` | 1000000 / 1 / true | Your RPC plan's credits a month (Helius free: 1M; Developer, $49: 10M) and the day they reset. The bot counts every request it sends and `memebot doctor` shows the month so far and where it's heading; one message when it's on course to pass the budget, and while it is, the record-only RPC features slow down (the buyback monitor's sample of other coins, the insider watch); prices and sales never do. At ~70 triggers a day the bot uses ~0.7M (research/RPC_BUDGET_OCT26.md) |
+| `api.rpc_monthly_credits` / `rpc_cycle_day` / `rpc_throttle` | 1000000 / 1 / true | Your RPC plan's credits a month (Helius free: 1M; Developer, $49: 10M) and the day they reset. The bot counts every request it sends and `memebot doctor` shows the month so far and where it's heading; one message when it's on course to pass the budget, and while it is, the record-only RPC features slow down (the buyback monitor's sample of other coins, the insider watch); prices and sales never do. At ~70 triggers a day the bot uses ~0.35M (research/RPC_BUDGET_OCT26.md) |
 | `risk.starting_balance_sol` | 5 | Paper bankroll |
 | `risk.risk_per_trade_pct` | 1.5 | % of account lost if a stop loss is hit |
 | `risk.max_open_positions` | 5 | Concurrent positions |

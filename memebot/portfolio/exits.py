@@ -94,6 +94,17 @@ def trailing_distance(cfg: ExitConfig, high_gain_pct: float, vol_5m_pct: float |
     return max(cfg.min_trailing_distance_pct, base * (cfg.trailing_tighten**doublings))
 
 
+def curve_price_free(pos: Position, cfg: ExitConfig) -> bool:
+    """Whether decide_exit acts on a position still on the bonding curve only by its clock (the time stop, the max
+    hold): no emergency, creator, dead-coin, stop, take-profit or trailing exit can fire there at any price, as on
+    BOOST's defaults. A drop, crash or stop of 100% needs a zero price, which is never judged; 1e9 is how a config
+    turns the trail off. The engine then needn't price it at every fast pass (RPC budget, Oct 26)."""
+    return (cfg.emergency_liquidity_drop_pct > 100 and cfg.emergency_price_crash_pct >= 100
+            and not cfg.exit_on_creator_sell and cfg.dead_coin_pct <= 0 and not cfg.take_profits
+            and cfg.stop_loss_pct >= 100 and not (cfg.breakeven_after_first_tp and pos.tp_levels_hit)
+            and cfg.trailing_activate_pct >= 1e9)
+
+
 def decide_exit(
     pos: Position,
     price_usd: float,

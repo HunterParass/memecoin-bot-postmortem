@@ -69,6 +69,7 @@ RPC_URL = "https://mainnet.helius-rpc.com/?api-key=SIMULATED"
 GRAD_PRICE_SOL = PUMP_GRADUATION_MCAP_SOL / 1e9
 MONTH_H = 30 * 24
 BOARD_ROWS = 150
+FILL_BELOW = 0.60   # the board's other rows: coins under the trigger level (entry_frac), never watched
 FEATURE: contextvars.ContextVar[str] = contextvars.ContextVar("feature", default="other")
 # the engine's and the shadow book's steps that make requests, each counted apart from the loop that runs it
 ENGINE_STEPS = ("_scan_curves", "_boost_pending_onchain", "_boost_order", "_opp_prices", "_price_after_buy",
@@ -142,6 +143,17 @@ class World:
                  grads_per_day: float, rows: list[dict], board_floor: float = 0.40, wallet_pool: int = 400,
                  repeat_share: float = 0.5) -> None:
         self.rng, self.board_floor = rng, board_floor
+        # pump.fun's board always lists the ~150 curve coins nearest graduation: the rows the triggers' coins leave are
+        # coins between the board's floor and the trigger level, which no rule watches. Without them the board was
+        # empty most of the time, as the real one never is (Oct 26: the off-board read reads every coin every 10 s
+        # while the board is empty or failing). Drawn apart from `rng`, so the market is the same as before.
+        self.filler = [{"mint": pubkey(), "symbol": "FILL", "complete": False, "market_cap": mcap,
+                        "usd_market_cap": mcap * 150.0, "ath_market_cap": mcap * 150.0,
+                        "created_timestamp": (start - 1200) * 1000, "program": "pump", "total_supply": 10**15,
+                        "quote_mint": "11111111111111111111111111111111", "creator": pubkey()}
+                       for i in range(BOARD_ROWS) if board_floor < FILL_BELOW
+                       for mcap in [(board_floor + (FILL_BELOW - board_floor) * (i + 0.5) / BOARD_ROWS)
+                                    * PUMP_GRADUATION_MCAP_SOL]]
         self.coins: dict[str, Coin] = {}
         self.addr: dict[str, tuple[str, object]] = {}          # address -> (kind, coin or data)
         self.wallets = [pubkey() for _ in range(wallet_pool)]  # traders seen on many coins (funders cached)
@@ -230,7 +242,8 @@ class World:
                              "created_timestamp": (c.t0 - 1200) * 1000, "program": "pump", "total_supply": 10**15,
                              "quote_mint": "11111111111111111111111111111111", "creator": c.holders[0][1]})
         rows.sort(key=lambda r: -r["market_cap"])
-        return rows[:BOARD_ROWS]
+        rows = rows[:BOARD_ROWS]
+        return rows + self.filler[:BOARD_ROWS - len(rows)]
 
     # --- the fake chain ---------------------------------------------------------------------------------------------
 

@@ -4166,6 +4166,12 @@ and graduation price curves (`memebot migration-curve`).
     month's projection against api.rpc_monthly_credits, alerts at the limit, and past it slows only record-only reads
     (the buyback monitor, the record-only insider watch). Move to Helius Developer ($49/month) before real money or if
     doctor says FIX for a day. Estimates until the meter has real days from the PC.
+    Later the same day (section 8, tests/test_rpc_throttle_oct26.py): the two biggest users cut where the read
+    decides nothing. Watched coins off the board are read once a minute while the board works and none of them was
+    last seen at 75%+ (10 s as before when the scan fails); BOOST coins held on the curve under 50% of the graduation
+    price every 10 s (none of their exits reads a price; the time stops and graduations keep their pass). Run against
+    the old pace on the same markets: the same buys, looks, ledger entries and exits. Now ~0.30-0.38M a month at ~70
+    triggers a day and ~0.93M at 300; the free plan lasts to ~300-350 triggers a day. Fingerprint unchanged.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: WATCH DOCTOR'S LINE; PAID PLAN BEFORE LIVE
 
 362. Shadow-book results without pump.fun's swap-api: GeckoTerminal as a fallback (Oct 26, round 4)   [BUILT, OFF]

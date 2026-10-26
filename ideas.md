@@ -75,6 +75,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   1eef0f8e since certification version 8 (c482bc9e was version 7: agents based on 34d26cd quote the old one).
   Prefer tests that compare with and without a setting over hard-coded values.
 - Never use bare `git stash`/`stash pop` in the main checkout: the stash stack is shared with the agents' worktrees.
+- Suggested follow-up tasks the owner starts run as separate sessions and push their own branch (e.g.
+  claude/amazing-pascal-fuv016, the RPC cut): `git fetch origin` and `git branch -r` to find them; review, then
+  cherry-pick onto claude/eager-volta-xefnr7.
 - Don't `cd` into an agent's worktree in Bash (the session then treats it as the working directory): use
   `git -C <worktree>` and absolute paths.
 - A registered-test fix: check the agent's scratch copy against main (it may predate a merge), apply by hand,
@@ -119,7 +122,10 @@ Notes for that report (one line a topic, as merged):
 - Security backlog: a phone code for dangerous Telegram commands, exact hashed libraries, a locked LAN dashboard;
   /sellall no longer sells at 25% slippage. No effect on the edge.
 - RPC budget: ~0.7M of Helius free's 1M credits a month at today's ~70 triggers a day; a meter and a doctor line now
-  watch it. No effect on the edge; costs $49/month (Helius Developer) before live or above ~150 triggers a day.
+  watch it. Then the two biggest users were cut where the read decides nothing (off-board watched coins once a
+  minute, held curve coins far below graduation every 10 s): ~0.34M now, ~0.93M at 300 triggers a day; same buys,
+  looks, ledger and exits on the same markets; fingerprint unchanged. No effect on the edge; costs $49/month (Helius
+  Developer) before live or above ~300 triggers a day.
 - Price data without pump.fun: GeckoTerminal's candles reproduce the book's results (+0.7 points a trade on F, a
   slight optimism). Off by default; only matters if pump.fun blocks the PC. No effect on the edge at home.
 - Soak: the bot stays fast to 180 days after six fixes; the journal grows ~16 MB a day (3.6 GB at 180 days, backups
@@ -168,5 +174,5 @@ Security
 
 Data
 - On-chain candles for the shadow book (round 4), then the hosting question reopens (a server for live).
-- Record the RPC/API usage per hour (round 4: RPC budget).
+- Record the RPC/API usage per hour: built (round 4, the meter); the two biggest users cut (Oct 26, later).
 - Keep a data manifest of what each research study needs and where it came from (containers lose data/).
