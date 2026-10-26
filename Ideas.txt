@@ -4061,6 +4061,24 @@ and graduation price curves (`memebot migration-curve`).
     research/BOOST_MONITOR_OCT26.md; memebot/strategy/buyback_watch.py; ~60-80 RPC requests an hour on its own client.
     IMPORTANCE 7 | RISK - | COST ~60-80 RPC requests an hour | EFFORT done | MY CALL: KEEP ON
 
+353. The tail is the strategy: replace the certification's "last 14 days positive" rule (tail study, Oct 26)   [YOUR CALL]
+    research/tail_study.py and research/TAILS_OCT26.md (F only): BOOST's profit is ~1 buy in 13 (jackpots, +100%+),
+    a Pareto tail of shape 0.5 (the mean exists, the variance doesn't); jackpots cluster by day, not buy to buy. F's
+    mean a buy is +4.6% [-1.3, +9.8] (all replay buys) / +11.5% [+2.7, +20.6] (the look-only buys the certification
+    counts); +-2 points needs ~7,000+ buys. The certification is valid under these tails (zero edge: GO in 0.9 / 0.2 /
+    0.1% of tests 1-3, under their bounds) but its "last 14 calendar days positive" rule does neither of its jobs: a
+    zero-edge fortnight passes it 56% of the time, so an edge that vanished stays GO on ~40% of reads weeks later; a
+    real +3-4% fortnight fails it 15-20% of the time. tests/test_tails_oct26.py shows both (strict xfails).
+    PROPOSED (not built): "the last 28 calendar days settled, 20 of them with buys, and their mean a buy at least half
+    the test's mean a buy": keeps a real edge's GO about as often (98/90/83/78% at F/half/+4/+3%) and catches a
+    vanished edge ~4x better. It changes the certification's fingerprint: the cheapest time is the home PC's coming
+    update, which starts a new test number anyway (the settings changed since the PC's version).
+    Also: plan on +3% a buy and no GO from test 2 before January; size for the 25% kill switch (0.05 SOL fixed stakes on
+    5-10 SOL after a GO, no compounding, no money manager until 60+ live days); the first live stage (0.05 SOL, one slot)
+    is an execution check that ends on its own loss rule ~half the time whatever the edge; the third slot is the one
+    free lever (+30% stakes). The earlier GO-timing studies' day resampling counted the day spread twice.
+    IMPORTANCE 8 | RISK - | COST free | EFFORT ~30 lines in certify.py + tests | MY CALL: ADOPT IT WITH THE PC'S UPDATE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
