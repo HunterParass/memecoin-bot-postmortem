@@ -600,3 +600,19 @@ breaking every scan; most wakes from sleep restarting the bot; a second supervis
 minute; a persistently refused write inside the trigger loop's decision updates still raises (a full disk). Held up
 under the same injections: a stop mid-buy, restarts with open positions, the nightly backup during writes, a
 graduation reported five times, a pool that never appears, null or extreme board fields.
+
+## The thirteenth review (Oct 26, Claude on another model, read-only at 34d26cd), checked and fixed
+
+The diff 82f8545..34d26cd (the day's ~25 commits). Tests: tests/test_review_oct26b.py (both failed at 34d26cd).
+
+| Point | Verdict | What was done |
+|---|---|---|
+| A1. The new 28-day GO rule (the tail study's, adopted the same day) is weaker than the 14-day rule it replaced for the first two weeks after an edge vanishes, and says nothing while a test is 28 days old or younger (the window is the whole test, so "half the test's mean" always holds): 28 strong days then 14 losing days read GO | Holds (on the tail study's generator: F's edge 28 days then none, read at day 42, GO 62% under the new rule against 41% under the old) | GO needs both: the 28-day share rule and the last 14 days' mean a buy above 0 (CERT_RESULT_VERSION 8; no test had started under 7). On the generator this costs a real +3% edge nothing at day 90 |
+| A2. scan_source=fallback is in the fingerprint and restarts the certification, while net-check's advice and the docs recommend it without saying so | Holds (kept in the fingerprint: it changes which coins trigger) | `memebot set` now says when a change touches the certification's settings (a new test, a higher bar); the runbook already said so |
+| A3. research/graduates_test.py printed the rule's own graduates' holding shares on every run, INSUFFICIENT included, inside other tests' windows | Holds | Printed only with its verdict (amended before its window starts; EXPOSURE_LOG) |
+
+Part B, noted: the live stage's 2 s quote-age rule in the executor (round 4's pause-rule work), a reported-only
+2-slot line in the entry-level test (later), the AND rule's numbers rerun in the tail study (done for the tests).
+Checked hard and found right: the worst-case GO is conservative for every condition; paper's pre-send and landing
+checks match live; attempts never raise into an order; the entry-level test is symmetric; the graduates test's
+values; the tax ledger's identities; WAL copies; the supervisor's wake logic; the cost audit's salted draw.

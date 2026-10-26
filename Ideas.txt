@@ -4070,6 +4070,10 @@ and graduation price curves (`memebot migration-curve`).
     home PC's update starts anyway. The report's line shows the window's mean a buy against the test's. On the tail
     tests' synthetic ledgers: an edge that vanished at day 45 is no longer GO at day 75 / 90 in the large majority of
     runs; a real +3% edge keeps its GO at day 90 in 74% of runs (the old rule 79%: the trade-off the study measured).
+    The thirteenth review (same day) found the 28-day rule alone weaker than the old one for two weeks after an edge
+    vanishes (and empty while a test is 28 days old or younger: the window is the whole test): a strong month then a
+    fortnight of losses read GO. GO now needs both: the 28-day share rule AND the last 14 days' mean a buy above 0
+    (CERT_RESULT_VERSION 8); on the tail study's generator that costs a real +3% edge nothing at day 90.
     IMPORTANCE 8 | RISK - | COST free | EFFORT done | MY CALL: DONE
 
 354. Provide liquidity (passive market making) on Solana DEXs? (outside memecoins, Oct 26)   [TESTED: NO]
