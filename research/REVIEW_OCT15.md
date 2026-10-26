@@ -554,3 +554,35 @@ records). Suspected, not tested, left as is: the report's slot line leaves held 
 (report-only); an "up" record after a scanner gap carries the pace at its flush, not over its own interval. Checked
 since: the graduates table's "pool" is PumpPortal's own field, a venue name ("pump" by default), not the pool's
 address (memebot/data/pumpportal.py); the address can be found from the mint when it's needed.
+
+## The twelfth review (Oct 26, Claude on another model as the outside reviewer, read-only, at 82f8545), checked and fixed
+
+The outside-review role moved from ChatGPT to a separate Claude reviewer (narrow: Part A at most 5 findings ranked by
+money impact, Part B ideas, a costs section). Three Part A findings; all three hold. Tests:
+tests/test_review_oct26_fable.py (each failed at 82f8545).
+
+| Point | Verdict | What was done |
+|---|---|---|
+| 1. The slot test (and the report's slot line) held each buy's slot to the shadow book's exit time. For a never-graduate whose coin stopped trading before the 2 h time stop, the replay ends at the last candle, while the bot holds it to the time stop (no stop): 144 of F's 208 never-graduates, 11% of its rule buys. A hybrid-sold graduate kept its slot to g+300 | Holds: it biased the registered statistic against the third slot exactly where it matters (dead coins holding both slots) | boost.slot_end: a never-graduate to the time stop, a graduate the hybrid sold (under today's exits) to g+30 + the reaction time, the rest to their sale. The slot test and the report use it. Amended before any of the window's data was read (research/EXPOSURE_LOG.md) |
+| 2. A graduate's 24 h follow-up gave up after six hourly tries, so a site block over 6 h (Oct 16's lasted 16 h) lost every graduate due in it for good | Holds; research data only | A failed request backs off 1, 2, 4, then 6 h and is given up a week after the graduation; only answers without candles count toward the six tries |
+| 3. `memebot export-graduates` wrote the rule's own coins' prices (x5m is the 300 s sale's level) inside the registered windows, which the report hides | Holds | The rule's coins from Oct 17 are left blank unless --unmasked (and the export says so). export-shadow has the same property and is left as is: the entities test reads it, and its use is logged |
+
+Checked hard by the reviewer and found right: paper against live's floor (the grid decides both ways), certify's GO
+rule, live's gathered reads, the pace keys, graduate_put, the slot test's verdicts and lock, the exit fingerprint.
+
+Part B, ranked by the reviewer (Ideas #348-#350):
+- **B1/B2, the sale path's clocks (#348):** time /build + simulate in paper with a watch-only key (nothing sent);
+  then, live only, build the agent-timed sale ahead. The live per-attempt record measures the same clocks.
+- **B3, a pace check around Oct 17** (pump.fun's 0.45% app fee started then, REPORTED; curve and pool fees
+  unchanged, and the fee doesn't apply to Jupiter-routed swaps): every forward window starts after it. Noted, not
+  registered: the "up" records carry the pace, and the tests' power reads F's baselines with that caveat.
+- **B4, free a slot when the coin is dead (#349):** after the slot test.
+- **B5, post-buyback drift on the graduates the rule didn't watch (#350):** once ~400 are kept.
+- **B6:** nothing new outside memecoins; build the decision-anchored scorer so it can score any paper account.
+
+Costs (the reviewer's): book 6.07% / audited 3.07% round trip at 0.053 SOL, verified; calibrated at a 1.5 s sale
+latency and ~1.2 points optimistic at 2.5 s (unmeasured, #348). The audited costs are sized at shadow_size_sol 0.07
+while the paper stake floors at 0.05 (fixed costs 0.31% vs 0.44%): the night and slot tests' audited line is ~0.1
+point kind. shadow_size_sol is in the fingerprint, so it changes only with an update that starts a new test anyway.
+Paper's fail rate (4%/2%) is conservative against the audit's; its 80 bps extra slippage leaves fills ~0.7 point
+kind, and no decision rests on paper's fills.

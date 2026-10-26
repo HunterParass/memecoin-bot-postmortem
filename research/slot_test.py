@@ -15,7 +15,12 @@ EVERY CHOICE, fixed now:
   window's 28 days have all ended and settled: an earlier run is INSUFFICIENT (made explicit Oct 26 by the code
   audit, before any of the window's data was read: 20 counting days would otherwise have locked a verdict early).
 - BUYS: the certification's own (boost.bot_would_buy, strict: a recorded "pass" of the rule's checks), not no_entry,
-  bought on a counting day. Each holds its slot from its buy (entry time) to its sale (the shadow book's exit time).
+  bought on a counting day. Each holds its slot from its buy (entry time) until the bot frees it (boost.slot_end): its
+  sale (the shadow book's exit time), but a never-graduate to the 2 h curve time stop and a graduate the hybrid sold
+  to its g+30 sale. (Amended Oct 26 by the twelfth review, before any of the window's data was read: the shadow
+  book's exit time ends a coin that stopped trading at its last candle, up to ~110 min before the bot sells it, as
+  for 144 of F's 208 never-graduates, and keeps a hybrid sale to g+300. Ideas #344's F figures held never-graduates
+  to the time stop.)
 - THE REPLAY: the window's buys in time order through 2 slots and through 3 (boost.slot_replay; a buy finding every
   slot held is skipped; positions carry across midnight). One stake each.
 - RESULT: the bot's exits (ShadowBook.result), re-costed at the audited costs (SideCosts.realistic, as
@@ -124,9 +129,10 @@ def rows_from_book(book, days: set[str]) -> tuple[list, int]:
     return rows, unresolved
 
 
-def slot_test(rows: list, unresolved: int, days: list[str], left_out: list[str],
-              now: float) -> tuple[str, list[str]]:
-    from memebot.strategy.boost import slot_replay
+def slot_test(rows: list, unresolved: int, days: list[str], left_out: list[str], now: float,
+              hold: tuple = ()) -> tuple[str, list[str]]:
+    """`hold`: (the curve time stop, the hybrid's call time, the policy key), as boost.slot_end takes them."""
+    from memebot.strategy.boost import slot_end, slot_replay
 
     lines = [f"  counting days: {len(days)}" + (f"; left out (scanner up under 12 h): {', '.join(left_out)}"
                                                  if left_out else "")]
@@ -139,7 +145,7 @@ def slot_test(rows: list, unresolved: int, days: list[str], left_out: list[str],
         return "INSUFFICIENT", lines + [f"  {len(days)} counting days, {MIN_DAYS} needed: run it again later"]
     if n and unresolved / n > MAX_UNRESOLVED:
         return "INSUFFICIENT", lines + [f"  {unresolved} of {n} buys have no result yet: run it again later"]
-    two, three = slot_replay(rows, 2, now), slot_replay(rows, 3, now)
+    two, three = slot_replay(rows, 2, now, *hold), slot_replay(rows, 3, now, *hold)
     per_day: dict[str, float] = {d: 0.0 for d in days}
     for t in three:
         per_day[day_of(t.entry_ts)] += t.real / 100
@@ -161,7 +167,7 @@ def slot_test(rows: list, unresolved: int, days: list[str], left_out: list[str],
         if len(held) >= 3:
             full += 1
         else:
-            held.append(t.exit_ts)
+            held.append(slot_end(t, *hold) or now)
     lines += [f"  {len(rows)} buys ({unresolved} unresolved, left out): 2 slots take {len(two)} "
               f"({len(two) / len(days):.1f} a day), 3 take {len(three)} ({len(three) / len(days):.1f} a day)",
               f"  3 slots minus 2: {total:+.2f} stakes [{lo:+.2f}, {hi:+.2f}] (95%, counting days resampled); at the "
@@ -178,7 +184,8 @@ def slot_test(rows: list, unresolved: int, days: list[str], left_out: list[str],
 
 
 def load(db: str, config: str | None):
-    """(rows, unresolved, counting days, days left out, newest trade time), from a consistent copy of the journal."""
+    """(rows, unresolved, counting days, days left out, newest trade time, how the bot holds a slot), from a consistent
+    copy of the journal."""
     from memebot.cli import boost_book
     from memebot.config import load_config
     from memebot.portfolio.store import Store
@@ -199,7 +206,7 @@ def load(db: str, config: str | None):
     rows, unresolved = rows_from_book(book, set(days))
     store.conn.close()
     shutil.rmtree(tmp.parent, ignore_errors=True)
-    return rows, unresolved, days, left_out, newest
+    return rows, unresolved, days, left_out, newest, (book.curve_time_stop_s, book.hybrid_at_s, book.policy_key)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -232,10 +239,10 @@ def _read(a, db: str, record: Path) -> int:
     if first:
         print(f"THE VERDICT (first decisive run, {first['run_utc']}, window {first['window']}): {first['verdict']}")
         print("The numbers below are after the verdict: reported only.\n")
-    rows, unresolved, days, left_out, newest = load(db, a.config)
+    rows, unresolved, days, left_out, newest, hold = load(db, a.config)
     window = f"{days[0]} to {days[-1]}" if days else "no counting day yet"
     print(f"window {window} (whole UTC days from 2026-10-23 with the scanner up 12 h+)")
-    verdict, lines = slot_test(rows, unresolved, days, left_out, time.time())
+    verdict, lines = slot_test(rows, unresolved, days, left_out, time.time(), hold)
     print("\n".join(lines))
     print(f"  VERDICT: {verdict}" + (" (after the verdict: not a decision)" if first else ""))
     if not first and not verdict.startswith("INSUFFICIENT"):

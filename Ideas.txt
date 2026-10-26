@@ -3988,6 +3988,36 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 4 | RISK - | COST no requests; ~25 microseconds and ~100 bytes a variant a trigger | EFFORT done |
     MY CALL: KEEP 85%; THE REGISTERED TEST DECIDES (about Dec 1 at the earliest)
 
+348. Time the sale path in paper, then build the agent-timed sale ahead (twelfth review, Part B, B1/B2)   [IDEA]
+    The ~300 s sale lands on the buyback agent's next buy, and the lift it rides fades over ~3 s: about 1.2 points of
+    the stake a second at that sale (the cost audit; research/poll_speed_study.py). The live path's clocks (route
+    request, /build, simulation, send) are unmeasured; paper assumes them. B1: at each paper sale, also ask Jupiter
+    for a /build route for a watch-only key and simulate it (the balance check fails, the clocks are real): 14 days,
+    ~200 sales, median/p90 of route + simulate; it sets paper.latency_ms and the scorer's execution model, and says
+    whether B2 is worth building. B2 (live only): build and simulate the sale at ~286 s so only sign + send remain
+    at the agent's buy (rebuilt on a >5% pool move), ~1-1.5 s saved, ~+1 point a buy. Tested in the fork rehearsal
+    and the first live stage, seeded on-demand vs pre-built, decision-to-landing delay the primary outcome.
+    The live stage's per-attempt record (Oct 26) measures the same clocks once real orders go out.
+    IMPORTANCE 5 | RISK LOW (B1 sends nothing) | COST a few Jupiter requests a sale | EFFORT B1 half a day, B2 more |
+    MY CALL: B1 BEFORE THE FIRST LIVE STAGE
+
+349. Free a slot when the coin is dead, not after 2 hours (twelfth review, Part B, B4; #216, #217)   [IDEA]
+    A never-graduate whose curve stopped trading holds a slot to the 2 h time stop (BOOST has no stop): on F 144 of
+    208 never-graduates stopped trading before it. Selling at once gets the same price (no one is trading) and frees
+    the slot for the next coin. The dead-coin exit (#216/#217, off) sells a curve crash that doesn't bounce; this asks
+    the narrower question of slot time. A rule like "no curve trade for 20 min and under 0.5x the buy" is checked on
+    F's saved candles: the graduates it would have sold (want under 1%) and the slot-minutes it frees (want 5%+ of
+    two slots'). Pass -> a paper switch, read after the slot test (#344), whose replay now holds these coins to the
+    time stop as the bot does.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT a study, then a switch | MY CALL: AFTER THE SLOT TEST
+
+350. What graduates do after the buyback, from every graduation's 24 h (twelfth review, Part B, B5; #346)   [IDEA]
+    The first use of the graduates table: the drift from 5 min to 30 min / 1 h / 6 h / 24 h on graduates the rule
+    didn't watch (no blinding issue), ~400 coins, intervals resampling days. It prices holding past the buyback with
+    population data (long holds were rejected on our own coins, #308/#155/#313) and what a failed sale costs. A
+    sceptical prior: one registration, read once.
+    IMPORTANCE 3 | RISK - | COST free (the bot collects it) | EFFORT a script | MY CALL: ONCE ~400 ARE KEPT
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

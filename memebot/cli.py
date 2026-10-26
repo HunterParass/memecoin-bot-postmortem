@@ -2376,7 +2376,9 @@ def cmd_export_shadow(args: argparse.Namespace) -> int:
 
 def cmd_export_graduates(args: argparse.Namespace) -> int:
     """Every graduation the bot kept, with its 24 h follow-up (memebot/strategy/followup.py) and whether the BOOST
-    rule watched the coin (it's in the shadow book), to a CSV (Oct 22)."""
+    rule watched the coin (it's in the shadow book), to a CSV (Oct 22). The rule's own coins from Oct 17 (the
+    registered tests' windows) have their prices left blank unless --unmasked (the twelfth review, Oct 26: x5m is the
+    300 s sale's level, which the report hides until each test reads)."""
     import csv
     import json
     from datetime import datetime, timezone
@@ -2392,18 +2394,25 @@ def cmd_export_graduates(args: argparse.Namespace) -> int:
     store = Store(path)
     ours = {r["mint"] for r in store.conn.execute("SELECT mint FROM shadow_trades")}
     keys = ["v"] + [k for k, _ in CHECKPOINTS] + ["max_x", "max_at_min", "min_x", "last_min", "minutes"]
-    n = 0
+    blind_from = datetime(2026, 10, 17, tzinfo=timezone.utc).timestamp()
+    n = masked = 0
     with open(args.out, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["mint", "graduated_utc", "pool", "rule_watched", "followed"] + keys + ["c15"])
         for r in store.conn.execute("SELECT mint, ts, data FROM graduates ORDER BY ts"):
             d = json.loads(r["data"])
             a = d.get("after24") or {}
+            hide = bool(a) and r["mint"] in ours and r["ts"] >= blind_from and not args.unmasked
+            masked += hide
+            vals = [a.get(k, "") for k in keys] + [" ".join("" if x is None else str(x) for x in a.get("c15", []))]
+            if hide:
+                vals = [a.get("v", "")] + [""] * (len(vals) - 1)
             w.writerow([r["mint"], datetime.fromtimestamp(r["ts"], tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
-                        d.get("pool", ""), r["mint"] in ours, bool(a)] + [a.get(k, "") for k in keys]
-                       + [" ".join("" if x is None else str(x) for x in a.get("c15", []))])
+                        d.get("pool", ""), r["mint"] in ours, bool(a)] + vals)
             n += 1
-    console.print(f"wrote {n} graduations to {args.out}")
+    console.print(f"wrote {n} graduations to {args.out}"
+                  + (f"; the prices of {masked} the rule watched from Oct 17 are left blank (the registered tests' "
+                     f"windows; --unmasked shows them: log the look in research/EXPOSURE_LOG.md)" if masked else ""))
     return 0
 
 
@@ -2618,6 +2627,8 @@ def main(argv: list[str] | None = None) -> int:
     eg = sub.add_parser("export-graduates", help="write every graduation the bot kept, with its next 24 h, to a CSV")
     eg.add_argument("out", nargs="?", default="graduates.csv")
     eg.add_argument("--db", help="journal path (default: storage.db_path)")
+    eg.add_argument("--unmasked", action="store_true",
+                    help="also the prices of the rule's coins from Oct 17 (inside the registered tests' windows)")
     eg.set_defaults(fn=cmd_export_graduates)
     bb = sub.add_parser("backtest-boost", help="replay the recorded BOOST triggers under other rules and compare")
     bb.add_argument("--variant", help="use one of strategies.boost.shadow_variants by name")

@@ -24,8 +24,10 @@ WINDOW_S = 900 * 60.0            # one request's window: 900 one-minute candles 
 DUE_AFTER_S = FOLLOW_S + 600.0   # read once the day's last candles have settled
 CHECKPOINTS = (("x5m", 300.0), ("x30m", 1800.0), ("x1h", 3600.0), ("x6h", 6 * 3600.0), ("x24h", FOLLOW_S))
 STEP_S = 900.0                   # the kept series: a close every 15 minutes
-TRIES = 6
+TRIES = 6                        # answers without candles before it's given up
 RETRY_S = 3600.0                 # a failed read waits an hour: a site block (Cloudflare, Oct 22) passes
+MAX_RETRY_S = 6 * 3600.0         # ...doubling to this while the site stays blocked
+GIVE_UP_S = 7 * 86400.0          # a request that keeps failing is given up a week after the graduation
 SUMMARY_VERSION = 2
 
 
@@ -56,22 +58,26 @@ def summarize(candles: list[tuple], graduated_at: float) -> dict | None:
 
 
 async def followups_once(store, api, now: float, max_n: int = 2) -> int:
-    """Read the 24 h follow-up of up to `max_n` graduations that are due; returns how many got one. A failed read, or
-    an answer without candles, is tried again RETRY_S later, TRIES times in all, then given up."""
+    """Read the 24 h follow-up of up to `max_n` graduations that are due; returns how many got one. An answer without
+    candles is tried again RETRY_S later, TRIES times in all, then given up. A failed request (a site block) waits
+    RETRY_S, doubling to MAX_RETRY_S, and is given up only GIVE_UP_S after the graduation (the twelfth review, Oct 26:
+    six hourly tries lost every graduate that came due in a block longer than 6 h, as Oct 16's 16 h one)."""
     if api is None or not hasattr(api, "candles"):
         return 0
     got = 0
     for mint, g, data in store.graduates_due(now - DUE_AFTER_S, now, max_n):
-        data["tries"] = int(data.get("tries", 0)) + 1
         try:
             first = await api.candles(mint, int(g * 1000), g + WINDOW_S)
             second = await api.candles(mint, int((g + WINDOW_S) * 1000), g + FOLLOW_S + 60)
         except Exception as exc:
             log.debug("graduate follow-up of %s: %s", mint, exc)
-            store.graduate_update(mint, data, done=data["tries"] >= TRIES, next_try=now + RETRY_S)
+            data["fails"] = int(data.get("fails", 0)) + 1
+            wait = min(MAX_RETRY_S, RETRY_S * 2 ** (data["fails"] - 1))
+            store.graduate_update(mint, data, done=now - g >= GIVE_UP_S, next_try=now + wait)
             continue
         summary = summarize(list({c[0]: c for c in list(first) + list(second)}.values()), g)
         if summary is None:
+            data["tries"] = int(data.get("tries", 0)) + 1
             store.graduate_update(mint, data, done=data["tries"] >= TRIES, next_try=now + RETRY_S)
             continue
         data["after24"] = summary

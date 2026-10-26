@@ -838,16 +838,33 @@ def level_result(r: dict, g: float | None) -> dict:
     return out
 
 
-def slot_replay(trades: list, slots: int | None, now: float) -> list:
-    """The trades `slots` BOOST slots take, in entry order (Ideas #344): each holds its slot from its entry to its sale
-    (to `now` while it's open); one that arrives with every slot held is skipped. None: no limit."""
+def slot_end(t, hold_s: float | None = None, hybrid_s: float | None = None, key: str = "") -> float | None:
+    """When the bot frees the slot a closed buy held, or None while it's open (the twelfth review, Oct 26: the shadow
+    book's exit time isn't always it). A never-graduate is held to the curve time stop `hold_s` (BOOST has no stop),
+    though the replay ends one whose coin stopped trading at its last candle, up to ~110 min early (144 of F's 208
+    never-graduates). A graduate the hybrid sold (its policy result under today's exits, `key`) goes at g + `hybrid_s`,
+    not at the fixed sale's time. Otherwise its sale."""
+    if not t.closed or not t.exit_ts:
+        return None
+    if t.graduated_at is None:
+        return max(t.exit_ts, (t.entry_ts or t.ts) + hold_s) if hold_s else t.exit_ts
+    if hybrid_s and key and t.policy_key == key and (t.policy_reason or "").startswith("hybrid exit"):
+        return min(t.exit_ts, t.graduated_at + hybrid_s + TICK_DELAY_S)
+    return t.exit_ts
+
+
+def slot_replay(trades: list, slots: int | None, now: float, hold_s: float | None = None,
+                hybrid_s: float | None = None, key: str = "") -> list:
+    """The trades `slots` BOOST slots take, in entry order (Ideas #344): each holds its slot from its entry until the
+    bot frees it (slot_end; to `now` while it's open); one that arrives with every slot held is skipped. None: no
+    limit."""
     held: list[float] = []
     taken = []
     for t in sorted(trades, key=lambda t: t.entry_ts or t.ts):
         at = t.entry_ts or t.ts
         held = [end for end in held if end > at]
         if slots is None or len(held) < slots:
-            held.append(t.exit_ts if t.closed and t.exit_ts else now)
+            held.append(slot_end(t, hold_s, hybrid_s, key) or now)
             taken.append(t)
     return taken
 
@@ -1582,7 +1599,8 @@ class ShadowBook:
         if not rule:
             return None
         span = max(1.0, (now - min(t.entry_ts for t in rule)) / 86400)
-        taken = {n: slot_replay(rule, n, now) for n in (1, 2, 3, None)}
+        taken = {n: slot_replay(rule, n, now, self.curve_time_stop_s, self.hybrid_at_s, self.policy_key)
+                 for n in (1, 2, 3, None)}
         mine = self.cfg.max_positions
         cells = ", ".join(f"{'no limit' if n is None else n}{' (now)' if n == mine else ''} {len(ts) / span:.1f}"
                           for n, ts in taken.items())
