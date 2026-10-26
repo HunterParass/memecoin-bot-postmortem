@@ -447,6 +447,12 @@ class BoostStrategyConfig(StrategyToggle):
     # How often watch mode (insider_alarm off) reads the holders. Recording doesn't need the selling alarm's 2 s:
     # at 24/7 trigger rates that poll alone was ~4k RPC calls an hour, over Helius's free ~1M a month.
     insider_watch_poll_s: float = 10.0
+    # The buyback monitor (strategy/buyback_watch.py, research/BOOST_MONITOR_OCT26.md): ten minutes after each of the
+    # bot's own graduations and this many others an hour, pump.fun's buyback read from the chain (SOL a coin, buys,
+    # their rhythm, who signs, the share boosted; ~3 RPC requests a coin, its own client); a message when they change.
+    # Alerts only: nothing in the trading reads it (only the on-chain switch, boost_enabled, pauses buys).
+    buyback_watch: bool = True
+    buyback_watch_per_hour: float = Field(default=12.0, ge=0)
 
 
 class StrategiesConfig(BaseModel):

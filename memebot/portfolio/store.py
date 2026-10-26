@@ -104,6 +104,11 @@ CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
 CREATE TABLE IF NOT EXISTS graduates (mint TEXT PRIMARY KEY, ts REAL NOT NULL, done INTEGER NOT NULL DEFAULT 0,
                                       next_try REAL NOT NULL DEFAULT 0, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_graduates_due ON graduates(done, ts);
+-- pump.fun's BOOST buyback as read from the chain for a sample of graduations (strategy/buyback_watch.py, Oct 26): ts
+-- is the graduation, data its buys, their times, the SOL spent and who signed. Mechanism only, no prices. Kept forever.
+CREATE TABLE IF NOT EXISTS buyback_probes (mint TEXT PRIMARY KEY, ts REAL NOT NULL, probed_at REAL NOT NULL,
+                                           data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_buyback_ts ON buyback_probes(ts);
 -- Every order attempt, step by step (execution/attempts.py; research/STATUS.md section 3, the eleventh review's
 -- timings): each try of each buy and sale, refusals before sending included, live and paper (simulated=1). Kept
 -- forever (never pruned): the first live stage's pause rules read it. <step>_at is the wall clock, <step>_mono
@@ -666,6 +671,24 @@ class Store:
         row = self.conn.execute("SELECT COUNT(*) n, COALESCE(SUM(done), 0) d, COALESCE(SUM(CASE WHEN done = 1 AND "
                                 "data NOT LIKE '%\"after24\"%' THEN 1 ELSE 0 END), 0) f FROM graduates").fetchone()
         return int(row["n"]), int(row["d"]) - int(row["f"]), int(row["f"])
+
+    def buyback_due(self, after_ts: float, before_ts: float) -> list[tuple[str, float]]:
+        """Graduations from `after_ts` to `before_ts` whose buyback hasn't been read, newest first."""
+        rows = self.conn.execute("SELECT g.mint, g.ts FROM graduates g LEFT JOIN buyback_probes b ON b.mint = g.mint "
+                                 "WHERE b.mint IS NULL AND g.ts >= ? AND g.ts <= ? ORDER BY g.ts DESC",
+                                 (after_ts, before_ts)).fetchall()
+        return [(r["mint"], r["ts"]) for r in rows]
+
+    def buyback_put(self, mint: str, ts: float, probed_at: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO buyback_probes(mint, ts, probed_at, data) VALUES (?,?,?,?)",
+                          (mint, ts, probed_at, _json(data)))
+        self.conn.commit()
+
+    def buyback_rows(self, since_ts: float) -> list[dict]:
+        """The buyback reads of graduations since `since_ts`, oldest first, each with its mint, ts and probed_at."""
+        rows = self.conn.execute("SELECT mint, ts, probed_at, data FROM buyback_probes WHERE ts >= ? ORDER BY ts",
+                                 (since_ts,)).fetchall()
+        return [{**json.loads(r["data"]), "mint": r["mint"], "ts": r["ts"], "probed_at": r["probed_at"]} for r in rows]
 
     def candles_put(self, mint: str, ts: float, data: dict) -> None:
         self.conn.execute("INSERT OR REPLACE INTO shadow_candles(mint, ts, data) VALUES (?,?,?)",

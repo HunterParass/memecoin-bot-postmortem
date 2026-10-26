@@ -2039,7 +2039,7 @@ def test_pumpswap_config_decodes_the_boost_switch():
 
     conf = decode_config(_global_config(True))
     assert conf == {"lp_fee_bps": 20, "protocol_fee_bps": 5, "coin_creator_fee_bps": 5, "buyback_bps": 5000,
-                    "boost_enabled": True}
+                    "boost_authority": "11111111111111111111111111111111", "boost_enabled": True}
     assert decode_config(b"\x00" * 949) is None and decode_config(_global_config(True)[:100]) is None
     assert global_config_address() == "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw"   # the live account
 

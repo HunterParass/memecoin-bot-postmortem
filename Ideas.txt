@@ -4049,6 +4049,18 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 5 | RISK LOW | COST free (the bot collects the graduations; the test reads curves once) | EFFORT done |
     MY CALL: LET THE TEST DECIDE (about early December)
 
+352. Watch pump.fun's buyback itself, from the chain (the BOOST monitor, Oct 26)   [BUILT, ON]
+    The edge is pump.fun's buyback; the bot learnt of a change only from its shadow results, days late. Now, ten minutes
+    after each of its own graduations and 12 others an hour, it reads the buyback from the chain (the boost vault
+    funded at migration, the authority's buy_and_burn buys): SOL a coin, buys, their rhythm, first and last buy, who
+    signs, the share of graduations boosted. Calibrated Oct 25-26 on 120 graduations: all 62 SOL-quoted non-Mayhem coins
+    boosted, 17.584505 SOL each, 26-31 buys (median 29) every 12 s, the first ~2 s after migration, the last at 328-357
+    s, all signed by the same authority; Mayhem coins never funded. A change (12 of the last 20 outside its band; 7 of
+    20 for the share boosted) sends one message within ~1 h; false alarms well under one a year. Alerts only: only the
+    on-chain switch pauses buys, as before. `memebot report` and `memebot doctor` have its line.
+    research/BOOST_MONITOR_OCT26.md; memebot/strategy/buyback_watch.py; ~60-80 RPC requests an hour on its own client.
+    IMPORTANCE 7 | RISK - | COST ~60-80 RPC requests an hour | EFFORT done | MY CALL: KEEP ON
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

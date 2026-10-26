@@ -62,6 +62,8 @@ strategies:
     slow_market_max_grads: 0      # 40: no buys when 40 or fewer coins graduated in the last hour (#157);
                                   # 0 = off until its Nov 14 check holds (Telegram: /switch slowmarket)
     skip_mayhem: true             # pump.fun's Mayhem (AI-agent) coins get no BOOST buyback
+    buyback_watch: true           # read pump.fun's buyback from the chain after graduations; alert if it changes
+    buyback_watch_per_hour: 12    #   (alerts only; research/BOOST_MONITOR_OCT26.md)
     insider_alarm: false          # sell on the curve if the biggest holders at the buy sell 10% of their bag (#179)
     buy_wait_minutes: 120         # stop watching a trigger after this long
                                   # BOOST has no stop; it sells at g+30 under 1.1x (the hybrid), else on the

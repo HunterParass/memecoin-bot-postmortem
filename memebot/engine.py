@@ -327,6 +327,7 @@ class Engine:
         self._boost_seen: dict[str, float] = {}   # mint -> last scan that saw the watched coin (board or chain)
         self._opp_failed, self._opp_warned_at = 0, -1e18   # ledger writes that failed, and when that was last said
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
+        self.buyback_watch = None   # BuybackWatch: the buyback read from the chain (strategy/buyback_watch.py)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
@@ -2166,7 +2167,10 @@ class Engine:
         self.store.kv_set("pumpswap_config", conf)
         if before is None:
             return False   # first read: nothing to compare with
-        diff = ", ".join(f"{k} {before.get(k)} -> {v}" for k, v in conf.items() if before.get(k) != v)
+        # a field the bot only started reading (boost_authority, Oct 26) isn't a change
+        diff = ", ".join(f"{k} {before.get(k)} -> {v}" for k, v in conf.items() if k in before and before[k] != v)
+        if not diff:
+            return False
         msg = f"pump.fun changed PumpSwap's settings: {diff}."
         if self.boost_switched_off:
             msg += " The BOOST buyback is OFF: BOOST stops buying until it's back."
@@ -2203,6 +2207,15 @@ class Engine:
         self.store.event("platform", msg, ts=self.clock.now())
         await self.notifier.send("error", msg)
         return True
+
+    async def buyback_watch_once(self) -> int:
+        """The BOOST buyback's own numbers (SOL a coin, buys, their rhythm, who signs, the share boosted), read from the
+        chain ten minutes after the bot's graduations and a sample of the others: a message when they change. Alerts
+        only, nothing in the trading reads it (strategy/buyback_watch.py). Returns how many graduations it read."""
+        if self.buyback_watch is None or self.offline_since is not None:
+            return 0
+        own = {t.mint for t in self.shadow.trades} if self.shadow is not None else set()
+        return await self.buyback_watch.once(self.clock.now(), own, self.notifier)
 
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
@@ -3829,6 +3842,8 @@ class Engine:
             if self.pool_prices is not None:
                 tasks.append(asyncio.create_task(self._loop("boost_watch", self.boost_watch_once, 3600.0)))
                 tasks.append(asyncio.create_task(self._loop("program_watch", self.program_watch_once, 3600.0)))
+            if self.buyback_watch is not None:
+                tasks.append(asyncio.create_task(self._loop("buyback_watch", self.buyback_watch_once, 60.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))

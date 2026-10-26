@@ -336,6 +336,15 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                                    record_api=record_api)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
         bc = cfg.strategies.boost
+        if bc.buyback_watch:
+            from .data.solana_rpc import SolanaRpc
+            from .strategy.buyback_watch import BuybackWatch
+
+            # its own client: its reads must never queue behind the ones that price open positions
+            bb_rpc = SolanaRpc(cfg.api.rpc_url, 0.5 if PUBLIC_RPC_HOST in cfg.api.rpc_url else 1.0,
+                               timeout_s=cfg.api.timeout_s, max_retries=0)
+            clients.append(bb_rpc)
+            engine.buyback_watch = BuybackWatch(store, bb_rpc, bc.buyback_watch_per_hour)
         if (bc.insider_alarm or bc.insider_alarm_watch) and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             from .data.solana_rpc import SolanaRpc
             from .strategy.insider_alarm import InsiderAlarm
@@ -1434,6 +1443,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         console.print(text, markup=False, highlight=False)
 
     book, now = boost_book(cfg, store), _time.time()
+    from .strategy.buyback_watch import report_lines as buyback_watch_lines
+
     if book.trades:
         for line in book.scorecard(now):
             plain(line)
@@ -1454,6 +1465,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         bbl = book.buyback_line(awake, now)
         if bbl:
             plain(bbl)
+        for line in buyback_watch_lines(store, now):   # the buyback itself, read from the chain (mechanism only)
+            plain(line)
         cap = book.capture_line(now)
         for line in book.daily_lines(now) + book.jackpot_lines(now) + ([cap] if cap else []) \
                 + book.version_lines(now, rows):
@@ -1514,6 +1527,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         slip = book.slippage_line(now)
         if slip:
             plain(slip)
+    elif cfg.strategies.boost.enabled:   # the buyback monitor reads graduations, not the rule's triggers
+        for line in buyback_watch_lines(store, now):
+            plain(line)
     from .analysis.grad_baseline import baseline_line
 
     try:
@@ -2367,6 +2383,11 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
         for ok, text in journal_checks(store, cfg, now, policy_fingerprint(cfg, FILL_MODEL)):   # mechanics only
             line(ok, text)
+        if cfg.strategies.boost.enabled:
+            from .strategy.buyback_watch import doctor_lines
+
+            for ok, text in doctor_lines(store, now):   # pump.fun's buyback on-chain and its switch
+                line(ok, text)
         errors = store.query("SELECT message, COUNT(*) n FROM events WHERE kind='error' AND ts >= ? "
                              "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
         line(not errors, "errors in the last 24 h: " + ("none" if not errors else

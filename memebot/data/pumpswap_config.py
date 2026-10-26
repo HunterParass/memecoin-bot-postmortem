@@ -31,6 +31,7 @@ def decode_config(raw: bytes) -> dict | None:
         "protocol_fee_bps": u64(48),
         "coin_creator_fee_bps": u64(313),
         "buyback_bps": u64(899),
+        "boost_authority": str(Pubkey.from_bytes(raw[907:939])),   # who signs the buybacks (IDL, live Oct 26)
         "boost_enabled": bool(raw[939]),
     }
 

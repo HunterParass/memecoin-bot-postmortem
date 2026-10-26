@@ -101,7 +101,7 @@ def test_pumpswap_global_config_still_decodes_the_boost_switch_and_its_authority
     data = raw(fx["account"])
     assert len(data) == 949
     assert decode_config(data) == {"lp_fee_bps": 20, "protocol_fee_bps": 5, "coin_creator_fee_bps": 5,
-                                   "buyback_bps": 5000, "boost_enabled": True}
+                                   "buyback_bps": 5000, "boost_authority": BOOST_AUTHORITY, "boost_enabled": True}
     # the IDL's boost_authority (pubkey at 907, right before boost_enabled at 939) is the agent whose buys the engine
     # times the BOOST sale on
     assert str(Pubkey.from_bytes(data[907:939])) == BOOST_AUTHORITY
