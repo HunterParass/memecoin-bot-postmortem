@@ -36,6 +36,10 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   fresh config (`memebot init --bankroll 0.8`), storage.db_path=data/laptop.db, starting_balance 10,
   risk_per_trade_pct 0.3, min/max position 0.05/0.1 SOL, money_manager on (target 10). Paper only. Keep the laptop's
   journal apart; never copy certify_tests.json between computers.
+- UPDATE_INSTRUCTIONS.md (repo root, temporary): the owner's step-by-step for the PC's first update. It pins the
+  hash to install (the reviewed commit before the note: 2f569d8ffeaa1257). After ANY new commit, move that hash
+  to the newest code commit (never the note's own commit) in both places in the note. Delete the note after the
+  PC's update.
 - When the PC is back: docs/RUNBOOK.md section 1 (stop the laptop bot first; the FIRST update is by hand because the
   PC's Oct 18 version has no `memebot update`: git fetch, check the diff doesn't touch .env/config.yaml/data, merge
   --ff-only the hash Claude gives, restart Windows so the supervisor reloads; then doctor --net, net-check,
