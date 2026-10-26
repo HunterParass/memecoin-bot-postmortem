@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS migration_curves (
     mint TEXT NOT NULL, migrated_at REAL NOT NULL, minute INTEGER NOT NULL, ts REAL, price REAL, liq REAL,
     PRIMARY KEY (mint, minute)
 );
+-- the after-graduation baseline reads the last 7 days (grad_baseline.py): ~70,000 rows a day are never pruned, and
+-- without this every daily summary scanned them all on the event loop (Oct 26, round 4: 4.5 s at 180 days)
+CREATE INDEX IF NOT EXISTS idx_migration_curves_at ON migration_curves(migrated_at);
 """
 
 

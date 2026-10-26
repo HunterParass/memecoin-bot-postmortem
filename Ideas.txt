@@ -4180,6 +4180,17 @@ and graduation price curves (`memebot migration-curve`).
     book (1-second data still needs swap-api).
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: TURN ON ONLY IF SWAP-API STARTS REFUSING AT HOME
 
+363. Does the bot slow down as its journal grows? A soak test to 180 days (Oct 26, round 4)   [FIXED SIX; SIZE OPEN]
+    research/SOAK_OCT26.md, research/soak_journal.py (generated journals, 70 triggers a day). Six reads that grew with
+    the journal and ran on the event loop, fixed with indexes and narrower reads (same results, tested): the
+    after-graduation baseline 4.3 s -> 1.75 s, buyback_due 49 -> 0.3 ms a minute, the certification's daily settle
+    1.68 s -> 43 ms (reads triggers from 2 days before its first due day), the report's three book reads, the watched
+    check, three more indexes. `memebot report` at 180 days 10.8 -> 7.4 s. The real problem is size: ~1.0 GB at 30
+    days, 3.6 GB at 180 (+16 MB a day), over half migration_curves (never pruned, read only for 7 days); backups at
+    backup_keep 7 would hold ~25 GB. Proposed, not built: prune migration_curves after 30 days then one VACUUM with
+    the bot stopped, backup_keep 3, a higher warn_size_mb. No trading decision or fingerprint changed.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: PRUNE THE CURVES BEFORE THE DISK FILLS (OWNER'S YES)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

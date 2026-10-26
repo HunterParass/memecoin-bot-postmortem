@@ -104,6 +104,8 @@ CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
 CREATE TABLE IF NOT EXISTS graduates (mint TEXT PRIMARY KEY, ts REAL NOT NULL, done INTEGER NOT NULL DEFAULT 0,
                                       next_try REAL NOT NULL DEFAULT 0, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_graduates_due ON graduates(done, ts);
+-- buyback_due's window, every minute on the event loop: without it a scan of every graduation kept (Oct 26, round 4)
+CREATE INDEX IF NOT EXISTS idx_graduates_ts ON graduates(ts);
 -- pump.fun's BOOST buyback as read from the chain for a sample of graduations (strategy/buyback_watch.py, Oct 26): ts
 -- is the graduation, data its buys, their times, the SOL spent and who signed. Mechanism only, no prices. Kept forever.
 CREATE TABLE IF NOT EXISTS buyback_probes (mint TEXT PRIMARY KEY, ts REAL NOT NULL, probed_at REAL NOT NULL,
@@ -138,6 +140,12 @@ CREATE TABLE IF NOT EXISTS price_ticks (mint TEXT NOT NULL, ts REAL NOT NULL, pr
                                         src TEXT);
 CREATE INDEX IF NOT EXISTS idx_ticks_mint_ts ON price_ticks(mint, ts);
 CREATE INDEX IF NOT EXISTS idx_eval_mint ON evaluations(mint);
+-- the daily prune and the nightly review's last day, both on the event loop: each scanned the whole table, the
+-- observations' kept forever (Oct 26, round 4)
+CREATE INDEX IF NOT EXISTS idx_eval_ts ON evaluations(ts);
+CREATE INDEX IF NOT EXISTS idx_obs_kind_ts ON observations(kind, ts);
+-- the newest equity row (the dashboard, every 2 s) and a day's rows (the watched hours): a row a minute, kept forever
+CREATE INDEX IF NOT EXISTS idx_equity_ts ON equity(ts);
 CREATE INDEX IF NOT EXISTS idx_trades_mint ON trades(mint);
 -- the market's pace before each BOOST buy (Ideas #157, Store.market_pace)
 CREATE INDEX IF NOT EXISTS idx_events_kind_ts ON events(kind, ts);
@@ -188,7 +196,13 @@ def asleep_s(row) -> float:
     """Seconds a stored position was open while the computer slept or the bot was off (0 if never). Such a
     trade wasn't watched, so its sale wasn't on time: reports leave it out."""
     try:
-        return float(json.loads(row["data"] or "{}").get("asleep_s") or 0.0)
+        data = row["data"]
+        # nearly all were never asleep, and their record says so in one place: no need to parse the rest (Oct 26,
+        # round 4: the report and the daily summary parsed every position ever closed, five times over in the report).
+        # The same answer as the parse (a key followed by ':', unescaped, once; tests/test_soak_oct26.py)
+        if data and data[:1] == "{" and '"asleep_s":0.0,' in data and data.count('"asleep_s"') == 1:
+            return 0.0
+        return float(json.loads(data or "{}").get("asleep_s") or 0.0)
     except (ValueError, TypeError, KeyError, IndexError):
         return 0.0
 

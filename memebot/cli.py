@@ -583,6 +583,7 @@ def boost_book(cfg, store, **kw):
         import time as _time  # what the running bot hasn't yet, in memory only
 
         book.policy_once(_time.time(), max_n=10**6, persist=False)
+        book.history_cache = True   # the report reads the whole book three times (Oct 26, round 4)
     return book
 
 

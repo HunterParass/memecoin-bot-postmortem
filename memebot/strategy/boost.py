@@ -1346,6 +1346,10 @@ class ShadowBook:
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
         self.model = None                            # GradModel: scores each trigger once its tape is in
         self._model_retry_at = 0.0
+        # a reader (boost_book without an api: the report, live-check) keeps all_trades' parse of the store while the
+        # journal is unchanged; the bot doesn't (it writes every minute, and the copy would only hold memory)
+        self.history_cache = False
+        self._history: tuple | None = None
         if store is not None:
             from ..analysis.grad_model import GradModel
 
@@ -3105,17 +3109,28 @@ class ShadowBook:
                      f"not {statistics.mean(t.ret_pct for t in stops):+.0f}%")
         return line
 
-    def all_trades(self) -> list[ShadowTrade]:
-        """Every shadow trade ever recorded (the store's full history, or memory without a store)."""
+    def all_trades(self, since: float = 0.0) -> list[ShadowTrade]:
+        """Every shadow trade ever recorded (the store's full history, or memory without a store); with `since`, the
+        ones triggered from then on."""
         if self.store is None:
-            return list(self.trades)
+            return [t for t in self.trades if t.ts >= since]
+        # Oct 26, round 4: `memebot report` parsed the whole book three times (certification, jackpots, capture), 1.3 s
+        # each at 180 days. Any write since, on this connection or another (data_version), parses it again.
+        conn = getattr(self.store, "conn", None)
+        mark = (conn.total_changes, conn.execute("PRAGMA data_version").fetchone()[0]) \
+            if self.history_cache and conn is not None and not since else None
         by_mint: dict[str, ShadowTrade] = {}
-        for d in self.store.shadow_load(0.0):
-            try:
-                by_mint[d["mint"]] = ShadowTrade(**d)
-            except (TypeError, KeyError):
-                continue
-        by_mint.update({t.mint: t for t in self.trades})  # memory is at least as fresh as the store
+        if mark is not None and self._history is not None and self._history[0] == mark:
+            by_mint.update(self._history[1])
+        else:
+            for d in self.store.shadow_load(since):
+                try:
+                    by_mint[d["mint"]] = ShadowTrade(**d)
+                except (TypeError, KeyError):
+                    continue
+            if mark is not None:
+                self._history = (mark, dict(by_mint))
+        by_mint.update({t.mint: t for t in self.trades if t.ts >= since})  # memory is at least as fresh as the store
         return sorted(by_mint.values(), key=lambda t: t.ts)
 
     def gate_trades(self, now: float) -> list[ShadowTrade]:

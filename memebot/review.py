@@ -97,7 +97,8 @@ class ReviewResult:
         d = self.data
         lines = [f"Daily review: {d['headline']} ({d['verdict']})"]
         for p in [p for p in d["proposals"] if tunable(p.get("setting"))][:3]:
-            lines.append(f"- {p['setting']}: {p['current']} -> {p['proposed']} ({p['confidence']}, n={p['evidence_count']})")
+            lines.append(f"- {p['setting']}: {p['current']} -> {p['proposed']} ({p['confidence']}, "
+                         f"n={p['evidence_count']})")
         if self.path:
             lines.append(f"Full report: {self.path}")
         return "\n".join(lines)
@@ -152,18 +153,20 @@ def build_context(store: Store, cfg: Config, now: float | None = None, hours: fl
             "entry_components": json.loads(ev[0]["components"]) if ev and ev[0]["components"] else None,
         })
     rep_window = build_report(trades_from_rows(closed))
-    from .cli import growth_index   # the drawdown with vault sweeps and paper top-ups taken out (Oct 14)
+    from .cli import growth_index  # the drawdown with vault sweeps and paper top-ups taken out (Oct 14)
 
     rep_all = build_report(trades_from_rows(all_closed),
                            growth_index(store, store.query("SELECT ts, equity_sol FROM equity ORDER BY ts")))
 
+    # "ORDER BY +id": the journal's order, as the scans these replaced gave it (the first ones win ties and the list's
+    # cut), read through the time indexes (Oct 26, round 4: both scanned their whole table on the event loop)
     rejects = Counter(_first_reason(r["hard_fails"]) for r in store.query(
-        "SELECT hard_fails FROM evaluations WHERE safety_passed=0 AND ts>=?", (since,)))
+        "SELECT hard_fails FROM evaluations WHERE safety_passed=0 AND ts>=? ORDER BY +id", (since,)))
     skips = Counter(plain(r["message"], 60) for r in store.query(
         "SELECT message FROM events WHERE kind='skip' AND ts>=?", (since,)))
 
     obs = store.query("SELECT mint, decision, traded, label_rug, label_pump, max_ret, min_ret, ret_4h, stage "
-                      "FROM observations WHERE done=1 AND kind='first' AND ts>=?", (since - 4 * 3600,))
+                      "FROM observations WHERE done=1 AND kind='first' AND ts>=? ORDER BY +id", (since - 4 * 3600,))
 
     def bucket(d: str | None, traded: int) -> str:
         d = d or ""

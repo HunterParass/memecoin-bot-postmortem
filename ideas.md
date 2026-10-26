@@ -90,7 +90,8 @@ landing paths (research/LANDING_OCT26.md, Ideas #360), cold sweep (research/COLD
 default, live only; the books check counts its moves), security backlog (TOTP for /update /sellall /switch
 /restart, a hashed requirements.lock, the --lan dashboard key, 16-char update hashes, normal slippage for /sellall).
 RPC budget (research/RPC_BUDGET_OCT26.md, Ideas #361), price data without pump.fun (Ideas #362, merged OFF: the
-owner decides whether GeckoTerminal-scored results count; Oct 26 ~15:35 UTC the owner said: leave it off for now).
+owner decides whether GeckoTerminal-scored results count; Oct 26 ~15:35 UTC the owner said: leave it off for now),
+soak test (research/SOAK_OCT26.md, Ideas #363: six slow reads fixed; the journal's size is the open problem).
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -121,6 +122,8 @@ Notes for that report (one line a topic, as merged):
   watch it. No effect on the edge; costs $49/month (Helius Developer) before live or above ~150 triggers a day.
 - Price data without pump.fun: GeckoTerminal's candles reproduce the book's results (+0.7 points a trade on F, a
   slight optimism). Off by default; only matters if pump.fun blocks the PC. No effect on the edge at home.
+- Soak: the bot stays fast to 180 days after six fixes; the journal grows ~16 MB a day (3.6 GB at 180 days, backups
+  ~25 GB). No effect on the edge; needs a pruning decision (migration_curves after 30 days).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
@@ -139,6 +142,10 @@ Strategy and research
 - Pace check around pump.fun's Oct 17 app fee (twelfth review B3): reported only.
 
 Robustness and operations
+- Journal size (soak test): prune migration_curves after 30 days + one VACUUM with the bot stopped (saves ~10.6 MB a
+  day), backup_keep 3, raise warn_size_mb (trips ~day 85). Ask the owner; deleting data is hard to undo.
+- Still on the event loop at 180 days: the after-graduation baseline (~2-3 s daily), the weekly model refit (4.5 s),
+  the review context (0.8 s): move to worker threads with their own read-only connections (recipes in SOAK_OCT26.md).
 - Switch the ~20 RPC calls that ask for `confirmed` commitment to `finalized` before Solana removes `confirmed`
   (landing study, Oct 26; under Alpenglow both read the same slot).
 - Helius Sender SWQoS-only as a second send (needs a signing-guard change for one capped tip): build only if the
@@ -147,7 +154,7 @@ Robustness and operations
   Telegram reminder the day a test can read.
 - A shared research/blind.py helper every study imports, refusing data after the cutoffs (one place for the dates).
 - Doctor: an uptime-days line (how many counting days each test has so far: 12 h+ of "up" records).
-- Alert when the journal or the -wal file grows unusually fast (the soak test will say what's normal).
+- Alert when the journal or the -wal file grows unusually fast (normal: ~16 MB a day at 70 triggers a day).
 - Re-run research/live_rehearsal.py automatically (fork, nothing sent) after every "pump.fun redeployed" alert.
 - Back up certify_tests.json and the verdict files with the nightly journal backup.
 - A post-mortem template for any real-money incident (what, when, journal rows, the fix).

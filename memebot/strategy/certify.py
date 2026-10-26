@@ -65,6 +65,7 @@ START_GRACE_S = 3600.0      # after a start the bot waits this long before writi
 # scored again) for at most this long after it ends; a trade whose hybrid is still scored on 1-minute candles then
 # counts its fixed sale (final_result)
 SCORING_WAIT_S = 48 * 3600.0
+SETTLE_LOOKBACK_S = 2 * 86400.0   # settle reads the triggers from this long before its first day due (_trades_from)
 # what a trade counts, in the fingerprint (2: final_result; 3-4, Oct 21: bot_would_buy; 5, the sixth review: the lower
 # of a candle-scored hybrid and its fixed sale, the calendar's last 14 days; 6, the seventh review: only a recorded
 # "pass" of the rule's checks, and the last 14 days all settled; 7, Oct 26, the tail study: the last 28 days, 20 with
@@ -518,14 +519,25 @@ def _next_day(test: dict, days: list[Cohort]) -> float:
     return day_start(days[-1].day) + 86400 if days else test["start"]
 
 
+def _trades_from(book, start: float) -> list:
+    """The book's trades that can count on `start`'s day or later. A trade counts on the day of its replay's buy
+    (entry_ts), which comes at most HOLD_S (6 h) after its trigger: the triggers from SETTLE_LOOKBACK_S before on
+    are all of them (Oct 26, round 4: the whole book was parsed on the bot's event loop at each day's settling, 1.5 s
+    at 180 days)."""
+    try:
+        return book.all_trades(since=start - SETTLE_LOOKBACK_S)
+    except TypeError:   # a book without the filter (a stand-in): all of it, as before
+        return book.all_trades()
+
+
 def settle(store, book, now: float, test: dict) -> int:
     """Write every day of the running test that ended LEDGER_AT_S ago and isn't in the ledger yet. Returns how many.
-    Cheap when nothing is due (one journal read); reads the whole shadow book only when a day is."""
+    Cheap when nothing is due (one journal read); reads the shadow book from the first day due only when one is."""
     days = ledger(store, test)
     nxt = _next_day(test, days)
     if nxt >= end_of(test) or now < nxt + 86400 + LEDGER_AT_S:
         return 0
-    trades = eligible(book, book.all_trades())
+    trades = eligible(book, _trades_from(book, nxt))
     new = cohorts(trades, lambda t: final_result(book, t), now, nxt, until=end_of(test), res=reserve(book),
                   due_s=LEDGER_AT_S)
     # a day is written only once its trades have their final scores (or SCORING_WAIT_S after it ended)

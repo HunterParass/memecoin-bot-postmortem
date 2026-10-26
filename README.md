@@ -135,7 +135,7 @@ needs a free Helius API key in `.env` as `HELIUS_API_KEY`).
 - **Trade feed for graduated tokens**: bonding-curve tokens get wallet-level trade data from PumpPortal;
   graduated and established tokens now get it too, for free, from GeckoTerminal's latest-trades feed
   (open positions first, then the best candidates, within the free rate limit).
-- **Graduation price curves**: every graduation's price is saved each minute for 20 minutes.
+- **Graduation price curves**: every graduation's price is saved each minute for 120 minutes (`crowd.migration_curve_minutes`).
   `memebot migration-curve` shows the typical path, so you can see from real data when buying is cheapest.
 
 ### Trading around the crowd
