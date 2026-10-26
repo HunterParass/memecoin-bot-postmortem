@@ -35,7 +35,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from .config import PUBLIC_RPC_HOST, Config, Secrets, live_trading_confirmed, load_config, load_dotenv, LIVE_CONFIRM_ENV
+from .config import LIVE_CONFIRM_ENV, PUBLIC_RPC_HOST, Config, Secrets, live_trading_confirmed, load_config, load_dotenv
 
 console = Console()
 log = logging.getLogger("memebot")
@@ -98,7 +98,8 @@ def cmd_init(args: argparse.Namespace) -> int:
             console.print(f"[green]created {dst}[/]")
     if args.bankroll:
         _print_fee_drag(load_config(args.config) if Path(args.config).exists() else Config())
-    console.print("Next: edit .env (Jupiter API key, RPC), then run [bold]memebot check <mint>[/] or [bold]memebot run[/].")
+    console.print("Next: edit .env (Jupiter API key, RPC), then run [bold]memebot check <mint>[/] or "
+                  "[bold]memebot run[/].")
     return 0
 
 
@@ -122,13 +123,14 @@ def _print_fee_drag(cfg: Config) -> None:
 
 
 async def _check(cfg: Config, secrets: Secrets, mint: str, size_sol: float) -> int:
+    import time
+
     from .analysis.scoring import score_token
     from .discovery.sources import resolve_stage
     from .models import Candidate
     from .risk.costs import CostModel
     from .strategy.base import EvalContext
     from .strategy.strategies import build_strategies
-    import time
 
     market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets)
     try:
@@ -180,7 +182,8 @@ async def _check(cfg: Config, secrets: Secrets, mint: str, size_sol: float) -> i
                           ("-" if s.enabled else "disabled"))
             cost = CostModel(cfg.execution).round_trip(size_sol, cand.stage, snap.liquidity_usd, snap.sol_price_usd,
                                                        snap.market_cap_usd, snap.dex_id, snap.age_hours(now))
-            t.add_row(f"round-trip cost @ {size_sol} SOL", f"{cost.total_pct:.1f}% (fees {cost.venue_pct + cost.aggregator_pct:.1f}%, "
+            t.add_row(f"round-trip cost @ {size_sol} SOL",
+                      f"{cost.total_pct:.1f}% (fees {cost.venue_pct + cost.aggregator_pct:.1f}%, "
                       f"tx {cost.fixed_pct:.1f}%, impact {cost.impact_pct:.1f}%)")
         console.print(t)
         return 0 if safety.passed else 1
@@ -196,13 +199,13 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) -> int:
     from .data.pumpportal import PumpPortalStream, PumpPortalTrader
-    from .supervisor import HEARTBEAT_ENV, RESTART_ENV
-    from .utils.net import NET
     from .discovery.sources import poll_dexscreener, poll_jupiter
     from .engine import Engine
     from .execution.paper import PaperExecutor
     from .notify.telegram import MultiNotifier, Notifier, TelegramNotifier
     from .portfolio.store import Store
+    from .supervisor import HEARTBEAT_ENV, RESTART_ENV
+    from .utils.net import NET
 
     store = Store(cfg.storage.db_path)
     market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets, store)
@@ -227,8 +230,8 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
 
         if cfg.execution.router != "build":
             console.print(f"[red]Not starting real money with execution.router {cfg.execution.router!r}:[/] it signs "
-                          "transactions built whole by Jupiter's /order or PumpPortal, which the bot can only simulate, "
-                          "not check instruction by instruction (outside review, round 5). Set it back: "
+                          "transactions built whole by Jupiter's /order or PumpPortal, which the bot can only "
+                          "simulate, not check instruction by instruction (outside review, round 5). Set it back: "
                           "`memebot set execution.router=build`.")
             return 1
         wallet = Wallet.from_secrets(secrets)
@@ -448,8 +451,8 @@ def cmd_set(args: argparse.Namespace) -> int:
         number = yaml.safe_load(raw) if raw.strip() else None
         if isinstance(number, (int, float)) and not isinstance(number, bool):
             if name.endswith("_frac") and not 0 < number <= 1:
-                console.print(f"[red]Not changed:[/] {key.strip()} is a fraction (0.85 = 85%), so {raw.strip()} can't be "
-                              f"right")
+                console.print(f"[red]Not changed:[/] {key.strip()} is a fraction (0.85 = 85%), so {raw.strip()} "
+                              f"can't be right")
                 return 1
             if name.endswith("_pct") and 0 < number < 1:
                 console.print(f"[yellow]Note:[/] {key.strip()} is in percent: {raw.strip()} means {number}%, not "
@@ -504,9 +507,8 @@ def warn_stale_settings(path: str) -> list[str]:
 
 def boost_book(cfg, store, **kw):
     """The BOOST shadow book with the bot's own exits (the report's exit-timing line measures from its sale time)."""
-    from .strategy.boost import ShadowBook
-
     from .risk.costs import CostModel
+    from .strategy.boost import ShadowBook
 
     ex = cfg.exits_for("boost")
     kw.setdefault("costs", CostModel(cfg.execution))
@@ -514,7 +516,7 @@ def boost_book(cfg, store, **kw):
                       curve_time_stop_s=ex.time_stop_minutes * 60 if ex.time_stop_minutes < 1e6 else None,
                       hybrid_at_s=ex.boost_hybrid_at_s, hybrid_hold_x=ex.boost_hybrid_hold_x, **kw)
     if "api" not in kw and store is not None:   # a reader of the journal (report, live-check, dashboard): score
-        import time as _time                   # what the running bot hasn't yet, in memory only
+        import time as _time  # what the running bot hasn't yet, in memory only
 
         book.policy_once(_time.time(), max_n=10**6, persist=False)
     return book
@@ -911,8 +913,8 @@ def cmd_sandwich_check(args: argparse.Namespace) -> int:
 
 
 def cmd_tax_export(args: argparse.Namespace) -> int:
-    """Ideas #260: the year's real trades as CSV files valued in CAD, for an accountant (general information, not tax
-    advice)."""
+    """Ideas #260: the year's real trades as a Canadian tax ledger in CAD, for an accountant (general information, not
+    tax advice; research/TAX_CANADA_OCT26.md)."""
     import datetime as _dt
 
     from .portfolio import tax
@@ -923,14 +925,28 @@ def cmd_tax_export(args: argparse.Namespace) -> int:
     if not Path(path).exists():
         console.print(f"[yellow]no journal at {path} yet[/]")
         return 1
-    year = args.year or _dt.datetime.now(_dt.timezone.utc).year
-    ex = tax.build(Store(path), year, include_paper=args.include_paper, fetch=None if args.offline else tax.fetch_boc)
-    folder = Path(args.out or f"tax_{year}{'_paper' if args.include_paper else ''}")
-    files = tax.write(ex, folder, year, args.include_paper)
-    for line in tax.summary_lines(ex, year, args.include_paper):
+    try:
+        tz = tax.tz_of(getattr(args, "tz", None))
+    except Exception as exc:   # an unknown zone, or Windows without the tzdata package
+        console.print(f"[red]time zone {args.tz!r} not found ({exc}); on Windows `pip install tzdata`, or use "
+                      f"--tz local[/]")
+        return 2
+    year = args.year or (_dt.datetime.now(tz) if tz else _dt.datetime.now()).year
+    method = getattr(args, "method", None) or "business"
+    store = Store(path)
+    rates = tax.default_rates(store, getattr(args, "rates", None) or "coinbase", tax.local_day(tz),
+                              online=not args.offline)
+    sol_cost = getattr(args, "sol_cost", None)
+    inventory = getattr(args, "inventory", None) or "lcm"
+    ex = tax.build(store, year, method, args.include_paper, inventory=inventory, rates=rates, tz=tz,
+                   sol_cost=sol_cost)
+    tax.save_rates(store, rates)   # a later run, or one offline, gets the same numbers
+    lines = tax.summary_lines(ex, args.include_paper, sol_cost, inventory)
+    files = tax.write(ex, *tax.paths_for(args.out, year, method, args.include_paper), lines)
+    for line in lines:
         console.print(line, markup=False, highlight=False)
     console.print(f"\nWrote {', '.join(str(f) for f in files)}")
-    if not ex.transactions and not args.include_paper:
+    if not ex.txs and not args.include_paper:
         console.print("No real trades that year (paper trades are left out; --include-paper adds them, marked).")
     return 0
 
@@ -1080,9 +1096,11 @@ def cmd_simulate(args: argparse.Namespace) -> int:
             console.print(line)
         st = res.stats
         console.print(f"candidates {st.candidates}  evaluations {st.evaluations}  safety rejects "
-                      f"{st.safety_rejects}  signals {st.signals}  entries {st.entries}  failed orders {st.failed_orders}")
+                      f"{st.safety_rejects}  signals {st.signals}  entries {st.entries}  "
+                      f"failed orders {st.failed_orders}")
         if st.skipped:
-            console.print("skipped: " + ", ".join(f"{k}={v}" for k, v in sorted(st.skipped.items(), key=lambda kv: -kv[1])))
+            console.print("skipped: " + ", ".join(f"{k}={v}" for k, v in sorted(st.skipped.items(),
+                                                                                key=lambda kv: -kv[1])))
     if len(seeds) > 1:
         avg = sum(total_ret) / len(total_ret)
         console.rule(f"average return over {len(seeds)} runs: {avg:+.1f}% "
@@ -1328,7 +1346,8 @@ def _account_moves(store) -> tuple[list[tuple[float, float]], float]:
 
     moves: list[tuple[float, float]] = []
     try:
-        moves += [(r["ts"], float(r["sol_amount"] or 0.0)) for r in store.query("SELECT ts, sol_amount FROM vault_sweeps")]
+        moves += [(r["ts"], float(r["sol_amount"] or 0.0))
+                  for r in store.query("SELECT ts, sol_amount FROM vault_sweeps")]
     except Exception as exc:   # an older journal: no sweeps
         log.debug("vault sweeps unreadable: %s", exc)
     tops = topups(store)
@@ -1404,8 +1423,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         console.print(line)
     if slept:
         net = sum(r["pnl_sol"] or 0.0 for r in slept)
-        console.print(f"Kept apart (not in the numbers above): {len(slept)} unwatched trade(s), the bot wasn't watching "
-                      f"when they should have sold; net {net:+.4f} SOL together:", markup=False, highlight=False)
+        console.print(f"Kept apart (not in the numbers above): {len(slept)} unwatched trade(s), the bot wasn't "
+                      f"watching when they should have sold; net {net:+.4f} SOL together:", markup=False,
+                      highlight=False)
         for r in sorted(slept, key=lambda r: r["closed_at"] or 0)[-10:]:
             pct = (r["pnl_sol"] or 0.0) / r["entry_sol"] * 100 if r["entry_sol"] else 0.0
             console.print(f"  {r['symbol']:<12} {pct:+6.0f}%  {unwatched(r)}", markup=False, highlight=False)
@@ -1553,12 +1573,13 @@ def cmd_report(args: argparse.Namespace) -> int:
               f"{cfg.strategies.boost.live_min_shadow_days:.0f}+ days averaging above "
               f"{cfg.strategies.boost.live_min_shadow_avg_pct:+.0f}% by more than luck; "
               f"see research/LIVE_READINESS.md)")
-        from .portfolio.growth import report_lines   # Ideas #294 / #298: the size the gate's trades support
+        from .portfolio.growth import report_lines  # Ideas #294 / #298: the size the gate's trades support
 
         for line in report_lines(book, cfg, now):
             plain(line)
     rejects = store.query(
-        "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails ORDER BY n DESC LIMIT 8")
+        "SELECT hard_fails, COUNT(*) n FROM evaluations WHERE safety_passed=0 GROUP BY hard_fails "
+        "ORDER BY n DESC LIMIT 8")
     if rejects:
         console.print("Top safety rejections:")
         for r in rejects:
@@ -1575,7 +1596,8 @@ def cmd_wallet(args: argparse.Namespace) -> int:
         except WalletError as exc:
             console.print(f"[red]{exc}[/]")
             return 1
-        console.print(f"[green]New wallet created[/]: {w.pubkey}\nKeypair file: {args.path} (readable by your user only)\n"
+        console.print(f"[green]New wallet created[/]: {w.pubkey}\nKeypair file: {args.path} "
+                      "(readable by your user only)\n"
                       f"Add to .env: MEMEBOT_WALLET_KEYPAIR_PATH={args.path}\n"
                       "[bold]Back this file up somewhere safe and offline. Anyone with it controls the funds.[/]")
         return 0
@@ -1667,10 +1689,13 @@ async def _swap_check(cfg: Config, secrets: Secrets, mints: list[str], sol: floa
                 try:
                     coins, _ = await pump.scan_coins(graduated=graduated)
                 except ApiError as exc:
-                    console.print(f"[yellow]pump.fun didn't list coins ({exc}); try again in a minute or pass --mint[/]")
+                    console.print(f"[yellow]pump.fun didn't list coins ({exc}); try again in a minute or pass "
+                                  "--mint[/]")
                     coins = []
-                coins = [c for c in coins if (c.get("usd_market_cap") or 0) > 8000 and c.get("program") in (None, "pump")
-                         and (c.get("pump_swap_pool") or c.get("pool_address") or not graduated)]   # BOOST sells on PumpSwap
+                # BOOST sells on PumpSwap
+                coins = [c for c in coins if (c.get("usd_market_cap") or 0) > 8000
+                         and c.get("program") in (None, "pump")
+                         and (c.get("pump_swap_pool") or c.get("pool_address") or not graduated)]
                 if coins:
                     mints.append(coins[0]["mint"])
         if not mints:
@@ -1965,8 +1990,8 @@ def cmd_find_insiders(args: argparse.Namespace) -> int:
     console.print("\n[bold]Never copy[/] the 'dumps on followers' and 'fast flipper' wallets: the people who buy "
                   "right behind them lose. They're good fade candidates (copytrade.mode: fade).")
     if cands:
-        console.print("Copy candidates to paper-test (config.yaml):\n  strategies:\n    copytrade:\n      enabled: true\n"
-                      "      wallets:\n" + "\n".join(f"        - {w}" for w in cands))
+        console.print("Copy candidates to paper-test (config.yaml):\n  strategies:\n    copytrade:\n"
+                      "      enabled: true\n      wallets:\n" + "\n".join(f"        - {w}" for w in cands))
     else:
         console.print("No copy candidates yet: a wallet needs early buys on 3+ coins with a known outcome, "
                       "graduating clearly more often than the rest. Outcomes come from the bot's BOOST shadow "
@@ -2010,7 +2035,8 @@ def cmd_backtest_boost(args: argparse.Namespace) -> int:
 
         split = floats(args.split_stop)
         rules = ShadowVariant(feature_min=bounds(args.min), feature_max=bounds(args.max),
-                              entry_frac=args.entry_frac, max_climb_min=args.max_climb, stop_pct=args.stop, split_stop=tuple(split) if split else None,
+                              entry_frac=args.entry_frac, max_climb_min=args.max_climb, stop_pct=args.stop,
+                              split_stop=tuple(split) if split else None,
                               exit_after_s=args.exit_after, curve_time_stop_min=args.curve_stop_min,
                               take_pct=args.take, take_after_s=args.take_after, confirm_pct=args.confirm,
                               max_below_peak_pct=args.max_below_peak, min_frac=args.min_frac,
@@ -2223,7 +2249,8 @@ def cmd_capacity(args: argparse.Namespace) -> int:
     console.print(f"A trade costs ~{k * 100:.1f}% of itself per SOL of size in price impact (buy on the curve at "
                   f"~{cap.BUY_FRAC:.0%} + sale into the pool); the bot puts {frac:.0%} of the bankroll in a trade.",
                   highlight=False)
-    console.print("  edge | best trade | bankroll for it | SOL a trade | SOL a day (70) | stops paying at", highlight=False)
+    console.print("  edge | best trade | bankroll for it | SOL a trade | SOL a day (70) | stops paying at",
+                  highlight=False)
     for e in sorted({2.0, 4.0, 6.0, 10.0, mm.assumed_edge_pct}):
         best = cap.optimal_size_sol(e)
         console.print(f"{e:>5g}% | {best:>6.2f} SOL | {best / frac if frac else 0:>11.1f} SOL | "
@@ -2514,9 +2541,9 @@ def cmd_resume_strategy(args: argparse.Namespace) -> int:
 
 
 def cmd_reset_kill_switch(args: argparse.Namespace) -> int:
-    from .portfolio.store import Store
-
     import time as _time
+
+    from .portfolio.store import Store
 
     cfg = load_config(args.config)
     store = Store(cfg.storage.db_path)
@@ -2591,19 +2618,33 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--net", action="store_true", help="also test every service (slower)")
     sh.add_argument("--out", default=None, help="file to write (default: memebot_share_<date>.txt)")
     sh.set_defaults(fn=cmd_share)
-    tx = sub.add_parser("tax-export", help="the year's real trades as CSV files valued in Canadian dollars, for an "
-                                            "accountant (general information, not tax advice)")
+    tx = sub.add_parser("tax-export", help="the year's real trades as a Canadian tax ledger in CAD, plus a Koinly "
+                                            "CSV, for an accountant (general information, not tax advice)")
     tx.add_argument("--db", default=None)
-    tx.add_argument("--year", type=int, default=None, help="calendar year, UTC (default: this year)")
-    tx.add_argument("--out", default=None, help="folder to write (default: tax_<year>)")
+    tx.add_argument("--year", type=int, default=None, help="calendar year in --tz (default: this year)")
+    tx.add_argument("--out", default=None, help="the ledger's .csv file (Koinly and summary files beside it), or a "
+                                                "folder (default: tax_<year>)")
+    tx.add_argument("--method", choices=["business", "capital"], default="business",
+                    help="business: inventory, all of the profit is income (likely for a bot); capital: gains, half "
+                         "taxable, superficial losses denied (default business)")
+    tx.add_argument("--inventory", choices=["lcm", "fmv"], default="lcm",
+                    help="business: value year-end holdings at the lower of cost and market (lcm) or at market")
+    tx.add_argument("--rates", choices=["coinbase", "fill"], default="coinbase",
+                    help="SOL/USD from Coinbase's hourly candles, or the bot's own price at each fill; either x the "
+                         "Bank of Canada's USD/CAD")
+    tx.add_argument("--sol-cost", type=float, default=None,
+                    help="CAD a SOL for SOL the journal didn't see arrive (your deposits; default: market value)")
+    tx.add_argument("--tz", default="local", help="the time zone of your tax year: local (default), UTC or a name "
+                                                  "like America/Toronto")
     tx.add_argument("--include-paper", action="store_true", help="add paper trades, marked as paper (a dry run)")
-    tx.add_argument("--offline", action="store_true", help="don't fetch exchange rates; use the cached ones")
+    tx.add_argument("--offline", action="store_true", help="don't fetch rates; use the cached ones")
     tx.set_defaults(fn=cmd_tax_export)
     tg = sub.add_parser("telegram-setup", help="connect the bot to your Telegram: checks the token, finds your chat "
                                                "id, writes .env and config.yaml, sends a test message")
     tg.add_argument("--token", help="the BotFather token (default: TELEGRAM_BOT_TOKEN in .env, else asks)")
     tg.add_argument("--chat-id", help="skip the wait and use this chat id")
-    tg.add_argument("--allow-update", action="store_true", help="also allow /update <hash> (install a listed version + restart)")
+    tg.add_argument("--allow-update", action="store_true",
+                    help="also allow /update <hash> (install a listed version + restart)")
     tg.add_argument("--env", default=".env", help="the .env file to write (default: .env)")
     tg.add_argument("--wait", type=float, default=180.0, help="seconds to wait for your message (default 180)")
     tg.set_defaults(fn=cmd_telegram_setup)
@@ -2642,7 +2683,8 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--min-change-5m", type=float, default=3.0)
     bt.add_argument("--min-volume-accel", type=float, default=1.5)
     bt.add_argument("--confirmations", type=int, default=2)
-    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush", "survivor", "macd"], default="momentum",
+    bt.add_argument("--rule", choices=["momentum", "base", "migration", "flush", "survivor", "macd"],
+                    default="momentum",
                     help="momentum breakout (default), base-then-breakout, post-graduation entry, flush reversal, "
                          "survivor, or the viral MACD strategy")
     bt.add_argument("--compare", action="store_true", help="run every rule against random entries in one table")
@@ -2692,7 +2734,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="equity, today's PnL, halts and open positions").set_defaults(fn=cmd_status)
     sc = sub.add_parser("swap-check", help="dry-run the fee-free swap route (router: build) on live coins; "
                         "nothing is signed or sent")
-    sc.add_argument("--mint", action="append", help="coin to test (repeatable); default: one on the curve, one graduated")
+    sc.add_argument("--mint", action="append",
+                    help="coin to test (repeatable); default: one on the curve, one graduated")
     sc.add_argument("--sol", type=float, default=0.02, help="size of the test buy in SOL")
     sc.set_defaults(fn=cmd_swap_check)
     fi = sub.add_parser("find-insiders", help="score the wallets in coins' opening minutes (who buys first, "

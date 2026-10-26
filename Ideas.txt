@@ -2550,6 +2550,11 @@ and graduation price curves (`memebot migration-curve`).
     USD/CAD (the last published day for weekends and holidays), cached in the journal. Paper trades are left out
     unless --include-paper. Not in it: wallet deposits/withdrawals and SOL's own gain while held (said in the
     summary; keep the wallet's explorer history too).
+    REBUILT Oct 26 (research/TAX_CANADA_OCT26.md): a ledger with one row per acquisition and disposal (SOL's own
+    gain included), CAD from Coinbase's hourly SOL/USD x the Bank of Canada (or --rates fill), average cost per
+    identical asset, --method business (inventory, lower of cost and market at year end, failed fees as
+    expenses) or capital (half taxable, superficial losses denied: almost every SOL loss), each year end's
+    holdings, every year's totals and a Koinly-format CSV. Replaces transactions.csv and positions.csv.
     IMPORTANCE 6 | RISK - | COST free | EFFORT M | MY CALL: BUILT
 
 
