@@ -4197,6 +4197,16 @@ and graduation price curves (`memebot migration-curve`).
     the bot stopped, backup_keep 3, a higher warn_size_mb. No trading decision or fingerprint changed.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: PRUNE THE CURVES BEFORE THE DISK FILLS (OWNER'S YES)
 
+364. BOOST on coins quoted in USDC or PUMP? (Oct 26, round 4; follows #339)   [TESTED: NO]
+    research/QUOTE_COINS_BOOST_OCT26.md, research/quote_boost_study.py (chain, IDLs, Jupiter quotes, GeckoTerminal;
+    outcomes only for coins that graduated before Oct 17). The buyback is the same on them (20.69% of the quote, paid
+    in the coin's own quote token, same agent, ~29 buys 12 s apart ending ~340-348 s), but they are few: ~13-14 PUMP and
+    ~2 USDC boosted graduations a day (+5-6% coins). On graduates of Oct 3-16 the rule's replay made -1.6% (300 s
+    sale) / +2.4% (hybrid) a buy on PUMP coins against +11.3% / +14.7% on SOL coins: 13-15 points worse, and a loss
+    once any never-graduates count. USDC: 6 buys, unreadable. Trading them needs changes in ~10 places and a new
+    certification test, for ~3 buys a day two slots mostly can't take. No forward test.
+    IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: DROP
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

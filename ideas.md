@@ -94,9 +94,9 @@ default, live only; the books check counts its moves), security backlog (TOTP fo
 /restart, a hashed requirements.lock, the --lan dashboard key, 16-char update hashes, normal slippage for /sellall).
 RPC budget (research/RPC_BUDGET_OCT26.md, Ideas #361), price data without pump.fun (Ideas #362, merged OFF: the
 owner decides whether GeckoTerminal-scored results count; Oct 26 ~15:35 UTC the owner said: leave it off for now),
-soak test (research/SOAK_OCT26.md, Ideas #363: six slow reads fixed; the journal's size is the open problem).
-Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
-paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
+soak test (research/SOAK_OCT26.md, Ideas #363: six slow reads fixed; the journal's size is the open problem),
+USDC/PUMP-quoted coins (research/QUOTE_COINS_BOOST_OCT26.md, Ideas #364: NO).
+Still running: jackpot-day drivers (the last one).
 Merge each as it reports (the owner asked: "merge them as they come in").
 When ALL of round 4 is merged: give the owner a SHORT report: what each topic researched or built, and whether it
 changes the edge or the numbers (the expected result a buy, costs, GO timing, sizing) and how.
@@ -130,6 +130,8 @@ Notes for that report (one line a topic, as merged):
   slight optimism). Off by default; only matters if pump.fun blocks the PC. No effect on the edge at home.
 - Soak: the bot stays fast to 180 days after six fixes; the journal grows ~16 MB a day (3.6 GB at 180 days, backups
   ~25 GB). No effect on the edge; needs a pruning decision (migration_curves after 30 days).
+- Quote coins: USDC/PUMP-quoted coins get the same buyback but the rule does 13-15 points a buy worse on PUMP coins
+  and there are only ~16 a day. No change to the edge; don't extend.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

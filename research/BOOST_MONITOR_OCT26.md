@@ -45,8 +45,9 @@ Oct 26:
   vault into the pool and burning the tokens it buys. The **last buy closes the vault** (42 of 42 coins in the first
   pass).
 - **The pool's virtual SOL keeps the funded amount**, which is why the #241 watch can't see the buying itself.
-- **Mayhem and non-SOL coins get nothing.** A Mayhem coin's migration names the vault but never funds it. Coins quoted
-  in other tokens get no vault at all.
+- **Mayhem coins get nothing.** A Mayhem coin's migration names the vault but never funds it. CORRECTED Oct 26
+  (research/QUOTE_COINS_BOOST_OCT26.md): coins quoted in USDC or PUMP do get a buyback, paid from a vault in their own
+  quote token (20.69% of the quote, the same agent and rhythm); this monitor looks only for a wrapped-SOL vault.
 - **The vault's history has extra transactions.** Besides the buys, other wallets retry the migration in the first
   0-3 s (0-3 retries a coin), and some buys fail (0-9 a coin, once 60+). The monitor counts only the transactions in the agent's
   rhythm: back from the last one, gaps of 8-60 s.
