@@ -1,28 +1,15 @@
 @echo off
-REM Download the newest version of memebot and restart it on the new code.
-REM Double-click it (for example over remote desktop). Open positions are kept.
-REM Only moves forward to the online version: files you edited here are never overwritten.
+REM Shows what the newest version of memebot would install (commits, authors, files), installs exactly that
+REM version once you type yes, and restarts the bot on it. Double-click it (for example over remote desktop).
+REM Open positions are kept; files you edited here are never overwritten. New libraries are installed only after
+REM a second answer. The Oct 26 security review: this used to pull whatever the branch held and pip-install new
+REM libraries unseen, and that code can read the wallet key.
 title memebot update
 cd /d "%~dp0..\.."
-for /f %%i in ('git rev-parse HEAD') do set OLD=%%i
-git pull --ff-only
-if errorlevel 1 (
+REM One block: cmd reads a .bat while it runs, and the update may rewrite this very file.
+(
+    ".venv\Scripts\python.exe" -m memebot update
     echo.
-    echo git pull failed ^(no internet, or files of the bot were edited on this PC^). Nothing changed.
     pause
-    exit /b 1
+    exit /b
 )
-REM Code changes need only a restart. Reinstall only when the list of libraries changed: pip rewriting
-REM memebot.exe while the bot runs can break the install ("No module named 'memebot'").
-git diff --quiet %OLD% HEAD -- pyproject.toml
-if errorlevel 1 (
-    echo The bot needs new libraries: installing them...
-    ".venv\Scripts\python.exe" -m pip install --quiet -e ".[all]"
-)
-".venv\Scripts\python.exe" -m memebot restart --reason "updated with update-memebot.bat"
-if errorlevel 1 (
-    echo.
-    echo The bot is not running under the supervisor. Start it with start-memebot.bat.
-)
-echo.
-pause

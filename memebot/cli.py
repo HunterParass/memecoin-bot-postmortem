@@ -4,6 +4,7 @@
   memebot check <MINT>         full safety + score report for one token (no trading)
   memebot run                  start the bot (paper mode unless config says live)
   memebot supervise            start the bot and restart it if it crashes/freezes (use this 24/7)
+  memebot update               list a new version, install exactly it once you type yes, restart
   memebot test-email           send a test email (Gmail reports)
   memebot simulate             run the bot on a synthetic market (offline)
   memebot fetch-history        download real 1-minute candles (GeckoTerminal) for backtesting
@@ -991,6 +992,58 @@ def cmd_restart(args: argparse.Namespace) -> int:
     (logs / RESTART_REQUEST).write_text(args.reason or "asked for with `memebot restart`")
     console.print("Restart requested: the bot stops cleanly within a minute and the supervisor starts it again.")
     return 0
+
+
+def _ask(prompt: str) -> str:
+    try:
+        return input(prompt).strip().lower()
+    except EOFError:   # no one at the keyboard: the answer is no
+        return ""
+
+
+def cmd_update(args: argparse.Namespace) -> int:
+    """`memebot update` (update-memebot.bat runs it): Telegram's /update at the PC. It lists what the new version
+    would install, installs exactly that commit once you type yes, and runs pip only after a second answer when
+    the libraries changed. The Oct 26 security review: the .bat pulled whatever the branch held at that moment and
+    pip-installed new libraries unseen, and that code can read the wallet key."""
+    from .utils import version
+
+    try:
+        plan = version.update_plan()
+    except Exception as exc:
+        console.print(f"[red]Couldn't check for updates:[/] {exc}")
+        return 1
+    if plan is None:
+        console.print("The bot is up to date.")
+        return 0
+    console.print(plan.text(), markup=False, highlight=False)   # commit subjects are the pusher's words
+    if plan.overwrites:   # git would replace them silently (ignored files)
+        console.print(f"[red]Not installing:[/] it would overwrite this PC's own {', '.join(plan.overwrites)} "
+                      "(your settings, keys or journal). Nothing changed; tell Claude.")
+        return 1
+    if load_config(args.config).mode == "live" or version.wallet_key_on_this_pc():
+        console.print("[yellow]A wallet key is set up on this PC: the new code can read it.[/] Install only a version "
+                      "you expect (the hash Claude gave you).")
+    if _ask(f"Type yes to install {plan.target[:12]} and restart the bot: ") != "yes":
+        console.print("Nothing changed.")
+        return 1
+    deps = "pyproject.toml" in plan.risky
+    if deps:   # both answers before anything changes: no new code on disk without its libraries
+        console.print(version.file_diff("HEAD", plan.target, "pyproject.toml"), markup=False, highlight=False)
+        if _ask("The libraries changed (above): pip downloads them and runs their install scripts on this PC. "
+                "Type install to go ahead: ") != "install":
+            console.print("Nothing changed.")
+            return 1
+    res = version.install_exact(plan.target)
+    if not res.ok:
+        console.print(f"[red]Not updated:[/] {res.message}.")
+        return 1
+    console.print(f"Installed: {res.message}.")
+    if deps and (err := version.install_deps()):
+        console.print(f"[red]pip failed:[/] {err}. Not restarting: the running bot keeps the old version until pip "
+                      "works (the new code is on disk).")
+        return 1
+    return cmd_restart(argparse.Namespace(config=args.config, reason=f"updated with memebot update ({res.message})"))
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
@@ -2538,6 +2591,9 @@ def main(argv: list[str] | None = None) -> int:
     rt = sub.add_parser("restart", help="restart a bot running under `memebot supervise` (e.g. after git pull)")
     rt.add_argument("--reason", help="noted in the log and the 'started' message")
     rt.set_defaults(fn=cmd_restart)
+    up = sub.add_parser("update", help="list a new version of the bot, install exactly it once you type yes, restart "
+                                       "(scripts\\windows\\update-memebot.bat runs this)")
+    up.set_defaults(fn=cmd_update)
 
     s = sub.add_parser("simulate", help="run on a synthetic market (offline)")
     s.add_argument("--hours", type=float, default=24)

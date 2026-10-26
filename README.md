@@ -298,7 +298,8 @@ restarting the PC, if autostart is installed). Open positions and all state are 
 3. Updates from your phone: set `notify.telegram_allow_update: true` in `config.yaml`. Then `/update`
    lists what a new version would install (its commit hash, each commit's author and signature, the files it
    changes) and `/update <hash>` installs exactly that commit, nothing pushed after the listing, then restarts
-   the bot on it (add `live` when the bot trades real money: the new code gets the wallet key). An update that
+   the bot on it (add `live` once a wallet key is set up on the PC, in paper too: the new code can read it). It
+   refuses a version that would overwrite your own `.env` or `config.yaml`. An update that
    changes the libraries or the start-up scripts has to be installed at the PC. `/restart yes` restarts without
    updating. Both need the bot to run under `memebot supervise` (autostart does that). Commands only count from
    your private chat with the bot, and a command sent more than 5 minutes ago (while the PC was off) is ignored.
@@ -306,7 +307,9 @@ restarting the PC, if autostart is installed). Open positions and all state are 
 5. For anything else, a remote desktop: [Chrome Remote Desktop](https://remotedesktop.google.com/access)
    is free, needs no router changes, and works from a browser or the phone app. Never open Windows'
    own remote desktop port (3389) to the internet. Over remote desktop, double-click
-   `scripts\windows\update-memebot.bat` to update, or run `git pull` and then `memebot restart`.
+   `scripts\windows\update-memebot.bat` to update, or run `memebot update`: either one shows the new version and
+   installs exactly it once you type yes, then restarts. Check that its hash is the one Claude gave you; a plain
+   `git pull` skips the checks (research/SECURITY_OCT26.md).
 
 **"SSLV3_ALERT_HANDSHAKE_FAILURE" in the log** means a web filter is blocking crypto sites. School
 networks do this, and so do school-managed laptops on *any* network. Run `memebot net-check` to see

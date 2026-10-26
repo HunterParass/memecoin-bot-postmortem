@@ -81,6 +81,8 @@ async def test_restart_yes_is_confirmed_before_the_restart_so_it_runs_once(tmp_p
 
 
 async def test_update_needs_the_listed_hash_and_live_needs_more(monkeypatch, tmp_path):
+    for k in version.KEY_ENV:   # no wallet key on this "PC" (with one, paper asks for 'live' too: Oct 26 review)
+        monkeypatch.delenv(k, raising=False)
     eng, _, _ = make_engine()
     eng.cfg.notify.telegram_allow_update = True
     eng.heartbeat_file = str(tmp_path / "heartbeat")

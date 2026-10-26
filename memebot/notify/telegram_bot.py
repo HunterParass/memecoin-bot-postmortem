@@ -593,7 +593,10 @@ class TelegramCommander:
         if plan is None:
             return "The bot is up to date."
         live = not e.executor.simulated
-        confirm = f"/update {plan.target[:12]}" + (" live" if live else "")
+        # the Oct 26 security review: in paper mode with a wallet key in .env, the new code can read the key just
+        # the same, and the owner was asked for no more than the hash
+        key = live or version.wallet_key_on_this_pc()
+        confirm = f"/update {plan.target[:12]}" + (" live" if key else "")
         if not args:
             return plan.text() + f"\n\nTo install exactly this version and restart, send '{confirm}'."
         if not e.cfg.notify.telegram_allow_update:
@@ -605,8 +608,13 @@ class TelegramCommander:
         # the confirmation names the commit that was listed: a push made after the listing is never installed
         if len(want) < 12 or not plan.target.startswith(want):
             return plan.text() + f"\n\nThat is not the version on offer now. To install this one, send '{confirm}'."
-        if live and (len(args) < 2 or args[1].lower() != "live"):
-            return f"The bot trades REAL money and the new code gets the wallet key. Send '{confirm}' to go ahead."
+        if plan.overwrites:   # the Oct 26 security review: git would replace them silently
+            return (f"Not installing: this update would overwrite this PC's own {', '.join(plan.overwrites)} (your "
+                    "settings, keys or journal). Tell Claude; nothing changed.")
+        if key and (len(args) < 2 or args[1].lower() != "live"):
+            return ("The bot trades REAL money and the new code gets the wallet key." if live else
+                    "A wallet key is set up on this PC (.env): the new code can read it, in paper mode too.") \
+                + f" Install only a version you expect (the hash Claude gave you). Send '{confirm}' to go ahead."
         if plan.risky:
             return ("This update changes " + ", ".join(plan.risky) + " (libraries or start-up scripts): install it "
                     "on the PC, not from Telegram.")

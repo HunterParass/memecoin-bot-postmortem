@@ -75,7 +75,8 @@ C. START / STOP / RESTART
   memebot restart                Restart a bot running under supervise (it stops cleanly within a
                                  minute and comes straight back). Use after an update.
   scripts\windows\start-memebot.bat     Double-click to start (same as supervise).
-  scripts\windows\update-memebot.bat    Double-click to download the newest version and restart.
+  scripts\windows\update-memebot.bat    Double-click: shows the new version, installs it once you type yes,
+                                        restarts (it runs memebot update).
 
   NEVER set mode: live or MEMEBOT_I_UNDERSTAND_THE_RISKS=yes. Stay on paper.
 
@@ -122,18 +123,20 @@ D. UPDATING TO THE NEWEST VERSION
 -----------------------------------------------------------------------
   Easiest: double-click scripts\windows\update-memebot.bat, or on Telegram send /update, then the
   /update <hash> it shows (installs exactly that version; library or script changes need the PC).
-  Both download the new code and restart the bot, and reinstall only when it needs new libraries.
+  Both show the commits and files first and install exactly that version, then restart the bot.
+  Check that the hash is the one Claude gave you (research/SECURITY_OCT26.md). The .bat asks a
+  second time before it installs new libraries.
 
   By hand:
   cd %USERPROFILE%\ClaudeBot
   .venv\Scripts\activate
-  git pull
-  memebot restart
+  memebot update
+  (not a plain git pull: memebot update also refuses a version that would overwrite your own
+  .env or config.yaml)
 
-  ONLY if git pull listed pyproject.toml among the changed files (new libraries): stop the bot
-  first (Ctrl+C in its window), THEN run  pip install -e ".[all,dev]", then start it again.
-  Never run pip install while the bot is running: Windows locks memebot.exe and the install can
-  break ("No module named 'memebot'", see section I).
+  When an update adds libraries (pyproject.toml), memebot update shows them and asks a second time
+  (type install); "no" changes nothing. If it then says the install broke ("No module named
+  'memebot'"), see section I.
 
   THIS WEEKEND ("the big test"), once after updating:
     1. memebot status

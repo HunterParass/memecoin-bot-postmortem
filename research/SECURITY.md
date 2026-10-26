@@ -1,5 +1,7 @@
 # Can the bot be drained, or its secrets leaked? (security round, Oct 12-13 2026, Ideas #309)
 
+(Oct 26: remote control, the update path and the Claude review were reviewed in research/SECURITY_OCT26.md.)
+
 **Short answer.** Before this round, yes: a few ways to lose the wallet existed, all needing something outside to go
 wrong first: a tampered Jupiter or PumpPortal response, a malicious commit installed with `/update yes`, or a
 Telegram command replayed. None was ever exploited (the bot has only run in paper mode, which signs nothing). They are

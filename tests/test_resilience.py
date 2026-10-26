@@ -183,6 +183,8 @@ async def test_telegram_update_lists_then_installs_only_when_allowed(monkeypatch
     from memebot.supervisor import EXIT_RESTART
     from memebot.utils import version
 
+    for k in version.KEY_ENV:   # no wallet key on this "PC" (with one, paper asks for 'live' too: Oct 26 review)
+        monkeypatch.delenv(k, raising=False)
     eng, _, _ = make_engine()
     tg = TelegramCommander("TOKEN", "42", eng)
     installs = []

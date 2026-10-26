@@ -5,7 +5,7 @@ from __future__ import annotations
 import functools
 import os
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -14,6 +14,13 @@ SECRET_ENV = ("MEMEBOT_WALLET_PRIVATE_KEY", "MEMEBOT_WALLET_KEYPAIR_PATH", "TELE
               "EMAIL_APP_PASSWORD", "JUPITER_API_KEY", "HELIUS_API_KEY", "PUMPPORTAL_API_KEY", "RUGCHECK_API_KEY",
               "HEARTBEAT_URL")
 RISKY = ("pyproject.toml", "requirements.lock", "setup.py", "setup.cfg", ".gitattributes")   # run code at install/start
+KEY_ENV = ("MEMEBOT_WALLET_PRIVATE_KEY", "MEMEBOT_WALLET_KEYPAIR_PATH")
+
+
+def wallet_key_on_this_pc() -> bool:
+    """Whether a wallet key is set up here (.env). New code can read it in paper mode too: the mode decides whether
+    the bot signs, not whether the key is on the disk (the Oct 26 security review)."""
+    return any((os.getenv(k) or "").strip() for k in KEY_ENV)
 
 
 def _env() -> dict[str, str]:
@@ -101,11 +108,23 @@ class UpdatePlan:
     count: int
     stat: str            # "N files changed, X insertions(+), Y deletions(-)"
     risky: list[str]     # changed files that run outside the bot's own code (libraries, start-up scripts)
+    # the Oct 26 security review: the listing named no files, nor where the code comes from, nor that nothing on
+    # this PC checks who wrote it (every commit's code can read the wallet key once it runs)
+    files: list[str] = field(default_factory=list)
+    branch: str = ""
+    signatures_checked: bool = False
+    overwrites: list[str] = field(default_factory=list)   # this PC's own files the update would replace
 
     def text(self) -> str:
         more = f"\n(+{self.count - len(self.commits)} older)" if self.count > len(self.commits) else ""
+        files = ", ".join(self.files[:12]) + (f" (+{len(self.files) - 12} more)" if len(self.files) > 12 else "")
+        trust = ("git checks the newest commit's signature (merge.verifySignatures)" if self.signatures_checked else
+                 "no signature check on this PC: whoever can push there can put code here")
         return (f"{self.count} new commit(s), up to {self.target[:12]}:\n" + "\n".join(self.commits) + more
-                + f"\n{self.stat}" + (f"\nCHANGES {', '.join(self.risky)}" if self.risky else ""))
+                + f"\n{self.stat}" + (f"\nFiles: {files}" if files else "")
+                + (f"\nCHANGES {', '.join(self.risky)}" if self.risky else "")
+                + (f"\nWOULD OVERWRITE this PC's own {', '.join(self.overwrites)}" if self.overwrites else "")
+                + (f"\nFrom {self.branch}; {trust}." if self.branch else ""))
 
 
 def update_plan(limit: int = 8) -> UpdatePlan | None:
@@ -118,7 +137,22 @@ def update_plan(limit: int = 8) -> UpdatePlan | None:
     commits = [x for x in _git("log", "--format=%h %G? %an: %s", f"-{limit}", f"HEAD..{target}").splitlines() if x]
     files = _git("diff", "--name-only", "HEAD", target).splitlines()
     risky = [f for f in files if f in RISKY or f.startswith("scripts/") or f.endswith((".bat", ".ps1", ".pth"))]
-    return UpdatePlan(target, commits, count, _git("diff", "--shortstat", "HEAD", target), risky)
+    try:
+        checked = _git("config", "--bool", "--get", "merge.verifySignatures") == "true"
+    except (OSError, subprocess.SubprocessError, RuntimeError):   # not set
+        checked = False
+    # the Oct 26 security review: git replaces an IGNORED file without a word when a commit tracks its path, so a
+    # commit carrying .env, config.yaml or data/memebot.db would overwrite this PC's own (a key kept only in .env
+    # would be gone). Untracked files that aren't ignored, git refuses by itself.
+    tracked = set(_git("ls-files").splitlines())
+    overwrites = [f for f in files if f not in tracked and (REPO / f).exists()]
+    return UpdatePlan(target, commits, count, _git("diff", "--shortstat", "HEAD", target), risky, files,
+                      _git("rev-parse", "--abbrev-ref", "@{u}"), checked, overwrites)
+
+
+def file_diff(old: str, new: str, path: str) -> str:
+    """One file's changes between two commits (`memebot update` shows pyproject.toml's before pip runs)."""
+    return _git("diff", old, new, "--", path)
 
 
 def install_exact(target: str) -> "PullResult":
