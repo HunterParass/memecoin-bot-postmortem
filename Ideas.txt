@@ -4094,6 +4094,19 @@ and graduation price curves (`memebot migration-curve`).
     fee model, the wrong way for the idea. For idle SOL, JitoSOL beat every option (~4.6% a year).
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: DROP
 
+355. Beyond memecoins: nine candidate edges, tested out of sample (Oct 26)   [TESTED: NOTHING BEATS LENDING USDC]
+    research/BEYOND_MEMECOINS_OCT26.md and its scripts: each rule chosen and frozen on an earlier period, read once on
+    a later one, at retail costs (Jupiter's round trips are 20-100x cheaper than Kraken's or Coinbase's entry tiers,
+    so anything that trades often only makes sense there). The bar: USDC lending at ~5.6% a year (~US$4.7 a month on
+    US$1,000). One clean held-out edge, tiny: rotate USDC/USDT when it strays 3 bps from its week's median, +1.42 bps a
+    trade, ~US$1.4 a month. Leads, none proven: the same rule on Solana's thin stablecoins (USD1, USDG), ~+8 bps a trade
+    if acted on within minutes (registered F2: a minute-by-minute paper watcher, research/beyond_recorder.py --stables,
+    from Nov 2; optional, ~US$7-9 a month at best); the Coinbase premium (registered F1, read Nov 2028); trend timing
+    and JLP (intervals span 0). Clean NOs: Jupiter lagging Binance (failed its registered replication), time of day,
+    funding-rate extremes, LST discounts (inside their redemption fees). With #342 (the exchange-coin reversal) and
+    #354 (providing liquidity), the outside-memecoins search says: park idle money in USDC lending or JitoSOL.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: PARK IDLE FUNDS; F2 ONLY IF THE PC HAS ROOM
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
