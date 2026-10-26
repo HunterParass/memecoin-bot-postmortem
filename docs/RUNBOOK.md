@@ -38,7 +38,16 @@ Only one computer may run the bot at a time.
    ```
    git merge --ff-only <hash>
    ```
-   If the file list it prints includes `pyproject.toml`, tell Claude before going on (new libraries).
+   Then install the libraries this version needs, exactly as tested, each file checked against its hash (the
+   update brings `requirements.lock`). Stop the bot first (Ctrl+C in its window, wait for "memebot stopped"; Windows
+   can't replace a library a running bot holds), then, in the ClaudeBot folder:
+   ```
+   .venv\Scripts\activate
+   pip install --require-hashes --only-binary :all: -r requirements.lock
+   pip install --no-deps --no-build-isolation -e .
+   ```
+   Both must end without an error (checked on Windows for Python 3.11-3.14). If one fails, stop and send Claude its
+   last lines; don't install another way.
    Now restart Windows once (Start > Power > Restart). The autostart brings the bot back on the new code, its
    supervisor included. No autostart? Double-click `scripts\windows\start-memebot.bat`. Then check:
    ```

@@ -72,10 +72,10 @@ async def test_telegram_update_asks_for_live_when_a_wallet_key_is_on_the_pc_in_p
     monkeypatch.setattr(version, "install_exact",
                         lambda t: installs.append(t) or version.PullResult(True, "updated 1 -> 2", "1", "2"))
     tg = TelegramCommander("TOKEN", "42", eng)
-    assert "/update aaaabbbbcccc live" in await tg.handle("/update")
-    reply = await tg.handle("/update aaaabbbbcccc")
+    assert "/update aaaabbbbcccc1111 live" in await tg.handle("/update")
+    reply = await tg.handle("/update aaaabbbbcccc1111")
     assert "wallet key" in reply and not installs
-    assert "Installed" in await tg.handle("/update aaaabbbbcccc live") and installs == ["aaaabbbbcccc1111"]
+    assert "Installed" in await tg.handle("/update aaaabbbbcccc1111 live") and installs == ["aaaabbbbcccc1111"]
     await tg.close()
 
 
@@ -158,7 +158,7 @@ async def test_an_update_never_overwrites_the_pcs_own_env_or_settings(repo, tmp_
     eng.cfg.notify.telegram_allow_update = True
     eng.heartbeat_file = str(tmp_path / "heartbeat")
     tg = TelegramCommander("TOKEN", "42", eng)
-    reply = await tg.handle(f"/update {git('rev-parse', 'HEAD', cwd=origin)[:12]}")
+    reply = await tg.handle(f"/update {git('rev-parse', 'HEAD', cwd=origin)[:16]}")
     assert (clone / ".env").read_text() == "MEMEBOT_WALLET_PRIVATE_KEY=the-only-copy\n"   # before: TELEGRAM_CHAT_ID=666
     assert (clone / "config.yaml").read_text() == "mode: paper\n" and "Not installing" in reply
     code, restart = _pc_update(clone, tmp_path, ["yes"], monkeypatch)

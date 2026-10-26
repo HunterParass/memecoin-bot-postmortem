@@ -3462,7 +3462,9 @@ class Engine:
                 return p
         return None
 
-    async def sell_position(self, query: str, reason: str = "manual sell") -> str:
+    async def sell_position(self, query: str, reason: str = "manual sell", urgent: bool = True) -> str:
+        """`urgent=False` (Telegram's /sell and /sellall): the normal sale slippage, wider only after a failure, not
+        the emergency one (the Oct 26 security review, finding 5: a hijacked account plus a sandwich bot)."""
         pos = self.find_position(query)
         if pos is None:
             return f"No open position matches '{query}'."
@@ -3476,11 +3478,11 @@ class Engine:
         async with self._pos_locks.setdefault(pos.mint, asyncio.Lock()):   # never alongside an exit in flight
             if not pos.is_open:
                 return f"{pos.symbol} was already sold."
-            ok = await self._sell(pos, 1.0, reason, True, now, price, snap)
+            ok = await self._sell(pos, 1.0, reason, urgent, now, price, snap)
         return f"{'Sold' if ok else 'Sell FAILED for'} {pos.symbol}."
 
-    async def sell_all(self, reason: str = "manual sell-all") -> str:
-        out = [await self.sell_position(p.mint, reason) for p in list(self.portfolio.open_positions())]
+    async def sell_all(self, reason: str = "manual sell-all", urgent: bool = True) -> str:
+        out = [await self.sell_position(p.mint, reason, urgent) for p in list(self.portfolio.open_positions())]
         return "\n".join(out) or "No open positions."
 
     def set_manual_pause(self, paused: bool) -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import os
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -12,9 +13,10 @@ REPO = Path(__file__).resolve().parents[2]
 # git, pip and the build scripts pip runs never get these (everything else, e.g. PATH and proxies, passes)
 SECRET_ENV = ("MEMEBOT_WALLET_PRIVATE_KEY", "MEMEBOT_WALLET_KEYPAIR_PATH", "TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY",
               "EMAIL_APP_PASSWORD", "JUPITER_API_KEY", "HELIUS_API_KEY", "PUMPPORTAL_API_KEY", "RUGCHECK_API_KEY",
-              "HEARTBEAT_URL")
+              "HEARTBEAT_URL", "MEMEBOT_TOTP_SECRET")
 RISKY = ("pyproject.toml", "requirements.lock", "setup.py", "setup.cfg", ".gitattributes")   # run code at install/start
 KEY_ENV = ("MEMEBOT_WALLET_PRIVATE_KEY", "MEMEBOT_WALLET_KEYPAIR_PATH")
+LOCK = "requirements.lock"   # the exact libraries, with their files' hashes (built from pyproject.toml, see its top)
 
 
 def wallet_key_on_this_pc() -> bool:
@@ -120,7 +122,7 @@ class UpdatePlan:
         files = ", ".join(self.files[:12]) + (f" (+{len(self.files) - 12} more)" if len(self.files) > 12 else "")
         trust = ("git checks the newest commit's signature (merge.verifySignatures)" if self.signatures_checked else
                  "no signature check on this PC: whoever can push there can put code here")
-        return (f"{self.count} new commit(s), up to {self.target[:12]}:\n" + "\n".join(self.commits) + more
+        return (f"{self.count} new commit(s), up to {self.target[:16]}:\n" + "\n".join(self.commits) + more
                 + f"\n{self.stat}" + (f"\nFiles: {files}" if files else "")
                 + (f"\nCHANGES {', '.join(self.risky)}" if self.risky else "")
                 + (f"\nWOULD OVERWRITE this PC's own {', '.join(self.overwrites)}" if self.overwrites else "")
@@ -155,6 +157,50 @@ def update_plan(limit: int = 8) -> UpdatePlan | None:
 def file_diff(old: str, new: str, path: str) -> str:
     """One file's changes between two commits (`memebot update` shows pyproject.toml's before pip runs)."""
     return _git("diff", old, new, "--", path)
+
+
+def file_at(rev: str, path: str) -> str:
+    """A file as it is in one commit ("" when it isn't there)."""
+    try:
+        return _git("show", f"{rev}:{path}")
+    except (OSError, subprocess.SubprocessError, RuntimeError):
+        return ""
+
+
+def parse_lock(text: str) -> dict[str, tuple[str, frozenset[str]]]:
+    """{"name" or "name; marker": (version, its files' hashes)} from a hashed requirements file."""
+    out: dict[str, tuple[str, frozenset[str]]] = {}
+    cur = None
+    for raw in text.splitlines():
+        line = raw.strip().rstrip("\\").strip()
+        if not line or line.startswith("#"):
+            continue
+        head, *hashes = re.split(r"\s*--hash=", line)
+        if head and "==" in head:
+            req, _, marker = head.partition(";")
+            name, _, ver = req.partition("==")
+            cur = name.strip().lower().replace("_", "-") + (f"; {marker.strip()}" if marker.strip() else "")
+            out[cur] = (ver.strip(), frozenset())
+        if cur is not None and hashes:
+            out[cur] = (out[cur][0], out[cur][1] | {h.strip() for h in hashes})
+    return out
+
+
+def lock_changes(old_text: str, new_text: str) -> list[str]:
+    """What an update changes in requirements.lock, one line a library: its hundreds of hash lines aren't worth
+    reading, but a version that keeps its number while its files change is (the Oct 26 security review)."""
+    a, b = parse_lock(old_text), parse_lock(new_text)
+    out = []
+    for k in sorted(set(a) | set(b)):
+        if k not in a:
+            out.append(f"+ {k} {b[k][0]} (new)")
+        elif k not in b:
+            out.append(f"- {k} {a[k][0]} (removed)")
+        elif a[k][0] != b[k][0]:
+            out.append(f"  {k}: {a[k][0]} -> {b[k][0]}")
+        elif a[k][1] != b[k][1]:
+            out.append(f"! {k} {a[k][0]}: the same version with other files (hashes): ask Claude why before installing")
+    return out
 
 
 def install_exact(target: str) -> "PullResult":
@@ -201,17 +247,28 @@ def pull_update() -> PullResult:
     return PullResult(True, f"updated {old} -> {new}", old, new, deps)
 
 
+def install_steps() -> list[list[str]]:
+    """pip's arguments for installing the libraries. The Oct 26 security review: from requirements.lock, each file
+    checked against its hash and wheels only (building from source would fetch build tools unchecked), then the bot
+    itself with nothing else fetched. Without a lock in the checkout: pyproject.toml's ranges, as before."""
+    if (REPO / LOCK).exists():
+        return [["install", "--quiet", "--require-hashes", "--only-binary", ":all:", "-r", LOCK],
+                ["install", "--quiet", "--no-deps", "--no-build-isolation", "-e", "."]]
+    return [["install", "--quiet", "-e", ".[all]"]]
+
+
 def install_deps(timeout_s: float = 600.0) -> str | None:
-    """Re-install the package after pyproject.toml changed (new libraries). Returns an error, or None."""
+    """Re-install the libraries after pyproject.toml or requirements.lock changed. Returns an error, or None."""
     import sys
 
-    try:
-        out = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-e", ".[all]"], cwd=REPO,
-                             timeout=timeout_s, capture_output=True, text=True, env=_env())
-    except (OSError, subprocess.SubprocessError) as exc:
-        return str(exc)
-    if out.returncode != 0:
-        return (out.stderr.strip().splitlines() or ["pip failed"])[-1]
+    for step in install_steps():
+        try:
+            out = subprocess.run([sys.executable, "-m", "pip", *step], cwd=REPO, timeout=timeout_s,
+                                 capture_output=True, text=True, env=_env())
+        except (OSError, subprocess.SubprocessError) as exc:
+            return str(exc)
+        if out.returncode != 0:
+            return (out.stderr.strip().splitlines() or ["pip failed"])[-1]
     return check_install()
 
 

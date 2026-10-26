@@ -29,7 +29,8 @@ def test_net_health_needs_sustained_failures():
     t = [1000.0]
     net = NetHealth(offline_after_s=45, min_failures=3, clock=lambda: t[0])
     assert not net.is_offline()
-    net.fail(); net.fail(); net.fail()
+    for _ in range(3):
+        net.fail()
     assert not net.is_offline()          # failing, but not for long yet
     t[0] += 50
     assert net.is_offline()
@@ -194,14 +195,14 @@ async def test_telegram_update_lists_then_installs_only_when_allowed(monkeypatch
     monkeypatch.setattr(version, "install_exact",
                         lambda t: installs.append(t) or version.PullResult(True, "updated 111 -> 222", "111", "222"))
     listing = await tg.handle("/update")
-    assert "2 new commit(s)" in listing and "Faster exits" in listing and "/update abcdef123456" in listing
-    assert "is off" in await tg.handle("/update abcdef123456") and not installs          # off by default
+    assert "2 new commit(s)" in listing and "Faster exits" in listing and "/update abcdef1234567890" in listing
+    assert "is off" in await tg.handle("/update abcdef1234567890") and not installs          # off by default
     eng.cfg.notify.telegram_allow_update = True
-    assert "not running under" in await tg.handle("/update abcdef123456") and not installs
+    assert "not running under" in await tg.handle("/update abcdef1234567890") and not installs
     eng.heartbeat_file = str(tmp_path / "heartbeat")
     assert "not the version on offer" in await tg.handle("/update yes") and not installs   # "yes" no longer installs
     assert "not the version on offer" in await tg.handle("/update 99999999999999") and not installs
-    reply = await tg.handle("/update abcdef123456")
+    reply = await tg.handle("/update abcdef1234567890")
     assert "updated 111 -> 222" in reply and installs == ["abcdef1234567890"] and eng.exit_code == EXIT_RESTART
     monkeypatch.setattr(version, "update_plan", lambda limit=8: None)
     assert "up to date" in await tg.handle("/update")

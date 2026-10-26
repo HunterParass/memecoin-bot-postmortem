@@ -37,8 +37,8 @@ class FakeTelegram:
         return httpx.Response(200, json={"ok": True})
 
     def commander(self, eng):
-        return TelegramCommander("TOKEN", "42", eng, client=httpx.AsyncClient(transport=httpx.MockTransport(self.handler)),
-                                 poll_timeout=0)
+        client = httpx.AsyncClient(transport=httpx.MockTransport(self.handler))
+        return TelegramCommander("TOKEN", "42", eng, client=client, poll_timeout=0)
 
 
 @pytest.mark.parametrize("m", [
@@ -93,13 +93,13 @@ async def test_update_needs_the_listed_hash_and_live_needs_more(monkeypatch, tmp
                         lambda t: installs.append(t) or version.PullResult(True, "updated 1 -> 2", "1", "2"))
     tg = TelegramCommander("TOKEN", "42", eng)
     # the owner confirmed an earlier listing; the branch moved since: nothing is installed
-    assert "not the version on offer" in await tg.handle("/update 0000bbbbcccc") and not installs
+    assert "not the version on offer" in await tg.handle("/update 0000bbbbcccc1111") and not installs
     monkeypatch.setattr(eng.executor, "simulated", False)    # live money
-    assert "REAL money" in await tg.handle("/update aaaabbbbcccc") and not installs
+    assert "REAL money" in await tg.handle("/update aaaabbbbcccc1111") and not installs
     plan.risky = ["pyproject.toml"]
-    assert "on the PC" in await tg.handle("/update aaaabbbbcccc live") and not installs
+    assert "on the PC" in await tg.handle("/update aaaabbbbcccc1111 live") and not installs
     plan.risky = []
-    assert "Installed" in await tg.handle("/update aaaabbbbcccc live") and installs == ["aaaabbbbcccc1111"]
+    assert "Installed" in await tg.handle("/update aaaabbbbcccc1111 live") and installs == ["aaaabbbbcccc1111"]
     await tg.close()
 
 
@@ -121,7 +121,8 @@ def test_install_exact_stops_at_the_confirmed_commit(tmp_path, monkeypatch):
     origin.mkdir()
     git("init", "-q", "-b", "main", cwd=origin)
     (origin / "a.py").write_text("1")
-    git("add", ".", cwd=origin); git("commit", "-qm", "one", cwd=origin)
+    git("add", ".", cwd=origin)
+    git("commit", "-qm", "one", cwd=origin)
     git("clone", "-q", str(origin), str(clone), cwd=tmp_path)
     (origin / "a.py").write_text("2")
     git("commit", "-qam", "two (reviewed)", cwd=origin)

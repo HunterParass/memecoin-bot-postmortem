@@ -1,18 +1,22 @@
 """`memebot dashboard`: a read-only page that shows our bot trading (Ideas #305; design: docs/DASHBOARD_DESIGN.md).
 
 Its own process, apart from the bot: it opens the journal read-only and serves one page plus two JSON reads. It
-answers GET only, holds no keys and has nothing that trades. It listens on this computer (127.0.0.1) unless told
-otherwise (`--lan`, for a phone on the same Wi-Fi or a Tailscale address)."""
+answers GET only, holds no wallet or API key, and has nothing that trades. It listens on this computer (127.0.0.1)
+unless told otherwise (`--lan`, for a phone on the same Wi-Fi or a Tailscale address); then every request needs the
+random key of the link it prints (the Oct 26 security review, finding 10)."""
 
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import json
 import logging
-import re
 import math
+import re
+import secrets
 import threading
 import time
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
@@ -25,6 +29,7 @@ STATIC = Path(__file__).parent / "static"
 SUMMARY_TTL_S = 25.0
 INSIGHTS_TTL_S = 60.0
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")   # a position id (uuid hex): anything else is refused before the query
+COOKIE, COOKIE_MAX_AGE_S = "memebot_key", 30 * 86400   # a phone's home-screen icon opens "/" with no key in it
 MANIFEST = {"name": "memebot", "short_name": "memebot", "start_url": "/", "display": "standalone",
             "background_color": "#1a1a19", "theme_color": "#0d0d0d"}
 FILES = {"/": ("index.html", "text/html; charset=utf-8"), "/index.html": ("index.html", "text/html; charset=utf-8"),
@@ -55,8 +60,10 @@ def _clean(obj: Any) -> Any:
 class Dashboard:
     """The journal and the two reads, shared by the server's threads (one read at a time on one connection)."""
 
-    def __init__(self, cfg, db_path: str | Path, demo: bool = False, clock: Callable[[], float] = time.time) -> None:
+    def __init__(self, cfg, db_path: str | Path, demo: bool = False, clock: Callable[[], float] = time.time,
+                 token: str | None = None) -> None:
         self.cfg, self.demo, self.clock = cfg, demo, clock
+        self.token = token   # set when it listens beyond this computer: every request needs it (same_key)
         self.store = data.open_journal(db_path)
         self._lock = threading.Lock()
         self._summary: tuple[float, dict] | None = None
@@ -122,6 +129,35 @@ def host_allowed(host_header: str | None) -> bool:
         return False
 
 
+def needs_key(host: str) -> bool:
+    """Whether a dashboard listening on `host` can be reached from another device, so needs its key (the Oct 26
+    security review, finding 10: with --lan anyone on the Wi-Fi saw the positions, equity and settings)."""
+    if host.strip().lower() == "localhost":
+        return False
+    try:
+        return not ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return True
+
+
+def new_key() -> str:
+    return secrets.token_urlsafe(16)   # 128 bits
+
+
+def same_key(given: str | None, token: str) -> bool:
+    """Compared in constant time: the answer's timing says nothing about how much of a guess was right."""
+    return bool(given) and hmac.compare_digest(given.encode(), token.encode())
+
+
+def cookie_key(header: str | None) -> str:
+    """The key the link left in the browser's cookie ("" when none)."""
+    try:
+        jar = SimpleCookie(header or "")
+    except CookieError:
+        return ""
+    return jar[COOKIE].value if COOKIE in jar else ""
+
+
 def make_handler(dash: Dashboard) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "memebot-dashboard"
@@ -145,6 +181,12 @@ def make_handler(dash: Dashboard) -> type[BaseHTTPRequestHandler]:
                 return self._send(421, b"open the dashboard by its address", "text/plain; charset=utf-8")
             parts = urlsplit(self.path)
             path, query = parts.path, parse_qs(parts.query)
+            if dash.token:
+                if same_key((query.get("key") or [""])[0], dash.token):
+                    return self._let_in(path)
+                if not same_key(cookie_key(self.headers.get("Cookie")), dash.token):
+                    return self._send(401, b"open the dashboard with the link it printed when it started (it holds "
+                                           b"its key)", "text/plain; charset=utf-8")
             if path in dash.files:
                 body, ctype = dash.files[path]
                 return self._send(200, body, ctype)
@@ -179,6 +221,19 @@ def make_handler(dash: Dashboard) -> type[BaseHTTPRequestHandler]:
                     return self._send(500, body, "application/json")
                 return self._send(200, body, "application/json")
             self._send(404, b"not found", "text/plain; charset=utf-8")
+
+        def _let_in(self, path: str) -> None:
+            """The key in the link once, then a cookie: back to the same page without it, so the address bar, the
+            history and a bookmark don't keep the key. Lax, so a link opened from another app works."""
+            self.send_response(303)
+            self.send_header("Location", path if path in dash.files else "/")   # never elsewhere (//other.site)
+            self.send_header("Set-Cookie", f"{COOKIE}={dash.token}; Path=/; Max-Age={COOKIE_MAX_AGE_S}; HttpOnly; "
+                                           "SameSite=Lax")
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            for k, v in SECURITY_HEADERS.items():
+                self.send_header(k, v)
+            self.end_headers()
 
         def do_HEAD(self) -> None:   # noqa: N802
             self.do_GET()

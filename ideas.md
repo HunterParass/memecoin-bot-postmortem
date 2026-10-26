@@ -87,7 +87,9 @@ live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to pap
 registered tests audit + calendar (research/TEST_CALENDAR_OCT26.md, Ideas #357: five fixes, logged as amendments).
 scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen), books vs wallet (Ideas #359: live, report only).
 landing paths (research/LANDING_OCT26.md, Ideas #360), cold sweep (research/COLD_SWEEP_OCT26.md, Ideas #32: off by
-default, live only; the books check counts its moves). Reported, merge next: security backlog, RPC budget.
+default, live only; the books check counts its moves), security backlog (TOTP for /update /sellall /switch
+/restart, a hashed requirements.lock, the --lan dashboard key, 16-char update hashes, normal slippage for /sellall).
+Reported, merge next: RPC budget, price data without pump.fun (Fable).
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -112,6 +114,8 @@ Notes for that report (one line a topic, as merged):
   paid relays would cost ~1.9 points a transaction. No change to the edge; leave dynamic fees off.
 - Cold sweep: profits above the stake go to a wallet the PC can't touch (off until the owner pins an address and
   turns it on). No effect on the edge; limits what a hacked PC can take to about the stake.
+- Security backlog: a phone code for dangerous Telegram commands, exact hashed libraries, a locked LAN dashboard;
+  /sellall no longer sells at 25% slippage. No effect on the edge.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
@@ -145,9 +149,10 @@ Robustness and operations
 - The PC autostart: a check that the supervisor itself is the new code after an update (version in the heartbeat).
 
 Security
-- Protected `release` branch the PC follows (owner action on GitHub); TOTP for dangerous Telegram commands (round 4).
+- Protected `release` branch the PC follows (owner action on GitHub). TOTP: built (owner runs `memebot totp-setup`).
+- The lock (requirements.lock): rebuild it with the command at its top whenever pyproject.toml changes; checked on
+  Windows for Python 3.11-3.14. The PC's first update installs from it by hand (docs/RUNBOOK.md section 1 step 3).
 - A separate trading wallet with only the stake; cold sweep of profits (round 4).
-- Hashed dependency lock (round 4).
 
 Data
 - On-chain candles for the shadow book (round 4), then the hosting question reopens (a server for live).

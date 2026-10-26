@@ -178,7 +178,10 @@ git checkout claude/eager-volta-xefnr7
 # 2. create an isolated Python environment and install
 python3 -m venv .venv              # Windows: python -m venv .venv (Python 3.11+)
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[all,dev]"        # "all" = ML models + Claude review; plain "." is enough to trade
+# the exact libraries, each file checked against its hash (the Oct 26 security review), then the bot itself
+pip install --require-hashes --only-binary :all: -r requirements.lock
+pip install --no-deps --no-build-isolation -e .
+pip install pytest pytest-asyncio respx   # only to run the tests
 
 # 3. create your config.yaml and .env, tuned for your bankroll in SOL
 memebot init --bankroll 0.8
@@ -314,6 +317,9 @@ restarting the PC, if autostart is installed). Open positions and all state are 
    changes the libraries or the start-up scripts has to be installed at the PC. `/restart yes` restarts without
    updating. Both need the bot to run under `memebot supervise` (autostart does that). Commands only count from
    your private chat with the bot, and a command sent more than 5 minutes ago (while the PC was off) is ignored.
+   Run `memebot totp-setup` once at the PC: then `/update`, `/sellall`, `/switch` and `/restart` also need the
+   6-digit code of your phone's authenticator app (`/sellall yes 123456`), which someone who gets into your
+   Telegram account doesn't have (the Oct 26 security review).
 4. The heartbeat check (above) emails you if the PC goes off.
 5. For anything else, a remote desktop: [Chrome Remote Desktop](https://remotedesktop.google.com/access)
    is free, needs no router changes, and works from a browser or the phone app. Never open Windows'
@@ -338,7 +344,7 @@ buttons, can't trade, and starting or stopping it does nothing to the bot.
 
 ```powershell
 memebot dashboard            # opens http://127.0.0.1:8787 in your browser (Ctrl+C stops the page, not the bot)
-memebot dashboard --lan      # also on your phone over home Wi-Fi: it prints the address to type in
+memebot dashboard --lan      # also on your phone over home Wi-Fi: open the link it prints (it holds a new key)
 memebot dashboard --demo     # made-up data, to see the page without the bot running
 ```
 
@@ -361,7 +367,8 @@ time in your own time zone):
 The charts need the bot to save each held coin's price (from Oct 11): `git pull`, then `memebot restart`, once.
 On a phone, "Add to Home Screen" makes it open like an app. Away from home, use [Tailscale](https://tailscale.com)
 (free; it links your phone and PC privately) and `memebot dashboard --lan`; never open the port on your router.
-The design notes are in `docs/DASHBOARD_DESIGN.md`.
+With `--lan` the page lets in only a browser that opened the printed link (a cookie remembers it until the
+dashboard restarts with a new key). The design notes are in `docs/DASHBOARD_DESIGN.md`.
 
 ### How fast does it sell?
 From the moment the price really moves to a confirmed sell, for a graduated token:
@@ -421,6 +428,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot set key=value ...` | Change settings in config.yaml without editing YAML by hand (e.g. `memebot set execution.router=build`); the file must still load or nothing is written |
 | `memebot live-check [--swap]` | research/LIVE_READINESS.md's checklist computed from the journal: GO or NOT YET with each reason; `--swap` also dry-runs the fee-free route on live coins (Ideas #227, #236) |
 | `memebot telegram-setup [--allow-update]` | Connects Telegram: checks the BotFather token, reads your chat id from a message you send the bot, writes .env and config.yaml, sends a test (Ideas #224) |
+| `memebot totp-setup [--disable]` | A second factor for Telegram: adds the bot to your authenticator app (QR code or key) and saves the secret in .env; after a restart `/update`, `/sellall`, `/switch` and `/restart` need the app's 6-digit code (the Oct 26 security review) |
 | `memebot report` | Starts with the BOOST scorecard: the last 7 days' shadow trades (average, typical, without the best one), graduation after the buy, jackpots per 100, what the small-buy skip avoided and first sight vs look again on our own coins, each next to what the history says, with a plain verdict (also in the daily email and Telegram `/scorecard`). Then win rate, profit factor, PnL by strategy, exit reasons, top rejection reasons. Also the typical (median) win and loss, and the averages without outliers: a trade far outside the spread of the others (more than 3x their middle half's spread, e.g. one +1,000,000% among +10% trades) is listed and left out. For BOOST the outliers are where the profit comes from, so read both lines. `--since 2026-10-03` counts only paper trades opened from that UTC day on |
 | `memebot status` | Equity, today's PnL, halts, paused strategies and open positions (works while the bot runs) |
 | `memebot swap-check [--mint MINT]` | Dry-runs the fee-free swap route (`execution.router: build`, Jupiter's /build) on a coin on the curve and one on PumpSwap: builds a buy and a sell for a wallet that holds the coin and simulates both on the RPC. Nothing is signed or sent. Run it before going live |

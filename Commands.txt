@@ -20,8 +20,10 @@ Then, in Command Prompt:
   git checkout claude/eager-volta-xefnr7
   python -m venv .venv          (any Python 3.11 or newer; python --version shows yours)
   .venv\Scripts\activate
-  pip install -e ".[all,dev]"
+  pip install --require-hashes --only-binary :all: -r requirements.lock
+  pip install --no-deps --no-build-isolation -e .
   memebot init --bankroll 0.8
+  (the first pip line installs exactly the tested libraries, each checked against its hash)
 
 Now open the .env file and paste your keys (Notepad works):
 
@@ -139,7 +141,9 @@ D. UPDATING TO THE NEWEST VERSION
 
   When an update adds libraries (pyproject.toml), memebot update shows them and asks a second time
   (type install); "no" changes nothing. If it then says the install broke ("No module named
-  'memebot'"), see section I.
+  'memebot'"), see section I. It installs them from requirements.lock: exactly the versions listed
+  there, each file checked against its hash. A line starting with ! (a library that keeps its
+  version but gets other files) is a reason to answer no and ask Claude.
 
   THIS WEEKEND ("the big test"), once after updating:
     1. memebot status
@@ -240,18 +244,28 @@ H. TELEGRAM COMMANDS (from your phone, only your chat id is obeyed)
   show), waits for you to send your new bot a message, then saves everything and sends a test
   message. Then restart the bot (memebot restart) and send /status.
 
+  THEN THE SECOND FACTOR (once, at the PC, with your phone's authenticator app, e.g. Google
+  Authenticator or Microsoft Authenticator):
+    memebot totp-setup
+  Scan the QR code it shows (or type the key into the app), type the 6-digit code the app shows,
+  then memebot restart. From then on /update, /sellall, /switch and /restart end with the app's
+  current code, e.g.  /sellall yes 123456 . Someone who gets into your Telegram account doesn't
+  have it. Each code works once; 5 wrong codes in 10 minutes lock these commands for 10 minutes
+  (you get an email). To turn it off: memebot totp-setup --disable, then memebot restart.
+
   /status            equity and state
   /positions         open positions
   /report            performance summary
   /pause             stop new buys (open positions still managed)
   /resume            allow new buys again
-  /sell <symbol>     sell one position now
-  /sellall yes       sell everything now
+  /sell <symbol>     sell one position now (normal slippage; send it again if it fails)
+  /sellall yes       sell everything now (+ the app's code once totp-setup is done)
   /killswitch        stop all trading (reset with: memebot reset-kill-switch)
   /update            list what a new version would install (hash, authors, files)
   /update <hash>     install exactly that version and restart (needs the setting below + supervise;
-                     add  live  when trading real money)
-  /restart yes       restart the bot
+                     the 16-character hash it shows; add  live  when a wallet key is on the PC;
+                     + the app's code)
+  /restart yes       restart the bot (+ the app's code)
   /help              this list
 
   To allow /update <hash>: open config.yaml (notepad config.yaml), find the  notify:  section and set

@@ -1,0 +1,6 @@
+# requirements.lock is made from pyproject.toml's dependencies, its [all] extra, and these: the tools pip needs to
+# install the bot itself (`pip install --no-deps --no-build-isolation -e .`), so that nothing pip installs goes
+# unchecked (the Oct 26 security review). After a library change in pyproject.toml, rebuild the lock with the command
+# at its top (uv: `pip install uv`) and commit both.
+setuptools>=68
+wheel

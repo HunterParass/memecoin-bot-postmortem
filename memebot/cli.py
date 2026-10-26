@@ -676,6 +676,49 @@ def cmd_telegram_setup(args: argparse.Namespace) -> int:
     return asyncio.run(run())
 
 
+def cmd_totp_setup(args: argparse.Namespace) -> int:
+    """A second factor Telegram doesn't hold (the Oct 26 security review, finding 5): someone inside your Telegram
+    account sees every confirmation word the bot asks for, never your authenticator app. Saves a new secret in .env
+    once the app shows a code that matches."""
+    import socket
+    import time as _time
+
+    from .notify import totp
+    from .notify.telegram_setup import set_env_keys
+
+    if args.disable:
+        set_env_keys(args.env, {totp.ENV: ""})   # an empty value counts as not set
+        console.print(f"Removed {totp.ENV} from {args.env}. After a restart (memebot restart) Telegram commands no "
+                      "longer ask for a code; delete memebot's entry in your authenticator app.")
+        return 0
+    if os.getenv(totp.ENV) and _ask("A code is already set up: a new one replaces it, and the app's current entry "
+                                    "stops working. Type yes to go on: ") != "yes":
+        console.print("Nothing changed.")
+        return 1
+    secret = totp.new_secret()
+    link = totp.uri(secret, socket.gethostname() or "memebot")
+    console.print("1. In your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, ...) add an "
+                  "account: scan this QR code, or type in the key below.")
+    if not totp.print_qr(link):
+        console.print("   (No QR code here: `pip install qrcode` shows one. Or type the key below into the app.)")
+    console.print(f"   {link}", markup=False, highlight=False, soft_wrap=True)
+    console.print("   Key: " + " ".join(secret[i:i + 4] for i in range(0, len(secret), 4)), markup=False,
+                  highlight=False)
+    for _ in range(3):   # saved only once the app agrees, so a mistyped key can't lock you out
+        if totp.step_of(secret, _ask("2. Type the 6-digit code the app shows now: "), _time.time()) is not None:
+            break
+        console.print("[yellow]That's not the code for this key.[/] Check the key, and the phone's and PC's clocks.")
+    else:
+        console.print("[red]Nothing saved.[/] Run memebot totp-setup again.")
+        return 1
+    set_env_keys(args.env, {totp.ENV: secret})
+    console.print(f"[green]Saved[/] {totp.ENV} in {args.env}. Restart the bot (memebot restart): from then on "
+                  "/update, /sellall, /switch and /restart on Telegram end with the app's code, e.g. "
+                  "/sellall yes 123456. Five wrong codes in 10 minutes lock them for 10 minutes. Keep the key off "
+                  "this PC's other files and out of chats; `memebot totp-setup --disable` removes it.")
+    return 0
+
+
 class _Captured:
     """Run a command with its screen output going into a string instead (for `memebot share`)."""
 
@@ -1094,13 +1137,20 @@ def cmd_update(args: argparse.Namespace) -> int:
     if load_config(args.config).mode == "live" or version.wallet_key_on_this_pc():
         console.print("[yellow]A wallet key is set up on this PC: the new code can read it.[/] Install only a version "
                       "you expect (the hash Claude gave you).")
-    if _ask(f"Type yes to install {plan.target[:12]} and restart the bot: ") != "yes":
+    if _ask(f"Type yes to install {plan.target[:16]} and restart the bot: ") != "yes":
         console.print("Nothing changed.")
         return 1
-    deps = any(f.lower() == "pyproject.toml" for f in plan.risky)
+    libs = {f.lower() for f in plan.risky} & {"pyproject.toml", version.LOCK}
+    deps = bool(libs)
     if deps:   # both answers before anything changes: no new code on disk without its libraries
-        console.print(version.file_diff("HEAD", plan.target, "pyproject.toml"), markup=False, highlight=False)
-        if _ask("The libraries changed (above): pip downloads them and runs their install scripts on this PC. "
+        if "pyproject.toml" in libs:
+            console.print(version.file_diff("HEAD", plan.target, "pyproject.toml"), markup=False, highlight=False)
+        if version.LOCK in libs:   # the exact versions pip installs, each file checked by hash (Oct 26 review)
+            changes = version.lock_changes(version.file_at("HEAD", version.LOCK),
+                                           version.file_at(plan.target, version.LOCK))
+            console.print(f"{version.LOCK}:\n" + ("\n".join(changes) or "  (no library changed)"), markup=False,
+                          highlight=False)
+        if _ask("The libraries changed (above): pip downloads them and the bot runs their code on this PC. "
                 "Type install to go ahead: ") != "install":
             console.print("Nothing changed.")
             return 1
@@ -2199,7 +2249,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
     import webbrowser
 
     from .dashboard import demo as demo_mod
-    from .dashboard.server import Dashboard, serve
+    from .dashboard.server import Dashboard, needs_key, new_key, serve
 
     cfg = load_config(args.config)
     live_demo = None
@@ -2216,22 +2266,26 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
                           f"dashboard --demo` to see the page with made-up data.")
             return 1
     host = args.host or ("0.0.0.0" if args.lan else "127.0.0.1")
-    dash = Dashboard(cfg, path, demo=args.demo)
+    # beyond this computer, a new random key each start: in the link once, then a cookie (Oct 26 security review)
+    key = new_key() if needs_key(host) else None
+    dash = Dashboard(cfg, path, demo=args.demo, token=key)
     try:
         server = serve(dash, host, args.port)
     except OSError as exc:
         console.print(f"[red]Can't listen on {host}:{args.port}:[/] {exc}. Another dashboard running? Try --port 8788.")
         return 1
-    url = f"http://127.0.0.1:{args.port}/"
+    url = f"http://127.0.0.1:{args.port}/" + (f"?key={key}" if key else "")
     console.print(f"[green]Dashboard:[/] {url}  (read-only; Ctrl+C stops it, the bot keeps running)"
                   + ("  [yellow]DEMO DATA[/]" if args.demo else ""))
-    if host != "127.0.0.1":
+    if key:
         try:
             lan_ip = socket.gethostbyname(socket.gethostname())
         except OSError:
             lan_ip = "this-computer's-address"
-        console.print(f"From a phone on the same Wi-Fi: http://{lan_ip}:{args.port}/  Anyone on this network can "
-                      f"open it (it's read-only). Away from home use Tailscale; never forward the port on your router.")
+        console.print(f"From a phone on the same Wi-Fi or over Tailscale: http://{lan_ip}:{args.port}/?key={key}  "
+                      "Only a browser that opened this link gets in (the key is new each start: open the new link "
+                      "then). It travels unencrypted on the Wi-Fi: use it at home or over Tailscale, never on shared "
+                      "Wi-Fi, and never forward the port on your router.", markup=False, highlight=False)
     if not args.no_browser:
         try:
             webbrowser.open(url)
@@ -2424,6 +2478,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                               ("PUMPPORTAL_API_KEY", None, "copy trading only"),
                               ("EMAIL_ADDRESS", None, "email reports"), ("EMAIL_APP_PASSWORD", None, "email reports"),
                               ("TELEGRAM_BOT_TOKEN", None, "phone control: memebot telegram-setup"),
+                              ("MEMEBOT_TOTP_SECRET", None, "a code for /update, /sellall, /switch, /restart: "
+                                                            "memebot totp-setup"),
                               ("JUPITER_API_KEY", None, "Jupiter prices and swaps after graduation"),
                               # FIX, not a note (Oct 22: a 36 h outage was only reported once it was over)
                               ("HEARTBEAT_URL", False, "healthchecks.io tells you if the PC or the bot goes silent: "
@@ -2761,6 +2817,11 @@ def main(argv: list[str] | None = None) -> int:
     tg.add_argument("--env", default=".env", help="the .env file to write (default: .env)")
     tg.add_argument("--wait", type=float, default=180.0, help="seconds to wait for your message (default 180)")
     tg.set_defaults(fn=cmd_telegram_setup)
+    tt = sub.add_parser("totp-setup", help="a second factor for Telegram: /update, /sellall, /switch and /restart "
+                                           "then need your authenticator app's 6-digit code")
+    tt.add_argument("--disable", action="store_true", help="remove the code (the commands no longer ask for it)")
+    tt.add_argument("--env", default=".env", help="the .env file to write (default: .env)")
+    tt.set_defaults(fn=cmd_totp_setup)
 
     sv = sub.add_parser("supervise", help="run the bot and restart it automatically if it crashes or freezes")
     sv.add_argument("--paper", action="store_true", help="force paper mode regardless of config")
@@ -2928,7 +2989,8 @@ def main(argv: list[str] | None = None) -> int:
     db_.add_argument("--port", type=int, default=8787)
     db_.add_argument("--lan", action="store_true", help="also reachable from other devices on this network (a phone "
                                                         "on the same Wi-Fi, or over Tailscale)")
-    db_.add_argument("--host", default=None, help="the address to listen on (default 127.0.0.1; --lan: 0.0.0.0)")
+    db_.add_argument("--host", default=None, help="the address to listen on (default 127.0.0.1; --lan: 0.0.0.0); "
+                                                  "beyond 127.0.0.1 the page needs the key in the link it prints")
     db_.add_argument("--db", default=None, help="journal path (default: storage.db_path)")
     db_.add_argument("--demo", action="store_true", help="made-up data in a throwaway journal, to see the page")
     db_.add_argument("--no-browser", action="store_true", help="don't open the page in the browser")

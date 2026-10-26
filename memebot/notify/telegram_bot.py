@@ -23,6 +23,9 @@ Commands:
   /switch [<name> on|off]  the pre-registered trading switches (Oct 19): slowmarket (#157), night (#285); changes
                        config.yaml and restarts (needs notify.telegram_allow_update and `memebot supervise`)
   /help
+
+With `memebot totp-setup` done, /update, /sellall, /switch and /restart end with the 6-digit code of the owner's
+authenticator app (the Oct 26 security review, finding 5): `/sellall yes 123456`.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ import httpx
 
 from ..backtest.report import build_report, trades_from_positions
 from ..risk.manager import MANUAL_KILL_PREFIX
+from . import totp
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..engine import Engine
@@ -84,8 +88,12 @@ HELP = (
     "/review - run the Claude review now\n/update - new versions of the bot (/update <hash> installs one)\n"
     "/restart yes - restart the bot\n"
     "/research night|paceweek|paceconfirm|slots|levels|entities - run a test here and send its output\n"
-    "/switch - the tested trading switches (/switch slowmarket on)"
+    "/switch - the tested trading switches (/switch slowmarket on)\n"
+    "With memebot totp-setup done, /update, /sellall, /switch and /restart end with your authenticator app's code"
 )
+# the commands that change something need the authenticator's code, once set up (the Oct 26 security review)
+NEEDS_CODE = ("/update", "/sellall", "/switch", "/restart")
+TOTP_KV = "telegram_totp"   # the journal keeps the last code used and a lock, so a restart forgets neither
 
 
 ALARM_AFTER_S = 900.0   # a Telegram problem this old is announced once, by email too
@@ -180,6 +188,7 @@ class TelegramCommander:
         # fifth review, Part A (finding 6): replies that don't go out are a problem of their own, with its own clock
         self.send_problem, self.send_since, self.send_alerted = "", None, False
         self._token = token
+        self._guard: totp.Guard | None = None
 
     async def close(self) -> None:
         self._stop.set()
@@ -222,6 +231,60 @@ class TelegramCommander:
             self.send_since = time.time()
         log.warning("Telegram reply not sent: %s", self.send_problem)
         return False
+
+    def _totp(self) -> totp.Guard | None:
+        """The authenticator check, or None when the owner hasn't set one up (memebot totp-setup)."""
+        secret = (os.getenv(totp.ENV) or "").strip()
+        if not secret:
+            return None
+        if self._guard is None or self._guard.secret != secret:
+            try:
+                state = self.engine.store.kv_get(TOTP_KV)
+            except Exception:
+                state = None
+            self._guard = totp.Guard(secret, state)
+        return self._guard
+
+    def _code(self) -> str:
+        """The end of a confirmation: the authenticator's code, once set up."""
+        return " <code>" if self._totp() else ""
+
+    @staticmethod
+    def _retry_hint(reply: str) -> str:
+        """A Telegram sale starts at the normal slippage, so it can fail where the emergency one wouldn't have."""
+        return reply + ("\nSend it again to retry: a sale that failed on price tries again with more slippage."
+                        if "FAILED" in reply else "")
+
+    async def _second_factor(self, code: str | None, confirm: str) -> str | None:
+        """None when the command may go ahead (no code set up, or the right one, unused); else the reply. The Oct 26
+        security review, finding 5: someone inside the owner's Telegram account sees every confirmation word the bot
+        asks for, never the authenticator app on the phone."""
+        guard = self._totp()
+        if guard is None:
+            return None
+        verdict = guard.check(code, time.time())   # wall-clock time, as the phone's app uses
+        try:
+            self.engine.store.kv_set(TOTP_KV, guard.state())
+        except Exception as exc:
+            log.warning("couldn't save the authenticator state: %s", type(exc).__name__)
+        if verdict == "ok":
+            return None
+        if verdict == "missing":
+            return (f"This also needs the 6-digit code your authenticator app shows for memebot: send "
+                    f"'{confirm} <code>', e.g. '{confirm} 123456' with the code it shows now.")
+        if verdict == "wrong":
+            return (f"Wrong code, or one already used ({len(guard.fails)} of {totp.MAX_FAILS} tries in 10 min). Send "
+                    f"'{confirm} <code>' with the app's next code. If every code fails, check the PC's clock.")
+        until = time.strftime("%H:%M UTC", time.gmtime(guard.locked_until))
+        msg = (f"Too many wrong codes: /update, /sellall, /switch and /restart are locked until {until}. If that "
+               "wasn't you, someone is in your Telegram account: end its other sessions (Settings > Devices) and turn "
+               "on two-step verification.")
+        if verdict == "lockout":   # once, by email too
+            try:
+                await self.engine.notifier.send("error", "Telegram: " + msg)
+            except Exception as exc:
+                log.debug("lockout alert failed: %s", type(exc).__name__)
+        return msg
 
     def _authorized(self, msg: dict) -> bool:
         """Only the owner's private chat with the bot (there the chat id IS the owner's user id). Group members,
@@ -388,6 +451,9 @@ class TelegramCommander:
         parts = text.split()
         cmd = parts[0].split("@")[0].lower()
         args = parts[1:]
+        code = None
+        if cmd in NEEDS_CODE and args and totp.CODE_RE.match(args[-1]):
+            code = args.pop()   # the authenticator's code comes last: '/sellall yes 123456'
         e = self.engine
         if cmd in ("/help", "/start"):
             return HELP
@@ -429,11 +495,15 @@ class TelegramCommander:
         if cmd == "/sell":
             if not args:
                 return "Usage: /sell <symbol or mint>"
-            return await e.sell_position(args[0], "manual sell (Telegram)")
+            # the Oct 26 security review: Telegram's sales start at the normal sale slippage and widen only after a
+            # failure, never at the emergency 25% (a hijacked account plus a sandwich bot could take that much)
+            return self._retry_hint(await e.sell_position(args[0], "manual sell (Telegram)", urgent=False))
         if cmd == "/sellall":
             if not args or args[0].lower() != "yes":
-                return "This sells EVERY open position now. Send '/sellall yes' to confirm."
-            return await e.sell_all("manual sell-all (Telegram)")
+                return f"This sells EVERY open position now. Send '/sellall yes{self._code()}' to confirm."
+            if why := await self._second_factor(code, "/sellall yes"):
+                return why
+            return self._retry_hint(await e.sell_all("manual sell-all (Telegram)", urgent=False))
         if cmd == "/killswitch":
             e.risk.state.kill_switch = True
             e.risk.state.kill_reason = f"{MANUAL_KILL_PREFIX} via Telegram"
@@ -450,17 +520,21 @@ class TelegramCommander:
             if not e.heartbeat_file:
                 return "I'm not running under `memebot supervise`, so nothing would start me again. Not restarting."
             if not args or args[0].lower() != "yes":
-                return "This restarts the bot (open positions are kept and picked up again). Send '/restart yes'."
+                return ("This restarts the bot (open positions are kept and picked up again). Send "
+                        f"'/restart yes{self._code()}'.")
+            if why := await self._second_factor(code, "/restart yes"):
+                return why
             e.request_restart("asked for on Telegram")
             return "Restarting. The 'started' message follows in a minute or so."
         if cmd == "/update":
-            return await self._update(args)
+            return await self._update(args, code)
         if cmd == "/switch":
-            return await self._switch(args)
+            return await self._switch(args, code)
         if cmd == "/research":
             name = args[0].lower() if args else ""
             if name not in RESEARCH:
-                return "Runs a pre-registered test on this PC and sends you its output: /research " + " | ".join(RESEARCH)
+                return ("Runs a pre-registered test on this PC and sends you its output: /research "
+                        + " | ".join(RESEARCH))
             if getattr(self, "_research_running", False):
                 return "A test is already running; its output follows when it's done."
             self._research_running = True
@@ -538,7 +612,7 @@ class TelegramCommander:
             await self.reply(c)
         await self.reply(f"(cut here: {where})")
 
-    async def _switch(self, args: list[str]) -> str:
+    async def _switch(self, args: list[str], code: str | None = None) -> str:
         """/switch: list the SWITCHES; /switch <name> on|off asks for a 'yes'; with it, writes config.yaml and
         restarts the bot."""
         from ..config import Secrets
@@ -550,7 +624,8 @@ class TelegramCommander:
             # what the file says (the next start), not the settings this process started with (third review, Oct 20:
             # "on" then "off" before the restart answered "already off" while the file said on)
             try:
-                cur = setting_in_file(e.config_path, key) if e.config_path else functools.reduce(getattr, key.split("."), e.cfg)
+                cur = (setting_in_file(e.config_path, key) if e.config_path
+                       else functools.reduce(getattr, key.split("."), e.cfg))
             except Exception:
                 cur = functools.reduce(getattr, key.split("."), e.cfg)
             state[name] = "on" if cur == on else "off" if cur == off else f"set to {cur} by hand"
@@ -579,16 +654,19 @@ class TelegramCommander:
         value = on if want == "on" else off
         if len(args) < 3 or args[2].lower() != "yes":
             return (f"This sets {key} to {value} in {Path(e.config_path).name} and restarts the bot: it changes what "
-                    f"paper buys and starts a new certification test. Send '/switch {name} {want} yes'.")
+                    f"paper buys and starts a new certification test. Send '/switch {name} {want} yes{self._code()}'.")
+        if why := await self._second_factor(code, f"/switch {name} {want} yes"):
+            return why
         try:
             old = await asyncio.to_thread(write_setting, e.config_path, key, value)
         except Exception as exc:
             return redact(f"Not changed: {exc}", Secrets.from_env().secret_values())
         self._switch_pending = f"/switch {name} {want}"
         e.request_restart(f"/switch {name} {want} on Telegram")
-        return f"{key}: {old if old is not None else '(default)'} -> {value}. Restarting; the 'started' message follows."
+        return (f"{key}: {old if old is not None else '(default)'} -> {value}. Restarting; the 'started' message "
+                "follows.")
 
-    async def _update(self, args: list[str]) -> str:
+    async def _update(self, args: list[str], code: str | None = None) -> str:
         from ..utils import version
 
         e = self.engine
@@ -602,9 +680,12 @@ class TelegramCommander:
         # the Oct 26 security review: in paper mode with a wallet key in .env, the new code can read the key just
         # the same, and the owner was asked for no more than the hash
         key = live or version.wallet_key_on_this_pc()
-        confirm = f"/update {plan.target[:12]}" + (" live" if key else "")
+        # 16 hex characters (the Oct 26 security review, finding 8): a second commit sharing 12 (48 bits) with the
+        # one the owner checked can be made in GPU-hours
+        confirm = f"/update {plan.target[:16]}" + (" live" if key else "")
+        ask = confirm + self._code()
         if not args:
-            return plan.text() + f"\n\nTo install exactly this version and restart, send '{confirm}'."
+            return plan.text() + f"\n\nTo install exactly this version and restart, send '{ask}'."
         if not e.cfg.notify.telegram_allow_update:
             return (plan.text() + "\n\nUpdating from Telegram is off. Set notify.telegram_allow_update: true in "
                     "config.yaml (on the PC, once), or update at the PC: `memebot update`.")
@@ -612,18 +693,20 @@ class TelegramCommander:
             return "I'm not running under `memebot supervise`, so nothing would start me again. Not updating."
         want = args[0].lower()
         # the confirmation names the commit that was listed: a push made after the listing is never installed
-        if len(want) < 12 or not plan.target.startswith(want):
-            return plan.text() + f"\n\nThat is not the version on offer now. To install this one, send '{confirm}'."
+        if len(want) < 16 or not plan.target.startswith(want):
+            return plan.text() + f"\n\nThat is not the version on offer now. To install this one, send '{ask}'."
         if plan.overwrites:   # the Oct 26 security review: git would replace them silently
             return (f"Not installing: this update would overwrite this PC's own {', '.join(plan.overwrites)} (your "
                     "settings, keys or journal). Tell Claude; nothing changed.")
         if key and (len(args) < 2 or args[1].lower() != "live"):
             return ("The bot trades REAL money and the new code gets the wallet key." if live else
                     "A wallet key is set up on this PC (.env): the new code can read it, in paper mode too.") \
-                + f" Install only a version you expect (the hash Claude gave you). Send '{confirm}' to go ahead."
+                + f" Install only a version you expect (the hash Claude gave you). Send '{ask}' to go ahead."
         if plan.risky:
             return ("This update changes " + ", ".join(plan.risky) + " (libraries or start-up scripts): install it "
                     "on the PC, not from Telegram.")
+        if why := await self._second_factor(code, confirm):
+            return why
         res = await asyncio.to_thread(version.install_exact, plan.target)
         if not res.ok:
             return self._safe(f"Not updated: {_no_credentials(res.message)}.")

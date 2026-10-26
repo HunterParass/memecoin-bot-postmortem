@@ -32,7 +32,8 @@ extensions today.
 - An urgent sale with the simulation down still gets the static checks but no simulation (so an exit is never
   blocked).
 - Libraries aren't pinned with hashes. `/update` from Telegram now refuses library changes, but `pip install` at the
-  PC still resolves the newest versions.
+  PC still resolves the newest versions. (Oct 26: fixed. requirements.lock pins them with hashes and `memebot update`
+  installs from it; research/SECURITY_OCT26.md.)
 
 ## What only you can do (in order of value)
 

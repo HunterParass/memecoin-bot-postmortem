@@ -933,6 +933,7 @@ class Secrets(BaseModel):
     email_app_password: str | None = None  # Gmail app password (not your normal password)
     email_to: str | None = None            # where reports go (defaults to email_address)
     heartbeat_url: str | None = None       # healthchecks.io ping URL: emails you if the bot goes silent
+    totp_secret: str | None = None         # memebot totp-setup: Telegram's second factor (Oct 26 security review)
 
     @classmethod
     def from_env(cls) -> "Secrets":
@@ -951,6 +952,7 @@ class Secrets(BaseModel):
             email_app_password=(os.getenv("EMAIL_APP_PASSWORD") or "").replace(" ", "").strip() or None,
             email_to=(os.getenv("EMAIL_TO") or "").strip() or None,
             heartbeat_url=(os.getenv("HEARTBEAT_URL") or "").strip() or None,
+            totp_secret=(os.getenv("MEMEBOT_TOTP_SECRET") or "").strip() or None,
         )
 
     def __repr__(self) -> str:  # never leak secrets through repr/logging
