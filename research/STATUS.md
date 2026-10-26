@@ -218,7 +218,10 @@ export-graduates graduates.csv` writes it out for a study; `memebot doctor` coun
 graduations, SOL price) is kept every ~10 minutes. None of it changes how the bot trades or the certification.
 
 Still to do before money, in this order (the seventh review's finding 12):
-1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model.
+1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model. BUILT Oct
+   26: research/cost_audit.py (FREEZE and SALT still None: set both in one commit to freeze it; then `python
+   research/cost_audit.py --smoke <a recent day>` on the home PC first, and `--collect` once a day during its
+   14 days; it needs a private RPC in config.yaml).
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).
    Its clock starts only after its contract is timestamped.
 3. A measured landing time. The research assumes the fill ~7 s after the look and paper fills after 900 ms;

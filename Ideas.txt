@@ -3806,13 +3806,20 @@ and graduation price curves (`memebot migration-curve`).
     size actually paid. It measures execution costs, not our own landing delay (that needs the live pilot,
     research/STATUS.md section 3).
     The design, to freeze in a commit before it runs (rewritten Oct 22 after the eighth review: the first version
-    mixed "the first 200" with a maximum of 400 and left the windows and the inventory rules open):
+    mixed "the first 200" with a maximum of 400 and left the windows and the inventory rules open). Amended Oct 26
+    before the freeze (no data read): the sampling order, fees from the charged event, the larger-of rule's known
+    limitation, what it can't measure. Built: research/cost_audit.py (its docstring lists 22 choices to freeze;
+    FREEZE and SALT stay None until the freeze commit sets them):
     - Window: the 14 UTC days from the first midnight after the freeze, all hours. Never extended.
     - Buys: every buy of 0.05-0.10 SOL on a BOOST coin (not Mayhem) whose curve stood at 85-97% of the
       graduation price just before it, graduated or not; one per wallet and mint (its first). Two size bands,
-      [0.05, 0.075) and [0.075, 0.10] SOL. Taken in time order, at most 15 a day in each band (ninth review: a
-      plain cap of 400 could fill in its first days), so at most 210 a band and 420 in all. A band that falls short
-      stays short and is reported so.
+      [0.05, 0.075) and [0.075, 0.10] SOL. Each UTC day's buys (after the one-per-wallet-and-mint rule) are drawn
+      in the order of sha256(SALT + signature), SALT a constant set in the freeze commit, at most 15 a day in each
+      band (ninth review: a plain cap of 400 could fill in its first days), so at most 210 a band and 420 in all. A
+      band that falls short stays short and is reported so. (Amended Oct 26: taken in time order, every day's
+      bands filled within about an hour of 00:00 UTC, inside the bot's 00-06 UTC night skip. The hash order means
+      scanning whole days.) Reported only: the sample by UTC hour block (00-06, 06-12, 12-18, 18-24), and the drag
+      on 06-24 UTC, the bot's hours with the night skip on.
     - Read once, at the follow-up deadline below: with fewer than 100 buys or fewer than 7 days with one, the
       verdict is TOO FEW, kept like the others, and the window isn't extended.
     - Sales: each sampled buy's tokens followed until 3 h after it (the 2 h stop plus an hour). A sale falls in
@@ -3828,20 +3835,28 @@ and graduation price curves (`memebot migration-curve`).
       pool, creator and router fees, account rent and refunds, failed attempts that landed. A transaction that
       can't be decoded is counted as unreadable and reported, never replaced.
     - Compare what each received with the finite-size quote from the reserves at that moment, so the price's own
-      move, the fees and the trade's impact are separate. Fees are decoded from the fee program's configuration
-      at the time, not assumed (they're dynamic and depend on market cap). The reserve reconstruction is checked
-      against decoded transactions; the trade records' two prices alone don't prove impact is exact.
+      move, the fees and the trade's impact are separate. The fee is the one each trade's own event says the
+      program charged (it applied the configuration in force at that slot; fees are dynamic and depend on market
+      cap). The fee program's configuration and pump.fun's published tiers are checks only: an account's past state
+      can't be read over RPC (amended Oct 26). The reserve reconstruction is checked against decoded transactions;
+      the trade records' two prices alone don't prove impact is exact.
     - Report the mean, median, 95th percentile and worst cases of the extra drag beyond the book's costs, by day
       and by wallet, with the precision actually reached (400 buys don't guarantee a one-point half-width).
     - What it changes: the scorer's primary costs are the larger of the book's and the audit's, per component
       (the audit's mean of that component over the sampled trades, in points of the trade's size; the 90% upper
-      bound is reported beside it), decided before the scorer's clock starts (eighth review: printing the audited costs beside a kinder primary
-      wouldn't answer the question). The book's own costs change only by a settings change, which starts a new
-      certification test.
+      bound is reported beside it), decided before the scorer's clock starts (eighth review: printing the audited
+      costs beside a kinder primary wouldn't answer the question). The book's own costs change only by a settings
+      change, which starts a new certification test. Known limitation, kept: the larger-of rule keeps the book's
+      2% / 1% slippage padding, which #268 found may count the price's own move twice; the audit doesn't fix it.
     - What it can't measure: our own decision-to-landing delay and how often our attempts fail (an attempt that
       never landed leaves no swap to sample, and another wallet's submission time isn't visible). Other wallets'
       routes, priority fees, tips, account creation and adverse selection can differ from ours: it calibrates the
-      mechanics, not our execution. Those need the bot's own live attempts (research/STATUS.md section 3).
+      mechanics, not our execution. Those need the bot's own live attempts (research/STATUS.md section 3). Failed
+      attempts that never touched the wallet's token account for the coin aren't seen (only that account's history
+      is read).
+    - Running it (amended Oct 26): during the window, `python research/cost_audit.py --collect` once a day, any time
+      after 04:00 UTC (pump.fun may stop serving older trades; the raw records are kept in a cache next to the
+      journal); the read itself once, after the deadline.
     What we have already: pump.fun's trade records give every curve trade's marginal and fill price (Ideas #339's
     method), which estimate the mechanical price impact without any RPC; fees, rent and failed attempts need the
     transactions themselves.
