@@ -175,7 +175,7 @@ def test_a_test_at_its_end_waits_for_its_last_days_then_hands_on(tmp_path):
     assert old["final"]["days"] == TEST_DAYS - 1 and old["final"]["complete"] is False
 
 
-def test_go_reads_the_calendars_last_14_days_not_the_last_active_ones(tmp_path):
+def test_go_reads_the_calendars_last_days_not_the_last_active_ones(tmp_path):
     from .test_certify_history_oct16 import cfg_all_hours, fill
 
     cfg = cfg_all_hours()
@@ -185,10 +185,10 @@ def test_go_reads_the_calendars_last_14_days_not_the_last_active_ones(tmp_path):
     day0 = NOW - NOW % 86400
     fill(book, day0, 20, lambda d: 40.0)                                 # 20 good days, then the PC is off
     store.kv_set(KV_KEY, {"j": 1, "start": day0, "policy": fp})
-    now = day0 + 40 * 86400
+    now = day0 + 50 * 86400                                              # its window (28 days since Oct 26) is empty
     settle(store, book, now, store.kv_get(KV_KEY))
     out = lines(book, store, now, fp)
-    assert "the last 14 calendar days +0.0 stakes on 0 days with buys (10 needed)" in out[0]
+    assert "the last 28 calendar days +0.0 stakes on 0 days with buys (20 needed)" in out[0]
     assert out[0].endswith("not yet")
 
 

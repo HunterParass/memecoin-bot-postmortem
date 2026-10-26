@@ -124,18 +124,21 @@ def test_a_written_go_is_withdrawn_by_what_has_settled_since(tmp_path, monkeypat
     real = certify.scoring_pending
     monkeypatch.setattr(certify, "scoring_pending", lambda b, t: day_name(t.entry_ts or t.ts) == last or real(b, t))
     assert lines(book, store, now)[0].endswith(GO)                     # its buys as total losses: GO still holds
+    # a thin margin: 12 strong days, then 27 at +13.5% a buy, so the last 28 days' mean a buy is just over half the
+    # test's (the Oct 26 rule); the 40th day's trades, at their worst, take it under
     (tmp_path / "thin").mkdir()
-    thin, tbook = go_book(tmp_path / "thin", days=30)                    # the same, the 13 days before it near 0
+    thin, tbook = go_book(tmp_path / "thin", days=40)
     for t in tbook.trades:
-        if 16 <= (int((t.entry_ts or t.ts) - DAY) // 86400) <= 28:
-            t.ret_pct = 0.5
+        if 12 <= (int((t.entry_ts or t.ts) - DAY) // 86400) <= 38:
+            t.ret_pct = 13.5
     tbook._persist(tbook.trades)
     thin.kv_set(KV_KEY, {"j": 1, "start": DAY, "policy": "p"})
-    settle(thin, tbook, DAY + 29 * 86400 + LEDGER_AT_S, thin.kv_get(KV_KEY))
+    settle(thin, tbook, DAY + 39 * 86400 + LEDGER_AT_S, thin.kv_get(KV_KEY))
+    tnow, tlast = DAY + 40 * 86400 + 8 * 3600, day_name(DAY + 39 * 86400)
     monkeypatch.setattr(certify, "scoring_pending", real)
-    assert lines(tbook, thin, now)[0].endswith(GO)
-    monkeypatch.setattr(certify, "scoring_pending", lambda b, t: day_name(t.entry_ts or t.ts) == last or real(b, t))
-    out = lines(tbook, thin, now)
+    assert lines(tbook, thin, tnow)[0].endswith(GO)
+    monkeypatch.setattr(certify, "scoring_pending", lambda b, t: day_name(t.entry_ts or t.ts) == tlast or real(b, t))
+    out = lines(tbook, thin, tnow)
     assert out[0].endswith("not yet") and any("withdraw" in x for x in out)   # at their worst, the window loses
     monkeypatch.setattr(certify, "scoring_pending", real)
     t = next(t for t in book.trades if day_name(t.entry_ts or t.ts) == last)

@@ -1,7 +1,8 @@
 """The certification's "last 14 calendar days positive" rule under jackpot-driven results (Oct 26,
-research/tail_study.py, research/TAILS_OCT26.md). Strict xfails: they demonstrate the finding on synthetic data and
-are for the owner's decision (a certification change), not a fix made here; each turns red once the rule is replaced,
-so its marker comes off with the change.
+research/tail_study.py, research/TAILS_OCT26.md). Both failed on the 14-day rule; the owner adopted the study's
+replacement on Oct 27 (certify: the last 28 calendar days, 20 with buys, their mean a buy at least half the test's).
+The first now holds; the second checks the trade-off the study measured: a thin real edge keeps its GO about as often
+as under the old rule (neither rule keeps it every time: a drought can withdraw it).
 
 The rule's stated purpose (memebot/strategy/certify.py's docstring): the mixture score is a test against "no edge on any
 stretch", so "an edge that came and went can pass it, which is why GO also needs the last 14 days positive". With
@@ -22,12 +23,8 @@ p = 1.6%. The day's result in stakes and the certification's own Cohort, score, 
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from memebot.strategy.certify import SETTLE_S, TEST_DAYS, Cohort, alpha, day_name, day_start, first_go_day, go_check
-
-OPEN = pytest.mark.xfail(strict=True, reason="open, the owner's decision (Oct 26 tail study): the 14-day rule under "
-                                             "jackpot-driven results")
 
 N_A_DAY, XI, SIGMA, CAP = 44, 0.5, 40.0, 5000.0
 P_EDGE, P_ZERO = 0.078, 0.016          # +11% a buy (F's look-only level, audited costs) and 0% a buy
@@ -54,8 +51,7 @@ def mean_a_buy(days: list[Cohort]) -> float:
     return sum(c.s for c in days) / max(1, sum(c.n for c in days))
 
 
-@OPEN
-def test_a_vanished_edge_is_still_certified_go_weeks_later():
+def test_a_vanished_edge_is_not_certified_go_weeks_later():
     """F's edge for 45 days, then no edge for 45: read 30 days after it vanished (day 75) and at the test's end, the
     certification says GO in most runs. The score, a test of 'no edge on any stretch', stays past the bar (it decays
     slowly at zero edge), and the last-14-days rule passes a zero-edge fortnight about half the time."""
@@ -80,16 +76,16 @@ def test_a_vanished_edge_is_still_certified_go_weeks_later():
         f"would pass {alt_pass / runs:.0%}); the 14-day rule doesn't do what the docstring says it is for")
 
 
-@OPEN
-def test_a_real_thin_edge_keeps_its_go_at_the_end_of_the_test():
-    """At a real +3% a buy that reached GO, a day-90 read withdraws it in about a fifth of runs (a third in
-    research/tail_study.py's calibrated model, whose days swing more): a 14-day sum at that edge is negative about a
-    quarter of the time (sd ~6 stakes a day against a mean of ~1.3)."""
+def test_a_real_thin_edge_keeps_its_go_about_as_often_as_under_the_old_rule():
+    """At a real +3% a buy that reached GO, a day-90 read withdraws it in about a fifth of runs under the old 14-day
+    rule (a 14-day sum at that edge is negative about a quarter of the time). The 28-day rule was chosen to keep a
+    real edge's GO about as often (research/TAILS_OCT26.md: 78% vs 80% of reads at +3%) while catching a vanished one
+    ~4x better; this holds it to that."""
     rng = np.random.default_rng(27)
     test = {"j": 2, "start": START, "policy": "synthetic"}
     # the jackpot rate at +3% a buy: (3 - body) / (tail - body), body -3.0, a jackpot +180 on average
     p3 = (3.0 + 3.0) / (180.0 + 3.0)
-    runs, reached, kept, recent_neg = 300, 0, 0, 0
+    runs, reached, kept, kept_old = 300, 0, 0, 0
     for _ in range(runs):
         days = ledger(rng, [p3] * TEST_DAYS)
         if first_go_day(days, test) is None:
@@ -97,8 +93,10 @@ def test_a_real_thin_edge_keeps_its_go_at_the_end_of_the_test():
         reached += 1
         ok, d = go_check(days, test, at_end_of(days))
         kept += ok
-        recent_neg += d["recent"] <= 0
+        # the old rule on the same ledger: everything else the same, the last 14 days positive with 10 active
+        base = d["score"] >= d["needed"] and d["active"] >= 14 and d["buys"] >= 1000 and not d["violations"]
+        kept_old += base and sum(c.s for c in days[-14:]) > 0 and sum(1 for c in days[-14:] if c.n) >= 10
     assert reached >= 10, f"only {reached} of {runs} runs reached GO at +3% a buy (test 2 needs {1 / alpha(2):.0f})"
-    assert kept / reached >= 0.9, (
-        f"of {reached} runs at a real +3% a buy that said GO, the GO stands at day 90 in only {kept / reached:.0%} "
-        f"(the last 14 days read negative in {recent_neg / reached:.0%}): a drought withdraws a real edge's GO")
+    assert kept / reached >= kept_old / reached - 0.10, (
+        f"of {reached} runs at a real +3% a buy that said GO, the GO stands at day 90 in {kept / reached:.0%} under "
+        f"the 28-day rule against {kept_old / reached:.0%} under the old 14-day rule")

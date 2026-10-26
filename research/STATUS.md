@@ -146,8 +146,9 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 and the old gate still decides. A GO, from either, must never turn real money on by itself: it is followed by the
 checks below and your own decision. What changed:
 - The certification counts a coin only when the bot's rule passed it in full, read fresh on-chain
-  (`rule_check`). A candle-scored hybrid counts the lower of its two scores. GO needs the last 14 calendar days
-  positive, with 10 of them having buys.
+  (`rule_check`). A candle-scored hybrid counts the lower of its two scores. GO needs the last 28 calendar days
+  settled, 20 of them with buys, and their average a buy at least half the test's own (Oct 27, your call on the
+  tail study, Ideas #353; it was "the last 14 days positive", which a jackpot-driven edge passes or fails by luck).
 - An expired test waits for its last days, then hands on to the next.
 - A damaged or lost `certify_tests.json` stops the test rather than starting over. The file now has a `.bak` beside
   it; keep both.
