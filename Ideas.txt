@@ -4084,6 +4084,16 @@ and graduation price curves (`memebot migration-curve`).
     free lever (+30% stakes). The earlier GO-timing studies' day resampling counted the day spread twice.
     IMPORTANCE 8 | RISK - | COST free | EFFORT ~30 lines in certify.py + tests | MY CALL: ADOPT IT WITH THE PC'S UPDATE
 
+354. Provide liquidity (passive market making) on Solana DEXs? (outside memecoins, Oct 26)   [TESTED: NO]
+    research/lp_study.py, research/LP_MARKET_MAKING_OCT26.md: an LP earns the swap fees and loses to arbitrageurs when
+    the pool's price is stale (loss-versus-rebalancing); every small LP in a pool gets the same ratio R = fees / LVR
+    whatever its range. R measured: big SOL-USDC pools 0.63-0.95, large tokens vs SOL ~0.5 (BONK-SOL 1.4-1.6), Meteora
+    memecoin pools ~0.5, PumpSwap pools 0.02 (LPs get 0.02% of a trade; 1.23% goes to pump.fun and the creator); LST and
+    stable pools above 1 but with almost no fees. 135 range rules frozen on May-Aug and read once on Aug 31 - Oct 25:
+    none positive (SOL-USDC -0.145% a week, large tokens -0.42%). 1,319 real Meteora positions earned 0.45-0.90x the
+    fee model, the wrong way for the idea. For idle SOL, JitoSOL beat every option (~4.6% a year).
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: DROP
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
