@@ -136,7 +136,9 @@ def update_plan(limit: int = 8) -> UpdatePlan | None:
         return None
     commits = [x for x in _git("log", "--format=%h %G? %an: %s", f"-{limit}", f"HEAD..{target}").splitlines() if x]
     files = _git("diff", "--name-only", "HEAD", target).splitlines()
-    risky = [f for f in files if f in RISKY or f.startswith("scripts/") or f.endswith((".bat", ".ps1", ".pth"))]
+    # in any letter case: Windows doesn't care (the Oct 26 security review, finding 9)
+    risky = [f for f in files if f.lower() in RISKY or f.lower().startswith("scripts/")
+             or f.lower().endswith((".bat", ".ps1", ".pth"))]
     try:
         checked = _git("config", "--bool", "--get", "merge.verifySignatures") == "true"
     except (OSError, subprocess.SubprocessError, RuntimeError):   # not set

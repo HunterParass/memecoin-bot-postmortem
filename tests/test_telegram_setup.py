@@ -30,8 +30,13 @@ def test_the_newest_private_message_gives_the_chat_id():
 
 
 @respx.mock
-def test_setup_checks_the_token_finds_the_chat_and_writes_both_files(tmp_path, capsys):
+def test_setup_checks_the_token_finds_the_chat_and_writes_both_files(tmp_path, capsys, monkeypatch):
+    import time
+
     from memebot.cli import cmd_telegram_setup
+    from memebot.notify import telegram_setup
+
+    monkeypatch.setattr(telegram_setup, "pairing_code", lambda: "c0de")   # the owner presses Start on t.me/..?start=
 
     cfg = tmp_path / "config.yaml"
     shutil.copy(ROOT / "config.example.yaml", cfg)
@@ -40,7 +45,8 @@ def test_setup_checks_the_token_finds_the_chat_and_writes_both_files(tmp_path, c
     base = f"https://api.telegram.org/bot{TOKEN}"
     respx.post(f"{base}/getMe").mock(return_value=httpx.Response(200, json={"ok": True, "result": {"username": "mb_bot"}}))
     updates = respx.post(f"{base}/getUpdates").mock(return_value=httpx.Response(200, json={"ok": True, "result": [
-        {"update_id": 9, "message": {"chat": {"id": 555, "type": "private", "first_name": "H"}}}]}))
+        {"update_id": 9, "message": {"chat": {"id": 555, "type": "private", "first_name": "H"}, "from": {"id": 555},
+                                     "date": int(time.time()), "text": "/start c0de"}}]}))
     sent = respx.post(f"{base}/sendMessage").mock(return_value=httpx.Response(200, json={"ok": True, "result": {}}))
     args = argparse.Namespace(config=str(cfg), token=TOKEN, chat_id=None, allow_update=True, env=str(env), wait=5.0)
     assert cmd_telegram_setup(args) == 0

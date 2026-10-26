@@ -98,6 +98,12 @@ def mask_id(value) -> str:
     return ("..." + v[-3:]) if len(v) > 3 else (v or "?")
 
 
+def _no_credentials(text: str) -> str:
+    """URLs with their user:password@ taken out: git's error text can carry the remote's address, and a remote
+    cloned with a token in it would send the token to Telegram (the Oct 26 security review, finding 11)."""
+    return re.sub(r"(\w+://)[^/\s@]+@", r"\1", text)
+
+
 def _explain(code: int, desc: str) -> str:
     """What a failed getUpdates means, in words the owner can act on."""
     d = desc.lower()
@@ -589,7 +595,7 @@ class TelegramCommander:
         try:
             plan = await asyncio.to_thread(version.update_plan)
         except Exception as exc:
-            return f"Couldn't check for updates: {exc}"
+            return self._safe(f"Couldn't check for updates: {_no_credentials(str(exc))}")
         if plan is None:
             return "The bot is up to date."
         live = not e.executor.simulated
@@ -620,6 +626,6 @@ class TelegramCommander:
                     "on the PC, not from Telegram.")
         res = await asyncio.to_thread(version.install_exact, plan.target)
         if not res.ok:
-            return f"Not updated: {res.message}."
+            return self._safe(f"Not updated: {_no_credentials(res.message)}.")
         e.request_restart(f"updated from Telegram ({res.message})")
         return f"Installed {res.message}. Restarting on the new version; the 'started' message follows."

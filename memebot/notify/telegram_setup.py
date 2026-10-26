@@ -8,7 +8,9 @@ turns Telegram on in config.yaml and sends a test message. The token never appea
 from __future__ import annotations
 
 import asyncio
+import os
 import re
+import secrets
 import time
 from pathlib import Path
 from typing import Callable
@@ -34,16 +36,34 @@ def set_env_keys(path: str | Path, values: dict[str, str]) -> None:
             lines[i] = f"{key}={todo.pop(key)}"
     lines += [f"{k}={v}" for k, v in todo.items()]
     p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if os.name != "nt":   # owner-only, as the wallet file is (the Oct 26 security review, finding 12)
+        os.chmod(p, 0o600)
 
 
-def chat_from_updates(updates: list[dict]) -> tuple[str, str] | None:
-    """(chat id, who) from the newest private message to the bot, or None."""
+def pairing_code() -> str:
+    """The one-time code `memebot telegram-setup` asks the owner to send (t.me/<bot>?start=<code>)."""
+    return secrets.token_hex(4)
+
+
+def chat_from_updates(updates: list[dict], code: str | None = None,
+                      since: float | None = None) -> tuple[str, str] | None:
+    """(chat id, who) from the newest private message to the bot, or None. With `code`, only a "/start <code>" sent
+    from that chat itself, not forwarded, at or after `since` (unix time): the newest message alone could be a
+    stranger's, sent up to 24 h before setup began (the Oct 26 security review, finding 4)."""
     for u in reversed(updates):
-        msg = u.get("message") or u.get("edited_message") or {}
+        msg = u.get("message") or ({} if code else u.get("edited_message")) or {}
         chat = msg.get("chat") or {}
-        if chat.get("id") is not None and chat.get("type", "private") == "private":
-            who = chat.get("username") or chat.get("first_name") or "you"
-            return str(chat["id"]), str(who)
+        if chat.get("id") is None or chat.get("type", "private") != "private":
+            continue
+        if code is not None:
+            sender = (msg.get("from") or {}).get("id")
+            if (sender != chat["id"] or (msg.get("text") or "").strip() != f"/start {code}"
+                    or any(msg.get(k) for k in ("forward_origin", "forward_date", "via_bot", "sender_chat"))):
+                continue
+        if since is not None and float(msg.get("date") or 0) < since - 60:   # a minute for the clocks' skew
+            continue
+        who = chat.get("username") or chat.get("first_name") or "you"
+        return str(chat["id"]), str(who)
     return None
 
 
@@ -63,13 +83,16 @@ async def call(client: httpx.AsyncClient, token: str, method: str, **params) -> 
 
 
 async def wait_for_chat(client: httpx.AsyncClient, token: str, timeout_s: float = 180.0,
-                        clock: Callable[[], float] = time.monotonic, poll_s: float = 3.0) -> tuple[str, str] | None:
-    """Poll getUpdates until someone messages the bot (or the time runs out)."""
+                        clock: Callable[[], float] = time.monotonic, poll_s: float = 3.0, code: str | None = None,
+                        since: float | None = None) -> tuple[str, str] | None:
+    """Poll getUpdates until the owner's message arrives (or the time runs out): with `code`, its "/start <code>";
+    only messages sent from `since` (unix time; default: now), never an older one waiting in the queue."""
     end, offset = clock() + timeout_s, None
+    since = time.time() if since is None else since
     while clock() < end:
         params = {"timeout": 0} if offset is None else {"timeout": 0, "offset": offset}
         updates = await call(client, token, "getUpdates", **params) or []
-        found = chat_from_updates(updates)
+        found = chat_from_updates(updates, code, since)
         if found:
             if updates:   # mark them read, so the bot's own command loop doesn't replay the setup message
                 await call(client, token, "getUpdates", offset=updates[-1]["update_id"] + 1, timeout=0)

@@ -556,7 +556,7 @@ def cmd_telegram_setup(args: argparse.Namespace) -> int:
 
     import httpx
 
-    from .notify.telegram_setup import call, set_env_keys, valid_token, wait_for_chat
+    from .notify.telegram_setup import call, pairing_code, set_env_keys, valid_token, wait_for_chat
     from .profiles import apply_overrides
 
     if not Path(args.config).exists():
@@ -584,17 +584,20 @@ def cmd_telegram_setup(args: argparse.Namespace) -> int:
             if args.chat_id:
                 chat, who = str(args.chat_id), "the chat you gave"
             else:
-                console.print(f"2. Now open https://t.me/{name} on your phone and press Start (or send it any "
-                              f"message). Waiting up to 3 minutes...")
+                # a one-time code: the newest message alone could be a stranger's (the Oct 26 security review)
+                code = pairing_code()
+                console.print(f"2. Now open https://t.me/{name}?start={code} on your phone and press Start (or "
+                              f"send the bot: /start {code}). Waiting up to 3 minutes...")
                 console.print("   (If memebot is running with Telegram already on, stop it first: it would read "
                               "the message before this does.)", style="dim")
                 try:
-                    found = await wait_for_chat(client, token, timeout_s=args.wait)
+                    found = await wait_for_chat(client, token, timeout_s=args.wait, code=code)
                 except RuntimeError as exc:
                     console.print(f"[red]Couldn't read the bot's messages:[/] {exc}")
                     return 1
                 if found is None:
-                    console.print("[red]No message arrived.[/] Send the bot a message and run this again.")
+                    console.print("[red]No pairing message arrived.[/] Run this again and press Start on the link "
+                                  "it shows (each run has a new code).")
                     return 1
                 chat, who = found
             set_env_keys(args.env, {"TELEGRAM_BOT_TOKEN": token, "TELEGRAM_CHAT_ID": chat})
@@ -1027,7 +1030,7 @@ def cmd_update(args: argparse.Namespace) -> int:
     if _ask(f"Type yes to install {plan.target[:12]} and restart the bot: ") != "yes":
         console.print("Nothing changed.")
         return 1
-    deps = "pyproject.toml" in plan.risky
+    deps = any(f.lower() == "pyproject.toml" for f in plan.risky)
     if deps:   # both answers before anything changes: no new code on disk without its libraries
         console.print(version.file_diff("HEAD", plan.target, "pyproject.toml"), markup=False, highlight=False)
         if _ask("The libraries changed (above): pip downloads them and runs their install scripts on this PC. "

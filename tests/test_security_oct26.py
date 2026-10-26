@@ -225,9 +225,7 @@ async def test_commands_never_ask_telegram_for_edited_messages():
     await tg.close()
 
 
-# ------------------------------------------------------------------ open findings (strict xfail)
-@pytest.mark.xfail(strict=True, reason="open (MEDIUM, Oct 26 security review finding 4): telegram-setup takes the "
-                                       "newest private message, a stranger's included; fix: a one-time code")
+# ------------------------------------------------- findings 4, 7 and 9 (strict xfails until fixed, Oct 26)
 async def test_telegram_setup_does_not_pair_with_a_strangers_message():
     from memebot.notify.telegram_setup import wait_for_chat
 
@@ -243,7 +241,6 @@ async def test_telegram_setup_does_not_pair_with_a_strangers_message():
     assert found is None   # today: ("666", "Hunter"), and .env gets the stranger as the owner
 
 
-@pytest.mark.xfail(strict=True, reason="open (LOW, finding 7): a coin's symbol reaches the review prompt verbatim")
 async def test_a_coin_symbol_reaches_the_review_as_short_plain_data():
     from memebot.config import Config
     from memebot.review import build_context
@@ -259,8 +256,6 @@ async def test_a_coin_symbol_reaches_the_review_as_short_plain_data():
     assert "\n" not in trade["symbol"] and len(trade["symbol"]) <= 16
 
 
-@pytest.mark.xfail(strict=True, reason="open (LOW, finding 7): the review relays proposals to change where the bot "
-                                       "connects, how it signs, or who controls it")
 def test_the_review_message_drops_proposals_outside_the_tunable_settings():
     from memebot.review import ReviewResult
 
@@ -270,11 +265,39 @@ def test_the_review_message_drops_proposals_outside_the_tunable_settings():
     assert "attacker" not in ReviewResult(True, None, data).telegram_text()
 
 
-@pytest.mark.xfail(strict=True, reason="open (LOW, finding 9): the library/start-up check is case-sensitive, Windows "
-                                       "isn't")
 def test_a_start_up_script_in_other_letter_case_still_counts_as_risky(repo):
     origin, _ = repo
     push(origin, "Scripts/windows/start-memebot.BAT", "@echo off", "Tidy")
     push(origin, "PyProject.toml", "x", "Tidy")
     risky = version.update_plan().risky
     assert "Scripts/windows/start-memebot.BAT" in risky and "PyProject.toml" in risky
+
+
+def test_git_errors_reach_telegram_without_the_remotes_credentials():
+    from memebot.notify.telegram_bot import _no_credentials
+
+    msg = "fatal: unable to access 'https://x-access-token:ghp_SECRET123@github.com/owner/repo/': 403"
+    assert "ghp_SECRET123" not in _no_credentials(msg) and "https://github.com/owner/repo/" in _no_credentials(msg)
+
+
+@pytest.mark.skipif(__import__("os").name == "nt", reason="POSIX file modes")
+def test_the_env_file_is_written_owner_only(tmp_path):
+    from memebot.notify.telegram_setup import set_env_keys
+
+    env = tmp_path / ".env"
+    set_env_keys(env, {"TELEGRAM_CHAT_ID": "1"})
+    assert env.stat().st_mode & 0o777 == 0o600
+
+
+def test_setup_pairs_only_with_the_codes_start_message_sent_after_it_began():
+    from memebot.notify.telegram_setup import chat_from_updates
+
+    now = time.time()
+
+    def msg(uid, text, date, **kw):
+        return {"update_id": uid, "message": {"chat": {"id": uid, "type": "private", "first_name": f"u{uid}"},
+                                              "from": {"id": uid}, "date": date, "text": text, **kw}}
+    ups = [msg(1, "/start abc", now - 3600), msg(2, "/start abc", now, forward_date=now), msg(3, "/start xyz", now),
+           msg(4, "/start abc", now)]
+    assert chat_from_updates(ups, code="abc", since=now) == ("4", "u4")
+    assert chat_from_updates(ups[:3], code="abc", since=now) is None    # stale, forwarded, the wrong code

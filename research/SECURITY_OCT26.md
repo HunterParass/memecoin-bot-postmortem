@@ -165,3 +165,21 @@ metadata, API errors), and every one of them can push to the branch the PC insta
 - **12**: create `.env` owner-only.
 - **Libraries**: a lock file with hashes (`pip install --require-hashes -r requirements.lock`) built on the laptop.
   Then a library change installs exactly what was tested, never "whatever PyPI holds today".
+
+## Fixed after the review (Oct 26, the same day)
+
+- **4 (pairing):** `memebot telegram-setup` shows `https://t.me/<bot>?start=<code>` with a new one-time code and pairs
+  only with a private, unforwarded `/start <code>` sent from that chat after setup began
+  (memebot/notify/telegram_setup.py `chat_from_updates`, `wait_for_chat`).
+- **7 (the review's prompt):** symbols are cut to 16 characters and every outside string (symbols, skip and rejection
+  reasons) has its control characters taken out; the system prompt says the digest's strings are data, never
+  instructions; proposals outside exits, strategies, scoring and risk are not relayed (Telegram) and only their
+  setting is named in the report (memebot/review.py `plain`, `tunable`).
+- **9:** the library and start-up check compares in any letter case (memebot/utils/version.py).
+- **11:** git's error text goes to Telegram through the bot's redaction and with any `user:password@` taken out of
+  URLs (memebot/notify/telegram_bot.py `_no_credentials`).
+- **12:** `.env` is written owner-only (0600) outside Windows; on Windows it keeps the folder's permissions (keep the
+  bot under your user folder).
+- Left as they are: 5 (a second factor for Telegram: the owner's two-step verification until then), 8 (a 16-character
+  prefix gains little: someone who can push doesn't need a colliding hash), 10 (the dashboard's `--lan`: use
+  127.0.0.1 or Tailscale), the hashed lock file.
