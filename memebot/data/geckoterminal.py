@@ -105,6 +105,7 @@ class GeckoTerminal(HttpApi):
     name = "geckoterminal"
     # The free API allows ~30 calls/minute and answers 429 without a Retry-After header.
     rate_limit_wait_s = 20.0
+    max_retry_wait_s = 60.0   # keeps its 20 s, 40 s, 60 s back-off (the base class gives up past 30 s)
 
     def __init__(self, base_url: str, rate_per_s: float = 0.3, **kw: Any) -> None:
         kw.setdefault("max_retries", 4)

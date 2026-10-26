@@ -39,8 +39,10 @@ class HttpApi:
     # Wait this long after a 429 that carries no Retry-After header (None = short backoff).
     rate_limit_wait_s: float | None = None
     # If the server asks for a longer wait than this, give up on this request right away instead
-    # of stalling the caller (None = always wait).
-    max_retry_wait_s: float | None = None
+    # of stalling the caller (None = always wait). 30 s unless a client says otherwise: a Retry-After of an hour, or
+    # a reset time read against a PC clock hours behind, froze the SOL price call and with it the scan and the
+    # positions loops while the heartbeat stayed fresh (the Oct 26 chaos test); the caller's own retry takes over.
+    max_retry_wait_s: float | None = 30.0
 
     def __init__(
         self,

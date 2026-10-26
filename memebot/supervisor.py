@@ -62,6 +62,8 @@ class Supervisor:
         self._stop = False
         self.proc: subprocess.Popen | None = None
         self.restarts = 0
+        self.started = 0.0               # when the running child was started (or the PC last woke)
+        self._last_poll: float | None = None
 
     # ------------------------------------------------------------ helpers
     def _setup_logging(self) -> None:
@@ -111,7 +113,7 @@ class Supervisor:
         return subprocess.Popen(cmd, env=env)
 
     # --------------------------------------------------------------- loop
-    def watch_once(self, started: float) -> tuple[int | None, str | None]:
+    def watch_once(self) -> tuple[int | None, str | None]:
         """Wait up to one poll interval. Returns (exit code, None) when the child exited,
         (None, reason) when it had to be killed, and (None, None) while all is well."""
         assert self.proc is not None
@@ -120,8 +122,16 @@ class Supervisor:
         except subprocess.TimeoutExpired:
             pass
         now = time.time()
+        if self._last_poll is not None and now - self._last_poll > 120:
+            # The PC was asleep: don't mistake the gap for a frozen bot. Before the stall check: run() made it
+            # after, and the stall check restarted a healthy bot at most wakes (the Oct 26 chaos test)
+            log.info("the PC was asleep for %.0f min; the bot gets a fresh start", (now - self._last_poll) / 60)
+            self.started = now
+        self._last_poll = now
         age = self._heartbeat_age(now)
-        if now - started > self.startup_grace_s and (age is None or age > self.stall_timeout_s):
+        if age is not None and now - age < self.started:
+            age = None   # a heartbeat from before this child (or the wake): the file isn't deleted at a start
+        if now - self.started > self.startup_grace_s and (age is None or age > self.stall_timeout_s):
             log.warning("bot looks frozen (no heartbeat for %s); restarting it",
                         "ever" if age is None else f"{age / 60:.0f} min")
             self._terminate()
@@ -139,22 +149,14 @@ class Supervisor:
         backoff = self.min_backoff_s
         reason: str | None = None
         while not self._stop:
-            started = time.time()
-            try:
-                self.heartbeat.unlink()
-            except OSError:
-                pass
+            # the heartbeat file is left alone (watch_once ignores one older than this start): a second `memebot
+            # supervise` deleting it made the first one kill its own healthy bot (the Oct 26 chaos test)
+            started = self.started = self._last_poll = time.time()
             self.proc = self.spawn(reason)
-            last_tick = time.time()
             code: int | None = None
             try:
                 while not self._stop:
-                    code, killed = self.watch_once(started)
-                    now = time.time()
-                    if now - last_tick > 120:
-                        # The PC was asleep: don't mistake the gap for a frozen bot.
-                        started = now
-                    last_tick = now
+                    code, killed = self.watch_once()
                     if code is not None or killed:
                         reason = killed
                         break

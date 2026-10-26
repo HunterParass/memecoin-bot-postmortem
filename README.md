@@ -243,6 +243,17 @@ paper-vs-shadow line and the nightly review leave them out, and say so. The same
 when the bot was off. The daily email says how many hours it watched the market. The shadow book isn't
 affected (it replays each trigger from price history), it just collects fewer triggers.
 
+**Moving the journal to another computer** (the laptop to the PC, or back). Stop the bot (and `memebot
+dashboard`) first. The journal is `data/memebot.db` and, while it is open or after a hard stop (a power cut,
+a kill), `data/memebot.db-wal` next to it: SQLite's write-ahead log, where the newest writes sit until they
+are folded into the main file (a copy of the `.db` alone would miss them). Copy both files, and
+`data/certify_tests.json` (the certification's record of every test started, which the bot checks against
+the journal). The nightly copies in `data/backups` are complete on their own (`memebot report --db
+data/backups/<file>` reads one), and `memebot new-journal` moves the `-wal` file along with the old journal.
+Onto a computer that has a journal of its own (the laptop's run while the PC was down): keep them apart, in another
+folder, and never copy one computer's `certify_tests.json` over the other's (each records its own tests); `memebot
+report --db <folder>/<file>.db` reads the other one without the bot.
+
 A web filter (school Wi-Fi without its VPN, e.g. a VPN that dropped when the laptop slept) usually blocks
 some sites and not others. The bot tracks blocked sites one by one: if a site it needs is blocked for 45 s
 it pauses as if offline, even while other sites answer, asks the blocked sites directly every 30 s, and
@@ -465,7 +476,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `exit_overrides.boost.boost_hybrid_at_s` / `boost_hybrid_hold_x` | 30 (on since Oct 13) / 1.1 | The hybrid exit (Ideas #265): this many seconds after graduation, sell unless the coin is already at `boost_hybrid_hold_x` times its graduation price; if it is, hold to the normal 300 s sale. On October's replay it kept ~82% of a jackpot's value (most 3x+ coins were at 1.1x by 30 s) and got 25 of 32 wiped-out graduates out early, at about the same money as the 300 s sale (it doesn't make the strategy profitable, it makes it steadier). The report's "selling at other times" line measures it on our own coins. Off: `memebot set exit_overrides.boost.boost_hybrid_at_s=0`, then `memebot restart` |
 | `exit_overrides.boost.dead_coin_pct` / `dead_coin_hold_s` | 0 (off) / 5 | Sell a coin still on the curve once it has stayed this % below our buy for this many seconds (Ideas #217, #266). The fast setting (30% / 5 s) made money in Jul-Sep but in October sold 8% of graduates, one of them a +394% coin: don't use it for money. The slow setting (50% / 300 s) is money-neutral on October's data (sold 2 of 288 graduates) and frees a never-graduate's BOOST slot ~110 minutes before the 120-minute time stop. The report's dead-coin lines measure both on our own coins |
 | `strategies.boost.shadow_gate` | true | Real money only trades BOOST while the shadow trades say it still works (paper buys anyway: `paper_ignores_switch`). What it reads is `shadow_gate_mode` |
-| `storage.backup_keep` | 7 | Nightly copies of the journal in `<journal folder>/backups` (SQLite's online backup, safe while running); this many newest are kept, 0 = off. `memebot doctor` shows the newest one's age |
+| `storage.backup_keep` | 7 | Nightly copies of the journal in `<journal folder>/backups` (SQLite's online backup, safe while running, and complete on its own: the journal's `-wal` file is included); this many newest are kept, 0 = off. `memebot doctor` shows the newest one's age |
 | `strategies.boost.shadow_gate_mode` | graduation | `graduation`: off while the share of the last `shadow_grad_trades` (50) shadow trades that graduated is under the calibrated cut (~64%), i.e. when the BOOST looks broken. `average`: the older rule, off while the last `shadow_window_hours` (24) average under `shadow_min_avg_pct` (+5%). On today's rule the average is set by rare jackpots and flips with the window (Ideas #222) |
 | `strategies.boost.shadow_variants` | 18 variants | Other BOOST rule sets (stops, exit timing, entry levels 60/70/80/87.5/90/92.5%, filters, the graduation model's top third) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only; the 87.5% and 90% rows are hidden until research/entry_level_test.py reads them (Ideas #347) |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |

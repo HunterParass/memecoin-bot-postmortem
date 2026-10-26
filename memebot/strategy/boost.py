@@ -248,6 +248,15 @@ class BoostTrigger:
         return self.mcap_sol / PUMP_TOTAL_SUPPLY_TOKENS
 
 
+def row_num(x, default: float = 0.0) -> float:
+    """A board row's number, `default` when it isn't one (the Oct 26 chaos test: one market cap of "n/a" raised
+    before its row was marked seen, so every scan failed while the row sat on the board)."""
+    try:
+        return default if x is None else float(x)
+    except (TypeError, ValueError):
+        return default
+
+
 def standard_curve(coin: dict) -> bool:
     """The usual pump.fun curve (30 virtual SOL x 1.073B virtual tokens). Coins on other curve settings
     graduate at a different market cap, so the trigger math doesn't apply to them."""
@@ -345,22 +354,22 @@ class BoostScanner:
             if not mint or c.get("complete") or mint in self.seen or not sol_quoted(c) or not standard_curve(c) \
                     or not plain_pump_coin(c):
                 continue
-            mcap = float(c.get("market_cap") or 0.0)
+            mcap = row_num(c.get("market_cap"))
             frac = mcap / PUMP_GRADUATION_MCAP_SOL
             if frac < cfg.entry_frac:
                 continue
             self.seen[mint] = now
             if frac > cfg.max_frac:
                 continue  # first seen too close to graduation: the entry would be a chase
-            created = (c.get("created_timestamp") or 0) / 1000.0 or None
+            created = row_num(c.get("created_timestamp")) / 1000.0 or None
             if created is not None and now - created > cfg.max_age_hours * 3600:
                 continue
-            usd, ath = c.get("usd_market_cap"), c.get("ath_market_cap")
-            below = max(0.0, (1 - float(usd) / float(ath)) * 100) if usd and ath else 0.0
+            usd, ath = row_num(c.get("usd_market_cap")), row_num(c.get("ath_market_cap"))
+            below = max(0.0, (1 - usd / ath) * 100) if usd and ath else 0.0
             if below > cfg.max_below_peak_pct:
                 continue
             out.append(BoostTrigger(mint, c.get("symbol") or mint[:6], now, mcap, frac, below, created,
-                                    float(c.get("virtual_sol_reserves") or 0) / 1e9, trigger_features(c, now)))
+                                    row_num(c.get("virtual_sol_reserves")) / 1e9, trigger_features(c, now)))
         for m in [m for m, t in self.seen.items() if now - t > SEEN_TTL_S]:
             del self.seen[m]
         return out
@@ -1366,7 +1375,13 @@ class ShadowBook:
         if records_entry_test(self.cfg):   # recorded with the entry-level test's variants (Ideas #347)
             st.features[LEVELS_KEY] = LEVELS_VERSION
         self.trades.append(st)
-        self._persist([st])
+        try:
+            self._persist([st])
+        except Exception as exc:
+            # the trade stays in memory and is written whole at its next change (its decision, the resolver): a
+            # refused write raised out of the scan's trigger loop, and the scanner had marked the scan's other
+            # triggers seen, so they were lost for good (the Oct 26 chaos test)
+            log.error("shadow trade %s not saved yet: %s", st.symbol, exc)
         self.save(trig.ts)
         return st
 

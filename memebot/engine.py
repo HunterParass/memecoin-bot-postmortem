@@ -36,7 +36,7 @@ from .config import Config
 from .constants import (PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOKEN_DECIMALS, PUMP_TOTAL_SUPPLY_TOKENS, SOL_MINT,
                         USDC_MINT)
 from .strategy.boost import (BREAK_EVEN_GRAD, GRAD_PRICE_SOL, PACE_MAX_GAP_S, BoostTrigger, decision_class,
-                             pace_features, plain_pump_coin)
+                             pace_features, plain_pump_coin, row_num)
 from .data.provider import MarketData
 from .data.pumpportal import PumpCreate, PumpEvent, PumpMigration, PumpPortalStream, PumpTrade
 from .discovery.sources import AMM_DEXES, candidate_from_create, candidate_from_migration, resolve_stage
@@ -1095,7 +1095,8 @@ class Engine:
         live = not self.executor.simulated
         self._settle_write(lambda: self.store.trade(now, pos.id, sig.symbol, sig.strategy, fill, sig.reason,
                                                     latency_ms=latency_ms, sol_usd=self.sol_price, position=pos,
-                                                    kv=self._settle_buy_kv(fill, pos, now) if live else None))
+                                                    kv=self._settle_buy_kv(fill, pos, now) if live
+                                                    else self._paper_cash_kv()))
         self.stats.entries += 1
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
@@ -1113,6 +1114,12 @@ class Engine:
         """An order attempt's record (execution/attempts.py), from the executor once its outcome is known: one journal
         write. A write that fails is logged and dropped, never retried on the order's path (the executor guards it)."""
         self.store.attempt(att.row())
+
+    def _paper_cash_kv(self) -> dict | None:
+        """Paper mode: the cash, for the trade's own commit. It was saved apart from the trade, once a minute
+        (persist_state), so a hard stop within that minute restored the old cash next to the new position: a buy's
+        stake counted twice, a sale's proceeds gone (the Oct 26 chaos test). Live reads cash from the wallet."""
+        return {"cash_sol": self.portfolio.cash_sol} if self.executor.simulated else None
 
     def _journal(self, write) -> bool:
         """A journal write that must not interrupt trading (a database locked by a report in another window).
@@ -1308,6 +1315,7 @@ class Engine:
             return await self._boost_pending_check([], now)
         self._boost_fails = 0
         self._opp_scan(now, "scans")
+        coins = [c for c in coins if isinstance(c, dict)]   # a null row broke every scan it sat on (Oct 26 chaos test)
         entries = await self._boost_pending_check(coins, now)
         await self._scan_curves(coins, now)
         triggers = self.boost_scanner.scan(coins, now)
@@ -1354,7 +1362,9 @@ class Engine:
             note = (f"{t.symbol} reached {t.frac:.0%} of the graduation market cap "
                     f"({t.below_peak_pct:.0f}% below its high): {action}")
             log.info("BOOST trigger: %s", note)
-            self.store.event("boost_trigger", note, t.mint, ts=now)
+            # best effort, like the ledger's writes: one refused write raised out of this loop and lost the scan's
+            # other triggers for good, the scanner having marked them seen (the Oct 26 chaos test)
+            self._journal(lambda: self.store.event("boost_trigger", note, t.mint, ts=now))
             self._opp("watch", t.mint, now, symbol=t.symbol, frac=round(t.frac, 4),
                       below_peak_pct=round(t.below_peak_pct, 1), waits=waiting, gate=ok, gate_why=why)
             if waiting:
@@ -1463,14 +1473,14 @@ class Engine:
         # "curve reads that didn't answer")
         need = [c for c in coins if c.get("mint") and c.get("virtual_sol_reserves") is None and not c.get("complete")
                 and plain_pump_coin(c) and c["mint"] not in self.boost_scanner.seen
-                and float(c.get("market_cap") or 0.0) / PUMP_GRADUATION_MCAP_SOL >= cfg.entry_frac
+                and row_num(c.get("market_cap")) / PUMP_GRADUATION_MCAP_SOL >= cfg.entry_frac
                 and now >= self._scan_curve_skip.get(c["mint"], 0.0)][:100]
         if not need:
             return
         if self.pool_prices is None:
             for c in need:
-                if c.get("program") in (None, "pump") and int(c.get("total_supply") or 0) == 10**15:
-                    v_sol = (float(c.get("market_cap") or 0.0) / PUMP_TOTAL_SUPPLY_TOKENS * PUMP_CURVE_K) ** 0.5
+                if c.get("program") in (None, "pump") and row_num(c.get("total_supply")) == 10**15:
+                    v_sol = (row_num(c.get("market_cap")) / PUMP_TOTAL_SUPPLY_TOKENS * PUMP_CURVE_K) ** 0.5
                     if v_sol > 0:
                         c["virtual_sol_reserves"], c["virtual_token_reserves"] = v_sol * 1e9, PUMP_CURVE_K / v_sol * 1e6
             return
@@ -1639,7 +1649,11 @@ class Engine:
             return False
         if until is not None:   # an earlier watch's end, written after a later watch: dated just before that one
             data = {**data, "for_watch_at": round(since + 1.0, 1)}
-        if self._opp("end", mint, now if until is None else min(now, until - 0.1), **data):
+        at = now if until is None else min(now, until - 0.1)
+        # never before its own watch (since + 1): a clock stepped back between the two (an NTP correction after a
+        # resume) put the end first in time order, so the restart's reconciliation read the watch as open and
+        # _ledger_end, looking from the watch on, missed the end: a second one was written (the Oct 26 chaos test)
+        if self._opp("end", mint, max(at, since + 1.0), **data):
             self._ends_unwritten.pop(mint, None)
             self._watch_ended(st, now)
             return True
@@ -1816,7 +1830,7 @@ class Engine:
                                              f"wait at {cfg.buy_frac:.0%}" if first is not None
                                    else f"graduated before {cfg.buy_frac:.0%}")
                 continue
-            mcap = float(c.get("market_cap") or 0.0)
+            mcap = row_num(c.get("market_cap"))
             frac = mcap / PUMP_GRADUATION_MCAP_SOL
             if frac >= cfg.buy_frac:
                 self._mark_above(mint, st, now)
@@ -1888,7 +1902,7 @@ class Engine:
             if not self.sol_price:
                 self.sol_price = await self.market.sol_price() or self.sol_price
             # the board carries no reserves (Oct 16): the standard curve's virtual SOL at this market cap stands in
-            v_sol = (float(c.get("virtual_sol_reserves") or 0) / 1e9
+            v_sol = (row_num(c.get("virtual_sol_reserves")) / 1e9
                      or (mcap / PUMP_TOTAL_SUPPLY_TOKENS * PUMP_CURVE_K) ** 0.5)
             live = BoostTrigger(mint, t.symbol, now, mcap, frac, t.below_peak_pct, t.created_at, v_sol)
             log.info("BOOST %s reached %.0f%%: %s", t.symbol, frac * 100, "buying" if ok else f"not buying, {why}")
@@ -2655,8 +2669,10 @@ class Engine:
             if decision.boost and now < self._boost_retry_at.get(pos.mint, 0.0):
                 break  # a BOOST sell just failed: try again 10 s after the last attempt
             # saved before the sale goes out: a crash or restart mid-sale kept no hybrid verdict, and the coin was
-            # judged again later at another price (concurrency audit, Oct 11)
-            self.store.upsert_position(pos)
+            # judged again later at another price (concurrency audit, Oct 11). Best effort: a journal refusing
+            # writes (a full disk) blocked every sale here, pass after pass, while the settlement write after the
+            # sale is the one that matters and is retried until it holds (the Oct 26 chaos test)
+            self._journal(lambda: self.store.upsert_position(pos))
             sold = await self._sell(pos, decision.sell_fraction, decision.reason, decision.urgent, now, price,
                                     snap, decision.tp_level)
             if decision.boost:
@@ -2743,7 +2759,7 @@ class Engine:
             if pos.first_failed_sell_at is None:
                 pos.first_failed_sell_at = now
             self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
-                                                        latency_ms=latency_ms,
+                                                        latency_ms=latency_ms, kv=self._paper_cash_kv(),
                                                         sol_usd=req.sol_price_usd or self.sol_price, position=pos))
             self.store.event("order_failed", fill.error or "", pos.mint, ts=now)
             if (fill.error or "").startswith(UNSAFE_ROUTE):
@@ -2771,7 +2787,7 @@ class Engine:
         # the sale and the position it closed are one write, before anything else is awaited (finding 2: a stop
         # between two writes restored an open position whose tokens were sold, and wrote it off as a total loss)
         self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
-                                                    latency_ms=latency_ms,
+                                                    latency_ms=latency_ms, kv=self._paper_cash_kv(),
                                                     sol_usd=req.sol_price_usd or self.sol_price, position=pos))
         await self._cash_from_wallet()
         if pos.strategy == "boost" and self.shadow is not None:
@@ -3474,6 +3490,7 @@ class Engine:
             for p in opens:   # nobody could check them, so they weren't sold on time: like a sleep
                 p.asleep_s += down_s
                 self.store.upsert_position(p)
+            self._certify_grace(now)
         msg = (f"Back online after {down_s / 60:.1f} min. {len(opens)} open position(s) are being checked now"
                + (" (`memebot report` leaves them out: they went unwatched)" if opens and went_unwatched else "")
                + f"; new trades resume in {self.cfg.resilience.resume_grace_s / 60:.0f} min.")
@@ -3508,6 +3525,14 @@ class Engine:
             p.first_failed_sell_at = None
             self._slip_fails.pop(p.mint, None)
 
+    def _certify_grace(self, now: float) -> None:
+        """After a sleep or an outage, as after a start: no certification day is written for START_GRACE_S, so the
+        replays of the gap catch up first (the Oct 26 chaos test: the first pass after a night's sleep wrote the day
+        with the trades the sleep left open counted as unresolved, and a written day is never rewritten)."""
+        from .strategy.certify import START_GRACE_S
+
+        self._certify_after = max(getattr(self, "_certify_after", 0.0), now + START_GRACE_S)
+
     async def check_wake_once(self) -> None:
         """Runs every 5 s; a much longer gap means the computer slept (a laptop's lid closed) or the bot froze.
         Nobody watched the open positions meanwhile, so their results don't measure the strategy: they are
@@ -3524,6 +3549,7 @@ class Engine:
             p.asleep_s += gap
             self.store.upsert_position(p)
         self._fresh_start(now)
+        self._certify_grace(now)
         msg = (f"The computer was asleep (or the bot froze) for {gap / 60:.0f} min. "
                + (f"{len(opens)} open position(s) went unwatched: they are checked now, and `memebot report` "
                   f"leaves them out (they weren't sold on time). " if opens else "")
@@ -3689,8 +3715,12 @@ class Engine:
                     self.store.prune_raw(now - self.cfg.storage.raw_retain_days * 86_400)
             except Exception as exc:
                 log.warning("database prune failed: %s", exc)
+            # only the configured journal's own file (keep=0 otherwise): `memebot simulate` runs on a journal of its
+            # own, and its copy passed for a backup of the real one, which the pruning counted (Oct 26 chaos test)
+            own = (self.store.path != ":memory:"
+                   and Path(self.store.path).resolve() == Path(self.cfg.storage.db_path).resolve())
             try:
-                job = (self.store, self.cfg.storage.db_path, self.cfg.storage.backup_keep, now)
+                job = (self.store, self.cfg.storage.db_path, self.cfg.storage.backup_keep if own else 0, now)
                 # a big journal takes seconds to copy: off the event loop, so exits keep running meanwhile
                 saved = await asyncio.to_thread(backup_journal, *job) if THREADED_BACKUP else backup_journal(*job)
                 if saved is not None:

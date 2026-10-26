@@ -4,7 +4,7 @@ then check the books. Fakes only: no network, real signing where a transaction i
 
 import asyncio
 import base64
-import shutil
+import sqlite3
 
 import pytest
 from solders.keypair import Keypair
@@ -89,6 +89,18 @@ async def test_1_an_urgent_jupiter_order_sale_is_not_signed_when_its_simulation_
 
 # --- 2: a stop mid-trade keeps what was sent, and the restart settles it ------------------------------------------
 
+def crash_copy(db, crash_db):
+    """The journal on disk the moment the bot dies, as a restart reads it: SQLite's backup, which takes what the
+    journal's write-ahead log holds too (the Oct 26 chaos fixes put the journal in WAL mode: a copy of the .db file
+    alone misses the newest writes, which sit in the -wal file until a checkpoint)."""
+    src, dst = sqlite3.connect(str(db)), sqlite3.connect(str(crash_db))
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+
+
 class CrashingChain(Chain):
     """Chain (a live executor on a fake chain) whose sale lands and then the bot dies: the journal is copied the
     moment the transaction goes out, which is what a restart finds."""
@@ -100,7 +112,7 @@ class CrashingChain(Chain):
     async def sell(self, req):
         sig = f"SIG{len(self.sent)}"
         req.on_send(sig)                                # what the live executor does just before sending
-        shutil.copy(self.db, self.crash_db)             # the bot dies here: this is the journal on disk
+        crash_copy(self.db, self.crash_db)              # the bot dies here: this is the journal on disk
         self.sent.append(sig)
         self.tokens[req.mint] = 0
         self.sol += PROCEEDS
@@ -170,7 +182,7 @@ async def test_2_a_buy_the_bot_died_during_becomes_a_managed_position_after_the_
 
     async def crashing_buy(req):
         req.on_send("SIGB")
-        shutil.copy(db, crash_db)                       # the bot dies with the buy out
+        crash_copy(db, crash_db)                        # the bot dies with the buy out
         raise asyncio.CancelledError
     eng.executor.buy = crashing_buy
     with pytest.raises(asyncio.CancelledError):
@@ -517,7 +529,7 @@ async def test_r3_a_recovered_sale_survives_a_stop_during_the_wallet_read(tmp_pa
     chain.status["S1"] = "landed"
 
     async def dies():
-        shutil.copy(db, crash_db)
+        crash_copy(db, crash_db)
         raise asyncio.CancelledError
     eng.wallet_balance = dies
     with pytest.raises(asyncio.CancelledError):

@@ -19,6 +19,7 @@ from typing import Any
 # built "serialized" (Python's usual build). Without it, the backup runs on the event loop as before.
 THREADED_BACKUP = sqlite3.threadsafety == 3
 BACKUP_STEP_PAGES = 1024   # ~4 MB a step: the bot's writes wait for one step at most, not the whole copy
+BUSY_TIMEOUT_S = 2.0       # a write waits this long for another writer (sqlite3's own 5 s held up the event loop)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -212,8 +213,13 @@ class Store:
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         # everything else uses it from the event loop's thread; only backup_to reads it from another
-        self.conn = sqlite3.connect(str(path), check_same_thread=not THREADED_BACKUP)
+        self.conn = sqlite3.connect(str(path), timeout=BUSY_TIMEOUT_S, check_same_thread=not THREADED_BACKUP)
         self.conn.row_factory = sqlite3.Row
+        # the write-ahead log: a reader (the dashboard, a report in another window, DB Browser) no longer holds up
+        # every write for the busy timeout and then has it refused as "database is locked" (the Oct 26 chaos test).
+        # The newest writes sit in <journal>-wal until a checkpoint: a copy of the journal is backup_to's (or the
+        # .db and -wal files together, with the bot stopped), never the .db file alone
+        self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
         have = {r[1] for r in self.conn.execute("PRAGMA table_info(trades)")}
         for col in ("latency_ms REAL",   # added after the first release: how long each order took, decision -> fill
@@ -518,10 +524,11 @@ class Store:
         return n
 
     def backup_to(self, dest: str | Path) -> None:
-        """A consistent copy of the journal, taken while the bot keeps running (SQLite's online backup). Safe from
-        a worker thread: it copies BACKUP_STEP_PAGES at a time from the bot's own connection, so writes made
-        meanwhile wait for one step and go into the copy. A second connection would hold its read lock for the whole
-        copy (seconds on a big journal), and every write the bot tried in that time would wait for it."""
+        """A consistent copy of the journal, taken while the bot keeps running (SQLite's online backup; it includes
+        what the -wal file holds, which a file copy misses). Safe from a worker thread: it copies BACKUP_STEP_PAGES
+        at a time from the bot's own connection, so writes made meanwhile wait for one step and go into the copy. A
+        second connection would hold its read lock for the whole copy (seconds on a big journal), and every write
+        the bot tried in that time would wait for it."""
         out = sqlite3.connect(str(dest))
         try:
             out.execute("PRAGMA synchronous=OFF")   # synced once below, not inside the last step
