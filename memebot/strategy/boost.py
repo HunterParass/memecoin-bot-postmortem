@@ -1522,6 +1522,9 @@ class ShadowBook:
                     # is a never-graduate for this trade, however late the bot looked it up (report audit, Oct 11)
                     t.graduated_at = g if g is None or r["ret"] is None or g <= r["exit_ts"] else None
                     t.fill_model = FILL_MODEL
+                    src = getattr(api, "last_source", None)   # swap-api or its fallback (Oct 26, round 4)
+                    if src:
+                        t.features["candle_src"] = src
                     if r["ret"] is None:
                         t.no_entry, t.reason, t.ret_pct, t.exit_ts = True, r["reason"], None, None
                     else:
@@ -3439,6 +3442,9 @@ class ShadowBook:
                 f"holders {holders}")
         if not holders:
             line += " (holders need a private RPC: HELIUS_API_KEY in .env)"
+        gecko = sum(t.features.get("candle_src") == "gecko" for t in recent if t.closed)
+        if gecko:   # the swap-api fallback scored some (Oct 26, round 4): the two sources can be told apart
+            line += f"; results from GeckoTerminal's candles (swap-api failed): {gecko}"
         return line
 
     def weekly_research(self, now: float) -> str:

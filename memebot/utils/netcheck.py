@@ -53,8 +53,8 @@ def services(cfg: Config) -> list[Service]:
         Service("DexScreener", "prices and pools (fallback for BOOST)", "GET",
                 f"{a.dexscreener_base_url.rstrip('/')}/tokens/v1/solana/{SOL}"),
         Service("RugCheck", "safety reports (watchlist strategies)", "GET", f"{a.rugcheck_base_url.rstrip('/')}/"),
-        Service("GeckoTerminal", "trade tapes of graduated coins", "GET",
-                f"{a.geckoterminal_base_url.rstrip('/')}/networks/solana/tokens/{SOL}"),
+        Service("GeckoTerminal", "BOOST shadow trades' candles when the swap API fails (Oct 26), trade tapes of "
+                "graduated coins", "GET", f"{a.geckoterminal_base_url.rstrip('/')}/networks/solana/tokens/{SOL}"),
     ]
 
 

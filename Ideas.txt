@@ -4168,6 +4168,18 @@ and graduation price curves (`memebot migration-curve`).
     doctor says FIX for a day. Estimates until the meter has real days from the PC.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: WATCH DOCTOR'S LINE; PAID PLAN BEFORE LIVE
 
+362. Shadow-book results without pump.fun's swap-api: GeckoTerminal as a fallback (Oct 26, round 4)   [BUILT, OFF]
+    research/SHADOW_DATA_FALLBACK_OCT26.md, memebot/data/gecko_shadow.py, research/shadow_fallback_xval.py. Without
+    swap-api (pump.fun's Cloudflare blocks servers) shadow trades never close and the certification stalls.
+    GeckoTerminal indexes the curve and the pool with 1-minute candles and the graduation time (within ~1 s). On 336 of
+    F's trades the bot's own replay on its candles: +0.70 points a trade vs pump.fun's (median |diff| 0.71, 82% within
+    2 points), same exit 291/323, 3.9% "never bought" at the 85% minute; net lean within ~1 point a buy. Built as
+    strategies.boost.shadow_data_source (pumpfun | fallback | gecko), outside the fingerprint; each trade stamps
+    candle_src. Merged OFF: whether GeckoTerminal-scored results count for the certification and the registered tests
+    (the graduates follow-up reads through it too) is the owner's call. It reopens the server question for the shadow
+    book (1-second data still needs swap-api).
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: TURN ON ONLY IF SWAP-API STARTS REFUSING AT HOME
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

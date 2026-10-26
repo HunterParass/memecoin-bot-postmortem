@@ -328,6 +328,18 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         record_api = PumpSwapApi(rate_per_s=0.5, timeout_s=cfg.api.timeout_s)  # tapes and price paths only
         scan_api.meter_tag, record_api.meter_tag = "pumpfun:scan", "pumpswap-api:record"
         clients += [scan_api, swap_api, record_api]
+        book_api, book_record = swap_api, record_api
+        if cfg.strategies.boost.shadow_data_source != "pumpfun":
+            # the shadow book's results from GeckoTerminal's candles while swap-api fails (Oct 26, round 4;
+            # research/SHADOW_DATA_FALLBACK_OCT26.md); tapes and 1-second paths still need swap-api
+            from .data.gecko_shadow import GeckoShadowApi, ShadowDataFallback
+            from .data.geckoterminal import GeckoTerminal
+
+            gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.4, timeout_s=max(cfg.api.timeout_s, 30.0))
+            clients.append(gt)
+            gecko, bcfg = GeckoShadowApi(gt), cfg.strategies.boost
+            book_api = ShadowDataFallback(swap_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s)
+            book_record = ShadowDataFallback(record_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s)
         holder_rpc = None
         if cfg.strategies.boost.record_trigger_context and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             # its own client: a rate-limited holder lookup must not pause the RPC that prices open positions
@@ -342,8 +354,8 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                           "lookup. Set HELIUS_API_KEY in .env (free at helius.dev) to record them.[/]")
         engine.boost_api = scan_api
         engine.pumpswap = swap_api
-        engine.shadow = boost_book(cfg, store, api=swap_api, costs=CostModel(cfg.execution), rpc=holder_rpc,
-                                   record_api=record_api)
+        engine.shadow = boost_book(cfg, store, api=book_api, costs=CostModel(cfg.execution), rpc=holder_rpc,
+                                   record_api=book_record)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
         bc = cfg.strategies.boost
         if bc.buyback_watch:

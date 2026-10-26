@@ -89,7 +89,8 @@ scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen), books vs walle
 landing paths (research/LANDING_OCT26.md, Ideas #360), cold sweep (research/COLD_SWEEP_OCT26.md, Ideas #32: off by
 default, live only; the books check counts its moves), security backlog (TOTP for /update /sellall /switch
 /restart, a hashed requirements.lock, the --lan dashboard key, 16-char update hashes, normal slippage for /sellall).
-RPC budget (research/RPC_BUDGET_OCT26.md, Ideas #361). Reported, merge next: price data without pump.fun (Fable).
+RPC budget (research/RPC_BUDGET_OCT26.md, Ideas #361), price data without pump.fun (Ideas #362, merged OFF: the
+owner decides whether GeckoTerminal-scored results count).
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -118,6 +119,8 @@ Notes for that report (one line a topic, as merged):
   /sellall no longer sells at 25% slippage. No effect on the edge.
 - RPC budget: ~0.7M of Helius free's 1M credits a month at today's ~70 triggers a day; a meter and a doctor line now
   watch it. No effect on the edge; costs $49/month (Helius Developer) before live or above ~150 triggers a day.
+- Price data without pump.fun: GeckoTerminal's candles reproduce the book's results (+0.7 points a trade on F, a
+  slight optimism). Off by default; only matters if pump.fun blocks the PC. No effect on the edge at home.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

@@ -125,6 +125,13 @@ class GeckoTerminal(HttpApi):
         d = await self.get(f"/networks/{network}/tokens/{mint}/pools", allow_404=True)
         return [parse_pool(p) for p in (d or {}).get("data") or []]
 
+    async def pool(self, address: str, network: str = "solana") -> GtPool | None:
+        """One pool by address (its `created_at` is a PumpSwap pool's graduation; Oct 26, round 4), or None when
+        GeckoTerminal doesn't know it."""
+        d = await self.get(f"/networks/{network}/pools/{address}", allow_404=True)
+        p = (d or {}).get("data")
+        return parse_pool(p) if isinstance(p, dict) else None
+
     async def pool_trades(self, pool: str, mint: str, sol_price_usd: float | None = None,
                           network: str = "solana") -> list[PumpTrade]:
         d = await self.get(f"/networks/{network}/pools/{pool}/trades", allow_404=True)
@@ -138,12 +145,15 @@ class GeckoTerminal(HttpApi):
         before: int | None = None,
         limit: int = 1000,
         network: str = "solana",
+        currency: str = "usd",
     ) -> list[list[float]]:
+        """Candles oldest first, [ts, open, high, low, close, volume_usd]; `currency` "token" prices the base token
+        in the quote token (SOL for pump.fun's pools; Oct 26, round 4)."""
         params = {
             "aggregate": aggregate,
             "before_timestamp": before or int(time.time()),
             "limit": limit,
-            "currency": "usd",
+            "currency": currency,
             "token": "base",
         }
         d = await self.get(f"/networks/{network}/pools/{pool}/ohlcv/{timeframe}", params=params)

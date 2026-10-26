@@ -142,7 +142,11 @@ So on this server, the chain was the only working source.
 
 ## 6. What still needs pump.fun's web APIs, with a plan for each
 
-1. **Shadow book results** (candles and graduation time; rank 2):
+1. **Shadow book results** (candles and graduation time; rank 2). **Built the same day, another way** (round 4,
+   research/SHADOW_DATA_FALLBACK_OCT26.md): GeckoTerminal's 1-minute candles of the curve and of the pool, and its
+   pool record for the graduation time, cross-validated against the Sept 25-Oct 16 shadow trades;
+   `strategies.boost.shadow_data_source`, on by default. The on-chain plan below stays as the next step if that
+   source goes too.
    - Before graduation: record each triggered coin's curve price from the feed's writes (every slot, free).
    - The graduation time: the completion write's slot.
    - For the 6 minutes after graduation: the canonical pool's reserves, with `PoolPriceWatcher.prices`, the call held coins already use. Either one batched call every 2 s (≤43k calls a day) or `accountSubscribe` on the two vaults and the pool (free).

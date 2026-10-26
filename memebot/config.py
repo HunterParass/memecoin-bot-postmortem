@@ -317,6 +317,16 @@ class BoostStrategyConfig(StrategyToggle):
     # "board" changes which coins trigger when the board is down, so it is in the certification's fingerprint.
     scan_source: Literal["board", "fallback", "chain"] = "board"
     chain_fallback_after_s: float = Field(default=300.0, ge=0)
+    # Where the shadow book's results (the graduation time, the 1-minute candles) come from when pump.fun's swap-api
+    # fails (Oct 26, round 4; research/SHADOW_DATA_FALLBACK_OCT26.md). "pumpfun": swap-api only (shadow trades stay
+    # open while it is refused, and the scorecard, certification and readiness stall). "fallback": swap-api, and
+    # GeckoTerminal's candles of the curve and the pool once swap-api has failed for `shadow_fallback_after_s`; each
+    # trade records which scored it (features.candle_src). "gecko": GeckoTerminal only (to compare the two at home).
+    # Not in the certification's fingerprint: the same replay runs on either source, and the two agreed on the Sept
+    # 25-Oct 16 trades (the note's cross-check). Off ("pumpfun") until the owner decides whether results scored on
+    # GeckoTerminal count for the certification and the registered tests (they read ~0.7 points a trade higher).
+    shadow_data_source: Literal["pumpfun", "fallback", "gecko"] = "pumpfun"
+    shadow_fallback_after_s: float = Field(default=120.0, ge=0)
     # Watching and buying are separate. Every coin first seen between `entry_frac` and `max_frac` of the
     # graduation market cap is a trigger: it becomes a shadow trade and its curve trades and holders are
     # recorded (the most informative moment, and every entry level stays testable as a variant). The bot
