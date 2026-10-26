@@ -52,7 +52,7 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
 | 217, 216 | The dead-coin exit (sell a curve crash that doesn't bounce) | report: "dead coin" lines | Switch on if it gains and sells no graduates |
 | 198, 208 | Coin types: one-buy launches, one-wallet climbs, small buys | report: "by how it climbed to 85%" | Skip a type that keeps losing for 2-3 weeks |
 | 262, 274 | Steady vs choppy coins at the buy | report: steady/choppy line | Half size on choppy, only if it splits the same way |
-| 152 | The shadow variant table (buy at 90%, model's top third, ...) | report: variants, with a noise band | Adopt by hand only a variant that keeps leading |
+| 152 | The shadow variant table (buy at 80/87.5/90/92.5%, model's top third, ...) | report: variants, with a noise band (87.5% and 90% as counts until #347's test reads) | Adopt by hand only a variant that keeps leading; the buy level only by #347's test (item 8 below) |
 | 153 | The graduation model's live picks | `memebot graduation-model` | Gate trades only if its picks lead |
 | 172, 107-109, 112, 290 | Holders, creator history, livestream, socials, SOL's 1-hour move (new) | `memebot feature-report` | Nothing passes until it holds in both halves |
 | 179 | The insider alarm (sell when the biggest holders sell) | report: insider alarm line | Switch on if it beats holding |
@@ -122,6 +122,15 @@ Paper data since Oct 2. Every line below is already measured by the bot; the dec
    scanner up 12 h+; it runs on until 20 such days) and reads once: THIRD SLOT, KEEP TWO or INCONCLUSIVE. Meanwhile
    `memebot report` shows how many coins 1, 2, 3 or unlimited slots would buy, and the third slot's extra coins
    from before the window with their results; the window's own stay a count until the test reads them.
+8. **#347, the buy level (registered Oct 26; your "maybe 87.2%"):** Telegram `/research levels` (or `python
+   research/entry_level_test.py`) from about Dec 1. From the pull the shadow book also replays 87.5% and 92.5% on
+   every trigger (80% and 90% as before; no extra requests, the certification's fingerprint unchanged). The test
+   compares the bot's 85% with 87.5% and 90% on the same triggers from the first midnight after the pull, counting
+   only buys the bot's own look could make, and closes at 28 days with the scanner up 12 h+ and 6,000 triggers. It
+   reads once: 87.5% WINS or 90% WINS (its interval above 0 after the correction for two levels: a proposal to change
+   buy_frac, which starts a new certification test), KEEP 85% or INCONCLUSIVE (85% stays either way). F (Oct 2-16)
+   had 85% at or near the top of 60-90%, 90% within its noise. Until it reads, the report's variant table shows the
+   87.5% and 90% rows as counts only.
 
 ## 3. Before the first real trade
 

@@ -277,7 +277,7 @@ restarting the PC, if autostart is installed). Open positions and all state are 
    restart without anyone logging in. In the PC's BIOS, set "Restore on AC power loss" to "Power On" if
    it has that option, and in Windows Update set "active hours" to cover the night.
 2. Telegram (`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`; `memebot telegram-setup` does it): `/research
-   night|paceweek|paceconfirm|entities` runs a pre-registered test on the PC and sends you its output; `/switch`
+   night|paceweek|paceconfirm|slots|levels|entities` runs a pre-registered test on the PC and sends you its output; `/switch`
    turns a tested trading switch on or off once its test has read (slowmarket, night; needs the update setting
    in step 3). If commands go unanswered, the daily email's "Telegram commands" line says why (a rejected token,
    another copy of the bot reading the same bot, a wrong chat id, no internet), the bot emails you once a problem has
@@ -467,7 +467,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `strategies.boost.shadow_gate` | true | Real money only trades BOOST while the shadow trades say it still works (paper buys anyway: `paper_ignores_switch`). What it reads is `shadow_gate_mode` |
 | `storage.backup_keep` | 7 | Nightly copies of the journal in `<journal folder>/backups` (SQLite's online backup, safe while running); this many newest are kept, 0 = off. `memebot doctor` shows the newest one's age |
 | `strategies.boost.shadow_gate_mode` | graduation | `graduation`: off while the share of the last `shadow_grad_trades` (50) shadow trades that graduated is under the calibrated cut (~64%), i.e. when the BOOST looks broken. `average`: the older rule, off while the last `shadow_window_hours` (24) average under `shadow_min_avg_pct` (+5%). On today's rule the average is set by rare jackpots and flips with the window (Ideas #222) |
-| `strategies.boost.shadow_variants` | 15 variants | Other BOOST rule sets (stops, exit timing, entry level, filters, the graduation model's top third) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only |
+| `strategies.boost.shadow_variants` | 18 variants | Other BOOST rule sets (stops, exit timing, entry levels 60/70/80/87.5/90/92.5%, filters, the graduation model's top third) replayed on the same shadow trades and compared in `memebot report`, with a noise band. Report only; the 87.5% and 90% rows are hidden until research/entry_level_test.py reads them (Ideas #347) |
 | `safety.*` | strict | Tune thresholds only after the journal shows a filter blocking winners |
 
 Everything is documented in [`config.example.yaml`](config.example.yaml).

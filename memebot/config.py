@@ -267,7 +267,12 @@ def _default_variants() -> dict[str, ShadowVariant]:
         "buy at the trigger (60%+)": ShadowVariant(entry_frac=0.6),
         "buy at 70%": ShadowVariant(entry_frac=0.7),
         "buy at 80%": ShadowVariant(entry_frac=0.8),
+        # Oct 26 (Ideas #347, the owner: "a better number could be like 87.2%"): finer levels around 85%. 87.5% and
+        # 90% are research/entry_level_test.py's two registered alternatives: keep them as they are (the bot stamps
+        # its triggers only while it records both; the report hides their rows until that test reads)
+        "buy at 87.5%": ShadowVariant(entry_frac=0.875),
         "buy at 90%": ShadowVariant(entry_frac=0.9),
+        "buy at 92.5%": ShadowVariant(entry_frac=0.925),
         # SOL traded in the minute before the trigger predicted graduation both ways between our journal and
         # the history (AUC ~0.56; top vs bottom third +21% vs -26% and +10% vs -18% buying at 60% with no stop)
         "busy last minute, buy at trigger": ShadowVariant(entry_frac=0.6, feature_min={"tape_vol_1m_sol": 55}),

@@ -812,6 +812,30 @@ NIGHT_RECORD, PACE_RECORD = ("night_test_verdict.json", "night"), ("pace_week_ve
 # Ideas #344's registered 2-vs-3 slot replay (research/slot_test.py): its window's results stay hidden until it reads
 SLOT_RECORD = ("slot_test_verdict.json", "slots")
 SLOT_WINDOW_START = datetime(2026, 10, 23, tzinfo=timezone.utc).timestamp()
+# Ideas #347's registered entry-level test (research/entry_level_test.py): the bot's 85% against these two shadow
+# variants, as registered. Their rows in the report's variant table stay hidden until it reads. A trigger recorded while
+# the bot records both is stamped LEVELS_KEY: the test's window starts at the first UTC midnight after the first one
+# (the variants' own results can't mark it: a variant the bot didn't have is replayed on the last 14 days of triggers)
+ENTRY_RECORD = ("entry_level_test_verdict.json", "entry_level")
+ENTRY_TEST_LEVELS = {"buy at 87.5%": 0.875, "buy at 90%": 0.9}
+LEVELS_KEY, LEVELS_VERSION = "levels_v", 1
+
+
+def records_entry_test(cfg) -> bool:
+    """The bot records research/entry_level_test.py's two alternatives as registered: plain entry levels (Ideas #347)."""
+    v = cfg.shadow_variants
+    return all(n in v and v[n] == ShadowVariant(entry_frac=f) for n, f in ENTRY_TEST_LEVELS.items())
+
+
+def level_result(r: dict, g: float | None) -> dict:
+    """An entry-level variant's result as kept (Ideas #347): the replay's result plus where and when it bought, so a test
+    can leave out a buy the bot's own look couldn't have made. entry_frac: the buy price over the graduation price;
+    to_grad_s: graduation minus the buy (None: the coin hadn't graduated when it was settled)."""
+    out = {k: r[k] for k in ("ret", "reason", "grad") if k in r}
+    if r.get("ret") is not None and "entry_ts" in r:
+        out["entry_frac"] = round(r["entry_px"] / GRAD_PRICE_SOL, 4)
+        out["to_grad_s"] = round(g - r["entry_ts"], 1) if g is not None else None
+    return out
 
 
 def slot_replay(trades: list, slots: int | None, now: float) -> list:
@@ -1322,6 +1346,8 @@ class ShadowBook:
         st = ShadowTrade(trig.mint, trig.symbol, trig.ts, trig.price_sol, trig.frac, trig.created_at, traded,
                          features={"below_peak_pct": round(trig.below_peak_pct, 2), **trig.features,
                                    "code_version": code_version()})
+        if records_entry_test(self.cfg):   # recorded with the entry-level test's variants (Ideas #347)
+            st.features[LEVELS_KEY] = LEVELS_VERSION
         self.trades.append(st)
         self._persist([st])
         self.save(trig.ts)
@@ -1477,12 +1503,15 @@ class ShadowBook:
                 if r is not None:
                     t.touch = {k: r.get(k) for k in ("ret", "entry_ts", "entry_px", "exit_ts")}
             for name in self._pending_variants(t):
-                r = replay_variant(t.ts, t.price_sol, t.frac, t.features, self.cfg.shadow_variants[name], candles,
+                v = self.cfg.shadow_variants[name]
+                # an entry level also keeps where and when it bought (Ideas #347): the same replay, no lookups
+                level = v.entry_frac is not None
+                r = replay_variant(t.ts, t.price_sol, t.frac, t.features, v, candles,
                                    g, now, self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s,
-                                   default_entry_frac=self.cfg.buy_frac, skip_mayhem=self.cfg.skip_mayhem,
-                                   entry_on_close=self.cfg.buy_check_s > 0)
+                                   with_exit=level, default_entry_frac=self.cfg.buy_frac,
+                                   skip_mayhem=self.cfg.skip_mayhem, entry_on_close=self.cfg.buy_check_s > 0)
                 if r is not None:
-                    t.variants[name] = r
+                    t.variants[name] = level_result(r, g) if level else r
             if t.done and not self._pending_variants(t) and not self._touch_pending(t):
                 self.save_candles(t, candles, g)
             if t.done:
@@ -3224,12 +3253,17 @@ class ShadowBook:
         out = [f"  rule variants on the same {len(rows)} shadow triggers (last {days:.0f} days); the current "
                f"rules bought {len(base)} and averaged {statistics.mean(base):+.1f}% a trade:"]
         width = max(len(n) for n in names)
+        # research/entry_level_test.py reads these two levels: nobody sees their results first (Ideas #347)
+        hidden = set(ENTRY_TEST_LEVELS) if self.verdict_kept(ENTRY_RECORD) is False else set()
         for n in names:
             # a trigger the variant couldn't judge (its feature wasn't recorded, e.g. before the graduation
             # model existed) is left out of its comparison rather than counted as a skip
             mine = [t for t in rows if t.variants[n].get("reason") != "no data"]
             taken = [t.variants[n]["ret"] for t in mine if t.variants[n]["ret"] is not None]
             line = f"    {n:<{width}}  {len(taken):3d} trades"
+            if n in hidden:
+                out.append(line + "; results hidden until research/entry_level_test.py reads them (/research levels)")
+                continue
             if not mine:
                 out.append(line + "; no triggers with its data yet")
                 continue

@@ -3949,6 +3949,45 @@ and graduation price curves (`memebot migration-curve`).
     home PC shows whether its connection is affected.
     IMPORTANCE 6 | RISK - | COST 2 candle reads a graduation, ~1.5 KB a coin | EFFORT done | MY CALL: ON IN THE UPDATE
 
+347. Buy at 87.5% instead of 85%? Finer entry levels and one registered test (the owner, Oct 26)   [REGISTERED: RECORDING]
+    Your question: "we buy at 85%, but a better number could be like 87.2% or something". 85% came from the Sept 28
+    sweep on the Jul-Sep history (#175); on our own data only 80% and 90% were ever replayed next to it (#152, #307).
+    BUILT Oct 26: the shadow book also replays "buy at 87.5%" and "buy at 92.5%" on every trigger (80% and 90% stay),
+    like the other variants: the same candles the trigger already fetches, so no extra requests, ~25 microseconds of
+    replay and ~100 bytes each. After the update it replays them once on the last 14 days of triggers, as every new
+    variant is (about half a day at 5 trades a minute through the slow client, one or two candle reads each). Each
+    entry level now also keeps where and when it bought. The certification's fingerprint doesn't read the variants:
+    unchanged (212d7ad3 on the defaults with these 18, the old 16 or none; tested), so the running test keeps its
+    number. Only changing buy_frac itself would start a new one.
+    F (Oct 2-16, exploratory; the 2,725 daytime triggers the rule would buy, 14 days; points of a stake a trigger,
+    audited costs, 95% interval resampling whole days; research/entry_level_test.py --f):
+      85% +1.46 (976 buys, +4.1% a buy, 15.2% never graduated), 90% +0.76 (549, +3.8%, 13.7%), 80% +0.31 (1,332,
+      +0.6%, 19.6%), 70% -1.45 (26%), 60% -2.32 (36%)
+      against 85%: 90% -0.71 [-1.74, +0.50], 80% -1.16 [-2.32, +0.05]; at the book's costs -0.21 [-1.21, +0.96] and
+      -1.52 [-2.66, -0.35]. 8 intervals (4 levels at 2 costs); corrected for the 4 levels only 60% and 80% at the
+      book's costs stay below 85%
+      every level loses without its jackpots (buys at +100%+): 85% makes +39.9 stakes with its 75 and -102 without
+      them; 90% keeps 35. 90% against 85% turns on five coins either way (+0.29 without its 5 worst triggers, -0.88
+      without its 5 best)
+    So 85% is at or near the top on F: a higher level buys fewer coins that fail but pays more for the same sale and
+    catches fewer jackpots. F can't say anything about 87.5% (nothing recorded it) and doesn't rule out a small gain.
+    REGISTERED Oct 26, read once (research/entry_level_test.py, `/research levels`): the bot's 85% against 87.5% and
+    90% (your number, and the level F couldn't tell from 85%; 92.5% is recorded but not tested), each on the same
+    triggers, from the first UTC midnight after the home PC records the new levels (the bot stamps each trigger it
+    records with both: the variants' own results can't mark it, the backfill puts them on older triggers too). Whole
+    UTC days with the scanner up 12 h+, closed at 28 such days and 6,000 triggers (about 31 days at F's rate). A level's
+    buy counts only where the bot's own look could make it (at most 97%, the coin still on the curve 20 s later: the
+    replay also buys coins seconds before graduation that no bot can, and maybe more at some levels); audited costs. The number:
+    each level minus 85%, a trigger; its interval resamples the days, 95% for the two levels together (Bonferroni,
+    1.25-98.75%). 87.5% / 90% WINS only with its lower end above 0: a proposal to set buy_frac (your call; it starts a
+    new certification test, and the tests still reading the rule's buys then read the new level). KEEP 85% if neither
+    did better; INCONCLUSIVE otherwise (85% stays, nothing claimed). Power from F: a true gain of 1.2 points a trigger
+    (~3.3 a buy) is called 80% of the time, 1.0 63%, 0.5 17%: a small gain ends INCONCLUSIVE, by design, as a gain that
+    small isn't worth restarting the certification. Until it reads, the report's variant table shows the 87.5% and 90%
+    rows as counts only (80% and 92.5% stay: neighbours, a known leak).
+    IMPORTANCE 4 | RISK - | COST no requests; ~25 microseconds and ~100 bytes a variant a trigger | EFFORT done |
+    MY CALL: KEEP 85%; THE REGISTERED TEST DECIDES (about Dec 1 at the earliest)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

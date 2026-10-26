@@ -18,8 +18,8 @@ Commands:
                        (needs notify.telegram_allow_update and `memebot supervise`)
   /restart yes         restart the bot (needs `memebot supervise`)
   /research <name>     run one of the pre-registered tests on this PC and send its output (Oct 18: from the phone
-                       while away): night, paceweek, paceconfirm, slots, entities (exports the shadow book
-                       first)
+                       while away): night, paceweek, paceconfirm, slots, levels, entities (exports the shadow
+                       book first)
   /switch [<name> on|off]  the pre-registered trading switches (Oct 19): slowmarket (#157), night (#285); changes
                        config.yaml and restarts (needs notify.telegram_allow_update and `memebot supervise`)
   /help
@@ -57,6 +57,7 @@ RESEARCH = {
     "paceweek": [["research/pace_week_study.py", "--config", "{config}"]],
     "paceconfirm": [["research/pace_week_study.py", "--config", "{config}", "--confirm"]],
     "slots": [["research/slot_test.py", "--config", "{config}"]],
+    "levels": [["research/entry_level_test.py", "--config", "{config}"]],
     "entities": [["-m", "memebot", "--config", "{config}", "export-shadow", "{export}"],
                  ["research/nevergrad_entry_study.py", "--config", "{config}", "--entities", "{export}"]],
 }
@@ -82,7 +83,7 @@ HELP = (
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
     "/review - run the Claude review now\n/update - new versions of the bot (/update <hash> installs one)\n"
     "/restart yes - restart the bot\n"
-    "/research night|paceweek|paceconfirm|slots|entities - run a test here and send its output\n"
+    "/research night|paceweek|paceconfirm|slots|levels|entities - run a test here and send its output\n"
     "/switch - the tested trading switches (/switch slowmarket on)"
 )
 
