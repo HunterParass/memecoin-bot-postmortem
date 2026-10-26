@@ -143,8 +143,8 @@ memebot update
 ```
 
 - If it says "The bot is up to date", you're done.
-- If it lists new commits that only change `UPDATE_INSTRUCTIONS.md` (this note), type `yes`: that's safe.
-- If it lists anything else, answer no and tell Claude.
+- If the only files it lists are `UPDATE_INSTRUCTIONS.md` and `ideas.md` (notes, no code), type `yes`: that's safe.
+- If it lists any other file, answer no and tell Claude.
 
 ## 13. Send Claude the doctor output (and only that)
 
