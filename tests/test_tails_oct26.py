@@ -1,6 +1,6 @@
 """The certification's "last 14 calendar days positive" rule under jackpot-driven results (Oct 26,
 research/tail_study.py, research/TAILS_OCT26.md). Both failed on the 14-day rule; the owner adopted the study's
-replacement on Oct 27 (certify: the last 28 calendar days, 20 with buys, their mean a buy at least half the test's).
+replacement on Oct 26 (certify: the last 28 calendar days, 20 with buys, their mean a buy at least half the test's).
 The first now holds; the second checks the trade-off the study measured: a thin real edge keeps its GO about as often
 as under the old rule (neither rule keeps it every time: a drought can withdraw it).
 

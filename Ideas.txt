@@ -4082,7 +4082,7 @@ and graduation price curves (`memebot migration-curve`).
     5-10 SOL after a GO, no compounding, no money manager until 60+ live days); the first live stage (0.05 SOL, one slot)
     is an execution check that ends on its own loss rule ~half the time whatever the edge; the third slot is the one
     free lever (+30% stakes). The earlier GO-timing studies' day resampling counted the day spread twice.
-    BUILT Oct 27 (your call): certify.RECENT_DAYS 28, RECENT_MIN_ACTIVE 20, RECENT_SHARE 0.5; CERT_RESULT_VERSION 7, so
+    BUILT Oct 26 (your call): certify.RECENT_DAYS 28, RECENT_MIN_ACTIVE 20, RECENT_SHARE 0.5; CERT_RESULT_VERSION 7, so
     the fingerprint changes (default settings: c482bc9e) and the next start begins a new test number, the same one the
     home PC's update starts anyway. The report's line shows the window's mean a buy against the test's. On the tail
     tests' synthetic ledgers: an edge that vanished at day 45 is no longer GO at day 75 / 90 in the large majority of
