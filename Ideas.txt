@@ -4123,6 +4123,16 @@ and graduation price curves (`memebot migration-curve`).
     changes (each one restarts the certification at a higher bar); never test on the laptop's journal.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: KEEP; BATCH VERDICTS
 
+358. The decision-anchored scorer with a reference account (EDGE_TEST.md's twelve steps; Oct 26, round 4)   [BUILT, NOT FROZEN]
+    research/SCORER_OCT26.md, research/scorer.py, memebot/strategy/scorer.py, tests/test_scorer.py. Scores the bot's
+    own decisions at their own time (not the replay's buys): one account with 2 slots, a balance and the 8-stake day
+    budget; each admitted buy lands after a frozen latency on the coin's recorded trades, can fail with its fee, and
+    is sold by the engine's own exit code; missed buys count against it. Same score and GO rules as the
+    certification, advisory beside it. It refuses to run until six constants are frozen in one commit, after the cost
+    audit (#341) is read; LATENCY_S (7 s) and FAIL_RATE (4%) are placeholders until the first live stage measures
+    them. Dry run on F: 642 rule buys, 432 admitted by two slots, 210 missed. No effect on paper or the certification.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: FREEZE AFTER THE COST AUDIT READS
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

@@ -238,7 +238,10 @@ Still to do before money, in this order (the seventh review's finding 12):
    research/cost_audit.py --smoke <a recent day>` on the home PC first, and `--collect` once a day during its
    14 days; it needs a private RPC in config.yaml).
 2. The decision-anchored scorer with a reference account (EDGE_TEST.md: the twelve steps and the eight-part table).
-   Its clock starts only after its contract is timestamped.
+   Its clock starts only after its contract is timestamped. BUILT Oct 26 (round 4): research/scorer.py and
+   memebot/strategy/scorer.py, the design and the freeze list in research/SCORER_OCT26.md; its six constants stay
+   None until the audit is read (`python research/scorer.py --propose` prints them), and it refuses to run until
+   then.
 3. A measured landing time. The research assumes the fill ~7 s after the look and paper fills after 900 ms;
    neither is measured. The cost audit can't measure it either (it sees landed swaps only), so it comes from the
    first live stage below. Until then a GO is conditional on the frozen execution model.

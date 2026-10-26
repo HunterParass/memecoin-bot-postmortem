@@ -15,7 +15,7 @@ The tests and their windows:
 | Certification (memebot/strategy/certify.py) | the bot's own ledger of settled days | from each test's start midnight | each test's settings fingerprint |
 | Entry level (research/entry_level_test.py, Ideas #347) | the bot's journal: 85% against the 87.5% and 90% shadow variants on the same triggers | from the first UTC midnight after the home PC records the new levels (not before Oct 27); closes at 28 counting days and 6,000 triggers | Oct 26 |
 | Park the give-ups (research/graduates_test.py, Ideas #351) | the bot's journal: rule buys given up at the 2 h time stop, their graduations within 24 h (the graduates table) and the curve's price at 24 h | rule buys from Oct 28 00:00 UTC (and the graduates table's first row), 400 give-ups | Oct 26 |
-| Edge test (research/EDGE_TEST.md) | the bot's journal | not started: its clock starts at the first eligible midnight after its contract is frozen (eighth review: this row said "from Oct 21"; EDGE_TEST.md says its clock hasn't started) | not frozen yet (the scorer isn't built) |
+| Edge test (research/EDGE_TEST.md) | the bot's journal | not started: its clock starts at the first eligible midnight after its contract is frozen (eighth review: this row said "from Oct 21"; EDGE_TEST.md says its clock hasn't started) | not frozen yet (the scorer is built Oct 26, research/SCORER_OCT26.md; its constants stay None until the cost audit is read, and the freeze commit's hash and the contract's hash go here) |
 
 ## Log
 

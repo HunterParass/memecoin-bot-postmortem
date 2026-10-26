@@ -60,7 +60,9 @@ is a power calculation under F's distribution, not a proof that no test could (s
    go in `decision_raw`, pruned after raw_retain_days. A window whose pages didn't reach its start is tried again,
    then kept marked incomplete. "Covered" means the pages reached the start, not that pump.fun kept every trade. Its
    specification is below.
-3. The reference portfolio over the ledger, and a read-once script with its record (research/registry.py). Not built.
+3. The reference portfolio over the ledger, and a read-once script with its record (research/registry.py). BUILT
+   Oct 26 (round 4) with the scorer of item 2: research/scorer.py, memebot/strategy/scorer.py, the design and the
+   freeze list in research/SCORER_OCT26.md. Not frozen: its constants stay None until the cost audit is read.
 
 ## The sixth review (Oct 21): what to record, and the scorer to build
 
@@ -195,7 +197,8 @@ THE THREE FIRST CHANGES, and where they stand:
 2. A certification that fails closed: done. It covers corrupt history, a stale backup beside old journals, a damaged
    old journal, an incomplete recent window, settling before renewal, an early stop archived as invalid, and the
    engine never writing an old test's days under new settings.
-3. The reference-account scorer against complete evidence: not built. Its cost contract (#341) is frozen first.
+3. The reference-account scorer against complete evidence: built Oct 26 (research/SCORER_OCT26.md), not frozen. Its
+   cost contract (#341) is frozen first.
 
 ## The eighth review (Oct 22): the contract, tightened
 

@@ -82,7 +82,8 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean),
 live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint),
 registered tests audit + calendar (research/TEST_CALENDAR_OCT26.md, Ideas #357: five fixes, logged as amendments).
-Reported, merge next: scorer (Fable), reconciliation, cold sweep, security backlog.
+scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen).
+Reported, merge next: reconciliation, cold sweep, security backlog.
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -99,6 +100,8 @@ Notes for that report (one line a topic, as merged):
 - Tests audit + calendar: five bugs that could have spoiled test answers, fixed before any data was read; the
   calendar (night ~Nov 12, P Nov 14, slots Nov 20, buy level ~Nov 28, graduates ~Dec 11, GO possible ~Nov 21);
   batch the setting changes. No effect on the edge; protects the answers (~11% false-change risk overall).
+- Scorer: a second, stricter edge measure (the bot's own decisions, slots, missed and failed buys, real exit code);
+  not frozen until the cost audit reads. No effect on the numbers yet; on F it admits 432 of 642 buys (2 slots).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
