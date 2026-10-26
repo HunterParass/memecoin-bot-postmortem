@@ -1,0 +1,118 @@
+# ideas.md: Claude's working memory for this project
+
+Read this first after a context reset or in a new session. Keep it current: update it after every merge, decision
+or round of agents (newest facts win; delete what's stale). Ideas.txt is the numbered, owner-facing record of ideas and
+verdicts (#1-#355); research/STATUS.md is where the research stands; docs/RUNBOOK.md is the owner's guide. This file is
+the short version of all of it plus how we work, and a scratch list of ideas, however small.
+
+Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
+
+## 1. Standing rules from the owner (never break)
+
+- Never print or ask for key values (.env holds the Anthropic key, the Telegram token, Helius, email...). Never ask
+  the owner to paste tokens.
+- BLINDING: don't open held-out data before its pre-registered test runs. No BOOST-rule outcomes (prices/returns of
+  buy-and-sell) on coins triggered or graduated on or after 2026-10-17 00:00 UTC. The #342 reversal rule is never
+  evaluated on data after 2026-10-23 00:00 UTC. F (research/shadow_oct16.csv, Oct 2-16) and shadow_oct2.csv are
+  already-read exploratory data. Mechanism data (amounts, counts, timings, layouts) is fine.
+- Any accidental outcome exposure goes in research/EXPOSURE_LOG.md the same day; any amendment to a registered test
+  too (Amendments table), with "before any of its data was read?".
+- Smoke-run journals: check mechanics only (the checker plus a warnings grep), never read trade results.
+- The owner sends `memebot doctor --net` output only (doctor shows no results in paper since Oct 26), not reports,
+  exports or screenshots, until the tests read.
+- Push only to `claude/eager-volta-xefnr7`; no PR unless asked. No model identifiers in commits, code or docs.
+- Commit messages end with:
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and
+  `Claude-Session: https://claude.ai/code/session_0115TKXpqqazVeySQEAq2vnE`
+- Explain things to the owner in plain English (a beginner trader). Ask before outward-facing or hard-to-undo
+  actions. Certification and registered-test changes are the owner's decisions (propose, then build on a yes).
+- Outside reviews: ChatGPT ("Astra") used to review; put "Model: Astra" above each ChatGPT prompt and never shorten
+  them. Since Oct 26 a Claude agent on Fable plays the reviewer (twelfth and thirteenth reviews). The owner prefers
+  Opus for most agents and Fable for very complex tasks, and wants the paid plan used ("go wild").
+
+## 2. Where things stand
+
+- The home PC's power supply died (~Oct 22-23); a replacement was being bought. The laptop runs the bot meanwhile:
+  fresh config (`memebot init --bankroll 0.8`), storage.db_path=data/laptop.db, starting_balance 10,
+  risk_per_trade_pct 0.3, min/max position 0.05/0.1 SOL, money_manager on (target 10). Paper only. Keep the laptop's
+  journal apart; never copy certify_tests.json between computers.
+- When the PC is back: docs/RUNBOOK.md section 1 (stop the laptop bot first; the FIRST update is by hand because the
+  PC's Oct 18 version has no `memebot update`: git fetch, check the diff doesn't touch .env/config.yaml/data, merge
+  --ff-only the hash Claude gives, restart Windows so the supervisor reloads; then doctor --net, net-check,
+  chain-scan if Cloudflare blocks).
+- Certification (memebot/strategy/certify.py, CERT_RESULT_VERSION 8): GO needs the score past 1/alpha_j (40/120/240
+  for tests 1/2/3), 14+ active days, 1,000+ buys, the last 28 calendar days settled with 20 active and their mean a
+  buy >= half the test's, the last 14 days' mean a buy > 0, no broken bound; checked on the written ledger AND on all
+  settled days with waiting trades at their worst. The PC's update starts a new test. Plan on no GO before January.
+- The edge: jackpot-driven (~1 buy in 13 makes the money; research/TAILS_OCT26.md). F: +4.6% a buy [-1.3, +9.8]
+  (all), +11.5% (look-only). Plan on ~+3%.
+- Registered tests (dates assume the PC runs daily; research/STATUS.md section 2, docs/RUNBOOK.md section 3): T/M/E
+  entities ~Nov 1, night ~Nov 7, P paceconfirm Nov 14 (fixed window, may read "not enough days"), slots ~Nov 20,
+  buy level (#347) ~5 weeks after the update, park the give-ups (#351, from Oct 28, 400 give-ups) ~early Dec, cost
+  audit (#341: FREEZE and SALT unset; then 14 days of daily --collect), F1/F2 beyond-memecoins forward tests.
+- Live sizing after a GO (tail study): 0.05 SOL fixed stakes on 5-10 SOL, kill switch 25%, money manager off, no
+  compounding; the first live stage (0.05 SOL, one slot) is an execution check only.
+- Hosting: run at home (pump.fun's web hosts Cloudflare-block servers; the shadow book needs swap-api). Buy a UPS.
+
+## 3. How I work (lessons)
+
+- The container has 4 cores. 15 agents at once pushed the load to ~33 and made every test suite take 30+ minutes:
+  run at most ~6 agents at a time. The full suite is ~4 min (~1,020 tests) on an idle machine.
+- Every agent: isolation "worktree", told to check `git log -1` and fast-forward to the current HEAD, the blinding
+  rules, no secrets, no commits, keep edits to engine.py/cli.py/config.py/README small, ruff E,F,W,I at 120, lines
+  <= 120 chars, the surrounding code's style (short comments that say why).
+- Merging: verify each claim against the code myself; copy new files; `git -C <worktree> diff > patch` then
+  `git apply -3 patch`; resolve conflicts by keeping both sides' intent; full suite (or the affected test files when
+  the machine is loaded) + `ruff check --select E,F,W,I --line-length 120` on touched files; log in
+  research/REVIEW_OCT15.md / Ideas.txt / STATUS.md / EXPOSURE_LOG.md; commit; push. Never commit failing tests:
+  open findings become `pytest.mark.xfail(strict=True)` until fixed.
+- Read every agent-written doc before committing it (publishing), and grep it for keys.
+- A finding the agent "fixed" may conflict with another agent's change (e.g. the buyback monitor's decoder vs the
+  live-path test): run the other agents' tests after each merge.
+- Date things in UTC (`date -u`); the owner's "morning" isn't a new UTC day.
+- `memebot set` now warns when a change touches the certification's fingerprint.
+
+## 4. Round 4 (launched Oct 26 ~13:00 UTC, 15 agents) status
+
+Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean).
+Still running when this was written: decision-anchored scorer (Fable), price data without pump.fun (Fable), live
+pause rules, RPC budget, security backlog (TOTP, hashed lock, dashboard token), cold sweep, registered tests audit +
+calendar, soak/scale test, landing paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers, wallet-vs-book
+reconciliation. Merge each as it reports (the owner asked: "merge them as they come in").
+
+## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
+
+Strategy and research
+- A reported-only 2-slot replay line in the entry-level test, printed only with its verdict (thirteenth review B4).
+- Time the sale path in paper: /build + simulate for a watch-only key at each paper sale (#348 B1), then build the
+  agent-timed sale ahead for live (B2).
+- Free a slot when the coin is dead (no curve trade 20 min and under 0.5x), after the slot test reads (#349).
+- Post-buyback drift study on graduates the rule didn't watch, once ~400 follow-ups are kept (#350).
+- The 2 s price read and the 3% slippage retries each cost ~1.2 points (hosting study): check whether the sale's
+  price poll and its retry slippage can be tightened (the poll study said no for the poll; re-check retries).
+- Third slot is the one free lever (+30% stakes): watch the slot test (Nov 20).
+- Jackpot predictor at the buy: needs to keep ~89% of jackpots in the kept half to pay; no lead so far.
+- Idle money: USDC lending (~5.6%/yr) or JitoSOL (~4.6%/yr) beat every tested alternative strategy.
+- A daily "is BOOST still the same" summary from the buyback monitor in the weekly message.
+- Pace check around pump.fun's Oct 17 app fee (twelfth review B3): reported only.
+
+Robustness and operations
+- `memebot calendar`: print each registered test's read date and the command (from one table in code), and a
+  Telegram reminder the day a test can read.
+- A shared research/blind.py helper every study imports, refusing data after the cutoffs (one place for the dates).
+- Doctor: an uptime-days line (how many counting days each test has so far: 12 h+ of "up" records).
+- Alert when the journal or the -wal file grows unusually fast (the soak test will say what's normal).
+- Re-run research/live_rehearsal.py automatically (fork, nothing sent) after every "pump.fun redeployed" alert.
+- Back up certify_tests.json and the verdict files with the nightly journal backup.
+- A post-mortem template for any real-money incident (what, when, journal rows, the fix).
+- The PC autostart: a check that the supervisor itself is the new code after an update (version in the heartbeat).
+
+Security
+- Protected `release` branch the PC follows (owner action on GitHub); TOTP for dangerous Telegram commands (round 4).
+- A separate trading wallet with only the stake; cold sweep of profits (round 4).
+- Hashed dependency lock (round 4).
+
+Data
+- On-chain candles for the shadow book (round 4), then the hosting question reopens (a server for live).
+- Record the RPC/API usage per hour (round 4: RPC budget).
+- Keep a data manifest of what each research study needs and where it came from (containers lose data/).
