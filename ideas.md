@@ -79,6 +79,8 @@ Still running when this was written: decision-anchored scorer (Fable), price dat
 pause rules, RPC budget, security backlog (TOTP, hashed lock, dashboard token), cold sweep, registered tests audit +
 calendar, soak/scale test, landing paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers, wallet-vs-book
 reconciliation. Merge each as it reports (the owner asked: "merge them as they come in").
+When ALL of round 4 is merged: give the owner a SHORT report: what each topic researched or built, and whether it
+changes the edge or the numbers (the expected result a buy, costs, GO timing, sizing) and how.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
