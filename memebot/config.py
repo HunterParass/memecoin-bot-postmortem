@@ -693,6 +693,11 @@ class ExecutionConfig(BaseModel):
     reconcile_interval_s: float = 600.0
     reconcile_min_sol: float = 0.001
     reconcile_sell_orphans: bool = False
+    # Live only (Oct 26, round 4): the wallet's SOL, tokens and the vault's stablecoin against the journal's books,
+    # this often (0 = never) and 30 s after each trade; report only (portfolio/books_check.py). An alert when what
+    # the books can't explain stays over books_drift_alert_sol on two checks in a row (`memebot reconcile`).
+    books_check_interval_s: float = 300.0
+    books_drift_alert_sol: float = 0.005
 
 
 class PaperConfig(BaseModel):

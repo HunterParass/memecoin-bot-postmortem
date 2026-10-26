@@ -82,8 +82,8 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean),
 live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint),
 registered tests audit + calendar (research/TEST_CALENDAR_OCT26.md, Ideas #357: five fixes, logged as amendments).
-scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen).
-Reported, merge next: reconciliation, cold sweep, security backlog.
+scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen), books vs wallet (Ideas #359: live, report only).
+Reported, merge next: cold sweep, security backlog, landing paths.
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -102,6 +102,8 @@ Notes for that report (one line a topic, as merged):
   batch the setting changes. No effect on the edge; protects the answers (~11% false-change risk overall).
 - Scorer: a second, stricter edge measure (the bot's own decisions, slots, missed and failed buys, real exit code);
   not frozen until the cost audit reads. No effect on the numbers yet; on F it admits 432 of 642 buys (2 slots).
+- Books vs wallet: a live check that the SOL adds up (deposits, withdrawals, lost sale proceeds, spam rent); report
+  only. No effect on the edge; it makes live P&L trustworthy.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

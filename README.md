@@ -445,6 +445,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot wallet new \| show` | Create a trading wallet / show its SOL balance |
 | `memebot wallet reclaim [--yes] [--burn MINT]` | Close empty token accounts to get their ~0.002 SOL deposits back |
 | `memebot reset-kill-switch` (or `resume-trading`) | Clear the kill switch, the daily-loss-limit pause and a live stage rule's pause (slow landings, execution drag, an unknown outcome: research/LIVE_READINESS.md) by hand; drawdown and today's loss count from then on. Works while the bot runs |
+| `memebot reconcile [accept \| rebase]` | Live only: the books against the wallet (SOL drift, tokens, the vault's USDC), checked every 5 min and after each trade; `accept` a deposit, withdrawal or airdrop as yours (research/RECONCILIATION_OCT26.md) |
 
 ## Key settings (`config.yaml`)
 

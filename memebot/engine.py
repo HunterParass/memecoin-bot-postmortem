@@ -3860,6 +3860,10 @@ class Engine:
         if not self.executor.simulated and self.cfg.execution.reconcile_interval_s > 0:   # real money only
             tasks.append(asyncio.create_task(self._loop("reconcile", self.reconcile_once,
                                                         self.cfg.execution.reconcile_interval_s)))
+        if not self.executor.simulated and self.cfg.execution.books_check_interval_s > 0:   # report only (Oct 26, r4)
+            from .portfolio.books_check import TICK_S, BooksCheck  # the books against the wallet
+
+            tasks.append(asyncio.create_task(self._loop("books", BooksCheck(self).tick, TICK_S)))
         if self.swing is not None and self.cfg.strategies.swing.enabled:
             tasks.append(asyncio.create_task(self._loop("swing", self.swing_once,
                                                         self.cfg.strategies.swing.check_interval_s)))

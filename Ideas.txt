@@ -4133,6 +4133,17 @@ and graduation price curves (`memebot migration-curve`).
     them. Dry run on F: 642 rule buys, 432 admitted by two slots, 210 missed. No effect on paper or the certification.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: FREEZE AFTER THE COST AUDIT READS
 
+359. Do the books match the wallet? A live books check (Oct 26, round 4)   [BUILT, LIVE ONLY, REPORT ONLY]
+    research/RECONCILIATION_OCT26.md (16 ways the books can drift, each with its largest error),
+    memebot/portfolio/books_check.py, tests/test_books_check_oct26.py. The reconciliation already repaired tokens; no
+    code checked the SOL. Now, live only, every 5 min and 30 s after each trade: the wallet's SOL (plus its token
+    accounts' rent) against the journal's bookings since an anchor, with known in-flight items as ranges; each coin
+    classed (dust, pending, written off, airdrop, orphan, short); the vault's USDC against its books. Alerts what
+    stays unexplained on two checks in a row (over 0.005 SOL); `memebot reconcile [accept|rebase]` records the owner's
+    deposits, withdrawals and airdrops. Never trades or changes the books. Open for the owner: an accepted withdrawal
+    doesn't lower the kill switch's peak yet (reset it by hand), and a large unexplained loss doesn't pause buying.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: KEEP; DECIDE THE TWO OPEN POINTS BEFORE LIVE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

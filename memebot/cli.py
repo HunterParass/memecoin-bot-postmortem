@@ -19,6 +19,7 @@
   memebot wallet new|show      create a fresh trading wallet / show balance
   memebot wallet reclaim       close empty token accounts to get their deposits back
   memebot reset-kill-switch    re-enable trading after the drawdown kill switch fired
+  memebot reconcile            live: the books against the wallet; `accept` a deposit/withdrawal as yours
 """
 
 from __future__ import annotations
@@ -2493,6 +2494,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         if (st := doctor_line(store, now, store.kv_get("risk_state") or {},
                               (store.kv_get("mode") or cfg.mode) != "live")) is not None:
             line(st[0], escape(st[1]))
+        from .portfolio.books_check import doctor_line as books_line
+
+        if (books := books_line(store, now, cfg)) is not None:   # live: the books against the wallet (Oct 26, r4)
+            line(*books)
     console.print("[bold]Updates[/]")
     behind = commits_behind()
     line(None if behind is None else not behind,
@@ -2591,6 +2596,13 @@ def cmd_export_graduates(args: argparse.Namespace) -> int:
                   + (f"; the prices of {masked} the rule watched from Oct 17 are left blank (the registered tests' "
                      f"windows; --unmasked shows them: log the look in research/EXPOSURE_LOG.md)" if masked else ""))
     return 0
+
+
+def cmd_reconcile(args: argparse.Namespace) -> int:
+    """The books against the wallet (live): the last checks, or the owner accepting a difference as their own."""
+    from .portfolio.books_check import reconcile_command
+
+    return reconcile_command(load_config(args.config), args, console)
 
 
 def cmd_resume_strategy(args: argparse.Namespace) -> int:
@@ -2903,6 +2915,17 @@ def main(argv: list[str] | None = None) -> int:
     dr.add_argument("--db", help="journal path (default: storage.db_path)")
     dr.add_argument("--net", action="store_true", help="also test every service the bot uses")
     dr.set_defaults(fn=cmd_doctor)
+    rc = sub.add_parser("reconcile", help="live: the books against the wallet (drift, tokens, vault); accept a "
+                                          "deposit, withdrawal or airdrop as yours")
+    rc.add_argument("action", nargs="?", choices=["show", "accept", "rebase"], default="show",
+                    help="accept: the last check's unexplained difference (or --sol/--usdc/--mint) is your own; "
+                         "rebase: measure from the wallet as it is at the next check")
+    rc.add_argument("--sol", type=float, help="accept: SOL you deposited (+) or withdrew (-)")
+    rc.add_argument("--usdc", type=float, help="accept: the vault's stablecoin you added (+) or moved out (-)")
+    rc.add_argument("--mint", action="append", help="accept: a token in the wallet that isn't the bot's (repeatable)")
+    rc.add_argument("--note", help="what it was, kept with it")
+    rc.add_argument("--db", help="journal path (default: storage.db_path)")
+    rc.set_defaults(fn=cmd_reconcile)
     rs = sub.add_parser("resume-strategy", help="un-pause a strategy that was auto-paused")
     rs.add_argument("strategy")
     rs.set_defaults(fn=cmd_resume_strategy)

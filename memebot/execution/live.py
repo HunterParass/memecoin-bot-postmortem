@@ -204,6 +204,12 @@ class LiveExecutor(Recorded):
     async def token_balance(self, mint: str) -> tuple[int, int]:
         return await self.rpc.get_token_balance(self.wallet.pubkey, mint)
 
+    async def wallet_snapshot(self) -> tuple[int, list]:
+        """The wallet's lamports and every token account it owns (one getTokenAccountsByOwner per token program, each
+        account's lamports included): what the books check compares with the journal (Oct 26, round 4)."""
+        accounts = await self.rpc.get_token_accounts(self.wallet.pubkey)
+        return round(await self.rpc.get_balance_sol(self.wallet.pubkey) * LAMPORTS_PER_SOL), accounts
+
     async def sale_status(self, signature: str, mint: str) -> tuple[str, Fill | None]:
         """A sale whose outcome was unknown, from its transaction record: ("landed", its Fill), ("failed", None) when
         the record shows it failed or sold none of `mint`, or ("missing", None) when the node has no record (yet).
