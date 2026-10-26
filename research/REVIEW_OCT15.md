@@ -586,3 +586,17 @@ while the paper stake floors at 0.05 (fixed costs 0.31% vs 0.44%): the night and
 point kind. shadow_size_sol is in the fingerprint, so it changes only with an update that starts a new test anyway.
 Paper's fail rate (4%/2%) is conservative against the audit's; its 80 bps extra slippage leaves fills ~0.7 point
 kind, and no decision rests on paper's fills.
+
+## The Oct 26 fault-injection test (Claude, before the bot runs unattended again), checked and fixed
+
+Eleven problems, reproduced by tests/test_chaos_oct26.py (14 cases, all failing at 00c75bf), fixed in 64e17b5:
+paper cash saved apart from its trade (a hard stop within a minute double-counted a stake or lost a sale's proceeds);
+a certification day written right after a long sleep, before the replays caught up; one refused journal write at a
+trigger losing the scan's other triggers; a clock stepping back giving a watch two ends; a journal refusing writes
+blocking every sale; rollback-mode SQLite letting any reader hold up every write (now WAL, a 2 s busy timeout);
+rate-limit answers waited out however long they asked (now 30 s at most by default); one malformed board row
+breaking every scan; most wakes from sleep restarting the bot; a second supervisor killing the running bot; and
+`memebot simulate` writing a fake backup of the real journal. Not done: the paper vault sweep still saves cash by the
+minute; a persistently refused write inside the trigger loop's decision updates still raises (a full disk). Held up
+under the same injections: a stop mid-buy, restarts with open positions, the nightly backup during writes, a
+graduation reported five times, a pool that never appears, null or extreme board fields.
