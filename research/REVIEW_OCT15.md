@@ -530,3 +530,27 @@ Part B, checked:
 Tests: tests/test_review_oct22c.py (the withdrawn GO; paper against live on the same numbers); the burst's test is
 gone with it.
 
+## The Oct 26 code audit (Claude, a2ef806..82f8545, before the home PC's update), checked and fixed
+
+Seven findings, each reproduced by a test that failed on 82f8545 (tests/test_audit_oct26.py); all seven hold.
+
+| Point | Verdict | What was done |
+|---|---|---|
+| 1. The report's GO needed the newest settled day in its 14-day window, and a day with a trade still waiting for its final score stays out for up to 48 h: with one such trade a day (no candle covering g+30), a GO the ledger wrote never showed | Holds (the eleventh round's "withdrawn" rule had no way back) | GO is checked on every settled day with each waiting trade counted as a total loss (-reserve): it can't hide a loss that way, and a GO that holds then holds whatever the score turns out to be. The figures shown are as before; a line says when GO holds with waiting trades at their worst. The ledger is unchanged |
+| 2. The slot test never counted an unresolved buy (an open shadow trade has no entry time, and that was checked first), so its 5% rule couldn't fire | Holds | A buy's day is its trigger's until it resolves; unresolved buys are counted |
+| 3. The slot test could lock its read-once verdict on Nov 13 with 21 counting days, though its window runs to Nov 20 | Holds (an ambiguity in the registration) | No verdict before the window's 28 days have ended: INSUFFICIENT until then. Registered Oct 22; amended before any of its data was read (research/EXPOSURE_LOG.md) |
+| 4. Paper filled a non-urgent route whose price impact is over its slippage; live refuses it unsent | Holds; BOOST's 0.05-0.1 SOL against 85+ SOL pools never gets near its 8-10% | Refused unsent in paper, when paper knows the impact (the curve's model, or a pool of known liquidity: its 5% stand-in for an unknown pool doesn't refuse). The parity grid now models live's impact refusal too |
+| 5. Paper drew its "failed to land" lottery (fees paid) before the refusals live makes before sending: ~4% of the orders live refuses unsent paid fees in paper | Holds; tiny | The refusals come first (the build's price read, then the impact and floor checks), then the latency, the lottery and the landing check |
+| 6. Once a test ended, the 14-day window wanted days past its end that no test computes: from 30 h after its 90th day, an ended test's GO read as withdrawn | Holds | The window stops at the test's last day |
+| 7. The 24 h follow-up read each moment's price from the minute starting at it, up to 60 s late | Holds; research data only | The last close at or before the moment (a candle closes at its start + 60 s); summaries carry "v": 2, and the export a v column (the laptop may have v1 rows) |
+
+Checked and found correct by the audit: paper's side conventions and floor against live's `_reference_floor`; GO
+never shows without both the written ledger and the settled days; the slot test's replay, re-costing and bootstrap;
+the follow-up's windows, retries and give-up; the engine's graduation hook, pace fields and chain-priced manual sale;
+the three-read gather. The upgrade from the home PC's version (journal written by 36ee25e, opened by this code) ran
+clean: the settings fingerprint changes, so the running certification test is archived and the next starts at the
+following UTC midnight (as planned), and the slot test counts only days after the update (36ee25e writes no "up"
+records). Suspected, not tested, left as is: the report's slot line leaves held positions out of its replay
+(report-only); an "up" record after a scanner gap carries the pace at its flush, not over its own interval. Checked
+since: the graduates table's "pool" is PumpPortal's own field, a venue name ("pump" by default), not the pool's
+address (memebot/data/pumpportal.py); the address can be found from the mint when it's needed.

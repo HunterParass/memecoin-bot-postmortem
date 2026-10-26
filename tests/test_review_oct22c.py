@@ -41,7 +41,8 @@ async def test_paper_refuses_and_fails_exactly_the_orders_live_would():
     is its minimum out. It's refused unsent under the floor from the decision's price (live's own _reference_floor
     here), and fails on-chain when the landing pays under the minimum, fees paid. Paper filled both (the tenth review)
     and then compared the wrong quantities (the eleventh: a 9% fall with 1% impact failed a 10% sale live fills; a
-    favourable move before the build didn't count). Each case is decided both ways on the same numbers."""
+    favourable move before the build didn't count), and filled a route whose impact was over the slippage, which live
+    refuses unsent (the Oct 26 audit). Each case is decided both ways on the same numbers."""
     from memebot.constants import LAMPORTS_PER_SOL
     from memebot.execution.live import LiveExecutor
 
@@ -76,12 +77,16 @@ async def test_paper_refuses_and_fails_exactly_the_orders_live_would():
                         min_out = at(build) * cost * (1 - limit / 10_000)
                         floor = LiveExecutor._reference_floor(None, r, raw, dec)
                         landed_out = at(landed) * cost
-                        if abs(min_out / floor - 1) < 1e-3 or abs(landed_out / min_out - 1) < 1e-3:
+                        if (abs(min_out / floor - 1) < 1e-3 or abs(landed_out / min_out - 1) < 1e-3
+                                or abs(impact - limit / 100) < 1e-3):
                             continue                                         # on a boundary: rounding decides
-                        live = "refused" if min_out < floor else "failed" if landed_out < min_out else "filled"
+                        # live refuses unsent a non-urgent route whose impact is over the slippage (the Oct 26 audit)
+                        live = ("refused" if impact > limit / 100 or min_out < floor
+                                else "failed" if landed_out < min_out else "filled")
                         f = await getattr(ex, side.value)(r)
                         got = ("filled" if f.success else "refused" if "price floor" in f.error
-                               else "failed" if "slippage" in f.error else f.error)
+                               or "price impact" in f.error else "failed" if "slippage" in f.error else f.error)
+                        assert got != "refused" or f.fees_sol == 0           # nothing sent, nothing paid
                         assert got == live, (side, limit, liq, build, landed_by, f.error)
                         seen.add(live)
     assert seen == {"refused", "failed", "filled"}
@@ -104,8 +109,9 @@ async def test_a_manual_or_alarm_sale_takes_the_chains_price_not_the_indexers():
 
 
 def test_a_written_go_is_withdrawn_by_what_has_settled_since(tmp_path, monkeypatch):
-    """The eleventh review: GO needs the written ledger, and newer settled evidence still withdraws it: a day settled
-    but still waiting for its final scores (the window isn't complete), or a result past the loss bound."""
+    """The eleventh review: GO needs the written ledger, and newer settled evidence still withdraws it: trades still
+    waiting for their final scores, counted at their worst (the Oct 26 audit: leaving their days out could hide a GO
+    for good), or a result past the loss bound."""
     from memebot.strategy import certify
     from memebot.strategy.certify import day_name, reserve
 
@@ -117,7 +123,20 @@ def test_a_written_go_is_withdrawn_by_what_has_settled_since(tmp_path, monkeypat
     last = day_name(DAY + 29 * 86400)
     real = certify.scoring_pending
     monkeypatch.setattr(certify, "scoring_pending", lambda b, t: day_name(t.entry_ts or t.ts) == last or real(b, t))
-    assert lines(book, store, now)[0].endswith("not yet")              # its window isn't complete
+    assert lines(book, store, now)[0].endswith(GO)                     # its buys as total losses: GO still holds
+    (tmp_path / "thin").mkdir()
+    thin, tbook = go_book(tmp_path / "thin", days=30)                    # the same, the 13 days before it near 0
+    for t in tbook.trades:
+        if 16 <= (int((t.entry_ts or t.ts) - DAY) // 86400) <= 28:
+            t.ret_pct = 0.5
+    tbook._persist(tbook.trades)
+    thin.kv_set(KV_KEY, {"j": 1, "start": DAY, "policy": "p"})
+    settle(thin, tbook, DAY + 29 * 86400 + LEDGER_AT_S, thin.kv_get(KV_KEY))
+    monkeypatch.setattr(certify, "scoring_pending", real)
+    assert lines(tbook, thin, now)[0].endswith(GO)
+    monkeypatch.setattr(certify, "scoring_pending", lambda b, t: day_name(t.entry_ts or t.ts) == last or real(b, t))
+    out = lines(tbook, thin, now)
+    assert out[0].endswith("not yet") and any("withdraw" in x for x in out)   # at their worst, the window loses
     monkeypatch.setattr(certify, "scoring_pending", real)
     t = next(t for t in book.trades if day_name(t.entry_ts or t.ts) == last)
     t.ret_pct = -(reserve(book) * 100) - 5                               # a loss past one buy's worst case

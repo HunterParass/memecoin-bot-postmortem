@@ -169,8 +169,8 @@ async def test_paper_executor_rejects_excess_slippage():
     req = OrderRequest(mint="M", side=Side.BUY, stage=Stage.ESTABLISHED, sol_amount=5.0, slippage_bps=100,
                        reference_price_usd=0.001, liquidity_usd=10_000, sol_price_usd=117)
     f = await ex.buy(req)
-    # its impact alone puts the route's quote under live's price floor, so it's refused before the slippage check
-    assert not f.success and ("slippage" in f.error or "price floor" in f.error)
+    # its impact (10.5%) is over the order's 1%: refused unsent, as live refuses it (the Oct 26 audit)
+    assert not f.success and "price impact" in f.error and f.fees_sol == 0
 
 
 # ------------------------------------------------------------------ wallet

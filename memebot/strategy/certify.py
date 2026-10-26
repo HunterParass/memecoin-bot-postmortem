@@ -243,8 +243,9 @@ def first_go_day(days: list[Cohort], test: dict) -> str | None:
 def recent_window(days: list[Cohort], test: dict, at: float) -> tuple[list[Cohort], bool]:
     """The last RECENT_DAYS calendar days before `at` that are due (ended SETTLE_S ago) and in the test, and whether
     every one of them is settled (seventh review, finding 4: days still waiting for their scores, maybe the losses,
-    mustn't drop out of the window)."""
-    last = day_start(day_name(at - SETTLE_S)) - 86400
+    mustn't drop out of the window). Never past the test's last day (the Oct 26 audit: from 30 h after it, the window
+    wanted days no test computes, and an ended test's GO read as withdrawn)."""
+    last = min(day_start(day_name(at - SETTLE_S)) - 86400, end_of(test) - 86400)
     want = [day_name(last - i * 86400) for i in range(RECENT_DAYS) if last - i * 86400 >= test["start"]]
     have = {c.day: c for c in days}
     return [have[d] for d in want if d in have], all(d in have for d in want)
@@ -529,14 +530,28 @@ def scored_days(book, store, test: dict, now: float, current: bool = True) -> tu
     computed here the same way, only while today's settings are still the test's (`current`), and only up to the
     first one the ledger would still wait for (fourth review, Oct 20: the report's GO counted days the ledger was
     holding back for their final scores)."""
+    days, _, written = settled_days(book, store, test, now, current)
+    return days, written
+
+
+def settled_days(book, store, test: dict, now: float, current: bool = True) -> tuple[list[Cohort], list[Cohort], int]:
+    """(scored_days' days; every settled day with each trade still waiting for its final score counted at its worst
+    case, -reserve; how many came from the ledger). The second is what GO is checked on now (the Oct 26 audit: leaving
+    a waiting day out kept the window incomplete for up to SCORING_WAIT_S, and with one trade a day that never gets
+    its score, a GO the ledger wrote never showed). At its worst a waiting trade can't hide a loss (the eleventh
+    review's point), so a GO that holds then holds whatever its score turns out to be."""
     days = ledger(store, test)
     written = len(days)
+    worst = list(days)
     nxt = _next_day(test, days)
     if current and nxt < end_of(test):
         trades = eligible(book, book.all_trades())
-        new = cohorts(trades, lambda t: final_result(book, t), now, nxt, until=end_of(test), res=reserve(book))
+        res = reserve(book)
+        new = cohorts(trades, lambda t: final_result(book, t), now, nxt, until=end_of(test), res=res)
         days = days + _until_scored(book, trades, new, now)
-    return days, written
+        worst += cohorts(trades, lambda t: -res * 100 if scoring_pending(book, t) else final_result(book, t), now,
+                         nxt, until=end_of(test), res=res)
+    return days, worst, written
 
 
 def score(days: list[Cohort]) -> float:
@@ -600,13 +615,14 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
                        or ledger_problem(store, test))   # and a ledger with a gap, a repeat or days out of order
         except HistoryError as exc:
             history = str(exc)
-        days, written = scored_days(book, store, test, now, current=not changed)
+        days, worst, written = settled_days(book, store, test, now, current=not changed)
         m, need = score(days), 1 / alpha(test["j"])
         active = [c for c in days if c.n]
         fills = sum(c.n for c in days)
         # the last RECENT_DAYS calendar days, not the last active ones (sixth review, finding 7), all of them settled
         # (seventh review), and most of them with buys
-        ok, d = go_check(days, test, now)   # the figures shown: the written days and the ones computed here
+        _, d = go_check(days, test, now)   # the figures shown: the written days and the ones computed here
+        ok = go_check(worst, test, now)[0]   # GO: those and the waiting days, each waiting trade at its worst
         recent, recent_active = d["recent"], d["recent_active"]
         bad = d["violations"]
         since = datetime.fromtimestamp(test["start"], tz=timezone.utc).strftime("%b %d")
@@ -643,8 +659,10 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
             out.append(f"    with the {len(days) - written} day(s) computed here it would be GO, but they're not in the "
                        f"ledger yet: GO counts written days only, so it waits for the bot to write them")
         elif go_led and not ok and not changed:
-            out.append("    the ledger as written says GO, but what has settled since (or is still waiting for its "
-                       "scores) withdraws it for now")
+            out.append("    the ledger as written says GO, but what has settled since (its trades still waiting for "
+                       "their final scores counted as total losses) withdraws it for now")
+        elif go and not d["recent_complete"]:
+            out.append("    GO holds with the trades still waiting for their final scores counted as total losses")
         capped = sum(c.capped for c in days)
         if capped or any(c.unresolved for c in days):
             out.append(f"    the day's {STAKE_CAP:g}-stake loss budget turned away {capped} buys; "

@@ -26,6 +26,7 @@ CHECKPOINTS = (("x5m", 300.0), ("x30m", 1800.0), ("x1h", 3600.0), ("x6h", 6 * 36
 STEP_S = 900.0                   # the kept series: a close every 15 minutes
 TRIES = 6
 RETRY_S = 3600.0                 # a failed read waits an hour: a site block (Cloudflare, Oct 22) passes
+SUMMARY_VERSION = 2
 
 
 def _r(x: float | None) -> float | None:
@@ -34,19 +35,20 @@ def _r(x: float | None) -> float | None:
 
 def summarize(candles: list[tuple], graduated_at: float) -> dict | None:
     """The 24 h after `graduated_at` from 1-minute candles [(t, open, high, low, close)], or None with none in it. A
-    price at a moment is the last close at or before it (an AMM's price only moves on trades)."""
+    price at a moment is the last close at or before it (an AMM's price only moves on trades): a candle's close is at
+    its start + 60 s (v2, the Oct 26 audit: v1 read the minute starting at the moment, up to 60 s late)."""
     g = graduated_at
     pts = sorted(c for c in candles if g - 60 <= c[0] <= g + FOLLOW_S)
     after = [c for c in pts if c[0] >= g]
     if not after:
         return None
-    ts = [c[0] for c in pts]
+    closes = [c[0] + 60 for c in pts]
 
     def x_at(t: float) -> float | None:
-        i = bisect.bisect_right(ts, t) - 1
+        i = bisect.bisect_right(closes, t) - 1
         return _r(pts[i][4] / GRAD_PRICE_SOL) if i >= 0 else None
     hi = max(after, key=lambda c: c[2])
-    out: dict = {name: x_at(g + s) for name, s in CHECKPOINTS}
+    out: dict = {"v": SUMMARY_VERSION, **{name: x_at(g + s) for name, s in CHECKPOINTS}}
     out.update(max_x=_r(hi[2] / GRAD_PRICE_SOL), max_at_min=round((hi[0] - g) / 60, 1),
                min_x=_r(min(c[3] for c in after) / GRAD_PRICE_SOL), last_min=round((after[-1][0] - g) / 60, 1),
                minutes=len(after), c15=[x_at(g + k * STEP_S) for k in range(1, int(FOLLOW_S / STEP_S) + 1)])

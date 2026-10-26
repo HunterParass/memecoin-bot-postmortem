@@ -11,7 +11,9 @@ EVERY CHOICE, fixed now:
 - WINDOW: whole UTC days from 2026-10-23 00:00 to 2026-11-20 00:00 (28 days), up to the last UTC day that ended at
   least 6 h before the journal's newest trade. A day counts only if the scanner's own uptime records ("up" events)
   give it 12 h or more; the others are left out and named. Fewer than 20 days that count: the window runs on, day by
-  day after Nov 20, until 20 do (or the journal ends: INSUFFICIENT, run it again later).
+  day after Nov 20, until 20 do (or the journal ends: INSUFFICIENT, run it again later). No verdict before the
+  window's 28 days have all ended and settled: an earlier run is INSUFFICIENT (made explicit Oct 26 by the code
+  audit, before any of the window's data was read: 20 counting days would otherwise have locked a verdict early).
 - BUYS: the certification's own (boost.bot_would_buy, strict: a recorded "pass" of the rule's checks), not no_entry,
   bought on a counting day. Each holds its slot from its buy (entry time) to its sale (the shadow book's exit time).
 - THE REPLAY: the window's buys in time order through 2 slots and through 3 (boost.slot_replay; a buy finding every
@@ -19,6 +21,8 @@ EVERY CHOICE, fixed now:
 - RESULT: the bot's exits (ShadowBook.result), re-costed at the audited costs (SideCosts.realistic, as
   research/night_test.py); at the book's own costs reported only.
 - UNRESOLVED: a buy in the window without a result is left out and counted; over 5% of the window's buys: INSUFFICIENT.
+  (Its day is its trigger's until it resolves: an open buy has no entry time yet. The Oct 26 audit: they were
+  skipped before the count, which never rose above 0.)
 - THE NUMBER: 3 slots minus 2 slots, in stakes, summed over the window; its 95% interval resampling the counting days
   (5,000 draws, seed 344): each day's own difference (the results of the buys each count took that day) drawn with
   replacement.
@@ -107,9 +111,9 @@ def rows_from_book(book, days: set[str]) -> tuple[list, int]:
     real, c0 = book.realistic_costs, book.costs
     rows, unresolved = [], 0
     for t in book.trades:
-        if t.no_entry or not t.entry_ts or day_of(t.entry_ts) not in days or not bot_would_buy(t, strict=True):
+        if t.no_entry or day_of(t.entry_ts or t.ts) not in days or not bot_would_buy(t, strict=True):
             continue
-        if not t.closed or not t.exit_ts:
+        if not t.closed or not t.exit_ts or not t.entry_ts:
             unresolved += 1
             continue
         r = book.result(t)
@@ -127,6 +131,10 @@ def slot_test(rows: list, unresolved: int, days: list[str], left_out: list[str],
     lines = [f"  counting days: {len(days)}" + (f"; left out (scanner up under 12 h): {', '.join(left_out)}"
                                                  if left_out else "")]
     n = len(rows) + unresolved
+    ended, length = len(days) + len(left_out), round((END - START) / 86400)
+    if ended < length:
+        return "INSUFFICIENT", lines + [f"  the window runs to {day_of(END - 86400)}: {ended} of its {length} days "
+                                        f"have ended; run it again after"]
     if len(days) < MIN_DAYS:
         return "INSUFFICIENT", lines + [f"  {len(days)} counting days, {MIN_DAYS} needed: run it again later"]
     if n and unresolved / n > MAX_UNRESOLVED:

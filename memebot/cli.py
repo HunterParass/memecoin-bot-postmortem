@@ -2391,7 +2391,7 @@ def cmd_export_graduates(args: argparse.Namespace) -> int:
         return 1
     store = Store(path)
     ours = {r["mint"] for r in store.conn.execute("SELECT mint FROM shadow_trades")}
-    keys = [k for k, _ in CHECKPOINTS] + ["max_x", "max_at_min", "min_x", "last_min", "minutes"]
+    keys = ["v"] + [k for k, _ in CHECKPOINTS] + ["max_x", "max_at_min", "min_x", "last_min", "minutes"]
     n = 0
     with open(args.out, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)

@@ -88,28 +88,38 @@ class PaperExecutor:
             return 1.0
         return frm / to if side == Side.BUY else to / frm
 
-    def _route_check(self, req: OrderRequest, build: float | None, landed: float, build_impact: float, slip: float,
-                     fee_pct: float) -> Fill | None:
-        """Live's two checks on a swap, on the quantities live compares (tenth outside review, Oct 22: paper filled
-        whatever the price did; eleventh: compare outputs, not percentages added up). The route's quote at the build
-        pays out at the build's price less the fees and the impact; its minimum out is that less the slippage.
-        Before sending, a minimum under the floor from the decision's price (its output at that price, no fees, less
-        the slippage and REF_TOLERANCE) is refused unsent (execution/live.py, _reference_floor). On-chain, the swap
-        fails when what it pays at the landing (the quote moved by the price, less paper's extra slippage) is under
-        its minimum, fees paid. None when it goes through."""
+    def _build_check(self, req: OrderRequest, build: float | None, build_impact: float, fee_pct: float) -> Fill | None:
+        """Live's refusals before anything is sent, on the quantities live compares (tenth outside review, Oct 22:
+        paper filled whatever the price did; eleventh: compare outputs, not percentages added up). A non-urgent route
+        whose price impact is over the order's slippage is refused (execution/live.py; the Oct 26 audit: paper had
+        dropped that check). The route's quote at the build pays out at the build's price less the fees and the
+        impact; its minimum out is that less the slippage, and a minimum under the floor from the decision's price
+        (its output at that price, no fees, less the slippage and REF_TOLERANCE) is refused (_reference_floor). Both
+        come before the send, so before the landing lottery: no fees (the Oct 26 audit: ~4% of them paid some). The
+        impact refusal needs an impact paper knows (the curve's, or a pool's of known liquidity), not its 5% stand-in
+        for a pool it can't see (live's route would know that one)."""
         s = req.slippage_bps / 10_000
+        known = req.stage == Stage.CURVE or (req.liquidity_usd or 0) > 0
+        if known and build_impact > req.slippage_bps / 100.0 and not req.urgent:
+            return Fill(False, req.side, req.mint, simulated=True,
+                        error=f"simulated: price impact {build_impact:.1f}% too high")
         quoted = (self._paid_ratio(req.side, req.reference_price_usd, build) * (1 - fee_pct / 100)
                   * (1 - build_impact / 100))
         if req.reference_price_usd and build and quoted * (1 - s) < 1 - s - REF_TOLERANCE:
             return Fill(False, req.side, req.mint, simulated=True,
                         error=f"simulated: the route pays under our price floor (its quote is {quoted:.3f}x what "
                               f"the decision's price pays, fees and impact included)")
+        return None
+
+    def _landing_check(self, req: OrderRequest, build: float | None, landed: float, slip: float) -> Fill | None:
+        """On-chain, the swap fails when what it pays at the landing (the quote moved by the price, less paper's extra
+        slippage) is under its minimum, fees paid. None when it goes through."""
         landed_ratio = self._paid_ratio(req.side, build, landed) * (1 - slip / 100)
-        if landed_ratio < 1 - s:
+        if landed_ratio < 1 - req.slippage_bps / 10_000:
             fees = self.costs.fixed_cost_sol(req.stage, req.priority_fee_sol if req.side == Side.BUY else None)
             return Fill(False, req.side, req.mint, fees_sol=fees, simulated=True,
                         error=f"simulated: slippage: it paid {landed_ratio:.3f}x its quote, under the "
-                              f"{1 - s:.2f}x minimum (the price moved while it was on its way)")
+                              f"{1 - req.slippage_bps / 10_000:.2f}x minimum (the price moved while it was on its way)")
         return None
 
     def _slip_pct(self, urgent: bool) -> float:
@@ -121,6 +131,11 @@ class PaperExecutor:
             build = await self._read_price(req)
         except PriceUnavailable as exc:
             return Fill(False, Side.BUY, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
+        fee_pct = self._fee_pct(req, req.market_cap_usd)
+        refused = self._build_check(req, build, self._impact_pct(req, req.sol_amount or 0.0, req.sol_price_usd),
+                                    fee_pct)
+        if refused is not None:
+            return refused
         await self._latency()
         tx_fee = self.costs.fixed_cost_sol(req.stage, req.priority_fee_sol)
         if self.rng.random() < self.paper.fail_rate:
@@ -137,8 +152,7 @@ class PaperExecutor:
             return Fill(False, Side.BUY, req.mint, error="simulated: missing price", simulated=True)
         impact = self._impact_pct(req, size, sol_price)
         slip = self._slip_pct(req.urgent)
-        fee_pct = self._fee_pct(req, req.market_cap_usd)
-        refused = self._route_check(req, build, price, impact, slip, fee_pct)
+        refused = self._landing_check(req, build, price, slip)
         if refused is not None:
             return refused
         swap_sol = size * (1 - fee_pct / 100.0)
@@ -155,6 +169,13 @@ class PaperExecutor:
             build = await self._read_price(req)
         except PriceUnavailable as exc:
             return Fill(False, Side.SELL, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
+        fee_pct = self._fee_pct(req, req.market_cap_usd)
+        sol_price, tokens = req.sol_price_usd, req.token_amount or 0.0
+        # the route quotes its impact at the build's price
+        quoted = self._impact_pct(req, tokens * (build or 0.0) / sol_price, sol_price) if sol_price else 0.0
+        refused = self._build_check(req, build, quoted, fee_pct)
+        if refused is not None:
+            return refused
         await self._latency()
         fixed = self.costs.fixed_cost_sol(req.stage)
         # Urgent sells use more aggressive fees/slippage, so they land more reliably.
@@ -165,17 +186,12 @@ class PaperExecutor:
             price = await self._read_price(req)
         except PriceUnavailable as exc:
             return Fill(False, Side.SELL, req.mint, error=f"simulated: price unavailable ({exc})"[:200], simulated=True)
-        sol_price = req.sol_price_usd
-        tokens = req.token_amount or 0.0
         if not price or not sol_price or tokens <= 0:
             return Fill(False, Side.SELL, req.mint, error="simulated: missing price", simulated=True)
         gross_sol = tokens * price / sol_price
         impact = self._impact_pct(req, gross_sol, sol_price)
         slip = self._slip_pct(req.urgent)
-        fee_pct = self._fee_pct(req, req.market_cap_usd)
-        # the route quoted its impact at the build's price
-        quoted_impact = self._impact_pct(req, tokens * build / sol_price, sol_price) if build else impact
-        refused = self._route_check(req, build, price, quoted_impact, slip, fee_pct)
+        refused = self._landing_check(req, build, price, slip)
         if refused is not None:
             return refused
         fill_price = price * (1 - (impact + slip) / 100.0)

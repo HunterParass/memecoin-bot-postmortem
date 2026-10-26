@@ -62,6 +62,7 @@ def test_the_counting_days_need_12_hours_of_scanning_and_run_on_to_20():
 
 def test_the_verdicts():
     days = [stest.day_of(stest.START + i * 86400) for i in range(20)]
+    rest = [stest.day_of(stest.START + i * 86400) for i in range(20, 28)]   # left out: the PC was down
 
     def rows(extra_ret):
         out = []
@@ -70,13 +71,15 @@ def test_the_verdicts():
             out += [buy(10 * i, at, 3000), buy(10 * i + 1, at + 10, 3000), buy(10 * i + 2, at + 20, 3000,
                                                                             ret=extra_ret(i))]
         return out
-    v, lines = stest.slot_test(rows(lambda i: 30.0), 0, days, [], stest.START + 30 * 86400)
+    v, lines = stest.slot_test(rows(lambda i: 30.0), 0, days, rest, stest.START + 30 * 86400)
     assert v.startswith("THIRD SLOT") and "3 slots minus 2: +6.00 stakes" in "\n".join(lines)
-    v, _ = stest.slot_test(rows(lambda i: -10.0), 0, days, [], stest.START + 30 * 86400)
+    v, _ = stest.slot_test(rows(lambda i: -10.0), 0, days, rest, stest.START + 30 * 86400)
     assert v == "KEEP TWO"
-    v, _ = stest.slot_test(rows(lambda i: 400.0 if i == 0 else -5.0), 0, days, [], stest.START + 30 * 86400)
+    v, _ = stest.slot_test(rows(lambda i: 400.0 if i == 0 else -5.0), 0, days, rest, stest.START + 30 * 86400)
     assert v.startswith("INCONCLUSIVE")                              # one big day: positive, interval through 0
-    v, _ = stest.slot_test(rows(lambda i: 30.0), 0, days[:19], [], stest.START + 30 * 86400)
+    v, _ = stest.slot_test(rows(lambda i: 30.0), 0, days[:19], rest + days[19:], stest.START + 30 * 86400)
     assert v == "INSUFFICIENT"
-    v, _ = stest.slot_test(rows(lambda i: 30.0), 10, days, [], stest.START + 30 * 86400)
+    v, _ = stest.slot_test(rows(lambda i: 30.0), 10, days, rest, stest.START + 30 * 86400)
     assert v == "INSUFFICIENT"                                       # 10 of 70 buys without a result
+    v, lines = stest.slot_test(rows(lambda i: 30.0), 0, days, [], stest.START + 30 * 86400)
+    assert v == "INSUFFICIENT" and "20 of its 28 days" in "\n".join(lines)   # 20 counting days, the window not over
