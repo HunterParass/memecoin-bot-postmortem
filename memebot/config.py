@@ -836,6 +836,22 @@ class ProfitSweepConfig(BaseModel):
     stable_mint: str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"  # USDC
 
 
+class ColdSweepConfig(BaseModel):
+    """Ideas #32 (Oct 26, round 4; research/COLD_SWEEP_OCT26.md): what the trading bankroll holds above `keep_sol`, and
+    the vault's USDC, goes to a cold wallet you hold (hardware or phone), in one plain transfer the bot builds and
+    checks itself. Its address is pinned at the PC with `memebot cold-address set`, outside this file and never from
+    Telegram; the bot never holds its key. Off by default; live only (paper says once a day what it would move)."""
+
+    enabled: bool = False
+    keep_sol: float = 5.0          # the trading bankroll to keep (cash and open positions at cost): the stake budget
+    min_sweep_sol: float = 0.1     # less than this above keep_sol stays (each transfer pays a fee)
+    daily_cap_sol: float = 2.0     # at most this much SOL leaves in any 24 hours, whatever the excess
+    usdc: bool = True              # also move the profit vault's USDC (all of it: the bot never trades it)
+    min_sweep_usdc: float = 10.0
+    daily_cap_usdc: float = 500.0
+    hold_hours: float = 24.0       # a new or changed address gets nothing for this long after the bot first sees it
+
+
 class ReviewConfig(BaseModel):
     """Nightly trade review written by Claude (needs ANTHROPIC_API_KEY)."""
 
@@ -876,6 +892,7 @@ class Config(BaseModel):
     reputation: ReputationConfig = Field(default_factory=ReputationConfig)
     profit_sweep: ProfitSweepConfig = Field(default_factory=ProfitSweepConfig)
     money_manager: MoneyManagerConfig = Field(default_factory=MoneyManagerConfig)
+    cold_sweep: ColdSweepConfig = Field(default_factory=ColdSweepConfig)
     review: ReviewConfig = Field(default_factory=ReviewConfig)
 
     @field_validator("mode")
@@ -1050,6 +1067,8 @@ def setting_problem(key: str) -> str | None:
             if part not in fields:
                 hint = (f"; a strategy's own exits are exit_overrides.{'.'.join(parts[1:])}"
                         if parts[0] == "exits" and part in StrategyExitOverrides.model_fields else "")
+                if parts[0] == "cold_sweep" and part == "address":   # Oct 26, round 4: pinned outside config.yaml
+                    hint = "; the cold address is pinned at the PC with `memebot cold-address set ADDRESS`"
                 return f"{here} is not a setting{hint}"
             ann = fields[part].annotation
             if typing.get_origin(ann) in (typing.Union, types.UnionType):   # `X | None`: the model, if one

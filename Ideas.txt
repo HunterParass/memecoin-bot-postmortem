@@ -199,10 +199,12 @@ Ideas marked BUILD NEXT are the ones I'd do first even if you picked nothing.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD NEXT
    -> Built: /status /positions /pause /resume /sell /sellall yes /killswitch /vault /review.
 
-32. Profit sweep to a cold wallet
+32. Profit sweep to a cold wallet   [BUILT Oct 26]
     Automatically send profits above a threshold to a separate wallet the bot
     can't touch. Limits damage if the bot's key ever leaks.
     IMPORTANCE 7 | RISK LOW | COST free | EFFORT S | MY CALL: BUILD LATER
+   -> Built: cold_sweep.* (off by default, live only) and `memebot cold-address set`;
+      research/COLD_SWEEP_OCT26.md.
 
 --------------------------------------------------------------------------------
  E. AI / "WILD" IDEAS

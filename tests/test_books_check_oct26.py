@@ -541,3 +541,38 @@ async def test_the_live_executor_reads_the_wallet_and_both_token_programs():
     ex = LiveExecutor(ExecutionConfig(), Wallet(Keypair()), Rpc(), None, None)
     lamports, accounts = await ex.wallet_snapshot()
     assert lamports == 1_234_567_891 and [a.address for a in accounts] == ["a1", "a2"]
+
+
+# ---------------------------------------------------------------------------------------- cold sweeps (merge, Oct 26)
+async def test_cold_sweeps_are_booked_moves_not_drift(tmp_path):
+    """A landed cold sweep (execution/cold_sweep.py) is SOL or vault USDC moved out on purpose: the books check counts
+    it, with its fee, and the cold wallet's USDC account's rent once; one still being looked up is a range."""
+    from memebot.execution.cold_sweep import TABLE
+
+    eng, chain, books, clock, sent = chain_engine(tmp_path)
+    eng.store.conn.execute(TABLE)
+    eng.vault.state.stable_usd = 50.0
+    chain.account(USDC_MINT, raw=50_000_000, rent=SPL_RENT, program=TOKEN_PROGRAM)
+    await books.check()
+
+    def sweep(asset, amount, status, fee=0.000105, sig=None):
+        eng.store.conn.execute("INSERT INTO cold_sweeps(ts, asset, amount, raw, destination, signature, status, "
+                               "fee_sol) VALUES (?,?,?,?,?,?,?,?)", (clock.now(), asset, amount, 0, "COLD", sig,
+                                                                       status, fee if status != "sent" else None))
+        eng.store.conn.commit()
+
+    chain.lamports -= int(0.5 * L) + FEE   # 0.5 SOL to the cold wallet, landed
+    sweep("SOL", 0.5, "landed", FEE / L, "c1")
+    res = await checks(books, clock)
+    assert res["status"] == "ok" and res["drift_sol"] == pytest.approx(0, abs=1e-9)
+    # the vault's $50 to the cold wallet, opening its USDC account (our rent, once)
+    chain.accounts[f"ata-{USDC_MINT}"].amount = 0
+    chain.lamports -= FEE + SPL_RENT
+    sweep("USDC", 50.0, "landed", FEE / L, "c2")
+    res = await checks(books, clock)
+    assert res["status"] == "ok" and not res["vault"]["unexplained"] and res["unexplained_sol"] == 0
+    # one sent and not settled yet: whether it left or not, nothing is unexplained
+    chain.lamports -= int(0.3 * L) + FEE
+    sweep("SOL", 0.3, "sent", sig="c3")
+    res = await checks(books, clock, 2)
+    assert res["status"] == "ok" and res["unexplained_sol"] == 0 and not sent

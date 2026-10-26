@@ -501,6 +501,23 @@ def cmd_set(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cold_address(args: argparse.Namespace) -> int:
+    """`memebot cold-address [show | set ADDRESS | clear]` (Oct 26, round 4; research/COLD_SWEEP_OCT26.md): the cold
+    sweep's address, pinned in a file outside the bot's folder, at the PC's keyboard only (Telegram can't)."""
+    import time as _time
+
+    from .execution.cold_sweep import pin_command
+
+    hot = None
+    try:   # the trading wallet itself is refused as a cold address
+        from .execution.wallet import Wallet
+
+        hot = Wallet.from_secrets(Secrets.from_env()).pubkey
+    except Exception:
+        pass
+    return pin_command(args.action, args.address, now=_time.time(), hot=hot)
+
+
 def paper_journal_reason(store) -> str | None:
     """Why this journal must not start a live run, or None: it was last run in paper mode or holds paper trades
     (engine audit, Oct 6)."""
@@ -2698,6 +2715,11 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("set", help="change settings in config.yaml, e.g. memebot set execution.router=build")
     st.add_argument("pairs", nargs="+", metavar="key=value", help="dotted setting name = new value")
     st.set_defaults(fn=cmd_set)
+    ca = sub.add_parser("cold-address", help="show, set or clear the cold sweep's address (at the PC only; "
+                                             "research/COLD_SWEEP_OCT26.md)")
+    ca.add_argument("action", nargs="?", choices=["show", "set", "clear"], default="show")
+    ca.add_argument("address", nargs="?", default=None, help="the cold wallet's public address (set)")
+    ca.set_defaults(fn=cmd_cold_address)
     sw = sub.add_parser("sandwich-check", help="were our real buys and sales sandwiched by MEV bots? (live only)")
     sw.add_argument("--db", default=None)
     sw.add_argument("--days", type=float, default=14.0, help="real fills from the last N days (default 14)")

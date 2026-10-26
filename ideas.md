@@ -71,6 +71,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   live-path test): run the other agents' tests after each merge.
 - Date things in UTC (`date -u`); the owner's "morning" isn't a new UTC day.
 - `memebot set` now warns when a change touches the certification's fingerprint.
+- Fingerprint check: `policy_fingerprint(Config(), boost.FILL_MODEL)` (FILL_MODEL is 5, not 1). On defaults it is
+  1eef0f8e since certification version 8 (c482bc9e was version 7: agents based on 34d26cd quote the old one).
+  Prefer tests that compare with and without a setting over hard-coded values.
 - Never use bare `git stash`/`stash pop` in the main checkout: the stash stack is shared with the agents' worktrees.
 - Don't `cd` into an agent's worktree in Bash (the session then treats it as the working directory): use
   `git -C <worktree>` and absolute paths.
@@ -83,7 +86,8 @@ Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thir
 live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint),
 registered tests audit + calendar (research/TEST_CALENDAR_OCT26.md, Ideas #357: five fixes, logged as amendments).
 scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen), books vs wallet (Ideas #359: live, report only).
-landing paths (research/LANDING_OCT26.md, Ideas #360). Reported, merge next: cold sweep, security backlog.
+landing paths (research/LANDING_OCT26.md, Ideas #360), cold sweep (research/COLD_SWEEP_OCT26.md, Ideas #32: off by
+default, live only; the books check counts its moves). Reported, merge next: security backlog, RPC budget.
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -106,6 +110,8 @@ Notes for that report (one line a topic, as merged):
   only. No effect on the edge; it makes live P&L trustworthy.
 - Landing: keep today's sending path; network fees ~0.33 points a round trip (already in the cost model's range);
   paid relays would cost ~1.9 points a transaction. No change to the edge; leave dynamic fees off.
+- Cold sweep: profits above the stake go to a wallet the PC can't touch (off until the owner pins an address and
+  turns it on). No effect on the edge; limits what a hacked PC can take to about the stake.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

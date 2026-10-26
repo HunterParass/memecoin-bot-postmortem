@@ -242,6 +242,11 @@ class Engine:
         self.metadata = metadata
         self.outcomes = OutcomeTracker(store, on_labeled=self._on_labeled) if cfg.ml.record_observations else None
         self.vault = ProfitVault(cfg.profit_sweep, store)
+        self.cold = None   # Oct 26, round 4: the bankroll above cold_sweep.keep_sol to the owner's cold wallet
+        if cfg.cold_sweep.enabled:
+            from .execution.cold_sweep import ColdSweep
+
+            self.cold = ColdSweep(cfg.cold_sweep, store)
         self.start_equity: float | None = None
         self._bg_tasks: set[asyncio.Task] = set()
         self._exit_tasks: set[asyncio.Task] = set()   # sales running past their pass: awaited at stop (audit Oct 11)
@@ -2975,6 +2980,21 @@ class Engine:
         await self.notifier.send("sell", f"{tag}Banked {amount:.3f} SOL of profit as ${fill.token_amount:,.2f} USDC. "
                                          + self.vault.line())
 
+    async def _cold_sweep(self, now: float) -> None:
+        """Oct 26, round 4 (research/COLD_SWEEP_OCT26.md): the bankroll above cold_sweep.keep_sol, and the vault's
+        USDC, to the owner's pinned cold wallet (live), or what it would move (paper). Spawned by the minute's equity
+        pass when nothing else is in flight; never while paused by hand (/pause stops it) or, live, killed."""
+        async with self._sweep_lock:
+            if self.manual_pause or (not self.executor.simulated and (self._cash_dirty or self.risk.state.kill_switch)):
+                return
+            with self._order_out():
+                done = await self.cold.step(self.executor, self.notifier,
+                                            self.portfolio.risk_equity_sol(self.sol_price), self.cfg.risk.reserve_sol,
+                                            now, vault_usd=self.vault.state.stable_usd)
+            self.portfolio.cash_sol -= done.out_sol + done.fees_sol
+            if done.out_sol + done.recovered_sol > 0:
+                self.risk.on_withdrawal(done.out_sol + done.recovered_sol)   # moved out on purpose: not a loss
+
     # ------------------------------------------------- live safety checks
     async def _unsafe_route(self, symbol: str, fill: Fill, now: float) -> None:
         """A swap refused before signing because it could move our funds elsewhere (route_build.check_route):
@@ -3742,6 +3762,8 @@ class Engine:
         self.persist_state()
         self._touch_heartbeat()
         self._check_restart_request()
+        if self.cold is not None and not self._trading_in_flight():
+            self._spawn(self._cold_sweep(now))
         day = self.risk.state.day
         if self._summary_day and day != self._summary_day:
             if self.check_updates:
@@ -3964,19 +3986,23 @@ class Engine:
         # the result since the very start: profit banked in the vault counts, paper top-ups don't (report audit,
         # Oct 11: the email read -68% while the whole was about even, and +0% after losing 60% and topping up); the %
         # is on the money put in (Oct 14: +0.3 SOL on a bankroll topped up from 0.8 to 10 SOL read as +37%)
-        banked = self.vault.state.swept_sol
+        cold = self.cold.swept_sol() if self.cold is not None else 0.0   # moved to the cold wallet counts too
+        banked = self.vault.state.swept_sol + cold
         ss = since_start(self.store, eq, base, banked)
         usd = f" (~${eq * self.sol_price:,.0f})" if self.sol_price else ""
         on = (f"{ss['made_sol']:+.4f} SOL on the {ss['put_in_sol']:.4f} SOL put in: {ss['start_sol']:.4f} at the start "
               f"+ {ss['topped_up_sol']:.4f} of paper top-ups" if ss["topped_up_sol"] else f"{ss['start_sol']:.4f} SOL")
         lines.append(f"Equity: {eq:.4f} SOL{usd}, {ss['made_pct'] or 0.0:+.1f}% since the start ({on}"
-                     + (f"; {banked:.4f} SOL banked in the vault counted" if banked else "") + ")")
+                     + (f"; {banked:.4f} SOL banked in the vault{' and the cold wallet' if cold else ''} counted"
+                        if banked else "") + ")")
         if ss["last_topup_at"] is not None:
             when = datetime.fromtimestamp(ss["last_topup_at"], tz=timezone.utc).strftime("%b %d %H:%M UTC")
             lines.append(f"Since the last paper top-up ({when}, to {ss['last_topup_to_sol']:.4f} SOL): "
                          f"{ss['since_topup_sol']:+.4f} SOL ({ss['since_topup_pct'] or 0.0:+.1f}%)")
         if self.vault.state.sweeps or self.vault.state.pending_sol:
             lines.append("Profit vault: " + self.vault.line())
+        if self.cold is not None:
+            lines.append(self.cold.line(end, self.portfolio.risk_equity_sol(self.sol_price), self.executor.simulated))
         mm = money_line(self.cfg, eq, base)
         if mm:
             lines.append(mm)

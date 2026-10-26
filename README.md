@@ -116,6 +116,11 @@ needs a free Helius API key in `.env` as `HELIUS_API_KEY`).
   did 5–10 points a trade worse ([research/DEEP_RESEARCH.md](research/DEEP_RESEARCH.md)).
 - **Profit vault**: 50% of every profit is banked in USDC, never traded, and only once the account is
   above its starting bankroll.
+- **Cold sweep** (optional, real money only, off by default): what the bankroll holds above `cold_sweep.keep_sol`,
+  and the vault's USDC, goes to your own hardware or phone wallet in one transfer the bot checks before signing.
+  The vault's USDC sits behind the bot's key, the cold wallet's doesn't. Its address is pinned at the PC with
+  `memebot cold-address set` (never in config.yaml, never from Telegram):
+  [research/COLD_SWEEP_OCT26.md](research/COLD_SWEEP_OCT26.md).
 - **Telegram control**: `/status /positions /pause /resume /sell X /sellall yes /killswitch /vault /review`.
   Only your own chat id is obeyed.
 - **Nightly Claude review**: Claude reads the day's journal (trades, rejections, and what happened to
@@ -425,6 +430,7 @@ Your private key never leaves your machine. Transactions are built by Jupiter or
 | `memebot doctor [--net]` | One screen of health checks: settings (and stale ones), which keys are set (names only), public or private RPC, journal size, last BOOST trigger, scoring backlog, switch state, errors of the last day, and whether there's a newer version to pull |
 | `memebot restart` | Restart a bot that runs under `memebot supervise` (it stops cleanly within a minute and comes straight back), e.g. after `git pull`. Telegram: `/restart yes`, or `/update` then `/update <hash>` to install the listed version first |
 | `memebot capacity` | How much money BOOST can put to work: a trade's best size and the bankroll for it at each edge; the money manager's target (`money_manager.enabled`, Ideas #292) |
+| `memebot cold-address set ADDRESS` | Pin the cold sweep's address (a public address only) in `~/.memebot`, at the PC's keyboard: you type its first and last 6 characters as your cold wallet's own screen shows them. The bot alerts you when it sees a new address and sends nothing to it for a day. `show` and `clear` too ([research/COLD_SWEEP_OCT26.md](research/COLD_SWEEP_OCT26.md)) |
 | `memebot dashboard [--lan] [--demo]` | A read-only web page that shows the bot trading: each open coin's price since the buy with where we bought, when it graduated and when it sells; closed trades; the numbers that decide; equity; the activity feed. Opens in your browser; `--lan` for a phone on the same Wi-Fi; `--demo` shows made-up data. It can't trade |
 | `memebot paper-topup [--to 0.8]` | Refill the paper bankroll when it is too small to buy (a running bot applies it within a minute); keeps the trades, the shadow book and the vault, unlike `new-journal`. Results count the top-up as money put in, not made |
 | `memebot new-journal [--name before-fix]` | Start a fresh paper journal and keep the old one (stop the bot first); `memebot report --db <old file>` still reads the old one |

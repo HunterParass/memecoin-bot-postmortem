@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import sqlite3
 import time
 from typing import Any
 
@@ -60,6 +61,7 @@ FEE_SLACK_SOL = 0.002         # an order of unknown outcome that landed and fail
 TOKEN_MATCH = 1e-6            # the books' float tokens against the wallet's raw units: rounding only
 TOKEN_DUST = 0.005            # within 0.5% of a position (portfolio.apply_sell's dust rule) is dust, not a drift
 VAULT_TOL_USD, VAULT_TOL_PCT = 0.5, 0.5
+COLD_ATA_RENT_SOL = 0.0021    # a USDC cold sweep creates the cold wallet's token account once: its rent is ours
 UNREAD, ANCHORED, OK, DRIFT = "unread", "anchored", "ok", "drift"
 EXPLAINED_TOKENS = ("dust", "pending buy", "pending sale", "written off", "accepted")
 KEEP_OK_S = 30 * 86_400.0     # rows that found nothing are kept a month (one every few minutes); the rest forever
@@ -71,6 +73,14 @@ def ensure_tables(store) -> None:
 
 def _num(x: float) -> float | None:
     return None if x is None or math.isinf(x) else round(x, 9)
+
+
+def _cold(store) -> list:
+    """The cold sweeps (execution/cold_sweep.py), [] when none ever ran: the table comes with the first."""
+    try:
+        return store.query("SELECT asset, amount, signature, status, fee_sol FROM cold_sweeps ORDER BY id")
+    except sqlite3.OperationalError:
+        return []
 
 
 def booked_sol(store, excl: set[str] = frozenset()) -> tuple[float, int]:
@@ -93,6 +103,13 @@ def booked_sol(store, excl: set[str] = frozenset()) -> tuple[float, int]:
     for r in store.query("SELECT fee_lamports FROM order_attempts WHERE strategy='sweep' AND simulated=0 AND "
                          "outcome IN ('filled', 'failed') AND fee_lamports IS NOT NULL"):
         total -= int(r["fee_lamports"]) / LAMPORTS_PER_SOL
+    for r in _cold(store):   # a landed cold sweep's SOL left on purpose; every settled one paid its fee
+        if r["signature"] and r["signature"] in excl:
+            continue
+        if r["status"] == "landed" and r["asset"] == "SOL":
+            total -= float(r["amount"] or 0.0)
+        if r["status"] in ("landed", "failed"):
+            total -= float(r["fee_sol"] or 0.0)
     return total, buys
 
 
@@ -112,6 +129,7 @@ def unresolved_signatures(store) -> set[str]:
     for key in (ENTRY_FIXES_KEY, LATE_SALES_KEY):
         for e in (store.kv_get(key) or {}).values():
             out |= set(e.get("sigs") or [])
+    out |= {r["signature"] for r in _cold(store) if r["signature"] and r["status"] in ("sent", "unknown")}
     return out
 
 
@@ -269,6 +287,16 @@ class BooksCheck:
             if not set(e.get("sigs") or []) & excl:
                 bands.append({"what": f"buy cost estimated from the order, awaiting its record ({pos_id})",
                               "lo": -BUY_SLACK_SOL, "hi": BUY_SLACK_SOL, "kind": "estimated entry"})
+        cold = [r for r in _cold(store) if not (r["signature"] and r["signature"] in excl)]
+        for r in cold:
+            if r["status"] in ("sent", "unknown"):
+                out = float(r["amount"] or 0.0) if r["asset"] == "SOL" else 0.0
+                bands.append({"what": f"cold sweep of unknown outcome being looked up ({r['amount']:g} {r['asset']})",
+                              "lo": -(out + FEE_SLACK_SOL + (COLD_ATA_RENT_SOL if r["asset"] != "SOL" else 0.0)),
+                              "hi": 0.0, "kind": "pending cold sweep"})
+        if any(r["status"] == "landed" and r["asset"] != "SOL" for r in cold):
+            bands.append({"what": "the cold wallet's USDC account, opened by a cold sweep (its rent, once)",
+                          "lo": -COLD_ATA_RENT_SOL, "hi": 0.0, "kind": "cold account rent"})
         if new_buys > 0:
             # a buy books the close of its token account ahead (live.CLOSE_ACCOUNT_FEE_SOL); the close costs ~half
             fee = new_buys * CLOSE_ACCOUNT_FEE_SOL
@@ -334,10 +362,14 @@ class BooksCheck:
         mint = self.eng.cfg.profit_sweep.stable_mint
         wallet = held.get(mint, 0) / 10**decimals.get(mint, 6)
         moved = sum(float(a["usd"] or 0.0) for a in adjustments if a["kind"] == "vault")
-        books = self.eng.vault.state.stable_usd + moved
+        cold = [r for r in _cold(self.store) if r["asset"] != "SOL"]   # the vault's USDC moved to the cold wallet
+        books = self.eng.vault.state.stable_usd + moved - sum(float(r["amount"] or 0.0) for r in cold
+                                                              if r["status"] == "landed")
+        pending = sum(float(r["amount"] or 0.0) for r in cold if r["status"] in ("sent", "unknown"))
         diff = wallet - books
         tol = max(VAULT_TOL_USD, abs(books) * VAULT_TOL_PCT / 100)
-        return {"wallet_usd": wallet, "books_usd": books, "diff_usd": diff, "unexplained": abs(diff) > tol}
+        return {"wallet_usd": wallet, "books_usd": books, "diff_usd": diff,
+                "unexplained": not -(tol + pending) <= diff <= tol}
 
     async def _alerts(self, res: dict, anchor: dict, thr: float, now: float) -> list[str]:
         """One message for what is new and held on two checks in a row: a SOL drift (again only once it moves by
