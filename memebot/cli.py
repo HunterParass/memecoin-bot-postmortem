@@ -481,9 +481,21 @@ def cmd_set(args: argparse.Namespace) -> int:
         return 1
     finally:
         Path(tmp.name).unlink(missing_ok=True)
+    # a setting in the certification's fingerprint starts a new test at the next UTC midnight, with a higher bar: say
+    # so, so it's a choice (the thirteenth review, Oct 26: net-check's advice to set scan_source didn't)
+    from .strategy.boost import FILL_MODEL
+    from .strategy.certify import policy_fingerprint
+
+    try:
+        before = policy_fingerprint(load_config(str(path)), FILL_MODEL)
+    except Exception:
+        before = None
     path.write_text(text, encoding="utf-8")
     for key, old, new in changes:
         console.print(f"  {key}: {old if old is not None else '(not set)'} -> {new}", highlight=False)
+    if before is not None and policy_fingerprint(load_config(str(path)), FILL_MODEL) != before:
+        console.print("[yellow]This changes the certification's settings:[/] its running test stops scoring, and the "
+                      "bot starts a new test (with a higher bar) at its next start, from the next 00:00 UTC.")
     console.print("Saved. Restart the bot to use it: [bold]memebot restart[/]")
     return 0
 

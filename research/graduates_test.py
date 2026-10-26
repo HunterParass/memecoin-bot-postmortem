@@ -43,9 +43,10 @@ EVERY CHOICE, fixed now (the prereg has the why, the effect size and the power):
     INCONCLUSIVE  G above 0, its interval reaching 0: the time-stop sale stays; nothing built.
 - READ ONCE: the first run that isn't INSUFFICIENT is the verdict, written to graduates_test_verdict.json next to the
   journal (research/registry.py); a later run prints it first and its own numbers only as "after the verdict".
-- Reported only, never decided: G with every kept non-graduate at the floor (the bound the journal alone gives), the
-  late graduates' share and value, and the owner's descriptive questions on the window's graduations (dead by 6 h and
-  by 23 h; the rule's graduates against the others that held the buyback at 1 h, 6 h and 24 h).
+- Reported only, never decided, and printed only with the verdict (amended Oct 26 by the thirteenth review, before
+  any of the window's data existed): G with every kept non-graduate at the floor (the bound the journal alone
+  gives), the late graduates' share and value, and the owner's descriptive questions on the window's graduations
+  (dead by 6 h and by 23 h; the rule's graduates against the others that held the buyback at 1 h, 6 h and 24 h).
 
   python research/graduates_test.py                 # on the home PC (reads config.yaml's journal and RPC)
   python research/graduates_test.py --db copy.db    # a copied journal
@@ -372,6 +373,10 @@ def run_test(d: dict, curve_at=None) -> tuple[str, list[str]]:
     rows, pending, uncovered = give_ups(d["trades"], d["grads"], d["spans"], d["newest"], d["real"], d["c0"],
                                         curve_at)
     verdict, lines = h1(rows, pending, uncovered)
+    if verdict.startswith("INSUFFICIENT"):
+        # the rule's own graduates' holding shares are results inside other tests' windows (the slot and buy-level
+        # tests): printed with this test's verdict, not on every run before it (the thirteenth review, Oct 26)
+        return verdict, lines + ["  reported only: printed with the verdict"]
     return verdict, lines + described(d["trades"], d["grads"], d["newest"])
 
 

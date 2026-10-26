@@ -47,11 +47,12 @@ def test_the_change_starts_a_new_test(monkeypatch):
     import memebot.strategy.boost as boost
     import memebot.strategy.certify as cert
 
-    # 7: the Oct 26 tail study's 28-day rule, in the same update as the settings the home PC hasn't run yet
-    assert CERT_RESULT_VERSION == 7 and boost.DECISION_CLASSES_VERSION == 3
+    # 7: the Oct 26 tail study's 28-day rule; 8: the thirteenth review's 14-day mean with it (both before the home
+    # PC's update, which starts its new test anyway)
+    assert CERT_RESULT_VERSION == 8 and boost.DECISION_CLASSES_VERSION == 3
     fp = policy_fingerprint(Config(), 1)
-    monkeypatch.setattr(cert, "CERT_RESULT_VERSION", 6)
-    assert policy_fingerprint(Config(), 1) != fp          # one new test number, with the pending update's
     monkeypatch.setattr(cert, "CERT_RESULT_VERSION", 7)
+    assert policy_fingerprint(Config(), 1) != fp          # one new test number, with the pending update's
+    monkeypatch.setattr(cert, "CERT_RESULT_VERSION", 8)
     monkeypatch.setattr(boost, "DECISION_CLASSES_VERSION", 4)
     assert policy_fingerprint(Config(), 1) != fp          # changing the lists does too

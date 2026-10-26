@@ -218,8 +218,10 @@ def test_the_owners_questions_are_reported_on_the_windows_graduations(tmp_path):
         follow(store, "HELD", T0 + 300, x5m=0.9, last_min=400.0)          # another that held the buyback
     db = tmp_path / "j.db"
     journal(db, 24, late_every=12, extra=extra)
-    _, lines = gt.run_test(gt.load(str(db), None), chain())
-    text = "\n".join(lines)
+    d = gt.load(str(db), None)
+    verdict, lines = gt.run_test(d, chain())
+    assert verdict.startswith("INSUFFICIENT") and lines[-1] == "  reported only: printed with the verdict"
+    text = "\n".join(gt.described(d["trades"], d["grads"], d["newest"]))
     assert "the rule's graduates: 1; at 1x+ at 1 h / 6 h / 24 h 100.0% / 100.0% / 100.0%" in text, text
     assert "dumped by 5 min (x5m under 0.05: Mayhem coins and one-buy dumps): 1; " in text
     # every graduation of the window: the rule's, the dump, the held one and the two late graduates

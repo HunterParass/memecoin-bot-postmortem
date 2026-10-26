@@ -9,7 +9,8 @@ is to answer in time. Nothing here changes a trade.
 
 The certification (memebot/strategy/certify.py) is a forward test of this kind: whole UTC days, a mixture of bets
 that a lucky look can't fool, its own share of a 5% error budget for every test the bot ever runs, 90 days a test,
-GO at 40 / 120 / 240 for tests 1 / 2 / 3 with 14+ days, 1,000+ buys and the last 28 days' mean a buy at least half
+GO at 40 / 120 / 240 for tests 1 / 2 / 3 with 14+ days, 1,000+ buys, the last 14 days' mean a buy above 0 and the
+last 28 days' mean a buy at least half
 the test's (with 20 of them active; it was "the last 14 days positive" until Oct 26, Ideas #353). It differs from
 the proposal in two ways:
 

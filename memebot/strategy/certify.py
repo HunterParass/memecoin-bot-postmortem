@@ -68,8 +68,8 @@ SCORING_WAIT_S = 48 * 3600.0
 # what a trade counts, in the fingerprint (2: final_result; 3-4, Oct 21: bot_would_buy; 5, the sixth review: the lower
 # of a candle-scored hybrid and its fixed sale, the calendar's last 14 days; 6, the seventh review: only a recorded
 # "pass" of the rule's checks, and the last 14 days all settled; 7, Oct 26, the tail study: the last 28 days, 20 with
-# buys, their mean a buy at least half the test's)
-CERT_RESULT_VERSION = 7
+# buys, their mean a buy at least half the test's; 8, the thirteenth review: and the last 14 days' mean a buy above 0)
+CERT_RESULT_VERSION = 8
 TEST_DAYS = 90              # a test retires after this many days; a new one spends the next share of alpha
 RESAMPLES = 10_000
 KV_KEY = "certify_test"
@@ -79,8 +79,12 @@ LIFETIME_FILE = "certify_tests.json"   # every test ever started, next to the jo
 # test's own (Oct 26, research/TAILS_OCT26.md: with jackpot-driven results "the last 14 days positive" passed a
 # zero-edge fortnight ~56% of the time, so an edge that vanished kept its GO on ~40% of reads weeks later, and failed
 # a real +3-4% fortnight 15-20% of the time; this keeps a real edge's GO about as often and catches a vanished one
-# ~4x better)
+# ~4x better). And the last LATEST_DAYS' mean a buy above 0 (the thirteenth review, Oct 26: while a test is 28 days old
+# or younger the window is the whole test, so the share rule says nothing, and for two weeks after an edge vanishes
+# the 28 days are mostly the strong stretch: a strong month then a fortnight of losses read GO; both together cost a
+# real +3% edge nothing at day 90 on the tail study's generator)
 RECENT_DAYS, RECENT_MIN_ACTIVE, RECENT_SHARE = 28, 20, 0.5
+LATEST_DAYS = 14
 
 
 @dataclass
@@ -249,13 +253,13 @@ def first_go_day(days: list[Cohort], test: dict) -> str | None:
     return None
 
 
-def recent_window(days: list[Cohort], test: dict, at: float) -> tuple[list[Cohort], bool]:
-    """The last RECENT_DAYS calendar days before `at` that are due (ended SETTLE_S ago) and in the test, and whether
+def recent_window(days: list[Cohort], test: dict, at: float, n: int = RECENT_DAYS) -> tuple[list[Cohort], bool]:
+    """The last `n` calendar days before `at` that are due (ended SETTLE_S ago) and in the test, and whether
     every one of them is settled (seventh review, finding 4: days still waiting for their scores, maybe the losses,
     mustn't drop out of the window). Never past the test's last day (the Oct 26 audit: from 30 h after it, the window
     wanted days no test computes, and an ended test's GO read as withdrawn)."""
     last = min(day_start(day_name(at - SETTLE_S)) - 86400, end_of(test) - 86400)
-    want = [day_name(last - i * 86400) for i in range(RECENT_DAYS) if last - i * 86400 >= test["start"]]
+    want = [day_name(last - i * 86400) for i in range(n) if last - i * 86400 >= test["start"]]
     have = {c.day: c for c in days}
     return [have[d] for d in want if d in have], all(d in have for d in want)
 
@@ -263,22 +267,24 @@ def recent_window(days: list[Cohort], test: dict, at: float) -> tuple[list[Cohor
 def go_check(days: list[Cohort], test: dict, at: float) -> tuple[bool, dict]:
     """GO by this test's own conditions at `at`, with what each was: the score past 1/alpha_j, MIN_DAYS active days,
     MIN_FILLS buys, the last RECENT_DAYS calendar days settled with RECENT_MIN_ACTIVE of them active and their mean a
-    buy positive and at least RECENT_SHARE of the test's, no
-    broken bound. One function for the report and the archive."""
+    buy positive and at least RECENT_SHARE of the test's, the last LATEST_DAYS' mean a buy positive too, no broken
+    bound. One function for the report and the archive."""
     m, need = score(days), 1 / alpha(test["j"])
     recent, complete = recent_window(days, test, at)
+    latest, _ = recent_window(days, test, at, LATEST_DAYS)   # inside the 28: settled when they are
     d = {"score": round(m, 4), "needed": round(need, 1), "active": sum(1 for c in days if c.n),
          "buys": sum(c.n for c in days), "recent": round(sum(c.s for c in recent), 3),
          "recent_active": sum(1 for c in recent if c.n), "recent_complete": complete,
          # means a buy, in stakes: the window's against the whole test's (RECENT_SHARE)
          "recent_mean": sum(c.s for c in recent) / max(1, sum(c.n for c in recent)),
          "test_mean": sum(c.s for c in days) / max(1, sum(c.n for c in days)),
+         "latest_mean": sum(c.s for c in latest) / max(1, sum(c.n for c in latest)),
          # a buy past its reserve, or a day past the budget however it got there (eighth review: the score's floor
          # stays out of reach only while every day keeps its STAKE_CAP)
          "violations": sum(c.violations for c in days) + sum(1 for c in days if c.s < -STAKE_CAP - 1e-9)}
     go = (m >= need and d["active"] >= MIN_DAYS and d["buys"] >= MIN_FILLS and complete and d["recent_mean"] > 0
           and d["recent_mean"] >= RECENT_SHARE * d["test_mean"] and d["recent_active"] >= RECENT_MIN_ACTIVE
-          and not d["violations"])
+          and d["latest_mean"] > 0 and not d["violations"])
     return go, d
 
 
@@ -653,8 +659,9 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
                    f"{len(active)} of {MIN_DAYS} days, {fills} of {MIN_FILLS} buys (coins the bot would buy); "
                    f"the last {RECENT_DAYS} calendar days {recent:+.1f} stakes on {recent_active} days with buys "
                    f"({RECENT_MIN_ACTIVE} needed), {d['recent_mean'] * 100:+.1f}% a buy against the test's "
-                   f"{d['test_mean'] * 100:+.1f}% (half needed" + ("" if d["recent_complete"] else "; some not settled "
-                                                                     "yet")
+                   f"{d['test_mean'] * 100:+.1f}% (half needed), the last {LATEST_DAYS} days "
+                   f"{d['latest_mean'] * 100:+.1f}% a buy (above 0 needed"
+                   + ("" if d["recent_complete"] else "; some not settled yet")
                    + f") [test {test['j']} since {since}, settings {test['policy']}; "
                    f"{written} of {len(days)} days written by the bot] -> "
                    + ("GO by this test (the current gate still decides)" if go
