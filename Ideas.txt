@@ -4144,6 +4144,17 @@ and graduation price curves (`memebot migration-curve`).
     doesn't lower the kill switch's peak yet (reset it by hand), and a large unexplained loss doesn't pause buying.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: KEEP; DECIDE THE TWO OPEN POINTS BEFORE LIVE
 
+360. How should the bot's transactions land? Paid relays, Jito, staked senders (Oct 26, round 4)   [RESEARCHED]
+    research/LANDING_OCT26.md, research/landing_probe.py (read-only probe; run `all` and `sales --minutes 30` at
+    home). Keep today's path for the first live stage: own RPC, re-broadcast every 2 s, no tip, the sale's fixed
+    0.0001 SOL priority fee (~0.33 points a round trip in network fees). That fee already beats 75-94% of landed
+    trades on BOOST pools; paid relays (0.001 SOL tips, ~1.9 points a transaction) only pay if they save over 1.5 s a
+    sale. Leave dynamic_priority_fee OFF (it would mostly fall to 0.00005). The network: 0.21 s slots, Alpenglow since
+    Oct 21, blockhash life ~32 s. Proposed, not built: Helius Sender's SWQoS-only path as a second send (~0.01 points;
+    needs a signing-guard change), with a pre-registered A/B from the stage's 11th round trip if any sale needed a
+    re-broadcast. Follow-up: the bot asks for `confirmed` commitment in ~20 places, which Solana will remove.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: KEEP THE PATH; MEASURE IN THE FIRST STAGE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

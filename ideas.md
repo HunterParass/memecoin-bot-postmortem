@@ -83,7 +83,7 @@ Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thir
 live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint),
 registered tests audit + calendar (research/TEST_CALENDAR_OCT26.md, Ideas #357: five fixes, logged as amendments).
 scorer (research/SCORER_OCT26.md, Ideas #358: built, not frozen), books vs wallet (Ideas #359: live, report only).
-Reported, merge next: cold sweep, security backlog, landing paths.
+landing paths (research/LANDING_OCT26.md, Ideas #360). Reported, merge next: cold sweep, security backlog.
 Still running when this was written: price data without pump.fun (Fable), RPC budget, soak/scale test, landing
 paths, USDC/PUMP-quoted BOOST coins, jackpot-day drivers.
 Merge each as it reports (the owner asked: "merge them as they come in").
@@ -104,6 +104,8 @@ Notes for that report (one line a topic, as merged):
   not frozen until the cost audit reads. No effect on the numbers yet; on F it admits 432 of 642 buys (2 slots).
 - Books vs wallet: a live check that the SOL adds up (deposits, withdrawals, lost sale proceeds, spam rent); report
   only. No effect on the edge; it makes live P&L trustworthy.
+- Landing: keep today's sending path; network fees ~0.33 points a round trip (already in the cost model's range);
+  paid relays would cost ~1.9 points a transaction. No change to the edge; leave dynamic fees off.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
@@ -122,6 +124,10 @@ Strategy and research
 - Pace check around pump.fun's Oct 17 app fee (twelfth review B3): reported only.
 
 Robustness and operations
+- Switch the ~20 RPC calls that ask for `confirmed` commitment to `finalized` before Solana removes `confirmed`
+  (landing study, Oct 26; under Alpenglow both read the same slot).
+- Helius Sender SWQoS-only as a second send (needs a signing-guard change for one capped tip): build only if the
+  first live stage shows re-broadcasts or expiries (Ideas #360).
 - `memebot calendar`: print each registered test's read date and the command (from one table in code), and a
   Telegram reminder the day a test can read.
 - A shared research/blind.py helper every study imports, refusing data after the cutoffs (one place for the dates).
