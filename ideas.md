@@ -83,7 +83,7 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 - A registered-test fix: check the agent's scratch copy against main (it may predate a merge), apply by hand,
   log it in EXPOSURE_LOG's Amendments with "before any data was read?", and update the test's own docstring.
 
-## 4. Round 4 (launched Oct 26 ~13:00 UTC, 15 agents) status
+## 4. Round 4 (launched Oct 26 ~13:00 UTC, 15 agents): DONE
 
 Merged: runbook (docs/RUNBOOK.md), hosting (research/HOSTING_OCT26.md), the thirteenth review (GO's 14-day mean),
 live pause rules (memebot/risk/stage.py, Ideas #356: live only, no change to paper's numbers or the fingerprint),
@@ -95,8 +95,9 @@ default, live only; the books check counts its moves), security backlog (TOTP fo
 RPC budget (research/RPC_BUDGET_OCT26.md, Ideas #361), price data without pump.fun (Ideas #362, merged OFF: the
 owner decides whether GeckoTerminal-scored results count; Oct 26 ~15:35 UTC the owner said: leave it off for now),
 soak test (research/SOAK_OCT26.md, Ideas #363: six slow reads fixed; the journal's size is the open problem),
-USDC/PUMP-quoted coins (research/QUOTE_COINS_BOOST_OCT26.md, Ideas #364: NO).
-Still running: jackpot-day drivers (the last one).
+USDC/PUMP-quoted coins (research/QUOTE_COINS_BOOST_OCT26.md, Ideas #364: NO), jackpot days
+(research/JACKPOT_DAYS_OCT26.md, Ideas #365: NO). ALL 15 MERGED Oct 26 ~18:45 UTC; the short report was sent.
+
 Merge each as it reports (the owner asked: "merge them as they come in").
 When ALL of round 4 is merged: give the owner a SHORT report: what each topic researched or built, and whether it
 changes the edge or the numbers (the expected result a buy, costs, GO timing, sizing) and how.
@@ -132,6 +133,8 @@ Notes for that report (one line a topic, as merged):
   ~25 GB). No effect on the edge; needs a pruning decision (migration_curves after 30 days).
 - Quote coins: USDC/PUMP-quoted coins get the same buyback but the rule does 13-15 points a buy worse on PUMP coins
   and there are only ~16 a day. No change to the edge; don't extend.
+- Jackpot days: no driver predicts a jackpot-rich day; nothing to size by. The market's jackpot rate rose Jul -> Oct,
+  so F may overstate the long-run rate by ~a fifth: one more reason to plan on +3% a buy, not F's +4.6%.
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

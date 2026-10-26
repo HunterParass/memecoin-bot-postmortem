@@ -4207,6 +4207,16 @@ and graduation price curves (`memebot migration-curve`).
     certification test, for ~3 buys a day two slots mostly can't take. No forward test.
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: DROP
 
+365. What makes a jackpot-rich day? Eleven drivers tested out of sample (Oct 26, round 4)   [TESTED: NO]
+    research/JACKPOT_DAYS_OCT26.md, research/jackpot_days_study.py. 87 days (Jul 22 - Oct 16), 30 random SOL graduates
+    a day (2,653), each day's share at 2x+ the graduation price at g+300 s (10.4% over the panel). Market jackpot days
+    are real (a day's spread ~+-3.3 points) but have no memory (lag-1 +0.02) and don't follow F's own jackpot days
+    (r -0.37). None of 11 pre-set drivers (SOL/BTC moves and volatility, pump.fun revenue, launches, graduations,
+    weekday, weekend, the buyback's size...) survives the train/test split. Even a perfect day forecast would add 38%
+    to profit, one correlated 0.3 only 1%: nothing measured comes near. Exploratory: the market's jackpot rate rose
+    through the panel (July 7.4%, Oct 1-16 13.5%); if the rule's did too, F overstates the long-run rate by ~a fifth.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: DROP; NO DAY-LEVEL SIZING; KEEP PLANNING ON +3%
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
