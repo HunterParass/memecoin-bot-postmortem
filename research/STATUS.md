@@ -217,6 +217,13 @@ read again 24 h later: its price at 5 min to 24 h, the day's high and low, when 
 export-graduates graduates.csv` writes it out for a study; `memebot doctor` counts it. The market's pace (launches,
 graduations, SOL price) is kept every ~10 minutes. None of it changes how the bot trades or the certification.
 
+**pump.fun's Oct 19 redeploy, checked Oct 26 (research/LIVE_PATH_OCT26.md):** the live path still works (only a field
+appended to the trade events changed; layouts, instructions and ids didn't; buy and sale rehearsed on a mainnet fork
+through the redeployed programs). tests/test_live_path_oct26.py locks the layouts in on recorded data. Before any live
+trade, run that file's six home steps (net-check, the Oct 19 alert, live-check --swap, the three fork rehearsals). A
+wallet's first trade on each program pays a one-time ~0.00135 SOL account (not in the cost model; negligible over
+many trades).
+
 Still to do before money, in this order (the seventh review's finding 12):
 1. Freeze the cost audit's design (Ideas #341, now with a fixed sample) and the scorer's execution model. BUILT Oct
    26: research/cost_audit.py (FREEZE and SALT still None: set both in one commit to freeze it; then `python
