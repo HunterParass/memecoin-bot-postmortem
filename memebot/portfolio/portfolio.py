@@ -50,7 +50,9 @@ class Portfolio:
                 total += cost
         return total
 
-    def open_from_fill(self, sig: Signal, fill: Fill, now: float, creator: str | None = None, decimals: int = 6) -> Position:
+    def open_from_fill(self, sig: Signal, fill: Fill, now: float, creator: str | None = None, decimals: int = 6,
+                       pos_id: str | None = None) -> Position:
+        """`pos_id`: the id the order carried (its attempt records link to the position by it); a new one without."""
         entry_price = fill.price_usd or sig.snapshot.price_usd or 0.0
         pos = Position(
             mint=sig.mint,
@@ -72,6 +74,8 @@ class Portfolio:
             entry_mcap_usd=sig.snapshot.market_cap_usd,
             code_version=code_version(),
         )
+        if pos_id:
+            pos.id = pos_id
         pos.entry_sig, pos.entry_estimated = fill.signature, fill.estimated
         self.cash_sol -= fill.sol_amount
         self.positions[sig.mint] = pos

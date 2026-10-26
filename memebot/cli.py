@@ -1358,8 +1358,13 @@ def cmd_report(args: argparse.Namespace) -> int:
     speed = store.sell_speed()
     if speed:
         n, med, p90 = speed
-        console.print(f"Sell speed (exit decision -> confirmed): median {med:.1f}s, 90% within {p90:.1f}s "
+        console.print(f"Sell speed (the order to the executor -> its answer): median {med:.1f}s, 90% within {p90:.1f}s "
                       f"over the last {n} sells")
+    from .execution.attempts import attempt_lines
+
+    # every order attempt step by step (the first live stage's timing and refusal lines): mechanics only
+    for line in attempt_lines(store, _time.time(), getattr(args, "attempt_days", None) or 7.0):
+        console.print(line, markup=False, highlight=False)
     opens = store.open_positions()
     if opens:
         def age(r) -> str:
@@ -2591,6 +2596,8 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("report", help="performance stats from the journal")
     rp.add_argument("--db", default=None)
     rp.add_argument("--since", default=None, help="only paper trades opened on or after this UTC date (2026-10-03)")
+    rp.add_argument("--attempt-days", type=float, default=7.0,
+                    help="the order attempts summary (decision -> landing, refusals by reason) covers this many days")
     rp.set_defaults(fn=cmd_report)
 
     w = sub.add_parser("wallet", help="create or inspect the trading wallet")

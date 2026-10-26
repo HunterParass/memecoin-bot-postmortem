@@ -11,6 +11,7 @@ import copy
 import json
 import logging
 import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Awaitable, Callable
@@ -204,6 +205,8 @@ class Engine:
         self.executor = executor
         if hasattr(executor, "requote"):   # paper: its fill price is read again after its latency (finding 4)
             executor.requote = self._paper_requote
+        if hasattr(executor, "on_attempt"):   # each order attempt's steps into the journal (execution/attempts.py)
+            executor.on_attempt = self._record_attempt
         self.store = store
         self.clock = clock or Clock()
         self.notifier = notifier or Notifier()
@@ -312,6 +315,12 @@ class Engine:
         self._boost_rule_check = ""   # the last order's rule check: "pass", "unchecked" (no on-chain read), "refused"
         self._boost_times: dict[str, float] = {}   # the last order's clocks: scan_at, validated_at, submitted_at
         self._buy_sent_at: dict[str, float] = {}   # when a buy went to the executor, by mint (eighth review)
+        # the order attempt records (execution/attempts.py): a BOOST buy's decision (the rule's checks done: its clock
+        # and time.monotonic()) handed to try_enter, and the id try_enter gave the order it sent (its position's, if
+        # it fills), which the opportunity ledger's "decide" carries
+        self._buy_decided: dict[str, tuple[float, float]] = {}
+        self._buy_ids: dict[str, str] = {}
+        self._boost_order_id = ""
         # watch ends whose ledger write failed, retried at each scan until one is on record (eighth review)
         self._ends_unwritten: dict[str, tuple] = {}
         self._reconcile_due = False   # the restart's ledger reconciliation couldn't read the ledger: again next scan
@@ -965,6 +974,8 @@ class Engine:
     # --------------------------------------------------------------- entries
     async def try_enter(self, sig: Signal) -> Position | None:
         now = self.clock.now()
+        # the decision, for the order's attempt record: a BOOST buy's rule checks done (its caller's), else now
+        decided_at, decided_mono = self._buy_decided.pop(sig.mint, None) or (now, time.monotonic())
         sol_price = sig.snapshot.sol_price_usd or self.sol_price
         equity = self.portfolio.equity_sol(sol_price)
         if sig.strategy in self.paused_strategies:
@@ -1023,6 +1034,9 @@ class Engine:
             reason=sig.reason, reference_price_usd=snap.price_usd, liquidity_usd=snap.liquidity_usd,
             market_cap_usd=snap.market_cap_usd, sol_price_usd=sol_price, token_age_hours=age_h,
             priority_fee_sol=buy_fee, dex_id=snap.dex_id,
+            # its attempt records' links: the position takes this id if it fills
+            decided_at=decided_at, decided_mono=decided_mono, position_id=uuid.uuid4().hex[:12],
+            strategy=sig.strategy,
         )
         creator = self.watchlist[sig.mint].cand.creator if sig.mint in self.watchlist else None
 
@@ -1041,6 +1055,7 @@ class Engine:
         t0 = time.monotonic()
         self._buying.add(sig.mint)   # its tokens land before its position opens: not an orphan meanwhile
         self._buy_sent_at[sig.mint] = self.clock.now()   # the order goes to the executor now (eighth review)
+        self._buy_ids[sig.mint] = req.position_id
         try:
             with self._order_out():
                 fill = await self.executor.buy(req)
@@ -1073,7 +1088,8 @@ class Engine:
             return None
         # the position first: a journal write that fails (a locked database) must not lose a filled buy. The trade and
         # the position are one write, so a stop between them can't keep one without the other (finding 2)
-        pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals)
+        pos = self.portfolio.open_from_fill(sig, fill, now, creator=creator, decimals=req.decimals,
+                                            pos_id=req.position_id)
         # the buy's recovery record goes in the same commit as its position (until then a restart adopts it), and an
         # estimated cost (no record in time) registers its correction there too (fix review, round 3)
         live = not self.executor.simulated
@@ -1092,6 +1108,11 @@ class Engine:
             f"score {sig.score:.0f} | {sig.reason} | cost est {cost.total_pct:.1f}%",
         )
         return pos
+
+    def _record_attempt(self, att) -> None:
+        """An order attempt's record (execution/attempts.py), from the executor once its outcome is known: one journal
+        write. A write that fails is logged and dropped, never retried on the order's path (the executor guards it)."""
+        self.store.attempt(att.row())
 
     def _journal(self, write) -> bool:
         """A journal write that must not interrupt trading (a database locked by a report in another window).
@@ -1893,7 +1914,7 @@ class Engine:
     async def _boost_buy(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
         """Buy a BOOST coin at the live curve price. Returns 1 if bought. `again`: a coin back after waiting for
         a slot, whose buy point was recorded the first time. The opportunity ledger gets the answer."""
-        self._boost_rule_check, self._boost_times = "", {}
+        self._boost_rule_check, self._boost_times, self._boost_order_id = "", {}, ""
         bought, error = 0, None
         held_before = self.portfolio.has_position(t.mint)
         try:
@@ -1912,10 +1933,12 @@ class Engine:
             done = round(max([self.clock.now()] + list(times.values())), 1)
             decision = (f"error: {error}" if error else st.decision if st is not None
                         else "bought" if bought else self._boost_refused or "no")
+            # position_id, when an order was sent: its attempt records' (order_attempts) and, bought, its position's
             self._opp("decide", t.mint, done, bought=bool(bought), again=again, gate=ok, gate_why=why,
                       decision=decision, rule=self._boost_rule_check or None, **times, outcome_at=done,
                       decided_frac=f.get("buy_decided_frac"), fill_frac=f.get("buy_fill_frac"),
-                      price_src=f.get("buy_price_src"))
+                      price_src=f.get("buy_price_src"),
+                      **({"position_id": self._boost_order_id} if self._boost_order_id else {}))
             if st is not None and self.shadow is not None:   # every decision's clocks on the trade too
                 self.shadow.add_features(st, {"decision_clocks": {**times, "outcome_at": done}})
         return bought
@@ -1994,6 +2017,7 @@ class Engine:
         # (validated_at: a decision-anchored scorer's anchor), the order sent, its answer. Never earlier than the one
         # before (eighth review: the clock is the wall clock, which can step back)
         validated = max(self.clock.now(), now)
+        validated_mono = time.monotonic()   # the same moment for the order's attempt record (immune to clock steps)
         self._boost_times = {"scan_at": round(now, 1), "validated_at": round(validated, 1)}
         if skip is None:
             skip = (_decision(why) if not ok else "no SOL price" if not self.sol_price
@@ -2024,6 +2048,8 @@ class Engine:
                      slippage_bps=cfg.buy_slippage_bps)
         skips = sum(self.stats.skipped.values())
         self._buy_sent_at.pop(t.mint, None)
+        self._buy_ids.pop(t.mint, None)
+        self._buy_decided[t.mint] = (validated, validated_mono)
         try:
             entered = await self.try_enter(sig)
         finally:
@@ -2031,8 +2057,11 @@ class Engine:
             # the account's checks, which can refuse without sending anything); none when nothing was sent; kept
             # when something after the send raised (ninth review)
             sent = self._buy_sent_at.pop(t.mint, None)
+            order_id = self._buy_ids.pop(t.mint, None)
+            self._buy_decided.pop(t.mint, None)
             if sent is not None:
                 self._boost_times["submitted_at"] = round(max(sent, validated), 1)
+                self._boost_order_id = order_id or ""
         if entered is not None:
             self._price_src[t.mint] = src
             decision, bought = ("bought, switch off" if why.startswith("switch off") else "bought, real money paused"
@@ -2677,6 +2706,8 @@ class Engine:
             token_age_hours=snap.age_hours(now) if snap else None, decimals=pos.decimals,
             # a graduated pump.fun coin trades on PumpSwap even when the price came from the chain
             dex_id=(snap.dex_id if snap and snap.dex_id else ("pumpswap" if pos.migrated_at is not None else None)),
+            # its attempt record: the exit's decision is this pass's time (no monotonic read was taken then)
+            decided_at=now, position_id=pos.id, strategy=pos.strategy,
         )
         # journaled before it goes out: a stop while it settles leaves a row the restart looks up (finding 2)
         req.on_send = lambda signature: self.store.trade_in_flight(now, pos.id, pos.mint, pos.symbol, pos.strategy,
@@ -3327,6 +3358,7 @@ class Engine:
             slippage_bps=exe.curve_slippage_bps if stage == Stage.CURVE else exe.default_slippage_bps,
             reason="tokens without a position (reconciliation)", sol_price_usd=self.sol_price,
             reference_price_usd=price_sol * self.sol_price if self.sol_price else None,
+            decided_at=now, strategy="reconcile",
         )
         try:
             with self._order_out():

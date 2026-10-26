@@ -103,6 +103,30 @@ CREATE INDEX IF NOT EXISTS idx_late_buyers_wallet ON late_buyers(wallet);
 CREATE TABLE IF NOT EXISTS graduates (mint TEXT PRIMARY KEY, ts REAL NOT NULL, done INTEGER NOT NULL DEFAULT 0,
                                       next_try REAL NOT NULL DEFAULT 0, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_graduates_due ON graduates(done, ts);
+-- Every order attempt, step by step (execution/attempts.py; research/STATUS.md section 3, the eleventh review's
+-- timings): each try of each buy and sale, refusals before sending included, live and paper (simulated=1). Kept
+-- forever (never pruned): the first live stage's pause rules read it. <step>_at is the wall clock, <step>_mono
+-- time.monotonic() (comparable only within one run of the bot). try_no: 1 + the tries of the same position and side
+-- since its last fill.
+CREATE TABLE IF NOT EXISTS order_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL,
+    position_id TEXT, strategy TEXT, side TEXT NOT NULL, mint TEXT NOT NULL, try_no INTEGER, simulated INTEGER,
+    router TEXT, urgent INTEGER, order_reason TEXT,
+    size_sol REAL, size_tokens REAL, in_raw INTEGER, slippage_bps INTEGER, priority_fee_sol REAL,
+    compute_units INTEGER, builds INTEGER,
+    decided_at REAL, decided_mono REAL, started_at REAL, started_mono REAL,
+    quote_asked_at REAL, quote_asked_mono REAL, quoted_at REAL, quoted_mono REAL, built_at REAL, built_mono REAL,
+    sim_at REAL, sim_mono REAL, sim_result TEXT, sim_units INTEGER,
+    sent_at REAL, sent_mono REAL, signature TEXT,
+    confirmed_at REAL, confirmed_mono REAL, landed_slot INTEGER, block_time REAL,
+    done_at REAL, done_mono REAL, outcome TEXT, error TEXT, error_key TEXT,
+    reference_price_usd REAL, sol_price_usd REAL,
+    expected_out INTEGER, quoted_out INTEGER, min_out INTEGER, floor_out INTEGER, paid_out INTEGER,
+    sol_change_lamports INTEGER, fee_lamports INTEGER, priority_fee_lamports INTEGER, rent_lamports INTEGER,
+    cu_consumed INTEGER, data TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_attempts_ts ON order_attempts(ts);
+CREATE INDEX IF NOT EXISTS idx_attempts_pos ON order_attempts(position_id, side);
 -- Each held coin's price, about once a second, for `memebot dashboard`'s charts (Ideas #305; kept 7 days).
 CREATE TABLE IF NOT EXISTS price_ticks (mint TEXT NOT NULL, ts REAL NOT NULL, price_sol REAL, price_usd REAL,
                                         src TEXT);
@@ -268,6 +292,34 @@ class Store:
         except Exception:
             self.conn.rollback()
             raise
+
+    def attempt(self, row: dict, ts: float | None = None) -> int:
+        """One order attempt (execution/attempts.Attempt.row()), numbered as a try: 1 + the tries of the same
+        position and side since its last fill (a sale retried after a failure is try 2; the next take-profit sale is
+        try 1 again). Without a position (a sweep, an orphan's sale), the same coin and side. Returns its id."""
+        cols = [c for c in row if c in self._attempt_columns()]
+        if row.get("position_id"):
+            where, key = "position_id = ? AND side = ?", (row["position_id"], row["side"])
+        else:
+            where, key = "position_id IS NULL AND mint = ? AND side = ?", (row.get("mint"), row["side"])
+        try:
+            try_no = 1 + self.conn.execute(
+                f"SELECT COUNT(*) FROM order_attempts WHERE {where} AND id > COALESCE((SELECT MAX(id) FROM "
+                f"order_attempts WHERE {where} AND outcome = 'filled'), 0)", key + key).fetchone()[0]
+            cur = self.conn.execute(
+                f"INSERT INTO order_attempts(ts, try_no, {', '.join(cols)}) VALUES (?, ?{', ?' * len(cols)})",
+                (ts if ts is not None else row.get("done_at") or time.time(), try_no, *(row[c] for c in cols)))
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+        return int(cur.lastrowid)
+
+    def _attempt_columns(self) -> set[str]:
+        if getattr(self, "_attempt_cols", None) is None:
+            self._attempt_cols = {r[1] for r in self.conn.execute("PRAGMA table_info(order_attempts)")} - {"id", "ts",
+                                                                                                         "try_no"}
+        return self._attempt_cols
 
     def _kv_write(self, kv: dict | None) -> None:
         for key, value in (kv or {}).items():
@@ -505,7 +557,8 @@ class Store:
         return min((end - start) / 3600, (row[0] or 0) / 60)
 
     def sell_speed(self, limit: int = 500) -> tuple[int, float, float] | None:
-        """(sells, median seconds, 90th percentile seconds) from exit decision to confirmed fill."""
+        """(sells, median seconds, 90th percentile seconds) from the sale going to the executor to its answer (the
+        order attempts record the decision and the landing apart: execution/attempts.py)."""
         rows = self.query("SELECT latency_ms FROM trades WHERE side='sell' AND success=1 AND latency_ms IS NOT NULL "
                           "ORDER BY ts DESC LIMIT ?", (limit,))
         xs = sorted(r["latency_ms"] / 1000 for r in rows)

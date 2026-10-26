@@ -483,3 +483,28 @@ def test_a_v2_route_that_could_cost_us_is_refused(case, kw, why, shared):
     resp["swapInstruction"] = jupiter_route_v2(me, SOL_MINT, MINT, shared=shared, **kw)
     with pytest.raises(UnsafeRoute, match=why):
         assemble(resp, me, 300_000, 0.0003, mints=(SOL_MINT, MINT), max_in=50_000_000)
+
+
+async def test_a_routes_age_runs_from_its_quote_not_from_the_slower_wallet_reads_beside_it():
+    """Oct 26 (the attempt-record work): the route's freshness clock started once the wallet reads beside it had also
+    come back, so a slow read made a route that had waited 12 s look new. It runs from the route's answer now."""
+    import asyncio
+
+    from memebot.utils.clock import SimClock
+
+    kp, clock = Keypair(), SimClock()
+
+    class SlowRead(BuildRpc):
+        reads = 0
+
+        async def get_balance_sol(self, owner):
+            self.reads += 1
+            if self.reads == 2:                   # the read beside the route (the first is the buy's own check)
+                await asyncio.sleep(0)            # the route's answer comes first...
+                clock.advance(12.0)               # ...then this read takes 12 s
+            return await super().get_balance_sol(owner)
+
+    rpc, jup = SlowRead(), BuildJupiter(build_response(kp.pubkey()))
+    ex = LiveExecutor(ExecutionConfig(router="build"), Wallet(kp), rpc, jup, pumpportal=None, clock=clock)
+    fill = await ex.buy(buy())
+    assert fill.success and len(jup.calls) == 2           # 12 s old after its checks: built again before sending

@@ -162,6 +162,14 @@ class OrderRequest:
     # Live: called with the transaction's signature just before it is first sent, so the journal holds it even if
     # the bot dies before the outcome comes back (outside review, live-path audit Oct 15, finding 2)
     on_send: Callable[[str], None] | None = field(default=None, repr=False, compare=False)
+    # For the order's attempt record (execution/attempts.py; the eleventh review's timings): the engine's decision
+    # (its clock, and time.monotonic() when it read one then), the position it belongs to (a buy's: the id its position
+    # takes if it fills) and the strategy. `attempt` is the executor's record of the try in progress. Recording only.
+    decided_at: float | None = field(default=None, repr=False, compare=False)
+    decided_mono: float | None = field(default=None, repr=False, compare=False)
+    position_id: str | None = field(default=None, repr=False, compare=False)
+    strategy: str | None = field(default=None, repr=False, compare=False)
+    attempt: Any = field(default=None, repr=False, compare=False)
 
 
 @dataclass

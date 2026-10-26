@@ -236,7 +236,10 @@ is an execution check, not a profitability test:
   and failed buys included; the cheaper fee wins only inside a non-inferiority margin frozen before the first order.
 - **Timings (eleventh review):** every attempt records decision, quote, simulation, send, landing slot and confirmation
   separately, with the built quote, the minimum out, our price floor and what it paid, unsent refusals included.
-  Not built yet: before the first order.
+  BUILT Oct 26: the journal's order_attempts table, one row a try (live, and paper marked simulated), and `memebot
+  report`'s "Order attempts" lines (outcomes, decision -> landing median/p90/max with the over-20 s and 2-of-10 counts,
+  the quote's age at the send, failures by reason). Not yet: a sale's decision has no monotonic stamp (the exit pass's
+  time), and the per-trade model estimate the drag rule needs isn't stored.
 - **After any pause:** nothing loosens by itself, and it resumes only with a written diagnosis and your approval.
 
 **Live-path audit (Oct 15, outside review):** ten findings on the real-money path, all checked and fixed: never
