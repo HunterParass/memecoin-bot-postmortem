@@ -32,6 +32,13 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Oct 30: THE PC IS BACK and updated (doctor: up to date). pump.fun's board AND swap-api answer 403 (Cloudflare)
+  from the HOME connection too, so BOOST saw no coin since the update (last trigger ~Oct 21), 11 shadow trades
+  can't be scored and the 24 h follow-ups get no candles. The certification still shows test 2 (6 days): the
+  new test hasn't started, so setting changes now are free. Asked the owner: chain-scan, then
+  scan_source=fallback and (their call, recommended) shadow_data_source=fallback, then one restart; log the
+  data-source switch as an amendment once they say yes. TOTP not set yet. Delete UPDATE_INSTRUCTIONS.md once
+  doctor is clean.
 - The home PC's power supply died (~Oct 22-23); a replacement was being bought. The laptop runs the bot meanwhile:
   fresh config (`memebot init --bankroll 0.8`), storage.db_path=data/laptop.db, starting_balance 10,
   risk_per_trade_pct 0.3, min/max position 0.05/0.1 SOL, money_manager on (target 10). Paper only. Keep the laptop's
