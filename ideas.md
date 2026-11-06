@@ -184,7 +184,8 @@ threaten BOOST, N7 smart-money persistence and copy trading, N8 Monte Carlo: edg
 short report. Merged: N10 bot landscape (#366), N4 anomaly literature (#367), N3 retail behaviour (#368), N8 edge
 vs luck (#369: a bad week means almost nothing; +3% vs 0% takes ~100-365 days), N6 launchpads (#370: no other
 BOOST; pump.fun sped the buyback up on Nov 4, last buy ~327 s; a fixed 312 s alarm built), N9 sizing (#371: the
-tail study's live sizing would freeze after one loss: corrected). The population check came back (no sign of breakage);
+tail study's live sizing would freeze after one loss: corrected), N5 mechanical flows (#372: no second BOOST
+anywhere; F3, F4 and screen A1 proposed). The population check came back (no sign of breakage);
 chain_gaps_check.py --ages 150 is running on the PC (first run hit Helius 429s next to the bot: fixed, 1.5/s).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)

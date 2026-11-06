@@ -4285,6 +4285,17 @@ and graduation price curves (`memebot migration-curve`).
     (live buys to paper while the shrunk estimate is under +1.5%) and risk.loss_budget_sol.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: USE THE CORRECTED SETTINGS; DECIDE THE GATE BEFORE LIVE
 
+372. A second BOOST? Predictable mechanical flows across crypto (Nov 6, round 5)   [RESEARCHED: NONE FOUND]
+    research/MECHANICAL_FLOWS_NOV06.md, research/mechanical_flows_probe.py. Nothing else has BOOST's mix of a known
+    second, a known size and a big size next to a small pool: protocol buybacks (PUMP, RAY, JUP, HYPE) run small and
+    continuous; unlocks and airdrop dumps need a short (the owner can't short from Canada/Ontario); Jupiter DCA went
+    off-chain in July; ETF/vault rebalances and corporate treasuries trade over the counter; the LST epoch step is the
+    staking yield. Proposed tests (owner's call, low priors, outside BOOST): F3, buy SOL 60 s after a minute of large
+    long liquidations, hold 60 min (needs a minute recorder; read Mar-May 2027); F4, buy SOL two days after a jump in
+    Solana's USDC+USDT supply (free daily data); screen A1, a weekly scan for any fixed-size buyer big next to its
+    pool, one decision on Jan 4, 2027. The bar is still USDC lending.
+    IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: A1 ONLY (CHEAP); F3/F4 IF THE PC HAS ROOM
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
