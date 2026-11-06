@@ -32,6 +32,13 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 6 doctor (mechanics): chain scan working (280 triggers in 24 h; F's board median was 197 a day), the
+  GeckoTerminal fallback IS on (60 results from it in 24 h), certification test 3 (5875f66c) 4 days written,
+  36 shadow trades unscored 7+ h, curve tapes 0 and decision paths 0 complete (both need swap-api's trades:
+  Vybe's /v4/trades could replace it, untested), BOOST unchanged: 20/20 boosted, 17.58 SOL, 29 buys 11.0 s apart,
+  last at 322 s (was ~345 s: watch it, the 300 s sale is still inside). RPC on course for 762k of 1M. The PC
+  hadn't installed the 3 updates (the population check) yet. The owner hadn't registered that pump.fun blocks
+  them: say such things plainly and up front, not inside a list.
 - Nov 6: the owner reports paper losing nearly every day since ~Oct 31 (-10% since the top-up; logged). The
   suspect that can be checked without results: since Oct 30 the bot finds coins ON-CHAIN (pump.fun blocks the
   home connection), a different trigger population from F's board (age often unknown so the 12 h check passes,
