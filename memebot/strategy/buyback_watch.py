@@ -64,6 +64,10 @@ class Metric:
     k: int = 12            # coins of the last WINDOW_N outside the band, on one side, that make a change
     fmt: str = ".1f"
     share: bool = False    # a yes/no per coin, shown as the share of the last WINDOW_N
+    # Nov 6: a fixed line besides the band, which follows the baseline and so would let small steps add up (Nov 4's
+    # retiming moved the last buy from ~339 s to ~327 s, inside the band): floor_k of the last WINDOW_N under it alert
+    floor: float | None = None
+    floor_k: int = 5
 
     def band(self, center: float) -> tuple[float, float]:
         tol = max(self.tol_abs, self.tol_rel * abs(center))
@@ -82,7 +86,7 @@ METRICS = (
     Metric("gap_s", "seconds between buys", " s", 12.0, tol_rel=0.25, tol_abs=2.0),
     Metric("first_s", "first buy after graduation", " s", 2.0, tol_abs=20.0, fmt=".0f"),
     # the bot sells on the agent's buy from 294 s, by 306 s at the latest: an end ~20 s earlier is worth knowing
-    Metric("last_s", "last buy after graduation", " s", 340.0, tol_rel=0.06, tol_abs=20.0, fmt=".0f"),
+    Metric("last_s", "last buy after graduation", " s", 340.0, tol_rel=0.06, tol_abs=20.0, fmt=".0f", floor=312.0),
     Metric("boosted", "SOL graduations boosted", "", 1.0, tol_abs=0.5, k=7, fmt=".0%", share=True),
     Metric("authority", "buys signed by the config's boost authority", "", 1.0, tol_abs=0.5, fmt=".0%", share=True),
     # graduations whose PumpSwap pool the monitor can't find: pump.fun may have changed how coins migrate
@@ -279,7 +283,8 @@ def evaluate(rows: list[dict], authority: str | None = None) -> dict[str, dict]:
         now = (statistics.fmean(xs) if m.share else statistics.median(xs)) if xs else None
         base = statistics.fmean(before) if m.share and len(before) >= BASELINE_MIN else center
         out[m.key] = {"n": len(xs), "center": center, "base": base, "base_n": len(before), "lo": lo, "hi": hi,
-                      "now": now, "low": sum(x < lo for x in xs), "high": sum(x > hi for x in xs)}
+                      "now": now, "low": sum(x < lo for x in xs), "high": sum(x > hi for x in xs),
+                      "under_floor": sum(x < m.floor for x in xs) if m.floor is not None else 0}
     return out
 
 
@@ -372,6 +377,18 @@ class BuybackWatch:
             elif not side and m.key in active and s["n"] >= WINDOW_N and max(s["low"], s["high"]) <= m.k // 3:
                 back.append(f"{m.label} {m.show(s['base'] if m.share else s['now'])}")
                 active.pop(m.key)
+            if m.floor is None or s["n"] < WINDOW_N:
+                continue
+            key, under = f"{m.key}:floor", s["under_floor"]
+            if under >= m.floor_k and key not in active:
+                text = (f"{m.label} came before {m.show(m.floor)} on {under} of the last {s['n']} coins (median "
+                        f"{m.show(s['now'])}): the bot sells on the agent's buys from 294 s, by 306 s at the latest, "
+                        f"so the buyback's end is close to the sale")
+                active[key] = {"since": now, "side": "low", "text": text}
+                new.append(text)
+            elif key in active and under <= m.floor_k // 3:
+                back.append(f"{m.label} {m.show(s['now'])} (under {m.show(m.floor)} on {under} of {s['n']})")
+                active.pop(key)
         msgs = []
         if new:
             msgs.append(("error", "pump.fun's BOOST buyback looks different on-chain: " + "; ".join(new) + ". "

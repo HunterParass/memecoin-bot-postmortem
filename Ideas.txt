@@ -4261,6 +4261,17 @@ and graduation price curves (`memebot migration-curve`).
     "+3% or more"), frozen before its first day: about 2 months to call a -3% truth, about 6 for 0%.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: REGISTER THE "BELOW THE PLAN" LINE
 
+370. Other launchpads, and what pump.fun changed since mid-October (Nov 6, round 5)   [RESEARCHED + A FIX]
+    research/LAUNCHPADS_NOV06.md, research/launchpad_probe.py, research/boost_rhythm_study.py. No other launchpad
+    has a BOOST-like buyer: Raydium LaunchLab (bonk.fun etc., <=33 graduations a day) and Meteora DBC (Bags, Jupiter
+    Studio, Moonshot, Believe; 10-12 SOL raises) have no post-graduation buy in code or on-chain; their fee buybacks
+    buy their own tokens. pump.fun: nothing announced, no redeploy since Oct 19, BOOST unchanged in size (17.584505
+    SOL, ~29 buys). THE ONE CHANGE: on Nov 4 (12:56-19:02 UTC) pump.fun sped the agent up: a buy every ~11.3 s (was
+    ~11.9), the last ~327 s after graduation (was ~339). The bot's 294-306 s sale still lands inside, with 11-32 s to
+    spare instead of 25-50. Built the same day: a fixed 312 s line in the buyback monitor (5 of the last 20 coins
+    ending before it alerts; the band follows the baseline, so steps like Nov 4's add up unseen). Mechanism only.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: WATCH THE 312 S LINE; RE-RUN THE RHYTHM STUDY WEEKLY
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

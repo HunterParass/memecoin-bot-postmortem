@@ -205,14 +205,14 @@ async def test_a_smaller_buyback_alerts_once_and_says_when_it_is_back():
     w = bw.BuybackWatch(store, chain, per_hour=3600)
     t = await _feed(store, w, chain, note, NOW - 86400, 60)
     assert len(store.buyback_rows(0)) == 60 and not note.sent    # a normal day: nothing to say
-    t = await _feed(store, w, chain, note, t, 11, fund=9_000_000_000, buys=15)
+    t = await _feed(store, w, chain, note, t, 11, fund=9_000_000_000, buys=15, gap_s=23)
     assert not note.sent                                             # 11 of 20 changed: not yet
-    t = await _feed(store, w, chain, note, t, 1, fund=9_000_000_000, buys=15)
+    t = await _feed(store, w, chain, note, t, 1, fund=9_000_000_000, buys=15, gap_s=23)
     assert len(note.sent) == 1 and note.sent[0][0] == "error"
     msg = note.sent[0][1]
     assert "SOL bought per coin fell from 17.58 SOL to" in msg and "(12 of the last 20 coins under 16.71 SOL)" in msg
     assert "buys per coin fell from 29" in msg and "Nothing in the trading changes" in msg
-    t = await _feed(store, w, chain, note, t, 5, fund=9_000_000_000, buys=15)
+    t = await _feed(store, w, chain, note, t, 5, fund=9_000_000_000, buys=15, gap_s=23)
     assert len(note.sent) == 1                                       # said once
     line, changes = bw.summary(store, t + 1000)
     assert changes and "SOL bought per coin fell" in changes[0]
@@ -322,3 +322,22 @@ def test_report_and_doctor_before_anything_was_read():
     assert bw.doctor_lines(store, NOW) == [(None, bw.doctor_lines(store, NOW)[0][1])]
     store.kv_set("pumpswap_config", {"boost_enabled": False, "buyback_bps": 5000, "boost_authority": AUTH})
     assert bw.doctor_lines(store, NOW)[0][0] is False and "OFF" in bw.report_lines(store, NOW)[-1]
+
+
+async def test_a_buyback_ending_before_312_s_alerts_on_a_fixed_line():
+    """Nov 6 (research/LAUNCHPADS_NOV06.md): pump.fun retimed the agent on Nov 4 (last buy ~339 s -> ~327 s), inside
+    the band that follows the baseline. A fixed line under the bot's sale window (294-306 s) alerts on 5 of 20."""
+    store, chain, note = Store(":memory:"), Chain(), Notifier()
+    store.kv_set("pumpswap_config", {"boost_enabled": True, "buyback_bps": 5000, "boost_authority": AUTH})
+    w = bw.BuybackWatch(store, chain, per_hour=3600)
+    t = await _feed(store, w, chain, note, NOW - 86400, 60)          # last buy at 3 + 28 x 12 = 339 s
+    t = await _feed(store, w, chain, note, t, 4, gap_s=11)           # 3 + 28 x 11 = 311 s: 4 of 20 under 312 s
+    assert not note.sent
+    t = await _feed(store, w, chain, note, t, 1, gap_s=11)
+    assert len(note.sent) == 1 and note.sent[0][0] == "error"
+    msg = note.sent[0][1]
+    assert "last buy after graduation came before 312 s on 5 of the last 20 coins" in msg and "294 s" in msg
+    assert "seconds between buys" not in msg                         # 11 s is still inside that band
+    assert any(ok is False and "came before 312 s" in text for ok, text in bw.doctor_lines(store, t + 1000))
+    t = await _feed(store, w, chain, note, t, 20)                    # back to 339 s
+    assert len(note.sent) == 2 and "back inside its usual range" in note.sent[1][1] and "under 312 s" in note.sent[1][1]
