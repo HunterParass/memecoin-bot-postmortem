@@ -152,6 +152,14 @@ Notes for that report (one line a topic, as merged):
 - Jackpot days: no driver predicts a jackpot-rich day; nothing to size by. The market's jackpot rate rose Jul -> Oct,
   so F may overstate the long-run rate by ~a fifth: one more reason to plan on +3% a buy, not F's +4.6%.
 
+## 4b. Round 5 (launched Nov 6, 10 Opus research agents, web research and docs only)
+
+N1 BOOST crowding (alpha decay), N2 MEV/snipers' cost to us, N3 retail memecoin behaviour, N4 crypto anomaly
+literature, N5 predictable mechanical flows (BOOST-like buyers), N6 other launchpads + pump.fun changes that
+threaten BOOST, N7 smart-money persistence and copy trading, N8 Monte Carlo: edge vs luck (the owner's "simulate
+10,000 outcomes"; F only), N9 sizing for fat tails, N10 memecoin bot landscape. Merge each as it reports; then a
+short report. Still waiting on the owner's source_population_check table (the chain-vs-board trigger check).
+
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
 Strategy and research
