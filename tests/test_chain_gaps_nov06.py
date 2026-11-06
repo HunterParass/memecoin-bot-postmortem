@@ -69,3 +69,21 @@ def test_entries_blind_highs_and_ages_without_a_result(tmp_path, capsys):
     assert "1. ENTRIES" in out and "2. HIGHS" in out and mints
     for leak in ("234", "56.7", "sold into", "graduated"):
         assert leak not in out
+
+
+def test_a_refused_request_is_asked_again(monkeypatch):
+    """Nov 6: with the bot on the same key most lookups were refused: each one waits and asks again."""
+    monkeypatch.setattr(cg, "RETRY_WAITS", (0.0, 0.0, 0.0))
+
+    class Flaky:
+        calls = 0
+
+        async def call(self, method, params):
+            self.calls += 1
+            if self.calls < 3:
+                raise RuntimeError("HTTP 429")
+            return [{"signature": "y", "blockTime": DAY}]
+
+    node = Flaky()
+    assert cg.asyncio.run(cg.created(node, "x", DAY + 600, 2)) == ("young", 600 / 3600)
+    assert node.calls == 3

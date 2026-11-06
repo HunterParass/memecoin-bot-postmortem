@@ -16,7 +16,11 @@ research/shadow_oct16.csv, Oct 2-16, where the edge was measured):
    over 12 h (the board would have skipped those: strategies.boost.max_age_hours), still unknown.
 
   python research/chain_gaps_check.py                    # 1 and 2, from the journal in config.yaml (seconds)
-  python research/chain_gaps_check.py --ages 150         # and 3 on 150 coins (~5-15 min, at most ~3,000 credits)
+  python research/chain_gaps_check.py --ages 150         # and 3 on 150 coins (~10-30 min, at most ~3,000 credits)
+
+It shares the Helius key with the running bot (Helius free: 10 requests a second, and the bot peaks near it), so it
+asks gently (--rate, 1.5 a second) and waits and asks again when refused (Nov 6: at 5 a second, most lookups were
+refused while the bot ran).
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ F_START, F_END = "2026-10-02", "2026-10-17"
 BLIND_FIRST = 0.40       # the feed first saw the coin at or above this share: an earlier high may be unknown to it
 OLD_S = 12 * 3600.0      # strategies.boost.max_age_hours
 YOUNG_S = 2 * 3600.0
+RETRY_WAITS = (3.0, 8.0, 20.0)   # seconds before asking again after a refusal (429) or no answer
 
 
 def _num(x) -> float | None:
@@ -101,13 +106,23 @@ def blind_highs(rows: list[dict]) -> dict:
             "blind_at_zero": sum((r["below"] or 0.0) <= 0.0 for r in blind) / len(blind) if blind else None}
 
 
+async def _patient(rpc, method: str, params: list):
+    """One request, asked again after RETRY_WAITS when refused: the bot shares the key and comes first."""
+    for wait in RETRY_WAITS:
+        try:
+            return await rpc.call(method, params)
+        except Exception:
+            await asyncio.sleep(wait)
+    return await rpc.call(method, params)
+
+
 async def created(rpc, curve: str, trigger_ts: float, pages: int) -> tuple[str, float | None]:
     """("young" | "2-12h" | "old" | "unknown", the age at the trigger in hours): the curve's oldest signature within
     `pages` pages, or the first page that already reaches past 12 h before the trigger."""
     before = None
     for _ in range(pages):
         opts = {"limit": 1000, **({"before": before} if before else {})}
-        sigs = await rpc.call("getSignaturesForAddress", [curve, opts]) or []
+        sigs = await _patient(rpc, "getSignaturesForAddress", [curve, opts]) or []
         if not sigs:
             return "unknown", None
         oldest = sigs[-1].get("blockTime")
@@ -170,6 +185,7 @@ def main(argv: list[str] | None = None, rpc=None) -> int:
     ap.add_argument("--since", default="2026-10-31")
     ap.add_argument("--ages", type=int, default=0, help="look up this many unknown ages on-chain (0: skip)")
     ap.add_argument("--pages", type=int, default=20, help="signature pages (1,000 each) read per coin at most")
+    ap.add_argument("--rate", type=float, default=1.5, help="requests a second at most (the bot shares the key)")
     a = ap.parse_args(argv)
     cfg = None
     if not a.db or (a.ages and rpc is None):
@@ -185,7 +201,7 @@ def main(argv: list[str] | None = None, rpc=None) -> int:
     if a.ages:
         if rpc is None:
             from memebot.data.solana_rpc import SolanaRpc
-            rpc = SolanaRpc(cfg.api.rpc_url, rate_per_s=5.0)   # the URL holds the key: never printed
+            rpc = SolanaRpc(cfg.api.rpc_url, rate_per_s=a.rate)   # the URL holds the key: never printed
         print(f"\n3. AGES of {a.ages} chain triggers of unknown age, from each curve's oldest signature "
               f"(up to {a.pages} pages)")
         got = asyncio.run(ages(rows, a.ages, a.pages, rpc))
