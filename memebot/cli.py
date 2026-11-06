@@ -356,6 +356,16 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         engine.pumpswap = swap_api
         engine.shadow = boost_book(cfg, store, api=book_api, costs=CostModel(cfg.execution), rpc=holder_rpc,
                                    record_api=book_record)
+        if cfg.strategies.boost.chain_tape and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
+            # Nov 6: the tape and the crowd at the buy from the chain while pump.fun's list refuses (Helius only:
+            # getTransactionsForAddress), on a client of its own
+            from .data.chain_tape import ChainTape
+            from .data.solana_rpc import SolanaRpc
+
+            tape_rpc = SolanaRpc(cfg.api.rpc_url, 1.0, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=1)
+            tape_rpc.meter_tag = ChainTape.meter_tag
+            clients.append(tape_rpc)
+            engine.shadow.tape_chain = ChainTape(tape_rpc)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
         bc = cfg.strategies.boost
         if bc.buyback_watch:

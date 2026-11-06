@@ -56,6 +56,7 @@ The tests and their windows:
 | Oct 26 (registered-test audit) | F2 (stablecoin watcher) | The reader keeps only the trades closed by its registered read moment (the later of Mar 1, 2027 and the 40th close, or May 1), so a later run can't give a new verdict on more data | Yes: no F2 data exists (it starts Nov 2) |
 | Oct 26 (registered-test audit) | Park the give-ups (#351) | Until 400 give-ups a run prints only how many there are and how many were left out, not how many graduated late (H1's driver) | Yes: its window starts Oct 28 |
 | Oct 26 (registered-test audit) | Buy level (#347) | Its population is the rule as registered, frozen (night skip 00-05 UTC, small-buy and slow-market skips off), not read from the config at the read: a night skip switched off mid-window would have moved the window | Yes: its window starts after the PC's update (~Oct 28) |
+| Nov 6 (the owner chose to restore the tape, not to narrow the tests) | T and M (#323, #327) | Their tape (tape_ features: the last 300 curve trades before the trigger) comes from the chain when pump.fun's list refuses (memebot/data/chain_tape.py: Helius's history of the coin's bonding curve, pump.fun's TradeEvents, only transactions before the trigger), for the coins the rule passed; the triggers since ~Oct 30 are filled in the same way after the fact, which can't add anything the trigger couldn't see. Same rows, same features, same cuts | Yes: on hold since Nov 6, never run; no T or M data was read |
 
 ## The rule going forward
 

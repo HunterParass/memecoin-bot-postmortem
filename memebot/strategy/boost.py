@@ -1341,6 +1341,9 @@ class ShadowBook:
         self.trades: list[ShadowTrade] = []
         self._grad: dict[str, float] = {}
         self._retry_at: dict[str, float] = {}   # "tape:mint" / "path:mint" -> earliest retry after a failure
+        # Nov 6: the tape and the crowd at the buy from the chain while pump.fun's list refuses (data/chain_tape.py);
+        # set by cli.boost_book's caller with a private RPC
+        self.tape_chain = None
         self._policy_tries: dict[tuple[str, str], int] = {}   # (mint, policy key) -> passes that couldn't score it
         self._next_check: dict[str, float] = {}  # mint -> next lookup of a slow open trade (SLOW_CHECK_EVERY_S)
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
@@ -1836,8 +1839,15 @@ class ShadowBook:
         try:
             trades, _ = await api.trades_before(st.mint, now, 1)
         except Exception as exc:
-            log.debug("late buyers of %s: %s", st.symbol, exc)
-            return False
+            if self.tape_chain is None:
+                log.debug("late buyers of %s: %s", st.symbol, exc)
+                return False
+            try:   # Nov 6: pump.fun's list refuses; the same 100 trades from the chain (data/chain_tape.py)
+                trades, _ = await self.tape_chain.trades_before(st.mint, now, 1)
+            except Exception as exc2:
+                log.debug("late buyers of %s: %s; from the chain: %s", st.symbol, exc, exc2)
+                return False
+            st.features["crowd_src"] = "chain"
         late: dict[str, float] = {}
         for x in trades:
             if now - look_back_s <= x[0] < now and x[2]:
@@ -1898,13 +1908,45 @@ class ShadowBook:
                 self._retry_at[f"tape:{t.mint}"] = now + RETRY_AFTER_S
                 self._persist([t])
                 break  # usually a rate limit: the next coin would be refused too
-            f = curve_tape_features(trades, t.ts, complete)
-            t.features.update({f"tape_{k}": (round(v, 4) if isinstance(v, float) else v) for k, v in f.items()})
-            t.features["tape_n_trades"] = f.get("n_trades", 0)
-            t.features["tape_complete"] = complete
-            if self.store is not None:
-                self.store.tape_put(t.mint, t.ts, {"complete": complete, "trades": trades})
-            self._persist([t])
+            self._save_tape(t, trades, complete, "pumpfun")
+            saved += 1
+        return saved + await self._chain_tapes(now, max_n)
+
+    def _save_tape(self, t: ShadowTrade, trades: list, complete: bool, src: str) -> None:
+        f = curve_tape_features(trades, t.ts, complete)
+        t.features.update({f"tape_{k}": (round(v, 4) if isinstance(v, float) else v) for k, v in f.items()})
+        t.features["tape_n_trades"] = f.get("n_trades", 0)
+        t.features["tape_complete"] = complete
+        t.features["tape_src"] = src
+        if self.store is not None:
+            self.store.tape_put(t.mint, t.ts, {"complete": complete, "trades": trades, "src": src})
+        self._persist([t])
+
+    async def _chain_tapes(self, now: float, max_n: int = 3) -> int:
+        """Nov 6: the tapes pump.fun's list refused, from the chain (data/chain_tape.py), for the coins the rule passed
+        only: the T and M tests' buys and the proposed test C's (every trigger's would cost ~250k Helius credits a
+        month). Its own tries, so the triggers whose pump.fun tries ran out are filled in too, back to
+        VARIANT_BACKFILL_S: the chain's answer holds only the trades before the trigger, whenever it is read."""
+        chain = self.tape_chain
+        if chain is None or not self.cfg.record_trigger_context:
+            return 0
+        todo = [t for t in self.trades if "tape_n_trades" not in t.features
+                and decision_class(t.decision) in ("bought", "account")
+                and t.features.get("tape_chain_tries", 0) < TAPE_TRIES
+                and TAPE_DELAY_S <= now - t.ts <= VARIANT_BACKFILL_S
+                and now >= self._retry_at.get(f"tape-chain:{t.mint}", 0.0)]
+        todo.sort(key=lambda t: -t.ts)  # newest first
+        saved = 0
+        for t in todo[:max_n]:
+            t.features["tape_chain_tries"] = t.features.get("tape_chain_tries", 0) + 1
+            try:
+                trades, complete = await chain.trades_before(t.mint, t.ts, TAPE_PAGES)
+            except Exception as exc:
+                log.debug("curve trades of %s from the chain: %s", t.symbol, exc)
+                self._retry_at[f"tape-chain:{t.mint}"] = now + RETRY_AFTER_S
+                self._persist([t])
+                break
+            self._save_tape(t, trades, complete, "chain")
             saved += 1
         return saved
 

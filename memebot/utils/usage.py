@@ -124,6 +124,12 @@ class UsageMeter:
             self._sec = sec
             self.peak_rps = max(self.peak_rps, self._sec_n)
 
+    def add_credits(self, client: str, method: str, credits: float) -> None:
+        """Credits a call cost beyond its method's base price: Helius bills some by what they return (the full
+        transactions of data/chain_tape.py, 10 per 100). Counted only while the configured node is a billed one."""
+        if self.billed_host and credits > 0:
+            self.billed[(client, method)] += credits
+
     def websocket(self, client: str, url: str, nbytes: int) -> None:
         if self.billed_host and host_of(url) == self.billed_host:
             self.ws_bytes[client] += nbytes

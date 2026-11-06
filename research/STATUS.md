@@ -96,8 +96,10 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
 6. **ON HOLD (Nov 6): don't run `/research entities` yet.** T and M read the coin's trade tape (tape_buyers,
    tape_avg_buy_sol, the model's tape_ features), which comes from pump.fun's swap-api, refused since ~Oct 30. A buy
    without a tape still counts toward the 1,200 but is never flagged, so a read now would test a diluted rule. The
-   owner decides, before any read, between counting only buys with a tape (an amendment) and restoring the tape
-   from another source (Vybe's trades API, or the chain). E reads holder snapshots from the RPC and isn't affected.
+   owner chose to restore the tape (Nov 6): memebot/data/chain_tape.py reads it from the chain (Helius) for the
+   coins the rule passed, and fills in the triggers since ~Oct 30 (logged as an amendment). Run `/research
+   entities` only once `memebot doctor` shows the tapes recorded for the buys since Oct 30. E reads holder
+   snapshots from the RPC and isn't affected.
    **#320 and #323, wallet clusters and a thin crowd at the buy:** from ~Nov 1, Telegram `/research entities` (or
    export, then `python research/nevergrad_entry_study.py --entities research/shadow_<date>.csv`). It reads E (the
    wallet clusters, recorded from the Oct 16 pull) and T (few buyers / big buys on the trigger's tape, cuts frozen
