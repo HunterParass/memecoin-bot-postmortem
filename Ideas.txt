@@ -4272,6 +4272,19 @@ and graduation price curves (`memebot migration-curve`).
     ending before it alerts; the band follows the baseline, so steps like Nov 4's add up unseen). Mechanism only.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: WATCH THE 312 S LINE; RE-RUN THE RHYTHM STUDY WEEKLY
 
+371. How to size a jackpot-driven strategy (Nov 6, round 5)   [RESEARCHED + A CORRECTION]
+    research/SIZING_FAT_TAILS_NOV06.md, research/sizing_sim.py (F only, 3,000 paths a cell). Fixed 0.05 SOL stakes at
+    both stages: the first live stage 1 slot on 1.5 SOL ending at 0.5 SOL lost (reaches 100 round trips in 85-98% of
+    runs, against 26-57% for the 0.25 SOL end); after a GO 5 SOL, 2 slots, kill switch 25%. CORRECTION: the tail
+    study's risk_per_trade_pct 0.3 on 5 SOL computes exactly 0.05 SOL, and live skips sizes under the minimum, so it
+    would stop after the first loss; use max_position_sol 0.05 with risk_per_trade_pct 0.6. Kelly says 8% a buy at
+    +3% but its estimate from F-sized data runs 0-17%, and a quarter-Kelly 2% stake still draws down 25% within 90
+    days in 82-95% of runs. The stop rule, not the sizing, decides what finding out costs; a peak-based kill switch is
+    the wrong shape for jackpots (stops a real +3% edge 32% of the time; a loss budget from the start 11%). At 1%
+    stakes a 10% drawdown inside a month is normal (59-83% of months at +3%). Proposed, not built: a learned-edge gate
+    (live buys to paper while the shrunk estimate is under +1.5%) and risk.loss_budget_sol.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: USE THE CORRECTED SETTINGS; DECIDE THE GATE BEFORE LIVE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

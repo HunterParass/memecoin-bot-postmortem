@@ -85,8 +85,12 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   entities ~Nov 1, night ~Nov 7, P paceconfirm Nov 14 (fixed window, may read "not enough days"), slots ~Nov 20,
   buy level (#347) ~5 weeks after the update, park the give-ups (#351, from Oct 28, 400 give-ups) ~early Dec, cost
   audit (#341: FREEZE and SALT unset; then 14 days of daily --collect), F1/F2 beyond-memecoins forward tests.
-- Live sizing after a GO (tail study): 0.05 SOL fixed stakes on 5-10 SOL, kill switch 25%, money manager off, no
-  compounding; the first live stage (0.05 SOL, one slot) is an execution check only.
+- Live sizing after a GO (tail study, corrected by the sizing study Nov 6, research/SIZING_FAT_TAILS_NOV06.md):
+  0.05 SOL fixed stakes (`max_position_sol` 0.05 with `risk_per_trade_pct` 0.6: the tail study's 0.3 on 5 SOL
+  computes exactly 0.05 and live skips sizes under the minimum, freezing after the first loss), 5 SOL in the
+  wallet, kill switch 25%, money manager off, no compounding; the first live stage 0.05 SOL, 1 slot, 1.5 SOL,
+  ending at 0.5 SOL lost. Proposed (owner's call, not built): a learned-edge gate and a loss budget counted from
+  the start instead of the peak (the peak counts each jackpot as money at risk).
 - Hosting: run at home (pump.fun's web hosts Cloudflare-block servers; the shadow book needs swap-api). Buy a UPS.
 
 ## 3. How I work (lessons)
@@ -179,7 +183,8 @@ threaten BOOST, N7 smart-money persistence and copy trading, N8 Monte Carlo: edg
 10,000 outcomes"; F only), N9 sizing for fat tails, N10 memecoin bot landscape. Merge each as it reports; then a
 short report. Merged: N10 bot landscape (#366), N4 anomaly literature (#367), N3 retail behaviour (#368), N8 edge
 vs luck (#369: a bad week means almost nothing; +3% vs 0% takes ~100-365 days), N6 launchpads (#370: no other
-BOOST; pump.fun sped the buyback up on Nov 4, last buy ~327 s; a fixed 312 s alarm built). The population check came back (no sign of breakage);
+BOOST; pump.fun sped the buyback up on Nov 4, last buy ~327 s; a fixed 312 s alarm built), N9 sizing (#371: the
+tail study's live sizing would freeze after one loss: corrected). The population check came back (no sign of breakage);
 chain_gaps_check.py --ages 150 is running on the PC (first run hit Helius 429s next to the bot: fixed, 1.5/s).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)

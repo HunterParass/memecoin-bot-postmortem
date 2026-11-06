@@ -352,6 +352,7 @@ to be ~0.5 SOL (10 stakes).
 - Paper now: unchanged (paper ignores the pauses; the certification doesn't read the size).
 - The first live stage: 0.05 SOL fixed, `risk.max_open_positions: 1`, the proposed limits, read as an execution
   check; end-loss 0.5 SOL if it must usually reach 100 round trips.
+- CORRECTED Nov 6 (research/SIZING_FAT_TAILS_NOV06.md): those settings compute exactly 0.05 SOL, and live skips any buy under min_position_sol (only paper raises it), so the bot would stop after its first loss. For fixed 0.05 SOL stakes set `max_position_sol` 0.05 and `risk_per_trade_pct` 0.6: the size stays 0.05 down to 2.5 SOL.
 - After it, on a GO: `risk.min_position_sol 0.05`, a bankroll of 5-10 SOL, `risk_per_trade_pct` 0.3 on 5 SOL or 0.15
   on 10 SOL (= 1% / 0.5% a buy at the 30% sizing stop), `max_drawdown_pct` 25, the daily limit and weekly pause as
   built, `money_manager.enabled: false`, no compounding; 0.1 SOL stakes only from 10 SOL (1% a buy). Expect, at +3-4%
