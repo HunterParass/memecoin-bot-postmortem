@@ -148,7 +148,8 @@ async def ages(rows: list[dict], n: int, pages: int, rpc) -> Counter:
             kind, _ = await created(rpc, bonding_curve_address(r["mint"]), r["ts"], pages)
         except Exception as exc:   # a node that didn't answer: counted apart, never as young
             kind = "error"
-            print(f"   {r['mint'][:8]}: {type(exc).__name__}", file=sys.stderr)
+            from memebot.utils.scrub import scrub  # the reason (an HTTP status, a node's message), any key removed
+            print(f"   {r['mint'][:8]}: {type(exc).__name__}: {scrub(str(exc))[:120]}", file=sys.stderr)
         out[kind] += 1
         if i % 25 == 0:
             print(f"   ... {i} of {len(sample)} looked up", file=sys.stderr)
