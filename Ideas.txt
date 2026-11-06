@@ -4295,6 +4295,8 @@ and graduation price curves (`memebot migration-curve`).
     Solana's USDC+USDT supply (free daily data); screen A1, a weekly scan for any fixed-size buyer big next to its
     pool, one decision on Jan 4, 2027. The bar is still USDC lending.
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: A1 ONLY (CHEAP); F3/F4 IF THE PC HAS ROOM
+    Nov 6: A1 SET UP (the owner's yes): research/a1_screen.py (record / read, the frozen rule), a cloud scheduled task
+    every Monday 00:05 UTC Nov 9 - Jan 4 that records, commits and pushes; Jan 4's run reads it once.
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

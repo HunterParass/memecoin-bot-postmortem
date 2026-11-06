@@ -85,10 +85,9 @@ def program_accounts(program: str, size: int, data_slice: dict | None, path: str
     return rpc("getProgramAccounts", [program, cfg], timeout=600.0) or []
 
 
-def dca(path: str | None) -> None:
+def dca_rows(path: str | None) -> list[dict]:
     """Legacy DCA account (289 bytes): user, input mint, output mint, idx, next_cycle_at, in_deposited,
     in_withdrawn, out_withdrawn, in_used, out_received, in_amount_per_cycle, cycle_frequency, ..., created_at."""
-    now = time.time()
     rows = []
     for a in program_accounts(DCA_PROGRAM, 289, None, path):
         raw = base64.b64decode(a["account"]["data"][0])
@@ -96,7 +95,17 @@ def dca(path: str | None) -> None:
         _, nxt, dep, wd, _, used, _, per, freq, _ = struct.unpack_from("<QqQQQQQQqQ", raw, 104)
         created = struct.unpack_from("<q", raw, 280)[0]
         rows.append(dict(inm=inm, outm=outm, nxt=nxt, left=dep - wd - used, per=per, freq=freq, created=created))
-    live = [r for r in rows if r["left"] > 0 and r["nxt"] > now - 3600]
+    return rows
+
+
+def dca_live(rows: list[dict], now: float) -> list[dict]:
+    return [r for r in rows if r["left"] > 0 and r["nxt"] > now - 3600]
+
+
+def dca(path: str | None) -> None:
+    now = time.time()
+    rows = dca_rows(path)
+    live = dca_live(rows, now)
     print(f"{len(rows)} order accounts; {len(live)} live (input left, next cycle within the last hour or later); "
           f"{sum(r['created'] > now - 30 * DAY for r in rows)} created in the last 30 days")
 
@@ -163,6 +172,19 @@ def locks(path: str | None, ahead: float, back: float, liquidity: bool) -> None:
 
 
 def scan(mints: list[str], top: int) -> None:
+    for r in scan_rows(mints, top):
+        regular = [f"{w['wallet'][:6]}: {w['buys']} buys ~{w['gap_s']:.0f} s apart, ~US${w['usd']:,.0f} "
+                   f"({100 * w['usd'] / r['reserve']:.3f}% of the reserve)" if r["reserve"] else w["wallet"][:6]
+                   for w in r["regular"]]
+        print(f"{r['name'][:28]:28} reserve US${r['reserve']:>13,.0f}  {r['prints']} prints over {r['span_h']:5.2f} h  "
+              f"{r['repeat']} repeat buyers  regular: {'; '.join(regular) or 'none'}", flush=True)
+
+
+def scan_rows(mints: list[str], top: int) -> list[dict]:
+    """scan's findings as data, a pool a row (research/a1_screen.py keeps them week by week): its address, name, token,
+    reserve, prints and their span, the repeat buyers and, for the regular ones, each wallet's buys, median gap and
+    size and their sum, and the two coefficients of variation."""
+    out = []
     pools = []
     if top:
         seen = set()
@@ -202,12 +224,13 @@ def scan(mints: list[str], top: int) -> None:
             cv_gap = statistics.pstdev(gaps) / statistics.mean(gaps) if statistics.mean(gaps) else 9.0
             cv_usd = statistics.pstdev(sizes) / statistics.mean(sizes)
             if cv_gap < 0.5 and cv_usd < 0.25:
-                regular.append(f"{w[:6]}: {len(b)} buys ~{statistics.median(gaps):.0f} s apart, "
-                               f"~US${statistics.median(sizes):,.0f} ({100 * statistics.median(sizes) / reserve:.3f}% "
-                               f"of the reserve)" if reserve else w[:6])
-        span = (max(stamps) - min(stamps)) / 3600 if stamps else 0.0
-        print(f"{a['name'][:28]:28} reserve US${reserve:>13,.0f}  {len(stamps)} prints over {span:5.2f} h  "
-              f"{repeat} repeat buyers  regular: {'; '.join(regular) or 'none'}", flush=True)
+                regular.append({"wallet": w, "buys": len(b), "gap_s": statistics.median(gaps),
+                                "usd": statistics.median(sizes), "sum_usd": sum(sizes), "cv_gap": cv_gap,
+                                "cv_usd": cv_usd})
+        out.append({"pool": a["address"], "name": a["name"], "token": token, "reserve": reserve,
+                    "prints": len(stamps), "span_h": (max(stamps) - min(stamps)) / 3600 if stamps else 0.0,
+                    "repeat": repeat, "regular": regular})
+    return out
 
 
 def main() -> None:
