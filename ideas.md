@@ -32,6 +32,12 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 6: SCREEN A1 SET UP (the owner: "set up A1"; e9fb00b, research/a1_screen.py, STATUS item 10). A cloud
+  scheduled task, "A1 weekly scan (memebot)" (trig_01U77CaZr5bMo76HtTXk6Zei), wakes the dedicated session
+  session_01V1muctanJdQGMhCnEt1tF5 (the repo checked out) every Monday 00:05 UTC, Nov 9 - Jan 4: it records
+  the week's scan and pushes research/a1_screen/scan_<date>.json to this branch; Jan 4's run writes the
+  verdict and disables the task. Check after each Monday that a scan landed (`git log -- research/a1_screen`);
+  delete the task after Jan 4 if it is still on. Nothing for the owner to do.
 - Nov 6: T AND M ARE ON HOLD (STATUS section 2, item 6). They read the trade tape from pump.fun's swap-api,
   refused since ~Oct 30; tapeless buys count toward their 1,200 but can't be flagged. Never run `/research
   entities` until doctor shows the tapes since Oct 30. The owner chose to restore the tape, free only: Vybe's
@@ -119,6 +125,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   cherry-pick onto claude/eager-volta-xefnr7.
 - Don't `cd` into an agent's worktree in Bash (the session then treats it as the working directory): use
   `git -C <worktree>` and absolute paths.
+- A cloud scheduled task that starts a FRESH session gets no repository (sources empty) and no connector tools:
+  for this private repo it couldn't clone or push. Give it a dedicated session made with create_session
+  (source_url, outcome_branch) and fire into that (persistent_session_id), with a dry run first.
 - A registered-test fix: check the agent's scratch copy against main (it may predate a merge), apply by hand,
   log it in EXPOSURE_LOG's Amendments with "before any data was read?", and update the test's own docstring.
 
