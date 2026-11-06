@@ -4217,6 +4217,16 @@ and graduation price curves (`memebot migration-curve`).
     through the panel (July 7.4%, Oct 1-16 13.5%); if the rule's did too, F overstates the long-run rate by ~a fifth.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: DROP; NO DAY-LEVEL SIZING; KEEP PLANNING ON +3%
 
+366. Who else trades memecoins, and is our trade crowded? The bot and terminal landscape (Nov 6, round 5)   [RESEARCHED]
+    research/BOT_LANDSCAPE_NOV06.md. Most volume goes through Axiom, Fomo, pump.fun's app, GMGN and Terminal; their
+    fees (0.5-1.3% a trade, 3.5-4.3% a swap all in) cost an app user 1.7-2.6 extra points on our round trip, most of
+    our planned edge. 70-94% of their users lose. The idea "buy late, dump into the buyback" is public since July, and
+    open-source projects trade the window from the other side (buy at the pool's open), all losing where published;
+    no app or bot found sells a preset for our exact trade. Watch: timed exits at 240-310 s (copycats, a 300 s open
+    -source exit) compete with our ~300 s sale for the agent's last buys. Ideas, unbuilt: a crowding meter of sellers
+    and their SOL at g+240..320 s (no prices); a test on F of stalls at ~1.7x and 2x take-profit walls.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: BUILD THE CROWDING METER (MECHANISM ONLY)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

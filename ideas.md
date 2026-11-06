@@ -170,7 +170,8 @@ N1 BOOST crowding (alpha decay), N2 MEV/snipers' cost to us, N3 retail memecoin 
 literature, N5 predictable mechanical flows (BOOST-like buyers), N6 other launchpads + pump.fun changes that
 threaten BOOST, N7 smart-money persistence and copy trading, N8 Monte Carlo: edge vs luck (the owner's "simulate
 10,000 outcomes"; F only), N9 sizing for fat tails, N10 memecoin bot landscape. Merge each as it reports; then a
-short report. Still waiting on the owner's source_population_check table (the chain-vs-board trigger check).
+short report. Merged: N10 bot landscape (Ideas #366). The population check came back (no sign of breakage);
+chain_gaps_check.py --ages 150 is running on the PC (first run hit Helius 429s next to the bot: fixed, 1.5/s).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
