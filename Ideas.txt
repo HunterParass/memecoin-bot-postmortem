@@ -4249,6 +4249,18 @@ and graduation price curves (`memebot migration-curve`).
     like T and M's, comes from pump.fun's trade feed, refused since ~Oct 30 (STATUS section 2, item 6: T/M on hold).
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: REGISTER C ONLY ONCE THE TAPE IS BACK (VYBE)
 
+369. "Simulate 10,000 outcomes": edge or a slower loss? (the owner, Nov 6; round 5)   [ANSWERED]
+    research/EDGE_VS_LUCK_NOV06.md, research/edge_vs_luck_sim.py (F only, the tail study's model, 10,000 paths a
+    world at -3%, 0%, +3%, +4.6% a buy). A simulation can't show an edge, only how far luck moves results. A bad week
+    says almost nothing: losing 10+ stakes in 5 days happens 17% of the time at 0% and 9% at +3% (50/50 odds become
+    ~39/61); at a real +3%, 5+ losing days in a row come in 70% of 90-day runs. Telling +3% from 0% at ~30 buys a day
+    takes ~100 days for 80% confidence, ~225 for 90%, a year for 95%; +3% from -3% ~25/59/94 days. Zero edge looks
+    profitable about half the time at any length; best-of-10 zero-edge tries reach F's +4.6% 58% of the time (why
+    the tests are pre-registered). The certification at +3% gives GO within 90 days only ~4-14% of the time.
+    Proposed (owner's call): a report-only "below the plan" score beside the certification (whole-day bets against
+    "+3% or more"), frozen before its first day: about 2 months to call a -3% truth, about 6 for 0%.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: REGISTER THE "BELOW THE PLAN" LINE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
