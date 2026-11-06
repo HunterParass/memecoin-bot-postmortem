@@ -34,8 +34,11 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 - Nov 6: T AND M ARE ON HOLD (STATUS section 2, item 6). They read the trade tape from pump.fun's swap-api,
   refused since ~Oct 30; tapeless buys count toward their 1,200 but can't be flagged. Never run `/research
-  entities` until the owner chooses: count only buys with a tape (amendment) or restore the tape (Vybe/chain).
-  The same feed blocks the proposed test C (#368) and the decision paths. Vybe's trades API is the lead fix.
+  entities` until doctor shows the tapes since Oct 30. The owner chose to restore the tape, free only: Vybe's
+  free tier is ~310 requests a month (not enough), so it comes from Helius (getTransactionsForAddress, 10
+  credits per 100 full transactions): memebot/data/chain_tape.py, strategies.boost.chain_tape (on), rule-passed
+  coins only (~70k credits a month), backfilled; the crowd at the buy falls back to it too (053486e; logged as
+  an amendment). Unverified until the PC runs it: that the free plan allows the method, its answer's wrapping.
 - Nov 6 population check (chain since Oct 31 vs F's board): same trigger rate (286 vs 260 a day); fewer rule
   buys (61 vs 88: the night skip removes F's 17% night buys, most of the gap); first seen earlier (39% under 62%
   vs 24%: in F no different); more read 0% below the high (46% vs 26%: in F those did better, not worse); 23% of
