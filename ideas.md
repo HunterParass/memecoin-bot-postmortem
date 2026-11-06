@@ -32,6 +32,11 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 6: the owner reports paper losing nearly every day since ~Oct 31 (-10% since the top-up; logged). The
+  suspect that can be checked without results: since Oct 30 the bot finds coins ON-CHAIN (pump.fun blocks the
+  home connection), a different trigger population from F's board (age often unknown so the 12 h check passes,
+  the high unknown so the below-peak check passes, coins the board never listed). Asked the owner to run
+  research/source_population_check.py (counts and shares only) and send its table plus doctor.
 - Oct 30: THE PC IS BACK and updated (doctor: up to date). pump.fun's board AND swap-api answer 403 (Cloudflare)
   from the HOME connection too, so BOOST saw no coin since the update (last trigger ~Oct 21), 11 shadow trades
   can't be scored and the 24 h follow-ups get no candles. The certification still shows test 2 (6 days): the
