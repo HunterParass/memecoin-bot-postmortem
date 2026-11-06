@@ -4227,6 +4227,17 @@ and graduation price curves (`memebot migration-curve`).
     and their SOL at g+240..320 s (no prices); a test on F of stalls at ~1.7x and 2x take-profit walls.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: BUILD THE CROWDING METER (MECHANISM ONLY)
 
+367. What does the research literature say survives in crypto, and how fast do edges like ours decay? (Nov 6, r5)   [RESEARCHED]
+    research/ANOMALY_LITERATURE_NOV06.md (18 anomalies, 61 sources). Nothing new to test: every candidate needs
+    shorting, lives in untradeable microcaps, is a speed race a few bots own, decayed, or we already tested it; every
+    published pump.fun early-entry or graduation-prediction rule failed out of sample. Decay: plan on about half the
+    in-sample edge (McLean & Pontiff, Falck et al.; our +3% plan allows it); crypto edges fade in months to ~3 years;
+    a predictable programmatic buyer gets competed away (S&P inclusion +7.6% -> +0.8%), and BOOST's likeliest end is
+    pump.fun changing the rule. Proposed (owner's call): "D, the BOOST crowding watch", a weekly alarm from counts,
+    amounts and timings only (climb buyers and SOL, sellers at g+0..300 s, tips, manufactured graduations). Corrected
+    two retracted preprints in our docs (arXiv 2607.02823's "Telegram ~9x" and 2607.02795's "1,012 rings").
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: BUILD D WITH #366'S METER
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

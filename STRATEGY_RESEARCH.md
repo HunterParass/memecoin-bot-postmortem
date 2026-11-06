@@ -45,7 +45,7 @@ compete (curve strategy stays **off** by default). Holding memecoins is worse th
   **A link to someone else's tweet: 1.1%**, despite attracting the *most* volume.
   "Riding a tweet pumps the chart without building a coin." (Medium, Poump Lab, Sept 2026)
 - Telegram channel present: 1.49% vs 0.17% graduation (8.9×), the largest hazard ratio in the
-  832k-launch survival study. (Strong, arXiv 2607.02823)
+  832k-launch survival study. (arXiv 2607.02823;(CORRECTED Nov 6, research/ANOMALY_LITERATURE_NOV06.md: the preprint was revised into a negative finding; its data saw only ~6 min after each launch, and v4 reports the model fails on a later holdout, AUROC 0.86 in sample, 0.46 out: the ~9x lift is unreliable)
 - → **Built:** the bot now classifies X links (profile / community / tweet) and scores a
   tweet-link as a *negative* signal.
 
