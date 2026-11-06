@@ -32,6 +32,11 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 6 population check (chain since Oct 31 vs F's board): same trigger rate (286 vs 260 a day); fewer rule
+  buys (61 vs 88: the night skip removes F's 17% night buys, most of the gap); first seen earlier (39% under 62%
+  vs 24%: in F no different); more read 0% below the high (46% vs 26%: in F those did better, not worse); 23% of
+  unknown age vs 0% (the 12 h check passes them; in F coins over 2 h old did worse but were ~5% of buys). No sign
+  the bot is broken; the one gap is the unknown ages: offered a mechanism-only check of how many are old.
 - Nov 6 doctor (mechanics): chain scan working (280 triggers in 24 h; F's board median was 197 a day), the
   GeckoTerminal fallback IS on (60 results from it in 24 h), certification test 3 (5875f66c) 4 days written,
   36 shadow trades unscored 7+ h, curve tapes 0 and decision paths 0 complete (both need swap-api's trades:
