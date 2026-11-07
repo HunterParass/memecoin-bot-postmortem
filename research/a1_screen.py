@@ -4,9 +4,11 @@ A mechanism screen, no prices or returns: a regular, fixed-size buyer that is bi
 BOOST is (pump.fun's buyback, ~0.36% of the pool a buy). FROZEN Nov 6, before the first scan:
 
 - WHAT RUNS: each Monday 00:00-01:00 UTC from 2026-11-09 to 2027-01-04 (9 scans), `record`: research/
-  mechanical_flows_probe.py's scan of the 40 busiest Solana pools (pump.fun's venues left out: BOOST blinding), its scan
-  of the two largest pools of PUMP, RAY, MPLX, JTO, ORCA, JUP and BONK, and the live orders of Jupiter's legacy DCA
-  program. Each scan is kept as research/a1_screen/scan_<UTC date>.json.
+  mechanical_flows_probe.py's scan of the 40 busiest Solana pools once pump.fun's venues and coins (BOOST blinding)
+  and stable pairs are left out, its scan of the two largest pools of PUMP, RAY, MPLX, JTO, ORCA, JUP and BONK, and the
+  live orders of Jupiter's legacy DCA program. Each scan is kept as research/a1_screen/scan_<UTC date>.json. (Nov 6,
+  before the first scan: the probe read only the top 40 before leaving pump.fun's out, 8 pools, so it now pages on to
+  40; and graduated pump.fun coins on other venues are left out too: EXPOSURE_LOG.md, Amendments.)
 - A CANDIDATE: one wallet in one pool with 10+ buys among the pool's last 300 prints, its gaps' coefficient of
   variation under 0.5 and its sizes' under 0.25, its median buy >= 0.25% of the pool's reserve, its buys in the window
   adding to >= 2% of the reserve, seen in 2+ weekly scans (the same wallet and pool). Not a candidate: a wallet filling

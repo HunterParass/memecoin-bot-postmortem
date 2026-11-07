@@ -14,7 +14,8 @@ and nothing reads pump.fun's own venues or the bot's journal. Public endpoints, 
       --liquidity adds each token's DEX reserve and 24 h volume today (GeckoTerminal).
 
   python research/mechanical_flows_probe.py scan --top 20 | MINT [MINT ...]
-      GeckoTerminal's last 300 trade prints (each US$100+) in the busiest Solana pools (pump.fun's venues left out),
+      GeckoTerminal's last 300 trade prints (each US$100+) in the --top busiest Solana pools after pump.fun's venues,
+      pump.fun's coins and stable pairs are left out (paging on until that many remain),
       or in each listed token's two largest pools: wallets with 5+ buys, how regular their timing and size are, and a
       buy's size against the pool's reserve. "regular" = gaps' and sizes' coefficients of variation under 0.5 / 0.25.
 
@@ -188,19 +189,30 @@ def scan_rows(mints: list[str], top: int) -> list[dict]:
     pools = []
     if top:
         seen = set()
-        for page in (1, 2):
+        # pump.fun's venues and stable pairs fill most of the busiest pools (Nov 6: 8 of the top 40 were left), so
+        # page on until `top` remain; GeckoTerminal serves at most 10 pages of 20
+        for page in range(1, 11):
+            if len(pools) >= top:
+                break
             for p in gt(f"/pools?page={page}&sort=h24_volume_usd_desc")["data"]:
                 base = p["relationships"]["base_token"]["data"]["id"].split("_", 1)[1]
                 quote = p["relationships"]["quote_token"]["data"]["id"].split("_", 1)[1]
                 dex = p["relationships"]["dex"]["data"]["id"]
                 stable_pair = base in USD | {SOL} and quote in USD | {SOL}
-                if dex.startswith("pump") or stable_pair or (base, quote) in seen:
+                # pump.fun's coins (their mints end in "pump") also trade on other venues once graduated: left out
+                # too, so no BOOST coin's later fate is read (BOOST blinding)
+                pump_coin = base.endswith("pump") or quote.endswith("pump")
+                if dex.startswith("pump") or pump_coin or stable_pair or (base, quote) in seen:
                     continue
                 seen.add((base, quote))
                 pools.append((p, base))
         pools = pools[:top]
     for mint in mints:
         pools += [(p, mint) for p in gt(f"/tokens/{mint}/pools?page=1")["data"][:2]]
+    unique: dict = {}   # a token's own pool may also be among the busiest: scan it once
+    for p, token in pools:
+        unique.setdefault(p["attributes"]["address"], (p, token))
+    pools = list(unique.values())
     for p, token in pools:
         a = p["attributes"]
         reserve = float(a.get("reserve_in_usd") or 0)

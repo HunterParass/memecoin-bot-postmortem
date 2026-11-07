@@ -62,3 +62,37 @@ def test_a_scan_with_no_answers_is_not_saved(tmp_path, monkeypatch):
     path = a1.record(ts(2026, 11, 9))
     assert path.name == "scan_2026-11-09.json" and json.loads(path.read_text())["dca_ok"] is False
     assert "couldn't be read on 2026-11-09" in a1.read(ts(2026, 11, 10))
+
+
+def test_the_busiest_pools_page_on_past_pump_funs_and_each_pool_is_scanned_once(monkeypatch):
+    """Nov 6's live scan: pump.fun's venues and stable pairs filled 32 of the top 40, leaving 8 pools; the probe now
+    pages on until 40 remain, leaves out pump.fun's coins on other venues, and scans a token's pool that is also among
+    the busiest once."""
+    sys_path_probe = RESEARCH / "mechanical_flows_probe.py"
+    spec = importlib.util.spec_from_file_location("mfp_test", sys_path_probe)
+    mf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mf)
+
+    def pool(i, dex="raydium", base=None):
+        return {"attributes": {"address": f"POOL{i}", "name": f"T{i} / SOL", "reserve_in_usd": "1000"},
+                "relationships": {"base_token": {"data": {"id": f"solana_{base or f'T{i}'}"}},
+                                  "quote_token": {"data": {"id": f"solana_{mf.SOL}"}}, "dex": {"data": {"id": dex}}}}
+
+    calls = []
+
+    def gt(path):
+        calls.append(path)
+        if path.startswith("/pools?page="):
+            page = int(path.split("=")[1].split("&")[0])
+            return {"data": [pool(page * 100 + i, "pumpswap" if i % 5 else "raydium",
+                                  "COINpump" if (page, i) == (1, 5) else None) for i in range(20)]}
+        if path.startswith("/tokens/"):
+            return {"data": [pool(100, base="TOK"), pool(999, base="TOK")]}
+        return {"data": []}
+
+    monkeypatch.setattr(mf, "gt", gt)
+    rows = mf.scan_rows(["TOK"], 10)
+    assert sum(c.startswith("/pools?page=") for c in calls) == 3      # 4 non-pump pools a page: 3 pages for 10
+    addresses = [r["pool"] for r in rows]
+    assert len(addresses) == len(set(addresses)) == 11                # 10 busiest + POOL999 (POOL100 already in)
+    assert "POOL105" not in addresses                                 # a graduated pump.fun coin on Raydium
