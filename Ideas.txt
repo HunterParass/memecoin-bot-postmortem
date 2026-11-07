@@ -4263,6 +4263,10 @@ and graduation price curves (`memebot migration-curve`).
     Proposed (owner's call): a report-only "below the plan" score beside the certification (whole-day bets against
     "+3% or more"), frozen before its first day: about 2 months to call a -3% truth, about 6 for 0%.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: REGISTER THE "BELOW THE PLAN" LINE
+    Nov 7: BUILT (the owner's yes): memebot/strategy/below_plan.py in `memebot report`, report only, from Nov 8 on
+    the certification's written days, indexed by OFFERED buys (the admitted count depends on results: a
+    first table by it was skewed, -2.8 to +9 stakes). research/below_plan_design.py: false alarms 3-4% by 18
+    months with the plan true; at 0% 48-56% by 6 months; at -3% 70-80% by 3 months.
 
 370. Other launchpads, and what pump.fun changed since mid-October (Nov 6, round 5)   [RESEARCHED + A FIX]
     research/LAUNCHPADS_NOV06.md, research/launchpad_probe.py, research/boost_rhythm_study.py. No other launchpad

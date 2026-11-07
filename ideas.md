@@ -36,8 +36,8 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 ## 2. Where things stand
 
 - Nov 7: THE OWNER SAID YES TO ALL THREE ("I don't see why we wouldn't"): test C (registered: research/
-  crowd_test.py, `/research crowd`; starts after T and M's read), the "below the plan" score (building), crowding
-  watch D (after N1 reports).
+  crowd_test.py, `/research crowd`; starts after T and M's read), the "below the plan" score (built:
+  memebot/strategy/below_plan.py, in `memebot report` from Nov 8, report only), crowding watch D (building).
 - Nov 7: THE AGE CHECK CAME BACK (chain_gaps_check.py --ages 150, mechanism only): of 150 chain triggers of
   unknown age (439 of 1,938 since Oct 31), 82% under 2 h, 6% 2-12 h, 1% over 12 h, 11% still unknown after
   20,000 signatures (very busy curves), none failed. So at most ~4% of triggers are or may be over 2 h (F: ~5%
