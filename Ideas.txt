@@ -4339,6 +4339,16 @@ and graduation price curves (`memebot migration-curve`).
     240-306 s, sales right after an agent buy; Helius ~30k credits a month): the core of crowding watch D.
     IMPORTANCE 3 | RISK - | COST ~30k credits/month | EFFORT medium | MY CALL: BUILD AS PART OF D (OWNER SAID YES)
 
+376. Smart money: is wallet skill persistent, and can following it pay? (Nov 7, round 5, N7)   [RESEARCHED: NO]
+    research/SMART_MONEY_NOV06.md, research/smart_money_study.py (public RPC; ranked on September, frozen, then
+    measured on Oct 1-14; nothing read after Oct 15). Skill persists only as an ordering (Spearman +0.40
+    [+0.05, +0.68], 23 wallets) and mostly at the bottom; the level fell for everyone. Copying September's best
+    "copyable" wallets 2 s behind lost 22.8% a trade in October [-37, -10] (pre-registered verdict NO); copying
+    everyone lost 22-24%. Wallets rotate (3 of the 7 best made no October trade). As a BOOST filter on F: only 23
+    rule buys had a skilled wallet in the 300 s before, no lead (as #180, #205). Keep `copytrade` off; nothing to
+    build. Backlog only: a "dumb money is buying" warning (weak for BOOST).
+    IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING TO BUILD
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

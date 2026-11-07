@@ -203,16 +203,16 @@ Notes for that report (one line a topic, as merged):
 N1 BOOST crowding (alpha decay), N2 MEV/snipers' cost to us, N3 retail memecoin behaviour, N4 crypto anomaly
 literature, N5 predictable mechanical flows (BOOST-like buyers), N6 other launchpads + pump.fun changes that
 threaten BOOST, N7 smart-money persistence and copy trading, N8 Monte Carlo: edge vs luck (the owner's "simulate
-10,000 outcomes"; F only), N9 sizing for fat tails, N10 memecoin bot landscape. Merge each as it reports; then a
-short report. Merged: N10 bot landscape (#366), N4 anomaly literature (#367), N3 retail behaviour (#368), N8 edge vs
-luck (#369: a bad week means almost nothing; +3% vs 0% takes ~100-365 days), N6 launchpads (#370: no other BOOST;
-pump.fun sped the buyback up on Nov 4, last buy ~327 s; a fixed 312 s alarm built), N9 sizing (#371: the tail
-study's live sizing would freeze after one loss: corrected), N5 mechanical flows (#372: no second BOOST anywhere;
-F3, F4 and screen A1 proposed), N2 MEV/snipers (#374: ~0.1 points a round trip; sandwich-check must be rebuilt from
-the chain before live; 54% of boosted pools are farmed, a risk to BOOST), N1 crowding (#375: the crowd was there
-when F was measured; no sign it grew beyond July-August's level; 1-1.5 SOL a coin of extra selling would cancel the
-edge, so watch it: D). The population check came back (no sign of breakage); the age check too (Nov 7: 1% over 12
-h).
+10,000 outcomes"; F only), N9 sizing for fat tails, N10 memecoin bot landscape. ALL 10 MERGED by Nov 7: N10 bot
+landscape (#366), N4 anomaly literature (#367), N3 retail behaviour (#368), N8 edge vs luck (#369: a bad week means
+almost nothing; +3% vs 0% takes ~100-365 days), N6 launchpads (#370: no other BOOST; pump.fun sped the buyback up on
+Nov 4, last buy ~327 s; a fixed 312 s alarm built), N9 sizing (#371: the tail study's live sizing would freeze after
+one loss: corrected), N5 mechanical flows (#372: no second BOOST anywhere; F3, F4 and screen A1 proposed), N2
+MEV/snipers (#374: ~0.1 points a round trip; sandwich-check must be rebuilt from the chain before live; 54% of
+boosted pools are farmed, a risk to BOOST), N1 crowding (#375: the crowd was there when F was measured; no sign it
+grew beyond July-August's level; 1-1.5 SOL a coin of extra selling would cancel the edge, so watch it: D), N7 smart
+money (#376: copying wallets lost ~23% a trade out of sample; no BOOST filter; nothing to build). The population
+check came back (no sign of breakage); the age check too (Nov 7: 1% over 12 h).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
