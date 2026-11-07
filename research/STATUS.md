@@ -267,6 +267,9 @@ is an execution check, not a profitability test:
   open stake counts as lost, and fees, failures and retries are included.
 - **Pause on:** any unexplained balance or position mismatch, a duplicate or unexpected transaction, an unknown
   outcome, a program change, or a confirmed sandwich.
+  (Nov 7, research/MEV_SNIPERS_NOV06.md: today's `memebot sandwich-check` can't confirm one: it looks inside one
+  block, where 6% of sandwiches now are, and reads pump.fun's blocked trade list. Rebuild it from the chain,
+  across 12 slots, before the first real trade; MEV costs us ~0.1 points a round trip, nothing to change.)
 - **Timing:** no entry on a quote over 2 s old. Pause after a decision-to-landing delay over 20 s, or 2 over 10 s in
   the last 10.
 - **Costs:** after 20 round trips, pause if execution drag is more than 2 points over the model.

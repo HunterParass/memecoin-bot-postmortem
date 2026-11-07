@@ -4308,6 +4308,21 @@ and graduation price curves (`memebot migration-curve`).
     only if a registered test shows the chain era's triggers doing worse than the board's.
     IMPORTANCE 1 | RISK low | COST ~750 credits/month | EFFORT small | MY CALL: NOT NOW
 
+374. Snipers, sandwich bots and the buyback's company (Nov 7, round 5, N2)   [RESEARCHED: COSTS ~0.1 POINTS]
+    research/MEV_SNIPERS_NOV06.md, research/mev_probe.py (read-only, public RPC; mechanism only). Sandwiches on
+    pump.fun went "wide" (legs in different blocks, 96% of them), which the Oct 5 same-slot study and `memebot
+    sandwich-check` can't see. Read across 12 slots on 4 BOOST coins: 22 of 345 curve buys of our size (6.4%)
+    inside a sandwich-shaped round trip, ~0.06 points a buy (an upper bound: they look like scalpers); 0 of 144
+    sales. pump.fun's 1.25% a leg means a bot needs ~1.3 SOL of victims: re-measure before stakes past ~1 SOL.
+    The buyback agent isn't front-run, but others sell 1.4 SOL into each purchase within ~1 s (already the cost
+    model's 2 s lateness). New: 21 of 39 boosted pools (54%) were farmed instantly (whole curve bought in a
+    block, migrated, held for the buyback): our bot never sees them, but pump.fun may close the loophole, which
+    could change BOOST; the buyback monitor would show it. Keep the 8%/10% limits and own-RPC sending; no Jito,
+    relays, splitting or random timing. BEFORE REAL MONEY: rebuild `memebot sandwich-check` from the chain
+    (find_wide / is_core, ~20-60 reads a fill) and record each fill's slot and place in the block. Optional:
+    `mev-protect=true` on the Helius Sender path if built; a weekly farmed-share line.
+    IMPORTANCE 2 | RISK - | COST - | EFFORT check: small-medium | MY CALL: BUILD THE CHECK BEFORE LIVE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
