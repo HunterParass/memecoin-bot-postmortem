@@ -35,6 +35,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 7: THE OWNER SAID YES TO ALL THREE ("I don't see why we wouldn't"): test C (registered: research/
+  crowd_test.py, `/research crowd`; starts after T and M's read), the "below the plan" score (building), crowding
+  watch D (after N1 reports).
 - Nov 7: THE AGE CHECK CAME BACK (chain_gaps_check.py --ages 150, mechanism only): of 150 chain triggers of
   unknown age (439 of 1,938 since Oct 31), 82% under 2 h, 6% 2-12 h, 1% over 12 h, 11% still unknown after
   20,000 signatures (very busy curves), none failed. So at most ~4% of triggers are or may be over 2 h (F: ~5%
@@ -206,8 +209,10 @@ luck (#369: a bad week means almost nothing; +3% vs 0% takes ~100-365 days), N6 
 pump.fun sped the buyback up on Nov 4, last buy ~327 s; a fixed 312 s alarm built), N9 sizing (#371: the tail
 study's live sizing would freeze after one loss: corrected), N5 mechanical flows (#372: no second BOOST anywhere;
 F3, F4 and screen A1 proposed), N2 MEV/snipers (#374: ~0.1 points a round trip; sandwich-check must be rebuilt from
-the chain before live; 54% of boosted pools are farmed, a risk to BOOST). The population check came back (no sign of
-breakage); the age check too (Nov 7: 1% over 12 h).
+the chain before live; 54% of boosted pools are farmed, a risk to BOOST), N1 crowding (#375: the crowd was there
+when F was measured; no sign it grew beyond July-August's level; 1-1.5 SOL a coin of extra selling would cancel the
+edge, so watch it: D). The population check came back (no sign of breakage); the age check too (Nov 7: 1% over 12
+h).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

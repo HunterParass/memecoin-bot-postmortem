@@ -151,6 +151,12 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
    give-up [+0.003, +0.093], ~+0.7 points a rule buy, on only 13 late graduates. Reads once: PARK (build it as a
    shadow line, then paper), SELL (the time stop stays) or INCONCLUSIVE (nothing is built).
 
+11. **#368, test C: does a broad crowd at the buy predict the jackpots? (registered Nov 7, research/crowd_test.py):**
+    Telegram `/research crowd` (or `python research/crowd_test.py`). It starts the first UTC midnight after T and
+    M are read (item 6), so no buy is in both, and reads once at 1,200 closed scored buys or 60 days (~8-9
+    weeks). Before that a run shows counts only. CROWD PREDICTS: build a shadow sizing line, then decide;
+    NOT SHOWN or INSUFFICIENT: nothing changes. Needs the chain tape working (doctor's curve trades above 0).
+
 10. **#372, screen A1, a second BOOST? (registered Nov 6, research/MECHANICAL_FLOWS_NOV06.md):** nothing for the home PC.
     A cloud scheduled task runs `python research/a1_screen.py record` every Monday 00:05 UTC from Nov 9 to
     Jan 4 and pushes each scan (research/a1_screen/). It reads once on Jan 4: FOUND (a regular, fixed-size buyer

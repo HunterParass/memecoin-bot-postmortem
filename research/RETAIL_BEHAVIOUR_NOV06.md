@@ -202,6 +202,11 @@ Why it might not hold:
 
 ### 4.4 How to test it without peeking: test C (a proposal for the owner)
 
+**Registered Nov 7 (the owner's yes): research/crowd_test.py.** As below, with the two open points settled:
+the data comes from the chain since Nov 6 (memebot/data/chain_tape.py), and C's window starts the first UTC
+midnight after the newest trigger T and M are read on, so no buy is in both tests. Its docstring is the
+frozen text.
+
 **C: an organic crowd at the buy predicts jackpots.** Freeze in one commit, before any of its data is read:
 - **Population:** rule buys the bot's own look could make (certify.eligible, as the certification counts), daytime
   and night alike, closed, with all three crowd numbers recorded at or before the buy (their *_obs_at); the fixed 300 s

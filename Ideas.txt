@@ -4248,6 +4248,9 @@ and graduation price curves (`memebot migration-curve`).
     #203). Proposed test C (owner's call): freeze it, read once at 1,200 scored buys or 60 days. Blocker: its data,
     like T and M's, comes from pump.fun's trade feed, refused since ~Oct 30 (STATUS section 2, item 6: T/M on hold).
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: REGISTER C ONLY ONCE THE TAPE IS BACK (VYBE)
+    Nov 7: C REGISTERED (the owner's yes): research/crowd_test.py, `/research crowd`. The tape is back from the
+    chain (Helius, not Vybe); C starts the first UTC midnight after T and M are read (no buy in both) and
+    reads once at 1,200 closed scored buys or 60 days.
 
 369. "Simulate 10,000 outcomes": edge or a slower loss? (the owner, Nov 6; round 5)   [ANSWERED]
     research/EDGE_VS_LUCK_NOV06.md, research/edge_vs_luck_sim.py (F only, the tail study's model, 10,000 paths a
@@ -4322,6 +4325,19 @@ and graduation price curves (`memebot migration-curve`).
     (find_wide / is_core, ~20-60 reads a fill) and record each fill's slot and place in the block. Optional:
     `mev-protect=true` on the Helius Sender path if built; a weekly farmed-share line.
     IMPORTANCE 2 | RISK - | COST - | EFFORT check: small-medium | MY CALL: BUILD THE CHECK BEFORE LIVE
+
+375. Is the BOOST trade getting crowded? (Nov 7, round 5, N1)   [RESEARCHED: NO EVIDENCE OF EROSION]
+    research/BOOST_CROWDING_NOV06.md, research/boost_crowding_study.py (public RPC, 37 boosted graduations Jul 21
+    - Nov 6; mechanism only after Oct 17). The play was public from day one (pump.fun's Jul 21 post, KuCoin's Jul
+    22 explainer, a dozen open parsers); no tool sells it ready-made. The crowd formed in BOOST's first weeks: 20-
+    50 wallets buy each coin's last stretch, a median 8-14 dump half their bag by 6 min, mostly by ~90-105 s, and
+    take ~10-17 SOL out before our sale against the agent's ~15. F's +4.6% was measured with it there. After Oct
+    17: dumpers +3.3 a coin (the one clear change), the share of the bag sold before our sale unchanged in median;
+    14% of their sale SOL now at 240-294 s (was 1-5%): watch it. Each extra SOL out before our sale costs ~2 points
+    a buy, so 1-1.5 SOL of real crowding would cancel the edge, and only the blinded tests can see that. Proposed:
+    a crowd-at-the-exit line in the buyback monitor (share of the late bag sold before 294 s, dumpers, sales at
+    240-306 s, sales right after an agent buy; Helius ~30k credits a month): the core of crowding watch D.
+    IMPORTANCE 3 | RISK - | COST ~30k credits/month | EFFORT medium | MY CALL: BUILD AS PART OF D (OWNER SAID YES)
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
