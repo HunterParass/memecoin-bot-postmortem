@@ -32,6 +32,14 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 7: THE AGE CHECK CAME BACK (chain_gaps_check.py --ages 150, mechanism only): of 150 chain triggers of
+  unknown age (439 of 1,938 since Oct 31), 82% under 2 h, 6% 2-12 h, 1% over 12 h, 11% still unknown after
+  20,000 signatures (very busy curves), none failed. So at most ~4% of triggers are or may be over 2 h (F: ~5%
+  of buys). Entries the same as F's (decided 0.884 vs 0.889, filled 0.891 vs 0.894, p90 0.938 vs 0.946); 9%
+  first seen at 40%+, 68% of those read 0% below (in F such coins did better). VERDICT: the on-chain finder
+  isn't what's losing; nothing found says the bot is broken. That doesn't show the edge is still there: the
+  certification and the registered tests decide that. Asked the owner to `memebot update` to 53eb2e7 (chain
+  tape + 312 s alarm; fingerprint unchanged, 1eef0f8e) and send doctor.
 - Nov 6: SCREEN A1 SET UP (the owner: "set up A1"; e9fb00b, research/a1_screen.py, STATUS item 10). A cloud
   scheduled task, "A1 weekly scan (memebot)" (trig_01U77CaZr5bMo76HtTXk6Zei), wakes the dedicated session
   session_01V1muctanJdQGMhCnEt1tF5 (the repo checked out) every Monday 00:05 UTC, Nov 9 - Jan 4: it records
@@ -194,8 +202,8 @@ short report. Merged: N10 bot landscape (#366), N4 anomaly literature (#367), N3
 vs luck (#369: a bad week means almost nothing; +3% vs 0% takes ~100-365 days), N6 launchpads (#370: no other
 BOOST; pump.fun sped the buyback up on Nov 4, last buy ~327 s; a fixed 312 s alarm built), N9 sizing (#371: the
 tail study's live sizing would freeze after one loss: corrected), N5 mechanical flows (#372: no second BOOST
-anywhere; F3, F4 and screen A1 proposed). The population check came back (no sign of breakage);
-chain_gaps_check.py --ages 150 is running on the PC (first run hit Helius 429s next to the bot: fixed, 1.5/s).
+anywhere; F3, F4 and screen A1 proposed). The population check came back (no sign of breakage); the age check
+too (Nov 7: 1% over 12 h).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

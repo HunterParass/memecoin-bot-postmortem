@@ -4298,6 +4298,16 @@ and graduation price curves (`memebot migration-curve`).
     Nov 6: A1 SET UP (the owner's yes): research/a1_screen.py (record / read, the frozen rule), a cloud scheduled task
     every Monday 00:05 UTC Nov 9 - Jan 4 that records, commits and pushes; Jan 4's run reads it once.
 
+373. The high the on-chain finder couldn't see (Nov 7, from chain_gaps_check.py)   [IDEA, LOW]
+    Since Oct 30 the bot finds coins on-chain and knows a coin's high only from when it first saw it. 9% of
+    triggers were first seen at 40%+ of the graduation price and 68% of those read 0% below their high, so an
+    earlier, unseen high could have failed the 15% below-peak check. The chain tape (#137's trades before the
+    trigger, memebot/data/chain_tape.py) could give the true high at the decision for those coins only (~25 a
+    day, ~750 credits a month) at the cost of one ~1-2 s call before the buy. Not worth building now: in F the
+    coins reading 0% below did better, not worse, and it changes the rule (a new certification test). Revisit
+    only if a registered test shows the chain era's triggers doing worse than the board's.
+    IMPORTANCE 1 | RISK low | COST ~750 credits/month | EFFORT small | MY CALL: NOT NOW
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
