@@ -173,6 +173,12 @@ second score under the certification's, report only. The certification can only 
 alarm. From Nov 8 on the certification's written days. If the edge were 0% it would warn within ~6 months about
 half the time; at -3% within ~3 months most of the time. It never trades or changes a setting.
 
+**Crowding watch D (Nov 7, your yes; memebot/strategy/crowd_watch.py):** `memebot doctor` and `report` show who
+else sells into the buyback before our sale, on ~10 of the bot's boosted coins a day: how much of the last
+stretch's bags is out before 294 s, how many dump, how much lands around our sale, and the share of farmed
+coins, beside the research's numbers. Tokens, counts and times only. It gets an alert once it has ~4 weeks of
+its own baseline (about Dec 8).
+
 **The sixth outside review (Oct 21, research/REVIEW_OCT15.md):** keep paper mode. The certification is advisory
 and the old gate still decides. A GO, from either, must never turn real money on by itself: it is followed by the
 checks below and your own decision. What changed:

@@ -479,6 +479,9 @@ class BoostStrategyConfig(StrategyToggle):
     # their rhythm, who signs, the share boosted; ~3 RPC requests a coin, its own client); a message when they change.
     # Alerts only: nothing in the trading reads it (only the on-chain switch, boost_enabled, pauses buys).
     buyback_watch: bool = True
+    # Nov 7, crowding watch D (strategy/crowd_watch.py): who else sells into the buyback before our sale, on ~10 of
+    # the bot's boosted coins a day (tokens, counts and times only; ~25k Helius credits a month; Helius only)
+    crowd_watch: bool = True
     buyback_watch_per_hour: float = Field(default=12.0, ge=0)
 
 

@@ -4342,6 +4342,13 @@ and graduation price curves (`memebot migration-curve`).
     a crowd-at-the-exit line in the buyback monitor (share of the late bag sold before 294 s, dumpers, sales at
     240-306 s, sales right after an agent buy; Helius ~30k credits a month): the core of crowding watch D.
     IMPORTANCE 3 | RISK - | COST ~30k credits/month | EFFORT medium | MY CALL: BUILD AS PART OF D (OWNER SAID YES)
+    Nov 7: D BUILT (the owner's yes): memebot/strategy/crowd_watch.py (strategies.boost.crowd_watch, on; Helius
+    only). ~10 of the bot's boosted coins a day, 10 min after graduation: the curve's last stretch (chain
+    tape), the top 10 late buyers' token accounts (derived, so closed ones count) to 360 s, the agent's buy
+    slots; kept: late buyers, the followed bags' share out before 294 s, dumpers, their share out at 240-306
+    s, outgoing transactions 0-2 slots after an agent buy against chance; and the farmed share of the other
+    boosted coins (#374). Tokens, counts, slots and times only. In `memebot report` and doctor as 7-day
+    medians beside the research's numbers; no alert until ~4 weeks of baseline. ~25k credits a month.
 
 376. Smart money: is wallet skill persistent, and can following it pay? (Nov 7, round 5, N7)   [RESEARCHED: NO]
     research/SMART_MONEY_NOV06.md, research/smart_money_study.py (public RPC; ranked on September, frozen, then

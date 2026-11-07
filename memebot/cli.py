@@ -378,6 +378,15 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             bb_rpc.meter_tag = "rpc:buyback"
             clients.append(bb_rpc)
             engine.buyback_watch = BuybackWatch(store, bb_rpc, bc.buyback_watch_per_hour)
+            if bc.crowd_watch and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
+                from .data.chain_tape import ChainTape
+                from .strategy.crowd_watch import CrowdWatch
+
+                # its own slow client: a coin's ~30 reads wait for nothing the bot trades on
+                cw_rpc = SolanaRpc(cfg.api.rpc_url, 0.5, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=0)
+                cw_rpc.meter_tag = "rpc:crowd"
+                clients.append(cw_rpc)
+                engine.crowd_watch = CrowdWatch(store, cw_rpc, ChainTape(cw_rpc))
         if bc.scan_source != "board":
             from .data.curve_feed import ScanSources, feed_for
 
@@ -1618,7 +1627,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         bbl = book.buyback_line(awake, now)
         if bbl:
             plain(bbl)
-        for line in buyback_watch_lines(store, now):   # the buyback itself, read from the chain (mechanism only)
+        from .strategy.crowd_watch import report_lines as crowd_watch_lines
+
+        for line in buyback_watch_lines(store, now) + crowd_watch_lines(store, now):   # read from the chain (mechanism)
             plain(line)
         cap = book.capture_line(now)
         for line in book.daily_lines(now) + book.jackpot_lines(now) + ([cap] if cap else []) \
@@ -2582,6 +2593,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             from .strategy.buyback_watch import doctor_lines
 
             for ok, text in doctor_lines(store, now):   # pump.fun's buyback on-chain and its switch
+                line(ok, text)
+            from .strategy.crowd_watch import doctor_lines as crowd_lines
+
+            for ok, text in crowd_lines(store, now):   # who else sells into the buyback (mechanism only, Nov 7)
                 line(ok, text)
         from .utils.usage import doctor_lines as usage_lines
 
