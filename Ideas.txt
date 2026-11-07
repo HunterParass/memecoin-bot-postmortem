@@ -4349,6 +4349,10 @@ and graduation price curves (`memebot migration-curve`).
     s, outgoing transactions 0-2 slots after an agent buy against chance; and the farmed share of the other
     boosted coins (#374). Tokens, counts, slots and times only. In `memebot report` and doctor as 7-day
     medians beside the research's numbers; no alert until ~4 weeks of baseline. ~25k credits a month.
+    Checked on real coins (Nov 7, public RPC, counts only): an organic boosted coin read 8 late buyers, 7
+    followed, 5 dumpers, 0 sales right after an agent buy (0.6 by chance); the farm check called 6 of 8 recent
+    boosted coins farmed (N2: 21 of 39). Its first version counted the curve's newest signatures, which
+    bots fill after every migration: fixed before the commit, counted back from the migration.
 
 376. Smart money: is wallet skill persistent, and can following it pay? (Nov 7, round 5, N7)   [RESEARCHED: NO]
     research/SMART_MONEY_NOV06.md, research/smart_money_study.py (public RPC; ranked on September, frozen, then
