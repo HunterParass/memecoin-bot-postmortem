@@ -4384,6 +4384,18 @@ and graduation price curves (`memebot migration-curve`).
     coins over 1 h made -8% a buy in every period; dropping them lifts the rest +5.5% -> +7.5%).
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: ASK THE OWNER ABOUT THE 1 H SHADOW VARIANT
 
+379. Code review of the Nov 6-7 builds (Nov 8, round 6, REVIEW14)   [FIXED: 5 BUGS + A1's DCA MATCH]
+    research/REVIEW14_NOV08.md, tests/test_review14_nov08.py. Fixed: crowd watch D failed a whole coin when a top
+    late buyer's token account was closed (D's sample biased to holders); an empty chain answer was saved as a
+    tape (never re-read); the chain tape is read 120 s after the trigger (CHAIN_TAPE_DELAY_S; Helius indexes
+    finalized blocks); doctor's tape coverage counts buys past the 14-day backfill as given up; A1 saved a pool
+    twice. And (mine) A1's DCA flag now matches gap and size. Verified against primary sources: Helius's
+    getTransactionsForAddress billing and answer shape, pump.fun's TradeEvent layout. Open (owner's call): the
+    crowd-at-the-buy chain fallback runs for every coin reaching the buy level, not only the rule's buys:
+    ~20-60k credits a month unbudgeted (gate it on budget_tight or move it to rule-passed coins before test C
+    starts); D ranks late buyers by tokens bought, not held.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: DECIDE THE CROWD FALLBACK WITH THE RPC CUT
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

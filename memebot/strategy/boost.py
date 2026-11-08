@@ -181,6 +181,9 @@ CLOSED_CHECKS = 5              # lookups a resolver pass keeps for closed trades
 SLOW_CHECK_AFTER_S, SLOW_CHECK_EVERY_S, NEAR_GRAD_FRAC = 1800.0, 600.0, 0.75
 TAPE_PAGES = 3                 # up to 300 curve trades before each trigger (one request per 100)
 TAPE_DELAY_S = 20.0            # let pump.fun's trade index catch up with the trigger first
+# the chain (data/chain_tape.py) indexes finalized blocks (~13 s behind) and its lag isn't published; its filter is the
+# trigger's time, so a later read can only hold more of the trades before it, never fewer (REVIEW14, Nov 8)
+CHAIN_TAPE_DELAY_S = 120.0
 TAPE_TRIES = 3
 RETRY_AFTER_S = 300.0          # pump.fun answers bursts with "wait 60 s": space the retries out
 # Ideas #157: the market's pace in the hour before a buy (Store.market_pace). A launch gap over PACE_MAX_GAP_S means the
@@ -1953,7 +1956,7 @@ class ShadowBook:
         todo = [t for t in self.trades if "tape_n_trades" not in t.features
                 and decision_class(t.decision) in ("bought", "account")
                 and t.features.get("tape_chain_tries", 0) < TAPE_TRIES
-                and TAPE_DELAY_S <= now - t.ts <= VARIANT_BACKFILL_S
+                and CHAIN_TAPE_DELAY_S <= now - t.ts <= VARIANT_BACKFILL_S
                 and now >= self._retry_at.get(f"tape-chain:{t.mint}", 0.0)]
         todo.sort(key=lambda t: -t.ts)  # newest first
         saved = 0
@@ -1966,6 +1969,12 @@ class ShadowBook:
                 self._retry_at[f"tape-chain:{t.mint}"] = now + RETRY_AFTER_S
                 self._persist([t])
                 break
+            if not trades:
+                # a curve at 85% has had hundreds of trades: an empty answer is the index lagging (or a wrong
+                # address), not a tape; saved, it would never be read again (REVIEW14, Nov 8)
+                self._retry_at[f"tape-chain:{t.mint}"] = now + RETRY_AFTER_S
+                self._persist([t])
+                continue
             self._save_tape(t, trades, complete, "chain")
             saved += 1
         return saved
@@ -3533,8 +3542,10 @@ class ShadowBook:
         if not rule:
             return None
         have = sum(1 for t in rule if t.features.get("tape_n_trades"))
+        # given up: its chain tries are spent, or it is older than the backfill reaches (REVIEW14: those stayed
+        # "waiting" for ever, and the ~90% could never be reached)
         gave_up = sum(1 for t in rule if "tape_n_trades" not in t.features
-                      and t.features.get("tape_chain_tries", 0) >= TAPE_TRIES)
+                      and (t.features.get("tape_chain_tries", 0) >= TAPE_TRIES or now - t.ts > VARIANT_BACKFILL_S))
         return (f"tapes for the rule's buys since {since[5:].replace('-', '/')}: {have} of {len(rule)}"
                 + (f", {gave_up} given up" if gave_up else "")
                 + (" (T and M can be read: /research entities)" if have >= 0.9 * len(rule) else

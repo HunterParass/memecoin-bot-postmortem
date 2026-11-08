@@ -96,3 +96,14 @@ def test_the_busiest_pools_page_on_past_pump_funs_and_each_pool_is_scanned_once(
     addresses = [r["pool"] for r in rows]
     assert len(addresses) == len(set(addresses)) == 11                # 10 busiest + POOL999 (POOL100 already in)
     assert "POOL105" not in addresses                                 # a graduated pump.fun coin on Raydium
+
+
+def test_a_dca_order_matches_by_gap_and_size(tmp_path, monkeypatch):
+    """REVIEW14 (Nov 8): the frozen text matches gap AND size; a USDC-funded order's size is in dollars."""
+    monkeypatch.setattr(a1, "OUT", tmp_path)
+    usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    scan(tmp_path, ts(2026, 11, 9), 300.0)
+    scan(tmp_path, ts(2026, 11, 16), 300.0, dca=[{"outm": "XYZ", "inm": usdc, "per": 290_000_000, "freq": 58},   # $290
+                                                {"outm": "XYZ", "inm": usdc, "per": 900_000_000, "freq": 60},   # $900
+                                                {"outm": "XYZ", "inm": "SOLMINT", "per": 5, "freq": 61}])     # gap only
+    assert a1.candidates(a1.scans())[0]["dca_like"] == 2

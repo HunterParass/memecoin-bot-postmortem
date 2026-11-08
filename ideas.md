@@ -241,7 +241,8 @@ ae5c006810ce62781, 12 TEST_CALENDAR ae5b5c3fba36516e8, 13 PAPER_REALISM af6b3f9a
 ac327bb98c95fe090, 15 CROWD_BASELINE a50195e164a96df3b, 16 TODAY_SCREEN acf138f23fc5bbbfc, 17 SKIP_RULES
 ae0de95707103bb48, 18 G30_CALL a94c65b962e5f2216, 19 REVIEW14 (code) adae50325dff344d8, 20 REVIEW15_STATS
 a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction flips week to week), 17 SKIP_RULES (#378: keep every skip;
-the scanner now counts its own cuts; a 1 h age shadow variant is the owner's call). Merge each as it
+the scanner now counts its own cuts; a 1 h age shadow variant is the owner's call), 19 REVIEW14 (#379: 5 bugs
+fixed, A1's DCA match fixed; open: the crowd fallback's ~20-60k credits a month, decide with the RPC cut). Merge each as it
 reports (verify against the code, blinding, read the doc, grep for keys); several
 touch memebot/cli.py (16, 19, 04): merge by hand. Then a short report. Pending owner answer: chain candles for the
 trades GeckoTerminal gives up on (yes/no, asked Nov 7).

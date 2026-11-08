@@ -33,7 +33,7 @@ import statistics
 
 from ..constants import TOKEN_PROGRAM
 from ..data.pool_price import bonding_curve_address, canonical_pool
-from ..data.solana_rpc import derive_ata
+from ..data.solana_rpc import RpcError, derive_ata
 from ..utils.usage import budget_tight
 from .boost import GRAD_PRICE_SOL
 from .buyback_watch import boost_vault, split_sigs
@@ -198,7 +198,12 @@ class CrowdWatch:
                 if s in window and ch[1] < ch[0]:
                     outs.append((s["blockTime"] - t0, int(s.get("slot") or 0), ch[0] - ch[1]))
             if bag is None and not sigs:              # no move since the migration: its balance now is its bag
-                res = await self.rpc.call("getTokenAccountBalance", [acct])
+                try:
+                    res = await self.rpc.call("getTokenAccountBalance", [acct])
+                except RpcError:
+                    # the account doesn't exist: a flipper who sold out on the curve and closed it before the
+                    # migration held nothing to follow (REVIEW14: it failed the whole coin, three times)
+                    continue
                 bag = int(((res or {}).get("value") or {}).get("amount") or 0)
             if bag is None:
                 continue

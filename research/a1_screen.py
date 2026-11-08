@@ -48,6 +48,8 @@ FIRST, LAST = "2026-11-09", "2027-01-04"
 MIN_BUYS, MAX_CV_GAP, MAX_CV_USD = 10, 0.5, 0.25
 MIN_SHARE, MIN_SUM_SHARE, MIN_SCANS = 0.0025, 0.02, 2
 DCA_MATCH = 0.20
+# USDC and USDT: an order funded in them has its size in dollars
+USD_MINTS = {"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
 
 
 def day_of(ts: float) -> str:
@@ -60,7 +62,9 @@ def record(now: float | None = None) -> Path | None:
     import mechanical_flows_probe as mf
 
     now = time.time() if now is None else now
-    pools = mf.scan_rows([], TOP) + mf.scan_rows(list(TOKENS.values()), 0)
+    # one call: a token's pool that is also among the busiest is then scanned and saved once (the frozen text;
+    # REVIEW14: two calls saved it twice, doubling a candidate's scan count)
+    pools = mf.scan_rows(list(TOKENS.values()), TOP)
     if not any(p["prints"] for p in pools):
         return None
     orders = mf.dca_rows(None)
@@ -94,10 +98,19 @@ def candidates(data: list[dict]) -> list[dict]:
             continue
         last = seen[-1]
         dca = [o for o in last["dca"] if o["outm"] == last["token"]
-               and abs(o["freq"] - last["gap_s"]) <= DCA_MATCH * max(o["freq"], 1)]
+               and abs(o["freq"] - last["gap_s"]) <= DCA_MATCH * max(o["freq"], 1) and _size_matches(o, last["usd"])]
         out.append({"wallet": wallet, "pool": pool, "name": last["name"], "scans": len(seen),
                     "median_usd": last["usd"], "gap_s": last["gap_s"], "share": last["share"], "dca_like": len(dca)})
     return sorted(out, key=lambda c: -c["share"])
+
+
+def _size_matches(order: dict, usd: float) -> bool:
+    """The frozen text matches a DCA order by gap AND size (REVIEW14, Nov 8: only the gap was checked). An order funded
+    in USDC or USDT has its size in dollars (6 decimals); one funded in another token can't be priced here without a
+    price, so its gap alone decides (flagging more, never fewer)."""
+    if order.get("inm") in USD_MINTS:
+        return abs(order.get("per", 0) / 1e6 - usd) <= DCA_MATCH * max(usd, 1e-9)
+    return True
 
 
 def read(now: float | None = None) -> str:
