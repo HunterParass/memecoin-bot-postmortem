@@ -338,6 +338,12 @@ def verdict_label(v) -> str | None:
     return f"{v['verdict']}: {', '.join(str(r) for r in v.get('reasons') or [])}".rstrip(": ")[:80]
 
 
+# the scanner's own cuts, counted in the opportunity ledger's "up" records (Nov 8, research/SKIP_RULES_NOV08.md): a coin
+# they refuse is never watched, so until now nothing said how many buys each cut costs. Key -> the report's label
+SCANNER_SKIPS = {"skip_below_peak": "15%+ below its high", "skip_old": "older than 12 h",
+                 "skip_past_max": "first seen past 97%"}
+
+
 class BoostScanner:
     """Turns pump.fun's coin list (the "graduating" board since Oct 16, the "recently traded" list before) into
     triggers. Each coin is judged once: the first time it is seen at or above the entry level."""
@@ -346,6 +352,12 @@ class BoostScanner:
         self.cfg = cfg
         # mints judged before a restart (from the shadow book) are not judged again
         self.seen: dict[str, float] = dict(already_seen or {})
+        # coins at the entry level the scanner refused, by SCANNER_SKIPS key, since the engine last took them (Nov 8,
+        # research/SKIP_RULES_NOV08.md): these never reach the shadow book, so nothing else counts what the cuts cost
+        self.skips: dict[str, int] = {}
+
+    def _skip(self, key: str) -> None:
+        self.skips[key] = self.skips.get(key, 0) + 1
 
     def scan(self, coins: list[dict], now: float) -> list[BoostTrigger]:
         cfg, out = self.cfg, []
@@ -360,15 +372,18 @@ class BoostScanner:
                 continue
             self.seen[mint] = now
             if frac > cfg.max_frac:
-                continue  # first seen too close to graduation: the entry would be a chase
+                self._skip("skip_past_max")   # first seen too close to graduation: the entry would be a chase
+                continue
             created = row_num(c.get("created_timestamp")) / 1000.0 or None
             if created is not None and now - created > cfg.max_age_hours * 3600:
+                self._skip("skip_old")
                 continue
             usd, ath = row_num(c.get("usd_market_cap")), row_num(c.get("ath_market_cap"))
             if not (usd and ath) and row_num(c.get("chain_peak_mcap_sol")):
                 usd, ath = mcap, row_num(c.get("chain_peak_mcap_sol"))   # the curve feed's high since it saw the coin
             below = max(0.0, (1 - usd / ath) * 100) if usd and ath else 0.0
             if below > cfg.max_below_peak_pct:
+                self._skip("skip_below_peak")
                 continue
             features = trigger_features(c, now)
             if c.get("chain") is not None:
@@ -1671,6 +1686,7 @@ class ShadowBook:
         by: dict[str, set] = {}
         last: dict[str, str] = {}
         up_s, ok_s, old_s, scans, bad, missed = 0.0, 0.0, 0.0, 0, 0, 0
+        cut_skips: dict[str, int] = {}
         for r in rows:
             d = json.loads(r["data"])
             stage = d.get("stage")
@@ -1685,6 +1701,8 @@ class ShadowBook:
                 scans += d.get("scans", 0)
                 bad += d.get("failed", 0) + d.get("backoff", 0) + d.get("offline", 0)
                 missed += d.get("curve_missing", 0)
+                for key in SCANNER_SKIPS:   # the scanner's own cuts (recorded from Nov 8): counts only
+                    cut_skips[key] = cut_skips.get(key, 0) + d.get(key, 0)
                 continue
             by.setdefault(stage, set()).add(r["mint"])
             if stage == "decide":
@@ -1698,9 +1716,11 @@ class ShadowBook:
               + (f" (+{old_s / (now - a):.0%} from older records that can't tell)" if old_s else "")
               + f", {bad / (scans + bad):.0%} of its scans failed" if scans + bad else "") + (
             f"; {missed} on-chain curve reads didn't answer (read again at the next scan)" if missed else "")
+        cuts = ", ".join(f"{SCANNER_SKIPS[k]} {n}" for k, n in cut_skips.items() if n)
         return (f"  opportunity ledger, last {days:.0f} days: watched {len(by.get('watch', ()))}, look passed "
                 f"{len(by.get('look', ()))}, bought {sum(1 for w in last.values() if w == 'bought')}"
-                + (f"; not bought after the look: {top}" if top else "") + up)
+                + (f"; not bought after the look: {top}" if top else "") + up
+                + (f"; never watched, the scanner's own cuts: {cuts}" if cuts else ""))
 
     def _entry_parity_line(self, now: float, days: float) -> str | None:
         """Every resolved trigger both ways (fourth review, Oct 20): the replay buys it or not, the bot's rule buys it

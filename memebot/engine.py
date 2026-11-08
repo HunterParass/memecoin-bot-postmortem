@@ -1364,6 +1364,9 @@ class Engine:
         entries = await self._boost_pending_check(coins, now)
         await self._scan_curves(coins, now)
         triggers = self.boost_scanner.scan(coins, now)
+        for key, n in self.boost_scanner.skips.items():   # the scanner's own cuts, counted in the ledger's "up" records
+            self._opp_up[key] = self._opp_up.get(key, 0) + n
+        self.boost_scanner.skips.clear()
         if not triggers:
             return entries
         self._last_trigger_at = now

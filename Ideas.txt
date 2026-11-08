@@ -4374,6 +4374,16 @@ and graduation price curves (`memebot migration-curve`).
     read. Sizing stays flat.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: NOTHING TO REGISTER; READ C WITH THIS IN MIND
 
+378. Which skip rules cost buys, and does each earn its keep? (Nov 8, round 6)   [RESEARCHED: KEEP ALL + COUNTS]
+    research/SKIP_RULES_NOV08.md, research/skip_rules_study.py (shadow_oct16.csv only). The ~280 -> ~61 gap is
+    the look's mechanics, not the skips: on Oct 2-16, 73% of triggers were coins the look couldn't buy (never
+    reached 85%, graduated before or during the 15 s look), 10% paper's account, 3% the skip rules. Keep the
+    small-buy skip OFF (its skipped coins made +24 points a buy more [+14, +35]). The buys just inside the 15%
+    below-high and 12 h cuts did worse (-14 and -16 points): don't loosen them. Built: the scanner counts its
+    own cuts (report's opportunity-ledger line). Lead, the owner's call: a shadow variant "under 1 h old" (on F
+    coins over 1 h made -8% a buy in every period; dropping them lifts the rest +5.5% -> +7.5%).
+    IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: ASK THE OWNER ABOUT THE 1 H SHADOW VARIANT
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
