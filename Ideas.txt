@@ -4457,6 +4457,15 @@ and graduation price curves (`memebot migration-curve`).
     and volume is falling. Nothing to test. A monthly one-liner in the doc checks if it reopens.
     IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING
 
+386. Mayhem mode's AI trader: an exploitable flow? (Nov 8, round 6)   [RESEARCHED: NO]
+    research/MAYHEM_NOV08.md, research/mayhem_agent_study.py (public RPC; prices only for coins graduated Oct
+    2-16). The agent (signer Gygj9QQ...) trades ~40 coins at once, ~13 transactions a second, but its trades are
+    tiny (median 0.023 SOL, a 0.32% price move) and random in direction, and it drains Mayhem curves (real SOL
+    under 0.5 on 95% of its trades): nothing to front-run, and a 0.05 SOL stake couldn't be sold there. Mayhem
+    graduates collapse at once (median 0.12x at 1 min, a holder's dump, not the agent's); buying the dump: no
+    cell positive. The 24 h burn moves nothing. Keep skip_mayhem on.
+    IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
