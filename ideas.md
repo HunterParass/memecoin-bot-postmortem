@@ -228,6 +228,22 @@ grew beyond July-August's level; 1-1.5 SOL a coin of extra selling would cancel 
 money (#376: copying wallets lost ~23% a trade out of sample; no BOOST filter; nothing to build). The population
 check came back (no sign of breakage); the age check too (Nov 7: 1% over 12 h).
 
+## 4c. Round 6 (launched Nov 8 ~05:10 UTC, 20 Fable research agents; the owner: "this time I want real results")
+
+The bar given to every agent: a number with an honest interval, out of sample or on-chain, or a built-and-tested change
+with its measured effect; a clear NO counts; no literature-only reports. Mechanism data any date, prices/returns only
+before Oct 17. Public RPC <= 0.3 req/s each (shared), no full test suite. Agents (resume with SendMessage after a
+container restart): 01 COSTS_CUT a8275e737abd14464, 02 SALE_LANDING a98379178d6d46bbf, 03 CHAIN_CANDLES (prototype
+only; wiring waits for the owner's yes) a04bd4b4fa9cf23d6, 04 RPC_CUT a69e168512b3b85f5, 05 FARMED_COINS
+a49314df2f439ae45, 06 MAYHEM a4b94434c8a5ecf50, 07 AGENT_BUYBACKS aa03e7d6e2223d20f, 08 FEES_REBATES
+aa08c45e6ff196ca5, 09 JACKPOT_PREDICTOR ad9eb3aee502e4230, 10 LIVE_DRYRUN a6caf46862c921892, 11 BOOST_FUTURE
+ae5c006810ce62781, 12 TEST_CALENDAR ae5b5c3fba36516e8, 13 PAPER_REALISM af6b3f9a4aa3f6bf3, 14 SALE_TIMING
+ac327bb98c95fe090, 15 CROWD_BASELINE a50195e164a96df3b, 16 TODAY_SCREEN acf138f23fc5bbbfc, 17 SKIP_RULES
+ae0de95707103bb48, 18 G30_CALL a94c65b962e5f2216, 19 REVIEW14 (code) adae50325dff344d8, 20 REVIEW15_STATS
+a4ebbe473c4f541d4. Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several
+touch memebot/cli.py (16, 19, 04): merge by hand. Then a short report. Pending owner answer: chain candles for the
+trades GeckoTerminal gives up on (yes/no, asked Nov 7).
+
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
 Strategy and research
