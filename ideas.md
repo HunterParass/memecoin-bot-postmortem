@@ -245,7 +245,10 @@ a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction
 REVIEW14 (#379: 5 bugs fixed, A1's DCA match fixed; open: the crowd fallback's ~20-60k credits a month, decide with
 the RPC cut), 08 FEES_REBATES (#380: nothing left to claim), 16 TODAY_SCREEN (#381: `memebot today` and /today
 built). Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several touch
-memebot/cli.py (16, 19, 04): merge by hand. Then a short report. Pending owner answer: chain candles for the trades
+memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting
+(worktree agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
+scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste BASELINE into crowd_watch.py, fill
+the doc's TBD sections, then merge (its constants test fails until then). Pending owner answer: chain candles for the trades
 GeckoTerminal gives up on (yes/no, asked Nov 7).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
