@@ -2488,22 +2488,20 @@ def telegram_checks(cfg, get=None) -> list[tuple[bool | None, str]]:
     return out
 
 
-def cmd_doctor(args: argparse.Namespace) -> int:
-    """One screen of health checks: settings, keys, RPC, journal, BOOST, errors, updates (Ideas #146)."""
+def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]]:
+    """Doctor's checks as (section, ok, text), ok None for a note: cmd_doctor prints them, `memebot today`
+    (memebot/today.py) keeps the FIX lines and a few health numbers. Mechanics only (see the comments inside)."""
     import time as _time
 
     from .config import stale_settings
     from .utils.version import commits_behind, update_line
 
-    ok_all = True
+    out: list[tuple[str, bool | None, str]] = []
+    section = "Settings"
 
     def line(ok: bool | None, text: str) -> None:
-        nonlocal ok_all
-        mark = "[green]OK  [/]" if ok else ("[yellow]NOTE[/]" if ok is None else "[red]FIX [/]")
-        ok_all = ok_all and ok is not False
-        console.print(f"{mark} {text}", highlight=False)
+        out.append((section, ok, text))
 
-    console.print("[bold]Settings[/]")
     cfg_path = Path(args.config)
     line(cfg_path.exists() or None, f"config file: {cfg_path}" + ("" if cfg_path.exists() else " not found (defaults)"))
     cfg = load_config(args.config)
@@ -2518,7 +2516,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     enabled = [n for n in ("boost", "migration", "momentum", "curve", "copytrade", "swing")
                if getattr(cfg.strategies, n).enabled]
     line(bool(enabled), "strategies on: " + (", ".join(enabled) or "none"))
-    console.print("[bold]Keys in .env (names only, never the values)[/]")
+    section = "Keys in .env (names only, never the values)"
     for key, needed, what in (("HELIUS_API_KEY", None, "holder data at BOOST triggers, faster RPC"),
                               ("PUMPPORTAL_API_KEY", None, "copy trading only"),
                               ("EMAIL_ADDRESS", None, "email reports"), ("EMAIL_APP_PASSWORD", None, "email reports"),
@@ -2533,13 +2531,13 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         line(True if present else needed, f"{key}: {'set' if present else 'not set'} ({what})")
     if cfg.mode == "paper" and (os.getenv("MEMEBOT_WALLET_PRIVATE_KEY") or os.getenv("MEMEBOT_WALLET_KEYPAIR_PATH")):
         line(None, "a wallet key is set in .env, but paper mode never needs one: safer to remove it until live")
-    console.print("[bold]Telegram[/]")
+    section = "Telegram"
     for ok, text in telegram_checks(cfg):
         line(ok, text)
     public = PUBLIC_RPC_HOST in cfg.api.rpc_url
     line(None if public else True, "RPC: " + ("the free public one (no holder data at triggers)" if public
                                              else "private (holder data at triggers is recorded)"))
-    console.print("[bold]Journal[/]")
+    section = "Journal"
     db = Path(args.db or cfg.storage.db_path)
     if not db.exists():
         line(None, f"no journal at {db} yet")
@@ -2633,16 +2631,38 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
         if (books := books_line(store, now, cfg)) is not None:   # live: the books against the wallet (Oct 26, r4)
             line(*books)
-    console.print("[bold]Updates[/]")
+    section = "Updates"
     behind = commits_behind()
     line(None if behind is None else not behind,
          update_line(behind) or ("up to date" if behind == 0 else "couldn't check (no git or no network)"))
+    return out
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """One screen of health checks: settings, keys, RPC, journal, BOOST, errors, updates (Ideas #146)."""
+    ok_all, shown = True, None
+    for section, ok, text in doctor_checks(args):
+        if section != shown:
+            console.print(f"[bold]{section}[/]")
+            shown = section
+        mark = "[green]OK  [/]" if ok else ("[yellow]NOTE[/]" if ok is None else "[red]FIX [/]")
+        ok_all = ok_all and ok is not False
+        console.print(f"{mark} {text}", highlight=False)
     if args.net:
         console.print("[bold]Network[/]")
         cmd_net_check(args)
     else:
         console.print("[dim](add --net to also test every service the bot uses)[/]")
     return 0 if ok_all else 1
+
+
+def cmd_today(args: argparse.Namespace) -> int:
+    """One screen for the owner (Nov 8, memebot/today.py): actions with their commands, FIX lines, the tests'
+    calendar, health. Mechanism only."""
+    from .today import today_text
+
+    console.print(today_text(args.config, getattr(args, "db", None)), highlight=False, markup=False, soft_wrap=True)
+    return 0
 
 
 def cmd_feature_report(args: argparse.Namespace) -> int:
@@ -3061,6 +3081,10 @@ def main(argv: list[str] | None = None) -> int:
     dr.add_argument("--db", help="journal path (default: storage.db_path)")
     dr.add_argument("--net", action="store_true", help="also test every service the bot uses")
     dr.set_defaults(fn=cmd_doctor)
+    td = sub.add_parser("today", help="one screen (15 lines): what to do today with its command, doctor's FIX "
+                                      "lines, which test reads next, the bot's health; no results")
+    td.add_argument("--db", help="journal path (default: storage.db_path)")
+    td.set_defaults(fn=cmd_today)
     rc = sub.add_parser("reconcile", help="live: the books against the wallet (drift, tokens, vault); accept a "
                                           "deposit, withdrawal or airdrop as yours")
     rc.add_argument("action", nargs="?", choices=["show", "accept", "rebase"], default="show",

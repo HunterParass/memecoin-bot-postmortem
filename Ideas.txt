@@ -4405,6 +4405,13 @@ and graduation price curves (`memebot migration-curve`).
     tiers). Small idea: the hourly watchdog could read the fee tiers too, so a change alerts.
     IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING; MAYBE THE FEE-TIER WATCH LATER
 
+381. One screen for the owner: `memebot today` and Telegram /today (Nov 8, round 6)   [BUILT]
+    memebot/today.py, research/TODAY_SCREEN_NOV08.md, tests/test_today_screen.py. <= 15 lines: what to do today
+    with its command, doctor's FIX lines, the next three registered tests with their state and date, two health
+    lines; mechanism only (a test traps every result method). Doctor's checks are now doctor_checks() (its own
+    output unchanged). RUNBOOK's daily step says /today. Next (owner's yes): the screen once a day on Telegram.
+    IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: TELL THE OWNER
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

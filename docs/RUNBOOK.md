@@ -97,7 +97,8 @@ Only one computer may run the bot at a time.
 
 1. Read the daily email's health lines: "Watched the market X of 24 h" (no such line means all 24 h), "Health: N
    internet outage(s)", the Telegram line, any "KILL SWITCH" line, "update(s) available". Skip the trading numbers.
-2. Send `/status` on Telegram once. An answer means the PC and the bot are up.
+2. Send `/today` on Telegram once (or `memebot today` at the PC): one screen with what to do today and its command,
+   doctor's FIX lines, the next test and the bot's health, never a result. An answer means the PC and the bot are up.
 3. Read any alert and act on it (table below).
 
 **What's normal:** no buys 00:00-06:00 UTC (the night skip). Most days end a little down; a few coins make the week.

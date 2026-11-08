@@ -243,9 +243,10 @@ ae0de95707103bb48, 18 G30_CALL a94c65b962e5f2216, 19 REVIEW14 (code) adae50325df
 a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction flips week to week), 17 SKIP_RULES
 (#378: keep every skip; the scanner now counts its own cuts; a 1 h age shadow variant is the owner's call), 19
 REVIEW14 (#379: 5 bugs fixed, A1's DCA match fixed; open: the crowd fallback's ~20-60k credits a month, decide with
-the RPC cut), 08 FEES_REBATES (#380: nothing left to claim). Merge each as it reports (verify against the code,
-blinding, read the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge by hand. Then a short
-report. Pending owner answer: chain candles for the trades GeckoTerminal gives up on (yes/no, asked Nov 7).
+the RPC cut), 08 FEES_REBATES (#380: nothing left to claim), 16 TODAY_SCREEN (#381: `memebot today` and /today
+built). Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several touch
+memebot/cli.py (16, 19, 04): merge by hand. Then a short report. Pending owner answer: chain candles for the trades
+GeckoTerminal gives up on (yes/no, asked Nov 7).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

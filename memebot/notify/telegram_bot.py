@@ -5,6 +5,8 @@ Anything else is ignored and logged. Destructive commands need an explicit
 confirmation word (`/sellall yes`).
 
 Commands:
+  /today               one screen (Nov 8): what to do today with its command, doctor's FIX lines, the next
+                       registered test and when it reads, the bot's health; never a result (memebot/today.py)
   /status              equity, open positions, halts, vault
   /positions           open positions with live gain
   /report              performance summary
@@ -82,6 +84,7 @@ VERDICT_LINE = re.compile(r"verdict|->|not read|not enough|not yet|holds|adopt|p
 
 HELP = (
     "memebot commands:\n"
+    "/today - one screen: what to do today, what's broken, the next test, health (no results)\n"
     "/status - equity & state\n/positions - open positions\n/report - performance\n"
     "/scorecard - the BOOST numbers that matter, next to the history\n"
     "/pause - stop new entries\n/resume - allow new entries\n/sell <symbol|mint> - sell one\n"
@@ -458,6 +461,12 @@ class TelegramCommander:
         e = self.engine
         if cmd in ("/help", "/start"):
             return HELP
+        if cmd == "/today":   # Nov 8: the owner's one screen (memebot/today.py), mechanism only; its git fetch and
+            from ..today import today_text  # Telegram check run off the loop
+
+            db = getattr(e.store, "path", None)
+            config = str(Path(e.config_path or "config.yaml").resolve())
+            return self._safe(await asyncio.to_thread(today_text, config, None if db in (None, ":memory:") else db))
         if cmd == "/status":
             lines = [e.summary_line(), e.telegram_line()]
             ok, why = e.risk.can_trade(e.clock.now())
