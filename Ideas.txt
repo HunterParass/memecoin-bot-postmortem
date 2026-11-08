@@ -4439,15 +4439,16 @@ and graduation price curves (`memebot migration-curve`).
     move the sale window if the 312 s floor trips.
     IMPORTANCE 4 | RISK - | COST ~9k credits/month | EFFORT done | MY CALL: ASK THE OWNER ABOUT THE AUTO-PAUSE
 
-384. Is paper's simulation realistic for the chain-era coins? (Nov 8, round 6)   [INTERIM: ABOUT A WASH]
+384. Is paper's simulation realistic for the chain-era coins? (Nov 8, round 6)   [6 COINS: ABOUT A WASH]
     research/PAPER_REALISM_NOV08.md, research/paper_realism_probe.py (mechanism only: single trades' fees,
-    impact, 1-10 s moves). Fees right (curve 1.250%, pool 1.236%). Paper over-charges ~1 point of padding (its
-    random 0.2-1.0 x 0.8% extra slippage has no on-chain counterpart; curve impact ~2x real) and under-charges
-    ~0.5-1 point of sale latency and failed sales (17% of sales of our size filled >10% under the price 0.8 s
-    before vs paper's 4% landing lottery). Round trip without padding ~3.0-3.2 points vs paper's ~4.0. INTERIM:
-    4 coins; its collector runs on (re-run `analyse` and update section 2). A fill-model fix (drop the padding,
-    ~2 s sale latency) would start a new certification test: the owner's call, after the full sample.
-    IMPORTANCE 3 | RISK - | COST - | EFFORT done (interim) | MY CALL: WAIT FOR THE FULL SAMPLE
+    impact, 1-10 s moves). Fees right (curve 1.250% on 21 buys, pool 1.232% on 41 sales; 6 coins Nov 6-8).
+    Paper over-charges ~1 point of padding (its random 0.2-1.0 x 0.8% extra slippage has no on-chain
+    counterpart; curve impact ~2x real) and under-charges ~0.5-1 point of sale latency and failed sales (15% of
+    sales of our size filled >10% under the price 0.8 s before vs paper's 4% landing lottery). The buy side is
+    calm (0 of 21 would hit the 8% limit). Round trip without padding 3.0 [2.96, 3.05] points at 0.075 SOL vs
+    paper's 4.0. Its collector runs on for more coins (re-run `analyse`). A fill-model fix (drop the padding,
+    ~2 s sale latency) would start a new certification test: the owner's call, once more coins confirm.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: WAIT FOR MORE COINS, THEN ASK THE OWNER
 
 385. pump.fun's Tokenized Agent buybacks: a second BOOST? (Nov 8, round 6)   [RESEARCHED: NO]
     research/AGENT_BUYBACKS_NOV08.md, research/agent_buyback_study.py (public RPC, mechanism only). Real and on
