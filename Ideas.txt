@@ -4449,6 +4449,14 @@ and graduation price curves (`memebot migration-curve`).
     ~2 s sale latency) would start a new certification test: the owner's call, after the full sample.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done (interim) | MY CALL: WAIT FOR THE FULL SAMPLE
 
+385. pump.fun's Tokenized Agent buybacks: a second BOOST? (Nov 8, round 6)   [RESEARCHED: NO]
+    research/AGENT_BUYBACKS_NOV08.md, research/agent_buyback_study.py (public RPC, mechanism only). Real and on
+    a fixed clock (a job every 6 h at hh:33:47 UTC, despite the press's "probabilistic"), funded by the coins'
+    own creator fees, but tiny: ~17 buybacks and ~3.4 SOL a day across 37 coins, median 0.111 SOL into a 158
+    SOL venue, a 0.13% price move (best realistic 1.8%) against our 3-5% round trip; launches closed Jun 30
+    and volume is falling. Nothing to test. A monthly one-liner in the doc checks if it reopens.
+    IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
