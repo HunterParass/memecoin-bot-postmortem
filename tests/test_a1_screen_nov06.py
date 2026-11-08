@@ -107,3 +107,24 @@ def test_a_dca_order_matches_by_gap_and_size(tmp_path, monkeypatch):
                                                 {"outm": "XYZ", "inm": usdc, "per": 900_000_000, "freq": 60},   # $900
                                                 {"outm": "XYZ", "inm": "SOLMINT", "per": 5, "freq": 61}])     # gap only
     assert a1.candidates(a1.scans())[0]["dca_like"] == 2
+
+
+def test_the_scan_records_each_regular_wallets_sells(monkeypatch):
+    """REVIEW15 (Nov 8): from the first scan, a regular buyer's sells in the same prints are kept (count, USD)."""
+    spec = importlib.util.spec_from_file_location("mfp_sells", RESEARCH / "mechanical_flows_probe.py")
+    mf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mf)
+    pool = {"attributes": {"address": "P1", "name": "X / SOL", "reserve_in_usd": "100000"},
+            "relationships": {"base_token": {"data": {"id": "solana_TOK"}}, "quote_token": {"data": {"id": "solana_Q"}},
+                              "dex": {"data": {"id": "raydium"}}}}
+    trades = [{"attributes": {"block_timestamp": f"2026-11-09T00:{i:02d}:00Z", "kind": "buy", "tx_from_address": "W",
+                              "volume_in_usd": "300"}} for i in range(12)]
+    trades += [{"attributes": {"block_timestamp": "2026-11-09T00:30:00Z", "kind": "sell", "tx_from_address": "W",
+                               "volume_in_usd": "250"}}]
+
+    def gt(path):
+        return {"data": [pool]} if path.startswith("/tokens/") else {"data": trades}
+
+    monkeypatch.setattr(mf, "gt", gt)
+    w = mf.scan_rows(["TOK"], 0)[0]["regular"][0]
+    assert (w["buys"], w["sells"], w["sell_usd"]) == (12, 1, 250.0)

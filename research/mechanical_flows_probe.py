@@ -184,7 +184,8 @@ def scan(mints: list[str], top: int) -> None:
 def scan_rows(mints: list[str], top: int) -> list[dict]:
     """scan's findings as data, a pool a row (research/a1_screen.py keeps them week by week): its address, name, token,
     reserve, prints and their span, the repeat buyers and, for the regular ones, each wallet's buys, median gap and
-    size and their sum, and the two coefficients of variation."""
+    size and their sum, the two coefficients of variation, and its sells in the same prints (count and USD; recorded
+    from A1's first scan, Nov 9, so a market maker trading both ways can be told apart: REVIEW15)."""
     out = []
     pools = []
     if top:
@@ -218,6 +219,8 @@ def scan_rows(mints: list[str], top: int) -> list[dict]:
         reserve = float(a.get("reserve_in_usd") or 0)
         base_is_token = p["relationships"]["base_token"]["data"]["id"].endswith(token)
         buys: dict = defaultdict(list)
+        sells: dict = defaultdict(float)   # wallet -> USD sold: a two-sided market maker (REVIEW15, A1-1)
+        sold_n: dict = defaultdict(int)
         stamps = []
         for t in gt(f"/pools/{a['address']}/trades?trade_volume_in_usd_greater_than=100")["data"]:
             x = t["attributes"]
@@ -225,6 +228,9 @@ def scan_rows(mints: list[str], top: int) -> list[dict]:
             stamps.append(ts)
             if (x["kind"] == "buy") == base_is_token:
                 buys[x["tx_from_address"]].append((ts, float(x["volume_in_usd"])))
+            else:
+                sells[x["tx_from_address"]] += float(x["volume_in_usd"])
+                sold_n[x["tx_from_address"]] += 1
         repeat, regular = 0, []
         for w, b in buys.items():
             if len(b) < 5:
@@ -238,7 +244,7 @@ def scan_rows(mints: list[str], top: int) -> list[dict]:
             if cv_gap < 0.5 and cv_usd < 0.25:
                 regular.append({"wallet": w, "buys": len(b), "gap_s": statistics.median(gaps),
                                 "usd": statistics.median(sizes), "sum_usd": sum(sizes), "cv_gap": cv_gap,
-                                "cv_usd": cv_usd})
+                                "cv_usd": cv_usd, "sells": sold_n.get(w, 0), "sell_usd": sells.get(w, 0.0)})
         out.append({"pool": a["address"], "name": a["name"], "token": token, "reserve": reserve,
                     "prints": len(stamps), "span_h": (max(stamps) - min(stamps)) / 3600 if stamps else 0.0,
                     "repeat": repeat, "regular": regular})
