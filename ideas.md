@@ -35,6 +35,11 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 8: THE UNSCORED TRADES ARE THE TOP RISK (#382): ~5 a day GeckoTerminal never scores stay open for good:
+  night and P (both ~Nov 14) can end INSUFFICIENT for good, the certification and the below-the-plan warning
+  are biased down (one a day fires the warning by ~day 96 with the plan true). Asked the owner again: chain
+  candles for them (agent 03 prototypes it), needed before Nov 14. Tests read sooner otherwise (1.8x F's buys a
+  day): certification GO possible ~Nov 30.
 - Nov 7, late: DOCTOR (the PC on d810783, 5 updates behind). THE CHAIN TAPE WORKS on Helius free: curve trades
   52 of the last 24 h's 265 triggers (the rule's buys). RPC FIX: 204k used, on course for 1.22M of 1M at the last
   day's rate; that day held the one-off tape backfill (~500 buys since Oct 30), so expect ~0.9-0.95M after it:
@@ -73,11 +78,12 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   credits per 100 full transactions): memebot/data/chain_tape.py, strategies.boost.chain_tape (on), rule-passed
   coins only (~70k credits a month), backfilled; the crowd at the buy falls back to it too (053486e; logged as
   an amendment). Unverified until the PC runs it: that the free plan allows the method, its answer's wrapping.
-- Nov 6 population check (chain since Oct 31 vs F's board): same trigger rate (286 vs 260 a day); fewer rule
-  buys (61 vs 88: the night skip removes F's 17% night buys, most of the gap); first seen earlier (39% under 62%
-  vs 24%: in F no different); more read 0% below the high (46% vs 26%: in F those did better, not worse); 23% of
-  unknown age vs 0% (the 12 h check passes them; in F coins over 2 h old did worse but were ~5% of buys). No sign
-  the bot is broken; the one gap is the unknown ages: offered a mechanism-only check of how many are old.
+- Nov 6 population check (chain since Oct 31 vs F's board): same trigger rate (286 vs 260 a day); fewer rule buys
+  [WRONG, Nov 8, #382: 61 is the look's decision-class count, F's like-for-like is 33.5, so ~1.8x MORE] (61 vs 88:
+  the night skip removes F's 17% night buys, most of the gap); first seen earlier (39% under 62% vs 24%: in F no
+  different); more read 0% below the high (46% vs 26%: in F those did better, not worse); 23% of unknown age vs 0%
+  (the 12 h check passes them; in F coins over 2 h old did worse but were ~5% of buys). No sign the bot is broken;
+  the one gap is the unknown ages: offered a mechanism-only check of how many are old.
 - Nov 6 doctor (mechanics): chain scan working (280 triggers in 24 h; F's board median was 197 a day), the
   GeckoTerminal fallback IS on (60 results from it in 24 h), certification test 3 (5875f66c) 4 days written,
   36 shadow trades unscored 7+ h, curve tapes 0 and decision paths 0 complete (both need swap-api's trades:
@@ -244,12 +250,13 @@ a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction
 (#378: keep every skip; the scanner now counts its own cuts; a 1 h age shadow variant is the owner's call), 19
 REVIEW14 (#379: 5 bugs fixed, A1's DCA match fixed; open: the crowd fallback's ~20-60k credits a month, decide with
 the RPC cut), 08 FEES_REBATES (#380: nothing left to claim), 16 TODAY_SCREEN (#381: `memebot today` and /today
-built). Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several touch
-memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting
-(worktree agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
+built), 12 TEST_CALENDAR (#382: sooner, but the unscored trades spoil several). Merge each as it reports (verify
+against the code, blinding, read the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge by hand.
+Then a short report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree
+agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
 scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste BASELINE into crowd_watch.py, fill
-the doc's TBD sections, then merge (its constants test fails until then). Pending owner answer: chain candles for the trades
-GeckoTerminal gives up on (yes/no, asked Nov 7).
+the doc's TBD sections, then merge (its constants test fails until then). Pending owner answer: chain candles for
+the trades GeckoTerminal gives up on (yes/no, asked Nov 7).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 

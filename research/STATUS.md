@@ -39,6 +39,11 @@ on-chain. Needs the pull. Triggers from then on record `scan_source: board`; the
 
 ## 2. Waiting on the home PC's data (read in this order)
 
+**Nov 8 (research/TEST_CALENDAR_NOV08.md): the dates below move EARLIER (the look buys ~1.8x F's coins a day),
+but ~5 trades a day that GeckoTerminal never scores stay open for good and push the night test and P past
+their 5% unresolved gates. Fix the scoring before Nov 14 (your call). `python research/test_calendar_check.py`
+prints every test's progress and date (counts only).**
+
 Paper data since Oct 2. Every line below is already measured by the bot; the decision rule was fixed in advance.
 
 **The calendar and how the tests interact: research/TEST_CALENDAR_OCT26.md** (Oct 26 audit; its five code bugs fixed

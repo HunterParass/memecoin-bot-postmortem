@@ -4412,6 +4412,20 @@ and graduation price curves (`memebot migration-curve`).
     output unchanged). RUNBOOK's daily step says /today. Next (owner's yes): the screen once a day on Telegram.
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: TELL THE OWNER
 
+382. The registered tests at the chain era's rates (Nov 8, round 6)   [RESEARCHED: SOONER, BUT THE UNSCORED SPOIL]
+    research/TEST_CALENDAR_NOV08.md, research/test_calendar_check.py (counts only; the owner can run it),
+    research/test_calendar_power_nov08.py. The look can buy ~1.8x F's coins a day (61 vs F's 33.5 decision-class
+    buys; the Nov 6 "61 vs 88" compared two different counts), so most tests read sooner: T/M ~Nov 11 (after
+    the tapes), night ~Nov 14, P Nov 14, slots Nov 20, certification GO possible ~Nov 30, buy level ~Nov 30,
+    give-ups ~Dec 17, C ~Jan 10 (by its 60 days). THE PROBLEM: ~5 trades a day GeckoTerminal never scores stay
+    open for good: up to ~6% of the rule's buys against the readers' 5% unresolved gates (night and P can end
+    INSUFFICIENT for good; C's 1,200-closed read can't fire), the certification books each one the look bought
+    at -1.0046 stakes forever, and one average coin a day fires the below-the-plan warning by day ~96 with the
+    plan true. Fix before Nov 14: candles from the chain for the given-up coins (agent 03's prototype), or
+    amend the gates to count "unscorable" apart (owner). Also proposed (owner): slots 56 counting days (power at
+    +3% is 8-9% at 20 days), P read exactly Nov 14, a count + 5% gate in the give-ups test.
+    IMPORTANCE 5 | RISK - | COST - | EFFORT fix: ~1 day | MY CALL: BUILD THE CHAIN SCORING ON THE OWNER'S YES
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
