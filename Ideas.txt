@@ -4466,6 +4466,19 @@ and graduation price curves (`memebot migration-curve`).
     cell positive. The 24 h burn moves nothing. Keep skip_mayhem on.
     IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING
 
+387. A statistical review of the Nov 6-7 frozen rules (Nov 8, round 6, REVIEW15)   [AMENDMENTS PROPOSED]
+    research/REVIEW15_STATS_NOV08.md, research/review15_stats_sim.py, review15_f_check.py, review15_tape_check.py.
+    C1: test C's trend test assumes independent buys; with F's day clustering it false-alarms ~40%, not 5%:
+    take its p from permutations within each UTC day (false alarms 2.5-4.2%, power 87% vs 88%); maybe 90 days.
+    W1: the below-the-plan warning counts an unscored buy at -1.0046 (1% unscored -> 20% false alarms by 18
+    months; 5% -> 100%): for the warning, count it 0 and drop it from the offered buys. W2: it restarts with
+    every 90-day certification test: carry its score across while the costs are unchanged. A1-1: record each
+    regular wallet's sells and require sells < 25% of buys (a two-sided market maker isn't front-runnable);
+    A1-2: retry a blocked scan within the hour; A1-3: the Jan 4 verdict needs that day's scan. TM-1: print T/M
+    split by tape source (list vs chain; one coin's chain tape matched the list's: 221 vs 221 buyers). The
+    warning's design itself is valid (Ville holds; the g(N) table is fair).
+    IMPORTANCE 5 | RISK - | COST - | EFFORT small each | MY CALL: ALL OF THEM, BEFORE EACH TEST'S DATA (OWNER)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
