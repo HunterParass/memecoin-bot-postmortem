@@ -156,6 +156,8 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
     M are read (item 6), so no buy is in both, and reads once at 1,200 closed scored buys or 60 days (~8-9
     weeks). Before that a run shows counts only. CROWD PREDICTS: build a shadow sizing line, then decide;
     NOT SHOWN or INSUFFICIENT: nothing changes. Needs the chain tape working (doctor's curve trades above 0).
+    Prior (Nov 8, Ideas #377): the crowd's direction flipped week to week before F (C's score AUC 0.19 in
+    Sept 25 - Oct 1, 0.74 in Oct 9-14), so NOT SHOWN is the likelier read.
 
 10. **#372, screen A1, a second BOOST? (registered Nov 6, research/MECHANICAL_FLOWS_NOV06.md):** nothing for the home PC.
     A cloud scheduled task runs `python research/a1_screen.py record` every Monday 00:05 UTC from Nov 9 to

@@ -240,7 +240,8 @@ aa08c45e6ff196ca5, 09 JACKPOT_PREDICTOR ad9eb3aee502e4230, 10 LIVE_DRYRUN a6caf4
 ae5c006810ce62781, 12 TEST_CALENDAR ae5b5c3fba36516e8, 13 PAPER_REALISM af6b3f9a4aa3f6bf3, 14 SALE_TIMING
 ac327bb98c95fe090, 15 CROWD_BASELINE a50195e164a96df3b, 16 TODAY_SCREEN acf138f23fc5bbbfc, 17 SKIP_RULES
 ae0de95707103bb48, 18 G30_CALL a94c65b962e5f2216, 19 REVIEW14 (code) adae50325dff344d8, 20 REVIEW15_STATS
-a4ebbe473c4f541d4. Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several
+a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction flips week to week). Merge each as it
+reports (verify against the code, blinding, read the doc, grep for keys); several
 touch memebot/cli.py (16, 19, 04): merge by hand. Then a short report. Pending owner answer: chain candles for the
 trades GeckoTerminal gives up on (yes/no, asked Nov 7).
 

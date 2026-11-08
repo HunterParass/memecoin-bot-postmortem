@@ -4364,6 +4364,16 @@ and graduation price curves (`memebot migration-curve`).
     build. Backlog only: a "dumb money is buying" warning (weak for BOOST).
     IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING TO BUILD
 
+377. A jackpot predictor at the buy, tested walk-forward (Nov 8, round 6)   [RESEARCHED: NO]
+    research/JACKPOT_PREDICTOR_NOV08.md, research/jackpot_predictor_study.py (shadow_oct16.csv only). Chosen on
+    Sept 25 - Oct 1, read on Oct 2-16: 0 of 33 features survive (BH), a logistic of 34 features AUC 0.47 out of
+    sample (0.85 in sample), its best third -12% a buy vs +10% for its worst. Two more walk-forwards inside F: 0
+    survivors. THE CROWD'S DIRECTION FLIPS WEEK TO WEEK: tape_buyers > 140 (test C's cut) jackpotted 6.7% vs
+    13.3% in Sept 25 - Oct 1, +2 points in Oct 2-8, 10.7% vs 2.7% in Oct 9-14; test C's own score AUC 0.19 /
+    0.60 / 0.74 by those weeks. C's design stays as registered (the owner's), but NOT SHOWN is the likelier
+    read. Sizing stays flat.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: NOTHING TO REGISTER; READ C WITH THIS IN MIND
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
