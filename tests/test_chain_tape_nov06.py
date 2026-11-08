@@ -126,3 +126,25 @@ async def test_the_crowd_at_the_buy_falls_back_to_the_chain(tmp_path):
     assert await book.crowd_at_buy(st, t0 + 400.0)
     assert st.features["crowd_src"] == "chain" and st.features["crowd_buyers"] == 5
     assert st.features["crowd_obs_at"] == t0 + 400.0
+
+
+def test_doctor_counts_the_rule_buys_with_their_tape_since_oct_30():
+    """Nov 7: T and M wait until the rule's buys since ~Oct 30 have their tapes; doctor counts them (counts only)."""
+    from datetime import datetime, timezone
+
+    from memebot.strategy.boost import TAPE_TRIES
+
+    t0 = datetime(2026, 10, 31, tzinfo=timezone.utc).timestamp()
+    book = ShadowBook(Config().strategies.boost, Store(":memory:"))
+    trades = [shadow(i, t0 + i * 3600, 5.0) for i in range(10)]
+    for t in trades[:9]:
+        t.features["tape_n_trades"] = 120
+    trades[9].features["tape_chain_tries"] = TAPE_TRIES
+    old = shadow(99, datetime(2026, 10, 20, tzinfo=timezone.utc).timestamp(), 5.0)   # before the cut: not counted
+    skipped = shadow(98, t0, 5.0, decision="too far below its high")                   # not a rule buy
+    book.trades = trades + [old, skipped]
+    line = book.tape_coverage_line(t0 + 20 * 86400)
+    assert line == ("tapes for the rule's buys since 10/30: 9 of 10, 1 given up "
+                    "(T and M can be read: /research entities)")
+    trades[8].features.pop("tape_n_trades")
+    assert book.tape_coverage_line(t0 + 20 * 86400).endswith("(T and M wait until ~90% have one)")

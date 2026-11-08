@@ -2574,7 +2574,16 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             last = max(t.ts for t in book.trades)
             line((now - last) < 2 * 3600, f"last BOOST trigger {(now - last) / 60:,.0f} min ago")
             overdue = [t for t in book.trades if not t.done and now - t.ts > 7 * 3600]   # never-bought ones are done
-            line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}")
+            from .strategy.boost import bot_would_buy
+
+            # Nov 7: the ones the bot's look bought count in the certification as lost until they are scored
+            looked = sum(1 for t in overdue if bot_would_buy(t, strict=True))
+            line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}"
+                 + (f" ({looked} the bot's look bought: the certification counts those as lost until scored)"
+                    if looked else ""))
+            cover = book.tape_coverage_line(now)
+            if cover:
+                line(None, cover)
             # mechanics only: the owner sends this output to Claude while the registered tests are blind, and the
             # shadow summary (average, win rate) and the gate's reason are results (the Oct 26 runbook review)
             rec = book.recording_line(now)

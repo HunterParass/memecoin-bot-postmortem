@@ -35,6 +35,18 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 7, late: DOCTOR (the PC on d810783, 5 updates behind). THE CHAIN TAPE WORKS on Helius free: curve trades
+  52 of the last 24 h's 265 triggers (the rule's buys). RPC FIX: 204k used, on course for 1.22M of 1M at the last
+  day's rate; that day held the one-off tape backfill (~500 buys since Oct 30), so expect ~0.9-0.95M after it:
+  ~280 triggers a day (the chain finder) is the budget note's break-even. The bot's throttle already slows the
+  record-only reads; if tomorrow's doctor is still over, slow the insider watch (insider_watch_poll_s 10 -> 20,
+  ~-90k) or Helius Developer ($49). UNSCORED: 44 shadow trades open 7+ h: GeckoTerminal never answers for some
+  coins (gecko_shadow MAX_LOOKUPS 40, then the trade stays open), and one the bot's look bought counts in the
+  certification as -1.0046 stakes forever (cohorts' unresolved), though a dead coin's replay would sell at the
+  30% stop: a pessimistic bias in the certification and the below-the-plan warning. Proposed to the owner:
+  candles from the chain (the curve's trades) for the coins GeckoTerminal gives up on. Added to doctor (this
+  update): how many of the 44 the bot's look bought, and the rule's buys since Oct 30 with a tape (T and M read
+  at ~90%). Buyback 328 s (above the 312 s line).
 - Nov 7: THE OWNER SAID YES TO ALL THREE ("I don't see why we wouldn't"): test C (registered: research/
   crowd_test.py, `/research crowd`; starts after T and M's read), the "below the plan" score (built:
   memebot/strategy/below_plan.py, in `memebot report` from Nov 8, report only), crowding watch D (built:

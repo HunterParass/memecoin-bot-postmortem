@@ -3504,6 +3504,22 @@ class ShadowBook:
             line += f"; results from GeckoTerminal's candles (swap-api failed): {gecko}"
         return line
 
+    def tape_coverage_line(self, now: float, since: str = "2026-10-30") -> str | None:
+        """Nov 7: how many of the rule's buys since pump.fun's trade list started refusing (~Oct 30) have their tape,
+        the curve trades before the trigger T and M read (STATUS item 6: they wait for it). Counts only."""
+        start = datetime.strptime(since, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+        rule = [t for t in self.trades if t.ts >= start and now - t.ts >= 600
+                and decision_class(t.decision) in ("bought", "account")]
+        if not rule:
+            return None
+        have = sum(1 for t in rule if t.features.get("tape_n_trades"))
+        gave_up = sum(1 for t in rule if "tape_n_trades" not in t.features
+                      and t.features.get("tape_chain_tries", 0) >= TAPE_TRIES)
+        return (f"tapes for the rule's buys since {since[5:].replace('-', '/')}: {have} of {len(rule)}"
+                + (f", {gave_up} given up" if gave_up else "")
+                + (" (T and M can be read: /research entities)" if have >= 0.9 * len(rule) else
+                   " (T and M wait until ~90% have one)"))
+
     def weekly_research(self, now: float) -> str:
         """The week's research in one message (Ideas #139): this week vs last, the rule variants, the trigger
         features that hold up, the graduation model, and the fill checks."""
