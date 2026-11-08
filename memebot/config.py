@@ -483,6 +483,9 @@ class BoostStrategyConfig(StrategyToggle):
     # the bot's boosted coins a day (tokens, counts and times only; ~25k Helius credits a month; Helius only)
     crowd_watch: bool = True
     buyback_watch_per_hour: float = Field(default=12.0, ge=0)
+    # Nov 8 (strategy/pump_channel_watch.py): pump.fun's developer channel (t.me/s/pump_tech_updates, public HTML),
+    # read every 6 h; a message for each new post. pump.fun announces program changes there days ahead.
+    pump_channel_watch: bool = True
 
 
 class StrategiesConfig(BaseModel):

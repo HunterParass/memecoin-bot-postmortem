@@ -347,6 +347,7 @@ class Engine:
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self.buyback_watch = None   # BuybackWatch: the buyback read from the chain (strategy/buyback_watch.py)
         self.crowd_watch = None     # CrowdWatch: who else sells into the buyback (strategy/crowd_watch.py)
+        self.pump_channel = None    # PumpChannelWatch: pump.fun's developer channel (strategy/pump_channel_watch.py)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
         self.insider_alarm = None  # InsiderAlarm: sells a BOOST coin whose biggest holders start selling (#179)
@@ -2292,6 +2293,13 @@ class Engine:
             return 0
         return await self.crowd_watch.once(self.clock.now())
 
+    async def pump_channel_once(self) -> int:
+        """New posts in pump.fun's developer channel, where its program changes are announced days ahead (Nov 8;
+        strategy/pump_channel_watch.py). A message only: nothing in the trading reads it."""
+        if self.pump_channel is None or self.offline_since is not None:
+            return 0
+        return await self.pump_channel.once(self.clock.now(), self.notifier)
+
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
         rules sell at once when it says the buyback is finished or isn't coming."""
@@ -3973,6 +3981,8 @@ class Engine:
                 tasks.append(asyncio.create_task(self._loop("buyback_watch", self.buyback_watch_once, 60.0)))
             if self.crowd_watch is not None:
                 tasks.append(asyncio.create_task(self._loop("crowd_watch", self.crowd_watch_once, 300.0)))
+            if self.pump_channel is not None:
+                tasks.append(asyncio.create_task(self._loop("pump_channel", self.pump_channel_once, 6 * 3600.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))

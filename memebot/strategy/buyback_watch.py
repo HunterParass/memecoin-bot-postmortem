@@ -8,11 +8,14 @@ none). The boost authority named in PumpSwap's global config then spends it into
 The shadow book shows a change days late and through noise; this reads it from the chain within hours. Ten minutes
 after each graduation the stream reported (the bot's own coins, and `buyback_watch_per_hour` of the newest others that
 are SOL-quoted and not Mayhem): the pool and the vault (one getMultipleAccounts), the vault's transactions (one
-getSignaturesForAddress) and the migration and the last buy (two getTransaction): 4 requests a boosted coin, 1 for a
-Mayhem or other-quote one. Each graduation's numbers go to the journal (buyback_probes). A number has changed when 12
-of the last 20 coins sit outside its band around the 7-day baseline on the same side (7 of the last 20 SOL graduations
-for the share boosted): one message says what changed, from what to what, and one when it's back. Nothing here trades:
-the on-chain switch (boost_enabled) is engine.boost_watch_once's, which pauses BOOST buys while it's off.
+getSignaturesForAddress), the migration, the last buy and the first buy at or after 294 s (three getTransaction):
+5 requests a boosted coin, 1 for a Mayhem or other-quote one, 2 for an unboosted one (its curve, for the farmed check).
+Each graduation's numbers go to the journal (buyback_probes). A number has changed when 12 of the last 20 coins sit
+outside its band around the 7-day baseline on the same side (7 of the last 20 SOL graduations for the share boosted):
+one message says what changed, from what to what, and one when it's back. Nov 8 (research/BOOST_FUTURE_NOV08.md): the
+gaps' spread (randomized timing), the SOL left for our sale (a front-loaded or early-ending buyback) and, when coins
+stop being boosted, whether they were farmed (an anti-farm rule) or organic (BOOST ending). Nothing here trades: the
+on-chain switch (boost_enabled) is engine.boost_watch_once's, which pauses BOOST buys while it's off.
 """
 
 from __future__ import annotations
@@ -27,14 +30,16 @@ from dataclasses import dataclass
 from solders.pubkey import Pubkey
 
 from ..constants import PUMP_AMM_PROGRAM, SOL_MINT, TOKEN_PROGRAM
-from ..data.pool_price import canonical_pool, pool_kept_fees_sol, pool_virtual_quote_sol
+from ..data.pool_price import bonding_curve_address, canonical_pool, pool_kept_fees_sol, pool_virtual_quote_sol
 from ..data.solana_rpc import derive_ata, derive_pda
 from ..utils.usage import budget_tight
 
 log = logging.getLogger(__name__)
 
-PROBE_VERSION = 1
+PROBE_VERSION = 2              # 2 (Nov 8): gap_spread_s, left_at_sale_sol, farmed on unboosted coins
 PROBE_AFTER_S = 600.0          # the buyback ends ~345-360 s after the migration
+SALE_S = 294.0                 # the bot's sale window opens here (exits.boost_agent_from_s); the bid left then matters
+FARM_SIGS = 20                 # crowd_watch.FARM_SIGS: a curve with fewer signatures before its migration was farmed
 LOOKBACK_S = 6 * 3600.0        # older graduations aren't read: the rules want the current numbers
 RETRY_S = 300.0                # a failed read, or a buyback still running, is read again this much later...
 TRIES = 6                      # ...this many times in all; then kept as it is (running) or as unreadable
@@ -68,6 +73,7 @@ class Metric:
     # retiming moved the last buy from ~339 s to ~327 s, inside the band): floor_k of the last WINDOW_N under it alert
     floor: float | None = None
     floor_k: int = 5
+    low_only: bool = False     # a rise is good news for the sale, not a change to message about
 
     def band(self, center: float) -> tuple[float, float]:
         tol = max(self.tol_abs, self.tol_rel * abs(center))
@@ -87,6 +93,13 @@ METRICS = (
     Metric("first_s", "first buy after graduation", " s", 2.0, tol_abs=20.0, fmt=".0f"),
     # the bot sells on the agent's buy from 294 s, by 306 s at the latest: an end ~20 s earlier is worth knowing
     Metric("last_s", "last buy after graduation", " s", 340.0, tol_rel=0.06, tol_abs=20.0, fmt=".0f", floor=312.0),
+    # Nov 8 (research/BOOST_FUTURE_NOV08.md): the gaps' spread (p90 - p10; 1 s on every coin read Nov 5-8, the
+    # block times being whole seconds) catches randomized timing, which keeps the median gap; the SOL the vault still
+    # held when the sale window opens (2.1-2.4 SOL in 3-4 buys since Nov 4) catches a front-loaded or early-ending
+    # buyback where it bites: the bid our 294-306 s sale lands into
+    Metric("gap_spread_s", "spread of the gaps between buys (p90 - p10)", " s", 1.0, tol_abs=4.0, fmt=".0f"),
+    Metric("left_at_sale_sol", "SOL still to be spent when the sale window opens (294 s)", " SOL", 2.3,
+           tol_abs=1.2, fmt=".2f", floor=1.0, low_only=True),
     Metric("boosted", "SOL graduations boosted", "", 1.0, tol_abs=0.5, k=7, fmt=".0%", share=True),
     Metric("authority", "buys signed by the config's boost authority", "", 1.0, tol_abs=0.5, fmt=".0%", share=True),
     # graduations whose PumpSwap pool the monitor can't find: pump.fun may have changed how coins migrate
@@ -212,9 +225,13 @@ def summarize(pool: dict | None, left: int | None, sigs: list[dict] | None, mig:
         d["state"] = "unboosted"   # a vault never funded, or one nobody bought with
         return d
     gaps = [b - a for a, b in zip(buys, buys[1:])]
+    q = statistics.quantiles(gaps, n=10) if len(gaps) >= 10 else ([min(gaps), max(gaps)] if gaps else None)
     d.update(state="boosted", t0=t0, buys=len(buys), other_txs=len(later) - len(buys), first_s=buys[0],
              last_s=buys[-1], gap_s=statistics.median(gaps) if gaps else None,
+             gap_spread_s=round(q[-1] - q[0], 1) if q else None,
              running=bool(left and left > RUNNING_LEFT and now - (t0 + buys[-1]) < 120))
+    if buys[-1] < SALE_S:
+        d["left_at_sale_sol"] = 0.0   # the buyback was over before the sale window opened
     if last and last.get("signer"):
         d["authority"] = last["signer"]
     return d
@@ -232,7 +249,7 @@ async def probe(rpc, mints: list[str], now: float) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for i, m in enumerate(mints):
         pool, left = read_pool(accs[2 * i]), token_amount(accs[2 * i + 1])
-        sigs, mig, last = None, None, None
+        sigs, mig, last, first, later = None, None, None, None, []
         try:
             if pool is not None and pool["quote_sol"] and not pool["mayhem"]:
                 sigs = await rpc.get_signatures(vaults[m], SIG_LIMIT)
@@ -247,7 +264,26 @@ async def probe(rpc, mints: list[str], now: float) -> dict[str, dict]:
         except Exception as exc:
             log.debug("buyback probe of %s: %s", m, exc)
             continue
-        out[m] = summarize(pool, left, sigs, mig, last, now)
+        d = summarize(pool, left, sigs, mig, last, now)
+        # Nov 8: two reads that may fail without losing the coin. For a boosted coin, the vault just before its first
+        # buy at or after SALE_S: the bid left for our sale (one more getTransaction, ~1 credit). For an unboosted
+        # one, whether its curve was farmed (bought out at once): an anti-farm rule unboosts those and leaves the
+        # bot's organic coins alone; the end of BOOST unboosts everything
+        try:
+            if d["state"] == "boosted" and last is not None and "left_at_sale_sol" not in d:
+                t0 = float(first["blockTime"])
+                at = next((s for s in later if s["blockTime"] - t0 >= SALE_S), None)
+                if at is not None:
+                    pre = vault_amounts(await rpc.get_transaction(at["signature"]), vaults[m], pool["quote_vault"])
+                    if pre and pre.get("pre") is not None:
+                        d["left_at_sale_sol"] = round(pre["pre"] / LAMPORTS, 4)
+            elif d["state"] == "unboosted" and first is not None:
+                curve = await rpc.call("getSignaturesForAddress", [bonding_curve_address(m),
+                                                                    {"limit": FARM_SIGS, "before": first["signature"]}])
+                d["farmed"] = len(curve or []) < FARM_SIGS
+        except Exception as exc:
+            log.debug("buyback probe extras of %s: %s", m, exc)
+        out[m] = d
     return out
 
 
@@ -285,14 +321,39 @@ def evaluate(rows: list[dict], authority: str | None = None) -> dict[str, dict]:
         out[m.key] = {"n": len(xs), "center": center, "base": base, "base_n": len(before), "lo": lo, "hi": hi,
                       "now": now, "low": sum(x < lo for x in xs), "high": sum(x > hi for x in xs),
                       "under_floor": sum(x < m.floor for x in xs) if m.floor is not None else 0}
+        if m.key == "boosted":   # Nov 8: which unboosted coins were farmed (read only for unboosted ones)
+            recent_rows = [r for r in rows if value("boosted", r, authority) is not None][-WINDOW_N:]
+            un = [r for r in recent_rows if r.get("state") == "unboosted"]
+            out[m.key].update(unboosted=len(un), unboosted_farmed=sum(1 for r in un if r.get("farmed") is True),
+                              unboosted_unknown=sum(1 for r in un if r.get("farmed") is None))
     return out
+
+
+def farmed_note(s: dict) -> str:
+    """For the 'boosted' alert: were the coins pump.fun stopped boosting farmed ones (an anti-farm rule, which
+    leaves the bot's organic coins boosted) or organic too (BOOST ending for everyone)?"""
+    un = s.get("unboosted") or 0
+    if not un:
+        return ""
+    f, unk = s.get("unboosted_farmed") or 0, s.get("unboosted_unknown") or 0
+    known = un - unk
+    if not known:
+        return f"; the {unk} unboosted coins' curves couldn't be read (farmed or organic: unknown)"
+    if f == known:
+        return (f"; all {known} unboosted coins read were FARMED (bought out at once): this looks like a rule against "
+                f"BOOST farming, which would leave the bot's coins boosted; check the bot's own coins' line")
+    if f == 0:
+        return (f"; the {known} unboosted coins read were ORGANIC climbs like the bot's: this looks like BOOST ending "
+                f"or shrinking for everyone (the on-chain switch is still on, so the bot keeps buying)")
+    return f"; {f} of {known} unboosted coins read were farmed" + (f", {unk} unknown" if unk else "")
 
 
 def change_text(m: Metric, s: dict, side: str) -> str:
     went = "fell" if side == "low" else "rose"
     if m.share:
         bad = s["low"] if side == "low" else s["high"]
-        return f"{m.label} {went} from {m.show(s['base'])} to {m.show(s['now'])} ({bad} of the last {s['n']} not)"
+        return (f"{m.label} {went} from {m.show(s['base'])} to {m.show(s['now'])} ({bad} of the last {s['n']} not)"
+                + (farmed_note(s) if m.key == "boosted" and side == "low" else ""))
     edge = s["lo"] if side == "low" else s["hi"]
     return (f"{m.label} {went} from {m.show(s['center'])} to {m.show(s['now'])} ({s[side]} of the last {s['n']} "
             f"coins {'under' if side == 'low' else 'over'} {m.show(edge)})")
@@ -301,7 +362,7 @@ def change_text(m: Metric, s: dict, side: str) -> str:
 def side_of(m: Metric, s: dict) -> str | None:
     if s["n"] < WINDOW_N:
         return None
-    return "low" if s["low"] >= m.k else "high" if s["high"] >= m.k else None
+    return "low" if s["low"] >= m.k else "high" if s["high"] >= m.k and not m.low_only else None
 
 
 def _ago(ts: float, now: float) -> str:
@@ -381,9 +442,11 @@ class BuybackWatch:
                 continue
             key, under = f"{m.key}:floor", s["under_floor"]
             if under >= m.floor_k and key not in active:
-                text = (f"{m.label} came before {m.show(m.floor)} on {under} of the last {s['n']} coins (median "
-                        f"{m.show(s['now'])}): the bot sells on the agent's buys from 294 s, by 306 s at the latest, "
-                        f"so the buyback's end is close to the sale")
+                text = (f"{m.label} {'came before' if m.key == 'last_s' else 'was under'} {m.show(m.floor)} on "
+                        f"{under} of the last {s['n']} coins (median {m.show(s['now'])}): the bot sells on the "
+                        f"agent's buys from 294 s, by 306 s at the latest, so "
+                        + ("the buyback's end is close to the sale" if m.key == "last_s" else
+                           "less than two of its buys are left to sell into"))
                 active[key] = {"since": now, "side": "low", "text": text}
                 new.append(text)
             elif key in active and under <= m.floor_k // 3:

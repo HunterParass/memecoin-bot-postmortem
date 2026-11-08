@@ -387,6 +387,11 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                 cw_rpc.meter_tag = "rpc:crowd"
                 clients.append(cw_rpc)
                 engine.crowd_watch = CrowdWatch(store, cw_rpc, ChainTape(cw_rpc))
+        if bc.pump_channel_watch:
+            from .strategy.pump_channel_watch import PumpChannelWatch
+
+            engine.pump_channel = PumpChannelWatch(store)   # pump.fun's developer channel, every 6 h (Nov 8)
+            clients.append(engine.pump_channel.api)
         if bc.scan_source != "board":
             from .data.curve_feed import ScanSources, feed_for
 
@@ -2604,6 +2609,10 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
             from .strategy.crowd_watch import doctor_lines as crowd_lines
 
             for ok, text in crowd_lines(store, now):   # who else sells into the buyback (mechanism only, Nov 7)
+                line(ok, text)
+            from .strategy.pump_channel_watch import doctor_lines as channel_lines
+
+            for ok, text in channel_lines(store, now):   # pump.fun's developer channel: the newest post (Nov 8)
                 line(ok, text)
         from .utils.usage import doctor_lines as usage_lines
 

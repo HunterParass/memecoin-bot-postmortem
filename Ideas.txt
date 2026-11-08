@@ -4426,6 +4426,19 @@ and graduation price curves (`memebot migration-curve`).
     +3% is 8-9% at 20 days), P read exactly Nov 14, a count + 5% gate in the give-ups test.
     IMPORTANCE 5 | RISK - | COST - | EFFORT fix: ~1 day | MY CALL: BUILD THE CHAIN SCORING ON THE OWNER'S YES
 
+383. How long will BOOST last, and what does the bot do when it changes? (Nov 8, round 6)   [RESEARCHED + ALERTS]
+    research/BOOST_FUTURE_NOV08.md, research/boost_future_probe.py. BOOST is unchanged since Nov 4 and costs
+    pump.fun no cash (each coin's own ~20.69% of the raise, redirected from locked LP): it changes only by
+    product decision. ~500 boosted graduations a day (~6,400 SOL a day on SOL pairs), 57% farmed (35 of 61).
+    Likeliest changes in order: another retiming, an anti-farm rule, a smaller BOOST, random timing, the end;
+    ~0.7 (0.3-0.9) that it survives 6 more months unchanged. NEW: the agent's buys are now random in size
+    (0.32-0.84 SOL); at 294 s ~2.18 SOL (3-4 buys) is left in the vault (4-5 buys before Nov 4). Built
+    (alerts only): buyback_watch v2 (gap spread, SOL left at our sale with a 1.0 SOL floor, unboosted coins
+    read as farmed vs organic), and pump_channel_watch (pump.fun's developer channel every 6 h). Proposed
+    (owner): auto-pause BOOST buys when 0 of the last 10 SOL graduations are boosted; a pre-registered rule to
+    move the sale window if the 312 s floor trips.
+    IMPORTANCE 4 | RISK - | COST ~9k credits/month | EFFORT done | MY CALL: ASK THE OWNER ABOUT THE AUTO-PAUSE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

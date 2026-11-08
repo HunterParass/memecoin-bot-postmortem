@@ -250,7 +250,10 @@ a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction
 (#378: keep every skip; the scanner now counts its own cuts; a 1 h age shadow variant is the owner's call), 19
 REVIEW14 (#379: 5 bugs fixed, A1's DCA match fixed; open: the crowd fallback's ~20-60k credits a month, decide with
 the RPC cut), 08 FEES_REBATES (#380: nothing left to claim), 16 TODAY_SCREEN (#381: `memebot today` and /today
-built), 12 TEST_CALENDAR (#382: sooner, but the unscored trades spoil several). Merge each as it reports (verify
+built), 12 TEST_CALENDAR (#382: sooner, but the unscored trades spoil several), 11 BOOST_FUTURE (#383: alerts built;
+auto-pause proposed). 13 PAPER_REALISM: interim (paper ~a wash: ~1 point of padding vs ~0.5-1 of sale latency); its
+collector runs ~3 h in its worktree, then `paper_realism_probe.py analyse` and merge. NOTE for 15's merge: REVIEW14
+already fixed the closed-account bug (skip the wallet); keep that, drop 15's copy. Merge each as it reports (verify
 against the code, blinding, read the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge by hand.
 Then a short report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree
 agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log

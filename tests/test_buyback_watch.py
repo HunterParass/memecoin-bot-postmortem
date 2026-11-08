@@ -6,7 +6,7 @@ import struct
 from solders.keypair import Keypair
 
 from memebot.constants import PUMP_AMM_PROGRAM, SOL_MINT, TOKEN_PROGRAM
-from memebot.data.pool_price import canonical_pool
+from memebot.data.pool_price import bonding_curve_address, canonical_pool
 from memebot.portfolio.store import Store
 from memebot.strategy import buyback_watch as bw
 
@@ -55,19 +55,24 @@ class Chain:
         self.accounts: dict[str, dict | None] = {}
         self.sigs: dict[str, list[dict]] = {}
         self.txs: dict[str, dict] = {}
+        self.curves: dict[str, int] = {}   # Nov 8: a coin's curve signatures before its migration (farmed: few)
         self.calls: list[str] = []
         self.fail = False
 
     def coin(self, t0: float, fund: int = FUND, buys: int = 29, first_s: int = 3, gap_s: int = 12, mayhem=False,
              sol=True, pool=True, retries: int = 1, signer: str = AUTH, spend: int | None = None,
-             left: int = 0) -> str:
+             left: int = 0, gaps: list[int] | None = None, sizes: list[int] | None = None,
+             curve_sigs: int = 1000) -> str:
         """A graduation at t0 whose vault was funded with `fund` and bought `buys` times; `spend` (default all of
-        it) went into the pool, `left` stays in an open vault. Other wallets retry the migration `retries` times."""
+        it) went into the pool, `left` stays in an open vault. Other wallets retry the migration `retries` times.
+        Nov 8: `gaps` sets each gap between buys (default gap_s), `sizes` each buy's lamports (default even), and
+        `curve_sigs` how many transactions the coin's curve had before the migration (a farmed coin: a handful)."""
         mint = str(Keypair().pubkey())
         p = canonical_pool(mint)
         vault, qv = bw.boost_vault(p), str(Keypair().pubkey())
         self.accounts[p] = pool_account(qv, mayhem, sol, fund) if pool else None
         self.accounts[vault] = vault_account(left) if left else None
+        self.curves[bonding_curve_address(mint)] = curve_sigs
         if not pool or not sol:
             return mint
         sigs = [{"signature": f"{mint}-mig", "slot": 1000, "blockTime": t0, "err": None}]
@@ -78,12 +83,21 @@ class Chain:
             self.sigs[vault] = sigs if not mayhem else sigs[:1]
             return mint
         spend = fund - left if spend is None else spend
+        gaps = gaps or [gap_s] * (buys - 1)
+        times = [first_s]
+        for g in gaps[:buys - 1]:
+            times.append(times[-1] + g)
+        if sizes is None:
+            sizes = [spend // buys] * (buys - 1)
+            sizes.append(spend - (spend // buys) * (buys - 1))   # the last buy spends the rest; `left` is refunded
+        held = fund
         for i in range(buys):
-            sigs.append({"signature": f"{mint}-buy{i}", "slot": 1010 + 50 * i, "blockTime": t0 + first_s + gap_s * i,
+            sigs.append({"signature": f"{mint}-buy{i}", "slot": 1010 + 50 * i, "blockTime": t0 + times[i],
                          "err": None})
-        last_amt = spend - (spend // buys) * (buys - 1)   # what the last buy spends; the rest, if any, is refunded
-        self.txs[f"{mint}-buy{buys - 1}"] = tx(signer, {vault: (fund - spend + last_amt, left or None),
-                                                       qv: (100_000_000_000, 100_000_000_000 + last_amt)})
+            after = (left or None) if i == buys - 1 else held - sizes[i]
+            self.txs[f"{mint}-buy{i}"] = tx(signer, {vault: (held, after),
+                                                    qv: (100_000_000_000, 100_000_000_000 + sizes[i])})
+            held -= sizes[i]
         self.sigs[vault] = sigs
         return mint
 
@@ -91,6 +105,9 @@ class Chain:
         self.calls.append(method)
         if self.fail:
             raise RuntimeError("rpc down")
+        if method == "getSignaturesForAddress":   # the curve before the migration (the farmed check)
+            n = min(self.curves.get(params[0], 0), params[1].get("limit", 1000))
+            return [{"signature": f"c{i}", "slot": 900 + i, "blockTime": 1.0, "err": None} for i in range(n)]
         assert method == "getMultipleAccounts"
         return {"value": [self.accounts.get(a) for a in params[0]]}
 
@@ -125,7 +142,7 @@ def test_the_agent_rhythm_skips_the_migration_retries():
     assert bw.agent_rhythm([0, 100, 112]) == [100, 112]   # a pause over a minute ends the run
 
 
-async def test_a_probe_reads_a_boosted_coin_in_four_requests():
+async def test_a_probe_reads_a_boosted_coin_in_five_requests():
     chain = Chain()
     mint = chain.coin(NOW - 900, retries=2)
     got = (await bw.probe(chain, [mint], NOW))[mint]
@@ -133,7 +150,9 @@ async def test_a_probe_reads_a_boosted_coin_in_four_requests():
     assert got["first_s"] == 3 and got["last_s"] == 3 + 12 * 28 and got["gap_s"] == 12
     assert got["funded_sol"] == got["spent_sol"] == round(FUND / 1e9, 6) and got["authority"] == AUTH
     assert got["boost_sol"] == round(FUND / 1e9, 6) and not got["running"] and got["left_sol"] == 0
-    assert chain.calls == ["getMultipleAccounts", "getSignaturesForAddress", "getTransaction", "getTransaction"]
+    # the migration, the last buy and (Nov 8) the first buy at or after 294 s
+    assert chain.calls == ["getMultipleAccounts", "getSignaturesForAddress"] + ["getTransaction"] * 3
+    assert got["gap_spread_s"] == 0 and abs(got["left_at_sale_sol"] - 4 * (FUND // 29) / 1e9) < 1e-3
 
 
 async def test_a_probe_tells_mayhem_unboosted_and_missing_pools_apart():
@@ -146,8 +165,10 @@ async def test_a_probe_tells_mayhem_unboosted_and_missing_pools_apart():
     assert got[usdc]["state"] == "ineligible" and not got[usdc]["quote_sol"]
     assert got[gone]["state"] == "no_pool" and got[unfunded]["state"] == "unboosted"
     assert got[short]["spent_sol"] == 9.0 and got[short]["funded_sol"] == round(FUND / 1e9, 6)
-    # Mayhem, other quotes and missing pools cost no more than the one shared read
-    assert chain.calls.count("getMultipleAccounts") == 1 and chain.calls.count("getSignaturesForAddress") == 2
+    # Mayhem, other quotes and missing pools cost no more than the one shared read; the unboosted coin's curve is
+    # read once more (farmed or not, Nov 8)
+    assert chain.calls.count("getMultipleAccounts") == 1 and chain.calls.count("getSignaturesForAddress") == 3
+    assert got[unfunded]["farmed"] is False
 
 
 async def test_a_running_buyback_is_read_again_later_and_a_dead_rpc_gives_up():
