@@ -4396,6 +4396,15 @@ and graduation price curves (`memebot migration-curve`).
     starts); D ranks late buyers by tokens bought, not held.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: DECIDE THE CROWD FALLBACK WITH THE RPC CUT
 
+380. Fees, rebates and cashback (Nov 8, round 6)   [RESEARCHED: NOTHING LEFT TO CLAIM]
+    research/FEES_REBATES_NOV08.md, research/fees_rebates_check.py. The two rebates are already on: closing the
+    token account after each sale (+2.98 points of a 0.05 SOL stake, rent read on-chain) and the fee-free
+    Jupiter /build route (+~1 point). Cashback coins: deprecated Sept 12, 0 of 58 recent graduations. Holder
+    rewards: ~0.03 points expected. pump.fun's app fee and referral rewards don't apply to a bot calling the
+    programs. The cost model's fees match the fee program's on-chain config (the curve's 1.25%, all 25 PumpSwap
+    tiers). Small idea: the hourly watchdog could read the fee tiers too, so a change alerts.
+    IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING; MAYBE THE FEE-TIER WATCH LATER
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
