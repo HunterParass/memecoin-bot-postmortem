@@ -16,10 +16,10 @@ def ts(y, m, d):
     return datetime(y, m, d, 0, 30, tzinfo=timezone.utc).timestamp()
 
 
-def scan(path, at, wallet_usd, buys=12, dca=()):
+def scan(path, at, wallet_usd, buys=12, dca=(), sells=0):
     pool = {"pool": "POOL1", "name": "XYZ / SOL", "token": "XYZ", "reserve": 100_000.0, "prints": 300, "span_h": 3.0,
             "repeat": 4, "regular": [{"wallet": "W" * 44, "buys": buys, "gap_s": 60.0, "usd": wallet_usd,
-                                      "sum_usd": wallet_usd * buys, "cv_gap": 0.2, "cv_usd": 0.1}]}
+                                      "sum_usd": wallet_usd * buys, "cv_gap": 0.2, "cv_usd": 0.1, "sells": sells}]}
     path.joinpath(f"scan_{datetime.fromtimestamp(at, tz=timezone.utc):%Y-%m-%d}.json").write_text(
         json.dumps({"at": at, "pools": [pool], "dca_live": list(dca)}))
 
@@ -33,6 +33,10 @@ def test_a_candidate_needs_the_numbers_in_two_scans_and_the_verdict_waits_for_ja
     assert len(found) == 1 and found[0]["scans"] == 2 and found[0]["dca_like"] == 1
     out = a1.read(ts(2026, 12, 1))
     assert "1 candidates" in out and "not read yet" in out and not (tmp_path / "verdict.json").exists()
+    for m, d in ((11, 23), (11, 30), (12, 7), (12, 14)):
+        scan(tmp_path, ts(2026, m, d), 300.0)
+    assert "moves to the next Monday" in a1.read(ts(2027, 1, 4))         # A1-3: no Jan 4 scan yet
+    scan(tmp_path, ts(2027, 1, 4), 300.0)
     out = a1.read(ts(2027, 1, 4))
     assert "A1 VERDICT: FOUND" in out and json.loads((tmp_path / "verdict.json").read_text())["verdict"] == "FOUND"
     assert "A1 VERDICT (kept 2027-01-04): FOUND" in a1.read(ts(2027, 2, 1))
@@ -40,8 +44,8 @@ def test_a_candidate_needs_the_numbers_in_two_scans_and_the_verdict_waits_for_ja
 
 def test_small_or_irregular_buyers_are_not_candidates(tmp_path, monkeypatch):
     monkeypatch.setattr(a1, "OUT", tmp_path)
-    for d in (9, 16, 23):
-        scan(tmp_path, ts(2026, 11, d), 100.0)                  # 0.1% of the reserve: too small
+    for m, d in ((11, 9), (11, 16), (11, 23), (11, 30), (12, 7), (12, 14), (1, 4)):
+        scan(tmp_path, ts(2027 if m == 1 else 2026, m, d), 100.0)   # 0.1% of the reserve: too small
     assert a1.candidates(a1.scans()) == []
     assert "A1 VERDICT: NONE" in a1.read(ts(2027, 1, 5))
 
@@ -128,3 +132,39 @@ def test_the_scan_records_each_regular_wallets_sells(monkeypatch):
     monkeypatch.setattr(mf, "gt", gt)
     w = mf.scan_rows(["TOK"], 0)[0]["regular"][0]
     assert (w["buys"], w["sells"], w["sell_usd"]) == (12, 1, 250.0)
+
+
+def test_a1_1_a_two_sided_trader_is_not_a_candidate(tmp_path, monkeypatch):
+    """REVIEW15 A1-1 (Nov 9): sells of 25% of its buys or more make a market maker, not a BOOST."""
+    monkeypatch.setattr(a1, "OUT", tmp_path)
+    scan(tmp_path, ts(2026, 11, 9), 300.0, sells=3)             # 3 of 12: 25%
+    scan(tmp_path, ts(2026, 11, 16), 300.0, sells=3)
+    assert a1.candidates(a1.scans()) == []
+    scan(tmp_path, ts(2026, 11, 23), 300.0, sells=2)            # 2 of 12: a net buyer, but only 1 scan so far
+    scan(tmp_path, ts(2026, 11, 30), 300.0, sells=0)
+    assert len(a1.candidates(a1.scans())) == 1
+
+
+def test_a1_3_too_few_weeks_wait_for_the_next_monday(tmp_path, monkeypatch):
+    """REVIEW15 A1-3 (Nov 9): a Jan 4 scan but only 6 weekly scans: no verdict until a 7th."""
+    monkeypatch.setattr(a1, "OUT", tmp_path)
+    for m, d in ((11, 9), (11, 16), (11, 23), (11, 30), (12, 7)):
+        scan(tmp_path, ts(2026, m, d), 100.0)
+    scan(tmp_path, ts(2027, 1, 4), 100.0)
+    assert "has 6" in a1.read(ts(2027, 1, 4)) and not (tmp_path / "verdict.json").exists()
+    scan(tmp_path, ts(2027, 1, 11), 100.0)
+    assert "A1 VERDICT: NONE" in a1.read(ts(2027, 1, 11))
+
+
+def test_a1_2_record_retries_a_blocked_scan(tmp_path, monkeypatch):
+    """REVIEW15 A1-2 (Nov 9): up to 3 tries, 10 minutes apart."""
+    monkeypatch.setattr(a1, "OUT", tmp_path)
+    tries, waits = [], []
+    monkeypatch.setattr(a1, "record", lambda: tries.append(1) or (None if len(tries) < 3 else tmp_path / "s.json"))
+    monkeypatch.setattr(a1.time, "time", lambda: ts(2026, 11, 9))
+    monkeypatch.setattr(a1.time, "sleep", waits.append)
+    monkeypatch.setattr(a1, "read", lambda now=None: "")
+    assert a1.main(["record"]) == 0 and len(tries) == 3 and waits == [600, 600]
+    tries.clear()
+    monkeypatch.setattr(a1, "record", lambda: tries.append(1) and None)
+    assert a1.main(["record"]) == 1 and len(tries) == 3

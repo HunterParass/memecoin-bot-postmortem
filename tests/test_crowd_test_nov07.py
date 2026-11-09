@@ -116,3 +116,23 @@ def test_the_verdict_is_kept_and_repeated(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert out.startswith("THE C VERDICT") and "CROWD PREDICTS" in out.splitlines()[0]
     assert "after the verdict: not a decision" in out
+
+
+def test_c1_a_between_day_link_alone_is_not_shown():
+    """REVIEW15 C1 (Nov 9): busy days with big crowds and more jackpots, but no link inside a day. The registered z
+    would pass; the within-day permutation p doesn't."""
+    rng = np.random.default_rng(5)
+    trades = []
+    for d in range(60):
+        hot = d % 2 == 0
+        for i in range(20):
+            s = int(rng.integers(2, 4)) if hot else int(rng.integers(0, 2))
+            trades.append(trade(START + d * DAY + i * 600.0, s, rng.random() < (0.16 if hot else 0.02)))
+    rows = [{"score": score, "jack": t.ret_pct >= 100, "day": ct.day_of(t.ts)}
+            for t in trades for score in [ct.score(t.features)]]
+    s = np.array([r["score"] for r in rows], dtype=float)
+    j = np.array([r["jack"] for r in rows], dtype=float)
+    assert ct.trend_z(s, j) > ct.Z_CUT                         # the registered test would have said yes
+    assert ct.perm_p(s, j, np.array([r["day"] for r in rows])) > ct.P_CUT
+    verdict, lines, _ = ct.run(book(trades), ENTITIES, None, START + 30 * DAY)
+    assert verdict == "NOT SHOWN" and "within days" in lines[1]

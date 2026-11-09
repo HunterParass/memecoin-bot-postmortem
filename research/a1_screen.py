@@ -17,6 +17,13 @@ BOOST is (pump.fun's buyback, ~0.36% of the pool a buy). FROZEN Nov 6, before th
 - READ ONCE, on or after 2027-01-04 (after that day's scan): FOUND (register a front-run test for that agent before
   reading any of its prices) or NONE (close the topic until a new mechanism appears). The verdict goes into
   research/a1_screen/verdict.json; later reads repeat it.
+- AMENDED Nov 9 (REVIEW15, research/REVIEW15_STATS_NOV08.md section 3, the owner's yes; EXPOSURE_LOG.md, Amendments),
+  as the first scan was being recorded, with no candidate seen:
+  A1-1: a candidate is also a net buyer: its sells in the same window (recorded per regular wallet since Nov 8, before
+  the first scan) under MAX_SELL_SHARE (25%) of its buys. A two-sided market maker with clock-like buys isn't a BOOST.
+  A1-2: `record` retries a scan GeckoTerminal didn't answer up to RETRIES times, RETRY_WAIT_S apart, inside the hour.
+  A1-3: the verdict needs a scan on or after Jan 4 and at least MIN_WEEKS of the 9 weekly scans; until then it isn't
+  read and the decision moves to the next Monday's scan (`record` runs on until LAST_EXTRA while no verdict is kept).
 
   python research/a1_screen.py record          # one weekly scan (~15 min: GeckoTerminal at one call every 12 s)
   python research/a1_screen.py read            # the candidates so far; the verdict only from 2027-01-04
@@ -47,6 +54,9 @@ TOP = 40
 FIRST, LAST = "2026-11-09", "2027-01-04"
 MIN_BUYS, MAX_CV_GAP, MAX_CV_USD = 10, 0.5, 0.25
 MIN_SHARE, MIN_SUM_SHARE, MIN_SCANS = 0.0025, 0.02, 2
+MAX_SELL_SHARE = 0.25                 # A1-1 (Nov 9): a candidate's sells under 25% of its buys
+RETRIES, RETRY_WAIT_S = 3, 600        # A1-2 (Nov 9)
+MIN_WEEKS, LAST_EXTRA = 7, "2027-02-01"   # A1-3 (Nov 9): the verdict's scans; later Mondays while it waits
 DCA_MATCH = 0.20
 # USDC and USDT: an order funded in them has its size in dollars
 USD_MINTS = {"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
@@ -88,7 +98,9 @@ def candidates(data: list[dict]) -> list[dict]:
             reserve = pool.get("reserve") or 0.0
             for w in pool.get("regular") or []:
                 if (reserve and w["buys"] >= MIN_BUYS and w["cv_gap"] < MAX_CV_GAP and w["cv_usd"] < MAX_CV_USD
-                        and w["usd"] >= MIN_SHARE * reserve and w["sum_usd"] >= MIN_SUM_SHARE * reserve):
+                        and w["usd"] >= MIN_SHARE * reserve and w["sum_usd"] >= MIN_SUM_SHARE * reserve
+                        # A1-1: a net buyer (a scan without sells can't show it, so it can't make a candidate)
+                        and w.get("sells", w["buys"]) < MAX_SELL_SHARE * w["buys"]):
                     hits.setdefault((w["wallet"], pool["pool"]), []).append(
                         {"day": day_of(d["at"]), "name": pool["name"], "token": pool["token"], "usd": w["usd"],
                          "gap_s": w["gap_s"], "share": w["usd"] / reserve, "dca": d.get("dca_live") or []})
@@ -134,6 +146,11 @@ def read(now: float | None = None) -> str:
     if day_of(now) < LAST:
         lines.append(f"  not read yet: the decision is on or after {LAST}")
         return "\n".join(lines)
+    days = [day_of(d["at"]) for d in data]
+    if not any(d >= LAST for d in days) or len(days) < MIN_WEEKS:   # A1-3
+        lines.append(f"  not read yet: the verdict needs a scan on or after {LAST} and {MIN_WEEKS}+ weekly scans "
+                     f"(has {len(days)}); the decision moves to the next Monday's scan")
+        return "\n".join(lines)
     verdict = "FOUND" if found else "NONE"
     vpath.write_text(json.dumps({"day": day_of(now), "verdict": verdict, "candidates": found}, indent=1))
     lines.append(f"A1 VERDICT: {verdict}" + (" (register a front-run test before reading any of its prices)"
@@ -146,12 +163,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cmd", choices=["record", "read"])
     a = ap.parse_args(argv)
     if a.cmd == "record":
-        if not FIRST <= day_of(time.time()) <= LAST:
+        today = day_of(time.time())
+        waiting = today > LAST and not (OUT / "verdict.json").exists() and today <= LAST_EXTRA   # A1-3
+        if not (FIRST <= today <= LAST or waiting):
             print(f"A1 records only from {FIRST} to {LAST}: nothing done")
             return 0
-        path = record()
+        path = None
+        for attempt in range(RETRIES):   # A1-2
+            path = record()
+            if path is not None:
+                break
+            if attempt + 1 < RETRIES:
+                print(f"A1 scan attempt {attempt + 1} got no answer; retrying in {RETRY_WAIT_S // 60} min")
+                time.sleep(RETRY_WAIT_S)
         if path is None:
-            print("A1 scan FAILED: GeckoTerminal answered nothing; nothing saved (run it again within the hour)")
+            print(f"A1 scan FAILED {RETRIES} times: GeckoTerminal answered nothing; nothing saved")
             return 1
         print(f"recorded {path}")
     print(read())

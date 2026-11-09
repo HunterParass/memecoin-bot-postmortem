@@ -147,6 +147,12 @@ PRE-REGISTERED OCT 20, BEFORE ANY OF ITS DATA IS SEEN: M, a frozen model's riski
   (*_obs_at); for M a group observed after the replay's buy is missing. Buys recorded before that are read as
   recorded, and both counts are printed.
 
+AMENDED NOV 9, BEFORE T AND M ARE READ (REVIEW15 TM-1, research/REVIEW15_STATS_NOV08.md section 4, the owner's yes;
+EXPOSURE_LOG.md, Amendments): T's window now holds two regimes, pump.fun's list tapes on board-found triggers and
+chain tapes on chain-found triggers (from Oct 30). T's and M's single read also prints each call's numbers split by
+the tape's source (the feature tape_src) and by the trigger's era (before or from TM1_SWITCH), REPORTED ONLY: no cut,
+bar or call changes, and a call is made on all the buys as registered.
+
 AMENDED OCT 20, BEFORE ANY OF E's, T's OR M's DATA IS READ (B.2 of the fourth outside review; research/power_study.py,
 simulated on F alone): at 400 buys each of T1, T2 and M1 passes its bar only 27-29% of the time even if its effect is
 as big as on F (T's cuts were chosen on F, so that is its most it can be; M's is its out-of-sample size), and 7-9%
@@ -242,6 +248,7 @@ E_MAX_EARLY_S = 60.0    # AMENDED OCT 20: a snapshot read more than this BEFORE 
 E_MIN_COUNTING = 800    # AMENDED OCT 20 (three times): E reads only with this many snapshots that count
                         # (200, 600, then 800: research/power_study.py and the fourth review)
 TM_MIN_BUYS = 1200      # AMENDED OCT 20: T and M read only with this many buys in their window (400 before)
+TM1_SWITCH = "2026-10-30 00:00:00"   # AMENDED NOV 9 (TM-1): chain-found triggers from here, reported split only
 E_MIN_VERSION = 3       # AMENDED OCT 20 (fourth review): only snapshots of this method (ent_v, memebot ENT_VERSION) count
 VERDICT_FILE = "entities_verdict.json"
 T_LEADS = ("T1", "T2")
@@ -453,6 +460,29 @@ def auc(pos, neg):
         for q in neg:
             s += 1.0 if p > q else 0.5 if p == q else 0.0
     return s / (len(pos) * len(neg))
+
+
+def tm1_split(rows: list[dict], flags: list, label: str) -> list[str]:
+    """TM-1 (Nov 9), REPORTED ONLY: a call's flagged and kept buys by the tape's source and the trigger's era."""
+    groups: dict[str, list] = {}
+    for r, f in zip(rows, flags):
+        era = "board-era triggers" if r["t"] < TM1_SWITCH else "chain-era triggers"
+        for key in (f"tape from {r['f'].get('tape_src') or 'nowhere'}", era):
+            groups.setdefault(key, []).append((r, f))
+
+    def ng(xs):
+        return f"{sum(r['ng'] for r in xs)}/{len(xs)}"
+
+    def mean(xs):
+        return f"{st.mean(r['ret'] for r in xs):+.1f}%" if xs else "-"
+
+    out = [f"     TM-1, reported only ({label}; the call above is on all {len(rows)} buys):"]
+    for key in sorted(groups):
+        fl = [r for r, f in groups[key] if f]
+        kept = [r for r, f in groups[key] if f is not None and not f]
+        out.append(f"       {key}: {len(groups[key])} buys; flagged {len(fl)} never graduated {ng(fl)}, kept "
+                   f"{ng(kept)}; a buy flagged {mean(fl)}, kept {mean(kept)}")
+    return out
 
 
 def read_lead(name, rows, label, hybrid=False):
@@ -733,6 +763,8 @@ def run_t(path: Path, record: Path | None = None) -> dict:
         calls[name] = ("ADOPT AS A SHADOW SKIP" if x["p"] < 0.05 / len(T_LEADS) and x["lo"] > 0
                        else "plausible, keep measuring" if x["p"] < 0.05 and x["v"] > 0 else "no")
         print(f"     -> {calls[name]}" + (" (after the verdict: reported only)" if first else ""))
+        _, flag = lead_flag(name, T)
+        print("\n".join(tm1_split(T, [flag(r) for r in T], name)))
     return keep(record, "T", first, calls, T, path)
 
 
@@ -781,6 +813,7 @@ def run_m(path: Path, record: Path | None = None) -> dict:
     call = ("ADOPT AS A SHADOW SKIP" if lo > 0 and p < 0.05 else
             "plausible, keep measuring" if diff > 0 and p < 0.05 else "no")
     print(f"     -> {call}" + (" (after the verdict: reported only)" if first else ""))
+    print("\n".join(tm1_split(M, flags, "M1")))
     return keep(record, "M", first, {"M1": call}, M, path)
 
 

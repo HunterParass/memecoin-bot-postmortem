@@ -11,10 +11,11 @@ EVERY CHOICE, frozen Nov 7, before any buy of its window exists:
   nothing after the trigger), crowd_buyers and farm_share from the 180 s before the buy (crowd_at_buy). A buy without
   all three isn't scored. KNOWN LIMIT: farm_share counts a wallet as a farmer from the journal's whole late-buyer
   history, which grows (it isn't pruned): more farmers are found as it grows, so fewer buys meet that sign later. The
-  cut stays F's; the trend test compares scores within the window, so the drift lowers the power, not the false-alarm
-  rate.
+  cut stays F's. (REVIEW15: the drift can raise the registered z test's false alarms, not just lower its power: a
+  trend in the score plus any trend in the jackpot rate reads as an effect. C1 below makes the test robust to it.)
 - POPULATION: the rule's buys the bot's own look could make (memebot/strategy/certify.eligible, as the certification
-  counts), day and night alike, closed, with crowd_obs_at no later than OBS_SLACK_S after the buy. A buy's result:
+  counts: daytime only, since it applies the rule's skips, the night skip among them), closed, with crowd_obs_at no
+  later than OBS_SLACK_S after the buy. A buy's result:
   the shadow book's ret_pct (the fixed sale, as research/tail_study.py) re-netted to the audited costs
   (SideCosts.realistic); a JACKPOT is +100% or more.
 - WINDOW: triggers from START, the first UTC midnight after the newest trigger T and M (research/
@@ -31,6 +32,13 @@ EVERY CHOICE, frozen Nov 7, before any buy of its window exists:
   among graduates by score, and what skipping 0 of 3 would have made.
 - POWER (retail_crowd_screen.py --power): passes 3.2-3.6% of the time with no effect; at half of F's effect 47% /
   72% / 87% at 400 / 800 / 1,200 scored buys. ~8-9 weeks to 1,200 if the recorder answers on half the buys.
+- AMENDED Nov 9, before C started (T and M unread; REVIEW15 C1, research/REVIEW15_STATS_NOV08.md section 2.1, the
+  owner's yes; EXPOSURE_LOG.md, Amendments): the trend test's p comes from PERMS permutations of the scores WITHIN
+  each UTC day of the buy (seed SEED), one-sided, and must be under P_CUT (0.05), in place of the normal z > Z_CUT.
+  Buys share days: on F the score's day-to-day share of variance is 8.7%, and a day factor moving both the score and
+  the jackpot rate made the registered z test pass 40-80% of the time with no effect inside a day; the within-day
+  permutation keeps it at 2.5-4.2%. Power at half of F's effect: 87% / 75% / 58% at 1,200 / 900 / 600 (against 88% /
+  78% / 60%). The AND with the gap's interval stays. z is still printed.
 - The verdict goes to crowd_test_verdict.json next to the journal (research/registry.py); later runs repeat it first
   and print their own numbers as "after the verdict".
 
@@ -66,6 +74,7 @@ JACKPOT = 100.0
 N_READ, MIN_N, MAX_DAYS = 1200, 400, 60
 DAY, SETTLE_S, OBS_SLACK_S = 86400.0, 86400.0, 10.0
 Z_CUT, DRAWS, SEED = 1.645, 4000, 7
+P_CUT, PERMS = 0.05, 4000   # C1 (Nov 9): the within-day permutation p replaces z > Z_CUT
 
 
 def day_of(ts: float) -> str:
@@ -138,6 +147,21 @@ def trend_z(s: np.ndarray, j: np.ndarray) -> float:
     return float((t * j).sum() / math.sqrt(p * (1 - p) * (t ** 2).sum()))
 
 
+def perm_p(s: np.ndarray, j: np.ndarray, days: np.ndarray) -> float:
+    """C1: the one-sided p of the trend from PERMS shuffles of the scores within each day (seed SEED). The z's
+    denominator doesn't change under a shuffle, so the statistic is the sum of score x jackpot."""
+    rng = np.random.default_rng(SEED)
+    groups = [np.flatnonzero(days == d) for d in np.unique(days)]
+    seen = float((s * j).sum())
+    hits = 0
+    for _ in range(PERMS):
+        sp = s.copy()
+        for g in groups:
+            sp[g] = s[rng.permutation(g)]
+        hits += float((sp * j).sum()) >= seen - 1e-9
+    return (hits + 1) / (PERMS + 1)
+
+
 def read(rows: list[dict]) -> tuple[str, list[str]]:
     """The verdict on the window's closed scored buys, and its lines."""
     if len(rows) < MIN_N:
@@ -145,6 +169,7 @@ def read(rows: list[dict]) -> tuple[str, list[str]]:
     s = np.array([r["score"] for r in rows], dtype=float)
     j = np.array([r["jack"] for r in rows], dtype=float)
     z = trend_z(s, j)
+    p = perm_p(s, j, np.array([r["day"] for r in rows]))
     top, bot = j[s == 3], j[s == 0]
     rng = np.random.default_rng(SEED)
     if top.size and bot.size:
@@ -153,8 +178,9 @@ def read(rows: list[dict]) -> tuple[str, list[str]]:
         gap = top.mean() - bot.mean()
     else:
         lo = hi = gap = float("nan")
-    ok = z > Z_CUT and lo > 0
-    lines = [f"  {len(rows)} scored buys; trend z {z:+.2f} (needs > {Z_CUT}); 3 of 3 minus 0 of 3 jackpot rate "
+    ok = p < P_CUT and lo > 0
+    lines = [f"  {len(rows)} scored buys; trend p {p:.4f} within days (needs < {P_CUT}; z {z:+.2f}); 3 of 3 minus "
+             f"0 of 3 jackpot rate "
              f"{gap:+.3f} [90% {lo:+.3f}, {hi:+.3f}] (needs the interval above 0)"]
     for k in range(4):
         m = s == k

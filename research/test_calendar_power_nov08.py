@@ -59,8 +59,10 @@ def unscored(buys_a_day: int, k: float, true_ret: float) -> tuple[float, int | N
 
     bias = k * (GRAD_RESERVE + true_ret)
     g = bp.g(buys_a_day)
-    days = [Cohort(f"d{i}", buys_a_day, g - bias, 0, int(round(k))) for i in range(720)]
-    _, first = bp.path(days)
+    # the warning as it was before REVIEW15's W1 (Nov 9), which this measured: it didn't read `unresolved`, so 0 here
+    # reproduces it (W1 now gives each unscored buy's -reserve back)
+    days = [Cohort(f"d{i}", buys_a_day, g - bias, 0, 0) for i in range(720)]
+    _, first = bp.path(days, 0.0)
     return bias, (int(first[1:]) + 1 if first else None), g
 
 

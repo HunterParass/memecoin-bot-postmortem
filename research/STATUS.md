@@ -178,7 +178,9 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
 second score under the certification's, report only. The certification can only say GO or "not yet"; this says
 "the edge is probably under the +3% a buy we plan on" (expect no GO, rethink the plan) with at most a 5% false
 alarm. From Nov 8 on the certification's written days. If the edge were 0% it would warn within ~6 months about
-half the time; at -3% within ~3 months most of the time. It never trades or changes a setting.
+half the time; at -3% within ~3 months most of the time. It never trades or changes a setting. Nov 9 (your yes,
+REVIEW15): it counts a trade the price data never scored as 0, not a total loss (so missing scores can't set it
+off), says how many there were, and keeps its score across the 90-day certification tests.
 
 **Crowding watch D (Nov 7, your yes; memebot/strategy/crowd_watch.py):** `memebot doctor` and `report` show who
 else sells into the buyback before our sale, on ~10 of the bot's boosted coins a day: how much of the last

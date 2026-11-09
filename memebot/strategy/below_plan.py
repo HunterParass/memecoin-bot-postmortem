@@ -21,6 +21,14 @@ FROZEN Nov 7, before its first day (research/below_plan_design.py computed the n
   18 months (under the 5% it promises); at 0% a buy (audited) 48-56% of runs by 6 months, 84-88% by a year; at -3%
   70-80% by 3 months.
 
+AMENDED Nov 9 (REVIEW15, research/REVIEW15_STATS_NOV08.md section 1, the owner's yes; EXPOSURE_LOG.md, Amendments),
+before any of its days was read:
+- W1: for the warning only, an unscored buy (the ledger's unresolved) counts 0, not -reserve, and leaves the offered
+  count: S' = S + unresolved x reserve, N' = n + capped - unresolved. The certification keeps its -reserve. (With the
+  plan true, 2% of buys unscored made it fire wrongly ~1 time in 4 within 6 months.) The line shows the count.
+- W2: the score carries across certification tests run under the same settings (a test retired by its 90 days alone);
+  it restarts only when the settings (the fingerprint) change, or isn't shown when the costs differ.
+
 Registered in research/EXPOSURE_LOG.md's tests table. Not in the certification's fingerprint (nothing here trades).
 """
 
@@ -59,19 +67,34 @@ def costs_match(book) -> bool:
     return c is not None and all(abs(getattr(c, k, math.nan) - v) < 5e-4 for k, v in FROZEN_COSTS.items())
 
 
-def path(days: list) -> tuple[float, str | None]:
-    """(the score after these days, the first day it reached FIRE or None). `days`: certify.Cohort, in order."""
+def path(days: list, res: float) -> tuple[float, str | None]:
+    """(the score after these days, the first day it reached FIRE or None). `days`: certify.Cohort, in order; `res`:
+    one buy's reserve (certify.reserve), the stakes the ledger took for each unscored buy (W1 gives them back)."""
     logs = [0.0] * len(LAMS)
     first = None
     for c in days:
-        offered = c.n + c.capped
-        bet = g(offered) - min(c.s, DAY_CAP)
+        offered = c.n + c.capped - c.unresolved
+        bet = g(offered) - min(c.s + c.unresolved * res, DAY_CAP)
         for i, lam in enumerate(LAMS):
             logs[i] += math.log(max(1e-300, 1 + lam * bet))
         score = sum(math.exp(x) for x in logs) / len(LAMS)
         if first is None and score >= FIRE:
             first = c.day
     return (sum(math.exp(x) for x in logs) / len(LAMS) if days else 1.0), first
+
+
+def carried(store, test: dict) -> tuple[list, float]:
+    """W2: the running test's written days and, before them, those of the tests before it under the same settings
+    (archived by certify under LEDGER_KEY_<j>), back to the last settings change; and the first such test's start."""
+    days, start = certify.ledger(store, test), test["start"]
+    j = test["j"] - 1
+    while j >= 1:
+        led = store.kv_get(f"{certify.LEDGER_KEY}_{j}") or {}
+        if led.get("policy") != test["policy"] or led.get("j") != j:
+            break
+        days, start = [certify.Cohort(**d) for d in led.get("days", [])] + days, led["start"]
+        j -= 1
+    return days, start
 
 
 def lines(book, store, now: float) -> list[str]:
@@ -81,13 +104,16 @@ def lines(book, store, now: float) -> list[str]:
         return []
     if not costs_match(book):
         return ["  below the plan (report only): not shown, its bar was set at the book's default costs"]
-    since = max(START, certify.day_name(test["start"]))
-    days = [c for c in certify.ledger(store, test) if c.day >= since]
+    allday, start = carried(store, test)
+    since = max(START, certify.day_name(start))
+    days = [c for c in allday if c.day >= since]
     if not days:
         return [f"  below the plan (report only, against +3% a buy): starts with the ledger's first day from {since}"]
-    score, first = path(days)
+    score, first = path(days, certify.reserve(book))
+    unscored = sum(c.unresolved for c in days)
     out = [f"  below the plan (report only, against +3% a buy at the audited costs): {score:.2f} after {len(days)} "
-           f"days from {since} (warns at {FIRE:g})"]
+           f"days from {since} (warns at {FIRE:g})"
+           + (f"; {unscored} unscored buys counted 0 here (-1 stake each in the certification)" if unscored else "")]
     if first:
         out.append(f"  BELOW THE PLAN since {first}: the edge is probably under +3% a buy. Expect no GO; the plan "
                    "needs rethinking (this doesn't prove a loss)")

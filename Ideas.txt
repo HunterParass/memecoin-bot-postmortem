@@ -4467,7 +4467,7 @@ and graduation price curves (`memebot migration-curve`).
     cell positive. The 24 h burn moves nothing. Keep skip_mayhem on.
     IMPORTANCE 1 | RISK - | COST - | EFFORT done | MY CALL: NOTHING
 
-387. A statistical review of the Nov 6-7 frozen rules (Nov 8, round 6, REVIEW15)   [AMENDMENTS PROPOSED]
+387. A statistical review of the Nov 6-7 frozen rules (Nov 8, round 6, REVIEW15)   [AMENDMENTS BUILT NOV 9]
     research/REVIEW15_STATS_NOV08.md, research/review15_stats_sim.py, review15_f_check.py, review15_tape_check.py.
     C1: test C's trend test assumes independent buys; with F's day clustering it false-alarms ~40%, not 5%:
     take its p from permutations within each UTC day (false alarms 2.5-4.2%, power 87% vs 88%); maybe 90 days.
@@ -4479,6 +4479,9 @@ and graduation price curves (`memebot migration-curve`).
     split by tape source (list vs chain; one coin's chain tape matched the list's: 221 vs 221 buyers). The
     warning's design itself is valid (Ville holds; the g(N) table is fair).
     IMPORTANCE 5 | RISK - | COST - | EFFORT small each | MY CALL: ALL OF THEM, BEFORE EACH TEST'S DATA (OWNER)
+    Nov 9, the owner's yes: all built and logged (EXPOSURE_LOG Amendments): W1 and W2 (below_plan.py), C1 and
+    the daytime wording (crowd_test.py; MAX_DAYS stays 60, 90 is the owner's open choice before C starts),
+    A1-1/2/3 (a1_screen.py), TM-1 (nevergrad_entry_study.py's tm1_split, reported only).
 
 388. Cut the round trip's costs (Nov 9, round 6, COSTS_CUT)   [RESEARCHED: AT THE FLOOR]
     research/COSTS_CUT_NOV08.md, memebot/execution/pump_direct.py (not on the live path), research/
