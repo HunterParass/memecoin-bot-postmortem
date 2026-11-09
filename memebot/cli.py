@@ -1852,7 +1852,15 @@ async def _swap_check(cfg: Config, secrets: Secrets, mints: list[str], sol: floa
                 if coins:
                     mints.append(coins[0]["mint"])
         if not mints:
-            console.print("[red]pump.fun returned no coins to test with[/]")
+            # pump.fun's web APIs refuse the home PC since ~Oct 30: the same coins from the chain (Nov 8 dry run)
+            from .data.chain_takers import boost_coins, curve_coins
+
+            try:
+                mints = [c["mint"] for c in await curve_coins(rpc, 1)] + [c["mint"] for c in await boost_coins(rpc, 1)]
+            except ApiError as exc:
+                console.print(f"[yellow]the chain fallback failed ({exc})[/]")
+        if not mints:
+            console.print("[red]neither pump.fun nor the chain gave a coin to test with; pass --mint[/]")
             return 1
         for mint in mints:
             console.rule(mint)
@@ -1902,6 +1910,13 @@ async def _swap_check_coin(console, rpc, jup, swap_api, exe, mint: str, sol: flo
     except ApiError as exc:
         console.print(f"[dim]pump.fun trades unavailable ({exc})[/]")
         recent = []
+    if not recent:   # the venue's latest landed trades from the chain instead (Nov 8 dry run)
+        from .data.chain_takers import recent_trades
+        from .data.pool_price import PoolPriceWatcher, bonding_curve_address, canonical_pool
+
+        cp = (await patient(PoolPriceWatcher(rpc).curve_prices, [mint])).get(mint)
+        venue = canonical_pool(mint) if cp is None or cp.complete else bonding_curve_address(mint)
+        recent = await patient(recent_trades, rpc, venue, mint)
     async def quiet(owner: str) -> bool:
         """A trading bot's balances change between our reads and the simulation, which garbles the check."""
         first = (await patient(rpc.get_balance_sol, owner), await patient(rpc.get_token_balance, owner, mint))

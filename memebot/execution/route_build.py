@@ -359,12 +359,20 @@ def token_accounts(owner: str, mint: str) -> list[str]:
     return [_ata(owner, tp, mint) for tp in TOKEN_PROGRAMS]
 
 
+def _authority(raw: bytes, at: int) -> str | None:
+    """A token account's COption<Pubkey> at `at` (the delegate at 72, the close authority at 129), or None."""
+    return str(Pubkey.from_bytes(raw[at + 4:at + 36])) if raw[at:at + 4] != bytes(4) else None
+
+
 def token_guard(watched: list[str], after: list, held: dict[str, int], owner: str,
-                spend: dict[str, int]) -> str | None:
+                spend: dict[str, int], before: dict[str, tuple[str | None, str | None]] | None = None) -> str | None:
     """Why a simulated transaction harms our other tokens, or None. `held`: our token accounts holding tokens before
     it (address -> raw amount); `after`: the simulation's watched accounts, in `watched` order; `spend`: what the order
-    may take from its own input accounts. Every other account must keep its tokens, its owner, and no delegate or
-    close authority: whatever program moved them (a Jupiter leg, a pool, an Approve, a SetAuthority)."""
+    may take from its own input accounts. Every other account must keep its tokens, its owner, and its delegate and
+    close authority as they were (`before`: address -> (delegate, close authority) read before the transaction; an
+    account not in it must have none): whatever program moved them (a Jupiter leg, a pool, an Approve, a
+    SetAuthority). Nov 8 dry run: a spam airdrop arrives with the spammer's close authority already set, and
+    requiring none would have refused every trade of a wallet that received one."""
     me = bytes(Pubkey.from_string(owner))
     for addr, acct in zip(watched, after):
         if addr not in held:
@@ -379,7 +387,8 @@ def token_guard(watched: list[str], after: list, held: dict[str, int], owner: st
                 return (f"the transaction closes our token account {addr} holding {held[addr]} tokens (the order "
                         f"allows {spend[addr]})")
             continue
-        if raw[32:64] != me or raw[72:76] != bytes(4) or raw[129:133] != bytes(4):
+        was = (before or {}).get(addr, (None, None))
+        if raw[32:64] != me or (_authority(raw, 72), _authority(raw, 129)) != tuple(was):
             return f"the transaction gives someone else a hold on our token account {addr} (owner/delegate/close)"
         taken = held[addr] - int.from_bytes(raw[64:72], "little")
         if taken > spend.get(addr, 0):

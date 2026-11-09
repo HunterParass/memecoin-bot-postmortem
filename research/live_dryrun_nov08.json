@@ -1,0 +1,1377 @@
+{
+ "note": "research/live_dryrun.py on the public RPC and Jupiter /build, Nov 8-9 2026 UTC. Mechanism data only: quotes for one 0.05 SOL trade, simulation units and logs, account sizes; no outcome of any coin. 'smoke' ran before the token_guard fix (its two failures are the spam-airdrop bug).",
+ "runs": [
+  {
+   "started_utc": "2026-11-08 05:19:29",
+   "size_sol": 0.05,
+   "programs": {
+    "pump.fun curve": 458921440,
+    "PumpSwap": 458921517,
+    "pump.fun fees": 456132171
+   },
+   "global_config": {
+    "lp_fee_bps": 20,
+    "protocol_fee_bps": 5,
+    "coin_creator_fee_bps": 5,
+    "buyback_bps": 5000,
+    "boost_authority": "HTVZVEQMBsNanubDPTs3CxDAEGNFQHJY8c1441iy2S5r",
+    "boost_enabled": true
+   },
+   "coins": [
+    {
+     "mint": "9NkhgnqaNdAU8nHSs9L1naSSxH9PxBjtSsVK8rGdpump",
+     "pool": "5fH9Cmj9eb3vtP7Ci6hPtzmP8Hs3CGvEjkUrsGX4TuYc",
+     "venue": "pool",
+     "agent_buy_at": 1794115175,
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 410,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2733040
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.5542,
+      "kept_fees_sol": 0.03034,
+      "quote_sol": 148.222
+     }
+    }
+   ],
+   "trades": [
+    {
+     "side": "buy",
+     "taker": "Bden2uxsJ2EEAGTfdHuXf88WP2H2DX6QXT89cspaFUX9",
+     "reached_send": false,
+     "error": "the transaction gives someone else a hold on our token account ACWydsj8MXriKB1qdQFEBRYrs794cyh6cP9eTxqdn3f5 (owner/delegate/close)",
+     "seconds": 20.0,
+     "slippage_bps": 800,
+     "sim_err": null,
+     "units": 85242,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 85242,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "the transaction gives someone else a hold on our token account ACWydsj8MXriKB1qdQFEBRYrs794cyh6cP9eTxqdn3f5 (owner/delegate/close)",
+     "builds": 1,
+     "price_impact_pct": 2.3052254308059585,
+     "mint": "9NkhgnqaNdAU8nHSs9L1naSSxH9PxBjtSsVK8rGdpump",
+     "venue": "pool"
+    },
+    {
+     "side": "sell",
+     "taker": "8mKNRMfJhkE9SHZjJSoM2eJWG7MEiZW1dqNARBcuK7j5",
+     "reached_send": false,
+     "error": "the transaction gives someone else a hold on our token account UyypJ9VhtXZfCZVvwrNJ7iE79tTHo4CwKdmUeHqimew (owner/delegate/close)",
+     "seconds": 16.7,
+     "slippage_bps": 1000,
+     "sim_err": null,
+     "units": 74149,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV2",
+      "TransferChecked"
+     ],
+     "sim_units": 74149,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 13798854962,
+     "sim_result": "the transaction gives someone else a hold on our token account UyypJ9VhtXZfCZVvwrNJ7iE79tTHo4CwKdmUeHqimew (owner/delegate/close)",
+     "builds": 1,
+     "price_impact_pct": 0.17645796156402369,
+     "mint": "9NkhgnqaNdAU8nHSs9L1naSSxH9PxBjtSsVK8rGdpump",
+     "venue": "pool"
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway 14ffSyZn",
+     "route": [
+      "Pump.fun Amm"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "mint": "9NkhgnqaNdAU8nHSs9L1naSSxH9PxBjtSsVK8rGdpump",
+     "venue": "pool"
+    }
+   ],
+   "rpc_calls": 41,
+   "run": "smoke",
+   "guard_fix_applied": false
+  },
+  {
+   "started_utc": "2026-11-08 05:25:21",
+   "size_sol": 0.05,
+   "programs": {
+    "pump.fun curve": 458921440,
+    "PumpSwap": 458921517,
+    "pump.fun fees": 456132171
+   },
+   "global_config": {
+    "lp_fee_bps": 20,
+    "protocol_fee_bps": 5,
+    "coin_creator_fee_bps": 5,
+    "buyback_bps": 5000,
+    "boost_authority": "HTVZVEQMBsNanubDPTs3CxDAEGNFQHJY8c1441iy2S5r",
+    "boost_enabled": true
+   },
+   "coins": [
+    {
+     "mint": "5cxhUCLS72AthmgeL2oLnLFk7KNiyTvt2q8voZKgpump",
+     "pool": "At9HSTd6dRg75VXGT5Qe4YjvyaMe7WofyjBvij6oidzj",
+     "venue": "pool",
+     "agent_buy_at": 1794115524,
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 402,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2692400
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.5845,
+      "kept_fees_sol": 0.0,
+      "quote_sol": 140.81
+     }
+    },
+    {
+     "mint": "4Z2UnXDmJX2sfHVds7wzBdTb8yN6ZJsTkCqPVuP8z7Ty",
+     "pool": "8hMbN596p4f2VwpRsKog8Q3q7JNcspujTj2kZwZsPg6o",
+     "venue": "pool",
+     "agent_buy_at": 1794115516,
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1766907
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 409,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 3400821
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.5543,
+      "kept_fees_sol": 0.03017,
+      "quote_sol": 23.677
+     }
+    }
+   ],
+   "trades": [
+    {
+     "side": "buy",
+     "taker": "A9ZZUvtTAdwnNxsM4N7GqBzaGYpxotxZcvZ5Sf715J3f",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.4,
+     "slippage_bps": 800,
+     "sim_err": null,
+     "units": 82111,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 82111,
+     "compute_units": 116744,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 0.9445381872162012,
+     "mint": "5cxhUCLS72AthmgeL2oLnLFk7KNiyTvt2q8voZKgpump",
+     "venue": "pool"
+    },
+    {
+     "side": "sell",
+     "taker": "4bT1kJu1m2L2DccA1swkkMNqp7BWxsVufPog8t2TCWB5",
+     "reached_send": false,
+     "error": "simulated sell pays -0.00165 SOL, the route promised at least 0.00211",
+     "seconds": 16.7,
+     "slippage_bps": 1000,
+     "sim_err": null,
+     "units": 72518,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV2",
+      "TransferChecked"
+     ],
+     "sim_units": 72518,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 2149234530,
+     "sim_result": "simulated sell pays -0.00165 SOL, the route promised at least 0.00211",
+     "builds": 1,
+     "price_impact_pct": 0.0,
+     "mint": "5cxhUCLS72AthmgeL2oLnLFk7KNiyTvt2q8voZKgpump",
+     "venue": "pool"
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway 7AS2bD27",
+     "route": [
+      "Pump.fun Amm"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "bad_signature_control": "SignatureFailure",
+     "mint": "5cxhUCLS72AthmgeL2oLnLFk7KNiyTvt2q8voZKgpump",
+     "venue": "pool"
+    },
+    {
+     "side": "buy",
+     "taker": "A9ZZUvtTAdwnNxsM4N7GqBzaGYpxotxZcvZ5Sf715J3f",
+     "reached_send": false,
+     "error": "the transaction takes 4348968568 tokens from our account 6nBYPw3xVtJJVA15bvEeenLrCS4BXDQEGNXM8JfWBQGo (the order allows 0)",
+     "seconds": 20.0,
+     "slippage_bps": 800,
+     "sim_err": null,
+     "units": 98810,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+     ],
+     "instructions": [
+      "GetAccountDataSize",
+      "InitializeImmutableOwner",
+      "InitializeAccount3",
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 98810,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "the transaction takes 4348968568 tokens from our account 6nBYPw3xVtJJVA15bvEeenLrCS4BXDQEGNXM8JfWBQGo (the order allows 0)",
+     "builds": 1,
+     "price_impact_pct": 2.3354192722552827,
+     "mint": "4Z2UnXDmJX2sfHVds7wzBdTb8yN6ZJsTkCqPVuP8z7Ty",
+     "venue": "pool"
+    }
+   ],
+   "rpc_calls": 79,
+   "run": "full",
+   "guard_fix_applied": true
+  },
+  {
+   "started_utc": "2026-11-08 05:38:26",
+   "size_sol": 0.05,
+   "programs": {
+    "pump.fun curve": 458921440,
+    "PumpSwap": 458921517,
+    "pump.fun fees": 456132171
+   },
+   "global_config": {
+    "lp_fee_bps": 20,
+    "protocol_fee_bps": 5,
+    "coin_creator_fee_bps": 5,
+    "buyback_bps": 5000,
+    "boost_authority": "HTVZVEQMBsNanubDPTs3CxDAEGNFQHJY8c1441iy2S5r",
+    "boost_enabled": true
+   },
+   "coins": [
+    {
+     "mint": "DKb2jDPYRUYZLXhk8HD7kv8qtrBED6cntS4pKApspump",
+     "pool": "3w7cHYbbuPXBP642bZT29CmAMhcRFHNGPNsJ9JGvXZux",
+     "agent_buy_at": 1794116315,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 69240571
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": {
+       "len": 165,
+       "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "lamports": 991609066,
+       "wsol_left": 0.990120626
+      },
+      "mint": {
+       "len": 410,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2733040
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.5406,
+      "kept_fees_sol": 0.04394,
+      "quote_sol": 75.264
+     }
+    },
+    {
+     "mint": "6Deksqa8cwi5qUsBbApkKfQHiig9jv4UVhWN7uiDpump",
+     "pool": "B1DDmfNWUTpzEDUfts3D77G6zVu7VTZPCsyX6LKJWSwc",
+     "agent_buy_at": 1794116311,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 384,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2600960
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 16.9728,
+      "kept_fees_sol": 0.61174,
+      "quote_sol": 33.354
+     }
+    },
+    {
+     "mint": "2NE9a9gWFv8pztvHQa91oKDThS6skxWEqBGHVNEDpump",
+     "pool": "HsY2gDTq97dFwoVAEZgv5KEnQ9651VYzhGsR2FLgVKfm",
+     "agent_buy_at": 1794116047,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 411,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2738120
+      }
+     },
+     "read": {
+      "boost_sol": 29.8542,
+      "virtual_quote_sol": 27.7922,
+      "kept_fees_sol": 2.06208,
+      "quote_sol": 387.022
+     }
+    },
+    {
+     "mint": "MARSh7i4gwagRZA5UV5u6PBTCxPPv1RsAoYQePBGPxp",
+     "curve": "9gnQtuqVRGWNVsydFbxpsXGuUysSLMzXaDicRU5njL92",
+     "frac_seen": 0.851,
+     "venue": "curve",
+     "writes_seen": 141,
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 76605543178
+      },
+      "pool": null,
+      "boost_vault": null,
+      "mint": {
+       "len": 390,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2631440
+      }
+     },
+     "read": {
+      "complete": false,
+      "frac": 0.879,
+      "mayhem": false
+     }
+    }
+   ],
+   "trades": [
+    {
+     "side": "buy",
+     "taker": "M3rrormwkUUHAKdviFPqniRrva4h3d5xw8j1uo31ZpH",
+     "reached_send": false,
+     "error": "the transaction closes our token account DUZ5Gd1khKcG7PYTcarGHN4thadjpTKspPE3mvCiQaxb holding 3926102560 tokens (the order allows 50000000)",
+     "seconds": 20.0,
+     "slippage_bps": 800,
+     "taker_moved": true,
+     "sim_err": null,
+     "units": 79103,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "11111111111111111111111111111111",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 79103,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "the transaction closes our token account DUZ5Gd1khKcG7PYTcarGHN4thadjpTKspPE3mvCiQaxb holding 3926102560 tokens (the order allows 50000000)",
+     "builds": 1,
+     "price_impact_pct": 0.6526341348227204,
+     "mint": "DKb2jDPYRUYZLXhk8HD7kv8qtrBED6cntS4pKApspump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "G1HszDJRnWTtnz7fbhmskp2FaJH9aGMCZhJohoLSpQSF",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.4,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 77679,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 77679,
+     "compute_units": 110982,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 2.70351666191461,
+     "mint": "DKb2jDPYRUYZLXhk8HD7kv8qtrBED6cntS4pKApspump",
+     "venue": "pool",
+     "attempt": 2
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway 2EK1HrTm",
+     "route": [
+      "Pump.fun Amm"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "bad_signature_control": "SignatureFailure",
+     "mint": "DKb2jDPYRUYZLXhk8HD7kv8qtrBED6cntS4pKApspump",
+     "venue": "pool"
+    },
+    {
+     "side": "buy",
+     "taker": "BQX89kebnhZ3k79sLJ2Y4o26rwYs5zeCnx5uLpD5vWVo",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.4,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 94387,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+     ],
+     "instructions": [
+      "GetAccountDataSize",
+      "InitializeImmutableOwner",
+      "InitializeAccount3",
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 94387,
+     "compute_units": 132703,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 2.5180444994233238,
+     "mint": "6Deksqa8cwi5qUsBbApkKfQHiig9jv4UVhWN7uiDpump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "CN5QnRqyAEMn1bw4Cs4FBGEnoVbagUTPfLJ77evWrkxJ",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.3,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 86782,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 86781,
+     "compute_units": 122815,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 1.3904249989779665,
+     "mint": "MARSh7i4gwagRZA5UV5u6PBTCxPPv1RsAoYQePBGPxp",
+     "venue": "curve",
+     "attempt": 1
+    },
+    {
+     "side": "sell",
+     "taker": "CN5QnRqyAEMn1bw4Cs4FBGEnoVbagUTPfLJ77evWrkxJ",
+     "reached_send": false,
+     "error": "no token balance",
+     "seconds": 3.4,
+     "slippage_bps": 1500,
+     "taker_moved": false,
+     "sim_units": null,
+     "compute_units": null,
+     "priority_fee_sol": null,
+     "in_raw": null,
+     "sim_result": null,
+     "builds": 0,
+     "price_impact_pct": null,
+     "mint": "MARSh7i4gwagRZA5UV5u6PBTCxPPv1RsAoYQePBGPxp",
+     "venue": "curve",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway 5t7an8ue",
+     "route": [
+      "Pump.fun Amm"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "bad_signature_control": "SignatureFailure",
+     "mint": "MARSh7i4gwagRZA5UV5u6PBTCxPPv1RsAoYQePBGPxp",
+     "venue": "curve"
+    }
+   ],
+   "rpc_calls": 392,
+   "feed": {
+    "writes": 5970,
+    "curves": 111,
+    "taken": 1
+   },
+   "run": "full2",
+   "guard_fix_applied": true
+  },
+  {
+   "started_utc": "2026-11-09 15:47:56",
+   "size_sol": 0.05,
+   "programs": {
+    "pump.fun curve": 458921440,
+    "PumpSwap": 458921517,
+    "pump.fun fees": 456132171
+   },
+   "global_config": {
+    "lp_fee_bps": 20,
+    "protocol_fee_bps": 5,
+    "coin_creator_fee_bps": 5,
+    "buyback_bps": 5000,
+    "boost_authority": "HTVZVEQMBsNanubDPTs3CxDAEGNFQHJY8c1441iy2S5r",
+    "boost_enabled": true
+   },
+   "coins": [
+    {
+     "mint": "4CzUwfsDAntn1JmptFJKP68MQdGr2gV1EvU92JFTpump",
+     "pool": "5w1hSzponTeVYYJnTXRxvB1J3BVdXdnA9YLVrLuDch8",
+     "agent_buy_at": 1794239282,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": {
+       "len": 165,
+       "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "lamports": 5238942767,
+       "wsol_left": 5.237454327
+      },
+      "mint": {
+       "len": 390,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2631440
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.4809,
+      "kept_fees_sol": 0.10363,
+      "quote_sol": 80.975
+     }
+    },
+    {
+     "mint": "5pD332LDhXMZxatuAUG8hdKYuvTCNuMiLjrRKi7Npump",
+     "pool": "2zLyAo5uFixUzTjHurC15kX9gMB3QbuGKemEesePvz7U",
+     "agent_buy_at": 1794239280,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 62508706
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": {
+       "len": 165,
+       "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "lamports": 7943103798,
+       "wsol_left": 7.941615358
+      },
+      "mint": {
+       "len": 426,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2814320
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.2799,
+      "kept_fees_sol": 0.30464,
+      "quote_sol": 93.694
+     }
+    },
+    {
+     "mint": "CE2jroPQ1GJPGgbZG6yridroVRjBkVSRhv97th3Upump",
+     "pool": "2x6UowBe2wbQRphBcSFbp5J9iw1ssANwPxUyK8i2PeTb",
+     "agent_buy_at": 1794239233,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 386,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2611120
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.5684,
+      "kept_fees_sol": 0.01615,
+      "quote_sol": 18.672
+     }
+    },
+    {
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "curve": "8LExRJcW1E69hVMjHTjJqwihA8ooSXMwN9PTizpE1MJF",
+     "frac_seen": 0.857,
+     "venue": "curve",
+     "writes_seen": 360,
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 78544740855
+      },
+      "pool": null,
+      "boost_vault": null,
+      "mint": {
+       "len": 390,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2631440
+      }
+     },
+     "read": {
+      "complete": false,
+      "frac": 0.859,
+      "mayhem": false
+     }
+    },
+    {
+     "mint": "29yiefv9SysUFZbrX9Jx6WAVjYLZW26imfpzvgaepump",
+     "curve": "F6nBHEPiXmbe9R2LXpZvYf5RsK2Z4ABF3vQH3eqYy8QK",
+     "frac_seen": 0.852,
+     "venue": "curve",
+     "writes_seen": 265,
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 79683950832
+      },
+      "pool": null,
+      "boost_vault": null,
+      "mint": {
+       "len": 418,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2773680
+      }
+     },
+     "read": {
+      "complete": true,
+      "frac": 0.0,
+      "mayhem": false
+     },
+     "skipped": "no longer at 80-99% of graduation"
+    }
+   ],
+   "trades": [
+    {
+     "side": "buy",
+     "taker": "DcScHihgipvMSudp5xbYhSusrVe1weyfarPZ3CD25DzA",
+     "reached_send": false,
+     "error": "jupiter build: minimum out 100006765254 under our own price floor 110508141019 (the route's quote: 108703005710)",
+     "seconds": 16.9,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_units": null,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": null,
+     "builds": 1,
+     "price_impact_pct": 2.186270040600883,
+     "mint": "4CzUwfsDAntn1JmptFJKP68MQdGr2gV1EvU92JFTpump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "sell",
+     "taker": "EwjeYfr34gBwLHLanocr5GzNNAZz1UnYMkaQVUxkuUxe",
+     "reached_send": false,
+     "error": "simulated sell pays +0.04703 SOL, the route promised at least 0.04764",
+     "seconds": 16.7,
+     "slippage_bps": 1000,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 75600,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV2",
+      "TransferChecked"
+     ],
+     "sim_units": 75600,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 108703005710,
+     "sim_result": "simulated sell pays +0.04703 SOL, the route promised at least 0.04764",
+     "builds": 1,
+     "price_impact_pct": 0.10528150397458384,
+     "mint": "4CzUwfsDAntn1JmptFJKP68MQdGr2gV1EvU92JFTpump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway 21tq9QAY",
+     "route": [
+      "Pump.fun Amm"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "bad_signature_control": "SignatureFailure",
+     "mint": "4CzUwfsDAntn1JmptFJKP68MQdGr2gV1EvU92JFTpump",
+     "venue": "pool"
+    },
+    {
+     "side": "buy",
+     "taker": "72NyUKDQujTpyswPkr69oDGaTjKinGvxQPtoUysSH5Bv",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.2,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 92689,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 92689,
+     "compute_units": 130495,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 1.7743355836779509,
+     "mint": "5pD332LDhXMZxatuAUG8hdKYuvTCNuMiLjrRKi7Npump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "sell",
+     "taker": "33gMTPrtmya1tWfKsvUVux3v2uEsLUxg2D5i6D7GwDvg",
+     "reached_send": false,
+     "error": "simulated transaction fails: {'InstructionError': [3, {'Custom': 6001}]}",
+     "seconds": 16.7,
+     "slippage_bps": 1000,
+     "taker_moved": true,
+     "sim_err": {
+      "InstructionError": [
+       3,
+       {
+        "Custom": 6001
+       }
+      ]
+     },
+     "units": 72382,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV2",
+      "TransferChecked"
+     ],
+     "sim_log_tail": [
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 failed: custom program error: 0x1771"
+     ],
+     "sim_units": 72382,
+     "compute_units": 300000,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 95189726822,
+     "sim_result": "simulated transaction fails: {'InstructionError': [3, {'Custom': 6001}]}",
+     "builds": 1,
+     "price_impact_pct": 1.1653461473030344,
+     "mint": "5pD332LDhXMZxatuAUG8hdKYuvTCNuMiLjrRKi7Npump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "6kS3BetqmqZBwXEaJUjnEufwtmYqUGx4RoKWwjgDearj",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.5,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 84479,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV3",
+      "TransferChecked"
+     ],
+     "sim_units": 84479,
+     "compute_units": 119822,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 0.951257481762287,
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "venue": "curve",
+     "attempt": 1
+    },
+    {
+     "side": "sell",
+     "taker": "6kS3BetqmqZBwXEaJUjnEufwtmYqUGx4RoKWwjgDearj",
+     "reached_send": true,
+     "error": null,
+     "seconds": 19.9,
+     "slippage_bps": 1500,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 76912,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV3",
+      "TransferChecked"
+     ],
+     "sim_units": 76912,
+     "compute_units": 109985,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 139221704461,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 1.5362651266879772,
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "venue": "curve",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway GmoSSYV9",
+     "route": [
+      "Pump.fun"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "bad_signature_control": "SignatureFailure",
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "venue": "curve"
+    }
+   ],
+   "rpc_calls": 291,
+   "feed": {
+    "writes": 9727,
+    "curves": 93,
+    "taken": 2
+   },
+   "run": "full3",
+   "guard_fix_applied": true
+  },
+  {
+   "started_utc": "2026-11-09 16:10:02",
+   "size_sol": 0.05,
+   "programs": {
+    "pump.fun curve": 458921440,
+    "PumpSwap": 458921517,
+    "pump.fun fees": 456132171
+   },
+   "global_config": {
+    "lp_fee_bps": 20,
+    "protocol_fee_bps": 5,
+    "coin_creator_fee_bps": 5,
+    "buyback_bps": 5000,
+    "boost_authority": "HTVZVEQMBsNanubDPTs3CxDAEGNFQHJY8c1441iy2S5r",
+    "boost_enabled": true
+   },
+   "coins": [
+    {
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "pool": "7r4v2pqRXWDaTYfyohV1zTKMLKj4AVwH7To7jfz9Zt79",
+     "agent_buy_at": 1794240608,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1950682827
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": {
+       "len": 165,
+       "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "lamports": 14437638420,
+       "wsol_left": 14.43614998
+      },
+      "mint": {
+       "len": 390,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2631440
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.3817,
+      "kept_fees_sol": 0.20281,
+      "quote_sol": 91.446
+     }
+    },
+    {
+     "mint": "29yiefv9SysUFZbrX9Jx6WAVjYLZW26imfpzvgaepump",
+     "pool": "4sgSXA9YzsexapG5R8nqWb3fjhpiXjEeNECgBfoSGykp",
+     "agent_buy_at": 1794240606,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 236172971
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 418,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2773680
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 17.3109,
+      "kept_fees_sol": 0.27362,
+      "quote_sol": 52.553
+     }
+    },
+    {
+     "mint": "BXpidzC6Q6589J1nyVqmFkhLLA6RaUXxvaykqjWPpump",
+     "pool": "7iFVev8yqATpzWsRJ4KL5eAKNYBXNdozJxtomGcZztve",
+     "agent_buy_at": 1794240604,
+     "venue": "pool",
+     "layouts": {
+      "curve": {
+       "len": 166,
+       "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+       "lamports": 1493520
+      },
+      "pool": {
+       "len": 301,
+       "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+       "lamports": 2179320
+      },
+      "boost_vault": null,
+      "mint": {
+       "len": 400,
+       "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+       "lamports": 2682240
+      }
+     },
+     "read": {
+      "boost_sol": 17.5845,
+      "virtual_quote_sol": 16.9926,
+      "kept_fees_sol": 0.59189,
+      "quote_sol": 101.846
+     }
+    }
+   ],
+   "trades": [
+    {
+     "side": "buy",
+     "taker": "68kxaYAmQfM67gUazeEZ7CehwKrUuNER49yguxVrWFPF",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.2,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 85190,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 85189,
+     "compute_units": 120745,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 1.611296150556092,
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "sell",
+     "taker": "FP9szg6qgcppMAzQrT3MPQpd32H6X8Fy9JD4todC46Q9",
+     "reached_send": true,
+     "error": null,
+     "seconds": 20.0,
+     "slippage_bps": 1000,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 80094,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV2",
+      "TransferChecked"
+     ],
+     "sim_units": 80096,
+     "compute_units": 114124,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 107348186980,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 2.055868115645675,
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "buy",
+     "taker": "throwaway 6HXLo7WZ",
+     "route": [
+      "Pump.fun Amm"
+     ],
+     "sim_err": "AccountNotFound",
+     "units": 0,
+     "programs": [],
+     "instructions": [],
+     "sim_log_tail": [],
+     "bad_signature_control": "SignatureFailure",
+     "mint": "9RriiVyDDtjGneroVsbsXPd9a4eZbnGgQBRZMpNWpump",
+     "venue": "pool"
+    },
+    {
+     "side": "buy",
+     "taker": "AJVLS8KLDnq51LCGV9GdYwoVvYYFqY4safqFeWxm4qrB",
+     "reached_send": true,
+     "error": null,
+     "seconds": 23.3,
+     "slippage_bps": 800,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 82256,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "BuyExactQuoteInV2",
+      "TransferChecked"
+     ],
+     "sim_units": 82256,
+     "compute_units": 116932,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 50000000,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 2.538513878597124,
+     "mint": "29yiefv9SysUFZbrX9Jx6WAVjYLZW26imfpzvgaepump",
+     "venue": "pool",
+     "attempt": 1
+    },
+    {
+     "side": "sell",
+     "taker": "HHrxANYq1kBu7foPpnwAQpvRrcZMcRRV2VPrUKsY2U3Y",
+     "reached_send": true,
+     "error": null,
+     "seconds": 20.0,
+     "slippage_bps": 1000,
+     "taker_moved": false,
+     "sim_err": null,
+     "units": 75664,
+     "programs": [
+      "ComputeBudget111111111111111111111111111111",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+      "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "11111111111111111111111111111111",
+      "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+     ],
+     "instructions": [
+      "RouteV2",
+      "SellV2",
+      "TransferChecked"
+     ],
+     "sim_units": 75664,
+     "compute_units": 108363,
+     "priority_fee_sol": 0.0001,
+     "in_raw": 2222259322229,
+     "sim_result": "ok",
+     "builds": 2,
+     "price_impact_pct": 0.4868284081650304,
+     "mint": "29yiefv9SysUFZbrX9Jx6WAVjYLZW26imfpzvgaepump",
+     "venue": "pool",
+     "attempt": 1
+    }
+   ],
+   "rpc_calls": 210,
+   "feed": {
+    "writes": 2678,
+    "curves": 67,
+    "taken": 0
+   },
+   "run": "full4",
+   "guard_fix_applied": true
+  }
+ ]
+}

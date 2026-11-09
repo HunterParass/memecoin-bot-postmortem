@@ -50,6 +50,10 @@ class TokenAccount:
     decimals: int
     state: str  # "initialized" or "frozen"
     lamports: int
+    # who else holds a hand on it before any trade (a spam airdrop arrives with the spammer's close authority): the
+    # simulation's guard refuses a trade that changes them, not one that leaves them as they were (dry run, Nov 8)
+    delegate: str | None = None
+    close_authority: str | None = None
 
     @property
     def rent_sol(self) -> float:
@@ -79,6 +83,7 @@ def parse_token_accounts(value: list[dict] | None, program: str) -> list[TokenAc
             address=item.get("pubkey", ""), mint=info["mint"], program=acc.get("owner") or program,
             amount=int(amt.get("amount") or 0), decimals=int(amt.get("decimals") or 0),
             state=info.get("state", "initialized"), lamports=int(acc.get("lamports") or 0),
+            delegate=info.get("delegate") or None, close_authority=info.get("closeAuthority") or None,
         ))
     return out
 

@@ -57,7 +57,10 @@ and sold 10 s later into the dump), faster sales, live P&L that no longer counts
 6. **The live path has never sent a transaction.** Buying through PumpPortal, selling through Jupiter,
    the pre-send simulation and the priority fees are all tested offline only. The cheaper route (#86,
    `execution.router: build`) has been simulated on live coins with `memebot swap-check`: on Sept 29,
-   buys and sells on the curve and on PumpSwap would all have landed.
+   buys and sells on the curve and on PumpSwap would all have landed. Nov 8-9 (research/LIVE_DRYRUN_NOV08.md):
+   the bot's own executor, stopped at the send, built and simulated 18 buys and sales on today's chain (after
+   pump.fun's Nov 4 change): no program, layout or route error; a spam airdrop in the wallet would have blocked
+   every trade (fixed), and `live-check --swap` works again without pump.fun's web APIs (run it at home once).
 
 ## What would make it a go (all of these)
 

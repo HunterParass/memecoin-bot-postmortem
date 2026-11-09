@@ -173,6 +173,9 @@ class LiveExecutor(Recorded):
         self.pumpportal = pumpportal
         self.clock = clock or Clock()
         self._fees = None  # PriorityFeeEstimator, when execution.dynamic_priority_fee is on
+        # our token accounts' (delegate, close authority) as last read: the simulation's guard refuses a change to
+        # them, not what a spam airdrop already carried (dry run, Nov 8)
+        self._authorities: dict[str, tuple[str | None, str | None]] = {}
 
     async def close(self) -> None:
         return None
@@ -264,7 +267,9 @@ class LiveExecutor(Recorded):
     async def _held(self) -> dict[str, int]:
         """Our token accounts that hold tokens (address -> raw amount): a transaction we sign must leave them alone,
         other than the order's own input."""
-        return {a.address: a.amount for a in await self.rpc.get_token_accounts(self.wallet.pubkey) if a.amount > 0}
+        accounts = [a for a in await self.rpc.get_token_accounts(self.wallet.pubkey) if a.amount > 0]
+        self._authorities.update({a.address: (a.delegate, a.close_authority) for a in accounts})
+        return {a.address: a.amount for a in accounts}
 
     def _spend(self, in_mint: str, amount: int) -> dict[str, int]:
         """What the order may take from our token accounts: its input mint's, up to `amount` raw."""
@@ -793,7 +798,7 @@ class LiveExecutor(Recorded):
         problem = self._judge_built(value, req, sol_before, tok_before, spend_sol, min_out, fee_sol, len(atas),
                                     relax=relax)
         if problem is None and others and not value.get("err") and len(accounts) == 1 + len(atas) + len(others):
-            problem = token_guard(others, accounts[1 + len(atas):], held or {}, me, spend or {})
+            problem = token_guard(others, accounts[1 + len(atas):], held or {}, me, spend or {}, self._authorities)
         elif problem is None and others and not relax:
             problem = "simulation didn't return our token accounts"
         note(req.attempt, "sim", sim_result=problem or "ok", sim_units=units)
@@ -881,7 +886,7 @@ class LiveExecutor(Recorded):
             return "simulated sale pays us nothing"
         if req.side == Side.BUY and max((token_amount(a) or 0) for a in accounts[1:1 + len(atas)]) <= tok_before:
             return "simulated buy delivers no tokens to our account"
-        return token_guard(others, accounts[1 + len(atas):], held or {}, me, spend or {})
+        return token_guard(others, accounts[1 + len(atas):], held or {}, me, spend or {}, self._authorities)
 
     async def _confirm(self, sig: str, signed: bytes, last_valid_block_height: int | None = None, att=None
                        ) -> tuple[str, str | None]:

@@ -4523,6 +4523,18 @@ and graduation price curves (`memebot migration-curve`).
     two versions at p < 0.025 each, learn-3-use-2 and the owner's Mon-Wed -> Thu-Fri; buys from Oct 30 (never
     read); reads once at 2,000 closed use-day buys or day 75. A synthetic check: no pattern fired 6 of 120 (5%).
 
+391. Dry-run the real-money path on today's chain (Nov 9, round 6, LIVE_DRYRUN)   [WORKS; ONE BLOCKER FIXED]
+    research/LIVE_DRYRUN_NOV08.md, research/live_dryrun.py, memebot/data/chain_takers.py, tests/
+    test_live_dryrun_nov08.py. The bot's LiveExecutor stopped at the send, on 13 current coins: 11 of 18 passes
+    reached the send (buys 8 of 11, sales 3 of 7; the rest the simulated wallet trading meanwhile, a stale price,
+    and one sale 0.9% under its floor, unexplained). No program, layout or route error; signing verified with a
+    throwaway key. FIXED: a spam airdrop (frozen, the spammer's close authority) made the guard refuse every
+    trade; it now refuses a CHANGE to an account's delegate or close authority, not what was already there.
+    FIXED: `memebot live-check --swap` (a go-live box) failed at home since Oct 30 (pump.fun's APIs): it now finds
+    coins and wallets on the chain. OPEN: wrapped SOL in the wallet would fail every buy (the bot never holds it);
+    the odd 0.9% sale. No pump.fun redeploy since Oct 19.
+    IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: OWNER RUNS `memebot live-check --swap` AT HOME ONCE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
