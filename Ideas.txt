@@ -4546,7 +4546,7 @@ and graduation price curves (`memebot migration-curve`).
     (days already written keep their -reserve). Logged in EXPOSURE_LOG Amendments.
     IMPORTANCE 5 | RISK - | COST ~15k credits/month | EFFORT done | MY CALL: MERGED ON; WATCH UNSCORED -> 0
 
-393. Where inside the buyback to sell (Nov 9, round 6, SALE_TIMING)   [A SAFER RULE PROPOSED (OWNER)]
+393. Where inside the buyback to sell (Nov 9, round 6, SALE_TIMING)   [BUILT, OFF: SWITCH ON AT THE HELD MIDNIGHT]
     research/SALE_TIMING_NOV08.md, research/sale_timing_study.py, tests/test_sale_timing_study.py. F only (before
     Oct 17). Any sale from ~250 s to the agent's last buy is the same within noise (+-2 to 4 points a buy); 240 s vs
     300 s -0.7 [-2.6, +0.8]; selling AFTER the last buy (360 s) costs -4.45 a graduate [-6.4, -2.5]. Opening the
@@ -4557,6 +4557,13 @@ and graduation price curves (`memebot migration-curve`).
     sell on the agent buy that leaves <= 3.1 SOL in its vault, 306 s last resort (small build, no extra requests);
     (2) config only: window 282-294 s; (3) nothing, while the last buy stays above ~320 s (the 312 s monitor line).
     IMPORTANCE 4 | RISK - | COST - | EFFORT S | MY CALL: (1), AT THE NEXT HELD-CHANGES MIDNIGHT (OWNER)
+    Nov 9, the owner: "build it". Built OFF (exits.boost_vault_sale_sol 0; outside the fingerprint while 0):
+    the pool read carries the boost vault in the same request, the sale fires on the agent's buy that leaves
+    <= the setting's SOL in the vault from boost_vault_from_s (240 s), 306 s stays the last resort, a vault never
+    read falls back to the clock rule, the quiet pool reads end 10 s before 240 s. tests/test_vault_sale_nov09.py.
+    To switch on (a new certification test): `memebot set exit_overrides.boost.boost_vault_sale_sol=3.1` with the
+    other held changes at one UTC midnight (after the slot and night tests, ~Nov 22), or at once if the doctor's
+    buyback line shows the agent's last buy under ~312 s. Not modelled by the scorer (no vault on its paths).
 
 394. What a second of sale lateness costs; can we land first? (Nov 9, round 6, SALE_LANDING)   [NO: LITTLE TO GAIN]
     research/SALE_LANDING_NOV08.md, research/sale_landing_probe.py, memebot/data/agent_watch.py (prototype, not

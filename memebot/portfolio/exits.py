@@ -182,11 +182,16 @@ def decide_exit(
                 and cfg.boost_agent_from_s <= cfg.boost_sell_after_s <= cfg.boost_agent_deadline_s):
             # #263: sell into the lift of the buyback agent's next buy, not at a fixed second of its 12 s cycle (only
             # for a sale set inside the agent's window: a sale moved elsewhere, e.g. 180 s, keeps its own time)
-            seen = pos.agent_buy_at is not None and pos.agent_buy_at >= pos.migrated_at + cfg.boost_agent_from_s
-            if since >= cfg.boost_agent_from_s and seen:
+            # Nov 9 (#393): keyed to the SOL the agent's buy left in its vault, from boost_vault_from_s, when that's
+            # on and the vault was read; else the clock rule (its first buy from boost_agent_from_s)
+            vault = cfg.boost_vault_sale_sol > 0 and pos.boost_vault_sol is not None
+            frm = cfg.boost_vault_from_s if vault else cfg.boost_agent_from_s
+            seen = pos.agent_buy_at is not None and pos.agent_buy_at >= pos.migrated_at + frm
+            if since >= frm and seen and (not vault or pos.boost_vault_sol <= cfg.boost_vault_sale_sol):
+                left = f", {pos.boost_vault_sol:.2f} SOL left in its vault" if vault else ""
                 return ExitDecision(min(1.0, cfg.sell_into_boost_pct / 100.0),
-                                    f"sell into BOOST buyback, after the agent's buy ({since:.0f}s after graduation, "
-                                    f"{gain:+.0f}%)", boost=True)
+                                    f"sell into BOOST buyback, after the agent's buy ({since:.0f}s after graduation"
+                                    f"{left}, {gain:+.0f}%)", boost=True)
             since = -1.0   # not yet: the fixed-time sale below waits for the agent's buy or the deadline
         # the buyback runs a little past its nominal 5 minutes (it was seen buying until ~340-390 s)
         if cfg.boost_sell_after_s <= since <= max(BOOST_WINDOW_S - 30.0, cfg.boost_sell_after_s + 60.0):

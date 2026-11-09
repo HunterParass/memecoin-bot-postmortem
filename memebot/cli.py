@@ -304,6 +304,8 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         from .data.pool_price import PoolPriceWatcher
 
         engine.pool_prices = PoolPriceWatcher(rpc)
+        # the vault-keyed sale (#393) reads each held pool's boost vault in the same request
+        engine.pool_prices.read_boost_vault = cfg.exits_for("boost").boost_vault_sale_sol > 0
     if cfg.crowd.pool_trades:
         from .data.geckoterminal import GeckoTerminal
 

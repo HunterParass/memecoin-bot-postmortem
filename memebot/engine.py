@@ -2663,6 +2663,8 @@ class Engine:
                         p.agent_buy_at = now
                 self._mint_supply[p.mint] = pp.supply_raw
                 self._pool_base[p.mint] = pp.base_tokens
+            if pp.vault_sol is not None and p.strategy == "boost":
+                p.boost_vault_sol = pp.vault_sol   # the vault-keyed sale reads it (#393; read_boost_vault on)
             snap = MarketSnapshot(mint=p.mint, ts=now, price_sol=pp.price_sol, price_usd=pp.price_sol * self.sol_price,
                                   liquidity_usd=2 * pp.quote_sol * self.sol_price, sol_price_usd=self.sol_price,
                                   pair_address=p.pair_address, dex_id="pumpswap",  # only PumpSwap-style pools verify
@@ -2747,7 +2749,9 @@ class Engine:
             return False
         since = now - pos.migrated_at
         start = ex.boost_hybrid_at_s + HYBRID_LATE_S if ex.boost_hybrid_at_s > 0 else 0.0
-        end = (ex.boost_agent_from_s if ex.boost_sell_on_agent_buy else ex.boost_sell_after_s) - POOL_QUIET_MARGIN_S
+        opens = (min(ex.boost_agent_from_s, ex.boost_vault_from_s) if ex.boost_vault_sale_sol > 0
+                 else ex.boost_agent_from_s)   # the vault-keyed sale's window opens earlier (#393)
+        end = (opens if ex.boost_sell_on_agent_buy else ex.boost_sell_after_s) - POOL_QUIET_MARGIN_S
         return start < since < end
 
     def _pool_read_waits(self, pos: Position, now: float) -> bool:

@@ -232,6 +232,7 @@ class Position:
     asleep_s: float = 0.0                # the computer slept, or the bot was off, this long while it was open
     code_version: str = ""               # the bot's git commit when it opened (Ideas #226)
     agent_buy_at: float | None = None    # last time pump.fun's buyback agent was seen buying (its burn; #263)
+    boost_vault_sol: float | None = None  # SOL left in the pool's boost vault at the last pool read (#393)
     dead_since: float | None = None      # on the curve, below the dead-coin line since (#266; not persisted)
     hybrid_held: bool = False            # the hybrid exit looked and kept it for the normal sale (#265; restored
                                          # after a restart, so a kept coin isn't judged again)

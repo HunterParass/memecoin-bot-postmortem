@@ -565,6 +565,15 @@ class ExitConfig(BaseModel):
     boost_sell_on_agent_buy: bool = False
     boost_agent_from_s: float = 294.0
     boost_agent_deadline_s: float = 306.0
+    # Nov 9 (Ideas #393, research/SALE_TIMING_NOV08.md; built on the owner's yes, OFF until a held-changes midnight:
+    # turning it on is a settings change, a new certification test): with boost_sell_on_agent_buy, sell on the agent's
+    # buy that leaves at most this much SOL in the pool's boost vault, from boost_vault_from_s, instead of its first
+    # buy from boost_agent_from_s; boost_agent_deadline_s stays the last resort. Keyed to the agent's money, a faster
+    # agent can't push the sale past its last buy (the clock rule's risk: one more Nov 4-sized speed-up would put ~39%
+    # of 294-306 s sales after it, -4.45 points a graduate). ~3.1 SOL is ~5 buys to come, where the clock rule sold on
+    # F. A vault never read falls back to the clock rule. 0 = off (and then outside the fingerprint).
+    boost_vault_sale_sol: float = Field(default=0.0, ge=0)
+    boost_vault_from_s: float = Field(default=240.0, ge=0)
     # Ideas #216/#217: sell a coin still on the bonding curve once its price has stayed this % below our entry for
     # dead_coin_hold_s (coins that sink that far almost never graduate; the bot otherwise holds them to the curve
     # time stop, ~-70 to -90%, and they block a slot). 0 = off.

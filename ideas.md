@@ -45,6 +45,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   once after updating. Open: wSOL in the wallet fails buys (never held); one sale sim 0.9% under its floor.
 - Nov 9: A1's FIRST SCAN landed (905effe, 15:46 UTC: late, the usage limit; logged): 50 of 52 pools, DCA read,
   sells recorded; 0 candidates (needs 2 scans). Next scan Nov 16 00:05 UTC.
+- Nov 9: THE VAULT-KEYED SALE BUILT, OFF (#393, the owner's yes): switch on with the held changes (~Nov 22)
+  via `memebot set exit_overrides.boost.boost_vault_sale_sol=3.1`, or at once if the agent's last buy drops
+  under ~312 s. Fingerprint unchanged while off.
 - Nov 9: SALE TIMING (14, #393) and SALE LANDING (02, #394) merged. Timing: sales from ~250 s on are all alike,
   but one more agent speed-up would push ~39% of today's sales past its last buy (-4.45 a graduate): proposed
   to the owner, a vault-keyed sale (<= 3.1 SOL left, from 240 s) at the next held-changes midnight. Landing:

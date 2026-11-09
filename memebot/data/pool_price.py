@@ -66,6 +66,7 @@ class PoolPrice:
     supply_raw: int | None = None    # the mint's supply: pump.fun's buyback agent burns what it buys, so it falls
                                      # at each of its buys (Ideas #263)
     kept_fees_sol: float = 0.0       # protocol + creator fees waiting in the pool's SOL account (Oct 8 release)
+    vault_sol: float | None = None   # SOL left in the pool's boost vault (read only with read_boost_vault; #393)
 
     @property
     def boost_sol(self) -> float:
@@ -222,6 +223,8 @@ class PoolPriceWatcher:
         self.vaults: dict[str, PoolVaults] = {}           # mint -> its pool's vaults
         self.unsupported: dict[str, str] = {}             # mint -> the pool found not to be PumpSwap-style
         self.misses: dict[str, tuple[str, int, float]] = {}  # mint -> (pool, lookups that read null, time of the last)
+        # Nov 9 (#393): also read each pool's boost vault in the same call (the vault-keyed sale; off, no change)
+        self.read_boost_vault = False
 
     def _due(self, mint: str, pool: str, now: float) -> bool:
         """Whether the vaults of this (mint, pool) need looking up this round."""
@@ -278,6 +281,12 @@ class PoolPriceWatcher:
         if not live:
             return {}
         addrs = [a for m, v in live for a in (v.base_vault, v.quote_vault, v.pool, m)]
+        boost = {}
+        if self.read_boost_vault:   # one more account a pool in the same request (#393)
+            from ..strategy.buyback_watch import boost_vault
+
+            boost = {m: boost_vault(v.pool) for m, v in live}
+            addrs += list(boost.values())
         accounts = await self.rpc.get_multiple_accounts_parsed(addrs)
         by_addr = dict(zip(addrs, accounts))
         out: dict[str, PoolPrice] = {}
@@ -290,7 +299,8 @@ class PoolPriceWatcher:
             # sum isn't, so a sum at or under zero is a misread and gets no price
             if base and base > 0 and quote is not None and virtual is not None and quote + virtual > 0:
                 out[mint] = PoolPrice((quote + virtual) / base, quote + virtual, base, virtual,
-                                      _mint_supply(by_addr.get(mint)), pool_kept_fees_sol(by_addr.get(v.pool)))
+                                      _mint_supply(by_addr.get(mint)), pool_kept_fees_sol(by_addr.get(v.pool)),
+                                      _token_amount(by_addr.get(boost[mint]))[0] if mint in boost else None)
         return out
 
     async def curve_prices(self, mints: list[str]) -> dict[str, CurvePrice]:

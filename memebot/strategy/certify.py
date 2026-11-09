@@ -116,7 +116,8 @@ def policy_fingerprint(cfg, fill_model: int) -> str:
                                              "priority_fee_sol", "shadow_size_sol")},
         # every exit setting BOOST's trades run under (eighth review: sell_when_boost_done, exit_after_graduation_s
         # and max_hold_hours change what a trade makes, and weren't in it)
-        "exits": ex.model_dump(),
+        "exits": {k: v for k, v in ex.model_dump().items()   # the vault-keyed sale only when on (Nov 9, #393)
+                  if ex.boost_vault_sale_sol > 0 or k not in ("boost_vault_sale_sol", "boost_vault_from_s")},
         "risk": {k: getattr(r, k) for k in ("risk_per_trade_pct", "min_position_sol", "max_position_sol")},
         "costs": {k: getattr(e, k) for k in ("priority_fee_sol", "jito_tip_sol", "jupiter_tx_cost_sol",
                                              "close_empty_accounts", "aggregator_fee_bps")},
