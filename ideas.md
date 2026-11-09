@@ -31,7 +31,8 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   actions. Certification and registered-test changes are the owner's decisions (propose, then build on a yes).
 - Outside reviews: ChatGPT ("Astra") used to review; put "Model: Astra" above each ChatGPT prompt and never shorten
   them. Since Oct 26 a Claude agent on Fable plays the reviewer (twelfth and thirteenth reviews). The owner prefers
-  Opus for most agents and Fable for very complex tasks, and wants the paid plan used ("go wild").
+  Opus for most agents and Fable only for tasks that need its level of complexity. Nov 9: round 6's 20 Fable agents
+  used up the week's limit in a day ("cut it back a bit"): a few agents at a time, Fable only where it's needed.
 
 ## 2. Where things stand
 
@@ -235,6 +236,11 @@ money (#376: copying wallets lost ~23% a trade out of sample; no BOOST filter; n
 check came back (no sign of breakage); the age check too (Nov 7: 1% over 12 h).
 
 ## 4c. Round 6 (launched Nov 8 ~05:10 UTC, 20 Fable research agents; the owner: "this time I want real results")
+
+Nov 8 ~06:00 UTC every agent stopped at the weekly limit (reset Nov 9 10:00 UTC) and the container restarted (all
+background downloads died). Nov 9 ~15:50 resumed only 03, 04, 10 and 01 (the owner: let a few finish, cut back);
+02, 05, 14 and 18 stay paused until those report; 15's collector restarted by me (no agent; 21 coins read, 9 organic
+before the cut); 13 is merged (its collector died, 6 coins is its answer).
 
 The bar given to every agent: a number with an honest interval, out of sample or on-chain, or a built-and-tested
 change with its measured effect; a clear NO counts; no literature-only reports. Mechanism data any date,
