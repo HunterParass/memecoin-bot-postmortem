@@ -4480,6 +4480,19 @@ and graduation price curves (`memebot migration-curve`).
     warning's design itself is valid (Ville holds; the g(N) table is fair).
     IMPORTANCE 5 | RISK - | COST - | EFFORT small each | MY CALL: ALL OF THEM, BEFORE EACH TEST'S DATA (OWNER)
 
+388. Cut the round trip's costs (Nov 9, round 6, COSTS_CUT)   [RESEARCHED: AT THE FLOOR]
+    research/COSTS_CUT_NOV08.md, memebot/execution/pump_direct.py (not on the live path), research/
+    direct_swap_probe.py, tests/test_pump_direct.py. At 0.05 SOL a round trip is ~3.1 points of fees (2.5 to
+    pump.fun, 0.44 network, ~0.15 impact) plus ~1.5 of sale latency. No cut reaches 0.3 points: the sale's
+    priority fee 0.0001 -> 0.00005 saves 0.10, the buy's -> 0.00002 saves 0.16 (#272's test decides), closing
+    the token account inside the sale 0.01 (built, simulated). pump.fun's own instructions instead of
+    Jupiter's route: the same fill to the lamport on both legs (simulated), so NO money; only Jupiter's call
+    (~0.1-0.4 points of sale lateness) and its rate limit. The 1.20% PumpSwap tier was one farmed pool's;
+    real-climb coins pay 1.25% on the median (#384), so no model change. Side finds: pump.fun's whitelisted
+    account trades its curves fee-free; the curve's fee recipient must be read from Global.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: AFTER THE FIRST LIVE STAGE: SALE FEE 0.00005 IF
+    ITS FIRST 10 SALES LAND CLEAN; ADOPT THE IN-SALE CLOSE (OWNER)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

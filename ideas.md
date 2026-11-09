@@ -257,16 +257,18 @@ a4ebbe473c4f541d4. MERGED: 09 JACKPOT_PREDICTOR (#377: NO; the crowd's direction
 REVIEW14 (#379: 5 bugs fixed, A1's DCA match fixed; open: the crowd fallback's ~20-60k credits a month, decide with
 the RPC cut), 08 FEES_REBATES (#380: nothing left to claim), 16 TODAY_SCREEN (#381: `memebot today` and /today
 built), 12 TEST_CALENDAR (#382: sooner, but the unscored trades spoil several), 11 BOOST_FUTURE (#383: alerts built;
-auto-pause proposed). 13 PAPER_REALISM (#384: 6 coins, about a wash; ~1 point of padding vs ~0.5-1 of sale latency; its
-collector runs on for more coins in the scratchpad's paper_realism folder: re-run `analyse`). 07 AGENT_BUYBACKS (#385: NO),
-06 MAYHEM (#386: NO), 20 REVIEW15_STATS (#387: amendments C1, W1, W2, A1-1/2/3, TM-1 proposed to the owner, each
-before its test's data). NOTE for 15's merge: REVIEW14 already fixed the closed-account bug (skip the wallet); keep
-that, drop 15's copy. Merge each as it reports (verify against the code, blinding, read the doc, grep for keys);
-several touch memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15 CROWD_BASELINE: code built, its
-on-chain baseline still collecting (worktree agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins
---before 4 --after 7`, ~5-6 h, resumable; log scratchpad/crowd_baseline_a50195_collect.log): when done, run its
-`report`, paste BASELINE into crowd_watch.py, fill the doc's TBD sections, then merge (its constants test fails
-until then). Pending owner answer: chain candles for the trades GeckoTerminal gives up on (yes/no, asked Nov 7).
+auto-pause proposed). 13 PAPER_REALISM (#384: 6 coins, about a wash; ~1 point of padding vs ~0.5-1 of sale latency;
+its collector runs on for more coins in the scratchpad's paper_realism folder: re-run `analyse`). 07 AGENT_BUYBACKS
+(#385: NO), 06 MAYHEM (#386: NO), 01 COSTS_CUT (#388: fees at the floor; direct instructions save no money), 20
+REVIEW15_STATS (#387: amendments C1, W1, W2, A1-1/2/3, TM-1 proposed to the owner, each before its test's data).
+NOTE for 15's merge: REVIEW14 already fixed the closed-account bug (skip the wallet); keep that, drop 15's copy.
+Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several touch
+memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15 CROWD_BASELINE: code built, its on-chain
+baseline still collecting (worktree agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4
+--after 7`, ~5-6 h, resumable; log scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste
+BASELINE into crowd_watch.py, fill the doc's TBD sections, then merge (its constants test fails until then). Pending
+owner answers: chain candles for the trades GeckoTerminal gives up on (asked Nov 7); REVIEW15's amendments (asked
+Nov 8).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
