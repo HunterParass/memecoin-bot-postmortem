@@ -327,6 +327,10 @@ class BoostStrategyConfig(StrategyToggle):
     # GeckoTerminal count for the certification and the registered tests (they read ~0.7 points a trade higher).
     shadow_data_source: Literal["pumpfun", "fallback", "gecko"] = "pumpfun"
     shadow_fallback_after_s: float = Field(default=120.0, ge=0)
+    # Nov 9 (data/chain_candles.py, the owner's yes): a shadow trade GeckoTerminal gave up on is scored from the coin's
+    # own on-chain trades (1-minute candles from the curve's and the pool's events, the same replay and costs; the trade
+    # records candle_src "chain"). Only with the fallback on; ~60-150 RPC credits a coin. Outside the fingerprint.
+    shadow_chain_rescue: bool = True
     # Nov 6 (data/chain_tape.py): the curve trades before a trigger (the tape: T and M read it) and the crowd at the
     # buy, read from the chain (Helius's getTransactionsForAddress) when pump.fun's trade list refuses, for the coins
     # the rule passed only (~70k credits a month at ~60 a day). Recording only: not in the certification's fingerprint.

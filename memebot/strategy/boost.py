@@ -3531,6 +3531,9 @@ class ShadowBook:
         gecko = sum(t.features.get("candle_src") == "gecko" for t in recent if t.closed)
         if gecko:   # the swap-api fallback scored some (Oct 26, round 4): the two sources can be told apart
             line += f"; results from GeckoTerminal's candles (swap-api failed): {gecko}"
+        chain = sum(t.features.get("candle_src") == "chain" for t in recent if t.closed)
+        if chain:   # ...and the coin's own on-chain trades scored the ones GeckoTerminal gave up on (Nov 9)
+            line += f"; from on-chain trades (GeckoTerminal gave up): {chain}"
         return line
 
     def tape_coverage_line(self, now: float, since: str = "2026-10-30") -> str | None:

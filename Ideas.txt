@@ -4535,6 +4535,17 @@ and graduation price curves (`memebot migration-curve`).
     the odd 0.9% sale. No pump.fun redeploy since Oct 19.
     IMPORTANCE 4 | RISK - | COST - | EFFORT done | MY CALL: OWNER RUNS `memebot live-check --swap` AT HOME ONCE
 
+392. Score the stuck shadow trades from the chain (Nov 9, round 6, CHAIN_CANDLES; the owner's yes)   [BUILT, ON]
+    research/CHAIN_CANDLES_NOV08.md, memebot/data/chain_candles.py, research/chain_candles_study.py, tests/
+    test_chain_candles_nov08.py. 1-minute candles from the coin's own curve and pool trades. On 22 of F's coins
+    (Oct 1-16) the replay agrees with GeckoTerminal's: mean -0.16 points, median gap 0.36, 20 of 22 within 5 (the
+    two outside are +180%/+290% jackpots, 6 points apart), same sign 22/22; graduation time identical 17/17. Wired:
+    a trade GeckoTerminal can't score (no candle after ~7 h of lookups, or given up at ~29 h) is scored from the
+    chain, stamped candle_src "chain" (shadow_chain_rescue, outside the fingerprint). ~60-150 credits a coin, ~15k a
+    month. The merge moved the rescue from ~29 h to ~7 h so it lands before the certification writes the day
+    (days already written keep their -reserve). Logged in EXPOSURE_LOG Amendments.
+    IMPORTANCE 5 | RISK - | COST ~15k credits/month | EFFORT done | MY CALL: MERGED ON; WATCH UNSCORED -> 0
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

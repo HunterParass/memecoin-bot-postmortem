@@ -39,6 +39,11 @@ MAX_LOOKUPS = 40         # a coin GeckoTerminal never answers for is given up af
 PRIMARY_AFTER_S = 120.0  # swap-api must have failed this long before the fallback answers (one timeout isn't a block)
 PRIMARY_RETRY_S = 300.0  # ...and is asked again this often while the fallback answers
 PRUNE_S = 2 * 86400.0
+# Nov 9 (the merge of the chain rescue): the chain also answers for a coin GeckoTerminal has been asked about this many
+# times (~7 h: 6 lookups the first hour, 10 to 4 h, then hourly) without returning one candle. That is past any
+# trade's 6 h hold, so a trade still asking is one GeckoTerminal couldn't score; waiting for given_up (~29 h) would
+# land after the certification has written the trade's day (~7 h after it ends) with the trade as a total loss
+RESCUE_AFTER_LOOKUPS = 19
 
 
 class NotDue(ApiError):
@@ -174,16 +179,19 @@ class GeckoShadowApi:
 
 class ShadowDataFallback:
     """pump.fun's swap-api first; GeckoTerminal (`secondary`, a GeckoShadowApi) once swap-api has failed for
-    `after_s`, asked again every `retry_s`. `mode` "pumpfun": the primary only; "gecko": the secondary only. The source
-    of each coin's last answer is kept (`candle_src`, `grad_src`, `last_source`) so the book can stamp its trades.
-    Everything else (trades, tapes, 1-second candles) goes to the primary unchanged."""
+    `after_s`, asked again every `retry_s`. `mode` "pumpfun": the primary only; "gecko": the secondary only. A coin
+    GeckoTerminal has given up on goes to `tertiary` (data/chain_candles.ChainCandles: the coin's own on-chain trades;
+    Nov 9, the owner's yes) when one is given. The source of each coin's last answer is kept (`candle_src`,
+    `grad_src`, `last_source`) so the book can stamp its trades. Everything else (trades, tapes, 1-second candles)
+    goes to the primary unchanged."""
 
     name = "shadow-data"
 
     def __init__(self, primary, secondary, mode: str = "fallback", after_s: float = PRIMARY_AFTER_S,
-                 retry_s: float = PRIMARY_RETRY_S, clock: Callable[[], float] = time.time) -> None:
-        self.primary, self.secondary, self.mode = primary, secondary, mode
+                 retry_s: float = PRIMARY_RETRY_S, clock: Callable[[], float] = time.time, tertiary=None) -> None:
+        self.primary, self.secondary, self.mode, self.tertiary = primary, secondary, mode, tertiary
         self.after_s, self.retry_s, self.clock = after_s, retry_s, clock
+        self.chain_answers = 0
         self.down_since: float | None = None
         self.retry_at = 0.0
         self.on_fallback = False
@@ -210,8 +218,33 @@ class ShadowDataFallback:
         self.last_source = src
         (self.grad_src if name == "graduated_at" else self.candle_src)[mint] = src
 
+    def _rescue(self, mint: str) -> bool:
+        """Whether the chain answers for this coin: GeckoTerminal gave up on it, or has been asked about it
+        RESCUE_AFTER_LOOKUPS times without returning a single candle."""
+        if self.tertiary is None:
+            return False
+        sec = self.secondary
+        if mint in getattr(sec, "given_up", ()):
+            return True
+        hit = getattr(sec, "_candles", {}).get(mint)
+        return getattr(sec, "_lookups", {}).get(mint, 0) >= RESCUE_AFTER_LOOKUPS and not (hit and hit[2])
+
+    async def _chain(self, name: str, mint: str, *args, **kw):
+        # GeckoTerminal can't score this coin: its own on-chain trades do, on the chain's schedule (NotDue passes)
+        out = await getattr(self.tertiary, name)(mint, *args, **kw)
+        self._stamp(name, mint, self.tertiary.source)
+        self.chain_answers += 1
+        return out
+
     async def _secondary(self, name: str, mint: str, *args, **kw):
-        out = await getattr(self.secondary, name)(mint, *args, **kw)   # NotDue passes through to the caller
+        if self._rescue(mint):
+            return await self._chain(name, mint, *args, **kw)
+        try:
+            out = await getattr(self.secondary, name)(mint, *args, **kw)   # NotDue passes through to the caller
+        except NotDue:
+            if not self._rescue(mint):
+                raise
+            return await self._chain(name, mint, *args, **kw)
         self._stamp(name, mint, self.secondary.source)
         self.fallback_answers += 1
         return out

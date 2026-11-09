@@ -338,8 +338,20 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.4, timeout_s=max(cfg.api.timeout_s, 30.0))
             clients.append(gt)
             gecko, bcfg = GeckoShadowApi(gt), cfg.strategies.boost
-            book_api = ShadowDataFallback(swap_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s)
-            book_record = ShadowDataFallback(record_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s)
+            chain = None
+            if bcfg.shadow_chain_rescue:   # Nov 9: a coin GeckoTerminal gives up on is scored from its on-chain trades
+                from .data.chain_candles import ChainCandles
+                from .data.solana_rpc import SolanaRpc
+
+                candle_rpc = SolanaRpc(cfg.api.rpc_url, 0.3 if PUBLIC_RPC_HOST in cfg.api.rpc_url else 2.0,
+                                       timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=1)
+                candle_rpc.meter_tag = "rpc:candles"
+                clients.append(candle_rpc)
+                chain = ChainCandles(candle_rpc, scheduled=True)
+            book_api = ShadowDataFallback(swap_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s,
+                                          tertiary=chain)
+            book_record = ShadowDataFallback(record_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s,
+                                             tertiary=chain)
         holder_rpc = None
         if cfg.strategies.boost.record_trigger_context and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             # its own client: a rate-limited holder lookup must not pause the RPC that prices open positions
