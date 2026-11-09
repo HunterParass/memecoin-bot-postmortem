@@ -15,8 +15,16 @@ coin falls off pump.fun's board once it's under `--board-floor` of the graduatio
   python research/rpc_budget_study.py                       # 3 days at 70 triggers and 600 graduations a day
   python research/rpc_budget_study.py --triggers 300 --days 2   # early October's pace
   python research/rpc_budget_study.py --public              # the public RPC (no holder/insider reads)
+  python research/rpc_budget_study.py --chain --triggers 280 --days 2   # Nov 8: pump.fun blocked, coins found on-chain
 
 Prints requests per hour and per 30-day month by client and method, and the RPC's Helius credits a month.
+
+`--chain` (Nov 8, round 6; research/RPC_CUT_NOV08.md) is the home PC since Oct 30: pump.fun's web APIs answer 403,
+the scanner reads the curve feed (data/curve_feed.py) on a fake websocket that pushes each coin's curve writes (a
+trade every few seconds while it moves, lognormal gaps calibrated on research/rpc_cut_ws_probe.json), half the
+coins' launches come from PumpPortal and the rest are looked up, the tape and the crowd come from
+getTransactionsForAddress. The websocket's own bytes are the measured stream (`--ws-kbps`), not the sim's coins.
+`--set strategies.boost.feed_reads=false --set strategies.boost.quiet_pool_reads=false` is the code before the cut.
 """
 
 from __future__ import annotations
@@ -57,11 +65,18 @@ from memebot.constants import (  # noqa: E402
     TOKEN_2022_PROGRAM,
     TOKEN_PROGRAM,
 )
+from memebot.data.chain_tape import TRADE_EVENT  # noqa: E402
 from memebot.data.pool_price import bonding_curve_address, canonical_pool  # noqa: E402
 from memebot.data.solana_rpc import derive_ata  # noqa: E402
 from memebot.strategy.buyback_watch import boost_vault  # noqa: E402
 from memebot.utils.clock import SimClock  # noqa: E402
 from memebot.utils.usage import UsageMeter, label  # noqa: E402
+
+PROBE_PATH = ROOT / "research" / "rpc_cut_ws_probe.json"
+# writes to a curve (trades) as lognormal gaps by the curve's level, (median s, p90 s): the Nov 8 probe's defaults
+WRITE_GAPS = {"low": (2.0, 30.0), "watched": (3.0, 40.0), "top": (1.5, 15.0)}
+ZONE_FLOOR = 0.25   # the subscriptions' lower edge: a write under it isn't delivered (byte 6 of the reserves is 2+)
+LAUNCH_KNOWN = 0.5  # the share of coins whose launch PumpPortal reported (the rest are looked up on the RPC)
 
 CSV_PATH = ROOT / "research" / "shadow_oct16.csv"
 START = datetime(2026, 10, 19, tzinfo=timezone.utc).timestamp()   # a Monday, 00:00 UTC
@@ -122,6 +137,7 @@ class Coin:
     pool: str = ""
     holders: list[tuple[str, str, int]] = field(default_factory=list)   # (token account, wallet, raw amount)
     curve_ata: str = ""
+    launch_known: bool = True                   # PumpPortal named its curve (else the feed looks the mint up)
 
     def frac(self, t: float) -> float:
         pts = self.points
@@ -164,6 +180,9 @@ class World:
                        for g in (True, False)}
         self.migrations: list[tuple[float, str, str]] = []     # (ts, mint, pool)
         self.sigs: dict[str, dict] = {}
+        self.blocked = False      # pump.fun's web APIs answer 403 (the home PC since Oct 30; --chain)
+        self.gaps = dict(WRITE_GAPS)
+        self.writes: list[tuple[float, str, Coin]] = []        # (ts, curve, coin): the websocket's notifications
         end = start + days * 86400
         t = start
         while True:
@@ -188,6 +207,37 @@ class World:
             if c.grad_at is not None and c.grad_at < end:
                 self.migrations.append((c.grad_at, c.mint, c.pool))
         self.migrations.sort()
+
+    def make_writes(self, rng: random.Random, gaps: dict | None = None) -> None:
+        """Each coin's curve writes: a renewal process with lognormal gaps by the curve's level while its path moves
+        (no trades, no writes, on a flat path), the completion and the migration's zeroed reserves. Writes under
+        ZONE_FLOOR aren't delivered, as the subscriptions' filters don't. Drawn from `rng` after the market."""
+        self.gaps = dict(gaps or WRITE_GAPS)
+        out = []
+        for c in self.coins.values():
+            t = c.points[0][0]
+            end_t = c.grad_at if c.grad_at is not None else c.points[-1][0]
+            while t < end_t:
+                f = c.frac(t)
+                moving = any(a <= t < b and fa != fb for (a, fa), (b, fb) in zip(c.points, c.points[1:]))
+                if f >= ZONE_FLOOR and moving:
+                    out.append((t, c.curve, c))
+                med, p90 = self.gaps["top" if f >= 0.85 else "watched" if f >= 0.6 else "low"]
+                t += rng.lognormvariate(math.log(med), math.log(p90 / med) / 1.2816)
+            if c.grad_at is not None:
+                out.append((c.grad_at, c.curve, c))          # the last buy: complete
+                out.append((c.grad_at + 5.0, c.curve, c))    # the migration zeroes the reserves
+            c.launch_known = rng.random() < LAUNCH_KNOWN
+        out.sort(key=lambda w: w[0])
+        self.writes = out
+
+    def notification(self, curve: str, coin: Coin, t: float) -> str:
+        """A programNotification as the node sends it (its size matters: Helius bills the bytes)."""
+        slot = int((t - START) * 2.5) + 300_000_000
+        return json.dumps({"jsonrpc": "2.0", "method": "programNotification", "params": {"subscription": 1, "result": {
+            "context": {"slot": slot}, "value": {"pubkey": curve, "account": {
+                "lamports": 1_600_000, "data": [self.curve_data(coin, t), "base64"], "owner": PUMP_PROGRAM,
+                "executable": False, "rentEpoch": 18446744073709551615, "space": 166}}}}})
 
     def _coin(self, t0: float, r: dict) -> None:
         rng, f0 = self.rng, min(0.97, max(0.60, r["frac"]))
@@ -334,7 +384,32 @@ class World:
                      "err": None} for i in range(3)]
         if method == "getTransaction":
             return None
+        if method == "getTokenAccountsByOwner":   # the curve feed's mint lookup: the curve's own token account
+            kind, obj = self.addr.get(params[0], (None, None))
+            program = (params[1] or {}).get("programId")
+            if kind != "curve" or program != TOKEN_2022_PROGRAM:
+                return {"context": {"slot": slot}, "value": []}
+            return {"context": {"slot": slot}, "value": [{"pubkey": obj.curve_ata, "account": {
+                "data": {"parsed": {"info": {"mint": obj.mint, "owner": obj.curve}}}}}]}
+        if method == "getTransactionsForAddress":   # the chain tape: full transactions, 10 credits per 100
+            kind, obj = self.addr.get(params[0], (None, None))
+            n = int((params[1] or {}).get("limit") or 100)
+            if kind != "curve":
+                return {"data": [], "paginationToken": None}
+            return {"data": [self.trade_tx(obj, t - 3.0 * i) for i in range(n)], "paginationToken": None}
         return None
+
+    def trade_tx(self, c: Coin, ts: float) -> dict:
+        """One curve trade as the tape decodes it (data/chain_tape.py): a TradeEvent in the logs."""
+        raw = bytearray(120)
+        raw[0:8] = TRADE_EVENT
+        raw[8:40] = bytes(Pubkey.from_string(c.mint))
+        struct.pack_into("<QQ", raw, 40, int(0.5e9), int(1e12))
+        raw[56] = 1
+        raw[57:89] = bytes(Pubkey.from_string(self.wallets[int(ts) % 50]))
+        struct.pack_into("<q", raw, 89, int(ts))
+        return {"blockTime": int(ts), "slot": int((ts - START) * 2.5) + 300_000_000, "transactionIndex": 0,
+                "meta": {"logMessages": ["Program data: " + base64.b64encode(bytes(raw)).decode()]}}
 
 
 # ------------------------------------------------------------------------------------------------- the web APIs
@@ -347,6 +422,8 @@ def make_handler(world: World, clock: SimClock):
             body = json.loads(request.content)
             return httpx.Response(200, json={"jsonrpc": "2.0", "id": body.get("id"),
                                              "result": world.rpc(body["method"], body.get("params") or [], t)})
+        if world.blocked and host.endswith("pump.fun"):
+            return httpx.Response(403, text="<html>Just a moment...</html>")   # Cloudflare, as at home since Oct 30
         if host == "frontend-api-v3.pump.fun":
             if path.startswith("/coins/boards/"):
                 return httpx.Response(200, json={"coins": world.board(t)})
@@ -425,7 +502,47 @@ class SimSleep:
                 fut.set_result(None)
 
 
-def build(cfg: Config, world: World, clock: SimClock, meter: UsageMeter, store):
+class SimWs:
+    """The node's websocket in simulated time: subscription acks, then the world's writes as they come due."""
+
+    def __init__(self, world: World, clock: SimClock, sim: SimSleep) -> None:
+        self.world, self.clock, self.sim, self.acks, self.i = world, clock, sim, [], 0
+
+    async def send(self, payload: str) -> None:
+        self.acks.append(json.dumps({"jsonrpc": "2.0", "result": len(self.acks) + 1, "id": json.loads(payload)["id"]}))
+
+    async def recv(self) -> str:
+        if self.acks:
+            return self.acks.pop(0)
+        while True:
+            if self.i >= len(self.world.writes):
+                await self.sim.sleep(10 * 365 * 86400)   # nothing more: the sim ends first
+                continue
+            t, curve, coin = self.world.writes[self.i]
+            now = self.clock.now()
+            if t <= now:
+                self.i += 1
+                return self.world.notification(curve, coin, t)
+            await self.sim.sleep(t - now)
+
+
+class SimConnect:
+    def __init__(self, ws: SimWs) -> None:
+        self.ws = ws
+
+    def __call__(self, url, **kw):
+        ws = self.ws
+
+        class Ctx:
+            async def __aenter__(self):
+                return ws
+
+            async def __aexit__(self, *a):
+                return False
+        return Ctx()
+
+
+def build(cfg: Config, world: World, clock: SimClock, meter: UsageMeter, store, sim: SimSleep | None = None):
     """The engine as `memebot run` wires it for BOOST (cli._run), every client on the fake transport."""
     from memebot.cli import boost_book, build_live_components
     from memebot.config import PUBLIC_RPC_HOST, Secrets
@@ -476,6 +593,43 @@ def build(cfg: Config, world: World, clock: SimClock, meter: UsageMeter, store):
         alarm_rpc.meter_tag = "rpc:insider"
         clients.append(alarm_rpc)
         engine.insider_alarm = InsiderAlarm(alarm_rpc, bc.insider_alarm_share, bc.insider_alarm_top_k)
+    if bc.chain_tape and private:   # Nov 6: the tape and the crowd at the buy from the chain (cli._run)
+        from memebot.data.chain_tape import ChainTape
+
+        tape_rpc = SolanaRpc(cfg.api.rpc_url, 1.0, max_retries=0)
+        tape_rpc.meter_tag = ChainTape.meter_tag
+        clients.append(tape_rpc)
+        engine.shadow.tape_chain = ChainTape(tape_rpc)
+    if bc.buyback_watch and bc.crowd_watch and private:   # Nov 7: crowding watch D
+        from memebot.data.chain_tape import ChainTape
+        from memebot.strategy.crowd_watch import CrowdWatch
+
+        cw_rpc = SolanaRpc(cfg.api.rpc_url, 0.5, max_retries=0)
+        cw_rpc.meter_tag = "rpc:crowd"
+        clients.append(cw_rpc)
+        engine.crowd_watch = CrowdWatch(store, cw_rpc, ChainTape(cw_rpc))
+    feed = None
+    if bc.scan_source != "board":
+        from memebot.data.curve_feed import LOOKUP_MARGIN, CurveFeed, ScanSources, ws_url
+        from memebot.data.pumpportal import PumpCreate
+
+        feed_rpc = SolanaRpc(cfg.api.rpc_url, 2.0, max_retries=0)
+        feed_rpc.meter_tag = "rpc:curve_feed"
+        clients.append(feed_rpc)
+        lookup = max(0.3, bc.entry_frac - LOOKUP_MARGIN)
+        feed = CurveFeed(ws_url(cfg.api.rpc_url), feed_rpc, entry_frac=bc.entry_frac, lookup_frac=lookup,
+                         max_age_s=bc.max_age_hours * 3600, clock=clock.now,
+                         connect=SimConnect(SimWs(world, clock, sim)), from_frac=lookup if bc.feed_narrow else None)
+        for c in world.coins.values():   # the launches PumpPortal reported, before the bot started
+            if c.launch_known:
+                feed.note_event(PumpCreate(c.mint, c.holders[0][1], c.mint[:5], c.mint[:5], None, 0.0, 0.0, None,
+                                           None, None, "pump", "sig", ts=c.t0 - 1200))
+        engine.boost_api = ScanSources(scan_api, feed, bc.scan_source, bc.chain_fallback_after_s, clock=clock.now)
+        if bc.feed_reads and engine.pool_prices is not None:
+            from memebot.data.feed_prices import FeedCurvePrices
+
+            engine.pool_prices = FeedCurvePrices(engine.pool_prices, feed)
+    engine.feed = feed
     transport = httpx.MockTransport(make_handler(world, clock))
     for c in clients:
         c.client = httpx.AsyncClient(transport=transport)
@@ -500,6 +654,8 @@ def loops(engine, cfg: Config) -> list[tuple[str, object, float]]:
         out.append(("buyback_watch", engine.buyback_watch_once, 60.0))
     if engine.insider_alarm is not None:
         out.append(("insider_alarm", engine.insider_alarm_once, engine._insider_poll_s()))
+    if getattr(engine, "crowd_watch", None) is not None:
+        out.append(("crowd_watch", engine.crowd_watch_once, 300.0))
     return out
 
 
@@ -540,6 +696,7 @@ def patch_clocks(clock: SimClock, sim: SimSleep) -> list:
     import time as _time
 
     import memebot.analysis.entities as entities
+    import memebot.data.curve_feed as curve_feed
     import memebot.data.provider as provider
     import memebot.data.pumpfun as pumpfun
     import memebot.engine as engine_mod
@@ -550,9 +707,12 @@ def patch_clocks(clock: SimClock, sim: SimSleep) -> list:
     fake_asyncio = types.SimpleNamespace(**{k: getattr(asyncio, k) for k in dir(asyncio) if not k.startswith("__")})
     fake_asyncio.sleep = sim.sleep
     undo = []
+    # the feed's lookup loop runs every 10 simulated seconds here, not every second: a lookup for a coin at 45% is
+    # still done long before 60%, and a 3-day run otherwise spends its time pruning
     for mod, name, value in ((provider, "time", fake_time), (pumpfun, "time", fake_time),
                              (entities, "time", fake_time), (boost, "time", fake_time),
-                             (engine_mod, "asyncio", fake_asyncio)):
+                             (engine_mod, "asyncio", fake_asyncio), (curve_feed, "asyncio", fake_asyncio),
+                             (curve_feed, "RESOLVE_EVERY_S", 10.0)):
         undo.append((mod, name, getattr(mod, name)))
         setattr(mod, name, value)
     return undo
@@ -560,10 +720,13 @@ def patch_clocks(clock: SimClock, sim: SimSleep) -> list:
 
 async def run_sim(days: float = 3.0, triggers: float = 70.0, grads: float = 600.0, board_floor: float = 0.40,
                   seed: int = 7, public: bool = False, cfg: Config | None = None, rows: list[dict] | None = None,
-                  meter: UsageMeter | None = None, tight: bool = False) -> dict:
+                  meter: UsageMeter | None = None, tight: bool = False, chain: bool = False,
+                  ws_kbps: float | None = None, gaps: dict | None = None) -> dict:
     """Count every request of `days` simulated days (`tight`: as if over the month's RPC budget from the start, the
-    throttles on). Returns {"hours", "counts": Counter((client, method) -> n), "billed", "credits", "by_feature",
-    ...}."""
+    throttles on; `chain`: pump.fun blocked, the scanner on the curve feed, the websocket's stream at `ws_kbps`).
+    Returns {"hours", "counts": Counter((client, method) -> n), "billed", "credits", "by_feature", ...}."""
+    import memebot.data.chain_tape as chain_tape_mod
+    import memebot.data.curve_feed as curve_feed_mod
     from memebot.data.pumpportal import PumpMigration
     from memebot.portfolio.store import Store
     from memebot.utils import usage
@@ -573,7 +736,13 @@ async def run_sim(days: float = 3.0, triggers: float = 70.0, grads: float = 600.
     cfg = cfg or Config()
     cfg.api.rpc_url = "https://api.mainnet-beta.solana.com" if public else RPC_URL
     cfg.paper.seed = seed
+    if chain:   # the home PC since Oct 30 (ideas.md): the board blocked, coins from the feed, results from Gecko
+        cfg.strategies.boost.scan_source = "chain"
+        cfg.strategies.boost.shadow_data_source = "fallback"
     world = World(rng, START, days, triggers, grads, rows or load_rows(), board_floor)
+    if chain:
+        world.blocked = True
+        world.make_writes(rng, gaps)
     meter = meter or UsageMeter(clock=clock.now)
     meter.configure(cfg.api.rpc_url, cfg.api.rpc_monthly_credits, cfg.api.rpc_cycle_day, cfg.api.rpc_throttle)
     meter.tight = tight
@@ -581,14 +750,19 @@ async def run_sim(days: float = 3.0, triggers: float = 70.0, grads: float = 600.
     import memebot.utils.http as http_mod
     http_mod.METER = meter
     usage.METER = meter
+    saved_feed_meter, saved_tape_meter = curve_feed_mod.METER, chain_tape_mod.METER
+    curve_feed_mod.METER = chain_tape_mod.METER = meter
     sim = SimSleep(clock)
     undo = patch_clocks(clock, sim)
     store = Store(":memory:")
+    feed_task = None
     try:
-        engine, clients = build(cfg, world, clock, meter, store)
+        engine, clients = build(cfg, world, clock, meter, store, sim)
         by_feature, more = attribute(engine, meter)
         undo += more
         engine.restore_state()
+        if engine.feed is not None:
+            feed_task = asyncio.get_running_loop().create_task(engine.feed.run())
         sched = [(START + 0.001 * i, i, name, fn, every) for i, (name, fn, every) in enumerate(loops(engine, cfg))]
         heapq.heapify(sched)
         running: dict[str, asyncio.Task] = {}
@@ -616,16 +790,30 @@ async def run_sim(days: float = 3.0, triggers: float = 70.0, grads: float = 600.
                 heapq.heappush(sched, (due + every, i, name, fn, every))
             for _ in range(30):   # let the passes and the tasks they spawned run until they wait on the clock
                 await asyncio.sleep(0)
+        if feed_task is not None:
+            engine.feed.stop()
+            feed_task.cancel()
+            await asyncio.gather(feed_task, return_exceptions=True)
         for task in list(running.values()) + list(engine._bg_tasks):
             task.cancel()
         await asyncio.gather(*running.values(), *engine._bg_tasks, return_exceptions=True)
         for c in clients:
             await c.client.aclose()
+        sim_ws_bytes = sum(meter.ws_bytes.values())
+        if chain:
+            # the websocket carries the whole program's curves, not only this market's: the measured stream stands in
+            # for the sim's few coins (research/rpc_cut_ws_probe.py; Helius: 2 credits per 0.1 MB)
+            kbps = ws_kbps if ws_kbps is not None else probe_kbps()
+            meter.ws_bytes.clear()
+            meter.ws_bytes["curve_feed"] = int(kbps * 1024 * days * 86400)
         counts = Counter(meter.counts)
         billed = Counter(meter.billed)
         closed = [p for p in engine.store.closed_positions()]
+        served = dict(getattr(engine.pool_prices, "served", {}) or {})
+        feed_stats = engine.feed.stats.__dict__ if engine.feed is not None else {}
         return {"hours": days * 24, "counts": counts, "billed": billed, "credits": meter.credits, "loops": ran,
-                "by_feature": by_feature,
+                "by_feature": by_feature, "ws_bytes": dict(meter.ws_bytes), "sim_ws_bytes": sim_ws_bytes,
+                "served": served, "feed": feed_stats,
                 "triggers": len(engine.shadow.trades), "closed": len(closed), "world": world,
                 "peak_rps": meter.peak_rps}
     finally:
@@ -633,7 +821,16 @@ async def run_sim(days: float = 3.0, triggers: float = 70.0, grads: float = 600.
             setattr(mod, name, value)
         http_mod.METER = saved_meter
         usage.METER = saved_meter
+        curve_feed_mod.METER, chain_tape_mod.METER = saved_feed_meter, saved_tape_meter
         store.close()
+
+
+def probe_kbps() -> float:
+    """The websocket's measured rate (research/rpc_cut_ws_probe.json), or the Oct 26 note's 4 KB/s."""
+    try:
+        return float(json.loads(PROBE_PATH.read_text())["kb_per_s"])
+    except (OSError, ValueError, KeyError):
+        return 4.0
 
 
 def table(res: dict) -> str:
@@ -644,9 +841,15 @@ def table(res: dict) -> str:
         lines.append(f"{client:<22} {method[:44]:<44} {n / h:>8.1f} {n / h * MONTH_H:>11,.0f} "
                      f"{cr / h * MONTH_H:>11,.0f}")
     total = sum(res["billed"].values())
-    lines.append(f"RPC credits a 30-day month: {total / h * MONTH_H:,.0f} (Helius free: 1,000,000); triggers "
+    ws = sum(res.get("ws_bytes", {}).values()) / 100_000 * 2.0
+    if ws:
+        lines.append(f"{'websocket':<22} {'curve feed (measured stream)':<44} {'':>8} {'':>11} "
+                     f"{ws / h * MONTH_H:>11,.0f}")
+    lines.append(f"RPC credits a 30-day month: {(total + ws) / h * MONTH_H:,.0f} (Helius free: 1,000,000); triggers "
                  f"{res['triggers']}, positions closed {res['closed']}, peak {res['peak_rps']} billed requests in a "
                  f"simulated second")
+    if res.get("served"):
+        lines.append(f"curve prices served: {res['served']}; feed: {res.get('feed')}")
     return "\n".join(lines)
 
 
@@ -681,6 +884,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--public", action="store_true", help="the public RPC (no holder, insider or credit counts)")
     ap.add_argument("--tight", action="store_true", help="over the RPC budget from the start: the throttles on")
+    ap.add_argument("--chain", action="store_true", help="pump.fun blocked, coins found on-chain (the PC since Oct 30)")
+    ap.add_argument("--ws-kbps", type=float, default=None, help="the curve feed's stream (default: the probe's)")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                     help="a setting, as `memebot set` takes it (e.g. strategies.boost.insider_alarm_watch=false)")
     ap.add_argument("--json", help="also write the counts here")
@@ -698,7 +903,8 @@ def main() -> None:
             node[last] = yaml.safe_load(value)
         else:
             setattr(node, last, yaml.safe_load(value))
-    res = asyncio.run(run_sim(a.days, a.triggers, a.grads, a.board_floor, a.seed, a.public, cfg=cfg, tight=a.tight))
+    res = asyncio.run(run_sim(a.days, a.triggers, a.grads, a.board_floor, a.seed, a.public, cfg=cfg, tight=a.tight,
+                              chain=a.chain, ws_kbps=a.ws_kbps))
     print(table(res))
     print("credits a month by RPC client:", {k: round(v) for k, v in sorted(by_client(res).items(),
                                                                                 key=lambda kv: -kv[1])})

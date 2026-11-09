@@ -240,5 +240,8 @@ async def test_the_simulated_bot_counts_its_requests_where_the_study_says():
     assert {"boost", "_scan_curves", "shadow.holders_at_trigger", "buyback_watch"} <= feats
     assert res["counts"][("pumpfun:scan", "GET /coins/boards/graduating")] == 720   # one board read every 5 s
     rpc = sum(n for (c, m), n in res["counts"].items() if c.startswith("rpc"))
-    assert res["credits"] == pytest.approx(rpc)       # every RPC method it uses costs 1 Helius credit
+    # every RPC method it uses costs 1 Helius credit, but the chain tape's full transactions (Nov 6: 10 credits per
+    # 100 returned, counted by data/chain_tape.py on top of the call), which the study wires since Nov 8
+    over = {(c, m) for (c, m), v in res["billed"].items() if v != res["counts"][(c, m)]}
+    assert all(m == "getTransactionsForAddress" for _, m in over) and res["credits"] >= rpc
     assert usage.METER is not None and http_mod.METER is usage.METER   # the study puts the process's meter back

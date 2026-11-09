@@ -36,6 +36,12 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 9: THE OWNER SAID YES TO BOTH (chain candles for the unscored trades; REVIEW15's amendments). REVIEW15's
+  amendments built and logged (d1703b6, #387). Agent 03 told to wire the chain candles if they agree with
+  GeckoTerminal (fingerprint unchanged), today, before P's Nov 14 read. RPC CUT MERGED (04, #389): feed_reads and
+  quiet_pool_reads on by default, the model says 1.22M -> ~0.76M credits a month; feed_narrow built but off (the
+  public node drops it). Watch the next doctor: RPC on course under 1M, getMultipleAccounts' share down. COSTS
+  merged (01, #388): fees at the floor. The owner wants Fable only for complex tasks and fewer agents at once.
 - Nov 8: THE UNSCORED TRADES ARE THE TOP RISK (#382): ~5 a day GeckoTerminal never scores stay open for good:
   night and P (both ~Nov 14) can end INSUFFICIENT for good, the certification and the below-the-plan warning
   are biased down (one a day fires the warning by ~day 96 with the plan true). Asked the owner again: chain
@@ -259,12 +265,13 @@ the RPC cut), 08 FEES_REBATES (#380: nothing left to claim), 16 TODAY_SCREEN (#3
 built), 12 TEST_CALENDAR (#382: sooner, but the unscored trades spoil several), 11 BOOST_FUTURE (#383: alerts built;
 auto-pause proposed). 13 PAPER_REALISM (#384: 6 coins, about a wash; ~1 point of padding vs ~0.5-1 of sale latency;
 its collector runs on for more coins in the scratchpad's paper_realism folder: re-run `analyse`). 07 AGENT_BUYBACKS
-(#385: NO), 06 MAYHEM (#386: NO), 01 COSTS_CUT (#388: fees at the floor; direct instructions save no money), 20
-REVIEW15_STATS (#387: amendments C1, W1, W2, A1-1/2/3, TM-1 built Nov 9 on the owner's yes). NOTE for 15's merge:
-REVIEW14 already fixed the closed-account bug (skip the wallet); keep that, drop 15's copy. Merge each as it reports
-(verify against the code, blinding, read the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge
-by hand. Then a short report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree
-agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
+(#385: NO), 06 MAYHEM (#386: NO), 01 COSTS_CUT (#388: fees at the floor; direct instructions save no money), 04
+RPC_CUT (#389: -37/38% in the model, on by default; feed_narrow off), 20 REVIEW15_STATS (#387: amendments C1, W1,
+W2, A1-1/2/3, TM-1 built Nov 9 on the owner's yes). NOTE for 15's merge: REVIEW14 already fixed the closed-account
+bug (skip the wallet); keep that, drop 15's copy. Merge each as it reports (verify against the code, blinding, read
+the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15
+CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree agent-a50195e164a96df3b,
+`research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
 scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste BASELINE into crowd_watch.py, fill
 the doc's TBD sections, then merge (its constants test fails until then). Owner's yes Nov 9 to both: chain candles
 for the trades GeckoTerminal gives up on (03 told to wire them, fingerprint unchanged) and REVIEW15's amendments

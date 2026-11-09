@@ -22,6 +22,7 @@ import asyncio
 import base64
 import json
 import logging
+import struct
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -56,6 +57,8 @@ GRACE_S = 10.0          # a connection that just dropped still counts as up this
 RETRY_S, MAX_TRIES = 30.0, 4
 AGE_PAGES = 3           # getSignaturesForAddress pages (1,000 each) read for a coin's age
 RESOLVE_EVERY_S = 1.0
+SUB_PACE_S = 0.3        # one narrow subscription request this often: the public RPC allows 40 of a method per 10 s
+SLICE_ID = 100          # the narrow slices' request ids start here (the broad zones are 1 and 2)
 LOOKUP_MARGIN = 0.15    # a curve's mint is looked up this far below the entry level, so it is known when it gets there
 BOARD_RETRY_S = 60.0    # in fallback, the board is asked again this often
 
@@ -76,11 +79,43 @@ def ws_url(rpc_url: str, ws_rpc_url: str | None = None) -> str:
     return rpc_url
 
 
-def subscribe_request(req_id: int, zone_byte: int) -> dict:
+def subscribe_request(req_id: int, zone_byte: int, byte5: int | None = None) -> dict:
+    """programSubscribe on the curves whose virtual token reserves have `zone_byte` in byte 6 (and `byte5` in byte 5,
+    if given: a narrower slice of the zone)."""
+    match = bytes([zone_byte]) if byte5 is None else bytes([byte5, zone_byte])
+    offset = ZONE_BYTE_OFFSET if byte5 is None else ZONE_BYTE_OFFSET - 1
     filters = [{"memcmp": {"offset": 0, "bytes": base58.b58encode(CURVE_DISCRIMINATOR).decode()}},
-               {"memcmp": {"offset": ZONE_BYTE_OFFSET, "bytes": base58.b58encode(bytes([zone_byte])).decode()}}]
+               {"memcmp": {"offset": offset, "bytes": base58.b58encode(match).decode()}}]
     return {"jsonrpc": "2.0", "id": req_id, "method": "programSubscribe",
             "params": [PUMP_PROGRAM, {"encoding": "base64", "commitment": "confirmed", "filters": filters}]}
+
+
+def reserve_bytes(frac: float) -> bytes:
+    """The virtual token reserves (raw, little-endian u64) of the standard curve at `frac` of the graduation market
+    cap. Higher is lower: the reserves fall as the coin climbs."""
+    price = frac * PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
+    v_sol = (PUMP_CURVE_K * price) ** 0.5
+    return struct.pack("<Q", int(PUMP_CURVE_K / v_sol * 1e6))
+
+
+def slice_requests(from_frac: float) -> list[dict]:
+    """One subscription per value of byte 5 of the reserves from `from_frac` up within the 25-99% zone (memcmp
+    matches exact bytes, so a level is many subscriptions: 124 for 45%, the boundary within ~0.3 points of it). With
+    the top zone they cover every write from the level up exactly once; the node then doesn't send the writes under
+    it, 53% of the stream's bytes on Nov 8 (research/RPC_CUT_NOV08.md), which Helius bills."""
+    raw = reserve_bytes(from_frac)
+    if raw[6] != 1:
+        return []
+    return [subscribe_request(SLICE_ID + i, 1, b5) for i, b5 in enumerate(range(raw[5] + 1))]
+
+
+def narrow_requests(from_frac: float) -> list[dict]:
+    """The top zone and the slices from `from_frac` up: the narrow set on its own (research/rpc_cut_ws_probe.py)."""
+    return [subscribe_request(2, 0)] + slice_requests(from_frac)
+
+
+def unsubscribe_request(req_id: int, subscription: int) -> dict:
+    return {"jsonrpc": "2.0", "id": req_id, "method": "programUnsubscribe", "params": [subscription]}
 
 
 @dataclass
@@ -124,6 +159,7 @@ class FeedStats:
     resolved: int = 0
     unresolved: int = 0        # curves given up on
     last_error: str = ""
+    narrow: bool = False       # the narrow slices are up and the broad 25-99% zone was let go (fewer bytes)
 
 
 class CurveFeed:
@@ -132,11 +168,13 @@ class CurveFeed:
 
     def __init__(self, url: str, rpc=None, entry_frac: float = 0.60, lookup_frac: float = 0.45,
                  max_age_s: float = 12 * 3600.0, clock: Callable[[], float] = time.time,
-                 connect: Callable[..., Any] | None = None) -> None:
+                 connect: Callable[..., Any] | None = None, from_frac: float | None = None) -> None:
         self.url = url
         self.rpc = rpc                    # a SolanaRpc for the lookups (None: launch events only)
         self.entry_frac = entry_frac
         self.lookup_frac = lookup_frac    # a curve's mint is looked up from here, so it is known by the entry level
+        self.from_frac = from_frac        # narrow subscriptions from this level up (None: the two broad zones)
+        self.narrow_refused = False       # the node refused them: the broad zones from the next connection on
         self.max_age_s = max_age_s
         self.clock = clock
         self._connect = connect
@@ -210,15 +248,16 @@ class CurveFeed:
         self.last_write_at = now
         return st
 
-    def on_message(self, raw: str | bytes, now: float | None = None) -> None:
+    def on_message(self, raw: str | bytes, now: float | None = None) -> tuple | None:
+        """A notification is applied; a subscription's answer is returned as (request id, subscription id)."""
         self.stats.bytes += len(raw)
         msg = json.loads(raw)
         if not isinstance(msg, dict):
-            return
+            return None
         if "id" in msg and msg.get("method") is None:   # a subscription's answer
             if "error" in msg:
                 raise RuntimeError(f"subscription refused: {str(msg['error'])[:200]}")
-            return
+            return msg["id"], msg.get("result")
         if msg.get("method") != "programNotification":
             return
         res = (msg.get("params") or {}).get("result") or {}
@@ -407,6 +446,12 @@ class CurveFeed:
 
     # --- the connection -----------------------------------------------------------------------------------------
 
+    def requests(self, narrow: bool) -> list[dict]:
+        """The subscriptions a connection opens first: the two broad zones, so nothing is missed while the narrow
+        slices (`narrow`, data from from_frac up only) are added one by one at SUB_PACE_S; once every slice is
+        acknowledged the broad 25-99% zone is unsubscribed (run)."""
+        return [subscribe_request(i, zone_byte) for i, (_, zone_byte) in enumerate(ZONES, 1)]
+
     def stop(self) -> None:
         self._stop.set()
 
@@ -433,23 +478,49 @@ class CurveFeed:
         try:
             while not self._stop.is_set():
                 tls = {"ssl": tls_context()} if self._connect is None and self.url.startswith("wss://") else {}
+                narrow = bool(self.from_frac) and not self.narrow_refused
+                self.stats.narrow = False
                 try:
                     async with connect(self.url, ping_interval=20, ping_timeout=20, max_size=2**22, **tls) as ws:
-                        for i, (_, zone_byte) in enumerate(ZONES, 1):
-                            await ws.send(json.dumps(subscribe_request(i, zone_byte)))
+                        for req in self.requests(narrow):
+                            await ws.send(json.dumps(req))
                         self.connected_at = self.clock()
                         self.stats.connects += 1
                         log.info("curve feed connected (%s)", self.url.split("://")[-1].split("/")[0].split("?")[0])
+                        slices = slice_requests(self.from_frac) if narrow else []
+                        pending, zone_sub, send_at = {r["id"] for r in slices}, None, time.monotonic() + SUB_PACE_S
                         while not self._stop.is_set():
-                            raw = await asyncio.wait_for(ws.recv(), SILENT_S)
+                            if slices and time.monotonic() >= send_at:
+                                await ws.send(json.dumps(slices.pop(0)))
+                                send_at = time.monotonic() + SUB_PACE_S
+                            if narrow and not slices and not pending and zone_sub is not None and not self.stats.narrow:
+                                await ws.send(json.dumps(unsubscribe_request(SLICE_ID - 1, zone_sub)))
+                                self.stats.narrow = True
+                                log.info("curve feed: narrowed to writes from %.0f%% up", self.from_frac * 100)
+                            wait = SILENT_S if not slices else max(0.0, min(SILENT_S, send_at - time.monotonic()))
+                            try:
+                                raw = await asyncio.wait_for(ws.recv(), wait)
+                            except asyncio.TimeoutError:
+                                if not slices:
+                                    raise   # silent: dropped and reconnected (below)
+                                continue
                             METER.websocket("curve_feed", self.url, len(raw))   # Helius bills websockets by the MB
-                            self.on_message(raw)
+                            ack = self.on_message(raw)
                             backoff = 1.0
+                            if ack is not None:
+                                if ack[0] == 1:
+                                    zone_sub = ack[1]   # the broad 25-99% zone's subscription: let go once narrowed
+                                pending.discard(ack[0])
                 except asyncio.CancelledError:
                     raise
                 except Exception as exc:
                     self.stats.drops += 1
                     self.stats.last_error = _safe(exc)
+                    if narrow and isinstance(exc, RuntimeError) and str(exc).startswith("subscription refused"):
+                        # too many subscriptions for this node: the two broad zones, as before Nov 8, from now on
+                        self.narrow_refused = True
+                        log.warning("curve feed: the node refused the narrow subscriptions (%s); using the two broad "
+                                    "ones (more bytes) from the next connection", self.stats.last_error)
                     # a working connection that dropped is routine on the public RPC (22 in 20 min, Oct 26)
                     log.log(logging.INFO if backoff <= 1.0 else logging.WARNING, "curve feed: %s (reconnecting in "
                             "%.0fs)", self.stats.last_error, backoff)
@@ -473,8 +544,10 @@ def feed_for(cfg) -> CurveFeed:
 
     bc, a = cfg.strategies.boost, cfg.api
     rpc = SolanaRpc(a.rpc_url, 2.0, timeout_s=a.timeout_s, max_retries=0)
-    return CurveFeed(ws_url(a.rpc_url, a.ws_rpc_url), rpc, entry_frac=bc.entry_frac,
-                     lookup_frac=max(0.3, bc.entry_frac - LOOKUP_MARGIN), max_age_s=bc.max_age_hours * 3600)
+    lookup_frac = max(0.3, bc.entry_frac - LOOKUP_MARGIN)
+    # feed_narrow (Nov 8): the node sends writes from the lookup level up only; under it the feed used nothing
+    return CurveFeed(ws_url(a.rpc_url, a.ws_rpc_url), rpc, entry_frac=bc.entry_frac, lookup_frac=lookup_frac,
+                     max_age_s=bc.max_age_hours * 3600, from_frac=lookup_frac if bc.feed_narrow else None)
 
 
 class ScanSources:

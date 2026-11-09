@@ -486,6 +486,19 @@ class BoostStrategyConfig(StrategyToggle):
     # Nov 8 (strategy/pump_channel_watch.py): pump.fun's developer channel (t.me/s/pump_tech_updates, public HTML),
     # read every 6 h; a message for each new post. pump.fun announces program changes there days ahead.
     pump_channel_watch: bool = True
+    # Nov 8, the RPC cut (research/RPC_CUT_NOV08.md; neither is in the certification's fingerprint):
+    # feed_reads: with the scanner finding coins on-chain, the node already pushes every write to a curve, so a held
+    # coin's 2 s curve read, a quiet watched coin's read and the insider watch's curve read take the feed's last write
+    # where it is the chain's state (data/feed_prices.py), with a backstop read on-chain every 10 s (held) or 5 min
+    # (watched). quiet_pool_reads: a graduated coin is priced from its pool every 10 s between the hybrid's verdict
+    # (g+60) and 10 s before the buyback agent's window (g+284), 2 s elsewhere: no exit acts on a price in between.
+    # feed_narrow: the feed subscribes to writes from its lookup level (45%) up only, one subscription per byte value
+    # (125 instead of 2): ~85% fewer websocket bytes while up, but the public node dropped the connection every ~40 s
+    # with them (none with two) and delivered fewer writes than the level predicts: OFF until tried on Helius with
+    # the doctor watching the feed's drops. A node that refuses them gets the two broad ones.
+    feed_reads: bool = True
+    quiet_pool_reads: bool = True
+    feed_narrow: bool = False
 
 
 class StrategiesConfig(BaseModel):

@@ -46,7 +46,7 @@ from .notify.popup import popup
 from .notify.telegram import Notifier
 from .utils.net import NetHealth, probe
 from .utils.usage import budget_tight
-from .portfolio.exits import crowd_walls_usd, curve_price_free, decide_exit
+from .portfolio.exits import HYBRID_LATE_S, crowd_walls_usd, curve_price_free, decide_exit
 from .portfolio.portfolio import Portfolio
 from .portfolio.store import THREADED_BACKUP, Store, backup_journal, unwatched, why_unwatched
 from .risk import stage as live_stage
@@ -123,6 +123,13 @@ PENDING_CHAIN_SLOW_S, PENDING_NEAR_FRAC = 60.0, 0.10
 # a BOOST coin held on the curve and last read under this share of its graduation price is read every
 # CURVE_LOW_EVERY_S, not at every fast pass: none of its exits there reads a price (RPC budget, Oct 26)
 CURVE_LOW_FRAC, CURVE_LOW_EVERY_S = 0.5, 10.0
+# a graduated BOOST coin between the hybrid's verdict and the buyback agent's window is priced from its pool every
+# POOL_QUIET_EVERY_S, not at every fast pass: none of its exits there acts on a price (RPC budget, Nov 8). The 2 s
+# reads resume POOL_QUIET_MARGIN_S before the window, so the agent's buy is caught against a fresh supply read
+POOL_QUIET_EVERY_S, POOL_QUIET_MARGIN_S = 10.0, 10.0
+# a watched coin the feed shows quiet is the chain's state (a curve changes only when someone trades on it): with
+# feed_reads on it is read on-chain only this often, in case the websocket dropped a notification (Nov 8)
+PENDING_FEED_BACKSTOP_S = 300.0
 TIGHT_INSIDER_S = 60.0        # the insider watch's poll in watch mode while the RPC budget is tight (utils/usage.py)
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
 # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B). 2 (sixth review, Oct 21): "up"
@@ -1260,7 +1267,10 @@ class Engine:
         # Positions priced on-chain moments ago are left to the fast loop: mixing a lagging
         # indexer price with the live one would fake "crashes" between the two.
         fresh = 3 * self.cfg.exits.fast_price_interval_s
-        positions = [p for p in positions if now - self._fast_price_at.get(p.mint, -1e18) > fresh]
+        # a pool read deliberately slow (_pool_quiet) isn't a missing one: the indexer only after CURVE_FALLBACK_S
+        positions = [p for p in positions if now - self._fast_price_at.get(p.mint, -1e18) > fresh
+                     and not (self._pool_quiet(p, now)
+                              and now - self._fast_price_at.get(p.mint, -1e18) <= CURVE_FALLBACK_S)]
         if self.pool_prices is not None and self.cfg.exits.fast_price:
             # Curve coins move fast and indexers lag them by many seconds. While the curve account
             # can be read on-chain, the indexer price is only a fallback after 30 s without it.
@@ -1579,7 +1589,7 @@ class Engine:
             return {}
         self._pending_read_at = now
         try:
-            curves = await self.pool_prices.curve_prices(missing)
+            curves = await self._curve_read(missing, PENDING_FEED_BACKSTOP_S)
         except Exception as exc:
             log.debug("pending curves on-chain: %s", exc)
             return {}
@@ -2362,7 +2372,7 @@ class Engine:
         prices = {}
         if self.pool_prices is not None:
             try:
-                prices = await self.pool_prices.curve_prices(list(alarm.watches))
+                prices = await self._curve_read(list(alarm.watches), None)   # record only: the feed's word will do
             except Exception as exc:
                 log.debug("curve prices for the insider alarm: %s", exc)
         sold = 0
@@ -2620,6 +2630,8 @@ class Engine:
         now = self.clock.now()
         if on_curve:
             jobs += await self._curve_price_jobs(on_curve, now)
+        if held and all(self._pool_read_waits(p, now) for p in held):
+            held = []   # one request prices every pool coin: skipped only while all of them can wait
         try:
             prices = await self.pool_prices.prices([(p.mint, p.pair_address) for p in held]) if held else {}
         except Exception as exc:
@@ -2690,7 +2702,7 @@ class Engine:
         if all(self._curve_read_waits(p, now) for p in positions):
             return []
         try:
-            curves = await self.pool_prices.curve_prices([p.mint for p in positions])
+            curves = await self._curve_read([p.mint for p in positions], CURVE_LOW_EVERY_S)
         except Exception as exc:
             log.debug("on-chain curve prices failed: %s", exc)
             return []
@@ -2715,6 +2727,32 @@ class Engine:
             self._fast_price_at[p.mint] = now
             jobs.append(self._manage_locked(p, snap, now))
         return jobs
+
+    async def _curve_read(self, mints: list[str], chain_every_s: float | None) -> dict:
+        """Curve prices for a read that can take the on-chain feed's word (data/feed_prices.py: the node pushed the
+        curve's last write; a state older than chain_every_s is read on-chain anyway). A plain reader asks the chain."""
+        fed = getattr(self.pool_prices, "curve_prices_fed", None)
+        return await (fed(mints, chain_every_s) if fed is not None else self.pool_prices.curve_prices(mints))
+
+    def _pool_quiet(self, pos: Position, now: float) -> bool:
+        """A graduated BOOST coin past the hybrid's moment and more than POOL_QUIET_MARGIN_S before the buyback agent's
+        window: none of its exits acts on a price there (curve_price_free; the hybrid judged once, the agent's buy and
+        the fixed-time sale from the window on, pump.fun's buyback status by the clock), so it is priced from its pool
+        every POOL_QUIET_EVERY_S and the pass that decides each exit is the same one as at 2 s."""
+        if not self.cfg.strategies.boost.quiet_pool_reads or pos.strategy != "boost" or pos.migrated_at is None \
+                or pos.boost_sold or pos.hybrid_sell or pos.boost_mode in ("COMPLETED", "NONE"):
+            return False
+        ex = self.cfg.exits_for(pos.strategy)
+        if ex.sell_into_boost_pct <= 0 or not curve_price_free(pos, ex):
+            return False
+        since = now - pos.migrated_at
+        start = ex.boost_hybrid_at_s + HYBRID_LATE_S if ex.boost_hybrid_at_s > 0 else 0.0
+        end = (ex.boost_agent_from_s if ex.boost_sell_on_agent_buy else ex.boost_sell_after_s) - POOL_QUIET_MARGIN_S
+        return start < since < end
+
+    def _pool_read_waits(self, pos: Position, now: float) -> bool:
+        """Whether a quiet-phase coin (_pool_quiet) was priced less than POOL_QUIET_EVERY_S ago and can wait."""
+        return self._pool_quiet(pos, now) and now - self._fast_price_at.get(pos.mint, -1e18) < POOL_QUIET_EVERY_S
 
     def _curve_read_waits(self, pos: Position, now: float) -> bool:
         """A BOOST coin held on the curve and last read under CURVE_LOW_FRAC of its graduation price is read every

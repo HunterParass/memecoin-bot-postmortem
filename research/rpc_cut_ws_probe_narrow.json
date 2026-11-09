@@ -1,0 +1,82 @@
+{
+ "url": "wss://api.mainnet-beta.solana.com",
+ "seconds": 247.3,
+ "drops": 6,
+ "messages": {
+  "complete / migrated": 30,
+  "not standard: quote not SOL: 9PPMpw": 4,
+  "60-85% (watched)": 68,
+  "45-60% (lookups)": 14,
+  "85%+ (buy level)": 9
+ },
+ "subscriptions": 125,
+ "acks": 600,
+ "refused": [],
+ "from_frac": 0.45,
+ "bytes": {
+  "complete / migrated": 17542,
+  "not standard: quote not SOL: 9PPMpw": 2336,
+  "60-85% (watched)": 39984,
+  "45-60% (lookups)": 8232,
+  "85%+ (buy level)": 5292
+ },
+ "other_bytes": 26988,
+ "distinct_curves": {
+  "complete / migrated": 22,
+  "not standard: quote not SOL: 9PPMpw": 1,
+  "60-85% (watched)": 3,
+  "45-60% (lookups)": 6,
+  "85%+ (buy level)": 3
+ },
+ "kb_per_s": 0.4,
+ "credits_per_month_at_2_per_100kb": 21045,
+ "bytes_share": {
+  "complete / migrated": 0.175,
+  "not standard: quote not SOL: 9PPMpw": 0.023,
+  "60-85% (watched)": 0.398,
+  "45-60% (lookups)": 0.082,
+  "85%+ (buy level)": 0.053
+ },
+ "gap_s": {
+  "complete / migrated": {
+   "n": 8,
+   "median": 0.0,
+   "p75": 39.5,
+   "p90": 79.1,
+   "share_over_60s": 0.25
+  },
+  "60-85% (watched)": {
+   "n": 68,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "share_over_60s": 0.0
+  },
+  "45-60% (lookups)": {
+   "n": 9,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 39.5,
+   "share_over_60s": 0.111
+  },
+  "85%+ (buy level)": {
+   "n": 9,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "share_over_60s": 0.0
+  }
+ },
+ "quiet_at_end_s": {
+  "complete / migrated": {
+   "n": 22,
+   "median": 128.5,
+   "share_over_60s": 0.955
+  },
+  "45-60% (lookups)": {
+   "n": 5,
+   "median": 49.5,
+   "share_over_60s": 0.4
+  }
+ }
+}

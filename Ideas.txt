@@ -4496,6 +4496,20 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: AFTER THE FIRST LIVE STAGE: SALE FEE 0.00005 IF
     ITS FIRST 10 SALES LAND CLEAN; ADOPT THE IN-SALE CLOSE (OWNER)
 
+389. Cut the bot's RPC credits by 30% (Nov 9, round 6, RPC_CUT)   [BUILT: -37/38% IN THE MODEL]
+    research/RPC_CUT_NOV08.md, memebot/data/feed_prices.py, research/rpc_cut_ws_probe.py, tests/
+    test_rpc_cut_nov08.py. With coins found on-chain the node already pushes every curve write, so (1)
+    feed_reads: a held coin's 2 s curve price, a quiet watched coin and the insider watch's curve read take the
+    feed's last write (backstop reads every 10 s held, 5 min watched); (2) quiet_pool_reads: a graduated coin's
+    pool is read every 10 s between the hybrid's verdict and 10 s before the buyback window (no exit acts on a
+    price there), 2 s elsewhere. The budget model at 280 triggers a day: 1.22M -> 0.76M credits a month (second
+    seed 1.06M -> 0.67M). Trading reads (the paper fill's quote, the buy's read, the graduation check) still go
+    to the chain; fingerprint unchanged. (3) feed_narrow (subscribe from 45% up only, ~85% fewer websocket bytes)
+    built but OFF: the public node dropped the connection every ~40 s with it. Risk: a notification the
+    websocket silently drops costs up to 10 s on a held coin (feed_reads false restores 2 s reads, ~+300k).
+    Next (owner): insider holders' reads slower after 150 s (~-60k); try feed_narrow on Helius.
+    IMPORTANCE 4 | RISK small | COST -460k credits/month | EFFORT done | MY CALL: MERGED ON; READ THE DOCTOR
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

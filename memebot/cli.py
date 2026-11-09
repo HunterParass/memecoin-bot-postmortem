@@ -402,6 +402,10 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                 stream.taps.append(feed.note_event)   # each launch names its curve: no lookup for it
             engine.extra_runners.append(feed.run)
             engine.boost_api = ScanSources(scan_api, feed, bc.scan_source, bc.chain_fallback_after_s)
+            if bc.feed_reads and engine.pool_prices is not None:   # Nov 8: the feed's writes price what it follows
+                from .data.feed_prices import FeedCurvePrices
+
+                engine.pool_prices = FeedCurvePrices(engine.pool_prices, feed)
             console.print("BOOST: finding coins on-chain " + ("only (strategies.boost.scan_source=chain)"
                           if bc.scan_source == "chain" else f"whenever pump.fun's board has failed for "
                           f"{bc.chain_fallback_after_s:.0f} s (strategies.boost.scan_source=fallback)"))

@@ -1,0 +1,171 @@
+{
+ "url": "wss://api.mainnet-beta.solana.com",
+ "seconds": 899.8,
+ "drops": 0,
+ "messages": {
+  "not standard: quote not SOL: pumpCm": 630,
+  "under 45%": 2411,
+  "45-60% (lookups)": 506,
+  "not standard: quote not SOL: AMC1qw": 5,
+  "not standard: another curve constant": 422,
+  "complete / migrated": 66,
+  "not standard: quote not SOL: C5xph2": 13,
+  "60-85% (watched)": 382,
+  "not standard: quote not SOL: 9PPMpw": 18,
+  "not standard: quote not SOL: 9GpJDZ": 8,
+  "not standard: quote not SOL: 5VCEFq": 2,
+  "not standard: quote not SOL: BWJfBN": 3,
+  "not standard: quote not SOL: 39eBix": 2,
+  "not standard: quote not SOL: GdY4Z6": 6,
+  "not standard: quote not SOL: H74CYm": 4,
+  "not standard: quote not SOL: FoqkgU": 3,
+  "not standard: quote not SOL: TTWofw": 10,
+  "not standard: quote not SOL: 3NZ9JM": 2,
+  "not standard: quote not SOL: EPjFWd": 2,
+  "not standard: quote not SOL: EkFRff": 1,
+  "85%+ (buy level)": 74,
+  "not standard: quote not SOL: MRVLSj": 1,
+  "not standard: quote not SOL: 4CxjZy": 2,
+  "not standard: quote not SOL: AUcqE7": 1
+ },
+ "bytes": {
+  "not standard: quote not SOL: pumpCm": 367920,
+  "under 45%": 1417111,
+  "45-60% (lookups)": 297164,
+  "not standard: quote not SOL: AMC1qw": 2920,
+  "not standard: another curve constant": 246962,
+  "complete / migrated": 38568,
+  "not standard: quote not SOL: C5xph2": 7592,
+  "60-85% (watched)": 224605,
+  "not standard: quote not SOL: 9PPMpw": 10512,
+  "not standard: quote not SOL: 9GpJDZ": 4672,
+  "not standard: quote not SOL: 5VCEFq": 1168,
+  "not standard: quote not SOL: BWJfBN": 1752,
+  "not standard: quote not SOL: 39eBix": 1168,
+  "not standard: quote not SOL: GdY4Z6": 3504,
+  "not standard: quote not SOL: H74CYm": 2336,
+  "not standard: quote not SOL: FoqkgU": 1752,
+  "not standard: quote not SOL: TTWofw": 5840,
+  "not standard: quote not SOL: 3NZ9JM": 1168,
+  "not standard: quote not SOL: EPjFWd": 1168,
+  "not standard: quote not SOL: EkFRff": 583,
+  "85%+ (buy level)": 43512,
+  "not standard: quote not SOL: MRVLSj": 584,
+  "not standard: quote not SOL: 4CxjZy": 1168,
+  "not standard: quote not SOL: AUcqE7": 584
+ },
+ "other_bytes": 86,
+ "distinct_curves": {
+  "not standard: quote not SOL: pumpCm": 2,
+  "under 45%": 28,
+  "45-60% (lookups)": 12,
+  "not standard: quote not SOL: AMC1qw": 1,
+  "not standard: another curve constant": 7,
+  "complete / migrated": 24,
+  "not standard: quote not SOL: C5xph2": 1,
+  "60-85% (watched)": 4,
+  "not standard: quote not SOL: 9PPMpw": 2,
+  "not standard: quote not SOL: 9GpJDZ": 1,
+  "not standard: quote not SOL: 5VCEFq": 1,
+  "not standard: quote not SOL: BWJfBN": 1,
+  "not standard: quote not SOL: 39eBix": 1,
+  "not standard: quote not SOL: GdY4Z6": 1,
+  "not standard: quote not SOL: H74CYm": 1,
+  "not standard: quote not SOL: FoqkgU": 1,
+  "not standard: quote not SOL: TTWofw": 3,
+  "not standard: quote not SOL: 3NZ9JM": 1,
+  "not standard: quote not SOL: EPjFWd": 1,
+  "not standard: quote not SOL: EkFRff": 1,
+  "85%+ (buy level)": 2,
+  "not standard: quote not SOL: MRVLSj": 1,
+  "not standard: quote not SOL: 4CxjZy": 1,
+  "not standard: quote not SOL: AUcqE7": 1
+ },
+ "kb_per_s": 2.91,
+ "credits_per_month_at_2_per_100kb": 154651,
+ "bytes_share": {
+  "not standard: quote not SOL: pumpCm": 0.137,
+  "under 45%": 0.528,
+  "45-60% (lookups)": 0.111,
+  "not standard: quote not SOL: AMC1qw": 0.001,
+  "not standard: another curve constant": 0.092,
+  "complete / migrated": 0.014,
+  "not standard: quote not SOL: C5xph2": 0.003,
+  "60-85% (watched)": 0.084,
+  "not standard: quote not SOL: 9PPMpw": 0.004,
+  "not standard: quote not SOL: 9GpJDZ": 0.002,
+  "not standard: quote not SOL: 5VCEFq": 0.0,
+  "not standard: quote not SOL: BWJfBN": 0.001,
+  "not standard: quote not SOL: 39eBix": 0.0,
+  "not standard: quote not SOL: GdY4Z6": 0.001,
+  "not standard: quote not SOL: H74CYm": 0.001,
+  "not standard: quote not SOL: FoqkgU": 0.001,
+  "not standard: quote not SOL: TTWofw": 0.002,
+  "not standard: quote not SOL: 3NZ9JM": 0.0,
+  "not standard: quote not SOL: EPjFWd": 0.0,
+  "not standard: quote not SOL: EkFRff": 0.0,
+  "85%+ (buy level)": 0.016,
+  "not standard: quote not SOL: MRVLSj": 0.0,
+  "not standard: quote not SOL: 4CxjZy": 0.0,
+  "not standard: quote not SOL: AUcqE7": 0.0
+ },
+ "gap_s": {
+  "under 45%": {
+   "n": 2385,
+   "median": 0.7,
+   "p75": 1.9,
+   "p90": 5.2,
+   "share_over_60s": 0.015
+  },
+  "complete / migrated": {
+   "n": 42,
+   "median": 104.9,
+   "p75": 311.9,
+   "p90": 314.6,
+   "share_over_60s": 0.548
+  },
+  "45-60% (lookups)": {
+   "n": 499,
+   "median": 0.3,
+   "p75": 0.8,
+   "p90": 2.3,
+   "share_over_60s": 0.01
+  },
+  "60-85% (watched)": {
+   "n": 381,
+   "median": 0.6,
+   "p75": 1.8,
+   "p90": 5.9,
+   "share_over_60s": 0.0
+  },
+  "85%+ (buy level)": {
+   "n": 74,
+   "median": 0.3,
+   "p75": 0.6,
+   "p90": 1.0,
+   "share_over_60s": 0.0
+  }
+ },
+ "quiet_at_end_s": {
+  "under 45%": {
+   "n": 26,
+   "median": 93.6,
+   "share_over_60s": 0.538
+  },
+  "60-85% (watched)": {
+   "n": 1,
+   "median": 6.1,
+   "share_over_60s": 0.0
+  },
+  "complete / migrated": {
+   "n": 24,
+   "median": 117.1,
+   "share_over_60s": 0.958
+  },
+  "45-60% (lookups)": {
+   "n": 7,
+   "median": 252.2,
+   "share_over_60s": 1.0
+  }
+ }
+}
