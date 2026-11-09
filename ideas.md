@@ -36,6 +36,8 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 9: A1's FIRST SCAN landed (905effe, 15:46 UTC: late, the usage limit; logged): 50 of 52 pools, DCA read,
+  sells recorded; 0 candidates (needs 2 scans). Next scan Nov 16 00:05 UTC.
 - Nov 9, later: TEST W REGISTERED on the owner's idea (#390): learn the jackpot pattern on a few days, use it on
   the next two (two versions: learn-3-use-2, and the owner's Mon-Wed -> Thu-Fri; p < 0.025 each). On the buys since
   Oct 30 (recorded, never read); `/research pattern`; reads ~early-mid December. On F it made nothing (5 tries).
