@@ -1,0 +1,1122 @@
+{
+ "at": 1794239164.2122295,
+ "pools": [
+  {
+   "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+   "name": "cbBTC / USDC",
+   "token": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "reserve": 5163692.6602,
+   "prints": 300,
+   "span_h": 0.20833333333333334,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+   "name": "NVDAx / USDC",
+   "token": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "reserve": 2683644.0924,
+   "prints": 300,
+   "span_h": 0.3036111111111111,
+   "repeat": 4,
+   "regular": []
+  },
+  {
+   "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+   "name": "WETH / SOL",
+   "token": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+   "reserve": 5630973.4345,
+   "prints": 300,
+   "span_h": 0.475,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "GTHKH8s82ZR8GTSFZ1dUu6wfdxhy59wpMShxzG5zjiPm",
+   "name": "ZEC / USDC",
+   "token": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "reserve": 4081316.8361,
+   "prints": 300,
+   "span_h": 0.1988888888888889,
+   "repeat": 6,
+   "regular": []
+  },
+  {
+   "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+   "name": "WBTC / SOL",
+   "token": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "reserve": 1722427.1661,
+   "prints": 300,
+   "span_h": 0.6097222222222223,
+   "repeat": 2,
+   "regular": []
+  },
+  {
+   "pool": "4HHcEXZvCYQjSpLrGei5GpRwaZPUmNqFs6eh1BXssfsj",
+   "name": "NVDA / PUSSY",
+   "token": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+   "reserve": 288015.8558,
+   "prints": 300,
+   "span_h": 0.7327777777777778,
+   "repeat": 1,
+   "regular": []
+  },
+  {
+   "pool": "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX",
+   "name": "STONK / SOL",
+   "token": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+   "reserve": 2150953.2933,
+   "prints": 300,
+   "span_h": 1.2783333333333333,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+   "name": "ZEC / SOL",
+   "token": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "reserve": 3945888.9396,
+   "prints": 300,
+   "span_h": 0.48305555555555557,
+   "repeat": 7,
+   "regular": []
+  },
+  {
+   "pool": "6oQ9wVex4mKZti2GsGCfD8FWTMMC9PLQkztRU5cd6MK8",
+   "name": "HYPE / SOL",
+   "token": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+   "reserve": 764981.3443,
+   "prints": 300,
+   "span_h": 0.3688888888888889,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+   "name": "PYUSD / USDC",
+   "token": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+   "reserve": 17854955.1236,
+   "prints": 110,
+   "span_h": 23.471944444444443,
+   "repeat": 4,
+   "regular": []
+  },
+  {
+   "pool": "4v8ufj8Hj7UvFgtofQJAtzUud5xomwZfEqfCTHZ4wM72",
+   "name": "cbBTC / WBTC",
+   "token": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "reserve": 1195778.2179,
+   "prints": 300,
+   "span_h": 2.703611111111111,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "EXMcKF76kmBUH8xZ5fi1jv3ezh3eVQCeL4rQbpjCRxvF",
+   "name": "USDG / USDC",
+   "token": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+   "reserve": 0.0,
+   "prints": 0,
+   "span_h": 0.0,
+   "repeat": 0,
+   "regular": []
+  },
+  {
+   "pool": "BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW",
+   "name": "PUMP / SOL",
+   "token": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+   "reserve": 2409261.2086,
+   "prints": 0,
+   "span_h": 0.0,
+   "repeat": 0,
+   "regular": []
+  },
+  {
+   "pool": "3Vj5gFHtctCTLU3u6XAjncjo5mKjAiD6VYU8dSNFL4mb",
+   "name": "NVDA / USDC",
+   "token": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+   "reserve": 385759.6958,
+   "prints": 300,
+   "span_h": 0.4052777777777778,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+   "name": "cbBTC / SOL",
+   "token": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "reserve": 6244721.1875,
+   "prints": 300,
+   "span_h": 1.365,
+   "repeat": 2,
+   "regular": []
+  },
+  {
+   "pool": "HmgoG6HhVen7T9YkeTWGjSFgSC5UjR9gfyVMUzSTstGh",
+   "name": "PUMP / USDC",
+   "token": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+   "reserve": 106057.0616,
+   "prints": 300,
+   "span_h": 0.6933333333333334,
+   "repeat": 2,
+   "regular": []
+  },
+  {
+   "pool": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
+   "name": "TRUMP / USDC",
+   "token": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+   "reserve": 5411151.026,
+   "prints": 300,
+   "span_h": 1.4166666666666667,
+   "repeat": 7,
+   "regular": []
+  },
+  {
+   "pool": "FjuBy7jjf9DXj9d3R7cHpvcnoFW2iQxf7F7P3vqx4Jza",
+   "name": "SPCX / USDC",
+   "token": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+   "reserve": 2548817.5734,
+   "prints": 300,
+   "span_h": 0.25416666666666665,
+   "repeat": 7,
+   "regular": []
+  },
+  {
+   "pool": "3sN82C47zx48oT5DPmAqmo8Vjg1KUibWazDasKdUaeRK",
+   "name": "SLUSD / 92C",
+   "token": "92B5Ubkm5JBVGQeEeMnrkmmL6NpAGAirUua62BWAhZyJ",
+   "reserve": 1786507441.6333,
+   "prints": 6,
+   "span_h": 18.066388888888888,
+   "repeat": 0,
+   "regular": []
+  },
+  {
+   "pool": "DPAU7wDyMXDgNAfzQYMfyNqmTjzcoRsSPA2LeGH71hgi",
+   "name": "SKHY / USDC",
+   "token": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
+   "reserve": 2299364.5811,
+   "prints": 300,
+   "span_h": 1.456388888888889,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "3ndjN1nJVUKGrJBc1hhVpER6kWTZKHdyDrPyCJyX3CXK",
+   "name": "KMNO / USDC",
+   "token": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+   "reserve": 1962418.5148,
+   "prints": 300,
+   "span_h": 0.6052777777777778,
+   "repeat": 7,
+   "regular": []
+  },
+  {
+   "pool": "2AXXcN6oN9bBT5owwmTH53C7QHUXvhLeu718Kqt8rvY2",
+   "name": "RAY / SOL 0.05%",
+   "token": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+   "reserve": 1985859.5527,
+   "prints": 300,
+   "span_h": 0.9808333333333333,
+   "repeat": 4,
+   "regular": []
+  },
+  {
+   "pool": "4mB8ahetn15N7rGsBPntkR9SqkyWr6udw7L5mURzj5go",
+   "name": "BTC / WBTC",
+   "token": "9qghVo6gqg1nVYGZCq14mhsFFUDH3e2z1iH4JtkfLoat",
+   "reserve": 41743.6511,
+   "prints": 300,
+   "span_h": 18.214166666666667,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "EHKZZyTxVsUmQA1AkbBP4CQawAoCEv5Snm9xF7LsudFV",
+   "name": "BTC / SOL",
+   "token": "7ujL9LhajyraZ62bzTUDnjLij8wjx53mAHMDu79TubFg",
+   "reserve": 0.000448631488029281,
+   "prints": 300,
+   "span_h": 0.014166666666666666,
+   "repeat": 6,
+   "regular": [
+    {
+     "wallet": "EUz5cRDLcBR9Qyn696WXheUb5GnE4pixusJp8BeiQFWw",
+     "buys": 5,
+     "gap_s": 7.5,
+     "usd": 297.913332426892,
+     "sum_usd": 1632.9645180675918,
+     "cv_gap": 0.32394177193585005,
+     "cv_usd": 0.15848090828613431,
+     "sells": 5,
+     "sell_usd": 1632.8076266414978
+    }
+   ]
+  },
+  {
+   "pool": "8HktXQbMcPymMVzA4ZUfk3XY3dxoDcAtigWamcfYeTmR",
+   "name": "4CHAN / SOL",
+   "token": "5LBwRSWXdGBCdoWqWurMfHhyw6T8zgUW6zGmyF1HgvEy",
+   "reserve": 30770.5926,
+   "prints": 300,
+   "span_h": 0.024166666666666666,
+   "repeat": 11,
+   "regular": [
+    {
+     "wallet": "5bWNzYox3vGWAZDCmcT3mVqsJajoT88Rymo4Yc2s2hZ1",
+     "buys": 6,
+     "gap_s": 14.0,
+     "usd": 408.02793662109116,
+     "sum_usd": 2424.960142837399,
+     "cv_gap": 0.41464004176400593,
+     "cv_usd": 0.08301783012475686,
+     "sells": 7,
+     "sell_usd": 2843.807349520498
+    },
+    {
+     "wallet": "EDurazmYt3aURb6jrbarm8QEdFcpwiT563xnnbRYCkKd",
+     "buys": 9,
+     "gap_s": 9.5,
+     "usd": 330.8433860372129,
+     "sum_usd": 3046.140688117469,
+     "cv_gap": 0.31088091417902924,
+     "cv_usd": 0.14107523657381746,
+     "sells": 9,
+     "sell_usd": 3045.8492404346407
+    },
+    {
+     "wallet": "GY5xzN54yixnXpFzLDo27weS8JZkagPWxT6LNG3frbmm",
+     "buys": 7,
+     "gap_s": 9.0,
+     "usd": 372.2470180745539,
+     "sum_usd": 2610.775882824851,
+     "cv_gap": 0.2779891544854476,
+     "cv_usd": 0.13962086236602797,
+     "sells": 7,
+     "sell_usd": 2610.461412291356
+    },
+    {
+     "wallet": "Hzw28bWWPTBeZVUyzCETgob7FJj2uhNBosULiCgqUwuz",
+     "buys": 8,
+     "gap_s": 11.0,
+     "usd": 371.96349225501314,
+     "sum_usd": 2884.002635823321,
+     "cv_gap": 0.40542021284209995,
+     "cv_usd": 0.09679363008031916,
+     "sells": 8,
+     "sell_usd": 2883.7273277350764
+    },
+    {
+     "wallet": "EUz5cRDLcBR9Qyn696WXheUb5GnE4pixusJp8BeiQFWw",
+     "buys": 6,
+     "gap_s": 8.0,
+     "usd": 353.36379892834384,
+     "sum_usd": 2145.8204142581735,
+     "cv_gap": 0.41573970964154905,
+     "cv_usd": 0.14094669351467076,
+     "sells": 6,
+     "sell_usd": 2145.6129554460504
+    }
+   ]
+  },
+  {
+   "pool": "4pCZCVEiYyT4efNdXUdL2tJF8VGMgiMXrZWq6FiNXhRw",
+   "name": "SPYx / USDC",
+   "token": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+   "reserve": 374376.8127,
+   "prints": 300,
+   "span_h": 0.5822222222222222,
+   "repeat": 5,
+   "regular": [
+    {
+     "wallet": "Fhbh1DTUDKt6qu9zVg8Q5VgnZa1WWWbxBxG6pCoJoggA",
+     "buys": 25,
+     "gap_s": 7.0,
+     "usd": 1099.354755656027,
+     "sum_usd": 28465.177122998954,
+     "cv_gap": 0.3572625929241213,
+     "cv_usd": 0.12144444424948764,
+     "sells": 0,
+     "sell_usd": 0.0
+    }
+   ]
+  },
+  {
+   "pool": "EeZx4UFhbZf3yq16tuPGebfYbkBs9UYcfJ4gAfryo4cF",
+   "name": "TAOLF / SOL",
+   "token": "DxaCspn2HyijyTntnYJZ3e1f6rbN7eKsM7ZUZjKGZUYY",
+   "reserve": 0.0003546417945,
+   "prints": 300,
+   "span_h": 0.013333333333333334,
+   "repeat": 11,
+   "regular": [
+    {
+     "wallet": "AbdnGLDzSJauksAGXXTfBFuUqZeXVq3TBqGFUr3s4Lyq",
+     "buys": 5,
+     "gap_s": 6.0,
+     "usd": 586.8728069689281,
+     "sum_usd": 3064.623487864108,
+     "cv_gap": 0.3946732118020551,
+     "cv_usd": 0.09291214832176548,
+     "sells": 7,
+     "sell_usd": 3236.999373598973
+    }
+   ]
+  },
+  {
+   "pool": "HnhpJPJgBG2KwniMTNW8cVBHvk1hFog3RC3kjnyc23tD",
+   "name": "CARDS / USDC",
+   "token": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+   "reserve": 3489567.5147,
+   "prints": 300,
+   "span_h": 7.917777777777777,
+   "repeat": 8,
+   "regular": [
+    {
+     "wallet": "DtZag1FfB6bp6yJ3tSNwZBBYtXAuyrau5jQTGMBxqXP8",
+     "buys": 6,
+     "gap_s": 8.0,
+     "usd": 2009.4050821094293,
+     "sum_usd": 11520.087079554767,
+     "cv_gap": 0.1767766952966369,
+     "cv_usd": 0.2429267803917854,
+     "sells": 0,
+     "sell_usd": 0.0
+    }
+   ]
+  },
+  {
+   "pool": "GYqHjuDzTiw7i52Xv1qohDE6eJr6eSZpsrBVikGZyaFV",
+   "name": "CRCLx / USDC",
+   "token": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "reserve": 2639681.4298,
+   "prints": 300,
+   "span_h": 0.6269444444444444,
+   "repeat": 13,
+   "regular": []
+  },
+  {
+   "pool": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+   "name": "CASH / USDC",
+   "token": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+   "reserve": 6946633.9283,
+   "prints": 300,
+   "span_h": 16.915277777777778,
+   "repeat": 0,
+   "regular": []
+  },
+  {
+   "pool": "8nUqqRckfRdFh5YqiEoZtfPoZWuDfWQWJstuWNT5hHf2",
+   "name": "TTWO / USDC",
+   "token": "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo",
+   "reserve": 25908.8978,
+   "prints": 300,
+   "span_h": 0.8725,
+   "repeat": 8,
+   "regular": []
+  },
+  {
+   "pool": "FzG7qARL4Xnu7s55Jk7J3XJwP6NDCmttNEq62h4nYmLd",
+   "name": "EUROP / USDC",
+   "token": "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA",
+   "reserve": 1165385.5802,
+   "prints": 300,
+   "span_h": 5.971388888888889,
+   "repeat": 7,
+   "regular": [
+    {
+     "wallet": "7H4Zi8eca214WfnLwtqFvqzmvgetsCN2Mtp2Z4Mo2Ek",
+     "buys": 6,
+     "gap_s": 4.0,
+     "usd": 397.86770740496763,
+     "sum_usd": 2166.791381567992,
+     "cv_gap": 0.10526315789473685,
+     "cv_usd": 0.17115883271286944,
+     "sells": 5,
+     "sell_usd": 1671.4722380777287
+    },
+    {
+     "wallet": "LHRiv6sDM72Xbkjw79DPhvWvGboUrgE2Ue6xYsHgvZ9",
+     "buys": 5,
+     "gap_s": 7.0,
+     "usd": 1559.227517135394,
+     "sum_usd": 7105.124867277602,
+     "cv_gap": 0.06415002990995841,
+     "cv_usd": 0.1572753222409614,
+     "sells": 5,
+     "sell_usd": 7514.096492012768
+    }
+   ]
+  },
+  {
+   "pool": "AHNN6JmvaGG6XUoSg7sEr38gRYDB2jTbUvqXVuqaRHpq",
+   "name": "SPCXx / USDC",
+   "token": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+   "reserve": 1504891.2643,
+   "prints": 300,
+   "span_h": 0.37222222222222223,
+   "repeat": 10,
+   "regular": []
+  },
+  {
+   "pool": "2FccgPdycwnwb8qcKsDVoinpjJTkGuvD3Kavt4TUaNvw",
+   "name": "shroom / SOL",
+   "token": "4gB9pAe9pUZRWrSHU2DXPe1ZLV4dy9AirYbkGEtPsFA3",
+   "reserve": 0.0003702360661,
+   "prints": 300,
+   "span_h": 0.013055555555555556,
+   "repeat": 8,
+   "regular": [
+    {
+     "wallet": "A7h2Vh4Drn9NBieUDV5yzYb8T9K9tx5rP3Vow7a3QpSi",
+     "buys": 5,
+     "gap_s": 8.0,
+     "usd": 177.5379535563762,
+     "sum_usd": 997.7055907129867,
+     "cv_gap": 0.39626354032187944,
+     "cv_usd": 0.24963650736681775,
+     "sells": 5,
+     "sell_usd": 1332.7408236717408
+    }
+   ]
+  },
+  {
+   "pool": "FJk9sajdc2Q4heRPPu3yLzkmf2ZByZkpiHQLv9e2bn5A",
+   "name": "FLOAT / SOL",
+   "token": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+   "reserve": 691678.5521,
+   "prints": 300,
+   "span_h": 6.672777777777778,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "8LSxrygrWyAbGdeCYqdTGCmhdegYK3xfSJgCzqFP1RaW",
+   "name": "PETE / SOL",
+   "token": "6H6ngqCnT8ZKMpboHTwtF4M5oExqVeKrGZHeNRcyk3Cn",
+   "reserve": 0.000551920764192437,
+   "prints": 300,
+   "span_h": 0.020833333333333332,
+   "repeat": 15,
+   "regular": [
+    {
+     "wallet": "5MQpkz25WGiscCjh74Q4idVo7KHruY78MFqe9swNR4V5",
+     "buys": 5,
+     "gap_s": 12.5,
+     "usd": 131.76999931261122,
+     "sum_usd": 656.2946941337527,
+     "cv_gap": 0.3205642377301992,
+     "cv_usd": 0.02321604594780822,
+     "sells": 4,
+     "sell_usd": 501.5686442469986
+    },
+    {
+     "wallet": "DEKKedN6t4nahifprgiJkSpqJ6kAmf7hWX3SDXYfmd4",
+     "buys": 10,
+     "gap_s": 6.0,
+     "usd": 174.12759591371707,
+     "sum_usd": 1798.6222902277182,
+     "cv_gap": 0.46422079356657875,
+     "cv_usd": 0.16241583074634253,
+     "sells": 10,
+     "sell_usd": 1799.8003989061199
+    },
+    {
+     "wallet": "FdyuPrV87sNU2Q69uNT26HqbmG2qk5xUFHnWYgfhVj98",
+     "buys": 11,
+     "gap_s": 5.0,
+     "usd": 153.29368104068206,
+     "sum_usd": 1824.2430444769807,
+     "cv_gap": 0.41327823324199564,
+     "cv_usd": 0.15642444007719306,
+     "sells": 11,
+     "sell_usd": 1938.894941052876
+    },
+    {
+     "wallet": "6JceubMwRCEGEFaSdT3wreUboQCyMq6ULF7SrTCQ6Cbj",
+     "buys": 5,
+     "gap_s": 16.0,
+     "usd": 134.3493804007568,
+     "sum_usd": 685.8902893956898,
+     "cv_gap": 0.42939340729085734,
+     "cv_usd": 0.06740681117435293,
+     "sells": 5,
+     "sell_usd": 668.3339982904666
+    },
+    {
+     "wallet": "DmurJ28N6o88uEebmV9RByEjZVxt2sLns6XURcEYFz14",
+     "buys": 12,
+     "gap_s": 5.0,
+     "usd": 164.09322284597906,
+     "sum_usd": 2089.6657887803085,
+     "cv_gap": 0.33685217493004566,
+     "cv_usd": 0.19164273693622236,
+     "sells": 10,
+     "sell_usd": 1965.6491400845457
+    },
+    {
+     "wallet": "EDXNXwVMXwS9GhfoR7Ht1fWkuP6XXjs41o8LZEW5YGbV",
+     "buys": 10,
+     "gap_s": 6.0,
+     "usd": 189.41252557719002,
+     "sum_usd": 1883.158224744885,
+     "cv_gap": 0.3698361699511602,
+     "cv_usd": 0.1612747974200846,
+     "sells": 11,
+     "sell_usd": 2072.9711585999703
+    },
+    {
+     "wallet": "J2wmNpBicpjpNXvpBzrN3GpBnemFGsfZCdjwWBRchUmL",
+     "buys": 9,
+     "gap_s": 6.0,
+     "usd": 237.33546923293355,
+     "sum_usd": 2370.573137314018,
+     "cv_gap": 0.30648946266605476,
+     "cv_usd": 0.22593503642035598,
+     "sells": 9,
+     "sell_usd": 2370.3496136160165
+    }
+   ]
+  },
+  {
+   "pool": "5KqohoeGjTjyHAFJJywK4J7fkFuK82PfMyuseGgLKZu2",
+   "name": "USDG / SOL",
+   "token": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+   "reserve": 3910137.0433,
+   "prints": 300,
+   "span_h": 0.8180555555555555,
+   "repeat": 9,
+   "regular": []
+  },
+  {
+   "pool": "6P1EShBxxKjWaNff8eFcG6DC5Ew9kzeJENLq2h93B1Lw",
+   "name": "NVDAx / SOL",
+   "token": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "reserve": 0.0,
+   "prints": 300,
+   "span_h": 0.8733333333333333,
+   "repeat": 1,
+   "regular": []
+  },
+  {
+   "pool": "HyibfUuEmcmZUnMeC21XhpsoUmz6NCJAzSp6eN1jzEdi",
+   "name": "CCC / SOL",
+   "token": "HYotGdDfjTsZciUwNExZQgD55ghVFqCeXWkwVZRmD8N7",
+   "reserve": 0.0003601047512,
+   "prints": 300,
+   "span_h": 0.015555555555555555,
+   "repeat": 16,
+   "regular": [
+    {
+     "wallet": "9ckkhiKGnHJpUiozN7DLpKsimtRs5N3z17ddjBHviPen",
+     "buys": 6,
+     "gap_s": 5.0,
+     "usd": 376.2352443682015,
+     "sum_usd": 2183.765592832179,
+     "cv_gap": 0.16893032708849504,
+     "cv_usd": 0.10000721226115306,
+     "sells": 6,
+     "sell_usd": 2183.556589741224
+    },
+    {
+     "wallet": "A8zrC6dPSBjdGxBSCqunnQtnNBAN2PtAZe3hEQd8vBgb",
+     "buys": 5,
+     "gap_s": 6.0,
+     "usd": 361.69655942492574,
+     "sum_usd": 1764.5645746171197,
+     "cv_gap": 0.335029697130245,
+     "cv_usd": 0.12071624761130298,
+     "sells": 5,
+     "sell_usd": 1764.395425774859
+    }
+   ]
+  },
+  {
+   "pool": "6a3m2EgFFKfsFuQtP4LJJXPcAe3TQYXNyHUjjZpUxYgd",
+   "name": "JLP / SOL",
+   "token": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+   "reserve": 1854878.9729,
+   "prints": 300,
+   "span_h": 1.4527777777777777,
+   "repeat": 6,
+   "regular": []
+  },
+  {
+   "pool": "2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
+   "name": "PUMP / USDC",
+   "token": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+   "reserve": 21566283.0058,
+   "prints": 300,
+   "span_h": 1.103611111111111,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg",
+   "name": "RAY / USDC",
+   "token": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+   "reserve": 6479840.9719,
+   "prints": 300,
+   "span_h": 1.873888888888889,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "BxRhW4q1wTRwJkJ1C4NR4yJCRL2uusoju4g1bVenspZK",
+   "name": "MPLX / SOL",
+   "token": "METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m",
+   "reserve": 2532901.2133,
+   "prints": 300,
+   "span_h": 8.71888888888889,
+   "repeat": 4,
+   "regular": []
+  },
+  {
+   "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+   "name": "MPLX / USDC",
+   "token": "METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m",
+   "reserve": 945186.6515,
+   "prints": 300,
+   "span_h": 9.7075,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "G2FiE1yn9N9ZJx5e1E2LxxMnHvb1H3hCuHLPfKJ98smA",
+   "name": "JTO / JitoSOL",
+   "token": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+   "reserve": 907673.278,
+   "prints": 300,
+   "span_h": 18.064166666666665,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "2UhFnySoJi6c89aydGAGS7ZRemo2dbkFRhvSJqDX4gHJ",
+   "name": "JTO / SOL",
+   "token": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+   "reserve": 206936.9236,
+   "prints": 300,
+   "span_h": 17.968333333333334,
+   "repeat": 6,
+   "regular": []
+  },
+  {
+   "pool": "Hxw77h9fEx598afiiZunwHaX3vYu9UskDk9EpPNZp1mG",
+   "name": "ORCA / SOL",
+   "token": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
+   "reserve": 551764.8301,
+   "prints": 300,
+   "span_h": 5.280555555555556,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+   "name": "ORCA / USDC",
+   "token": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
+   "reserve": 664259.7955,
+   "prints": 161,
+   "span_h": 23.591944444444444,
+   "repeat": 3,
+   "regular": []
+  },
+  {
+   "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+   "name": "JUP / SOL",
+   "token": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "reserve": 2035003.686,
+   "prints": 300,
+   "span_h": 7.754722222222222,
+   "repeat": 8,
+   "regular": []
+  },
+  {
+   "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+   "name": "JUP / SOL",
+   "token": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "reserve": 636101.1804,
+   "prints": 300,
+   "span_h": 0.5113888888888889,
+   "repeat": 7,
+   "regular": []
+  },
+  {
+   "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+   "name": "Bonk / SOL",
+   "token": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "reserve": 282041.2568,
+   "prints": 184,
+   "span_h": 23.839166666666667,
+   "repeat": 5,
+   "regular": []
+  },
+  {
+   "pool": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+   "name": "Bonk / USDC",
+   "token": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "reserve": 245647.0478,
+   "prints": 300,
+   "span_h": 22.955,
+   "repeat": 7,
+   "regular": []
+  }
+ ],
+ "dca_ok": true,
+ "dca_live": [
+  {
+   "outm": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1000000,
+   "freq": 86400
+  },
+  {
+   "outm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 75000000,
+   "freq": 259200
+  },
+  {
+   "outm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 25000000,
+   "freq": 2592000
+  },
+  {
+   "outm": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 2500000,
+   "freq": 86400
+  },
+  {
+   "outm": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1612903225,
+   "freq": 86400
+  },
+  {
+   "outm": "CZszKT64FUzjFXwgeD5yxpbtTVCRZYxJibozp8EmbUMX",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 20000000,
+   "freq": 864000000
+  },
+  {
+   "outm": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "inm": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+   "per": 50000000,
+   "freq": 2592000
+  },
+  {
+   "outm": "3nrWVZaJSRLLqKv3MX3QAxTX411PeX7H8bMPiRwihuTt",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 5000000,
+   "freq": 86400
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "8fLJCxZiMDd4e5wsXAGWEDdX7q2UgdW7EKeQU7jypump",
+   "per": 231488061599,
+   "freq": 2592000
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 60000000,
+   "freq": 2592000
+  },
+  {
+   "outm": "9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 50038462,
+   "freq": 1209600
+  },
+  {
+   "outm": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 50066666,
+   "freq": 259200
+  },
+  {
+   "outm": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 300000,
+   "freq": 900
+  },
+  {
+   "outm": "9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 50038462,
+   "freq": 1209600
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 2000000,
+   "freq": 3888000
+  },
+  {
+   "outm": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "inm": "BLiUhfaUFbSoMVeRqq3QYTA1eJsTsB3ZDEYtUsGGQ9em",
+   "per": 76923076923,
+   "freq": 3628800
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 2500000,
+   "freq": 86400
+  },
+  {
+   "outm": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 50100000,
+   "freq": 604800
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1000,
+   "freq": 86400
+  },
+  {
+   "outm": "NFTUkR4u7wKxy9QLaX2TGvd9oZSWoMo4jqSJqdMb7Nk",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 5000000,
+   "freq": 8640000
+  },
+  {
+   "outm": "Av6qVigkb7USQyPXJkUvAEm4f599WTRvd75PUWBA9eNm",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 5000000,
+   "freq": 86400
+  },
+  {
+   "outm": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 5000000,
+   "freq": 8640000
+  },
+  {
+   "outm": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 100000000,
+   "freq": 172800
+  },
+  {
+   "outm": "NeonTjSjsuo3rexg9o6vHuMXw62f9V7zvmu8M8Zut44",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 50000000,
+   "freq": 5184000
+  },
+  {
+   "outm": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1000000,
+   "freq": 86400
+  },
+  {
+   "outm": "BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 50100000,
+   "freq": 604800
+  },
+  {
+   "outm": "EVF1LXaJdkVj944yMiuLSvnNbxgRvXeNTzCXuXgYc9ni",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 5000000,
+   "freq": 86400
+  },
+  {
+   "outm": "Av6qVigkb7USQyPXJkUvAEm4f599WTRvd75PUWBA9eNm",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 10000000,
+   "freq": 172800
+  },
+  {
+   "outm": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 50100000,
+   "freq": 604800
+  },
+  {
+   "outm": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 100000000,
+   "freq": 604800
+  },
+  {
+   "outm": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 892857142,
+   "freq": 86400
+  },
+  {
+   "outm": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 450000000,
+   "freq": 604800
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 1000000,
+   "freq": 8208000
+  },
+  {
+   "outm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 22903475,
+   "freq": 5184000
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1250000,
+   "freq": 86400
+  },
+  {
+   "outm": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+   "inm": "CCYf5RXBm5ipbecA8e8yb5zfwD99A8TuL1Cyjottpump",
+   "per": 430061505335,
+   "freq": 2592000
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+   "per": 100000000,
+   "freq": 604800
+  },
+  {
+   "outm": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 621330000,
+   "freq": 1800
+  },
+  {
+   "outm": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1500000,
+   "freq": 172800
+  },
+  {
+   "outm": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 17361,
+   "freq": 300
+  },
+  {
+   "outm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 25000000,
+   "freq": 256608000
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "per": 2000000,
+   "freq": 93312000
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1250000,
+   "freq": 86400
+  },
+  {
+   "outm": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 5000000,
+   "freq": 8640000
+  },
+  {
+   "outm": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+   "inm": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "per": 1310000000,
+   "freq": 679
+  },
+  {
+   "outm": "WENWENvqqNya429ubCdR81ZmD69brwQaaBYY6p3LCpk",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 20000000,
+   "freq": 86400000
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1250000,
+   "freq": 86400
+  },
+  {
+   "outm": "8mPDE75gir1XZTKA6Gqi3CUiamJmDMihVTE5Xxs1HMfe",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 5000000,
+   "freq": 86400
+  },
+  {
+   "outm": "88mdDsewd4Ya2MJHdypMUgFLUt5cHspxYvJk3ferHpmT",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 10000000,
+   "freq": 100
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 1047526,
+   "freq": 8640000
+  },
+  {
+   "outm": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1500000,
+   "freq": 172800
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 2500000,
+   "freq": 172800
+  },
+  {
+   "outm": "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 5000000,
+   "freq": 8640000
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 1250000,
+   "freq": 86400
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "So11111111111111111111111111111111111111112",
+   "per": 5000000,
+   "freq": 86400
+  },
+  {
+   "outm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "inm": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+   "per": 60000000,
+   "freq": 864000
+  },
+  {
+   "outm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "inm": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "per": 3500000,
+   "freq": 93312000
+  },
+  {
+   "outm": "So11111111111111111111111111111111111111112",
+   "inm": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+   "per": 65000000,
+   "freq": 1209600
+  },
+  {
+   "outm": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "inm": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "per": 5000000,
+   "freq": 8640000
+  }
+ ]
+}
