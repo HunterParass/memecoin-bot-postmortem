@@ -4546,6 +4546,28 @@ and graduation price curves (`memebot migration-curve`).
     (days already written keep their -reserve). Logged in EXPOSURE_LOG Amendments.
     IMPORTANCE 5 | RISK - | COST ~15k credits/month | EFFORT done | MY CALL: MERGED ON; WATCH UNSCORED -> 0
 
+393. Where inside the buyback to sell (Nov 9, round 6, SALE_TIMING)   [A SAFER RULE PROPOSED (OWNER)]
+    research/SALE_TIMING_NOV08.md, research/sale_timing_study.py, tests/test_sale_timing_study.py. F only (before
+    Oct 17). Any sale from ~250 s to the agent's last buy is the same within noise (+-2 to 4 points a buy); 240 s vs
+    300 s -0.7 [-2.6, +0.8]; selling AFTER the last buy (360 s) costs -4.45 a graduate [-6.4, -2.5]. Opening the
+    window at 282 s instead of 294: +1.5 a buy [-0.6, +3.7], not proven. The risk: the agent sped up Nov 4 (last buy
+    ~327 s, ~330 Nov 9); one more such step and ~39% of today's sales land after it ends (~-1.5 points a buy), two
+    steps ~93% (~-3.5, the whole planned edge). A rule keyed to the agent's money can't be broken by a speed-up.
+    Options (each starts a new certification test, so with the other held changes at one midnight): (1) from 240 s,
+    sell on the agent buy that leaves <= 3.1 SOL in its vault, 306 s last resort (small build, no extra requests);
+    (2) config only: window 282-294 s; (3) nothing, while the last buy stays above ~320 s (the 312 s monitor line).
+    IMPORTANCE 4 | RISK - | COST - | EFFORT S | MY CALL: (1), AT THE NEXT HELD-CHANGES MIDNIGHT (OWNER)
+
+394. What a second of sale lateness costs; can we land first? (Nov 9, round 6, SALE_LANDING)   [NO: LITTLE TO GAIN]
+    research/SALE_LANDING_NOV08.md, research/sale_landing_probe.py, memebot/data/agent_watch.py (prototype, not
+    wired), tests. Lateness after the agent's buy costs ~0.1 points a second (-0.06 [-0.40, +0.23] from 0.5-3 s; 6
+    Oct 16 pools), not the 1.2 the cost notes use for this sale; the agent's +2.6% lift is mostly still there at
+    3-5 s. Nobody races the agent (320 agent buys on Nov 7-8 coins: the same pace before, in and after its block; no
+    tips, no bundles). Cheapest cuts: a websocket on the mint (~1 s, built) and a pre-built sale (~0.5-1 s):
+    ~+0.3 points a sale together, not shown above 0. Fix later: stop pricing this sale at 1.2 points a second
+    (HOSTING_OCT26, LANDING_OCT26, a live.py comment).
+    IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: NOTHING BEFORE THE FIRST LIVE STAGE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

@@ -45,6 +45,10 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   once after updating. Open: wSOL in the wallet fails buys (never held); one sale sim 0.9% under its floor.
 - Nov 9: A1's FIRST SCAN landed (905effe, 15:46 UTC: late, the usage limit; logged): 50 of 52 pools, DCA read,
   sells recorded; 0 candidates (needs 2 scans). Next scan Nov 16 00:05 UTC.
+- Nov 9: SALE TIMING (14, #393) and SALE LANDING (02, #394) merged. Timing: sales from ~250 s on are all alike,
+  but one more agent speed-up would push ~39% of today's sales past its last buy (-4.45 a graduate): proposed
+  to the owner, a vault-keyed sale (<= 3.1 SOL left, from 240 s) at the next held-changes midnight. Landing:
+  a second late costs ~0.1 points, nobody races the agent: nothing to build before live.
 - Nov 9: the nightly Claude review moves to Opus 5.5 (claude-opus-5-5, the owner's yes; cheaper than Opus 5,
   same features). The PC's config.yaml may name claude-opus-5: `memebot set review.model=claude-opus-5-5`.
   Fable 5.2 (claude-fable-5-2) is out, 20% under Fable 5.1. The 4 paused round-6 agents (02, 05, 14, 18)
@@ -283,16 +287,16 @@ auto-pause proposed). 13 PAPER_REALISM (#384: 6 coins, about a wash; ~1 point of
 its collector runs on for more coins in the scratchpad's paper_realism folder: re-run `analyse`). 07 AGENT_BUYBACKS
 (#385: NO), 06 MAYHEM (#386: NO), 01 COSTS_CUT (#388: fees at the floor; direct instructions save no money), 04
 RPC_CUT (#389: -37/38% in the model, on by default; feed_narrow off), 10 LIVE_DRYRUN (#391: works; spam-airdrop
-blocker fixed), 03 CHAIN_CANDLES (#392: wired, rescue after ~7 h), 20 REVIEW15_STATS (#387: amendments C1, W1, W2,
-A1-1/2/3, TM-1 built Nov 9 on the owner's yes). NOTE for 15's merge: REVIEW14 already fixed the closed-account bug
-(skip the wallet); keep that, drop 15's copy. Merge each as it reports (verify against the code, blinding, read the
-doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15
-CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree agent-a50195e164a96df3b,
-`research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
-scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste BASELINE into crowd_watch.py, fill
-the doc's TBD sections, then merge (its constants test fails until then). Owner's yes Nov 9 to both: chain candles
-for the trades GeckoTerminal gives up on (03 told to wire them, fingerprint unchanged) and REVIEW15's amendments
-(all built Nov 9, #387). Open: test C's MAX_DAYS 60 or 90 (before C starts).
+blocker fixed), 03 CHAIN_CANDLES (#392: wired, rescue after ~7 h), 14 SALE_TIMING (#393: vault-keyed sale proposed),
+02 SALE_LANDING (#394: NO), 20 REVIEW15_STATS (#387: amendments C1, W1, W2, A1-1/2/3, TM-1 built Nov 9 on the
+owner's yes). NOTE for 15's merge: REVIEW14 already fixed the closed-account bug (skip the wallet); keep that, drop
+15's copy. Merge each as it reports (verify against the code, blinding, read the doc, grep for keys); several touch
+memebot/cli.py (16, 19, 04): merge by hand. Then a short report. 15 CROWD_BASELINE: code built, its on-chain
+baseline still collecting (worktree agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4
+--after 7`, ~5-6 h, resumable; log scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste
+BASELINE into crowd_watch.py, fill the doc's TBD sections, then merge (its constants test fails until then). Owner's
+yes Nov 9 to both: chain candles for the trades GeckoTerminal gives up on (03 told to wire them, fingerprint
+unchanged) and REVIEW15's amendments (all built Nov 9, #387). Open: test C's MAX_DAYS 60 or 90 (before C starts).
 
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
