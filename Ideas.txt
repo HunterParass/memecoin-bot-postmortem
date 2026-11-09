@@ -4575,6 +4575,18 @@ and graduation price curves (`memebot migration-curve`).
     (HOSTING_OCT26, LANDING_OCT26, a live.py comment).
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: NOTHING BEFORE THE FIRST LIVE STAGE
 
+395. Farmed BOOST coins: who, how much, and can we ride them? (Nov 9, round 6, FARMED_COINS)   [NOT NOW; TEST ASKED]
+    research/FARMED_COINS_NOV08.md, research/farm_probe.py, tests/test_farm_probe.py. 51 of 100 boosted SOL coins
+    on 9 days (Oct 14 - Nov 7) were farmed (41% Oct 14-16, 56% after); flat to down (~270 farmed coins a day to
+    ~220). They take ~4,000-5,500 SOL a day of buyback, about half of it. The cycle: one block (create, buy the
+    whole curve, 86.07 SOL, migrate, usually buy 58-168 SOL of the pool), then sell into the agent's buys or after;
+    7+ separate wallet sets. Riding them: on 4 farmed coins of Oct 16 (pre-cutoff prices), buying after the farm's
+    pool buy and selling at 300 s made +14% to +29% gross (all 4 up; arithmetic: the agent's 17.58 SOL lifts a
+    ~250 SOL pool while the farm holds). But on Nov 7, 4 of 5 farms sold during the buyback (31-114 SOL out before
+    300 s), and a farm holds ~99% of the coin. Proposed (owner): a 14-day paper-only forward test, frozen in the
+    doc's section 5 (~40 public-RPC reads a day; it reads farmed coins' prices, not the rule's: log it first).
+    IMPORTANCE 3 | RISK - | COST ~40 reads/day | EFFORT S | MY CALL: YES TO THE PAPER TEST, EXPECT A NO
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
