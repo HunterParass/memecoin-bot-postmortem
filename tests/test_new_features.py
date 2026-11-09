@@ -306,7 +306,7 @@ async def test_review_builds_context_and_writes_report(tmp_path):
     res = await run_review(eng.store, cfg, now=clock.now(), client=client)
     assert res.ok and res.path.exists()
     assert "exits.stop_loss_pct" in res.path.read_text()
-    assert client.kw["model"] == "claude-opus-5" and client.kw["fallbacks"] == "default"
+    assert client.kw["model"] == "claude-opus-5-5" and client.kw["fallbacks"] == "default"
     assert client.kw["output_config"]["format"]["type"] == "json_schema"
     assert "Thin data" in res.telegram_text()
     refused = await run_review(eng.store, cfg, now=clock.now(), client=_FakeClient("", stop="refusal"))

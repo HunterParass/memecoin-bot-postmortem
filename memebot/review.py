@@ -284,7 +284,7 @@ async def run_review(store: Store, cfg: Config, now: float | None = None, client
         return ReviewResult(False, None, None, 'the anthropic package is not installed: pip install -e ".[ai]"')
     client = client or anthropic.AsyncAnthropic()
     try:
-        # fallbacks="default": if Claude Opus 5's safety classifiers decline the request, the API
+        # fallbacks="default": if the model's safety classifiers decline the request, the API
         # re-runs it on Anthropic's recommended fallback model instead of returning a refusal.
         async with client.beta.messages.stream(
             model=cfg.review.model,

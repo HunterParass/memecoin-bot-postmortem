@@ -900,7 +900,7 @@ class ReviewConfig(BaseModel):
 
     enabled: bool = True
     hour_utc: int = 0
-    model: str = "claude-opus-5"
+    model: str = "claude-opus-5-5"   # Nov 9, the owner: Opus 5.5 (cheaper than Opus 5, same features used here)
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
     lookback_hours: float = 24.0
     out_dir: str = "reports"

@@ -258,7 +258,7 @@ profit_sweep:                     # bank part of every win in USDC (the bot neve
 review:                           # nightly Claude review (pip install -e ".[ai]" + ANTHROPIC_API_KEY)
   enabled: true
   hour_utc: 0
-  model: claude-opus-5
+  model: claude-opus-5-5
   effort: high
 
 storage:
