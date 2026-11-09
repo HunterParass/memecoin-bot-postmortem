@@ -158,6 +158,7 @@ act on them, don't forward them.
 | Nov 14 | Slow market (#157), the forward check | `/research paceconfirm` | The slow-market skip |
 | ~Nov 20 | A third BOOST slot (#344) | `/research slots` | 2 or 3 slots |
 | ~5 weeks after the update | Buy level: 85% against 87.5% and 90% (#347) | `/research levels` | The buy level |
+| ~early-mid December | W: does the last few days' jackpot pattern pay over the next two? Also your Mon-Wed -> Thu-Fri version (#390) | `/research pattern` | A shadow skip line, if it passes |
 | ~5-6 weeks after the update | Park the give-ups (#351) | `python research/graduates_test.py` | Keep give-ups 24 h, or sell at 2 h |
 | When Claude freezes it, then 14 days | Cost audit (#341) | Daily, after 04:00 UTC: `python research/cost_audit.py --collect`. Once, 4 h after the window ends: `python research/cost_audit.py` | The scorer's costs |
 | From Nov 2, optional | Stablecoin watcher (F2) | `python research/beyond_recorder.py --stables --hours 24`, started again each day | Read in 2027 |

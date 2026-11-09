@@ -36,6 +36,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 9, later: TEST W REGISTERED on the owner's idea (#390): learn the jackpot pattern on a few days, use it on
+  the next two (two versions: learn-3-use-2, and the owner's Mon-Wed -> Thu-Fri; p < 0.025 each). On the buys since
+  Oct 30 (recorded, never read); `/research pattern`; reads ~early-mid December. On F it made nothing (5 tries).
 - Nov 9: THE OWNER SAID YES TO BOTH (chain candles for the unscored trades; REVIEW15's amendments). REVIEW15's
   amendments built and logged (d1703b6, #387). Agent 03 told to wire the chain candles if they agree with
   GeckoTerminal (fingerprint unchanged), today, before P's Nov 14 read. RPC CUT MERGED (04, #389): feed_reads and

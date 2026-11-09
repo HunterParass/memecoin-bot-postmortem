@@ -4510,7 +4510,7 @@ and graduation price curves (`memebot migration-curve`).
     Next (owner): insider holders' reads slower after 150 s (~-60k); try feed_narrow on Helius.
     IMPORTANCE 4 | RISK small | COST -460k credits/month | EFFORT done | MY CALL: MERGED ON; READ THE DOCTOR
 
-390. Learn the week's jackpot pattern Mon-Wed, use it Thu-Fri (the owner's idea, Nov 9)   [CHECKED ON F: NO GAIN]
+390. Learn the week's jackpot pattern Mon-Wed, use it Thu-Fri (the owner's idea, Nov 9)   [REGISTERED: TEST W]
     research/week_pattern_check_nov09.py (F only, already read). F has one full Mon-Wed -> Thu-Fri week, so the
     check is the same idea on every stretch: learn on 3 days (the feature whose two sides' jackpot rates differ
     most), buy only its good side on the next 2. 5 tries, Oct 2-14, 601 of the bot's look's buys: kept +9.5% a buy
@@ -4519,6 +4519,9 @@ and graduation price curves (`memebot migration-curve`).
     looks). The one exact week (Oct 6-8 -> Oct 9-10) kept +45% vs +31%, a single week. Test C already tests the
     crowd sign forward. A forward test of this would need ~2,000 buys (~2 months) to see 5 points a buy.
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: NO, UNLESS THE OWNER WANTS A FORWARD TEST
+    Nov 9, the owner: "build it". Registered as test W (research/week_pattern_test.py, `/research pattern`):
+    two versions at p < 0.025 each, learn-3-use-2 and the owner's Mon-Wed -> Thu-Fri; buys from Oct 30 (never
+    read); reads once at 2,000 closed use-day buys or day 75. A synthetic check: no pattern fired 6 of 120 (5%).
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

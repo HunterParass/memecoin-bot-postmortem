@@ -164,6 +164,12 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
     Prior (Nov 8, Ideas #377): the crowd's direction flipped week to week before F (C's score AUC 0.19 in
     Sept 25 - Oct 1, 0.74 in Oct 9-14), so NOT SHOWN is the likelier read.
 
+12. **#390, test W: does the last few days' jackpot pattern pay over the next two? (registered Nov 9, the owner's
+    idea, research/week_pattern_test.py):** Telegram `/research pattern`. Two versions: learn on 3 days, use on
+    the next 2; and the owner's, learn Mon-Wed, use Thu-Fri. On the buys since Oct 30 (recorded, never read),
+    reads once at 2,000 closed use-day buys or day 75 (~early-mid December). PATTERN PAYS: build a shadow skip
+    line, then decide; else nothing changes. On F (5 tries) the idea made nothing; its one full week +14 points.
+
 10. **#372, screen A1, a second BOOST? (registered Nov 6, research/MECHANICAL_FLOWS_NOV06.md):** nothing for the home PC.
     A cloud scheduled task runs `python research/a1_screen.py record` every Monday 00:05 UTC from Nov 9 to
     Jan 4 and pushes each scan (research/a1_screen/). It reads once on Jan 4: FOUND (a regular, fixed-size buyer
