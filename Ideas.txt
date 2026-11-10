@@ -4587,6 +4587,16 @@ and graduation price curves (`memebot migration-curve`).
     doc's section 5 (~40 public-RPC reads a day; it reads farmed coins' prices, not the rule's: log it first).
     IMPORTANCE 3 | RISK - | COST ~40 reads/day | EFFORT S | MY CALL: YES TO THE PAPER TEST, EXPECT A NO
 
+396. A better g+30 hold call from the pool's first 30 s? (Nov 10, round 6, G30_CALL)   [RESEARCHED: NO]
+    research/G30_CALL_NOV08.md, research/g30_call_study.py, research/g30_call_features.csv, tests. 345 of F's
+    graduated buys (Sept 25 - Oct 16), the first 30 s of each pool read on-chain; 35 alternative rules fixed before
+    any result, walk-forward against 1.1x: the picked rule -2.6 points a graduated buy [-6.2, +0.9] (other split
+    -1.9 [-4.9, +0.9]); none of the 35 beat 1.1x out of sample. The price at g+30 already holds the information
+    (net SOL in is the price again; trade counts, failed transactions and snipers correlate ~0 with the 300 s
+    result). 1.1x kept 9 of 10 jackpots. Side note: in this sample the hybrid is about level with the plain 300 s
+    sale (-1.1 and +1.1 on the two halves; #283 had +4.4), read from the bot's paper-vs-shadow line, no change.
+    IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: KEEP 1.1x; CLOSED
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

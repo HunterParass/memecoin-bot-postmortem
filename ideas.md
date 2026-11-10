@@ -47,7 +47,7 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
   sells recorded; 0 candidates (needs 2 scans). Next scan Nov 16 00:05 UTC.
 - Nov 9: FARMED COINS merged (05, #395): half of boosted coins are farmed (flat, not growing); riding them made
   +14-29% on 4 Oct 16 coins, but Nov 7's farms mostly sold during the buyback. Asked the owner: a 14-day
-  paper-only test (frozen in the doc). All round-6 agents merged except 18 G30_CALL and 15's baseline.
+  paper-only test (frozen in the doc). 18 G30_CALL merged Nov 10 (#396: NO). Only 15's baseline is left.
 - Nov 9: THE VAULT-KEYED SALE BUILT, OFF (#393, the owner's yes): switch on with the held changes (~Nov 22)
   via `memebot set exit_overrides.boost.boost_vault_sale_sol=3.1`, or at once if the agent's last buy drops
   under ~312 s. Fingerprint unchanged while off.
@@ -294,12 +294,12 @@ its collector runs on for more coins in the scratchpad's paper_realism folder: r
 (#385: NO), 06 MAYHEM (#386: NO), 01 COSTS_CUT (#388: fees at the floor; direct instructions save no money), 04
 RPC_CUT (#389: -37/38% in the model, on by default; feed_narrow off), 10 LIVE_DRYRUN (#391: works; spam-airdrop
 blocker fixed), 03 CHAIN_CANDLES (#392: wired, rescue after ~7 h), 14 SALE_TIMING (#393: vault-keyed sale proposed),
-02 SALE_LANDING (#394: NO), 05 FARMED_COINS (#395: not now; a paper test asked), 20 REVIEW15_STATS (#387: amendments
-C1, W1, W2, A1-1/2/3, TM-1 built Nov 9 on the owner's yes). NOTE for 15's merge: REVIEW14 already fixed the
-closed-account bug (skip the wallet); keep that, drop 15's copy. Merge each as it reports (verify against the code,
-blinding, read the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge by hand. Then a short
-report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree agent-a50195e164a96df3b,
-`research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
+02 SALE_LANDING (#394: NO), 05 FARMED_COINS (#395: not now; a paper test asked), 18 G30_CALL (#396: NO, keep 1.1x),
+20 REVIEW15_STATS (#387: amendments C1, W1, W2, A1-1/2/3, TM-1 built Nov 9 on the owner's yes). NOTE for 15's merge:
+REVIEW14 already fixed the closed-account bug (skip the wallet); keep that, drop 15's copy. Merge each as it reports
+(verify against the code, blinding, read the doc, grep for keys); several touch memebot/cli.py (16, 19, 04): merge
+by hand. Then a short report. 15 CROWD_BASELINE: code built, its on-chain baseline still collecting (worktree
+agent-a50195e164a96df3b, `research/crowd_baseline_study.py coins --before 4 --after 7`, ~5-6 h, resumable; log
 scratchpad/crowd_baseline_a50195_collect.log): when done, run its `report`, paste BASELINE into crowd_watch.py, fill
 the doc's TBD sections, then merge (its constants test fails until then). Owner's yes Nov 9 to both: chain candles
 for the trades GeckoTerminal gives up on (03 told to wire them, fingerprint unchanged) and REVIEW15's amendments
