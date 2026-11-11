@@ -164,6 +164,11 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
     Prior (Nov 8, Ideas #377): the crowd's direction flipped week to week before F (C's score AUC 0.19 in
     Sept 25 - Oct 1, 0.74 in Oct 9-14), so NOT SHOWN is the likelier read.
 
+13. **#395, test FP: does riding a farmed BOOST coin pay? (registered Nov 11, research/farm_paper_test.py):**
+    nothing for the home PC: a cloud scheduled task records each day from Nov 12 (paper only, farmed coins only,
+    never the rule's) and reads once after 14 days with 80+ coins (~Nov 26; up to day 28). PASS would be a lead for
+    a separate, real-fill test; NO closes the idea.
+
 12. **#390, test W: does the last few days' jackpot pattern pay over the next two? (registered Nov 9, the owner's
     idea, research/week_pattern_test.py):** Telegram `/research pattern`. Two versions: learn on 3 days, use on
     the next 2; and the owner's, learn Mon-Wed, use Thu-Fri. On the buys since Oct 30 (recorded, never read),

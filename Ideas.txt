@@ -4575,7 +4575,7 @@ and graduation price curves (`memebot migration-curve`).
     (HOSTING_OCT26, LANDING_OCT26, a live.py comment).
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: NOTHING BEFORE THE FIRST LIVE STAGE
 
-395. Farmed BOOST coins: who, how much, and can we ride them? (Nov 9, round 6, FARMED_COINS)   [NOT NOW; TEST ASKED]
+395. Farmed BOOST coins: who, how much, and can we ride them? (Nov 9, round 6, FARMED_COINS)   [TEST FP REGISTERED]
     research/FARMED_COINS_NOV08.md, research/farm_probe.py, tests/test_farm_probe.py. 51 of 100 boosted SOL coins
     on 9 days (Oct 14 - Nov 7) were farmed (41% Oct 14-16, 56% after); flat to down (~270 farmed coins a day to
     ~220). They take ~4,000-5,500 SOL a day of buyback, about half of it. The cycle: one block (create, buy the
@@ -4586,6 +4586,11 @@ and graduation price curves (`memebot migration-curve`).
     300 s), and a farm holds ~99% of the coin. Proposed (owner): a 14-day paper-only forward test, frozen in the
     doc's section 5 (~40 public-RPC reads a day; it reads farmed coins' prices, not the rule's: log it first).
     IMPORTANCE 3 | RISK - | COST ~40 reads/day | EFFORT S | MY CALL: YES TO THE PAPER TEST, EXPECT A NO
+    Nov 11, the owner's yes: test FP (research/farm_paper_test.py, tests/test_farm_paper_test.py), paper only,
+    farmed coins only: each day 24 agent buys sampled, a farmed coin whose farm bought 20+ SOL of the pool in the
+    migration slot is bought at the agent's buy nearest 30 s and sold at its buy nearest 300 s, 5 points of costs,
+    a missing sale -100%. Days from Nov 12, recorded daily by a cloud scheduled task; read once after 14 days with
+    80+ coins (else up to day 28): PASS = mean > 0, its 95% low end > 0, under 1 in 8 lost 50%+.
 
 396. A better g+30 hold call from the pool's first 30 s? (Nov 10, round 6, G30_CALL)   [RESEARCHED: NO]
     research/G30_CALL_NOV08.md, research/g30_call_study.py, research/g30_call_features.csv, tests. 345 of F's
