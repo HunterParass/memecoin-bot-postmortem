@@ -37,7 +37,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 ## 2. Where things stand
 
 - Nov 11: TEST FP REGISTERED (the owner's yes, #395): riding farmed coins, paper only, days from Nov 12, a cloud
-  scheduled task records each day; reads ~Nov 26. Round 6 closed except 15's baseline download (it dies with each
+  scheduled task records each day (trig_01DaR9vzknjSUe6tALmGRWAo, 00:43 UTC, into session
+  session_01V1mucu7EdrBBvoHD4ATreP on Sonnet 5.5; the Nov 10 dry run: 24 pools, 13 farmed, 12 qualify, 12
+  traded, 215 requests); reads ~Nov 26. Round 6 closed except 15's baseline download (it dies with each
   container restart: relaunch `crowd_baseline_study.py coins --before 4 --after 7` in its worktree; 30 coins read).
   The owner lost track: summary given Nov 11 (what changed in the bot vs what was ruled out). Still waiting on the
   owner's `memebot doctor --net` after the updates.
