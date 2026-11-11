@@ -36,6 +36,11 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 11: TEST FP REGISTERED (the owner's yes, #395): riding farmed coins, paper only, days from Nov 12, a cloud
+  scheduled task records each day; reads ~Nov 26. Round 6 closed except 15's baseline download (it dies with each
+  container restart: relaunch `crowd_baseline_study.py coins --before 4 --after 7` in its worktree; 30 coins read).
+  The owner lost track: summary given Nov 11 (what changed in the bot vs what was ruled out). Still waiting on the
+  owner's `memebot doctor --net` after the updates.
 - Nov 9: CHAIN CANDLES merged (03, #392): a shadow trade GeckoTerminal can't score is scored from the coin's
   on-chain trades after ~7 h (agrees with GeckoTerminal: mean -0.16 points on 22 F coins). /today 16:45 (code
   567292a): unscored 7 h+ 3 (was 44), RPC on course 710k of 1M, buyback last 330 s, T/M 905 of 1,200 buys
