@@ -36,6 +36,10 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 12: the owner asked why not backtest instead of waiting. PROPOSED (awaiting yes/no): rebuild Jul 21 - Sep 24
+  (BOOST began Jul 21; before F; unblinded; the current rule was never run on it) from a trade-history data service,
+  for "does the rule survive a bad month" and a second look at V/night/W. Never Oct 17 on (blinded); not a
+  replacement for the certification or the registered tests.
 - Nov 12, 19:21 /today (counts only): code a37a70e (behind: send /update), unscored 7 h+ 20 (3 on Nov 9), tapes 666
   of 667, T/M 1,126 of 1,200 (~Nov 14), night 15 of 20 (~Nov 18), RPC on course 755k, cert test 3 10 days, buyback
   last buy 328 s. Doctor now splits the unscored by age (under a day: the chain rescue still trying; older: given up
