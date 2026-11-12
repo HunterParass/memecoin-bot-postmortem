@@ -130,6 +130,7 @@ POOL_QUIET_EVERY_S, POOL_QUIET_MARGIN_S = 10.0, 10.0
 # a watched coin the feed shows quiet is the chain's state (a curve changes only when someone trades on it): with
 # feed_reads on it is read on-chain only this often, in case the websocket dropped a notification (Nov 8)
 PENDING_FEED_BACKSTOP_S = 300.0
+TESTS_READY_KV = "tests_ready_told"   # the registered tests already announced as READY (tests_ready_once)
 TIGHT_INSIDER_S = 60.0        # the insider watch's poll in watch mode while the RPC budget is tight (utils/usage.py)
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
 # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B). 2 (sixth review, Oct 21): "up"
@@ -2310,6 +2311,31 @@ class Engine:
             return 0
         return await self.pump_channel.once(self.clock.now(), self.notifier)
 
+    async def tests_ready_once(self) -> int:
+        """Nov 12 (the owner: "remind me"): a message the first time each registered test turns READY, with its
+        one command (memebot/today.py's calendar, read on its own journal connection off the loop; never a
+        result). Each test is announced once (TESTS_READY_KV)."""
+        if self.store is None or self.shadow is None or not self.cfg.notify.test_reminders:
+            return 0
+        from .today import ready_tests, reminder_text
+
+        db = self.cfg.storage.db_path
+        if not db or db == ":memory:":
+            return 0
+        try:
+            tests = await asyncio.to_thread(ready_tests, self.cfg, db, self.clock.now())
+        except Exception as exc:   # a reminder must never cost the bot anything
+            log.debug("test reminders: %s", exc)
+            return 0
+        told = set(self.store.kv_get(TESTS_READY_KV) or [])
+        new = [s for s in tests if s.state == "READY" and s.name not in told]
+        for s in new:
+            await self.notifier.send("status", reminder_text(s))
+            told.add(s.name)
+        if new:
+            self.store.kv_set(TESTS_READY_KV, sorted(told))
+        return len(new)
+
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
         rules sell at once when it says the buyback is finished or isn't coming."""
@@ -4025,6 +4051,8 @@ class Engine:
                 tasks.append(asyncio.create_task(self._loop("crowd_watch", self.crowd_watch_once, 300.0)))
             if self.pump_channel is not None:
                 tasks.append(asyncio.create_task(self._loop("pump_channel", self.pump_channel_once, 6 * 3600.0)))
+            if self.cfg.notify.test_reminders:
+                tasks.append(asyncio.create_task(self._loop("test_reminders", self.tests_ready_once, 3 * 3600.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))

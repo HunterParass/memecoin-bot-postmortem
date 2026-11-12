@@ -51,7 +51,8 @@ def test_the_windows_and_bars_match_the_scripts():
     for name, (file, test) in today.RECORDS.items():
         script = {"night": "night_test.py", "paceconfirm": "pace_week_study.py", "slots": "slot_test.py",
                   "levels": "entry_level_test.py", "entities": "nevergrad_entry_study.py",
-                  "graduates": "graduates_test.py", "crowd": "crowd_test.py"}[name]
+                  "graduates": "graduates_test.py", "crowd": "crowd_test.py", "busy": "busy_test.py",
+                  "pattern": "week_pattern_test.py"}[name]
         assert file in (RESEARCH / script).read_text(encoding="utf-8"), name
 
 

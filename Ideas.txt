@@ -4625,6 +4625,15 @@ and graduation price curves (`memebot migration-curve`).
     out); break-even runs out half the time on 5 SOL. Not modelled: the 2 slots, the daily loss cap, fills.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: USE IT FOR THE BANKROLL TALK BEFORE LIVE
 
+399. Remind the owner when a test is ready (Nov 12, the owner: "I will definitely forget")   [BUILT]
+    The bot checks the tests calendar (memebot/today.py, the one /today shows) every 3 h, on its own journal
+    connection off the trading loop, and sends one message (kind "status": Telegram and the instant email) the first
+    time each registered test turns READY: its name, its one command, its counts. Never a result. Each test once
+    (kv tests_ready_told). Tests V (busy) and W (pattern) joined the calendar (their windows as the scripts count
+    them; a test keeps them equal). notify.test_reminders (default on) turns it off. Dated items outside the
+    bot (FP's verdict, the vault-sale switch-on, the slot decision, certification) are reminders in Claude's session.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: KEEP ON
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

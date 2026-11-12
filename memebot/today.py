@@ -40,15 +40,22 @@ E_MIN_VERSION, E_MIN_COUNTING, E_MAX_READ_S, E_MIN_FOUND_PCT = 3, 800, 10.0, 50.
 TAPE_SHARE = 0.9          # T and M wait until this share of the rule's buys since Oct 30 have their tape (STATUS 6)
 PACE_READ_FROM = _utc(2026, 11, 14, 6)   # P's forward check: Oct 17 - Nov 13, read from Nov 14 06:00 UTC
 CROWD_N, CROWD_MAX_DAYS = 1200, 60
+# test V (research/busy_test.py) and test W (research/week_pattern_test.py): their windows, as the scripts count them
+# (tests/test_today_reminders_nov12.py checks these against the scripts)
+BUSY_START, BUSY_N, BUSY_MAX_DAYS = _utc(2026, 10, 17), 800, 60
+PATTERN_START, PATTERN_LEARN_DAYS, PATTERN_N, PATTERN_MAX_DAYS = _utc(2026, 10, 30), 3, 2000, 75
+WINDOW_SETTLE_S = 2 * DAY
 
 # (record file next to the journal, the test's name in it), as the scripts save them
 RECORDS = {"night": ("night_test_verdict.json", "night"), "paceconfirm": ("pace_week_verdict.json", "P_confirm"),
            "slots": ("slot_test_verdict.json", "slots"), "levels": ("entry_level_test_verdict.json", "entry_level"),
            "entities": ("entities_verdict.json", "T"), "graduates": ("graduates_test_verdict.json", "graduates_h1"),
-           "crowd": ("crowd_test_verdict.json", "C")}
+           "crowd": ("crowd_test_verdict.json", "C"), "busy": ("busy_test_verdict.json", "V"),
+           "pattern": ("week_pattern_verdict.json", "W")}
 COMMANDS = {"night": "/research night", "paceconfirm": "/research paceconfirm", "slots": "/research slots",
             "levels": "/research levels", "entities": "/research entities",
-            "graduates": "python research/graduates_test.py", "crowd": "/research crowd"}
+            "graduates": "python research/graduates_test.py", "crowd": "/research crowd", "busy": "/research busy",
+            "pattern": "/research pattern"}
 
 
 @dataclass
@@ -221,6 +228,42 @@ def crowd_status(entities_read: bool, now: float) -> TestStatus:
                       now + 40 * DAY)
 
 
+def _closed(t) -> bool:
+    return bool(t.closed and t.ret_pct is not None)
+
+
+def first_n_status(name: str, buys: list, n: float, end: float, now: float, what: str) -> TestStatus:
+    """A test that reads when its first `n` buys (in buy order, before `end`) are all closed, or WINDOW_SETTLE_S
+    after `end` on what closed (V and W). Counts only."""
+    first = sorted(buys, key=lambda t: t.entry_ts or t.ts)[:n]
+    done = sum(_closed(t) for t in first)
+    note = f"{done} of {n:,} {what} closed"
+    fixed = end + WINDOW_SETTLE_S
+    if (len(first) == n and done == n) or now >= fixed:
+        return TestStatus(name, "READY", "now", note, 0.0)
+    when, eta = _eta(now, len(first), n, _pace([t.entry_ts or t.ts for t in buys], now))
+    if eta == 0:   # all n bought, some still open: within the day
+        when, eta = "~" + _date(now + DAY), now + DAY
+    if eta >= fixed:
+        when, eta = _date(fixed) + " (its last day)", fixed
+    return TestStatus(name, "NOT YET", when, note, eta)
+
+
+def busy_status(eligible: list, now: float) -> TestStatus:
+    """Test V: the rule's eligible buys from Oct 17 with a 5-minute volume; the first 800 closed or day 60."""
+    end = BUSY_START + BUSY_MAX_DAYS * DAY
+    buys = [t for t in eligible if t.ts >= BUSY_START and (t.entry_ts or t.ts) < end
+            and (t.features or {}).get("tape_vol_5m_sol") is not None]
+    return first_n_status("busy", buys, BUSY_N, end, now, "buys with a volume")
+
+
+def pattern_status(eligible: list, now: float) -> TestStatus:
+    """Test W: the use-day buys (from Oct 30 plus the first 3 learning days); the first 2,000 closed or day 75."""
+    end = PATTERN_START + PATTERN_MAX_DAYS * DAY
+    buys = [t for t in eligible if PATTERN_START + PATTERN_LEARN_DAYS * DAY <= (t.entry_ts or t.ts) < end]
+    return first_n_status("pattern", buys, PATTERN_N, end, now, "use-day buys")
+
+
 def tests_calendar(book, store, now: float, tapes: tuple[int, int] | None) -> list[TestStatus]:
     """Every registered test the home PC runs, soonest first; a read one says READ."""
     trades = book.all_trades()
@@ -230,10 +273,38 @@ def tests_calendar(book, store, now: float, tapes: tuple[int, int] | None) -> li
     out = [night_status(trades, newest, now), pace_status(now), slots_status(store, newest, now),
            entities_status(trades, newest, now, tapes), levels_status(trades, store, newest, now),
            giveups_status(trades, newest, now), crowd_status(tm_read, now)]
+    try:
+        from .strategy.certify import eligible
+
+        ok = eligible(book, trades)
+        out += [busy_status(ok, now), pattern_status(ok, now)]
+    except Exception:   # a book without the rule's settings (a test's fake): V and W are left off the list
+        pass
     for s in out:
         if kept.get(s.name):
             s.state, s.when, s.note, s.eta = "READ", "done", "send Claude its printout if you haven't", float("inf")
     return sorted(out, key=lambda s: s.eta)
+
+
+def ready_tests(cfg, db_path: str, now: float) -> list[TestStatus]:
+    """The calendar from its own journal connection (the engine calls it off its loop: memebot/engine.py
+    tests_ready_once), with the tapes count doctor gives T and M."""
+    from .portfolio.store import Store
+    from .strategy.boost import ShadowBook
+
+    store = Store(db_path)
+    try:
+        book = ShadowBook(cfg.strategies.boost, store)
+        m = re.search(r": (\d+) of (\d+)", book.tape_coverage_line(now) or "")
+        tapes = (int(m.group(1)), int(m.group(2))) if m else None
+        return tests_calendar(book, store, now, tapes)
+    finally:
+        store.conn.close()
+
+
+def reminder_text(s: TestStatus) -> str:
+    return (f"Test ready: {s.name}. Send {s.command} here (or run it on the PC). It prints its one answer: paste it "
+            f"to Claude. ({s.note})")
 
 
 # ------------------------------------------------------------------------------------------------ the screen
@@ -336,7 +407,8 @@ def screen(checks: list, tests: list[TestStatus], now: float, mode: str, version
     for s in pending[:3]:   # the command before the note: a long note is cut, the command never
         lines.append(f"  {s.name:<12}{s.state:<8} {s.when:<18} -> {s.command}  ({s.note})")
     health = health_lines(checks, alive_ago_s)
-    later = [f"{s.name} {s.when}" for s in pending[3:]] + [f"{s.name} READ" for s in tests if s.state == "READ"]
+    # Nov 12: read ones first (their printout may still be owed); a long list loses its farthest tests, not those
+    later = [f"{s.name} READ" for s in tests if s.state == "READ"] + [f"{s.name} {s.when}" for s in pending[3:]]
     if later and len(lines) + len(health) < MAX_LINES:
         lines.append("  later: " + " | ".join(later))
     lines += health

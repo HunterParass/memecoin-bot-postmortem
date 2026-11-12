@@ -761,6 +761,9 @@ class PaperConfig(BaseModel):
 
 class NotifyConfig(BaseModel):
     weekly_research: bool = True       # a weekly research summary next to the daily one (Ideas #139)
+    # Nov 12 (the owner: "remind me"): a message (kind "status") the first time each registered test turns READY,
+    # with its one command (memebot/today.py's calendar; never a result)
+    test_reminders: bool = True
     telegram_enabled: bool = False
     # Accept commands (/status, /pause, /sellall ...) from your Telegram chat. Only the chat id
     # in TELEGRAM_CHAT_ID is obeyed; messages from anyone else are ignored.

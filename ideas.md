@@ -36,6 +36,10 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 12: TEST REMINDERS BUILT (#399, the owner asked): the bot messages Telegram once when each registered test
+  turns READY (notify.test_reminders, default on; V and W joined /today's calendar). Session reminders (send_later)
+  cover the dated items, each at 17:07 UTC: Nov 14 P + doctor, Nov 20 slots, Nov 22 night + vault-sale switch-on +
+  doctor, Nov 26 FP (02:30), Nov 28 levels + V + doctor, Nov 30 certification (list_triggers shows them).
 - Nov 12, ~18:00: TEST V REGISTERED (the owner's yes): `/research busy`, reads on the blinded buys since Oct 17 at
   800 closed (likely at its first run). EXPOSURE logged: the owner described the paper bot's results in words (few
   jackpots, many small wins and losses, a small loss, 50%+ wins); nothing designed from it; owner reminded.
