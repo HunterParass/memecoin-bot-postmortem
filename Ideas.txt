@@ -4602,7 +4602,7 @@ and graduation price curves (`memebot migration-curve`).
     sale (-1.1 and +1.1 on the two halves; #283 had +4.4), read from the bot's paper-vs-shadow line, no change.
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: KEEP 1.1x; CLOSED
 
-397. Stock-market strategy families on our buys (Nov 12; the owner's TikTok strategies and SSRN)   [1 LEAD: BUSY COINS]
+397. Stock-market strategy families on our buys (Nov 12; the owner's TikTok strategies and SSRN)   [TEST V REGISTERED]
     research/STRATEGY_FAMILIES_NOV12.md, research/strategy_families_nov12.py. The four named strategies aren't
     published (a course's names); "session open momentum" is the opening-range breakout (Zarattini & Aziz 2023;
     replications: ~0 after costs). 10 families mapped to the rule's buys, picked on F's Sept 25 - Oct 8, scored once
@@ -4612,6 +4612,9 @@ and graduation price curves (`memebot migration-curve`).
     positive at every cut from the busiest half to quarter in both halves; busy coins graduate as often but sell
     for far less (graduates +7% vs +33%): crowding. F has been searched many times: needs a blind forward test.
     IMPORTANCE 5 | RISK - | COST - | EFFORT S | MY CALL: REGISTER TEST V (OWNER'S YES), READ ON THE BUYS SINCE OCT 17
+    Nov 12, the owner's yes: test V (research/busy_test.py, `/research busy`): skip at tape_vol_5m_sol >= 100.6
+    SOL, kept minus all with a within-day p < 0.05; the eligible buys from Oct 17 (blinded), read once at the first
+    800 closed or day 60. Registered after the owner's Nov 12 remark on the paper bot (logged), rule unchanged.
 
 398. A day simulator the owner can run (Nov 12, the owner's ask)   [BUILT: research/boost_simulator.html]
     Published as a private artifact (https://claude.ai/artifact/7BjKoTxGVG5qiqVPqSzLJX); the same page is kept in

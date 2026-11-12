@@ -36,6 +36,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 12, ~18:00: TEST V REGISTERED (the owner's yes): `/research busy`, reads on the blinded buys since Oct 17 at
+  800 closed (likely at its first run). EXPOSURE logged: the owner described the paper bot's results in words (few
+  jackpots, many small wins and losses, a small loss, 50%+ wins); nothing designed from it; owner reminded.
 - Nov 12: THE OWNER'S TIKTOK/SSRN STRATEGIES TESTED (#397): 8 of 10 families fail on F; ONE LEAD: skip the busiest
   coins (5-min volume >= 100.6 SOL before the trigger): +9.7 points a buy out of sample on F (p < 0.001). Proposed
   to the owner: register test V on the blinded buys since Oct 17 before anything changes. Simulator artifact built.

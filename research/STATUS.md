@@ -164,6 +164,11 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
     Prior (Nov 8, Ideas #377): the crowd's direction flipped week to week before F (C's score AUC 0.19 in
     Sept 25 - Oct 1, 0.74 in Oct 9-14), so NOT SHOWN is the likelier read.
 
+14. **#397, test V: does skipping the busiest coins pay? (registered Nov 12, research/busy_test.py):** Telegram
+    `/research busy` (or `python research/busy_test.py`). Skips a buy whose coin traded 100.6+ SOL in the 5 minutes
+    before the trigger. On the buys since Oct 17, which already exist on your PC: it may read the first time you run
+    it (at 800 closed buys). SKIP BUSY PAYS: a shadow skip line, then your call; else nothing changes.
+
 13. **#395, test FP: does riding a farmed BOOST coin pay? (registered Nov 11, research/farm_paper_test.py):**
     nothing for the home PC: a cloud scheduled task records each day from Nov 12 (paper only, farmed coins only,
     never the rule's) and reads once after 14 days with 80+ coins (~Nov 26; up to day 28). PASS would be a lead for
