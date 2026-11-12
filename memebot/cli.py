@@ -2614,7 +2614,11 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
 
             # Nov 7: the ones the bot's look bought count in the certification as lost until they are scored
             looked = sum(1 for t in overdue if bot_would_buy(t, strict=True))
+            # Nov 12: under a day old the chain rescue is still trying (3 tries, 6 h apart); older ones were given up
+            # until the next restart (the tries are kept in memory), so a growing "older" count is the one to fix
+            young = sum(1 for t in overdue if now - t.ts < 86400)
             line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}"
+                 + (f" ({young} under a day old: still being tried; {len(overdue) - young} older)" if overdue else "")
                  + (f" ({looked} the bot's look bought: the certification counts those as lost until scored)"
                     if looked else ""))
             cover = book.tape_coverage_line(now)

@@ -130,3 +130,28 @@ async def test_a_broken_journal_costs_nothing(tmp_path, monkeypatch):
 
     monkeypatch.setattr(today, "ready_tests", boom)
     assert await eng.tests_ready_once() == 0 and eng.notifier.sent == []
+
+
+def test_doctor_splits_the_unscored_by_age(tmp_path, monkeypatch):
+    import argparse
+    import time
+
+    from memebot.cli import doctor_checks
+
+    from .test_boost import old_levels, trig
+
+    db = tmp_path / "j.db"
+    cfgf = tmp_path / "config.yaml"
+    cfgf.write_text(f"storage:\n  db_path: {db}\n")
+    store = Store(str(db))
+    book = ShadowBook(old_levels(Config()).strategies.boost, store)
+    now = time.time()
+    for i, age_h in enumerate((8, 20, 30, 50, 0.2)):
+        book.record(trig(f"U{i}", ts=now - age_h * 3600), traded=True)
+    store.conn.close()
+    monkeypatch.setattr("memebot.utils.version.commits_behind", lambda timeout_s=15.0: 0)
+    checks = doctor_checks(argparse.Namespace(config=str(cfgf), db=None, net=False))
+    [text] = [x for _, _, x in checks if x.startswith("shadow trades waiting")]
+    assert text.startswith("shadow trades waiting to be scored for 7+ hours: 4 (2 under a day old: still being "
+                           "tried; 2 older)")
+    assert today._tapes([]) is None and "unscored 7 h+: 4" in today.health_lines(checks, 30.0)[1]

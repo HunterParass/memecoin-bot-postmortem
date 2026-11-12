@@ -36,6 +36,10 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 12, 19:21 /today (counts only): code a37a70e (behind: send /update), unscored 7 h+ 20 (3 on Nov 9), tapes 666
+  of 667, T/M 1,126 of 1,200 (~Nov 14), night 15 of 20 (~Nov 18), RPC on course 755k, cert test 3 10 days, buyback
+  last buy 328 s. Doctor now splits the unscored by age (under a day: the chain rescue still trying; older: given up
+  until a restart): if "older" grows, look at why the chain gives up.
 - Nov 12: TEST REMINDERS BUILT (#399, the owner asked): the bot messages Telegram once when each registered test
   turns READY (notify.test_reminders, default on; V and W joined /today's calendar). Session reminders (send_later)
   cover the dated items, each at 17:07 UTC: Nov 14 P + doctor, Nov 20 slots, Nov 22 night + vault-sale switch-on +
