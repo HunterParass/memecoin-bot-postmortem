@@ -36,6 +36,9 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 12: THE OWNER'S TIKTOK/SSRN STRATEGIES TESTED (#397): 8 of 10 families fail on F; ONE LEAD: skip the busiest
+  coins (5-min volume >= 100.6 SOL before the trigger): +9.7 points a buy out of sample on F (p < 0.001). Proposed
+  to the owner: register test V on the blinded buys since Oct 17 before anything changes. Simulator artifact built.
 - Nov 11: TEST FP REGISTERED (the owner's yes, #395): riding farmed coins, paper only, days from Nov 12, a cloud
   scheduled task records each day (trig_01DaR9vzknjSUe6tALmGRWAo, 00:43 UTC, into session
   session_01V1mucu7EdrBBvoHD4ATreP on Sonnet 5.5; the Nov 10 dry run: 24 pools, 13 farmed, 12 qualify, 12

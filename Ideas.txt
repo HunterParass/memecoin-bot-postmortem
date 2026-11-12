@@ -4602,6 +4602,17 @@ and graduation price curves (`memebot migration-curve`).
     sale (-1.1 and +1.1 on the two halves; #283 had +4.4), read from the bot's paper-vs-shadow line, no change.
     IMPORTANCE 2 | RISK - | COST - | EFFORT done | MY CALL: KEEP 1.1x; CLOSED
 
+397. Stock-market strategy families on our buys (Nov 12; the owner's TikTok strategies and SSRN)   [1 LEAD: BUSY COINS]
+    research/STRATEGY_FAMILIES_NOV12.md, research/strategy_families_nov12.py. The four named strategies aren't
+    published (a course's names); "session open momentum" is the opening-range breakout (Zarattini & Aziz 2023;
+    replications: ~0 after costs). 10 families mapped to the rule's buys, picked on F's Sept 25 - Oct 8, scored once
+    on Oct 9-16 (p < 0.005 for 10 tries): 8 fail (session open, US hours, 3x speed, 3x drop, 3 losses in a row,
+    intraday and yesterday's momentum, weekends). HELD: skip the busiest coins (5-minute volume >= 100.6 SOL before
+    the trigger, the top third): +9.7 points a buy out of sample (p < 0.001; the "one big buy" twin +8.5, p 0.003);
+    positive at every cut from the busiest half to quarter in both halves; busy coins graduate as often but sell
+    for far less (graduates +7% vs +33%): crowding. F has been searched many times: needs a blind forward test.
+    IMPORTANCE 5 | RISK - | COST - | EFFORT S | MY CALL: REGISTER TEST V (OWNER'S YES), READ ON THE BUYS SINCE OCT 17
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
