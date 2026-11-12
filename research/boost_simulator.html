@@ -1,0 +1,313 @@
+<title>BOOST Day Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a control rail beside the results on wide screens, stacked on phones; numbers in a mono face. */
+:root {
+  --bg: #f3f6f7; --surface: #ffffff; --ink: #142028; --muted: #5b6b75; --line: #d9e1e5;
+  --accent: #0b7480; --accent-soft: rgba(11, 116, 128, 0.14); --accent-mid: rgba(11, 116, 128, 0.30);
+  --gain: #1d7f47; --loss: #b93a33; --warn: #9a6a00;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1418; --surface: #162027; --ink: #e4ecf0; --muted: #94a6b0; --line: #26343d;
+    --accent: #41b8c2; --accent-soft: rgba(65, 184, 194, 0.14); --accent-mid: rgba(65, 184, 194, 0.32);
+    --gain: #4cc27e; --loss: #ef6b62; --warn: #e0b04a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1418; --surface: #162027; --ink: #e4ecf0; --muted: #94a6b0; --line: #26343d;
+  --accent: #41b8c2; --accent-soft: rgba(65, 184, 194, 0.14); --accent-mid: rgba(65, 184, 194, 0.32);
+  --gain: #4cc27e; --loss: #ef6b62; --warn: #e0b04a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: 6px; margin-bottom: 22px; }
+h1 { font-family: var(--display); font-size: clamp(26px, 4vw, 36px); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.controls { display: grid; gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 860px) { .controls { position: static; } }
+.field { display: grid; gap: 6px; }
+.field label, .label { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.field .hint { font-size: 12.5px; color: var(--muted); }
+input[type="number"], select { font: inherit; font-family: var(--mono); padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 7px; background: var(--bg); color: var(--ink); width: 100%; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .chip { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.val { font-family: var(--mono); font-weight: 600; }
+.go { font: inherit; font-weight: 600; font-size: 15px; padding: 11px 14px; border: 0; border-radius: 8px;
+  background: var(--accent); color: var(--surface); cursor: pointer; }
+.go:hover { filter: brightness(1.06); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 2px; }
+.stat .num { font-family: var(--mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .sub { font-size: 12.5px; color: var(--muted); }
+.good { color: var(--gain); } .bad { color: var(--loss); }
+h2 { font-family: var(--display); font-size: 18px; margin: 0 0 4px; }
+.chart { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.tablewrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { position: sticky; top: 0; background: var(--surface); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td { font-family: var(--mono); }
+.note { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.note b { color: var(--ink); }
+.pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="label">Paper only · built from the bot's own past buys</span>
+    <h1>BOOST Day Simulator</h1>
+    <p class="lede">Each simulated day replays a real day of the bot's buys (Sept 28 – Oct 16, 737 buys), drawn at random
+      and mixed up, so good and bad days cluster the way they really do. You pick what you think the bot makes on an
+      average buy; the shape (lots of small losses, a few big jackpots) comes from real coins.</p>
+  </header>
+
+  <div class="grid">
+    <form class="panel controls" id="form" autocomplete="off">
+      <div class="field">
+        <span class="label">Days to simulate</span>
+        <div class="seg" id="days-seg" role="group" aria-label="Days to simulate">
+          <button type="button" data-v="30">30</button>
+          <button type="button" data-v="90" aria-pressed="true">90</button>
+          <button type="button" data-v="180">180</button>
+          <button type="button" data-v="365">365</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="bank">Starting wallet (SOL)</label>
+        <input id="bank" type="number" min="0.05" step="0.5" value="5.0">
+      </div>
+      <div class="field">
+        <label for="stake">Stake per buy (SOL)</label>
+        <input id="stake" type="number" min="0.01" step="0.01" value="0.05">
+        <span class="hint">The plan: 0.05 SOL a buy on a 5–10 SOL wallet. Try 1 SOL to see why a small wallet runs out.</span>
+      </div>
+      <div class="field">
+        <div class="row"><label for="perday">Buys a day</label><span class="val" id="perday-v">45</span></div>
+        <input id="perday" type="range" min="5" max="90" step="1" value="45">
+        <span class="hint">About 45 a day reach the bot now; Sept–Oct had about 35.</span>
+      </div>
+      <div class="field">
+        <div class="row"><label for="edge">Average return per buy</label><span class="val" id="edge-v">+3.0%</span></div>
+        <input id="edge" type="range" min="-10" max="15" step="0.5" value="3">
+        <div class="seg" id="edge-presets" role="group" aria-label="Presets">
+          <button type="button" class="chip" data-v="3">Plan +3%</button>
+          <button type="button" class="chip" data-v="0">Break-even</button>
+          <button type="button" class="chip" data-v="-3">Bad −3%</button>
+          <button type="button" class="chip" data-v="10.5">As recorded +10.5%</button>
+        </div>
+        <span class="hint">Nobody knows the real number yet: the certification test will tell. +10.5% is what the
+          Sept–Oct shadow book recorded, which is optimistic.</span>
+      </div>
+      <div class="field">
+        <div class="row"><label for="busy">Skip the busiest coins</label>
+          <input id="busy" type="checkbox" style="width:auto"></div>
+        <span class="hint">Idea from Nov 12: skip coins with 100+ SOL of volume in the 5 minutes before the buy. It
+          held on past data but isn't proven; test V would check it.</span>
+      </div>
+      <div class="field">
+        <label for="runs">Simulated futures</label>
+        <select id="runs"><option value="300">300</option><option value="1000" selected>1,000</option><option value="2000">2,000</option></select>
+      </div>
+      <button class="go" type="submit" id="go">Simulate</button>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="stats" id="stats"></div>
+      <div class="panel">
+        <h2>Your wallet over time</h2>
+        <svg class="chart" id="fan" viewBox="0 0 760 300" role="img" aria-label="Wallet over time, middle band of simulated futures"></svg>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--accent-soft)"></span>8 in 10 futures end inside</span>
+          <span><span class="sw" style="background:var(--accent-mid)"></span>half of them</span>
+          <span><span class="sw" style="background:var(--accent)"></span>the middle future</span>
+          <span><span class="sw" style="background:var(--muted)"></span>3 random futures</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Where the wallet ends</h2>
+        <svg class="chart" id="hist" viewBox="0 0 760 220" role="img" aria-label="Spread of ending wallets"></svg>
+      </div>
+      <div class="panel">
+        <div class="row" style="margin-bottom:8px"><h2>One future, day by day</h2>
+          <button type="button" class="chip" id="another">Show another</button></div>
+        <div class="tablewrap"><table id="days-table"><thead><tr><th>Day</th><th>Buys</th><th>Won</th><th>Best buy</th><th>Day P&amp;L (SOL)</th><th>Wallet (SOL)</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <p class="note"><b>What this doesn't know:</b> it replays the past, so it can't see changes since Oct 16 (pump.fun's
+        faster buyback, more copycats). It ignores the bot's two-position limit and its daily loss cap, and it treats every
+        buy as filled. Costs are already in each buy's return. Use it to feel how bumpy the ride is, not to predict profit.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const DAYS = {"2026-09-28":[[0.6,0,1],[8.5,1,1],[-86.0,1,0],[-39.4,0,1],[34.8,1,1]],"2026-09-29":[[-1.8,0,1],[3.8,0,1],[-78.4,1,1],[-48.2,0,1],[-93.6,0,0],[-26.5,0,1],[-93.5,0,0],[9.3,0,1],[17.2,0,1],[44.3,0,1],[57.0,0,1],[-37.2,0,1],[-23.3,0,1],[-15.0,0,1],[-48.0,1,1],[-72.6,1,1],[-44.8,0,1],[45.9,1,1],[-9.5,0,1],[-83.7,1,1],[9.4,1,1],[27.8,0,1],[-68.5,0,1],[61.7,0,1],[736.4,0,1],[-68.4,1,1],[61.8,0,1],[1645.4,1,1],[-88.5,1,1],[97.4,0,1],[5.9,0,1]],"2026-09-30":[[5.5,1,1],[-88.7,1,1],[34.2,0,1],[35.6,0,1],[49.4,1,1],[-18.6,0,1],[30.9,0,1],[47.1,0,1]],"2026-10-01":[[-20.3,0,1],[-31.4,0,1],[148.6,0,1],[113.7,0,1],[-3.6,0,1],[-33.2,0,1],[-16.0,0,1],[-9.7,0,1],[7.3,0,1],[-43.3,1,1],[26.7,1,1],[46.7,1,1],[77.7,1,1],[162.5,0,1],[20.8,1,1],[16.3,1,1]],"2026-10-02":[[220.1,0,1],[-87.3,0,1],[44.3,1,1],[-84.4,1,1],[4.4,1,1],[-41.5,0,1],[15.5,0,1],[39.3,0,1],[-87.9,1,1],[-80.3,0,0],[9.1,0,1],[-0.6,0,1],[112.1,0,1],[65.1,1,1],[9.1,0,1],[20.7,0,1],[-93.4,0,0]],"2026-10-03":[[-81.7,0,1],[28.9,1,1],[46.8,0,1],[28.3,1,1],[31.1,0,1],[-91.4,0,1],[102.7,1,1],[-91.7,0,0],[-31.6,1,1],[-93.5,1,0],[128.1,1,1],[102.6,0,1],[13.5,1,1],[20.2,1,1],[-74.3,1,1],[20.0,1,1],[2.7,0,1],[-9.2,0,1],[93.8,1,1],[39.3,0,1],[15.1,0,1],[-47.2,1,1],[39.2,0,1],[43.5,0,1],[-68.1,0,1],[-5.5,0,1],[-91.5,0,1],[-15.3,0,1],[76.4,1,1],[1.2,0,1],[5.1,1,1],[24.1,0,1],[-93.4,0,0],[55.6,1,1]],"2026-10-04":[[39.9,0,1],[-93.7,0,0],[42.7,0,1],[-93.5,1,0],[5.8,0,1],[-7.7,0,1],[25.9,0,1],[2.1,0,1],[-93.2,0,0],[-12.5,0,1],[-93.2,1,0],[-91.5,1,1]],"2026-10-05":[[-93.2,1,0],[-53.5,0,1],[-16.4,0,1],[33.1,1,1],[-93.4,1,0],[19.0,1,1],[74.8,1,1],[-88.1,1,1],[19.4,0,1],[157.0,0,1],[-20.4,0,1],[-70.5,1,1],[-89.9,1,1],[-82.8,0,1],[-0.0,0,1],[57.4,0,1],[98.0,0,1],[-41.8,1,1],[-93.5,0,0],[153.1,0,1],[27.3,1,1],[-71.6,1,1],[14.4,0,1],[66.1,0,1],[5.2,0,1],[-88.4,1,1],[32.5,0,1],[6.3,0,1],[19.4,0,1],[-28.2,1,1],[-19.6,1,1],[-4.5,0,1],[12.2,0,1],[-62.0,1,1],[-70.9,1,1],[-9.7,1,1],[114.6,0,1],[-82.2,1,1],[53.7,0,1],[33.1,0,1],[35.4,0,1],[-5.6,0,1],[7.1,0,1],[-23.1,0,1],[5.6,0,1],[-90.2,0,0],[75.9,0,1],[-35.7,0,0],[23.2,1,1],[0.0,0,1],[-93.6,1,0],[35.3,0,1],[-93.4,0,0],[-11.6,1,1],[32.2,0,1],[16.1,0,1],[16.7,0,1],[49.8,1,1],[5.8,0,1],[-93.2,1,0],[-77.0,1,1],[-88.4,1,1],[-93.3,0,0],[-93.3,1,0],[-7.5,1,1],[-91.7,1,0],[-15.5,0,1]],"2026-10-06":[[12.9,1,1],[-68.2,1,0],[-34.5,0,1],[-91.8,0,0],[36.6,1,1],[-42.6,1,1],[-34.4,0,0],[-93.2,1,0],[21.3,1,1],[-94.0,0,0],[44.3,1,1],[-93.4,0,0],[-4.7,1,1],[-19.7,1,1],[26.8,0,1],[119.3,0,1],[101.2,0,1],[3.1,0,1],[19.2,0,1],[21.4,0,1],[-11.4,0,1],[-11.2,1,1],[-29.5,1,0],[-11.5,1,1],[76.5,0,1],[-14.5,0,1],[-24.0,0,1],[39.4,0,1],[31.7,0,1],[358.8,0,1],[69.1,0,1],[61.5,0,1],[-46.9,0,1],[30.8,0,1],[-93.2,1,0],[-93.2,0,0],[1362.4,0,1],[-27.0,0,1],[-17.9,0,1],[-47.8,0,1],[48.7,0,1],[11.1,0,1],[22.7,0,1],[-81.8,0,1],[36.8,0,1],[-24.2,0,1],[-39.3,0,1],[-89.9,1,1],[-65.1,1,1]],"2026-10-07":[[45.9,0,1],[101.7,1,1],[57.4,1,1],[-93.6,0,0],[20.2,0,1],[-2.8,0,0],[-43.5,0,1],[22.0,0,1],[-16.8,0,1],[-12.8,0,1],[-48.8,0,1],[-19.6,0,1],[48.3,0,1],[-93.4,0,0],[-12.6,0,1],[16.3,1,1],[34.1,0,1],[119.7,0,1],[-16.5,0,1],[-5.3,0,1],[-44.8,0,1],[-93.1,0,0],[-26.7,0,1],[-93.4,0,0],[-14.9,1,1],[8.9,0,1],[27.8,0,1],[44.7,0,1],[-0.4,0,1],[-4.6,0,1],[45.9,0,1],[-93.7,0,0],[170.7,0,1],[-2.3,0,1],[-87.9,0,1],[74.3,0,1],[16.1,1,1],[19.8,0,1],[55.0,1,1],[-76.7,0,1],[33.7,1,1],[39.5,0,1],[-93.2,0,0],[118.9,0,1],[65.6,0,1],[36.1,0,1],[14.5,0,1],[-20.0,0,1],[-90.2,0,1],[29.7,0,1],[65.8,0,1],[109.9,0,1],[80.7,0,1],[-66.0,1,1],[-23.1,0,1]],"2026-10-08":[[-90.5,0,1],[-42.0,0,1],[-28.6,1,1],[-7.2,1,1],[85.9,0,1],[25.8,0,1],[20.1,0,1],[-87.7,0,1],[6.6,0,1],[51.0,0,1],[85.1,0,1],[-5.9,1,1],[152.2,1,1],[44.0,0,1],[217.0,0,1],[62.7,0,1],[80.2,0,1],[128.7,0,1],[114.5,0,1],[138.7,1,1],[170.6,1,1],[11.6,1,1],[10.2,0,1],[-85.2,1,1],[8.0,0,1],[19.3,0,1],[81.3,0,1],[7.5,0,1],[-44.8,0,1],[-81.9,0,1],[11.6,0,1],[-9.6,1,1],[-75.4,1,1],[98.3,0,1],[51.8,0,1],[-16.5,0,1],[110.8,0,1],[132.8,0,1],[6.8,1,1],[210.8,1,1],[-92.9,1,0],[21.6,0,1],[85.4,0,1],[230.0,0,1],[-26.9,1,1],[42.1,0,1],[60.0,1,1],[-93.0,1,0],[249.3,0,1],[130.4,1,1],[56.0,1,1]],"2026-10-09":[[-92.3,1,0],[136.0,1,1],[11.1,0,1],[38.6,1,1],[-9.2,1,1],[160.7,1,1],[72.0,0,1],[-37.5,1,1],[95.2,0,1],[61.2,1,1],[86.5,0,1],[-19.2,1,1],[21.4,1,1],[-34.7,1,1],[-10.8,1,1],[37.1,1,1],[86.0,0,1],[-34.4,0,1],[110.2,0,1],[66.8,0,1],[-73.2,0,0],[24.5,0,1],[-41.1,0,1],[37.7,0,1],[48.6,0,1],[-10.5,0,1],[-10.2,0,1],[77.2,0,1],[74.0,0,1],[16.2,0,1],[68.8,0,1],[3.1,0,1],[50.5,1,1],[39.4,1,1],[-17.0,0,1],[-23.0,0,1],[26.6,0,1],[95.7,0,1],[89.9,0,1],[-92.7,0,0],[2.4,0,1],[17.1,0,1],[91.5,0,1],[-92.8,0,0],[41.7,1,1],[-6.9,1,1],[-88.0,0,1],[166.2,0,1],[14.8,1,1],[35.7,0,1],[25.3,0,1],[-10.2,0,1],[-93.3,0,0],[165.8,0,1],[35.7,0,1],[16.9,0,1],[42.6,0,1],[52.6,0,1],[-56.9,1,1],[-89.1,1,1],[-41.8,1,1],[27.2,0,1],[67.4,0,1],[38.2,1,1],[61.3,0,1],[-15.8,0,0],[67.9,0,1],[57.3,0,1],[-29.4,0,1],[-26.9,0,1],[11.4,0,1],[15.3,0,1],[53.6,1,1],[-30.3,0,1],[-32.1,1,1],[47.0,1,1]],"2026-10-10":[[-61.6,1,1],[-51.6,0,0],[-39.1,0,1],[-15.6,0,1],[15.6,0,1],[-92.7,1,0],[35.2,0,1],[-21.4,1,1],[310.2,1,1],[-15.4,1,1],[-20.7,0,1],[15.9,0,1],[-27.6,1,1],[30.3,1,1],[84.1,0,1],[2.3,0,1],[-28.6,1,1],[-27.6,1,1],[49.0,1,1],[-65.4,0,0],[-42.4,0,0],[-65.8,0,1],[-93.4,0,0],[55.0,1,1],[-20.1,1,1],[88.7,0,1],[-25.9,0,1],[49.6,1,1],[-26.4,0,1],[-30.0,0,1],[185.6,0,1],[74.7,0,1],[-86.5,0,1],[16.5,0,1],[77.0,1,1],[10.8,1,1],[98.4,0,1],[-92.4,1,0],[9.8,1,1],[51.2,1,1],[14.9,1,1],[-2.9,0,1],[35.8,1,1],[8.6,1,1],[50.0,0,1],[28.5,0,1],[37.3,1,1],[-6.1,1,1],[-25.8,1,1],[4.1,1,1],[15.2,0,1],[33.6,1,1],[-92.7,1,0]],"2026-10-11":[[-92.6,0,0],[-31.3,0,1],[-41.4,0,0],[-63.9,1,1],[-73.7,1,1],[-33.2,1,1],[51.0,0,1],[-92.6,0,0],[-92.6,0,0],[-92.6,0,0],[-3.4,0,1],[68.8,0,1],[-8.8,0,1],[-93.3,0,0],[-63.4,0,1],[-92.9,0,0],[-6.3,0,1],[-51.7,0,1],[-93.3,1,0],[-40.1,1,1],[61.2,1,1],[38.5,1,1],[20.6,0,1],[26.8,1,1],[1.0,0,1],[82.9,0,1],[-55.2,0,1],[-91.8,0,0],[-30.6,0,1],[-69.5,0,1],[-92.5,1,0],[-93.0,1,1],[23.0,0,1],[-7.7,0,1],[-91.0,1,0],[-92.4,1,0],[-56.1,0,1],[62.7,0,1],[-93.0,0,0],[31.1,0,1],[41.4,1,1],[43.6,1,1],[13.6,1,1],[-64.0,0,1],[54.1,1,1]],"2026-10-12":[[32.7,1,1],[-36.8,1,1],[75.0,1,1],[-30.2,1,1],[-92.8,1,0],[-38.7,0,0],[38.4,0,1],[-27.9,1,1],[52.6,0,1],[7.6,1,1],[10.2,0,1],[237.6,0,1],[47.8,1,1],[-56.5,1,0],[122.4,1,1],[-33.7,1,1],[34.5,1,1],[229.3,0,1],[-10.4,1,1],[44.4,0,1],[61.5,0,1],[-93.0,0,0],[-92.8,1,0],[31.4,0,1],[-30.0,0,1],[77.5,0,1],[29.3,0,1],[-9.2,0,0],[-18.7,0,1],[20.6,0,1],[12.2,0,1],[-78.0,0,1],[45.6,0,1],[-92.5,0,0],[54.5,0,1],[-92.7,0,0],[-92.4,1,0],[-93.1,0,0],[48.6,0,1],[51.4,0,1],[35.8,0,1],[-66.9,1,0],[82.0,0,1],[-92.8,0,0],[7.1,0,1],[-86.7,1,0],[84.4,0,1],[-17.8,0,1],[28.7,0,1],[41.7,0,1],[-39.2,1,1],[57.4,1,1],[-88.3,1,0],[-10.1,0,1],[-92.6,0,0],[2.7,0,1],[60.4,0,1],[-47.5,0,1],[95.8,0,1],[32.8,0,1],[88.8,0,1],[-45.8,0,1],[78.6,0,1],[-93.1,0,0],[106.3,0,1],[-92.4,1,0],[8.2,1,1],[66.7,0,1],[131.3,0,1],[27.4,1,1],[27.0,0,1],[-26.1,1,1],[177.2,0,1],[-56.6,1,1],[12.1,0,1],[-13.0,0,1],[-67.6,1,1]],"2026-10-13":[[-45.7,1,1],[-91.2,1,0],[-42.3,1,1],[-27.8,0,1],[105.8,1,1],[57.5,0,1],[124.0,1,1],[-92.5,0,0],[27.2,0,1],[-53.8,1,1],[-3.7,0,1],[30.6,1,1],[-45.8,1,1],[102.4,1,1],[-39.0,0,0],[-67.1,1,1],[-38.8,1,1],[-7.1,0,1],[45.8,1,1],[149.0,0,1],[-92.7,0,0],[-92.9,0,0],[-92.7,1,0],[-86.0,1,0],[35.2,0,1],[-8.2,0,1],[83.2,0,1],[102.4,0,1],[66.0,0,1],[-53.7,0,1],[89.1,0,1],[-92.7,0,0],[62.1,0,1],[-61.4,1,0],[15.1,0,1],[51.6,0,1],[-38.6,0,0],[31.1,1,1],[15.2,0,1],[-88.0,0,0],[-90.1,1,1],[-17.6,0,1],[-71.9,1,1],[-0.7,1,1],[-92.6,1,0],[13.5,1,1],[61.4,0,1],[-41.5,1,1],[25.2,0,1],[76.9,0,1],[-91.6,1,0],[30.9,0,1],[20.8,1,1],[-14.2,1,1],[-83.1,1,0],[112.9,1,1],[52.8,0,1],[-18.8,1,1],[0.2,0,1],[-30.9,0,1],[-47.8,1,1],[152.6,0,1],[30.3,1,1],[113.7,0,1],[-92.6,0,0],[-18.9,1,1],[61.0,1,1],[-16.8,0,1],[4.8,1,1],[-48.9,1,1]],"2026-10-14":[[16.3,1,1],[30.4,1,1],[75.8,1,1],[13.7,0,1],[9.0,0,1],[46.0,1,1],[-29.4,0,1],[5.9,1,1],[-20.6,0,1],[-11.1,0,1],[-85.4,0,1],[97.9,0,1],[-25.1,1,1],[8.5,1,1],[-38.2,0,1],[-29.2,1,1],[4.0,1,1],[39.4,0,1],[17.4,0,1],[-36.4,0,1],[68.0,0,1],[75.4,0,1],[-25.9,1,1],[60.8,0,1],[45.8,0,1],[35.5,0,1],[78.5,0,1],[73.8,0,1],[105.0,0,1],[-43.4,1,1],[17.2,0,1],[-3.3,0,1],[-91.3,1,0],[18.0,0,1],[-40.6,1,1],[48.9,0,1],[269.4,0,1],[101.4,0,1],[9.0,1,1],[49.2,0,1],[42.3,1,1],[-93.1,0,0],[97.0,0,1],[117.0,0,1],[-92.7,1,0],[-33.7,0,1],[-50.9,1,1],[-93.2,0,0],[33.2,0,1],[316.3,0,1],[-22.8,0,1],[22.6,0,1],[-90.0,1,1],[-48.6,1,1],[62.0,0,1],[34.4,1,1],[204.1,0,1],[-20.6,0,1]],"2026-10-16":[[-51.7,1,1],[-38.1,1,1],[24.8,0,1],[5.0,0,1],[-23.0,1,1],[-83.1,0,1],[7.2,0,1],[-37.0,0,1],[17.7,0,1],[11.9,0,1],[-34.3,1,1],[81.5,0,1],[-79.2,0,1]]};   // each real day: [[net % after costs, busy coin 1/0, graduated 1/0], ...]
+const POOL = Object.entries(DAYS).filter(([, v]) => v.length >= 12);   // days thick enough to resample
+const ALL = POOL.flatMap(([, v]) => v);
+const MEAN = ALL.reduce((s, t) => s + t[0], 0) / ALL.length;
+
+function rng(seed) {   // mulberry32: the same seed gives the same futures
+  return function () { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function poisson(r, lam) { let L = Math.exp(-lam), k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
+
+const state = { days: 90, seed: 1107, pick: 0 };
+
+function settings() {
+  return { days: state.days, bank: Math.max(0.01, +document.getElementById("bank").value || 1),
+           stake: Math.max(0.001, +document.getElementById("stake").value || 0.05),
+           perDay: +document.getElementById("perday").value, edge: +document.getElementById("edge").value,
+           busy: document.getElementById("busy").checked, runs: +document.getElementById("runs").value };
+}
+
+function simulate(s) {
+  const r = rng(state.seed), shift = s.edge - MEAN, ends = [], paths = [], logs = [];
+  let busted = 0, up = 0, half = 0, ddSum = 0;
+  for (let k = 0; k < s.runs; k++) {
+    let bank = s.bank, peak = bank, dd = 0, dead = false;
+    const path = [bank], log = [];
+    for (let d = 0; d < s.days; d++) {
+      const day = POOL[Math.floor(r() * POOL.length)][1];
+      const pool = s.busy ? day.filter(t => !t[1]) : day;
+      const n = pool.length ? poisson(r, s.perDay * pool.length / day.length) : 0;
+      let pnl = 0, won = 0, best = -100, buys = 0;
+      for (let i = 0; i < n && !dead; i++) {
+        if (bank + pnl < s.stake) { dead = true; break; }
+        const ret = Math.max(-100, pool[Math.floor(r() * pool.length)][0] + shift);
+        pnl += s.stake * ret / 100; buys++; if (ret > 0) won++; if (ret > best) best = ret;
+      }
+      bank += pnl; peak = Math.max(peak, bank); dd = Math.max(dd, peak > 0 ? 1 - bank / peak : 0);
+      path.push(bank); if (k < 40) log.push([d + 1, buys, won, buys ? best : null, pnl, bank]);
+      if (bank < s.stake) dead = true;
+    }
+    if (dead) busted++;
+    if (bank > s.bank) up++;
+    if (bank < s.bank / 2) half++;
+    ddSum += dd; ends.push(bank); paths.push(path); if (k < 40) logs.push(log);
+  }
+  return { ends, paths, logs, busted, up, half, dd: ddSum / s.runs };
+}
+
+function q(xs, p) { const a = [...xs].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; }
+const fmt = (x, d = 2) => (x >= 0 ? "" : "−") + Math.abs(x).toFixed(d);
+const sgn = (x, d = 2) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+const pct = x => Math.round(x * 100) + "%";
+
+function stats(s, res) {
+  const med = q(res.ends, 0.5), perDay = (med - s.bank) / s.days;
+  const cards = [
+    ["Middle ending wallet", fmt(med) + " SOL", `${sgn(med - s.bank)} SOL from ${fmt(s.bank)}`, med >= s.bank ? "good" : "bad"],
+    ["Chance you end up", pct(res.up / s.runs), `of ${s.runs.toLocaleString()} futures`, res.up / s.runs >= 0.5 ? "good" : "bad"],
+    ["Chance you lose half", pct(res.half / s.runs), res.busted ? `${pct(res.busted / s.runs)} ran out of SOL` : "none ran out", res.half / s.runs > 0.1 ? "bad" : ""],
+    ["Typical worst drop", pct(res.dd), "from a wallet high, along the way", res.dd > 0.3 ? "bad" : ""],
+    ["Middle future, a day", sgn(perDay, 3) + " SOL", `${sgn(perDay * 30, 2)} SOL a month`, perDay >= 0 ? "good" : "bad"],
+  ];
+  document.getElementById("stats").innerHTML = cards.map(([l, n, sub, c]) =>
+    `<div class="stat"><span class="label">${l}</span><span class="num ${c}">${n}</span><span class="sub">${sub}</span></div>`).join("");
+}
+
+function ns(tag, attrs) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(st => span / st <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+
+function fan(s, res) {
+  const svg = document.getElementById("fan"); svg.innerHTML = "";
+  const W = 760, H = 300, L = 52, R = 14, T = 12, B = 30, days = s.days;
+  const bands = [0.1, 0.25, 0.5, 0.75, 0.9].map(p => Array.from({ length: days + 1 }, (_, d) => q(res.paths.map(x => x[d]), p)));
+  const lo = Math.min(...bands[0], s.bank), hi = Math.max(...bands[4], s.bank);
+  const pad = (hi - lo) * 0.06 || 0.1, y0 = Math.max(0, lo - pad), y1 = hi + pad;
+  const X = d => L + (W - L - R) * d / days, Y = v => T + (H - T - B) * (1 - (v - y0) / (y1 - y0));
+  for (const v of niceTicks(y0, y1)) {
+    svg.append(ns("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-width": 1 }));
+    const t = ns("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end" }); t.textContent = v.toFixed(v < 10 ? 2 : 1); svg.append(t);
+  }
+  for (const d of niceTicks(0, days, 6)) {
+    const t = ns("text", { x: X(d), y: H - 10, "text-anchor": "middle" }); t.textContent = d === 0 ? "start" : "day " + d; svg.append(t);
+  }
+  const area = (a, b, fill) => { let p = a.map((v, d) => `${X(d)},${Y(v)}`).join(" ");
+    p += " " + b.map((v, d) => `${X(d)},${Y(v)}`).reverse().join(" "); svg.append(ns("polygon", { points: p, fill })); };
+  area(bands[0], bands[4], "var(--accent-soft)"); area(bands[1], bands[3], "var(--accent-mid)");
+  svg.append(ns("line", { x1: L, x2: W - R, y1: Y(s.bank), y2: Y(s.bank), stroke: "var(--muted)", "stroke-dasharray": "4 4", "stroke-width": 1 }));
+  for (let k = 0; k < 3; k++) {
+    const p = res.paths[k * 7 + 3]; if (!p) continue;
+    svg.append(ns("polyline", { points: p.map((v, d) => `${X(d)},${Y(Math.max(y0, Math.min(y1, v)))}`).join(" "), fill: "none", stroke: "var(--muted)", "stroke-width": 1, opacity: 0.7 }));
+  }
+  svg.append(ns("polyline", { points: bands[2].map((v, d) => `${X(d)},${Y(v)}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2.5 }));
+  const end = bands[2][days];
+  svg.append(ns("circle", { cx: X(days), cy: Y(end), r: 4, fill: "var(--accent)" }));
+}
+
+function hist(s, res) {
+  const svg = document.getElementById("hist"); svg.innerHTML = "";
+  const W = 760, H = 220, L = 52, R = 14, T = 10, B = 34, bins = 30;
+  const lo = q(res.ends, 0.01), hi = q(res.ends, 0.99), span = (hi - lo) || 1, w = span / bins;
+  const counts = new Array(bins).fill(0);
+  for (const v of res.ends) counts[Math.max(0, Math.min(bins - 1, Math.floor((v - lo) / w)))]++;
+  const top = Math.max(...counts), X = v => L + (W - L - R) * (v - lo) / span, Y = c => T + (H - T - B) * (1 - c / top);
+  counts.forEach((c, i) => {
+    const a = lo + i * w, mid = a + w / 2;
+    svg.append(ns("rect", { x: X(a) + 1, y: Y(c), width: Math.max(1, X(a + w) - X(a) - 2), height: H - B - Y(c),
+      fill: mid >= s.bank ? "var(--gain)" : "var(--loss)", opacity: 0.8, rx: 2 }));
+  });
+  if (s.bank >= lo && s.bank <= hi) {
+    svg.append(ns("line", { x1: X(s.bank), x2: X(s.bank), y1: T, y2: H - B, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+    const t = ns("text", { x: X(s.bank) + 6, y: T + 12 }); t.textContent = "your start"; svg.append(t);
+  }
+  for (const v of niceTicks(lo, hi, 6)) {
+    const t = ns("text", { x: X(v), y: H - 12, "text-anchor": "middle" }); t.textContent = v.toFixed(2) + " SOL"; svg.append(t);
+  }
+}
+
+function table(res) {
+  const log = res.logs[state.pick % res.logs.length] || [];
+  document.querySelector("#days-table tbody").innerHTML = log.map(([d, n, w, best, pnl, bank]) =>
+    `<tr><td>Day ${d}</td><td>${n}</td><td>${n ? w : "–"}</td><td>${best === null ? "–" : sgn(best, 0) + "%"}</td>` +
+    `<td class="${pnl >= 0 ? "good" : "bad"}">${sgn(pnl, 3)}</td><td>${fmt(bank, 3)}</td></tr>`).join("");
+}
+
+let last = null;
+function run() {
+  const s = settings(); last = simulate(s); stats(s, last); fan(s, last); hist(s, last); table(last);
+}
+document.getElementById("form").addEventListener("submit", e => { e.preventDefault(); state.seed = (state.seed * 48271 + 11) % 2147483647; state.pick = 0; run(); });
+document.getElementById("another").addEventListener("click", () => { state.pick++; if (last) table(last); });
+document.getElementById("days-seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; state.days = +b.dataset.v;
+  for (const x of e.currentTarget.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+});
+const edge = document.getElementById("edge"), edgeV = document.getElementById("edge-v");
+function showEdge() { edgeV.textContent = sgn(+edge.value, 1) + "%";
+  for (const c of document.querySelectorAll("#edge-presets .chip")) c.setAttribute("aria-pressed", +c.dataset.v === +edge.value ? "true" : "false"); }
+edge.addEventListener("input", showEdge);
+document.getElementById("edge-presets").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; edge.value = c.dataset.v; showEdge(); });
+const pd = document.getElementById("perday"); pd.addEventListener("input", () => { document.getElementById("perday-v").textContent = pd.value; });
+showEdge(); run();
+</script>

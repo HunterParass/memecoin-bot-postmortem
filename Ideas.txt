@@ -4613,6 +4613,15 @@ and graduation price curves (`memebot migration-curve`).
     for far less (graduates +7% vs +33%): crowding. F has been searched many times: needs a blind forward test.
     IMPORTANCE 5 | RISK - | COST - | EFFORT S | MY CALL: REGISTER TEST V (OWNER'S YES), READ ON THE BUYS SINCE OCT 17
 
+398. A day simulator the owner can run (Nov 12, the owner's ask)   [BUILT: research/boost_simulator.html]
+    Published as a private artifact (https://claude.ai/artifact/7BjKoTxGVG5qiqVPqSzLJX); the same page is kept in
+    research/boost_simulator.html. Each simulated day replays a random real day of F's look buys (16 days with 12+
+    buys, 737 buys; F only), resampled, every buy's return shifted so the average is the one the user picks; the
+    busy-coin skip can be switched on. It confirms research/bankroll_floor_study.py: at 0.05 SOL stakes and 45 buys
+    a day, +3% a buy: 5 SOL ends up in 65% of 90-day futures (23% run out), 10 SOL 67% (3%), 1 SOL 25% (75% run
+    out); break-even runs out half the time on 5 SOL. Not modelled: the 2 slots, the daily loss cap, fills.
+    IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: USE IT FOR THE BANKROLL TALK BEFORE LIVE
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
