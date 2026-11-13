@@ -36,6 +36,13 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 13: OWNER SAID YES to checking the older-history backtest's cost (#400). Found: Dune (pump.fun's trades decoded,
+  SQL on their servers) is the only workable route: a new account's 7-day trial (2,500 credits, API included) may be
+  enough, else one month of Analyst (~$65-75, third-party figures). Our own RPC can't find the never-graduated
+  triggers (the losers) and runs ~15 min a coin; Bitquery's archive is $70+/month on top of a plan; BigQuery's
+  public Solana data lags. Next, on the owner's go: write and test the queries first, then the owner opens the trial
+  and enters the key in the secure form; an end-date guard keeps every query before Sep 25 (blinding).
+  Also answered "were Oct/Nov bad months" from public market data and F only (EXPOSURE_LOG, Nov 13).
 - Nov 13, 02:00: FP's first day landed (Nov 12: 6 coins traded on paper; reads at 80 after 14 days, counts only).
   The crowd baseline collector (15) had died with a container restart (31 coins read): relaunched detached.
 - Nov 12: the owner asked why not backtest instead of waiting. PROPOSED (awaiting yes/no): rebuild Jul 21 - Sep 24

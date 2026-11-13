@@ -4634,6 +4634,17 @@ and graduation price curves (`memebot migration-curve`).
     bot (FP's verdict, the vault-sale switch-on, the slot decision, certification) are reminders in Claude's session.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: KEEP ON
 
+400. Backtest the current rule on Jul 21 - Sep 24 (Nov 12-13, the owner: "why wait weeks?")   [COST CHECKED]
+    BOOST began Jul 21; F starts Sep 25; nobody has run today's rule (85-97% entry, the agent-timed sale, the hybrid)
+    on the weeks before, and they are outside the blind. The bot didn't record then, so every trigger has to be
+    rebuilt from the chain, the coins that never graduated included (without them the result is biased upward).
+    Routes: Dune SQL (trial $0 for 7 days, else ~$65-75 a month: the one that works); our own RPC (free, but ~15 min
+    a coin and it can't list the never-graduated coins); Bitquery archive ($70+/month extra); BigQuery (lags).
+    Answers: does the rule survive a cold month (the old called-coin study lost ~5% a trade Jul 21 - Aug 21 and made
+    +9% Aug 21 - Sep 25), and a second look at V, night and W. Never replaces the certification or a registered
+    test. Every query stops before Sep 25.
+    IMPORTANCE 6 | RISK LOW | COST $0-75 | EFFORT M | MY CALL: BUILD (queries first, then the owner's trial)
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
