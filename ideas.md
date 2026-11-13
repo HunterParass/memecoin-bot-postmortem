@@ -36,6 +36,8 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 13, 02:00: FP's first day landed (Nov 12: 6 coins traded on paper; reads at 80 after 14 days, counts only).
+  The crowd baseline collector (15) had died with a container restart (31 coins read): relaunched detached.
 - Nov 12: the owner asked why not backtest instead of waiting. PROPOSED (awaiting yes/no): rebuild Jul 21 - Sep 24
   (BOOST began Jul 21; before F; unblinded; the current rule was never run on it) from a trade-history data service,
   for "does the rule survive a bad month" and a second look at V/night/W. Never Oct 17 on (blinded); not a
