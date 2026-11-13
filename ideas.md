@@ -36,6 +36,11 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 13: #400 BUILT (research/history_backtest.py, tests/test_history_backtest_nov13.py): waiting on the owner's
+  Dune account (they're thinking about it). Order once a key is in: discover, the one-day probe, --every 3, calibrate,
+  replay. CORRECTED to the owner: Jul-Sep tuned the 85% rule, so it shows cold-month behaviour, not proof. The owner
+  also sent the status line (equity 8.09 SOL, 17 of 41 wins, vault 1.53 SOL banked): EXPOSURE_LOG; explained that
+  "equity" leaves the vault out (half of each win is swept, losses aren't) from the code only.
 - Nov 13: OWNER SAID YES to checking the older-history backtest's cost (#400). Found: Dune (pump.fun's trades decoded,
   SQL on their servers) is the only workable route: a new account's 7-day trial (2,500 credits, API included) may be
   enough, else one month of Analyst (~$65-75, third-party figures). Our own RPC can't find the never-graduated

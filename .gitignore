@@ -40,3 +40,7 @@ reports/
 # personal records the bot writes (memebot share, memebot tax-export)
 memebot_share_*.txt
 tax_*/
+
+# the old-history backtest's fetched days (large) and its scratch journal (research/history_backtest.py)
+research/history_backtest/raw/
+research/history_backtest/scratch_journal.db*

@@ -4634,9 +4634,13 @@ and graduation price curves (`memebot migration-curve`).
     bot (FP's verdict, the vault-sale switch-on, the slot decision, certification) are reminders in Claude's session.
     IMPORTANCE 3 | RISK - | COST - | EFFORT done | MY CALL: KEEP ON
 
-400. Backtest the current rule on Jul 21 - Sep 24 (Nov 12-13, the owner: "why wait weeks?")   [COST CHECKED]
-    BOOST began Jul 21; F starts Sep 25; nobody has run today's rule (85-97% entry, the agent-timed sale, the hybrid)
-    on the weeks before, and they are outside the blind. The bot didn't record then, so every trigger has to be
+400. Backtest the current rule on Jul 21 - Oct 16 (Nov 12-13, the owner: "why wait weeks?")   [BUILT, NEEDS A KEY]
+    BUILT Nov 13: research/history_backtest.py (research/HISTORY_BACKTEST_NOV13.md): Dune SQL a day, then the paper
+    system's own ShadowBook scores every trigger, read as the certification reads it, week by week; Sep 25 - Oct 15
+    calibrates against F. CORRECTION (Nov 13): Jul-Sep is not fresh for the rule: its 85% level and no stop were
+    chosen on downloaded Jul-Sep climbs (the Sept 28 sweep); the run adds every coin, today's exits and the weeks
+    (a cold month?), and a second look at V and night. BOOST began Jul 21; F starts Sep 25; the weeks before are
+    outside the blind. The bot didn't record then, so every trigger has to be
     rebuilt from the chain, the coins that never graduated included (without them the result is biased upward).
     Routes: Dune SQL (trial $0 for 7 days, else ~$65-75 a month: the one that works); our own RPC (free, but ~15 min
     a coin and it can't list the never-graduated coins); Bitquery archive ($70+/month extra); BigQuery (lags).
