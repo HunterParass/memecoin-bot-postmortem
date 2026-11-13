@@ -166,7 +166,7 @@ async def test_research_runs_only_the_listed_tests_and_sends_their_output(monkey
     fake = FakeTelegram([msg("/research night; rm -rf /")])
     tg = fake.commander(eng)
     assert "Started night" in await tg.handle("/research night")
-    assert "already running" in await tg.handle("/research paceweek")
+    assert "already running" in await tg.handle("/research slots")
     await asyncio.gather(*list(eng._bg_tasks))
     cfg = str((tb.Path("config.yaml")).resolve())                  # the bot's own config (third review, Oct 20)
     assert ran == [[tb.sys.executable, "research/night_test.py", "--config", cfg]]

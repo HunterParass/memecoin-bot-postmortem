@@ -252,3 +252,18 @@ def test_the_entry_level_window_doesnt_move_when_the_night_skip_is_switched_off(
     assert reached_on and reached_off
     assert days_on == days_off, (f"the same journal's window is {days_on[0]} to {days_on[-1]} with the night skip "
                                  f"on and {days_off[0]} to {days_off[-1]} once it is switched off")
+
+
+def test_a_read_discovery_prints_only_its_verdict_nov13(tmp_path, capsys):
+    """Nov 13 (EXPOSURE_LOG): W's discovery read on a journal running into the blinded window; reruns printed its
+    "reported only" numbers over every buy to date (its own forward weekends included). A read discovery now prints
+    its kept verdict and nothing else; one not read yet still runs."""
+    db = tmp_path / "j.db"
+    pace_journal(db, utc(2026, 10, 2), range(35), lambda d, h: 10.0)
+    pace.registry.save(tmp_path / pace.VERDICT_FILE, "P", P_LEAD)
+    pace.registry.save(tmp_path / pace.VERDICT_FILE, "W", {"verdict": "LEAD: the next two weekends decide",
+                                                           "end": "2026-11-05", "run_utc": "2026-11-13 17:28"})
+    assert pace.main(["--db", str(db), "--config", str(tmp_path / "none.yaml")]) == 0
+    out = capsys.readouterr().out
+    assert "W (#156):" not in out and "WEEKEND:" not in out and "P (#157):" not in out
+    assert "W: read (LEAD: the next two weekends decide)" in out and "/research paceconfirm" in out

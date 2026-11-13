@@ -20,7 +20,7 @@ Commands:
                        (needs notify.telegram_allow_update and `memebot supervise`)
   /restart yes         restart the bot (needs `memebot supervise`)
   /research <name>     run one of the pre-registered tests on this PC and send its output (Oct 18: from the phone
-                       while away): night, paceweek, paceconfirm, slots, levels, entities (exports the shadow
+                       while away): night, paceconfirm, slots, levels, entities (exports the shadow
                        book first)
   /switch [<name> on|off]  the pre-registered trading switches (Oct 19): slowmarket (#157), night (#285); changes
                        config.yaml and restarts (needs notify.telegram_allow_update and `memebot supervise`)
@@ -60,7 +60,6 @@ ROOT = Path(__file__).resolve().parents[2]
 # {config}: the config file the bot runs with, so a test reads this bot's journal (third review, Oct 20)
 RESEARCH = {
     "night": [["research/night_test.py", "--config", "{config}"]],
-    "paceweek": [["research/pace_week_study.py", "--config", "{config}"]],
     "paceconfirm": [["research/pace_week_study.py", "--config", "{config}", "--confirm"]],
     "slots": [["research/slot_test.py", "--config", "{config}"]],
     "levels": [["research/entry_level_test.py", "--config", "{config}"]],
@@ -93,7 +92,7 @@ HELP = (
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
     "/review - run the Claude review now\n/update - new versions of the bot (/update <hash> installs one)\n"
     "/restart yes - restart the bot\n"
-    "/research night|paceweek|paceconfirm|slots|levels|entities|crowd|pattern|busy - run a test here and send its "
+    "/research night|paceconfirm|slots|levels|entities|crowd|pattern|busy - run a test here and send its "
     "output\n"
     "/switch - the tested trading switches (/switch slowmarket on)\n"
     "With memebot totp-setup done, /update, /sellall, /switch and /restart end with your authenticator app's code"

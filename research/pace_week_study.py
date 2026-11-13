@@ -601,12 +601,17 @@ def _read(a, db: str, record: Path) -> int:
     if info["window"] and info["unresolved"] / info["window"] > MAX_UNRESOLVED:
         print(f"NOT ENOUGH DATA: over {MAX_UNRESOLVED:.0%} of the window's buys have no result yet; run it again later")
         return 0
-    # P's results over buys to date are inside its forward window while its LEAD waits on that check (AMENDED OCT 26)
-    blind = "P" in first and str(first["P"].get("verdict", "")).startswith("LEAD") and "P_confirm" not in first
-    if blind:
-        print()
-        print("P (#157): not shown: its LEAD's forward check hasn't read yet (research/pace_week_study.py --confirm)")
-    tests = ([] if blind else [("P", pace_test(add_pace(buys, grads, launches)))]) + [("W", week_test(buys))]
+    # P's results over buys to date are inside its forward window while its LEAD waits on that check (AMENDED OCT 26).
+    # DISPLAY ONLY, Nov 13 (EXPOSURE_LOG): a discovery already read prints its kept verdict above and nothing more.
+    # Its "reported only" rerun covered every buy to date, i.e. the blinded window from Oct 17 and the test's own
+    # forward window (W's LEAD read on Nov 13 and its weekends from Nov 16 would have printed on every rerun).
+    for name in ("P", "W"):
+        if name in first:
+            print()
+            print(f"{name}: read ({first[name].get('verdict')}); its numbers aren't shown again (blinded window). Its "
+                  f"forward check: research/pace_week_study.py --confirm (Telegram /research paceconfirm)")
+    tests = [(n, f()) for n, f in (("P", lambda: pace_test(add_pace(buys, grads, launches))),
+                                   ("W", lambda: week_test(buys))) if n not in first]
     for name, (verdict, lines) in tests:
         print()
         print("\n".join(lines))

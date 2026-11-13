@@ -235,4 +235,6 @@ def test_pw_writes_each_verdict_once(tmp_path, capsys):
     capsys.readouterr()
     pw.main(args)
     out = capsys.readouterr().out
-    assert "THE W VERDICT (first decisive run" in out and "(after the verdict: reported only)" in out
+    assert "THE W VERDICT (first decisive run" in out
+    # Nov 13 (display only, EXPOSURE_LOG): a read discovery isn't printed again, "reported only" or otherwise
+    assert "W: read (" in out and "W (#156):" not in out
