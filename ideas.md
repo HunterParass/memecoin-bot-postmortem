@@ -36,6 +36,7 @@ Last updated: Oct 26, 2026, ~15:30 UTC (at a560815).
 
 ## 2. Where things stand
 
+- Nov 14, 17:08: the P + doctor reminder fired; pushed to the owner (they hadn't sent either). FP day 2 landed: 9 coins in 2 days (counts only): at that pace 14 days give ~63, under 80, so FP likely runs to its 28-day limit (reads ~Dec 10, not Nov 26). Crowd baseline collector relaunched again (32 coins).
 - Nov 13 evening: the owner ran every /research command. Night INSUFFICIENT (16 of 20 nights, ~Nov 18); levels 13 of 28 days, 2,883 of 6,000 triggers (~Nov 28); slots window to Nov 19 (run Nov 20); P's forward check reads from Nov 14 06:00 (`/research paceconfirm`). `/research paceweek` printed the WEEKEND test's (#156) first read: LEAD (weekends -6.7 points vs weekdays), its forward check = the weeks of Nov 16 and Nov 23 (paceconfirm, ~Dec 1). It also showed the blinded window's level (EXPOSURE_LOG Nov 13): logged; reruns now print only a read discovery's verdict; paceweek removed from Telegram.
 - Nov 13: #400 BUILT (research/history_backtest.py, tests/test_history_backtest_nov13.py): waiting on the owner's
   Dune account (they're thinking about it). Order once a key is in: discover, the one-day probe, --every 3, calibrate,
