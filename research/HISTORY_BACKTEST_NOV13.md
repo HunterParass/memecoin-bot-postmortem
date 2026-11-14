@@ -69,3 +69,52 @@ The result size drives the cost: about 10-20 credits per MB exported, plus compu
 4. `fetch --every 3`, or all days.
 5. `calibrate`, then `replay`.
 6. Write the weeks into Ideas #400 and tell the owner.
+
+## Nov 14: the free data (research/history_v2.py)
+
+The owner found Slinky21/Pumpfun_v2_dataset on Hugging Face (CC BY 4.0; credit: "Data provided by [Slink21]. Pumpfun
+Solana Dataset (2026)."). It holds:
+
+- `trade`: pump.fun's trade events with the curve's virtual reserves. Prices are exactly the bot's.
+- `swap`: every DEX swap, PumpSwap's included.
+- `graduate`: the migrations.
+
+It runs from Aug 9 to Oct 8, in ~12 h files, each stamped with its end time. `research/history_v2.py` turns it into
+this backtest's day files, so no Dune account is needed for those weeks.
+
+**What the footers say (Nov 14):**
+
+| Files | Count | Span | Size | Holes over 2 min between files |
+|---|---|---|---|---|
+| trade | 123 | Aug 8 21:15 - Oct 8 03:30 | 36.3 GB | 6, the longest 12.8 h |
+| swap | 121 | same | 277.5 GB | 4, the longest 18.4 h |
+| graduate | 121 | same | small | many, the longest 28.7 h |
+
+Because of the graduate holes, a coin's graduation is read from its own curve instead: the completing buy, when the
+real token reserves reach 0. Days whose span crosses a trade or swap hole are skipped and listed. One 12 h trade file
+checked in full had 1.58M trades and no 35 s without one.
+
+**How it runs.** It runs on the owner's PC, because the cloud session reads ~8 MB/s and the home line is ~90 MB/s.
+Each file is downloaded, read with DuckDB (2 cores), and deleted. Downloads are capped at 15 MB/s each (3 at once), so
+the bot's feeds keep their room; `--rate 0` lifts the cap. It is resumable.
+
+1. `files`: the footers.
+2. `curve`: the triggers and their trades, a day at a time.
+3. `pools`: PumpSwap swaps 0-15 min after each graduated trigger, read from the swap files.
+4. `build`: the day files.
+
+The whole pipeline is tested offline on synthetic files in the dataset's layout (`tests/test_history_v2_nov14.py`).
+
+**The owner's commands (Command Prompt, after the update):**
+
+```
+cd %USERPROFILE%\ClaudeBot
+.venv\Scripts\activate
+python -m pip install duckdb
+python research\history_v2.py all
+python research\history_backtest.py calibrate
+python research\history_backtest.py replay
+```
+
+`calibrate` scores Sep 25 - Oct 7 both ways (this data against F); `replay` prints every week from Aug 10. Both are
+before the blind.

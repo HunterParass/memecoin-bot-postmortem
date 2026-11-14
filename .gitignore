@@ -44,3 +44,4 @@ tax_*/
 # the old-history backtest's fetched days (large) and its scratch journal (research/history_backtest.py)
 research/history_backtest/raw/
 research/history_backtest/scratch_journal.db*
+research/history_backtest/v2/
