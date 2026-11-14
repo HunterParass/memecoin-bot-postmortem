@@ -4640,7 +4640,10 @@ and graduation price curves (`memebot migration-curve`).
     calibrates against F. CORRECTION (Nov 13): Jul-Sep is not fresh for the rule: its 85% level and no stop were
     chosen on downloaded Jul-Sep climbs (the Sept 28 sweep); the run adds every coin, today's exits and the weeks
     (a cold month?), and a second look at V and night. BOOST began Jul 21; F starts Sep 25; the weeks before are
-    outside the blind. The bot didn't record then, so every trigger has to be
+    outside the blind.
+    Nov 14: FREE DATA FOUND: Slinky21/Pumpfun_v2_dataset on Hugging Face (Aug 10 - Oct 8: curve trades with reserves,
+    migrations, PumpSwap swaps) can replace Dune for most of the window; pumpdatafun's Oct 15 sample calibrates;
+    loopholetape's launches give the mayhem flag (before Oct 17 only). Details in ideas.md, Nov 14. The bot didn't record then, so every trigger has to be
     rebuilt from the chain, the coins that never graduated included (without them the result is biased upward).
     Routes: Dune SQL (trial $0 for 7 days, else ~$65-75 a month: the one that works); our own RPC (free, but ~15 min
     a coin and it can't list the never-graduated coins); Bitquery archive ($70+/month extra); BigQuery (lags).
