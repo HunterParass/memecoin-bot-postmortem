@@ -105,3 +105,23 @@ def test_a_trigger_older_than_the_rules_12_hours_is_not_one():
     c["created"] = 100_000.0 - 3600
     t = hb.trigger_of("NEW", c)
     assert abs(t.frac - 0.62) < 1e-9 and t.features["tape_src"] == "dune" and t.features["rule_check"] == "pass"
+
+
+def test_rows_the_data_couldnt_order_still_load_nov14():
+    """The v2 dataset leaves some rows' place in their block empty (thousands a file): a bar's open or close, or a
+    coin's first price at 60%, could come through empty. They load (the bar's other end, else its low; the watch
+    level), and a bar with no high or low is left out."""
+    assert hb.bar_of({"ts": 60, "o": None, "h": 3.0, "l": 1.0, "c": 2.0, "vol": 1, "pool": False})[1] == 2.0
+    assert hb.bar_of({"ts": 60, "o": None, "h": 3.0, "l": 1.0, "c": None, "vol": 1, "pool": False})[1:5] == \
+        [1.0, 3.0, 1.0, 1.0]
+    assert hb.bar_of({"ts": 60, "o": 1.0, "h": None, "l": 1.0, "c": 1.0}) is None
+    rows = [{"kind": "c", "mint": "M", "ts": 1000.0, "o": None, "vol": 3.0, "n": 2, "created": 900.0, "t85": None,
+             "g": None},
+            {"kind": "m", "mint": "M", "ts": 960.0, "pool": False, "o": None, "h": 2.0, "l": 1.0, "c": None, "vol": 1}]
+    import gzip as gz
+    import json as js
+    import tempfile
+    path = Path(tempfile.mkdtemp()) / "day_2026-09-01.json.gz"
+    path.write_bytes(gz.compress(js.dumps(rows).encode()))
+    coins, minutes, _ = hb.load_days([path])
+    assert abs(coins["M"]["px60"] / G - 0.60) < 1e-9 and minutes["M"][0][1] == 1.0

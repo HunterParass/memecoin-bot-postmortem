@@ -310,17 +310,35 @@ def load_days(paths: list[Path]) -> tuple[dict, dict, dict]:
         for r in json.loads(gzip.decompress(path.read_bytes())):
             m = r["mint"]
             if r["kind"] == "c":
-                coins[m] = {"t60": float(r["ts"]), "px60": float(r["o"]), "created": r.get("created"),
+                # the first trade at the watch level; the level itself where the data lost that trade's order
+                px60 = float(r["o"]) if r.get("o") is not None else WATCH_FALLBACK * GRAD_PRICE_SOL
+                coins[m] = {"t60": float(r["ts"]), "px60": px60, "created": r.get("created"),
                             "t85": r.get("t85"), "g": r.get("g"), "tape_vol": float(r.get("vol") or 0.0),
                             "tape_n": int(r.get("n") or 0)}
             else:
-                bar = [float(r["ts"]), float(r["o"]), float(r["h"]), float(r["l"]), float(r["c"]),
-                       float(r.get("vol") or 0.0), bool(r.get("pool"))]
-                (minutes if r["kind"] == "m" else seconds).setdefault(m, []).append(bar)
+                bar = bar_of(r)
+                if bar is not None:
+                    (minutes if r["kind"] == "m" else seconds).setdefault(m, []).append(bar)
     for d in (minutes, seconds):
         for m, bars in d.items():
             d[m] = merged(bars)
     return coins, minutes, seconds
+
+
+WATCH_FALLBACK = 0.60   # Config().strategies.boost.entry_frac
+
+
+def bar_of(r: dict) -> list | None:
+    """[ts, open, high, low, close, volume, pool] from a fetched row. An open or close the data couldn't order
+    (Nov 14: rows without their place in the block) takes the bar's other end, else its low; a bar without a high or
+    low is left out."""
+    h, lo = r.get("h"), r.get("l")
+    if h is None or lo is None:
+        return None
+    o = r["o"] if r.get("o") is not None else r.get("c")
+    c = r["c"] if r.get("c") is not None else r.get("o")
+    o, c = (lo if o is None else o), (lo if c is None else c)
+    return [float(r["ts"]), float(o), float(h), float(lo), float(c), float(r.get("vol") or 0.0), bool(r.get("pool"))]
 
 
 def merged(bars: list[list]) -> list[list]:

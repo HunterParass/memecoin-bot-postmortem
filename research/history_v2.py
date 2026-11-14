@@ -187,8 +187,8 @@ def pools_one(f: dict, grads: Path) -> str:
             SELECT g.mint, epoch(s.block_time) AS ts, s.slot, s.tx_index,
                    s.input_mint = '{SOL}' AS is_buy,
                    IF(s.input_mint = '{SOL}', s.input_amount / 1e9, s.output_amount / 1e9) AS sol,
-                   IF(s.input_mint = '{SOL}', s.output_amount / pow(10, s.output_decimals),
-                      s.input_amount / pow(10, s.input_decimals)) AS tok, s.trader AS wallet, s.pool
+                   IF(s.input_mint = '{SOL}', s.output_amount / pow(10, coalesce(s.output_decimals, 6)),
+                      s.input_amount / pow(10, coalesce(s.input_decimals, 6))) AS tok, s.trader AS wallet, s.pool
             FROM read_parquet('{local.as_posix()}') s
             JOIN '{grads.as_posix()}' g ON g.mint = IF(s.input_mint = '{SOL}', s.output_mint, s.input_mint)
             WHERE s.dex = 'pumpswap' AND (s.input_mint = '{SOL}' OR s.output_mint = '{SOL}')
@@ -250,7 +250,8 @@ WHERE block_time >= to_timestamp({lo}) AND block_time < to_timestamp({hi}) AND v
 CREATE OR REPLACE TEMP TABLE info AS
 WITH coins AS (SELECT mint, min(ts) AS created, min(ts) FILTER (WHERE px >= {watch!r}) AS t60 FROM p GROUP BY mint)
 SELECT c.mint, c.created, c.t60,
-       arg_min(p.px, p.ts * 1e7 + p.slot % 1000000 * 10 + p.tx_index / 1e4) FILTER (WHERE p.px >= {watch!r}) AS px60,
+       arg_min(p.px, p.ts * 1e7 + coalesce(p.slot, 0) % 1000000 * 10 + coalesce(p.tx_index, 0) / 1e4)
+           FILTER (WHERE p.px >= {watch!r}) AS px60,
        min(p.ts) FILTER (WHERE p.px >= {buy!r} AND p.ts >= c.t60 AND p.ts < c.t60 + {hb.WAIT_S}) AS t85,
        coalesce(sum(p.sol) FILTER (WHERE p.ts >= c.t60 - 300 AND p.ts < c.t60), 0) AS tape_vol,
        count(*) FILTER (WHERE p.ts >= c.t60 - 300 AND p.ts < c.t60) AS tape_n,
@@ -324,7 +325,9 @@ pl AS (SELECT p.mint, p.ts, p.slot, p.tx_index, p.sol / p.tok AS px, p.sol, true
        WHERE w.g IS NOT NULL AND w.t85 IS NOT NULL AND p.tok > 0 AND p.sol > 0),
 j AS (SELECT x.*, w.t85, w.g FROM (SELECT * FROM curve UNION ALL SELECT * FROM pl) x JOIN w USING (mint)
       WHERE w.t85 IS NOT NULL AND x.ts >= w.t60 - 900 AND x.ts < w.t85 + 245 * 60),
-k AS (SELECT *, slot * 1000000 + tx_index AS ord FROM j),
+-- Nov 14: the dataset leaves tx_index empty on some rows (thousands a file); a null key made a bar's open or close
+-- null. The slot orders them, and its own trades keep their order in it as best the data allows.
+k AS (SELECT *, coalesce(slot, 0) * 1000000 + coalesce(tx_index, 0) AS ord FROM j),
 mins AS (SELECT 'm' AS kind, mint, floor(ts / 60) * 60 AS ts, pool, arg_min(px, ord) AS o, max(px) AS h,
                 min(px) AS l, arg_max(px, ord) AS c, sum(sol) AS vol, count(*) AS n FROM k GROUP BY ALL),
 secs AS (SELECT 's' AS kind, mint, floor(ts) AS ts, pool, arg_min(px, ord) AS o, max(px) AS h, min(px) AS l,
