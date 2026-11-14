@@ -45,6 +45,8 @@ sys.path.insert(0, str(ROOT / "research"))
 
 import history_backtest as hb  # noqa: E402
 
+from memebot.constants import PUMP_CURVE_K  # noqa: E402
+
 REPO = "Slinky21/Pumpfun_v2_dataset"
 BASE = f"https://huggingface.co/datasets/{REPO}/resolve/main/"
 TREE = f"https://huggingface.co/api/datasets/{REPO}/tree/main/p01_2026-08_to_2026-11?recursive=true"
@@ -251,7 +253,9 @@ def curve_day(c, day: str, local: list[Path]) -> int:
 CREATE OR REPLACE TEMP TABLE p AS
 SELECT DISTINCT ON (signature, payload_hash) epoch(block_time) AS ts, slot, tx_index, mint, trade_user AS wallet,
        is_buy, sol_amount / 1e9 AS sol, token_amount / 1e6 AS tok,
-       (virtual_sol_reserves / 1e9) / (virtual_token_reserves / 1e6) AS px, real_token_reserves = 0 AS done
+       (virtual_sol_reserves / 1e9) / (virtual_token_reserves / 1e6) AS px, real_token_reserves = 0 AS done,
+       (virtual_sol_reserves / 1e9) * (virtual_token_reserves / 1e6) / {PUMP_CURVE_K!r} AS k,
+       creator_fee_basis_points AS cfee
 FROM read_parquet([{urls}])
 WHERE block_time >= to_timestamp({lo}) AND block_time < to_timestamp({hi}) AND virtual_token_reserves > 0
   AND sol_amount > 0 AND token_amount > 0;
@@ -263,15 +267,20 @@ SELECT c.mint, c.created, c.t60,
        min(p.ts) FILTER (WHERE p.px >= {buy!r} AND p.ts >= c.t60 AND p.ts < c.t60 + {hb.WAIT_S}) AS t85,
        coalesce(sum(p.sol) FILTER (WHERE p.ts >= c.t60 - 300 AND p.ts < c.t60), 0) AS tape_vol,
        count(*) FILTER (WHERE p.ts >= c.t60 - 300 AND p.ts < c.t60) AS tape_n,
-       min(p.ts) FILTER (WHERE p.done AND p.ts >= c.t60) AS g
+       min(p.ts) FILTER (WHERE p.done AND p.ts >= c.t60) AS g,
+       -- Nov 15: the scanner's own checks at the trigger: the standard curve (its constant product within 2% of
+       -- 30 SOL x 1.073B tokens; mayhem curves move the virtual SOL, other settings differ) and the creator's fee
+       arg_min(p.k, p.ts) FILTER (WHERE p.px >= {watch!r}) AS k60,
+       arg_min(p.cfee, p.ts) FILTER (WHERE p.px >= {watch!r}) AS cfee60
 FROM coins c JOIN p USING (mint)
 WHERE c.t60 >= {d0} AND c.t60 < {d1}
 GROUP BY c.mint, c.created, c.t60;
 COPY (SELECT 'c' AS kind, i.mint, i.t60 AS ts, i.px60 AS px, i.created, i.t85, i.tape_vol, i.tape_n, i.g,
+             i.k60, i.cfee60::DOUBLE AS cfee60,
              NULL::BIGINT AS slot, NULL::INTEGER AS tx_index, NULL::DOUBLE AS sol, NULL::BOOLEAN AS is_buy
       FROM info i
       UNION ALL
-      SELECT 't', p.mint, p.ts, p.px, NULL, NULL, NULL, NULL, NULL, p.slot, p.tx_index, p.sol, p.is_buy
+      SELECT 't', p.mint, p.ts, p.px, NULL, NULL, NULL, NULL, NULL, NULL, NULL, p.slot, p.tx_index, p.sol, p.is_buy
       FROM p JOIN info i USING (mint)
       WHERE i.t85 IS NOT NULL AND p.ts >= i.t60 - 900 AND p.ts < i.t85 + 245 * 60)
 TO '{out.as_posix()}' (FORMAT parquet);""")
@@ -345,11 +354,11 @@ secs AS (SELECT 's' AS kind, mint, floor(ts) AS ts, pool, arg_min(px, ord) AS o,
          WHERE ts >= t85 - {hb.SEC_LEAD_S} AND ts < IF(g IS NOT NULL AND g < t85 + 3600, g + 420, t85 + 900)
          GROUP BY ALL)
 SELECT 'c' AS kind, c.mint, c.ts, false AS pool, c.px AS o, NULL::DOUBLE AS h, NULL::DOUBLE AS l, NULL::DOUBLE AS c,
-       c.tape_vol AS vol, c.tape_n AS n, c.created, c.t85, c.g
+       c.tape_vol AS vol, c.tape_n AS n, c.created, c.t85, c.g, c.k60, c.cfee60
 FROM coin c
-UNION ALL SELECT kind, mint, ts, pool, o, h, l, c, vol, n, NULL, NULL, NULL FROM mins
-UNION ALL SELECT kind, mint, ts, pool, o, h, l, c, vol, n, NULL, NULL, NULL FROM secs""").fetchall()
-        cols = ("kind", "mint", "ts", "pool", "o", "h", "l", "c", "vol", "n", "created", "t85", "g")
+UNION ALL SELECT kind, mint, ts, pool, o, h, l, c, vol, n, NULL, NULL, NULL, NULL, NULL FROM mins
+UNION ALL SELECT kind, mint, ts, pool, o, h, l, c, vol, n, NULL, NULL, NULL, NULL, NULL FROM secs""").fetchall()
+        cols = ("kind", "mint", "ts", "pool", "o", "h", "l", "c", "vol", "n", "created", "t85", "g", "k", "cfee")
         out = [dict(zip(cols, r)) for r in rows]
         dst.write_bytes(gzip.compress(json.dumps(out, separators=(",", ":")).encode()))
         print(f"{day}: {sum(r['kind'] == 'c' for r in out)} triggers, {len(out):,} rows", flush=True)

@@ -315,7 +315,7 @@ def load_days(paths: list[Path]) -> tuple[dict, dict, dict]:
                 px60 = float(r["o"]) if r.get("o") is not None else WATCH_FALLBACK * GRAD_PRICE_SOL
                 coins[m] = {"t60": float(r["ts"]), "px60": px60, "created": r.get("created"),
                             "t85": r.get("t85"), "g": r.get("g"), "tape_vol": float(r.get("vol") or 0.0),
-                            "tape_n": int(r.get("n") or 0)}
+                            "tape_n": int(r.get("n") or 0), "k": r.get("k"), "cfee": r.get("cfee")}
             else:
                 bar = bar_of(r)
                 if bar is not None:
@@ -356,14 +356,17 @@ def merged(bars: list[list]) -> list[list]:
 
 
 POLL_S = 5.0   # the scanner looks every scan_interval_s (Config().strategies.boost.scan_interval_s)
+STANDARD_K_TOL = 0.02   # memebot/strategy/boost.py standard_curve()
 
 
-def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97) -> tuple[float, float] | None:
-    """(time, price) of the live scanner's first look that finds the coin between `entry` and `top` of the graduation
-    price, looking every POLL_S: its trigger. None for a coin it never sees there (Nov 15: the laptop's run counted
-    ~1,400 coins a day crossing 60%, ~4x the triggers the home PC's scanner recorded on full days; a coin that jumps
-    past 97%, or graduates, between two looks is no trigger at all live). A coin still under the buy level a few
-    minutes after its first 60% trade is in range at the first look after that trade."""
+def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97,
+             below_peak_pct: float = 15.0) -> tuple[float, float] | None:
+    """(time, price) of the live scanner's trigger, looking every POLL_S as BoostScanner.scan judges a coin: ONCE, at
+    the first look that finds it at `entry` or more of the graduation price; past `top` then, or more than
+    `below_peak_pct` under its high since it first crossed `entry`, it is skipped for good. None for a coin it never
+    triggers on: one that jumps past 97% or graduates between looks, or spikes and falls back before the look (Nov 15:
+    the laptop's run counted ~1,400 coins a day crossing 60%, ~4x the home PC's scanner on full days). A coin still
+    under the buy level minutes after its first 60% trade is judged at the first look after that trade."""
     t60, t85, g = c["t60"], c.get("t85"), c.get("g")
     first = math.ceil(t60 / POLL_S) * POLL_S
     if t85 is None or t85 - t60 > SEC_LEAD_S or not secs:
@@ -377,7 +380,11 @@ def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97)
             bar = secs[i]
             if bar[6]:                                # already trading in its pool: graduated between looks
                 return None
-            if entry <= bar[4] / GRAD_PRICE_SOL <= top:
+            x = bar[4] / GRAD_PRICE_SOL
+            if x >= entry:                            # judged now, once
+                high = max([b[2] for b in secs[:i + 1] if b[0] >= t60 - 1 and not b[6]] + [bar[4]])
+                if x > top or (1 - bar[4] / high) * 100 > below_peak_pct:
+                    return None
                 return p, bar[4]
         p += POLL_S
     return None
@@ -413,18 +420,26 @@ async def replay(coins: dict, minutes: dict, seconds: dict, db: str):
     for m, c in coins.items():
         by_day.setdefault(day_of(c["t60"]), []).append(m)
     boost = cfg.strategies.boost
-    book.history_counts = counts = {"crossed": 0, "unseen": 0, "too old": 0}
+    book.history_counts = counts = {"crossed": 0, "not standard": 0, "unseen": 0, "too old": 0, "creator fee": 0}
     for day in sorted(by_day):
         for m in sorted(by_day[day], key=lambda m: coins[m]["t60"]):
+            c = coins[m]
             counts["crossed"] += 1
-            seen = sighting(coins[m], seconds.get(m), boost.entry_frac, boost.max_frac)
+            # the scanner's standard_curve(): mayhem curves and other settings aren't triggers (unknown: kept)
+            if c.get("k") is not None and abs(float(c["k"]) - 1) > STANDARD_K_TOL:
+                counts["not standard"] += 1
+                continue
+            seen = sighting(c, seconds.get(m), boost.entry_frac, boost.max_frac, boost.max_below_peak_pct)
             if seen is None:
                 counts["unseen"] += 1
                 continue
-            trig = trigger_of(m, {**coins[m], "t60": seen[0], "px60": seen[1]})
+            trig = trigger_of(m, {**c, "t60": seen[0], "px60": seen[1]})
             if trig is None:
                 counts["too old"] += 1
                 continue
+            if c.get("cfee") is not None and float(c["cfee"]) > boost.max_creator_fee_bps:
+                counts["creator fee"] += 1      # recorded, as live, but the rule doesn't buy it
+                trig.features["rule_check"] = "creator fee"
             st = book.record(trig, traded=True)
             st.decision = "bought"
         now = utc(day) + 2 * DAY
@@ -524,6 +539,13 @@ def match_f(rows: list[dict], coins: dict, days: set[str]) -> list[str]:
                    f"{sum(b[2] == b[3]['grad'] for b in both) / len(both):.0%}")
         worst = sorted(both, key=lambda b: -abs(b[1] - b[3]["fixed"]))[:3]
         out += [f"  apart: {m} F {f:+.1f}% here {h['fixed']:+.1f}%" for m, f, _, h in worst]
+    # Nov 15: the coins the home PC's scanner saw against the ones it didn't, on the same days (the rule's buys here)
+    for lab, sub in (("the PC's scanner saw them", [r for r in rows if r["mint"] in f_trig]),
+                     ("it never saw them", [r for r in rows if r["mint"] not in f_trig])):
+        if sub:
+            rs = [r["ret"] for r in sub]
+            out.append(f"  {lab}: {len(sub)} buys here, mean {statistics.mean(rs):+.1f}% (median "
+                       f"{statistics.median(rs):+.1f}%), graduated {sum(r['grad'] for r in sub) / len(sub):.0%}")
     return out
 
 
@@ -547,8 +569,10 @@ def daily_lines(book, days: set[str]) -> list[str]:
         x[0] += 1
         x[1] += bool(t.closed and not t.no_entry)
     c = getattr(book, "history_counts", {})
-    out = [f"coins crossing 60%: {c.get('crossed', 0):,}; never seen in range by a look every {POLL_S:g} s: "
-           f"{c.get('unseen', 0):,}; older than {MAX_MAX_AGE_H:g} h: {c.get('too old', 0):,}",
+    out = [f"coins crossing 60%: {c.get('crossed', 0):,}; not a standard curve (mayhem, other settings): "
+           f"{c.get('not standard', 0):,}; judged out at the scanner's first look (past 97%, 15%+ under its high, or "
+           f"graduated between looks): {c.get('unseen', 0):,}; older than {MAX_MAX_AGE_H:g} h: "
+           f"{c.get('too old', 0):,}; creator fee over the cut: {c.get('creator fee', 0):,}",
            f"{'day':10}  {'triggers here':>13}  {'F':>5}  {'rule buys here':>14}  {'F':>5}"]
     for d in sorted(days):
         out.append(f"{d:10}  {h.get(d, [0, 0])[0]:13,}  {f.get(d, [0, 0])[0]:5,}  {h.get(d, [0, 0])[1]:14,}  "

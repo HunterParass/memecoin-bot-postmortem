@@ -137,6 +137,12 @@ def test_the_scanner_only_sees_a_coin_a_look_finds_in_range_nov15():
             [t60 + 3, 0, 0, 0, 1.0 * G, 1, False], [t60 + 4, 0, 0, 0, 1.3 * G, 1, True]]
     jump = {"t60": t60, "px60": 0.99 * G, "t85": t60, "g": t60 + 3}
     assert hb.sighting(jump, secs) is None
-    secs2 = [[t60, 0, 0, 0, 0.70 * G, 1, False], [t60 + 6, 0, 0, 0, 0.90 * G, 1, False]]
+    secs2 = [[t60, 0, 0.70 * G, 0, 0.70 * G, 1, False], [t60 + 6, 0, 0.90 * G, 0, 0.90 * G, 1, False]]
     seen = {"t60": t60, "px60": 0.70 * G, "t85": t60 + 6, "g": None}
     assert hb.sighting(seen, secs2) == (1_000_005.0, 0.70 * G)
+    # judged once: first found at 98%, it is out for good, even when it is back at 90% at the next look
+    secs3 = [[t60, 0, 0.98 * G, 0, 0.98 * G, 1, False], [t60 + 6, 0, 0.90 * G, 0, 0.90 * G, 1, False]]
+    assert hb.sighting({"t60": t60, "px60": 0.98 * G, "t85": t60, "g": None}, secs3) is None
+    # a spike to 95% that is back at 70% by the look: 26% under its high, out (the scanner's max_below_peak_pct)
+    secs4 = [[t60, 0, 0.95 * G, 0, 0.95 * G, 1, False], [t60 + 1, 0, 0.95 * G, 0, 0.70 * G, 1, False]]
+    assert hb.sighting({"t60": t60, "px60": 0.95 * G, "t85": t60, "g": None}, secs4) is None
