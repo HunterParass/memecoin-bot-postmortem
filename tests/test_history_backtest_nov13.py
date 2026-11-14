@@ -125,3 +125,18 @@ def test_rows_the_data_couldnt_order_still_load_nov14():
     path.write_bytes(gz.compress(js.dumps(rows).encode()))
     coins, minutes, _ = hb.load_days([path])
     assert abs(coins["M"]["px60"] / G - 0.60) < 1e-9 and minutes["M"][0][1] == 1.0
+
+
+def test_the_scanner_only_sees_a_coin_a_look_finds_in_range_nov15():
+    """A look every 5 s: a coin that sits between 60% and 97% is seen at the first look after its first 60% trade; one
+    that jumps from under 60% past 97% between looks, or graduates between them, is never a trigger."""
+    t60 = 1_000_003.0
+    slow = {"t60": t60, "px60": 0.61 * G, "t85": t60 + 900, "g": None}
+    assert hb.sighting(slow, None) == (1_000_005.0, 0.61 * G)
+    secs = [[t60 - 10, 0, 0, 0, 0.5 * G, 1, False], [t60, 0, 0, 0, 0.99 * G, 1, False],
+            [t60 + 3, 0, 0, 0, 1.0 * G, 1, False], [t60 + 4, 0, 0, 0, 1.3 * G, 1, True]]
+    jump = {"t60": t60, "px60": 0.99 * G, "t85": t60, "g": t60 + 3}
+    assert hb.sighting(jump, secs) is None
+    secs2 = [[t60, 0, 0, 0, 0.70 * G, 1, False], [t60 + 6, 0, 0, 0, 0.90 * G, 1, False]]
+    seen = {"t60": t60, "px60": 0.70 * G, "t85": t60 + 6, "g": None}
+    assert hb.sighting(seen, secs2) == (1_000_005.0, 0.70 * G)

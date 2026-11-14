@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import bisect
 import gzip
 import json
 import math
@@ -354,6 +355,34 @@ def merged(bars: list[list]) -> list[list]:
     return out
 
 
+POLL_S = 5.0   # the scanner looks every scan_interval_s (Config().strategies.boost.scan_interval_s)
+
+
+def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97) -> tuple[float, float] | None:
+    """(time, price) of the live scanner's first look that finds the coin between `entry` and `top` of the graduation
+    price, looking every POLL_S: its trigger. None for a coin it never sees there (Nov 15: the laptop's run counted
+    ~1,400 coins a day crossing 60%, ~4x the triggers the home PC's scanner recorded on full days; a coin that jumps
+    past 97%, or graduates, between two looks is no trigger at all live). A coin still under the buy level a few
+    minutes after its first 60% trade is in range at the first look after that trade."""
+    t60, t85, g = c["t60"], c.get("t85"), c.get("g")
+    first = math.ceil(t60 / POLL_S) * POLL_S
+    if t85 is None or t85 - t60 > SEC_LEAD_S or not secs:
+        return first, c["px60"]
+    stamps = [b[0] for b in secs]
+    end = min(g if g is not None else math.inf, t85 + 600.0)
+    p = first
+    while p < end:
+        i = bisect.bisect_left(stamps, p) - 1          # the last second that ended by the look
+        if i >= 0:
+            bar = secs[i]
+            if bar[6]:                                # already trading in its pool: graduated between looks
+                return None
+            if entry <= bar[4] / GRAD_PRICE_SOL <= top:
+                return p, bar[4]
+        p += POLL_S
+    return None
+
+
 def trigger_of(mint: str, c: dict):
     """The scanner's trigger: the coin first seen at 60%+ (its first trade there), if not older than the rule's
     12 h. The 5-minute tape is the chain's (tape_src "dune"). None for a coin the scanner would skip."""
@@ -383,12 +412,21 @@ async def replay(coins: dict, minutes: dict, seconds: dict, db: str):
     by_day: dict[str, list[str]] = {}
     for m, c in coins.items():
         by_day.setdefault(day_of(c["t60"]), []).append(m)
+    boost = cfg.strategies.boost
+    book.history_counts = counts = {"crossed": 0, "unseen": 0, "too old": 0}
     for day in sorted(by_day):
         for m in sorted(by_day[day], key=lambda m: coins[m]["t60"]):
-            trig = trigger_of(m, coins[m])
-            if trig is not None:
-                st = book.record(trig, traded=True)
-                st.decision = "bought"
+            counts["crossed"] += 1
+            seen = sighting(coins[m], seconds.get(m), boost.entry_frac, boost.max_frac)
+            if seen is None:
+                counts["unseen"] += 1
+                continue
+            trig = trigger_of(m, {**coins[m], "t60": seen[0], "px60": seen[1]})
+            if trig is None:
+                counts["too old"] += 1
+                continue
+            st = book.record(trig, traded=True)
+            st.decision = "bought"
         now = utc(day) + 2 * DAY
         for _ in range(5):   # each stage over every trade of the day; a second pass only for what the first unlocked
             n = await book.resolve_once(now, max_checks=10**6)
@@ -440,7 +478,8 @@ def week_lines(rows: list[dict], triggers: dict[str, int]) -> list[str]:
         lines.append(f"{'robust':10}  p10 {s[len(s) // 10]:+.1f}%  p25 {s[len(s) // 4]:+.1f}%  p75 "
                      f"{s[3 * len(s) // 4]:+.1f}%  p90 {s[9 * len(s) // 10]:+.1f}%  mean without the top 1% "
                      f"{statistics.mean(trim):+.1f}%  over +1,000%: {sum(r > 1000 for r in s)}")
-    lines.append(f"triggers a day (60%+ first seen): {statistics.mean(triggers.values()):.0f}" if triggers else "")
+    lines.append(f"triggers a day (seen in range by the scanner's look): {statistics.mean(triggers.values()):.0f}"
+                 if triggers else "")
     return lines
 
 
@@ -488,6 +527,35 @@ def match_f(rows: list[dict], coins: dict, days: set[str]) -> list[str]:
     return out
 
 
+def daily_lines(book, days: set[str]) -> list[str]:
+    """Day by day, this replay's triggers and rule buys (the buy level reached, any hour) against the home PC's
+    shadow book on the same days (F: its triggers and bought_by_rule): the population check. The PC's scanner was down
+    for parts of the early days; Oct 5 on it ran all day."""
+    import csv
+
+    f: dict[str, list[int]] = {}
+    with open(ROOT / "research" / "shadow_oct16.csv", newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            d = r["time_utc"][:10]
+            if d in days:
+                x = f.setdefault(d, [0, 0])
+                x[0] += 1
+                x[1] += r.get("bought_by_rule") == "True"
+    h: dict[str, list[int]] = {}
+    for t in book.all_trades():
+        x = h.setdefault(day_of(t.ts), [0, 0])
+        x[0] += 1
+        x[1] += bool(t.closed and not t.no_entry)
+    c = getattr(book, "history_counts", {})
+    out = [f"coins crossing 60%: {c.get('crossed', 0):,}; never seen in range by a look every {POLL_S:g} s: "
+           f"{c.get('unseen', 0):,}; older than {MAX_MAX_AGE_H:g} h: {c.get('too old', 0):,}",
+           f"{'day':10}  {'triggers here':>13}  {'F':>5}  {'rule buys here':>14}  {'F':>5}"]
+    for d in sorted(days):
+        out.append(f"{d:10}  {h.get(d, [0, 0])[0]:13,}  {f.get(d, [0, 0])[0]:5,}  {h.get(d, [0, 0])[1]:14,}  "
+                   f"{f.get(d, [0, 0])[1]:5,}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     from memebot.config import Config
 
@@ -531,10 +599,12 @@ def main(argv: list[str] | None = None) -> int:
     book, store = asyncio.run(replay(coins, minutes, seconds, db))
     rows = scored(book)
     triggers: dict[str, int] = {}
-    for c in coins.values():
-        triggers[day_of(c["t60"])] = triggers.get(day_of(c["t60"]), 0) + 1
-    print(f"{len(paths)} days fetched, {len(coins):,} triggers, {len(rows):,} of the rule's buys scored "
-          f"(daytime, at the audited costs; the paper system's own replay)")
+    for t in book.all_trades():
+        triggers[day_of(t.ts)] = triggers.get(day_of(t.ts), 0) + 1
+    hc = getattr(book, "history_counts", {})
+    print(f"{len(paths)} days fetched, {len(coins):,} coins crossing 60%, {sum(triggers.values()):,} seen in range by "
+          f"the scanner's look ({hc.get('unseen', 0):,} never), {len(rows):,} of the rule's buys scored (daytime, at "
+          f"the audited costs; the paper system's own replay)")
     print("\n".join(week_lines(rows, triggers) + top_lines(rows)))
     if a.cmd == "calibrate":
         import jackpot_predictor_study as jp
@@ -546,7 +616,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"F on the same days (the home PC's shadow book): {len(f_rows)} look buys, mean "
                   f"{statistics.mean(rs):+.1f}% a buy (median {statistics.median(rs):+.1f}%), graduated "
                   f"{sum(b.grad for b in f_rows) / len(f_rows):.0%}")
-        print("\n".join(match_f(rows, coins, days)))
+        print("\n".join(match_f(rows, coins, days) + daily_lines(book, days)))
     store.conn.close()
     return 0
 
