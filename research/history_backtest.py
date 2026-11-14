@@ -411,8 +411,11 @@ def scored(book) -> list[dict]:
             continue
         grad = t.graduated_at is not None
         ret = real.renet(c0, book.result(t), grad) if real is not None and c0 is not None else book.result(t)
+        fixed = real.renet(c0, t.ret_pct, grad) if real is not None and c0 is not None else t.ret_pct
         out.append({"ts": t.entry_ts or t.ts, "day": day_of(t.entry_ts or t.ts), "ret": ret, "grad": grad,
-                    "jack": ret >= JACKPOT, "busy": (t.features.get("tape_vol_5m_sol") or 0.0) >= 100.6})
+                    "jack": ret >= JACKPOT, "busy": (t.features.get("tape_vol_5m_sol") or 0.0) >= 100.6,
+                    "mint": t.mint, "fixed": fixed, "reason": t.policy_reason or t.tick_reason or t.reason,
+                    "entry_x": (t.entry_price or t.price_sol) / GRAD_PRICE_SOL})
     return sorted(out, key=lambda r: r["ts"])
 
 
@@ -432,8 +435,57 @@ def week_lines(rows: list[dict], triggers: dict[str, int]) -> list[str]:
         lines.append(f"{'all':10}  {len(rets):5}  {statistics.mean(rets):+9.1f}%  {statistics.median(rets):+6.1f}%  "
                      f"{sum(x['grad'] for x in rows) / len(rows):9.0%}  "
                      f"{sum(x['jack'] for x in rows) / len(rows):8.1%}")
+        s = sorted(rets)
+        trim = s[:max(1, len(s) - len(s) // 100)]
+        lines.append(f"{'robust':10}  p10 {s[len(s) // 10]:+.1f}%  p25 {s[len(s) // 4]:+.1f}%  p75 "
+                     f"{s[3 * len(s) // 4]:+.1f}%  p90 {s[9 * len(s) // 10]:+.1f}%  mean without the top 1% "
+                     f"{statistics.mean(trim):+.1f}%  over +1,000%: {sum(r > 1000 for r in s)}")
     lines.append(f"triggers a day (60%+ first seen): {statistics.mean(triggers.values()):.0f}" if triggers else "")
     return lines
+
+
+def top_lines(rows: list[dict], n: int = 5) -> list[str]:
+    """The biggest results, to check by hand (a broken price shows up here first)."""
+    return [f"  top: {r['day']} {r['mint']} {r['ret']:+,.0f}% ({r['reason']}; bought at {r['entry_x']:.2f}x the "
+            f"graduation price, graduated {r['grad']})" for r in sorted(rows, key=lambda r: -r["ret"])[:n]]
+
+
+def match_f(rows: list[dict], coins: dict, days: set[str]) -> list[str]:
+    """The same coins both ways: F's own shadow trades (research/shadow_oct16.csv, already read) against this replay,
+    coin by coin, on the fixed 300 s sale at the audited costs. Also how many of F's triggers this data has."""
+    import csv
+
+    from memebot.config import Config
+    from memebot.risk.costs import CostModel
+    from memebot.strategy.boost import ShadowBook
+
+    cfg = Config()   # the costs F's studies re-net with (research/jackpot_predictor_study.load)
+    ref = ShadowBook(cfg.strategies.boost, None, costs=CostModel(cfg.execution))
+    real, c0 = ref.realistic_costs, ref.costs
+    mine = {r["mint"]: r for r in rows}
+    f_trig, f_rows = set(), []
+    with open(ROOT / "research" / "shadow_oct16.csv", newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["time_utc"][:10] not in days:
+                continue
+            f_trig.add(r["mint"])
+            if r.get("bought_by_rule") == "True" and r.get("closed") == "True" and r.get("ret_pct") not in ("", None):
+                grad = r.get("graduated") == "True"
+                f_rows.append((r["mint"], real.renet(c0, float(r["ret_pct"]), grad), grad))
+    both = [(m, f, g, mine[m]) for m, f, g in f_rows if m in mine]
+    out = [f"F's triggers on these days: {len(f_trig):,}; in this data's triggers: {len(f_trig & set(coins)):,}; "
+           f"F's closed rule buys: {len(f_rows)}, bought here too: {len(both)}"]
+    if both:
+        fs, hs = [b[1] for b in both], [b[3]["fixed"] for b in both]
+        diffs = sorted(abs(a - b) for a, b in zip(fs, hs))
+        out.append(f"  the same {len(both)} coins, fixed 300 s sale: F mean {statistics.mean(fs):+.1f}% (median "
+                   f"{statistics.median(fs):+.1f}%), here {statistics.mean(hs):+.1f}% (median "
+                   f"{statistics.median(hs):+.1f}%); gap a coin: median {diffs[len(diffs) // 2]:.1f} points, "
+                   f"within 5 points {sum(d <= 5 for d in diffs) / len(diffs):.0%}; graduated agree "
+                   f"{sum(b[2] == b[3]['grad'] for b in both) / len(both):.0%}")
+        worst = sorted(both, key=lambda b: -abs(b[1] - b[3]["fixed"]))[:3]
+        out += [f"  apart: {m} F {f:+.1f}% here {h['fixed']:+.1f}%" for m, f, _, h in worst]
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -483,16 +535,18 @@ def main(argv: list[str] | None = None) -> int:
         triggers[day_of(c["t60"])] = triggers.get(day_of(c["t60"]), 0) + 1
     print(f"{len(paths)} days fetched, {len(coins):,} triggers, {len(rows):,} of the rule's buys scored "
           f"(daytime, at the audited costs; the paper system's own replay)")
-    print("\n".join(week_lines(rows, triggers)))
+    print("\n".join(week_lines(rows, triggers) + top_lines(rows)))
     if a.cmd == "calibrate":
         import jackpot_predictor_study as jp
 
-        f_rows = [b for b in jp.load() if b.look and F_FROM <= b.day <= F_UNTIL
-                  and b.day in {p.name[4:14] for p in paths}]
+        days = {p.name[4:14] for p in paths}
+        f_rows = [b for b in jp.load() if b.look and F_FROM <= b.day <= F_UNTIL and b.day in days]
         if f_rows:
+            rs = sorted(b.ret for b in f_rows)
             print(f"F on the same days (the home PC's shadow book): {len(f_rows)} look buys, mean "
-                  f"{statistics.mean(b.ret for b in f_rows):+.1f}% a buy, graduated "
+                  f"{statistics.mean(rs):+.1f}% a buy (median {statistics.median(rs):+.1f}%), graduated "
                   f"{sum(b.grad for b in f_rows) / len(f_rows):.0%}")
+        print("\n".join(match_f(rows, coins, days)))
     store.conn.close()
     return 0
 

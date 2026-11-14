@@ -85,6 +85,11 @@ def world(tmp):
                 swaps.append((iso(g + s), 300_000_000 + n, 2, "pumpswap", "agent", "POOL1", hb.SOL, mint,
                               int(0.6 * 1e9), int(0.6 / px * 1e6), 9, 6))
     swaps.append((iso(t0), 1, 1, "raydium_amm_v4", "x", "OTHER", hb.SOL, "GRADpump", 10**9, 10**6, 9, 6))
+    # Nov 15: dust swaps priced anywhere (a 0.0005 SOL buy of 1 base unit; a big buy of next to no tokens): their
+    # prices would make the sale at g+300 a +100,000% trade
+    g = t0 + 360
+    swaps.append((iso(g + 295), 1, 3, "pumpswap", "dust", "POOL1", hb.SOL, "GRADpump", 500_000, 1, 9, 6))
+    swaps.append((iso(g + 296), 1, 4, "pumpswap", "odd", "POOL1", hb.SOL, "GRADpump", 10**9, 10, 9, None))
     write_trades(tmp / "trade_x.parquet", trades)
     write_swaps(tmp / "swap_x.parquet", swaps)
     return t0
@@ -109,7 +114,7 @@ def test_the_files_become_scored_buys(tmp_path, monkeypatch):
     grads = v2.graduated_triggers()
     msg = v2.pools_one({"path": "x/y/swap/swap_20260915T200000.parquet", "first": t0 - 3600, "last": t0 + 7200,
                         "size": 1}, grads)
-    assert "180 PumpSwap swaps" in msg and not (tmp_path / "dl.parquet").exists()    # the raydium one isn't kept
+    assert "182 PumpSwap swaps" in msg and not (tmp_path / "dl.parquet").exists()    # the raydium one isn't kept
     far = v2.pools_one({"path": "x/y/swap/swap_20260920T000000.parquet", "first": t0 + 5 * 86400,
                         "last": t0 + 5.5 * 86400, "size": 1}, grads)
     assert "no graduated trigger" in far
@@ -120,7 +125,7 @@ def test_the_files_become_scored_buys(tmp_path, monkeypatch):
     book, store = asyncio.run(hb.replay(coins, minutes, seconds, str(tmp_path / "j.db")))
     rows = {r["grad"]: r for r in hb.scored(book)}
     store.conn.close()
-    assert rows[True]["ret"] > 50 and rows[False]["ret"] < -30
+    assert 50 < rows[True]["ret"] < 300 and rows[False]["ret"] < -30     # the dust swaps left out
 
 
 def test_a_day_across_a_hole_between_files_is_skipped():

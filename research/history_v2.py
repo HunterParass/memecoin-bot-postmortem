@@ -54,6 +54,14 @@ SOL = hb.SOL
 POOL_AFTER_S = 900.0                     # pool swaps kept from the migration to 15 min after it
 MAX_GAP_S = 120.0                        # a day is used only if its span has no gap between files over this
 WORKERS = 3
+G = hb.GRAD_PRICE_SOL
+# Nov 15 (the laptop's first run: means of +900% a buy over a +0.5% median): a pool price is a swap's SOL over its
+# tokens, so a dust swap gives any price at all. Kept: swaps of 0.001 SOL+ priced within 0.05x-50x the graduation
+# price (the buyback lifts a pool ~1.5-3x in its first minutes; a 50x in 15 minutes is a broken row). The curve can't
+# trade above the graduation price on a standard curve: a curve price over 1.2x it is a non-standard curve's row.
+MIN_POOL_SOL = 0.001
+POOL_PX = (0.05, 50.0)
+CURVE_MAX_X = 1.2
 RATE_MB = 15                             # MB/s a download, so the bot's own feeds on the same line keep their room
 
 
@@ -318,11 +326,13 @@ def cmd_build(days: list[str]) -> None:
             continue
         rows = c.sql(f"""
 WITH coin AS (SELECT * FROM '{src.as_posix()}' WHERE kind = 'c'),
-curve AS (SELECT mint, ts, slot, tx_index, px, sol, false AS pool FROM '{src.as_posix()}' WHERE kind = 't'),
+curve AS (SELECT mint, ts, slot, tx_index, px, sol, false AS pool FROM '{src.as_posix()}'
+           WHERE kind = 't' AND px <= {CURVE_MAX_X * G!r}),
 w AS (SELECT mint, ts AS t60, t85, g FROM coin),
 pl AS (SELECT p.mint, p.ts, p.slot, p.tx_index, p.sol / p.tok AS px, p.sol, true AS pool
        FROM read_parquet('{pools.as_posix()}', union_by_name = true) p JOIN w ON p.mint = w.mint
-       WHERE w.g IS NOT NULL AND w.t85 IS NOT NULL AND p.tok > 0 AND p.sol > 0),
+       WHERE w.g IS NOT NULL AND w.t85 IS NOT NULL AND p.tok > 0 AND p.sol >= {MIN_POOL_SOL}
+         AND p.sol / p.tok BETWEEN {POOL_PX[0] * G!r} AND {POOL_PX[1] * G!r}),
 j AS (SELECT x.*, w.t85, w.g FROM (SELECT * FROM curve UNION ALL SELECT * FROM pl) x JOIN w USING (mint)
       WHERE w.t85 IS NOT NULL AND x.ts >= w.t60 - 900 AND x.ts < w.t85 + 245 * 60),
 -- Nov 14: the dataset leaves tx_index empty on some rows (thousands a file); a null key made a bar's open or close
