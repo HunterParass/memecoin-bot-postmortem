@@ -145,4 +145,8 @@ def day_trades(lab, day: str, conservative: bool = False) -> list[dict]:
     if conservative and failed and rows:
         cost = failed * FAILED_TX_PCT / len(rows)
         rows = [{**x, "ret": x["ret"] - cost} for x in rows]
+    elif conservative and failed:             # a day of failed buys and no trade: one row carries their cost
+        t0 = float(u["seen_ts"].min())
+        rows = [{"mint": f"(failed buys {day})", "day": day, "entry_ts": t0, "exit_ts": t0, "size": 1.0,
+                 "ret": -failed * FAILED_TX_PCT, "why": "failed buys"}]
     return rows

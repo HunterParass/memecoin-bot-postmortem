@@ -4,7 +4,8 @@ and that day's lab.curve / lab.pools only.
 
 - FINALISTS: unpriced graduates left out (as qlab's NO_POOL coins are).
 - CONSERVATIVE: the same trades, an unpriced graduate at -100%, and every unfilled buy (the curve completed within
-  the 2 s) charged one failed transaction (0.15% of a stake), spread over the day's trades.
+  the 2 s) charged one failed transaction (0.15% of a stake), spread over the day's trades (a day with failed buys
+  and no trade gets one row carrying their cost, as strat-pool's conservative.py does).
 
 Tries: strat-pool's 67 variants plus this one (68): it was built after seeing theirs.
 """

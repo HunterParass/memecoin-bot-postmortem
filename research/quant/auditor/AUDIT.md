@@ -1,27 +1,33 @@
 # The quant round's red team (auditor), Nov 15
 
 What this is: every agent's code read for leaks, and each agent's most striking claim re-checked with my own code
-(this folder), on discovery days only. QLAB_FINAL_EXAM was never set; no holdout day was read. Rounds: 04:41, 05:15
-(this file is updated each round; the newest round's notes are at the end).
+(this folder), on discovery days only. QLAB_FINAL_EXAM was never set; no holdout day was read. The rounds ran from
+04:41 to ~06:50; this file grew a section each round, and the newest is at the end. This summary is current.
 
 ## Ranked: how much each finding could inflate a reported result
 
 | # | agent | finding | inflates by | status |
 |---|---|---|---|---|
-| 0 | strat-pool | the CANDIDATE (late-curve-99 stop20 tp1.7 day, +4.01%): failed buy attempts free, unpriced graduates dropped, 3 gap coins kept by a later TP | +1.3 points: conservative line +2.68% (P 0.044 for 67 tries), not a candidate | lead told; details below (round 3) |
-| 1 | strat-pool | "today's exit" holds at 1.1x the ENTRY, the bot at 1.1x the GRADUATION price | ~+1 point a trade on every TODAY-exit variant (R0 rebuilt -0.93% vs the book's -1.71%) | fixed (R7 kept as its own variant) |
-| 2 | all filters | the book prices 44% of the buys before the bot's look; a filter that tracks entry timing earns a book artifact | up to +4 points a buy on the earliest-priced tenth, -3 on the latest | open (cross-cutting) |
-| 3 | strat-wild | knn25>0 (+8.11%) is not a leak but is about a 1-in-40 result with 20 variants counted; finalist has no 2-slot cap and no night skip | the claim's significance (P 0.016 reads as 0.025 under a null; 0.065 without the top 1%) | not a leak |
-| 4 | exits | finalists chosen on all of discovery; the pop sale's later weeks lose | pop sale +1.92 all discovery, -1.32 on the check weeks | reporting |
-| 5 | filter-tape | finalists picked from a 76-feature screen; the final report line ran with tried=1 | the bar (P threshold) only; the effect itself re-checks | reporting |
-| 6 | filter-crowd | walk-forward lines scored with tried=1; frozen logit's discovery line is in-sample (said so) | the bar only | reporting |
-| 7 | strat-pool | the agent's wallet is picked from the whole 15-min window (future swaps) | small, unknown sign | open |
-| 8 | strat-wild, exits | a missing pool price falls back to a later swap (up to 15 s ahead / the first swap) | tiny | open |
-| 9 | filter-ml | the rule's closed-trade features (rule_mean_6h...) count a trade at exit_ts; its `ret` needs the g+300 price, up to ~60 s later | tiny | open |
-| 10 | strat-curve | the race cut drops entries using g (the future) | deflates (the book's raced trades average +15.9%) | open, conservative |
+| 1 | strat-pool | its CANDIDATE (late-curve-99 stop20 tp1.7 day, +4.01%): failed buys free, unpriced graduates dropped, 3 gap coins kept by a later TP (R3.1) | +1.3 points: conservative +2.68% (P 0.044 for 67 tries), not a candidate | gap bug fixed; conservative line added |
+| 2 | strat-pool, pool-lp | "today's exit" held at 1.1x the ENTRY; the bot holds at 1.1x the GRADUATION price | ~+1 point a trade on every TODAY-exit line (R0 -0.93% vs the book's -1.71%) | strat-pool fixed (R7 kept, counted); pool-lp fixed |
+| 3 | all filters (qlab) | the book prices 44% of buys before the bot's look; timing features can keep the early-priced buys (C1) | up to +4 points a buy on the earliest tenth | qlab ret_look added; exam scores filters on both |
+| 4 | exam.py | every finalists.py ran in one interpreter; same-named helpers (poolsim) clash | a finalist scored on another agent's module, or every day failing | fixed: a subprocess per agent |
+| 5 | strat-wild | knn_look (+9.09%) and look_gbm (+6.17%): no leak, reproduced exactly; 2% and 20% of label shuffles reach them | the claims' significance; 29% of kNN trades at night | not a leak; likely luck |
+| 6 | exits | finalists chosen on all discovery; the pop sale and the g+30 sale lose on the check weeks | pop sale +1.92 all discovery, -1.32 on the check weeks | reporting; dead_coin real but +0.22 |
+| 7 | filter-tape, filter-crowd | finalists from wide screens scored with tried=1 (tape), walk-forward lines at tried=1 (crowd) | the bar only; filter-tape's effect re-checks (+2.0 points, random-skip p 0.002) | tape fixed (1,030 tries) |
+| 8 | strat-pool, late-curve, replicator, pool-lp | the buyback agent's wallet picked from the whole 15-min window | small, unknown sign; live the signer or burn tags it | open, noted for the exam |
+| 9 | strat-wild, exits | a missing pool price takes a later swap (up to 15 s / the first swap) | tiny (9 of 426 kNN graduates) | open |
+| 10 | all pool pricers | qlab's pool px is a swap's average price, not the price after it (skipped-coins' finding) | ~1% a swap on ordinary pools; 3x after instant graduates' creator buys | the 5-s finalist re-checked: +7.22% |
+| 11 | filter-ml | closed-trade features count a trade at exit_ts; its `ret` needs the g+300 price, up to ~60 s later | tiny | open |
+| 12 | strat-curve | the race cut drops entries using g | deflates (raced trades average +15.9%) | open, conservative |
 
-Nothing found so far is a hard leak that turns a loser into a winner. Every finalist's features or labels that I
-rebuilt from qlab matched to the last digit (strat-wild's events; filter-tape's quiet rule to +0.3 points).
+Nothing found is a hard leak that turns a loser into a winner. Every feature and label I rebuilt from qlab matched,
+mostly to ~1e-8: strat-wild's events and look features, strat-pool's 10 trades by hand, filter-tape's quiet rule to
++0.3 points, exits' dead_coin to +0.03.
+
+**The round's strongest line came out of the audit** (R5-R7): strat-pool's rule on the bot's own 5-s scanner clock,
+frozen here as `late_poll99_tp17_day`. It makes +7.62% on 601 trades, conservative +6.64%, P 0.000 for 68 tries,
+and it holds through every stress below. Its holdout is the exam's.
 
 ## Cross-cutting
 
@@ -178,7 +184,7 @@ line beside the line with no cap, the way strat-curve's run.py does.
 - `missing_buys.py`-`missing_buys4.py`: the look's buys the book doesn't hold (R3.3).
 - `dead_coin.py`: exits' dead_coin rebuilt.
 
-## Round 3 (05:10-05:25): strat-pool's candidate, finalists.py of every agent, the baseline's missing buys
+## Round 3 (~05:05-05:25): strat-pool's candidate, finalists.py of every agent, the baseline's missing buys
 
 ### R3.1 strat-pool's CANDIDATE: late-curve-99 stop20 tp1.7 day
 
@@ -283,7 +289,7 @@ score the eligible set, so this does not change them. For new strategies, the li
   wallets(), which hasn't landed, so nothing is scored yet. One bias to note when it runs: every record is built
   only on coins that crossed 60%, so a wallet that buys everything early looks skilled.
 
-## Round 4 (05:25-05:45): strat-wild's two finalists (wild_knn_look, wild_look_gbm)
+## Round 4 (~05:25-05:35): strat-wild's two finalists (wild_knn_look, wild_look_gbm)
 
 `wild_knn.py`, `wild_knn2.py`, `wild_gbm.py`: my own kNN, my own 2-slot simulation, my own LightGBM refit, on
 features I rebuilt from qlab.
@@ -318,7 +324,7 @@ features I rebuilt from qlab.
    - Null: with the outcomes shuffled within each day, 2 of 10 refits beat it (null mean +0.82%, max +8.60%).
    - Verdict: no leak; indistinguishable from luck.
 
-## Round 5 (05:40-05:50): strat-pool's rule on the scanner's own 5-s clock
+## Round 5 (~05:30-05:40): strat-pool's rule on the scanner's own 5-s clock
 
 `late_poll.py`, `late_poll2.py`, `late_poll3.py`. strat-pool decides at the curve trade's own second, which needs a
 trade stream. The bot's scanner looks every 5 s and sees the seconds that are over. The same rule on that clock:
@@ -344,3 +350,148 @@ after seeing theirs, so it counts as one more try.
 - **No leak found.** It is the strongest line of the round on discovery, and it needs only the bot's own clock.
   The holdout decides. Before any live use: the 2-position cap (most open is low) and a check that a 5-s look
   plus a 2-s landing really fills at the curve's price this close to completion.
+
+## Round 6 (~05:40-05:45): the auditor's frozen finalist (the lead's request)
+
+`finalists.py` and `aud_late.py` (the engine, loaded under its own module name), checked by `check_finalists.py`
+through `exam.rows_of('auditor', qlab.days(), [])`. FINALISTS = CONSERVATIVE = {"late_poll99_tp17_day"}.
+
+- The rule, exactly as round 5 scored it:
+  - The 5-s look: from the look after the first 0.99-1.01 G trade, the first look whose last visible trade
+    (ts <= look - 1) is at 0.99-1.01 G on a curve not yet complete.
+  - The universe: standard curves, creator fee <= 1%, <= 12 h old, from seen_ts (check_entry on every look).
+  - The buy fills at fill_curve(look), with no buy if the curve completed. No fill in 00-05 UTC (the fill hour).
+  - The curve stop: sold 2 s after the first trade at 0.8x the fill, else the 2 h stop.
+  - The pool: sold 2 s after the first swap at 1.7x the fill if that swap comes before g+300, else at a fixed g+302.
+  - Nothing is fitted. It reads lab.day_coins(day) and that day's lab.curve/lab.pools only.
+- CONSERVATIVE: an unpriced graduate counts -100%, and every unfilled buy costs one failed transaction (0.15% of a
+  stake), spread over the day's trades (a day with no trades drops its failed buys' cost).
+
+```
+late_poll99_tp17_day (discovery): 601 trades on 29 days, mean +7.62% (90% +4.92 to +10.63), median +12.35%, without the top 1% +6.19%, weeks up 5/5, +45.8 stakes; P(mean<=0) 0.000 vs 0.0007 for 68 tries -> CANDIDATE | errors: [] | most open 3
+late_poll99_tp17_day CONSERVATIVE (discovery): 606 trades on 29 days, mean +6.64% (90% +3.77 to +9.78), median +11.16%, without the top 1% +5.21%, weeks up 5/5, +40.3 stakes; P(mean<=0) 0.001 vs 0.0007 for 68 tries -> CANDIDATE | most open 3
+```
+
+- **Tries: 68**, strat-pool's 67 variants plus this one. It was built after seeing their results, so it inherits
+  their search. My own stress lines (latency, fills, the conservative pricing, the halves) are checks on this one
+  rule, not new variants to choose from.
+- **Coins BOOST's scanner skips:** 30 of the 601 trades are on coins BOOST skips at its first look (27 past 97%,
+  3 more than 15% under the high). They average +2.03%, the rest +7.91%.
+- Matches the research build (late_poll.py / late_poll2.py) exactly on both lines.
+- **The late-curve agent's harshest stress** (on the trade-stream version, out/buyfill.md): filling the buy at the
+  window's highest curve price takes 0.99 to -1.71% and 0.997 to +1.62%. Our own 0.07 SOL would complete the curve
+  on 9-36% of fills (+11% to +13% on those). Both are rerun on this rule in round 7 (`late_poll4.py`).
+
+## Round 7 (~05:45): those two stresses on the 5-s rule
+
+| line | trades | mean | without the top 1% | P(mean<=0) |
+|---|---|---|---|---|
+| the buy at the highest curve price in [look-1, look+2] | 601 | +5.90% | +4.50% | 0.001 |
+| the same, CONSERVATIVE | 606 | +4.93% | +3.54% | 0.003 |
+| without the 111 fills (18%) our own 0.07 SOL would complete (fill >= 0.9988 G) | 490 | +8.26% | +6.90% | 0.000 |
+
+The trade-stream version fails the worst-buy stress (-1.71%); the 5-s rule doesn't. Partial fills at the very top
+(those 111 average +4.81%) don't carry it either.
+
+Two more checks on the 5-s rule:
+- **Pool sales at what sellers got** (`late_sellpx.py`). qlab prices a sale at the last swap, mostly a buy during the
+  buyback, and a buy's reported SOL may include the pool fee while a sale's is net of it. Pricing every pool sale
+  at the nearest sell swap instead, with qlab's sell cost still charged (pessimistic where the fee then counts
+  twice): 601 trades, +6.36% (90% +3.61 to +9.42), without the top 1% +5.01%, P 0.000. TP sales go from +67.3% to
+  +64.4%; g+302 sales from -10.7% to -11.4%.
+- **The curve price is the marginal one.** history_v2.py:363 prices a curve trade at virtual SOL / virtual tokens
+  from the event (the curve after the trade), so a fill at the last trade's price is the price the next buyer pays.
+- Its trades: no coin twice; 5-35 a day (median 21); held a median 306 s (p90 389 s); at most 3 open.
+- Independent agreement on discovery:
+  - the late-curve agent's 5-s look (out/mech_poll.txt) finds the same 601 trades, +7.64% on the 600 it shares;
+  - the replicator rebuilt strat-pool's trade-stream rule blind at +3.86% (mine +3.76%, theirs +4.01%).
+
+## Round 8 (~05:45-06:00): the new lanes (skipped-coins, pool-lp's scalp, late-curve's finalists)
+
+**skipped-coins** (origin/quant/skipped-coins, ce8056e; instant graduates traded in the pool):
+- Clean: the decision at g+30 uses swaps with t <= 30 only; the buy is the pool's price after the last swap by g+32;
+  the sale is at g+302.
+- The universe needs the coin never seen on the curve (seen_ts empty), standard, graduated, and with more than 2
+  swaps by g+30. All of that is known at g+30, and there is no survivorship: an instant graduate crosses 60% in its
+  graduating trade.
+- The frozen model is fitted on all discovery, so the exam's discovery rerun (+30%) is in-sample. Its RESULTS say so;
+  the honest line is the weekly walk-forward (+4.55%, P 0.001 vs 0.0007 for 72 tries; +1.34% at 4 s latency).
+- **Its finding matters to every pool study:** qlab's pool px is sol/tok, the swap's AVERAGE price. On a
+  constant-product pool the price after the swap is the average x (SOL reserve after / before). After a 300-700 SOL
+  creator buy, the raw px is 3.3x off. For ordinary graduates (~85-100 SOL pools, ~1 SOL swaps) the gap is ~1% a
+  swap. Rerun on the 5-s finalist with the price after each swap (`late_postpx.py`, below).
+
+**pool-lp's drained-pool scalp** (3a341df: buy 1-3 s before the agent's next buy is due when the pool's effective
+SOL is at most 21-23, sell 2 s after that buy; +3.28% on 269 trades, 170 tries):
+- Clean: "due" is the last agent buy plus the median of its earlier gaps (causal). Its own lookahead trap ("the
+  agent will buy again") was found and removed. The budget left is the fixed 17.585 SOL less what's been seen. Fills
+  use its rebuilt pool (state at t+2 s with our own impact), not the average px. At most 1 position open.
+- Open: the agent's wallet is chosen as the one whose buys add up to 17.585 SOL over the whole window, a future
+  total; live, the burn tags each agent buy as it lands. Worth +0.007-0.02 SOL a day, so it changes nothing that
+  matters.
+- Its pool-lp strategies.py:249/:260 1.1x-entry hybrid bar (round 3) is now listed in its own traps as fixed.
+
+**late-curve's finalists** (the 5-s look at 99% and 99.7% via its lc.sim; and the trade-stream 99.7% / 99.5%):
+- Clean: the TP fires only before the agent sale's decision, so strat-pool's gap bug can't happen
+  (lc._pool_legs). Fills are 2 s after the trigger; the buy is refused if the curve completed.
+- Open: the agent's sale times come from strat-pool's whole-window agent wallet (ps.agent_index); the signer would
+  tag them live. Its 99.7% level was chosen on Aug 10-30 among 97-99.9% (counted in its 133 tries).
+
+**Two last stresses on the 5-s finalist** (`late_postpx.py`, `late_phase.py`):
+
+| line | trades | mean | without the top 1% | P(mean<=0) |
+|---|---|---|---|---|
+| pool prices after each swap, opening reserve 85 / 70 / 100 SOL | 601 | +7.22% / +7.24% / +7.19% | +5.76% / +5.79% / +5.74% | 0.000 |
+| the 5-s grid shifted by +1 / +2 / +3 / +4 s | 596 / 622 / 626 / 624 | +7.71% / +7.28% / +6.43% / +6.08% | +5.94% / +5.41% / +4.95% / +4.60% | 0.001 |
+| a 10-s grid | 444 | +9.23% | +7.74% | 0.000 |
+
+It doesn't depend on where the grid falls, on the pool's average-vs-after price, or on a fast scanner.
+
+The speed agent's ask (paper fills sooner than 2 s; `late_lat1.py`):
+
+| line | trades | mean | without the top 1% | P(mean<=0) |
+|---|---|---|---|---|
+| every fill at 1 s | 669 | +7.81% | +6.61% | 0.000 |
+| the buy at 1 s, sales at 2 s | 669 | +7.91% | +6.59% | 0.000 |
+
+A faster fill buys more coins (fewer complete first) at the same edge.
+
+**Wallets landed (~06:06, every day, holdout included).** qlab.wallets guards the holdout, as the other loaders
+do. The lead's exam-prep files (outcomes_holdout.parquet, look_prices_holdout.parquet, 05:52) now sit in the data
+folder. No agent code reads either around qlab: I grepped every worktree's research/quant for
+QLAB_FINAL_EXAM, outcomes_holdout, look_prices_holdout and holdout dates, and found only docstrings.
+strat-curve's new wallet-based early entries (scurve_entries.py:265-273) end every entry by t60 + 1 h less the hold,
+so coins that never reached 85% (wallets only, to t60 + 1 h) and survivors are priced alike.
+
+- **wallets() holds every trigger coin** (`wallet_cover.py`, 8 discovery days): 100% of the seen, standard
+  coins, those that never reached 85% included. The early universes have no survivorship from missing coins.
+- The early results look like an honest universe: strat-curve's early entries lose -5% to -8% (164 tries), and
+  strat-wild's reference "every coin at 60%" loses -11.1%. strat-wild's early models are near noise: early_gbm>20
+  cap2 +6.87% (P 0.061) and early_look_gbm_at120 cap2 +5.47% (P 0.049), both against 0.0013 for 40 tries. Its
+  early labels all end by t60 + 59 min whatever the coin did, and its features use t85 only once it has happened
+  (wild.py coin_features).
+- strat-wild's third finalist **wild_early_gbm** (01186ea): its finalists.py loads a model fitted on the days before
+  each discovery day and, after discovery, the one fitted on every discovery day (models/early_look_gbm*.txt).
+  Nothing is fitted at exam time. It reads the day and the 2 before through lab.day_coins/curve/wallets/pools,
+  buys at <= 97% at the 120-s event, and holds 2 slots. Clean as read. Its walk-forward line is the honest one:
+  +5.47% (P 0.049 for 40 tries).
+- filter-crowd's new wallet finalists **crowd-farmer** (skip when wallets that sold into an earlier closed coin's
+  buyback in the last 7 days hold most of the coin) and **crowd-curve-or-farmer**:
+  - The registry's farm facts are dated at each wallet's first sale into a buyback (features.py `_farm_facts`), and
+    a lookup counts only facts older than the decision less 1 s, never the coin itself.
+  - The agent is excluded as "the biggest buyer over g..g+330", which uses the window's future, but the agent never
+    sells, so no farmer fact depends on it.
+  - At the exam it rebuilds the 7-day registry through lab.wallets/pools (holdout days unlocked then).
+  - Its threshold is the 80th percentile on Aug 17+ discovery, a fixed share of a hypothesis named before the
+    wallets were read; 429 tries counted.
+  - Clean as read. Its discovery lines are -0.45% and +1.95% (not candidates); ret_look reported too.
+- **copy-trade** (origin/quant/copy-trade, e65f1cb): its two finalists are filters on the rule's buys.
+  - known_share_q25 / smart_share_q50: skip when the share of the coin's buyers with a settled record (or a skilled
+    one) is under a quantile of the last 3 wallet-days' feature values.
+  - That cut is recomputed each day from earlier days' features, never from outcomes. It's causal, but not "frozen"
+    in the BRIEF's letter.
+  - The record counts a wallet's coin only once its result is known (g+900, or t60 + 2 h); it was checked against a
+    brute-force recount.
+  - **Its RESULTS were run on 18 of the 29 discovery wallet days** (the upload was partial at 06:07). All 29 are
+    there now, so the exam's discovery rerun will not match its reported lines. Re-score before reading them side by
+    side.
