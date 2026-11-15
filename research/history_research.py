@@ -572,15 +572,23 @@ def main(argv: list[str] | None = None) -> int:
           f"loading and replaying {len(paths)} days ({paths[0].name[4:14]} to {paths[-1].name[4:14]}): the slow part",
           flush=True)
     t0 = time.time()
-    coins, minutes, seconds = hb.load_days(paths)
-    latest = max([c["t60"] for c in coins.values()]
-                 + [b[-1][0] for d in (minutes, seconds) for b in d.values() if b], default=0.0)
+    # Nov 16: one day in memory at a time (the reviewer's replay_paths: all 58 days at once is several GB on a
+    # laptop). A first pass keeps only each coin's first 60% trade and graduation (P's G) and checks the blind.
+    coins: dict[str, dict] = {}
+    latest = 0.0
+    for path in paths:
+        day_coins, minutes, seconds = hb.load_days([path])
+        for m, c in day_coins.items():
+            coins.setdefault(m, {"t60": c["t60"], "g": c.get("g")})
+        latest = max([latest] + [c["t60"] for c in day_coins.values()]
+                     + [b[-1][0] for d in (minutes, seconds) for b in d.values() if b])
+        del day_coins, minutes, seconds
     if latest >= hb.BLIND_FROM:
         print(f"REFUSED: the loaded rows reach {hb.stamp(latest)} UTC, the blinded window: nothing replayed")
         return 1
     tmp = Path(tempfile.mkdtemp(prefix="history_research_"))
     try:
-        book, store = asyncio.run(hb.replay(coins, minutes, seconds, str(tmp / "scratch_journal.db")))
+        book, store = asyncio.run(hb.replay_paths(paths, str(tmp / "scratch_journal.db")))
         try:
             trades = book.all_trades()
             loaded = {p.name[4:14] for p in paths}

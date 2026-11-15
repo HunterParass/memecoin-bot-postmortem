@@ -118,3 +118,37 @@ python research\history_backtest.py replay
 
 `calibrate` scores Sep 25 - Oct 7 both ways (this data against F); `replay` prints every week from Aug 10. Both are
 before the blind.
+
+## Nov 16: the review before the next run (two real trade files, Oct 5 03:28 - Oct 6 03:28 UTC, against F)
+
+**Why the populations differed.** Of 1,302 coins with a curve trade at 60%+ in 20.5 h:
+
+| Coins | Share | What they are | F saw |
+|---|---|---|---|
+| 307 | 24% | not a standard curve (298 pay Mayhem's fee wallets; constant product 1.2x-66x off) | 0 |
+| 399 | 31% | bought to graduation at once (295 by their first 60% trade, 104 within 5 s) | 2 |
+| 594 | 46% | ordinary coins | 359 |
+
+- A 5 s look at the curve finds 511 of the ordinary ones in range. F's scanner read pump.fun's old list of the 100
+  most recently traded coins and found 361 (65%): a median 15 s after the first 60% trade, 10% of the coins that
+  stayed at 60%+ under 5 s, 70-80% of those that stayed minutes. So ~1.4x more triggers and candle entries here than
+  in F is expected.
+- Graduated: 60% of triggers here (F 63%), 85% of candle entries (F 83%). The earlier 67% was the Mayhem curves:
+  182 of them "reached 85%" on their bent prices and none graduated.
+- Graduation here is pump.fun's own pool time within a second (227 of 227 coins: -1 to +3 s).
+
+**What changed.**
+
+1. The bot's own look at 85% is emulated (`history_backtest.look`, the engine's rules on 5 s scans). Before, every
+   candle entry counted as the rule's buy; on F (Oct 9-14) the look refused 161 of 540 entries and those lost 20% a
+   trade against +4% for the rest.
+2. The scanner's first look is worked out in the curve pass from every trade, for every coin (before: only for
+   coins at 85% within 4 minutes; the others were taken as seen).
+3. A coin is judged once across days; a graduated coin with no pool trade in the data is left out and counted; a
+   candle entry whose coin graduates within 10 s of the buy candle's start is left out as live mostly misses it
+   (`RACE_S`; the read prints the result with them kept).
+4. Every step is versioned and written whole: `all` after an update redoes what changed. The scratch journal's
+   write-ahead log is cleared. Days are replayed one at a time (memory).
+
+**Measured, not applied.** pump.fun's candles fit this data's minutes best with its clock one second ahead of
+block time (90 of 91 entries in the same candle against 85 of 89).

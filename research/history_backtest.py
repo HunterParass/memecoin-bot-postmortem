@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import bisect
+import collections
 import gzip
 import json
 import math
@@ -251,11 +252,19 @@ def fetch(days: list[str], watch: float, buy: float) -> None:
         t0 = time.time()
         rows, meta = run_sql(day_sql(day, watch, buy))
         blob = gzip.compress(json.dumps(rows, separators=(",", ":")).encode())
-        path.write_bytes(blob)
+        write_whole(path, blob)
         coins = sum(r["kind"] == "c" for r in rows)
         print(f"{day}: {coins} triggers, {len(rows):,} rows, {meta.get('result_set_bytes', 0) / 1e6:.1f} MB at Dune, "
               f"{len(blob) / 1e6:.1f} MB saved, credits {meta.get('execution_cost_credits', '?')}, "
               f"{time.time() - t0:.0f} s")
+
+
+def write_whole(path: Path, blob: bytes) -> None:
+    """A file that is either complete or absent: an interrupted run (Ctrl-C, a full disk) left half a day file that
+    the next run took for a finished one and then couldn't read."""
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_bytes(blob)
+    os.replace(tmp, path)
 
 
 def days_between(a: str, b: str, every: int = 1) -> list[str]:
@@ -271,9 +280,15 @@ def days_between(a: str, b: str, every: int = 1) -> list[str]:
 class HistoryApi:
     """The shadow book's lookups (pump.fun's swap-api shape: graduated_at, candles, trades_between, trades_before)
     answered from the fetched bars: a 1-second bar is one trade row at its close; outside the seconds kept, a
-    minute's close stands for that minute."""
+    minute's close stands for that minute (stamped at its last second, so it is never read before it happened).
+    Every stretch reads as complete: live, a coin with over 3,000 trades between its buy and its sale is scored on
+    pump.fun's 1-second candles instead (ShadowBook.hybrid_seconds_once): the same prices by another road."""
 
     def __init__(self, coins: dict[str, dict], minutes: dict[str, list], seconds: dict[str, list]):
+        self.set(coins, minutes, seconds)
+
+    def set(self, coins: dict[str, dict], minutes: dict[str, list], seconds: dict[str, list]) -> None:
+        """One day's coins and bars at a time (Nov 16: every day at once was several GB on the laptop)."""
         self.coins, self.minutes, self.seconds = coins, minutes, seconds
         self._ticks: dict[str, list] = {}
 
@@ -293,6 +308,15 @@ class HistoryApi:
                      if m[0] not in covered]
             self._ticks[mint] = sorted(rows, key=lambda r: r[0])
         return self._ticks[mint]
+
+    def curve_closes(self, mint: str) -> list[tuple[float, float]]:
+        """(second, last curve price in it), for the look where the day file doesn't carry it (Dune's rows)."""
+        g = self.coins[mint].get("g")
+        secs = self.seconds.get(mint, [])
+        covered = {s[0] - s[0] % 60 for s in secs}
+        rows = [(s[0], s[4]) for s in secs if not s[6]]
+        rows += [(m[0] + 59, m[4]) for m in self.minutes.get(mint, []) if m[0] not in covered and not m[6]]
+        return sorted(r for r in rows if g is None or r[0] < g)
 
     async def trades_between(self, mint: str, since_s: float | None, before_s: float, pages: int = 10):
         rows = [r for r in self.ticks(mint) if (since_s is None or r[0] >= since_s) and r[0] < before_s]
@@ -316,6 +340,11 @@ def load_days(paths: list[Path]) -> tuple[dict, dict, dict]:
                 coins[m] = {"t60": float(r["ts"]), "px60": px60, "created": r.get("created"),
                             "t85": r.get("t85"), "g": r.get("g"), "tape_vol": float(r.get("vol") or 0.0),
                             "tape_n": int(r.get("n") or 0), "k": r.get("k"), "cfee": r.get("cfee")}
+                # Nov 16 (history_v2's rows): the scanner's first look that finds the coin, from every trade, and
+                # the bot's own look at the buy level. Absent from Dune's rows: worked out from the bars instead
+                for key in ("seen", "look"):
+                    if key in r:
+                        coins[m][key] = r[key]
             else:
                 bar = bar_of(r)
                 if bar is not None:
@@ -356,7 +385,14 @@ def merged(bars: list[list]) -> list[list]:
 
 
 POLL_S = 5.0   # the scanner looks every scan_interval_s (Config().strategies.boost.scan_interval_s)
+LOOK_LAG_S = 1.0   # a look sees the trades of the seconds that are over (block times are whole seconds)
 STANDARD_K_TOL = 0.02   # memebot/strategy/boost.py standard_curve()
+# Nov 16 (two real trade files against F, Oct 5): live, the shadow book looks a coin up as it happens. One that
+# graduates seconds into the minute after its first 85% close is mostly found graduated before pump.fun serves that
+# minute's candle, and is then "never bought" for good (replay_variant: no next candle, graduation known). On 37 such
+# coins F entered 11 of the 26 that graduated under 20 s into that minute and 20 of the 21 later ones. A replay with
+# every candle in hand buys them all, at the top; the cut below drops as many as it wrongly keeps on those coins.
+RACE_S = 10.0
 
 
 def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97,
@@ -366,7 +402,9 @@ def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97,
     `below_peak_pct` under its high since it first crossed `entry`, it is skipped for good. None for a coin it never
     triggers on: one that jumps past 97% or graduates between looks, or spikes and falls back before the look (Nov 15:
     the laptop's run counted ~1,400 coins a day crossing 60%, ~4x the home PC's scanner on full days). A coin still
-    under the buy level minutes after its first 60% trade is judged at the first look after that trade."""
+    under the buy level minutes after its first 60% trade is judged at the first look after that trade.
+    Only for day files without the curve pass's own sighting (Dune's rows): history_v2 works it out from every trade
+    (`seen`), since these 1-second bars start at the first 85%, minutes after the trigger for most coins."""
     t60, t85, g = c["t60"], c.get("t85"), c.get("g")
     first = math.ceil(t60 / POLL_S) * POLL_S
     if t85 is None or t85 - t60 > SEC_LEAD_S or not secs:
@@ -390,7 +428,67 @@ def sighting(c: dict, secs: list | None, entry: float = 0.60, top: float = 0.97,
     return None
 
 
-def trigger_of(mint: str, c: dict):
+def first_look(closes: list[tuple[float, float]], g: float | None, entry: float = 0.60
+               ) -> tuple[float, float, float] | None:
+    """(time, price, high so far) at the scanner's first look that finds the coin at `entry` or more of the graduation
+    price and still on its curve; `closes` are (second, last curve price in it) from its first trade at that level on.
+    A look at p sees the seconds over by then (LOOK_LAG_S) and nothing of a coin that has completed. The plain-Python
+    twin of history_v2's SQL (which reads every trade, so its high is each trade's, not each second's close)."""
+    high = 0.0
+    for i, (ts, px) in enumerate(closes):
+        high = max(high, px)
+        p = math.ceil((ts + LOOK_LAG_S) / POLL_S) * POLL_S
+        if px < entry * GRAD_PRICE_SOL or (i + 1 < len(closes) and closes[i + 1][0] + LOOK_LAG_S <= p):
+            continue
+        if g is not None and g + LOOK_LAG_S <= p:
+            return None
+        return p, px, high
+    return None
+
+
+def look(closes: list[tuple[float, float]], p0: float, g: float | None, buy: float = 0.85, top: float = 0.97,
+         check_s: float = 15.0, wait_s: float = 7200.0) -> tuple[str, float]:
+    """(decision, time) of the bot's own look at the buy level, as Engine._boost_pending_check makes it on its scans
+    (every POLL_S from the trigger at `p0`): the coin is watched for `wait_s`; the first scan that finds it at `buy` or
+    more starts the clock, the scan `check_s` later buys it if it is at `buy`..`top` then, else the bot looks again
+    every 60 s; a coin that completes its curve first can't be bought ("graduated before 85%", "graduated during the
+    15s wait at 85%"). `closes`: (second, last curve price in it) from the trigger's own second on. The decision's
+    words are the engine's, so memebot.strategy.boost.decision_class reads them as it reads the journal's.
+    Nov 16: without this every shadow entry counted as the rule's buy. On F (Oct 9-14) the bot's look refused 161 of
+    the shadow book's 540 entries, and those lost 20% a trade against +4% for the 379 it bought."""
+    stamps = [c[0] for c in closes]
+    first = due = None
+    p = p0 + POLL_S                                   # the trigger's own scan checks the watched coins before it
+    while True:
+        if p - p0 > wait_s:
+            return (f"never reached {buy:.0%}" if first is None else "no look in range before the wait ran out"), p
+        if g is not None and g + LOOK_LAG_S <= p:
+            return (f"graduated during the {check_s:.0f}s wait at {buy:.0%}" if first is not None
+                    else f"graduated before {buy:.0%}"), p
+        i = bisect.bisect_right(stamps, p - LOOK_LAG_S) - 1
+        x = closes[i][1] / GRAD_PRICE_SOL if i >= 0 else 0.0
+        if x >= buy and first is None:
+            first, due = p, p + check_s
+        if check_s > 0:
+            if first is not None and p >= due:
+                if buy <= x <= top:
+                    return "bought", p
+                while due <= p:                       # not in range at the look: again in a minute
+                    due += 60.0
+        elif x >= buy:
+            return ("bought" if x <= top else f"past {top:.0%} before the bot saw it"), p
+        # nothing changes before the next trade, the graduation, the next look due or the end of the wait
+        nxt = [p0 + wait_s + POLL_S]
+        if i + 1 < len(stamps):
+            nxt.append(stamps[i + 1] + LOOK_LAG_S)
+        if g is not None:
+            nxt.append(g + LOOK_LAG_S)
+        if first is not None and check_s > 0:
+            nxt.append(due)
+        p = max(p + POLL_S, p0 + math.ceil((min(nxt) - p0) / POLL_S - 1e-9) * POLL_S)
+
+
+def trigger_of(mint: str, c: dict, below_peak_pct: float = 0.0):
     """The scanner's trigger: the coin first seen at 60%+ (its first trade there), if not older than the rule's
     12 h. The 5-minute tape is the chain's (tape_src "dune"). None for a coin the scanner would skip."""
     from memebot.strategy.boost import BoostTrigger
@@ -399,76 +497,170 @@ def trigger_of(mint: str, c: dict):
     if c["t60"] - created > MAX_MAX_AGE_H * 3600:
         return None
     px = c["px60"]
-    return BoostTrigger(mint, mint[:6], c["t60"], px * PUMP_TOTAL_SUPPLY_TOKENS, px / GRAD_PRICE_SOL, 0.0,
+    return BoostTrigger(mint, mint[:6], c["t60"], px * PUMP_TOTAL_SUPPLY_TOKENS, px / GRAD_PRICE_SOL, below_peak_pct,
                         created, math.sqrt(PUMP_CURVE_K * px),
                         features={"tape_vol_5m_sol": round(c["tape_vol"], 3), "tape_n_trades": c["tape_n"],
-                                  "tape_src": "dune", "rule_check": "pass", "history": "dune"})
+                                  "tape_src": "dune", "rule_check": "pass", "history": "dune", "mayhem": False})
 
 
-async def replay(coins: dict, minutes: dict, seconds: dict, db: str):
+NO_POOL = "waiting for its pool's trades (history: none in the data)"   # decision_class: unknown, never a buy
+RACE = "graduated before the candle after its close at the buy level (history)"   # decision_class: look
+COUNTS = ("crossed", "seen on an earlier day", "not standard", "unseen", "past the top", "under its high", "too old",
+          "creator fee", "no pool data", "race")
+
+
+class Replay:
     """The paper system's own scoring of each trigger: a scratch journal, the bot's ShadowBook with its default
-    settings (the current rule and exits), fed by HistoryApi, day by day (its stages only look 14 days back)."""
-    from memebot.cli import boost_book
-    from memebot.config import Config
-    from memebot.portfolio.store import Store
+    settings (the current rule and exits), fed by HistoryApi, a day at a time (its stages only look 14 days back;
+    a day's bars are dropped once it is scored)."""
 
-    cfg = Config()
-    api = HistoryApi(coins, minutes, seconds)
-    store = Store(db)
-    book = boost_book(cfg, store, api=api, record_api=api)
-    by_day: dict[str, list[str]] = {}
-    for m, c in coins.items():
-        by_day.setdefault(day_of(c["t60"]), []).append(m)
-    boost = cfg.strategies.boost
-    book.history_counts = counts = {"crossed": 0, "not standard": 0, "unseen": 0, "too old": 0, "creator fee": 0}
-    for day in sorted(by_day):
-        for m in sorted(by_day[day], key=lambda m: coins[m]["t60"]):
-            c = coins[m]
-            counts["crossed"] += 1
-            # the scanner's standard_curve(): mayhem curves and other settings aren't triggers (unknown: kept)
-            if c.get("k") is not None and abs(float(c["k"]) - 1) > STANDARD_K_TOL:
-                counts["not standard"] += 1
-                continue
+    def __init__(self, db: str):
+        from memebot.cli import boost_book
+        from memebot.config import Config
+        from memebot.portfolio.store import Store
+
+        self.cfg = Config()
+        self.api = HistoryApi({}, {}, {})
+        self.store = Store(db)
+        # a scratch journal: no need to sync every one of its ~10 writes a trigger to the disk (minutes on a laptop)
+        self.store.conn.execute("PRAGMA synchronous=OFF")
+        self.book = boost_book(self.cfg, self.store, api=self.api, record_api=self.api)
+        self.book.history_counts = self.counts = dict.fromkeys(COUNTS, 0)
+        self.book.history_looks = self.looks = collections.Counter()
+        self.book.history_coins = self.seen_coins = {}      # mint -> its first 60% trade, every day so far
+        self.judged: set[str] = set()                       # the scanner judges a coin once (BoostScanner.seen)
+
+    def judge(self, m: str, c: dict, seconds: dict):
+        """(trigger, the bot's look decision) for a coin, or None with the reason counted."""
+        boost, counts = self.cfg.strategies.boost, self.counts
+        counts["crossed"] += 1
+        if m in self.judged:
+            # an old coin back at 60% after a quiet stretch longer than the day's look-back: the scanner saw it then
+            counts["seen on an earlier day"] += 1
+            return None
+        # the scanner's standard_curve(): mayhem curves and other settings aren't triggers (unknown: kept)
+        if c.get("k") is not None and abs(float(c["k"]) - 1) > STANDARD_K_TOL:
+            counts["not standard"] += 1
+            return None
+        below = 0.0
+        if "seen" in c:
+            if c["seen"] is None:                 # no look ever found it at 60%+ on its curve
+                counts["unseen"] += 1
+                return None
+            ts, px, high = (float(x) for x in c["seen"])
+            self.judged.add(m)
+            below = max(0.0, (1 - px / high) * 100) if high > 0 else 0.0
+            if px / GRAD_PRICE_SOL > boost.max_frac:
+                counts["past the top"] += 1
+                return None
+            if below > boost.max_below_peak_pct:
+                counts["under its high"] += 1
+                return None
+        else:
             seen = sighting(c, seconds.get(m), boost.entry_frac, boost.max_frac, boost.max_below_peak_pct)
             if seen is None:
                 counts["unseen"] += 1
-                continue
-            trig = trigger_of(m, {**c, "t60": seen[0], "px60": seen[1]})
-            if trig is None:
-                counts["too old"] += 1
-                continue
-            if c.get("cfee") is not None and float(c["cfee"]) > boost.max_creator_fee_bps:
-                counts["creator fee"] += 1      # recorded, as live, but the rule doesn't buy it
-                trig.features["rule_check"] = "creator fee"
-            st = book.record(trig, traded=True)
-            st.decision = "bought"
-        now = utc(day) + 2 * DAY
-        for _ in range(5):   # each stage over every trade of the day; a second pass only for what the first unlocked
-            n = await book.resolve_once(now, max_checks=10**6)
-            n += await book.paths_once(now, max_n=10**6) + await book.late_exits_once(now, max_n=10**6)
-            if not n:
-                break
-        book.policy_once(now, max_n=10**6)
-    return book, store
+                return None
+            ts, px = seen
+            self.judged.add(m)
+        trig = trigger_of(m, {**c, "t60": ts, "px60": px}, below)
+        if trig is None:
+            counts["too old"] += 1
+            return None
+        if c.get("cfee") is not None and float(c["cfee"]) > boost.max_creator_fee_bps:
+            counts["creator fee"] += 1      # recorded, as live, but the rule doesn't buy it
+            trig.features["rule_check"] = "creator fee"
+        if c.get("look"):
+            decision = str(c["look"][0])
+        elif c.get("t85") is None:
+            decision = f"never reached {boost.buy_frac or boost.entry_frac:.0%}"
+        else:
+            closes = [r for r in self.api.curve_closes(m) if r[0] >= c["t60"]]
+            decision = look(closes, ts, c.get("g"), boost.buy_frac or boost.entry_frac, boost.max_buy_frac,
+                            boost.buy_check_s, boost.buy_wait_minutes * 60)[0]
+        return trig, decision
+
+    async def day(self, coins: dict, minutes: dict, seconds: dict) -> None:
+        from memebot.strategy.boost import decision_class
+
+        book, boost = self.book, self.cfg.strategies.boost
+        self.api.set(coins, minutes, seconds)
+        by_day: dict[str, list[str]] = {}
+        for m, c in coins.items():
+            by_day.setdefault(day_of(c["t60"]), []).append(m)
+            self.seen_coins.setdefault(m, c["t60"])
+        for day in sorted(by_day):
+            today = []
+            for m in sorted(by_day[day], key=lambda m: coins[m]["t60"]):
+                res = self.judge(m, coins[m], seconds)
+                if res is None:
+                    continue
+                trig, decision = res
+                st = book.record(trig, traded=True)
+                st.decision = decision
+                today.append(st)
+            now = utc(day) + 2 * DAY
+            for _ in range(5):   # each stage over the day's trades; a second pass only for what the first unlocked
+                n = await book.resolve_once(now, max_checks=10**6)
+                n += await book.paths_once(now, max_n=10**6) + await book.late_exits_once(now, max_n=10**6)
+                if not n:
+                    break
+            book.policy_once(now, max_n=10**6)
+            hold_s = book.curve_time_stop_s or 6 * 3600.0
+            for st in today:
+                g, entry = coins[st.mint].get("g"), st.entry_ts or st.ts
+                if g is not None and not any(b[6] for b in minutes.get(st.mint, [])) and (
+                        not st.done or st.closed and entry <= g <= entry + hold_s + 120):
+                    # held through its graduation with no pool trade in the data: its sale can't be priced (the
+                    # replay would sell it at its last curve price, or leave it open)
+                    self.counts["no pool data"] += 1
+                    st.decision = NO_POOL
+                elif (st.closed and decision_class(st.decision) in ("bought", "account") and g is not None
+                      and st.frac < (boost.buy_frac or 0.0) and boost.buy_check_s > 0
+                      and g - entry // 60 * 60 < RACE_S):     # the candle the replay bought at the open of
+                    self.counts["race"] += 1
+                    st.decision = RACE
+                self.looks[(decision_class(st.decision), st.done and not st.no_entry)] += 1
+            book._persist(today)
+        self.api.set({}, {}, {})
 
 
-def scored(book) -> list[dict]:
-    """The rule's buys as the certification counts them (certify.eligible), closed, at the audited costs."""
-    from memebot.strategy.certify import eligible
+async def replay(coins: dict, minutes: dict, seconds: dict, db: str):
+    """Every coin given, in one go (the tests, a few days): (the book, its journal)."""
+    r = Replay(db)
+    await r.day(coins, minutes, seconds)
+    return r.book, r.store
+
+
+async def replay_paths(paths: list[Path], db: str):
+    """The fetched days in order, one in memory at a time."""
+    r = Replay(db)
+    for path in sorted(paths):
+        await r.day(*load_days([path]))
+    return r.book, r.store
+
+
+def scored(book, every_entry: bool = False) -> list[dict]:
+    """The rule's buys as the certification counts them (certify.eligible: the bot's own look bought it or only its
+    account refused, daytime, the rule's checks passed; certify.final_result), closed, at the audited costs. With
+    `every_entry`, every trade the shadow book's candle rule bought, at any hour, whatever the bot's look said
+    (F's "bought_by_rule")."""
+    from memebot.strategy.certify import eligible, final_result
 
     trades = book.all_trades()
     real, c0 = book.realistic_costs, book.costs
     out = []
-    for t in eligible(book, trades):
-        if not t.closed:
+    for t in ([t for t in trades if not t.no_entry] if every_entry else eligible(book, trades)):
+        if not t.closed or t.decision == NO_POOL:
             continue
         grad = t.graduated_at is not None
-        ret = real.renet(c0, book.result(t), grad) if real is not None and c0 is not None else book.result(t)
+        res = final_result(book, t)
+        ret = real.renet(c0, res, grad) if real is not None and c0 is not None else res
         fixed = real.renet(c0, t.ret_pct, grad) if real is not None and c0 is not None else t.ret_pct
         out.append({"ts": t.entry_ts or t.ts, "day": day_of(t.entry_ts or t.ts), "ret": ret, "grad": grad,
                     "jack": ret >= JACKPOT, "busy": (t.features.get("tape_vol_5m_sol") or 0.0) >= 100.6,
                     "mint": t.mint, "fixed": fixed, "reason": t.policy_reason or t.tick_reason or t.reason,
-                    "entry_x": (t.entry_price or t.price_sol) / GRAD_PRICE_SOL})
+                    "entry_x": (t.entry_price or t.price_sol) / GRAD_PRICE_SOL, "decision": t.decision})
     return sorted(out, key=lambda r: r["ts"])
 
 
@@ -504,31 +696,85 @@ def top_lines(rows: list[dict], n: int = 5) -> list[str]:
             f"graduation price, graduated {r['grad']})" for r in sorted(rows, key=lambda r: -r["ret"])[:n]]
 
 
-def match_f(rows: list[dict], coins: dict, days: set[str]) -> list[str]:
+def summary(rows: list[dict]) -> str:
+    if not rows:
+        return "none"
+    rs = [r["ret"] for r in rows]
+    return (f"{len(rows):,} buys, mean {statistics.mean(rs):+.1f}% (median {statistics.median(rs):+.1f}%), graduated "
+            f"{sum(r['grad'] for r in rows) / len(rows):.0%}")
+
+
+def look_lines(book, rows: list[dict], entries: list[dict]) -> list[str]:
+    """What the scanner and the bot's own look made of the coins, and what the look is worth: the rule's buys
+    against every entry of the shadow book's candle rule (the look ignored)."""
+    c = getattr(book, "history_counts", {})
+    looks = getattr(book, "history_looks", {})
+    seen = sum(looks.values())
+    out = [f"coins crossing 60%: {c.get('crossed', 0):,}; not a standard curve (mayhem, other settings): "
+           f"{c.get('not standard', 0):,}; no look found them at 60%+ on the curve (bought to graduation at once, a "
+           f"spike between looks): {c.get('unseen', 0):,}; first seen past the top: {c.get('past the top', 0):,}; "
+           f"first seen 15%+ under their high: {c.get('under its high', 0):,}; older than {MAX_MAX_AGE_H:g} h: "
+           f"{c.get('too old', 0):,}; seen on an earlier day: {c.get('seen on an earlier day', 0):,}; triggers: "
+           f"{seen:,} (creator fee over the cut: {c.get('creator fee', 0):,})",
+           f"the bot's own look at 85% (15 s after it first sees the level, every 5 s scan): bought "
+           f"{sum(v for (k, _), v in looks.items() if k in ('bought', 'account')):,} of the triggers; of the shadow "
+           f"book's {sum(v for (_, e), v in looks.items() if e):,} candle entries the look bought "
+           f"{sum(v for (k, e), v in looks.items() if e and k in ('bought', 'account')):,}; left out as live would "
+           f"mostly miss them (graduated within {RACE_S:g} s of the buy candle's start): {c.get('race', 0):,}; no "
+           f"pool trade in the data: {c.get('no pool data', 0):,}"]
+    if entries:
+        kept = {x["mint"] for x in rows}
+        rest = [r for r in entries if r["mint"] not in kept]
+        out.append(f"every candle entry, any hour, the look ignored: {summary(entries)}; the ones the rule leaves "
+                   f"out (the look refused, night, the checks): {summary(rest)}")
+        hours = set(getattr(getattr(book, "cfg", None), "skip_hours_utc", []) or [])
+        raced = [r for r in entries if r["decision"] == RACE
+                 and datetime.fromtimestamp(r["ts"], tz=timezone.utc).hour not in hours]
+        if raced:
+            out.append(f"the rule's buys with those {len(raced)} daytime ones kept in: "
+                       f"{summary(sorted(rows + raced, key=lambda r: r['ts']))}")
+    return out
+
+
+def f_time(s: str) -> float:
+    return datetime.strptime(s, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+
+
+def match_f(rows: list[dict], coins, days: set[str], entries: list[dict] | None = None,
+            skip_hours: tuple = (0, 1, 2, 3, 4, 5)) -> list[str]:
     """The same coins both ways: F's own shadow trades (research/shadow_oct16.csv, already read) against this replay,
-    coin by coin, on the fixed 300 s sale at the audited costs. Also how many of F's triggers this data has."""
+    coin by coin, on the fixed 300 s sale at the audited costs. Also how many of F's triggers this data has, F's
+    own look buys on these days, and whether the bot's look here decides as F's bot did. `entries`: every candle
+    entry here (scored(book, every_entry=True)); `rows`: the rule's buys."""
     import csv
 
     from memebot.config import Config
     from memebot.risk.costs import CostModel
-    from memebot.strategy.boost import ShadowBook
+    from memebot.strategy.boost import ShadowBook, decision_class
 
     cfg = Config()   # the costs F's studies re-net with (research/jackpot_predictor_study.load)
     ref = ShadowBook(cfg.strategies.boost, None, costs=CostModel(cfg.execution))
     real, c0 = ref.realistic_costs, ref.costs
-    mine = {r["mint"]: r for r in rows}
-    f_trig, f_rows = set(), []
+    entries = rows if entries is None else entries
+    mine = {r["mint"]: r for r in entries}
+    f_trig, f_rows, f_look, f_dec = set(), [], [], {}
     with open(ROOT / "research" / "shadow_oct16.csv", newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if r["time_utc"][:10] not in days:
                 continue
             f_trig.add(r["mint"])
+            d = r.get("decision") or ""
+            f_dec[r["mint"]] = decision_class(d) in ("bought", "account") or d.startswith("small-buy climb")
             if r.get("bought_by_rule") == "True" and r.get("closed") == "True" and r.get("ret_pct") not in ("", None):
                 grad = r.get("graduated") == "True"
                 f_rows.append((r["mint"], real.renet(c0, float(r["ret_pct"]), grad), grad))
+                hour = int((r.get("buy_time_utc") or r["time_utc"])[11:13])
+                if f_dec[r["mint"]] and hour not in skip_hours:
+                    f_look.append({"ret": f_rows[-1][1], "grad": grad})
     both = [(m, f, g, mine[m]) for m, f, g in f_rows if m in mine]
-    out = [f"F's triggers on these days: {len(f_trig):,}; in this data's triggers: {len(f_trig & set(coins)):,}; "
-           f"F's closed rule buys: {len(f_rows)}, bought here too: {len(both)}"]
+    out = [f"F's triggers on these days: {len(f_trig):,}; in this data's coins: {len(f_trig & set(coins)):,}; "
+           f"F's closed candle entries: {len(f_rows)}, entered here too: {len(both)}",
+           f"F's own look buys on these days, daytime (its bot bought, or only its account refused): {summary(f_look)}"]
     if both:
         fs, hs = [b[1] for b in both], [b[3]["fixed"] for b in both]
         diffs = sorted(abs(a - b) for a, b in zip(fs, hs))
@@ -539,20 +785,28 @@ def match_f(rows: list[dict], coins: dict, days: set[str]) -> list[str]:
                    f"{sum(b[2] == b[3]['grad'] for b in both) / len(both):.0%}")
         worst = sorted(both, key=lambda b: -abs(b[1] - b[3]["fixed"]))[:3]
         out += [f"  apart: {m} F {f:+.1f}% here {h['fixed']:+.1f}%" for m, f, _, h in worst]
+        # the bot's look, both ways, on the coins both books entered (F's bot watched through pump.fun's old list
+        # until Oct 16 and its look changed on Oct 9: before that it missed far more)
+        yy = sum(f_dec[m] and decision_class(h["decision"]) in ("bought", "account") for m, _, _, h in both)
+        yn = sum(f_dec[m] and decision_class(h["decision"]) not in ("bought", "account") for m, _, _, h in both)
+        ny = sum(not f_dec[m] and decision_class(h["decision"]) in ("bought", "account") for m, _, _, h in both)
+        out.append(f"  the bot's look on those coins: bought both ways {yy}, only F's bot {yn}, only here {ny}, "
+                   f"neither {len(both) - yy - yn - ny}")
     # Nov 15: the coins the home PC's scanner saw against the ones it didn't, on the same days (the rule's buys here)
     for lab, sub in (("the PC's scanner saw them", [r for r in rows if r["mint"] in f_trig]),
                      ("it never saw them", [r for r in rows if r["mint"] not in f_trig])):
         if sub:
-            rs = [r["ret"] for r in sub]
-            out.append(f"  {lab}: {len(sub)} buys here, mean {statistics.mean(rs):+.1f}% (median "
-                       f"{statistics.median(rs):+.1f}%), graduated {sum(r['grad'] for r in sub) / len(sub):.0%}")
+            out.append(f"  the rule's buys here, {lab}: {summary(sub)}")
     return out
 
 
 def daily_lines(book, days: set[str]) -> list[str]:
-    """Day by day, this replay's triggers and rule buys (the buy level reached, any hour) against the home PC's
+    """Day by day, this replay's triggers and candle entries (the buy level reached, any hour) against the home PC's
     shadow book on the same days (F: its triggers and bought_by_rule): the population check. The PC's scanner was down
-    for parts of the early days; Oct 5 on it ran all day."""
+    for parts of the early days; Oct 5 on it ran all day. Nov 16 (two real trade files, Oct 5): F's scanner read
+    pump.fun's old list of the 100 most recently traded coins and found ~65% of the coins a 5 s look at the curve
+    finds (10% of those at 60%+ for under 5 s, 70-80% of those there for minutes), a median 15 s after their first 60%
+    trade; so more triggers and entries here than in F is expected (about 1.5x), not a fault."""
     import csv
 
     f: dict[str, list[int]] = {}
@@ -568,16 +822,19 @@ def daily_lines(book, days: set[str]) -> list[str]:
         x = h.setdefault(day_of(t.ts), [0, 0])
         x[0] += 1
         x[1] += bool(t.closed and not t.no_entry)
-    c = getattr(book, "history_counts", {})
-    out = [f"coins crossing 60%: {c.get('crossed', 0):,}; not a standard curve (mayhem, other settings): "
-           f"{c.get('not standard', 0):,}; judged out at the scanner's first look (past 97%, 15%+ under its high, or "
-           f"graduated between looks): {c.get('unseen', 0):,}; older than {MAX_MAX_AGE_H:g} h: "
-           f"{c.get('too old', 0):,}; creator fee over the cut: {c.get('creator fee', 0):,}",
-           f"{'day':10}  {'triggers here':>13}  {'F':>5}  {'rule buys here':>14}  {'F':>5}"]
+    out = [f"{'day':10}  {'triggers here':>13}  {'F':>5}  {'candle entries here':>19}  {'F':>5}   (F's scanner found "
+           f"about two thirds of what a 5 s look at the curve finds: ~1.5x here is expected)"]
     for d in sorted(days):
-        out.append(f"{d:10}  {h.get(d, [0, 0])[0]:13,}  {f.get(d, [0, 0])[0]:5,}  {h.get(d, [0, 0])[1]:14,}  "
+        out.append(f"{d:10}  {h.get(d, [0, 0])[0]:13,}  {f.get(d, [0, 0])[0]:5,}  {h.get(d, [0, 0])[1]:19,}  "
                    f"{f.get(d, [0, 0])[1]:5,}")
     return out
+
+
+def scratch(db: str) -> None:
+    """A fresh scratch journal: SQLite's side files too (a run stopped half way leaves its write-ahead log, and a new
+    database opened next to it would take the old run's trades back in)."""
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        Path(db + suffix).unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -612,35 +869,35 @@ def main(argv: list[str] | None = None) -> int:
         fetch(days, boost.entry_frac, boost.buy_frac or boost.entry_frac)
         return 0
     paths = sorted(RAW.glob("day_*.json.gz"))
+    try:
+        for p in paths:
+            window(p.name[4:14])    # the blinding guard on what is read, too: a day file past it is never scored
+    except (Blinded, ValueError) as exc:
+        print(f"REFUSED: {exc}")
+        return 1
     if a.cmd == "calibrate":
         paths = [p for p in paths if F_FROM <= p.name[4:14] <= F_UNTIL]
     if not paths:
         print("nothing fetched yet: run fetch first")
         return 1
-    coins, minutes, seconds = load_days(paths)
     db = str(OUT / "scratch_journal.db")
-    Path(db).unlink(missing_ok=True)
-    book, store = asyncio.run(replay(coins, minutes, seconds, db))
-    rows = scored(book)
+    scratch(db)
+    t0 = time.time()
+    book, store = asyncio.run(replay_paths(paths, db))
+    rows, entries = scored(book), scored(book, every_entry=True)
     triggers: dict[str, int] = {}
     for t in book.all_trades():
         triggers[day_of(t.ts)] = triggers.get(day_of(t.ts), 0) + 1
     hc = getattr(book, "history_counts", {})
-    print(f"{len(paths)} days fetched, {len(coins):,} coins crossing 60%, {sum(triggers.values()):,} seen in range by "
-          f"the scanner's look ({hc.get('unseen', 0):,} never), {len(rows):,} of the rule's buys scored (daytime, at "
-          f"the audited costs; the paper system's own replay)")
-    print("\n".join(week_lines(rows, triggers) + top_lines(rows)))
+    print(f"{len(paths)} days fetched, {hc.get('crossed', 0):,} coins crossing 60%, {sum(triggers.values()):,} seen in "
+          f"range by the scanner's look ({hc.get('unseen', 0):,} never), {len(rows):,} of the rule's buys scored "
+          f"(the bot's own look, daytime, at the audited costs; the paper system's own replay; "
+          f"{time.time() - t0:.0f} s)")
+    print("\n".join(week_lines(rows, triggers) + top_lines(rows) + look_lines(book, rows, entries)))
     if a.cmd == "calibrate":
-        import jackpot_predictor_study as jp
-
         days = {p.name[4:14] for p in paths}
-        f_rows = [b for b in jp.load() if b.look and F_FROM <= b.day <= F_UNTIL and b.day in days]
-        if f_rows:
-            rs = sorted(b.ret for b in f_rows)
-            print(f"F on the same days (the home PC's shadow book): {len(f_rows)} look buys, mean "
-                  f"{statistics.mean(rs):+.1f}% a buy (median {statistics.median(rs):+.1f}%), graduated "
-                  f"{sum(b.grad for b in f_rows) / len(f_rows):.0%}")
-        print("\n".join(match_f(rows, coins, days) + daily_lines(book, days)))
+        print("\n".join(match_f(rows, book.history_coins, days, entries, tuple(boost.skip_hours_utc))
+                        + daily_lines(book, days)))
     store.conn.close()
     return 0
 

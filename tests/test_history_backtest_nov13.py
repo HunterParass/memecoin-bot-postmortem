@@ -146,3 +146,93 @@ def test_the_scanner_only_sees_a_coin_a_look_finds_in_range_nov15():
     # a spike to 95% that is back at 70% by the look: 26% under its high, out (the scanner's max_below_peak_pct)
     secs4 = [[t60, 0, 0.95 * G, 0, 0.95 * G, 1, False], [t60 + 1, 0, 0.95 * G, 0, 0.70 * G, 1, False]]
     assert hb.sighting({"t60": t60, "px60": 0.95 * G, "t85": t60, "g": None}, secs4) is None
+
+
+def test_the_bots_own_look_at_the_buy_level_nov16():
+    """Engine._boost_pending_check on 5 s scans: the first scan that sees 85% starts a 15 s clock; the look then buys
+    at 85-97%, else looks again every 60 s; a coin that completes first can't be bought; the watch ends after 2 h."""
+    p0 = 1_000_000.0
+    held = [(p0 - 3, 0.62 * G), (p0 + 58, 0.86 * G)]
+    assert hb.look(held, p0, None) == ("bought", p0 + 75)          # seen at +60, bought at the scan 15 s later
+    assert hb.look(held, p0, p0 + 70) == ("graduated during the 15s wait at 85%", p0 + 75)
+    assert hb.look(held[:1], p0, p0 + 30) == ("graduated before 85%", p0 + 35)
+    assert hb.look(held[:1], p0, None) == ("never reached 85%", p0 + 7205)
+    # a spike that is back under at the look: again a minute later, when it is in range
+    spike = [(p0 - 3, 0.62 * G), (p0 + 58, 0.90 * G), (p0 + 70, 0.70 * G), (p0 + 120, 0.88 * G)]
+    assert hb.look(spike, p0, None) == ("bought", p0 + 135)
+    # past 97% at every look: never in range
+    assert hb.look([(p0 - 3, 0.62 * G), (p0 + 58, 0.99 * G)], p0, None)[0] == "no look in range before the wait ran out"
+    # buying at first sight (buy_check_s 0)
+    assert hb.look(held, p0, None, check_s=0) == ("bought", p0 + 60)
+    assert hb.look([(p0 + 58, 0.99 * G)], p0, None, check_s=0)[0] == "past 97% before the bot saw it"
+    from memebot.strategy.boost import decision_class
+    assert [decision_class(hb.look(x, p0, g)[0]) for x, g in ((held, None), (held, p0 + 70), (held[:1], None))] == \
+        ["bought", "look", "look"]
+    assert decision_class(hb.RACE) == "look" and decision_class(hb.NO_POOL) == "unknown"
+
+
+def test_the_first_look_from_every_second_nov16():
+    t = 1_000_001.0
+    assert hb.first_look([(t, 0.62 * G)], None) == (1_000_005.0, 0.62 * G, 0.62 * G)
+    assert hb.first_look([(t, 0.62 * G), (t + 2, 0.5 * G)], None) is None          # back under before the look
+    assert hb.first_look([(t, 0.62 * G)], t + 2) is None                           # completed before the look
+    assert hb.first_look([(t, 0.9 * G), (t + 2, 0.5 * G), (t + 9, 0.7 * G)], None) == (1_000_015.0, 0.7 * G, 0.9 * G)
+
+
+def day_file(tmp_path, day, rows):
+    path = tmp_path / f"day_{day}.json.gz"
+    path.write_bytes(gzip.compress(json.dumps(rows).encode()))
+    return path
+
+
+def test_a_coin_is_judged_once_and_days_are_read_one_at_a_time_nov16(tmp_path):
+    """An old coin back at 60% a day later is in both days' files: the scanner judged it the first time. The first
+    look's own verdicts (past the top, 15% under its high) are final too."""
+    t1 = hb.utc("2026-08-04") + 14 * 3600
+    t2 = t1 + hb.DAY
+    a = coin_rows("AGAINxxxxxxx", t1, True)
+    a[0]["seen"], a[0]["look"] = [t1 + 5, 0.62 * G, 0.62 * G], ["bought", t1 + 80]
+    b = coin_rows("AGAINxxxxxxx", t2, False)
+    top = {"kind": "c", "mint": "TOPxxxxxxxxx", "ts": t2, "o": 0.98 * G, "vol": 1.0, "n": 1, "created": t2 - 60,
+           "t85": t2, "g": None, "seen": [t2 + 5, 0.98 * G, 0.98 * G], "look": ["bought", t2 + 80]}
+    low = {**top, "mint": "LOWxxxxxxxxx", "seen": [t2 + 5, 0.70 * G, 0.90 * G]}
+    gone = {**top, "mint": "GONExxxxxxxx", "seen": None, "look": None}
+    paths = [day_file(tmp_path, "2026-08-04", a), day_file(tmp_path, "2026-08-05", b + [top, low, gone])]
+    book, store = asyncio.run(hb.replay_paths(paths, str(tmp_path / "j.db")))
+    n = book.history_counts
+    assert (n["crossed"], n["seen on an earlier day"], n["past the top"], n["under its high"], n["unseen"]) == \
+        (5, 1, 1, 1, 1)
+    trades = book.all_trades()
+    assert [(t.mint, t.ts, t.decision) for t in trades] == [("AGAINxxxxxxx", t1 + 5, "bought")]
+    assert len(hb.scored(book)) == 1 and book.history_coins["AGAINxxxxxxx"] == t1
+    store.conn.close()
+
+
+def test_the_look_decides_what_counts_as_the_rules_buy_nov16(tmp_path):
+    t60 = hb.utc("2026-08-04") + 14 * 3600
+    rows = coin_rows("GRADxxxxxxxx", t60, True) + coin_rows("MISSxxxxxxxx", t60 + 600, True)
+    rows[0]["seen"], rows[0]["look"] = [t60 + 5, 0.62 * G, 0.62 * G], ["bought", t60 + 80]
+    miss = next(r for r in rows if r["mint"] == "MISSxxxxxxxx" and r["kind"] == "c")
+    miss["seen"], miss["look"] = [t60 + 605, 0.62 * G, 0.62 * G], ["graduated during the 15s wait at 85%", t60 + 700]
+    book, store = asyncio.run(hb.replay_paths([day_file(tmp_path, "2026-08-04", rows)], str(tmp_path / "j.db")))
+    assert [r["mint"] for r in hb.scored(book)] == ["GRADxxxxxxxx"]
+    assert len(hb.scored(book, every_entry=True)) == 2
+    lines = hb.look_lines(book, hb.scored(book), hb.scored(book, every_entry=True))
+    assert "of the shadow book's 2 candle entries the look bought 1" in lines[1]
+    store.conn.close()
+
+
+def test_a_fresh_scratch_journal_and_no_blinded_day_file_nov16(tmp_path, monkeypatch):
+    db = tmp_path / "scratch_journal.db"
+    for suffix in ("", "-wal", "-shm"):
+        Path(str(db) + suffix).write_bytes(b"old run")
+    hb.scratch(str(db))
+    assert list(tmp_path.iterdir()) == []
+    hb.write_whole(tmp_path / "day.json.gz", b"x")
+    assert [p.name for p in tmp_path.iterdir()] == ["day.json.gz"]
+    # a day file dated in the blinded window is refused before it is opened
+    monkeypatch.setattr(hb, "RAW", tmp_path)
+    monkeypatch.setattr(hb, "OUT", tmp_path)
+    (tmp_path / "day.json.gz").unlink()
+    (tmp_path / "day_2026-10-20.json.gz").write_bytes(b"not even gzip")
+    assert hb.main(["replay"]) == 1 and not (tmp_path / "scratch_journal.db").exists()
