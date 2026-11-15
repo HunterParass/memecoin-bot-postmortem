@@ -3371,6 +3371,9 @@ and graduation price curves (`memebot migration-curve`).
       looks like many operators here, so a second line splits the same buys by launch tool once pictures are
       recorded (measured only).
     - The shadow export now also carries each trade's result under the bot's exits (policy_ret_pct, policy_key).
+    Nov 15 ~19:23 UTC, P's FORWARD CHECK READ (the owner's /research paceconfirm, registered): NOT ENOUGH DAYS (19
+    covered of 20 needed in the fixed Oct 17 - Nov 13 window): the slow-market skip stays off, for good. W (the
+    weekend check, 4 ISO weeks from Nov 14): 0 qualifying weeks yet, NOT YET.
     IMPORTANCE 4 | RISK LOW | COST free | EFFORT done | MY CALL: RUN pace_week_study.py IN THE FIRST WEEK HOME
 
 317. The live-path audit: ChatGPT read the real-money code, read-only   [OCT 15: 10 FINDINGS, ALL HOLD, ALL FIXED]
@@ -3470,6 +3473,11 @@ and graduation price curves (`memebot migration-curve`).
     flagged 387 buys (22% never graduated vs 13%; -9.4% vs +3.3% a trade): +3.1 points a buy, enough to turn the
     book from -1% to about +2%. Chosen on F, so only new data can test it: T1/T2, cuts frozen, read with E on the
     triggers after F's export (research/nevergrad_entry_study.py, PRE-REGISTERED OCT 19), `/research entities`.
+    Nov 15 ~19:24 UTC, THE READ (the owner's /research entities, registered): T NO (T1 tape_buyers <= 123: never
+    graduated 15% flagged vs 14%, skip value +0.8 [-1.0, +2.7]; T2 avg buy >= 0.544: 17% vs 13%, p 0.058, +0.4
+    [-1.2, +2.1]); M NO (the frozen model's riskiest fifth: 15% vs 15%, kept minus flagged +2.7 [-4.0, +9.3]). E not
+    yet (217 of 800 snapshots that count). The read's base line, seen through it (logged): 1,311 rule buys since
+    Oct 17, -5.0 a trade after costs, 15% never graduated (-80.4 each), graduates +8.1.
     IMPORTANCE 8 | RISK low (measured first) | COST free | EFFORT done | MY CALL: READ IT FIRST THING ON OCT 24
 
 324. ChatGPT's research review of the losses (Oct 19)   [2 FIXED; 3 IDEAS PARKED]
