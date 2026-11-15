@@ -1,0 +1,15 @@
+import sys; sys.path.insert(0, '..')
+import pandas as pd, numpy as np, qlab
+df = pd.read_pickle('cache/coins.pkl').drop_duplicates('mint', keep='last')
+pg = pd.read_parquet('cache/poolgrid.parquet')
+d = df.merge(pg, on='mint'); G = qlab.G
+i = d[d.g_instant & d.standard].copy()
+print('n_sw q', i.n_sw.quantile([.1,.25,.5,.75,.9]).tolist())
+print('first_sw q', i.first_sw.quantile([.1,.5,.9]).round(1).tolist())
+print('p0/G q', (i.p0/G).quantile([.05,.25,.5,.75,.95]).round(2).tolist(), 'p4 nan', i.p4.isna().mean())
+print('created-g q (s)', (i.g - i.created).quantile([.1,.25,.5,.75,.9]).round(0).tolist())
+i['r30'] = qlab.net(i.p4.values, i.p30.values)
+print('r30 q', np.nanquantile(i.r30, [.01,.1,.25,.5,.75,.9,.99]).round(1))
+i['nsw_b'] = pd.qcut(i.n_sw, 5, duplicates='drop')
+print(i.groupby('nsw_b').r30.agg(['count','mean','median']).round(2))
+print('tape_vol q', i.tape_vol.quantile([.1,.5,.9]).tolist(), 'tape_n q', i.tape_n.quantile([.1,.5,.9]).tolist())
