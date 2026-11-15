@@ -1,0 +1,5 @@
+{
+ "conds": [["bshare_1m", ">", 0.70], ["n_1m", "<", 30]],
+ "why": "the rule the walk-forward's fit_rule chose in 3 of its 4 folds (bshare_1m > 0.7015/0.7045/0.70, n_1m < 30/32/33 on training weeks through Aug 23, Aug 30, Sep 6), cuts rounded; a missing value never skips",
+ "fit_on": ["2026-08-10", "2026-09-06"]
+}
