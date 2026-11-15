@@ -451,28 +451,64 @@ def run_ensemble():
 
 
 def run_early():
+    """The early universe (wallets(): every trigger coin, whether or not it reaches 85%): the path model over every
+    moment from the scanner's first sight to 25 min after it (refitted every 4th day, on at most 300k rows)."""
+    global MAX_TRAIN
     S = load("early")
     if S.empty:
         print("no early samples (wallets not pushed yet)")
         return
     feats = gbm_feats(S)
-    pred = gbm_walk(S, feats, every=2, tag="early")
+    MAX_TRAIN = 300_000
+    pred = gbm_walk(S, feats, every=4, tag="early")
     oos = ~np.isnan(pred)
     S2, p2 = S[oos].reset_index(drop=True), pred[oos]
+    del S
+    print("  prediction quantiles:", np.round(np.quantile(p2, [0.5, 0.9, 0.99, 0.999]), 1))
     v = {}
     for th in (10.0, 20.0):
         v[f"early_gbm>{th:g}"] = wild.simulate(S2, p2 > th)
     v["early_gbm>20_cap2"] = wild.simulate(S2, p2 > 20, cap=2)
-    # nearest neighbours on the first 60 s after the scanner sees it (all triggers, not only the 85% ones)
-    E = events(S, at_s=60.0).reset_index(drop=True)
-    sc = knn_walk(E, k=25)
-    ok = ~np.isnan(sc)
-    v["early_knn25_at60>10"] = wild.simulate(E[ok], sc[ok] > 10)
     save("early", v)
 
 
+def run_early_events():
+    """The early universe at one moment a coin, 60 s and 120 s after the scanner first sees it at 60%+ (set before
+    any early result was read): the 25 nearest such moments of earlier days, and a small GBM of earlier days'
+    moments, as the two look finalists do; buy (at 97% or under) when the score is above 0 (and > 10 for the kNN, as
+    planned in phase 1); 2 slots for the finalists' twins. Plus the reference: buy every coin then."""
+    S = load("early")
+    if S.empty:
+        print("no early samples (wallets not pushed yet)")
+        return
+    ev = {at: events(S, at_s=at).reset_index(drop=True) for at in (60.0, 120.0)}
+    del S
+    v = {}
+    for at, E in ev.items():
+        tag = f"at{int(at)}"
+        top = (E["x"] <= 0.97).to_numpy()
+        ins = E["day"].isin(set(oos_days())).to_numpy()
+        v[f"early_reference_every_coin_{tag}"] = wild.simulate(E[ins], top[ins])
+        v[f"early_reference_every_coin_{tag}_cap2"] = wild.simulate(E[ins], top[ins], cap=2)
+        sc = knn_walk(E, k=25)
+        np.save(wild.CACHE / f"early_knn_{tag}.npy", sc)
+        ok = ~np.isnan(sc)
+        if at == 60.0:
+            v[f"early_knn25_{tag}>10"] = wild.simulate(E[ok], (sc[ok] > 10) & top[ok])
+            v[f"early_knn25_{tag}>0"] = wild.simulate(E[ok], (sc[ok] > 0) & top[ok])
+        v[f"early_knn25_{tag}>0_cap2"] = wild.simulate(E[ok], (sc[ok] > 0) & top[ok], cap=2)
+        feats = gbm_feats(E)
+        pr = look_walk(E, feats)
+        np.save(wild.CACHE / f"early_look_gbm_{tag}.npy", pr)
+        ok = ~np.isnan(pr)
+        if at == 60.0:
+            v[f"early_look_gbm_{tag}>0"] = wild.simulate(E[ok], (pr[ok] > 0) & top[ok])
+        v[f"early_look_gbm_{tag}>0_cap2"] = wild.simulate(E[ok], (pr[ok] > 0) & top[ok], cap=2)
+    save("early_events", v)
+
+
 FAMILIES = {"gbm": run_gbm, "gbm_l2": run_gbm_l2, "look_gbm": run_look_gbm, "knn_diag": run_knn_diag, "knn": run_knn, "shape": run_shape, "regime": run_regime, "contagion": run_contagion,
-            "ensemble": run_ensemble, "early": run_early}
+            "ensemble": run_ensemble, "early": run_early, "early_events": run_early_events}
 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["all"]

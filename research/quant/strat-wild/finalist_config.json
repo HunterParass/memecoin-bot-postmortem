@@ -1,1 +1,3 @@
-{"knn": {"k": 25, "enter": 0.0, "cap": 2}, "look_gbm": {"enter": 0.0, "cap": 2}}
+{"knn": {"k": 25, "enter": 0.0, "cap": 2},
+ "look_gbm": {"enter": 0.0, "cap": 2},
+ "early_look_gbm": {"at_s": 120.0, "enter": 0.0, "top": 0.97, "cap": 2}}

@@ -14,9 +14,13 @@ import qlab  # noqa: E402
 import finalists  # noqa: E402
 import wild  # noqa: E402
 
-WF = {"wild_knn_look": ("knn", "knn25>0_cap2"), "wild_look_gbm": ("look_gbm", "look_gbm_huber>0_cap2")}
-out = {}
+WF = {"wild_knn_look": ("knn", "knn25>0_cap2"), "wild_look_gbm": ("look_gbm", "look_gbm_huber>0_cap2"),
+      "wild_early_gbm": ("early_events", "early_look_gbm_at120>0_cap2")}
+OUT = HERE / "cache" / "real" / "finalists_discovery.json"
+out = json.loads(OUT.read_text()) if OUT.exists() else {}
 for name, fn in finalists.FINALISTS.items():
+    if sys.argv[1:] and name not in sys.argv[1:]:
+        continue
     t = time.time()
     rows = []
     for d in qlab.days("discovery"):
@@ -31,4 +35,4 @@ for name, fn in finalists.FINALISTS.items():
     print(f"  trades {len(a)} vs {len(b)}, the same coins {len(same)}, max |ret diff| on them "
           f"{max([abs(a[m] - b[m]) for m in same] or [0]):.4f}, {time.time() - t:.0f}s", flush=True)
     out[name] = rows
-(HERE / "cache" / "real" / "finalists_discovery.json").write_text(json.dumps(out))
+OUT.write_text(json.dumps(out))

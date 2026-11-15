@@ -67,7 +67,7 @@ def coin_arrays(df: pd.DataFrame) -> dict:
     starts = np.concatenate([[0], cuts])
     ends = np.concatenate([cuts, [len(m)]])
     ts, px = df["ts"].to_numpy(float), df["px"].to_numpy(float)
-    sol, isb = df["sol"].to_numpy(float), df["is_buy"].to_numpy(bool)
+    sol, isb = df["sol"].to_numpy(float), df["is_buy"].astype("boolean").fillna(False).to_numpy(bool)
     for s, e in zip(starts, ends):
         out[m[s]] = (ts[s:e], px[s:e], sol[s:e], isb[s:e])
     return out

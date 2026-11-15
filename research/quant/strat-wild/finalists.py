@@ -136,8 +136,38 @@ def look_gbm(lab, day):
     return _out(lab, day, wild.simulate(E, enter, cap=meta.get("cap")))
 
 
+def early_gbm(lab, day):
+    """The early universe (added Nov 15 once wallets() landed): every trigger coin, 120 s after the scanner first
+    sees it at 60%+, whether or not it ever reaches 85%. A small GBM fitted on earlier days' such moments (the last
+    two minutes' price and flow, the climb so far, the market) forecasts the net outcome of buying then and holding
+    to the hybrid exit (or the curve, by 59 min after the trigger); buy (at 97% or under) when it forecasts a gain;
+    2 slots. On a discovery day the walk-forward's model for that day, on a later day the one fitted on every
+    discovery day."""
+    meta = json.loads((MODELS / "early_look_gbm.json").read_text())
+    if day < meta["start"]:
+        return []
+    name = "early_look_gbm" if day > meta["last_discovery_day"] else f"early_look_gbm_{day}"
+    if not (MODELS / f"{name}.txt").exists():
+        return []
+    if name not in _MODELS:
+        import lightgbm as lgb
+
+        _MODELS[name] = lgb.Booster(model_file=str(MODELS / f"{name}.txt"))
+    S = _samples(lab, day, early=True)
+    if S.empty:
+        return []
+    E = wild.events(S, at_s=meta["at_s"]).reset_index(drop=True)
+    if E.empty:
+        return []
+    pred = _MODELS[name].predict(E[meta["feats"]].to_numpy(np.float32))
+    enter = (pred > meta["enter"]) & (E["x"] <= meta["top"]).to_numpy()
+    return _out(lab, day, wild.simulate(E, enter, cap=meta.get("cap")))
+
+
 FINALISTS: dict = {}
 if (MODELS / "knn_lib.parquet").exists():
     FINALISTS["wild_knn_look"] = knn_look
 if (MODELS / "look_gbm.json").exists():
     FINALISTS["wild_look_gbm"] = look_gbm
+if (MODELS / "early_look_gbm.json").exists():
+    FINALISTS["wild_early_gbm"] = early_gbm
