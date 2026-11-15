@@ -93,3 +93,4 @@ The tests and their windows:
   later block before it starts.
 - The check that settles "who saw what" is the run and access history: the commits, the session transcripts and the
   verdict records (research/registry.py). Another look at the outcomes doesn't settle it.
+| 2026-11-15 | Registration (owner's "A" after the quant round, Ideas #404): two new paper tests, L99 (the late-curve rule on the 5-s look) and E120 (the early model at first sight + 120 s), frozen in research/PAPER_TESTS_NOV15.md before they start; read once at 150 closed trades or 60 days; only mechanism shows before the read. No post-blind outcome was read to choose them: every number behind them is from Aug 10 - Oct 6. | none |
