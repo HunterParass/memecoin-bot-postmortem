@@ -94,6 +94,9 @@ def rows_of(name: str, disc: list[str], hold: list[str]) -> dict:
     for k, fn in load_finalists(name, "REFERENCE").items():
         out["reference"][k] = run(fn, hold)[0]
         break
+    # an agent's worst-case pricing of its own finalists (same rule, conservative costs): scored, not counted
+    out["conservative"] = {k: {"disc": run(fn, disc)[0], "hold": run(fn, hold)[0]}
+                           for k, fn in load_finalists(name, "CONSERVATIVE").items()}
     return out
 
 
@@ -174,6 +177,11 @@ def main(names: list[str]) -> int:
                 print(f"  against {n}'s own reference on the holdout: {pr['d']:+.2f} a trade (90% {pr['lo']:+.2f} "
                       f"to {pr['hi']:+.2f})", flush=True)
                 rec["vs_reference"] = pr
+            cons = g.get("conservative", {}).get(k)
+            if cons:
+                print("  " + qlab.report("discovery, conservative", cons["disc"]), flush=True)
+                print("  " + qlab.report("HOLDOUT, conservative", cons["hold"], tried=sat), flush=True)
+                rec["holdout_conservative"] = qlab.evaluate(cons["hold"])
             rec["passed"] = passed
             out["finalists"][f"{n}/{k}"] = rec
             print(f"  -> {'PASSED' if passed else 'failed'} the exam (bar P < {bar:.4f}, beat the baseline's "
