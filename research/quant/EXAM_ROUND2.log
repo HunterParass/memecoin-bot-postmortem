@@ -1,0 +1,53 @@
+BASELINE holdout: 1288 trades on 19 days, mean -6.08% (90% -10.60 to -1.70), median +0.29%, without the top 1% -10.50%, weeks up 1/4, -78.3 stakes; P(mean<=0) 0.994 vs 0.0500 for 1 tries -> not yet
+BASELINE holdout at the look's fill: 1269 trades on 19 days, mean -6.40% (90% -11.58 to -1.53), median -0.10%, without the top 1% -10.42%, weeks up 1/4, -81.3 stakes; P(mean<=0) 0.991 vs 0.0500 for 1 tries -> not yet
+late-curve REFERENCE holdout: 1047 trades on 19 days, mean -1.52% (90% -4.97 to +2.18), median -9.00%, without the top 1% -2.61%, weeks up 2/4, -16.0 stakes; P(mean<=0) 0.768 vs 0.0500 for 1 tries -> not yet
+
+late-curve/look5-99.7 stop20 tp1.7 day (at most 3 open at once)
+  discovery: 354 trades on 29 days, mean +10.54% (90% +7.45 to +13.96), median +15.97%, without the top 1% +9.04%, weeks up 5/5, +37.3 stakes; P(mean<=0) 0.000 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 176 trades on 19 days, mean -3.26% (90% -16.24 to +9.96), median -8.94%, without the top 1% -4.43%, weeks up 3/4, -5.7 stakes; P(mean<=0) 0.626 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +5.54 a trade (90% +1.44 to +10.00)
+  against late-curve's own reference on the holdout: +0.98 a trade (90% -2.04 to +4.01)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+late-curve/look5-99 stop20 tp1.7 day (at most 3 open at once)
+  discovery: 601 trades on 29 days, mean +7.71% (90% +5.02 to +10.74), median +12.33%, without the top 1% +6.27%, weeks up 5/5, +46.3 stakes; P(mean<=0) 0.000 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 330 trades on 19 days, mean -0.41% (90% -8.73 to +7.70), median -6.42%, without the top 1% -1.67%, weeks up 3/4, -1.3 stakes; P(mean<=0) 0.512 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +5.73 a trade (90% +1.66 to +10.06)
+  against late-curve's own reference on the holdout: +1.40 a trade (90% -1.20 to +4.08)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+replicator/late_curve_replica (at most 4 open at once)
+  discovery: 1724 trades on 29 days, mean +3.86% (90% +1.48 to +6.38), median +0.72%, without the top 1% +2.35%, weeks up 4/5, +66.5 stakes; P(mean<=0) 0.002 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 1047 trades on 19 days, mean -1.51% (90% -4.95 to +2.20), median -9.00%, without the top 1% -2.60%, weeks up 2/4, -15.8 stakes; P(mean<=0) 0.765 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +4.80 a trade (90% +0.36 to +9.52)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+pool-lp/drained-pool scalp (x<=21, 1 s early) (at most 1 open at once)
+  discovery: 78 trades on 27 days, mean +3.82% (90% +2.56 to +5.11), median +1.88%, without the top 1% +3.82%, weeks up 5/5, +3.0 stakes; P(mean<=0) 0.000 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 84 trades on 17 days, mean +0.37% (90% -1.33 to +2.65), median -2.66%, without the top 1% +0.37%, weeks up 2/4, +0.3 stakes; P(mean<=0) 0.377 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +6.09 a trade (90% +1.78 to +10.61)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+pool-lp/drained-pool scalp (x<=23, 3 s early) (at most 1 open at once)
+  discovery: 269 trades on 29 days, mean +3.28% (90% +2.33 to +4.39), median +2.38%, without the top 1% +2.68%, weeks up 5/5, +8.8 stakes; P(mean<=0) 0.000 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 211 trades on 19 days, mean +0.87% (90% -0.46 to +2.56), median +0.58%, without the top 1% +0.06%, weeks up 3/4, +1.8 stakes; P(mean<=0) 0.190 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +6.08 a trade (90% +1.71 to +10.64)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+skipped-coins/instant_pool_top20 (at most 5 open at once)
+  discovery: 1551 trades on 29 days, mean +30.49% (90% +27.18 to +34.13), median +6.75%, without the top 1% +24.57%, weeks up 5/5, +472.9 stakes; P(mean<=0) 0.000 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 978 trades on 19 days, mean +3.31% (90% -3.32 to +10.73), median +1.13%, without the top 1% -3.36%, weeks up 1/4, +32.4 stakes; P(mean<=0) 0.208 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +6.08 a trade (90% +1.71 to +10.62)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+skipped-coins/instant_pool_pos (at most 5 open at once)
+  discovery: 1715 trades on 29 days, mean +27.94% (90% +24.88 to +31.42), median +6.16%, without the top 1% +22.21%, weeks up 5/5, +479.1 stakes; P(mean<=0) 0.000 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 1012 trades on 19 days, mean +3.74% (90% -2.62 to +10.86), median +1.66%, without the top 1% -3.08%, weeks up 1/4, +37.9 stakes; P(mean<=0) 0.175 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +6.08 a trade (90% +1.71 to +10.62)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+strat-wild/wild_early_gbm (at most 2 open at once)
+  discovery: 516 trades on 19 days, mean +5.53% (90% +0.10 to +11.08), median +13.24%, without the top 1% +2.30%, weeks up 3/4, +28.5 stakes; P(mean<=0) 0.048 vs 0.0500 for 1 tries -> CANDIDATE
+  HOLDOUT: 488 trades on 19 days, mean +3.40% (90% -1.42 to +8.39), median +8.26%, without the top 1% +0.04%, weeks up 4/4, +16.6 stakes; P(mean<=0) 0.114 vs 0.0017 for 30 tries -> not yet
+  against the baseline on the holdout (same coins, skipped = 0): +7.80 a trade (90% +3.21 to +12.64)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
