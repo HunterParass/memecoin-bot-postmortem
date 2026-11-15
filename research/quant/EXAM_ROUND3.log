@@ -1,0 +1,42 @@
+BASELINE holdout: 1288 trades on 19 days, mean -6.08% (90% -10.60 to -1.70), median +0.29%, without the top 1% -10.50%, weeks up 1/4, -78.3 stakes; P(mean<=0) 0.994 vs 0.0500 for 1 tries -> not yet
+BASELINE holdout at the look's fill: 1269 trades on 19 days, mean -6.40% (90% -11.58 to -1.53), median -0.10%, without the top 1% -10.42%, weeks up 1/4, -81.3 stakes; P(mean<=0) 0.991 vs 0.0500 for 1 tries -> not yet
+
+filter-crowd/crowd-curve-logit (at most 7 open at once)
+  discovery: 1237 trades on 29 days, mean +0.55% (90% -2.22 to +3.62), median +1.74%, without the top 1% -3.00%, weeks up 3/5, +6.7 stakes; P(mean<=0) 0.378 vs 0.0500 for 1 tries -> not yet
+  HOLDOUT: 723 trades on 19 days, mean -3.41% (90% -7.17 to +0.72), median +1.07%, without the top 1% -7.89%, weeks up 0/4, -24.6 stakes; P(mean<=0) 0.910 vs 0.0017 for 30 tries -> not yet
+  HOLDOUT at the look's fill: 707 trades on 19 days, mean -4.33% (90% -7.76 to -0.54), median +0.32%, without the top 1% -8.09%, weeks up 1/4, -30.6 stakes; P(mean<=0) 0.968 vs 0.0017 for 30 tries -> not yet
+  against the baseline at the look's fill: +3.99 a trade (90% -0.62 to +8.59)
+  against the baseline on the holdout (same coins, skipped = 0): +4.16 a trade (90% -0.33 to +8.71)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+filter-crowd/crowd-farmer (at most 8 open at once)
+  discovery: 1289 trades on 29 days, mean -0.45% (90% -3.21 to +2.49), median +1.74%, without the top 1% -3.77%, weeks up 2/5, -5.8 stakes; P(mean<=0) 0.605 vs 0.0500 for 1 tries -> not yet
+  HOLDOUT: 1193 trades on 19 days, mean -5.12% (90% -9.91 to -0.59), median -0.16%, without the top 1% -9.71%, weeks up 1/4, -61.1 stakes; P(mean<=0) 0.975 vs 0.0017 for 30 tries -> not yet
+  HOLDOUT at the look's fill: 1176 trades on 19 days, mean -5.63% (90% -11.02 to -0.63), median -0.41%, without the top 1% -9.79%, weeks up 2/4, -66.2 stakes; P(mean<=0) 0.972 vs 0.0017 for 30 tries -> not yet
+  against the baseline at the look's fill: +1.19 a trade (90% +0.60 to +1.83)
+  against the baseline on the holdout (same coins, skipped = 0): +1.33 a trade (90% +0.75 to +1.92)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+filter-crowd/crowd-curve-or-farmer (at most 6 open at once)
+  discovery: 1005 trades on 29 days, mean +1.95% (90% -1.35 to +5.74), median +1.53%, without the top 1% -1.80%, weeks up 2/5, +19.6 stakes; P(mean<=0) 0.175 vs 0.0500 for 1 tries -> not yet
+  HOLDOUT: 649 trades on 19 days, mean -1.90% (90% -6.16 to +2.83), median +0.81%, without the top 1% -6.47%, weeks up 2/4, -12.3 stakes; P(mean<=0) 0.751 vs 0.0017 for 30 tries -> not yet
+  HOLDOUT at the look's fill: 635 trades on 19 days, mean -3.20% (90% -6.98 to +1.16), median -0.00%, without the top 1% -7.07%, weeks up 1/4, -20.4 stakes; P(mean<=0) 0.895 vs 0.0017 for 30 tries -> not yet
+  against the baseline at the look's fill: +4.80 a trade (90% +0.09 to +9.52)
+  against the baseline on the holdout (same coins, skipped = 0): +5.12 a trade (90% +0.46 to +9.76)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+copy-trade/known_share_q25 (at most 8 open at once)
+  discovery: 1237 trades on 29 days, mean +0.10% (90% -2.59 to +3.02), median +2.00%, without the top 1% -3.18%, weeks up 2/5, +1.2 stakes; P(mean<=0) 0.480 vs 0.0500 for 1 tries -> not yet
+  HOLDOUT: 1017 trades on 19 days, mean -1.99% (90% -4.97 to +0.89), median +1.85%, without the top 1% -7.13%, weeks up 1/4, -20.2 stakes; P(mean<=0) 0.866 vs 0.0017 for 30 tries -> not yet
+  HOLDOUT at the look's fill: 998 trades on 19 days, mean -2.51% (90% -5.70 to +0.62), median +2.06%, without the top 1% -6.98%, weeks up 1/4, -25.1 stakes; P(mean<=0) 0.911 vs 0.0017 for 30 tries -> not yet
+  against the baseline at the look's fill: +4.43 a trade (90% +1.40 to +8.06)
+  against the baseline on the holdout (same coins, skipped = 0): +4.50 a trade (90% +1.57 to +8.08)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)
+
+copy-trade/smart_share_q50 (at most 8 open at once)
+  discovery: 875 trades on 29 days, mean -0.05% (90% -2.14 to +2.12), median +1.91%, without the top 1% -2.73%, weeks up 2/5, -0.5 stakes; P(mean<=0) 0.501 vs 0.0500 for 1 tries -> not yet
+  HOLDOUT: 628 trades on 19 days, mean -1.02% (90% -6.34 to +4.57), median +1.18%, without the top 1% -7.19%, weeks up 1/4, -6.4 stakes; P(mean<=0) 0.614 vs 0.0017 for 30 tries -> not yet
+  HOLDOUT at the look's fill: 615 trades on 19 days, mean -1.91% (90% -6.91 to +3.28), median +0.32%, without the top 1% -7.55%, weeks up 2/4, -11.7 stakes; P(mean<=0) 0.719 vs 0.0017 for 30 tries -> not yet
+  against the baseline at the look's fill: +5.48 a trade (90% +1.79 to +9.72)
+  against the baseline on the holdout (same coins, skipped = 0): +5.58 a trade (90% +1.99 to +9.73)
+  -> failed the exam (bar P < 0.0017, beat the baseline's -10.50% without its top 1%)

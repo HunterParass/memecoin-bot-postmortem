@@ -4723,7 +4723,7 @@ and graduation price curves (`memebot migration-curve`).
     summary reads v2 rows only, so it starts again). The other items stay proposals.
     IMPORTANCE 6 | RISK LOW | COST - | EFFORT S each | MY CALL: THE REST WHEN NEEDED
 
-404. The quant round: seven agents hunt for a rule that makes money on the old history (Nov 16)   [IN PROGRESS]
+404. The quant round: seven agents hunt for a rule that makes money on the old history (Nov 16)   [READ]
     The owner chose A after #400's read (-3.7% a buy as the rule runs today) and asked for three agents on the
     filter, three on wild new strategies and one on exits. Built: research/quant_pack.py (the laptop sends what
     history_v2 built to a private repo of its own, <owner>/ClaudeBot-data: the bot fetches every branch of its own
@@ -4742,7 +4742,13 @@ and graduation price curves (`memebot migration-curve`).
     -> -1.7/-0.7%. Relative to today's rule on the same coins they gained +4.5 to +6.6 points (intervals mostly above
     zero): signal against today's rule, no profit. The search found luck in five weeks. Round 2 sits what was
     frozen before round 1 was scored.
-    IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: NO RULE IS READY; ROUND 2, THEN THE OWNER
+    Nov 15 ~07:40 UTC, ROUNDS 2 AND 3 (research/quant/EXAM_FINAL.md): 25 finalists in all, NONE PASSED. Closest:
+    strat-wild's wild_early_gbm +3.40% on the holdout (488 trades, all 4 weeks up, but +0.04% without its top 1%, P 0.11);
+    the 5-s late-curve -0.4/-0.6%; skipped-coins' instant graduates +3.7% (1 good week). Filters that cut today's
+    rule's losses on the same buys: quiet/frenzy +5.9, copy-trade shares +4.5/+5.6, farmer crowd +1.3, dead_coin
+    +1.3 points (intervals above zero); none makes it positive. Since Oct 8 far fewer curves sit at 99% (3 of 11 today
+    vs 46%). Leads for a forward paper test (owner's call): wild_early_gbm, the 5-s late-curve rule.
+    IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: NO RULE IS READY; OWNER: PAPER-TEST A LEAD OR STOP
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
