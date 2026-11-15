@@ -4647,6 +4647,19 @@ and graduation price curves (`memebot migration-curve`).
     chosen on downloaded Jul-Sep climbs (the Sept 28 sweep); the run adds every coin, today's exits and the weeks
     (a cold month?), and a second look at V and night. BOOST began Jul 21; F starts Sep 25; the weeks before are
     outside the blind.
+    Nov 16, THE READ (the laptop, v2 data Aug 10 - Oct 6, after the review; pre-blind, so read in full):
+    - METHOD HOLDS: on the same 358 coins as F, the fixed 300 s sale +5.0% here vs F's +4.5%, median gap a coin 1.6
+      points, 82% within 5, graduation agrees 100%; the data has 1,283 of F's 1,285 triggers.
+    - THE RULE AS IT RUNS TODAY (the bot's own look, daytime, the hybrid, audited costs): 2,835 buys, MEAN -3.7% A
+      BUY (median +1.3%, without the top 1% -7.6%), graduated 83%; weeks -1.5 / -2.4 / -2.4 / -5.2 / +7.2 / -14.9 /
+      -12.2 / -1.7 / +7.3 (2 of 9 positive). On F's own days: 874 buys -0.7% (F's 154 look buys +20.3%, median -4.0%:
+      a few jackpots in a small sample). Before costs about break-even (the audited round trip is ~3.1 points).
+    - THE RESEARCH QUESTIONS on it (research/history_research.py, reported only): night, slow market, weekend, busy
+      coins, the W pattern, the hybrid vs the fixed sale: no clear effect. BUY LEVEL: 87.5% +2.8 and 90% +4.3 points a
+      buy over 85% (both outside chance, ahead on 33 of 48 days), yet every level stays negative. SLOTS: 1 slot +23
+      stakes vs 2 (within chance): with a negative edge fewer buys lose less.
+    - READ: the +3% plan is not in this history; F's good stretch looks like luck in a small sample. No live money on
+      the rule as it stands; the registered tests and the certification keep running in paper (free).
     Nov 14: FREE DATA FOUND: Slinky21/Pumpfun_v2_dataset on Hugging Face (Aug 10 - Oct 8: curve trades with reserves,
     migrations, PumpSwap swaps) can replace Dune for most of the window; pumpdatafun's Oct 15 sample calibrates;
     loopholetape's launches give the mayhem flag (before Oct 17 only). Details in ideas.md, Nov 14. The bot didn't record then, so every trigger has to be
