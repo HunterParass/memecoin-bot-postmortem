@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -110,9 +111,19 @@ def look_view(rows: list[dict], book: dict, look: dict) -> list[dict]:
     return out
 
 
+N_TOTAL = 30   # EXAM_PLAN.md: the bar is 0.05 / 30 for every finalist of every round, fixed before round 1
+
+
 def main(names: list[str]) -> int:
     import subprocess
     import tempfile
+    from concurrent.futures import ThreadPoolExecutor
+
+    picks = {}
+    for x in names:                       # "agent" (all its finalists) or "agent:finalist"
+        n, _, k = x.partition(":")
+        picks.setdefault(n, set()).update({k} if k else set())
+    names = list(picks)
 
     if not qlab.unlocked():
         raise SystemExit("the exam needs QLAB_FINAL_EXAM=1 (the lead session only, once)")
@@ -131,14 +142,22 @@ def main(names: list[str]) -> int:
     base_e = qlab.evaluate(base_h)
     got = {}
     with tempfile.TemporaryDirectory() as tmp:
-        for n in names:
+        def one(n):
             dst = Path(tmp) / f"{n}.json"
             r = subprocess.run([sys.executable, __file__, "--rows", n, str(dst)], cwd=HERE)
             if r.returncode or not dst.exists():
                 print(f"{n}: its finalists didn't run (exit {r.returncode})", flush=True)
-                continue
-            got[n] = json.loads(dst.read_text())
-    sat = max(1, sum(len(g["finalists"]) for g in got.values()))
+                return n, None
+            return n, json.loads(dst.read_text())
+        with ThreadPoolExecutor(3) as ex:
+            for n, g in ex.map(one, names):
+                if g is None:
+                    continue
+                if picks[n]:
+                    g["finalists"] = {k: v for k, v in g["finalists"].items() if k in picks[n]}
+                    g["conservative"] = {k: v for k, v in g.get("conservative", {}).items() if k in picks[n]}
+                got[n] = g
+    sat = N_TOTAL
     bar = 0.05 / sat
     out = {"sat": sat, "bar": bar, "baseline_holdout": base_e, "finalists": {}}
     print(qlab.report("BASELINE holdout", base_h), flush=True)
@@ -186,7 +205,8 @@ def main(names: list[str]) -> int:
             out["finalists"][f"{n}/{k}"] = rec
             print(f"  -> {'PASSED' if passed else 'failed'} the exam (bar P < {bar:.4f}, beat the baseline's "
                   f"{base_e.get('mean_wo_top1pct', 0):+.2f}% without its top 1%)", flush=True)
-    (HERE / "EXAM_RESULTS.json").write_text(json.dumps(out, indent=1, default=str))
+    stamp = time.strftime("%Y%m%d_%H%M", time.gmtime())
+    (HERE / f"EXAM_RESULTS_{stamp}.json").write_text(json.dumps(out, indent=1, default=str))
     return 0
 
 
