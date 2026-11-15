@@ -303,7 +303,12 @@ def pool_exit(coin: dict, spec: dict, entry_px: float, entry_ts: float) -> tuple
                 return None if f is None else (f[0], f[1], 0)
         return pool_exit(coin, spec["then"], entry_px, entry_ts)
     if k == "tp":
-        # take profit at x the entry (decision on the first swap at/after entry at or above it), else `then`
+        # take profit at x the entry (decision on the first swap at/after entry at or above it), else `then`.
+        # Nov 15 audit: if `then` can't be priced (a pool data gap at its time), the trade is unpriced: a take-profit
+        # firing later would keep a gap coin only when it spikes after the gap (survivorship)
+        then = pool_exit(coin, spec["then"], entry_px, entry_ts)
+        if then is None:
+            return None
         x, until = spec["x"], g + spec.get("until", 880.0)
         sl = window_pool(coin, entry_ts, min(until, g + POOL_END - LAT))
         px = coin["ppx"][sl]
@@ -317,17 +322,19 @@ def pool_exit(coin: dict, spec: dict, entry_px: float, entry_ts: float) -> tuple
         if dec is None and len(hit):
             dec = float(coin["pts"][sl][hit[0]])
         if dec is not None:
-            then = pool_exit(coin, spec["then"], entry_px, entry_ts)
-            if then is not None and then[0] - LAT <= dec:
+            if then[0] - LAT <= dec:
                 return then
             f = pool_fill(coin, dec)
             return None if f is None else (f[0], f[1], 0)
-        return pool_exit(coin, spec["then"], entry_px, entry_ts)
+        return then
     if k == "trail":
         # sell when the pool falls `drop` under its high since entry (after arming at `arm` x the entry), else then
+        # (unpriced if `then` is: the same rule as the take-profit's)
         drop, arm = spec["drop"], spec.get("arm", 0.0)
         then = pool_exit(coin, spec["then"], entry_px, entry_ts)
-        end = then[0] - LAT if then is not None else g + POOL_END - LAT
+        if then is None:
+            return None
+        end = then[0] - LAT
         sl = window_pool(coin, entry_ts, end)
         px = coin["ppx"][sl]
         if not len(px):

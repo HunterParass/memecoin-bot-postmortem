@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import conservative as cv  # noqa: E402  (imported here: the exam takes this folder off sys.path after loading)
 import families as fam  # noqa: E402
 import poolsim as ps  # noqa: E402
 
@@ -50,4 +51,23 @@ FINALISTS: dict = {
     "late-curve-99 stop20 tp1.7 day": _wrap(late_curve(1.7, night=False)),
     # the level fixed before the tp sweep (round 3), at all hours: more trades, the same mechanism (correlated)
     "late-curve-99 stop20 tp1.5 all-hours": _wrap(late_curve(1.5, night=True)),
+}
+
+
+def _conservative(tp: float, night: bool):
+    """The same rule, the honest worst case (Nov 15 audit): a filled buy whose exit can't be priced (a graduate with
+    no swaps, or pool data starting after the sale window) counts -100% instead of being dropped, and each of the
+    day's failed buy attempts (every 99% decision that didn't fill: the curve completed first) is charged 0.15% of a
+    stake, spread over the day's trades (conservative.py)."""
+    def fn(lab, day):
+        coins = ps.load_day(day, lab)
+        return [{"mint": t["mint"], "day": t["day"], "entry_ts": float(t["entry_ts"]), "exit_ts": float(t["exit_ts"]),
+                 "ret": float(t["ret"]), "size": float(t.get("size", 1.0))}
+                for t in cv.conservative_day(coins, day, tp, night, strict=True)]
+    return fn
+
+
+CONSERVATIVE: dict = {
+    "late-curve-99 stop20 tp1.7 day": _conservative(1.7, night=False),
+    "late-curve-99 stop20 tp1.5 all-hours": _conservative(1.5, night=True),
 }

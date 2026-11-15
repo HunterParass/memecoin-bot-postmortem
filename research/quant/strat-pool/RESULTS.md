@@ -12,9 +12,12 @@ not counted).
   usually a rug).
 - Once it graduates, sell into the pool's early spike at 1.5-1.7x the fill, else on the agent's buy from g+294 s.
 
-On discovery that makes **+3.7 to +4.0% a trade** against the baseline's **-1.71%**, and **+2.4 to +2.5% without the
-top 1%** (baseline -5.02%). It wins in 4-5 of 5 weeks. The earlier half reads about +5.5% and the later half about
-+2%, so the edge is smaller in the later weeks. Everything else in the lane (pool buys at graduation, opening
+On discovery that makes **+3.6 to +3.9% a trade** against the baseline's **-1.71%**, and **+2.3 to +2.4% without the
+top 1%** (baseline -5.02%). It wins in 4-5 of 5 weeks.
+- **The honest worst case** (unpriced trades at -100%, every unfilled 99% decision charged 0.15%; the exam's
+  CONSERVATIVE): **+2.5 to +2.7%**, and +1.2% without the top 1%.
+- **The halves:** the earlier half reads about +5.5% and the later half about +2%, so the edge is smaller in the
+  later weeks. Everything else in the lane (pool buys at graduation, opening
 filters, dips while the agent buys, combinations with today's rule) loses or is noise.
 
 ## The baseline and the check of this simulator
@@ -64,11 +67,11 @@ All lines are `qlab.report` on discovery, with `tried` = 67. The full list is in
 | A1-A4 | buy at 90/95/97/99% on the curve; today's exit, the agent sale, g+10, g+30; shorter curve stops; a fast or busy finish | 14 | A2 0.99 agent294 +2.34% (without top 1% -2.91%) | jackpots only |
 | A5, A7 | the same with a **curve drop-stop** (10/20/30%), other pool exits (split, hybrid, trailing), 98%, at night | 16 | A5 0.99 stop20 agent294 +3.69% (without top 1% -1.55%) | the stop is worth ~1.4 points; still jackpots |
 | A6 | which late buys stall: an out-of-fold classifier on the curve's last trades (AUC 0.55-0.61) | 2 | no lift that holds at 99% | dropped |
-| **A7-A8** | **the take-profit**: 1.3/1.4/1.5/1.7/2.0x the fill, then the agent sale | 8 | **+2.9 to +4.0% at every level, +1.6 to +2.5% without the top 1%** | **the finding** |
+| **A7-A8** | **the take-profit**: 1.3/1.4/1.5/1.7/2.0x the fill, then the agent sale | 8 | **+2.8 to +3.9% at every level, +1.5 to +2.4% without the top 1%** (after the gap fix) | **the finding** |
 | B1-B2 | buy the pool at graduation (g+2 s); sell at g+30, g+120, the agent, 3 buys left, g+898, take-profit | 8 | B2 tp1.5 -0.48% | loses: the edge is the curve's last %, not the pool |
 | C1-C4 | buy the pool at g+2 / g+15 only if it opened under 0.95x / 1.05x, the agent seen, buyers ahead | 7 | C4 +0.86% (later half +0.01%) | no; a pool under 0.95x at g+15 keeps falling (-7%) |
 | D1-D3 | buy dips while the agent still buys (20/35% under the high, 25% under the graduation price) | 5 | D3 +0.20% | no |
-| R1-R7 | today's rule with other sales: 3 agent buys left; half held to g+898; a second stake at g; the curve stop; the take-profit; the entry-relative bar | 7 | R5 rule + tp1.5 -0.91% (R0 -1.82%) | the take-profit helps today's rule ~0.9 points, not enough |
+| R1-R7 | today's rule with other sales: 3 agent buys left; half held to g+898; a second stake at g; the curve stop; the take-profit; the entry-relative bar | 7 | R5 rule + tp1.5 -1.42% (R0 -1.82%) | the take-profit helps today's rule ~0.4 points, not enough |
 
 In plain words:
 - **Selling into the agent works; buying into it doesn't.** The pool's typical coin slides from the opening while the
@@ -78,16 +81,44 @@ In plain words:
   the climb, but also most of the never-graduates.
 - **The take-profit is what makes the typical trade positive.** About half the graduates spike to 1.45x the graduation
   price within the agent's first minutes and then slide. Selling the spike turns the median trade from -11% into
-  +1 to +20% at the 1.3-1.7x levels (-5% at 2.0x), and the mean without the top 1% from -1.55% into +1.6 to +2.5%.
+  +1 to +20% at the 1.3-1.7x levels (-5% at 2.0x), and the mean without the top 1% from -1.55% into +1.5 to +2.4%.
 
 ## The finalists (finalists.py)
 
 Both are the same mechanism, so they're correlated. The second is there for its larger sample, not as an independent
 bet.
 
+**Re-frozen Nov 15 after the audit.** The auditor reproduced 1,724 of the 1,727 trades coin by coin, and found the
+fills and the take-profit price fair. One bug inflated the result:
+- **The bug:** when the pool had no price at the agent-timed sale (a data gap), the take-profit was still allowed to
+  fire later. That kept 3 Sep 3 coins whose pool data starts at g+314 to g+558 only because they spiked after the gap
+  (+0.12 of the mean).
+- **The fix:** such a trade is now unpriced (dropped, as the baseline drops its no-pool coins); the trailing exit got
+  the same rule. Nothing else changed.
+- **The conservative line:** `CONSERVATIVE` in finalists.py (scored by the exam beside FINALISTS) counts those trades
+  at -100%. It also charges 0.15% of a stake for every 99% decision that didn't fill (the curve completed first, the
+  completing trade's own included; 0.000105 SOL, memebot/risk/costs.py:71 with boost.py:204's priority fee), spread
+  over the day's trades. It reproduces the auditor's number exactly.
+
+Through `exam.rows_of` and the exam's loader on discovery (no errors; at most 4 open):
+
+    late-curve-99 stop20 tp1.7 day: 1724 trades on 29 days, mean +3.90% (90% +1.55 to +6.41), median +0.91%, without the top 1% +2.39%, weeks up 4/5, +67.2 stakes; P(mean<=0) 0.002 vs 0.0007 for 67 tries -> not yet
+    late-curve-99 stop20 tp1.5 all-hours: 2229 trades on 29 days, mean +3.58% (90% +1.90 to +5.33), median +12.57%, without the top 1% +2.28%, weeks up 5/5, +79.8 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> CANDIDATE
+    CONSERVATIVE late-curve-99 stop20 tp1.7 day: 1737 trades on 29 days, mean +2.68% (90% +0.07 to +5.32), median -0.49%, without the top 1% +1.18%, weeks up 4/5, +46.6 stakes; P(mean<=0) 0.044 vs 0.0007 for 67 tries -> not yet
+    CONSERVATIVE late-curve-99 stop20 tp1.5 all-hours: 2242 trades on 29 days, mean +2.54% (90% +0.53 to +4.55), median +11.40%, without the top 1% +1.24%, weeks up 3/5, +57.0 stakes; P(mean<=0) 0.021 vs 0.0007 for 67 tries -> not yet
+
+The counts behind the conservative line:
+- tp1.7 day: 13 unpriced buys. Of the 99% decisions that didn't fill, 982 saw the curve still open; on 4,085
+  more, the 99% trade was the completing buy itself.
+- tp1.5 all-hours: 13 unpriced, 1,267 + 5,301.
+- Unpriced at -100% alone: +3.12% / +2.98%.
+- Charging only the curve-open failures (the looser reading): +3.04% / +2.89% (+1.54% / +1.60% without the top 1%).
+
+The numbers below in this section are from before the fix (they moved by about 0.1 point; the 3 gap coins).
+
 ### 1. `late-curve-99 stop20 tp1.7 day`
 
-    A8 eoc 0.99 curve-drop0.20 tp1.7 agent294: 1727 trades on 29 days, mean +4.01% (90% +1.64 to +6.52), median +1.26%, without the top 1% +2.51%, weeks up 4/5, +69.2 stakes; P(mean<=0) 0.002 vs 0.0007 for 67 tries -> not yet
+    (before the fix) A8 eoc 0.99 curve-drop0.20 tp1.7 agent294: 1727 trades on 29 days, mean +4.01% (90% +1.64 to +6.52), median +1.26%, without the top 1% +2.51%, weeks up 4/5, +69.2 stakes; P(mean<=0) 0.002 vs 0.0007 for 67 tries -> not yet
 
 - **The rule:**
   - **Watch:** every coin the scanner sees for the bot's 2 h wait.
@@ -111,7 +142,7 @@ bet.
 
 ### 2. `late-curve-99 stop20 tp1.5 all-hours`
 
-    A8 eoc 0.99 curve-drop0.20 tp1.5 agent294 +night: 2234 trades on 29 days, mean +3.68% (90% +2.01 to +5.41), median +13.14%, without the top 1% +2.39%, weeks up 5/5, +82.3 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> CANDIDATE
+    (before the fix) A8 eoc 0.99 curve-drop0.20 tp1.5 agent294 +night: 2234 trades on 29 days, mean +3.68% (90% +2.01 to +5.41), median +13.14%, without the top 1% +2.39%, weeks up 5/5, +82.3 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> CANDIDATE
 
 - **The rule:** the same, with the take-profit level that was fixed before the sweep (1.5x) and buys at all hours.
 - **Halves:** earlier +5.57%, later +1.92% (+0.83% without its top 1%).
@@ -143,7 +174,7 @@ bet.
   showed no pool entry worth modelling).
 - `finalists.py`: the two finalists, frozen (no fitted parameters; fixed numbers).
 
-## Appendix: every variant scored (discovery, tried = 67)
+## Appendix: every variant scored (discovery, tried = 67; after both audit fixes)
 
 The two stall classifiers (A6) were scored inside eoc_table's check, not here: no lift that held at 99%.
 
@@ -195,21 +226,21 @@ The two stall classifiers (A6) were scored inside eoc_table's check, not here: n
     A7 eoc 0.99 curve-drop0.30 g+30: 1688 trades on 29 days, mean +1.27% (90% -0.60 to +3.08), median +1.80%, without the top 1% -0.75%, weeks up 3/5, +21.5 stakes; P(mean<=0) 0.132 vs 0.0007 for 67 tries -> not yet
     A7 eoc 0.99 curve-drop0.20 split g+30/agent294: 1691 trades on 29 days, mean +2.32% (90% +0.13 to +4.64), median -4.72%, without the top 1% -0.91%, weeks up 4/5, +39.3 stakes; P(mean<=0) 0.040 vs 0.0007 for 67 tries -> not yet
     A7 eoc 0.99 curve-drop0.20 hybrid1.0 agent294: 1691 trades on 29 days, mean +2.67% (90% -0.80 to +6.40), median -12.64%, without the top 1% -2.46%, weeks up 4/5, +45.1 stakes; P(mean<=0) 0.102 vs 0.0007 for 67 tries -> not yet
-    A7 eoc 0.99 curve-drop0.20 trail0.30 agent294: 1730 trades on 29 days, mean +1.03% (90% -0.96 to +3.15), median -10.79%, without the top 1% -1.90%, weeks up 2/5, +17.8 stakes; P(mean<=0) 0.209 vs 0.0007 for 67 tries -> not yet
-    A7 eoc 0.99 curve-drop0.20 tp1.5 agent294: 1729 trades on 29 days, mean +3.74% (90% +1.75 to +5.73), median +13.46%, without the top 1% +2.34%, weeks up 5/5, +64.6 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> CANDIDATE
+    A7 eoc 0.99 curve-drop0.20 trail0.30 agent294: 1724 trades on 29 days, mean +1.01% (90% -0.99 to +3.11), median -10.82%, without the top 1% -1.93%, weeks up 2/5, +17.4 stakes; P(mean<=0) 0.212 vs 0.0007 for 67 tries -> not yet
+    A7 eoc 0.99 curve-drop0.20 tp1.5 agent294: 1724 trades on 29 days, mean +3.60% (90% +1.61 to +5.61), median +12.67%, without the top 1% +2.20%, weeks up 5/5, +62.1 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> not yet
     A7 eoc 0.99 curve-drop0.20 agent294 +night: 2229 trades on 29 days, mean +4.03% (90% +1.23 to +6.95), median -11.39%, without the top 1% -1.32%, weeks up 5/5, +89.8 stakes; P(mean<=0) 0.006 vs 0.0007 for 67 tries -> not yet
     A7 eoc 0.98 curve-drop0.20 agent294: 2463 trades on 29 days, mean +3.24% (90% +0.19 to +6.30), median -12.61%, without the top 1% -1.81%, weeks up 5/5, +79.8 stakes; P(mean<=0) 0.036 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.99 curve-drop0.20 tp1.3 agent294: 1730 trades on 29 days, mean +2.88% (90% +1.11 to +4.57), median +18.64%, without the top 1% +1.61%, weeks up 5/5, +49.8 stakes; P(mean<=0) 0.003 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.99 curve-drop0.20 tp1.4 agent294: 1729 trades on 29 days, mean +3.12% (90% +1.13 to +5.04), median +19.57%, without the top 1% +1.77%, weeks up 5/5, +53.9 stakes; P(mean<=0) 0.005 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.99 curve-drop0.20 tp1.7 agent294: 1727 trades on 29 days, mean +4.01% (90% +1.64 to +6.52), median +1.26%, without the top 1% +2.51%, weeks up 4/5, +69.2 stakes; P(mean<=0) 0.002 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.99 curve-drop0.20 tp2.0 agent294: 1726 trades on 29 days, mean +3.94% (90% +1.53 to +6.34), median -4.64%, without the top 1% +2.21%, weeks up 5/5, +68.0 stakes; P(mean<=0) 0.003 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.97 curve-drop0.20 tp1.5 agent294: 3028 trades on 29 days, mean +2.04% (90% +0.44 to +3.68), median +6.62%, without the top 1% +0.51%, weeks up 4/5, +61.7 stakes; P(mean<=0) 0.018 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.99 curve-drop0.20 tp1.5 g+120: 1722 trades on 29 days, mean +1.78% (90% -0.04 to +3.65), median +3.04%, without the top 1% +0.41%, weeks up 3/5, +30.6 stakes; P(mean<=0) 0.053 vs 0.0007 for 67 tries -> not yet
-    A8 eoc 0.99 curve-drop0.20 tp1.5 agent294 +night: 2234 trades on 29 days, mean +3.68% (90% +2.01 to +5.41), median +13.14%, without the top 1% +2.39%, weeks up 5/5, +82.3 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> CANDIDATE
+    A8 eoc 0.99 curve-drop0.20 tp1.3 agent294: 1724 trades on 29 days, mean +2.81% (90% +1.08 to +4.45), median +18.58%, without the top 1% +1.53%, weeks up 4/5, +48.5 stakes; P(mean<=0) 0.003 vs 0.0007 for 67 tries -> not yet
+    A8 eoc 0.99 curve-drop0.20 tp1.4 agent294: 1724 trades on 29 days, mean +2.99% (90% +1.04 to +4.93), median +19.26%, without the top 1% +1.64%, weeks up 4/5, +51.6 stakes; P(mean<=0) 0.006 vs 0.0007 for 67 tries -> not yet
+    A8 eoc 0.99 curve-drop0.20 tp1.7 agent294: 1724 trades on 29 days, mean +3.90% (90% +1.55 to +6.41), median +0.91%, without the top 1% +2.39%, weeks up 4/5, +67.2 stakes; P(mean<=0) 0.002 vs 0.0007 for 67 tries -> not yet
+    A8 eoc 0.99 curve-drop0.20 tp2.0 agent294: 1724 trades on 29 days, mean +3.83% (90% +1.42 to +6.21), median -4.80%, without the top 1% +2.10%, weeks up 5/5, +66.1 stakes; P(mean<=0) 0.003 vs 0.0007 for 67 tries -> not yet
+    A8 eoc 0.97 curve-drop0.20 tp1.5 agent294: 3018 trades on 29 days, mean +1.91% (90% +0.28 to +3.53), median +6.16%, without the top 1% +0.37%, weeks up 4/5, +57.7 stakes; P(mean<=0) 0.028 vs 0.0007 for 67 tries -> not yet
+    A8 eoc 0.99 curve-drop0.20 tp1.5 g+120: 1711 trades on 29 days, mean +1.49% (90% -0.32 to +3.41), median +2.82%, without the top 1% +0.12%, weeks up 3/5, +25.6 stakes; P(mean<=0) 0.093 vs 0.0007 for 67 tries -> not yet
+    A8 eoc 0.99 curve-drop0.20 tp1.5 agent294 +night: 2229 trades on 29 days, mean +3.58% (90% +1.90 to +5.33), median +12.57%, without the top 1% +2.28%, weeks up 5/5, +79.8 stakes; P(mean<=0) 0.001 vs 0.0007 for 67 tries -> CANDIDATE
     B2 pool g+0 tp1.3 agent294: 6711 trades on 29 days, mean -0.99% (90% -1.97 to +0.01), median +17.02%, without the top 1% -2.08%, weeks up 1/5, -66.6 stakes; P(mean<=0) 0.948 vs 0.0007 for 67 tries -> not yet
     B2 pool g+0 tp1.5 agent294: 6711 trades on 29 days, mean -0.48% (90% -1.69 to +0.81), median +12.68%, without the top 1% -1.73%, weeks up 1/5, -32.0 stakes; P(mean<=0) 0.733 vs 0.0007 for 67 tries -> not yet
-    R5 rule + tp1.5 in the pool: 1535 trades on 29 days, mean -0.91% (90% -3.12 to +1.41), median +6.58%, without the top 1% -2.20%, weeks up 1/5, -13.9 stakes; P(mean<=0) 0.730 vs 0.0007 for 67 tries -> not yet
+    R5 rule + tp1.5 in the pool: 1520 trades on 29 days, mean -1.42% (90% -3.73 to +1.03), median +6.34%, without the top 1% -2.72%, weeks up 1/5, -21.6 stakes; P(mean<=0) 0.828 vs 0.0007 for 67 tries -> not yet
     D3 dip 0.25 under grad g+10..200 tp1.3 agent294: 3895 trades on 29 days, mean -0.56% (90% -1.69 to +0.66), median +16.38%, without the top 1% -1.87%, weeks up 3/5, -21.9 stakes; P(mean<=0) 0.771 vs 0.0007 for 67 tries -> not yet
     D3 dip 0.35 under high g+10..200 tp1.3 agent294: 4808 trades on 29 days, mean +0.20% (90% -0.80 to +1.32), median +17.73%, without the top 1% -0.83%, weeks up 3/5, +9.5 stakes; P(mean<=0) 0.369 vs 0.0007 for 67 tries -> not yet
     C4 pool g+15 x<1.05 & flow30>0 tp1.5 agent294: 806 trades on 29 days, mean +0.86% (90% -1.81 to +3.61), median +7.73%, without the top 1% -0.23%, weeks up 4/5, +6.9 stakes; P(mean<=0) 0.304 vs 0.0007 for 67 tries -> not yet
-    R6 rule + tp1.7 in the pool: 1531 trades on 29 days, mean -0.94% (90% -3.18 to +1.37), median +4.61%, without the top 1% -2.39%, weeks up 0/5, -14.4 stakes; P(mean<=0) 0.741 vs 0.0007 for 67 tries -> not yet
+    R6 rule + tp1.7 in the pool: 1520 trades on 29 days, mean -1.44% (90% -3.79 to +1.01), median +4.26%, without the top 1% -2.90%, weeks up 0/5, -21.9 stakes; P(mean<=0) 0.824 vs 0.0007 for 67 tries -> not yet
