@@ -355,6 +355,9 @@ class Engine:
         self.boost_switched_off = False   # pump.fun's BOOST buyback is off on-chain (Ideas #194)
         self.buyback_watch = None   # BuybackWatch: the buyback read from the chain (strategy/buyback_watch.py)
         self.crowd_watch = None     # CrowdWatch: who else sells into the buyback (strategy/crowd_watch.py)
+        # the registered paper tests' drivers (Nov 15; strategy/late_curve.py): their own
+        # books, no executor, no wallet. Nothing in BOOST reads them
+        self.paper_tests: list = []
         self.pump_channel = None    # PumpChannelWatch: pump.fun's developer channel (strategy/pump_channel_watch.py)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
@@ -2304,6 +2307,32 @@ class Engine:
             return 0
         return await self.crowd_watch.once(self.clock.now())
 
+    async def paper_tests_look_once(self) -> int:
+        """Nov 15 (the owner's "A"; research/PAPER_TESTS_NOV15.md): the registered paper tests' own look, on the
+        scanner's clock but in a loop of its own, so nothing here waits on BOOST's scan or holds it up. Paper books
+        only (strategy/paper_tests.py): no order, no position, no wallet. A test's error never reaches another."""
+        if not self.paper_tests or self.offline_since is not None:
+            return 0
+        n = 0
+        for test in self.paper_tests:
+            try:
+                n += await test.look_once()
+            except Exception:
+                log.exception("paper test %s: look", getattr(test, "name", "?"))
+        return n
+
+    async def paper_tests_exits_once(self) -> int:
+        """The paper tests' fast pass: their open paper trades' clocks and pool reads (never an order)."""
+        if not self.paper_tests or self.offline_since is not None:
+            return 0
+        n = 0
+        for test in self.paper_tests:
+            try:
+                n += await test.exits_once()
+            except Exception:
+                log.exception("paper test %s: exits", getattr(test, "name", "?"))
+        return n
+
     async def pump_channel_once(self) -> int:
         """New posts in pump.fun's developer channel, where its program changes are announced days ahead (Nov 8;
         strategy/pump_channel_watch.py). A message only: nothing in the trading reads it."""
@@ -4098,6 +4127,11 @@ class Engine:
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))
+        if self.paper_tests:
+            tasks.append(asyncio.create_task(self._loop("paper_tests_look", self.paper_tests_look_once,
+                                                        self.cfg.strategies.boost.scan_interval_s)))
+            tasks.append(asyncio.create_task(self._loop("paper_tests_exits", self.paper_tests_exits_once,
+                                                        self.cfg.exits.fast_price_interval_s)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
@@ -4122,6 +4156,11 @@ class Engine:
             if exits:
                 log.info("waiting for %d sale(s) in flight before stopping", len(exits))
                 await asyncio.wait(exits, timeout=self.cfg.execution.confirm_timeout_s + 30)
+            for test in self.paper_tests:
+                try:
+                    test.flush()
+                except Exception as exc:
+                    log.debug("paper test flush: %s", exc)
             self._opp_flush(self.clock.now())
             self.persist_state()
             await self.notifier.send("status", "memebot stopped. " + self.summary_line())

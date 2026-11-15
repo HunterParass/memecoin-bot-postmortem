@@ -759,6 +759,16 @@ class PaperConfig(BaseModel):
     seed: int | None = None
 
 
+class PaperTestsConfig(BaseModel):
+    """The registered paper tests of Nov 15 (the owner's "A"; research/PAPER_TESTS_NOV15.md), one flag each. Each
+    keeps a paper book of its own in the journal (table paper_tests): no order, no position, nothing in the paper
+    wallet, the vault, BOOST's slots, its certification or its fingerprint. They run in paper mode, on the on-chain
+    curve feed (strategies.boost.scan_source "fallback" or "chain"). Their rules are frozen in the code
+    (strategy/late_curve.py): only on/off is a setting."""
+
+    l99: bool = True     # the late-curve rule on the 5-s look (`memebot l99`)
+
+
 class NotifyConfig(BaseModel):
     weekly_research: bool = True       # a weekly research summary next to the daily one (Ideas #139)
     # Nov 12 (the owner: "remind me"): a message (kind "status") the first time each registered test turns READY,
@@ -940,6 +950,7 @@ class Config(BaseModel):
     risk: RiskConfig = Field(default_factory=RiskConfig)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     paper: PaperConfig = Field(default_factory=PaperConfig)
+    paper_tests: PaperTestsConfig = Field(default_factory=PaperTestsConfig)
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     resilience: ResilienceConfig = Field(default_factory=ResilienceConfig)

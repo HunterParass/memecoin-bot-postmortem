@@ -147,6 +147,7 @@ class CurveState:
     entry_at: float | None = None     # the first write at or above the feed's entry level
     entry_frac: float | None = None
     completed_at: float | None = None
+    fee_bps: int = 0                  # the creator-set fee (Nov 15: the paper tests' own check)
 
 
 @dataclass
@@ -184,6 +185,9 @@ class CurveFeed:
         self._todo: dict[str, tuple[float, int]] = {}   # curve -> (next lookup, tries)
         self._failed: set[str] = set()
         self._stale: set[str] = set()   # curves whose writes a dropped connection may have missed: read again
+        # called with each applied write's CurveState (Nov 15: the paper tests follow their held coins write by
+        # write, strategy/late_curve.py); a listener's error never reaches the feed
+        self.listeners: list[Callable[[CurveState], Any]] = []
         self.stats = FeedStats()
         self.connected_at: float | None = None
         self.dropped_at: float | None = None
@@ -231,6 +235,7 @@ class CurveFeed:
         if st is None:
             st = self.curves[curve] = CurveState(curve, now, frac)
         st.frac, st.v_sol, st.mayhem = frac, cp.v_sol, cp.mayhem
+        st.fee_bps = cp.creator_fee_bps
         st.creator = creator or st.creator
         st.slot, st.updated_at = slot or st.slot, now
         st.writes += 1
@@ -246,6 +251,11 @@ class CurveFeed:
                 self._todo[curve] = (now, 0)
         self.stats.writes += 1
         self.last_write_at = now
+        for fn in self.listeners:
+            try:
+                fn(st)
+            except Exception as exc:
+                log.debug("curve feed listener: %s", exc)
         return st
 
     def on_message(self, raw: str | bytes, now: float | None = None) -> tuple | None:

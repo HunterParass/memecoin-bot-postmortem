@@ -111,6 +111,12 @@ CREATE INDEX IF NOT EXISTS idx_graduates_ts ON graduates(ts);
 CREATE TABLE IF NOT EXISTS buyback_probes (mint TEXT PRIMARY KEY, ts REAL NOT NULL, probed_at REAL NOT NULL,
                                            data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_buyback_ts ON buyback_probes(ts);
+-- The two registered paper tests of Nov 15 (strategy/paper_tests.py; research/PAPER_TESTS_NOV15.md): one row a coin a
+-- test judged (its decision, its paper fill or failed fill, its sale and the timings). Their own books: no position,
+-- order or wallet row is ever written for them. Kept forever (never pruned): each test's one read reads them.
+CREATE TABLE IF NOT EXISTS paper_tests (test TEXT NOT NULL, mint TEXT NOT NULL, ts REAL NOT NULL, data TEXT NOT NULL,
+                                        PRIMARY KEY (test, mint));
+CREATE INDEX IF NOT EXISTS idx_paper_tests_ts ON paper_tests(test, ts);
 -- Every order attempt, step by step (execution/attempts.py; research/STATUS.md section 3, the eleventh review's
 -- timings): each try of each buy and sale, refusals before sending included, live and paper (simulated=1). Kept
 -- forever (never pruned): the first live stage's pause rules read it. <step>_at is the wall clock, <step>_mono
@@ -703,6 +709,20 @@ class Store:
         rows = self.conn.execute("SELECT mint, ts, probed_at, data FROM buyback_probes WHERE ts >= ? ORDER BY ts",
                                  (since_ts,)).fetchall()
         return [{**json.loads(r["data"]), "mint": r["mint"], "ts": r["ts"], "probed_at": r["probed_at"]} for r in rows]
+
+    def paper_test_put(self, test: str, mint: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO paper_tests(test, mint, ts, data) VALUES (?,?,?,?)",
+                          (test, mint, ts, _json(data)))
+        self.conn.commit()
+
+    def paper_test_has(self, test: str, mint: str) -> bool:
+        return self.conn.execute("SELECT 1 FROM paper_tests WHERE test = ? AND mint = ?",
+                                 (test, mint)).fetchone() is not None
+
+    def paper_test_rows(self, test: str, since: float = 0.0) -> list[dict]:
+        rows = self.conn.execute("SELECT data FROM paper_tests WHERE test = ? AND ts >= ? ORDER BY ts",
+                                 (test, since)).fetchall()
+        return [json.loads(r["data"]) for r in rows]
 
     def candles_put(self, mint: str, ts: float, data: dict) -> None:
         self.conn.execute("INSERT OR REPLACE INTO shadow_candles(mint, ts, data) VALUES (?,?,?)",

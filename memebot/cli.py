@@ -423,6 +423,24 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             console.print("BOOST: finding coins on-chain " + ("only (strategies.boost.scan_source=chain)"
                           if bc.scan_source == "chain" else f"whenever pump.fun's board has failed for "
                           f"{bc.chain_fallback_after_s:.0f} s (strategies.boost.scan_source=fallback)"))
+            if cfg.mode == "paper" and cfg.paper_tests.l99:
+                # Nov 15: the registered paper tests (research/PAPER_TESTS_NOV15.md) on a client of their own: their
+                # reads never queue with the ones that price BOOST's positions. Paper books only: no executor
+                from .data.solana_rpc import SolanaRpc
+                from .strategy.late_curve import LateCurve, quick_pools
+                from .strategy.paper_tests import Book
+
+                pt_rpc = SolanaRpc(cfg.api.rpc_url, 1.0 if PUBLIC_RPC_HOST in cfg.api.rpc_url else 4.0,
+                                   timeout_s=cfg.api.timeout_s, max_retries=0)
+                pt_rpc.meter_tag = "rpc:paper_tests"
+                clients.append(pt_rpc)
+                engine.paper_tests.append(LateCurve(Book(store, "l99"), feed, quick_pools(pt_rpc),
+                                                    clock=engine.clock.now, spawn=engine._spawn))
+                console.print("Paper test L99 (the late-curve rule) is running: its own paper book, `memebot l99`")
+        elif cfg.mode == "paper" and cfg.paper_tests.l99:
+            console.print("[yellow]Paper test L99 is idle: it needs the on-chain curve feed "
+                          "(strategies.boost.scan_source fallback or chain; changing that starts a new certification "
+                          "test: tell Claude first).[/]")
         if (bc.insider_alarm or bc.insider_alarm_watch) and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             from .data.solana_rpc import SolanaRpc
             from .strategy.insider_alarm import InsiderAlarm
@@ -2651,6 +2669,10 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
 
             for ok, text in channel_lines(store, now):   # pump.fun's developer channel: the newest post (Nov 8)
                 line(ok, text)
+        from .strategy.paper_tests import doctor_lines as paper_test_lines
+
+        for ok, text in paper_test_lines(store, cfg, now):   # the registered paper tests (Nov 15): counts only
+            line(ok, text)
         from .utils.usage import doctor_lines as usage_lines
 
         for ok, text in usage_lines(store, cfg.api, now):   # the month's RPC credits against the budget (Oct 26)
@@ -2724,6 +2746,21 @@ def cmd_verdicts(args: argparse.Namespace) -> int:
     db = getattr(args, "db", None) or cfg.storage.db_path
     print(json.dumps(verdict_words(cfg, db, _time.time())))
     return 0
+
+
+def cmd_paper_test(args: argparse.Namespace) -> int:
+    """`memebot l99` (Nov 15; research/PAPER_TESTS_NOV15.md): a registered paper test's mechanism
+    (counts and timings, no result) until its read is due, then its one verdict (research/paper_test_read.py, the
+    read-once registry)."""
+    import sys
+
+    research = str(Path(__file__).resolve().parents[1] / "research")
+    if research not in sys.path:
+        sys.path.insert(0, research)
+    import paper_test_read
+
+    argv = [args.test, "--config", args.config] + (["--db", args.db] if getattr(args, "db", None) else [])
+    return paper_test_read.main(argv)
 
 
 def cmd_feature_report(args: argparse.Namespace) -> int:
@@ -3150,6 +3187,11 @@ def main(argv: list[str] | None = None) -> int:
                                          "runs it; no score or result)")
     vd.add_argument("--db", help="journal path (default: storage.db_path)")
     vd.set_defaults(fn=cmd_verdicts)
+    for name, what in (("l99", "the late-curve rule on the 5-s look"),):
+        tp = sub.add_parser(name, help=f"paper test {name.upper()} ({what}): mechanism only until its read is due, "
+                                       f"then its one verdict")
+        tp.add_argument("--db", help="journal path (default: storage.db_path)")
+        tp.set_defaults(fn=cmd_paper_test, test=name)
     rc = sub.add_parser("reconcile", help="live: the books against the wallet (drift, tokens, vault); accept a "
                                           "deposit, withdrawal or airdrop as yours")
     rc.add_argument("action", nargs="?", choices=["show", "accept", "rebase"], default="show",

@@ -66,6 +66,7 @@ RESEARCH = {
     "crowd": [["research/crowd_test.py", "--config", "{config}"]],
     "pattern": [["research/week_pattern_test.py", "--config", "{config}"]],
     "busy": [["research/busy_test.py", "--config", "{config}"]],
+    "l99": [["research/paper_test_read.py", "l99", "--config", "{config}"]],
     "entities": [["-m", "memebot", "--config", "{config}", "export-shadow", "{export}"],
                  ["research/nevergrad_entry_study.py", "--config", "{config}", "--entities", "{export}"]],
 }
@@ -92,7 +93,7 @@ HELP = (
     "/sellall yes - sell everything\n/killswitch - stop all trading\n/vault - profit vault\n"
     "/review - run the Claude review now\n/update - new versions of the bot (/update <hash> installs one)\n"
     "/restart yes - restart the bot\n"
-    "/research night|paceconfirm|slots|levels|entities|crowd|pattern|busy - run a test here and send its "
+    "/research night|paceconfirm|slots|levels|entities|crowd|pattern|busy|l99 - run a test here and send its "
     "output\n"
     "/switch - the tested trading switches (/switch slowmarket on)\n"
     "With memebot totp-setup done, /update, /sellall, /switch and /restart end with your authenticator app's code"

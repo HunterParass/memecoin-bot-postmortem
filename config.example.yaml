@@ -203,6 +203,9 @@ paper:
   fail_rate: 0.04
   extra_slippage_bps: 80
 
+paper_tests:                      # registered paper tests with books of their own (research/PAPER_TESTS_NOV15.md)
+  l99: true                       # the late-curve rule on the 5-s look; never touches BOOST's trades (`memebot l99`)
+
 notify:
   email_enabled: true             # needs EMAIL_ADDRESS + EMAIL_APP_PASSWORD in .env (memebot test-email)
   email_digest_minutes: 60        # buys/sells are bundled into one email this often (0 = one per trade)
