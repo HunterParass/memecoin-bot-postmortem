@@ -4735,7 +4735,14 @@ and graduation price curves (`memebot migration-curve`).
     CONTAMINATION NOTED: #400's whole-history reads (the buy level +2.8/+4.3 points, the weekly results) were read
     before the split, so a finalist that is only a buy-level change can't be judged by this holdout.
     Whatever survives the exam is a proposal for a fresh registered paper test (the owner's call), never live money.
-    IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
+    Nov 15 ~06:33 UTC, EXAM ROUND 1 (research/quant/EXAM_ROUND1.md; plan fixed in c20e5d8 before scoring): 12 frozen
+    finalists from 7 agents, NONE PASSED and none made money on the holdout (Sep 14 - Oct 6, where today's rule lost
+    -6.08% a buy). Best: the 5-s look at 99% (auditor) +7.62% on discovery -> -0.61% on the holdout (330 trades;
+    weeks +3.1/-14.0/+8.6/-1.0); strat-pool's late-curve-99 +3.6-3.9% -> -0.5/-1.5%; strat-wild's kNN/GBM +9.1/+6.2%
+    -> -1.7/-0.7%. Relative to today's rule on the same coins they gained +4.5 to +6.6 points (intervals mostly above
+    zero): signal against today's rule, no profit. The search found luck in five weeks. Round 2 sits what was
+    frozen before round 1 was scored.
+    IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: NO RULE IS READY; ROUND 2, THEN THE OWNER
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
