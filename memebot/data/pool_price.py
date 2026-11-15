@@ -16,8 +16,8 @@ SOL account's, and pump.fun guarantees the sum is never negative.
 
 Pools whose vaults aren't the pool's associated token accounts (Raydium, Meteora, ...)
 fail verification once and stay on the normal price feed, until the coin's pool address changes.
-A lookup that finds nothing at all (an RPC node a slot behind, just after the migration) is
-tried again a few times instead.
+A lookup that finds nothing at all (an RPC node a slot behind, just after the migration, or a
+migration that lands late) is tried again instead: a few times quickly, then slowly.
 
 Tokens still on pump.fun's bonding curve are priced from the curve account itself (virtual
 reserves), which also says the moment the curve completes (graduation).
@@ -45,9 +45,14 @@ log = logging.getLogger(__name__)
 # pump.fun's BOOST: the virtual SOL in every graduated coin's PumpSwap pool (Sept 30 and Oct 5 2026). The engine
 # says when the pools of the coins we hold stop carrying it (Ideas #241).
 POOL_BOOST_SOL = 17.585
-# A pool whose accounts all read null is looked up again at most this often, this many times
+# A pool whose accounts all read null is looked up again at most this often, this many times...
 NULL_RETRY_S = 10.0
 NULL_TRIES = 6
+# ...and after that every NULL_SLOW_RETRY_S, for as long as the coin is held (Nov 15, research/PAPER_GAP_NOV15.md). It
+# was never looked up again: a migration that landed more than ~50 s after the curve completed left the held coin
+# without a pool price for good, so the hybrid never judged it, every paper sale failed ("no pool price") and after 30
+# minutes the position was written off at zero, a graduate booked as a total loss. One request for all such coins.
+NULL_SLOW_RETRY_S = 30.0
 
 
 @dataclass
@@ -232,7 +237,9 @@ class PoolPriceWatcher:
         if (v is not None and v.pool == pool) or self.unsupported.get(mint) == pool:
             return False
         miss = self.misses.get(mint)
-        return miss is None or miss[0] != pool or (miss[1] < NULL_TRIES and now - miss[2] >= NULL_RETRY_S)
+        if miss is None or miss[0] != pool:
+            return True
+        return now - miss[2] >= (NULL_RETRY_S if miss[1] < NULL_TRIES else NULL_SLOW_RETRY_S)
 
     async def _discover(self, items: list[tuple[str, str]], now: float) -> None:
         """Find (and verify) the vaults of pools we haven't seen yet."""

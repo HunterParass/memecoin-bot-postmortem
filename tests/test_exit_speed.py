@@ -6,7 +6,7 @@ import pytest
 from solders.keypair import Keypair
 
 from memebot.constants import PUMP_AMM_PROGRAM, PUMP_PROGRAM, SOL_MINT, TOKEN_PROGRAM
-from memebot.data.pool_price import NULL_RETRY_S, NULL_TRIES, PoolPrice, PoolPriceWatcher
+from memebot.data.pool_price import NULL_RETRY_S, NULL_SLOW_RETRY_S, NULL_TRIES, PoolPrice, PoolPriceWatcher
 from memebot.data.solana_rpc import derive_ata
 
 from .conftest import make_candidate
@@ -112,14 +112,23 @@ async def test_a_pool_that_reads_empty_is_looked_up_again():
     assert (await w.prices([(mint, pool)]))[mint].price_sol == pytest.approx(50 / 1_000_000)
 
 
-async def test_a_pool_that_never_shows_up_is_looked_up_a_few_times():
+async def test_a_pool_that_never_shows_up_is_looked_up_a_few_times_then_slowly():
     rpc, clock = PoolRpc(), Clock()
     mint, pool = pk(), pk()
     w = PoolPriceWatcher(rpc, clock)
-    for _ in range(NULL_TRIES + 3):
+    for _ in range(NULL_TRIES):
         assert await w.prices([(mint, pool)]) == {}
         clock.t += NULL_RETRY_S
     assert rpc.calls == NULL_TRIES and mint not in w.unsupported
+    # Nov 15: not given up for good (a late migration left a held coin without a price until it was written off):
+    # one lookup every NULL_SLOW_RETRY_S from then on, never every pass
+    for _ in range(int(10 * NULL_SLOW_RETRY_S / 2)):
+        assert await w.prices([(mint, pool)]) == {}
+        clock.t += 2.0
+    assert rpc.calls - NULL_TRIES in (9, 10)
+    rpc.pools[pool] = (mint, 1_000_000.0, 50.0)                              # the migration lands at last
+    clock.t += NULL_SLOW_RETRY_S
+    assert (await w.prices([(mint, pool)]))[mint].price_sol == pytest.approx(50 / 1_000_000)
 
 
 async def test_a_pool_whose_accounts_are_not_its_vaults_is_settled_at_once():

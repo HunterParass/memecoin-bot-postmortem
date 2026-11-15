@@ -4658,6 +4658,22 @@ and graduation price curves (`memebot migration-curve`).
     test. Every query stops before Sep 25.
     IMPORTANCE 6 | RISK LOW | COST $0-75 | EFFORT M | MY CALL: BUILD (queries first, then the owner's trial)
 
+401. Why can the paper wallet fall while the shadow book looked good? (Nov 15, agent, code only)   [AUDITED + 1 FIX]
+    research/PAPER_GAP_NOV15.md, research/paper_gap_study.py (F only). No code reason for paper to do worse than the
+    book on the same coin: paper charges ~4 points a round trip, the book ~6, and a scripted coin comes out ~2 points
+    better in paper. What explains a falling wallet: (1) the status line's equity leaves the vault out, and the vault
+    is a one-way ratchet (half of each win queued, losses never netted): on F's buys at 5% stakes the equity line
+    fell 8% while the account made 82%; (2) luck at 5% stakes (+-60% a month); (3) sizing by a share of the wallet
+    (-0.9 points a buy at 5%); (4) since Oct 30 the book scores the g+30 hybrid on 1-minute candles (~+2 points a
+    graduate too rosy); (5) 2 slots take ~75% of passing coins. FIXED: a pool that read empty 6 times (~50 s after the
+    curve completed) was never looked up again, so the held coin had no pool price, every paper sale failed and it
+    was written off at zero after 30 min (data/pool_price.py NULL_SLOW_RETRY_S; tests/test_paper_gap_nov15.py).
+    PROPOSED (owner's yes): equity + vault first in the status line; the vault banks half of new highs only; paper
+    keeps (not zeroes) a coin whose price can't be read; the graduation time from the chain; 1-second chain prices
+    for the hybrid window; twins for fast graduates. The owner can count the bug's past hits without results: closed
+    BOOST positions whose exit reason starts "unsellable".
+    IMPORTANCE 6 | RISK LOW | COST - | EFFORT done/S each | MY CALL: SHOW THE TOTAL FIRST; THE REST AFTER NOV 30
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
