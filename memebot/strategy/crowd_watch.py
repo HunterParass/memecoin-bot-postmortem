@@ -40,7 +40,13 @@ from .buyback_watch import boost_vault, split_sigs
 
 log = logging.getLogger(__name__)
 
-VERSION = 1
+# 2 (Nov 16, research/PUMP_CHANGES_NOV15.md item 1, the owner's yes): since pump.fun's Oct 8 release the buy that
+# completes a curve lands in the migration's own second and can keep buying into the pool (PostCompleteBuyEvent). v1
+# read the tape to `blockTime < t0` and the bags from t0, so it dropped that finisher, or took its bag before its
+# buy. v2 reads the migration's second too, adds the finisher's pool part (the curve's post_complete_base_out) to its
+# late-stretch tokens, and takes a bag after the wallet's moves in that second. The summary reads one version.
+VERSION = 2
+POST_COMPLETE_BASE_OUT_AT = 150   # the curve account: u64, the tokens the completing buy took past the curve
 PROBE_AFTER_S = 600.0          # the buyback has ended (~327 s) and the bags' first moves are on the chain
 LOOKBACK_S = 6 * 3600.0
 PER_DAY = 10                   # the bot's own coins read a day
@@ -168,9 +174,28 @@ class CrowdWatch:
                                                                 {"limit": FARM_SIGS, "before": first["signature"]}])
         return len(sigs or []) < FARM_SIGS
 
+    async def post_complete_tokens(self, mint: str) -> float:
+        """The tokens the completing buy took past the curve, into the new pool (0 when none, or unreadable)."""
+        import base64
+        import struct
+
+        try:
+            info = await self.rpc.call("getAccountInfo", [bonding_curve_address(mint), {"encoding": "base64"}])
+            data = base64.b64decode((((info or {}).get("value") or {}).get("data") or [""])[0])
+            if len(data) < POST_COMPLETE_BASE_OUT_AT + 8:
+                return 0.0
+            return struct.unpack_from("<Q", data, POST_COMPLETE_BASE_OUT_AT)[0] / 1e6
+        except Exception as exc:   # a reading that can't be had leaves the finisher at its curve part
+            log.debug("crowd watch: the curve of %s: %s", mint, exc)
+            return 0.0
+
     async def read_coin(self, mint: str, t0: float) -> dict:
-        trades, _ = await self.tape.trades_before(mint, t0, 3)
+        trades, _ = await self.tape.trades_before(mint, t0 + 1.0, 3)   # the migration's second: the completing buy
         late = late_buyers(trades)
+        finisher = next((t[1] for t in reversed(trades) if t[2]), None)
+        extra = await self.post_complete_tokens(mint)
+        if finisher and extra and finisher in late:
+            late[finisher] += extra
         top = sorted(late, key=lambda w: -late[w])[:TOP]
         vault_sigs = await self.rpc.get_signatures(boost_vault(canonical_pool(mint)), 100)
         first, buys, _ = split_sigs(vault_sigs)
@@ -187,9 +212,15 @@ class CrowdWatch:
                           key=lambda s: (s["blockTime"], s.get("slot") or 0))
             if len(sigs) >= SIG_LIMIT:
                 continue                       # its window may be past the page: not a reading to trust
-            window = [s for s in sigs if s["blockTime"] - t0 <= WATCH_S][:TX_CAP]
+            # its moves in the migration's own second (the completing buy, its pool part) are part of its bag
+            at_mig = [s for s in sigs if s["blockTime"] <= t0][-TX_CAP:]
+            window = [s for s in sigs if t0 < s["blockTime"] and s["blockTime"] - t0 <= WATCH_S][:TX_CAP]
             outs, bag = [], None
-            for s in window or sigs[:1]:
+            for s in at_mig:
+                ch = token_change(await self.rpc.get_transaction(s["signature"]), w, mint)
+                if ch is not None:
+                    bag = ch[1]
+            for s in window or ([] if at_mig else sigs[:1]):
                 ch = token_change(await self.rpc.get_transaction(s["signature"]), w, mint)
                 if ch is None:
                     continue
@@ -230,7 +261,7 @@ def _median(xs: list) -> float | None:
 def summary(store, now: float, days: float = 7.0) -> str | None:
     """The last `days` days' medians, or None before any coin is read."""
     st = store.kv_get(KV_KEY) or {}
-    coins = [c for c in st.get("coins") or [] if c.get("g", 0) >= now - days * DAY]
+    coins = [c for c in st.get("coins") or [] if c.get("g", 0) >= now - days * DAY and c.get("v") == VERSION]
     farm = [c for c in st.get("farm") or [] if c.get("g", 0) >= now - days * DAY]
     if not coins and not farm:
         return None

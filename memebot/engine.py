@@ -2336,6 +2336,46 @@ class Engine:
             self.store.kv_set(TESTS_READY_KV, sorted(told))
         return len(new)
 
+    async def verdicts_once(self) -> int:
+        """Nov 16 (the owner's yes; research/DECISION_PLAYBOOK_NOV15.md): the certification's and the below-the-plan
+        warning's verdicts ALONE, worked out by `memebot verdicts` in a separate process (the report's own functions;
+        its work never holds up trading) and kept in the journal (VERDICTS_KV) for /today; one message the day either
+        turns (today.verdict_message). Never a score or a result."""
+        if self.store is None or self.shadow is None or not self.cfg.notify.verdicts:
+            return 0
+        db = self.cfg.storage.db_path
+        if not db or db == ":memory:":
+            return 0
+        import os
+        import subprocess
+        import sys
+
+        from .today import VERDICTS_KV, verdict_message
+
+        config = str(Path(self.config_path or "config.yaml").resolve())
+        argv = [sys.executable, "-m", "memebot", "--config", config, "verdicts", "--db", str(Path(db).resolve())]
+
+        def run() -> tuple[int, str]:
+            r = subprocess.run(argv, cwd=Path(__file__).resolve().parents[1], capture_output=True, timeout=1800,
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            return r.returncode, r.stdout.decode("utf-8", "replace")
+        try:
+            code, out = await asyncio.to_thread(run)
+            new = json.loads(out.strip().splitlines()[-1]) if code == 0 and out.strip() else None
+        except Exception as exc:   # a verdict must never cost the bot anything
+            log.debug("verdicts: %s", exc)
+            return 0
+        if not isinstance(new, dict) or "cert" not in new:
+            log.debug("verdicts: no answer (exit %s)", code)
+            return 0
+        old = self.store.kv_get(VERDICTS_KV)
+        self.store.kv_set(VERDICTS_KV, new)
+        msg = verdict_message(old, new)
+        if msg:
+            await self.notifier.send("status", msg)
+            self.store.event("verdict", msg, ts=self.clock.now())
+        return 1
+
     async def boost_mode_once(self) -> int:
         """Held BOOST coins that graduated: read pump.fun's buyback status for them (Ideas #66). The exit
         rules sell at once when it says the buyback is finished or isn't coming."""
@@ -4053,6 +4093,8 @@ class Engine:
                 tasks.append(asyncio.create_task(self._loop("pump_channel", self.pump_channel_once, 6 * 3600.0)))
             if self.cfg.notify.test_reminders:
                 tasks.append(asyncio.create_task(self._loop("test_reminders", self.tests_ready_once, 3 * 3600.0)))
+            if self.cfg.notify.verdicts:
+                tasks.append(asyncio.create_task(self._loop("verdicts", self.verdicts_once, 6 * 3600.0)))
             if self.insider_alarm is not None:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))
@@ -4265,7 +4307,13 @@ class Engine:
         eq = self.portfolio.equity_sol(self.sol_price)
         closed = self.portfolio.closed
         wins = sum(1 for p in closed if p.realized_sol > p.entry_sol)
-        line = (f"equity {eq:.3f} SOL | open {len(self.portfolio.open_positions())} | closed {len(closed)} "
+        # Nov 16 (the owner's yes; research/PAPER_GAP_NOV15.md finding 1): the total first. The wallet alone falls even
+        # at break-even, since half of each win is moved to the vault and losses aren't; the vault at today's SOL price
+        v = self.vault.state
+        vault_sol = v.stable_usd / self.sol_price if self.sol_price and v.stable_usd else v.swept_sol
+        total = (f"total {eq + vault_sol:.3f} SOL (wallet {eq:.3f} + vault {vault_sol:.3f}) | "
+                 if v.sweeps or v.stable_usd else f"total {eq:.3f} SOL | ")
+        line = (total + f"open {len(self.portfolio.open_positions())} | closed {len(closed)} "
                 f"(win {wins}/{len(closed)}) | regime {self.regime.state.label}")
         if self.vault.state.sweeps or self.vault.state.pending_sol:
             line += " | " + self.vault.line()

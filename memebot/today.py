@@ -302,6 +302,78 @@ def ready_tests(cfg, db_path: str, now: float) -> list[TestStatus]:
         store.conn.close()
 
 
+# ------------------------------------------------------------------------------- the verdicts alone (Nov 16)
+
+VERDICTS_KV = "verdicts"   # the engine's verdicts_once writes it; /today reads it
+
+
+def cert_word(lines: list[str]) -> str:
+    """The certification's verdict from its report line's end (certify.lines), nothing else of it."""
+    first = lines[0] if lines else ""
+    return ("GO" if "-> GO" in first else "STOPPED" if "-> STOPPED" in first else "not yet" if "-> not yet" in first
+            else "not started")
+
+
+def warning_word(lines: list[str]) -> str:
+    """The below-the-plan warning's verdict from its report lines (below_plan.lines), nothing else of them."""
+    for line in lines:
+        m = re.match(r"\s*BELOW THE PLAN since ([^\s:]+)", line)
+        if m:
+            return f"FIRED since {m.group(1)}"
+    if not lines or "starts with" in lines[0]:
+        return "not started"
+    return "not shown (other costs)" if "not shown" in lines[0] else "not fired"
+
+
+def verdict_words(cfg, db_path: str, now: float) -> dict:
+    """Nov 16 (the owner's yes; research/DECISION_PLAYBOOK_NOV15.md): the certification's and the warning's verdicts
+    ALONE, computed exactly as `memebot report` computes them (its book, its functions) on the journal's own connection.
+    Only the words leave this function: never a score, a mean or a result. The bot runs it in a separate process
+    (`memebot verdicts`) so the report's work never holds up trading."""
+    from .cli import boost_book
+    from .portfolio.store import Store
+    from .strategy.below_plan import lines as below_plan_lines
+    from .strategy.boost import FILL_MODEL
+    from .strategy.certify import KV_KEY, policy_fingerprint
+    from .strategy.certify import lines as certify_lines
+
+    store = Store(db_path)
+    try:
+        test = store.kv_get(KV_KEY) or {}
+        book = boost_book(cfg, store)
+        cert = cert_word(certify_lines(book, store, now, policy_fingerprint(cfg, FILL_MODEL)))
+        warning = warning_word(below_plan_lines(book, store, now))
+    finally:
+        store.conn.close()
+    return {"cert": cert, "test": test.get("j"), "warning": warning, "at": now}
+
+
+def verdict_line(v: dict | None) -> str | None:
+    if not v:
+        return None
+    return (f"verdict: certification {v.get('cert', '?')}" + (f" (test {v['test']})" if v.get("test") else "")
+            + f", warning {v.get('warning', '?')}")
+
+
+def verdict_message(old: dict | None, new: dict) -> str | None:
+    """The one message the day either verdict turns; None when there is nothing new to say."""
+    old = old or {}
+    j = f" (test {new['test']})" if new.get("test") else ""
+    out = []
+    if new.get("cert") != old.get("cert"):
+        if new.get("cert") == "GO":
+            out.append(f"Certification says GO{j}. Don't change any settings. Tell Claude \"certification GO\". "
+                       "No real money yet: the live checklist comes first (docs/RUNBOOK.md section 6).")
+        elif new.get("cert") == "STOPPED":
+            out.append(f"Certification STOPPED{j}: its history can't be trusted. Send `memebot doctor` to Claude.")
+        elif old.get("cert") == "GO":
+            out.append(f"Certification's GO is withdrawn{j}: back to \"{new.get('cert')}\". Tell Claude.")
+    if str(new.get("warning", "")).startswith("FIRED") and not str(old.get("warning", "")).startswith("FIRED"):
+        out.append("The below-the-plan warning fired: the edge is probably under +3% a buy. No live money; paper keeps "
+                   "running. Tell Claude \"warning fired\".")
+    return " ".join(out) or None
+
+
 def reminder_text(s: TestStatus) -> str:
     return (f"Test ready: {s.name}. Send {s.command} here (or run it on the PC). It prints its one answer: paste it "
             f"to Claude. ({s.note})")
@@ -328,8 +400,9 @@ def _tapes(checks: list) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def health_lines(checks: list, alive_ago_s: float | None) -> list[str]:
-    """Two lines of mechanics: alive, trigger, backup, RPC, errors; certification days, buyback timing, unscored."""
+def health_lines(checks: list, alive_ago_s: float | None, verdict: str | None = None) -> list[str]:
+    """Two lines of mechanics: alive, trigger, backup, RPC, errors; the verdicts alone (Nov 16), certification days,
+    buyback timing, unscored."""
     bits = []
     if alive_ago_s is not None:
         bits.append(f"bot alive {alive_ago_s / 60:,.0f} min ago" if alive_ago_s < SILENT_S
@@ -341,7 +414,7 @@ def health_lines(checks: list, alive_ago_s: float | None) -> list[str]:
                                  ("errors in the last 24 h", r"24 h: (none|.*?\(\d+\))", "errors 24 h: {}")):
         if (text := _find(checks, prefix)) and (m := re.search(pattern, text)):
             bits.append(fmt.format(*m.groups()))
-    second = []
+    second = [verdict] if verdict else []
     for prefix, pattern, fmt in (("certification: test", r"test (\d+) .*?(\d+) days written", "cert test {}: {} days"),
                                  ("BOOST buyback:",
                                   r"([\d.]+)\D{0,6}a coin in ([\d.]+) buys .*?the last ([\d.]+ ?s) after",
@@ -378,7 +451,7 @@ def _cut(line: str) -> str:
 
 
 def screen(checks: list, tests: list[TestStatus], now: float, mode: str, version: str,
-           alive_ago_s: float | None) -> list[str]:
+           alive_ago_s: float | None, verdict: str | None = None) -> list[str]:
     """The screen's lines, MAX_LINES at most."""
     stamp = datetime.fromtimestamp(now, tz=timezone.utc).strftime("%a %b %d, %H:%M UTC")
     lines = [f"memebot today  {stamp}  {mode}  code {version}"]
@@ -406,7 +479,7 @@ def screen(checks: list, tests: list[TestStatus], now: float, mode: str, version
         lines.append("  no journal yet: the tests count the bot's own trades")
     for s in pending[:3]:   # the command before the note: a long note is cut, the command never
         lines.append(f"  {s.name:<12}{s.state:<8} {s.when:<18} -> {s.command}  ({s.note})")
-    health = health_lines(checks, alive_ago_s)
+    health = health_lines(checks, alive_ago_s, verdict)
     # Nov 12: read ones first (their printout may still be owed); a long list loses its farthest tests, not those
     later = [f"{s.name} READ" for s in tests if s.state == "READ"] + [f"{s.name} {s.when}" for s in pending[3:]]
     if later and len(lines) + len(health) < MAX_LINES:
@@ -426,7 +499,7 @@ def today_text(config: str = "config.yaml", db: str | None = None, now: float | 
     cfg = load_config(config)
     checks = doctor_checks(argparse.Namespace(config=config, db=db, net=False))
     path = Path(db or cfg.storage.db_path)
-    tests, alive = [], None
+    tests, alive, verdict = [], None, None
     if path.exists():
         from .portfolio.store import Store
         from .strategy.boost import ShadowBook
@@ -434,9 +507,10 @@ def today_text(config: str = "config.yaml", db: str | None = None, now: float | 
         store = Store(path)
         try:
             alive_at = store.kv_get("last_alive")
+            verdict = verdict_line(store.kv_get(VERDICTS_KV))   # written by the bot (verdicts_once): words only
             alive = max(0.0, now - float(alive_at)) if alive_at else None
             book = ShadowBook(cfg.strategies.boost, store)
             tests = tests_calendar(book, store, now, _tapes(checks))
         finally:
             store.conn.close()
-    return "\n".join(screen(checks, tests, now, cfg.mode, code_version(), alive))
+    return "\n".join(screen(checks, tests, now, cfg.mode, code_version(), alive, verdict))

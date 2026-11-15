@@ -2711,6 +2711,21 @@ def cmd_today(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verdicts(args: argparse.Namespace) -> int:
+    """Nov 16: the certification's and the warning's verdicts alone, as one JSON line (memebot/today.py
+    verdict_words). The bot runs it in a separate process every few hours for /today and its one message."""
+    import json
+    import time as _time
+
+    from .config import load_config
+    from .today import verdict_words
+
+    cfg = load_config(args.config)
+    db = getattr(args, "db", None) or cfg.storage.db_path
+    print(json.dumps(verdict_words(cfg, db, _time.time())))
+    return 0
+
+
 def cmd_feature_report(args: argparse.Namespace) -> int:
     """Which recorded trigger features separate good BOOST shadow trades from bad (Ideas #172)?"""
     from .portfolio.store import Store
@@ -3131,6 +3146,10 @@ def main(argv: list[str] | None = None) -> int:
                                       "lines, which test reads next, the bot's health; no results")
     td.add_argument("--db", help="journal path (default: storage.db_path)")
     td.set_defaults(fn=cmd_today)
+    vd = sub.add_parser("verdicts", help="the certification's and the warning's verdicts alone, as JSON (the bot "
+                                         "runs it; no score or result)")
+    vd.add_argument("--db", help="journal path (default: storage.db_path)")
+    vd.set_defaults(fn=cmd_verdicts)
     rc = sub.add_parser("reconcile", help="live: the books against the wallet (drift, tokens, vault); accept a "
                                           "deposit, withdrawal or airdrop as yours")
     rc.add_argument("action", nargs="?", choices=["show", "accept", "rebase"], default="show",

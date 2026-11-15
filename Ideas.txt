@@ -4672,7 +4672,9 @@ and graduation price curves (`memebot migration-curve`).
     keeps (not zeroes) a coin whose price can't be read; the graduation time from the chain; 1-second chain prices
     for the hybrid window; twins for fast graduates. The owner can count the bug's past hits without results: closed
     BOOST positions whose exit reason starts "unsellable".
-    IMPORTANCE 6 | RISK LOW | COST - | EFFORT done/S each | MY CALL: SHOW THE TOTAL FIRST; THE REST AFTER NOV 30
+    Nov 16, the owner's yes: the status line (Telegram /status, memebot status, the stop message) now leads with
+    "total X SOL (wallet Y + vault Z)", the vault at today's SOL price. The other proposals wait.
+    IMPORTANCE 6 | RISK LOW | COST - | EFFORT done/S each | MY CALL: THE REST AFTER NOV 30
 
 402. The Nov 30 decision playbook (Nov 15, agent)   [WRITTEN]
     research/DECISION_PLAYBOOK_NOV15.md (+ decision_playbook_nov15.py, F and simulators only). Nov 30 is the first
@@ -4685,7 +4687,12 @@ and graduation price curves (`memebot migration-curve`).
     then 5 SOL, stops for good 1.25 SOL below; kill rules written. PROPOSED (owner's yes): a verdict-only line for the
     certification and the warning in /today plus one Telegram message the day either turns (today only `memebot
     report` shows them, with results the owner must not open). Freeze the cost audit in December.
-    IMPORTANCE 7 | RISK - | COST - | EFFORT done (+1-2 h for the verdict line) | MY CALL: BUILD THE VERDICT LINE
+    Nov 16, the owner's yes: BUILT. `memebot verdicts` (one JSON line: the certification's GO / not yet / STOPPED and
+    the warning's fired / not fired, read off the report's own lines, nothing else); the bot runs it in its own
+    process every 6 h (Engine.verdicts_once, notify.verdicts), keeps the words in the journal (kv "verdicts") and sends
+    one message the day either turns; /today shows them first on its second health line. The vault-keyed sale stays
+    OFF on Nov 22 (the owner's yes to holding it) unless the agent's last buy drops under ~312 s.
+    IMPORTANCE 7 | RISK - | COST - | EFFORT done | MY CALL: BUILT
 
 403. What changed on pump.fun Aug - Nov 15, and does our code keep up? (Nov 15, agent, mechanism only)   [RESEARCHED]
     research/PUMP_CHANGES_NOV15.md. BOOST: 17.58 SOL, ~30 buys 11 s apart, the last at 297-333 s (median 327) on Nov
@@ -4698,7 +4705,10 @@ and graduation price curves (`memebot migration-curve`).
     watch can't see the finishing wallet (reads to blockTime < migration; ignores the pool part): ~15-line fix
     proposed; also record post_complete_quote_in beside pool_open_x; chain_candles SLOT_S 0.4 -> 0.215 (cost only);
     chain rows lack the cashback/holder-reward flags; history_v2 should filter k in SQL (sent to the reviewer).
-    IMPORTANCE 6 | RISK LOW | COST - | EFFORT S each | MY CALL: FIX THE CROWD WATCH (owner's yes: it's a watch)
+    Nov 16, the owner's yes: the crowd watch FIXED (VERSION 2: the tape to the migration's second, the finisher's
+    pool part from the curve's post_complete_base_out, a bag taken after the wallet's moves in that second; the
+    summary reads v2 rows only, so it starts again). The other items stay proposals.
+    IMPORTANCE 6 | RISK LOW | COST - | EFFORT S each | MY CALL: THE REST WHEN NEEDED
 
 ================================================================================
  MY TOP LIST (updated Oct 13)

@@ -764,6 +764,9 @@ class NotifyConfig(BaseModel):
     # Nov 12 (the owner: "remind me"): a message (kind "status") the first time each registered test turns READY,
     # with its one command (memebot/today.py's calendar; never a result)
     test_reminders: bool = True
+    # Nov 16 (the owner's yes): the certification's and the warning's verdicts alone (no score or result), for /today
+    # and one message the day either turns (memebot/today.py verdict_words, in a separate process every 6 h)
+    verdicts: bool = True
     telegram_enabled: bool = False
     # Accept commands (/status, /pause, /sellall ...) from your Telegram chat. Only the chat id
     # in TELEGRAM_CHAT_ID is obeyed; messages from anyone else are ignored.
