@@ -43,12 +43,23 @@ def base() -> dict:
 
 
 def early() -> dict:
-    """Before 85% too (every trigger's trades: wallets())."""
+    """Before 85% too, on every trigger (wallets(): the coins that never reach 85% included). Exits: a take-profit at
+    85% (where the rule would buy) or 95%, a floor at 50%, the hybrid if it graduates, 30 min at most."""
     V = {}
+    tp85, tp95 = Exit(tp=0.85, floor=0.50, tstop=1800.0), Exit(tp=0.95, floor=0.50, tstop=1800.0)
+    hold = Exit(floor=0.50, tstop=1800.0)
+    V["etrig_tp85"] = (P(S.early_trigger, ex=tp85), True)
+    V["etrig_tp95"] = (P(S.early_trigger, ex=tp95), True)
+    V["etrig_hold"] = (P(S.early_trigger, ex=hold), True)
     for d in (0.10, 0.20):
-        V[f"edip{d:g}"] = (P(S.early_dip, d=d), True)
+        V[f"edip{d:g}_tp85"] = (P(S.early_dip, d=d, ex=tp85), True)
+        V[f"edip{d:g}_tp95"] = (P(S.early_dip, d=d, ex=tp95), True)
     for win, net in ((30.0, 3.0), (60.0, 6.0)):
-        V[f"eflow{win:g}s{net:g}"] = (P(S.early_flow, win=win, net=net), True)
+        V[f"eflow{win:g}s{net:g}_tp85"] = (P(S.early_flow, win=win, net=net, ex=tp85), True)
+        V[f"eflow{win:g}s{net:g}_tp95"] = (P(S.early_flow, win=win, net=net, ex=tp95), True)
+    # mean reversion low on the curve: a 10% dip at 60-75%, out at 80%
+    V["edip0.1_low_tp80"] = (P(S.early_dip, d=0.10, lo=0.60, hi=0.75,
+                                ex=Exit(tp=0.80, floor=0.50, tstop=1800.0)), True)
     return V
 
 
@@ -85,8 +96,9 @@ def checks() -> dict:
 
 SETS = {"base": base, "early": early, "late": late, "late2": late2, "organic": organic, "checks": checks}
 NEEDS_WALLETS = {"early"}
-TRIED = 152   # 32 (base) + 87 states in statemap.py + 15 in firstsight.py (tuning weeks) + 6 (late)
+TRIED = 164   # 32 (base) + 87 states in statemap.py + 15 in firstsight.py (tuning weeks) + 6 (late)
 #               + 4 slot counts (run.slots, a finding for the filter lane) + 2 (late2) + 2 (organic) + 4 (checks)
+#               + 12 (early, with wallets)
 
 
 def get(name: str) -> dict:

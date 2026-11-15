@@ -12,10 +12,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
+sys.path.insert(0, str(HERE))
+
 import exam  # noqa: E402
 import qlab  # noqa: E402
-
-TRIED = 152
+from scurve_variants import TRIED  # noqa: E402
 
 
 def main() -> int:

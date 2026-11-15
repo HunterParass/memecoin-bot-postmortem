@@ -23,7 +23,7 @@ def main() -> int:
     base_n = len(qlab.baseline())
     print(qlab.report("baseline (today's rule, qlab)", qlab.baseline(), 1))
     seen = set()
-    for st in ("base", "late", "late2", "organic", "checks"):
+    for st in ("base", "late", "late2", "organic", "checks", "early"):
         for name in VV.SETS[st]():
             p = CACHE / f"rows_{st}_{name}.pkl"
             if name in seen or not p.exists():

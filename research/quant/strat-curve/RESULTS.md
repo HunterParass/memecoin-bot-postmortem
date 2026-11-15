@@ -5,13 +5,16 @@ come from discovery (trigger days before 2026-09-14: 29 days, Aug 10 - Sep 13). 
 
 ## The short version
 
-1. **No new curve entry beat today's rule.** 152 variants, every one priced the same way. The one
+1. **No new curve entry beat today's rule.** 164 variants, every one priced the same way, including entries before
+   85% on every trigger once `wallets()` landed. The one
    finalist (`late900`) is the best of them on the whole of discovery. It **lost on the check weeks**, so treat it as
    a long shot.
 2. **Why:** after a coin's first 85%, the curve is close to a fair bet after costs.
    - A dip is cheaper, but a coin that dips graduates less often, by about as much as the discount.
    - Waiting for confirmation (big buys, net buying, a fast pace to graduation) raises the odds, but you pay for them
      in the price.
+   - Before 85% it is worse: -5% to -8% a trade, every week down. The coins that never reach 85% lose 41% each and
+     sink every early buy.
 3. **Two findings for other lanes** (see the end):
    - Buys made while the bot already holds 2 coins lost 4.3% each; the buys it took gained 0.3%. That one is for the
      filter agents.
@@ -30,8 +33,8 @@ come from discovery (trigger days before 2026-09-14: 29 days, Aug 10 - Sep 13). 
   - fall outside 00-06 UTC, as the rule does;
   - be decided by t60 + 2 h;
   - pass history_backtest's race cut.
-- **Every entry needs the coin's first 85% to have happened already.** curve() only holds coins that reached 85%
-  within 2 h, so an earlier entry would see survivors only.
+- **Every entry needs the coin's first 85% to have happened already**, except the `early` set below, which runs on
+  wallets(). curve() only holds coins that reached 85% within 2 h, so an earlier entry would see survivors only.
 - **Coins:** the scanner's triggers, each coin judged once (`qlab.day_coins`, and not judged the day before). Each
   must be on a standard curve, have a creator fee of 1% or less, sit at most 97% and within 15% of its high at the
   first look, and be at most 12 h old.
@@ -52,27 +55,30 @@ come from discovery (trigger days before 2026-09-14: 29 days, Aug 10 - Sep 13). 
   - So `rule_bot` (-1.32%), not the qlab baseline (-1.71%), is the like-for-like reference for everything below.
 - **Walk forward:** choices were made on the tuning weeks (to Aug 30, 3 weeks plus a day) and checked on Aug 31 -
   Sep 13 (2 weeks). Each line's "tune | check" shows both halves.
-- **Counting tries (152 in all):**
+- **Counting tries (164 in all):**
   - 32 base variants;
   - 87 states in `statemap.py` and 15 in `firstsight.py`, both on the tuning weeks only;
   - 6 late-buy variants, 2 late-buy exits, 2 organic and 4 look waits;
-  - 4 slot counts.
-- **Not tested:** coins the rule never buys (seen at 60%+, never at 85% within 2 h). They need `wallets()`, which
-  wasn't pushed during the round (`has_wallets()` stayed false). `early_dip` and `early_flow` are written and
-  refuse to run without it.
+  - 4 slot counts;
+  - 12 entries before 85% (with `wallets()`).
+- **Before 85% (the `early` set, once `wallets()` landed):** these entries run on every trigger. A coin that reached
+  85% within 2 h uses its curve() trades; any other trigger uses its wallets() trades, which end at t60 + 1 h.
+  - So every early entry is decided by t60 + 1 h less its hold (30 min) and a 10 s margin, the same for every coin.
+    No coin's sale runs past its data.
+  - They refuse to run without the wallets.
 
-## The numbers (qlab.report, at 152 tries; then tune | check, the most open at once, the bot's 2 slots)
+## The numbers (qlab.report, at 164 tries; then tune | check, the most open at once, the bot's 2 slots)
 
 The reference lines:
 
     baseline (today's rule, qlab): 1547 trades on 29 days, mean -1.71% (90% -4.23 to +0.97), median +1.74%, without the top 1% -5.02%, weeks up 1/5, -26.4 stakes; P(mean<=0) 0.855 vs 0.0500 for 1 tries -> not yet
-    rule_bot (the bot's look, this engine): 2152 trades on 29 days, mean -1.32% (90% -2.90 to +0.19), median +0.96%, without the top 1% -5.25%, weeks up 1/5, -28.5 stakes; P(mean<=0) 0.926 vs 0.0003 for 152 tries -> not yet
+    rule_bot (the bot's look, this engine): 2152 trades on 29 days, mean -1.32% (90% -2.90 to +0.19), median +0.96%, without the top 1% -5.25%, weeks up 1/5, -28.5 stakes; P(mean<=0) 0.926 vs 0.0003 for 164 tries -> not yet
         tune 1706 -1.77% | check 446 +0.40% | max open 10, 2 slots: 1379 +0.34%
 
 The finalist, scored the exam's way (`score_finalists.py`: exam.py's loader and `fn(qlab, day)` on every discovery
 day, nothing cached):
 
-    late900: 216 trades on 29 days, mean +2.58% (90% -3.82 to +8.30), median +1.68%, without the top 1% -0.24%, weeks up 2/5, +5.6 stakes; P(mean<=0) 0.255 vs 0.0003 for 152 tries -> not yet; at most 3 open at once
+    late900: 216 trades on 29 days, mean +2.58% (90% -3.82 to +8.30), median +1.68%, without the top 1% -0.24%, weeks up 2/5, +5.6 stakes; P(mean<=0) 0.255 vs 0.0003 for 164 tries -> not yet; at most 3 open at once
         tune 177 +4.42% (without the top 1% +2.16) | check 39 -5.78% | 2 slots: 210 +2.60% | 14% as many buys as the rule
 
 The best of each family (every line is "not yet"; mean and median a trade; tune | check):
@@ -97,6 +103,9 @@ The best of each family (every line is "not yet"; mean and median a trade; tune 
 | organic first sight (8-19 buys in 30 s, biggest 1-3 SOL) | organic | 308 | +1.35% | -1.13% | +3.14 / -6.34 |
 | organic first sight, else the rule's look | organic_else_rule | 2263 | -0.62% | -4.54% | -0.87 / +0.36 |
 | today's look with another wait (0/5/10/30 s; 15 s is today's) | look10s | 2449 | -1.50% | -5.35% | -2.34 / +1.79 |
+| before 85%: buy at the trigger (60-84%), hold to 30 min, floor 50% | etrig_hold | 10549 | -5.38% | -11.35% | -5.42 / -5.26 |
+| before 85%: net buying of 6 SOL in 60 s, take-profit 95% | eflow60s6_tp95 | 10352 | -5.21% | -11.00% | -5.32 / -4.76 |
+| before 85%: a 10% dip at 60-75%, out at 80% (low mean reversion) | edip0.1_low_tp80 | 6563 | -5.37% | -8.54% | -5.25 / -5.83 |
 
 Every line, with its exits and skips: `python summary.py` (from the saved trades).
 
@@ -126,6 +135,18 @@ Every line, with its exits and skips: `python summary.py` (from the saved trades
 
   The organic first sight was the same story: +3.1% on tune, -6.3% on check. Both are what a tuning-week fluke
   looks like.
+- **Before 85% loses, and shows why the survivorship rule matters.** Each of the 12 early variants:
+  - loses in every one of the 5 weeks, -5.2% to -7.6% a trade;
+  - loses in both halves (`cache/log_early.txt`), so none is a finalist.
+
+  Buying at the trigger itself (`etrig_hold`, 10,549 trades) splits in two:
+
+  | coins | trades | mean |
+  |---|---|---|
+  | reached 85% within 2 h (the only ones curve() holds) | 6,710 | +15.0% |
+  | never reached 85% (only in wallets()) | 3,839 | -41.1% |
+
+  Most of the never-85 coins sink to the 50% floor. Without the wallets the early buy would have looked like +15%.
 - **Re-entry adds nothing.** With a 20% curve stop and one re-entry, the re-entries themselves lost (-1.6% on 187).
   Today's rule plus a 20% stop alone made -0.67% against -1.32%, better in both halves; that is the exits agent's
   question.
@@ -133,7 +154,7 @@ Every line, with its exits and skips: `python summary.py` (from the saved trades
 ## The finalist
 
 `finalists.py`: one finalist (no more: each one sat makes everyone's exam bar stricter, and none of mine passed
-its own check).
+its own check). The early set added none: every variant lost in both halves.
 
 - **`late900`, the late buy.** Watch a trigger coin from its first 85%. Fifteen minutes later, buy at the first 5-s
   look that finds it at 85-97% of the graduation price, still on its curve. The decision must come by t60 + 2 h and

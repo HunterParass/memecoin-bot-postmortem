@@ -262,30 +262,42 @@ def union(*fns):
 # ---------------------------------------------------------------- 10. before 85% (needs every trigger's trades: wallets())
 
 
-def _F_all(c, horizon=1800.0):
-    """Looks from the trigger to t60 + `horizon`, for every trigger coin (curve() or wallets() trades): only when
-    the day's wallets are loaded for the coins that never reached 85% (else survivors only: refused)."""
+def _F_all(c, ex):
+    """Looks from the trigger for every trigger coin (curve() or wallets() trades), only when the day's wallets are
+    loaded for the coins that never reached 85% (else survivors only: refused). The same last decision for every coin,
+    t60 + 1 h less the hold and a margin: the wallets end 1 h after t60, so a later entry could be priced only on the
+    coins that reached 85% (an asymmetric skip)."""
     if not getattr(c, "all_loaded", False):
         raise RuntimeError("an entry before 85% needs every trigger's trades (load_day(..., wallets=True))")
-    return feats(c, c.seen, min(c.t60 + horizon, c.g if c.grad else math.inf, c.end))
+    last = c.t60 + sim.WALLET_TAIL_S - ex.tstop - 10.0
+    return feats(c, c.seen, min(last, c.g if c.grad else math.inf, c.end))
 
 
 EARLY_EXIT = Exit(tp=0.95, floor=0.50, tstop=1800.0)
 
 
-def early_dip(c, d=0.10, lo=0.60, hi=0.84, horizon=1800.0, ex=EARLY_EXIT):
-    """Any trigger, before or after 85%: the first look `d` under the high since t60, at lo..hi; out at the TP, the
-    floor, the graduation (hybrid) or after 30 min."""
-    F = _F_all(c, horizon)
+def early_trigger(c, lo=0.60, hi=0.84, ex=EARLY_EXIT):
+    """Buy at the trigger itself (the first look at lo..hi from seen_ts on), before the rule's 85%."""
+    F = _F_all(c, ex)
+    if F is None:
+        return []
+    m = (F.px >= lo * G) & (F.px <= hi * G)
+    return _one(c, m, F, ex, "etrig")
+
+
+def early_dip(c, d=0.10, lo=0.60, hi=0.84, ex=EARLY_EXIT):
+    """Any trigger: the first look `d` under the high since t60, at lo..hi; out at the TP, the floor, the graduation
+    (hybrid) or after the hold."""
+    F = _F_all(c, ex)
     if F is None:
         return []
     m = (F.px <= F.hi * (1 - d)) & (F.px >= lo * G) & (F.px <= hi * G)
     return _one(c, m, F, ex, "edip")
 
 
-def early_flow(c, win=30.0, net=3.0, lo=0.60, hi=0.84, horizon=1800.0, ex=EARLY_EXIT):
+def early_flow(c, win=30.0, net=3.0, lo=0.60, hi=0.84, ex=EARLY_EXIT):
     """Any trigger under 85%: the first look with `net`+ SOL of net buying in the last `win` s."""
-    F = _F_all(c, horizon)
+    F = _F_all(c, ex)
     if F is None:
         return []
     b, s, _ = flows(c, F.P, win)
