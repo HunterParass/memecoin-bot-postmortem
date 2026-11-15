@@ -4723,6 +4723,20 @@ and graduation price curves (`memebot migration-curve`).
     summary reads v2 rows only, so it starts again). The other items stay proposals.
     IMPORTANCE 6 | RISK LOW | COST - | EFFORT S each | MY CALL: THE REST WHEN NEEDED
 
+404. The quant round: seven agents hunt for a rule that makes money on the old history (Nov 16)   [IN PROGRESS]
+    The owner chose A after #400's read (-3.7% a buy as the rule runs today) and asked for three agents on the
+    filter, three on wild new strategies and one on exits. Built: research/quant_pack.py (the laptop sends what
+    history_v2 built to a private repo of its own, <owner>/ClaudeBot-data: the bot fetches every branch of its own
+    repo at each update check, so gigabytes there would stall its updates; plus a wallets pass), research/quant/
+    qlab.py (one loader, the audited costs ~3.0% a round trip, 2 s fills, a score bootstrapped by day that gets
+    stricter with every variant tried) and research/quant/BRIEF.md (the rules every agent reads).
+    THE SPLIT, fixed before any agent ran: discovery = trigger days before 2026-09-14; the holdout (Sep 14 - Oct 7)
+    is the final exam, locked in qlab (QLAB_FINAL_EXAM=1, the lead session only, once, on frozen finalists).
+    CONTAMINATION NOTED: #400's whole-history reads (the buy level +2.8/+4.3 points, the weekly results) were read
+    before the split, so a finalist that is only a buy-level change can't be judged by this holdout.
+    Whatever survives the exam is a proposal for a fresh registered paper test (the owner's call), never live money.
+    IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,

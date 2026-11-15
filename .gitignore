@@ -45,3 +45,4 @@ tax_*/
 research/history_backtest/raw/
 research/history_backtest/scratch_journal.db*
 research/history_backtest/v2/
+research/quant/*/cache/
