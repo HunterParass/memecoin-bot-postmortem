@@ -1,0 +1,7 @@
+eligible buys with features: 1547 on 29 days, weeks ['2026-08-10', '2026-08-17', '2026-08-24', '2026-08-31', '2026-09-07']
+baseline (eligible, as loaded): 1547 trades on 29 days, mean -1.71% (90% -4.23 to +0.97), median +1.74%, without the top 1% -5.02%, weeks up 1/5, -26.4 stakes; P(mean<=0) 0.855 vs 0.0500 for 1 tries -> not yet
+baseline: 1547 trades on 29 days, mean -1.71% (90% -4.23 to +0.97), median +1.74%, without the top 1% -5.02%, weeks up 1/5, -26.4 stakes; P(mean<=0) 0.855 vs 0.0500 for 1 tries -> not yet
+keeps 82% of the buys
+tape_quiet_10s: 1266 trades on 29 days, mean +0.05% (90% -2.87 to +3.19), median +2.52%, without the top 1% -3.41%, weeks up 2/5, +0.7 stakes; P(mean<=0) 0.481 vs 0.0500 for 1 tries -> not yet
+keeps 73% of the buys
+tape_quiet_5s: 1123 trades on 29 days, mean +0.79% (90% -2.17 to +4.07), median +2.85%, without the top 1% -2.91%, weeks up 3/5, +8.9 stakes; P(mean<=0) 0.327 vs 0.0500 for 1 tries -> not yet

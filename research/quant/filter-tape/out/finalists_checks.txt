@@ -1,0 +1,6 @@
+tape_quiet_10s day (eligible): n 1547 skip 18.2% skipped grad 0.75 vs kept 0.87; gain +1.76 (90% +0.71 to +2.87, P 0.001) weeks 5/5; skipped jackpots 13 of 70
+tape_quiet_10s night (bought, not eligible): n 471 skip 21.0% skipped grad 0.83 vs kept 0.87; gain +1.29 (90% -0.71 to +3.38, P 0.148) weeks 4/5; skipped jackpots 2 of 29
+   per week gain: {'2026-08-10': np.float64(1.76), '2026-08-17': np.float64(1.54), '2026-08-24': np.float64(1.39), '2026-08-31': np.float64(1.01), '2026-09-07': np.float64(4.65)}
+tape_quiet_5s day (eligible): n 1547 skip 27.4% skipped grad 0.78 vs kept 0.87; gain +2.50 (90% +1.20 to +3.92, P 0.001) weeks 5/5; skipped jackpots 16 of 70
+tape_quiet_5s night (bought, not eligible): n 471 skip 33.8% skipped grad 0.81 vs kept 0.88; gain +1.88 (90% -1.68 to +5.34, P 0.196) weeks 4/5; skipped jackpots 6 of 29
+   per week gain: {'2026-08-10': np.float64(0.58), '2026-08-17': np.float64(3.08), '2026-08-24': np.float64(3.12), '2026-08-31': np.float64(1.47), '2026-09-07': np.float64(5.53)}

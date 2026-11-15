@@ -1,0 +1,15 @@
+jackpots 70 of 1547
+['since_sell_s']                                   share 0.15: wf keep 0.86 gain +2.29 skipped mean -16.10 grad 0.76 jp 1 | night gain +1.85 skip 0.15
+['since_sell_s']                                   share 0.25: wf keep 0.80 gain +2.40 skipped mean -11.08 grad 0.77 jp 6 | night gain +2.43 skip 0.28
+['nsell_30']                                       share 0.15: wf keep 0.88 gain +1.98 skipped mean -15.58 grad 0.74 jp 1 | night gain +0.68 skip 0.09
+['nsell_30']                                       share 0.25: wf keep 0.76 gain +2.97 skipped mean -10.88 grad 0.80 jp 3 | night gain +2.07 skip 0.25
+['since_sell_s', 'nsell_30']                       share 0.15: wf keep 0.86 gain +2.56 skipped mean -17.77 grad 0.73 jp 1 | night gain +2.04 skip 0.14
+['since_sell_s', 'nsell_30']                       share 0.25: wf keep 0.78 gain +2.56 skipped mean -10.31 grad 0.79 jp 6 | night gain +2.41 skip 0.28
+['since_sell_s', 'n_vis']                          share 0.15: wf keep 0.86 gain +2.30 skipped mean -15.62 grad 0.75 jp 2 | night gain +1.14 skip 0.15
+['since_sell_s', 'n_vis']                          share 0.25: wf keep 0.79 gain +2.70 skipped mean -11.87 grad 0.77 jp 6 | night gain +2.55 skip 0.29
+['since_sell_s', 'seen_under_high']                share 0.15: wf keep 0.86 gain +2.29 skipped mean -16.10 grad 0.76 jp 1 | night gain +1.85 skip 0.15
+['since_sell_s', 'seen_under_high']                share 0.25: wf keep 0.79 gain +2.78 skipped mean -12.17 grad 0.76 jp 6 | night gain +2.43 skip 0.28
+['since_sell_s', 'nsell_30', 'seen_under_high']    share 0.15: wf keep 0.86 gain +2.57 skipped mean -17.64 grad 0.74 jp 1 | night gain +2.04 skip 0.14
+['since_sell_s', 'nsell_30', 'seen_under_high']    share 0.25: wf keep 0.77 gain +2.74 skipped mean -10.78 grad 0.78 jp 6 | night gain +2.76 skip 0.28
+['sellsol_10', 'since_sell_s']                     share 0.15: wf keep 0.86 gain +2.29 skipped mean -16.10 grad 0.76 jp 1 | night gain +1.85 skip 0.15
+['sellsol_10', 'since_sell_s']                     share 0.25: wf keep 0.79 gain +2.60 skipped mean -11.39 grad 0.77 jp 6 | night gain +2.58 skip 0.29
