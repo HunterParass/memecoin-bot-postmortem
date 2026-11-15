@@ -186,7 +186,8 @@ def pools(mints, c=None):
         return _empty(["mint", "ts", "slot", "tx_index", "is_buy", "sol", "tok", "px", "wallet"])
     c = c or con()
     src = ", ".join(f"'{q(f)}'" for f in fs)
-    return _df(c, f"""SELECT mint, ts, slot, tx_index, is_buy, sol, tok, sol / tok AS px, wallet
+    # Nov 15 (exits): the source swap files overlap in time, so a coin near a file's edge had each swap twice
+    return _df(c, f"""SELECT DISTINCT mint, ts, slot, tx_index, is_buy, sol, tok, sol / tok AS px, wallet
                       FROM read_parquet([{src}])
                       WHERE sol >= {MIN_POOL_SOL} AND tok > 0
                         AND sol / tok BETWEEN {POOL_PX[0] * G!r} AND {POOL_PX[1] * G!r}{_mints_sql(ms)}
