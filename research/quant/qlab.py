@@ -268,10 +268,11 @@ def _outcomes(ds: list[str]):
 # ------------------------------------------------------------------ outcomes (the lead session builds these once)
 
 
-def build_outcomes(out_dir: Path | None = None) -> dict:
-    """The rule as it runs today on every day, through the paper system's own ShadowBook (history_backtest's
-    replay), as one row a traded coin: what `coins()` joins. Discovery and holdout go to separate files; this needs
-    QLAB_FINAL_EXAM=1 (it reads the holdout days), so only the lead session runs it."""
+def build_outcomes(out_dir: Path | None = None, which: str = "all") -> dict:
+    """The rule as it runs today, through the paper system's own ShadowBook (history_backtest's replay), as one row a
+    traded coin: what `coins()` joins. Discovery and holdout go to separate files. which='all' reads every day and
+    needs QLAB_FINAL_EXAM=1 (the lead session only); which='discovery' replays the discovery days alone (the replay
+    goes forward a day at a time, so their rows are the same as in the full replay) and writes only their file."""
     import asyncio
     import tempfile
 
@@ -279,10 +280,11 @@ def build_outcomes(out_dir: Path | None = None) -> dict:
 
     from memebot.strategy.certify import eligible, final_result
 
-    if not unlocked():
+    if which == "all" and not unlocked():
         raise HoldoutLocked("build_outcomes reads every day: the lead session only")
     out_dir = out_dir or DATA
-    paths = [DATA / "days" / f"day_{d}.json.gz" for d in all_days()]
+    ds = all_days() if which == "all" else days("discovery")
+    paths = [DATA / "days" / f"day_{d}.json.gz" for d in ds]
     with tempfile.TemporaryDirectory() as tmp:
         book, store = asyncio.run(hb.replay_paths(paths, str(Path(tmp) / "j.db")))
         trades = book.all_trades()
@@ -304,9 +306,13 @@ def build_outcomes(out_dir: Path | None = None) -> dict:
         store.conn.close()
     df = pd.DataFrame(rows).drop_duplicates("mint", keep="first")
     disc, hold = df[df["day"] < HOLDOUT_FROM], df[df["day"] >= HOLDOUT_FROM]
-    disc.to_parquet(out_dir / "outcomes_discovery.parquet", index=False)
-    hold.to_parquet(out_dir / "outcomes_holdout.parquet", index=False)
     (out_dir / "costs.json").write_text(json.dumps(costs, indent=1))
+    # written whole (the agents start when the discovery file appears)
+    for frame, name in ((hold, "outcomes_holdout.parquet"), (disc, "outcomes_discovery.parquet")):
+        if name == "outcomes_holdout.parquet" and which != "all":
+            continue
+        frame.to_parquet(out_dir / (name + ".tmp"), index=False)
+        os.replace(out_dir / (name + ".tmp"), out_dir / name)
     return {"discovery": len(disc), "holdout": len(hold), "costs": costs}
 
 
