@@ -1,0 +1,16 @@
+trade stream 1724, 5-s look 601, both 600: stream +6.97, look +7.64; stream only 1124: +2.26; look only 1
+  stream-only coins: graduated 92.1%, fill at a median 0.955 G, graduation a median 5 s after the fill
+  look's coins: graduated 93.7%, fill at a median 0.993 G, graduation a median 12 s after the fill
+  the look comes 0-2 s after the first 99% trade: 158 trades, +7.86%
+  the look comes 2-4 s after the first 99% trade: 184 trades, +9.98%
+  the look comes 4-6 s after the first 99% trade: 135 trades, +7.77%
+  the look comes 6-15 s after the first 99% trade: 57 trades, +5.06%
+  the look comes 15-60 s after the first 99% trade: 44 trades, +7.98%
+  the look comes 60-1e+09 s after the first 99% trade: 22 trades, -8.45%
+  fill at 0-0.95 G: 67 trades, +4.20% (Aug 10-30 +4.34, Aug 31 - Sep 13 +3.55)
+  fill at 0.95-0.98 G: 87 trades, +1.80% (Aug 10-30 -0.74, Aug 31 - Sep 13 +19.28)
+  fill at 0.98-0.99 G: 70 trades, +8.45% (Aug 10-30 +8.03, Aug 31 - Sep 13 +9.76)
+  fill at 0.99-0.995 G: 144 trades, +11.36% (Aug 10-30 +11.40, Aug 31 - Sep 13 +11.25)
+  fill at 0.995-0.9988 G: 122 trades, +12.05% (Aug 10-30 +12.90, Aug 31 - Sep 13 +9.55)
+  fill at 0.9988-1.02 G: 111 trades, +4.47% (Aug 10-30 +3.47, Aug 31 - Sep 13 +7.31)
+  trades a day: mean 20.7, min 5, max 35; most open 3; 2 slots keep 600 of 601; 1 slot keeps 542

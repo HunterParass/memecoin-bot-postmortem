@@ -1,0 +1,2 @@
+every graduate, bought at the graduation price at g: 6646 trades on 29 days, mean +2.04% (90% +0.39 to +3.67), median +3.92%, without the top 1% -0.13%, weeks up 4/5, +135.7 stakes; P(mean<=0) 0.017 vs 0.0500 for 1 tries -> not yet
+Aug 10-30 1.75 Aug 31 - Sep 13 3.27

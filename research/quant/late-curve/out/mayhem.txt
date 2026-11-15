@@ -1,0 +1,2 @@
+trigger coins that reached 85%: 16402; non-standard curve (Mayhem): 5636 (34.4%), graduated 6.3% (standard: 84.1%); creator fee over 1%: 0
+k60 of the non-standard: [ 5.372  8.214  9.078 10.662 51.862]
