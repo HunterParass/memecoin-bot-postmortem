@@ -74,6 +74,7 @@ POOL_PX = (0.05, 50.0)
 CURVE_MAX_X = 1.2
 RATE_MB = 15                             # MB/s a download, so the bot's own feeds on the same line keep their room
 MEMORY_GB = 4                            # DuckDB's working memory (it spills to the scratch folder past it)
+THREADS = 2                              # DuckDB's cores: 2 where the bot shares the PC; more on a spare laptop
 # Bump when what a step writes changes: older outputs are then made again (see the docstring).
 CURVE_V = 2     # 2 (Nov 16): the scanner's first look from every trade (seen_*), trades ordered without rounding
 BUILD_V = 2     # 2 (Nov 16): the scanner's look and the bot's own look at the buy level on each coin's row
@@ -103,10 +104,12 @@ def con(net: bool = False, memory_gb: float | None = None):
     import duckdb
 
     c = duckdb.connect()
-    # the bot shares the PC: two cores, a few GB (past that DuckDB works from the scratch folder instead)
+    # the bot shares the PC: two cores by default (--threads), a few GB (past that DuckDB works from the scratch
+    # folder instead)
     tmp = CACHE / "duckdb_tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    c.sql(f"SET threads TO 2; SET memory_limit = '{memory_gb or MEMORY_GB:g}GB'; SET temp_directory = '{q(tmp)}'; "
+    c.sql(f"SET threads TO {THREADS}; SET memory_limit = '{memory_gb or MEMORY_GB:g}GB'; "
+          f"SET temp_directory = '{q(tmp)}'; "
           "SET preserve_insertion_order = false;")
     if net:
         c.sql("INSTALL httpfs; LOAD httpfs;")
@@ -583,7 +586,7 @@ UNION ALL SELECT kind, mint, ts, pool, o, h, l, c, vol, n, NULL, NULL, NULL, NUL
 
 
 def main(argv: list[str] | None = None) -> int:
-    global RATE_MB, WORKERS, MEMORY_GB
+    global RATE_MB, WORKERS, MEMORY_GB, THREADS
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=("files", "grads", "curve", "pools", "build", "all"))
     ap.add_argument("--from", dest="since", default="2026-08-10")
@@ -592,8 +595,10 @@ def main(argv: list[str] | None = None) -> int:
                     help=f"MB/s a download (default {RATE_MB}; {WORKERS} at once); 0 = no cap")
     ap.add_argument("--workers", type=int, default=WORKERS, help="downloads at once in the pools pass")
     ap.add_argument("--memory", type=float, default=MEMORY_GB, help=f"GB DuckDB may hold (default {MEMORY_GB})")
+    ap.add_argument("--threads", type=int, default=THREADS,
+                    help=f"cores DuckDB may use (default {THREADS}: the bot's PC; more on a machine without the bot)")
     a = ap.parse_args(argv)
-    RATE_MB, WORKERS, MEMORY_GB = a.rate, max(1, a.workers), max(1, int(a.memory))
+    RATE_MB, WORKERS, MEMORY_GB, THREADS = a.rate, max(1, a.workers), max(1, int(a.memory)), max(1, a.threads)
     days = hb.days_between(a.since, a.until)
     steps = ("files", "curve", "pools", "build") if a.cmd == "all" else (a.cmd,)
     for s in steps:
