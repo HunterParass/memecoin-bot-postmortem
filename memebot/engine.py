@@ -4128,10 +4128,11 @@ class Engine:
                 tasks.append(asyncio.create_task(self._loop("insider_alarm", self.insider_alarm_once,
                                                             self._insider_poll_s())))
         if self.paper_tests:
-            tasks.append(asyncio.create_task(self._loop("paper_tests_look", self.paper_tests_look_once,
-                                                        self.cfg.strategies.boost.scan_interval_s)))
-            tasks.append(asyncio.create_task(self._loop("paper_tests_exits", self.paper_tests_exits_once,
-                                                        self.cfg.exits.fast_price_interval_s)))
+            # the tests' own clocks, frozen: not BOOST's settings
+            from .strategy.late_curve import LOOK_S, PASS_S
+
+            tasks.append(asyncio.create_task(self._loop("paper_tests_look", self.paper_tests_look_once, LOOK_S)))
+            tasks.append(asyncio.create_task(self._loop("paper_tests_exits", self.paper_tests_exits_once, PASS_S)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:

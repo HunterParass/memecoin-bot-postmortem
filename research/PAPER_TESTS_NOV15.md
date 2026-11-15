@@ -111,7 +111,7 @@ discovery days (`models/early_look_gbm.txt` and its config).
   all held pools, on a client of its own so BOOST's 10 s quiet reads don't apply; the sale at g+302 is decided at
   g+300. As in the research code, a coin not graduated 2 h after its look is sold on the curve.
 - **Data gaps, counted and left out of the score.** A graduate with no pool price by g+302 s + 60 s is "unpriced"
-  (the finalist left these out too). A paper trade open while the bot was off, asleep or stalled for 30 s+ is
+  (the finalist left these out too; the read adds one reported-only line with them at -100%). A paper trade open while the bot was off, asleep or stalled for 30 s+ is
   "unwatched".
 - **The read, as built.** "150 closed trades": the first 150 closed trades in buy order, once no earlier buy is
   still open (so a slow trade can't be skipped). At day 60: the trades bought before then that have closed. The
@@ -121,9 +121,23 @@ discovery days (`models/early_look_gbm.txt` and its config).
   and `Held`: 601 of the auditor's 601 discovery trades, every entry, exit and return identical (largest gap 0).
   `tests/test_l99_paper_nov15.py` runs it when `QLAB_DATA` is set, and the same check on 1,500 synthetic coins
   always.
-- **The universe live.** The driver keeps each coin's first sight (the first look that finds its curve at 60%+) and
-  its first write at 60% from the feed. It buys only on a state written after first sight, inside the 2 h window
-  (`late_curve.window_end`, which the parity replay uses too). After a restart a coin is sighted afresh.
+- **The universe live.** The driver keeps each coin's first sight (the first look that finds its curve at 60%+),
+  the curve's reserves then, and the time of its first write at 60% (its own count from the feed's writes, fixed at
+  0.60 whatever BOOST's settings say). It buys only on a state whose reserves have moved since first sight (a real
+  trade: the feed's own re-reads after a reconnect don't count), inside the 2 h window (`late_curve.window_end`,
+  which the parity replay uses too).
+- **After a restart.** A coin is sighted afresh. A curve already at 60%+ when the bot started (first seen there in
+  its first 5 minutes) has no known 60% time: if it later qualifies it is skipped and counted ("skipped: t60
+  unknown"; every row records `t60_known`). Any row left open or mid-buy, however old, is closed as "unwatched".
+- **The RPC budget.** While the month's projection is over the budget (utils/usage.py), L99 makes no new paper buy:
+  a coin that qualifies then is counted as "skipped: rpc budget" (a data gap). Open paper trades are still watched
+  and sold. After an HTTP 429 its client asks nothing for 10 s. `memebot doctor` shows its credits of the last
+  24 h.
+- **What is shown before the read.** Counts and timings only. Not the sales' reasons: how many trades took profit
+  or were stopped is a win count, so it is printed with the verdict only (and the log says "paper sale", no more).
+- **The latency, audited later.** Each row records the slot of the state the look judged, of the fill's read, of
+  the state or read that decided the sale and of the sale's read, and where the graduation's time came from (the
+  feed, the backstop or a sale's read). The look and the fast pass run on the test's own 5 s and 2 s.
 - **For comparison only:** the spec's first wording (a buy at the first-sight look, no 2 h window) would have made
   664 buys on discovery against the rule's 601 (583 the same, 18 at an earlier look, 63 new):
   `python research/l99_parity.py --spec`, counts only. It is not what runs.

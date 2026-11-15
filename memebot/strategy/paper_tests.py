@@ -40,6 +40,7 @@ TESTS = {"l99": "L99"}
 VERDICT_FILES = {"l99": "l99_test_verdict.json"}
 # a row's status. FILLED: a paper buy was made; DONE: it is over
 OPEN, CLOSED, FAILED, UNPRICED, UNWATCHED = "open", "closed", "failed", "unpriced", "unwatched"
+BUYING = "buying"             # decided, its fill not read yet
 FILLED = (OPEN, CLOSED, UNPRICED, UNWATCHED)
 _COSTS: dict = {}
 
@@ -224,12 +225,27 @@ def verdict(w: dict) -> tuple[str, list[str]]:
         f"the top 1% above zero)",
         f"  reaches the owner's {TARGET_PCT:+g}% a trade: {'YES' if reaches else 'NO'} (before failed buys' fees the "
         f"mean is {plain['mean']:+.2f}%)",
-        "  A GO is not real money: it goes to the owner with the certification's own steps.",
+        "  sales by reason: " + ", ".join(f"{k} {v}" for k, v in sorted(_reasons(read).items())),
     ]
+    unpriced = [r for r in w["gaps"] if r["status"] == UNPRICED]
+    if unpriced:   # reported only, never the verdict (the exam's finalist left unpriced graduates out too)
+        worst = evaluate(with_failed_fees(read + [dict(r, ret=-100.0) for r in unpriced], w["failed"]))
+        lines.append(f"  reported only: with the {len(unpriced)} unpriced graduates counted at -100%, the mean would "
+                     f"be {worst['mean']:+.2f}% a trade")
+    lines.append("  A GO is not real money: it goes to the owner with the certification's own steps.")
     return ("GO" if go else "NO GO") + (", reaches +3%" if go and reaches else ", under +3%" if go else ""), lines
 
 
 # ------------------------------------------------------------------------------------------------ mechanism only
+
+
+def _reasons(rows: list[dict]) -> dict[str, int]:
+    """Closed trades by their sale's reason. A RESULT (a take-profit is a win, a drop a loss): the read's lines
+    only, never before it."""
+    out: dict[str, int] = {}
+    for r in rows:
+        out[r.get("exit_reason", "?")] = out.get(r.get("exit_reason", "?"), 0) + 1
+    return out
 
 
 def _median(xs: list[float]) -> str:
@@ -243,7 +259,8 @@ def _span(rows: list[dict], a: str, b: str) -> str:
 
 def mechanism_lines(test: str, rows: list[dict], start: float | None, now: float, notes: dict | None = None,
                     on: bool = True) -> list[str]:
-    """Counts and timings only: never a price, a return or a win count."""
+    """Counts and timings only: never a price, a return or a win count, nor the sales' reasons (how many trades
+    took profit or were stopped is a win count)."""
     name = TESTS[test]
     if start is None:
         return [f"{name}: not started yet (it starts the first time the bot runs with paper_tests.{test} on"
@@ -253,10 +270,6 @@ def mechanism_lines(test: str, rows: list[dict], start: float | None, now: float
     for r in rows:
         by[r.get("status", "?")] = by.get(r.get("status", "?"), 0) + 1
     filled = sum(by.get(s, 0) for s in FILLED)
-    why: dict[str, int] = {}
-    for r in rows:
-        if r.get("status") == CLOSED:
-            why[r.get("exit_reason", "?")] = why.get(r.get("exit_reason", "?"), 0) + 1
     skips = {k: v for k, v in by.items() if k not in FILLED and k != FAILED}
     lines = [
         f"{name} (paper only, mechanism only) since {day_of(start)}, day {int((now - start) // DAY) + 1} of "
@@ -264,7 +277,6 @@ def mechanism_lines(test: str, rows: list[dict], start: float | None, now: float
         f"  decisions {len(rows)}: bought {filled}, failed buys (the curve completed first) {by.get(FAILED, 0)}, "
         + (", ".join(f"{k} {v}" for k, v in sorted(skips.items())) or "no skips"),
         f"  open {by.get(OPEN, 0)}, closed {by.get(CLOSED, 0)}"
-        + (" (" + ", ".join(f"{k} {v}" for k, v in sorted(why.items())) + ")" if why else "")
         + f"; data gaps: unpriced {by.get(UNPRICED, 0)}, unwatched {by.get(UNWATCHED, 0)}"
         + "".join(f", {k} {v}" for k, v in sorted((notes or {}).items())),
         f"  timings (medians): the state's age at the look {_median([r.get('state_age_s') for r in rows])}, look to "
@@ -304,8 +316,21 @@ def doctor_lines(store, cfg, now: float) -> list[tuple[bool | None, str]]:
                     f"{by.get(FAILED, 0)}, open {by.get(OPEN, 0)}, closed {by.get(CLOSED, 0)} of {READ_N}, unpriced "
                     f"{by.get(UNPRICED, 0)}, unwatched {by.get(UNWATCHED, 0)}"
                     + "".join(f", {k} {v}" for k, v in sorted(notes.items()))
+                    + f"; its RPC credits in the last 24 h: {_credits_24h(store, now):,.0f}"
                     + (f"; last decision {(now - last) / 3600:.1f} h ago" if last else "")))
     return out
+
+
+def _credits_24h(store, now: float, client: str = "rpc:paper_tests") -> float:
+    """The paper tests' own RPC client's credits over the last day (the hourly usage rows, utils/usage.py)."""
+    total = 0.0
+    try:
+        for r in store.query("SELECT data FROM events WHERE kind = 'usage' AND ts >= ?", (now - DAY,)):
+            billed = (json.loads(r["data"] or "{}").get("billed") or {})
+            total += sum(v for k, v in billed.items() if k.startswith(client + " "))
+    except Exception:
+        return 0.0
+    return total
 
 
 def status(test: str, rows: list[dict], start: float | None, now: float) -> tuple[str, str, str, float]:
@@ -324,8 +349,9 @@ def status(test: str, rows: list[dict], start: float | None, now: float) -> tupl
 def load(db_path: str, test: str) -> tuple[list[dict], float | None, dict]:
     """(rows, start, notes) from a journal file on a connection of its own (read only: no schema is written)."""
     import sqlite3
+    from pathlib import Path
 
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    conn = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
     try:
         try:
             rows = [json.loads(r[0]) for r in conn.execute("SELECT data FROM paper_tests WHERE test = ? ORDER BY ts",

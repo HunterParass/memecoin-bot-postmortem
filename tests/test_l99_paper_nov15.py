@@ -235,7 +235,7 @@ class FakePrices:
 
 
 def cp(x, complete=False, fee=0):
-    return CurvePrice(x * G, 80.0, complete, fee)
+    return CurvePrice(x * G, x * 80.0, complete, fee)      # the reserves move with the price, as a curve's do
 
 
 MINT = "So11111111111111111111111111111111111111112"   # any valid address: canonical_pool derives from it
@@ -249,8 +249,13 @@ class Rig:
         self.feed.connected_at = self.feed.last_write_at = t - 1
         self.prices = FakePrices()
         self.jobs = []
-        self.test = lc.LateCurve(pt.Book(self.store, "l99"), self.feed, self.prices, clock=self.clock,
-                                 sleep=self.clock.sleep, spawn=self.jobs.append)
+        self.over_budget = False
+        self.test = self.driver()
+
+    def driver(self, **kw):
+        kw.setdefault("started_at", self.clock() - 3600)    # long up: every 60% time is known
+        return lc.LateCurve(pt.Book(self.store, "l99"), self.feed, self.prices, clock=self.clock,
+                            sleep=self.clock.sleep, spawn=self.jobs.append, tight=lambda: self.over_budget, **kw)
 
     def write(self, mint, x, complete=False, fee=0, created=None, curve=None):
         curve = curve or "curve-" + mint
@@ -260,7 +265,8 @@ class Rig:
             st = self.feed.curves[curve] = CurveState(curve, now, x)
             self.feed.launches[curve] = Launch(mint, created if created is not None else now - 600, mint[:4])
             self.feed.by_mint[mint] = curve
-        st.frac, st.complete, st.fee_bps, st.updated_at = x, complete, fee, now
+        st.frac, st.complete, st.fee_bps, st.updated_at, st.v_sol = x, complete, fee, now, x * 80.0
+        st.slot += 1
         if complete:
             st.completed_at = now
         self.feed.last_write_at = now
@@ -484,20 +490,17 @@ async def test_a_restart_keeps_the_judged_coins_and_drops_trades_it_didnt_watch(
     await bought(rig)
     await rig.test.exits_once()
     rig.test.flush()
-    again = lc.LateCurve(pt.Book(rig.store, "l99"), rig.feed, rig.prices, clock=rig.clock, sleep=rig.clock.sleep,
-                         spawn=rig.jobs.append)
+    again = rig.driver()
     rig.clock.t += 10
     again.restore(rig.clock.t)
     assert MINT in again.judged and again.held[MINT].fill_px == pytest.approx(0.997 * G)
-    later = lc.LateCurve(pt.Book(rig.store, "l99"), rig.feed, rig.prices, clock=rig.clock, sleep=rig.clock.sleep,
-                         spawn=rig.jobs.append)
+    later = rig.driver()
     rig.clock.t += 600
     later.restore(rig.clock.t)
     assert not later.held and rig.row()["status"] == pt.UNWATCHED
     assert rig.store.kv_get("paper_test_l99")["start"] == DAYTIME    # the start is recorded once
-    fresh = lc.LateCurve(pt.Book(rig.store, "l99"), rig.feed, rig.prices, clock=rig.clock, sleep=rig.clock.sleep,
-                         spawn=rig.jobs.append)
     rig.clock.t += 3 * pt.DAY                                        # long after the memory of it is gone
+    fresh = rig.driver()
     rig.feed.connected_at = rig.feed.last_write_at = rig.clock.t
     rig.write(MINT, 0.9)
     assert MINT not in fresh.judged and await fresh.look_once() == 0
@@ -505,6 +508,188 @@ async def test_a_restart_keeps_the_judged_coins_and_drops_trades_it_didnt_watch(
     rig.write(MINT, 1.0)
     assert await fresh.look_once() == 0 and MINT in fresh.judged
     assert rig.row()["status"] == pt.UNWATCHED and not rig.jobs      # its row is never replaced
+
+
+async def test_an_open_or_buying_row_of_any_age_is_closed_as_unwatched_at_a_restart():
+    rig = Rig()
+    book = pt.Book(rig.store, "l99")
+    old = DAYTIME - 9 * pt.DAY
+    book.put({"mint": "old-open", "ts": old, "look_at": old, "status": pt.OPEN, "fill_at": old + 2, "fill_px": G})
+    book.put({"mint": "old-buying", "ts": old, "look_at": old, "status": pt.BUYING, "decided_at": old})
+    await rig.test.look_once()
+    rows = {r["mint"]: r for r in rig.store.paper_test_rows("l99")}
+    assert rows["old-open"]["status"] == pt.UNWATCHED and rows["old-buying"]["status"] == pt.UNWATCHED
+    assert not rig.test.held and "old-open" not in rig.test.judged      # too old to matter for "judged once"
+    w = pt.window(list(rows.values()), old - 1, DAYTIME)
+    assert w["open"] == 0                                               # nothing left to hold up the read
+
+
+async def test_the_feeds_own_reread_is_not_a_trade():
+    rig = Rig()
+    rig.write(MINT, 1.0)
+    await rig.test.look_once()                              # first sight, at 99%
+    rig.clock.t += 5
+    st = rig.feed.curves["curve-" + MINT]
+    st.updated_at = rig.feed.last_write_at = rig.clock.t    # a reconnect's re-read: the same reserves, a new time
+    assert await rig.test.look_once() == 0 and not rig.jobs
+    rig.write(MINT, 1.004)                                  # a real trade: the reserves moved
+    rig.prices.curves[MINT] = cp(1.004)
+    assert await rig.test.look_once() == 1 and len(rig.jobs) == 1
+    await rig.run_jobs()
+
+
+async def test_a_curve_already_past_60_when_the_bot_started_is_skipped_as_t60_unknown():
+    rig = Rig()
+    rig.test = rig.driver(started_at=DAYTIME)               # just started
+    rig.write(MINT, 0.8)                                    # first seen already past 60%
+    rig.write("new" + MINT[3:], 0.4)                        # seen below 60% first: its 60% time will be known
+    rig.write("new" + MINT[3:], 0.7)
+    await rig.test.look_once()
+    rig.clock.t += 5
+    rig.write(MINT, 1.0)
+    rig.write("new" + MINT[3:], 1.0)
+    rig.prices.curves["new" + MINT[3:]] = cp(1.0)
+    assert await rig.test.look_once() == 2 and len(rig.jobs) == 1
+    await rig.run_jobs()
+    rows = {r["mint"]: r for r in rig.store.paper_test_rows("l99")}
+    assert rows[MINT]["status"] == "skipped: t60 unknown" and rows[MINT]["t60_known"] is False
+    assert rows["new" + MINT[3:]]["status"] == pt.OPEN and rows["new" + MINT[3:]]["t60_known"] is True
+    late = Rig()
+    late.test = late.driver(started_at=DAYTIME - lc.START_GRACE_S - 1)
+    late.write(MINT, 0.8)                                   # jumped to 80% in one slot, well after the start
+    await late.test.look_once()
+    assert late.test.sights[MINT][3] is True
+
+
+async def test_over_the_rpc_budget_no_new_paper_buy_is_made_and_it_is_counted():
+    rig = Rig()
+    await rig.sight()
+    rig.over_budget = True
+    rig.write(MINT, 1.0)
+    assert await rig.test.look_once() == 1 and not rig.jobs
+    assert rig.row()["status"] == "skipped: rpc budget"
+    rig.store.kv_set("usage_month", {"budget": 1_000_000, "projected": 1_200_000})
+    assert lc.LateCurve(pt.Book(rig.store, "l99"), rig.feed, rig.prices).tight() is True
+    rig.store.kv_set("usage_month", {"budget": 1_000_000, "projected": 900_000})
+    assert lc.LateCurve(pt.Book(rig.store, "l99"), rig.feed, rig.prices).tight() is False
+    rig.store.event("usage", "x", data={"billed": {"rpc:paper_tests getMultipleAccounts": 3210.0, "rpc getSlot": 9}},
+                    ts=DAYTIME)
+    (line,) = pt.doctor_lines(rig.store, Config(), DAYTIME + 60)
+    assert "its RPC credits in the last 24 h: 3,210" in line[1]
+
+
+async def test_a_sale_that_raises_is_logged_and_decided_again_and_the_rows_carry_their_slots():
+    rig = Rig()
+    r = await bought(rig)
+    assert r["state_slot"] == 2 and "fill_slot" in r
+    rig.clock.t += 10
+    rig.write(MINT, 1.0, complete=True)
+    assert rig.row()["g_src"] == "feed" and rig.row()["g_slot"] == 3
+    g = rig.clock.t
+    rig.prices.pools[MINT] = 1.8 * G
+    rig.clock.t += 2
+    await rig.test.exits_once()
+    h = rig.test.held[MINT]
+
+    async def boom(mint):
+        raise RuntimeError("boom")
+    rig.test._pool_px, real = boom, rig.test._pool_px
+    await rig.run_jobs()
+    assert h.selling is False and rig.row()["status"] == pt.OPEN
+    assert rig.store.kv_get("paper_test_l99")["sale_errors"] == 1
+    rig.test._pool_px = real
+    rig.prices.last_slot = 777
+    rig.clock.t += 2
+    await rig.test.exits_once()
+    await rig.run_jobs()
+    r = rig.row()
+    assert r["status"] == pt.CLOSED and r["exit_slot"] == 777 and r["exit_seen_slot"] == 777 and r["g"] == g
+    assert (lc.LOOK_S, lc.PASS_S, lc.SIGHT_X) == (5.0, 2.0, 0.60)
+
+
+def curve_data(x, complete=False, fee=0):
+    """A bonding-curve account as the chain holds it, at x of the graduation price on the standard curve."""
+    import base64
+    import struct
+
+    from memebot.constants import PUMP_CURVE_K
+
+    v_sol = (PUMP_CURVE_K * x * G) ** 0.5
+    raw = bytearray(123)
+    struct.pack_into("<5Q", raw, 8, int(PUMP_CURVE_K / v_sol * 1e6), int(v_sol * 1e9), 1, 1, 10**15)
+    raw[48] = int(complete)
+    struct.pack_into("<Q", raw, 115, fee)
+    return base64.b64encode(bytes(raw)).decode()
+
+
+async def test_the_real_feed_drives_it_write_by_write():
+    from memebot.data.pool_price import bonding_curve_address
+
+    rig = Rig()
+    curve = bonding_curve_address(MINT)
+    rig.feed._add_launch(curve, Launch(MINT, DAYTIME - 600, "COIN"))
+
+    def write(x, **kw):
+        rig.feed.on_write(curve, curve_data(x, **kw), slot=1000 + int(rig.clock.t - DAYTIME), now=rig.clock.t)
+
+    write(0.5)
+    write(0.65)
+    assert rig.test._t60[curve] == DAYTIME
+    await rig.test.look_once()                               # first sight
+    assert rig.test.sights[MINT][:2] == (DAYTIME, DAYTIME) and rig.test.sights[MINT][3] is True
+    rig.clock.t += 5
+    write(0.995)
+    rig.prices.curves[MINT] = cp(0.996)
+    assert await rig.test.look_once() == 1
+    await rig.run_jobs()
+    r = rig.row()
+    assert r["status"] == pt.OPEN and r["state_slot"] == 1005 and r["look_x"] == pytest.approx(0.995, abs=1e-4)
+    rig.clock.t += 3
+    write(0.75)                                              # 20% under the fill: the listener decides the sale
+    rig.prices.curves[MINT] = cp(0.74)
+    assert len(rig.jobs) == 1
+    await rig.run_jobs()
+    r = rig.row()
+    assert r["status"] == pt.CLOSED and r["venue"] == "curve" and r["exit_seen_slot"] == 1010
+
+    rig2 = Rig()
+    rig2.feed._add_launch(curve, Launch(MINT, DAYTIME - 600, "COIN"))
+    rig2.feed.on_write(curve, curve_data(0.7), 5, rig2.clock.t)
+    await rig2.test.look_once()
+    rig2.clock.t += 5
+    rig2.feed.on_write(curve, curve_data(1.0, fee=250), 6, rig2.clock.t)
+    await rig2.test.look_once()
+    assert rig2.row()["status"] == "skipped: creator fee" and rig2.row()["fee_bps"] == 250
+
+
+async def test_quick_pools_looks_every_pass_keeps_the_slot_and_backs_off_after_a_429():
+    from memebot.utils.http import ApiError
+
+    class Rpc:
+        def __init__(self):
+            self.n, self.fail = 0, False
+
+        async def call(self, method, params=None):
+            self.n += 1
+            if self.fail:
+                raise ApiError("HTTP 429", status=429)
+            return {"context": {"slot": 4242}, "value": [None]}
+
+    t = [100.0]
+    rpc = Rpc()
+    pools = lc.quick_pools(rpc, clock=lambda: t[0])
+    pools.misses["m"] = ("p", 9, 0.0)
+    assert pools._due("m", "p", 0.0) is True                 # the bot's watcher would wait; this one looks again
+    assert await pools.curve_prices([MINT]) == {} and pools.last_slot == 4242 and rpc.n == 1
+    rpc.fail = True
+    with pytest.raises(ApiError):
+        await pools.curve_prices([MINT])
+    rpc.fail = False
+    with pytest.raises(RuntimeError, match="backing off"):
+        await pools.curve_prices([MINT])
+    assert rpc.n == 2                                        # nothing was asked during the backoff
+    t[0] += lc.RATE_LIMIT_BACKOFF_S
+    assert await pools.curve_prices([MINT]) == {} and rpc.n == 3
 
 
 def test_the_driver_cannot_trade():
@@ -592,15 +777,22 @@ def test_before_the_read_only_mechanism_is_shown(tmp_path, capsys):
         book.put(closed_row(i, DAYTIME + i * 600, secret))
     book.put({"mint": "f", "ts": DAYTIME + 5, "look_at": DAYTIME + 5, "status": pt.FAILED, "fee_pct": 0.15})
     book.put({"mint": "n", "ts": DAYTIME + 6, "look_at": DAYTIME + 6, "status": "skipped: night"})
+    for i, why in enumerate(("tp", "drop", "stop", "tp")):     # how many took profit or were stopped is a win count
+        book.put(dict(closed_row(100 + i, DAYTIME + 30_000 + i, secret), exit_reason=why))
     store.conn.close()
     cfgp = tmp_path / "config.yaml"
     cfgp.write_text(f"storage:\n  db_path: {db.as_posix()}\n")
     assert paper_test_read.main(["l99", "--config", str(cfgp)]) == 0
     out = capsys.readouterr().out
-    assert "bought 40" in out and "failed buys (the curve completed first) 1" in out and "skipped: night 1" in out
-    assert "reads at 150 closed trades (40 so far)" in out and "VERDICT" not in out
-    for leak in ("12.3", "12.4", "mean", "median ", "%", "win"):
+    assert "bought 44" in out and "failed buys (the curve completed first) 1" in out and "skipped: night 1" in out
+    assert "reads at 150 closed trades (44 so far)" in out and "VERDICT" not in out and "open 0, closed 44;" in out
+    for leak in ("12.3", "12.4", "mean", "median ", "%", "win", "tp", "drop", "stop", "sale302", "reason"):
         assert leak not in out.replace("win count", ""), leak
+    store = Store(db)
+    (doctor,) = pt.doctor_lines(store, Config(), DAYTIME + 40_000)
+    store.conn.close()
+    for leak in ("12.3", "mean", "%", "tp", "drop", "stop", "sale302"):
+        assert leak not in doctor[1], leak
     assert not (tmp_path / "l99_test_verdict.json").exists()
 
 
@@ -611,13 +803,16 @@ def test_the_read_is_taken_once(tmp_path, capsys, monkeypatch):
     book.start(DAYTIME)
     rng = np.random.default_rng(5)
     for i, x in enumerate(rng.normal(6, 10, 150)):
-        book.put(closed_row(i, DAYTIME + i * 3000, float(x)))
+        book.put(dict(closed_row(i, DAYTIME + i * 3000, float(x)), exit_reason="tp" if i % 3 == 0 else "sale302"))
+    book.put(closed_row(900, DAYTIME + 4000, 0.0, pt.UNPRICED))
     store.conn.close()
     cfgp = tmp_path / "config.yaml"
     cfgp.write_text(f"storage:\n  db_path: {db.as_posix()}\n")
     assert paper_test_read.main(["l99", "--config", str(cfgp)]) == 0
     out = capsys.readouterr().out
     assert "VERDICT: GO, reaches +3%" in out and "its first 150 closed trades" in out
+    assert "sales by reason: sale302 100, tp 50" in out          # the reasons come with the read, not before
+    assert "reported only: with the 1 unpriced graduates counted at -100%" in out
     import registry
     kept = registry.first(tmp_path / "l99_test_verdict.json", "L99")
     assert kept["verdict"] == "GO, reaches +3%" and kept["trades"] == 150
