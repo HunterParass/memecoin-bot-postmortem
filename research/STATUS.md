@@ -363,6 +363,7 @@ research/LIVE_READINESS.md has the checklist and the go/no-go. New since Oct 12:
 |---|---|---|
 | Averaging down by doubling, banking each small rebound (a "98.9% win rate" bot; any market) | a simulation, Oct 21 (7 doublings 2% apart, sold at +1% over the average, 0.1% fees, 20 years of made-up hourly prices): a 98.5-98.9% win rate in every market, but the average loss is ~85x the average win. It lost with fees in random, rising, falling and sideways markets alike. Never selling at a loss makes every closed trade a win but leaves a losing bag (up to 19 years open), and in a rising market buying and holding made far more. Doubling only reshapes the results; it adds no edge. Only a real tendency to bounce back could pay, traded at a fixed size with a stop | - |
 | A stop-loss | crashes go through it in seconds; loses on every set | 291 |
+| Trading on another platform (Nov 15: 20+ launchpads, 6 chains; research/PLATFORMS_NOV15.md) | none has a BOOST-like buyer of each graduate; four.meme, the one that promises one, had 1 graduation and no buy in ~17 h; pump.fun still ~77% of launchpad trading; porting another chain ~40-50% of the bot plus a new certification | 297, 370 |
 | Holding winners longer | the runners crash with the rest first; -50 to -100 points a trade | 308 |
 | Selling never-graduates early (after N min, or at +1%) | late graduates are the best trades; every rule lost | 306 |
 | Telling never-graduates apart at the buy (8 leads, 26 numbers) | nothing passed on our own data (the export is the last test) | 307 |

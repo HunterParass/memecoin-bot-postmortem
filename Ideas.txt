@@ -4269,6 +4269,12 @@ and graduation price curves (`memebot migration-curve`).
     months with the plan true; at 0% 48-56% by 6 months; at -3% 70-80% by 3 months.
 
 370. Other launchpads, and what pump.fun changed since mid-October (Nov 6, round 5)   [RESEARCHED + A FIX]
+    Nov 15 (the owner: "is trading on different platforms worth it?"): research/PLATFORMS_NOV15.md re-checked 20+
+    launchpads on 6 chains (Pons, Elysium's Ascend/Montra, Flap.sh, four.meme, Clanker, Zora, LaunchLab, Meteora DBC):
+    still none with a fixed buyer of each graduate; four.meme's promised post-migration buyback: 1 graduation, no buy,
+    in ~17 h on-chain. STAY. Reopen only if pump.fun launches (with BOOST) on another chain or a busy launchpad
+    announces a fixed graduate buy (monthly ~10-minute DefiLlama check in the doc). Counts: the BOOST agent signed
+    ~14,400 buys a day on Nov 15 (~500 coins), down from ~650-700 coins on Nov 6.
     research/LAUNCHPADS_NOV06.md, research/launchpad_probe.py, research/boost_rhythm_study.py. No other launchpad
     has a BOOST-like buyer: Raydium LaunchLab (bonk.fun etc., <=33 graduations a day) and Meteora DBC (Bags, Jupiter
     Studio, Moonshot, Believe; 10-12 SOL raises) have no post-graduation buy in code or on-chain; their fee buybacks
