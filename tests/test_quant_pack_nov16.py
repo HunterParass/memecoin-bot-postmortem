@@ -72,6 +72,13 @@ def test_the_push_goes_to_a_repo_of_its_own_in_bounded_commits(built, out, tmp_p
     assert gzip.decompress((clone / "days" / f"day_{DAY}.json.gz").read_bytes())
     assert (clone / "MANIFEST.json").exists()
     assert qp.cmd_push(str(bare)) == 0                                    # nothing new: nothing committed
+    # a changed file (its status line starts with a space) goes up whole, the first name included
+    (qp.quant_dir() / "MANIFEST.json").write_text('{"changed": true}')
+    (qp.quant_dir() / "wallets").mkdir(exist_ok=True)
+    (qp.quant_dir() / "wallets" / "day_x.parquet").write_bytes(b"x" * 10)
+    assert qp.cmd_push(str(bare)) == 1
+    subprocess.run(["git", "-C", str(clone), "pull", "-q"], check=True)
+    assert "changed" in (clone / "MANIFEST.json").read_text() and (clone / "wallets" / "day_x.parquet").exists()
 
 
 def test_the_data_repo_is_the_bots_origin_with_data_after_its_name(monkeypatch):

@@ -225,14 +225,14 @@ the bot itself never reads this repo.
 # ---------------------------------------------------------------- push
 
 
-def git(cwd: Path, *args: str, timeout: float = 3600.0) -> str:
+def git(cwd: Path, *args: str, timeout: float = 3600.0, strip: bool = True) -> str:
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0") if os.environ.get("QUANT_PACK_NO_PROMPT") else None
     r = subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "core.safecrlf=false", *args], cwd=cwd,
                        capture_output=True, text=True, timeout=timeout, env=env)
     if r.returncode != 0:
         msg = (r.stderr or r.stdout).strip()
         raise RuntimeError(f"git {args[0]} failed: {msg[-600:]}")
-    return r.stdout.strip()
+    return r.stdout.strip() if strip else r.stdout
 
 
 def data_url(given: str | None) -> str:
@@ -257,7 +257,9 @@ def cmd_push(to: str | None) -> int:
         git(root, "symbolic-ref", "HEAD", "refs/heads/main")
     ident = ["-c", "user.name=memebot quant pack", "-c", "user.email=quant-pack@localhost"]
     # what changed since the last commit, smallest first so the metadata goes up in the first push
-    status = git(root, "status", "--porcelain", "--untracked-files=all", "-z")
+    # unstripped: a modified file's entry starts with a space (" M MANIFEST.json"), and stripping it cut the
+    # first letter of the first name (the laptop's second push, Nov 15: "pathspec 'ANIFEST.json'")
+    status = git(root, "status", "--porcelain", "--untracked-files=all", "-z", strip=False)
     changed = sorted({e[3:] for e in status.split("\0") if len(e) > 3},
                      key=lambda f: ((root / f).stat().st_size if (root / f).exists() else 0, f))
     changed = [f for f in changed if not f.endswith(".part") and not f.startswith("cache/")]
