@@ -73,3 +73,87 @@ discovery days (`models/early_look_gbm.txt` and its config).
   - the policy fingerprint 1eef0f8e.
 - **The owner's machine.** It runs on the home PC (Windows), within the RPC budget, and switches off with one config
   flag each.
+
+## How it runs (the build, Nov 15; nothing above is changed by it)
+
+### L99
+
+- **Where.** `memebot/strategy/late_curve.py` (the rule and its live driver), `memebot/strategy/paper_tests.py` (the
+  book, the costs, the score), `research/paper_test_read.py` (the read, through `research/registry.py`).
+- **On.** `paper_tests.l99` in config.yaml, on by default (`memebot set paper_tests.l99=false` switches it off). It
+  runs in paper mode on the on-chain curve feed (`strategies.boost.scan_source` fallback or chain, as the home PC
+  runs). Its start is recorded the first time it runs (journal kv `paper_test_l99`).
+- **The owner's commands.** `memebot l99`, or Telegram `/research l99`. Before the read is due they print counts
+  and timings only. Once it is due they print the verdict, once: it is kept in `l99_test_verdict.json` next to the
+  journal and later runs repeat it. `/today` lists the test (closed trades, the day) and says READY when it is due.
+- **The book.** One row a judged coin in the journal's `paper_tests` table: the look (its time, the state's age and
+  slot), the decision, the fill or the failed fill with its fee, the graduation, the sale with its reason, and
+  every step's time. No position, order, wallet or vault row is written; the driver holds no executor.
+- **The look.** Every `scan_interval_s` (5 s), in a loop of its own beside BOOST's scan. It reads the feed's curve
+  states themselves, so a curve quiet for a minute is still judged; a state older than 60 s, or from before a
+  reconnect, is read on-chain first (one request a look).
+- **The fills.** Each decision fills 2 s later at the price read on-chain then (the research's fill; the spec's
+  "about 1-2 s"). A buy whose curve has completed by then is a failed buy: 0.15% of a stake, in the score.
+- **The exits.** Held coins are followed write by write on the feed (the 20% drop), with an on-chain read a minute
+  as a backstop; from the graduation to g+300 s the pool is read every 2 s (the 1.7x take-profit), one request for
+  all held pools, on a client of its own so BOOST's 10 s quiet reads don't apply; the sale at g+302 is decided at
+  g+300. As in the research code, a coin not graduated 2 h after its look is sold on the curve.
+- **Data gaps, counted and left out of the score.** A graduate with no pool price by g+302 s + 60 s is "unpriced"
+  (the finalist left these out too). A paper trade open while the bot was off, asleep or stalled for 30 s+ is
+  "unwatched".
+- **The read, as built.** "150 closed trades": the first 150 closed trades in buy order, once no earlier buy is
+  still open (so a slow trade can't be skipped). At day 60: the trades bought before then that have closed. The
+  score is `qlab.evaluate`'s (2,000 day resamples, seed 7), with each day's failed buys' fees spread over that
+  day's trades, as the auditor's conservative book does.
+- **Parity.** `research/l99_parity.py` feeds the old history's curve and pool trades through the bot's own `judge`
+  and `Held`: 601 of the auditor's 601 discovery trades, every entry, exit and return identical (largest gap 0).
+  `tests/test_l99_paper_nov15.py` runs it when `QLAB_DATA` is set, and the same check on 1,500 synthetic coins
+  always.
+- **Two places where the registered universe is wider than the research's** (the rule above is built as written;
+  the parity replay uses the research's window):
+  1. The research watched a coin for 2 h after its trigger; the registered rule has only the 12 h age limit.
+  2. The research bought at the look after a trade at 99% that came after the scanner's first sight; the
+     registered rule also buys at the very look that first sees a coin at 99%.
+  `python research/l99_parity.py --spec` counts what that moves on discovery (counts only): 664 buys against the
+  research's 601 (583 the same, 18 bought at an earlier look, 63 new).
+- **Cost on the home PC.** About 2 on-chain reads a buy (the fill, a sale) and one pool read every 2 s for the
+  ~300 s a graduated trade is held: ~150-160 requests a trade, ~3,000-3,500 Helius credits a day at the research's
+  ~21 trades a day (~0.1M a month; the feed it listens to is the one the bot already pays for). Memory: one small
+  record a held coin and the mints judged in the last 26 h.
+
+### E120: the rule is built and checked, but it is NOT RUNNING (the owner decides)
+
+- **What is built.**
+  - `memebot/strategy/gbm_text.py`: the LightGBM model evaluated from its text dump in plain Python (no lightgbm in
+    the bot). Against LightGBM's own predictions: largest gap 0 on every discovery look, 1e-9 at most on 3,000
+    random rows a model.
+  - `memebot/strategy/early_model.py`: the features (`tape_features`, `Market`, `Regime`), the decision and the
+    exits, in plain Python (no numpy). Nothing in the engine imports it.
+  - `research/e120_parity.py`: the old history through that code reproduces strat-wild's 516 discovery trades:
+    516 of 516, every entry, exit and return identical, and every one of the 131 features of every look equal to
+    the research's as a 32-bit float. `tests/test_e120_rule_nov15.py` runs it when `QLAB_DATA` is set, and checks
+    the features against `wild.py` on synthetic tapes always.
+- **Why it isn't running: the bot has no live source for the features within the RPC budget.**
+  - The features need every curve trade of the coin (its second, its SOL, buy or sell, the price after it) from
+    15 min before its first trade at 60% to first sight + 120 s. On discovery that is ~990 trades a coin (median
+    ~760), ~610 of them before first sight, for ~450 coins a day.
+  - The curve feed gives one state a slot, from ~25% of the graduation price up: no trades, sides, sizes or counts,
+    and nothing under 25% (half the coins go from their first trade to 60% in under ~100 s).
+  - Reading the trades from the chain (the bot's tape reader, Helius history) costs 10 credits per 100
+    transactions: ~100 credits a coin, ~45k a day, ~1.0-1.4M a month. The free plan is 1M a month and the bot
+    already uses ~0.76M. A log subscription from first sight would see only the last 120 s (~0.25M a month by
+    itself), and the model leans on the 5-minute flows (the average buy over 300 s is its second most used
+    feature).
+- **Two smaller gaps the owner should know of**, whatever is decided:
+  1. Six features are BOOST's own last 10 and 30 closed trades, known a minute after each sale in the research.
+     Live, the shadow book scores a trade minutes to hours later, so the bot would see them late.
+  2. Seven features count the market's triggers and graduations by each coin's first trade at 60%; the bot learns
+     of a coin a few seconds later, at first sight.
+- **Two things the research's book did that the parity replay copies** (a live book couldn't): each day's two
+  slots start empty, and a buy whose sale can't be priced is left out without taking a slot.
+- **The owner's choices.**
+  1. A paid RPC plan (Helius Developer, about $49 a month, 10M credits): then build the recorder (one history
+     read and a log subscription a coin) and the live driver, about 2-3 days, and E120 starts.
+  2. An amendment: features from the feed's states instead of trades. That changes the registered rule and needs
+     its own check of how far the model's decisions move first.
+  3. Leave E120 unbuilt and run L99 alone.

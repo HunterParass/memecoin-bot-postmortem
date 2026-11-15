@@ -4748,6 +4748,22 @@ and graduation price curves (`memebot migration-curve`).
     rule's losses on the same buys: quiet/frenzy +5.9, copy-trade shares +4.5/+5.6, farmer crowd +1.3, dead_coin
     +1.3 points (intervals above zero); none makes it positive. Since Oct 8 far fewer curves sit at 99% (3 of 11 today
     vs 46%). Leads for a forward paper test (owner's call): wild_early_gbm, the 5-s late-curve rule.
+    Nov 15, THE OWNER CHOSE A: both leads as registered paper tests (research/PAPER_TESTS_NOV15.md, fixed before
+    either starts; EXPOSURE_LOG's amendments table has the row). BUILT:
+    - L99 (the late-curve rule on the 5-s look) RUNS from the next update: memebot/strategy/late_curve.py, a paper
+      book of its own (journal table paper_tests; no order, position, wallet or vault row; BOOST's fingerprint
+      stays 1eef0f8e), flag paper_tests.l99 (on), `memebot l99` / Telegram /research l99 / the /today list. Reads
+      once at 150 closed trades or 60 days (GO: P(mean<=0) < 0.05 and the mean without the top 1% above zero).
+      Parity: the bot's own decision and exit code reproduces the auditor's 601 discovery trades exactly
+      (research/l99_parity.py; largest gap 0). As registered, its universe is a little wider than the research's
+      (no 2 h window; it also buys at the very look that first sees a coin at 99%): 664 buys against 601 on
+      discovery. Cost: ~0.1M Helius credits a month.
+    - E120 (the early model at first sight + 120 s) is NOT RUNNING. Its rule is built in plain Python
+      (memebot/strategy/early_model.py, gbm_text.py: no lightgbm, no numpy) and reproduces strat-wild's 516 discovery
+      trades exactly, every feature equal as a 32-bit float (research/e120_parity.py). But its features need every
+      curve trade of every coin the scanner sees from 15 min before 60% (~1,000 a coin): the feed has states, not
+      trades, and reading them from the chain is ~1.0-1.4M Helius credits a month, over the free plan. OWNER TO
+      CHOOSE: a paid RPC plan (~$49 a month), an amendment (features from the feed's states), or L99 alone.
     IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: NO RULE IS READY; OWNER: PAPER-TEST A LEAD OR STOP
 
 ================================================================================

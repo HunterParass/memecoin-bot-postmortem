@@ -164,6 +164,23 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
     Prior (Nov 8, Ideas #377): the crowd's direction flipped week to week before F (C's score AUC 0.19 in
     Sept 25 - Oct 1, 0.74 in Oct 9-14), so NOT SHOWN is the likelier read.
 
+15. **#404, paper test L99: the late-curve rule on the bot's 5-s look (registered Nov 15,
+    research/PAPER_TESTS_NOV15.md):** Telegram `/research l99` (or `memebot l99`). Nothing to switch on: it starts
+    the first time the bot runs after the update (paper mode, the on-chain feed), with a paper book of its own
+    (BOOST, the paper wallet, the vault, the certification and the fingerprint 1eef0f8e are untouched). Buys
+    0.07 SOL on paper at the first look that finds a curve at 99-101% of the graduation price (no fills 00-06 UTC),
+    sells 20% under the fill on the curve, at 1.7x in the pool, else at g+302 s. Reads once at 150 closed trades or
+    60 days; before that a run shows counts and timings only. GO (P(mean <= 0) < 0.05 and the mean without the top
+    1% above zero) goes to the owner with the certification's steps, never straight to real money; NO GO or
+    INSUFFICIENT: the rule is dropped. Off with `memebot set paper_tests.l99=false`. Parity: the bot's own decision
+    and exit code reproduces the auditor's 601 discovery trades exactly (research/l99_parity.py).
+
+16. **#404, paper test E120: the early model at first sight + 120 s (registered Nov 15,
+    research/PAPER_TESTS_NOV15.md): NOT RUNNING, the owner's decision.** Its rule is built in the bot's own code
+    and reproduces strat-wild's 516 discovery trades exactly (research/e120_parity.py), but its features need every
+    trade of every coin the scanner sees (~1,000 a coin), which costs ~1.0-1.4M Helius credits a month: over the
+    free plan. Choices: a paid RPC plan (~$49 a month), an amendment (features from the feed's states), or drop it.
+
 14. **#397, test V: does skipping the busiest coins pay? (registered Nov 12, research/busy_test.py):** Telegram
     `/research busy` (or `python research/busy_test.py`). Skips a buy whose coin traded 100.6+ SOL in the 5 minutes
     before the trigger. On the buys since Oct 17, which already exist on your PC: it may read the first time you run
