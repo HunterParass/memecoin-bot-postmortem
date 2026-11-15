@@ -62,6 +62,8 @@ def test_the_outcomes_are_the_paper_systems_own(lab, monkeypatch):
     assert rows["GRADpump"].eligible and rows["DEADpump"].eligible and not rows["MAYHpump"].standard
     assert 50 < rows["GRADpump"].ret < 300 and rows["DEADpump"].ret < -30
     assert rows["GRADpump"].look == "bought" and rows["GRADpump"].seen_ts == t0 + 5
+    one = qlab.day_coins(DAY)
+    assert set(one["mint"]) == set(df["mint"]) and one["ret"].sum() == pytest.approx(df["ret"].sum())
     base = qlab.baseline()
     assert {r["mint"] for r in base} == {"GRADpump", "DEADpump"}
     e = qlab.evaluate(base)

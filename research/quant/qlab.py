@@ -221,10 +221,26 @@ def coins(split: str = "discovery"):
     t85 the first 85% within the 2 h wait, g the completing buy or NaN, k60 the curve's constant product over the
     standard one, cfee60, seen_ts/seen_px/seen_high the scanner's first look), the bot's look (look, look_ts), and
     the rule's outcome as it runs today where it traded (outcomes.parquet: bought, eligible, ret, ret_fixed,
-    reason, entry_ts, entry_px)."""
+    reason, entry_ts, entry_px), and decision_ts: the latest time a filter's features may see (the earlier of the
+    bot's look and the priced entry, less the fill's 2 s)."""
+    return _coins(days(split))
+
+
+def day_coins(day: str):
+    """coins() for one day: what a finalist calls on each day (on an exam day coins('discovery') is empty, and
+    coins('all') is locked for the agents). Cached by day."""
+    if day not in _DAY_COINS:
+        _DAY_COINS.clear() if len(_DAY_COINS) > 8 else None
+        _DAY_COINS[day] = _coins(guard([day]))
+    return _DAY_COINS[day].copy()
+
+
+_DAY_COINS: dict = {}
+
+
+def _coins(ds: list[str]):
     import pandas as pd
 
-    ds = days(split)
     fs = _files("curve", ds)
     c = con()
     src = ", ".join(f"'{q(f)}'" for f in fs)
@@ -244,8 +260,23 @@ def coins(split: str = "discovery"):
     out = _outcomes(ds)
     if out is not None:
         df = df.merge(out, on="mint", how="left")
-        df["bought"] = df["bought"].fillna(False).astype(bool)
-        df["eligible"] = df["eligible"].fillna(False).astype(bool)
+        # Nov 15 (filter-ml): a coin with trigger rows on several days carried its one trade on each. The trade
+        # stays on its own trigger row only: the latest t60 at or before its entry (+1 s)
+        has = df["entry_ts"].notna() & (df["t60"] <= df["entry_ts"] + 1.0)
+        own = df[has].groupby("mint")["t60"].transform("max")
+        keep = pd.Series(False, index=df.index)
+        keep.loc[own.index] = df.loc[own.index, "t60"] == own
+        cols = [c for c in out.columns if c != "mint"]
+        df.loc[~keep, cols] = None
+        df["bought"] = df["bought"].astype("boolean").fillna(False).astype(bool)
+        df["eligible"] = df["eligible"].astype("boolean").fillna(False).astype(bool)
+    else:
+        df["entry_ts"] = float("nan")
+    # Nov 15 (filter-ml): the shadow book prices its buy from the candle rule's entry, which comes before the bot's
+    # look decision on ~44% of the rule's buys: a feature at look_ts could see trades after the priced entry. A
+    # filter decides at decision_ts, the earlier of the two (less the fill's 2 s)
+    lt = pd.to_numeric(df["look_ts"], errors="coerce")
+    df["decision_ts"] = pd.concat([lt, df["entry_ts"] - LATENCY_S], axis=1).min(axis=1)
     df["standard"] = (df["k60"] - 1).abs() <= hb.STANDARD_K_TOL
     return pd.DataFrame(df).sort_values("t60").reset_index(drop=True)
 
@@ -262,7 +293,7 @@ def _outcomes(ds: list[str]):
     if not parts:
         return None
     o = pd.concat(parts)
-    return o[o["day"].isin(ds)].drop(columns=["day"])
+    return o[o["day"].isin(ds)].drop(columns=["day"]).drop_duplicates("mint")
 
 
 # ------------------------------------------------------------------ outcomes (the lead session builds these once)
