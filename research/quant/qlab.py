@@ -279,8 +279,57 @@ def _coins(ds: list[str]):
     # filter decides at decision_ts, the earlier of the two (less the fill's 2 s)
     lt = pd.to_numeric(df["look_ts"], errors="coerce")
     df["decision_ts"] = pd.concat([lt, df["entry_ts"] - LATENCY_S], axis=1).min(axis=1)
+    # Nov 15 (the auditor): the book prices ~44% of the rule's buys before the bot's look decides, so a filter on
+    # timing can keep buys whose book price no live look could get. ret_look: the same exit, bought at the look's
+    # own fill (the curve 2 s after look_ts; first order in the costs). A filter must hold up on both.
+    lp = _look_prices(ds)
+    if lp is not None and "ret" in df:
+        df = df.merge(lp, on=["mint", "day"], how="left")
+        df["ret_look"] = ((1 + df["ret"] / 100) * df["entry_px"] / df["look_px"] - 1) * 100
     df["standard"] = (df["k60"] - 1).abs() <= hb.STANDARD_K_TOL
     return pd.DataFrame(df).sort_values("t60").reset_index(drop=True)
+
+
+def _look_prices(ds: list[str]):
+    import pandas as pd
+
+    parts = [pd.read_parquet(DATA / n) for n in ("look_prices_discovery.parquet", "look_prices_holdout.parquet")
+             if (DATA / n).exists() and ("holdout" not in n or unlocked())]
+    if not parts:
+        return None
+    lp = pd.concat(parts)
+    return lp[lp["day"].isin(ds)].drop_duplicates(["mint", "day"])
+
+
+def build_look_prices(which: str = "discovery") -> int:
+    """The curve price 2 s after the bot's look for every buy with an outcome (what coins()'s ret_look reads).
+    which='all' needs QLAB_FINAL_EXAM=1 (the lead session, at the exam)."""
+    import pandas as pd
+
+    ds = days("discovery") if which == "discovery" else days("all")
+    rows = []
+    c = con()
+    for d in ds:
+        b = _coins([d])
+        b = b[b["entry_ts"].notna() & pd.to_numeric(b["look_ts"], errors="coerce").notna()]
+        if b.empty:
+            continue
+        tr = curve(d, list(b["mint"]), c=c)
+        by = {m: g for m, g in tr.groupby("mint")}
+        for r in b.itertuples():
+            t = by.get(r.mint)
+            g = None if r.g != r.g else r.g
+            px = fill_curve(t["ts"].to_numpy(float), t["px"].to_numpy(float), float(r.look_ts), g) \
+                if t is not None else None
+            rows.append({"mint": r.mint, "day": r.day, "look_px": px})
+    df = pd.DataFrame(rows)
+    for split, name in (("discovery", "look_prices_discovery.parquet"), ("holdout", "look_prices_holdout.parquet")):
+        part = df[[split_of(x) == split for x in df["day"]]] if len(df) else df
+        if split == "holdout" and which == "discovery":
+            continue
+        part.to_parquet(DATA / (name + ".tmp"), index=False)
+        os.replace(DATA / (name + ".tmp"), DATA / name)
+    return len(df)
 
 
 def _outcomes(ds: list[str]):
