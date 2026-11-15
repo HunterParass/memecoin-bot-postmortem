@@ -175,7 +175,7 @@ def test_the_live_rule_reproduces_the_research_on_synthetic_coins():
     for _ in range(1500):
         ts, px, g, pool, t0, t60 = synthetic_coin(rng)
         ref = research_trade(eng, lab, ts, px, g, pool, t0, t60)
-        rec = l99_parity.replay_coin(ts, px, g, pool, t0, min(t60, t0) + lc.WAIT_S)
+        rec = l99_parity.replay_coin(ts, px, g, pool, t0, lc.window_end(t60, t0))
         if ref is None:
             assert rec is None
             seen["none"] += 1
@@ -268,6 +268,13 @@ class Rig:
             fn(st)
         return st
 
+    async def sight(self, mint=MINT, x=0.7, **kw):
+        """The coin's first sight: a look finds it at 60%+; 5 s pass."""
+        self.write(mint, x, **kw)
+        await self.test.look_once()
+        self.clock.t += 5
+        self.feed.last_write_at = self.clock.t
+
     async def run_jobs(self):
         while self.jobs:
             await self.jobs.pop(0)
@@ -277,6 +284,7 @@ class Rig:
 
 
 async def bought(rig, x=0.995):
+    await rig.sight()
     rig.write(MINT, x)
     rig.prices.curves[MINT] = cp(x + 0.002)
     assert await rig.test.look_once() == 1
@@ -289,15 +297,48 @@ async def test_a_look_at_99_buys_on_paper_and_fills_two_seconds_later_at_the_cha
     rig.write("low" + MINT[3:], 0.90)
     r = await bought(rig)
     assert r["status"] == pt.OPEN and r["fill_px"] == pytest.approx(0.997 * G)
-    assert r["look_at"] == DAYTIME and r["fill_at"] == pytest.approx(DAYTIME + 2.0) and r["size_sol"] == 0.07
+    assert r["look_at"] == DAYTIME + 5 and r["fill_at"] == pytest.approx(DAYTIME + 7.0) and r["size_sol"] == 0.07
+    assert r["seen_at"] == DAYTIME and r["t60"] == DAYTIME
     assert r["decided_at"] >= r["look_at"] and r["state_age_s"] == 0.0
     assert len(rig.store.paper_test_rows("l99")) == 1          # the coin at 90% wasn't judged
     assert await rig.test.look_once() == 0                     # judged once
     assert rig.store.kv_get("paper_test_l99")["start"] == DAYTIME
 
 
+async def test_the_universe_is_the_research_rules():
+    rig = Rig()
+    rig.write(MINT, 1.0)                                    # first seen already at 99%
+    rig.prices.curves[MINT] = cp(1.0)
+    assert await rig.test.look_once() == 0 and not rig.jobs  # the first-sight look never buys
+    rig.clock.t += 5
+    rig.feed.last_write_at = rig.clock.t
+    assert await rig.test.look_once() == 0 and not rig.jobs  # nor a later look, without a trade since first sight
+    rig.write("low" + MINT[3:], 0.5)                        # never seen at 60%: not in the universe
+    rig.write("low" + MINT[3:], 1.0)
+    assert await rig.test.look_once() == 0                  # (this look is its first sight)
+    rig.write(MINT, 1.005)                                  # a trade at 99% after first sight
+    rig.clock.t += 5
+    rig.feed.last_write_at = rig.clock.t
+    assert await rig.test.look_once() == 1 and len(rig.jobs) == 1
+    await rig.run_jobs()
+    assert lc.window_end(100.0, 104.0) == 100.0 + 7200.0 and lc.SIGHT_X == 0.60
+
+    rig = Rig()
+    await rig.sight()
+    rig.clock.t += lc.WAIT_S                                # 2 h after its trigger: no longer watched
+    rig.write(MINT, 1.0)
+    rig.clock.t += 5
+    rig.feed.last_write_at = rig.clock.t
+    assert await rig.test.look_once() == 0 and not rig.jobs and not rig.store.paper_test_rows("l99")
+    rig.clock.t += 120
+    rig.feed.last_write_at = rig.clock.t
+    await rig.test.look_once()
+    assert MINT not in rig.test.sights and MINT in rig.test.judged
+
+
 async def test_a_curve_that_completed_before_the_fill_is_a_failed_buy_with_its_fee():
     rig = Rig()
+    await rig.sight()
     rig.write(MINT, 1.0)
     rig.prices.curves[MINT] = cp(1.0, complete=True)
     await rig.test.look_once()
@@ -308,12 +349,16 @@ async def test_a_curve_that_completed_before_the_fill_is_a_failed_buy_with_its_f
 
 async def test_night_fee_age_and_a_completed_curve_are_never_bought():
     rig = Rig(NIGHT)
+    await rig.sight()
     rig.write(MINT, 1.0)
     await rig.test.look_once()
     assert rig.row()["status"] == "skipped: night" and not rig.jobs
     rig = Rig()
+    rig.write(MINT, 0.7)
+    rig.write("old" + MINT[3:], 0.7, created=DAYTIME - 13 * 3600)
+    await rig.sight("done" + MINT[4:])
     rig.write(MINT, 1.0, fee=150)
-    rig.write("old" + MINT[3:], 1.0, created=DAYTIME - 13 * 3600)
+    rig.write("old" + MINT[3:], 1.0)
     rig.write("done" + MINT[4:], 1.0, complete=True)
     assert await rig.test.look_once() == 2 and not rig.jobs
     rows = {r["mint"]: r["status"] for r in rig.store.paper_test_rows("l99")}
@@ -322,6 +367,7 @@ async def test_night_fee_age_and_a_completed_curve_are_never_bought():
 
 async def test_a_quiet_curve_is_read_on_chain_before_it_is_judged():
     rig = Rig()
+    await rig.sight()
     rig.write(MINT, 1.0)
     rig.clock.t += 120                      # no write for two minutes: the scanner's own rows have dropped it
     rig.feed.last_write_at = rig.clock.t
@@ -453,8 +499,11 @@ async def test_a_restart_keeps_the_judged_coins_and_drops_trades_it_didnt_watch(
                          spawn=rig.jobs.append)
     rig.clock.t += 3 * pt.DAY                                        # long after the memory of it is gone
     rig.feed.connected_at = rig.feed.last_write_at = rig.clock.t
-    rig.write(MINT, 1.0)
+    rig.write(MINT, 0.9)
     assert MINT not in fresh.judged and await fresh.look_once() == 0
+    rig.clock.t += 5
+    rig.write(MINT, 1.0)
+    assert await fresh.look_once() == 0 and MINT in fresh.judged
     assert rig.row()["status"] == pt.UNWATCHED and not rig.jobs      # its row is never replaced
 
 
@@ -607,6 +656,7 @@ async def test_the_engine_runs_the_paper_tests_in_their_own_loops_and_boost_neve
     rig.test.book = pt.Book(store, "l99")
     eng.paper_tests.append(rig.test)
     cash = eng.portfolio.cash_sol
+    await rig.sight()
     rig.write(MINT, 1.0)
     rig.prices.curves[MINT] = cp(1.0)
     assert await eng.paper_tests_look_once() == 1

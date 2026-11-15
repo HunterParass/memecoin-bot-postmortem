@@ -168,7 +168,8 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
     research/PAPER_TESTS_NOV15.md):** Telegram `/research l99` (or `memebot l99`). Nothing to switch on: it starts
     the first time the bot runs after the update (paper mode, the on-chain feed), with a paper book of its own
     (BOOST, the paper wallet, the vault, the certification and the fingerprint 1eef0f8e are untouched). Buys
-    0.07 SOL on paper at the first look that finds a curve at 99-101% of the graduation price (no fills 00-06 UTC),
+    0.07 SOL on paper at the first look after a coin's first sight that finds a new trade at 99-101% of the
+    graduation price, within 2 h of its trigger (the research rule exactly; no fills 00-06 UTC),
     sells 20% under the fill on the curve, at 1.7x in the pool, else at g+302 s. Reads once at 150 closed trades or
     60 days; before that a run shows counts and timings only. GO (P(mean <= 0) < 0.05 and the mean without the top
     1% above zero) goes to the owner with the certification's steps, never straight to real money; NO GO or

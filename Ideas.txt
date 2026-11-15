@@ -4755,9 +4755,10 @@ and graduation price curves (`memebot migration-curve`).
       stays 1eef0f8e), flag paper_tests.l99 (on), `memebot l99` / Telegram /research l99 / the /today list. Reads
       once at 150 closed trades or 60 days (GO: P(mean<=0) < 0.05 and the mean without the top 1% above zero).
       Parity: the bot's own decision and exit code reproduces the auditor's 601 discovery trades exactly
-      (research/l99_parity.py; largest gap 0). As registered, its universe is a little wider than the research's
-      (no 2 h window; it also buys at the very look that first sees a coin at 99%): 664 buys against 601 on
-      discovery. Cost: ~0.1M Helius credits a month.
+      (research/l99_parity.py; largest gap 0). The spec's first wording was wider than the rule the exam scored
+      (no 2 h window; a buy at the very look that first sees a coin at 99%: 664 buys against 601 on discovery);
+      corrected before the start: the live universe is the research rule's exactly. Cost: ~0.1M Helius credits a
+      month.
     - E120 (the early model at first sight + 120 s) is NOT RUNNING. Its rule is built in plain Python
       (memebot/strategy/early_model.py, gbm_text.py: no lightgbm, no numpy) and reproduces strat-wild's 516 discovery
       trades exactly, every feature equal as a 32-bit float (research/e120_parity.py). But its features need every

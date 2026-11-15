@@ -11,21 +11,33 @@ logged in `research/EXPOSURE_LOG.md` the same day, and the owner decides it.
 
 Frozen from `research/quant/auditor/finalists.py` (`late_poll99_tp17_day`; engine `aud_late.py`).
 
-- **Universe.** Every pump.fun curve the scanner's feed shows:
+*Corrected Nov 15, before L99 started (EXPOSURE_LOG, amendments): the universe and buy lines were first written wider
+than the rule the exam scored. They now say the research rule's own (the auditor's 601 discovery trades), and the
+build's readings are written in.*
+
+- **Universe.** The research rule's: a pump.fun coin the 5-s look has first seen at 60%+ of the graduation price on
+  a curve that hasn't completed (its first sight):
   - standard (constant product within 2% of the standard one), SOL-quoted;
-  - creator fee at most 1%, at most 12 h old;
+  - creator fee at most 1%, at most 12 h old at first sight;
+  - watched until 2 h after its first trade at 60%;
   - each coin judged once.
 
-  The rule doesn't use BOOST's 60%/97%/under-its-high trigger checks.
-- **Buy.** At the first 5-s look whose latest curve state is at 0.99-1.01x the graduation price on a curve that hasn't
-  completed. 0.07 SOL, paper. Filled at the curve's price when the buy path completes, about 1-2 s later. There is no
-  buy if the curve completed first; that failed attempt is recorded with its network fee. No fills 00:00-05:59 UTC.
+  The rule doesn't use BOOST's 97%/under-its-high trigger checks.
+- **Buy.** At the first 5-s look after first sight whose latest curve state is at 0.99-1.01x the graduation price, on
+  a curve that hasn't completed, where that state came after first sight (a trade at 99% the first-sight look hadn't
+  seen: the look that first sees a coin never buys it). 0.07 SOL, paper. Filled at the curve's price 2 s after the
+  decision (the research's fill). There is no buy if the curve completed first; that failed attempt is recorded
+  with its network fee. No fills 00:00-05:59 UTC.
 - **Sell**, whichever comes first:
   1. on the curve, a price 20% under the fill;
-  2. in the pool, the first price at or above 1.7x the fill;
-  3. otherwise at graduation + 302 s.
+  2. on the curve, 2 h after the look, if the coin hasn't graduated (the research code's stop);
+  3. in the pool, the first price at or above 1.7x the fill, before g+300 s;
+  4. otherwise at graduation + 302 s.
 
-  Each sale is filled at the price when its path completes.
+  Each sale is filled at the price 2 s after its decision.
+- **Readings the build fixes** (before any of its data): "150 closed trades" is the first 150 closed in buy order,
+  once no earlier buy is still open; a graduate with no pool price ("unpriced") and a paper trade the bot wasn't
+  watching ("unwatched") are counted but not scored; it runs in paper mode only.
 - **Costs.** The audited ones: `SideCosts.realistic`, about 3.0% a round trip at 0.07 SOL, plus failed buys' network
   fees.
 
@@ -91,7 +103,7 @@ discovery days (`models/early_look_gbm.txt` and its config).
   every step's time. No position, order, wallet or vault row is written; the driver holds no executor.
 - **The look.** Every `scan_interval_s` (5 s), in a loop of its own beside BOOST's scan. It reads the feed's curve
   states themselves, so a curve quiet for a minute is still judged; a state older than 60 s, or from before a
-  reconnect, is read on-chain first (one request a look).
+  reconnect, is read on-chain first (one request a look, a coin at most once a minute).
 - **The fills.** Each decision fills 2 s later at the price read on-chain then (the research's fill; the spec's
   "about 1-2 s"). A buy whose curve has completed by then is a failed buy: 0.15% of a stake, in the score.
 - **The exits.** Held coins are followed write by write on the feed (the 20% drop), with an on-chain read a minute
@@ -109,13 +121,12 @@ discovery days (`models/early_look_gbm.txt` and its config).
   and `Held`: 601 of the auditor's 601 discovery trades, every entry, exit and return identical (largest gap 0).
   `tests/test_l99_paper_nov15.py` runs it when `QLAB_DATA` is set, and the same check on 1,500 synthetic coins
   always.
-- **Two places where the registered universe is wider than the research's** (the rule above is built as written;
-  the parity replay uses the research's window):
-  1. The research watched a coin for 2 h after its trigger; the registered rule has only the 12 h age limit.
-  2. The research bought at the look after a trade at 99% that came after the scanner's first sight; the
-     registered rule also buys at the very look that first sees a coin at 99%.
-  `python research/l99_parity.py --spec` counts what that moves on discovery (counts only): 664 buys against the
-  research's 601 (583 the same, 18 bought at an earlier look, 63 new).
+- **The universe live.** The driver keeps each coin's first sight (the first look that finds its curve at 60%+) and
+  its first write at 60% from the feed. It buys only on a state written after first sight, inside the 2 h window
+  (`late_curve.window_end`, which the parity replay uses too). After a restart a coin is sighted afresh.
+- **For comparison only:** the spec's first wording (a buy at the first-sight look, no 2 h window) would have made
+  664 buys on discovery against the rule's 601 (583 the same, 18 at an earlier look, 63 new):
+  `python research/l99_parity.py --spec`, counts only. It is not what runs.
 - **Cost on the home PC.** About 2 on-chain reads a buy (the fill, a sale) and one pool read every 2 s for the
   ~300 s a graduated trade is held: ~150-160 requests a trade, ~3,000-3,500 Helius credits a day at the research's
   ~21 trades a day (~0.1M a month; the feed it listens to is the one the bot already pays for). Memory: one small

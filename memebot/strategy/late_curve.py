@@ -2,11 +2,14 @@
 research/PAPER_TESTS_NOV15.md; frozen from research/quant/auditor/aud_late.py, every number a constant below).
 
 THE RULE
-- Universe: every pump.fun curve the on-chain feed shows (data/curve_feed.py: standard, SOL-quoted curves only),
-  creator fee at most 1%, at most 12 h old, each coin judged once. None of BOOST's trigger checks.
-- Buy: at the first look whose latest curve state is at 0.99-1.01x the graduation price on a curve not complete.
-  0.07 SOL on paper, filled at the curve's price LATENCY_S later (read on-chain); a curve that completed first is a
-  failed buy, recorded with its network fee. No fill 00:00-05:59 UTC.
+- Universe (the research rule's, the one the exam scored): a coin the look has first seen at 60%+ of the graduation
+  price on a curve not complete (its "first sight"; the feed shows standard, SOL-quoted curves only), creator fee
+  at most 1%, at most 12 h old at first sight, watched until 2 h after its first trade at 60%, judged once. None of
+  BOOST's other trigger checks (97%, under its high).
+- Buy: at the first look, after the first-sight look, whose latest curve state is at 0.99-1.01x the graduation
+  price, came after first sight (the research needed a trade at 99% the first-sight look hadn't seen) and is on a
+  curve not complete. 0.07 SOL on paper, filled at the curve's price LATENCY_S later (read on-chain); a curve that
+  completed first is a failed buy, recorded with its network fee. No fill 00:00-05:59 UTC.
 - Sell, whichever comes first: on the curve, 20% under the fill (and, as in the research, a coin not graduated 2 h
   after its look is sold on the curve); in the pool, the first price at or above 1.7x the fill before g+300 s;
   otherwise at g+302 s. Each sale fills at the price LATENCY_S after its decision.
@@ -51,7 +54,9 @@ log = logging.getLogger(__name__)
 
 TEST = "l99"
 X_LO, X_HI = 0.99, 1.01
-WAIT_S = 7200.0               # a coin not graduated this long after its look is sold on the curve
+SIGHT_X = 0.60                # first sight: the first look that finds the coin at this share of the graduation price
+WAIT_S = 7200.0               # watched this long after its trigger; and a buy not graduated this long after its look
+                              # is sold on the curve
 DROP = 0.80
 TP = 1.70
 TP_BEFORE_S, SALE_S = 300.0, 302.0
@@ -63,6 +68,11 @@ STATE_FRESH_S = 60.0          # a feed state older than this (or from before a r
 BACKSTOP_S = 60.0             # a held curve the feed shows quiet is read on-chain this often
 POOL_TRIES_S = 60.0           # a sale that finds no pool price keeps trying this long, then the trade is unpriced
 VERSION = 1
+
+
+def window_end(t60: float, seen: float) -> float:
+    """The last moment a look may buy the coin: 2 h after its first trade at 60% (or its first sight, if sooner)."""
+    return min(t60, seen) + WAIT_S
 
 
 def judge(px: float, complete: bool, look: float, latency: float = LATENCY_S) -> str | None:
@@ -162,6 +172,7 @@ class LateCurve:
         self.latency, self.sleep = latency_s, sleep
         self.spawn = spawn or (lambda coro: asyncio.ensure_future(coro))
         self.judged: dict[str, float] = {}
+        self.sights: dict[str, tuple[float, float]] = {}   # mint -> (first sight, its first trade at 60%)
         self.held: dict[str, Held] = {}
         self._last_pass: float | None = None
         self._backstop_at = 0.0
@@ -216,12 +227,20 @@ class LateCurve:
         lo, hi = X_LO * G, X_HI * G
         cands = []
         for st in list(feed.curves.values()):
-            if st.complete or not (lo <= st.frac * G <= hi) or st.curve in feed._stale:
+            if st.complete or st.frac < SIGHT_X or st.curve in feed._stale:
                 continue
             launch = feed.launches.get(st.curve)
             if launch is None or launch.mint in self.judged:
                 continue
+            sight = self.sights.get(launch.mint)
+            if sight is None:         # first sight: this look never buys it (the research rule)
+                self.sights[launch.mint] = (now, min(st.entry_at if st.entry_at is not None else now, now))
+                continue
+            if now > window_end(sight[1], sight[0]) + 1e-9 or st.updated_at <= sight[0] \
+                    or not (lo <= st.frac * G <= hi):
+                continue
             cands.append((st, launch))
+        self._prune(now)
         if not cands:
             return 0
         # the small path for a quiet curve: one request a look for all of them, each at most every BACKSTOP_S (a
@@ -256,12 +275,14 @@ class LateCurve:
             n += 1
             if verdict == "gone":
                 continue
+            seen_at, t60 = self.sights[mint]
             rec = {"v": VERSION, "mint": mint, "symbol": launch.symbol, "ts": now, "look_at": now,
+                   "seen_at": seen_at, "t60": t60,
                    "state_age_s": age_s, "state_slot": st.slot, "look_x": round(px / G, 5), "mayhem": bool(st.mayhem),
                    "fee_bps": fee, "created_at": launch.created_at, "size_sol": STAKE_SOL}
             if fee > MAX_FEE_BPS:
                 rec["status"] = "skipped: creator fee"
-            elif launch.created_at is not None and now - launch.created_at > MAX_AGE_S:
+            elif launch.created_at is not None and seen_at - launch.created_at > MAX_AGE_S:
                 rec["status"] = "skipped: older than 12 h"
             elif verdict == "night":
                 rec["status"] = "skipped: night"
@@ -270,11 +291,16 @@ class LateCurve:
                 self.spawn(self._buy(rec))
             self.book.put(rec)
             log.info("L99: %s at the look: %s", launch.symbol or mint[:6], rec["status"])
+        return n
+
+    def _prune(self, now: float) -> None:
         for m in [m for m, t in self.judged.items() if now - t > KEEP_JUDGED_S + WAIT_S and m not in self.held]:
             del self.judged[m]
         for m in [m for m, t in self._quiet_read.items() if now - t > KEEP_JUDGED_S]:
             del self._quiet_read[m]
-        return n
+        for m in [m for m, (seen, t60) in self.sights.items() if now > window_end(t60, seen) + 60.0]:
+            del self.sights[m]
+            self.judged.setdefault(m, now)        # its window is over: never bought
 
     async def _curve_now(self, mint: str):
         """The curve read on-chain now; None if two tries fail."""

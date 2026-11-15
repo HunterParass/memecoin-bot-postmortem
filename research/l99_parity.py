@@ -7,18 +7,19 @@ The replay stands in for the live driver only: it shows the rule what the bot wo
   as the feed's last state is; a completed curve shows as complete.
 - A fill is the curve's (or the pool's) price LATENCY_S after its decision; a curve that completed by then fails it.
 - After the fill the rule gets every curve trade, then every pool swap, in order, and the clock.
-- The research's universe: a coin is looked at from the scanner's first sight (seen_ts) to 2 h after its trigger,
-  from its first trade at 99% in that time; the checks that need no price (standard curve, fee, age) are the
+- The universe is the rule's own (late_curve.py): a coin is looked at from the scanner's first sight (seen_ts) to
+  `window_end` (2 h after its trigger), and bought only on a state that came after first sight (here: a trade at
+  99% the first-sight look hadn't seen); the checks that need no price (standard curve, fee, age) are the
   auditor's own `universe`.
 
   QLAB_DATA=/path/to/ClaudeBot-data python research/l99_parity.py            # every discovery day
   QLAB_DATA=... python research/l99_parity.py 2026-08-21 2026-08-22         # some days
   QLAB_DATA=... python research/l99_parity.py --spec                        # counts only, see below
 
---spec: the registered rule's own universe is a little wider than the research's (PAPER_TESTS_NOV15.md: "every curve
-the feed shows", "the first look whose latest state is at 99%"): the live bot also judges a coin at the very look
-that first sees it (the research waited for one more trade at 99%), and has no 2 h limit after the trigger. This
-prints how many discovery coins that moves: counts, no results.
+--spec: a comparison only. The spec's first wording was wider than the rule the exam scored ("every curve the feed
+shows", "the first look whose latest state is at 99%"): a buy at the very look that first sees a coin, and no 2 h
+limit after the trigger. It was corrected to the research rule before L99 started (EXPOSURE_LOG, Nov 15); this
+prints how many discovery coins the wider wording would have moved: counts, no results.
 
 tests/test_l99_paper_nov15.py runs it (when QLAB_DATA is set) and holds it to TOL.
 """
@@ -151,7 +152,7 @@ def day_rows(lab, eng, day: str, spec: bool = False) -> tuple[list[dict], int]:
         g = None if r.g != r.g else float(r.g)
         p = pools.get(r.mint)
         pool = None if p is None else (p["ts"].to_numpy(float), p["px"].to_numpy(float))
-        t0, t1 = float(r.seen_ts), min(float(r.t60), float(r.seen_ts)) + lc.WAIT_S
+        t0, t1 = float(r.seen_ts), lc.window_end(float(r.t60), float(r.seen_ts))
         rec = replay_coin(t["ts"].to_numpy(float), t["px"].to_numpy(float), g, pool, t0,
                           math.inf if spec else t1, spec=spec)
         if rec is None:
@@ -192,7 +193,7 @@ def compare(days: list[str] | None = None) -> dict:
 
 
 def spec_counts(days: list[str] | None = None) -> dict:
-    """How many discovery buys the registered rule's wider universe adds or moves: counts only."""
+    """How many discovery buys the spec's first, wider wording would have added or moved: counts only."""
     lab, eng = labs()
     out = {"research": 0, "spec": 0, "same": 0, "earlier_look": 0, "new": 0, "gone": 0}
     for day in days or lab.days():
@@ -212,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--spec" in argv:
         argv.remove("--spec")
         c = spec_counts(argv or None)
-        print(f"L99, the registered universe on discovery (counts only): {c['spec']} buys against the research's "
+        print(f"L99, the spec's first (wider) wording on discovery (counts only): {c['spec']} buys against the rule's "
               f"{c['research']}: {c['same']} the same, {c['earlier_look']} bought at an earlier look, {c['new']} new, "
               f"{c['gone']} no longer bought (judged once, at a look that didn't buy)")
         return 0
