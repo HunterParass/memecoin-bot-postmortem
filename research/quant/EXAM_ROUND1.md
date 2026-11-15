@@ -11,11 +11,13 @@ data. Full output: `EXAM_ROUND1.log`, `EXAM_RESULTS_20261115_0633.json`.
 - **The owner's goal of +3% a trade is not met by any rule.**
 - **The hidden weeks were a hard stretch.** Today's rule lost -6.08% a buy there: weeks -14.9, -12.2, -1.7, +7.3,
   against -1.71% on discovery.
-- **The new rules lost much less than today's rule.** On the same coins, the strategies beat it by +4.5 to +6.6
-  points a trade on the holdout, and most of those intervals are above zero. So the ideas carry real signal relative
-  to today's rule. None of them carries a profit.
+- **The new rules lost much less than today's rule.** The column "against today's rule" pairs each finalist with
+  today's rule day by day: a buy it skipped counts 0. For a filter, that is the gain on the same coins. A strategy
+  trades mostly other coins, so for it the column says little more than "lost that much less than today's rule's
+  -6.08%". The filters' gains were +1.3 to +5.9 points; ml_grad_skip10 and tape_quiet_5s had intervals touching
+  zero. No rule carries a profit.
 
-| Finalist | Discovery mean a trade | Holdout mean a trade | Holdout, without the top 1% | Holdout weeks | Against today's rule, same coins |
+| Finalist | Discovery mean a trade | Holdout mean a trade | Holdout, without the top 1% | Holdout weeks | Against today's rule (see above) |
 |---|---|---|---|---|---|
 | auditor: late_poll99 (the 5-s look at 99%) | +7.62% (601) | -0.61% (330) | -1.87% | +3.1 / -14.0 / +8.6 / -1.0 | +5.69 (+1.60 to +10.05) |
 | strat-pool: late-curve-99 tp1.5, all hours | +3.58% (2,229) | -0.47% (1,399) | -1.53% | +4.6 / -3.7 / +0.6 / -2.3 | +4.55 (+0.22 to +9.18) |
@@ -43,7 +45,7 @@ strat-pool tp1.7 -2.81%, strat-pool tp1.5 -1.55%.
 2. **The late-curve family is the most robust, and it still isn't a profit.** Its holdout weeks swing between
    +8.6% and -14.0% a trade on 50 to 100 trades a week: the noise is about as big as the edge it showed on
    discovery.
-3. **The relative gains hint at what matters.** The late-curve rules avoid the coins that never graduate. The
+3. **The filters' gains hint at what matters.** The late-curve rules avoid the coins that never graduate. The
    quiet/frenzy filter skips the coins whose last minute looks thin or one-sided. Both cut losses in a bad market,
    but neither turns a bad market into a profit.
 4. **The market changed after the data.** pump.fun's Oct 8 change lets the buyer who completes a curve go
