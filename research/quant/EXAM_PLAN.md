@@ -30,6 +30,13 @@ Written before any holdout day was scored. The holdout is every trigger day from
 12 finalists. Round 2 sits whatever the agents still running freeze: late-curve, replicator, pool-lp,
 filter-crowd, copy-trade, skipped-coins (at most 18 more).
 
+## Amendment (Nov 15 ~06:45 UTC, after round 1 was scored)
+
+Round 2 sits now the 8 finalists that were frozen and committed before round 1 was scored: late-curve (2),
+replicator (1), pool-lp (2), skipped-coins (2) and strat-wild's wild_early_gbm (1). filter-crowd and copy-trade are
+still working and haven't been told round 1's result; their finalists, if any, sit in a round 3. The bar is still
+0.05/30, which covers at most 30 finalists in all (12 + 8 + at most 10).
+
 ## Known contamination
 
 - Before the split was made, the whole-history buy-level comparison (#400) and the weekly results of today's rule
