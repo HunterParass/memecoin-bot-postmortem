@@ -113,7 +113,8 @@ def con(threads: int = 2, memory_gb: float = 2.0):
     import duckdb
 
     c = duckdb.connect()
-    c.sql(f"SET threads TO {threads}; SET memory_limit = '{memory_gb:g}GB'; SET preserve_insertion_order = false;")
+    c.sql(f"SET threads TO {threads}; SET memory_limit = '{memory_gb:g}GB'; SET preserve_insertion_order = false; "
+          "SET enable_progress_bar = false;")
     return c
 
 

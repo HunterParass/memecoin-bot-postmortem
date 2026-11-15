@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import qlab  # noqa: E402
 
 
-def load_finalists(name: str) -> dict:
+def load_finalists(name: str, what: str = "FINALISTS") -> dict:
     path = HERE / name / "finalists.py"
     spec = importlib.util.spec_from_file_location(f"finalists_{name.replace('-', '_')}", path)
     mod = importlib.util.module_from_spec(spec)
@@ -33,7 +33,7 @@ def load_finalists(name: str) -> dict:
         spec.loader.exec_module(mod)
     finally:
         sys.path.remove(str(path.parent))
-    return dict(getattr(mod, "FINALISTS", {}))
+    return dict(getattr(mod, what, {}))
 
 
 def run(fn, days: list[str]) -> tuple[list[dict], list[str]]:
@@ -49,6 +49,26 @@ def run(fn, days: list[str]) -> tuple[list[dict], list[str]]:
             errors.append(f"{d}: {type(exc).__name__}: {exc}")
             traceback.print_exc(limit=3)
     return rows, errors
+
+
+def paired(rows: list[dict], ref: list[dict], boot: int = 2000) -> dict:
+    """The finalist against a reference on the same coins (mint and day): the mean difference a trade and a 90%
+    interval resampling whole days. A finalist that drops coins (a filter) is compared on what it kept and on
+    every reference trade (its skipped ones count 0)."""
+    import random
+
+    mine = {(r["mint"], r["day"]): r["ret"] for r in rows}
+    by_day: dict[str, list[float]] = {}
+    for r in ref:
+        by_day.setdefault(r["day"], []).append(mine.get((r["mint"], r["day"]), 0.0) - r["ret"])
+    if not by_day:
+        return {}
+    keys = sorted(by_day)
+    flat = [x for k in keys for x in by_day[k]]
+    rng = random.Random(7)
+    means = sorted(sum(xs) / len(xs) for xs in (
+        [x for _ in keys for x in by_day[keys[rng.randrange(len(keys))]]] for _ in range(boot)))
+    return {"d": sum(flat) / len(flat), "lo": means[int(0.05 * boot)], "hi": means[int(0.95 * boot)]}
 
 
 def most_open(rows: list[dict]) -> int:
@@ -74,6 +94,13 @@ def main(names: list[str]) -> int:
     base_h = [r for r in qlab.baseline("all") if qlab.split_of(r["day"]) == "holdout"]
     base_e = qlab.evaluate(base_h)
     finalists = {(n, k): f for n in names for k, f in load_finalists(n).items()}
+    refs = {n: load_finalists(n, "REFERENCE") for n in names}
+    ref_rows: dict = {}
+    for n, rs in refs.items():
+        for k, fn in rs.items():         # an agent's own yardstick (today's rule on its simulator), holdout
+            ref_rows[n] = run(fn, hold)[0]
+            print(qlab.report(f"{n} REFERENCE {k} holdout", ref_rows[n]), flush=True)
+            break
     sat = max(1, len(finalists))
     bar = 0.05 / sat
     out = {"sat": sat, "bar": bar, "baseline_holdout": base_e, "finalists": {}}
@@ -91,6 +118,16 @@ def main(names: list[str]) -> int:
               f"{', ' + str(len(err_d + err_h)) + ' day(s) failed' if err_d or err_h else ''})", flush=True)
         print("  " + qlab.report("discovery", rd), flush=True)
         print("  " + qlab.report("HOLDOUT", rh, tried=sat), flush=True)
+        pb = paired(rh, base_h)
+        if pb:
+            print(f"  against the baseline on the holdout (same coins, skipped = 0): {pb['d']:+.2f} a trade "
+                  f"(90% {pb['lo']:+.2f} to {pb['hi']:+.2f})", flush=True)
+        if n in ref_rows:
+            pr = paired(rh, ref_rows[n])
+            print(f"  against {n}'s own reference on the holdout: {pr['d']:+.2f} a trade (90% {pr['lo']:+.2f} to "
+                  f"{pr['hi']:+.2f})", flush=True)
+            out["finalists"][f"{n}/{k}"]["vs_reference"] = pr
+        out["finalists"][f"{n}/{k}"]["vs_baseline"] = pb
         print(f"  -> {'PASSED' if passed else 'failed'} the exam (bar P < {bar:.4f}, beat the baseline's "
               f"{base_e.get('mean_wo_top1pct', 0):+.2f}% without its top 1%)", flush=True)
     (HERE / "EXAM_RESULTS.json").write_text(json.dumps(out, indent=1, default=str))
