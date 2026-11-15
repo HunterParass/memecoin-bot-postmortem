@@ -65,8 +65,9 @@ def run(lab, day: str, groups) -> list[dict]:
     for r in sub.to_dict("records"):
         if groups and skips(groups, fmap.get(r["mint"], {})):
             continue
+        rl = r.get("ret_look")      # the same trade bought 2 s after the bot's own look (qlab, Nov 15); None if unknown
         out.append({"mint": r["mint"], "day": day, "entry_ts": r["entry_ts"], "exit_ts": r["exit_ts"],
-                    "ret": float(r["ret"]), "size": 1})
+                    "ret": float(r["ret"]), "ret_look": None if rl is None or rl != rl else float(rl), "size": 1})
     return out
 
 

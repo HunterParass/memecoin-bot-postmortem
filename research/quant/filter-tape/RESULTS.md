@@ -140,6 +140,30 @@ tape_quiet_5s, check weeks (2026-08-24 on): 544 trades on 16 days, mean +1.72% (
 The "check weeks" lines are Aug 24 - Sep 13. For `tape_quiet_5s` the threshold was chosen before those weeks. The
 day-paired P(gain<=0) treats each rule as fixed, so it ignores the search that found the family.
 
+### Priced at the bot's own look (`ret_look`, Nov 15)
+
+The shadow book prices about 44% of the buys before the bot's look. `ret_look` is the same trade with the same
+exit, bought 2 s after `look_ts`; it exists on 1,526 of the 1,547 eligible buys. Both finalists hold on it.
+
+```
+baseline, ret_look: 1526 trades on 29 days, mean -1.89% (90% -4.46 to +0.82), median +2.51%, without the top 1% -4.98%, weeks up 1/5, -28.9 stakes; P(mean<=0) 0.887 vs 0.0500 for 1 tries -> not yet
+tape_quiet_10s, ret_look: 1249 trades on 29 days, mean -0.22% (90% -2.98 to +2.70), median +3.25%, without the top 1% -3.39%, weeks up 2/5, -2.8 stakes; P(mean<=0) 0.539 vs 0.0000 for 1030 tries -> not yet
+  tape_quiet_10s against the baseline on ret_look: gain +1.67 points a buy (90% +0.71 to +2.73, P(gain<=0) 0.002); skipped 277 buys at -9.42% a buy; weeks the filter gained 5/5
+tape_quiet_5s, ret_look: 1106 trades on 29 days, mean +0.52% (90% -2.18 to +3.46), median +3.48%, without the top 1% -2.86%, weeks up 2/5, +5.7 stakes; P(mean<=0) 0.374 vs 0.0000 for 1030 tries -> not yet
+  tape_quiet_5s against the baseline on ret_look: gain +2.41 points a buy (90% +1.19 to +3.64, P(gain<=0) 0.001); skipped 420 buys at -8.24% a buy; weeks the filter gained 5/5
+```
+
+| gain, points a buy | Aug 10-23, ret | Aug 10-23, ret_look | Aug 24 - Sep 13, ret | Aug 24 - Sep 13, ret_look |
+|---|---|---|---|---|
+| tape_quiet_10s | +1.64 | +1.59 | +1.88 | +1.75 |
+| tape_quiet_5s | +1.88 | +1.96 | +3.14 | +2.89 |
+
+The rules don't depend on when the book priced the buy:
+- They read sell counts, not timing.
+- They skip buys priced before the look as often as the rest (52% against 53% of each group are priced before it).
+
+The finalists' trades carry `ret_look` next to `ret`, so the exam can score both.
+
 ### Checks of each finalist
 
 | | skips | skipped graduated | kept graduated | gain, points a buy (90%) | weekly gain, Aug 10 → Sep 7 | jackpots skipped |

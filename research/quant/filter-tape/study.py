@@ -331,6 +331,10 @@ def main():
         tried = int(sys.argv[2]) if len(sys.argv) > 2 else 1
         base = qlab.baseline()
         print(qlab.report("baseline", base, 1))
+        cs = qlab.coins()
+        look = {(m, d): (None if x != x else float(x)) for m, d, x in zip(cs["mint"], cs["day"], cs["ret_look"])}
+        base_look = [look.get((r["mint"], r["day"])) for r in base]
+        print(qlab.report("baseline, ret_look", [{**r, "ret": x} for r, x in zip(base, base_look) if x is not None], 1))
         late = [r for r in base if r["day"] >= SPLIT]
         print(qlab.report(f"baseline, check weeks ({SPLIT} on)", late, 1))
         for name, fn in FI.FINALISTS.items():
@@ -342,6 +346,22 @@ def main():
             print(f"  {name} against the baseline, by day resampled: gain {g['gain']:+.2f} points a buy (90% "
                   f"{g['lo']:+.2f} to {g['hi']:+.2f}, P(gain<=0) {g['p']:.3f}); skipped {g['skipped']} buys at "
                   f"{g['skipped_mean']:+.2f}% a buy; weeks the filter gained {g['weeks_up']}/{g['weeks']}")
+            # the same, priced at the bot's own look (ret_look: bought 2 s after look_ts), on the buys that have it
+            bl = [{**r, "ret": x} for r, x in zip(base, base_look) if x is not None]
+            keys = {(t["mint"], t["day"]) for t in rows}
+            kl = [r for r in bl if (r["mint"], r["day"]) in keys]
+            print(qlab.report(f"{name}, ret_look", kl, tried))
+            g = gain_ci(bl, kl)
+            print(f"  {name} against the baseline on ret_look: gain {g['gain']:+.2f} points a buy (90% {g['lo']:+.2f} "
+                  f"to {g['hi']:+.2f}, P(gain<=0) {g['p']:.3f}); skipped {g['skipped']} buys at "
+                  f"{g['skipped_mean']:+.2f}% a buy; weeks the filter gained {g['weeks_up']}/{g['weeks']}")
+            for half, sel in (("Aug 10-23", lambda d: d < SPLIT), ("Aug 24 - Sep 13", lambda d: d >= SPLIT)):
+                parts = []
+                for lab_, b_ in (("ret", base), ("ret_look", bl)):
+                    bb = [r for r in b_ if sel(r["day"])]
+                    kk = [r for r in bb if (r["mint"], r["day"]) in keys]
+                    parts.append(f"{lab_} {gain_ci(bb, kk)['gain']:+.2f}")
+                print(f"  {name}, {half}: gain " + ", ".join(parts))
     else:
         raise SystemExit(f"unknown command {cmd}")
 
