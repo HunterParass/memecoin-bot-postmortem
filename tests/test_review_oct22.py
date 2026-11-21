@@ -6,15 +6,25 @@ import pytest
 
 from memebot.config import Config
 from memebot.portfolio.store import Store
-from memebot.strategy.boost import FILL_MODEL, ShadowBook
-from memebot.strategy.certify import (KV_KEY, LEDGER_AT_S, LEDGER_KEY, Cohort, day_name, ensure_test,
-                                      go_check, lifetime, lines, policy_fingerprint, settle)
+from memebot.strategy.boost import DECISION_PATH_VERSION, FILL_MODEL, ShadowBook
+from memebot.strategy.certify import (
+    KV_KEY,
+    LEDGER_AT_S,
+    LEDGER_KEY,
+    Cohort,
+    day_name,
+    ensure_test,
+    go_check,
+    lifetime,
+    lines,
+    policy_fingerprint,
+    settle,
+)
 
 from .test_boost import NOW
 from .test_certify_history_oct16 import DAY
 from .test_review_oct21b import chain, engine, ledger, trigger
 from .test_review_oct21c import go_book
-
 
 # ---------------------------------------------------------------- 1, 3: the pass and the clocks
 
@@ -307,7 +317,7 @@ async def test_a_decision_path_that_keeps_failing_ends_as_an_explicit_incomplete
         await book.decision_paths_once(now)
         now += RETRY_AFTER_S
     p = store.decision_path_get(t.mint)
-    assert p["complete"] is False and "429" in p["failed"] and t.features["decision_path"] == 3
+    assert p["complete"] is False and "429" in p["failed"] and t.features["decision_path"] == DECISION_PATH_VERSION
 
 
 async def test_a_raw_window_isnt_covered_by_a_non_answer_or_an_unreadable_trade():

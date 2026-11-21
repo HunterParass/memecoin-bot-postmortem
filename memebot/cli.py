@@ -380,6 +380,15 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             tape_rpc.meter_tag = ChainTape.meter_tag
             clients.append(tape_rpc)
             engine.shadow.tape_chain = ChainTape(tape_rpc)
+        if cfg.strategies.boost.chain_paths and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
+            # Nov 21: the decision paths from the chain too (pump.fun's list refuses them), paced by the RPC budget
+            from .data.chain_paths import ChainPaths
+            from .data.solana_rpc import SolanaRpc
+
+            dpath_rpc = SolanaRpc(cfg.api.rpc_url, 1.0, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=1)
+            dpath_rpc.meter_tag = ChainPaths.meter_tag
+            clients.append(dpath_rpc)
+            engine.shadow.path_chain = ChainPaths(dpath_rpc, store)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
         bc = cfg.strategies.boost
         if bc.buyback_watch:

@@ -218,13 +218,24 @@ EARLY_PATH_S = 900.0           # longer trades keep only their first 15 minutes:
 # g+420 (a sale at 306 s landing late, retries); both windows near the 2 h boundary; each window's price at its start;
 # windows that didn't reach their start retried; raw trades with their slot, order and transaction around each exit
 # moment (journal table decision_raw, pruned after storage.raw_retain_days); the agent found from what was known
-DECISION_PATH_VERSION = 3   # 3 (ninth review): stricter coverage, the bot's own entry, usable prices; v2 re-collected
+# 3 (ninth review): stricter coverage, the bot's own entry, usable prices; v2 re-collected. 4 (Nov 21): from the chain
+# (data/chain_paths.py) where pump.fun's trade list refuses (the home PC: 807 of 807 failed by Nov 15); the v3 records
+# that failed are read again under v4's own tries. The record says its source ("src")
+DECISION_PATH_VERSION = 4
 DECISION_LEAD_S, DECISION_ENTRY_S, DECISION_GRAD_S = 60.0, 900.0, 420.0
 DECISION_STOP_MARGIN_S = 180.0   # graduation this close to the 2 h stop: both windows (the fill comes after the decision)
 DECISION_PATH_PAGES = 40
 # the raw windows: (name, from, to) relative to the decision ("d"), the graduation ("g") or the stop ("s")
 DECISION_RAW = (("entry", "d", -10.0, 60.0), ("hybrid", "g", 20.0, 60.0), ("sale", "g", 280.0, 360.0),
                 ("stop", "s", -30.0, 90.0))
+# v4 from the chain: a busy pool is mostly an MEV bot's trade-less probes (~10 successful transactions a second), so
+# the pool is read only around the moments the exits act on, each window whole. The graduation window holds the
+# hybrid's call at g+30 (the price standing at g+29: its opening price, or a trade after it), its sale landing at
+# g+32 and a retry's at g+42; the sale window the agent-timed sale from g+294 (a read before it sees the agent's
+# earlier buys as early), the fixed one at g+306 landing at g+308, and a retry's. The entry window runs on the curve
+# to the graduation, into the pool only for a decision this close to it (a landing after g needs a price too). The
+# agent's buys come from its vault over [g, g+DECISION_GRAD_S], so it is found as from the whole window
+CHAIN_GRAD_WINDOW, CHAIN_SALE_WINDOW, CHAIN_ENTRY_TAIL_S = (28.0, 44.0), (292.0, 322.0), 15.0
 # Ideas #249, measured only: a coin at RUNNER_MIN_MULT x our buy at the 300 s sale is held instead, and sold once it is
 # RUNNER_TRAIL below its peak since then (filled RUNNER_LAG_S later), or at RUNNER_UNTIL_S after graduation
 RUNNER_MIN_MULT, RUNNER_TRAIL, RUNNER_LAG_S, RUNNER_UNTIL_S = 2.0, 0.20, 3.0, 900.0
@@ -985,6 +996,52 @@ async def _raw_trades(api, mint: str, a: float, z: float, pages: int = 10) -> di
             "trades": keep}
 
 
+def chain_windows(d: float, last: float, stop: float, g: float | None) -> dict[str, tuple[float, float]]:
+    """A decision path's windows read from the chain (v4): the entry from DECISION_LEAD_S before the first pass, on
+    the curve to the graduation (DECISION_ENTRY_S past the last pass at most; into the pool's first CHAIN_ENTRY_TAIL_S
+    for a pass that close to it), the pool around the hybrid's call and around the sale, and the time stop's on the
+    curve as before."""
+    entry_to = last + DECISION_ENTRY_S
+    if g is not None and g < entry_to:
+        entry_to = max(g, last + CHAIN_ENTRY_TAIL_S)
+    w = {"entry": (d - DECISION_LEAD_S, entry_to)}
+    if g is not None and g <= last + stop + DECISION_STOP_MARGIN_S:
+        w["graduation"] = (g + CHAIN_GRAD_WINDOW[0], g + CHAIN_GRAD_WINDOW[1])
+        w["sale"] = (g + CHAIN_SALE_WINDOW[0], g + CHAIN_SALE_WINDOW[1])
+    if g is None or g > d + stop - DECISION_STOP_MARGIN_S:
+        w["stop"] = (d + stop - 120.0, last + stop + DECISION_STOP_MARGIN_S)
+    return w
+
+
+def chain_raw(held: float, stop: float, windows: dict[str, tuple[float, float]]) -> dict[str, tuple[str, float, float]]:
+    """The raw windows around each exit moment (DECISION_RAW's) inside the chain's windows, as (the window read,
+    from, to): taken from the same reads, so they cost nothing more."""
+    out = {}
+    a, z = windows["entry"]
+    out["entry"] = ("entry", max(a, held - 10.0), min(z, held + 60.0))
+    if "graduation" in windows:
+        out["hybrid"] = ("graduation", *windows["graduation"])
+        out["sale"] = ("sale", *windows["sale"])
+    if "stop" in windows:
+        s = held + stop
+        out["stop"] = ("stop", s - 30.0, s + 90.0)
+    return out
+
+
+def _chain_window(sp, d: float, a: float, z: float) -> dict:
+    """One window of a decision path from a chain read (data/chain_paths.Span): each second's last price after a
+    trade (x the graduation price, seconds from the decision), the price standing at its start, coverage."""
+    per_s: dict[int, float] = {}
+    for r in sp.rows:   # slot order: the last trade of each second stands
+        if a <= r[2] <= z and r[6] > 0:
+            per_s[math.floor(r[2] - d)] = r[6] / GRAD_PRICE_SOL
+    b = sp.before
+    return {"from": round(a, 1), "to": round(z, 1), "covered": bool(sp.covered), "trades": len(sp.rows),
+            "open": [round(b[2] - d, 1), float(f"{b[6] / GRAD_PRICE_SOL:.5g}")] if b is not None else None,
+            "path": [[k, float(f"{v:.5g}")] for k, v in sorted(per_s.items())],
+            **({"capped": True} if sp.capped else {})}
+
+
 def bot_would_buy(t, strict: bool = False) -> bool:
     """Today's rule buys this coin with a free account (Oct 21, Ideas #336): it bought it, or only paper's own state
     refused it after the look, and the rule's own checks ran on-chain (sixth review, finding 1). The report reads a
@@ -1362,6 +1419,7 @@ class ShadowBook:
         # Nov 6: the tape and the crowd at the buy from the chain while pump.fun's list refuses (data/chain_tape.py);
         # set by cli.boost_book's caller with a private RPC
         self.tape_chain = None
+        self.path_chain = None   # Nov 21: the decision paths from the chain (data/chain_paths.ChainPaths), likewise
         self._policy_tries: dict[tuple[str, str], int] = {}   # (mint, policy key) -> passes that couldn't score it
         self._next_check: dict[str, float] = {}  # mint -> next lookup of a slow open trade (SLOW_CHECK_EVERY_S)
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
@@ -2075,6 +2133,57 @@ class ShadowBook:
             self._persist([t])
         return done
 
+    @staticmethod
+    def _dpath_held(t: ShadowTrade) -> float:
+        """The last moment a position could have been held from (eighth review: a slot wait can buy long after the
+        first pass): the bot's own buy (its order's send time; ninth review: entry_ts is the replay's), else the last
+        pass."""
+        return t.features.get("buy_submitted_at") or float(t.features["rule_passes"][-1])
+
+    def _dpath_last(self, t: ShadowTrade) -> float:
+        return max([float(x) for x in t.features["rule_passes"]] + [self._dpath_held(t)])
+
+    def _dpath_todo(self, now: float, stop: float) -> list[ShadowTrade]:
+        """The coins whose decision path is due: the rule passed them, this version hasn't kept their record, its
+        tries aren't spent and their longest possible hold is over. New coins first, then those an older version
+        kept (read again, Nov 21), each oldest first: the old ones can wait, the new ones keep the record current."""
+        tries = f"decision_path_tries_v{DECISION_PATH_VERSION}"   # each version gets its own tries
+        todo = [t for t in self.trades if t.features.get("rule_passes")
+                and t.features.get("decision_path", 0) < DECISION_PATH_VERSION
+                and t.features.get(tries, 0) < TAPE_TRIES
+                and now >= self._dpath_last(t) + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
+                and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
+        todo.sort(key=lambda t: ("decision_path" in t.features, t.features["rule_passes"][0]))
+        return todo
+
+    def _dpath_failed(self, t: ShadowTrade, d: float, passes: list[float], exc: Exception, now: float,
+                      last_try: bool, src: str) -> None:
+        log.debug("decision path of %s: %s", t.symbol, exc)
+        self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
+        if last_try:   # out of tries: an explicit incomplete record, not a coin that silently drops out
+            self.store.decision_path_put(t.mint, d, {"v": DECISION_PATH_VERSION, "src": src, "anchor": "validated_at",
+                                                     "decided_at": d, "passes": passes, "windows": {},
+                                                     "complete": False, "failed": str(exc)[:200]})
+            t.features["decision_path"] = DECISION_PATH_VERSION
+        self._persist([t])
+
+    def _dpath_keep(self, t: ShadowTrade, d: float, out: dict, raw: dict, now: float, final: bool) -> bool:
+        """Write the record. Complete: every window reached its start and has a price to use (its opening price or a
+        trade in it; ninth review: a covered window with no price passed), and every raw window was read in full.
+        Final when complete or `final`; otherwise tried again later. Returns whether it is complete."""
+        whole = (all(w["covered"] and (w["open"] is not None or w["path"]) for w in out["windows"].values())
+                 and all(r["covered"] for r in raw.values()))
+        out["complete"] = whole
+        self.store.decision_path_put(t.mint, d, out)
+        if hasattr(self.store, "decision_raw_put"):
+            self.store.decision_raw_put(t.mint, d, {"v": DECISION_PATH_VERSION, "decided_at": d, "windows": raw})
+        if whole or final:
+            t.features["decision_path"] = DECISION_PATH_VERSION   # final, complete or not (the record says)
+        else:
+            self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
+        self._persist([t])
+        return whole
+
     async def decision_paths_once(self, now: float, max_n: int = 1) -> int:
         """The prices a scorer anchored at the bot's own decision needs, for every coin the bot's rule passed, bought
         or not (sixth outside review, Part B, 1b; seventh review, finding 6). Read from the trade's rule passes (each
@@ -2087,28 +2196,20 @@ class ShadowBook:
         (slot, place in the slot, transaction, amounts, prices: DECISION_RAW, pruned after raw_retain_days) and the
         buyback agent's buys, found from what was known at each buy and, apart, from the whole window. Taken once the
         longest possible hold is over; a window whose trades didn't reach its start is tried again (TAPE_TRIES), then
-        kept as incomplete. "covered" says the pages reached the start, not that pump.fun kept every trade."""
+        kept as incomplete. "covered" says the pages reached the start, not that pump.fun kept every trade.
+        Nov 21: from the chain instead when `path_chain` is set (_chain_decision_paths); pump.fun's list otherwise."""
+        if self.path_chain is not None:
+            return await self._chain_decision_paths(now, max_n)
         api = self.record_api
         if api is None or self.store is None or not hasattr(api, "trades_between") or not hasattr(api, "get") \
                 or not hasattr(self.store, "decision_path_put"):
             return 0
         stop = self.curve_time_stop_s or 7200.0
-        # the last moment a position could have been held from (eighth review: a slot wait can buy long after the
-        # first pass): the last pass, or the actual entry if later
-        # the bot's own buy (its order's send time; ninth review: entry_ts is the replay's), else the last pass
-        held_from = lambda t: t.features.get("buy_submitted_at") or float(t.features["rule_passes"][-1])  # noqa: E731
-        last_of = lambda t: max([float(x) for x in t.features["rule_passes"]] + [held_from(t)])  # noqa: E731
-        tries = f"decision_path_tries_v{DECISION_PATH_VERSION}"   # each version gets its own tries
-        todo = [t for t in self.trades if t.features.get("rule_passes")
-                and t.features.get("decision_path", 0) < DECISION_PATH_VERSION
-                and t.features.get(tries, 0) < TAPE_TRIES
-                and now >= last_of(t) + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
-                and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
-        todo.sort(key=lambda t: t.features["rule_passes"][0])
+        tries = f"decision_path_tries_v{DECISION_PATH_VERSION}"
         done = 0
-        for t in todo[:max_n]:
+        for t in self._dpath_todo(now, stop)[:max_n]:
             passes = [float(x) for x in t.features["rule_passes"]]
-            d, last = passes[0], last_of(t)
+            d, last, held = passes[0], self._dpath_last(t), self._dpath_held(t)
             t.features[tries] = t.features.get(tries, 0) + 1
             last_try = t.features[tries] >= TAPE_TRIES
             try:
@@ -2119,9 +2220,9 @@ class ShadowBook:
                     windows["graduation"] = (g - 60.0, g + DECISION_GRAD_S)
                 if g is None or g > d + stop - DECISION_STOP_MARGIN_S:
                     windows["stop"] = (d + stop - 120.0, last + stop + DECISION_STOP_MARGIN_S)
-                out: dict = {"v": DECISION_PATH_VERSION, "anchor": "validated_at", "decided_at": d, "passes": passes,
-                             "bot_entry_at": t.features.get("buy_submitted_at"), "replay_entry_ts": t.entry_ts,
-                             "graduated_at": g, "windows": {}}
+                out: dict = {"v": DECISION_PATH_VERSION, "src": "pumpfun", "anchor": "validated_at", "decided_at": d,
+                             "passes": passes, "bot_entry_at": t.features.get("buy_submitted_at"),
+                             "replay_entry_ts": t.entry_ts, "graduated_at": g, "windows": {}}
                 for name, (a, z) in windows.items():
                     rows, covered = await api.trades_between(t.mint, a, z, DECISION_PATH_PAGES)
                     per_s: dict[int, float] = {}
@@ -2140,34 +2241,74 @@ class ShadowBook:
                     out["windows"][name] = w
                 raw = {}
                 for name, ref, lo, hi in DECISION_RAW:
-                    base = (held_from(t) if ref == "d" else g if ref == "g" else held_from(t) + stop)
+                    base = (held if ref == "d" else g if ref == "g" else held + stop)
                     if base is None or (ref == "g" and "graduation" not in windows) or (ref == "s"
                                                                                        and "stop" not in windows):
                         continue
                     raw[name] = await _raw_trades(api, t.mint, base + lo, base + hi)
             except Exception as exc:
-                log.debug("decision path of %s: %s", t.symbol, exc)
-                self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
-                if last_try:   # out of tries: an explicit incomplete record, not a coin that silently drops out
-                    self.store.decision_path_put(t.mint, d, {"v": DECISION_PATH_VERSION, "anchor": "validated_at",
-                                                             "decided_at": d, "passes": passes, "windows": {},
-                                                             "complete": False, "failed": str(exc)[:200]})
-                    t.features["decision_path"] = DECISION_PATH_VERSION
-                self._persist([t])
+                self._dpath_failed(t, d, passes, exc, now, last_try, "pumpfun")
                 break  # usually a rate limit
-            # complete: every window reached its start and has a price to use (its opening price or a trade in it;
-            # ninth review: a covered window with no price passed), and every raw window was read in full
-            whole = (all(w["covered"] and (w["open"] is not None or w["path"]) for w in out["windows"].values())
-                     and all(r["covered"] for r in raw.values()))
-            out["complete"] = whole
-            self.store.decision_path_put(t.mint, d, out)
-            if hasattr(self.store, "decision_raw_put"):
-                self.store.decision_raw_put(t.mint, d, {"v": DECISION_PATH_VERSION, "decided_at": d, "windows": raw})
-            if whole or last_try:
-                t.features["decision_path"] = DECISION_PATH_VERSION   # final, complete or not (the record says)
-            else:
-                self._retry_at[f"dpath:{t.mint}"] = now + RETRY_AFTER_S
-            self._persist([t])
+            self._dpath_keep(t, d, out, raw, now, last_try)
+            done += 1
+        return done
+
+    async def _chain_decision_paths(self, now: float, max_n: int = 1) -> int:
+        """decision_paths_once from the chain (Nov 21, data/chain_paths.py: Helius's full transactions of the curve,
+        the pool and the agent's vault), the same record: each window's per-second prices after each trade as a share
+        of the graduation price and its opening price, the raw trades around each exit moment, the agent's buys
+        (from its vault over the whole buyback, found as a scorer could know them), "covered". The pool is read only
+        around the exits' moments (chain_windows). Paced by the month's RPC budget and a day's share (ChainPaths.
+        paused: the coin waits, no try spent). A window that hit a read cap is kept as not covered at once: reading
+        it again would cost the same and end the same."""
+        chain = self.path_chain
+        if self.store is None or not hasattr(self.store, "decision_path_put"):
+            return 0
+        stop = self.curve_time_stop_s or 7200.0
+        tries = f"decision_path_tries_v{DECISION_PATH_VERSION}"
+        done = 0
+        for t in self._dpath_todo(now, stop)[:max_n]:
+            if chain.paused(now):
+                break
+            passes = [float(x) for x in t.features["rule_passes"]]
+            d, last, held = passes[0], self._dpath_last(t), self._dpath_held(t)
+            t.features[tries] = t.features.get(tries, 0) + 1
+            last_try = t.features[tries] >= TAPE_TRIES
+            chain.begin()
+            try:
+                g = t.graduated_at or self._grad.get(t.mint)
+                if g is None:
+                    g = await chain.graduated_at(t.mint)
+                    if g is not None:
+                        self._grad[t.mint] = g
+                windows = chain_windows(d, last, stop, g)
+                out: dict = {"v": DECISION_PATH_VERSION, "src": chain.source, "anchor": "validated_at",
+                             "decided_at": d, "passes": passes, "bot_entry_at": t.features.get("buy_submitted_at"),
+                             "replay_entry_ts": t.entry_ts, "graduated_at": g, "windows": {}}
+                spans = {}
+                for name, (a, z) in windows.items():
+                    spans[name] = sp = await chain.window(t.mint, a, z, g)
+                    out["windows"][name] = _chain_window(sp, d, a, z)
+                if "graduation" in windows:
+                    ag = await chain.agent_buys(t.mint, g, g + DECISION_GRAD_S)
+                    rows = [[r[2], r[9], r[3], r[4]] for r in ag.rows]   # [ts, wallet, buy?, SOL]
+                    w = out["windows"]["graduation"]
+                    w["agent_buys_causal"] = _agent_buys_causal(rows, g)
+                    w["agent_buys"] = _agent_buys(rows, g)   # its whole run (retrospective)
+                    w["agent_covered"] = ag.covered
+                    w["covered"] = w["covered"] and ag.covered   # the agent's buys are part of the window's evidence
+                    spans["agent"] = ag
+                raw = {}
+                for name, (win, a, z) in chain_raw(held, stop, windows).items():
+                    sp = spans[win]
+                    raw[name] = {"from": round(a, 1), "to": round(z, 1), "covered": sp.covered, "skipped": sp.skipped,
+                                 "trades": [r for r in sp.rows if a <= r[2] <= z]}
+            except Exception as exc:
+                chain.end(now)
+                self._dpath_failed(t, d, passes, exc, now, last_try, chain.source)
+                break  # usually a rate limit
+            out["credits"] = chain.end(now)
+            self._dpath_keep(t, d, out, raw, now, last_try or any(s.capped for s in spans.values()))
             done += 1
         return done
 

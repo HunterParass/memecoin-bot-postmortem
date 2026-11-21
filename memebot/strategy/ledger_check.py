@@ -109,10 +109,14 @@ def certification(store, fingerprint: str | None, now: float) -> tuple[bool | No
 
 
 def decision_paths(store) -> tuple[bool | None, str]:
+    """Counts by the record's version (the scorer reads today's only) and source, and the chain's reads today."""
+    from ..data.chain_paths import DAY_CREDITS, KV_KEY
+    from .boost import DECISION_PATH_VERSION as V
+
     rows = _rows(store, "SELECT data FROM decision_paths")
     if not rows:
         return None, "decision paths: none yet (each comes ~2.5 h after the rule passed a coin)"
-    done = failed = 0
+    done = failed = cur = chain = 0
     for r in rows:
         try:
             d = json.loads(r["data"])
@@ -120,7 +124,21 @@ def decision_paths(store) -> tuple[bool | None, str]:
             continue
         done += bool(d.get("complete"))
         failed += bool(d.get("failed"))
-    return None, f"decision paths: {len(rows)} kept, {done} complete, {failed} whose fetch kept failing"
+        cur += d.get("v") == V
+        chain += d.get("v") == V and d.get("src") == "chain"
+    line = f"decision paths: {len(rows)} kept, {done} complete, {failed} whose fetch kept failing; {cur} on version {V}"
+    line += f" ({chain} from the chain)" if chain else ""
+    if len(rows) > cur:
+        line += f", {len(rows) - cur} older ones read again while the bot keeps them (30 days)"
+    st = None
+    try:
+        st = store.kv_get(KV_KEY)
+    except Exception:
+        pass
+    if st:
+        line += (f"; the chain's reads on {st.get('day')}: {st.get('coins', 0)} coins, {st.get('credits', 0):,.0f} of "
+                 f"{DAY_CREDITS:,} credits" + (f" (waiting: {st['paused']})" if st.get("paused") else ""))
+    return None, line
 
 
 def graduates(store) -> tuple[bool | None, str]:

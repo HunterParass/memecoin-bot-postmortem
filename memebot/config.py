@@ -335,6 +335,11 @@ class BoostStrategyConfig(StrategyToggle):
     # buy, read from the chain (Helius's getTransactionsForAddress) when pump.fun's trade list refuses, for the coins
     # the rule passed only (~70k credits a month at ~60 a day). Recording only: not in the certification's fingerprint.
     chain_tape: bool = True
+    # Nov 21 (data/chain_paths.py): the decision paths (the prices the decision-anchored scorer replays every rule pass
+    # on) from the chain instead of pump.fun's trade list, which refuses the home PC. Helius only; ~80-110 credits a
+    # graduate, at most 5,000 a day, nothing while the month's RPC budget is tight. Recording only: not in the
+    # certification's fingerprint.
+    chain_paths: bool = True
     # Watching and buying are separate. Every coin first seen between `entry_frac` and `max_frac` of the
     # graduation market cap is a trigger: it becomes a shadow trade and its curve trades and holders are
     # recorded (the most informative moment, and every entry level stays testable as a variant). The bot
