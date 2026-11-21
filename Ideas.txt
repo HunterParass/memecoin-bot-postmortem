@@ -4835,6 +4835,12 @@ and graduation price curves (`memebot migration-curve`).
     fields 99.3-100%, wallet rows 100.6%, pool swaps 100.3% with the same price 99.8%, the old clock +1.22 s, the bot's
     look the same on 100%). The fresh pack is pushed to the data repo's branch fresh-oct07-16, NOT fetched or opened:
     TEST.md (hashes from score_fresh.py --hashes) first, then one scoring run.
+    FREE FEED (Nov 21, research/quant/round3/free-feed/RESULTS.md): PumpApi's free all-events websocket
+    (wss://stream.pumpapi.io/, no key) carries every curve and PumpSwap trade with wallet, side, SOL, tokens, reserves,
+    signature, slot: caught 99.5% of curve and ~99.9% of pool trades in ~16 min (misses fixable by the reserve chain
+    + 2 free RPC calls). Would feed A's full registry, B's full farmer record and E120 at 0 credits. Costs ~24-25 GB a
+    day of download (~0.75 TB a month: check the home internet's cap), ~0.5 GB a day written, a 5-7 day build, then 7
+    days of recording. Risk: one small provider, 'as is'. Decide after the fresh test: build only if A/B hold there.
     POOL HOLES (Nov 21, research/quant/round3/pool-holes/RESULTS.md): mostly a clock, the old pool swaps carry the
     collector's receive time (median 1.25 s late, up to 13 min). On block times: 90 -> 10 late starts, 130 -> 66
     gaps; 58 real (52 feed outages: 21 of 21 RPC-checked had real swaps missing; 6 cut), 8 quiet. Effect small:

@@ -1,0 +1,566 @@
+{
+ "utc": "2026-11-21 21:48",
+ "secs": 603.0,
+ "cpu_share_of_one_core": 0.069,
+ "streams": {
+  "pumpapi": {
+   "msgs": 378510,
+   "msgs_per_s": 627.7,
+   "raw_bytes": 634330175,
+   "raw_kb_per_s": 1051.9,
+   "wire_bytes": 166854926,
+   "wire_kb_per_s": 276.7,
+   "wire_gb_per_day": 23.91,
+   "raw_gb_per_day": 90.88,
+   "compression": "permessage-deflate",
+   "connects": 2,
+   "drops": 1,
+   "errors": [],
+   "first_msg_s": [
+    0.49,
+    0.59
+   ],
+   "max_gap_s": 1.59,
+   "gaps_over_5s": 0,
+   "up_share": 0.992
+  },
+  "logs_pump": {
+   "msgs": 313539,
+   "msgs_per_s": 519.9,
+   "raw_bytes": 370389222,
+   "raw_kb_per_s": 614.2,
+   "wire_bytes": 371688581,
+   "wire_kb_per_s": 616.4,
+   "wire_gb_per_day": 53.25,
+   "raw_gb_per_day": 53.07,
+   "compression": null,
+   "connects": 12,
+   "drops": 11,
+   "errors": [
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received"
+   ],
+   "first_msg_s": [
+    0.27,
+    0.32,
+    0.25,
+    0.2,
+    0.37,
+    0.87,
+    0.22,
+    0.24,
+    0.22,
+    0.42,
+    0.31,
+    0.22
+   ],
+   "max_gap_s": 2.25,
+   "gaps_over_5s": 0,
+   "up_share": 0.971
+  },
+  "pumpportal": {
+   "msgs": 56,
+   "msgs_per_s": 0.1,
+   "raw_bytes": 31825,
+   "raw_kb_per_s": 0.1,
+   "wire_bytes": 32520,
+   "wire_kb_per_s": 0.1,
+   "wire_gb_per_day": 0.0,
+   "raw_gb_per_day": 0.0,
+   "compression": null,
+   "connects": 1,
+   "drops": 0,
+   "errors": [],
+   "first_msg_s": [
+    0.45
+   ],
+   "max_gap_s": 39.3,
+   "gaps_over_5s": 36,
+   "up_share": 0.999
+  },
+  "pool_subs": {
+   "msgs": 7289,
+   "msgs_per_s": 12.1,
+   "raw_bytes": 25828810,
+   "raw_kb_per_s": 42.8,
+   "wire_bytes": 25875550,
+   "wire_kb_per_s": 42.9,
+   "wire_gb_per_day": 3.71,
+   "raw_gb_per_day": 3.7,
+   "compression": null,
+   "connects": 10,
+   "drops": 9,
+   "errors": [
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received",
+    "ConnectionClosedError: sent 1002 (protocol error) invalid status code; no close frame received"
+   ],
+   "first_msg_s": [
+    30.42,
+    0.35,
+    0.93,
+    0.32,
+    0.28,
+    0.66,
+    0.32,
+    0.52,
+    0.32,
+    0.23
+   ],
+   "max_gap_s": 2.26,
+   "gaps_over_5s": 0,
+   "up_share": 0.925
+  }
+ },
+ "pumpapi": {
+  "kinds_per_s": {
+   "None/transfer": 269.1,
+   "pump-amm/buy": 102.15,
+   "meteora-damm-v2/buy": 64.38,
+   "pump-amm/sell": 48.86,
+   "meteora-damm-v2/sell": 31.8,
+   "pump/buy": 29.94,
+   "pump/sell": 26.88,
+   "orca-whirlpool/buy": 8.03,
+   "orca-whirlpool/sell": 6.68,
+   "None/leaders": 4.63,
+   "meteora-dlmm/sell": 4.35,
+   "meteora-dlmm/buy": 4.16,
+   "raydium-clmm/sell": 3.93,
+   "raydium-clmm/buy": 3.16,
+   "pump/distributeFees": 2.38,
+   "orca-whirlpool/add": 2.33,
+   "meteora-launchpad/buy": 1.87,
+   "orca-whirlpool/remove": 1.77,
+   "raydium-launchpad/buy": 1.66,
+   "raydium-launchpad/sell": 1.53,
+   "raydium-v4/sell": 1.23,
+   "raydium-v4/buy": 1.09,
+   "meteora-launchpad/sell": 1.07,
+   "raydium-cpmm/sell": 0.79,
+   "raydium-cpmm/buy": 0.73
+  },
+  "share_of_raw_bytes": {
+   "None/transfer": 0.324,
+   "pump-amm/buy": 0.195,
+   "meteora-damm-v2/buy": 0.113,
+   "pump-amm/sell": 0.095,
+   "pump/buy": 0.06,
+   "meteora-damm-v2/sell": 0.056,
+   "pump/sell": 0.055,
+   "orca-whirlpool/buy": 0.016
+  },
+  "pump_related_msg_share": 0.336,
+  "trades_per_day": {
+   "pump-amm": 13046952,
+   "pump": 4909137
+  },
+  "creates_per_day": 40833,
+  "field_present_share": {
+   "pump": {
+    "signature": 1.0,
+    "txSigner": 1.0,
+    "mint": 1.0,
+    "poolId": 1.0,
+    "action": 1.0,
+    "tokenAmount": 1.0,
+    "quoteAmount": 1.0,
+    "quoteMint": 1.0,
+    "vTokensInBondingCurve": 1.0,
+    "vQuoteInBondingCurve": 1.0,
+    "tokensInPool": 1.0,
+    "quoteInPool": 1.0,
+    "breakdown": 1.0,
+    "tradersInvolved": 1.0,
+    "block": 1.0,
+    "timestamp": 1.0,
+    "priorityFee": 1.0,
+    "preBalances": 1.0,
+    "postBalances": 1.0
+   },
+   "pump-amm": {
+    "signature": 1.0,
+    "txSigner": 1.0,
+    "mint": 1.0,
+    "poolId": 1.0,
+    "action": 1.0,
+    "tokenAmount": 1.0,
+    "quoteAmount": 1.0,
+    "quoteMint": 1.0,
+    "vTokensInBondingCurve": 0.0,
+    "vQuoteInBondingCurve": 0.0,
+    "tokensInPool": 1.0,
+    "quoteInPool": 1.0,
+    "breakdown": 1.0,
+    "tradersInvolved": 1.0,
+    "block": 1.0,
+    "timestamp": 1.0,
+    "priorityFee": 1.0,
+    "preBalances": 1.0,
+    "postBalances": 1.0
+   }
+  },
+  "breakdown_len": {
+   "pump": {
+    "1": 34171,
+    "2": 22,
+    "3": 6,
+    "4": 3,
+    "5": 2,
+    "6": 4,
+    "12": 56
+   },
+   "pump-amm": {
+    "1": 83161,
+    "2": 7902
+   }
+  },
+  "non_sol_quote_share": {
+   "pump-amm": 0.065,
+   "pump": 0.095
+  },
+  "duplicate_sig_msgs": {},
+  "lag_ms_arrival_minus_timestamp": {
+   "0.1": 64.19,
+   "0.5": 68.906,
+   "0.9": 84.112,
+   "0.99": 200.634
+  },
+  "distinct_coins_traded": 883,
+  "distinct_pools_traded": 1500
+ },
+ "logs": {
+  "pump": {
+   "counts": {
+    "notifications": 313527,
+    "failed": 261971,
+    "ok": 51556,
+    "trade_ix": 26945,
+    "trade_ix_no_event": 1
+   },
+   "failed_share": 0.836,
+   "events_per_s": {
+    "TradeEvent": 46.43,
+    "SellEvent": 0.9,
+    "BuyEvent": 1.23,
+    "CreateEvent": 0.38,
+    "CreatePoolEvent": 0.0
+   },
+   "bytes_per_notification_p50": 790,
+   "trade_ix_without_event_share": 0.0,
+   "distinct_keys": 907
+  },
+  "trade_event_layout_check": {
+   "side_ok": 27997,
+   "ts_ok": 27997,
+   "n": 27997
+  },
+  "seconds_logs_after_pumpapi": {
+   "0.1": 0.415,
+   "0.5": 3.102,
+   "0.9": 8.353
+  },
+  "median_lag_by_third": [
+   2.865,
+   4.716,
+   1.418
+  ]
+ },
+ "reconnect_test": {
+  "closed_at_s": 570.1,
+  "back_after_s": 1.76
+ },
+ "pool_subs": {
+  "pools": 5,
+  "acked": 5,
+  "notifications": 7239,
+  "trade_notifications": 4208,
+  "failed_or_unknown": 1674
+ },
+ "pumpportal": {
+  "counts": {
+   "other": 2,
+   "create": 52,
+   "migrate": 2
+  },
+  "create_fields": {
+   "signature": 52,
+   "mint": 52,
+   "traderPublicKey": 52,
+   "initialBuy": 52,
+   "solAmount": 52,
+   "bondingCurveKey": 47,
+   "vTokensInBondingCurve": 49,
+   "vSolInBondingCurve": 49,
+   "pool": 52
+  },
+  "notes": [
+   "Successfully subscribed to token creation events.",
+   "Subscribed to 'migration' events."
+  ],
+  "creates_pp": 50,
+  "creates_pumpapi": 285,
+  "creates_in_both": 47
+ },
+ "completeness": {
+  "slots": 2678,
+  "coins": [
+   {
+    "id": "c1",
+    "error": "too many pages"
+   },
+   {
+    "id": "c2",
+    "slots": 2678,
+    "chain_ok": 374,
+    "chain_failed": 77,
+    "pumpapi": 372,
+    "pumpapi_on_chain": 372,
+    "pumpapi_missed": 2,
+    "logs": 341,
+    "logs_on_chain": 341,
+    "logs_missed": 33,
+    "all_missed": 2,
+    "missed_sample": {
+     "pumpapi:trade": 1,
+     "pumpapi:no_trade": 1,
+     "logs:trade": 3
+    }
+   },
+   {
+    "id": "c3",
+    "slots": 2678,
+    "chain_ok": 268,
+    "chain_failed": 2,
+    "pumpapi": 266,
+    "pumpapi_on_chain": 266,
+    "pumpapi_missed": 2,
+    "logs": 206,
+    "logs_on_chain": 206,
+    "logs_missed": 62,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:trade": 1,
+     "pumpapi:no_trade": 1,
+     "logs:trade": 3
+    }
+   },
+   {
+    "id": "c4",
+    "slots": 2678,
+    "chain_ok": 208,
+    "chain_failed": 681,
+    "pumpapi": 203,
+    "pumpapi_on_chain": 203,
+    "pumpapi_missed": 5,
+    "logs": 168,
+    "logs_on_chain": 168,
+    "logs_missed": 40,
+    "all_missed": 5,
+    "missed_sample": {
+     "pumpapi:no_trade": 5,
+     "logs:trade": 3
+    }
+   },
+   {
+    "id": "c5",
+    "slots": 2678,
+    "chain_ok": 160,
+    "chain_failed": 3,
+    "pumpapi": 158,
+    "pumpapi_on_chain": 158,
+    "pumpapi_missed": 2,
+    "logs": 146,
+    "logs_on_chain": 146,
+    "logs_missed": 14,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:no_trade": 1,
+     "pumpapi:trade": 1,
+     "logs:trade": 3
+    }
+   },
+   {
+    "id": "c6",
+    "slots": 2678,
+    "chain_ok": 147,
+    "chain_failed": 3,
+    "pumpapi": 146,
+    "pumpapi_on_chain": 146,
+    "pumpapi_missed": 1,
+    "logs": 123,
+    "logs_on_chain": 123,
+    "logs_missed": 24,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:no_trade": 1,
+     "logs:no_trade": 1,
+     "logs:trade": 2
+    }
+   },
+   {
+    "id": "c7",
+    "slots": 2678,
+    "chain_ok": 125,
+    "chain_failed": 117,
+    "pumpapi": 124,
+    "pumpapi_on_chain": 124,
+    "pumpapi_missed": 1,
+    "logs": 100,
+    "logs_on_chain": 100,
+    "logs_missed": 25,
+    "all_missed": 0,
+    "missed_sample": {
+     "pumpapi:trade": 1,
+     "logs:trade": 3
+    }
+   },
+   {
+    "id": "c8",
+    "slots": 2678,
+    "chain_ok": 113,
+    "chain_failed": 107,
+    "pumpapi": 111,
+    "pumpapi_on_chain": 111,
+    "pumpapi_missed": 2,
+    "logs": 91,
+    "logs_on_chain": 91,
+    "logs_missed": 22,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:no_trade": 1,
+     "pumpapi:trade": 1,
+     "logs:trade": 2,
+     "logs:no_trade": 1
+    }
+   },
+   {
+    "id": "c9",
+    "slots": 2678,
+    "chain_ok": 103,
+    "chain_failed": 2,
+    "pumpapi": 102,
+    "pumpapi_on_chain": 102,
+    "pumpapi_missed": 1,
+    "logs": 87,
+    "logs_on_chain": 87,
+    "logs_missed": 16,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:trade": 1,
+     "logs:trade": 3
+    }
+   },
+   {
+    "id": "c10",
+    "slots": 2678,
+    "chain_ok": 96,
+    "chain_failed": 212,
+    "pumpapi": 95,
+    "pumpapi_on_chain": 95,
+    "pumpapi_missed": 1,
+    "logs": 95,
+    "logs_on_chain": 95,
+    "logs_missed": 1,
+    "all_missed": 0,
+    "missed_sample": {
+     "pumpapi:trade": 1,
+     "logs:trade": 1
+    }
+   }
+  ],
+  "pools": [
+   {
+    "id": "p1",
+    "slots": 2535,
+    "chain_ok": 5223,
+    "chain_failed": 2220,
+    "pumpapi": 3590,
+    "pumpapi_on_chain": 3590,
+    "pumpapi_missed": 1633,
+    "pool_sub": 2574,
+    "pool_sub_on_chain": 2574,
+    "pool_sub_missed": 2649,
+    "all_missed": 1633,
+    "missed_sample": {
+     "pumpapi:no_trade": 6,
+     "pool_sub:trade": 1,
+     "pool_sub:no_trade": 2
+    }
+   },
+   {
+    "id": "p2",
+    "slots": 2535,
+    "chain_ok": 1122,
+    "chain_failed": 52,
+    "pumpapi": 1121,
+    "pumpapi_on_chain": 1121,
+    "pumpapi_missed": 1,
+    "pool_sub": 923,
+    "pool_sub_on_chain": 923,
+    "pool_sub_missed": 199,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:no_trade": 1,
+     "pool_sub:trade": 3
+    }
+   },
+   {
+    "id": "p3",
+    "slots": 2535,
+    "chain_ok": 539,
+    "chain_failed": 0,
+    "pumpapi": 537,
+    "pumpapi_on_chain": 537,
+    "pumpapi_missed": 2,
+    "pool_sub": 438,
+    "pool_sub_on_chain": 438,
+    "pool_sub_missed": 101,
+    "all_missed": 0,
+    "missed_sample": {
+     "pumpapi:trade": 2,
+     "pool_sub:trade": 3
+    }
+   },
+   {
+    "id": "p4",
+    "slots": 2535,
+    "chain_ok": 48,
+    "chain_failed": 1,
+    "pumpapi": 46,
+    "pumpapi_on_chain": 46,
+    "pumpapi_missed": 2,
+    "pool_sub": 46,
+    "pool_sub_on_chain": 46,
+    "pool_sub_missed": 2,
+    "all_missed": 2,
+    "missed_sample": {
+     "pumpapi:no_trade": 2,
+     "pool_sub:no_trade": 2
+    }
+   },
+   {
+    "id": "p5",
+    "slots": 2535,
+    "chain_ok": 104,
+    "chain_failed": 0,
+    "pumpapi": 103,
+    "pumpapi_on_chain": 103,
+    "pumpapi_missed": 1,
+    "pool_sub": 85,
+    "pool_sub_on_chain": 85,
+    "pool_sub_missed": 19,
+    "all_missed": 1,
+    "missed_sample": {
+     "pumpapi:no_trade": 1,
+     "pool_sub:trade": 3
+    }
+   }
+  ]
+ }
+}

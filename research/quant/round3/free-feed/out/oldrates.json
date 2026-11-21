@@ -1,0 +1,26 @@
+{
+ "wallets": {
+  "days": 48,
+  "trades_per_day": 834387,
+  "coins_per_day": 1360,
+  "wallets_per_day": 85438,
+  "wallet_coin_rows_per_day": 250011,
+  "wallet_coin_rows_total": 12000522,
+  "trades_per_day_min_max": [
+   343975,
+   1129261
+  ]
+ },
+ "curve": {
+  "trigger_coins_per_day": 1360,
+  "tape_rows_per_day": 476243
+ },
+ "pools": {
+  "graduates": 37213,
+  "days_with_files": 53,
+  "graduates_per_day": 702,
+  "swaps_0_15min_per_graduate": 3332,
+  "swaps_first_330s_per_graduate": 1568,
+  "seller_coin_rows_first_330s_per_graduate": 276.5
+ }
+}

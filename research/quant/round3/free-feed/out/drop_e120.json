@@ -1,0 +1,35 @@
+{
+ "0.005": {
+  "looks": 6026,
+  "trades": 6523139,
+  "dropped": 32855,
+  "buys_whole_tape": 569,
+  "buys_lossy_tape": 569,
+  "flips": 12,
+  "lost_buys": 6,
+  "new_buys": 6,
+  "forecast_moved_over_0.001": 2132
+ },
+ "0.01": {
+  "looks": 6026,
+  "trades": 6523139,
+  "dropped": 65491,
+  "buys_whole_tape": 569,
+  "buys_lossy_tape": 564,
+  "flips": 23,
+  "lost_buys": 14,
+  "new_buys": 9,
+  "forecast_moved_over_0.001": 3191
+ },
+ "0.02": {
+  "looks": 6026,
+  "trades": 6523139,
+  "dropped": 130703,
+  "buys_whole_tape": 569,
+  "buys_lossy_tape": 566,
+  "flips": 45,
+  "lost_buys": 24,
+  "new_buys": 21,
+  "forecast_moved_over_0.001": 4145
+ }
+}
