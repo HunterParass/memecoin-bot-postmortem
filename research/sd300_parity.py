@@ -19,8 +19,14 @@ applied to features from a record built from a random 40% of the looks (3 seeds)
 (Aug 17 - Oct 5): lift (kept mean minus all), skip share, weeks with a positive lift. Reported only: it changes
 nothing in the rule.
 
-  QLAB_HOLDOUT_FROM=2099-12-31 python research/sd300_parity.py parity [--days N]
-  QLAB_HOLDOUT_FROM=2099-12-31 python research/sd300_parity.py density [--share 0.4] [--seeds 1 2 3]
+  QLAB_HOLDOUT_FROM=2099-12-31 python research/sd300_parity.py parity [--days N]     (~2 min)
+  QLAB_HOLDOUT_FROM=2099-12-31 python research/sd300_parity.py density [--share 0.4] [--seeds 1 2 3]   (~10 min)
+
+Inputs: the old history (QLAB_DATA, ClaudeBot-data) and research/quant/round2/sd300_inputs/: byte copies of the
+audit's x_e_fixed.parquet and r2-nevergrad's feats_all.parquet and labels.parquet, whose SHA-256s are in the model
+file. The frozen fit reruns from them byte for byte:
+  python research/quant/round2/sd300_fit.py --ng-cache research/quant/round2/sd300_inputs \
+      --audit-cache research/quant/round2/sd300_inputs --out /tmp/check.json
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ FOLDS = ["2026-08-17", "2026-08-24", "2026-08-31", "2026-09-07", "2026-09-14", "
          "2026-10-05"]
 TOL = 1e-6
 TIE_COLUMN = "x_overlap_top5_dead"
+INPUTS = ROOT / "research" / "quant" / "round2" / "sd300_inputs"
 
 
 def _qlab():
@@ -268,15 +275,13 @@ def density(args) -> dict:
 
 def main(argv=None) -> int:
     os.environ.setdefault("QLAB_HOLDOUT_FROM", "2099-12-31")
-    import sd300_fit as F
-
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", choices=["parity", "density"])
     ap.add_argument("--days", type=int, default=0, help="parity on the last N days' decisions only (quick)")
     ap.add_argument("--share", type=float, default=0.4)
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
-    ap.add_argument("--ng-cache", type=Path, default=F.NG_CACHE)
-    ap.add_argument("--audit-cache", type=Path, default=F.AUDIT_CACHE)
+    ap.add_argument("--ng-cache", type=Path, default=INPUTS)
+    ap.add_argument("--audit-cache", type=Path, default=INPUTS)
     ap.add_argument("--out", type=Path, help="write the numbers as JSON here")
     a = ap.parse_args(argv)
     res = parity(a) if a.what == "parity" else density(a)

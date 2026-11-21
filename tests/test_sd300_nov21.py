@@ -232,24 +232,67 @@ def test_never_the_coin_itself_and_keyed_by_the_look_not_the_mint():
     assert rec.prune(T0 + 1) == 1 and k1 not in rec.looks and rec.rows("first", late) == []
 
 
-def test_r_is_the_graduation_within_4_h_else_the_trigger_plus_4_h():
+async def test_r_is_the_graduation_within_4_h_else_the_trigger_plus_4_h():
     store = Store(":memory:")
     g = {}
-    sd = S.SD300(Book(store, "sd300"), None, clock=lambda: T0, grad_of=g.get)
+    tape = FakeTape({})
+    sd = S.SD300(Book(store, "sd300"), tape, clock=lambda: T0, grad_of=g.get, tight=lambda: False)
     sd._restored = True
     for mint, trig in (("G", T0 - 1000), ("LATE", T0 - 1000), ("DEAD", T0 - 1000)):
         one_look(sd.record, mint, T0, trig, [f"w{mint}"])
     g["G"] = T0 - 900                            # graduated 100 s after its trigger
-    g["LATE"] = T0 - 1000 + S.NOGRAD_S + 10      # graduated after the 4 h: dead for the record
-    assert sd.resolve(T0) == 1
+    g["LATE"] = T0 - 1000 + S.NOGRAD_S + 10      # heard of graduating after the 4 h: dead for the record
+    end = T0 - 1000 + S.NOGRAD_S
+    assert await sd.settle(T0) == 1 and tape.chain == []
     assert sd.record.looks["G@%.1f" % T0]["R"] == T0 - 900 and sd.record.looks["G@%.1f" % T0]["grad"]
-    assert sd.resolve(T0 - 1000 + S.NOGRAD_S + 1) == 0               # the grace for a late-heard graduation
-    assert sd.resolve(T0 - 1000 + S.NOGRAD_S + S.RESOLVE_GRACE_S) == 2
+    assert await sd.settle(end + 1) == 1 and tape.chain == []         # LATE: its own late time decides, no read
+    assert sd.record.pending == {"DEAD@%.1f" % T0}                    # silence isn't death: within the grace
+    assert await sd.settle(end + S.RESOLVE_GRACE_S) == 1 and tape.chain == [("complete", "DEAD")]
     for m in ("LATE", "DEAD"):
         look = sd.record.looks["%s@%.1f" % (m, T0)]
-        assert look["R"] == T0 - 1000 + S.NOGRAD_S and look["grad"] is False
+        assert look["R"] == end and look["grad"] is False
     saved = {r["look"]: r for r in store.sd300_record_rows()}
     assert saved["G@%.1f" % T0]["R"] == T0 - 900 and saved["DEAD@%.1f" % T0]["grad"] is False
+
+
+async def test_after_the_bot_was_off_the_chain_says_whether_a_quiet_coin_graduated(tmp_path):
+    """B1: a pending look whose coin graduated while the bot was off is a graduate (its time from the chain), one
+    that really died is dead, and a failed read or the RPC budget leaves the look pending, never dead."""
+    db = tmp_path / "j.db"
+    store = Store(db)
+    off = Rig(FakeTape({}), store=store)
+    off.sd._restored = True
+    off.sd.book.start(T0)
+    trig = T0 - 600
+    g_true = trig + 1800.0                     # graduated half an hour after its trigger, while the bot was off
+    for mint in ("GRAD", "DIED", "LATEG", "FAILS", "BUDGET"):
+        one_look(off.sd.record, mint, T0, trig, [f"w{mint}"])
+        off.sd._save_look(f"{mint}@{T0:.1f}")
+    store.conn.close()
+    store = Store(db)
+    tape = FakeTape({"GRAD": [tr(g_true - 5, "x", True, 1, 1e6), tr(g_true, "y", True, 1, 1e6)],
+                     "LATEG": [tr(trig + S.NOGRAD_S + 60, "z", True, 1, 1e6)]},
+                    complete={"GRAD", "LATEG"}, broken={"FAILS"})
+    tight = {"on": False}
+    sd = S.SD300(Book(store, "sd300"), tape, clock=lambda: T0 + DAY, grad_of=lambda m: None,
+                 tight=lambda: tight["on"])
+    await sd.once()                            # the restart's first pass, at second 0 (engine._loop)
+    looks = {k.split("@")[0]: v for k, v in sd.record.looks.items()}
+    assert looks["GRAD"]["grad"] is True and looks["GRAD"]["R"] == g_true     # never earlier than the true time
+    assert looks["DIED"]["grad"] is False and looks["DIED"]["R"] == trig + S.NOGRAD_S
+    assert looks["LATEG"]["grad"] is False and looks["LATEG"]["R"] == trig + S.NOGRAD_S   # after the 4 h: none
+    assert looks["FAILS"]["R"] is None and f"FAILS@{T0:.1f}" in sd.record.pending        # asked again next pass
+    assert ("time", "GRAD") in tape.chain and ("time", "DIED") not in tape.chain
+    assert sd.book.notes()["outcome_reads_failed"] == 1
+    tape.broken.clear()
+    tight["on"] = True                          # over the RPC budget: no chain read, still pending
+    sd.record.add(f"BUDGET2@{T0:.1f}", "BUDGET2", T0, trig, {"wq": [1, 1.0, 0.0, 1e6, 0.0]})
+    n_before = len(tape.chain)
+    await sd.settle(T0 + DAY)
+    assert len(tape.chain) == n_before and f"BUDGET2@{T0:.1f}" in sd.record.pending
+    tight["on"] = False
+    await sd.settle(T0 + DAY)
+    assert not sd.record.pending
 
 
 def test_the_graduation_comes_from_what_the_bot_already_learns():
@@ -273,8 +316,20 @@ def test_the_graduation_comes_from_what_the_bot_already_learns():
 
 
 class FakeTape:
-    def __init__(self, trades: dict, fail: int = 0, exc: Exception | None = None):
+    def __init__(self, trades: dict, fail: int = 0, exc: Exception | None = None, complete=(), broken=()):
         self.trades, self.fail, self.exc, self.calls = trades, fail, exc, []
+        self.complete, self.broken, self.chain = set(complete), set(broken), []
+
+    async def curve_complete(self, mint):
+        self.chain.append(("complete", mint))
+        if mint in self.broken:
+            raise RuntimeError("rpc down")
+        return mint in self.complete
+
+    async def completion_ts(self, mint, now):
+        self.chain.append(("time", mint))
+        rows = [t for t in self.trades.get(mint, []) if t[0] <= now]
+        return rows[-1][0] if rows else None
 
     async def last_trades(self, mint, until, n, max_pages):
         self.calls.append((mint, until, n, max_pages))
@@ -327,6 +382,8 @@ async def test_a_look_is_read_at_d_minus_1_s_scored_and_recorded():
     assert max(t[0] for t in tape.trades["A"] if t[0] <= d - 1) <= d - 1
     assert r["cut"] is None and r["flag"] is None and r["cut_n"] == 0          # no earlier score: no cut yet
     assert r["pages"] == 3 and r["credits"] == 30 and r["latency_s"] == pytest.approx(0.5)
+    newest = max(t[0] for t in tape.trades["A"] if t[0] <= d - 1)
+    assert r["newest_trade_ts"] == newest and r["staleness_s"] == pytest.approx(d - 1 - newest, abs=0.01)
     assert r["score"] == pytest.approx(S.Model().score(r["features"]))
     assert rig.sd.record.pending == {r["key"]} and rig.store.sd300_record_rows()[0]["R"] is None
     # a second buy a day later: its cut is the first one's score; the first look isn't public yet (no R)
@@ -513,9 +570,28 @@ def test_the_window_counts_after_the_warm_up_and_reads_at_1500_or_45_days():
     trades["A600"]["ret_pct"] = None                                               # an earlier buy still open: waits
     assert not S.window(rows + more, trades, start, start + 22 * DAY)["due"]
     trades["A601"] = dict(trades["A601"], ret_pct=None, no_entry=True)             # the book's replay never bought it
-    w = S.window(rows + more, trades, start, start + 52 * DAY)                     # 7 + 45 days: what closed
+    assert not S.window(rows + more, trades, start, start + 52 * DAY)["due"]       # 7 + 45 days, one still open
+    w = S.window(rows + more, trades, start, start + 53 * DAY)                     # ...waits a day at most
     assert w["due"] and w["how"].startswith("the counted rule buys closed") and len(w["read"]) == 996 + 600 - 2
-    assert w["kinds"] == {"closed": 1594, "open": 1, "not a rule buy": 1}
+    assert w["kinds"] == {"closed": 1594, "open": 1, "not a rule buy": 1} == w["kinds_read"]
+    trades["A600"]["ret_pct"] = 1.0                                                # nothing open: due at day 52
+    assert S.window(rows + more, trades, start, start + 52 * DAY)["due"]
+
+
+def test_a_re_triggered_coin_is_a_named_gap_and_the_read_prints_every_gap():
+    rows = [decision(f"C{i}", T0 + 7 * DAY + i * 600.0) for i in range(400)]
+    trades = {r["mint"]: {"mint": r["mint"], "ts": r["trigger_ts"], "ret_pct": 1.0, "graduated_at": 1.0}
+              for r in rows}
+    trades["C1"] = dict(trades["C1"], ts=trades["C1"]["ts"] + 9 * DAY)    # a later trigger replaced its trade
+    del trades["C2"]
+    trades["C3"] = dict(trades["C3"], ret_pct=None, no_entry=True)
+    assert S.outcome(rows[1], trades)[0] == "re-triggered" and S.outcome(rows[2], trades)[0] == "no shadow trade"
+    w = S.window(rows, trades, T0, T0 + 60 * DAY)
+    assert w["due"] and w["kinds_read"] == {"closed": 397, "re-triggered": 1, "no shadow trade": 1,
+                                            "not a rule buy": 1}
+    _, lines = S.verdict(w, shuffles=50)
+    assert lines[0].startswith("  counted decisions in the window 400: closed rule buys 397 (397 read), still open 0")
+    assert "not a rule buy 1, no shadow trade 1, re-triggered (shadow trade replaced) 1" in lines[0]
 
 
 def test_insufficient_under_300_at_45_days(tmp_path, capsys):
@@ -605,26 +681,31 @@ def test_the_calendar_the_commands_and_the_cli(tmp_path, capsys):
 # ---------------------------------------------------------------------------------------------- the old history
 
 
+INPUTS = ROOT / "research" / "quant" / "round2" / "sd300_inputs"
+
+
 def _old_history() -> bool:
-    import sd300_fit
-
-    return bool(os.environ.get("QLAB_DATA")) and Path(os.environ.get("QLAB_DATA", "")).exists() \
-        and (sd300_fit.AUDIT_CACHE / "x_e_fixed.parquet").exists() \
-        and (sd300_fit.NG_CACHE / "feats_all.parquet").exists()
+    return bool(os.environ.get("QLAB_DATA")) and Path(os.environ.get("QLAB_DATA", "")).exists()
 
 
-@pytest.mark.skipif(not _old_history(), reason="the old history and the research caches aren't here (set QLAB_DATA "
-                                               "to ClaudeBot-data): ~2 min")
+def test_the_parity_inputs_are_in_the_repository_and_the_model_files():
+    import hashlib
+
+    m = json.loads(S.MODEL_FILE.read_text())
+    for name in ("x_e_fixed.parquet", "feats_all.parquet", "labels.parquet"):
+        assert hashlib.sha256((INPUTS / name).read_bytes()).hexdigest() == m["data"][name], name
+
+
+@pytest.mark.skipif(not _old_history(), reason="the old history isn't here (set QLAB_DATA to ClaudeBot-data): ~2 min")
 def test_the_bots_code_reproduces_the_research_features_and_scores_on_the_old_history(monkeypatch):
     monkeypatch.setenv("QLAB_HOLDOUT_FROM", "2099-12-31")
     import qlab
-    import sd300_fit
     import sd300_parity
 
     monkeypatch.setattr(qlab, "HOLDOUT_FROM", "2099-12-31")      # every old day is research data here
 
     class A:
-        days, ng_cache, audit_cache = 0, sd300_fit.NG_CACHE, sd300_fit.AUDIT_CACHE
+        days, ng_cache, audit_cache = 0, INPUTS, INPUTS
     res = sd300_parity.parity(A())
     assert res["rows"] == 7123
     for col, v in res["columns"].items():
@@ -632,3 +713,107 @@ def test_the_bots_code_reproduces_the_research_features_and_scores_on_the_old_hi
             assert v["equal"] >= 0.99, (col, v)
     assert res["columns"][sd300_parity.TIE_COLUMN]["equal"] >= 0.75      # the audit's tie-sensitive feature
     assert res["score_gap_scorer"] < 1e-9 and res["fit_check"]
+
+
+# ---------------------------------------------------------------------------------------------- the review (Nov 21)
+
+
+def test_the_model_file_with_windows_line_ends_is_the_same_file_and_a_changed_one_says_why(tmp_path, monkeypatch):
+    raw = S.MODEL_FILE.read_bytes()
+    crlf = tmp_path / "crlf.json"
+    crlf.write_bytes(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    assert b"\r\n" in crlf.read_bytes() and S.Model(crlf).sha256 == S.MODEL_SHA256
+    assert "research/quant/round2/sd300_model.json -text" in (ROOT / ".gitattributes").read_text()
+    bad = tmp_path / "bad.json"
+    bad.write_bytes(raw.replace(b'"ridge_C": 0.05', b'"ridge_C": 0.5'))
+    with pytest.raises(ValueError):
+        S.Model(bad)
+    store = Store(":memory:")
+    assert S.doctor_lines(store, Config(), T0)[0][1].startswith("paper test SD300: on, not started")
+    monkeypatch.setattr(S, "MODEL_FILE", bad)
+    ((ok, text),) = S.doctor_lines(store, Config(), T0)
+    assert ok is False and "OFF, its model file fails its check" in text and "SHA-256" in text
+    cfg = Config()
+    cfg.paper_tests.sd300 = False
+    assert S.doctor_lines(store, cfg, T0) == []                # off on purpose: nothing to fix
+
+
+async def test_the_record_and_the_scores_are_pruned_after_8_days():
+    rig = Rig(FakeTape({}))
+    rig.sd._restored = True
+    rig.now = T0 + 9 * DAY
+    old = one_look(rig.sd.record, "OLD", T0, T0 - 600, ["w1", "w2"], R=T0 + 100, grad=True)
+    new = one_look(rig.sd.record, "NEW", T0 + 8.5 * DAY, T0 + 8.5 * DAY - 600, ["w1"], R=T0 + 8.5 * DAY + 60,
+                   grad=False)
+    for k in (old, new):
+        rig.sd._save_look(k)
+    rig.sd.recent = [(T0, 1.0), (T0 + 8.5 * DAY, 2.0)]
+    assert len(rig.sd.record.rows("w1", T0 + 7 * DAY)) == 1
+    await rig.sd.once()
+    assert old not in rig.sd.record.looks and new in rig.sd.record.looks
+    assert rig.sd.record.rows("w2", T0 + 7 * DAY) == [] and ("w2", "OLD") not in rig.sd.record.first
+    assert [r["look"] for r in rig.store.sd300_record_rows()] == [new]
+    assert rig.sd.recent == [(T0 + 8.5 * DAY, 2.0)]
+
+
+async def test_real_transactions_through_trades_of_a_bundle_a_failed_one_and_no_block_time():
+    import base64
+    import struct
+
+    from solders.pubkey import Pubkey
+
+    import memebot.data.chain_tape as ct
+
+    mint_b = bytes(range(32))
+    mint = str(Pubkey.from_bytes(mint_b))
+
+    def event(user: int, ts: int, buy=True, sol=1.0, tok=1e6):
+        raw = (ct.TRADE_EVENT + mint_b + struct.pack("<QQ", int(sol * 1e9), int(tok * 1e6)) + bytes([buy])
+               + bytes([user]) * 32 + struct.pack("<q", ts))
+        return "Program data: " + base64.b64encode(raw + bytes(120 - len(raw))).decode()
+
+    def tx(bt, idx, events, err=None):
+        return {"blockTime": bt, "slot": 10, "transactionIndex": idx,
+                "meta": {"err": err, "logMessages": ["Program log: Instruction: Buy"] + events}}
+    page = [tx(1001, 9, [event(9, 1001)]),                                      # after the cut
+            tx(1000, 2, [event(2, 1000), event(3, 1000), event(4, 1000, buy=False)]),   # a bundle: three trades
+            tx(1000, 3, [event(5, 1000)], err={"InstructionError": [0, {"Custom": 6005}]}),   # failed
+            tx(None, 7, [event(6, 999), event(7, 1002)]),                       # no block time: each event's own
+            tx(1000, 1, [event(1, 1000)])]
+
+    class Rpc:
+        async def call(self, method, params):
+            return {"data": page, "paginationToken": None}
+    got = await ChainTape(Rpc()).last_trades(mint, 1000.5, 300, 6)
+    wallets = [str(Pubkey.from_bytes(bytes([k]) * 32)) for k in (6, 1, 2, 3, 4)]
+    assert [r[1] for r in got["rows"]] == wallets                    # oldest first; the bundle in its own order
+    assert [r[2] for r in got["rows"]] == [True, True, True, True, False] and got["complete"]
+    assert got["rows"][0][0] == 999.0 and all(r[3] == pytest.approx(1.0) and r[4] == pytest.approx(1e6)
+                                              for r in got["rows"])
+    sums = S.wallet_sums(got["rows"])
+    assert list(sums) == wallets and sums[wallets[4]][4] == pytest.approx(1e6)   # the sell's tokens
+
+
+async def test_two_looks_finishing_out_of_order():
+    d1, d2 = T0 + 100.0, T0 + 200.0
+    tape = FakeTape({"A": coin_trades("A", d1, seed=3), "B": coin_trades("B", d2, seed=4)})
+    rig = Rig(tape)
+    rig.sd._restored = True
+    rig.sd.recent = [(T0 - DAY, 0.25)]
+    rig.now = d2 + 1
+    rig.sd.on_look("A", d1, T0 - 900)
+    rig.sd.on_look("B", d2, T0 - 800)
+    job_a, job_b = rig.jobs
+    rig.jobs.clear()
+    await job_b                                       # B's read lands first
+    await job_a
+    rows = rig.rows()
+    assert rows["A"]["status"] == rows["B"]["status"] == S.SCORED
+    assert rows["B"]["cut_n"] == 1                    # A, the earlier look, wasn't scored yet: the cut had one score
+    assert rows["A"]["cut_n"] == 1                    # B came after A's D: never in A's cut
+    assert [x[0] for x in rig.sd.recent] == [T0 - DAY, d1, d2]
+    # the record: an earlier look added after a later one of the same coin still holds the wallets they share
+    rec = S.Record()
+    k2 = one_look(rec, "M", T0 + DAY, T0 + DAY - 60, ["w1", "w2"], R=T0 + DAY + 30, grad=True)
+    k1 = one_look(rec, "M", T0, T0 - 60, ["w1"], R=T0 + 30, grad=False)
+    assert [r[6] for r in rec.rows("w1", T0 + 2 * DAY)] == [k1] and [r[6] for r in rec.rows("w2", T0 + 2 * DAY)] == [k2]

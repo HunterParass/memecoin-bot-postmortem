@@ -341,12 +341,19 @@ def lookup(record: Record, sums: dict[str, list], mint: str, cut: float) -> dict
     return features(net, buyer, [record.rows(w, cut, exclude=mint) for w in wallets])
 
 
+def model_sha256(raw: bytes) -> str:
+    """The model file's SHA-256 with Windows line ends folded to "\n": a checkout that turned them into CRLF is the
+    same file (.gitattributes keeps it as committed too)."""
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+
+
 class Model:
     """The frozen score: research/quant/round2/sd300_model.json, refused unless its SHA-256 is the registered one."""
 
-    def __init__(self, path: Path | str = MODEL_FILE, sha256: str | None = MODEL_SHA256) -> None:
+    def __init__(self, path: Path | str | None = None, sha256: str | None = MODEL_SHA256) -> None:
+        path = MODEL_FILE if path is None else path
         raw = Path(path).read_bytes()
-        got = hashlib.sha256(raw).hexdigest()
+        got = model_sha256(raw)
         if sha256 and got != sha256:
             raise ValueError(f"{path}: SHA-256 {got[:12]}..., not the registered {sha256[:12]}... (the model is "
                              f"frozen: research/PAPER_TEST_SD300_NOV21.md)")
@@ -408,7 +415,12 @@ def grad_source(store, shadow=None, feed=None) -> Callable[[str], float | None]:
                 return float(rows[0]["ts"])
         except Exception:
             pass
-        g = getattr(shadow, "_grad", {}).get(mint) if shadow is not None else None
+        if shadow is None:
+            return None
+        g = getattr(shadow, "_grad", {}).get(mint)
+        if g is None:   # a trade's graduated_at (newest first: a re-triggered coin's latest trade)
+            g = next((t.graduated_at for t in reversed(getattr(shadow, "trades", []))
+                      if t.mint == mint and t.graduated_at is not None), None)
         return float(g) if g is not None else None
     return grad_of
 
@@ -440,6 +452,7 @@ class SD300:
         self._restored = False
         self._was_judged: set[tuple[str, float]] = set()   # the journal's, at the restore
         self._pruned_at = 0.0
+        self._checking: set[str] = set()                    # looks whose outcome the chain is being asked
 
     # --- state ---------------------------------------------------------------------------------------------------
 
@@ -536,6 +549,8 @@ class SD300:
             rows = got["rows"]
             rec.update(pages=got["pages"], txs=got["txs"], credits=got["credits"], n_trades=len(rows),
                        complete=got["complete"], capped=got["capped"])
+            if rows:   # how old the list's newest trade is at the cut (a lagging index shows here)
+                rec.update(newest_trade_ts=rows[-1][0], staleness_s=round(d - LAG_S - float(rows[-1][0]), 2))
             if not rows:
                 # a curve at 85% has had hundreds of trades: an empty answer is the index lagging, not a list
                 rec["status"] = "failed: empty answer"
@@ -543,7 +558,7 @@ class SD300:
             sums = wallet_sums(rows)
             self.record.add(rec["key"], mint, d, float(rec["trigger_ts"]), sums)
             self._save_look(rec["key"])
-            self.resolve(self.clock())
+            await self.settle(self.clock())
             x = lookup(self.record, sums, mint, d - LAG_S)
             score = self.model.score(x)
             cut, n_prev = cut_of(self.recent, d)
@@ -574,29 +589,86 @@ class SD300:
 
     # --- the outcomes ----------------------------------------------------------------------------------------------
 
-    def resolve(self, now: float) -> int:
-        """Make public the looks whose outcome is known: graduated within 4 h of the trigger (R = the graduation),
-        or 4 h past the trigger without one (R = the trigger + 4 h, a non-graduate)."""
-        n = 0
+    def _grad(self, mint: str) -> float | None:
+        try:
+            return self.grad_of(mint)
+        except Exception as exc:
+            log.debug("SD300: graduation of %s: %s", mint, exc)
+            return None
+
+    def _public(self, key: str, R: float, grad: bool) -> None:
+        self.record.resolve(key, R, grad)
+        try:
+            self._save_look(key)
+        except Exception as exc:
+            log.debug("SD300: journal: %s", exc)
+
+    def resolve(self, now: float) -> tuple[int, list[str]]:
+        """Make public the looks whose outcome the bot has heard: graduated within 4 h of the trigger (R = the
+        graduation), or heard of graduating after it (a non-graduate, R = the trigger + 4 h). Returns (how many, the
+        looks past the trigger + 4 h + the grace with no graduation heard: the chain decides those, `settle`)."""
+        n, ask = 0, []
         for key in list(self.record.pending):
             look = self.record.looks[key]
             end = look["trigger_ts"] + NOGRAD_S
-            try:
-                g = self.grad_of(look["mint"])
-            except Exception as exc:
-                log.debug("SD300: graduation of %s: %s", look["mint"], exc)
-                g = None
+            g = self._grad(look["mint"])
             if g is not None and look["trigger_ts"] <= g <= end:
-                self.record.resolve(key, g, True)
+                self._public(key, g, True)
+            elif g is not None and g > end and now >= end:
+                self._public(key, end, False)
             elif now >= end + RESOLVE_GRACE_S:
-                self.record.resolve(key, end, False)
+                ask.append(key)
+                continue
             else:
                 continue
             n += 1
+        return n, ask
+
+    async def settle(self, now: float) -> int:
+        """`resolve`, then the chain for the looks it can't decide: the bot may have been off when the coin graduated,
+        so a look is never called a non-graduate on silence. One getAccountInfo on the curve (1 credit): not complete,
+        a non-graduate (R = the trigger + 4 h); complete, it graduated: its time from the bot's sources, else the
+        curve's last trade (the completing buy; ~10 credits), and after the trigger + 4 h it counts as none. A read
+        that fails, or the RPC budget, leaves the look pending: tried again at the next pass (a later R is safe, an
+        earlier one never happens). Returns how many looks became public."""
+        n, ask = self.resolve(now)
+        for key in ask:
+            if key in self._checking or key not in self.record.pending:
+                continue
+            if self.tight():
+                self.book.note("outcome_reads_held_for_budget")
+                break
+            self._checking.add(key)
+            look = self.record.looks[key]
+            end = look["trigger_ts"] + NOGRAD_S
             try:
-                self._save_look(key)
+                done = await self.tape.curve_complete(look["mint"])
+                g = None
+                if done:
+                    g = self._grad(look["mint"])
+                    if g is None:
+                        g = await self.tape.completion_ts(look["mint"], now)
+                self.book.note("outcome_reads")
+            except asyncio.CancelledError:
+                raise
             except Exception as exc:
-                log.debug("SD300: journal: %s", exc)
+                log.debug("SD300: the outcome of %s from the chain: %s", look["mint"], exc)
+                self.book.note("outcome_reads_failed")
+                continue
+            finally:
+                self._checking.discard(key)
+            if key not in self.record.pending:
+                continue
+            if not done:
+                self._public(key, end, False)
+            elif g is None:
+                self.book.note("outcome_reads_no_time")   # complete, its time not found: pending, asked again
+                continue
+            elif g <= end:
+                self._public(key, max(float(g), look["trigger_ts"]), True)
+            else:
+                self._public(key, end, False)
+            n += 1
         return n
 
     async def once(self) -> int:
@@ -604,7 +676,7 @@ class SD300:
         now = self.clock()
         if not self._restored:
             self.restore(now)
-        self.resolve(now)
+        await self.settle(now)
         if now - self._pruned_at >= PRUNE_EVERY_S:
             self._pruned_at = now
             self.record.prune(now - KEEP_S)
@@ -629,10 +701,13 @@ def shadow_index(trades: list[dict]) -> dict[str, dict]:
 
 def outcome(rec: dict, trades: dict[str, dict]) -> tuple[str, dict | None]:
     """A decision's shadow trade: ("closed", trade) for a closed rule buy (the rows test T's read scores), "open"
-    (not resolved yet), "not a rule buy" (the book's replay never bought it) or "no shadow trade"."""
+    (not resolved yet), "not a rule buy" (the book's replay never bought it), "re-triggered" (the journal keeps one
+    shadow trade a coin, and a later trigger of the coin replaced this decision's) or "no shadow trade"."""
     t = trades.get(rec["mint"])
-    if t is None or abs(float(t.get("ts") or 0.0) - float(rec.get("trigger_ts") or -1e18)) > MATCH_S:
+    if t is None:
         return "no shadow trade", None
+    if abs(float(t.get("ts") or 0.0) - float(rec.get("trigger_ts") or -1e18)) > MATCH_S:
+        return "re-triggered", None
     if t.get("ret_pct") is not None:
         return "closed", t
     if t.get("no_entry"):
@@ -643,7 +718,9 @@ def outcome(rec: dict, trades: dict[str, dict]) -> tuple[str, dict | None]:
 def window(rows: list[dict], trades: dict[str, dict], start: float, now: float) -> dict:
     """What the read reads and whether it is due: the counted decisions (after the 7-day warm-up) in buy order (D);
     the first READ_N closed rule buys, once no earlier counted buy is still open; or, READ_DAYS after counting
-    starts, the counted rule buys made before then that have closed."""
+    starts, the counted rule buys made before then, once none of them is still open or a day later, whichever comes
+    first (so the read doesn't depend on the hour it is run). `kinds` counts every counted decision up to the last
+    read buy (the read's data gaps)."""
     c0 = start + WARMUP_S
     end = c0 + READ_DAYS * DAY
     counted = sorted((r for r in rows if c0 <= float(r["ts"]) < end), key=lambda r: float(r["ts"]))
@@ -661,11 +738,18 @@ def window(rows: list[dict], trades: dict[str, dict], start: float, now: float) 
         read = closed[:READ_N]
         if not any(k == "open" and float(r["ts"]) <= last for r, k, _ in buys):
             how, due = f"its first {READ_N} counted closed rule buys", True
-    if not due and now >= end:
+    if not due and now >= end and (not any(k == "open" for _, k, _ in buys) or now >= end + DAY):
         read = closed
         how, due = f"the counted rule buys closed in its {READ_DAYS} days", True
+    upto = float(read[-1][0]["ts"]) if read and how and how.startswith("its first") else end
+    kinds_read: dict[str, int] = {}
+    for r in counted:
+        if float(r["ts"]) <= upto:
+            k = outcome(r, trades)[0]
+            kinds_read[k] = kinds_read.get(k, 0) + 1
     return {"due": due, "how": how, "read": read, "closed": len(closed), "kinds": kinds, "counted": len(counted),
-            "open": sum(1 for b in buys if b[1] == "open"), "start": start, "counting_from": c0, "end": end}
+            "open": sum(1 for b in buys if b[1] == "open"), "start": start, "counting_from": c0, "end": end,
+            "kinds_read": kinds_read}
 
 
 def lift(rets: list[float], skip: list[bool]) -> float:
@@ -732,9 +816,14 @@ def boot_lift(rets: list[float], skip: list[bool], days: list[str], boot: int = 
 def verdict(w: dict, shuffles: int = SHUFFLES) -> tuple[str, list[str]]:
     """(the verdict, the lines printed with it) of a due window. Only the read calls this."""
     read = w["read"]
+    kr = w.get("kinds_read") or {}
+    head = (f"  counted decisions in the window {sum(kr.values())}: closed rule buys {kr.get('closed', 0)} "
+            f"({len(read)} read), still open {kr.get('open', 0)}, not a rule buy {kr.get('not a rule buy', 0)}, "
+            f"no shadow trade {kr.get('no shadow trade', 0)}, re-triggered (shadow trade replaced) "
+            f"{kr.get('re-triggered', 0)}")
     if len(read) < MIN_N:
-        return "INSUFFICIENT", [f"  {len(read)} counted closed rule buys, under the {MIN_N} the read needs: "
-                                f"INSUFFICIENT, final"]
+        return "INSUFFICIENT", [head, f"  {len(read)} counted closed rule buys, under the {MIN_N} the read needs: "
+                                      f"INSUFFICIENT, final"]
     scored = [(r, t) for r, _, t in read if r.get("status") == SCORED and r.get("flag") is not None]
     gaps: dict[str, int] = {}
     for r, _, _ in read:
@@ -746,8 +835,8 @@ def verdict(w: dict, shuffles: int = SHUFFLES) -> tuple[str, list[str]]:
     days = [day_of(float(r["ts"])) for r, _ in scored]
     ng = [t.get("graduated_at") is None for _, t in scored]
     if len(scored) < 2 or all(skip) or not any(skip):
-        return "NO GO", [f"  {len(read)} counted closed rule buys, {len(scored)} scored with a cut; skipped "
-                         f"{sum(skip)}: no lift to read", "  A GO is not real money."]
+        return "NO GO", [head, f"  {len(read)} counted closed rule buys, {len(scored)} scored with a cut; skipped "
+                               f"{sum(skip)}: no lift to read", "  A GO is not real money."]
     real = lift(rets, skip)
     p = shuffle_p(rets, skip, days, real, shuffles)
     order = sorted(range(len(rets)), key=rets.__getitem__)
@@ -759,6 +848,7 @@ def verdict(w: dict, shuffles: int = SHUFFLES) -> tuple[str, list[str]]:
     kp_ng = [g for g, s in zip(ng, skip) if not s]
     go = p < P_CUT and wo > 0
     lines = [
+        head,
         f"  {len(read)} counted closed rule buys on {len(set(days))} days; {len(scored)} scored with a cut, "
         f"{len(read) - len(scored)} left out (data gaps: " + (", ".join(f"{k} {v}" for k, v in sorted(gaps.items()))
                                                              or "none") + ")",
@@ -817,7 +907,8 @@ def mechanism_lines(rows: list[dict], start: float | None, now: float, closed: i
         + f"; skipped: rpc budget {by.get(SKIP_BUDGET, 0)}; reading now {by.get(FETCHING, 0)}",
         f"  the read: latency from the decision {_s(_med([r.get('latency_s') for r in rows]))} median, "
         f"{_s(_p90([r.get('latency_s') for r in rows]))} at 90%; pages {_s(_med([r.get('pages') for r in rows]), '')} "
-        f"median; trades {_s(_med([r.get('n_trades') for r in rows]), '')} median; stopped at the page cap "
+        f"median; trades {_s(_med([r.get('n_trades') for r in rows]), '')} median; the newest trade "
+        f"{_s(_med([r.get('staleness_s') for r in rows]))} before the cut (median); stopped at the page cap "
         f"{sum(1 for r in rows if r.get('capped'))}; credits {sum(r.get('credits') or 0 for r in rows):,}"
         + (f" ({credits_24h:,.0f} in the last 24 h)" if credits_24h is not None else ""),
     ]
@@ -847,6 +938,12 @@ def credits_24h(store, now: float) -> float:
 def doctor_lines(store, cfg, now: float) -> list[tuple[bool | None, str]]:
     """`memebot doctor`: one line, counts only, with SD300's RPC credits over the last 24 h."""
     on = bool(getattr(getattr(cfg, "paper_tests", None), TEST, False))
+    if on:
+        try:
+            Model()
+        except Exception as exc:   # the bot leaves SD300 off then: say so, with the real reason
+            return [(False, f"paper test {NAME}: OFF, its model file fails its check ({exc}). Restore it: "
+                            f"git checkout -- research/quant/round2/sd300_model.json, then restart the bot")]
     try:
         book = Book(store, TEST)
         start, rows = book.started(), book.rows()
