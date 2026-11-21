@@ -52,7 +52,7 @@ def test_the_windows_and_bars_match_the_scripts():
         script = {"night": "night_test.py", "paceconfirm": "pace_week_study.py", "slots": "slot_test.py",
                   "levels": "entry_level_test.py", "entities": "nevergrad_entry_study.py",
                   "graduates": "graduates_test.py", "crowd": "crowd_test.py", "busy": "busy_test.py",
-                  "pattern": "week_pattern_test.py", "l99": "paper_test_read.py"}[name]
+                  "pattern": "week_pattern_test.py", "l99": "paper_test_read.py", "sd300": "sd300_read.py"}[name]
         assert file in (RESEARCH / script).read_text(encoding="utf-8"), name
 
 

@@ -127,3 +127,64 @@ class ChainTape:
         rows = [k[4] for k in keyed]
         complete = token is None and len(rows) <= want
         return rows[-want:], complete
+
+    async def last_trades(self, mint: str, until_s: float, n: int = 300, max_pages: int = 6,
+                          commitment: str = "confirmed") -> dict:
+        """Paper test SD300 (strategy/sd300.py): the coin's last `n` curve trades with a block time at or before
+        `until_s`, oldest first, read 100 transactions a page (newest first) until `n` trades, the history's end or
+        `max_pages`. Failed transactions are left out by the filter. Returns {"rows", "complete" (the list reaches
+        the coin's first trade), "capped" (stopped at the page cap), "pages", "txs", "credits"}."""
+        cfg: dict[str, Any] = {"transactionDetails": "full", "sortOrder": "desc", "limit": PAGE, "encoding": "json",
+                               "maxSupportedTransactionVersion": 1, "commitment": commitment,
+                               # block times are whole seconds: before floor(until) + 1 is at or before until
+                               "filters": {"blockTime": {"lt": int(math.floor(until_s)) + 1}, "status": "succeeded"}}
+        keyed: list[tuple] = []
+        token, pages, ntx, credits = None, 0, 0, 0
+        while pages < max_pages:
+            if token:
+                cfg["paginationToken"] = token
+            res = await self.rpc.call("getTransactionsForAddress", [bonding_curve_address(mint), cfg])
+            txs, token = _page(res)
+            pages += 1
+            ntx += len(txs)
+            cost = max(1, math.ceil(len(txs) / 100)) * CREDITS_PER_100
+            credits += cost
+            METER.add_credits(self.meter_tag, "getTransactionsForAddress", cost - CREDITS_PER_100)
+            for tx in txs:
+                if (tx.get("meta") or {}).get("err") is not None:   # failed: the filter's job, checked again
+                    continue
+                bt = tx.get("blockTime")
+                if bt is not None and float(bt) > until_s:             # likewise the block-time cut
+                    continue
+                for i, row in enumerate(trades_of(tx, mint)):
+                    if bt is None and row[0] > until_s:                # no block time: the trade's own time cuts
+                        continue
+                    keyed.append((float(bt if bt is not None else row[0]), int(tx.get("slot") or 0),
+                                  int(tx.get("transactionIndex") or 0), i, row))
+            if not token or not txs or len(keyed) >= n:
+                break
+        keyed.sort(key=lambda k: k[:4])
+        rows = [k[4] for k in keyed]
+        ended = token is None or not txs
+        return {"rows": rows[-n:], "complete": ended and len(rows) <= n, "capped": not ended and len(rows) < n,
+                "pages": pages, "txs": ntx, "credits": credits}
+
+    async def curve_complete(self, mint: str, commitment: str = "confirmed") -> bool:
+        """Whether the coin's bonding curve has completed (it graduated): one getAccountInfo, 1 credit. Raises when
+        the account can't be read."""
+        res = await self.rpc.call("getAccountInfo", [bonding_curve_address(mint),
+                                                     {"encoding": "base64", "commitment": commitment}])
+        data = ((res or {}).get("value") or {}).get("data")
+        try:
+            raw = base64.b64decode(data[0]) if isinstance(data, list) and data else b""
+        except (TypeError, ValueError):
+            raw = b""
+        if len(raw) <= 48:
+            raise RuntimeError(f"the curve account of {mint[:8]} is unreadable")
+        return bool(raw[48])
+
+    async def completion_ts(self, mint: str, now: float, max_pages: int = 2) -> float | None:
+        """A completed curve's graduation time: its last trade (the completing buy; after it every trade fails), from
+        the newest transactions (~10 credits a page). None when the pages hold no trade."""
+        got = await self.last_trades(mint, now, 1, max_pages)
+        return float(got["rows"][-1][0]) if got["rows"] else None

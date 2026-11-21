@@ -453,6 +453,29 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             console.print("[yellow]Paper test L99 is idle: it needs the on-chain curve feed "
                           "(strategies.boost.scan_source fallback or chain; changing that starts a new certification "
                           "test: tell Claude first).[/]")
+        if cfg.mode == "paper" and cfg.paper_tests.sd300 and "helius" in host_of(cfg.api.rpc_url):
+            # Nov 21: paper test SD300 (research/PAPER_TEST_SD300_NOV21.md), a flag on BOOST's buys, on a client of
+            # its own (getTransactionsForAddress is Helius's): its reads never queue with BOOST's. No executor
+            from .data.chain_tape import ChainTape
+            from .data.solana_rpc import SolanaRpc
+            from .strategy.paper_tests import Book
+            from .strategy.sd300 import METER_TAG, SD300, grad_source
+
+            sd_rpc = SolanaRpc(cfg.api.rpc_url, 2.0, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=0)
+            sd_rpc.meter_tag = METER_TAG
+            clients.append(sd_rpc)
+            sd_tape = ChainTape(sd_rpc)
+            sd_tape.meter_tag = METER_TAG
+            try:   # the frozen model is checked by its SHA-256: a changed file leaves the test off, never the bot
+                engine.sd300 = SD300(Book(store, "sd300"), sd_tape, clock=engine.clock.now, spawn=engine._spawn,
+                                     grad_of=grad_source(store, engine.shadow,
+                                                         feed if bc.scan_source != "board" else None))
+                console.print("Paper test SD300 (the sudden-death filter, a flag on BOOST's buys) is running: it "
+                              "never changes a buy, `memebot sd300`")
+            except (OSError, ValueError) as exc:
+                console.print(f"[yellow]Paper test SD300 is off: {exc}[/]")
+        elif cfg.mode == "paper" and cfg.paper_tests.sd300:
+            console.print("[yellow]Paper test SD300 is idle: it needs a Helius RPC (HELIUS_API_KEY in .env).[/]")
         if (bc.insider_alarm or bc.insider_alarm_watch) and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             from .data.solana_rpc import SolanaRpc
             from .strategy.insider_alarm import InsiderAlarm
@@ -2685,6 +2708,10 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
 
         for ok, text in paper_test_lines(store, cfg, now):   # the registered paper tests (Nov 15): counts only
             line(ok, text)
+        from .strategy.sd300 import doctor_lines as sd300_lines
+
+        for ok, text in sd300_lines(store, cfg, now):   # paper test SD300 (Nov 21): counts and its credits only
+            line(ok, text)
         from .utils.usage import doctor_lines as usage_lines
 
         for ok, text in usage_lines(store, cfg.api, now):   # the month's RPC credits against the budget (Oct 26)
@@ -2773,6 +2800,19 @@ def cmd_paper_test(args: argparse.Namespace) -> int:
 
     argv = [args.test, "--config", args.config] + (["--db", args.db] if getattr(args, "db", None) else [])
     return paper_test_read.main(argv)
+
+
+def cmd_sd300(args: argparse.Namespace) -> int:
+    """`memebot sd300` (Nov 21; research/PAPER_TEST_SD300_NOV21.md): the paper test's mechanism (counts and timings,
+    no result) until its read is due, then its one verdict (research/sd300_read.py, the read-once registry)."""
+    import sys
+
+    research = str(Path(__file__).resolve().parents[1] / "research")
+    if research not in sys.path:
+        sys.path.insert(0, research)
+    import sd300_read
+
+    return sd300_read.main(["--config", args.config] + (["--db", args.db] if getattr(args, "db", None) else []))
 
 
 def cmd_feature_report(args: argparse.Namespace) -> int:
@@ -3204,6 +3244,10 @@ def main(argv: list[str] | None = None) -> int:
                                        f"then its one verdict")
         tp.add_argument("--db", help="journal path (default: storage.db_path)")
         tp.set_defaults(fn=cmd_paper_test, test=name)
+    sdp = sub.add_parser("sd300", help="paper test SD300 (the sudden-death filter, a flag on BOOST's buys): mechanism "
+                                       "only until its read is due, then its one verdict")
+    sdp.add_argument("--db", help="journal path (default: storage.db_path)")
+    sdp.set_defaults(fn=cmd_sd300)
     rc = sub.add_parser("reconcile", help="live: the books against the wallet (drift, tokens, vault); accept a "
                                           "deposit, withdrawal or airdrop as yours")
     rc.add_argument("action", nargs="?", choices=["show", "accept", "rebase"], default="show",

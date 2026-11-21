@@ -51,12 +51,14 @@ RECORDS = {"night": ("night_test_verdict.json", "night"), "paceconfirm": ("pace_
            "slots": ("slot_test_verdict.json", "slots"), "levels": ("entry_level_test_verdict.json", "entry_level"),
            "entities": ("entities_verdict.json", "T"), "graduates": ("graduates_test_verdict.json", "graduates_h1"),
            "crowd": ("crowd_test_verdict.json", "C"), "busy": ("busy_test_verdict.json", "V"),
-           "pattern": ("week_pattern_verdict.json", "W"), "l99": ("l99_test_verdict.json", "L99")}
+           "pattern": ("week_pattern_verdict.json", "W"), "l99": ("l99_test_verdict.json", "L99"),
+           "sd300": ("sd300_test_verdict.json", "SD300")}
 COMMANDS = {"night": "/research night", "paceconfirm": "/research paceconfirm", "slots": "/research slots",
             "levels": "/research levels", "entities": "/research entities",
             "graduates": "python research/graduates_test.py", "crowd": "/research crowd", "busy": "/research busy",
-            "pattern": "/research pattern", "l99": "/research l99"}
-PAPER_TESTS = ("l99",)    # the registered paper tests (strategy/paper_tests.py): listed once they have started
+            "pattern": "/research pattern", "l99": "/research l99", "sd300": "/research sd300"}
+# the registered paper tests (strategy/paper_tests.py, strategy/sd300.py): listed once they have started
+PAPER_TESTS = ("l99", "sd300")
 
 
 @dataclass
@@ -275,6 +277,11 @@ def paper_statuses(store, now: float) -> list[TestStatus]:
             book = pt.Book(store, name)
             start = book.started()
             if start is None:
+                continue
+            if name == "sd300":   # a flag on BOOST's buys: its count is the shadow book's closed rule buys
+                from .strategy import sd300
+
+                out.append(TestStatus(name, *sd300.status(book.rows(), store.shadow_load(start - DAY), start, now)))
                 continue
             out.append(TestStatus(name, *pt.status(name, book.rows(), start, now)))
         except Exception:   # a journal without the table (a test's fake store): left off the list
