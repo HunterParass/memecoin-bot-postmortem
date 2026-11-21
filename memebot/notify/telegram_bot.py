@@ -71,6 +71,9 @@ RESEARCH = {
     "entities": [["-m", "memebot", "--config", "{config}", "export-shadow", "{export}"],
                  ["research/nevergrad_entry_study.py", "--config", "{config}", "--entities", "{export}"]],
 }
+# Nov 21 (the owner: one place, the phone): /doctor runs `memebot doctor` here, as the PC would, and sends its output.
+# Mechanism only, like the PC's: the keys by name, never their values (and masked again before sending).
+DOCTOR = [["-m", "memebot", "--config", "{config}", "doctor"]]
 # /switch: the trading switches a pre-registered test decides, each with the one value its test froze (nothing from
 # the message reaches config.yaml but the name and on/off). Changing one starts a new certification test.
 SWITCHES = {
@@ -88,6 +91,7 @@ VERDICT_LINE = re.compile(r"verdict|->|not read|not enough|not yet|holds|adopt|p
 HELP = (
     "memebot commands:\n"
     "/today - one screen: what to do today, what's broken, the next test, health (no results)\n"
+    "/doctor - the health check (memebot doctor), run on the PC and sent here\n"
     "/status - equity & state\n/positions - open positions\n/report - performance\n"
     "/scorecard - the BOOST numbers that matter, next to the history\n"
     "/pause - stop new entries\n/resume - allow new entries\n/sell <symbol|mint> - sell one\n"
@@ -544,6 +548,12 @@ class TelegramCommander:
             return await self._update(args, code)
         if cmd == "/switch":
             return await self._switch(args, code)
+        if cmd == "/doctor":
+            if getattr(self, "_research_running", False):
+                return "A test or a doctor run is already running; its output follows when it's done."
+            self._research_running = True
+            e._spawn(self._research("doctor", DOCTOR))
+            return "Running memebot doctor; its output follows (a minute or so)."
         if cmd == "/research":
             name = args[0].lower() if args else ""
             if name not in RESEARCH:
@@ -557,7 +567,7 @@ class TelegramCommander:
                     + ("; the export comes first)." if name == "entities" else ")."))
         return f"Unknown command {cmd}. /help lists commands."
 
-    async def _research(self, name: str) -> None:
+    async def _research(self, name: str, steps: list[list[str]] | None = None) -> None:
         """Run a /research test (RESEARCH) and send its output, a few messages long at most. The whole output is
         saved on the PC first (logs/research/), secrets masked as in the logs, and a cut message says where; a cut
         output sends its verdict lines first (second review, Oct 19: it said the rest was "in the bot's window",
@@ -570,14 +580,14 @@ class TelegramCommander:
             export = f"research/shadow_{time.strftime('%Y%m%d', time.gmtime())}.csv"
             out = []
             config = str(Path(self.engine.config_path or "config.yaml").resolve())
-            for step in RESEARCH[name]:
+            for step in steps or RESEARCH[name]:
                 argv = [sys.executable, *(a.replace("{export}", export).replace("{config}", config) for a in step)]
                 code, text = await asyncio.to_thread(run_research, argv)
                 out.append(text.strip())
                 if code != 0:
                     out.append(f"(stopped: exit code {code})")
                     break
-            text = redact(f"/research {name}\n" + "\n\n".join(out), secrets)
+            text = redact(f"/{name if steps else 'research ' + name}\n" + "\n\n".join(out), secrets)
             saved = None
             try:
                 folder = Path(self.engine.cfg.storage.log_dir) / "research"
@@ -589,7 +599,7 @@ class TelegramCommander:
                 log.warning("couldn't save the /research output: %s", exc)
             await self.reply_long(text, saved)
         except Exception as exc:
-            await self.reply(redact(f"/research {name} failed: {exc}", secrets))
+            await self.reply(redact(f"/{name if steps else 'research ' + name} failed: {exc}", secrets))
         finally:
             self._research_running = False
 
