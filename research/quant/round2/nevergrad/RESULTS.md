@@ -270,6 +270,49 @@ positive in 6+ of 8 folds on both returns; of the 58 "never graduates" variants,
   not to hold live, perhaps 60%. The size will be smaller than +4.8: I would expect +1 to +3 points a buy forward,
   which alone does not make today's rule pay; B's farmer half has the better live evidence (F).
 
+## 7. Follow-up: A on the wallet record alone, from cheaper registries (variants 92-101)
+
+Asked by the coordinator after r2-live's costing (the full registry is ~2.5M credits a month; the free headroom is
+~0.14M). Same walk-forward as A, refitted in every fold: a ridge logistic for "sudden death" on the `x_*` features
+only (no `w_*`, no `w_stale`), every standard look of the earlier weeks, skip the top 30%. Only the registry behind
+the lookup changes. The looked-at coin's own wallet list comes from all its trades up to the decision, except in
+(e), where it too comes from the tape. `ng_reg2.py`, `ng_x2.py`, `ng_tape.py`, `ng_cuts.py`; `out_cuts.txt`.
+
+Credits = trades fetched / 100 x 10 a page x 30 days (r2-live's figure). "In the data" is at this data's 145 looks
+a day; "live" scales the look-based cuts to r2-live's ~58 looks a day.
+
+| registry built from | lift `ret` (90%) | folds | lift `ret_look` (90%) | folds | kept | trades fetched a day | credits a month: in the data / live | shuffle test (6,000), `ret` / `ret_look` |
+|---|---|---|---|---|---|---|---|---|
+| every coin that crossed 60% (A's registry) | +4.62 (+2.45 to +7.25) | 7/8 | +4.38 (+2.14 to +6.86) | 7/8 | 70% | 833,858 | 2,501,574 | 0.00017 / 0.00017 |
+| (a) the coins the bot looked at, to 1 h after the trigger | +4.59 (+2.36 to +7.16) | 7/8 | +4.25 (+1.93 to +6.70) | 7/8 | 71% | 196,054 | 588,163 / ~235,000 | not run |
+| (a') every coin that reached 85% | +4.23 (+1.96 to +6.94) | 5/8 | +3.95 (+1.59 to +6.43) | 5/8 | 70% | 506,129 | 1,518,386 | not run |
+| (b) every coin that reached 75% | +4.64 (+2.38 to +7.34) | 6/8 | +4.33 (+1.96 to +6.78) | 6/8 | 70% | 624,892 | 1,874,676 | not run |
+| (c) every coin, its 20 biggest buyers only | +2.64 (+1.05 to +4.31) | 7/8 | +2.83 (+1.09 to +4.57) | 7/8 | 67% | 833,858 (stores 163,429) | 2,501,574 | not run |
+| (c') looked-at coins, 20 biggest buyers | +4.15 (+1.86 to +6.53) | 6/8 | +3.86 (+1.68 to +6.06) | 6/8 | 64% | 196,054 (stores 27,177) | 588,163 / ~235,000 | not run |
+| (d) looked-at coins, only the trades up to the look | +4.33 (+2.04 to +6.77) | 7/8 | +4.31 (+1.78 to +6.91) | 7/8 | 68% | 159,951 | 479,852 / ~192,000 | 0.00033 / 0.0015 |
+| (d') the same, 20 biggest buyers | +4.49 (+2.32 to +6.88) | 7/8 | +4.22 (+2.00 to +6.42) | 7/8 | 65% | 159,951 (stores 21,266) | 479,852 / ~192,000 | not run |
+| **(e) looked-at coins, the last 300 trades before the look (the bot's tape)** | **+4.14 (+2.03 to +6.41)** | 6/8 | **+4.26 (+1.99 to +6.76)** | 6/8 | 66% | 36,555 | **109,666 / ~44,000** | 0.00050 / 0.00067 |
+| (e') the same, the last 600 trades | +3.58 (+1.67 to +5.82) | 6/8 | +4.12 (+1.93 to +6.51) | 6/8 | 67% | 65,591 | 196,772 / ~79,000 | not run |
+
+- **The registry keeps its meaning when it is built only from the coins the bot looks at.** Those are the coins
+  that reach 85%, which is where the wallets that matter trade. Cutting the coin set from 1,328 a day to 145 costs
+  nothing measurable (+4.62 to +4.59).
+- **A wallet cut saves storage, not credits** (the page fetch returns every trade of the coin), and on the full coin
+  set it loses the signal (c: +2.64).
+- **(e) fits the free plan**: ~110,000 credits a month at this data's look rate, ~44,000 at the live rate, and
+  nothing at all if the 300-trade tape the bot already fetches at its look is the one stored. It keeps the lift
+  lines of the bar (+4.14 / +4.26, intervals above zero, 6 of 8 folds on both, 66% kept), and the kept buys make
+  +0.10% / -0.04% a buy.
+- **But (e) does not clear the count-adjusted shuffle test:** with 101 variants the line is p < 0.000495; (e) has
+  0.00050 on `ret` and 0.00067 on `ret_look` (2 and 3 of 6,000 shuffles reach it). (d) misses on `ret_look`
+  (0.0015). Only the full registry clears it here. A registry made of the bot's own looks also follows the day's
+  mood more (the shuffles' mean rises from +0.5 to +0.9 for (d)), which is why its test is harder.
+- (e) is weaker in the last 12 days than A was (Sep 25 - Oct 6: +2.33; full x-only +1.09; A +3.13), and (e') with
+  twice the tape is not better than (e), so the 300 is not a tuned number but it is not a stable one either.
+- **Read:** (e) is the version to put in a forward paper test on the free plan: same mechanism, ~1/20 of the
+  credits, about 85-90% of the lift in this data, the bar's lift lines met and its shuffle line missed by a hair.
+  Paying for the full registry buys the last half point and the cleaner statistics, not a different filter.
+
 ## Files
 
 - `ng_registry.py`: the (wallet, coin) record with the time each coin's outcome became public.
