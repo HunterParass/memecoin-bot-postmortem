@@ -117,6 +117,11 @@ CREATE INDEX IF NOT EXISTS idx_buyback_ts ON buyback_probes(ts);
 CREATE TABLE IF NOT EXISTS paper_tests (test TEXT NOT NULL, mint TEXT NOT NULL, ts REAL NOT NULL, data TEXT NOT NULL,
                                         PRIMARY KEY (test, mint));
 CREATE INDEX IF NOT EXISTS idx_paper_tests_ts ON paper_tests(test, ts);
+-- Paper test SD300's wallet record (Nov 21, strategy/sd300.py; research/PAPER_TEST_SD300_NOV21.md): one row a look the
+-- test fetched (its last 300 curve trades summed by wallet, and the look's outcome time R once public). Pruned after
+-- 8 days: only the last 7 days are ever looked up. The test's decisions are rows of paper_tests.
+CREATE TABLE IF NOT EXISTS sd300_record (look TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_sd300_record_ts ON sd300_record(ts);
 -- Every order attempt, step by step (execution/attempts.py; research/STATUS.md section 3, the eleventh review's
 -- timings): each try of each buy and sale, refusals before sending included, live and paper (simulated=1). Kept
 -- forever (never pruned): the first live stage's pause rules read it. <step>_at is the wall clock, <step>_mono
@@ -723,6 +728,19 @@ class Store:
         rows = self.conn.execute("SELECT data FROM paper_tests WHERE test = ? AND ts >= ? ORDER BY ts",
                                  (test, since)).fetchall()
         return [json.loads(r["data"]) for r in rows]
+
+    def sd300_record_put(self, look: str, ts: float, data: dict) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO sd300_record(look, ts, data) VALUES (?,?,?)", (look, ts, _json(data)))
+        self.conn.commit()
+
+    def sd300_record_rows(self, since: float = 0.0) -> list[dict]:
+        rows = self.conn.execute("SELECT data FROM sd300_record WHERE ts >= ? ORDER BY ts", (since,)).fetchall()
+        return [json.loads(r["data"]) for r in rows]
+
+    def sd300_record_prune(self, before: float) -> int:
+        n = self.conn.execute("DELETE FROM sd300_record WHERE ts < ?", (before,)).rowcount
+        self.conn.commit()
+        return n
 
     def candles_put(self, mint: str, ts: float, data: dict) -> None:
         self.conn.execute("INSERT OR REPLACE INTO shadow_candles(mint, ts, data) VALUES (?,?,?)",

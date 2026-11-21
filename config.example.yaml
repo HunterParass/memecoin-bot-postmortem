@@ -205,6 +205,7 @@ paper:
 
 paper_tests:                      # registered paper tests with books of their own (research/PAPER_TESTS_NOV15.md)
   l99: true                       # the late-curve rule on the 5-s look; never touches BOOST's trades (`memebot l99`)
+  sd300: true                     # the sudden-death filter as a flag on today's buys; never changes a buy (`memebot sd300`)
 
 notify:
   email_enabled: true             # needs EMAIL_ADDRESS + EMAIL_APP_PASSWORD in .env (memebot test-email)

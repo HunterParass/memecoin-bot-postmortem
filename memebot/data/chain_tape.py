@@ -127,3 +127,39 @@ class ChainTape:
         rows = [k[4] for k in keyed]
         complete = token is None and len(rows) <= want
         return rows[-want:], complete
+
+    async def last_trades(self, mint: str, until_s: float, n: int = 300, max_pages: int = 6,
+                          commitment: str = "confirmed") -> dict:
+        """Paper test SD300 (strategy/sd300.py): the coin's last `n` curve trades with a block time at or before
+        `until_s`, oldest first, read 100 transactions a page (newest first) until `n` trades, the history's end or
+        `max_pages`. Failed transactions are left out by the filter. Returns {"rows", "complete" (the list reaches
+        the coin's first trade), "capped" (stopped at the page cap), "pages", "txs", "credits"}."""
+        cfg: dict[str, Any] = {"transactionDetails": "full", "sortOrder": "desc", "limit": PAGE, "encoding": "json",
+                               "maxSupportedTransactionVersion": 1, "commitment": commitment,
+                               # block times are whole seconds: before floor(until) + 1 is at or before until
+                               "filters": {"blockTime": {"lt": int(math.floor(until_s)) + 1}, "status": "succeeded"}}
+        keyed: list[tuple] = []
+        token, pages, ntx, credits = None, 0, 0, 0
+        while pages < max_pages:
+            if token:
+                cfg["paginationToken"] = token
+            res = await self.rpc.call("getTransactionsForAddress", [bonding_curve_address(mint), cfg])
+            txs, token = _page(res)
+            pages += 1
+            ntx += len(txs)
+            cost = max(1, math.ceil(len(txs) / 100)) * CREDITS_PER_100
+            credits += cost
+            METER.add_credits(self.meter_tag, "getTransactionsForAddress", cost - CREDITS_PER_100)
+            for tx in txs:
+                if float(tx.get("blockTime") or 0) > until_s:   # the filter's own job; checked again here
+                    continue
+                for i, row in enumerate(trades_of(tx, mint)):
+                    keyed.append((float(tx.get("blockTime") or row[0]), int(tx.get("slot") or 0),
+                                  int(tx.get("transactionIndex") or 0), i, row))
+            if not token or not txs or len(keyed) >= n:
+                break
+        keyed.sort(key=lambda k: k[:4])
+        rows = [k[4] for k in keyed]
+        ended = token is None or not txs
+        return {"rows": rows[-n:], "complete": ended and len(rows) <= n, "capped": not ended and len(rows) < n,
+                "pages": pages, "txs": ntx, "credits": credits}

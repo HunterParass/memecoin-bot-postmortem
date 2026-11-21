@@ -358,6 +358,9 @@ class Engine:
         # the registered paper tests' drivers (Nov 15; strategy/late_curve.py): their own
         # books, no executor, no wallet. Nothing in BOOST reads them
         self.paper_tests: list = []
+        # Nov 21: paper test SD300 (strategy/sd300.py; research/PAPER_TEST_SD300_NOV21.md), a flag on BOOST's buys:
+        # told of each look the rule passed, it reads and scores in tasks of its own. Nothing in BOOST reads it
+        self.sd300 = None
         self.pump_channel = None    # PumpChannelWatch: pump.fun's developer channel (strategy/pump_channel_watch.py)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
@@ -2130,6 +2133,15 @@ class Engine:
                     f["rule_passes"] = list(st.features.get("rule_passes") or []) + [round(validated, 1)]
                 self.shadow.add_features(st, f)
         self._boost_rule_check = rule_check if skip is None or decision_class(skip) == "account" else "refused"
+        if self.sd300 is not None and st is not None and not again and (skip is None
+                                                                        or decision_class(skip) == "account"):
+            # the look's verdict is "bought" (the rule passed, whatever the account says): SD300 is told and
+            # returns at once (its read and score are a task of their own), so the buy below never waits on it
+            try:
+                self.sd300.on_look(t.mint, validated, st.ts, symbol=t.symbol, look_at=now, rule_check=rule_check,
+                                   decision=skip or "buying")
+            except Exception:
+                log.exception("paper test SD300: the look")
         if skip:
             # _boost_refused stays "": a gate reason _decision reads as "slots full" mustn't start a wait for a slot
             if st is not None and self.shadow is not None:
@@ -2332,6 +2344,13 @@ class Engine:
             except Exception:
                 log.exception("paper test %s: exits", getattr(test, "name", "?"))
         return n
+
+    async def sd300_once(self) -> int:
+        """Paper test SD300's minute pass: the looks whose outcome became public, the record pruned (never an
+        order). Returns the looks awaiting their outcome."""
+        if self.sd300 is None:
+            return 0
+        return await self.sd300.once()
 
     async def pump_channel_once(self) -> int:
         """New posts in pump.fun's developer channel, where its program changes are announced days ahead (Nov 8;
@@ -4133,6 +4152,10 @@ class Engine:
 
             tasks.append(asyncio.create_task(self._loop("paper_tests_look", self.paper_tests_look_once, LOOK_S)))
             tasks.append(asyncio.create_task(self._loop("paper_tests_exits", self.paper_tests_exits_once, PASS_S)))
+        if self.sd300 is not None:
+            from .strategy.sd300 import RESOLVE_EVERY_S
+
+            tasks.append(asyncio.create_task(self._loop("sd300", self.sd300_once, RESOLVE_EVERY_S)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:

@@ -1,0 +1,211 @@
+{
+ "name": "SD300: the free-plan sudden-death score (r2-nevergrad's (e), the audit's fixed registry)",
+ "spec": "research/PAPER_TEST_SD300_NOV21.md",
+ "rule": "x = clip((feature - median) / iqr, -3, 3), a missing feature (None or NaN) takes its median (x = 0); score = sum(coef * x) (no intercept); SKIP when the score is above the 70th percentile of the previous 7 days' rule buys' scores",
+ "features": [
+  {
+   "name": "x_known_b",
+   "median": 0.567235935706085,
+   "iqr": 0.26502726715686276,
+   "coef": -0.27551990831366846
+  },
+  {
+   "name": "x_known_held",
+   "median": 0.5160670603392252,
+   "iqr": 0.4626243911299612,
+   "coef": -0.2750423154142345
+  },
+  {
+   "name": "x_heavy_held",
+   "median": 0.047129503859312624,
+   "iqr": 0.11245132579068771,
+   "coef": -0.01231755036436866
+  },
+  {
+   "name": "x_heavy_b",
+   "median": 0.11004587155963302,
+   "iqr": 0.11758652451052315,
+   "coef": -0.10013009913405846
+  },
+  {
+   "name": "x_logn_b",
+   "median": 0.9829684897039817,
+   "iqr": 0.6351737889544887,
+   "coef": -0.08668316615269242
+  },
+  {
+   "name": "x_dead_held",
+   "median": 0.10478073921508706,
+   "iqr": 0.08765632055580595,
+   "coef": -0.001397330283602513
+  },
+  {
+   "name": "x_dead_b",
+   "median": 0.11281752097606748,
+   "iqr": 0.052861119120556396,
+   "coef": 0.1791769174628662
+  },
+  {
+   "name": "x_pnl_held",
+   "median": 0.12616605752391089,
+   "iqr": 0.2736046253860187,
+   "coef": -0.028047971511533838
+  },
+  {
+   "name": "x_pnl_b",
+   "median": 0.09829370129635741,
+   "iqr": 0.15624044075856997,
+   "coef": -0.04505333450110494
+  },
+  {
+   "name": "x_smart_b",
+   "median": 0.08943089430894309,
+   "iqr": 0.09722222222222224,
+   "coef": 0.008530377976952917
+  },
+  {
+   "name": "x_smart_held",
+   "median": 0.04529041631292603,
+   "iqr": 0.1161135918970224,
+   "coef": -0.06689405627984854
+  },
+  {
+   "name": "x_smart_n",
+   "median": 11.0,
+   "iqr": 13.0,
+   "coef": -0.09272674174461187
+  },
+  {
+   "name": "x_loser_b",
+   "median": 0.00980392156862745,
+   "iqr": 0.02241315842313098,
+   "coef": 0.10495922900823933
+  },
+  {
+   "name": "x_loser_held",
+   "median": 0.0010645096131987743,
+   "iqr": 0.010363593744695336,
+   "coef": -0.015274568333721787
+  },
+  {
+   "name": "x_dumper_held",
+   "median": 0.0,
+   "iqr": 0.000529046523708018,
+   "coef": -0.06912856412292753
+  },
+  {
+   "name": "x_holder_held",
+   "median": 0.0757301273891311,
+   "iqr": 0.17076596203299912,
+   "coef": -0.14474585246440658
+  },
+  {
+   "name": "x_top10_known",
+   "median": 2.0,
+   "iqr": 4.0,
+   "coef": 0.43582654882906496
+  },
+  {
+   "name": "x_top10_heavy",
+   "median": 0.0,
+   "iqr": 1.0,
+   "coef": -0.057016170360095896
+  },
+  {
+   "name": "x_top10_new_held",
+   "median": 0.22343591418307762,
+   "iqr": 0.2607956573218397,
+   "coef": -0.13840905857046706
+  },
+  {
+   "name": "x_sold_held",
+   "median": 0.277102043988293,
+   "iqr": 0.21130169669055515,
+   "coef": -0.02900304891460055
+  },
+  {
+   "name": "x_new_held",
+   "median": 0.4839329396607748,
+   "iqr": 0.4626243911299613,
+   "coef": 0.2750423154142342
+  },
+  {
+   "name": "x_overlap_max",
+   "median": 0.10077519379844961,
+   "iqr": 0.08579987865304886,
+   "coef": 0.3456568438632999
+  },
+  {
+   "name": "x_overlap_n",
+   "median": 12.0,
+   "iqr": 9.0,
+   "coef": -0.017799146011650533
+  },
+  {
+   "name": "x_overlap_dead",
+   "median": 0.06140350877192982,
+   "iqr": 0.05196708793032218,
+   "coef": -0.0025832069803915286
+  },
+  {
+   "name": "x_overlap_top5_dead",
+   "median": 0.0,
+   "iqr": 0.2,
+   "coef": 0.11094031241152172
+  },
+  {
+   "name": "x_top10_sold",
+   "median": 0.25,
+   "iqr": 0.1516203245440191,
+   "coef": 0.058996591059156486
+  },
+  {
+   "name": "x_top10_dead",
+   "median": 0.09999999999999998,
+   "iqr": 0.06228402032749858,
+   "coef": -0.08769613242280869
+  },
+  {
+   "name": "x_top10_pnl",
+   "median": 0.16172191905223093,
+   "iqr": 0.1789304185348407,
+   "coef": -0.02737599756893503
+  },
+  {
+   "name": "x_top10_smart",
+   "median": 1.0,
+   "iqr": 1.0,
+   "coef": 0.10007726488888825
+  }
+ ],
+ "intercept": -2.7196188149550466,
+ "ridge_C": 0.05,
+ "skip_share": 0.3,
+ "threshold_in_sample": 0.557090442123524,
+ "threshold_note": "the 70th percentile of the 2,835 eligible buys' in-sample scores, for reference only: the live cut is the rolling 7-day one",
+ "skip_share_in_sample": 0.3001763668430335,
+ "trained_on": {
+  "days": "all 48 old-history days, 2026-08-10 to 2026-10-06",
+  "rows": 5794,
+  "target_fast": 490,
+  "eligible_buys": 2835,
+  "population": "feats_all.parquet's standard-curve looks that said bought (ng_models.pop 'looks'), r2-nevergrad's population (qlab looks said bought, or eligible)",
+  "target": "fast: never graduated and the curve price 5 min after D under half the price at D (ng_wf.load, labels.parquet)"
+ },
+ "data": {
+  "x_e_fixed.parquet": "625e5d372f5460aa0ef8c57bb2125fb4ef8cc34e5ea2944fea90ef5f054ad003",
+  "feats_all.parquet": "fee1fc2e4365ac44f730cad72d29b673e62732ed6fc8179401e3e0b8dabe0501",
+  "labels.parquet": "d816116c073f00cf73d74ddac317a86b22af92d0040276e816efdbeb5f213749",
+  "source": "the r2-audit cache (fix_tape.py's output) and the r2-nevergrad cache, read only; the old history in ClaudeBot-data (Aug 10 - Oct 6)"
+ },
+ "code": {
+  "research/quant/round2/sd300_fit.py": "5b5da95ba0b1a5e6fe6b18b16369ea20ade855f6365c91f1b8fca687460bf943",
+  "research/quant/round2/audit/fix_tape.py": "bd7afd9ba080e12dfe9824b2261d7984dfd21aff810d161df1bed62a2ab43ae6",
+  "research/quant/round2/nevergrad/ng_x2.py": "762b7671802ec53127c8923ad1aeb6d926ecc9f5bcf8a8588efdb1a78d2aa8cb",
+  "research/quant/round2/nevergrad/ng_models.py": "61d9e6b39d7e362a6be31bcb1721becee3b8a82b331cc93c40726d4b51a7eb66",
+  "research/quant/round2/nevergrad/ng_null.py": "e9d02a565c47e830e1bd738a5c5dda16e490186b0ba7c5c4eac84ab15d03c191",
+  "research/quant/round2/nevergrad/ng_candidate.py": "34b0855fd9ccf9cd9125f2926ddbb07a35ee65f17a8fe3765c3a9b4d9c00a57d",
+  "research/quant/round2/nevergrad/ng_labels.py": "e429f38fb8b061c46d56a54ee8fef4aa5817a92859f30323201586f3b937213f",
+  "research/quant/round2/nevergrad/ng_feats.py": "0a50ad962158070d5f2a8d850e7dbcd4404cf3b2f21d8dba5ef2caeddc96682f"
+ }
+}

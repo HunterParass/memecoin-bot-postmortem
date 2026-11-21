@@ -772,6 +772,10 @@ class PaperTestsConfig(BaseModel):
     (strategy/late_curve.py): only on/off is a setting."""
 
     l99: bool = True     # the late-curve rule on the 5-s look (`memebot l99`)
+    # Nov 21 (the owner's "1"; research/PAPER_TEST_SD300_NOV21.md): the free-plan sudden-death filter as a flag on
+    # today's buys (strategy/sd300.py, `memebot sd300`). It records and scores; it never changes a buy. It needs
+    # paper mode and a Helius RPC (getTransactionsForAddress)
+    sd300: bool = True
 
 
 class NotifyConfig(BaseModel):
