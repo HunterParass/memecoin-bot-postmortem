@@ -27,7 +27,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 - Explain things to the owner in plain English (a beginner trader). Since Nov 7 ADHD MODE IS ON for every reply
   (the owner: "im too lazy to read all that"): .claude/skills/i-have-adhd/SKILL.md (MIT, ayghri/i-have-adhd):
   the next action first, numbered steps, 5 items a list at most, where things stand, real time estimates, no
-  preamble or closing lines. Off only on "stop adhd mode". Ask before outward-facing or hard-to-undo
+  preamble or closing lines. Off only on "stop adhd mode". Nov 21: never mix phone and PC steps in one ask ("every time you tell me to do a remote telegram command and then a PC only command a angel cries"): prefer Telegram only (/update, then /doctor); if a step needs the PC, put every step at the PC (memebot update, then memebot doctor). Ask before outward-facing or hard-to-undo
   actions. Certification and registered-test changes are the owner's decisions (propose, then build on a yes).
 - Outside reviews: ChatGPT ("Astra") used to review; put "Model: Astra" above each ChatGPT prompt and never shorten
   them. Since Oct 26 a Claude agent on Fable plays the reviewer (twelfth and thirteenth reviews). The owner prefers
