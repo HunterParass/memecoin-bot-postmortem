@@ -29,6 +29,9 @@ Rules (one tranche's params, `P`; None switches a rule off):
     ptrail_pct, ptrail_from_s   a pool trailing stop off the pool's high since g+ptrail_from_s
     pstop_x, pstop_from_s       a pool stop under pstop_x x the entry
     pdrop_pct, pdrop_s  sell when the pool falls pdrop_pct% within pdrop_s seconds (a dump starting)
+  any pool fill
+    max_stale_s         a pool fill whose last swap is older than this is unpriced (a decision inside a data hole;
+                        None: off). With no swap yet, a fill waits FIRST_SWAP_WAIT_S at most for the first one.
 """
 
 from __future__ import annotations
@@ -48,6 +51,7 @@ CACHE = HERE / "cache"
 CACHE_V = 5
 
 LAT = 2.0
+FIRST_SWAP_WAIT_S = 5.0     # a pool fill with no swap yet takes the first one only if it comes this soon (C1)
 CURVE_AFTER_T85_S = 245 * 60.0     # qlab.curve: trades to 245 min after the first 85%
 POOL_END = 900.0
 
@@ -58,7 +62,7 @@ DEFAULT = dict(
     judge_s=30.0, hold_x=1.1, hold_ref="G", judge_late_s=30.0, sell_above_x=None,
     sale_s=300.0, sale_agent=False, agent_from_s=294.0, agent_spent=None,
     ptp_x=None, ptp_from_s=0.0, ptrail_pct=None, ptrail_from_s=30.0, ptrail_arm_x=None, pstop_x=None,
-    pstop_from_s=30.0, pdrop_pct=None, pdrop_s=10.0, pdrop_from_s=30.0,
+    pstop_from_s=30.0, pdrop_pct=None, pdrop_s=10.0, pdrop_from_s=30.0, max_stale_s=None,
 )
 
 
@@ -103,10 +107,17 @@ def agent_flags(ts, wal, buy, sol, g):
     return flag, spent, agent
 
 
-def load_day(lab, day: str, cdf=None, c=None, refresh: bool = False, save: bool = True) -> list[dict]:
-    """The day's eligible buys with their curve trades (from 60 s before the entry) and pool swaps, cached."""
+def _cache_file(lab, day: str, clock: str) -> Path:
+    return CACHE / f"day_{day}_v{CACHE_V}_{Path(str(lab.DATA)).name}{'' if clock == 'recv' else '_' + clock}.pkl"
+
+
+def load_day(lab, day: str, cdf=None, c=None, refresh: bool = False, save: bool = True,
+             clock: str = "recv") -> list[dict]:
+    """The day's eligible buys with their curve trades (from 60 s before the entry) and pool swaps, cached. clock:
+    the pool swaps' clock (qlab.pools): 'recv', the old data's receive stamps (the default, as every study so far), or
+    'chain', each swap at its block's time (round 3's pool-holes: the stamps run up to minutes late)."""
     CACHE.mkdir(exist_ok=True)
-    f = CACHE / f"day_{day}_v{CACHE_V}_{Path(str(lab.DATA)).name}.pkl"
+    f = _cache_file(lab, day, clock)
     if f.exists() and not refresh:
         return pickle.loads(f.read_bytes())
     if cdf is None:
@@ -116,7 +127,7 @@ def load_day(lab, day: str, cdf=None, c=None, refresh: bool = False, save: bool 
     if len(e):
         cv = lab.curve(day, list(e["mint"]), c)
         gm = [m for m, g in zip(e["mint"], e["g"]) if not isnan(g)]
-        pl = lab.pools(gm, c) if gm else None
+        pl = (lab.pools(gm, c) if clock == "recv" else lab.pools(gm, c, clock=clock)) if gm else None
         if pl is not None and len(pl):
             # qlab.pools reads overlapping source files: every swap can come twice (found Nov 15 on discovery)
             pl = pl.drop_duplicates(["mint", "slot", "tx_index", "wallet", "is_buy", "sol", "tok"])
@@ -160,15 +171,15 @@ def load_day(lab, day: str, cdf=None, c=None, refresh: bool = False, save: bool 
     return out
 
 
-def load(lab, days: list[str], verbose: bool = False) -> list[dict]:
+def load(lab, days: list[str], verbose: bool = False, clock: str = "recv") -> list[dict]:
     cdf = None
     c = lab.con()
     out = []
     for d in days:
-        f = CACHE / f"day_{d}_v{CACHE_V}_{Path(str(lab.DATA)).name}.pkl"
+        f = _cache_file(lab, d, clock)
         if not f.exists() and cdf is None:
             cdf = lab.coins(lab.split_of(d))
-        out += load_day(lab, d, cdf, c)
+        out += load_day(lab, d, cdf, c, clock=clock)
         if verbose:
             print(d, len(out), flush=True)
     return out
@@ -182,9 +193,9 @@ def px_at(ts, px, t):
     return None if i < 0 else float(px[i])
 
 
-def curve_fill(lab, coin, d):
+def curve_fill(lab, coin, d, max_stale_s=None):
     """(price, venue, fill time) of a sale decided at d while on the curve: the curve's price 2 s later, or, if the
-    curve completed first, the pool's (its first swap if none is known by then)."""
+    curve completed first, the pool's (pool_fill_px: its first swap if none is known by then and it comes soon)."""
     # lab.fill_curve adds its own LATENCY_S; a stress test with a slower LAT adds the rest
     p = lab.fill_curve(coin["cts"], coin["cpx"], d + (LAT - lab.LATENCY_S), coin["g"])
     if p is not None:
@@ -193,18 +204,28 @@ def curve_fill(lab, coin, d):
     t = d + LAT
     if g is None or t < g:   # no curve trade known by then (no data): can't be priced
         return None, "curve", t
-    p = pool_fill_px(lab, coin, t)
+    p = pool_fill_px(lab, coin, t, max_stale_s)
     return p, "amm", max(t, g)
 
 
-def pool_fill_px(lab, coin, t):
+def pool_fill_px(lab, coin, t, max_stale_s=None):
+    """The pool price a fill at t gets: the last swap at or before t. With none yet, the first swap's price if it
+    comes within FIRST_SWAP_WAIT_S (the pool's reserves don't move without a trade); later than that the fill is
+    unpriced (None): Nov 21 (round 3, pool-holes; x-audit's C1), it used to take the first swap however late, up to
+    minutes after the decision, inside a data hole. max_stale_s: also unpriced when the last swap is older than
+    that (a decision inside a hole; off by default)."""
     g = coin["g"]
     pts, ppx = coin["pts"], coin["ppx"]
     if not len(pts):
         return None
-    p = lab.pool_px_at(pts, ppx, g, min(t, g + POOL_END))
-    if p is None:   # nothing traded in the pool by then: the first swap's price
-        p = float(ppx[0])
+    t = min(t, g + POOL_END)
+    p = lab.pool_px_at(pts, ppx, g, t)
+    if p is None:   # nothing traded in the pool by then: the first swap's price, if it comes soon
+        return float(ppx[0]) if pts[0] - t <= FIRST_SWAP_WAIT_S else None
+    if max_stale_s is not None:
+        i = int(np.searchsorted(pts, t, side="right")) - 1
+        if t - pts[i] > max_stale_s:
+            return None
     return p
 
 
@@ -346,14 +367,14 @@ def tranche(lab, coin, p):
         d, why = ce
         if coin["curve_end"] is not None and d + LAT > coin["curve_end"]:
             return None
-        px, venue, t = curve_fill(lab, coin, d)
+        px, venue, t = curve_fill(lab, coin, d, p.get("max_stale_s"))
         if px is None:
             return None
         return t, px, venue, why
     if coin["g"] is None or not len(coin["pts"]):
         return None
     d, why = pool_exit(coin, p)
-    px = pool_fill_px(lab, coin, d + LAT)
+    px = pool_fill_px(lab, coin, d + LAT, p.get("max_stale_s"))
     if px is None:
         return None
     return d + LAT, px, "amm", why

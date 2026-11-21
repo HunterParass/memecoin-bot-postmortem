@@ -1,0 +1,41 @@
+qlab.pool_flags on the 2835 eligible buys: 96 s
+held graduates 2345; a 30 s+ gap in g..g+330 on the chain clock: 66; dark feed (missing): 52; cut by the files' window: 8; live feed (quiet pool, not cut): 8
+first swap after g+30: 10; receive lag over 10 s / 30 s / 300 s: 404 / 183 / 17
+agrees with ph_census.py's chain-clock holes on 2345 of 2345
+dark holes by day: 2026-08-14 3, 2026-08-19 3, 2026-08-21 1, 2026-08-26 1, 2026-08-27 3, 2026-08-28 1, 2026-09-03 2, 2026-09-12 1, 2026-09-15 5, 2026-09-16 2, 2026-09-18 12, 2026-09-21 5, 2026-09-24 2, 2026-09-27 2, 2026-09-29 5, 2026-09-30 3, 2026-10-01 1
+dark holes by UTC hour: 06h 1, 08h 1, 10h 1, 11h 3, 12h 2, 13h 1, 14h 3, 15h 6, 16h 4, 17h 6, 18h 5, 19h 4, 20h 5, 21h 2, 22h 7, 23h 1
+where the dark gap starts (s after g): median 112; at g itself: 2; length median 102 s, max 251 s
+RPC windows (chain holes): the flag against the chain
+   dark False, cut False: 8 windows, 1 with real swaps the data lacks (~3 swaps, ~2 SOL)
+   dark False, cut True: 1 windows, 1 with real swaps the data lacks (~328 swaps, ~60 SOL)
+   dark True, cut False: 21 windows, 21 with real swaps the data lacks (~4625 swaps, ~1616 SOL)
+   DidXnLLX 2026-08-12 collector up   g+190..224 pulse 0.49 dark False cut False: chain ~3 swaps, 1.7 SOL (ok txs 3)
+   5MvZjMkB 2026-09-26 late start     g+0..36 pulse 0.87 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 0)
+   BvpbTNLD 2026-08-19 late start     g+0..141 pulse 0.97 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 1)
+   3eY3fYwq 2026-08-17 late start     g+0..67 pulse 0.98 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 1)
+   4Jtn6fxf 2026-08-10 late start     g+0..39 pulse 1.00 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 0)
+   7LJbfnUx 2026-08-19 collector up   g+193..228 pulse 1.00 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 0)
+   4dwc8JDj 2026-08-18 late start     g+0..51 pulse 1.02 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 0)
+   FHhPcCkR 2026-08-18 late start     g+0..68 pulse 1.03 dark False cut False: chain ~0 swaps, 0.0 SOL (ok txs 0)
+   3Wy7mCWM 2026-10-01 cut by window  g+178..330 pulse 1.38 dark False cut True: chain ~328 swaps, 59.6 SOL (ok txs 468)
+   98i1hN9C 2026-09-18 late start     g+0..154 pulse 0.00 dark True cut False: chain ~194 swaps, 42.8 SOL (ok txs 201)
+   DnbcqGi2 2026-08-14 collector down g+87..186 pulse 0.00 dark True cut False: chain ~249 swaps, 8.1 SOL (ok txs 7473)
+   CwZn8XcU 2026-09-16 collector down g+182..324 pulse 0.00 dark True cut False: chain ~282 swaps, 178.5 SOL (ok txs 605)
+   4pBpAeNK 2026-09-24 collector down g+213..324 pulse 0.00 dark True cut False: chain ~420 swaps, 78.4 SOL (ok txs 970)
+   6L5FyYXR 2026-08-19 collector down g+262..321 pulse 0.01 dark True cut False: chain ~317 swaps, 174.7 SOL (ok txs 1188)
+   BnACbjJ3 2026-09-18 collector up   g+34..138 pulse 0.01 dark True cut False: chain ~256 swaps, 93.9 SOL (ok txs 256)
+   HyVsaMTE 2026-09-18 collector up   g+175..280 pulse 0.01 dark True cut False: chain ~286 swaps, 84.9 SOL (ok txs 296)
+   7wfziwRX 2026-09-29 collector down g+218..325 pulse 0.01 dark True cut False: chain ~616 swaps, 51.1 SOL (ok txs 616)
+   91ryaCo5 2026-09-18 collector up   g+112..216 pulse 0.01 dark True cut False: chain ~452 swaps, 138.3 SOL (ok txs 1693)
+   BLoVgMLR 2026-09-21 cut by window  g+184..330 pulse 0.01 dark True cut False: chain ~234 swaps, 68.3 SOL (ok txs 319)
+   4JqE6Kec 2026-09-30 collector down g+266..330 pulse 0.02 dark True cut False: chain ~280 swaps, 219.1 SOL (ok txs 280)
+   DbpcPpeJ 2026-09-18 collector up   g+141..308 pulse 0.03 dark True cut False: chain ~569 swaps, 177.2 SOL (ok txs 589)
+   GnjE1nro 2026-09-12 collector down g+227..264 pulse 0.03 dark True cut False: chain ~61 swaps, 41.1 SOL (ok txs 61)
+   2MEocRat 2026-09-18 collector up   g+104..324 pulse 0.03 dark True cut False: chain ~54 swaps, 66.8 SOL (ok txs 62)
+   7TKRV4Sn 2026-08-14 collector down g+227..329 pulse 0.03 dark True cut False: chain ~81 swaps, 26.0 SOL (ok txs 81)
+   9ydSkZgm 2026-09-21 late start     g+0..251 pulse 0.06 dark True cut False: chain ~69 swaps, 88.1 SOL (ok txs 80)
+   8BnWWXtr 2026-09-27 collector up   g+289..330 pulse 0.07 dark True cut False: chain ~36 swaps, 21.1 SOL (ok txs 36)
+   FhXJAJPj 2026-09-21 collector up   g+132..176 pulse 0.08 dark True cut False: chain ~78 swaps, 26.7 SOL (ok txs 81)
+   H88Srjvu 2026-09-18 collector up   g+194..297 pulse 0.09 dark True cut False: chain ~51 swaps, 13.8 SOL (ok txs 51)
+   7Sj87Hw7 2026-09-03 collector up   g+253..330 pulse 0.12 dark True cut False: chain ~33 swaps, 14.8 SOL (ok txs 34)
+   GVhegCjH 2026-09-21 collector up   g+263..300 pulse 0.20 dark True cut False: chain ~6 swaps, 2.0 SOL (ok txs 6)

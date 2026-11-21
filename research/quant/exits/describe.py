@@ -31,7 +31,9 @@ def main():
                        ("g+30 < 1.1G (sold)", [c for c in grads if (xs.px_at(c["pts"], c["ppx"], c["g"] + 30) or 0) < 1.1 * G])):
         print(f"\n{label}: {len(grp)}; net % of a sale filled at g+s (mean / median / share > 0)")
         for s in moments:
-            v = [lab.net(c["entry_px"], xs.pool_fill_px(lab, c, c["g"] + s), "amm", 0, cost) for c in grp]
+            # Nov 21: a fill with no swap within FIRST_SWAP_WAIT_S of it is unpriced now (pool-holes): left out
+            fills = [(c, xs.pool_fill_px(lab, c, c["g"] + s)) for c in grp]
+            v = [lab.net(c["entry_px"], p, "amm", 0, cost) for c, p in fills if p is not None]
             print(f"  g+{s:<4} mean {statistics.mean(v):+7.2f}  median {statistics.median(v):+7.2f}  "
                   f"up {sum(x > 0 for x in v) / len(v):.0%}")
         hi = [max(c["ppx"][c["pts"] <= c["g"] + 898]) / c["entry_px"] for c in grp]
