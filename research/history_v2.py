@@ -251,7 +251,7 @@ def graduated_triggers() -> Path:
     con().sql(f"""COPY (SELECT DISTINCT mint, g FROM read_parquet([{src}])
                         WHERE kind = 'c' AND t85 IS NOT NULL AND g IS NOT NULL ORDER BY g, mint)
                   TO '{q(tmp)}' (FORMAT parquet)""")
-    os.replace(tmp, out)
+    hb.replace(tmp, out)
     return out
 
 
@@ -274,7 +274,7 @@ def pools_one(f: dict, grads: Path) -> str:
     if not span:   # no graduated trigger in this file's span: nothing to read in it
         c.sql(f"CREATE OR REPLACE TEMP TABLE none ({POOL_COLS}); COPY none TO '{q(tmp)}' (FORMAT parquet)")
         c.close()
-        os.replace(tmp, done)
+        hb.replace(tmp, done)
         write_json(side, {"fp": fp, "coins": 0, "swaps": 0})
         return f"{name}: no graduated trigger in its span"
     if done.exists() and had is None and pool_file_holds(c, done, span, f):
@@ -297,7 +297,7 @@ def pools_one(f: dict, grads: Path) -> str:
         ) TO '{q(tmp)}' (FORMAT parquet)""")
         n = c.sql(f"SELECT count(*) FROM read_parquet('{q(tmp)}')").fetchall()[0][0]
         c.close()
-        os.replace(tmp, done)
+        hb.replace(tmp, done)
         write_json(side, {"fp": fp, "coins": len(span), "swaps": n})
         return f"{name}: {n:,} PumpSwap swaps near migrations"
     finally:
@@ -422,7 +422,7 @@ COPY (SELECT 'c' AS kind, i.mint, i.t60 AS ts, i.px60 AS px, i.created, i.t85, i
       WHERE i.t85 IS NOT NULL AND p.ts >= i.t60 - 900 AND p.ts < i.t85 + 245 * 60)
 TO '{q(tmp)}' (FORMAT parquet);""")
     n = c.sql(f"SELECT count(*) FROM read_parquet('{q(tmp)}') WHERE kind = 'c'").fetchall()[0][0]
-    os.replace(tmp, out)
+    hb.replace(tmp, out)
     return n
 
 

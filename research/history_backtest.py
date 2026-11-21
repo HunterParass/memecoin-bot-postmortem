@@ -264,7 +264,20 @@ def write_whole(path: Path, blob: bytes) -> None:
     the next run took for a finished one and then couldn't read."""
     tmp = path.with_name(path.name + ".part")
     tmp.write_bytes(blob)
-    os.replace(tmp, path)
+    replace(tmp, path)
+
+
+def replace(src: Path | str, dst: Path | str, tries: int = 40, wait_s: float = 0.25) -> None:
+    """os.replace, retried on Windows' "Access is denied": an antivirus or the search indexer briefly holds a file
+    that was just written (Nov 21: the laptop's fresh-data pack stopped on pack_stamps.json). ~10 s at most."""
+    for i in range(tries):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait_s)
 
 
 def days_between(a: str, b: str, every: int = 1) -> list[str]:

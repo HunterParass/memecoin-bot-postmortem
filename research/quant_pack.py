@@ -92,7 +92,7 @@ def write_parts(c, select: str, order: str, base: Path) -> list[str]:
     size = tmp.stat().st_size
     if size <= MAX_FILE:
         dst = base.parent / (base.name + ".parquet")
-        os.replace(tmp, dst)
+        hb.replace(tmp, dst)
         c.sql("DROP TABLE wp")
         return [dst.relative_to(quant_dir()).as_posix()]
     tmp.unlink()
@@ -113,7 +113,7 @@ def write_parts(c, select: str, order: str, base: Path) -> list[str]:
     out = []
     for part in parts:
         dst = part.with_suffix(".parquet")
-        os.replace(part, dst)
+        hb.replace(part, dst)
         out.append(dst.relative_to(quant_dir()).as_posix())
     c.sql("DROP TABLE wp")
     return out
@@ -139,7 +139,7 @@ def copy_file(dst_rel: str):
         dst.parent.mkdir(parents=True, exist_ok=True)
         tmp = dst.parent / (dst.name + ".part")
         shutil.copyfile(src, tmp)
-        os.replace(tmp, dst)
+        hb.replace(tmp, dst)
         return [dst_rel]
     return make
 

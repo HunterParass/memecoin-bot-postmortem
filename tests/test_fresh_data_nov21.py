@@ -343,3 +343,32 @@ def test_combine_puts_both_packs_in_one_folder_and_changes_neither(fresh, tmp_pa
     assert not (dst / "costs.json").is_symlink()          # qlab rewrites it: a copy, so the old pack's stays
     (dst / "costs.json").write_text('{"x": 1}')
     assert (old / "costs.json").read_text() == "{}"
+
+
+def test_replace_retries_a_windows_access_denied(tmp_path, monkeypatch):
+    """Nov 21, the laptop: the pack stopped on "[WinError 5] Access is denied" replacing pack_stamps.json (an
+    antivirus or the indexer holding the file just written). The replace now retries for a few seconds."""
+    import history_backtest as hb
+
+    real, calls = hb.os.replace, []
+
+    def flaky(src, dst):
+        calls.append(dst)
+        if len(calls) < 3:
+            raise PermissionError(5, "Access is denied")
+        real(src, dst)
+    monkeypatch.setattr(hb.os, "replace", flaky)
+    monkeypatch.setattr(hb.time, "sleep", lambda s: None)
+    dst = tmp_path / "pack_stamps.json"
+    hb.write_whole(dst, b"{}")
+    assert dst.read_bytes() == b"{}" and len(calls) == 3 and not (tmp_path / "pack_stamps.json.part").exists()
+
+    def never(src, dst):
+        raise PermissionError(5, "Access is denied")
+    monkeypatch.setattr(hb.os, "replace", never)
+    try:
+        hb.write_whole(dst, b"x")
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("a file held for good still fails, after the retries")

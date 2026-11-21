@@ -255,7 +255,7 @@ def fetch_file(url: str, size: int, sha: str, dst: Path) -> Path:
             raise RuntimeError(f"curl isn't on this PC's PATH ({exc}): Windows 10 and later ship it") from exc
         if r.returncode == 0 and tmp.exists() and tmp.stat().st_size == size:
             if sha256_of(tmp) == sha:
-                os.replace(tmp, dst)
+                hb.replace(tmp, dst)
                 return dst
             err = "its sha256 isn't the dataset's"
         else:
@@ -328,7 +328,7 @@ def adapt_trade(c, day: str, src: Path, dst: Path) -> dict:
         WHERE success AND block_time >= {d0} AND block_time < {d1} AND block_time < {CUT}
         ORDER BY block_time, slot, tx_index, ix_index, inner_index
     ) TO '{q(tmp)}' (FORMAT parquet, COMPRESSION zstd)""")
-    os.replace(tmp, dst)
+    hb.replace(tmp, dst)
     span = span_of(c, [src], d0, d1)
     span["rows"] = c.sql(f"SELECT count(*) FROM '{q(dst)}'").fetchall()[0][0]
     return span
@@ -352,7 +352,7 @@ def adapt_small(c, day: str, key: str, src: Path, dst: Path) -> dict:
                     FROM read_parquet('{q(src)}') WHERE success AND block_time < {CUT}"""}[key]
     tmp = dst.with_name(dst.name + ".part")
     c.sql(f"COPY ({sel}) TO '{q(tmp)}' (FORMAT parquet)")
-    os.replace(tmp, dst)
+    hb.replace(tmp, dst)
     return {"rows": c.sql(f"SELECT count(*) FROM '{q(dst)}'").fetchall()[0][0]}
 
 
@@ -407,7 +407,7 @@ CREATE OR REPLACE TEMP TABLE pm AS SELECT DISTINCT p.pool, p.coin, p.coin_is_bas
                            output_amount, input_decimals, output_decimals
                     FROM ({' UNION ALL '.join(legs)}) ORDER BY block_time, slot, tx_index, ix_index, inner_index)
               TO '{q(tmp)}' (FORMAT parquet, COMPRESSION zstd)""")
-    os.replace(tmp, dst)
+    hb.replace(tmp, dst)
     span = span_of(c, [buy, sell], d0, d1)
     span["rows"] = c.sql(f"SELECT count(*) FROM '{q(dst)}'").fetchall()[0][0]
     span["coins"] = c.sql("SELECT count(DISTINCT coin) FROM pm").fetchall()[0][0]
@@ -569,7 +569,7 @@ def serve(f: dict, excluded: Path | None) -> Path:
     c.sql(f"""COPY (SELECT * FROM '{q(src)}' WHERE {coin} NOT IN (SELECT mint FROM '{q(excluded)}'))
               TO '{q(tmp)}' (FORMAT parquet, COMPRESSION zstd)""")
     c.close()
-    os.replace(tmp, dst)
+    hb.replace(tmp, dst)
     return dst
 
 
