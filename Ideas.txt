@@ -4805,6 +4805,13 @@ and graduation price curves (`memebot migration-curve`).
     THE OWNER CHOSE 1 (Nov 21): paper-test (e), the free version: registered as SD300
     (research/PAPER_TEST_SD300_NOV21.md; a flag on today's buys, nothing trades differently; 7-day warm-up; read once at
     1,500 counted closed buys or 45 days). Being built (parity, density check, then /update).
+    FARM-FREE (Nov 21, research/quant/round3/farm-free/RESULTS.md): can B's farmer half run on the free plan? NO.
+    The three free records (the decision-path recorder's short pool windows, the crowd store, SD300's lists) add
+    +0.3 to +1.0 over a random skip on top of (e) (p 0.03-0.63: noise); the full record adds +1.8 (p 0.005-0.05).
+    What keeps it: reading the whole buyback window g..g+330 for the bot's own ~40-45 graduates a day (+1.8 over
+    (e)), ~0.13-0.30M credits a month: the $49 plan, beside A. Side finding: (e) refit at live density (40% of
+    looks) +3.97 / +2.97 / +3.90 (full +4.29), kept buys ~0%; (e)'s earlier-weeks cut skips 36-38% there
+    (SD300's rolling threshold keeps 30% by construction). 13 procedures counted.
     IMPORTANCE 8 | RISK LOW (paper flag only) | COST ~40-55k credits a month | EFFORT M | MY CALL: BUILDING SD300
 
 406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [READ: NOTHING CLEARS]
