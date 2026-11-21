@@ -207,6 +207,15 @@ paper_tests:                      # registered paper tests with books of their o
   l99: true                       # the late-curve rule on the 5-s look; never touches BOOST's trades (`memebot l99`)
   sd300: true                     # the sudden-death filter as a flag on today's buys; never changes a buy (`memebot sd300`)
 
+recorders:                        # report-only data for a later registered study (research/quant/RECORDERS_NOV21.md)
+  part1: true                     # all five below: no RPC credits, no trading change, doctor shows counts only
+  looks: true                     # the curve at each 5-s scan for 2 min after each look, and when the curve completed
+  shadow_flags: true              # why the shadow book didn't trade a look-buy (race cut, no candle entry, other)
+  agent: true                     # the buyback agent's last buy on each decision path's graduate
+  fills: true                     # each paper fill: decided price, fill, dearest and cheapest trade in its 2 s
+  watch: true                     # the changepoint sale and the insider watch's balance series (never acted on)
+  retain_days: 120                # rows older than this are deleted (~0.3 MB a day, under 1; 0 = kept forever)
+
 notify:
   email_enabled: true             # needs EMAIL_ADDRESS + EMAIL_APP_PASSWORD in .env (memebot test-email)
   email_digest_minutes: 60        # buys/sells are bundled into one email this often (0 = one per trade)
