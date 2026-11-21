@@ -4847,6 +4847,11 @@ and graduation price curves (`memebot migration-curve`).
     hybrid -2.97 -> -2.90 a buy, median +1.43 -> +0.78; paired gains unchanged (A +4.92 -> +5.15). Lab fixed:
     qlab.pools(clock="chain"), pool_flags, exitsim clock option, C1 (a fill waits at most 5 s). New work uses
     block times (BRIEF.md).
+    THE FRESH-DAYS READ (Nov 21 ~22:55 UTC, research/quant/round3/fresh-data/READ.md): NONE OF 7 HOLDS. Today's rule
+    made +9.36% a buy on Oct 7 - 16 (681 buys); A, B and (e) worked BACKWARDS (lifts -11.3 / -11.8 / -6.3: they skipped
+    the better coins); E120 -4.0%, instant_pool_pos -6.8%, pool_scalp23 -0.7%, L99 +2.1% (n.s.; +11.7% on Oct 9-16, 50
+    trades). The rule's result swings with the market stretch; the wallet-record signal flipped after early Oct. No
+    $49 plan, no free-feed build. SD300 keeps running as registered (strong prior against it).
     IMPORTANCE 8 | RISK LOW (paper flag only) | COST ~40-55k credits a month | EFFORT M | MY CALL: BUILDING SD300
 
 406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [READ: NOTHING CLEARS]
