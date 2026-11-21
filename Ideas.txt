@@ -4807,7 +4807,7 @@ and graduation price curves (`memebot migration-curve`).
     1,500 counted closed buys or 45 days). Being built (parity, density check, then /update).
     IMPORTANCE 8 | RISK LOW (paper flag only) | COST ~40-55k credits a month | EFFORT M | MY CALL: BUILDING SD300
 
-406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [RUNNING]
+406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [READ: NOTHING CLEARS]
     The owner: "the hybrid sell specializes in winning but only small wins, so look into which options (including
     ones we don't use, really abstract mathematics) may result in better trades". Protocol and bar fixed before any
     agent ran: research/quant/EXITS_ROUND2.md (8-week walk-forward, paired with the hybrid on the same buys, +1 point
@@ -4831,13 +4831,21 @@ and graduation price curves (`memebot migration-curve`).
     - x-audit's data note (C2): 90 of 2,345 graduates have no pool swap until after g+30 (missing swaps inside the
       files' spans). Paired gains are unaffected (both sides see the holes), but "the right tail" and "without the
       top 1%" partly read holes (3 of the reference's top-25 jackpots).
-    - Still running: x-audit.
+    - x-audit (the red team; research/quant/round2/x-audit/AUDIT.md): nothing clears; no decision reads future
+      prices. Every inflation was a universe chosen after the look (x-entry's wait), a weaker reference (x-stop
+      against the flat g+300 sale, +0.30), or a filter in disguise. Reproduced BOCPD (+0.67, fails). Data note:
+      pool holes (90 graduates with no swap until after g+30) colour the right-tail reads; the agent-timed sale is
+      worth +0.18 a buy over a flat g+300.
+    - The recorders, merged into one bundle for the owner: research/quant/RECORDERS_NOV21.md (Part 1 free: post-
+      look price path, why the book skipped a look-buy, the agent's last buy and the cliff, fill quality, watch-
+      mode changepoint sale and insider series; Part 2 ~46k credits: pool path to g+600, jackpots' afterlife,
+      full curve tapes). Build after SD300. OWNER TO DECIDE: Part 1, Parts 1+2, or neither.
     - Report-only recorders proposed so far (owner to decide, one bundle): x-stop's 5; x-entry's 5 (the curve price at
       every 5-s scan for 2 min after each look, bought or not; why the shadow book didn't trade a look-buy; the
       curve tape 2 min after the look; the momentum check's inputs; fill quality in the 2-s window); x-hazard's 4
       (every buy's full curve tape to graduation or the stop; the insider watch's whole balance series; the
       changepoint sale in watch mode, read once at ~300 closed buys; the price 2 s after each would-be decision).
-    IMPORTANCE 7 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
+    IMPORTANCE 7 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: READ; recorders Part 1 yes
 
 ================================================================================
  MY TOP LIST (updated Oct 13)
