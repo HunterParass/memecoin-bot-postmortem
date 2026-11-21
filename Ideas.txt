@@ -4822,7 +4822,13 @@ and graduation price curves (`memebot migration-curve`).
     builds it (research/fresh_data.py, ~51 GB download, ~20 GB disk, 1-3 h; never opens Oct 17+). qlab locks Oct 7+
     (FRESH_FROM). Then ONE pre-registered scoring of A, B, (e) and today's rule (TEST.md with hashes first). Note:
     F's buys (Sep 25 - Oct 16) overlap these days and were used for direction checks only. THE OWNER SAID YES (Nov 21):
-    the laptop builds it; TEST.md before any scoring. Also started: a pool-holes check (research/quant/round3/pool-holes/).
+    the laptop builds it; TEST.md before any scoring (on block times for the pools).
+    POOL HOLES (Nov 21, research/quant/round3/pool-holes/RESULTS.md): mostly a clock, the old pool swaps carry the
+    collector's receive time (median 1.25 s late, up to 13 min). On block times: 90 -> 10 late starts, 130 -> 66
+    gaps; 58 real (52 feed outages: 21 of 21 RPC-checked had real swaps missing; 6 cut), 8 quiet. Effect small:
+    hybrid -2.97 -> -2.90 a buy, median +1.43 -> +0.78; paired gains unchanged (A +4.92 -> +5.15). Lab fixed:
+    qlab.pools(clock="chain"), pool_flags, exitsim clock option, C1 (a fill waits at most 5 s). New work uses
+    block times (BRIEF.md).
     IMPORTANCE 8 | RISK LOW (paper flag only) | COST ~40-55k credits a month | EFFORT M | MY CALL: BUILDING SD300
 
 406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [READ: NOTHING CLEARS]

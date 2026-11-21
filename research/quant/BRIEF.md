@@ -111,3 +111,16 @@ Work in your own folder, `research/quant/<your name>/`, in your worktree. Commit
 The rules from `ideas.md` section 1 apply. Never read or print `.env` or any secret. Never push. Nothing goes to
 live trading: whatever survives the exam becomes a proposal for a fresh registered paper test, and that's the
 owner's decision.
+
+## Added Nov 21: the pool's clock (research/quant/round3/pool-holes/RESULTS.md)
+
+- The old data's pool swaps are stamped with the collector's receive time, not the block's: a median 1.25 s late,
+  and up to ~13 min in a backlog. Most of the "pool holes" were this clock.
+- **New pool work uses block times:** `qlab.pools(clock="chain")` and `exitsim.load(..., clock="chain")`. The
+  defaults stay the receive stamps, so every past number reproduces.
+- 58 graduates have real gaps, from feed outages and a cut window. Flag them with
+  `qlab.coins(..., with_pool_flags=True)`. Don't drop them: they are good coins.
+- Paired gains barely move (filter A +4.92 to +5.15). Absolute levels move a little: today's hybrid goes from -2.97
+  to -2.90 a buy, and its median from +1.43 to +0.78.
+- exitsim's C1 fix is the one default change: a pool fill waits at most 5 s for its first swap.
+- The fresh days (Oct 7 - 16) carry real block times. Compare them with the old days on block times.
