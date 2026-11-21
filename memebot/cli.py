@@ -380,8 +380,11 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             tape_rpc.meter_tag = ChainTape.meter_tag
             clients.append(tape_rpc)
             engine.shadow.tape_chain = ChainTape(tape_rpc)
-        if cfg.strategies.boost.chain_paths and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
-            # Nov 21: the decision paths from the chain too (pump.fun's list refuses them), paced by the RPC budget
+        from .utils.usage import host_of
+
+        if cfg.strategies.boost.chain_paths and "helius" in host_of(cfg.api.rpc_url):
+            # Nov 21: the decision paths from the chain too (pump.fun's list refuses them), paced by the RPC budget;
+            # Helius only (getTransactionsForAddress is its method)
             from .data.chain_paths import ChainPaths
             from .data.solana_rpc import SolanaRpc
 

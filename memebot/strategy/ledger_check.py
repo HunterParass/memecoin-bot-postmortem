@@ -108,15 +108,19 @@ def certification(store, fingerprint: str | None, now: float) -> tuple[bool | No
                                                                  "start" if renewing else ""))
 
 
-def decision_paths(store) -> tuple[bool | None, str]:
-    """Counts by the record's version (the scorer reads today's only) and source, and the chain's reads today."""
+def decision_paths(store, now: float | None = None) -> tuple[bool | None, str]:
+    """Mechanism only: the records by version (the scorer reads today's only) and source, the chain's windows past a
+    read cap and credits a coin, the coins due and not read yet (new, and older versions' records waiting to be read
+    again), and the chain's reads today. Never a price or a result."""
     from ..data.chain_paths import DAY_CREDITS, KV_KEY
     from .boost import DECISION_PATH_VERSION as V
+    from .boost import KEEP_S, dpath_due
 
     rows = _rows(store, "SELECT data FROM decision_paths")
     if not rows:
         return None, "decision paths: none yet (each comes ~2.5 h after the rule passed a coin)"
-    done = failed = cur = chain = 0
+    done = failed = cur = chain = capped = mismatched = 0
+    credits: list[float] = []
     for r in rows:
         try:
             d = json.loads(r["data"])
@@ -124,12 +128,34 @@ def decision_paths(store) -> tuple[bool | None, str]:
             continue
         done += bool(d.get("complete"))
         failed += bool(d.get("failed"))
-        cur += d.get("v") == V
-        chain += d.get("v") == V and d.get("src") == "chain"
+        if d.get("v") != V:
+            continue
+        cur += 1
+        if d.get("src") == "chain":
+            chain += 1
+            if d.get("credits") is not None:
+                credits.append(float(d["credits"]))
+        ws = [w for w in (d.get("windows") or {}).values() if isinstance(w, dict)]
+        capped += sum(1 for w in ws if w.get("capped"))
+        mismatched += sum(1 for w in ws if w.get("mismatched"))
     line = f"decision paths: {len(rows)} kept, {done} complete, {failed} whose fetch kept failing; {cur} on version {V}"
-    line += f" ({chain} from the chain)" if chain else ""
+    if chain:
+        line += f" ({chain} from the chain" + (f", {sum(credits) / len(credits):.0f} credits a coin" if credits else "")
+        line += f", {capped} windows past a read cap, {mismatched} whose events didn't match the pool's vault)"
     if len(rows) > cur:
-        line += f", {len(rows) - cur} older ones read again while the bot keeps them (30 days)"
+        line += (f"; {len(rows) - cur} older ones: each is read again only while the bot still holds its coin (30 days)"
+                 f" and after the new ones, so few will be")
+    if now is not None:
+        new = old = 0
+        try:
+            for t in store.shadow_load(now - KEEP_S):
+                f = t.get("features") or {}
+                if dpath_due(f, now):
+                    old += "decision_path" in f
+                    new += "decision_path" not in f
+        except Exception:
+            pass
+        line += f"; due and not read yet: {new} new, {old} older"
     st = None
     try:
         st = store.kv_get(KV_KEY)
@@ -137,7 +163,8 @@ def decision_paths(store) -> tuple[bool | None, str]:
         pass
     if st:
         line += (f"; the chain's reads on {st.get('day')}: {st.get('coins', 0)} coins, {st.get('credits', 0):,.0f} of "
-                 f"{DAY_CREDITS:,} credits" + (f" (waiting: {st['paused']})" if st.get("paused") else ""))
+                 f"{st.get('allowance', DAY_CREDITS):,} credits" + (f" (waiting: {st['paused']})"
+                                                                     if st.get("paused") else ""))
     return None, line
 
 
@@ -156,4 +183,4 @@ def graduates(store) -> tuple[bool | None, str]:
 def journal_checks(store, cfg, now: float, fingerprint: str | None = None) -> list[tuple[bool | None, str]]:
     wait_s = cfg.strategies.boost.buy_wait_minutes * 60
     return [watch_ends(store, now, wait_s), decision_clocks(store), uptime_records(store),
-            certification(store, fingerprint, now), decision_paths(store), graduates(store)]
+            certification(store, fingerprint, now), decision_paths(store, now), graduates(store)]

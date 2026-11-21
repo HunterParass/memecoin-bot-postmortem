@@ -174,21 +174,41 @@ pump.fun's trade list refuses the home PC, so every version-3 path failed (`meme
 complete). Version 4 reads them from the chain (memebot/data/chain_paths.py, `strategies.boost.chain_paths`, on with a
 Helius RPC): the curve's TradeEvents (the price after each trade from its virtual reserves, pump.fun's priceSol), the
 canonical pool's Buy/SellEvents (the price after each trade from its amounts and the pool's token reserve, which
-constant product gives without the pool's virtual SOL), the agent's buy-and-burns from the pool's vault balances, and
-the agent's whole run from its boost vault. Same record, same fields; `src` says "chain"; the failed v3 records are read
-again under v4's own tries, new coins first.
+constant product gives without the pool's virtual SOL), the agent's BoostBuyAndBurnEvents (the pool's SOL, virtual SOL
+and tokens after each buy: exact, as research/quote_boost_study.py prices them), and the agent's whole run from its
+boost vault. Each event's token reserve is checked against the pool's token vault in the transaction's balances; a
+mismatch, a trade with no event, an unreadable event, a window whose pages didn't reach its start, or a pool or stop
+window without the price standing at its start leaves the window not covered. Same record, same fields; `src` says
+"chain"; the graduation time the chain finds stays in the record (the replay and the certification keep the book's
+own). The failed v3 records are read again under v4's own tries, after the new coins.
 
-What differs: a busy pool is mostly an MEV bot's trade-less probes, so the pool is read only around the moments the
-exits act on: `graduation` is g+28 to g+44 (the hybrid's call at g+30 on the price standing at g+29, its landing at
-g+32, one retry's at g+42), `sale` is g+292 to g+322 (the agent-timed sale from g+294, the fixed one landing at g+308,
-one retry's); `entry` runs on the curve to the graduation (into the pool's first seconds only for a decision within
-15 s of it). With today's exits nothing decides between those windows (no stop, no trailing, no take-profit), so a
-trade resolves as it would on the full windows, except: the read cadence restarts at each window's start (a sale can
-move by a read, ~2 s); a second failed sale attempt, or the scanner down through a window, lands outside the evidence
-and the trade is unresolved (charged the reserve) where the full windows would have priced it. An exit setting that
-acts on prices between those moments (a stop, `dead_coin_pct`) would need the full windows again: a new version.
+What differs, and what the scorer does about it. A busy pool is mostly an MEV bot's trade-less probes, so the pool is
+read only around the moments the exits act on: `graduation` is g+28 to g+44 (the hybrid's call at g+30 on the price
+standing at g+29, its landing at g+32, one retry's at g+42), `sale` is g+292 to g+322 (the agent-timed sale from g+294,
+the fixed one landing at g+308, one retry's); `entry` runs on the curve to the graduation (into the pool's first 15 s
+for a decision that close to it). With today's exits nothing decides between those windows (no stop, no trailing, no
+take-profit). The scorer (memebot/strategy/scorer.py) takes a price only from the evidence of the window that holds the
+moment (its opening price or a trade in it, never an earlier window's across a gap), fails a buy landing after the
+graduation without needing a price then, and leaves a trade unresolved (charged the reserve) when the bot was up at a
+moment its exit acts on with no evidence there (the hybrid's call not yet made by g+44, a sale retry due after the
+window, the fixed sale or the 360 s exit outside it): never priced at a later read. Where it still differs from the
+full v3 windows:
+
+- the read cadence restarts at each window's start, so the read that sees the agent's buy can fall on the other second
+  of the 2 s rhythm; the outside review of v4 estimates that in ~3% of held trades this moves the agent-timed sale by
+  a whole agent cycle (~12 s, the next buy);
+- a second failed sale attempt, or the scanner down through a window, leaves the trade unresolved where the full
+  windows would have priced it;
+- the agent detector (`agent_buys_causal`, the same rule) now reads the agent's own buys from its vault, not every
+  wallet's trades in the window: a second wallet trading in the agent's rhythm is no longer seen (on pump.fun's list it
+  could have been flagged too).
+
+An exit setting that acts on prices between those moments (a stop, `dead_coin_pct`) would need the full windows again:
+a new version.
 
 Costs: ~80-110 Helius credits a graduate, ~20-30 a coin that never graduated (10 a call of 100 transactions), about
-4,000 a day at ~50 rule passes a day; at most 5,000 a day, nothing while the month's RPC meter is `tight` or its
-projection is over 90% of the budget. The blockTime filter goes straight to a window, so the source reaches any date;
-the bot re-reads only the coins it holds in memory (30 days).
+4,000-4,500 a day at ~50 rule passes a day. Pacing (data/chain_paths.py): a day's allowance of 5,000 at most, less when
+the month's course with this recorder spending its allowance every day left would pass 90% of the budget; spread
+through the day with no hour over twice its share; nothing while the meter is `tight`. A refused read (rate limit,
+server error, a method the plan lacks) pauses the reads without spending a try. The blockTime filter goes straight to
+a window, so the source reaches any date; the bot re-reads only the coins it still holds (30 days), after the new ones.

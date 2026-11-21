@@ -371,7 +371,8 @@ def test_an_incomplete_path_or_an_uncovered_window_leaves_the_trade_unresolved_n
     res, _ = run(store)
     a, b = res.trades
     assert a.unresolved == "the decision path holds no usable price" and not a.waiting
-    assert b.filled and b.unresolved == "no exit inside the evidence" and b.net is None
+    # (Nov 21, the v4 review: the first moment the exit acts on without evidence, the hybrid's call, says so)
+    assert b.filled and b.unresolved == "no price evidence at a moment the exit acts on" and b.net is None
 
 
 def test_unresolved_rule_checks_and_short_coverage_block_go():

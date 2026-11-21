@@ -236,6 +236,7 @@ DECISION_RAW = (("entry", "d", -10.0, 60.0), ("hybrid", "g", 20.0, 60.0), ("sale
 # to the graduation, into the pool only for a decision this close to it (a landing after g needs a price too). The
 # agent's buys come from its vault over [g, g+DECISION_GRAD_S], so it is found as from the whole window
 CHAIN_GRAD_WINDOW, CHAIN_SALE_WINDOW, CHAIN_ENTRY_TAIL_S = (28.0, 44.0), (292.0, 322.0), 15.0
+CHAIN_RETRY_S = 6 * RETRY_AFTER_S   # a coin whose read the RPC refused waits this long (the reads pause less)
 # Ideas #249, measured only: a coin at RUNNER_MIN_MULT x our buy at the 300 s sale is held instead, and sold once it is
 # RUNNER_TRAIL below its peak since then (filled RUNNER_LAG_S later), or at RUNNER_UNTIL_S after graduation
 RUNNER_MIN_MULT, RUNNER_TRAIL, RUNNER_LAG_S, RUNNER_UNTIL_S = 2.0, 0.20, 3.0, 900.0
@@ -996,6 +997,25 @@ async def _raw_trades(api, mint: str, a: float, z: float, pages: int = 10) -> di
             "trades": keep}
 
 
+def dpath_held(features: dict) -> float:
+    """The last moment a position could have been held from (eighth review: a slot wait can buy long after the first
+    pass): the bot's own buy (its order's send time; ninth review: entry_ts is the replay's), else the last pass."""
+    return features.get("buy_submitted_at") or float(features["rule_passes"][-1])
+
+
+def dpath_last(features: dict) -> float:
+    return max([float(x) for x in features["rule_passes"]] + [dpath_held(features)])
+
+
+def dpath_due(features: dict, now: float, stop: float = 7200.0) -> bool:
+    """A decision path is due: the rule passed the coin, this version hasn't kept its record, its tries aren't spent
+    and its longest possible hold is over."""
+    return bool(features.get("rule_passes")
+                and features.get("decision_path", 0) < DECISION_PATH_VERSION
+                and features.get(f"decision_path_tries_v{DECISION_PATH_VERSION}", 0) < TAPE_TRIES
+                and now >= dpath_last(features) + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120)
+
+
 def chain_windows(d: float, last: float, stop: float, g: float | None) -> dict[str, tuple[float, float]]:
     """A decision path's windows read from the chain (v4): the entry from DECISION_LEAD_S before the first pass, on
     the curve to the graduation (DECISION_ENTRY_S past the last pass at most; into the pool's first CHAIN_ENTRY_TAIL_S
@@ -1039,7 +1059,8 @@ def _chain_window(sp, d: float, a: float, z: float) -> dict:
     return {"from": round(a, 1), "to": round(z, 1), "covered": bool(sp.covered), "trades": len(sp.rows),
             "open": [round(b[2] - d, 1), float(f"{b[6] / GRAD_PRICE_SOL:.5g}")] if b is not None else None,
             "path": [[k, float(f"{v:.5g}")] for k, v in sorted(per_s.items())],
-            **({"capped": True} if sp.capped else {})}
+            **({"capped": True} if sp.capped else {}), **({"skipped": sp.skipped} if sp.skipped else {}),
+            **({"mismatched": sp.mismatched} if sp.mismatched else {})}
 
 
 def bot_would_buy(t, strict: bool = False) -> bool:
@@ -2135,23 +2156,16 @@ class ShadowBook:
 
     @staticmethod
     def _dpath_held(t: ShadowTrade) -> float:
-        """The last moment a position could have been held from (eighth review: a slot wait can buy long after the
-        first pass): the bot's own buy (its order's send time; ninth review: entry_ts is the replay's), else the last
-        pass."""
-        return t.features.get("buy_submitted_at") or float(t.features["rule_passes"][-1])
+        return dpath_held(t.features)
 
     def _dpath_last(self, t: ShadowTrade) -> float:
-        return max([float(x) for x in t.features["rule_passes"]] + [self._dpath_held(t)])
+        return dpath_last(t.features)
 
     def _dpath_todo(self, now: float, stop: float) -> list[ShadowTrade]:
-        """The coins whose decision path is due: the rule passed them, this version hasn't kept their record, its
-        tries aren't spent and their longest possible hold is over. New coins first, then those an older version
-        kept (read again, Nov 21), each oldest first: the old ones can wait, the new ones keep the record current."""
-        tries = f"decision_path_tries_v{DECISION_PATH_VERSION}"   # each version gets its own tries
-        todo = [t for t in self.trades if t.features.get("rule_passes")
-                and t.features.get("decision_path", 0) < DECISION_PATH_VERSION
-                and t.features.get(tries, 0) < TAPE_TRIES
-                and now >= self._dpath_last(t) + stop + DECISION_STOP_MARGIN_S + DECISION_GRAD_S + 120
+        """The coins whose decision path is due (dpath_due) and not waiting on a retry. New coins first, then those an
+        older version kept (read again, Nov 21), each oldest first: the old ones can wait, the new ones keep the
+        record current."""
+        todo = [t for t in self.trades if dpath_due(t.features, now, stop)
                 and now >= self._retry_at.get(f"dpath:{t.mint}", 0.0)]
         todo.sort(key=lambda t: ("decision_path" in t.features, t.features["rule_passes"][0]))
         return todo
@@ -2258,9 +2272,14 @@ class ShadowBook:
         the pool and the agent's vault), the same record: each window's per-second prices after each trade as a share
         of the graduation price and its opening price, the raw trades around each exit moment, the agent's buys
         (from its vault over the whole buyback, found as a scorer could know them), "covered". The pool is read only
-        around the exits' moments (chain_windows). Paced by the month's RPC budget and a day's share (ChainPaths.
-        paused: the coin waits, no try spent). A window that hit a read cap is kept as not covered at once: reading
-        it again would cost the same and end the same."""
+        around the exits' moments (chain_windows), and each window but the entry needs the price standing at its
+        start. Paced by the month's RPC budget and a day's allowance (ChainPaths.paused: the coin waits, no try spent).
+        Only a coin's own problem (ChainError) spends a try; a refused read pauses the reads and the coin waits longer.
+        A window that hit a read cap is kept as not covered at once: reading it again would cost the same and end the
+        same. The chain's graduation time stays in this record: the replay and the certification keep the book's own
+        (resolve_once, paths_once read self._grad)."""
+        from ..data.chain_paths import ChainError
+
         chain = self.path_chain
         if self.store is None or not hasattr(self.store, "decision_path_put"):
             return 0
@@ -2272,22 +2291,20 @@ class ShadowBook:
                 break
             passes = [float(x) for x in t.features["rule_passes"]]
             d, last, held = passes[0], self._dpath_last(t), self._dpath_held(t)
-            t.features[tries] = t.features.get(tries, 0) + 1
-            last_try = t.features[tries] >= TAPE_TRIES
+            n_try = t.features.get(tries, 0) + 1
+            last_try = n_try >= TAPE_TRIES
             chain.begin()
             try:
                 g = t.graduated_at or self._grad.get(t.mint)
                 if g is None:
                     g = await chain.graduated_at(t.mint)
-                    if g is not None:
-                        self._grad[t.mint] = g
                 windows = chain_windows(d, last, stop, g)
                 out: dict = {"v": DECISION_PATH_VERSION, "src": chain.source, "anchor": "validated_at",
                              "decided_at": d, "passes": passes, "bot_entry_at": t.features.get("buy_submitted_at"),
                              "replay_entry_ts": t.entry_ts, "graduated_at": g, "windows": {}}
                 spans = {}
                 for name, (a, z) in windows.items():
-                    spans[name] = sp = await chain.window(t.mint, a, z, g)
+                    spans[name] = sp = await chain.window(t.mint, a, z, g, need_open=name != "entry")
                     out["windows"][name] = _chain_window(sp, d, a, z)
                 if "graduation" in windows:
                     ag = await chain.agent_buys(t.mint, g, g + DECISION_GRAD_S)
@@ -2303,10 +2320,19 @@ class ShadowBook:
                     sp = spans[win]
                     raw[name] = {"from": round(a, 1), "to": round(z, 1), "covered": sp.covered, "skipped": sp.skipped,
                                  "trades": [r for r in sp.rows if a <= r[2] <= z]}
-            except Exception as exc:
+            except ChainError as exc:   # this coin's own problem: a try spent
                 chain.end(now)
+                t.features[tries] = n_try
                 self._dpath_failed(t, d, passes, exc, now, last_try, chain.source)
-                break  # usually a rate limit
+                continue
+            except Exception as exc:    # the RPC's (refused, rate-limited, down, a method the plan lacks): no try spent
+                chain.end(now)
+                log.debug("decision path of %s from the chain: %s", t.symbol, exc)
+                chain.hold(now, f"a read was refused ({type(exc).__name__}: {str(exc)[:100]})")
+                self._retry_at[f"dpath:{t.mint}"] = now + CHAIN_RETRY_S   # the others go first after the pause
+                self._persist([t])
+                break
+            t.features[tries] = n_try
             out["credits"] = chain.end(now)
             self._dpath_keep(t, d, out, raw, now, last_try or any(s.capped for s in spans.values()))
             done += 1
