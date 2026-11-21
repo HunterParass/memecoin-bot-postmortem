@@ -1,0 +1,59 @@
+## dead_coin: round 1's dead-coin sale (0.3x for 3 min), fixed
+ret: gain +0.18 a buy (90% +0.06 to +0.29), folds + 6/8 [+0.07 +0.23 +0.55 +0.48 +0.30 +0.36 -0.11 -0.17], w/o top 1% +0.18, fired 379/2446: never-grads caught 370/409 (+1.9 each), graduates sold 9/2037 (-29.0 each); today -3.35 -> -3.18
+ret_look: gain +0.17 (90% +0.06 to +0.29), folds + 6/8 [+0.04 +0.24 +0.56 +0.47 +0.30 +0.36 -0.11 -0.16]
+same-share random sale (the rule's sale ages, random buys of the day): +0.15 (95th +0.49), p 0.497; sales within 30 s of the buy: 0 (+0.00 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps +0.18 a buy (1714), on the buys it skips +0.15 (732)
+
+## insider179_asbuilt: insider alarm as built (#179: top-10 sold 10%), fixed
+ret: gain -0.64 a buy (90% -2.41 to +1.10), folds + 3/8 [+1.58 -2.08 -1.16 -5.94 +1.97 +5.61 -3.57 -9.07], w/o top 1% +0.93, fired 764/2446: never-grads caught 343/409 (+34.8 each), graduates sold 421/2037 (-32.1 each); today -3.35 -> -3.99
+ret_look: gain +0.01 (90% -1.89 to +1.87), folds + 4/8 [+1.87 +0.03 -0.49 -5.97 +2.82 +6.24 -3.48 -8.94]
+same-share random sale (the rule's sale ages, random buys of the day): +0.11 (95th +0.96), p 0.913; sales within 30 s of the buy: 198 (+0.29 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -1.92 a buy (1714), on the buys it skips +2.34 (732)
+
+## wf_insider: insider alarm, walk-forward over 90 settings
+ret: gain -0.42 a buy (90% -1.38 to +0.55), folds + 3/8 [+0.82 -1.73 -1.64 -1.63 -0.30 +2.71 -2.99 +0.45], w/o top 1% +0.37, fired 479/2446: never-grads caught 311/409 (+20.2 each), graduates sold 168/2037 (-43.5 each); today -3.35 -> -3.77
+ret_look: gain +0.03 (90% -0.87 to +1.02), folds + 4/8 [+0.86 +0.18 -1.24 -1.57 -0.07 +3.06 -2.93 +0.56]
+same-share random sale (the rule's sale ages, random buys of the day): +0.18 (95th +0.74), p 0.927; sales within 30 s of the buy: 66 (-0.51 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -0.49 a buy (1714), on the buys it skips -0.26 (732)
+
+## wf_cusum2: CUSUM on the curve's net flow, walk-forward over 42
+ret: gain +0.41 a buy (90% -0.44 to +1.29), folds + 5/8 [+0.15 -0.34 +0.63 +2.14 +2.36 +2.47 -1.58 -0.80], w/o top 1% +0.87, fired 458/2446: never-grads caught 342/409 (+18.9 each), graduates sold 116/2037 (-46.9 each); today -3.35 -> -2.94
+ret_look: gain +0.96 (90% +0.14 to +1.85), folds + 6/8 [+0.40 +1.72 +0.85 +2.51 +2.79 +2.66 -1.47 -0.28]
+same-share random sale (the rule's sale ages, random buys of the day): +0.17 (95th +0.75), p 0.287; sales within 30 s of the buy: 87 (+0.13 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -0.10 a buy (1714), on the buys it skips +1.61 (732)
+
+## wf_bocpd: Bayesian online changepoint on the net flow, walk-forward over 16 (28 wider: same choice)
+ret: gain +0.66 a buy (90% -0.26 to +1.61), folds + 6/8 [+1.38 -1.64 +1.49 +2.74 +2.00 +1.94 -0.55 +0.15], w/o top 1% +1.12, fired 441/2446: never-grads caught 311/409 (+22.1 each), graduates sold 130/2037 (-40.5 each); today -3.35 -> -2.69
+ret_look: gain +1.19 (90% +0.24 to +2.11), folds + 7/8 [+1.42 +0.49 +1.85 +2.87 +2.68 +2.27 -0.41 +0.14]
+same-share random sale (the rule's sale ages, random buys of the day): +0.19 (95th +0.98), p 0.157; sales within 30 s of the buy: 147 (+0.27 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps +0.18 a buy (1714), on the buys it skips +1.79 (732)
+
+## wf_landmark: time on the curve with the price holding (landmark), walk-forward over 48
+ret: gain +0.07 a buy (90% -0.91 to +1.21), folds + 3/8 [+0.50 -1.71 -0.38 -0.54 +6.13 +1.87 -2.16 -1.26], w/o top 1% +0.71, fired 488/2446: never-grads caught 82/409 (+79.8 each), graduates sold 406/2037 (-15.7 each); today -3.35 -> -3.28
+ret_look: gain +0.24 (90% -0.69 to +1.34), folds + 3/8 [+0.58 -0.65 -0.42 -0.36 +6.19 +1.86 -2.30 -1.23]
+same-share random sale (the rule's sale ages, random buys of the day): -0.16 (95th +0.42), p 0.297; sales within 30 s of the buy: 0 (+0.00 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -0.96 a buy (1714), on the buys it skips +2.47 (732)
+
+## hz_rise_flow+hold_lin: hazard: P(never graduates) risen since the buy, flow + holders' selling
+ret: gain -0.13 a buy (90% -1.57 to +1.12), folds + 2/8 [+0.00 +0.00 +0.00 +0.00 +2.70 +2.82 -0.44 -10.50], w/o top 1% +0.68, fired 277/2446: never-grads caught 107/409 (+50.2 each), graduates sold 170/2037 (-33.4 each); today -3.35 -> -3.48
+ret_look: gain -0.08 (90% -1.54 to +1.22), folds + 2/8 [+0.00 +0.00 +0.00 +0.00 +2.72 +3.16 -0.39 -10.78]
+same-share random sale (the rule's sale ages, random buys of the day): -0.04 (95th +0.41), p 0.650; sales within 30 s of the buy: 3 (+0.02 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -1.27 a buy (1714), on the buys it skips +2.55 (732)
+
+## hz_value_flow+hold_lin: hazard: value of holding, flow + holders' selling (post-buy only)
+ret: gain +0.13 a buy (90% -0.93 to +1.15), folds + 4/8 [+1.37 +1.51 +0.42 +0.00 +0.84 -0.75 -1.64 +0.00], w/o top 1% +0.81, fired 640/2446: never-grads caught 211/409 (+30.6 each), graduates sold 429/2037 (-14.3 each); today -3.35 -> -3.22
+ret_look: gain +0.56 (90% -0.31 to +1.48), folds + 5/8 [+1.45 +1.64 +0.40 +0.00 +0.85 +1.52 -1.77 +0.00]
+same-share random sale (the rule's sale ages, random buys of the day): +0.00 (95th +0.62), p 0.343; sales within 30 s of the buy: 277 (-0.15 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -0.47 a buy (1714), on the buys it skips +1.55 (732)
+
+## hz_value_all_gbm: hazard: value of holding, boosted trees, all features incl. who held at the buy
+ret: gain +1.94 a buy (90% -0.37 to +4.14), folds + 5/8 [+0.10 +0.96 -1.55 +0.27 +17.22 +7.94 -0.96 -10.02], w/o top 1% +3.05, fired 1079/2446: never-grads caught 213/409 (+78.9 each), graduates sold 866/2037 (-13.9 each); today -3.35 -> -1.41
+ret_look: gain +1.39 (90% -0.68 to +3.43), folds + 5/8 [+0.21 +0.72 -1.75 +1.42 +6.32 +10.24 -1.39 -10.91]
+same-share random sale (the rule's sale ages, random buys of the day): -0.12 (95th +0.94), p 0.000; sales within 30 s of the buy: 827 (+2.37 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -1.82 a buy (1714), on the buys it skips +10.73 (732)
+
+## hz_ng_all_gbm: hazard: P(never graduates), boosted trees, all features
+ret: gain +1.09 a buy (90% -0.78 to +3.10), folds + 2/8 [-0.25 +0.00 +0.00 +0.00 +10.02 +7.90 -1.76 -10.33], w/o top 1% +1.98, fired 1096/2446: never-grads caught 230/409 (+61.7 each), graduates sold 866/2037 (-13.3 each); today -3.35 -> -2.26
+ret_look: gain +0.61 (90% -1.15 to +2.46), folds + 2/8 [-0.73 +0.00 +0.00 +0.00 +4.67 +8.39 -1.83 -10.99]
+same-share random sale (the rule's sale ages, random buys of the day): -0.57 (95th +0.13), p 0.000; sales within 30 s of the buy: 519 (+0.74 of the gain)
+beside r2-nevergrad's filter A: on the buys it keeps -1.91 a buy (1714), on the buys it skips +8.12 (732)

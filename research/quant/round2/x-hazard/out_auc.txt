@@ -1,0 +1,45 @@
+age  30 s: 2308 buys on the curve, 20% never graduate
+    price only                           lin: AUC 0.650
+    price only                           gbm: AUC 0.650
+    flow (post-buy)                      lin: AUC 0.663
+    flow (post-buy)                      gbm: AUC 0.660
+    flow + holders' selling (post-buy)   lin: AUC 0.658
+    flow + holders' selling (post-buy)   gbm: AUC 0.662
+    all (+ who held at the buy)          lin: AUC 0.656
+    all (+ who held at the buy)          gbm: AUC 0.669
+age  60 s: 1896 buys on the curve, 24% never graduate
+    price only                           lin: AUC 0.695
+    price only                           gbm: AUC 0.692
+    flow (post-buy)                      lin: AUC 0.691
+    flow (post-buy)                      gbm: AUC 0.672
+    flow + holders' selling (post-buy)   lin: AUC 0.686
+    flow + holders' selling (post-buy)   gbm: AUC 0.675
+    all (+ who held at the buy)          lin: AUC 0.678
+    all (+ who held at the buy)          gbm: AUC 0.673
+age 120 s: 1467 buys on the curve, 32% never graduate
+    price only                           lin: AUC 0.730
+    price only                           gbm: AUC 0.721
+    flow (post-buy)                      lin: AUC 0.740
+    flow (post-buy)                      gbm: AUC 0.729
+    flow + holders' selling (post-buy)   lin: AUC 0.737
+    flow + holders' selling (post-buy)   gbm: AUC 0.735
+    all (+ who held at the buy)          lin: AUC 0.734
+    all (+ who held at the buy)          gbm: AUC 0.732
+age 300 s: 968 buys on the curve, 48% never graduate
+    price only                           lin: AUC 0.806
+    price only                           gbm: AUC 0.810
+    flow (post-buy)                      lin: AUC 0.818
+    flow (post-buy)                      gbm: AUC 0.820
+    flow + holders' selling (post-buy)   lin: AUC 0.809
+    flow + holders' selling (post-buy)   gbm: AUC 0.810
+    all (+ who held at the buy)          lin: AUC 0.810
+    all (+ who held at the buy)          gbm: AUC 0.810
+age 600 s: 725 buys on the curve, 64% never graduate
+    price only                           lin: AUC 0.842
+    price only                           gbm: AUC 0.833
+    flow (post-buy)                      lin: AUC 0.845
+    flow (post-buy)                      gbm: AUC 0.841
+    flow + holders' selling (post-buy)   lin: AUC 0.843
+    flow + holders' selling (post-buy)   gbm: AUC 0.836
+    all (+ who held at the buy)          lin: AUC 0.844
+    all (+ who held at the buy)          gbm: AUC 0.836

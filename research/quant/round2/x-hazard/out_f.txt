@@ -1,0 +1,24 @@
+rows 3914
+                          count unique                top        mean     50%
+traded                     3914      2               True         NaN     NaN
+closed                     3914      2              False         NaN     NaN
+ret_pct                  1340.0    NaN                NaN   -0.723522   -7.65
+policy_ret_pct           1318.0    NaN                NaN    0.007115  -1.142
+graduated                  3914      2               True         NaN     NaN
+bought_by_rule             3866      2              False         NaN     NaN
+decision                   3739     15  never reached 85%         NaN     NaN
+alarm_at_s                329.0    NaN                NaN  227.744985    70.3
+alarm_px_frac             329.0    NaN                NaN    0.647374  0.7541
+alarm120_at_s             291.0    NaN                NaN  296.613746   127.4
+alarm120_px_frac          291.0    NaN                NaN    0.574948  0.6942
+insider_watch_pct         962.0    NaN                NaN   35.670915  33.805
+price_5s_after_buy_frac   430.0    NaN                NaN    0.890166  0.8894
+minutes_to_graduation    2458.0    NaN                NaN   14.139276    2.58
+minutes_to_buy           1340.0    NaN                NaN   12.597284   2.255
+closed trades 1242 graduated 0.842 mean ret -0.58
+
+alarm (10% of the top bags sold): watched 1242, fired 273 (never-grads 100/196, graduates 173/1046)
+  paired gain a buy -5.49; on never-grads caught +23.6 each, on graduates sold -53.0 each; alarm price median 0.77 (never-grads 0.41, graduates 0.83); seconds after the buy median 84
+
+alarm from 120 s: watched 1242, fired 247 (never-grads 100/196, graduates 147/1046)
+  paired gain a buy -5.31; on never-grads caught +16.1 each, on graduates sold -55.9 each; alarm price median 0.72 (never-grads 0.08, graduates 0.83); seconds after the buy median 128

@@ -1,0 +1,9 @@
+buys in the folds 2446, never-grads 409; today -3.35
+oracle: every never-grad sold 5 s after the buy: +13.86 a buy (406 sold, +83.5 each)
+oracle: every never-grad sold 30 s after the buy: +11.55 a buy (408 sold, +69.2 each)
+oracle: every never-grad sold 1 min after the buy: +9.78 a buy (409 sold, +58.5 each)
+oracle: every never-grad sold 2 min after the buy: +7.87 a buy (409 sold, +47.1 each)
+oracle: every never-grad sold 5 min after the buy: +4.86 a buy (409 sold, +29.0 each)
+oracle: every never-grad sold 10 min after the buy: +3.21 a buy (409 sold, +19.2 each)
+a graduate sold 5 s after the buy costs -16.5 each; break-even share of never-grads among sales at 5 s: 0.17 (an early never-grad sale is worth ~+81)
+oracle at each never-grad's best moment: +4.1 net each vs today's -84.8

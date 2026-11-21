@@ -1,0 +1,33 @@
+top 1% of the folds' buys: today's result >= +226% (25 buys)
+  2026-10-05 39hidrKS today +300%: on the curve 30 s after the buy, low 1.00x at 10 s, top10 sold -0.00
+  2026-09-24 41RgtUg6 today +264%: on the curve 90 s after the buy, low 0.92x at 20 s, top10 sold 0.03
+  2026-10-06 5sLHWDe5 today +1209%: on the curve 5695 s after the buy, low 0.69x at 1395 s, top10 sold 0.13
+  2026-08-27 6G3jeSMJ today +777%: on the curve 3380 s after the buy, low 1.48x at 5 s, top10 sold 0.89
+  2026-09-01 6iCec7st today +248%: on the curve 90 s after the buy, low 0.79x at 35 s, top10 sold 0.06
+  2026-09-12 6v4XyHhH today +239%: on the curve 210 s after the buy, low 0.80x at 20 s, top10 sold 0.11
+  2026-09-28 7jjHtz8a today +403%: on the curve 480 s after the buy, low 0.47x at 160 s, top10 sold 0.18
+  2026-09-27 87wamMPC today +491%: on the curve 20 s after the buy, low 0.96x at 5 s, top10 sold -0.00
+  2026-09-18 91ryaCo5 today +305%: on the curve 30 s after the buy, low 0.92x at 20 s, top10 sold -0.00
+  2026-08-21 APTsytnD today +331%: on the curve 5 s after the buy, low 0.99x at 5 s, top10 sold -0.00
+  2026-08-24 ARRAFe6y today +280%: on the curve 50 s after the buy, low 0.98x at 5 s, top10 sold 0.33
+  2026-09-12 CNWxmoBS today +985%: on the curve 40 s after the buy, low 0.94x at 25 s, top10 sold 0.00
+  2026-10-04 DoVAVzVi today +675%: on the curve 10 s after the buy, low 0.99x at 10 s, top10 sold -0.00
+  2026-10-04 F5WvFdG9 today +407%: on the curve 120 s after the buy, low 0.85x at 85 s, top10 sold 0.19
+  2026-09-21 FBZqePqM today +252%: on the curve 40 s after the buy, low 0.95x at 30 s, top10 sold -0.00
+  2026-08-28 GD815gaP today +311%: on the curve 15 s after the buy, low 0.93x at 15 s, top10 sold -0.00
+  2026-08-22 GPcYt7Qc today +281%: on the curve 15 s after the buy, low 1.01x at 15 s, top10 sold 0.01
+  2026-08-31 H2Nqr4s9 today +253%: on the curve 75 s after the buy, low 1.00x at 25 s, top10 sold 0.00
+  2026-09-16 HEgdLpnf today +302%: on the curve 5 s after the buy, low 0.98x at 5 s, top10 sold 0.00
+/home/user/ClaudeBot/.claude/worktrees/agent-a565d1095120781fc/research/quant/round2/x-hazard/xh_jackpots.py:22: RuntimeWarning: All-NaN slice encountered
+  f"low {x.min():.2f}x at {ages[x.argmin()]:.0f} s, top10 sold {np.nanmax(d['top10_sold'].to_numpy()[rows]):.2f}")
+  2026-10-06 HMYd9tos today +286%: on the curve 265 s after the buy, low 0.98x at 150 s, top10 sold nan
+  2026-08-25 HP2ye1Qh today +228%: on the curve 45 s after the buy, low 0.92x at 15 s, top10 sold -0.00
+  2026-09-23 MadVLQYW today +732%: on the curve 15 s after the buy, low 1.01x at 10 s, top10 sold 0.01
+  2026-09-02 Mzuosvnc today +304%: on the curve 160 s after the buy, low 0.87x at 45 s, top10 sold 0.39
+  2026-08-31 Ug3vcqwX today +250%: on the curve 50 s after the buy, low 0.82x at 15 s, top10 sold 0.44
+  2026-10-01 f9t9Ztbm today +357%: on the curve 80 s after the buy, low 0.73x at 45 s, top10 sold -0.00
+wf_bocpd: sells 2 of them: 6G3jeS (2026-08-27, -631), 7jjHtz (2026-09-28, -452)
+wf_cusum2: sells 2 of them: 6G3jeS (2026-08-27, -631), 7jjHtz (2026-09-28, -452)
+dead_coin: sells 0 of them: 
+hz_ng_flow+hold_lin@d+0.3: sells 2 of them: 5sLHWD (2026-10-06, -1224), 6G3jeS (2026-08-27, -726)
+hz_value_all_lin: sells 2 of them: 5sLHWD (2026-10-06, -1211), MadVLQ (2026-09-23, -735)

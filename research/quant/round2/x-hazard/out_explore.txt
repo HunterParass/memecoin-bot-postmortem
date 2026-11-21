@@ -1,0 +1,13 @@
+panel rows 845,120, buys 2,835 (2446 in the 8 folds), never-grads 463 (409 in folds)
+today (exitsim hybrid) all 48 days -3.12, folds -3.35; graduates +12.71, never-grads -84.20
+never-grads under 0.8x: 449/463, age at first: 20 45 100 235 618
+never-grads under 0.5x: 435/463, age at first: 35 75 200 560 1241
+never-grads under 0.3x: 418/463, age at first: 40 91 252 789 1778
+graduates under 0.9x at a decision: 817/2372
+graduates under 0.8x at a decision: 419/2372
+graduates under 0.5x at a decision: 106/2372
+never-grads' biggest 5-s fall (x after / before): quantiles [0.08 0.08 0.18 0.67 0.77]
+top-10 sold 10% before the biggest fall: 210, after or never: 253; lead s quantiles [ 65. 215. 751.]
+x when top-10 have sold 10% (never-grads): [0.08 0.09 0.52 0.81 0.93]
+graduates where top-10 sold 10% on the curve after the buy: 486/2372, x then [0.75 0.9  0.99]
+dead_coin (0.3x for 180 s, fixed): gain +0.18 a buy (90% +0.06 to +0.29), folds + 6/8 [+0.07 +0.23 +0.55 +0.48 +0.30 +0.36 -0.11 -0.17], w/o top 1% +0.18, fired 379/2446: never-grads caught 370/409 (+1.9 each), graduates sold 9/2037 (-29.0 each); today -3.35 -> -3.18
