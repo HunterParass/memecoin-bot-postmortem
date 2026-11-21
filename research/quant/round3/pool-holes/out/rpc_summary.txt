@@ -1,0 +1,9 @@
+38 windows, 0 requests sent this run (the rest cached)
+late start    : 8 windows, the chain has swaps of 0.001 SOL+ in 2: ~264 swaps, ~131 SOL (successful pool txs 283); the data holds 0 swaps there
+collector up  : 12 windows, the chain has swaps of 0.001 SOL+ in 11: ~1824 swaps, ~641 SOL (successful pool txs 3107); the data holds 0 swaps there
+collector down: 8 windows, the chain has swaps of 0.001 SOL+ in 8: ~2306 swaps, ~777 SOL (successful pool txs 11274); the data holds 0 swaps there
+cut by window : 2 windows, the chain has swaps of 0.001 SOL+ in 2: ~562 swaps, ~128 SOL (successful pool txs 787); the data holds 0 swaps there
+receive-only  : 4 windows, the chain has swaps of 0.001 SOL+ in 4: ~1764 swaps, ~376 SOL (successful pool txs 17699); the data holds 2648 swaps there
+control       : 4 windows, the chain has swaps of 0.001 SOL+ in 4: ~886 swaps, ~150 SOL (successful pool txs 1667); the data holds 1114 swaps there
+receive-only  : the data holds 36 of the 36 chain swaps sampled there
+control       : the data holds 75 of the 75 chain swaps sampled there

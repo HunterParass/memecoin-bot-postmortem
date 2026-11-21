@@ -23,6 +23,8 @@ Interfaces:
   certification counts it (daytime)).
 - curve(days, mints): curve trades ('t' rows); wallets(days, mints): the same with wallet and tokens (once pushed);
   pools(mints): PumpSwap swaps 0-15 min after graduation; bars(day): history_backtest's 1-minute and 1-second bars.
+- pools(mints, clock='chain'): the same swaps at their blocks' times (the receive stamps run late: round 3's
+  pool-holes); pool_flags(df) / coins(split, with_pool_flags=True): a coin whose pool data has a 30 s+ gap in g..g+330.
 - evaluate(rows) / report(name, rows, tried): the one score (by day, bootstrapped by day, with the number of
   variants tried).
 """
@@ -180,24 +182,174 @@ def has_wallets() -> bool:
     return any((DATA / "wallets").glob("day_*.parquet"))
 
 
-def pools(mints, c=None):
+def pools(mints, c=None, clock: str = "recv"):
     """PumpSwap swaps of graduated trigger coins, 0-15 min after graduation (dust left out): mint, ts, slot,
-    tx_index, is_buy, sol, tok, px (SOL a token), wallet. Only coins of unlocked days."""
+    tx_index, is_buy, sol, tok, px (SOL a token), wallet. Only coins of unlocked days.
+
+    clock: the old data's swap `ts` is its collector's receive clock, not the chain's (round 3, pool-holes): a median
+    1.2 s after the block, but up to ~13 min late in a backlog, and the same swap can come twice a minute apart.
+    'recv' (the default: every study so far) keeps those stamps. 'chain' puts each swap at its block's time
+    (chain_time(slot), the clock g and the curve trades are on), keeps one row per chain swap (its earliest receive
+    stamp in ts_recv) and orders by slot. The files' 15 min window is on the receive clock, so on the chain clock a
+    coin's swaps can end before g+900 (by the lag)."""
     ms = set(mints)
     allowed = _allowed_mints()
     if ms - allowed:
         raise HoldoutLocked("a coin outside the unlocked days' triggers: pools() takes coins from coins() only")
+    if clock not in ("recv", "chain"):
+        raise ValueError(clock)
     fs = sorted((DATA / "pools").glob("*.parquet"))
+    cols = ["mint", "ts", "slot", "tx_index", "is_buy", "sol", "tok", "px", "wallet"]
     if not fs or not ms:
-        return _empty(["mint", "ts", "slot", "tx_index", "is_buy", "sol", "tok", "px", "wallet"])
+        return _empty(cols + (["ts_recv"] if clock == "chain" else []))
     c = c or con()
     src = ", ".join(f"'{q(f)}'" for f in fs)
-    # Nov 15 (exits): the source swap files overlap in time, so a coin near a file's edge had each swap twice
-    return _df(c, f"""SELECT DISTINCT mint, ts, slot, tx_index, is_buy, sol, tok, sol / tok AS px, wallet
-                      FROM read_parquet([{src}])
-                      WHERE sol >= {MIN_POOL_SOL} AND tok > 0
-                        AND sol / tok BETWEEN {POOL_PX[0] * G!r} AND {POOL_PX[1] * G!r}{_mints_sql(ms)}
-                      ORDER BY mint, ts, slot, tx_index""")
+    where = f"""sol >= {MIN_POOL_SOL} AND tok > 0
+                AND sol / tok BETWEEN {POOL_PX[0] * G!r} AND {POOL_PX[1] * G!r}{_mints_sql(ms)}"""
+    if clock == "recv":
+        # Nov 15 (exits): the source swap files overlap in time, so a coin near a file's edge had each swap twice
+        return _df(c, f"""SELECT DISTINCT mint, ts, slot, tx_index, is_buy, sol, tok, sol / tok AS px, wallet
+                          FROM read_parquet([{src}]) WHERE {where}
+                          ORDER BY mint, ts, slot, tx_index""")
+    df = _df(c, f"""SELECT mint, min(ts) AS ts_recv, slot, tx_index, is_buy, sol, tok, sol / tok AS px, wallet
+                    FROM read_parquet([{src}]) WHERE {where}
+                    GROUP BY mint, slot, tx_index, is_buy, sol, tok, wallet
+                    ORDER BY mint, slot, tx_index NULLS LAST""")
+    df.insert(1, "ts", chain_time(df["slot"].to_numpy()) if len(df) else [])
+    return df
+
+
+_CLOCK: dict = {}
+
+
+def slot_clock():
+    """The chain's clock: (slots, block times), sorted, from the curve trades of the unlocked days (pump.fun's own
+    event times, whole seconds; the earliest a slot). Mechanism data, read through the same lock as curve()."""
+    import numpy as np
+
+    ds = days("all") if unlocked() else days("discovery")
+    key = (str(DATA), tuple(ds))
+    if key not in _CLOCK:
+        fs = _files("curve", ds)
+        if not fs:
+            raise ValueError("no curve days to read the chain's clock from")
+        c = con()
+        src = ", ".join(f"'{q(f)}'" for f in fs)
+        df = _df(c, f"""SELECT slot, min(ts) AS ts FROM read_parquet([{src}]) WHERE kind = 't' AND slot IS NOT NULL
+                        GROUP BY slot ORDER BY slot""")
+        s, t = df["slot"].to_numpy(np.int64), df["ts"].to_numpy(float)
+        _CLOCK.clear()
+        _CLOCK[key] = (s, np.maximum.accumulate(t))     # a few stamps run back a second: kept monotone
+    return _CLOCK[key]
+
+
+def chain_time(slots):
+    """Block times of these slots on the chain's clock (slot_clock(), interpolated between its slots; outside its
+    range, extended at its own median pace over its last/first 10,000 slots)."""
+    import numpy as np
+
+    s, t = slot_clock()
+    x = np.asarray(slots, float)
+    out = np.interp(x, s.astype(float), t)
+    if len(s) > 1:
+        k = min(len(s) - 1, 10_000)
+        lo_rate = (t[k] - t[0]) / max(1.0, float(s[k] - s[0]))
+        hi_rate = (t[-1] - t[-1 - k]) / max(1.0, float(s[-1] - s[-1 - k]))
+        out = np.where(x < s[0], t[0] - (s[0] - x) * lo_rate, out)
+        out = np.where(x > s[-1], t[-1] + (x - s[-1]) * hi_rate, out)
+    return out
+
+
+HOLE_WIN_S, HOLE_S = 330.0, 30.0    # pool_flags(): the buyback's window after g, and a gap that counts as a hole
+
+
+PULSE_BASE_SLOTS, DARK_RATIO = 1500, 0.3     # ~10 min before a hole; under 30% of it: the swap feed was dark
+
+
+def pool_flags(df, c=None):
+    """One row a graduated coin of df (a coins() frame): how well the old data covers its pool from g to
+    g + HOLE_WIN_S, on the chain clock (pools(clock='chain')).
+    - pool_first_s: the first swap's offset; pool_lag_s: the largest receive lag of the swaps there (how late the
+      'recv' stamps run);
+    - pool_hole_s, pool_hole_from_s: the longest gap there (g itself counts as its start) and where it starts;
+      pool_hole: a gap over HOLE_S;
+    - pool_hole_pulse: the share of the gap's slots in which the swap files hold any coin's swap, over the same share
+      in the PULSE_BASE_SLOTS before it; pool_hole_dark: under DARK_RATIO (the feed itself was down: swaps are
+      missing). Round 3's RPC check: every dark hole it read had real swaps the data lacks; the live-feed holes it
+      read were quiet pools (none, or a few dust-sized swaps);
+    - pool_cut: the coin's data ends before g + HOLE_WIN_S on the chain clock because the files keep 15 min on the
+      receive clock and its stamps ran that late (the swaps exist in the source, not here)."""
+    import numpy as np
+    import pandas as pd
+
+    gm = {m: float(g) for m, g in zip(df["mint"], df["g"]) if g == g and g is not None}
+    cols = ["mint", "pool_first_s", "pool_hole_s", "pool_hole_from_s", "pool_lag_s", "pool_hole", "pool_hole_pulse",
+            "pool_hole_dark", "pool_cut"]
+    if not gm:
+        return _empty(cols)
+    c = c or con()
+    ms = sorted(gm)
+    by = {}
+    for k in range(0, len(ms), 400):     # a few hundred coins a read: the files hold ~124M swaps
+        pl = pools(ms[k:k + 400], c, clock="chain")
+        by.update({m: x.sort_values(["slot", "tx_index"]) for m, x in pl.groupby("mint")} if len(pl) else {})
+    pulse = _swap_slots(c)
+    cs, ct = slot_clock()
+
+    def slot_at(t):
+        return int(cs[min(len(cs) - 1, int(np.searchsorted(ct, t, "left")))])
+
+    def share(lo, hi):
+        return (np.searchsorted(pulse, hi, "right") - np.searchsorted(pulse, lo, "left")) / max(1, hi - lo + 1)
+
+    rows = []
+    for m, g in gm.items():
+        x = by.get(m)
+        t = x["ts"].to_numpy(float) if x is not None else np.zeros(0)
+        sl = x["slot"].to_numpy(np.int64) if x is not None else np.zeros(0, np.int64)
+        k = (t >= g) & (t <= g + HOLE_WIN_S)
+        tw, sw = t[k], sl[k]
+        edges = np.concatenate([[g], tw, [g + HOLE_WIN_S]])
+        gaps = np.diff(edges)
+        i = int(np.argmax(gaps))
+        lo = int(sw[i - 1]) + 1 if i > 0 else slot_at(g)
+        hi = int(sw[i]) - 1 if i < len(sw) else slot_at(g + HOLE_WIN_S)
+        ratio = share(lo, hi) / max(share(lo - PULSE_BASE_SLOTS, lo - 1), 0.2) if hi >= lo else float("nan")
+        lag = (x["ts_recv"] - x["ts"]).to_numpy(float)[k] if x is not None else np.zeros(0)
+        cut = bool(x is not None and len(t) and t.max() < g + HOLE_WIN_S
+                   and x["ts_recv"].max() >= g + POOL_AFTER_S - 10)
+        after = t[t >= g]
+        rows.append({"mint": m, "pool_first_s": float(after[0] - g) if len(after) else float("nan"),
+                     "pool_hole_s": float(gaps[i]), "pool_hole_from_s": float(edges[i] - g),
+                     "pool_lag_s": float(np.max(lag)) if len(lag) else float("nan"),
+                     "pool_hole": bool(gaps[i] > HOLE_S), "pool_hole_pulse": ratio,
+                     "pool_hole_dark": bool(gaps[i] > HOLE_S and ratio < DARK_RATIO), "pool_cut": cut})
+    return pd.DataFrame(rows, columns=cols)
+
+
+_PULSE: dict = {}
+
+
+def _swap_slots(c=None):
+    """Every slot the pool files hold a swap of an unlocked day's trigger coin in, sorted: the swap feed's pulse."""
+    import numpy as np
+    import pandas as pd
+
+    allowed = _allowed_mints()
+    key = (str(DATA), unlocked(), len(allowed))
+    if key not in _PULSE:
+        fs = sorted((DATA / "pools").glob("*.parquet"))
+        s = np.zeros(0, np.int64)
+        if fs and allowed:
+            c = c or con()
+            c.register("qlab_allowed", pd.DataFrame({"mint": sorted(allowed)}))
+            src = ", ".join(f"'{q(f)}'" for f in fs)
+            s = c.sql(f"""SELECT DISTINCT p.slot FROM read_parquet([{src}]) p JOIN qlab_allowed a USING (mint)
+                          WHERE p.slot IS NOT NULL ORDER BY p.slot""").df()["slot"].to_numpy(np.int64)
+            c.unregister("qlab_allowed")
+        _PULSE.clear()
+        _PULSE[key] = s
+    return _PULSE[key]
 
 
 _ALLOWED: dict = {}
@@ -223,23 +375,33 @@ def _empty(cols):
     return pd.DataFrame({k: [] for k in cols})
 
 
-def coins(split: str = "discovery"):
+def coins(split: str = "discovery", with_pool_flags: bool = False):
     """One row a trigger coin of the split's days: the curve pass's row (t60 the first trade at 60%+, px60, created,
     t85 the first 85% within the 2 h wait, g the completing buy or NaN, k60 the curve's constant product over the
     standard one, cfee60, seen_ts/seen_px/seen_high the scanner's first look), the bot's look (look, look_ts), and
     the rule's outcome as it runs today where it traded (outcomes.parquet: bought, eligible, ret, ret_fixed,
     reason, entry_ts, entry_px), and decision_ts: the latest time a filter's features may see (the earlier of the
-    bot's look and the priced entry, less the fill's 2 s)."""
-    return _coins(days(split))
+    bot's look and the priced entry, less the fill's 2 s). with_pool_flags: also pool_flags()'s columns for the
+    graduated coins (NaN / False for the rest; reads the pool files, so off by default)."""
+    return _with_flags(_coins(days(split)), with_pool_flags)
 
 
-def day_coins(day: str):
+def day_coins(day: str, with_pool_flags: bool = False):
     """coins() for one day: what a finalist calls on each day (on an exam day coins('discovery') is empty, and
     coins('all') is locked for the agents). Cached by day."""
     if day not in _DAY_COINS:
         _DAY_COINS.clear() if len(_DAY_COINS) > 8 else None
         _DAY_COINS[day] = _coins(guard([day]))
-    return _DAY_COINS[day].copy()
+    return _with_flags(_DAY_COINS[day].copy(), with_pool_flags)
+
+
+def _with_flags(df, on: bool):
+    if not on or df.empty:
+        return df
+    f = pool_flags(df[df["g"].notna()].drop_duplicates("mint"))
+    df = df.merge(f, on="mint", how="left")
+    df["pool_hole"] = df["pool_hole"].astype("boolean").fillna(False).astype(bool)
+    return df
 
 
 _DAY_COINS: dict = {}

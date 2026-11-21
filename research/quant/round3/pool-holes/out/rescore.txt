@@ -1,0 +1,73 @@
+buys 2835; held graduates 2345; receive-clock holes 130; chain-clock holes 66; coins with a receive lag over 10 s in g..g+330: 404; RPC-filled coins 30
+
+THE REFERENCE (today's hybrid), 48 days
+ret (the paper system's replay, for scale): n 2835, mean -3.69 (90% -6.19 to -1.42), median +1.32, w/o top 1% -7.59, top 1% mean +387.5 (+108.5 stakes), -104.7 stakes | Aug 10-Sep 13 -1.71, Sep 14-Oct 6 -6.08, hole coins in its top 25: 0
+-- x-audit hybrid (agent sale)
+(a) as now, receive clock: n 2823, mean -2.97 (90% -5.32 to -0.78), median +1.43, w/o top 1% -7.15, top 1% mean +414.5 (+116.1 stakes), -83.8 stakes | Aug 10-Sep 13 -1.54, Sep 14-Oct 6 -4.69, hole coins in its top 25: 3
+(b) receive clock, the 130 hole coins out: n 2705, mean -3.95 (90% -6.62 to -1.57), median +0.56, w/o top 1% -8.20, top 1% mean +417.5 (+112.7 stakes), -106.8 stakes | Aug 10-Sep 13 -1.98, Sep 14-Oct 6 -6.38, hole coins in its top 25: 0
+(c) chain clock: n 2835, mean -2.90 (90% -5.39 to -0.56), median +0.78, w/o top 1% -7.24, top 1% mean +432.1 (+121.0 stakes), -82.2 stakes | Aug 10-Sep 13 -1.27, Sep 14-Oct 6 -4.86, hole coins in its top 25: 3
+(c2) chain clock + the RPC's swaps: n 2835, mean -2.88 (90% -5.38 to -0.53), median +0.78, w/o top 1% -7.22, top 1% mean +432.1 (+121.0 stakes), -81.7 stakes | Aug 10-Sep 13 -1.24, Sep 14-Oct 6 -4.85, hole coins in its top 25: 3
+(d) chain clock, the 66 chain-hole coins out: n 2769, mean -3.46 (90% -6.10 to -0.95), median +0.41, w/o top 1% -7.77, top 1% mean +434.8 (+117.4 stakes), -95.7 stakes | Aug 10-Sep 13 -1.58, Sep 14-Oct 6 -5.75, hole coins in its top 25: 1
+(d2) chain clock, the 59 coins with data known missing (dark feed or cut) out: n 2776, mean -3.42 (90% -6.05 to -0.92), median +0.47, w/o top 1% -7.72, top 1% mean +434.8 (+117.4 stakes), -95.0 stakes | Aug 10-Sep 13 -1.53, Sep 14-Oct 6 -5.74, hole coins in its top 25: 1
+(e) chain clock, the 404 lagged coins out (to see what they carry): n 2431, mean -6.62 (90% -9.52 to -4.13), median -0.80, w/o top 1% -10.42, top 1% mean +374.0 (+89.8 stakes), -161.0 stakes | Aug 10-Sep 13 -3.32, Sep 14-Oct 6 -11.28, hole coins in its top 25: 1
+   chain minus receive, same buys: +0.05 (90% -0.48 to +0.64), 67% of buys changed
+   a buy's move between the clocks: over 1 point 50%, over 5 points 20%
+   the receive-clock hole coins: 118 buys, receive +19.4% a buy (+22.9 stakes), chain +20.1% (+26.1); paired chain minus receive +2.58 a buy
+   the lagged coins (10 s+): 392 buys, receive +20.1% a buy (+78.7 stakes), chain +19.5% (+78.8); paired chain minus receive -0.00 a buy
+   the coins with data known missing: 50 buys, receive +28.0% a buy (+14.0 stakes), chain +21.6% (+12.8); paired chain minus receive -3.04 a buy
+   the gap to ret on the recv clock: +0.77 a buy (Aug 10-Sep 13 +0.18, Sep 14-Oct 6 +1.47)
+   the gap to ret on the chain clock: +0.79 a buy (Aug 10-Sep 13 +0.44, Sep 14-Oct 6 +1.22)
+-- exitsim agent-timed 294-306
+(a) as now, receive clock: n 2823, mean -2.98 (90% -5.36 to -0.77), median +1.43, w/o top 1% -7.15, top 1% mean +413.2 (+115.7 stakes), -84.2 stakes | Aug 10-Sep 13 -1.55, Sep 14-Oct 6 -4.71, hole coins in its top 25: 3
+(b) receive clock, the 130 hole coins out: n 2705, mean -3.97 (90% -6.63 to -1.59), median +0.56, w/o top 1% -8.20, top 1% mean +416.1 (+112.4 stakes), -107.3 stakes | Aug 10-Sep 13 -2.01, Sep 14-Oct 6 -6.39, hole coins in its top 25: 0
+(c) chain clock: n 2835, mean -2.90 (90% -5.39 to -0.56), median +0.78, w/o top 1% -7.23, top 1% mean +431.5 (+120.8 stakes), -82.2 stakes | Aug 10-Sep 13 -1.26, Sep 14-Oct 6 -4.87, hole coins in its top 25: 3
+(c2) chain clock + the RPC's swaps: n 2835, mean -2.88 (90% -5.38 to -0.54), median +0.78, w/o top 1% -7.22, top 1% mean +431.5 (+120.8 stakes), -81.7 stakes | Aug 10-Sep 13 -1.24, Sep 14-Oct 6 -4.86, hole coins in its top 25: 3
+(d) chain clock, the 66 chain-hole coins out: n 2769, mean -3.46 (90% -6.12 to -0.96), median +0.41, w/o top 1% -7.77, top 1% mean +434.3 (+117.3 stakes), -95.9 stakes | Aug 10-Sep 13 -1.58, Sep 14-Oct 6 -5.76, hole coins in its top 25: 1
+(d2) chain clock, the 59 coins with data known missing (dark feed or cut) out: n 2776, mean -3.43 (90% -6.06 to -0.93), median +0.47, w/o top 1% -7.72, top 1% mean +434.3 (+117.3 stakes), -95.1 stakes | Aug 10-Sep 13 -1.53, Sep 14-Oct 6 -5.75, hole coins in its top 25: 1
+(e) chain clock, the 404 lagged coins out (to see what they carry): n 2431, mean -6.63 (90% -9.52 to -4.13), median -0.80, w/o top 1% -10.41, top 1% mean +373.4 (+89.6 stakes), -161.1 stakes | Aug 10-Sep 13 -3.32, Sep 14-Oct 6 -11.30, hole coins in its top 25: 1
+(f) chain clock, a fill older than 30 s unpriced (max_stale_s=30): n 2830, mean -2.96 (90% -5.44 to -0.62), median +0.72, w/o top 1% -7.30, top 1% mean +431.5 (+120.8 stakes), -83.8 stakes | Aug 10-Sep 13 -1.35, Sep 14-Oct 6 -4.89, hole coins in its top 25: 3
+   chain minus receive, same buys: +0.07 (90% -0.47 to +0.65), 67% of buys changed
+   a buy's move between the clocks: over 1 point 50%, over 5 points 20%
+   the receive-clock hole coins: 118 buys, receive +19.6% a buy (+23.1 stakes), chain +20.2% (+26.3); paired chain minus receive +2.52 a buy
+   the lagged coins (10 s+): 392 buys, receive +20.2% a buy (+79.0 stakes), chain +19.5% (+78.9); paired chain minus receive -0.07 a buy
+   the coins with data known missing: 50 buys, receive +28.3% a buy (+14.1 stakes), chain +21.9% (+12.9); paired chain minus receive -2.98 a buy
+   the gap to ret on the recv clock: +0.76 a buy (Aug 10-Sep 13 +0.17, Sep 14-Oct 6 +1.46)
+   the gap to ret on the chain clock: +0.79 a buy (Aug 10-Sep 13 +0.45, Sep 14-Oct 6 +1.21)
+unpriced (x-audit hybrid): recv 12, chain 0, chain+rpc 0
+
+THE RIGHT TAIL: the receive clock's top 25 (x-audit hybrid), and the same coins on the chain clock
+   5sLHWDe5 2026-10-06 recv +1424% (held, g+306) -> chain +1440% (held, agent sale)
+   CNWxmoBS 2026-09-12 recv +1008% (held, agent sale) -> chain +979% (held, g+306)
+   6G3jeSMJ 2026-08-27 recv +777% (held, agent sale) -> chain +777% (held, agent sale)
+   MadVLQYW 2026-09-23 recv +734% (held, g+306) -> chain +707% (held, g+306)
+   DoVAVzVi 2026-10-04 recv +689% (held, agent sale) -> chain +678% (held, agent sale)
+   87wamMPC 2026-09-27 recv +518% (held, agent sale) -> chain +504% (held, agent sale)
+   F5WvFdG9 2026-10-04 recv +421% (held, agent sale) -> chain +437% (held, agent sale)
+   7jjHtz8a 2026-09-28 recv +388% (held, g+306) -> chain +394% (held, g+306)
+   APTsytnD 2026-08-21 recv +387% (held, g+306) -> chain +331% (held, agent sale)
+   6iCec7st 2026-09-01 recv +373% (held, agent sale) -> chain +460% (held, agent sale)
+   f9t9Ztbm 2026-10-01 recv +368% (held, g+306) -> chain +374% (held, g+306)
+   GD815gaP 2026-08-28 recv +353% (held, agent sale) -> chain +353% (held, agent sale)
+   aTUfRuPj 2026-08-30 recv +284% (held, g+306) -> chain +246% (held, g+306)
+   ARRAFe6y 2026-08-24 recv +280% (held, agent sale) -> chain +267% (held, agent sale)
+   91ryaCo5 2026-09-18 recv +279% (held, g+306) -> chain +285% (held, g+306) [receive hole] [chain hole]
+   HEgdLpnf 2026-09-16 recv +274% (held, g+306) -> chain +356% (held, g+306)
+   GPcYt7Qc 2026-08-22 recv +273% (held, agent sale) -> chain +286% (held, agent sale)
+   HMYd9tos 2026-10-06 recv +270% (held, g+306) -> chain +269% (held, agent sale)
+   39hidrKS 2026-10-05 recv +266% (held, agent sale) -> chain +260% (held, agent sale)
+   H2Nqr4s9 2026-08-31 recv +262% (held, agent sale) -> chain +262% (held, agent sale)
+   41RgtUg6 2026-09-24 recv +258% (held, g+306 (late)) -> chain +475% (held, agent sale) [receive hole]
+   Mzuosvnc 2026-09-02 recv +255% (held, agent sale) -> chain +268% (held, agent sale)
+   FBZqePqM 2026-09-21 recv +252% (held, g+306) -> chain +299% (held, g+306) [receive hole] [chain hole]
+   HjoLebZz 2026-08-10 recv +252% (held, agent sale) -> chain +252% (held, agent sale)
+   Ug3vcqwX 2026-08-31 recv +252% (held, g+306) -> chain +251% (held, g+306)
+
+PAIRED CHECK 1: r2-nevergrad's filter A (its out-of-sample skips; fold weeks Aug 17 - Oct 5)
+   A's lift on ret: +4.83 (90% +2.71 to +7.24), weeks up 7/8, n 2446
+   A's lift on x-audit hybrid, receive clock: +4.92 (90% +2.64 to +7.48), weeks up 7/8, n 2434
+   A's lift on x-audit hybrid, chain clock: +5.15 (90% +2.89 to +7.65), weeks up 7/8, n 2446
+   A's lift on exitsim agent-timed, receive clock: +4.91 (90% +2.64 to +7.46), weeks up 7/8, n 2434
+   A's lift on exitsim agent-timed, chain clock: +5.15 (90% +2.89 to +7.64), weeks up 7/8, n 2446
+PAIRED CHECK 2: round 1's dead_coin exit against exitsim's P() (all 48 days; the bar's 8 fold weeks)
+   recv : +0.183 a buy (90% +0.087 to +0.283), changed 14.6%; fold weeks +0.174, up 6/8
+   chain: +0.182 a buy (90% +0.087 to +0.281), changed 14.5%; fold weeks +0.173, up 6/8

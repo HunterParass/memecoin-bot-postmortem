@@ -1,0 +1,16 @@
+held graduates on Oct 5 - 6 with their window before Oct 7: 154
+swaps of 0.001 SOL+ in g..g+330: streppy 243293, the old data 243350, in both 242710 (99.8% of streppy's); streppy's SOL 82462, of it missing from the old data 55.1
+the old data's receive stamp minus streppy's block time: 5% +0.69 s, median +1.25 s, 95% +8.37 s, 99% +51.94 s (242798 swaps)
+coin, day, streppy swaps, old-data swaps, both, SOL missing, receive-clock hole s, chain-clock hole s:
+   ('7KMEypip', '2026-10-06', 1810, 1815, 1810, 0.0, 64.3, 2.5)
+   ('qXoWqYBY', '2026-10-06', 1605, 1615, 1604, 0.13, 40.0, 2.7)
+   ('HiNyduRt', '2026-10-05', 1499, 1501, 1497, 1.99, 12.6, 8.0)
+   ('6f7zDC6v', '2026-10-05', 161, 162, 161, 0.0, 12.4, 13.0)
+   ('8VYcTcvw', '2026-10-05', 164, 163, 163, 0.11, 12.2, 13.0)
+   ('92PHPFdh', '2026-10-06', 137, 130, 130, 0.01, 12.2, 12.0)
+   ('9ubGdBpK', '2026-10-06', 100, 98, 97, 0.15, 12.1, 12.0)
+   ('Gkgxht1D', '2026-10-06', 835, 832, 832, 0.0, 12.0, 11.0)
+   ('52hXs7Q3', '2026-10-05', 189, 189, 189, 0.0, 11.9, 12.4)
+   ('2iDUVVgD', '2026-10-05', 301, 302, 301, 0.0, 11.9, 12.0)
+   ('GiWfe3ji', '2026-10-06', 552, 547, 546, 0.01, 11.8, 12.0)
+   ('8QcGSaj5', '2026-10-05', 183, 183, 183, 0.0, 11.7, 12.1)
