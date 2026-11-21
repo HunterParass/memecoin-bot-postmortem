@@ -3911,7 +3911,7 @@ and graduation price curves (`memebot migration-curve`).
     more of the coins rising through 1.1x, which the 2 s read keeps. Taken out before it ever ran.
     IMPORTANCE 1 | RISK LOW | COST - | EFFORT - | MY CALL: NO
 
-344. A third BOOST slot (tenth outside review, Part B; #125, #253)   [MEASURED: YOUR CALL]
+344. A third BOOST slot (tenth outside review, Part B; #125, #253)   [READ NOV 21: INCONCLUSIVE, KEEP 2]
     F (Oct 2-16, exploratory), the rule's buys in time order, a graduate holding its slot to ~5 min after
     graduating and a never-graduate to the 2 h time stop: 2 slots take 74% of them (68% on Oct 9-16, the days paper
     traded: 16-44% a day were turned away for full slots), 3 take 88% (84%), 4 take 94%. The extra buys average the
@@ -3932,6 +3932,9 @@ and graduation price curves (`memebot migration-curve`).
     (Telegram /research slots, read once), and `memebot report` shows every day how many coins 1, 2, 3 or unlimited
     slots would buy, with the third slot's extra coins' results (the window's own as a count until the test reads).
     The shadow book already kept every skipped coin with its result (decision "slots full").
+    Nov 21, THE READ (the owner's /research slots, registered; window Oct 31 - Nov 19, 20 counting days): 708 buys,
+    2 slots take 613, 3 take 672; 3 minus 2 +0.07 stakes [-10.48, +11.75], at the book's costs -1.73; the 59 extra
+    buys: 13 never graduated (22%). VERDICT INCONCLUSIVE: live keeps two slots (no change).
     IMPORTANCE 5 | RISK MED (more stakes open) | COST free | EFFORT a setting | MY CALL: 3 IN PAPER NOW; LIVE ONLY ON
     THE REGISTERED REPLAY AND AFTER THE FIRST STAGE
 
