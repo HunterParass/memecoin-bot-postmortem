@@ -1,0 +1,38 @@
+A  sudden-death score, skip top 30%: kept 70%; lift ret +4.83 (90% +2.76 to +7.20), folds+ 7/8; lift ret_look +4.70 (+2.54 to +6.91), folds+ 7/8; kept mean +0.78 / +0.41; never-grads skipped 46%, graduates kept 74%
+      week  buys  kept %  never-grad % all  skipped  kept  all mean  kept mean  lift ret  lift ret_look  kept mean look
+2026-08-17   433    79.0              14.3     23.1  12.0      -2.4       -0.7       1.7            1.6            -0.4
+2026-08-24   396    75.8              15.9     27.1  12.3      -2.4        3.7       6.1            5.8             2.3
+2026-08-31   198    72.2              15.2     16.4  14.7      -5.2       -7.3      -2.1           -2.5            -7.3
+2026-09-07   131    57.3              18.3     30.4   9.3       7.2        9.8       2.7            3.2            10.4
+2026-09-14   191    68.1              27.2     37.7  22.3     -14.9       -9.6       5.3            5.6           -11.8
+2026-09-21   448    50.2              25.0     30.9  19.1     -12.2        2.0      14.2           12.8            -1.1
+2026-09-28   469    81.2              13.2     23.9  10.8      -1.7       -0.7       1.0            1.1             0.4
+2026-10-05   180    65.6              14.4     22.6  10.2       7.3       15.5       8.3            8.4            17.7
+  without the top 1%: lift 4.89 | Sep 25 - Oct 6: lift 3.13 kept mean 2.21 | graduates' ret skipped / kept 12.3 12.8 | sudden caught 58 slow caught 33 graduates kept 74
+  night buys (not in the bar): 654 kept 0.77 lift ret 3.0
+B  A or farmer-held (top fifth): kept 57%; lift ret +6.49 (90% +4.07 to +9.23), folds+ 8/8; lift ret_look +6.20 (+3.83 to +8.64), folds+ 8/8; kept mean +2.44 / +1.91; never-grads skipped 56%, graduates kept 60%
+      week  buys  kept %  never-grad % all  skipped  kept  all mean  kept mean  lift ret  lift ret_look  kept mean look
+2026-08-17   433    54.3              14.3     14.6  14.0      -2.4        1.2       3.6            3.8             1.7
+2026-08-24   396    54.3              15.9     21.0  11.6      -2.4        7.9      10.3            9.4             5.9
+2026-08-31   198    53.5              15.2     17.4  13.2      -5.2       -4.3       0.9            0.5            -4.4
+2026-09-07   131    55.0              18.3     32.2   6.9       7.2       12.0       4.8            5.4            12.7
+2026-09-14   191    57.1              27.2     31.7  23.9     -14.9      -10.5       4.5            4.5           -12.8
+2026-09-21   448    45.3              25.0     29.8  19.2     -12.2        1.2      13.5           11.8            -2.1
+2026-09-28   469    75.5              13.2     23.5   9.9      -1.7        0.3       2.0            1.7             1.0
+2026-10-05   180    55.0              14.4     18.5  11.1       7.3       18.1      10.9           11.3            20.5
+  without the top 1%: lift 5.95 | Sep 25 - Oct 6: lift 3.46 kept mean 2.54 | graduates' ret skipped / kept 10.3 14.3 | sudden caught 72 slow caught 40 graduates kept 60
+  night buys (not in the bar): 654 kept 0.64 lift ret 4.3
+overlap of the two skips on eligible buys: both 118 death only 614 farm only 321
+farm thresholds by fold: [0.849, 0.881, 0.894, 0.899, 0.891, 0.89, 0.881, 0.868]
+
+F (the bot's live record) against the old data: AUC for never-graduating, rule's buys
+  tape_buyers              F 0.413 (n 1305)   w_buyers               old data 0.428   same side
+  tape_top10_share         F 0.556 (n 1305)   w_top10                old data 0.543   same side
+  tape_top1_share          F 0.549 (n 1305)   w_top1                 old data 0.552   same side
+  tape_sell_share          F 0.470 (n 1305)   w_churn                old data 0.420   same side
+  tape_flipper_share       F 0.467 (n 1305)   w_out_share            old data 0.445   same side
+  tape_churn_per_wallet    F 0.586 (n 1305)   w_trades_per_wallet    old data 0.508   same side
+  crowd_known              F 0.514 (n 646)   x_known_b              old data 0.433   OPPOSITE
+  farm_share               F 0.496 (n 646)   f_farm_held            old data 0.399   same side
+  holders_top10_pct        F 0.536 (n 1305)   w_top10                old data 0.543   same side
+  F, farmer top fifth: mean ret skipped -6.49 vs kept +9.88 (n 646); graduates only: +7.77 vs +25.68

@@ -1,0 +1,854 @@
+[
+ {
+  "n": 2446,
+  "kept": 0.5858544562551105,
+  "lift_ret": 2.7597892663172656,
+  "kept_mean_ret": -1.2867935936389978,
+  "all_mean_ret": -4.046582859956263,
+  "gain_ret": 3.2927090988423307,
+  "folds_ret": [
+   1.51,
+   0.01,
+   -3.57,
+   -1.66,
+   4.05,
+   15.3,
+   0.35,
+   1.21
+  ],
+  "folds_pos_ret": 6,
+  "lo_ret": 0.42353655486342767,
+  "hi_ret": 5.320684627088137,
+  "lift_ret_look": 2.8909867259742086,
+  "kept_mean_ret_look": -1.4011565929531,
+  "all_mean_ret_look": -4.292143318927309,
+  "gain_ret_look": 3.4725769936374276,
+  "folds_ret_look": [
+   1.77,
+   2.01,
+   -4.19,
+   -1.07,
+   3.86,
+   13.86,
+   0.18,
+   1.46
+  ],
+  "folds_pos_ret_look": 6,
+  "lo_ret_look": 0.6295024639189838,
+  "hi_ret_look": 5.2102928543615485,
+  "dead_skipped": 0.48491879350348027,
+  "grad_kept": 0.6009925558312654,
+  "dead_sep_folds": 6,
+  "name": "top6-logit-fast|wallet+xcoin|looks|q30",
+  "chosen": {
+   "2026-08-17": [
+    [
+     "w_small_held",
+     -1.43
+    ],
+    [
+     "x_cr_n",
+     0.27
+    ],
+    [
+     "x_top10_dead",
+     0.32
+    ],
+    [
+     "w_topbuyer_share_120",
+     -0.5
+    ],
+    [
+     "w_bundle_held",
+     0.83
+    ],
+    [
+     "w_gain2_held",
+     -0.64
+    ]
+   ],
+   "2026-08-24": [
+    [
+     "w_small_held",
+     -1.54
+    ],
+    [
+     "x_cr_n",
+     0.27
+    ],
+    [
+     "w_sellers_120",
+     0.66
+    ],
+    [
+     "w_bundle_held",
+     0.58
+    ],
+    [
+     "w_bundle_slots",
+     -0.07
+    ],
+    [
+     "x_top10_dead",
+     0.26
+    ]
+   ],
+   "2026-08-31": [
+    [
+     "w_small_held",
+     -0.76
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.24
+    ],
+    [
+     "w_churn",
+     -0.44
+    ],
+    [
+     "w_sellers_120",
+     0.95
+    ],
+    [
+     "x_smart_b",
+     -0.35
+    ],
+    [
+     "x_heavy_held",
+     -0.35
+    ]
+   ],
+   "2026-09-07": [
+    [
+     "w_gain5_held",
+     0.41
+    ],
+    [
+     "w_sellers_120",
+     0.71
+    ],
+    [
+     "w_small_held",
+     -0.98
+    ],
+    [
+     "x_cr_n",
+     0.22
+    ],
+    [
+     "x_top10_known",
+     -0.09
+    ],
+    [
+     "x_smart_b",
+     -0.42
+    ]
+   ],
+   "2026-09-14": [
+    [
+     "w_small_held",
+     -0.83
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.26
+    ],
+    [
+     "w_sellers_120",
+     0.89
+    ],
+    [
+     "w_gain5_held",
+     0.4
+    ],
+    [
+     "x_smart_b",
+     -0.41
+    ],
+    [
+     "w_top10b_bought",
+     0.29
+    ]
+   ],
+   "2026-09-21": [
+    [
+     "w_churn",
+     -0.25
+    ],
+    [
+     "x_new_held",
+     0.05
+    ],
+    [
+     "x_known_held",
+     -0.05
+    ],
+    [
+     "x_smart_b",
+     -0.34
+    ],
+    [
+     "x_loser_held",
+     -0.17
+    ],
+    [
+     "w_top10b_out",
+     -0.22
+    ]
+   ],
+   "2026-09-28": [
+    [
+     "w_churn",
+     -0.48
+    ],
+    [
+     "x_smart_b",
+     -0.33
+    ],
+    [
+     "x_new_held",
+     0.25
+    ],
+    [
+     "x_known_held",
+     -0.25
+    ],
+    [
+     "w_stale",
+     -0.52
+    ],
+    [
+     "x_top10_new_held",
+     -0.37
+    ]
+   ],
+   "2026-10-05": [
+    [
+     "w_churn",
+     -0.48
+    ],
+    [
+     "x_smart_b",
+     -0.27
+    ],
+    [
+     "w_stale",
+     -0.5
+    ],
+    [
+     "w_sellers_120",
+     0.29
+    ],
+    [
+     "x_new_held",
+     0.11
+    ],
+    [
+     "x_known_held",
+     -0.11
+    ]
+   ]
+  }
+ },
+ {
+  "n": 2446,
+  "kept": 0.6075224856909239,
+  "lift_ret": 2.4892133377265924,
+  "kept_mean_ret": -1.557369522229671,
+  "all_mean_ret": -4.046582859956263,
+  "gain_ret": 3.100445856672009,
+  "folds_ret": [
+   1.34,
+   2.41,
+   -2.78,
+   0.84,
+   2.24,
+   17.04,
+   0.68,
+   -15.21
+  ],
+  "folds_pos_ret": 6,
+  "lo_ret": -0.29247892816376425,
+  "hi_ret": 5.400751345740273,
+  "lift_ret_look": 2.741230631314382,
+  "kept_mean_ret_look": -1.5509126876129267,
+  "all_mean_ret_look": -4.292143318927309,
+  "gain_ret_look": 3.3502883064830047,
+  "folds_ret_look": [
+   1.12,
+   4.29,
+   -3.21,
+   1.63,
+   4.65,
+   15.49,
+   0.52,
+   -15.62
+  ],
+  "folds_pos_ret_look": 6,
+  "lo_ret_look": -0.03376242515579293,
+  "hi_ret_look": 5.637803460418016,
+  "dead_skipped": 0.4733178654292343,
+  "grad_kept": 0.6248138957816377,
+  "dead_sep_folds": 6,
+  "name": "top10-logit-fast|wallet+xcoin|looks|q30",
+  "chosen": {
+   "2026-08-17": [
+    [
+     "w_small_held",
+     -1.54
+    ],
+    [
+     "x_cr_n",
+     0.31
+    ],
+    [
+     "x_top10_dead",
+     0.22
+    ],
+    [
+     "w_topbuyer_share_120",
+     -0.33
+    ],
+    [
+     "w_bundle_held",
+     0.57
+    ],
+    [
+     "w_gain2_held",
+     -0.99
+    ],
+    [
+     "w_sellers_120",
+     0.46
+    ],
+    [
+     "w_churner_trades",
+     0.11
+    ],
+    [
+     "x_top10_sold",
+     0.2
+    ],
+    [
+     "w_gain5_held",
+     0.89
+    ]
+   ],
+   "2026-08-24": [
+    [
+     "w_small_held",
+     -1.38
+    ],
+    [
+     "x_cr_n",
+     0.32
+    ],
+    [
+     "w_sellers_120",
+     0.72
+    ],
+    [
+     "w_bundle_held",
+     0.53
+    ],
+    [
+     "w_bundle_slots",
+     0.15
+    ],
+    [
+     "x_top10_dead",
+     0.24
+    ],
+    [
+     "w_churn",
+     -0.58
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.32
+    ],
+    [
+     "w_top10_bag_sol",
+     -0.04
+    ],
+    [
+     "x_overlap_max",
+     -0.14
+    ]
+   ],
+   "2026-08-31": [
+    [
+     "w_small_held",
+     -0.73
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.25
+    ],
+    [
+     "w_churn",
+     -0.31
+    ],
+    [
+     "w_sellers_120",
+     0.86
+    ],
+    [
+     "x_smart_b",
+     -0.25
+    ],
+    [
+     "x_heavy_held",
+     -0.66
+    ],
+    [
+     "x_cr_n",
+     0.34
+    ],
+    [
+     "w_top10b_out",
+     -0.36
+    ],
+    [
+     "w_bundle_slots",
+     0.15
+    ],
+    [
+     "x_top10_dead",
+     0.13
+    ]
+   ],
+   "2026-09-07": [
+    [
+     "w_gain5_held",
+     0.33
+    ],
+    [
+     "w_sellers_120",
+     0.76
+    ],
+    [
+     "w_small_held",
+     -0.74
+    ],
+    [
+     "x_cr_n",
+     0.26
+    ],
+    [
+     "x_top10_known",
+     -0.09
+    ],
+    [
+     "x_smart_b",
+     -0.36
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.26
+    ],
+    [
+     "w_top10b_bought",
+     0.26
+    ],
+    [
+     "w_churn",
+     -0.14
+    ],
+    [
+     "w_stale",
+     -0.47
+    ]
+   ],
+   "2026-09-14": [
+    [
+     "w_small_held",
+     -0.78
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.27
+    ],
+    [
+     "w_sellers_120",
+     0.75
+    ],
+    [
+     "w_gain5_held",
+     0.35
+    ],
+    [
+     "x_smart_b",
+     -0.41
+    ],
+    [
+     "w_top10b_bought",
+     0.3
+    ],
+    [
+     "x_cr_n",
+     0.24
+    ],
+    [
+     "w_stale",
+     -0.47
+    ],
+    [
+     "x_top10_dead",
+     0.16
+    ],
+    [
+     "x_loser_held",
+     -0.26
+    ]
+   ],
+   "2026-09-21": [
+    [
+     "w_churn",
+     -0.38
+    ],
+    [
+     "x_new_held",
+     0.18
+    ],
+    [
+     "x_known_held",
+     -0.18
+    ],
+    [
+     "x_smart_b",
+     -0.37
+    ],
+    [
+     "x_loser_held",
+     -0.17
+    ],
+    [
+     "w_top10b_out",
+     -0.27
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.14
+    ],
+    [
+     "w_bundle_slots",
+     0.47
+    ],
+    [
+     "x_overlap_max",
+     0.34
+    ],
+    [
+     "w_hhi",
+     -0.22
+    ]
+   ],
+   "2026-09-28": [
+    [
+     "w_churn",
+     -0.27
+    ],
+    [
+     "x_smart_b",
+     -0.41
+    ],
+    [
+     "x_new_held",
+     0.31
+    ],
+    [
+     "x_known_held",
+     -0.31
+    ],
+    [
+     "w_stale",
+     -0.45
+    ],
+    [
+     "x_top10_new_held",
+     -0.31
+    ],
+    [
+     "w_bigsell_tokshare_120",
+     0.24
+    ],
+    [
+     "x_overlap_max",
+     0.29
+    ],
+    [
+     "w_min1_held",
+     0.36
+    ],
+    [
+     "w_launch_held",
+     -0.19
+    ]
+   ],
+   "2026-10-05": [
+    [
+     "w_churn",
+     -0.71
+    ],
+    [
+     "x_smart_b",
+     -0.16
+    ],
+    [
+     "w_stale",
+     -0.4
+    ],
+    [
+     "w_sellers_120",
+     0.35
+    ],
+    [
+     "x_new_held",
+     0.22
+    ],
+    [
+     "x_known_held",
+     -0.22
+    ],
+    [
+     "w_new_buysol_share_120",
+     -0.35
+    ],
+    [
+     "w_min1_held",
+     0.24
+    ],
+    [
+     "x_top10_new_held",
+     -0.23
+    ],
+    [
+     "w_launch_held",
+     -0.17
+    ]
+   ]
+  }
+ },
+ {
+  "n": 2446,
+  "kept": 0.6026165167620605,
+  "lift_ret": 2.8035474620434497,
+  "kept_mean_ret": -1.2430353979128137,
+  "all_mean_ret": -4.046582859956263,
+  "gain_ret": 3.297509198254103,
+  "folds_ret": [
+   0.89,
+   0.71,
+   2.59,
+   -4.06,
+   11.09,
+   8.72,
+   0.48,
+   0.22
+  ],
+  "folds_pos_ret": 7,
+  "lo_ret": 0.5738245923695083,
+  "hi_ret": 5.254127194341039,
+  "lift_ret_look": 3.4225177701260314,
+  "kept_mean_ret_look": -0.8696255488012773,
+  "all_mean_ret_look": -4.292143318927309,
+  "gain_ret_look": 3.7683506312897554,
+  "folds_ret_look": [
+   0.76,
+   1.99,
+   2.25,
+   -3.28,
+   13.35,
+   10.39,
+   0.24,
+   0.65
+  ],
+  "folds_pos_ret_look": 7,
+  "lo_ret_look": 1.0661507268855794,
+  "hi_ret_look": 5.951416629819693,
+  "dead_skipped": 0.4988399071925754,
+  "grad_kept": 0.624317617866005,
+  "dead_sep_folds": 6,
+  "name": "autorank5-fast|wallet+xcoin|looks|q30",
+  "chosen": {
+   "2026-08-17": [
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "w_wallets",
+     -1
+    ],
+    [
+     "w_buyers",
+     -1
+    ],
+    [
+     "w_top10b_out",
+     -1
+    ]
+   ],
+   "2026-08-24": [
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_top10b_out",
+     -1
+    ],
+    [
+     "w_top10b_bought",
+     1
+    ],
+    [
+     "w_top10b_kept",
+     1
+    ]
+   ],
+   "2026-08-31": [
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "w_top10b_out",
+     -1
+    ],
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_top10b_bought",
+     1
+    ],
+    [
+     "w_top10b_kept",
+     1
+    ]
+   ],
+   "2026-09-07": [
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_top10b_bought",
+     1
+    ],
+    [
+     "w_top10b_out",
+     -1
+    ],
+    [
+     "w_top10b_kept",
+     1
+    ]
+   ],
+   "2026-09-14": [
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_top10b_bought",
+     1
+    ],
+    [
+     "w_top10b_out",
+     -1
+    ],
+    [
+     "x_loser_held",
+     -1
+    ]
+   ],
+   "2026-09-21": [
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "x_serialcr_n",
+     -1
+    ],
+    [
+     "x_loser_held",
+     -1
+    ],
+    [
+     "w_top10b_bought",
+     1
+    ]
+   ],
+   "2026-09-28": [
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "w_out_share",
+     -1
+    ],
+    [
+     "x_smart_b",
+     -1
+    ],
+    [
+     "x_smart_held",
+     -1
+    ]
+   ],
+   "2026-10-05": [
+    [
+     "x_smart_n",
+     -1
+    ],
+    [
+     "w_churn",
+     -1
+    ],
+    [
+     "w_out_share",
+     -1
+    ],
+    [
+     "x_smart_held",
+     -1
+    ],
+    [
+     "x_loser_held",
+     -1
+    ]
+   ]
+  }
+ }
+]

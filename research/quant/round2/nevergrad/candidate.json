@@ -1,0 +1,544 @@
+{
+ "name": "r2-nevergrad sudden-death score, skip the top 30%",
+ "rule": "x = clip((feature - median) / iqr, -3, 3), a missing feature = its median; score = sum(coef * x); SKIP the buy if score > threshold",
+ "trained_on": "all 48 days (Aug 10 - Oct 6 2026): 5,794 standard-curve looks that said 'bought'; target: never graduated and the curve price 5 min after the decision under half the price at it",
+ "threshold": 0.9339041066253929,
+ "skip_share_in_sample": 0.3001763668430335,
+ "ridge_C": 0.05,
+ "intercept_not_needed": -3.130076752831093,
+ "features": [
+  {
+   "name": "w_n",
+   "median": 1116.0,
+   "iqr": 1184.75,
+   "coef": 0.09386627348873194
+  },
+  {
+   "name": "w_wallets",
+   "median": 412.0,
+   "iqr": 399.75,
+   "coef": -0.11127412502165007
+  },
+  {
+   "name": "w_buyers",
+   "median": 407.5,
+   "iqr": 398.0,
+   "coef": -0.09806326045269458
+  },
+  {
+   "name": "w_holders",
+   "median": 192.0,
+   "iqr": 178.0,
+   "coef": -0.08417560280861187
+  },
+  {
+   "name": "w_top1",
+   "median": 0.0531482737956854,
+   "iqr": 0.05138425220320563,
+   "coef": 0.15326221746258098
+  },
+  {
+   "name": "w_top5",
+   "median": 0.2016582978165567,
+   "iqr": 0.10642515123589194,
+   "coef": -0.04516209294275988
+  },
+  {
+   "name": "w_top10",
+   "median": 0.334567957358633,
+   "iqr": 0.13907736619094346,
+   "coef": -0.01669574971165719
+  },
+  {
+   "name": "w_hhi",
+   "median": 0.019775777822494654,
+   "iqr": 0.014892121388380593,
+   "coef": -0.11956300383337298
+  },
+  {
+   "name": "w_top1_sol",
+   "median": 14.798896094091354,
+   "iqr": 13.562520680509085,
+   "coef": 0.10476669251130255
+  },
+  {
+   "name": "w_churn",
+   "median": 0.6653669723926529,
+   "iqr": 0.32224512269029454,
+   "coef": -0.3443192991502373
+  },
+  {
+   "name": "w_out_share",
+   "median": 0.4674165824064712,
+   "iqr": 0.2751950343586119,
+   "coef": 0.01885105532108654
+  },
+  {
+   "name": "w_trades_per_wallet",
+   "median": 2.65182155168343,
+   "iqr": 1.0312469378359221,
+   "coef": 0.035188752002355314
+  },
+  {
+   "name": "w_cr_held",
+   "median": 3.7582729226775495e-17,
+   "iqr": 0.035207780885835545,
+   "coef": 0.04498470398959429
+  },
+  {
+   "name": "w_cr_sold",
+   "median": 0.9999999999999997,
+   "iqr": 1.0,
+   "coef": 0.13909445210817678
+  },
+  {
+   "name": "w_cr_buy_sol",
+   "median": 1.777777777,
+   "iqr": 3.31821370675,
+   "coef": -0.030419200997259466
+  },
+  {
+   "name": "w_cr_bag_sol",
+   "median": 1.0769149425294948e-14,
+   "iqr": 9.786886514763259,
+   "coef": -0.0046167690106393485
+  },
+  {
+   "name": "w_launch_n",
+   "median": 5.0,
+   "iqr": 6.0,
+   "coef": 0.16266546086112452
+  },
+  {
+   "name": "w_launch_held",
+   "median": 0.015308329161348652,
+   "iqr": 0.1045245434955264,
+   "coef": -0.21698581130347322
+  },
+  {
+   "name": "w_launch_bought",
+   "median": 0.293172344531773,
+   "iqr": 0.29510250873274624,
+   "coef": 0.01503278044382796
+  },
+  {
+   "name": "w_snipe_n",
+   "median": 14.0,
+   "iqr": 18.0,
+   "coef": -0.10877024875294186
+  },
+  {
+   "name": "w_snipe_held",
+   "median": 0.04388769197873987,
+   "iqr": 0.16680294472833038,
+   "coef": 0.08033291768981159
+  },
+  {
+   "name": "w_snipe_sold",
+   "median": 0.902189374226108,
+   "iqr": 0.3933138773740238,
+   "coef": 0.21469711114315418
+  },
+  {
+   "name": "w_min1_held",
+   "median": 0.2486530233937746,
+   "iqr": 0.4729882258351101,
+   "coef": 0.24686145871752063
+  },
+  {
+   "name": "w_min1_bag_sol",
+   "median": 70.66874925808884,
+   "iqr": 141.10548184793242,
+   "coef": 0.038166080955572744
+  },
+  {
+   "name": "w_gain_held",
+   "median": 0.9780065676113936,
+   "iqr": 0.4253436580289709,
+   "coef": 0.014384997726954887
+  },
+  {
+   "name": "w_gain2_held",
+   "median": 0.6375952852487847,
+   "iqr": 0.26618575621160717,
+   "coef": -0.13747480207764223
+  },
+  {
+   "name": "w_gain5_held",
+   "median": 0.14577343102583007,
+   "iqr": 0.2561503928857036,
+   "coef": 0.16285707190024717
+  },
+  {
+   "name": "w_flat_held",
+   "median": 0.03635319477792597,
+   "iqr": 0.044688694660137626,
+   "coef": 0.14821935755272564
+  },
+  {
+   "name": "w_unreal_sol",
+   "median": 162.9082623415485,
+   "iqr": 49.71549949685675,
+   "coef": 0.09844542038611082
+  },
+  {
+   "name": "w_bag2_sol",
+   "median": 186.2993999474025,
+   "iqr": 82.59749799981142,
+   "coef": 0.007811686929833844
+  },
+  {
+   "name": "w_top10_bag_sol",
+   "median": 96.31053123173457,
+   "iqr": 41.56155382443353,
+   "coef": 0.14644953144485465
+  },
+  {
+   "name": "w_top10_over_need",
+   "median": 12.667864402379788,
+   "iqr": 10.177565490029863,
+   "coef": -0.11681659311206449
+  },
+  {
+   "name": "w_top10b_kept",
+   "median": 0.186251719029294,
+   "iqr": 0.3783168606000019,
+   "coef": -0.0681862213647762
+  },
+  {
+   "name": "w_top10b_out",
+   "median": 6.0,
+   "iqr": 5.0,
+   "coef": -0.20989447381984186
+  },
+  {
+   "name": "w_top10b_bought",
+   "median": 0.26373898672005647,
+   "iqr": 0.16956049868539283,
+   "coef": 0.1695867383018487
+  },
+  {
+   "name": "w_bigsell_120",
+   "median": 1.5661934915,
+   "iqr": 8.79398245525,
+   "coef": -0.19888738953574023
+  },
+  {
+   "name": "w_bigsell_tokshare_120",
+   "median": 0.01957695675038753,
+   "iqr": 0.12733638346792658,
+   "coef": 0.2056062030706105
+  },
+  {
+   "name": "w_sellers_120",
+   "median": 44.0,
+   "iqr": 82.0,
+   "coef": 0.36439114784649296
+  },
+  {
+   "name": "w_buyers_120",
+   "median": 77.0,
+   "iqr": 149.0,
+   "coef": -0.07155585877279387
+  },
+  {
+   "name": "w_new_buyers_120",
+   "median": 53.0,
+   "iqr": 114.75,
+   "coef": -0.19358777324875742
+  },
+  {
+   "name": "w_new_buysol_share_120",
+   "median": 0.7576184246882193,
+   "iqr": 0.31406319555008766,
+   "coef": -0.26336759208096877
+  },
+  {
+   "name": "w_topbuyer_share_120",
+   "median": 0.0897029327948256,
+   "iqr": 0.11870148308316733,
+   "coef": -0.1634084593717305
+  },
+  {
+   "name": "w_sell_loss_share_120",
+   "median": 0.052310957834280136,
+   "iqr": 0.10668390114420497,
+   "coef": 0.014426551835965487
+  },
+  {
+   "name": "w_churner_trades",
+   "median": 0.2829483413358186,
+   "iqr": 0.24467308211430636,
+   "coef": -0.14102087165035246
+  },
+  {
+   "name": "w_churner_n",
+   "median": 40.0,
+   "iqr": 65.0,
+   "coef": 0.009481738621049339
+  },
+  {
+   "name": "w_top_trader_share",
+   "median": 0.02936857562408223,
+   "iqr": 0.029027021188906432,
+   "coef": -0.031250458547019376
+  },
+  {
+   "name": "w_bundle_slots",
+   "median": 46.0,
+   "iqr": 71.0,
+   "coef": 0.06164209285356184
+  },
+  {
+   "name": "w_bundle_held",
+   "median": 0.4708976350769798,
+   "iqr": 0.3933935750274816,
+   "coef": 0.15984645355169463
+  },
+  {
+   "name": "w_small_held",
+   "median": 0.05404549338230118,
+   "iqr": 0.074644543396198,
+   "coef": 0.15727680835890492
+  },
+  {
+   "name": "w_whale_n",
+   "median": 27.0,
+   "iqr": 13.0,
+   "coef": -0.16496427612687448
+  },
+  {
+   "name": "w_whale_held",
+   "median": 0.6427724415015638,
+   "iqr": 0.24259895415871946,
+   "coef": -0.07026309235833071
+  },
+  {
+   "name": "x_known_b",
+   "median": 0.8863636363636364,
+   "iqr": 0.13947772623814514,
+   "coef": -0.053043432380794765
+  },
+  {
+   "name": "x_known_held",
+   "median": 0.8644681680445989,
+   "iqr": 0.3060410762332044,
+   "coef": -0.27492684987087407
+  },
+  {
+   "name": "x_heavy_held",
+   "median": 0.3869513778395992,
+   "iqr": 0.5878599187758283,
+   "coef": -0.032458092639978856
+  },
+  {
+   "name": "x_heavy_b",
+   "median": 0.5356757173711817,
+   "iqr": 0.31015332908560656,
+   "coef": 0.04633223843444765
+  },
+  {
+   "name": "x_logn_b",
+   "median": 2.6581856600692833,
+   "iqr": 1.0830405606914189,
+   "coef": -0.09145805176661428
+  },
+  {
+   "name": "x_dead_held",
+   "median": 0.4115841679208374,
+   "iqr": 0.10660807613640416,
+   "coef": 0.07773950840347679
+  },
+  {
+   "name": "x_dead_b",
+   "median": 0.4159133344754906,
+   "iqr": 0.07857493127881893,
+   "coef": 0.009787395918709297
+  },
+  {
+   "name": "x_pnl_held",
+   "median": 0.06497377330402528,
+   "iqr": 0.21515477029586255,
+   "coef": -0.20756133065090923
+  },
+  {
+   "name": "x_pnl_b",
+   "median": 0.030010020672722765,
+   "iqr": 0.10264769211906802,
+   "coef": 0.13266624064420432
+  },
+  {
+   "name": "x_smart_b",
+   "median": 0.26546269873624134,
+   "iqr": 0.15816899609651308,
+   "coef": -0.39400884407244596
+  },
+  {
+   "name": "x_smart_held",
+   "median": 0.2313412978236314,
+   "iqr": 0.37236716340788717,
+   "coef": 0.12183059542144319
+  },
+  {
+   "name": "x_smart_n",
+   "median": 99.0,
+   "iqr": 137.0,
+   "coef": -0.02505626403436229
+  },
+  {
+   "name": "x_loser_b",
+   "median": 0.04953560371517028,
+   "iqr": 0.04592423545959526,
+   "coef": 0.05812348751775653
+  },
+  {
+   "name": "x_loser_held",
+   "median": 0.028434067834614555,
+   "iqr": 0.06434306639469847,
+   "coef": -0.10077791414463896
+  },
+  {
+   "name": "x_dumper_held",
+   "median": 0.030464406892658176,
+   "iqr": 0.057460178017550774,
+   "coef": -0.07077841503326204
+  },
+  {
+   "name": "x_holder_held",
+   "median": 0.03757474909751741,
+   "iqr": 0.0771643469150851,
+   "coef": 0.04908715163742739
+  },
+  {
+   "name": "x_top10_known",
+   "median": 7.0,
+   "iqr": 6.0,
+   "coef": 0.1871494496150381
+  },
+  {
+   "name": "x_top10_heavy",
+   "median": 4.0,
+   "iqr": 7.0,
+   "coef": 0.045027947785777414
+  },
+  {
+   "name": "x_top10_new_held",
+   "median": 0.03961437850567902,
+   "iqr": 0.13960465070829498,
+   "coef": -0.2652699251948381
+  },
+  {
+   "name": "x_sold_held",
+   "median": 0.6086090680204557,
+   "iqr": 0.1484552846472873,
+   "coef": 0.1268330221589557
+  },
+  {
+   "name": "x_new_held",
+   "median": 0.13553183195540114,
+   "iqr": 0.3060410762332045,
+   "coef": 0.27492684987087385
+  },
+  {
+   "name": "x_serialcr_held",
+   "median": 0.010969908491249306,
+   "iqr": 0.04434348191794356,
+   "coef": -0.004533795178528542
+  },
+  {
+   "name": "x_serialcr_n",
+   "median": 6.0,
+   "iqr": 8.0,
+   "coef": 0.08712543100334481
+  },
+  {
+   "name": "x_cr_n",
+   "median": 0.0,
+   "iqr": 1.0,
+   "coef": 0.07497582417192039
+  },
+  {
+   "name": "x_cr_grad",
+   "median": 0.6666666666666666,
+   "iqr": 1.0,
+   "coef": -0.18639448684328225
+  },
+  {
+   "name": "x_cr_seen",
+   "median": 0.0,
+   "iqr": 3.0,
+   "coef": -0.007254608356455731
+  },
+  {
+   "name": "x_cr_pnl",
+   "median": 0.4350569690577686,
+   "iqr": 1.0,
+   "coef": -0.04175134168934697
+  },
+  {
+   "name": "x_overlap_max",
+   "median": 0.1954837226043833,
+   "iqr": 0.13379632493871632,
+   "coef": 0.14456344350788294
+  },
+  {
+   "name": "x_overlap_n",
+   "median": 78.0,
+   "iqr": 91.0,
+   "coef": 0.0594469261230999
+  },
+  {
+   "name": "x_overlap_dead",
+   "median": 0.13531623175586022,
+   "iqr": 0.09920040202734894,
+   "coef": 0.19103228026142793
+  },
+  {
+   "name": "x_overlap_top5_dead",
+   "median": 0.2,
+   "iqr": 0.4,
+   "coef": -0.048935686705437874
+  },
+  {
+   "name": "w_stale",
+   "median": 0.0,
+   "iqr": 1.0,
+   "coef": -0.2983239713268187
+  },
+  {
+   "name": "x_top10_sold",
+   "median": 0.584453513187436,
+   "iqr": 0.1623431542030503,
+   "coef": -0.02567136703957189
+  },
+  {
+   "name": "x_top10_dead",
+   "median": 0.40953959706861787,
+   "iqr": 0.11506178078847157,
+   "coef": 0.12577578002977052
+  },
+  {
+   "name": "x_top10_pnl",
+   "median": 0.14240661089240414,
+   "iqr": 0.24470033962278775,
+   "coef": 0.20764411337541738
+  },
+  {
+   "name": "x_top10_smart",
+   "median": 3.0,
+   "iqr": 4.0,
+   "coef": 0.03557151858610367
+  }
+ ],
+ "data_needed_at_decision": {
+  "w_*": "every curve trade of THIS coin from its first trade to 1 s before the decision, with the wallet, side, SOL, tokens, slot (ng_feats.wallet_feats)",
+  "x_*": "a 7-day registry of (wallet, trigger coin) rows for every coin that crossed 60%: the wallet's buys and sells on that coin's curve to 1 h after its trigger, whether it was the first trader, and the coin's outcome once public (graduation time, or none 4 h after the trigger) (ng_registry.py, ng_feats.Registry.lookup)"
+ },
+ "not_feature_level_out_of_sample": "the smart-wallet share (x_smart_*) is a round-1 survivor (copy-trade); here it is one of 75 features and no feature was hand-picked, but see RESULTS.md",
+ "combined_rule_B": {
+  "rule": "SKIP if the sudden-death score > threshold OR f_farm_held > farm_threshold",
+  "farm_threshold": 0.8664640216592614,
+  "f_farm_held": "the share of the tokens held at the decision (curve buys less sells, by wallet) that sits with farmers: wallets that sold into another graduated coin's buyback (a pool sale between g and g + 330 s, the coin's biggest pool buyer in that window left out) made public in the 7 days before the decision (ng_farm.py)",
+  "note": "the farmer rule is round 1's survivor (filter-crowd): not feature-level out of sample; its threshold drifts with the farmers' numbers (0.93 to 0.85 by fold), so live it should be a rolling quantile"
+ }
+}
