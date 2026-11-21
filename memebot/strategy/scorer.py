@@ -22,6 +22,7 @@ clock, and run_account refuses one). The contract (Contract) is every frozen val
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -279,17 +280,26 @@ class PricePath:
     def covers(self, x: float) -> bool:
         return any(a <= x <= z for a, z in self.windows)
 
-    def _last(self, limit: float) -> float | None:
+    def _start(self, x: float) -> float | None:
+        """The start of the earliest covered window holding `x` (None: no evidence at x)."""
+        starts = [a for a, z in self.windows if a <= x <= z]
+        return min(starts) if starts else None
+
+    def _last(self, limit: float, floor: float) -> float | None:
+        """The last price at or before `limit`, from the window's own evidence: its opening price (at its start less
+        a second) or a trade after it, never a price from an earlier window across a gap (v4's windows are apart)."""
         import bisect
 
         i = bisect.bisect_right(self._times, limit) - 1
-        return self.points[i][1] if i >= 0 else None
+        return self.points[i][1] if i >= 0 and self._times[i] >= floor else None
 
     def known_at(self, x: float) -> float | None:
-        return self._last(x - 1.0) if self.covers(x) else None
+        a = self._start(x)
+        return None if a is None else self._last(x - 1.0, a - 1.0)
 
     def standing_at(self, x: float) -> float | None:
-        return self._last(x) if self.covers(x) else None
+        a = self._start(x)
+        return None if a is None else self._last(x, a - 1.0)
 
     def moments(self, since: float, until: float) -> list[float]:
         """When a price became known in (since, until]: the reads a bot polling the chain would get something new at."""
@@ -317,11 +327,13 @@ def execute(opp: Opportunity, at: float, contract: Contract, exits, up: Coverage
     rng = _draw(contract, opp.id, "buy")
     land = at + float(rng.choice(list(contract.latency_s)))
     t.entry_at = land
-    t.decided_px, fill = path.standing_at(at), path.standing_at(land)
-    if t.decided_px is None or fill is None:
+    t.decided_px = path.standing_at(at)
+    g = opp.graduated_at
+    # a buy landing after the graduation fails whatever the price then: no landing price is needed for it
+    fill = path.standing_at(land) if g is None or g > land else None
+    if t.decided_px is None or (fill is None and (g is None or g > land)):
         t.unresolved = "no price evidence at the decision or the buy's landing"
         return t
-    g = opp.graduated_at
     if g is not None and g <= land:
         t.reason, t.fees_pct = "failed: the curve completed before the fill", contract.costs["buy_fee_pct"]
     elif fill / t.decided_px - 1 > contract.buy_slippage_bps / 1e4:
@@ -369,6 +381,11 @@ def _sell(t: Trade, opp: Opportunity, path: PricePath, g: float | None, contract
             pos.migrated_at, pos.stage = g, Stage.MIGRATED
         price = path.known_at(x)
         if price is None:
+            # the bot was up at a moment its exit acts on (the hybrid's call, a retry due, a fixed sale) and there is
+            # no evidence: unresolved, never priced at a later read (the evidence's windows are apart)
+            if x >= not_before and _acts_at(pos, t, opp, exits, x):
+                t.unresolved = "no price evidence at a moment the exit acts on"
+                return
             continue
         pos.high_price_usd = max(pos.high_price_usd, price)
         pos.last_price_usd = price
@@ -402,6 +419,18 @@ def _sell(t: Trade, opp: Opportunity, path: PricePath, g: float | None, contract
                  - t.fees_pct / 100)
         return
     t.unresolved = "no exit inside the evidence" + (" (the scanner was down)" if not up.up_at(until) else "")
+
+
+def _acts_at(pos: Position, t: Trade, opp: Opportunity, exits, x: float) -> bool:
+    """Whether the engine's exit would act at `x` whatever the price: a decision, or the hybrid's call (hold or sell;
+    its "late" mark needs no price), tried on a copy at the last price known. BOOST's exits are clock-driven, so a
+    price-free answer is the answer."""
+    cp = copy.deepcopy(pos)
+    px = pos.last_price_usd or t.entry_px
+    snap = MarketSnapshot(opp.mint, x, price_usd=px, price_sol=px * _grad_px(), sol_price_usd=1.0,
+                          dex_id="pumpswap" if cp.migrated_at is not None else "pumpfun")
+    dec = decide_exit(cp, px, exits, x, snap=snap)
+    return dec is not None or (cp.hybrid_call != pos.hybrid_call and cp.hybrid_call in ("hold", "sell"))
 
 
 def _grad_px() -> float:

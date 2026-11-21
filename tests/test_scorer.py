@@ -15,6 +15,7 @@ from memebot.config import Config
 from memebot.engine import OPP_VERSION
 from memebot.portfolio.store import Store
 from memebot.strategy import certify
+from memebot.strategy.boost import DECISION_PATH_VERSION
 from memebot.strategy.scorer import (
     COMPONENTS,
     OPP_LAYOUT,
@@ -65,8 +66,8 @@ def path(d, g=None, px_entry=0.90, px_land=None, px_g30=1.0, px_agent=1.05, stop
     else:
         w["stop"] = {"from": d + 7200 - 120, "to": d + 7200 + 180, "covered": True, "open": [7000.0, stop_px],
                      "path": [[7200 - 120 + k, stop_px] for k in range(0, 300, 3)]}
-    return {"v": 3, "anchor": "validated_at", "decided_at": d, "passes": [d], "graduated_at": g, "windows": w,
-            "complete": True}
+    return {"v": DECISION_PATH_VERSION, "anchor": "validated_at", "decided_at": d, "passes": [d], "graduated_at": g,
+            "windows": w, "complete": True}
 
 
 def opp(store, mint, at, g=None, decision="bought", bought=True, rule="pass", with_path=True, **kw):
@@ -358,7 +359,8 @@ def test_an_incomplete_path_or_an_uncovered_window_leaves_the_trade_unresolved_n
     d0 = START + 3600
     opp(store, "A", d0, g=d0 + 300)
     store.conn.execute("UPDATE decision_paths SET data = ? WHERE mint = 'A'", (json.dumps(
-        {"v": 3, "decided_at": d0, "passes": [d0], "windows": {}, "complete": False, "failed": "429"}),))
+        {"v": DECISION_PATH_VERSION, "decided_at": d0, "passes": [d0], "windows": {}, "complete": False,
+         "failed": "429"}),))
     # B graduates after its entry window ends, and its graduation window's pages never reached the start: the sale
     # moment has no evidence (the entry window's own trades would be evidence for a graduation inside it)
     p = path(d0 + 100, g=d0 + 1600)
@@ -369,7 +371,8 @@ def test_an_incomplete_path_or_an_uncovered_window_leaves_the_trade_unresolved_n
     res, _ = run(store)
     a, b = res.trades
     assert a.unresolved == "the decision path holds no usable price" and not a.waiting
-    assert b.filled and b.unresolved == "no exit inside the evidence" and b.net is None
+    # (Nov 21, the v4 review: the first moment the exit acts on without evidence, the hybrid's call, says so)
+    assert b.filled and b.unresolved == "no price evidence at a moment the exit acts on" and b.net is None
 
 
 def test_unresolved_rule_checks_and_short_coverage_block_go():

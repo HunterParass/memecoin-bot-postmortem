@@ -22,7 +22,7 @@ every open position of the day and the new one at the reserve stays above -8 sta
 ("slots full", "balance", "budget"), counted in the day's opportunities. An admission is possible only at a recorded
 decision: the account never invents a look the bot didn't make.
 
-An admitted opportunity is **executed** on the coin's own trades (the journal's `decision_paths`, version 3): the buy
+An admitted opportunity is **executed** on the coin's own trades (the journal's `decision_paths`, version 4): the buy
 lands at `validated_at` plus a latency drawn from the frozen distribution with a random stream keyed by the
 opportunity (so a later event never moves an earlier draw), at the price standing then (the last trade at or before
 the landing second). It **fails** with its fee when the curve completed before the landing, when the fill is more than
@@ -87,7 +87,7 @@ Everything the result depends on is a field of `Contract`: the six constants the
 slots, the budget, the slippage limit, the sale's latency and retries, the graduation and read delays, the seed, the
 settlement and evidence waits, the test's length, the coverage and unresolved limits, the bot's BOOST exit settings
 (`ExitConfig.model_dump()`), the certification's settings fingerprint (`certify.policy_fingerprint`: the costs, the
-trigger and wait settings, the scoring versions) and the versions of the records it reads (decision paths 3, the
+trigger and wait settings, the scoring versions) and the versions of the records it reads (decision paths 4, the
 1-second scoring 3, the ledger layout 2, the scorer 1). `Contract.hash()` (sha256 of all of it, 16 hex characters) is
 the test's identity. The freeze is one commit that sets the six constants, `CONTRACT_HASH` among them; `FREEZE` is
 that commit's UTC time, and the clock starts at the next UTC midnight. At every run the contract is rebuilt from the
@@ -145,7 +145,8 @@ from the scorer is conditional on its frozen execution model until a landing tim
 1. The cost audit (Ideas #341): set its `FREEZE` and `SALT`, run `--collect` daily for 14 days on the home PC, read it
    once. The scorer's `COSTS` come from its verdict (`--propose` reads cost_audit_verdict.json).
 2. The home PC's update: the journal must hold the ledger's "decide" records with `rule` and `validated_at` (from
-   Oct 21), decision paths version 3 (Oct 22) and `position_id` on bought decisions (Oct 26, for the paired table).
+   Oct 21), decision paths version 4 (Nov 21, below) and `position_id` on bought decisions (Oct 26, for the paired
+   table).
    The home PC has been down since Oct 20.
 3. `--propose`, then the freeze commit: the six constants, `CONTRACT_HASH`, the commit's hash and the contract's hash on
    research/EXPOSURE_LOG.md's registered-tests row; the test number's note.
@@ -166,3 +167,48 @@ frozen); the entry window's trades are evidence for a graduation inside it (the 
 window, pool trades included); the bot's own agent detector reads supply changes the evidence doesn't hold, so the
 scorer uses the causal trade-pattern detector (boost._agent_buys_causal), as EDGE_TEST.md allows when the choice is
 frozen; no attempt ids (a decision is keyed by its coin and its times, as the ledger is).
+
+## The paths from the chain (version 4, Nov 21)
+
+pump.fun's trade list refuses the home PC, so every version-3 path failed (`memebot doctor`, Nov 15: 807 kept, 0
+complete). Version 4 reads them from the chain (memebot/data/chain_paths.py, `strategies.boost.chain_paths`, on with a
+Helius RPC): the curve's TradeEvents (the price after each trade from its virtual reserves, pump.fun's priceSol), the
+canonical pool's Buy/SellEvents (the price after each trade from its amounts and the pool's token reserve, which
+constant product gives without the pool's virtual SOL), the agent's BoostBuyAndBurnEvents (the pool's SOL, virtual SOL
+and tokens after each buy: exact, as research/quote_boost_study.py prices them), and the agent's whole run from its
+boost vault. Each event's token reserve is checked against the pool's token vault in the transaction's balances; a
+mismatch, a trade with no event, an unreadable event, a window whose pages didn't reach its start, or a pool or stop
+window without the price standing at its start leaves the window not covered. Same record, same fields; `src` says
+"chain"; the graduation time the chain finds stays in the record (the replay and the certification keep the book's
+own). The failed v3 records are read again under v4's own tries, after the new coins.
+
+What differs, and what the scorer does about it. A busy pool is mostly an MEV bot's trade-less probes, so the pool is
+read only around the moments the exits act on: `graduation` is g+28 to g+44 (the hybrid's call at g+30 on the price
+standing at g+29, its landing at g+32, one retry's at g+42), `sale` is g+292 to g+322 (the agent-timed sale from g+294,
+the fixed one landing at g+308, one retry's); `entry` runs on the curve to the graduation (into the pool's first 15 s
+for a decision that close to it). With today's exits nothing decides between those windows (no stop, no trailing, no
+take-profit). The scorer (memebot/strategy/scorer.py) takes a price only from the evidence of the window that holds the
+moment (its opening price or a trade in it, never an earlier window's across a gap), fails a buy landing after the
+graduation without needing a price then, and leaves a trade unresolved (charged the reserve) when the bot was up at a
+moment its exit acts on with no evidence there (the hybrid's call not yet made by g+44, a sale retry due after the
+window, the fixed sale or the 360 s exit outside it): never priced at a later read. Where it still differs from the
+full v3 windows:
+
+- the read cadence restarts at each window's start, so the read that sees the agent's buy can fall on the other second
+  of the 2 s rhythm; the outside review of v4 estimates that in ~3% of held trades this moves the agent-timed sale by
+  a whole agent cycle (~12 s, the next buy);
+- a second failed sale attempt, or the scanner down through a window, leaves the trade unresolved where the full
+  windows would have priced it;
+- the agent detector (`agent_buys_causal`, the same rule) now reads the agent's own buys from its vault, not every
+  wallet's trades in the window: a second wallet trading in the agent's rhythm is no longer seen (on pump.fun's list it
+  could have been flagged too).
+
+An exit setting that acts on prices between those moments (a stop, `dead_coin_pct`) would need the full windows again:
+a new version.
+
+Costs: ~80-110 Helius credits a graduate, ~20-30 a coin that never graduated (10 a call of 100 transactions), about
+4,000-4,500 a day at ~50 rule passes a day. Pacing (data/chain_paths.py): a day's allowance of 5,000 at most, less when
+the month's course with this recorder spending its allowance every day left would pass 90% of the budget; spread
+through the day with no hour over twice its share; nothing while the meter is `tight`. A refused read (rate limit,
+server error, a method the plan lacks) pauses the reads without spending a try. The blockTime filter goes straight to
+a window, so the source reaches any date; the bot re-reads only the coins it still holds (30 days), after the new ones.

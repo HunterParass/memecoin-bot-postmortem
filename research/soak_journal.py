@@ -66,6 +66,7 @@ from memebot.models import (  # noqa: E402
 )
 from memebot.portfolio.store import Store  # noqa: E402
 from memebot.strategy.boost import (  # noqa: E402
+    DECISION_PATH_VERSION,
     FILL_MODEL,
     GRAD_PRICE_SOL,
     LEVELS_KEY,
@@ -400,8 +401,8 @@ class Generator:
         else:
             windows["stop"] = {"from": round(d + 7080, 1), "to": round(d + 7380, 1), "covered": True, "trades": 40,
                                "open": [7079.0, 0.31], "path": self._path(300, 0.1, frac=True)}
-        self.store.decision_path_put(t.mint, d, {"v": 3, "anchor": "validated_at", "decided_at": d, "passes": passes,
-                                                 "bot_entry_at": t.features.get("buy_submitted_at"),
+        self.store.decision_path_put(t.mint, d, {"v": DECISION_PATH_VERSION, "anchor": "validated_at", "decided_at": d,
+                                                 "passes": passes, "bot_entry_at": t.features.get("buy_submitted_at"),
                                                  "replay_entry_ts": t.entry_ts, "graduated_at": g, "windows": windows,
                                                  "complete": True})
         raw = {}
@@ -411,7 +412,7 @@ class Generator:
                      round(rng.uniform(1e5, 5e7), 2), 4.1e-7, 4.12e-7, "pump", _addr(rng), _addr(rng) + _addr(rng)]
                     for k in range(n)]
             raw[name] = {"from": d, "to": d + 60, "covered": True, "skipped": 0, "trades": rows}
-        self.store.decision_raw_put(t.mint, d, {"v": 3, "decided_at": d, "windows": raw})
+        self.store.decision_raw_put(t.mint, d, {"v": DECISION_PATH_VERSION, "decided_at": d, "windows": raw})
 
     # ---------------------------------------------------------------- paper trading
     def round_trips(self, a: float, z: float) -> None:

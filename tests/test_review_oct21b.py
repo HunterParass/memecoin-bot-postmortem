@@ -10,9 +10,29 @@ from memebot.config import Config
 from memebot.constants import PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPLY_TOKENS
 from memebot.data.pool_price import CurvePrice
 from memebot.portfolio.store import Store
-from memebot.strategy.boost import FILL_MODEL, NIGHT_RECORD, BoostTrigger, ShadowBook, bot_would_buy
-from memebot.strategy.certify import (KV_KEY, LEDGER_KEY, LIFETIME_FILE, TEST_DAYS, Cohort, HistoryError, end_of,
-                                      ensure_test, final_result, lifetime, lines, policy_fingerprint, settle)
+from memebot.strategy.boost import (
+    DECISION_PATH_VERSION,
+    FILL_MODEL,
+    NIGHT_RECORD,
+    BoostTrigger,
+    ShadowBook,
+    bot_would_buy,
+)
+from memebot.strategy.certify import (
+    KV_KEY,
+    LEDGER_KEY,
+    LIFETIME_FILE,
+    TEST_DAYS,
+    Cohort,
+    HistoryError,
+    end_of,
+    ensure_test,
+    final_result,
+    lifetime,
+    lines,
+    policy_fingerprint,
+    settle,
+)
 
 from .test_boost import NOW
 from .test_opportunity_ledger_oct20 import engine, ledger
@@ -243,7 +263,8 @@ async def test_a_restart_restores_a_slot_wait_and_ends_a_watch_that_ran_out():
     rows = {(m, msg): d for m, msg, d in ledger(eng)}
     assert rows[("OLD", "end")]["why"] == "the wait ran out while the bot was down"
     assert old.decision == "wait ran out unobserved" and old.features["watch_ended"] == NOW
-    assert rows[("SLOT", "restore")]["slot_wait_since"] == NOW - 60 and rows[("WAIT", "restore")]["look_due"] == NOW + 45
+    assert rows[("SLOT", "restore")]["slot_wait_since"] == NOW - 60
+    assert rows[("WAIT", "restore")]["look_due"] == NOW + 45
     assert ("PRE", "end") not in rows and "PRE" not in eng._boost_pending and pre.decision == "waiting for 85%"
     eng._restore_watches(NOW + 1)                                        # once only
     assert sum(1 for m, msg, _ in ledger(eng) if m == "OLD" and msg == "end") == 1
@@ -324,7 +345,8 @@ def _pump_api(g, covered=True):
             iso = lambda ts: datetime.fromtimestamp(ts, timezone.utc).isoformat().replace("+00:00", "Z")   # noqa: E731
             return {"trades": [{"timestamp": iso(ts), "slotIndexId": f"{int(ts * 2.5):012d}0000070000", "type": "buy",
                                 "amountSol": "0.5", "baseAmount": "1000000", "priceSol": "0.00000004",
-                                "fillPriceSol": "0.00000004", "program": "pump", "userAddress": "W", "tx": f"tx{ts:.0f}"}
+                                "fillPriceSol": "0.00000004", "program": "pump", "userAddress": "W",
+                                "tx": f"tx{ts:.0f}"}
                                for ts in (z - 5, z - 200)],                # newest first, as pump.fun pages
                     "pagination": {"hasMore": True, "nextCursor": "next"}}
     return Api()
@@ -365,7 +387,7 @@ async def test_every_coin_the_rule_passed_gets_its_decision_path_bought_or_not()
     [tr] = raw["sale"]["trades"]
     assert tr[2] == pytest.approx(g + 355) and tr[10] == f"tx{g + 355:.0f}" and tr[0] == int((g + 355) * 2.5)
     assert store.decision_path_get(later.mint) is not None and store.decision_path_get(other.mint) is None
-    assert kept.features["decision_path"] == 3
+    assert kept.features["decision_path"] == DECISION_PATH_VERSION
 
 
 async def test_a_coin_near_the_time_stop_gets_both_windows():
