@@ -246,8 +246,9 @@ def data_url(given: str | None) -> str:
     return f"{m.group(1)}{m.group(2)}-data.git"
 
 
-def cmd_push(to: str | None) -> int:
-    """The quant folder as a git repo of its own, pushed in commits of at most BATCH bytes. Returns commits pushed."""
+def cmd_push(to: str | None, branch: str = "main") -> int:
+    """The quant folder as a git repo of its own, pushed in commits of at most BATCH bytes. Returns commits pushed.
+    `branch`: research/fresh_data.py's one-shot days go to a branch of their own, never over main's old history."""
     root = quant_dir()
     if not (root / "MANIFEST.json").exists():
         raise SystemExit("nothing packed yet: run `pack` first")
@@ -280,19 +281,19 @@ def cmd_push(to: str | None) -> int:
         mb = sum((root / f).stat().st_size for f in b if (root / f).exists()) / 1e6
         git(root, *ident, "commit", "-q", "-m", f"quant pack: {len(b)} file(s), {mb:,.0f} MB")
         print(f"push {i + 1} of {len(batches)}: {len(b)} file(s), {mb:,.0f} MB ...", flush=True)
-        push(root, url)
+        push(root, url, branch)
         pushed += 1
     if not batches:
-        push(root, url)          # a stopped run's last commit that never went up
+        push(root, url, branch)  # a stopped run's last commit that never went up
     print(f"pushed to {redact(url)} ({pushed} new commit(s)). Tell Claude it's pushed.", flush=True)
     return pushed
 
 
-def push(root: Path, url: str) -> None:
+def push(root: Path, url: str, branch: str = "main") -> None:
     for i in range(4):
         try:
-            # --force: the data repo holds only this, and a fresh pack after a wipe starts a new history
-            git(root, "push", "--force", "-q", url, "HEAD:refs/heads/main")
+            # --force: the branch holds only this pack, and a fresh pack after a wipe starts a new history
+            git(root, "push", "--force", "-q", url, f"HEAD:refs/heads/{branch}")
             return
         except RuntimeError as exc:
             text = str(exc)
