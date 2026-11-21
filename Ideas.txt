@@ -4788,7 +4788,22 @@ and graduation price curves (`memebot migration-curve`).
     interval above zero, 6 of 8 weeks, live-computable, agreeing with F). Starts from round 1's exam survivors
     (quiet/frenzy +5.9, copy-trade shares +4.5/+5.6, farmer crowd +1.3 points on the holdout). Whatever clears the
     bar is a proposal for a registered forward paper test (the owner's call).
-    IMPORTANCE 8 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
+    READ (Nov 21 evening; research/quant/round2/audit/AUDIT.md, the verdict table at its top):
+    - A (r2-nevergrad's sudden-death logistic on wallet + registry features, skip its top 30%): CLEARS the
+      walk-forward lines, reproduced in independent code. Lift +4.80 (+2.77 to +7.18) / +4.68 on ret_look, 7/8,
+      70% kept, kept mean +0.75%; on a fixed registry +5.46; on the bot's look universe +4.16, null z ~3.9-4.2.
+      Caveats: before Sep 14 only +2.41 (null p ~0.04); most of the lift is the two worst weeks; ±0.5 from one
+      tie-sensitive feature; kept buys ~+0.8%, far from +3%. Needs the full wallet record live (a paid RPC plan).
+      Expect +1 to +3 live.
+    - B (A or farmer-held top fifth): +6.47 / +6.19, 8/8, 57% kept, kept mean +2.43%; look universe +5.76. Not
+      feature-level out of sample (the farmer half is round 1's survivor): only a forward test decides it.
+    - (e) (the free-plan registry from each look's last 300 trades): MISSES BY A HAIR. +4.27 / +4.32 with both
+      fixes, exactly 6/8 folds, kept mean ~0%, the null p on the line. A reasonable forward-test version, not a pass.
+    - r2-stack QF|TQ: doesn't clear (wrong way on F, faded after Sep 25).
+    - The registry look-ahead (ng_registry.py:46-49 etc.) is real but measured harmless (A +0.13 after the fix);
+      qlab keys looks by mint across days (qlab.py:257-263; tiny). Both still to fix before any live build.
+    Owner to decide: a forward paper test of A/B (needs the $49 plan) or (e) (free, weaker), or neither.
+    IMPORTANCE 8 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: READ; OWNER TO DECIDE
 
 406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [RUNNING]
     The owner: "the hybrid sell specializes in winning but only small wins, so look into which options (including
