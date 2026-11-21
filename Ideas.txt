@@ -4819,7 +4819,8 @@ and graduation price curves (`memebot migration-curve`).
     Hugging Face, MIT), the same data as the old set (Oct 6: 45,538 of 45,549 curve trades identical). The laptop
     builds it (research/fresh_data.py, ~51 GB download, ~20 GB disk, 1-3 h; never opens Oct 17+). qlab locks Oct 7+
     (FRESH_FROM). Then ONE pre-registered scoring of A, B, (e) and today's rule (TEST.md with hashes first). Note:
-    F's buys (Sep 25 - Oct 16) overlap these days and were used for direction checks only. OWNER TO DECIDE: run it.
+    F's buys (Sep 25 - Oct 16) overlap these days and were used for direction checks only. THE OWNER SAID YES (Nov 21):
+    the laptop builds it; TEST.md before any scoring. Also started: a pool-holes check (research/quant/round3/pool-holes/).
     IMPORTANCE 8 | RISK LOW (paper flag only) | COST ~40-55k credits a month | EFFORT M | MY CALL: BUILDING SD300
 
 406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [READ: NOTHING CLEARS]
@@ -4854,7 +4855,7 @@ and graduation price curves (`memebot migration-curve`).
     - The recorders, merged into one bundle for the owner: research/quant/RECORDERS_NOV21.md (Part 1 free: post-
       look price path, why the book skipped a look-buy, the agent's last buy and the cliff, fill quality, watch-
       mode changepoint sale and insider series; Part 2 ~46k credits: pool path to g+600, jackpots' afterlife,
-      full curve tapes). Build after SD300. OWNER TO DECIDE: Part 1, Parts 1+2, or neither.
+      full curve tapes). Build after SD300. THE OWNER CHOSE PART 1 (free), Nov 21.
     - Report-only recorders proposed so far (owner to decide, one bundle): x-stop's 5; x-entry's 5 (the curve price at
       every 5-s scan for 2 min after each look, bought or not; why the shadow book didn't trade a look-buy; the
       curve tape 2 min after the look; the momentum check's inputs; fill quality in the 2-s window); x-hazard's 4
