@@ -49,7 +49,9 @@ import history_backtest as hb  # noqa: E402
 DATA = Path(os.environ.get("QLAB_DATA") or next(
     (p for p in (ROOT.parent / "ClaudeBot-data", Path("/home/user/ClaudeBot-data")) if p.exists()),
     ROOT.parent / "ClaudeBot-data"))
-HOLDOUT_FROM = "2026-09-14"
+# Nov 21 (filter round 2): the holdout was scored once (EXAM_FINAL.md) and is spent; round 2 sets QLAB_HOLDOUT_FROM
+# past the data so every day is discovery, judged by a rolling walk-forward and then a forward paper test
+HOLDOUT_FROM = os.environ.get("QLAB_HOLDOUT_FROM") or "2026-09-14"
 FIRST_DAY = "2026-08-09"
 G = hb.GRAD_PRICE_SOL
 LATENCY_S = 2.0

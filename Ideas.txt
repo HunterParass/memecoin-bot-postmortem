@@ -4017,7 +4017,7 @@ and graduation price curves (`memebot migration-curve`).
     IMPORTANCE 5 | RISK LOW (B1 sends nothing) | COST a few Jupiter requests a sale | EFFORT B1 half a day, B2 more |
     MY CALL: B1 BEFORE THE FIRST LIVE STAGE
 
-349. Free a slot when the coin is dead, not after 2 hours (twelfth review, Part B, B4; #216, #217)   [IDEA]
+349. Free a slot when the coin is dead, not after 2 hours (twelfth review, Part B, B4; #216, #217)   [CLOSED NOV 21]
     A never-graduate whose curve stopped trading holds a slot to the 2 h time stop (BOOST has no stop): on F 144 of
     208 never-graduates stopped trading before it. Selling at once gets the same price (no one is trading) and frees
     the slot for the next coin. The dead-coin exit (#216/#217, off) sells a curve crash that doesn't bounce; this asks
@@ -4025,7 +4025,10 @@ and graduation price curves (`memebot migration-curve`).
     F's saved candles: the graduates it would have sold (want under 1%) and the slot-minutes it frees (want 5%+ of
     two slots'). Pass -> a paper switch, read after the slot test (#344), whose replay now holds these coins to the
     time stop as the bot does.
-    IMPORTANCE 4 | RISK LOW | COST free | EFFORT a study, then a switch | MY CALL: AFTER THE SLOT TEST
+    Nov 21, CLOSED (the owner's A): the slot test (#344) read INCONCLUSIVE with a third slot worth +0.07 stakes over
+    20 days (its 59 extra buys 22% never graduated), and the quant round found the buys skipped while both slots are
+    full lose ~4% each: more room buys more of the same weak coins.
+    IMPORTANCE 4 | RISK LOW | COST free | EFFORT a study, then a switch | MY CALL: CLOSED
 
 350. What graduates do after the buyback, from every graduation's 24 h (twelfth review, Part B, B5; #346)   [IDEA]
     The first use of the graduates table: the drift from 5 min to 30 min / 1 h / 6 h / 24 h on graduates the rule
