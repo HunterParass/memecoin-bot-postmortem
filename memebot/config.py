@@ -778,6 +778,21 @@ class PaperTestsConfig(BaseModel):
     sd300: bool = True
 
 
+class RecordersConfig(BaseModel):
+    """Nov 21 (the owner's "Part 1"; research/quant/RECORDERS_NOV21.md; strategy/recorders.py): report-only recorders
+    for a later registered study. They keep what the bot already reads or is pushed (no RPC request of their own), in
+    the journal table recorder_rows; nothing about trading reads them, and nothing they keep is shown (doctor: counts
+    only). `part1` switches all of them; each item has its own switch under it."""
+
+    part1: bool = True
+    looks: bool = True          # 1: the curve at each scan for 2 min after each look, and when the curve completed
+    shadow_flags: bool = True   # 2: why the shadow book didn't trade a look-buy (race cut, no candle entry, other)
+    agent: bool = True          # 3: the buyback agent's last buy, from the decision paths' reads
+    fills: bool = True          # 4: each paper fill against its decided price and the trades in its 2 s
+    watch: bool = True          # 5: the changepoint sale and the insider watch's balance series, never acted on
+    retain_days: float = 120.0  # rows older than this are deleted (0 = kept forever)
+
+
 class NotifyConfig(BaseModel):
     weekly_research: bool = True       # a weekly research summary next to the daily one (Ideas #139)
     # Nov 12 (the owner: "remind me"): a message (kind "status") the first time each registered test turns READY,
@@ -960,6 +975,7 @@ class Config(BaseModel):
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     paper: PaperConfig = Field(default_factory=PaperConfig)
     paper_tests: PaperTestsConfig = Field(default_factory=PaperTestsConfig)
+    recorders: RecordersConfig = Field(default_factory=RecordersConfig)
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     resilience: ResilienceConfig = Field(default_factory=ResilienceConfig)

@@ -122,6 +122,12 @@ CREATE INDEX IF NOT EXISTS idx_paper_tests_ts ON paper_tests(test, ts);
 -- 8 days: only the last 7 days are ever looked up. The test's decisions are rows of paper_tests.
 CREATE TABLE IF NOT EXISTS sd300_record (look TEXT PRIMARY KEY, ts REAL NOT NULL, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_sd300_record_ts ON sd300_record(ts);
+-- The report-only recorders (Nov 21, strategy/recorders.py; research/quant/RECORDERS_NOV21.md, Part 1): one row a look,
+-- shadow flag, agent's last buy, fill, changepoint watch or insider series (item), for a later registered study. done
+-- is 0 while a row waits for a later part (a fill's decision path). Pruned after recorders.retain_days.
+CREATE TABLE IF NOT EXISTS recorder_rows (item TEXT NOT NULL, key TEXT NOT NULL, ts REAL NOT NULL,
+                                          done INTEGER NOT NULL DEFAULT 1, data TEXT NOT NULL, PRIMARY KEY (item, key));
+CREATE INDEX IF NOT EXISTS idx_recorder_rows_ts ON recorder_rows(item, ts);
 -- Every order attempt, step by step (execution/attempts.py; research/STATUS.md section 3, the eleventh review's
 -- timings): each try of each buy and sale, refusals before sending included, live and paper (simulated=1). Kept
 -- forever (never pruned): the first live stage's pause rules read it. <step>_at is the wall clock, <step>_mono
@@ -739,6 +745,45 @@ class Store:
 
     def sd300_record_prune(self, before: float) -> int:
         n = self.conn.execute("DELETE FROM sd300_record WHERE ts < ?", (before,)).rowcount
+        self.conn.commit()
+        return n
+
+    def recorder_put(self, rows: list[tuple]) -> None:
+        """(item, key, ts, done, data as JSON text) rows of the report-only recorders, one commit."""
+        if rows:
+            self.conn.executemany("INSERT OR REPLACE INTO recorder_rows(item, key, ts, done, data) VALUES (?,?,?,?,?)",
+                                  rows)
+            self.conn.commit()
+
+    def recorder_rows(self, item: str, since: float = 0.0) -> list[dict]:
+        rows = self.conn.execute("SELECT data FROM recorder_rows WHERE item = ? AND ts >= ? ORDER BY ts",
+                                 (item, since)).fetchall()
+        return [json.loads(r["data"]) for r in rows]
+
+    def recorder_pending(self, item: str, before_ts: float, limit: int) -> list[tuple[str, float, dict]]:
+        """The oldest rows of `item` up to `before_ts` still waiting for a later part (done = 0)."""
+        rows = self.conn.execute("SELECT key, ts, data FROM recorder_rows WHERE item = ? AND done = 0 AND ts <= ? "
+                                 "ORDER BY ts LIMIT ?", (item, before_ts, limit)).fetchall()
+        return [(r["key"], r["ts"], json.loads(r["data"])) for r in rows]
+
+    def recorder_keys(self, item: str, since: float) -> set[str]:
+        return {r["key"] for r in self.conn.execute("SELECT key FROM recorder_rows WHERE item = ? AND ts >= ?",
+                                                    (item, since))}
+
+    def recorder_counts(self, since: float, waiting: bool = False) -> dict[str, int]:
+        """item -> rows from `since` on (`waiting`: only those still waiting for a later part)."""
+        rows = self.conn.execute("SELECT item, COUNT(*) n FROM recorder_rows WHERE ts >= ?"
+                                 + (" AND done = 0" if waiting else "") + " GROUP BY item", (since,)).fetchall()
+        return {r["item"]: int(r["n"]) for r in rows}
+
+    def recorder_size(self) -> tuple[int, float]:
+        """(rows, MB of their data)."""
+        row = self.conn.execute("SELECT COUNT(*) n, COALESCE(SUM(LENGTH(data) + LENGTH(key)), 0) b "
+                                "FROM recorder_rows").fetchone()
+        return int(row["n"]), float(row["b"]) / 1e6
+
+    def recorder_prune(self, before: float) -> int:
+        n = self.conn.execute("DELETE FROM recorder_rows WHERE ts < ?", (before,)).rowcount
         self.conn.commit()
         return n
 

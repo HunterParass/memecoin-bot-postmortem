@@ -51,6 +51,9 @@ class InsiderWatch:
     first_at: float | None = None    # watch mode: when it first reached `share` (s after the buy)
     late_at: float | None = None     # ...and when it did so 120 s or more after the buy
     owners: dict[str, str] = field(default_factory=dict)   # token account -> wallet (for the log)
+    # the readable accounts' combined balance at the last check (Nov 21: the report-only recorders keep it at every
+    # poll, strategy/recorders.py; nothing here reads it)
+    balance: float | None = None
 
 
 class InsiderAlarm:
@@ -103,11 +106,13 @@ class InsiderAlarm:
         except Exception as exc:
             log.debug("insider check for %s: %s", mint, exc)
             return w
-        dropped = 0.0
+        dropped, held = 0.0, 0.0
         for addr, acc in zip(addrs, parsed):
             now_amt = _amount(acc)
             if now_amt is not None:
                 dropped += max(0.0, w.accounts[addr] - now_amt)
+                held += now_amt
+        w.balance = held
         w.checks += 1
         w.sold_share = dropped / w.total
         w.fired = w.sold_share >= self.share

@@ -1441,6 +1441,9 @@ class ShadowBook:
         # set by cli.boost_book's caller with a private RPC
         self.tape_chain = None
         self.path_chain = None   # Nov 21: the decision paths from the chain (data/chain_paths.ChainPaths), likewise
+        # Nov 21: told of each decision path kept, with the reads it made (strategy/recorders.py, the agent's last buy);
+        # it reads nothing back, and a failure is its own (_tell_path)
+        self.path_listener = None
         self._policy_tries: dict[tuple[str, str], int] = {}   # (mint, policy key) -> passes that couldn't score it
         self._next_check: dict[str, float] = {}  # mint -> next lookup of a slow open trade (SLOW_CHECK_EVERY_S)
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
@@ -2198,6 +2201,16 @@ class ShadowBook:
         self._persist([t])
         return whole
 
+    def _tell_path(self, src: str, t: ShadowTrade, d: float, g: float | None, evidence: dict) -> None:
+        """The report-only recorders get the reads a decision path just made (Nov 21): nothing comes back, nothing they
+        raise reaches the path."""
+        if self.path_listener is None:
+            return
+        try:
+            self.path_listener(src, t, d, g, evidence)
+        except Exception as exc:
+            log.debug("decision path listener: %s", type(exc).__name__)
+
     async def decision_paths_once(self, now: float, max_n: int = 1) -> int:
         """The prices a scorer anchored at the bot's own decision needs, for every coin the bot's rule passed, bought
         or not (sixth outside review, Part B, 1b; seventh review, finding 6). Read from the trade's rule passes (each
@@ -2237,8 +2250,10 @@ class ShadowBook:
                 out: dict = {"v": DECISION_PATH_VERSION, "src": "pumpfun", "anchor": "validated_at", "decided_at": d,
                              "passes": passes, "bot_entry_at": t.features.get("buy_submitted_at"),
                              "replay_entry_ts": t.entry_ts, "graduated_at": g, "windows": {}}
+                seen = {}   # each window's read, for the report-only recorders (_tell_path)
                 for name, (a, z) in windows.items():
                     rows, covered = await api.trades_between(t.mint, a, z, DECISION_PATH_PAGES)
+                    seen[name] = (a, z, rows, covered)
                     per_s: dict[int, float] = {}
                     before = [r for r in rows if r[0] < a and r[5] and r[5] > 0]
                     for r in rows:
@@ -2264,6 +2279,7 @@ class ShadowBook:
                 self._dpath_failed(t, d, passes, exc, now, last_try, "pumpfun")
                 break  # usually a rate limit
             self._dpath_keep(t, d, out, raw, now, last_try)
+            self._tell_path("pumpfun", t, d, g, {"seen": seen})
             done += 1
         return done
 
@@ -2335,6 +2351,7 @@ class ShadowBook:
             t.features[tries] = n_try
             out["credits"] = chain.end(now)
             self._dpath_keep(t, d, out, raw, now, last_try or any(s.capped for s in spans.values()))
+            self._tell_path(chain.source, t, d, g, {"spans": spans, "windows": windows})
             done += 1
         return done
 

@@ -2712,6 +2712,10 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
 
         for ok, text in sd300_lines(store, cfg, now):   # paper test SD300 (Nov 21): counts and its credits only
             line(ok, text)
+        from .strategy.recorders import doctor_line as recorders_line
+
+        if (rec_line := recorders_line(store, cfg, now)) is not None:   # the report-only recorders: counts only
+            line(*rec_line)
         from .utils.usage import doctor_lines as usage_lines
 
         for ok, text in usage_lines(store, cfg.api, now):   # the month's RPC credits against the budget (Oct 26)

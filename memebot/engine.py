@@ -132,6 +132,7 @@ POOL_QUIET_EVERY_S, POOL_QUIET_MARGIN_S = 10.0, 10.0
 PENDING_FEED_BACKSTOP_S = 300.0
 TESTS_READY_KV = "tests_ready_told"   # the registered tests already announced as READY (tests_ready_once)
 TIGHT_INSIDER_S = 60.0        # the insider watch's poll in watch mode while the RPC budget is tight (utils/usage.py)
+RECORDERS_EVERY_S = 5.0       # the report-only recorders' pass (strategy/recorders.py): their writes and joins
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
 # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B). 2 (sixth review, Oct 21): "up"
 # records carry ok_s (the seconds between scans that worked) and are written every OPP_UPTIME_S; "decide" carries
@@ -361,6 +362,15 @@ class Engine:
         # Nov 21: paper test SD300 (strategy/sd300.py; research/PAPER_TEST_SD300_NOV21.md), a flag on BOOST's buys:
         # told of each look the rule passed, it reads and scores in tasks of its own. Nothing in BOOST reads it
         self.sd300 = None
+        # Nov 21: the report-only recorders (strategy/recorders.py; research/quant/RECORDERS_NOV21.md, Part 1): told of
+        # what the bot already sees (scans, looks, fills, held curves, the insider watch's polls) through _rec, which
+        # never lets one of their failures reach a trade. Nothing reads them back
+        self.recorders = None
+        if cfg.recorders.part1:
+            from .strategy.recorders import Recorders
+
+            self.recorders = Recorders(cfg.recorders, cfg.strategies.boost, store)
+        self._rec_failed = 0
         self.pump_channel = None    # PumpChannelWatch: pump.fun's developer channel (strategy/pump_channel_watch.py)
         self._boost_pending_restored = False
         self.pumpswap = None       # PumpSwapApi: finds a graduated position's new pool at once
@@ -550,6 +560,7 @@ class Engine:
                 self._spawn(self._consider_launch(ev))
         elif isinstance(ev, PumpMigration):
             self.regime.record_migration(ev.ts)
+            self._rec("on_migration", ev.mint, ev.ts)
             self.store.event("graduation", mint=ev.mint, ts=ev.ts)   # #249: how many the BOOST scanner caught
             try:   # every graduation kept for its 24 h follow-up (memebot/strategy/followup.py; Oct 22)
                 self.store.graduate_put(ev.mint, ev.ts, {"pool": ev.pool})
@@ -1137,6 +1148,10 @@ class Engine:
                                                     kv=self._settle_buy_kv(fill, pos, now) if live
                                                     else self._paper_cash_kv()))
         self.stats.entries += 1
+        # the report-only recorders' item 4 (the fill against its decision) and item 5 (its curve watch)
+        self._rec("on_fill", "buy", sig.mint, pos.id, sig.strategy, getattr(sig.stage, "value", str(sig.stage)),
+                  decided_at, snap.price_usd, fill.price_usd, sol_price, self.clock.now(), bool(fill.simulated),
+                  sig.reason, latency_ms)
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
         self.watchlist.pop(sig.mint, None)
@@ -1180,6 +1195,43 @@ class Engine:
         (persist_state), so a hard stop within that minute restored the old cash next to the new position: a buy's
         stake counted twice, a sale's proceeds gone (the Oct 26 chaos test). Live reads cash from the wallet."""
         return {"cash_sol": self.portfolio.cash_sol} if self.executor.simulated else None
+
+    def _rec(self, hook: str, *args, **kw) -> None:
+        """Tell the report-only recorders (strategy/recorders.py) what the bot just saw. Their hooks only add to memory;
+        whatever one raises stays here (counted, never logged with a value): a recorder never touches a trade."""
+        rec = self.recorders
+        if rec is None:
+            return
+        try:
+            getattr(rec, hook)(*args, **kw)
+        except Exception as exc:
+            self._rec_failed += 1
+            try:
+                rec.failed(hook, exc, self.clock.now())
+            except Exception:
+                pass
+
+    def _recorders_attach(self) -> None:
+        """The recorders' feeds: the on-chain curve feed's writes and the shadow book's decision paths."""
+        if self.recorders is None:
+            return
+        try:
+            self.recorders.attach(feed=getattr(self.boost_api, "feed", None), shadow=self.shadow)
+        except Exception as exc:
+            log.warning("report-only recorders not attached (%s); trading is unaffected", type(exc).__name__)
+
+    async def recorders_once(self) -> int:
+        """The recorders' own pass (their journal writes, joins and pruning: never on a trade's path). Returns the rows
+        written."""
+        rec = self.recorders
+        if rec is None:
+            return 0
+        held = {p.mint: p.id for p in self.portfolio.open_positions()
+                if p.strategy == "boost" and p.stage == Stage.CURVE}
+        alarm = self.insider_alarm
+        watches = getattr(alarm, "watches", None)
+        return rec.once(self.clock.now(), held_curve=held, insider=set(watches) if watches is not None else None,
+                        trades=self.shadow.trades if self.shadow is not None else None)
 
     def _journal(self, write) -> bool:
         """A journal write that must not interrupt trading (a database locked by a report in another window).
@@ -1357,6 +1409,7 @@ class Engine:
         if now < self._boost_resume_at:
             # backing off pump.fun: the watched coins still get their look and buy from on-chain curve prices
             self._opp_scan(now, "backoff")
+            self._rec("on_scan", [], now)   # the recorders' looks still take the feed's state
             return await self._boost_pending_check([], now)
         try:
             coins, source = await self.boost_api.scan_coins()
@@ -1375,10 +1428,12 @@ class Engine:
                 self.store.event("error", msg, ts=now)
             else:
                 log.debug("boost scan failed: %s", exc)
+            self._rec("on_scan", [], now)
             return await self._boost_pending_check([], now)
         self._boost_fails = 0
         self._opp_scan(now, "scans")
         coins = [c for c in coins if isinstance(c, dict)]   # a null row broke every scan it sat on (Oct 26 chaos test)
+        self._rec("on_scan", coins, now)   # before this scan's looks: a look's path starts at the next scan
         entries = await self._boost_pending_check(coins, now)
         await self._scan_curves(coins, now)
         triggers = self.boost_scanner.scan(coins, now)
@@ -2042,6 +2097,9 @@ class Engine:
                       **({"position_id": self._boost_order_id} if self._boost_order_id else {}))
             if st is not None and self.shadow is not None:   # every decision's clocks on the trade too
                 self.shadow.add_features(st, {"decision_clocks": {**times, "outcome_at": done}})
+            # the report-only recorders' item 1: the curve after each look decision, bought or not
+            self._rec("on_look", t.mint, now, {**times, "outcome_at": done}, bool(bought), decision,
+                      self._boost_rule_check or None, again, getattr(t, "frac", None), f.get("buy_decided_frac"))
         return bought
 
     async def _boost_order(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
@@ -2497,6 +2555,7 @@ class Engine:
                 alarm.drop(mint)   # graduated (the BOOST sale takes over) or given up on
                 continue
             w = await alarm.check(mint)
+            self._rec("on_insider_poll", mint, now, w, cp, p is not None)   # item 5: the whole series, not the alarm
             if w is None or w.sold_share < alarm.share:
                 continue
             age = now - w.armed_at
@@ -2828,6 +2887,8 @@ class Engine:
             cp = curves.get(p.mint)
             if cp is None:
                 continue
+            if p.strategy == "boost":   # the report-only recorders' curve watch (item 5): this read, nothing more
+                self._rec("on_curve_read", p.mint, now, cp.v_sol, cp.complete)
             if cp.complete:
                 self._mark_graduated(p, now)
                 continue  # the pool price takes over from the next update
@@ -3065,6 +3126,8 @@ class Engine:
         self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
                                                     latency_ms=latency_ms, kv=self._paper_cash_kv(),
                                                     sol_usd=req.sol_price_usd or self.sol_price, position=pos))
+        self._rec("on_fill", "sell", pos.mint, pos.id, pos.strategy, getattr(req.stage, "value", str(req.stage)), now,
+                  price, fill.price_usd, req.sol_price_usd, self.clock.now(), bool(fill.simulated), reason, latency_ms)
         await self._cash_from_wallet()
         if pos.strategy == "boost" and self.shadow is not None:
             # the feed the sale was priced on: a degraded RPC shows up in the data as indexer or stale prices
@@ -4156,6 +4219,9 @@ class Engine:
             from .strategy.sd300 import RESOLVE_EVERY_S
 
             tasks.append(asyncio.create_task(self._loop("sd300", self.sd300_once, RESOLVE_EVERY_S)))
+        if self.recorders is not None:
+            self._recorders_attach()
+            tasks.append(asyncio.create_task(self._loop("recorders", self.recorders_once, RECORDERS_EVERY_S)))
         if self.stream:
             tasks.append(asyncio.create_task(self.stream.run(self.on_pump_event)))
         for runner in self.extra_runners:
@@ -4186,6 +4252,11 @@ class Engine:
                 except Exception as exc:
                     log.debug("paper test flush: %s", exc)
             self._opp_flush(self.clock.now())
+            if self.recorders is not None:   # what the recorders have open is kept as it stands
+                try:
+                    self.recorders.stop(self.clock.now())
+                except Exception as exc:
+                    log.debug("recorders at stop: %s", type(exc).__name__)
             self.persist_state()
             await self.notifier.send("status", "memebot stopped. " + self.summary_line())
 
