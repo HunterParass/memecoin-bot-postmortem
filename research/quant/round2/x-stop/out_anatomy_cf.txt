@@ -1,0 +1,55 @@
+lsm_ridge_small_clip1_cf5: gain +0.04 (90% -1.38 to +1.32), folds+ 4/8 [+1.9 +2.0 -0.6 -6.9 +1.3 -0.8 +1.4 -5.9], w/o top1% (by ret -0.57, by diff -1.51, either +3.15), mean -3.31 vs ref -3.35, median +8.63, changed 78%, n 2446
+lsm_ridge_small_clip1_cf5 vs the agent-timed hybrid: gain -0.26 (90% -1.85 to +1.11), folds+ 4/8 [+1.9 +1.6 -1.2 -7.3 +0.8 -1.0 +1.4 -7.2], w/o top1% (by ret -0.80, by diff -1.82, either +3.01), mean -3.31 vs ref -3.05, median +8.63, changed 78%, n 2446
+paired difference: mean +0.04, median +0.00, both 1% tails off +2.01, both 5% tails off +2.09; better on 42%, worse on 34%; top 1% of differences sum +3762, bottom 1% -8494, all +93
+
+gain by the hybrid's own action (points of stake, over the group's buys):
+  hybrid sold at g+30: n 1288, gain +2.60 (median +1.38), stakes +33.5; the policy's sale time quartiles g+15/35/91; policy mean +2.90 vs hybrid +0.30; policy median +6.98 vs +3.81
+  hybrid held to g+300: n 727, gain -4.48 (median -1.40), stakes -32.6; the policy's sale time quartiles g+10/25/60; policy mean +32.81 vs hybrid +37.29; policy median +24.69 vs +24.40
+
+by the policy's sale time:
+  g+0-30: n 1075 (53%), gain +0.42, median +0.21, policy mean ret +17.90
+  g+30-60: n 352 (17%), gain +3.91, median +2.10, policy mean ret +20.65
+  g+60-120: n 190 (9%), gain -0.63, median +1.70, policy mean ret +7.70
+  g+120-200: n 199 (10%), gain +2.40, median +3.20, policy mean ret +9.00
+  g+200-280: n 160 (8%), gain -7.93, median -3.94, policy mean ret -6.02
+  g+280-340: n 27 (1%), gain -27.71, median -6.40, policy mean ret -45.30
+  g+340-900: n 12 (1%), gain -5.86, median -5.21, policy mean ret +1.39
+
+the 8 biggest differences each way (policy ret, hybrid ret, sale time):
+  2026-10-06    +95.0 vs  +1208.6  g+10
+  2026-09-12    +39.9 vs   +985.5  g+5
+  2026-09-23    +44.8 vs   +732.2  g+15
+  2026-10-04    +44.3 vs   +674.6  g+30
+  2026-09-27    +24.2 vs   +491.0  g+15
+  2026-10-04    +56.8 vs   +406.8  g+70
+  2026-09-28    +92.3 vs   +403.1  g+35
+  2026-09-16     +5.3 vs   +301.9  g+5
+  2026-08-31    +83.8 vs    -76.4  g+15
+  2026-09-28    +89.1 vs    -92.1  g+55
+  2026-08-17   +130.4 vs    -55.6  g+95
+  2026-08-21   +119.1 vs    -70.8  g+60
+  2026-08-19   +120.2 vs    -91.4  g+25
+  2026-08-27   +989.0 vs   +777.3  g+40
+  2026-10-04   +126.3 vs    -88.8  g+30
+  2026-09-29   +133.4 vs    -87.3  g+50
+
+the shape: who is sold when (test paths, walked forward). At each time, of the coins still held:
+  g+ 10: held 86%; sold in the next 30 s 53%; sold vs kept medians: price/G 1.02 vs 1.01, 30 s move +2.4% vs +1.3%, off the high 5% vs 6%, sells 30 s 8.5 vs 8.3 SOL, buys 30 s 8.4 vs 8.0, agent since 120 vs 120 s
+  g+ 30: held 55%; sold in the next 30 s 45%; sold vs kept medians: price/G 1.04 vs 0.97, 30 s move +3.6% vs -3.1%, off the high 9% vs 13%, sells 30 s 22.0 vs 23.0 SOL, buys 30 s 22.1 vs 19.5, agent since 3 vs 4 s
+  g+ 60: held 30%; sold in the next 30 s 21%; sold vs kept medians: price/G 1.05 vs 0.93, 30 s move +2.4% vs -1.6%, off the high 11% vs 19%, sells 30 s 13.9 vs 15.4 SOL, buys 30 s 14.5 vs 13.3, agent since 8 vs 9 s
+  g+ 90: held 24%; sold in the next 30 s 13%; sold vs kept medians: price/G 0.99 vs 0.93, 30 s move +4.1% vs +1.4%, off the high 20% vs 22%, sells 30 s 16.8 vs 12.3 SOL, buys 30 s 19.5 vs 11.3, agent since 4 vs 5 s
+  g+120: held 20%; sold in the next 30 s 18%; sold vs kept medians: price/G 0.87 vs 0.93, 30 s move +2.1% vs +1.1%, off the high 31% vs 22%, sells 30 s 14.7 vs 10.3 SOL, buys 30 s 14.6 vs 9.3, agent since 8 vs 9 s
+  g+180: held 11%; sold in the next 30 s 22%; sold vs kept medians: price/G 0.90 vs 0.80, 30 s move +1.6% vs +0.2%, off the high 29% vs 41%, sells 30 s 9.2 vs 8.4 SOL, buys 30 s 8.4 vs 7.9, agent since 7 vs 10 s
+  g+240: held 5%; sold in the next 30 s 55%; sold vs kept medians: price/G 0.95 vs 0.35, 30 s move +0.7% vs -3.0%, off the high 42% vs 118%, sells 30 s 7.5 vs 7.0 SOL, buys 30 s 7.9 vs 3.9, agent since 120 vs 7 s
+  g+270: held 2%; sold in the next 30 s 27%; sold vs kept medians: price/G 0.37 vs 0.27, 30 s move +1.2% vs -5.7%, off the high 106% vs 138%, sells 30 s 9.0 vs 3.6 SOL, buys 30 s 6.2 vs 1.0, agent since 11 vs 4 s
+  g+300: held 2%; sold in the next 30 s 47%; sold vs kept medians: price/G 0.33 vs 0.26, 30 s move +0.8% vs -6.7%, off the high 124% vs 136%, sells 30 s 1.9 vs 5.7 SOL, buys 30 s 0.7 vs 3.9, agent since 8 vs 7 s
+/home/user/ClaudeBot/.claude/worktrees/agent-a46b01f7f515164b1/research/quant/round2/x-stop/anatomy.py:74: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(X[m, k, F[f]]) if m.any() else np.nan
+  g+320: held 1%; sold in the next 30 s 52%; sold vs kept medians: price/G 0.27 vs nan, 30 s move -4.6% vs +nan%, off the high 135% vs nan%, sells 30 s 3.5 vs nan SOL, buys 30 s 2.3 vs nan, agent since 7 vs nan s
+
+ridge weights (standardised, the last fold's fit), averaged over time blocks: + = wait, - = sell
+  g+5-60: buy30 -1.5, ag_left +1.3, lx^2 +1.2, ldd -1.1, n30 +1.0, ag_seen +1.0, mom10 -0.8
+  g+60-150: ag_left +1.4, buy30 -1.4, lx*ag_left -1.2, n30 +0.9, ag_seen +0.7, ldd -0.7, (lx-0.3)+ +0.6
+  g+150-250: lx +1.1, lx*ag_left -1.0, ag_left +1.0, ldd +0.9, ag_seen +0.8, ag_since +0.6, n30 -0.4
+  g+250-330: ldd +0.6, lx +0.5, ag_since -0.5, n30 -0.3, ag_left +0.3, (lx-0.3)+ -0.2, ag_seen -0.2
+  g+330-600: lx^2 +0.5, buy30 +0.4, n30 -0.4, mom10 +0.3, lx +0.2, ldd -0.2, ag_left -0.1

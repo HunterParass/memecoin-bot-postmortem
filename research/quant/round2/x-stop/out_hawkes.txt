@@ -1,0 +1,17 @@
+coins 2345 non-agent buys a coin in g+0..330: mean 670.2 median 474.0 ; sells mean 482.3
+mean buys a second by time: g+0-5: 2.76, g+5-15: 3.32, g+15-30: 2.87, g+30-60: 2.53, g+60-120: 2.16, g+120-240: 1.88, g+240-330: 1.66
+the busiest 10 s of each coin starts at (quartiles): g+ [  2.  23. 121.] ; within the first 30 s on 53%
+
+walk-forward fits (earlier weeks only): mu a second, branching ratio n, half-life
+  2026-08-17: mu 0.127, n 1.01, half-life 4 s
+  2026-08-24: mu 0.138, n 1.00, half-life 4 s
+  2026-08-31: mu 0.140, n 1.01, half-life 4 s
+  2026-09-07: mu 0.144, n 1.01, half-life 4 s
+  2026-09-14: mu 0.148, n 1.01, half-life 4 s
+  2026-09-21: mu 0.148, n 1.01, half-life 4 s
+  2026-09-28: mu 0.158, n 1.01, half-life 4 s
+  2026-10-05: mu 0.218, n 1.07, half-life 2 s
+
+forecasting the next 30 s of buys, out of sample: Hawkes R2 +0.635; the plain last-30-s count R2 +0.644; correlation 0.82 vs 0.83
+the price's next move by the Hawkes forecast's fifth (quiet to hot): 30 s mean % +0.37 +0.12 +0.07 +0.66 +0.16 | 120 s mean % -1.74 -1.39 -2.26 -1.20 -3.57 | 120 s median % +1.02 +1.78 +0.71 -0.74 -3.53
+correlation of the forecast with the 30 s move -0.000, with the 120 s move -0.017

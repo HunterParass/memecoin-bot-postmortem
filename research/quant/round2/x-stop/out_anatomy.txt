@@ -1,0 +1,53 @@
+lsm_ridge_small_clip1: gain +1.79 (90% +0.50 to +3.13), folds+ 5/8 [+2.4 +3.5 -3.8 -0.9 +4.7 -0.4 +3.2 +3.1], w/o top1% (by ret +1.27, by diff -0.25, either +3.08), mean -1.56 vs ref -3.35, median +7.32, changed 82%, n 2446
+lsm_ridge_small_clip1 vs the agent-timed hybrid: gain +1.49 (90% +0.21 to +2.79), folds+ 5/8 [+2.4 +3.0 -4.4 -1.3 +4.3 -0.5 +3.3 +1.7], w/o top1% (by ret +1.08, by diff -0.48, either +2.98), mean -1.56 vs ref -3.05, median +7.32, changed 82%, n 2446
+paired difference: mean +1.79, median +0.00, both 1% tails off +2.33, both 5% tails off +1.86; better on 45%, worse on 35%; top 1% of differences sum +4985, bottom 1% -6178, all +4388
+
+gain by the hybrid's own action (points of stake, over the group's buys):
+  hybrid sold at g+30: n 1288, gain +1.86 (median +5.35), stakes +24.0; the policy's sale time quartiles g+160/245/315; policy mean +2.17 vs hybrid +0.30; policy median +8.05 vs +3.81
+  hybrid held to g+300: n 727, gain +2.73 (median +0.25), stakes +19.9; the policy's sale time quartiles g+65/190/310; policy mean +40.02 vs hybrid +37.29; policy median +35.61 vs +24.40
+
+by the policy's sale time:
+  g+0-30: n 153 (8%), gain +8.36, median +12.21, policy mean ret +38.28
+  g+30-60: n 141 (7%), gain +3.47, median +14.64, policy mean ret +44.97
+  g+60-120: n 155 (8%), gain +10.19, median +12.43, policy mean ret +23.56
+  g+120-200: n 457 (23%), gain +16.32, median +13.35, policy mean ret +39.96
+  g+200-280: n 385 (19%), gain +8.19, median +5.71, policy mean ret +21.52
+  g+280-340: n 526 (26%), gain -17.78, median -6.57, policy mean ret -19.80
+  g+340-900: n 198 (10%), gain -1.09, median -2.10, policy mean ret -0.48
+
+the 8 biggest differences each way (policy ret, hybrid ret, sale time):
+  2026-09-12   +117.7 vs   +985.5  g+30
+  2026-09-23   +129.7 vs   +732.2  g+60
+  2026-10-04    +75.3 vs   +674.6  g+35
+  2026-08-27   +452.4 vs   +777.3  g+340
+  2026-09-28   +118.0 vs   +403.1  g+60
+  2026-09-27   +235.9 vs   +491.0  g+185
+  2026-08-22    +29.9 vs   +281.5  g+40
+  2026-08-28    +84.7 vs   +311.4  g+5
+  2026-08-29   +114.1 vs    -88.0  g+155
+  2026-10-06   +499.2 vs   +285.8  g+175
+  2026-10-04   +126.3 vs    -88.8  g+30
+  2026-08-30   +444.4 vs   +217.8  g+165
+  2026-09-18   +558.6 vs   +304.5  g+725
+  2026-09-25   +242.1 vs    -13.0  g+190
+  2026-10-06  +1508.0 vs  +1208.6  g+180
+  2026-08-26   +715.5 vs     +9.1  g+475
+
+the shape: who is sold when (test paths, walked forward). At each time, of the coins still held:
+  g+ 10: held 97%; sold in the next 30 s 6%; sold vs kept medians: price/G 1.11 vs 1.02, 30 s move +10.5% vs +2.2%, off the high 2% vs 6%, sells 30 s 3.8 vs 8.0 SOL, buys 30 s 8.3 vs 8.2, agent since 120 vs 120 s
+  g+ 30: held 94%; sold in the next 30 s 8%; sold vs kept medians: price/G 1.13 vs 1.02, 30 s move +12.5% vs +1.7%, off the high 7% vs 11%, sells 30 s 34.4 vs 22.3 SOL, buys 30 s 42.7 vs 20.8, agent since 3 vs 3 s
+  g+ 60: held 86%; sold in the next 30 s 6%; sold vs kept medians: price/G 1.24 vs 1.00, 30 s move +8.8% vs -1.0%, off the high 8% vs 15%, sells 30 s 26.9 vs 16.5 SOL, buys 30 s 30.5 vs 13.5, agent since 7 vs 8 s
+  g+ 90: held 81%; sold in the next 30 s 3%; sold vs kept medians: price/G 1.00 vs 1.00, 30 s move -4.3% vs +1.0%, off the high 21% vs 17%, sells 30 s 23.3 vs 14.2 SOL, buys 30 s 18.6 vs 12.1, agent since 4 vs 5 s
+  g+120: held 79%; sold in the next 30 s 8%; sold vs kept medians: price/G 1.03 vs 0.99, 30 s move +1.8% vs +1.4%, off the high 17% vs 20%, sells 30 s 13.5 vs 12.0 SOL, buys 30 s 13.3 vs 10.5, agent since 7 vs 8 s
+  g+180: held 63%; sold in the next 30 s 15%; sold vs kept medians: price/G 1.10 vs 0.90, 30 s move +2.6% vs +1.6%, off the high 14% vs 28%, sells 30 s 11.0 vs 10.1 SOL, buys 30 s 13.5 vs 8.9, agent since 6 vs 8 s
+  g+240: held 48%; sold in the next 30 s 18%; sold vs kept medians: price/G 1.05 vs 0.81, 30 s move +4.3% vs +0.0%, off the high 16% vs 44%, sells 30 s 9.7 vs 9.5 SOL, buys 30 s 10.0 vs 8.0, agent since 8 vs 7 s
+  g+270: held 39%; sold in the next 30 s 20%; sold vs kept medians: price/G 0.96 vs 0.72, 30 s move +3.3% vs -1.6%, off the high 24% vs 56%, sells 30 s 6.8 vs 10.0 SOL, buys 30 s 7.7 vs 7.0, agent since 7 vs 7 s
+  g+300: held 31%; sold in the next 30 s 43%; sold vs kept medians: price/G 0.71 vs 0.67, 30 s move +1.3% vs -0.3%, off the high 56% vs 59%, sells 30 s 5.7 vs 10.1 SOL, buys 30 s 4.9 vs 7.7, agent since 8 vs 7 s
+  g+320: held 23%; sold in the next 30 s 69%; sold vs kept medians: price/G 0.61 vs 0.85, 30 s move +0.7% vs -0.5%, off the high 69% vs 41%, sells 30 s 6.2 vs 13.0 SOL, buys 30 s 5.5 vs 8.9, agent since 7 vs 7 s
+
+ridge weights (standardised, the last fold's fit), averaged over time blocks: + = wait, - = sell
+  g+5-60: lx^2 +1.9, buy30 -1.7, ag_left +1.4, ag_seen +0.9, n30 +0.9, mom10 -0.9, sell30 +0.9
+  g+60-150: buy30 -1.5, ag_left +1.3, ag_seen +1.1, n30 +0.8, ag_since +0.7, lx +0.6, mom60 -0.6
+  g+150-250: ldd +1.5, ag_left +1.0, lx +0.9, n30 -0.9, lx*ag_left -0.9, sell30 +0.4, ag_seen +0.4
+  g+250-330: ldd +1.0, ag_since -0.7, sell30 +0.6, ag_left +0.6, n30 -0.5, (lx-0.3)+ +0.4, ag_seen -0.4
+  g+330-600: n30 -0.6, buy30 +0.5, lx^2 +0.3, ag_left +0.3, (lx-0.3)+ +0.3, mom10 +0.3, ag_seen +0.2

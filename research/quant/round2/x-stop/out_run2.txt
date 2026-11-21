@@ -1,0 +1,28 @@
+lsm_ridge_clip1_cf5: gain +0.04 (90% -1.38 to +1.32), folds+ 4/8 [+1.9 +2.0 -0.6 -6.9 +1.3 -0.8 +1.4 -5.9], w/o top1% (by ret -0.57, by diff -1.51, either +3.15), mean -3.31 vs ref -3.35, median +8.63, changed 78%, n 2446
+     sale time g+ 10/25/50/75/90%: [  5.  10.  30.  80. 200.] (16 s)
+lsm_ridge_raw_cf5: gain +0.26 (90% -1.24 to +1.70), folds+ 4/8 [+2.4 +4.9 -4.1 -5.9 +1.6 -2.0 +0.5 -2.2], w/o top1% (by ret +0.09, by diff -1.33, either +2.95), mean -3.09 vs ref -3.35, median +9.73, changed 79%, n 2446
+     sale time g+ 10/25/50/75/90%: [  5.  15.  40. 150. 245.] (15 s)
+lsm_gbm_cf5: gain +0.12 (90% -1.25 to +1.43), folds+ 5/8 [+2.1 +2.2 +0.7 -5.4 +1.9 -1.8 +0.1 -3.2], w/o top1% (by ret +0.32, by diff -1.26, either +3.54), mean -3.23 vs ref -3.35, median +7.85, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [  5.   5.  35.  95. 200.] (212 s)
+lsm_gbm_clip1_cf5: gain +0.15 (90% -1.27 to +1.50), folds+ 5/8 [+3.5 +2.2 +0.6 -7.4 +0.9 -3.7 -0.3 +2.6], w/o top1% (by ret -0.19, by diff -1.36, either +2.85), mean -3.20 vs ref -3.35, median +7.98, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [  5.  20.  35.  95. 185.] (221 s)
+lsm_ridge_clip1_end330: gain +0.40 (90% -1.01 to +1.81), folds+ 6/8 [+1.9 +4.1 -3.5 +0.1 +1.7 -4.5 +1.3 +1.9], w/o top1% (by ret +0.33, by diff -1.28, either +2.32), mean -2.95 vs ref -3.35, median +5.98, changed 81%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 50. 125. 230. 315. 330.] (4 s)
+lsm_ridge_clip1_cf5_end330: gain -0.06 (90% -1.62 to +1.40), folds+ 4/8 [+1.3 +2.5 +0.0 -5.2 +2.5 -0.5 -0.3 -6.4], w/o top1% (by ret -0.24, by diff -1.39, either +3.14), mean -3.41 vs ref -3.35, median +9.88, changed 80%, n 2446
+     sale time g+ 10/25/50/75/90%: [  5.   5.  20.  60. 190.] (10 s)
+lsm_gbm_cf5_end330: gain -0.27 (90% -1.69 to +1.09), folds+ 4/8 [+1.2 +2.4 +0.6 -5.1 +1.5 -1.8 -1.1 -3.2], w/o top1% (by ret -0.35, by diff -1.65, either +2.81), mean -3.62 vs ref -3.35, median +6.97, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [  5.  20.  35.  80. 170.] (101 s)
+lsm_ridge_clip0.5: gain +0.99 (90% -0.58 to +2.53), folds+ 5/8 [+4.6 +1.8 -5.5 +0.1 +3.7 -1.2 +3.1 -4.8], w/o top1% (by ret +0.34, by diff -1.05, either +2.80), mean -2.36 vs ref -3.35, median +3.74, changed 81%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 55. 180. 270. 330. 345.] (9 s)
+lsm_ridge_clip2: gain +0.48 (90% -1.16 to +2.06), folds+ 5/8 [+2.3 +3.3 -4.1 -0.4 +2.2 -4.8 +1.5 +4.1], w/o top1% (by ret -0.56, by diff -1.70, either +1.73), mean -2.87 vs ref -3.35, median +7.39, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 40. 115. 210. 315. 338.] (8 s)
+lsm_ridge_clip1_lam0.2: gain +0.39 (90% -1.10 to +1.88), folds+ 4/8 [+2.2 +1.2 -1.5 -1.2 +7.0 -3.3 +2.1 -4.9], w/o top1% (by ret +0.32, by diff -1.37, either +2.65), mean -2.96 vs ref -3.35, median +7.05, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 50. 135. 255. 320. 335.] (9 s)
+lsm_ridge_clip1_win12: gain +0.09 (90% -1.69 to +1.84), folds+ 4/8 [+3.9 +4.4 -3.7 -1.2 +1.0 -4.1 +1.3 -7.2], w/o top1% (by ret -0.11, by diff -1.85, either +2.25), mean -3.26 vs ref -3.35, median +6.99, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 45. 160. 270. 310. 335.] (12 s)
+lsm_ridge_clip1_step3: gain +0.36 (90% -1.20 to +1.88), folds+ 4/8 [+1.8 +4.8 -3.3 -1.0 +1.0 -3.7 +1.8 -2.1], w/o top1% (by ret +0.56, by diff -1.47, either +2.53), mean -2.99 vs ref -3.35, median +4.01, changed 82%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 65. 185. 275. 320. 335.] (3 s)
+lsm_ridge_clip1_held_only: gain +0.72 (90% -0.48 to +1.91), folds+ 6/8 [+0.2 +1.3 -0.4 -3.8 +1.9 +0.5 +0.9 +3.9], w/o top1% (by ret +0.66, by diff -1.04, either +2.15), mean -2.63 vs ref -3.35, median +3.63, changed 29%, n 2446
+     sale time g+ 10/25/50/75/90%: [ 30.  30.  30. 145. 303.] (5 s)
+lsm_ridge_clip1_weak_only: gain +1.02 (90% -0.07 to +2.12), folds+ 5/8 [+2.1 +2.4 -3.2 +2.6 +1.7 -0.8 +2.6 -1.3], w/o top1% (by ret +0.74, by diff -0.39, either +0.74), mean -2.33 vs ref -3.35, median +2.54, changed 54%, n 2446
+     sale time g+ 10/25/50/75/90%: [120. 200. 300. 300. 335.] (5 s)

@@ -1,0 +1,50 @@
+buys 2835 in the 8 fold weeks 2446 pool-phase rows 2345
+reference hybrid, all buys -3.12; qlab ret -3.69; pool rows +13.35; agent-timed sale on pool rows +13.57
+panel hybrid vs exitsim hybrid: mean gap +0.014, exact 98.5%, within 1 point 98.5%
+
+fixed sale time: mean net of pool rows, minus the hybrid
+  g+  5:  +11.84  median  +10.57  vs hybrid  -1.51
+  g+ 10:  +11.83  median  +10.65  vs hybrid  -1.52
+  g+ 15:  +12.51  median  +11.00  vs hybrid  -0.84
+  g+ 20:  +12.79  median  +10.97  vs hybrid  -0.56
+  g+ 30:  +13.36  median  +11.27  vs hybrid  +0.01
+  g+ 45:  +13.20  median  +11.55  vs hybrid  -0.15
+  g+ 60:  +13.03  median  +11.21  vs hybrid  -0.32
+  g+ 90:  +12.96  median  +11.22  vs hybrid  -0.39
+  g+120:  +13.50  median  +11.58  vs hybrid  +0.15
+  g+180:  +14.44  median  +11.66  vs hybrid  +1.09
+  g+240:  +14.47  median  +11.46  vs hybrid  +1.12
+  g+300:  +13.92  median  +10.44  vs hybrid  +0.57
+  g+330:  +13.13  median  +10.44  vs hybrid  -0.22
+  g+360:   +7.11  median   +3.89  vs hybrid  -6.24
+  g+450:   -3.28  median  -15.40  vs hybrid -16.63
+  g+600:  -12.14  median  -39.59  vs hybrid -25.49
+  g+898:  -25.71  median  -72.12  vs hybrid -39.06
+
+seer (sells every coin at its best grid fill): +95.28 a pool row, median +59.90
+time of the best fill (share of coins):
+  g+0-30: 17.9%  (mean best/G 1.10)
+  g+30-60: 6.7%  (mean best/G 1.30)
+  g+60-120: 8.7%  (mean best/G 1.50)
+  g+120-240: 15.3%  (mean best/G 1.63)
+  g+240-330: 11.0%  (mean best/G 1.70)
+  g+330-450: 12.1%  (mean best/G 1.79)
+  g+450-600: 9.9%  (mean best/G 2.20)
+  g+600-900: 18.6%  (mean best/G 2.72)
+
+hybrid: sold at g+30 64.2%, held to g+300 35.8%
+  sold at g+30: hybrid mean +0.14, median +3.50, wins 58%; best later fill / g+30 fill: median 1.39, 2x+ 18.3%, 5x+ 1.1%; at g+300 vs g+30: mean 1.007, median 1.015
+  held to g+300: hybrid mean +37.02, median +26.70, wins 71%; best later fill / g+30 fill: median 1.41, 2x+ 20.4%, 5x+ 2.3%; at g+300 vs g+30: mean 1.002, median 1.000
+
+by the pool's price at g+30 (x G): hold to g+300 minus sell at g+30, points of stake; and to the best fixed time
+  0.00-0.80x: n  240, g+30  -29.54, g+300  -32.73, hold-sell  -3.19 (median  -3.06); best fixed g+155  -26.92
+  0.80-0.90x: n  291, g+30   -7.31, g+300   -6.31, hold-sell  +1.00 (median  +0.53); best fixed g+330   -4.66
+  0.90-1.00x: n  459, g+30   +3.88, g+300   +7.22, hold-sell  +3.34 (median  +0.86); best fixed g+300   +7.22
+  1.00-1.10x: n  602, g+30  +13.90, g+300  +15.44, hold-sell  +1.53 (median  +5.84); best fixed g+235  +17.12
+  1.10-1.20x: n  369, g+30  +23.97, g+300  +23.37, hold-sell  -0.60 (median  +3.78); best fixed g+135  +24.58
+  1.20-1.35x: n  215, g+30  +40.24, g+300  +35.01, hold-sell  -5.23 (median  -5.90); best fixed g+180  +42.26
+  1.35-1.50x: n   81, g+30  +52.12, g+300  +56.67, hold-sell  +4.54 (median -13.20); best fixed g+230  +60.29
+  1.50-2.00x: n   76, g+30  +85.00, g+300 +101.75, hold-sell +16.75 (median -17.14); best fixed g+325 +106.84
+  2.00-99.00x: n   12, g+30 +184.79, g+300 +104.29, hold-sell -80.49 (median -93.82); best fixed g+140 +218.95
+
+hybrid's returns, all buys: quantiles 1/5/25/50/75/95/99%: -93 -93 -29 +2 +16 +88 +220 ; wins 52%; share of wins under +30: 72%
