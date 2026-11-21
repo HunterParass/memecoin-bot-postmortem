@@ -1,0 +1,81 @@
+
+## as scored (fill 2 s after the decision, the last curve trade) (paired with today's look under the same stress)
+  wait1: 2407 buys, paired gain +0.21 pts/buy (90% -0.16 to +0.56), without the top 1% +0.31, folds up 5/8, policy -3.36 vs today -3.58  folds [0.39, -0.1, 1.39, -0.36, 0.23, 0.1, -0.01, 0.46]
+  wait2: 2407 buys, paired gain +0.64 pts/buy (90% +0.12 to +1.14), without the top 1% +0.92, folds up 8/8, policy -2.94 vs today -3.58  folds [1.11, 0.4, 0.25, 0.24, 0.06, 0.67, 0.54, 1.5]
+  wait3: 2407 buys, paired gain +1.02 pts/buy (90% +0.31 to +1.72), without the top 1% +1.46, folds up 8/8, policy -2.55 vs today -3.58  folds [0.34, 1.22, 0.6, 0.67, 0.94, 1.41, 1.28, 1.41]
+  wait4: 2407 buys, paired gain +1.59 pts/buy (90% +0.73 to +2.39), without the top 1% +1.96, folds up 8/8, policy -1.99 vs today -3.58  folds [0.22, 1.33, 2.48, 0.03, 3.8, 2.19, 1.63, 1.63]
+  wait5: 2407 buys, paired gain +1.47 pts/buy (90% +0.63 to +2.34), without the top 1% +1.96, folds up 8/8, policy -2.11 vs today -3.58  folds [0.43, 1.5, 1.8, 0.59, 4.09, 1.69, 1.7, 0.3]
+  wait6: 2407 buys, paired gain +1.38 pts/buy (90% +0.47 to +2.32), without the top 1% +2.03, folds up 8/8, policy -2.20 vs today -3.58  folds [0.59, 0.91, 1.59, 0.95, 4.81, 1.28, 1.43, 0.86]
+  wait8: 2407 buys, paired gain +2.15 pts/buy (90% +1.09 to +3.29), without the top 1% +2.87, folds up 8/8, policy -1.43 vs today -3.58  folds [2.12, 1.2, 1.9, 0.2, 4.87, 3.12, 2.06, 0.9]
+  wait12: 2407 buys, paired gain +1.81 pts/buy (90% +0.47 to +3.06), without the top 1% +3.50, folds up 7/8, policy -1.76 vs today -3.58  folds [1.39, 1.19, 0.56, -7.68, 5.82, 2.55, 4.07, 0.62]
+
+  the book's entry through this exit: -3.36% a buy (ret -3.94, today's look -3.32)
+
+## as scored, paired with the BOOK's entry (ret's entry) instead of the look's
+  wait1: 2407 buys, paired gain +0.21 pts/buy (90% -0.47 to +0.74), without the top 1% +0.62, folds up 4/8, policy -3.36 vs today -3.57  folds [0.87, -1.51, 1.47, -0.32, -0.65, -0.02, 0.88, 1.08]
+  wait2: 2407 buys, paired gain +0.63 pts/buy (90% -0.07 to +1.25), without the top 1% +1.24, folds up 6/8, policy -2.94 vs today -3.57  folds [1.6, -1.0, 0.33, 0.28, -0.82, 0.55, 1.43, 2.12]
+  wait3: 2407 buys, paired gain +1.02 pts/buy (90% +0.18 to +1.76), without the top 1% +1.77, folds up 7/8, policy -2.55 vs today -3.57  folds [0.83, -0.19, 0.69, 0.72, 0.06, 1.29, 2.17, 2.03]
+  wait4: 2407 buys, paired gain +1.58 pts/buy (90% +0.68 to +2.40), without the top 1% +2.28, folds up 7/8, policy -1.99 vs today -3.57  folds [0.71, -0.07, 2.56, 0.07, 2.92, 2.07, 2.52, 2.25]
+  wait5: 2407 buys, paired gain +1.47 pts/buy (90% +0.54 to +2.33), without the top 1% +2.29, folds up 8/8, policy -2.11 vs today -3.57  folds [0.92, 0.09, 1.88, 0.63, 3.21, 1.57, 2.59, 0.92]
+  wait6: 2407 buys, paired gain +1.37 pts/buy (90% +0.42 to +2.34), without the top 1% +2.37, folds up 7/8, policy -2.20 vs today -3.57  folds [1.07, -0.49, 1.67, 0.99, 3.93, 1.16, 2.32, 1.48]
+  wait8: 2407 buys, paired gain +2.14 pts/buy (90% +1.04 to +3.28), without the top 1% +3.20, folds up 7/8, policy -1.43 vs today -3.57  folds [2.61, -0.21, 1.98, 0.24, 3.99, 3.0, 2.96, 1.52]
+  wait12: 2407 buys, paired gain +1.81 pts/buy (90% +0.37 to +3.13), without the top 1% +3.81, folds up 6/8, policy -1.76 vs today -3.57  folds [1.87, -0.22, 0.64, -7.64, 4.94, 2.43, 4.96, 1.24]
+
+## as scored, the buys whose own 0.07 SOL would leave the curve under 1 SOL from completion counted at 0 (an own-impact worry near 100%)
+  wait1: 2407 buys, paired gain +0.25 pts/buy (90% -0.18 to +0.65), without the top 1% +0.34, folds up 7/8, policy -3.33 vs today -3.58
+  wait2: 2407 buys, paired gain +0.62 pts/buy (90% +0.10 to +1.14), without the top 1% +1.02, folds up 7/8, policy -2.96 vs today -3.58
+  wait3: 2407 buys, paired gain +1.01 pts/buy (90% +0.30 to +1.73), without the top 1% +1.53, folds up 7/8, policy -2.56 vs today -3.58
+  wait4: 2407 buys, paired gain +1.39 pts/buy (90% +0.52 to +2.25), without the top 1% +1.96, folds up 7/8, policy -2.18 vs today -3.58
+  wait5: 2407 buys, paired gain +1.45 pts/buy (90% +0.59 to +2.32), without the top 1% +2.11, folds up 8/8, policy -2.13 vs today -3.58
+  wait6: 2407 buys, paired gain +1.31 pts/buy (90% +0.37 to +2.29), without the top 1% +2.14, folds up 7/8, policy -2.26 vs today -3.58
+  wait8: 2407 buys, paired gain +2.26 pts/buy (90% +1.13 to +3.49), without the top 1% +3.27, folds up 8/8, policy -1.31 vs today -3.58
+  wait12: 2407 buys, paired gain +1.81 pts/buy (90% +0.43 to +3.11), without the top 1% +3.50, folds up 7/8, policy -1.77 vs today -3.58
+
+## buy 3 s after the decision (paired with today's look under the same stress)
+  wait1: 2407 buys, paired gain +0.19 pts/buy (90% -0.18 to +0.53), without the top 1% +0.33, folds up 5/8, policy -3.21 vs today -3.41  folds [-0.13, 0.23, 1.12, -0.32, 0.43, 0.23, -0.22, 0.99]
+  wait2: 2407 buys, paired gain +0.74 pts/buy (90% +0.19 to +1.26), without the top 1% +1.02, folds up 7/8, policy -2.67 vs today -3.41  folds [0.17, 0.84, -0.13, 0.7, 0.53, 1.19, 1.02, 1.26]
+  wait3: 2407 buys, paired gain +0.95 pts/buy (90% +0.28 to +1.61), without the top 1% +1.38, folds up 7/8, policy -2.46 vs today -3.41  folds [-0.31, 1.23, 0.48, 0.64, 1.89, 1.89, 0.85, 1.12]
+  wait4: 2407 buys, paired gain +1.49 pts/buy (90% +0.72 to +2.25), without the top 1% +1.87, folds up 7/8, policy -1.92 vs today -3.41  folds [-0.37, 1.42, 2.39, 0.28, 4.05, 2.23, 1.5, 1.46]
+  wait5: 2407 buys, paired gain +1.25 pts/buy (90% +0.42 to +2.11), without the top 1% +1.70, folds up 7/8, policy -2.16 vs today -3.41  folds [-0.16, 0.88, 0.52, 0.97, 4.95, 1.67, 1.71, 0.27]
+  wait6: 2407 buys, paired gain +1.29 pts/buy (90% +0.41 to +2.17), without the top 1% +1.90, folds up 7/8, policy -2.12 vs today -3.41  folds [0.3, 1.22, 0.87, -0.18, 5.34, 1.34, 1.4, 0.69]
+  wait8: 2407 buys, paired gain +2.01 pts/buy (90% +0.98 to +3.13), without the top 1% +2.68, folds up 8/8, policy -1.40 vs today -3.41  folds [1.47, 1.05, 1.19, 0.53, 5.29, 3.57, 1.76, 0.69]
+  wait12: 2407 buys, paired gain +1.64 pts/buy (90% +0.33 to +2.89), without the top 1% +3.22, folds up 6/8, policy -1.77 vs today -3.41  folds [0.34, 1.31, -0.03, -7.54, 5.76, 2.75, 3.82, 1.2]
+
+## buy 5 s after the decision (paired with today's look under the same stress)
+  wait1: 2407 buys, paired gain +0.08 pts/buy (90% -0.19 to +0.33), without the top 1% +0.03, folds up 5/8, policy -3.30 vs today -3.38  folds [-0.36, 0.54, 0.66, 0.45, 0.08, -0.25, -0.24, 0.86]
+  wait2: 2407 buys, paired gain +0.78 pts/buy (90% +0.17 to +1.36), without the top 1% +1.06, folds up 6/8, policy -2.60 vs today -3.38  folds [-0.6, 1.56, -0.28, 1.26, 0.59, 1.35, 1.0, 1.39]
+  wait3: 2407 buys, paired gain +1.20 pts/buy (90% +0.50 to +1.88), without the top 1% +1.41, folds up 7/8, policy -2.18 vs today -3.38  folds [-0.58, 2.19, 1.41, 0.78, 1.8, 1.96, 1.08, 1.14]
+  wait4: 2407 buys, paired gain +1.46 pts/buy (90% +0.70 to +2.24), without the top 1% +1.69, folds up 7/8, policy -1.92 vs today -3.38  folds [-0.6, 1.93, 2.56, 0.76, 4.48, 1.64, 1.36, 1.35]
+  wait5: 2407 buys, paired gain +1.21 pts/buy (90% +0.35 to +2.06), without the top 1% +1.61, folds up 7/8, policy -2.18 vs today -3.38  folds [-0.7, 1.89, 0.51, 1.4, 3.99, 1.32, 1.53, 0.85]
+  wait6: 2407 buys, paired gain +1.27 pts/buy (90% +0.42 to +2.18), without the top 1% +1.82, folds up 7/8, policy -2.11 vs today -3.38  folds [0.44, 1.78, 0.0, -0.05, 5.04, 1.28, 1.08, 0.97]
+  wait8: 2407 buys, paired gain +1.80 pts/buy (90% +0.82 to +2.88), without the top 1% +2.48, folds up 8/8, policy -1.58 vs today -3.38  folds [1.18, 1.16, 0.4, 1.17, 4.97, 2.78, 2.06, 0.25]
+  wait12: 2407 buys, paired gain +1.64 pts/buy (90% +0.38 to +2.87), without the top 1% +3.13, folds up 7/8, policy -1.74 vs today -3.38  folds [0.24, 1.64, 0.15, -6.81, 5.01, 2.43, 3.86, 1.6]
+
+## buy 8 s after the decision (paired with today's look under the same stress)
+  wait1: 2407 buys, paired gain +0.52 pts/buy (90% +0.12 to +0.91), without the top 1% +0.65, folds up 7/8, policy -2.70 vs today -3.21  folds [0.14, 0.61, -1.25, 1.02, 0.1, 0.96, 1.24, 0.27]
+  wait2: 2407 buys, paired gain +0.76 pts/buy (90% +0.22 to +1.27), without the top 1% +1.04, folds up 6/8, policy -2.46 vs today -3.21  folds [-0.19, 1.0, -0.65, 0.96, 1.46, 1.66, 1.07, 0.13]
+  wait3: 2407 buys, paired gain +1.30 pts/buy (90% +0.61 to +1.94), without the top 1% +1.54, folds up 7/8, policy -1.92 vs today -3.21  folds [-0.24, 1.19, 1.27, 0.6, 3.62, 1.99, 1.72, 0.47]
+  wait4: 2407 buys, paired gain +1.05 pts/buy (90% +0.25 to +1.86), without the top 1% +1.36, folds up 5/8, policy -2.16 vs today -3.21  folds [-0.03, 0.65, -0.6, 1.29, 4.52, 1.44, 1.93, -0.72]
+  wait5: 2407 buys, paired gain +1.10 pts/buy (90% +0.34 to +1.90), without the top 1% +1.57, folds up 6/8, policy -2.12 vs today -3.21  folds [0.43, 0.99, -0.25, 0.14, 4.91, 1.1, 1.62, -0.3]
+  wait6: 2407 buys, paired gain +1.32 pts/buy (90% +0.43 to +2.30), without the top 1% +1.87, folds up 5/8, policy -1.89 vs today -3.21  folds [1.12, 1.26, -0.55, -0.06, 4.95, 2.02, 1.29, -0.54]
+  wait8: 2407 buys, paired gain +1.81 pts/buy (90% +0.78 to +2.88), without the top 1% +2.74, folds up 6/8, policy -1.40 vs today -3.21  folds [1.93, 1.01, -0.18, 0.17, 5.49, 2.06, 2.84, -0.49]
+  wait12: 2407 buys, paired gain +1.36 pts/buy (90% +0.11 to +2.60), without the top 1% +2.88, folds up 6/8, policy -1.85 vs today -3.21  folds [0.54, 1.09, -0.31, -7.51, 4.12, 2.21, 4.05, 0.25]
+
+## the dearest curve trade of the fill window (paired with today's look under the same stress)
+  wait1: 2407 buys, paired gain +0.37 pts/buy (90% +0.02 to +0.71), without the top 1% +0.49, folds up 7/8, policy -4.73 vs today -5.10  folds [0.81, 0.2, 0.84, -0.84, 0.44, 0.2, 0.4, 0.32]
+  wait2: 2407 buys, paired gain +0.71 pts/buy (90% +0.18 to +1.22), without the top 1% +1.02, folds up 7/8, policy -4.39 vs today -5.10  folds [1.61, 0.43, 0.18, 0.41, -0.15, 0.19, 0.79, 1.89]
+  wait3: 2407 buys, paired gain +1.34 pts/buy (90% +0.70 to +1.96), without the top 1% +1.74, folds up 8/8, policy -3.75 vs today -5.10  folds [0.97, 1.26, 0.51, 1.19, 1.23, 1.47, 1.89, 1.84]
+  wait4: 2407 buys, paired gain +1.92 pts/buy (90% +1.11 to +2.70), without the top 1% +2.29, folds up 8/8, policy -3.18 vs today -5.10  folds [1.23, 1.89, 1.71, 0.43, 3.09, 2.16, 2.32, 2.09]
+  wait5: 2407 buys, paired gain +2.06 pts/buy (90% +1.22 to +2.91), without the top 1% +2.51, folds up 8/8, policy -3.04 vs today -5.10  folds [1.35, 2.27, 1.61, 0.82, 4.73, 2.12, 2.33, 1.01]
+  wait6: 2407 buys, paired gain +1.89 pts/buy (90% +0.99 to +2.83), without the top 1% +2.49, folds up 8/8, policy -3.20 vs today -5.10  folds [0.99, 1.62, 1.4, 1.67, 5.36, 1.5, 2.34, 1.54]
+  wait8: 2407 buys, paired gain +2.52 pts/buy (90% +1.51 to +3.59), without the top 1% +3.23, folds up 8/8, policy -2.58 vs today -5.10  folds [2.84, 2.02, 1.61, 0.37, 5.14, 2.83, 2.64, 1.51]
+  wait12: 2407 buys, paired gain +2.63 pts/buy (90% +1.31 to +3.82), without the top 1% +4.38, folds up 7/8, policy -2.47 vs today -5.10  folds [2.43, 2.2, 0.81, -6.51, 6.74, 3.01, 4.92, 1.46]
+
+## the curve price k scans after the look over the look's own fill (coins still on the curve; all 48 days)
+  k= 1 (  5 s): on the curve 2711, mean 0.9952, median 1.0000; graduates 0.9973 (2256), never 0.9849 (455)
+  k= 2 ( 10 s): on the curve 2626, mean 0.9894, median 1.0000; graduates 0.9950 (2172), never 0.9623 (454)
+  k= 3 ( 15 s): on the curve 2555, mean 0.9833, median 1.0000; graduates 0.9939 (2101), never 0.9345 (454)
+  k= 4 ( 20 s): on the curve 2476, mean 0.9784, median 1.0000; graduates 0.9923 (2022), never 0.9163 (454)
+  k= 6 ( 30 s): on the curve 2320, mean 0.9685, median 0.9982; graduates 0.9894 (1866), never 0.8825 (454)
+  k=12 ( 60 s): on the curve 1905, mean 0.9306, median 0.9883; graduates 0.9768 (1451), never 0.7830 (454)
+  k=24 (120 s): on the curve 1459, mean 0.8630, median 0.9635; graduates 0.9561 (1005), never 0.6570 (454)

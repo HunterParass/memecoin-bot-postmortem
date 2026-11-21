@@ -1,0 +1,10 @@
+night/other look-bought coins: 751 priced at the look, today's buy +1.41% a buy, graduated 86%
+  wait1: 751 buys, paired gain +0.02 pts/buy (90% -0.81 to +0.86), without the top 1% +0.00, folds up 6/9, policy +1.44 vs today +1.41, bought 96%  weeks [-1.28, 0.45, 0.17, 1.15, -0.24, -5.06, 1.4, 1.02, 5.13]
+  wait2: 751 buys, paired gain +1.16 pts/buy (90% +0.10 to +2.23), without the top 1% +1.07, folds up 8/9, policy +2.57 vs today +1.41, bought 93%  weeks [0.02, 1.39, 1.01, 1.15, 0.68, -4.23, 3.47, 3.04, 5.24]
+  wait3: 751 buys, paired gain +1.10 pts/buy (90% -0.43 to +2.57), without the top 1% +1.31, folds up 6/9, policy +2.52 vs today +1.41, bought 90%  weeks [0.74, -0.41, -0.15, 0.91, 0.9, -4.04, 3.77, 4.63, 6.56]
+  wait4: 751 buys, paired gain +0.99 pts/buy (90% -0.76 to +2.67), without the top 1% +1.94, folds up 6/9, policy +2.40 vs today +1.41, bought 87%  weeks [2.08, -0.5, 1.02, 1.57, 1.53, -3.12, -1.52, 5.18, 5.7]
+  wait5: 751 buys, paired gain +1.89 pts/buy (90% +0.03 to +3.76), without the top 1% +2.77, folds up 6/9, policy +3.30 vs today +1.41, bought 84%  weeks [2.8, -0.56, 1.42, 4.45, 1.68, -2.97, -1.2, 7.58, 9.37]
+  wait6: 751 buys, paired gain +1.62 pts/buy (90% -0.84 to +4.27), without the top 1% +2.22, folds up 4/9, policy +3.03 vs today +1.41, bought 82%  weeks [3.05, -0.93, -0.68, 4.25, -1.08, -3.32, -2.38, 11.6, 9.48]
+  wait8: 751 buys, paired gain +1.94 pts/buy (90% -0.64 to +4.58), without the top 1% +2.50, folds up 4/9, policy +3.35 vs today +1.41, bought 76%  weeks [3.43, -1.54, -0.74, 6.0, -1.55, -1.41, -0.77, 10.02, 10.5]
+  wait12: 751 buys, paired gain +2.27 pts/buy (90% -0.75 to +5.31), without the top 1% +2.90, folds up 7/9, policy +3.68 vs today +1.41, bought 68%  weeks [4.98, -1.44, 0.27, 3.41, 0.63, 1.45, -0.2, 5.67, 14.05]
+  wait24: 751 buys, paired gain +4.29 pts/buy (90% -0.58 to +10.07), without the top 1% +2.95, folds up 7/9, policy +5.71 vs today +1.41, bought 53%  weeks [2.26, -4.9, 0.92, 3.73, -0.86, 8.68, 15.73, 7.95, 9.73]

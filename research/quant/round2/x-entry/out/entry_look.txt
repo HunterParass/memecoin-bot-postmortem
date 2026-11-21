@@ -1,0 +1,81 @@
+universe look: 3981 look-bought buys priced at the look (today's buy, this engine: -2.99% a buy; 8 OOS weeks 3434 buys -3.15%)
+
+## F1 fixed wait: 9 variants; in-sample best wait24 +0.85 (all days, reported only)
+  wait24: 3434 buys, paired gain +0.80 pts/buy (90% -1.01 to +2.64), without the top 1% +3.56, folds up 3/8, policy -2.35 vs today -3.15, bought 44%, unpriced 0
+  wait8: 3434 buys, paired gain +0.25 pts/buy (90% -1.14 to +1.63), without the top 1% +2.48, folds up 4/8, policy -2.91 vs today -3.15, bought 65%, unpriced 0
+  wait12: 3434 buys, paired gain +0.07 pts/buy (90% -1.47 to +1.64), without the top 1% +2.75, folds up 3/8, policy -3.09 vs today -3.15, bought 57%, unpriced 0
+  wait4: 3434 buys, paired gain -0.34 pts/buy (90% -1.68 to +0.89), without the top 1% +1.61, folds up 4/8, policy -3.50 vs today -3.15, bought 78%, unpriced 0
+  wait1: 3434 buys, paired gain -0.37 pts/buy (90% -1.23 to +0.36), without the top 1% +0.26, folds up 4/8, policy -3.53 vs today -3.15, bought 93%, unpriced 0
+  wait2: 3434 buys, paired gain -0.41 pts/buy (90% -1.38 to +0.47), without the top 1% +0.70, folds up 4/8, policy -3.56 vs today -3.15, bought 87%, unpriced 0
+  WALK-FORWARD F1 fixed wait: 3434 buys, paired gain -0.15 pts/buy (90% -1.95 to +1.65), without the top 1% +2.33, folds up 2/8, policy -3.31 vs today -3.15, bought 60%, excess over a same-share random skip -0.77
+    by fold {"2026-08-17": -1.22, "2026-08-24": -1.97, "2026-08-31": -1.01, "2026-09-07": 0.26, "2026-09-14": -0.91, "2026-09-21": -0.42, "2026-09-28": 3.45, "2026-10-05": -0.34}
+    picks {"2026-08-17": ["wait24", 1.16], "2026-08-24": ["wait8", 0.2], "2026-08-31": ["wait24", -0.23], "2026-09-07": ["wait2", -0.25], "2026-09-14": ["wait8", -0.13], "2026-09-21": ["wait1", -0.21], "2026-09-28": ["wait24", 0.42], "2026-10-05": ["wait24", 0.94]}
+  WALK-FORWARD (chosen by excess) F1 fixed wait: 3434 buys, paired gain -1.21 pts/buy (90% -2.15 to -0.34), without the top 1% +0.52, folds up 2/8, policy -4.36 vs today -3.15, bought 87%, excess -1.48
+    by fold {"2026-08-17": -2.24, "2026-08-24": -1.97, "2026-08-31": -0.16, "2026-09-07": 0.26, "2026-09-14": -3.83, "2026-09-21": -0.42, "2026-09-28": 0.25, "2026-10-05": -1.68}
+    picks {"2026-08-17": ["wait1", 0.25], "2026-08-24": ["wait8", -0.57], "2026-08-31": ["wait2", -0.45], "2026-09-07": ["wait2", -0.44], "2026-09-14": ["wait2", -0.33], "2026-09-21": ["wait1", -0.29], "2026-09-28": ["wait1", -0.48], "2026-10-05": ["wait1", -0.38]}
+
+## F2 level target: 40 variants; in-sample best level0.96_k4_skip +3.52 (all days, reported only)
+  level0.96_k4_skip: 3434 buys, paired gain +3.72 pts/buy (90% +1.76 to +5.67), without the top 1% +7.26, folds up 6/8, policy +0.57 vs today -3.15, bought 15%, unpriced 0
+  level0.96_k12_skip: 3434 buys, paired gain +3.51 pts/buy (90% +1.63 to +5.45), without the top 1% +6.80, folds up 7/8, policy +0.35 vs today -3.15, bought 25%, unpriced 0
+  level0.99_k4_skip: 3434 buys, paired gain +3.35 pts/buy (90% +1.20 to +5.55), without the top 1% +7.69, folds up 6/8, policy +0.20 vs today -3.15, bought 3%, unpriced 0
+  level0.96_k24_skip: 3434 buys, paired gain +3.28 pts/buy (90% +1.45 to +5.18), without the top 1% +6.37, folds up 6/8, policy +0.13 vs today -3.15, bought 31%, unpriced 0
+  level0.99_k12_skip: 3434 buys, paired gain +3.27 pts/buy (90% +1.20 to +5.38), without the top 1% +7.58, folds up 6/8, policy +0.11 vs today -3.15, bought 7%, unpriced 0
+  level0.98_k4_skip: 3434 buys, paired gain +3.29 pts/buy (90% +1.14 to +5.44), without the top 1% +7.56, folds up 6/8, policy +0.14 vs today -3.15, bought 5%, unpriced 0
+  WALK-FORWARD F2 level target: 3434 buys, paired gain +3.03 pts/buy (90% +1.16 to +4.94), without the top 1% +6.62, folds up 7/8, policy -0.13 vs today -3.15, bought 23%, excess over a same-share random skip +0.57
+    by fold {"2026-08-17": 1.26, "2026-08-24": 1.19, "2026-08-31": 2.79, "2026-09-07": 0.28, "2026-09-14": 8.35, "2026-09-21": 10.64, "2026-09-28": 0.32, "2026-10-05": -4.42}
+    picks {"2026-08-17": ["level0.99_k60_skip", 3.64], "2026-08-24": ["level0.96_k12_skip", 3.74], "2026-08-31": ["level0.96_k12_skip", 2.89], "2026-09-07": ["level0.96_k12_skip", 2.87], "2026-09-14": ["level0.96_k12_skip", 2.65], "2026-09-21": ["level0.96_k12_skip", 3.34], "2026-09-28": ["level0.96_k12_skip", 4.82], "2026-10-05": ["level0.96_k4_skip", 4.08]}
+  WALK-FORWARD (chosen by excess) F2 level target: 3434 buys, paired gain +3.51 pts/buy (90% +1.63 to +5.45), without the top 1% +6.80, folds up 7/8, policy +0.35 vs today -3.15, bought 25%, excess +1.07
+    by fold {"2026-08-17": 4.14, "2026-08-24": 1.19, "2026-08-31": 2.79, "2026-09-07": 0.28, "2026-09-14": 8.35, "2026-09-21": 10.64, "2026-09-28": 0.32, "2026-10-05": -4.6}
+    picks {"2026-08-17": ["level0.96_k12_skip", 1.86], "2026-08-24": ["level0.96_k12_skip", 2.3], "2026-08-31": ["level0.96_k12_skip", 1.84], "2026-09-07": ["level0.96_k12_skip", 1.81], "2026-09-14": ["level0.96_k12_skip", 1.88], "2026-09-21": ["level0.96_k12_skip", 1.8], "2026-09-28": ["level0.96_k12_skip", 1.77], "2026-10-05": ["level0.96_k12_skip", 1.39]}
+
+## F3 pullback: 32 variants; in-sample best pullback0.10_k24_skip +1.74 (all days, reported only)
+  pullback0.10_k24_skip: 3434 buys, paired gain +2.15 pts/buy (90% +0.47 to +3.74), without the top 1% +4.71, folds up 7/8, policy -1.01 vs today -3.15, bought 35%, unpriced 0
+  pullback0.07_k24_skip: 3434 buys, paired gain +1.76 pts/buy (90% +0.07 to +3.42), without the top 1% +4.36, folds up 6/8, policy -1.39 vs today -3.15, bought 42%, unpriced 0
+  pullback0.04_k24_skip: 3434 buys, paired gain +1.75 pts/buy (90% +0.03 to +3.45), without the top 1% +4.13, folds up 4/8, policy -1.40 vs today -3.15, bought 52%, unpriced 0
+  pullback0.02_k24_skip: 3434 buys, paired gain +1.66 pts/buy (90% +0.07 to +3.19), without the top 1% +3.83, folds up 4/8, policy -1.49 vs today -3.15, bought 61%, unpriced 0
+  pullback0.10_k6_skip: 3434 buys, paired gain +1.50 pts/buy (90% -0.46 to +3.46), without the top 1% +4.75, folds up 4/8, policy -1.66 vs today -3.15, bought 21%, unpriced 0
+  pullback0.10_k12_skip: 3434 buys, paired gain +1.58 pts/buy (90% -0.21 to +3.34), without the top 1% +4.71, folds up 6/8, policy -1.57 vs today -3.15, bought 29%, unpriced 0
+  WALK-FORWARD F3 pullback: 3434 buys, paired gain +0.41 pts/buy (90% -1.25 to +2.01), without the top 1% +3.72, folds up 4/8, policy -2.75 vs today -3.15, bought 42%, excess over a same-share random skip -0.87
+    by fold {"2026-08-17": -0.62, "2026-08-24": -1.04, "2026-08-31": 0.05, "2026-09-07": -0.97, "2026-09-14": 2.58, "2026-09-21": 3.69, "2026-09-28": 1.89, "2026-10-05": -6.61}
+    picks {"2026-08-17": ["pullback0.07_k12_buy", 0.76], "2026-08-24": ["pullback0.07_k24_skip", 0.13], "2026-08-31": ["pullback0.07_k24_skip", -0.26], "2026-09-07": ["pullback0.10_k6_skip", -0.1], "2026-09-14": ["pullback0.07_k24_skip", 0.13], "2026-09-21": ["pullback0.02_k24_skip", 0.51], "2026-09-28": ["pullback0.10_k6_skip", 1.84], "2026-10-05": ["pullback0.10_k6_skip", 1.85]}
+  WALK-FORWARD (chosen by excess) F3 pullback: 3434 buys, paired gain +0.79 pts/buy (90% -0.74 to +2.20), without the top 1% +3.35, folds up 4/8, policy -2.36 vs today -3.15, bought 62%, excess -0.50
+    by fold {"2026-08-17": -1.26, "2026-08-24": -2.04, "2026-08-31": -2.0, "2026-09-07": 1.11, "2026-09-14": 2.58, "2026-09-21": 3.69, "2026-09-28": 3.15, "2026-10-05": -0.41}
+    picks {"2026-08-17": ["pullback0.07_k4_buy", 0.21], "2026-08-24": ["pullback0.07_k12_buy", -0.69], "2026-08-31": ["pullback0.02_k12_skip", -0.93], "2026-09-07": ["pullback0.10_k4_buy", -0.88], "2026-09-14": ["pullback0.07_k24_skip", -0.41], "2026-09-21": ["pullback0.02_k24_skip", -0.26], "2026-09-28": ["pullback0.02_k24_skip", -0.32], "2026-10-05": ["pullback0.02_k24_skip", 0.16]}
+
+## F4 confirmation: 16 variants; in-sample best confirm_mom30>=3%_k6_skip +1.77 (all days, reported only)
+  confirm_mom30>=3%_k6_skip: 3434 buys, paired gain +1.80 pts/buy (90% +0.77 to +2.86), without the top 1% +2.66, folds up 6/8, policy -1.35 vs today -3.15, bought 81%, unpriced 0
+  confirm_net30>=3_k6_skip: 3434 buys, paired gain +1.94 pts/buy (90% +0.59 to +3.36), without the top 1% +3.66, folds up 6/8, policy -1.22 vs today -3.15, bought 72%, unpriced 0
+  confirm_net30>=1_k6_skip: 3434 buys, paired gain +1.22 pts/buy (90% +0.28 to +2.13), without the top 1% +2.14, folds up 6/8, policy -1.93 vs today -3.15, bought 84%, unpriced 0
+  confirm_mom30>=1%_k6_skip: 3434 buys, paired gain +0.93 pts/buy (90% -0.06 to +1.83), without the top 1% +1.68, folds up 6/8, policy -2.23 vs today -3.15, bought 86%, unpriced 0
+  confirm_mom30>=3%_k24_skip: 3434 buys, paired gain +0.84 pts/buy (90% -0.28 to +1.91), without the top 1% +1.65, folds up 6/8, policy -2.32 vs today -3.15, bought 88%, unpriced 0
+  confirm_net30>=1_k24_skip: 3434 buys, paired gain +0.26 pts/buy (90% -0.79 to +1.22), without the top 1% +1.13, folds up 4/8, policy -2.89 vs today -3.15, bought 90%, unpriced 0
+  WALK-FORWARD F4 confirmation: 3434 buys, paired gain +1.56 pts/buy (90% +0.36 to +2.80), without the top 1% +2.78, folds up 6/8, policy -1.59 vs today -3.15, bought 78%, excess over a same-share random skip +0.85
+    by fold {"2026-08-17": -1.24, "2026-08-24": 2.54, "2026-08-31": 1.32, "2026-09-07": 3.14, "2026-09-14": 5.82, "2026-09-21": 3.6, "2026-09-28": 1.88, "2026-10-05": -5.53}
+    picks {"2026-08-17": ["confirm_mom30>=3%_k6_skip", 1.57], "2026-08-24": ["confirm_mom30>=3%_k6_skip", 0.11], "2026-08-31": ["confirm_mom30>=3%_k6_skip", 0.93], "2026-09-07": ["confirm_mom30>=3%_k6_skip", 0.98], "2026-09-14": ["confirm_mom30>=3%_k6_skip", 1.16], "2026-09-21": ["confirm_mom30>=3%_k6_skip", 1.73], "2026-09-28": ["confirm_net30>=3_k6_skip", 2.37], "2026-10-05": ["confirm_net30>=3_k6_skip", 2.28]}
+  WALK-FORWARD (chosen by excess) F4 confirmation: 3434 buys, paired gain +1.80 pts/buy (90% +0.77 to +2.86), without the top 1% +2.66, folds up 6/8, policy -1.35 vs today -3.15, bought 81%, excess +1.11
+    by fold {"2026-08-17": -1.24, "2026-08-24": 2.54, "2026-08-31": 1.32, "2026-09-07": 3.14, "2026-09-14": 5.82, "2026-09-21": 3.6, "2026-09-28": 1.57, "2026-10-05": -1.65}
+    picks {"2026-08-17": ["confirm_mom30>=3%_k6_skip", 1.25], "2026-08-24": ["confirm_mom30>=3%_k6_skip", -0.24], "2026-08-31": ["confirm_mom30>=3%_k6_skip", 0.67], "2026-09-07": ["confirm_mom30>=3%_k6_skip", 0.72], "2026-09-14": ["confirm_mom30>=3%_k6_skip", 1.0], "2026-09-21": ["confirm_mom30>=3%_k6_skip", 1.35], "2026-09-28": ["confirm_mom30>=3%_k6_skip", 1.27], "2026-10-05": ["confirm_mom30>=3%_k6_skip", 1.28]}
+
+## F5 state-dependent wait: 8 variants; in-sample best fast_eta30_else_wait8 +0.75 (all days, reported only)
+  fast_eta30_else_wait8: 3434 buys, paired gain +0.87 pts/buy (90% +0.28 to +1.49), without the top 1% +1.27, folds up 6/8, policy -2.29 vs today -3.15, bought 87%, unpriced 0
+  fast_eta30_else_wait4: 3434 buys, paired gain +0.46 pts/buy (90% +0.00 to +0.91), without the top 1% +0.76, folds up 6/8, policy -2.69 vs today -3.15, bought 93%, unpriced 0
+  fast_eta60_else_wait8: 3434 buys, paired gain +0.45 pts/buy (90% -0.09 to +1.00), without the top 1% +0.83, folds up 6/8, policy -2.70 vs today -3.15, bought 95%, unpriced 0
+  fast_eta120_else_wait4: 3434 buys, paired gain +0.25 pts/buy (90% +0.09 to +0.42), without the top 1% +0.35, folds up 6/8, policy -2.90 vs today -3.15, bought 99%, unpriced 0
+  fast_eta120_else_wait8: 3434 buys, paired gain +0.31 pts/buy (90% +0.03 to +0.62), without the top 1% +0.56, folds up 6/8, policy -2.85 vs today -3.15, bought 99%, unpriced 0
+  fast_eta60_else_wait4: 3434 buys, paired gain +0.25 pts/buy (90% -0.11 to +0.62), without the top 1% +0.47, folds up 6/8, policy -2.90 vs today -3.15, bought 98%, unpriced 0
+  WALK-FORWARD F5 state-dependent wait: 3434 buys, paired gain +0.65 pts/buy (90% +0.06 to +1.24), without the top 1% +1.07, folds up 5/8, policy -2.50 vs today -3.15, bought 89%, excess over a same-share random skip +0.27
+    by fold {"2026-08-17": 0.49, "2026-08-24": 1.0, "2026-08-31": -1.28, "2026-09-07": -0.52, "2026-09-14": 1.72, "2026-09-21": 1.15, "2026-09-28": 1.12, "2026-10-05": -0.5}
+    picks {"2026-08-17": ["fast_eta30_else_wait4", 0.23], "2026-08-24": ["fast_eta30_else_wait8", 0.61], "2026-08-31": ["fast_eta30_else_wait8", 0.74], "2026-09-07": ["fast_eta30_else_wait4", 0.54], "2026-09-14": ["fast_eta30_else_wait8", 0.54], "2026-09-21": ["fast_eta30_else_wait8", 0.69], "2026-09-28": ["fast_eta30_else_wait8", 0.78], "2026-10-05": ["fast_eta30_else_wait8", 0.84]}
+  WALK-FORWARD (chosen by excess) F5 state-dependent wait: 3434 buys, paired gain +0.51 pts/buy (90% -0.02 to +1.05), without the top 1% +0.95, folds up 5/8, policy -2.64 vs today -3.15, bought 91%, excess +0.17
+    by fold {"2026-08-17": 0.21, "2026-08-24": 0.47, "2026-08-31": -1.28, "2026-09-07": -0.52, "2026-09-14": 1.72, "2026-09-21": 1.15, "2026-09-28": 1.12, "2026-10-05": -0.5}
+    picks {"2026-08-17": ["fast_eta120_else_wait4", 0.21], "2026-08-24": ["fast_eta60_else_wait8", 0.35], "2026-08-31": ["fast_eta30_else_wait8", 0.51], "2026-09-07": ["fast_eta30_else_wait4", 0.41], "2026-09-14": ["fast_eta30_else_wait8", 0.39], "2026-09-21": ["fast_eta30_else_wait8", 0.46], "2026-09-28": ["fast_eta30_else_wait8", 0.36], "2026-10-05": ["fast_eta30_else_wait8", 0.43]}
+
+## all of F1-F4 in one walk-forward
+  WF all: 3434 buys, paired gain +3.03 pts/buy (90% +1.16 to +4.94), without the top 1% +6.62, folds up 7/8, policy -0.13 vs today -3.15, bought 23%, excess +0.57
+    by fold {"2026-08-17": 1.26, "2026-08-24": 1.19, "2026-08-31": 2.79, "2026-09-07": 0.28, "2026-09-14": 8.35, "2026-09-21": 10.64, "2026-09-28": 0.32, "2026-10-05": -4.42}
+    picks {"2026-08-17": ["level0.99_k60_skip", 3.64], "2026-08-24": ["level0.96_k12_skip", 3.74], "2026-08-31": ["level0.96_k12_skip", 2.89], "2026-09-07": ["level0.96_k12_skip", 2.87], "2026-09-14": ["level0.96_k12_skip", 2.65], "2026-09-21": ["level0.96_k12_skip", 3.34], "2026-09-28": ["level0.96_k12_skip", 4.82], "2026-10-05": ["level0.96_k4_skip", 4.08]}
+  WF all, chosen by excess: 3434 buys, paired gain +3.51 pts/buy (90% +1.63 to +5.45), without the top 1% +6.80, folds up 7/8, policy +0.35 vs today -3.15, bought 25%, excess +1.07
+    by fold {"2026-08-17": 4.14, "2026-08-24": 1.19, "2026-08-31": 2.79, "2026-09-07": 0.28, "2026-09-14": 8.35, "2026-09-21": 10.64, "2026-09-28": 0.32, "2026-10-05": -4.6}
+    picks {"2026-08-17": ["level0.96_k12_skip", 1.86], "2026-08-24": ["level0.96_k12_skip", 2.3], "2026-08-31": ["level0.96_k12_skip", 1.84], "2026-09-07": ["level0.96_k12_skip", 1.81], "2026-09-14": ["level0.96_k12_skip", 1.88], "2026-09-21": ["level0.96_k12_skip", 1.8], "2026-09-28": ["level0.96_k12_skip", 1.77], "2026-10-05": ["level0.96_k12_skip", 1.39]}
+
+variants in this file: 105
