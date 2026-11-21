@@ -4831,6 +4831,10 @@ and graduation price curves (`memebot migration-curve`).
     own mean), each judged at 0.05/7. Also Nov 21: ChatGPT's dataset list checked: nothing free adds BOOST-era trade
     data with wallets outside our days; the gap worth filling later is Jul 21 - Aug 9 (paid or a Dune trial), after
     the fresh result. pumpdata.fun's Oct 15 sample is a fresh test day: not opened before the scoring.
+    Nov 21 ~21:55 UTC: the laptop's CHECK on Oct 6 (streppy vs the old data): VERDICT the same data (triggers 99.94%,
+    fields 99.3-100%, wallet rows 100.6%, pool swaps 100.3% with the same price 99.8%, the old clock +1.22 s, the bot's
+    look the same on 100%). The fresh pack is pushed to the data repo's branch fresh-oct07-16, NOT fetched or opened:
+    TEST.md (hashes from score_fresh.py --hashes) first, then one scoring run.
     POOL HOLES (Nov 21, research/quant/round3/pool-holes/RESULTS.md): mostly a clock, the old pool swaps carry the
     collector's receive time (median 1.25 s late, up to 13 min). On block times: 90 -> 10 late starts, 130 -> 66
     gaps; 58 real (52 feed outages: 21 of 21 RPC-checked had real swaps missing; 6 cut), 8 quiet. Effect small:
