@@ -4869,6 +4869,8 @@ and graduation price curves (`memebot migration-curve`).
       curve tape 2 min after the look; the momentum check's inputs; fill quality in the 2-s window); x-hazard's 4
       (every buy's full curve tape to graduation or the stop; the insider watch's whole balance series; the
       changepoint sale in watch mode, read once at ~300 closed buys; the price 2 s after each would-be decision).
+    RECORDERS PART 1 BUILT AND MERGED (Nov 21): research/quant/RECORDERS_NOV21.md "How it's built"; outside review's
+    blocker (the changepoint detector lacked x-hazard's +-15 SOL clip) and 7 shoulds fixed. Starts at the next /update.
     IMPORTANCE 7 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: READ; recorders Part 1 yes
 
 ================================================================================
