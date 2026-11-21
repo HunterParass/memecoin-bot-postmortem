@@ -178,7 +178,11 @@ constant product gives without the pool's virtual SOL), the agent's BoostBuyAndB
 and tokens after each buy: exact, as research/quote_boost_study.py prices them), and the agent's whole run from its
 boost vault. Each event's token reserve is checked against the pool's token vault in the transaction's balances; a
 mismatch, a trade with no event, an unreadable event, a window whose pages didn't reach its start, or a pool or stop
-window without the price standing at its start leaves the window not covered. Same record, same fields; `src` says
+window without the price standing at its start leaves the window not covered. The agent's boost_buy_and_burn emits two
+events for its one buy, the pool's BuyEvent (the buyer the PDA ["boost_vault", pool]) and then its
+BoostBuyAndBurnEvent (the same tokens): they are one trade, the agent's row, checked against the vault once (until
+Nov 21 they were read as two buys, so every agent buy mismatched and no graduate's pool window was covered; on 4 pools
+of Oct 5 the agent's buys were the only mismatches). Same record, same fields; `src` says
 "chain"; the graduation time the chain finds stays in the record (the replay and the certification keep the book's
 own). The failed v3 records are read again under v4's own tries, after the new coins.
 
