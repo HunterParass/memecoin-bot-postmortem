@@ -88,7 +88,8 @@ names, sizes, row counts and time ranges.
 - the hash of each frozen candidate:
   - A and B: `round2/nevergrad/candidate.json`, fitted on all 48 old days, with its threshold and B's farmer rule;
   - (e): SD300's frozen model, `round2/sd300_model.json`, with its rolling 7-day 70th-percentile skip;
-- the commit of the feature code;
+  - the four rules (added Nov 21, below): each one's finalists.py, helpers and model files;
+- the commit of the feature code (and the SHA-256 of the code files, "How to run it");
 - the fresh pack's MANIFEST sha256.
 
 Making the data doesn't touch any of these. qlab already locks the fresh days (`qlab.FRESH_FROM`): every loader
@@ -117,12 +118,26 @@ the rule still loses.
 
 **A candidate "holds" when all three are true:**
 
-1. P < 0.05 / 3 on `ret`, because three candidates are tested;
+1. P < 0.05 / 7 on `ret`, because seven candidates are tested (three filters and the four rules below; it was
+   0.05 / 3 before the owner added the rules on Nov 21, before any fresh day was read);
 2. the lift without the top 1% is above zero;
 3. the lift has the same sign on `ret_look`.
 
 **Reported beside it, not judged:** Oct 9 - 16 alone (after pump.fun's Oct 8 change), and the kept buys' mean against
 the +3% goal.
+
+**Round 1's four frozen finalists (the owner's yes, Nov 21).** They join as stand-alone rules: the exact entries
+`research/quant/exam.py` scored (EXAM_FINAL.md, "The closest to a result"):
+
+- auditor `late_poll99_tp17_day`;
+- strat-wild `wild_early_gbm`;
+- skipped-coins `instant_pool_pos`;
+- pool-lp `drained-pool scalp (x<=23, 3 s early)`.
+
+Each is read the way exam.py read it: its own mean a trade, and P(mean <= 0) from 2,000 whole-day resamples (seed 7).
+**A rule "holds" when** P(mean <= 0) < 0.05 / 7 **and** its mean without the top 1% is above zero. Reported beside it,
+not judged: the number of trades, the mean, the median, the weeks and days up, the mean against the +3% goal, and
+Oct 9 - 16 alone.
 
 **How much it can tell.** Early October had ~90 eligible buys a day, so 10 days give ~900 buys. The lift's standard
 error is then ~1.5 - 2 points a buy.
@@ -138,3 +153,89 @@ amendment. The first number stays on record.
 - If A holds, the case for its paid plan ($49 a month) gets stronger.
 - If none holds, the 48-day lifts were mostly fitting.
 - SD300 runs on either way: it is registered.
+
+## How to run it (the lead's one run, after TEST.md)
+
+`score_fresh.py` (this folder) is the whole run in one command. It builds the outcomes, applies the seven frozen
+candidates with no refit, scores them as above and writes one results JSON. Built and dry-run on Nov 21 on the old
+days only (below). `--list` prints the seven plug-ins, each frozen file and its SHA-256.
+
+**1. Make the scoring folder** (no fresh day is opened):
+
+`python research/fresh_data.py combine --old <old pack> --fresh <fresh pack> --out <folder>`
+
+**2. Print what TEST.md records** (reads only the MANIFESTs and checks the folder's files against them):
+
+`python research/quant/round3/fresh-data/score_fresh.py --hashes --data <folder>`
+
+It prints one block:
+- `candidates:` the seven, and `k: 7`;
+- the commit, for the record (not checked);
+- the SHA-256 of every file the run uses: the frozen files (candidate.json for A and B, sd300_model.json for (e),
+  each rule's finalists.py, helpers and model files), the code (score_fresh.py, qlab.py, history_backtest.py,
+  ng_feats.py, ng_x2.py, sd300.py, exam.py), and both MANIFESTs (`data:MANIFEST.json`, the old pack's;
+  `data:meta/fresh/MANIFEST.json`, the fresh pack's).
+
+**3. Write `TEST.md` here and commit it.** Paste the block as printed, and the read from this plan (the base, the three
+conditions for a filter, the two for a rule, what is reported beside).
+
+**4. The run, once:**
+
+`QLAB_FINAL_EXAM=1 python research/quant/round3/fresh-data/score_fresh.py --data <folder>`
+
+- It sets `QLAB_DATA` and `QLAB_HOLDOUT_FROM=2026-10-07` itself.
+- It refuses (exit 2, nothing read) without `QLAB_FINAL_EXAM=1`, without TEST.md, when TEST.md's candidates, k or any
+  hash differ from the run's, when a fresh file isn't the one its MANIFEST lists, or when the results file is already
+  there (one look).
+- Each candidate also checks its own frozen file against the SHA-256 it carries, on every run.
+- It builds the outcomes on every day (the replay, ~3 min for the 48 old days; it records whether any old day's row
+  moved). It runs the four rules, each in a process of its own, then the registries and features of A, B and (e) over
+  every day up to Oct 16, then the reads. About 20 - 30 min on 2 threads and ~5 GB of memory (the dry run took 18 min
+  for 19 days with all seven). Run nothing heavy beside it.
+- It prints a short report and writes `score_fresh_2026-10-07_2026-10-16.json` here: every number, and every buy's
+  scores and flags. Commit it, and log the read in `research/EXPOSURE_LOG.md` the same day.
+
+**Choices the scorer makes where the plan was silent** (each fixed now, before any fresh day):
+
+- **The registries the audit's fixed way.** A's: every trigger coin's wallets, each row's R from its own trigger day
+  (`round2/audit/fix_reg.py`). (e)'s: the last 300 trades before each look, the looks keyed by (mint, day)
+  (`fix_tape.py`). The features are the research's own functions (`ng_feats.wallet_feats`, `ng_x2.lookup`).
+- **The decision time D** is also taken from the look of the buy's own day (the audit's A4). qlab's `coins()` takes
+  a coin's last day's look.
+- **B's farmers on block times** (`qlab.pools(clock="chain")`, round 3's pool-holes); the research used the receive
+  stamps. B's farmer line is candidate.json's fixed 0.866, not a rolling one.
+- **(e)'s cut** is the 70th percentile of the eligible buys' scores with D in the 7 days before. Earlier buys of the same
+  day count, the old days before Oct 7 included.
+- **The day** for the shuffles and the bootstrap is the trigger's UTC day (qlab's `day`). SD300 live uses D's day.
+- **k = 7 for a partial run too.** A dry run may name some candidates (`--candidates A,B,e`); the bar stays 0.05/7.
+- **Missing days** (a day the pack refused for a hole) are listed in the report and left out. The plan doesn't say how
+  many may be missing.
+- **The rules on fresh days** read the pool swaps on the pack's own clock, which is the block's (the old days were the
+  receive stamps). They run as frozen, with no clock change.
+
+**The dry run (Nov 21, old days only).** A, B and (e) were fitted on all 48 old days, and the four rules were chosen
+before Sep 14 and scored on Sep 14 - Oct 6 by the exam. So these numbers say only that the plumbing works. Data: the
+old pack through the plan's own `combine` (with an empty fresh pack), `QLAB_HOLDOUT_FROM=2099-12-31`, no
+`QLAB_FINAL_EXAM`. Nothing on or after Oct 7 was read.
+
+| check | known | the scorer |
+|---|---|---|
+| the outcomes rebuilt by `build_outcomes` + look prices | the data folder's files | 6,097 of 6,097 rows and 6,096 of 6,096 look prices equal |
+| the base, all 48 days | 2,835 buys, -3.69% | 2,835, -3.69% (90% -6.19 to -1.42) |
+| the base, Sep 14 - Oct 6 (the exam's days) | 1,288, -6.08% (-10.60 to -1.70) | the same |
+| late_poll99, Sep 14 - Oct 6 | exam.py: 330 trades, -0.61%, P(mean<=0) 0.528 | the same, to the last digit |
+| wild_early_gbm | 488, +3.40%, 0.114, without the top 1% +0.04% | the same |
+| instant_pool_pos | 1,012, +3.74%, 0.176, -3.08% | the same |
+| pool_scalp23 | 211, +0.87%, 0.190, +0.06% | the same |
+| A's registry | the audit: 11,994,427 rows, 4 before their first trade | the same |
+| (e)'s registry | the audit: 941,209 rows on 7,060 coins | the same |
+| A's 52 w_ features | r2-nevergrad's feats_all | 52 of 52 columns equal on 100% of the 2,835 buys |
+| A's 35 x_ features (fixed registry) | the audit's x_fixed | 34 columns equal on 100%; x_overlap_top5_dead 88.7% (the known tie column, A16) |
+| (e)'s 29 x_ features | x_e_fixed (SD300's fitting table) | 28 columns equal on 99.96%+; x_overlap_top5_dead 96.1% |
+| A's skip at its frozen threshold, 48 days | 30.0% on the research's own features | 30.0%; flags agree with the fixed-registry reference on 99.93% |
+| (e) at its in-sample threshold | 30.0% | 30.0%; flags agree on 99.68% |
+| B's farmer share | r2-nevergrad's, receive stamps | block times: within 0.01 on 92%, the farmer flag agrees on 99.86% (19.9% vs 19.75% over the line) |
+| (e)'s rolling cut, the 8 walk-forward weeks | the SD300 density check: +3.43 (+1.63 to +5.60), 6/8, ret_look +3.56, 28.4% skipped, kept -0.62% | +3.43 (+1.62 to +5.48), 6/8, +3.55, 28.5%, -0.61% |
+
+The dry run's read on Sep 14 - Oct 6 (in sample; for the record, not evidence): A, B and (e) "hold" there (lifts
++8.3, +9.0, +4.5), and none of the four rules does. Tests: `tests/test_score_fresh_nov21.py`.
