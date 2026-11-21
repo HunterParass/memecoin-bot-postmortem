@@ -560,7 +560,7 @@ class Engine:
                 self._spawn(self._consider_launch(ev))
         elif isinstance(ev, PumpMigration):
             self.regime.record_migration(ev.ts)
-            self._rec("on_migration", ev.mint, ev.ts)
+            self._rec("on_migration", ev)
             self.store.event("graduation", mint=ev.mint, ts=ev.ts)   # #249: how many the BOOST scanner caught
             try:   # every graduation kept for its 24 h follow-up (memebot/strategy/followup.py; Oct 22)
                 self.store.graduate_put(ev.mint, ev.ts, {"pool": ev.pool})
@@ -1149,9 +1149,7 @@ class Engine:
                                                     else self._paper_cash_kv()))
         self.stats.entries += 1
         # the report-only recorders' item 4 (the fill against its decision) and item 5 (its curve watch)
-        self._rec("on_fill", "buy", sig.mint, pos.id, sig.strategy, getattr(sig.stage, "value", str(sig.stage)),
-                  decided_at, snap.price_usd, fill.price_usd, sol_price, self.clock.now(), bool(fill.simulated),
-                  sig.reason, latency_ms)
+        self._rec("on_fill", "buy", req, fill, self.clock.now(), latency_ms)   # their fields read inside the guard
         if self.outcomes is not None:
             self.outcomes.set_decision(sig.mint, f"traded:{sig.strategy}", traded=True)
         self.watchlist.pop(sig.mint, None)
@@ -2098,8 +2096,8 @@ class Engine:
             if st is not None and self.shadow is not None:   # every decision's clocks on the trade too
                 self.shadow.add_features(st, {"decision_clocks": {**times, "outcome_at": done}})
             # the report-only recorders' item 1: the curve after each look decision, bought or not
-            self._rec("on_look", t.mint, now, {**times, "outcome_at": done}, bool(bought), decision,
-                      self._boost_rule_check or None, again, getattr(t, "frac", None), f.get("buy_decided_frac"))
+            self._rec("on_look", t, now, {**times, "outcome_at": done}, bool(bought), decision,
+                      self._boost_rule_check or None, again, f.get("buy_decided_frac"))
         return bought
 
     async def _boost_order(self, t, st, ok: bool, why: str, now: float, again: bool = False) -> int:
@@ -2888,7 +2886,7 @@ class Engine:
             if cp is None:
                 continue
             if p.strategy == "boost":   # the report-only recorders' curve watch (item 5): this read, nothing more
-                self._rec("on_curve_read", p.mint, now, cp.v_sol, cp.complete)
+                self._rec("on_curve_read", p.mint, now, cp)
             if cp.complete:
                 self._mark_graduated(p, now)
                 continue  # the pool price takes over from the next update
@@ -3126,8 +3124,7 @@ class Engine:
         self._settle_write(lambda: self.store.trade(now, pos.id, pos.symbol, pos.strategy, fill, reason,
                                                     latency_ms=latency_ms, kv=self._paper_cash_kv(),
                                                     sol_usd=req.sol_price_usd or self.sol_price, position=pos))
-        self._rec("on_fill", "sell", pos.mint, pos.id, pos.strategy, getattr(req.stage, "value", str(req.stage)), now,
-                  price, fill.price_usd, req.sol_price_usd, self.clock.now(), bool(fill.simulated), reason, latency_ms)
+        self._rec("on_fill", "sell", req, fill, self.clock.now(), latency_ms)
         await self._cash_from_wallet()
         if pos.strategy == "boost" and self.shadow is not None:
             # the feed the sale was priced on: a degraded RPC shows up in the data as indexer or stale prices

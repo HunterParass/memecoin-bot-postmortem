@@ -36,6 +36,8 @@ async def run_simulation(
     clock = SimClock()
     cfg = cfg.model_copy(deep=True)
     cfg.paper.seed = seed
+    # the report-only recorders keep the live bot's data, and their loop doesn't run here (strategy/recorders.py)
+    cfg.recorders.part1 = False
     st = cfg.strategies
     if not any(s.enabled for s in (st.migration, st.momentum, st.curve, st.copytrade)):
         # The synthetic market has graduations and established tokens but no bonding curves, so the

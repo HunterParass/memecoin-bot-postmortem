@@ -53,6 +53,17 @@ def v_of(x):
     return (PUMP_CURVE_K * x * GRAD_PRICE_SOL) ** 0.5
 
 
+class _Obj:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def _order(m, side_price=1.0):
+    """An order as the engine hands it over (OrderRequest's fields the recorders read)."""
+    return _Obj(mint=m, stage=Stage.CURVE, sol_price_usd=150.0, reference_price_usd=side_price, decided_at=NOW,
+                position_id="p", strategy="boost", reason="r")
+
+
 class Rig:
     """An engine as tests/test_opportunity_ledger_oct20.py builds it (paper, the shadow book healthy), with a real
     on-chain curve feed the recorders listen to, driven write by write."""
@@ -133,7 +144,7 @@ async def test_item1_every_look_keeps_the_curve_at_each_scan_for_two_minutes_and
     t, st = rig.trigger(down)
     assert await rig.eng._boost_buy(t, st, False, "entries paused", look) == 0      # refused: a look all the same
     for i in range(1, 27):
-        rig.clock._t = look + 5 * i
+        rig.clock._t = look + 5.3 * i                                               # 5 s and the scan's own time
         rig.write(up, 0.88 + 0.004 * i)
         if i < 9:
             rig.write(down, 0.88 - 0.01 * i)
@@ -151,8 +162,9 @@ async def test_item1_every_look_keeps_the_curve_at_each_scan_for_two_minutes_and
     a, b = looks[up], looks[down]
     assert a["bought"] is True and a["decision"] == "bought" and b["bought"] is False and b["decision"] == "paused"
     assert a["look_at"] == round(look, 1) and a["slots"] == 24 and a["frac0"] == pytest.approx(0.88)
-    assert [p[0] for p in a["path"]] == [5.0 * i for i in range(1, 25)]            # every 5-s scan, two minutes
+    assert [p[0] for p in a["path"]] == [round(5.3 * i, 1) for i in range(1, 25)]  # all 24 scans: the last at 127 s
     assert a["scans"] == 23 and a["priced"] == 24                                   # the failed scan: the feed's word
+    assert a["again"] is False and a["bought_s"] == 0.0 and b["bought_s"] is None
     assert a["path"][3][1] is None and a["path"][3][2] == pytest.approx(0.896, abs=1e-6)
     assert a["path"][9][1] == pytest.approx(0.92, abs=1e-6) == a["path"][9][2]
     assert b["path"][7][1:] == [pytest.approx(0.80), pytest.approx(0.80)]
@@ -180,6 +192,44 @@ async def test_item1_the_scan_hook_is_wired_into_boost_once_and_a_slot_waits_loo
     waited = next(r for r in looks.values() if not r["bought"])
     assert waited["decision"] == "slots full" and waited["decisions"] == []      # its later tries found no slot either
     assert waited["path"][0][0] == 5.0 and waited["scans"] == len(waited["path"])
+
+
+async def test_item1_a_buy_after_a_slot_wait_opens_its_own_window_marked_again():
+    """Outside review, S1: refused at T, bought on its `again` look 200 s later, after the first window closed."""
+    rig = Rig()
+    m = mint()
+    rig.follow(m)
+    rig.write(m, 0.88)
+    t, st = rig.trigger(m)
+    first = rig.clock.now()
+    assert await rig.eng._boost_buy(t, st, False, "entries paused", first) == 0
+    for i in range(1, 30):
+        rig.clock._t = first + 5 * i
+        rig.eng._rec("on_scan", [coin(m, frac=0.88, now=NOW)], rig.clock.now())
+    await rig.eng.recorders_once()                                    # the first window is written at 130 s
+    rig.clock._t = first + 200
+    rig.write(m, 0.90)
+    assert await rig.eng._boost_buy(t, st, True, "", rig.clock.now(), again=True) == 1
+    for i in range(1, 4):
+        rig.clock._t = first + 200 + 5 * i
+        rig.eng._rec("on_scan", [coin(m, frac=0.90 + 0.01 * i, now=NOW)], rig.clock.now())
+    rig.clock._t = first + 400
+    await rig.eng.recorders_once()
+    one, two = sorted(rig.rows("look"), key=lambda r: r["look_at"])
+    assert (one["bought"], one["again"], one["decision"]) == (False, False, "paused")
+    assert (two["bought"], two["again"], two["decision"]) == (True, True, "bought")
+    assert two["look_at"] == round(first + 200, 1) and [p[1] for p in two["path"]] == [0.91, 0.92, 0.93]
+    # a slot that frees inside the window: the same row, bought 30 s after its look
+    m2 = mint()
+    t, st = rig.trigger(m2)
+    at = rig.clock.now()
+    assert await rig.eng._boost_buy(t, st, False, "entries paused", at) == 0
+    rig.clock.advance(30)
+    assert await rig.eng._boost_buy(t, st, True, "", rig.clock.now(), again=True) == 1
+    rig.clock.advance(200)
+    await rig.eng.recorders_once()
+    [three] = [r for r in rig.rows("look") if r["mint"] == m2]
+    assert (three["bought"], three["bought_s"], three["decisions"]) == (False, 30.0, [[30.0, "bought", True]])
 
 
 # ---------------------------------------------------------------- item 2: why the shadow book didn't trade it
@@ -238,6 +288,24 @@ def test_item2_the_race_cut_no_candle_entry_and_a_trade_follow_the_replays_own_e
     flag, ev = R.miss_reason(race, {"g": ts + 100, "candles": _minutes(ts, [0.70, 0.75, 0.90, 1.2])}, cfg.buy_frac,
                              cfg.buy_check_s > 0)
     assert flag == "race cut" and ev["at_level"] == ev["cut"] >= 1
+
+
+def test_item2_a_coin_that_graduates_inside_its_closing_minute_is_a_race_cut_with_or_without_a_pool_candle():
+    """Outside review, S3: the replay drops its list's last candle, so without a pool candle after it the closing
+    minute was invisible ("no candle entry"); with one it was a race cut. Both are the race cut now."""
+    ts, cfg = NOW, Config().strategies.boost
+    with_pool = _minutes(ts, [0.70, 0.75, 0.90, 0.80])   # closes at the level at ts+60, g at ts+100, a pool minute
+    alone = with_pool[:3]                                 # the same coin, no candle after its closing minute
+    for candles in (with_pool, alone):
+        t = _settled(ts, candles, ts + 100, ts + 4000)
+        assert t.no_entry and t.reason == "never reached the entry level on the curve"
+        flag, ev = R.miss_reason(t, {"g": ts + 100, "candles": [list(c) for c in candles]}, cfg.buy_frac,
+                                 cfg.buy_check_s > 0)
+        assert flag == "race cut", ev
+        assert ev["g_after_trigger_s"] == 100.0 and ev["last_at_level"] is (candles is alone)
+    t = _settled(ts, alone, None, ts + boost.HOLD_S + 600)       # the same last minute, never graduated: no race
+    flag, ev = R.miss_reason(t, {"g": None, "candles": [list(c) for c in alone]}, cfg.buy_frac, cfg.buy_check_s > 0)
+    assert flag == "no candle entry" and ev["last_at_level"] is True and ev["g_after_trigger_s"] is None
 
 
 def test_item2_the_flags_are_kept_once_for_each_look_buy_from_the_candles_the_shadow_book_kept():
@@ -430,6 +498,13 @@ def bocpd_reference(y, lam=30.0, sigma=3.0, sigma0=5.0, R_=120, recent=6):
     return pr, mu_now
 
 
+def xhazard_bocpd(steps):
+    """x-hazard's caller (research/quant/round2/x-hazard/xh_run.py bocpd_gen): each 5-s step's net flow clipped to
+    +-15 SOL, then xh_rules.bocpd at lambda 30, sd 3, prior sd 5."""
+    np = pytest.importorskip("numpy")
+    return bocpd_reference(np.clip(np.asarray(steps, float), -15, 15), lam=30.0, sigma=3.0, sigma0=5.0)
+
+
 def test_item5_the_changepoint_detector_is_x_hazards_to_the_last_digit():
     rng = random.Random(7)
     y = [rng.gauss(1.0, 3.0) for _ in range(80)] + [rng.gauss(-9.0, 3.0) for _ in range(12)] \
@@ -444,32 +519,34 @@ def test_item5_the_changepoint_detector_is_x_hazards_to_the_last_digit():
         det2.update(v)
     peeked = det2.peek(y[50])
     assert det2.update(y[50]) == peeked                                  # peek keeps nothing
-    assert (R.LAM, R.SIGMA, R.SIGMA0, R.R, R.RECENT, R.P_ALARM, R.MU_ALARM, R.STEP_S) == \
-        (30.0, 3.0, 5.0, 120, 6, 0.5, -4.0, 5.0)                          # x-hazard's settings, frozen here
+    assert (R.LAM, R.SIGMA, R.SIGMA0, R.R, R.RECENT, R.P_ALARM, R.MU_ALARM, R.STEP_S, R.CLIP_SOL) == \
+        (30.0, 3.0, 5.0, 120, 6, 0.5, -4.0, 5.0, 15.0)                    # x-hazard's settings, frozen here
+    assert (R.clip(-20.0), R.clip(25.0), R.clip(-3.5)) == (-15.0, 15.0, -3.5)
 
 
 def test_item5_a_dump_on_the_curve_gives_the_would_be_sale_on_the_grid_and_at_the_trade_with_the_price_2s_later():
     e0, v = 10_000.0, v_of(0.88)
     w = R.CurveWatch("M", "P1", e0, v, "feed")
-    t, flows = e0, []
+    states, flows = [(e0, v)], []
     for i in range(1, 121):                                     # a minute of light buying, 0.2 SOL every half second
-        t = e0 + 0.5 * i
-        v += 0.2
-        w.add(t, v, False, "feed")
+        v += 0.2 + (25.0 if i == 41 else 0.0)                   # and one 25-SOL buy at 20.5 s: a step over +15
+        states.append((e0 + 0.5 * i, v))
     for j in range(1, 13):                                      # then a dump: 4 SOL out every second for 12 s
-        t = e0 + 60.0 + 1.0 * j
-        v -= 4.0
-        w.add(t, v, False, "feed")
+        v -= 4.0                                                # (-20 SOL a step: over -15 too)
+        states.append((e0 + 60.0 + 1.0 * j, v))
+    for t, x in states[1:]:
+        w.add(t, x, False, "feed")
     w.add(e0 + 80.0, v, False, "read")                         # a read with nothing new: the grid moves on
     w.advance()
     # the grid's own net flows, as x-hazard's panel takes them (the state standing at each 5-s step)
-    states = [(e0, v_of(0.88))] + [(e0 + 0.5 * i, v_of(0.88) + 0.2 * i) for i in range(1, 121)] + \
-        [(e0 + 60.0 + j, v_of(0.88) + 24.0 - 4.0 * j) for j in range(1, 13)]
     for k in range(1, 17):
         T = e0 + 5 * k
         flows.append(max(s for s in states if s[0] <= T)[1] - max(s for s in states if s[0] <= T - 5)[1])
-    want_pr, want_mu = bocpd_reference(flows)
+    assert max(flows) > 15 and min(flows) < -15                 # both sides of the clip are used
+    want_pr, want_mu = xhazard_bocpd(flows)
     assert w.k == 16 and w.pr == [round(p, 3) for p in want_pr] and w.mu == [round(m, 2) for m in want_mu]
+    raw_pr, raw_mu = bocpd_reference(flows)                     # unclipped, the detector would read other numbers
+    assert w.mu != [round(m, 2) for m in raw_mu] and w.row()["params"]["clip_sol"] == 15.0
     k = next(i for i in range(16) if want_pr[i] >= 0.5 and want_mu[i] <= -4)
     grid, trade = w.first["grid"], w.first["trade"]
     assert grid["t"] == 5.0 * (k + 1) and grid["mode"] == "grid"
@@ -627,6 +704,8 @@ async def test_a_recorder_that_fails_never_touches_a_trade_and_its_hooks_never_t
     assert quiet.rec.write_failed == 1 and quiet.rec._out and quiet.rec.errors["write"] == 1
     quiet.rec.store = real_store
     quiet.rec._kv_at = -1e18
+    assert await quiet.eng.recorders_once() == 0                      # backing off a minute after the refusal
+    quiet.clock.advance(R.WRITE_BACKOFF_S)
     assert await quiet.eng.recorders_once() == 3                      # written once the journal takes them again
     assert quiet.store.recorder_counts(0) == {"fill": 2, "bocpd": 1}  # the buy, the sale, the curve watch
     assert "0.123456" not in caplog.text                              # a failure is logged by its kind only
@@ -701,8 +780,8 @@ def test_the_doctor_line_counts_rows_coverage_and_errors_only():
     assert "looks 4 (scans seen 94%)" in text and "shadow flags 0 (3 waiting)" in text
     assert "fills 1 (1 waiting for their decision path)" in text and "recorder errors 0, last pass 2 min ago" in text
     assert "6 rows" in text and "kept 120 days" in text and "0.8" not in text
-    store.kv_set(R.KV_KEY, {"at": now - 120, "errors": {"write": 2}, "write_failed": 1})
-    assert R.doctor_line(store, cfg, now)[0] is None and "recorder errors 3" in R.doctor_line(store, cfg, now)[1]
+    store.kv_set(R.KV_KEY, {"at": now - 120, "errors": {"write": 2, "agent": 1}, "write_failed": 2, "dropped": 4})
+    assert R.doctor_line(store, cfg, now)[0] is None and "recorder errors 7" in R.doctor_line(store, cfg, now)[1]
     cfg.recorders.part1 = False
     assert "[OFF]" in R.doctor_line(store, cfg, now)[1]
     assert R.doctor_line(Store(":memory:"), cfg, now) is None          # off and nothing kept: no line
@@ -740,7 +819,8 @@ def test_a_busy_day_stays_small():
     for i in range(80):
         rec._looks[f"L{i}"] = {"mint": mint(), "look_at": now, "clocks": {"scan_at": now, "validated_at": now + 0.4,
                                                                          "outcome_at": now + 1.2},
-                               "bought": i % 3 == 0, "decision": "bought", "rule": "pass", "frac0": 0.88123,
+                               "bought": i % 3 == 0, "decision": "bought", "rule": "pass", "again": False,
+                               "frac0": 0.88123,
                                "decided_x": 0.88456, "path": [[5.0 * k, 0.88123 + k / 999, 0.88456 + k / 999]
                                                               for k in range(1, 25)],
                                "scans": 24, "priced": 24, "completed_at": now + 77.7, "completed_src": "feed",
@@ -787,14 +867,115 @@ def test_the_flag_switches_each_item_and_the_fingerprint_stays_put():
     c = Config()
     c.recorders.looks = c.recorders.watch = False
     rec = R.Recorders(c.recorders, c.strategies.boost, Store(":memory:"))
-    rec.on_look("M", NOW, {}, True, "bought", "pass", False, 0.88)
-    rec.on_fill("buy", "M", "p", "boost", "curve", NOW, 1.0, 1.0, 150.0, NOW + 1, True)
+    rec.on_look(_Obj(mint="M", frac=0.88), NOW, {}, True, "bought", "pass", False)
+    rec.on_fill("buy", _order("M"), _Obj(price_usd=1.0, simulated=True), NOW + 1)
     assert not rec._looks and not rec._watches and len(rec._fills) == 1
     import yaml
 
     example = yaml.safe_load(open("config.example.yaml", encoding="utf-8"))
     assert set(example["recorders"]) == set(Config().recorders.model_dump())
     assert Config.model_validate(example).recorders == Config().recorders
+
+
+# ---------------------------------------------------------------- the outside review's fixes (S4-S7, notes)
+
+
+def test_a_refused_write_backs_off_a_minute_and_the_rows_wait_in_memory_capped():
+    """S4: each refused commit holds the loop for the journal's busy timeout, so a refusal isn't tried again for
+    WRITE_BACKOFF_S."""
+    import sqlite3
+
+    store = Store(":memory:")
+    rec = R.Recorders(Config().recorders, Config().strategies.boost, store)
+    asked, real = [], store.recorder_put
+
+    def locked(rows):
+        asked.append(len(rows))
+        raise sqlite3.OperationalError("database is locked")
+
+    store.recorder_put = locked
+    for s in range(12):                                                # a minute of passes, 5 s apart
+        rec._put("look", f"k{s}", NOW, {})
+        assert rec.once(NOW + 5 * s) == 0
+    assert asked == [1] and len(rec._out) == 12 and rec.errors == {"write": 1}
+    assert store.kv_get(R.KV_KEY) is None                              # the status waits too
+    store.recorder_put = real
+    assert rec.once(NOW + R.WRITE_BACKOFF_S + 1) == 12 and store.kv_get(R.KV_KEY)["write_failed"] == 1
+    rec._out = [("look", str(i), NOW, 1, "{}") for i in range(R.MAX_UNWRITTEN + 10)]
+    rec._write_after = NOW + 1e6
+    assert rec.flush(NOW + 100) == 0 and len(rec._out) == R.MAX_UNWRITTEN
+    assert rec.flush(NOW + 100, final=True) == R.MAX_UNWRITTEN         # the bot stops: one try whatever the back-off
+
+
+def test_a_decision_path_the_agent_recorder_cant_read_is_counted_and_rows_are_dated_at_the_decision():
+    """S5 and a note: a failure is counted where doctor sees it; a row's time is its decision, graduated or not."""
+    store = Store(":memory:")
+    rec = R.Recorders(Config().recorders, Config().strategies.boost, store)
+    t = ShadowTrade(mint(), "C", NOW, 0.7 * GRAD_PRICE_SOL, 0.7, None, True, features={"buy_submitted_at": NOW + 1})
+    rec.on_decision_path("chain", t, NOW, NOW + 200, {"spans": {"agent": object()}, "windows": {}})
+    assert rec.errors == {"agent": 1} and rec._out == []
+    rec.on_decision_path("chain", t, NOW, NOW + 200, {"spans": {}, "windows": {}})
+    t2 = ShadowTrade(mint(), "D", NOW, 0.7 * GRAD_PRICE_SOL, 0.7, None, True)
+    rec.on_decision_path("chain", t2, NOW + 5, None, {})
+    rec.flush(NOW)
+    assert sorted(r["ts"] for r in store.query("SELECT ts FROM recorder_rows")) == [NOW, NOW + 5]
+
+
+async def test_a_first_insider_poll_whose_read_failed_isnt_kept_as_nothing_sold():
+    """S6: the series starts from the arming's 0 checks, and a poll without a balance read is skipped."""
+    m = mint()
+    tries = []
+
+    class Rpc:
+        async def get_multiple_accounts_parsed(self, addrs):
+            tries.append(1)
+            if len(tries) in (1, 3):
+                raise RuntimeError("429")
+            return [{"data": {"parsed": {"info": {"tokenAmount": {"amount": str(int(9e13))}}}}} for _ in addrs]
+
+    alarm = InsiderAlarm(Rpc())
+    alarm.watches[m] = w = InsiderWatch(m, {"a1": 1e14}, 1e14, NOW)
+    rec = R.Recorders(Config().recorders, Config().strategies.boost, Store(":memory:"))
+    for i in range(1, 4):
+        await alarm.check(m)
+        rec.on_insider_poll(m, NOW + 10 * i, w, None, False)
+    assert rec._insider[m]["polls"] == [[20.0, 0.9, 0.1, None]]        # the failed first and third reads: not kept
+
+
+def test_the_hooks_read_their_objects_fields_inside_the_guard():
+    """S7: the engine hands its objects over (the order, the fill, the curve read, the event, the trigger); a field
+    that can't be read fails inside the recorders' guard, never on the trading path."""
+    rig = Rig()
+
+    class Bad:
+        def __getattr__(self, name):
+            raise RuntimeError("no such field")
+
+    rig.rec._looks["M"] = {"look_at": NOW}
+    for hook, args in (("on_fill", ("buy", Bad(), Bad(), NOW)), ("on_curve_read", ("M", NOW, Bad())),
+                       ("on_migration", (Bad(),)), ("on_look", (Bad(), NOW, {}, True, "bought", None, False)),
+                       ("on_insider_poll", ("M", NOW, Bad(), None, True))):
+        rig.eng._rec(hook, *args)
+    assert rig.eng._rec_failed == 5
+    src = inspect.getsource(Engine)
+    for call in ('_rec("on_fill", "buy", req, fill,', '_rec("on_fill", "sell", req, fill,',
+                 '_rec("on_curve_read", p.mint, now, cp)', '_rec("on_migration", ev)', '_rec("on_look", t, now,'):
+        assert call in src, call
+
+
+async def test_the_backtest_runner_leaves_the_recorders_off_and_memory_is_capped_without_the_loop():
+    """A note: the simulation never runs the recorders' loop, so it doesn't build them; and an engine without the
+    loop keeps at most MAX_PENDING looks and fills."""
+    from memebot.backtest.runner import run_simulation
+
+    cfg = Config()
+    res = await run_simulation(cfg, hours=0.05, step_s=30.0)
+    assert res.engine.recorders is None and cfg.recorders.part1 is True   # the caller's config is untouched
+    rec = R.Recorders(cfg.recorders, cfg.strategies.boost, Store(":memory:"))
+    for i in range(R.MAX_PENDING + 5):
+        rec.on_fill("sell", _order(f"m{i}"), _Obj(price_usd=1.0, simulated=True), NOW)
+        rec.on_look(_Obj(mint=f"m{i}", frac=0.88), NOW, {}, False, "paused", None, False)
+    assert len(rec._fills) == len(rec._looks) == R.MAX_PENDING and rec.dropped == 10
 
 
 def test_the_engine_attaches_the_feed_and_the_decision_paths_once():

@@ -38,7 +38,7 @@ from ..constants import PUMP_CURVE_K, PUMP_GRADUATION_MCAP_SOL, PUMP_TOTAL_SUPPL
 
 log = logging.getLogger(__name__)
 
-VERSION = 1
+VERSION = 2   # 2: the outside review's fixes (Nov 21: the changepoint's clip, a slot wait's look, ...), before any row
 KV_KEY = "recorders"
 ITEMS = ("look", "shadow", "agent", "fill", "bocpd", "insider")
 GRAD_PRICE_SOL = PUMP_GRADUATION_MCAP_SOL / PUMP_TOTAL_SUPPLY_TOKENS
@@ -57,14 +57,23 @@ FLAG_READS = 50            # candle reads from the journal a pass
 PASS_EVERY_S = 600.0       # the journal joins (items 2 and 4) run this often
 KV_EVERY_S = 60.0
 MAX_UNWRITTEN = 5000       # rows kept for a later write while the journal refuses them
+WRITE_BACKOFF_S = 60.0     # ...tried again this long after a refusal: each refused commit holds the loop up to 2 s
+MAX_PENDING = 2000         # looks and fills kept in memory at most (an engine run without the loop, a stalled one)
 WATCH_S = 7200.0           # the 2 h time stop: a held coin's curve watch ends there at the latest
 AFTER_S = 2.0              # a would-be sale's price this long after it (x-hazard 6.4: the fill)
 MAX_OBS, MAX_ALARMS, MAX_POLLS = 3000, 60, 1500
 # x-hazard's changepoint sale (research/quant/round2/x-hazard/xh_rules.py, bocpd; RESULTS.md section 6; the choice of
 # every walk-forward fold): a Gaussian regime of known noise SIGMA SOL a 5-s step whose mean has the prior
 # N(0, SIGMA0^2), hazard 1/LAM a step, run lengths 0..R steps (10 min); it would sell when P(run length < RECENT steps,
-# i.e. a change within 30 s) >= P_ALARM and the regime's posterior mean <= MU_ALARM SOL a step
+# i.e. a change within 30 s) >= P_ALARM and the regime's posterior mean <= MU_ALARM SOL a step. Its caller feeds it
+# each step's net flow clipped to +-CLIP_SOL (xh_run.py bocpd_gen: np.clip(step_net, -15, 15)), and so does this one
 STEP_S, SIGMA, SIGMA0, LAM, R, RECENT, P_ALARM, MU_ALARM = 5.0, 3.0, 5.0, 30.0, 120, 6, 0.5, -4.0
+CLIP_SOL = 15.0
+
+
+def clip(y: float) -> float:
+    """A step's net flow as x-hazard fed its detector."""
+    return max(-CLIP_SOL, min(CLIP_SOL, y))
 
 
 def _x(price_sol: float | None) -> float | None:
@@ -192,7 +201,7 @@ class CurveWatch:
                     self.obs.append([round(t - self.e0, 1), round(v, 4)])
                 else:
                     self.truncated = True
-                pr, mu = self.det.peek(self.v_last - self.v_k)
+                pr, mu = self.det.peek(clip(self.v_last - self.v_k))
                 self._alarm("trade", t, pr, mu)
         if self.end is None:
             self._grid_to(self.t_last, inclusive=True)
@@ -208,7 +217,7 @@ class CurveWatch:
             if T >= self.e0 + WATCH_S:   # x-hazard's panel stops short of the 2 h stop too
                 self._finish("2 h", self.e0 + WATCH_S)
                 return
-            pr, mu = self.det.update(self.v_last - self.v_k)
+            pr, mu = self.det.update(clip(self.v_last - self.v_k))
             self.k += 1
             self.v_k = self.v_last
             self.pr.append(round(pr, 3))
@@ -256,7 +265,7 @@ class CurveWatch:
                 "end": self.end, "ended_s": _r(None if self.ended_at is None else self.ended_at - self.e0),
                 "src": self.src, "max_gap_s": round(self.max_gap, 1),
                 "params": {"step_s": STEP_S, "sigma": SIGMA, "sigma0": SIGMA0, "lam": LAM, "r": R, "recent": RECENT,
-                           "p": P_ALARM, "mu": MU_ALARM, "after_s": AFTER_S}}
+                           "p": P_ALARM, "mu": MU_ALARM, "clip_sol": CLIP_SOL, "after_s": AFTER_S}}
 
 
 # ------------------------------------------------------------------------------------------------- item 2's rule
@@ -283,6 +292,7 @@ def miss_reason(t, saved: dict, buy_frac: float | None, on_close: bool) -> tuple
     level = buy_frac * GRAD_PRICE_SOL
     if t.price_sol >= level:
         return "other", {"why": "at the level at its trigger"}
+    last_at_level = None
     if on_close:
         # the replay leaves out its list's last candle (it needs the next one's open); the kept list is cut at
         # CANDLE_KEEP_S, so its last candle is the replay's last only when the cut didn't bite
@@ -290,10 +300,18 @@ def miss_reason(t, saved: dict, buy_frac: float | None, on_close: bool) -> tuple
         pool = candles if cut_short else candles[:-1]
         hits = [c for c in pool if c[0] > t.ts - 60 and c[4] >= level]
         late = [c for c in hits if g is not None and c[0] + 60 > g]
+        if candles and not cut_short:
+            # the dropped last candle: a coin that ran to graduation inside its minute with no pool candle after it
+            # (the candle source's choice) is the same race as one with a pool candle after it (outside review, S3)
+            c = candles[-1]
+            last_at_level = c[0] > t.ts - 60 and c[4] >= level
+            if last_at_level and g is not None and c[0] + 60 > g:
+                hits, late = hits + [c], late + [c]
     else:
         hits = [c for c in candles if c[0] + 60 > t.ts and c[2] >= level]
         late = [c for c in hits if g is not None and c[0] + 30 + TOUCH_REACT_S > g]
-    ev = {"at_level": len(hits), "cut": len(late), "candles": len(candles)}
+    ev = {"at_level": len(hits), "cut": len(late), "candles": len(candles), "last_at_level": last_at_level,
+          "g_after_trigger_s": None if g is None else round(g - t.ts, 1)}
     if hits and len(late) == len(hits):
         return "race cut", ev
     if not hits:
@@ -399,6 +417,8 @@ class Recorders:
         self.errors: dict[str, int] = {}
         self.written = 0
         self.write_failed = 0
+        self.dropped = 0                         # looks and fills not kept: MAX_PENDING was reached
+        self._write_after = -1e18                # a refused write: no journal write before this (WRITE_BACKOFF_S)
         self._pass_at = -1e18
         self._kv_at = -1e18
         self._pruned_day: str | None = None
@@ -432,21 +452,33 @@ class Recorders:
 
     # --- hooks: memory only ----------------------------------------------------------------------------------------
 
-    def on_look(self, mint: str, look_at: float, clocks: dict, bought: bool, decision: str, rule: str | None,
-                again: bool, frac: float | None, decided_frac: float | None = None) -> None:
-        """A look decision (Engine._boost_buy): its window opens at the look's scan."""
+    def on_look(self, t, look_at: float, clocks: dict, bought: bool, decision: str, rule: str | None,
+                again: bool, decided_frac: float | None = None) -> None:
+        """A look decision (Engine._boost_buy, its trigger `t`): its window opens at the look's scan. A later decision
+        inside the window (a slot wait's) joins it; one after it (a slot wait's buy minutes later) opens its own,
+        marked `again` (outside review, S1)."""
         if not self.on["look"]:
             return
+        mint = t.mint
         lk = self._looks.get(mint)
-        if again or (lk is not None and look_at - lk["look_at"] < LOOK_S):
-            if lk is not None and len(lk["decisions"]) < 30:   # a slot wait's later looks: the same window
-                lk["decisions"].append([round(look_at - lk["look_at"], 1), decision, bool(bought)])
+        if lk is not None and look_at - lk["look_at"] < LOOK_S:
+            dt = round(look_at - lk["look_at"], 1)
+            if len(lk["decisions"]) < 30:
+                lk["decisions"].append([dt, decision, bool(bought)])
+            if bought and lk.get("bought_s") is None:   # bought inside the window: when
+                lk["bought_s"] = dt
             return
         if lk is not None:
+            del self._looks[mint]
             self._look_row(lk)
+        if len(self._looks) >= MAX_PENDING:
+            self.dropped += 1
+            return
         self._looks[mint] = {"mint": mint, "look_at": look_at, "clocks": clocks, "bought": bool(bought),
-                             "decision": decision, "rule": rule, "frac0": _r(frac, 5), "decided_x": decided_frac,
-                             "path": [], "scans": 0, "priced": 0, "completed_at": None, "completed_src": None,
+                             "bought_s": 0.0 if bought else None, "decision": decision, "rule": rule,
+                             "again": bool(again),
+                             "frac0": _r(getattr(t, "frac", None), 5), "decided_x": decided_frac, "path": [],
+                             "scans": 0, "priced": 0, "completed_at": None, "completed_src": None,
                              "migration_at": None, "decisions": []}
 
     def _feed_state(self, mint: str, now: float):
@@ -479,7 +511,8 @@ class Recorders:
                 rows[m] = c
         for m, lk in self._looks.items():
             dt = now - lk["look_at"]
-            if dt <= 0 or dt > LOOK_S + 1.0:
+            # a scan every SCAN_S plus the scan's own time: the 24th lands a little after 120 s (outside review, S2)
+            if dt <= 0 or dt > LOOK_S + 2 * SCAN_S:
                 continue
             lk["scans"] += bool(coins)
             c, sx = rows.get(m), None
@@ -502,11 +535,11 @@ class Recorders:
             lk["priced"] += sx is not None or fx is not None
             lk["path"].append([round(dt, 1), sx, fx])
 
-    def on_migration(self, mint: str, ts: float) -> None:
+    def on_migration(self, ev) -> None:
         """PumpPortal's migration event (the stream the bot already reads)."""
-        lk = self._looks.get(mint)
-        if lk is not None and lk["migration_at"] is None and ts >= lk["look_at"]:
-            lk["migration_at"] = ts
+        lk = self._looks.get(ev.mint)
+        if lk is not None and lk["migration_at"] is None and ev.ts >= lk["look_at"]:
+            lk["migration_at"] = ev.ts
 
     def on_feed_write(self, st) -> None:
         """Each write the on-chain curve feed applies (CurveFeed.listeners)."""
@@ -525,27 +558,32 @@ class Recorders:
             if lk is not None and (st.completed_at or t) >= lk["look_at"]:
                 self._complete(lk, st.completed_at or t, "feed")
 
-    def on_curve_read(self, mint: str, now: float, v_sol: float, complete: bool) -> None:
-        """A held curve coin's read (Engine._curve_price_jobs' 2-s pass; the feed's word where it is the chain's)."""
-        w = self._watches.get(mint)
+    def on_curve_read(self, mint: str, now: float, cp) -> None:
+        """A held curve coin's read `cp` (Engine._curve_price_jobs' 2-s pass; the feed's word where it is the
+        chain's)."""
+        w, complete = self._watches.get(mint), bool(cp.complete)
         if w is not None:
-            w.add(now, v_sol, complete, "read")
+            w.add(now, float(cp.v_sol), complete, "read")
         if complete and (lk := self._looks.get(mint)) is not None and now >= lk["look_at"]:
             self._complete(lk, now, "read")
 
-    def on_fill(self, side: str, mint: str, position_id: str | None, strategy: str, stage: str, decided_at: float,
-                decided_usd: float | None, fill_usd: float | None, sol_usd: float | None, filled_at: float,
-                simulated: bool, reason: str | None = None, latency_ms: float | None = None) -> None:
-        """A buy or sale that filled (Engine.try_enter, Engine._sell)."""
-        if self.on["fill"] and simulated:
-            sol = sol_usd if sol_usd and sol_usd > 0 else None
-            self._fills.append({"side": side, "mint": mint, "position_id": position_id, "strategy": strategy,
-                                "stage": stage, "decided_at": decided_at, "filled_at": filled_at,
-                                "latency_ms": _r(latency_ms), "reason": reason, "sol_usd": _r(sol, 4),
-                                "decided_x": _x(decided_usd / sol) if decided_usd and sol else None,
-                                "fill_x": _x(fill_usd / sol) if fill_usd and sol else None})
-        if self.on["watch"] and side == "buy" and strategy == "boost" and stage == "curve":
-            self._watch_open(mint, position_id, filled_at, decided_usd / sol_usd if decided_usd and sol_usd else None)
+    def on_fill(self, side: str, req, fill, filled_at: float, latency_ms: float | None = None) -> None:
+        """A buy or sale that filled (Engine.try_enter, Engine._sell): its order `req` (the decided price and time, the
+        position it opens or sells) and its fill. Paper's fills only; live's would need its record's price."""
+        stage = getattr(req.stage, "value", str(req.stage))
+        sol = req.sol_price_usd if req.sol_price_usd and req.sol_price_usd > 0 else None
+        decided = req.reference_price_usd
+        if self.on["fill"] and fill.simulated:
+            if len(self._fills) >= MAX_PENDING:
+                self.dropped += 1
+            else:
+                self._fills.append({"side": side, "mint": req.mint, "position_id": req.position_id,
+                                    "strategy": req.strategy, "stage": stage, "decided_at": req.decided_at,
+                                    "filled_at": filled_at, "latency_ms": _r(latency_ms), "reason": req.reason,
+                                    "sol_usd": _r(sol, 4), "decided_x": _x(decided / sol) if decided and sol else None,
+                                    "fill_x": _x(fill.price_usd / sol) if fill.price_usd and sol else None})
+        if self.on["watch"] and side == "buy" and req.strategy == "boost" and stage == "curve":
+            self._watch_open(req.mint, req.position_id, filled_at, decided / sol if decided and sol else None)
 
     def _watch_open(self, mint: str, position_id: str | None, e0: float, price_sol: float | None) -> None:
         if mint in self._watches:
@@ -570,13 +608,14 @@ class Recorders:
             self._insider_row(s, "re-armed")
             s = None
         if s is None:
+            # checks from the arming's 0: a first poll whose read failed isn't kept as "nothing sold" (review, S6)
             s = self._insider[mint] = {"mint": mint, "armed_at": w.armed_at, "accounts": len(w.accounts),
                                        "supply_pct": round(w.total / 1e15 * 100, 3), "held": bool(held), "polls": [],
-                                       "checks": -1, "truncated": False}
-        if w.checks == s["checks"]:
+                                       "checks": 0, "truncated": False}
+        bal = getattr(w, "balance", None)
+        if w.checks == s["checks"] or bal is None:
             return   # this poll's read failed: nothing new
         s["checks"], s["held"] = w.checks, s["held"] or bool(held)
-        bal = getattr(w, "balance", None)
         x = None if cp is None or getattr(cp, "complete", False) else _x(getattr(cp, "price_sol", None))
         if len(s["polls"]) < MAX_POLLS:
             s["polls"].append([round(now - w.armed_at, 1), round(bal / w.total, 5) if bal is not None and w.total
@@ -585,17 +624,21 @@ class Recorders:
             s["truncated"] = True
 
     def on_decision_path(self, src: str, t, d: float, g: float | None, evidence: dict) -> None:
-        """A decision path the shadow book just kept (ShadowBook.path_listener): its reads, already made."""
-        f = t.features or {}
-        row: dict[str, Any] = {"v": VERSION, "mint": t.mint, "d": round(d, 1), "g": _r(g), "src": src,
-                               "bought": bool(f.get("buy_submitted_at"))}
-        if g is not None:
-            if src == "chain":
-                buys, covered, pool = chain_evidence(evidence.get("spans") or {}, evidence.get("windows") or {})
-            else:
-                buys, covered, pool = pumpfun_evidence(evidence.get("seen") or {}, g)
-            row.update(agent_summary(g, buys, covered, pool))
-        self._put("agent", f"{t.mint}:{d:.1f}", g if g is not None else d, row)
+        """A decision path the shadow book just kept (ShadowBook.path_listener): its reads, already made. Dated at the
+        decision whether or not the coin graduated, so a day's count can't lean on graduations."""
+        try:
+            f = t.features or {}
+            row: dict[str, Any] = {"v": VERSION, "mint": t.mint, "d": round(d, 1), "g": _r(g), "src": src,
+                                   "bought": bool(f.get("buy_submitted_at"))}
+            if g is not None:
+                if src == "chain":
+                    buys, covered, pool = chain_evidence(evidence.get("spans") or {}, evidence.get("windows") or {})
+                else:
+                    buys, covered, pool = pumpfun_evidence(evidence.get("seen") or {}, g)
+                row.update(agent_summary(g, buys, covered, pool))
+            self._put("agent", f"{t.mint}:{d:.1f}", d, row)
+        except Exception as exc:   # counted where doctor sees it, not only in boost's debug line (review, S5)
+            self.failed("agent", exc)
 
     # --- the loop --------------------------------------------------------------------------------------------------
 
@@ -637,9 +680,20 @@ class Recorders:
             except Exception as exc:
                 self.failed(name, exc, now)
         self._looks.clear()
-        return self.flush(now, kv=True)
+        return self.flush(now, final=True)
 
-    def flush(self, now: float, kv: bool = False) -> int:
+    def _refused(self, name: str, exc: BaseException, now: float) -> None:
+        """A journal write was refused: each refused commit holds the event loop for the journal's busy timeout, so no
+        write is tried again for WRITE_BACKOFF_S (outside review, S4); the rows wait in memory meanwhile."""
+        self._write_after = now + WRITE_BACKOFF_S
+        self.failed(name, exc, now)
+
+    def flush(self, now: float, final: bool = False) -> int:
+        """Write the rows waiting (and every KV_EVERY_S the status doctor reads). `final`: the bot stops, one try
+        whatever the back-off."""
+        self._out = self._out[-MAX_UNWRITTEN:]
+        if now < self._write_after and not final:
+            return 0
         n = 0
         if self._out:
             rows, self._out = self._out, []
@@ -650,27 +704,32 @@ class Recorders:
             except Exception as exc:
                 self.write_failed += 1
                 self._out = (rows + self._out)[-MAX_UNWRITTEN:]
-                self.failed("write", exc, now)
-        if kv or now - self._kv_at >= KV_EVERY_S:
+                self._refused("write", exc, now)
+                return 0
+        if final or now - self._kv_at >= KV_EVERY_S:
             self._kv_at = now
             try:
                 self.store.kv_set(KV_KEY, {"v": VERSION, "at": round(now, 1), "on": self.on, "errors": self.errors,
                                            "written": self.written, "write_failed": self.write_failed,
-                                           "unwritten": len(self._out), "shadow_waiting": self._shadow_waiting,
+                                           "unwritten": len(self._out), "dropped": self.dropped,
+                                           "shadow_waiting": self._shadow_waiting,
                                            "open": {"looks": len(self._looks), "watches": len(self._watches),
                                                     "insider": len(self._insider)}})
             except Exception as exc:
-                self.failed("kv", exc, now)
+                self._refused("kv", exc, now)
         return n
 
     def _prune(self, now: float) -> None:
         day = datetime.fromtimestamp(now, tz=timezone.utc).strftime("%Y-%m-%d")
-        if day == self._pruned_day:
+        if day == self._pruned_day or now < self._write_after:
             return
         self._pruned_day = day
         keep = float(self.rcfg.retain_days)
         if keep > 0:
-            self.store.recorder_prune(now - keep * DAY)
+            try:
+                self.store.recorder_prune(now - keep * DAY)
+            except Exception as exc:
+                self._refused("prune", exc, now)
 
     # --- item 1 ------------------------------------------------------------------------------------------------------
 
@@ -685,11 +744,11 @@ class Recorders:
 
         def rel(x: float | None) -> float | None:
             return None if x is None else round(x - at, 1)
-        data = {"v": VERSION, **{k: lk[k] for k in ("mint", "clocks", "bought", "decision", "rule", "frac0",
-                                                    "decided_x", "path", "scans", "priced", "completed_src",
-                                                    "decisions")},
-                "look_at": round(at, 1), "slots": int(LOOK_S / SCAN_S), "completed_s": rel(lk["completed_at"]),
-                "migration_s": rel(lk["migration_at"])}
+        data = {"v": VERSION, **{k: lk.get(k) for k in ("mint", "clocks", "bought", "bought_s", "decision", "rule",
+                                                        "again", "frac0", "decided_x", "path", "scans", "priced",
+                                                        "completed_src", "decisions")},
+                "look_at": round(at, 1), "slots": int(LOOK_S / SCAN_S), "completed_s": rel(lk.get("completed_at")),
+                "migration_s": rel(lk.get("migration_at"))}
         self._put("look", f"{lk['mint']}:{at:.1f}", at, data)
 
     # --- item 4 ------------------------------------------------------------------------------------------------------
@@ -874,7 +933,7 @@ def doctor_line(store, cfg, now: float) -> tuple[bool | None, str] | None:
         return None
     slots = sum(int(r.get("slots") or 0) for r in looks)
     seen = sum(min(int(r.get("scans") or 0), int(r.get("slots") or 0)) for r in looks)
-    errors = sum((st.get("errors") or {}).values()) + int(st.get("write_failed") or 0)
+    errors = sum((st.get("errors") or {}).values()) + int(st.get("dropped") or 0)   # a refused write is in errors
     age = (now - float(st["at"])) / 60 if st.get("at") else None
     text = (f"report-only recorders (Part 1; counts only, nothing shown before a registered read)"
             f"{'' if on else ' [OFF]'}: last 24 h: looks {counts.get('look', 0)}"
