@@ -29,7 +29,28 @@ These are paired with today's rule on the same buys, holdout Sep 14 - Oct 6:
 
 None made the rule positive alone, but several held on weeks nobody had tuned on. Round 2 starts from them.
 
-## The bar: "onto something"
+## AMENDED BAR (Nov 21 ~16:40 UTC, before any candidate was reported; r2-audit's finding 1)
+
+The first bar below can be cleared by a coin flip. The rule loses -3.69% a buy, so skipping buys at random "gains" their
+loss: a random 50% skip scores about +1.9 points, and 14-28% of random skips cleared it
+(`research/quant/round2/audit/random_skip.py`). The bar is now on the filter's **lift**, the quality of its choice:
+
+1. **Lift.** Kept buys' mean minus all eligible buys' mean, in points a buy, in each fold, stitched over the 8
+   out-of-sample weeks, on both `ret` and `ret_look`. A random skip has a lift of about 0.
+2. **The bar.** Each of these must hold:
+   - the stitched lift is at least **+2 points a buy**;
+   - its 90% interval, resampling whole days, is above zero;
+   - it beats a same-share random skip (outcomes shuffled within each day, the whole selection procedure re-run) at
+     p < 0.05 / the variants tried;
+   - the lift is positive in at least 6 of the 8 folds;
+   - at least 50% of buys are kept;
+   - items 3 and 4 below still hold.
+3. **Reported beside it.** The kept buys' own mean a buy: positive is the owner's goal, +3% the target.
+4. **Feature-level caveat.** Round 1's survivors were picked as survivors on the Sep 14 - Oct 6 holdout. A candidate
+   built from their features has a walk-forward that isn't out of sample in its choice of features. It is labelled
+   so, and only the forward paper test decides it.
+
+## The bar: "onto something" (the first version, superseded above)
 
 Fixed before any agent runs:
 
