@@ -78,9 +78,14 @@ class ChainError(RuntimeError):
     tries. Anything else a read raises is the RPC's (refused, rate-limited, down) and spends none."""
 
 
+def boost_authority(pool: str) -> str:
+    """The PDA ["boost_vault", pool]: it owns the boost vault, and the agent's buys name it as the buyer."""
+    return derive_pda([b"boost_vault", pool], PUMP_AMM_PROGRAM)
+
+
 def boost_vault(pool: str) -> str:
     """The pool's boost vault, the wrapped-SOL account of the PDA ["boost_vault", pool] (strategy/buyback_watch.py)."""
-    return derive_ata(derive_pda([b"boost_vault", pool], PUMP_AMM_PROGRAM), SOL_MINT, TOKEN_PROGRAM)
+    return derive_ata(boost_authority(pool), SOL_MINT, TOKEN_PROGRAM)
 
 
 def post_price(buy: bool, base_raw: int, quote_lamports: int, lp_lamports: int, reserve_raw: int) -> float:
@@ -163,10 +168,19 @@ def _vault_move(tx: dict, pool: str, mint: str) -> bool:
 def pool_rows(tx: dict, pool: str, mint: str, order: int, only_agent: bool = False) -> tuple[list[list], int, int]:
     """This pool's trades in one transaction (raw rows; with `only_agent`, the agent's buys only), how many couldn't be
     read, and how many said a token reserve the pool's vault didn't hold (each event's reserve before it is checked
-    against the vault's balance before the transaction, moved by the events before it)."""
+    against the vault's balance before the transaction, moved by the events before it).
+
+    The agent's boost_buy_and_burn emits two events for its one buy: the pool's BuyEvent (the buyer the PDA
+    ["boost_vault", pool], the tokens and the reserve before) and then its BoostBuyAndBurnEvent (the same tokens
+    burned, the pool's tokens after). Read as two buys, the second's reserve never matched the vault (every agent buy
+    on chain since at least Oct 5: the doctor's "whose events didn't match the pool's vault", Nov 21). The pair is one
+    trade: the BoostBuyAndBurnEvent is checked against the vault after the BuyEvent's buy and stands in its row (its
+    price is exact)."""
     slot, ts, sig = _head(tx)
     rows, skipped, mismatched, named = [], 0, 0, False
     expect = _balances(tx, "preTokenBalances", pool).get(mint)
+    twin: tuple[int, int, str, int | None] | None = None   # the last BuyEvent: (tokens, reserve, buyer, its row)
+    agent: str | None = None
     for raw in event_payloads(tx):
         kind = raw[:8]
         if kind not in (BUY_EVENT, SELL_EVENT, BOOST_EVENT):
@@ -201,16 +215,31 @@ def pool_rows(tx: dict, pool: str, mint: str, order: int, only_agent: bool = Fal
             skipped += 1
             continue
         named = True
+        same = False   # this BoostBuyAndBurnEvent is the BuyEvent just read: the same buy, by the agent's PDA
+        if kind == BOOST_EVENT and twin is not None and twin[:2] == (base, reserve):
+            agent = agent or boost_authority(pool)
+            same = twin[2] == agent
+        prev, twin = twin, None
         if expect is not None:
-            if reserve != expect:
+            if reserve != (expect + base if same else expect):   # the twin's buy has moved the vault already
                 mismatched += 1
                 expect = None   # the rest of this transaction can't be checked: nothing of it is read as a trade
                 continue
-            expect += -base if buy else base
+            if not same:
+                expect += -base if buy else base
+        if kind == BUY_EVENT:
+            twin = (base, reserve, wallet, None)
         if only_agent and kind != BOOST_EVENT:
             continue
-        rows.append([slot, order * 64 + len(rows), ts, buy, quote / LAMPORTS, base / TOKEN_UNITS, price, fill,
-                     POOL_PROGRAM, wallet, sig])
+        row = [slot, order * 64 + len(rows), ts, buy, quote / LAMPORTS, base / TOKEN_UNITS, price, fill, POOL_PROGRAM,
+               wallet, sig]
+        if same and prev is not None and prev[3] is not None:
+            row[R_IDX] = rows[prev[3]][R_IDX]
+            rows[prev[3]] = row   # one row for the one buy: the agent's (its exact price, its signer)
+            continue
+        if twin is not None:
+            twin = (*twin[:3], len(rows))
+        rows.append(row)
     if mismatched:
         rows = []
     if not named and not only_agent and _vault_move(tx, pool, mint):

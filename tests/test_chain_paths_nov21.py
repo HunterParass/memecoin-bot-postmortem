@@ -212,7 +212,9 @@ class Coin:
         self.truth.append((s, tx["slot"], tx["transactionIndex"], (self.Q / 1e9) / (self.B / 1e6)))
 
     def _agent(self, s):
-        """boost_buy_and_burn: 0.6 SOL from the vault into the pool, the tokens burned out of the pool's vault."""
+        """boost_buy_and_burn: 0.6 SOL from the vault into the pool, the tokens burned out of the pool's vault. As on
+        chain (tests/fixtures/agent_boost_tx_oct05.json): the pool's BuyEvent for the buy (the buyer the PDA
+        ["boost_vault", pool], no fees), then the BoostBuyAndBurnEvent for the same buy."""
         q = min(600_000_000, self.left)
         b = int(self.B * q / (self.Q + q))
         real = self.Q - VIRTUAL
@@ -220,10 +222,11 @@ class Coin:
                bal(3, SOL_MINT, self.pool, real)]
         post = ([bal(1, SOL_MINT, self.vault_owner, self.left - q)] if self.left - q > 0 else []) + [
             bal(2, self.mint, self.pool, self.B - b), bal(3, SOL_MINT, self.pool, real + q)]
+        buy = pool_event(self.pool, chain_paths.boost_authority(self.pool), True, b, self.B, q, 0, q)
         self.left -= q
         self.Q, self.B = self.Q + q, self.B - b
-        tx = self.node.add(s, {self.pool, self.vault}, [boost_event(self.mint, self.pool, q, b, self.Q - VIRTUAL,
-                                                                    self.B, self.left)],
+        tx = self.node.add(s, {self.pool, self.vault}, [buy, boost_event(self.mint, self.pool, q, b, self.Q - VIRTUAL,
+                                                                         self.B, self.left)],
                            logs=["Program log: Instruction: BoostBuyAndBurn"], pre=pre, post=post,
                            keys=[AUTH, self.vault, str(Keypair().pubkey()), str(Keypair().pubkey())])
         self.truth.append((s, tx["slot"], tx["transactionIndex"], (self.Q / 1e9) / (self.B / 1e6)))
