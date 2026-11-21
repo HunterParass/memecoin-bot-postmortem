@@ -4790,6 +4790,27 @@ and graduation price curves (`memebot migration-curve`).
     bar is a proposal for a registered forward paper test (the owner's call).
     IMPORTANCE 8 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
 
+406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [RUNNING]
+    The owner: "the hybrid sell specializes in winning but only small wins, so look into which options (including
+    ones we don't use, really abstract mathematics) may result in better trades". Protocol and bar fixed before any
+    agent ran: research/quant/EXITS_ROUND2.md (8-week walk-forward, paired with the hybrid on the same buys, +1 point
+    a buy, interval above zero, 6 of 8 weeks, without the top 1%, live-executable).
+    - x-stop (the sale as optimal stopping; Longstaff-Schwartz, dynamic programming, fitted boundaries): NOTHING
+      CLEARS. While the buyback agent buys (g+30 to ~g+320) the pool is driftless (+13.4% at g+30, +14.4% at g+180,
+      +13.9% at g+300; no model forecasts it), so every sale earns the same on average; then a cliff (~-29%) once
+      the agent's budget runs out. The hybrid already sells before the cliff. research/quant/round2/x-stop/.
+    - x-entry (when to buy, scaled entries, sizing, Kelly, conformal sizing; 139 rules): NOTHING CLEARS. Waiting
+      20-40 s after the look looked like +1.6 to +2.1 on the eligible buys, but the eligible set is chosen after the
+      look (it drops the fast graduates a wait misses; x-audit's finding). On every coin the look buys the wait is
+      about 0 (-0.15, 2 of 8 weeks). What survives (a 30-s momentum check, +1.80; waiting for 96%, +3.51 on 25% of
+      buys) is a filter, not a timing change, and doesn't beat a random skip at the variant count. Kelly sizes most
+      buys at 0; skipping beats halving. research/quant/round2/x-entry/.
+    - Still running: x-hazard (curve exits from hazard models), x-audit.
+    - Report-only recorders proposed so far (owner to decide, one bundle): x-stop's 5; x-entry's 5 (the curve price at
+      every 5-s scan for 2 min after each look, bought or not; why the shadow book didn't trade a look-buy; the
+      curve tape 2 min after the look; the momentum check's inputs; fill quality in the 2-s window).
+    IMPORTANCE 7 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
