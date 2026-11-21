@@ -4802,8 +4802,10 @@ and graduation price curves (`memebot migration-curve`).
     - r2-stack QF|TQ: doesn't clear (wrong way on F, faded after Sep 25).
     - The registry look-ahead (ng_registry.py:46-49 etc.) is real but measured harmless (A +0.13 after the fix);
       qlab keys looks by mint across days (qlab.py:257-263; tiny). Both still to fix before any live build.
-    Owner to decide: a forward paper test of A/B (needs the $49 plan) or (e) (free, weaker), or neither.
-    IMPORTANCE 8 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: READ; OWNER TO DECIDE
+    THE OWNER CHOSE 1 (Nov 21): paper-test (e), the free version: registered as SD300
+    (research/PAPER_TEST_SD300_NOV21.md; a flag on today's buys, nothing trades differently; 7-day warm-up; read once at
+    1,500 counted closed buys or 45 days). Being built (parity, density check, then /update).
+    IMPORTANCE 8 | RISK LOW (paper flag only) | COST ~40-55k credits a month | EFFORT M | MY CALL: BUILDING SD300
 
 406. Buy/sell rules, round 2: when to buy, when to sell (Nov 21)   [RUNNING]
     The owner: "the hybrid sell specializes in winning but only small wins, so look into which options (including
