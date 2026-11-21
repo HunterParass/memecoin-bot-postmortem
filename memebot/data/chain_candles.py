@@ -250,7 +250,7 @@ class ChainCandles:
         slot = await self.slot_at(at_s, ref)
         for _ in range(4):
             blk = await self._call("getBlock", [slot, {"transactionDetails": "signatures", "rewards": False,
-                                                       "maxSupportedTransactionVersion": 0}])
+                                                       "maxSupportedTransactionVersion": 1}])
             sigs = (blk or {}).get("signatures") or []
             if sigs:
                 return sigs[0]

@@ -372,7 +372,7 @@ class ChainPaths:
         before it but no trade to give the price standing at it, or (`need_open`) found no such trade at all."""
         max_calls = WINDOW_CALLS if max_calls is None else max_calls
         cfg: dict[str, Any] = {"transactionDetails": "full", "sortOrder": "desc", "limit": PAGE, "encoding": "json",
-                               "maxSupportedTransactionVersion": 0, "commitment": "finalized",
+                               "maxSupportedTransactionVersion": 1, "commitment": "finalized",
                                "filters": {"blockTime": {"lt": int(math.floor(z)) + 1}, "status": "succeeded"}}
         sp = Span(covered=False)
         crossed = ended = False   # a page reached before `a`; the address's history ended
@@ -456,7 +456,7 @@ class ChainPaths:
         if not raw[48]:
             return None
         cfg: dict[str, Any] = {"transactionDetails": "full", "sortOrder": "desc", "limit": PAGE, "encoding": "json",
-                               "maxSupportedTransactionVersion": 0, "commitment": "finalized",
+                               "maxSupportedTransactionVersion": 1, "commitment": "finalized",
                                "filters": {"blockTime": {"lt": int(self.clock()) + 1}, "status": "succeeded"}}
         for _ in range(MIGRATION_CALLS):
             txs, token = await self._gtfa(curve, cfg)
