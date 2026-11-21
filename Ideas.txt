@@ -4826,6 +4826,11 @@ and graduation price curves (`memebot migration-curve`).
     Nov 21 evening: the laptop fetched and built Oct 7 - 16 (a Windows file lock stopped the pack step: fixed with a
     retry). Its build printed per-day counts only (triggers, looks, the look's buys 103-201 a day, graduated coins
     among those crossing 60%, coins with no pool swap): mechanism counts, before TEST.md; to be stated in TEST.md.
+    THE OWNER SAID YES (Nov 21) to adding round 1's four frozen finalists (late_poll99, wild_early_gbm,
+    instant_pool_pos, pool-lp drained-pool scalp) to the one-shot test: k = 7 (A, B, (e) by lift; the four by their
+    own mean), each judged at 0.05/7. Also Nov 21: ChatGPT's dataset list checked: nothing free adds BOOST-era trade
+    data with wallets outside our days; the gap worth filling later is Jul 21 - Aug 9 (paid or a Dune trial), after
+    the fresh result. pumpdata.fun's Oct 15 sample is a fresh test day: not opened before the scoring.
     POOL HOLES (Nov 21, research/quant/round3/pool-holes/RESULTS.md): mostly a clock, the old pool swaps carry the
     collector's receive time (median 1.25 s late, up to 13 min). On block times: 90 -> 10 late starts, 130 -> 66
     gaps; 58 real (52 feed outages: 21 of 21 RPC-checked had real swaps missing; 6 cut), 8 quiet. Effect small:
