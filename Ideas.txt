@@ -4781,6 +4781,15 @@ and graduation price curves (`memebot migration-curve`).
       CHOOSE: a paid RPC plan (~$49 a month), an amendment (features from the feed's states), or L99 alone.
     IMPORTANCE 9 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: NO RULE IS READY; OWNER: PAPER-TEST A LEAD OR STOP
 
+405. Filter round 2: improve the filter on all the old history (Nov 21)   [RUNNING]
+    The owner, after the slot test: "continue researching to improve our filter, back test it with all the data...
+    don't stop until you're onto something". Protocol and bar fixed before any agent ran: research/quant/
+    FILTER_ROUND2.md (all 48 days Aug 10 - Oct 6; a rolling 8-week walk-forward; +2 points a buy on the same buys,
+    interval above zero, 6 of 8 weeks, live-computable, agreeing with F). Starts from round 1's exam survivors
+    (quiet/frenzy +5.9, copy-trade shares +4.5/+5.6, farmer crowd +1.3 points on the holdout). Whatever clears the
+    bar is a proposal for a registered forward paper test (the owner's call).
+    IMPORTANCE 8 | RISK LOW (research only) | COST - | EFFORT L | MY CALL: RUNNING
+
 ================================================================================
  MY TOP LIST (updated Oct 13)
    Oct 13, late (#313): buying graduates already strong at 30 s (a second entry with no never-graduate risk): no,
