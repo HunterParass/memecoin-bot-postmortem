@@ -1,0 +1,41 @@
+F's triggers on the overlap's data days (2026-09-25, 2026-09-26, 2026-09-27, 2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-04, 2026-10-05, 2026-10-06): 1,285; matched to an old-data trigger row: 1,254 (98%)
+  F's trigger after the data's first 60% trade: median 16 s, p10 3, p90 188; after the emulated scanner's first look (seen_ts): median 9 s
+
+1. THE TRIGGER'S TAPE (F: tape_* at the trigger, from pump.fun's list; rebuilt: memebot's own curve_tape_features on the data's trades before F's trigger second): 1217 coins
+   n_trades: n 1217, Pearson 0.997, Spearman 0.995; live minus rebuilt: median +0, mean +0.2662; median |gap| 0 (0.0% of the value); exact (1e-6) 100%
+   buyers: n 1217, Pearson 0.997, Spearman 0.996; live minus rebuilt: median +0, mean +0.1643; median |gap| 0 (0.0% of the value); exact (1e-6) 98%
+   vol_1m_sol: n 1217, Pearson 1.000, Spearman 1.000; live minus rebuilt: median -4.1e-08, mean +0.04687; median |gap| 2.76e-05 (0.0% of the value); exact (1e-6) 99%
+   vol_5m_sol: n 1217, Pearson 0.999, Spearman 0.998; live minus rebuilt: median +4.83e-07, mean +0.1296; median |gap| 2.578e-05 (0.0% of the value); exact (1e-6) 98%
+   net_5m_sol: n 1217, Pearson 0.999, Spearman 0.999; live minus rebuilt: median +8.94e-07, mean +0.03903; median |gap| 2.581e-05 (0.0% of the value); exact (1e-6) 98%
+   buy_count_share_5m: n 1217, Pearson 0.997, Spearman 1.000; live minus rebuilt: median +0, mean +0.0002035; median |gap| 3.333e-05 (0.0% of the value); exact (1e-6) 99%
+   buyers_5m: n 1217, Pearson 0.998, Spearman 0.997; live minus rebuilt: median +0, mean +0.1783; median |gap| 0 (0.0% of the value); exact (1e-6) 99%
+   big_buy_5m_sol: n 1217, Pearson 1.000, Spearman 1.000; live minus rebuilt: median +4.94e-06, mean +0.0008132; median |gap| 2.592e-05 (0.0% of the value); exact (1e-6) 100%
+   top1_share: n 1217, Pearson 1.000, Spearman 0.999; live minus rebuilt: median +2.956e-06, mean -4.026e-05; median |gap| 2.775e-05 (0.0% of the value); exact (1e-6) 90%
+   top10_share: n 1217, Pearson 1.000, Spearman 1.000; live minus rebuilt: median +1.703e-06, mean -2.295e-05; median |gap| 2.766e-05 (0.0% of the value); exact (1e-6) 94%
+   sell_share: n 1217, Pearson 1.000, Spearman 1.000; live minus rebuilt: median +2.4e-06, mean -1.823e-05; median |gap| 2.458e-05 (0.0% of the value); exact (1e-6) 96%
+   avg_buy_sol: n 1217, Pearson 1.000, Spearman 1.000; live minus rebuilt: median +1.566e-06, mean -0.0008559; median |gap| 2.562e-05 (0.0% of the value); exact (1e-6) 98%
+   flipper_share: n 1217, Pearson 0.993, Spearman 0.999; live minus rebuilt: median +0, mean +0.00102; median |gap| 2.522e-05 (0.0% of the value); exact (1e-6) 90%
+   age_min: n 228, Pearson 1.000, Spearman 1.000; live minus rebuilt: median +0.0002833, mean +5.497e-05; median |gap| 0.004067 (0.5% of the value); exact (1e-6) 23%
+   skip if vol_1m_sol >= 55: n 1217, decisions agree 100%; skip share rebuilt 61%, live 61%; of the rebuilt skips the live one also skips 100%
+   skip if vol_5m_sol >= 100.6: n 1217, decisions agree 100%; skip share rebuilt 59%, live 59%; of the rebuilt skips the live one also skips 100%
+   skip if buy_count_share_5m > 0.7: n 1217, decisions agree 100%; skip share rebuilt 28%, live 28%; of the rebuilt skips the live one also skips 100%
+   skip if n_trades >= 299.5: n 1217, decisions agree 100%; skip share rebuilt 81%, live 81%; of the rebuilt skips the live one also skips 100%
+
+2. THE HOLDERS AT THE TRIGGER (F: getTokenLargestAccounts, programs left out; rebuilt: net curve trades a wallet, 1 s after F's trigger): 1111 coins
+   holders_top10_pct: n 1111, Pearson 0.915, Spearman 0.821; live minus rebuilt: median -0.8171, mean -2.839; median |gap| 1.207 (4.8% of the value); exact (1e-6) 33%
+   holders_top1_pct: n 1111, Pearson 0.915, Spearman 0.644; live minus rebuilt: median -0.00034, mean -1.441; median |gap| 0.0004897 (0.0% of the value); exact (1e-6) 51%
+   skip if top10 > 30%: n 1111, decisions agree 83%; skip share rebuilt 37%, live 22%; of the rebuilt skips the live one also skips 57%
+   skip if top10 > 40%: n 1111, decisions agree 97%; skip share rebuilt 12%, live 9%; of the rebuilt skips the live one also skips 76%
+
+3. THE CROWD AT THE LOOK (farm_share, crowd_buyers, crowd_known; F records it from Sep 29): F's rows with it on data days 206, with the data's emulated look time 206
+   all: 206 coins
+     crowd_buyers: n 206, Pearson 0.822, Spearman 0.853; live minus rebuilt: median +0, mean +1.621; median |gap| 3 (6.1% of the value); exact (1e-6) 17%
+     crowd_known: n 206, Pearson 0.655, Spearman 0.698; live minus rebuilt: median +0, mean +0.8204; median |gap| 1 (20.0% of the value); exact (1e-6) 45%
+     crowd_farm: n 206, Pearson 0.688, Spearman 0.636; live minus rebuilt: median +0, mean +1.857; median |gap| 0.5985 (28.1% of the value); exact (1e-6) 25%
+     skip if farm_share > 50: n 206, decisions agree 99%; skip share rebuilt 0%, live 1%; of the rebuilt skips the live one also skips 100%
+   Sep 29 - Oct 1 (the store complete here): 54 coins
+     crowd_buyers: n 54, Pearson 0.624, Spearman 0.738; live minus rebuilt: median +0, mean +2.685; median |gap| 4 (7.4% of the value); exact (1e-6) 9%
+     crowd_known: n 54, Pearson 0.571, Spearman 0.727; live minus rebuilt: median +0, mean -0.09259; median |gap| 0 (0.0% of the value); exact (1e-6) 63%
+     crowd_farm: n 54, Pearson 0.712, Spearman 0.663; live minus rebuilt: median +0, mean +0.07936; median |gap| 0.01684 (5.8% of the value); exact (1e-6) 43%
+     skip if farm_share > 50: n 54, decisions agree 100%; skip share rebuilt 0%, live 0%; of the rebuilt skips the live one also skips 0%
+

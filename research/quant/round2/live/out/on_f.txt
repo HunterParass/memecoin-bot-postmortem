@@ -1,0 +1,47 @@
+r2-stack's table: 2835 eligible buys (read-only)
+The old data's own eligible buys on the overlap's data days: 872
+  quiet/frenzy (n_1m < 30 or bshare_1m > 0.70), the data's own results: 872 buys on 10 days, keeps 43%; all -0.92%, kept -1.01%, skipped -0.85%; LIFT -0.09 (90% -4.69 to +4.12, P<=0 0.491)
+  no sell in the last 5 s (tape_quiet_5s), the data's own results: 872 buys on 10 days, keeps 77%; all -0.92%, kept -2.25%, skipped +3.46%; LIFT -1.33 (90% -4.37 to +1.35, P<=0 0.757)
+  farmer crowd > 90.7% (crowd-farmer), the data's own results: 872 buys on 10 days, keeps 94%; all -0.92%, kept +0.26%, skipped -18.12%; LIFT +1.18 (90% +0.44 to +1.97, P<=0 0.001)
+  known share < q25 of the last 3 days, the data's own results: 872 buys on 10 days, keeps 85%; all -0.92%, kept -1.16%, skipped +0.43%; LIFT -0.24 (90% -1.49 to +1.04, P<=0 0.579)
+  smart share < q50 of the last 3 days, the data's own results: 872 buys on 10 days, keeps 50%; all -0.92%, kept +0.11%, skipped -1.96%; LIFT +1.02 (90% -4.06 to +5.53, P<=0 0.361)
+  graduation model < 0.7857 (ml_grad_skip10), the data's own results: 872 buys on 10 days, keeps 89%; all -0.92%, kept -1.84%, skipped +6.32%; LIFT -0.92 (90% -3.99 to +1.64, P<=0 0.643)
+
+F's rule buys (daytime) on the overlap's data days: 312; also an eligible buy in the data: 197 (63%); entries a median 0 s apart; all +4.49% on F's results, +2.75% on the data's
+  quiet/frenzy (n_1m < 30 or bshare_1m > 0.70) on F's results: 197 buys on 8 days, keeps 39%; all +4.49%, kept -5.91%, skipped +11.02%; LIFT -10.40 (90% -20.31 to +7.73, P<=0 0.842)
+    the same coins, the data's results: 197 buys on 8 days, keeps 39%; all +2.75%, kept -5.26%, skipped +7.79%; LIFT -8.02 (90% -14.73 to +8.56, P<=0 0.842)
+  no sell in the last 5 s (tape_quiet_5s) on F's results: 197 buys on 8 days, keeps 72%; all +4.49%, kept -0.53%, skipped +17.13%; LIFT -5.02 (90% -16.60 to +6.54, P<=0 0.663)
+    the same coins, the data's results: 197 buys on 8 days, keeps 72%; all +2.75%, kept +0.16%, skipped +9.27%; LIFT -2.59 (90% -13.33 to +7.36, P<=0 0.565)
+  farmer crowd > 90.7% (crowd-farmer) on F's results: 197 buys on 8 days, keeps 92%; all +4.49%, kept +6.24%, skipped -16.77%; LIFT +1.75 (90% -2.64 to +3.50, P<=0 0.205)
+    the same coins, the data's results: 197 buys on 8 days, keeps 92%; all +2.75%, kept +4.05%, skipped -13.02%; LIFT +1.30 (90% -1.65 to +2.92, P<=0 0.206)
+  known share < q25 of the last 3 days on F's results: 197 buys on 8 days, keeps 81%; all +4.49%, kept +3.82%, skipped +7.30%; LIFT -0.67 (90% -3.02 to +6.57, P<=0 0.545)
+    the same coins, the data's results: 197 buys on 8 days, keeps 81%; all +2.75%, kept +1.04%, skipped +9.93%; LIFT -1.71 (90% -3.76 to +4.00, P<=0 0.668)
+  smart share < q50 of the last 3 days on F's results: 197 buys on 8 days, keeps 50%; all +4.49%, kept -3.72%, skipped +12.62%; LIFT -8.21 (90% -17.86 to +1.57, P<=0 0.898)
+    the same coins, the data's results: 197 buys on 8 days, keeps 50%; all +2.75%, kept -3.88%, skipped +9.32%; LIFT -6.63 (90% -15.77 to +5.53, P<=0 0.771)
+  graduation model < 0.7857 (ml_grad_skip10) on F's results: 197 buys on 8 days, keeps 87%; all +4.49%, kept -3.83%, skipped +61.75%; LIFT -8.32 (90% -18.33 to +1.42, P<=0 0.705)
+    the same coins, the data's results: 197 buys on 8 days, keeps 87%; all +2.75%, kept -4.25%, skipped +50.91%; LIFT -7.00 (90% -17.55 to +2.96, P<=0 0.748)
+  all six together, on F's results: 197 buys on 8 days, keeps 19%; all +4.49%, kept -18.76%, skipped +9.87%; LIFT -23.25 (90% -32.41 to -14.36, P<=0 1.000)
+    the same coins, the data's results: 197 buys on 8 days, keeps 19%; all +2.75%, kept -9.48%, skipped +5.58%; LIFT -12.23 (90% -21.72 to +3.57, P<=0 0.920)
+  rebuilt at F's own decision (293 buys; the data's look first on 35%):
+    quiet/frenzy: 293 buys on 8 days, keeps 48%; all +7.90%, kept -1.24%, skipped +16.27%; LIFT -9.14 (90% -17.29 to +0.15, P<=0 0.946)
+    no sell in 5 s: 293 buys on 8 days, keeps 79%; all +7.90%, kept -0.61%, skipped +39.63%; LIFT -8.52 (90% -22.90 to +3.29, P<=0 0.886)
+
+F's look buys (daytime) on the overlap's data days: 154; also an eligible buy in the data: 124 (81%); entries a median 0 s apart; all +6.81% on F's results, +5.64% on the data's
+  quiet/frenzy (n_1m < 30 or bshare_1m > 0.70) on F's results: 124 buys on 6 days, keeps 37%; all +6.81%, kept -10.04%, skipped +16.74%; LIFT -16.85 (90% -26.13 to -1.65, P<=0 0.967)
+    the same coins, the data's results: 124 buys on 6 days, keeps 37%; all +5.64%, kept -5.89%, skipped +12.44%; LIFT -11.54 (90% -19.07 to +2.03, P<=0 0.913)
+  no sell in the last 5 s (tape_quiet_5s) on F's results: 124 buys on 6 days, keeps 67%; all +6.81%, kept -2.50%, skipped +25.65%; LIFT -9.31 (90% -24.64 to +5.23, P<=0 0.731)
+    the same coins, the data's results: 124 buys on 6 days, keeps 67%; all +5.64%, kept +1.82%, skipped +13.38%; LIFT -3.82 (90% -18.45 to +8.68, P<=0 0.638)
+  farmer crowd > 90.7% (crowd-farmer) on F's results: 124 buys on 6 days, keeps 94%; all +6.81%, kept +10.65%, skipped -48.90%; LIFT +3.84 (90% +0.54 to +6.59, P<=0 0.026)
+    the same coins, the data's results: 124 buys on 6 days, keeps 94%; all +5.64%, kept +8.40%, skipped -34.30%; LIFT +2.75 (90% -0.54 to +5.45, P<=0 0.094)
+  known share < q25 of the last 3 days on F's results: 124 buys on 6 days, keeps 81%; all +6.81%, kept +4.04%, skipped +18.96%; LIFT -2.77 (90% -4.97 to +6.25, P<=0 0.676)
+    the same coins, the data's results: 124 buys on 6 days, keeps 81%; all +5.64%, kept +2.43%, skipped +19.76%; LIFT -3.22 (90% -5.07 to +4.29, P<=0 0.744)
+  smart share < q50 of the last 3 days on F's results: 124 buys on 6 days, keeps 52%; all +6.81%, kept -6.99%, skipped +21.52%; LIFT -13.79 (90% -30.77 to +2.53, P<=0 0.895)
+    the same coins, the data's results: 124 buys on 6 days, keeps 52%; all +5.64%, kept -5.95%, skipped +18.01%; LIFT -11.59 (90% -24.48 to +3.57, P<=0 0.853)
+  graduation model < 0.7857 (ml_grad_skip10) on F's results: 124 buys on 6 days, keeps 87%; all +6.81%, kept -4.57%, skipped +83.59%; LIFT -11.37 (90% -29.66 to +3.75, P<=0 0.754)
+    the same coins, the data's results: 124 buys on 6 days, keeps 87%; all +5.64%, kept -4.97%, skipped +77.27%; LIFT -10.61 (90% -27.67 to +3.72, P<=0 0.754)
+  all six together, on F's results: 124 buys on 6 days, keeps 18%; all +6.81%, kept -16.29%, skipped +11.79%; LIFT -23.10 (90% -41.03 to -1.55, P<=0 0.965)
+    the same coins, the data's results: 124 buys on 6 days, keeps 18%; all +5.64%, kept -9.26%, skipped +8.85%; LIFT -14.90 (90% -29.69 to +6.78, P<=0 0.891)
+  rebuilt at F's own decision (142 buys; the data's look first on 42%):
+    quiet/frenzy: 142 buys on 6 days, keeps 39%; all +19.01%, kept +1.61%, skipped +30.34%; LIFT -17.40 (90% -24.15 to -3.64, P<=0 0.982)
+    no sell in 5 s: 142 buys on 6 days, keeps 72%; all +19.01%, kept +2.04%, skipped +62.30%; LIFT -16.98 (90% -38.04 to +2.29, P<=0 0.914)
+

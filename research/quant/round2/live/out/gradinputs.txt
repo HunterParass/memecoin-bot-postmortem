@@ -1,0 +1,6 @@
+F's look buys on the overlap with the model's inputs: 142
+  trig_1h, the data (every coin's first 60% trade) over F's own triggers that hour: median 3.9x (data median 70, F 18)
+  model score: the data's trig_1h vs F's: n 142, Pearson 0.999, Spearman 0.999; live minus rebuilt: median -0.0009879, mean -0.0008709; median |gap| 0.001016 (0.1% of the value); exact (1e-6) 35%
+  ml_grad_skip10 skips: n 142, decisions agree 99%; skip share data's count 13%, F's count 14%; of the data's count skips the F's count one also skips 100%
+  ml_grad_skip10 on F's look buys, the data's inputs: 142 buys on 6 days, keeps 87%; all +19.01%, kept +13.52%, skipped +56.86%; LIFT -5.49 (90% -19.74 to +5.99, P<=0 0.684)
+  the same, trig_1h as F's scanner counted it: 142 buys on 6 days, keeps 86%; all +19.01%, kept +14.36%, skipped +47.38%; LIFT -4.65 (90% -18.22 to +6.27, P<=0 0.684)

@@ -1,0 +1,25 @@
+The old history's eligible buys: 2835; the read ends `lag` s before the decision (1 s is the survivors' own; 13 s is a finalized read)
+  lag 1 s, ret: quiet/frenzy: 2835 buys on 48 days, keeps 52%; all -3.69%, kept +1.34%, skipped -9.18%; LIFT +5.03 (90% +2.67 to +7.49, P<=0 0.001)
+  lag 1 s, ret: no sell in 5 s: 2835 buys on 48 days, keeps 72%; all -3.69%, kept -1.48%, skipped -9.32%; LIFT +2.21 (90% +0.70 to +3.87, P<=0 0.011)
+  lag 1 s, ret_look: quiet/frenzy: 2795 buys on 48 days, keeps 52%; all -3.94%, kept +1.06%, skipped -9.32%; LIFT +5.00 (90% +2.54 to +7.51, P<=0 0.001)
+  lag 1 s, ret_look: no sell in 5 s: 2795 buys on 48 days, keeps 72%; all -3.94%, kept -1.86%, skipped -9.20%; LIFT +2.09 (90% +0.67 to +3.64, P<=0 0.011)
+    quiet/frenzy skips: n 2835, decisions agree 100%; skip share fresh 48%, stale 48%; of the fresh skips the stale one also skips 100%
+    no-sell-5s skips: n 2835, decisions agree 100%; skip share fresh 28%, stale 28%; of the fresh skips the stale one also skips 100%
+  lag 3 s, ret: quiet/frenzy: 2835 buys on 48 days, keeps 52%; all -3.69%, kept +0.96%, skipped -8.72%; LIFT +4.65 (90% +2.16 to +7.21, P<=0 0.001)
+  lag 3 s, ret: no sell in 5 s: 2835 buys on 48 days, keeps 72%; all -3.69%, kept -2.55%, skipped -6.60%; LIFT +1.14 (90% -0.30 to +2.64, P<=0 0.085)
+  lag 3 s, ret_look: quiet/frenzy: 2795 buys on 48 days, keeps 52%; all -3.94%, kept +0.68%, skipped -8.86%; LIFT +4.62 (90% +2.01 to +7.24, P<=0 0.002)
+  lag 3 s, ret_look: no sell in 5 s: 2795 buys on 48 days, keeps 72%; all -3.94%, kept -2.15%, skipped -8.50%; LIFT +1.79 (90% +0.40 to +3.29, P<=0 0.022)
+    quiet/frenzy skips: n 2835, decisions agree 97%; skip share fresh 48%, stale 48%; of the fresh skips the stale one also skips 98%
+    no-sell-5s skips: n 2835, decisions agree 89%; skip share fresh 28%, stale 28%; of the fresh skips the stale one also skips 81%
+  lag 6 s, ret: quiet/frenzy: 2835 buys on 48 days, keeps 51%; all -3.69%, kept +1.07%, skipped -8.70%; LIFT +4.76 (90% +2.34 to +7.29, P<=0 0.001)
+  lag 6 s, ret: no sell in 5 s: 2835 buys on 48 days, keeps 71%; all -3.69%, kept -2.23%, skipped -7.32%; LIFT +1.46 (90% -0.00 to +3.01, P<=0 0.051)
+  lag 6 s, ret_look: quiet/frenzy: 2795 buys on 48 days, keeps 51%; all -3.94%, kept +0.67%, skipped -8.73%; LIFT +4.61 (90% +2.15 to +7.24, P<=0 0.003)
+  lag 6 s, ret_look: no sell in 5 s: 2795 buys on 48 days, keeps 71%; all -3.94%, kept -2.30%, skipped -8.01%; LIFT +1.64 (90% +0.22 to +3.13, P<=0 0.031)
+    quiet/frenzy skips: n 2835, decisions agree 95%; skip share fresh 48%, stale 49%; of the fresh skips the stale one also skips 96%
+    no-sell-5s skips: n 2835, decisions agree 80%; skip share fresh 28%, stale 29%; of the fresh skips the stale one also skips 65%
+  lag 13 s, ret: quiet/frenzy: 2835 buys on 48 days, keeps 50%; all -3.69%, kept +1.03%, skipped -8.46%; LIFT +4.72 (90% +2.47 to +7.16, P<=0 0.000)
+  lag 13 s, ret: no sell in 5 s: 2835 buys on 48 days, keeps 71%; all -3.69%, kept -2.20%, skipped -7.33%; LIFT +1.49 (90% +0.36 to +2.79, P<=0 0.014)
+  lag 13 s, ret_look: quiet/frenzy: 2795 buys on 48 days, keeps 50%; all -3.94%, kept +0.69%, skipped -8.57%; LIFT +4.63 (90% +2.32 to +7.16, P<=0 0.000)
+  lag 13 s, ret_look: no sell in 5 s: 2795 buys on 48 days, keeps 71%; all -3.94%, kept -2.30%, skipped -7.95%; LIFT +1.65 (90% +0.53 to +2.99, P<=0 0.009)
+    quiet/frenzy skips: n 2835, decisions agree 91%; skip share fresh 48%, stale 50%; of the fresh skips the stale one also skips 93%
+    no-sell-5s skips: n 2835, decisions agree 79%; skip share fresh 28%, stale 29%; of the fresh skips the stale one also skips 64%

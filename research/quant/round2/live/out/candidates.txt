@@ -1,0 +1,30 @@
+r2-stack's QF|TQ ({'n_1m_below': 12.0, 'bshare_1m_above': 0.75, 'nsell_5_below': 1}) on the old history's 2835 eligible buys, 48 days:
+  the trades (the candidate), ret: : 2835 buys on 48 days, keeps 57%; all -3.69%, kept +0.41%, skipped -9.14%; LIFT +4.10 (90% +1.94 to +6.54, P<=0 0.002)
+  the trades (the candidate), ret_look: : 2795 buys on 48 days, keeps 57%; all -3.94%, kept +0.24%, skipped -9.44%; LIFT +4.18 (90% +1.95 to +6.60, P<=0 0.003)
+    skips against the candidate's own: n 2835, decisions agree 100%; skip share candidate 43%, this build 43%; of the candidate skips the this build one also skips 100%
+  one 100-trade page (QF) + the CurveFeed (TQ), ret: : 2835 buys on 48 days, keeps 56%; all -3.69%, kept +0.64%, skipped -9.14%; LIFT +4.33 (90% +2.15 to +6.74, P<=0 0.001)
+  one 100-trade page (QF) + the CurveFeed (TQ), ret_look: : 2795 buys on 48 days, keeps 55%; all -3.94%, kept +0.56%, skipped -9.54%; LIFT +4.50 (90% +2.16 to +7.00, P<=0 0.001)
+    skips against the candidate's own: n 2835, decisions agree 96%; skip share candidate 43%, this build 44%; of the candidate skips the this build one also skips 97%
+  the CurveFeed alone (slots for trades), ret: : 2835 buys on 48 days, keeps 56%; all -3.69%, kept -0.48%, skipped -7.82%; LIFT +3.21 (90% +0.58 to +5.83, P<=0 0.023)
+  the CurveFeed alone (slots for trades), ret_look: : 2795 buys on 48 days, keeps 56%; all -3.94%, kept -0.57%, skipped -8.22%; LIFT +3.37 (90% +0.65 to +6.04, P<=0 0.022)
+    skips against the candidate's own: n 2835, decisions agree 93%; skip share candidate 43%, this build 44%; of the candidate skips the this build one also skips 92%
+  a finalized read, 13 s stale (QF and TQ), ret: : 2835 buys on 48 days, keeps 57%; all -3.69%, kept -0.62%, skipped -7.69%; LIFT +3.07 (90% +0.69 to +5.62, P<=0 0.017)
+  a finalized read, 13 s stale (QF and TQ), ret_look: : 2795 buys on 48 days, keeps 56%; all -3.94%, kept -0.82%, skipped -7.98%; LIFT +3.12 (90% +0.68 to +5.75, P<=0 0.019)
+    skips against the candidate's own: n 2835, decisions agree 83%; skip share candidate 43%, this build 43%; of the candidate skips the this build one also skips 81%
+  F's rule buys on the overlap (197), the candidate: F's results: 197 buys on 8 days, keeps 44%; all +4.49%, kept -9.47%, skipped +15.53%; LIFT -13.96 (90% -23.51 to +3.06, P<=0 0.902)
+    clipped at +200% -7.48 (-11.06 to +3.06); graduation rate kept minus all +0.8 points (-1.1 to +2.8)
+  F's rule buys on the overlap (197), its live build: F's results: 197 buys on 8 days, keeps 42%; all +4.49%, kept -7.65%, skipped +13.15%; LIFT -12.14 (90% -22.33 to +5.63, P<=0 0.875)
+    clipped at +200% -5.72 (-9.61 to +5.48); graduation rate kept minus all -0.1 points (-2.7 to +3.3)
+  F's look buys on the overlap (124), the candidate: F's results: 124 buys on 6 days, keeps 42%; all +6.81%, kept -14.96%, skipped +22.53%; LIFT -21.77 (90% -33.27 to -4.18, P<=0 0.986)
+    clipped at +200% -11.11 (-14.58 to -4.18); graduation rate kept minus all +1.6 points (+0.2 to +3.2)
+  F's look buys on the overlap (124), its live build: F's results: 124 buys on 6 days, keeps 44%; all +6.81%, kept -9.03%, skipped +19.03%; LIFT -15.84 (90% -26.47 to -2.29, P<=0 0.982)
+    clipped at +200% -5.19 (-7.66 to +0.02); graduation rate kept minus all +2.1 points (-0.2 to +4.5)
+
+r2-nevergrad's sudden-death score: 87 features w_* 52, x_* 35; frozen on all 48 days (in-sample here); 2835 eligible buys
+  ret: in-sample, 48 days: 2835 buys on 48 days, keeps 70%; all -3.69%, kept +0.74%, skipped -14.03%; LIFT +4.44 (90% +2.33 to +6.78, P<=0 0.000)
+  ret_look: in-sample, 48 days: 2795 buys on 48 days, keeps 70%; all -3.94%, kept +0.83%, skipped -15.00%; LIFT +4.77 (90% +2.72 to +7.03, P<=0 0.000)
+  w_stale (the decision past the data's wallets table, 1 h after the trigger; no such thing live): 3.6% of eligible buys, coefficient -0.298
+  F's rule buys on the overlap (197): F's results: 197 buys on 8 days, keeps 65%; all +4.49%, kept +13.53%, skipped -12.66%; LIFT +9.04 (90% -0.63 to +14.59, P<=0 0.057)
+    clipped at +200% +5.12 (-1.20 to +9.55); graduation rate kept minus all +4.1 points (-1.8 to +6.7)
+  F's look buys on the overlap (124): F's results: 124 buys on 6 days, keeps 64%; all +6.81%, kept +19.10%, skipped -14.76%; LIFT +12.29 (90% +3.27 to +24.82, P<=0 0.008)
+    clipped at +200% +6.22 (+0.89 to +9.81); graduation rate kept minus all +4.3 points (-1.4 to +7.6)

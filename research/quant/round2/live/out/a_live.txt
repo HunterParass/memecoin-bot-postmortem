@@ -1,0 +1,24 @@
+r2-nevergrad's feature table: 7123 looks; A's walk-forward re-run (8 folds, skip the top 30%)
+  A as built (w_ + x_) [87 features]: kept 70%; lift ret +4.83 (90% +2.76 to +7.20), folds+ 7/8; lift ret_look +4.70 (+2.54 to +6.91), folds+ 7/8; kept mean +0.78 / +0.41; never-grads skipped 46%, graduates kept 74%
+      folds (ret): [1.72, 6.09, -2.1, 2.68, 5.35, 14.23, 0.98, 8.26]
+  A without w_stale (the data artifact) [86 features]: kept 70%; lift ret +4.74 (90% +2.69 to +7.10), folds+ 7/8; lift ret_look +4.62 (+2.50 to +6.84), folds+ 7/8; kept mean +0.69 / +0.32; never-grads skipped 46%, graduates kept 73%
+      folds (ret): [1.72, 6.09, -2.28, 2.68, 5.48, 14.27, 0.96, 7.47]
+  w_ only (the coin's whole tape at the look; no registry) [51 features]: kept 62%; lift ret +2.72 (90% +0.70 to +4.95), folds+ 6/8; lift ret_look +3.16 (+1.07 to +5.44), folds+ 6/8; kept mean -1.33 / -1.14; never-grads skipped 45%, graduates kept 63%
+      folds (ret): [0.65, 3.24, -5.23, -3.52, 2.92, 10.39, 3.78, 2.48]
+  x_ only (the registry; no whole tape) [35 features]: kept 71%; lift ret +5.00 (90% +2.82 to +7.58), folds+ 7/8; lift ret_look +4.76 (+2.51 to +7.18), folds+ 7/8; kept mean +0.95 / +0.47; never-grads skipped 47%, graduates kept 75%
+      folds (ret): [2.34, 2.44, 2.2, 13.74, 12.49, 13.9, -1.06, 7.48]
+  w_ last 120 s + top holders (1-3 pages and one holders read) [6 features]: kept 65%; lift ret -0.47 (90% -2.24 to +1.20), folds+ 4/8; lift ret_look +0.02 (-1.63 to +1.52), folds+ 4/8; kept mean -4.52 / -4.27; never-grads skipped 32%, graduates kept 64%
+      folds (ret): [-0.02, 1.24, -2.92, -7.36, -3.94, 1.2, 1.12, 3.22]
+  t_ only (r2-nevergrad's tape features: one page + the CurveFeed) [62 features]: kept 62%; lift ret +2.72 (90% +0.72 to +4.90), folds+ 6/8; lift ret_look +3.01 (+0.83 to +5.24), folds+ 6/8; kept mean -1.33 / -1.28; never-grads skipped 43%, graduates kept 63%
+      folds (ret): [0.41, 0.25, -0.91, -1.23, 5.44, 10.43, 2.03, 5.15]
+  t_ + w_ last 120 s + top holders (all cheap) [68 features]: kept 63%; lift ret +2.71 (90% +0.86 to +4.80), folds+ 5/8; lift ret_look +3.11 (+1.09 to +5.28), folds+ 6/8; kept mean -1.33 / -1.19; never-grads skipped 41%, graduates kept 64%
+      folds (ret): [-1.01, -0.4, -0.73, 7.09, 4.17, 10.68, 1.51, 3.95]
+  F's rule buys, out of sample (folds Sep 28, Oct 5), A as built (w_ + x_): : 197 buys on 8 days, keeps 66%; all +4.49%, kept +11.81%, skipped -9.72%; LIFT +7.32 (90% -0.31 to +12.97, P<=0 0.055); clipped +3.48 (-2.40 to +8.11); graduation +3.4 (-1.3 to +6.6)
+  F's look buys, out of sample (folds Sep 28, Oct 5), A as built (w_ + x_): : 124 buys on 6 days, keeps 66%; all +6.81%, kept +16.16%, skipped -11.45%; LIFT +9.35 (90% +1.56 to +22.07, P<=0 0.021); clipped +3.90 (-0.81 to +7.46); graduation +3.5 (-2.0 to +7.9)
+  F's rule buys, out of sample (folds Sep 28, Oct 5), w_ only (the coin's whole tape at the look; no registry): : 197 buys on 8 days, keeps 54%; all +4.49%, kept +6.32%, skipped +2.31%; LIFT +1.83 (90% -7.81 to +5.90, P<=0 0.311); clipped -4.43 (-10.91 to +0.43); graduation -2.0 (-5.2 to +1.2)
+  F's look buys, out of sample (folds Sep 28, Oct 5), w_ only (the coin's whole tape at the look; no registry): : 124 buys on 6 days, keeps 57%; all +6.81%, kept +10.14%, skipped +2.34%; LIFT +3.33 (90% -8.70 to +14.26, P<=0 0.328); clipped -4.62 (-10.04 to +3.74); graduation -4.2 (-7.8 to -0.5)
+  F's rule buys, out of sample (folds Sep 28, Oct 5), t_ + w_ last 120 s + top holders (all cheap): : 197 buys on 8 days, keeps 51%; all +4.49%, kept +12.10%, skipped -3.52%; LIFT +7.61 (90% -6.56 to +20.04, P<=0 0.287); clipped +0.54 (-7.95 to +7.88); graduation +1.9 (-2.5 to +5.9)
+  F's look buys, out of sample (folds Sep 28, Oct 5), t_ + w_ last 120 s + top holders (all cheap): : 124 buys on 6 days, keeps 54%; all +6.81%, kept +18.71%, skipped -7.18%; LIFT +11.90 (90% -9.57 to +35.49, P<=0 0.254); clipped +2.83 (-9.57 to +15.26); graduation +2.0 (-2.6 to +6.8)
+The registry (wallet, coin) rows: 11,994,427 on 48 days, 249,884 a day, 1,749,187 for 7 days; its file 275 MB for 48 days
+  the trades it is built from (every coin that crossed 60%, first trade to 1 h after the trigger; 8 sample days): 797,094 a day on 1,330 coins; before the curve first reached 25% of the graduation price (before a stream started at the CurveFeed's first sight): 9%
+  per coin: median 468 trades (coins with a look); one full read at 10 credits per 100: ~50 credits

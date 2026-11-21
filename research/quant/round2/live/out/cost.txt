@@ -1,0 +1,6 @@
+The old history's eligible buys: 2835; looks a day 556 (median), triggers a day 1356
+  trades in the minute before the decision: median 87, p75 187, p90 321; over 100 (one page short) 46%
+  buy share of the minute vs of its newest 100 trades: n 2795, Pearson 0.974, Spearman 0.967; live minus rebuilt: median +0, mean -0.0004626; median |gap| 0 (0.0% of the value); exact (1e-6) 54%
+  frenzy (> 70% buys): the whole minute vs the newest 100: n 2835, decisions agree 96%; skip share minute 38%, newest 100 38%; of the minute skips the newest 100 one also skips 96%
+  trades from the coin's first trade to the decision (its whole holder list): median 1152, p75 1757, p90 2500 (the wallets table covers the decision on 96%); credits a read at 10 per 100: median 120, mean 132
+  from the first 80% to the decision: median 112, p75 285, p90 578 trades over median 59, p75 164, p90 451 s; to the curve's end median 410, p75 832, p90 1539 trades

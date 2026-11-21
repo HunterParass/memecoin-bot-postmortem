@@ -1,0 +1,18 @@
+Eligible buys Aug 17 - Oct 6 with the farmer share: 2418; the top 19 wallets hold a median 49% of the held tokens
+  graduates a day (trigger coins): median 804; pool swaps in each one's buyback window (g to g+330 s): median 412, mean 996, p90 2602
+  farmer share, all holders vs top19: n 2417, Pearson 0.977, Spearman 0.972; live minus rebuilt: median -0.001536, mean -0.009424; median |gap| 0.0377 (8.8% of the value); exact (1e-6) 5%
+  farmer share, all holders vs sampled: n 2417, Pearson 0.900, Spearman 0.901; live minus rebuilt: median -0.1062, mean -0.1326; median |gap| 0.1062 (20.5% of the value); exact (1e-6) 5%
+  farmer share, all holders vs top19_sampled: n 2417, Pearson 0.863, Spearman 0.860; live minus rebuilt: median -0.1073, mean -0.1405; median |gap| 0.11 (28.8% of the value); exact (1e-6) 3%
+  on ret:
+    crowd-farmer, all holders, the frozen cut 0.907: 2418 buys on 42 days, keeps 87%; all -4.00%, kept -2.95%, skipped -10.82%; LIFT +1.05 (90% +0.34 to +1.81, P<=0 0.008)
+    top19, the same skip share (cut 0.898): 2418 buys on 42 days, keeps 80%; all -4.00%, kept -3.24%, skipped -7.07%; LIFT +0.77 (90% -0.36 to +1.84, P<=0 0.136)
+    sampled, the same skip share (cut 0.713): 2418 buys on 42 days, keeps 80%; all -4.00%, kept -3.02%, skipped -7.93%; LIFT +0.98 (90% +0.00 to +1.93, P<=0 0.050)
+    top19_sampled, the same skip share (cut 0.740): 2418 buys on 42 days, keeps 80%; all -4.00%, kept -3.01%, skipped -7.96%; LIFT +0.99 (90% +0.02 to +1.94, P<=0 0.045)
+  on ret_look:
+    crowd-farmer, all holders, the frozen cut 0.907: 2387 buys on 42 days, keeps 87%; all -4.23%, kept -3.36%, skipped -9.86%; LIFT +0.87 (90% +0.11 to +1.67, P<=0 0.027)
+    top19, the same skip share (cut 0.898): 2387 buys on 42 days, keeps 80%; all -4.23%, kept -3.65%, skipped -6.52%; LIFT +0.58 (90% -0.63 to +1.79, P<=0 0.223)
+    sampled, the same skip share (cut 0.713): 2387 buys on 42 days, keeps 80%; all -4.23%, kept -3.36%, skipped -7.68%; LIFT +0.86 (90% -0.20 to +1.89, P<=0 0.086)
+    top19_sampled, the same skip share (cut 0.740): 2387 buys on 42 days, keeps 80%; all -4.23%, kept -3.31%, skipped -7.87%; LIFT +0.92 (90% -0.12 to +1.97, P<=0 0.073)
+  skips: all holders vs top19: n 2418, decisions agree 93%; skip share all holders 13%, top19 20%; of the all holders skips the top19 one also skips 98%
+  skips: all holders vs sampled: n 2418, decisions agree 87%; skip share all holders 13%, sampled 20%; of the all holders skips the sampled one also skips 78%
+  skips: all holders vs top19_sampled: n 2418, decisions agree 86%; skip share all holders 13%, top19_sampled 20%; of the all holders skips the top19_sampled one also skips 74%
