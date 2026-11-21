@@ -4814,7 +4814,9 @@ and graduation price curves (`memebot migration-curve`).
     (SD300's rolling threshold keeps 30% by construction). 13 procedures counted.
     SD300 BUILT (Nov 21, 08b0f65 in its build branch): suite 1,523 passed, fingerprint 1eef0f8e, parity 99.6-100%
     (the tie column 83%), model SHA-256 8b3dd3da...; density check (frozen model, 40% of looks) +3.24 / +2.35 /
-    +3.71, none under +2; ~27-47k credits a month. Outside review (one Fable reviewer) running; then merge, /update.
+    +3.71, none under +2; ~27-47k credits a month. Outside review: 2 blockers (a graduated coin recorded dead after
+    an outage; CRLF breaking the model check on Windows) and 5 shoulds, all fixed (f0e83f1). MERGED 73e5438: suite
+    1,539 passed, fingerprint 1eef0f8e. Starts at the owner's /update (7-day warm-up, then counting).
     FRESH DATA (Nov 21, research/quant/round3/fresh-data/PLAN.md): Oct 7 - 16 exists free (streppy/solana-pump-open,
     Hugging Face, MIT), the same data as the old set (Oct 6: 45,538 of 45,549 curve trades identical). The laptop
     builds it (research/fresh_data.py, ~51 GB download, ~20 GB disk, 1-3 h; never opens Oct 17+). qlab locks Oct 7+
