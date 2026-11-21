@@ -4823,6 +4823,9 @@ and graduation price curves (`memebot migration-curve`).
     (FRESH_FROM). Then ONE pre-registered scoring of A, B, (e) and today's rule (TEST.md with hashes first). Note:
     F's buys (Sep 25 - Oct 16) overlap these days and were used for direction checks only. THE OWNER SAID YES (Nov 21):
     the laptop builds it; TEST.md before any scoring (on block times for the pools).
+    Nov 21 evening: the laptop fetched and built Oct 7 - 16 (a Windows file lock stopped the pack step: fixed with a
+    retry). Its build printed per-day counts only (triggers, looks, the look's buys 103-201 a day, graduated coins
+    among those crossing 60%, coins with no pool swap): mechanism counts, before TEST.md; to be stated in TEST.md.
     POOL HOLES (Nov 21, research/quant/round3/pool-holes/RESULTS.md): mostly a clock, the old pool swaps carry the
     collector's receive time (median 1.25 s late, up to 13 min). On block times: 90 -> 10 late starts, 130 -> 66
     gaps; 58 real (52 feed outages: 21 of 21 RPC-checked had real swaps missing; 6 cut), 8 quiet. Effect small:
