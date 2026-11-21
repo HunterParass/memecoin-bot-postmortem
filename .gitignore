@@ -45,4 +45,6 @@ tax_*/
 research/history_backtest/raw/
 research/history_backtest/scratch_journal.db*
 research/history_backtest/v2/
+# the fresh test days' downloads, adapters and pack (research/fresh_data.py)
+research/history_backtest/fresh/
 research/quant/*/cache/

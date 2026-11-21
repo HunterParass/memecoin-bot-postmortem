@@ -52,6 +52,9 @@ DATA = Path(os.environ.get("QLAB_DATA") or next(
 # Nov 21 (filter round 2): the holdout was scored once (EXAM_FINAL.md) and is spent; round 2 sets QLAB_HOLDOUT_FROM
 # past the data so every day is discovery, judged by a rolling walk-forward and then a forward paper test
 HOLDOUT_FROM = os.environ.get("QLAB_HOLDOUT_FROM") or "2026-09-14"
+# Nov 21 (round 3): Oct 7 - 16 (research/fresh_data.py) are a one-shot test of frozen rules: locked like the holdout
+# whatever QLAB_HOLDOUT_FROM says, so only the lead session's single scoring run (QLAB_FINAL_EXAM=1) reads them
+FRESH_FROM = "2026-10-07"
 FIRST_DAY = "2026-08-09"
 G = hb.GRAD_PRICE_SOL
 LATENCY_S = 2.0
@@ -70,7 +73,7 @@ def unlocked() -> bool:
 
 
 def split_of(day: str) -> str:
-    return "holdout" if day >= HOLDOUT_FROM else "discovery"
+    return "holdout" if day >= HOLDOUT_FROM or day >= FRESH_FROM else "discovery"
 
 
 def guard(days) -> list[str]:
@@ -389,7 +392,8 @@ def build_outcomes(out_dir: Path | None = None, which: str = "all") -> dict:
                                                "extra_sell_pct")}
         store.conn.close()
     df = pd.DataFrame(rows).drop_duplicates("mint", keep="first")
-    disc, hold = df[df["day"] < HOLDOUT_FROM], df[df["day"] >= HOLDOUT_FROM]
+    held = df["day"].map(split_of) == "holdout"     # the fresh days too (FRESH_FROM)
+    disc, hold = df[~held], df[held]
     (out_dir / "costs.json").write_text(json.dumps(costs, indent=1))
     # written whole (the agents start when the discovery file appears)
     for frame, name in ((hold, "outcomes_holdout.parquet"), (disc, "outcomes_discovery.parquet")):
