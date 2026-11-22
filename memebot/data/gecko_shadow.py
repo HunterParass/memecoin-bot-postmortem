@@ -42,8 +42,28 @@ PRUNE_S = 2 * 86400.0
 # Nov 9 (the merge of the chain rescue): the chain also answers for a coin GeckoTerminal has been asked about this many
 # times (~7 h: 6 lookups the first hour, 10 to 4 h, then hourly) without returning one candle. That is past any
 # trade's 6 h hold, so a trade still asking is one GeckoTerminal couldn't score; waiting for given_up (~29 h) would
-# land after the certification has written the trade's day (~7 h after it ends) with the trade as a total loss
+# land after the certification has written the trade's day (~7 h after it ends) with the trade as a total loss.
+# Nov 22 (the owner's yes): also when GeckoTerminal does return candles but the book's replay says they can't close
+# the trade (nothing after its entry, no pool minute for a coin it knows graduated: ShadowBook.cant_close), and the
+# counts are kept in the journal (LOOKUPS_KEY), so a restart no longer starts a coin's 19 over
 RESCUE_AFTER_LOOKUPS = 19
+LOOKUPS_KEY = "shadow_lookups"
+SAVE_EVERY_S = 300.0
+FIRST_AFTER_S = 90.0     # the book's first lookup of a trade: 90 s after its trigger (resolve_once)
+
+
+def lookup_ages(n: int) -> list[float]:
+    """The schedule's first `n` lookups, in seconds after the first (LOOKUP_EVERY)."""
+    out, t = [], 0.0
+    while len(out) < n:
+        out.append(t)
+        t += next(s for limit, s in LOOKUP_EVERY if t < limit)
+    return out
+
+
+# a trade pump.fun's own candles answer for (GeckoTerminal never asked) is sent to the chain this long after its
+# trigger when the book says its candles can't close it: when the 19th GeckoTerminal lookup would have been (~7 h)
+RESCUE_AFTER_S = FIRST_AFTER_S + lookup_ages(RESCUE_AFTER_LOOKUPS)[-1]
 
 
 class NotDue(ApiError):
@@ -94,6 +114,10 @@ class GeckoShadowApi:
         self._candles: dict[str, tuple[float, float, list]] = {}   # mint -> (fetched at, before_s, candles)
         self.requests = 0
         self.given_up: set[str] = set()
+        # Nov 22: shared by the book's two fallbacks and kept in the journal with the counts (ShadowDataFallback):
+        self.answered: set[str] = set()               # mints GeckoTerminal has returned at least one candle for
+        self.stuck: dict[str, tuple[str, float, str]] = {}   # mint -> (why its candles can't close it, trigger, source)
+        self._saved_at = -1e18
 
     @staticmethod
     def spacing(age_s: float) -> float:
@@ -126,12 +150,16 @@ class GeckoShadowApi:
             self._prune(now)
 
     def _prune(self, now: float) -> None:
-        old = [m for m, t in self._first.items() if now - t > PRUNE_S]
+        for m in [m for m, (_, trig, _) in self.stuck.items() if now - trig > 30 * 86400.0]:
+            del self.stuck[m]   # past the book's 30 days: its trade is gone
+        # a trade still open and stuck keeps its counts (the rescue reads them), however old
+        old = [m for m, t in self._first.items() if now - t > PRUNE_S and m not in self.stuck]
         for m in old:
             for d in (self._first, self._lookups, self._not_before, self._grace, self._candles, self._no_pool_at,
                       self._grad):
                 d.pop(m, None)
             self.given_up.discard(m)
+            self.answered.discard(m)
 
     async def _pool_record(self, mint: str, now: float) -> float | None:
         if mint in self._grad:
@@ -174,22 +202,80 @@ class GeckoShadowApi:
         now = self.clock()   # the answers took a while: the grace runs from here (a second window follows at once)
         self._candles[mint] = (now, before_s, out)
         self._grace[mint] = now + GRACE_S
+        if out:
+            self.answered.add(mint)
         return out
+
+    # --- the counts in the journal (Nov 22) ---------------------------------------------------------------------
+
+    def snapshot(self, mints) -> dict:
+        """These coins' schedule as kept in the journal: mint -> [lookups, first, next due, given up, answered, why
+        stuck, trigger, the stuck candles' source]."""
+        out = {}
+        for m in mints:
+            if m not in self._lookups and m not in self.stuck:
+                continue
+            why, trig, src = self.stuck.get(m, (None, None, None))
+            out[m] = [self._lookups.get(m, 0), self._first.get(m), self._not_before.get(m), int(m in self.given_up),
+                      int(m in self.answered), why, trig, src]
+        return out
+
+    def restore(self, saved: dict) -> int:
+        """The journal's counts back (a restart). Returns how many coins."""
+        n = 0
+        for m, row in (saved or {}).items():
+            try:
+                lookups, first, nxt, gave_up, answered, why, trig, src = row
+                if lookups:
+                    self._lookups[m] = max(int(lookups), self._lookups.get(m, 0))
+                if first is not None:
+                    self._first.setdefault(m, float(first))
+                if nxt is not None:
+                    self._not_before[m] = max(float(nxt), self._not_before.get(m, 0.0))
+                if why:
+                    self.stuck[m] = (str(why), float(trig or 0.0), str(src or ""))
+            except (TypeError, ValueError):
+                continue
+            if gave_up:
+                self.given_up.add(m)
+            if answered:
+                self.answered.add(m)
+            n += 1
+        return n
+
+    def seed(self, mint: str, trigger_ts: float, now: float) -> bool:
+        """A trade the journal kept no counts for (open before Nov 22's update): its lookups as the schedule would
+        have made them since its trigger, one short of the rescue (GeckoTerminal is asked once more first), the next
+        one due now. Returns whether it was seeded."""
+        if mint in self._lookups:
+            return False
+        first = trigger_ts + FIRST_AFTER_S
+        n = sum(1 for a in lookup_ages(MAX_LOOKUPS) if first + a <= now)
+        if n <= 0:
+            return False
+        self._first[mint] = first
+        self._lookups[mint] = min(n, RESCUE_AFTER_LOOKUPS - 1)
+        return True
 
 
 class ShadowDataFallback:
     """pump.fun's swap-api first; GeckoTerminal (`secondary`, a GeckoShadowApi) once swap-api has failed for
     `after_s`, asked again every `retry_s`. `mode` "pumpfun": the primary only; "gecko": the secondary only. A coin
     GeckoTerminal has given up on goes to `tertiary` (data/chain_candles.ChainCandles: the coin's own on-chain trades;
-    Nov 9, the owner's yes) when one is given. The source of each coin's last answer is kept (`candle_src`,
+    Nov 9, the owner's yes) when one is given; since Nov 22 also one whose candles the book says can't close its trade
+    (`note`), after 19 GeckoTerminal lookups or, pump.fun answering, RESCUE_AFTER_S after its trigger. The bot's
+    tertiary is data/shadow_rescue.ChainRescue: it answers from reads it makes in the background, never on the
+    book's pass. The source of each coin's last answer is kept (`candle_src`,
     `grad_src`, `last_source`) so the book can stamp its trades. Everything else (trades, tapes, 1-second candles)
     goes to the primary unchanged."""
 
     name = "shadow-data"
 
     def __init__(self, primary, secondary, mode: str = "fallback", after_s: float = PRIMARY_AFTER_S,
-                 retry_s: float = PRIMARY_RETRY_S, clock: Callable[[], float] = time.time, tertiary=None) -> None:
+                 retry_s: float = PRIMARY_RETRY_S, clock: Callable[[], float] = time.time, tertiary=None,
+                 store=None) -> None:
         self.primary, self.secondary, self.mode, self.tertiary = primary, secondary, mode, tertiary
+        self.store = store   # Nov 22: the lookup counts and the book's verdicts are kept here (one fallback saves)
         self.after_s, self.retry_s, self.clock = after_s, retry_s, clock
         self.chain_answers = 0
         self.down_since: float | None = None
@@ -220,14 +306,65 @@ class ShadowDataFallback:
 
     def _rescue(self, mint: str) -> bool:
         """Whether the chain answers for this coin: GeckoTerminal gave up on it, or has been asked about it
-        RESCUE_AFTER_LOOKUPS times without returning a single candle."""
+        RESCUE_AFTER_LOOKUPS times and either never returned a single candle or (Nov 22) the book's replay says its
+        candles can't close the trade."""
         if self.tertiary is None:
             return False
         sec = self.secondary
         if mint in getattr(sec, "given_up", ()):
             return True
+        if getattr(sec, "_lookups", {}).get(mint, 0) < RESCUE_AFTER_LOOKUPS:
+            return False
+        if mint in getattr(sec, "stuck", {}):
+            return True
         hit = getattr(sec, "_candles", {}).get(mint)
-        return getattr(sec, "_lookups", {}).get(mint, 0) >= RESCUE_AFTER_LOOKUPS and not (hit and hit[2])
+        return not (hit and hit[2]) and mint not in getattr(sec, "answered", ())
+
+    def _rescue_primary(self, mint: str, now: float) -> bool:
+        """Nov 22: pump.fun's swap-api answers for this coin, but the book's replay says its candles can't close the
+        trade, RESCUE_AFTER_S after its trigger (when GeckoTerminal's 19th lookup would have been). Before, such a trade
+        waited for ever: the other sources were asked only while swap-api failed."""
+        if self.tertiary is None or self.mode != "fallback":
+            return False
+        why, trig, src = getattr(self.secondary, "stuck", {}).get(mint, (None, 0.0, None))
+        # "chain": the chain's own answer couldn't close it either: it stays with the chain's tries
+        return bool(why) and src in (SOURCE_PUMPFUN, "chain") and now - trig >= RESCUE_AFTER_S
+
+    def note(self, mint: str, why: str | None, trigger_ts: float, done: bool = False, looked: bool = False) -> None:
+        """The book's replay after a lookup (ShadowBook.resolve_once): closed (`done`), or open, with why its
+        candles can't close it whatever the time (`why`; None: time will). Kept for the rescue; the chain's reader is
+        told too (an answer of its own that didn't close the trade is read again at its next try)."""
+        src = self.source(mint)
+        stuck = getattr(self.secondary, "stuck", None)
+        if isinstance(stuck, dict):
+            if why and not done:
+                stuck[mint] = (why, float(trigger_ts), src)
+            else:
+                stuck.pop(mint, None)
+        tell = getattr(self.tertiary, "note", None)
+        if tell is not None:
+            tell(mint, why, done, src, looked)
+
+    def save_state(self, now: float, open_mints) -> bool:
+        """The open trades' lookup counts and verdicts into the journal, every SAVE_EVERY_S (the book's pass calls
+        it); the chain's reader keeps its own. Returns whether it wrote."""
+        sec = self.secondary
+        if self.store is None or not hasattr(sec, "snapshot") or now - getattr(sec, "_saved_at", -1e18) < SAVE_EVERY_S:
+            return False
+        sec._saved_at = now
+        self.store.kv_set(LOOKUPS_KEY, {"v": 1, "at": round(now, 1), "coins": sec.snapshot(open_mints)})
+        return True
+
+    def restore_state(self, trades, now: float) -> tuple[int, int]:
+        """At the start: the journal's counts back, and the open trades it kept none for seeded from their age
+        (GeckoShadowApi.seed). Returns (restored, seeded)."""
+        sec = self.secondary
+        if not hasattr(sec, "restore"):
+            return 0, 0
+        saved = (self.store.kv_get(LOOKUPS_KEY) or {}) if self.store is not None else {}
+        restored = sec.restore(saved.get("coins") or {})
+        seeded = sum(1 for t in trades if not t.done and sec.seed(t.mint, t.ts, now))
+        return restored, seeded
 
     async def _chain(self, name: str, mint: str, *args, **kw):
         # GeckoTerminal can't score this coin: its own on-chain trades do, on the chain's schedule (NotDue passes)
@@ -251,6 +388,8 @@ class ShadowDataFallback:
 
     async def _call(self, name: str, mint: str, *args, **kw):
         now = self.clock()
+        if self._rescue_primary(mint, now):
+            return await self._chain(name, mint, *args, **kw)
         if self.mode == "gecko" or (self.on_fallback and now < self.retry_at):
             return await self._secondary(name, mint, *args, **kw)
         try:

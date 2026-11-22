@@ -1430,6 +1430,8 @@ class Engine:
             return await self._boost_pending_check([], now)
         self._boost_fails = 0
         self._opp_scan(now, "scans")
+        src_key = f"scans_{source}" if source in ("board", "chain", "list") else "scans_other"
+        self._opp_up[src_key] = self._opp_up.get(src_key, 0) + 1   # Nov 22: where the scans' coins came from (counts)
         coins = [c for c in coins if isinstance(c, dict)]   # a null row broke every scan it sat on (Oct 26 chaos test)
         self._rec("on_scan", coins, now)   # before this scan's looks: a look's path starts at the next scan
         entries = await self._boost_pending_check(coins, now)
@@ -1616,6 +1618,10 @@ class Engine:
         missing = sum(1 for c in need if curves.get(c["mint"]) is None)
         if missing:
             self._opp_up["curve_missing"] = self._opp_up.get("curve_missing", 0) + missing
+            # Nov 22, counts only: which of them the RPC didn't answer (a batch that raised) and which it answered
+            # without pump.fun's standard SOL curve (re-read every SCAN_CURVE_RETRY_S while on the board)
+            key = "curve_missing_failed" if failed else "curve_missing_answered"
+            self._opp_up[key] = self._opp_up.get(key, 0) + missing
         if failed:
             return
         for c in need:
@@ -2735,8 +2741,10 @@ class Engine:
         last_ok = self.shadow.last_resolved_at or self._health_started
         if overdue and now - last_ok > STUCK_RESOLVER_S and now - self._stuck_warned_at > STUCK_RESOLVER_S:
             self._stuck_warned_at = now
-            msg = (f"{len(overdue)} BOOST shadow trades are over an hour old and unresolved: pump.fun's candle "
-                   f"lookups keep failing, so the switch is working from stale results.")
+            # Nov 22: the old text blamed pump.fun's candles whatever the source; say how long none has worked
+            msg = (f"{len(overdue)} BOOST shadow trades are over an hour old and unresolved: no candle lookup "
+                   f"(pump.fun, GeckoTerminal or the chain's answers) has worked for {(now - last_ok) / 60:.0f} "
+                   f"min, so the switch is working from stale results.")
             log.warning(msg)
             self.store.event("error", msg, ts=now)
             await self.notifier.send("error", msg)

@@ -20,6 +20,7 @@ from ..constants import (
     TOKEN_PROGRAM,
 )
 from ..utils.http import ApiError, HttpApi
+from ..utils.usage import METER
 
 
 class RpcError(ApiError):
@@ -119,7 +120,11 @@ class SolanaRpc(HttpApi):
             raise RpcError(f"{method}: empty response")
         if "error" in resp:
             err = resp["error"]
-            raise RpcError(f"{method}: {err.get('message', err)}", body=str(err))
+            try:   # counted (Nov 22); a count that fails is dropped
+                METER.status(getattr(self, "meter_tag", None) or self.name, "rpc_error")
+            except Exception:
+                pass
+            raise RpcError(f"{method}: {err.get('message', err) if isinstance(err, dict) else err}", body=str(err))
         return resp.get("result")
 
     async def get_mint_info(self, mint: str) -> MintInfo | None:

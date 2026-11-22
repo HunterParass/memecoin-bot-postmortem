@@ -1596,15 +1596,14 @@ class ShadowBook:
         for t in touched:
             t.checks += 1
             api = self.record_api if t.done else self.api  # settling variants of a resolved trade can wait
+            open_before = not t.done
             try:
                 g = self._grad.get(t.mint, t.graduated_at)
                 if g is None:
                     g = await api.graduated_at(t.mint)
                     if g is not None:
                         self._grad[t.mint] = g
-                # only the candles after the trigger matter; a short window stays under the 1,000-candle limit
-                created_ms = int(max(t.created_at or 0.0, t.ts - 3600) * 1000)
-                candles = await api.candles(t.mint, created_ms, min(now, t.ts + HOLD_S + 120))
+                candles = await api.candles(t.mint, *self.candle_window(t, now))
             except Exception as exc:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
                 continue
@@ -1666,9 +1665,49 @@ class ShadowBook:
             elif g is None and now - t.ts >= SLOW_CHECK_AFTER_S and (
                     not candles or candles[-1][4] < NEAR_GRAD_FRAC * GRAD_PRICE_SOL):
                 self._next_check[t.mint] = now + SLOW_CHECK_EVERY_S
+            if open_before:
+                self._tell_rescue(api, t, candles, g)
         self._persist(touched)
         self.save(now)
+        save = getattr(self.api, "save_state", None)
+        if callable(save):   # the lookup counts kept across restarts (Nov 22): a journal write every few minutes
+            try:
+                save(now, {t.mint for t in self.trades if not t.done})
+            except Exception as exc:
+                log.debug("shadow lookups not saved: %s", exc)
         return closed
+
+    def candle_window(self, t: ShadowTrade, now: float) -> tuple[int, float]:
+        """(created_ms, before_s) of a trade's candle lookup: only the candles after the trigger matter, and a short
+        window stays under the 1,000-candle limit (also the chain rescue's window, data/shadow_rescue.py)."""
+        return int(max(t.created_at or 0.0, t.ts - 3600) * 1000), min(now, t.ts + HOLD_S + 120)
+
+    def cant_close(self, t: ShadowTrade, candles: list[tuple], g: float | None) -> str | None:
+        """Why an open trade's candles can never close it, whatever the time (Nov 22, the owner's yes: the chain
+        rescue asks this): none at all; none after the graduation minute of a coin the book knows graduated; or
+        the buy rule's replay with all the time in the world still open (nothing after its entry). None when more
+        time would close it on these candles. A read only: the replay that scores the trade is unchanged."""
+        if not candles:
+            return "no candles"
+        if g is not None and g < t.ts + HOLD_S and not any(c[0] >= g - g % 60 + 60 for c in candles):
+            return "no pool candles"
+        r = replay_variant(t.ts, t.price_sol, t.frac, t.features, ShadowVariant(), candles, g, float("inf"),
+                           self.costs, self.stop_pct, self.exit_after_s, self.curve_time_stop_s, with_exit=True,
+                           default_entry_frac=self.cfg.buy_frac, skip_mayhem=self.cfg.skip_mayhem,
+                           entry_on_close=self.cfg.buy_check_s > 0)
+        return "nothing after its entry" if r is None else None
+
+    def _tell_rescue(self, api, t: ShadowTrade, candles: list[tuple], g: float | None) -> None:
+        """The fallback is told how this lookup left an open trade (data/gecko_shadow.ShadowDataFallback.note):
+        closed, or why its candles can't close it. Nothing comes back into the trade."""
+        note = getattr(api, "note", None)
+        if not callable(note):
+            return
+        try:
+            why = None if t.done else self.cant_close(t, candles, g)
+            note(t.mint, why, t.ts, t.done, bot_would_buy(t, strict=True))
+        except Exception as exc:
+            log.debug("shadow trade %s: rescue note: %s", t.symbol, exc)
 
     @property
     def record_api(self):
@@ -3718,6 +3757,14 @@ class ShadowBook:
         chain = sum(t.features.get("candle_src") == "chain" for t in recent if t.closed)
         if chain:   # ...and the coin's own on-chain trades scored the ones GeckoTerminal gave up on (Nov 9)
             line += f"; from on-chain trades (GeckoTerminal gave up): {chain}"
+        # Nov 22, counts only: pump.fun's own candles (swap-api answering) and the triggers still open, so a fall in
+        # GeckoTerminal's count can be told from swap-api answering again or from nothing being scored
+        own = sum(t.features.get("candle_src") == "pumpfun" for t in recent if t.closed)
+        if own:
+            line += f"; from pump.fun's own candles: {own}"
+        still = sum(1 for t in recent if not t.done)
+        if still:
+            line += f"; not scored yet: {still}"
         return line
 
     def tape_coverage_line(self, now: float, since: str = "2026-10-30") -> str | None:
