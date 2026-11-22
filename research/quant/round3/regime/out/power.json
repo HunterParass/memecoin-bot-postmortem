@@ -1,0 +1,35 @@
+{
+ "n1_q995_line": 3.3283218606339977,
+ "rhos": {
+  "1.0": {
+   "median_lift": 3.43823575081324,
+   "share_ge_2": 1.0,
+   "share_ge_line": 1.0,
+   "share_bar_wo_nulls": 0.0
+  },
+  "0.8": {
+   "median_lift": 2.9894947245012564,
+   "share_ge_2": 0.846,
+   "share_ge_line": 0.342,
+   "share_bar_wo_nulls": 0.0
+  },
+  "0.6": {
+   "median_lift": 2.155325434467857,
+   "share_ge_2": 0.546,
+   "share_ge_line": 0.122,
+   "share_bar_wo_nulls": 0.002
+  },
+  "0.4": {
+   "median_lift": 1.2969652666140443,
+   "share_ge_2": 0.281,
+   "share_ge_line": 0.048,
+   "share_bar_wo_nulls": 0.025
+  },
+  "0.2": {
+   "median_lift": 0.7970140076503891,
+   "share_ge_2": 0.144,
+   "share_ge_line": 0.016,
+   "share_bar_wo_nulls": 0.036
+  }
+ }
+}
