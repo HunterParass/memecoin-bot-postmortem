@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 
 from .net import NET
+from .pressure import PRESSURE
 from .ratelimit import RateLimiter
 from .usage import METER
 
@@ -24,6 +25,14 @@ def _host(url: str) -> str:
         return httpx.URL(url).host
     except Exception:
         return ""
+
+
+def _count(client: str, kind: str) -> None:
+    """One answer's status into the meter (Nov 22): a count that fails is dropped, never a request's problem."""
+    try:
+        METER.status(client, kind)
+    except Exception as exc:
+        log.debug("usage meter: %s", exc)
 
 
 class ApiError(RuntimeError):
@@ -44,6 +53,9 @@ class HttpApi:
     # a reset time read against a PC clock hours behind, froze the SOL price call and with it the scan and the
     # positions loops while the heartbeat stayed fresh (the Oct 26 chaos test); the caller's own retry takes over.
     max_retry_wait_s: float | None = 30.0
+    # Nov 22 (utils/pressure.py): a reader nothing trades on (history by block time: the same answer whenever it lands)
+    # yields to the others on a shared host. Set on the instance where the client is made (cli._run)
+    background: bool = False
 
     def __init__(
         self,
@@ -79,22 +91,36 @@ class HttpApi:
         url = path if path.startswith("http") else f"{self.base_url}{path}"
         hdrs = {**self.headers, **(headers or {})}
         last_exc: Exception | None = None
+        tag, host = getattr(self, "meter_tag", None) or self.name, _host(url)
         for attempt in range(self.max_retries + 1):
+            if self.background:
+                # Nov 22 (utils/pressure.py): a background reader waits out a 429 back-off and shares one bucket on
+                # the RPC node, so the scanner's and the exits' requests go first. It only ever waits here
+                try:
+                    await PRESSURE.gate(host)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    log.debug("rpc pressure: %s", exc)
             await self.limiter.acquire()
             # counted per client and method, retries too: each one costs the provider's quota (Oct 26, round 4).
             # A count that fails is dropped: the meter never stands in a request's way
             try:
-                METER.request(getattr(self, "meter_tag", None) or self.name, method, path, json, url)
+                METER.request(tag, method, path, json, url)
             except Exception as exc:
                 log.debug("usage meter: %s", exc)
             try:
                 resp = await self.client.request(method, url, params=params, json=json, headers=hdrs)
             except (httpx.TransportError, httpx.TimeoutException) as exc:
-                NET.fail(str(exc), _host(url))
+                NET.fail(str(exc), host)
+                _count(tag, "timeout" if isinstance(exc, httpx.TimeoutException) else "transport")
                 last_exc = exc
                 await asyncio.sleep(self._backoff(attempt))
                 continue
-            NET.ok(_host(url))  # any HTTP answer, even an error status, proves the connection works
+            NET.ok(host)  # any HTTP answer, even an error status, proves the connection works
+            _count(tag, str(resp.status_code))   # Nov 22: every answer by status, for the doctor (counts only)
+            if resp.status_code == 429:
+                PRESSURE.hit(host)   # any client's 429 pauses the background readers of this host first
             if resp.status_code == 404 and allow_404:
                 return None
             if resp.status_code in RETRY_STATUSES and attempt < self.max_retries:

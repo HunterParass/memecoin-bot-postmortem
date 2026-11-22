@@ -43,8 +43,9 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from ..constants import PUMP_AMM_PROGRAM, SOL_MINT, TOKEN_PROGRAM
+from ..utils.pressure import PRESSURE
 from ..utils.usage import KV_KEY as USAGE_KEY
-from ..utils.usage import METER, budget_tight, cycle_bounds, project
+from ..utils.usage import METER, budget_tight, cycle_bounds, host_of, project
 from .chain_candles import BUY_EVENT, SELL_EVENT
 from .chain_tape import CREDITS_PER_100, TRADE_EVENT, _page, event_payloads
 from .pool_price import bonding_curve_address, canonical_pool
@@ -343,8 +344,12 @@ class ChainPaths:
         """Why the reads wait (None: they may go). Recording only: a path read a day late is the same path."""
         st = self.state(now)
         why, day = None, None
+        host = host_of(getattr(self.rpc, "base_url", "") or "")
         if budget_tight():
             why = "the month's RPC budget is tight"
+        elif host and PRESSURE.paused_s(host) > 0:
+            # Nov 22 (utils/pressure.py): the node answered 429 just now; the scanner's and the exits' reads go first
+            why = "the RPC node answered 429: background reads pause"
         elif now < self._hold_until:
             why = self._hold_why
         else:

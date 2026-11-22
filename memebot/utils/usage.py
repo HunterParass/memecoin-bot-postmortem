@@ -96,6 +96,10 @@ class UsageMeter:
         self.counts: Counter = Counter()       # (client, method) -> requests
         self.billed: Counter = Counter()       # (client, method) -> credits, the billed node's only
         self.ws_bytes: Counter = Counter()     # client -> bytes received on a billed websocket
+        # Nov 22: every answer by client and status ("200", "429", ... "timeout", "transport", "rpc_error": a JSON-RPC
+        # error in an HTTP 200), and the event loop's stalls (watch_loop): the doctor's 24 h lines, counts only
+        self.statuses: Counter = Counter()
+        self.lag_max, self.lag_over1, self.lag_over5 = 0.0, 0, 0
         self.since = since
         self.peak_rps, self._sec, self._sec_n = 0, -1, 0
 
@@ -123,6 +127,34 @@ class UsageMeter:
             self._sec_n = self._sec_n + 1 if sec == self._sec else 1
             self._sec = sec
             self.peak_rps = max(self.peak_rps, self._sec_n)
+
+    def status(self, client: str, kind: str) -> None:
+        """One answer's status (utils.http, SolanaRpc.call): counted, never raising."""
+        try:
+            self.statuses[(client, kind)] += 1
+        except Exception:
+            pass
+
+    def second_count(self) -> int:
+        """Requests to the billed node in the current second (utils.pressure: background waits past YIELD_AT)."""
+        return self._sec_n if int(self.clock()) == self._sec else 0
+
+    def note_lag(self, lag_s: float) -> None:
+        self.lag_max = max(self.lag_max, lag_s)
+        self.lag_over1 += lag_s >= 1.0
+        self.lag_over5 += lag_s >= 5.0
+
+    async def watch_loop(self, every_s: float = 1.0) -> None:
+        """The engine's runner (Nov 22): how late a 1 s sleep wakes is how long something held the event loop; the
+        longest and the count over 1 s and 5 s go into each hour's row. A measurement only."""
+        loop = asyncio.get_running_loop()
+        while True:
+            at = loop.time()
+            await asyncio.sleep(every_s)
+            try:
+                self.note_lag(max(0.0, loop.time() - at - every_s))
+            except Exception:
+                pass
 
     def add_credits(self, client: str, method: str, credits: float) -> None:
         """Credits a call cost beyond its method's base price: Helius bills some by what they return (the full
@@ -153,6 +185,22 @@ class UsageMeter:
                "requests": {f"{c} {m}": n for (c, m), n in sorted(self.counts.items())},
                "billed": {f"{c} {m}": round(v, 1) for (c, m), v in sorted(self.billed.items())},
                **({"ws_bytes": dict(self.ws_bytes)} if self.ws_bytes else {})}
+        status: dict[str, dict[str, int]] = {}
+        for (c, k), n in sorted(self.statuses.items()):
+            status.setdefault(c, {})[k] = n
+        if status:
+            row["status"] = status
+        row["loop"] = {"max_s": round(self.lag_max, 2), "over_1s": self.lag_over1, "over_5s": self.lag_over5}
+        try:
+            from .pressure import PRESSURE
+
+            p = (PRESSURE.hits, PRESSURE.waits, PRESSURE.waited_s)
+            last = getattr(self, "_pressure_last", (0, 0, 0.0))
+            self._pressure_last = p
+            row["pressure"] = {"429s": p[0] - last[0], "background_waits": p[1] - last[1],
+                               "background_waited_s": round(p[2] - last[2], 1)}
+        except Exception:
+            pass
         m = _month(store, now, self.cycle_day)
         m["credits"] = round(m.get("credits", 0.0) + credits, 1)
         m["requests"] = m.get("requests", 0) + sum(self.counts.values())
@@ -269,6 +317,81 @@ def doctor_lines(store, api_cfg, now: float) -> list[tuple[bool | None, str]]:
         return [(None, f"{head}, on course for {_num(proj)}; no budget set (api.rpc_monthly_credits)")]
     return [(proj <= budget, f"{head}, on course for {_num(proj)} of {_num(budget)}" + (
         f": over budget, {top_line(m)} See research/RPC_BUDGET_OCT26.md" if proj > budget else ""))]
+
+
+def _rows_24h(store, now: float) -> list[dict]:
+    out = []
+    try:
+        for r in store.query("SELECT data FROM events WHERE kind = 'usage' AND ts >= ?", (now - RATE_WINDOW_S,)):
+            try:
+                d = json.loads(r["data"] or "{}")
+            except ValueError:
+                continue
+            if isinstance(d, dict):
+                out.append(d)
+    except Exception as exc:
+        log.debug("usage rows: %s", exc)
+    return out
+
+
+WEB_APIS = (("pumpfun", "pump.fun's board"), ("pumpswap-api", "pump.fun's swap-api"),
+            ("geckoterminal", "GeckoTerminal"))
+
+
+def answer_lines(store, now: float) -> list[tuple[bool | None, str]]:
+    """`memebot doctor` (Nov 22): the last 24 h's answers by client and status from the hourly rows, the RPC node's
+    failures (429, timeout, other), the web APIs' statuses, the 429 back-off's waits and the event loop's stalls.
+    Counts only; nothing before Nov 22's update recorded them."""
+    rows = _rows_24h(store, now)
+    status: dict[str, Counter] = {}
+    loop_max, over1, over5, hits, waits, waited, covered = 0.0, 0, 0, 0, 0, 0.0, False
+    for d in rows:
+        for c, kinds in (d.get("status") or {}).items():
+            if isinstance(kinds, dict):
+                status.setdefault(c, Counter()).update({k: int(v) for k, v in kinds.items()})
+        lp = d.get("loop")
+        if isinstance(lp, dict):
+            covered = True
+            loop_max = max(loop_max, float(lp.get("max_s") or 0.0))
+            over1 += int(lp.get("over_1s") or 0)
+            over5 += int(lp.get("over_5s") or 0)
+        pr = d.get("pressure")
+        if isinstance(pr, dict):
+            hits += int(pr.get("429s") or 0)
+            waits += int(pr.get("background_waits") or 0)
+            waited += float(pr.get("background_waited_s") or 0.0)
+    if not status:
+        return [(None, "answers by status: none recorded in the last 24 h yet (the running bot writes them hourly "
+                       "from Nov 22's update)")]
+    out: list[tuple[bool | None, str]] = []
+    rpc = {c: n for c, n in status.items() if c.startswith("rpc")}
+    if rpc:
+        total = sum(sum(n.values()) for n in rpc.values())
+        cells, bad = [], 0
+        for c, n in sorted(rpc.items(), key=lambda kv: -sum(v for k, v in kv[1].items() if not k.startswith("2"))):
+            other = {k: v for k, v in n.items() if not k.startswith("2") and k not in ("429", "timeout")}
+            fail = n.get("429", 0) + n.get("timeout", 0) + sum(other.values())
+            if not fail:
+                continue
+            bad += fail
+            cells.append(f"{c} 429 {n.get('429', 0):,}, timeout {n.get('timeout', 0):,}, other {sum(other.values()):,}"
+                         + (" (" + ", ".join(f"{k} {v:,}" for k, v in sorted(other.items())) + ")" if other else ""))
+        text = f"RPC answers in the last 24 h: {total:,}, failed {bad:,}" + (": " + "; ".join(cells) if cells else "")
+        if hits or waits:
+            text += (f"; HTTP 429s seen {hits:,}, background readers waited {waits:,} times ({waited:,.0f} s in all) "
+                     f"so the scanner and the exits went first")
+        out.append((None if bad else True, text))
+    cells = []
+    for prefix, label_ in WEB_APIS:
+        for c, n in sorted(status.items()):
+            if c == prefix or c.startswith(prefix + ":"):
+                cells.append(f"{label_} ({c}) " + ", ".join(f"{k} {v:,}" for k, v in sorted(n.items())))
+    if cells:
+        out.append((None, "web answers in the last 24 h by status: " + "; ".join(cells)))
+    if covered:
+        out.append((None if over5 else True, f"event loop in the last 24 h: longest stall {loop_max:.1f} s, "
+                                             f"{over1:,} over 1 s, {over5:,} over 5 s"))
+    return out
 
 
 # Shared by every API client in the process (see utils.http), like utils.net.NET.

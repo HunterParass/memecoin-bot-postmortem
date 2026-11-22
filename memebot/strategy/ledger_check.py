@@ -68,24 +68,42 @@ def decision_clocks(store) -> tuple[bool | None, str]:
     return (not bad, f"decisions: {len(rows)}, {sent} with an order sent; {bad} with their clocks out of order")
 
 
-def uptime_records(store) -> tuple[bool | None, str]:
-    """The scanner's "up" records: each from before to, and none overlapping the one before it."""
+def uptime_records(store, now: float | None = None) -> tuple[bool | None, str]:
+    """The scanner's "up" records: each from before to, and none overlapping the one before it. With `now` (Nov 22,
+    counts only): the last 24 h's scans by where their coins came from and its curve reads that came back without a
+    curve, split into those the RPC didn't answer (a batch that failed) and those it answered without pump.fun's
+    standard SOL curve (only the board's rows are read on-chain: the feed's carry the reserves)."""
     rows = _rows(store, "SELECT data FROM events WHERE kind = 'opp' AND message = 'up' ORDER BY ts, id")
     spans, bad, missed = [], 0, 0
+    day: dict[str, int] = {}
     for r in rows:
         try:
             d = json.loads(r["data"])
             spans.append((float(d["from"]), float(d["to"])))
             missed += int(d.get("curve_missing") or 0)
-        except (TypeError, ValueError, KeyError):
+            if now is not None and float(d["to"]) >= now - 86400:
+                for k, v in d.items():
+                    if k.startswith(("scans_", "curve_missing")) and isinstance(v, (int, float)):
+                        day[k] = day.get(k, 0) + int(v)
+        except (TypeError, ValueError, KeyError, AttributeError):
             bad += 1
     spans.sort()
     bad += sum(1 for a, z in spans if z < a)
     overlap = sum(1 for (a1, z1), (a2, z2) in zip(spans, spans[1:]) if a2 < z1 - 0.5)
     if not rows:
         return None, "scanner uptime records: none yet"
-    return (not bad and not overlap, f"scanner uptime records: {len(rows)}; {overlap} overlapping, {bad} malformed; "
-                                     f"{missed} on-chain curve reads didn't answer")
+    line = (f"scanner uptime records: {len(rows)}; {overlap} overlapping, {bad} malformed; {missed} on-chain curve "
+            f"reads didn't answer")
+    if now is not None and day:
+        src = ", ".join(f"{k[6:]} {v:,}" for k, v in sorted(day.items()) if k.startswith("scans_"))
+        line += f"; last 24 h: {day.get('curve_missing', 0):,}"
+        if "curve_missing_failed" in day or "curve_missing_answered" in day:
+            line += (f" ({day.get('curve_missing_failed', 0):,} in batches the RPC refused or timed out, "
+                     f"{day.get('curve_missing_answered', 0):,} answered without pump.fun's standard SOL curve, read "
+                     f"again each minute while on the board)")
+        if src:
+            line += f", scans by source {src}"
+    return not bad and not overlap, line
 
 
 def certification(store, fingerprint: str | None, now: float) -> tuple[bool | None, str]:
@@ -182,5 +200,5 @@ def graduates(store) -> tuple[bool | None, str]:
 
 def journal_checks(store, cfg, now: float, fingerprint: str | None = None) -> list[tuple[bool | None, str]]:
     wait_s = cfg.strategies.boost.buy_wait_minutes * 60
-    return [watch_ends(store, now, wait_s), decision_clocks(store), uptime_records(store),
+    return [watch_ends(store, now, wait_s), decision_clocks(store), uptime_records(store, now),
             certification(store, fingerprint, now), decision_paths(store, now), graduates(store)]

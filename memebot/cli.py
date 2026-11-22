@@ -213,6 +213,10 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
     market, dex, jup, rpc, creators, clients = build_live_components(cfg, secrets, store)
     # every request counted, the RPC's credits against the month's budget (Oct 26, round 4: utils/usage.py)
     METER.configure(cfg.api.rpc_url, cfg.api.rpc_monthly_credits, cfg.api.rpc_cycle_day, cfg.api.rpc_throttle, store)
+    from .utils.pressure import PRESSURE
+
+    # Nov 22: the background readers share one bucket on the billed node and yield a busy second to the others
+    PRESSURE.billed_host, PRESSURE.second_count = METER.billed_host, METER.second_count
     d = cfg.discovery
     stream = None
     if d.pumpportal_new_tokens or d.pumpportal_migrations or cfg.strategies.copytrade.enabled:
@@ -338,20 +342,26 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             from .data.geckoterminal import GeckoTerminal
 
             gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.4, timeout_s=max(cfg.api.timeout_s, 30.0))
+            gt.meter_tag = "geckoterminal:shadow"   # Nov 22: its answers by status in the doctor, apart from the others
             clients.append(gt)
             gecko, bcfg = GeckoShadowApi(gt), cfg.strategies.boost
             chain = None
             if bcfg.shadow_chain_rescue:   # Nov 9: a coin GeckoTerminal gives up on is scored from its on-chain trades
                 from .data.chain_candles import ChainCandles
+                from .data.shadow_rescue import ChainRescue
                 from .data.solana_rpc import SolanaRpc
 
                 candle_rpc = SolanaRpc(cfg.api.rpc_url, 0.3 if PUBLIC_RPC_HOST in cfg.api.rpc_url else 2.0,
                                        timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=1)
                 candle_rpc.meter_tag = "rpc:candles"
+                candle_rpc.background = True   # Nov 22: yields to the scanner and the exits (utils/pressure.py)
                 clients.append(candle_rpc)
-                chain = ChainCandles(candle_rpc, scheduled=True)
+                # Nov 22: read in the background, one coin at a time and paced (data/shadow_rescue.py); the book's
+                # pass only asks and never waits for the chain
+                chain = ChainRescue(ChainCandles(candle_rpc), store)
+                engine.extra_runners.append(chain.run)
             book_api = ShadowDataFallback(swap_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s,
-                                          tertiary=chain)
+                                          tertiary=chain, store=store)
             book_record = ShadowDataFallback(record_api, gecko, bcfg.shadow_data_source, bcfg.shadow_fallback_after_s,
                                              tertiary=chain)
         holder_rpc = None
@@ -370,6 +380,20 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
         engine.pumpswap = swap_api
         engine.shadow = boost_book(cfg, store, api=book_api, costs=CostModel(cfg.execution), rpc=holder_rpc,
                                    record_api=book_record)
+        if hasattr(book_api, "restore_state"):
+            # Nov 22: the lookup counts kept in the journal come back (a restart no longer starts a coin's 19 over),
+            # and the trades open before this version are seeded from their age; the chain's reader learns the book
+            import time as _time
+
+            if getattr(book_api, "tertiary", None) is not None:
+                book_api.tertiary.book = engine.shadow
+            try:
+                restored, seeded = book_api.restore_state(engine.shadow.trades, _time.time())
+                if restored or seeded:
+                    console.print(f"BOOST: shadow lookups kept for {restored} coin(s), {seeded} open trade(s) seeded "
+                                  f"from their age")
+            except Exception as exc:   # the counts start afresh: nothing else depends on them
+                console.print(f"[yellow]BOOST: the shadow lookups kept in the journal couldn't be read ({exc})[/]")
         if cfg.strategies.boost.chain_tape and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
             # Nov 6: the tape and the crowd at the buy from the chain while pump.fun's list refuses (Helius only:
             # getTransactionsForAddress), on a client of its own
@@ -378,6 +402,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
 
             tape_rpc = SolanaRpc(cfg.api.rpc_url, 1.0, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=1)
             tape_rpc.meter_tag = ChainTape.meter_tag
+            tape_rpc.background = True   # Nov 22: history by block time: yields to trading (utils/pressure.py)
             clients.append(tape_rpc)
             engine.shadow.tape_chain = ChainTape(tape_rpc)
         from .utils.usage import host_of
@@ -390,6 +415,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
 
             dpath_rpc = SolanaRpc(cfg.api.rpc_url, 1.0, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=1)
             dpath_rpc.meter_tag = ChainPaths.meter_tag
+            dpath_rpc.background = True   # Nov 22: yields to the scanner and the exits (utils/pressure.py)
             clients.append(dpath_rpc)
             engine.shadow.path_chain = ChainPaths(dpath_rpc, store)
         engine.boost_scanner = BoostScanner(cfg.strategies.boost, already_seen=engine.shadow.seen())
@@ -402,6 +428,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
             bb_rpc = SolanaRpc(cfg.api.rpc_url, 0.5 if PUBLIC_RPC_HOST in cfg.api.rpc_url else 1.0,
                                timeout_s=cfg.api.timeout_s, max_retries=0)
             bb_rpc.meter_tag = "rpc:buyback"
+            bb_rpc.background = True   # Nov 22: nothing in the trading reads it: yields (utils/pressure.py)
             clients.append(bb_rpc)
             engine.buyback_watch = BuybackWatch(store, bb_rpc, bc.buyback_watch_per_hour)
             if bc.crowd_watch and PUBLIC_RPC_HOST not in cfg.api.rpc_url:
@@ -411,6 +438,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
                 # its own slow client: a coin's ~30 reads wait for nothing the bot trades on
                 cw_rpc = SolanaRpc(cfg.api.rpc_url, 0.5, timeout_s=max(cfg.api.timeout_s, 30.0), max_retries=0)
                 cw_rpc.meter_tag = "rpc:crowd"
+                cw_rpc.background = True   # Nov 22: likewise
                 clients.append(cw_rpc)
                 engine.crowd_watch = CrowdWatch(store, cw_rpc, ChainTape(cw_rpc))
         if bc.pump_channel_watch:
@@ -498,6 +526,7 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
     if emailer is not None:
         engine.extra_runners.append(emailer.run)
     engine.extra_runners.append(lambda: METER.run(store, notifier))   # hourly into the journal, an alert past budget
+    engine.extra_runners.append(METER.watch_loop)   # Nov 22: the event loop's stalls into the same rows (a measurement)
     engine.heartbeat_alarm = bool(secrets.heartbeat_url)   # the start message says so when it isn't set
     if secrets.heartbeat_url:
         from .notify.heartbeat import Heartbeat
@@ -2579,6 +2608,34 @@ def telegram_checks(cfg, get=None) -> list[tuple[bool | None, str]]:
     return out
 
 
+def error_summary(rows, top: int = 3, max_len: int = 400) -> str:
+    """The doctor's "errors in the last 24 h" (Nov 22): the error events grouped by their words (numbers aside: the
+    hourly "N shadow trades ... unresolved" alarm differs only in its counts), the commonest first, each the latest
+    one's whole text (the Nov 22 doctor's cut it at 80 characters) and how many times. Keys and addresses are taken
+    out (utils/scrub.py). Rows: (message, ts), oldest first."""
+    import re
+
+    from rich.markup import escape
+
+    from .utils.scrub import scrub
+
+    groups: dict[str, list] = {}
+    for r in rows:
+        msg = str(r["message"] or "")
+        g = groups.setdefault(re.sub(r"\d[\d.,:]*", "N", msg), [0, msg])
+        g[0] += 1
+        g[1] = msg   # rows come oldest first: the latest one's text stands for the group
+    if not groups:
+        return "none"
+    cells = []
+    for n, msg in sorted(groups.values(), key=lambda g: -g[0])[:top]:
+        text = scrub(msg)
+        text = text if len(text) <= max_len else text[:max_len - 3] + "..."
+        cells.append(f"{escape(text)} ({n})")
+    more = len(groups) - top
+    return "; ".join(cells) + (f"; and {more} other kind(s)" if more > 0 else "")
+
+
 def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]]:
     """Doctor's checks as (section, ok, text), ok None for a note: cmd_doctor prints them, `memebot today`
     (memebot/today.py) keeps the FIX lines and a few health numbers. Mechanics only (see the comments inside)."""
@@ -2667,8 +2724,9 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
 
             # Nov 7: the ones the bot's look bought count in the certification as lost until they are scored
             looked = sum(1 for t in overdue if bot_would_buy(t, strict=True))
-            # Nov 12: under a day old the chain rescue is still trying (3 tries, 6 h apart); older ones were given up
-            # until the next restart (the tries are kept in memory), so a growing "older" count is the one to fix
+            # Nov 12: under a day old the chain rescue is still trying (3 tries, 6 h apart). Nov 22: the counts are kept
+            # in the journal and the chain reads in the background (the rescue's own line below), so a growing
+            # "older" count means the rescue is waiting (its allowance) or its reads fail
             young = sum(1 for t in overdue if now - t.ts < 86400)
             line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}"
                  + (f" ({young} under a day old: still being tried; {len(overdue) - young} older)" if overdue else "")
@@ -2682,6 +2740,10 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
             rec = book.recording_line(now)
             if rec:
                 line(None, rec.strip())
+            from .data.shadow_rescue import doctor_line as rescue_line
+
+            if (rescue := rescue_line(store, now)) is not None:   # Nov 22: the chain rescue's counts and credits
+                line(*rescue)
             if cfg.mode == "live":   # real money needs to know; paper buys whatever the gate says
                 on, why = book.gate(now)
                 line(None, f"BOOST trading is {'ON' if on else 'OFF'}: {why}")
@@ -2720,10 +2782,13 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
 
         for ok, text in usage_lines(store, cfg.api, now):   # the month's RPC credits against the budget (Oct 26)
             line(ok, text)
-        errors = store.query("SELECT message, COUNT(*) n FROM events WHERE kind='error' AND ts >= ? "
-                             "GROUP BY message ORDER BY n DESC LIMIT 3", (now - 86400,))
-        line(not errors, "errors in the last 24 h: " + ("none" if not errors else
-                                                          "; ".join(f"{r['message'][:80]} ({r['n']})" for r in errors)))
+        from .utils.usage import answer_lines
+
+        for ok, text in answer_lines(store, now):   # Nov 22: the last 24 h's answers by client and status, the loop
+            line(ok, text)
+        errors = store.query("SELECT message, ts FROM events WHERE kind='error' AND ts >= ? ORDER BY ts",
+                             (now - 86400,))
+        line(not errors, "errors in the last 24 h: " + error_summary(errors))
         rec = store.kv_get("reconcile")   # live only: the engine's last wallet-vs-positions check
         if rec:
             orphans = sorted((rec.get("orphans") or {}).items(), key=lambda kv: -kv[1])
