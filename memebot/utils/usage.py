@@ -19,7 +19,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
+import sys
+import threading
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -76,6 +79,26 @@ def cycle_bounds(now: float, cycle_day: int = 1) -> tuple[float, float]:
     return start.timestamp(), end.timestamp()
 
 
+STALL_SAMPLE_S = 2.0      # a stall of the event loop this long has its place in the code counted (watch_loop)
+
+
+def stall_site(frame) -> str:
+    """Where a stalled event loop's thread is: the innermost frame in the bot's own code (memebot/..., function,
+    line), and the innermost one under it when that is elsewhere (sqlite3, json, ...). Code locations only."""
+    if frame is None:
+        return "unknown"
+    inner = f"{os.path.basename(frame.f_code.co_filename)}:{frame.f_code.co_name}"
+    f = frame
+    while f is not None:
+        path = f.f_code.co_filename.replace("\\", "/")
+        k = path.rfind("/memebot/")
+        if k >= 0 and not path.endswith("utils/usage.py"):
+            own = f"{path[k + 1:]}:{f.f_code.co_name}:{f.f_lineno}"
+            return own if f is frame else f"{own} > {inner}"
+        f = f.f_back
+    return inner
+
+
 def _num(x: float) -> str:
     return f"{x / 1e6:.2f}M" if x >= 1e6 else f"{x / 1e3:.0f}k" if x >= 1e4 else f"{x:,.0f}"
 
@@ -100,6 +123,11 @@ class UsageMeter:
         # error in an HTTP 200), and the event loop's stalls (watch_loop): the doctor's 24 h lines, counts only
         self.statuses: Counter = Counter()
         self.lag_max, self.lag_over1, self.lag_over5 = 0.0, 0, 0
+        lock = getattr(self, "_stall_lock", None)
+        if lock is None:
+            self._stall_lock = lock = threading.Lock()
+        with lock:
+            self.stall_sites: Counter = Counter()   # Nov 23: where the loop's thread was in a stall (watch_loop)
         self.since = since
         self.peak_rps, self._sec, self._sec_n = 0, -1, 0
 
@@ -144,15 +172,46 @@ class UsageMeter:
         self.lag_over1 += lag_s >= 1.0
         self.lag_over5 += lag_s >= 5.0
 
-    async def watch_loop(self, every_s: float = 1.0) -> None:
+    async def watch_loop(self, every_s: float = 1.0, sample_s: float = STALL_SAMPLE_S) -> None:
         """The engine's runner (Nov 22): how late a 1 s sleep wakes is how long something held the event loop; the
-        longest and the count over 1 s and 5 s go into each hour's row. A measurement only."""
+        longest and the count over 1 s and 5 s go into each hour's row. Nov 23 (the doctor: a 13.7 s stall, cause
+        unknown): a watcher thread looks, while a stall lasts past `sample_s`, at where the loop's thread is in the
+        bot's code (file, function, line: no data) and counts it. A measurement only."""
         loop = asyncio.get_running_loop()
-        while True:
-            at = loop.time()
-            await asyncio.sleep(every_s)
+        self._loop_thread, self._every, self._beat = threading.get_ident(), every_s, time.monotonic()
+        self._start_watchdog(sample_s)
+        try:
+            while True:
+                at = loop.time()
+                self._beat = time.monotonic()
+                await asyncio.sleep(every_s)
+                try:
+                    self.note_lag(max(0.0, loop.time() - at - every_s))
+                except Exception:
+                    pass
+        finally:
+            self._wd_stop = True
+
+    def _start_watchdog(self, sample_s: float) -> None:
+        wd = getattr(self, "_wd", None)
+        if wd is not None and wd.is_alive():
+            return
+        self._wd_stop = False
+        self._wd = threading.Thread(target=self._watchdog, args=(sample_s,), name="loop-stall-watch", daemon=True)
+        self._wd.start()
+
+    def _watchdog(self, sample_s: float) -> None:
+        sampled = None
+        while not self._wd_stop:
+            time.sleep(0.25)
+            beat = self._beat
+            if time.monotonic() - beat - self._every < sample_s or sampled == beat:
+                continue
+            sampled = beat   # once a stall
             try:
-                self.note_lag(max(0.0, loop.time() - at - every_s))
+                site = stall_site(sys._current_frames().get(self._loop_thread))
+                with self._stall_lock:
+                    self.stall_sites[site] += 1
             except Exception:
                 pass
 
@@ -191,6 +250,15 @@ class UsageMeter:
         if status:
             row["status"] = status
         row["loop"] = {"max_s": round(self.lag_max, 2), "over_1s": self.lag_over1, "over_5s": self.lag_over5}
+        with self._stall_lock:
+            if self.stall_sites:
+                row["loop"]["sites"] = dict(self.stall_sites.most_common(8))
+        try:
+            from .gt_budget import GT_BUDGET
+
+            row["gt_budget"] = GT_BUDGET.take_counts()   # Nov 23: GeckoTerminal's budget, by whom (counts only)
+        except Exception:
+            pass
         try:
             from .pressure import PRESSURE
 
@@ -345,6 +413,10 @@ def answer_lines(store, now: float) -> list[tuple[bool | None, str]]:
     rows = _rows_24h(store, now)
     status: dict[str, Counter] = {}
     loop_max, over1, over5, hits, waits, waited, covered = 0.0, 0, 0, 0, 0, 0.0, False
+    sites: dict[str, int] = {}
+    gt_sent: dict[str, int] = {}
+    gt_skipped: dict[str, int] = {}
+    gt_rows, gt_refusals, gt_rate = 0, 0, None
     for d in rows:
         for c, kinds in (d.get("status") or {}).items():
             if isinstance(kinds, dict):
@@ -355,11 +427,22 @@ def answer_lines(store, now: float) -> list[tuple[bool | None, str]]:
             loop_max = max(loop_max, float(lp.get("max_s") or 0.0))
             over1 += int(lp.get("over_1s") or 0)
             over5 += int(lp.get("over_5s") or 0)
+            for site, n in (lp.get("sites") or {}).items():
+                sites[site] = sites.get(site, 0) + int(n)
         pr = d.get("pressure")
         if isinstance(pr, dict):
             hits += int(pr.get("429s") or 0)
             waits += int(pr.get("background_waits") or 0)
             waited += float(pr.get("background_waited_s") or 0.0)
+        gb = d.get("gt_budget")
+        if isinstance(gb, dict):
+            gt_rows += 1
+            for k, n in (gb.get("sent") or {}).items():
+                gt_sent[k] = gt_sent.get(k, 0) + int(n)
+            for k, n in (gb.get("skipped") or {}).items():
+                gt_skipped[k] = gt_skipped.get(k, 0) + int(n)
+            gt_refusals += int(gb.get("refusals") or 0)
+            gt_rate = gb.get("per_min", gt_rate)
     if not status:
         return [(None, "answers by status: none recorded in the last 24 h yet (the running bot writes them hourly "
                        "from Nov 22's update)")]
@@ -388,9 +471,18 @@ def answer_lines(store, now: float) -> list[tuple[bool | None, str]]:
                 cells.append(f"{label_} ({c}) " + ", ".join(f"{k} {v:,}" for k, v in sorted(n.items())))
     if cells:
         out.append((None, "web answers in the last 24 h by status: " + "; ".join(cells)))
+    if gt_rows:   # Nov 23: GeckoTerminal's one budget, the shadow book first
+        line = ("GeckoTerminal's budget in the last 24 h: sent " + (", ".join(f"{k} {v:,}" for k, v in
+                                                                         sorted(gt_sent.items())) or "none")
+                + "; not sent " + (", ".join(f"{k} {v:,}" for k, v in sorted(gt_skipped.items())) or "none")
+                + f"; 429s {gt_refusals:,}" + (f"; its rate now {float(gt_rate):.0f} a minute" if gt_rate else ""))
+        out.append((None, line))
     if covered:
-        out.append((None if over5 else True, f"event loop in the last 24 h: longest stall {loop_max:.1f} s, "
-                                             f"{over1:,} over 1 s, {over5:,} over 5 s"))
+        text = f"event loop in the last 24 h: longest stall {loop_max:.1f} s, {over1:,} over 1 s, {over5:,} over 5 s"
+        if sites:   # Nov 23: where the loop's thread was during the stalls (code locations, counted)
+            text += "; where it stalled: " + ", ".join(f"{k} ({v})" for k, v in
+                                                       sorted(sites.items(), key=lambda kv: -kv[1])[:4])
+        out.append((None if over5 else True, text))
     return out
 
 

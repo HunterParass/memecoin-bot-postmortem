@@ -25,6 +25,7 @@ import logging
 import math
 import statistics
 import time
+from collections import deque
 from pathlib import Path
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -1072,6 +1073,34 @@ def bot_would_buy(t, strict: bool = False) -> bool:
     return decision_class(t.decision) in ("bought", "account") and (rc == "pass" or (rc is None and not strict))
 
 
+_SOURCES = (("pumpswap-api", "swap-api"), ("geckoterminal", "GeckoTerminal"), ("rpc", "the chain"))
+
+
+def lookup_failure(exc: BaseException) -> str | None:
+    """Nov 23: what a shadow lookup's exception says, in words: None for a scheduled skip (not due yet, queued for the
+    chain, given up, our own GeckoTerminal budget's turn), else what failed ("GeckoTerminal refusing (429)",
+    "swap-api gone (410)", "GeckoTerminal HTTP 404", ...). Counts and kinds only."""
+    from ..data.gecko_shadow import NotDue
+    from ..utils.gt_budget import GtBusy
+
+    if isinstance(exc, GtBusy):
+        return "GeckoTerminal refusing (429)" if exc.kind == "backoff" else None
+    if isinstance(exc, NotDue):
+        return None
+    text = str(exc)
+    who = next((w for prefix, w in _SOURCES if text.startswith(prefix)), type(exc).__name__)
+    status = getattr(exc, "status", None)
+    if status == 429:
+        return f"{who} refusing (429)"
+    if status == 410:
+        return f"{who} gone (410)"
+    if status:
+        return f"{who} HTTP {status}"
+    if "failed after retries" in text:
+        return f"{who} not answering (timeouts)"
+    return f"{who} {type(exc).__name__}" if who != type(exc).__name__ else who
+
+
 SMALL_BUYS_SOL = 0.5     # coin types at the buy (Ideas #198): the climb's average buy below this
 ONE_WALLET_PCT = 40.0    # ...or one wallet did more than this share of the climb's buying
 ONE_BUY_LAUNCH_SOL = 20.0   # ...or it got most of the way in a single buy this big (often the launch itself)
@@ -1447,6 +1476,8 @@ class ShadowBook:
         self._policy_tries: dict[tuple[str, str], int] = {}   # (mint, policy key) -> passes that couldn't score it
         self._next_check: dict[str, float] = {}  # mint -> next lookup of a slow open trade (SLOW_CHECK_EVERY_S)
         self.last_resolved_at: float | None = None   # last successful candle lookup (caller's clock)
+        # Nov 23: each lookup's outcome ("ok", "skip" or what failed), the last few hours, for the stuck alarm
+        self._lookups_seen: deque = deque(maxlen=20_000)
         self.model = None                            # GradModel: scores each trigger once its tape is in
         self._model_retry_at = 0.0
         # a reader (boost_book without an api: the report, live-check) keeps all_trades' parse of the store while the
@@ -1587,7 +1618,11 @@ class ShadowBook:
         todo = [t for t in self.trades if now - t.ts >= 90 and (
             not t.done and now >= self._next_check.get(t.mint, 0.0)
             or t.done and now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t))]
-        todo.sort(key=lambda t: (t.done, t.checks))  # open trades first: the switch depends on them
+        from ..utils.gt_budget import GT_PRIORITY, LOOK, SHADOW, VARIANTS
+
+        # open trades first: the switch depends on them; Nov 23: the bot's look buys first among those asked as often
+        # (the certification counts them as lost until scored), and first for GeckoTerminal's budget (GT_PRIORITY)
+        todo.sort(key=lambda t: (t.done, t.checks, not bot_would_buy(t, strict=True)))
         closed = 0
         # up to CLOSED_CHECKS resolved trades a pass (settling their variants), through the slow client: kept
         # for them even when 20+ trades are open, or they would never settle at a 24/7 trigger rate
@@ -1597,6 +1632,7 @@ class ShadowBook:
             t.checks += 1
             api = self.record_api if t.done else self.api  # settling variants of a resolved trade can wait
             open_before = not t.done
+            prio = GT_PRIORITY.set(VARIANTS if t.done else LOOK if bot_would_buy(t, strict=True) else SHADOW)
             try:
                 g = self._grad.get(t.mint, t.graduated_at)
                 if g is None:
@@ -1606,7 +1642,11 @@ class ShadowBook:
                 candles = await api.candles(t.mint, *self.candle_window(t, now))
             except Exception as exc:
                 log.debug("shadow trade %s: lookup failed: %s", t.symbol, exc)
+                self._lookup_failed(api, t, exc, now, open_before)
                 continue
+            finally:
+                GT_PRIORITY.reset(prio)
+            self._lookups_seen.append((now, "ok"))
             self.last_resolved_at = now
             if not t.done or t.fill_model < FILL_MODEL:
                 was_done = t.done
@@ -1676,6 +1716,34 @@ class ShadowBook:
             except Exception as exc:
                 log.debug("shadow lookups not saved: %s", exc)
         return closed
+
+    def _lookup_failed(self, api, t: ShadowTrade, exc: BaseException, now: float, open_before: bool) -> None:
+        """Nov 23: a lookup that raised. A scheduled skip (not due, queued for the chain, our own GeckoTerminal budget)
+        is no failure; anything else is kept for the stuck-lookups alarm and, an open trade's, told to the fallback
+        (a trade whose lookups keep failing goes to the chain ~7 h after its trigger). Never raises."""
+        try:
+            why = lookup_failure(exc)
+            self._lookups_seen.append((now, why or "skip"))
+            note = getattr(api, "note_failure", None) if why and open_before else None
+            if callable(note):
+                note(t.mint, why, t.ts)
+        except Exception as e:
+            log.debug("shadow trade %s: failure note: %s", t.symbol, e)
+
+    def lookup_failures(self, since: float) -> tuple[int, int, dict[str, int]]:
+        """(lookups that worked, skipped, {why: failures}) since `since` (the stuck-lookups alarm, Engine)."""
+        ok = skipped = 0
+        why: dict[str, int] = {}
+        for at, kind in self._lookups_seen:
+            if at < since:
+                continue
+            if kind == "ok":
+                ok += 1
+            elif kind == "skip":
+                skipped += 1
+            else:
+                why[kind] = why.get(kind, 0) + 1
+        return ok, skipped, why
 
     def candle_window(self, t: ShadowTrade, now: float) -> tuple[int, float]:
         """(created_ms, before_s) of a trade's candle lookup: only the candles after the trigger matter, and a short

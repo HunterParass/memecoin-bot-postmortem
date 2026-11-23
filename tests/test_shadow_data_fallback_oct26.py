@@ -145,8 +145,10 @@ async def test_fallback_switches_after_the_primary_has_failed_for_a_while_and_ba
     # swap-api answers again: back to it, and the stamp says so
     w.primary = FakeSwapApi(grad=NOW + 61.0, rows=[(NOW, 1, 1, 1, 1)])
     clock.t = NOW + 500
-    assert await w.graduated_at(mint) == NOW + 61.0 and w.last_source == "pumpfun" and not w.on_fallback
+    assert await w.graduated_at(mint) == NOW + 61.0 and w.last_source == "pumpfun"
+    assert w.on_fallback   # Nov 23: its pool record answering says nothing of its candles (it 404'd while they 410'd)
     assert await w.candles(mint, 0, clock.t) == [(NOW, 1, 1, 1, 1)] and w.source(mint) == "pumpfun"
+    assert not w.on_fallback   # its candles did: back to it
 
 
 async def test_fallback_modes():

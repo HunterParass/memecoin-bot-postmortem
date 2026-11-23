@@ -109,11 +109,10 @@ async def test_the_19_lookup_rescue_when_the_candles_end_at_the_entry():
     assert not st.done and not api._rescue(t.mint) and gecko.stuck[t.mint][0] == "nothing after its entry"
     await drive(book, gecko, clock, t.mint, RESCUE_AFTER_LOOKUPS)
     assert api._rescue(t.mint) and not st.done
-    clock.t += 60
-    await book.resolve_once(clock.t)        # the pass only asks: queued, nothing read, the trade still open
+    # the pass only asked: queued (GeckoTerminal still asked meanwhile), nothing read, the trade still open
     assert t.mint in rescue.wants and chain.requests == 0 and not st.done
     assert await rescue.once(clock.t)       # the background read
-    clock.t += 60
+    clock.t += 600                          # the trade's next slow check
     assert await book.resolve_once(clock.t) == 1
     assert st.done and st.reason == "sold into BOOST" and st.features["candle_src"] == "chain"
     assert clock.t - t.ts < 7.5 * 3600      # scored at ~7 h, not ~29 h
@@ -267,9 +266,9 @@ async def test_a_trade_pump_funs_candles_cant_close_goes_to_the_chain_at_7_hours
     while clock.t < T + RESCUE_AFTER_S + 600:
         clock.t += 600
         await book.resolve_once(clock.t)
-    assert t.mint in rescue.wants and gecko.stuck[t.mint][2] in ("pumpfun", "chain") and not gecko._lookups
+    assert t.mint in rescue.wants and gecko.stuck[t.mint][2] == "pumpfun" and not gecko._lookups
     assert await rescue.once(clock.t)
-    await book.resolve_once(clock.t + 60)
+    await book.resolve_once(clock.t + 600)
     assert st.done and st.features["candle_src"] == "chain"
 
 
