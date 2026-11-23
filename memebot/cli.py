@@ -343,6 +343,11 @@ async def _run(cfg: Config, secrets: Secrets, config_path: str | None = None) ->
 
             gt = GeckoTerminal(cfg.api.geckoterminal_base_url, rate_per_s=0.4, timeout_s=max(cfg.api.timeout_s, 30.0))
             gt.meter_tag = "geckoterminal:shadow"   # Nov 22: its answers by status in the doctor, apart from the others
+            from .utils.gt_budget import GT_BUDGET
+
+            # Nov 23: the process's one GeckoTerminal budget, the shadow book's trades first and the follow-ups from
+            # what's left; a 429 backs everything off instead of a 20-60 s wait inside each request
+            gt.budget = GT_BUDGET
             clients.append(gt)
             gecko, bcfg = GeckoShadowApi(gt), cfg.strategies.boost
             chain = None

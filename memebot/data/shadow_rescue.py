@@ -62,6 +62,7 @@ class Want:
     credits: float = 0.0
     retry: bool = False                 # the book's replay on the last read still couldn't close it
     result: tuple | None = field(default=None, repr=False)   # (g, candles, read_at)
+    why: str = "candles can't close it"   # Nov 23: why it was sent (ShadowDataFallback.why_rescued)
 
 
 def refused(exc: BaseException) -> bool:
@@ -122,6 +123,18 @@ class ChainRescue:
         if w.gave_up:
             raise NotDue(f"{self.name}: {w.mint[:8]} given up after {CHAIN_TRIES} reads")
         raise NotDue(f"{self.name}: {w.mint[:8]} queued for the chain")
+
+    def want(self, mint: str, created_ms: int | None = None, before_s: float | None = None,
+             why: str | None = None) -> bool:
+        """Nov 23: the fallback queues a coin (if the book holds an open trade of it) and learns whether the chain has
+        answered it yet; until then it goes on asking the other sources (GeckoTerminal), whichever answers first."""
+        try:
+            w = self._want(mint, created_ms, before_s)
+        except NotDue:
+            return False
+        if why:
+            w.why = why
+        return w.result is not None
 
     async def graduated_at(self, mint: str) -> float | None:
         return self._answer(self._want(mint))[0]
@@ -348,10 +361,13 @@ class ChainRescue:
                 from ..strategy.boost import bot_would_buy
 
                 looks = sum(1 for _, t in q if t is not None and bot_would_buy(t, strict=True))
+            why: dict[str, int] = {}
+            for w, _ in q:
+                why[w.why] = why.get(w.why, 0) + 1
             self.store.kv_set(KV_KEY, {
                 "v": 1, "at": round(now, 1), "day": st["day"], "credits": st["credits"],
                 "coins_read": st.get("coins_read", 0), "hours": st["hours"], "allowance": st.get("allowance"),
-                "paused": self.paused(now), "waiting": len(q), "waiting_looks": looks,
+                "paused": self.paused(now), "waiting": len(q), "waiting_looks": looks, "waiting_why": why,
                 "coins": {m: [w.tries, round(w.next_at, 1), int(w.gave_up), round(w.credits, 1), round(w.asked_at, 1)]
                           for m, w in self.wants.items()}})
         except Exception as exc:
@@ -376,7 +392,8 @@ def doctor_line(store, now: float) -> tuple[bool | None, str] | None:
     line = (f"shadow rescue from the chain, last 24 h: {asked:.0f} coins read, {tot('scored'):.0f} trades scored "
             f"({tot('scored_looks'):.0f} the bot's look bought), {tot('failed'):.0f} reads failed or refused, "
             f"{credits:,.0f} credits" + (f" (~{credits / asked:,.0f} a coin)" if asked else "")
-            + f"; waiting {st.get('waiting', 0)} ({st.get('waiting_looks', 0)} look buys)"
+            + f"; waiting {st.get('waiting', 0)} ({st.get('waiting_looks', 0)} look buys"
+            + "".join(f"; {n} {k}" for k, n in sorted((st.get("waiting_why") or {}).items())) + ")"
             + (f", {gave_up} given up after {CHAIN_TRIES} reads" if gave_up else ""))
     if st.get("day"):
         line += (f"; today ({st['day']}) {float(st.get('credits') or 0):,.0f} of {st.get('allowance') or DAY_CREDITS:,}"

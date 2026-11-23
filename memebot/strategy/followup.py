@@ -28,6 +28,7 @@ TRIES = 6                        # answers without candles before it's given up
 RETRY_S = 3600.0                 # a failed read waits an hour: a site block (Cloudflare, Oct 22) passes
 MAX_RETRY_S = 6 * 3600.0         # ...doubling to this while the site stays blocked
 GIVE_UP_S = 7 * 86400.0          # a request that keeps failing is given up a week after the graduation
+PICK_FROM = 200                  # Nov 23: the due rows looked at for the shadow book's coins first
 SUMMARY_VERSION = 2
 
 
@@ -57,30 +58,44 @@ def summarize(candles: list[tuple], graduated_at: float) -> dict | None:
     return out
 
 
-async def followups_once(store, api, now: float, max_n: int = 2) -> int:
+async def followups_once(store, api, now: float, max_n: int = 2, prefer=None) -> int:
     """Read the 24 h follow-up of up to `max_n` graduations that are due; returns how many got one. An answer without
     candles is tried again RETRY_S later, TRIES times in all, then given up. A failed request (a site block) waits
     RETRY_S, doubling to MAX_RETRY_S, and is given up only GIVE_UP_S after the graduation (the twelfth review, Oct 26:
-    six hourly tries lost every graduate that came due in a block longer than 6 h, as Oct 16's 16 h one)."""
+    six hourly tries lost every graduate that came due in a block longer than 6 h, as Oct 16's 16 h one). Nov 23:
+    GeckoTerminal's budget skipping one (GtBusy: nothing sent) ends the pass with nothing counted; the mints in
+    `prefer` (the shadow book's) go first among the due ones."""
     if api is None or not hasattr(api, "candles"):
         return 0
+    from ..utils.gt_budget import FOLLOWUP, GT_PRIORITY, GtBusy
+
     got = 0
-    for mint, g, data in store.graduates_due(now - DUE_AFTER_S, now, max_n):
-        try:
-            first = await api.candles(mint, int(g * 1000), g + WINDOW_S)
-            second = await api.candles(mint, int((g + WINDOW_S) * 1000), g + FOLLOW_S + 60)
-        except Exception as exc:
-            log.debug("graduate follow-up of %s: %s", mint, exc)
-            data["fails"] = int(data.get("fails", 0)) + 1
-            wait = min(MAX_RETRY_S, RETRY_S * 2 ** (data["fails"] - 1))
-            store.graduate_update(mint, data, done=now - g >= GIVE_UP_S, next_try=now + wait)
-            continue
-        summary = summarize(list({c[0]: c for c in list(first) + list(second)}.values()), g)
-        if summary is None:
-            data["tries"] = int(data.get("tries", 0)) + 1
-            store.graduate_update(mint, data, done=data["tries"] >= TRIES, next_try=now + RETRY_S)
-            continue
-        data["after24"] = summary
-        store.graduate_update(mint, data, done=True)
-        got += 1
+    due = store.graduates_due(now - DUE_AFTER_S, now, max(max_n, PICK_FROM))
+    if prefer:   # Nov 23: the coins the bot's rule triggered on first (the graduates test, #351, reads those)
+        due.sort(key=lambda row: row[0] not in prefer)
+    # Nov 23: GeckoTerminal's budget gives these only what the shadow book's trades leave (utils/gt_budget.py)
+    prio = GT_PRIORITY.set(FOLLOWUP)
+    try:
+        for mint, g, data in due[:max_n]:
+            try:
+                first = await api.candles(mint, int(g * 1000), g + WINDOW_S)
+                second = await api.candles(mint, int((g + WINDOW_S) * 1000), g + FOLLOW_S + 60)
+            except GtBusy:
+                break   # no request was sent: nothing counted, the row is due again at the next pass
+            except Exception as exc:
+                log.debug("graduate follow-up of %s: %s", mint, exc)
+                data["fails"] = int(data.get("fails", 0)) + 1
+                wait = min(MAX_RETRY_S, RETRY_S * 2 ** (data["fails"] - 1))
+                store.graduate_update(mint, data, done=now - g >= GIVE_UP_S, next_try=now + wait)
+                continue
+            summary = summarize(list({c[0]: c for c in list(first) + list(second)}.values()), g)
+            if summary is None:
+                data["tries"] = int(data.get("tries", 0)) + 1
+                store.graduate_update(mint, data, done=data["tries"] >= TRIES, next_try=now + RETRY_S)
+                continue
+            data["after24"] = summary
+            store.graduate_update(mint, data, done=True)
+            got += 1
+    finally:
+        GT_PRIORITY.reset(prio)
     return got

@@ -110,6 +110,34 @@ class GeckoTerminal(HttpApi):
     def __init__(self, base_url: str, rate_per_s: float = 0.3, **kw: Any) -> None:
         kw.setdefault("max_retries", 4)
         super().__init__(base_url, rate_per_s, headers={"accept": "application/json"}, **kw)
+        # Nov 23 (utils/gt_budget.py): the shadow book's client takes the process's one budget, by priority, and a
+        # 429 skips (GtBusy) instead of waiting 20-60 s inside the request; the other clients are counted in it
+        self.budget = None
+
+    @property
+    def no_429_retry(self) -> bool:
+        return self.budget is not None
+
+    async def request(self, method: str, path: str, **kw: Any) -> Any:
+        from ..utils.gt_budget import GT_BUDGET, GT_PRIORITY
+
+        if self.budget is not None:
+            await self.budget.take(GT_PRIORITY.get())
+        else:
+            try:
+                GT_BUDGET.note(GT_PRIORITY.get())
+            except Exception:
+                pass
+        return await super().request(method, path, **kw)
+
+    def _answered(self, resp) -> None:
+        """Every answer (Nov 23): a 429 backs the whole process's GeckoTerminal budget off, anything else ends it."""
+        from ..utils.gt_budget import GT_BUDGET
+
+        if resp.status_code == 429:
+            GT_BUDGET.refused(self._retry_after(resp))
+        else:
+            GT_BUDGET.answered()
 
     async def new_pools(self, page: int = 1, network: str = "solana") -> list[GtPool]:
         d = await self.get(f"/networks/{network}/new_pools", params={"page": page})

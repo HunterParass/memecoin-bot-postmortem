@@ -56,6 +56,8 @@ class HttpApi:
     # Nov 22 (utils/pressure.py): a reader nothing trades on (history by block time: the same answer whenever it lands)
     # yields to the others on a shared host. Set on the instance where the client is made (cli._run)
     background: bool = False
+    # Nov 23: a client whose caller skips and comes back later (utils/gt_budget.py) gets a 429 back at once, no retry
+    no_429_retry: bool = False
 
     def __init__(
         self,
@@ -121,9 +123,14 @@ class HttpApi:
             _count(tag, str(resp.status_code))   # Nov 22: every answer by status, for the doctor (counts only)
             if resp.status_code == 429:
                 PRESSURE.hit(host)   # any client's 429 pauses the background readers of this host first
+            try:
+                self._answered(resp)   # a client's own bookkeeping of every answer (GeckoTerminal's budget, Nov 23)
+            except Exception as exc:
+                log.debug("%s answer hook: %s", self.name, exc)
             if resp.status_code == 404 and allow_404:
                 return None
-            if resp.status_code in RETRY_STATUSES and attempt < self.max_retries:
+            if resp.status_code in RETRY_STATUSES and attempt < self.max_retries and not (
+                    resp.status_code == 429 and self.no_429_retry):
                 wait = self._retry_after(resp)
                 if wait is None and resp.status_code == 429 and self.rate_limit_wait_s:
                     wait = self.rate_limit_wait_s * (1 + attempt)
@@ -150,6 +157,9 @@ class HttpApi:
                 return None
             return resp.json()
         raise ApiError(f"{self.name} {method} {path} failed after retries: {last_exc}")
+
+    def _answered(self, resp: httpx.Response) -> None:
+        """Every HTTP answer, before it is read (a hook: nothing here)."""
 
     async def get(self, path: str, **kw: Any) -> Any:
         return await self.request("GET", path, **kw)

@@ -26,6 +26,7 @@ import logging
 import time
 from typing import Callable
 
+from ..utils.gt_budget import GtBusy
 from ..utils.http import ApiError
 from .pool_price import bonding_curve_address, canonical_pool
 
@@ -61,9 +62,14 @@ def lookup_ages(n: int) -> list[float]:
     return out
 
 
-# a trade pump.fun's own candles answer for (GeckoTerminal never asked) is sent to the chain this long after its
-# trigger when the book says its candles can't close it: when the 19th GeckoTerminal lookup would have been (~7 h)
+# Nov 23 (the owner's doctor: swap-api answers 410, GeckoTerminal refuses most requests, the rescue never fired): the
+# chain answers for an open trade this long after its trigger (when the 19th GeckoTerminal lookup would have been,
+# ~7 h) whatever the source, when its candles can't close it or its lookups keep failing: none has worked for
+# FAIL_RESCUE_S (or none ever)
 RESCUE_AFTER_S = FIRST_AFTER_S + lookup_ages(RESCUE_AFTER_LOOKUPS)[-1]
+FAIL_RESCUE_S = 2 * 3600.0
+GONE_RETRY_S = 3600.0    # swap-api answered 410 Gone: asked again this often (to see it come back)
+MIX_S = 60.0             # a lookup's graduation and its candles come from the same source
 
 
 class NotDue(ApiError):
@@ -116,8 +122,11 @@ class GeckoShadowApi:
         self.given_up: set[str] = set()
         # Nov 22: shared by the book's two fallbacks and kept in the journal with the counts (ShadowDataFallback):
         self.answered: set[str] = set()               # mints GeckoTerminal has returned at least one candle for
-        self.stuck: dict[str, tuple[str, float, str]] = {}   # mint -> (why its candles can't close it, trigger, source)
+        self.stuck: dict[str, tuple] = {}    # mint -> (why, trigger, source, kind: "cant_close" or "failing")
+        self.ok_at: dict[str, float] = {}    # Nov 23: mint -> its last lookup that worked (any source)
         self._saved_at = -1e18
+        self._undo: dict[str, tuple] = {}
+        self._pruned_at = -1e18
 
     @staticmethod
     def spacing(age_s: float) -> float:
@@ -142,16 +151,37 @@ class GeckoShadowApi:
             self.given_up.add(mint)
             log.warning("shadow book: GeckoTerminal never answered for %s in %d lookups: given up", mint, MAX_LOOKUPS)
             raise NotDue(f"{self.name}: {mint[:8]} given up")
+        # Nov 23: kept so a lookup GeckoTerminal's budget didn't let out (GtBusy: nothing sent) is given back
+        self._undo[mint] = (self._lookups.get(mint), self._not_before.get(mint), mint in self._first, now)
         first = self._first.setdefault(mint, now)
         self._lookups[mint] = n
         self._not_before[mint] = now + self.spacing(now - first)
         self._grace[mint] = now + GRACE_S
-        if len(self._first) > 2000:
+        if len(self._first) > 2000 and now - self._pruned_at >= 60.0:   # Nov 23: once a minute, not every lookup
+            self._pruned_at = now
             self._prune(now)
 
+    def _give_back(self, mint: str) -> None:
+        """The lookup admitted last (within its grace) sent nothing: the budget skipped it. Its count, its place in
+        the schedule and its grace are given back, so a skip never spends one of the 40 or moves the next one an
+        hour on."""
+        undo = self._undo.pop(mint, None)
+        if undo is None or self.clock() - undo[3] > GRACE_S + 60.0:
+            return
+        n, nb, had_first, _ = undo
+        for d, v in ((self._lookups, n), (self._not_before, nb)):
+            if v is None:
+                d.pop(mint, None)
+            else:
+                d[mint] = v
+        if not had_first:
+            self._first.pop(mint, None)
+        self._grace.pop(mint, None)
+
     def _prune(self, now: float) -> None:
-        for m in [m for m, (_, trig, _) in self.stuck.items() if now - trig > 30 * 86400.0]:
+        for m in [m for m, rec in self.stuck.items() if now - rec[1] > 30 * 86400.0]:
             del self.stuck[m]   # past the book's 30 days: its trade is gone
+            self.ok_at.pop(m, None)
         # a trade still open and stuck keeps its counts (the rescue reads them), however old
         old = [m for m, t in self._first.items() if now - t > PRUNE_S and m not in self.stuck]
         for m in old:
@@ -178,7 +208,11 @@ class GeckoShadowApi:
     async def graduated_at(self, mint: str) -> float | None:
         now = self.clock()
         self._admit(mint, now)
-        g = await self._pool_record(mint, now)
+        try:
+            g = await self._pool_record(mint, now)
+        except GtBusy:
+            self._give_back(mint)
+            raise
         self._grace[mint] = self.clock() + GRACE_S   # the caller's next request for this coin (its candles) is free
         return g
 
@@ -189,15 +223,20 @@ class GeckoShadowApi:
         hit = self._candles.get(mint)
         if hit is not None and now - hit[0] <= GRACE_S and hit[1] >= before_s:
             return hit[2]
-        g = await self._pool_record(mint, now)
-        before = int(before_s) + 1   # GeckoTerminal answers the newest `limit` candles that start before this
-        self.requests += 1
-        curve = await self.gt.ohlcv(bonding_curve_address(mint), "minute", 1, before=before, limit=limit,
-                                    currency="token")
-        pool: list = []
-        if g is not None:
+        try:
+            g = await self._pool_record(mint, now)
+            before = int(before_s) + 1   # GeckoTerminal answers the newest `limit` candles that start before this
             self.requests += 1
-            pool = await self.gt.ohlcv(canonical_pool(mint), "minute", 1, before=before, limit=limit, currency="token")
+            curve = await self.gt.ohlcv(bonding_curve_address(mint), "minute", 1, before=before, limit=limit,
+                                        currency="token")
+            pool: list = []
+            if g is not None:
+                self.requests += 1
+                pool = await self.gt.ohlcv(canonical_pool(mint), "minute", 1, before=before, limit=limit,
+                                           currency="token")
+        except GtBusy:
+            self._give_back(mint)
+            raise
         out = merge_candles(curve, pool, since_s=created_ms / 1000 - 60)
         now = self.clock()   # the answers took a while: the grace runs from here (a second window follows at once)
         self._candles[mint] = (now, before_s, out)
@@ -210,14 +249,14 @@ class GeckoShadowApi:
 
     def snapshot(self, mints) -> dict:
         """These coins' schedule as kept in the journal: mint -> [lookups, first, next due, given up, answered, why
-        stuck, trigger, the stuck candles' source]."""
+        stuck, trigger, the stuck candles' source, its kind, the last lookup that worked]."""
         out = {}
         for m in mints:
-            if m not in self._lookups and m not in self.stuck:
+            if m not in self._lookups and m not in self.stuck and m not in self.ok_at:
                 continue
-            why, trig, src = self.stuck.get(m, (None, None, None))
+            why, trig, src, kind = self.stuck.get(m, (None, None, None, None))
             out[m] = [self._lookups.get(m, 0), self._first.get(m), self._not_before.get(m), int(m in self.given_up),
-                      int(m in self.answered), why, trig, src]
+                      int(m in self.answered), why, trig, src, kind, self.ok_at.get(m)]
         return out
 
     def restore(self, saved: dict) -> int:
@@ -225,7 +264,8 @@ class GeckoShadowApi:
         n = 0
         for m, row in (saved or {}).items():
             try:
-                lookups, first, nxt, gave_up, answered, why, trig, src = row
+                lookups, first, nxt, gave_up, answered, why, trig, src = row[:8]
+                kind, ok = (row[8], row[9]) if len(row) >= 10 else ("cant_close", None)   # Nov 22's rows: verdicts
                 if lookups:
                     self._lookups[m] = max(int(lookups), self._lookups.get(m, 0))
                 if first is not None:
@@ -233,7 +273,9 @@ class GeckoShadowApi:
                 if nxt is not None:
                     self._not_before[m] = max(float(nxt), self._not_before.get(m, 0.0))
                 if why:
-                    self.stuck[m] = (str(why), float(trig or 0.0), str(src or ""))
+                    self.stuck[m] = (str(why), float(trig or 0.0), str(src or ""), str(kind or "cant_close"))
+                if ok is not None:
+                    self.ok_at[m] = float(ok)
             except (TypeError, ValueError):
                 continue
             if gave_up:
@@ -285,6 +327,8 @@ class ShadowDataFallback:
         self.candle_src: dict[str, str] = {}
         self.grad_src: dict[str, str] = {}
         self.fallback_answers = 0
+        self.gone_seen, self.gone_until = False, 0.0   # Nov 23: swap-api answered 410 Gone (asked again hourly)
+        self._grad_primary_at: dict[str, float] = {}
 
     def __getattr__(self, name: str):
         if name.startswith("_"):
@@ -304,46 +348,79 @@ class ShadowDataFallback:
         self.last_source = src
         (self.grad_src if name == "graduated_at" else self.candle_src)[mint] = src
 
-    def _rescue(self, mint: str) -> bool:
-        """Whether the chain answers for this coin: GeckoTerminal gave up on it, or has been asked about it
-        RESCUE_AFTER_LOOKUPS times and either never returned a single candle or (Nov 22) the book's replay says its
-        candles can't close the trade."""
+    def _rescue(self, mint: str, now: float | None = None) -> bool:
+        """Whether the chain answers for this coin: GeckoTerminal gave up on it; or (Nov 23) its trade is
+        RESCUE_AFTER_S past its trigger and either the book's replay says its candles can't close it, or its lookups
+        keep failing (no lookup has worked for FAIL_RESCUE_S, or none ever: GeckoTerminal refusing, swap-api gone);
+        or (Nov 9, 22) GeckoTerminal has been asked about it RESCUE_AFTER_LOOKUPS times without a candle or with
+        candles that can't close it."""
         if self.tertiary is None:
             return False
         sec = self.secondary
         if mint in getattr(sec, "given_up", ()):
             return True
+        now = self.clock() if now is None else now
+        rec = getattr(sec, "stuck", {}).get(mint)
+        if rec is not None and now - rec[1] >= RESCUE_AFTER_S:
+            if rec[3] == "cant_close":
+                return True
+            ok = getattr(sec, "ok_at", {}).get(mint)
+            if ok is None or now - ok >= FAIL_RESCUE_S:
+                return True
         if getattr(sec, "_lookups", {}).get(mint, 0) < RESCUE_AFTER_LOOKUPS:
             return False
-        if mint in getattr(sec, "stuck", {}):
+        if rec is not None and rec[3] == "cant_close":
             return True
         hit = getattr(sec, "_candles", {}).get(mint)
         return not (hit and hit[2]) and mint not in getattr(sec, "answered", ())
 
-    def _rescue_primary(self, mint: str, now: float) -> bool:
-        """Nov 22: pump.fun's swap-api answers for this coin, but the book's replay says its candles can't close the
-        trade, RESCUE_AFTER_S after its trigger (when GeckoTerminal's 19th lookup would have been). Before, such a trade
-        waited for ever: the other sources were asked only while swap-api failed."""
-        if self.tertiary is None or self.mode != "fallback":
-            return False
-        why, trig, src = getattr(self.secondary, "stuck", {}).get(mint, (None, 0.0, None))
-        # "chain": the chain's own answer couldn't close it either: it stays with the chain's tries
-        return bool(why) and src in (SOURCE_PUMPFUN, "chain") and now - trig >= RESCUE_AFTER_S
+    def why_rescued(self, mint: str) -> str:
+        """The rescue's reason for a coin, for its queue's counts."""
+        sec = self.secondary
+        if mint in getattr(sec, "given_up", ()):
+            return "given up by GeckoTerminal"
+        rec = getattr(sec, "stuck", {}).get(mint)
+        return "candles can't close it" if rec is None or rec[3] == "cant_close" else "lookups failing"
+
+    def _chain_ready(self, name: str, mint: str, args: tuple) -> bool:
+        """The bot's chain reader (ChainRescue) is asked for the coin (queued if it hasn't read it) and answers only
+        once it has; meanwhile the other sources go on being asked: whichever answers first scores the trade. An
+        inline reader (ChainCandles: the research, the Nov 9 tests) always answers."""
+        want = getattr(self.tertiary, "want", None)
+        if want is None:
+            return True
+        window = (args[0], args[1]) if name == "candles" and len(args) >= 2 else (None, None)
+        return bool(want(mint, *window, why=self.why_rescued(mint)))
 
     def note(self, mint: str, why: str | None, trigger_ts: float, done: bool = False, looked: bool = False) -> None:
-        """The book's replay after a lookup (ShadowBook.resolve_once): closed (`done`), or open, with why its
-        candles can't close it whatever the time (`why`; None: time will). Kept for the rescue; the chain's reader is
-        told too (an answer of its own that didn't close the trade is read again at its next try)."""
+        """The book's replay after a lookup that worked (ShadowBook.resolve_once): closed (`done`), or open, with why
+        its candles can't close it whatever the time (`why`; None: time will). Kept for the rescue; the chain's reader
+        is told too (an answer of its own that didn't close the trade is read again at its next try)."""
         src = self.source(mint)
-        stuck = getattr(self.secondary, "stuck", None)
+        sec = self.secondary
+        if isinstance(getattr(sec, "ok_at", None), dict):
+            sec.ok_at[mint] = self.clock()
+        stuck = getattr(sec, "stuck", None)
         if isinstance(stuck, dict):
             if why and not done:
-                stuck[mint] = (why, float(trigger_ts), src)
+                stuck[mint] = (why, float(trigger_ts), src, "cant_close")
             else:
                 stuck.pop(mint, None)
+            if done:
+                sec.ok_at.pop(mint, None)
         tell = getattr(self.tertiary, "note", None)
         if tell is not None:
             tell(mint, why, done, src, looked)
+
+    def note_failure(self, mint: str, reason: str, trigger_ts: float) -> None:
+        """Nov 23: a lookup of an open trade failed (a refusal, an error, a source that's gone; never a scheduled
+        skip). Kept for the rescue: a trade whose lookups keep failing goes to the chain RESCUE_AFTER_S after its
+        trigger. A verdict that its candles can't close it stands until a lookup that works says otherwise."""
+        stuck = getattr(self.secondary, "stuck", None)
+        if isinstance(stuck, dict):
+            rec = stuck.get(mint)
+            if rec is None or rec[3] != "cant_close":
+                stuck[mint] = (reason, float(trigger_ts), "", "failing")
 
     def save_state(self, now: float, open_mints) -> bool:
         """The open trades' lookup counts and verdicts into the journal, every SAVE_EVERY_S (the book's pass calls
@@ -357,13 +434,21 @@ class ShadowDataFallback:
 
     def restore_state(self, trades, now: float) -> tuple[int, int]:
         """At the start: the journal's counts back, and the open trades it kept none for seeded from their age
-        (GeckoShadowApi.seed). Returns (restored, seeded)."""
+        (GeckoShadowApi.seed). Nov 23: an open trade already RESCUE_AFTER_S past its trigger with no verdict and no
+        lookup on record that worked is one whose lookups kept failing (the Nov 23 doctor: swap-api gone, GeckoTerminal
+        refusing): it goes to the chain at once, GeckoTerminal still asked meanwhile. Returns (restored, seeded)."""
         sec = self.secondary
         if not hasattr(sec, "restore"):
             return 0, 0
         saved = (self.store.kv_get(LOOKUPS_KEY) or {}) if self.store is not None else {}
         restored = sec.restore(saved.get("coins") or {})
-        seeded = sum(1 for t in trades if not t.done and sec.seed(t.mint, t.ts, now))
+        seeded = 0
+        for t in trades:
+            if t.done:
+                continue
+            seeded += sec.seed(t.mint, t.ts, now)
+            if now - t.ts >= RESCUE_AFTER_S and t.mint not in sec.stuck and t.mint not in sec.ok_at:
+                sec.stuck[t.mint] = ("open past 7 h before this version", float(t.ts), "", "failing")
         return restored, seeded
 
     async def _chain(self, name: str, mint: str, *args, **kw):
@@ -374,27 +459,49 @@ class ShadowDataFallback:
         return out
 
     async def _secondary(self, name: str, mint: str, *args, **kw):
-        if self._rescue(mint):
+        inline = getattr(self.tertiary, "want", None) is None   # the Nov 9 inline reader (research, its tests)
+        if inline and self._rescue(mint):
             return await self._chain(name, mint, *args, **kw)
         try:
             out = await getattr(self.secondary, name)(mint, *args, **kw)   # NotDue passes through to the caller
         except NotDue:
-            if not self._rescue(mint):
+            if not (inline and self._rescue(mint)):
                 raise
             return await self._chain(name, mint, *args, **kw)
         self._stamp(name, mint, self.secondary.source)
         self.fallback_answers += 1
         return out
 
+    def _skip_primary(self, name: str, now: float) -> bool:
+        """swap-api isn't asked: the secondary only ("gecko"), it answered 410 Gone within GONE_RETRY_S (Nov 23: every
+        lookup spent a request and a failure on it), its pool record once it has answered 410 (a 404 there read as "not
+        graduated" while its candles were gone), or the fallback holds until retry_s."""
+        if self.mode == "gecko" or now < self.gone_until:
+            return True
+        if name == "graduated_at" and self.gone_seen:
+            return True
+        return self.on_fallback and now < self.retry_at
+
     async def _call(self, name: str, mint: str, *args, **kw):
         now = self.clock()
-        if self._rescue_primary(mint, now):
+        # this lookup's graduation came from swap-api a moment ago: its candles mustn't come from another source
+        grad_at = self._grad_primary_at.pop(mint, None) if name == "candles" else None
+        mixed = grad_at is not None and now - grad_at <= MIX_S
+        if self._rescue(mint, now) and self._chain_ready(name, mint, args):
             return await self._chain(name, mint, *args, **kw)
-        if self.mode == "gecko" or (self.on_fallback and now < self.retry_at):
+        if self._skip_primary(name, now):
             return await self._secondary(name, mint, *args, **kw)
         try:
             out = await getattr(self.primary, name)(mint, *args, **kw)
         except Exception as exc:
+            if getattr(exc, "status", None) == 410:   # Gone: removed, not down (the Nov 23 doctor: 10,846 of them)
+                if not self.gone_seen:
+                    log.warning("shadow book: pump.fun's swap-api answers 410 Gone (%s): GeckoTerminal from now on, "
+                                "swap-api asked again once an hour", exc)
+                self.gone_seen, self.gone_until = True, now + GONE_RETRY_S
+                if self.mode != "fallback" or mixed:
+                    raise
+                return await self._secondary(name, mint, *args, **kw)
             self.down_since = now if self.down_since is None else self.down_since
             if self.mode != "fallback" or now - self.down_since < self.after_s:
                 raise
@@ -402,9 +509,17 @@ class ShadowDataFallback:
                 log.warning("shadow book: pump.fun's swap-api has failed for %.0f s (%s): results from GeckoTerminal's "
                             "candles until it answers again", now - self.down_since, exc)
             self.on_fallback, self.retry_at = True, now + self.retry_s
+            if mixed:
+                raise
             return await self._secondary(name, mint, *args, **kw)
-        if self.on_fallback:
-            log.warning("shadow book: pump.fun's swap-api answers again: back to its candles")
-        self.on_fallback, self.down_since = False, None
+        if name == "candles":
+            # Nov 23: only its candles say swap-api works again (its pool record answered 404 while they were gone)
+            if self.on_fallback or self.gone_until:
+                log.warning("shadow book: pump.fun's swap-api answers again: back to its candles")
+            self.on_fallback, self.down_since, self.gone_until = False, None, 0.0
+        else:
+            if len(self._grad_primary_at) > 5000:
+                self._grad_primary_at.clear()
+            self._grad_primary_at[mint] = now
         self._stamp(name, mint, SOURCE_PUMPFUN)
         return out

@@ -134,6 +134,7 @@ TESTS_READY_KV = "tests_ready_told"   # the registered tests already announced a
 TIGHT_INSIDER_S = 60.0        # the insider watch's poll in watch mode while the RPC budget is tight (utils/usage.py)
 RECORDERS_EVERY_S = 5.0       # the report-only recorders' pass (strategy/recorders.py): their writes and joins
 SCAN_CURVE_RETRY_S = 60.0    # a scanned coin whose curve the chain didn't confirm is read again after this
+SCAN_NONSTD_SKIP_S = 24 * 3600.0   # ...and one it answered as for good not the standard SOL curve (Nov 23)
 # the opportunity ledger's layout ("opp" events, kept forever; fifth review, Part B). 2 (sixth review, Oct 21): "up"
 # records carry ok_s (the seconds between scans that worked) and are written every OPP_UPTIME_S; "decide" carries
 # decided_at and the rule's own check; watches a restart cut short are restored or ended, never left open
@@ -1624,10 +1625,16 @@ class Engine:
             self._opp_up[key] = self._opp_up.get(key, 0) + missing
         if failed:
             return
+        # Nov 23: a coin the chain answered with a curve that is for good not the standard SOL one (pool_price's
+        # nonstandard_curve: another quote, another constant product) is never judged by the scanner (standard_curve);
+        # it isn't read again every minute for its life on the board (18,465 re-reads on Nov 23's doctor)
+        nonstd = getattr(self.pool_prices, "nonstandard", None)
+        nonstd = nonstd if isinstance(nonstd, dict) else {}
         for c in need:
             cp = curves.get(c["mint"])
             if cp is None or cp.v_sol <= 0:
-                self._scan_curve_skip[c["mint"]] = now + SCAN_CURVE_RETRY_S
+                self._scan_curve_skip[c["mint"]] = now + (SCAN_NONSTD_SKIP_S if c["mint"] in nonstd
+                                                          else SCAN_CURVE_RETRY_S)
                 continue
             if cp.complete:
                 c["complete"] = True
@@ -2615,7 +2622,8 @@ class Engine:
             log.info(msg)
             self.store.event("boost_model", msg, ts=now)
         n += await self.shadow.paths_once(now) + await self.shadow.runners_once(now)
-        n += await followups_once(self.store, self.shadow.record_api, now)   # every graduate's next 24 h (Oct 22)
+        # every graduate's next 24 h (Oct 22); Nov 23: the book's own coins first, from GeckoTerminal's leftover budget
+        n += await followups_once(self.store, self.shadow.record_api, now, prefer={t.mint for t in self.shadow.trades})
         n += await self.shadow.late_exits_once(now)   # the 2 h curve sales on the curve's own trades (finding 5)
         n += await self.shadow.decision_paths_once(now)   # every coin the bot's rule passed, around its decision
         n += self.shadow.pace_once(now)   # the market's pace before the buys the bot didn't decide itself (#157)
@@ -2739,12 +2747,21 @@ class Engine:
             await self.notifier.send("error", msg)
         overdue = [t for t in self.shadow.trades if not t.done and now - t.ts > STUCK_RESOLVER_S]
         last_ok = self.shadow.last_resolved_at or self._health_started
-        if overdue and now - last_ok > STUCK_RESOLVER_S and now - self._stuck_warned_at > STUCK_RESOLVER_S:
+        # Nov 23: a lookup skipped on schedule (not due yet, queued for the chain, GeckoTerminal's budget) is no
+        # failure: the alarm needs lookups that failed in the hour, and says what failed
+        failures = getattr(self.shadow, "lookup_failures", None)
+        _, skipped, why = failures(now - STUCK_RESOLVER_S) if callable(failures) else (0, 0, {})
+        # an hour of nothing but scheduled skips is the schedule, not a fault; an hour with no lookup at all is a
+        # resolver that has stopped
+        if overdue and (why or not skipped) and now - last_ok > STUCK_RESOLVER_S \
+                and now - self._stuck_warned_at > STUCK_RESOLVER_S:
             self._stuck_warned_at = now
-            # Nov 22: the old text blamed pump.fun's candles whatever the source; say how long none has worked
-            msg = (f"{len(overdue)} BOOST shadow trades are over an hour old and unresolved: no candle lookup "
-                   f"(pump.fun, GeckoTerminal or the chain's answers) has worked for {(now - last_ok) / 60:.0f} "
-                   f"min, so the switch is working from stale results.")
+            causes = ", ".join(f"{k} {n}" for k, n in sorted(why.items(), key=lambda kv: -kv[1])[:3])
+            msg = (f"{len(overdue)} BOOST shadow trades are over an hour old and unresolved: no candle lookup has "
+                   f"worked for {(now - last_ok) / 60:.0f} min; "
+                   + (f"the last hour's failed: {causes} ({skipped} more skipped, not due)" if why else
+                      "no lookup was even tried in the hour (the resolver isn't running)")
+                   + ", so the switch is working from stale results.")
             log.warning(msg)
             self.store.event("error", msg, ts=now)
             await self.notifier.send("error", msg)

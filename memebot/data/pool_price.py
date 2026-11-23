@@ -194,6 +194,24 @@ def decode_curve(data_b64: str) -> CurvePrice | None:
     return CurvePrice(v_sol / v_tok, v_sol, False, fee, mayhem)
 
 
+def nonstandard_curve(data_b64: str) -> bool:
+    """Nov 23: a bonding-curve account that decodes whole and is, for good, not pump.fun's standard SOL curve (another
+    quote mint, or reserves off the standard curve's constant product): decode_curve says None for it, and nothing a
+    trade does can change either. A parse failure or an empty curve is never called non-standard."""
+    try:
+        raw = base64.b64decode(data_b64)
+        v_tok, v_sol = struct.unpack_from("<2Q", raw, 8)
+        if len(raw) < 49 or raw[48]:          # too short to read the flag, or complete (graduated): no verdict
+            return False
+        quote = raw[QUOTE_MINT_OFFSET:QUOTE_MINT_OFFSET + 32] if len(raw) >= QUOTE_MINT_OFFSET + 32 else bytes(32)
+    except (ValueError, struct.error, IndexError, TypeError):
+        return False
+    v_tok, v_sol = v_tok / 1e6, v_sol / 1e9
+    if v_tok <= 0 or v_sol <= 0:
+        return False
+    return quote not in SOL_QUOTE_BYTES or abs(v_tok * v_sol / PUMP_CURVE_K - 1) > 0.02
+
+
 def _mint_supply(acc: dict | None) -> int | None:
     """The raw supply of a jsonParsed mint account (SPL Token or Token-2022), or None."""
     data = (acc or {}).get("data")
@@ -230,6 +248,7 @@ class PoolPriceWatcher:
         self.misses: dict[str, tuple[str, int, float]] = {}  # mint -> (pool, lookups that read null, time of the last)
         # Nov 9 (#393): also read each pool's boost vault in the same call (the vault-keyed sale; off, no change)
         self.read_boost_vault = False
+        self.nonstandard: dict[str, float] = {}   # Nov 23: mint -> when its curve read as not the standard SOL one
 
     def _due(self, mint: str, pool: str, now: float) -> bool:
         """Whether the vaults of this (mint, pool) need looking up this round."""
@@ -323,7 +342,20 @@ class PoolPriceWatcher:
                 cp = decode_curve(data[0])
                 if cp is not None:
                     out[mint] = cp
+                else:
+                    self._note_nonstandard(mint, data[0])
         return out
+
+    def _note_nonstandard(self, mint: str, data_b64) -> None:
+        """Nov 23: the chain answered for this coin with a curve that is for good not the standard SOL one; the
+        scanner then doesn't read it again every minute (Engine._scan_curves). A record only, never raising."""
+        try:
+            if isinstance(data_b64, str) and nonstandard_curve(data_b64):
+                if len(self.nonstandard) > 20_000:
+                    self.nonstandard.clear()
+                self.nonstandard[mint] = self.clock()
+        except Exception as exc:
+            log.debug("curve verdict for %s: %s", mint, exc)
 
     async def mint_problems(self, mints: list[str]) -> dict[str, str | None]:
         """mint_problem() of each mint, one RPC call."""
