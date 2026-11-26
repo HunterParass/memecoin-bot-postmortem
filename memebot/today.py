@@ -448,7 +448,11 @@ def health_lines(checks: list, alive_ago_s: float | None, verdict: str | None = 
                                  ("shadow trades waiting", r"hours: (\d+)", "unscored 7 h+: {}"),
                                  ("tapes for", r": (\d+ of \d+)", "tapes {}")):
         if (text := _find(checks, prefix)) and (m := re.search(pattern, text)):
-            second.append(fmt.format(*m.groups()))
+            bit = fmt.format(*m.groups())
+            # Nov 26 (the owner's amendment): the written days read as void (doctor names the scoring outage)
+            if prefix == "certification: test" and (v := re.search(r"(\d+) days? voided", text)):
+                bit += f", {v.group(1)} voided"
+            second.append(bit)
     return ["health: " + (" | ".join(bits) or "no journal yet"), "        " + (" | ".join(second) or "(no BOOST data)")]
 
 

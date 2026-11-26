@@ -86,6 +86,18 @@ LIFETIME_FILE = "certify_tests.json"   # every test ever started, next to the jo
 # real +3% edge nothing at day 90 on the tail study's generator)
 RECENT_DAYS, RECENT_MIN_ACTIVE, RECENT_SHARE = 28, 20, 0.5
 LATEST_DAYS = 14
+# Nov 26, the owner's yes (research/NOV30_READINESS.md; research/EXPOSURE_LOG.md, Amendments): the days test 3 wrote
+# while the shadow book scored nothing (Nov 21-26: swap-api gone, GeckoTerminal refusing, the chain rescue not firing)
+# are read as void: no buys, no result (a factor of 1 in the score; settled days without buys in the windows). The
+# stored ledger stays as written; a void day keeps its broken-bound count (a bug signal, not a result). Chosen from
+# mechanism counts only, before any of these days was read. Then the extension, if the outage runs on: from
+# `extend_from`, each written day in a row whose buys went out still unscored (its row's unresolved count above 0) is
+# void too; the first day written with none ends it for good. Matched on the test's number, start and settings, so no
+# other test or journal is touched. Not in the fingerprint, on purpose: a new CERT_RESULT_VERSION would start test 4.
+VOIDS: tuple[dict, ...] = (
+    {"j": 3, "start": "2026-11-02", "policy": "5875f66c", "why": "scoring outage",
+     "days": tuple(f"2026-11-{d}" for d in range(21, 27)), "extend_from": "2026-11-27"},
+)
 
 
 @dataclass
@@ -508,12 +520,57 @@ def ledger_problem(store, test: dict) -> str | None:
     return None
 
 
-def ledger(store, test: dict) -> list[Cohort]:
-    """The days the bot has written for this test (never rewritten)."""
-    led = store.kv_get(LEDGER_KEY) or {}
-    if led.get("j") != test["j"] or led.get("start") != test["start"]:
+def void_days(led: dict | None) -> list[str]:
+    """The days of this written ledger (the running one or an archived copy) read as void (VOIDS), in order: the
+    amendment's own days that are written, then the extension's run from its `extend_from`."""
+    if not isinstance(led, dict) or not isinstance(led.get("start"), (int, float)):
         return []
-    return [Cohort(**d) for d in led.get("days", [])]
+    rows = [d for d in led.get("days") or [] if isinstance(d, dict)]
+    out: list[str] = []
+    for v in VOIDS:
+        if (led.get("j"), led.get("policy"), day_name(led["start"])) != (v["j"], v["policy"], v["start"]):
+            continue
+        out += [d["day"] for d in rows if d.get("day") in v["days"]]
+        for d in rows:
+            if str(d.get("day", "")) < v["extend_from"]:
+                continue
+            if not d.get("unresolved"):
+                break        # the first day written with every buy scored: the outage is over
+            out.append(d["day"])
+    return out
+
+
+def read_ledger(led: dict) -> list[Cohort]:
+    """A written ledger's days as the certification reads them: as written, a void day (VOIDS) as one without buys."""
+    void = set(void_days(led))
+    return [Cohort(d["day"], 0, 0.0, 0, 0, int(d.get("violations", 0))) if d.get("day") in void else Cohort(**d)
+            for d in led.get("days", [])]
+
+
+def _written(store, test: dict) -> dict | None:
+    led = store.kv_get(LEDGER_KEY) or {}
+    return led if led.get("j") == test["j"] and led.get("start") == test["start"] else None
+
+
+def ledger(store, test: dict) -> list[Cohort]:
+    """The days the bot has written for this test (never rewritten), void days read as days without buys."""
+    led = _written(store, test)
+    return read_ledger(led) if led else []
+
+
+def voided(store, test: dict) -> list[str]:
+    """The test's written days read as void (VOIDS): names only, for doctor and the report."""
+    return void_days(_written(store, test))
+
+
+def void_note(store, test: dict) -> str | None:
+    """'6 days voided (scoring outage: 2026-11-21 to 2026-11-26)', or None: counts and dates only (doctor, /today)."""
+    days = voided(store, test)
+    if not days:
+        return None
+    why = next((v["why"] for v in VOIDS if v["j"] == test.get("j") and v["policy"] == test.get("policy")), "amendment")
+    return (f"{len(days)} day{'s' if len(days) != 1 else ''} voided ({why}: "
+            + (days[0] if len(days) == 1 else f"{min(days)} to {max(days)}") + ")")
 
 
 def _next_day(test: dict, days: list[Cohort]) -> float:
@@ -544,13 +601,15 @@ def settle(store, book, now: float, test: dict) -> int:
     # a day is written only once its trades have their final scores (or SCORING_WAIT_S after it ended)
     new = _until_scored(book, trades, new, now)
     if new:
+        # the rows as written, never the void reading of them (VOIDS: the stored ledger stays as it was written)
+        rows = list((_written(store, test) or {}).get("days") or [])
         store.kv_set(LEDGER_KEY, {"j": test["j"], "start": test["start"], "policy": test["policy"],
-                                  "days": [asdict(c) for c in days + new]})
+                                  "days": rows + [asdict(c) for c in new]})
         # the first day the written ledger said GO, kept with the test (its archive reports it; seventh review).
         # Each day of a catch-up is checked in turn (eighth review: a GO that came and went inside one batch was
         # missed, and a later one was dated to the batch's last day)
         if not test.get("first_go"):   # a copy for the report; the archive derives it from the ledger itself
-            first = first_go_day(days + new, test)
+            first = first_go_day(ledger(store, test), test)
             if first:
                 test["first_go"] = first
                 if (store.kv_get(KV_KEY) or {}).get("j") == test["j"]:
@@ -679,6 +738,9 @@ def lines(book, store, now: float, fingerprint: str | None = None) -> list[str]:
                    f"{written} of {len(days)} days written by the bot] -> "
                    + ("GO by this test (the current gate still decides)" if go
                       else "STOPPED: the test's history can't be trusted" if history else "not yet"))
+        if note := void_note(store, test):
+            out.append(f"    {note}: read as days without buys (the owner's amendment of Nov 26; the written ledger "
+                       f"is unchanged)")
         if changed:
             out.append(f"    today's settings ({fingerprint}) aren't the test's: it stops at its written days, and "
                        f"the bot starts test {test['j'] + 1} at its next start")
