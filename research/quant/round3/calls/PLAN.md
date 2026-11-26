@@ -72,6 +72,35 @@ Per channel and pooled: posts, calls in the window, covered calls; the follower'
 post, sell 1 or 5 minutes after it) on the same calls; whether wallets that bought in the 30 minutes before the post
 sold into the 5 minutes after it. And the calls on coins today's BOOST rule's look bought (pre-Oct 17), beside the rest.
 
+## Amendment, Nov 26 ~16:25 UTC (after coverage counts only; no return of any call had been computed)
+
+A first pass on five channels' 42 calls in the window found 25 on coins in the packs, and every one of them was
+posted after its coin's pool had traded for more than 15 minutes, where the packs keep nothing. The packs can't
+price calls. So the prices come from the same public sources the packs were made from, read only around each call
+(research/quant/round3/calls/fetch_prices.py):
+
+- Aug 10 - Oct 7: Slinky21/Pumpfun_v2_dataset (`swap`, dex 'pumpswap', by the coin's pool; `trade`, by mint); its
+  swap stamps are the collector's clock, so each swap goes to its block's time through qlab's slot clock.
+- Oct 8 - 16: streppy/solana-pump-open at the fresh pack's pinned revision (PumpSwap buy/sell events, pump.fun trade
+  events); its day guard refuses Oct 17 on, and every query filters block_time before the cut.
+- Two windows a call: the post - 15 min to the post + 61 min, and the 6 hours before the post + 24 h (first set at
+  30 minutes; widened on the debug run, before the full run, because a dead coin rarely trades and would drop out
+  of the 24 h line, flattering it). A price is
+  the last trade at or before the moment inside a window (and outside a gap between source files); none there = not
+  covered. Swaps of under 0.001 SOL are left out (the packs' dust filter); the packs' 0.05x-50x band is not used (it
+  was made for a pool's first 15 minutes, and a called coin may be far from its graduation price).
+- The pool's price stays SOL over tokens as planned. Sensitivity only, not a variant: the same at "mid" prices (a
+  swap's price less PumpSwap's ~1.25% fee on its side).
+- The wallets' test becomes: wallets that first bought in the 15 minutes before the post (the window starts there)
+  vs wallets that first bought in the 5 minutes after it: each group's SOL in, SOL out and what it still held at
+  the post + 60 min, at the price then.
+- The packs' own coverage is still counted per call ("pack_alone").
+- Data fixes found on a debug run of the first five channels (returns of a billion percent): a swap counts only with
+  SOL on one side and the coin on the other (history_v2's rule; the pool's rows held other legs), and a swap priced
+  over 10x away from the median of its 10 neighbours in the same pool is a broken row, left out (counted).
+- One call a coin a channel: an automated feed names both a coin's pool and its mint in one post, so repeats are
+  judged by the coin the address resolves to, not by the address (earlier mentions, from before Aug 10 too, win).
+
 ## Variants and the bar
 
 3 delays x 5 exits + 1 rule = 18 variants a channel, 10 channels: 180 tries. A channel "stands out" only if, at the
