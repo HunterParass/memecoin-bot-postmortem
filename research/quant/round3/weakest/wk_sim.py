@@ -18,6 +18,7 @@ the sale can't be priced (a pool hole: the coin is then left out of every varian
 
 from __future__ import annotations
 
+import bisect
 import math
 import sys
 from pathlib import Path
@@ -39,11 +40,58 @@ LEVELS = (0.85, 0.875, 0.90, 0.925, 0.95)
 CHECKS = (0.0, 5.0, 10.0, 15.0, 20.0, 30.0, 45.0, 60.0)
 
 
-def decide(coin: dict, level: float, check_s: float):
-    """(decision, scan time) of the bot's look with these settings."""
+def decide_ref(coin: dict, level: float, check_s: float):
+    """(decision, scan time) of the bot's look with these settings: history_backtest.look itself (slow: it rebuilds
+    its stamps on every call)."""
     g = coin["g"]
     closes = [x for x in coin["closes"] if g is None or x[0] < g]
     return hb.look(closes, coin["seen_ts"], g, level, TOP, check_s, WAIT_S)
+
+
+def _prep(coin: dict):
+    if "_st" not in coin:
+        g = coin["g"]
+        cl = [x for x in coin["closes"] if g is None or x[0] < g]
+        coin["_st"] = [x[0] for x in cl]
+        coin["_px"] = [x[1] for x in cl]
+    return coin["_st"], coin["_px"]
+
+
+def decide(coin: dict, level: float, check_s: float):
+    """history_backtest.look line for line, with the coin's stamps built once (checked equal on every coin and
+    setting of a day: `wk_grid.py --validate`)."""
+    stamps, pxs = _prep(coin)
+    g, p0 = coin["g"], coin["seen_ts"]
+    buy, top, wait_s, P, LAG, G = level, TOP, WAIT_S, hb.POLL_S, hb.LOOK_LAG_S, hb.GRAD_PRICE_SOL
+    first = due = None
+    p = p0 + P
+    n = len(stamps)
+    while True:
+        if p - p0 > wait_s:
+            return (f"never reached {buy:.0%}" if first is None else "no look in range before the wait ran out"), p
+        if g is not None and g + LAG <= p:
+            return (f"graduated during the {check_s:.0f}s wait at {buy:.0%}" if first is not None
+                    else f"graduated before {buy:.0%}"), p
+        i = bisect.bisect_right(stamps, p - LAG) - 1
+        x = pxs[i] / G if i >= 0 else 0.0
+        if x >= buy and first is None:
+            first, due = p, p + check_s
+        if check_s > 0:
+            if first is not None and p >= due:
+                if buy <= x <= top:
+                    return "bought", p
+                while due <= p:
+                    due += 60.0
+        elif x >= buy:
+            return ("bought" if x <= top else f"past {top:.0%} before the bot saw it"), p
+        nxt = [p0 + wait_s + P]
+        if i + 1 < n:
+            nxt.append(stamps[i + 1] + LAG)
+        if g is not None:
+            nxt.append(g + LAG)
+        if first is not None and check_s > 0:
+            nxt.append(due)
+        p = max(p + P, p0 + math.ceil((min(nxt) - p0) / P - 1e-9) * P)
 
 
 def fill(coin: dict, p: float, lat: float = 2.0):

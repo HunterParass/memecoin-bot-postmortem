@@ -54,11 +54,25 @@ def by_day(df, col="value"):
     return out
 
 
-def latency(coins, lines):
+def coins_iter():
+    """The cached universe coins, a day at a time (all of them at once don't fit beside the grid's workers)."""
+    import pickle
+
+    for d in wk_data.check_days(wk_data.universe()["day"].unique()):
+        yield from pickle.loads((wk_data.CACHE / f"wday_{d}_v{wk_data.V}.pkl").read_bytes())
+
+
+def latency(lines):
     import pandas as pd
 
-    frames = [wk_sim.run(coins, [wk_sim.TODAY], lat=lat) for lat in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0)]
-    df = pd.concat(frames)
+    cost = qlab.costs()
+    rows = []
+    for c in coins_iter():
+        for lat in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
+            r = wk_sim.one(c, *wk_sim.TODAY, cost, lat)
+            r.update({"lat": lat, "period": c["period"], "week": c["week"]})
+            rows.append(r)
+    df = pd.DataFrame(rows)
     bad = set(df.loc[df["value"].isna(), "mint"])
     df = df[~df["mint"].isin(bad)]
     n_trig = df["mint"].nunique()
@@ -87,13 +101,13 @@ def latency(coins, lines):
     return df
 
 
-def sale_latency(coins, lines):
+def sale_latency(lines):
     """Held graduates (pool at 1.1x G or more at g+30): the agent-timed sale's net % at +k s."""
     cost = qlab.costs()
     ks = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0)
     rows = []
     G = qlab.G
-    for c in coins:
+    for c in coins_iter():
         g = c["g"]
         if g is None or not len(c["pts"]):
             continue
@@ -134,10 +148,10 @@ def sale_latency(coins, lines):
     return df
 
 
-def oracle_timing(coins, lines):
+def oracle_timing(lines):
     cost = qlab.costs()
     gains = {}
-    for c in coins:
+    for c in coins_iter():
         d, p = wk_sim.decide(c, *wk_sim.TODAY)
         if d != "bought":
             continue
@@ -182,12 +196,11 @@ def split(df_lat, lines):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    coins = wk_data.load()
     lines = ["# Part 1 numbers the repo hadn't measured (58 days, Aug 10 - Oct 16; wk_costs.py)\n"]
-    df = latency(coins, lines)
+    df = latency(lines)
     split(df, lines)
-    sale_latency(coins, lines)
-    oracle_timing(coins, lines)
+    sale_latency(lines)
+    oracle_timing(lines)
     (OUT / "costs.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
