@@ -1,0 +1,149 @@
+{
+ "day": "2026-11-25",
+ "recorded_at": 1795654084.6960325,
+ "agent_txs": 19700,
+ "picks": 24,
+ "calls": 74,
+ "coins": [
+  {
+   "mint": "QiTWMupiepfVBPuYtG2Zq5HuWkhQYT6Wkq8oFTgpump",
+   "pool": "7v3rtDpT2h5XE78nsukWJhwsfZno4yEyW7cnaiZkuzmE",
+   "curve_sigs": 276,
+   "kind": "organic"
+  },
+  {
+   "mint": "8osaF2TXFe93TmQhMX3rNonW4y43MX2JSWzgGrx4pump",
+   "pool": "2scQaURVXGUJi1nNCchgnDrBE8aZ2JkRhLLPi2rSkUPj",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "76EB6NkVpK5QWzUQgvXyCCCtEFX7E9Efq8thvJgupump",
+   "pool": "BPNxxxsviHbagAKiJyR5VXAYoPSebcBLa1ycnCeRou9",
+   "curve_sigs": 654,
+   "kind": "organic"
+  },
+  {
+   "mint": "Ayp9p7nfXoJDj1XFyv77WudqAMhvR41G1TJSqjt4pump",
+   "pool": "rWi4QyyBbcatq8R5qi1znmxjdLak1U6VdYQNiDC6LTu",
+   "curve_sigs": 514,
+   "kind": "organic"
+  },
+  {
+   "mint": "4V7zqQMRCiiMN9RodQ8nQQYFPBK8QnyyEq15zunepump",
+   "pool": "AsLcrpytgKnNeXtsr3jZtcR9Hp9QMLr8x638V74tG39H",
+   "curve_sigs": 56,
+   "kind": "farmed",
+   "t0": 1795585265,
+   "agent_buys": 30,
+   "farm_pool_sol": 151.228,
+   "qualifies": true,
+   "traded": true,
+   "entry_s": 34,
+   "exit_s": 304,
+   "p_entry": 0.001884626647013329,
+   "p_exit": 0.0012073437460143604,
+   "net_pts": -40.937
+  },
+  {
+   "mint": "AMYpNGi5aGrKr1ZDsotUdWh7k1mMi569ygtaHJmErGEd",
+   "pool": "BPMAB8bzTsViEU5dT4haNJnPc8hzc8ZARgc3WiBf3AcT",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "6woMBVpn4QwQVYeLysGKB2JiBSUCxkENmbemj5eE9Zz3",
+   "pool": "BFAGbPCAK292V3SBkk2bdDeCx9b353TexVQAWHeUmxV1",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "Etv5iAtukKrgVWzrbAur1J8Ajbd3V4VJinLbvzz8Vv7E",
+   "pool": "B6DNcqgDPHv1ktSpXUBPDapASUX4jstccr1MZYAkG8cL",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "GE413SgXGfNCPqfvNZe1KgSFHNuJqHasbSKEsjLtpump",
+   "pool": "37gigfgsGmny6WkehVm8d33t52JjTvG6cox2q6t2CU8C",
+   "curve_sigs": 9,
+   "kind": "farmed",
+   "t0": 1795610165,
+   "agent_buys": 30,
+   "farm_pool_sol": 119.996,
+   "qualifies": true,
+   "traded": true,
+   "entry_s": 35,
+   "exit_s": 305,
+   "p_entry": 0.0023172875671478017,
+   "p_exit": 0.001599773071833575,
+   "net_pts": -35.964
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "mint": "rM1LajNWfk2YnwdE8j3ADokL7htZ8CzikeJTHo4pump",
+   "pool": "BHhriX4DvAgyUHf8PasRLs9rgCs5mumLXJrswYUjq25X",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "6TAEsBQuHki4C6ynUmWARpjJ1xmKshrqv7Qh1FHwpump",
+   "pool": "G11p4NEUFu15qNJyF8dfjx1oirovFmLgB7648kN3yYRt",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "9yAXzLrFQvHJYZt3ndL4kdcgNkrQuPguRgs45PbqezaM",
+   "pool": "2TVAA3SfrXwd4dKwzciAZR8HAEJVVrH6K1yxM3aYmXik",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "mint": "HWcpXXAYHs32Nb5HhuUEfkyHr9A17FnNzoxqGJ2zpump",
+   "pool": "Fr5KumxYCbTxeJB8UG9v8iCU1EFsfCZzjFc4fUTRy3kG",
+   "curve_sigs": 812,
+   "kind": "organic"
+  },
+  {
+   "mint": "5BV4aqazQjuKGeqVGByiaLKSrNVz21EF1jMoVxEmpump",
+   "pool": "HargZA8AWPDWswSjRsYs6Pz3hzWYCxmC2fxqvqYn8bMq",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "ZSaVAfsaPdyn8sYX4mzXV6P8cNpxqF7iYHfYoeypump",
+   "pool": "ARJEJ2gR46LZqmFnGvmuvSC4ZACbaYQvaTj2aT4aM1Q2",
+   "curve_sigs": 630,
+   "kind": "organic"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "mint": "9BSnMp1ePp4ANcE5FZW5gua55S4dA6MUtUqsMtu7pump",
+   "pool": "8YfsvM6wc4AmddNj3pCxKXEtL6mZye6VjvigLsqe5m6D",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  }
+ ]
+}
