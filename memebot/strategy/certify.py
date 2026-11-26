@@ -92,11 +92,13 @@ LATEST_DAYS = 14
 # stored ledger stays as written; a void day keeps its broken-bound count (a bug signal, not a result). Chosen from
 # mechanism counts only, before any of these days was read. Then the extension, if the outage runs on: from
 # `extend_from`, each written day in a row whose buys went out still unscored (its row's unresolved count above 0) is
-# void too; the first day written with none ends it for good. Matched on the test's number, start and settings, so no
-# other test or journal is touched. Not in the fingerprint, on purpose: a new CERT_RESULT_VERSION would start test 4.
+# void too; the first day written with none ends it for good, and in any case no day after `extend_until` is voided
+# (a straggler or two is ordinary, and must not keep the test from accruing days: past it, the owner decides again).
+# Matched on the test's number, start and settings, so no other test or journal is touched. Not in the fingerprint,
+# on purpose: a new CERT_RESULT_VERSION would start test 4.
 VOIDS: tuple[dict, ...] = (
     {"j": 3, "start": "2026-11-02", "policy": "5875f66c", "why": "scoring outage",
-     "days": tuple(f"2026-11-{d}" for d in range(21, 27)), "extend_from": "2026-11-27"},
+     "days": tuple(f"2026-11-{d}" for d in range(21, 27)), "extend_from": "2026-11-27", "extend_until": "2026-12-03"},
 )
 
 
@@ -534,8 +536,8 @@ def void_days(led: dict | None) -> list[str]:
         for d in rows:
             if str(d.get("day", "")) < v["extend_from"]:
                 continue
-            if not d.get("unresolved"):
-                break        # the first day written with every buy scored: the outage is over
+            if str(d.get("day", "")) > v["extend_until"] or not d.get("unresolved"):
+                break        # the first day written with every buy scored (the outage is over), or the hard end
             out.append(d["day"])
     return out
 

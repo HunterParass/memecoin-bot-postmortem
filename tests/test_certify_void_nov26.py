@@ -140,6 +140,24 @@ def test_the_extension_runs_while_written_days_had_unscored_buys_and_ends_for_go
     assert certify.voided(journal(rows(last="2026-11-24")), TEST) == VOID[:4]
 
 
+def test_a_straggler_every_day_stops_voiding_after_dec_3_and_the_days_after_it_count():
+    """One trade still open at every write is ordinary (before the outage, doctor showed a few open at any time): the
+    extension may not void test 3's days for ever. No day after 2026-12-03 is voided, whatever its row says."""
+    straggler = {certify.day_name(certify.day_start("2026-11-27") + i * DAY):
+                 day(certify.day_name(certify.day_start("2026-11-27") + i * DAY), unresolved=1) for i in range(14)}
+    store = journal(rows(last="2026-12-10", extra=straggler))
+    extended = [f"2026-11-{d}" for d in range(27, 31)] + [f"2026-12-0{d}" for d in range(1, 4)]
+    assert certify.voided(store, TEST) == VOID + extended                  # Nov 27 - Dec 3: 7 days, then no more
+    got = {c.day: c for c in certify.ledger(store, TEST)}
+    assert got["2026-12-03"].n == 0
+    for name in ("2026-12-04", "2026-12-05", "2026-12-10"):
+        assert got[name] == straggler[name] and got[name].n == 50         # counted as written
+    assert certify.void_note(store, TEST) == "13 days voided (scoring outage: 2026-11-21 to 2026-12-03)"
+    at = certify.day_start("2026-12-11") + certify.SETTLE_S + 3600
+    _, d = certify.go_check(certify.ledger(store, TEST), TEST, at)
+    assert d["active"] == 39 - 13 and d["buys"] == 26 * 50                  # the test accrues days again
+
+
 def test_doctor_and_today_say_how_many_days_are_voided_and_the_identity_still_matches(tmp_path):
     store = journal(rows(last="2026-11-26"), path=str(tmp_path / "memebot.db"))
     certify._write_lifetime(certify._lifetime_path(store), [dict(TEST, journal="memebot.db")])

@@ -37,7 +37,7 @@ On Nov 30, after 13:00 UTC (Telegram only, 2 minutes):
 | no verdict line, or `warning not shown (other costs)` | The verdict job hasn't run or can't read | Try `/today` again in 6 hours. Still missing: `/doctor` to Claude |
 
 `cert test 3: N days, 6 voided` on the same line: N should read 26 to 28 on Nov 30 (fewer means days are waiting: tell
-Claude). "6 voided" is the outage's days (more if the outage ran on: see the extension below).
+Claude). "6 voided" is the outage's days (up to 13 if the outage ran on: see the extension below).
 
 Your decisions on Nov 30 (from the playbook):
 1. "Not yet": keep paper as it is. Nothing to decide.
@@ -65,18 +65,22 @@ the simulation it never produced a GO at 0% or -2% a buy.
 **If the outage runs on (the extension).** The draft said: Claude extends the window while `/doctor` still shows look
 buys waiting 7+ hours. The build reads that rule at the moment each day is written, from the ledger's own record: from
 Nov 27 on, each written day in a row whose buys went out still unscored (its row's "unresolved" count above 0) is void
-too; the first day written with none ends the extension for good. Why not the doctor's count itself: it also counts
-look buys the chain rescue gave up on, which stay open for 30 days, so it might never read 0 and the window would never
-close; and a doctor is a snapshot, the write is the moment that matters. Counts only, no result. No human step.
+too; the first day written with none ends the extension for good. **And a hard end: no day after Dec 3 is ever voided**
+(7 days past Nov 26). A straggler or two still open at a write is ordinary (before the outage doctor showed a few at any
+time), and it must not keep test 3 from counting days. If scoring is still broken after Dec 3, it is your decision
+again. Why not the doctor's count itself: it also counts look buys the chain rescue gave up on, which stay open for 30
+days, so it might never read 0; and a doctor is a snapshot, the write is the moment that matters. Counts only, no
+result. No human step. At most 13 days can be void (Nov 21 to Dec 3).
 
 **Logged first.** The row goes into research/EXPOSURE_LOG.md (Amendments) at merge, the same day, before any read:
 
-> | Nov 26 (the owner's yes, before any Nov 30 verdict was seen; built in memebot/strategy/certify.py VOIDS) | Certification test 3 (j 3, from 2026-11-02, settings 5875f66c) and the below-the-plan warning, which reads its ledger (and, under W2, its archived copy) | The days 2026-11-21 to 2026-11-26, written while the shadow book scored nothing (swap-api gone, GeckoTerminal refusing, the chain rescue not firing: the Nov 22 and Nov 23 rows), are read as void: no buys, no result (a factor of 1 in the score; settled days without buys in the 28- and 14-day windows; a broken-bound count kept). The extension, as built: from 2026-11-27, each written day in a row whose ledger row has unscored buys (unresolved above 0) is void too; the first day written with none ends it for good (the draft's doctor count also holds look buys the rescue gave up on, which stay open 30 days). The stored ledger is unchanged; no setting, fingerprint (1eef0f8e; the PC's 5875f66c) or test number changes. Doctor and /today show the count ("6 days voided (scoring outage: ...)"). Chosen from mechanism counts only (research/NOV30_READINESS.md) | Yes: no ledger day, score or result of test 3 has been read; only the verdict word "not yet", expected ~99% before the outage |
+> | Nov 26 (the owner's yes, before any Nov 30 verdict was seen; built in memebot/strategy/certify.py VOIDS) | Certification test 3 (j 3, from 2026-11-02, settings 5875f66c) and the below-the-plan warning, which reads its ledger (and, under W2, its archived copy) | The days 2026-11-21 to 2026-11-26, written while the shadow book scored nothing (swap-api gone, GeckoTerminal refusing, the chain rescue not firing: the Nov 22 and Nov 23 rows), are read as void: no buys, no result (a factor of 1 in the score; settled days without buys in the 28- and 14-day windows; a broken-bound count kept). The extension, as built: from 2026-11-27, each written day in a row whose ledger row has unscored buys (unresolved above 0) is void too; the first day written with none ends it for good, and in any case no day after 2026-12-03 is voided (past it, a still-broken scorer is the owner's decision again; the draft's doctor count also holds look buys the rescue gave up on, which stay open 30 days). The stored ledger is unchanged; no setting, fingerprint (1eef0f8e; the PC's 5875f66c) or test number changes. Doctor and /today show the count ("6 days voided (scoring outage: ...)"). Chosen from mechanism counts only (research/NOV30_READINESS.md) | Yes: no ledger day, score or result of test 3 has been read; only the verdict word "not yet", expected ~99% before the outage |
 
-**The code** (memebot/strategy/certify.py): `VOIDS` (:97-100) names the test by number, start and settings, so no other
-test or journal is touched. `void_days` and `read_ledger` (:523-548) read a written ledger, the running one or an
-archived copy, with the void days as days without buys; `ledger` (:555-558) uses them, so the GO check, the report, the
-verdict line, the archive at the test's end and the warning all see the same days. `settle` (:605-612) writes the rows
+**The code** (memebot/strategy/certify.py): `VOIDS` (:99-102) names the test by number, start and settings, so no other
+test or journal is touched, and holds the extension's start and hard end. `void_days` and `read_ledger` (:525-550) read
+a written ledger, the running one or an archived copy, with the void days as days without buys; `ledger` (:557-560)
+uses them, so the GO check, the report, the verdict line, the archive at the test's end and the warning all see the
+same days. `settle` (:607-614) writes the rows
 as stored plus the new ones, never the void reading. below_plan.carried reads an archived copy through `read_ledger`
 too (below_plan.py:95). Doctor's line (ledger_check.py:124-127) and `/today` (today.py:453-454) show the count. Tests:
 tests/test_certify_void_nov26.py. Not bumping CERT_RESULT_VERSION is deliberate: a bump changes the fingerprint and
