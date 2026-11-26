@@ -148,7 +148,9 @@ other tests' windows. A third slot is the exception (any time after Nov 20). Nev
    reads once: 87.5% WINS or 90% WINS (its interval above 0 after the correction for two levels: a proposal to change
    buy_frac, which starts a new certification test), KEEP 85% or INCONCLUSIVE (85% stays either way). F (Oct 2-16)
    had 85% at or near the top of 60-90%, 90% within its noise. Until it reads, the report's variant table shows the
-   87.5% and 90% rows as counts only.
+   87.5% and 90% rows as counts only. Amended Nov 26 (your yes): the read also prints each level's per-buy lift
+   against random skips. A WINS whose per-buy lift is "not better than random skips" is buying less, not buying
+   better: treat it as no.
 9. **#351, park the give-ups (registered Oct 26, research/GRADUATES_PREREG.md):** `python research/graduates_test.py`
    (needs the RPC in config.yaml) once 400 rule buys from Oct 28 have been given up at the 2 h time stop (~32-42
    days, about early December). On F, 6.8% of give-ups graduated within 24 h and got the buyback (worth 1.42 stakes
