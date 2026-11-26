@@ -69,6 +69,18 @@ EVERY CHOICE, fixed now:
   coin hadn't graduated when the level sold), stakes, jackpots (+100% or more) and its total without them; each
   difference without the 5 triggers most in the alternative's favour; the days each alternative was ahead; the plain
   95% interval; the same at the book's costs; the raw replay without the look rule.
+- AMENDED NOV 26 (the owner's yes, before any of the window's results was read; research/quant/round3/weakest): the
+  number above is points a trigger with no buy = 0, so while the rule loses, a level that only buys FEWER coins
+  scores a gain, informative or not (on the 58 pre-blind days, a random skip of 20-30% of buys at -5% a buy read a
+  false WINS in about 1 window in 3). Printed BESIDE the registered number, never decided on (the verdict rule above
+  is unchanged), for each level: THE PER-BUY LIFT, its mean a counted buy minus 85%'s mean a counted buy on the same
+  triggers (audited costs, the look rule), with a 90% interval from the registered day draws; and THE SAME-SHARE
+  RANDOM-SKIP NULL: within each UTC day, as many of 85%'s counted buys as the level made that day, drawn at random
+  (LIFT_DRAWS 10,000 shuffles, LIFT_SEED 7; a day where the level made more buys than 85% draws with replacement, a
+  day where 85% made none draws from all of 85%'s buys), p = the share of shuffles whose lift is at least the
+  level's. A level that buys more coins than 85% in all has no skip to compare with: said so, no p. With it, one
+  sentence: a WINS whose per-buy lift doesn't beat the random skips at p < 0.05 is buying less, not buying better.
+  Blind as before: printed only on the registered read (the window closed and its results in), never earlier.
 
 THE MINIMUM SAMPLE (a power calculation on F; `--f` prints it): F's 90% minus 85% per trigger, at audited costs and
 without the look rule (F has no buy times for the variants), has a day-block standard error of 0.58 points on 2,725
@@ -138,6 +150,7 @@ MIN_UP_S = 12 * 3600.0
 MIN_DAYS, MIN_TRIGGERS = 28, 6000
 MAX_UNRESOLVED = 0.05
 DRAWS, SEED = 10_000, 347
+LIFT_DRAWS, LIFT_SEED, LIFT_P = 10_000, 7, 0.05   # AMENDED NOV 26: the per-buy lift's null, beside the verdict
 FAMILY_ALPHA = 0.05
 Q_LO, Q_HI = FAMILY_ALPHA / len(ALTS) / 2, 1 - FAMILY_ALPHA / len(ALTS) / 2   # 1.25% and 98.75%
 JACKPOT_PCT = 100.0
@@ -294,6 +307,80 @@ def level_lines(rows: list, days: list[str], real, c0) -> list[str]:
     return out
 
 
+def buy_values(rows: list, name: str, real=None, c0=None) -> dict[str, list[float]]:
+    """A level's counted buys (the look rule), their audited values by UTC day."""
+    out: dict[str, list[float]] = {}
+    for day, s in rows:
+        side = s[name]
+        if side["ret"] is not None and could_buy(side):
+            out.setdefault(day, []).append(value(side, real, c0))
+    return out
+
+
+def per_buy_lift(rows: list, days: list[str], day_draws: list[list[int]], name: str, real=None,
+                 c0=None) -> dict | None:
+    """AMENDED NOV 26 (reported beside the verdict, never decided on): the level's mean a counted buy minus 85%'s on
+    the same triggers, its 90% interval over the registered day draws, and its same-share random-skip null (the
+    module docstring). None when either side made no counted buy."""
+    base, lev = buy_values(rows, BASE, real, c0), buy_values(rows, name, real, c0)
+    nb, nl = sum(len(v) for v in base.values()), sum(len(v) for v in lev.values())
+    if not nb or not nl:
+        return None
+    mb = sum(sum(v) for v in base.values()) / nb
+    ml = sum(sum(v) for v in lev.values()) / nl
+    lift = ml - mb
+    index = {d: i for i, d in enumerate(days)}
+    sums = [[0.0, 0, 0.0, 0] for _ in days]   # a day's base sum, base buys, level sum, level buys
+    for side, by in ((0, base), (2, lev)):
+        for d, v in by.items():
+            sums[index[d]][side] += sum(v)
+            sums[index[d]][side + 1] += len(v)
+    dist = []
+    for ix in day_draws:
+        b = [sum(sums[i][k] for i in ix) for k in range(4)]
+        if b[1] and b[3]:
+            dist.append(b[2] / b[3] - b[0] / b[1])
+    dist.sort()
+    out = {"lift": lift, "lo": _quantile(dist, 0.05), "hi": _quantile(dist, 0.95), "n_level": nl, "mean_level": ml,
+           "n_base": nb, "mean_base": mb, "p": None}
+    if nl > nb:   # buys more than 85%: no skip of 85%'s buys to compare with
+        return out
+    pooled = [x for d in days for x in base.get(d, [])]
+    plan = [(base.get(d) or pooled, len(lev[d])) for d in days if lev.get(d)]
+    rng = random.Random(LIFT_SEED)
+    hits = 0
+    for _ in range(LIFT_DRAWS):
+        tot = 0.0
+        for vals, k in plan:
+            tot += sum(rng.sample(vals, k) if k <= len(vals) else rng.choices(vals, k=k))
+        hits += tot / nl - mb >= lift - 1e-9
+    out["p"] = (1 + hits) / (1 + LIFT_DRAWS)
+    return out
+
+
+def lift_lines(rows: list, days: list[str], day_draws: list[list[int]], real=None, c0=None) -> list[str]:
+    """The lines printed beside the registered number (AMENDED NOV 26)."""
+    out = ["  beside the verdict, never decided on (amended Nov 26): a level that buys fewer coins scores a gain a "
+           "trigger whenever the rule loses; per buy, does it buy better or only less?"]
+    for name in ALTS:
+        r = per_buy_lift(rows, days, day_draws, name, real, c0)
+        if r is None:
+            out.append(f"    {level_name(name)}: no counted buys at this level or at 85%: no per-buy lift")
+            continue
+        head = (f"    {level_name(name)}: {r['n_level']} buys at {r['mean_level']:+.2f}% a buy against 85%'s "
+                f"{r['n_base']} at {r['mean_base']:+.2f}% ({r['n_level'] / r['n_base']:.0%} as many): per-buy lift "
+                f"{r['lift']:+.2f} [90%: {r['lo']:+.2f}, {r['hi']:+.2f}, days resampled]")
+        if r["p"] is None:
+            out.append(head + "; it buys more coins than 85%, so there is no skip to compare with")
+            continue
+        better = r["p"] < LIFT_P
+        out.append(head + f"; against random skips of 85%'s buys, as many each day ({LIFT_DRAWS:,} shuffles): p "
+                   f"{r['p']:.4f}, {'better' if better else 'not better'} than random skips")
+    out.append(f"  how to read it: a WINS whose per-buy lift doesn't beat the random skips at p < {LIFT_P:g} is "
+               "buying less, not buying better (it gains while the rule loses and costs once the rule makes money)")
+    return out
+
+
 def entry_test(rows: list, unresolved: int, days: list[str], left_out: list[str], reached: bool,
                real=None, c0=None) -> tuple[str, list[str]]:
     """The registered reading. `rows` as rows_from_book's; `real`/`c0`: the audited and the book's costs (None: the
@@ -329,6 +416,7 @@ def entry_test(rows: list, unresolved: int, days: list[str], left_out: list[str]
         stats[name] = (mean, lo)
         lines.append(f"  {level_name(name)} minus 85%: {mean:+.2f} points a trigger [{lo:+.2f}, {hi:+.2f}] (95% for "
                      f"the two levels together, days resampled); plain 95% [{plo:+.2f}, {phi:+.2f}]")
+    lines += lift_lines(rows, days, draws, real, c0)   # AMENDED NOV 26: beside the number, never in the verdict
     lines.append("  reported only:")
     lines += level_lines(rows, days, real, c0)
     return decide(stats), lines
