@@ -1,0 +1,124 @@
+{
+ "source": "oldpack",
+ "day": "2026-08-10",
+ "coins": [
+  {
+   "mint": "8ubUDM65qXHSLPeKg3dVk46G225hHNXbGUCBqrjJpump",
+   "pack_rows": 304,
+   "pack_txs": 304,
+   "chain_ok_txs": 401,
+   "chain_failed_txs": 2910,
+   "chain_txs_in_pack_slots": 303,
+   "coverage_raw": 0.7556,
+   "outside_sampled": 12,
+   "outside_sampled_with_trade": 0,
+   "coverage": 1.0,
+   "pack_txs_not_on_chain_list": 0,
+   "span": [
+    "2026-08-10T22:43:43+00:00",
+    "2026-08-10T23:01:58+00:00"
+   ]
+  },
+  {
+   "mint": "5DzPqURJ7oMtDnAim9akHwGrfCWo4xmkpijG7uwgpump",
+   "pack_rows": 792,
+   "pack_txs": 792,
+   "chain_ok_txs": 792,
+   "chain_failed_txs": 363,
+   "chain_txs_in_pack_slots": 792,
+   "coverage_raw": 1.0,
+   "outside_sampled": 0,
+   "outside_sampled_with_trade": 0,
+   "coverage": 1.0,
+   "pack_txs_not_on_chain_list": 0,
+   "span": [
+    "2026-08-10T20:41:23+00:00",
+    "2026-08-10T21:45:11+00:00"
+   ]
+  },
+  {
+   "mint": "AnVV7rQm6MQE1nvWepuNVHzyX3ubtxoombkDB8tMpump",
+   "pack_rows": 1455,
+   "pack_txs": 1455,
+   "chain_ok_txs": 1458,
+   "chain_failed_txs": 91,
+   "chain_txs_in_pack_slots": 1448,
+   "coverage_raw": 0.9931,
+   "outside_sampled": 2,
+   "outside_sampled_with_trade": 0,
+   "coverage": 1.0,
+   "pack_txs_not_on_chain_list": 0,
+   "span": [
+    "2026-08-10T15:13:29+00:00",
+    "2026-08-10T16:21:02+00:00"
+   ]
+  },
+  {
+   "mint": "GdHK3LU87pQBMo24uYgYarMQ13oCFTawPUx5Ymozpump",
+   "pack_rows": 898,
+   "pack_txs": 896,
+   "chain_ok_txs": 1008,
+   "chain_failed_txs": 3825,
+   "chain_txs_in_pack_slots": 895,
+   "coverage_raw": 0.8879,
+   "outside_sampled": 3,
+   "outside_sampled_with_trade": 0,
+   "coverage": 1.0,
+   "pack_txs_not_on_chain_list": 0,
+   "span": [
+    "2026-08-10T02:26:58+00:00",
+    "2026-08-10T02:28:24+00:00"
+   ]
+  },
+  {
+   "mint": "2uXzdgiVtuD3TFutqxu2mCKYBytuARkHhJMy7iWkpump",
+   "pack_rows": 308,
+   "pack_txs": 308,
+   "chain_ok_txs": 411,
+   "chain_failed_txs": 3448,
+   "chain_txs_in_pack_slots": 308,
+   "coverage_raw": 0.7494,
+   "outside_sampled": 12,
+   "outside_sampled_with_trade": 0,
+   "coverage": 1.0,
+   "pack_txs_not_on_chain_list": 0,
+   "span": [
+    "2026-08-10T05:01:07+00:00",
+    "2026-08-10T05:18:48+00:00"
+   ]
+  },
+  {
+   "mint": "3YJTF2UJN6in5Reqn2WQem2MSd8dck4qWJjwfjY1pump",
+   "pack_rows": 992,
+   "pack_txs": 992,
+   "chain_ok_txs": 1057,
+   "chain_failed_txs": 8024,
+   "chain_txs_in_pack_slots": 989,
+   "coverage_raw": 0.9357,
+   "outside_sampled": 11,
+   "outside_sampled_with_trade": 0,
+   "coverage": 1.0,
+   "pack_txs_not_on_chain_list": 0,
+   "span": [
+    "2026-08-10T14:00:35+00:00",
+    "2026-08-10T14:20:53+00:00"
+   ]
+  }
+ ],
+ "summary": {
+  "coins": 6,
+  "chain_ok_txs": 5127,
+  "matched": 4735,
+  "coverage_raw_pooled": 0.9235,
+  "coverage_median": 1.0,
+  "coverage_min": 1.0,
+  "coverage_by_coin": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}
