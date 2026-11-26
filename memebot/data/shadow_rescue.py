@@ -7,7 +7,8 @@ the pass waited for it, so no other open trade was looked up meanwhile (the doct
 unresolved" alarm, Nov 22). Here the fallback (data/gecko_shadow.ShadowDataFallback) only asks: `graduated_at` and
 `candles` answer a coin the chain has read, else raise NotDue ("queued") and the pass goes on. `run` reads the queue
 one coin at a time: the open shadow trades the bot's look bought first (the certification counts those as lost until
-scored), then the oldest; never a coin the book holds no open trade for (the 24 h graduation follow-ups).
+scored), those of a day its ledger hasn't written yet before the rest (Nov 26: a written day never changes), then the
+oldest; never a coin the book holds no open trade for (the 24 h graduation follow-ups).
 
 The schedule is the Nov 9 one: a coin is read at most CHAIN_TRIES times, CHAIN_RETRY_S apart, and read again only if
 the book's replay on the chain's candles still couldn't close it. The scoring is the book's own, unchanged: the same
@@ -47,6 +48,7 @@ HOLD_S = 300.0              # a refused read pauses the reads this long (no try 
 IDLE_S = 20.0               # nothing to read (or paused): look again this often
 SAVE_EVERY_S = 300.0
 KEEP_S = 30 * 86400.0       # a coin's record is dropped this long after it was first asked (the book's KEEP_S)
+UNWRITTEN_EVERY_S = 60.0    # Nov 26: how often the certification's first unwritten day is read from the journal
 
 
 @dataclass
@@ -95,6 +97,7 @@ class ChainRescue:
         self.wants: dict[str, Want] = {}
         self._hold_until, self._hold_why = 0.0, None
         self._saved_at = -1e18
+        self._unwritten: tuple[float, float | None] = (-1e18, None)   # (read at, the ledger's first unwritten day)
         self.state: dict[str, Any] = {}
         self._loaded = False
 
@@ -258,11 +261,35 @@ class ChainRescue:
             if (open_ is not None and m not in open_) or now - w.asked_at > KEEP_S:
                 del self.wants[m]
 
+    def unwritten_from(self, now: float) -> float | None:
+        """Where the certification's ledger stops: the start of the first day of the running test it hasn't written
+        (None without one). Read from the journal at most every UNWRITTEN_EVERY_S."""
+        at, first = self._unwritten
+        if now - at < UNWRITTEN_EVERY_S:
+            return first
+        first = None
+        try:
+            from ..strategy import certify
+
+            test = self.store.kv_get(certify.KV_KEY) if self.store is not None else None
+            if isinstance(test, dict) and isinstance(test.get("start"), (int, float)):
+                days = certify.ledger(self.store, test)
+                first = certify.day_start(days[-1].day) + 86400 if days else float(test["start"])
+        except Exception as exc:
+            log.debug("shadow rescue: the certification's ledger: %s", exc)
+        self._unwritten = (now, first)
+        return first
+
     def queue(self, now: float) -> list[tuple[Want, Any]]:
-        """The coins due a read, in order: the bot's look buys first, then the oldest trigger."""
+        """The coins due a read, in order: the bot's look buys first, then the oldest trigger. Nov 26
+        (research/NOV30_READINESS.md): among the look buys, those of a day the certification's ledger hasn't written
+        yet come first: a written day is never rewritten, so a look buy scored after its day was written counts
+        nothing there, and after the Nov 21-26 outage the oldest-first order kept the next day's look buys waiting
+        behind a backlog of written days' until that day too was written with them as total losses."""
         from ..strategy.boost import bot_would_buy
 
         open_ = self._open_trades()
+        first = self.unwritten_from(now)
         out = []
         for m, w in self.wants.items():
             t = open_.get(m) if open_ is not None else None
@@ -271,7 +298,8 @@ class ChainRescue:
             if w.gave_up or w.tries >= CHAIN_TRIES or now < w.next_at or (w.result is not None and not w.retry):
                 continue
             looked = bool(t is not None and bot_would_buy(t, strict=True))
-            out.append(((0 if looked else 1, t.ts if t is not None else w.asked_at), w, t))
+            day_open = looked and first is not None and (t.entry_ts or t.ts) >= first   # certify.cohorts' day
+            out.append(((0 if day_open else 1 if looked else 2, t.ts if t is not None else w.asked_at), w, t))
         out.sort(key=lambda x: x[0])
         return [(w, t) for _, w, t in out]
 
