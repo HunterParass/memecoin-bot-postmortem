@@ -92,7 +92,7 @@ def carried(store, test: dict) -> tuple[list, float]:
         led = store.kv_get(f"{certify.LEDGER_KEY}_{j}") or {}
         if led.get("policy") != test["policy"] or led.get("j") != j:
             break
-        days, start = [certify.Cohort(**d) for d in led.get("days", [])] + days, led["start"]
+        days, start = certify.read_ledger(led) + days, led["start"]   # its void days too (certify.VOIDS)
         j -= 1
     return days, start
 
