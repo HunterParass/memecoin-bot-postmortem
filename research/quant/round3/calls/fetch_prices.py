@@ -2,8 +2,9 @@
 amendment of Nov 26: the packs keep a pool only for its first 15 minutes, and every call found was posted later).
 
 For each call posted Aug 10 - Oct 16 on a pump.fun coin: its curve trades and PumpSwap swaps in two windows, the post
-- 15 min to the post + 61 min, and the 6 h before the post + 24 h (+ 35 s), read remotely and filtered by the coin's
-pool or mint and the window's time (row groups outside are skipped):
+- 15 min to the post + 61 min, and the 6 h before the post + 24 h (+ 35 s). Each source file that holds a window is
+downloaded, queried for its windows' coins and deleted (a remote read of the windows pulled ~70% of a file anyway),
+four at a time, each file's rows saved so a stopped run resumes:
 - Aug 10 - Oct 7: Slinky21/Pumpfun_v2_dataset (CC BY 4.0): `swap` (dex 'pumpswap') and `trade`;
 - Oct 8 - 16: streppy/solana-pump-open (MIT), the fresh pack's pinned revision: PumpSwap buy/sell events and pump.fun
   trade events.
@@ -20,8 +21,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,6 +48,7 @@ PUMP = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
 MAX_ADDR = 3
 W1 = (-900.0, 3660.0)                 # the post - 15 min to + 61 min
 W2 = (86400.0 - 6 * 3600.0, 86400.0 + 35.0)   # the 6 h before + 24 h (a dead coin trades rarely)
+WORKERS = 4                           # files read at once (each downloaded, queried with 2 threads, deleted)
 
 
 def con():
@@ -54,10 +59,6 @@ def con():
           "SET enable_progress_bar = false; INSTALL httpfs; LOAD httpfs; SET http_retries = 6; "
           "SET http_timeout = 120000;")
     return c
-
-
-def sl(xs) -> str:
-    return ", ".join("'" + str(x).replace("'", "''") + "'" for x in sorted(set(xs)))
 
 
 def calls_before_cut(path: Path) -> pd.DataFrame:
@@ -135,82 +136,116 @@ def windows(calls: pd.DataFrame) -> list[dict]:
     return req
 
 
-def fetch_slinky(c, files: list[dict], reqs: list[dict], kind: str, log) -> pd.DataFrame:
-    out = []
-    for f in files:
-        mine = [q for q in reqs if q["lo"] <= f["last"] and q["hi"] >= f["first"] and q["lo"] < SPLIT]
-        if not mine:
-            continue
-        lo = max(min(q["lo"] for q in mine), f["first"]) - 2
-        hi = min(max(q["hi"] for q in mine), f["last"], SPLIT) + 2
-        keys = sl(q["key"] for q in mine)
-        coins = sl(q.get("coin") or q["key"] for q in mine)
-        url = SLINKY + f["path"]
-        t0 = time.time()
-        if kind == "swap":
-            df = c.sql(f"""SELECT pool AS key, epoch(block_time) AS ts, slot, tx_index, input_mint = '{WSOL}' AS is_buy,
-                                  IF(input_mint = '{WSOL}', input_amount / 1e9, output_amount / 1e9) AS sol,
-                                  IF(input_mint = '{WSOL}', output_amount / pow(10, coalesce(output_decimals, 6)),
-                                     input_amount / pow(10, coalesce(input_decimals, 6))) AS tok, trader AS wallet
-                           FROM read_parquet('{url}')
-                           WHERE pool IN ({keys}) AND dex = 'pumpswap'
-                             AND ((input_mint = '{WSOL}' AND output_mint IN ({coins}))
-                                  OR (output_mint = '{WSOL}' AND input_mint IN ({coins})))
-                             AND block_time >= to_timestamp({lo}) AND block_time <= to_timestamp({hi})
-                             AND block_time < to_timestamp({CUT})""").df()
-        else:
-            df = c.sql(f"""SELECT mint AS key, epoch(block_time) AS ts, slot, tx_index, is_buy, sol_amount / 1e9 AS sol,
-                                  token_amount / 1e6 AS tok,
-                                  (virtual_sol_reserves / 1e9) / (virtual_token_reserves / 1e6) AS px,
-                                  trade_user AS wallet, signature, payload_hash
-                           FROM read_parquet('{url}')
-                           WHERE mint IN ({keys}) AND virtual_token_reserves > 0
-                             AND block_time >= to_timestamp({lo}) AND block_time <= to_timestamp({hi})
-                             AND block_time < to_timestamp({CUT})""").df()
-            df = df.drop_duplicates(["signature", "payload_hash"]).drop(columns=["signature", "payload_hash"])
-        df["src"] = "slinky"
-        out.append(df)
-        log(f"{kind} {Path(f['path']).name}: {len(mine)} windows, {len(df):,} rows, {time.time() - t0:.0f} s")
-    return pd.concat(out) if out else pd.DataFrame()
+def download(url: str, size: int, dst: Path) -> Path:
+    err = ""
+    for i in range(4):
+        r = subprocess.run(["curl", "-sSLf", "--retry", "5", "--retry-all-errors", "-m", "3600", "-o", str(dst), url],
+                           capture_output=True, text=True)
+        if r.returncode == 0 and dst.exists() and dst.stat().st_size == size:
+            return dst
+        err = r.stderr.strip()[:200]
+        time.sleep(5 * (i + 1))
+    dst.unlink(missing_ok=True)
+    raise RuntimeError(f"download failed: {url}: {err}")
 
 
-def fetch_fresh(c, rev: str, reqs: list[dict], kind: str, log) -> pd.DataFrame:
+SWAP_SLINKY = f"""SELECT DISTINCT s.pool AS key, epoch(s.block_time) AS ts, s.slot, s.tx_index,
+       s.input_mint = '{WSOL}' AS is_buy,
+       IF(s.input_mint = '{WSOL}', s.input_amount / 1e9, s.output_amount / 1e9) AS sol,
+       IF(s.input_mint = '{WSOL}', s.output_amount / pow(10, coalesce(s.output_decimals, 6)),
+          s.input_amount / pow(10, coalesce(s.input_decimals, 6))) AS tok, s.trader AS wallet, 'slinky' AS src
+FROM read_parquet('{{src}}') s JOIN win w ON s.pool = w.key
+WHERE s.dex = 'pumpswap' AND IF(s.input_mint = '{WSOL}', s.output_mint, s.input_mint) = w.coin
+  AND (s.input_mint = '{WSOL}' OR s.output_mint = '{WSOL}')
+  AND epoch(s.block_time) >= w.lo - 5 AND epoch(s.block_time) <= w.hi + 900
+  AND s.block_time < to_timestamp({CUT})"""   # stamped on receipt (up to ~13 min late): the scorer moves them to blocks
+CURVE_SLINKY = f"""SELECT DISTINCT ON (s.signature, s.payload_hash) s.mint AS key, epoch(s.block_time) AS ts, s.slot,
+       s.tx_index, s.is_buy, s.sol_amount / 1e9 AS sol, s.token_amount / 1e6 AS tok,
+       (s.virtual_sol_reserves / 1e9) / (s.virtual_token_reserves / 1e6) AS px, s.trade_user AS wallet,
+       'slinky' AS src
+FROM read_parquet('{{src}}') s JOIN win w ON s.mint = w.key
+WHERE s.virtual_token_reserves > 0 AND epoch(s.block_time) >= w.lo AND epoch(s.block_time) <= w.hi
+  AND s.block_time < to_timestamp({CUT})"""
+SWAP_FRESH = f"""SELECT DISTINCT e.pool AS key, e.block_time::DOUBLE AS ts, e.slot::BIGINT AS slot,
+       e.tx_index::INTEGER AS tx_index, {{buy}} AS is_buy, e.{{sol}} / 1e9 AS sol, e.{{tok}} / 1e6 AS tok,
+       e."user" AS wallet, 'fresh' AS src
+FROM read_parquet('{{src}}') e JOIN win w ON e.pool = w.key
+WHERE e.success AND e.block_time >= w.lo AND e.block_time <= w.hi AND e.block_time < {CUT}"""
+CURVE_FRESH = f"""SELECT DISTINCT e.mint AS key, e.block_time::DOUBLE AS ts, e.slot::BIGINT AS slot,
+       e.tx_index::INTEGER AS tx_index, e.is_buy, e.sol_amount / 1e9 AS sol, e.token_amount / 1e6 AS tok,
+       (e.virtual_sol_reserves / 1e9) / (e.virtual_token_reserves / 1e6) AS px, e."user" AS wallet, 'fresh' AS src
+FROM read_parquet('{{src}}') e JOIN win w ON e.mint = w.key
+WHERE e.success AND e.virtual_token_reserves > 0 AND e.block_time >= w.lo AND e.block_time <= w.hi
+  AND e.block_time < {CUT}"""
+FRESH_EV = {"buy": ("true", "user_quote_amount_in", "base_amount_out"),
+            "sell": ("false", "user_quote_amount_out", "base_amount_in")}
+
+
+def jobs(pack: Path, rev: str, reqs: list[dict]) -> list[dict]:
+    """One job a source file (a fresh day's buys and sales together): the windows it holds, the queries to run."""
     out = []
+    for kind, topic in (("swap", "swap"), ("curve", "trade")):
+        rq = [q for q in reqs if q["kind"] == kind and q["key"]]
+        for f in slinky_files(pack, topic):
+            mine = [q for q in rq if q["lo"] <= f["last"] and q["hi"] >= f["first"] - 900 and q["lo"] < SPLIT]
+            if mine:
+                out.append({"name": Path(f["path"]).stem, "kind": kind, "win": mine,
+                            "files": [(SLINKY + f["path"], int(f["size"]))],
+                            "sql": [SWAP_SLINKY if kind == "swap" else CURVE_SLINKY]})
     for day in hb.days_between("2026-10-08", "2026-10-16"):
         fd.day_ok(day)                                   # never Oct 17 on
         d0, d1 = hb.utc(day), hb.utc(day) + hb.DAY
-        mine = [q for q in reqs if q["lo"] < d1 and q["hi"] >= d0 and q["hi"] >= SPLIT]
-        if not mine:
-            continue
-        lo, hi = max(min(q["lo"] for q in mine), d0, SPLIT) - 2, min(max(q["hi"] for q in mine), d1) + 2
-        keys = sl(q["key"] for q in mine)
-        t0 = time.time()
-        if kind == "swap":
-            legs = []
-            for ev, sol_col, tok_col, buy in (("buy", "user_quote_amount_in", "base_amount_out", True),
-                                              ("sell", "user_quote_amount_out", "base_amount_in", False)):
-                url = fd.resolve(rev, f"daily/dt={day}/{fd.SRC[ev]}")
-                legs.append(f"""SELECT pool AS key, block_time::DOUBLE AS ts, slot::BIGINT AS slot,
-                                       tx_index::INTEGER AS tx_index, {buy} AS is_buy, {sol_col} / 1e9 AS sol,
-                                       {tok_col} / 1e6 AS tok, "user" AS wallet
-                                FROM read_parquet('{url}')
-                                WHERE success AND pool IN ({keys}) AND block_time >= {lo} AND block_time <= {hi}
-                                  AND block_time < {CUT}""")
-            df = c.sql(" UNION ALL ".join(legs)).df()
-        else:
-            url = fd.resolve(rev, f"daily/dt={day}/{fd.SRC['trade']}")
-            df = c.sql(f"""SELECT mint AS key, block_time::DOUBLE AS ts, slot::BIGINT AS slot,
-                                  tx_index::INTEGER AS tx_index, is_buy, sol_amount / 1e9 AS sol,
-                                  token_amount / 1e6 AS tok,
-                                  (virtual_sol_reserves / 1e9) / (virtual_token_reserves / 1e6) AS px,
-                                  "user" AS wallet
-                           FROM read_parquet('{url}')
-                           WHERE success AND mint IN ({keys}) AND virtual_token_reserves > 0
-                             AND block_time >= {lo} AND block_time <= {hi} AND block_time < {CUT}""").df()
-        df["src"] = "fresh"
-        out.append(df)
-        log(f"{kind} {day}: {len(mine)} windows, {len(df):,} rows, {time.time() - t0:.0f} s")
-    return pd.concat(out) if out else pd.DataFrame()
+        info = None
+        for kind, evs in (("swap", ("buy", "sell")), ("curve", ("trade",))):
+            mine = [q for q in reqs if q["kind"] == kind and q["key"] and q["lo"] < d1 and q["hi"] >= d0
+                    and q["hi"] >= SPLIT]
+            if not mine:
+                continue
+            info = info or fd.remote_day(rev, day)
+            sqls = []
+            for ev in evs:
+                if ev in FRESH_EV:
+                    b, sol, tok = FRESH_EV[ev]
+                    sqls.append(SWAP_FRESH.replace("{buy}", b).replace("{sol}", sol).replace("{tok}", tok))
+                else:
+                    sqls.append(CURVE_FRESH)
+            out.append({"name": f"fresh_{kind}_{day}", "kind": kind, "win": mine, "sql": sqls,
+                        "files": [(fd.resolve(rev, info["files"][ev]["path"]), info["files"][ev]["size"])
+                                  for ev in evs]})
+    return out
+
+
+def run_job(job: dict, out: Path, log) -> str:
+    part = out / "parts" / f"{job['name']}.parquet"
+    if part.exists():
+        return f"{job['name']}: done before"
+    part.parent.mkdir(parents=True, exist_ok=True)
+    dl = out / "dl"
+    dl.mkdir(exist_ok=True)
+    t0 = time.time()
+    local = []
+    try:
+        for i, (u, n) in enumerate(job["files"]):
+            local.append(download(u, n, dl / f"{job['name']}_{i}.parquet"))
+        c = con()
+        win = pd.DataFrame([{"key": q["key"], "coin": q.get("coin") or q["key"], "lo": q["lo"], "hi": q["hi"]}
+                            for q in job["win"]]).drop_duplicates()
+        c.register("win", win)
+        df = pd.concat([c.sql(sql.replace("{src}", fd.q(p))).df() for sql, p in zip(job["sql"], local)])
+        c.close()
+        if len(df):
+            assert df["ts"].max() < CUT
+        df.to_parquet(part.with_suffix(".part"), index=False)
+        os.replace(part.with_suffix(".part"), part)
+    except Exception as exc:
+        log(f"{job['name']}: FAILED {str(exc)[:300]}")
+        raise
+    finally:
+        for p in local:
+            p.unlink(missing_ok=True)
+    msg = f"{job['name']}: {len(job['win'])} windows, {len(df):,} rows, {time.time() - t0:.0f} s"
+    log(msg)
+    return msg
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -219,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pack", required=True, help="the old pack (meta/coverage.json, pools/)")
     ap.add_argument("--fresh", required=True, help="the fresh pack (meta/source.json: the pinned revision)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--plan-only", action="store_true", help="resolve the calls and write the windows, read no price")
+    ap.add_argument("--workers", type=int, default=WORKERS, help="files downloaded at once (queries use 2 threads)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -249,17 +286,16 @@ def main(argv: list[str] | None = None) -> int:
     log(f"resolved: {calls['matched_as'].value_counts().to_dict()}; graduated {calls['g'].notna().sum()}")
     reqs = windows(calls)
     pd.DataFrame(reqs).to_parquet(out / "requests.parquet", index=False)
+    js = jobs(Path(a.pack), rev, reqs)
+    log(f"{len(js)} source files to read, {sum(n for j in js for _, n in j['files']) / 1e9:.0f} GB")
+    if a.plan_only:
+        return 0
+    with ThreadPoolExecutor(a.workers) as ex:
+        list(ex.map(lambda j: run_job(j, out, log), js))
     for kind in ("swap", "curve"):
-        p = out / f"{kind}.parquet"
-        if p.exists():
-            continue
-        rq = [q for q in reqs if q["kind"] == kind and q["key"]]
-        topic = "swap" if kind == "swap" else "trade"
-        parts = [fetch_slinky(c, slinky_files(Path(a.pack), topic), rq, kind, log), fetch_fresh(c, rev, rq, kind, log)]
-        df = pd.concat([x for x in parts if len(x)]) if any(len(x) for x in parts) else pd.DataFrame()
-        if len(df):
-            assert df["ts"].max() < CUT
-        df.to_parquet(p, index=False)
+        ps = [out / "parts" / f"{j['name']}.parquet" for j in js if j["kind"] == kind]
+        df = pd.concat([pd.read_parquet(p) for p in ps]) if ps else pd.DataFrame()
+        df.to_parquet(out / f"{kind}.parquet", index=False)
         log(f"{kind}: {len(df):,} rows saved")
     return 0
 

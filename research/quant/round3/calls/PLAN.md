@@ -98,8 +98,15 @@ price calls. So the prices come from the same public sources the packs were made
 - Data fixes found on a debug run of the first five channels (returns of a billion percent): a swap counts only with
   SOL on one side and the coin on the other (history_v2's rule; the pool's rows held other legs), and a swap priced
   over 10x away from the median of its 10 neighbours in the same pool is a broken row, left out (counted).
+- The rise in the 15 minutes before the post is read from the first trade in the window's first minute (the price
+  exactly at the window's start needs a trade in that very second, which only the busiest coins have).
+- Downloads instead of remote reads (a remote read of the windows pulled ~70% of each file anyway): each source file
+  that holds a window is downloaded, queried and deleted. Same rows.
 - One call a coin a channel: an automated feed names both a coin's pool and its mint in one post, so repeats are
   judged by the coin the address resolves to, not by the address (earlier mentions, from before Aug 10 too, win).
+
+Added after the full run (a check, not a variant): the mean without the single best call, for channels under 100
+calls, where "without the top 1%" leaves out no call at all.
 
 ## Variants and the bar
 

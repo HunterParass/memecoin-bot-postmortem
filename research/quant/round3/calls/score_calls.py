@@ -66,6 +66,11 @@ class Series:
         i = int(np.searchsorted(self.ts, t, side="right")) - 1
         return float(self.px[i]) if i >= 0 and self.ts[i] >= w[0] else None
 
+    def first_after(self, t0: float, t1: float):
+        """The first trade's price in [t0, t1] (the window's own start has no trade before it to read)."""
+        i = int(np.searchsorted(self.ts, t0, side="left"))
+        return float(self.px[i]) if i < len(self.ts) and self.ts[i] <= t1 and self.price(t1) is not None else None
+
     def first_at_or_above(self, t0: float, t1: float, level: float):
         a, b = np.searchsorted(self.ts, t0, side="right"), np.searchsorted(self.ts, t1, side="right")
         hit = np.nonzero(self.px[a:b] >= level)[0]
@@ -76,7 +81,8 @@ def follow(s: Series, post: float) -> dict:
     out = {"stage": s.venue(post + DELAYS[0])}
     p0 = s.price(post)
     for k, sec in PRE.items():
-        pb = s.price(post - sec)
+        # 15 min is the window's start: its reference is the first trade in the window's first minute
+        pb = s.price(post - sec) if sec < 900 else s.first_after(post - 900, post - 840)
         out[f"pre_{k}"] = (p0 / pb - 1) * 100 if p0 and pb else None
     for d in DELAYS:
         te = post + d
@@ -136,7 +142,10 @@ def summarize(rows: list[dict]) -> dict:
     r = np.array([x["ret"] for x in rows])
     return {"n": e["n"], "days": e["days"], "mean": round(e["mean"], 2), "median": round(e["median"], 2),
             "lo90": round(e["lo90"], 2), "hi90": round(e["hi90"], 2), "p_mean_le_0": e["p_mean_le_0"],
-            "mean_wo_top1pct": round(e["mean_wo_top1pct"], 2), "lost50": int((r <= -50).sum()),
+            "mean_wo_top1pct": round(e["mean_wo_top1pct"], 2),
+            # under 100 calls the top 1% is no call at all: the mean without the single best call says the same
+            "mean_wo_best": round(float(np.sort(r)[:-1].mean()), 2) if len(r) > 1 else None,
+            "lost50": int((r <= -50).sum()),
             "lost50_share": round(float((r <= -50).mean()), 3), "won100": int((r >= 100).sum()),
             "max": round(float(r.max()), 1), "min": round(float(r.min()), 1)}
 

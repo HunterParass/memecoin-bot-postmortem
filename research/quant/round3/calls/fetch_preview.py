@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import random
 import re
 import sys
@@ -35,7 +36,7 @@ def get(url: str, tries: int = 4) -> str:
                 time.sleep(30 * (k + 1))
                 continue
             raise
-        except (urllib.error.URLError, TimeoutError):
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError):
             time.sleep(10 * (k + 1))
     raise RuntimeError(f"no answer from {url}")
 
