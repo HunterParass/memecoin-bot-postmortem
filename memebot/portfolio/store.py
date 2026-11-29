@@ -632,6 +632,21 @@ class Store:
         rows = self.conn.execute("SELECT data FROM shadow_trades WHERE ts >= ? ORDER BY ts", (since,)).fetchall()
         return [json.loads(r["data"]) for r in rows]
 
+    def shadow_mints(self, since: float = 0.0) -> list[str]:
+        """Nov 29: the mints of the shadow trades from `since` on, in shadow_load's order, without their data (the
+        record's first columns: SQLite reads none of the data's overflow pages)."""
+        return [r[0] for r in self.conn.execute("SELECT mint FROM shadow_trades WHERE ts >= ? ORDER BY ts", (since,))]
+
+    def shadow_get(self, mints: list[str]) -> list[dict]:
+        """Nov 29: these mints' shadow trades (any order; a mint not kept is left out)."""
+        out = []
+        for i in range(0, len(mints), 500):
+            chunk = mints[i:i + 500]
+            rows = self.conn.execute(f"SELECT data FROM shadow_trades WHERE mint IN ({','.join('?' * len(chunk))})",
+                                     chunk).fetchall()
+            out += [json.loads(r["data"]) for r in rows]
+        return out
+
     def late_buyers_put(self, mint: str, ts: float, wallets: list[str]) -> None:
         self.conn.executemany("INSERT OR IGNORE INTO late_buyers(mint, wallet, ts) VALUES (?,?,?)",
                               [(mint, w, ts) for w in wallets])

@@ -1076,6 +1076,15 @@ def bot_would_buy(t, strict: bool = False) -> bool:
 _SOURCES = (("pumpswap-api", "swap-api"), ("geckoterminal", "GeckoTerminal"), ("rpc", "the chain"))
 
 
+def budget_skip(exc: BaseException) -> str | None:
+    """Nov 29: a lookup GeckoTerminal's budget didn't send (our own pacing, nothing asked): for the rescue's clock only
+    (ShadowBook._lookup_failed), never counted as a failure by the stuck-lookups alarm."""
+    from ..data.gecko_shadow import BUDGET_SKIP
+    from ..utils.gt_budget import GtBusy
+
+    return BUDGET_SKIP if isinstance(exc, GtBusy) and exc.kind == "budget" else None
+
+
 def lookup_failure(exc: BaseException) -> str | None:
     """Nov 23: what a shadow lookup's exception says, in words: None for a scheduled skip (not due yet, queued for the
     chain, given up, our own GeckoTerminal budget's turn), else what failed ("GeckoTerminal refusing (429)",
@@ -1620,9 +1629,14 @@ class ShadowBook:
             or t.done and now - t.ts <= VARIANT_BACKFILL_S and self._settleable(t))]
         from ..utils.gt_budget import GT_PRIORITY, LOOK, SHADOW, VARIANTS
 
+        self._queue_overdue_looks(now)
+        ready = getattr(self.api, "chain_ready", None)
+        ready = ready if callable(ready) else (lambda mint: False)
         # open trades first: the switch depends on them; Nov 23: the bot's look buys first among those asked as often
-        # (the certification counts them as lost until scored), and first for GeckoTerminal's budget (GT_PRIORITY)
-        todo.sort(key=lambda t: (t.done, t.checks, not bot_would_buy(t, strict=True)))
+        # (the certification counts them as lost until scored), and first for GeckoTerminal's budget (GT_PRIORITY);
+        # Nov 29: an open trade the chain has answered first of all (it needs no request: its answer waited up to an
+        # hour behind the fewer-checked trades for the pass that applies it)
+        todo.sort(key=lambda t: (t.done, t.done or not ready(t.mint), t.checks, not bot_would_buy(t, strict=True)))
         closed = 0
         # up to CLOSED_CHECKS resolved trades a pass (settling their variants), through the slow client: kept
         # for them even when 20+ trades are open, or they would never settle at a 24/7 trigger rate
@@ -1720,15 +1734,36 @@ class ShadowBook:
     def _lookup_failed(self, api, t: ShadowTrade, exc: BaseException, now: float, open_before: bool) -> None:
         """Nov 23: a lookup that raised. A scheduled skip (not due, queued for the chain, our own GeckoTerminal budget)
         is no failure; anything else is kept for the stuck-lookups alarm and, an open trade's, told to the fallback
-        (a trade whose lookups keep failing goes to the chain ~7 h after its trigger). Never raises."""
+        (a trade whose lookups keep failing goes to the chain ~7 h after its trigger). Nov 29: a lookup our own budget
+        didn't send is still no failure for the alarm, but the fallback is told of it too: it is a lookup that didn't
+        work, and a trade whose lookups the budget keeps refusing is never scored by GeckoTerminal either (the owner's
+        doctor: 74 look buys past 7 h, none in the rescue's queue). Never raises."""
         try:
             why = lookup_failure(exc)
             self._lookups_seen.append((now, why or "skip"))
-            note = getattr(api, "note_failure", None) if why and open_before else None
+            told = why or budget_skip(exc)
+            note = getattr(api, "note_failure", None) if told and open_before else None
             if callable(note):
-                note(t.mint, why, t.ts)
+                note(t.mint, told, t.ts)
         except Exception as e:
             log.debug("shadow trade %s: failure note: %s", t.symbol, e)
+
+    def _queue_overdue_looks(self, now: float) -> int:
+        """Nov 29: every open trade the bot's look bought that is RESCUE_AFTER_S past its trigger is told to the
+        fallback (data/gecko_shadow.ShadowDataFallback.overdue), which queues it for the chain at once (look buys first,
+        within the chain's daily credits), whatever its lookups did and whether or not this pass looks it up. The trade
+        is scored by the book's own replay, as every rescue's is. Returns how many the chain holds; never raises."""
+        tell = getattr(self.api, "overdue", None)
+        if not callable(tell):
+            return 0
+        from ..data.gecko_shadow import RESCUE_AFTER_S
+
+        try:
+            return tell([(t.mint, t.ts, *self.candle_window(t, now)) for t in self.trades
+                         if not t.done and now - t.ts >= RESCUE_AFTER_S and bot_would_buy(t, strict=True)])
+        except Exception as exc:
+            log.debug("shadow book: overdue look buys: %s", exc)
+            return 0
 
     def lookup_failures(self, since: float) -> tuple[int, int, dict[str, int]]:
         """(lookups that worked, skipped, {why: failures}) since `since` (the stuck-lookups alarm, Engine)."""
@@ -2175,7 +2210,39 @@ class ShadowBook:
 
         if (self.model is not None and now - self.model.trained_at < RETRAIN_S) or now < self._model_retry_at:
             return None
-        model = fit_model(self.all_trades(), now)
+        return self._adopt(fit_model(self.all_trades(), now), now)
+
+    async def retrain_async(self, now: float) -> str | None:
+        """Nov 29 (the owner's doctor: event-loop stalls up to 32.7 s, most often in shadow_load): retrain, with its
+        read of the whole book and the fit in a worker thread through a connection of its own (a sqlite3 connection
+        works only in the thread that made it; Store.reader, as weekly_research_from): on the event loop they took
+        seconds once the journal passed a gigabyte. It fits on the trades as the journal has them (the book writes
+        its trades at the end of each pass). An in-memory journal (the tests) fits here, as before."""
+        from ..analysis.grad_model import RETRAIN_S
+
+        if (self.model is not None and now - self.model.trained_at < RETRAIN_S) or now < self._model_retry_at:
+            return None
+        path = getattr(self.store, "path", None)
+        if self.store is None or not isinstance(path, str) or path in ("", ":memory:"):
+            return self.retrain(now)
+        import asyncio
+
+        return self._adopt(await asyncio.to_thread(self._fit_from, path, now), now)
+
+    def _fit_from(self, path: str, now: float):
+        """fit_model on the whole book as read through its own connection to the journal at `path` (a worker thread)."""
+        from ..analysis.grad_model import fit_model
+        from ..portfolio.store import Store
+
+        reader = Store.reader(path)
+        try:
+            twin = copy.copy(self)
+            twin.store, twin.trades, twin.history_cache, twin._history = reader, [], False, None
+            return fit_model(twin.all_trades(), now)
+        finally:
+            reader.close()
+
+    def _adopt(self, model, now: float) -> str | None:
         if model is None:  # too few trades yet, or no scikit-learn: look again tomorrow
             self._model_retry_at = now + 86400
             return None
@@ -3482,8 +3549,25 @@ class ShadowBook:
         mark = (conn.total_changes, conn.execute("PRAGMA data_version").fetchone()[0]) \
             if self.history_cache and conn is not None and not since else None
         by_mint: dict[str, ShadowTrade] = {}
+        mem = {t.mint: t for t in self.trades if t.ts >= since}   # memory is at least as fresh as the store
         if mark is not None and self._history is not None and self._history[0] == mark:
             by_mint.update(self._history[1])
+        elif mem and mark is None and hasattr(self.store, "shadow_mints"):
+            # Nov 29 (the owner's doctor: the event loop stalled up to 32.7 s, most often in shadow_load): the bot's
+            # certification asked for the last days' trades every 30 s, and the whole journal's rows were read and
+            # decoded each time although memory holds them all (the last 30 days) and wins over them below. Only the
+            # rows memory lacks are read now; the same trades, in the same order
+            keep = self.store.shadow_mints(since)
+            got: dict[str, ShadowTrade] = {}
+            for d in self.store.shadow_get([m for m in keep if m not in mem]):
+                try:
+                    got[d["mint"]] = ShadowTrade(**d)
+                except (TypeError, KeyError):
+                    continue
+            for m in keep:
+                t = mem[m] if m in mem else got.get(m)
+                if t is not None:
+                    by_mint[m] = t
         else:
             for d in self.store.shadow_load(since):
                 try:
@@ -3492,7 +3576,7 @@ class ShadowBook:
                     continue
             if mark is not None:
                 self._history = (mark, dict(by_mint))
-        by_mint.update({t.mint: t for t in self.trades if t.ts >= since})  # memory is at least as fresh as the store
+        by_mint.update(mem)
         return sorted(by_mint.values(), key=lambda t: t.ts)
 
     def gate_trades(self, now: float) -> list[ShadowTrade]:

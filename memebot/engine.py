@@ -2613,7 +2613,7 @@ class Engine:
         n = await self.shadow.tapes_once(now)
         self.shadow.score_once(now)   # right after the tapes: a variant on the model's score waits for both
         try:
-            msg = self.shadow.retrain(now)
+            msg = await self.shadow.retrain_async(now)   # Nov 29: read and fitted in a worker thread
         except Exception as exc:
             msg = None
             log.warning("graduation model refit failed: %s", exc)

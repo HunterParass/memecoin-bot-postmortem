@@ -65,6 +65,31 @@ def describe_commit(short: str) -> str | None:
     return (text[:77] + "...") if len(text) > 80 else text or None
 
 
+def installed_commit(timeout_s: float = 10.0) -> str | None:
+    """Nov 29 (the owner's doctor said "up to date" and printed no void note the code would print): the commit this
+    checkout runs, as ids only: 'a1b2c3d, Nov 26', with the branch it is checked against and how many of its tracked
+    files are changed here when there are any ('a1b2c3d, Nov 26; tracks origin/x; 2 files changed here'). None
+    without git."""
+    if not (REPO / ".git").exists():
+        return None
+    env = _env()
+
+    def git(*args: str) -> str:
+        try:
+            out = subprocess.run(["git", *args], cwd=REPO, env=env, timeout=timeout_s, capture_output=True, text=True)
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        return out.stdout.strip() if out.returncode == 0 else ""
+
+    head = git("log", "-1", "--date=format:%b %d", "--format=%h, %cd", "HEAD")
+    if not head:
+        return None
+    upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+    changed = [x for x in git("status", "--porcelain", "--untracked-files=no").splitlines() if x.strip()]
+    return (head + (f"; tracks {upstream}" if upstream else "")
+            + (f"; {len(changed)} file{'s' if len(changed) != 1 else ''} changed here" if changed else ""))
+
+
 def commits_behind(timeout_s: float = 15.0) -> int | None:
     """How many commits the checked-out branch is behind its remote, or None if that can't be told
     (not a git checkout, no network, no upstream). Never prompts for a login."""

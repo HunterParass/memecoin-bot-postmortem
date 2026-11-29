@@ -108,7 +108,8 @@ def uptime_records(store, now: float | None = None) -> tuple[bool | None, str]:
 
 def certification(store, fingerprint: str | None, now: float) -> tuple[bool | None, str]:
     """The running test against the lifetime record and its own ledger (no score: that's the report's)."""
-    from .certify import KV_KEY, HistoryError, identity_problem, ledger, ledger_problem, lifetime, void_note
+    from .certify import (KV_KEY, HistoryError, identity_problem, ledger, ledger_problem, lifetime, void_note,
+                          void_problem)
 
     t = store.kv_get(KV_KEY)
     if not t:
@@ -122,6 +123,8 @@ def certification(store, fingerprint: str | None, now: float) -> tuple[bool | No
     if problem:
         return False, f"certification: {problem}"
     note = void_note(store, t)   # Nov 26 (the owner's amendment): how many written days are read as void, counts only
+    if not note:   # Nov 29: a void named for this test's number that doesn't apply says why, in ids only
+        note = void_problem(store, t)
     return True, (f"certification: test {t['j']} (settings {t['policy']}), {len(ledger(store, t))} days written; "
                   f"its identity matches the lifetime record" + (f"; {note}" if note else "")
                   + ("; today's settings differ: a new test at the next start" if renewing else ""))

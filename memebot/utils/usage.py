@@ -94,6 +94,14 @@ def stall_site(frame) -> str:
         k = path.rfind("/memebot/")
         if k >= 0 and not path.endswith("utils/usage.py"):
             own = f"{path[k + 1:]}:{f.f_code.co_name}:{f.f_lineno}"
+            if path.endswith("portfolio/store.py"):
+                # Nov 29 (the doctor named store.py:query and shadow_load, not who asked): the caller too
+                c = f.f_back
+                while c is not None and c.f_code.co_filename.replace("\\", "/").endswith("portfolio/store.py"):
+                    c = c.f_back
+                cp = c.f_code.co_filename.replace("\\", "/") if c is not None else ""
+                if c is not None and cp.rfind("/memebot/") >= 0:
+                    own = f"{cp[cp.rfind('/memebot/') + 1:]}:{c.f_code.co_name}:{c.f_lineno} > {own}"
             return own if f is frame else f"{own} > {inner}"
         f = f.f_back
     return inner
