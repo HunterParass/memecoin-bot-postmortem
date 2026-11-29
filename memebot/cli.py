@@ -2733,10 +2733,19 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
             # in the journal and the chain reads in the background (the rescue's own line below), so a growing
             # "older" count means the rescue is waiting (its allowance) or its reads fail
             young = sum(1 for t in overdue if now - t.ts < 86400)
+            # Nov 29: how many of those look buys the chain rescue holds (queued, read and due again, or given up):
+            # every one should be (the Nov 29 doctor: 74 look buys, none in its queue). Counts only
+            from .data.shadow_rescue import KV_KEY as RESCUE_KEY
+
+            try:
+                held = set(((store.kv_get(RESCUE_KEY) or {}).get("coins") or {}))
+            except Exception:
+                held = set()
+            with_rescue = sum(1 for t in overdue if t.mint in held and bot_would_buy(t, strict=True))
             line(not overdue, f"shadow trades waiting to be scored for 7+ hours: {len(overdue)}"
                  + (f" ({young} under a day old: still being tried; {len(overdue) - young} older)" if overdue else "")
-                 + (f" ({looked} the bot's look bought: the certification counts those as lost until scored)"
-                    if looked else ""))
+                 + (f" ({looked} the bot's look bought: the certification counts those as lost until scored; "
+                    f"{with_rescue} of them with the chain rescue)" if looked else ""))
             cover = book.tape_coverage_line(now)
             if cover:
                 line(None, cover)
@@ -2814,8 +2823,17 @@ def doctor_checks(args: argparse.Namespace) -> list[tuple[str, bool | None, str]
             line(*books)
     section = "Updates"
     behind = commits_behind()
-    line(None if behind is None else not behind,
-         update_line(behind) or ("up to date" if behind == 0 else "couldn't check (no git or no network)"))
+    # Nov 29: the commit this checkout runs (short hash, its date), so "up to date" says which code answered
+    try:
+        from .utils.version import installed_commit
+
+        inst = installed_commit()
+    except Exception:
+        inst = None
+    text = update_line(behind) or ("up to date" if behind == 0 else "couldn't check (no git or no network)")
+    if inst:
+        text += f" ({inst})" if behind == 0 else f" (installed: {inst})"
+    line(None if behind is None else not behind, text)
     return out
 
 

@@ -94,27 +94,29 @@ def test_a_readers_all_trades_parses_the_book_once_and_sees_every_write(tmp_path
     store.shadow_upsert([asdict(ShadowTrade(f"M{i:03d}", "S", BOOK_NOW - 60 * 86400 + i * 86400, 1e-7, 0.7, None,
                                             ret_pct=float(i), exit_ts=BOOK_NOW - 60 * 86400 + i * 86400 + 600))
                          for i in range(50)])   # older than the book's 30 days in memory, and newer ones
-    loads = []
-    real = store.shadow_load
+    loads, fetched = [], []
+    real, real_get = store.shadow_load, store.shadow_get
     store.shadow_load = lambda since=0.0: loads.append(since) or real(since)
+    store.shadow_get = lambda mints: fetched.append(len(mints)) or real_get(mints)
     cached, plain = _book(store, True), _book(store, False)
     loads.clear()
     first = [asdict(t) for t in cached.all_trades()]
     assert first == [asdict(t) for t in cached.all_trades()] == [asdict(t) for t in plain.all_trades()]
-    assert len(loads) == 2                     # the cached book once, the bot's (history_cache off) every time
+    # the cached book once; the bot's (history_cache off) every time, but (Nov 29) only the rows its memory lacks
+    assert len(loads) == 1 and fetched == [len(first) - len(plain.trades)]
     plain.all_trades()
-    assert len(loads) == 3
+    assert len(loads) == 1 and len(fetched) == 2
 
     # a write on the same connection: read again
     store.shadow_upsert([{**first[0], "ret_pct": -99.0}])
-    assert cached.all_trades()[0].ret_pct == -99.0 and len(loads) == 4
+    assert cached.all_trades()[0].ret_pct == -99.0 and len(loads) == 2
     # ...and one by another connection (the running bot, while the report reads)
     other = sqlite3.connect(path)
     other.execute("UPDATE shadow_trades SET data = replace(data, '\"ret_pct\":1.0', '\"ret_pct\":7.5') "
                   "WHERE mint = 'M001'")
     other.commit()
     other.close()
-    assert cached.all_trades()[1].ret_pct == 7.5 and len(loads) == 5
+    assert cached.all_trades()[1].ret_pct == 7.5 and len(loads) == 3
     assert [asdict(t) for t in cached.all_trades()] == [asdict(t) for t in plain.all_trades()]
     # memory still wins over the store (a trade the bot holds newer in memory)
     cached.trades[-1].ret_pct = 123.0
@@ -235,8 +237,8 @@ def test_settling_reads_from_the_first_day_due_and_writes_the_same_ledger(tmp_pa
     test = {"j": 1, "start": base, "policy": "p"}
     reads = []
     store_a = books[0][0]
-    real = store_a.shadow_load
-    store_a.shadow_load = lambda since=0.0: reads.append(since) or real(since)
+    real = store_a.shadow_mints   # Nov 29: the bot's book lists the rows from `since` and reads only those memory lacks
+    store_a.shadow_mints = lambda since=0.0: reads.append(since) or real(since)
     written = []
     for now in (base + 20 * 86400 + LEDGER_AT_S, base + 53 * 86400 + LEDGER_AT_S):
         for (store, book), whole in zip(books, (False, True)):

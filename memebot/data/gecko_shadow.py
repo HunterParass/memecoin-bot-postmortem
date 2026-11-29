@@ -26,7 +26,7 @@ import logging
 import time
 from typing import Callable
 
-from ..utils.gt_budget import GtBusy
+from ..utils.gt_budget import MAX_WAIT_S, GtBusy
 from ..utils.http import ApiError
 from .pool_price import bonding_curve_address, canonical_pool
 
@@ -68,6 +68,14 @@ def lookup_ages(n: int) -> list[float]:
 # FAIL_RESCUE_S (or none ever)
 RESCUE_AFTER_S = FIRST_AFTER_S + lookup_ages(RESCUE_AFTER_LOOKUPS)[-1]
 FAIL_RESCUE_S = 2 * 3600.0
+# Nov 29 (the owner's doctor: 74 look buys unscored past 7 h, none of them in the rescue's queue): a lookup our own
+# GeckoTerminal budget didn't send never counted as a failure, so a trade whose last lookup that worked was hours ago and
+# whose lookups since were all refused by the budget never started the 2 h clock; and the 19-lookup rule never came, as
+# a budget skip gives its lookup back. Now a budget skip starts the clock too (ShadowBook._lookup_failed), and the bot's
+# look buys still open RESCUE_AFTER_S after their trigger are queued for the chain at once, whatever their lookups did
+# (ShadowBook.resolve_once tells the fallback each pass: `overdue`): the certification counts them as lost until scored
+OVERDUE_WHY = "the bot's look buy open past 7 h"
+BUDGET_SKIP = "GeckoTerminal's budget (not sent)"
 GONE_RETRY_S = 3600.0    # swap-api answered 410 Gone: asked again this often (to see it come back)
 MIX_S = 60.0             # a lookup's graduation and its candles come from the same source
 
@@ -166,7 +174,8 @@ class GeckoShadowApi:
         the schedule and its grace are given back, so a skip never spends one of the 40 or moves the next one an
         hour on."""
         undo = self._undo.pop(mint, None)
-        if undo is None or self.clock() - undo[3] > GRACE_S + 60.0:
+        # Nov 29: a lookup's three requests may each wait MAX_WAIT_S for GeckoTerminal's budget (was 20 s)
+        if undo is None or self.clock() - undo[3] > GRACE_S + 60.0 + 3 * MAX_WAIT_S:
             return
         n, nb, had_first, _ = undo
         for d, v in ((self._lookups, n), (self._not_before, nb)):
@@ -328,6 +337,7 @@ class ShadowDataFallback:
         self.grad_src: dict[str, str] = {}
         self.fallback_answers = 0
         self.gone_seen, self.gone_until = False, 0.0   # Nov 23: swap-api answered 410 Gone (asked again hourly)
+        self.overdue_looks: set[str] = set()   # Nov 29: the book's look buys open past RESCUE_AFTER_S (overdue)
         self._grad_primary_at: dict[str, float] = {}
 
     def __getattr__(self, name: str):
@@ -353,11 +363,12 @@ class ShadowDataFallback:
         RESCUE_AFTER_S past its trigger and either the book's replay says its candles can't close it, or its lookups
         keep failing (no lookup has worked for FAIL_RESCUE_S, or none ever: GeckoTerminal refusing, swap-api gone);
         or (Nov 9, 22) GeckoTerminal has been asked about it RESCUE_AFTER_LOOKUPS times without a candle or with
-        candles that can't close it."""
+        candles that can't close it; or (Nov 29) it is the bot's look buy, open RESCUE_AFTER_S after its trigger
+        (`overdue`)."""
         if self.tertiary is None:
             return False
         sec = self.secondary
-        if mint in getattr(sec, "given_up", ()):
+        if mint in getattr(sec, "given_up", ()) or mint in self.overdue_looks:
             return True
         now = self.clock() if now is None else now
         rec = getattr(sec, "stuck", {}).get(mint)
@@ -380,7 +391,31 @@ class ShadowDataFallback:
         if mint in getattr(sec, "given_up", ()):
             return "given up by GeckoTerminal"
         rec = getattr(sec, "stuck", {}).get(mint)
+        if rec is None and mint in self.overdue_looks:
+            return OVERDUE_WHY
         return "candles can't close it" if rec is None or rec[3] == "cant_close" else "lookups failing"
+
+    def overdue(self, looks) -> int:
+        """Nov 29: the bot's look buys still open RESCUE_AFTER_S after their trigger, as (mint, trigger, created_ms,
+        before_s) (ShadowBook.resolve_once, each pass; the list replaces the last one): the chain answers for them
+        whatever their lookups did, and its reader queues each now (look buys first, within its daily credits) without
+        waiting for the book's next lookup of it; GeckoTerminal is still asked meanwhile, whichever answers first scores
+        the trade. Returns how many the chain's reader holds."""
+        looks = list(looks)
+        self.overdue_looks = {m for m, *_ in looks}
+        want = getattr(self.tertiary, "want", None)
+        if self.tertiary is None or want is None:
+            return 0   # no chain, or an inline reader (research): the next lookup asks it (_rescue)
+        n = 0
+        for mint, _trigger, created_ms, before_s in looks:
+            want(mint, created_ms, before_s, why=self.why_rescued(mint))
+            n += mint in (getattr(self.tertiary, "wants", None) or {})
+        return n
+
+    def chain_ready(self, mint: str) -> bool:
+        """Nov 29: the chain has read this coin and its answer would be used now: the book looks it up first."""
+        w = (getattr(self.tertiary, "wants", None) or {}).get(mint)
+        return w is not None and getattr(w, "result", None) is not None and self._rescue(mint)
 
     def _chain_ready(self, name: str, mint: str, args: tuple) -> bool:
         """The bot's chain reader (ChainRescue) is asked for the coin (queued if it hasn't read it) and answers only
@@ -414,8 +449,9 @@ class ShadowDataFallback:
 
     def note_failure(self, mint: str, reason: str, trigger_ts: float) -> None:
         """Nov 23: a lookup of an open trade failed (a refusal, an error, a source that's gone; never a scheduled
-        skip). Kept for the rescue: a trade whose lookups keep failing goes to the chain RESCUE_AFTER_S after its
-        trigger. A verdict that its candles can't close it stands until a lookup that works says otherwise."""
+        skip; Nov 29: also a lookup GeckoTerminal's budget didn't send, BUDGET_SKIP). Kept for the rescue: a trade whose
+        lookups keep failing goes to the chain RESCUE_AFTER_S after its trigger. A verdict that its candles can't close
+        it stands until a lookup that works says otherwise."""
         stuck = getattr(self.secondary, "stuck", None)
         if isinstance(stuck, dict):
             rec = stuck.get(mint)

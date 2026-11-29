@@ -575,6 +575,38 @@ def void_note(store, test: dict) -> str | None:
             + (days[0] if len(days) == 1 else f"{min(days)} to {max(days)}") + ")")
 
 
+def void_problem(store, test: dict) -> str | None:
+    """Nov 29 (the owner's doctor printed no void note for test 3, which a synthetic ledger of it does): why the VOIDS
+    entry for this test's number doesn't apply to the written ledger, in ids only: dates, settings hashes, test numbers
+    and field names, never a score, a result, a buy count or a day's value. None when it applies or no void names this
+    test's number. Doctor only: nothing here changes what is voided."""
+    v = next((x for x in VOIDS if x["j"] == test.get("j")), None)
+    if v is None or voided(store, test):
+        return None
+    theirs = f"the void's {v['start']} / {v['policy']}"
+    led = store.kv_get(LEDGER_KEY)
+    if not isinstance(led, dict) or not led:
+        return f"void not applied: no ledger written yet ({theirs})"
+    missing = [k for k in ("j", "start", "policy", "days") if k not in led]
+    if missing:
+        return f"void not applied: the ledger lacks its {', '.join(missing)} field{'s' if len(missing) > 1 else ''} " \
+               f"({theirs})"
+    start = led["start"]
+    if not isinstance(start, (int, float)):
+        return f"void not applied: the ledger's start is a {type(start).__name__}, not a time ({theirs})"
+    when = day_name(start)
+    if led["j"] != test.get("j") or start != test.get("start"):
+        ts = test.get("start")   # !r: a number kept as text shows its quotes
+        return (f"void not applied: the ledger is test {led['j']!r} from {when}, the running test {test.get('j')!r} "
+                f"from {day_name(ts) if isinstance(ts, (int, float)) else type(ts).__name__}")
+    if (when, led["policy"]) != (v["start"], v["policy"]):
+        return f"void not applied: ledger start {when} / settings {led['policy']} vs {theirs}"
+    days = {d.get("day") for d in led["days"] if isinstance(d, dict)} if isinstance(led["days"], list) else set()
+    if not days & set(v["days"]):
+        return f"void not applied yet: none of its days ({v['days'][0]} to {v['days'][-1]}) is written"
+    return f"void not applied: its days are written but none reads as void ({theirs})"
+
+
 def _next_day(test: dict, days: list[Cohort]) -> float:
     return day_start(days[-1].day) + 86400 if days else test["start"]
 
