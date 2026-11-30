@@ -40,7 +40,8 @@ def drift_table(res):
 
 
 def era_table(tr, res):
-    rows = ['| Era | Announcements | Best 10%: days 2-60 vs SPY | Worst 10%: days 2-60 vs SPY | Best minus worst, 2-20 | '
+    rows = ['| Era | Announcements | Best 10%: days 2-60 vs SPY | Worst 10%: days 2-60 vs SPY | '
+            'Best minus worst, 2-20 | '
             'Best minus worst, 2-60 |', '|---|---|---|---|---|---|']
     for r in (tr, res):
         for name, x in r['drift_by_era'].items():
@@ -78,10 +79,12 @@ def portfolio_table(res, ctx):
     for v, x in res['portfolio'].items():
         a = x['all_signals_equal_weight']
         rows.append(f"| {v}, every signal | ${a['end_2000']:,.0f} | {pct(a['cagr'], 1)} | {pct(a['max_dd'], 0)} | "
-                    f"{a['positions_open_mean']} / {a['positions_open_max']} | idle {100 * a['days_with_no_position']:.0f}% "
+                    f"{a['positions_open_mean']} / {a['positions_open_max']} | "
+                    f"idle {100 * a['days_with_no_position']:.0f}% "
                     f"of days |")
         s = x['ten_slots_2000']
-        rows.append(f"| {v}, 10 slots of a tenth | ${s['end_2000']:,.0f} | {pct(s['cagr'], 1)} | {pct(s['max_dd'], 0)} | "
+        rows.append(f"| {v}, 10 slots of a tenth | ${s['end_2000']:,.0f} | {pct(s['cagr'], 1)} | "
+                    f"{pct(s['max_dd'], 0)} | "
                     f"10 at most | took {s['taken']}, skipped {s['skipped']} |")
     for name, a in res['benchmarks'].items():
         rows.append(f"| {name} | ${a['end_2000']:,.0f} | {pct(a['cagr'], 1)} | {pct(a['max_dd'], 0)} | | |")
@@ -94,7 +97,8 @@ def portfolio_table(res, ctx):
 def stress_table(res):
     rows = ['| Rule | Over SPY, costs x2 (P) | Over random stocks, costs x2 (P) |', '|---|---|---|']
     for v, x in res['stress_costs_x2'].items():
-        rows.append(f"| {v} | {pct(x['x_spy'][0])} ({p_(x['x_spy'][1])}) | {pct(x['x_null'][0])} ({p_(x['x_null'][1])}) |")
+        rows.append(f"| {v} | {pct(x['x_spy'][0])} ({p_(x['x_spy'][1])}) | "
+                    f"{pct(x['x_null'][0])} ({p_(x['x_null'][1])}) |")
     return '\n'.join(rows)
 
 

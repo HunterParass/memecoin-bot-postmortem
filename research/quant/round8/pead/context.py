@@ -1,4 +1,6 @@
-"""Context numbers (no bar): holding BTC and SOL over the scored years, from Yahoo's daily closes. Writes context.json."""
+"""Context numbers (no bar): holding BTC and SOL over the scored years, from Yahoo's daily closes.
+
+Writes context.json."""
 import gzip
 import json
 import os

@@ -123,7 +123,8 @@ def drift_by_era(p, el, eras, hi_idx):
         lo = int(d.searchsorted(pd.Timestamp(a0)))
         hi = min(int(d.searchsorted(pd.Timestamp(b0), side='right') - 1), hi_idx)
         tab, sel, ab = drift_table(p, el, lo, hi)
-        rows[name] = {'n': int(len(sel)), 'top': tab['10'], 'bottom': tab['1'], 'top_minus_bottom': tab['top_minus_bottom']}
+        rows[name] = {'n': int(len(sel)), 'top': tab['10'], 'bottom': tab['1'],
+                      'top_minus_bottom': tab['top_minus_bottom']}
     return rows
 
 
@@ -207,7 +208,8 @@ def main():
         months = month_int(p['dates'][s['E'].values])
         a = core.boot_p(months, r2['net'] - r2['spy'], m_lo, m_hi, rng)
         b = core.boot_p(months, r2['net'] - null2, m_lo, m_hi, rng)
-        res['stress_costs_x2'][v] = {'x_spy': [round(a[0], 5), round(a[1], 5)], 'x_null': [round(b[0], 5), round(b[1], 5)]}
+        res['stress_costs_x2'][v] = {'x_spy': [round(a[0], 5), round(a[1], 5)],
+                                     'x_null': [round(b[0], 5), round(b[1], 5)]}
 
     dates = p['dates']
     res['portfolio'] = {}

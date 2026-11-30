@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 
 def main():
     p = core.load_panel(S + 'panel/panel.npz')
-    dates, T, N = p['dates'], p['T'], p['N']
+    dates, N = p['dates'], p['N']
     out = {'prep_stats': json.load(open(HERE + 'prep_stats.json'))}
     ann = pd.read_csv(HERE + 'announcements.csv.gz', dtype={'cik': str})
     el = ann[ann['eligible'] == 1]

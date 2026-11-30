@@ -15,8 +15,9 @@ S = '/tmp/claude-0/-home-user-ClaudeBot/f62d2d9a-0cec-5214-adbc-86d9abf319f5/scr
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 GENERIC = {'inc', 'corp', 'corporation', 'company', 'co', 'the', 'group', 'holdings', 'holding', 'ltd', 'plc',
            'international', 'and', 'of', 'class', 'a', 'b', 'c', 'llc', 'lp', 'nv', 'sa', 'ag', 'de', 'new', 'trust',
-           'incorporated', 'limited', 'cos', 'companies', 'technologies', 'systems', 'industries', 'services', 'financial',
-           'energy', 'resources', 'communications', 'enterprises', 'brands', 'partners', 'global', 'america', 'american',
+           'incorporated', 'limited', 'cos', 'companies', 'technologies', 'systems', 'industries', 'services',
+           'financial', 'energy', 'resources', 'communications', 'enterprises', 'brands', 'partners', 'global',
+           'america', 'american',
            'us', 'usa', 'na', 'com'}
 
 

@@ -1,0 +1,26 @@
+{
+ "holding": {
+  "BTC-USD": {
+   "from": "2017-01-03",
+   "end_2000": 114704.0,
+   "cagr": 0.5055,
+   "max_dd": -0.834,
+   "note": "from 2017-01-03"
+  },
+  "SOL-USD": {
+   "from": "2020-04-10",
+   "end_2000": 150528.0,
+   "cagr": 0.9187,
+   "max_dd": -0.9627,
+   "note": "from 2020-04-10 (first Yahoo day; not the same span)"
+  },
+  "SOL staked": {
+   "from": "2020-04-10",
+   "end_2000": 208030.0,
+   "cagr": 1.0146,
+   "max_dd": -0.9606,
+   "note": "from 2020-04-10, plus ~5% a year staking (assumed)"
+  }
+ },
+ "sol_years": 6.63
+}

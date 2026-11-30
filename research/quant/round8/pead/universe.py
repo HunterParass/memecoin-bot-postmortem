@@ -12,7 +12,8 @@ import gzip
 import re
 import sys
 
-S = sys.argv[1] if len(sys.argv) > 1 else '/tmp/claude-0/-home-user-ClaudeBot/f62d2d9a-0cec-5214-adbc-86d9abf319f5/scratchpad/r8pead/'
+SCRATCH = '/tmp/claude-0/-home-user-ClaudeBot/f62d2d9a-0cec-5214-adbc-86d9abf319f5/scratchpad/r8pead/'
+S = sys.argv[1] if len(sys.argv) > 1 else SCRATCH
 OUT = __file__.rsplit('/', 1)[0] + '/'
 START = '2004-01-01'
 
