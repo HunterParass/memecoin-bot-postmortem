@@ -28,7 +28,8 @@ def ts(ms):
 
 
 # ---------------------------------------------------------------- Upbit
-UP_SKIP = re.compile(r"종료|유의|입출금|입금|출금|이벤트|NFT|에어드랍|계정주|점검|스테이킹|수수료|사기|피싱|장애|보도|의혹|"
+UP_SKIP = re.compile(r"종료|유의|입출금|입금|출금|이벤트|NFT|에어드랍|계정주|점검|스테이킹|수수료|"
+                     r"사기|피싱|장애|보도|의혹|"
                      r"멈춤|업데이트|뉴스|기공개|공부|선물|오픈 안내|연동")
 
 
@@ -42,7 +43,8 @@ def upbit_coins(title):
     if len(per) >= 2 or (per and re.search(r"Market Support", t) and len(re.findall(r"\(([A-Z0-9]{2,15})\)", t)) == 1):
         out = [(c, set(m.replace(" ", "").split(","))) for c, m in per if c not in STABLE]
         return out or None
-    if re.match(r"Market Support for ", t):  # the feed's English copy: "Market Support for Jito(JTO), Scroll(SCR) (BTC,..."
+    # the feed's English copy: "Market Support for Jito(JTO), Scroll(SCR) (BTC, USDT Market)"
+    if re.match(r"Market Support for ", t):
         g = re.search(r"\(((?:KRW|BTC|USDT)(?:, (?:KRW|BTC|USDT))*) Market\)\s*$", t)
         head = t[:g.start()] if g else t
         coins = [c for c in dict.fromkeys(re.findall(r"\(([A-Z0-9]{2,15})\)", head)) if c not in STABLE]
@@ -68,7 +70,8 @@ def upbit_coins(title):
                 if re.fullmatch(r"[A-Z0-9]{2,15}", w):
                     coins.append(w)
     else:
-        # new style: "펜들(PENDLE) 신규 거래지원 안내 (KRW, BTC 마켓)", "오일러(EUL), 플룸(PLUME) ...", "빅타임(BIGTIME) KRW 마켓 ..."
+        # new style: "펜들(PENDLE) 신규 거래지원 안내 (KRW, BTC 마켓)", "오일러(EUL), 플룸(PLUME) ...",
+        # "빅타임(BIGTIME) KRW 마켓 ..."
         head = re.split(r"신규 거래지원|KRW|BTC 마켓|USDT 마켓|마켓 디지털|마켓 추가", t)[0]
         coins = re.findall(r"\(([A-Z0-9]{2,15})\)", head)
         tail = t[len(head):]
@@ -163,7 +166,8 @@ def binance_events(cms_path, feed_path):
     for a in sorted(arts, key=lambda a: a["releaseDate"]):
         t = a["title"]
         listing = re.match(r"Binance (Will List|Lists) ", t) or re.search(r"and Will List ", t) or \
-            re.search(r"Pre-Market and List ", t) or re.match(r"Introducing .* on Binance (Launchpool|HODLer|Megadrop)", t)
+            re.search(r"Pre-Market and List ", t) or \
+            re.match(r"Introducing .* on Binance (Launchpool|HODLer|Megadrop)", t)
         if not listing:
             continue
         if re.search(r"Futures|Options|bStocks|Margin", t):

@@ -10,7 +10,8 @@ Each raw file is downloaded into its own new folder under <work>, read, and dele
 BLINDING: an event on or after 2026-10-17 is fetched only if its coin's price venue has data before 2024-01-01
 (pump.fun opened in January 2024). Otherwise its prices are never downloaded; it is listed as excluded.
 
-Usage: python -I fetch_prices.py --events events.csv --universe universe.csv --work <scratch>/work --store <scratch>/store
+Usage: python -I fetch_prices.py --events events.csv --universe universe.csv --work <scratch>/work \
+         --store <scratch>/store
 """
 import argparse
 import csv
