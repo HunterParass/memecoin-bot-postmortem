@@ -167,15 +167,32 @@ def daily_premium(p_hourly, min_hours=12):
 
 # ---------- rule days and returns ----------
 def rule_day_prices(bn):
-    """Binance price at 01:00 UTC each day = the open of the 01:00 kline (the close of the 00:00 one if missing)."""
+    """Binance price at 01:00 UTC each day = the open of the 01:00 kline; if that kline is missing (exchange outage),
+    the last hourly close within the 6 hours before 01:00 (amendment 4); else missing."""
     o = bn["open"]
     at1 = o[o.index.hour == 1]
     at1.index = at1.index.floor("D")
-    c0 = bn["close"][bn.index.hour == 0]
-    c0.index = c0.index.floor("D")
-    s = at1.combine_first(c0)
+    hours = pd.date_range(bn.index.min().floor("D"), bn.index.max().ceil("D"), freq="h", tz="UTC")
+    # the close of the kline opening at h is the price at h+1h; carry it forward at most 5 more hours
+    c = pd.Series(bn["close"].values, index=bn.index + pd.Timedelta(hours=1)).reindex(hours).ffill(limit=5)
+    c1 = c[c.index.hour == 1]
+    c1.index = c1.index.floor("D")
+    s = at1.combine_first(c1)
     days = pd.date_range(s.index.min(), s.index.max(), freq="D", tz="UTC")
     return s.reindex(days)
+
+
+def binance_frame(root, coin, cache):
+    """The coin's Binance hourly frame for returns; XRP before XRPUSDT existed = XRPBTC x BTCUSDT (closes only)."""
+    if coin not in cache:
+        cache[coin] = binance_hourly(root, f"{coin}USDT")
+    df = cache[coin]
+    if coin != "XRP":
+        return df
+    s = binance_usdt_close(root, coin, cache)
+    early = s[s.index < df.index.min()]
+    pre = pd.DataFrame({"open": np.nan, "close": early.values, "volume": np.nan}, index=early.index)
+    return pd.concat([pre, df]).sort_index()
 
 
 def day_returns(px):

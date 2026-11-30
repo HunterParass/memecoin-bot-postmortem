@@ -72,9 +72,12 @@ def main(root):
     # Variant 4: the weekly alt pick, direction chosen on fit weeks (Thursdays 2018-01-04 .. 2022-11-24).
     thursdays = pd.date_range("2018-01-04", "2022-11-24", freq="7D", tz="UTC")
     E = C.alt_week_table(P, thursdays)
-    pxa = {c: C.rule_day_prices(cache[c]) for c in ["ETH", "XRP", "SOL"]}
+    pxa = {c: C.rule_day_prices(C.binance_frame(root, c, cache)) for c in ["ETH", "XRP", "SOL"]}
     R = C.weekly_alt_returns(pxa, thursdays)
     E = E.where(R.notna())
+    keep = E.notna().any(axis=1)  # a week with no tradable alt (exchange outage) is left out of both sides
+    dropped = [str(t.date()) for t in thursdays[~keep.values]]
+    E, R, thursdays = E[keep], R[keep], thursdays[keep.values]
     low = [E.loc[t].idxmin() for t in thursdays]
     high = [E.loc[t].idxmax() for t in thursdays]
     v4 = {}
@@ -87,6 +90,7 @@ def main(root):
     v4["equal_weight"] = {"cagr": float(C.cagr(ew, 52)), "sharpe": float(C.sharpe(ew, 52)),
                           "max_dd": C.max_drawdown(ew), "end_2000": float(2000 * np.prod(1 + ew))}
     v4["weeks"] = int(len(thursdays))
+    v4["weeks_dropped_no_tradable_alt"] = dropped
     direction = "lowest" if v4["lowest"]["sharpe"] >= v4["highest"]["sharpe"] else "highest"
     out["v4"] = v4
 

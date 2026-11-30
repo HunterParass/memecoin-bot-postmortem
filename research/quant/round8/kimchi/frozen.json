@@ -1,0 +1,21 @@
+{
+ "v2_btc_rule": {
+  "kind": "level_out",
+  "x": 0.03,
+  "fit_sharpe": 0.8362118757648034,
+  "fit_cagr": 0.38972577668737474,
+  "fit_hold_sharpe": 0.42638905701873014,
+  "fit_hold_cagr": 0.022566580273324144
+ },
+ "v3_sol_rule": {
+  "kind": "level_out",
+  "x": 0.03,
+  "signal": "SOL's own daily premium"
+ },
+ "v4_alt_pick": {
+  "direction": "highest",
+  "fit_sharpe": 0.46433355107599195,
+  "fit_equal_weight_sharpe": 0.3743237717323525
+ },
+ "note": "chosen on fit days 2018-01-01 .. 2022-11-30 only; scored once on 2022-12-01 .. 2026-11-25"
+}

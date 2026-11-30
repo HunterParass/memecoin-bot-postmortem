@@ -300,7 +300,7 @@ def main(root):
     # Variant 4: the alt pick
     th = pd.date_range(C.SCORE_START, periods=C.SCORE_DAYS // 7, freq="7D", tz="UTC")
     E = C.alt_week_table(P, th)
-    pxa = {c: C.rule_day_prices(cache[c]) for c in ["ETH", "XRP", "SOL"]}
+    pxa = {c: C.rule_day_prices(C.binance_frame(root, c, cache)) for c in ["ETH", "XRP", "SOL"]}
     R = C.weekly_alt_returns(pxa, th)
     assert R[["ETH", "XRP", "SOL"]].notna().all().all()
     E = E.where(R.notna())
