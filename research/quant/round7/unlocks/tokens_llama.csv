@@ -1,0 +1,376 @@
+slug,name,gecko_id,first_unlocked_day,total_supply,n_unlock_days_ge_0.1pct,categories
+aave,Aave,aave,2017-12-09,16000000,0,farming|noncirculating|publicSale|staking
+abracadabra,Abracadabra,spell-token,2021-05-17,210000000000,0,farming|insiders|publicSale
+acala,Acala,acala,2022-01-26,1600000000,18,farming|insiders|noncirculating|privateSale|staking
+across,Across,across-protocol,2022-11-28,1000000000,44,farming|insiders|noncirculating|privateSale
+aero,Aero,aero,2026-10-16,2157276891.5775127,0,burned|farming|insiders|migration|noncirculating
+aerodrome-slipstream,Aerodrome Slipstream,,2023-08-29,2005320818.356007,0,airdrop|farming|insiders|noncirculating|staking
+aethir,Aethir,aethir,2024-06-12,42000000000,2,airdrop|ecosystem|farming|insiders|noncirculating|privateSale
+agility-lsd,Agility LSD,agility,2023-04-06,500000000,0,farming|insiders|noncirculating|publicSale
+alaya-ai,Alaya AI,alaya-ai,2025-05-15,5000000000,43,airdrop|farming|insiders|liquidity|noncirculating|privateSale|publicSale
+alex,ALEX,alexgo,2022-09-07,1000000000,0,farming|insiders|noncirculating
+altlayer,AltLayer,altlayer,2024-01-26,10000000026,42,airdrop|ecosystem|insiders|noncirculating|privateSale|publicSale
+ankr,Ankr,ankr,2018-06-01,10000000000,4,farming|insiders|noncirculating|privateSale|publicSale
+ant,ANT,anthropic-xstock,2026-11-19,16463000000,22,insiders|publicSale
+apecoin,ApeCoin,apecoin,2022-03-17,1000000000,48,insiders|noncirculating
+api3,Api3,api3,2020-12-01,190071556.0480494,1,insiders|noncirculating|privateSale|publicSale|staking
+apriori,aPriori,apriori,2025-10-23,1000000000,15,airdrop|ecosystem|insiders|liquidity|noncirculating|privateSale
+aptos,Aptos,aptos,2022-10-12,2100000000,120,insiders|noncirculating|privateSale|staking
+arbitrum-exchange,Arbitrum Exchange,arbitrum-exchange,2023-03-17,20000000,0,farming|insiders|noncirculating|publicSale
+arbitrum-foundation,Arbitrum Foundation,arbitrum,2023-03-24,10000000000,60,airdrop|insiders|noncirculating|privateSale
+arcium,Arcium,arcium,2026-06-22,1000000000,2,ecosystem|insiders|publicSale|staking
+arkham,Arkham,arkham,2023-07-18,1000000000,1,ecosystem|insiders|noncirculating|privateSale|publicSale
+aster,Aster,aster-2,2025-09-17,8000000000,1,airdrop|insiders|noncirculating|publicSale|staking
+asymetrix-protocol,Asymetrix Protocol,asymetrix,2023-04-20,100000000,1,farming|insiders|privateSale
+auki,Auki,auki-labs,2024-09-10,10000000000,1,ecosystem|farming|insiders|liquidity|noncirculating|privateSale|publicSale
+aura,Aura,aura-finance,2022-06-09,100000000,1,airdrop|farming|noncirculating|privateSale
+avalanche,Avalanche,avalanche-2,2020-07-29,720000000,40,airdrop|burned|farming|insiders|privateSale|publicSale|staking
+axelar-network,Axelar Network,axelar,2022-09-27,1261806750.724537,25,airdrop|insiders|noncirculating|privateSale|staking
+axie-infinity,Axie Infinity,axie-infinity,2020-11-04,270000000,2,farming|insiders|noncirculating|privateSale|publicSale|staking
+b2-buzz,B2 Buzz,bsquared-network,2024-05-04,210000000,48,airdrop|ecosystem|farming|insiders|liquidity|noncirculating|privateSale
+babylon-protocol,Babylon Protocol,babylon,2025-04-04,13202457151.14507,2,insiders|noncirculating|privateSale|staking
+backpack,Backpack,backpack,2026-03-23,1000000000,0,airdrop|noncirculating
+balancer,Balancer,balancer,2020-06-20,96150704,0,farming|insiders|noncirculating|privateSale
+based,Based,based-one,2026-03-30,1000000000,24,airdrop|ecosystem|insiders|privateSale
+baseswap,BaseSwap,baseswap,2023-08-02,10000000,0,farming|insiders|noncirculating|publicSale
+basic-attention,Basic Attention,basic-attention-token,2017-05-31,1500000000,0,farming|insiders|publicSale
+beam,Beam,beam-2,2021-10-23,56475733954.34634,0,burned|insiders|noncirculating
+benddao,BendDAO,benddao,2022-03-20,10000000000,1,airdrop|farming|insiders|noncirculating|publicSale
+benqi,Benqi,benqi,2021-08-19,7200000000,13,farming|insiders|liquidity|privateSale|publicSale
+berachain,Berachain,berachain-bera,2025-02-06,566190360.2946737,1,airdrop|farming|insiders|privateSale|staking
+bidgrid,BidGrid,,2026-08-14,314098.2553076613,0,farming|liquidity
+big-time,Big Time,big-time,2023-10-10,5000000000,5,farming|noncirculating
+billions-network,Billions Network,billions-network,2026-05-04,10000000000,1,ecosystem|insiders|noncirculating|privateSale
+binance-smart-chain,Binance Smart Chain,binancecoin,2017-07-25,200000000,5,burned|insiders|privateSale|publicSale|staking
+bitcoin,Bitcoin,bitcoin,2009-01-03,21000000,0,farming
+bittensor,Bittensor,bittensor,2021-01-03,20989746.09375,0,farming
+blackhole,Blackhole,blackhole,2025-07-17,0,0,farming
+blast-l2,Blast L2,blast,2024-06-25,100000000000,1,airdrop|farming|insiders|noncirculating|privateSale
+bluefin,Bluefin,bluefin,2024-12-12,1000000000,2,airdrop|farming|insiders|liquidity|noncirculating|privateSale
+blur,Blur,blur,2023-02-14,3000000000,1,airdrop|insiders|noncirculating|privateSale
+bouncebit,BounceBit,bouncebit,2024-04-12,2100000000,40,airdrop|farming|insiders|privateSale|publicSale
+camelot,Camelot,camelot-token,2022-12-05,100000,1,farming|insiders|noncirculating|publicSale
+canto,Canto,canto,2022-08-15,1076923076.9230769,0,airdrop|farming|insiders|noncirculating
+canton,Canton,canton-network,2024-06-27,56158629005.57085,0,burned|farming
+cap,cap,cap-4,2026-06-25,10000000000,37,ecosystem|insiders|noncirculating|privateSale|publicSale
+carv,CARV,carv,2024-10-10,1000000000,39,ecosystem|insiders|liquidity|privateSale|staking
+cbrs,CBRS,cerebras-bstocks-tokenized-stock,2026-05-14,219610345,10,insiders|publicSale
+celestia,Celestia,celestia,2023-11-01,1335312730.3705807,112,airdrop|ecosystem|insiders|privateSale|publicSale|staking
+cellana-finance,Cellana Finance,cellena-finance,2024-08-06,1000000000,24,airdrop|farming|insiders|liquidity|noncirculating|publicSale
+celo,Celo,celo,2020-04-01,1000000000,129,insiders|noncirculating|privateSale|staking
+centrifuge,Centrifuge,centrifuge-2,2026-01-01,691800000,0,farming|insiders|noncirculating|publicSale
+cetus,Cetus,cetus-protocol,2023-05-03,1000000000,30,farming|insiders|privateSale|publicSale
+chainflip,Chainflip,chainflip,2023-11-23,86084689.87275323,0,airdrop|insiders|other|privateSale|publicSale|staking
+chainlink,Chainlink,chainlink,2017-09-16,1000000000,126,insiders|noncirculating|publicSale
+cheelee,Cheelee,cheelee,2023-01-03,1000000000,72,airdrop|farming|insiders|noncirculating|privateSale|publicSale
+citrea-staking,Citrea Staking,citrea,2026-05-25,10000000000,1,airdrop|insiders|noncirculating|privateSale
+claimrush,ClaimRush,,2026-05-29,509230199.8852623,0,farming|liquidity|staking
+clearpool,Clearpool,clearpool-2,2021-10-28,1000000000,2,farming|insiders|liquidity|noncirculating|privateSale|publicSale
+clever,CLever,clever-token,2022-10-12,1325569.6165574999,24,airdrop|farming|insiders|noncirculating|publicSale
+common-wealth,Common Wealth,common-wealth,2024-04-30,1000000000,5,airdrop|farming|insiders|noncirculating|publicSale
+compound-finance,Compound Finance,compound-governance-token,2020-06-14,10000001.4126,1,farming|insiders
+connex,Connex,connex,2023-09-15,100000000,40,insiders|noncirculating
+contango,Contango,contango,2024-10-21,1000000000,2,airdrop|insiders|noncirculating|privateSale|publicSale
+convex-finance,Convex Finance,convex-finance,2021-05-17,100000000,0,airdrop|ecosystem|farming|insiders|privateSale|staking
+core-bridge,CORE Bridge,coredaoorg,2023-01-09,2099999999.999999,1,farming|insiders|noncirculating
+cowswap,CoWSwap,cow-protocol,2022-03-10,1000000000,0,airdrop|farming|insiders|noncirculating|privateSale|publicSale
+credbull,Credbull,credbull,2024-11-08,937000000,60,farming|insiders|liquidity|noncirculating|privateSale|publicSale
+curve-finance,Curve Finance,curve-dao-token,2020-08-13,3030000000,0,burned|farming|insiders|noncirculating
+cyberconnect,CyberConnect,cyberconnect,2023-08-15,100000000,60,farming|insiders|noncirculating|privateSale|publicSale
+data-network,Data Network,story-2,2025-02-13,1000000000,1,farming|insiders|privateSale
+debridge,deBridge,debridge,2024-10-17,10000000000,13,farming|insiders|noncirculating|privateSale
+deepbook,DeepBook,deep,2024-10-14,10000000000,1,airdrop|ecosystem|insiders|privateSale
+delysium,Delysium,delysium,2023-04-11,2999999999.9999995,48,airdrop|insiders|liquidity|noncirculating|privateSale
+desk,DESK,hmx,2023-08-04,10000000,1,farming|insiders|noncirculating|privateSale|publicSale
+dfx-finance,DFX Finance,dfx-finance,2021-02-01,100000000,0,farming|insiders|noncirculating|privateSale
+dinero,Dinero,dinero-2,2022-06-02,1300000000,12,farming|insiders|migration|noncirculating|privateSale
+dodo,DODO,dodo,2020-08-15,1000000000,0,farming|insiders|privateSale|publicSale
+dogecoin,Dogecoin,dogecoin,2013-12-08,217172506384,0,farming
+dolomite,Dolomite,dolomite,2025-04-24,1000000000,0,airdrop|farming|insiders|liquidity|noncirculating|privateSale
+doublezero,DoubleZero,doublezero,2025-10-02,10000000000,1,farming|insiders|noncirculating|privateSale
+drift,Drift,drift-protocol,2024-05-16,1000000000,2,airdrop|ecosystem|insiders|privateSale
+dune-protocol,Dune Protocol,,2026-04-28,3333333,0,farming
+dydx,dYdX,dydx-chain,2021-08-03,958342961.3179309,1,airdrop|burned|farming|insiders|noncirculating|privateSale|staking
+dymension,Dymension,dymension,2024-02-07,1000000000,1,airdrop|farming|insiders|noncirculating|privateSale
+echelon-prime,Echelon Prime,echelon-prime,2022-02-13,111111111,54,farming|insiders|noncirculating|privateSale|staking
+edgex,edgeX,edgex,2026-03-30,1000000000,36,airdrop|ecosystem|insiders|liquidity|noncirculating
+eigencloud,EigenCloud,eigenlayer,2024-09-16,1590642797.9548712,24,airdrop|ecosystem|farming|insiders|noncirculating|privateSale
+ens,ENS,ethereum-name-service,2021-11-08,100000000,48,airdrop|insiders|publicSale
+equilibre,Equilibre,equilibre,2023-02-24,200311352.09592435,0,airdrop|farming|insiders|noncirculating|publicSale
+equilibria,Equilibria,equilibria-finance,2023-06-03,100000000,0,farming
+ethena,Ethena,ethena,2024-03-06,15000000000,2,airdrop|insiders|noncirculating|privateSale
+ether.fi,ether.fi,ether-fi,2024-03-13,998535999,1,airdrop|burned|farming|insiders|liquity|noncirculating|privateSale
+ethereum,Ethereum,,2015-07-30,128050417.0315914,20,farming|insiders|publicSale|staking
+etherex,Etherex,etherex,2025-08-07,412352842.45346266,1,burned|farming|insiders|liquidity|noncirculating
+euler,Euler,euler,2022-01-01,27182818,0,airdrop|community|farming|insiders
+exactly,Exactly,exa,2023-07-22,10000000,1,airdrop|farming|insiders|noncirculating|privateSale
+fake-world-assets,Fake World Assets,fake-world-assets,2026-07-16,1000000000,0,airdrop|farming|liquidity|noncirculating
+falcon-finance,Falcon Finance,falcon-finance-ff,2025-09-29,10000000000,54,airdrop|ecosystem|insiders|liquidity|privateSale
+fantom,Fantom,fantom,2018-06-16,5626275756.669899,0,farming|insiders|noncirculating|publicSale|staking
+fast-token,Fast token,fasttoken,2023-01-20,1000000000,21,insiders|noncirculating|privateSale|publicSale
+fei-protocol,Fei Protocol,tribe-2,2021-04-04,1000000000,0,insiders|noncirculating|privateSale|publicSale|staking
+filecoin,Filecoin,filecoin,2020-10-16,2000000000,0,farming|insiders|noncirculating|privateSale
+flare,Flare,flare-networks,2023-01-10,104908888509.39467,37,airdrop|burned|farming|insiders|privateSale|staking
+flashstake,Flashstake,flash-stake,2022-08-01,150015000,0,airdrop|insiders|noncirculating
+flowr,flowr,,2026-07-10,5250000,0,farming|insiders|liquidity
+flowswap,FlowSwap,flow,2020-10-14,1941400000,1,insiders|noncirculating|privateSale|publicSale|staking
+flowx-finance,FlowX Finance,flowx-finance,2023-11-30,10000000,2,airdrop|farming|insiders|liquidity|noncirculating|publicSale
+fluid,Fluid,instadapp,2021-06-16,100000000,1,airdrop|farming|insiders|noncirculating
+forta,Forta,forta,2021-08-01,1000000000,1,airdrop|farming|insiders|noncirculating|privateSale
+frax-finance,Frax Finance,frax-share,2020-12-20,100000000,1,farming|insiders|noncirculating|privateSale
+fx-protocol,fx Protocol,fxn-token,2023-09-18,2000000,0,airdrop|farming|insiders|noncirculating|publicSale
+gaib,GAIB,gaib,2025-11-18,1000000000,2,ecosystem|insiders|liquidity|noncirculating
+gearbox,Gearbox,gearbox,2021-12-15,9843300000,1,airdrop|farming|insiders|noncirculating
+gensyn,Gensyn,gensyn,2026-04-29,10000000000,1,airdrop|insiders|noncirculating|privateSale|publicSale
+geodnet,Geodnet,geodnet,2023-02-01,1000000000,0,ecosystem|farming|insiders|privateSale|publicSale
+gmx,GMX,gmx,2021-07-22,13250000,0,farming|insiders|liquidity|migration|noncirculating|staking
+gnd-protocol,GND Protocol,gnd-protocol,2023-04-24,85000,0,farming|insiders|noncirculating|publicSale
+godl-protocol,GODL protocol,godl-2,2025-11-18,5203709.036,0,farming
+goldfinch,Goldfinch,goldfinch,2022-01-12,114342856,2,airdrop|farming|insiders|noncirculating|privateSale|staking
+golem-network,Golem Network,golem,2016-11-11,1000000000,1,airdrop|insiders|publicSale
+grass,Grass,grass,2024-10-28,1000000000,65,airdrop|farming|insiders|noncirculating|privateSale|staking
+grvt,Grvt,grvt,2026-07-30,1000000000,0,airdrop|ecosystem|insiders|liquidity
+gunz,Gunz,gunz,2025-03-31,10000000000,44,farming|insiders|liquidity|noncirculating|privateSale
+hashflow,Hashflow,hashflow,2022-11-07,1000000000,74,community|insiders|privateSale
+hedera,Hedera,hedera-hashgraph,2019-09-18,50000000000,25,farming|insiders|noncirculating|privateSale
+helium-network,Helium Network,helium,2019-08-01,222999992.84744263,0,farming|insiders|noncirculating
+heyelsa,HeyElsa,elsa,2026-01-19,1000000000,2,ecosystem|insiders|liquidity|noncirculating|privateSale
+holdstation,Holdstation,holdstation,2023-11-28,30000000,2,farming|insiders|liquidity|privateSale|publicSale
+hop-protocol,Hop Protocol,hop-protocol,2022-06-08,1000000000,1,airdrop|insiders|noncirculating|privateSale
+humanity,Humanity,humanity,2025-06-24,10000000000,48,ecosystem|farming|insiders|noncirculating|privateSale|staking
+humidifi,HumidiFi,humidifi,2025-12-03,1000000000,4,ecosystem|insiders|publicSale
+hybra,Hybra,hybr,2025-11-17,2256500757.64567,0,airdrop|farming|insiders|liquidity|noncirculating|publicSale|staking
+hyperswap,HyperSwap,hyperswap,2025-10-20,70604235.57325274,0,airdrop|farming|insiders|liquidity|privateSale
+hypha,Hypha,gogopool,2023-04-29,22500000,13,insiders|liquidity|noncirculating|privateSale|publicSale|staking
+hyphen,Hyphen,biconomy,2021-11-23,1000000000,4,farming|insiders|noncirculating|privateSale|publicSale
+ignore-fud,Ignore Fud,ignore-fud,2023-03-25,40000000000,0,airdrop|noncirculating|publicSale
+immutablex,ImmutableX,immutable-x,2021-11-06,1999999999.9999998,36,farming|insiders|noncirculating|privateSale|publicSale
+infrared-finance,Infrared Finance,infrared-finance,2025-12-17,1000000000,1,airdrop|ecosystem|insiders|liquidity|noncirculating|privateSale|publicSale
+initia,Initia,initia,2025-04-24,1000000000,40,airdrop|farming|insiders|noncirculating|privateSale|publicSale|staking
+injective-orderbook,Injective Orderbook,injective-protocol,2020-10-01,99700000,27,airdrop|insiders|noncirculating|privateSale
+internet-computer,Internet Computer,internet-computer,2017-02-01,559111344,36,airdrop|insiders|privateSale|publicSale|staking
+iota,IOTA,IOTA,2023-10-04,5258060739.759259,104,airdrop|insiders|noncirculating|publicSale|staking
+ipor-protocol,IPOR Protocol,,2022-11-30,100000000,1,airdrop|farming|insiders|noncirculating|privateSale
+jade,Jade,jade-protocol-2,2026-04-28,0,0,farming
+jito,Jito,jito-governance-token,2023-12-07,799229491.06,1,airdrop|ecosystem|insiders|noncirculating|privateSale
+jones-dao,Jones DAO,jones-dao,2022-01-23,10000000,1,airdrop|farming|insiders|privateSale|publicSale
+jpegd,JPEG'd,jpeg-d-2,2022-03-01,69420000000,1,insiders|noncirculating|publicSale
+jupiter,Jupiter,jupiter-exchange-solana,2024-01-31,7000000000,16,airdrop|community|insiders|launch|liquidity|noncirculating|publicSale
+justlend,JustLend,just,2020-05-03,9900000000,0,airdrop|burned|ecosystem|insiders|noncirculating|privateSale|publicSale
+kaito,Kaito,kaito,2025-02-18,1000000000,42,airdrop|farming|insiders|noncirculating|privateSale
+kamino,Kamino,kamino,2024-04-30,10000000000,1,airdrop|insiders|liquidity|noncirculating
+katana,Katana,katana-network-token,2026-03-18,10000000000,4,airdrop|ecosystem|insiders|noncirculating|publicSale
+kinetiq,Kinetiq,kinetiq,2025-11-27,1000000000,24,airdrop|ecosystem|insiders|liquidity|noncirculating|privateSale
+kodiak,Kodiak,kodiak-finance,2025-12-23,100000000,1,farming|insiders|liquidity|noncirculating|privateSale|publicSale
+kwenta,Kwenta,kwenta,2022-11-10,990103.2232853108,0,airdrop|farming|insiders|noncirculating|privateSale|staking
+kyan,Kyan,,2023-01-16,100000000,1,farming|insiders
+land-bid,Land Bid,land-bid,2026-05-05,12026406.75210407,0,farming|noncirculating
+layer3,Layer3,layer3,2024-07-30,3333333333,36,airdrop|farming|insiders|staking
+layerbank,LayerBank,lineabank,2023-08-22,100000000,0,airdrop|farming|insiders|noncirculating|publicSale
+layerzero,LayerZero,layerzero,2024-06-20,1000000000,25,farming|insiders|noncirculating
+legacy-network,Legacy Network,legacy-token,2025-01-07,153000000,3,insiders|noncirculating|publicSale
+level-finance,Level Finance,level,2022-12-12,50000000,7,burned|farming|insiders|privateSale|publicSale
+lfj,LFJ,joe,2021-07-03,499896368.0294494,1,farming|insiders|noncirculating|privateSale
+lido,Lido,lido-dao,2021-01-05,1000000000,1,farming|insiders|privateSale
+lighter,Lighter,lighter,2025-12-29,1000000000,1,airdrop|insiders|noncirculating
+limitless-exchange,Limitless Exchange,limitless-3,2025-10-22,1000000000,31,ecosystem|insiders|liquidity|noncirculating|privateSale|publicSale
+liquity,Liquity,liquity,2021-04-05,100000000,28,farming|insiders|noncirculating|privateSale
+lista-dao,Lista DAO,lista,2024-06-20,800000000,20,airdrop|ecosystem|farming|insiders|noncirculating|publicSale
+litecoin,Litecoin,litecoin,2011-10-07,84000000,0,farming
+lombard,lombard,lombard,2025-09-18,1000000000,1,airdrop|ecosystem|insiders|noncirculating|privateSale|publicSale
+looksrare,LooksRare,looksrare,2021-12-23,992804157.2499526,9,airdrop|burned|farming|insiders|noncirculating|privateSale|staking
+lybra-finance,Lybra Finance,lybra-finance,2023-04-25,100000000,3,farming|insiders|liquidity|publicSale
+magic-eden,Magic Eden,magic-eden,2024-12-10,999999999.84,48,airdrop|insiders|noncirculating
+magpie-ecosystem,Magpie Ecosystem,,2023-06-21,8500000.07,0,farming|insiders|publicSale
+maha.xyz,MAHA.xyz,mahadao,2020-12-17,10000000,1,insiders|liquidity|noncirculating|privateSale|publicSale
+maia-dao-ecosystem,Maia DAO Ecosystem,maia,2024-10-17,664747717.6936886,0,airdrop|farming|noncirculating
+manta-pacific,Manta Pacific,manta-network,2024-01-18,1000000000,31,airdrop|insiders|noncirculating|privateSale|publicSale
+mantle-bridge,Mantle Bridge,mantle,2023-07-03,6219316768,0,other|publicSale
+mantra-dao,MANTRA DAO,mantra-dao,2024-10-23,10000000000,4,airdrop|insiders|noncirculating|privateSale
+maple-finance,Maple Finance,syrup,2024-09-12,1228740000,0,farming|insiders|noncirculating|privateSale|publicSale
+maverick-protocol,Maverick Protocol,maverick-protocol,2023-06-28,2000000000,84,farming|insiders|privateSale|publicSale
+megaeth-bridge,MegaETH Bridge,megaeth,2026-04-30,10000000000,1,farming|insiders|noncirculating|publicSale|staking
+melania-meme,Melania Meme,melania-meme,2025-01-19,1000000000,13,insiders|noncirculating|publicSale
+memecoin,Memecoin,memecoin-2,2023-11-03,69000000000,2,airdrop|insiders|noncirculating|privateSale|publicSale
+memecore,MemeCore,memecore,2025-07-03,10000000000,74,ecosystem|insiders|noncirculating|privateSale
+mercury,Mercury,,2026-06-16,39645.451327806244,0,farming|liquidity
+meridian,Meridian,meridian-mst,2023-08-02,9907000,0,airdrop|farming|insiders|publicSale
+merit-circle,Merit Circle,merit-circle,2021-10-31,1000000000,2,airdrop|burned|farming|insiders|noncirculating|privateSale|publicSale
+metars-go,Metars GO,metars-genesis,2022-03-07,1000000000,1,airdrop|farming|insiders|noncirculating
+meteora,Meteora,meteora,2025-10-23,1000000000,1,airdrop|ecosystem|insiders|publicSale
+metis,Metis,metis-token,2021-05-13,10000000,18,airdrop|farming|insiders|noncirculating|privateSale|publicSale
+minebean,MineBean,minebean,2026-02-25,3000000,0,farming
+mineloot,MineLoot,mineloot,2026-03-09,0,0,farming
+moca-network,Moca Network,mocaverse,2024-07-11,8888888888,2,airdrop|farming|insiders|liquidity|noncirculating|publicSale
+mode-bridge,Mode Bridge,mode,2024-05-07,10000000000,1,airdrop|insiders|noncirculating|privateSale
+monad,Monad,monad,2025-11-22,101836614787.4955,38,airdrop|burned|insiders|noncirculating|privateSale|publicSale|staking
+moonbeam,Moonbeam,moonbeam,2021-12-18,1247590184.6216183,86,farming|insiders|noncirculating|privateSale|publicSale|staking
+moonwell,Moonwell,moonwell-artemis,2022-06-23,5000000000,39,ecosystem|farming|insiders|privateSale|publicSale
+morpheusai,MorpheusAI,morpheusai,2024-02-09,42000000,0,farming|noncirculating
+morpho,Morpho,morpho,2024-02-15,1000000000,1,ecosystem|farming|insiders|liquidity
+movement,Movement,movement,2024-12-09,10000000000,48,airdrop|farming|insiders|privateSale
+murasaki,Murasaki,murasaki,2022-12-22,1000000000,1,farming|insiders|privateSale
+myria,Myria,myria,2023-03-25,49258062500,1,farming|insiders|noncirculating|publicSale
+myshell,MyShell,myshell,2025-02-12,1000000000,1,airdrop|farming|insiders|liquidity|noncirculating|privateSale|publicSale
+navi-protocol,NAVI Protocol,navi,2024-02-07,1000000000,1,farming|insiders|noncirculating|publicSale
+near-protocol,NEAR Protocol,near,2020-04-22,1304591440.9833531,1,farming|insiders|noncirculating|privateSale|publicSale|staking
+nest,nest,nest-2,2025-11-20,2017558955.140721,1,airdrop|farming|insiders|liquidity|noncirculating|privateSale
+neverland,Neverland,pixie-dust,2025-11-24,100000000,1,farming|insiders|liquidity|noncirculating|privateSale
+numbers-protocol,Numbers Protocol,numbers-protocol,2021-11-19,1000000000,87,insiders|liquidity|noncirculating|privateSale|publicSale|staking
+oasys,Oasys,oasys,2022-12-12,10000000000,2,ecosystem|insiders|noncirculating|privateSale|staking
+official-trump,Official Trump,official-trump,2025-01-18,1000000000,3,insiders|noncirculating|publicSale
+omni-network,Omni Network,omni-network,2024-04-17,7500000000,5,airdrop|insiders|noncirculating|privateSale|publicSale
+onchain-trade,Onchain Trade,onchain-trade-protocol,2023-03-30,100000000,1,farming|insiders|noncirculating|publicSale
+ondo-finance,Ondo Finance,ondo-finance,2024-01-18,10000000000,5,insiders|noncirculating|privateSale|publicSale
+opinion,OPINION,opinion,2026-03-04,1000000000,40,airdrop|ecosystem|insiders|liquidity|noncirculating|privateSale
+optimism-foundation,Optimism Foundation,optimism,2022-06-01,4294967296,59,airdrop|insiders|noncirculating|other|privateSale
+orca,Orca,orca,2021-08-10,75000000,1,airdrop|farming|insiders|noncirculating|privateSale
+orderly,Orderly,orderly-network,2024-08-26,1000000000,2,airdrop|farming|insiders|liquidity|noncirculating|privateSale
+ore-protocol,ORE Protocol,ore,2025-08-13,0,0,farming
+osmosis-dex,Osmosis DEX,osmosis,2021-06-18,1000000000,1,airdrop|insiders|noncirculating|staking
+overnight,overnight,,2023-09-25,1000000,2,insiders|noncirculating|privateSale|publicSale
+pancakeswap,PancakeSwap,pancakeswap-token,2022-04-25,0,0,farming|noncirculating|staking
+pareto,Pareto,idle,2020-10-26,13000000,18,farming|insiders|noncirculating|privateSale|publicSale
+pea,PEA,,2026-07-21,3000000,0,farming|liquidity
+peaq,peaq,peaq-2,2024-11-12,5667620228,2,insiders|liquidity|noncirculating|privateSale|publicSale|staking
+pearl,Pearl,pearl-2,2026-04-27,2100000000,0,farming
+pendle,Pendle,pendle,2021-04-27,281527448.4585312,8,farming|insiders|noncirculating|other|privateSale
+perpetual-protocol,Perpetual Protocol,perpetual-protocol,2020-09-05,150000000,14,farming|insiders|privateSale|staking
+pharaoh-exchange,Pharaoh Exchange,pharaoh-2,2025-10-16,0,0,farming
+pharaoh-legacy,Pharaoh Legacy,,2023-12-08,154399.55385812142,0,airdrop|farming|insiders|liquidity|noncirculating
+pharos,Pharos,pharos-network,2026-04-28,1000000000,1,airdrop|ecosystem|insiders|noncirculating|privateSale|staking
+pheasant-network,Pheasant Network,pheasant-network,2026-10-05,1000000000,115,airdrop|ecosystem|insiders|liquidity|noncirculating|privateSale
+pike,Pike,pike-finance,2024-10-01,2140000000,0,insiders|noncirculating
+pinksale,PinkSale,pinksale,2021-07-28,100000,45,farming|insiders|liquidity|noncirculating|privateSale|publicSale
+plasma,Plasma,plasma,2025-09-25,10000000000,36,ecosystem|insiders|privateSale|publicSale
+plexus,PLEXUS,plexus-app,2023-11-24,500000000,3,airdrop|farming|insiders|liquidity|noncirculating|privateSale|publicSale
+plume-mainnet,Plume Mainnet,plume,2025-01-21,10000000000,1,airdrop|insiders|noncirculating|privateSale|staking
+polkadot-treasury,Polkadot Treasury,polkadot,2020-06-18,2100000000,0,noncirculating|privateSale|publicSale|staking
+polygon-bridge,Polygon Bridge,polygon-ecosystem-token,2019-04-01,10657956080.290703,8,burned|insiders|noncirculating|privateSale|publicSale|staking
+polyhedra-network,Polyhedra Network,polyhedra-network,2024-03-19,1000000000,1,airdrop|farming|insiders|noncirculating|privateSale
+portal,Portal,wormhole,2024-04-03,10000000000,81,airdrop|insiders|noncirculating
+prisma-finance,Prisma Finance,prisma-governance-token,2023-08-30,300000000,0,farming|insiders|noncirculating
+pudgy-penguins,Pudgy Penguins,pudgy-penguins,2024-12-17,76722775469.90341,1,airdrop|burned|insiders|liquidity
+pump,Pump,pump-fun,2025-07-13,1000000000000,37,ecosystem|insiders|liquidity|noncirculating|publicSale
+pyth,Pyth,pyth-network,2023-11-20,10000000000,4,airdrop|insiders|noncirculating|privateSale
+qidao,QiDao,qi-dao,2021-05-03,200000000,0,farming|insiders|noncirculating
+quai-network,Quai Network,quai-network,2025-02-05,1622555166.690645,42,airdrop|burned|ecosystem|farming|insiders|liquidity|noncirculating|privateSale
+quantixai,QuantixAI,quantixai,2024-03-18,10000000,23,insiders|noncirculating|privateSale
+quickswap,Quickswap,quickswap,2020-10-05,1000000000,0,airdrop|burned|farming|insiders
+radiant,Radiant,radiant-capital,2022-07-24,1500000000,1,farming|insiders|noncirculating
+rain,Rain,rain,2025-09-09,1150000000000,0,ecosystem|insiders|liquidity|noncirculating|privateSale
+rainbow,Rainbow,rainbow-3-2,2026-02-05,1000000000,37,airdrop|insiders|noncirculating|publicSale
+ramsesx,RamsesX,ramses,2025-11-13,248003918.67166483,0,airdrop|burned|farming|liquidity|noncirculating
+rarible,Rarible,rarible,2020-07-16,25000000,1,airdrop|farming|insiders
+raydium,Raydium,raydium,2021-02-21,555000000,1,ecosystem|farming|insiders|liquidity|noncirculating
+re,Re,re,2026-06-18,1000000000,36,airdrop|insiders|noncirculating|privateSale
+redbelly-network,Redbelly Network,redbelly-network-token,2024-12-17,10000000000,4,farming|insiders|noncirculating|privateSale
+redstone-finance,RedStone Finance,redstone-oracles,2025-03-03,1000000000,2,airdrop|farming|insiders|noncirculating|privateSale|publicSale
+renzo,Renzo,renzo,2024-04-30,9814629224.12962,37,burned|ecosystem|insiders|liquidity|privateSale|publicSale
+resolv,Resolv,resolv,2025-05-30,1000000000,133,airdrop|ecosystem|insiders|noncirculating|privateSale
+resupply,Resupply,resupply,2025-03-13,57680731.8280851,0,airdrop|farming|insiders|noncirculating
+rhea-finance,Rhea Finance,rhea-2,2025-07-30,1000000000,2,airdrop|farming|insiders|liquidity|noncirculating
+ribbon-finance,Ribbon Finance,ribbon-finance,2021-05-24,1000000000,1,airdrop|farming|insiders|noncirculating|privateSale
+river,River,river,2025-09-22,100000000,13,airdrop|ecosystem|farming|insiders|liquidity|noncirculating|privateSale
+rocket-pool,Rocket Pool,rocket-pool,2017-09-07,23044626.412374027,0,insiders|noncirculating|privateSale|publicSale|staking
+ronin-bridge,Ronin Bridge,ronin,2022-01-27,1000000007,0,farming|insiders|noncirculating|staking
+safe,Safe,safe,2022-09-28,1000000000,1,airdrop|insiders|noncirculating|privateSale
+saga,Saga,saga-2,2024-04-09,1000000000,1,airdrop|insiders|noncirculating|privateSale|publicSale
+salty.io,Salty.IO,,2024-04-22,100000000.00000003,0,airdrop|farming|insiders|liquidity|noncirculating
+sanctum,Sanctum,sanctum-2,2024-07-18,1000000000,1,airdrop|ecosystem|insiders|noncirculating|privateSale|publicSale
+saucerswap,SaucerSwap,saucerswap,2022-08-03,1000000000,0,airdrop|farming|insiders|liquidity|noncirculating
+scallop,Scallop,scallop-2,2024-01-26,250000000,1,farming|insiders|liquidity|noncirculating
+sei,Sei,sei-network,2023-08-14,9999999960,72,airdrop|insiders|noncirculating|privateSale|publicSale|staking
+shadow-exchange,Shadow Exchange,shadow-2,2025-01-15,4104171.828513203,0,airdrop|burned|farming|insiders|liquidity|noncirculating|publicSale
+sign,Sign,sign-global,2025-04-28,10000000000,39,airdrop|ecosystem|insiders|liquidity|privateSale
+silo-finance,Silo Finance,silo-finance-2,2021-12-01,1000000000,0,airdrop|farming|insiders|noncirculating|publicSale
+sky,Sky,sky,2024-09-17,23444661704.605988,0,farming|migration
+slvr,SLVR,,2026-07-09,500000,0,farming|insiders|liquidity|noncirculating
+smardex-ecosystem,SMARDEX Ecosystem,,2023-03-10,9997010233,0,farming|publicSale
+solana,Solana,solana,2020-03-01,707650174.7324336,2,burned|ecosystem|insiders|privateSale|publicSale|staking
+solayer,Solayer,solayer,2025-02-10,1000000000,16,airdrop|ecosystem|insiders|noncirculating|privateSale|publicSale
+solstice,Solstice,solstice,2026-05-24,1000000000,1,airdrop|ecosystem|insiders|noncirculating|privateSale|publicSale
+solv-protocol,Solv Protocol,solv-protocol,2025-01-17,9660000000,47,airdrop|ecosystem|insiders|liquidity|noncirculating|privateSale
+sonic,Sonic,sonic-3,2025-01-04,4603520992.711756,6,airdrop|noncirculating|staking
+sophon-bridge,Sophon Bridge,sophon,2025-05-28,10000000000,1,airdrop|ecosystem|farming|insiders|privateSale
+sosovalue,SoSoValue,sosovalue,2025-01-24,1000000000,7,ecosystem|insiders|noncirculating|privateSale
+spacefi,SpaceFi,spacefi-zksync,2023-02-14,599999999.9999999,0,airdrop|insiders|noncirculating
+spark,Spark,spark-2,2025-06-17,10000000000,1,farming|insiders|noncirculating
+spcx,SPCX,spacex-bstocks-tokenized-stock,2026-06-11,13425865175,15,insiders|publicSale
+spectra,Spectra,spectra-finance,2021-05-17,477760841.99037075,0,airdrop|farming|insiders|privateSale|publicSale
+stable,Stable,stable-2,2025-12-08,100000000000,36,farming|insiders|publicSale
+stader,Stader,stader,2022-08-05,120000000,54,ecosystem|farming|insiders|noncirculating|privateSale|publicSale
+stakestone,StakeStone,stakestone,2025-04-03,1000000000,61,farming|insiders|liquidity|noncirculating|privateSale
+stakewise,StakeWise,stakewise,2021-04-01,1000000000,1,farming|insiders|liquidity|noncirculating|privateSale
+stargate-finance,Stargate Finance,stargate-finance,2022-03-17,1000000000,1,burned|community|farming|insiders|liquidity|privateSale|publicSale
+starknet-bridge,Starknet Bridge,starknet,2024-02-21,9994999992,95,airdrop|insiders|liquidity|privateSale
+stella,Stella,alpha-finance,2020-10-30,1000000000,24,farming|insiders|noncirculating|privateSale|publicSale
+stepn,Stepn,stepn,2022-03-09,5954402400,90,airdrop|insiders|noncirculating|privateSale
+stonx,STONX,,2026-08-01,999999,0,farming|insiders|liquidity
+streamflow,Streamflow,streamflow,2024-12-21,1000000000,6,burned|farming|insiders|noncirculating|privateSale
+stryke,Stryke,stryke,2024-04-02,100000000,0,migrated
+sui-foundation,Sui Foundation,sui,2023-05-03,10000000000,127,insiders|noncirculating|privateSale|publicSale|staking
+suilend-protocol,Suilend Protocol,suilend,2024-12-12,100000000,0,airdrop|farming|insiders|privateSale
+sun,SUN,sun-token,2020-09-07,19900730000,0,airdrop|farming|noncirculating
+superfarm,SuperFarm,superfarm,2021-02-22,1000000000,3,ecosystem|farming|insiders|liquidity|privateSale|publicSale|staking
+superrare,SuperRare,superrare,2021-08-17,1000000000,48,airdrop|insiders|noncirculating|privateSale
+sushi,Sushi,sushi,2020-08-28,291514753.9009233,0,farming|insiders
+swell,Swell,swell-network,2024-11-07,8803553898.69437,1,airdrop|burned|insiders|liquidity|noncirculating|privateSale
+synfutures,SynFutures,synfutures,2024-12-06,10000000000,1,airdrop|farming|insiders|liquidity|noncirculating
+synthetix,Synthetix,havven,2018-03-28,581802113.9952146,2,airdrop|ecosystem|insiders|privateSale|publicSale|staking
+synthswap,Synthswap,synthswap,2023-08-03,205403.3319496208,0,burned|farming|insiders|publicSale
+tangible,Tangible,tangible,2022-05-05,33333333,0,
+tectonic,Tectonic,tectonic,2021-12-15,500000000000000,48,airdrop|farming|insiders|noncirculating
+tensor,Tensor,tensor,2024-04-10,1000000000,1,airdrop|farming|insiders|noncirculating
+tezos,Tezos,tezos,2017-10-02,1121604074.124141,48,burned|insiders|noncirculating|privateSale|publicSale|staking
+thala,Thala,thala,2023-04-07,99999999.99999997,1,farming|insiders|noncirculating|privateSale|publicSale
+the-graph,The Graph,the-graph,2020-12-17,13035000000,17,insiders|noncirculating|privateSale|publicSale|staking
+thena,THENA,thena,2022-12-13,326120000,2,airdrop|farming|insiders|liquidity|noncirculating
+thorchain-dex,THORChain DEX,thorchain,2019-06-19,337755104.30717003,1,ecosystem|insiders|privateSale|publicSale|staking
+thorswap,THORSwap,thorswap,2021-11-06,252247681.44838125,0,airdrop|burned|community|farming|insiders|privateSale|publicSale
+tokenlon,Tokenlon,tokenlon,2020-12-22,200000000,1,airdrop|farming|insiders|liquity|privateSale
+ton,TON,the-open-network,2020-07-06,5066470400,0,farming
+topaz,Topaz,topaz,2026-05-17,500000000,0,airdrop|farming|insiders|liquidity|staking
+tornado-cash,Tornado Cash,tornado-cash,2020-12-19,9999999.999999998,58,airdrop|farming|insiders|noncirculating
+tranchess,Tranchess,tranchess,2021-06-24,300000000,171,ecosystem|farming|insiders|noncirculating|privateSale
+tron,Tron,tron,2017-09-17,108064455985.31111,1,burned|insiders|privateSale|publicSale|staking
+truefi,TrueFi,truefi,2020-11-23,1257020975.20003,9,burned|farming|insiders|privateSale
+turtle-club,Turtle Club,turtle-4,2025-10-22,1000000000,2,airdrop|ecosystem|insiders|liquidity|privateSale
+uniswap,Uniswap,uniswap,2020-09-15,885200585.3347498,0,airdrop|burned|farming|insiders|privateSale
+up,up,up-2,2026-07-10,533114379.2439805,0,airdrop|farming|insiders|liquidity|noncirculating
+usd-ai,USD AI,chip-2,2026-04-16,10000000000,1,ecosystem|insiders|noncirculating|privateSale
+usual,Usual,usual,2024-11-19,2861819592.5936623,1,airdrop|burned|farming|insiders|noncirculating|privateSale|publicSale
+uwu-lend,UwU Lend,uwu-lend,2022-09-05,16000000,1,farming|insiders|privateSale
+uxd,UXD,uxd-protocol-token,2022-04-10,3800999999.9999995,37,insiders|privateSale|publicSale
+uxlink,UXLINK,uxlink,2024-07-18,1000000000,9,ecosystem|insiders|noncirculating|privateSale
+valas-finance,Valas Finance,valas-finance,2022-03-31,2999110523,0,airdrop|farming|insiders|noncirculating
+vana,Vana,vana,2024-12-16,120000013.05,57,ecosystem|insiders|privateSale
+vector-finance,Vector Finance,vector-finance,2020-08-15,286570188.7051542,1,airdrop|farming|insiders|noncirculating
+vela-exchange,Vela Exchange,vela-token,2022-12-24,47750000,1,insiders
+velo-finance,Velo Finance,velo,2020-09-20,24000000000,7,farming|insiders|liquidity|noncirculating|privateSale
+velodrome-v3,Velodrome V3,,2022-06-02,3739638097.36875,1,airdrop|farming|insiders|noncirculating|staking
+velora,Velora,velora,2021-11-15,2000000000,47,airdrop|farming|insiders|noncirculating|privateSale
+venice,Venice,venice-token,2025-01-23,81315958.02910686,1,airdrop|burned|ecosystem|insiders|liquidity|staking
+venus,Venus,venus,2020-09-27,30000000,0,burned|farming|noncirculating|publicSale
+virtuals-protocol,Virtuals Protocol,virtual-protocol,2023-12-24,1000000000,0,airdrop|ecosystem|liquidity
+vvs-finance,VVS Finance,vvs-finance,2021-11-15,93473095070106.11,1,burned|farming|insiders|noncirculating|publicSale
+walrus-protocol,Walrus Protocol,walrus-2,2025-03-27,4999999999.56,132,airdrop|insiders|noncirculating|privateSale
+whitebit,WhiteBIT,whitebit,2022-08-05,400000000,9,burned|community|liquidity|privateSale
+wombex-finance,Wombex Finance,wombex,2022-10-17,100000000,6,airdrop|farming|insiders|noncirculating|privateSale|publicSale
+woofi,WOOFi,woo-network,2020-10-29,1856392804.48431,3,burned|farming|insiders|privateSale|publicSale
+world-of-dypians,World of Dypians,world-of-dypians,2024-11-27,1000000000,5,farming|insiders|liquidity|noncirculating|privateSale|publicSale
+worldcoin,Worldcoin,worldcoin-wld,2023-07-24,10000000000,1,insiders|noncirculating|privateSale|publicSale
+x2y2,X2Y2,x2y2,2022-02-17,999928910,8,airdrop|farming|insiders|liquidity|noncirculating|privateSale|staking
+xai-bridge,XAI Bridge,xai-blockchain,2023-12-05,2500000000,1,farming|insiders|noncirculating|other|privateSale|publicSale
+xdc-network,XDC Network,xdce-crowd-sale,2017-01-01,27641176460,18,ecosystem|insiders|noncirculating|privateSale|staking
+y2k-finance,Y2K Finance,y2k,2022-10-28,20000000,2,insiders|noncirculating|privateSale|publicSale
+yearn,Yearn,yearn-finance,2020-07-18,36421,1,farming|insiders|noncirculating
+yield-basis,Yield Basis,yield-basis,2025-09-15,1000000000,2,airdrop|farming|insiders|noncirculating|publicSale
+zealousswap,ZealousSwap,zeal,2025-04-24,240000000,13,airdrop|farming|insiders|liquidity|noncirculating|publicSale|staking
+zest,Zest,zest-protocol,2026-05-18,1000000000,1,airdrop|ecosystem|insiders|privateSale
+zetachain,ZetaChain,zetachain,2024-02-01,2100000000,47,ecosystem|farming|insiders|noncirculating|staking
+zinc,ZINC,zinc-2,2026-05-26,0,0,farming
+zkswap-finance,zkSwap Finance,zkswap-finance,2023-09-02,1000000000,0,airdrop|farming|insiders|noncirculating|publicSale|staking
+zksync-era,zkSync Era,zksync,2024-06-17,21000000000,37,airdrop|insiders|noncirculating|privateSale
+zora-protocol,ZORA Protocol,zora,2025-03-11,10000000000,48,airdrop|farming|insiders|liquidity|noncirculating|privateSale
+zyberswap,ZyberSwap,zyberswap,2023-01-23,20000000,0,burned|farming|insiders|publicSale

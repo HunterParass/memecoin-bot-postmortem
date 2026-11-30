@@ -1,0 +1,376 @@
+slug,name,gecko_id,ticker,spot,perp,first_unlocked_day,has_teaminv,exclude
+aave,Aave,aave,AAVE,AAVEUSDT,AAVEUSDT,2017-12-09,0,
+abracadabra,Abracadabra,spell-token,SPELL,SPELLUSDT,SPELLUSDT,2021-05-17,1,
+acala,Acala,acala,ACA,ACAUSDT,,2022-01-26,1,
+across,Across,across-protocol,ACX,ACXUSDT,ACXUSDT,2022-11-28,1,
+aero,Aero,aero,AERO,AEROUSDT,AEROUSDT,2026-10-16,1,
+aerodrome-slipstream,Aerodrome Slipstream,,,,,2023-08-29,1,no CoinGecko id
+aethir,Aethir,aethir,ATH,,ATHUSDT,2024-06-12,1,not on Binance spot (USDT)
+agility-lsd,Agility LSD,agility,,,,2023-04-06,1,CoinGecko id not in coin list
+alaya-ai,Alaya AI,alaya-ai,AGT,,AGTUSDT,2025-05-15,1,not on Binance spot (USDT)
+alex,ALEX,alexgo,ALEX,,,2022-09-07,1,not on Binance spot (USDT)
+altlayer,AltLayer,altlayer,ALT,ALTUSDT,ALTUSDT,2024-01-26,1,
+ankr,Ankr,ankr,ANKR,ANKRUSDT,ANKRUSDT,2018-06-01,1,
+ant,ANT,anthropic-xstock,ANTX,,,2026-11-19,1,blinding: first unlock on or after 2026-10-17
+apecoin,ApeCoin,apecoin,APE,APEUSDT,APEUSDT,2022-03-17,1,
+api3,Api3,api3,API3,API3USDT,API3USDT,2020-12-01,1,
+apriori,aPriori,apriori,APR,,APRUSDT,2025-10-23,1,not on Binance spot (USDT)
+aptos,Aptos,aptos,APT,APTUSDT,APTUSDT,2022-10-12,1,
+arbitrum-exchange,Arbitrum Exchange,arbitrum-exchange,,,,2023-03-17,1,CoinGecko id not in coin list
+arbitrum-foundation,Arbitrum Foundation,arbitrum,ARB,ARBUSDT,ARBUSDT,2023-03-24,1,
+arcium,Arcium,arcium,ARX,,ARXUSDT,2026-06-22,1,not on Binance spot (USDT)
+arkham,Arkham,arkham,ARKM,ARKMUSDT,ARKMUSDT,2023-07-18,1,
+aster,Aster,aster-2,ASTER,ASTERUSDT,ASTERUSDT,2025-09-17,1,
+asymetrix-protocol,Asymetrix Protocol,asymetrix,,,,2023-04-20,1,CoinGecko id not in coin list
+auki,Auki,auki-labs,AUKI,,,2024-09-10,1,not on Binance spot (USDT)
+aura,Aura,aura-finance,AURA,,,2022-06-09,1,not on Binance spot (USDT)
+avalanche,Avalanche,avalanche-2,AVAX,AVAXUSDT,AVAXUSDT,2020-07-29,1,
+axelar-network,Axelar Network,axelar,AXL,AXLUSDT,AXLUSDT,2022-09-27,1,
+axie-infinity,Axie Infinity,axie-infinity,AXS,AXSUSDT,AXSUSDT,2020-11-04,1,
+b2-buzz,B2 Buzz,bsquared-network,B2,,B2USDT,2024-05-04,1,not on Binance spot (USDT)
+babylon-protocol,Babylon Protocol,babylon,BABY,BABYUSDT,BABYUSDT,2025-04-04,1,
+backpack,Backpack,backpack,BP,,,2026-03-23,0,not on Binance spot (USDT)
+balancer,Balancer,balancer,BAL,BALUSDT,BALUSDT,2020-06-20,1,
+based,Based,based-one,BASED,,BASEDUSDT,2026-03-30,1,not on Binance spot (USDT)
+baseswap,BaseSwap,baseswap,BSWAP,,,2023-08-02,1,not on Binance spot (USDT)
+basic-attention,Basic Attention,basic-attention-token,BAT,BATUSDT,BATUSDT,2017-05-31,1,
+beam,Beam,beam-2,BEAM,BEAMUSDT,,2021-10-23,1,
+benddao,BendDAO,benddao,BEND,,,2022-03-20,1,not on Binance spot (USDT)
+benqi,Benqi,benqi,QI,QIUSDT,,2021-08-19,1,"ambiguous ticker QIUSDT: benqi,qi-dao"
+berachain,Berachain,berachain-bera,BERA,BERAUSDT,BERAUSDT,2025-02-06,1,
+bidgrid,BidGrid,,,,,2026-08-14,0,no CoinGecko id
+big-time,Big Time,big-time,BIGTIME,BIGTIMEUSDT,BIGTIMEUSDT,2023-10-10,0,
+billions-network,Billions Network,billions-network,BILL,,BILLUSDT,2026-05-04,1,not on Binance spot (USDT)
+binance-smart-chain,Binance Smart Chain,binancecoin,BNB,BNBUSDT,BNBUSDT,2017-07-25,1,
+bitcoin,Bitcoin,bitcoin,BTC,BTCUSDT,BTCUSDT,2009-01-03,0,
+bittensor,Bittensor,bittensor,TAO,TAOUSDT,TAOUSDT,2021-01-03,0,
+blackhole,Blackhole,blackhole,BLACK,,,2025-07-17,0,not on Binance spot (USDT)
+blast-l2,Blast L2,blast,BLAST,,,2024-06-25,1,not on Binance spot (USDT)
+bluefin,Bluefin,bluefin,BLUE,,,2024-12-12,1,not on Binance spot (USDT)
+blur,Blur,blur,BLUR,BLURUSDT,BLURUSDT,2023-02-14,1,
+bouncebit,BounceBit,bouncebit,BB,BBUSDT,BBUSDT,2024-04-12,1,
+camelot,Camelot,camelot-token,GRAIL,,,2022-12-05,1,not on Binance spot (USDT)
+canto,Canto,canto,CANTO,,,2022-08-15,1,not on Binance spot (USDT)
+canton,Canton,canton-network,CC,,CCUSDT,2024-06-27,0,not on Binance spot (USDT)
+cap,cap,cap-4,CAP,,CAPUSDT,2026-06-25,1,not on Binance spot (USDT)
+carv,CARV,carv,CARV,,CARVUSDT,2024-10-10,1,not on Binance spot (USDT)
+cbrs,CBRS,cerebras-bstocks-tokenized-stock,CBRSB,CBRSBUSDT,,2026-05-14,1,tokenized stock
+celestia,Celestia,celestia,TIA,TIAUSDT,TIAUSDT,2023-11-01,1,
+cellana-finance,Cellana Finance,cellena-finance,,,,2024-08-06,1,CoinGecko id not in coin list
+celo,Celo,celo,CELO,CELOUSDT,CELOUSDT,2020-04-01,1,
+centrifuge,Centrifuge,centrifuge-2,CFG,CFGUSDT,CFGUSDT,2026-01-01,1,
+cetus,Cetus,cetus-protocol,CETUS,CETUSUSDT,CETUSUSDT,2023-05-03,1,
+chainflip,Chainflip,chainflip,FLIP,,,2023-11-23,1,not on Binance spot (USDT)
+chainlink,Chainlink,chainlink,LINK,LINKUSDT,LINKUSDT,2017-09-16,1,
+cheelee,Cheelee,cheelee,CHEEL,,,2023-01-03,1,not on Binance spot (USDT)
+citrea-staking,Citrea Staking,citrea,CTR,,CTRUSDT,2026-05-25,1,not on Binance spot (USDT)
+claimrush,ClaimRush,,,,,2026-05-29,0,no CoinGecko id
+clearpool,Clearpool,clearpool-2,CLEAR,,,2021-10-28,1,not on Binance spot (USDT)
+clever,CLever,clever-token,CLEV,,,2022-10-12,1,not on Binance spot (USDT)
+common-wealth,Common Wealth,common-wealth,,,,2024-04-30,1,CoinGecko id not in coin list
+compound-finance,Compound Finance,compound-governance-token,COMP,COMPUSDT,COMPUSDT,2020-06-14,1,
+connex,Connex,connex,CONX,,,2023-09-15,1,not on Binance spot (USDT)
+contango,Contango,contango,TANGO,,,2024-10-21,1,not on Binance spot (USDT)
+convex-finance,Convex Finance,convex-finance,CVX,CVXUSDT,CVXUSDT,2021-05-17,1,
+core-bridge,CORE Bridge,coredaoorg,CORE,,,2023-01-09,1,not on Binance spot (USDT)
+cowswap,CoWSwap,cow-protocol,COW,COWUSDT,COWUSDT,2022-03-10,1,
+credbull,Credbull,credbull,,,,2024-11-08,1,CoinGecko id not in coin list
+curve-finance,Curve Finance,curve-dao-token,CRV,CRVUSDT,CRVUSDT,2020-08-13,1,
+cyberconnect,CyberConnect,cyberconnect,CYBER,CYBERUSDT,CYBERUSDT,2023-08-15,1,
+data-network,Data Network,story-2,DATA,DATAUSDT,,2025-02-13,1,
+debridge,deBridge,debridge,DBR,,,2024-10-17,1,not on Binance spot (USDT)
+deepbook,DeepBook,deep,DEEP,,DEEPUSDT,2024-10-14,1,not on Binance spot (USDT)
+delysium,Delysium,delysium,AGI,,,2023-04-11,1,not on Binance spot (USDT)
+desk,DESK,hmx,,,,2023-08-04,1,CoinGecko id not in coin list
+dfx-finance,DFX Finance,dfx-finance,,,,2021-02-01,1,CoinGecko id not in coin list
+dinero,Dinero,dinero-2,DINERO,,,2022-06-02,1,not on Binance spot (USDT)
+dodo,DODO,dodo,DODO,DODOUSDT,DODOUSDT,2020-08-15,1,
+dogecoin,Dogecoin,dogecoin,DOGE,DOGEUSDT,DOGEUSDT,2013-12-08,0,
+dolomite,Dolomite,dolomite,DOLO,DOLOUSDT,DOLOUSDT,2025-04-24,1,
+doublezero,DoubleZero,doublezero,2Z,2ZUSDT,2ZUSDT,2025-10-02,1,
+drift,Drift,drift-protocol,DRIFT,,DRIFTUSDT,2024-05-16,1,not on Binance spot (USDT)
+dune-protocol,Dune Protocol,,,,,2026-04-28,0,no CoinGecko id
+dydx,dYdX,dydx-chain,DYDX,DYDXUSDT,DYDXUSDT,2021-08-03,1,
+dymension,Dymension,dymension,DYM,DYMUSDT,DYMUSDT,2024-02-07,1,
+echelon-prime,Echelon Prime,echelon-prime,PRIME,,,2022-02-13,1,not on Binance spot (USDT)
+edgex,edgeX,edgex,EDGE,,EDGEUSDT,2026-03-30,1,not on Binance spot (USDT)
+eigencloud,EigenCloud,eigenlayer,EIGEN,EIGENUSDT,EIGENUSDT,2024-09-16,1,
+ens,ENS,ethereum-name-service,ENS,ENSUSDT,ENSUSDT,2021-11-08,1,
+equilibre,Equilibre,equilibre,,,,2023-02-24,1,CoinGecko id not in coin list
+equilibria,Equilibria,equilibria-finance,EQB,,,2023-06-03,0,not on Binance spot (USDT)
+ethena,Ethena,ethena,ENA,ENAUSDT,ENAUSDT,2024-03-06,1,
+ether.fi,ether.fi,ether-fi,ETHFI,ETHFIUSDT,ETHFIUSDT,2024-03-13,1,
+ethereum,Ethereum,,,,,2015-07-30,1,no CoinGecko id
+etherex,Etherex,etherex,REX,,,2025-08-07,1,not on Binance spot (USDT)
+euler,Euler,euler,EUL,EULUSDT,EULUSDT,2022-01-01,1,
+exactly,Exactly,exa,EXA,,,2023-07-22,1,not on Binance spot (USDT)
+fake-world-assets,Fake World Assets,fake-world-assets,FWA,,,2026-07-16,0,not on Binance spot (USDT)
+falcon-finance,Falcon Finance,falcon-finance-ff,FF,FFUSDT,FFUSDT,2025-09-29,1,
+fantom,Fantom,fantom,FTM,FTMUSDT,FTMUSDT,2018-06-16,1,
+fast-token,Fast token,fasttoken,,,,2023-01-20,1,CoinGecko id not in coin list
+fei-protocol,Fei Protocol,tribe-2,TRIBE,TRIBEUSDT,,2021-04-04,1,
+filecoin,Filecoin,filecoin,FIL,FILUSDT,FILUSDT,2020-10-16,1,
+flare,Flare,flare-networks,FLR,,,2023-01-10,1,not on Binance spot (USDT)
+flashstake,Flashstake,flash-stake,,,,2022-08-01,1,CoinGecko id not in coin list
+flowr,flowr,,,,,2026-07-10,1,no CoinGecko id
+flowswap,FlowSwap,flow,FLOW,FLOWUSDT,FLOWUSDT,2020-10-14,1,
+flowx-finance,FlowX Finance,flowx-finance,FLX,,,2023-11-30,1,not on Binance spot (USDT)
+fluid,Fluid,instadapp,FLUID,,FLUIDUSDT,2021-06-16,1,not on Binance spot (USDT)
+forta,Forta,forta,FORT,,,2021-08-01,1,not on Binance spot (USDT)
+frax-finance,Frax Finance,frax-share,FRAX,FRAXUSDT,FRAXUSDT,2020-12-20,1,
+fx-protocol,fx Protocol,fxn-token,FXN,,,2023-09-18,1,not on Binance spot (USDT)
+gaib,GAIB,gaib,GAIB,,,2025-11-18,1,not on Binance spot (USDT)
+gearbox,Gearbox,gearbox,GEAR,,,2021-12-15,1,not on Binance spot (USDT)
+gensyn,Gensyn,gensyn,AI,AIUSDT,AIUSDT,2026-04-29,1,
+geodnet,Geodnet,geodnet,GEOD,,,2023-02-01,1,not on Binance spot (USDT)
+gmx,GMX,gmx,GMX,GMXUSDT,GMXUSDT,2021-07-22,1,
+gnd-protocol,GND Protocol,gnd-protocol,,,,2023-04-24,1,CoinGecko id not in coin list
+godl-protocol,GODL protocol,godl-2,GODL,,,2025-11-18,0,not on Binance spot (USDT)
+goldfinch,Goldfinch,goldfinch,GFI,,,2022-01-12,1,not on Binance spot (USDT)
+golem-network,Golem Network,golem,GLM,GLMUSDT,GLMUSDT,2016-11-11,1,
+grass,Grass,grass,GRASS,,GRASSUSDT,2024-10-28,1,not on Binance spot (USDT)
+grvt,Grvt,grvt,GRVT,,GRVTUSDT,2026-07-30,1,not on Binance spot (USDT)
+gunz,Gunz,gunz,GUN,GUNUSDT,GUNUSDT,2025-03-31,1,
+hashflow,Hashflow,hashflow,HFT,HFTUSDT,HFTUSDT,2022-11-07,1,
+hedera,Hedera,hedera-hashgraph,HBAR,HBARUSDT,HBARUSDT,2019-09-18,1,
+helium-network,Helium Network,helium,HNT,HNTUSDT,HNTUSDT,2019-08-01,1,
+heyelsa,HeyElsa,elsa,ELSA,,ELSAUSDT,2026-01-19,1,not on Binance spot (USDT)
+holdstation,Holdstation,holdstation,HOLD,,,2023-11-28,1,not on Binance spot (USDT)
+hop-protocol,Hop Protocol,hop-protocol,HOP,,,2022-06-08,1,not on Binance spot (USDT)
+humanity,Humanity,humanity,H,,HUSDT,2025-06-24,1,not on Binance spot (USDT)
+humidifi,HumidiFi,humidifi,WET,,WETUSDT,2025-12-03,1,not on Binance spot (USDT)
+hybra,Hybra,hybr,HYBR,,,2025-11-17,1,not on Binance spot (USDT)
+hyperswap,HyperSwap,hyperswap,SWAP,,,2025-10-20,1,not on Binance spot (USDT)
+hypha,Hypha,gogopool,GGP,,,2023-04-29,1,not on Binance spot (USDT)
+hyphen,Hyphen,biconomy,BICO,BICOUSDT,BICOUSDT,2021-11-23,1,
+ignore-fud,Ignore Fud,ignore-fud,,,,2023-03-25,0,CoinGecko id not in coin list
+immutablex,ImmutableX,immutable-x,IMX,IMXUSDT,IMXUSDT,2021-11-06,1,
+infrared-finance,Infrared Finance,infrared-finance,IR,,IRUSDT,2025-12-17,1,not on Binance spot (USDT)
+initia,Initia,initia,INIT,INITUSDT,INITUSDT,2025-04-24,1,
+injective-orderbook,Injective Orderbook,injective-protocol,INJ,INJUSDT,INJUSDT,2020-10-01,1,
+internet-computer,Internet Computer,internet-computer,ICP,ICPUSDT,ICPUSDT,2017-02-01,1,
+iota,IOTA,iota,IOTA,IOTAUSDT,IOTAUSDT,2023-10-04,1,
+ipor-protocol,IPOR Protocol,,,,,2022-11-30,1,no CoinGecko id
+jade,Jade,jade-protocol-2,,,,2026-04-28,0,CoinGecko id not in coin list
+jito,Jito,jito-governance-token,JTO,JTOUSDT,JTOUSDT,2023-12-07,1,
+jones-dao,Jones DAO,jones-dao,JONES,,,2022-01-23,1,not on Binance spot (USDT)
+jpegd,JPEG'd,jpeg-d-2,,,,2022-03-01,1,CoinGecko id not in coin list
+jupiter,Jupiter,jupiter-exchange-solana,JUP,JUPUSDT,JUPUSDT,2024-01-31,1,
+justlend,JustLend,just,JST,JSTUSDT,JSTUSDT,2020-05-03,1,
+kaito,Kaito,kaito,KAITO,KAITOUSDT,KAITOUSDT,2025-02-18,1,
+kamino,Kamino,kamino,KMNO,KMNOUSDT,KMNOUSDT,2024-04-30,1,
+katana,Katana,katana-network-token,KAT,KATUSDT,KATUSDT,2026-03-18,1,
+kinetiq,Kinetiq,kinetiq,KNTQ,,,2025-11-27,1,not on Binance spot (USDT)
+kodiak,Kodiak,kodiak-finance,KDK,,,2025-12-23,1,not on Binance spot (USDT)
+kwenta,Kwenta,kwenta,,,,2022-11-10,1,CoinGecko id not in coin list
+kyan,Kyan,,,,,2023-01-16,1,no CoinGecko id
+land-bid,Land Bid,land-bid,LAND,,,2026-05-05,0,not on Binance spot (USDT)
+layer3,Layer3,layer3,L3,,,2024-07-30,1,not on Binance spot (USDT)
+layerbank,LayerBank,lineabank,,,,2023-08-22,1,CoinGecko id not in coin list
+layerzero,LayerZero,layerzero,ZRO,ZROUSDT,ZROUSDT,2024-06-20,1,
+legacy-network,Legacy Network,legacy-token,,,,2025-01-07,1,CoinGecko id not in coin list
+level-finance,Level Finance,level,LVL,,,2022-12-12,1,not on Binance spot (USDT)
+lfj,LFJ,joe,JOE,JOEUSDT,JOEUSDT,2021-07-03,1,
+lido,Lido,lido-dao,LDO,LDOUSDT,LDOUSDT,2021-01-05,1,
+lighter,Lighter,lighter,LIT,LITUSDT,LITUSDT,2025-12-29,1,
+limitless-exchange,Limitless Exchange,limitless-3,LMTS,,,2025-10-22,1,not on Binance spot (USDT)
+liquity,Liquity,liquity,LQTY,LQTYUSDT,LQTYUSDT,2021-04-05,1,
+lista-dao,Lista DAO,lista,LISTA,LISTAUSDT,LISTAUSDT,2024-06-20,1,
+litecoin,Litecoin,litecoin,LTC,LTCUSDT,LTCUSDT,2011-10-07,0,
+lombard,lombard,lombard,,,,2025-09-18,1,CoinGecko id not in coin list
+looksrare,LooksRare,looksrare,LOOKS,,,2021-12-23,1,not on Binance spot (USDT)
+lybra-finance,Lybra Finance,lybra-finance,LBR,,,2023-04-25,1,not on Binance spot (USDT)
+magic-eden,Magic Eden,magic-eden,ME,MEUSDT,MEUSDT,2024-12-10,1,
+magpie-ecosystem,Magpie Ecosystem,,,,,2023-06-21,1,no CoinGecko id
+maha.xyz,MAHA.xyz,mahadao,,,,2020-12-17,1,CoinGecko id not in coin list
+maia-dao-ecosystem,Maia DAO Ecosystem,maia,MAIA,,,2024-10-17,0,not on Binance spot (USDT)
+manta-pacific,Manta Pacific,manta-network,MANTA,MANTAUSDT,MANTAUSDT,2024-01-18,1,
+mantle-bridge,Mantle Bridge,mantle,MNT,,,2023-07-03,0,not on Binance spot (USDT)
+mantra-dao,MANTRA DAO,mantra-dao,,,,2024-10-23,1,CoinGecko id not in coin list
+maple-finance,Maple Finance,syrup,SYRUP,SYRUPUSDT,SYRUPUSDT,2024-09-12,1,
+maverick-protocol,Maverick Protocol,maverick-protocol,MAV,MAVUSDT,MAVUSDT,2023-06-28,1,
+megaeth-bridge,MegaETH Bridge,megaeth,MEGA,MEGAUSDT,MEGAUSDT,2026-04-30,1,
+melania-meme,Melania Meme,melania-meme,MELANIA,,MELANIAUSDT,2025-01-19,1,not on Binance spot (USDT)
+memecoin,Memecoin,memecoin-2,MEME,MEMEUSDT,MEMEUSDT,2023-11-03,1,
+memecore,MemeCore,memecore,M,,MUSDT,2025-07-03,1,not on Binance spot (USDT)
+mercury,Mercury,,,,,2026-06-16,0,no CoinGecko id
+meridian,Meridian,meridian-mst,,,,2023-08-02,1,CoinGecko id not in coin list
+merit-circle,Merit Circle,merit-circle,MC,MCUSDT,,2021-10-31,1,
+metars-go,Metars GO,metars-genesis,MRS,,,2022-03-07,1,not on Binance spot (USDT)
+meteora,Meteora,meteora,MET,METUSDT,METUSDT,2025-10-23,1,
+metis,Metis,metis-token,METIS,METISUSDT,METISUSDT,2021-05-13,1,
+minebean,MineBean,minebean,BEAN,,,2026-02-25,0,not on Binance spot (USDT)
+mineloot,MineLoot,mineloot,,,,2026-03-09,0,CoinGecko id not in coin list
+moca-network,Moca Network,mocaverse,MOCA,,MOCAUSDT,2024-07-11,1,not on Binance spot (USDT)
+mode-bridge,Mode Bridge,mode,MODE,,,2024-05-07,1,not on Binance spot (USDT)
+monad,Monad,monad,MON,,MONUSDT,2025-11-22,1,not on Binance spot (USDT)
+moonbeam,Moonbeam,moonbeam,GLMR,GLMRUSDT,GLMRUSDT,2021-12-18,1,
+moonwell,Moonwell,moonwell-artemis,WELL,,,2022-06-23,1,not on Binance spot (USDT)
+morpheusai,MorpheusAI,morpheusai,MOR,,,2024-02-09,0,not on Binance spot (USDT)
+morpho,Morpho,morpho,MORPHO,MORPHOUSDT,MORPHOUSDT,2024-02-15,1,
+movement,Movement,movement,MOVE,MOVEUSDT,MOVEUSDT,2024-12-09,1,
+murasaki,Murasaki,murasaki,,,,2022-12-22,1,CoinGecko id not in coin list
+myria,Myria,myria,MYRIA,,,2023-03-25,1,not on Binance spot (USDT)
+myshell,MyShell,myshell,SHELL,SHELLUSDT,SHELLUSDT,2025-02-12,1,
+navi-protocol,NAVI Protocol,navi,NAVX,,,2024-02-07,1,not on Binance spot (USDT)
+near-protocol,NEAR Protocol,near,NEAR,NEARUSDT,NEARUSDT,2020-04-22,1,
+nest,nest,nest-2,NEST,,,2025-11-20,1,not on Binance spot (USDT)
+neverland,Neverland,pixie-dust,DUST,,,2025-11-24,1,not on Binance spot (USDT)
+numbers-protocol,Numbers Protocol,numbers-protocol,NUM,,,2021-11-19,1,not on Binance spot (USDT)
+oasys,Oasys,oasys,OAS,,,2022-12-12,1,not on Binance spot (USDT)
+official-trump,Official Trump,official-trump,TRUMP,TRUMPUSDT,TRUMPUSDT,2025-01-18,1,
+omni-network,Omni Network,omni-network,,,,2024-04-17,1,CoinGecko id not in coin list
+onchain-trade,Onchain Trade,onchain-trade-protocol,OT,,,2023-03-30,1,not on Binance spot (USDT)
+ondo-finance,Ondo Finance,ondo-finance,ONDO,ONDOUSDT,ONDOUSDT,2024-01-18,1,
+opinion,OPINION,opinion,OPN,OPNUSDT,OPNUSDT,2026-03-04,1,
+optimism-foundation,Optimism Foundation,optimism,OP,OPUSDT,OPUSDT,2022-06-01,1,
+orca,Orca,orca,ORCA,ORCAUSDT,ORCAUSDT,2021-08-10,1,
+orderly,Orderly,orderly-network,ORDER,,ORDERUSDT,2024-08-26,1,not on Binance spot (USDT)
+ore-protocol,ORE Protocol,ore,ORE,,,2025-08-13,0,not on Binance spot (USDT)
+osmosis-dex,Osmosis DEX,osmosis,OSMO,OSMOUSDT,,2021-06-18,1,
+overnight,overnight,,,,,2023-09-25,1,no CoinGecko id
+pancakeswap,PancakeSwap,pancakeswap-token,CAKE,CAKEUSDT,CAKEUSDT,2022-04-25,0,
+pareto,Pareto,idle,,,,2020-10-26,1,CoinGecko id not in coin list
+pea,PEA,,,,,2026-07-21,0,no CoinGecko id
+peaq,peaq,peaq-2,PEAQ,,,2024-11-12,1,not on Binance spot (USDT)
+pearl,Pearl,pearl-2,PEARL,,,2026-04-27,0,not on Binance spot (USDT)
+pendle,Pendle,pendle,PENDLE,PENDLEUSDT,PENDLEUSDT,2021-04-27,1,
+perpetual-protocol,Perpetual Protocol,perpetual-protocol,PERP,PERPUSDT,PERPUSDT,2020-09-05,1,
+pharaoh-exchange,Pharaoh Exchange,pharaoh-2,PHAR,,,2025-10-16,0,not on Binance spot (USDT)
+pharaoh-legacy,Pharaoh Legacy,,,,,2023-12-08,1,no CoinGecko id
+pharos,Pharos,pharos-network,PROS,PROSUSDT,,2026-04-28,1,
+pheasant-network,Pheasant Network,pheasant-network,PNT,PNTUSDT,,2026-10-05,1,
+pike,Pike,pike-finance,P,,,2024-10-01,1,not on Binance spot (USDT)
+pinksale,PinkSale,pinksale,PINKSALE,,,2021-07-28,1,not on Binance spot (USDT)
+plasma,Plasma,plasma,XPL,XPLUSDT,XPLUSDT,2025-09-25,1,
+plexus,PLEXUS,plexus-app,,,,2023-11-24,1,CoinGecko id not in coin list
+plume-mainnet,Plume Mainnet,plume,PLUME,PLUMEUSDT,PLUMEUSDT,2025-01-21,1,
+polkadot-treasury,Polkadot Treasury,polkadot,DOT,DOTUSDT,DOTUSDT,2020-06-18,1,
+polygon-bridge,Polygon Bridge,polygon-ecosystem-token,POL,POLUSDT,POLUSDT,2019-04-01,1,
+polyhedra-network,Polyhedra Network,polyhedra-network,ZKJ,,ZKJUSDT,2024-03-19,1,not on Binance spot (USDT)
+portal,Portal,wormhole,W,WUSDT,WUSDT,2024-04-03,1,
+prisma-finance,Prisma Finance,prisma-governance-token,PRISMA,,,2023-08-30,1,not on Binance spot (USDT)
+pudgy-penguins,Pudgy Penguins,pudgy-penguins,PENGU,PENGUUSDT,PENGUUSDT,2024-12-17,1,
+pump,Pump,pump-fun,PUMP,PUMPUSDT,PUMPUSDT,2025-07-13,1,blinding: pump.fun
+pyth,Pyth,pyth-network,PYTH,PYTHUSDT,PYTHUSDT,2023-11-20,1,
+qidao,QiDao,qi-dao,QI,QIUSDT,,2021-05-03,1,"ambiguous ticker QIUSDT: benqi,qi-dao"
+quai-network,Quai Network,quai-network,QUAI,,,2025-02-05,1,not on Binance spot (USDT)
+quantixai,QuantixAI,quantixai,QFI,,,2024-03-18,1,not on Binance spot (USDT)
+quickswap,Quickswap,quickswap,QUICK,QUICKUSDT,QUICKUSDT,2020-10-05,1,
+radiant,Radiant,radiant-capital,RDNT,RDNTUSDT,RDNTUSDT,2022-07-24,1,
+rain,Rain,rain,RAIN,,,2025-09-09,1,not on Binance spot (USDT)
+rainbow,Rainbow,rainbow-3-2,RNBW,,,2026-02-05,1,not on Binance spot (USDT)
+ramsesx,RamsesX,ramses,RAM,,RAMUSDT,2025-11-13,0,not on Binance spot (USDT)
+rarible,Rarible,rarible,RARI,,,2020-07-16,1,not on Binance spot (USDT)
+raydium,Raydium,raydium,RAY,RAYUSDT,RAYUSDT,2021-02-21,1,
+re,Re,re,RE,REUSDT,REUSDT,2026-06-18,1,
+redbelly-network,Redbelly Network,redbelly-network-token,RBNT,,,2024-12-17,1,not on Binance spot (USDT)
+redstone-finance,RedStone Finance,redstone-oracles,RED,REDUSDT,REDUSDT,2025-03-03,1,
+renzo,Renzo,renzo,REZ,REZUSDT,REZUSDT,2024-04-30,1,
+resolv,Resolv,resolv,RESOLV,RESOLVUSDT,RESOLVUSDT,2025-05-30,1,
+resupply,Resupply,resupply,RSUP,,,2025-03-13,1,not on Binance spot (USDT)
+rhea-finance,Rhea Finance,rhea-2,RHEA,,,2025-07-30,1,not on Binance spot (USDT)
+ribbon-finance,Ribbon Finance,ribbon-finance,RBN,,,2021-05-24,1,not on Binance spot (USDT)
+river,River,river,RIVER,,RIVERUSDT,2025-09-22,1,not on Binance spot (USDT)
+rocket-pool,Rocket Pool,rocket-pool,RPL,RPLUSDT,RPLUSDT,2017-09-07,1,
+ronin-bridge,Ronin Bridge,ronin,RON,,,2022-01-27,1,not on Binance spot (USDT)
+safe,Safe,safe,SAFE,,SAFEUSDT,2022-09-28,1,not on Binance spot (USDT)
+saga,Saga,saga-2,SAGA,SAGAUSDT,SAGAUSDT,2024-04-09,1,
+salty.io,Salty.IO,,,,,2024-04-22,1,no CoinGecko id
+sanctum,Sanctum,sanctum-2,SANC,,,2024-07-18,1,not on Binance spot (USDT)
+saucerswap,SaucerSwap,saucerswap,SAUCE,,,2022-08-03,1,not on Binance spot (USDT)
+scallop,Scallop,scallop-2,SCA,,,2024-01-26,1,not on Binance spot (USDT)
+sei,Sei,sei-network,SEI,SEIUSDT,SEIUSDT,2023-08-14,1,
+shadow-exchange,Shadow Exchange,shadow-2,SHADOW,,,2025-01-15,1,not on Binance spot (USDT)
+sign,Sign,sign-global,SIGN,SIGNUSDT,SIGNUSDT,2025-04-28,1,
+silo-finance,Silo Finance,silo-finance-2,,,,2021-12-01,1,CoinGecko id not in coin list
+sky,Sky,sky,SKY,SKYUSDT,SKYUSDT,2024-09-17,0,
+slvr,SLVR,,,,,2026-07-09,1,no CoinGecko id
+smardex-ecosystem,SMARDEX Ecosystem,,,,,2023-03-10,0,no CoinGecko id
+solana,Solana,solana,SOL,SOLUSDT,SOLUSDT,2020-03-01,1,
+solayer,Solayer,solayer,LAYER,LAYERUSDT,LAYERUSDT,2025-02-10,1,
+solstice,Solstice,solstice,SLX,,SLXUSDT,2026-05-24,1,not on Binance spot (USDT)
+solv-protocol,Solv Protocol,solv-protocol,SOLV,SOLVUSDT,SOLVUSDT,2025-01-17,1,
+sonic,Sonic,sonic-3,S,SUSDT,SUSDT,2025-01-04,0,
+sophon-bridge,Sophon Bridge,sophon,SOPH,SOPHUSDT,SOPHUSDT,2025-05-28,1,
+sosovalue,SoSoValue,sosovalue,SOSO,,,2025-01-24,1,not on Binance spot (USDT)
+spacefi,SpaceFi,spacefi-zksync,,,,2023-02-14,1,CoinGecko id not in coin list
+spark,Spark,spark-2,SPK,SPKUSDT,SPKUSDT,2025-06-17,1,
+spcx,SPCX,spacex-bstocks-tokenized-stock,SPCXB,SPCXBUSDT,,2026-06-11,1,tokenized stock
+spectra,Spectra,spectra-finance,SPECTRA,,,2021-05-17,1,not on Binance spot (USDT)
+stable,Stable,stable-2,STABLE,,STABLEUSDT,2025-12-08,1,not on Binance spot (USDT)
+stader,Stader,stader,SD,,,2022-08-05,1,not on Binance spot (USDT)
+stakestone,StakeStone,stakestone,STO,STOUSDT,STOUSDT,2025-04-03,1,
+stakewise,StakeWise,stakewise,SWISE,,,2021-04-01,1,not on Binance spot (USDT)
+stargate-finance,Stargate Finance,stargate-finance,STG,STGUSDT,STGUSDT,2022-03-17,1,
+starknet-bridge,Starknet Bridge,starknet,STRK,STRKUSDT,STRKUSDT,2024-02-21,1,
+stella,Stella,alpha-finance,ALPHA,ALPHAUSDT,ALPHAUSDT,2020-10-30,1,
+stepn,Stepn,stepn,GMT,GMTUSDT,GMTUSDT,2022-03-09,1,
+stonx,STONX,,,,,2026-08-01,1,no CoinGecko id
+streamflow,Streamflow,streamflow,STREAM,,,2024-12-21,1,not on Binance spot (USDT)
+stryke,Stryke,stryke,SYK,,,2024-04-02,0,not on Binance spot (USDT)
+sui-foundation,Sui Foundation,sui,SUI,SUIUSDT,SUIUSDT,2023-05-03,1,
+suilend-protocol,Suilend Protocol,suilend,SEND,,,2024-12-12,1,not on Binance spot (USDT)
+sun,SUN,sun-token,SUN,SUNUSDT,SUNUSDT,2020-09-07,0,
+superfarm,SuperFarm,superfarm,SUPER,SUPERUSDT,SUPERUSDT,2021-02-22,1,
+superrare,SuperRare,superrare,RARE,RAREUSDT,RAREUSDT,2021-08-17,1,
+sushi,Sushi,sushi,SUSHI,SUSHIUSDT,SUSHIUSDT,2020-08-28,1,
+swell,Swell,swell-network,SWELL,,SWELLUSDT,2024-11-07,1,not on Binance spot (USDT)
+synfutures,SynFutures,synfutures,F,FUSDT,FUSDT,2024-12-06,1,
+synthetix,Synthetix,havven,SNX,SNXUSDT,SNXUSDT,2018-03-28,1,
+synthswap,Synthswap,synthswap,SYNTH,,,2023-08-03,1,not on Binance spot (USDT)
+tangible,Tangible,tangible,TNGBL,,,2022-05-05,0,not on Binance spot (USDT)
+tectonic,Tectonic,tectonic,TONIC,,,2021-12-15,1,not on Binance spot (USDT)
+tensor,Tensor,tensor,TNSR,TNSRUSDT,TNSRUSDT,2024-04-10,1,
+tezos,Tezos,tezos,XTZ,XTZUSDT,XTZUSDT,2017-10-02,1,
+thala,Thala,thala,THL,,,2023-04-07,1,not on Binance spot (USDT)
+the-graph,The Graph,the-graph,GRT,GRTUSDT,GRTUSDT,2020-12-17,1,
+thena,THENA,thena,THE,THEUSDT,THEUSDT,2022-12-13,1,
+thorchain-dex,THORChain DEX,thorchain,RUNE,RUNEUSDT,RUNEUSDT,2019-06-19,1,
+thorswap,THORSwap,thorswap,THOR,,,2021-11-06,1,not on Binance spot (USDT)
+tokenlon,Tokenlon,tokenlon,LON,,,2020-12-22,1,not on Binance spot (USDT)
+ton,TON,the-open-network,GRAM,GRAMUSDT,GRAMUSDT,2020-07-06,0,
+topaz,Topaz,topaz,TOPAZ,,,2026-05-17,1,not on Binance spot (USDT)
+tornado-cash,Tornado Cash,tornado-cash,TORN,TORNUSDT,,2020-12-19,1,
+tranchess,Tranchess,tranchess,,,,2021-06-24,1,CoinGecko id not in coin list
+tron,Tron,tron,TRX,TRXUSDT,TRXUSDT,2017-09-17,1,
+truefi,TrueFi,truefi,TRU,TRUUSDT,TRUUSDT,2020-11-23,1,
+turtle-club,Turtle Club,turtle-4,TURTLE,TURTLEUSDT,TURTLEUSDT,2025-10-22,1,
+uniswap,Uniswap,uniswap,UNI,UNIUSDT,UNIUSDT,2020-09-15,1,
+up,up,up-2,UP,,,2026-07-10,1,not on Binance spot (USDT)
+usd-ai,USD AI,chip-2,CHIP,CHIPUSDT,CHIPUSDT,2026-04-16,1,
+usual,Usual,usual,USUAL,USUALUSDT,USUALUSDT,2024-11-19,1,
+uwu-lend,UwU Lend,uwu-lend,,,,2022-09-05,1,CoinGecko id not in coin list
+uxd,UXD,uxd-protocol-token,,,,2022-04-10,1,CoinGecko id not in coin list
+uxlink,UXLINK,uxlink,UXLINK,,UXLINKUSDT,2024-07-18,1,not on Binance spot (USDT)
+valas-finance,Valas Finance,valas-finance,,,,2022-03-31,1,CoinGecko id not in coin list
+vana,Vana,vana,VANA,VANAUSDT,VANAUSDT,2024-12-16,1,
+vector-finance,Vector Finance,vector-finance,,,,2020-08-15,1,CoinGecko id not in coin list
+vela-exchange,Vela Exchange,vela-token,,,,2022-12-24,1,CoinGecko id not in coin list
+velo-finance,Velo Finance,velo,VELO,,,2020-09-20,1,not on Binance spot (USDT)
+velodrome-v3,Velodrome V3,,,,,2022-06-02,1,no CoinGecko id
+velora,Velora,velora,VLR,,,2021-11-15,1,not on Binance spot (USDT)
+venice,Venice,venice-token,VVV,,VVVUSDT,2025-01-23,1,not on Binance spot (USDT)
+venus,Venus,venus,XVS,XVSUSDT,XVSUSDT,2020-09-27,0,
+virtuals-protocol,Virtuals Protocol,virtual-protocol,VIRTUAL,VIRTUALUSDT,VIRTUALUSDT,2023-12-24,0,
+vvs-finance,VVS Finance,vvs-finance,VVS,,,2021-11-15,1,not on Binance spot (USDT)
+walrus-protocol,Walrus Protocol,walrus-2,WAL,WALUSDT,WALUSDT,2025-03-27,1,
+whitebit,WhiteBIT,whitebit,WBT,,,2022-08-05,1,not on Binance spot (USDT)
+wombex-finance,Wombex Finance,wombex,,,,2022-10-17,1,CoinGecko id not in coin list
+woofi,WOOFi,woo-network,WOO,WOOUSDT,WOOUSDT,2020-10-29,1,
+world-of-dypians,World of Dypians,world-of-dypians,WOD,,,2024-11-27,1,not on Binance spot (USDT)
+worldcoin,Worldcoin,worldcoin-wld,WLD,WLDUSDT,WLDUSDT,2023-07-24,1,
+x2y2,X2Y2,x2y2,X2Y2,,,2022-02-17,1,not on Binance spot (USDT)
+xai-bridge,XAI Bridge,xai-blockchain,XAI,XAIUSDT,XAIUSDT,2023-12-05,1,
+xdc-network,XDC Network,xdce-crowd-sale,XDC,,,2017-01-01,1,not on Binance spot (USDT)
+y2k-finance,Y2K Finance,y2k,,,,2022-10-28,1,CoinGecko id not in coin list
+yearn,Yearn,yearn-finance,YFI,YFIUSDT,YFIUSDT,2020-07-18,1,
+yield-basis,Yield Basis,yield-basis,YB,YBUSDT,YBUSDT,2025-09-15,1,
+zealousswap,ZealousSwap,zeal,ZEAL,,,2025-04-24,1,not on Binance spot (USDT)
+zest,Zest,zest-protocol,ZEST,,ZESTUSDT,2026-05-18,1,not on Binance spot (USDT)
+zetachain,ZetaChain,zetachain,ZETA,,ZETAUSDT,2024-02-01,1,not on Binance spot (USDT)
+zinc,ZINC,zinc-2,ZINC,,,2026-05-26,0,not on Binance spot (USDT)
+zkswap-finance,zkSwap Finance,zkswap-finance,,,,2023-09-02,1,CoinGecko id not in coin list
+zksync-era,zkSync Era,zksync,ZK,ZKUSDT,ZKUSDT,2024-06-17,1,
+zora-protocol,ZORA Protocol,zora,ZORA,,ZORAUSDT,2025-03-11,1,not on Binance spot (USDT)
+zyberswap,ZyberSwap,zyberswap,ZYB,,,2023-01-23,1,not on Binance spot (USDT)
