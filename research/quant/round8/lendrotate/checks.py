@@ -56,6 +56,7 @@ def main() -> None:
     days = pd.date_range("2023-01-01", "2026-11-29")
     out["gas"] = {"days_present": int(gas.index.isin(days).sum()), "days_expected": len(days),
                   "windows_with_256_blocks": int((gas["blocks"] < 1024).sum()),
+                  "days_tip_estimated": int(gas["tip_estimated"].sum()),
                   "weeks_with_no_sample": int(sum(
                       gas.index.isin(pd.date_range(w, w + pd.Timedelta(days=6))).sum() == 0
                       for w in pd.date_range("2023-01-02", "2026-11-23", freq="W-MON")))}
