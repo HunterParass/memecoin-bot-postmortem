@@ -35,7 +35,7 @@ def main():
     for n, t in enumerate(dict.fromkeys(ticks)):
         url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(t)}?period1={P1}&period2={P2}'
                '&interval=1d&events=div%2Csplit&includeAdjustedClose=true')
-        code = net.get_gz(url, S + f'yahoo/{t}.json.gz', min_gap=1.0)
+        code = net.get_gz(url, S + f'yahoo/{t}.json.gz', min_gap=1.5)
         status[t] = code
         if code not in (200, -1):
             print('yahoo', t, code, flush=True)

@@ -1,0 +1,350 @@
+{
+ "prep_stats": {
+  "calendar": [
+   "2003-01-02",
+   "2026-11-27",
+   6015
+  ],
+  "ticker_map": {
+   "reused_ticker": 22,
+   "no_sec_match": 333,
+   "used_after_hand_review": 625
+  },
+  "companies_with_prices": 620,
+  "companies_without_prices": 1,
+  "member_days_without_prices_share": 0.0009,
+  "stitch_cuts": [],
+  "filings_8k_item_202_or_12": 54156,
+  "filing_timing": {
+   "before_open": 25175,
+   "after_close": 22618,
+   "during_market": 5649,
+   "non_trading_day": 36
+  },
+  "announcements_priced_companies": 51889,
+  "eligible_announcements": 36539,
+  "member_announcements_no_price_on_days": 52,
+  "company_years_with_more_than_6": 200,
+  "company_years": 8854
+ },
+ "members_per_day_by_year": {
+  "2004": {
+   "listed_members": 494.8,
+   "priced_members": 268.5
+  },
+  "2005": {
+   "listed_members": 495.9,
+   "priced_members": 273.2
+  },
+  "2006": {
+   "listed_members": 497.0,
+   "priced_members": 287.2
+  },
+  "2007": {
+   "listed_members": 497.0,
+   "priced_members": 298.4
+  },
+  "2008": {
+   "listed_members": 497.4,
+   "priced_members": 313.2
+  },
+  "2009": {
+   "listed_members": 498.8,
+   "priced_members": 327.2
+  },
+  "2010": {
+   "listed_members": 498.2,
+   "priced_members": 338.1
+  },
+  "2011": {
+   "listed_members": 497.0,
+   "priced_members": 344.8
+  },
+  "2012": {
+   "listed_members": 497.0,
+   "priced_members": 357.1
+  },
+  "2013": {
+   "listed_members": 497.0,
+   "priced_members": 368.2
+  },
+  "2014": {
+   "listed_members": 498.2,
+   "priced_members": 374.5
+  },
+  "2015": {
+   "listed_members": 500.6,
+   "priced_members": 384.5
+  },
+  "2016": {
+   "listed_members": 505.4,
+   "priced_members": 403.0
+  },
+  "2017": {
+   "listed_members": 506.0,
+   "priced_members": 420.2
+  },
+  "2018": {
+   "listed_members": 505.6,
+   "priced_members": 430.5
+  },
+  "2019": {
+   "listed_members": 505.0,
+   "priced_members": 441.6
+  },
+  "2020": {
+   "listed_members": 505.0,
+   "priced_members": 451.9
+  },
+  "2021": {
+   "listed_members": 505.0,
+   "priced_members": 459.9
+  },
+  "2022": {
+   "listed_members": 503.7,
+   "priced_members": 468.9
+  },
+  "2023": {
+   "listed_members": 503.0,
+   "priced_members": 477.7
+  },
+  "2024": {
+   "listed_members": 503.0,
+   "priced_members": 481.8
+  },
+  "2025": {
+   "listed_members": 503.0,
+   "priced_members": 488.5
+  },
+  "2026": {
+   "listed_members": 503.0,
+   "priced_members": 496.1
+  }
+ },
+ "eligible_announcements_by_year": {
+  "2003": 16,
+  "2004": 1046,
+  "2005": 1118,
+  "2006": 1161,
+  "2007": 1206,
+  "2008": 1299,
+  "2009": 1348,
+  "2010": 1379,
+  "2011": 1390,
+  "2012": 1464,
+  "2013": 1499,
+  "2014": 1500,
+  "2015": 1550,
+  "2016": 1626,
+  "2017": 1682,
+  "2018": 1750,
+  "2019": 1802,
+  "2020": 1890,
+  "2021": 1883,
+  "2022": 1925,
+  "2023": 1966,
+  "2024": 1999,
+  "2025": 2016,
+  "2026": 2024
+ },
+ "announcements_per_company_year": {
+  "1": 161,
+  "2": 152,
+  "3": 286,
+  "4": 6875,
+  "5": 976,
+  "6": 204,
+  "7": 74,
+  "8": 89,
+  "9": 19,
+  "10": 5,
+  "11": 7,
+  "12": 3,
+  "15": 2,
+  "18": 1
+ },
+ "timing_share_eligible": {
+  "before_open": 0.5267,
+  "after_close": 0.3808,
+  "during_market": 0.0918,
+  "non_trading_day": 0.0007
+ },
+ "multi_filing_announcements": 991,
+ "priced_member_years_without_announcement": 246,
+ "priced_member_years": 8531,
+ "tickers_with_most_missing_years": {
+  "XOM": 21,
+  "SKYD": 19,
+  "APA": 16,
+  "VTRS": 15,
+  "LIN": 14,
+  "CI": 14,
+  "DIS": 14,
+  "XRX": 14,
+  "DD": 12,
+  "BLK": 12,
+  "DXC": 11,
+  "MDT": 10,
+  "ETN": 8,
+  "GOOGL": 8,
+  "FTI": 7,
+  "ICE": 6,
+  "JEF": 4,
+  "RIG": 4,
+  "ASH": 4,
+  "FMCC": 3,
+  "BRK.B": 3,
+  "VMC": 3,
+  "TT": 3,
+  "AVGO": 3,
+  "NAVI": 3
+ },
+ "member_moves_over_50pct": [
+  [
+   "FNMA",
+   "2008-09-08",
+   -0.896
+  ],
+  [
+   "FMCC",
+   "2008-09-08",
+   -0.827
+  ],
+  [
+   "AIG",
+   "2008-09-15",
+   -0.608
+  ],
+  [
+   "MTG",
+   "2008-09-18",
+   0.746
+  ],
+  [
+   "GNW",
+   "2008-09-19",
+   0.667
+  ],
+  [
+   "GNW",
+   "2008-09-30",
+   0.722
+  ],
+  [
+   "MS",
+   "2008-10-13",
+   0.87
+  ],
+  [
+   "GNW",
+   "2008-10-13",
+   0.806
+  ],
+  [
+   "HBAN",
+   "2008-10-14",
+   0.501
+  ],
+  [
+   "KEY",
+   "2008-10-14",
+   0.543
+  ],
+  [
+   "HIG",
+   "2008-10-30",
+   -0.516
+  ],
+  [
+   "HIG",
+   "2008-11-03",
+   0.578
+  ],
+  [
+   "GNW",
+   "2008-11-11",
+   -0.544
+  ],
+  [
+   "GNW",
+   "2008-11-13",
+   0.53
+  ],
+  [
+   "C",
+   "2008-11-24",
+   0.578
+  ],
+  [
+   "GNW",
+   "2008-11-24",
+   0.889
+  ],
+  [
+   "HIG",
+   "2008-12-05",
+   1.024
+  ],
+  [
+   "STT",
+   "2009-01-20",
+   -0.59
+  ],
+  [
+   "FITB",
+   "2009-02-06",
+   0.604
+  ],
+  [
+   "AIG",
+   "2009-03-16",
+   0.66
+  ],
+  [
+   "CBRE",
+   "2009-03-25",
+   0.64
+  ],
+  [
+   "FITB",
+   "2009-05-08",
+   0.587
+  ],
+  [
+   "AIG",
+   "2009-08-05",
+   0.627
+  ],
+  [
+   "THC",
+   "2010-12-10",
+   0.55
+  ],
+  [
+   "PCG",
+   "2019-01-14",
+   -0.524
+  ],
+  [
+   "OXY",
+   "2020-03-09",
+   -0.52
+  ],
+  [
+   "APA",
+   "2020-03-09",
+   -0.539
+  ],
+  [
+   "GL",
+   "2024-04-11",
+   -0.531
+  ],
+  [
+   "MRNA",
+   "2026-08-19",
+   1.77
+  ]
+ ],
+ "member_gaps_over_5_days": 0
+}

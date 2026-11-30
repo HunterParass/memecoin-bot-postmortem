@@ -23,6 +23,9 @@ S = '/tmp/claude-0/-home-user-ClaudeBot/f62d2d9a-0cec-5214-adbc-86d9abf319f5/scr
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 START, END = '2003-01-02', '2026-11-27'  # END = the last complete trading day before this work
 FFILL = 5
+FLAGS = {}
+for _r in csv.DictReader(open(HERE + 'adjust_flags.csv')):
+    FLAGS.setdefault(_r['symbol'], []).append(_r['date'])
 
 
 def ff12_map():
@@ -65,6 +68,13 @@ def load_yahoo(sym):
     idx = pd.to_datetime(ts, unit='s', utc=True).tz_convert('America/New_York').normalize().tz_localize(None)
     df = pd.DataFrame({'close': q.get('close'), 'volume': q.get('volume'), 'adj': adj}, index=idx, dtype=float)
     df = df[~df.index.duplicated(keep='last')]
+    # Amendment 2: on a day where Yahoo's adjusted return disagrees with its close plus dividend by more than 3
+    # points (a broken spin-off adjustment; listed in adjust_flags.csv), that day's return is set to 0.
+    for d in FLAGS.get(sym, ()):
+        a = df['adj'].dropna()
+        k = a.index.searchsorted(pd.Timestamp(d))
+        if 0 < k < len(a) and a.index[k] == pd.Timestamp(d):
+            df.loc[df.index < a.index[k], 'adj'] *= a.iloc[k] / a.iloc[k - 1]
     return df, r['meta'].get('instrumentType', '')
 
 
@@ -150,7 +160,7 @@ def main():
     close = np.column_stack([s['close'].values for s in series])
     vol = np.column_stack([s['volume'].values for s in series])
     has_raw = ~np.isnan(raw_adj)
-    adj = pd.DataFrame(raw_adj).ffill(limit=FFILL).values
+    adj = pd.DataFrame(raw_adj).ffill(limit=FFILL).to_numpy(copy=True)
     # Do not carry a price past the series' last real close.
     last_raw = np.array([np.where(has_raw[:, j])[0].max() if has_raw[:, j].any() else -1 for j in range(N)])
     first_raw = np.array([np.where(has_raw[:, j])[0].min() if has_raw[:, j].any() else T for j in range(N)])
