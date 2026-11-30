@@ -1,4 +1,4 @@
-# Token unlocks: the plan, fixed before any price was downloaded (Nov 30, 2026, ~16:10 UTC)
+# Token unlocks: the plan, fixed before any price was downloaded (Nov 30, 2026, ~16:00 UTC; committed 16:04)
 
 **Question.** When a large block of a crypto token's supply unlocks (team, investor or ecosystem vesting), does
 the price fall around the unlock in a way a simple rule can use after costs, on years the rule was not tuned on?
@@ -183,3 +183,7 @@ the new symbol's history.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, ~16:06 | Binance publishes funding only as monthly files, and November 2026's file does not exist yet. So R2 (and its nulls) use only trades whose exit is by 2026-10-31, the last day with funding; R1 and R3 keep the data end of 2026-11-29. Perpetual klines are fetched as monthly files too (to Oct 2026). | Yes: no price or funding had been downloaded. |
+| Nov 30, ~16:20 | Fetch fix, not a design change: the download script's symbol pattern skipped one-letter tickers (F, S, W); they were fetched. | Yes. |
+| Nov 30, ~16:25 | Redenominations: the ticker check showed QUICK's Binance close 1,050x DefiLlama's price early on (QUICK's 1000:1 redenomination in 2023). Rule added: if a close changes by a factor above 20 from one day to the next, only the part after the last such jump is used (cuts QUICK before 2023-07-21 and SUN before 2021-06-18). | Yes: only price levels (3 dates a token) and the jump dates were seen; no return was computed. |
+| Nov 30, ~16:55 | Download scope, not a design change: perpetual files are fetched only for the 143 tokens that can enter R2 (a team/investor vesting schedule, so a possible basket member, or a large event); the other 15 (e.g. BTC, DOGE, LTC) never enter it. | Yes. |
