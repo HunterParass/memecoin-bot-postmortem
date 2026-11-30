@@ -1,0 +1,32 @@
+{
+ "V3": {
+  "params": [
+   1,
+   30
+  ],
+  "best_in_fit": "(1, 30)",
+  "default": "(3, 30)",
+  "sharpe_excess_pick": 1.1422279747323096,
+  "sharpe_excess_best": 1.1422279747323096
+ },
+ "V4": {
+  "params": [
+   0.0,
+   30
+  ],
+  "best_in_fit": "(0.0, 30)",
+  "default": "(0.1, 30)",
+  "sharpe_excess_pick": 4.256095194201914,
+  "sharpe_excess_best": 4.256095194201914
+ },
+ "V1": {
+  "params": null
+ },
+ "V2": {
+  "params": null
+ },
+ "V5": {
+  "params": null
+ },
+ "note": "Selected on Feb 1, 2020 - Nov 30, 2022 only; V3 params = [N, D], V4 params = [threshold a year, D]. Scored once on Dec 1, 2022 - Nov 29, 2026."
+}

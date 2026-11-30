@@ -22,6 +22,14 @@ def main():
     A, AD, R = binance(FIT_END), deribit(FIT_END), rates(FIT_END)
     assert A["days"][-1] <= FIT_END and R["days"][-1] <= FIT_END and AD["days"][-1] <= FIT_END
     out = {"fit_start": str(FIT_START.date()), "fit_end": str(FIT_END.date()), "V3": {}, "V4": {}, "fixed": {}}
+    # PLAN section 4: liquidations flagged on last-price highs are decided by mark-price candles; fetch them first
+    allruns = [runs.run(v, None, A, R, FIT_START, FIT_END) for v in ("V1", "V2")]
+    allruns += [runs.run(v, p, A, R, FIT_START, FIT_END) for v, g in (("V3", runs.GRID3), ("V4", runs.GRID4))
+                for p in g]
+    need = runs.need_mark(allruns, A)
+    if need:
+        print("NEED MARK-PRICE FILES (PLAN section 4):", need)
+        sys.exit(2)
     for v, A_ in (("V1", A), ("V2", A), ("V5", AD)):
         out["fixed"][v] = clean(runs.summarise(runs.run(v, None, A_, R, FIT_START, FIT_END)))
         print(v, round(out["fixed"][v]["sharpe_excess_weekly"], 3), out["fixed"][v]["liquidations"], flush=True)

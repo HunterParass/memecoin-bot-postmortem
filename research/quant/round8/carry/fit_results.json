@@ -1,0 +1,595 @@
+{
+ "fit_start": "2020-02-01",
+ "fit_end": "2022-11-30",
+ "V3": {
+  "(1, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": -0.15492262228167053,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 1238.575045661233,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": -0.5509694413214868,
+   "worst_week": -0.41058610018598496,
+   "worst_week_start": "2021-01-30",
+   "losing_weeks": 85,
+   "weeks": 148,
+   "weeks_below_tbill": 86,
+   "max_drawdown": -0.4547877021301633,
+   "funding_a_year": 0.17884800167085627,
+   "costs_a_year": 0.15409575397020508,
+   "rebalances_a_year": 48.7137330754352,
+   "switches": 216,
+   "liquidations": [
+    [
+     "2021-01-30",
+     "XRP"
+    ],
+    [
+     "2021-02-01",
+     "XRP"
+    ]
+   ],
+   "closest_call": {
+    "buffer": -0.19360172475601933,
+    "day": "2021-01-30",
+    "coin": "XRP"
+   },
+   "share_slot_days_on": 0.9932301740812379
+  },
+  "(1, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.08970350024160645,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2546.802516096683,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 1.1422279747323096,
+   "worst_week": -0.08579931109652683,
+   "worst_week_start": "2021-03-06",
+   "losing_weeks": 45,
+   "weeks": 148,
+   "weeks_below_tbill": 48,
+   "max_drawdown": -0.09205910235347126,
+   "funding_a_year": 0.25273098346062234,
+   "costs_a_year": 0.109653326845226,
+   "rebalances_a_year": 55.42069632495164,
+   "switches": 84,
+   "liquidations": [
+    [
+     "2021-03-09",
+     "MATIC"
+    ],
+    [
+     "2021-03-11",
+     "MATIC"
+    ]
+   ],
+   "closest_call": {
+    "buffer": -0.17946341281679778,
+    "day": "2021-03-11",
+    "coin": "MATIC"
+   },
+   "share_slot_days_on": 1.0
+  },
+  "(3, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": -0.024547505594815222,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 1860.0913871168573,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": -0.3360324197542058,
+   "worst_week": -0.12014111324415389,
+   "worst_week_start": "2021-01-30",
+   "losing_weeks": 83,
+   "weeks": 148,
+   "weeks_below_tbill": 87,
+   "max_drawdown": -0.16917228925719685,
+   "funding_a_year": 0.19888990742481902,
+   "costs_a_year": 0.1368283280962484,
+   "rebalances_a_year": 143.3172147001934,
+   "switches": 460,
+   "liquidations": [
+    [
+     "2021-01-30",
+     "XRP"
+    ],
+    [
+     "2021-02-01",
+     "XRP"
+    ],
+    [
+     "2021-02-20",
+     "UNI"
+    ],
+    [
+     "2021-05-20",
+     "SOL"
+    ]
+   ],
+   "closest_call": {
+    "buffer": -0.19360172475601922,
+    "day": "2021-01-30",
+    "coin": "XRP"
+   },
+   "share_slot_days_on": 0.9796905222437138
+  },
+  "(3, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.03980283648421179,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2231.3467485529086,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 0.2958375352487545,
+   "worst_week": -0.15335980995974996,
+   "worst_week_start": "2021-01-30",
+   "losing_weeks": 49,
+   "weeks": 148,
+   "weeks_below_tbill": 57,
+   "max_drawdown": -0.16684243546127264,
+   "funding_a_year": 0.20248001740817403,
+   "costs_a_year": 0.07337092393745356,
+   "rebalances_a_year": 142.9642166344294,
+   "switches": 186,
+   "liquidations": [
+    [
+     "2021-02-01",
+     "XRP"
+    ],
+    [
+     "2021-03-09",
+     "MATIC"
+    ],
+    [
+     "2021-03-11",
+     "MATIC"
+    ],
+    [
+     "2021-04-26",
+     "MATIC"
+    ],
+    [
+     "2021-04-27",
+     "MATIC"
+    ]
+   ],
+   "closest_call": {
+    "buffer": -0.17946341281679767,
+    "day": "2021-03-11",
+    "coin": "MATIC"
+   },
+   "share_slot_days_on": 0.9948420373952289
+  },
+  "(5, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.020710920211279404,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2115.2015545035288,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 0.20554934413232617,
+   "worst_week": -0.07182084838479652,
+   "worst_week_start": "2021-01-30",
+   "losing_weeks": 77,
+   "weeks": 148,
+   "weeks_below_tbill": 80,
+   "max_drawdown": -0.11288671641162729,
+   "funding_a_year": 0.19964765423746042,
+   "costs_a_year": 0.11087462047799376,
+   "rebalances_a_year": 225.91876208897483,
+   "switches": 546,
+   "liquidations": [
+    [
+     "2020-11-21",
+     "XRP"
+    ],
+    [
+     "2021-01-30",
+     "XRP"
+    ],
+    [
+     "2021-02-01",
+     "XRP"
+    ],
+    [
+     "2021-02-09",
+     "MATIC"
+    ],
+    [
+     "2021-02-10",
+     "MATIC"
+    ],
+    [
+     "2021-02-19",
+     "BNB"
+    ],
+    [
+     "2021-02-20",
+     "UNI"
+    ],
+    [
+     "2021-05-20",
+     "SOL"
+    ]
+   ],
+   "closest_call": {
+    "buffer": -0.19360178778225579,
+    "day": "2021-01-30",
+    "coin": "XRP"
+   },
+   "share_slot_days_on": 0.9620889748549323
+  },
+  "(5, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.034476853472166225,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2200.09988121492,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 0.37466997485446263,
+   "worst_week": -0.0832671891823018,
+   "worst_week_start": "2021-01-30",
+   "losing_weeks": 50,
+   "weeks": 148,
+   "weeks_below_tbill": 59,
+   "max_drawdown": -0.11610700960196696,
+   "funding_a_year": 0.18613579775938294,
+   "costs_a_year": 0.06010997524874493,
+   "rebalances_a_year": 230.15473887814312,
+   "switches": 244,
+   "liquidations": [
+    [
+     "2021-02-01",
+     "XRP"
+    ],
+    [
+     "2021-02-09",
+     "MATIC"
+    ],
+    [
+     "2021-02-10",
+     "MATIC"
+    ],
+    [
+     "2021-02-20",
+     "UNI"
+    ],
+    [
+     "2021-03-09",
+     "MATIC"
+    ],
+    [
+     "2021-03-11",
+     "MATIC"
+    ],
+    [
+     "2021-04-26",
+     "MATIC"
+    ],
+    [
+     "2021-04-27",
+     "MATIC"
+    ],
+    [
+     "2021-05-20",
+     "SOL"
+    ]
+   ],
+   "closest_call": {
+    "buffer": -0.1794634128167979,
+    "day": "2021-03-11",
+    "coin": "MATIC"
+   },
+   "share_slot_days_on": 0.9663442940038685
+  }
+ },
+ "V4": {
+  "(0.0, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.12688830095111014,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2800.7695468077018,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 3.8014579855367625,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 38,
+   "weeks": 148,
+   "weeks_below_tbill": 43,
+   "max_drawdown": -0.011018908381311365,
+   "funding_a_year": 0.16741572336489027,
+   "costs_a_year": 0.026938374935855047,
+   "rebalances_a_year": 55.42069632495164,
+   "switches": 46,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.8834622823984526
+  },
+  "(0.0, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.1376309878030637,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2877.0695864321747,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 4.256095194201914,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 26,
+   "weeks": 148,
+   "weeks_below_tbill": 31,
+   "max_drawdown": -0.01109657537355202,
+   "funding_a_year": 0.16881793695464262,
+   "costs_a_year": 0.014605685263142917,
+   "rebalances_a_year": 56.832688588007734,
+   "switches": 14,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.9158607350096711
+  },
+  "(0.05, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.12250719015512912,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2770.032653406817,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 3.652424171475859,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 37,
+   "weeks": 148,
+   "weeks_below_tbill": 44,
+   "max_drawdown": -0.016257394851521223,
+   "funding_a_year": 0.1620817958362762,
+   "costs_a_year": 0.030517684862363198,
+   "rebalances_a_year": 43.41876208897485,
+   "switches": 62,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.7296905222437138
+  },
+  "(0.05, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.13245440905040162,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2840.137238362307,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 4.065441532604081,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 22,
+   "weeks": 148,
+   "weeks_below_tbill": 34,
+   "max_drawdown": -0.01109657537355202,
+   "funding_a_year": 0.1606375585666948,
+   "costs_a_year": 0.01653544833757837,
+   "rebalances_a_year": 45.53675048355899,
+   "switches": 24,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.7296905222437138
+  },
+  "(0.1, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.12400950870642458,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2780.547864740269,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 3.7600846475171554,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 22,
+   "weeks": 148,
+   "weeks_below_tbill": 35,
+   "max_drawdown": -0.01335696143277787,
+   "funding_a_year": 0.15063247751370992,
+   "costs_a_year": 0.01991689877117654,
+   "rebalances_a_year": 32.475822050290134,
+   "switches": 42,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912859271752,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.52321083172147
+  },
+  "(0.1, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.12699988507205995,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2801.5552635109298,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 3.939143116373424,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 12,
+   "weeks": 148,
+   "weeks_below_tbill": 24,
+   "max_drawdown": -0.011691000368712179,
+   "funding_a_year": 0.14636069441964827,
+   "costs_a_year": 0.01298664831122253,
+   "rebalances_a_year": 33.53481624758221,
+   "switches": 22,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912867652226,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.519825918762089
+  },
+  "(0.2, 7)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.09757119953370652,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2599.2384818155597,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 3.025040644908197,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 12,
+   "weeks": 148,
+   "weeks_below_tbill": 39,
+   "max_drawdown": -0.012333730190298153,
+   "funding_a_year": 0.1142502565495197,
+   "costs_a_year": 0.01597667098161176,
+   "rebalances_a_year": 19.767891682785297,
+   "switches": 38,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06588832561621283,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.28965183752417795
+  },
+  "(0.2, 30)": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.10559830391945146,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2653.4519233455044,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 3.2971548442488783,
+   "worst_week": -0.003844181605076158,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 7,
+   "weeks": 148,
+   "weeks_below_tbill": 36,
+   "max_drawdown": -0.011423984560026579,
+   "funding_a_year": 0.1184385005458125,
+   "costs_a_year": 0.010382786090183765,
+   "rebalances_a_year": 27.180851063829785,
+   "switches": 18,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912854084301,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 0.3404255319148936
+  }
+ },
+ "fixed": {
+  "V1": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.12036294921811774,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2755.068663905594,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 4.164501456781772,
+   "worst_week": -0.0039065210616545665,
+   "worst_week_start": "2020-03-14",
+   "losing_weeks": 23,
+   "weeks": 148,
+   "weeks_below_tbill": 30,
+   "max_drawdown": -0.015399230551012444,
+   "funding_a_year": 0.1429311202056252,
+   "costs_a_year": 0.008398944769521835,
+   "rebalances_a_year": 23.29787234042553,
+   "switches": 2,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.11593529069267916,
+    "day": "2021-02-08",
+    "coin": "BTC"
+   },
+   "share_slot_days_on": 1.0
+  },
+  "V2": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.13683145354524862,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2871.3451340300453,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 4.192101420926326,
+   "worst_week": -0.0042482316811228715,
+   "worst_week_start": "2022-09-10",
+   "losing_weeks": 24,
+   "weeks": 148,
+   "weeks_below_tbill": 32,
+   "max_drawdown": -0.011046321315433594,
+   "funding_a_year": 0.16765073516023155,
+   "costs_a_year": 0.011732633074896416,
+   "rebalances_a_year": 63.539651837524175,
+   "switches": 4,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 1.0
+  },
+  "V5": {
+   "start": "2020-02-01",
+   "end": "2022-11-30",
+   "days": 1034,
+   "cagr": 0.035882453949470206,
+   "tbill_cagr": 0.00694854307577808,
+   "end_dollars": 2206.3683809198656,
+   "tbill_end_dollars": 2039.619911800244,
+   "sharpe_excess_weekly": 1.1002104112523368,
+   "worst_week": -0.02181780091888741,
+   "worst_week_start": "2020-03-07",
+   "losing_weeks": 63,
+   "weeks": 148,
+   "weeks_below_tbill": 71,
+   "max_drawdown": -0.05641020383804607,
+   "funding_a_year": 0.05107796418526748,
+   "costs_a_year": 0.00981447778645231,
+   "rebalances_a_year": 62.83365570599613,
+   "switches": 4,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.05779877607068862,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   },
+   "share_slot_days_on": 1.0
+  }
+ }
+}
