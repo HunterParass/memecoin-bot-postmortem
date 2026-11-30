@@ -1,0 +1,239 @@
+{
+ "written_utc": "2026-11-30 20:24",
+ "rule": "top 10 positions >= 50% of 13F value, 13F-HR for 2015-09-30 (or the first)",
+ "concentration_test": [
+  {
+   "filer": "Berkshire Hathaway Inc",
+   "cik": 1067983,
+   "period": "2015-09-30",
+   "accession": "0000950123-15-011992",
+   "positions": 44,
+   "top10_share": 0.8211,
+   "listed": true
+  },
+  {
+   "filer": "Ruane Cunniff & Goldfarb Inc",
+   "cik": 728014,
+   "period": "2015-09-30",
+   "accession": "0000728014-15-000015",
+   "positions": 147,
+   "top10_share": 0.754,
+   "listed": true
+  },
+  {
+   "filer": "Kahn Brothers Group Inc",
+   "cik": 1039565,
+   "period": "2015-09-30",
+   "accession": "0001039565-15-000006",
+   "positions": 38,
+   "top10_share": 0.7677,
+   "listed": true
+  },
+  {
+   "filer": "Brandes Investment Partners LP",
+   "cik": 1015079,
+   "period": "2015-09-30",
+   "accession": "0001144204-15-063343",
+   "positions": 178,
+   "top10_share": 0.3007,
+   "listed": false
+  },
+  {
+   "filer": "GAMCO Investors Inc et al",
+   "cik": 807249,
+   "period": "2015-09-30",
+   "accession": "0001140361-15-038443",
+   "positions": 803,
+   "top10_share": 0.1385,
+   "listed": false
+  },
+  {
+   "filer": "Baupost Group LLC",
+   "cik": 1061768,
+   "period": "2015-09-30",
+   "accession": "0001140361-15-041178",
+   "positions": 36,
+   "top10_share": 0.7665,
+   "listed": true
+  },
+  {
+   "filer": "Gates Foundation Trust",
+   "cik": 1166559,
+   "period": "2015-09-30",
+   "accession": "0001104659-15-078780",
+   "positions": 16,
+   "top10_share": 0.9266,
+   "listed": true
+  },
+  {
+   "filer": "Third Avenue Management LLC",
+   "cik": 1099281,
+   "period": "2015-09-30",
+   "accession": "0001099281-15-000019",
+   "positions": 124,
+   "top10_share": 0.4253,
+   "listed": false
+  },
+  {
+   "filer": "Gotham Asset Management LLC",
+   "cik": 1510387,
+   "period": "2015-09-30",
+   "accession": "0001398344-15-007694",
+   "positions": 895,
+   "top10_share": 0.0756,
+   "listed": false
+  },
+  {
+   "filer": "International Value Advisers LLC",
+   "cik": 1456417,
+   "period": "2015-09-30",
+   "accession": "0000949377-15-000385",
+   "positions": 28,
+   "top10_share": 0.6896,
+   "listed": true
+  },
+  {
+   "filer": "First Eagle Investment Management LLC",
+   "cik": 1325447,
+   "period": "2015-09-30",
+   "accession": "0001325447-15-000053",
+   "positions": 302,
+   "top10_share": 0.2688,
+   "listed": false
+  },
+  {
+   "filer": "Tweedy Browne Co LLC",
+   "cik": 732905,
+   "period": "2015-09-30",
+   "accession": "0000950123-15-011813",
+   "positions": 47,
+   "top10_share": 0.6309,
+   "listed": true
+  },
+  {
+   "filer": "Southeastern Asset Management Inc",
+   "cik": 807985,
+   "period": "2015-09-30",
+   "accession": "0000807985-15-000039",
+   "positions": 31,
+   "top10_share": 0.6774,
+   "listed": true
+  },
+  {
+   "filer": "T2 Partners Management LP",
+   "cik": 1327388,
+   "period": "2015-09-30",
+   "accession": "0001398344-15-007322",
+   "positions": 16,
+   "top10_share": 0.7204,
+   "listed": true
+  },
+  {
+   "filer": "Dalal Street LLC",
+   "cik": 1549575,
+   "period": "2015-09-30",
+   "accession": "0001549575-15-000010",
+   "positions": 5,
+   "top10_share": 1.0,
+   "listed": true
+  },
+  {
+   "filer": "Himalaya Capital Management LLC",
+   "cik": 1709323,
+   "period": "2016-12-31",
+   "accession": "0001709323-17-000002",
+   "positions": 2,
+   "top10_share": 1.0,
+   "listed": true
+  },
+  {
+   "filer": "Aquamarine Capital Management LLC",
+   "cik": 1404599,
+   "period": "2015-09-30",
+   "accession": "0001404599-15-000017",
+   "positions": 10,
+   "top10_share": 1.0,
+   "listed": true
+  },
+  {
+   "filer": "Markel Group Inc (Markel Corp)",
+   "cik": 1096343,
+   "period": "2015-09-30",
+   "accession": "0000950123-15-011046",
+   "positions": 116,
+   "top10_share": 0.445,
+   "listed": false
+  },
+  {
+   "filer": "Franklin Resources (Franklin Templeton Inc)",
+   "cik": 38777,
+   "period": "2015-09-30",
+   "accession": "0000038777-15-000263",
+   "positions": 1426,
+   "top10_share": 0.1332,
+   "listed": false
+  }
+ ],
+ "listed_managers": [
+  {
+   "filer": "Berkshire Hathaway Inc",
+   "cik": 1067983,
+   "named": "Warren Buffett; Charlie Munger; Berkshire Hathaway"
+  },
+  {
+   "filer": "Ruane Cunniff & Goldfarb Inc",
+   "cik": 728014,
+   "named": "William J. Ruane"
+  },
+  {
+   "filer": "Kahn Brothers Group Inc",
+   "cik": 1039565,
+   "named": "Irving Kahn; Kahn Brothers"
+  },
+  {
+   "filer": "Baupost Group LLC",
+   "cik": 1061768,
+   "named": "Seth Klarman; The Baupost Group"
+  },
+  {
+   "filer": "Gates Foundation Trust",
+   "cik": 1166559,
+   "named": "Michael Larson; Cascade Investment; Bill & Melinda Gates Foundation"
+  },
+  {
+   "filer": "International Value Advisers LLC",
+   "cik": 1456417,
+   "named": "Charles de Vaulx"
+  },
+  {
+   "filer": "Tweedy Browne Co LLC",
+   "cik": 732905,
+   "named": "Christopher H. Browne; Tweedy, Browne"
+  },
+  {
+   "filer": "Southeastern Asset Management Inc",
+   "cik": 807985,
+   "named": "Mason Hawkins"
+  },
+  {
+   "filer": "T2 Partners Management LP",
+   "cik": 1327388,
+   "named": "Whitney Tilson"
+  },
+  {
+   "filer": "Dalal Street LLC",
+   "cik": 1549575,
+   "named": "Mohnish Pabrai"
+  },
+  {
+   "filer": "Himalaya Capital Management LLC",
+   "cik": 1709323,
+   "named": "Li Lu"
+  },
+  {
+   "filer": "Aquamarine Capital Management LLC",
+   "cik": 1404599,
+   "named": "Guy Spier"
+  }
+ ]
+}
