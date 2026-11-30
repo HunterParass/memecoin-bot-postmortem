@@ -1,0 +1,43 @@
+{
+ "frozen_at_utc": "2026-11-30 18:00",
+ "git_head_before": "bc72270",
+ "K": 50,
+ "bar": 0.001,
+ "picks": {
+  "R1": "R1-LINEAR-B",
+  "R2": "R2-TEAMINV-B",
+  "R3": "R3-LINEAR-F"
+ },
+ "why": {
+  "R1": "highest fitting mean net gain among variants beating both nulls on average",
+  "R2": "highest fitting mean net gain among variants beating both nulls on average",
+  "R3": "highest fitting mean net gain among variants beating both nulls on average"
+ },
+ "pick_fit_numbers": {
+  "R1": {
+   "n": 20,
+   "mean_G": 0.03739179638571336,
+   "mean_D1_boot": 0.02746035175276836,
+   "P_D1": 0.3320333983300835,
+   "mean_D2_boot": 0.04670527983157906,
+   "P_D2": 0.3105344732763362
+  },
+  "R2": {
+   "n": 272,
+   "mean_G": 0.009675209199881733,
+   "mean_D1_boot": 0.013792982078720237,
+   "P_D1": 0.02519874006299685,
+   "mean_D2_boot": 0.024009713703128568,
+   "P_D2": 0.09504524773761312
+  },
+  "R3": {
+   "n": 20,
+   "mean_G": 0.18432764365137327,
+   "mean_D1_boot": 0.027715392929903382,
+   "P_D1": 0.35553222338883056,
+   "mean_D2_boot": 0.1382913828683447,
+   "P_D2": 0.23423828808559571
+  }
+ },
+ "note": "Pass rule (PLAN.md section 6) applies to all 50 variants; the picks are reported first."
+}
