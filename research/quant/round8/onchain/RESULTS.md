@@ -10,7 +10,7 @@
    $63,000 and $67,500. It bought back at **$22,073** in June 2022. That one round trip made **$10,765 instead of
    $6,060**. Since then MVRV never got near 3.5 (its 2024 peak was 2.7), so the rule just held through the fall since
    Oct 2025. One trade can't prove anything (P 0.23).
-3. **The famous levels are fading.** MVRV's cycle peaks: **7.7, 5.9, 4.7, 4.0, 2.7**. Puell's: 10.5, 6.6, 3.5, 1.6.
+3. **The famous levels are fading.** MVRV's cycle peaks: **7.7, 5.9, 4.7, 4.0, 2.7**. Puell's since 2012: 10.5, 6.6, 3.5, 1.6.
    Puell's "sell above 4" never fired after 2017, so that rule just equalled holding. At the bottom, MVRV fell to
    0.42, 0.56, 0.69, 0.75, then only **1.10** in June 2026: "buy below 1" has not fired this cycle.
 4. **The halving calendar came closest, and still can't be told from luck.** "Hold for 18 months after each halving,
