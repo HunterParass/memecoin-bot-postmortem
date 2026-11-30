@@ -117,11 +117,63 @@ def main():
           f"{pct(xc['roi_as_scored_where_column'], 2)} as scored, {pct(xc['roi_after_commission_where_column'], 2)} "
           f"after a 5% commission; all test-2 bets after commission: {pct(xc['roi_after_commission_all'], 2)}."]
     if bench:
-        L += ["", f"## 6. The comparison, $2,000 over {bench['window']['first']} to {bench['window']['last']}", "",
-              "| Option | $2,000 became | A year | Worst fall |", "|---|---|---|---|"]
+        L += ["", f"## 6. The comparison, $2,000 from {bench['window']['first']}", "",
+              f"| Option | To {bench['window']['last']}: became, a year | To {bench['pinnacle_window_end']} "
+              f"(the end of Pinnacle's odds): became, a year | Worst fall |", "|---|---|---|---|"]
         for k in ("SPY", "BTC", "SOL", "SOL_staked"):
-            b = bench[k]
-            L.append(f"| {k.replace('_', ' ')} | {usd(b['end'])} | {pct(b['a_year'])} | {pct(b['worst_fall'], 0)} |")
+            b, c = bench[k], bench[k + "_to_pinnacle_end"]
+            L.append(f"| {k.replace('_', ' ')} (from {b['from']}) | {usd(b['end'])}, {pct(b['a_year'])} | "
+                     f"{usd(c['end'])}, {pct(c['a_year'])} | {pct(b['worst_fall'], 0)} |")
+    if os.path.exists(os.path.join(HERE, "extra.json")):
+        e = json.load(open(os.path.join(HERE, "extra.json")))
+        L += ["", "## 7. Checks chosen after seeing the results (extra.py; descriptive, no verdicts)", "",
+              "Test 2's bets (scored seasons) by best odds and by edge: flat and quarter-Kelly return on stake, and "
+              "what Pinnacle's closing prices said the flat bets were worth:", "",
+              "| Band | Bets | Won | Pinnacle said (flat) | Flat actual | Kelly actual (P) | Share of Kelly money |",
+              "|---|---|---|---|---|---|---|"]
+        for title, key in (("odds", "by_odds"), ("edge", "by_edge")):
+            for band, t in e[key].items():
+                lo, hi = band.split("-")
+                name = (f"odds {lo}-{hi}" if title == "odds" else f"edge {float(lo) * 100:g}-{float(hi) * 100:.0f}%")
+                L.append(f"| {name} | {t['bets']:,} | {t['hit'] * 100:.0f}% | {pct(t['pinnacle_expected_flat'])} | "
+                         f"{pct(t['flat_roi'])} | {pct(t['kelly_roi'])} ({pv(t['kelly_P'])}) | "
+                         f"{t['share_of_kelly_stake'] * 100:.0f}% |")
+        c = e["concentration"]
+        L += ["", f"Largest stakes: the top 1% of Kelly stakes ({c['top1pct_bets']} bets, mean odds "
+              f"{c['top1pct_mean_odds']:.2f}, mean edge {c['top1pct_mean_edge'] * 100:.1f}%, won "
+              f"{c['top1pct_hit'] * 100:.0f}%) carried {c['top1pct_share_of_stake'] * 100:.0f}% of the money staked "
+              f"and {c['top1pct_share_of_profit'] * 100:.0f}% of the profit; {c['share_at_5pct_cap'] * 100:.2f}% of "
+              f"bets hit the 5% cap.", ""]
+        L += ["| Kelly variant (scored seasons) | Bets | Kelly return (P) | Flat return |", "|---|---|---|---|"]
+        for name, key in (("All (test 4)", None), ("Without the top 1% of stakes", "kelly_without_top1pct"),
+                          ("Edges up to 10% only", "kelly_edge_upto_10pct"),
+                          ("Edges up to 5% only", "kelly_edge_upto_5pct"),
+                          ("Odds under 2 with edge over 10% only", "short_odds_big_edge (odds<2, edge>10%)")):
+            t = e["scored_close_all"] if key is None else c[key]
+            L.append(f"| {name} | {t['bets']:,} | {pct(t['kelly_roi'], 2)} ({pv(t['kelly_P'])}) | "
+                     f"{pct(t['flat_roi'], 2)} |")
+        L += ["", "Leaving one season out (Kelly return): " + ", ".join(
+            f"without {SEASON[s]} {pct(v, 2)}" for s, v in e["leave_one_season_out_kelly"].items()) + ".", "",
+              "Kelly weighting on other data:", "", "| Data | Bets | Flat return | Kelly return (P) | Note |",
+              "|---|---|---|---|---|"]
+        for name, key, note in (("Fit seasons 2012/13-2019/20, Friday prices", "fit_pre", "the fit data"),
+                                ("2019/20, closing prices", "fit_close_1920", "the fit data"),
+                                ("Scored seasons, Friday prices", "scored_pre",
+                                 f"Kelly closing-line value {pct(e['scored_pre']['kelly_clv'], 2)}")):
+            t = e[key]
+            L.append(f"| {name} | {t['bets']:,} | {pct(t['flat_roi'], 2)} | {pct(t['kelly_roi'], 2)} "
+                     f"({pv(t['kelly_P'])}) | {note} |")
+        L += ["", f"Quarter Kelly on a fixed (not compounding) bankroll, {e['bets_a_week']:.0f} bets a week "
+              f"(weeks with Pinnacle odds):", "",
+              "| Bankroll | Mean stake | Staked a week | Profit a week | A season | "
+              "After 4 / 13 / 26 / 52 betting weeks: mean (90% range), chance of being behind |",
+              "|---|---|---|---|---|---|"]
+        for bank, t in e["money_fixed_bankroll"].items():
+            aw = {n: t[f"after_{n}_weeks"] for n in (4, 13, 26, 52)}
+            parts = "; ".join(f"{n}: {usd(a['mean'])} ({usd(a['p5'])} to {usd(a['p95'])}), "
+                              f"{a['share_losing'] * 100:.0f}%" for n, a in aw.items())
+            L.append(f"| ${int(bank):,} | {usd(t['mean_stake'])} | {usd(t['staked_a_week'])} | "
+                     f"{usd(t['profit_a_week'])} | {usd(t['a_season'])} | {parts} |")
     with open(os.path.join(HERE, "TABLES.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))

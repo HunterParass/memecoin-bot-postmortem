@@ -3,7 +3,7 @@
 # Each source gets its own new, empty folder under $1. Gentle pace: about one request a second.
 # Usage: bash fetch.sh <scratch-root> [source ...]   (sources: fd bench; default both; fd is ~308 files, ~6 min)
 #   fd    football-data.co.uk main-league files, seasons 2012/13 - 2025/26 (mmz4281/<season>/<league>.csv)
-#   bench daily prices for the comparison: SPY (Yahoo chart API, one request), BTC and SOL (Binance public data)
+#   bench daily prices for the comparison: SPY (stockanalysis.com, one request), BTC and SOL (Binance public data)
 set -euo pipefail
 ROOT=${1:?usage: fetch.sh <scratch-root> [source ...]}
 shift
@@ -35,13 +35,12 @@ if want fd; then d=$(newdir fd)
 fi
 
 if want bench; then d=$(newdir bench)
-  NOW=$(date -u +%s)
-  for i in $(seq 1 6); do
-    h=query$((1 + i % 2)).finance.yahoo.com
-    if curl -sS -f -m 120 -A "$UA" -o "$d/SPY.json" \
-      "https://$h/v8/finance/chart/SPY?period1=1577836800&period2=$NOW&interval=1d&events=div,split"; then break; fi
-    rm -f "$d/SPY.json"; echo "yahoo retry $i" >&2; sleep 60
-  done
+  # SPY with the dividend-adjusted close ("a"); Yahoo answered 429 on Nov 30, so it is not used. The daily
+  # history only goes back 5 years, so the monthly one (10 years) covers the window's start.
+  get "https://stockanalysis.com/api/symbol/e/spy/history?range=10Y&period=Daily" "$d/spy.json"
+  sleep 1
+  get "https://stockanalysis.com/api/symbol/e/spy/history?range=10Y&period=Monthly" "$d/spy_m.json"
+  sleep 1
   for sym in BTCUSDT SOLUSDT; do
     m=2020-07; [ $sym = SOLUSDT ] && m=2020-08
     while [[ "$m" < "2026-07" ]]; do

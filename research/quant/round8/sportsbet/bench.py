@@ -14,12 +14,18 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STAKING_YIELD = 0.05  # about 5% a year for staked SOL, the owner's working figure
+PINNACLE_END = "2026-01-14"  # the last date with Pinnacle odds in the files (top divisions; coverage check)
 
 
 def spy(folder):
-    j = json.load(open(os.path.join(folder, "SPY.json")))["chart"]["result"][0]
-    s = pd.Series(j["indicators"]["adjclose"][0]["adjclose"], index=pd.to_datetime(j["timestamp"], unit="s"))
-    return s.dropna().sort_index()
+    """stockanalysis.com history; "a" is the dividend-adjusted close (total return). The daily file covers only the
+    last 5 years, so monthly closes (dated at each month's last day) fill in before it."""
+    rows = json.load(open(os.path.join(folder, "spy.json")))["data"]
+    d = pd.Series([r["a"] for r in rows], index=pd.to_datetime([r["t"] for r in rows])).dropna().sort_index()
+    rows = json.load(open(os.path.join(folder, "spy_m.json")))["data"]
+    m = pd.Series([r["a"] for r in rows],
+                  index=pd.to_datetime([r["t"] for r in rows]) + pd.offsets.MonthEnd(0)).dropna().sort_index()
+    return pd.concat([m[m.index < d.index[0]], d])
 
 
 def binance(folder, sym):
@@ -52,12 +58,15 @@ def grow(s, a, b, start=2000.0):
 def main(folder):
     w = json.load(open(os.path.join(HERE, "results.json")))["window"]
     a, b = pd.Timestamp(w["first"]), pd.Timestamp(w["last"]) + pd.Timedelta(days=1)
-    out = {"window": w, "SPY": grow(spy(folder), a, b), "BTC": grow(binance(folder, "BTCUSDT"), a, b),
-           "SOL": grow(binance(folder, "SOLUSDT"), a, b)}
-    sol = dict(out["SOL"])
-    sol["end"] = sol["end"] * (1 + STAKING_YIELD) ** sol["years"]
-    sol["a_year"] = (sol["end"] / 2000) ** (1 / sol["years"]) - 1
-    out["SOL_staked"] = sol
+    series = {"SPY": spy(folder), "BTC": binance(folder, "BTCUSDT"), "SOL": binance(folder, "SOLUSDT")}
+    out = {"window": w, "pinnacle_window_end": PINNACLE_END}
+    for tag, end in (("", b), ("_to_pinnacle_end", pd.Timestamp(PINNACLE_END) + pd.Timedelta(days=1))):
+        for k, s in series.items():
+            out[k + tag] = grow(s, a, end)
+        sol = dict(out["SOL" + tag])
+        sol["end"] = sol["end"] * (1 + STAKING_YIELD) ** sol["years"]
+        sol["a_year"] = (sol["end"] / 2000) ** (1 / sol["years"]) - 1
+        out["SOL_staked" + tag] = sol
     with open(os.path.join(HERE, "bench.json"), "w") as fh:
         json.dump(out, fh, indent=1)
     print(json.dumps(out, indent=1))
