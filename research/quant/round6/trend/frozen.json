@@ -1,0 +1,60 @@
+{
+ "FABER": {
+  "params": "n=12",
+  "best_by_sharpe": "n=12",
+  "tuned_on": "French US market 1927-07-02 to 2005-12-30"
+ },
+ "MA": {
+  "params": "n=100",
+  "best_by_sharpe": "n=100",
+  "tuned_on": "French US market 1927-03-05 to 1989-12-29"
+ },
+ "ABS": {
+  "params": "months=12",
+  "best_by_sharpe": "months=12",
+  "tuned_on": "French US market 1927-08-02 to 2012-12-31"
+ },
+ "VOL": {
+  "params": "window=21,target=0.1",
+  "best_by_sharpe": "window=21,target=0.1",
+  "tuned_on": "French US market 1926-10-02 to 2015-12-31"
+ },
+ "GEM": {
+  "params": "months=6",
+  "best_by_sharpe": "months=6",
+  "tuned_on": "French US / developed ex-US / VBMFX 1991-08-02 to 2013-12-31"
+ },
+ "CMA": {
+  "params": "n=50",
+  "best_by_sharpe": "n=50",
+  "average_sharpe": {
+   "n=20": 1.0920785984754893,
+   "n=50": 1.2064527393809783,
+   "n=100": 1.0459543440832204,
+   "n=200": 1.0598010220584189
+  },
+  "tuned_on": "BTCUSDT 2018-03-06 to 2023-11-30; ETHUSDT 2018-03-06 to 2023-11-30; SOLUSDT 2021-02-28 to 2023-11-30"
+ },
+ "CX": {
+  "params": "fast=100,slow=200",
+  "best_by_sharpe": "fast=100,slow=200",
+  "average_sharpe": {
+   "fast=20,slow=50": 1.0659854409167349,
+   "fast=50,slow=100": 0.7428225713863418,
+   "fast=50,slow=200": 0.9069439218867533,
+   "fast=100,slow=200": 1.0740705207068955
+  },
+  "tuned_on": "BTCUSDT 2018-03-06 to 2023-11-30; ETHUSDT 2018-03-06 to 2023-11-30; SOLUSDT 2021-02-28 to 2023-11-30"
+ },
+ "CVOL": {
+  "params": "window=30,target=0.4",
+  "best_by_sharpe": "window=30,target=0.4",
+  "average_sharpe": {
+   "window=30,target=0.4": 0.9040580477438068,
+   "window=30,target=0.6": 0.8754877842716686,
+   "window=90,target=0.4": 0.8473334287324027,
+   "window=90,target=0.6": 0.8289499612123897
+  },
+  "tuned_on": "BTCUSDT 2017-12-02 to 2023-11-30; ETHUSDT 2017-12-02 to 2023-11-30; SOLUSDT 2020-12-02 to 2023-11-30"
+ }
+}
