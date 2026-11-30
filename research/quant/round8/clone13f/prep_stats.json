@@ -1,0 +1,14 @@
+{
+ "calendar": {
+  "first": "2011-12-01",
+  "last": "2026-11-27",
+  "days": 3769,
+  "rule_not_in_spy": [],
+  "spy_not_in_rule": []
+ },
+ "symbols": 692,
+ "adjust_flags": 8,
+ "jumps": [],
+ "sp_companies_with_prices": 605,
+ "sp_companies_usable": 621
+}

@@ -21,7 +21,7 @@ import score as sc  # noqa: E402
 def main():
     out = {}
     ws = sc.cal_index(dt.date(2015, 12, 31))
-    fis = [sc.cal_index(build.fday(q)) for q in build.quarter_ends(dt.date(2015, 9, 30), dt.date(2026, 9, 30))]
+    fis = [sc.cal_index(build.fday(q)) for q in build.quarter_ends(dt.date(2015, 12, 31), dt.date(2026, 9, 30))]
     # 1
     forms = [(fi, [('SPY', sc.SPY, 1.0)]) for fi in fis]
     val, info = sc.simulate(forms)

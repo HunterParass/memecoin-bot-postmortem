@@ -25,6 +25,7 @@ import mapping  # noqa: E402
 Y = common.S + 'yahoo/'
 W = common.S + 'work/'
 END = dt.date(2026, 11, 27)
+CUT = {'PARA': dt.date(2025, 8, 7)}  # Amendment 8: Paramount stopped trading (Skydance merger); later rows are junk
 
 
 def load(sym):
@@ -113,10 +114,13 @@ def main():
                 val[i] = v
             elif last_i is not None and i - last_i <= 5:
                 val[i] = v
+        if s in CUT:
+            val[np.array(cal) >= CUT[s]] = np.nan
+            ACT[np.array(cal) >= CUT[s], j] = np.nan
         V[:, j] = val
     stats['symbols'] = len(syms)
     stats['adjust_flags'] = len(flags)
-    stats['jumps'] = jumps
+    stats['jumps'] = [x for x in jumps if x[0] != '^IRX' and not (x[0] in CUT and x[1] >= str(CUT[x[0]]))]
     with open(common.HERE + 'adjust_flags.csv', 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['symbol', 'date', 'r_adjusted', 'r_close_plus_dividend'])
