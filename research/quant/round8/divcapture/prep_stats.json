@@ -1,0 +1,29 @@
+{
+ "spy_dividends_source": "yahoo",
+ "days": [
+  "2016-11-28",
+  "2026-11-25",
+  2513
+ ],
+ "spy_dividends": 40,
+ "member_tickers": 726,
+ "companies_kept": 585,
+ "left_out": 137,
+ "left_out_reasons": {
+  "drop": 5,
+  "reused_ticker": 2,
+  "no_sec_match": 130
+ },
+ "nasdaq_non_nasdaq": 402,
+ "nasdaq_served_with_dividends_since_2016": 118,
+ "etfs": [
+  "QYLD",
+  "KBWD",
+  "KBWY",
+  "PEY",
+  "SRET",
+  "PFF"
+ ],
+ "events_raw": 4667,
+ "candidate_factors": 162
+}
