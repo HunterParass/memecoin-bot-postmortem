@@ -1,0 +1,125 @@
+{
+ "BTC": {
+  "first": "2019-12-01",
+  "last": "2026-11-29",
+  "bars": 3678315,
+  "expected": 3680640,
+  "missing": 2325,
+  "duplicates": 0,
+  "largest_gaps": [
+   {
+    "at": "2020-02-19",
+    "minutes": 355
+   },
+   {
+    "at": "2021-04-25",
+    "minutes": 285
+   },
+   {
+    "at": "2021-08-13",
+    "minutes": 271
+   },
+   {
+    "at": "2020-12-21",
+    "minutes": 231
+   },
+   {
+    "at": "2020-06-28",
+    "minutes": 211
+   }
+  ],
+  "tick_changes": [],
+  "first_tick": 0.01,
+  "bad_ohlc": 0,
+  "nonpositive": 0,
+  "daily_first": "2017-08-17",
+  "daily_days": 3392,
+  "daily_missing": 0,
+  "last_bar_minute": "2026-11-29 23:59"
+ },
+ "ETH": {
+  "first": "2019-12-01",
+  "last": "2026-11-29",
+  "bars": 3678314,
+  "expected": 3680640,
+  "missing": 2326,
+  "duplicates": 0,
+  "largest_gaps": [
+   {
+    "at": "2020-02-19",
+    "minutes": 355
+   },
+   {
+    "at": "2021-04-25",
+    "minutes": 285
+   },
+   {
+    "at": "2021-08-13",
+    "minutes": 271
+   },
+   {
+    "at": "2020-12-21",
+    "minutes": 232
+   },
+   {
+    "at": "2020-06-28",
+    "minutes": 211
+   }
+  ],
+  "tick_changes": [],
+  "first_tick": 0.01,
+  "bad_ohlc": 0,
+  "nonpositive": 0,
+  "daily_first": "2017-08-17",
+  "daily_days": 3392,
+  "daily_missing": 0,
+  "last_bar_minute": "2026-11-29 23:59"
+ },
+ "SOL": {
+  "first": "2020-08-11",
+  "last": "2026-11-29",
+  "bars": 3313095,
+  "expected": 3314520,
+  "missing": 1425,
+  "duplicates": 0,
+  "largest_gaps": [
+   {
+    "at": "2021-04-25",
+    "minutes": 285
+   },
+   {
+    "at": "2021-08-13",
+    "minutes": 271
+   },
+   {
+    "at": "2020-12-21",
+    "minutes": 232
+   },
+   {
+    "at": "2021-04-20",
+    "minutes": 151
+   },
+   {
+    "at": "2021-09-29",
+    "minutes": 121
+   }
+  ],
+  "tick_changes": [
+   {
+    "at": "2021-05-01",
+    "tick": 0.001
+   },
+   {
+    "at": "2021-09-01",
+    "tick": 0.01
+   }
+  ],
+  "first_tick": 0.0001,
+  "bad_ohlc": 0,
+  "nonpositive": 0,
+  "daily_first": "2020-08-11",
+  "daily_days": 2302,
+  "daily_missing": 0,
+  "last_bar_minute": "2026-11-29 23:59"
+ }
+}
