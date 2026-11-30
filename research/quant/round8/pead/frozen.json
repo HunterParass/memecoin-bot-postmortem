@@ -1,0 +1,11 @@
+{
+ "headline_rule": "V5",
+ "chosen_from": "fitting years, highest mean excess over the null",
+ "both_means_positive_on_fit": [
+  "V2",
+  "V3",
+  "V4",
+  "V5"
+ ],
+ "bar_P": 0.01
+}
