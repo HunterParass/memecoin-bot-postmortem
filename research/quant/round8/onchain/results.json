@@ -1,0 +1,1747 @@
+{
+ "run": "scored",
+ "started_utc": "2026-11-30T20:33:14.433054+00:00",
+ "period": [
+  "2020-12-01",
+  "2026-11-29"
+ ],
+ "days": 2190,
+ "lump": {
+  "hold_btc": {
+   "end_value": 6060.2453,
+   "cagr": 0.2029,
+   "sharpe": 0.5515,
+   "max_dd": -0.7667,
+   "max_dd_dollars_on_2000": -1533.3763,
+   "months_mostly_tbills": 0,
+   "months": 72,
+   "share_days_in_btc": 1.0,
+   "trades": 1.0,
+   "trades_per_year": 0.1667
+  },
+  "dca_same_money": {
+   "end_value": 2973.5701,
+   "cagr": 0.0683,
+   "sharpe": 0.2597,
+   "max_dd": -0.4923,
+   "max_dd_dollars_on_2000": -984.5418,
+   "months_mostly_tbills": 35,
+   "months": 72,
+   "share_days_in_btc": 0.5258,
+   "trades": 313,
+   "trades_per_year": 52.1667
+  },
+  "tbills_only": {
+   "end_value": 2431.1812,
+   "cagr": 0.0331,
+   "sharpe": NaN,
+   "max_dd": 0.0,
+   "max_dd_dollars_on_2000": 0.0,
+   "months_mostly_tbills": 72,
+   "months": 72,
+   "share_days_in_btc": 0.0,
+   "trades": 0.0,
+   "trades_per_year": 0.0
+  },
+  "v1_mvrv_bands": {
+   "end_value": 10765.4768,
+   "cagr": 0.3238,
+   "sharpe": 0.7956,
+   "max_dd": -0.5311,
+   "max_dd_dollars_on_2000": -1062.2819,
+   "months_mostly_tbills": 17,
+   "months": 72,
+   "share_days_in_btc": 0.7612,
+   "trades": 3.0,
+   "trades_per_year": 0.5,
+   "switches": [
+    {
+     "date": "2020-12-01",
+     "to": "BTC",
+     "close_before": 19664.4076,
+     "mvrv_known": 2.4585,
+     "puell_known": 1.394
+    },
+    {
+     "date": "2021-01-08",
+     "to": "T-bills",
+     "close_before": 39215.6511,
+     "mvrv_known": 3.601,
+     "puell_known": 3.0952
+    },
+    {
+     "date": "2022-06-15",
+     "to": "BTC",
+     "close_before": 22072.8663,
+     "mvrv_known": 0.9624,
+     "puell_known": 0.4636
+    }
+   ]
+  },
+  "v1_alt_sell_3.7": {
+   "end_value": 11193.6353,
+   "cagr": 0.3325,
+   "sharpe": 0.8106,
+   "max_dd": -0.5311,
+   "max_dd_dollars_on_2000": -1062.2819,
+   "months_mostly_tbills": 17,
+   "months": 72,
+   "share_days_in_btc": 0.7616,
+   "trades": 3.0,
+   "trades_per_year": 0.5,
+   "switches": [
+    {
+     "date": "2020-12-01",
+     "to": "BTC",
+     "close_before": 19664.4076,
+     "mvrv_known": 2.4585,
+     "puell_known": 1.394
+    },
+    {
+     "date": "2021-01-09",
+     "to": "T-bills",
+     "close_before": 40775.4046,
+     "mvrv_known": 3.742,
+     "puell_known": 3.1265
+    },
+    {
+     "date": "2022-06-15",
+     "to": "BTC",
+     "close_before": 22072.8663,
+     "mvrv_known": 0.9624,
+     "puell_known": 0.4636
+    }
+   ]
+  },
+  "v4_puell_bands": {
+   "end_value": 6060.2453,
+   "cagr": 0.2029,
+   "sharpe": 0.5515,
+   "max_dd": -0.7667,
+   "max_dd_dollars_on_2000": -1533.3763,
+   "months_mostly_tbills": 0,
+   "months": 72,
+   "share_days_in_btc": 1.0,
+   "trades": 1.0,
+   "trades_per_year": 0.1667,
+   "switches": [
+    {
+     "date": "2020-12-01",
+     "to": "BTC",
+     "close_before": 19664.4076,
+     "mvrv_known": 2.4585,
+     "puell_known": 1.394
+    }
+   ]
+  },
+  "v5_halving": {
+   "end_value": 12718.3918,
+   "cagr": 0.3611,
+   "sharpe": 0.8985,
+   "max_dd": -0.5308,
+   "max_dd_dollars_on_2000": -1061.6642,
+   "months_mostly_tbills": 43,
+   "months": 72,
+   "share_days_in_btc": 0.4082,
+   "trades": 4.0,
+   "trades_per_year": 0.6667,
+   "switches": [
+    {
+     "date": "2020-12-01",
+     "to": "BTC",
+     "close_before": 19664.4076,
+     "mvrv_known": 2.4585,
+     "puell_known": 1.394
+    },
+    {
+     "date": "2021-11-12",
+     "to": "T-bills",
+     "close_before": 64962.9313,
+     "mvrv_known": 2.7211,
+     "puell_known": 1.5492
+    },
+    {
+     "date": "2024-04-21",
+     "to": "BTC",
+     "close_before": 64907.9928,
+     "mvrv_known": 2.2295,
+     "puell_known": 1.6785
+    },
+    {
+     "date": "2025-10-21",
+     "to": "T-bills",
+     "close_before": 110640.2495,
+     "mvrv_known": 1.9659,
+     "puell_known": 1.0304
+    }
+   ]
+  },
+  "v5_alt_12m": {
+   "end_value": 8705.0118,
+   "cagr": 0.2778,
+   "sharpe": 0.8467,
+   "max_dd": -0.2805,
+   "max_dd_dollars_on_2000": -560.9806,
+   "months_mostly_tbills": 55,
+   "months": 72,
+   "share_days_in_btc": 0.2406,
+   "trades": 4.0,
+   "trades_per_year": 0.6667,
+   "switches": [
+    {
+     "date": "2020-12-01",
+     "to": "BTC",
+     "close_before": 19664.4076,
+     "mvrv_known": 2.4585,
+     "puell_known": 1.394
+    },
+    {
+     "date": "2021-05-12",
+     "to": "T-bills",
+     "close_before": 56612.1026,
+     "mvrv_known": 2.7821,
+     "puell_known": 2.6789
+    },
+    {
+     "date": "2024-04-21",
+     "to": "BTC",
+     "close_before": 64907.9928,
+     "mvrv_known": 2.2295,
+     "puell_known": 1.6785
+    },
+    {
+     "date": "2025-04-21",
+     "to": "T-bills",
+     "close_before": 85101.7462,
+     "mvrv_known": 1.9435,
+     "puell_known": 1.0589
+    }
+   ]
+  },
+  "v5_alt_24m": {
+   "end_value": 3787.7243,
+   "cagr": 0.1123,
+   "sharpe": 0.3892,
+   "max_dd": -0.6163,
+   "max_dd_dollars_on_2000": -1232.6241,
+   "months_mostly_tbills": 31,
+   "months": 72,
+   "share_days_in_btc": 0.574,
+   "trades": 4.0,
+   "trades_per_year": 0.6667,
+   "switches": [
+    {
+     "date": "2020-12-01",
+     "to": "BTC",
+     "close_before": 19664.4076,
+     "mvrv_known": 2.4585,
+     "puell_known": 1.394
+    },
+    {
+     "date": "2022-05-12",
+     "to": "T-bills",
+     "close_before": 28796.5568,
+     "mvrv_known": 1.2822,
+     "puell_known": 0.7295
+    },
+    {
+     "date": "2024-04-21",
+     "to": "BTC",
+     "close_before": 64907.9928,
+     "mvrv_known": 2.2295,
+     "puell_known": 1.6785
+    },
+    {
+     "date": "2026-04-21",
+     "to": "T-bills",
+     "close_before": 75814.1453,
+     "mvrv_known": 1.3635,
+     "puell_known": 0.8338
+    }
+   ]
+  },
+  "v3_lump_wait_then_hold": {
+   "end_value": 5414.9211,
+   "cagr": 0.1806,
+   "sharpe": 0.5295,
+   "max_dd": -0.5311,
+   "max_dd_dollars_on_2000": -1062.2819,
+   "months_mostly_tbills": 18,
+   "months": 72,
+   "share_days_in_btc": 0.7438,
+   "trades": 1.0,
+   "trades_per_year": 0.1667
+  }
+ },
+ "dca": {
+  "plain_dca": {
+   "end_value": 43865.7018,
+   "put_in": 31300.0,
+   "coins_value_end": 43865.7018,
+   "cash_end": 0.0,
+   "money_weighted_yearly": 0.1125,
+   "twr_cagr": 0.2105,
+   "sharpe_twr": 0.5627,
+   "twr_max_dd": -0.767,
+   "worst_paper_loss_dollars": -5385.011,
+   "worst_paper_loss_pct_of_put_in": -0.5228,
+   "share_value_in_btc_avg": 1.0,
+   "buys": 313
+  },
+  "v2_scaled_dca": {
+   "end_value": 45949.8023,
+   "put_in": 31300.0,
+   "coins_value_end": 45949.8023,
+   "cash_end": 0.0,
+   "money_weighted_yearly": 0.1281,
+   "twr_cagr": 0.2018,
+   "sharpe_twr": 0.5544,
+   "twr_max_dd": -0.6927,
+   "worst_paper_loss_dollars": -4859.9303,
+   "worst_paper_loss_pct_of_put_in": -0.4765,
+   "share_value_in_btc_avg": 0.9148,
+   "weeks_buying": 310,
+   "weeks_by_multiplier": {
+    "3": 26,
+    "2": 86,
+    "1": 160,
+    "0.5": 38,
+    "0": 3
+   }
+  },
+  "v3_floor_dca": {
+   "end_value": 53940.8836,
+   "put_in": 31300.0,
+   "coins_value_end": 32605.0361,
+   "cash_end": 21335.8476,
+   "money_weighted_yearly": 0.182,
+   "twr_cagr": 0.1748,
+   "sharpe_twr": 0.5412,
+   "twr_max_dd": -0.4233,
+   "worst_paper_loss_dollars": -2786.928,
+   "worst_paper_loss_pct_of_put_in": -0.2732,
+   "share_value_in_btc_avg": 0.6182,
+   "weeks_buying": 32
+  },
+  "v3_alt_X_1.0": {
+   "end_value": 53264.2394,
+   "put_in": 31300.0,
+   "coins_value_end": 31335.0096,
+   "cash_end": 21929.2297,
+   "money_weighted_yearly": 0.1778,
+   "twr_cagr": 0.1712,
+   "sharpe_twr": 0.5356,
+   "twr_max_dd": -0.4168,
+   "worst_paper_loss_dollars": -2764.41,
+   "worst_paper_loss_pct_of_put_in": -0.271,
+   "share_value_in_btc_avg": 0.6063,
+   "weeks_buying": 26
+  },
+  "v3_alt_X_1.2": {
+   "end_value": 52542.4934,
+   "put_in": 31300.0,
+   "coins_value_end": 52542.4934,
+   "cash_end": 0.0,
+   "money_weighted_yearly": 0.1732,
+   "twr_cagr": 0.1707,
+   "sharpe_twr": 0.5227,
+   "twr_max_dd": -0.4464,
+   "worst_paper_loss_dollars": -2794.1103,
+   "worst_paper_loss_pct_of_put_in": -0.2739,
+   "share_value_in_btc_avg": 0.6642,
+   "weeks_buying": 44
+  }
+ },
+ "tests": {
+  "v1_mvrv_bands": {
+   "cagr_vs_hold": {
+    "diff": 0.1209,
+    "p_boot": 0.2285,
+    "ci90": [
+     -0.2178,
+     0.3972
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": 0.244,
+    "p_boot": 0.1834,
+    "ci90": [
+     -0.2074,
+     0.7026
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.2555,
+    "p_boot": 0.0859,
+    "ci90": [
+     0.0428,
+     0.5795
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.5359,
+    "p_boot": 0.0469,
+    "ci90": [
+     0.1147,
+     1.0619
+    ]
+   },
+   "random": {
+    "p_cagr": 0.226,
+    "p_sharpe": 0.1681,
+    "median_cagr": 0.1739,
+    "median_sharpe": 0.5053,
+    "spells": 3
+   },
+   "passes": false
+  },
+  "v4_puell_bands": {
+   "cagr_vs_hold": {
+    "diff": 0.0,
+    "p_boot": 1.0,
+    "ci90": [
+     0.0,
+     0.0
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": 0.0,
+    "p_boot": 1.0,
+    "ci90": [
+     0.0,
+     0.0
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.1346,
+    "p_boot": 0.2845,
+    "ci90": [
+     -0.1708,
+     0.6011
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.2918,
+    "p_boot": 0.1971,
+    "ci90": [
+     -0.2555,
+     0.8872
+    ]
+   },
+   "random": {
+    "p_cagr": 1.0,
+    "p_sharpe": 1.0,
+    "median_cagr": 0.2029,
+    "median_sharpe": 0.5515,
+    "spells": 1
+   },
+   "passes": false
+  },
+  "v5_halving": {
+   "cagr_vs_hold": {
+    "diff": 0.1582,
+    "p_boot": 0.2456,
+    "ci90": [
+     -0.284,
+     0.5284
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": 0.347,
+    "p_boot": 0.1813,
+    "ci90": [
+     -0.2809,
+     0.9793
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.2928,
+    "p_boot": 0.1321,
+    "ci90": [
+     -0.0629,
+     0.7695
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.6388,
+    "p_boot": 0.1223,
+    "ci90": [
+     -0.2232,
+     1.5469
+    ]
+   },
+   "random": {
+    "p_cagr": 0.1793,
+    "p_sharpe": 0.1832,
+    "median_cagr": 0.144,
+    "median_sharpe": 0.4547,
+    "spells": 4
+   },
+   "passes": false
+  },
+  "v1_alt_sell_3.7": {
+   "cagr_vs_hold": {
+    "diff": 0.1295,
+    "p_boot": 0.2149,
+    "ci90": [
+     -0.2058,
+     0.4075
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": 0.2591,
+    "p_boot": 0.1702,
+    "ci90": [
+     -0.1916,
+     0.7209
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.2641,
+    "p_boot": 0.0873,
+    "ci90": [
+     0.0438,
+     0.6032
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.5509,
+    "p_boot": 0.0488,
+    "ci90": [
+     0.1152,
+     1.0973
+    ]
+   },
+   "random": {
+    "p_cagr": 0.1952,
+    "p_sharpe": 0.1396,
+    "median_cagr": 0.1623,
+    "median_sharpe": 0.4863,
+    "spells": 3
+   }
+  },
+  "v5_alt_12m": {
+   "cagr_vs_hold": {
+    "diff": 0.0748,
+    "p_boot": 0.3865,
+    "ci90": [
+     -0.4104,
+     0.4583
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": 0.2951,
+    "p_boot": 0.2278,
+    "ci90": [
+     null,
+     null
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.2094,
+    "p_boot": 0.1761,
+    "ci90": [
+     -0.113,
+     0.6231
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.587,
+    "p_boot": 0.138,
+    "ci90": [
+     null,
+     null
+    ]
+   },
+   "random": {
+    "p_cagr": 0.2213,
+    "p_sharpe": 0.193,
+    "median_cagr": 0.1888,
+    "median_sharpe": 0.5864,
+    "spells": 4
+   }
+  },
+  "v5_alt_24m": {
+   "cagr_vs_hold": {
+    "diff": -0.0906,
+    "p_boot": 0.6957,
+    "ci90": [
+     -0.4525,
+     0.1775
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": -0.1623,
+    "p_boot": 0.7105,
+    "ci90": [
+     -0.6717,
+     0.2905
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.044,
+    "p_boot": 0.4058,
+    "ci90": [
+     -0.2626,
+     0.4656
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.1296,
+    "p_boot": 0.3811,
+    "ci90": [
+     -0.673,
+     0.9728
+    ]
+   },
+   "random": {
+    "p_cagr": 0.7982,
+    "p_sharpe": 0.8015,
+    "median_cagr": 0.2257,
+    "median_sharpe": 0.5988,
+    "spells": 4
+   }
+  },
+  "v3_lump_wait_then_hold": {
+   "cagr_vs_hold": {
+    "diff": -0.0224,
+    "p_boot": 0.548,
+    "ci90": [
+     -0.4688,
+     0.3049
+    ]
+   },
+   "sharpe_vs_hold": {
+    "diff": -0.022,
+    "p_boot": 0.5294,
+    "ci90": [
+     -0.6304,
+     0.5515
+    ]
+   },
+   "cagr_vs_dca": {
+    "diff": 0.1122,
+    "p_boot": 0.1309,
+    "ci90": [
+     -0.006,
+     0.2937
+    ]
+   },
+   "sharpe_vs_dca": {
+    "diff": 0.2698,
+    "p_boot": 0.0433,
+    "ci90": [
+     0.0248,
+     0.5283
+    ]
+   },
+   "random": {
+    "p_cagr": 1.0,
+    "p_sharpe": 1.0,
+    "median_cagr": 0.1806,
+    "median_sharpe": 0.5295,
+    "spells": 2
+   }
+  },
+  "v2_scaled_dca": {
+   "logratio_vs_plain": {
+    "diff": 0.0464,
+    "p_boot": 0.0001,
+    "ci90": [
+     -0.0307,
+     0.0222
+    ]
+   },
+   "sharpe_vs_plain": {
+    "diff": -0.0083,
+    "p_boot": 0.9243,
+    "ci90": [
+     -0.0264,
+     0.0415
+    ]
+   },
+   "random": {
+    "p_end_value": 0.0014,
+    "p_sharpe": 0.6044,
+    "median_end_value": 43750.3764,
+    "median_sharpe": 0.5593,
+    "spells": 33
+   },
+   "passes": false
+  },
+  "v3_floor_dca": {
+   "logratio_vs_plain": {
+    "diff": 0.2068,
+    "p_boot": 0.0371,
+    "ci90": [
+     -0.8505,
+     0.3687
+    ]
+   },
+   "sharpe_vs_plain": {
+    "diff": -0.0215,
+    "p_boot": 0.4995,
+    "ci90": [
+     -0.5752,
+     0.3219
+    ]
+   },
+   "random": {
+    "p_end_value": 0.0889,
+    "p_sharpe": 0.135,
+    "median_end_value": 41505.3574,
+    "median_sharpe": 0.2883,
+    "spells": 7
+   },
+   "passes": false
+  },
+  "v3_alt_X_1.0": {
+   "logratio_vs_plain": {
+    "diff": 0.1941,
+    "p_boot": 0.0485,
+    "ci90": [
+     -0.974,
+     0.383
+    ]
+   },
+   "sharpe_vs_plain": {
+    "diff": -0.0271,
+    "p_boot": 0.496,
+    "ci90": [
+     -0.6632,
+     0.3209
+    ]
+   },
+   "random": {
+    "p_end_value": 0.0853,
+    "p_sharpe": 0.1412,
+    "median_end_value": 41747.8352,
+    "median_sharpe": 0.2985,
+    "spells": 9
+   }
+  },
+  "v3_alt_X_1.2": {
+   "logratio_vs_plain": {
+    "diff": 0.1805,
+    "p_boot": 0.0195,
+    "ci90": [
+     -0.4274,
+     0.2704
+    ]
+   },
+   "sharpe_vs_plain": {
+    "diff": -0.0399,
+    "p_boot": 0.7196,
+    "ci90": [
+     -0.3287,
+     0.2893
+    ]
+   },
+   "random": {
+    "p_end_value": 0.0695,
+    "p_sharpe": 0.1418,
+    "median_end_value": 41604.1416,
+    "median_sharpe": 0.3026,
+    "spells": 14
+   }
+  }
+ },
+ "verdict_count": {
+  "passed": 0,
+  "k": 5
+ },
+ "cycles": {
+  "C0": {
+   "period": [
+    "2010-07-19",
+    "2012-11-28"
+   ],
+   "hold_btc": {
+    "end_value": 286886.3545,
+    "cagr": 7.1489,
+    "sharpe": 2.1613,
+    "max_dd": -0.9275,
+    "max_dd_dollars_on_2000": -1854.9727,
+    "months_mostly_tbills": 0,
+    "months": 29,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.4225
+   },
+   "dca_same_money": {
+    "end_value": 58451.4628,
+    "cagr": 3.1612,
+    "sharpe": 1.8061,
+    "max_dd": -0.9206,
+    "max_dd_dollars_on_2000": -1841.1632,
+    "months_mostly_tbills": 7,
+    "months": 29,
+    "share_days_in_btc": 0.7817,
+    "trades": 124,
+    "trades_per_year": 52.3843
+   },
+   "v1_mvrv_bands": {
+    "end_value": 5197.7129,
+    "cagr": 0.497,
+    "sharpe": 0.9336,
+    "max_dd": -0.6575,
+    "max_dd_dollars_on_2000": -1315.0543,
+    "months_mostly_tbills": 14,
+    "months": 29,
+    "share_days_in_btc": 0.515,
+    "trades": 1.0,
+    "trades_per_year": 0.4225
+   },
+   "v1_alt_sell_3.7": {
+    "end_value": 5197.7129,
+    "cagr": 0.497,
+    "sharpe": 0.9336,
+    "max_dd": -0.6575,
+    "max_dd_dollars_on_2000": -1315.0543,
+    "months_mostly_tbills": 14,
+    "months": 29,
+    "share_days_in_btc": 0.515,
+    "trades": 1.0,
+    "trades_per_year": 0.4225
+   },
+   "v4_puell_bands": {
+    "end_value": 5917.1155,
+    "cagr": 0.5813,
+    "sharpe": 1.0342,
+    "max_dd": -0.4955,
+    "max_dd_dollars_on_2000": -990.9795,
+    "months_mostly_tbills": 15,
+    "months": 29,
+    "share_days_in_btc": 0.478,
+    "trades": 1.0,
+    "trades_per_year": 0.4225
+   },
+   "v5_halving": {
+    "end_value": 2003.5935,
+    "cagr": 0.0008,
+    "sharpe": NaN,
+    "max_dd": 0.0,
+    "max_dd_dollars_on_2000": 0.0,
+    "months_mostly_tbills": 29,
+    "months": 29,
+    "share_days_in_btc": 0.0,
+    "trades": 0.0,
+    "trades_per_year": 0.0
+   },
+   "plain_dca": {
+    "end_value": 362386.6518,
+    "put_in": 12400.0,
+    "coins_value_end": 362386.6518,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 7.1866,
+    "twr_cagr": 7.3647,
+    "sharpe_twr": 2.1796,
+    "twr_max_dd": -0.9275,
+    "worst_paper_loss_dollars": -64.3348,
+    "worst_paper_loss_pct_of_put_in": -0.0715,
+    "share_value_in_btc_avg": 1.0
+   },
+   "v2_scaled_dca": {
+    "end_value": 58376.9861,
+    "put_in": 12400.0,
+    "coins_value_end": 58376.9861,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 1.9597,
+    "twr_cagr": 1.8266,
+    "sharpe_twr": 1.5485,
+    "twr_max_dd": -0.8898,
+    "worst_paper_loss_dollars": 0.0,
+    "worst_paper_loss_pct_of_put_in": 0.0,
+    "share_value_in_btc_avg": 0.6826
+   },
+   "v3_floor_dca": {
+    "end_value": 26253.6813,
+    "put_in": 12400.0,
+    "coins_value_end": 23753.1305,
+    "cash_end": 2500.5509,
+    "money_weighted_yearly": 0.7674,
+    "twr_cagr": 0.3331,
+    "sharpe_twr": 0.7742,
+    "twr_max_dd": -0.6576,
+    "worst_paper_loss_dollars": -4326.1975,
+    "worst_paper_loss_pct_of_put_in": -0.618,
+    "share_value_in_btc_avg": 0.5021
+   }
+  },
+  "C1": {
+   "period": [
+    "2012-11-29",
+    "2016-07-09"
+   ],
+   "hold_btc": {
+    "end_value": 105576.0555,
+    "cagr": 1.9969,
+    "sharpe": 1.6378,
+    "max_dd": -0.8452,
+    "max_dd_dollars_on_2000": -1690.4879,
+    "months_mostly_tbills": 0,
+    "months": 45,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.2767
+   },
+   "dca_same_money": {
+    "end_value": 10793.998,
+    "cagr": 0.5944,
+    "sharpe": 1.0304,
+    "max_dd": -0.7931,
+    "max_dd_dollars_on_2000": -1586.1871,
+    "months_mostly_tbills": 11,
+    "months": 45,
+    "share_days_in_btc": 0.7379,
+    "trades": 189,
+    "trades_per_year": 52.301
+   },
+   "v1_mvrv_bands": {
+    "end_value": 15028.2095,
+    "cagr": 0.7473,
+    "sharpe": 1.4032,
+    "max_dd": -0.5844,
+    "max_dd_dollars_on_2000": -1168.7591,
+    "months_mostly_tbills": 19,
+    "months": 45,
+    "share_days_in_btc": 0.5648,
+    "trades": 3.0,
+    "trades_per_year": 0.8302
+   },
+   "v1_alt_sell_3.7": {
+    "end_value": 20776.4069,
+    "cagr": 0.9112,
+    "sharpe": 1.5589,
+    "max_dd": -0.5844,
+    "max_dd_dollars_on_2000": -1168.7591,
+    "months_mostly_tbills": 18,
+    "months": 45,
+    "share_days_in_btc": 0.5724,
+    "trades": 3.0,
+    "trades_per_year": 0.8302
+   },
+   "v4_puell_bands": {
+    "end_value": 21073.4513,
+    "cagr": 0.9187,
+    "sharpe": 1.5616,
+    "max_dd": -0.5844,
+    "max_dd_dollars_on_2000": -1168.7591,
+    "months_mostly_tbills": 18,
+    "months": 45,
+    "share_days_in_btc": 0.5709,
+    "trades": 3.0,
+    "trades_per_year": 0.8302
+   },
+   "v5_halving": {
+    "end_value": 93827.3302,
+    "cagr": 1.9006,
+    "sharpe": 1.715,
+    "max_dd": -0.7124,
+    "max_dd_dollars_on_2000": -1424.8238,
+    "months_mostly_tbills": 26,
+    "months": 45,
+    "share_days_in_btc": 0.4139,
+    "trades": 2.0,
+    "trades_per_year": 0.5534
+   },
+   "plain_dca": {
+    "end_value": 101988.3612,
+    "put_in": 18900.0,
+    "coins_value_end": 101988.3612,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 1.1493,
+    "twr_cagr": 1.9852,
+    "sharpe_twr": 1.6335,
+    "twr_max_dd": -0.8453,
+    "worst_paper_loss_dollars": -2.416,
+    "worst_paper_loss_pct_of_put_in": -0.0048,
+    "share_value_in_btc_avg": 1.0
+   },
+   "v2_scaled_dca": {
+    "end_value": 94803.6079,
+    "put_in": 18900.0,
+    "coins_value_end": 94803.6079,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 1.0885,
+    "twr_cagr": 1.8912,
+    "sharpe_twr": 1.6224,
+    "twr_max_dd": -0.8415,
+    "worst_paper_loss_dollars": -2.416,
+    "worst_paper_loss_pct_of_put_in": -0.0048,
+    "share_value_in_btc_avg": 0.9799
+   },
+   "v3_floor_dca": {
+    "end_value": 34547.9366,
+    "put_in": 18900.0,
+    "coins_value_end": 31145.1422,
+    "cash_end": 3402.7944,
+    "money_weighted_yearly": 0.3574,
+    "twr_cagr": 0.1533,
+    "sharpe_twr": 0.5434,
+    "twr_max_dd": -0.5839,
+    "worst_paper_loss_dollars": -5809.595,
+    "worst_paper_loss_pct_of_put_in": -0.5234,
+    "share_value_in_btc_avg": 0.4779
+   }
+  },
+  "C2": {
+   "period": [
+    "2016-07-10",
+    "2020-05-11"
+   ],
+   "hold_btc": {
+    "end_value": 26317.5759,
+    "cagr": 0.956,
+    "sharpe": 1.2225,
+    "max_dd": -0.8378,
+    "max_dd_dollars_on_2000": -1675.6629,
+    "months_mostly_tbills": 0,
+    "months": 47,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.2603
+   },
+   "dca_same_money": {
+    "end_value": 7120.397,
+    "cagr": 0.3918,
+    "sharpe": 0.8217,
+    "max_dd": -0.7808,
+    "max_dd_dollars_on_2000": -1561.5151,
+    "months_mostly_tbills": 12,
+    "months": 47,
+    "share_days_in_btc": 0.6816,
+    "trades": 201,
+    "trades_per_year": 52.3288
+   },
+   "v1_mvrv_bands": {
+    "end_value": 16831.3988,
+    "cagr": 0.7412,
+    "sharpe": 1.2325,
+    "max_dd": -0.6145,
+    "max_dd_dollars_on_2000": -1228.9301,
+    "months_mostly_tbills": 18,
+    "months": 47,
+    "share_days_in_btc": 0.6213,
+    "trades": 3.0,
+    "trades_per_year": 0.781
+   },
+   "v1_alt_sell_3.7": {
+    "end_value": 105342.8808,
+    "cagr": 1.8067,
+    "sharpe": 1.8297,
+    "max_dd": -0.6145,
+    "max_dd_dollars_on_2000": -1228.9301,
+    "months_mostly_tbills": 12,
+    "months": 47,
+    "share_days_in_btc": 0.7518,
+    "trades": 3.0,
+    "trades_per_year": 0.781
+   },
+   "v4_puell_bands": {
+    "end_value": 61448.691,
+    "cagr": 1.4392,
+    "sharpe": 1.6512,
+    "max_dd": -0.6145,
+    "max_dd_dollars_on_2000": -1228.9301,
+    "months_mostly_tbills": 12,
+    "months": 47,
+    "share_days_in_btc": 0.7454,
+    "trades": 3.0,
+    "trades_per_year": 0.781
+   },
+   "v5_halving": {
+    "end_value": 45886.6543,
+    "cagr": 1.2607,
+    "sharpe": 1.8223,
+    "max_dd": -0.3576,
+    "max_dd_dollars_on_2000": -715.1233,
+    "months_mostly_tbills": 29,
+    "months": 47,
+    "share_days_in_btc": 0.3916,
+    "trades": 2.0,
+    "trades_per_year": 0.5207
+   },
+   "plain_dca": {
+    "end_value": 71091.0772,
+    "put_in": 20100.0,
+    "coins_value_end": 71091.0772,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 0.7511,
+    "twr_cagr": 0.9558,
+    "sharpe_twr": 1.2222,
+    "twr_max_dd": -0.8379,
+    "worst_paper_loss_dollars": -78.0107,
+    "worst_paper_loss_pct_of_put_in": -0.195,
+    "share_value_in_btc_avg": 1.0
+   },
+   "v2_scaled_dca": {
+    "end_value": 69303.5291,
+    "put_in": 20100.0,
+    "coins_value_end": 69303.5291,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 0.7338,
+    "twr_cagr": 0.9378,
+    "sharpe_twr": 1.2172,
+    "twr_max_dd": -0.8329,
+    "worst_paper_loss_dollars": -78.0107,
+    "worst_paper_loss_pct_of_put_in": -0.195,
+    "share_value_in_btc_avg": 0.9896
+   },
+   "v3_floor_dca": {
+    "end_value": 40681.3574,
+    "put_in": 20100.0,
+    "coins_value_end": 39881.3019,
+    "cash_end": 800.0555,
+    "money_weighted_yearly": 0.3938,
+    "twr_cagr": 0.2554,
+    "sharpe_twr": 0.6948,
+    "twr_max_dd": -0.5714,
+    "worst_paper_loss_dollars": -2274.0119,
+    "worst_paper_loss_pct_of_put_in": -0.1791,
+    "share_value_in_btc_avg": 0.3629
+   }
+  },
+  "C3": {
+   "period": [
+    "2020-05-12",
+    "2024-04-20"
+   ],
+   "hold_btc": {
+    "end_value": 15086.883,
+    "cagr": 0.6689,
+    "sharpe": 1.1001,
+    "max_dd": -0.7667,
+    "max_dd_dollars_on_2000": -1533.3763,
+    "months_mostly_tbills": 0,
+    "months": 48,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.2535
+   },
+   "dca_same_money": {
+    "end_value": 5274.6154,
+    "cagr": 0.2787,
+    "sharpe": 0.7974,
+    "max_dd": -0.5748,
+    "max_dd_dollars_on_2000": -1149.6916,
+    "months_mostly_tbills": 13,
+    "months": 48,
+    "share_days_in_btc": 0.5784,
+    "trades": 206,
+    "trades_per_year": 52.2153
+   },
+   "v1_mvrv_bands": {
+    "end_value": 26800.4809,
+    "cagr": 0.9306,
+    "sharpe": 1.7152,
+    "max_dd": -0.3549,
+    "max_dd_dollars_on_2000": -709.7234,
+    "months_mostly_tbills": 17,
+    "months": 48,
+    "share_days_in_btc": 0.6368,
+    "trades": 3.0,
+    "trades_per_year": 0.7604
+   },
+   "v1_alt_sell_3.7": {
+    "end_value": 27866.3746,
+    "cagr": 0.9498,
+    "sharpe": 1.7373,
+    "max_dd": -0.3549,
+    "max_dd_dollars_on_2000": -709.7234,
+    "months_mostly_tbills": 17,
+    "months": 48,
+    "share_days_in_btc": 0.6375,
+    "trades": 3.0,
+    "trades_per_year": 0.7604
+   },
+   "v4_puell_bands": {
+    "end_value": 15086.883,
+    "cagr": 0.6689,
+    "sharpe": 1.1001,
+    "max_dd": -0.7667,
+    "max_dd_dollars_on_2000": -1533.3763,
+    "months_mostly_tbills": 0,
+    "months": 48,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.2535
+   },
+   "v5_halving": {
+    "end_value": 16432.9878,
+    "cagr": 0.7055,
+    "sharpe": 1.3859,
+    "max_dd": -0.5308,
+    "max_dd_dollars_on_2000": -1061.6642,
+    "months_mostly_tbills": 30,
+    "months": 48,
+    "share_days_in_btc": 0.3812,
+    "trades": 2.0,
+    "trades_per_year": 0.5069
+   },
+   "plain_dca": {
+    "end_value": 53902.8554,
+    "put_in": 20600.0,
+    "coins_value_end": 53902.8554,
+    "cash_end": 0.0,
+    "money_weighted_yearly": 0.5338,
+    "twr_cagr": 0.6562,
+    "sharpe_twr": 1.0876,
+    "twr_max_dd": -0.7668,
+    "worst_paper_loss_dollars": -4092.5416,
+    "worst_paper_loss_pct_of_put_in": -0.3124,
+    "share_value_in_btc_avg": 1.0
+   },
+   "v2_scaled_dca": {
+    "end_value": 56057.7351,
+    "put_in": 20600.0,
+    "coins_value_end": 55806.6363,
+    "cash_end": 251.0988,
+    "money_weighted_yearly": 0.5579,
+    "twr_cagr": 0.6836,
+    "sharpe_twr": 1.1386,
+    "twr_max_dd": -0.7396,
+    "worst_paper_loss_dollars": -3571.7152,
+    "worst_paper_loss_pct_of_put_in": -0.2727,
+    "share_value_in_btc_avg": 0.9675
+   },
+   "v3_floor_dca": {
+    "end_value": 50297.3543,
+    "put_in": 20600.0,
+    "coins_value_end": 44006.6112,
+    "cash_end": 6290.7431,
+    "money_weighted_yearly": 0.4918,
+    "twr_cagr": 0.2793,
+    "sharpe_twr": 0.8396,
+    "twr_max_dd": -0.3544,
+    "worst_paper_loss_dollars": -3613.0046,
+    "worst_paper_loss_pct_of_put_in": -0.2758,
+    "share_value_in_btc_avg": 0.4389
+   }
+  },
+  "C4": {
+   "period": [
+    "2024-04-21",
+    "2026-11-29"
+   ],
+   "hold_btc": {
+    "end_value": 1836.0009,
+    "cagr": -0.0322,
+    "sharpe": 0.0581,
+    "max_dd": -0.5311,
+    "max_dd_dollars_on_2000": -1062.2819,
+    "months_mostly_tbills": 0,
+    "months": 32,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.383
+   },
+   "dca_same_money": {
+    "end_value": 1626.3279,
+    "cagr": -0.0762,
+    "sharpe": -0.3997,
+    "max_dd": -0.4016,
+    "max_dd_dollars_on_2000": -803.1004,
+    "months_mostly_tbills": 14,
+    "months": 32,
+    "share_days_in_btc": 0.4979,
+    "trades": 137,
+    "trades_per_year": 52.4711
+   },
+   "v1_mvrv_bands": {
+    "end_value": 1836.0009,
+    "cagr": -0.0322,
+    "sharpe": 0.0581,
+    "max_dd": -0.5311,
+    "max_dd_dollars_on_2000": -1062.2819,
+    "months_mostly_tbills": 0,
+    "months": 32,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.383
+   },
+   "v1_alt_sell_3.7": {
+    "end_value": 1836.0009,
+    "cagr": -0.0322,
+    "sharpe": 0.0581,
+    "max_dd": -0.5311,
+    "max_dd_dollars_on_2000": -1062.2819,
+    "months_mostly_tbills": 0,
+    "months": 32,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.383
+   },
+   "v4_puell_bands": {
+    "end_value": 1836.0009,
+    "cagr": -0.0322,
+    "sharpe": 0.0581,
+    "max_dd": -0.5311,
+    "max_dd_dollars_on_2000": -1062.2819,
+    "months_mostly_tbills": 0,
+    "months": 32,
+    "share_days_in_btc": 1.0,
+    "trades": 1.0,
+    "trades_per_year": 0.383
+   },
+   "v5_halving": {
+    "end_value": 3542.8259,
+    "cagr": 0.2448,
+    "sharpe": 0.6824,
+    "max_dd": -0.2805,
+    "max_dd_dollars_on_2000": -560.9806,
+    "months_mostly_tbills": 13,
+    "months": 32,
+    "share_days_in_btc": 0.575,
+    "trades": 2.0,
+    "trades_per_year": 0.766
+   },
+   "plain_dca": {
+    "end_value": 10291.9403,
+    "put_in": 13700.0,
+    "coins_value_end": 10291.9403,
+    "cash_end": 0.0,
+    "money_weighted_yearly": -0.2063,
+    "twr_cagr": -0.035,
+    "sharpe_twr": 0.0519,
+    "twr_max_dd": -0.5314,
+    "worst_paper_loss_dollars": -3544.8223,
+    "worst_paper_loss_pct_of_put_in": -0.2626,
+    "share_value_in_btc_avg": 1.0
+   },
+   "v2_scaled_dca": {
+    "end_value": 10355.7441,
+    "put_in": 13700.0,
+    "coins_value_end": 10355.7441,
+    "cash_end": 0.0,
+    "money_weighted_yearly": -0.2021,
+    "twr_cagr": -0.0312,
+    "sharpe_twr": 0.0546,
+    "twr_max_dd": -0.5244,
+    "worst_paper_loss_dollars": -3481.8996,
+    "worst_paper_loss_pct_of_put_in": -0.2579,
+    "share_value_in_btc_avg": 0.9847
+   },
+   "v3_floor_dca": {
+    "end_value": 14425.6246,
+    "put_in": 13700.0,
+    "coins_value_end": 0.0,
+    "cash_end": 14425.6246,
+    "money_weighted_yearly": 0.04,
+    "twr_cagr": 0.0425,
+    "sharpe_twr": 0.0,
+    "twr_max_dd": 0.0,
+    "worst_paper_loss_dollars": 0.0,
+    "worst_paper_loss_pct_of_put_in": 0.0,
+    "share_value_in_btc_avg": 0.0
+   }
+  }
+ },
+ "fit_period_in_sample": {
+  "period": [
+   "2011-01-01",
+   "2020-11-30"
+  ],
+  "hold_btc": {
+   "end_value": 130899406.635,
+   "cagr": 2.0571,
+   "sharpe": 1.624,
+   "max_dd": -0.9275,
+   "max_dd_dollars_on_2000": -1854.9727,
+   "months_mostly_tbills": 0,
+   "months": 119,
+   "share_days_in_btc": 1.0,
+   "trades": 1.0,
+   "trades_per_year": 0.1008
+  },
+  "dca_same_money": {
+   "end_value": 3190072.6863,
+   "cagr": 1.1026,
+   "sharpe": 1.3441,
+   "max_dd": -0.8395,
+   "max_dd_dollars_on_2000": -1679.0343,
+   "months_mostly_tbills": 20,
+   "months": 119,
+   "share_days_in_btc": 0.8425,
+   "trades": 518,
+   "trades_per_year": 52.2004
+  },
+  "v1_mvrv_bands": {
+   "end_value": 754082.1207,
+   "cagr": 0.8182,
+   "sharpe": 1.3053,
+   "max_dd": -0.6575,
+   "max_dd_dollars_on_2000": -1315.0543,
+   "months_mostly_tbills": 45,
+   "months": 119,
+   "share_days_in_btc": 0.6251,
+   "trades": 5.0,
+   "trades_per_year": 0.5039
+  },
+  "v1_alt_sell_3.7": {
+   "end_value": 6524794.3023,
+   "cagr": 1.2598,
+   "sharpe": 1.5937,
+   "max_dd": -0.6575,
+   "max_dd_dollars_on_2000": -1315.0543,
+   "months_mostly_tbills": 38,
+   "months": 119,
+   "share_days_in_btc": 0.6784,
+   "trades": 5.0,
+   "trades_per_year": 0.5039
+  },
+  "v4_puell_bands": {
+   "end_value": 4394781.1585,
+   "cagr": 1.1716,
+   "sharpe": 1.5587,
+   "max_dd": -0.6145,
+   "max_dd_dollars_on_2000": -1228.9301,
+   "months_mostly_tbills": 39,
+   "months": 119,
+   "share_days_in_btc": 0.6665,
+   "trades": 5.0,
+   "trades_per_year": 0.5039
+  },
+  "v5_halving": {
+   "end_value": 4925479.074,
+   "cagr": 1.1967,
+   "sharpe": 1.6004,
+   "max_dd": -0.7124,
+   "max_dd_dollars_on_2000": -1424.8238,
+   "months_mostly_tbills": 76,
+   "months": 119,
+   "share_days_in_btc": 0.3584,
+   "trades": 5.0,
+   "trades_per_year": 0.5039
+  },
+  "plain_dca": {
+   "end_value": 82622118.1563,
+   "put_in": 51800.0,
+   "coins_value_end": 82622118.1563,
+   "cash_end": 0.0,
+   "money_weighted_yearly": 1.6403,
+   "twr_cagr": 2.0572,
+   "sharpe_twr": 1.6239,
+   "twr_max_dd": -0.9275,
+   "worst_paper_loss_dollars": -18.0771,
+   "worst_paper_loss_pct_of_put_in": -0.0603,
+   "share_value_in_btc_avg": 1.0
+  },
+  "v2_scaled_dca": {
+   "end_value": 49251080.3375,
+   "put_in": 51800.0,
+   "coins_value_end": 49251030.3366,
+   "cash_end": 50.0009,
+   "money_weighted_yearly": 1.4907,
+   "twr_cagr": 1.5694,
+   "sharpe_twr": 1.4955,
+   "twr_max_dd": -0.8961,
+   "worst_paper_loss_dollars": -1586.3472,
+   "worst_paper_loss_pct_of_put_in": -0.3449,
+   "share_value_in_btc_avg": 0.9633
+  },
+  "v3_floor_dca": {
+   "end_value": 34146936.6947,
+   "put_in": 51800.0,
+   "coins_value_end": 34143235.4287,
+   "cash_end": 3701.266,
+   "money_weighted_yearly": 1.3893,
+   "twr_cagr": 1.2694,
+   "sharpe_twr": 1.398,
+   "twr_max_dd": -0.8432,
+   "worst_paper_loss_dollars": -2462.6353,
+   "worst_paper_loss_pct_of_put_in": -0.5354,
+   "share_value_in_btc_avg": 0.9203
+  }
+ },
+ "signals_at_turns": {
+  "C0": {
+   "span": [
+    "2010-07-18",
+    "2012-11-28"
+   ],
+   "top": {
+    "date": "2011-06-08",
+    "price": 29.0299,
+    "mvrv": 7.3879,
+    "z": 7.6765,
+    "nupl": 0.8646,
+    "puell": null,
+    "realized_price": 3.9294
+   },
+   "bottom": {
+    "date": "2011-11-18",
+    "price": 2.1051,
+    "mvrv": 0.4234,
+    "z": -0.5932,
+    "nupl": -1.3617,
+    "puell": 0.3062,
+    "realized_price": 4.9716
+   },
+   "extremes": {
+    "mvrv": {
+     "max": 7.7431,
+     "max_date": "2011-06-04",
+     "min": 0.3868,
+     "min_date": "2011-10-19"
+    },
+    "z": {
+     "max": 7.6765,
+     "max_date": "2011-06-08",
+     "min": -0.687,
+     "min_date": "2011-10-19"
+    },
+    "puell": {
+     "max": 3.876,
+     "max_date": "2011-07-18",
+     "min": 0.2935,
+     "min_date": "2011-11-21"
+    }
+   },
+   "days_beyond_quoted_levels": {
+    "mvrv_ge_3.5": 95,
+    "mvrv_ge_3.7": 87,
+    "nupl_ge_0.75": 77,
+    "z_ge_7": 2,
+    "puell_ge_4": 0,
+    "mvrv_lt_1": 152,
+    "mvrv_lt_1.1": 241,
+    "puell_lt_0.5": 56,
+    "days": 698
+   }
+  },
+  "C1": {
+   "span": [
+    "2012-11-28",
+    "2016-07-09"
+   ],
+   "top": {
+    "date": "2013-12-04",
+    "price": 1134.9322,
+    "mvrv": 4.7182,
+    "z": 7.7072,
+    "nupl": 0.7881,
+    "puell": 8.2203,
+    "realized_price": 240.5445
+   },
+   "bottom": {
+    "date": "2015-01-14",
+    "price": 175.6376,
+    "mvrv": 0.5636,
+    "z": -0.5984,
+    "nupl": -0.7744,
+    "puell": 0.3123,
+    "realized_price": 311.6465
+   },
+   "extremes": {
+    "mvrv": {
+     "max": 5.8841,
+     "max_date": "2013-11-18",
+     "min": 0.5636,
+     "min_date": "2015-01-14"
+    },
+    "z": {
+     "max": 10.6576,
+     "max_date": "2013-04-09",
+     "min": -0.5984,
+     "min_date": "2015-01-14"
+    },
+    "puell": {
+     "max": 10.4902,
+     "max_date": "2013-04-09",
+     "min": 0.3123,
+     "min_date": "2015-01-14"
+    }
+   },
+   "days_beyond_quoted_levels": {
+    "mvrv_ge_3.5": 57,
+    "mvrv_ge_3.7": 52,
+    "nupl_ge_0.75": 44,
+    "z_ge_7": 26,
+    "puell_ge_4": 81,
+    "mvrv_lt_1": 304,
+    "mvrv_lt_1.1": 364,
+    "puell_lt_0.5": 60,
+    "days": 1320
+   }
+  },
+  "C2": {
+   "span": [
+    "2016-07-09",
+    "2020-05-11"
+   ],
+   "top": {
+    "date": "2017-12-16",
+    "price": 19640.5139,
+    "mvrv": 4.4308,
+    "z": 9.356,
+    "nupl": 0.7743,
+    "puell": 6.3518,
+    "realized_price": 4432.7578
+   },
+   "bottom": {
+    "date": "2018-12-15",
+    "price": 3185.074,
+    "mvrv": 0.6905,
+    "z": -0.4915,
+    "nupl": -0.4483,
+    "puell": 0.3894,
+    "realized_price": 4612.8361
+   },
+   "extremes": {
+    "mvrv": {
+     "max": 4.7167,
+     "max_date": "2017-12-07",
+     "min": 0.6905,
+     "min_date": "2018-12-15"
+    },
+    "z": {
+     "max": 10.086,
+     "max_date": "2017-12-07",
+     "min": -0.4915,
+     "min_date": "2018-12-15"
+    },
+    "puell": {
+     "max": 6.6172,
+     "max_date": "2017-12-17",
+     "min": 0.3026,
+     "min_date": "2018-12-07"
+    }
+   },
+   "days_beyond_quoted_levels": {
+    "mvrv_ge_3.5": 24,
+    "mvrv_ge_3.7": 14,
+    "nupl_ge_0.75": 10,
+    "z_ge_7": 14,
+    "puell_ge_4": 23,
+    "mvrv_lt_1": 140,
+    "mvrv_lt_1.1": 143,
+    "puell_lt_0.5": 56,
+    "days": 1403
+   }
+  },
+  "C3": {
+   "span": [
+    "2020-05-11",
+    "2024-04-20"
+   ],
+   "top": {
+    "date": "2021-11-08",
+    "price": 67541.7555,
+    "mvrv": 2.8546,
+    "z": 3.5343,
+    "nupl": 0.6497,
+    "puell": 1.4736,
+    "realized_price": 23660.2616
+   },
+   "bottom": {
+    "date": "2022-11-09",
+    "price": 15758.2913,
+    "mvrv": 0.754,
+    "z": -0.3599,
+    "nupl": -0.3263,
+    "puell": 0.4786,
+    "realized_price": 20900.7355
+   },
+   "extremes": {
+    "mvrv": {
+     "max": 3.9581,
+     "max_date": "2021-02-21",
+     "min": 0.754,
+     "min_date": "2022-11-09"
+    },
+    "z": {
+     "max": 7.1512,
+     "max_date": "2021-02-21",
+     "min": -0.3599,
+     "min_date": "2022-11-09"
+    },
+    "puell": {
+     "max": 3.4636,
+     "max_date": "2021-02-19",
+     "min": 0.3465,
+     "min_date": "2022-06-17"
+    }
+   },
+   "days_beyond_quoted_levels": {
+    "mvrv_ge_3.5": 25,
+    "mvrv_ge_3.7": 8,
+    "nupl_ge_0.75": 0,
+    "z_ge_7": 2,
+    "puell_ge_4": 0,
+    "mvrv_lt_1": 179,
+    "mvrv_lt_1.1": 225,
+    "puell_lt_0.5": 97,
+    "days": 1441
+   }
+  },
+  "C4": {
+   "span": [
+    "2024-04-20",
+    "2026-11-29"
+   ],
+   "top": {
+    "date": "2025-10-06",
+    "price": 124824.4537,
+    "mvrv": 2.2871,
+    "z": 2.5301,
+    "nupl": 0.5628,
+    "puell": 1.0653,
+    "realized_price": 54576.5268
+   },
+   "bottom": {
+    "date": "2026-06-30",
+    "price": 58525.0754,
+    "mvrv": 1.1028,
+    "z": 0.1803,
+    "nupl": 0.0932,
+    "puell": 0.6644,
+    "realized_price": 53070.463
+   },
+   "extremes": {
+    "mvrv": {
+     "max": 2.7357,
+     "max_date": "2024-11-21",
+     "min": 1.1028,
+     "min_date": "2026-06-30"
+    },
+    "z": {
+     "max": 3.3543,
+     "max_date": "2024-12-16",
+     "min": 0.1803,
+     "min_date": "2026-06-30"
+    },
+    "puell": {
+     "max": 1.5876,
+     "max_date": "2025-07-10",
+     "min": 0.512,
+     "min_date": "2026-06-03"
+    }
+   },
+   "days_beyond_quoted_levels": {
+    "mvrv_ge_3.5": 0,
+    "mvrv_ge_3.7": 0,
+    "nupl_ge_0.75": 0,
+    "z_ge_7": 0,
+    "puell_ge_4": 0,
+    "mvrv_lt_1": 0,
+    "mvrv_lt_1.1": 0,
+    "puell_lt_0.5": 0,
+    "days": 954
+   }
+  }
+ },
+ "sol": {
+  "cagr": 0.8166,
+  "end_value": 71887.9451,
+  "max_dd": -0.9631,
+  "staked_5pct_cagr_approx": 0.9075,
+  "staked_5pct_end_value_approx": 96336.7219
+ },
+ "btc_best_days": {
+  "5": 0.0819,
+  "10": -0.0073,
+  "20": -0.1522
+ },
+ "seconds": 26.9
+}

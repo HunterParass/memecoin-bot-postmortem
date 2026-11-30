@@ -1,0 +1,209 @@
+{
+ "coinmetrics_btc": {
+  "rows": 6540,
+  "first": "2009-01-03",
+  "last": "2026-11-29",
+  "first_valid": {
+   "PriceUSD": "2010-07-18",
+   "CapMrktCurUSD": "2010-07-18",
+   "CapMVRVCur": "2010-07-18",
+   "SplyCur": "2009-01-03",
+   "IssTotUSD": "2010-07-18",
+   "AssetEODCompletionTime": "2009-01-03"
+  },
+  "missing_days_after_first_valid": {
+   "PriceUSD": 0,
+   "CapMrktCurUSD": 0,
+   "CapMVRVCur": 0,
+   "SplyCur": 0,
+   "IssTotUSD": 0,
+   "AssetEODCompletionTime": 0
+  }
+ },
+ "coinmetrics_sol": {
+  "rows": 2425,
+  "first": "2020-04-10",
+  "last": "2026-11-29"
+ },
+ "mcap_over_price_x_supply_minus_1": {
+  "median_pct": 0.0,
+  "max_abs_pct": 0.0,
+  "days_abs_gt_0.1pct": 0,
+  "days": 5979
+ },
+ "price_alignment": {
+  "close_d": {
+   "days": 3392,
+   "median_abs_pct": 0.13,
+   "share_abs_gt_1pct": 5.307,
+   "share_abs_gt_2pct": 1.946
+  },
+  "open_d": {
+   "days": 3392,
+   "median_abs_pct": 1.476,
+   "share_abs_gt_1pct": 62.765,
+   "share_abs_gt_2pct": 39.682
+  },
+  "open_d+1": {
+   "days": 3391,
+   "median_abs_pct": 0.131,
+   "share_abs_gt_1pct": 5.426,
+   "share_abs_gt_2pct": 1.946
+  },
+  "matches_best": "close_d",
+  "rule_a_tripped": true,
+  "days_abs_gt_1pct_vs_close_2020_on": [
+   "2020-03-12",
+   "2020-03-17",
+   "2020-03-27",
+   "2020-04-12",
+   "2020-05-06",
+   "2020-09-03",
+   "2021-02-25",
+   "2021-03-14",
+   "2021-05-12",
+   "2021-05-19",
+   "2021-06-26",
+   "2022-02-04",
+   "2022-05-09",
+   "2022-05-11",
+   "2022-06-30",
+   "2022-07-08",
+   "2022-11-09",
+   "2023-05-07",
+   "2026-03-21"
+  ],
+  "by_year": {
+   "2017": {
+    "days": 137,
+    "share_abs_gt_1pct_raw": 31.387,
+    "share_abs_gt_1pct_usdt_adjusted": 18.978
+   },
+   "2018": {
+    "days": 365,
+    "share_abs_gt_1pct_raw": 22.466,
+    "share_abs_gt_1pct_usdt_adjusted": 4.932
+   },
+   "2019": {
+    "days": 365,
+    "share_abs_gt_1pct_raw": 9.863,
+    "share_abs_gt_1pct_usdt_adjusted": 2.192
+   },
+   "2020": {
+    "days": 366,
+    "share_abs_gt_1pct_raw": 1.639,
+    "share_abs_gt_1pct_usdt_adjusted": 1.913
+   },
+   "2021": {
+    "days": 365,
+    "share_abs_gt_1pct_raw": 1.37,
+    "share_abs_gt_1pct_usdt_adjusted": 1.644
+   },
+   "2022": {
+    "days": 365,
+    "share_abs_gt_1pct_raw": 1.644,
+    "share_abs_gt_1pct_usdt_adjusted": 1.37
+   },
+   "2023": {
+    "days": 365,
+    "share_abs_gt_1pct_raw": 0.274,
+    "share_abs_gt_1pct_usdt_adjusted": 0.274
+   },
+   "2024": {
+    "days": 366,
+    "share_abs_gt_1pct_raw": 0.0,
+    "share_abs_gt_1pct_usdt_adjusted": 0.0
+   },
+   "2025": {
+    "days": 365,
+    "share_abs_gt_1pct_raw": 0.0,
+    "share_abs_gt_1pct_usdt_adjusted": 0.0
+   },
+   "2026": {
+    "days": 333,
+    "share_abs_gt_1pct_raw": 0.3,
+    "share_abs_gt_1pct_usdt_adjusted": 0.601
+   }
+  },
+  "share_abs_gt_1pct_raw_2020_on": 0.752,
+  "share_abs_gt_1pct_raw_scored_period": 0.594,
+  "binance_rows": 3392,
+  "binance_first_last": [
+   "2017-08-17",
+   "2026-11-29"
+  ]
+ },
+ "eod_completion": {
+  "by_year": {
+   "2019": {
+    "days": 365,
+    "share_late": 100.0,
+    "median_hours_after_day_end": 14507.1
+   },
+   "2020": {
+    "days": 366,
+    "share_late": 100.0,
+    "median_hours_after_day_end": 5735.16
+   },
+   "2021": {
+    "days": 365,
+    "share_late": 15.068,
+    "median_hours_after_day_end": 4.0
+   },
+   "2022": {
+    "days": 365,
+    "share_late": 0.0,
+    "median_hours_after_day_end": 5.43
+   },
+   "2023": {
+    "days": 365,
+    "share_late": 0.0,
+    "median_hours_after_day_end": 5.21
+   },
+   "2024": {
+    "days": 366,
+    "share_late": 1.093,
+    "median_hours_after_day_end": 3.72
+   },
+   "2025": {
+    "days": 365,
+    "share_late": 0.822,
+    "median_hours_after_day_end": 3.0
+   },
+   "2026": {
+    "days": 333,
+    "share_late": 0.0,
+    "median_hours_after_day_end": 2.99
+   }
+  },
+  "distinct_completion_times_before_2021": 3021,
+  "note": "completion times of old days reflect when the history was (re)computed, not when it was first known; only recent years show the publication lag",
+  "share_late_2022_on": 0.39
+ },
+ "rule_b_tripped": false,
+ "tbills": {
+  "irx_days": 4251,
+  "irx_first": "2010-01-04",
+  "irx_last": "2026-11-30",
+  "treasury_days": 4228,
+  "treasury_first": "2010-01-04",
+  "common_days": 4220,
+  "median_abs_diff_points": 0.01,
+  "share_abs_gt_0.25": 0.024,
+  "rule_c_tripped": false
+ },
+ "signal_first_valid": {
+  "mvrv": "2010-07-18",
+  "rp": "2010-07-18",
+  "z": "2010-08-16",
+  "puell": "2011-07-17"
+ },
+ "signal_nan_in_score_period": {
+  "price": 0,
+  "mvrv": 0,
+  "rp": 0,
+  "nupl": 0,
+  "z": 0,
+  "puell": 0
+ }
+}
