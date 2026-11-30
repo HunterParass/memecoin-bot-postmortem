@@ -3,8 +3,12 @@
 A vault's history (vaultDetails, portfolio "allTime") is a list of points (time, account value AV, cumulative pnl P).
 Between two points the depositor's return is
     closure (AV_i < 1% of AV_{i-1}):  r = dP / AV_{i-1}
-    otherwise (Modified Dietz):        r = dP / max(AV_{i-1} + 0.5 F, 0.25 max(AV_{i-1}, AV_i)),  F = dAV - dP
-with r = 0 when the denominator is under $10 and r floored at -100%. The growth index is the product of (1 + r).
+    otherwise (Modified Dietz):        r = dP / (AV_{i-1} + 0.5 F),  F = dAV - dP
+      but if that is under 0.25 AV_{i-1} (net withdrawals over 1.5x the start: money came and went inside the
+      interval):                       r = dP / max(AV_{i-1}, AV_i, |F|)               (amendment 3, revised)
+with r = 0 when the denominator is under $10 and r floored at -99.99% (amendment 2). The growth index is the product
+of (1 + r). FORMULA["mode"] = "registered" gives the plan's original floor (0.25 max(AV_{i-1}, AV_i)), kept as a
+sensitivity.
 """
 import datetime as dt
 import gzip
@@ -18,7 +22,9 @@ HLP = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303"
 PROFIT_SHARE = 0.10        # docs: vault leaders get 10% of profits (protocol vaults: none)
 MONTHLY_COST = 0.0005      # 0.6% a year: one bridge round trip and Hyperliquid's $1 withdrawal, spread over the year
 TEST_START = dt.datetime(2025, 12, 1, tzinfo=dt.timezone.utc)
+WIPE = -0.9999             # the floor of one interval's return: a wipe-out
 SEED = 20261130
+FORMULA = {"mode": "main"}  # "main" (amendment 3) or "registered" (the plan's original floor; a sensitivity)
 
 
 def ms(d):
@@ -72,25 +78,33 @@ def interval_returns(av, pnl, guards=None):
     for i in range(1, n):
         a0, a1 = av[i - 1], av[i]
         dp = pnl[i] - pnl[i - 1]
+        f = (a1 - a0) - dp
         if a1 < 0.01 * a0:                          # everyone left or the vault closed in this interval
             if a0 >= 10:
                 r[i - 1] = dp / a0
                 g["closure"] = g.get("closure", 0) + 1
             else:
                 g["empty"] = g.get("empty", 0) + 1
-            continue
-        f = (a1 - a0) - dp
-        d = a0 + 0.5 * f
-        floor = 0.25 * max(a0, a1)
-        if d < floor:
-            d = floor
-            g["floor"] = g.get("floor", 0) + 1
-        if d < 10:
-            g["empty"] = g.get("empty", 0) + 1
-            continue
-        r[i - 1] = dp / d
-        if r[i - 1] < -1:
-            r[i - 1] = -1.0
+                continue
+        else:
+            d = a0 + 0.5 * f
+            if FORMULA["mode"] == "registered":
+                if d < 0.25 * max(a0, a1):
+                    d = 0.25 * max(a0, a1)
+                    g["floor"] = g.get("floor", 0) + 1
+            elif d < 0.25 * a0:
+                # amendment 3: net withdrawals over 1.5x the start value mean money came and went inside the
+                # interval and made the pnl unseen: the capital was at least the start, the end and what left
+                d = max(a0, a1, abs(f))
+                g["floor"] = g.get("floor", 0) + 1
+            if d < 10:
+                g["empty"] = g.get("empty", 0) + 1
+                continue
+            r[i - 1] = dp / d
+        # amendment 2: every interval (closures too) floored at -99.99%, so the index stays positive and a vault
+        # refilled after a wipe-out keeps a usable history for later depositors
+        if r[i - 1] < WIPE:
+            r[i - 1] = WIPE
             g["minus100"] = g.get("minus100", 0) + 1
     return r
 
@@ -157,7 +171,7 @@ class Vault:
         if start < self.ts[0]:
             return np.nan
         i0 = int(np.searchsorted(self.ts[:j + 1], start, side="left"))
-        if i0 >= j or self.idx[i0] <= 1e-12:
+        if i0 >= j or self.idx[i0] <= 0:
             return np.nan
         return self.idx[j] / self.idx[i0] - 1
 
@@ -167,7 +181,7 @@ class Vault:
         if len(self.ts) == 0 or self.ts[0] > t0:     # the vault did not exist yet
             return np.nan
         i0, i1 = self.first_j(t0), self.first_j(t1)
-        if self.idx[i0] <= 1e-12:
+        if self.idx[i0] <= 0:
             return np.nan
         return self.idx[i1] / self.idx[i0] - 1
 
@@ -222,9 +236,22 @@ def selftest():
     # closure with profit: AV 100 -> 0, pnl +5 -> +5%
     r = interval_returns(np.array([100.0, 0.0]), np.array([0.0, 5.0]))
     assert np.allclose(r, [0.05]), r
-    # blow-up: AV 100 -> 0 by losses -> -100%
+    # a near-empty vault that made $46k on money that came and went inside the interval: not +9,000%
+    r = interval_returns(np.array([1585.0, 2040.0]), np.array([0.0, 46135.0]))
+    assert abs(r[0] - 46135 / 45680) < 1e-9, r
+    # genuine growth with no flows ($241k -> $1.34M on $1.1M of pnl) is left to Dietz, not shrunk
+    r = interval_returns(np.array([241430.0, 1338350.0]), np.array([0.0, 1116991.0]))
+    f = 1338350.0 - 241430.0 - 1116991.0
+    assert abs(r[0] - 1116991.0 / (241430.0 + 0.5 * f)) < 1e-9, r
+    # blow-up: AV 100 -> 0 by losses -> the -99.99% floor
     r = interval_returns(np.array([100.0, 0.0]), np.array([0.0, -100.0]))
-    assert np.allclose(r, [-1.0]), r
+    assert np.allclose(r, [WIPE]), r
+    # closure with losses bigger than the starting value (deposits lost too): floored, never below
+    r = interval_returns(np.array([100.0, 0.0]), np.array([0.0, -300.0]))
+    assert np.allclose(r, [WIPE]), r
+    # refilled after a wipe: the next interval's +10% still counts
+    v0 = growth_index(interval_returns(np.array([100.0, 0.5, 1000.0, 1100.0]), np.array([0.0, -99.5, -99.5, 0.5])))
+    assert v0[-1] > 0 and abs(v0[3] / v0[2] - 1.1) < 1e-9, v0
     # interpolation: halfway between index 1 and 1.21 is 1.1 (log-linear)
     assert abs(interp_index(np.array([0, 10]), np.array([1.0, 1.21]), 5) - 1.1) < 1e-12
     assert np.isnan(interp_index(np.array([5, 10]), np.array([1.0, 1.1]), 4))

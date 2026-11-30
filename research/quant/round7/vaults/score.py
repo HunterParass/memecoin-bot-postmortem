@@ -16,6 +16,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
 from common import HLP, MONTHLY_COST, TEST_START, block_boot_p, max_drawdown, month_starts, ms  # noqa: E402
 from rules import build_panel, jitosol_usd_monthly, kamino_monthly, load_vaults, random_paths, run_rule, summarize  # noqa: E402
 
@@ -155,6 +156,18 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(pick_rows[0]))
         w.writeheader()
         w.writerows(pick_rows)
+
+    # sensitivity, not scored (amendment 3): the plan's original capital floor for the return formula
+    common.FORMULA["mode"] = "registered"
+    v2, _, _ = load_vaults(a.raw, None)
+    p2 = build_panel(v2, starts, end)
+    h2 = next(v for v in v2 if v.addr == HLP)
+    sens = {"HLP": summarize([h2.hold(x, y) - MONTHLY_COST for x, y in zip(T[:-1], T[1:])])}
+    for name, (rank, n, age, tvl, ntvl) in specs.items():
+        o = run_rule(p2, rank, n, age, tvl, null_min_tvl=ntvl)
+        sens[name] = summarize(o["net"], o["picks"]) | {"null": summarize(o["null"])}
+    res["sens_registered_formula"] = sens
+    common.FORMULA["mode"] = "main"
     json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1, default=float)
     for k, s in strat.items():
         print(k, "pass" if s["pass"] else "no", round(s["yearly_pct"], 2), "% a year; worst month",
