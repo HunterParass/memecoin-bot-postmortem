@@ -1,0 +1,236 @@
+{
+ "BTC": {
+  "coverage_missing_pct_by_year": {
+   "spot": {
+    "2020": 0.238,
+    "2021": 0.189,
+    "2022": 0.0,
+    "2023": 0.015,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "perp": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "prem": {
+    "2020": 0.026,
+    "2021": 1.37,
+    "2022": 0.283,
+    "2023": 0.277,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.3
+   },
+   "perp_vs_spot_gap_over_2pct_minutes": 134
+  },
+  "settlements": {
+   "intervals_hours": {
+    "8": 7487
+   },
+   "times_of_day": {
+    "08:00": 2496,
+    "16:00": 2496,
+    "00:00": 2495
+   },
+   "settlements_per_day": {
+    "3": 2495,
+    "2": 1
+   },
+   "first": "2020-01-01 08:00:00",
+   "last_file": "2026-10-31 16:00:00",
+   "rebuilt_scheduled": 88
+  },
+  "rebuild_fit": {
+   "n": 4268,
+   "corr": 0.9376,
+   "median_abs_err_pp": 6.6e-05,
+   "p90_abs_err_pp": 0.001168,
+   "share_exact_within_0.0005pp": 0.7507,
+   "passes": false
+  },
+  "rebuild_sep_oct_2026": {
+   "n": 183,
+   "corr": 0.9955,
+   "median_abs_err_pp": 0.000157,
+   "p90_abs_err_pp": 0.000565,
+   "share_exact_within_0.0005pp": 0.8525,
+   "passes": true
+  },
+  "rebuild_scored_file_months": {
+   "n": 3195,
+   "corr": 0.9986,
+   "median_abs_err_pp": 0.000182,
+   "p90_abs_err_pp": 0.000765,
+   "share_exact_within_0.0005pp": 0.79,
+   "passes": true
+  }
+ },
+ "ETH": {
+  "coverage_missing_pct_by_year": {
+   "spot": {
+    "2020": 0.238,
+    "2021": 0.189,
+    "2022": 0.0,
+    "2023": 0.015,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "perp": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "prem": {
+    "2020": 0.026,
+    "2021": 1.37,
+    "2022": 0.283,
+    "2023": 0.277,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.3
+   },
+   "perp_vs_spot_gap_over_2pct_minutes": 109
+  },
+  "settlements": {
+   "intervals_hours": {
+    "8": 7487
+   },
+   "times_of_day": {
+    "08:00": 2496,
+    "16:00": 2496,
+    "00:00": 2495
+   },
+   "settlements_per_day": {
+    "3": 2495,
+    "2": 1
+   },
+   "first": "2020-01-01 08:00:00",
+   "last_file": "2026-10-31 16:00:00",
+   "rebuilt_scheduled": 88
+  },
+  "rebuild_fit": {
+   "n": 4268,
+   "corr": 0.9842,
+   "median_abs_err_pp": 0.000129,
+   "p90_abs_err_pp": 0.001528,
+   "share_exact_within_0.0005pp": 0.6926,
+   "passes": true
+  },
+  "rebuild_sep_oct_2026": {
+   "n": 183,
+   "corr": 0.9926,
+   "median_abs_err_pp": 0.000274,
+   "p90_abs_err_pp": 0.000826,
+   "share_exact_within_0.0005pp": 0.7596,
+   "passes": true
+  },
+  "rebuild_scored_file_months": {
+   "n": 3195,
+   "corr": 0.9979,
+   "median_abs_err_pp": 0.00026,
+   "p90_abs_err_pp": 0.000987,
+   "share_exact_within_0.0005pp": 0.6989,
+   "passes": true
+  }
+ },
+ "SOL": {
+  "coverage_missing_pct_by_year": {
+   "spot": {
+    "2020": 61.064,
+    "2021": 0.189,
+    "2022": 0.0,
+    "2023": 0.015,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "perp": {
+    "2020": 70.298,
+    "2021": 0.0,
+    "2022": 1.37,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "prem": {
+    "2020": 70.319,
+    "2021": 1.37,
+    "2022": 0.009,
+    "2023": 0.277,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.3
+   },
+   "perp_vs_spot_gap_over_2pct_minutes": 4373
+  },
+  "settlements": {
+   "intervals_hours": {
+    "8": 6692,
+    "2": 99,
+    "4": 2
+   },
+   "times_of_day": {
+    "16:00": 2240,
+    "00:00": 2239,
+    "08:00": 2239,
+    "20:00": 9,
+    "04:00": 9,
+    "06:00": 9,
+    "10:00": 8,
+    "12:00": 8,
+    "14:00": 8,
+    "18:00": 8,
+    "22:00": 8,
+    "02:00": 8
+   },
+   "settlements_per_day": {
+    "3": 2229,
+    "12": 7,
+    "1": 1,
+    "4": 1,
+    "11": 1,
+    "6": 1
+   },
+   "first": "2020-09-13 16:00:00",
+   "last_file": "2026-10-31 16:00:00",
+   "rebuilt_scheduled": 88
+  },
+  "rebuild_fit": {
+   "n": 3575,
+   "corr": 0.7545,
+   "median_abs_err_pp": 0.000247,
+   "p90_abs_err_pp": 0.002476,
+   "share_exact_within_0.0005pp": 0.5801,
+   "passes": false
+  },
+  "rebuild_sep_oct_2026": {
+   "n": 183,
+   "corr": 0.9954,
+   "median_abs_err_pp": 0.000265,
+   "p90_abs_err_pp": 0.000823,
+   "share_exact_within_0.0005pp": 0.7213,
+   "passes": true
+  },
+  "rebuild_scored_file_months": {
+   "n": 3195,
+   "corr": 0.9991,
+   "median_abs_err_pp": 0.000258,
+   "p90_abs_err_pp": 0.000989,
+   "share_exact_within_0.0005pp": 0.687,
+   "passes": true
+  }
+ }
+}
