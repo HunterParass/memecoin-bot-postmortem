@@ -34,6 +34,19 @@ Ratio = sum of price drops / sum of dividends (each over the cum-day close). 1.0
 | yield 1-2% | 241 | +1.21% | 0.87 | 0.93 [0.70, 1.15] | 1.03 | 0.92 | -7% |
 | yield 2% or more | 22 | +3.05% | 0.88 | 0.89 [0.63, 1.09] | 0.90 | 0.98 | -11% |
 
+NYSE cross-check sample (Yahoo, 17 longest-standing members, no declaration filter):
+
+| Group | Events | Mean dividend | Ratio at close (raw) | Ratio at close (adjusted) [95% range] | Median (adjusted) | Ratio at the open (adjusted) | Gap (adjusted) |
+|---|---|---|---|---|---|---|---|
+| 2001-2008 | 501 | +0.62% | 0.79 | 0.80 [0.63, 1.02] | 0.91 | 0.62 | -20% |
+| 2009-2016 | 533 | +0.78% | 0.92 | 0.98 [0.86, 1.11] | 0.97 | 0.85 | -2% |
+| 2017-Nov 2026 | 650 | +0.75% | 0.90 | 1.03 [0.90, 1.15] | 1.05 | 0.95 | +3% |
+| 2017-2026 yield below 0.25% | 41 | +0.14% | 3.95 | 1.43 [-3.38, 5.39] | 3.12 | 0.19 | +43% |
+| 2017-2026 yield 0.25-0.5% | 99 | +0.40% | 0.53 | 0.73 [0.19, 1.22] | 0.59 | 1.04 | -27% |
+| 2017-2026 yield 0.5-1% | 393 | +0.74% | 0.87 | 1.08 [0.92, 1.22] | 1.06 | 0.98 | +8% |
+| 2017-2026 yield 1-2% | 113 | +1.22% | 0.94 | 1.01 [0.78, 1.24] | 1.14 | 0.92 | +1% |
+| 2017-2026 yield 2% or more | 4 | +3.53% | 0.89 | 0.92 [nan, nan] | 0.86 | 0.71 | -8% |
+
 ## 2. The trade-level rules (scored years, per trade)
 
 | Rule | Trades | A year | Mean dividend | Mean gross | Mean cost | Mean net | Median net | Wins | P (net > 0) | Net minus random days (adj.) | P | Passes? |
@@ -103,6 +116,13 @@ Per trade on $2,000 (means):
 | V2 | $27.19 | $3.43 | $3.49 | -$0.06 |
 | V3 | $10.89 | $3.99 | $3.06 | $0.93 |
 
+NYSE sample, 2017 - Nov 2026 (context, Yahoo, no declaration filter, no null):
+
+| Rule | Trades | Mean gross | Mean net | P (net > 0) | Net minus SPY |
+|---|---|---|---|---|---|
+| V1 | 650 | +0.076% | -0.057% | 0.83 | -0.155% |
+| V2 | 116 | +0.089% | -0.050% | 0.62 | -0.132% |
+
 ## 3. In money: $2,000 from the close of Dec 30, 2016 to Nov 25, 2026
 
 | Strategy | Final | A year | Sharpe | Worst fall | Trades a year |
@@ -167,5 +187,15 @@ P vs holding: return 0.93, Sharpe 1.00; P vs SPY: return 1.00, Sharpe 1.00; pass
 | PEY | 119 | +0.36% | -0.052% | -0.295% | 1.14 / 1.35 | $1,767 | $4,424 | -42% |
 | SRET | 116 | +0.66% | -0.007% | -0.252% | 1.01 / 1.16 | $1,872 | $2,046 | -67% |
 | PFF | 118 | +0.47% | +0.034% | -0.143% | 0.93 / 1.09 | $2,135 | $2,570 | -34% |
+
+Other income ETFs (Yahoo, context):
+
+| ETF | From | Captures | Mean net per capture | Median drop ratio | $2,000 captured | $2,000 held |
+|---|---|---|---|---|---|---|
+| SDIV | 2017-01-03 | 118 | -0.181% | 0.73 | $2,030 | $1,712 |
+| SPHD | 2017-01-03 | 117 | -0.264% | 0.94 | $1,845 | $4,034 |
+| XYLD | 2017-01-03 | 119 | -0.250% | 0.89 | $1,876 | $4,192 |
+| DIV | 2017-01-03 | 118 | -0.236% | 0.86 | $1,909 | $2,962 |
+| JEPI | 2020-05-22 | 77 | -0.083% | 0.97 | $2,259 | $3,934 |
 
 Passed: none (k = 5, each P < 0.01).

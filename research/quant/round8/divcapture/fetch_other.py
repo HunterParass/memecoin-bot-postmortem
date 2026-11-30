@@ -51,6 +51,8 @@ def main():
         json.dump({'nyse_sample': nyse}, open(common.HERE + 'yahoo_sample.json', 'w'), indent=1)
         print('NYSE sample', nyse, flush=True)
         yahoo(['SPY'] + nyse + common.YAHOO_ETFS + ['SRET'] + common.YAHOO_NASDAQ, 'yahoo')
+    elif what == 'some':  # named symbols into yahoo/ (amendment 7: SRET and the brief's named funds first)
+        yahoo(sys.argv[2:], 'yahoo')
     elif what == 'check':
         yahoo(sys.argv[2:], 'yahoo_check')
 
