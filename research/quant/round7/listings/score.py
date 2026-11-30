@@ -27,6 +27,7 @@ HOLD0 = dt.datetime(2023, 12, 1, tzinfo=dt.timezone.utc)
 N_NULL, NULL_LO, NULL_HI = 20, 86400, 3 * 3600
 B, SEED = 20000, 7
 K = 252
+DEPTH_MIN = 20000  # amendment 1: US$ traded in the minute after the buy and after the sale, 10x a $2,000 order
 BAR = 0.05 / K
 
 
@@ -124,6 +125,8 @@ def measure(sr, T, kind, vol):
         cb, cs = fee + 2 * s * mult(d), fee + 2 * s * mult(d + h)
         st[(d, h)] = ps * (1 - cs) / (pb * (1 + cb)) - 1 if np.isfinite(pb) and np.isfinite(ps) else np.nan
     out["stress"] = st
+    # depth (amendment 1, reported only): US$ traded in the minute after each buy and each sale
+    out["depth"] = {(d, h): min(sr.volume(T + d, T + d + 60), sr.volume(T + d + h, T + d + h + 60)) for d, h in CELLS}
     # seconds to half the 5-minute move (on the 1-second path T .. T + 300)
     r5 = path[300]
     half = np.nan
@@ -312,6 +315,9 @@ def main():
                 nul = [r[kind]["null_net"][(d, h)] for r in sel]
                 row[per] = summary(vals, wk, nul)
                 row[per]["stress"] = float(np.nanmean([r[kind]["stress"][(d, h)] for r in sel])) if sel else np.nan
+                deep = [r for r in sel if r[kind]["depth"][(d, h)] >= DEPTH_MIN]
+                row[per]["deep"] = summary([r[kind]["net"][(d, h)] for r in deep], weeks_of(deep)) if deep else \
+                    dict(n=0)
             table.append(row)
     assert len(table) == K, len(table)
     for row in table:

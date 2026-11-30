@@ -149,3 +149,5 @@ fall on or after 2026-10-17 (the blinding rule below decides them before any of 
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| 2026-11-30 16:38 | The discovery stage ran (frozen.json: F1's threshold = the discovery events' median volume, $3.26 M a day; 178 discovery events, 45 from 2020). I then read the discovery tables. | - (discovery only) |
+| 2026-11-30 16:40 | **Added a reported depth check (not part of the pass rule):** for each variant, the holdout result again on only the events where at least $20,000 (10x a $2,000 order) traded on the venue in the minute after the buy and in the minute after the sale. Reason: the discovery tables show very large Binance-listing moves on Gate, often on thin books, where a fill at the next trade price may be unrealistic. | Yes for the holdout (nothing after 2023-11-30 scored); after reading the discovery results. |

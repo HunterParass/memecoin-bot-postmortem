@@ -115,8 +115,8 @@ def main():
     print("\n### The follower by period (net % a trade after costs)\n")
     V = R["variants"]
     print("| Set | Buy -> sale | Disc. n | Disc. mean (90%) | median | lost | Hold. n | Hold. mean (90%) | median | "
-          "w/o top 1% | lost | P(mean<=0) | lift over null | stress | passes |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+          "w/o top 1% | lost | P(mean<=0) | lift over null | stress | 10x-depth n | its mean | passes |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for v in V:
         if v["filter"] != "-":
             continue
@@ -124,7 +124,8 @@ def main():
         print(f"| {v['set']} | {v['cell']} | {ds.get('n', 0)} | {ci(ds)} | {pc(ds.get('median'))} | "
               f"{pc(ds.get('lost'), 0, False)}% | {hd.get('n', 0)} | {ci(hd)} | {pc(hd.get('median'))} | "
               f"{pc(hd.get('wo_top1'))} | {pc(hd.get('lost'), 0, False)}% | {pv(hd.get('p'))} | {pc(hd.get('lift'))} | "
-              f"{pc(hd.get('stress'))} | {'yes' if v['passes'] else 'no'} |")
+              f"{pc(hd.get('stress'))} | {hd.get('deep', {}).get('n', 0)} | {pc(hd.get('deep', {}).get('mean'))} | "
+              f"{'yes' if v['passes'] else 'no'} |")
 
     print("\n### Filters (buy +5 s and +30 s, sell 5 minutes later; net %)\n")
     print("| Set | Filter | Cell | Disc. n | Disc. mean | Hold. n | Hold. mean (90%) | P(mean<=0) | lift | passes |")
