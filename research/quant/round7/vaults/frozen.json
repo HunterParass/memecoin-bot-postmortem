@@ -1,0 +1,35 @@
+{
+ "written_utc": "2026-11-30T19:09:09+00:00",
+ "train_months": [
+  "2024-02",
+  "2025-11"
+ ],
+ "T30": {
+  "rank": "tr30",
+  "n": 10,
+  "min_age": 180,
+  "min_tvl": 100000,
+  "yearly_pct": -37.38258304946947
+ },
+ "T90": {
+  "rank": "tr90",
+  "n": 10,
+  "min_age_used": 180,
+  "min_tvl": 1000000,
+  "yearly_pct": -39.4332565822466
+ },
+ "B": {
+  "rank": "tr30",
+  "n": 5,
+  "min_age": 30,
+  "min_tvl": 100000,
+  "fixed": true
+ },
+ "P": {
+  "rank": "tvl",
+  "n": 5,
+  "min_age": 30,
+  "null_min_tvl": 100000,
+  "fixed": true
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "total_as_registered": {
+  "vaults": 70,
+  "median_pts": 1.131,
+  "p90_pts": 6.748
+ },
+ "a_formula_between_own_points": {
+  "vaults": 70,
+  "median_pts": 0.199,
+  "p90_pts": 1.247
+ },
+ "a_mean_intervals_and_days": [
+  7.171428571428572,
+  25.449624995370375
+ ],
+ "b_interpolation_part": {
+  "vaults": 70,
+  "median_pts": 1.458,
+  "p90_pts": 8.455
+ },
+ "signed_mean_total_pts": -0.541,
+ "signed_mean_formula_pts": -0.033,
+ "monthly_gross_flows_over_start_value_median": 0.232,
+ "total_error_low_flow_half": {
+  "vaults": 35,
+  "median_pts": 1.194,
+  "p90_pts": 5.368
+ },
+ "total_error_high_flow_half": {
+  "vaults": 35,
+  "median_pts": 1.086,
+  "p90_pts": 7.505
+ }
+}
