@@ -3,7 +3,7 @@
 Usage: python -I fetch.py universe   (CoinMarketCap's 2022-11-27 snapshot -> universe.json; names and ranks only)
        python -I fetch.py binance    (spot candles via the public market-data API; perp candles, funding and the
                                       1-minute premium index from data.binance.vision)
-       python -I fetch.py deribit    (hourly funding and daily perp candles, BTC and ETH)
+       python -I fetch.py deribit    (hourly funding and 1-hour perp candles, BTC and ETH)
        python -I fetch.py rates      (US Treasury bill rates; DefiLlama USDC lending and sUSDe)
        python -I fetch.py mark SYM YYYY-MM   (mark-price daily candles: only when the liquidation check asks)
 """
@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import zipfile
 
 import pandas as pd
@@ -117,18 +118,31 @@ def do_binance():
     nov = [f"2026-11-{d:02d}" for d in range(1, LAST_DAY.day + 1)]
     for c in universe():
         sym = c["binance"]
-        # spot candles from the public market-data API (1,000 days a request), as JSON
+        # spot candles from the public market-data API (1,000 days a request), as JSON; a delisted symbol (the API
+        # answers 400) falls back to the archive's monthly spot files
         d = raw_dir("binance_spot")
         start = pd.Timestamp("2019-12-01")
-        while start <= LAST_DAY:
+        jobs, delisted = [], False
+        while start <= LAST_DAY and not delisted:
             dest = d / f"{sym}-{start:%Y%m%d}.json"
             if not dest.exists():
                 end = min(start + pd.Timedelta(days=999), LAST_DAY)
                 ms0, ms1 = int(start.timestamp() * 1000), int((end + pd.Timedelta(hours=23)).timestamp() * 1000)
-                b = get(f"{SPOT_API}?symbol={sym}&interval=1d&startTime={ms0}&endTime={ms1}&limit=1000")
-                dest.write_bytes(b)
+                try:
+                    b = get(f"{SPOT_API}?symbol={sym}&interval=1d&startTime={ms0}&endTime={ms1}&limit=1000")
+                    dest.write_bytes(b)
+                except urllib.error.HTTPError as e:
+                    if e.code != 400:
+                        raise
+                    delisted = True
             start += pd.Timedelta(days=1000)
-        jobs = []
+        if delisted:
+            for f in d.glob(f"{sym}-*.json"):
+                f.unlink()
+            da = raw_dir("binance_spot_archive")
+            for m in first_month(f"data/spot/monthly/klines/{sym}/1d/", sym, "spot klines (archive)"):
+                if m >= "2019-12":
+                    jobs.append((f"{VISION}/data/spot/monthly/klines/{sym}/1d/{sym}-1d-{m}.zip", da / f"{sym}-1d-{m}.zip"))
         d = raw_dir("binance_perp")
         for m in first_month(f"data/futures/um/monthly/klines/{sym}/1d/", sym, "perp klines"):
             if m <= "2026-10":
@@ -163,12 +177,14 @@ def do_deribit():
             url = (f"{DERIBIT}/get_funding_rate_history?instrument_name={inst}"
                    f"&start_timestamp={int(t0.timestamp() * 1000)}&end_timestamp={int(t1.timestamp() * 1000)}")
             dest.write_bytes(get(url))
-        for y in range(2019, 2027):
-            dest = d / f"{inst}-1D-{y}.json"
+        # Deribit's 1D candles run 08:00-08:00 UTC, so UTC-day closes and highs are built from 1-hour candles
+        for m in months("2019-12", "2026-11"):
+            dest = d / f"{inst}-1h-{m}.json"
             if dest.exists():
                 continue
-            t0, t1 = pd.Timestamp(f"{y}-01-01"), min(pd.Timestamp(f"{y}-12-31"), LAST_DAY)
-            url = (f"{DERIBIT}/get_tradingview_chart_data?instrument_name={inst}&resolution=1D"
+            t0 = pd.Timestamp(m + "-01")
+            t1 = min(t0 + pd.offsets.MonthBegin(1), LAST_DAY + pd.Timedelta(days=1))
+            url = (f"{DERIBIT}/get_tradingview_chart_data?instrument_name={inst}&resolution=60"
                    f"&start_timestamp={int(t0.timestamp() * 1000)}&end_timestamp={int(t1.timestamp() * 1000)}")
             dest.write_bytes(get(url))
         print(inst, "done", flush=True)

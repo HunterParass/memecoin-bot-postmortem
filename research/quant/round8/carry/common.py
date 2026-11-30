@@ -111,4 +111,4 @@ def to_time(ms):
 
 def settle_day(t):
     """The UTC day a settlement belongs to: (00:00 t, 00:00 t+1] -> day t."""
-    return (pd.Series(t) - pd.Timedelta(minutes=1)).dt.normalize().values
+    return (pd.to_datetime(pd.Series(t)) - pd.Timedelta(minutes=1)).dt.normalize().values
