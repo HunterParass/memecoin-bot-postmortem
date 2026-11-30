@@ -32,10 +32,11 @@ def served():
 
 
 def yahoo(symbols, folder):
+    """One request per symbol, 15 s apart; on a 429 wait 3 minutes and try once more, then move on (amendment 7)."""
     os.makedirs(common.SCRATCH + folder, exist_ok=True)
     for t in symbols:
         code = common.get(YAHOO.format(t=urllib.parse.quote(t.replace('.', '-'), safe='')),
-                          common.SCRATCH + f'{folder}/{t}.json', min_gap=10.0, tries=4, wait_429=120)
+                          common.SCRATCH + f'{folder}/{t}.json', min_gap=15.0, tries=2, wait_429=180)
         print('yahoo', t, code, flush=True)
 
 
@@ -49,7 +50,7 @@ def main():
         nyse = common.nyse_sample(served())
         json.dump({'nyse_sample': nyse}, open(common.HERE + 'yahoo_sample.json', 'w'), indent=1)
         print('NYSE sample', nyse, flush=True)
-        yahoo(['SPY'] + common.YAHOO_NASDAQ + common.YAHOO_ETFS + nyse, 'yahoo')
+        yahoo(['SPY'] + nyse + common.YAHOO_ETFS + ['SRET'] + common.YAHOO_NASDAQ, 'yahoo')
     elif what == 'check':
         yahoo(sys.argv[2:], 'yahoo_check')
 

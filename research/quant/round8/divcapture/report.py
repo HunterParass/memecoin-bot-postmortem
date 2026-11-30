@@ -36,14 +36,16 @@ def main():
     L += ['', '## 1. The ex-day drop as a share of the dividend (Nasdaq-listed S&P 500 members, scored years)', '',
           'Ratio = sum of price drops / sum of dividends (each over the cum-day close). 1.00 = the price fell by '
           'exactly the dividend; 0.90 = it fell by 90% of it (gap -10%). "Adjusted" removes SPY\'s move that day. '
-          '95% range: month-block bootstrap.', '',
+          '95% range: month-block bootstrap within each row\'s own months (extra.py).', '',
           '| Group | Events | Mean dividend | Ratio at close (raw) | Ratio at close (adjusted) [95% range] | '
           'Median (adjusted) | Ratio at the open (adjusted) | Gap (adjusted) |', '|---|---|---|---|---|---|---|---|']
+    ex = json.load(open(HERE + 'extra.json')) if os.path.exists(HERE + 'extra.json') else {}
+    within = ex.get('drop_ranges_within_subgroup', {})
 
-    def drow(name, d):
+    def drow(name, d, use_within=True):
         if not d or not d.get('events'):
             return f'| {name} | 0 | | | | | | |'
-        ci = d.get('madj_ci') or [None, None]
+        ci = (within.get(name, {}).get('madj_ci') if use_within else None) or d.get('madj_ci') or [None, None]
         return (f"| {name} | {d['events']} | {pct(d['mean_yield'])} | {ratio(d['raw'])} | {ratio(d['madj'])} "
                 f"[{ratio(ci[0])}, {ratio(ci[1])}] | {ratio(d['madj_median'])} | {ratio(d['open_madj'])} | "
                 f"{pct(d['gap_madj'], 0)} |")
@@ -59,7 +61,7 @@ def main():
               '|---|---|---|---|---|---|---|---|']
         for k, d in y.items():
             if isinstance(d, dict) and 'events' in d:
-                L.append(drow(k, d))
+                L.append(drow(k, d, use_within=False))
 
     L += ['', '## 2. The trade-level rules (scored years, per trade)', '',
           '| Rule | Trades | A year | Mean dividend | Mean gross | Mean cost | Mean net | Median net | Wins | '
@@ -100,6 +102,19 @@ def main():
             d = r['by_year'].get(v, {}).get(yy)
             cells.append(f"{pct(d['mean_net'], 3)} ({d['trades']})" if d else '-')
         L.append(f'| {yy} | ' + ' | '.join(cells) + ' |')
+    so = r.get('V1_sell_at_open')
+    if so:
+        L += ['', f"Context: V1 but selling at the ex-date's open: {so['trades']} trades, mean gross "
+              f"{pct(so['mean_gross'], 3)}, mean net {pct(so['mean_net'], 3)} (P {p_(so['p_net'])})."]
+    if ex:
+        L += ['', f"V1 break-even cost: {pct(ex['v1_break_even_cost_per_side'], 3)} a side. The drop gap is worth "
+              f"{pct(ex['v1_gap_value_per_trade'], 3)} of the price a trade. V1 traded on {ex['v1_days_with_trades']} "
+              f"days, {ex['v1_trades_per_trading_day_with_trades']:.1f} stocks a day on average. Its $2,000 path "
+              f"re-computed the simple way: {usd(ex['v1_money_recheck'])}.", '', 'Per trade on $2,000 (means):', '',
+              '| Rule | Dividend collected | Gross gain | Costs | Net |', '|---|---|---|---|---|']
+        for k, d in ex['dollars_on_2000'].items():
+            m = lambda x: f'-${-x:.2f}' if x < 0 else f'${x:.2f}'  # noqa: E731
+            L.append(f"| {k} | {m(d['dividend'])} | {m(d['gross'])} | {m(d['cost'])} | {m(d['net'])} |")
     dec = {k: v for k, v in r['variants'].items() if 'Dec 2016' in k}
     if dec:
         L += ['', 'December 2016 (code check only): ' + '; '.join(
@@ -113,7 +128,7 @@ def main():
                 L.append(f"| {v} | {s['trades']} | {pct(s['mean_gross'], 3)} | {pct(s['mean_net'], 3)} | "
                          f"{p_(s['p_net'])} | {pct(s['mean_excess_spy'], 3)} |")
 
-    L += ['', '## 3. In money: $2,000 from the close of Dec 30, 2016 to Nov 27, 2026', '',
+    L += ['', '## 3. In money: $2,000 from the close of Dec 30, 2016 to Nov 25, 2026', '',
           '| Strategy | Final | A year | Sharpe | Worst fall | Trades a year |', '|---|---|---|---|---|---|']
     for k, m in r['money'].items():
         L.append(f"| {k} | {usd(m['final'])} | {pct(m['cagr'], 1)} | {m.get('sharpe', float('nan')):.2f} | "

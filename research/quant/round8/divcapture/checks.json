@@ -1304,7 +1304,18 @@
     ]
    ]
   },
-  "MSFT": "missing",
+  "MSFT": {
+   "common_days": 2513,
+   "closes_within_0.5pct": 1.0,
+   "nasdaq_ex_dates": 40,
+   "yahoo_ex_dates": 40,
+   "same_dates": 40,
+   "amounts_within_1pct": 40,
+   "only_nasdaq": [],
+   "only_yahoo": [],
+   "yahoo_splits": [],
+   "nasdaq_factor_changes": []
+  },
   "CSCO": "missing",
   "PEP": "missing",
   "COST": "missing",

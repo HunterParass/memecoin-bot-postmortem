@@ -19,20 +19,20 @@ Data 2016-11-28 - 2026-11-25; scored from 2017-01-03. Eligible stock events: 297
 
 ## 1. The ex-day drop as a share of the dividend (Nasdaq-listed S&P 500 members, scored years)
 
-Ratio = sum of price drops / sum of dividends (each over the cum-day close). 1.00 = the price fell by exactly the dividend; 0.90 = it fell by 90% of it (gap -10%). "Adjusted" removes SPY's move that day. 95% range: month-block bootstrap.
+Ratio = sum of price drops / sum of dividends (each over the cum-day close). 1.00 = the price fell by exactly the dividend; 0.90 = it fell by 90% of it (gap -10%). "Adjusted" removes SPY's move that day. 95% range: month-block bootstrap within each row's own months (extra.py).
 
 | Group | Events | Mean dividend | Ratio at close (raw) | Ratio at close (adjusted) [95% range] | Median (adjusted) | Ratio at the open (adjusted) | Gap (adjusted) |
 |---|---|---|---|---|---|---|---|
-| all scored | 2977 | +0.54% | 0.80 | 0.85 [0.75, 0.96] | 0.93 | 0.88 | -15% |
-| 2017-2019 | 767 | +0.60% | 0.80 | 0.91 [0.71, 1.06] | 0.99 | 0.90 | -9% |
+| all scored | 2977 | +0.54% | 0.80 | 0.85 [0.75, 0.97] | 0.93 | 0.88 | -15% |
+| 2017-2019 | 767 | +0.60% | 0.80 | 0.91 [0.71, 1.07] | 0.99 | 0.90 | -9% |
 | 2020-2022 | 869 | +0.54% | 1.00 | 0.86 [0.67, 1.10] | 0.85 | 0.93 | -14% |
-| 2023-Nov 2026 | 1341 | +0.52% | 0.65 | 0.80 [0.66, 0.98] | 0.91 | 0.85 | -20% |
-| T+1 era (since May 28, 2024) | 876 | +0.50% | 0.76 | 0.80 [nan, nan] | 0.94 | 0.84 | -20% |
-| yield below 0.25% | 674 | +0.15% | 0.51 | 0.63 [-0.14, 1.44] | 1.10 | 0.51 | -37% |
-| yield 0.25-0.5% | 837 | +0.37% | 0.86 | 0.85 [0.64, 1.07] | 0.94 | 0.89 | -15% |
-| yield 0.5-1% | 1203 | +0.71% | 0.77 | 0.85 [0.72, 0.98] | 0.89 | 0.91 | -15% |
+| 2023-Nov 2026 | 1341 | +0.52% | 0.65 | 0.80 [0.65, 0.97] | 0.91 | 0.85 | -20% |
+| T+1 era (since May 28, 2024) | 876 | +0.50% | 0.76 | 0.80 [0.59, 1.06] | 0.94 | 0.84 | -20% |
+| yield below 0.25% | 674 | +0.15% | 0.51 | 0.63 [-0.13, 1.48] | 1.10 | 0.51 | -37% |
+| yield 0.25-0.5% | 837 | +0.37% | 0.86 | 0.85 [0.64, 1.08] | 0.94 | 0.89 | -15% |
+| yield 0.5-1% | 1203 | +0.71% | 0.77 | 0.85 [0.71, 0.98] | 0.89 | 0.91 | -15% |
 | yield 1-2% | 241 | +1.21% | 0.87 | 0.93 [0.70, 1.15] | 1.03 | 0.92 | -7% |
-| yield 2% or more | 22 | +3.05% | 0.88 | 0.89 [0.60, 1.16] | 0.90 | 0.98 | -11% |
+| yield 2% or more | 22 | +3.05% | 0.88 | 0.89 [0.63, 1.09] | 0.90 | 0.98 | -11% |
 
 ## 2. The trade-level rules (scored years, per trade)
 
@@ -91,7 +91,19 @@ By year (mean net per trade; trades):
 | 2025 | -0.071% (360) | -0.025% (28) | +0.182% (360) |
 | 2026 | +0.102% (308) | -0.018% (23) | -0.464% (297) |
 
-## 3. In money: $2,000 from the close of Dec 30, 2016 to Nov 27, 2026
+Context: V1 but selling at the ex-date's open: 2977 trades, mean gross +0.090%, mean net -0.060% (P 1.00).
+
+V1 break-even cost: +0.056% a side. The drop gap is worth +0.082% of the price a trade. V1 traded on 1428 days, 2.1 stocks a day on average. Its $2,000 path re-computed the simple way: $566.
+
+Per trade on $2,000 (means):
+
+| Rule | Dividend collected | Gross gain | Costs | Net |
+|---|---|---|---|---|
+| V1 | $10.90 | $2.23 | $3.05 | -$0.82 |
+| V2 | $27.19 | $3.43 | $3.49 | -$0.06 |
+| V3 | $10.89 | $3.99 | $3.06 | $0.93 |
+
+## 3. In money: $2,000 from the close of Dec 30, 2016 to Nov 25, 2026
 
 | Strategy | Final | A year | Sharpe | Worst fall | Trades a year |
 |---|---|---|---|---|---|
