@@ -2,13 +2,15 @@
 import json
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir
 from common import COINS, COST, HERE
 
 F = json.loads((HERE / "fit_results.json").read_text())
 Z = json.loads((HERE / "frozen.json").read_text())
-R = json.loads((HERE / "results.json").read_text())
+OUT = Path(os.environ.get("R8SESSIONS_OUT", HERE))  # a dry run on synthetic prices reads and writes elsewhere
+R = json.loads((OUT / "results.json").read_text())
 C = json.loads((HERE / "checks.json").read_text())
 out = []
 
@@ -61,8 +63,9 @@ def main():
     w(f"Scored years: {R['period'][0]} to {R['period'][1]} (exclusive), read once. Fit years: see section 1. "
       "Returns are after the base costs (spot 0.12% a side, perp 0.07% a side) unless marked gross. "
       "P_ret / P_sharpe: weekly block bootstrap (share of resampled histories where the rule does not beat holding). "
-      "P_random: the share of random-hours (V3: random-direction) paths at least as good (uncentred). Bar: all "
-      "three < 0.01 (k = 5).")
+      "P_random: the share of random-hours (V3: random-direction) paths at least as good (uncentred); anchored = "
+      "the planned null, circular = Amendment 1 (any start hour, wrapping). Bar (k = 5): P_ret, P_sharpe and both "
+      "P_random < 0.01; V3: bootstrap P and random-direction P < 0.01.")
     w()
     w("## 1. Fit years: the six candidate blocks (net annual return at base costs; gross in brackets)")
     w()
@@ -233,7 +236,7 @@ def main():
     w()
     rows = []
     for k, v in C.items():
-        if k.endswith("spot") or k.endswith("perp"):
+        if "missing_by_year" in v:
             mis = sum(v["missing_by_year"].values())
             rows.append([k, v["first_bar"][:16], v["bars"], mis, v["longest_gap_bars"], v["longest_gap_start"][:16]
                          if v["longest_gap_start"] else "-", v["open_vs_prev_close_over_2pct"]])
@@ -248,7 +251,7 @@ def main():
                      f"{g['median_gap_pct']:.3f}%"])
     table(["Coin", "Funding settlements", "Clock times seen", "Inside 23:30-24:00 UTC", "Inside 15:30-16:00 NY",
            "Perp vs spot gap > 2% (bars)", "Median perp-spot gap"], rows)
-    (HERE / "TABLES.md").write_text("\n".join(out) + "\n")
+    (OUT / "TABLES.md").write_text("\n".join(out) + "\n")
     print("TABLES.md", len(out), "lines")
 
 

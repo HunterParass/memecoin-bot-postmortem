@@ -5,6 +5,7 @@ Usage: python -I score.py [--rerun]   (seeds are fixed, so a rerun reproduces th
 import json
 import os
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,7 @@ import lib
 from common import COINS, COST, FIT_END, HERE, T_END, raw_dir, read_zip_csv, to_ms
 
 ALPHA = 0.01
+OUT = Path(os.environ.get("R8SESSIONS_OUT", HERE))  # a dry run on synthetic prices writes elsewhere
 
 
 def by_year(daily, st):
@@ -90,7 +92,7 @@ def v4_long_short_perp(st, en, c):
 
 
 def main():
-    if (HERE / "results.json").exists() and "--rerun" not in sys.argv:
+    if (OUT / "results.json").exists() and "--rerun" not in sys.argv:
         sys.exit("results.json exists: the scored years are read once (use --rerun to reproduce)")
     fz = json.loads((HERE / "frozen.json").read_text())
     st, en = lib.period("score")
@@ -180,7 +182,7 @@ def main():
     res["momentum_all_years"] = mom_all
     res["extra_V4_long_short_perp"] = v4_long_short_perp(st, en, COST["base"]["perp"])
 
-    (HERE / "results.json").write_text(json.dumps(res, indent=1, default=float))
+    (OUT / "results.json").write_text(json.dumps(res, indent=1, default=float))
     t = res["tests"]
     for k in ("V1", "V2_ETH", "V2_SOL", "V4", "V5"):
         x = t[k]
