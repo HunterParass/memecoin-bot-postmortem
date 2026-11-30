@@ -42,7 +42,13 @@ def main():
         n = R["n_by"]
         print(f"| {NAMES[ex]} | {n[ex + '|pre']} | {n[ex + '|disc']} | {n[ex + '|hold']} | "
               f"{n[ex + '|disc'] / 35:.1f} | {n[ex + '|hold'] / 36:.1f} |")
-    print(f"\nDropped: {R['drops']}. Events with both a Binance spot pair and a perpetual (F5): {R['perp_n']}.\n")
+    dr = R["drops"]
+    print(f"\nDropped (of {sum(dr.values()) + n['all|pre'] + n['all|disc'] + n['all|hold']}): no venue with the coin "
+          f"{dr.get('no_venue', 0)}, a venue but not trading 24 h before T {dr.get('no_usable_venue', 0)}, "
+          f"a stale price "
+          f"{dr.get('stale_price', 0)}, the\nblinding rule {dr.get('blinded_excluded', 0)}. Events with both a Binance "
+          f"spot pair and a perpetual (F5): {R['perp_n'].get('disc')} in discovery, {R['perp_n'].get('hold')} in the "
+          f"holdout.\n")
 
     print("### The path: price vs just before the announcement (gross %, mean (90%), median; null A = random times)\n")
     for per in ("disc", "hold"):
@@ -127,7 +133,8 @@ def main():
               f"{pc(hd.get('stress'))} | {hd.get('deep', {}).get('n', 0)} | {pc(hd.get('deep', {}).get('mean'))} | "
               f"{'yes' if v['passes'] else 'no'} |")
 
-    print("\n### Filters (buy +5 s and +30 s, sell 5 minutes later; net %)\n")
+    print("\n### Filters (buy +5 s, sell 5 or 60 min later; buy +30 s, sell 5 min later; net %; all 18 timings "
+          "in variants.csv)\n")
     print("| Set | Filter | Cell | Disc. n | Disc. mean | Hold. n | Hold. mean (90%) | P(mean<=0) | lift | passes |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     for v in V:

@@ -169,8 +169,9 @@ def monthly_ticks(venue, sym, s0, s1, work):
             chunks = pd.read_csv(io.BytesIO(b), compression="gzip", header=None, usecols=[0, 2, 3],
                                  chunksize=2_000_000)
         else:
-            chunks = pd.read_csv(io.BytesIO(b), compression="gzip", usecols=["timestamp", "price", "volume"],
-                                 chunksize=2_000_000)
+            # id,timestamp,price,volume,side (newer files add a sixth field the header lacks: read by position)
+            chunks = pd.read_csv(io.BytesIO(b), compression="gzip", header=None, skiprows=1, usecols=[1, 2, 3],
+                                 names=["id", "timestamp", "price", "volume", "side", "x"], chunksize=2_000_000)
         del b
         for df in chunks:  # big months are read in pieces and only the window is kept (memory)
             if venue == "gate":
