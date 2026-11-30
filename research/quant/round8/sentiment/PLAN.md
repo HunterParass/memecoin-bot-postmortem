@@ -8,7 +8,7 @@ AND on risk, after costs, on years not used to choose them?
 - Hash Ribbons (miners capitulate, then the hash rate recovers: "buy").
 - The stock-to-flow (S2F) model's deviation (price far below the model value: "buy").
 
-Written at 21:18-21:40 UTC on Nov 30, 2026, before any index value, hash rate, supply figure, price or T-bill rate was
+Written at 21:18 UTC on Nov 30, 2026 (committed 21:19), before any index value, hash rate, supply figure, price or T-bill rate was
 downloaded. Probing showed only metadata: Coin Metrics' community API answered a one-day request for `HashRate`,
 `SplyCur`, `IssTotNtv`, `PriceUSD` and `AssetEODCompletionTime` for BTC (only the column names were printed, no
 value); alternative.me's API, data.binance.vision and the US Treasury's bill-rate CSV answered with HTTP 200 (status
@@ -223,3 +223,6 @@ fitted choice (X) is made mechanically on 2012-2020.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, 21:20-21:29 | **Checks (`checks.json`; counts, shares, dates and gap sizes only, no return).** Fear & Greed: 3,221 days from 2018-02-01, 4 missing (Apr 14-16, 2018; Oct 26, 2024; carried forward); every timestamp at 00:00 UTC and the next update due at 00:00 UTC, so **data rule (c) did not trip**: a trade at the close of t uses the value stamped t. Coin Metrics: no missing day; day d complete a median 4.0 hours after it ended, after the close of d+1 on 0.39% of days since 2022 (**rule (b) not tripped**, 1-day lag). `PriceUSD(d)` matches Binance's BTCUSDT close of d (median gap 0.10%, over 1% on 0.59% of scored days; against the open 1.34%). `^IRX` and the Treasury rate differ by more than 0.25 points on 0.03% of days (**rule (e) not tripped**; `^IRX` used). Yahoo answered 429 twice, then the file (3 requests in all). | Yes: no return computed. |
+| Nov 30, 21:29 | **Data rule (a) tripped for SOL and explained.** Binance's SOLUSDT close and Coin Metrics' SOL price differ by more than 1% on 1.97% of the Fear & Greed scored days (5.5% in 2022). No bias (mean signed gap 0.00%, median -0.01%); the gaps sit on wide-range days (3.7% of days with Binance's high-low range above its median, 0.4% below) and in 2022's crash months (May, June, July, November); the largest is 3.5%. Two methods of taking a day-end price on violent days, not a misalignment. **No change:** Binance's SOLUSDT close (the price a trader gets) stays SOL's price, as planned. | Yes: price levels, ranges and dates only. |
+| Nov 30, 21:29 | **The API's "Extreme Fear" class is 0-25** (value 25 is labelled "Extreme Fear" on 61 days; "Fear" 26-46, "Neutral" 47-54, "Greed" 55-75, "Extreme Greed" 76-100; every value has one label). The frozen v1/v3 rule keeps **FG < 25** as written in this plan and the brief; the class version (FG <= 25, i.e. buy on the "Extreme Fear" label) is shown without a verdict. v2 uses the labels, as planned. | Yes: labels and values only, no return. |
