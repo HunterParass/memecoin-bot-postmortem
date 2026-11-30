@@ -1,0 +1,25 @@
+{
+ "spy_only_basket_vs_spy": {
+  "ratio_end": 0.9989999999999998,
+  "expected": 0.999,
+  "max_abs_daily_gap": 4.440892098500626e-16
+ },
+ "aapl_only_vs_aapl": {
+  "ratio_end": 0.9989999999999998,
+  "expected": 0.999,
+  "died": 0
+ },
+ "all_members_vs_rsp": {
+  "eligible_per_quarter_min_max": [
+   395,
+   500
+  ],
+  "random_all_cagr_median": 0.12520822177870217,
+  "rsp_cagr": 0.11906466008187033
+ },
+ "berkshire_aapl_2023q3": {
+  "shares": 915560382.0,
+  "implied_price": 171.20999999757527,
+  "yahoo_actual_close": 171.2100067138672
+ }
+}
