@@ -2,7 +2,7 @@
 
 ## The answer
 
-1. **No. None of the five famous rules beat just holding, after costs, on the years they weren't tuned on.**
+1. **No. None of the five famous rules beat just holding by more than luck, after costs, on fresh years.**
    0 of 13 tests passed (the bar was P < 0.0038; the closest was P = 0.16). From Dec 2022, $2,000 held in BTC became
    **$6,982**, in SOL **$10,061** (staked: **$12,229**). From 2017, $2,000 in SPY became **$7,532**.
 2. **"CME gaps always fill" is mostly true, and trading it still lost money.** Of 431 weekend gaps (2018 - May 2026),
@@ -16,13 +16,13 @@
    Jan 2025 is **-70%**. MACD on SOL looked best ($16,762 against $10,061 holding), but that is within luck
    (P = 0.27), and the same MACD lost to holding on BTC ($4,670 vs $6,982) and SPY ($4,144 vs $7,532).
 5. **Against your other options:** every rule except CME gaps (-0.6% a trade) did better than the memecoin rule (about
-   -5% a trade). None beat holding SPY, BTC or staked SOL (about +5% a year in SOL for no work).
+   -5% a trade). None beat holding SPY, BTC or SOL by more than luck; staked SOL (about +5% a year) needs no trades.
 
 **What it means for the owner.** The YouTube rules aren't scams: most made some money in these mostly rising years.
-But they made less than doing nothing: RSI, MACD and Bollinger sit in cash half to four-fifths of the time, and the
-dip rule gets stuck. A hit rate means little without the size of the losses: the CME gap trade was right 84% of the
-time and still lost 72% of the money. When a
-video quotes a hit rate, ask two things: how big is the average loss, and does it beat just holding?
+But 10 of the 13 made less than doing nothing: RSI, MACD and Bollinger sit in cash half to four-fifths of the time,
+and the dip rule gets stuck. A hit rate means little without the size of the losses: the CME gap trade was right 84%
+of the time and still lost 72% of the money. When a video quotes a hit rate, ask two things: how big is the average
+loss, and does it beat just holding?
 
 **Next action for you: none.**
 
