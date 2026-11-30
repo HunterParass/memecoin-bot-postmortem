@@ -1,0 +1,80 @@
+{
+ "kamino_own_rates_usdc_sol": {
+  "yield_pct_yr": 5.098,
+  "switches": 24,
+  "stay": {
+   "yield_pct_yr": 4.886,
+   "p": 0.0559
+  },
+  "tbills": {
+   "yield_pct_yr": 4.1,
+   "p": 0.0053
+  }
+ },
+ "kamino_own_rates_sol_sol": {
+  "yield_pct_yr": 5.249,
+  "switches": 4,
+  "stay": {
+   "yield_pct_yr": 5.27,
+   "p": 0.9192
+  },
+  "jitosol": {
+   "yield_pct_yr": 6.498,
+   "p": 1.0
+  }
+ },
+ "eth_2026_only_2000": {
+  "weeks": 47,
+  "V2": {
+   "yield_pct_yr": 4.27,
+   "switches": 16,
+   "stay": {
+    "yield_pct_yr": 3.407,
+    "p": 0.024
+   },
+   "tbills": {
+    "yield_pct_yr": 3.905,
+    "p": 0.175
+   }
+  },
+  "V3": {
+   "yield_pct_yr": 4.335,
+   "switches": 11,
+   "stay": {
+    "yield_pct_yr": 3.407,
+    "p": 0.0167
+   },
+   "tbills": {
+    "yield_pct_yr": 3.905,
+    "p": 0.1276
+   }
+  }
+ },
+ "eth_2026_only_10000": {
+  "weeks": 47,
+  "V2": {
+   "yield_pct_yr": 5.068,
+   "switches": 16,
+   "stay": {
+    "yield_pct_yr": 3.434,
+    "p": 0.0001
+   },
+   "tbills": {
+    "yield_pct_yr": 3.905,
+    "p": 0.0007
+   }
+  },
+  "V3": {
+   "yield_pct_yr": 4.935,
+   "switches": 11,
+   "stay": {
+    "yield_pct_yr": 3.434,
+    "p": 0.0001
+   },
+   "tbills": {
+    "yield_pct_yr": 3.905,
+    "p": 0.0012
+   }
+  }
+ }
+}

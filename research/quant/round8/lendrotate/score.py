@@ -60,10 +60,12 @@ def spike_stats(run) -> dict:
     gap = np.array([s["trail_to"] - s["trail_from"] for s in sw])
     wrong = np.array([s["next_from"] > s["next_to"] for s in sw])
     gain = np.array([(s["next_to"] - s["next_from"]) / 100 * 7 / 365 * s["value"] - s["cost"] for s in sw])
-    return {"switches": len(sw), "mean_gap_at_decision_pts": round(float(gap.mean()), 3),
+    fin = np.isfinite(gap)   # a switch forced because the held lender had no recent data has no gap
+    return {"switches": len(sw), "forced_no_data": int((~fin).sum()),
+            "mean_gap_at_decision_pts": round(float(gap[fin].mean()), 3),
             "mean_drop_next_week_pts": round(float(drop.mean()), 3),
             "median_drop_next_week_pts": round(float(np.median(drop)), 3),
-            "share_spike_faded_half": round(float(np.mean(drop > gap / 2)), 3),
+            "share_spike_faded_half": round(float(np.mean(drop[fin] > gap[fin] / 2)), 3),
             "share_wrong_next_week": round(float(wrong.mean()), 3),
             "mean_next_week_gain_after_cost": round(float(gain.mean()), 4),
             "total_next_week_gain_after_cost": round(float(gain.sum()), 4)}
