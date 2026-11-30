@@ -25,6 +25,11 @@ def pv(x):
     return "-" if x is None else (f"{x:.4f}" if x < 0.01 else f"{x:.3f}")
 
 
+def ci(a, as_pct=True):
+    f = (lambda x: f"{100 * x:+.1f}%") if as_pct else (lambda x: f"{x:+.2f}")
+    return f"[{f(a[0])}, {f(a[1])}]"
+
+
 def table(head, rows):
     out = ["| " + " | ".join(head) + " |", "|" + "|".join("---" for _ in head) + "|"]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
@@ -40,6 +45,8 @@ def main():
     L += ["## 1. Data checks (checks.json)", ""]
     rows = []
     for k, v in ck["agreement"].items():
+        if "pair" not in v:
+            continue
         rows.append([v["pair"], v["days"], f"{v['median_abs_pct']:.3f}%", f"{v['p99_abs_pct']:.2f}%",
                      pp(v["share_over_1pct"]), pp(v["share_over_2pct"])])
     L += [table(["Pair", "Days", "Median gap", "99th pct gap", "Days > 1%", "Days > 2%"], rows), ""]
@@ -112,11 +119,11 @@ def main():
     rows = []
     for nm in ["next_week_fit", "next_week_scored"]:
         v = rs["v2"][nm]
-        rows.append([nm.replace("next_week_", ""), v["days"], f"{pct(v['mean_all'])} {v['mean_all_ci95']}",
-                     f"{v['n_top5']}: {pct(v['mean_after_top5'])}", f"{pct(v['top5_minus_all'])} {v['top5_minus_all_ci95']}",
+        rows.append([nm.replace("next_week_", ""), v["days"], f"{pct(v['mean_all'])} {ci(v['mean_all_ci95'])}",
+                     f"{v['n_top5']}: {pct(v['mean_after_top5'])}", f"{pct(v['top5_minus_all'])} {ci(v['top5_minus_all_ci95'])}",
                      f"{v['n_discount']}: {pct(v['mean_after_discount'])}",
-                     f"{pct(v['discount_minus_all'])} {v['discount_minus_all_ci95']}",
-                     f"{num(v['corr_premium_next_week'])} {v['corr_premium_ci95']}", num(v["corr_7day_change_next_week"])])
+                     f"{pct(v['discount_minus_all'])} {ci(v['discount_minus_all_ci95'])}",
+                     f"{num(v['corr_premium_next_week'])} {ci(v['corr_premium_ci95'], False)}", num(v["corr_7day_change_next_week"])])
     L += [table(["Period", "Days", "All days", "Top-5% days: n, mean", "Top-5% minus all", "Discount days: n, mean",
                  "Discount minus all", "Corr(premium, next week)", "Corr(7-day change, next week)"], rows), ""]
 
@@ -136,7 +143,7 @@ def main():
     L += [table(["", "CAGR", "Sharpe", "Worst drawdown (weekly)", "$2,000 became"], rows), "",
           tests(v4).replace("Random timing", "Random picks"), "",
           f"Picks: {v4['picks']}; switch weeks {v4['switch_weeks']} of {v4['weeks']}. Mean excess premium over BTC: "
-          + ", ".join(f"{k} {pct(v)}" for k, v in v4["excess_premium_mean"].items()), ""]
+          + ", ".join(f"{k} {pct(v, 2)}" for k, v in v4["excess_premium_mean"].items()), ""]
     t4 = tr["v4"]
     L += [f"Fit period ({t4['weeks']} weeks): lowest {pct(t4['lowest']['cagr'])} (Sharpe {num(t4['lowest']['sharpe'])}), "
           f"highest {pct(t4['highest']['cagr'])} (Sharpe {num(t4['highest']['sharpe'])}), equal weight "
