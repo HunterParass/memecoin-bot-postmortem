@@ -1,0 +1,473 @@
+{
+ "picks": {
+  "xs": "xs_N20_L4",
+  "ts": "ts_btc_L4",
+  "rev": "rev_w1_N20",
+  "alt": "alt_L2",
+  "nl": "nl_c2_h1"
+ },
+ "after_publication": {
+  "Liu & Tsyvinski WP": {
+   "window": [
+    "2018-08-05",
+    "2026-11-22"
+   ],
+   "ts_btc_L4": {
+    "weeks": 434,
+    "ann_return": 0.5193612527581213,
+    "ann_return_without_best_1pct_weeks": 0.331731815246026,
+    "worst_drawdown": -0.4408821347338123,
+    "usd_from_2000": 64865.26946661256,
+    "mean_weekly_log": 0.008016509586918642,
+    "cost_drag_per_year": 0.018575090520079,
+    "traded_weekly_buys_plus_sells": 0.2350230414746544,
+    "coins_held_median": 1.0,
+    "coins_held_min_max": [
+     0,
+     1
+    ],
+    "vs_btc_mean_weekly_log": 0.003080566314228295,
+    "P_vs_btc": 0.12358764123587641,
+    "vs_null_mean_weekly_log": 0.006051920356398226,
+    "P_vs_null": 0.0016998300169983002,
+    "null_ann_return": 0.10794778248398584,
+    "weeks_invested_share": 0.5414746543778802
+   },
+   "btc_hold": {
+    "weeks": 434,
+    "ann_return": 0.29375710347019424,
+    "ann_return_without_best_1pct_weeks": 0.13024934731072024,
+    "worst_drawdown": -0.7515193279516965,
+    "usd_from_2000": 17036.30339421202,
+    "mean_weekly_log": 0.004935943272690346
+   }
+  },
+  "Liu & Tsyvinski RFS": {
+   "window": [
+    "2021-06-06",
+    "2026-11-22"
+   ],
+   "ts_btc_L4": {
+    "weeks": 286,
+    "ann_return": 0.3050743787112784,
+    "ann_return_without_best_1pct_weeks": 0.16439432742956406,
+    "worst_drawdown": -0.30969642362947614,
+    "usd_from_2000": 8606.912248077206,
+    "mean_weekly_log": 0.005102861712035168,
+    "cost_drag_per_year": 0.018609140859140862,
+    "traded_weekly_buys_plus_sells": 0.23776223776223776,
+    "coins_held_median": 1.0,
+    "coins_held_min_max": [
+     0,
+     1
+    ],
+    "vs_btc_mean_weekly_log": 0.003306657268119558,
+    "P_vs_btc": 0.12998700129987,
+    "vs_null_mean_weekly_log": 0.004975506953302637,
+    "P_vs_null": 0.0072992700729927005,
+    "null_ann_return": 0.006667317634546643,
+    "weeks_invested_share": 0.513986013986014
+   },
+   "btc_hold": {
+    "weeks": 286,
+    "ann_return": 0.09825590640813431,
+    "ann_return_without_best_1pct_weeks": -0.024994045216863214,
+    "worst_drawdown": -0.7515193279516965,
+    "usd_from_2000": 3342.9767464464962,
+    "mean_weekly_log": 0.001796204443915613
+   }
+  },
+  "Liu, Tsyvinski & Wu WP": {
+   "window": [
+    "2019-05-05",
+    "2026-11-22"
+   ],
+   "xs_N20_L4": {
+    "weeks": 395,
+    "ann_return": -0.3201790723277559,
+    "ann_return_without_best_1pct_weeks": -0.442559705789456,
+    "worst_drawdown": -0.997129840353264,
+    "usd_from_2000": 107.70359528211395,
+    "mean_weekly_log": -0.007396251882427564,
+    "cost_drag_per_year": 0.12157315754670164,
+    "traded_weekly_buys_plus_sells": 0.7977892674250563,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     4,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.013315020683632259,
+    "P_vs_btc": 0.9984001599840016,
+    "vs_null_mean_weekly_log": -0.00146165020650376,
+    "P_vs_null": 0.7543245675432457,
+    "null_ann_return": -0.2663029231908004,
+    "weeks_top_half_rule": 90
+   },
+   "btc_hold": {
+    "weeks": 395,
+    "ann_return": 0.3618347897989884,
+    "ann_return_without_best_1pct_weeks": 0.21079711192870576,
+    "worst_drawdown": -0.7515193279516966,
+    "usd_from_2000": 20719.201044838497,
+    "mean_weekly_log": 0.005918768801204694
+   }
+  },
+  "Liu, Tsyvinski & Wu JF": {
+   "window": [
+    "2022-04-03",
+    "2026-11-22"
+   ],
+   "xs_N20_L4": {
+    "weeks": 243,
+    "ann_return": -0.6643396278131966,
+    "ann_return_without_best_1pct_weeks": -0.7207159574019808,
+    "worst_drawdown": -0.9938044948777217,
+    "usd_from_2000": 12.391010244556451,
+    "mean_weekly_log": -0.020921527696025035,
+    "cost_drag_per_year": 0.12824436296918917,
+    "traded_weekly_buys_plus_sells": 0.8212265237968379,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     14,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.021967212611945293,
+    "P_vs_btc": 1.0,
+    "vs_null_mean_weekly_log": -0.00435886943487816,
+    "P_vs_null": 0.9917008299170083,
+    "null_ann_return": -0.578618149102454,
+    "weeks_top_half_rule": 13
+   },
+   "btc_hold": {
+    "weeks": 243,
+    "ann_return": 0.05607831564536658,
+    "ann_return_without_best_1pct_weeks": -0.08267125389787511,
+    "worst_drawdown": -0.6497147616702958,
+    "usd_from_2000": 2578.6051549720055,
+    "mean_weekly_log": 0.0010456849159202633
+   }
+  },
+  "Zaremba et al. IRFA": {
+   "window": [
+    "2021-10-31",
+    "2026-11-22"
+   ],
+   "rev_w1_N20": {
+    "weeks": 265,
+    "ann_return": -0.7100014793562788,
+    "ann_return_without_best_1pct_weeks": -0.7603748432678121,
+    "worst_drawdown": -0.9983663242591935,
+    "usd_from_2000": 3.721280046032272,
+    "mean_weekly_log": -0.023723904724715212,
+    "cost_drag_per_year": 0.24489720700222267,
+    "traded_weekly_buys_plus_sells": 1.5370637268312886,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     14,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.023632518710127927,
+    "P_vs_btc": 1.0,
+    "vs_null_mean_weekly_log": -0.004434636936470377,
+    "P_vs_null": 0.9953004699530047,
+    "null_ann_return": -0.6344990633324876,
+    "weeks_top_half_rule": 13
+   },
+   "btc_hold": {
+    "weeks": 265,
+    "ann_return": -0.004757040958805581,
+    "ann_return_without_best_1pct_weeks": -0.12582283890615842,
+    "worst_drawdown": -0.7515193279516966,
+    "usd_from_2000": 1952.1471838177301,
+    "mean_weekly_log": -9.138601458728255e-05
+   }
+  },
+  "Li et al. SSRN": {
+   "nl_c2_h1": {
+    "trades": 161,
+    "trades_per_year": 61.12811850311851,
+    "mean_ret": -0.0078438659749662,
+    "median_ret": -0.02429671847133763,
+    "mean_btc_ret": 0.0019976203720217228,
+    "mean_log_excess_btc": -0.026628779042964977,
+    "median_excess_btc_simple": -0.035615402523128115,
+    "share_beating_btc": 0.391304347826087,
+    "P_vs_btc": 0.9993000699930007,
+    "mean_log_excess_pool": -0.015101606151553402,
+    "P_vs_null": 0.9585041495850415,
+    "mean_log_excess_btc_without_best_1pct": -0.0371485427034654,
+    "usd_100_each_total_profit": -126.28624219695584,
+    "usd_100_each_btc_profit": 32.16168798954973
+   }
+  }
+ },
+ "calendar_years": {
+  "btc_hold": {
+   "2018": -0.7097175489707181,
+   "2019": 0.8454082656234325,
+   "2020": 3.4844640733820276,
+   "2021": 0.43291237437519015,
+   "2022": -0.6485918295789594,
+   "2023": 1.5446359847743998,
+   "2024": 1.3262838671654578,
+   "2025": -0.06947569329755154,
+   "2026": -0.3453165384624204
+  },
+  "ew_pool": {
+   "2018": -0.7719199302903343,
+   "2019": -0.058093224614118366,
+   "2020": 1.3565144130838087,
+   "2021": 4.879032541828048,
+   "2022": -0.8550337809036517,
+   "2023": 0.748286403388617,
+   "2024": 0.03900478088160941,
+   "2025": -0.7960658722964238,
+   "2026": -0.6432652916475847
+  },
+  "xs_N20_L4": {
+   "2018": -0.6574074023646401,
+   "2019": 0.08917812298947392,
+   "2020": 2.4243149637263604,
+   "2021": 7.277444426420194,
+   "2022": -0.9002956803316445,
+   "2023": 0.6168469159689247,
+   "2024": -0.4021182849996092,
+   "2025": -0.8497672270965786,
+   "2026": -0.7549524158744079
+  },
+  "ts_btc_L4": {
+   "2018": -0.5647529454345674,
+   "2019": 0.5304564976327522,
+   "2020": 3.3607381696809693,
+   "2021": 1.3472515350185468,
+   "2022": -0.2261600818443027,
+   "2023": 1.4629396607948806,
+   "2024": 0.6852636055980617,
+   "2025": 0.07457478961488162,
+   "2026": -0.07484823171080368
+  },
+  "rev_w1_N20": {
+   "2018": -0.8643832603176727,
+   "2019": -0.3230376788472402,
+   "2020": 0.14934386136032995,
+   "2021": 1.8598205056041057,
+   "2022": -0.9017151225145429,
+   "2023": 0.6332080956115176,
+   "2024": -0.27065461811838243,
+   "2025": -0.9321735707628189,
+   "2026": -0.7307498841074105
+  },
+  "alt_L2": {
+   "2018": -0.6491400369287379,
+   "2019": 0.8658293076459744,
+   "2020": 3.8814386517907806,
+   "2021": 0.690609240911209,
+   "2022": -0.7752976307310546,
+   "2023": 1.060231932360943,
+   "2024": 0.5692745219123867,
+   "2025": -0.086631801012656,
+   "2026": -0.5199174482632026
+  },
+  "sol_hold": {
+   "2018": null,
+   "2019": null,
+   "2020": -0.3611236240224289,
+   "2021": 79.97249644152618,
+   "2022": -0.9433512900481996,
+   "2023": 9.182182182182176,
+   "2024": 1.0980141565080617,
+   "2025": -0.37153835340424546,
+   "2026": -0.4685139054577989
+  }
+ },
+ "robustness": {
+  "trade_one_day_later": {
+   "xs_N20_L4": {
+    "weeks": 156,
+    "ann_return": -0.6864424769002435,
+    "ann_return_without_best_1pct_weeks": -0.7492788454758319,
+    "worst_drawdown": -0.9821036352848371,
+    "usd_from_2000": 62.39545444414834,
+    "mean_weekly_log": -0.022226987386323074,
+    "cost_drag_per_year": 0.12816656151346986,
+    "traded_weekly_buys_plus_sells": 0.8306357246045221,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     14,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.024496869407874322,
+    "P_vs_btc": 1.0,
+    "vs_null_mean_weekly_log": -0.00613860510422559,
+    "P_vs_null": 0.9965003499650035,
+    "null_ann_return": -0.5680600927823072,
+    "weeks_top_half_rule": 11
+   },
+   "ts_btc_L4": {
+    "weeks": 156,
+    "ann_return": 0.11247209659197566,
+    "ann_return_without_best_1pct_weeks": -0.05726994182759415,
+    "worst_drawdown": -0.4096115954480304,
+    "usd_from_2000": 2750.566364938175,
+    "mean_weekly_log": 0.0020426901333344305,
+    "cost_drag_per_year": 0.021072115384615384,
+    "traded_weekly_buys_plus_sells": 0.2692307692307692,
+    "coins_held_median": 1.0,
+    "coins_held_min_max": [
+     0,
+     1
+    ],
+    "vs_btc_mean_weekly_log": -0.0002271918882168197,
+    "P_vs_btc": 0.5165483451654834,
+    "vs_null_mean_weekly_log": 0.0016453595910861246,
+    "P_vs_null": 0.27507249275072493,
+    "null_ann_return": 0.02094854381244704,
+    "weeks_invested_share": 0.5512820512820513
+   },
+   "rev_w1_N20": {
+    "weeks": 156,
+    "ann_return": -0.7473574939562695,
+    "ann_return_without_best_1pct_weeks": -0.8041110395196254,
+    "worst_drawdown": -0.9907341549239781,
+    "usd_from_2000": 32.710236823608014,
+    "mean_weekly_log": -0.026366758832820032,
+    "cost_drag_per_year": 0.24073169187657248,
+    "traded_weekly_buys_plus_sells": 1.5151378150110544,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     14,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.028636640854371283,
+    "P_vs_btc": 1.0,
+    "vs_null_mean_weekly_log": -0.007260060097777041,
+    "P_vs_null": 0.998000199980002,
+    "null_ann_return": -0.6310005940042926,
+    "weeks_top_half_rule": 11
+   },
+   "alt_L2": {
+    "weeks": 156,
+    "ann_return": 0.07113540146988062,
+    "ann_return_without_best_1pct_weeks": -0.10257343866514834,
+    "worst_drawdown": -0.6432400051353976,
+    "usd_from_2000": 2456.1602850199224,
+    "mean_weekly_log": 0.001317000578369869,
+    "cost_drag_per_year": 0.051888999737983374,
+    "traded_weekly_buys_plus_sells": 0.6243623280881285,
+    "coins_held_median": 1.0,
+    "coins_held_min_max": [
+     1,
+     10
+    ],
+    "vs_btc_mean_weekly_log": -0.000952881443181382,
+    "P_vs_btc": 0.6240375962403759,
+    "vs_null_mean_weekly_log": 0.002317218102822567,
+    "P_vs_null": 0.10898910108989102,
+    "null_ann_return": -0.05085141404088711,
+    "weeks_in_alts_share": 0.41025641025641024
+   }
+  },
+  "double_costs": {
+   "xs_N20_L4": {
+    "weeks": 156,
+    "ann_return": -0.7311506615077296,
+    "ann_return_without_best_1pct_weeks": -0.7771515538575802,
+    "worst_drawdown": -0.9899727851369922,
+    "usd_from_2000": 39.39255134491893,
+    "mean_weekly_log": -0.025175164828655283,
+    "cost_drag_per_year": 0.2542523734413859,
+    "traded_weekly_buys_plus_sells": 0.8280129559093803,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     14,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.027741618720378582,
+    "P_vs_btc": 1.0,
+    "vs_null_mean_weekly_log": -0.006391945373318722,
+    "P_vs_null": 0.9972002799720028,
+    "null_ann_return": -0.6247195095263115,
+    "weeks_top_half_rule": 11
+   },
+   "ts_btc_L4": {
+    "weeks": 156,
+    "ann_return": 0.18505306410500943,
+    "ann_return_without_best_1pct_weeks": 0.05317361561405831,
+    "worst_drawdown": -0.25930945709126885,
+    "usd_from_2000": 3322.663240143258,
+    "mean_weekly_log": 0.003253970907432471,
+    "cost_drag_per_year": 0.04214423076923077,
+    "traded_weekly_buys_plus_sells": 0.2692307692307692,
+    "coins_held_median": 1.0,
+    "coins_held_min_max": [
+     0,
+     1
+    ],
+    "vs_btc_mean_weekly_log": 0.0006875170157091765,
+    "P_vs_btc": 0.42625737426257376,
+    "vs_null_mean_weekly_log": 0.003457339516995346,
+    "P_vs_null": 0.08539146085391461,
+    "null_ann_return": -0.01055538035046788,
+    "weeks_invested_share": 0.5512820512820513
+   },
+   "rev_w1_N20": {
+    "weeks": 156,
+    "ann_return": -0.8034217515844829,
+    "ann_return_without_best_1pct_weeks": -0.8429562869681583,
+    "worst_drawdown": -0.9949230239896298,
+    "usd_from_2000": 15.448617062367905,
+    "mean_weekly_log": -0.03117553186366015,
+    "cost_drag_per_year": 0.48143391248499384,
+    "traded_weekly_buys_plus_sells": 1.5224818953867416,
+    "coins_held_median": 20.0,
+    "coins_held_min_max": [
+     14,
+     20
+    ],
+    "vs_btc_mean_weekly_log": -0.033741985755383445,
+    "P_vs_btc": 1.0,
+    "vs_null_mean_weekly_log": -0.00745525616206176,
+    "P_vs_null": 0.9996000399960004,
+    "null_ann_return": -0.709946560836804,
+    "weeks_top_half_rule": 11
+   },
+   "alt_L2": {
+    "weeks": 156,
+    "ann_return": -0.12002141412739409,
+    "ann_return_without_best_1pct_weeks": -0.244053423783132,
+    "worst_drawdown": -0.7171537787707254,
+    "usd_from_2000": 1364.6346947001796,
+    "mean_weekly_log": -0.0024503872478891064,
+    "cost_drag_per_year": 0.12603445544429287,
+    "traded_weekly_buys_plus_sells": 0.7548660498562852,
+    "coins_held_median": 1.0,
+    "coins_held_min_max": [
+     1,
+     10
+    ],
+    "vs_btc_mean_weekly_log": -0.005016841139612402,
+    "P_vs_btc": 0.9523047695230477,
+    "vs_null_mean_weekly_log": 0.00015637588518098167,
+    "P_vs_null": 0.4757524247575243,
+    "null_ann_return": -0.12717235962108697,
+    "weeks_in_alts_share": 0.44871794871794873
+   },
+   "nl_c2_h1": {
+    "trades": 172,
+    "trades_per_year": 61.4706457925636,
+    "mean_ret": -0.006834946926331924,
+    "median_ret": -0.023648124800233206,
+    "mean_btc_ret": 0.001771779903363764,
+    "mean_log_excess_btc": -0.024942985315255805,
+    "median_excess_btc_simple": -0.0314341835210637,
+    "share_beating_btc": 0.37209302325581395,
+    "P_vs_btc": 0.9965003499650035,
+    "mean_log_excess_pool": -0.008219308645598295,
+    "P_vs_null": 0.7954204579542046,
+    "mean_log_excess_btc_without_best_1pct": -0.03518123835384522,
+    "usd_100_each_total_profit": -117.5610871329091,
+    "usd_100_each_btc_profit": 30.474614337856742
+   }
+  }
+ }
+}

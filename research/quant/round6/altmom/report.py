@@ -37,7 +37,7 @@ def weekly_table(res, frozen):
             star = " (frozen pick)" if frozen and frozen.get(fam, {}).get("variant") == name else ""
             out.append(f"| {name}{star} | {pct(v['ann_return'])} | {pct(v['ann_return_without_best_1pct_weeks'])} | "
                        f"{pct(v['worst_drawdown'], 0)} | ${v['usd_from_2000']:,.0f} | "
-                       f"{100 * v['traded_weekly_buys_plus_sells']:.0f}% | {pct(v['cost_drag_per_year'])} | "
+                       f"{100 * v['traded_weekly_buys_plus_sells']:.0f}% | {100 * v['cost_drag_per_year']:.1f}% | "
                        f"{v['coins_held_median']:.0f} | {p(v['P_vs_btc'])} | {p(v.get('P_vs_null'))} | "
                        f"{pct(v.get('null_ann_return'))} |")
         out.append("")
@@ -58,7 +58,22 @@ def bench_table(res):
     return out
 
 
-def listing_table(res, frozen):
+def first_print_median(period):
+    """Median of the context trade (buy the first trade price, sell at the next day's close), from the trade file."""
+    import csv
+    f = HERE / f"listing_trades_{period}.csv"
+    if not f.exists():
+        return None
+    xs = sorted(float(r["first_print_ret"]) for r in csv.DictReader(f.open())
+                if r["entry"] == "h1" and r["hold"] == "1" and r["first_print_ret"])
+    if not xs:
+        return None
+    n = len(xs)
+    med = xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+    return med, sum(x > 0 for x in xs) / n
+
+
+def listing_table(res, frozen, period):
     out = ["| Variant | Trades | Mean return | Median | BTC same days | Mean log vs BTC | Beat BTC | vs BTC P | "
            "Mean log vs pool | vs pool P | Without best 1% | $100 each: profit | BTC: profit |",
            "|" + "---|" * 13]
@@ -73,10 +88,11 @@ def listing_table(res, frozen):
                    f"{p(v['P_vs_btc'])} | {v['mean_log_excess_pool']:+.3f} | {p(v['P_vs_null'])} | "
                    f"{v['mean_log_excess_btc_without_best_1pct']:+.3f} | ${v['usd_100_each_total_profit']:,.0f} | "
                    f"${v['usd_100_each_btc_profit']:,.0f} |")
-    fp = res["listings"].get("nl_h1_h1", {}).get("context_first_print_mean_ret")
+    fp = first_print_median(period)
     if fp is not None:
-        out += ["", f"Context: buying the very first trade price and holding 1 day averaged {pct(fp)} a trade "
-                "(after costs) - a price nobody can count on getting."]
+        out += ["", f"Context: buying at the very first trade price and selling at the next day's close made a "
+                f"median {pct(fp[0])} a trade after costs ({100 * fp[1]:.0f}% of listings up) - a price nobody can "
+                "count on getting (the mean is meaningless here: a few first prints were far below the market)."]
     return out
 
 
@@ -104,7 +120,7 @@ def main():
             lines.append("")
         if "listings" in res:
             lines += ["**New listings** (per trade; log differences, so -0.05 is about 5% worse):", ""]
-            lines += listing_table(res, frozen)
+            lines += listing_table(res, frozen, period)
             lines.append("")
     ctx = HERE / "results_context.json"
     if ctx.exists():
