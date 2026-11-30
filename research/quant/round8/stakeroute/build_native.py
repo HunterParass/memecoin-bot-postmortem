@@ -153,6 +153,14 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "native.npz", epochs=epochs, votes=np.array(votes), y_inf=y_inf, y_mev=y_mev,
                         y_pf=y_pf, how=how, stake=S, stake_filled=s_filled, comm=comm, t_credit=t_credit)
+    # a small copy for the repo: each validator's total staker yield per epoch (empty = unknown)
+    tot = np.where(np.isfinite(y_inf), y_inf, np.nan) + y_mev + y_pf
+    with (HERE / "native_epochs.csv").open("w") as f:
+        f.write("epoch,credited_utc," + ",".join(votes) + "\n")
+        for i, e in enumerate(epochs):
+            when = dt.datetime.fromtimestamp(t_credit[i], dt.timezone.utc).strftime("%Y-%m-%d %H:%M") \
+                if np.isfinite(t_credit[i]) else ""
+            f.write(f"{e},{when}," + ",".join("" if not np.isfinite(x) else f"{x:.3e}" for x in tot[i]) + "\n")
     info = {
         "epochs": [int(epochs[0]), int(epochs[-1])],
         "epoch_start_utc": {str(e): dt.datetime.fromtimestamp(times[int(e)], dt.timezone.utc).isoformat()

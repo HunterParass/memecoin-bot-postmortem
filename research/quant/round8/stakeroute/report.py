@@ -10,8 +10,6 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-
 HERE = Path(__file__).resolve().parent
 Y = ("Jan-Nov 2024", "Dec 2024-Nov 2025", "Dec 2025-Nov 2026")
 
@@ -43,19 +41,20 @@ def main() -> None:
         print(f"| {n} | " + " | ".join(cells) + " |")
 
     print("\n### Native staking with one of the 50 largest validators (staker's yield, % for the year)\n")
-    print("| Year | best | median | worst | stake-weighted 50 | JitoSOL |")
-    print("|---|---|---|---|---|---|")
+    print("| Year | best | median (public) | worst (public) | median (all 50) | stake-weighted 50 | JitoSOL |")
+    print("|---|---|---|---|---|---|---|")
     for y, d in sn["per_year"].items():
-        print(f"| {y} | {d['best_pct']:.2f} | {d['median_pct']:.2f} | {d['worst_pct']:.2f} | "
-              f"{d['stake_weighted_pct']:.2f} | {d['JitoSOL_pct']:.2f} |")
+        print(f"| {y} | {d['best_pct']:.2f} | {d['public_median_pct']:.2f} | {d['public_worst_pct']:.2f} | "
+              f"{d['median_pct']:.2f} | {d['stake_weighted_pct']:.2f} | {d['JitoSOL_pct']:.2f} |")
     held = sn["hold_each_validator_end_sol"]
-    hv = np.array(list(held.values()))
-    print(f"\nHeld for the 2 years from Dec 1 2024 (one activation epoch lost): best {hv.max():.3f} SOL, median "
-          f"{np.median(hv):.3f}, worst {hv.min():.3f}, stake-weighted {sn['hold_stake_weighted_end_sol']:.3f}; "
-          f"holding JitoSOL {sn['hold_JitoSOL_end_sol']:.3f}. Validators that beat JitoSOL: "
-          f"{int((hv > sn['hold_JitoSOL_end_sol']).sum())} of {len(hv)}.")
-    top = sorted(held.items(), key=lambda kv: -kv[1])
-    print("\nTop 5 and bottom 5 (2 years, 10 SOL became):\n")
+    hp = sn["hold_public_end_sol"]
+    print(f"\nPublic = commission below 100% on Dec 1 2024 ({hp['n']} of 50; the other 21 are private and pay "
+          f"outsiders nothing). Held for the 2 years from Dec 1 2024 (one activation epoch lost), 10 SOL became: "
+          f"best {hp['best']:.3f}, median {hp['median']:.3f}, worst {hp['worst']:.3f} SOL; holding JitoSOL "
+          f"{sn['hold_JitoSOL_end_sol']:.3f}. Public validators that beat JitoSOL: {hp['beat_JitoSOL']} of {hp['n']}.")
+    pub = set(sn["public_at_e0"])
+    top = sorted(((v, x) for v, x in held.items() if v in pub), key=lambda kv: -kv[1])
+    print("\nPublic validators, best 5 and worst 5 (2 years, 10 SOL became):\n")
     for v, x in top[:5] + [("...", None)] + top[-5:]:
         print(f"- {names.get(v, v[:8]) if v != '...' else '...'}{'' if x is None else f': {x:.3f} SOL'}")
 
