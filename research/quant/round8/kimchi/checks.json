@@ -1,0 +1,435 @@
+{
+ "coverage": {
+  "upbit KRW-BTC": {
+   "first": "2017-09-30 14:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 80200,
+   "missing_hours": 138,
+   "missing_by_year": {
+    "2017": 12,
+    "2018": 14,
+    "2019": 13,
+    "2020": 5,
+    "2021": 18,
+    "2022": 9,
+    "2023": 21,
+    "2024": 13,
+    "2025": 17,
+    "2026": 16
+   },
+   "zero_volume_hours": 0
+  },
+  "upbit KRW-ETH": {
+   "first": "2017-09-26 05:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 80200,
+   "missing_hours": 243,
+   "missing_by_year": {
+    "2017": 109,
+    "2018": 16,
+    "2019": 17,
+    "2020": 7,
+    "2021": 18,
+    "2022": 8,
+    "2023": 22,
+    "2024": 13,
+    "2025": 18,
+    "2026": 15
+   },
+   "zero_volume_hours": 0
+  },
+  "upbit KRW-XRP": {
+   "first": "2017-09-25 15:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 80200,
+   "missing_hours": 257,
+   "missing_by_year": {
+    "2017": 120,
+    "2018": 15,
+    "2019": 19,
+    "2020": 7,
+    "2021": 18,
+    "2022": 9,
+    "2023": 22,
+    "2024": 15,
+    "2025": 17,
+    "2026": 15
+   },
+   "zero_volume_hours": 0
+  },
+  "upbit KRW-SOL": {
+   "first": "2021-10-15 06:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 44841,
+   "missing_hours": 81,
+   "missing_by_year": {
+    "2021": 3,
+    "2022": 8,
+    "2023": 21,
+    "2024": 14,
+    "2025": 18,
+    "2026": 17
+   },
+   "zero_volume_hours": 0
+  },
+  "upbit KRW-USDT": {
+   "first": "2024-06-07 09:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 21690,
+   "missing_hours": 45,
+   "missing_by_year": {
+    "2024": 12,
+    "2025": 17,
+    "2026": 16
+   },
+   "zero_volume_hours": 0
+  },
+  "binance BTCUSDT": {
+   "first": "2017-10-01 00:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 80208,
+   "missing_hours": 163,
+   "missing_by_year": {
+    "2018": 104,
+    "2019": 28,
+    "2020": 17,
+    "2021": 13,
+    "2023": 1
+   },
+   "zero_volume_hours": 4
+  },
+  "binance ETHUSDT": {
+   "first": "2017-10-01 00:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 80208,
+   "missing_hours": 163,
+   "missing_by_year": {
+    "2018": 104,
+    "2019": 28,
+    "2020": 17,
+    "2021": 13,
+    "2023": 1
+   },
+   "zero_volume_hours": 4
+  },
+  "binance XRPUSDT": {
+   "first": "2018-05-04 08:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 75073,
+   "missing_hours": 87,
+   "missing_by_year": {
+    "2018": 28,
+    "2019": 28,
+    "2020": 17,
+    "2021": 13,
+    "2023": 1
+   },
+   "zero_volume_hours": 4
+  },
+  "binance SOLUSDT": {
+   "first": "2021-09-01 00:00:00+00:00",
+   "last": "2026-11-29 23:00:00+00:00",
+   "hours": 45981,
+   "missing_hours": 3,
+   "missing_by_year": {
+    "2021": 2,
+    "2023": 1
+   },
+   "zero_volume_hours": 1
+  },
+  "binance XRPBTC": {
+   "first": "2017-11-02 07:00:00+00:00",
+   "last": "2018-06-30 23:00:00+00:00",
+   "hours": 5733,
+   "missing_hours": 87,
+   "missing_by_year": {
+    "2018": 87
+   },
+   "zero_volume_hours": 0
+  },
+  "coinbase BTC-USD 1h": {
+   "first": "2017-10-01 00:00:00+00:00",
+   "last": "2026-11-30 00:00:00+00:00",
+   "hours": 80295,
+   "missing_hours": 34,
+   "missing_by_year": {
+    "2017": 2,
+    "2018": 22,
+    "2019": 2,
+    "2020": 3,
+    "2025": 5
+   }
+  },
+  "yahoo KRW=X": {
+   "first": "2018-01-01",
+   "last": "2026-11-30",
+   "days": 2320,
+   "longest_gap_days": 5
+  },
+  "ecb USD/KRW": {
+   "first": "2018-01-02",
+   "last": "2026-11-30",
+   "days": 2282
+  },
+  "U(d)": {
+   "first": "2017-10-01",
+   "last": "2026-11-29",
+   "days": 3345,
+   "hours_per_day_median": 24.0
+  }
+ },
+ "agreement": {
+  "upbit_vs_bithumb_BTC": {
+   "pair": "Upbit vs Bithumb BTC, KRW close at 15:00 UTC",
+   "days": 3254,
+   "median_abs_pct": 0.0629,
+   "p99_abs_pct": 0.825,
+   "share_over_0.5pct": 0.0264,
+   "share_over_1pct": 0.008,
+   "share_over_2pct": 0.0031,
+   "by_year_share_over_1pct": {
+    "2018": 0.0495,
+    "2019": 0.0055,
+    "2020": 0.0,
+    "2021": 0.011,
+    "2022": 0.0055,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "worst_days": {
+    "2018-01-05": 13.78,
+    "2018-01-04": 6.16,
+    "2018-01-08": 5.73,
+    "2018-01-09": 4.65,
+    "2018-01-07": 3.77,
+    "2018-01-10": 2.78,
+    "2018-01-11": 2.64,
+    "2018-01-06": 2.49
+   }
+  },
+  "upbit_vs_bithumb_ETH": {
+   "pair": "Upbit vs Bithumb ETH, KRW close at 15:00 UTC",
+   "days": 3254,
+   "median_abs_pct": 0.0737,
+   "p99_abs_pct": 1.251,
+   "share_over_0.5pct": 0.0369,
+   "share_over_1pct": 0.0144,
+   "share_over_2pct": 0.0028,
+   "by_year_share_over_1pct": {
+    "2018": 0.0467,
+    "2019": 0.0548,
+    "2020": 0.0137,
+    "2021": 0.0055,
+    "2022": 0.0082,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "worst_days": {
+    "2018-01-08": 7.51,
+    "2018-01-05": 6.32,
+    "2018-01-04": 4.15,
+    "2018-01-09": 3.53,
+    "2019-04-06": 2.67,
+    "2022-05-11": 2.33,
+    "2018-01-06": 2.18,
+    "2019-04-03": 2.07
+   }
+  },
+  "upbit_vs_bithumb_XRP": {
+   "pair": "Upbit vs Bithumb XRP, KRW close at 15:00 UTC",
+   "days": 3254,
+   "median_abs_pct": 0.095,
+   "p99_abs_pct": 1.514,
+   "share_over_0.5pct": 0.055,
+   "share_over_1pct": 0.0166,
+   "share_over_2pct": 0.0068,
+   "by_year_share_over_1pct": {
+    "2018": 0.0412,
+    "2019": 0.0932,
+    "2020": 0.0027,
+    "2021": 0.0055,
+    "2022": 0.0055,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "worst_days": {
+    "2018-01-11": 8.81,
+    "2019-05-16": -4.56,
+    "2018-01-08": 4.31,
+    "2019-05-12": -4.0,
+    "2018-01-03": 3.2,
+    "2019-04-03": 3.1,
+    "2019-04-25": -2.99,
+    "2019-05-13": -2.83
+   }
+  },
+  "upbit_vs_bithumb_SOL": {
+   "pair": "Upbit vs Bithumb SOL, KRW close at 15:00 UTC",
+   "days": 1872,
+   "median_abs_pct": 0.0769,
+   "p99_abs_pct": 2.095,
+   "share_over_0.5pct": 0.0513,
+   "share_over_1pct": 0.0304,
+   "share_over_2pct": 0.0123,
+   "by_year_share_over_1pct": {
+    "2021": 0.0641,
+    "2022": 0.1096,
+    "2023": 0.0247,
+    "2024": 0.0082,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "worst_days": {
+    "2022-01-07": 5.62,
+    "2022-01-09": 4.04,
+    "2022-01-12": 3.93,
+    "2023-02-11": 3.15,
+    "2022-10-02": -3.06,
+    "2023-11-11": 2.93,
+    "2022-10-13": -2.77,
+    "2022-01-06": 2.75
+   }
+  },
+  "yahoo_vs_ecb": {
+   "pair": "USD/KRW Yahoo daily close vs ECB 14:15 CET cross",
+   "days": 2281,
+   "median_abs_pct": 0.2949,
+   "p99_abs_pct": 1.619,
+   "share_over_0.5pct": 0.2495,
+   "share_over_1pct": 0.0447,
+   "share_over_2pct": 0.0022,
+   "by_year_share_over_1pct": {
+    "2018": 0.0314,
+    "2019": 0.0039,
+    "2020": 0.0506,
+    "2021": 0.0194,
+    "2022": 0.0856,
+    "2023": 0.0549,
+    "2024": 0.0234,
+    "2025": 0.0588,
+    "2026": 0.0769
+   },
+   "worst_days": {
+    "2025-05-02": 2.67,
+    "2022-11-11": 2.33,
+    "2021-03-02": -2.15,
+    "2025-12-24": 2.1,
+    "2025-05-05": 2.01,
+    "2021-11-09": 1.95,
+    "2025-01-28": -1.94,
+    "2022-12-01": -1.9
+   }
+  },
+  "yahoo_evening_vs_ecb": {
+   "pair": "USD/KRW Yahoo daily bar labelled d+1 (evening of d) vs ECB(d)",
+   "days": 1825,
+   "median_abs_pct": 0.1827,
+   "p99_abs_pct": 1.219,
+   "share_over_0.5pct": 0.1052,
+   "share_over_1pct": 0.0186,
+   "share_over_2pct": 0.0022,
+   "by_year_share_over_1pct": {
+    "2018": 0.0,
+    "2019": 0.0099,
+    "2020": 0.0048,
+    "2021": 0.0193,
+    "2022": 0.0534,
+    "2023": 0.0196,
+    "2024": 0.0098,
+    "2025": 0.0347,
+    "2026": 0.016
+   },
+   "worst_days": {
+    "2022-11-30": -2.73,
+    "2022-11-10": -2.24,
+    "2025-04-09": -2.22,
+    "2023-12-13": -2.05,
+    "2025-06-23": -1.89,
+    "2021-03-01": -1.83,
+    "2023-11-14": -1.62,
+    "2019-12-12": -1.57
+   }
+  },
+  "yahoo_daily_label_test_median_gap_pct": {
+   "yahoo daily(d) vs yahoo hourly 00:00 UTC of d-0": 0.162,
+   "yahoo daily(d) vs yahoo hourly 00:00 UTC of d-1": 0.296,
+   "yahoo daily(d) vs yahoo hourly 13:00 UTC of d-0": 0.33,
+   "yahoo daily(d) vs yahoo hourly 13:00 UTC of d-1": 0.153,
+   "yahoo daily(d) vs yahoo hourly 20:00 UTC of d-0": 0.36,
+   "yahoo daily(d) vs yahoo hourly 20:00 UTC of d-1": 0.061,
+   "yahoo daily(d) vs yahoo hourly 22:00 UTC of d-0": 0.335,
+   "yahoo daily(d) vs yahoo hourly 22:00 UTC of d-1": 0.065
+  },
+  "ecb_vs_yahoo_hourly_13utc": {
+   "pair": "USD/KRW ECB(d) vs Yahoo hourly quote at 13:00 UTC of d",
+   "days": 704,
+   "median_abs_pct": 0.0875,
+   "p99_abs_pct": 0.632,
+   "share_over_0.5pct": 0.0213,
+   "share_over_1pct": 0.0028,
+   "share_over_2pct": 0.0,
+   "by_year_share_over_1pct": {
+    "2024": 0.0,
+    "2025": 0.004,
+    "2026": 0.0043
+   },
+   "worst_days": {
+    "2025-08-01": 1.17,
+    "2026-04-17": 1.1,
+    "2026-07-30": 0.99,
+    "2024-04-10": -0.83,
+    "2026-06-05": -0.81,
+    "2024-06-07": -0.73,
+    "2024-06-12": 0.67,
+    "2026-03-12": -0.63
+   }
+  },
+  "u_vs_coinbase_usdt": {
+   "pair": "USDT-to-USD: median(Coinbase BTC-USD / Binance BTCUSDT) vs Coinbase USDT-USD close",
+   "days": 2036,
+   "median_abs_pct": 0.0096,
+   "p99_abs_pct": 0.085,
+   "share_over_0.5pct": 0.0,
+   "share_over_1pct": 0.0,
+   "share_over_2pct": 0.0,
+   "by_year_share_over_1pct": {
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   },
+   "worst_days": {
+    "2023-03-10": -0.42,
+    "2022-05-11": 0.33,
+    "2022-05-12": -0.27,
+    "2023-03-12": 0.22,
+    "2021-05-19": -0.21,
+    "2021-05-12": 0.2,
+    "2025-10-10": -0.14,
+    "2022-11-09": 0.14
+   }
+  }
+ },
+ "data_rules": {
+  "a_yahoo_ecb_over1pct_share": 0.0447,
+  "a_stop": true,
+  "a_after_amendment_1_like_for_like_over1pct_share": 0.0028,
+  "b_upbit_bithumb_over1pct_share": {
+   "BTC": 0.008,
+   "ETH": 0.0144,
+   "XRP": 0.0166,
+   "SOL": 0.0304
+  },
+  "b_stop": false,
+  "c_u_usdt_over0.5pct_share": 0.0,
+  "c_stop": false
+ }
+}
