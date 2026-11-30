@@ -2,8 +2,9 @@
 
 Usage: python -I check_prices.py --yahoo DIR --nasdaq DIR --symbols SPY,AAPL,... --out price_check.json
 
-As in round 5's politicians study (its check_prices.py), reading this study's compact Yahoo files. Both sources are
-split-adjusted and neither close includes dividends, so raw closes and opens are compared on the same days.
+As in round 5's politicians study (its check_prices.py), reading this study's compact files (fetch_yahoo.py and
+fetch_nasdaq.py). Both sources are split-adjusted and neither close includes dividends, so raw closes and opens are
+compared on the same days.
 """
 import argparse
 import datetime as dt
@@ -13,25 +14,13 @@ import os
 import numpy as np
 
 
-def yahoo(path):
+def load(path):
+    """A compact file from fetch_yahoo.py or fetch_nasdaq.py: raw (split-adjusted) open and close by day."""
     z = np.load(path)
     out = {}
     for d, o, c in zip(z["days"], z["open"], z["close"]):
-        if np.isfinite(o) and np.isfinite(c):
+        if np.isfinite(o) and np.isfinite(c) and o > 0 and c > 0:
             out[dt.date(1970, 1, 1) + dt.timedelta(days=int(d))] = (float(o), float(c))
-    return out
-
-
-def nasdaq(path):
-    rows = json.load(open(path))["data"]["tradesTable"]["rows"]
-    out = {}
-    for r in rows:
-        m, d_, y = (int(x) for x in r["date"].split("/"))
-        try:
-            out[dt.date(y, m, d_)] = (float(r["open"].replace("$", "").replace(",", "")),
-                                      float(r["close"].replace("$", "").replace(",", "")))
-        except ValueError:
-            continue
     return out
 
 
@@ -45,12 +34,12 @@ def main():
     res = {}
     for s in a.symbols.split(","):
         yp = os.path.join(a.yahoo, s + ".npz")
-        npth = os.path.join(a.nasdaq, s + ".json")
+        npth = os.path.join(a.nasdaq, s + ".npz")
         if not (os.path.exists(yp) and os.path.exists(npth)):
             res[s] = "missing"
             continue
         try:
-            y, n = yahoo(yp), nasdaq(npth)
+            y, n = load(yp), load(npth)
         except (KeyError, TypeError, IndexError, ValueError):
             res[s] = "no prices in one source"
             continue
