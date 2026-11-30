@@ -35,7 +35,7 @@ def yahoo(symbols, folder):
     os.makedirs(common.SCRATCH + folder, exist_ok=True)
     for t in symbols:
         code = common.get(YAHOO.format(t=urllib.parse.quote(t.replace('.', '-'), safe='')),
-                          common.SCRATCH + f'{folder}/{t}.json', min_gap=3.0)
+                          common.SCRATCH + f'{folder}/{t}.json', min_gap=10.0, tries=4, wait_429=120)
         print('yahoo', t, code, flush=True)
 
 
@@ -49,7 +49,7 @@ def main():
         nyse = common.nyse_sample(served())
         json.dump({'nyse_sample': nyse}, open(common.HERE + 'yahoo_sample.json', 'w'), indent=1)
         print('NYSE sample', nyse, flush=True)
-        yahoo(['SPY'] + common.YAHOO_NASDAQ + nyse + common.YAHOO_ETFS, 'yahoo')
+        yahoo(['SPY'] + common.YAHOO_NASDAQ + common.YAHOO_ETFS + nyse, 'yahoo')
     elif what == 'check':
         yahoo(sys.argv[2:], 'yahoo_check')
 

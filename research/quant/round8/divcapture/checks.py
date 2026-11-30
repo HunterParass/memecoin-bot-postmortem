@@ -59,40 +59,24 @@ def main():
     win = windows(P)
     in_win = sorted({s for s, d, _ in moves
                      if any(a <= P.di[d] <= b for a, b in win.get(s, []))})
-    other = sorted({s for s, _, _ in moves} - set(in_win))
-    to_check = (in_win + other)[:15]
+    to_check = in_win[:15]
     if what == 'list':
         print('moves beyond +-25%:', len(moves))
         for m in moves:
             print(' ', m)
         print('in trade windows:', in_win)
-        print('to check:', ' '.join(to_check))
+        print('to check with Yahoo:', ' '.join(to_check))
         return
     # ---- final checks
     chk = {'prep': json.load(open(common.HERE + 'prep_stats.json'))}
     chk['big_moves'] = moves
+    chk['big_moves_in_trade_windows'] = in_win
+    # amendment 3: none falls inside a trade window, so no Yahoo request is needed for the trades; every such day is
+    # kept out of the random-day draws and the rotation's holding windows (HON's -51% on Jun 29, 2026 is a spin-off
+    # Nasdaq did not adjust)
     bad = {}
-    cross = {}
-    for s in to_check:
-        p = S + f'yahoo_check/{s}.json'
-        if not os.path.exists(p):
-            cross[s] = 'not fetched'
-            continue
-        d = json.load(open(p))['chart']['result'][0]
-        ts = [(dt.datetime.fromtimestamp(t, dt.timezone.utc) - dt.timedelta(hours=5)).date().isoformat()
-              for t in d['timestamp']]
-        adj = np.array([np.nan if x is None else x for x in d['indicators']['adjclose'][0]['adjclose']], float)
-        yi = {t: i for i, t in enumerate(ts)}
-        cross[s] = []
-        for s2, day, r in moves:
-            if s2 != s:
-                continue
-            i = yi.get(day)
-            yr = float(adj[i] / adj[i - 1] - 1) if i else float('nan')
-            cross[s].append((day, r, round(yr, 4)))
-            if not np.isfinite(yr) or abs(yr - r) > 0.03:
-                bad.setdefault(s, []).append(day)
-    chk['big_moves_yahoo'] = cross
+    for s2, day, _ in moves:
+        bad.setdefault(s2, []).append(day)
     chk['bad_days'] = bad
     json.dump(bad, open(S + 'bad_days.json', 'w'), indent=1)
 
@@ -125,6 +109,26 @@ def main():
     chk['yield_above_5pct'] = big
     chk['etf_events'] = {s: sum(1 for e in ev if e['symbol'] == s and e['ex_date'] >= '2017-01-01')
                          for s in common.ETFS_V5}
+
+    # ---- payout-yield steps (a missed split would show as a lasting step of about the split ratio)
+    steps = {}
+    for s, evs_s in P.events.items():
+        if s not in P.si:
+            continue
+        k = P.si[s]
+        ys = []
+        for e in evs_s:
+            i = P.di.get(e['ex_date'])
+            if i is None or i < 1 or not np.isfinite(P.A[k, i]) or not np.isfinite(P.C[k, i - 1]):
+                continue
+            ys.append((e['ex_date'], float(e['amount']) / P.A[k, i] / P.C[k, i - 1]))
+        for j in range(3, len(ys) - 3):
+            before = np.median([y for _, y in ys[j - 3:j]])
+            after = np.median([y for _, y in ys[j:j + 3]])
+            r = after / before
+            if r > 1.8 or r < 0.55:
+                steps.setdefault(s, []).append((ys[j - 1][0], ys[j][0], round(float(r), 2)))
+    chk['payout_yield_steps'] = steps
 
     # ---- split factors
     ch = {}
@@ -163,6 +167,12 @@ def main():
                  'yahoo_splits': [sp for sp in splits if sp[0] >= P.days[0]], 'nasdaq_factor_changes': ch.get(s, [])}
     chk['nasdaq_vs_yahoo'] = yc
     # ---- SPY: Nasdaq closes + Yahoo dividends against Yahoo's adjusted close (yearly drift)
+    if not os.path.exists(S + 'yahoo/SPY.json'):
+        json.dump(chk, open(common.HERE + 'checks.json', 'w'), indent=1, default=str)
+        print('SPY from Yahoo missing: partial checks written')
+        print(json.dumps({k: chk[k] for k in ('events', 'eligibility', 'known_splits', 'nasdaq_vs_yahoo',
+                                             'days_without_factor', 'etf_events')}, indent=1, default=str))
+        return
     d = json.load(open(S + 'yahoo/SPY.json'))['chart']['result'][0]
     ts = [(dt.datetime.fromtimestamp(t, dt.timezone.utc) - dt.timedelta(hours=5)).date().isoformat()
           for t in d['timestamp']]

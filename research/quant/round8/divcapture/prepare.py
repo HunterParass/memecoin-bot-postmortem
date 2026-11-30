@@ -18,11 +18,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402
 
 S = common.SCRATCH
-FMAX = 80.0  # amendment 1
+FMAX = 50.0  # amendments 1 and 4
 
 
 def candidates():
-    base = [1.25, 4 / 3, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 8, 1 / 10, 1 / 20]
+    """Plain split ratios and their products (amendment 4): no 5:4 or 4:3, which also fit spin-off-adjusted prices."""
+    base = [1.5, 2, 3, 4, 5, 7, 10, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10]
     out = {1.0}
     for k in (1, 2, 3):
         for c in itertools.combinations_with_replacement(base, k):
@@ -66,8 +67,8 @@ def on_grid(x, f):
     return np.abs(v - np.round(v)) <= 0.005 * f + 0.001
 
 
-def split_factor(opn, cls, half=20):
-    """Per day: the smallest candidate that puts the close on whole cents on >= 90% of usable days within +-half.
+def split_factor(opn, cls, half=20, need=0.8):
+    """Per day: the smallest candidate that puts the close on whole cents on >= 80% of usable days within +-half.
 
     The close only (amendment 2): Nasdaq's open is sometimes a sub-penny trade, its close is the closing auction.
     opn is accepted for the record but not used. NaN where no candidate passes.
@@ -83,10 +84,45 @@ def split_factor(opn, cls, half=20):
     hi = np.clip(np.arange(n) + half + 1, 0, n)
     passes = cs[hi] - cs[lo]
     denom = (cu[hi] - cu[lo])[:, None]
-    good = (denom > 0) & (passes >= 0.9 * denom)
+    good = (denom > 0) & (passes >= need * denom)
     first = np.where(good.any(axis=1), good.argmax(axis=1), -1)
     A = np.where(first >= 0, CANDS[np.maximum(first, 0)], np.nan)
     A[~usable] = np.nan
+    return A
+
+
+def tidy_factor(A, min_len=41):
+    """Amendment 4: keep only factor stretches that can be real (forward splits, ending at 1), else NaN.
+
+    A stretch shorter than min_len days is a transition between two splits' windows or a chance run of even-cent
+    closes; a stretch lower than a later stretch would mean a reverse split (none expected in these stocks: a chance
+    run again); the factor on the last days must be 1 (prices are adjusted to today).
+    """
+    A = A.copy()
+    n = len(A)
+    segs = []
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and ((np.isnan(A[j + 1]) and np.isnan(A[i])) or A[j + 1] == A[i]):
+            j += 1
+        segs.append([i, j, A[i]])
+        i = j + 1
+    for sg in segs:
+        if sg[1] - sg[0] + 1 < min_len:
+            sg[2] = np.nan
+    later_max = -np.inf
+    for sg in reversed(segs):
+        if np.isfinite(sg[2]):
+            if sg[2] < later_max:
+                sg[2] = np.nan
+            else:
+                later_max = sg[2]
+    last = [sg for sg in segs if np.isfinite(sg[2])]
+    if last and last[-1][2] != 1.0:
+        last[-1][2] = np.nan
+    for a, b, v in segs:
+        A[a:b + 1] = v
     return A
 
 
@@ -146,7 +182,8 @@ def main():
     spy_close = np.array([spy[d][1] for d in days])
     spy_open = np.array([spy[d][0] for d in days])
     spy_div = np.zeros(n)
-    sd = yahoo_divs(S + 'yahoo/SPY.json')
+    sd = yahoo_divs(S + 'yahoo/SPY.json') if os.path.exists(S + 'yahoo/SPY.json') else {}
+    stats['spy_dividends_source'] = 'yahoo' if sd else 'MISSING'
     for d, a in sd.items():
         if d in di:
             spy_div[di[d]] += a
@@ -181,7 +218,15 @@ def main():
                 O[k, di[d]], C[k, di[d]], V[k, di[d]] = o, c, v
         C[k][C[k] <= 0] = np.nan
         O[k][~(O[k] > 0)] = np.nan
-        A[k] = split_factor(O[k], C[k])
+        if s in etfs:
+            # amendment 5: ETF closes are not on a cent grid; factors from the payout-yield series (SRET's 1:3
+            # reverse split between its Dec 5 and Dec 29, 2022 payouts; no step in the other five)
+            A[k] = 1.0
+            if s == 'SRET':
+                A[k, :di['2022-12-29']] = 1 / 3
+                A[k, di['2022-12-06']:di['2022-12-29']] = np.nan
+        else:
+            A[k] = tidy_factor(split_factor(O[k], C[k]))
         if s in comp:
             info = comp[s]
             ts = set(info['tickers'])

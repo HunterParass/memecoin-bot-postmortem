@@ -49,7 +49,8 @@ def main():
                 f"{pct(d['gap_madj'], 0)} |")
     for k, d in r['drop_gap'].items():
         L.append(drow(k, d))
-    y = r.get('yahoo', {}).get('nyse', {})
+    ctx = json.load(open(HERE + 'context.json')) if os.path.exists(HERE + 'context.json') else {}
+    y = ctx.get('nyse', {})
     if y:
         L += ['', f"NYSE cross-check sample (Yahoo, {len(y.get('symbols', []))} longest-standing members, "
               'no declaration filter):', '',
@@ -149,7 +150,7 @@ def main():
         L.append(f"| {s} | {d['captures']} | {pct(d['mean_div_yield'])} | {pct(d['mean_gross'], 3)} | "
                  f"{pct(d['mean_net'], 3)} | {ratio(d['drop_ratio'])} / {ratio(d['drop_ratio_madj'])} | "
                  f"{usd(d['capture_2000'])} | {usd(d['hold_2000'])} | {pct(d['hold_maxdd'], 0)} |")
-    ye = r.get('yahoo', {}).get('etfs', {})
+    ye = ctx.get('etfs', {})
     if ye:
         L += ['', 'Other income ETFs (Yahoo, context):', '',
               '| ETF | From | Captures | Mean net per capture | Median drop ratio | $2,000 captured | $2,000 held |',

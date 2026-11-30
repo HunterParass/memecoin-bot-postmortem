@@ -19,7 +19,7 @@ SEED = 20261130
 _last = [0.0]
 
 
-def get(url, dest, min_gap=1.0, timeout=90, tries=3):
+def get(url, dest, min_gap=1.0, timeout=90, tries=3, wait_429=60):
     """Download url to dest with curl (Nasdaq's edge refuses Python's client); returns the HTTP code or None.
 
     Skips files already there. One request at a time, at least min_gap seconds apart, generic User-Agent.
@@ -47,7 +47,7 @@ def get(url, dest, min_gap=1.0, timeout=90, tries=3):
                 return code
             last = f'HTTP {code}'
             if code == 429:
-                time.sleep(60 * (i + 1))
+                time.sleep(wait_429 * (i + 1))
                 continue
         else:
             last = p.stderr.decode(errors='replace').strip()[:200]

@@ -19,6 +19,8 @@ import common  # noqa: E402
 
 S = common.SCRATCH
 SCORE_FROM = '2017-01-03'
+DRYRUN = os.environ.get('DIVCAP_DRYRUN') == '1'
+OUT = (S + 'dryrun_results.json') if DRYRUN else (common.HERE + 'results.json')
 N_BOOT = 10000
 TAXES = (0.15, 0.30)
 ERAS = [('2017-2019', '2017-01-01', '2019-12-31'), ('2020-2022', '2020-01-01', '2022-12-31'),
@@ -121,6 +123,14 @@ class Panel:
         for k in ('O', 'C', 'V', 'A', 'MEM', 'spy_close', 'spy_open', 'spy_div', 'spy_tr', 'tb', 'tb_rate'):
             setattr(self, k, z[k])
         self.n = len(self.days)
+        if DRYRUN:  # synthetic prices with the real calendar, events and gaps: tests the code, reads no outcome
+            rng = np.random.default_rng(1)
+            walk = 50 * np.exp(np.cumsum(rng.normal(0, 0.015, self.C.shape), axis=1))
+            self.C = np.where(np.isfinite(self.C), walk, np.nan)
+            self.O = np.where(np.isfinite(self.O), walk * (1 + rng.normal(0, 0.003, self.C.shape)), np.nan)
+            self.spy_close = 300 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, self.n)))
+            self.spy_open = self.spy_close * (1 + rng.normal(0, 0.002, self.n))
+            self.spy_tr = np.concatenate([[np.nan], (self.spy_close[1:] + self.spy_div[1:]) / self.spy_close[:-1] - 1])
         self.spy_tr = np.nan_to_num(self.spy_tr)
         self.spy_cum = np.concatenate([[1.0], np.cumprod(1 + self.spy_tr[1:])])
         self.bad = np.zeros_like(self.C, dtype=bool)
@@ -652,6 +662,20 @@ def main():
                     'sharpe': sharpe([x for _, x in mm], [x for _, x in tb_m]), 'max_drawdown': mdd,
                     'trades': n_tr, 'trades_per_year': n_tr / (len(daily) / 252)}
 
+    # ---- context: V1 but selling at the ex-date's open (no verdict)
+    ro = []
+    for e in sc:
+        k, iC, iE = e['k'], e['iC'], e['iE']
+        if not np.isfinite(P.O[k, iE]) or not P.clean_bad(k, iC, iE):
+            continue
+        g = gross_return(P.C[k, iC], P.O[k, iE], e['D'])
+        c = side_cost(e['size'], np.nan_to_num(P.TR[k, iC])) + side_cost(e['size'], g)
+        ro.append((g, g - c, months_of[e['month']]))
+    ro = np.array(ro)
+    res['V1_sell_at_open'] = {'trades': len(ro), 'mean_gross': float(ro[:, 0].mean()),
+                              'mean_net': float(ro[:, 1].mean()),
+                              'p_net': block_p(ro[:, 1], ro[:, 2].astype(int))}
+
     # ---- SPY and T-bills
     for tax in (0.0,) + TAXES:
         sd = np.nan_to_num((P.spy_close[i_start + 1:] + (1 - tax) * P.spy_div[i_start + 1:]) /
@@ -744,16 +768,12 @@ def main():
         res['V5'][label] = out
     res['V5']['etfs'] = etfs
 
-    # ---- Yahoo context
-    try:
-        res['yahoo'] = yahoo_sample(P, months_of)
-    except (OSError, KeyError, ValueError) as exc:
-        res['yahoo'] = {'error': str(exc)}
+    # the Yahoo sample (context, no verdict) is computed by context.py once its slow downloads finish
     res['k'] = 5
     res['alpha'] = 0.01
     res['passed'] = [v for v in ('V1', 'V2', 'V3') if res['variants'].get(v, {}).get('passes')] + \
         (['V4'] if res['V4']['base'].get('passes') else []) + (['V5'] if res['V5']['base'].get('passes') else [])
-    json.dump(res, open(common.HERE + 'results.json', 'w'), indent=1, default=float)
+    json.dump(res, open(OUT, 'w'), indent=1, default=float)
     print('passed:', res['passed'])
 
 
