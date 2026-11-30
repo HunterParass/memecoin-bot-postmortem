@@ -1,0 +1,28 @@
+{
+ "calendar": [
+  "2003-01-02",
+  "2026-11-27",
+  6015
+ ],
+ "ticker_map": {
+  "reused_ticker": 22,
+  "no_sec_match": 333,
+  "used_after_hand_review": 625
+ },
+ "companies_with_prices": 620,
+ "companies_without_prices": 1,
+ "member_days_without_prices_share": 0.0009,
+ "stitch_cuts": [],
+ "filings_8k_item_202_or_12": 54156,
+ "filing_timing": {
+  "before_open": 25175,
+  "after_close": 22618,
+  "during_market": 5649,
+  "non_trading_day": 36
+ },
+ "announcements_priced_companies": 51889,
+ "eligible_announcements": 36539,
+ "member_announcements_no_price_on_days": 52,
+ "company_years_with_more_than_6": 200,
+ "company_years": 8854
+}

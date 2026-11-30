@@ -1,0 +1,32 @@
+ticker,decision,reason
+AIV,keep,Aimco = Apartment Investment & Management (same company)
+ATI,keep,Allegheny Technologies renamed ATI Inc (same company)
+CNX,keep,Consol Energy renamed CNX Resources (same company)
+KSS,keep,Kohl's (apostrophe broke the automatic match)
+VFC,keep,VF Corporation (single letters broke the automatic match)
+OI,keep,Owens-Illinois renamed O-I Glass (same company)
+ADCT,drop,ADC Telecommunications (member) vs ADC Therapeutics (ticker holder today)
+APC,drop,Anadarko Petroleum (member) vs ARKO Petroleum (ticker holder today)
+SUN,drop,Sunoco Inc (member) vs Sunoco LP (a different company)
+ACV,drop,Alberto-Culver (member) vs a Virtus closed-end fund
+AM,drop,American Greetings (member) vs Antero Midstream
+ASO,drop,AmSouth Bancorporation (member) vs Academy Sports & Outdoors
+BBT,drop,BB&T (member; continues as TFC) vs Beacon Financial (formerly Berkshire Hills Bancorp)
+BUD,drop,Anheuser-Busch (member) vs Anheuser-Busch InBev's ADR (a different company)
+CCU,drop,Clear Channel Communications (member) vs Compania Cervecerias Unidas
+CR,drop,old Crane Co (member until 2004) vs the new Crane Co formed in 2023 (new SEC CIK)
+EC,drop,Engelhard (member) vs Ecopetrol
+EQ,drop,Embarq (member) vs Equillium
+G,drop,Gillette (member) vs Genpact
+GP,drop,Georgia-Pacific (member) vs GreenPower Motor
+H,drop,the 2006-07 member under H vs Hyatt Hotels (listed 2009)
+LB,drop,L Brands (member; continues as BBWI) vs LandBridge
+LU,drop,Lucent Technologies (member) vs Lufax
+PARA,drop,Paramount Global (member) vs Parabolic Technologies
+PD,drop,Phelps Dodge (member) vs PagerDuty
+SATS,drop,EchoStar (member) vs the SEC holder shown today (Strive)
+UCL,drop,Unocal (member) vs uCloudlink
+UPC,drop,Union Planters (member) vs Universe Pharmaceuticals
+VRTS,drop,Veritas Software (member) vs Virtus Investment Partners
+WEN,drop,Wendy's International (member) vs The Wendy's Company (formerly Triarc; a different SEC filer)
+CCEP,drop,Coca-Cola Enterprises (member) vs Coca-Cola Europacific Partners (a different SEC filer)
