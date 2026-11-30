@@ -1,0 +1,53 @@
+{
+  "_note": "Every choice of the factor-fund study, fixed in PLAN.md before any data was downloaded (Nov 30, 2026).",
+  "end_date": "2026-11-27",
+  "k": 5,
+  "level": 0.01,
+  "block_months": 6,
+  "sens_blocks": [3, 12],
+  "n_boot": 10000,
+  "seed": 20261130,
+  "nw_lags": 6,
+  "benchmark": "SPY",
+  "benchmark_alt": "VTI",
+  "tested": ["VTV", "VBR", "MTUM", "QUAL", "USMV"],
+  "funds": {
+    "VTV": {"family": "value", "name": "Vanguard Value", "target": "value"},
+    "IWD": {"family": "value", "name": "iShares Russell 1000 Value", "target": "value"},
+    "RPV": {"family": "value", "name": "Invesco S&P 500 Pure Value", "target": "value"},
+    "VBR": {"family": "small-cap value", "name": "Vanguard Small-Cap Value", "target": "smallvalue"},
+    "IJS": {"family": "small-cap value", "name": "iShares S&P SmallCap 600 Value", "target": "smallvalue"},
+    "AVUV": {"family": "small-cap value", "name": "Avantis US Small Cap Value", "target": "smallvalue"},
+    "DFSV": {"family": "small-cap value", "name": "Dimensional US Small Cap Value", "target": "smallvalue"},
+    "MTUM": {"family": "momentum", "name": "iShares MSCI USA Momentum Factor", "target": "momentum"},
+    "QUAL": {"family": "quality", "name": "iShares MSCI USA Quality Factor", "target": "quality"},
+    "USMV": {"family": "low volatility", "name": "iShares MSCI USA Min Vol Factor", "target": "lowvol"},
+    "SPLV": {"family": "low volatility", "name": "Invesco S&P 500 Low Volatility", "target": "lowvol"},
+    "RSP": {"family": "equal weight", "name": "Invesco S&P 500 Equal Weight", "target": "size"},
+    "LRGF": {"family": "multi-factor", "name": "iShares U.S. Equity Factor", "target": "none"},
+    "VT": {"family": "context (global)", "name": "Vanguard Total World Stock", "target": "none"}
+  },
+  "windows": {"last10": ["2016-12", "2026-11"], "last5": ["2021-12", "2026-11"]},
+  "drawdown_windows": {"2008": ["2007-10-01", "2009-06-30"], "2020": ["2020-02-01", "2020-06-30"],
+                       "2022": ["2022-01-01", "2022-12-31"]},
+  "factors": {
+    "SMB": {"published": "1981-03", "paper": "Banz (1981), JFE 9(1)", "sample": ["1936-01", "1975-12"]},
+    "HML": {"published": "1992-06", "paper": "Fama and French (1992), JF 47(2)", "sample": ["1963-07", "1990-12"],
+            "sens_published": "1985-04", "sens_paper": "Rosenberg, Reid and Lanstein (1985), JPM 11(3)"},
+    "UMD": {"published": "1993-03", "paper": "Jegadeesh and Titman (1993), JF 48(1)", "sample": ["1965-01", "1989-12"]},
+    "RMW": {"published": "2013-04", "paper": "Novy-Marx (2013), JFE 108(1)", "sample": ["1963-07", "2010-12"],
+            "sens_published": "2015-04", "sens_paper": "Fama and French (2015), JFE 116(1)"},
+    "CMA": {"published": "2004-12", "paper": "Titman, Wei and Xie (2004), JFQA 39(4)", "sample": ["1973-07", "1996-06"]},
+    "LowVol": {"published": "2006-02", "paper": "Ang, Hodrick, Xing and Zhang (2006), JF 61(1)",
+               "sample": ["1963-07", "2000-12"],
+               "sens_published": "1975-12", "sens_paper": "Haugen and Heins (1975), JFQA 10(5)"}
+  },
+  "long_legs": {
+    "HML": ["6_Portfolios_2x3", "BIG HiBM"],
+    "HML_small": ["6_Portfolios_2x3", "SMALL HiBM"],
+    "UMD": ["6_Portfolios_ME_Prior_12_2", "BIG HiPRIOR"],
+    "RMW": ["6_Portfolios_ME_OP_2x3", "BIG HiOP"],
+    "CMA": ["6_Portfolios_ME_INV_2x3", "BIG LoINV"],
+    "LowVol": ["Portfolios_Formed_on_VAR", "Lo 20"]
+  }
+}
