@@ -33,6 +33,10 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
   them. Since Oct 26 a Claude agent on Fable plays the reviewer (twelfth and thirteenth reviews). The owner prefers
   Opus for most agents and Fable only for tasks that need its level of complexity. Nov 9: round 6's 20 Fable agents
   used up the week's limit in a day ("cut it back a bit"): a few agents at a time, Fable only where it's needed.
+- Nov 30 (the owner): "it doesn't matter if 1000 fail, we will continue to push until we have a winner." Keep
+  research agents running (about 9 at a time while they are download-bound; Opus) and refill the queue (section 5)
+  as they hand back. Each study keeps its own strict pre-registered bar, and anything that passes still needs a
+  registered forward paper test (the owner's yes) before any money: with hundreds of tries, some flukes will pass.
 
 ## 2. Where things stand
 
@@ -448,7 +452,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
 11. (LAUNCHED Nov 30 as round8/indexadds/) Index additions: buying stocks added to the S&P 500 at the announcement, before and after the effect was published.
 12. (LAUNCHED Nov 30 as round8/leverage/) "Leverage for the long run": 2x/3x index funds only above the 200-day line (Gayed & Bilello 2016) vs SPY, after
     the funds' real decay; a beginner-scale risk warning first.
-13. Pairs trading (Gatev, Goetzmann & Rouwenhorst 2006) on US stocks and on crypto pairs, after publication and costs.
+13. (moved to 18, LAUNCHED) Pairs trading (Gatev, Goetzmann & Rouwenhorst 2006) on US stocks and on crypto pairs, after publication and costs.
 14. (LAUNCHED Nov 30 as round8/carry/) Crypto cash-and-carry across Binance perps: long spot, short the perp, collect
     funding (Christin et al. 2022; Borri et al. 2026 say the Sharpe fell after 2024), real costs, exchange risk.
 15. (LAUNCHED Nov 30 as round8/clone13f/) Cloning famous investors' 13F filings (Berkshire and other long-only managers) after the 45-day delay, vs SPY.
@@ -456,6 +460,15 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     Bollinger bands on BTC, SOL and SPY, after costs, vs holding.
 17. (LAUNCHED Nov 30 as round8/onchain/) On-chain valuation timing for BTC (MVRV, realized price, NUPL from a keyless source such as Coin Metrics'
     community API) vs holding and DCA.
+18. (LAUNCHED Nov 30 as round8/pairs/, moved up from 13) Pairs trading on US stocks and crypto pairs.
+19. Stablecoin depegs (USDC Mar 2023, DAI, USDe, others): buying below $0.98 and waiting or redeeming, net of the
+    ones that never came back (UST).
+20. Short-volatility funds (SVXY, the old XIV's Feb 2018 wipeout) with and without a VIX-term-structure filter.
+21. "Lazy portfolios" for a beginner (all-weather, 60/40, permanent portfolio) and a small BTC sleeve (5-10%)
+    rebalanced vs held: the rebalancing effect with a volatile asset.
+22. Closed-end fund discounts: buying CEFs at wide discounts to NAV (and activist targets) vs their NAV and SPY.
+23. Prediction-market "near-certain" outcomes (buying 95-99c contracts): the yield vs T-bills after the rare upsets.
+24. Dividend capture on high-yield stocks and ETFs, after costs and the ex-date drop (expected to fail; beginners ask).
 
 Strategy and research
 - A reported-only 2-slot replay line in the entry-level test, printed only with its verdict (thirteenth review B4).
