@@ -43,6 +43,8 @@ def outcomes():
         delist = [d for d, f, it in fl if f in DELIST_FORMS and d >= dd]
         brk = None
         for d, f, it in fl:
+            if d > dd + dt.timedelta(days=730):
+                break  # Amendment 4: a termination more than two years later is not this deal's break
             if d <= dd or f != "8-K" or "1.02" not in it or it & COMPLETION_ITEMS:
                 continue
             if any(d <= x <= d + dt.timedelta(days=60) for x in delist):

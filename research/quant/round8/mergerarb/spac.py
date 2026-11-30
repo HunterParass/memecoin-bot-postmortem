@@ -21,6 +21,8 @@ SELL_COST = 0.005
 TAX_KEEP = 0.79       # trust interest kept after the 21% US corporate tax
 TPS_LO, TPS_HI = 9.50, 11.50
 GUARD = 0.98          # exit by sale when close(T) < 0.98 x the estimated redemption value
+FALLBACK_TPS = 10.0
+METHOD3_FROM = dt.date(2021, 9, 30)
 REPORT_FORMS = {"10-Q", "10-K", "10-Q/A", "10-K/A", "10-KT"}
 TRUST_US = ["us-gaap:AssetsHeldInTrustNoncurrent", "us-gaap:AssetsHeldInTrust", "us-gaap:AssetsHeldInTrustCurrent"]
 FLOW_WORDS = ("Withdraw", "Deposit", "Proceeds", "Interest", "Income", "Payment", "Extension", "Transfer",
@@ -72,7 +74,7 @@ def tps_series(facts):
     for t in trust_tags:
         tr = instant(facts, t, "USD")
         for e in set(tr) & set(sh):
-            if sh[e][0] > 0:
+            if sh[e][0] > 0 and e >= METHOD3_FROM:  # Amendment 5: earlier, only part of the shares sat there
                 by.setdefault(e, []).append((3, tr[e][0] / sh[e][0], max(tr[e][1], sh[e][1])))
     # Amendment 3: company tags for the redeemable shares, used only where (1)-(3) give nothing
     co = sorted(t for t in facts if not t.startswith("us-gaap:") and any(w in t for w in SHARE_WORDS)
@@ -180,6 +182,8 @@ def build(cal, rf):
         if not rec["ticker"]:
             rec["status"] += "_no_ticker"
             continue
+        if rec["status"] not in ("merged", "pending"):
+            continue  # no 8-K 5.06 and no longer a listed SPAC: cannot enter (PLAN section 4)
         y = C.yahoo("yahoo_spac", rec["ticker"])
         if not y:
             rec["why"] = "no_yahoo_history"
@@ -213,8 +217,8 @@ def exit_plan(sp, cash):
     if not sp["T"]:
         return None
     cT = close_on(sp["px"], sp["T"])
-    tv = sp.get("tps_v")
-    if tv is None or cT < GUARD * tv:
+    tv = sp.get("tps_v") or FALLBACK_TPS  # Amendment 5: no XBRL value -> the same $10.00 as the entry signal
+    if cT < GUARD * tv:
         return ("sale", cT * (1 - SELL_COST), sp["T"], cT, tv)
     return ("redeem", tv, sp["D"], cT, tv)
 
@@ -234,36 +238,40 @@ def entry_day(sp, cash, y, start, stop, days=None):
 
 def position_values(sp, t0, cal, cash, exit_mode="primary"):
     """Daily value (per $1 invested at t0's close, costs included) of a position, on calendar days t0..end.
-    exit_mode: primary (PLAN: redeem unless the guard trips), sale (always sell at close(T)), best (max of the two).
+    exit_mode: primary (PLAN: redeem unless the guard trips; marked at min(close, TPS known that day), Amendment 5),
+    sale (always sell at close(T); market marks), best (the better of the two at T; market marks).
     Returns (list of (date, value)), info dict."""
     px = sp["px"]
     shares = 1 / (px[t0] * (1 + BUY_COST))
     plan = exit_plan(sp, cash)
+    cap = exit_mode == "primary"
     vals = []
     i0 = bisect.bisect_left(cal, t0)
     last_px = px[t0]
+
+    def mark(d, p):
+        return min(p, tps_known(sp["tps"], d, cash)) if cap else p
+
     if plan is None:  # pending: marked to the last close
         for d in cal[i0:]:
             last_px = px.get(d, last_px)
-            vals.append((d, shares * last_px))
-        return vals, {"kind": "open", "exit_value": shares * last_px, "end": cal[-1]}
+            vals.append((d, shares * mark(d, last_px)))
+        return vals, {"kind": "open", "exit_value": vals[-1][1], "end": cal[-1]}
     kind, xv, xdate, cT, tv = plan
     if exit_mode == "sale":
         kind, xv, xdate = "sale", cT * (1 - SELL_COST), sp["T"]
-    elif exit_mode == "best" and tv is not None and cT * (1 - SELL_COST) > tv:
+    elif exit_mode == "best" and cT * (1 - SELL_COST) > tv:
         kind, xv, xdate = "sale", cT * (1 - SELL_COST), sp["T"]
-    elif exit_mode == "best" and tv is not None:
-        kind, xv, xdate = "redeem", tv, sp["D"]
     for d in cal[i0:]:
         if d < sp["T"]:
             last_px = px.get(d, last_px)
-            vals.append((d, shares * last_px))
+            vals.append((d, shares * mark(d, last_px)))
         elif d <= xdate:
             vals.append((d, shares * xv))
         else:
             break
-    if not vals or vals[-1][0] < xdate:
-        vals.append((vals[-1][0] if vals else t0, shares * xv))
+    if not vals:
+        vals.append((t0, shares * xv))
     return vals, {"kind": kind, "exit_value": shares * xv, "end": xdate, "cT": cT, "tps_v": tv}
 
 

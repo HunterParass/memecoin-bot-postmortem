@@ -50,6 +50,17 @@ def test_tps_rules():
     assert abs(B.tps_at(s, D(2021, 7, 15), cash) - 10.03) < 1e-9
 
 
+def test_company_share_tags():
+    f = {"us-gaap:TemporaryEquityCarryingAmountAttributableToParent": {"USD": [
+            [None, "2022-12-31", 104.5e6, "10-K", "2023-03-20"]]},
+         "abc:ClassACommonStockSubjectToPossibleRedemptionShares": {"shares": [
+            [None, "2022-12-31", 10e6, "10-K", "2023-03-20"]]},
+         "abc:ClassBSharesSubjectToForfeiture": {"shares": [[None, "2022-12-31", 1e5, "10-K", "2023-03-20"]]},
+         "abc:WarrantRedemptionPricePerShare": {"USD/shares": [[None, "2022-12-31", 10.0, "10-K", "2023-03-20"]]}}
+    s = B.tps_series(f)
+    assert [(e, round(v, 3), m) for e, v, fl, m in s] == [(D(2022, 12, 31), 10.45, 5)], s
+
+
 def test_exit_and_pool():
     cal = [D(2022, 1, 3) + dt.timedelta(days=k) for k in range(60)]
     cash = B.Cash(cal, {d: 0.0 for d in cal})
@@ -75,5 +86,6 @@ if __name__ == "__main__":
     test_bootstrap()
     test_unsplit()
     test_tps_rules()
+    test_company_share_tags()
     test_exit_and_pool()
     print("OK")

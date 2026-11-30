@@ -97,7 +97,7 @@ def asset_block(t, rf, first_key, last_key):
 
 # ---------- B ----------
 
-def held_matrix(spacs, cal, k0):
+def held_matrix(spacs, cal, k0, cash):
     """Per eligible SPAC (scored window), the daily return of a held position on each scored day (independent of
     the entry day), its end index, and its candidate entry-day indexes."""
     days = cal[k0:]
@@ -118,7 +118,7 @@ def held_matrix(spacs, cal, k0):
                 continue
             last = sp["px"].get(d, last)
             if last is not None:
-                path[k] = last
+                path[k] = min(last, B.tps_known(sp["tps"], d, cash))  # capped marks (Amendment 5)
         h = np.zeros(len(days))
         ok = np.isfinite(path[1:]) & np.isfinite(path[:-1])
         h[1:][ok] = path[1:][ok] / path[:-1][ok] - 1
@@ -181,9 +181,9 @@ def b_block(spacs, cal, rf, cash, y):
         (days, keys, f)
 
 
-def null_random(spacs, cal, rf, n_trades, actual, seed=C.SEED):
+def null_random(spacs, cal, rf, cash, n_trades, actual, seed=C.SEED):
     k0 = bisect.bisect_left(cal, SCORE_START) - 1
-    days, H, ends, wins, ids = held_matrix(spacs, cal, k0)
+    days, H, ends, wins, ids = held_matrix(spacs, cal, k0, cash)
     rfd = np.array([rf.get(d, np.nan) for d in days])
     for k in range(len(rfd)):  # carry the last known T-bill rate
         if not np.isfinite(rfd[k]):
@@ -279,7 +279,7 @@ def main():
     # B1
     spacs, cash = B.build(cal, rf)
     trs, b, (days, keys, f) = b_block(spacs, cal, rf, cash, y)
-    mine, null, n_elig = null_random(spacs, cal, rf, len(trs), trs)
+    mine, null, n_elig = null_random(spacs, cal, rf, cash, len(trs), trs)
     b["mean_excess_check_vectorized"] = mine
     b["P_rand"] = (1 + int(np.sum(null >= b["excess_mean_month"]))) / (len(null) + 1)
     b["null_mean"] = float(null.mean())
