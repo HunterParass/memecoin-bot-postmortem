@@ -33,15 +33,21 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script's folder; ours is trusted
 from get import get  # noqa: E402
-from universe import BV, BYBIT_PERP, GATE_FUND, GATE_PERP, GATE_SPOT  # noqa: E402
+from universe import BV, BYBIT_PERP, GATE_FUND, GATE_PERP, GATE_SPOT, head  # noqa: E402
 
 DAY, HOUR = 86400, 3600
 GATE_API = "https://api.gateio.ws/api/v4/futures/usdt"
 _cache = {}
+_last = [0.0]
+MIN_GAP = 0.8  # seconds between request starts: about one request a second
 
 
-def fetch(url, work, sleep=0.25):
+def fetch(url, work, sleep=None):
     """Download into a new empty folder; return the bytes (None if missing). The folder is removed."""
+    wait = MIN_GAP - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
     folder = os.path.join(work, "dl_" + re.sub(r"\W", "_", url[-70:]))
     os.makedirs(folder, exist_ok=True)
     try:
@@ -52,7 +58,6 @@ def fetch(url, work, sleep=0.25):
         raise
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-        time.sleep(sleep)
 
 
 def days(s0, s1):
@@ -188,7 +193,13 @@ def gate_monthly(kind, pair, s0, s1, work, mult=1.0):
     return np.concatenate(ts_l), np.concatenate(p_l), np.concatenate(u_l)
 
 
-def bybit_daily(sym, s0, s1, work):
+def bybit_daily(sym, s0, s1, work, T):
+    """Bybit daily trade files over [s0, s1]; first a probe: the days of T - 1 d and T must both exist (a symbol in
+    today's list may be a later token with the same ticker, or not yet listed then)."""
+    for d in (dt.datetime.fromtimestamp(T - DAY, dt.timezone.utc).date(),
+              dt.datetime.fromtimestamp(T, dt.timezone.utc).date()):
+        if not head_ok(BYBIT_PERP.format(sym=sym, day=d.isoformat())):
+            return None
     ts_l, p_l, u_l = [], [], []
     for d in days(s0, s1):
         b = fetch(BYBIT_PERP.format(sym=sym, day=d.isoformat()), work, sleep=0.4)
@@ -203,6 +214,14 @@ def bybit_daily(sym, s0, s1, work):
     if not ts_l:
         return None
     return np.concatenate(ts_l), np.concatenate(p_l), np.concatenate(u_l)
+
+
+def head_ok(url):
+    wait = MIN_GAP - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+    return head(url)
 
 
 def gate_multiplier(pair):
@@ -320,7 +339,7 @@ def perp_series(e, u, T, work, store, notes):
         ok = has_trade(m1, T + HOUR) and h1 is not None and len(h1) and h1.t.min() <= T + HOUR - DAY
         notes.append(f"bn_perp={'ok' if ok else 'not_at_T+1h'}")
     if not ok and u["bybit_symbol"]:
-        tr = bybit_daily(u["bybit_symbol"], s0, s1, work)
+        tr = bybit_daily(u["bybit_symbol"], s0, s1, work, T)
         if tr is not None:
             m1, h1 = bars(*tr, 60, s1m0, s1m1), bars(*tr, HOUR, s0, s1)
             to_arrays("bb1m", m1, store)

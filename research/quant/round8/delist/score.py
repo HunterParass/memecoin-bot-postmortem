@@ -44,10 +44,12 @@ class Bars:
             return
         self.t = z[f"{prefix}_t"]
         self.o, self.h, self.c = z[f"{prefix}_o"], z[f"{prefix}_h"], z[f"{prefix}_c"]
+        self.lo = z[f"{prefix}_l"] if f"{prefix}_l" in z else self.c
         self.v = z[f"{prefix}_v"] if f"{prefix}_v" in z else np.full(len(self.t), np.nan)
         self.n = z[f"{prefix}_n"] if f"{prefix}_n" in z else np.ones(len(self.t), np.int64)
         m = self.n > 0
         self.t, self.o, self.h, self.c, self.v = self.t[m], self.o[m], self.h[m], self.c[m], self.v[m]
+        self.lo = self.lo[m]
         self.ok = len(self.t) > 0
 
     def fill(self, t, width, within):
@@ -78,6 +80,12 @@ class Bars:
         m = (self.t >= t0) & (self.t < t1)
         return float(np.sum(self.v[m])) / ((t1 - t0) / DAY)
 
+    def min_low(self, t0, t1):
+        if not self.ok:
+            return np.nan
+        m = (self.t >= t0) & (self.t < t1)
+        return float(np.min(self.lo[m])) if m.any() else np.nan
+
     def max_high(self, t0, t1):
         if not self.ok:
             return np.nan
@@ -107,8 +115,18 @@ class Tbill:
         return self.r[i] * (t1 - t0) / (365 * DAY)
 
 
-def short_venue(z, t):
-    """The first perpetual venue with a trade in the 10 minutes after t and data 24 h before it."""
+def same_token(h1, H, t):
+    """The perpetual's price 24 h before t is within x0.8 - x1.25 of the home spot price (or of 1000x it, for the
+    '1000X' contracts): otherwise the ticker is another token."""
+    a, b = h1.last_before(t - DAY), H.last_before(t - DAY)
+    if not a or not b:
+        return False
+    r = a / b
+    return 0.8 <= r <= 1.25 or 0.8 <= r / 1000 <= 1.25
+
+
+def short_venue(z, t, H=None):
+    """The first perpetual venue with a trade in the 10 minutes after t, data 24 h before it, and the same token."""
     for v in ("bn", "bb", "gt"):
         m1, h1 = Bars(z, v + "1m"), Bars(z, v + "1h")
         if not (m1.ok and h1.ok):
@@ -116,7 +134,7 @@ def short_venue(z, t):
         p, _ = m1.fill(t, 60, 600)
         if p is None:
             p, _ = h1.fill(t, HOUR, 600) if t > (m1.last() or 0) else (None, None)
-        if p is not None and h1.first() <= t - DAY:
+        if p is not None and h1.first() <= t - DAY and (H is None or same_token(h1, H, t)):
             return v, m1, h1, p
     return None, None, None, None
 
@@ -146,7 +164,7 @@ def funding_received(z, venue, h1, t0, t1, p_in):
 def short_trade(z, e, t_in, t_exit_plan, d_event):
     """A short on the perpetual: dict with net etc., or a dict with 'status' saying why there is none."""
     T = int(e["t_ms"]) // 1000
-    venue, m1, h1, p_in = short_venue(z, t_in)
+    venue, m1, h1, p_in = short_venue(z, t_in, Bars(z, "H"))
     if venue is None:
         return dict(status="not_tradeable")
     usd = h1.usd_day(T - 8 * DAY, T - DAY)
@@ -287,8 +305,10 @@ def main():
     ap.add_argument("--events", default="events.csv")
     ap.add_argument("--store", required=True)
     ap.add_argument("--misc", required=True)
+    ap.add_argument("--universe", default="universe.csv")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
+    quote = {r["event_id"]: r["spot_quote"] for r in csv.DictReader(open(a.universe, encoding="utf-8"))}
     tb = Tbill(os.path.join(a.misc, "tbill_13w.csv"))
     allev = [e for e in csv.DictReader(open(a.events, encoding="utf-8"))]
     by_coin = defaultdict(list)
@@ -314,21 +334,27 @@ def main():
         D = int(dt.datetime.strptime(e["delist_utc"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
                 .timestamp()) if e["delist_utc"] else None
         # ---------------- the path (gross, spot) ----------------
-        p0 = M.last_before(-(-T // 60) * 60 - 60) if M.ok else None
-        p0_src = "1m"
-        if p0 is None:
-            p0, p0_src = H.last_before(T), "1h"
-        pr = dict(event_id=e["event_id"], type=typ, period=per, year=e["t_utc"][:4], p0_src=p0_src)
+        # p0: the close of the last whole minute before T (minute series, the pair's currency). Points on the 1h
+        # home series H (US$) are measured from the same p0 when the pair is in US$; for a BTC/ETH pair (2019-21)
+        # from H's price at the start of T's hour (the minute series is then in BTC/ETH).
+        usd_pair = quote.get(e["event_id"], "USDT") in ("USDT", "BUSD")
+        p0M = M.last_before(-(-T // 60) * 60 - 60) if M.ok else None
+        p0H = p0M if (usd_pair and p0M) else H.last_before(T // HOUR * HOUR)
+        pr = dict(event_id=e["event_id"], type=typ, period=per, year=e["t_utc"][:4],
+                  p0_src="1m" if (usd_pair and p0M) else "1h")
+        p0 = p0H
         if p0:
             for lab, off in OFFS:
+                base = p0H
                 if off is not None and off < 0:
                     p = H.last_before(T + off) if off <= -HOUR else (M.last_before(T + off) if M.ok else None)
                 elif off is not None and off <= HOUR:
                     p, _ = M.fill(T + off, 60, 600) if M.ok else (None, None)
+                    base = p0M
                 else:
                     t = next_day_close(T) if off is None else T + off
                     p, _ = H.fill(t, HOUR, 6 * HOUR)
-                pr[lab] = (p / p0 - 1) if p else None
+                pr[lab] = (p / base - 1) if (p and base) else None
             if D:
                 p, _ = H.fill(D - HOUR, HOUR, 2 * HOUR)
                 pr["delist-1h"] = (p / p0 - 1) if p else None
@@ -370,7 +396,10 @@ def main():
                 sc[vname] = tr["net"]
             # V5: the holder
             s = slip_tier(H.usd_day(T - 8 * DAY, T - DAY)) * 2
-            p1, _ = M.fill(T + HOUR, 60, 600) if M.ok else (None, None)
+            if usd_pair:
+                p1, _ = M.fill(T + HOUR, 60, 600) if M.ok else (None, None)
+            else:  # a BTC/ETH pair: the sale at T + 1 h is priced on H (US$), at the first hour after T + 1 h
+                p1, _ = H.fill(T + HOUR, HOUR, 2 * HOUR)
             pD, _ = H.fill(D - HOUR, HOUR, 2 * HOUR)
             if p1 and pD and D - HOUR > T + HOUR:
                 c = FEE["spot"] + s
@@ -410,11 +439,10 @@ def main():
             if p_in and p_out:
                 net = p_out * (1 - c) / (p_in * (1 + c)) - 1
                 nl = null_draws(H, e, 30 * DAY, others, "long", c, c)
-                hi = H.max_high(T + HOUR, t_out)
                 rows["V4"][per].append(dict(net=net, gross=p_out / p_in - 1, null=nl, month=month, t_in=T + HOUR,
                                             hold_days=(t_out - T - HOUR) / DAY, event_id=e["event_id"],
                                             coin=e["coin"], code=e["code"], mae=0.0, cost=2 * c, slip=s,
-                                            dd=float(np.nanmin([H.last_before(t_out + 1) / p_in - 1, 0])) if hi else 0))
+                                            worst_dip=float(H.min_low(T + HOUR, t_out) / p_in - 1)))
                 sc["V4"] = net
                 counts[("V4", per)]["ok"] += 1
             else:
