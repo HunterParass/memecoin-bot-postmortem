@@ -1,0 +1,2009 @@
+{
+ "scored": {
+  "V1": {
+   "start": "2022-12-01",
+   "end": "2026-11-29",
+   "days": 1460,
+   "cagr": 0.04567670819786285,
+   "tbill_cagr": 0.04694612051436797,
+   "end_dollars": 2387.2366883987766,
+   "tbill_end_dollars": 2402.853668377114,
+   "sharpe_excess_weekly": -0.17311811357175924,
+   "worst_week": -0.0012318014727704663,
+   "worst_week_start": "2026-11-26",
+   "losing_weeks": 21,
+   "weeks": 209,
+   "weeks_below_tbill": 126,
+   "max_drawdown": -0.003729395256616308,
+   "funding_a_year": 0.05262109794950396,
+   "costs_a_year": 0.003988186105254777,
+   "rebalances_a_year": 12.0,
+   "switches": 2,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.08943129408508499,
+    "day": "2023-10-23",
+    "coin": "BTC"
+   },
+   "share_slot_days_on": 1.0,
+   "lend_cagr": 0.04480158350109664,
+   "p_tbill": 0.5641435856414359,
+   "p_lend": 0.41075892410758924,
+   "passes": false,
+   "beats_lending": false,
+   "params": null,
+   "label": "BTC only, always on"
+  },
+  "V2": {
+   "start": "2022-12-01",
+   "end": "2026-11-29",
+   "days": 1460,
+   "cagr": 0.044966960046194826,
+   "tbill_cagr": 0.04694612051436797,
+   "end_dollars": 2380.7617727238394,
+   "tbill_end_dollars": 2402.853668377114,
+   "sharpe_excess_weekly": -0.26614400952677764,
+   "worst_week": -0.0012681138725617602,
+   "worst_week_start": "2026-11-26",
+   "losing_weeks": 21,
+   "weeks": 209,
+   "weeks_below_tbill": 138,
+   "max_drawdown": -0.0045028894349556925,
+   "funding_a_year": 0.05299156056517336,
+   "costs_a_year": 0.005092000601501823,
+   "rebalances_a_year": 32.25,
+   "switches": 4,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.08943129408508499,
+    "day": "2023-10-23",
+    "coin": "BTC"
+   },
+   "share_slot_days_on": 1.0,
+   "lend_cagr": 0.04480158350109664,
+   "p_tbill": 0.6062393760623938,
+   "p_lend": 0.4677532246775322,
+   "passes": false,
+   "beats_lending": false,
+   "params": null,
+   "label": "BTC + ETH, always on"
+  },
+  "V3": {
+   "start": "2022-12-01",
+   "end": "2026-11-29",
+   "days": 1460,
+   "cagr": -0.04757732626921163,
+   "tbill_cagr": 0.04694612051436797,
+   "end_dollars": 1641.8546283187854,
+   "tbill_end_dollars": 2402.853668377114,
+   "sharpe_excess_weekly": -4.902623030604484,
+   "worst_week": -0.005851154304366113,
+   "worst_week_start": "2025-10-09",
+   "losing_weeks": 101,
+   "weeks": 209,
+   "weeks_below_tbill": 161,
+   "max_drawdown": -0.17793790266391152,
+   "funding_a_year": 0.054413196590077664,
+   "costs_a_year": 0.10066298523469118,
+   "rebalances_a_year": 27.75,
+   "switches": 178,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.10489235233015215,
+    "day": "2024-01-10",
+    "coin": "ETC"
+   },
+   "share_slot_days_on": 0.9965753424657534,
+   "lend_cagr": 0.04480158350109664,
+   "p_tbill": 1.0,
+   "p_lend": 1.0,
+   "passes": false,
+   "beats_lending": false,
+   "params": [
+    1,
+    30
+   ],
+   "label": "top N by trailing funding, weekly"
+  },
+  "V4": {
+   "start": "2022-12-01",
+   "end": "2026-11-29",
+   "days": 1460,
+   "cagr": 0.046494211649334316,
+   "tbill_cagr": 0.04694612051436797,
+   "end_dollars": 2398.707636449213,
+   "tbill_end_dollars": 2402.853668377114,
+   "sharpe_excess_weekly": -0.060719310307199514,
+   "worst_week": -0.0012681448978033583,
+   "worst_week_start": "2026-11-26",
+   "losing_weeks": 15,
+   "weeks": 209,
+   "weeks_below_tbill": 126,
+   "max_drawdown": -0.0027663276729333885,
+   "funding_a_year": 0.053151976600131996,
+   "costs_a_year": 0.006315938088064939,
+   "rebalances_a_year": 30.5,
+   "switches": 10,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.08943129408508477,
+    "day": "2023-10-23",
+    "coin": "BTC"
+   },
+   "share_slot_days_on": 0.9253424657534246,
+   "lend_cagr": 0.04480158350109664,
+   "p_tbill": 0.506049395060494,
+   "p_lend": 0.3394660533946605,
+   "passes": false,
+   "beats_lending": false,
+   "params": [
+    0.0,
+    30
+   ],
+   "label": "BTC + ETH, on when trailing funding > threshold, else T-bills",
+   "random_timing": {
+    "p_rand": 0.014798520147985201,
+    "random_median_cagr": 0.04411702447160937,
+    "on_share_weeks": [
+     0.9238095238095239,
+     0.9238095238095239
+    ]
+   }
+  },
+  "V5": {
+   "start": "2022-12-01",
+   "end": "2026-11-29",
+   "days": 1460,
+   "cagr": 0.03297831971691334,
+   "tbill_cagr": 0.04694612051436797,
+   "end_dollars": 2273.3715078462174,
+   "tbill_end_dollars": 2402.853668377114,
+   "sharpe_excess_weekly": -1.6742119899684733,
+   "worst_week": -0.00535564802533961,
+   "worst_week_start": "2023-03-09",
+   "losing_weeks": 53,
+   "weeks": 209,
+   "weeks_below_tbill": 151,
+   "max_drawdown": -0.006588532714429052,
+   "funding_a_year": 0.03943700741154667,
+   "costs_a_year": 0.004918322922046526,
+   "rebalances_a_year": 31.75,
+   "switches": 4,
+   "liquidations": [],
+   "closest_call": {
+    "buffer": 0.10207421292620578,
+    "day": "2023-10-23",
+    "coin": "BTC"
+   },
+   "share_slot_days_on": 1.0,
+   "lend_cagr": 0.04480158350109664,
+   "p_tbill": 0.9902009799020098,
+   "p_lend": 0.992000799920008,
+   "passes": false,
+   "beats_lending": false,
+   "params": null,
+   "label": "BTC + ETH, always on, Deribit (second venue)"
+  }
+ },
+ "grid_scored": {
+  "V3": {
+   "(1, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": -0.12646695055567214,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 1161.8042415281761,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -10.500284397735326,
+    "worst_week": -0.007203614254130519,
+    "worst_week_start": "2026-03-26",
+    "losing_weeks": 165,
+    "weeks": 209,
+    "weeks_below_tbill": 182,
+    "max_drawdown": -0.4189071856773835,
+    "funding_a_year": 0.04882929935511727,
+    "costs_a_year": 0.15265290618486915,
+    "rebalances_a_year": 23.25,
+    "switches": 332,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.12986114589638964,
+     "day": "2023-07-13",
+     "coin": "MATIC"
+    },
+    "share_slot_days_on": 0.9965753424657534,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 1.0
+   },
+   "(1, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": -0.04757732626921163,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 1641.8546283187854,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -4.902623030604484,
+    "worst_week": -0.005851154304366113,
+    "worst_week_start": "2025-10-09",
+    "losing_weeks": 101,
+    "weeks": 209,
+    "weeks_below_tbill": 161,
+    "max_drawdown": -0.17793790266391152,
+    "funding_a_year": 0.054413196590077664,
+    "costs_a_year": 0.10066298523469118,
+    "rebalances_a_year": 27.75,
+    "switches": 178,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10489235233015215,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "share_slot_days_on": 0.9965753424657534,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 1.0
+   },
+   "(3, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": -0.08184589460538683,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 1418.0058751013923,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -8.51722115880341,
+    "worst_week": -0.02131644942449873,
+    "worst_week_start": "2024-11-28",
+    "losing_weeks": 184,
+    "weeks": 209,
+    "weeks_below_tbill": 199,
+    "max_drawdown": -0.2895749253644636,
+    "funding_a_year": 0.05102156851681481,
+    "costs_a_year": 0.11857882254661546,
+    "rebalances_a_year": 69.25,
+    "switches": 698,
+    "liquidations": [
+     [
+      "2024-12-02",
+      "LINK"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.020474032599732905,
+     "day": "2024-12-02",
+     "coin": "LINK"
+    },
+    "share_slot_days_on": 0.9940639269406393,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 1.0
+   },
+   "(3, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": -0.0011411012545816668,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 1986.2434715262364,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -3.3053992188612806,
+    "worst_week": -0.004759787432298879,
+    "worst_week_start": "2025-10-09",
+    "losing_weeks": 116,
+    "weeks": 209,
+    "weeks_below_tbill": 166,
+    "max_drawdown": -0.04650149311296292,
+    "funding_a_year": 0.05871878741397149,
+    "costs_a_year": 0.063706709198367,
+    "rebalances_a_year": 74.0,
+    "switches": 292,
+    "liquidations": [
+     [
+      "2025-11-10",
+      "UNI"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.14680178973676272,
+     "day": "2025-11-10",
+     "coin": "UNI"
+    },
+    "share_slot_days_on": 0.995662100456621,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 1.0
+   },
+   "(5, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": -0.04437688775037396,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 1664.0347527350693,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -8.066105913941964,
+    "worst_week": -0.01161944749175392,
+    "worst_week_start": "2025-11-06",
+    "losing_weeks": 166,
+    "weeks": 209,
+    "weeks_below_tbill": 194,
+    "max_drawdown": -0.166731604990622,
+    "funding_a_year": 0.05273850851031632,
+    "costs_a_year": 0.09249135883043148,
+    "rebalances_a_year": 117.75,
+    "switches": 818,
+    "liquidations": [
+     [
+      "2025-11-10",
+      "UNI"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.04740899818083566,
+     "day": "2025-11-10",
+     "coin": "UNI"
+    },
+    "share_slot_days_on": 0.9849315068493151,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 1.0
+   },
+   "(5, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.015495077386152856,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2121.910699801654,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -2.774565087730356,
+    "worst_week": -0.0034304987150691746,
+    "worst_week_start": "2026-02-05",
+    "losing_weeks": 85,
+    "weeks": 209,
+    "weeks_below_tbill": 167,
+    "max_drawdown": -0.01364654642513874,
+    "funding_a_year": 0.05907595817522841,
+    "costs_a_year": 0.04626276046948019,
+    "rebalances_a_year": 126.5,
+    "switches": 320,
+    "liquidations": [
+     [
+      "2025-11-10",
+      "UNI"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.14680178971759972,
+     "day": "2025-11-10",
+     "coin": "UNI"
+    },
+    "share_slot_days_on": 0.9878082191780821,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 1.0
+   }
+  },
+  "V4": {
+   "(0.0, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.0421097365991685,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2354.82977618949,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -0.611514589865708,
+    "worst_week": -0.0022300865933215785,
+    "worst_week_start": "2026-02-05",
+    "losing_weeks": 33,
+    "weeks": 209,
+    "weeks_below_tbill": 134,
+    "max_drawdown": -0.004738468147375552,
+    "funding_a_year": 0.052770039791865446,
+    "costs_a_year": 0.0117839484584477,
+    "rebalances_a_year": 28.75,
+    "switches": 34,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.08943129408508499,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "share_slot_days_on": 0.9208904109589041,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.7661233876612339
+   },
+   "(0.0, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.046494211649334316,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2398.707636449213,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -0.060719310307199514,
+    "worst_week": -0.0012681448978033583,
+    "worst_week_start": "2026-11-26",
+    "losing_weeks": 15,
+    "weeks": 209,
+    "weeks_below_tbill": 126,
+    "max_drawdown": -0.0027663276729333885,
+    "funding_a_year": 0.053151976600131996,
+    "costs_a_year": 0.006315938088064939,
+    "rebalances_a_year": 30.5,
+    "switches": 10,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.08943129408508477,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "share_slot_days_on": 0.9253424657534246,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.506049395060494
+   },
+   "(0.05, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.039086175551014124,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2331.504526459467,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -0.9242296125495868,
+    "worst_week": -0.001524157421781469,
+    "worst_week_start": "2026-06-04",
+    "losing_weeks": 53,
+    "weeks": 209,
+    "weeks_below_tbill": 110,
+    "max_drawdown": -0.0038051343719479602,
+    "funding_a_year": 0.044635054190249455,
+    "costs_a_year": 0.02143286728477381,
+    "rebalances_a_year": 20.25,
+    "switches": 82,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.15807241258945925,
+     "day": "2024-05-20",
+     "coin": "ETH"
+    },
+    "share_slot_days_on": 0.6208904109589041,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.891010898910109
+   },
+   "(0.05, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.04671300694626779,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2400.7143004451896,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": -0.030386606985467902,
+    "worst_week": -0.0012187523241733444,
+    "worst_week_start": "2024-08-15",
+    "losing_weeks": 29,
+    "weeks": 209,
+    "weeks_below_tbill": 97,
+    "max_drawdown": -0.0022128482910045433,
+    "funding_a_year": 0.042328542872400954,
+    "costs_a_year": 0.012255192256656208,
+    "rebalances_a_year": 19.75,
+    "switches": 42,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.15807241258945925,
+     "day": "2024-05-20",
+     "coin": "ETH"
+    },
+    "share_slot_days_on": 0.5897260273972603,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.49135086491350866
+   },
+   "(0.1, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.051989925398181036,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2449.4936535283828,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": 0.6950745989617587,
+    "worst_week": -0.0009455584074379297,
+    "worst_week_start": "2024-06-20",
+    "losing_weeks": 18,
+    "weeks": 209,
+    "weeks_below_tbill": 66,
+    "max_drawdown": -0.0028504720693833807,
+    "funding_a_year": 0.026074716192838056,
+    "costs_a_year": 0.009418265636181979,
+    "rebalances_a_year": 7.5,
+    "switches": 38,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.19491911731332912,
+     "day": "2024-02-28",
+     "coin": "BTC"
+    },
+    "share_slot_days_on": 0.22054794520547946,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.1645835416458354
+   },
+   "(0.1, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.05469984820231799,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2474.8308990286187,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": 1.2164891985393713,
+    "worst_week": -0.0011142630163971656,
+    "worst_week_start": "2024-05-02",
+    "losing_weeks": 5,
+    "weeks": 209,
+    "weeks_below_tbill": 72,
+    "max_drawdown": -0.0016727132873631811,
+    "funding_a_year": 0.023141612030664508,
+    "costs_a_year": 0.004806703779578237,
+    "rebalances_a_year": 5.75,
+    "switches": 18,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.1898936550474215,
+     "day": "2024-02-28",
+     "coin": "BTC"
+    },
+    "share_slot_days_on": 0.19417808219178082,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.0674932506749325
+   },
+   "(0.2, 7)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.04746720933951698,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2407.6410601204516,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": 0.1380336715428604,
+    "worst_week": -0.0006435944357853218,
+    "worst_week_start": "2024-12-12",
+    "losing_weeks": 4,
+    "weeks": 209,
+    "weeks_below_tbill": 53,
+    "max_drawdown": -0.002237890131784881,
+    "funding_a_year": 0.007120502524341101,
+    "costs_a_year": 0.004723610322515235,
+    "rebalances_a_year": 1.5,
+    "switches": 20,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.259641430466913,
+     "day": "2024-03-11",
+     "coin": "ETH"
+    },
+    "share_slot_days_on": 0.040753424657534246,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.36506349365063495
+   },
+   "(0.2, 30)": {
+    "start": "2022-12-01",
+    "end": "2026-11-29",
+    "days": 1460,
+    "cagr": 0.04996414958115203,
+    "tbill_cagr": 0.04694612051436797,
+    "end_dollars": 2430.6805062745543,
+    "tbill_end_dollars": 2402.853668377114,
+    "sharpe_excess_weekly": 0.7806489953076012,
+    "worst_week": -0.0009246554392123851,
+    "worst_week_start": "2024-04-18",
+    "losing_weeks": 2,
+    "weeks": 209,
+    "weeks_below_tbill": 51,
+    "max_drawdown": -0.0016645051420897117,
+    "funding_a_year": 0.008286153526529894,
+    "costs_a_year": 0.0025897580866798267,
+    "rebalances_a_year": 3.0,
+    "switches": 10,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.2596414304669128,
+     "day": "2024-03-11",
+     "coin": "ETH"
+    },
+    "share_slot_days_on": 0.055136986301369866,
+    "lend_cagr": 0.04480158350109664,
+    "p_tbill": 0.145985401459854
+   }
+  }
+ },
+ "calendar": {
+  "V1": {
+   "2020": {
+    "net": 0.10339804934021202,
+    "tbill": 0.002391866413118837,
+    "days": 335.0,
+    "lend": null
+   },
+   "2021": {
+    "net": 0.2265491689289243,
+    "tbill": 0.00045434942436117787,
+    "days": 365.0,
+    "lend": null
+   },
+   "2022": {
+    "net": 0.024288869886234243,
+    "tbill": 0.020673754481908002,
+    "days": 365.0,
+    "lend": null
+   },
+   "2023": {
+    "net": 0.05119526967463672,
+    "tbill": 0.053478886527941416,
+    "days": 365.0,
+    "lend": 0.03486952553624523
+   },
+   "2024": {
+    "net": 0.08034399330872644,
+    "tbill": 0.05250133380259703,
+    "days": 366.0,
+    "lend": 0.07122835839328934
+   },
+   "2025": {
+    "net": 0.033226384128294706,
+    "tbill": 0.04250833887628125,
+    "days": 365.0,
+    "lend": 0.0413046826061132
+   },
+   "2026": {
+    "net": 0.016328037031621667,
+    "tbill": 0.03553978418789616,
+    "days": 333.0,
+    "lend": 0.03134917833088302
+   },
+   "_liquidations": [],
+   "_closest_call": {
+    "buffer": 0.08943129408508477,
+    "day": "2023-10-23",
+    "coin": "BTC"
+   }
+  },
+  "V2": {
+   "2020": {
+    "net": 0.1394481251231834,
+    "tbill": 0.002391866413118837,
+    "days": 335.0,
+    "lend": null
+   },
+   "2021": {
+    "net": 0.2552653994787193,
+    "tbill": 0.00045434942436117787,
+    "days": 365.0,
+    "lend": null
+   },
+   "2022": {
+    "net": 0.009939390397522674,
+    "tbill": 0.020673754481908002,
+    "days": 365.0,
+    "lend": null
+   },
+   "2023": {
+    "net": 0.05329378081175551,
+    "tbill": 0.053478886527941416,
+    "days": 365.0,
+    "lend": 0.03486952553624523
+   },
+   "2024": {
+    "net": 0.08320520002657728,
+    "tbill": 0.05250133380259703,
+    "days": 366.0,
+    "lend": 0.07122835839328934
+   },
+   "2025": {
+    "net": 0.03012530923237322,
+    "tbill": 0.04250833887628125,
+    "days": 365.0,
+    "lend": 0.0413046826061132
+   },
+   "2026": {
+    "net": 0.011750350749710092,
+    "tbill": 0.03553978418789616,
+    "days": 333.0,
+    "lend": 0.03134917833088302
+   },
+   "_liquidations": [],
+   "_closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   }
+  },
+  "V3": {
+   "2020": {
+    "net": 0.1708809394502364,
+    "tbill": 0.002391866413118837,
+    "days": 335.0,
+    "lend": null
+   },
+   "2021": {
+    "net": 0.1436231227499467,
+    "tbill": 0.00045434942436117787,
+    "days": 365.0,
+    "lend": null
+   },
+   "2022": {
+    "net": -0.05834256164111651,
+    "tbill": 0.020673754481908002,
+    "days": 365.0,
+    "lend": null
+   },
+   "2023": {
+    "net": -0.03611414249452938,
+    "tbill": 0.053478886527941416,
+    "days": 365.0,
+    "lend": 0.03486952553624523
+   },
+   "2024": {
+    "net": -0.02984300823663133,
+    "tbill": 0.05250133380259703,
+    "days": 366.0,
+    "lend": 0.07122835839328934
+   },
+   "2025": {
+    "net": -0.06898514181563331,
+    "tbill": 0.04250833887628125,
+    "days": 365.0,
+    "lend": 0.0413046826061132
+   },
+   "2026": {
+    "net": -0.041654153502377333,
+    "tbill": 0.03553978418789616,
+    "days": 333.0,
+    "lend": 0.03134917833088302
+   },
+   "_liquidations": [
+    [
+     "2021-03-09",
+     "MATIC"
+    ],
+    [
+     "2021-03-11",
+     "MATIC"
+    ]
+   ],
+   "_closest_call": {
+    "buffer": -0.17946341281679778,
+    "day": "2021-03-11",
+    "coin": "MATIC"
+   }
+  },
+  "V4": {
+   "2020": {
+    "net": 0.13863111730656574,
+    "tbill": 0.002391866413118837,
+    "days": 335.0,
+    "lend": null
+   },
+   "2021": {
+    "net": 0.253220600021145,
+    "tbill": 0.00045434942436117787,
+    "days": 365.0,
+    "lend": null
+   },
+   "2022": {
+    "net": 0.011590347165497894,
+    "tbill": 0.020673754481908002,
+    "days": 365.0,
+    "lend": null
+   },
+   "2023": {
+    "net": 0.052896567727178656,
+    "tbill": 0.053478886527941416,
+    "days": 365.0,
+    "lend": 0.03486952553624523
+   },
+   "2024": {
+    "net": 0.08242464622524293,
+    "tbill": 0.05250133380259703,
+    "days": 366.0,
+    "lend": 0.07122835839328934
+   },
+   "2025": {
+    "net": 0.03010902854137587,
+    "tbill": 0.04250833887628125,
+    "days": 365.0,
+    "lend": 0.0413046826061132
+   },
+   "2026": {
+    "net": 0.019703113715002996,
+    "tbill": 0.03553978418789616,
+    "days": 333.0,
+    "lend": 0.03134917833088302
+   },
+   "_liquidations": [],
+   "_closest_call": {
+    "buffer": 0.06589912859307079,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   }
+  },
+  "V5": {
+   "2020": {
+    "net": 0.027380921773742628,
+    "tbill": 0.002391866413118837,
+    "days": 335.0,
+    "lend": null
+   },
+   "2021": {
+    "net": 0.1133581284334888,
+    "tbill": 0.00045434942436117787,
+    "days": 365.0,
+    "lend": null
+   },
+   "2022": {
+    "net": -0.033414470561063725,
+    "tbill": 0.020673754481908002,
+    "days": 365.0,
+    "lend": null
+   },
+   "2023": {
+    "net": 0.04817515588572774,
+    "tbill": 0.053478886527941416,
+    "days": 365.0,
+    "lend": 0.03486952553624523
+   },
+   "2024": {
+    "net": 0.060969531026271895,
+    "tbill": 0.05250133380259703,
+    "days": 366.0,
+    "lend": 0.07122835839328934
+   },
+   "2025": {
+    "net": 0.018699754783917832,
+    "tbill": 0.04250833887628125,
+    "days": 365.0,
+    "lend": 0.0413046826061132
+   },
+   "2026": {
+    "net": 0.00633083082953334,
+    "tbill": 0.03553978418789616,
+    "days": 333.0,
+    "lend": 0.03134917833088302
+   },
+   "_liquidations": [],
+   "_closest_call": {
+    "buffer": 0.05779877607068862,
+    "day": "2021-01-03",
+    "coin": "ETH"
+   }
+  }
+ },
+ "sensitivity": {
+  "V1": {
+   "lev1.5": {
+    "cagr": 0.041963989712814787,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.29306235276202575,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.0033497013639780526
+   },
+   "lev3": {
+    "cagr": 0.050450161681270256,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.03487677037710202,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.005218509980397079
+   },
+   "lev5": {
+    "cagr": 0.04603157967017024,
+    "liquidations": [
+     [
+      "2023-10-23",
+      "BTC"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.06860927350622659,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.03402687736472887
+   },
+   "margin_tbills": {
+    "cagr": 0.061791132779514646,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.09304041600816149,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.0015765757913184242
+   },
+   "costs_x2": {
+    "cagr": 0.04246969863841921,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.1896097166166606,
+     "day": "2024-02-28",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.004710342445624183
+   },
+   "mmr_0.5pct": {
+    "cagr": 0.04567670819786285,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10569146265351925,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.003729395256616308
+   },
+   "last_price_highs": {
+    "cagr": 0.04567670819786285,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.08943129408508499,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    }
+   }
+  },
+  "V2": {
+   "lev1.5": {
+    "cagr": 0.04162575779814115,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.2895222224038869,
+     "day": "2023-01-14",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.003968818240081773
+   },
+   "lev3": {
+    "cagr": 0.04965781428803351,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.030922833793024962,
+     "day": "2025-05-08",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.005780949645585398
+   },
+   "lev5": {
+    "cagr": 0.052771660627311645,
+    "liquidations": [
+     [
+      "2023-10-23",
+      "BTC"
+     ],
+     [
+      "2024-05-20",
+      "ETH"
+     ],
+     [
+      "2025-05-08",
+      "ETH"
+     ],
+     [
+      "2026-08-19",
+      "ETH"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.07208160752460657,
+     "day": "2025-05-08",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.017408284400517893
+   },
+   "margin_tbills": {
+    "cagr": 0.06107308453711857,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.09304041600816149,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.0015153738483446588
+   },
+   "costs_x2": {
+    "cagr": 0.040574929192291,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.12357974595235621,
+     "day": "2026-08-19",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.00568913387484804
+   },
+   "mmr_0.5pct": {
+    "cagr": 0.044966960046194826,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10569146265351925,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.0045028894349556925
+   },
+   "last_price_highs": {
+    "cagr": 0.044966960046194826,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.08943129408508499,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    }
+   }
+  },
+  "V3": {
+   "lev1.5": {
+    "cagr": -0.04123510504049033,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.21910341667528832,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "max_drawdown": -0.15574102438883286
+   },
+   "lev3": {
+    "cagr": -0.06401149438576548,
+    "liquidations": [
+     [
+      "2024-01-10",
+      "ETC"
+     ],
+     [
+      "2024-12-12",
+      "LINK"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.0178272276325544,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "max_drawdown": -0.23333757142384992
+   },
+   "lev5": {
+    "cagr": -0.15055902009880662,
+    "liquidations": [
+     [
+      "2023-06-30",
+      "ETC"
+     ],
+     [
+      "2024-01-10",
+      "ETC"
+     ],
+     [
+      "2024-01-11",
+      "ETC"
+     ],
+     [
+      "2024-05-20",
+      "ETC"
+     ],
+     [
+      "2024-11-22",
+      "XRP"
+     ],
+     [
+      "2024-12-12",
+      "LINK"
+     ],
+     [
+      "2025-03-19",
+      "UNI"
+     ],
+     [
+      "2025-05-29",
+      "UNI"
+     ],
+     [
+      "2025-07-18",
+      "UNI"
+     ],
+     [
+      "2026-09-17",
+      "UNI"
+     ],
+     [
+      "2026-09-18",
+      "UNI"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.11592872603757287,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "max_drawdown": -0.49191667061789346
+   },
+   "margin_tbills": {
+    "cagr": -0.03294743767055752,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10526711254744114,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "max_drawdown": -0.1280608216281408
+   },
+   "costs_x2": {
+    "cagr": -0.14613316795328268,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10457367326024958,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "max_drawdown": -0.46855592762688936
+   },
+   "mmr_0.5pct": {
+    "cagr": -0.04757732626921163,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.12138328296194567,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    },
+    "max_drawdown": -0.17793790266391152
+   },
+   "last_price_highs": {
+    "cagr": -0.04757732626921163,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10489235233015215,
+     "day": "2024-01-10",
+     "coin": "ETC"
+    }
+   }
+  },
+  "V4": {
+   "lev1.5": {
+    "cagr": 0.043190931898611895,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.25757507380123323,
+     "day": "2023-01-14",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.002475495061169397
+   },
+   "lev3": {
+    "cagr": 0.051172954076528,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.03092283379302474,
+     "day": "2025-05-08",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.003312761108419382
+   },
+   "lev5": {
+    "cagr": 0.054179506899266094,
+    "liquidations": [
+     [
+      "2023-10-23",
+      "BTC"
+     ],
+     [
+      "2024-05-20",
+      "ETH"
+     ],
+     [
+      "2025-05-08",
+      "ETH"
+     ],
+     [
+      "2026-08-19",
+      "ETH"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.0720816075246068,
+     "day": "2025-05-08",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.01741007054513144
+   },
+   "margin_tbills": {
+    "cagr": 0.06158024434817477,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.09304041600816237,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.002136883214753693
+   },
+   "costs_x2": {
+    "cagr": 0.04055734603760652,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.1235797459523631,
+     "day": "2026-08-19",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.005151753136248716
+   },
+   "mmr_0.5pct": {
+    "cagr": 0.046494211649334316,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10569146265351903,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.0027663276729333885
+   },
+   "last_price_highs": {
+    "cagr": 0.046494211649334316,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.08943129408508477,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    }
+   }
+  },
+  "V5": {
+   "lev1.5": {
+    "cagr": 0.03073986274969709,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.2932894263436927,
+     "day": "2023-01-14",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.005830042472940278
+   },
+   "lev3": {
+    "cagr": 0.03600571473924319,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.031705746695467774,
+     "day": "2025-05-08",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.007639665153191144
+   },
+   "lev5": {
+    "cagr": 0.03745049904437536,
+    "liquidations": [
+     [
+      "2023-10-23",
+      "BTC"
+     ],
+     [
+      "2024-05-20",
+      "ETH"
+     ],
+     [
+      "2025-05-08",
+      "ETH"
+     ],
+     [
+      "2026-08-19",
+      "ETH"
+     ]
+    ],
+    "closest_call": {
+     "buffer": -0.07144588781235839,
+     "day": "2025-05-08",
+     "coin": "ETH"
+    },
+    "max_drawdown": -0.017512244818599476
+   },
+   "margin_tbills": {
+    "cagr": 0.048797730493832736,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10571805747251561,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.0062866330815678495
+   },
+   "costs_x2": {
+    "cagr": 0.02873174979357085,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.10178515014739276,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.006997037593128641
+   },
+   "mmr_0.5pct": {
+    "cagr": 0.03297831971691334,
+    "liquidations": [],
+    "closest_call": {
+     "buffer": 0.11852308177585069,
+     "day": "2023-10-23",
+     "coin": "BTC"
+    },
+    "max_drawdown": -0.006588532714429052
+   }
+  }
+ },
+ "funding": {
+  "binance:BTC": {
+   "2020": {
+    "annualised_pct": 17.227632008196718,
+    "share_days_negative": 0.14754098360655737,
+    "days": 366
+   },
+   "2021": {
+    "annualised_pct": 30.59567,
+    "share_days_negative": 0.07397260273972603,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": 4.164925,
+    "share_days_negative": 0.18356164383561643,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 7.893121,
+    "share_days_negative": 0.06301369863013699,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 11.89687980874317,
+    "share_days_negative": 0.06557377049180328,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 5.126428,
+    "share_days_negative": 0.07671232876712329,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 3.38427363245457,
+    "share_days_negative": 0.2222222222222222,
+    "days": 333
+   }
+  },
+  "binance:ETH": {
+   "2020": {
+    "annualised_pct": 27.43927191256831,
+    "share_days_negative": 0.02185792349726776,
+    "days": 366
+   },
+   "2021": {
+    "annualised_pct": 37.512764000000004,
+    "share_days_negative": 0.038356164383561646,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": 0.7872560000000001,
+    "share_days_negative": 0.3424657534246575,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 8.277365,
+    "share_days_negative": 0.0547945205479452,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 12.943599084699454,
+    "share_days_negative": 0.03278688524590164,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 4.928719,
+    "share_days_negative": 0.08767123287671233,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 2.180286092121488,
+    "share_days_negative": 0.2702702702702703,
+    "days": 333
+   }
+  },
+  "binance:BNB": {
+   "2020": {
+    "annualised_pct": 2.592987990797546,
+    "share_days_negative": 0.26993865030674846,
+    "days": 326
+   },
+   "2021": {
+    "annualised_pct": 21.657207000000003,
+    "share_days_negative": 0.31232876712328766,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -12.624352,
+    "share_days_negative": 0.7123287671232876,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": -8.459848000000001,
+    "share_days_negative": 0.3835616438356164,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": -3.207182199453552,
+    "share_days_negative": 0.2923497267759563,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": -2.0783919999999996,
+    "share_days_negative": 0.29863013698630136,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 2.564023063063063,
+    "share_days_negative": 0.018018018018018018,
+    "days": 333
+   }
+  },
+  "binance:XRP": {
+   "2020": {
+    "annualised_pct": 24.57489592797784,
+    "share_days_negative": 0.05817174515235457,
+    "days": 361
+   },
+   "2021": {
+    "annualised_pct": 48.13967100000001,
+    "share_days_negative": 0.038356164383561646,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": 0.014603000000000185,
+    "share_days_negative": 0.40821917808219177,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 8.21035,
+    "share_days_negative": 0.14520547945205478,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 14.178324275956285,
+    "share_days_negative": 0.03278688524590164,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 3.49926,
+    "share_days_negative": 0.2684931506849315,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 0.6422145652178949,
+    "share_days_negative": 0.4444444444444444,
+    "days": 333
+   }
+  },
+  "binance:ADA": {
+   "2020": {
+    "annualised_pct": 26.76728912202381,
+    "share_days_negative": 0.07738095238095238,
+    "days": 336
+   },
+   "2021": {
+    "annualised_pct": 39.898649000000006,
+    "share_days_negative": 0.0821917808219178,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -0.9759089999999998,
+    "share_days_negative": 0.41643835616438357,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 7.199735000000001,
+    "share_days_negative": 0.1506849315068493,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 13.95460719945355,
+    "share_days_negative": 0.04371584699453552,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 4.0929519999999995,
+    "share_days_negative": 0.2356164383561644,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 1.3846084750133452,
+    "share_days_negative": 0.38738738738738737,
+    "days": 333
+   }
+  },
+  "binance:MATIC": {
+   "2020": {
+    "annualised_pct": 23.12906295774648,
+    "share_days_negative": 0.028169014084507043,
+    "days": 71
+   },
+   "2021": {
+    "annualised_pct": 44.49999,
+    "share_days_negative": 0.0958904109589041,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -3.486579,
+    "share_days_negative": 0.4876712328767123,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 7.176255999999999,
+    "share_days_negative": 0.2,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 15.740755767716536,
+    "share_days_negative": 0.03937007874015748,
+    "days": 254
+   }
+  },
+  "binance:DOT": {
+   "2020": {
+    "annualised_pct": 24.66288409090909,
+    "share_days_negative": 0.03787878787878788,
+    "days": 132
+   },
+   "2021": {
+    "annualised_pct": 42.228175000000014,
+    "share_days_negative": 0.07123287671232877,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -14.312056,
+    "share_days_negative": 0.8821917808219178,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 1.6287400000000003,
+    "share_days_negative": 0.3643835616438356,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 11.471438401639345,
+    "share_days_negative": 0.13114754098360656,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 1.1094180000000002,
+    "share_days_negative": 0.3506849315068493,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": -3.823378757195995,
+    "share_days_negative": 0.4624624624624625,
+    "days": 333
+   }
+  },
+  "binance:LTC": {
+   "2020": {
+    "annualised_pct": 25.49380937150838,
+    "share_days_negative": 0.008379888268156424,
+    "days": 358
+   },
+   "2021": {
+    "annualised_pct": 40.084694,
+    "share_days_negative": 0.043835616438356165,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": 2.885145,
+    "share_days_negative": 0.2602739726027397,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 9.292289,
+    "share_days_negative": 0.043835616438356165,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 14.373900450819674,
+    "share_days_negative": 0.02185792349726776,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 5.548264,
+    "share_days_negative": 0.14794520547945206,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 3.1541610409740564,
+    "share_days_negative": 0.24924924924924924,
+    "days": 333
+   }
+  },
+  "binance:SOL": {
+   "2020": {
+    "annualised_pct": -13.177233348623854,
+    "share_days_negative": 0.28440366972477066,
+    "days": 109
+   },
+   "2021": {
+    "annualised_pct": 28.769935000000004,
+    "share_days_negative": 0.0547945205479452,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -38.099989,
+    "share_days_negative": 0.4410958904109589,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 1.4113629999999995,
+    "share_days_negative": 0.2821917808219178,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 13.591788224043716,
+    "share_days_negative": 0.07650273224043716,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 0.35906800000000016,
+    "share_days_negative": 0.3643835616438356,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": -0.3165043751317581,
+    "share_days_negative": 0.44144144144144143,
+    "days": 333
+   }
+  },
+  "binance:TRX": {
+   "2020": {
+    "annualised_pct": 17.00094096590909,
+    "share_days_negative": 0.07954545454545454,
+    "days": 352
+   },
+   "2021": {
+    "annualised_pct": 28.033549999999995,
+    "share_days_negative": 0.15616438356164383,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -15.794224000000002,
+    "share_days_negative": 0.6301369863013698,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": -3.5693200000000003,
+    "share_days_negative": 0.4849315068493151,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 3.37127862021858,
+    "share_days_negative": 0.31693989071038253,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": -0.4829239999999996,
+    "share_days_negative": 0.36712328767123287,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": -10.304195119142012,
+    "share_days_negative": 0.6576576576576577,
+    "days": 333
+   }
+  },
+  "binance:UNI": {
+   "2020": {
+    "annualised_pct": 12.07527414285714,
+    "share_days_negative": 0.10476190476190476,
+    "days": 105
+   },
+   "2021": {
+    "annualised_pct": 42.00817,
+    "share_days_negative": 0.01643835616438356,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": 6.533501,
+    "share_days_negative": 0.13424657534246576,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 9.968682999999997,
+    "share_days_negative": 0.06301369863013699,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 13.42310736338798,
+    "share_days_negative": 0.04918032786885246,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 6.27018,
+    "share_days_negative": 0.09315068493150686,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 4.398892595831279,
+    "share_days_negative": 0.17117117117117117,
+    "days": 333
+   }
+  },
+  "binance:AVAX": {
+   "2020": {
+    "annualised_pct": -12.729203450000004,
+    "share_days_negative": 0.25,
+    "days": 100
+   },
+   "2021": {
+    "annualised_pct": 31.0468,
+    "share_days_negative": 0.13972602739726028,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -5.186662,
+    "share_days_negative": 0.5041095890410959,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 7.47159,
+    "share_days_negative": 0.1863013698630137,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 10.513643497267761,
+    "share_days_negative": 0.226775956284153,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 0.06720199999999993,
+    "share_days_negative": 0.39452054794520547,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 1.143183276134763,
+    "share_days_negative": 0.37537537537537535,
+    "days": 333
+   }
+  },
+  "binance:LINK": {
+   "2020": {
+    "annualised_pct": 11.476611571428572,
+    "share_days_negative": 0.24285714285714285,
+    "days": 350
+   },
+   "2021": {
+    "annualised_pct": 43.02631,
+    "share_days_negative": 0.005479452054794521,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": 5.942424,
+    "share_days_negative": 0.13972602739726028,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 10.185173999999998,
+    "share_days_negative": 0.049315068493150684,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 13.329476885245903,
+    "share_days_negative": 0.06830601092896176,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 5.140589,
+    "share_days_negative": 0.18082191780821918,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 4.727482286818784,
+    "share_days_negative": 0.15015015015015015,
+    "days": 333
+   }
+  },
+  "binance:ATOM": {
+   "2020": {
+    "annualised_pct": 31.910299179331307,
+    "share_days_negative": 0.0911854103343465,
+    "days": 329
+   },
+   "2021": {
+    "annualised_pct": 46.377953000000005,
+    "share_days_negative": 0.0136986301369863,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -4.441297,
+    "share_days_negative": 0.5534246575342465,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 1.3285330000000004,
+    "share_days_negative": 0.3726027397260274,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 8.318399863387977,
+    "share_days_negative": 0.23770491803278687,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": -8.962865999999998,
+    "share_days_negative": 0.663013698630137,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": -8.379463933933932,
+    "share_days_negative": 0.6426426426426426,
+    "days": 333
+   }
+  },
+  "binance:ETC": {
+   "2020": {
+    "annualised_pct": 25.719743717948717,
+    "share_days_negative": 0.11965811965811966,
+    "days": 351
+   },
+   "2021": {
+    "annualised_pct": 25.450634,
+    "share_days_negative": 0.2219178082191781,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -8.210645999999999,
+    "share_days_negative": 0.5671232876712329,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 10.206922,
+    "share_days_negative": 0.06575342465753424,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 14.778911830601093,
+    "share_days_negative": 0.0546448087431694,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 4.276128,
+    "share_days_negative": 0.2410958904109589,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 3.259250043188459,
+    "share_days_negative": 0.24924924924924924,
+    "days": 333
+   }
+  },
+  "deribit:BTC": {
+   "2020": {
+    "annualised_pct": 9.23499459098255,
+    "share_days_negative": 0.2650273224043716,
+    "days": 366
+   },
+   "2021": {
+    "annualised_pct": 16.507397867636566,
+    "share_days_negative": 0.2054794520547945,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -2.2646636524164196,
+    "share_days_negative": 0.5287671232876713,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 6.881886779090651,
+    "share_days_negative": 0.16712328767123288,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 10.274406655231576,
+    "share_days_negative": 0.16393442622950818,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 5.387360766299737,
+    "share_days_negative": 0.1726027397260274,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 2.2554411214937145,
+    "share_days_negative": 0.22822822822822822,
+    "days": 333
+   }
+  },
+  "deribit:ETH": {
+   "2020": {
+    "annualised_pct": 6.2555895996632955,
+    "share_days_negative": 0.39617486338797814,
+    "days": 366
+   },
+   "2021": {
+    "annualised_pct": 17.30348559544159,
+    "share_days_negative": 0.2821917808219178,
+    "days": 365
+   },
+   "2022": {
+    "annualised_pct": -6.077666756379977,
+    "share_days_negative": 0.5917808219178082,
+    "days": 365
+   },
+   "2023": {
+    "annualised_pct": 7.918808609495198,
+    "share_days_negative": 0.1506849315068493,
+    "days": 365
+   },
+   "2024": {
+    "annualised_pct": 8.38270371113606,
+    "share_days_negative": 0.1912568306010929,
+    "days": 366
+   },
+   "2025": {
+    "annualised_pct": 0.9839633585890419,
+    "share_days_negative": 0.4273972602739726,
+    "days": 365
+   },
+   "2026": {
+    "annualised_pct": 1.363795143616046,
+    "share_days_negative": 0.3063063063063063,
+    "days": 333
+   }
+  },
+  "corr_daily_binance_deribit_BTC": 0.6690344438674436
+ },
+ "context": {
+  "BTC": {
+   "cagr": 0.36744233532973114,
+   "end_dollars": 6993.041103169257,
+   "max_drawdown": -0.5297176591351062
+  },
+  "ETH": {
+   "cagr": 0.06354701228926896,
+   "end_dollars": 2558.920321987547,
+   "max_drawdown": -0.6755345017766713
+  },
+  "SOL": {
+   "cagr": 0.4984544028936104,
+   "end_dollars": 10083.333333333334,
+   "max_drawdown": -0.7625682330037791
+  },
+  "tbill": {
+   "cagr": 0.04694612051436797,
+   "end_dollars": 2402.853668377114
+  },
+  "usdc_lending": {
+   "cagr": 0.04480158350109664,
+   "end_dollars": 2383.226307591772
+  },
+  "susde_apy_by_year": {
+   "2024": 17.491601727228762,
+   "2025": 6.545179616438356,
+   "2026": 4.2748369069069065
+  },
+  "lend_apy_by_year": {
+   "2022": 0.8270147619047619,
+   "2023": 3.5439673150684925,
+   "2024": 7.164235601092897,
+   "2025": 4.139791890410959,
+   "2026": 3.451248078078078
+  },
+  "tbill_pct_by_year": {
+   "2019": 1.5670967741935484,
+   "2020": 0.36948087431693993,
+   "2021": 0.04542465753424657,
+   "2022": 2.046383561643835,
+   "2023": 5.210164383561644,
+   "2024": 5.1033333333333335,
+   "2025": 4.163205479452054,
+   "2026": 3.828078078078078
+  }
+ },
+ "alpha": 0.01
+}

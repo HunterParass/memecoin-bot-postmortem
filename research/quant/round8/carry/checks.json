@@ -1,0 +1,648 @@
+{
+ "binance": {
+  "BTC": {
+   "span": [
+    "2020-01-01",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.007364583333333452,
+   "settlements_per_day": {
+    "3.0": 2525
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9863706926572635,
+    "median_abs_err_pp": 0.0001569908913721415,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "ETH": {
+   "span": [
+    "2020-01-01",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.01029493600445186,
+   "settlements_per_day": {
+    "3.0": 2525
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9940780469238564,
+    "median_abs_err_pp": 0.0002755121534996554,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "BNB": {
+   "span": [
+    "2020-02-10",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.012680666702930665,
+   "settlements_per_day": {
+    "3.0": 2485
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.5912162890695376,
+    "median_abs_err_pp": 0.009933499999999998,
+    "passes": false,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "XRP": {
+   "span": [
+    "2020-01-06",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 5,
+    "perp_high": 5,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.004835589941972921,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 2,
+   "max_perp_vs_spot_gap": 0.06688506688506679,
+   "settlements_per_day": {
+    "3.0": 2520
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9917026195469126,
+    "median_abs_err_pp": 0.00016722494802494882,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "ADA": {
+   "span": [
+    "2020-01-31",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.004539826661163926,
+   "settlements_per_day": {
+    "3.0": 2495
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9897146259795361,
+    "median_abs_err_pp": 0.00028720470807345956,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "MATIC": {
+   "span": [
+    "2020-10-22",
+    "2024-09-10"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 4,
+   "max_perp_vs_spot_gap": 0.05110685979775886,
+   "settlements_per_day": {
+    "3.0": 1420
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 0,
+   "rebuild_check": {
+    "settlements_matched": 0,
+    "actual_in_window": 182,
+    "daily_corr": null,
+    "median_abs_err_pp": null,
+    "passes": null,
+    "last_actual": "2026-10-31 16:00:00",
+    "note": "no data in Sep-Oct 2026 (the symbol no longer trades): no rebuild needed"
+   }
+  },
+  "DOT": {
+   "span": [
+    "2020-08-22",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.005557365236360745,
+   "settlements_per_day": {
+    "3.0": 2291
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9940293295003446,
+    "median_abs_err_pp": 0.0001516132276507277,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "LTC": {
+   "span": [
+    "2020-01-09",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 5,
+    "perp_high": 5,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.004835589941972921,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.00536372779081451,
+   "settlements_per_day": {
+    "3.0": 2517
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9870615078424686,
+    "median_abs_err_pp": 0.0003086225701663214,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "SOL": {
+   "span": [
+    "2020-09-14",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 5,
+    "perp_high": 5,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.006188118811881188,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 3,
+   "max_perp_vs_spot_gap": 0.16903409090909094,
+   "settlements_per_day": {
+    "3.0": 2258,
+    "4.0": 1,
+    "6.0": 1,
+    "11.0": 1,
+    "12.0": 7
+   },
+   "interval_hours_seen": [
+    2,
+    4,
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9926659449545411,
+    "median_abs_err_pp": 0.0002653371924809438,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "TRX": {
+   "span": [
+    "2020-01-15",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 5,
+    "perp_high": 5,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.004835589941972921,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.004920537897310506,
+   "settlements_per_day": {
+    "3.0": 2511
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9755284533150591,
+    "median_abs_err_pp": 0.0004556866683991679,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "UNI": {
+   "span": [
+    "2020-09-18",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.003936396125757469,
+   "settlements_per_day": {
+    "3.0": 2264
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9780444701333609,
+    "median_abs_err_pp": 0.00044086794005543666,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "AVAX": {
+   "span": [
+    "2020-09-23",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.011344062784107267,
+   "settlements_per_day": {
+    "3.0": 2259
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9852250701537457,
+    "median_abs_err_pp": 0.0004639874306999309,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "LINK": {
+   "span": [
+    "2020-01-17",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.004422555030656361,
+   "settlements_per_day": {
+    "3.0": 2509
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9841160247392362,
+    "median_abs_err_pp": 0.0004124527156964642,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "ATOM": {
+   "span": [
+    "2020-02-07",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 0,
+   "max_perp_vs_spot_gap": 0.009907120743034015,
+   "settlements_per_day": {
+    "3.0": 2488
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.990059926051082,
+    "median_abs_err_pp": 0.0006551450493763012,
+    "passes": false,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  },
+  "ETC": {
+   "span": [
+    "2020-01-16",
+    "2026-11-29"
+   ],
+   "missing_in_span": {
+    "spot_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "missing_share_fit": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "missing_share_score": {
+    "spot_close": 0.0,
+    "perp_close": 0.0,
+    "fund_day": 0.0
+   },
+   "days_perp_vs_spot_over_2pct": 1,
+   "max_perp_vs_spot_gap": 0.033673727740737625,
+   "settlements_per_day": {
+    "3.0": 2510
+   },
+   "interval_hours_seen": [
+    8
+   ],
+   "rebuilt_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9864470769391604,
+    "median_abs_err_pp": 3.077193347193017e-05,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   }
+  }
+ },
+ "deribit": {
+  "BTC": {
+   "hours_per_day": {
+    "22": 1,
+    "24": 2524
+   },
+   "missing": {
+    "index_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "hourly_candles_per_day": {
+    "24": 2525
+   },
+   "last_candle_hours": [
+    23
+   ],
+   "days_perp_vs_index_over_2pct": 1,
+   "max_perp_vs_index_gap": 0.04244247751136021
+  },
+  "ETH": {
+   "hours_per_day": {
+    "22": 1,
+    "24": 2524
+   },
+   "missing": {
+    "index_close": 0,
+    "perp_close": 0,
+    "perp_high": 0,
+    "fund_day": 0
+   },
+   "hourly_candles_per_day": {
+    "24": 2525
+   },
+   "last_candle_hours": [
+    23
+   ],
+   "days_perp_vs_index_over_2pct": 1,
+   "max_perp_vs_index_gap": 0.028658032515844645
+  }
+ },
+ "rates": {
+  "tbill_missing_fit": 0,
+  "tbill_missing_score": 0,
+  "lend_missing_score": 0,
+  "lend_sources_score": {
+   "aave_v3": 1391,
+   "compound_v2": 69
+  },
+  "susde_first_day": "2024-02-17 00:00:00"
+ }
+}

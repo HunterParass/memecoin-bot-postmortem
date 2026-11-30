@@ -1,0 +1,149 @@
+{
+ "rule": "PLAN.md section 5: CoinMarketCap snapshot 2022-11-27, first 15 eligible coins by rank",
+ "source": [
+  "https://coinmarketcap.com/historical/20221127/",
+  "https://api.coinmarketcap.com/data-api/v3/cryptocurrency/listings/historical?date=2022-11-27&limit=60&start=1&convertId=2781"
+ ],
+ "coins": [
+  {
+   "rank": 1,
+   "symbol": "BTC",
+   "name": "Bitcoin",
+   "binance": "BTCUSDT"
+  },
+  {
+   "rank": 2,
+   "symbol": "ETH",
+   "name": "Ethereum",
+   "binance": "ETHUSDT"
+  },
+  {
+   "rank": 4,
+   "symbol": "BNB",
+   "name": "BNB",
+   "binance": "BNBUSDT"
+  },
+  {
+   "rank": 7,
+   "symbol": "XRP",
+   "name": "XRP",
+   "binance": "XRPUSDT"
+  },
+  {
+   "rank": 9,
+   "symbol": "ADA",
+   "name": "Cardano",
+   "binance": "ADAUSDT"
+  },
+  {
+   "rank": 10,
+   "symbol": "MATIC",
+   "name": "Polygon",
+   "binance": "MATICUSDT"
+  },
+  {
+   "rank": 11,
+   "symbol": "DOT",
+   "name": "Polkadot",
+   "binance": "DOTUSDT"
+  },
+  {
+   "rank": 13,
+   "symbol": "LTC",
+   "name": "Litecoin",
+   "binance": "LTCUSDT"
+  },
+  {
+   "rank": 14,
+   "symbol": "SOL",
+   "name": "Solana",
+   "binance": "SOLUSDT"
+  },
+  {
+   "rank": 16,
+   "symbol": "TRX",
+   "name": "TRON",
+   "binance": "TRXUSDT"
+  },
+  {
+   "rank": 17,
+   "symbol": "UNI",
+   "name": "Uniswap",
+   "binance": "UNIUSDT"
+  },
+  {
+   "rank": 19,
+   "symbol": "AVAX",
+   "name": "Avalanche",
+   "binance": "AVAXUSDT"
+  },
+  {
+   "rank": 21,
+   "symbol": "LINK",
+   "name": "Chainlink",
+   "binance": "LINKUSDT"
+  },
+  {
+   "rank": 22,
+   "symbol": "ATOM",
+   "name": "Cosmos",
+   "binance": "ATOMUSDT"
+  },
+  {
+   "rank": 23,
+   "symbol": "ETC",
+   "name": "Ethereum Classic",
+   "binance": "ETCUSDT"
+  }
+ ],
+ "skipped": [
+  {
+   "rank": 3,
+   "symbol": "USDT",
+   "name": "Tether",
+   "why": "stablecoin or gold token"
+  },
+  {
+   "rank": 5,
+   "symbol": "USDC",
+   "name": "USD Coin",
+   "why": "stablecoin or gold token"
+  },
+  {
+   "rank": 6,
+   "symbol": "BUSD",
+   "name": "Binance USD",
+   "why": "stablecoin or gold token"
+  },
+  {
+   "rank": 8,
+   "symbol": "DOGE",
+   "name": "Dogecoin",
+   "why": "memecoin (excluded by rule)"
+  },
+  {
+   "rank": 12,
+   "symbol": "DAI",
+   "name": "Dai",
+   "why": "stablecoin or gold token"
+  },
+  {
+   "rank": 15,
+   "symbol": "SHIB",
+   "name": "Shiba Inu",
+   "why": "memecoin (excluded by rule)"
+  },
+  {
+   "rank": 18,
+   "symbol": "LEO",
+   "name": "UNUS SED LEO",
+   "why": "no Binance spot and USD-M perp LEOUSDT in Nov 2022"
+  },
+  {
+   "rank": 20,
+   "symbol": "WBTC",
+   "name": "Wrapped Bitcoin",
+   "why": "wrapped or staked copy"
+  }
+ ]
+}
