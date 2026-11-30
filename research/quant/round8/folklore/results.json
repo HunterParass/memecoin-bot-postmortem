@@ -1,0 +1,9526 @@
+{
+"frozen": {
+"written": "2026-11-30 20:15 UTC",
+"note": "Every choice was fixed in PLAN.md before any data; nothing was tuned on the report period.",
+"rules": {
+"CME": "toward the gap (long below / short above Friday 16:00 Chicago), exit at the gap or next Friday",
+"RSI": "RSI(14) < 30 buy, > 70 sell",
+"MACD": "MACD(12,26,9) signal-line crosses",
+"BB": "close below BB(20,2) lower band buy, close >= middle band sell",
+"DIP": "close <= 90% of the 52-week high buy, close >= that high sell"
+},
+"variants_no_verdict": [
+"RSI_CROSS",
+"MACD_BELOW0",
+"BB_UPPER",
+"DIP20",
+"DIP_1Y",
+"CME long",
+"CME notime",
+"CME min1"
+],
+"costs_each_side": {
+"crypto": 0.0015,
+"SPY": 0.0003
+},
+"periods": {
+"BTC": {
+"report": [
+"2018-01-01",
+"2022-11-30"
+],
+"score": [
+"2022-12-01",
+"2026-11-29"
+]
+},
+"SOL": {
+"report": [
+"2020-10-12",
+"2022-11-30"
+],
+"score": [
+"2022-12-01",
+"2026-11-29"
+]
+},
+"SPY": {
+"report": [
+"1993-05-03",
+"2016-12-30"
+],
+"score": [
+"2017-01-03",
+"2026-11-27"
+]
+}
+},
+"cme_last_friday": "2026-05-22",
+"spy_next_close_years": [
+1993,
+1994,
+1995
+],
+"k_tests": 13,
+"alpha": 0.003846,
+"bootstrap": {
+"resamples": 10000,
+"block_weeks": 4
+},
+"random_placements": 10000,
+"code_sha256_16": {
+"common.py": "452ac5ebea8f313f",
+"score.py": "66b65c7da036edc4"
+}
+},
+"BTC": {
+"period": [
+"2022-12-01",
+"2026-11-29"
+],
+"days": 1460,
+"hold": {
+"trades": 0,
+"closed": 0,
+"open_at_end": 0,
+"trades_a_year": 0.0,
+"hit_rate_gross": null,
+"hit_rate_net": null,
+"avg_win": null,
+"avg_loss": null,
+"avg_trade": null,
+"median_trade": null,
+"total_return": 2.490891,
+"cagr": 0.367184,
+"max_dd": -0.529718,
+"end_2000": 6981.782732,
+"sharpe": 0.895312,
+"years": 3.997262
+},
+"RSI": {
+"trades": 7,
+"closed": 6,
+"open_at_end": 1,
+"trades_a_year": 1.751199,
+"hit_rate_gross": 0.833333,
+"hit_rate_net": 0.833333,
+"avg_win": 0.14628,
+"avg_loss": -0.122098,
+"avg_trade": 0.10155,
+"median_trade": 0.100162,
+"total_return": 0.429944,
+"cagr": 0.093595,
+"max_dd": -0.306328,
+"end_2000": 2859.887168,
+"sharpe": 0.448705,
+"years": 3.997262,
+"time_in_market": 0.363481,
+"trade_list": [
+{
+"in": "2023-03-10 open",
+"out": "2023-03-18 open",
+"open": false,
+"gross": 0.345391,
+"net": 0.341358,
+"days": 8
+},
+{
+"in": "2023-08-18 open",
+"out": "2023-10-21 open",
+"open": false,
+"gross": 0.114397,
+"net": 0.111056,
+"days": 64
+},
+{
+"in": "2024-06-25 open",
+"out": "2024-10-21 open",
+"open": false,
+"gross": 0.144937,
+"net": 0.141504,
+"days": 118
+},
+{
+"in": "2025-02-26 open",
+"out": "2025-05-03 open",
+"open": false,
+"gross": 0.092543,
+"net": 0.089268,
+"days": 66
+},
+{
+"in": "2025-11-18 open",
+"out": "2026-01-15 open",
+"open": false,
+"gross": 0.051365,
+"net": 0.048213,
+"days": 58
+},
+{
+"in": "2026-02-01 open",
+"out": "2026-08-20 open",
+"open": false,
+"gross": -0.119459,
+"net": -0.122098,
+"days": 200
+},
+{
+"in": "2026-11-13 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.160187,
+"net": -0.161447,
+"days": 16
+}
+],
+"sens_same_close": {
+"total_return": 0.429943,
+"trades": 7,
+"end_2000": 2859.885133
+},
+"sens_zero_cost": {
+"total_return": 0.458122,
+"end_2000": 2916.244948
+},
+"sens_cash5": {
+"total_return": 0.619012,
+"end_2000": 3238.02367
+},
+"tests": {
+"d_cagr": -0.271789,
+"p_ret": 0.819518,
+"d_sharpe": -0.446607,
+"p_sharpe": 0.844616,
+"d_cagr_block1": -0.271789,
+"p_ret_block1": 0.849315,
+"d_sharpe_block1": -0.446607,
+"p_sharpe_block1": 0.867913,
+"d_cagr_block13": -0.271789,
+"p_ret_block13": 0.811519,
+"d_sharpe_block13": -0.446607,
+"p_sharpe_block13": 0.863914,
+"p_rand": 0.60294,
+"rand_median_total": 0.632118,
+"rand_median_end_2000": 3264.236262,
+"P": 0.844616,
+"passes": false
+}
+},
+"MACD": {
+"trades": 55,
+"closed": 54,
+"open_at_end": 1,
+"trades_a_year": 13.759418,
+"hit_rate_gross": 0.388889,
+"hit_rate_net": 0.37037,
+"avg_win": 0.120384,
+"avg_loss": -0.039001,
+"avg_trade": 0.02003,
+"median_trade": -0.020007,
+"total_return": 1.335228,
+"cagr": 0.236361,
+"max_dd": -0.358315,
+"end_2000": 4670.456459,
+"sharpe": 0.787084,
+"years": 3.997262,
+"time_in_market": 0.464885,
+"trade_list": [
+{
+"in": "2022-12-27 open",
+"out": "2022-12-29 open",
+"open": false,
+"gross": -0.021991,
+"net": -0.024923,
+"days": 2
+},
+{
+"in": "2023-01-04 open",
+"out": "2023-01-31 open",
+"open": false,
+"gross": 0.368905,
+"net": 0.364801,
+"days": 27
+},
+{
+"in": "2023-02-18 open",
+"out": "2023-02-25 open",
+"open": false,
+"gross": -0.056341,
+"net": -0.05917,
+"days": 7
+},
+{
+"in": "2023-03-15 open",
+"out": "2023-04-03 open",
+"open": false,
+"gross": 0.14193,
+"net": 0.138506,
+"days": 19
+},
+{
+"in": "2023-04-12 open",
+"out": "2023-04-18 open",
+"open": false,
+"gross": -0.025502,
+"net": -0.028423,
+"days": 6
+},
+{
+"in": "2023-05-28 open",
+"out": "2023-06-06 open",
+"open": false,
+"gross": -0.041933,
+"net": -0.044805,
+"days": 9
+},
+{
+"in": "2023-06-07 open",
+"out": "2023-06-08 open",
+"open": false,
+"gross": -0.032711,
+"net": -0.035611,
+"days": 1
+},
+{
+"in": "2023-06-18 open",
+"out": "2023-07-07 open",
+"open": false,
+"gross": 0.127406,
+"net": 0.124027,
+"days": 19
+},
+{
+"in": "2023-08-09 open",
+"out": "2023-08-17 open",
+"open": false,
+"gross": -0.034931,
+"net": -0.037824,
+"days": 8
+},
+{
+"in": "2023-08-30 open",
+"out": "2023-10-12 open",
+"open": false,
+"gross": -0.030337,
+"net": -0.033243,
+"days": 43
+},
+{
+"in": "2023-10-17 open",
+"out": "2023-11-07 open",
+"open": false,
+"gross": 0.229654,
+"net": 0.225968,
+"days": 21
+},
+{
+"in": "2023-11-11 open",
+"out": "2023-11-14 open",
+"open": false,
+"gross": -0.022484,
+"net": -0.025415,
+"days": 3
+},
+{
+"in": "2023-12-03 open",
+"out": "2023-12-13 open",
+"open": false,
+"gross": 0.051762,
+"net": 0.048609,
+"days": 10
+},
+{
+"in": "2024-01-09 open",
+"out": "2024-01-13 open",
+"open": false,
+"gross": -0.08878,
+"net": -0.091511,
+"days": 4
+},
+{
+"in": "2024-01-30 open",
+"out": "2024-02-24 open",
+"open": false,
+"gross": 0.171847,
+"net": 0.168334,
+"days": 25
+},
+{
+"in": "2024-02-28 open",
+"out": "2024-03-17 open",
+"open": false,
+"gross": 0.144875,
+"net": 0.141443,
+"days": 18
+},
+{
+"in": "2024-05-06 open",
+"out": "2024-05-12 open",
+"open": false,
+"gross": -0.049772,
+"net": -0.052621,
+"days": 6
+},
+{
+"in": "2024-05-13 open",
+"out": "2024-05-31 open",
+"open": false,
+"gross": 0.111707,
+"net": 0.108374,
+"days": 18
+},
+{
+"in": "2024-06-06 open",
+"out": "2024-06-09 open",
+"open": false,
+"gross": -0.025279,
+"net": -0.028201,
+"days": 3
+},
+{
+"in": "2024-07-13 open",
+"out": "2024-08-01 open",
+"open": false,
+"gross": 0.116411,
+"net": 0.113064,
+"days": 19
+},
+{
+"in": "2024-08-20 open",
+"out": "2024-08-31 open",
+"open": false,
+"gross": -0.005291,
+"net": -0.008273,
+"days": 11
+},
+{
+"in": "2024-09-13 open",
+"out": "2024-10-02 open",
+"open": false,
+"gross": 0.045975,
+"net": 0.042839,
+"days": 19
+},
+{
+"in": "2024-10-15 open",
+"out": "2024-10-27 open",
+"open": false,
+"gross": 0.015265,
+"net": 0.012221,
+"days": 12
+},
+{
+"in": "2024-10-29 open",
+"out": "2024-11-04 open",
+"open": false,
+"gross": -0.016955,
+"net": -0.019902,
+"days": 6
+},
+{
+"in": "2024-11-07 open",
+"out": "2024-11-27 open",
+"open": false,
+"gross": 0.216921,
+"net": 0.213273,
+"days": 20
+},
+{
+"in": "2024-12-17 open",
+"out": "2024-12-19 open",
+"open": false,
+"gross": -0.055202,
+"net": -0.058034,
+"days": 2
+},
+{
+"in": "2025-01-06 open",
+"out": "2025-01-10 open",
+"open": false,
+"gross": -0.059078,
+"net": -0.061899,
+"days": 4
+},
+{
+"in": "2025-01-16 open",
+"out": "2025-01-29 open",
+"open": false,
+"gross": 0.00834,
+"net": 0.005317,
+"days": 13
+},
+{
+"in": "2025-02-21 open",
+"out": "2025-02-25 open",
+"open": false,
+"gross": -0.068686,
+"net": -0.071477,
+"days": 4
+},
+{
+"in": "2025-03-07 open",
+"out": "2025-03-09 open",
+"open": false,
+"gross": -0.041247,
+"net": -0.044121,
+"days": 2
+},
+{
+"in": "2025-03-16 open",
+"out": "2025-04-07 open",
+"open": false,
+"gross": -0.070056,
+"net": -0.072844,
+"days": 22
+},
+{
+"in": "2025-04-12 open",
+"out": "2025-05-18 open",
+"open": false,
+"gross": 0.236177,
+"net": 0.232472,
+"days": 36
+},
+{
+"in": "2025-05-19 open",
+"out": "2025-05-20 open",
+"open": false,
+"gross": -0.008272,
+"net": -0.011244,
+"days": 1
+},
+{
+"in": "2025-05-22 open",
+"out": "2025-05-25 open",
+"open": false,
+"gross": -0.017165,
+"net": -0.020112,
+"days": 3
+},
+{
+"in": "2025-06-11 open",
+"out": "2025-06-13 open",
+"open": false,
+"gross": -0.041738,
+"net": -0.044611,
+"days": 2
+},
+{
+"in": "2025-06-27 open",
+"out": "2025-07-22 open",
+"open": false,
+"gross": 0.097556,
+"net": 0.094266,
+"days": 25
+},
+{
+"in": "2025-07-23 open",
+"out": "2025-07-24 open",
+"open": false,
+"gross": -0.009991,
+"net": -0.012959,
+"days": 1
+},
+{
+"in": "2025-08-12 open",
+"out": "2025-08-18 open",
+"open": false,
+"gross": -0.010793,
+"net": -0.013758,
+"days": 6
+},
+{
+"in": "2025-09-07 open",
+"out": "2025-09-24 open",
+"open": false,
+"gross": 0.016434,
+"net": 0.013387,
+"days": 17
+},
+{
+"in": "2025-10-02 open",
+"out": "2025-10-11 open",
+"open": false,
+"gross": -0.049079,
+"net": -0.051929,
+"days": 9
+},
+{
+"in": "2025-10-27 open",
+"out": "2025-11-04 open",
+"open": false,
+"gross": -0.069626,
+"net": -0.072415,
+"days": 8
+},
+{
+"in": "2025-11-28 open",
+"out": "2025-12-18 open",
+"open": false,
+"gross": -0.055737,
+"net": -0.058568,
+"days": 20
+},
+{
+"in": "2025-12-21 open",
+"out": "2026-01-21 open",
+"open": false,
+"gross": 0.000755,
+"net": -0.002245,
+"days": 31
+},
+{
+"in": "2026-02-16 open",
+"out": "2026-03-23 open",
+"open": false,
+"gross": -0.014144,
+"net": -0.0171,
+"days": 35
+},
+{
+"in": "2026-03-26 open",
+"out": "2026-03-27 open",
+"open": false,
+"gross": -0.035273,
+"net": -0.038165,
+"days": 1
+},
+{
+"in": "2026-04-07 open",
+"out": "2026-04-29 open",
+"open": false,
+"gross": 0.108769,
+"net": 0.105445,
+"days": 22
+},
+{
+"in": "2026-05-05 open",
+"out": "2026-05-13 open",
+"open": false,
+"gross": 0.008057,
+"net": 0.005035,
+"days": 8
+},
+{
+"in": "2026-06-14 open",
+"out": "2026-06-28 open",
+"open": false,
+"gross": -0.068711,
+"net": -0.071503,
+"days": 14
+},
+{
+"in": "2026-06-30 open",
+"out": "2026-07-01 open",
+"open": false,
+"gross": -0.02714,
+"net": -0.030057,
+"days": 1
+},
+{
+"in": "2026-07-02 open",
+"out": "2026-07-28 open",
+"open": false,
+"gross": 0.062173,
+"net": 0.058989,
+"days": 26
+},
+{
+"in": "2026-08-08 open",
+"out": "2026-08-12 open",
+"open": false,
+"gross": -0.020381,
+"net": -0.023318,
+"days": 4
+},
+{
+"in": "2026-08-19 open",
+"out": "2026-09-03 open",
+"open": false,
+"gross": 0.194894,
+"net": 0.191312,
+"days": 15
+},
+{
+"in": "2026-09-04 open",
+"out": "2026-09-05 open",
+"open": false,
+"gross": -0.019805,
+"net": -0.022744,
+"days": 1
+},
+{
+"in": "2026-09-22 open",
+"out": "2026-09-30 open",
+"open": false,
+"gross": -0.03413,
+"net": -0.037026,
+"days": 8
+},
+{
+"in": "2026-11-28 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": 0.001501,
+"net": -2e-06,
+"days": 1
+}
+],
+"sens_same_close": {
+"total_return": 1.335161,
+"trades": 55,
+"end_2000": 4670.321491
+},
+"sens_zero_cost": {
+"total_return": 1.750362,
+"end_2000": 5500.723106
+},
+"sens_cash5": {
+"total_return": 1.592201,
+"end_2000": 5184.401437
+},
+"tests": {
+"d_cagr": -0.129921,
+"p_ret": 0.707529,
+"d_sharpe": -0.108228,
+"p_sharpe": 0.59834,
+"d_cagr_block1": -0.129921,
+"p_ret_block1": 0.731227,
+"d_sharpe_block1": -0.108228,
+"p_sharpe_block1": 0.618938,
+"d_cagr_block13": -0.129921,
+"p_ret_block13": 0.687931,
+"d_sharpe_block13": -0.108228,
+"p_sharpe_block13": 0.60054,
+"p_rand": 0.189381,
+"rand_median_total": 0.552323,
+"rand_median_end_2000": 3104.645301,
+"P": 0.707529,
+"passes": false
+}
+},
+"BB": {
+"trades": 25,
+"closed": 24,
+"open_at_end": 1,
+"trades_a_year": 6.254281,
+"hit_rate_gross": 0.75,
+"hit_rate_net": 0.75,
+"avg_win": 0.056663,
+"avg_loss": -0.085362,
+"avg_trade": 0.021157,
+"median_trade": 0.027854,
+"total_return": 0.292169,
+"cagr": 0.066225,
+"max_dd": -0.425905,
+"end_2000": 2584.337981,
+"sharpe": 0.410139,
+"years": 3.997262,
+"time_in_market": 0.205892,
+"trade_list": [
+{
+"in": "2023-02-10 open",
+"out": "2023-02-16 open",
+"open": false,
+"gross": 0.115839,
+"net": 0.112494,
+"days": 6
+},
+{
+"in": "2023-03-10 open",
+"out": "2023-03-14 open",
+"open": false,
+"gross": 0.184168,
+"net": 0.180618,
+"days": 4
+},
+{
+"in": "2023-06-06 open",
+"out": "2023-06-07 open",
+"open": false,
+"gross": 0.058374,
+"net": 0.055202,
+"days": 1
+},
+{
+"in": "2023-06-15 open",
+"out": "2023-06-20 open",
+"open": false,
+"gross": 0.068279,
+"net": 0.065076,
+"days": 5
+},
+{
+"in": "2023-07-25 open",
+"out": "2023-08-09 open",
+"open": false,
+"gross": 0.020356,
+"net": 0.017297,
+"days": 15
+},
+{
+"in": "2023-08-17 open",
+"out": "2023-08-30 open",
+"open": false,
+"gross": -0.035299,
+"net": -0.038191,
+"days": 13
+},
+{
+"in": "2024-04-14 open",
+"out": "2024-04-23 open",
+"open": false,
+"gross": 0.045285,
+"net": 0.042151,
+"days": 9
+},
+{
+"in": "2024-05-02 open",
+"out": "2024-05-05 open",
+"open": false,
+"gross": 0.094698,
+"net": 0.091417,
+"days": 3
+},
+{
+"in": "2024-06-15 open",
+"out": "2024-07-15 open",
+"open": false,
+"gross": -0.079433,
+"net": -0.082193,
+"days": 30
+},
+{
+"in": "2024-08-03 open",
+"out": "2024-08-22 open",
+"open": false,
+"gross": -0.005566,
+"net": -0.008547,
+"days": 19
+},
+{
+"in": "2024-09-07 open",
+"out": "2024-09-14 open",
+"open": false,
+"gross": 0.121102,
+"net": 0.117741,
+"days": 7
+},
+{
+"in": "2025-02-05 open",
+"out": "2025-02-21 open",
+"open": false,
+"gross": 0.005543,
+"net": 0.002528,
+"days": 16
+},
+{
+"in": "2025-02-25 open",
+"out": "2025-03-03 open",
+"open": false,
+"gross": 0.029678,
+"net": 0.026591,
+"days": 6
+},
+{
+"in": "2025-04-07 open",
+"out": "2025-04-12 open",
+"open": false,
+"gross": 0.063672,
+"net": 0.060484,
+"days": 5
+},
+{
+"in": "2025-06-06 open",
+"out": "2025-06-10 open",
+"open": false,
+"gross": 0.086242,
+"net": 0.082986,
+"days": 4
+},
+{
+"in": "2025-08-01 open",
+"out": "2025-08-08 open",
+"open": false,
+"gross": 0.014754,
+"net": 0.011712,
+"days": 7
+},
+{
+"in": "2025-08-26 open",
+"out": "2025-09-09 open",
+"open": false,
+"gross": 0.017739,
+"net": 0.014688,
+"days": 14
+},
+{
+"in": "2025-09-26 open",
+"out": "2025-09-30 open",
+"open": false,
+"gross": 0.048787,
+"net": 0.045643,
+"days": 4
+},
+{
+"in": "2025-11-05 open",
+"out": "2025-12-03 open",
+"open": false,
+"gross": -0.100686,
+"net": -0.103382,
+"days": 28
+},
+{
+"in": "2025-12-16 open",
+"out": "2025-12-31 open",
+"open": false,
+"gross": 0.023758,
+"net": 0.020689,
+"days": 15
+},
+{
+"in": "2026-02-01 open",
+"out": "2026-03-03 open",
+"open": false,
+"gross": -0.125869,
+"net": -0.128489,
+"days": 30
+},
+{
+"in": "2026-05-23 open",
+"out": "2026-06-21 open",
+"open": false,
+"gross": -0.148816,
+"net": -0.151368,
+"days": 29
+},
+{
+"in": "2026-06-26 open",
+"out": "2026-07-04 open",
+"open": false,
+"gross": 0.046637,
+"net": 0.043499,
+"days": 8
+},
+{
+"in": "2026-10-30 open",
+"out": "2026-11-05 open",
+"open": false,
+"gross": 0.03221,
+"net": 0.029116,
+"days": 6
+},
+{
+"in": "2026-11-13 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.160187,
+"net": -0.161447,
+"days": 16
+}
+],
+"sens_same_close": {
+"total_return": 0.292399,
+"trades": 25,
+"end_2000": 2584.79888
+},
+"sens_zero_cost": {
+"total_return": 0.390798,
+"end_2000": 2781.595142
+},
+"sens_cash5": {
+"total_return": 0.508699,
+"end_2000": 3017.397953
+},
+"tests": {
+"d_cagr": -0.298998,
+"p_ret": 0.817818,
+"d_sharpe": -0.485173,
+"p_sharpe": 0.817218,
+"d_cagr_block1": -0.298998,
+"p_ret_block1": 0.836416,
+"d_sharpe_block1": -0.485173,
+"p_sharpe_block1": 0.834017,
+"d_cagr_block13": -0.298998,
+"p_ret_block13": 0.821118,
+"d_sharpe_block13": -0.485173,
+"p_sharpe_block13": 0.844416,
+"p_rand": 0.427857,
+"rand_median_total": 0.204038,
+"rand_median_end_2000": 2408.076911,
+"P": 0.817818,
+"passes": false
+}
+},
+"DIP": {
+"trades": 6,
+"closed": 5,
+"open_at_end": 1,
+"trades_a_year": 1.501027,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 0.63382,
+"avg_loss": null,
+"avg_trade": 0.63382,
+"median_trade": 0.153824,
+"total_return": 2.265282,
+"cagr": 0.344523,
+"max_dd": -0.490955,
+"end_2000": 6530.563556,
+"sharpe": 0.884011,
+"years": 3.997262,
+"time_in_market": 0.861596,
+"trade_list": [
+{
+"in": "2022-12-01 open",
+"out": "2024-02-29 open",
+"open": false,
+"gross": 2.637063,
+"net": 2.62616,
+"days": 455
+},
+{
+"in": "2024-03-17 open",
+"out": "2024-11-07 open",
+"open": false,
+"gross": 0.157293,
+"net": 0.153824,
+"days": 235
+},
+{
+"in": "2024-12-23 open",
+"out": "2025-01-22 open",
+"open": false,
+"gross": 0.115117,
+"net": 0.111774,
+"days": 30
+},
+{
+"in": "2025-02-25 open",
+"out": "2025-05-19 open",
+"open": false,
+"gross": 0.162763,
+"net": 0.159277,
+"days": 83
+},
+{
+"in": "2025-08-26 open",
+"out": "2025-10-06 open",
+"open": false,
+"gross": 0.121425,
+"net": 0.118063,
+"days": 41
+},
+{
+"in": "2025-10-12 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.457605,
+"net": -0.458418,
+"days": 413
+}
+],
+"sens_same_close": {
+"total_return": 2.01619,
+"trades": 6,
+"end_2000": 6032.380823
+},
+"sens_zero_cost": {
+"total_return": 2.319647,
+"end_2000": 6639.29398
+},
+"sens_cash5": {
+"total_return": 2.354651,
+"end_2000": 6709.302002
+},
+"tests": {
+"d_cagr": -0.0225,
+"p_ret": 0.607039,
+"d_sharpe": -0.0113,
+"p_sharpe": 0.550045,
+"d_cagr_block1": -0.0225,
+"p_ret_block1": 0.586841,
+"d_sharpe_block1": -0.0113,
+"p_sharpe_block1": 0.526647,
+"d_cagr_block13": -0.0225,
+"p_ret_block13": 0.59514,
+"d_sharpe_block13": -0.0113,
+"p_sharpe_block13": 0.542546,
+"p_rand": 0.474953,
+"rand_median_total": 2.196172,
+"rand_median_end_2000": 6392.343426,
+"P": 0.607039,
+"passes": false
+}
+},
+"RSI_CROSS": {
+"trades": 6,
+"closed": 6,
+"open_at_end": 0,
+"trades_a_year": 1.501027,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 0.151714,
+"avg_loss": null,
+"avg_trade": 0.151714,
+"median_trade": 0.103877,
+"total_return": 1.277464,
+"cagr": 0.228638,
+"max_dd": -0.286891,
+"end_2000": 4554.927283,
+"sharpe": 0.808639,
+"years": 3.997262,
+"time_in_market": 0.361768,
+"trade_list": [
+{
+"in": "2023-03-12 open",
+"out": "2023-03-19 open",
+"open": false,
+"gross": 0.315401,
+"net": 0.311458,
+"days": 7
+},
+{
+"in": "2023-08-30 open",
+"out": "2023-11-15 open",
+"open": false,
+"gross": 0.28268,
+"net": 0.278835,
+"days": 77
+},
+{
+"in": "2024-06-26 open",
+"out": "2024-10-22 open",
+"open": false,
+"gross": 0.090145,
+"net": 0.086877,
+"days": 118
+},
+{
+"in": "2025-03-02 open",
+"out": "2025-05-04 open",
+"open": false,
+"gross": 0.113774,
+"net": 0.110435,
+"days": 63
+},
+{
+"in": "2025-11-19 open",
+"out": "2026-01-16 open",
+"open": false,
+"gross": 0.028442,
+"net": 0.025359,
+"days": 58
+},
+{
+"in": "2026-02-07 open",
+"out": "2026-08-31 open",
+"open": false,
+"gross": 0.100619,
+"net": 0.09732,
+"days": 205
+}
+]
+},
+"MACD_BELOW0": {
+"trades": 30,
+"closed": 29,
+"open_at_end": 1,
+"trades_a_year": 7.505137,
+"hit_rate_gross": 0.482759,
+"hit_rate_net": 0.448276,
+"avg_win": 0.128221,
+"avg_loss": -0.042352,
+"avg_trade": 0.034112,
+"median_trade": -0.008273,
+"total_return": 1.290356,
+"cagr": 0.230375,
+"max_dd": -0.237342,
+"end_2000": 4580.711759,
+"sharpe": 0.866314,
+"years": 3.997262,
+"time_in_market": 0.338129,
+"trade_list": [
+{
+"in": "2022-12-27 open",
+"out": "2022-12-29 open",
+"open": false,
+"gross": -0.021991,
+"net": -0.024923,
+"days": 2
+},
+{
+"in": "2023-01-04 open",
+"out": "2023-01-31 open",
+"open": false,
+"gross": 0.368905,
+"net": 0.364801,
+"days": 27
+},
+{
+"in": "2023-03-15 open",
+"out": "2023-04-03 open",
+"open": false,
+"gross": 0.14193,
+"net": 0.138506,
+"days": 19
+},
+{
+"in": "2023-05-28 open",
+"out": "2023-06-06 open",
+"open": false,
+"gross": -0.041933,
+"net": -0.044805,
+"days": 9
+},
+{
+"in": "2023-06-07 open",
+"out": "2023-06-08 open",
+"open": false,
+"gross": -0.032711,
+"net": -0.035611,
+"days": 1
+},
+{
+"in": "2023-06-18 open",
+"out": "2023-07-07 open",
+"open": false,
+"gross": 0.127406,
+"net": 0.124027,
+"days": 19
+},
+{
+"in": "2023-08-09 open",
+"out": "2023-08-17 open",
+"open": false,
+"gross": -0.034931,
+"net": -0.037824,
+"days": 8
+},
+{
+"in": "2023-08-30 open",
+"out": "2023-10-12 open",
+"open": false,
+"gross": -0.030337,
+"net": -0.033243,
+"days": 43
+},
+{
+"in": "2024-01-30 open",
+"out": "2024-02-24 open",
+"open": false,
+"gross": 0.171847,
+"net": 0.168334,
+"days": 25
+},
+{
+"in": "2024-05-06 open",
+"out": "2024-05-12 open",
+"open": false,
+"gross": -0.049772,
+"net": -0.052621,
+"days": 6
+},
+{
+"in": "2024-05-13 open",
+"out": "2024-05-31 open",
+"open": false,
+"gross": 0.111707,
+"net": 0.108374,
+"days": 18
+},
+{
+"in": "2024-07-13 open",
+"out": "2024-08-01 open",
+"open": false,
+"gross": 0.116411,
+"net": 0.113064,
+"days": 19
+},
+{
+"in": "2024-08-20 open",
+"out": "2024-08-31 open",
+"open": false,
+"gross": -0.005291,
+"net": -0.008273,
+"days": 11
+},
+{
+"in": "2024-09-13 open",
+"out": "2024-10-02 open",
+"open": false,
+"gross": 0.045975,
+"net": 0.042839,
+"days": 19
+},
+{
+"in": "2025-01-16 open",
+"out": "2025-01-29 open",
+"open": false,
+"gross": 0.00834,
+"net": 0.005317,
+"days": 13
+},
+{
+"in": "2025-02-21 open",
+"out": "2025-02-25 open",
+"open": false,
+"gross": -0.068686,
+"net": -0.071477,
+"days": 4
+},
+{
+"in": "2025-03-07 open",
+"out": "2025-03-09 open",
+"open": false,
+"gross": -0.041247,
+"net": -0.044121,
+"days": 2
+},
+{
+"in": "2025-03-16 open",
+"out": "2025-04-07 open",
+"open": false,
+"gross": -0.070056,
+"net": -0.072844,
+"days": 22
+},
+{
+"in": "2025-04-12 open",
+"out": "2025-05-18 open",
+"open": false,
+"gross": 0.236177,
+"net": 0.232472,
+"days": 36
+},
+{
+"in": "2025-09-07 open",
+"out": "2025-09-24 open",
+"open": false,
+"gross": 0.016434,
+"net": 0.013387,
+"days": 17
+},
+{
+"in": "2025-10-27 open",
+"out": "2025-11-04 open",
+"open": false,
+"gross": -0.069626,
+"net": -0.072415,
+"days": 8
+},
+{
+"in": "2025-11-28 open",
+"out": "2025-12-18 open",
+"open": false,
+"gross": -0.055737,
+"net": -0.058568,
+"days": 20
+},
+{
+"in": "2025-12-21 open",
+"out": "2026-01-21 open",
+"open": false,
+"gross": 0.000755,
+"net": -0.002245,
+"days": 31
+},
+{
+"in": "2026-02-16 open",
+"out": "2026-03-23 open",
+"open": false,
+"gross": -0.014144,
+"net": -0.0171,
+"days": 35
+},
+{
+"in": "2026-04-07 open",
+"out": "2026-04-29 open",
+"open": false,
+"gross": 0.108769,
+"net": 0.105445,
+"days": 22
+},
+{
+"in": "2026-06-14 open",
+"out": "2026-06-28 open",
+"open": false,
+"gross": -0.068711,
+"net": -0.071503,
+"days": 14
+},
+{
+"in": "2026-06-30 open",
+"out": "2026-07-01 open",
+"open": false,
+"gross": -0.02714,
+"net": -0.030057,
+"days": 1
+},
+{
+"in": "2026-07-02 open",
+"out": "2026-07-28 open",
+"open": false,
+"gross": 0.062173,
+"net": 0.058989,
+"days": 26
+},
+{
+"in": "2026-08-19 open",
+"out": "2026-09-03 open",
+"open": false,
+"gross": 0.194894,
+"net": 0.191312,
+"days": 15
+},
+{
+"in": "2026-11-28 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": 0.001501,
+"net": -2e-06,
+"days": 1
+}
+]
+},
+"BB_UPPER": {
+"trades": 16,
+"closed": 15,
+"open_at_end": 1,
+"trades_a_year": 4.00274,
+"hit_rate_gross": 0.6,
+"hit_rate_net": 0.6,
+"avg_win": 0.103699,
+"avg_loss": -0.07627,
+"avg_trade": 0.031711,
+"median_trade": 0.038163,
+"total_return": 0.136125,
+"cagr": 0.032443,
+"max_dd": -0.482929,
+"end_2000": 2272.249929,
+"sharpe": 0.25136,
+"years": 3.997262,
+"time_in_market": 0.366906,
+"trade_list": [
+{
+"in": "2023-02-10 open",
+"out": "2023-03-18 open",
+"open": false,
+"gross": 0.256782,
+"net": 0.253015,
+"days": 36
+},
+{
+"in": "2023-06-06 open",
+"out": "2023-06-21 open",
+"open": false,
+"gross": 0.100271,
+"net": 0.096973,
+"days": 15
+},
+{
+"in": "2023-07-25 open",
+"out": "2023-09-20 open",
+"open": false,
+"gross": -0.067392,
+"net": -0.070187,
+"days": 57
+},
+{
+"in": "2024-04-14 open",
+"out": "2024-05-16 open",
+"open": false,
+"gross": 0.035698,
+"net": 0.032593,
+"days": 32
+},
+{
+"in": "2024-06-15 open",
+"out": "2024-07-16 open",
+"open": false,
+"gross": -0.019986,
+"net": -0.022923,
+"days": 31
+},
+{
+"in": "2024-08-03 open",
+"out": "2024-08-24 open",
+"open": false,
+"gross": 0.041284,
+"net": 0.038163,
+"days": 21
+},
+{
+"in": "2024-09-07 open",
+"out": "2024-09-20 open",
+"open": false,
+"gross": 0.166504,
+"net": 0.163007,
+"days": 13
+},
+{
+"in": "2025-02-05 open",
+"out": "2025-04-23 open",
+"open": false,
+"gross": -0.04419,
+"net": -0.047055,
+"days": 77
+},
+{
+"in": "2025-06-06 open",
+"out": "2025-07-11 open",
+"open": false,
+"gross": 0.142858,
+"net": 0.139432,
+"days": 35
+},
+{
+"in": "2025-08-01 open",
+"out": "2025-08-14 open",
+"open": false,
+"gross": 0.065153,
+"net": 0.06196,
+"days": 13
+},
+{
+"in": "2025-08-26 open",
+"out": "2025-09-12 open",
+"open": false,
+"gross": 0.048775,
+"net": 0.045631,
+"days": 17
+},
+{
+"in": "2025-09-26 open",
+"out": "2025-10-03 open",
+"open": false,
+"gross": 0.10583,
+"net": 0.102515,
+"days": 7
+},
+{
+"in": "2025-11-05 open",
+"out": "2026-01-03 open",
+"open": false,
+"gross": -0.113324,
+"net": -0.115982,
+"days": 59
+},
+{
+"in": "2026-02-01 open",
+"out": "2026-03-05 open",
+"open": false,
+"gross": -0.077143,
+"net": -0.07991,
+"days": 32
+},
+{
+"in": "2026-05-23 open",
+"out": "2026-07-22 open",
+"open": false,
+"gross": -0.118923,
+"net": -0.121564,
+"days": 60
+},
+{
+"in": "2026-10-30 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.230522,
+"net": -0.231677,
+"days": 30
+}
+]
+},
+"DIP20": {
+"trades": 4,
+"closed": 3,
+"open_at_end": 1,
+"trades_a_year": 1.000685,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 1.058953,
+"avg_loss": null,
+"avg_trade": 1.058953,
+"median_trade": 0.290936,
+"total_return": 2.544652,
+"cagr": 0.372421,
+"max_dd": -0.413705,
+"end_2000": 7089.304374,
+"sharpe": 0.941489,
+"years": 3.997262,
+"time_in_market": 0.757451,
+"trade_list": [
+{
+"in": "2022-12-01 open",
+"out": "2024-02-29 open",
+"open": false,
+"gross": 2.637063,
+"net": 2.62616,
+"days": 455
+},
+{
+"in": "2024-05-02 open",
+"out": "2024-11-07 open",
+"open": false,
+"gross": 0.294818,
+"net": 0.290936,
+"days": 189
+},
+{
+"in": "2025-02-27 open",
+"out": "2025-05-19 open",
+"open": false,
+"gross": 0.263551,
+"net": 0.259763,
+"days": 81
+},
+{
+"in": "2025-11-14 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.398016,
+"net": -0.398919,
+"days": 380
+}
+]
+},
+"DIP_1Y": {
+"trades": 4,
+"closed": 3,
+"open_at_end": 1,
+"trades_a_year": 1.000685,
+"hit_rate_gross": 0.666667,
+"hit_rate_net": 0.666667,
+"avg_win": 1.224788,
+"avg_loss": -0.302413,
+"avg_trade": 0.715721,
+"median_trade": 1.19107,
+"total_return": 2.042544,
+"cagr": 0.320967,
+"max_dd": -0.55823,
+"end_2000": 6085.088276,
+"sharpe": 0.82576,
+"years": 3.997262,
+"time_in_market": 0.939705,
+"trade_list": [
+{
+"in": "2022-12-01 open",
+"out": "2023-12-01 open",
+"open": false,
+"gross": 1.197658,
+"net": 1.19107,
+"days": 365
+},
+{
+"in": "2024-01-15 open",
+"out": "2025-01-14 open",
+"open": false,
+"gross": 1.265296,
+"net": 1.258505,
+"days": 365
+},
+{
+"in": "2025-02-25 open",
+"out": "2026-02-25 open",
+"open": false,
+"gross": -0.300315,
+"net": -0.302413,
+"days": 365
+},
+{
+"in": "2026-02-26 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.1173,
+"net": -0.118624,
+"days": 276
+}
+]
+}
+},
+"BTC_CME": {
+"period": [
+"2022-12-01",
+"2026-11-29"
+],
+"weekends": 182,
+"frozen": {
+"trades": 182,
+"closed": 182,
+"open_at_end": 0,
+"trades_a_year": 45.531164,
+"hit_rate_gross": 0.835165,
+"hit_rate_net": 0.648352,
+"avg_win": 0.011228,
+"avg_loss": -0.037682,
+"avg_trade": -0.005971,
+"median_trade": 0.001912,
+"total_return": -0.715496,
+"cagr": -0.269822,
+"max_dd": -0.744715,
+"end_2000": 569.00893,
+"sharpe": -0.993945,
+"years": 3.997262,
+"time_in_market": 0.215817,
+"filled_share": 0.824176,
+"median_hours": 20.0,
+"long_side": {
+"trades": 75,
+"hit_rate_net": 0.653333,
+"hit_rate_gross": 0.893333,
+"avg_trade": 0.002785,
+"compounded": 0.201789,
+"filled_share": 0.866667
+},
+"short_side": {
+"trades": 107,
+"hit_rate_net": 0.64486,
+"hit_rate_gross": 0.794393,
+"avg_trade": -0.012108,
+"compounded": -0.763266,
+"filled_share": 0.794393
+},
+"trade_list": [
+{
+"friday": "2022-12-02",
+"side": -1,
+"gap": 0.005344,
+"reason": "filled",
+"hours": 18,
+"gross": 0.005315,
+"net": 0.002302
+},
+{
+"friday": "2022-12-09",
+"side": 1,
+"gap": -0.000566,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000567,
+"net": -0.002433
+},
+{
+"friday": "2022-12-16",
+"side": 1,
+"gap": -0.004133,
+"reason": "filled",
+"hours": 28,
+"gross": 0.00415,
+"net": 0.00114
+},
+{
+"friday": "2022-12-23",
+"side": -1,
+"gap": 0.00055,
+"reason": "filled",
+"hours": 1,
+"gross": 0.00055,
+"net": -0.00245
+},
+{
+"friday": "2022-12-30",
+"side": -1,
+"gap": 0.001045,
+"reason": "filled",
+"hours": 2,
+"gross": 0.001044,
+"net": -0.001957
+},
+{
+"friday": "2023-01-06",
+"side": -1,
+"gap": 0.00189,
+"reason": "time",
+"hours": 119,
+"gross": -0.168219,
+"net": -0.170712
+},
+{
+"friday": "2023-01-13",
+"side": -1,
+"gap": 0.055229,
+"reason": "time",
+"hours": 119,
+"gross": -0.067148,
+"net": -0.069944
+},
+{
+"friday": "2023-01-20",
+"side": -1,
+"gap": 0.01618,
+"reason": "filled",
+"hours": 51,
+"gross": 0.015923,
+"net": 0.012877
+},
+{
+"friday": "2023-01-27",
+"side": -1,
+"gap": 0.02968,
+"reason": "filled",
+"hours": 13,
+"gross": 0.028825,
+"net": 0.025741
+},
+{
+"friday": "2023-02-03",
+"side": 1,
+"gap": -0.017088,
+"reason": "filled",
+"hours": 51,
+"gross": 0.017385,
+"net": 0.014335
+},
+{
+"friday": "2023-02-10",
+"side": -1,
+"gap": 0.01199,
+"reason": "filled",
+"hours": 11,
+"gross": 0.011847,
+"net": 0.008814
+},
+{
+"friday": "2023-02-17",
+"side": -1,
+"gap": 0.00063,
+"reason": "filled",
+"hours": 1,
+"gross": 0.00063,
+"net": -0.00237
+},
+{
+"friday": "2023-02-24",
+"side": -1,
+"gap": 0.016212,
+"reason": "filled",
+"hours": 47,
+"gross": 0.015954,
+"net": 0.012908
+},
+{
+"friday": "2023-03-03",
+"side": -1,
+"gap": 0.008658,
+"reason": "filled",
+"hours": 40,
+"gross": 0.008584,
+"net": 0.00556
+},
+{
+"friday": "2023-03-10",
+"side": -1,
+"gap": 0.059581,
+"reason": "time",
+"hours": 119,
+"gross": -0.258394,
+"net": -0.260617
+},
+{
+"friday": "2023-03-17",
+"side": -1,
+"gap": 0.045124,
+"reason": "filled",
+"hours": 70,
+"gross": 0.043175,
+"net": 0.040048
+},
+{
+"friday": "2023-03-24",
+"side": -1,
+"gap": 0.009182,
+"reason": "filled",
+"hours": 17,
+"gross": 0.009098,
+"net": 0.006073
+},
+{
+"friday": "2023-03-31",
+"side": 1,
+"gap": -0.013278,
+"reason": "filled",
+"hours": 11,
+"gross": 0.013457,
+"net": 0.010419
+},
+{
+"friday": "2023-04-07",
+"side": -1,
+"gap": 0.020564,
+"reason": "time",
+"hours": 119,
+"gross": -0.070739,
+"net": -0.073525
+},
+{
+"friday": "2023-04-14",
+"side": 1,
+"gap": -0.002076,
+"reason": "filled",
+"hours": 39,
+"gross": 0.00208,
+"net": -0.000924
+},
+{
+"friday": "2023-04-21",
+"side": -1,
+"gap": 0.009055,
+"reason": "filled",
+"hours": 11,
+"gross": 0.008974,
+"net": 0.00595
+},
+{
+"friday": "2023-04-28",
+"side": -1,
+"gap": 0.002495,
+"reason": "filled",
+"hours": 2,
+"gross": 0.002489,
+"net": -0.000516
+},
+{
+"friday": "2023-05-05",
+"side": 1,
+"gap": -0.024422,
+"reason": "time",
+"hours": 119,
+"gross": -0.081133,
+"net": -0.083887
+},
+{
+"friday": "2023-05-12",
+"side": -1,
+"gap": 0.017709,
+"reason": "filled",
+"hours": 92,
+"gross": 0.017401,
+"net": 0.014351
+},
+{
+"friday": "2023-05-19",
+"side": 1,
+"gap": -0.003201,
+"reason": "filled",
+"hours": 9,
+"gross": 0.003211,
+"net": 0.000204
+},
+{
+"friday": "2023-05-26",
+"side": -1,
+"gap": 0.040653,
+"reason": "filled",
+"hours": 77,
+"gross": 0.039065,
+"net": 0.03595
+},
+{
+"friday": "2023-06-02",
+"side": -1,
+"gap": 0.0008,
+"reason": "filled",
+"hours": 2,
+"gross": 0.000799,
+"net": -0.002201
+},
+{
+"friday": "2023-06-09",
+"side": 1,
+"gap": -0.015303,
+"reason": "filled",
+"hours": 117,
+"gross": 0.015541,
+"net": 0.012497
+},
+{
+"friday": "2023-06-16",
+"side": -1,
+"gap": 0.000122,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000122,
+"net": -0.002877
+},
+{
+"friday": "2023-06-23",
+"side": 1,
+"gap": -0.014707,
+"reason": "filled",
+"hours": 41,
+"gross": 0.014927,
+"net": 0.011885
+},
+{
+"friday": "2023-06-30",
+"side": -1,
+"gap": 0.00526,
+"reason": "filled",
+"hours": 61,
+"gross": 0.005233,
+"net": 0.002219
+},
+{
+"friday": "2023-07-07",
+"side": 1,
+"gap": -0.003642,
+"reason": "filled",
+"hours": 15,
+"gross": 0.003655,
+"net": 0.000647
+},
+{
+"friday": "2023-07-14",
+"side": -1,
+"gap": 0.003428,
+"reason": "filled",
+"hours": 2,
+"gross": 0.003416,
+"net": 0.000408
+},
+{
+"friday": "2023-07-21",
+"side": -1,
+"gap": 0.002518,
+"reason": "filled",
+"hours": 4,
+"gross": 0.002512,
+"net": -0.000494
+},
+{
+"friday": "2023-07-28",
+"side": 1,
+"gap": -0.004248,
+"reason": "filled",
+"hours": 3,
+"gross": 0.004266,
+"net": 0.001255
+},
+{
+"friday": "2023-08-04",
+"side": -1,
+"gap": 0.00411,
+"reason": "filled",
+"hours": 17,
+"gross": 0.004093,
+"net": 0.001083
+},
+{
+"friday": "2023-08-11",
+"side": 1,
+"gap": -0.001802,
+"reason": "filled",
+"hours": 6,
+"gross": 0.001805,
+"net": -0.001198
+},
+{
+"friday": "2023-08-18",
+"side": -1,
+"gap": 0.003568,
+"reason": "filled",
+"hours": 5,
+"gross": 0.003555,
+"net": 0.000547
+},
+{
+"friday": "2023-08-25",
+"side": -1,
+"gap": 0.00027,
+"reason": "filled",
+"hours": 1,
+"gross": 0.00027,
+"net": -0.002729
+},
+{
+"friday": "2023-09-01",
+"side": -1,
+"gap": 0.007413,
+"reason": "filled",
+"hours": 18,
+"gross": 0.007358,
+"net": 0.004339
+},
+{
+"friday": "2023-09-08",
+"side": 1,
+"gap": -0.000231,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000231,
+"net": -0.002767
+},
+{
+"friday": "2023-09-15",
+"side": -1,
+"gap": 0.002617,
+"reason": "filled",
+"hours": 3,
+"gross": 0.00261,
+"net": -0.000395
+},
+{
+"friday": "2023-09-22",
+"side": 1,
+"gap": -0.000743,
+"reason": "filled",
+"hours": 62,
+"gross": 0.000743,
+"net": -0.002257
+},
+{
+"friday": "2023-09-29",
+"side": -1,
+"gap": 0.01003,
+"reason": "time",
+"hours": 119,
+"gross": -0.029331,
+"net": -0.032241
+},
+{
+"friday": "2023-10-06",
+"side": 1,
+"gap": -0.00217,
+"reason": "filled",
+"hours": 4,
+"gross": 0.002175,
+"net": -0.00083
+},
+{
+"friday": "2023-10-13",
+"side": -1,
+"gap": 0.007347,
+"reason": "time",
+"hours": 119,
+"gross": -0.08835,
+"net": -0.091083
+},
+{
+"friday": "2023-10-20",
+"side": -1,
+"gap": 0.005716,
+"reason": "time",
+"hours": 119,
+"gross": -0.137096,
+"net": -0.139683
+},
+{
+"friday": "2023-10-27",
+"side": -1,
+"gap": 0.017997,
+"reason": "time",
+"hours": 119,
+"gross": -0.004543,
+"net": -0.007527
+},
+{
+"friday": "2023-11-03",
+"side": -1,
+"gap": 0.010913,
+"reason": "filled",
+"hours": 36,
+"gross": 0.010795,
+"net": 0.007765
+},
+{
+"friday": "2023-11-10",
+"side": 1,
+"gap": -0.002967,
+"reason": "filled",
+"hours": 3,
+"gross": 0.002976,
+"net": -3.1e-05
+},
+{
+"friday": "2023-11-17",
+"side": -1,
+"gap": 0.016043,
+"reason": "filled",
+"hours": 41,
+"gross": 0.01579,
+"net": 0.012745
+},
+{
+"friday": "2023-11-24",
+"side": 1,
+"gap": -0.004523,
+"reason": "filled",
+"hours": 42,
+"gross": 0.004544,
+"net": 0.001532
+},
+{
+"friday": "2023-12-01",
+"side": -1,
+"gap": 0.03313,
+"reason": "time",
+"hours": 119,
+"gross": -0.111497,
+"net": -0.11416
+},
+{
+"friday": "2023-12-08",
+"side": 1,
+"gap": -0.016706,
+"reason": "time",
+"hours": 119,
+"gross": -0.035298,
+"net": -0.038189
+},
+{
+"friday": "2023-12-15",
+"side": 1,
+"gap": -0.012315,
+"reason": "filled",
+"hours": 23,
+"gross": 0.012469,
+"net": 0.009434
+},
+{
+"friday": "2023-12-22",
+"side": 1,
+"gap": -0.016678,
+"reason": "filled",
+"hours": 15,
+"gross": 0.016961,
+"net": 0.013913
+},
+{
+"friday": "2023-12-29",
+"side": -1,
+"gap": 0.00767,
+"reason": "filled",
+"hours": 62,
+"gross": 0.007612,
+"net": 0.004592
+},
+{
+"friday": "2024-01-05",
+"side": 1,
+"gap": -0.001898,
+"reason": "filled",
+"hours": 1,
+"gross": 0.001902,
+"net": -0.001102
+},
+{
+"friday": "2024-01-12",
+"side": 1,
+"gap": -0.027112,
+"reason": "filled",
+"hours": 47,
+"gross": 0.027868,
+"net": 0.024787
+},
+{
+"friday": "2024-01-19",
+"side": 1,
+"gap": -1.1e-05,
+"reason": "filled",
+"hours": 1,
+"gross": 1.1e-05,
+"net": -0.002987
+},
+{
+"friday": "2024-01-26",
+"side": 1,
+"gap": -0.003923,
+"reason": "filled",
+"hours": 1,
+"gross": 0.003939,
+"net": 0.000929
+},
+{
+"friday": "2024-02-02",
+"side": 1,
+"gap": -0.009851,
+"reason": "filled",
+"hours": 9,
+"gross": 0.009949,
+"net": 0.006922
+},
+{
+"friday": "2024-02-09",
+"side": -1,
+"gap": 0.013235,
+"reason": "time",
+"hours": 119,
+"gross": -0.079899,
+"net": -0.082657
+},
+{
+"friday": "2024-02-16",
+"side": -1,
+"gap": 0.004959,
+"reason": "filled",
+"hours": 1,
+"gross": 0.004935,
+"net": 0.001922
+},
+{
+"friday": "2024-02-23",
+"side": -1,
+"gap": 0.014041,
+"reason": "filled",
+"hours": 11,
+"gross": 0.013846,
+"net": 0.010807
+},
+{
+"friday": "2024-03-01",
+"side": -1,
+"gap": 0.00491,
+"reason": "filled",
+"hours": 2,
+"gross": 0.004886,
+"net": 0.001873
+},
+{
+"friday": "2024-03-08",
+"side": -1,
+"gap": 0.013458,
+"reason": "filled",
+"hours": 1,
+"gross": 0.013279,
+"net": 0.010242
+},
+{
+"friday": "2024-03-15",
+"side": -1,
+"gap": 0.003998,
+"reason": "filled",
+"hours": 3,
+"gross": 0.003982,
+"net": 0.000973
+},
+{
+"friday": "2024-03-22",
+"side": -1,
+"gap": 0.047689,
+"reason": "time",
+"hours": 119,
+"gross": -0.046379,
+"net": -0.049237
+},
+{
+"friday": "2024-03-29",
+"side": -1,
+"gap": 0.017818,
+"reason": "filled",
+"hours": 8,
+"gross": 0.017506,
+"net": 0.014456
+},
+{
+"friday": "2024-04-05",
+"side": -1,
+"gap": 0.020517,
+"reason": "filled",
+"hours": 63,
+"gross": 0.020104,
+"net": 0.017046
+},
+{
+"friday": "2024-04-12",
+"side": 1,
+"gap": -0.051219,
+"reason": "time",
+"hours": 119,
+"gross": 0.005684,
+"net": 0.002669
+},
+{
+"friday": "2024-04-19",
+"side": -1,
+"gap": 0.009643,
+"reason": "filled",
+"hours": 70,
+"gross": 0.009551,
+"net": 0.006525
+},
+{
+"friday": "2024-04-26",
+"side": 1,
+"gap": -0.004759,
+"reason": "filled",
+"hours": 26,
+"gross": 0.004781,
+"net": 0.001769
+},
+{
+"friday": "2024-05-03",
+"side": -1,
+"gap": 0.015396,
+"reason": "filled",
+"hours": 22,
+"gross": 0.015163,
+"net": 0.012119
+},
+{
+"friday": "2024-05-10",
+"side": -1,
+"gap": 0.011882,
+"reason": "time",
+"hours": 119,
+"gross": -0.092331,
+"net": -0.095052
+},
+{
+"friday": "2024-05-17",
+"side": 1,
+"gap": -0.009119,
+"reason": "filled",
+"hours": 7,
+"gross": 0.009203,
+"net": 0.006178
+},
+{
+"friday": "2024-05-24",
+"side": 1,
+"gap": -0.004633,
+"reason": "filled",
+"hours": 4,
+"gross": 0.004655,
+"net": 0.001643
+},
+{
+"friday": "2024-05-31",
+"side": -1,
+"gap": 0.001582,
+"reason": "filled",
+"hours": 3,
+"gross": 0.001579,
+"net": -0.001423
+},
+{
+"friday": "2024-06-07",
+"side": -1,
+"gap": 0.006377,
+"reason": "filled",
+"hours": 9,
+"gross": 0.006336,
+"net": 0.00332
+},
+{
+"friday": "2024-06-14",
+"side": -1,
+"gap": 0.011535,
+"reason": "filled",
+"hours": 12,
+"gross": 0.011403,
+"net": 0.008371
+},
+{
+"friday": "2024-06-21",
+"side": 1,
+"gap": -0.005543,
+"reason": "time",
+"hours": 119,
+"gross": -0.056618,
+"net": -0.059446
+},
+{
+"friday": "2024-06-28",
+"side": -1,
+"gap": 0.028393,
+"reason": "filled",
+"hours": 61,
+"gross": 0.027609,
+"net": 0.024528
+},
+{
+"friday": "2024-07-05",
+"side": -1,
+"gap": 0.004346,
+"reason": "filled",
+"hours": 2,
+"gross": 0.004327,
+"net": 0.001316
+},
+{
+"friday": "2024-07-12",
+"side": -1,
+"gap": 0.064898,
+"reason": "time",
+"hours": 119,
+"gross": -0.092294,
+"net": -0.095015
+},
+{
+"friday": "2024-07-19",
+"side": -1,
+"gap": 0.018858,
+"reason": "filled",
+"hours": 17,
+"gross": 0.018509,
+"net": 0.015456
+},
+{
+"friday": "2024-07-26",
+"side": -1,
+"gap": 0.008701,
+"reason": "filled",
+"hours": 19,
+"gross": 0.008626,
+"net": 0.005602
+},
+{
+"friday": "2024-08-02",
+"side": 1,
+"gap": -0.066463,
+"reason": "filled",
+"hours": 98,
+"gross": 0.071195,
+"net": 0.067983
+},
+{
+"friday": "2024-08-09",
+"side": 1,
+"gap": -0.028581,
+"reason": "filled",
+"hours": 43,
+"gross": 0.029422,
+"net": 0.026336
+},
+{
+"friday": "2024-08-16",
+"side": -1,
+"gap": 0.003076,
+"reason": "filled",
+"hours": 2,
+"gross": 0.003066,
+"net": 6e-05
+},
+{
+"friday": "2024-08-23",
+"side": -1,
+"gap": 0.011881,
+"reason": "filled",
+"hours": 9,
+"gross": 0.011742,
+"net": 0.008709
+},
+{
+"friday": "2024-08-30",
+"side": 1,
+"gap": -0.011802,
+"reason": "filled",
+"hours": 23,
+"gross": 0.011943,
+"net": 0.008909
+},
+{
+"friday": "2024-09-06",
+"side": -1,
+"gap": 0.029799,
+"reason": "time",
+"hours": 119,
+"gross": -0.09868,
+"net": -0.101382
+},
+{
+"friday": "2024-09-13",
+"side": 1,
+"gap": -0.003122,
+"reason": "filled",
+"hours": 41,
+"gross": 0.003132,
+"net": 0.000125
+},
+{
+"friday": "2024-09-20",
+"side": 1,
+"gap": -0.000541,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000542,
+"net": -0.002458
+},
+{
+"friday": "2024-09-27",
+"side": -1,
+"gap": 0.000968,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000968,
+"net": -0.002033
+},
+{
+"friday": "2024-10-04",
+"side": 1,
+"gap": -0.001677,
+"reason": "filled",
+"hours": 1,
+"gross": 0.00168,
+"net": -0.001323
+},
+{
+"friday": "2024-10-11",
+"side": 1,
+"gap": -0.001565,
+"reason": "filled",
+"hours": 1,
+"gross": 0.001567,
+"net": -0.001435
+},
+{
+"friday": "2024-10-18",
+"side": -1,
+"gap": 0.004939,
+"reason": "filled",
+"hours": 11,
+"gross": 0.004915,
+"net": 0.001902
+},
+{
+"friday": "2024-10-25",
+"side": -1,
+"gap": 0.01482,
+"reason": "time",
+"hours": 119,
+"gross": -0.019416,
+"net": -0.022356
+},
+{
+"friday": "2024-11-01",
+"side": 1,
+"gap": -0.005328,
+"reason": "filled",
+"hours": 4,
+"gross": 0.005356,
+"net": 0.002343
+},
+{
+"friday": "2024-11-08",
+"side": -1,
+"gap": 0.054011,
+"reason": "time",
+"hours": 119,
+"gross": -0.137256,
+"net": -0.139843
+},
+{
+"friday": "2024-11-15",
+"side": 1,
+"gap": -0.023155,
+"reason": "filled",
+"hours": 8,
+"gross": 0.023703,
+"net": 0.020635
+},
+{
+"friday": "2024-11-22",
+"side": 1,
+"gap": -0.012821,
+"reason": "time",
+"hours": 119,
+"gross": -0.006264,
+"net": -0.009243
+},
+{
+"friday": "2024-11-29",
+"side": -1,
+"gap": 0.001812,
+"reason": "filled",
+"hours": 1,
+"gross": 0.001809,
+"net": -0.001194
+},
+{
+"friday": "2024-12-06",
+"side": 1,
+"gap": -0.001514,
+"reason": "filled",
+"hours": 1,
+"gross": 0.001517,
+"net": -0.001486
+},
+{
+"friday": "2024-12-13",
+"side": -1,
+"gap": 0.019483,
+"reason": "filled",
+"hours": 70,
+"gross": 0.01911,
+"net": 0.016055
+},
+{
+"friday": "2024-12-20",
+"side": 1,
+"gap": -0.011135,
+"reason": "filled",
+"hours": 40,
+"gross": 0.01126,
+"net": 0.008229
+},
+{
+"friday": "2024-12-27",
+"side": 1,
+"gap": -0.014713,
+"reason": "filled",
+"hours": 20,
+"gross": 0.014933,
+"net": 0.01189
+},
+{
+"friday": "2025-01-03",
+"side": -1,
+"gap": 0.004299,
+"reason": "filled",
+"hours": 2,
+"gross": 0.004281,
+"net": 0.00127
+},
+{
+"friday": "2025-01-10",
+"side": 1,
+"gap": -0.006874,
+"reason": "filled",
+"hours": 2,
+"gross": 0.006921,
+"net": 0.003903
+},
+{
+"friday": "2025-01-17",
+"side": 1,
+"gap": -0.011381,
+"reason": "filled",
+"hours": 8,
+"gross": 0.011512,
+"net": 0.00848
+},
+{
+"friday": "2025-01-24",
+"side": 1,
+"gap": -0.007557,
+"reason": "filled",
+"hours": 77,
+"gross": 0.007614,
+"net": 0.004594
+},
+{
+"friday": "2025-01-31",
+"side": 1,
+"gap": -0.040669,
+"reason": "filled",
+"hours": 24,
+"gross": 0.042393,
+"net": 0.039268
+},
+{
+"friday": "2025-02-07",
+"side": 1,
+"gap": -0.001888,
+"reason": "filled",
+"hours": 1,
+"gross": 0.001891,
+"net": -0.001112
+},
+{
+"friday": "2025-02-14",
+"side": 1,
+"gap": -0.006064,
+"reason": "filled",
+"hours": 86,
+"gross": 0.006101,
+"net": 0.003085
+},
+{
+"friday": "2025-02-21",
+"side": -1,
+"gap": 0.00411,
+"reason": "filled",
+"hours": 5,
+"gross": 0.004094,
+"net": 0.001084
+},
+{
+"friday": "2025-02-28",
+"side": -1,
+"gap": 0.118552,
+"reason": "filled",
+"hours": 27,
+"gross": 0.105987,
+"net": 0.102672
+},
+{
+"friday": "2025-03-07",
+"side": 1,
+"gap": -0.051782,
+"reason": "time",
+"hours": 119,
+"gross": 0.027883,
+"net": 0.024802
+},
+{
+"friday": "2025-03-14",
+"side": 1,
+"gap": -0.016174,
+"reason": "filled",
+"hours": 20,
+"gross": 0.01644,
+"net": 0.013393
+},
+{
+"friday": "2025-03-21",
+"side": -1,
+"gap": 0.011444,
+"reason": "filled",
+"hours": 113,
+"gross": 0.011315,
+"net": 0.008283
+},
+{
+"friday": "2025-03-28",
+"side": 1,
+"gap": -0.018578,
+"reason": "filled",
+"hours": 18,
+"gross": 0.01893,
+"net": 0.015875
+},
+{
+"friday": "2025-04-04",
+"side": 1,
+"gap": -0.061943,
+"reason": "filled",
+"hours": 117,
+"gross": 0.066034,
+"net": 0.062838
+},
+{
+"friday": "2025-04-11",
+"side": 1,
+"gap": -0.002874,
+"reason": "filled",
+"hours": 1,
+"gross": 0.002883,
+"net": -0.000124
+},
+{
+"friday": "2025-04-18",
+"side": -1,
+"gap": 0.005787,
+"reason": "time",
+"hours": 119,
+"gross": -0.115991,
+"net": -0.118641
+},
+{
+"friday": "2025-04-25",
+"side": 1,
+"gap": -0.005705,
+"reason": "filled",
+"hours": 12,
+"gross": 0.005738,
+"net": 0.002723
+},
+{
+"friday": "2025-05-02",
+"side": 1,
+"gap": -0.013876,
+"reason": "filled",
+"hours": 51,
+"gross": 0.014072,
+"net": 0.011032
+},
+{
+"friday": "2025-05-09",
+"side": -1,
+"gap": 0.011291,
+"reason": "filled",
+"hours": 17,
+"gross": 0.011165,
+"net": 0.008134
+},
+{
+"friday": "2025-05-16",
+"side": -1,
+"gap": 0.004705,
+"reason": "filled",
+"hours": 6,
+"gross": 0.004683,
+"net": 0.001671
+},
+{
+"friday": "2025-05-23",
+"side": 1,
+"gap": -0.007113,
+"reason": "filled",
+"hours": 1,
+"gross": 0.007164,
+"net": 0.004144
+},
+{
+"friday": "2025-05-30",
+"side": -1,
+"gap": 0.008764,
+"reason": "filled",
+"hours": 6,
+"gross": 0.008688,
+"net": 0.005664
+},
+{
+"friday": "2025-06-06",
+"side": -1,
+"gap": 0.017744,
+"reason": "filled",
+"hours": 99,
+"gross": 0.017435,
+"net": 0.014385
+},
+{
+"friday": "2025-06-13",
+"side": 1,
+"gap": -0.005845,
+"reason": "filled",
+"hours": 2,
+"gross": 0.00588,
+"net": 0.002864
+},
+{
+"friday": "2025-06-20",
+"side": 1,
+"gap": -0.043587,
+"reason": "filled",
+"hours": 23,
+"gross": 0.045573,
+"net": 0.042439
+},
+{
+"friday": "2025-06-27",
+"side": -1,
+"gap": 0.003958,
+"reason": "filled",
+"hours": 17,
+"gross": 0.003942,
+"net": 0.000933
+},
+{
+"friday": "2025-07-04",
+"side": -1,
+"gap": 0.014079,
+"reason": "filled",
+"hours": 21,
+"gross": 0.013884,
+"net": 0.010844
+},
+{
+"friday": "2025-07-11",
+"side": -1,
+"gap": 0.008366,
+"reason": "filled",
+"hours": 30,
+"gross": 0.008297,
+"net": 0.005274
+},
+{
+"friday": "2025-07-18",
+"side": -1,
+"gap": 0.00505,
+"reason": "filled",
+"hours": 1,
+"gross": 0.005024,
+"net": 0.002012
+},
+{
+"friday": "2025-07-25",
+"side": -1,
+"gap": 0.019017,
+"reason": "filled",
+"hours": 43,
+"gross": 0.018662,
+"net": 0.015608
+},
+{
+"friday": "2025-08-01",
+"side": -1,
+"gap": 0.004251,
+"reason": "filled",
+"hours": 34,
+"gross": 0.004233,
+"net": 0.001222
+},
+{
+"friday": "2025-08-08",
+"side": -1,
+"gap": 0.015642,
+"reason": "filled",
+"hours": 114,
+"gross": 0.015401,
+"net": 0.012357
+},
+{
+"friday": "2025-08-15",
+"side": -1,
+"gap": 0.003581,
+"reason": "filled",
+"hours": 3,
+"gross": 0.003568,
+"net": 0.00056
+},
+{
+"friday": "2025-08-22",
+"side": 1,
+"gap": -0.034722,
+"reason": "time",
+"hours": 119,
+"gross": -0.046178,
+"net": -0.049038
+},
+{
+"friday": "2025-08-29",
+"side": -1,
+"gap": 0.011752,
+"reason": "filled",
+"hours": 3,
+"gross": 0.011615,
+"net": 0.008583
+},
+{
+"friday": "2025-09-05",
+"side": 1,
+"gap": -0.005197,
+"reason": "filled",
+"hours": 11,
+"gross": 0.005224,
+"net": 0.002211
+},
+{
+"friday": "2025-09-12",
+"side": 1,
+"gap": -0.000842,
+"reason": "filled",
+"hours": 7,
+"gross": 0.000843,
+"net": -0.002157
+},
+{
+"friday": "2025-09-19",
+"side": -1,
+"gap": 0.000545,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000545,
+"net": -0.002454
+},
+{
+"friday": "2025-09-26",
+"side": -1,
+"gap": 0.014142,
+"reason": "time",
+"hours": 119,
+"gross": -0.104787,
+"net": -0.107471
+},
+{
+"friday": "2025-10-03",
+"side": -1,
+"gap": 0.002304,
+"reason": "filled",
+"hours": 42,
+"gross": 0.002298,
+"net": -0.000706
+},
+{
+"friday": "2025-10-10",
+"side": -1,
+"gap": 0.005384,
+"reason": "filled",
+"hours": 14,
+"gross": 0.005355,
+"net": 0.002342
+},
+{
+"friday": "2025-10-17",
+"side": -1,
+"gap": 0.016104,
+"reason": "filled",
+"hours": 62,
+"gross": 0.015849,
+"net": 0.012803
+},
+{
+"friday": "2025-10-24",
+"side": -1,
+"gap": 0.023476,
+"reason": "filled",
+"hours": 69,
+"gross": 0.022938,
+"net": 0.019871
+},
+{
+"friday": "2025-10-31",
+"side": -1,
+"gap": 0.003709,
+"reason": "filled",
+"hours": 3,
+"gross": 0.003696,
+"net": 0.000687
+},
+{
+"friday": "2025-11-07",
+"side": -1,
+"gap": 0.008214,
+"reason": "filled",
+"hours": 40,
+"gross": 0.008147,
+"net": 0.005125
+},
+{
+"friday": "2025-11-14",
+"side": 1,
+"gap": -0.009216,
+"reason": "filled",
+"hours": 2,
+"gross": 0.009302,
+"net": 0.006277
+},
+{
+"friday": "2025-11-21",
+"side": -1,
+"gap": 0.033127,
+"reason": "time",
+"hours": 119,
+"gross": -0.032771,
+"net": -0.035671
+},
+{
+"friday": "2025-11-28",
+"side": -1,
+"gap": 0.003711,
+"reason": "filled",
+"hours": 1,
+"gross": 0.003697,
+"net": 0.000688
+},
+{
+"friday": "2025-12-05",
+"side": -1,
+"gap": 0.004702,
+"reason": "time",
+"hours": 119,
+"gross": -0.006662,
+"net": -0.00964
+},
+{
+"friday": "2025-12-12",
+"side": 1,
+"gap": -0.01972,
+"reason": "filled",
+"hours": 65,
+"gross": 0.020117,
+"net": 0.017059
+},
+{
+"friday": "2025-12-19",
+"side": -1,
+"gap": 0.007334,
+"reason": "filled",
+"hours": 29,
+"gross": 0.007281,
+"net": 0.004261
+},
+{
+"friday": "2025-12-26",
+"side": -1,
+"gap": 0.00491,
+"reason": "filled",
+"hours": 14,
+"gross": 0.004886,
+"net": 0.001874
+},
+{
+"friday": "2026-01-02",
+"side": -1,
+"gap": 0.012815,
+"reason": "filled",
+"hours": 80,
+"gross": 0.012653,
+"net": 0.009617
+},
+{
+"friday": "2026-01-09",
+"side": 1,
+"gap": -0.000176,
+"reason": "filled",
+"hours": 1,
+"gross": 0.000176,
+"net": -0.002822
+},
+{
+"friday": "2026-01-16",
+"side": 1,
+"gap": -0.000261,
+"reason": "time",
+"hours": 119,
+"gross": -0.064384,
+"net": -0.067189
+},
+{
+"friday": "2026-01-23",
+"side": 1,
+"gap": -0.031658,
+"reason": "filled",
+"hours": 46,
+"gross": 0.032692,
+"net": 0.029597
+},
+{
+"friday": "2026-01-30",
+"side": 1,
+"gap": -0.083352,
+"reason": "time",
+"hours": 119,
+"gross": -0.089203,
+"net": -0.091933
+},
+{
+"friday": "2026-02-06",
+"side": -1,
+"gap": 0.010058,
+"reason": "filled",
+"hours": 1,
+"gross": 0.009958,
+"net": 0.00693
+},
+{
+"friday": "2026-02-13",
+"side": -1,
+"gap": 0.001415,
+"reason": "filled",
+"hours": 1,
+"gross": 0.001413,
+"net": -0.001589
+},
+{
+"friday": "2026-02-20",
+"side": 1,
+"gap": -0.002355,
+"reason": "filled",
+"hours": 66,
+"gross": 0.00236,
+"net": -0.000645
+},
+{
+"friday": "2026-02-27",
+"side": 1,
+"gap": -0.003951,
+"reason": "filled",
+"hours": 1,
+"gross": 0.003966,
+"net": 0.000957
+},
+{
+"friday": "2026-03-06",
+"side": 1,
+"gap": -0.018584,
+"reason": "filled",
+"hours": 12,
+"gross": 0.018936,
+"net": 0.015881
+},
+{
+"friday": "2026-03-13",
+"side": -1,
+"gap": 0.010691,
+"reason": "filled",
+"hours": 65,
+"gross": 0.010578,
+"net": 0.007548
+},
+{
+"friday": "2026-03-20",
+"side": 1,
+"gap": -0.030799,
+"reason": "filled",
+"hours": 14,
+"gross": 0.031777,
+"net": 0.028684
+},
+{
+"friday": "2026-03-27",
+"side": -1,
+"gap": 0.010442,
+"reason": "filled",
+"hours": 1,
+"gross": 0.010334,
+"net": 0.007305
+},
+{
+"friday": "2026-04-03",
+"side": -1,
+"gap": 0.010795,
+"reason": "time",
+"hours": 119,
+"gross": -0.08598,
+"net": -0.08872
+},
+{
+"friday": "2026-04-10",
+"side": 1,
+"gap": -0.02723,
+"reason": "filled",
+"hours": 22,
+"gross": 0.027992,
+"net": 0.024911
+},
+{
+"friday": "2026-04-17",
+"side": 1,
+"gap": -0.037659,
+"reason": "filled",
+"hours": 53,
+"gross": 0.039133,
+"net": 0.036018
+},
+{
+"friday": "2026-04-24",
+"side": -1,
+"gap": 0.008995,
+"reason": "filled",
+"hours": 8,
+"gross": 0.008915,
+"net": 0.005891
+},
+{
+"friday": "2026-05-01",
+"side": -1,
+"gap": 0.012216,
+"reason": "time",
+"hours": 119,
+"gross": -0.01651,
+"net": -0.019458
+},
+{
+"friday": "2026-05-08",
+"side": -1,
+"gap": 0.00733,
+"reason": "filled",
+"hours": 43,
+"gross": 0.007277,
+"net": 0.004257
+},
+{
+"friday": "2026-05-15",
+"side": 1,
+"gap": -0.009067,
+"reason": "time",
+"hours": 119,
+"gross": -0.030881,
+"net": -0.033786
+},
+{
+"friday": "2026-05-22",
+"side": -1,
+"gap": 0.002193,
+"reason": "filled",
+"hours": 44,
+"gross": 0.002189,
+"net": -0.000816
+}
+],
+"sens_zero_cost": {
+"total_return": -0.508649,
+"end_2000": 982.702116
+},
+"sens_cash5": {
+"total_return": -0.670871,
+"end_2000": 658.258863
+},
+"tests": {
+"d_cagr": -0.633415,
+"p_ret": 0.926707,
+"d_sharpe": -1.889257,
+"p_sharpe": 0.994301,
+"d_cagr_block1": -0.633415,
+"p_ret_block1": 0.932907,
+"d_sharpe_block1": -1.889257,
+"p_sharpe_block1": 0.9971,
+"d_cagr_block13": -0.633415,
+"p_ret_block13": 0.916508,
+"d_sharpe_block13": -1.889257,
+"p_sharpe_block13": 0.992901,
+"p_rand": 0.884912,
+"rand_median_total": -0.514518,
+"rand_median_end_2000": 970.964435,
+"P": 0.994301,
+"passes": false
+}
+},
+"long": {
+"trades": 75,
+"closed": 75,
+"open_at_end": 0,
+"trades_a_year": 18.762842,
+"hit_rate_gross": 0.893333,
+"hit_rate_net": 0.653333,
+"avg_win": 0.013666,
+"avg_loss": -0.017723,
+"avg_trade": 0.002785,
+"median_trade": 0.002343,
+"total_return": 0.201789,
+"cagr": 0.047058,
+"max_dd": -0.244267,
+"end_2000": 2403.578215,
+"sharpe": 0.448952,
+"years": 3.997262,
+"time_in_market": 0.079369,
+"filled_share": 0.866667,
+"median_hours": 20.0,
+"long_side": {
+"trades": 75,
+"hit_rate_net": 0.653333,
+"hit_rate_gross": 0.893333,
+"avg_trade": 0.002785,
+"compounded": 0.201789,
+"filled_share": 0.866667
+},
+"short_side": {
+"trades": 0,
+"hit_rate_net": null,
+"hit_rate_gross": null,
+"avg_trade": null,
+"compounded": null,
+"filled_share": null
+}
+},
+"notime": {
+"trades": 43,
+"closed": 42,
+"open_at_end": 1,
+"trades_a_year": 10.757363,
+"hit_rate_gross": 0.928571,
+"hit_rate_net": 0.785714,
+"avg_win": 0.020649,
+"avg_loss": -0.334544,
+"avg_trade": -0.055464,
+"median_trade": 0.004428,
+"total_return": -1.0,
+"cagr": -1.0,
+"max_dd": -1.0,
+"end_2000": 0.0,
+"sharpe": null,
+"years": 3.997262,
+"time_in_market": 0.846542,
+"filled_share": 0.906977,
+"median_hours": 29.0,
+"long_side": {
+"trades": 17,
+"hit_rate_net": 0.764706,
+"hit_rate_gross": 1.0,
+"avg_trade": 0.020273,
+"compounded": 0.400148,
+"filled_share": 1.0
+},
+"short_side": {
+"trades": 25,
+"hit_rate_net": 0.8,
+"hit_rate_gross": 0.88,
+"avg_trade": -0.106965,
+"compounded": -1.0,
+"filled_share": 0.88
+}
+},
+"min1": {
+"trades": 83,
+"closed": 83,
+"open_at_end": 0,
+"trades_a_year": 20.764212,
+"hit_rate_gross": 0.73494,
+"hit_rate_net": 0.73494,
+"avg_win": 0.01915,
+"avg_loss": -0.07578,
+"avg_trade": -0.006013,
+"median_trade": 0.010844,
+"total_return": -0.464643,
+"cagr": -0.144708,
+"max_dd": -0.601524,
+"end_2000": 1070.71314,
+"sharpe": -0.531131,
+"years": 3.997262,
+"time_in_market": 0.15106,
+"filled_share": 0.710843,
+"median_hours": 53.0,
+"long_side": {
+"trades": 33,
+"hit_rate_net": 0.848485,
+"hit_rate_gross": 0.848485,
+"avg_trade": 0.010361,
+"compounded": 0.379619,
+"filled_share": 0.787879
+},
+"short_side": {
+"trades": 50,
+"hit_rate_net": 0.66,
+"hit_rate_gross": 0.66,
+"avg_trade": -0.016819,
+"compounded": -0.611953,
+"filled_share": 0.66
+}
+},
+"hold": {
+"trades": 0,
+"closed": 0,
+"open_at_end": 0,
+"trades_a_year": 0.0,
+"hit_rate_gross": null,
+"hit_rate_net": null,
+"avg_win": null,
+"avg_loss": null,
+"avg_trade": null,
+"median_trade": null,
+"total_return": 2.490891,
+"cagr": 0.367184,
+"max_dd": -0.529718,
+"end_2000": 6981.782732,
+"sharpe": 0.895312,
+"years": 3.997262
+},
+"spot_fill": {
+"gaps": 182,
+"filled_24h": 0.543956,
+"filled_same_week": 0.824176,
+"filled_4_weeks": 0.906593,
+"filled_ever": 0.956044,
+"median_hours_to_fill": 18.0,
+"median_abs_gap_pct": 0.887966,
+"share_gaps_under_0.3pct": 0.197802
+},
+"futures_fill": {
+"gaps": 178,
+"filled_first_session": 0.522472,
+"filled_same_week": 0.803371,
+"filled_4_weeks": 0.882022,
+"filled_ever": 0.938202,
+"median_days_to_fill": 0.0,
+"median_abs_gap_pct": 0.96256,
+"share_gaps_under_0.3pct": 0.224719
+},
+"futures_fill_no_expiry": {
+"gaps": 138,
+"filled_first_session": 0.514493,
+"filled_same_week": 0.818841,
+"filled_4_weeks": 0.891304,
+"filled_ever": 0.942029,
+"median_days_to_fill": 0.0,
+"median_abs_gap_pct": 0.935899,
+"share_gaps_under_0.3pct": 0.246377
+},
+"direction_agreement": {
+"pairs": 174,
+"share_same_direction": 0.885057
+},
+"futures_unfilled_biggest": [
+{
+"before": "2023-03-10",
+"F": 19965.0,
+"S": 21250.0,
+"gap": 0.064363
+},
+{
+"before": "2023-10-27",
+"F": 33980.050781,
+"S": 34785.0,
+"gap": 0.023689
+},
+{
+"before": "2024-01-26",
+"F": 41327.191406,
+"S": 42190.0,
+"gap": 0.020878
+},
+{
+"before": "2023-10-13",
+"F": 26840.0,
+"S": 27275.0,
+"gap": 0.016207
+},
+{
+"before": "2024-09-06",
+"F": 53695.0,
+"S": 54565.0,
+"gap": 0.016203
+},
+{
+"before": "2024-02-09",
+"F": 47770.0,
+"S": 48460.0,
+"gap": 0.014444
+},
+{
+"before": "2022-12-30",
+"F": 16498.080078,
+"S": 16675.0,
+"gap": 0.010724
+},
+{
+"before": "2025-10-10",
+"F": 116990.0,
+"S": 115750.0,
+"gap": -0.010599
+},
+{
+"before": "2023-10-20",
+"F": 29685.0,
+"S": 29860.0,
+"gap": 0.005895
+},
+{
+"before": "2023-01-06",
+"F": 16895.0,
+"S": 16980.0,
+"gap": 0.005031
+}
+],
+"futures_gaps": [
+{
+"before": "2022-12-02",
+"after": "2022-12-05",
+"F": 16995.0,
+"S": 17020.0,
+"gap": 0.001471,
+"fill_date": "2022-12-05",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2022-12-09",
+"after": "2022-12-12",
+"F": 17035.0,
+"S": 17080.0,
+"gap": 0.002642,
+"fill_date": "2022-12-12",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2022-12-16",
+"after": "2022-12-19",
+"F": 16775.0,
+"S": 16690.0,
+"gap": -0.005067,
+"fill_date": "2022-12-20",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2022-12-23",
+"after": "2022-12-27",
+"F": 16780.0,
+"S": 16825.0,
+"gap": 0.002682,
+"fill_date": "2022-12-27",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2022-12-30",
+"after": "2023-01-03",
+"F": 16498.080078,
+"S": 16675.0,
+"gap": 0.010724,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": true
+},
+{
+"before": "2023-01-06",
+"after": "2023-01-09",
+"F": 16895.0,
+"S": 16980.0,
+"gap": 0.005031,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2023-01-13",
+"after": "2023-01-17",
+"F": 19550.0,
+"S": 20985.0,
+"gap": 0.073402,
+"fill_date": "2023-03-10",
+"sessions_to_fill": 37,
+"days_to_fill": 52,
+"expiry_weekend": false
+},
+{
+"before": "2023-01-20",
+"after": "2023-01-23",
+"F": 22390.0,
+"S": 22605.0,
+"gap": 0.009603,
+"fill_date": "2023-01-25",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2023-01-27",
+"after": "2023-01-30",
+"F": 23052.730469,
+"S": 23900.0,
+"gap": 0.036754,
+"fill_date": "2023-01-30",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-02-03",
+"after": "2023-02-06",
+"F": 23485.0,
+"S": 23100.0,
+"gap": -0.016393,
+"fill_date": "2023-02-08",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2023-02-10",
+"after": "2023-02-13",
+"F": 21775.0,
+"S": 21820.0,
+"gap": 0.002067,
+"fill_date": "2023-02-13",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-02-17",
+"after": "2023-02-21",
+"F": 24870.0,
+"S": 24505.0,
+"gap": -0.014676,
+"fill_date": "2023-02-21",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-02-24",
+"after": "2023-02-27",
+"F": 23576.050781,
+"S": 23565.0,
+"gap": -0.000469,
+"fill_date": "2023-02-27",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-03-03",
+"after": "2023-03-06",
+"F": 22320.0,
+"S": 22455.0,
+"gap": 0.006048,
+"fill_date": "2023-03-06",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-03-10",
+"after": "2023-03-13",
+"F": 19965.0,
+"S": 21250.0,
+"gap": 0.064363,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2023-03-17",
+"after": "2023-03-20",
+"F": 27000.0,
+"S": 28095.0,
+"gap": 0.040556,
+"fill_date": "2023-03-22",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2023-03-24",
+"after": "2023-03-27",
+"F": 27915.0,
+"S": 27960.0,
+"gap": 0.001612,
+"fill_date": "2023-03-27",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-03-31",
+"after": "2023-04-03",
+"F": 28476.5,
+"S": 28540.0,
+"gap": 0.00223,
+"fill_date": "2023-04-03",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-04-06",
+"after": "2023-04-10",
+"F": 28140.0,
+"S": 28505.0,
+"gap": 0.012971,
+"fill_date": "2023-04-20",
+"sessions_to_fill": 8,
+"days_to_fill": 10,
+"expiry_weekend": false
+},
+{
+"before": "2023-04-14",
+"after": "2023-04-17",
+"F": 30470.0,
+"S": 30585.0,
+"gap": 0.003774,
+"fill_date": "2023-04-17",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-04-21",
+"after": "2023-04-24",
+"F": 27310.0,
+"S": 27425.0,
+"gap": 0.004211,
+"fill_date": "2023-04-24",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-04-28",
+"after": "2023-05-01",
+"F": 29177.470703,
+"S": 29615.0,
+"gap": 0.014995,
+"fill_date": "2023-05-01",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-05-05",
+"after": "2023-05-08",
+"F": 29765.0,
+"S": 29105.0,
+"gap": -0.022174,
+"fill_date": "2023-06-21",
+"sessions_to_fill": 30,
+"days_to_fill": 44,
+"expiry_weekend": false
+},
+{
+"before": "2023-05-12",
+"after": "2023-05-15",
+"F": 26485.0,
+"S": 26885.0,
+"gap": 0.015103,
+"fill_date": "2023-05-18",
+"sessions_to_fill": 3,
+"days_to_fill": 3,
+"expiry_weekend": false
+},
+{
+"before": "2023-05-19",
+"after": "2023-05-22",
+"F": 26885.0,
+"S": 26825.0,
+"gap": -0.002232,
+"fill_date": "2023-05-22",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-05-26",
+"after": "2023-05-30",
+"F": 26750.929688,
+"S": 27915.0,
+"gap": 0.043515,
+"fill_date": "2023-06-01",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": true
+},
+{
+"before": "2023-06-02",
+"after": "2023-06-05",
+"F": 27385.0,
+"S": 27335.0,
+"gap": -0.001826,
+"fill_date": "2023-06-05",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-06-09",
+"after": "2023-06-12",
+"F": 26475.0,
+"S": 26155.0,
+"gap": -0.012087,
+"fill_date": "2023-06-13",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2023-06-16",
+"after": "2023-06-20",
+"F": 26445.0,
+"S": 26485.0,
+"gap": 0.001513,
+"fill_date": "2023-06-20",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-06-23",
+"after": "2023-06-26",
+"F": 31120.0,
+"S": 30690.0,
+"gap": -0.013817,
+"fill_date": "2023-06-30",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": false
+},
+{
+"before": "2023-06-30",
+"after": "2023-07-03",
+"F": 30128.509766,
+"S": 30850.0,
+"gap": 0.023947,
+"fill_date": "2023-07-06",
+"sessions_to_fill": 2,
+"days_to_fill": 3,
+"expiry_weekend": true
+},
+{
+"before": "2023-07-07",
+"after": "2023-07-10",
+"F": 30370.0,
+"S": 30290.0,
+"gap": -0.002634,
+"fill_date": "2023-07-10",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-07-14",
+"after": "2023-07-17",
+"F": 30235.0,
+"S": 30415.0,
+"gap": 0.005953,
+"fill_date": "2023-07-17",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-07-21",
+"after": "2023-07-24",
+"F": 29885.0,
+"S": 29960.0,
+"gap": 0.00251,
+"fill_date": "2023-07-24",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-07-28",
+"after": "2023-07-31",
+"F": 29397.080078,
+"S": 29390.0,
+"gap": -0.000241,
+"fill_date": "2023-07-31",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-08-04",
+"after": "2023-08-07",
+"F": 29090.0,
+"S": 29125.0,
+"gap": 0.001203,
+"fill_date": "2023-08-07",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-08-11",
+"after": "2023-08-14",
+"F": 29465.0,
+"S": 29450.0,
+"gap": -0.000509,
+"fill_date": "2023-08-14",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-08-18",
+"after": "2023-08-21",
+"F": 26020.0,
+"S": 26195.0,
+"gap": 0.006726,
+"fill_date": "2023-08-21",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-08-25",
+"after": "2023-08-28",
+"F": 26003.359375,
+"S": 26210.0,
+"gap": 0.007947,
+"fill_date": "2023-08-28",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-09-01",
+"after": "2023-09-05",
+"F": 25700.0,
+"S": 25985.0,
+"gap": 0.011089,
+"fill_date": "2023-09-05",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-09-08",
+"after": "2023-09-11",
+"F": 26005.0,
+"S": 25930.0,
+"gap": -0.002884,
+"fill_date": "2023-09-11",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-09-15",
+"after": "2023-09-18",
+"F": 26475.0,
+"S": 26560.0,
+"gap": 0.003211,
+"fill_date": "2023-09-18",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-09-29",
+"after": "2023-10-02",
+"F": 26869.689453,
+"S": 27190.0,
+"gap": 0.011921,
+"fill_date": "2023-10-11",
+"sessions_to_fill": 7,
+"days_to_fill": 9,
+"expiry_weekend": true
+},
+{
+"before": "2023-10-06",
+"after": "2023-10-09",
+"F": 28145.0,
+"S": 28085.0,
+"gap": -0.002132,
+"fill_date": "2023-10-09",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-10-13",
+"after": "2023-10-16",
+"F": 26840.0,
+"S": 27275.0,
+"gap": 0.016207,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2023-10-20",
+"after": "2023-10-23",
+"F": 29685.0,
+"S": 29860.0,
+"gap": 0.005895,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2023-10-27",
+"after": "2023-10-30",
+"F": 33980.050781,
+"S": 34785.0,
+"gap": 0.023689,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": true
+},
+{
+"before": "2023-11-03",
+"after": "2023-11-06",
+"F": 34805.0,
+"S": 35310.0,
+"gap": 0.014509,
+"fill_date": "2023-11-07",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2023-11-10",
+"after": "2023-11-13",
+"F": 37555.0,
+"S": 37510.0,
+"gap": -0.001198,
+"fill_date": "2023-11-13",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-11-17",
+"after": "2023-11-20",
+"F": 36565.0,
+"S": 37075.0,
+"gap": 0.013948,
+"fill_date": "2023-11-21",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2023-11-24",
+"after": "2023-11-27",
+"F": 38122.839844,
+"S": 38365.0,
+"gap": 0.006352,
+"fill_date": "2023-11-27",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2023-12-01",
+"after": "2023-12-04",
+"F": 39225.0,
+"S": 40480.0,
+"gap": 0.031995,
+"fill_date": "2024-01-23",
+"sessions_to_fill": 33,
+"days_to_fill": 50,
+"expiry_weekend": false
+},
+{
+"before": "2023-12-08",
+"after": "2023-12-11",
+"F": 44910.0,
+"S": 44320.0,
+"gap": -0.013137,
+"fill_date": "2024-01-02",
+"sessions_to_fill": 14,
+"days_to_fill": 22,
+"expiry_weekend": false
+},
+{
+"before": "2023-12-15",
+"after": "2023-12-18",
+"F": 42440.0,
+"S": 41950.0,
+"gap": -0.011546,
+"fill_date": "2023-12-18",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2023-12-22",
+"after": "2023-12-26",
+"F": 43765.0,
+"S": 43740.0,
+"gap": -0.000571,
+"fill_date": "2023-12-28",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2023-12-29",
+"after": "2024-01-02",
+"F": 42679.738281,
+"S": 43965.0,
+"gap": 0.030114,
+"fill_date": "2024-01-03",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": true
+},
+{
+"before": "2024-01-05",
+"after": "2024-01-08",
+"F": 44385.0,
+"S": 44300.0,
+"gap": -0.001915,
+"fill_date": "2024-01-08",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-01-12",
+"after": "2024-01-16",
+"F": 43690.0,
+"S": 42365.0,
+"gap": -0.030327,
+"fill_date": "2024-01-30",
+"sessions_to_fill": 10,
+"days_to_fill": 14,
+"expiry_weekend": false
+},
+{
+"before": "2024-01-19",
+"after": "2024-01-22",
+"F": 41585.0,
+"S": 41600.0,
+"gap": 0.000361,
+"fill_date": "2024-01-22",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-01-26",
+"after": "2024-01-29",
+"F": 41327.191406,
+"S": 42190.0,
+"gap": 0.020878,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": true
+},
+{
+"before": "2024-02-02",
+"after": "2024-02-05",
+"F": 43185.0,
+"S": 42790.0,
+"gap": -0.009147,
+"fill_date": "2024-02-05",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-02-09",
+"after": "2024-02-12",
+"F": 47770.0,
+"S": 48460.0,
+"gap": 0.014444,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2024-02-16",
+"after": "2024-02-20",
+"F": 52025.0,
+"S": 52425.0,
+"gap": 0.007689,
+"fill_date": "2024-02-20",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-02-23",
+"after": "2024-02-26",
+"F": 50958.011719,
+"S": 52320.0,
+"gap": 0.026728,
+"fill_date": "2024-08-05",
+"sessions_to_fill": 111,
+"days_to_fill": 161,
+"expiry_weekend": true
+},
+{
+"before": "2024-03-01",
+"after": "2024-03-04",
+"F": 63825.0,
+"S": 63760.0,
+"gap": -0.001018,
+"fill_date": "2024-03-04",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-03-08",
+"after": "2024-03-11",
+"F": 69805.0,
+"S": 69660.0,
+"gap": -0.002077,
+"fill_date": "2024-03-11",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-03-15",
+"after": "2024-03-18",
+"F": 69165.0,
+"S": 68480.0,
+"gap": -0.009904,
+"fill_date": "2024-03-18",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-03-22",
+"after": "2024-03-25",
+"F": 63975.0,
+"S": 66505.0,
+"gap": 0.039547,
+"fill_date": "2024-04-15",
+"sessions_to_fill": 14,
+"days_to_fill": 21,
+"expiry_weekend": false
+},
+{
+"before": "2024-03-28",
+"after": "2024-04-01",
+"F": 71296.171875,
+"S": 71500.0,
+"gap": 0.002859,
+"fill_date": "2024-04-01",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-04-05",
+"after": "2024-04-08",
+"F": 67755.0,
+"S": 69105.0,
+"gap": 0.019925,
+"fill_date": "2024-04-12",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": false
+},
+{
+"before": "2024-04-12",
+"after": "2024-04-15",
+"F": 67170.0,
+"S": 64100.0,
+"gap": -0.045705,
+"fill_date": "2024-04-15",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-04-19",
+"after": "2024-04-22",
+"F": 64355.0,
+"S": 64695.0,
+"gap": 0.005283,
+"fill_date": "2024-04-24",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2024-04-26",
+"after": "2024-04-29",
+"F": 64302.050781,
+"S": 64620.0,
+"gap": 0.004945,
+"fill_date": "2024-04-29",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2024-05-03",
+"after": "2024-05-06",
+"F": 62590.0,
+"S": 64185.0,
+"gap": 0.025483,
+"fill_date": "2024-05-08",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2024-05-10",
+"after": "2024-05-13",
+"F": 60950.0,
+"S": 61465.0,
+"gap": 0.00845,
+"fill_date": "2024-06-24",
+"sessions_to_fill": 28,
+"days_to_fill": 42,
+"expiry_weekend": false
+},
+{
+"before": "2024-05-17",
+"after": "2024-05-20",
+"F": 67365.0,
+"S": 66525.0,
+"gap": -0.012469,
+"fill_date": "2024-05-20",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-05-24",
+"after": "2024-05-28",
+"F": 69475.0,
+"S": 68735.0,
+"gap": -0.010651,
+"fill_date": "2024-05-28",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-05-31",
+"after": "2024-06-03",
+"F": 67633.726562,
+"S": 68200.0,
+"gap": 0.008373,
+"fill_date": "2024-06-11",
+"sessions_to_fill": 6,
+"days_to_fill": 8,
+"expiry_weekend": true
+},
+{
+"before": "2024-06-07",
+"after": "2024-06-10",
+"F": 69755.0,
+"S": 69995.0,
+"gap": 0.003441,
+"fill_date": "2024-06-10",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-06-14",
+"after": "2024-06-17",
+"F": 65640.0,
+"S": 66350.0,
+"gap": 0.010817,
+"fill_date": "2024-06-17",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-06-21",
+"after": "2024-06-24",
+"F": 64260.0,
+"S": 64005.0,
+"gap": -0.003968,
+"fill_date": "2024-07-01",
+"sessions_to_fill": 5,
+"days_to_fill": 7,
+"expiry_weekend": false
+},
+{
+"before": "2024-06-28",
+"after": "2024-07-01",
+"F": 61024.230469,
+"S": 62085.0,
+"gap": 0.017383,
+"fill_date": "2024-07-03",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": true
+},
+{
+"before": "2024-07-05",
+"after": "2024-07-08",
+"F": 56685.0,
+"S": 56850.0,
+"gap": 0.002911,
+"fill_date": "2024-07-08",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-07-12",
+"after": "2024-07-15",
+"F": 57845.0,
+"S": 60985.0,
+"gap": 0.054283,
+"fill_date": "2024-08-05",
+"sessions_to_fill": 15,
+"days_to_fill": 21,
+"expiry_weekend": false
+},
+{
+"before": "2024-07-19",
+"after": "2024-07-22",
+"F": 67480.0,
+"S": 68655.0,
+"gap": 0.017413,
+"fill_date": "2024-07-22",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-07-26",
+"after": "2024-07-29",
+"F": 67414.789062,
+"S": 68930.0,
+"gap": 0.022476,
+"fill_date": "2024-07-29",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2024-08-02",
+"after": "2024-08-05",
+"F": 62945.0,
+"S": 58885.0,
+"gap": -0.064501,
+"fill_date": "2024-08-09",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": false
+},
+{
+"before": "2024-08-09",
+"after": "2024-08-12",
+"F": 60990.0,
+"S": 59250.0,
+"gap": -0.028529,
+"fill_date": "2024-08-13",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2024-08-16",
+"after": "2024-08-19",
+"F": 59990.0,
+"S": 59700.0,
+"gap": -0.004834,
+"fill_date": "2024-08-20",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2024-08-23",
+"after": "2024-08-26",
+"F": 63815.0,
+"S": 64500.0,
+"gap": 0.010734,
+"fill_date": "2024-08-26",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-08-30",
+"after": "2024-09-03",
+"F": 59165.640625,
+"S": 58645.0,
+"gap": -0.0088,
+"fill_date": "2024-09-03",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2024-09-06",
+"after": "2024-09-09",
+"F": 53695.0,
+"S": 54565.0,
+"gap": 0.016203,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2024-09-13",
+"after": "2024-09-16",
+"F": 59935.0,
+"S": 59920.0,
+"gap": -0.00025,
+"fill_date": "2024-09-17",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2024-09-27",
+"after": "2024-09-30",
+"F": 66196.90625,
+"S": 66285.0,
+"gap": 0.001331,
+"fill_date": "2024-09-30",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2024-10-04",
+"after": "2024-10-07",
+"F": 62715.0,
+"S": 62675.0,
+"gap": -0.000638,
+"fill_date": "2024-10-07",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-10-11",
+"after": "2024-10-14",
+"F": 63305.0,
+"S": 63150.0,
+"gap": -0.002448,
+"fill_date": "2024-10-14",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-10-18",
+"after": "2024-10-21",
+"F": 68785.0,
+"S": 69295.0,
+"gap": 0.007414,
+"fill_date": "2024-10-21",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-10-25",
+"after": "2024-10-28",
+"F": 68430.507812,
+"S": 68185.0,
+"gap": -0.003588,
+"fill_date": "2024-10-28",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2024-11-01",
+"after": "2024-11-04",
+"F": 69730.0,
+"S": 69000.0,
+"gap": -0.010469,
+"fill_date": "2024-11-04",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-11-08",
+"after": "2024-11-11",
+"F": 77360.0,
+"S": 81210.0,
+"gap": 0.049767,
+"fill_date": "2025-03-11",
+"sessions_to_fill": 81,
+"days_to_fill": 120,
+"expiry_weekend": false
+},
+{
+"before": "2024-11-15",
+"after": "2024-11-18",
+"F": 91985.0,
+"S": 90195.0,
+"gap": -0.01946,
+"fill_date": "2024-11-18",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2024-11-22",
+"after": "2024-11-25",
+"F": 99485.0,
+"S": 98555.0,
+"gap": -0.009348,
+"fill_date": "2024-12-02",
+"sessions_to_fill": 4,
+"days_to_fill": 7,
+"expiry_weekend": false
+},
+{
+"before": "2024-11-29",
+"after": "2024-12-02",
+"F": 98339.757812,
+"S": 98875.0,
+"gap": 0.005443,
+"fill_date": "2024-12-02",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2024-12-06",
+"after": "2024-12-09",
+"F": 102435.0,
+"S": 101300.0,
+"gap": -0.01108,
+"fill_date": "2024-12-11",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2024-12-13",
+"after": "2024-12-16",
+"F": 102300.0,
+"S": 103670.0,
+"gap": 0.013392,
+"fill_date": "2024-12-18",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2024-12-20",
+"after": "2024-12-23",
+"F": 96600.0,
+"S": 95730.0,
+"gap": -0.009006,
+"fill_date": "2024-12-24",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2024-12-27",
+"after": "2024-12-30",
+"F": 94568.296875,
+"S": 93995.0,
+"gap": -0.006062,
+"fill_date": "2024-12-30",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2025-01-03",
+"after": "2025-01-06",
+"F": 99230.0,
+"S": 99450.0,
+"gap": 0.002217,
+"fill_date": "2025-01-06",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-01-10",
+"after": "2025-01-13",
+"F": 95210.0,
+"S": 94500.0,
+"gap": -0.007457,
+"fill_date": "2025-01-13",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-01-17",
+"after": "2025-01-21",
+"F": 105280.0,
+"S": 103510.0,
+"gap": -0.016812,
+"fill_date": "2025-01-21",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-01-24",
+"after": "2025-01-27",
+"F": 105060.0,
+"S": 104695.0,
+"gap": -0.003474,
+"fill_date": "2025-01-30",
+"sessions_to_fill": 3,
+"days_to_fill": 3,
+"expiry_weekend": false
+},
+{
+"before": "2025-01-31",
+"after": "2025-02-03",
+"F": 105260.398438,
+"S": 98445.0,
+"gap": -0.064748,
+"fill_date": "2025-05-12",
+"sessions_to_fill": 68,
+"days_to_fill": 98,
+"expiry_weekend": true
+},
+{
+"before": "2025-02-14",
+"after": "2025-02-18",
+"F": 97555.0,
+"S": 97110.0,
+"gap": -0.004562,
+"fill_date": "2025-02-20",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2025-02-21",
+"after": "2025-02-24",
+"F": 94675.0,
+"S": 95650.0,
+"gap": 0.010298,
+"fill_date": "2025-02-24",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-02-28",
+"after": "2025-03-03",
+"F": 83592.75,
+"S": 95000.0,
+"gap": 0.136462,
+"fill_date": "2025-03-04",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": true
+},
+{
+"before": "2025-03-07",
+"after": "2025-03-10",
+"F": 87250.0,
+"S": 82110.0,
+"gap": -0.058911,
+"fill_date": "2025-03-20",
+"sessions_to_fill": 8,
+"days_to_fill": 10,
+"expiry_weekend": false
+},
+{
+"before": "2025-03-14",
+"after": "2025-03-17",
+"F": 84840.0,
+"S": 82945.0,
+"gap": -0.022336,
+"fill_date": "2025-03-17",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-03-21",
+"after": "2025-03-24",
+"F": 83955.0,
+"S": 85135.0,
+"gap": 0.014055,
+"fill_date": "2025-03-28",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": false
+},
+{
+"before": "2025-03-28",
+"after": "2025-03-31",
+"F": 84201.0,
+"S": 82505.0,
+"gap": -0.020142,
+"fill_date": "2025-03-31",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2025-04-04",
+"after": "2025-04-07",
+"F": 84350.0,
+"S": 79590.0,
+"gap": -0.056432,
+"fill_date": "2025-04-11",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": false
+},
+{
+"before": "2025-04-11",
+"after": "2025-04-14",
+"F": 84095.0,
+"S": 83765.0,
+"gap": -0.003924,
+"fill_date": "2025-04-14",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-04-17",
+"after": "2025-04-21",
+"F": 85110.0,
+"S": 85235.0,
+"gap": 0.001469,
+"fill_date": "2025-04-21",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-04-25",
+"after": "2025-04-28",
+"F": 95127.0,
+"S": 95280.0,
+"gap": 0.001608,
+"fill_date": "2025-04-28",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2025-05-02",
+"after": "2025-05-05",
+"F": 97505.0,
+"S": 96455.0,
+"gap": -0.010769,
+"fill_date": "2025-05-07",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2025-05-09",
+"after": "2025-05-12",
+"F": 103635.0,
+"S": 104685.0,
+"gap": 0.010132,
+"fill_date": "2025-05-12",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-05-23",
+"after": "2025-05-27",
+"F": 108885.0,
+"S": 107540.0,
+"gap": -0.012352,
+"fill_date": "2025-05-27",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-05-30",
+"after": "2025-06-02",
+"F": 105462.0,
+"S": 105835.0,
+"gap": 0.003537,
+"fill_date": "2025-06-02",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2025-06-06",
+"after": "2025-06-09",
+"F": 104770.0,
+"S": 106550.0,
+"gap": 0.01699,
+"fill_date": "2025-06-13",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": false
+},
+{
+"before": "2025-06-13",
+"after": "2025-06-16",
+"F": 105380.0,
+"S": 105080.0,
+"gap": -0.002847,
+"fill_date": "2025-06-16",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-06-20",
+"after": "2025-06-23",
+"F": 103420.0,
+"S": 99640.0,
+"gap": -0.03655,
+"fill_date": "2025-06-23",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-06-27",
+"after": "2025-06-30",
+"F": 106689.0,
+"S": 108300.0,
+"gap": 0.0151,
+"fill_date": "2025-07-01",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": true
+},
+{
+"before": "2025-07-04",
+"after": "2025-07-07",
+"F": 108125.0,
+"S": 109640.0,
+"gap": 0.014012,
+"fill_date": "2025-07-07",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-07-11",
+"after": "2025-07-14",
+"F": 118530.0,
+"S": 119265.0,
+"gap": 0.006201,
+"fill_date": "2025-07-15",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2025-07-18",
+"after": "2025-07-21",
+"F": 117565.0,
+"S": 118225.0,
+"gap": 0.005614,
+"fill_date": "2025-07-21",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-07-25",
+"after": "2025-07-28",
+"F": 115485.0,
+"S": 120065.0,
+"gap": 0.039659,
+"fill_date": "2025-08-01",
+"sessions_to_fill": 4,
+"days_to_fill": 4,
+"expiry_weekend": true
+},
+{
+"before": "2025-08-01",
+"after": "2025-08-04",
+"F": 113570.0,
+"S": 114365.0,
+"gap": 0.007,
+"fill_date": "2025-08-05",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2025-08-08",
+"after": "2025-08-11",
+"F": 116955.0,
+"S": 119170.0,
+"gap": 0.018939,
+"fill_date": "2025-08-18",
+"sessions_to_fill": 5,
+"days_to_fill": 7,
+"expiry_weekend": false
+},
+{
+"before": "2025-08-15",
+"after": "2025-08-18",
+"F": 117235.0,
+"S": 117995.0,
+"gap": 0.006483,
+"fill_date": "2025-08-18",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-08-22",
+"after": "2025-08-25",
+"F": 116850.0,
+"S": 113450.0,
+"gap": -0.029097,
+"fill_date": "2025-09-12",
+"sessions_to_fill": 13,
+"days_to_fill": 18,
+"expiry_weekend": false
+},
+{
+"before": "2025-08-29",
+"after": "2025-09-02",
+"F": 108654.0,
+"S": 109545.0,
+"gap": 0.0082,
+"fill_date": "2025-09-02",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2025-09-05",
+"after": "2025-09-08",
+"F": 111955.0,
+"S": 111320.0,
+"gap": -0.005672,
+"fill_date": "2025-09-08",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-09-12",
+"after": "2025-09-15",
+"F": 117265.0,
+"S": 116625.0,
+"gap": -0.005458,
+"fill_date": "2025-09-16",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2025-09-19",
+"after": "2025-09-22",
+"F": 115265.0,
+"S": 115525.0,
+"gap": 0.002256,
+"fill_date": "2025-09-22",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-09-26",
+"after": "2025-09-29",
+"F": 109196.0,
+"S": 111355.0,
+"gap": 0.019772,
+"fill_date": "2025-10-16",
+"sessions_to_fill": 13,
+"days_to_fill": 17,
+"expiry_weekend": true
+},
+{
+"before": "2025-10-03",
+"after": "2025-10-06",
+"F": 123635.0,
+"S": 123755.0,
+"gap": 0.000971,
+"fill_date": "2025-10-07",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2025-10-10",
+"after": "2025-10-13",
+"F": 116990.0,
+"S": 115750.0,
+"gap": -0.010599,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2025-10-17",
+"after": "2025-10-20",
+"F": 106675.0,
+"S": 109100.0,
+"gap": 0.022733,
+"fill_date": "2025-10-30",
+"sessions_to_fill": 8,
+"days_to_fill": 10,
+"expiry_weekend": false
+},
+{
+"before": "2025-10-24",
+"after": "2025-10-27",
+"F": 110740.0,
+"S": 113495.0,
+"gap": 0.024878,
+"fill_date": "2025-10-29",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2025-10-31",
+"after": "2025-11-03",
+"F": 110431.0,
+"S": 110370.0,
+"gap": -0.000552,
+"fill_date": "2025-11-03",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2025-11-07",
+"after": "2025-11-10",
+"F": 104030.0,
+"S": 105120.0,
+"gap": 0.010478,
+"fill_date": "2025-11-11",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2025-11-14",
+"after": "2025-11-17",
+"F": 94365.0,
+"S": 94320.0,
+"gap": -0.000477,
+"fill_date": "2025-11-17",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-11-21",
+"after": "2025-11-24",
+"F": 84600.0,
+"S": 88220.0,
+"gap": 0.04279,
+"fill_date": "2025-12-01",
+"sessions_to_fill": 4,
+"days_to_fill": 7,
+"expiry_weekend": false
+},
+{
+"before": "2025-11-28",
+"after": "2025-12-01",
+"F": 92456.0,
+"S": 91620.0,
+"gap": -0.009042,
+"fill_date": "2025-12-02",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": true
+},
+{
+"before": "2025-12-05",
+"after": "2025-12-08",
+"F": 89600.0,
+"S": 89820.0,
+"gap": 0.002455,
+"fill_date": "2025-12-11",
+"sessions_to_fill": 3,
+"days_to_fill": 3,
+"expiry_weekend": false
+},
+{
+"before": "2025-12-12",
+"after": "2025-12-15",
+"F": 90440.0,
+"S": 88575.0,
+"gap": -0.020621,
+"fill_date": "2025-12-17",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2025-12-19",
+"after": "2025-12-22",
+"F": 88060.0,
+"S": 88570.0,
+"gap": 0.005792,
+"fill_date": "2025-12-22",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2025-12-26",
+"after": "2025-12-29",
+"F": 86923.0,
+"S": 88200.0,
+"gap": 0.014691,
+"fill_date": "2026-01-26",
+"sessions_to_fill": 18,
+"days_to_fill": 28,
+"expiry_weekend": true
+},
+{
+"before": "2026-01-02",
+"after": "2026-01-05",
+"F": 90190.0,
+"S": 91595.0,
+"gap": 0.015578,
+"fill_date": "2026-01-08",
+"sessions_to_fill": 3,
+"days_to_fill": 3,
+"expiry_weekend": false
+},
+{
+"before": "2026-01-09",
+"after": "2026-01-12",
+"F": 90405.0,
+"S": 90720.0,
+"gap": 0.003484,
+"fill_date": "2026-01-12",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-01-16",
+"after": "2026-01-20",
+"F": 95665.0,
+"S": 95340.0,
+"gap": -0.003397,
+"fill_date": null,
+"sessions_to_fill": null,
+"days_to_fill": null,
+"expiry_weekend": false
+},
+{
+"before": "2026-01-23",
+"after": "2026-01-26",
+"F": 89500.0,
+"S": 86560.0,
+"gap": -0.032849,
+"fill_date": "2026-01-27",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2026-01-30",
+"after": "2026-02-02",
+"F": 83005.0,
+"S": 77730.0,
+"gap": -0.06355,
+"fill_date": "2026-05-06",
+"sessions_to_fill": 65,
+"days_to_fill": 93,
+"expiry_weekend": true
+},
+{
+"before": "2026-02-06",
+"after": "2026-02-09",
+"F": 70260.0,
+"S": 71310.0,
+"gap": 0.014944,
+"fill_date": "2026-02-09",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-02-13",
+"after": "2026-02-17",
+"F": 68835.0,
+"S": 69120.0,
+"gap": 0.00414,
+"fill_date": "2026-02-17",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-02-20",
+"after": "2026-02-23",
+"F": 67825.0,
+"S": 67665.0,
+"gap": -0.002359,
+"fill_date": "2026-02-25",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2026-02-27",
+"after": "2026-03-02",
+"F": 66071.0,
+"S": 65405.0,
+"gap": -0.01008,
+"fill_date": "2026-03-02",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2026-03-06",
+"after": "2026-03-09",
+"F": 68295.0,
+"S": 67085.0,
+"gap": -0.017717,
+"fill_date": "2026-03-09",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-03-13",
+"after": "2026-03-16",
+"F": 71325.0,
+"S": 73930.0,
+"gap": 0.036523,
+"fill_date": "2026-03-18",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2026-03-20",
+"after": "2026-03-23",
+"F": 70220.0,
+"S": 67995.0,
+"gap": -0.031686,
+"fill_date": "2026-03-23",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-03-27",
+"after": "2026-03-30",
+"F": 66233.0,
+"S": 66765.0,
+"gap": 0.008032,
+"fill_date": "2026-03-30",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2026-04-02",
+"after": "2026-04-06",
+"F": 67180.0,
+"S": 67755.0,
+"gap": 0.008559,
+"fill_date": "2026-06-02",
+"sessions_to_fill": 40,
+"days_to_fill": 57,
+"expiry_weekend": false
+},
+{
+"before": "2026-04-10",
+"after": "2026-04-13",
+"F": 73485.0,
+"S": 71520.0,
+"gap": -0.02674,
+"fill_date": "2026-04-13",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-04-17",
+"after": "2026-04-20",
+"F": 77600.0,
+"S": 74600.0,
+"gap": -0.03866,
+"fill_date": "2026-04-22",
+"sessions_to_fill": 2,
+"days_to_fill": 2,
+"expiry_weekend": false
+},
+{
+"before": "2026-04-24",
+"after": "2026-04-27",
+"F": 77938.0,
+"S": 78690.0,
+"gap": 0.009649,
+"fill_date": "2026-04-27",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": true
+},
+{
+"before": "2026-05-01",
+"after": "2026-05-04",
+"F": 78775.0,
+"S": 78925.0,
+"gap": 0.001904,
+"fill_date": "2026-05-04",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+},
+{
+"before": "2026-05-08",
+"after": "2026-05-11",
+"F": 80385.0,
+"S": 80895.0,
+"gap": 0.006344,
+"fill_date": "2026-05-12",
+"sessions_to_fill": 1,
+"days_to_fill": 1,
+"expiry_weekend": false
+},
+{
+"before": "2026-05-15",
+"after": "2026-05-18",
+"F": 79210.0,
+"S": 78325.0,
+"gap": -0.011173,
+"fill_date": "2026-08-21",
+"sessions_to_fill": 66,
+"days_to_fill": 95,
+"expiry_weekend": false
+},
+{
+"before": "2026-05-22",
+"after": "2026-05-26",
+"F": 75775.0,
+"S": 76485.0,
+"gap": 0.00937,
+"fill_date": "2026-05-26",
+"sessions_to_fill": 0,
+"days_to_fill": 0,
+"expiry_weekend": false
+}
+]
+},
+"CME_all_years": {
+"spot_fill": {
+"gaps": 437,
+"filled_24h": 0.553776,
+"filled_same_week": 0.787185,
+"filled_4_weeks": 0.883295,
+"filled_ever": 0.967963,
+"median_hours_to_fill": 17.0,
+"median_abs_gap_pct": 1.180209,
+"share_gaps_under_0.3pct": 0.16476
+},
+"futures_fill": {
+"gaps": 431,
+"filled_first_session": 0.549884,
+"filled_same_week": 0.802784,
+"filled_4_weeks": 0.886311,
+"filled_ever": 0.958237,
+"median_days_to_fill": 0.0,
+"median_abs_gap_pct": 1.322594,
+"share_gaps_under_0.3pct": 0.160093
+},
+"futures_fill_no_expiry": {
+"gaps": 334,
+"filled_first_session": 0.55988,
+"filled_same_week": 0.814371,
+"filled_4_weeks": 0.883234,
+"filled_ever": 0.958084,
+"median_days_to_fill": 0.0,
+"median_abs_gap_pct": 1.187026,
+"share_gaps_under_0.3pct": 0.179641
+},
+"futures_unfilled": [
+{
+"before": "2023-03-10",
+"F": 19965.0,
+"S": 21250.0,
+"gap": 0.064363
+},
+{
+"before": "2020-07-24",
+"F": 9615.0,
+"S": 9925.0,
+"gap": 0.032241
+},
+{
+"before": "2020-04-24",
+"F": 7460.859863,
+"S": 7665.0,
+"gap": 0.027361
+},
+{
+"before": "2023-10-27",
+"F": 33980.050781,
+"S": 34785.0,
+"gap": 0.023689
+},
+{
+"before": "2020-10-09",
+"F": 11110.0,
+"S": 11360.0,
+"gap": 0.022502
+},
+{
+"before": "2024-01-26",
+"F": 41327.191406,
+"S": 42190.0,
+"gap": 0.020878
+},
+{
+"before": "2023-10-13",
+"F": 26840.0,
+"S": 27275.0,
+"gap": 0.016207
+},
+{
+"before": "2024-09-06",
+"F": 53695.0,
+"S": 54565.0,
+"gap": 0.016203
+},
+{
+"before": "2024-02-09",
+"F": 47770.0,
+"S": 48460.0,
+"gap": 0.014444
+},
+{
+"before": "2020-10-02",
+"F": 10550.0,
+"S": 10700.0,
+"gap": 0.014218
+},
+{
+"before": "2020-10-16",
+"F": 11360.0,
+"S": 11505.0,
+"gap": 0.012764
+},
+{
+"before": "2018-12-14",
+"F": 3145.0,
+"S": 3180.0,
+"gap": 0.011129
+},
+{
+"before": "2022-12-30",
+"F": 16498.080078,
+"S": 16675.0,
+"gap": 0.010724
+},
+{
+"before": "2025-10-10",
+"F": 116990.0,
+"S": 115750.0,
+"gap": -0.010599
+},
+{
+"before": "2019-02-15",
+"F": 3565.0,
+"S": 3600.0,
+"gap": 0.009818
+},
+{
+"before": "2023-10-20",
+"F": 29685.0,
+"S": 29860.0,
+"gap": 0.005895
+},
+{
+"before": "2023-01-06",
+"F": 16895.0,
+"S": 16980.0,
+"gap": 0.005031
+},
+{
+"before": "2026-01-16",
+"F": 95665.0,
+"S": 95340.0,
+"gap": -0.003397
+}
+]
+},
+"SOL": {
+"period": [
+"2022-12-01",
+"2026-11-29"
+],
+"days": 1460,
+"hold": {
+"trades": 0,
+"closed": 0,
+"open_at_end": 0,
+"trades_a_year": 0.0,
+"hit_rate_gross": null,
+"hit_rate_net": null,
+"avg_win": null,
+"avg_loss": null,
+"avg_trade": null,
+"median_trade": null,
+"total_return": 4.030552,
+"cagr": 0.498042,
+"max_dd": -0.762568,
+"end_2000": 10061.103035,
+"sharpe": 0.857477,
+"years": 3.997262
+},
+"hold_staked5": {
+"trades": 0,
+"closed": 0,
+"open_at_end": 0,
+"trades_a_year": 0.0,
+"hit_rate_gross": null,
+"hit_rate_net": null,
+"avg_win": null,
+"avg_loss": null,
+"avg_trade": null,
+"median_trade": null,
+"total_return": 5.114667,
+"cagr": 0.572997,
+"max_dd": -0.746021,
+"end_2000": 12229.33362,
+"sharpe": 0.90877,
+"years": 3.997262
+},
+"RSI": {
+"trades": 6,
+"closed": 5,
+"open_at_end": 1,
+"trades_a_year": 1.501027,
+"hit_rate_gross": 0.8,
+"hit_rate_net": 0.8,
+"avg_win": 0.304424,
+"avg_loss": -0.379703,
+"avg_trade": 0.167599,
+"median_trade": 0.156244,
+"total_return": 0.276659,
+"cagr": 0.063009,
+"max_dd": -0.539,
+"end_2000": 2553.317637,
+"sharpe": 0.364394,
+"years": 3.997262,
+"time_in_market": 0.343611,
+"trade_list": [
+{
+"in": "2022-12-29 open",
+"out": "2023-01-10 open",
+"open": false,
+"gross": 0.664959,
+"net": 0.659968,
+"days": 12
+},
+{
+"in": "2023-03-10 open",
+"out": "2023-07-09 open",
+"open": false,
+"gross": 0.258362,
+"net": 0.25459,
+"days": 121
+},
+{
+"in": "2025-02-25 open",
+"out": "2025-05-09 open",
+"open": false,
+"gross": 0.159721,
+"net": 0.156244,
+"days": 73
+},
+{
+"in": "2025-11-05 open",
+"out": "2026-05-11 open",
+"open": false,
+"gross": -0.377838,
+"net": -0.379703,
+"days": 187
+},
+{
+"in": "2026-06-03 open",
+"out": "2026-08-20 open",
+"open": false,
+"gross": 0.150344,
+"net": 0.146895,
+"days": 78
+},
+{
+"in": "2026-10-30 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.253633,
+"net": -0.254753,
+"days": 30
+}
+],
+"sens_same_close": {
+"total_return": 0.277009,
+"trades": 6,
+"end_2000": 2554.017521
+},
+"sens_zero_cost": {
+"total_return": 0.297915,
+"end_2000": 2595.829023
+},
+"sens_cash5": {
+"total_return": 0.451074,
+"end_2000": 2902.147614
+},
+"tests": {
+"d_cagr": -0.432083,
+"p_ret": 0.737326,
+"d_sharpe": -0.493083,
+"p_sharpe": 0.852515,
+"d_cagr_block1": -0.432083,
+"p_ret_block1": 0.755224,
+"d_sharpe_block1": -0.493083,
+"p_sharpe_block1": 0.858314,
+"d_cagr_block13": -0.432083,
+"p_ret_block13": 0.735426,
+"d_sharpe_block13": -0.493083,
+"p_sharpe_block13": 0.834017,
+"p_rand": 0.635436,
+"rand_median_total": 0.773783,
+"rand_median_end_2000": 3547.565767,
+"P": 0.852515,
+"passes": false
+}
+},
+"MACD": {
+"trades": 49,
+"closed": 48,
+"open_at_end": 1,
+"trades_a_year": 12.25839,
+"hit_rate_gross": 0.479167,
+"hit_rate_net": 0.479167,
+"avg_win": 0.23446,
+"avg_loss": -0.080972,
+"avg_trade": 0.070172,
+"median_trade": -0.022574,
+"total_return": 7.380965,
+"cagr": 0.702086,
+"max_dd": -0.632379,
+"end_2000": 16761.929537,
+"sharpe": 1.065994,
+"years": 3.997262,
+"time_in_market": 0.490922,
+"trade_list": [
+{
+"in": "2023-01-03 open",
+"out": "2023-01-29 open",
+"open": false,
+"gross": 1.12766,
+"net": 1.121281,
+"days": 26
+},
+{
+"in": "2023-02-20 open",
+"out": "2023-02-25 open",
+"open": false,
+"gross": -0.070882,
+"net": -0.073667,
+"days": 5
+},
+{
+"in": "2023-03-17 open",
+"out": "2023-03-29 open",
+"open": false,
+"gross": 0.039654,
+"net": 0.036538,
+"days": 12
+},
+{
+"in": "2023-03-30 open",
+"out": "2023-04-04 open",
+"open": false,
+"gross": -0.030806,
+"net": -0.033711,
+"days": 5
+},
+{
+"in": "2023-04-05 open",
+"out": "2023-04-08 open",
+"open": false,
+"gross": -0.022477,
+"net": -0.025408,
+"days": 3
+},
+{
+"in": "2023-04-12 open",
+"out": "2023-04-22 open",
+"open": false,
+"gross": -0.07525,
+"net": -0.078022,
+"days": 10
+},
+{
+"in": "2023-05-29 open",
+"out": "2023-06-08 open",
+"open": false,
+"gross": -0.104277,
+"net": -0.106962,
+"days": 10
+},
+{
+"in": "2023-06-21 open",
+"out": "2023-07-23 open",
+"open": false,
+"gross": 0.472673,
+"net": 0.468258,
+"days": 32
+},
+{
+"in": "2023-08-13 open",
+"out": "2023-08-14 open",
+"open": false,
+"gross": -0.0277,
+"net": -0.030614,
+"days": 1
+},
+{
+"in": "2023-08-15 open",
+"out": "2023-08-16 open",
+"open": false,
+"gross": -0.050814,
+"net": -0.053659,
+"days": 1
+},
+{
+"in": "2023-09-08 open",
+"out": "2023-09-11 open",
+"open": false,
+"gross": -0.084839,
+"net": -0.087583,
+"days": 3
+},
+{
+"in": "2023-09-16 open",
+"out": "2023-10-12 open",
+"open": false,
+"gross": 0.149347,
+"net": 0.145902,
+"days": 26
+},
+{
+"in": "2023-10-18 open",
+"out": "2023-11-22 open",
+"open": false,
+"gross": 1.157477,
+"net": 1.151009,
+"days": 35
+},
+{
+"in": "2023-12-09 open",
+"out": "2023-12-18 open",
+"open": false,
+"gross": -0.054451,
+"net": -0.057285,
+"days": 9
+},
+{
+"in": "2023-12-21 open",
+"out": "2024-01-01 open",
+"open": false,
+"gross": 0.237169,
+"net": 0.23346,
+"days": 11
+},
+{
+"in": "2024-01-30 open",
+"out": "2024-02-21 open",
+"open": false,
+"gross": 0.065408,
+"net": 0.062214,
+"days": 22
+},
+{
+"in": "2024-02-29 open",
+"out": "2024-03-24 open",
+"open": false,
+"gross": 0.450475,
+"net": 0.446127,
+"days": 24
+},
+{
+"in": "2024-04-24 open",
+"out": "2024-04-27 open",
+"open": false,
+"gross": -0.100291,
+"net": -0.102988,
+"days": 3
+},
+{
+"in": "2024-05-04 open",
+"out": "2024-05-29 open",
+"open": false,
+"gross": 0.173834,
+"net": 0.170316,
+"days": 25
+},
+{
+"in": "2024-06-28 open",
+"out": "2024-08-01 open",
+"open": false,
+"gross": 0.146884,
+"net": 0.143446,
+"days": 34
+},
+{
+"in": "2024-08-24 open",
+"out": "2024-08-31 open",
+"open": false,
+"gross": -0.099693,
+"net": -0.102392,
+"days": 7
+},
+{
+"in": "2024-09-11 open",
+"out": "2024-10-03 open",
+"open": false,
+"gross": 0.033471,
+"net": 0.030373,
+"days": 22
+},
+{
+"in": "2024-10-15 open",
+"out": "2024-11-02 open",
+"open": false,
+"gross": 0.054064,
+"net": 0.050905,
+"days": 18
+},
+{
+"in": "2024-11-08 open",
+"out": "2024-11-27 open",
+"open": false,
+"gross": 0.174832,
+"net": 0.17131,
+"days": 19
+},
+{
+"in": "2025-01-02 open",
+"out": "2025-01-11 open",
+"open": false,
+"gross": -0.03392,
+"net": -0.036816,
+"days": 9
+},
+{
+"in": "2025-01-16 open",
+"out": "2025-01-29 open",
+"open": false,
+"gross": 0.102983,
+"net": 0.099676,
+"days": 13
+},
+{
+"in": "2025-03-03 open",
+"out": "2025-03-10 open",
+"open": false,
+"gross": -0.292077,
+"net": -0.294199,
+"days": 7
+},
+{
+"in": "2025-03-15 open",
+"out": "2025-04-04 open",
+"open": false,
+"gross": -0.122519,
+"net": -0.12515,
+"days": 20
+},
+{
+"in": "2025-04-12 open",
+"out": "2025-05-05 open",
+"open": false,
+"gross": 0.18557,
+"net": 0.182016,
+"days": 23
+},
+{
+"in": "2025-05-09 open",
+"out": "2025-05-18 open",
+"open": false,
+"gross": 0.008999,
+"net": 0.005974,
+"days": 9
+},
+{
+"in": "2025-06-12 open",
+"out": "2025-06-13 open",
+"open": false,
+"gross": -0.053796,
+"net": -0.056632,
+"days": 1
+},
+{
+"in": "2025-06-29 open",
+"out": "2025-07-29 open",
+"open": false,
+"gross": 0.214755,
+"net": 0.211113,
+"days": 30
+},
+{
+"in": "2025-08-11 open",
+"out": "2025-08-12 open",
+"open": false,
+"gross": -0.042919,
+"net": -0.045788,
+"days": 1
+},
+{
+"in": "2025-08-13 open",
+"out": "2025-08-20 open",
+"open": false,
+"gross": -0.081087,
+"net": -0.083841,
+"days": 7
+},
+{
+"in": "2025-08-23 open",
+"out": "2025-09-02 open",
+"open": false,
+"gross": -0.016792,
+"net": -0.019739,
+"days": 10
+},
+{
+"in": "2025-09-03 open",
+"out": "2025-09-05 open",
+"open": false,
+"gross": -0.034917,
+"net": -0.03781,
+"days": 2
+},
+{
+"in": "2025-09-10 open",
+"out": "2025-09-22 open",
+"open": false,
+"gross": 0.087193,
+"net": 0.083934,
+"days": 12
+},
+{
+"in": "2025-10-04 open",
+"out": "2025-10-11 open",
+"open": false,
+"gross": -0.190732,
+"net": -0.193158,
+"days": 7
+},
+{
+"in": "2025-10-26 open",
+"out": "2025-11-04 open",
+"open": false,
+"gross": -0.143314,
+"net": -0.145882,
+"days": 9
+},
+{
+"in": "2025-11-25 open",
+"out": "2025-12-18 open",
+"open": false,
+"gross": -0.109442,
+"net": -0.112111,
+"days": 23
+},
+{
+"in": "2025-12-22 open",
+"out": "2025-12-26 open",
+"open": false,
+"gross": -0.047449,
+"net": -0.050305,
+"days": 4
+},
+{
+"in": "2025-12-27 open",
+"out": "2026-01-20 open",
+"open": false,
+"gross": 0.091355,
+"net": 0.088084,
+"days": 24
+},
+{
+"in": "2026-02-16 open",
+"out": "2026-03-28 open",
+"open": false,
+"gross": -0.035287,
+"net": -0.038179,
+"days": 40
+},
+{
+"in": "2026-04-09 open",
+"out": "2026-04-29 open",
+"open": false,
+"gross": 0.018169,
+"net": 0.015116,
+"days": 20
+},
+{
+"in": "2026-05-07 open",
+"out": "2026-05-17 open",
+"open": false,
+"gross": -0.029498,
+"net": -0.032407,
+"days": 10
+},
+{
+"in": "2026-06-15 open",
+"out": "2026-07-13 open",
+"open": false,
+"gross": 0.078973,
+"net": 0.075739,
+"days": 28
+},
+{
+"in": "2026-08-09 open",
+"out": "2026-09-05 open",
+"open": false,
+"gross": 0.340831,
+"net": 0.336812,
+"days": 27
+},
+{
+"in": "2026-09-20 open",
+"out": "2026-10-02 open",
+"open": false,
+"gross": 0.06618,
+"net": 0.062984,
+"days": 12
+},
+{
+"in": "2026-11-24 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.008748,
+"net": -0.010234,
+"days": 5
+}
+],
+"sens_same_close": {
+"total_return": 7.398453,
+"trades": 49,
+"end_2000": 16796.90555
+},
+"sens_zero_cost": {
+"total_return": 8.694631,
+"end_2000": 19389.262824
+},
+"sens_cash5": {
+"total_return": 8.256084,
+"end_2000": 18512.168565
+},
+"tests": {
+"d_cagr": 0.202409,
+"p_ret": 0.266073,
+"d_sharpe": 0.208517,
+"p_sharpe": 0.227477,
+"d_cagr_block1": 0.202409,
+"p_ret_block1": 0.270273,
+"d_sharpe_block1": 0.208517,
+"p_sharpe_block1": 0.229877,
+"d_cagr_block13": 0.202409,
+"p_ret_block13": 0.274973,
+"d_sharpe_block13": 0.208517,
+"p_sharpe_block13": 0.234577,
+"p_rand": 0.048495,
+"rand_median_total": 0.986404,
+"rand_median_end_2000": 3972.808486,
+"P": 0.266073,
+"passes": false
+}
+},
+"BB": {
+"trades": 24,
+"closed": 23,
+"open_at_end": 1,
+"trades_a_year": 6.00411,
+"hit_rate_gross": 0.608696,
+"hit_rate_net": 0.565217,
+"avg_win": 0.110518,
+"avg_loss": -0.083427,
+"avg_trade": 0.026194,
+"median_trade": 0.053937,
+"total_return": -0.003272,
+"cagr": -0.00082,
+"max_dd": -0.587267,
+"end_2000": 1993.455673,
+"sharpe": 0.198409,
+"years": 3.997262,
+"time_in_market": 0.288112,
+"trade_list": [
+{
+"in": "2022-12-17 open",
+"out": "2023-01-04 open",
+"open": false,
+"gross": 0.091429,
+"net": 0.088157,
+"days": 18
+},
+{
+"in": "2023-02-10 open",
+"out": "2023-02-16 open",
+"open": false,
+"gross": 0.165039,
+"net": 0.161547,
+"days": 6
+},
+{
+"in": "2023-03-09 open",
+"out": "2023-03-18 open",
+"open": false,
+"gross": 0.173275,
+"net": 0.169758,
+"days": 9
+},
+{
+"in": "2023-05-09 open",
+"out": "2023-05-28 open",
+"open": false,
+"gross": -0.010179,
+"net": -0.013147,
+"days": 19
+},
+{
+"in": "2023-06-08 open",
+"out": "2023-06-24 open",
+"open": false,
+"gross": -0.080472,
+"net": -0.083229,
+"days": 16
+},
+{
+"in": "2023-08-18 open",
+"out": "2023-09-19 open",
+"open": false,
+"gross": -0.093216,
+"net": -0.095935,
+"days": 32
+},
+{
+"in": "2024-01-23 open",
+"out": "2024-01-28 open",
+"open": false,
+"gross": 0.124404,
+"net": 0.121033,
+"days": 5
+},
+{
+"in": "2024-04-13 open",
+"out": "2024-05-04 open",
+"open": false,
+"gross": -0.061765,
+"net": -0.064578,
+"days": 21
+},
+{
+"in": "2024-06-12 open",
+"out": "2024-06-28 open",
+"open": false,
+"gross": 0.002679,
+"net": -0.000327,
+"days": 16
+},
+{
+"in": "2024-08-04 open",
+"out": "2024-08-24 open",
+"open": false,
+"gross": 0.075353,
+"net": 0.072129,
+"days": 20
+},
+{
+"in": "2024-09-02 open",
+"out": "2024-09-14 open",
+"open": false,
+"gross": 0.081868,
+"net": 0.078625,
+"days": 12
+},
+{
+"in": "2024-12-10 open",
+"out": "2025-01-03 open",
+"open": false,
+"gross": -0.038408,
+"net": -0.041291,
+"days": 24
+},
+{
+"in": "2025-02-07 open",
+"out": "2025-03-03 open",
+"open": false,
+"gross": -0.057036,
+"net": -0.059863,
+"days": 24
+},
+{
+"in": "2025-04-03 open",
+"out": "2025-04-13 open",
+"open": false,
+"gross": 0.126214,
+"net": 0.122837,
+"days": 10
+},
+{
+"in": "2025-05-31 open",
+"out": "2025-06-11 open",
+"open": false,
+"gross": 0.057106,
+"net": 0.053937,
+"days": 11
+},
+{
+"in": "2025-06-22 open",
+"out": "2025-06-29 open",
+"open": false,
+"gross": 0.112973,
+"net": 0.109637,
+"days": 7
+},
+{
+"in": "2025-09-26 open",
+"out": "2025-10-03 open",
+"open": false,
+"gross": 0.217973,
+"net": 0.214322,
+"days": 7
+},
+{
+"in": "2025-10-11 open",
+"out": "2025-10-27 open",
+"open": false,
+"gross": 0.061561,
+"net": 0.058379,
+"days": 16
+},
+{
+"in": "2025-11-04 open",
+"out": "2025-12-03 open",
+"open": false,
+"gross": -0.16494,
+"net": -0.167444,
+"days": 29
+},
+{
+"in": "2025-12-18 open",
+"out": "2026-01-02 open",
+"open": false,
+"gross": 0.029445,
+"net": 0.026359,
+"days": 15
+},
+{
+"in": "2026-01-21 open",
+"out": "2026-02-26 open",
+"open": false,
+"gross": -0.300135,
+"net": -0.302233,
+"days": 36
+},
+{
+"in": "2026-06-03 open",
+"out": "2026-06-16 open",
+"open": false,
+"gross": -0.003233,
+"net": -0.006221,
+"days": 13
+},
+{
+"in": "2026-09-16 open",
+"out": "2026-09-19 open",
+"open": false,
+"gross": 0.163501,
+"net": 0.160013,
+"days": 3
+},
+{
+"in": "2026-10-09 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.34875,
+"net": -0.349727,
+"days": 51
+}
+],
+"sens_same_close": {
+"total_return": -0.002981,
+"trades": 24,
+"end_2000": 1994.037846
+},
+"sens_zero_cost": {
+"total_return": 0.06959,
+"end_2000": 2139.180004
+},
+"sens_cash5": {
+"total_return": 0.145232,
+"end_2000": 2290.464259
+},
+"tests": {
+"d_cagr": -0.495552,
+"p_ret": 0.752325,
+"d_sharpe": -0.659068,
+"p_sharpe": 0.910309,
+"d_cagr_block1": -0.495552,
+"p_ret_block1": 0.765423,
+"d_sharpe_block1": -0.659068,
+"p_sharpe_block1": 0.906309,
+"d_cagr_block13": -0.495552,
+"p_ret_block13": 0.753425,
+"d_sharpe_block13": -0.659068,
+"p_sharpe_block13": 0.90361,
+"p_rand": 0.694731,
+"rand_median_total": 0.498813,
+"rand_median_end_2000": 2997.62623,
+"P": 0.910309,
+"passes": false
+}
+},
+"DIP": {
+"trades": 3,
+"closed": 2,
+"open_at_end": 1,
+"trades_a_year": 0.750514,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 7.920298,
+"avg_loss": null,
+"avg_trade": 7.920298,
+"median_trade": 7.920298,
+"total_return": 4.740588,
+"cagr": 0.54835,
+"max_dd": -0.748687,
+"end_2000": 11481.176673,
+"sharpe": 0.891511,
+"years": 3.997262,
+"time_in_market": 0.987667,
+"trade_list": [
+{
+"in": "2022-12-01 open",
+"out": "2024-11-18 open",
+"open": false,
+"gross": 15.758645,
+"net": 15.708407,
+"days": 718
+},
+{
+"in": "2024-11-27 open",
+"out": "2025-01-19 open",
+"open": false,
+"gross": 0.135593,
+"net": 0.132189,
+"days": 53
+},
+{
+"in": "2025-01-28 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.696083,
+"net": -0.696539,
+"days": 670
+}
+],
+"sens_same_close": {
+"total_return": 5.021288,
+"trades": 3,
+"end_2000": 12042.57584
+},
+"sens_zero_cost": {
+"total_return": 4.783837,
+"end_2000": 11567.674348
+},
+"sens_cash5": {
+"total_return": 4.754417,
+"end_2000": 11508.834681
+},
+"tests": {
+"d_cagr": 0.049918,
+"p_ret": 0.164184,
+"d_sharpe": 0.034034,
+"p_sharpe": 0.127187,
+"d_cagr_block1": 0.049918,
+"p_ret_block1": 0.186181,
+"d_sharpe_block1": 0.034034,
+"p_sharpe_block1": 0.158784,
+"d_cagr_block13": 0.049918,
+"p_ret_block13": 0.149885,
+"d_sharpe_block13": 0.034034,
+"p_sharpe_block13": 0.138786,
+"p_rand": 0.067493,
+"rand_median_total": 4.103863,
+"rand_median_end_2000": 10207.72526,
+"P": 0.164184,
+"passes": false
+}
+},
+"RSI_CROSS": {
+"trades": 6,
+"closed": 5,
+"open_at_end": 1,
+"trades_a_year": 1.501027,
+"hit_rate_gross": 0.8,
+"hit_rate_net": 0.8,
+"avg_win": 0.427658,
+"avg_loss": -0.421092,
+"avg_trade": 0.257908,
+"median_trade": 0.188423,
+"total_return": 0.657106,
+"cagr": 0.134684,
+"max_dd": -0.540204,
+"end_2000": 3314.211257,
+"sharpe": 0.483491,
+"years": 3.997262,
+"time_in_market": 0.349092,
+"trade_list": [
+{
+"in": "2023-01-03 open",
+"out": "2023-01-19 open",
+"open": false,
+"gross": 0.842199,
+"net": 0.836676,
+"days": 16
+},
+{
+"in": "2023-03-11 open",
+"out": "2023-07-10 open",
+"open": false,
+"gross": 0.173363,
+"net": 0.169845,
+"days": 121
+},
+{
+"in": "2025-03-01 open",
+"out": "2025-05-15 open",
+"open": false,
+"gross": 0.191996,
+"net": 0.188423,
+"days": 75
+},
+{
+"in": "2025-11-06 open",
+"out": "2026-05-13 open",
+"open": false,
+"gross": -0.419351,
+"net": -0.421092,
+"days": 188
+},
+{
+"in": "2026-06-12 open",
+"out": "2026-08-31 open",
+"open": false,
+"gross": 0.520245,
+"net": 0.515688,
+"days": 80
+},
+{
+"in": "2026-10-31 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.259286,
+"net": -0.260397,
+"days": 29
+}
+]
+},
+"MACD_BELOW0": {
+"trades": 29,
+"closed": 28,
+"open_at_end": 1,
+"trades_a_year": 7.254966,
+"hit_rate_gross": 0.5,
+"hit_rate_net": 0.5,
+"avg_win": 0.223191,
+"avg_loss": -0.094166,
+"avg_trade": 0.064513,
+"median_trade": -0.005146,
+"total_return": 2.031418,
+"cagr": 0.319757,
+"max_dd": -0.489383,
+"end_2000": 6062.835599,
+"sharpe": 0.747098,
+"years": 3.997262,
+"time_in_market": 0.336759,
+"trade_list": [
+{
+"in": "2023-01-03 open",
+"out": "2023-01-29 open",
+"open": false,
+"gross": 1.12766,
+"net": 1.121281,
+"days": 26
+},
+{
+"in": "2023-03-17 open",
+"out": "2023-03-29 open",
+"open": false,
+"gross": 0.039654,
+"net": 0.036538,
+"days": 12
+},
+{
+"in": "2023-03-30 open",
+"out": "2023-04-04 open",
+"open": false,
+"gross": -0.030806,
+"net": -0.033711,
+"days": 5
+},
+{
+"in": "2023-04-05 open",
+"out": "2023-04-08 open",
+"open": false,
+"gross": -0.022477,
+"net": -0.025408,
+"days": 3
+},
+{
+"in": "2023-05-29 open",
+"out": "2023-06-08 open",
+"open": false,
+"gross": -0.104277,
+"net": -0.106962,
+"days": 10
+},
+{
+"in": "2023-06-21 open",
+"out": "2023-07-23 open",
+"open": false,
+"gross": 0.472673,
+"net": 0.468258,
+"days": 32
+},
+{
+"in": "2023-09-08 open",
+"out": "2023-09-11 open",
+"open": false,
+"gross": -0.084839,
+"net": -0.087583,
+"days": 3
+},
+{
+"in": "2023-09-16 open",
+"out": "2023-10-12 open",
+"open": false,
+"gross": 0.149347,
+"net": 0.145902,
+"days": 26
+},
+{
+"in": "2024-04-24 open",
+"out": "2024-04-27 open",
+"open": false,
+"gross": -0.100291,
+"net": -0.102988,
+"days": 3
+},
+{
+"in": "2024-05-04 open",
+"out": "2024-05-29 open",
+"open": false,
+"gross": 0.173834,
+"net": 0.170316,
+"days": 25
+},
+{
+"in": "2024-06-28 open",
+"out": "2024-08-01 open",
+"open": false,
+"gross": 0.146884,
+"net": 0.143446,
+"days": 34
+},
+{
+"in": "2024-08-24 open",
+"out": "2024-08-31 open",
+"open": false,
+"gross": -0.099693,
+"net": -0.102392,
+"days": 7
+},
+{
+"in": "2024-09-11 open",
+"out": "2024-10-03 open",
+"open": false,
+"gross": 0.033471,
+"net": 0.030373,
+"days": 22
+},
+{
+"in": "2025-01-02 open",
+"out": "2025-01-11 open",
+"open": false,
+"gross": -0.03392,
+"net": -0.036816,
+"days": 9
+},
+{
+"in": "2025-01-16 open",
+"out": "2025-01-29 open",
+"open": false,
+"gross": 0.102983,
+"net": 0.099676,
+"days": 13
+},
+{
+"in": "2025-03-03 open",
+"out": "2025-03-10 open",
+"open": false,
+"gross": -0.292077,
+"net": -0.294199,
+"days": 7
+},
+{
+"in": "2025-03-15 open",
+"out": "2025-04-04 open",
+"open": false,
+"gross": -0.122519,
+"net": -0.12515,
+"days": 20
+},
+{
+"in": "2025-04-12 open",
+"out": "2025-05-05 open",
+"open": false,
+"gross": 0.18557,
+"net": 0.182016,
+"days": 23
+},
+{
+"in": "2025-06-12 open",
+"out": "2025-06-13 open",
+"open": false,
+"gross": -0.053796,
+"net": -0.056632,
+"days": 1
+},
+{
+"in": "2025-06-29 open",
+"out": "2025-07-29 open",
+"open": false,
+"gross": 0.214755,
+"net": 0.211113,
+"days": 30
+},
+{
+"in": "2025-10-26 open",
+"out": "2025-11-04 open",
+"open": false,
+"gross": -0.143314,
+"net": -0.145882,
+"days": 9
+},
+{
+"in": "2025-11-25 open",
+"out": "2025-12-18 open",
+"open": false,
+"gross": -0.109442,
+"net": -0.112111,
+"days": 23
+},
+{
+"in": "2025-12-22 open",
+"out": "2025-12-26 open",
+"open": false,
+"gross": -0.047449,
+"net": -0.050305,
+"days": 4
+},
+{
+"in": "2025-12-27 open",
+"out": "2026-01-20 open",
+"open": false,
+"gross": 0.091355,
+"net": 0.088084,
+"days": 24
+},
+{
+"in": "2026-02-16 open",
+"out": "2026-03-28 open",
+"open": false,
+"gross": -0.035287,
+"net": -0.038179,
+"days": 40
+},
+{
+"in": "2026-04-09 open",
+"out": "2026-04-29 open",
+"open": false,
+"gross": 0.018169,
+"net": 0.015116,
+"days": 20
+},
+{
+"in": "2026-06-15 open",
+"out": "2026-07-13 open",
+"open": false,
+"gross": 0.078973,
+"net": 0.075739,
+"days": 28
+},
+{
+"in": "2026-08-09 open",
+"out": "2026-09-05 open",
+"open": false,
+"gross": 0.340831,
+"net": 0.336812,
+"days": 27
+},
+{
+"in": "2026-11-24 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.008748,
+"net": -0.010234,
+"days": 5
+}
+]
+},
+"BB_UPPER": {
+"trades": 16,
+"closed": 15,
+"open_at_end": 1,
+"trades_a_year": 4.00274,
+"hit_rate_gross": 0.666667,
+"hit_rate_net": 0.6,
+"avg_win": 0.153757,
+"avg_loss": -0.146333,
+"avg_trade": 0.033721,
+"median_trade": 0.040385,
+"total_return": -0.182352,
+"cagr": -0.049118,
+"max_dd": -0.693227,
+"end_2000": 1635.29513,
+"sharpe": 0.199054,
+"years": 3.997262,
+"time_in_market": 0.490236,
+"trade_list": [
+{
+"in": "2022-12-17 open",
+"out": "2023-01-10 open",
+"open": false,
+"gross": 0.326531,
+"net": 0.322554,
+"days": 24
+},
+{
+"in": "2023-02-10 open",
+"out": "2023-04-12 open",
+"open": false,
+"gross": 0.122559,
+"net": 0.119193,
+"days": 61
+},
+{
+"in": "2023-05-09 open",
+"out": "2023-06-30 open",
+"open": false,
+"gross": -0.127484,
+"net": -0.1301,
+"days": 52
+},
+{
+"in": "2023-08-18 open",
+"out": "2023-10-01 open",
+"open": false,
+"gross": -0.013844,
+"net": -0.0168,
+"days": 44
+},
+{
+"in": "2024-01-23 open",
+"out": "2024-02-15 open",
+"open": false,
+"gross": 0.395157,
+"net": 0.390975,
+"days": 23
+},
+{
+"in": "2024-04-13 open",
+"out": "2024-05-16 open",
+"open": false,
+"gross": 0.034996,
+"net": 0.031893,
+"days": 33
+},
+{
+"in": "2024-06-12 open",
+"out": "2024-07-16 open",
+"open": false,
+"gross": 0.067377,
+"net": 0.064177,
+"days": 34
+},
+{
+"in": "2024-08-04 open",
+"out": "2024-09-20 open",
+"open": false,
+"gross": 0.002456,
+"net": -0.000549,
+"days": 47
+},
+{
+"in": "2024-12-10 open",
+"out": "2025-01-19 open",
+"open": false,
+"gross": 0.209353,
+"net": 0.205727,
+"days": 40
+},
+{
+"in": "2025-02-07 open",
+"out": "2025-05-09 open",
+"open": false,
+"gross": -0.132275,
+"net": -0.134876,
+"days": 91
+},
+{
+"in": "2025-05-31 open",
+"out": "2025-07-11 open",
+"open": false,
+"gross": 0.052049,
+"net": 0.048895,
+"days": 41
+},
+{
+"in": "2025-09-26 open",
+"out": "2026-01-03 open",
+"open": false,
+"gross": -0.313651,
+"net": -0.315709,
+"days": 99
+},
+{
+"in": "2026-01-21 open",
+"out": "2026-03-05 open",
+"open": false,
+"gross": -0.2778,
+"net": -0.279965,
+"days": 43
+},
+{
+"in": "2026-06-03 open",
+"out": "2026-07-02 open",
+"open": false,
+"gross": 0.043513,
+"net": 0.040385,
+"days": 29
+},
+{
+"in": "2026-09-16 open",
+"out": "2026-09-19 open",
+"open": false,
+"gross": 0.163501,
+"net": 0.160013,
+"days": 3
+},
+{
+"in": "2026-10-09 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.34875,
+"net": -0.349727,
+"days": 51
+}
+]
+},
+"DIP20": {
+"trades": 3,
+"closed": 2,
+"open_at_end": 1,
+"trades_a_year": 0.750514,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 8.027985,
+"avg_loss": null,
+"avg_trade": 8.027985,
+"median_trade": 8.027985,
+"total_return": 6.886104,
+"cagr": 0.676367,
+"max_dd": -0.748687,
+"end_2000": 15772.208245,
+"sharpe": 0.97544,
+"years": 3.997262,
+"time_in_market": 0.967797,
+"trade_list": [
+{
+"in": "2022-12-01 open",
+"out": "2024-11-18 open",
+"open": false,
+"gross": 15.758645,
+"net": 15.708407,
+"days": 718
+},
+{
+"in": "2024-12-20 open",
+"out": "2025-01-19 open",
+"open": false,
+"gross": 0.351615,
+"net": 0.347563,
+"days": 30
+},
+{
+"in": "2025-02-03 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.649224,
+"net": -0.64975,
+"days": 664
+}
+]
+},
+"DIP_1Y": {
+"trades": 4,
+"closed": 3,
+"open_at_end": 1,
+"trades_a_year": 1.000685,
+"hit_rate_gross": 0.666667,
+"hit_rate_net": 0.666667,
+"avg_win": 1.964847,
+"avg_loss": -0.324905,
+"avg_trade": 1.201597,
+"median_trade": 0.757342,
+"total_return": 1.816702,
+"cagr": 0.295723,
+"max_dd": -0.764282,
+"end_2000": 5633.403071,
+"sharpe": 0.703748,
+"years": 3.997262,
+"time_in_market": 0.98013,
+"trade_list": [
+{
+"in": "2022-12-01 open",
+"out": "2023-12-01 open",
+"open": false,
+"gross": 3.184898,
+"net": 3.172352,
+"days": 365
+},
+{
+"in": "2023-12-28 open",
+"out": "2024-12-27 open",
+"open": false,
+"gross": 0.762626,
+"net": 0.757342,
+"days": 365
+},
+{
+"in": "2024-12-28 open",
+"out": "2025-12-28 open",
+"open": false,
+"gross": -0.322875,
+"net": -0.324905,
+"days": 365
+},
+{
+"in": "2025-12-29 open",
+"out": "2026-11-29 close",
+"open": true,
+"gross": -0.430111,
+"net": -0.430966,
+"days": 335
+}
+]
+}
+},
+"SPY": {
+"period": [
+"2017-01-03",
+"2026-11-27"
+],
+"days": 2490,
+"hold": {
+"trades": 0,
+"closed": 0,
+"open_at_end": 0,
+"trades_a_year": 0.0,
+"hit_rate_gross": null,
+"hit_rate_net": null,
+"avg_win": null,
+"avg_loss": null,
+"avg_trade": null,
+"median_trade": null,
+"total_return": 2.766134,
+"cagr": 0.143328,
+"max_dd": -0.337227,
+"end_2000": 7532.268081,
+"sharpe": 0.711987,
+"years": 9.900068
+},
+"RSI": {
+"trades": 10,
+"closed": 9,
+"open_at_end": 1,
+"trades_a_year": 1.010094,
+"hit_rate_gross": 0.888889,
+"hit_rate_net": 0.888889,
+"avg_win": 0.086152,
+"avg_loss": -0.010077,
+"avg_trade": 0.07546,
+"median_trade": 0.076413,
+"total_return": 1.241649,
+"cagr": 0.084952,
+"max_dd": -0.28711,
+"end_2000": 4483.297147,
+"sharpe": 0.491326,
+"years": 9.900068,
+"time_in_market": 0.329986,
+"trade_list": [
+{
+"in": "2018-02-06 open",
+"out": "2018-08-30 open",
+"open": false,
+"gross": 0.128793,
+"net": 0.128116,
+"days": 205
+},
+{
+"in": "2018-10-11 open",
+"out": "2019-02-20 open",
+"open": false,
+"gross": 0.008466,
+"net": 0.007861,
+"days": 132
+},
+{
+"in": "2019-08-06 open",
+"out": "2019-11-11 open",
+"open": false,
+"gross": 0.080188,
+"net": 0.07954,
+"days": 97
+},
+{
+"in": "2020-02-26 open",
+"out": "2020-06-08 open",
+"open": false,
+"gross": 0.025133,
+"net": 0.024518,
+"days": 103
+},
+{
+"in": "2022-01-24 open",
+"out": "2022-08-15 open",
+"open": false,
+"gross": -0.009483,
+"net": -0.010077,
+"days": 203
+},
+{
+"in": "2022-09-26 open",
+"out": "2023-06-13 open",
+"open": false,
+"gross": 0.198133,
+"net": 0.197414,
+"days": 260
+},
+{
+"in": "2023-10-04 open",
+"out": "2023-11-21 open",
+"open": false,
+"gross": 0.073708,
+"net": 0.073064,
+"days": 48
+},
+{
+"in": "2025-03-12 open",
+"out": "2025-07-01 open",
+"open": false,
+"gross": 0.102956,
+"net": 0.102294,
+"days": 111
+},
+{
+"in": "2026-03-23 open",
+"out": "2026-04-20 open",
+"open": false,
+"gross": 0.077059,
+"net": 0.076413,
+"days": 28
+},
+{
+"in": "2026-11-23 open",
+"out": "2026-11-27 close",
+"open": true,
+"gross": 0.005509,
+"net": 0.005207,
+"days": 4
+}
+],
+"sens_same_close": {
+"total_return": 1.387979,
+"trades": 10,
+"end_2000": 4775.957737
+},
+"sens_zero_cost": {
+"total_return": 1.254464,
+"end_2000": 4508.928766
+},
+"tests": {
+"d_cagr": -0.058101,
+"p_ret": 0.933607,
+"d_sharpe": -0.220661,
+"p_sharpe": 0.856814,
+"d_cagr_block1": -0.058101,
+"p_ret_block1": 0.920508,
+"d_sharpe_block1": -0.220661,
+"p_sharpe_block1": 0.841716,
+"d_cagr_block13": -0.058101,
+"p_ret_block13": 0.941206,
+"d_sharpe_block13": -0.220661,
+"p_sharpe_block13": 0.864314,
+"p_rand": 0.170383,
+"rand_median_total": 0.847696,
+"rand_median_end_2000": 3695.392201,
+"P": 0.933607,
+"passes": false
+}
+},
+"MACD": {
+"trades": 109,
+"closed": 109,
+"open_at_end": 0,
+"trades_a_year": 11.010025,
+"hit_rate_gross": 0.477064,
+"hit_rate_net": 0.46789,
+"avg_win": 0.029747,
+"avg_loss": -0.014782,
+"avg_trade": 0.006053,
+"median_trade": -0.002579,
+"total_return": 1.072091,
+"cagr": 0.076367,
+"max_dd": -0.147138,
+"end_2000": 4144.181371,
+"sharpe": 0.522229,
+"years": 9.900068,
+"time_in_market": 0.509339,
+"trade_list": [
+{
+"in": "2017-01-26 open",
+"out": "2017-02-01 open",
+"open": false,
+"gross": -0.008152,
+"net": -0.008747,
+"days": 6
+},
+{
+"in": "2017-02-10 open",
+"out": "2017-03-08 open",
+"open": false,
+"gross": 0.027446,
+"net": 0.026829,
+"days": 26
+},
+{
+"in": "2017-04-25 open",
+"out": "2017-05-18 open",
+"open": false,
+"gross": -0.009163,
+"net": -0.009758,
+"days": 23
+},
+{
+"in": "2017-05-26 open",
+"out": "2017-06-16 open",
+"open": false,
+"gross": 0.00999,
+"net": 0.009384,
+"days": 21
+},
+{
+"in": "2017-07-14 open",
+"out": "2017-08-04 open",
+"open": false,
+"gross": 0.012683,
+"net": 0.012076,
+"days": 21
+},
+{
+"in": "2017-09-01 open",
+"out": "2017-09-27 open",
+"open": false,
+"gross": 0.012911,
+"net": 0.012303,
+"days": 26
+},
+{
+"in": "2017-10-02 open",
+"out": "2017-10-26 open",
+"open": false,
+"gross": 0.017893,
+"net": 0.017283,
+"days": 24
+},
+{
+"in": "2017-11-07 open",
+"out": "2017-11-10 open",
+"open": false,
+"gross": -0.004788,
+"net": -0.005385,
+"days": 3
+},
+{
+"in": "2017-11-27 open",
+"out": "2017-12-22 open",
+"open": false,
+"gross": 0.03284,
+"net": 0.032221,
+"days": 25
+},
+{
+"in": "2018-01-05 open",
+"out": "2018-02-01 open",
+"open": false,
+"gross": 0.031412,
+"net": 0.030793,
+"days": 27
+},
+{
+"in": "2018-02-26 open",
+"out": "2018-03-05 open",
+"open": false,
+"gross": -0.029718,
+"net": -0.0303,
+"days": 7
+},
+{
+"in": "2018-03-06 open",
+"out": "2018-03-20 open",
+"open": false,
+"gross": -0.004673,
+"net": -0.00527,
+"days": 14
+},
+{
+"in": "2018-04-11 open",
+"out": "2018-05-03 open",
+"open": false,
+"gross": -0.004593,
+"net": -0.00519,
+"days": 22
+},
+{
+"in": "2018-05-08 open",
+"out": "2018-05-30 open",
+"open": false,
+"gross": 0.015009,
+"net": 0.0144,
+"days": 22
+},
+{
+"in": "2018-06-05 open",
+"out": "2018-06-19 open",
+"open": false,
+"gross": 0.00067,
+"net": 7e-05,
+"days": 14
+},
+{
+"in": "2018-07-10 open",
+"out": "2018-08-02 open",
+"open": false,
+"gross": 0.00352,
+"net": 0.002918,
+"days": 23
+},
+{
+"in": "2018-08-06 open",
+"out": "2018-08-14 open",
+"open": false,
+"gross": -0.002538,
+"net": -0.003137,
+"days": 8
+},
+{
+"in": "2018-08-23 open",
+"out": "2018-08-24 open",
+"open": false,
+"gross": 0.001644,
+"net": 0.001043,
+"days": 1
+},
+{
+"in": "2018-08-27 open",
+"out": "2018-09-07 open",
+"open": false,
+"gross": -0.006508,
+"net": -0.007104,
+"days": 11
+},
+{
+"in": "2018-09-21 open",
+"out": "2018-09-25 open",
+"open": false,
+"gross": -0.005323,
+"net": -0.005919,
+"days": 4
+},
+{
+"in": "2018-11-05 open",
+"out": "2018-11-21 open",
+"open": false,
+"gross": -0.024152,
+"net": -0.024738,
+"days": 16
+},
+{
+"in": "2018-11-29 open",
+"out": "2018-12-11 open",
+"open": false,
+"gross": -0.022104,
+"net": -0.02269,
+"days": 12
+},
+{
+"in": "2019-01-07 open",
+"out": "2019-03-01 open",
+"open": false,
+"gross": 0.109818,
+"net": 0.109153,
+"days": 53
+},
+{
+"in": "2019-03-22 open",
+"out": "2019-03-25 open",
+"open": false,
+"gross": -0.015359,
+"net": -0.01595,
+"days": 3
+},
+{
+"in": "2019-04-03 open",
+"out": "2019-04-23 open",
+"open": false,
+"gross": 0.011694,
+"net": 0.011087,
+"days": 20
+},
+{
+"in": "2019-04-24 open",
+"out": "2019-05-02 open",
+"open": false,
+"gross": -0.003791,
+"net": -0.004389,
+"days": 8
+},
+{
+"in": "2019-06-07 open",
+"out": "2019-07-19 open",
+"open": false,
+"gross": 0.054457,
+"net": 0.053824,
+"days": 42
+},
+{
+"in": "2019-08-22 open",
+"out": "2019-08-26 open",
+"open": false,
+"gross": -0.020325,
+"net": -0.020913,
+"days": 4
+},
+{
+"in": "2019-08-30 open",
+"out": "2019-09-25 open",
+"open": false,
+"gross": 0.010549,
+"net": 0.009943,
+"days": 26
+},
+{
+"in": "2019-10-16 open",
+"out": "2019-11-22 open",
+"open": false,
+"gross": 0.042632,
+"net": 0.042006,
+"days": 37
+},
+{
+"in": "2019-11-27 open",
+"out": "2019-12-03 open",
+"open": false,
+"gross": -0.018944,
+"net": -0.019533,
+"days": 6
+},
+{
+"in": "2019-12-16 open",
+"out": "2020-01-02 open",
+"open": false,
+"gross": 0.018499,
+"net": 0.017888,
+"days": 17
+},
+{
+"in": "2020-01-03 open",
+"out": "2020-01-06 open",
+"open": false,
+"gross": -0.002086,
+"net": -0.002685,
+"days": 3
+},
+{
+"in": "2020-01-10 open",
+"out": "2020-01-13 open",
+"open": false,
+"gross": -0.00275,
+"net": -0.003348,
+"days": 3
+},
+{
+"in": "2020-01-14 open",
+"out": "2020-01-27 open",
+"open": false,
+"gross": -0.013559,
+"net": -0.01415,
+"days": 13
+},
+{
+"in": "2020-02-07 open",
+"out": "2020-02-24 open",
+"open": false,
+"gross": -0.029085,
+"net": -0.029667,
+"days": 17
+},
+{
+"in": "2020-03-27 open",
+"out": "2020-05-14 open",
+"open": false,
+"gross": 0.101394,
+"net": 0.100733,
+"days": 48
+},
+{
+"in": "2020-05-20 open",
+"out": "2020-06-12 open",
+"open": false,
+"gross": 0.041985,
+"net": 0.04136,
+"days": 23
+},
+{
+"in": "2020-07-09 open",
+"out": "2020-07-29 open",
+"open": false,
+"gross": 0.016665,
+"net": 0.016055,
+"days": 20
+},
+{
+"in": "2020-08-04 open",
+"out": "2020-08-21 open",
+"open": false,
+"gross": 0.030684,
+"net": 0.030066,
+"days": 17
+},
+{
+"in": "2020-08-25 open",
+"out": "2020-09-08 open",
+"open": false,
+"gross": -0.019853,
+"net": -0.020441,
+"days": 14
+},
+{
+"in": "2020-10-02 open",
+"out": "2020-10-23 open",
+"open": false,
+"gross": 0.0429,
+"net": 0.042275,
+"days": 21
+},
+{
+"in": "2020-11-06 open",
+"out": "2020-12-11 open",
+"open": false,
+"gross": 0.04278,
+"net": 0.042154,
+"days": 35
+},
+{
+"in": "2021-01-08 open",
+"out": "2021-01-19 open",
+"open": false,
+"gross": -0.005912,
+"net": -0.006508,
+"days": 11
+},
+{
+"in": "2021-01-21 open",
+"out": "2021-01-28 open",
+"open": false,
+"gross": -0.021145,
+"net": -0.021732,
+"days": 7
+},
+{
+"in": "2021-02-08 open",
+"out": "2021-02-23 open",
+"open": false,
+"gross": -0.011843,
+"net": -0.012435,
+"days": 15
+},
+{
+"in": "2021-03-12 open",
+"out": "2021-03-24 open",
+"open": false,
+"gross": 0.00054,
+"net": -6e-05,
+"days": 12
+},
+{
+"in": "2021-03-30 open",
+"out": "2021-04-26 open",
+"open": false,
+"gross": 0.058364,
+"net": 0.057729,
+"days": 27
+},
+{
+"in": "2021-05-28 open",
+"out": "2021-06-18 open",
+"open": false,
+"gross": -0.005948,
+"net": -0.006545,
+"days": 21
+},
+{
+"in": "2021-06-28 open",
+"out": "2021-07-19 open",
+"open": false,
+"gross": -0.002294,
+"net": -0.002893,
+"days": 21
+},
+{
+"in": "2021-07-26 open",
+"out": "2021-08-03 open",
+"open": false,
+"gross": -0.00198,
+"net": -0.002579,
+"days": 8
+},
+{
+"in": "2021-08-04 open",
+"out": "2021-08-05 open",
+"open": false,
+"gross": 0.001001,
+"net": 0.0004,
+"days": 1
+},
+{
+"in": "2021-08-09 open",
+"out": "2021-08-19 open",
+"open": false,
+"gross": -0.01399,
+"net": -0.014581,
+"days": 10
+},
+{
+"in": "2021-08-26 open",
+"out": "2021-08-27 open",
+"open": false,
+"gross": -0.003321,
+"net": -0.003919,
+"days": 1
+},
+{
+"in": "2021-08-30 open",
+"out": "2021-09-09 open",
+"open": false,
+"gross": -0.000599,
+"net": -0.001198,
+"days": 10
+},
+{
+"in": "2021-10-11 open",
+"out": "2021-11-18 open",
+"open": false,
+"gross": 0.073383,
+"net": 0.072739,
+"days": 38
+},
+{
+"in": "2021-12-13 open",
+"out": "2021-12-20 open",
+"open": false,
+"gross": -0.029992,
+"net": -0.030574,
+"days": 7
+},
+{
+"in": "2021-12-27 open",
+"out": "2022-01-07 open",
+"open": false,
+"gross": -0.008706,
+"net": -0.009301,
+"days": 11
+},
+{
+"in": "2022-02-03 open",
+"out": "2022-02-18 open",
+"open": false,
+"gross": -0.030203,
+"net": -0.030785,
+"days": 15
+},
+{
+"in": "2022-03-03 open",
+"out": "2022-03-08 open",
+"open": false,
+"gross": -0.047336,
+"net": -0.047907,
+"days": 5
+},
+{
+"in": "2022-03-17 open",
+"out": "2022-04-08 open",
+"open": false,
+"gross": 0.036387,
+"net": 0.035765,
+"days": 22
+},
+{
+"in": "2022-05-25 open",
+"out": "2022-06-14 open",
+"open": false,
+"gross": -0.039408,
+"net": -0.039984,
+"days": 20
+},
+{
+"in": "2022-06-28 open",
+"out": "2022-08-23 open",
+"open": false,
+"gross": 0.058094,
+"net": 0.057459,
+"days": 56
+},
+{
+"in": "2022-10-06 open",
+"out": "2022-10-12 open",
+"open": false,
+"gross": -0.046456,
+"net": -0.047029,
+"days": 6
+},
+{
+"in": "2022-10-14 open",
+"out": "2022-12-07 open",
+"open": false,
+"gross": 0.066178,
+"net": 0.065539,
+"days": 54
+},
+{
+"in": "2023-01-10 open",
+"out": "2023-02-13 open",
+"open": false,
+"gross": 0.055442,
+"net": 0.054809,
+"days": 34
+},
+{
+"in": "2023-02-14 open",
+"out": "2023-02-15 open",
+"open": false,
+"gross": -0.002164,
+"net": -0.002763,
+"days": 1
+},
+{
+"in": "2023-03-22 open",
+"out": "2023-04-26 open",
+"open": false,
+"gross": 0.020039,
+"net": 0.019427,
+"days": 35
+},
+{
+"in": "2023-05-19 open",
+"out": "2023-05-25 open",
+"open": false,
+"gross": -0.012923,
+"net": -0.013516,
+"days": 6
+},
+{
+"in": "2023-05-30 open",
+"out": "2023-06-26 open",
+"open": false,
+"gross": 0.028883,
+"net": 0.028266,
+"days": 27
+},
+{
+"in": "2023-07-05 open",
+"out": "2023-07-07 open",
+"open": false,
+"gross": -0.007422,
+"net": -0.008018,
+"days": 2
+},
+{
+"in": "2023-07-14 open",
+"out": "2023-07-28 open",
+"open": false,
+"gross": 0.011987,
+"net": 0.01138,
+"days": 14
+},
+{
+"in": "2023-08-30 open",
+"out": "2023-09-19 open",
+"open": false,
+"gross": -0.011708,
+"net": -0.012301,
+"days": 20
+},
+{
+"in": "2023-10-10 open",
+"out": "2023-10-23 open",
+"open": false,
+"gross": -0.03079,
+"net": -0.031371,
+"days": 13
+},
+{
+"in": "2023-11-03 open",
+"out": "2023-12-07 open",
+"open": false,
+"gross": 0.054878,
+"net": 0.054245,
+"days": 34
+},
+{
+"in": "2023-12-13 open",
+"out": "2024-01-02 open",
+"open": false,
+"gross": 0.02064,
+"net": 0.020027,
+"days": 20
+},
+{
+"in": "2024-01-23 open",
+"out": "2024-02-20 open",
+"open": false,
+"gross": 0.028326,
+"net": 0.027709,
+"days": 28
+},
+{
+"in": "2024-02-26 open",
+"out": "2024-03-06 open",
+"open": false,
+"gross": 0.004427,
+"net": 0.003824,
+"days": 9
+},
+{
+"in": "2024-03-22 open",
+"out": "2024-03-26 open",
+"open": false,
+"gross": -0.001685,
+"net": -0.002284,
+"days": 4
+},
+{
+"in": "2024-05-06 open",
+"out": "2024-05-31 open",
+"open": false,
+"gross": 0.019153,
+"net": 0.018542,
+"days": 25
+},
+{
+"in": "2024-06-07 open",
+"out": "2024-06-27 open",
+"open": false,
+"gross": 0.025245,
+"net": 0.02463,
+"days": 20
+},
+{
+"in": "2024-07-08 open",
+"out": "2024-07-19 open",
+"open": false,
+"gross": -0.005437,
+"net": -0.006034,
+"days": 11
+},
+{
+"in": "2024-08-15 open",
+"out": "2024-09-05 open",
+"open": false,
+"gross": 0.00253,
+"net": 0.001928,
+"days": 21
+},
+{
+"in": "2024-09-16 open",
+"out": "2024-10-04 open",
+"open": false,
+"gross": 0.022021,
+"net": 0.021407,
+"days": 18
+},
+{
+"in": "2024-10-11 open",
+"out": "2024-10-24 open",
+"open": false,
+"gross": 0.006822,
+"net": 0.006218,
+"days": 13
+},
+{
+"in": "2024-11-08 open",
+"out": "2024-11-19 open",
+"open": false,
+"gross": -0.019223,
+"net": -0.019811,
+"days": 11
+},
+{
+"in": "2024-11-26 open",
+"out": "2024-12-11 open",
+"open": false,
+"gross": 0.011657,
+"net": 0.01105,
+"days": 15
+},
+{
+"in": "2025-01-21 open",
+"out": "2025-02-24 open",
+"open": false,
+"gross": 0.002248,
+"net": 0.001646,
+"days": 34
+},
+{
+"in": "2025-03-24 open",
+"out": "2025-04-04 open",
+"open": false,
+"gross": -0.082568,
+"net": -0.083119,
+"days": 11
+},
+{
+"in": "2025-04-16 open",
+"out": "2025-04-22 open",
+"open": false,
+"gross": -0.021705,
+"net": -0.022292,
+"days": 6
+},
+{
+"in": "2025-04-23 open",
+"out": "2025-05-29 open",
+"open": false,
+"gross": 0.097385,
+"net": 0.096727,
+"days": 36
+},
+{
+"in": "2025-06-11 open",
+"out": "2025-06-12 open",
+"open": false,
+"gross": -0.006918,
+"net": -0.007514,
+"days": 1
+},
+{
+"in": "2025-06-30 open",
+"out": "2025-07-16 open",
+"open": false,
+"gross": 0.010302,
+"net": 0.009695,
+"days": 16
+},
+{
+"in": "2025-07-28 open",
+"out": "2025-07-30 open",
+"open": false,
+"gross": -0.002447,
+"net": -0.003046,
+"days": 2
+},
+{
+"in": "2025-08-14 open",
+"out": "2025-08-20 open",
+"open": false,
+"gross": -0.005274,
+"net": -0.005871,
+"days": 6
+},
+{
+"in": "2025-08-29 open",
+"out": "2025-09-02 open",
+"open": false,
+"gross": -0.015398,
+"net": -0.015989,
+"days": 4
+},
+{
+"in": "2025-09-11 open",
+"out": "2025-09-26 open",
+"open": false,
+"gross": 0.010935,
+"net": 0.010328,
+"days": 15
+},
+{
+"in": "2025-10-03 open",
+"out": "2025-10-10 open",
+"open": false,
+"gross": 0.003194,
+"net": 0.002592,
+"days": 7
+},
+{
+"in": "2025-10-27 open",
+"out": "2025-11-06 open",
+"open": false,
+"gross": -0.009169,
+"net": -0.009763,
+"days": 10
+},
+{
+"in": "2025-12-01 open",
+"out": "2025-12-17 open",
+"open": false,
+"gross": 0.001591,
+"net": 0.00099,
+"days": 16
+},
+{
+"in": "2025-12-26 open",
+"out": "2026-01-02 open",
+"open": false,
+"gross": -0.007138,
+"net": -0.007734,
+"days": 7
+},
+{
+"in": "2026-01-07 open",
+"out": "2026-01-21 open",
+"open": false,
+"gross": -0.018116,
+"net": -0.018705,
+"days": 14
+},
+{
+"in": "2026-01-29 open",
+"out": "2026-02-04 open",
+"open": false,
+"gross": -0.008673,
+"net": -0.009268,
+"days": 6
+},
+{
+"in": "2026-02-26 open",
+"out": "2026-03-04 open",
+"open": false,
+"gross": -0.016804,
+"net": -0.017394,
+"days": 6
+},
+{
+"in": "2026-04-06 open",
+"out": "2026-05-19 open",
+"open": false,
+"gross": 0.120331,
+"net": 0.119659,
+"days": 43
+},
+{
+"in": "2026-07-07 open",
+"out": "2026-07-20 open",
+"open": false,
+"gross": -0.004212,
+"net": -0.004809,
+"days": 13
+},
+{
+"in": "2026-08-04 open",
+"out": "2026-08-21 open",
+"open": false,
+"gross": 0.007126,
+"net": 0.006521,
+"days": 17
+},
+{
+"in": "2026-09-23 open",
+"out": "2026-10-01 open",
+"open": false,
+"gross": -0.010909,
+"net": -0.011502,
+"days": 8
+},
+{
+"in": "2026-10-06 open",
+"out": "2026-10-16 open",
+"open": false,
+"gross": -0.00631,
+"net": -0.006906,
+"days": 10
+}
+],
+"sens_same_close": {
+"total_return": 1.211957,
+"trades": 109,
+"end_2000": 4423.913622
+},
+"sens_zero_cost": {
+"total_return": 1.212157,
+"end_2000": 4424.313314
+},
+"tests": {
+"d_cagr": -0.066647,
+"p_ret": 0.925307,
+"d_sharpe": -0.189758,
+"p_sharpe": 0.724428,
+"d_cagr_block1": -0.066647,
+"p_ret_block1": 0.90321,
+"d_sharpe_block1": -0.189758,
+"p_sharpe_block1": 0.733927,
+"d_cagr_block13": -0.066647,
+"p_ret_block13": 0.951405,
+"d_sharpe_block13": -0.189758,
+"p_sharpe_block13": 0.748025,
+"p_rand": 0.50095,
+"rand_median_total": 1.073182,
+"rand_median_end_2000": 4146.363784,
+"P": 0.925307,
+"passes": false
+}
+},
+"BB": {
+"trades": 46,
+"closed": 45,
+"open_at_end": 1,
+"trades_a_year": 4.646433,
+"hit_rate_gross": 0.866667,
+"hit_rate_net": 0.866667,
+"avg_win": 0.020191,
+"avg_loss": -0.035787,
+"avg_trade": 0.012727,
+"median_trade": 0.011899,
+"total_return": 1.031282,
+"cagr": 0.074206,
+"max_dd": -0.286433,
+"end_2000": 4062.564119,
+"sharpe": 0.458959,
+"years": 9.900068,
+"time_in_market": 0.189797,
+"trade_list": [
+{
+"in": "2017-03-22 open",
+"out": "2017-04-21 open",
+"open": false,
+"gross": 0.006331,
+"net": 0.005727,
+"days": 30
+},
+{
+"in": "2017-06-28 open",
+"out": "2017-06-29 open",
+"open": false,
+"gross": 0.004784,
+"net": 0.004181,
+"days": 1
+},
+{
+"in": "2017-06-30 open",
+"out": "2017-07-13 open",
+"open": false,
+"gross": 0.007182,
+"net": 0.006578,
+"days": 13
+},
+{
+"in": "2017-08-11 open",
+"out": "2017-08-17 open",
+"open": false,
+"gross": 0.009098,
+"net": 0.008492,
+"days": 6
+},
+{
+"in": "2017-08-18 open",
+"out": "2017-08-31 open",
+"open": false,
+"gross": 0.015727,
+"net": 0.015117,
+"days": 13
+},
+{
+"in": "2018-02-06 open",
+"out": "2018-02-26 open",
+"open": false,
+"gross": 0.061514,
+"net": 0.060877,
+"days": 20
+},
+{
+"in": "2018-03-23 open",
+"out": "2018-04-13 open",
+"open": false,
+"gross": 0.012265,
+"net": 0.011658,
+"days": 21
+},
+{
+"in": "2018-06-28 open",
+"out": "2018-07-09 open",
+"open": false,
+"gross": 0.02696,
+"net": 0.026344,
+"days": 11
+},
+{
+"in": "2018-10-11 open",
+"out": "2018-11-07 open",
+"open": false,
+"gross": 0.001732,
+"net": 0.001131,
+"days": 27
+},
+{
+"in": "2018-12-18 open",
+"out": "2019-01-08 open",
+"open": false,
+"gross": 0.00433,
+"net": 0.003727,
+"days": 21
+},
+{
+"in": "2019-05-14 open",
+"out": "2019-06-06 open",
+"open": false,
+"gross": 0.00461,
+"net": 0.004007,
+"days": 23
+},
+{
+"in": "2019-08-02 open",
+"out": "2019-08-22 open",
+"open": false,
+"gross": -0.00211,
+"net": -0.002709,
+"days": 20
+},
+{
+"in": "2019-10-02 open",
+"out": "2019-10-14 open",
+"open": false,
+"gross": 0.015197,
+"net": 0.014588,
+"days": 12
+},
+{
+"in": "2020-02-26 open",
+"out": "2020-04-07 open",
+"open": false,
+"gross": -0.12216,
+"net": -0.122687,
+"days": 41
+},
+{
+"in": "2020-10-29 open",
+"out": "2020-11-05 open",
+"open": false,
+"gross": 0.068306,
+"net": 0.067665,
+"days": 7
+},
+{
+"in": "2021-03-05 open",
+"out": "2021-03-11 open",
+"open": false,
+"gross": 0.030936,
+"net": 0.030318,
+"days": 6
+},
+{
+"in": "2021-05-13 open",
+"out": "2021-05-17 open",
+"open": false,
+"gross": 0.020439,
+"net": 0.019827,
+"days": 4
+},
+{
+"in": "2021-06-21 open",
+"out": "2021-06-23 open",
+"open": false,
+"gross": 0.015331,
+"net": 0.014722,
+"days": 2
+},
+{
+"in": "2021-09-20 open",
+"out": "2021-10-15 open",
+"open": false,
+"gross": 0.022696,
+"net": 0.022082,
+"days": 25
+},
+{
+"in": "2021-11-29 open",
+"out": "2021-12-08 open",
+"open": false,
+"gross": 0.009977,
+"net": 0.009371,
+"days": 9
+},
+{
+"in": "2022-01-20 open",
+"out": "2022-02-03 open",
+"open": false,
+"gross": -0.006171,
+"net": -0.006767,
+"days": 14
+},
+{
+"in": "2022-02-24 open",
+"out": "2022-03-17 open",
+"open": false,
+"gross": 0.054912,
+"net": 0.054279,
+"days": 21
+},
+{
+"in": "2022-04-25 open",
+"out": "2022-05-27 open",
+"open": false,
+"gross": -0.037199,
+"net": -0.037776,
+"days": 32
+},
+{
+"in": "2022-06-14 open",
+"out": "2022-07-08 open",
+"open": false,
+"gross": 0.032084,
+"net": 0.031465,
+"days": 24
+},
+{
+"in": "2022-08-31 open",
+"out": "2022-09-13 open",
+"open": false,
+"gross": 0.004751,
+"net": 0.004148,
+"days": 13
+},
+{
+"in": "2022-09-26 open",
+"out": "2022-10-19 open",
+"open": false,
+"gross": 0.007041,
+"net": 0.006437,
+"days": 23
+},
+{
+"in": "2022-12-19 open",
+"out": "2023-01-09 open",
+"open": false,
+"gross": 0.017994,
+"net": 0.017383,
+"days": 21
+},
+{
+"in": "2023-03-13 open",
+"out": "2023-03-22 open",
+"open": false,
+"gross": 0.048315,
+"net": 0.047686,
+"days": 9
+},
+{
+"in": "2023-08-17 open",
+"out": "2023-08-30 open",
+"open": false,
+"gross": 0.018927,
+"net": 0.018316,
+"days": 13
+},
+{
+"in": "2023-09-22 open",
+"out": "2023-10-11 open",
+"open": false,
+"gross": 0.007377,
+"net": 0.006772,
+"days": 19
+},
+{
+"in": "2023-10-27 open",
+"out": "2023-11-03 open",
+"open": false,
+"gross": 0.045752,
+"net": 0.045125,
+"days": 7
+},
+{
+"in": "2024-04-16 open",
+"out": "2024-04-30 open",
+"open": false,
+"gross": 0.007169,
+"net": 0.006565,
+"days": 14
+},
+{
+"in": "2024-07-26 open",
+"out": "2024-08-14 open",
+"open": false,
+"gross": 0.001051,
+"net": 0.00045,
+"days": 19
+},
+{
+"in": "2024-11-01 open",
+"out": "2024-11-07 open",
+"open": false,
+"gross": 0.038087,
+"net": 0.037464,
+"days": 6
+},
+{
+"in": "2024-12-19 open",
+"out": "2024-12-26 open",
+"open": false,
+"gross": 0.017191,
+"net": 0.016581,
+"days": 7
+},
+{
+"in": "2025-02-26 open",
+"out": "2025-03-25 open",
+"open": false,
+"gross": -0.031691,
+"net": -0.032272,
+"days": 27
+},
+{
+"in": "2025-04-04 open",
+"out": "2025-04-25 open",
+"open": false,
+"gross": 0.043883,
+"net": 0.043256,
+"days": 21
+},
+{
+"in": "2025-10-13 open",
+"out": "2025-10-16 open",
+"open": false,
+"gross": 0.009339,
+"net": 0.008734,
+"days": 3
+},
+{
+"in": "2025-11-19 open",
+"out": "2025-11-26 open",
+"open": false,
+"gross": 0.0255,
+"net": 0.024885,
+"days": 7
+},
+{
+"in": "2026-01-21 open",
+"out": "2026-01-23 open",
+"open": false,
+"gross": 0.012506,
+"net": 0.011899,
+"days": 2
+},
+{
+"in": "2026-02-06 open",
+"out": "2026-02-09 open",
+"open": false,
+"gross": 0.011681,
+"net": 0.011074,
+"days": 3
+},
+{
+"in": "2026-03-09 open",
+"out": "2026-04-07 open",
+"open": false,
+"gross": -0.011919,
+"net": -0.012512,
+"days": 29
+},
+{
+"in": "2026-06-11 open",
+"out": "2026-06-16 open",
+"open": false,
+"gross": 0.035389,
+"net": 0.034768,
+"days": 5
+},
+{
+"in": "2026-07-30 open",
+"out": "2026-08-03 open",
+"open": false,
+"gross": 0.018192,
+"net": 0.017581,
+"days": 4
+},
+{
+"in": "2026-09-17 open",
+"out": "2026-09-22 open",
+"open": false,
+"gross": 0.016773,
+"net": 0.016163,
+"days": 5
+},
+{
+"in": "2026-11-02 open",
+"out": "2026-11-27 close",
+"open": true,
+"gross": -0.04099,
+"net": -0.041278,
+"days": 25
+}
+],
+"sens_same_close": {
+"total_return": 0.957221,
+"trades": 46,
+"end_2000": 3914.442738
+},
+"sens_zero_cost": {
+"total_return": 1.087508,
+"end_2000": 4175.016985
+},
+"tests": {
+"d_cagr": -0.068798,
+"p_ret": 0.925007,
+"d_sharpe": -0.253028,
+"p_sharpe": 0.855314,
+"d_cagr_block1": -0.068798,
+"p_ret_block1": 0.932307,
+"d_sharpe_block1": -0.253028,
+"p_sharpe_block1": 0.852715,
+"d_cagr_block13": -0.068798,
+"p_ret_block13": 0.947505,
+"d_sharpe_block13": -0.253028,
+"p_sharpe_block13": 0.884112,
+"p_rand": 0.075692,
+"rand_median_total": 0.534438,
+"rand_median_end_2000": 3068.875184,
+"P": 0.925007,
+"passes": false
+}
+},
+"DIP": {
+"trades": 6,
+"closed": 5,
+"open_at_end": 1,
+"trades_a_year": 0.606056,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 0.139098,
+"avg_loss": null,
+"avg_trade": 0.139098,
+"median_trade": 0.123815,
+"total_return": 1.211315,
+"cagr": 0.08346,
+"max_dd": -0.28325,
+"end_2000": 4422.629976,
+"sharpe": 0.471493,
+"years": 9.900068,
+"time_in_market": 0.375778,
+"trade_list": [
+{
+"in": "2018-02-09 open",
+"out": "2018-08-27 open",
+"open": false,
+"gross": 0.117028,
+"net": 0.116358,
+"days": 199
+},
+{
+"in": "2018-10-30 open",
+"out": "2019-04-30 open",
+"open": false,
+"gross": 0.12449,
+"net": 0.123815,
+"days": 182
+},
+{
+"in": "2020-02-28 open",
+"out": "2020-08-19 open",
+"open": false,
+"gross": 0.186347,
+"net": 0.185635,
+"days": 173
+},
+{
+"in": "2022-02-23 open",
+"out": "2024-01-22 open",
+"open": false,
+"gross": 0.154227,
+"net": 0.153534,
+"days": 698
+},
+{
+"in": "2025-03-14 open",
+"out": "2025-06-30 open",
+"open": false,
+"gross": 0.11682,
+"net": 0.11615,
+"days": 108
+},
+{
+"in": "2026-11-23 open",
+"out": "2026-11-27 close",
+"open": true,
+"gross": 0.005509,
+"net": 0.005207,
+"days": 4
+}
+],
+"sens_same_close": {
+"total_return": 1.287888,
+"trades": 6,
+"end_2000": 4575.776022
+},
+"sens_zero_cost": {
+"total_return": 1.218625,
+"end_2000": 4437.25096
+},
+"tests": {
+"d_cagr": -0.059586,
+"p_ret": 0.936206,
+"d_sharpe": -0.240494,
+"p_sharpe": 0.874513,
+"d_cagr_block1": -0.059586,
+"p_ret_block1": 0.927307,
+"d_sharpe_block1": -0.240494,
+"p_sharpe_block1": 0.858314,
+"d_cagr_block13": -0.059586,
+"p_ret_block13": 0.948105,
+"d_sharpe_block13": -0.240494,
+"p_sharpe_block13": 0.884212,
+"p_rand": 0.248875,
+"rand_median_total": 0.93447,
+"rand_median_end_2000": 3868.940079,
+"P": 0.936206,
+"passes": false
+}
+},
+"RSI_CROSS": {
+"trades": 10,
+"closed": 9,
+"open_at_end": 1,
+"trades_a_year": 1.010094,
+"hit_rate_gross": 0.777778,
+"hit_rate_net": 0.777778,
+"avg_win": 0.095966,
+"avg_loss": -0.014555,
+"avg_trade": 0.071406,
+"median_trade": 0.088022,
+"total_return": 1.183821,
+"cagr": 0.082092,
+"max_dd": -0.28325,
+"end_2000": 4367.641963,
+"sharpe": 0.471603,
+"years": 9.900068,
+"time_in_market": 0.331994,
+"trade_list": [
+{
+"in": "2018-02-07 open",
+"out": "2018-08-31 open",
+"open": false,
+"gross": 0.088675,
+"net": 0.088022,
+"days": 205
+},
+{
+"in": "2018-10-17 open",
+"out": "2019-02-22 open",
+"open": false,
+"gross": -0.002541,
+"net": -0.003139,
+"days": 128
+},
+{
+"in": "2019-08-07 open",
+"out": "2019-11-12 open",
+"open": false,
+"gross": 0.090621,
+"net": 0.089967,
+"days": 97
+},
+{
+"in": "2020-03-03 open",
+"out": "2020-06-11 open",
+"open": false,
+"gross": 0.012167,
+"net": 0.011559,
+"days": 100
+},
+{
+"in": "2022-01-31 open",
+"out": "2022-08-18 open",
+"open": false,
+"gross": -0.025386,
+"net": -0.025971,
+"days": 199
+},
+{
+"in": "2022-09-29 open",
+"out": "2023-06-21 open",
+"open": false,
+"gross": 0.203569,
+"net": 0.202847,
+"days": 265
+},
+{
+"in": "2023-10-05 open",
+"out": "2023-11-30 open",
+"open": false,
+"gross": 0.073334,
+"net": 0.07269,
+"days": 56
+},
+{
+"in": "2025-03-13 open",
+"out": "2025-07-08 open",
+"open": false,
+"gross": 0.119211,
+"net": 0.11854,
+"days": 117
+},
+{
+"in": "2026-03-24 open",
+"out": "2026-04-22 open",
+"open": false,
+"gross": 0.088789,
+"net": 0.088136,
+"days": 29
+},
+{
+"in": "2026-11-24 open",
+"out": "2026-11-27 close",
+"open": true,
+"gross": 0.018416,
+"net": 0.01811,
+"days": 3
+}
+]
+},
+"MACD_BELOW0": {
+"trades": 36,
+"closed": 36,
+"open_at_end": 0,
+"trades_a_year": 3.636338,
+"hit_rate_gross": 0.555556,
+"hit_rate_net": 0.555556,
+"avg_win": 0.050649,
+"avg_loss": -0.02819,
+"avg_trade": 0.015609,
+"median_trade": 0.005935,
+"total_return": 1.007655,
+"cagr": 0.072938,
+"max_dd": -0.127189,
+"end_2000": 4015.309461,
+"sharpe": 0.542156,
+"years": 9.900068,
+"time_in_market": 0.255473,
+"trade_list": [
+{
+"in": "2017-04-25 open",
+"out": "2017-05-18 open",
+"open": false,
+"gross": -0.009163,
+"net": -0.009758,
+"days": 23
+},
+{
+"in": "2018-02-26 open",
+"out": "2018-03-05 open",
+"open": false,
+"gross": -0.029718,
+"net": -0.0303,
+"days": 7
+},
+{
+"in": "2018-03-06 open",
+"out": "2018-03-20 open",
+"open": false,
+"gross": -0.004673,
+"net": -0.00527,
+"days": 14
+},
+{
+"in": "2018-04-11 open",
+"out": "2018-05-03 open",
+"open": false,
+"gross": -0.004593,
+"net": -0.00519,
+"days": 22
+},
+{
+"in": "2018-05-08 open",
+"out": "2018-05-30 open",
+"open": false,
+"gross": 0.015009,
+"net": 0.0144,
+"days": 22
+},
+{
+"in": "2018-11-05 open",
+"out": "2018-11-21 open",
+"open": false,
+"gross": -0.024152,
+"net": -0.024738,
+"days": 16
+},
+{
+"in": "2018-11-29 open",
+"out": "2018-12-11 open",
+"open": false,
+"gross": -0.022104,
+"net": -0.02269,
+"days": 12
+},
+{
+"in": "2019-01-07 open",
+"out": "2019-03-01 open",
+"open": false,
+"gross": 0.109818,
+"net": 0.109153,
+"days": 53
+},
+{
+"in": "2019-06-07 open",
+"out": "2019-07-19 open",
+"open": false,
+"gross": 0.054457,
+"net": 0.053824,
+"days": 42
+},
+{
+"in": "2019-08-22 open",
+"out": "2019-08-26 open",
+"open": false,
+"gross": -0.020325,
+"net": -0.020913,
+"days": 4
+},
+{
+"in": "2019-08-30 open",
+"out": "2019-09-25 open",
+"open": false,
+"gross": 0.010549,
+"net": 0.009943,
+"days": 26
+},
+{
+"in": "2019-10-16 open",
+"out": "2019-11-22 open",
+"open": false,
+"gross": 0.042632,
+"net": 0.042006,
+"days": 37
+},
+{
+"in": "2020-03-27 open",
+"out": "2020-05-14 open",
+"open": false,
+"gross": 0.101394,
+"net": 0.100733,
+"days": 48
+},
+{
+"in": "2020-10-02 open",
+"out": "2020-10-23 open",
+"open": false,
+"gross": 0.0429,
+"net": 0.042275,
+"days": 21
+},
+{
+"in": "2020-11-06 open",
+"out": "2020-12-11 open",
+"open": false,
+"gross": 0.04278,
+"net": 0.042154,
+"days": 35
+},
+{
+"in": "2021-10-11 open",
+"out": "2021-11-18 open",
+"open": false,
+"gross": 0.073383,
+"net": 0.072739,
+"days": 38
+},
+{
+"in": "2022-02-03 open",
+"out": "2022-02-18 open",
+"open": false,
+"gross": -0.030203,
+"net": -0.030785,
+"days": 15
+},
+{
+"in": "2022-03-03 open",
+"out": "2022-03-08 open",
+"open": false,
+"gross": -0.047336,
+"net": -0.047907,
+"days": 5
+},
+{
+"in": "2022-03-17 open",
+"out": "2022-04-08 open",
+"open": false,
+"gross": 0.036387,
+"net": 0.035765,
+"days": 22
+},
+{
+"in": "2022-05-25 open",
+"out": "2022-06-14 open",
+"open": false,
+"gross": -0.039408,
+"net": -0.039984,
+"days": 20
+},
+{
+"in": "2022-06-28 open",
+"out": "2022-08-23 open",
+"open": false,
+"gross": 0.058094,
+"net": 0.057459,
+"days": 56
+},
+{
+"in": "2022-10-06 open",
+"out": "2022-10-12 open",
+"open": false,
+"gross": -0.046456,
+"net": -0.047029,
+"days": 6
+},
+{
+"in": "2022-10-14 open",
+"out": "2022-12-07 open",
+"open": false,
+"gross": 0.066178,
+"net": 0.065539,
+"days": 54
+},
+{
+"in": "2023-01-10 open",
+"out": "2023-02-13 open",
+"open": false,
+"gross": 0.055442,
+"net": 0.054809,
+"days": 34
+},
+{
+"in": "2023-03-22 open",
+"out": "2023-04-26 open",
+"open": false,
+"gross": 0.020039,
+"net": 0.019427,
+"days": 35
+},
+{
+"in": "2023-08-30 open",
+"out": "2023-09-19 open",
+"open": false,
+"gross": -0.011708,
+"net": -0.012301,
+"days": 20
+},
+{
+"in": "2023-10-10 open",
+"out": "2023-10-23 open",
+"open": false,
+"gross": -0.03079,
+"net": -0.031371,
+"days": 13
+},
+{
+"in": "2023-11-03 open",
+"out": "2023-12-07 open",
+"open": false,
+"gross": 0.054878,
+"net": 0.054245,
+"days": 34
+},
+{
+"in": "2024-05-06 open",
+"out": "2024-05-31 open",
+"open": false,
+"gross": 0.019153,
+"net": 0.018542,
+"days": 25
+},
+{
+"in": "2024-08-15 open",
+"out": "2024-09-05 open",
+"open": false,
+"gross": 0.00253,
+"net": 0.001928,
+"days": 21
+},
+{
+"in": "2025-01-21 open",
+"out": "2025-02-24 open",
+"open": false,
+"gross": 0.002248,
+"net": 0.001646,
+"days": 34
+},
+{
+"in": "2025-03-24 open",
+"out": "2025-04-04 open",
+"open": false,
+"gross": -0.082568,
+"net": -0.083119,
+"days": 11
+},
+{
+"in": "2025-04-16 open",
+"out": "2025-04-22 open",
+"open": false,
+"gross": -0.021705,
+"net": -0.022292,
+"days": 6
+},
+{
+"in": "2025-04-23 open",
+"out": "2025-05-29 open",
+"open": false,
+"gross": 0.097385,
+"net": 0.096727,
+"days": 36
+},
+{
+"in": "2026-02-26 open",
+"out": "2026-03-04 open",
+"open": false,
+"gross": -0.016804,
+"net": -0.017394,
+"days": 6
+},
+{
+"in": "2026-04-06 open",
+"out": "2026-05-19 open",
+"open": false,
+"gross": 0.120331,
+"net": 0.119659,
+"days": 43
+}
+]
+},
+"BB_UPPER": {
+"trades": 29,
+"closed": 28,
+"open_at_end": 1,
+"trades_a_year": 2.929273,
+"hit_rate_gross": 0.892857,
+"hit_rate_net": 0.892857,
+"avg_win": 0.048566,
+"avg_loss": -0.069833,
+"avg_trade": 0.035881,
+"median_trade": 0.037992,
+"total_return": 1.835845,
+"cagr": 0.111028,
+"max_dd": -0.286433,
+"end_2000": 5671.690332,
+"sharpe": 0.615732,
+"years": 9.900068,
+"time_in_market": 0.485841,
+"trade_list": [
+{
+"in": "2017-03-22 open",
+"out": "2017-04-25 open",
+"open": false,
+"gross": 0.01771,
+"net": 0.017099,
+"days": 34
+},
+{
+"in": "2017-06-28 open",
+"out": "2017-07-17 open",
+"open": false,
+"gross": 0.012247,
+"net": 0.01164,
+"days": 19
+},
+{
+"in": "2017-08-11 open",
+"out": "2017-09-12 open",
+"open": false,
+"gross": 0.02299,
+"net": 0.022376,
+"days": 32
+},
+{
+"in": "2018-02-06 open",
+"out": "2018-05-11 open",
+"open": false,
+"gross": 0.051195,
+"net": 0.050564,
+"days": 94
+},
+{
+"in": "2018-06-28 open",
+"out": "2018-08-08 open",
+"open": false,
+"gross": 0.059787,
+"net": 0.059151,
+"days": 41
+},
+{
+"in": "2018-10-11 open",
+"out": "2019-03-22 open",
+"open": false,
+"gross": 0.032623,
+"net": 0.032004,
+"days": 162
+},
+{
+"in": "2019-05-14 open",
+"out": "2019-07-05 open",
+"open": false,
+"gross": 0.059925,
+"net": 0.059289,
+"days": 52
+},
+{
+"in": "2019-08-02 open",
+"out": "2019-09-06 open",
+"open": false,
+"gross": 0.014701,
+"net": 0.014093,
+"days": 35
+},
+{
+"in": "2019-10-02 open",
+"out": "2019-11-29 open",
+"open": false,
+"gross": 0.080137,
+"net": 0.079489,
+"days": 58
+},
+{
+"in": "2020-02-26 open",
+"out": "2020-05-28 open",
+"open": false,
+"gross": -0.024712,
+"net": -0.025297,
+"days": 92
+},
+{
+"in": "2020-10-29 open",
+"out": "2021-01-04 open",
+"open": false,
+"gross": 0.152943,
+"net": 0.152251,
+"days": 67
+},
+{
+"in": "2021-03-05 open",
+"out": "2021-04-06 open",
+"open": false,
+"gross": 0.069994,
+"net": 0.069353,
+"days": 32
+},
+{
+"in": "2021-05-13 open",
+"out": "2021-07-02 open",
+"open": false,
+"gross": 0.06393,
+"net": 0.063292,
+"days": 50
+},
+{
+"in": "2021-09-20 open",
+"out": "2021-10-20 open",
+"open": false,
+"gross": 0.037367,
+"net": 0.036744,
+"days": 30
+},
+{
+"in": "2021-11-29 open",
+"out": "2022-07-21 open",
+"open": false,
+"gross": -0.141293,
+"net": -0.141808,
+"days": 234
+},
+{
+"in": "2022-08-31 open",
+"out": "2022-10-26 open",
+"open": false,
+"gross": -0.041818,
+"net": -0.042393,
+"days": 56
+},
+{
+"in": "2022-12-19 open",
+"out": "2023-01-17 open",
+"open": false,
+"gross": 0.039143,
+"net": 0.038519,
+"days": 29
+},
+{
+"in": "2023-03-13 open",
+"out": "2023-04-03 open",
+"open": false,
+"gross": 0.074922,
+"net": 0.074277,
+"days": 21
+},
+{
+"in": "2023-08-17 open",
+"out": "2023-11-15 open",
+"open": false,
+"gross": 0.023899,
+"net": 0.023285,
+"days": 90
+},
+{
+"in": "2024-04-16 open",
+"out": "2024-05-16 open",
+"open": false,
+"gross": 0.049392,
+"net": 0.048762,
+"days": 30
+},
+{
+"in": "2024-07-26 open",
+"out": "2024-10-14 open",
+"open": false,
+"gross": 0.075103,
+"net": 0.074458,
+"days": 80
+},
+{
+"in": "2024-11-01 open",
+"out": "2024-11-07 open",
+"open": false,
+"gross": 0.038087,
+"net": 0.037464,
+"days": 6
+},
+{
+"in": "2024-12-19 open",
+"out": "2025-01-24 open",
+"open": false,
+"gross": 0.034684,
+"net": 0.034063,
+"days": 36
+},
+{
+"in": "2025-02-26 open",
+"out": "2025-06-27 open",
+"open": false,
+"gross": 0.034598,
+"net": 0.033977,
+"days": 121
+},
+{
+"in": "2025-10-13 open",
+"out": "2025-10-28 open",
+"open": false,
+"gross": 0.039961,
+"net": 0.039337,
+"days": 15
+},
+{
+"in": "2025-11-19 open",
+"out": "2026-04-15 open",
+"open": false,
+"gross": 0.058169,
+"net": 0.057534,
+"days": 147
+},
+{
+"in": "2026-06-11 open",
+"out": "2026-08-05 open",
+"open": false,
+"gross": 0.067327,
+"net": 0.066687,
+"days": 55
+},
+{
+"in": "2026-09-17 open",
+"out": "2026-10-07 open",
+"open": false,
+"gross": 0.019059,
+"net": 0.018448,
+"days": 20
+},
+{
+"in": "2026-11-02 open",
+"out": "2026-11-27 close",
+"open": true,
+"gross": -0.04099,
+"net": -0.041278,
+"days": 25
+}
+]
+},
+"DIP20": {
+"trades": 3,
+"closed": 3,
+"open_at_end": 0,
+"trades_a_year": 0.303028,
+"hit_rate_gross": 1.0,
+"hit_rate_net": 1.0,
+"avg_win": 0.289925,
+"avg_loss": null,
+"avg_trade": 0.289925,
+"median_trade": 0.301048,
+"total_return": 1.5347,
+"cagr": 0.098501,
+"max_dd": -0.167375,
+"end_2000": 5069.399504,
+"sharpe": 0.689209,
+"years": 9.900068,
+"time_in_market": 0.239807,
+"trade_list": [
+{
+"in": "2018-12-26 open",
+"out": "2019-04-30 open",
+"open": false,
+"gross": 0.249226,
+"net": 0.248477,
+"days": 125
+},
+{
+"in": "2020-03-13 open",
+"out": "2020-08-19 open",
+"open": false,
+"gross": 0.301829,
+"net": 0.301048,
+"days": 159
+},
+{
+"in": "2022-06-14 open",
+"out": "2024-01-22 open",
+"open": false,
+"gross": 0.321043,
+"net": 0.32025,
+"days": 587
+}
+]
+},
+"DIP_1Y": {
+"trades": 6,
+"closed": 5,
+"open_at_end": 1,
+"trades_a_year": 0.606056,
+"hit_rate_gross": 0.8,
+"hit_rate_net": 0.8,
+"avg_win": 0.234499,
+"avg_loss": -0.057309,
+"avg_trade": 0.176137,
+"median_trade": 0.215261,
+"total_return": 1.408285,
+"cagr": 0.092839,
+"max_dd": -0.28325,
+"end_2000": 4816.569074,
+"sharpe": 0.508141,
+"years": 9.900068,
+"time_in_market": 0.505925,
+"trade_list": [
+{
+"in": "2018-02-09 open",
+"out": "2019-02-11 open",
+"open": false,
+"gross": 0.059597,
+"net": 0.058961,
+"days": 367
+},
+{
+"in": "2020-02-28 open",
+"out": "2021-03-01 open",
+"open": false,
+"gross": 0.360348,
+"net": 0.359531,
+"days": 367
+},
+{
+"in": "2022-02-23 open",
+"out": "2023-02-23 open",
+"open": false,
+"gross": -0.056743,
+"net": -0.057309,
+"days": 365
+},
+{
+"in": "2023-02-24 open",
+"out": "2024-02-26 open",
+"open": false,
+"gross": 0.305025,
+"net": 0.304242,
+"days": 367
+},
+{
+"in": "2025-03-14 open",
+"out": "2026-03-16 open",
+"open": false,
+"gross": 0.215991,
+"net": 0.215261,
+"days": 367
+},
+{
+"in": "2026-11-23 open",
+"out": "2026-11-27 close",
+"open": true,
+"gross": 0.005509,
+"net": 0.005207,
+"days": 4
+}
+]
+}
+}
+}
