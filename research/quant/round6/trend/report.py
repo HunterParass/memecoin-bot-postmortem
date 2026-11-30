@@ -7,7 +7,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rules as R  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-res = json.load(open(os.path.join(HERE, "results.json")))
+SMOKE = os.environ.get("SMOKE") == "1"           # check the code paths on score.py's smoke run, print nothing
+RAW = os.environ.get("R6TREND_RAW", "/tmp/claude-0/-home-user-ClaudeBot/f62d2d9a-0cec-5214-adbc-86d9abf319f5/"
+                     "scratchpad/r6trend")
+res = json.load(open(os.path.join(RAW, "smoke_results.json") if SMOKE else os.path.join(HERE, "results.json")))
 train = json.load(open(os.path.join(HERE, "train_results.json")))
 frozen = json.load(open(os.path.join(HERE, "frozen.json")))
 F = res["meta"]["frozen"]
@@ -234,6 +237,7 @@ for sym in R.COINS:
         w(f"\n{NAMES[fam]} on {COIN[sym]}: " + "; ".join(
             f"{y['year']} ({y['days']}d) {pct(y['rule'], 0)} vs {pct(y['hold'], 0)}" for y in ys))
 
-with open(os.path.join(HERE, "TABLES.md"), "w") as f:
+with open(os.path.join(RAW, "smoke_TABLES.md") if SMOKE else os.path.join(HERE, "TABLES.md"), "w") as f:
     f.write("\n".join(L) + "\n")
-print("\n".join(L[:60]))
+if not SMOKE:
+    print("\n".join(L[:60]))

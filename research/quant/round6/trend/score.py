@@ -15,6 +15,10 @@ import rules as R  # noqa: E402
 
 K = 36
 LEVEL = 0.05 / K
+# SMOKE=1: a quick run of every code path with tiny resample counts, written to the scratch folder and not read
+SMOKE = os.environ.get("SMOKE") == "1"
+NB = 20 if SMOKE else 10000
+OUT = os.path.join(C.RAW, "smoke_results.json") if SMOKE else os.path.join(C.HERE, "results.json")
 T0 = time.time()
 with open(os.path.join(C.HERE, "frozen.json")) as f:
     FROZEN = {k: v["params"] for k, v in json.load(f).items()}
@@ -40,7 +44,7 @@ def hold_summ(pr, ann):
     return C.summarize(pr["dates"], pr["hold"], pr["cash"], np.ones(len(pr["hold"])), ann, pr["hold"], binary=False)
 
 
-def tests(fam, pr, ann, block, B=10000, N=10000):
+def tests(fam, pr, ann, block, B=NB, N=NB):
     net, hold, cash = pr["net"], pr["hold"], pr["cash"]
     obs_s, obs_d = C.sharpe(net, cash, ann), C.max_dd(net)
     pb_s, pb_d = C.block_bootstrap(net, hold, cash, ann, block, B=B)
@@ -84,7 +88,7 @@ def evaluate(fam, a, periods, tested, block, frozen_label):
                                                  pr["hold"], binary=False)
                 if name in tested:
                     r["tests_1month_blocks"] = dict(zip(("P_boot_sharpe", "P_boot_dd"), C.block_bootstrap(
-                        pr["net"], pr["hold"], pr["cash"], ann, 21 if ann == 252 else 30)))
+                        pr["net"], pr["hold"], pr["cash"], ann, 21 if ann == 252 else 30, B=NB)))
                     o0 = R.run(fam, p, a, lag=0)                  # same-close trading
                     if not np.isnan(o0["held"][a.index >= s]).any():
                         p0 = R.period_returns(fam, a, o0, s, e)
@@ -176,7 +180,8 @@ for sym in R.COINS:
 results["verdicts"] = ver
 results["meta"]["seconds"] = time.time() - T0
 
-with open(os.path.join(C.HERE, "results.json"), "w") as f:
+with open(OUT, "w") as f:
     json.dump(results, f, indent=1, default=float)
-for k, v in ver.items():
-    log(k, v)
+if not SMOKE:
+    for k, v in ver.items():
+        log(k, v)
