@@ -78,8 +78,9 @@ def main():
     rows.append(["Chosen"] + [F["coins"][c]["chosen"] for c in COINS])
     rows.append(["Fit period"] + [f"{F['coins'][c]['period'][0][:10]} to {F['coins'][c]['period'][1][:10]}"
                                   for c in COINS])
-    rows.append(["Chosen block's in-sample P_random (biased by the choice)"]
-                + [pv(F["coins"][c]["chosen_in_sample_p_random"]) for c in COINS])
+    rows.append(["Chosen block's in-sample P_random, anchored / circular (biased by the choice)"]
+                + [f"{pv(F['coins'][c]['chosen_in_sample_p_random'])} / "
+                   f"{pv(F['coins'][c]['chosen_in_sample_p_random_circular'])}" for c in COINS])
     table(["Block", "BTC", "ETH", "SOL"], rows)
     m = F["V3_momentum_fit"]
     w("Momentum anchors on the fit years (perps, pooled over coins):")
@@ -101,10 +102,10 @@ def main():
                      num(b["sharpe"]), num(b["hold"]["sharpe"]), pct(b["max_dd"], 0), pct(b["hold"]["max_dd"], 0),
                      f"{b['trades_per_year']:.0f}", f"{b['net_mean_per_trade_pct']:+.3f}%",
                      f"${b['usd_2000']:,.0f}", f"${b['hold']['usd_2000']:,.0f}", pv(t["p_ret"]), pv(t["p_sharpe"]),
-                     pv(t["p_random"]), "PASS" if x["passes"] else "fail"])
+                     pv(t["p_random"]), pv(t["p_random_circular"]), "PASS" if x["passes"] else "fail"])
     table(["Rule", "Annual (net)", "Annual (gross)", "Hold annual", "Sharpe", "Hold Sharpe", "Worst drop",
            "Hold worst drop", "Round trips a year", "Net a trade", "$2,000 ->", "Hold $2,000 ->", "P_ret",
-           "P_sharpe", "P_random", "Verdict"], rows)
+           "P_sharpe", "P_random (anchored)", "P_random (circular)", "Verdict"], rows)
     w(f"V2 passes only if both ETH and SOL pass: {'PASS' if T['V2_passes'] else 'fail'}.")
     w()
     v3 = T["V3"]
@@ -156,10 +157,11 @@ def main():
         r = [name]
         for c in COINS:
             b = R["coins"][c]["blocks_score"][name]
-            r.append(f"{pct(b['base']['ann_ret'])} ({pct(b['gross']['ann_ret'])}), P_random {pv(b['p_random'])}")
+            r.append(f"{pct(b['base']['ann_ret'])} ({pct(b['gross']['ann_ret'])}), P_random "
+                     f"{pv(b['p_random'])} / {pv(b['p_random_circular'])}")
         rows.append(r)
     rows.append(["Hold"] + [pct(R["coins"][c]["hold_score"]["ann_ret"]) for c in COINS])
-    table(["Block", "BTC net (gross)", "ETH net (gross)", "SOL net (gross)"], rows)
+    table(["Block", "BTC net (gross), P_random anchored / circular", "ETH", "SOL"], rows)
 
     w("## 6. Mean return by UTC hour (% a hour): fit years against scored years")
     w()

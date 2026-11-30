@@ -18,7 +18,7 @@ def hourly(lp, start, end):
     s, e = lib.point(start), lib.point(end)
     pts = np.arange(s, e, 2)
     r = lp[pts + 2] - lp[pts]
-    t = lib.T0 + pts * lib.STEP
+    t = lib.times(pts)
     return pd.DataFrame({"year": t.year, "hour": t.hour, "r": r})
 
 
@@ -36,13 +36,13 @@ def daily_sessions(lp, start, end):
     """Per UTC day: the log return of each 8-hour block, the whole day, and (weekdays) US stock hours and the rest."""
     s, e = lib.point(start), lib.point(end)
     d0 = np.arange(s, e, 48)
-    days = lib.T0 + d0 * lib.STEP
+    days = lib.times(d0)
     df = pd.DataFrame({"day": days, "year": days.year})
     for name, (hr, L) in (("A", (0, 8)), ("E", (8, 8)), ("U", (16, 8))):
         df[name] = lp[d0 + 2 * hr + 2 * L] - lp[d0 + 2 * hr]
     df["day_total"] = lp[d0 + 48] - lp[d0]
     o, c = lib.ny_hours(start, end)
-    ny = pd.Series(lp[c] - lp[o], index=lib.T0 + (o // 48 * 48) * lib.STEP)
+    ny = pd.Series(lp[c] - lp[o], index=lib.times(o // 48 * 48))
     df["NY"] = ny.reindex(df["day"]).to_numpy()
     df["not_NY"] = np.where(np.isfinite(df["NY"]), df["day_total"] - df["NY"], df["day_total"])
     return df

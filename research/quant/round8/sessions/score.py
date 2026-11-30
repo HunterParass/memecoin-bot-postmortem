@@ -23,7 +23,7 @@ def by_year(daily, st):
     return {str(k): float(np.expm1(v)) for k, v in s.groupby(s.index.year).sum().items()}
 
 
-def long_rule(lp, st, en, ent, ext, seed, null_fn):
+def long_rule(lp, st, en, ent, ext, seed, null_fn, null_fn_circ):
     """Everything for one long-only spot rule: stats at each cost level, tests at base cost."""
     out = {"cycles": int(len(ent)), "time_in_market": float((ext - ent).sum() / (lib.point(en) - lib.point(st)))}
     for sc, cc in COST.items():
@@ -37,18 +37,25 @@ def long_rule(lp, st, en, ent, ext, seed, null_fn):
             out["test"] = lib.vs_hold_test(d, h, seed=seed)
             out["hold_by_year"] = by_year(h, st)
     rule, null, pr = null_fn()
-    out["test"].update({"p_random": pr, "null_rule_total_log": rule, "null_median_total_log": float(np.median(null)),
-                        "null_share_at_least_as_good": float((null >= rule).mean())})
+    _, null_c, prc = null_fn_circ()
+    out["test"].update({"p_random": pr, "p_random_circular": prc, "null_rule_total_log": rule,
+                        "null_median_total_log": float(np.median(null)),
+                        "null_circular_median_total_log": float(np.median(null_c)),
+                        "null_share_at_least_as_good": float((null >= rule).mean()),
+                        "null_circular_share_at_least_as_good": float((null_c >= rule).mean())})
     t = out["test"]
+    # Amendment 1: both random-hours nulls must be beaten
     out["passes"] = bool(t["d_ann_log"] > 0 and t["d_sharpe"] > 0 and t["p_ret"] < ALPHA and t["p_sharpe"] < ALPHA
-                         and pr < ALPHA)
+                         and pr < ALPHA and prc < ALPHA)
     return out
 
 
 def block_rule(lp, st, en, hr, L, seed):
     ent, ext = lib.block_cycles(st, en, hr, L)
     return long_rule(lp, st, en, ent, ext, seed,
-                     lambda: lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"], seed=seed))
+                     lambda: lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"], seed=seed),
+                     lambda: lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"], seed=seed,
+                                                   circular=True))
 
 
 def funding(sym):
@@ -104,7 +111,9 @@ def main():
     ent, ext = lib.avoid_ny_cycles(st, en)
     res["tests"]["V4"] = long_rule(lps["BTC"], st, en, ent, ext, lib.SEED + 4,
                                    lambda: lib.random_ny_null(lps["BTC"], st, en, COST["base"]["spot"],
-                                                              seed=lib.SEED + 4))
+                                                              seed=lib.SEED + 4),
+                                   lambda: lib.random_ny_null(lps["BTC"], st, en, COST["base"]["spot"],
+                                                              seed=lib.SEED + 4, circular=True))
     pl = fz["V5_placebo"]
     res["tests"]["V5"] = block_rule(lps["BTC"], st, en, pl["start_hour"], pl["length_hours"], lib.SEED + 5)
 
@@ -145,6 +154,8 @@ def main():
                 x[sc] = lib.stats(d, len(ent))
             x["p_random"] = lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"], B=5000,
                                                   seed=lib.SEED + 10)[2]
+            x["p_random_circular"] = lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"], B=5000,
+                                                           seed=lib.SEED + 10, circular=True)[2]
             r["blocks_score"][name] = x
         pf_, _ = desc.hour_profile(lp, fs, fe)
         ps_, _ = desc.hour_profile(lp, st, en)

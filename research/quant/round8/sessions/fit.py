@@ -49,6 +49,8 @@ def main():
         hr, L = lib.BLOCKS[best]
         _, _, pr = lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"], seed=lib.SEED)
         r["chosen_in_sample_p_random"] = pr
+        r["chosen_in_sample_p_random_circular"] = lib.random_block_null(lp, st, en, hr, L, COST["base"]["spot"],
+                                                                        seed=lib.SEED, circular=True)[2]
         prof, by_year = desc.hour_profile(lp, st, en)
         r["hour_profile"] = recs(prof.reset_index())
         r["hour_by_year"] = {str(k): v for k, v in by_year.round(5).to_dict().items()}

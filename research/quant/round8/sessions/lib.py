@@ -43,6 +43,11 @@ def load_prices(coin, kind, cut=None, arrays=None):
     return p, first + 1
 
 
+def times(points):
+    """Timestamps (DatetimeIndex) of grid points."""
+    return T0 + pd.to_timedelta(np.asarray(points) * 30, unit="min")
+
+
 def first_full_day(first_point):
     t = T0 + first_point * STEP
     return t.normalize() + pd.Timedelta(days=1) if t != t.normalize() else t
@@ -180,14 +185,21 @@ def vs_hold_test(rule_d, hold_d, B=20000, seed=SEED):
     return {"d_ann_log": float(obs[0]), "d_sharpe": float(obs[1]), "p_ret": float(p[0]), "p_sharpe": float(p[1])}
 
 
-def random_block_null(lp, start, end, hour, length, c, B=20000, seed=SEED, chunk=500):
+def random_block_null(lp, start, end, hour, length, c, B=20000, seed=SEED, chunk=500, circular=False):
     """Random-hours null for a daily block rule: 24-hour windows from the entry hour that lie inside [start, end);
     in each, the block sits at a random whole-hour offset u in 0..24-length; one round trip per window.
+    circular (Amendment 1): the offset is any hour 0..23 and a block that runs past the window's end wraps to its
+    start, so every hour of the clock is equally likely to be held (still one round trip charged per window).
     Returns (rule total over the same windows, null totals, P_random)."""
     ent, _ = block_cycles(start, end, hour, 24)  # windows of 24 hours that fit inside the period
-    offs = np.arange(0, 24 - length + 1) * 2
-    a = ent[:, None] + offs[None, :]
-    M = lp[a + 2 * length] - lp[a]  # window x offset block log return
+    if circular:
+        R = lp[ent[:, None] + 2 * np.arange(1, 25)[None, :]] - lp[ent[:, None] + 2 * np.arange(24)[None, :]]
+        C = np.concatenate([np.zeros((len(ent), 1)), np.cumsum(np.concatenate([R, R], axis=1), axis=1)], axis=1)
+        M = C[:, length: length + 24] - C[:, :24]  # window x start hour (wrapping) block log return
+    else:
+        offs = np.arange(0, 24 - length + 1) * 2
+        a = ent[:, None] + offs[None, :]
+        M = lp[a + 2 * length] - lp[a]  # window x offset block log return
     fixed = len(ent) * 2 * np.log1p(-c)
     rule = M[:, 0].sum() + fixed
     rng = np.random.default_rng(seed)
@@ -200,9 +212,11 @@ def random_block_null(lp, start, end, hour, length, c, B=20000, seed=SEED, chunk
     return float(rule), tot, float((1 + (tot >= rule).sum()) / (B + 1))
 
 
-def random_ny_null(lp, start, end, c, B=20000, seed=SEED, chunk=500):
+def random_ny_null(lp, start, end, c, B=20000, seed=SEED, chunk=500, circular=False):
     """Random-hours null for V4: in the market all the time except, on each weekday, an out-of-market block as long
-    as that day's US stock hours placed at a random 30-minute start within the UTC day (00:00-17:30)."""
+    as that day's US stock hours placed at a random 30-minute start within the UTC day (00:00-17:30).
+    circular (Amendment 1): the start is any half-hour of the UTC day and a block that runs past 24:00 wraps to the
+    same day's 00:00 (every half-hour equally likely to be out; one round trip charged a weekday, as the rule)."""
     s, e = point(start), point(end)
     total = lp[e] - lp[s]
     o, cl = ny_hours(start, end)
@@ -211,12 +225,20 @@ def random_ny_null(lp, start, end, c, B=20000, seed=SEED, chunk=500):
     rule_out = (lp[cl] - lp[o]).sum()
     fixed = len(o) * 2 * np.log1p(-c)
     rule = total - rule_out + fixed
+    if circular:
+        Q = lp[day0[:, None] + np.arange(1, 49)[None, :]] - lp[day0[:, None] + np.arange(48)[None, :]]
+        C = np.concatenate([np.zeros((len(o), 1)), np.cumsum(np.concatenate([Q, Q], axis=1), axis=1)], axis=1)
+        rows = np.arange(len(o))
     rng = np.random.default_rng(seed)
     tot = []
     for i in range(0, B, chunk):
         m = min(chunk, B - i)
-        st = day0[None, :] + rng.integers(0, 48 - ln[None, :] + 1, size=(m, len(o)))
-        out = (lp[st + ln[None, :]] - lp[st]).sum(axis=1)
+        if circular:
+            t = rng.integers(0, 48, size=(m, len(o)))
+            out = (C[rows[None, :], t + ln[None, :]] - C[rows[None, :], t]).sum(axis=1)
+        else:
+            st = day0[None, :] + rng.integers(0, 48 - ln[None, :] + 1, size=(m, len(o)))
+            out = (lp[st + ln[None, :]] - lp[st]).sum(axis=1)
         tot.append(total - out + fixed)
     tot = np.concatenate(tot)
     return float(rule), tot, float((1 + (tot >= rule).sum()) / (B + 1))
