@@ -23,8 +23,11 @@ PUMPFUN_RE = re.compile(r"pump\.?fun|pumpswap|[1-9A-HJ-NP-Za-km-z]{28,44}pump\b"
 # - MOVE's second HODLer round (5% of supply) was postponed on 2025-05-07 and never paid by the data's end: left out.
 # - The 2024 "subscribe BNB/SOL/ETH Locked Products to share N tokens" promotions are left out (shared with other
 #   assets, not a BNB-holder program); so are Launchpad token sales (bought, not free) and Simple Earn interest.
+# - BEL: Binance brought trading forward to 2020/09/15 8:00 AM (UTC) ("Bella Protocol (BEL) Trading Start Time Brought
+#   Forward to 2020/09/15", 2020-09-14; article 10b4e3d6245f4318b765979c5325c9f9). Amendment of Nov 30, 22:58 UTC.
 UNIT = {"1000CAT": ("CAT", 1000.0)}
 NOT_SPLIT = {"BEL", "WING"}
+LIST_OVERRIDE = {"BEL": "2020-09-15 08:00"}
 
 
 def ts(s):
@@ -96,8 +99,10 @@ def launchpool_rows(arts, lpool):
         rows.append({
             "program": "launchpool", "token": sym, "code": a["code"], "announce_utc": iso(a["releaseDate"] // 1000),
             "reward_to_bnb": reward, "accrual_start_utc": iso(ts(period.group(1))),
-            "accrual_end_utc": iso(ts(period.group(2))), "list_utc": iso(list_times(t)[sym]),
-            "list_source": "announcement", "list_text_utc": iso(list_times(t)[sym]),
+            "accrual_end_utc": iso(ts(period.group(2))),
+            "list_utc": LIST_OVERRIDE.get(sym) or iso(list_times(t)[sym]),
+            "list_source": "later notice (brought forward)" if sym in LIST_OVERRIDE else "announcement",
+            "list_text_utc": iso(list_times(t)[sym]),
             "eligible_bnb": None, "eligible_source": "assumed: FLM's BNB pool total (first one Binance reports)",
             "text": t,
         })
