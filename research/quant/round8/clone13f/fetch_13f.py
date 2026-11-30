@@ -12,6 +12,10 @@ import common  # noqa: E402
 import fetch_sub  # noqa: E402
 import net  # noqa: E402
 
+EXTRA = ['0000950123-15-011453', '0000919574-19-005406', '0001039565-26-000006', '0001039565-19-000008',
+         '0001039565-17-000009', '0001567619-18-006456', '0000949377-18-000041', '0000949377-14-000152',
+         '0002043585-26-000012', '0001404599-16-000024']
+
 
 def get(acc):
     os.makedirs(common.S + '13finfo', exist_ok=True)
@@ -40,6 +44,10 @@ def main(what):
                 n += 1
                 if n % 50 == 0:
                     print(n, c, f['reportDate'], code, flush=True)
+        # Vanguard's Q3 2015 restatement (Amendment 5) and the managers' pre-deadline amendments that were compared
+        # with the originals (PLAN note); build.py reads every downloaded file for other tickers (Amendment 6)
+        for acc in EXTRA:
+            get(acc)
         print('done', n)
 
 
