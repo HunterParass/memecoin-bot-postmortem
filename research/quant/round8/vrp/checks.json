@@ -1,0 +1,272 @@
+{
+ "cboe": {
+  "PUT": {
+   "rows": 5008,
+   "first": "2007-01-03",
+   "last": "2026-11-27",
+   "max_gap_days": 5,
+   "gaps_over_5_days": 0
+  },
+  "PWT": {
+   "rows": 4893,
+   "first": "2007-06-15",
+   "last": "2026-11-27",
+   "max_gap_days": 5,
+   "gaps_over_5_days": 0
+  },
+  "PUTY": {
+   "rows": 10179,
+   "first": "1986-06-30",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "WPUT": {
+   "rows": 5237,
+   "first": "2006-01-31",
+   "last": "2026-11-27",
+   "max_gap_days": 5,
+   "gaps_over_5_days": 0
+  },
+  "BXM": {
+   "rows": 6209,
+   "first": "2002-03-22",
+   "last": "2026-11-27",
+   "max_gap_days": 5,
+   "gaps_over_5_days": 0
+  },
+  "BXY": {
+   "rows": 9691,
+   "first": "1988-06-01",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "BXMD": {
+   "rows": 10183,
+   "first": "1986-06-20",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "BXMW": {
+   "rows": 3621,
+   "first": "2012-06-29",
+   "last": "2026-11-27",
+   "max_gap_days": 5,
+   "gaps_over_5_days": 0
+  },
+  "CLL": {
+   "rows": 4552,
+   "first": "2008-08-26",
+   "last": "2026-11-27",
+   "max_gap_days": 11,
+   "gaps_over_5_days": 2
+  },
+  "PPUT": {
+   "rows": 10177,
+   "first": "1986-06-30",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "CNDR": {
+   "rows": 10183,
+   "first": "1986-06-20",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "BXN": {
+   "rows": 4322,
+   "first": "2009-09-18",
+   "last": "2026-11-27",
+   "max_gap_days": 5,
+   "gaps_over_5_days": 0
+  },
+  "BXR": {
+   "rows": 6513,
+   "first": "2000-12-29",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "VIX": {
+   "rows": 9326,
+   "first": "1990-01-02",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  },
+  "SPX": {
+   "rows": 13086,
+   "first": "1975-01-02",
+   "last": "2026-11-27",
+   "max_gap_days": 7,
+   "gaps_over_5_days": 1
+  }
+ },
+ "yahoo": {
+  "SPY": {
+   "rows": 8516,
+   "first": "1993-01-29",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 136,
+   "gaps_over_5_days": 1,
+   "tr_vs_adjclose_gap_per_year": 2.3742509808188927e-05
+  },
+  "QQQ": {
+   "rows": 6974,
+   "first": "1999-03-10",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 90,
+   "gaps_over_5_days": 1,
+   "tr_vs_adjclose_gap_per_year": 1.4606491016699863e-07
+  },
+  "IWM": {
+   "rows": 6666,
+   "first": "2000-05-26",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 107,
+   "gaps_over_5_days": 1,
+   "tr_vs_adjclose_gap_per_year": 4.009540437976966e-05
+  },
+  "JEPI": {
+   "rows": 1639,
+   "first": "2020-05-21",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 77,
+   "gaps_over_5_days": 0,
+   "tr_vs_adjclose_gap_per_year": -0.00010398948187684276
+  },
+  "XYLD": {
+   "rows": 3379,
+   "first": "2013-06-24",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 161,
+   "gaps_over_5_days": 0,
+   "tr_vs_adjclose_gap_per_year": -6.561828141449233e-05
+  },
+  "SPYI": {
+   "rows": 1066,
+   "first": "2022-08-30",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 50,
+   "gaps_over_5_days": 0,
+   "tr_vs_adjclose_gap_per_year": 6.446628719736225e-05
+  },
+  "QYLD": {
+   "rows": 3259,
+   "first": "2013-12-12",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 150,
+   "gaps_over_5_days": 0,
+   "tr_vs_adjclose_gap_per_year": -9.151236796789419e-05
+  },
+  "JEPQ": {
+   "rows": 1147,
+   "first": "2022-05-04",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 54,
+   "gaps_over_5_days": 0,
+   "tr_vs_adjclose_gap_per_year": -8.936869684728066e-06
+  },
+  "RYLD": {
+   "rows": 1913,
+   "first": "2019-04-22",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 90,
+   "gaps_over_5_days": 0,
+   "tr_vs_adjclose_gap_per_year": -0.00011428164505100646
+  },
+  "^GSPC": {
+   "rows": 14349,
+   "first": "1970-01-02",
+   "last": "2026-11-27",
+   "dropped_missing": 0,
+   "dividends": 0,
+   "gaps_over_5_days": 1
+  },
+  "^VIX": {
+   "rows": 9298,
+   "first": "1990-01-02",
+   "last": "2026-11-27",
+   "dropped_missing": 331,
+   "dividends": 0,
+   "gaps_over_5_days": 1
+  },
+  "^IRX": {
+   "rows": 14247,
+   "first": "1970-01-02",
+   "last": "2026-11-27",
+   "dropped_missing": 102,
+   "dividends": 0,
+   "gaps_over_5_days": 1
+  }
+ },
+ "agreement": {
+  "CBOE SPX vs Yahoo ^GSPC": {
+   "common_days": 13085,
+   "share_over_0.05pct": 0.0016813144822315628,
+   "share_over_0.5pct": 0.00038211692777990065,
+   "max_rel_diff": 0.023806387943103746,
+   "passes_data_rule": true
+  },
+  "CBOE VIX vs Yahoo ^VIX": {
+   "common_days": 9294,
+   "share_over_0.05pct": 0.0012911555842479018,
+   "share_over_0.5pct": 0.0008607703894986013,
+   "max_rel_diff": 0.12812963827701151,
+   "passes_data_rule": true
+  },
+  "IRX/12 vs French RF (monthly, 1986-)": {
+   "months": 489,
+   "mean_abs_diff_pct_per_month": 0.020681110147193312,
+   "corr": 0.9877911417670416,
+   "french_last": "2026-09-30"
+  },
+  "IRX vs Treasury 13-week bank discount (2025-26)": {
+   "days": 474,
+   "mean_abs_diff_pct_points": 0.012341767041492065,
+   "max_abs_diff_pct_points": 0.059999933242798065
+  }
+ },
+ "deribit": {
+  "BTC": {
+   "sale_days": 94,
+   "first_sale": "2019-01-25",
+   "last_sale": "2026-10-30",
+   "instrument_files": 834,
+   "files_without_trades": 252,
+   "delivery_records": 2685,
+   "delivery_vs_trade_index_n": 308,
+   "delivery_vs_trade_index_share_over_0.5pct": 0.07467532467532467,
+   "delivery_vs_trade_index_max": 0.015439370999515756,
+   "dvol_days": 2078,
+   "dvol_first": "2021-03-24"
+  },
+  "ETH": {
+   "sale_days": 92,
+   "first_sale": "2019-03-29",
+   "last_sale": "2026-10-30",
+   "instrument_files": 276,
+   "files_without_trades": 68,
+   "delivery_records": 2525,
+   "delivery_vs_trade_index_n": 89,
+   "delivery_vs_trade_index_share_over_0.5pct": 0.12359550561797752,
+   "delivery_vs_trade_index_max": 0.01592491441320154,
+   "dvol_days": 2078,
+   "dvol_first": "2021-03-24"
+  }
+ },
+ "all_agreement_within_data_rule": true
+}
