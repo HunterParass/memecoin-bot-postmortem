@@ -1,0 +1,7 @@
+{
+ "1": "favourite >= 0.95 at E-7d",
+ "2": "against YES <= 0.05 at E-7d",
+ "3": "drift >= 20 pts at E-2d",
+ "4": "fade jump >= 30 pts, sell after 24h",
+ "5": "favourite >= 0.90 at E-7d, other"
+}
