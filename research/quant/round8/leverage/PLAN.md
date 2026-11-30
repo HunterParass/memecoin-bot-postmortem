@@ -167,6 +167,6 @@ read before this plan.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
-| Nov 30, 20:01 | Exposure note, not a change: checking the Shiller file's layout printed its last two lines, the S&P 500's monthly average level for Oct and Nov 2026 (about 7,727 and 7,619); the data checks listed the days UPRO or TQQQ moved more than 25% (March 2020 and 2025-04-09). No strategy return had been computed; nothing was changed because of it. | - |
-| Nov 30, 20:02 | Yahoo does not serve ^XNDX (HTTP 422 on 12 tries): the Nasdaq-100 total return is QQQ's total return plus its 0.20% fee from 1999-03-10, as section 2's fallback says; before that ^NDX + 0.5% a year. No change to the plan. | Yes: no Nasdaq return had been computed. |
-| Nov 30, 20:02 | stockanalysis.com's "10Y" history returned 5 years (from 2021-11-30): the second-source check covers those 1,254 days (every fund agreed within 0.02% on every daily change). | Yes (a data check; no rule computed). |
+| Nov 30, ~20:00 | Exposure note, not a change: checking the Shiller file's layout printed its last two lines, the S&P 500's monthly average level for Oct and Nov 2026 (about 7,727 and 7,619); the data checks listed the days UPRO or TQQQ moved more than 25% (March 2020 and 2025-04-09). No strategy return had been computed; nothing was changed because of it. | - |
+| Nov 30, ~20:00 | Yahoo does not serve ^XNDX (HTTP 422 on 12 tries): the Nasdaq-100 total return is QQQ's total return plus its 0.20% fee from 1999-03-10, as section 2's fallback says; before that ^NDX + 0.5% a year. No change to the plan. | Yes: no Nasdaq return had been computed. |
+| Nov 30, ~20:00 | stockanalysis.com's "10Y" history returned 5 years (from 2021-11-30): the second-source check covers those 1,254 days (every fund agreed within 0.02% on every daily change). | Yes (a data check; no rule computed). |
