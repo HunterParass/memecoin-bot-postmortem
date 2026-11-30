@@ -19,7 +19,8 @@ WARR = re.compile(r'\bWT\b|\*W|WARRANT|RIGHT|\bRT\b')
 
 
 def candidates():
-    return [r for r in csv.DictReader(open(HERE + 'managers.csv')) if r['status_before_concentration_test'] == 'candidate']
+    rows = csv.DictReader(open(HERE + 'managers.csv'))
+    return [r for r in rows if r['status_before_concentration_test'] == 'candidate']
 
 
 def originals(cik):
