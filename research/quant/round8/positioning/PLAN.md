@@ -6,7 +6,7 @@ is the link strong enough that a simple rule beats just holding, after costs, on
 Two rules per signal and coin: **LO** (long only: hold the coin on spot, step aside into cash while "crowded") and
 **LS** (perpetual futures: long normally, short while "crowded", paying or receiving the real funding).
 
-Written at ~17:30 UTC, before any data file was downloaded. Probing showed only metadata: which folders and file
+Written at ~17:20 UTC (committed 17:27), before any data file was downloaded. Probing showed only metadata: which folders and file
 dates exist on data.binance.vision (listed below), that Farside's flow pages answer without a login (page sizes
 only), and that the live Binance futures API refuses this machine (HTTP 451). No price, funding, open interest,
 basis or flow value has been read. Changes after this commit go in the Amendments table at the end, with the time
@@ -164,3 +164,9 @@ the tables (commit with RESULTS.md).
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, ~17:30 | Exposure note, not a change: checking the layout of Farside's BTC table printed its first two rows (Jan 11-12, 2024 flows by issuer). Flow data (the signal), not returns; nothing was changed because of it. | - |
+| Nov 30, ~17:35 | Code only: scripts run with `python -I`, which drops the script's own folder from the import path, so each script adds it. | Yes. |
+| Nov 30, ~17:40 | The funding rebuild follows Binance's current formula for any interval of N hours: (P + clamp(0.01% - P, -0.05%, +0.05%)) x N/8 (Binance FAQ https://www.binance.com/en/support/faq/360033525031 and its 2025-09-18 announcement). For 8-hour symbols this is section 2's formula unchanged. | Yes: no funding value had been read. |
+| Nov 30, ~17:47 | Exposure note, not a change: checking file layouts printed one price (BTC spot's open on Nov 1, 2026) and the last funding settlement time in October's file. No return was computed. | - |
+| Nov 30, ~17:50 | Farside rows are read only when the first cell is a date like "11 Jan 2024" (the ETH table has an extra header row with an empty first cell). Code only. | Yes: the flows had not been looked at. |
+| Nov 30, ~17:52 | The November funding rebuild passed its check (Sep-Oct 2026, 182 settlements a coin: daily-sum correlation 0.995-0.998, median error 0.00016-0.00028 percentage points), so the scored period ends 2026-11-29 as planned. The October file ends at the 16:00 Oct 31 settlement, so the rebuild is used from 00:00 Nov 1 on. SOL's funding file shows 2- and 4-hour intervals at times; daily sums handle that. | - (a check, as planned) |

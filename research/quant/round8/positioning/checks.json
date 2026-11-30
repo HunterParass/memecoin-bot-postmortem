@@ -1,0 +1,214 @@
+{
+ "coins": {
+  "BTC": {
+   "first_spot_day": "2019-12-01",
+   "first_perp_day": "2020-01-01",
+   "first_oi_day": "2020-09-01",
+   "spot_missing_days": [
+    0,
+    2525
+   ],
+   "perp_missing_days": [
+    0,
+    2525
+   ],
+   "funding_missing_days": [
+    0,
+    2525
+   ],
+   "settlements_per_day": {
+    "3.0": 2525
+   },
+   "days_rebuilt_funding": 30,
+   "basis_abs_over_2pct_days": 0,
+   "basis_median_abs": 0.00046482069543929416,
+   "oi_missing_days": [
+    0,
+    2281
+   ],
+   "oi_rows_per_day_not_288": 308,
+   "oi_rows_per_day_min": 126.0,
+   "oi_last_row_time_mode": "23:55:00",
+   "funding_interval_hours_by_year": {
+    "2020": [
+     8
+    ],
+    "2021": [
+     8
+    ],
+    "2022": [
+     8
+    ],
+    "2023": [
+     8
+    ],
+    "2024": [
+     8
+    ],
+    "2025": [
+     8
+    ],
+    "2026": [
+     8
+    ]
+   }
+  },
+  "ETH": {
+   "first_spot_day": "2019-12-01",
+   "first_perp_day": "2020-01-01",
+   "first_oi_day": "2021-12-01",
+   "spot_missing_days": [
+    0,
+    2525
+   ],
+   "perp_missing_days": [
+    0,
+    2525
+   ],
+   "funding_missing_days": [
+    0,
+    2525
+   ],
+   "settlements_per_day": {
+    "3.0": 2525
+   },
+   "days_rebuilt_funding": 30,
+   "basis_abs_over_2pct_days": 0,
+   "basis_median_abs": 0.0004663034408285416,
+   "oi_missing_days": [
+    0,
+    1825
+   ],
+   "oi_rows_per_day_not_288": 9,
+   "oi_rows_per_day_min": 163.0,
+   "oi_last_row_time_mode": "23:55:00",
+   "funding_interval_hours_by_year": {
+    "2020": [
+     8
+    ],
+    "2021": [
+     8
+    ],
+    "2022": [
+     8
+    ],
+    "2023": [
+     8
+    ],
+    "2024": [
+     8
+    ],
+    "2025": [
+     8
+    ],
+    "2026": [
+     8
+    ]
+   }
+  },
+  "SOL": {
+   "first_spot_day": "2020-08-11",
+   "first_perp_day": "2020-09-14",
+   "first_oi_day": "2021-12-01",
+   "spot_missing_days": [
+    0,
+    2268
+   ],
+   "perp_missing_days": [
+    5,
+    2268
+   ],
+   "funding_missing_days": [
+    0,
+    2268
+   ],
+   "settlements_per_day": {
+    "3.0": 2258,
+    "12.0": 7,
+    "4.0": 1,
+    "11.0": 1,
+    "6.0": 1
+   },
+   "days_rebuilt_funding": 30,
+   "basis_abs_over_2pct_days": 3,
+   "basis_median_abs": 0.0005324298160697127,
+   "oi_missing_days": [
+    0,
+    1825
+   ],
+   "oi_rows_per_day_not_288": 11,
+   "oi_rows_per_day_min": 163.0,
+   "oi_last_row_time_mode": "23:55:00",
+   "funding_interval_hours_by_year": {
+    "2020": [
+     8
+    ],
+    "2021": [
+     8
+    ],
+    "2022": [
+     2,
+     4,
+     8
+    ],
+    "2023": [
+     8
+    ],
+    "2024": [
+     8
+    ],
+    "2025": [
+     8
+    ],
+    "2026": [
+     8
+    ]
+   }
+  }
+ },
+ "etf": {
+  "BTC": {
+   "rows": 739,
+   "first_day": "2024-01-11",
+   "last_day": "2026-11-27",
+   "total_missing": 0,
+   "days_total_vs_issuers_off_by_over_1m": 0,
+   "empty_issuer_cells_share": 0.10069914298601713,
+   "weekend_rows": 0
+  },
+  "ETH": {
+   "rows": 601,
+   "first_day": "2024-07-23",
+   "last_day": "2026-11-27",
+   "total_missing": 0,
+   "days_total_vs_issuers_off_by_over_1m": 0,
+   "empty_issuer_cells_share": 0.15564967478445016,
+   "weekend_rows": 0
+  }
+ },
+ "november_funding": {
+  "BTC": {
+   "settlements_compared": 182,
+   "daily_sum_corr": 0.9976043235141474,
+   "median_abs_error": 1.569908913721415e-06,
+   "mean_abs_error": 2.372180455286227e-06,
+   "passes": true
+  },
+  "ETH": {
+   "settlements_compared": 182,
+   "daily_sum_corr": 0.9947684411912112,
+   "median_abs_error": 2.7551215349965542e-06,
+   "mean_abs_error": 3.803838780242625e-06,
+   "passes": true
+  },
+  "SOL": {
+   "settlements_compared": 182,
+   "daily_sum_corr": 0.9965389915158452,
+   "median_abs_error": 2.6533719248094383e-06,
+   "mean_abs_error": 3.540053773236467e-06,
+   "passes": true
+  },
+  "decision": "rebuilt"
+ },
+ "score_end": "2026-11-29"
+}
