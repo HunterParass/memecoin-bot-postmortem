@@ -20,15 +20,15 @@
 5. **The famous rules faded once published.** Before publication, every trend rule beat holding on risk-adjusted
    return in US data back to 1927 (Faber: Sharpe 0.56 against 0.43). Afterwards the edge shrank to almost nothing
    (0.56 against 0.55). Antonacci's 12-month rule on SPY since 2014: **8.3% a year against 13.1%, with the same -34%
-   worst fall** (2020's crash was too fast for a monthly rule). Dual momentum (GEM)
-   since 2015: **4.4% a year against 13.0%** ($3,340 against $8,610 on $2,000).
+   worst fall** (2020's crash was too fast for a monthly rule). Dual momentum (GEM) since 2015: **4.4% a year
+   against 13.0%** ($3,340 against $8,610 on $2,000).
 
 **What it means for the owner.** Holding an index fund (or staked SOL) still wins on growth. The rules here buy a
 smaller worst fall by giving up growth, and most of that comes from simply sitting in cash part of the time. A fixed
 split (say 70% fund, 30% T-bill fund) does much the same with no decisions and no taxable sales. The one rule with
 evidence that its timing helped (volatility targeting on QQQ) keeps about two-thirds of the yearly growth. It needs
-a small trade most months and a spreadsheet to work out the volatility. Nothing here beats staking SOL for idle SOL:
-every crypto rule on SOL gives up the staking yield while it is out.
+a small trade most months and a spreadsheet to work out the volatility. For idle SOL, no rule beat simply holding it
+staked by more than luck, and every rule gives up the staking yield (~6.7% a year) while it is out.
 
 **Next action for you: none.** If you ever hold a Nasdaq-100 fund and the swings bother you, section 4 shows the one
 rule that passed. It is optional and has nothing to do with the bot.
