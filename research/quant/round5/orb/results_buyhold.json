@@ -1,0 +1,242 @@
+{
+ "SPY": {
+  "2007": {
+   "buy_hold_pct": 2.9893789125694514,
+   "same_hours_gross_pct": -9.949360166423581
+  },
+  "2008": {
+   "buy_hold_pct": -38.36907526294222,
+   "same_hours_gross_pct": -15.437805515698555
+  },
+  "2009": {
+   "buy_hold_pct": 23.49290780141844,
+   "same_hours_gross_pct": 23.21567528360653
+  },
+  "2010": {
+   "buy_hold_pct": 12.88585786073224,
+   "same_hours_gross_pct": 6.916922262515146
+  },
+  "2011": {
+   "buy_hold_pct": -0.16693163751986262,
+   "same_hours_gross_pct": -2.8773965543956392
+  },
+  "2012": {
+   "buy_hold_pct": 13.432598136794338,
+   "same_hours_gross_pct": 7.469942212886749
+  },
+  "2013": {
+   "buy_hold_pct": 29.552154990874623,
+   "same_hours_gross_pct": 12.503696625307303
+  },
+  "2014": {
+   "buy_hold_pct": 11.356740355439964,
+   "same_hours_gross_pct": 0.021798933459238334
+  },
+  "2015": {
+   "buy_hold_pct": -0.7736473335928418,
+   "same_hours_gross_pct": -0.32923317024061705
+  },
+  "2016": {
+   "buy_hold_pct": 9.620948364634918,
+   "same_hours_gross_pct": 11.041079693989486
+  },
+  "2017": {
+   "buy_hold_pct": 19.382688436591366,
+   "same_hours_gross_pct": 6.950463354247782
+  },
+  "2018": {
+   "buy_hold_pct": -6.279976019184652,
+   "same_hours_gross_pct": -17.176909262653652
+  },
+  "2019": {
+   "buy_hold_pct": 28.694226771149832,
+   "same_hours_gross_pct": 15.349845907158087
+  },
+  "2020": {
+   "buy_hold_pct": 16.142160365342217,
+   "same_hours_gross_pct": 7.0038570701919545
+  },
+  "2021": {
+   "buy_hold_pct": 27.024207569880954,
+   "same_hours_gross_pct": 9.37116330590111
+  },
+  "2022": {
+   "buy_hold_pct": -19.465970350404316,
+   "same_hours_gross_pct": -7.496449196930389
+  },
+  "2023": {
+   "buy_hold_pct": 24.29400690304362,
+   "same_hours_gross_pct": 11.781396572932312
+  },
+  "2024": {
+   "buy_hold_pct": 23.279688650468078,
+   "same_hours_gross_pct": -0.29011224998287677
+  },
+  "2025": {
+   "buy_hold_pct": 16.352963260012633,
+   "same_hours_gross_pct": 6.205420756360369
+  },
+  "2026": {
+   "buy_hold_pct": 5.08125073330985,
+   "same_hours_gross_pct": -6.310355287874591
+  },
+  "holdout": {
+   "buy_hold_pct": 19.655638871724655,
+   "same_hours_gross_pct": -3.794968544748234
+  }
+ },
+ "QQQ": {
+  "2007": {
+   "buy_hold_pct": 17.855499309710066,
+   "same_hours_gross_pct": -5.146940507767061
+  },
+  "2008": {
+   "buy_hold_pct": -41.936743459586104,
+   "same_hours_gross_pct": -22.117519064540925
+  },
+  "2009": {
+   "buy_hold_pct": 53.86684599865501,
+   "same_hours_gross_pct": 38.54747691179221
+  },
+  "2010": {
+   "buy_hold_pct": 19.01223776223777,
+   "same_hours_gross_pct": 1.710818911812928
+  },
+  "2011": {
+   "buy_hold_pct": 2.4972456849063462,
+   "same_hours_gross_pct": -1.2777195163259814
+  },
+  "2012": {
+   "buy_hold_pct": 16.66069509136512,
+   "same_hours_gross_pct": 4.270780486821502
+  },
+  "2013": {
+   "buy_hold_pct": 35.0583538083538,
+   "same_hours_gross_pct": 7.550976150734057
+  },
+  "2014": {
+   "buy_hold_pct": 17.373507674815247,
+   "same_hours_gross_pct": -0.4684891543219494
+  },
+  "2015": {
+   "buy_hold_pct": 8.369659982563205,
+   "same_hours_gross_pct": 2.535874833382823
+  },
+  "2016": {
+   "buy_hold_pct": 5.935460802717429,
+   "same_hours_gross_pct": 6.38685823588947
+  },
+  "2017": {
+   "buy_hold_pct": 31.42350856467808,
+   "same_hours_gross_pct": 8.968037353298076
+  },
+  "2018": {
+   "buy_hold_pct": -0.9630818619582704,
+   "same_hours_gross_pct": -16.943889758830345
+  },
+  "2019": {
+   "buy_hold_pct": 37.815235008103734,
+   "same_hours_gross_pct": 15.542077192244053
+  },
+  "2020": {
+   "buy_hold_pct": 47.516229184307065,
+   "same_hours_gross_pct": 16.927338780637193
+  },
+  "2021": {
+   "buy_hold_pct": 26.777001817660008,
+   "same_hours_gross_pct": 12.612132619596416
+  },
+  "2022": {
+   "buy_hold_pct": -33.01136935305363,
+   "same_hours_gross_pct": -13.751029538941829
+  },
+  "2023": {
+   "buy_hold_pct": 53.747371583057976,
+   "same_hours_gross_pct": 25.8301902841136
+  },
+  "2024": {
+   "buy_hold_pct": 24.849802178478964,
+   "same_hours_gross_pct": -0.9646598378243776
+  },
+  "2025": {
+   "buy_hold_pct": 20.160012519316915,
+   "same_hours_gross_pct": 5.3023613849792595
+  },
+  "2026": {
+   "buy_hold_pct": 3.1689647874713067,
+   "same_hours_gross_pct": -6.401711534252397
+  },
+  "holdout": {
+   "buy_hold_pct": 25.42273590880304,
+   "same_hours_gross_pct": -2.0896579724723696
+  }
+ },
+ "BTC": {
+  "2020": {
+   "buy_hold_pct": 308.7528091620391,
+   "same_hours_gross_pct": 71.86801097777615
+  },
+  "2021": {
+   "buy_hold_pct": 57.32373164055251,
+   "same_hours_gross_pct": -20.205140582714385
+  },
+  "2022": {
+   "buy_hold_pct": -63.8873616012118,
+   "same_hours_gross_pct": -34.64052578559767
+  },
+  "2023": {
+   "buy_hold_pct": 153.9946633181604,
+   "same_hours_gross_pct": -10.938822656701664
+  },
+  "2024": {
+   "buy_hold_pct": 122.33844822832589,
+   "same_hours_gross_pct": -13.89062209794021
+  },
+  "2025": {
+   "buy_hold_pct": -6.324128840802645,
+   "same_hours_gross_pct": -25.904260413209933
+  },
+  "2026": {
+   "buy_hold_pct": -31.252096908557668,
+   "same_hours_gross_pct": -6.327467491219762
+  },
+  "holdout": {
+   "buy_hold_pct": -37.601402860410005,
+   "same_hours_gross_pct": -38.34057539637236
+  }
+ },
+ "SOL": {
+  "2020": {
+   "buy_hold_pct": -53.30668716372023,
+   "same_hours_gross_pct": -24.40813881329299
+  },
+  "2021": {
+   "buy_hold_pct": 10984.480147494569,
+   "same_hours_gross_pct": 160.84160020624884
+  },
+  "2022": {
+   "buy_hold_pct": -94.16894380420577,
+   "same_hours_gross_pct": -77.84193945673223
+  },
+  "2023": {
+   "buy_hold_pct": 968.9180929095354,
+   "same_hours_gross_pct": -16.51632034884072
+  },
+  "2024": {
+   "buy_hold_pct": 84.79866571360498,
+   "same_hours_gross_pct": -52.04900455347392
+  },
+  "2025": {
+   "buy_hold_pct": -35.97730789066529,
+   "same_hours_gross_pct": -51.35544512060979
+  },
+  "2026": {
+   "buy_hold_pct": -43.136781053649095,
+   "same_hours_gross_pct": -8.843405446541897
+  },
+  "holdout": {
+   "buy_hold_pct": -70.79558148194116,
+   "same_hours_gross_pct": -58.61389199324476
+  }
+ }
+}
