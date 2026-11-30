@@ -1,0 +1,134 @@
+{
+ "JitoSOL": {
+  "hours": 16472,
+  "share_premium_gt_30bps": 0.058098591549295774,
+  "share_discount_gt_30bps": 0.13908450704225353,
+  "corr_d_with_sol_last_hour_return": 0.3882351399313967,
+  "share_usd_price_unchanged_from_previous_hour": 0.0035211267605633804,
+  "by_sol_move": {
+   "0-0.5%": {
+    "hours": 8940,
+    "sd_bps": 24.289398777025134,
+    "share_premium_gt_30bps": 0.026062639821029084,
+    "share_discount_gt_100bps": 0.002796420581655481
+   },
+   "0.5-1%": {
+    "hours": 4429,
+    "sd_bps": 30.615315060561134,
+    "share_premium_gt_30bps": 0.06028448859787763,
+    "share_discount_gt_100bps": 0.0083540302551366
+   },
+   "1-2%": {
+    "hours": 2403,
+    "sd_bps": 47.310898246794174,
+    "share_premium_gt_30bps": 0.12692467748647523,
+    "share_discount_gt_100bps": 0.03079483978360383
+   },
+   "2-100%": {
+    "hours": 700,
+    "sd_bps": 110.91727620035613,
+    "share_premium_gt_30bps": 0.21714285714285714,
+    "share_discount_gt_100bps": 0.11142857142857143
+   }
+  }
+ },
+ "mSOL": {
+  "hours": 16682,
+  "share_premium_gt_30bps": 0.03626663469607961,
+  "share_discount_gt_30bps": 0.10574271670063541,
+  "corr_d_with_sol_last_hour_return": 0.3050070692143836,
+  "share_usd_price_unchanged_from_previous_hour": 0.0031770770890780483,
+  "by_sol_move": {
+   "0-0.5%": {
+    "hours": 9062,
+    "sd_bps": 19.37227050399021,
+    "share_premium_gt_30bps": 0.014566320900463474,
+    "share_discount_gt_100bps": 0.0012138600750386229
+   },
+   "0.5-1%": {
+    "hours": 4478,
+    "sd_bps": 24.783406702967632,
+    "share_premium_gt_30bps": 0.0321572130415364,
+    "share_discount_gt_100bps": 0.003573023671281822
+   },
+   "1-2%": {
+    "hours": 2430,
+    "sd_bps": 35.38987594563162,
+    "share_premium_gt_30bps": 0.09094650205761316,
+    "share_discount_gt_100bps": 0.017695473251028805
+   },
+   "2-100%": {
+    "hours": 712,
+    "sd_bps": 89.96945427359233,
+    "share_premium_gt_30bps": 0.15168539325842698,
+    "share_discount_gt_100bps": 0.08567415730337079
+   }
+  }
+ },
+ "jupSOL": {
+  "hours": 12997,
+  "share_premium_gt_30bps": 0.046933907824882666,
+  "share_discount_gt_30bps": 0.0914826498422713,
+  "corr_d_with_sol_last_hour_return": 0.26842881653867157,
+  "share_usd_price_unchanged_from_previous_hour": 0.003231514964991921,
+  "by_sol_move": {
+   "0-0.5%": {
+    "hours": 7315,
+    "sd_bps": 19.906617603510536,
+    "share_premium_gt_30bps": 0.026247436773752564,
+    "share_discount_gt_100bps": 0.001367053998632946
+   },
+   "0.5-1%": {
+    "hours": 3468,
+    "sd_bps": 25.19377829500796,
+    "share_premium_gt_30bps": 0.04930795847750865,
+    "share_discount_gt_100bps": 0.004325259515570935
+   },
+   "1-2%": {
+    "hours": 1752,
+    "sd_bps": 37.313605588859595,
+    "share_premium_gt_30bps": 0.09360730593607305,
+    "share_discount_gt_100bps": 0.016552511415525113
+   },
+   "2-100%": {
+    "hours": 462,
+    "sd_bps": 85.62378437137866,
+    "share_premium_gt_30bps": 0.17965367965367965,
+    "share_discount_gt_100bps": 0.0670995670995671
+   }
+  }
+ },
+ "bSOL": {
+  "hours": 13976,
+  "share_premium_gt_30bps": 0.059315970234688035,
+  "share_discount_gt_30bps": 0.18145392100744132,
+  "corr_d_with_sol_last_hour_return": 0.4079533565772995,
+  "share_usd_price_unchanged_from_previous_hour": 0.004507727532913566,
+  "by_sol_move": {
+   "0-0.5%": {
+    "hours": 7396,
+    "sd_bps": 25.1227667004987,
+    "share_premium_gt_30bps": 0.024202271498107084,
+    "share_discount_gt_100bps": 0.0036506219578150353
+   },
+   "0.5-1%": {
+    "hours": 3807,
+    "sd_bps": 33.49143741629324,
+    "share_premium_gt_30bps": 0.05726293669556081,
+    "share_discount_gt_100bps": 0.006566850538481744
+   },
+   "1-2%": {
+    "hours": 2128,
+    "sd_bps": 48.41095809279943,
+    "share_premium_gt_30bps": 0.13768796992481203,
+    "share_discount_gt_100bps": 0.03477443609022556
+   },
+   "2-100%": {
+    "hours": 645,
+    "sd_bps": 106.76226772114934,
+    "share_premium_gt_30bps": 0.21550387596899226,
+    "share_discount_gt_100bps": 0.12868217054263567
+   }
+  }
+ }
+}

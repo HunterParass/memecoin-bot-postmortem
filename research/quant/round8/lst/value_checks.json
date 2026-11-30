@@ -1,0 +1,100 @@
+{
+ "JitoSOL": {
+  "source": "Jito stats API",
+  "days": 1154,
+  "hours_with_P_and_V": 27374
+ },
+ "mSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 1144,
+  "first": "2023-10-13",
+  "rel_days_down_gt_1bp_from_2024": 0.017857142857142856,
+  "rel_max_daily_move_bps_from_2024": 4.7268201556595795,
+  "hours_with_P_and_V": 27325
+ },
+ "jupSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 917,
+  "first": "2024-05-28",
+  "rel_days_down_gt_1bp_from_2024": 0.007641921397379912,
+  "rel_max_daily_move_bps_from_2024": 9.323981508771219,
+  "hours_with_P_and_V": 21719
+ },
+ "bSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 1144,
+  "first": "2023-10-13",
+  "rel_days_down_gt_1bp_from_2024": 0.009398496240601503,
+  "rel_max_daily_move_bps_from_2024": 5.367323162094421,
+  "hours_with_P_and_V": 24102
+ },
+ "dSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 588,
+  "first": "2025-04-22",
+  "rel_days_down_gt_1bp_from_2024": 0.0034071550255536627,
+  "rel_max_daily_move_bps_from_2024": 2.416540500810312,
+  "hours_with_P_and_V": 14009
+ },
+ "hSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 917,
+  "first": "2024-05-28",
+  "rel_days_down_gt_1bp_from_2024": 0.009825327510917031,
+  "rel_max_daily_move_bps_from_2024": 2.9859272804389545,
+  "hours_with_P_and_V": 13348
+ },
+ "vSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 911,
+  "first": "2024-06-03",
+  "rel_days_down_gt_1bp_from_2024": 0.01098901098901099,
+  "rel_max_daily_move_bps_from_2024": 5.367323161095804,
+  "hours_with_P_and_V": 13269
+ },
+ "bnSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 746,
+  "first": "2024-11-15",
+  "rel_days_down_gt_1bp_from_2024": 0.013422818791946308,
+  "rel_max_daily_move_bps_from_2024": 3.7690187977358804,
+  "hours_with_P_and_V": 17706
+ },
+ "JSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 511,
+  "first": "2025-07-08",
+  "rel_days_down_gt_1bp_from_2024": 0.0,
+  "rel_max_daily_move_bps_from_2024": 0.3748482895109535,
+  "hours_with_P_and_V": 8955
+ },
+ "pSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 509,
+  "first": "2025-07-10",
+  "rel_days_down_gt_1bp_from_2024": 0.013779527559055118,
+  "rel_max_daily_move_bps_from_2024": 6.386238286693303,
+  "hours_with_P_and_V": 12167
+ },
+ "bbSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 776,
+  "first": "2024-10-16",
+  "rel_days_down_gt_1bp_from_2024": 0.024516129032258065,
+  "rel_max_daily_move_bps_from_2024": 4.454933095403314,
+  "hours_with_P_and_V": 18404
+ },
+ "dfdvSOL": {
+  "source": "Kamino X/JitoSOL oracle x Jito value",
+  "days": 548,
+  "first": "2025-06-01",
+  "rel_days_down_gt_1bp_from_2024": 0.005484460694698354,
+  "rel_max_daily_move_bps_from_2024": 2.156829971747955,
+  "hours_with_P_and_V": 1214
+ },
+ "kamino_vs_jito_bps_from_2024Q4": {
+  "days": 791,
+  "median": 1.397111320287081,
+  "p95_abs": 4.714352854603421
+ }
+}
