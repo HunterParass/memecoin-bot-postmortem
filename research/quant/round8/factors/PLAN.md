@@ -5,7 +5,7 @@ quality, low volatility; equal weight and multi-factor reported too) beat simply
 after its fee? And does each factor's own academic history (Ken French's data library, from 1926/1963) say the
 premium survived after its paper was published (McLean and Pontiff 2016)?
 
-Written at 19:00 UTC on Nov 30, 2026, before any price or factor file was downloaded. Probed so far, metadata only:
+Written at about 18:55 UTC on Nov 30, 2026 (committed 18:56), before any price or factor file was downloaded. Probed so far, metadata only:
 the Ken French files below exist (HEAD requests: sizes; all last modified Oct 27, 2026, so they probably end in
 Sep 2026); Yahoo's chart API answers (status code only); Stooq answers a HEAD request with an HTML page (it may want
 a key; tried once in the fetch, and dropped with a note if refused); FRED refuses this network (as in rounds 6 and
@@ -182,3 +182,5 @@ rounds 5 to 8 were read (round 6's trend test is the closest: no trend rule beat
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, 19:05 | Stooq refused (an HTML page, then a reset connection), so the second price source is stockanalysis.com's public history API (as in round 6) for SPY and the 5 tested funds. It returned 5 years of daily closes (Nov 2021 - Nov 2026), not the 10 asked for, so the cross-check covers those 5 years; Yahoo's own adjusted close is checked over each fund's whole life. | Yes: only whether it answered. |
+| Nov 30, 19:05 | Launch months come from the data's first trades (the plan's rule): DFSV first traded Feb 24, 2022 (not Jun 2022 as the table said), so its first full month is Mar 2022; RSP's first Yahoo bar is May 1, 2003, the month's first trading day, so May 2003 counts, with SPY and T-bills measured from the same first close; VTI's first bar is Jun 15, 2001 (first month Jul 2001). No rule changed. | Yes: first dates only, no return. |
