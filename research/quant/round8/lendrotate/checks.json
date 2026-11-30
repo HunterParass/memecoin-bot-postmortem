@@ -1,0 +1,351 @@
+{
+ "pools": {
+  "sol_usdc_kamino": {
+   "first": "2023-11-18",
+   "last": "2026-11-30",
+   "days_live": 1109,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "sol_usdc_save": {
+   "first": "2022-05-13",
+   "last": "2026-11-30",
+   "days_live": 1663,
+   "days_missing_row": 18,
+   "days_missing_rate": 20,
+   "bad_values_removed": 2,
+   "pps_present_days": 0,
+   "longest_gap_days": 8
+  },
+  "sol_usdc_jupiter": {
+   "first": "2026-02-27",
+   "last": "2026-11-30",
+   "days_live": 277,
+   "days_missing_row": 17,
+   "days_missing_rate": 17,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 17
+  },
+  "sol_usdc_marginfi": {
+   "first": "2026-01-21",
+   "last": "2026-11-30",
+   "days_live": 314,
+   "days_missing_row": 16,
+   "days_missing_rate": 16,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 10
+  },
+  "sol_sol_kamino": {
+   "first": "2023-11-18",
+   "last": "2026-11-30",
+   "days_live": 1109,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "sol_sol_save": {
+   "first": "2022-05-13",
+   "last": "2026-11-30",
+   "days_live": 1663,
+   "days_missing_row": 16,
+   "days_missing_rate": 17,
+   "bad_values_removed": 1,
+   "pps_present_days": 0,
+   "longest_gap_days": 8
+  },
+  "sol_sol_jupiter": {
+   "first": "2026-02-27",
+   "last": "2026-11-30",
+   "days_live": 277,
+   "days_missing_row": 17,
+   "days_missing_rate": 17,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 17
+  },
+  "sol_sol_marginfi": {
+   "first": "2026-01-21",
+   "last": "2026-11-30",
+   "days_live": 314,
+   "days_missing_row": 16,
+   "days_missing_rate": 16,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 10
+  },
+  "eth_usdc_aave": {
+   "first": "2023-02-06",
+   "last": "2026-11-30",
+   "days_live": 1394,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_compound": {
+   "first": "2022-10-06",
+   "last": "2026-11-30",
+   "days_live": 1517,
+   "days_missing_row": 4,
+   "days_missing_rate": 4,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 2
+  },
+  "eth_usdc_sparklend": {
+   "first": "2023-08-11",
+   "last": "2026-11-30",
+   "days_live": 1208,
+   "days_missing_row": 62,
+   "days_missing_rate": 62,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 60
+  },
+  "eth_usdc_sparksavings": {
+   "first": "2025-12-22",
+   "last": "2026-11-30",
+   "days_live": 344,
+   "days_missing_row": 12,
+   "days_missing_rate": 12,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 7
+  },
+  "eth_usdc_morpho_steak1": {
+   "first": "2025-12-04",
+   "last": "2026-11-30",
+   "days_live": 362,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_steak2": {
+   "first": "2024-05-28",
+   "last": "2026-11-30",
+   "days_live": 917,
+   "days_missing_row": 3,
+   "days_missing_rate": 3,
+   "bad_values_removed": 0,
+   "pps_present_days": 216,
+   "longest_gap_days": 2
+  },
+  "eth_usdc_morpho_gtprime": {
+   "first": "2025-12-02",
+   "last": "2026-11-30",
+   "days_live": 364,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_arm": {
+   "first": "2026-04-23",
+   "last": "2026-11-30",
+   "days_live": 222,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_bbq": {
+   "first": "2025-12-02",
+   "last": "2026-11-30",
+   "days_live": 364,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_rox": {
+   "first": "2026-03-24",
+   "last": "2026-11-30",
+   "days_live": 252,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_pendle": {
+   "first": "2026-08-11",
+   "last": "2026-11-30",
+   "days_live": 112,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_gtfrontier": {
+   "first": "2025-12-02",
+   "last": "2026-11-30",
+   "days_live": 364,
+   "days_missing_row": 1,
+   "days_missing_rate": 1,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 1
+  },
+  "eth_usdc_morpho_kpkyield": {
+   "first": "2026-01-26",
+   "last": "2026-11-30",
+   "days_live": 309,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  },
+  "eth_usdc_morpho_kpkprime": {
+   "first": "2025-12-02",
+   "last": "2026-11-30",
+   "days_live": 364,
+   "days_missing_row": 0,
+   "days_missing_rate": 0,
+   "bad_values_removed": 0,
+   "pps_present_days": 0,
+   "longest_gap_days": 0
+  }
+ },
+ "groups": {
+  "usdc_sol": {
+   "fit_start": "2024-01-15",
+   "fit_weeks": 46,
+   "score_weeks": 104,
+   "eligible_count_fit": {
+    "0": 2,
+    "1": 10,
+    "2": 34
+   },
+   "eligible_count_score": {
+    "1": 7,
+    "2": 63,
+    "3": 30,
+    "4": 4
+   },
+   "weeks_eligible_by_pool_score": {
+    "sol_usdc_kamino": 104,
+    "sol_usdc_save": 89,
+    "sol_usdc_jupiter": 36,
+    "sol_usdc_marginfi": 10
+   },
+   "weeks_eligible_by_pool_fit": {
+    "sol_usdc_kamino": 44,
+    "sol_usdc_save": 34,
+    "sol_usdc_jupiter": 0,
+    "sol_usdc_marginfi": 0
+   },
+   "stay_eligible_score_weeks": 104
+  },
+  "sol_sol": {
+   "fit_start": "2023-12-18",
+   "fit_weeks": 50,
+   "score_weeks": 104,
+   "eligible_count_fit": {
+    "2": 50
+   },
+   "eligible_count_score": {
+    "2": 73,
+    "3": 31
+   },
+   "weeks_eligible_by_pool_score": {
+    "sol_sol_kamino": 104,
+    "sol_sol_save": 97,
+    "sol_sol_jupiter": 36,
+    "sol_sol_marginfi": 2
+   },
+   "weeks_eligible_by_pool_fit": {
+    "sol_sol_kamino": 50,
+    "sol_sol_save": 50,
+    "sol_sol_jupiter": 0,
+    "sol_sol_marginfi": 0
+   },
+   "stay_eligible_score_weeks": 104
+  },
+  "usdc_eth": {
+   "fit_start": "2023-03-13",
+   "fit_weeks": 90,
+   "score_weeks": 104,
+   "eligible_count_fit": {
+    "1": 12,
+    "2": 52,
+    "3": 26
+   },
+   "eligible_count_score": {
+    "3": 53,
+    "4": 7,
+    "5": 5,
+    "6": 9,
+    "7": 2,
+    "8": 3,
+    "9": 8,
+    "10": 4,
+    "11": 6,
+    "12": 7
+   },
+   "weeks_eligible_by_pool_score": {
+    "eth_usdc_aave": 104,
+    "eth_usdc_compound": 104,
+    "eth_usdc_sparklend": 3,
+    "eth_usdc_sparksavings": 47,
+    "eth_usdc_morpho_steak1": 31,
+    "eth_usdc_morpho_steak2": 104,
+    "eth_usdc_morpho_gtprime": 41,
+    "eth_usdc_morpho_arm": 27,
+    "eth_usdc_morpho_bbq": 30,
+    "eth_usdc_morpho_rox": 9,
+    "eth_usdc_morpho_pendle": 13,
+    "eth_usdc_morpho_gtfrontier": 27,
+    "eth_usdc_morpho_kpkyield": 0,
+    "eth_usdc_morpho_kpkprime": 26
+   },
+   "weeks_eligible_by_pool_fit": {
+    "eth_usdc_aave": 90,
+    "eth_usdc_compound": 78,
+    "eth_usdc_sparklend": 0,
+    "eth_usdc_sparksavings": 0,
+    "eth_usdc_morpho_steak1": 0,
+    "eth_usdc_morpho_steak2": 26,
+    "eth_usdc_morpho_gtprime": 0,
+    "eth_usdc_morpho_arm": 0,
+    "eth_usdc_morpho_bbq": 0,
+    "eth_usdc_morpho_rox": 0,
+    "eth_usdc_morpho_pendle": 0,
+    "eth_usdc_morpho_gtfrontier": 0,
+    "eth_usdc_morpho_kpkyield": 0,
+    "eth_usdc_morpho_kpkprime": 0
+   },
+   "stay_eligible_score_weeks": 104
+  }
+ },
+ "gas": {
+  "days_present": 1429,
+  "days_expected": 1429,
+  "windows_with_256_blocks": 10,
+  "days_tip_estimated": 311,
+  "weeks_with_no_sample": 0
+ },
+ "tbills": {
+  "first": "2022-05-01",
+  "nan_days_2023_2026": 0
+ },
+ "jitosol": {
+  "first": "2023-06-01",
+  "last": "2026-11-30",
+  "missing_days_scored": 2
+ }
+}

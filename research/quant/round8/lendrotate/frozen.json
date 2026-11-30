@@ -1,0 +1,22 @@
+{
+ "V3_X_points": 1.0,
+ "V3_best_on_grid": 1.0,
+ "V3_default": 1.0,
+ "V5_split": [
+  "eth_usdc_aave",
+  "eth_usdc_morpho_steak2",
+  "eth_usdc_compound"
+ ],
+ "V5_split_labels": [
+  "Aave v3",
+  "Morpho Steakhouse (2)",
+  "Compound v3"
+ ],
+ "floors": {
+  "usdc_sol": 5000000.0,
+  "sol_sol": 5000000.0,
+  "usdc_eth": 20000000.0
+ },
+ "fit_end": "2024-12-01",
+ "score": "2024-12-02 .. 2026-11-29 (104 weeks)"
+}
