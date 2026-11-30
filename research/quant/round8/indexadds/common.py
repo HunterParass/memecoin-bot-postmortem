@@ -310,17 +310,20 @@ def run_rule(P, ev, rule, pool, ev_all, cost_mult=1.0):
         busy = busy_mask(P, ev_all, ent, ex)
         m = matched(P, e, ent, part, ex, busy, sectors, ref)
         if m is None:
-            null_g = np.nan
+            null_g, gap = np.nan, np.nan
         else:
             a = P.aopen if part == "open" else P.aclose
-            null_g = float(np.mean(P.aclose[ex, m] / a[ent, m] - 1.0))
+            null_g = float(np.mean(P.aclose[ex, m].astype(float) / a[ent, m].astype(float) - 1.0))
+            with np.errstate(all="ignore"):
+                ms = np.nanmedian(P.dvol[max(ref - 59, 0):ref + 1, m], axis=0)
+            gap = float(np.median(np.abs(np.log(ms) - np.log(e["size"]))))  # size gap of the matches (log)
         null_n = net_of(null_g, e["size"], part, cost_mult) if np.isfinite(null_g) else np.nan
         out.append({"event_id": e["event_id"], "rule": rule, "status": "ok" if not flag else flag,
                     "entry_idx": ent, "entry_part": part, "exit_idx": ex,
                     "entry_date": P.days[ent].date(), "exit_date": P.days[ex].date(),
                     "gross": gross, "net": net, "spy": spy, "null_gross": null_g, "null_net": null_n,
                     "edge_spy": net - spy, "edge_null": net - null_n if np.isfinite(null_n) else np.nan,
-                    "cost_side": cost_side(e["size"]), "size": e["size"]})
+                    "cost_side": cost_side(e["size"]), "size": e["size"], "match_log_gap": gap})
     return pd.DataFrame(out)
 
 
@@ -381,6 +384,7 @@ def summarize(tr):
             "mean_spy": float(x["spy"].mean()), "mean_null_net": float(x["null_net"].mean()),
             "edge_spy": float(x["edge_spy"].mean()), "edge_null": float(x["edge_null"].mean()),
             "n_null": int(x["edge_null"].notna().sum()),
+            "match_size_ratio_median": float(np.exp(x["match_log_gap"].median())) if "match_log_gap" in x else None,
             "worst": {"event_id": w["event_id"], "net": float(w["net"]), "entry": str(w["entry_date"]),
                       "exit": str(w["exit_date"])},
             "best_net": float(x["net"].max())}

@@ -23,7 +23,8 @@ ERAS = [("1996-1999", "1996-01-01", "1999-12-31"), ("2000-2006", "2000-01-01", "
 
 def small(res):
     keep = ("n", "mean_gross", "mean_net", "median_net", "win_share", "mean_spy", "mean_null_net", "edge_spy",
-            "edge_null", "n_null", "P_spy_b3", "P_null_b3", "P_net_b3", "worst", "best_net", "excluded", "per_year")
+            "edge_null", "n_null", "match_size_ratio_median", "P_spy_b3", "P_null_b3", "P_net_b3", "worst",
+            "best_net", "excluded", "per_year")
     return {k: res[k] for k in keep if k in res}
 
 

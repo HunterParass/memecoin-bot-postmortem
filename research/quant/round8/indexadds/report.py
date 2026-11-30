@@ -49,6 +49,10 @@ def main():
     for k, r in R["rules"].items():
         a(f"| {k} | {p(r.get('P_spy_b1'))} | {p(r.get('P_null_b1'))} | {p(r.get('P_spy_b6'))} | "
           f"{p(r.get('P_null_b6'))} | {p(r.get('P_net_b3'))} |")
+    gaps = {k: r.get("match_size_ratio_median") for k, r in R["rules"].items()}
+    a("\nSize gap of the random-stock matches (median, over trades, of the typical ratio between a match's daily "
+      "dollar volume and the event stock's; 1.0 = same size): " +
+      ", ".join(f"{k} {v:.2f}x" for k, v in gaps.items() if v) + "\n")
     a("\n## 2. The same rules on the fit (\"before\") events, up to 2014 (prices cut at Apr 30, 2015)\n")
     a(rule_table({k: v for k, v in tr["rules"].items() if k in R["rules"]}))
     a("\n## 3. Descriptive (no verdict): after the index trade, scored period\n")
@@ -116,7 +120,8 @@ def main():
     a(f"\nFailed the volume check: {fv['n']} events ({fv['by_source']}); of these, {fv['name_match_true']} have a "
       "Yahoo name matching Wikipedia's.")
     nc = ck["name_check_ok_events"]
-    a(f"\nNames: {nc['match']} of {nc['with_wiki_name']} events that passed (with a Wikipedia name) match Yahoo's name.")
+    a(f"\nNames: {nc['match']} of {nc['with_wiki_name']} events that passed (with a Wikipedia name) match Yahoo's "
+      "name; the others are reviewed in identity_review.csv.")
     a(f"\nAddition timing rule (T1): {ck.get('T1_rule_counts')}. PR Newswire release times of matched additions by "
       f"year: {ck.get('prn_release_time_by_year')}.")
     ps = ck.get("press_sample", {})

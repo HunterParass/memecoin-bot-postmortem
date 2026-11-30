@@ -203,8 +203,9 @@ def yahoo_symbol(tk):
     return tk.replace(".", "-").upper()
 
 
-GENERIC = {"inc", "corp", "corporation", "company", "co", "the", "group", "holdings", "holding", "plc", "ltd", "limited",
-           "class", "international", "and", "of", "trust", "new", "american", "america", "first", "energy", "financial",
+GENERIC = {"inc", "corp", "corporation", "company", "co", "the", "group", "holdings", "holding", "plc", "ltd",
+           "limited", "class", "international", "and", "of", "trust", "new", "american", "america", "first", "energy",
+           "financial",
            "bank", "bancorp", "health", "healthcare", "systems", "technologies", "technology", "industries", "services",
            "resources", "global", "united", "national", "general", "communications", "brands", "realty", "properties",
            "capital", "partners", "entertainment", "pharmaceuticals", "solutions", "data", "networks", "devices", "us",
