@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir
-from common import KCOLS, LAST_DAY, FIRST_DAY, panel_dir, raw_dir, read_zip_csv, settle_day, to_time, universe
+from common import FIRST_DAY, KCOLS, LAST_DAY, panel_dir, raw_dir, read_zip_csv, settle_day, to_time, universe
 
 DAYS = pd.date_range(FIRST_DAY, LAST_DAY, freq="D")
 

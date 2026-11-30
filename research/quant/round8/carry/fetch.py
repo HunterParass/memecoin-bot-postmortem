@@ -142,14 +142,16 @@ def do_binance():
             da = raw_dir("binance_spot_archive")
             for m in first_month(f"data/spot/monthly/klines/{sym}/1d/", sym, "spot klines (archive)"):
                 if m >= "2019-12":
-                    jobs.append((f"{VISION}/data/spot/monthly/klines/{sym}/1d/{sym}-1d-{m}.zip", da / f"{sym}-1d-{m}.zip"))
+                    jobs.append((f"{VISION}/data/spot/monthly/klines/{sym}/1d/{sym}-1d-{m}.zip",
+                                 da / f"{sym}-1d-{m}.zip"))
         d = raw_dir("binance_perp")
         for m in first_month(f"data/futures/um/monthly/klines/{sym}/1d/", sym, "perp klines"):
             if m <= "2026-10":
                 jobs.append((f"{VISION}/data/futures/um/monthly/klines/{sym}/1d/{sym}-1d-{m}.zip",
                              d / f"{sym}-1d-{m}.zip"))
         for day in nov:
-            jobs.append((f"{VISION}/data/futures/um/daily/klines/{sym}/1d/{sym}-1d-{day}.zip", d / f"{sym}-1d-{day}.zip"))
+            jobs.append((f"{VISION}/data/futures/um/daily/klines/{sym}/1d/{sym}-1d-{day}.zip",
+                         d / f"{sym}-1d-{day}.zip"))
         d = raw_dir("binance_funding")
         for m in first_month(f"data/futures/um/monthly/fundingRate/{sym}/", sym, "funding"):
             if m <= "2026-10":

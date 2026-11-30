@@ -51,8 +51,9 @@ def main():
                  f"{'PASS' if s['passes'] else 'no'} | {'yes' if s['beats_lending'] else 'no'} |")
     rt = res["scored"]["V4"].get("random_timing")
     if rt:
-        L += ["", f"V4 random on/off timing: P_rand = {rt['p_rand']:.4f}; median random path {pct(rt['random_median_cagr'], 2)}"
-              f" a year; weeks on: BTC {100 * rt['on_share_weeks'][0]:.0f}%, ETH {100 * rt['on_share_weeks'][1]:.0f}%."]
+        L += ["", f"V4 random on/off timing: P_rand = {rt['p_rand']:.4f}; median random path "
+              f"{pct(rt['random_median_cagr'], 2)} a year; weeks on: BTC {100 * rt['on_share_weeks'][0]:.0f}%, "
+              f"ETH {100 * rt['on_share_weeks'][1]:.0f}%."]
     L += ["", "## 2. Calendar years (continuous runs from Feb 1, 2020; years before Dec 2022 are in-sample for V3, V4)",
           "", "| Year | Days | " + " | ".join(V) + " | T-bills | USDC lending |", "|" + "---|" * 9]
     years = [y for y in res["calendar"]["V1"] if not y.startswith("_")]
@@ -73,7 +74,8 @@ def main():
         L.append(f"| {k} | " + " | ".join(
             f"{by[str(y)]['annualised_pct']:+.1f}% ({100 * by[str(y)]['share_days_negative']:.0f}% neg)"
             if str(y) in by else "-" for y in range(2020, 2027)) + " |")
-    L += ["", f"Daily BTC funding, Binance vs Deribit: correlation {res['funding']['corr_daily_binance_deribit_BTC']:.2f}."]
+    corr = res["funding"]["corr_daily_binance_deribit_BTC"]
+    L += ["", f"Daily BTC funding, Binance vs Deribit: correlation {corr:.2f}."]
     L += ["", "## 4. Sensitivities on the scored period (shown, not tested)", "",
           "| Variant | " + " | ".join(res["sensitivity"]["V1"].keys()) + " |",
           "|" + "---|" * (1 + len(res["sensitivity"]["V1"]))]
@@ -86,7 +88,8 @@ def main():
         L.append(f"| {v} | " + " | ".join(cells) + " |")
     L += ["", "## 5. Every grid point (fit period and scored period; only the frozen pick has a verdict)", ""]
     for v in ("V3", "V4"):
-        L += [f"{v}: frozen {frozen[v]['params']} (best in fit {frozen[v]['best_in_fit']}, default {frozen[v]['default']})",
+        L += [f"{v}: frozen {frozen[v]['params']} (best in fit {frozen[v]['best_in_fit']}, "
+              f"default {frozen[v]['default']})",
               "", "| Params | Fit: CAGR | Fit: T-bills | Fit: Sharpe vs T-bills | Fit: liquidations | Scored: CAGR | "
                   "Scored: Sharpe vs T-bills | Scored: P vs T-bills | Scored: liquidations |", "|" + "---|" * 9]
         for k, s in fit[v].items():
@@ -109,7 +112,8 @@ def main():
     L.append(f"| T-bills (13-week) | {pct(ctx['tbill']['cagr'], 2)} | {usd(ctx['tbill']['end_dollars'])} | 0% |")
     L.append(f"| USDC lending (Aave v3 / Compound v2, interest only) | {pct(ctx['usdc_lending']['cagr'], 2)} | "
              f"{usd(ctx['usdc_lending']['end_dollars'])} | - |")
-    L += ["", "Average yearly rates (%): T-bills " + ", ".join(f"{y} {v:.2f}" for y, v in ctx["tbill_pct_by_year"].items()),
+    L += ["", "Average yearly rates (%): T-bills "
+          + ", ".join(f"{y} {v:.2f}" for y, v in ctx["tbill_pct_by_year"].items()),
           "", "USDC lending " + ", ".join(f"{y} {v:.2f}" for y, v in ctx["lend_apy_by_year"].items()),
           "", "sUSDe (context only) " + ", ".join(f"{y} {v:.1f}" for y, v in ctx["susde_apy_by_year"].items())]
     L += ["", "## 7. Data checks (checks.json)", ""]

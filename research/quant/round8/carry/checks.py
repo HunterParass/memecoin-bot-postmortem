@@ -3,7 +3,6 @@ import json
 import os
 import sys
 
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir
@@ -85,7 +84,8 @@ def main():
     sc = r[(r.index >= SCORE_START) & (r.index <= LAST_DAY)]
     fit = r[(r.index >= FIT_START) & (r.index <= FIT_END)]
     out["rates"] = {
-        "tbill_missing_fit": int(fit["tbill_pct"].isna().sum()), "tbill_missing_score": int(sc["tbill_pct"].isna().sum()),
+        "tbill_missing_fit": int(fit["tbill_pct"].isna().sum()),
+        "tbill_missing_score": int(sc["tbill_pct"].isna().sum()),
         "lend_missing_score": int(sc["lend_apy_pct"].isna().sum()),
         "lend_sources_score": {k: int(v) for k, v in sc["lend_src"].fillna("").value_counts().items()},
         "susde_first_day": str(r["susde_apy_pct"].first_valid_index()),
