@@ -143,7 +143,7 @@ def main():
     cands = candidates()
     if stage == "train":
         df = run_set("train", cands)
-        df.to_csv(os.path.join(HERE, "results_train.csv.gz"), index=False, float_format="%.6g")
+        df.to_csv(os.path.join(HERE, "results_train.csv.gz"), index=False, float_format="%.5g")
         ch = choose(df)
         frozen = {bot: v["choice"] for bot, v in ch.items()}
         with open(os.path.join(HERE, "frozen_choices.json"), "w") as f:
@@ -160,15 +160,15 @@ def main():
         parts = [run_set("test", chosen, horizons=(13, 4, 52)),
                  run_set("test", chosen, fees=(0.00075, 0.0005, 0.0))]
         df = pd.concat(parts, ignore_index=True)
-        df.to_csv(os.path.join(HERE, "results_test.csv.gz"), index=False, float_format="%.6g")
+        df.to_csv(os.path.join(HERE, "results_test.csv.gz"), index=False, float_format="%.5g")
     elif stage == "posthoc":
         df = run_set("test", cands)
-        df.to_csv(os.path.join(HERE, "results_posthoc.csv.gz"), index=False, float_format="%.6g")
+        df.to_csv(os.path.join(HERE, "results_posthoc.csv.gz"), index=False, float_format="%.5g")
         with open(os.path.join(HERE, "frozen_choices.json")) as f:
             frozen = json.load(f)["frozen"]
         chosen = [c for c in cands if c[0] == "recurring" or frozen.get(c[0]) == c[1]]
         tr = run_set("train", chosen, horizons=(4, 52))  # training-window context at the other horizons
-        tr.to_csv(os.path.join(HERE, "results_train_horizons.csv.gz"), index=False, float_format="%.6g")
+        tr.to_csv(os.path.join(HERE, "results_train_horizons.csv.gz"), index=False, float_format="%.5g")
     elif stage == "lumpsum":
         rows = []
         import datetime as dt
@@ -183,7 +183,7 @@ def main():
                     dca, _ = cm.recurring(C, d0, d1, 7, weeks)
                     rows.append(dict(coin=coin, start=s.isoformat(), weeks=weeks, complete=int(d1 - d0 == weeks * 7),
                                      lump=ls, dca=dca, gap=ls - dca))
-        pd.DataFrame(rows).to_csv(os.path.join(HERE, "results_lumpsum.csv.gz"), index=False, float_format="%.6g")
+        pd.DataFrame(rows).to_csv(os.path.join(HERE, "results_lumpsum.csv.gz"), index=False, float_format="%.5g")
 
 
 if __name__ == "__main__":
