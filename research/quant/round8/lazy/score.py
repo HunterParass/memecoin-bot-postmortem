@@ -119,7 +119,7 @@ def main():
             sens[f"block={bl}"] = {"boot": boot(win, spec["assets"], spec["w"], spec["schedule"], block=bl)}
         if any(a in C.CRYPTO_COST for a in spec["assets"]):
             for lab, cc in (("crypto_cost=0.6%", {"BTC": 0.006, "SOL": 0.006}),
-                            ("costs=0", {"BTC": 0.0, "SOL": 0.0})):
+                            ("crypto_cost=0", {"BTC": 0.0, "SOL": 0.0})):
                 x = C.summarize(sim(win, spec["assets"], spec["w"], spec["schedule"], cc), win)
                 x["boot"] = boot(win, spec["assets"], spec["w"], spec["schedule"], crypto_cost=cc)
                 sens[lab] = x
@@ -155,7 +155,8 @@ def main():
         mf[s] = C.summarize(C.simulate(mf_win[["VFINX", "VBMFX"]], [0.6, 0.4], s, np.zeros(2)), mf_win)
     mf["VFINX"] = C.summarize(C.simulate(mf_win[["VFINX"]], [1.0], "never", np.zeros(1)), mf_win)
     mf["VBMFX"] = C.summarize(C.simulate(mf_win[["VBMFX"]], [1.0], "never", np.zeros(1)), mf_win)
-    mf["boot_annual"] = boot(mf_win.rename(columns={"VFINX": "SPY"}), ["SPY", "VBMFX"], [0.6, 0.4], "annual",
+    mf_as_spy = mf_win.drop(columns="SPY").rename(columns={"VFINX": "SPY"})  # VFINX plays SPY's part
+    mf["boot_annual"] = boot(mf_as_spy, ["SPY", "VBMFX"], [0.6, 0.4], "annual",
                          no_costs=True)
     ctx["60/40 VFINX/VBMFX"] = mf
     # The lazy portfolios on the crypto mixes' scored years, and the crypto mixes over the whole span

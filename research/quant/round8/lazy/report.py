@@ -79,7 +79,9 @@ def test_section(k, t, sens):
 
 
 def main():
-    with open(os.path.join(HERE, "results.json")) as f:
+    smoke = os.environ.get("R8LAZY_SMOKE") == "1"  # read the smoke output, write to the scratch folder
+    raw = "/tmp/claude-0/-home-user-ClaudeBot/f62d2d9a-0cec-5214-adbc-86d9abf319f5/scratchpad/r8lazy/smoke"
+    with open(os.path.join(raw, "results_smoke.json") if smoke else os.path.join(HERE, "results.json")) as f:
         R = json.load(f)
     with open(os.path.join(HERE, "train_results.json")) as f:
         T = json.load(f)
@@ -141,7 +143,7 @@ def main():
     for a, x in C["single_lazy_years"].items():
         L.append(row(a, x))
     L.append("")
-    with open(os.path.join(HERE, "TABLES.md"), "w") as f:
+    with open(os.path.join(raw, "TABLES_smoke.md") if smoke else os.path.join(HERE, "TABLES.md"), "w") as f:
         f.write("\n".join(L))
     print("TABLES.md written")
 
