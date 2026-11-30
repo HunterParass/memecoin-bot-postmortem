@@ -1,0 +1,316 @@
+{
+ "yahoo": {
+  "SPY": {
+   "rows": 8516,
+   "null_close": 0,
+   "first": "1993-01-29",
+   "last": "2026-11-27",
+   "dividends": 136,
+   "splits": 0,
+   "longest_gap_days": 7,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0416,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "AGG": {
+   "rows": 5829,
+   "null_close": 0,
+   "first": "2003-09-29",
+   "last": "2026-11-27",
+   "dividends": 277,
+   "splits": 0,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0067,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "BND": {
+   "rows": 4942,
+   "null_close": 0,
+   "first": "2007-04-10",
+   "last": "2026-11-27",
+   "dividends": 233,
+   "splits": 0,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0079,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "TLT": {
+   "rows": 6123,
+   "null_close": 0,
+   "first": "2002-07-30",
+   "last": "2026-11-27",
+   "dividends": 290,
+   "splits": 0,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0417,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "IEF": {
+   "rows": 6123,
+   "null_close": 0,
+   "first": "2002-07-30",
+   "last": "2026-11-27",
+   "dividends": 292,
+   "splits": 0,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0146,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "GLD": {
+   "rows": 5541,
+   "null_close": 0,
+   "first": "2004-11-18",
+   "last": "2026-11-27",
+   "dividends": 0,
+   "splits": 0,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "IAU": {
+   "rows": 5493,
+   "null_close": 0,
+   "first": "2005-01-28",
+   "last": "2026-11-27",
+   "dividends": 0,
+   "splits": 2,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "DBC": {
+   "rows": 5236,
+   "null_close": 0,
+   "first": "2006-02-06",
+   "last": "2026-11-27",
+   "dividends": 9,
+   "splits": 0,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0446,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "BIL": {
+   "rows": 4907,
+   "null_close": 0,
+   "first": "2007-05-30",
+   "last": "2026-11-27",
+   "dividends": 129,
+   "splits": 1,
+   "longest_gap_days": 5,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.0015,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "VFINX": {
+   "rows": 11823,
+   "null_close": 0,
+   "first": "1980-01-02",
+   "last": "2026-11-27",
+   "dividends": 188,
+   "splits": 0,
+   "longest_gap_days": 7,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.1035,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "VBMFX": {
+   "rows": 10067,
+   "null_close": 0,
+   "first": "1986-12-11",
+   "last": "2026-11-27",
+   "dividends": 493,
+   "splits": 0,
+   "longest_gap_days": 7,
+   "tr_vs_adjclose_max_yearly_gap_pct": 0.08,
+   "tr_vs_adjclose_years_over_0.2pct": []
+  },
+  "^IRX": {
+   "rows": 14349,
+   "null_close": 102,
+   "first": "1970-01-02",
+   "last": "2026-11-27",
+   "dividends": 0,
+   "splits": 0,
+   "longest_gap_days": 7
+  },
+  "BTC-USD": {
+   "rows": 4455,
+   "null_close": 0,
+   "first": "2014-09-17",
+   "last": "2026-11-27",
+   "dividends": 0,
+   "splits": 0,
+   "longest_gap_days": 1
+  },
+  "SOL-USD": {
+   "rows": 2423,
+   "null_close": 0,
+   "first": "2020-04-10",
+   "last": "2026-11-27",
+   "dividends": 0,
+   "splits": 0,
+   "longest_gap_days": 1
+  }
+ },
+ "binance_BTCUSDT": {
+  "rows": 3390,
+  "first": "2017-08-17",
+  "last": "2026-11-27",
+  "missing_days": []
+ },
+ "binance_SOLUSDT": {
+  "rows": 2300,
+  "first": "2020-08-11",
+  "last": "2026-11-27",
+  "missing_days": []
+ },
+ "coinmetrics": {
+  "btc_rows": 4716,
+  "btc_first": "2014-01-01",
+  "btc_last": "2026-11-29",
+  "sol_rows": 2425,
+  "sol_first": "2020-04-10",
+  "sol_last": "2026-11-29",
+  "btc_median_abs_gap_to_binance_close_pct": 0.13,
+  "btc_median_abs_gap_to_binance_open_pct": 1.476
+ },
+ "btc_cm_vs_binance": {
+  "common_days": 2333,
+  "from": "2017-08-17",
+  "to": "2026-11-27",
+  "median_abs_gap_pct": 0.13,
+  "share_days_over_1pct": 0.0519,
+  "max_abs_gap_pct": 7.35,
+  "max_gap_day": "2017-12-22",
+  "month_ends": 112,
+  "share_month_ends_over_1pct": 0.0625,
+  "month_ends_over_1pct": [
+   "2017-11-30",
+   "2017-12-29",
+   "2018-01-31",
+   "2018-10-31",
+   "2018-11-30",
+   "2019-04-30",
+   "2022-06-30"
+  ],
+  "monthly_return_mean_abs_gap_pts": 0.379,
+  "monthly_return_max_abs_gap_pts": 4.67,
+  "pair": "CoinMetrics / Binance"
+ },
+ "btc_cm_vs_yahoo_pre_binance": {
+  "common_days": 735,
+  "from": "2014-09-17",
+  "to": "2017-08-16",
+  "median_abs_gap_pct": 0.274,
+  "share_days_over_1pct": 0.0898,
+  "max_abs_gap_pct": 4.35,
+  "max_gap_day": "2017-05-22",
+  "month_ends": 35,
+  "share_month_ends_over_1pct": 0.0857,
+  "month_ends_over_1pct": [
+   "2015-01-30",
+   "2017-04-28",
+   "2017-06-30"
+  ],
+  "monthly_return_mean_abs_gap_pts": 0.545,
+  "monthly_return_max_abs_gap_pts": 3.09,
+  "pair": "CoinMetrics / Yahoo BTC-USD"
+ },
+ "btc_yahoo_vs_binance": {
+  "common_days": 2333,
+  "from": "2017-08-17",
+  "to": "2026-11-27",
+  "median_abs_gap_pct": 0.087,
+  "share_days_over_1pct": 0.0647,
+  "max_abs_gap_pct": 7.84,
+  "max_gap_day": "2017-12-07",
+  "month_ends": 112,
+  "share_month_ends_over_1pct": 0.0446,
+  "month_ends_over_1pct": [
+   "2017-11-30",
+   "2017-12-29",
+   "2018-03-29",
+   "2018-12-31",
+   "2019-02-28"
+  ],
+  "monthly_return_mean_abs_gap_pts": 0.301,
+  "monthly_return_max_abs_gap_pts": 5.97,
+  "pair": "Yahoo BTC-USD / Binance"
+ },
+ "sol_cm_vs_binance": {
+  "common_days": 1583,
+  "from": "2020-08-11",
+  "to": "2026-11-27",
+  "median_abs_gap_pct": 0.181,
+  "share_days_over_1pct": 0.0417,
+  "max_abs_gap_pct": 3.66,
+  "max_gap_day": "2021-05-19",
+  "month_ends": 76,
+  "share_month_ends_over_1pct": 0.0395,
+  "month_ends_over_1pct": [
+   "2020-08-31",
+   "2022-06-30",
+   "2022-07-29"
+  ],
+  "monthly_return_mean_abs_gap_pts": 0.428,
+  "monthly_return_max_abs_gap_pts": 4.68,
+  "pair": "CoinMetrics / Binance"
+ },
+ "sol_yahoo_vs_binance": {
+  "common_days": 1583,
+  "from": "2020-08-11",
+  "to": "2026-11-27",
+  "median_abs_gap_pct": 0.093,
+  "share_days_over_1pct": 0.0082,
+  "max_abs_gap_pct": 4.91,
+  "max_gap_day": "2021-12-14",
+  "month_ends": 76,
+  "share_month_ends_over_1pct": 0.0,
+  "month_ends_over_1pct": [],
+  "monthly_return_mean_abs_gap_pts": 0.175,
+  "monthly_return_max_abs_gap_pts": 0.81,
+  "pair": "Yahoo SOL-USD / Binance"
+ },
+ "btc_splice_day": "2017-08-17",
+ "bil_vs_irx_accrual": {
+  "mean_yearly_gap_pct": -0.098,
+  "max_abs_yearly_gap_pct": 0.586,
+  "years": [
+   2008,
+   2026
+  ]
+ },
+ "missing_in_daily_frame": {
+  "SPY": 3307,
+  "AGG": 5994,
+  "BND": 6881,
+  "TLT": 5700,
+  "IEF": 5700,
+  "GLD": 6282,
+  "DBC": 6587,
+  "BIL": 6916,
+  "VFINX": 0,
+  "VBMFX": 1756,
+  "RF": 0,
+  "TBILL": 0,
+  "BTC": 8577,
+  "SOL": 10240
+ },
+ "first_valid": {
+  "SPY": "1993-01-29",
+  "AGG": "2003-09-29",
+  "BND": "2007-04-10",
+  "TLT": "2002-07-30",
+  "IEF": "2002-07-30",
+  "GLD": "2004-11-18",
+  "DBC": "2006-02-06",
+  "BIL": "2007-05-30",
+  "VFINX": "1980-01-02",
+  "VBMFX": "1986-12-11",
+  "RF": "1980-01-02",
+  "TBILL": "1980-01-02",
+  "BTC": "2014-01-02",
+  "SOL": "2020-08-11"
+ },
+ "data_rule_triggers": [
+  "btc_cm_vs_binance: 6.2% of month-ends differ by more than 1%",
+  "btc_cm_vs_yahoo_pre_binance: 8.6% of month-ends differ by more than 1%"
+ ]
+}
