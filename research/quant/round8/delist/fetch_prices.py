@@ -274,11 +274,9 @@ def has_trade(df, t, within=600):
     return bool(m.any())
 
 
-def home_series(e, u, T, work, store, notes):
-    s0, s1 = T - 200 * DAY, T + 32 * DAY
-    sym, q = u["spot_symbol"], u["spot_quote"]
+def spot_1h(sym, q, s0, s1, work):
     h = binance_klines("spot", sym, "1h", s0, s1, work) if sym else None
-    if h is not None and q in ("BTC", "ETH"):
+    if h is not None and q in ("BTC", "ETH", "BNB"):
         conv = binance_klines("spot", q + "USDT", "1h", s0, s1, work)
         h = h.merge(conv[["t", "o", "h", "l", "c"]], on="t", suffixes=("", "_q"))
         for k in ("o", "h", "l", "c"):
@@ -287,9 +285,28 @@ def home_series(e, u, T, work, store, notes):
         h = h[["t", "o", "h", "l", "c", "v", "n"]]
     if h is not None:
         h = h[h.n > 0].reset_index(drop=True)
-    if h is None or not len(h):
+    return h
+
+
+def home_series(e, u, T, work, store, notes):
+    """Returns the Binance spot symbol used (or None)."""
+    s0, s1 = T - 200 * DAY, T + 32 * DAY
+    # the universe's pair first; if it has no trade in the day before T, the coin's other pairs (USDT, BUSD, BTC, ETH,
+    # BNB) in that order (a symbol folder can exist for months the pair did not trade)
+    cands = [(u["spot_symbol"], u["spot_quote"])] if u["spot_symbol"] else []
+    cands += [(e["coin"] + q, q) for q in ("USDT", "BUSD", "BTC", "ETH", "BNB") if e["coin"] + q != u["spot_symbol"]]
+    h = None
+    for sym, q in cands:
+        h = spot_1h(sym, q, s0, s1, work)
+        if h is not None and len(h) and ((h.t >= T - DAY) & (h.t < T)).any():
+            break
+        h = None
+    if h is None:
         notes.append("no_binance_spot")
-        return
+        return None
+    store["spot_quote"] = np.array(q)
+    if sym != u["spot_symbol"]:
+        notes.append(f"spot_pair={sym}")
     last = int(h.t.max())
     src = np.zeros(len(h), np.int8)
     if last < s1 - 2 * HOUR:  # Binance stopped trading the coin inside the window: Gate spot after it
@@ -320,6 +337,7 @@ def home_series(e, u, T, work, store, notes):
     to_arrays("H", h, store)
     store["H_src"] = src
     store["binance_spot_last"] = last
+    return sym
 
 
 def perp_series(e, u, T, work, store, notes):
@@ -394,9 +412,9 @@ def main():
         T = int(e["t_ms"]) // 1000
         store, notes = {}, []
         try:
-            home_series(e, u, T, a.work, store, notes)
-            if u["spot_symbol"]:
-                m = binance_1m_spot(u["spot_symbol"], T - HOUR, T + 48 * HOUR, a.work)
+            spot_sym = home_series(e, u, T, a.work, store, notes)
+            if spot_sym:
+                m = binance_1m_spot(spot_sym, T - HOUR, T + 48 * HOUR, a.work)
                 to_arrays("M", m, store)
             if e["type"] in ("D", "M+"):
                 perp_series(e, u, T, a.work, store, notes)

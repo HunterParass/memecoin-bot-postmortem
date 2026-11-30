@@ -337,7 +337,8 @@ def main():
         # p0: the close of the last whole minute before T (minute series, the pair's currency). Points on the 1h
         # home series H (US$) are measured from the same p0 when the pair is in US$; for a BTC/ETH pair (2019-21)
         # from H's price at the start of T's hour (the minute series is then in BTC/ETH).
-        usd_pair = quote.get(e["event_id"], "USDT") in ("USDT", "BUSD")
+        q = str(z["spot_quote"]) if "spot_quote" in z else quote.get(e["event_id"], "USDT")
+        usd_pair = q in ("USDT", "BUSD")
         p0M = M.last_before(-(-T // 60) * 60 - 60) if M.ok else None
         p0H = p0M if (usd_pair and p0M) else H.last_before(T // HOUR * HOUR)
         pr = dict(event_id=e["event_id"], type=typ, period=per, year=e["t_utc"][:4],
