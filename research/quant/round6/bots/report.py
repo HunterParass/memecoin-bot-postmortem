@@ -15,7 +15,7 @@ K = 18
 BAR = 0.05 / K
 BOTS = ["grid_arith", "grid_geo", "infinity", "dca_bot", "recurring", "dip"]
 NAMES = {"grid_arith": "Grid, arithmetic", "grid_geo": "Grid, geometric", "infinity": "Infinity grid",
-         "dca_bot": "DCA bot (safety orders)", "recurring": "Recurring buy (13 weekly)", "dip": "Buy the dip",
+         "dca_bot": "DCA bot (safety orders)", "recurring": "Recurring buy (weekly)", "dip": "Buy the dip",
          "hold": "Hold the coin", "mix5050": "50/50 rebalanced daily", "cash": "Cash"}
 
 
@@ -94,6 +94,34 @@ def main():
         lambda x: frozen["frozen"].get(x.bot) == x.combo, axis=1)
     res["train_chosen"] = {f"{b}|{c}": summarize(trf[chosen_mask & (trf.bot == b) & (trf.coin == c)], False)
                            for b in BOTS + ["hold", "mix5050", "cash"] for c in cm.COINS}
+    md.append("Training starts, the chosen settings (13 weeks, 0.1% fees; runs started Sep-Nov 2024 are cut at "
+              "Dec 2, 2024):\n")
+    rows = [dict(b=b, c=c, **res["train_chosen"][f"{b}|{c}"]) for b in BOTS + ["hold", "mix5050"] for c in cm.COINS]
+    cols = [("Bot", lambda r: NAMES[r["b"]]), ("Coin", lambda r: r["c"]), ("Mean", lambda r: pct(r["mean"])),
+            ("Median", lambda r: pct(r["median"])), ("Bad start (10th)", lambda r: pct(r["p10"])),
+            ("Good start (90th)", lambda r: pct(r["p90"])), ("Lost money", lambda r: f"{100 * r['lost']:.0f}%"),
+            ("vs hold", lambda r: f"{100 * r['ex_hold']:+.1f}"), ("vs 50/50", lambda r: f"{100 * r['ex_5050']:+.1f}"),
+            ("Beat hold", lambda r: f"{100 * r['beat_hold']:.0f}%")]
+    md.append(table(rows, cols) + "\n")
+    th_path = os.path.join(HERE, "results_train_horizons.csv.gz")
+    if os.path.exists(th_path):
+        th = add_excess(pd.read_csv(th_path))
+        res["train_horizons"] = {}
+        rows = []
+        for w in (4, 52):
+            for b in BOTS + ["hold", "mix5050"]:
+                for c in cm.COINS:
+                    y = th[(th.weeks == w) & (th.bot == b) & (th.coin == c)]
+                    s = dict(w=w, b=b, c=c, mean=float(y.r.mean()), ex_hold=float(y.ex_hold.mean()),
+                             ex_5050=float(y.ex_5050.mean()), lost=float((y.r < 0).mean()))
+                    res["train_horizons"][f"{w}|{b}|{c}"] = s
+                    rows.append(s)
+        md.append("Training starts, chosen settings, 4 and 52 weeks (52-week runs are cut at Dec 2, 2024):\n")
+        cols = [("Weeks", lambda r: str(r["w"])), ("Bot", lambda r: NAMES[r["b"]]), ("Coin", lambda r: r["c"]),
+                ("Mean", lambda r: pct(r["mean"])), ("vs hold", lambda r: f"{100 * r['ex_hold']:+.1f}"),
+                ("vs 50/50", lambda r: f"{100 * r['ex_5050']:+.1f}"),
+                ("Lost money", lambda r: f"{100 * r['lost']:.0f}%")]
+        md.append(table(rows, cols) + "\n")
 
     # ------------------------------------------------ test: the frozen choices
     te = add_excess(pd.read_csv(os.path.join(HERE, "results_test.csv.gz")))
@@ -119,12 +147,14 @@ def main():
                                                                          else "")),
             ("vs 50/50 (pts, P)", lambda r: f"{100 * r['ex_5050']:+.1f}" + (f", {r['p_5050']:.3f}" if "p_5050" in r
                                                                            else "")),
-            ("Beat hold", lambda r: f"{100 * r['beat_hold']:.0f}%"), ("Beat 50/50", lambda r: f"{100 * r['beat_5050']:.0f}%"),
+            ("Beat hold", lambda r: f"{100 * r['beat_hold']:.0f}%"),
+            ("Beat 50/50", lambda r: f"{100 * r['beat_5050']:.0f}%"),
             ("Pass", lambda r: ("yes" if r["passes"] else "no") if "passes" in r else "")]
     md.append(table(rows, cols) + "\n")
     md.append("In coin terms (coins at the end vs coins $1,000 bought at the start), and costs:\n")
     cols = [("Bot", lambda r: NAMES[r["b"]]), ("Coin", lambda r: r["c"]),
-            ("Mean, coin terms", lambda r: pct(r["mean_coin"])), ("Median, coin terms", lambda r: pct(r["median_coin"])),
+            ("Mean, coin terms", lambda r: pct(r["mean_coin"])),
+            ("Median, coin terms", lambda r: pct(r["median_coin"])),
             ("Trades a bot", lambda r: f"{r['fills']:.0f}"), ("Fees a bot", lambda r: f"${r['fees']:.2f}"),
             ("Out of range", lambda r: f"{100 * r['out_of_range']:.0f}%" if "out_of_range" in r else ""),
             ("Worst drop inside a run (mean)", lambda r: f"{100 * r['mdd']:.0f}%" if "mdd" in r else "")]
@@ -179,7 +209,8 @@ def main():
     cols = [("Bot", lambda r: NAMES[r["b"]])]
     for c in cm.COINS:
         for fee in (0.001, 0.0005, 0.0):
-            cols.append((f"{c} {100 * fee:g}%", lambda r, c=c, f=fee: f"{100 * r[(c, f)][0]:+.1f} / {100 * r[(c, f)][1]:+.1f}"))
+            cols.append((f"{c} {100 * fee:g}%",
+                         lambda r, c=c, f=fee: f"{100 * r[(c, f)][0]:+.1f} / {100 * r[(c, f)][1]:+.1f}"))
     md.append(table(rows, cols) + "\n")
 
     # ------------------------------------------------ post hoc: every candidate on the test
@@ -221,8 +252,9 @@ def main():
                     y = y[y.win == win]
                 if len(y) == 0:
                     continue
-                s = dict(w=w, c=c, win=win, n=len(y), ls_wins=float((y.gap > 0).mean()), median_gap=float(y.gap.median()),
-                         mean_gap=float(y.gap.mean()), ls_median=float(y.lump.median()), dca_median=float(y.dca.median()),
+                s = dict(w=w, c=c, win=win, n=len(y), ls_wins=float((y.gap > 0).mean()),
+                         median_gap=float(y.gap.median()), mean_gap=float(y.gap.mean()),
+                         ls_median=float(y.lump.median()), dca_median=float(y.dca.median()),
                          ls_p10=float(y.lump.quantile(0.1)), dca_p10=float(y.dca.quantile(0.1)))
                 res["lumpsum"][f"{w}|{c}|{win}"] = s
                 rows.append(s)

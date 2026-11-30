@@ -12,8 +12,8 @@ import common as cm  # noqa: E402
 NONE, BUY, SELL = 0, 1, 2
 
 
-def path(o, h, l, c):
-    return [o, l, h, c] if c >= o else [o, h, l, c]
+def path(o, h, lo, c):
+    return [o, lo, h, c] if c >= o else [o, h, lo, c]
 
 
 def py_grid(C, i0, i1, lv, f):
