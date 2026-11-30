@@ -24,6 +24,36 @@ import common  # noqa: E402
 S, HERE, PEAD = common.S, common.HERE, common.PEAD
 START, END = '2003-01-02', '2026-11-27'
 FFILL = 5
+# Amendment 5: moves beyond +-50% that the data check found and public knowledge identifies as unadjusted
+# spin-offs or distributions (the day's return is set to 0, as the value went to the holders).
+ZERO_DAYS = {'JCI': ['2007-06-29'],   # Tyco International's split-up (Covidien, TE Connectivity)
+             'WY': ['2010-07-20'],    # Weyerhaeuser's special distribution (REIT conversion, mostly in stock)
+             'EXPE': ['2011-12-21'],  # TripAdvisor spin-off
+             'ABT': ['2013-01-02'],   # AbbVie spin-off
+             'HON': ['2026-06-29']}   # Honeywell's separation
+
+
+BAD_PRINTS = {'GIS': ['2010-06-08']}  # a one-day close at half price around its 2:1 split, reversed the next day
+
+
+def clean_series(df, t, log):
+    """Amendment 5: (a) BAD_PRINTS are replaced by the previous close; (b) ZERO_DAYS get a return of 0."""
+    a = df['adj']
+    v = a.dropna()
+    x = v.to_numpy(copy=True)
+    for d in BAD_PRINTS.get(t, []):
+        k = v.index.searchsorted(pd.Timestamp(d))
+        if 0 < k < len(x) and v.index[k] == pd.Timestamp(d):
+            log.append(('bad_print', t, d, round(float(x[k] / x[k - 1] - 1), 3)))
+            x[k] = x[k - 1]
+    a = pd.Series(x, index=v.index)
+    for d in ZERO_DAYS.get(t, []):
+        k = a.index.searchsorted(pd.Timestamp(d))
+        if 0 < k < len(a) and a.index[k] == pd.Timestamp(d):
+            log.append(('zero', t, d, round(float(a.iloc[k] / a.iloc[k - 1] - 1), 3)))
+            a.iloc[:k] *= a.iloc[k] / a.iloc[k - 1]
+    df['adj'] = a.reindex(df.index)
+    return df
 
 
 def load_yahoo(sym):
@@ -126,7 +156,7 @@ def main():
     for r in common.usable_tickers():
         by_cik.setdefault(r['cik'], []).append(r['ticker'])
     ciks, series, tick_used, members, n_mem, exd, divsrc = [], [], [], [], [], [], []
-    no_price, cuts = [], []
+    no_price, cuts, fixes = [], [], []
     for cik, ticks in sorted(by_cik.items()):
         mem = np.zeros(T, bool)
         for t in ticks:
@@ -145,6 +175,7 @@ def main():
             no_price.append((cik, ticks, int(mem.sum())))
             continue
         t, df = best
+        df = clean_series(df, t, fixes)
         df = df.reindex(cal)
         a = df['adj'].values
         prev = pd.Series(a).ffill().shift(1).values
@@ -173,6 +204,7 @@ def main():
                                                       max(1, sum(x[2] for x in no_price) + sum(n_mem)), 4)
     stats['companies_with_nasdaq_dividend_history'] = int(sum(divsrc))
     stats['stitch_cuts'] = cuts
+    stats['amendment5_fixes'] = fixes
 
     raw_adj = np.column_stack([s['adj'].values for s in series])
     close = np.column_stack([s['close'].values for s in series])

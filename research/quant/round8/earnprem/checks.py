@@ -98,6 +98,14 @@ def main():
                      'share_off_by_over_25pct': round(float(np.mean(np.abs(np.log(np.array(v))) > 0.223)), 3)}
                 for yy, v in sorted(dv_ratio.items())}}
 
+    # Treasury 13-week rate vs Yahoo's ^IRX (the same rate) on common days.
+    irx = prepare.load_yahoo('^IRX')
+    if irx is not None:
+        tb = prepare.treasury_13w()
+        both = pd.concat([tb.rename('t'), irx['close'].rename('y')], axis=1, join='inner').dropna()
+        out['treasury_vs_yahoo_irx'] = {'days': int(len(both)),
+                                        'mean_abs_diff_pct_points': round(float((both['t'] - both['y']).abs().mean()), 4)}
+
     a = p['adj']
     r = a[1:] / a[:-1] - 1
     big = np.argwhere((np.abs(r) > 0.5) & p['member'][1:])
