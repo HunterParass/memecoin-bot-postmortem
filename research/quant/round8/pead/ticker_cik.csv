@@ -1,0 +1,1000 @@
+ticker,cik,sec_name,source,name_check
+A,0001090872,Agilent Technologies,wikipedia,current
+AABA,,,none,no_sec_match
+AAL,0000006201,American Airlines Group Inc. (AAL),efts,same_name
+AAP,0001158449,ADVANCE AUTO PARTS INC (AAP),efts,same_name
+AAPL,0000320193,Apple Inc.,wikipedia,current
+ABBV,0001551152,AbbVie,wikipedia,current
+ABC,,,none,no_sec_match
+ABI,,,none,no_sec_match
+ABKFQ,,,none,no_sec_match
+ABMD,,,none,no_sec_match
+ABNB,0001559720,Airbnb,wikipedia,current
+ABS,,,none,no_sec_match
+ABT,0000001800,Abbott Laboratories,wikipedia,current
+ACAS,,,none,no_sec_match
+ACGL,0000947484,Arch Capital Group,wikipedia,current
+ACN,0001467373,Accenture,wikipedia,current
+ACS,,,none,no_sec_match
+ACV,0001636289,Virtus Diversified Income & Convertible Fund (ACV),efts,not_listed
+ADBE,0000796343,Adobe Inc.,wikipedia,current
+ADCT,0001771910,ADC Therapeutics SA (ADCT),efts,same_name
+ADI,0000006281,Analog Devices,wikipedia,current
+ADM,0000007084,Archer Daniels Midland,wikipedia,current
+ADP,0000008670,Automatic Data Processing,wikipedia,current
+ADS,,,none,no_sec_match
+ADSK,0000769397,Autodesk,wikipedia,current
+ADT,0001703056,ADT Inc. (ADT),efts,same_name
+AEE,0001002910,Ameren,wikipedia,current
+AEP,0000004904,American Electric Power,wikipedia,current
+AES,0000874761,AES Corporation,wikipedia,current
+AET,,,none,no_sec_match
+AFL,0000004977,Aflac,wikipedia,current
+AGN,,,none,no_sec_match
+AIG,0000005272,American International Group,wikipedia,current
+AIV,0000922864,APARTMENT INVESTMENT & MANAGEMENT CO (AIV),efts,reused_ticker
+AIZ,0001267238,Assurant,wikipedia,current
+AJG,0000354190,Arthur J. Gallagher & Co.,wikipedia,current
+AKAM,0001086222,Akamai Technologies,wikipedia,current
+AKS,,,none,no_sec_match
+ALB,0000915913,Albemarle Corporation,wikipedia,current
+ALGN,0001097149,Align Technology,wikipedia,current
+ALK,0000766421,"ALASKA AIR GROUP, INC. (ALK)",efts,same_name
+ALL,0000899051,Allstate,wikipedia,current
+ALLE,0001579241,Allegion,wikipedia,current
+ALTR,,,none,no_sec_match
+ALXN,,,none,no_sec_match
+AM,0001623925,Antero Midstream Corp (AM),efts,not_listed
+AMAT,0000006951,Applied Materials,wikipedia,current
+AMCC,,,none,no_sec_match
+AMCR,0001748790,Amcor,wikipedia,current
+AMD,0000002488,Advanced Micro Devices,wikipedia,current
+AME,0001037868,Ametek,wikipedia,current
+AMG,0001004434,"AFFILIATED MANAGERS GROUP, INC. (MGR, AMG, MGRE, MGRD, MGRB)",efts,same_name
+AMGN,0000318154,Amgen,wikipedia,current
+AMP,0000820027,Ameriprise Financial,wikipedia,current
+AMT,0001053507,American Tower,wikipedia,current
+AMTM,0002011286,"Amentum Holdings, Inc. (AMTM)",efts,same_name
+AMZN,0001018724,Amazon,wikipedia,current
+AN,0000350698,"AUTONATION, INC. (AN)",efts,same_name
+ANDV,,,none,no_sec_match
+ANDW,,,none,no_sec_match
+ANET,0001596532,Arista Networks,wikipedia,current
+ANF,0001018840,ABERCROMBIE & FITCH CO /DE/ (ANF),efts,same_name
+ANRZQ,,,none,no_sec_match
+ANSS,0001013462,ANSYS INC (ANSS),efts,same_name
+ANTM,,,none,no_sec_match
+AON,0000315293,Aon plc,wikipedia,current
+AOS,0000091142,A. O. Smith,wikipedia,current
+APA,0001841666,APA Corporation,wikipedia,current
+APC,0002080921,ARKO Petroleum Corp. (APC),efts,same_name
+APCC,,,none,no_sec_match
+APD,0000002969,Air Products,wikipedia,current
+APH,0000820313,Amphenol,wikipedia,current
+APO,0001858681,Apollo Global Management,wikipedia,current
+APOL,,,none,no_sec_match
+APP,0001751008,AppLovin,wikipedia,current
+APTV,0001521332,Aptiv,wikipedia,current
+ARE,0001035443,Alexandria Real Estate Equities,wikipedia,current
+ARES,0001176948,Ares Management,wikipedia,current
+ARG,,,none,no_sec_match
+ARNC,,,none,no_sec_match
+ASH,0001674862,ASHLAND INC. (ASH),efts,not_listed
+ASN,,,none,no_sec_match
+ASO,0001817358,"Academy Sports & Outdoors, Inc. (ASO)",efts,not_listed
+AT,,,none,no_sec_match
+ATGE,,,none,no_sec_match
+ATI,0001018963,ATI INC (ATI),efts,reused_ticker
+ATO,0000731802,Atmos Energy,wikipedia,current
+ATVI,,,none,no_sec_match
+AV,,,none,no_sec_match
+AVB,,,none,no_sec_match
+AVGO,0001730168,Broadcom,wikipedia,current
+AVP,,,none,no_sec_match
+AVY,0000008818,Avery Dennison,wikipedia,current
+AW,,,none,no_sec_match
+AWE,,,none,no_sec_match
+AWK,0001410636,American Water Works,wikipedia,current
+AXON,0001069183,Axon Enterprise,wikipedia,current
+AXP,0000004962,American Express,wikipedia,current
+AYE,,,none,no_sec_match
+AYI,0001144215,ACUITY INC. (DE) (AYI),efts,same_name
+AZO,0000866787,AutoZone,wikipedia,current
+BA,0000012927,Boeing,wikipedia,current
+BAC,0000070858,Bank of America,wikipedia,current
+BALL,0000009389,Ball Corporation,wikipedia,current
+BAX,0000010456,Baxter International,wikipedia,current
+BBBY,,,none,no_sec_match
+BBT,0001108134,Beacon Financial Corp (BBT),efts,not_listed
+BBWI,0000701985,"Bath & Body Works, Inc. (BBWI)",efts,same_name
+BBY,0000764478,Best Buy,wikipedia,current
+BC,0000014930,"BRUNSWICK CORP (BC, BC-PC)",efts,same_name
+BCR,,,none,no_sec_match
+BDK,,,none,no_sec_match
+BDX,0000010795,Becton Dickinson,wikipedia,current
+BE,0001664703,Bloom Energy,wikipedia,current
+BEAM,0001745999,Beam Therapeutics Inc. (BEAM),efts,reused_ticker
+BEN,0000038777,Franklin Resources,wikipedia,current
+BF.B,0000014693,Brown–Forman,wikipedia,current
+BG,0001996862,Bunge Global,wikipedia,current
+BHF,0001685040,"Brighthouse Financial, Inc. (BHF, BHFAP, BHFAO, BHFAN, BHFAM, BHFAL)",efts,same_name
+BHGE,,,none,no_sec_match
+BIG,,,none,no_sec_match
+BIIB,0000875045,Biogen,wikipedia,current
+BIO,0000012208,"BIO-RAD LABORATORIES, INC. (BIO, BIO-B)",efts,same_name
+BJS,,,none,no_sec_match
+BK,,,none,no_sec_match
+BKNG,0001075531,Booking Holdings,wikipedia,current
+BKR,0001701605,Baker Hughes,wikipedia,current
+BLDR,0001316835,"Builders FirstSource, Inc. (BLDR)",efts,same_name
+BLK,0002012383,BlackRock,wikipedia,current
+BLL,,,none,no_sec_match
+BLS,,,none,no_sec_match
+BMC,,,none,no_sec_match
+BMET,,,none,no_sec_match
+BMS,,,none,no_sec_match
+BMY,0000014272,Bristol Myers Squibb,wikipedia,current
+BNI,,,none,no_sec_match
+BNY,0001390777,BNY Mellon,wikipedia,current
+BOL,,,none,no_sec_match
+BR,0001383312,Broadridge Financial Solutions,wikipedia,current
+BRCM,,,none,no_sec_match
+BRK.B,0001067983,Berkshire Hathaway,wikipedia,current
+BRL,,,none,no_sec_match
+BRO,0000079282,Brown & Brown,wikipedia,current
+BSC,,,none,no_sec_match
+BSX,0000885725,Boston Scientific,wikipedia,current
+BTUUQ,,,none,no_sec_match
+BUD,0001668717,"Anheuser-Busch InBev SA/NV (BUD, BUDFF)",efts,not_listed
+BWA,0000908255,BORGWARNER INC (BWA),efts,same_name
+BX,0001393818,Blackstone Inc.,wikipedia,current
+BXLT,,,none,no_sec_match
+BXP,0001037540,"BXP, Inc.",wikipedia,current
+C,0000831001,Citigroup,wikipedia,current
+CA,,,none,no_sec_match
+CAG,0000023217,CONAGRA BRANDS INC. (CAG),efts,same_name
+CAH,0000721371,Cardinal Health,wikipedia,current
+CAM,,,none,no_sec_match
+CAR,0000723612,"AVIS BUDGET GROUP, INC. (CAR)",efts,not_listed
+CARR,0001783180,Carrier Global,wikipedia,current
+CASY,0000726958,Casey's,wikipedia,current
+CAT,0000018230,Caterpillar Inc.,wikipedia,current
+CB,0000896159,Chubb Limited,wikipedia,current
+CBE,,,none,no_sec_match
+CBH,,,none,no_sec_match
+CBOE,0001374310,Cboe Global Markets,wikipedia,current
+CBRE,0001138118,CBRE Group,wikipedia,current
+CBS,,,none,no_sec_match
+CBSS,,,none,no_sec_match
+CCE,,,none,no_sec_match
+CCEP,0001650107,COCA-COLA EUROPACIFIC PARTNERS plc (CCEP),efts,not_listed
+CCI,0001051470,Crown Castle,wikipedia,current
+CCL,0000815097,Carnival Corporation,wikipedia,current
+CCTYQ,,,none,no_sec_match
+CCU,0000888746,UNITED BREWERIES CO INC (CCU),efts,not_listed
+CDAY,,,none,no_sec_match
+CDNS,0000813672,Cadence Design Systems,wikipedia,current
+CDW,0001402057,CDW Corporation,wikipedia,current
+CE,0001306830,Celanese Corp (CE),efts,same_name
+CEG,0001868275,Constellation Energy,wikipedia,current
+CELG,,,none,no_sec_match
+CEPH,,,none,no_sec_match
+CERN,,,none,no_sec_match
+CF,0001324404,CF Industries,wikipedia,current
+CFC,,,none,no_sec_match
+CFG,0000759944,Citizens Financial Group,wikipedia,current
+CFN,,,none,no_sec_match
+CHD,0000313927,Church & Dwight,wikipedia,current
+CHIR,,,none,no_sec_match
+CHK,,,none,no_sec_match
+CHRW,0001043277,C.H. Robinson,wikipedia,current
+CHTR,0001091667,Charter Communications,wikipedia,current
+CI,0001739940,Cigna,wikipedia,current
+CIEN,0000936395,Ciena,wikipedia,current
+CIN,,,none,no_sec_match
+CINF,0000020286,Cincinnati Financial,wikipedia,current
+CITGQ,,,none,no_sec_match
+CL,0000021665,Colgate-Palmolive,wikipedia,current
+CLF,0000764065,CLEVELAND-CLIFFS INC. (CLF),efts,same_name
+CLX,0000021076,Clorox,wikipedia,current
+CMA,,,none,no_sec_match
+CMCSA,0001166691,Comcast,wikipedia,current
+CMCSK,,,none,no_sec_match
+CME,0001156375,CME Group,wikipedia,current
+CMG,0001058090,Chipotle Mexican Grill,wikipedia,current
+CMI,0000026172,Cummins,wikipedia,current
+CMS,0000811156,CMS Energy,wikipedia,current
+CMVT,,,none,no_sec_match
+CMX,,,none,no_sec_match
+CNC,0001071739,Centene Corporation,wikipedia,current
+CNP,0001130310,CenterPoint Energy,wikipedia,current
+CNX,0001070412,CNX Resources Corp (CNX),efts,reused_ticker
+COF,0000927628,Capital One,wikipedia,current
+COG,,,none,no_sec_match
+COHR,0000820318,Coherent Corp.,wikipedia,current
+COIN,0001679788,Coinbase,wikipedia,current
+COL,,,none,no_sec_match
+COO,0000711404,Cooper Companies (The),wikipedia,current
+COP,0001163165,ConocoPhillips,wikipedia,current
+COR,0001140859,Cencora,wikipedia,current
+COST,0000909832,Costco,wikipedia,current
+COTY,0001024305,COTY INC. (COTY),efts,same_name
+COV,,,none,no_sec_match
+CPAY,0001175454,Corpay,wikipedia,current
+CPB,0000016732,CAMPBELL'S Co (CPB),efts,same_name
+CPGX,,,none,no_sec_match
+CPNLQ,,,none,no_sec_match
+CPRI,0001530721,Capri Holdings Ltd (CPRI),efts,same_name
+CPRT,0000900075,Copart,wikipedia,current
+CPT,0000906345,Camden Property Trust,wikipedia,current
+CPWR,0000827099,Ocean Thermal Energy Corp (CPWR),efts,reused_ticker
+CR,0001944013,Crane Co (CR),efts,not_listed
+CRH,0000849395,CRH plc,wikipedia,current
+CRL,0001100682,Charles River Laboratories,wikipedia,current
+CRM,0001108524,Salesforce,wikipedia,current
+CRWD,0001535527,CrowdStrike,wikipedia,current
+CSCO,0000858877,Cisco,wikipedia,current
+CSGP,0001057352,CoStar Group,wikipedia,current
+CSRA,,,none,no_sec_match
+CSX,0000277948,CSX Corporation,wikipedia,current
+CTAS,0000723254,Cintas,wikipedia,current
+CTB,,,none,no_sec_match
+CTL,,,none,no_sec_match
+CTLT,,,none,no_sec_match
+CTRA,,,none,no_sec_match
+CTSH,0001058290,Cognizant,wikipedia,current
+CTVA,0001755672,"Corteva, Inc. (CTVA)",efts,same_name
+CTX,,,none,no_sec_match
+CTXS,,,none,no_sec_match
+CVC,,,none,no_sec_match
+CVG,,,none,no_sec_match
+CVH,,,none,no_sec_match
+CVNA,0001690820,Carvana,wikipedia,current
+CVS,0000064803,CVS Health,wikipedia,current
+CVX,0000093410,Chevron Corporation,wikipedia,current
+CXO,,,none,no_sec_match
+CZR,0001590895,"Caesars Entertainment, Inc. (CZR)",efts,same_name
+D,0000715957,Dominion Energy,wikipedia,current
+DAL,0000027904,Delta Air Lines,wikipedia,current
+DALRQ,,,none,no_sec_match
+DASH,0001792789,DoorDash,wikipedia,current
+DAY,,,none,no_sec_match
+DCNAQ,,,none,no_sec_match
+DD,0001666700,DuPont,wikipedia,current
+DDOG,0001561550,Datadog,wikipedia,current
+DDR,,,none,no_sec_match
+DDS,0000028917,"DILLARD'S, INC. (DDT, DDS)",efts,not_listed
+DE,0000315189,Deere & Company,wikipedia,current
+DECK,0000910521,Deckers Brands,wikipedia,current
+DELL,0001571996,Dell Technologies,wikipedia,current
+DF,,,none,no_sec_match
+DFS,,,none,no_sec_match
+DG,0000029534,Dollar General,wikipedia,current
+DGX,0001022079,Quest Diagnostics,wikipedia,current
+DHI,0000882184,D. R. Horton,wikipedia,current
+DHR,0000313616,Danaher Corporation,wikipedia,current
+DIS,0001744489,Walt Disney Company (The),wikipedia,current
+DISCA,,,none,no_sec_match
+DISCK,,,none,no_sec_match
+DISH,,,none,no_sec_match
+DJ,,,none,no_sec_match
+DLR,0001297996,Digital Realty,wikipedia,current
+DLTR,0000935703,Dollar Tree,wikipedia,current
+DLX,0000027996,DELUXE CORP (DLX),efts,not_listed
+DNB,,,none,no_sec_match
+DNR,,,none,no_sec_match
+DO,,,none,no_sec_match
+DOC,0000765880,Healthpeak Properties,wikipedia,current
+DOV,0000029905,Dover Corporation,wikipedia,current
+DOW,0001751788,Dow Inc.,wikipedia,current
+DPHIQ,,,none,no_sec_match
+DPZ,0001286681,Domino's,wikipedia,current
+DRE,,,none,no_sec_match
+DRI,0000940944,Darden Restaurants,wikipedia,current
+DTE,0000936340,DTE Energy,wikipedia,current
+DTV,,,none,no_sec_match
+DUK,0001326160,Duke Energy,wikipedia,current
+DVA,0000927066,DaVita,wikipedia,current
+DVN,0001090012,Devon Energy,wikipedia,current
+DWDP,,,none,no_sec_match
+DXC,0001688568,DXC Technology Co (DXC),efts,same_name
+DXCM,0001093557,Dexcom,wikipedia,current
+DYN,0001818794,"Dyne Therapeutics, Inc. (DYN)",efts,reused_ticker
+EA,,,none,no_sec_match
+EBAY,0001065088,eBay Inc.,wikipedia,current
+EC,0001444406,ECOPETROL S.A. (EC),efts,not_listed
+ECHO,0001415404,EchoStar,wikipedia,current
+ECL,0000031462,Ecolab,wikipedia,current
+ED,0001047862,Consolidated Edison,wikipedia,current
+EDS,,,none,no_sec_match
+EFX,0000033185,Equifax,wikipedia,current
+EG,0001095073,Everest Group,wikipedia,current
+EIX,0000827052,Edison International,wikipedia,current
+EKDKQ,,,none,no_sec_match
+EL,0001001250,Estée Lauder Companies (The),wikipedia,current
+ELV,0001156039,Elevance Health,wikipedia,current
+EMC,,,none,no_sec_match
+EME,0000105634,Emcor,wikipedia,current
+EMN,0000915389,EASTMAN CHEMICAL CO (EMN),efts,same_name
+EMR,0000032604,Emerson Electric,wikipedia,current
+ENDP,,,none,no_sec_match
+ENPH,0001463101,"Enphase Energy, Inc. (ENPH)",efts,same_name
+EOG,0000821189,EOG Resources,wikipedia,current
+EOP,,,none,no_sec_match
+EP,0000887396,EMPIRE PETROLEUM CORP (EP),efts,reused_ticker
+EPAM,0001352010,"EPAM Systems, Inc. (EPAM)",efts,same_name
+EQ,0001746466,"Equillium, Inc. (EQ)",efts,not_listed
+EQIX,0001101239,Equinix,wikipedia,current
+EQR,,,none,no_sec_match
+EQT,0000033213,EQT Corporation,wikipedia,current
+ERIE,0000922621,Erie Indemnity,wikipedia,current
+ES,0000072741,Eversource Energy,wikipedia,current
+ESRX,,,none,no_sec_match
+ESS,0000920522,Essex Property Trust,wikipedia,current
+ESV,,,none,no_sec_match
+ETFC,,,none,no_sec_match
+ETN,0001551182,Eaton Corporation,wikipedia,current
+ETR,0000065984,Entergy,wikipedia,current
+ETSY,0001370637,ETSY INC (ETSY),efts,same_name
+EVHC,,,none,no_sec_match
+EVRG,0001711269,Evergy,wikipedia,current
+EW,0001099800,Edwards Lifesciences,wikipedia,current
+EXC,0001109357,Exelon,wikipedia,current
+EXE,0000895126,Expand Energy,wikipedia,current
+EXPD,0000746515,Expeditors International,wikipedia,current
+EXPE,0001324424,Expedia Group,wikipedia,current
+EXR,0001289490,Extra Space Storage,wikipedia,current
+F,0000037996,Ford Motor Company,wikipedia,current
+FANG,0001539838,Diamondback Energy,wikipedia,current
+FAST,0000815556,Fastenal,wikipedia,current
+FB,,,none,no_sec_match
+FBF,,,none,no_sec_match
+FBHS,,,none,no_sec_match
+FCPT,0001650132,"Four Corners Property Trust, Inc. (FCPT)",efts,not_listed
+FCX,0000831259,Freeport-McMoRan,wikipedia,current
+FDC,,,none,no_sec_match
+FDO,,,none,no_sec_match
+FDS,0001013237,FactSet,wikipedia,current
+FDX,0001048911,FedEx,wikipedia,current
+FDXF,0002082247,FedEx Freight,wikipedia,current
+FE,0001031296,FirstEnergy,wikipedia,current
+FERG,0002011641,Ferguson Enterprises,wikipedia,current
+FFIV,0001048695,"F5, Inc.",wikipedia,current
+FHN,0000036966,"FIRST HORIZON CORP (FHN, FHN-PH, FHN-PF, FHN-PE)",efts,same_name
+FI,,,none,no_sec_match
+FICO,0000814547,Fair Isaac,wikipedia,current
+FII,,,none,no_sec_match
+FIS,0001136893,Fidelity National Information Services,wikipedia,current
+FISV,0000798354,Fiserv,wikipedia,current
+FITB,0000035527,Fifth Third Bancorp,wikipedia,current
+FIX,0001035983,Comfort Systems USA,wikipedia,current
+FL,,,none,no_sec_match
+FLEX,0000866374,Flex Ltd.,wikipedia,current
+FLIR,,,none,no_sec_match
+FLR,0001124198,FLUOR CORP (FLR),efts,same_name
+FLS,0000030625,FLOWSERVE CORP (FLS),efts,same_name
+FLT,,,none,no_sec_match
+FMC,0000037785,FMC CORP (FMC),efts,same_name
+FMCC,0001026214,"FEDERAL HOME LOAN MORTGAGE CORP (FMCC, FREJO, FREJN, FMCKO, FMCKN, FMCKM, FMCKL, FMCKJ, FMCCS, FMCCO, FMCCN, FMCCL, FMCCJ, FMCCG)",efts,not_listed
+FNMA,0000310522,"FEDERAL NATIONAL MORTGAGE ASSOCIATION FANNIE MAE (FNMA, FNMFO, FNMFN, FNMFM, FNMAT, FNMAO, FNMAN, FNMAM, FNMAL, FNMAK, FNMAJ, FNMAI, FNMAH, FNMAG)",efts,not_listed
+FOSL,0000883569,"Fossil Group, Inc. (FOSL)",efts,same_name
+FOX,0001754301,Fox Corporation (Class B),wikipedia,current
+FOXA,0001754301,Fox Corporation (Class A),wikipedia,current
+FRC,,,none,no_sec_match
+FRT,0000034903,Federal Realty Investment Trust,wikipedia,current
+FRX,,,none,no_sec_match
+FSH,,,none,no_sec_match
+FSL,,,none,no_sec_match
+FSLR,0001274494,First Solar,wikipedia,current
+FTI,0001681459,TechnipFMC plc (FTI),efts,same_name
+FTNT,0001262039,Fortinet,wikipedia,current
+FTR,,,none,no_sec_match
+FTV,0001659166,Fortive,wikipedia,current
+G,0001398659,Genpact LTD (G),efts,not_listed
+GAS,,,none,no_sec_match
+GD,0000040533,General Dynamics,wikipedia,current
+GDDY,0001609711,GoDaddy,wikipedia,current
+GDT,,,none,no_sec_match
+GDW,,,none,no_sec_match
+GE,0000040545,GE Aerospace,wikipedia,current
+GEHC,0001932393,GE HealthCare,wikipedia,current
+GEN,0000849399,Gen Digital,wikipedia,current
+GENZ,,,none,no_sec_match
+GEV,0001996810,GE Vernova,wikipedia,current
+GGP,,,none,no_sec_match
+GHC,0000104889,Graham Holdings Co (GHC),efts,same_name
+GILD,0000882095,Gilead Sciences,wikipedia,current
+GIS,0000040704,General Mills,wikipedia,current
+GL,0000320335,Globe Life,wikipedia,current
+GLK,,,none,no_sec_match
+GLW,0000024741,Corning Inc.,wikipedia,current
+GM,0001467858,General Motors,wikipedia,current
+GMCR,,,none,no_sec_match
+GME,0001326380,GameStop Corp. (GME),efts,same_name
+GNRC,0001474735,Generac,wikipedia,current
+GNW,0001276520,GENWORTH FINANCIAL INC (GNW),efts,same_name
+GOOG,0001652044,Alphabet Inc. (Class C),wikipedia,current
+GOOGL,0001652044,Alphabet Inc. (Class A),wikipedia,current
+GP,0001584547,GREENPOWER MOTOR Co INC. (GP),efts,not_listed
+GPC,0000040987,Genuine Parts Company,wikipedia,current
+GPN,0001123360,Global Payments,wikipedia,current
+GPS,,,none,no_sec_match
+GR,,,none,no_sec_match
+GRMN,0001121788,Garmin,wikipedia,current
+GS,0000886982,Goldman Sachs,wikipedia,current
+GT,0000042582,GOODYEAR TIRE & RUBBER CO /OH/ (GT),efts,same_name
+GTW,,,none,no_sec_match
+GWW,0000277135,W. W. Grainger,wikipedia,current
+H,0001468174,Hyatt Hotels Corp (H),efts,not_listed
+HAL,0000045012,Halliburton,wikipedia,current
+HAR,,,none,no_sec_match
+HAS,0000046080,Hasbro,wikipedia,current
+HBAN,0000049196,Huntington Bancshares,wikipedia,current
+HBI,,,none,no_sec_match
+HCA,0000860730,HCA Healthcare,wikipedia,current
+HCBK,,,none,no_sec_match
+HCP,,,none,no_sec_match
+HCR,,,none,no_sec_match
+HD,0000354950,Home Depot (The),wikipedia,current
+HES,,,none,no_sec_match
+HET,,,none,no_sec_match
+HFC,,,none,no_sec_match
+HIG,0000874766,Hartford (The),wikipedia,current
+HII,0001501585,Huntington Ingalls Industries,wikipedia,current
+HLT,0001585689,Hilton Worldwide,wikipedia,current
+HMA,,,none,no_sec_match
+HNZ,,,none,no_sec_match
+HOG,0000793952,"HARLEY-DAVIDSON, INC. (HOG)",efts,same_name
+HOLX,,,none,no_sec_match
+HON,0000773840,Honeywell Technologies,wikipedia,current
+HONA,0002089271,Honeywell Aerospace,wikipedia,current
+HOOD,0001783879,Robinhood Markets,wikipedia,current
+HOT,,,none,no_sec_match
+HP,0000046765,"Helmerich & Payne, Inc. (HP)",efts,same_name
+HPC,,,none,no_sec_match
+HPE,0001645590,Hewlett Packard Enterprise,wikipedia,current
+HPQ,0000047217,HP Inc.,wikipedia,current
+HRB,0000012659,H&R BLOCK INC (HRB),efts,same_name
+HRL,0000048465,Hormel Foods,wikipedia,current
+HRS,,,none,no_sec_match
+HSH,,,none,no_sec_match
+HSIC,0001000228,Henry Schein,wikipedia,current
+HSP,,,none,no_sec_match
+HST,0001070750,Host Hotels & Resorts,wikipedia,current
+HSY,0000047111,Hershey Company (The),wikipedia,current
+HUBB,0000048898,Hubbell Incorporated,wikipedia,current
+HUM,0000049071,Humana,wikipedia,current
+HWM,0000004281,Howmet Aerospace,wikipedia,current
+IAC,,,none,no_sec_match
+IBKR,0001381197,Interactive Brokers,wikipedia,current
+IBM,0000051143,IBM,wikipedia,current
+ICE,0001571949,Intercontinental Exchange,wikipedia,current
+IDXX,0000874716,Idexx Laboratories,wikipedia,current
+IEX,0000832101,IDEX Corporation,wikipedia,current
+IFF,0000051253,International Flavors & Fragrances,wikipedia,current
+IGT,,,none,no_sec_match
+ILMN,0001110803,"Illumina, Inc.",wikipedia,current
+INCY,0000879169,Incyte,wikipedia,current
+INFO,,,none,no_sec_match
+INTC,0000050863,Intel,wikipedia,current
+INTU,0000896878,Intuit,wikipedia,current
+INVH,0001687229,Invitation Homes,wikipedia,current
+IP,0000051434,International Paper,wikipedia,current
+IPG,,,none,no_sec_match
+IPGP,0001111928,IPG PHOTONICS CORP (IPGP),efts,same_name
+IQV,0001478242,IQVIA,wikipedia,current
+IR,0001699150,Ingersoll Rand,wikipedia,current
+IRM,0001020569,Iron Mountain,wikipedia,current
+ISRG,0001035267,Intuitive Surgical,wikipedia,current
+IT,0000749251,Gartner,wikipedia,current
+ITT,0000216228,ITT INC. (ITT),efts,not_listed
+ITW,0000049826,Illinois Tool Works,wikipedia,current
+IVZ,0000914208,Invesco,wikipedia,current
+J,0000052988,Jacobs Solutions,wikipedia,current
+JAVA,,,none,no_sec_match
+JBHT,0000728535,J.B. Hunt,wikipedia,current
+JBL,0000898293,Jabil,wikipedia,current
+JCI,0000833444,Johnson Controls,wikipedia,current
+JCP,,,none,no_sec_match
+JEC,,,none,no_sec_match
+JEF,0000096223,Jefferies Financial Group Inc. (JEF),efts,same_name
+JHF,,,none,no_sec_match
+JKHY,0000779152,Jack Henry & Associates,wikipedia,current
+JNJ,0000200406,Johnson & Johnson,wikipedia,current
+JNPR,,,none,no_sec_match
+JNS,,,none,no_sec_match
+JNY,,,none,no_sec_match
+JOY,,,none,no_sec_match
+JP,,,none,no_sec_match
+JPM,0000019617,JPMorgan Chase,wikipedia,current
+JWN,,,none,no_sec_match
+K,,,none,no_sec_match
+KATE,,,none,no_sec_match
+KBH,0000795266,KB HOME (KBH),efts,same_name
+KDP,0001418135,Keurig Dr Pepper,wikipedia,current
+KEY,0000091576,KeyCorp,wikipedia,current
+KEYS,0001601046,Keysight Technologies,wikipedia,current
+KG,0002055116,Kestrel Group Ltd (KG),efts,reused_ticker
+KHC,0001637459,Kraft Heinz,wikipedia,current
+KIM,0000879101,Kimco Realty,wikipedia,current
+KKR,0001404912,KKR & Co.,wikipedia,current
+KLAC,0000319201,KLA Corporation,wikipedia,current
+KMB,0000055785,Kimberly-Clark,wikipedia,current
+KMG,,,none,no_sec_match
+KMI,0001506307,Kinder Morgan,wikipedia,current
+KMX,0001170010,CARMAX INC (KMX),efts,same_name
+KO,0000021344,Coca-Cola Company (The),wikipedia,current
+KORS,,,none,no_sec_match
+KR,0000056873,Kroger,wikipedia,current
+KRB,,,none,no_sec_match
+KRFT,,,none,no_sec_match
+KRI,,,none,no_sec_match
+KSE,,,none,no_sec_match
+KSS,0000885639,KOHLS Corp (KSS),efts,reused_ticker
+KSU,,,none,no_sec_match
+KVUE,,,none,no_sec_match
+L,0000060086,Loews Corporation,wikipedia,current
+LB,0001995807,LandBridge Corp (LB),efts,not_listed
+LDOS,0001336920,Leidos,wikipedia,current
+LEG,,,none,no_sec_match
+LEHMQ,,,none,no_sec_match
+LEN,0000920760,Lennar,wikipedia,current
+LH,0000920148,Labcorp,wikipedia,current
+LHX,0000202058,L3Harris,wikipedia,current
+LIFE,0001788451,Ethos Technologies Inc. (LIFE),efts,reused_ticker
+LII,0001069202,Lennox International,wikipedia,current
+LIN,0001707925,Linde plc,wikipedia,current
+LITE,0001633978,Lumentum,wikipedia,current
+LKQ,0001065696,LKQ CORP (LKQ),efts,same_name
+LLL,,,none,no_sec_match
+LLTC,,,none,no_sec_match
+LLY,0000059478,Lilly (Eli),wikipedia,current
+LM,,,none,no_sec_match
+LMT,0000936468,Lockheed Martin,wikipedia,current
+LNC,0000059558,"LINCOLN NATIONAL CORP (LNC, LNC-PD)",efts,same_name
+LNT,0000352541,Alliant Energy,wikipedia,current
+LO,,,none,no_sec_match
+LOW,0000060667,Lowe's,wikipedia,current
+LPX,0000060519,LOUISIANA-PACIFIC CORP (LPX),efts,not_listed
+LRCX,0000707549,Lam Research,wikipedia,current
+LSI,,,none,no_sec_match
+LU,0001816007,Lufax Holding Ltd (LU),efts,not_listed
+LULU,0001397187,Lululemon Athletica,wikipedia,current
+LUMN,0000018926,"Lumen Technologies, Inc. (LUMN)",efts,same_name
+LUV,0000092380,Southwest Airlines,wikipedia,current
+LVLT,,,none,no_sec_match
+LVS,0001300514,Las Vegas Sands,wikipedia,current
+LW,0001679273,"Lamb Weston Holdings, Inc. (LW)",efts,same_name
+LXK,,,none,no_sec_match
+LYB,0001489393,LyondellBasell,wikipedia,current
+LYV,0001335258,Live Nation Entertainment,wikipedia,current
+M,0000794367,"Macy's, Inc. (M)",efts,same_name
+MA,0001141391,Mastercard,wikipedia,current
+MAA,0000912595,Mid-America Apartment Communities,wikipedia,current
+MAC,0000912242,MACERICH CO (MAC),efts,same_name
+MAR,0001048286,Marriott International,wikipedia,current
+MAS,0000062996,Masco,wikipedia,current
+MAT,0000063276,MATTEL INC /DE/ (MAT),efts,same_name
+MAY,,,none,no_sec_match
+MBI,0000814585,MBIA INC (MBI),efts,same_name
+MCD,0000063908,McDonald's,wikipedia,current
+MCHP,0000827054,Microchip Technology,wikipedia,current
+MCK,0000927653,McKesson,wikipedia,current
+MCO,0001059556,Moody's Corporation,wikipedia,current
+MDLZ,0001103982,Mondelez International,wikipedia,current
+MDP,,,none,no_sec_match
+MDT,0001613103,Medtronic,wikipedia,current
+MEDI,,,none,no_sec_match
+MEE,,,none,no_sec_match
+MEL,,,none,no_sec_match
+MER,,,none,no_sec_match
+MERQ,,,none,no_sec_match
+MET,0001099219,MetLife,wikipedia,current
+META,0001326801,Meta Platforms,wikipedia,current
+MFE,,,none,no_sec_match
+MGM,0000789570,MGM Resorts,wikipedia,current
+MHK,0000851968,MOHAWK INDUSTRIES INC (MHK),efts,same_name
+MHS,,,none,no_sec_match
+MI,0001958713,NFT Ltd (MI),efts,reused_ticker
+MIL,,,none,no_sec_match
+MJN,,,none,no_sec_match
+MKC,0000063754,McCormick & Company,wikipedia,current
+MKTX,0001278021,MARKETAXESS HOLDINGS INC (MKTX),efts,same_name
+MLM,0000916076,Martin Marietta Materials,wikipedia,current
+MMC,,,none,no_sec_match
+MMI,0001578732,"Marcus & Millichap, Inc. (MMI)",efts,reused_ticker
+MMM,0000066740,3M,wikipedia,current
+MNK,,,none,no_sec_match
+MNST,0000865752,Monster Beverage,wikipedia,current
+MO,0000764180,Altria,wikipedia,current
+MOH,0001179929,"MOLINA HEALTHCARE, INC. (MOH)",efts,same_name
+MOLX,,,none,no_sec_match
+MON,,,none,no_sec_match
+MOS,0001285785,Mosaic Company (The),wikipedia,current
+MPC,0001510295,Marathon Petroleum,wikipedia,current
+MPWR,0001280452,Monolithic Power Systems,wikipedia,current
+MRK,0000310158,Merck & Co.,wikipedia,current
+MRNA,0001682852,Moderna,wikipedia,current
+MRO,,,none,no_sec_match
+MRSH,0000062709,Marsh McLennan,wikipedia,current
+MRVL,0001835632,Marvell Technology,wikipedia,current
+MS,0000895421,Morgan Stanley,wikipedia,current
+MSCI,0001408198,MSCI,wikipedia,current
+MSFT,0000789019,Microsoft,wikipedia,current
+MSI,0000068505,Motorola Solutions,wikipedia,current
+MTB,0000036270,M&T Bank,wikipedia,current
+MTCH,0000891103,"Match Group, Inc. (MTCH)",efts,same_name
+MTD,0001037646,Mettler Toledo,wikipedia,current
+MTG,0000876437,MGIC INVESTMENT CORP (MTG),efts,not_listed
+MTLQQ,,,none,no_sec_match
+MTW,0000061986,MANITOWOC CO INC (MTW),efts,not_listed
+MU,0000723125,Micron Technology,wikipedia,current
+MUR,0000717423,MURPHY OIL CORP (MUR),efts,same_name
+MWV,,,none,no_sec_match
+MWW,,,none,no_sec_match
+MXIM,,,none,no_sec_match
+MYG,,,none,no_sec_match
+MYL,,,none,no_sec_match
+NAV,,,none,no_sec_match
+NAVI,0002152623,"Navient Holdings, Inc. (JSM, NAVI)",efts,same_name
+NBL,,,none,no_sec_match
+NBR,0001163739,NABORS INDUSTRIES LTD (NBR),efts,same_name
+NCC,,,none,no_sec_match
+NCLH,0001513761,Norwegian Cruise Line Holdings,wikipedia,current
+NCR,,,none,no_sec_match
+NDAQ,0001120193,"Nasdaq, Inc.",wikipedia,current
+NDSN,0000072331,Nordson Corporation,wikipedia,current
+NE,0001895262,"Noble Corp plc (NE, NE-WT, NE-WTA)",efts,same_name
+NEE,0000753308,NextEra Energy,wikipedia,current
+NEM,0001164727,Newmont,wikipedia,current
+NFB,,,none,no_sec_match
+NFLX,0001065280,Netflix,wikipedia,current
+NFX,,,none,no_sec_match
+NI,0001111711,NiSource,wikipedia,current
+NKE,0000320187,"Nike, Inc.",wikipedia,current
+NKTR,0000906709,NEKTAR THERAPEUTICS (NKTR),efts,same_name
+NLOK,,,none,no_sec_match
+NLSN,,,none,no_sec_match
+NOC,0001133421,Northrop Grumman,wikipedia,current
+NOV,0001021860,NOV Inc. (NOV),efts,same_name
+NOVL,,,none,no_sec_match
+NOW,0001373715,ServiceNow,wikipedia,current
+NRG,0001013871,NRG Energy,wikipedia,current
+NSC,0000702165,Norfolk Southern,wikipedia,current
+NSM,,,none,no_sec_match
+NTAP,0001002047,NetApp,wikipedia,current
+NTRS,0000073124,Northern Trust,wikipedia,current
+NUE,0000073309,Nucor,wikipedia,current
+NVDA,0001045810,Nvidia,wikipedia,current
+NVLS,,,none,no_sec_match
+NVR,0000906163,"NVR, Inc.",wikipedia,current
+NWL,0000814453,NEWELL BRANDS INC. (NWL),efts,same_name
+NWS,0001564708,News Corp (Class B),wikipedia,current
+NWSA,0001564708,News Corp (Class A),wikipedia,current
+NXPI,0001413447,NXP Semiconductors,wikipedia,current
+NXTL,,,none,no_sec_match
+NYT,0000071691,NEW YORK TIMES CO (NYT),efts,same_name
+NYX,,,none,no_sec_match
+O,0000726728,Realty Income,wikipedia,current
+ODFL,0000878927,Old Dominion,wikipedia,current
+ODP,,,none,no_sec_match
+OGN,0001821825,Organon & Co. (OGN),efts,same_name
+OI,0000812074,"O-I Glass, Inc. /DE/ (OI)",efts,reused_ticker
+OKE,0001039684,Oneok,wikipedia,current
+OKTA,0001660134,"Okta, Inc.",wikipedia,current
+OMC,0000029989,Omnicom Group,wikipedia,current
+OMX,,,none,no_sec_match
+ON,0001097864,ON Semiconductor,wikipedia,current
+ONE,,,none,no_sec_match
+ORCL,0001341439,Oracle Corporation,wikipedia,current
+ORLY,0000898173,O'Reilly Automotive,wikipedia,current
+OTIS,0001781335,Otis Worldwide,wikipedia,current
+OXY,0000797468,Occidental Petroleum,wikipedia,current
+P,0001474432,Everpure,wikipedia,current
+PANW,0001327567,Palo Alto Networks,wikipedia,current
+PARA,0001826011,"Parabolic Technologies, Inc. (PARA, PARAW)",efts,not_listed
+PAYC,0001590955,"Paycom Software, Inc. (PAYC)",efts,same_name
+PAYX,0000723531,Paychex,wikipedia,current
+PBCT,,,none,no_sec_match
+PBG,,,none,no_sec_match
+PBI,0000078814,"PITNEY BOWES INC /DE/ (PBI, PBI-PB)",efts,same_name
+PCAR,0000075362,Paccar,wikipedia,current
+PCG,0001004980,PG&E Corporation,wikipedia,current
+PCL,,,none,no_sec_match
+PCP,,,none,no_sec_match
+PCS,,,none,no_sec_match
+PD,0001568100,"PagerDuty, Inc. (PD)",efts,not_listed
+PDCO,,,none,no_sec_match
+PEAK,,,none,no_sec_match
+PEG,0000788784,Public Service Enterprise Group,wikipedia,current
+PENN,0000921738,"PENN Entertainment, Inc. (PENN)",efts,same_name
+PEP,0000077476,PepsiCo,wikipedia,current
+PETM,,,none,no_sec_match
+PFE,0000078003,Pfizer,wikipedia,current
+PFG,0001126328,Principal Financial Group,wikipedia,current
+PG,0000080424,Procter & Gamble,wikipedia,current
+PGL,,,none,no_sec_match
+PGN,,,none,no_sec_match
+PGR,0000080661,Progressive Corporation,wikipedia,current
+PH,0000076334,Parker Hannifin,wikipedia,current
+PHM,0000822416,PulteGroup,wikipedia,current
+PKG,0000075677,Packaging Corporation of America,wikipedia,current
+PKI,,,none,no_sec_match
+PLD,0001045609,Prologis,wikipedia,current
+PLL,,,none,no_sec_match
+PLTR,0001321655,Palantir Technologies,wikipedia,current
+PM,0001413329,Philip Morris International,wikipedia,current
+PMCS,,,none,no_sec_match
+PNC,0000713676,PNC Financial Services,wikipedia,current
+PNR,0000077360,Pentair,wikipedia,current
+PNW,0000764622,Pinnacle West Capital,wikipedia,current
+PODD,0001145197,Insulet Corporation,wikipedia,current
+POM,0001877971,POMDOCTOR Ltd (POM),efts,reused_ticker
+POOL,0000945841,POOL CORP (POOL),efts,same_name
+PPG,0000079879,PPG Industries,wikipedia,current
+PPL,0000922224,PPL Corporation,wikipedia,current
+PRGO,0001585364,PERRIGO Co plc (PRGO),efts,same_name
+PRU,0001137774,Prudential Financial,wikipedia,current
+PSA,0001393311,Public Storage,wikipedia,current
+PSFT,,,none,no_sec_match
+PSKY,,,none,no_sec_match
+PSX,0001534701,Phillips 66,wikipedia,current
+PTC,0000857005,PTC Inc.,wikipedia,current
+PTV,,,none,no_sec_match
+PVH,0000078239,PVH CORP. /DE/ (PVH),efts,same_name
+PVN,,,none,no_sec_match
+PWER,,,none,no_sec_match
+PWR,0001050915,Quanta Services,wikipedia,current
+PX,,,none,no_sec_match
+PXD,,,none,no_sec_match
+PYPL,0001633917,PayPal,wikipedia,current
+Q,0002058873,Qnity Electronics,wikipedia,current
+QCOM,0000804328,Qualcomm,wikipedia,current
+QEP,,,none,no_sec_match
+QLGC,,,none,no_sec_match
+QRVO,,,none,no_sec_match
+R,0000085961,RYDER SYSTEM INC (R),efts,same_name
+RAI,,,none,no_sec_match
+RBK,,,none,no_sec_match
+RCL,0000884887,Royal Caribbean Group,wikipedia,current
+RDC,,,none,no_sec_match
+RDDT,0001713445,Reddit,wikipedia,current
+RE,,,none,no_sec_match
+REG,0000910606,Regency Centers,wikipedia,current
+REGN,0000872589,Regeneron Pharmaceuticals,wikipedia,current
+RF,0001281761,Regions Financial Corporation,wikipedia,current
+RHI,0000315213,ROBERT HALF INC. (RHI),efts,same_name
+RHT,,,none,no_sec_match
+RIG,0001451505,Transocean Ltd. (RIG),efts,same_name
+RJF,0000720005,Raymond James Financial,wikipedia,current
+RL,0001037038,Ralph Lauren Corporation,wikipedia,current
+RMD,0000943819,ResMed,wikipedia,current
+ROH,,,none,no_sec_match
+ROK,0001024478,Rockwell Automation,wikipedia,current
+ROL,0000084839,"Rollins, Inc.",wikipedia,current
+ROP,0000882835,Roper Technologies,wikipedia,current
+ROST,0000745732,Ross Stores,wikipedia,current
+RRC,0000315852,RANGE RESOURCES CORP (RRC),efts,same_name
+RRD,,,none,no_sec_match
+RSG,0001060391,Republic Services,wikipedia,current
+RSHCQ,,,none,no_sec_match
+RTN,,,none,no_sec_match
+RTX,0000101829,RTX Corporation,wikipedia,current
+RVTY,0000031791,Revvity,wikipedia,current
+RX,,,none,no_sec_match
+S,0001583708,"SentinelOne, Inc. (S)",efts,reused_ticker
+SAF,,,none,no_sec_match
+SANM,0000897723,SANMINA CORP (SANM),efts,not_listed
+SATS,0001920406,"Strive, Inc. (SATS, SATA, ASST)",efts,not_listed
+SBAC,0001034054,SBA Communications,wikipedia,current
+SBL,,,none,no_sec_match
+SBNY,,,none,no_sec_match
+SBUX,0000829224,Starbucks,wikipedia,current
+SCG,,,none,no_sec_match
+SCHW,0000316709,Charles Schwab Corporation,wikipedia,current
+SDS,,,none,no_sec_match
+SE,0001703399,Sea Ltd (SE),efts,reused_ticker
+SEBL,,,none,no_sec_match
+SEDG,0001419612,"SOLAREDGE TECHNOLOGIES, INC. (SEDG)",efts,same_name
+SEE,,,none,no_sec_match
+SFA,,,none,no_sec_match
+SGP,0001778922,"SpyGlass Pharma, Inc. (SGP)",efts,reused_ticker
+SHLD,,,none,no_sec_match
+SHW,0000089800,Sherwin-Williams,wikipedia,current
+SIAL,,,none,no_sec_match
+SIG,0000832988,SIGNET JEWELERS LTD (SIG),efts,same_name
+SII,0001512920,SPROTT INC. (SII),efts,reused_ticker
+SIVB,,,none,no_sec_match
+SJM,0000091419,J.M. Smucker Company (The),wikipedia,current
+SKYD,0002041610,Skydance,wikipedia,current
+SLB,0000087347,Schlumberger,wikipedia,current
+SLG,0001040971,"SL GREEN REALTY CORP (SLG, SLG-PI)",efts,same_name
+SLM,0001032033,"SLM Corp (SLM, SLMBP)",efts,same_name
+SLR,,,none,no_sec_match
+SMCI,0001375365,Supermicro,wikipedia,current
+SNA,0000091440,Snap-on,wikipedia,current
+SNDK,0002023554,Sandisk,wikipedia,current
+SNI,,,none,no_sec_match
+SNPS,0000883241,Synopsys,wikipedia,current
+SNV,,,none,no_sec_match
+SO,0000092122,Southern Company,wikipedia,current
+SOLS,0002064953,Solstice Advanced Materials Inc. (SOLS),efts,same_name
+SOLV,0001964738,Solventum,wikipedia,current
+SOTR,,,none,no_sec_match
+SOV,,,none,no_sec_match
+SPG,0001063761,Simon Property Group,wikipedia,current
+SPGI,0000064040,S&P Global,wikipedia,current
+SPLS,,,none,no_sec_match
+SRCL,,,none,no_sec_match
+SRE,0001032208,Sempra,wikipedia,current
+SSP,0000832428,E.W. SCRIPPS Co (SSP),efts,not_listed
+STE,0001757898,Steris,wikipedia,current
+STI,0001881551,Solidion Technology Inc. (STI),efts,reused_ticker
+STJ,,,none,no_sec_match
+STLD,0001022671,Steel Dynamics,wikipedia,current
+STR,,,none,no_sec_match
+STT,0000093751,State Street Corporation,wikipedia,current
+STX,0001137789,Seagate Technology,wikipedia,current
+STZ,0000016918,Constellation Brands,wikipedia,current
+SUN,0001552275,Sunoco LP (SUN),efts,same_name
+SUNEQ,,,none,no_sec_match
+SVU,,,none,no_sec_match
+SW,0002005951,Smurfit Westrock,wikipedia,current
+SWK,0000093556,Stanley Black & Decker,wikipedia,current
+SWKS,0000004127,Skyworks Solutions,wikipedia,current
+SWN,,,none,no_sec_match
+SWY,,,none,no_sec_match
+SYF,0001601712,Synchrony Financial,wikipedia,current
+SYK,0000310764,Stryker Corporation,wikipedia,current
+SYMC,,,none,no_sec_match
+SYY,0000096021,Sysco,wikipedia,current
+T,0000732717,AT&T,wikipedia,current
+TAP,0000024545,"MOLSON COORS BEVERAGE CO (TAP, TAP-A)",efts,same_name
+TDC,0000816761,TERADATA CORP /DE/ (TDC),efts,same_name
+TDG,0001260221,TransDigm Group,wikipedia,current
+TDY,0001094285,Teledyne Technologies,wikipedia,current
+TE,0001992243,T1 Energy Inc. (TE),efts,reused_ticker
+TECH,0000842023,Bio-Techne,wikipedia,current
+TEG,,,none,no_sec_match
+TEK,,,none,no_sec_match
+TEL,0001385157,TE Connectivity,wikipedia,current
+TER,0000097210,Teradyne,wikipedia,current
+TEX,0000097216,TEREX CORP (TEX),efts,not_listed
+TFC,0000092230,Truist Financial,wikipedia,current
+TFX,0000096943,TELEFLEX INC (TFX),efts,same_name
+TGNA,,,none,no_sec_match
+TGT,0000027419,Target Corporation,wikipedia,current
+THC,0000070318,TENET HEALTHCARE CORP (THC),efts,same_name
+TIE,,,none,no_sec_match
+TIF,,,none,no_sec_match
+TIN,,,none,no_sec_match
+TJX,0000109198,TJX Companies,wikipedia,current
+TKO,0001973266,TKO Group Holdings,wikipedia,current
+TLAB,,,none,no_sec_match
+TMK,,,none,no_sec_match
+TMO,0000097745,Thermo Fisher Scientific,wikipedia,current
+TMUS,0001283699,T-Mobile US,wikipedia,current
+TNB,,,none,no_sec_match
+TOY,,,none,no_sec_match
+TPL,0001811074,Texas Pacific Land Corporation,wikipedia,current
+TPR,0001116132,"Tapestry, Inc.",wikipedia,current
+TRB,,,none,no_sec_match
+TRGP,0001389170,Targa Resources,wikipedia,current
+TRIP,0001526520,"TripAdvisor, Inc. (TRIP)",efts,same_name
+TRMB,0000864749,Trimble Inc.,wikipedia,current
+TROW,0001113169,T. Rowe Price,wikipedia,current
+TRV,0000086312,Travelers Companies (The),wikipedia,current
+TSCO,0000916365,Tractor Supply,wikipedia,current
+TSG,,,none,no_sec_match
+TSLA,0001318605,"Tesla, Inc.",wikipedia,current
+TSN,0000100493,Tyson Foods,wikipedia,current
+TSS,,,none,no_sec_match
+TT,0001466258,Trane Technologies,wikipedia,current
+TTD,0001671933,"Trade Desk, Inc. (TTD)",efts,same_name
+TTWO,0000946581,Take-Two Interactive,wikipedia,current
+TUP,,,none,no_sec_match
+TWC,,,none,no_sec_match
+TWLO,0001447669,Twilio,wikipedia,current
+TWTR,,,none,no_sec_match
+TWX,,,none,no_sec_match
+TXN,0000097476,Texas Instruments,wikipedia,current
+TXT,0000217346,Textron,wikipedia,current
+TXU,,,none,no_sec_match
+TYL,0000860731,Tyler Technologies,wikipedia,current
+UA,0001336917,"Under Armour, Inc. (UA, UAA)",efts,same_name
+UAA,0001336917,"Under Armour, Inc. (UA, UAA)",efts,same_name
+UAL,0000100517,United Airlines Holdings,wikipedia,current
+UBER,0001543151,Uber,wikipedia,current
+UCL,0001775898,uCloudlink Group Inc. (UCL),efts,not_listed
+UDR,0000074208,"UDR, Inc.",wikipedia,current
+UHS,0000352915,Universal Health Services,wikipedia,current
+UIS,0000746838,UNISYS CORP (UIS),efts,not_listed
+ULTA,0001403568,Ulta Beauty,wikipedia,current
+UNH,0000731766,UnitedHealth Group,wikipedia,current
+UNM,0000005513,"Unum Group (UNM, UNMA)",efts,same_name
+UNP,0000100885,Union Pacific Corporation,wikipedia,current
+UPC,0001809616,Universe Pharmaceuticals INC (UPC),efts,not_listed
+UPS,0001090727,United Parcel Service,wikipedia,current
+URBN,0000912615,URBAN OUTFITTERS INC (URBN),efts,same_name
+URI,0001067701,United Rentals,wikipedia,current
+USB,0000036104,U.S. Bancorp,wikipedia,current
+UST,,,none,no_sec_match
+UTX,,,none,no_sec_match
+UVN,,,none,no_sec_match
+V,0001403161,Visa Inc.,wikipedia,current
+VAR,,,none,no_sec_match
+VEEV,0001393052,Veeva Systems,wikipedia,current
+VFC,0000103379,V F CORP (VFC),efts,reused_ticker
+VIAB,,,none,no_sec_match
+VIAC,,,none,no_sec_match
+VIAV,0000912093,VIAVI SOLUTIONS INC. (VIAV),efts,not_listed
+VICI,0001705696,Vici Properties,wikipedia,current
+VLO,0001035002,Valero Energy,wikipedia,current
+VLTO,0001967680,Veralto,wikipedia,current
+VMC,0001396009,Vulcan Materials Company,wikipedia,current
+VMRK,0000906107,Vivmark Residential,wikipedia,current
+VNO,0000899689,"VORNADO REALTY TRUST (VNO, VNORP, VNO-PO, VNO-PN, VNO-PM, VNO-PL)",efts,same_name
+VNT,0001786842,Vontier Corp (VNT),efts,same_name
+VRSK,0001442145,Verisk Analytics,wikipedia,current
+VRSN,0001014473,Verisign,wikipedia,current
+VRT,0001674101,Vertiv,wikipedia,current
+VRTS,0000883237,"VIRTUS INVESTMENT PARTNERS, INC. (VRTS)",efts,not_listed
+VRTX,0000875320,Vertex Pharmaceuticals,wikipedia,current
+VST,0001692819,Vistra Corp.,wikipedia,current
+VSTNQ,,,none,no_sec_match
+VTR,0000740260,Ventas,wikipedia,current
+VTRS,0001792044,Viatris,wikipedia,current
+VYLR,0002128626,Vylor,wikipedia,current
+VZ,0000732712,Verizon,wikipedia,current
+WAB,0000943452,Wabtec,wikipedia,current
+WAMUQ,,,none,no_sec_match
+WAT,0001000697,Waters Corporation,wikipedia,current
+WB,0001595761,"WEIBO Corp (WB, WEIBF)",efts,reused_ticker
+WBA,,,none,no_sec_match
+WBD,,,none,no_sec_match
+WCG,,,none,no_sec_match
+WDAY,0001327811,"Workday, Inc.",wikipedia,current
+WDC,0000106040,Western Digital,wikipedia,current
+WEC,0000783325,WEC Energy Group,wikipedia,current
+WELL,0000766704,Welltower,wikipedia,current
+WEN,0000030697,Wendy's Co (WEN),efts,not_listed
+WFC,0000072971,Wells Fargo,wikipedia,current
+WFM,,,none,no_sec_match
+WFT,,,none,no_sec_match
+WHR,0000106640,"WHIRLPOOL CORP /DE/ (WHR, WHR-PA)",efts,same_name
+WIN,,,none,no_sec_match
+WLP,,,none,no_sec_match
+WLTW,,,none,no_sec_match
+WM,0000823768,Waste Management,wikipedia,current
+WMB,0000107263,Williams Companies,wikipedia,current
+WMT,0000104169,Walmart,wikipedia,current
+WNDXQ,,,none,no_sec_match
+WOR,0000108516,"WORTHINGTON ENTERPRISES, INC. (WOR)",efts,not_listed
+WPX,,,none,no_sec_match
+WRB,0000011544,W. R. Berkley Corporation,wikipedia,current
+WRK,,,none,no_sec_match
+WSM,0000719955,"Williams-Sonoma, Inc.",wikipedia,current
+WST,0000105770,West Pharmaceutical Services,wikipedia,current
+WTW,0001140536,Willis Towers Watson,wikipedia,current
+WU,0001365135,Western Union CO (WU),efts,same_name
+WWY,,,none,no_sec_match
+WY,0000106535,Weyerhaeuser,wikipedia,current
+WYE,,,none,no_sec_match
+WYND,,,none,no_sec_match
+WYNN,0001174922,Wynn Resorts,wikipedia,current
+X,,,none,no_sec_match
+XEC,,,none,no_sec_match
+XEL,0000072903,Xcel Energy,wikipedia,current
+XL,,,none,no_sec_match
+XLNX,,,none,no_sec_match
+XOM,0002115436,ExxonMobil,wikipedia,current
+XRAY,0000818479,DENTSPLY SIRONA Inc. (XRAY),efts,same_name
+XRX,0001770450,"Xerox Holdings Corp (XRX, XRXDW)",efts,same_name
+XTO,,,none,no_sec_match
+XYL,0001524472,Xylem Inc.,wikipedia,current
+XYZ,0001512673,"Block, Inc.",wikipedia,current
+YUM,0001041061,Yum! Brands,wikipedia,current
+ZBH,0001136869,Zimmer Biomet,wikipedia,current
+ZBRA,0000877212,Zebra Technologies,wikipedia,current
+ZION,0000109380,"ZIONS BANCORPORATION, NATIONAL ASSOCIATION /UT/ (ZION, ZIONP)",efts,same_name
+ZTS,0001555280,Zoetis,wikipedia,current

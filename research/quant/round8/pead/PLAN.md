@@ -163,3 +163,4 @@ Random draws use seed 20261130.
 
 | When (UTC) | What changed | Before any of its data was read? |
 |---|---|---|
+| Nov 30 ~19:08 | **1. Hand review of former members' tickers.** The automatic name check (section 2) only works where Wikipedia's changes table names the removed company, and its word match can fail both ways (Kohl's vs KOHLS: false alarm; Anadarko Petroleum vs ARKO Petroleum: missed). I reviewed all 163 former members' tickers that EDGAR's entity search matched (the SEC holder's name today vs the company that was in the index) and decided each by hand from public knowledge: 6 kept that the check had dropped (same company renamed), 25 dropped as reused tickers (e.g. BBT is now Beacon Financial, not BB&T; LB is LandBridge, not L Brands). Decisions and reasons: `ticker_overrides.csv`. | Yes: only names and membership dates were looked at; no price or filing history had been read. |
