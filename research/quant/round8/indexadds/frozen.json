@@ -1,0 +1,109 @@
+{
+ "written_utc": "2026-11-30T22:02:05Z",
+ "score_period": [
+  "2015-01-01",
+  "2026-11-27"
+ ],
+ "rules_tested": {
+  "ADD-OPEN-D0": [
+   "add",
+   "t1",
+   "open",
+   0
+  ],
+  "ADD-CLOSE-D0": [
+   "add",
+   "t1",
+   "close",
+   0
+  ],
+  "ADD-OPEN-D5": [
+   "add",
+   "t1",
+   "open",
+   5
+  ],
+  "ADD-OPEN-D20": [
+   "add",
+   "t1",
+   "open",
+   20
+  ],
+  "DEL-REBOUND": [
+   "del",
+   0,
+   "close",
+   20
+  ]
+ },
+ "rules_descriptive": {
+  "ADD-AFTER-D0-5": [
+   "add",
+   0,
+   "close",
+   5
+  ],
+  "ADD-AFTER-D0-20": [
+   "add",
+   0,
+   "close",
+   20
+  ],
+  "ADD-AFTER-D0-60": [
+   "add",
+   0,
+   "close",
+   60
+  ],
+  "DEL-REBOUND-D1": [
+   "del",
+   1,
+   "close",
+   21
+  ],
+  "DEL-AFTER-D0-5": [
+   "del",
+   0,
+   "close",
+   5
+  ],
+  "DEL-AFTER-D0-60": [
+   "del",
+   0,
+   "close",
+   60
+  ]
+ },
+ "k": 5,
+ "level": 0.01,
+ "block_months": 3,
+ "n_boot": 10000,
+ "seed": 20261130,
+ "cost_tiers_per_side": [
+  [
+   500000000.0,
+   0.0005
+  ],
+  [
+   100000000.0,
+   0.001
+  ],
+  [
+   0.0,
+   0.002
+  ]
+ ],
+ "open_slippage": 0.001,
+ "rel_volume_min": 3.0,
+ "n_match": 10,
+ "bar": "net mean > 0 and P(edge vs SPY) < level and P(edge vs random stock) < level, blocks of 3 months",
+ "sha256": {
+  "common.py": "06f37d4cb1e94eb4",
+  "score.py": "0580e637696a4e0e",
+  "report.py": "345260c28c7ea201",
+  "checks.py": "f3d5cca6c5b29d4e",
+  "events.py": "ee790e6c09b79189",
+  "events.csv": "cb16ff63a66bec83",
+  "pool.csv": "6586ecdef3fbd4d1"
+ }
+}

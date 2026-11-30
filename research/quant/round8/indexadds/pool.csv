@@ -1,0 +1,1500 @@
+yahoo,ticker,name,link,sector,index
+MMM,MMM,3M,3M,Industrials,SP500
+AOS,AOS,A. O. Smith,A. O. Smith,Industrials,SP500
+ABT,ABT,Abbott Laboratories,Abbott Laboratories,Health Care,SP500
+ABBV,ABBV,AbbVie,AbbVie,Health Care,SP500
+ACN,ACN,Accenture,Accenture,Information Technology,SP500
+ADBE,ADBE,Adobe Inc.,Adobe Inc.,Information Technology,SP500
+AMD,AMD,Advanced Micro Devices,AMD,Information Technology,SP500
+AES,AES,AES Corporation,AES Corporation,Utilities,SP500
+AFL,AFL,Aflac,Aflac,Financials,SP500
+A,A,Agilent Technologies,Agilent Technologies,Health Care,SP500
+APD,APD,Air Products,Air Products,Materials,SP500
+ABNB,ABNB,Airbnb,Airbnb,Consumer Discretionary,SP500
+AKAM,AKAM,Akamai Technologies,Akamai Technologies,Information Technology,SP500
+ALB,ALB,Albemarle Corporation,Albemarle Corporation,Materials,SP500
+ARE,ARE,Alexandria Real Estate Equities,Alexandria Real Estate Equities,Real Estate,SP500
+ALGN,ALGN,Align Technology,Align Technology,Health Care,SP500
+ALLE,ALLE,Allegion,Allegion,Industrials,SP500
+LNT,LNT,Alliant Energy,Alliant Energy,Utilities,SP500
+ALL,ALL,Allstate,Allstate,Financials,SP500
+GOOGL,GOOGL,Alphabet Inc.,Alphabet Inc.,Communication Services,SP500
+GOOG,GOOG,Alphabet Inc.,Alphabet Inc.,Communication Services,SP500
+MO,MO,Altria,Altria,Consumer Staples,SP500
+AMZN,AMZN,Amazon,Amazon (company),Consumer Discretionary,SP500
+AMCR,AMCR,Amcor,Amcor,Materials,SP500
+AEE,AEE,Ameren,Ameren,Utilities,SP500
+AEP,AEP,American Electric Power,American Electric Power,Utilities,SP500
+AXP,AXP,American Express,American Express,Financials,SP500
+AIG,AIG,American International Group,American International Group,Financials,SP500
+AMT,AMT,American Tower,American Tower,Real Estate,SP500
+AWK,AWK,American Water Works,American Water Works,Utilities,SP500
+AMP,AMP,Ameriprise Financial,Ameriprise Financial,Financials,SP500
+AME,AME,Ametek,Ametek,Industrials,SP500
+AMGN,AMGN,Amgen,Amgen,Health Care,SP500
+APH,APH,Amphenol,Amphenol,Information Technology,SP500
+ADI,ADI,Analog Devices,Analog Devices,Information Technology,SP500
+AON,AON,Aon plc,Aon (company),Financials,SP500
+APA,APA,APA Corporation,APA Corporation,Energy,SP500
+APO,APO,Apollo Global Management,Apollo Global Management,Financials,SP500
+AAPL,AAPL,Apple Inc.,Apple Inc.,Information Technology,SP500
+AMAT,AMAT,Applied Materials,Applied Materials,Information Technology,SP500
+APP,APP,AppLovin,AppLovin,Communication Services,SP500
+APTV,APTV,Aptiv,Aptiv,Consumer Discretionary,SP500
+ACGL,ACGL,Arch Capital Group,Arch Capital Group,Financials,SP500
+ADM,ADM,Archer Daniels Midland,Archer Daniels Midland,Consumer Staples,SP500
+ARES,ARES,Ares Management,Ares Management,Financials,SP500
+ANET,ANET,Arista Networks,Arista Networks,Information Technology,SP500
+AJG,AJG,Arthur J. Gallagher & Co.,Arthur J. Gallagher & Co.,Financials,SP500
+AIZ,AIZ,Assurant,Assurant,Financials,SP500
+T,T,AT&T,AT&T,Communication Services,SP500
+ATO,ATO,Atmos Energy,Atmos Energy,Utilities,SP500
+ADSK,ADSK,Autodesk,Autodesk,Information Technology,SP500
+ADP,ADP,Automatic Data Processing,ADP (company),Industrials,SP500
+AZO,AZO,AutoZone,AutoZone,Consumer Discretionary,SP500
+AVY,AVY,Avery Dennison,Avery Dennison,Materials,SP500
+AXON,AXON,Axon Enterprise,Axon Enterprise,Industrials,SP500
+BKR,BKR,Baker Hughes,Baker Hughes,Energy,SP500
+BALL,BALL,Ball Corporation,Ball Corporation,Materials,SP500
+BAC,BAC,Bank of America,Bank of America,Financials,SP500
+BAX,BAX,Baxter International,Baxter International,Health Care,SP500
+BDX,BDX,Becton Dickinson,BD (company),Health Care,SP500
+BRK-B,BRK.B,Berkshire Hathaway,Berkshire Hathaway,Financials,SP500
+BBY,BBY,Best Buy,Best Buy,Consumer Discretionary,SP500
+TECH,TECH,Bio-Techne,Bio-Techne,Health Care,SP500
+BIIB,BIIB,Biogen,Biogen,Health Care,SP500
+BLK,BLK,BlackRock,BlackRock,Financials,SP500
+BX,BX,Blackstone Inc.,Blackstone Inc.,Financials,SP500
+XYZ,XYZ,"Block, Inc.","Block, Inc.",Financials,SP500
+BE,BE,Bloom Energy,Bloom Energy,Industrials,SP500
+BNY,BNY,BNY Mellon,BNY,Financials,SP500
+BA,BA,Boeing,Boeing,Industrials,SP500
+BKNG,BKNG,Booking Holdings,Booking Holdings,Consumer Discretionary,SP500
+BSX,BSX,Boston Scientific,Boston Scientific,Health Care,SP500
+BMY,BMY,Bristol Myers Squibb,Bristol Myers Squibb,Health Care,SP500
+AVGO,AVGO,Broadcom,Broadcom,Information Technology,SP500
+BR,BR,Broadridge Financial Solutions,Broadridge Financial Solutions,Industrials,SP500
+BRO,BRO,Brown & Brown,Brown & Brown,Financials,SP500
+BF-B,BF.B,Brown–Forman,Brown–Forman,Consumer Staples,SP500
+BG,BG,Bunge Global,Bunge Global,Consumer Staples,SP500
+BXP,BXP,"BXP, Inc.","BXP, Inc.",Real Estate,SP500
+CHRW,CHRW,C.H. Robinson,C.H. Robinson,Industrials,SP500
+CDNS,CDNS,Cadence Design Systems,Cadence Design Systems,Information Technology,SP500
+CPT,CPT,Camden Property Trust,Camden Property Trust,Real Estate,SP500
+COF,COF,Capital One,Capital One,Financials,SP500
+CAH,CAH,Cardinal Health,Cardinal Health,Health Care,SP500
+CCL,CCL,Carnival Corporation,Carnival Corporation,Consumer Discretionary,SP500
+CARR,CARR,Carrier Global,Carrier Global,Industrials,SP500
+CVNA,CVNA,Carvana,Carvana,Consumer Discretionary,SP500
+CASY,CASY,Casey's,Casey's,Consumer Staples,SP500
+CAT,CAT,Caterpillar Inc.,Caterpillar Inc.,Industrials,SP500
+CBRE,CBRE,CBRE Group,CBRE Group,Real Estate,SP500
+CDW,CDW,CDW Corporation,CDW,Information Technology,SP500
+COR,COR,Cencora,Cencora,Health Care,SP500
+CNC,CNC,Centene Corporation,Centene Corporation,Health Care,SP500
+CNP,CNP,CenterPoint Energy,CenterPoint Energy,Utilities,SP500
+CF,CF,CF Industries,CF Industries,Materials,SP500
+CRL,CRL,Charles River Laboratories,Charles River Laboratories,Health Care,SP500
+SCHW,SCHW,Charles Schwab Corporation,Charles Schwab Corporation,Financials,SP500
+CHTR,CHTR,Charter Communications,Charter Communications,Communication Services,SP500
+CVX,CVX,Chevron Corporation,Chevron Corporation,Energy,SP500
+CMG,CMG,Chipotle Mexican Grill,Chipotle Mexican Grill,Consumer Discretionary,SP500
+CB,CB,Chubb Limited,Chubb Limited,Financials,SP500
+CHD,CHD,Church & Dwight,Church & Dwight,Consumer Staples,SP500
+CIEN,CIEN,Ciena,Ciena,Information Technology,SP500
+CI,CI,Cigna,Cigna,Health Care,SP500
+CINF,CINF,Cincinnati Financial,Cincinnati Financial,Financials,SP500
+CTAS,CTAS,Cintas,Cintas,Industrials,SP500
+CSCO,CSCO,Cisco,Cisco,Information Technology,SP500
+C,C,Citigroup,Citigroup,Financials,SP500
+CFG,CFG,Citizens Financial Group,Citizens Financial Group,Financials,SP500
+CLX,CLX,Clorox,Clorox,Consumer Staples,SP500
+CME,CME,CME Group,CME Group,Financials,SP500
+CMS,CMS,CMS Energy,CMS Energy,Utilities,SP500
+KO,KO,Coca-Cola Company (The),The Coca-Cola Company,Consumer Staples,SP500
+CTSH,CTSH,Cognizant,Cognizant,Information Technology,SP500
+COHR,COHR,Coherent Corp.,Coherent Corp.,Information Technology,SP500
+COIN,COIN,Coinbase,Coinbase,Financials,SP500
+CL,CL,Colgate-Palmolive,Colgate-Palmolive,Consumer Staples,SP500
+CMCSA,CMCSA,Comcast,Comcast,Communication Services,SP500
+FIX,FIX,Comfort Systems USA,Comfort Systems USA,Industrials,SP500
+COP,COP,ConocoPhillips,ConocoPhillips,Energy,SP500
+ED,ED,Consolidated Edison,Consolidated Edison,Utilities,SP500
+STZ,STZ,Constellation Brands,Constellation Brands,Consumer Staples,SP500
+CEG,CEG,Constellation Energy,Constellation Energy,Utilities,SP500
+COO,COO,Cooper Companies (The),The Cooper Companies,Health Care,SP500
+CPRT,CPRT,Copart,Copart,Industrials,SP500
+GLW,GLW,Corning Inc.,Corning Inc.,Information Technology,SP500
+CPAY,CPAY,Corpay,Corpay,Financials,SP500
+CSGP,CSGP,CoStar Group,CoStar Group,Real Estate,SP500
+COST,COST,Costco,Costco,Consumer Staples,SP500
+CRH,CRH,CRH plc,CRH plc,Materials,SP500
+CRWD,CRWD,CrowdStrike,CrowdStrike,Information Technology,SP500
+CCI,CCI,Crown Castle,Crown Castle,Real Estate,SP500
+CSX,CSX,CSX Corporation,CSX Corporation,Industrials,SP500
+CMI,CMI,Cummins,Cummins,Industrials,SP500
+CVS,CVS,CVS Health,CVS Health,Health Care,SP500
+DHR,DHR,Danaher Corporation,Danaher Corporation,Health Care,SP500
+DRI,DRI,Darden Restaurants,Darden Restaurants,Consumer Discretionary,SP500
+DDOG,DDOG,Datadog,Datadog,Information Technology,SP500
+DVA,DVA,DaVita,DaVita,Health Care,SP500
+DECK,DECK,Deckers Brands,Deckers Brands,Consumer Discretionary,SP500
+DE,DE,Deere & Company,John Deere,Industrials,SP500
+DELL,DELL,Dell Technologies,Dell Technologies,Information Technology,SP500
+DAL,DAL,Delta Air Lines,Delta Air Lines,Industrials,SP500
+DVN,DVN,Devon Energy,Devon Energy,Energy,SP500
+DXCM,DXCM,Dexcom,Dexcom,Health Care,SP500
+FANG,FANG,Diamondback Energy,Diamondback Energy,Energy,SP500
+DLR,DLR,Digital Realty,Digital Realty,Real Estate,SP500
+DG,DG,Dollar General,Dollar General,Consumer Staples,SP500
+DLTR,DLTR,Dollar Tree,Dollar Tree,Consumer Staples,SP500
+D,D,Dominion Energy,Dominion Energy,Utilities,SP500
+DPZ,DPZ,Domino's,Domino's,Consumer Discretionary,SP500
+DASH,DASH,DoorDash,DoorDash,Consumer Discretionary,SP500
+DOV,DOV,Dover Corporation,Dover Corporation,Industrials,SP500
+DOW,DOW,Dow Inc.,Dow Chemical Company,Materials,SP500
+DHI,DHI,D. R. Horton,D. R. Horton,Consumer Discretionary,SP500
+DTE,DTE,DTE Energy,DTE Energy,Utilities,SP500
+DUK,DUK,Duke Energy,Duke Energy,Utilities,SP500
+DD,DD,DuPont,DuPont,Industrials,SP500
+ETN,ETN,Eaton Corporation,Eaton Corporation,Industrials,SP500
+EBAY,EBAY,eBay Inc.,eBay,Consumer Discretionary,SP500
+ECHO,ECHO,EchoStar,EchoStar,Communication Services,SP500
+ECL,ECL,Ecolab,Ecolab,Materials,SP500
+EIX,EIX,Edison International,Edison International,Utilities,SP500
+EW,EW,Edwards Lifesciences,Edwards Lifesciences,Health Care,SP500
+ELV,ELV,Elevance Health,Elevance Health,Health Care,SP500
+EME,EME,Emcor,Emcor,Industrials,SP500
+EMR,EMR,Emerson Electric,Emerson Electric,Industrials,SP500
+ETR,ETR,Entergy,Entergy,Utilities,SP500
+EOG,EOG,EOG Resources,EOG Resources,Energy,SP500
+EQT,EQT,EQT Corporation,EQT Corporation,Energy,SP500
+EFX,EFX,Equifax,Equifax,Industrials,SP500
+EQIX,EQIX,Equinix,Equinix,Real Estate,SP500
+ERIE,ERIE,Erie Indemnity,Erie Insurance Group,Financials,SP500
+ESS,ESS,Essex Property Trust,Essex Property Trust,Real Estate,SP500
+EL,EL,Estée Lauder Companies (The),The Estée Lauder Companies,Consumer Staples,SP500
+EG,EG,Everest Group,Everest Group,Financials,SP500
+EVRG,EVRG,Evergy,Evergy,Utilities,SP500
+P,P,Everpure,Everpure,Information Technology,SP500
+ES,ES,Eversource Energy,Eversource Energy,Utilities,SP500
+EXC,EXC,Exelon,Exelon,Utilities,SP500
+EXE,EXE,Expand Energy,Expand Energy,Energy,SP500
+EXPE,EXPE,Expedia Group,Expedia Group,Consumer Discretionary,SP500
+EXPD,EXPD,Expeditors International,Expeditors International,Industrials,SP500
+EXR,EXR,Extra Space Storage,Extra Space Storage,Real Estate,SP500
+XOM,XOM,ExxonMobil,ExxonMobil,Energy,SP500
+FFIV,FFIV,"F5, Inc.","F5, Inc.",Information Technology,SP500
+FDS,FDS,FactSet,FactSet,Financials,SP500
+FICO,FICO,Fair Isaac,FICO,Information Technology,SP500
+FAST,FAST,Fastenal,Fastenal,Industrials,SP500
+FRT,FRT,Federal Realty Investment Trust,Federal Realty Investment Trust,Real Estate,SP500
+FDX,FDX,FedEx,FedEx,Industrials,SP500
+FDXF,FDXF,FedEx Freight,FedEx Freight,Industrials,SP500
+FERG,FERG,Ferguson Enterprises,Ferguson Enterprises,Industrials,SP500
+FIS,FIS,Fidelity National Information Services,FIS (company),Financials,SP500
+FITB,FITB,Fifth Third Bancorp,Fifth Third Bancorp,Financials,SP500
+FSLR,FSLR,First Solar,First Solar,Information Technology,SP500
+FE,FE,FirstEnergy,FirstEnergy,Utilities,SP500
+FISV,FISV,Fiserv,Fiserv,Financials,SP500
+FLEX,FLEX,Flex Ltd.,Flex Ltd.,Information Technology,SP500
+F,F,Ford Motor Company,Ford Motor Company,Consumer Discretionary,SP500
+FTNT,FTNT,Fortinet,Fortinet,Information Technology,SP500
+FTV,FTV,Fortive,Fortive,Industrials,SP500
+FOXA,FOXA,Fox Corporation,Fox Corporation,Communication Services,SP500
+FOX,FOX,Fox Corporation,Fox Corporation,Communication Services,SP500
+BEN,BEN,Franklin Resources,Franklin Templeton Investments,Financials,SP500
+FCX,FCX,Freeport-McMoRan,Freeport-McMoRan,Materials,SP500
+GRMN,GRMN,Garmin,Garmin,Consumer Discretionary,SP500
+IT,IT,Gartner,Gartner,Information Technology,SP500
+GE,GE,GE Aerospace,GE Aerospace,Industrials,SP500
+GEHC,GEHC,GE HealthCare,GE HealthCare,Health Care,SP500
+GEV,GEV,GE Vernova,GE Vernova,Industrials,SP500
+GEN,GEN,Gen Digital,Gen Digital,Information Technology,SP500
+GNRC,GNRC,Generac,Generac,Industrials,SP500
+GD,GD,General Dynamics,General Dynamics,Industrials,SP500
+GIS,GIS,General Mills,General Mills,Consumer Staples,SP500
+GM,GM,General Motors,General Motors,Consumer Discretionary,SP500
+GPC,GPC,Genuine Parts Company,Genuine Parts Company,Consumer Discretionary,SP500
+GILD,GILD,Gilead Sciences,Gilead Sciences,Health Care,SP500
+GPN,GPN,Global Payments,Global Payments,Financials,SP500
+GL,GL,Globe Life,Globe Life,Financials,SP500
+GDDY,GDDY,GoDaddy,GoDaddy,Information Technology,SP500
+GS,GS,Goldman Sachs,Goldman Sachs,Financials,SP500
+HAL,HAL,Halliburton,Halliburton,Energy,SP500
+HIG,HIG,Hartford (The),The Hartford,Financials,SP500
+HAS,HAS,Hasbro,Hasbro,Consumer Discretionary,SP500
+HCA,HCA,HCA Healthcare,HCA Healthcare,Health Care,SP500
+DOC,DOC,Healthpeak Properties,Healthpeak Properties,Real Estate,SP500
+HSIC,HSIC,Henry Schein,Henry Schein,Health Care,SP500
+HSY,HSY,Hershey Company (The),The Hershey Company,Consumer Staples,SP500
+HPE,HPE,Hewlett Packard Enterprise,Hewlett Packard Enterprise,Information Technology,SP500
+HLT,HLT,Hilton Worldwide,Hilton Worldwide,Consumer Discretionary,SP500
+HD,HD,Home Depot (The),Home Depot,Consumer Discretionary,SP500
+HONA,HONA,Honeywell Aerospace,Honeywell Aerospace,Industrials,SP500
+HON,HON,Honeywell Technologies,Honeywell,Industrials,SP500
+HRL,HRL,Hormel Foods,Hormel Foods,Consumer Staples,SP500
+HST,HST,Host Hotels & Resorts,Host Hotels & Resorts,Real Estate,SP500
+HWM,HWM,Howmet Aerospace,Howmet Aerospace,Industrials,SP500
+HPQ,HPQ,HP Inc.,HP Inc.,Information Technology,SP500
+HUBB,HUBB,Hubbell Incorporated,Hubbell Incorporated,Industrials,SP500
+HUM,HUM,Humana,Humana,Health Care,SP500
+HBAN,HBAN,Huntington Bancshares,Huntington Bancshares,Financials,SP500
+HII,HII,Huntington Ingalls Industries,Huntington Ingalls Industries,Industrials,SP500
+IBM,IBM,IBM,IBM,Information Technology,SP500
+IEX,IEX,IDEX Corporation,IDEX Corporation,Industrials,SP500
+IDXX,IDXX,Idexx Laboratories,Idexx Laboratories,Health Care,SP500
+ITW,ITW,Illinois Tool Works,Illinois Tool Works,Industrials,SP500
+ILMN,ILMN,"Illumina, Inc.","Illumina, Inc.",Health Care,SP500
+INCY,INCY,Incyte,Incyte,Health Care,SP500
+IR,IR,Ingersoll Rand,Ingersoll Rand,Industrials,SP500
+PODD,PODD,Insulet Corporation,Insulet Corporation,Health Care,SP500
+INTC,INTC,Intel,Intel,Information Technology,SP500
+IBKR,IBKR,Interactive Brokers,Interactive Brokers,Financials,SP500
+ICE,ICE,Intercontinental Exchange,Intercontinental Exchange,Financials,SP500
+IFF,IFF,International Flavors & Fragrances,International Flavors & Fragrances,Materials,SP500
+IP,IP,International Paper,International Paper,Materials,SP500
+INTU,INTU,Intuit,Intuit,Information Technology,SP500
+ISRG,ISRG,Intuitive Surgical,Intuitive Surgical,Health Care,SP500
+IVZ,IVZ,Invesco,Invesco,Financials,SP500
+INVH,INVH,Invitation Homes,Invitation Homes,Real Estate,SP500
+IQV,IQV,IQVIA,IQVIA,Health Care,SP500
+IRM,IRM,Iron Mountain,Iron Mountain (company),Real Estate,SP500
+JBHT,JBHT,J.B. Hunt,J.B. Hunt,Industrials,SP500
+JBL,JBL,Jabil,Jabil,Information Technology,SP500
+JKHY,JKHY,Jack Henry & Associates,Jack Henry & Associates,Financials,SP500
+J,J,Jacobs Solutions,Jacobs Solutions,Industrials,SP500
+JNJ,JNJ,Johnson & Johnson,Johnson & Johnson,Health Care,SP500
+JCI,JCI,Johnson Controls,Johnson Controls,Industrials,SP500
+JPM,JPM,JPMorgan Chase,JPMorgan Chase,Financials,SP500
+KDP,KDP,Keurig Dr Pepper,Keurig Dr Pepper,Consumer Staples,SP500
+KEY,KEY,KeyCorp,KeyCorp,Financials,SP500
+KEYS,KEYS,Keysight Technologies,Keysight Technologies,Information Technology,SP500
+KMB,KMB,Kimberly-Clark,Kimberly-Clark,Consumer Staples,SP500
+KIM,KIM,Kimco Realty,Kimco Realty,Real Estate,SP500
+KMI,KMI,Kinder Morgan,Kinder Morgan,Energy,SP500
+KKR,KKR,KKR & Co.,Kohlberg Kravis Roberts,Financials,SP500
+KLAC,KLAC,KLA Corporation,KLA Corporation,Information Technology,SP500
+KHC,KHC,Kraft Heinz,Kraft Heinz,Consumer Staples,SP500
+KR,KR,Kroger,Kroger,Consumer Staples,SP500
+LHX,LHX,L3Harris,L3Harris,Industrials,SP500
+LH,LH,Labcorp,Labcorp,Health Care,SP500
+LRCX,LRCX,Lam Research,Lam Research,Information Technology,SP500
+LVS,LVS,Las Vegas Sands,Las Vegas Sands,Consumer Discretionary,SP500
+LDOS,LDOS,Leidos,Leidos,Industrials,SP500
+LEN,LEN,Lennar,Lennar,Consumer Discretionary,SP500
+LII,LII,Lennox International,Lennox International,Industrials,SP500
+LLY,LLY,Lilly (Eli),Eli Lilly and Company,Health Care,SP500
+LIN,LIN,Linde plc,Linde plc,Materials,SP500
+LYV,LYV,Live Nation Entertainment,Live Nation Entertainment,Communication Services,SP500
+LMT,LMT,Lockheed Martin,Lockheed Martin,Industrials,SP500
+L,L,Loews Corporation,Loews Corporation,Financials,SP500
+LOW,LOW,Lowe's,Lowe's,Consumer Discretionary,SP500
+LULU,LULU,Lululemon Athletica,Lululemon,Consumer Discretionary,SP500
+LITE,LITE,Lumentum,Lumentum,Information Technology,SP500
+LYB,LYB,LyondellBasell,LyondellBasell,Materials,SP500
+MTB,MTB,M&T Bank,M&T Bank,Financials,SP500
+MPC,MPC,Marathon Petroleum,Marathon Petroleum,Energy,SP500
+MAR,MAR,Marriott International,Marriott International,Consumer Discretionary,SP500
+MRSH,MRSH,Marsh McLennan,Marsh McLennan,Financials,SP500
+MLM,MLM,Martin Marietta Materials,Martin Marietta Materials,Materials,SP500
+MRVL,MRVL,Marvell Technology,Marvell Technology,Information Technology,SP500
+MAS,MAS,Masco,Masco,Industrials,SP500
+MA,MA,Mastercard,Mastercard,Financials,SP500
+MKC,MKC,McCormick & Company,McCormick & Company,Consumer Staples,SP500
+MCD,MCD,McDonald's,McDonald's,Consumer Discretionary,SP500
+MCK,MCK,McKesson,McKesson,Health Care,SP500
+MDT,MDT,Medtronic,Medtronic,Health Care,SP500
+MRK,MRK,Merck & Co.,Merck & Co.,Health Care,SP500
+META,META,Meta Platforms,Meta Platforms,Communication Services,SP500
+MET,MET,MetLife,MetLife,Financials,SP500
+MTD,MTD,Mettler Toledo,Mettler Toledo,Health Care,SP500
+MGM,MGM,MGM Resorts,MGM Resorts,Consumer Discretionary,SP500
+MCHP,MCHP,Microchip Technology,Microchip Technology,Information Technology,SP500
+MU,MU,Micron Technology,Micron Technology,Information Technology,SP500
+MSFT,MSFT,Microsoft,Microsoft,Information Technology,SP500
+MAA,MAA,Mid-America Apartment Communities,Mid-America Apartment Communities,Real Estate,SP500
+MRNA,MRNA,Moderna,Moderna,Health Care,SP500
+MDLZ,MDLZ,Mondelez International,Mondelez International,Consumer Staples,SP500
+MPWR,MPWR,Monolithic Power Systems,Monolithic Power Systems,Information Technology,SP500
+MNST,MNST,Monster Beverage,Monster Beverage,Consumer Staples,SP500
+MCO,MCO,Moody's Corporation,Moody's Corporation,Financials,SP500
+MS,MS,Morgan Stanley,Morgan Stanley,Financials,SP500
+MOS,MOS,Mosaic Company (The),The Mosaic Company,Materials,SP500
+MSI,MSI,Motorola Solutions,Motorola Solutions,Information Technology,SP500
+MSCI,MSCI,MSCI,MSCI,Financials,SP500
+NDAQ,NDAQ,"Nasdaq, Inc.","Nasdaq, Inc.",Financials,SP500
+NTAP,NTAP,NetApp,NetApp,Information Technology,SP500
+NFLX,NFLX,Netflix,"Netflix, Inc.",Communication Services,SP500
+NEM,NEM,Newmont,Newmont,Materials,SP500
+NWSA,NWSA,News Corp,News Corp,Communication Services,SP500
+NWS,NWS,News Corp,News Corp,Communication Services,SP500
+NEE,NEE,NextEra Energy,NextEra Energy,Utilities,SP500
+NKE,NKE,"Nike, Inc.","Nike, Inc.",Consumer Discretionary,SP500
+NI,NI,NiSource,NiSource,Utilities,SP500
+NDSN,NDSN,Nordson Corporation,Nordson Corporation,Industrials,SP500
+NSC,NSC,Norfolk Southern,Norfolk Southern Railway,Industrials,SP500
+NTRS,NTRS,Northern Trust,Northern Trust,Financials,SP500
+NOC,NOC,Northrop Grumman,Northrop Grumman,Industrials,SP500
+NCLH,NCLH,Norwegian Cruise Line Holdings,Norwegian Cruise Line Holdings,Consumer Discretionary,SP500
+NRG,NRG,NRG Energy,NRG Energy,Utilities,SP500
+NUE,NUE,Nucor,Nucor,Materials,SP500
+NVDA,NVDA,Nvidia,Nvidia,Information Technology,SP500
+NVR,NVR,"NVR, Inc.","NVR, Inc.",Consumer Discretionary,SP500
+NXPI,NXPI,NXP Semiconductors,NXP Semiconductors,Information Technology,SP500
+ORLY,ORLY,O'Reilly Automotive,O'Reilly Auto Parts,Consumer Discretionary,SP500
+OXY,OXY,Occidental Petroleum,Occidental Petroleum,Energy,SP500
+OKTA,OKTA,"Okta, Inc.","Okta, Inc.",Information Technology,SP500
+ODFL,ODFL,Old Dominion,Old Dominion Freight Line,Industrials,SP500
+OMC,OMC,Omnicom Group,Omnicom Group,Communication Services,SP500
+ON,ON,ON Semiconductor,onsemi,Information Technology,SP500
+OKE,OKE,Oneok,Oneok,Energy,SP500
+ORCL,ORCL,Oracle Corporation,Oracle Corporation,Information Technology,SP500
+OTIS,OTIS,Otis Worldwide,Otis Worldwide,Industrials,SP500
+PCAR,PCAR,Paccar,Paccar,Industrials,SP500
+PKG,PKG,Packaging Corporation of America,Packaging Corporation of America,Materials,SP500
+PLTR,PLTR,Palantir Technologies,Palantir Technologies,Information Technology,SP500
+PANW,PANW,Palo Alto Networks,Palo Alto Networks,Information Technology,SP500
+PH,PH,Parker Hannifin,Parker Hannifin,Industrials,SP500
+PAYX,PAYX,Paychex,Paychex,Industrials,SP500
+PYPL,PYPL,PayPal,PayPal,Financials,SP500
+PNR,PNR,Pentair,Pentair,Industrials,SP500
+PEP,PEP,PepsiCo,PepsiCo,Consumer Staples,SP500
+PFE,PFE,Pfizer,Pfizer,Health Care,SP500
+PCG,PCG,PG&E Corporation,PG&E,Utilities,SP500
+PM,PM,Philip Morris International,Philip Morris International,Consumer Staples,SP500
+PSX,PSX,Phillips 66,Phillips 66,Energy,SP500
+PNW,PNW,Pinnacle West Capital,Pinnacle West Capital,Utilities,SP500
+PNC,PNC,PNC Financial Services,PNC Financial Services,Financials,SP500
+PPG,PPG,PPG Industries,PPG Industries,Materials,SP500
+PPL,PPL,PPL Corporation,PPL Corporation,Utilities,SP500
+PFG,PFG,Principal Financial Group,Principal Financial Group,Financials,SP500
+PG,PG,Procter & Gamble,Procter & Gamble,Consumer Staples,SP500
+PGR,PGR,Progressive Corporation,Progressive Corporation,Financials,SP500
+PLD,PLD,Prologis,Prologis,Real Estate,SP500
+PRU,PRU,Prudential Financial,Prudential Financial,Financials,SP500
+PTC,PTC,PTC Inc.,PTC Inc.,Information Technology,SP500
+PEG,PEG,Public Service Enterprise Group,Public Service Enterprise Group,Utilities,SP500
+PSA,PSA,Public Storage,Public Storage,Real Estate,SP500
+PHM,PHM,PulteGroup,PulteGroup,Consumer Discretionary,SP500
+Q,Q,Qnity Electronics,Qnity Electronics,Information Technology,SP500
+QCOM,QCOM,Qualcomm,Qualcomm,Information Technology,SP500
+PWR,PWR,Quanta Services,Quanta Services,Industrials,SP500
+DGX,DGX,Quest Diagnostics,Quest Diagnostics,Health Care,SP500
+RL,RL,Ralph Lauren Corporation,Ralph Lauren Corporation,Consumer Discretionary,SP500
+RJF,RJF,Raymond James Financial,Raymond James Financial,Financials,SP500
+RDDT,RDDT,Reddit,Reddit,Communication Services,SP500
+O,O,Realty Income,Realty Income,Real Estate,SP500
+REG,REG,Regency Centers,Regency Centers,Real Estate,SP500
+REGN,REGN,Regeneron Pharmaceuticals,Regeneron Pharmaceuticals,Health Care,SP500
+RF,RF,Regions Financial Corporation,Regions Financial Corporation,Financials,SP500
+RSG,RSG,Republic Services,Republic Services,Industrials,SP500
+RMD,RMD,ResMed,ResMed,Health Care,SP500
+RVTY,RVTY,Revvity,Revvity,Health Care,SP500
+HOOD,HOOD,Robinhood Markets,Robinhood (company),Financials,SP500
+ROK,ROK,Rockwell Automation,Rockwell Automation,Industrials,SP500
+ROL,ROL,"Rollins, Inc.","Rollins, Inc.",Industrials,SP500
+ROP,ROP,Roper Technologies,Roper Technologies,Information Technology,SP500
+ROST,ROST,Ross Stores,Ross Stores,Consumer Discretionary,SP500
+RCL,RCL,Royal Caribbean Group,Royal Caribbean Group,Consumer Discretionary,SP500
+RTX,RTX,RTX Corporation,RTX Corporation,Industrials,SP500
+SPGI,SPGI,S&P Global,S&P Global,Financials,SP500
+CRM,CRM,Salesforce,Salesforce,Information Technology,SP500
+SNDK,SNDK,Sandisk,Sandisk,Information Technology,SP500
+SBAC,SBAC,SBA Communications,SBA Communications,Real Estate,SP500
+SLB,SLB,Schlumberger,Schlumberger,Energy,SP500
+STX,STX,Seagate Technology,Seagate Technology,Information Technology,SP500
+SRE,SRE,Sempra,Sempra,Utilities,SP500
+NOW,NOW,ServiceNow,ServiceNow,Information Technology,SP500
+SHW,SHW,Sherwin-Williams,Sherwin-Williams,Materials,SP500
+SPG,SPG,Simon Property Group,Simon Property Group,Real Estate,SP500
+SKYD,SKYD,Skydance,Skydance,Communication Services,SP500
+SWKS,SWKS,Skyworks Solutions,Skyworks Solutions,Information Technology,SP500
+SJM,SJM,J.M. Smucker Company (The),The J.M. Smucker Company,Consumer Staples,SP500
+SW,SW,Smurfit Westrock,Smurfit Westrock,Materials,SP500
+SNA,SNA,Snap-on,Snap-on,Industrials,SP500
+SOLV,SOLV,Solventum,Solventum,Health Care,SP500
+SO,SO,Southern Company,Southern Company,Utilities,SP500
+LUV,LUV,Southwest Airlines,Southwest Airlines,Industrials,SP500
+SWK,SWK,Stanley Black & Decker,Stanley Black & Decker,Industrials,SP500
+SBUX,SBUX,Starbucks,Starbucks,Consumer Discretionary,SP500
+STT,STT,State Street Corporation,State Street Corporation,Financials,SP500
+STLD,STLD,Steel Dynamics,Steel Dynamics,Materials,SP500
+STE,STE,Steris,Steris,Health Care,SP500
+SYK,SYK,Stryker Corporation,Stryker Corporation,Health Care,SP500
+SMCI,SMCI,Supermicro,Supermicro,Information Technology,SP500
+SYF,SYF,Synchrony Financial,Synchrony Financial,Financials,SP500
+SNPS,SNPS,Synopsys,Synopsys,Information Technology,SP500
+SYY,SYY,Sysco,Sysco,Consumer Staples,SP500
+TMUS,TMUS,T-Mobile US,T-Mobile US,Communication Services,SP500
+TROW,TROW,T. Rowe Price,T. Rowe Price,Financials,SP500
+TTWO,TTWO,Take-Two Interactive,Take-Two Interactive,Communication Services,SP500
+TPR,TPR,"Tapestry, Inc.","Tapestry, Inc.",Consumer Discretionary,SP500
+TRGP,TRGP,Targa Resources,Targa Resources,Energy,SP500
+TGT,TGT,Target Corporation,Target Corporation,Consumer Staples,SP500
+TEL,TEL,TE Connectivity,TE Connectivity,Information Technology,SP500
+TDY,TDY,Teledyne Technologies,Teledyne Technologies,Information Technology,SP500
+TER,TER,Teradyne,Teradyne,Information Technology,SP500
+TSLA,TSLA,"Tesla, Inc.","Tesla, Inc.",Consumer Discretionary,SP500
+TXN,TXN,Texas Instruments,Texas Instruments,Information Technology,SP500
+TPL,TPL,Texas Pacific Land Corporation,Texas Pacific Land Corporation,Energy,SP500
+TXT,TXT,Textron,Textron,Industrials,SP500
+TMO,TMO,Thermo Fisher Scientific,Thermo Fisher Scientific,Health Care,SP500
+TJX,TJX,TJX Companies,TJX Companies,Consumer Discretionary,SP500
+TKO,TKO,TKO Group Holdings,TKO Group Holdings,Communication Services,SP500
+TSCO,TSCO,Tractor Supply,Tractor Supply,Consumer Discretionary,SP500
+TT,TT,Trane Technologies,Trane Technologies,Industrials,SP500
+TDG,TDG,TransDigm Group,TransDigm Group,Industrials,SP500
+TRV,TRV,Travelers Companies (The),The Travelers Companies,Financials,SP500
+TRMB,TRMB,Trimble Inc.,Trimble Inc.,Information Technology,SP500
+TFC,TFC,Truist Financial,Truist Financial,Financials,SP500
+TWLO,TWLO,Twilio,Twilio,Information Technology,SP500
+TYL,TYL,Tyler Technologies,Tyler Technologies,Information Technology,SP500
+TSN,TSN,Tyson Foods,Tyson Foods,Consumer Staples,SP500
+USB,USB,U.S. Bancorp,U.S. Bancorp,Financials,SP500
+UBER,UBER,Uber,Uber,Industrials,SP500
+UDR,UDR,"UDR, Inc.","UDR, Inc.",Real Estate,SP500
+ULTA,ULTA,Ulta Beauty,Ulta Beauty,Consumer Discretionary,SP500
+UNP,UNP,Union Pacific Corporation,Union Pacific Corporation,Industrials,SP500
+UAL,UAL,United Airlines Holdings,United Airlines Holdings,Industrials,SP500
+UPS,UPS,United Parcel Service,United Parcel Service,Industrials,SP500
+URI,URI,United Rentals,United Rentals,Industrials,SP500
+UNH,UNH,UnitedHealth Group,UnitedHealth Group,Health Care,SP500
+UHS,UHS,Universal Health Services,Universal Health Services,Health Care,SP500
+VLO,VLO,Valero Energy,Valero Energy,Energy,SP500
+VEEV,VEEV,Veeva Systems,Veeva Systems,Health Care,SP500
+VTR,VTR,Ventas,Ventas (company),Real Estate,SP500
+VLTO,VLTO,Veralto,Veralto,Industrials,SP500
+VRSN,VRSN,Verisign,Verisign,Information Technology,SP500
+VRSK,VRSK,Verisk Analytics,Verisk Analytics,Industrials,SP500
+VZ,VZ,Verizon,Verizon,Communication Services,SP500
+VRTX,VRTX,Vertex Pharmaceuticals,Vertex Pharmaceuticals,Health Care,SP500
+VRT,VRT,Vertiv,Vertiv,Industrials,SP500
+VTRS,VTRS,Viatris,Viatris,Health Care,SP500
+VICI,VICI,Vici Properties,Vici Properties,Real Estate,SP500
+V,V,Visa Inc.,Visa Inc.,Financials,SP500
+VST,VST,Vistra Corp,Vistra Corp,Utilities,SP500
+VMRK,VMRK,Vivmark Residential,Vivmark Residential,Real Estate,SP500
+VMC,VMC,Vulcan Materials Company,Vulcan Materials Company,Materials,SP500
+VYLR,VYLR,Vylor,Vylor,Consumer Staples,SP500
+WRB,WRB,W. R. Berkley Corporation,W. R. Berkley Corporation,Financials,SP500
+GWW,GWW,W. W. Grainger,W. W. Grainger,Industrials,SP500
+WAB,WAB,Wabtec,Wabtec,Industrials,SP500
+WMT,WMT,Walmart,Walmart,Consumer Staples,SP500
+DIS,DIS,Walt Disney Company (The),The Walt Disney Company,Communication Services,SP500
+WM,WM,Waste Management,"Waste Management, Inc.",Industrials,SP500
+WAT,WAT,Waters Corporation,Waters Corporation,Health Care,SP500
+WEC,WEC,WEC Energy Group,WEC Energy Group,Utilities,SP500
+WFC,WFC,Wells Fargo,Wells Fargo,Financials,SP500
+WELL,WELL,Welltower,Welltower,Real Estate,SP500
+WST,WST,West Pharmaceutical Services,West Pharmaceutical Services,Health Care,SP500
+WDC,WDC,Western Digital,Western Digital,Information Technology,SP500
+WY,WY,Weyerhaeuser,Weyerhaeuser,Real Estate,SP500
+WSM,WSM,"Williams-Sonoma, Inc.","Williams-Sonoma, Inc.",Consumer Discretionary,SP500
+WMB,WMB,Williams Companies,Williams Companies,Energy,SP500
+WTW,WTW,Willis Towers Watson,Willis Towers Watson,Financials,SP500
+WDAY,WDAY,"Workday, Inc.","Workday, Inc.",Information Technology,SP500
+WYNN,WYNN,Wynn Resorts,Wynn Resorts,Consumer Discretionary,SP500
+XEL,XEL,Xcel Energy,Xcel Energy,Utilities,SP500
+XYL,XYL,Xylem Inc.,Xylem Inc.,Industrials,SP500
+YUM,YUM,Yum! Brands,Yum! Brands,Consumer Discretionary,SP500
+ZBRA,ZBRA,Zebra Technologies,Zebra Technologies,Information Technology,SP500
+ZBH,ZBH,Zimmer Biomet,Zimmer Biomet,Health Care,SP500
+ZTS,ZTS,Zoetis,Zoetis,Health Care,SP500
+AA,AA,Alcoa,Alcoa,Materials,SP400
+AAL,AAL,American Airlines Group,American Airlines Group,Industrials,SP400
+AAON,AAON,AAON,AAON,Industrials,SP400
+ACI,ACI,Albertsons,Albertsons,Consumer Staples,SP400
+ACM,ACM,AECOM,AECOM,Industrials,SP400
+ADC,ADC,Agree Realty,Agree Realty,Real Estate,SP400
+AEIS,AEIS,Advanced Energy,Advanced Energy,Information Technology,SP400
+AFG,AFG,American Financial Group,American Financial Group,Financials,SP400
+AGCO,AGCO,AGCO,AGCO,Industrials,SP400
+AGNC,AGNC,AGNC Investment,AGNC Investment,Financials,SP400
+AHR,AHR,American Healthcare REIT,American Healthcare REIT,Real Estate,SP400
+AIT,AIT,Applied Industrial Technologies,Applied Industrial Technologies,Industrials,SP400
+ALGM,ALGM,Allegro MicroSystems,Allegro MicroSystems,Information Technology,SP400
+ALK,ALK,Alaska Air Group,Alaska Air Group,Industrials,SP400
+ALLY,ALLY,Ally Financial,Ally Financial,Financials,SP400
+ALSN,ALSN,Allison Transmission,Allison Transmission,Industrials,SP400
+ALV,ALV,Autoliv,Autoliv,Consumer Discretionary,SP400
+AM,AM,Antero Midstream,Antero Midstream,Energy,SP400
+AMG,AMG,Affiliated Managers Group,Affiliated Managers Group,Financials,SP400
+AMH,AMH,American Homes 4 Rent,American Homes 4 Rent,Real Estate,SP400
+AMKR,AMKR,Amkor Technology,Amkor Technology,Information Technology,SP400
+AN,AN,AutoNation,AutoNation,Consumer Discretionary,SP400
+ANF,ANF,Abercrombie & Fitch,Abercrombie & Fitch,Consumer Discretionary,SP400
+APG,APG,APi Group,APi Group,Industrials,SP400
+APPF,APPF,AppFolio,AppFolio,Information Technology,SP400
+AR,AR,Antero Resources,Antero Resources,Energy,SP400
+ARMK,ARMK,Aramark,Aramark,Consumer Discretionary,SP400
+ARW,ARW,Arrow Electronics,Arrow Electronics,Information Technology,SP400
+ARWR,ARWR,Arrowhead Pharmaceuticals,Arrowhead Pharmaceuticals,Health Care,SP400
+ASB,ASB,Associated Bank,Associated Bank,Financials,SP400
+ASH,ASH,Ashland Global,Ashland Global,Materials,SP400
+ATI,ATI,ATI Inc.,ATI Inc.,Industrials,SP400
+ATR,ATR,AptarGroup,AptarGroup,Materials,SP400
+AVAV,AVAV,AeroVironment,AeroVironment,Industrials,SP400
+AVNT,AVNT,Avient,Avient Corporation,Materials,SP400
+AVT,AVT,Avnet,Avnet,Information Technology,SP400
+AVTR,AVTR,Avantor,Avantor,Health Care,SP400
+AXTA,AXTA,Axalta,Axalta,Materials,SP400
+AYI,AYI,Acuity Brands,Acuity Brands,Industrials,SP400
+BAH,BAH,Booz Allen Hamilton,Booz Allen Hamilton,Industrials,SP400
+BBWI,BBWI,"Bath & Body Works, Inc.","Bath & Body Works, Inc.",Consumer Discretionary,SP400
+BC,BC,Brunswick,Brunswick Corporation,Consumer Discretionary,SP400
+BCO,BCO,Brink's,Brink's,Industrials,SP400
+BDC,BDC,Belden Inc.,Belden Incorporated,Information Technology,SP400
+BHF,BHF,Brighthouse Financial,Brighthouse Financial,Financials,SP400
+BILL,BILL,Bill Holdings,Bill.com,Information Technology,SP400
+BIO,BIO,Bio-Rad Laboratories,Bio-Rad Laboratories,Health Care,SP400
+BJ,BJ,BJ's Wholesale Club,BJ's Wholesale Club,Consumer Staples,SP400
+BMRN,BMRN,BioMarin Pharmaceutical,BioMarin Pharmaceutical,Health Care,SP400
+BRKR,BRKR,Bruker,Bruker,Health Care,SP400
+BROS,BROS,Dutch Bros Inc.,Dutch Bros Coffee,Consumer Discretionary,SP400
+BRX,BRX,Brixmor Property Group,Brixmor Property Group,Real Estate,SP400
+BSY,BSY,Bentley Systems,Bentley Systems,Information Technology,SP400
+BTSG,BTSG,BrightSpring Health Services,BrightSpring Health Services,Health Care,SP400
+BURL,BURL,Burlington Stores,Burlington (department store),Consumer Discretionary,SP400
+BWA,BWA,BorgWarner,BorgWarner,Consumer Discretionary,SP400
+BWXT,BWXT,BWX Technologies,BWX Technologies,Industrials,SP400
+BYD,BYD,Boyd Gaming,Boyd Gaming,Consumer Discretionary,SP400
+CACI,CACI,CACI International,CACI International,Industrials,SP400
+CAR,CAR,Avis Budget Group,Avis Budget Group,Industrials,SP400
+CART,CART,Maplebear Inc.,Maplebear Inc.,Consumer Staples,SP400
+CAVA,CAVA,Cava Group,Cava Group,Consumer Discretionary,SP400
+CBSH,CBSH,Commerce Bancshares,Commerce Bancshares,Financials,SP400
+CBT,CBT,Cabot Corp,Cabot Corp,Materials,SP400
+CCK,CCK,Crown Holdings,Crown Holdings,Materials,SP400
+CDE,CDE,Coeur Mining,Coeur Mining,Materials,SP400
+CDP,CDP,COPT Defense Properties,COPT Defense Properties,Real Estate,SP400
+CELH,CELH,Celsius Holdings,Celsius Holdings,Consumer Staples,SP400
+CFR,CFR,Frost Bank,Frost Bank,Financials,SP400
+CG,CG,Carlyle Group (The),The Carlyle Group,Financials,SP400
+CGNX,CGNX,Cognex,Cognex Corporation,Information Technology,SP400
+CHDN,CHDN,Churchill Downs Inc.,Churchill Downs Incorporated,Consumer Discretionary,SP400
+CHE,CHE,Chemed Corp.,Chemed Corp.,Health Care,SP400
+CHH,CHH,Choice Hotels,Choice Hotels,Consumer Discretionary,SP400
+CHRD,CHRD,Chord Energy,Chord Energy,Energy,SP400
+CHWY,CHWY,Chewy,Chewy (company),Consumer Discretionary,SP400
+CHYM,CHYM,Chime Financial,Chime (company),Financials,SP400
+CLF,CLF,Cleveland-Cliffs,Cleveland-Cliffs,Materials,SP400
+CLH,CLH,Clean Harbors,Clean Harbors,Industrials,SP400
+CMC,CMC,Commercial Metals,Commercial Metals,Materials,SP400
+CNH,CNH,CNH Industrial,CNH Industrial,Industrials,SP400
+CNM,CNM,Core & Main,Core & Main,Industrials,SP400
+CNO,CNO,CNO Financial Group,CNO Financial Group,Financials,SP400
+CNX,CNX,CNX Resources,CNX Resources,Energy,SP400
+COKE,COKE,Coca-Cola Consolidated,Coca-Cola Consolidated,Consumer Staples,SP400
+COLB,COLB,Columbia Banking System,Columbia Banking System,Financials,SP400
+COLM,COLM,Columbia Sportswear,Columbia Sportswear,Consumer Discretionary,SP400
+CORT,CORT,Corcept Therapeutics,Corcept Therapeutics,Health Care,SP400
+CR,CR,Crane,Crane Holdings,Industrials,SP400
+CRBG,CRBG,Corebridge Financial,Corebridge Financial,Financials,SP400
+CROX,CROX,Crocs,Crocs,Consumer Discretionary,SP400
+CRS,CRS,Carpenter Technology,Carpenter Technology Corporation,Industrials,SP400
+CRUS,CRUS,Cirrus Logic,Cirrus Logic,Information Technology,SP400
+CSL,CSL,Carlisle Companies,Carlisle Companies,Industrials,SP400
+CTRE,CTRE,CareTrust REIT,CareTrust REIT,Real Estate,SP400
+CTVA,CTVA,Corteva,Corteva,Materials,SP400
+CUBE,CUBE,CubeSmart,CubeSmart,Real Estate,SP400
+CUZ,CUZ,Cousins Properties,Cousins Properties,Real Estate,SP400
+CVLT,CVLT,CommVault Systems,CommVault Systems,Information Technology,SP400
+CW,CW,Curtiss-Wright,Curtiss-Wright,Industrials,SP400
+CXT,CXT,Crane NXT,Crane Merchandising Systems,Information Technology,SP400
+CYTK,CYTK,Cytokinetics,Cytokinetics,Health Care,SP400
+DAR,DAR,Darling Ingredients,Darling Ingredients,Consumer Staples,SP400
+DBX,DBX,Dropbox,Dropbox,Information Technology,SP400
+DCI,DCI,Donaldson Company,Donaldson Company,Industrials,SP400
+DINO,DINO,HF Sinclair,HF Sinclair,Energy,SP400
+DKS,DKS,Dick's Sporting Goods,Dick's Sporting Goods,Consumer Discretionary,SP400
+DLB,DLB,Dolby,Dolby,Information Technology,SP400
+DOCN,DOCN,DigitalOcean,DigitalOcean,Information Technology,SP400
+DOCS,DOCS,Doximity,Doximity,Health Care,SP400
+DOCU,DOCU,Docusign,Docusign,Information Technology,SP400
+DT,DT,Dynatrace,Dynatrace,Information Technology,SP400
+DTM,DTM,DT Midstream,DT Midstream,Energy,SP400
+DUOL,DUOL,Duolingo,Duolingo,Consumer Discretionary,SP400
+DY,DY,Dycom Industries,Dycom Industries,Industrials,SP400
+EAT,EAT,Brinker International,Brinker International,Consumer Discretionary,SP400
+EEFT,EEFT,Euronet Worldwide,Euronet Worldwide,Financials,SP400
+EGP,EGP,EastGroup Properties,EastGroup Properties,Real Estate,SP400
+EHC,EHC,Encompass Health,Encompass Health,Health Care,SP400
+ELAN,ELAN,Elanco,Elanco,Health Care,SP400
+ELF,ELF,e.l.f. Beauty,e.l.f. (cosmetics),Consumer Staples,SP400
+ELS,ELS,Equity Lifestyle Properties,Equity Lifestyle Properties,Real Estate,SP400
+ENS,ENS,EnerSys,EnerSys,Industrials,SP400
+ENSG,ENSG,Ensign Group,Ensign Group,Health Care,SP400
+ENTG,ENTG,Entegris,Entegris,Information Technology,SP400
+EPR,EPR,EPR Properties,EPR Properties,Real Estate,SP400
+EQH,EQH,Equitable Holdings,Equitable Holdings,Financials,SP400
+ESAB,ESAB,ESAB,ESAB,Industrials,SP400
+ESNT,ESNT,Essent Group Ltd.,Essent Group Ltd.,Financials,SP400
+EVR,EVR,Evercore,Evercore,Financials,SP400
+EWBC,EWBC,East West Bancorp,East West Bancorp,Financials,SP400
+EXEL,EXEL,Exelixis,Exelixis,Health Care,SP400
+EXLS,EXLS,EXL Service,EXL Service,Industrials,SP400
+EXP,EXP,Eagle Materials,Eagle Materials,Materials,SP400
+EXPO,EXPO,"Exponent, Inc.","Exponent, Inc.",Industrials,SP400
+FAF,FAF,First American Financial Corporation,First American Financial Corporation,Financials,SP400
+FBIN,FBIN,Fortune Brands Innovations,Fortune Brands Home & Security,Industrials,SP400
+FCFS,FCFS,FirstCash,FirstCash,Financials,SP400
+FCN,FCN,FTI Consulting,FTI Consulting,Industrials,SP400
+FFIN,FFIN,First Financial Bankshares,First Financial Bankshares,Financials,SP400
+FHI,FHI,Federated Hermes,Federated Hermes,Financials,SP400
+FHN,FHN,First Horizon,First Horizon Corporation,Financials,SP400
+FIVE,FIVE,Five Below,Five Below,Consumer Discretionary,SP400
+FLG,FLG,Flagstar Bank,Flagstar Bank,Financials,SP400
+FLR,FLR,Fluor,Fluor Corporation,Industrials,SP400
+FLS,FLS,Flowserve,Flowserve,Industrials,SP400
+FN,FN,Fabrinet,Fabrinet,Information Technology,SP400
+FNB,FNB,FNB Corporation,FNB Corporation,Financials,SP400
+FND,FND,Floor & Decor,Floor & Decor,Consumer Discretionary,SP400
+FNF,FNF,Fidelity National Financial,Fidelity National Financial,Financials,SP400
+FORM,FORM,FormFactor,FormFactor,Information Technology,SP400
+FOUR,FOUR,Shift4,Shift4,Financials,SP400
+FR,FR,First Industrial Realty Trust,First Industrial Realty Trust,Real Estate,SP400
+FTI,FTI,TechnipFMC,TechnipFMC,Energy,SP400
+G,G,Genpact,Genpact,Industrials,SP400
+GAP,GAP,Gap Inc.,Gap Inc.,Consumer Discretionary,SP400
+GATX,GATX,GATX,GATX,Industrials,SP400
+GBCI,GBCI,Glacier Bancorp,Glacier Bancorp,Financials,SP400
+GEF,GEF,"Greif, Inc.","Greif, Inc.",Materials,SP400
+GGG,GGG,Graco Inc.,Graco Inc.,Industrials,SP400
+GHC,GHC,Graham Holdings,Graham Holdings,Consumer Discretionary,SP400
+GKOS,GKOS,Glaukos,Glaukos,Health Care,SP400
+GLPI,GLPI,Gaming and Leisure Properties,Gaming and Leisure Properties,Real Estate,SP400
+GME,GME,GameStop,GameStop,Consumer Discretionary,SP400
+GMED,GMED,Globus Medical,Globus Medical,Health Care,SP400
+GNTX,GNTX,Gentex,Gentex (automotive supplier),Consumer Discretionary,SP400
+GPK,GPK,Graphic Packaging,Graphic Packaging,Materials,SP400
+GWRE,GWRE,Guidewire Software,Guidewire Software,Information Technology,SP400
+GXO,GXO,GXO Logistics,GXO Logistics,Industrials,SP400
+H,H,Hyatt,Hyatt,Consumer Discretionary,SP400
+HAE,HAE,Haemonetics,Haemonetics,Health Care,SP400
+HALO,HALO,Halozyme,Halozyme,Health Care,SP400
+HGV,HGV,Hilton Grand Vacations,Hilton Grand Vacations,Consumer Discretionary,SP400
+HIMS,HIMS,Hims & Hers Health,Hims & Hers Health,Health Care,SP400
+HL,HL,Hecla Mining,Hecla Mining,Materials,SP400
+HLI,HLI,Houlihan Lokey,Houlihan Lokey,Financials,SP400
+HLNE,HLNE,Hamilton Lane,Hamilton Lane,Financials,SP400
+HOG,HOG,Harley-Davidson,Harley-Davidson,Consumer Discretionary,SP400
+HOMB,HOMB,Home BancShares,Home BancShares,Financials,SP400
+HQY,HQY,HealthEquity,HealthEquity,Health Care,SP400
+HR,HR,Healthcare Realty Trust,Healthcare Realty Trust,Real Estate,SP400
+HRB,HRB,H&R Block,H&R Block,Consumer Discretionary,SP400
+HUBS,HUBS,HubSpot,HubSpot,Information Technology,SP400
+HWC,HWC,Hancock Whitney,Hancock Whitney,Financials,SP400
+HXL,HXL,Hexcel,Hexcel,Industrials,SP400
+HZN,HZN,Bright Horizon Energy Corporation,Black Hills Corporation,Utilities,SP400
+IBOC,IBOC,Intl Bancshares Corp,International Bank of Commerce,Financials,SP400
+IDA,IDA,Idacorp,Idacorp,Utilities,SP400
+IDCC,IDCC,InterDigital,InterDigital,Information Technology,SP400
+IESC,IESC,IES Holdings,Integrated Electrical Services,Industrials,SP400
+INGR,INGR,Ingredion,Ingredion,Consumer Staples,SP400
+IPGP,IPGP,IPG Photonics,IPG Photonics,Information Technology,SP400
+IRT,IRT,Independence Realty Trust,Independence Realty Trust,Real Estate,SP400
+ITT,ITT,ITT Inc.,ITT Inc.,Industrials,SP400
+JAZZ,JAZZ,Jazz Pharmaceuticals,Jazz Pharmaceuticals,Health Care,SP400
+JEF,JEF,Jefferies,Jefferies Financial Group,Financials,SP400
+JHX,JHX,James Hardie Industries,James Hardie Industries,Materials,SP400
+JLL,JLL,Jones Lang LaSalle,Jones Lang LaSalle,Real Estate,SP400
+KBH,KBH,KB Home,KB Home,Consumer Discretionary,SP400
+KBR,KBR,"KBR, Inc.","KBR, Inc.",Industrials,SP400
+KD,KD,Kyndryl,Kyndryl,Information Technology,SP400
+KEX,KEX,Kirby Corporation,Kirby Corporation,Industrials,SP400
+KNF,KNF,Knife River Corporation,Knife River Corporation,Materials,SP400
+KNSL,KNSL,Kinsale Capital Group,Kinsale Capital Group,Financials,SP400
+KNX,KNX,Knight-Swift,Knight-Swift,Industrials,SP400
+KRC,KRC,Kilroy Realty Corp,Kilroy Realty Corp,Real Estate,SP400
+KRG,KRG,Kite Realty Group Trust,Kite Realty Group Trust,Real Estate,SP400
+KRYS,KRYS,Krystal Biotech,Krystal Biotech,Health Care,SP400
+KTOS,KTOS,Kratos Defense & Security Solutions,Kratos Defense & Security Solutions,Industrials,SP400
+LAD,LAD,Lithia Motors,Lithia Motors,Consumer Discretionary,SP400
+LAMR,LAMR,Lamar Advertising Company,Lamar Advertising Company,Real Estate,SP400
+LEA,LEA,Lear,Lear Corporation,Consumer Discretionary,SP400
+LECO,LECO,Lincoln Electric,Lincoln Electric,Industrials,SP400
+LFUS,LFUS,Littelfuse,Littelfuse,Information Technology,SP400
+LIVN,LIVN,LivaNova,LivaNova,Health Care,SP400
+LNTH,LNTH,Lantheus Holdings,Lantheus Holdings,Health Care,SP400
+LOPE,LOPE,Grand Canyon Education,Grand Canyon Education,Consumer Discretionary,SP400
+LPX,LPX,Louisiana-Pacific,Louisiana-Pacific,Industrials,SP400
+LSCC,LSCC,Lattice Semiconductor,Lattice Semiconductor,Information Technology,SP400
+LSTR,LSTR,Landstar System,Landstar System,Industrials,SP400
+M,M,Macy's,"Macy's, Inc.",Consumer Discretionary,SP400
+MANH,MANH,Manhattan Associates,Manhattan Associates,Information Technology,SP400
+MAT,MAT,Mattel,Mattel,Consumer Discretionary,SP400
+MEDP,MEDP,Medpace,Medpace,Health Care,SP400
+MIDD,MIDD,Middleby,Middleby,Industrials,SP400
+MKSI,MKSI,MKS Instruments,MKS Instruments,Information Technology,SP400
+MLI,MLI,Mueller Industries,Mueller Industries,Industrials,SP400
+MMS,MMS,Maximus Inc.,Maximus Inc.,Industrials,SP400
+MOG-A,MOG.A,Moog Inc.,Moog Inc.,Industrials,SP400
+MOH,MOH,Molina Healthcare,Molina Healthcare,Health Care,SP400
+MORN,MORN,"Morningstar, Inc.","Morningstar, Inc.",Financials,SP400
+MP,MP,MP Materials,MP Materials,Materials,SP400
+MSA,MSA,MSA Safety,MSA Safety,Industrials,SP400
+MSM,MSM,MSC Industrial Direct,MSC Industrial Direct,Industrials,SP400
+MTDR,MTDR,Matador Resources,Matador Resources,Energy,SP400
+MTG,MTG,MGIC Investment Corporation,MGIC Investment Corporation,Financials,SP400
+MTN,MTN,Vail Resorts,Vail Resorts,Consumer Discretionary,SP400
+MTSI,MTSI,MACOM Technology Solutions,MACOM Technology Solutions,Information Technology,SP400
+MTZ,MTZ,MasTec,MasTec,Industrials,SP400
+MUR,MUR,Murphy Oil,Murphy Oil,Energy,SP400
+MUSA,MUSA,Murphy USA,Murphy USA,Consumer Discretionary,SP400
+MZTI,MZTI,The Marzetti Company,T. Marzetti Company,Consumer Staples,SP400
+NBIX,NBIX,Neurocrine Biosciences,Neurocrine Biosciences,Health Care,SP400
+NEU,NEU,NewMarket Corporation,NewMarket Corporation,Materials,SP400
+NFG,NFG,National Fuel Gas,National Fuel Gas,Utilities,SP400
+NJR,NJR,New Jersey Resources,New Jersey Resources,Utilities,SP400
+NLY,NLY,Annaly Capital Management,Annaly Capital Management,Financials,SP400
+NNN,NNN,NNN Reit,NNN Reit,Real Estate,SP400
+NOV,NOV,NOV Inc.,NOV Inc.,Energy,SP400
+NOVT,NOVT,Novanta,Novanta,Information Technology,SP400
+NTNX,NTNX,Nutanix,Nutanix,Information Technology,SP400
+NVST,NVST,Envista Holdings,Envista Holdings,Health Care,SP400
+NVT,NVT,nVent Electric,nVent Electric,Industrials,SP400
+NXST,NXST,Nexstar Media Group,Nexstar Media Group,Communication Services,SP400
+NXT,NXT,Nextpower,Nextpower,Industrials,SP400
+NYT,NYT,New York Times Company,The New York Times Company,Communication Services,SP400
+OC,OC,Owens Corning,Owens Corning,Industrials,SP400
+OGE,OGE,OGE Energy,OGE Energy,Utilities,SP400
+OGS,OGS,One Gas,One Gas,Utilities,SP400
+OHI,OHI,Omega Healthcare Investors,Omega Healthcare Investors,Real Estate,SP400
+OLED,OLED,Universal Display,Universal Display Corporation,Information Technology,SP400
+OLLI,OLLI,Ollie's Bargain Outlet,Ollie's Bargain Outlet,Consumer Discretionary,SP400
+ONB,ONB,Old National Bank,Old National Bank,Financials,SP400
+ONTO,ONTO,Onto Innovation,Onto Innovation,Information Technology,SP400
+OPCH,OPCH,Option Care Health,Option Care Health,Health Care,SP400
+ORA,ORA,Ormat Technologies,Ormat Technologies,Utilities,SP400
+ORI,ORI,Old Republic International,Old Republic International,Financials,SP400
+OSK,OSK,Oshkosh,Oshkosh Corporation,Industrials,SP400
+OVV,OVV,Ovintiv,Ovintiv,Energy,SP400
+OZK,OZK,Bank OZK,Bank OZK,Financials,SP400
+PAG,PAG,Penske Automotive Group,Penske Automotive Group,Consumer Discretionary,SP400
+PATH,PATH,UiPath,UiPath,Information Technology,SP400
+PB,PB,Prosperity Bancshares,Prosperity Bancshares,Financials,SP400
+PBF,PBF,PBF Energy,PBF Energy,Energy,SP400
+PCTY,PCTY,Paylocity,Paylocity,Industrials,SP400
+PEGA,PEGA,Pegasystems,Pegasystems,Information Technology,SP400
+PEN,PEN,"Penumbra, Inc.",Penumbra (medical company),Health Care,SP400
+PFGC,PFGC,Performance Food Group,Performance Food Group,Consumer Staples,SP400
+PII,PII,Polaris,Polaris Inc.,Consumer Discretionary,SP400
+PINS,PINS,Pinterest,Pinterest,Communication Services,SP400
+PK,PK,Park Hotels & Resorts,Park Hotels & Resorts,Real Estate,SP400
+PLNT,PLNT,Planet Fitness,Planet Fitness,Consumer Discretionary,SP400
+PNFP,PNFP,Pinnacle Financial Partners,Pinnacle Financial Partners,Financials,SP400
+POR,POR,Portland General Electric,Portland General Electric,Utilities,SP400
+POST,POST,Post Holdings,Post Holdings,Consumer Staples,SP400
+PPC,PPC,Pilgrim's Pride,Pilgrim's Pride,Consumer Staples,SP400
+PR,PR,Permian Resources,Permian Resources,Energy,SP400
+PRI,PRI,Primerica,Primerica,Financials,SP400
+PSN,PSN,Parsons Corporation,Parsons Corporation,Industrials,SP400
+PVH,PVH,PVH Corp.,PVH Corp.,Consumer Discretionary,SP400
+QLYS,QLYS,Qualys,Qualys,Information Technology,SP400
+R,R,Ryder,Ryder,Industrials,SP400
+RBA,RBA,RB Global,RB Global,Industrials,SP400
+RBC,RBC,RBC Bearings,RBC Bearings,Industrials,SP400
+REXR,REXR,Rexford Industrial Realty,Rexford Industrial Realty,Real Estate,SP400
+RGA,RGA,Reinsurance Group of America,Reinsurance Group of America,Financials,SP400
+RGEN,RGEN,Repligen,Repligen,Health Care,SP400
+RGLD,RGLD,Royal Gold,Royal Gold,Materials,SP400
+RH,RH,RH,RH (company),Consumer Discretionary,SP400
+RLI,RLI,RLI Corp.,RLI Corp.,Financials,SP400
+RMBS,RMBS,Rambus,Rambus,Information Technology,SP400
+RNR,RNR,RenaissanceRe,RenaissanceRe,Financials,SP400
+ROIV,ROIV,Roivant Sciences,Roivant Sciences,Health Care,SP400
+RPM,RPM,RPM International,RPM International,Materials,SP400
+RRC,RRC,Range Resources,Range Resources,Energy,SP400
+RRX,RRX,Regal Rexnord,Regal Rexnord Corporation,Industrials,SP400
+RS,RS,"Reliance, Inc.","Reliance, Inc.",Materials,SP400
+RYAN,RYAN,Ryan Specialty,Ryan Specialty,Financials,SP400
+RYN,RYN,Rayonier,Rayonier,Real Estate,SP400
+SAIA,SAIA,Saia,Saia,Industrials,SP400
+SAIC,SAIC,Science Applications Intl Corp,Science Applications International Corporation,Industrials,SP400
+SANM,SANM,Sanmina Corporation,Sanmina Corporation,Information Technology,SP400
+SARO,SARO,StandardAero,StandardAero,Industrials,SP400
+SBRA,SBRA,Sabra Health Care REIT,Sabra Health Care REIT,Real Estate,SP400
+SCI,SCI,Service Corp Intl,Service Corporation International,Consumer Discretionary,SP400
+SEIC,SEIC,SEI Investments Company,SEI Investments Company,Financials,SP400
+SF,SF,Stifel,Stifel,Financials,SP400
+SFM,SFM,Sprouts Farmers Market,Sprouts Farmers Market,Consumer Staples,SP400
+SGI,SGI,Somnigroup International,Somnigroup International,Consumer Discretionary,SP400
+SHC,SHC,Sotera Health,Sotera Health,Health Care,SP400
+SIGI,SIGI,Selective Insurance Group,Selective Insurance Group,Financials,SP400
+SIRI,SIRI,SiriusXM,SiriusXM,Communication Services,SP400
+SITM,SITM,SiTime,SiTime,Information Technology,SP400
+SLAB,SLAB,Silicon Labs,Silicon Labs,Information Technology,SP400
+SLGN,SLGN,Silgan Holdings,Silgan Holdings,Materials,SP400
+SLM,SLM,SLM Corp,Sallie Mae,Financials,SP400
+SMG,SMG,Scotts Miracle-Gro Company,Scotts Miracle-Gro Company,Materials,SP400
+SMTC,SMTC,Semtech,Semtech,Information Technology,SP400
+SN,SN,SharkNinja,SharkNinja,Consumer Discretionary,SP400
+SNX,SNX,TD Synnex,TD Synnex,Information Technology,SP400
+SOLS,SOLS,Solstice Advanced Materials,Solstice Advanced Materials,Materials,SP400
+SON,SON,Sonoco,Sonoco,Materials,SP400
+SPXC,SPXC,SPX Technologies,SPX Corporation,Industrials,SP400
+SR,SR,Spire,Spire Inc,Utilities,SP400
+SSB,SSB,South State Bank,South State Bank,Financials,SP400
+SSD,SSD,Simpson Manufacturing,Simpson Manufacturing Company,Industrials,SP400
+ST,ST,Sensata Technologies,Sensata Technologies,Industrials,SP400
+STAG,STAG,STAG Industrial,STAG Industrial,Real Estate,SP400
+STRL,STRL,Sterling Infrastructure,Sterling Infrastructure,Industrials,SP400
+STWD,STWD,Starwood Property Trust,Starwood Property Trust,Financials,SP400
+SUI,SUI,Sun Communities,Sun Communities,Real Estate,SP400
+SWX,SWX,Southwest Gas Corp,Southwest Gas,Utilities,SP400
+SYNA,SYNA,Synaptics,Synaptics,Information Technology,SP400
+TCBI,TCBI,Texas Capital Bancshares,Texas Capital Bancshares,Financials,SP400
+TEX,TEX,Terex,Terex,Industrials,SP400
+THC,THC,Tenet Health,Tenet Healthcare,Health Care,SP400
+THG,THG,Hanover Insurance,Hanover Insurance,Financials,SP400
+THO,THO,Thor Industries,Thor Industries,Consumer Discretionary,SP400
+TKR,TKR,Timken,Timken Company,Industrials,SP400
+TLN,TLN,Talen Energy,Talen Energy,Utilities,SP400
+TNL,TNL,Travel + Leisure Co.,Travel + Leisure Co.,Consumer Discretionary,SP400
+TOL,TOL,Toll Brothers,Toll Brothers,Consumer Discretionary,SP400
+TOST,TOST,"Toast, Inc.","Toast, Inc.",Financials,SP400
+TREX,TREX,Trex,"Trex Company, Inc.",Industrials,SP400
+TRU,TRU,TransUnion,TransUnion,Industrials,SP400
+TTC,TTC,Toro,The Toro Company,Industrials,SP400
+TTEK,TTEK,Tetra Tech,Tetra Tech,Industrials,SP400
+TTMI,TTMI,TTM Technologies,TTM Technologies,Information Technology,SP400
+TXNM,TXNM,TXNM Energy,TXNM Energy,Utilities,SP400
+TXRH,TXRH,Texas Roadhouse,Texas Roadhouse,Consumer Discretionary,SP400
+UBSI,UBSI,United Bankshares,United Bankshares,Financials,SP400
+UFPI,UFPI,UFP Industries,UFP Industries,Industrials,SP400
+UGI,UGI,UGI Corp,UGI Corporation,Utilities,SP400
+ULS,ULS,UL Solutions,UL (safety organization),Industrials,SP400
+UMBF,UMBF,UMB Financial Corp.,UMB Financial Corporation,Financials,SP400
+UNM,UNM,Unum,Unum,Financials,SP400
+USFD,USFD,US Foods,US Foods,Consumer Staples,SP400
+UTHR,UTHR,United Therapeutics,United Therapeutics,Health Care,SP400
+VAL,VAL,Valaris,Valaris Limited,Energy,SP400
+VC,VC,Visteon,Visteon,Consumer Discretionary,SP400
+VFC,VFC,VF Corporation,VF Corporation,Consumer Discretionary,SP400
+VIAV,VIAV,Viavi Solutions,Viavi Solutions,Information Technology,SP400
+VICR,VICR,Vicor Corporation,Vicor Corporation,Industrials,SP400
+VLY,VLY,Valley Bank,Valley Bank,Financials,SP400
+VMI,VMI,Valmont Industries,Valmont Industries,Industrials,SP400
+VNO,VNO,Vornado Realty Trust,Vornado Realty Trust,Real Estate,SP400
+VNOM,VNOM,Viper Energy,Viper Energy,Energy,SP400
+VNT,VNT,Vontier,Vontier,Information Technology,SP400
+VOYA,VOYA,Voya Financial,Voya Financial,Financials,SP400
+VVV,VVV,Valvoline,Valvoline,Consumer Discretionary,SP400
+WAL,WAL,Western Alliance Bancorporation,Western Alliance Bancorporation,Financials,SP400
+WCC,WCC,WESCO International,WESCO International,Industrials,SP400
+WEX,WEX,WEX Inc.,WEX Inc.,Financials,SP400
+WFRD,WFRD,Weatherford International,Weatherford International,Energy,SP400
+WH,WH,Wyndham Hotels & Resorts,Wyndham Hotels & Resorts,Consumer Discretionary,SP400
+WHR,WHR,Whirlpool Corporation,Whirlpool Corporation,Consumer Discretionary,SP400
+WING,WING,Wingstop,Wingstop,Consumer Discretionary,SP400
+WLK,WLK,Westlake Corporation,Westlake Corporation,Materials,SP400
+WMG,WMG,Warner Music Group,Warner Music Group,Communication Services,SP400
+WMS,WMS,Advanced Drainage Systems,Advanced Drainage Systems,Industrials,SP400
+WPC,WPC,W. P. Carey,W. P. Carey,Real Estate,SP400
+WSO,WSO,Watsco,Watsco,Industrials,SP400
+WTFC,WTFC,Wintrust Financial,Wintrust Financial,Financials,SP400
+WTRG,WTRG,Essential Utilities,Aqua America,Utilities,SP400
+WTS,WTS,Watts Water Technologies,Watts Water Technologies,Industrials,SP400
+WWD,WWD,"Woodward, Inc.","Woodward, Inc.",Industrials,SP400
+XPO,XPO,"XPO, Inc.","XPO, Inc.",Industrials,SP400
+XRAY,XRAY,Dentsply Sirona,Dentsply Sirona,Health Care,SP400
+YETI,YETI,Yeti Holdings,Yeti Holdings,Consumer Discretionary,SP400
+ZION,ZION,Zions Bancorporation,Zions Bancorporation,Financials,SP400
+AAMI,AAMI,Acadian Asset Management Inc.,Acadian Asset Management,Financials,SP600
+AAP,AAP,"Advance Auto Parts, Inc.",Advance Auto Parts,Consumer Discretionary,SP600
+AAT,AAT,American Assets Trust,American Assets Trust,Real Estate,SP600
+ABCB,ABCB,Ameris Bancorp,Ameris Bancorp,Financials,SP600
+ABG,ABG,Asbury Automotive Group,Asbury Automotive Group,Consumer Discretionary,SP600
+ABM,ABM,"ABM Industries, Inc.",ABM Industries,Industrials,SP600
+ABR,ABR,Arbor Realty Trust,Arbor Realty Trust,Financials,SP600
+ACA,ACA,"Arcosa, Inc.","Arcosa, Inc.",Industrials,SP600
+ACAD,ACAD,Acadia Pharmaceuticals,Acadia Pharmaceuticals,Health Care,SP600
+ACHC,ACHC,Acadia Healthcare,Acadia Healthcare,Health Care,SP600
+ACIW,ACIW,ACI Worldwide,ACI Worldwide,Information Technology,SP600
+ACLS,ACLS,"Axcelis Technologies, Inc.",Axcelis Technologies,Information Technology,SP600
+ACMR,ACMR,"ACM Research, Inc.",ACM Research,Information Technology,SP600
+ACT,ACT,"Enact Holdings, Inc.","Enact Holdings, Inc.",Financials,SP600
+ADAM,ADAM,"Adamas Trust, Inc.","Adamas Trust, Inc.",Real Estate,SP600
+ADEA,ADEA,"Adeia, Inc.",Adeia (company),Information Technology,SP600
+ADIG,ADIG,ADI Global Distribution,ADI Global Distribution,Information Technology,SP600
+ADMA,ADMA,"ADMA Biologics, Inc.","ADMA Biologics, Inc.",Health Care,SP600
+ADNT,ADNT,Adient,Adient,Consumer Discretionary,SP600
+ADT,ADT,ADT Inc.,ADT Inc.,Consumer Discretionary,SP600
+ADUS,ADUS,Addus HomeCare,Addus HomeCare,Health Care,SP600
+AEO,AEO,American Eagle Outfitters,American Eagle Outfitters,Consumer Discretionary,SP600
+AESI,AESI,"Atlas Energy Solutions, Inc.","Atlas Energy Solutions, Inc.",Energy,SP600
+AGNT,AGNT,"eXp World Holdings, Inc.","eXp World Holdings, Inc.",Real Estate,SP600
+AGO,AGO,Assured Guaranty Ltd.,Assured Guaranty Ltd.,Financials,SP600
+AGX,AGX,"Argan, Inc.","Argan, Inc.",Industrials,SP600
+AGYS,AGYS,"Agilysys, Inc.",Agilysys,Information Technology,SP600
+AHCO,AHCO,AdaptHealth,AdaptHealth,Health Care,SP600
+AIN,AIN,Albany International Corp.,Albany International,Industrials,SP600
+AIR,AIR,AAR Corp.,AAR Corp.,Industrials,SP600
+AKR,AKR,Acadia Realty Trust,Acadia Realty Trust,Real Estate,SP600
+ALG,ALG,Alamo Group,Alamo Group,Industrials,SP600
+ALGT,ALGT,Allegiant Travel Company,Allegiant Travel Company,Industrials,SP600
+ALHC,ALHC,"Alignment Healthcare, Inc.","Alignment Healthcare, Inc.",Health Care,SP600
+ALKS,ALKS,Alkermes plc,Alkermes (company),Health Care,SP600
+ALRM,ALRM,"Alarm.Com, Inc.",Alarm.com,Financials,SP600
+AMN,AMN,"Amn Healthcare Services, Inc.","Amn Healthcare Services, Inc.",Health Care,SP600
+AMPH,AMPH,"Amphstar Pharmaceuticals, Inc.",Amphastar Pharmaceuticals,Health Care,SP600
+AMR,AMR,"Alpha Metallurgical Resources, Inc.",Alpha Metallurgical Resources,Materials,SP600
+AMRX,AMRX,Amneal Pharmaceuticals,Amneal Pharmaceuticals,Health Care,SP600
+AMSF,AMSF,"Amerisafe, Inc.","Amerisafe, Inc.",Financials,SP600
+AMTM,AMTM,Amentum,Amentum (company),Industrials,SP600
+ANDE,ANDE,"The Andersons, Inc.",The Andersons,Consumer Staples,SP600
+ANIP,ANIP,"ANI Pharmaceuticals, Inc.","ANI Pharmaceuticals, Inc.",Health Care,SP600
+AORT,AORT,Artivion,Artivion,Health Care,SP600
+AOSL,AOSL,"Alpha and Omega Semiconductor, Ltd.","Alpha and Omega Semiconductor, Ltd.",Information Technology,SP600
+APAM,APAM,"Artisan Partners Asset Management, Inc.",Artisan Partners,Financials,SP600
+APLE,APLE,"Apple Hospitality REIT, Inc.","Apple Hospitality REIT, Inc.",Real Estate,SP600
+APOG,APOG,"Apogee Enterprises, Inc.","Apogee Enterprises, Inc.",Industrials,SP600
+ARCB,ARCB,ArcBest Corp.,ArcBest,Industrials,SP600
+ARLO,ARLO,Arlo Technologies,Arlo Technologies,Information Technology,SP600
+AROC,AROC,"Archrock, Inc.","Archrock, Inc.",Energy,SP600
+ARR,ARR,Armour Residential REIT,Armour Residential REIT,Real Estate,SP600
+ASO,ASO,Academy Sports + Outdoors,Academy Sports + Outdoors,Consumer Discretionary,SP600
+ASTE,ASTE,"Astec Industries, Inc.","Astec Industries, Inc.",Industrials,SP600
+ASTH,ASTH,"Astrana Health, Inc.","Astrana Health, Inc.",Health Care,SP600
+ATEN,ATEN,"A10 Networks, Inc.",A10 Networks,Information Technology,SP600
+ATMU,ATMU,Atmus Filtration Technologies Inc.,Atmus Filtration Technologies Inc.,Industrials,SP600
+AUB,AUB,"Atlantic Union Bankshares, Corp.",Atlantic Union Bank,Financials,SP600
+AVA,AVA,Avista Corporation,Avista,Utilities,SP600
+AWI,AWI,"Armstrong World Industries, Inc.",Armstrong World Industries,Industrials,SP600
+AWR,AWR,American States Water Company,American States Water Company,Utilities,SP600
+AX,AX,"Axos Financial, Inc.",Axos Financial,Financials,SP600
+AZTA,AZTA,"Azenta, Inc.",Azenta,Health Care,SP600
+AZZ,AZZ,"AZZ, Inc.","AZZ, Inc.",Industrials,SP600
+BANC,BANC,"Banc Of California, Inc.",Banc of California,Financials,SP600
+BANF,BANF,Bancfirst Corp,BancFirst,Financials,SP600
+BANR,BANR,Banner Corporation,Banner Bank,Financials,SP600
+BBT,BBT,Beacon Financial Corp.,Beacon Financial Corp.,Financials,SP600
+BCC,BCC,Boise Cascade,Boise Cascade,Industrials,SP600
+BCPC,BCPC,Balchem Corporation,Balchem Corporation,Materials,SP600
+BFAM,BFAM,Bright Horizons Family Solutions Inc.,Bright Horizons,Consumer Discretionary,SP600
+BFH,BFH,"Bread Financial Holdings, Inc.",Bread Financial,Financials,SP600
+BFS,BFS,"Saul Centers, Inc.","Saul Centers, Inc.",Real Estate,SP600
+BGC,BGC,"BGC Group, Inc.",BGC Group,Financials,SP600
+BHE,BHE,"Benchmark Electronics, Inc.",Benchmark Electronics,Information Technology,SP600
+BJRI,BJRI,"BJ's Restaurants, Inc.",BJ’s Restaurants,Consumer Discretionary,SP600
+BKE,BKE,"The Buckle, Inc.",Buckle (clothing retailer),Consumer Discretionary,SP600
+BKU,BKU,"BankUnited, Inc.",BankUnited,Financials,SP600
+BL,BL,"BlackLine Systems, Inc.",BlackLine Systems,Information Technology,SP600
+BLFS,BLFS,"BioLife Solutions, Inc.","BioLife Solutions, Inc.",Health Care,SP600
+BLKB,BLKB,Blackbaud,Blackbaud,Information Technology,SP600
+BMI,BMI,"Badger Meter, Inc.","Badger Meter, Inc.",Information Technology,SP600
+BNL,BNL,"Broadstone Net Lease, Inc.","Broadstone Net Lease, Inc.",Real Estate,SP600
+BOH,BOH,Bank of Hawaii,Bank of Hawaii,Financials,SP600
+BOOT,BOOT,"Boot Barn Holdings, Inc.",Boot Barn,Consumer Discretionary,SP600
+BOX,BOX,"Box, Inc.",Box (company),Information Technology,SP600
+BRC,BRC,Brady Corporation,Brady Corporation,Industrials,SP600
+BTU,BTU,"Peabody Energy, Inc.",Peabody Energy,Energy,SP600
+BXMT,BXMT,"Blackstone Mortgage Trust, Inc.","Blackstone Mortgage Trust, Inc.",Financials,SP600
+CACC,CACC,Credit Acceptance,Credit Acceptance,Financials,SP600
+CAG,CAG,Conagra Brands,Conagra Brands,Consumer Staples,SP600
+CAKE,CAKE,"The Cheesecake Factory, Inc.",The Cheesecake Factory,Consumer Discretionary,SP600
+CALM,CALM,"Cal-Maine Foods, Inc.",Cal-Maine,Consumer Staples,SP600
+CALX,CALX,Calix,"Calix, Inc.",Information Technology,SP600
+CALY,CALY,Callaway Golf Company,Callaway Golf Company,Consumer Discretionary,SP600
+CARG,CARG,CarGurus,CarGurus,Communication Services,SP600
+CASH,CASH,"Pathward Financial, Inc.",MetaBank,Financials,SP600
+CATY,CATY,Cathay General Bancorp,Cathay General Bancorp,Financials,SP600
+CBRL,CBRL,Cracker Barrel,Cracker Barrel,Consumer Discretionary,SP600
+CBU,CBU,"Community Bank System, Inc.","Community Bank, N.A.",Financials,SP600
+CC,CC,Chemours,Chemours,Materials,SP600
+CCOI,CCOI,"Cogent Communications Holdings, Inc.",Cogent Communications,Communication Services,SP600
+CCS,CCS,"Century Communities, Inc.","Century Communities, Inc.",Consumer Discretionary,SP600
+CE,CE,Celanese,Celanese,Materials,SP600
+CENT,CENT,Central Garden & Pet Company,Central Garden & Pet Company,Consumer Staples,SP600
+CENTA,CENTA,Central Garden & Pet Company (Class A),Central Garden & Pet Company (Class A),Consumer Staples,SP600
+CENX,CENX,Century Aluminum Company,Century Aluminum,Materials,SP600
+CERT,CERT,"Certara, Inc.","Certara, Inc.",Health Care,SP600
+CFFN,CFFN,Capitol Federal Savings Bank,Capitol Federal Savings Bank,Financials,SP600
+CHCO,CHCO,City Holding Company,City Holding Company,Financials,SP600
+CHEF,CHEF,"Chefs' Warehouse, Inc.","Chefs' Warehouse, Inc.",Consumer Staples,SP600
+CLSK,CLSK,"CleanSpark, Inc.","CleanSpark, Inc.",Information Technology,SP600
+CNK,CNK,"Cinemark Holdings, Inc.",Cinemark Theatres,Communication Services,SP600
+CNMD,CNMD,CONMED Corporation,CONMED Corporation,Health Care,SP600
+CNR,CNR,"Core Natural Resources, Inc.",CONSOL Energy,Energy,SP600
+CNS,CNS,"Cohen & Steers, Inc.",Cohen & Steers,Financials,SP600
+CNXC,CNXC,Concentrix,Concentrix,Industrials,SP600
+CNXN,CNXN,"PC Connection, Inc.",PC Connection,Information Technology,SP600
+COCO,COCO,The Vita Coco Company,Vita Coco,Consumer Staples,SP600
+COHU,COHU,"Cohu, Inc.","Cohu, Inc.",Information Technology,SP600
+COLL,COLL,"Collegium Pharmaceutical, Inc.","Collegium Pharmaceutical, Inc.",Health Care,SP600
+CON,CON,"Concentra Group Holdings Parent, Inc.","Concentra Group Holdings Parent, Inc.",Health Care,SP600
+COTY,COTY,Coty,Coty,Consumer Staples,SP600
+CPB,CPB,The Campbell's Company,The Campbell's Company,Consumer Staples,SP600
+CPF,CPF,Central Pacific Financial Corp.,Central Pacific Financial Corp.,Financials,SP600
+CPK,CPK,Chesapeake Utilities Corp.,Chesapeake Utilities,Utilities,SP600
+CRC,CRC,California Resources Corporation,California Resources Corporation,Energy,SP600
+CRGY,CRGY,Crescent Energy Company,Crescent Energy Company,Energy,SP600
+CRI,CRI,"Carter's, Inc.",Carter's,Consumer Discretionary,SP600
+CRK,CRK,"Comstock Resources, Inc.","Comstock Resources, Inc.",Energy,SP600
+CRSR,CRSR,Corsair Gaming,Corsair Gaming,Information Technology,SP600
+CRVL,CRVL,CorVel Corporation,CorVel Corporation,Health Care,SP600
+CSR,CSR,Centerspace Trust,Centerspace Trust,Real Estate,SP600
+CSW,CSW,"CSW Industrials, Inc.","CSW Industrials, Inc.",Industrials,SP600
+CTS,CTS,CTS Corporation,CTS Corporation,Information Technology,SP600
+CUBI,CUBI,"Customers Bancorp, Inc.","Customers Bancorp, Inc.",Financials,SP600
+CURB,CURB,Curbline Properties Corp.,Curbline Properties Corp.,Real Estate,SP600
+CVBF,CVBF,CVB Financial Corp.,CVB Financial Corp.,Financials,SP600
+CVCO,CVCO,"Cavco Industries, Inc.",Cavco Industries,Consumer Discretionary,SP600
+CVI,CVI,"CVR Energy, Inc.","CVR Energy, Inc.",Energy,SP600
+CVSA,CVSA,Covista Inc.,Covista,Consumer Discretionary,SP600
+CWEN,CWEN,"Clearway Energy, Inc. (Class C)","Clearway Energy, Inc. (Class C)",Utilities,SP600
+CWEN-A,CWEN.A,"Clearway Energy, Inc. (Class A)","Clearway Energy, Inc. (Class A)",Utilities,SP600
+CWK,CWK,Cushman & Wakefield plc,Cushman & Wakefield,Real Estate,SP600
+CWST,CWST,"Casella Waste Systems, Inc.",Casella Waste Systems,Industrials,SP600
+CWT,CWT,California Water Service Group,California Water Service Group,Utilities,SP600
+CXM,CXM,"Sprinklr, Inc.",Sprinklr,Information Technology,SP600
+CXW,CXW,CoreCivic,CoreCivic,Industrials,SP600
+CZR,CZR,Caesars Entertainment,Caesars Entertainment,Consumer Discretionary,SP600
+DAN,DAN,Dana Incorporated,Dana Incorporated,Consumer Discretionary,SP600
+DAVE,DAVE,"Dave, Inc.",Dave (company),Financials,SP600
+DBD,DBD,Diebold Nixdorf,Diebold Nixdorf,Information Technology,SP600
+DCH,DCH,Dauch Corporation,Dauch Corporation,Consumer Discretionary,SP600
+DCOM,DCOM,"Dime Community Bancshares, Inc.",Dime Community Bank,Financials,SP600
+DEA,DEA,"Easterly Government Properties, Inc.","Easterly Government Properties, Inc.",Real Estate,SP600
+DEI,DEI,Douglas Emmett,Douglas Emmett,Real Estate,SP600
+DFH,DFH,"Dream Finders Homes, Inc.","Dream Finders Homes, Inc.",Consumer Discretionary,SP600
+DFIN,DFIN,"Donnelley Financial Solutions, Inc.",Donnelley Financial Solutions,Financials,SP600
+DGII,DGII,Digi International Inc.,Digi International,Information Technology,SP600
+DIOD,DIOD,Diodes Incorporated,Diodes Incorporated,Information Technology,SP600
+DLX,DLX,Deluxe Corporation,Deluxe Corporation,Industrials,SP600
+DMC,DMC,Del Monte Corporation,Fresh Del Monte Produce,Consumer Staples,SP600
+DNOW,DNOW,NOW Inc,NOW Inc,Industrials,SP600
+DORM,DORM,"Dorman Products, Inc.",Dorman products,Consumer Discretionary,SP600
+DRH,DRH,DiamondRock Hospitality Company,DiamondRock Hospitality Company,Real Estate,SP600
+DV,DV,DoubleVerify Holdings Inc.,DoubleVerify,Communication Services,SP600
+DXC,DXC,DXC Technology,DXC Technology,Information Technology,SP600
+DXPE,DXPE,"DXP Enterprises, Inc.","DXP Enterprises, Inc.",Industrials,SP600
+EBC,EBC,"Eastern Bankshares, Inc.","Eastern Bankshares, Inc.",Financials,SP600
+ECG,ECG,"Everus Construction Group, Inc.","Everus Construction Group, Inc.",Industrials,SP600
+ECPG,ECPG,"Encore Capital Group, Inc.",Encore Capital Group,Financials,SP600
+EFC,EFC,"Ellington Financial, Inc.","Ellington Financial, Inc.",Financials,SP600
+EFOR,EFOR,Everforth Inc.,Everforth Inc.,Information Technology,SP600
+EGBN,EGBN,Eagle Bancorp Inc,EagleBank,Financials,SP600
+EIG,EIG,"Employers Holdings, Inc.","Employers Holdings, Inc.",Financials,SP600
+EMN,EMN,Eastman Chemical Company,Eastman Chemical Company,Materials,SP600
+ENOV,ENOV,Enovis,Enovis,Health Care,SP600
+ENPH,ENPH,Enphase Energy,Enphase Energy,Information Technology,SP600
+ENR,ENR,Energizer,Energizer,Consumer Staples,SP600
+ENVA,ENVA,"Enova International, Inc.","Enova International, Inc.",Financials,SP600
+EPAC,EPAC,Enerpac Tool Group,Enerpac Tool Group,Industrials,SP600
+EPAM,EPAM,EPAM Systems,EPAM Systems,Information Technology,SP600
+EPC,EPC,Edgewell Personal Care,Edgewell Personal Care,Consumer Staples,SP600
+EPRT,EPRT,"Essential Properties Realty Trust, Inc.","Essential Properties Realty Trust, Inc.",Real Estate,SP600
+ESE,ESE,ESCO Technologies Inc.,ESCO Technologies Inc.,Industrials,SP600
+ESI,ESI,Element Solutions,Element Solutions,Materials,SP600
+ETSY,ETSY,Etsy,Etsy,Consumer Discretionary,SP600
+EVTC,EVTC,"EVERTEC, Inc.","EVERTEC, Inc.",Financials,SP600
+EXTR,EXTR,"Extreme Networks, Inc.",Extreme Networks,Information Technology,SP600
+EYE,EYE,National Vision Holdings,National Vision Holdings,Consumer Discretionary,SP600
+EZPW,EZPW,"EZCORP, Inc.",EZCorp,Financials,SP600
+FA,FA,First Advantage Corporation,First Advantage Corporation,Industrials,SP600
+FBK,FBK,FB Financial Corp.,FB Financial Corp.,Financials,SP600
+FBNC,FBNC,First Bancorp (Southern Pines NC),First Bancorp,Financials,SP600
+FBP,FBP,First BanCorp (Puerto Rico),First BanCorp,Financials,SP600
+FBRT,FBRT,"Franklin BSP Realty Trust, Inc.","Franklin BSP Realty Trust, Inc.",Real Estate,SP600
+FCF,FCF,"First Commonwealth Financial, Corp.",First Commonwealth Bank,Financials,SP600
+FCPT,FCPT,"Four Corners Property Trust, Inc.","Four Corners Property Trust, Inc.",Real Estate,SP600
+FELE,FELE,Franklin Electric,Franklin Electric,Industrials,SP600
+FFBC,FFBC,First Financial Bancorp,First Financial Bank (Ohio),Financials,SP600
+FG,FG,"F&G Annuities & Life, Inc.","F&G Annuities & Life, Inc.",Financials,SP600
+FHB,FHB,"First Hawaiian, Inc.",First Hawaiian Bank,Financials,SP600
+FIBK,FIBK,"First Interstate BancSystem, Inc.",First Interstate BancSystem,Financials,SP600
+FIVN,FIVN,"Five9, Inc.","Five9, Inc.",Information Technology,SP600
+FIZZ,FIZZ,National Beverage Corp.,National Beverage,Consumer Staples,SP600
+FLO,FLO,Flowers Foods,Flowers Foods,Consumer Staples,SP600
+FMC,FMC,FMC Corporation,FMC Corporation,Materials,SP600
+FOXF,FOXF,Fox Factory,Fox Factory,Consumer Discretionary,SP600
+FRPT,FRPT,Freshpet,Freshpet,Consumer Staples,SP600
+FSS,FSS,Federal Signal Corporation,Federal Signal Corporation,Industrials,SP600
+FTDR,FTDR,"Frontdoor, Inc.","Frontdoor, Inc.",Consumer Discretionary,SP600
+FTRE,FTRE,Fortrea,Fortrea,Health Care,SP600
+FUL,FUL,H.B. Fuller Company,H.B. Fuller Company,Materials,SP600
+FULT,FULT,Fulton Financial Corporation,Fulton Financial Corporation,Financials,SP600
+FUN,FUN,Six Flags,Six Flags,Consumer Discretionary,SP600
+GBX,GBX,"The Greenbrier Companies, Inc.",The Greenbrier Companies,Industrials,SP600
+GEO,GEO,"GEO Group, Inc.",GEO Group,Industrials,SP600
+GFF,GFF,Griffon Corporation,Griffon Corporation,Industrials,SP600
+GIII,GIII,"G-III Apparel Group, Ltd.",G-III Apparel Group,Consumer Discretionary,SP600
+GNL,GNL,"Global Net Lease, Inc.","Global Net Lease, Inc.",Real Estate,SP600
+GNW,GNW,"Genworth Financial, Inc.",Genworth Financial,Financials,SP600
+GO,GO,Grocery Outlet,Grocery Outlet,Consumer Staples,SP600
+GOLF,GOLF,Acushnet Company,Acushnet Company,Consumer Discretionary,SP600
+GPI,GPI,"Group 1 Automotive, Inc.",Group 1 Automotive Inc.,Consumer Discretionary,SP600
+GPOR,GPOR,Gulfport Energy Corporation,Gulfport Energy Corporation,Energy,SP600
+GRBK,GRBK,"Green Brick Partners, Inc.","Green Brick Partners, Inc.",Consumer Discretionary,SP600
+GSHD,GSHD,"Goosehead Insurance, Inc.","Goosehead Insurance, Inc.",Financials,SP600
+GT,GT,Goodyear Tire and Rubber Company,Goodyear Tire and Rubber Company,Consumer Discretionary,SP600
+GTES,GTES,Gates Corporation,Gates Corporation,Industrials,SP600
+GTM,GTM,ZoomInfo,ZoomInfo,Communication Services,SP600
+GTY,GTY,Getty Realty Corp.,Getty Realty Corp.,Real Estate,SP600
+GVA,GVA,"Granite Construction, Inc.",Granite Construction,Industrials,SP600
+HAFC,HAFC,Hanmi Financial Corporation,Hanmi Bank,Financials,SP600
+HASI,HASI,"Hannon Armstrong Sustainable Infrastructure Capital, Inc.","Hannon Armstrong Sustainable Infrastructure Capital, Inc.",Financials,SP600
+HAYW,HAYW,"Hayward Holdings, Inc.","Hayward Holdings, Inc.",Industrials,SP600
+HCC,HCC,"Warrior Met Coal, Inc.","Warrior Met Coal, Inc.",Materials,SP600
+HCI,HCI,"HCI Group, Inc.","HCI Group, Inc.",Financials,SP600
+HCSG,HCSG,"Healthcare Services Group, Inc.","Healthcare Services Group, Inc.",Industrials,SP600
+HE,HE,"Hawaiian Electric Industries, Inc.",Hawaiian Electric Industries,Utilities,SP600
+HFWA,HFWA,Heritage Financial Corporation,Heritage Financial Corporation,Financials,SP600
+HIW,HIW,Highwoods Properties,Highwoods Properties,Real Estate,SP600
+HLIT,HLIT,Harmonic Inc.,Harmonic Inc.,Information Technology,SP600
+HLX,HLX,"Helix Energy Solutions Group, Inc.",Helix Energy Solutions Group,Energy,SP600
+HMN,HMN,Horace Mann Educators Corporation,Horace Mann Educators Corporation,Financials,SP600
+HNI,HNI,HNI Corporation,HNI Corporation,Industrials,SP600
+HOPE,HOPE,"Hope Bancorp, Inc.",Bank of Hope,Financials,SP600
+HP,HP,"Helmerich & Payne, Inc.",Helmerich & Payne,Energy,SP600
+HRMY,HRMY,"Harmony Biosciences Holdings, Inc.","Harmony Biosciences Holdings, Inc.",Health Care,SP600
+HSTM,HSTM,"HealthStream, Inc.","HealthStream, Inc.",Health Care,SP600
+HTH,HTH,Hilltop Holdings Inc.,Hilltop Holdings Inc.,Financials,SP600
+HTLD,HTLD,"Heartland Express, Inc.","Heartland Express, Inc.",Industrials,SP600
+HTO,HTO,H2O America,H2O America,Utilities,SP600
+HUBG,HUBG,"Hub Group, Inc.",Hub Group,Industrials,SP600
+HWKN,HWKN,"Hawkins, Inc.","Hawkins, Inc.",Materials,SP600
+HZO,HZO,MarineMax,MarineMax,Consumer Discretionary,SP600
+IART,IART,Integra Lifesciences Holdings,Integra LifeSciences,Health Care,SP600
+IBP,IBP,"Installed Building Products, Inc.","Installed Building Products, Inc.",Consumer Discretionary,SP600
+ICHR,ICHR,"Ichor Holdings, Ltd.","Ichor Holdings, Ltd.",Information Technology,SP600
+ICUI,ICUI,ICU Medical,ICU Medical,Health Care,SP600
+IIPR,IIPR,"Innovative Industrial Properties, Inc.","Innovative Industrial Properties, Inc.",Real Estate,SP600
+INDB,INDB,Independent Bank Corp.,Independent Bank Corp.,Financials,SP600
+INDV,INDV,Indivior,Indivior,Health Care,SP600
+INSP,INSP,"Inspire Medical Systems, Inc.","Inspire Medical Systems, Inc.",Health Care,SP600
+INSW,INSW,"International Seaways, Inc.","International Seaways, Inc.",Energy,SP600
+INVA,INVA,"Innoviva, Inc.","Innoviva, Inc.",Health Care,SP600
+INVX,INVX,"Innovex International, Inc.","Innovex International, Inc.",Energy,SP600
+IOSP,IOSP,"Innospec, Inc.",Innospec,Materials,SP600
+IPAR,IPAR,"Inter Parfums, Inc.","Inter Parfums, Inc.",Consumer Staples,SP600
+IRDM,IRDM,Iridium Communications,Iridium Communications,Communication Services,SP600
+ITGR,ITGR,Integer Holdings Corporation,Integer Holdings Corporation,Health Care,SP600
+ITRI,ITRI,"Itron, Inc.",Itron,Information Technology,SP600
+IVT,IVT,InvenTrust Properties,InvenTrust Properties,Real Estate,SP600
+JBGS,JBGS,JBG Smith,JBG Smith,Real Estate,SP600
+JBLU,JBLU,JetBlue,JetBlue,Industrials,SP600
+JBSS,JBSS,"John B. Sanfilippo & Son, Inc.","John B. Sanfilippo & Son, Inc.",Consumer Staples,SP600
+JBTM,JBTM,JBT Marel Corporation,JBT Corporation,Industrials,SP600
+JJSF,JJSF,J&J Snack Foods Corp.,J & J Snack Foods,Consumer Staples,SP600
+JOE,JOE,St. Joe Company,St. Joe Company,Real Estate,SP600
+JXN,JXN,"Jackson Financial, Inc.",Jackson National Life,Financials,SP600
+KAI,KAI,Kadant Inc.,Kadant,Industrials,SP600
+KALU,KALU,Kaiser Aluminum Corporation,Kaiser Aluminum,Materials,SP600
+KFY,KFY,Korn/Ferry International,Korn Ferry,Industrials,SP600
+KGS,KGS,"Kodiak Gas Services, Inc.","Kodiak Gas Services, Inc.",Energy,SP600
+KLIC,KLIC,"Kulicke and Soffa Industries, Inc.","Kulicke and Soffa Industries, Inc.",Information Technology,SP600
+KMPR,KMPR,Kemper Corporation,Kemper Corporation,Financials,SP600
+KMT,KMT,Kennametal,Kennametal,Industrials,SP600
+KMX,KMX,"CarMax, Inc.",CarMax,Consumer Discretionary,SP600
+KN,KN,Knowles Corporation,Knowles Corporation,Information Technology,SP600
+KNTK,KNTK,"Kinetik Holdings, Inc.","Kinetik Holdings, Inc.",Energy,SP600
+KOP,KOP,"Koppers Holdings, Inc.",Koppers,Materials,SP600
+KRMN,KRMN,Karman Holdings,Karman Holdings,Industrials,SP600
+KSS,KSS,Kohl's Corp.,Kohl's,Consumer Discretionary,SP600
+KTB,KTB,Kontoor Brands,Kontoor Brands,Consumer Discretionary,SP600
+KWR,KWR,Quaker Chemical Corporation,Quaker Chemical Corporation,Materials,SP600
+LAUR,LAUR,"Laureate Education, Inc.",Laureate Education,Consumer Discretionary,SP600
+LAZ,LAZ,Lazard,Lazard,Financials,SP600
+LBRT,LBRT,"Liberty Energy, Inc.","Liberty Energy, Inc.",Energy,SP600
+LCII,LCII,LCI Industries,LCI Industries,Consumer Discretionary,SP600
+LEG,LEG,Leggett & Platt,Leggett & Platt,Consumer Discretionary,SP600
+LEU,LEU,Centrus Energy Corp.,Centrus Energy,Energy,SP600
+LFST,LFST,Lifestance Health,Lifestance Health,Health Care,SP600
+LGIH,LGIH,LGI Homes,LGI Homes,Consumer Discretionary,SP600
+LIF,LIF,Life360,Life360,Information Technology,SP600
+LGND,LGND,"Ligand Pharmaceuticals, Inc.",Ligand Pharmaceuticals,Health Care,SP600
+LKFN,LKFN,Lakeland Financial,Lakeland Financial,Financials,SP600
+LKQ,LKQ,LKQ Corporation,LKQ Corporation,Consumer Discretionary,SP600
+LMAT,LMAT,LeMaitre Vascular,LeMaitre Vascular,Health Care,SP600
+LNC,LNC,Lincoln Financial,Lincoln Financial,Financials,SP600
+LNN,LNN,Lindsay Corporation,Lindsay Corporation,Materials,SP600
+LPG,LPG,Dorian LPG Ltd.,Dorian LPG Ltd.,Energy,SP600
+LQDA,LQDA,Liquidia Corporation,Liquidia Corporation,Health Care,SP600
+LQDT,LQDT,"Liquidity Services, Inc.",Liquidity Services,Industrials,SP600
+LRN,LRN,"Stride, Inc.","Stride, Inc.",Consumer Discretionary,SP600
+LTC,LTC,"LTC Properties, Inc.","LTC Properties, Inc.",Real Estate,SP600
+LTH,LTH,"Life Time Group Holdings, Inc.","Life Time Group Holdings, Inc.",Consumer Discretionary,SP600
+LUMN,LUMN,Lumen Technologies,Lumen Technologies,Communication Services,SP600
+LW,LW,Lamb Weston,Lamb Weston,Consumer Staples,SP600
+LXP,LXP,Lexington Realty Trust,Lexington Realty Trust,Real Estate,SP600
+LYFT,LYFT,"Lyft, Inc.",Lyft,Industrials,SP600
+LZ,LZ,"LegalZoom.com, Inc.",LegalZoom,Industrials,SP600
+LZB,LZB,"La-Z-Boy, Inc.",La-Z-Boy,Consumer Discretionary,SP600
+MAC,MAC,Macerich,Macerich,Real Estate,SP600
+MAN,MAN,ManpowerGroup,ManpowerGroup,Industrials,SP600
+MARA,MARA,"MARA Holdings, Inc.",Marathon Digital,Information Technology,SP600
+MATW,MATW,Matthews International Corporation,Matthews International Corporation,Consumer Discretionary,SP600
+MATX,MATX,"Matson, Inc.","Matson, Inc.",Industrials,SP600
+MBC,MBC,"MasterBrand, Inc.","MasterBrand, Inc.",Industrials,SP600
+MBGL,MBGL,"Mobility Global, Inc.","Mobility Global, Inc.",Industrials,SP600
+MBIN,MBIN,Merchants Bancorp,Merchants Bancorp,Financials,SP600
+MC,MC,Moelis & Company,Moelis & Company,Financials,SP600
+MCRI,MCRI,"Monarch Casino & Resort, Inc.","Monarch Casino & Resort, Inc.",Consumer Discretionary,SP600
+MCY,MCY,Mercury General,Mercury General,Financials,SP600
+MD,MD,Pediatrix Medical Group,Pediatrix Medical Group,Health Care,SP600
+MDU,MDU,"MDU Resources Group, Inc.",MDU Resources,Utilities,SP600
+MFP,MFP,"Midera Food Processing, Inc.","Midera Food Processing, Inc.",Industrials,SP600
+MGEE,MGEE,"MGE Energy, Inc.",MGE Energy,Utilities,SP600
+MGY,MGY,"Magnolia Oil & Gas, Corp.","Magnolia Oil & Gas, Corp.",Energy,SP600
+MHK,MHK,Mohawk Industries,Mohawk Industries,Consumer Discretionary,SP600
+MHO,MHO,"M/I Homes, Inc.","M/I Homes, Inc.",Consumer Discretionary,SP600
+MIR,MIR,"Mirion Technologies, Inc.","Mirion Technologies, Inc.",Information Technology,SP600
+MKTX,MKTX,MarketAxess,MarketAxess,Financials,SP600
+MLKN,MLKN,"MillerKnoll, Inc.",MillerKnoll,Industrials,SP600
+MMI,MMI,"Marcus & Millichap, Inc.",Marcus & Millichap,Real Estate,SP600
+MMSI,MMSI,"Merit Medical Systems, Inc.","Merit Medical Systems, Inc.",Health Care,SP600
+MPT,MPT,Medical Properties Trust,Medical Properties Trust,Real Estate,SP600
+MRCY,MRCY,Mercury Systems,Mercury Systems,Industrials,SP600
+MRP,MRP,"Millrose Properties, Inc.","Millrose Properties, Inc.",Real Estate,SP600
+MRTN,MRTN,"Marten Transport, Ltd.","Marten Transport, Ltd.",Industrials,SP600
+MSEX,MSEX,Middlesex Water Company,Middlesex Water Company,Utilities,SP600
+MSGK,MSGK,MSG Knickerbockers Corp.,Madison Square Garden Sports,Communication Services,SP600
+MTCH,MTCH,Match Group,Match Group,Communication Services,SP600
+MTH,MTH,Meritage Homes Corporation,Meritage Homes Corporation,Consumer Discretionary,SP600
+MTRN,MTRN,Materion Corp.,Materion,Materials,SP600
+MTUS,MTUS,Metallus Inc,Metallus Inc,Materials,SP600
+MTX,MTX,Minerals Technologies,Minerals Technologies,Materials,SP600
+MWA,MWA,Mueller Water Products,Mueller Water Products,Industrials,SP600
+MXL,MXL,"MaxLinear, Inc.",MaxLinear,Information Technology,SP600
+MYRG,MYRG,"MYR Group, Inc.","MYR Group, Inc.",Industrials,SP600
+NABL,NABL,"N-able, Inc.","N-able, Inc.",Information Technology,SP600
+NATL,NATL,NCR Atleos,NCR Atleos,Financials,SP600
+NAVI,NAVI,Navient,Navient,Financials,SP600
+NBHC,NBHC,National Bank Holdings Corporation,National Bank Holdings Corporation,Financials,SP600
+NBTB,NBTB,"NBT Bancorp, Inc.",NBT Bank,Financials,SP600
+NE,NE,Noble Corporation,Noble Corporation,Energy,SP600
+NEO,NEO,"NeoGenomics Laboratories, Inc.",NeoGenomics,Health Care,SP600
+NEOG,NEOG,Neogen,Neogen,Health Care,SP600
+NGVT,NGVT,"Ingevity, Corp.","Ingevity, Corp.",Materials,SP600
+NHC,NHC,"National Healthcare, Corp.",National Healthcare,Health Care,SP600
+NHI,NHI,"National Health Investors, Inc.","National Health Investors, Inc.",Real Estate,SP600
+NIC,NIC,Nicolet Bankshares,Nicolet Bankshares,Financials,SP600
+NMIH,NMIH,"NMI Holdings, Inc.","NMI Holdings, Inc.",Financials,SP600
+NOG,NOG,"Northern Oil and Gas, Inc.","Northern Oil and Gas, Inc.",Energy,SP600
+NPK,NPK,"National Presto Industries, Inc.",National Presto Industries,Industrials,SP600
+NPO,NPO,"EnPro Industries, Inc.",EnPro Industries,Industrials,SP600
+NSIT,NSIT,"Insight Enterprises, Inc.",Insight Enterprises,Industrials,SP600
+NSP,NSP,Insperity,Insperity,Industrials,SP600
+NSSC,NSSC,Napco Security Technologies,Napco Security Technologies,Information Technology,SP600
+NTCT,NTCT,"NETSCOUT Systems, Inc.",NetScout Systems,Information Technology,SP600
+NTST,NTST,NETSTREIT Corp.,NETSTREIT Corp.,Real Estate,SP600
+NWBI,NWBI,"Northwest Bancshares, Inc.",Northwest Bank,Financials,SP600
+NWL,NWL,Newell Brands,Newell Brands,Consumer Discretionary,SP600
+NWN,NWN,NW Natural,NW Natural,Utilities,SP600
+NX,NX,Quanex Building Products Corporation,Quanex Building Products Corporation,Industrials,SP600
+NXRT,NXRT,"NexPoint Residential Trust, Inc.","NexPoint Residential Trust, Inc.",Real Estate,SP600
+OFG,OFG,OFG Bancorp,OFG Bancorp,Financials,SP600
+OGN,OGN,Organon & Co.,Organon & Co.,Health Care,SP600
+OI,OI,"O-I Glass, Inc.",O-I Glass,Materials,SP600
+OII,OII,"Oceaneering International, Inc.",Oceaneering International,Energy,SP600
+OMCL,OMCL,Omnicell,Omnicell,Health Care,SP600
+OPLN,OPLN,"OPENLANE, Inc.","OPENLANE, Inc.",Industrials,SP600
+OSIS,OSIS,"OSI Systems, Inc.",OSI Systems,Information Technology,SP600
+OSW,OSW,OneSpaWorld Holdings Limited,OneSpaWorld Holdings Limited,Consumer Discretionary,SP600
+OTTR,OTTR,Otter Tail Corporation,Otter Tail Corporation,Utilities,SP600
+OUT,OUT,Outfront Media,Outfront Media,Real Estate,SP600
+PAHC,PAHC,Phibro Animal Health,Phibro Animal Health,Health Care,SP600
+PARR,PARR,"Par Pacific Holdings, Inc.",Par Pacific Holdings,Energy,SP600
+PAYC,PAYC,Paycom,Paycom,Industrials,SP600
+PAYO,PAYO,Payoneer Global Inc.,Payoneer,Financials,SP600
+PATK,PATK,"Patrick Industries, Inc.","Patrick Industries, Inc.",Consumer Discretionary,SP600
+PBH,PBH,Prestige Consumer Healthcare,Prestige Consumer Healthcare,Health Care,SP600
+PBI,PBI,"Pitney Bowes, Inc.",Pitney Bowes,Industrials,SP600
+PCRX,PCRX,"Pacira BioSciences, Inc.","Pacira BioSciences, Inc.",Health Care,SP600
+PDFS,PDFS,"PDF Solutions, Inc.",PDF Solutions,Information Technology,SP600
+PEB,PEB,Pebblebrook Hotel Trust,Pebblebrook Hotel Trust,Real Estate,SP600
+PECO,PECO,Phillips Edison & Company,Phillips Edison & Company,Real Estate,SP600
+PENG,PENG,"Penguin Solutions, Inc.",Penguin Solutions,Information Technology,SP600
+PENN,PENN,Penn Entertainment,Penn Entertainment,Consumer Discretionary,SP600
+PFBC,PFBC,Preferred Bank,Preferred Bank,Financials,SP600
+PFS,PFS,"Provident Financial Services, Inc.",Provident Bank of New Jersey,Financials,SP600
+PGNY,PGNY,"Progyny, Inc.",Progyny,Health Care,SP600
+PHIN,PHIN,"PHINIA, Inc.","PHINIA, Inc.",Consumer Discretionary,SP600
+PI,PI,"Impinj, Inc.",Impinj,Information Technology,SP600
+PIPR,PIPR,Piper Sandler Companies,Piper Sandler Companies,Financials,SP600
+PJT,PJT,"PJT Partners, Inc.",PJT Partners,Financials,SP600
+PLAB,PLAB,"Photronics, Inc.",Photronics Inc,Information Technology,SP600
+PLMR,PLMR,"Palomar Holdings, Inc.","Palomar Holdings, Inc.",Financials,SP600
+PLUS,PLUS,"ePlus, Inc.",EPlus,Information Technology,SP600
+PLXS,PLXS,Plexus Corp.,Plexus Corp.,Information Technology,SP600
+PMT,PMT,PennyMac Mortgage Investment Trust,PennyMac Mortgage Investment Trust,Real Estate,SP600
+POOL,POOL,Pool Corporation,Pool Corporation,Consumer Discretionary,SP600
+POWI,POWI,Power Integrations,Power Integrations,Information Technology,SP600
+POWL,POWL,"Powell Industries, Inc.",Powell Industries,Industrials,SP600
+PPLI,PPLI,People Inc.,IAC Inc.,Communication Services,SP600
+PRDO,PRDO,Perdoceo Education Corp.,Career Education Corporation,Consumer Discretionary,SP600
+PRG,PRG,"PROG Holdings, Inc.","PROG Holdings, Inc.",Financials,SP600
+PRGO,PRGO,Perrigo,Perrigo,Health Care,SP600
+PRGS,PRGS,Progress Software Corporation,Progress Software,Information Technology,SP600
+PRIM,PRIM,Primoris Services Corporation,Primoris Services Corporation,Industrials,SP600
+PRKS,PRKS,United Parks & Resorts,United Parks & Resorts,Consumer Discretionary,SP600
+PRLB,PRLB,Protolabs,Protolabs,Industrials,SP600
+PRSU,PRSU,"Pursuit Attractions & Hospitality, Inc.",Viad,Consumer Discretionary,SP600
+PRVA,PRVA,"Privia Health Group, Inc.","Privia Health Group, Inc.",Health Care,SP600
+PSMT,PSMT,PriceSmart,PriceSmart,Consumer Staples,SP600
+PTCT,PTCT,"PTC Therapeutics, Inc.",PTC Therapeutics,Health Care,SP600
+PTEN,PTEN,"Patterson-UTI Energy, Inc.",Patterson-UTI,Energy,SP600
+PTGX,PTGX,"Protagonist Therapeutics, Inc.","Protagonist Therapeutics, Inc.",Health Care,SP600
+PTON,PTON,"Peloton Interactive, Inc.",Peloton Interactive,Consumer Discretionary,SP600
+PZZA,PZZA,Papa John's Pizza,Papa John's Pizza,Consumer Discretionary,SP600
+QDEL,QDEL,QuidelOrtho,QuidelOrtho,Health Care,SP600
+QNST,QNST,"QuinStreet, Inc.",QuinStreet,Communication Services,SP600
+QRVO,QRVO,Qorvo,Qorvo,Information Technology,SP600
+QTWO,QTWO,"Q2 Holdings, Inc.","Q2 Holdings, Inc.",Information Technology,SP600
+RAMP,RAMP,"LiveRamp Holdings, Inc.",LiveRamp,Information Technology,SP600
+RAL,RAL,Ralliant Corp,Ralliant Corp,Information Technology,SP600
+RCUS,RCUS,"Arcus Biosciences, Inc.","Arcus Biosciences, Inc.",Health Care,SP600
+RDN,RDN,"Radian Group, Inc.",Radian Group,Financials,SP600
+RDNT,RDNT,"RadNet, Inc.",RadNet,Health Care,SP600
+RELY,RELY,Remitly,Remitly,Financials,SP600
+RES,RES,"RPC, Inc.","RPC, Inc.",Energy,SP600
+REYN,REYN,Reynolds Consumer Products,Reynolds Consumer Products,Consumer Staples,SP600
+REX,REX,REX American Resources Corporation,REX American Resources,Energy,SP600
+REZI,REZI,"Resideo Technologies, Inc.","Resideo Technologies, Inc.",Industrials,SP600
+RHI,RHI,Robert Half,Robert Half,Industrials,SP600
+RHP,RHP,Ryman Hospitality Properties,Ryman Hospitality Properties,Real Estate,SP600
+RITM,RITM,Rithm Capital,Rithm Capital,Financials,SP600
+RNG,RNG,"RingCentral, Inc.",RingCentral,Information Technology,SP600
+RNST,RNST,Renasant Corp.,Renasant Bank,Financials,SP600
+ROAD,ROAD,"Construction Partners, Inc.","Construction Partners, Inc.",Industrials,SP600
+ROCK,ROCK,"Gibraltar Industries, Inc.","Gibraltar Industries, Inc.",Industrials,SP600
+ROG,ROG,Rogers Corporation,Rogers Corporation,Information Technology,SP600
+RRR,RRR,"Red Rock Resorts, Inc.","Red Rock Resorts, Inc.",Consumer Discretionary,SP600
+RSI,RSI,"Rush Street Interactive, Inc.","Rush Street Interactive, Inc.",Consumer Discretionary,SP600
+RUN,RUN,Sunrun,Sunrun,Industrials,SP600
+RUSHA,RUSHA,Rush Enterprises,Rush Enterprises,Industrials,SP600
+RXO,RXO,"RXO, Inc.","RXO, Inc.",Industrials,SP600
+SAFE,SAFE,"Safehold, Inc.","Safehold, Inc.",Real Estate,SP600
+SABR,SABR,Sabre,Sabre Corporation,Consumer Discretionary,SP600
+SAFT,SAFT,"Safety Insurance Group, Inc.","Safety Insurance Group, Inc.",Financials,SP600
+SAH,SAH,"Sonic Automotive, Inc.",Sonic Automotive,Consumer Discretionary,SP600
+SBCF,SBCF,Seacoast Banking Corporation of Florida,Seacoast Banking Corporation of Florida,Financials,SP600
+SBH,SBH,"Sally Beauty Holdings, Inc.",Sally Beauty Holdings,Consumer Discretionary,SP600
+SBSI,SBSI,"Southside Bancshares, Inc.","Southside Bancshares, Inc.",Financials,SP600
+SCHL,SCHL,Scholastic Corporation,Scholastic Corporation,Consumer Discretionary,SP600
+SCL,SCL,Stepan Company,Stepan Company,Materials,SP600
+SCSC,SCSC,"ScanSource, Inc.","ScanSource, Inc.",Information Technology,SP600
+SDGR,SDGR,"Schrödinger, Inc.","Schrödinger, Inc.",Health Care,SP600
+SEDG,SEDG,SolarEdge,SolarEdge,Information Technology,SP600
+SEI,SEI,"Solaris Energy Infrastructure, Inc.","Solaris Energy Infrastructure, Inc.",Energy,SP600
+SEZL,SEZL,Sezzle,Sezzle,Financials,SP600
+SFBS,SFBS,"ServisFirst Bancshares, Inc.","ServisFirst Bancshares, Inc.",Financials,SP600
+SFNC,SFNC,Simmons First National Corporation,Simmons Bank,Financials,SP600
+SHAK,SHAK,"Shake Shack, Inc.",Shake Shack,Consumer Discretionary,SP600
+SHEN,SHEN,Shenandoah Telecommunications Co,Shentel,Communication Services,SP600
+SHO,SHO,"Sunstone Hotel Investors, Inc.","Sunstone Hotel Investors, Inc.",Real Estate,SP600
+SHOO,SHOO,"Steven Madden, Ltd.",Steve Madden (company),Consumer Discretionary,SP600
+SIG,SIG,Signet Jewelers,Signet Jewelers,Consumer Discretionary,SP600
+SKT,SKT,"Tanger Factory Outlet Centers, Inc.",Tanger Factory Outlet Centers,Real Estate,SP600
+SKY,SKY,"Champion Homes, Inc.",Champion Homes,Consumer Discretionary,SP600
+SKYW,SKYW,"SkyWest, Inc.","SkyWest, Inc.",Industrials,SP600
+SLG,SLG,SL Green Realty,SL Green Realty,Real Estate,SP600
+SLVM,SLVM,Sylvamo Corp.,Sylvamo Corp.,Materials,SP600
+SM,SM,SM Energy Company,SM Energy,Energy,SP600
+SMP,SMP,"Standard Motor Products, Inc.",Standard Motor Products,Consumer Discretionary,SP600
+SMPL,SMPL,Simply Good Foods Company,Simply Good Foods Company,Consumer Staples,SP600
+SNDR,SNDR,Schneider National,Schneider National,Industrials,SP600
+SNEX,SNEX,StoneX Group Inc.,StoneX Group Inc.,Financials,SP600
+SONO,SONO,"Sonos, Inc.",Sonos,Consumer Discretionary,SP600
+SPHR,SPHR,Sphere Entertainment,Sphere Entertainment,Communication Services,SP600
+SPNT,SPNT,SiriusPoint Ltd.,SiriusPoint Ltd.,Financials,SP600
+SPSC,SPSC,"SPS Commerce, Inc.",SPS Commerce,Information Technology,SP600
+SRPT,SRPT,Sarepta Therapeutics,Sarepta Therapeutics,Health Care,SP600
+STAA,STAA,STAAR Surgical Company,STAAR Surgical Company,Health Care,SP600
+STBA,STBA,"S&T Bancorp, Inc.","S&T Bancorp, Inc.",Financials,SP600
+STC,STC,Stewart Information Services Corporation,Stewart Information Services Corporation,Financials,SP600
+STEP,STEP,StepStone Group,StepStone Group,Financials,SP600
+STRA,STRA,"Strategic Education, Inc.","Strategic Education, Inc.",Consumer Discretionary,SP600
+SUPN,SUPN,"Supernus, Inc.","Supernus, Inc.",Health Care,SP600
+SXI,SXI,Standex International Corporation,Standex International,Industrials,SP600
+SXT,SXT,Sensient Technologies,Sensient Technologies,Materials,SP600
+TALO,TALO,"Talos Energy, Inc.",Talos Energy,Energy,SP600
+TBBK,TBBK,"The Bancorp, Inc.","The Bancorp, Inc.",Financials,SP600
+TDC,TDC,Teradata,Teradata,Information Technology,SP600
+TDS,TDS,"Telephone and Data Systems, Inc.",Telephone and Data Systems,Communication Services,SP600
+TDW,TDW,"Tidewater, Inc.","Tidewater, Inc.",Energy,SP600
+TFIN,TFIN,"Triumph Bancorp, Inc.","Triumph Bancorp, Inc.",Financials,SP600
+TFX,TFX,Teleflex,Teleflex,Health Care,SP600
+TGTX,TGTX,"TG Therapeutics, Inc.","TG Therapeutics, Inc.",Health Care,SP600
+THRM,THRM,Gentherm Incorporated,Gentherm Incorporated,Consumer Discretionary,SP600
+TILE,TILE,"Interface, Inc.","Interface, Inc.",Industrials,SP600
+TMDX,TMDX,"TransMedics Group, Inc.","TransMedics Group, Inc.",Health Care,SP600
+TNC,TNC,Tennant Company,Tennant Company,Industrials,SP600
+TNDM,TNDM,Tandem Diabetes Care,Tandem Diabetes Care,Health Care,SP600
+TPC,TPC,Tutor Perini Corporation,Tutor Perini,Industrials,SP600
+TR,TR,"Tootsie Roll Industries, Inc.",Tootsie Roll Industries,Consumer Staples,SP600
+TRIP,TRIP,TripAdvisor,TripAdvisor,Communication Services,SP600
+TRMK,TRMK,Trustmark Corp.,Trustmark Bank,Financials,SP600
+TRN,TRN,"Trinity Industries, Inc.",Trinity Industries,Industrials,SP600
+TRNO,TRNO,Terreno Realty Corporation,Terreno Realty Corporation,Real Estate,SP600
+TRST,TRST,TrustCo Bank Corp NY,TrustCo Bank,Financials,SP600
+TRUP,TRUP,Trupanion,Trupanion,Financials,SP600
+UA,UA,Under Armour,Under Armour,Consumer Discretionary,SP600
+UAA,UAA,Under Armour,Under Armour,Consumer Discretionary,SP600
+UCB,UCB,"United Community Banks, Inc.",United Community Bank,Financials,SP600
+UCTT,UCTT,"Ultra Clean Holdings, Inc.","Ultra Clean Holdings, Inc.",Information Technology,SP600
+UE,UE,Urban Edge Properties,Urban Edge Properties,Real Estate,SP600
+UFCS,UFCS,"United Fire Group, Inc.","United Fire Group, Inc.",Financials,SP600
+UFPT,UFPT,"UFP Technologies, Inc.",UFP Technologies,Health Care,SP600
+UNF,UNF,UniFirst Corporation,UniFirst,Industrials,SP600
+UNFI,UNFI,United Natural Foods Inc,United Natural Foods,Consumer Staples,SP600
+UNIT,UNIT,Uniti Group,Uniti Group,Communication Services,SP600
+UPBD,UPBD,"Upbound Group, Inc.","Upbound Group, Inc.",Consumer Discretionary,SP600
+UPWK,UPWK,"Upwork, Inc.",Upwork,Industrials,SP600
+URBN,URBN,"Urban Outfitters, Inc.",Urban Outfitters,Consumer Discretionary,SP600
+USLM,USLM,"United States Lime & Minerals, Inc.","United States Lime & Minerals, Inc.",Materials,SP600
+USPH,USPH,"U.S. Physical Therapy, Inc.","U.S. Physical Therapy, Inc.",Health Care,SP600
+UTI,UTI,Universal Technical Institute,Universal Technical Institute,Consumer Discretionary,SP600
+UTL,UTL,Unitil Corporation,Unitil Corporation,Utilities,SP600
+UVV,UVV,Universal Corporation,Universal Corporation,Consumer Staples,SP600
+VAC,VAC,Marriott Vacations Worldwide,Marriott Vacations Worldwide Corporation,Consumer Discretionary,SP600
+VCEL,VCEL,Vericel,Vericel,Health Care,SP600
+VCTR,VCTR,"Victory Capital Holdings, Inc.",Victory Capital,Financials,SP600
+VCYT,VCYT,"Veracyte, Inc.","Veracyte, Inc.",Health Care,SP600
+VECO,VECO,Veeco Instruments Inc.,Veeco,Information Technology,SP600
+VGNT,VGNT,Versigent PLC,Versigent PLC,Consumer Discretionary,SP600
+VIR,VIR,"Vir Biotechnology, Inc.","Vir Biotechnology, Inc.",Health Care,SP600
+VIRT,VIRT,"Virtu Financial, Inc.",Virtu Financial,Financials,SP600
+VRRM,VRRM,Verra Mobility Corporation,Verra Mobility Corporation,Industrials,SP600
+VRTS,VRTS,"Virtus Investment Partners, Inc.",Virtus Investment Partners,Financials,SP600
+VSAT,VSAT,"Viasat, Inc.",Viasat (American company),Information Technology,SP600
+VSEC,VSEC,VSE Corporation,VSE Corporation,Industrials,SP600
+VSH,VSH,Vishay Intertechnology,Vishay Intertechnology,Information Technology,SP600
+VSNT,VSNT,"Versant Media Group, Inc.","Versant Media Group, Inc.",Communication Services,SP600
+VSTS,VSTS,Vestis,Vestis,Industrials,SP600
+VSXY,VSXY,Victoria's Secret,Victoria's Secret,Consumer Discretionary,SP600
+VTOL,VTOL,Bristow Group Inc.,Bristow Group Inc.,Energy,SP600
+VVX,VVX,"V2X, Inc.","V2X, Inc.",Industrials,SP600
+VYX,VYX,NCR Voyix,NCR Voyix,Information Technology,SP600
+WABC,WABC,Westamerica Bank,Westamerica Bank,Financials,SP600
+WAFD,WAFD,"WaFd, Inc.",WaFd Bank,Financials,SP600
+WAY,WAY,Waystar Holding Corp,Waystar Holding Corp,Health Care,SP600
+WD,WD,"Walker & Dunlop, Inc.",Walker & Dunlop,Financials,SP600
+WDFC,WDFC,WD-40 Company,WD-40 Company,Consumer Staples,SP600
+WEN,WEN,The Wendy's Company,The Wendy's Company,Consumer Discretionary,SP600
+WERN,WERN,Werner Enterprises,Werner Enterprises,Industrials,SP600
+WGO,WGO,"Winnebago Industries, Inc.",Winnebago Industries,Consumer Discretionary,SP600
+WHD,WHD,"Cactus, Inc.","Cactus, Inc.",Energy,SP600
+WINA,WINA,Winmark,Winmark,Consumer Discretionary,SP600
+WKC,WKC,World Kinect Corporation,World Kinect Corporation,Energy,SP600
+WLY,WLY,John Wiley & Sons,Wiley (publisher),Communication Services,SP600
+WOR,WOR,Worthington Enterprises,Worthington Industries,Industrials,SP600
+WRBY,WRBY,Warby Parker,Warby Parker,Consumer Discretionary,SP600
+WRLD,WRLD,World Acceptance Corporation,World Acceptance Corporation,Financials,SP600
+WS,WS,Worthington Steel,Worthington Steel,Materials,SP600
+WSBC,WSBC,WesBanco,WesBanco,Financials,SP600
+WSC,WSC,WillScot Holdings Corp.,WillScot Holdings Corp.,Industrials,SP600
+WSFS,WSFS,WSFS Financial Corporation,WSFS Bank,Financials,SP600
+WT,WT,"WisdomTree Investments, Inc.",WisdomTree Investments,Financials,SP600
+WU,WU,Western Union,Western Union,Financials,SP600
+WWW,WWW,"Wolverine World Wide, Inc.",Wolverine World Wide,Consumer Discretionary,SP600
+XHR,XHR,"Xenia Hotels & Resorts, Inc.",Xenia Hotels & Resorts,Real Estate,SP600
+XNCR,XNCR,Xencor Inc,Xencor Inc,Health Care,SP600
+XPEL,XPEL,"XPEL, Inc.","XPEL, Inc.",Consumer Discretionary,SP600
+YELP,YELP,"Yelp, Inc.",Yelp,Communication Services,SP600
+YOU,YOU,"Clear Secure, Inc.",Clear Secure,Information Technology,SP600
+ZD,ZD,Ziff Davis,Ziff Davis,Communication Services,SP600
+ZWS,ZWS,Zurn Elkay Water Solutions Corp.,Zurn Elkay Water Solutions Corp.,Industrials,SP600
