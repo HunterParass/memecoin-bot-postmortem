@@ -34,7 +34,7 @@ def main():
         L.append(row(k, s))
     L += ['', '## Calendar-year returns, scored window', '', '| Year | ' + ' | '.join(
         ['BRK10', 'TOP5', 'BEST', 'CONSENSUS', 'SPY']) + ' |', '|---|---|---|---|---|---|']
-    years = sorted(R['context']['SPY_2016']['years'])
+    years = [y for y in sorted(R['context']['SPY_2016']['years']) if int(y) >= 2016]
     for y in years:
         cells = [pc(R['tests'][t]['years'].get(y)) for t in ('BRK10', 'TOP5', 'BEST', 'CONSENSUS')]
         L.append(f"| {y} | " + ' | '.join(cells) + f" | {pc(R['context']['SPY_2016']['years'].get(y))} |")
@@ -68,7 +68,9 @@ def main():
                  f"{p['over_700_slot_median']:.0f} |")
     L += ['', '## Mapping (holdings slots: priced, or held as SPY because...)', '']
     for t, c in R['counts'].items():
-        L.append(f"- {t}: {c['mapping']}; most often unmapped: " +
+        n = sum(c['mapping'].values())
+        u = n - c['mapping'].get('ok', 0) - c['mapping'].get('ok_alt_ticker', 0)
+        L.append(f"- {t}: {u} of {n} slots ({100 * u / n:.1f}%) held as SPY; {c['mapping']}; most often: " +
                  ', '.join(f'{n} ({k})' for n, k in c['unmapped_top'][:8]))
     e = R['exits_top5']
     L += ['', f"## Exits: of {e['next_known']} copied top-5 positions with a next 13F, {e['gone']} "
