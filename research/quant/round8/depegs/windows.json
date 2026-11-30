@@ -1,0 +1,170 @@
+[
+{
+"source": "coinbase",
+"product": "USDT-USD",
+"file": "cb-USDT-USD-20180129.json",
+"start": "2018-01-26 00:00:00",
+"end": "2018-02-09 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "USDT-USD",
+"file": "cb-USDT-USD-20181014.json",
+"start": "2018-10-11 00:00:00",
+"end": "2018-10-25 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "USDT-USD",
+"file": "cb-USDT-USD-20190427.json",
+"start": "2019-04-24 00:00:00",
+"end": "2019-05-08 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "PAX-USD",
+"file": "cb-PAX-USD-20210105.json",
+"start": "2021-01-02 00:00:00",
+"end": "2021-01-16 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "UST-USD",
+"file": "cb-UST-USD-20210118.json",
+"start": "2021-01-15 00:00:00",
+"end": "2021-01-29 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "GUSD-USD",
+"file": "cb-GUSD-USD-20210226.json",
+"start": "2021-02-23 00:00:00",
+"end": "2021-03-09 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "GUSD-USD",
+"file": "cb-GUSD-USD-20210323.json",
+"start": "2021-03-20 00:00:00",
+"end": "2021-04-03 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "UST-USD",
+"file": "cb-UST-USD-20210521.json",
+"start": "2021-05-18 00:00:00",
+"end": "2021-06-01 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "GUSD-USD",
+"file": "cb-GUSD-USD-20210802.json",
+"start": "2021-07-30 00:00:00",
+"end": "2021-08-13 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "UST-USD",
+"file": "cb-UST-USD-20220510.json",
+"start": "2022-05-07 00:00:00",
+"end": "2022-05-21 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "DAI-USD",
+"file": "cb-DAI-USD-20230312.json",
+"start": "2023-03-09 00:00:00",
+"end": "2023-03-23 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "GUSD-USD",
+"file": "cb-GUSD-USD-20230312.json",
+"start": "2023-03-09 00:00:00",
+"end": "2023-03-23 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "USDS-USD",
+"file": "cb-USDS-USD-20241001.json",
+"start": "2024-09-28 00:00:00",
+"end": "2024-10-12 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "USDS-USD",
+"file": "cb-USDS-USD-20241117.json",
+"start": "2024-11-14 00:00:00",
+"end": "2024-11-28 00:00:00"
+},
+{
+"source": "coinbase",
+"product": "UST-USD",
+"file": "big-cb-UST-USD.json",
+"start": "2022-05-05",
+"end": "2022-05-21"
+},
+{
+"source": "coinbase",
+"product": "USDT-USD",
+"file": "big-cb-USDT-USD-2022.json",
+"start": "2022-05-05",
+"end": "2022-05-21"
+},
+{
+"source": "coinbase",
+"product": "USDT-USD",
+"file": "big-cb-USDT-USD-2023.json",
+"start": "2023-03-08",
+"end": "2023-03-16"
+},
+{
+"source": "coinbase",
+"product": "DAI-USD",
+"file": "big-cb-DAI-USD-2023.json",
+"start": "2023-03-08",
+"end": "2023-03-16"
+},
+{
+"source": "kraken",
+"product": "USDCUSD",
+"file": "big-kr-USDCUSD-2023.json",
+"start": "2023-03-09",
+"end": "2023-03-15"
+},
+{
+"source": "kraken",
+"product": "USTUSD",
+"file": "big-kr-USTUSD-2022.json",
+"start": "2022-05-07",
+"end": "2022-05-08"
+},
+{
+"source": "curve",
+"file": "big-curve-USDC-USDT-2023.json",
+"start": "2000-01-01",
+"end": "2000-01-02",
+"url": "https://prices.curve.finance/v1/ohlc/ethereum/0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7?main_token=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48&reference_token=0xdAC17F958D2ee523a2206206994597C13D831ec7&agg_number=1&agg_units=hour&start=1678233600&end=1678924800"
+},
+{
+"source": "curve",
+"file": "big-curve-DAI-USDT-2023.json",
+"start": "2000-01-01",
+"end": "2000-01-02",
+"url": "https://prices.curve.finance/v1/ohlc/ethereum/0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7?main_token=0x6B175474E89094C44Da98b954EedeAC495271d0F&reference_token=0xdAC17F958D2ee523a2206206994597C13D831ec7&agg_number=1&agg_units=hour&start=1678233600&end=1678924800"
+},
+{
+"source": "curve",
+"file": "big-curve-USDT-USDC-2022.json",
+"start": "2000-01-01",
+"end": "2000-01-02",
+"url": "https://prices.curve.finance/v1/ohlc/ethereum/0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7?main_token=0xdAC17F958D2ee523a2206206994597C13D831ec7&reference_token=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48&agg_number=1&agg_units=hour&start=1651708800&end=1653091200"
+},
+{
+"source": "curve",
+"file": "big-curve-UST-3CRV-2022.json",
+"start": "2000-01-01",
+"end": "2000-01-02",
+"url": "https://prices.curve.finance/v1/ohlc/ethereum/0xCEAF7747579696A2F0bb206a14210e3c9e6fB269?main_token=0xa693B19d2931d498c5B318dF961919BB4aee87a5&reference_token=0x6c3F90f043a72FA612cbac8115EE7e52BDe6E490&agg_number=1&agg_units=hour&start=1651708800&end=1653091200"
+}
+]
