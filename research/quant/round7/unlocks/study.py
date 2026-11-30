@@ -468,7 +468,8 @@ def main():
         if len(tr) >= 20:
             G = np.array([t["G"] for t in tr])
             dev = np.abs(G - np.median(G))
-            keep = [t for t, dv in zip(tr, dev) if dv <= np.quantile(dev, 0.99)]
+            drop = set(np.argsort(-dev, kind="stable")[: math.ceil(0.01 * len(tr))])  # by rank: ties (e.g. -100%
+            keep = [t for j, t in enumerate(tr) if j not in drop]  # liquidations) must not keep everything
             sens[name]["dropping the 1% most extreme trades"] = summarize(D, keep, 7, rule)
     out["sensitivities"] = sens
     # comparisons over the scored span (close of 2024-11-30 to close of 2026-11-29)
