@@ -14,7 +14,8 @@
    fast: only 2% of copied positions were gone by the next quarter end. The copied stocks simply did a bit worse than
    random S&P 500 stocks (+11.6% a year), with falls as deep or deeper (-34% to -43% in 2020; SPY -34%).
 4. **Even with Buffett.** Berkshire's own share (BRK-B) made +14.5% a year, about SPY's +14.2%. Copying its top 10
-   (equal amounts) made +9.9%; copying them in Berkshire's own proportions (heavy in Apple from 2017) +13.0%. Still behind SPY.
+   (equal amounts) made +9.9%; copying them in Berkshire's own proportions (heavy in Apple from 2017) +13.0%.
+   Still behind SPY.
 5. **Against our other options:** an S&P 500 index fund did better with one purchase and no work. BTC made +57% a
    year since 2016 (with an 83% fall); staking SOL adds about 5% a year; the memecoin rule loses about 5% a trade.
    Copying 13Fs sits well above the memecoin rule and below plain SPY.
