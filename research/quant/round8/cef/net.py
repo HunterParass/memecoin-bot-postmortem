@@ -6,6 +6,7 @@ data.sec.gov are used. Nasdaq's public API (api.nasdaq.com) wants an Accept head
 import json
 import os
 import ssl
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -41,10 +42,26 @@ def get(url, tries=5, pause=1.1, ok404=False, timeout=120, accept=None):
     raise RuntimeError(f"failed: {url}")
 
 
+def curl(url, tries=4, pause=1.1, timeout=150, accept="application/json"):
+    """Bytes of url fetched with curl (Nasdaq's API answers curl but 403s Python's own client; same User-Agent)."""
+    for i in range(tries):
+        wait = _last[0] + pause - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        _last[0] = time.time()
+        r = subprocess.run(["curl", "-s", "-m", str(timeout), "-A", UA, "-H", f"Accept: {accept}",
+                            "-w", "\n%{http_code}", url], capture_output=True)
+        body, _, code = r.stdout.rpartition(b"\n")
+        if r.returncode == 0 and code == b"200":
+            return body
+        print(f"retry {i + 1}: {url}: curl {r.returncode} HTTP {code.decode(errors='replace')}", file=sys.stderr)
+        time.sleep(10 * (i + 1))
+    raise RuntimeError(f"failed: {url}")
+
+
 def nasdaq(path, **params):
     """Parsed JSON from api.nasdaq.com (path like 'quote/XADEX/historical')."""
-    url = f"https://api.nasdaq.com/api/{path}?" + urllib.parse.urlencode(params)
-    return json.loads(get(url, accept="application/json", timeout=150))
+    return json.loads(curl(f"https://api.nasdaq.com/api/{path}?" + urllib.parse.urlencode(params)))
 
 
 def efts(params):
