@@ -79,6 +79,13 @@ class KMarket:
         return None if q is None else (q[0] + q[1]) / 2
 
 
+def buyable(m, side, t):
+    """Kalshi shows an ask of 1.00 when nobody sells YES and a bid of 0 when nobody buys it (so nobody sells NO
+    below 1.00): no trade then. Added after the first Kalshi run, which had counted those as 0% bets."""
+    b, a_ = m.quote(t)
+    return a_ < 0.995 if side == 1 else b > 0.005
+
+
 def ksettle(m, side, t, mid, mode, hold=None):
     b, a_ = m.quote(t)
     if mode == "gross":
@@ -148,7 +155,7 @@ def main():
                 if s is None:
                     continue
                 side, t, mid, hold = s
-                if m.quote(t) is None:
+                if m.quote(t) is None or not buyable(m, side, t):
                     continue
                 r, days = ksettle(m, side, t, mid, "net", hold)
                 rg, _ = ksettle(m, side, t, mid, "gross", hold)
