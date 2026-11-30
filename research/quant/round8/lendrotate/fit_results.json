@@ -1,0 +1,158 @@
+{
+ "usdc_eth": {
+  "fit_start": "2023-03-13",
+  "weeks": 90,
+  "grid_X": {
+   "0.0": {
+    "yield_pct_yr": -20.012,
+    "end_value": 1360.33,
+    "switches_per_yr": 15.1,
+    "costs_total": 794.7255,
+    "weeks": 90,
+    "weeks_in": {
+     "Aave v3": 43,
+     "Compound v3": 37,
+     "Morpho Steakhouse (2)": 10
+    }
+   },
+   "0.25": {
+    "yield_pct_yr": -9.102,
+    "end_value": 1696.25,
+    "switches_per_yr": 9.8,
+    "costs_total": 478.8411,
+    "weeks": 90,
+    "weeks_in": {
+     "Aave v3": 44,
+     "Compound v3": 35,
+     "Morpho Steakhouse (2)": 11
+    }
+   },
+   "0.5": {
+    "yield_pct_yr": -3.635,
+    "end_value": 1876.19,
+    "switches_per_yr": 6.4,
+    "costs_total": 313.8068,
+    "weeks": 90,
+    "weeks_in": {
+     "Aave v3": 49,
+     "Compound v3": 30,
+     "Morpho Steakhouse (2)": 11
+    }
+   },
+   "1.0": {
+    "yield_pct_yr": 0.48,
+    "end_value": 2016.62,
+    "switches_per_yr": 2.9,
+    "costs_total": 178.9362,
+    "weeks": 90,
+    "weeks_in": {
+     "Aave v3": 43,
+     "Compound v3": 29,
+     "Morpho Steakhouse (2)": 18
+    }
+   },
+   "2.0": {
+    "yield_pct_yr": 0.48,
+    "end_value": 2016.62,
+    "switches_per_yr": 2.9,
+    "costs_total": 178.9362,
+    "weeks": 90,
+    "weeks_in": {
+     "Aave v3": 43,
+     "Compound v3": 29,
+     "Morpho Steakhouse (2)": 18
+    }
+   }
+  },
+  "stay_aave": {
+   "yield_pct_yr": 4.617,
+   "end_value": 2162.03,
+   "switches_per_yr": 0.0,
+   "costs_total": 26.531,
+   "weeks": 90,
+   "weeks_in": {
+    "Aave v3": 90
+   }
+  },
+  "tbills": {
+   "yield_pct_yr": 5.381,
+   "end_value": 2189.36,
+   "switches_per_yr": 0.0,
+   "costs_total": 0.0,
+   "weeks": 90,
+   "weeks_in": {
+    "tbill": 90
+   }
+  }
+ },
+ "usdc_sol": {
+  "fit_start": "2024-01-15",
+  "weeks": 46,
+  "rotate": {
+   "yield_pct_yr": 10.974,
+   "end_value": 2192.42,
+   "switches_per_yr": 5.7,
+   "costs_total": 0.952,
+   "weeks": 46,
+   "weeks_in": {
+    "Kamino": 34,
+    "Save": 12
+   }
+  },
+  "stay": {
+   "yield_pct_yr": 10.971,
+   "end_value": 2192.37,
+   "switches_per_yr": 0.0,
+   "costs_total": 0.1644,
+   "weeks": 46,
+   "weeks_in": {
+    "Kamino": 46
+   }
+  },
+  "tbills": {
+   "yield_pct_yr": 5.294,
+   "end_value": 2093.12,
+   "switches_per_yr": 0.0,
+   "costs_total": 0.0,
+   "weeks": 46,
+   "weeks_in": {
+    "tbill": 46
+   }
+  }
+ },
+ "sol_sol": {
+  "fit_start": "2023-12-18",
+  "weeks": 50,
+  "rotate": {
+   "yield_pct_yr": 4.442,
+   "end_value": 10.43,
+   "switches_per_yr": 1.0,
+   "costs_total": 0.002,
+   "weeks": 50,
+   "weeks_in": {
+    "Kamino": 48,
+    "Save": 2
+   }
+  },
+  "stay": {
+   "yield_pct_yr": 4.459,
+   "end_value": 10.43,
+   "switches_per_yr": 0.0,
+   "costs_total": 0.001,
+   "weeks": 50,
+   "weeks_in": {
+    "Kamino": 50
+   }
+  },
+  "jitosol": {
+   "yield_pct_yr": 7.74,
+   "end_value": 10.74,
+   "switches_per_yr": 0.0,
+   "costs_total": 0.0104,
+   "weeks": 50,
+   "weeks_in": {
+    "jitosol": 50
+   }
+  }
+ }
+}
