@@ -1,0 +1,23 @@
+{
+ "planted": {
+  "placebo_P": 0.005,
+  "diff_month_change": 0.0141,
+  "expected_change_about": 0.0139,
+  "found": true
+ },
+ "no_premium": [
+  {
+   "placebo_P": 0.3532,
+   "found": false
+  },
+  {
+   "placebo_P": 0.8209,
+   "found": false
+  },
+  {
+   "placebo_P": 0.2189,
+   "found": false
+  }
+ ],
+ "passed": true
+}
