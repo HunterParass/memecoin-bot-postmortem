@@ -127,6 +127,7 @@ def simulate(gap, thr, A, B, legs, long_only=False, record=False, wait=1):
     v_open = np.zeros(K)
     acc = np.zeros(K)                  # profit of the open trade so far
     opened = np.zeros(K, bool)
+    dead = np.zeros(K, bool)           # wiped-out slots (Amendment 3)
     pnl = np.zeros((T1, K))
     val = np.ones((T1, K))
     trades = []
@@ -174,7 +175,7 @@ def simulate(gap, thr, A, B, legs, long_only=False, record=False, wait=1):
         g = gap[t]
         crossed = (pos != 0) & ~pend_close & (pos * g <= 0)
         pend_close[crossed] = True
-        flat = (pos == 0) & (t < last_ok)
+        flat = (pos == 0) & (t < last_ok) & ~dead
         sig = flat & (np.abs(g) > thr)
         pend_open[sig] = np.sign(g[sig]).astype(np.int8)
 
@@ -197,6 +198,18 @@ def simulate(gap, thr, A, B, legs, long_only=False, record=False, wait=1):
             V[:] += p
             pnl[t] += p
             acc[:] += p
+            # Amendment 3: a slot can't lose more than it holds. At zero or below the pair is closed (a margin call
+            # or liquidation), the slot is set to zero and stays empty for the rest of the period.
+            wiped = op & (V <= 0)
+            if wiped.any():
+                pnl[t] -= np.where(wiped, V, 0.0)
+                acc[:] -= np.where(wiped, V, 0.0)
+                V[wiped] = 0.0
+                L[wiped] = 0.0
+                S[wiped] = 0.0
+                dead[wiped] = True
+                close(wiped, t, np.zeros(K, bool))
+                pend_open[wiped] = 0
         if wait:
             # 2. A close signalled at the previous close is done now. 3. Likewise an open, if both legs trade.
             close(pend_close & (pos != 0), t, np.ones(K, bool))

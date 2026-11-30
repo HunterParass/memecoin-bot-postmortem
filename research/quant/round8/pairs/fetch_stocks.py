@@ -47,7 +47,12 @@ def cmd_yahoo():
     sys.path.insert(0, PEAD)
     import mapping as pead_mapping
     used = sorted({r['ticker'] for r in pead_mapping.usable()})  # the PEAD study's reviewed tickers first
-    rest = sorted(member_tickers() - set(used))
+    # Then the tickers it doesn't cover, most likely to have Yahoo data first (Yahoo rate-limited this machine).
+    # Left out: tickers the PEAD study found reused by another company (their Yahoo history is the wrong firm).
+    grp = {r['ticker']: r['name_check'] for r in csv.DictReader(open(PEAD + 'ticker_cik.csv'))}
+    order = {'pre2004': 0, 'not_listed': 1, 'no_sec_match': 2}
+    rest = sorted((t for t in member_tickers() - set(used) if grp.get(t, 'pre2004') in order),
+                  key=lambda t: (order[grp.get(t, 'pre2004')], t))
     ticks = list(dict.fromkeys(EXTRA + [t.replace('.', '-') for t in used + rest]))
     status = {}
     for n, t in enumerate(ticks):
