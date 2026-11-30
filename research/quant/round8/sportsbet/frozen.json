@@ -1,0 +1,50 @@
+{
+ "X": 0.005,
+ "T": 1.4,
+ "edge_cap": 0.25,
+ "kaunitz_alpha": 0.05,
+ "kelly_fraction": 0.25,
+ "kelly_cap": 0.05,
+ "top5": [
+  "E0",
+  "D1",
+  "I1",
+  "SP1",
+  "F1"
+ ],
+ "fit_seasons": [
+  "1213",
+  "1314",
+  "1415",
+  "1516",
+  "1617",
+  "1718",
+  "1819",
+  "1920"
+ ],
+ "test_seasons": [
+  "2021",
+  "2122",
+  "2223",
+  "2324",
+  "2425",
+  "2526"
+ ],
+ "pick_rule": "highest week-clustered t of the flat-stake return on the fit seasons; ties: lower value",
+ "x_fit_pick_row": {
+  "bets": 47365,
+  "roi": 0.02185,
+  "t": 2.736,
+  "units": 1035.07,
+  "hit": 0.3181,
+  "mean_odds": 4.385
+ },
+ "t_fit_pick_row": {
+  "bets": 4825,
+  "roi": 0.01858,
+  "t": 2.486,
+  "units": 89.67,
+  "hit": 0.807,
+  "mean_odds": 1.268
+ }
+}
