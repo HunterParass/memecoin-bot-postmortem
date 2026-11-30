@@ -122,7 +122,7 @@ def main(root):
     out["crises"] = cr
     out["first_decision_all_rules"] = panel.dec_dates[k0]
     out["run_at"] = core.date_now()
-    json.dump(out, open(os.path.join(core.HERE, "describe.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(core.OUT, "describe.json"), "w"), indent=1)
     print(json.dumps({"yearly_discount": out["yearly_discount"]}, indent=0)[:3000])
 
 

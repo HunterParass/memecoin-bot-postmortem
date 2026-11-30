@@ -104,7 +104,7 @@ def main(root):
         print(nm, "pass" if r["pass"] else "fail", round(r["excess_vs_basket_a_year"], 4), round(p_b, 4),
               round(r["excess_vs_own_nav_a_year"], 4), round(p_n, 4), round(p_r, 4), flush=True)
     res["run_at"] = core.date_now()
-    json.dump(res, open(os.path.join(core.HERE, "results.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(core.OUT, "results.json"), "w"), indent=1)
     # monthly series for the report (small)
     np.savez_compressed(os.path.join(root, "panel", "test_series.npz"), k0=k0, k1=k1)
 

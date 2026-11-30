@@ -7,10 +7,12 @@ import csv
 import datetime as dt
 import json
 import os
+import warnings
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get("CEF_OUT") or HERE   # where results and frozen.json live (CEF_OUT only for dry runs)
 FIT_LAST_HOLD_END = "2016-12-30"   # the last fit holding month ends here
 TEST_FIRST_DECISION = "2016-12-30"
 SEED = 20261130
@@ -138,7 +140,8 @@ class Panel:
         for k in range(L, K):
             h = self.delta[k - L:k]
             n = np.sum(~np.isnan(h), axis=0)
-            with np.errstate(all="ignore"):
+            with np.errstate(all="ignore"), warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
                 mu = np.nanmean(h, axis=0)
                 sd = np.nanstd(h, axis=0, ddof=1)
             ok = (n >= 0.8 * L) & (sd > 0)
@@ -330,7 +333,7 @@ def summary(r, tb):
 
 
 def load_frozen():
-    return json.load(open(os.path.join(HERE, "frozen.json")))
+    return json.load(open(os.path.join(OUT, "frozen.json")))
 
 
 def k_index(panel, date):

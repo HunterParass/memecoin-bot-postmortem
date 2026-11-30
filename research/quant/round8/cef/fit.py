@@ -90,11 +90,11 @@ def main(root):
                                                                      "all": int(len(ew_all[k]))}
                                                 for k in range(0, k1 + 1, 12)}
     out["run_at"] = core.date_now()
-    json.dump(out, open(os.path.join(core.HERE, "train_results.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(core.OUT, "train_results.json"), "w"), indent=1)
     fz["L"] = best_L
     fz["H"] = best_H
     fz["note_L_H"] = f"Chosen in the fit period by fit.py at {out['run_at']}, before any test-period return."
-    json.dump(fz, open(os.path.join(core.HERE, "frozen.json"), "w"), indent=2)
+    json.dump(fz, open(os.path.join(core.OUT, "frozen.json"), "w"), indent=2)
     print(json.dumps({"chosen": out["chosen"], "common_first_decision": out["common_first_decision"],
                       "score_L_a_year": {L: round(score_L[L] * 12, 4) for L in LS},
                       "score_H_a_year": {H: round(score_H[H] * 12, 4) for H in HS}}, indent=1))

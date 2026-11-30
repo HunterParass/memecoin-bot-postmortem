@@ -5,7 +5,7 @@ Usage: python -I report.py
 import json
 import os
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.environ.get("CEF_OUT") or os.path.dirname(os.path.abspath(__file__))  # CEF_OUT: dry runs
 NAMES = {"1_equity_z": "1. Equity CEFs, 10 widest by z-score", "2_bond_z": "2. Bond + muni CEFs, 10 widest by z-score",
          "3_all_abs": "3. All CEFs, 10 widest discounts", "4_activist": "4. Activist (13D) targets",
          "5_narrowing": "5. Discount part alone (widest z decile)"}
