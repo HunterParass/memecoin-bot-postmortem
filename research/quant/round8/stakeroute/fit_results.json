@@ -1,0 +1,134 @@
+{
+ "period": "2024-01-01 00:00 to 2024-12-01 00:00 UTC",
+ "hold_JitoSOL_end_sol": 10.72342,
+ "grid": [
+  {
+   "W": 30,
+   "X": 0.0,
+   "end_sol": 10.7805,
+   "extra_sol_vs_JitoSOL": 0.05708,
+   "switches": 1,
+   "path": [
+    [
+     "2024-07-08",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 30,
+   "X": 0.0005,
+   "end_sol": 10.73363,
+   "extra_sol_vs_JitoSOL": 0.0102,
+   "switches": 1,
+   "path": [
+    [
+     "2024-11-11",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 30,
+   "X": 0.001,
+   "end_sol": 10.72879,
+   "extra_sol_vs_JitoSOL": 0.00537,
+   "switches": 1,
+   "path": [
+    [
+     "2024-11-18",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 30,
+   "X": 0.002,
+   "end_sol": 10.71831,
+   "extra_sol_vs_JitoSOL": -0.00511,
+   "switches": 1,
+   "path": [
+    [
+     "2024-11-25",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 30,
+   "X": 0.004,
+   "end_sol": 10.72342,
+   "extra_sol_vs_JitoSOL": 0.0,
+   "switches": 0,
+   "path": []
+  },
+  {
+   "W": 90,
+   "X": 0.0,
+   "end_sol": 10.76397,
+   "extra_sol_vs_JitoSOL": 0.04055,
+   "switches": 1,
+   "path": [
+    [
+     "2024-08-26",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 90,
+   "X": 0.0005,
+   "end_sol": 10.76397,
+   "extra_sol_vs_JitoSOL": 0.04055,
+   "switches": 1,
+   "path": [
+    [
+     "2024-08-26",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 90,
+   "X": 0.001,
+   "end_sol": 10.76397,
+   "extra_sol_vs_JitoSOL": 0.04055,
+   "switches": 1,
+   "path": [
+    [
+     "2024-08-26",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 90,
+   "X": 0.002,
+   "end_sol": 10.73363,
+   "extra_sol_vs_JitoSOL": 0.0102,
+   "switches": 1,
+   "path": [
+    [
+     "2024-11-11",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ]
+  },
+  {
+   "W": 90,
+   "X": 0.004,
+   "end_sol": 10.72342,
+   "extra_sol_vs_JitoSOL": 0.0,
+   "switches": 0,
+   "path": []
+  }
+ ]
+}

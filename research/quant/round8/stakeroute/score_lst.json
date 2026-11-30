@@ -1,0 +1,517 @@
+{
+ "period": "2024-12-01 00:00 to 2026-11-30 00:00 UTC",
+ "hold_JitoSOL_end_sol": 11.34941,
+ "variants": {
+  "1 rotate by 30-day yield": {
+   "W": 30,
+   "X": 0.0,
+   "end_sol": 11.51923,
+   "extra_sol_vs_JitoSOL": 0.16981,
+   "switches": 1,
+   "path": [
+    [
+     "2024-12-02",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "weeks": 105,
+   "bootstrap_p": 0.0001,
+   "random_paths": 2000,
+   "random_share_at_least_as_good": 0.003,
+   "random_median_end_sol": 11.35865,
+   "random_p5_p95_end_sol": [
+    11.24166,
+    11.45116
+   ],
+   "passes": true,
+   "per_year": {
+    "Dec 2024-Nov 2025": {
+     "strategy_pct": 8.831,
+     "JitoSOL_pct": 7.67,
+     "extra_sol_on_10": 0.1161
+    },
+    "Dec 2025-Nov 2026": {
+     "strategy_pct": 5.845,
+     "JitoSOL_pct": 5.409,
+     "extra_sol_on_10": 0.0436
+    }
+   },
+   "cost_plus_15bps": {
+    "extra_sol_vs_JitoSOL": 0.15252,
+    "switches": 1
+   }
+  },
+  "2 rotate by 90-day yield": {
+   "W": 90,
+   "X": 0.0,
+   "end_sol": 11.51923,
+   "extra_sol_vs_JitoSOL": 0.16981,
+   "switches": 1,
+   "path": [
+    [
+     "2024-12-02",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "weeks": 105,
+   "bootstrap_p": 0.0001,
+   "random_paths": 2000,
+   "random_share_at_least_as_good": 0.0025,
+   "random_median_end_sol": 11.36279,
+   "random_p5_p95_end_sol": [
+    11.27311,
+    11.46083
+   ],
+   "passes": true,
+   "per_year": {
+    "Dec 2024-Nov 2025": {
+     "strategy_pct": 8.831,
+     "JitoSOL_pct": 7.67,
+     "extra_sol_on_10": 0.1161
+    },
+    "Dec 2025-Nov 2026": {
+     "strategy_pct": 5.845,
+     "JitoSOL_pct": 5.409,
+     "extra_sol_on_10": 0.0436
+    }
+   },
+   "cost_plus_15bps": {
+    "extra_sol_vs_JitoSOL": 0.15252,
+    "switches": 1
+   }
+  },
+  "3 rotate when the gap beats the cost by X": {
+   "W": 90,
+   "X": 0.001,
+   "end_sol": 11.51923,
+   "extra_sol_vs_JitoSOL": 0.16981,
+   "switches": 1,
+   "path": [
+    [
+     "2024-12-02",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "weeks": 105,
+   "bootstrap_p": 0.0001,
+   "random_paths": 2000,
+   "random_share_at_least_as_good": 0.006,
+   "random_median_end_sol": 11.36393,
+   "random_p5_p95_end_sol": [
+    11.27029,
+    11.48212
+   ],
+   "passes": true,
+   "per_year": {
+    "Dec 2024-Nov 2025": {
+     "strategy_pct": 8.831,
+     "JitoSOL_pct": 7.67,
+     "extra_sol_on_10": 0.1161
+    },
+    "Dec 2025-Nov 2026": {
+     "strategy_pct": 5.845,
+     "JitoSOL_pct": 5.409,
+     "extra_sol_on_10": 0.0436
+    }
+   },
+   "cost_plus_15bps": {
+    "extra_sol_vs_JitoSOL": 0.15252,
+    "switches": 1
+   }
+  },
+  "5 equal split across the top 3, no switching": {
+   "picks": [
+    "jupSOL",
+    "mSOL",
+    "JitoSOL"
+   ],
+   "end_sol": 11.43944,
+   "extra_sol_vs_JitoSOL": 0.09003,
+   "bootstrap_p": 0.0001,
+   "all_3_of_big4_splits_end_sol": {
+    "JitoSOL+mSOL+bnSOL": 11.33777,
+    "JitoSOL+mSOL+jupSOL": 11.43944,
+    "JitoSOL+bnSOL+jupSOL": 11.36106,
+    "mSOL+bnSOL+jupSOL": 11.39443
+   },
+   "passes": false,
+   "why_cannot_pass": "a baseline: too few possible splits for the random-pick bar (PLAN.md)",
+   "per_year": {
+    "Dec 2024-Nov 2025": {
+     "strategy_pct": 8.328,
+     "JitoSOL_pct": 7.67,
+     "extra_sol_on_10": 0.0658
+    },
+    "Dec 2025-Nov 2026": {
+     "strategy_pct": 5.67,
+     "JitoSOL_pct": 5.409,
+     "extra_sol_on_10": 0.0261
+    }
+   }
+  }
+ },
+ "hold_each_lst": {
+  "JitoSOL": {
+   "Jan-Nov 2024": {
+    "pct": 7.234,
+    "pct_a_year": 7.907,
+    "sol_on_10": 0.7234
+   },
+   "Dec 2024-Nov 2025": {
+    "pct": 7.67,
+    "pct_a_year": 7.67,
+    "sol_on_10": 0.767
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.409,
+    "pct_a_year": 5.424,
+    "sol_on_10": 0.5409
+   },
+   "score period, 2 years": {
+    "pct": 13.494,
+    "sol_on_10": 1.3494,
+    "pct_a_year": 6.543
+   }
+  },
+  "mSOL": {
+   "Jan-Nov 2024": {
+    "pct": 7.076,
+    "pct_a_year": 7.734,
+    "sol_on_10": 0.7076
+   },
+   "Dec 2024-Nov 2025": {
+    "pct": 8.373,
+    "pct_a_year": 8.373,
+    "sol_on_10": 0.8373
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.755,
+    "pct_a_year": 5.771,
+    "sol_on_10": 0.5755
+   },
+   "score period, 2 years": {
+    "pct": 14.61,
+    "sol_on_10": 1.461,
+    "pct_a_year": 7.066
+   }
+  },
+  "jupSOL": {
+   "Dec 2024-Nov 2025": {
+    "pct": 8.942,
+    "pct_a_year": 8.942,
+    "sol_on_10": 0.8942
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.845,
+    "pct_a_year": 5.861,
+    "sol_on_10": 0.5845
+   },
+   "score period, 2 years": {
+    "pct": 15.309,
+    "sol_on_10": 1.5309,
+    "pct_a_year": 7.393
+   }
+  },
+  "bnSOL": {
+   "Dec 2024-Nov 2025": {
+    "pct": 6.74,
+    "pct_a_year": 6.74,
+    "sol_on_10": 0.674
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.168,
+    "pct_a_year": 5.183,
+    "sol_on_10": 0.5168
+   },
+   "score period, 2 years": {
+    "pct": 12.256,
+    "sol_on_10": 1.2256,
+    "pct_a_year": 5.959
+   }
+  },
+  "bSOL": {
+   "Jan-Nov 2024": {
+    "pct": 6.595,
+    "pct_a_year": 7.206,
+    "sol_on_10": 0.6595
+   },
+   "Dec 2024-Nov 2025": {
+    "pct": 7.54,
+    "pct_a_year": 7.54,
+    "sol_on_10": 0.754
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.273,
+    "pct_a_year": 5.288,
+    "sol_on_10": 0.5273
+   },
+   "score period, 2 years": {
+    "pct": 13.211,
+    "sol_on_10": 1.3211,
+    "pct_a_year": 6.41
+   }
+  },
+  "INF": {
+   "Dec 2025-Nov 2026": {
+    "pct": 6.029,
+    "pct_a_year": 6.046,
+    "sol_on_10": 0.6029
+   }
+  },
+  "dSOL": {
+   "Dec 2025-Nov 2026": {
+    "pct": 5.828,
+    "pct_a_year": 5.845,
+    "sol_on_10": 0.5828
+   }
+  },
+  "hSOL": {
+   "Dec 2024-Nov 2025": {
+    "pct": 8.143,
+    "pct_a_year": 8.143,
+    "sol_on_10": 0.8143
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.673,
+    "pct_a_year": 5.689,
+    "sol_on_10": 0.5673
+   },
+   "score period, 2 years": {
+    "pct": 14.278,
+    "sol_on_10": 1.4278,
+    "pct_a_year": 6.91
+   }
+  },
+  "vSOL": {
+   "Dec 2024-Nov 2025": {
+    "pct": 7.23,
+    "pct_a_year": 7.23,
+    "sol_on_10": 0.723
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.247,
+    "pct_a_year": 5.262,
+    "sol_on_10": 0.5247
+   },
+   "score period, 2 years": {
+    "pct": 12.857,
+    "sol_on_10": 1.2857,
+    "pct_a_year": 6.243
+   }
+  },
+  "JSOL": {
+   "Dec 2025-Nov 2026": {
+    "pct": 5.308,
+    "pct_a_year": 5.323,
+    "sol_on_10": 0.5308
+   }
+  },
+  "pSOL": {
+   "Dec 2025-Nov 2026": {
+    "pct": 6.038,
+    "pct_a_year": 6.055,
+    "sol_on_10": 0.6038
+   }
+  },
+  "bbSOL": {
+   "Dec 2024-Nov 2025": {
+    "pct": 7.649,
+    "pct_a_year": 7.649,
+    "sol_on_10": 0.7649
+   },
+   "Dec 2025-Nov 2026": {
+    "pct": 5.418,
+    "pct_a_year": 5.433,
+    "sol_on_10": 0.5418
+   },
+   "score period, 2 years": {
+    "pct": 13.481,
+    "sol_on_10": 1.3481,
+    "pct_a_year": 6.537
+   }
+  },
+  "dfdvSOL": {
+   "Dec 2025-Nov 2026": {
+    "pct": 5.67,
+    "pct_a_year": 5.686,
+    "sol_on_10": 0.567
+   }
+  }
+ },
+ "check_defillama": {
+  "JitoSOL": {
+   "from": "2025-03-26",
+   "to": "2026-11-30",
+   "days": 615,
+   "value_based_pct_a_year": 6.091,
+   "defillama_mean_apy_pct": 6.103,
+   "gap_pct_points": 0.012
+  },
+  "mSOL": {
+   "from": "2025-02-26",
+   "to": "2026-11-30",
+   "days": 643,
+   "value_based_pct_a_year": 6.573,
+   "defillama_mean_apy_pct": 6.605,
+   "gap_pct_points": 0.032
+  },
+  "jupSOL": {
+   "from": "2025-02-26",
+   "to": "2026-11-30",
+   "days": 643,
+   "value_based_pct_a_year": 6.809,
+   "defillama_mean_apy_pct": 6.775,
+   "gap_pct_points": -0.034
+  },
+  "bnSOL": {
+   "from": "2025-02-26",
+   "to": "2026-11-30",
+   "days": 643,
+   "value_based_pct_a_year": 5.594,
+   "defillama_mean_apy_pct": 5.435,
+   "gap_pct_points": -0.159
+  },
+  "bSOL": {
+   "from": "2026-02-19",
+   "to": "2026-11-30",
+   "days": 285,
+   "value_based_pct_a_year": 5.142,
+   "defillama_mean_apy_pct": 5.161,
+   "gap_pct_points": 0.019
+  },
+  "INF": {
+   "from": "2026-02-19",
+   "to": "2026-11-30",
+   "days": 285,
+   "value_based_pct_a_year": 5.844,
+   "defillama_mean_apy_pct": 5.801,
+   "gap_pct_points": -0.043
+  },
+  "dSOL": {
+   "from": "2025-04-22",
+   "to": "2026-11-30",
+   "days": 588,
+   "value_based_pct_a_year": 6.598,
+   "defillama_mean_apy_pct": 6.604,
+   "gap_pct_points": 0.006
+  },
+  "hSOL": {
+   "from": "2025-02-26",
+   "to": "2026-11-30",
+   "days": 643,
+   "value_based_pct_a_year": 6.453,
+   "defillama_mean_apy_pct": 6.419,
+   "gap_pct_points": -0.033
+  },
+  "vSOL": {
+   "from": "2026-02-19",
+   "to": "2026-11-30",
+   "days": 285,
+   "value_based_pct_a_year": 5.174,
+   "defillama_mean_apy_pct": 5.19,
+   "gap_pct_points": 0.016
+  },
+  "JSOL": {
+   "from": "2026-02-19",
+   "to": "2026-11-30",
+   "days": 285,
+   "value_based_pct_a_year": 5.197,
+   "defillama_mean_apy_pct": 5.21,
+   "gap_pct_points": 0.013
+  },
+  "pSOL": {
+   "from": "2026-02-19",
+   "to": "2026-11-30",
+   "days": 285,
+   "value_based_pct_a_year": 5.892,
+   "defillama_mean_apy_pct": 5.876,
+   "gap_pct_points": -0.016
+  },
+  "bbSOL": {
+   "from": "2025-03-19",
+   "to": "2026-11-30",
+   "days": 617,
+   "value_based_pct_a_year": 6.037,
+   "defillama_mean_apy_pct": 5.998,
+   "gap_pct_points": -0.039
+  },
+  "dfdvSOL": {
+   "from": "2026-02-19",
+   "to": "2026-11-30",
+   "days": 285,
+   "value_based_pct_a_year": 5.521,
+   "defillama_mean_apy_pct": 5.575,
+   "gap_pct_points": 0.054
+  }
+ },
+ "check_onchain_now": {
+  "JitoSOL": {
+   "series_nov30_00utc": 1.314080882,
+   "onchain_now": 1.314266005,
+   "gap_bps": 1.41
+  },
+  "jupSOL": {
+   "series_nov30_00utc": 1.22204525,
+   "onchain_now": 1.222217408,
+   "gap_bps": 1.41
+  },
+  "bnSOL": {
+   "series_nov30_00utc": 1.142366662,
+   "onchain_now": 1.142527595,
+   "gap_bps": 1.41
+  },
+  "bSOL": {
+   "series_nov30_00utc": 1.328415674,
+   "onchain_now": 1.328602817,
+   "gap_bps": 1.41
+  },
+  "dSOL": {
+   "series_nov30_00utc": 1.227227197,
+   "onchain_now": 1.227400085,
+   "gap_bps": 1.41
+  },
+  "hSOL": {
+   "series_nov30_00utc": 1.198555096,
+   "onchain_now": 1.198723945,
+   "gap_bps": 1.41
+  },
+  "vSOL": {
+   "series_nov30_00utc": 1.182778366,
+   "onchain_now": 1.182944992,
+   "gap_bps": 1.41
+  },
+  "JSOL": {
+   "series_nov30_00utc": 1.389142268,
+   "onchain_now": 1.389337965,
+   "gap_bps": 1.41
+  },
+  "pSOL": {
+   "series_nov30_00utc": 1.109155565,
+   "onchain_now": 1.109311819,
+   "gap_bps": 1.41
+  },
+  "bbSOL": {
+   "series_nov30_00utc": 1.181722426,
+   "onchain_now": 1.181888903,
+   "gap_bps": 1.41
+  },
+  "dfdvSOL": {
+   "series_nov30_00utc": 1.109897961,
+   "onchain_now": 1.110054319,
+   "gap_bps": 1.41
+  },
+  "mSOL": {
+   "series_nov30_00utc": 1.420973537,
+   "onchain_now": 1.421173719,
+   "gap_bps": 1.41
+  },
+  "INF": {
+   "series_nov30_00utc": 1.46650732,
+   "onchain_now": 1.466612008,
+   "gap_bps": 0.71
+  }
+ }
+}

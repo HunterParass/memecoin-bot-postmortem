@@ -1,0 +1,27 @@
+{
+ "W=30, big 4": {
+  "mondays": 100,
+  "mean_rank_corr_past_vs_next": 0.93,
+  "share_leader_next_yield_at_least_JitoSOL": 0.99,
+  "share_leader_stays_the_best": 0.73
+ },
+ "W=30, all LSTs": {
+  "mondays": 100,
+  "mean_rank_corr_past_vs_next": 0.854,
+  "share_leader_next_yield_at_least_JitoSOL": 0.96,
+  "share_leader_stays_the_best": 0.57
+ },
+ "W=90, big 4": {
+  "mondays": 92,
+  "mean_rank_corr_past_vs_next": 0.95,
+  "share_leader_next_yield_at_least_JitoSOL": 1.0,
+  "share_leader_stays_the_best": 0.75
+ },
+ "W=90, all LSTs": {
+  "mondays": 92,
+  "mean_rank_corr_past_vs_next": 0.909,
+  "share_leader_next_yield_at_least_JitoSOL": 1.0,
+  "share_leader_stays_the_best": 0.707
+ },
+ "note": "computed after the verdict (Nov 30 2026); descriptive only"
+}
