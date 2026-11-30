@@ -34,7 +34,9 @@ def main():
     a = ap.parse_args()
     fz = json.load(open(os.path.join(HERE, "frozen.json")))
     end = json.load(open(os.path.join(a.raw, "hl_details", "_started_at.json")))["details_started_ms"]
-    vaults, missing, guards = load_vaults(a.raw, end)
+    # amendment 1: holds run between each vault's own points, so the last month ends at its first point at or
+    # after `end` (the live point recorded during the download, Nov 30 15:55-18:58 UTC); nothing later exists
+    vaults, missing, guards = load_vaults(a.raw, None)
     starts = month_starts(TEST_START, dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc))
     labels = [s.strftime("%Y-%m") for s in starts]
     p = build_panel(vaults, starts, end)

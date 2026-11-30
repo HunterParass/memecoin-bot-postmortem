@@ -142,20 +142,37 @@ class Vault:
         j = self.last_j(t)
         return self.av[j] if j >= 0 else np.nan
 
+    def first_j(self, t):
+        """The first point at or after t (the last point if none: data ends or is cut)."""
+        return min(int(np.searchsorted(self.ts, t, side="left")), len(self.ts) - 1)
+
+    # Amendment 1 (PLAN.md): returns are measured between the vault's own history points, never interpolated.
     def trailing(self, t, days):
-        """Trailing return over `days` ending at the last point <= t, from points <= t only; NaN if not covered."""
+        """Trailing return from the first point at or after (last point <= t) - `days` to the last point <= t:
+        points <= t only; NaN if the vault's history does not reach back that far."""
         j = self.last_j(t)
         if j < 0:
             return np.nan
         start = self.ts[j] - days * DAY_MS
         if start < self.ts[0]:
             return np.nan
-        a = interp_index(self.ts[:j + 1], self.idx[:j + 1], start)
-        if not a or np.isnan(a) or a <= 1e-12:
+        i0 = int(np.searchsorted(self.ts[:j + 1], start, side="left"))
+        if i0 >= j or self.idx[i0] <= 1e-12:
             return np.nan
-        return self.idx[j] / a - 1
+        return self.idx[j] / self.idx[i0] - 1
 
     def hold(self, t0, t1):
+        """Held from the first point at or after t0 to the first point at or after t1 (no look-ahead: the
+        signal uses points <= t0)."""
+        if len(self.ts) == 0 or self.ts[0] > t0:     # the vault did not exist yet
+            return np.nan
+        i0, i1 = self.first_j(t0), self.first_j(t1)
+        if self.idx[i0] <= 1e-12:
+            return np.nan
+        return self.idx[i1] / self.idx[i0] - 1
+
+    def hold_interp(self, t0, t1):
+        """The registered (interpolated) version, kept for the record; not used after amendment 1."""
         a, b = interp_index(self.ts, self.idx, t0), interp_index(self.ts, self.idx, t1)
         if np.isnan(a) or a <= 1e-12:
             return np.nan
@@ -213,6 +230,14 @@ def selftest():
     assert np.isnan(interp_index(np.array([5, 10]), np.array([1.0, 1.1]), 4))
     assert interp_index(np.array([5, 10]), np.array([1.0, 1.1]), 99) == 1.1
     assert abs(net_user(0.10) - 0.09) < 1e-12 and net_user(-0.1) == -0.1
+    # grid-aligned holding and trailing returns (amendment 1)
+    v = Vault({"addr": "x", "rel": "normal"}, {"portfolio": [["allTime", {
+        "accountValueHistory": [[0, "100"], [10 * DAY_MS, "110"], [20 * DAY_MS, "121"], [40 * DAY_MS, "121"]],
+        "pnlHistory": [[0, "0"], [10 * DAY_MS, "10"], [20 * DAY_MS, "21"], [40 * DAY_MS, "21"]]}]]})
+    assert abs(v.hold(5 * DAY_MS, 15 * DAY_MS) - 0.10) < 1e-12        # from point 10d to point 20d
+    assert abs(v.hold(1 * DAY_MS, 50 * DAY_MS) - 0.10) < 1e-12        # 10d to the last point (40d)
+    assert np.isnan(v.trailing(25 * DAY_MS, 30))                     # history not long enough
+    assert abs(v.trailing(25 * DAY_MS, 15) - 0.10) < 1e-12           # from the point at 10d to the point at 20d
     p, _ = block_boot_p(np.full(12, 0.01) + np.random.default_rng(1).normal(0, 0.001, 12))
     assert p < 0.001, p
     p, _ = block_boot_p(np.random.default_rng(2).normal(0, 0.01, 12) - 0.02)

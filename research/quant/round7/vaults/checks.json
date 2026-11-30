@@ -1,0 +1,45 @@
+{
+ "details_started_utc": "2026-11-30T15:55:42.668000+00:00",
+ "1_listed": 9480,
+ "1_details_missing": 0,
+ "1_isclosed_mismatch": 0,
+ "1_user_vault_leader_commission": {
+  "0.1": 9471,
+  "0.0": 1
+ },
+ "2_closed_in_list": 6438,
+ "2_months_without_new_vaults_since_2023_11": [],
+ "2_user_vaults_by_closed_and_allowDeposits": {
+  "closed=False allowDeposits=False": 273,
+  "closed=False allowDeposits=True": 2761,
+  "closed=True allowDeposits=False": 884,
+  "closed=True allowDeposits=True": 5554
+ },
+ "3_abs_error_month_TVL_ge_10k": {
+  "vaults": 202,
+  "median_pts": 1.024,
+  "p90_pts": 5.255
+ },
+ "3_abs_error_month_TVL_ge_100k": {
+  "vaults": 70,
+  "median_pts": 1.131,
+  "p90_pts": 6.748
+ },
+ "3_data_rule_ok": false,
+ "4_spearman_apr_vs_trailing30": {
+  "vaults": 184,
+  "rho": 0.984
+ },
+ "5_hlp": {
+  "list_tvl": 152810229,
+  "parent_last_account_value": 152793448,
+  "children": 7,
+  "children_last_account_value_sum": 140153646,
+  "first_point_utc": "2023-05-10T22:45:00.034000+00:00",
+  "points": 104
+ },
+ "guards_month_window": {
+  "closure": 5,
+  "empty": 84
+ }
+}
