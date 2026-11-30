@@ -1,0 +1,66 @@
+{
+ "costs_each_side": 0.0015,
+ "fng_lag_days": 0,
+ "cm_lag_days": 1,
+ "tbills": "irx",
+ "v1_v3_fng_bands": {
+  "buy_below": 25,
+  "sell_above": 75,
+  "start_state": 0,
+  "history_from": "2018-02-01"
+ },
+ "v2_tiered_dca": {
+  "weekly": 100.0,
+  "multipliers": {
+   "Extreme Fear": 1.5,
+   "Fear": 1.0,
+   "Neutral": 0.75,
+   "Greed": 0.5,
+   "Extreme Greed": 0.25
+  },
+  "cap": "cash in the pot",
+  "sells": false,
+  "shown_alt": "sell 5% of coins each Extreme Greed buy day"
+ },
+ "v4_hash_ribbons": {
+  "hr_sma": [
+   30,
+   60
+  ],
+  "price_sma": [
+   10,
+   20
+  ],
+  "exit": "next capitulation start",
+  "shown_alt": "hold 365 days after each buy"
+ },
+ "v5_s2f": {
+  "A": 14.6,
+  "B": 3.3,
+  "lost_coins": 1000000.0,
+  "flow_days": 365,
+  "buy_below": 1.0,
+  "X": 4.0
+ },
+ "score_periods": {
+  "fng": [
+   "2021-11-30",
+   "2026-11-29"
+  ],
+  "hr_s2f": [
+   "2020-11-30",
+   "2026-11-29"
+  ]
+ },
+ "bootstrap": {
+  "block_months": 3,
+  "resamples": 10000,
+  "seed": 20261130
+ },
+ "random_timing": {
+  "draws": 10000,
+  "seed": 20261131
+ },
+ "alpha_each": 0.01,
+ "k": 5
+}
