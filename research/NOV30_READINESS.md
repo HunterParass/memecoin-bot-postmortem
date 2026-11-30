@@ -106,7 +106,7 @@ Nov 30 is the playbook's date because the 28-day window first holds 28 whole day
 that window to the test's start (certify.py:263-266), so a GO was possible from Nov 22, once 20 days with buys were
 written. The playbook's "GO by Nov 30" odds already count those earlier days.
 
-**Which days.** Test 3 (settings 5875f66c, bar 240, alpha 0.05/12) runs Nov 2 to Jan 31. Each UTC day is one cohort.
+**Which days.** Test 3 (settings 5875f66c, bar 240, alpha 0.05/12) runs Nov 2 to Jan 31. (Correction, Nov 30: test 3 started Oct 31, not Nov 2, and runs to Jan 29, 2027; the void's key is fixed: research/EXPOSURE_LOG.md, Amendments.) Each UTC day is one cohort.
 A buy counts on its replay's buy time, or its trigger while unscored (certify.py:457-461). On Nov 30 after the 07:00
 write: Nov 2-29.
 

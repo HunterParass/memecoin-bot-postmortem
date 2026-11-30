@@ -17,7 +17,7 @@ from memebot.strategy.boost import FILL_MODEL
 from memebot.today import cert_word, health_lines
 
 DAY = 86400.0
-START = certify.day_start("2026-11-02")
+START = certify.day_start("2026-10-31")
 TEST = {"j": 3, "start": START, "policy": "5875f66c"}
 VOID = [f"2026-11-{d}" for d in range(21, 27)]
 RES = 1.0046
@@ -33,7 +33,7 @@ def dark(name):
 
 
 def rows(last="2026-11-29", dark_days=VOID, extra=None):
-    """Test 3's days Nov 2 to `last`: strong days, the outage's days dark, `extra` {day: Cohort} in place."""
+    """Test 3's days Oct 31 to `last`: strong days, the outage's days dark, `extra` {day: Cohort} in place."""
     out, d = [], START
     while d <= certify.day_start(last):
         name = certify.day_name(d)
@@ -65,7 +65,7 @@ class Book:
 def test_a_void_day_reads_as_a_day_without_buys():
     store = journal(rows())
     got = {c.day: c for c in certify.ledger(store, TEST)}
-    assert len(got) == 28 and certify.voided(store, TEST) == VOID
+    assert len(got) == 30 and certify.voided(store, TEST) == VOID   # Oct 31 - Nov 29
     for name in VOID:
         assert got[name] == certify.Cohort(name, 0, 0.0, 0, 0, 0)
     assert got["2026-11-20"] == day("2026-11-20") and got["2026-11-27"] == day("2026-11-27")
@@ -86,7 +86,7 @@ def test_the_written_rows_stay_as_written_and_settle_appends_raw_rows():
     now = certify.day_start("2026-12-01") + certify.LEDGER_AT_S + 60   # Nov 30 is due
     assert certify.settle(store, Book(), now, dict(TEST)) == 1
     led = store.kv_get(certify.LEDGER_KEY)
-    assert json.dumps(led["days"][:28], sort_keys=True) == before   # Nov 21-26 still dark, byte for byte
+    assert json.dumps(led["days"][:30], sort_keys=True) == before   # Nov 21-26 still dark, byte for byte
     assert [d["day"] for d in led["days"]][-1] == "2026-11-30" and led["days"][-1]["n"] == 0
     assert {d["day"]: d for d in led["days"]}["2026-11-23"] == asdict(dark("2026-11-23"))
 
@@ -98,9 +98,9 @@ def test_go_and_the_verdict_are_computed_without_them():
     assert not certify.go_check(days, TEST, at)[0]                       # the ledger as written
     store = journal(days)
     ok, d = certify.go_check(certify.ledger(store, TEST), TEST, at)
-    assert ok and d["buys"] == 22 * 50 and d["active"] == 22 and d["recent_active"] == 22 and d["recent_complete"]
+    assert ok and d["buys"] == 24 * 50 and d["active"] == 24 and d["recent_active"] == 22 and d["recent_complete"]
     out = certify.lines(Book(), store, at, fingerprint=TEST["policy"])
-    assert cert_word(out) == "GO" and "22 of 14 days, 1100 of 1000 buys" in out[0]
+    assert cert_word(out) == "GO" and "24 of 14 days, 1200 of 1000 buys" in out[0]
     assert any("6 days voided (scoring outage: 2026-11-21 to 2026-11-26): read as days without buys" in x for x in out)
     # the same journal under another test's settings or number: no void, not GO
     for other in ({**TEST, "policy": "1eef0f8e"}, {**TEST, "j": 4}, {**TEST, "start": START + DAY}):
@@ -155,7 +155,7 @@ def test_a_straggler_every_day_stops_voiding_after_dec_3_and_the_days_after_it_c
     assert certify.void_note(store, TEST) == "13 days voided (scoring outage: 2026-11-21 to 2026-12-03)"
     at = certify.day_start("2026-12-11") + certify.SETTLE_S + 3600
     _, d = certify.go_check(certify.ledger(store, TEST), TEST, at)
-    assert d["active"] == 39 - 13 and d["buys"] == 26 * 50                  # the test accrues days again
+    assert d["active"] == 41 - 13 and d["buys"] == 28 * 50                  # the test accrues days again
 
 
 def test_doctor_and_today_say_how_many_days_are_voided_and_the_identity_still_matches(tmp_path):
@@ -163,14 +163,14 @@ def test_doctor_and_today_say_how_many_days_are_voided_and_the_identity_still_ma
     certify._write_lifetime(certify._lifetime_path(store), [dict(TEST, journal="memebot.db")])
     assert certify.lifetime(store, strict=True)[0]["policy"] == "5875f66c"
     ok, text = ledger_check.certification(store, TEST["policy"], START + 30 * DAY)
-    assert ok is True and "25 days written; its identity matches the lifetime record" in text
+    assert ok is True and "27 days written; its identity matches the lifetime record" in text
     assert text.endswith("; 6 days voided (scoring outage: 2026-11-21 to 2026-11-26)")
     second = health_lines([(None, ok, text)], 60.0, "verdict: certification not yet (test 3), warning not fired")[1]
-    assert "| cert test 3: 25 days, 6 voided" in second and len(second) <= 110
+    assert "| cert test 3: 27 days, 6 voided" in second and len(second) <= 110
     # a test without voids reads as before
     plain = journal(rows(last="2026-11-10"), test={**TEST, "policy": "1eef0f8e"})
     ok, text = ledger_check.certification(plain, "1eef0f8e", START + 30 * DAY)
-    assert "voided" not in text and "cert test 3: 9 days |" in health_lines([(None, ok, text)], 60.0)[1] + " |"
+    assert "voided" not in text and "cert test 3: 11 days |" in health_lines([(None, ok, text)], 60.0)[1] + " |"
 
 
 def test_the_fingerprint_does_not_move():

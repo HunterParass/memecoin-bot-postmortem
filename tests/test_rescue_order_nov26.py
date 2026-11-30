@@ -15,7 +15,7 @@ from .test_boost import old_levels, trig
 from .test_shadow_rescue_nov22 import FakeChain, new_mint
 
 DAY = 86400.0
-START = certify.day_start("2026-11-02")       # certification test 3's first day
+START = certify.day_start("2026-10-31")       # certification test 3's first day (Oct 31: certify.VOIDS)
 NOV22, NOV25, NOV26 = (certify.day_start(f"2026-11-{d}") for d in (22, 25, 26))
 NOW = NOV26 + 18 * 3600                       # the d9cc04a install's evening: Nov 25 written at 07:00, Nov 26 not yet
 

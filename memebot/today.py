@@ -30,6 +30,7 @@ def _utc(y: int, m: int, d: int, h: int = 0) -> float:
 
 # The registered tests' windows and bars, as their scripts fix them (research/*.py; the test file checks each).
 NIGHT_START, NIGHT_SETTLE_S, NIGHT_MIN_SIDE, NIGHT_MIN_NIGHTS = _utc(2026, 10, 17), 6 * 3600.0, 3, 20
+NIGHT_MAX_UNSCORED = 0.05
 SLOT_START, SLOT_END, SLOT_SETTLE_S, SLOT_MIN_UP_S, SLOT_MIN_DAYS = (_utc(2026, 10, 23), _utc(2026, 11, 20),
                                                                     6 * 3600.0, 12 * 3600.0, 20)
 LEVELS_NOT_BEFORE, LEVELS_MIN_UP_S, LEVELS_MIN_DAYS, LEVELS_MIN_TRIGGERS = _utc(2026, 10, 27), 12 * 3600.0, 28, 6000
@@ -116,13 +117,23 @@ def uptime_by_day(store) -> dict[str, float]:
 
 # ------------------------------------------------------------------------------------------ the tests' progress
 
-def night_status(trades: list, newest: float, now: float) -> TestStatus:
-    """#285: UTC days from Oct 17 with 3+ rule buys at night (00-06) and 3+ in the rest of the day; 20 needed."""
+def night_status(trades: list, newest: float, now: float, cut: float = 0.0) -> TestStatus:
+    """#285: UTC days from Oct 17 with 3+ scored rule buys at night (00-06) and 3+ in the rest of the day; 20 needed,
+    with at most 5% of the window's buys still unscored. Counted as research/night_test.py counts (`cut`: the
+    small-buy skip's line). Nov 30: this said READY on 33 nights while the test said INSUFFICIENT (736 of 2,889 buys
+    unscored, 31 nights from scored buys)."""
+    from .strategy.boost import small_climb
+
     end = _window_end(newest, NIGHT_SETTLE_S)
     days: dict[str, list[int]] = {}
+    total = unscored = 0
     for t in trades:
         at = t.entry_ts or t.ts
-        if t.no_entry or not (NIGHT_START <= at < end):
+        if t.no_entry or not (NIGHT_START <= at < end) or (cut > 0 and small_climb(t, cut)):
+            continue
+        total += 1
+        if not t.closed:
+            unscored += 1
             continue
         side = days.setdefault(day_of(at), [0, 0])
         side[datetime.fromtimestamp(at, tz=timezone.utc).hour < 6] += 1
@@ -130,6 +141,9 @@ def night_status(trades: list, newest: float, now: float) -> TestStatus:
     stamps = [_utc(*map(int, d.split("-"))) for d in qual]
     when, eta = _eta(now, len(qual), NIGHT_MIN_NIGHTS, _pace(stamps, now, 14.0) if len(qual) < NIGHT_MIN_NIGHTS else 1)
     note = f"{len(qual)} of {NIGHT_MIN_NIGHTS} qualifying nights"
+    if total and unscored > NIGHT_MAX_UNSCORED * total:   # the test would print INSUFFICIENT: not READY yet
+        note += f"; {unscored} of {total} buys unscored ({NIGHT_MAX_UNSCORED:.0%} allowed)"
+        return TestStatus("night", "NOT YET", "when scored" if eta == 0 else when, note, max(eta, now + DAY))
     return TestStatus("night", "READY" if eta == 0 else "NOT YET", when, note, eta)
 
 
@@ -295,7 +309,8 @@ def tests_calendar(book, store, now: float, tapes: tuple[int, int] | None) -> li
     newest = max((t.ts for t in trades), default=now)
     kept = {name: book.verdict_kept(rec) for name, rec in RECORDS.items()}
     tm_read = bool(kept["entities"]) and bool(book.verdict_kept((RECORDS["entities"][0], "M")))
-    out = [night_status(trades, newest, now), pace_status(now), slots_status(store, newest, now),
+    cut = getattr(getattr(book, "cfg", None), "min_climb_avg_buy_sol", 0.0) or 0.0
+    out = [night_status(trades, newest, now, cut), pace_status(now), slots_status(store, newest, now),
            entities_status(trades, newest, now, tapes), levels_status(trades, store, newest, now),
            giveups_status(trades, newest, now), crowd_status(tm_read, now)]
     try:

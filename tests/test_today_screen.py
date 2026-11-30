@@ -29,8 +29,9 @@ def const(file: str, name: str):
 
 
 def test_the_windows_and_bars_match_the_scripts():
-    assert (today.NIGHT_START, today.NIGHT_SETTLE_S, today.NIGHT_MIN_SIDE, today.NIGHT_MIN_NIGHTS) == tuple(
-        const("night_test.py", k) for k in ("START", "SETTLE_S", "MIN_SIDE", "MIN_NIGHTS"))
+    assert (today.NIGHT_START, today.NIGHT_SETTLE_S, today.NIGHT_MIN_SIDE, today.NIGHT_MIN_NIGHTS,
+            today.NIGHT_MAX_UNSCORED) == tuple(
+        const("night_test.py", k) for k in ("START", "SETTLE_S", "MIN_SIDE", "MIN_NIGHTS", "MAX_UNRESOLVED"))
     assert (today.SLOT_START, today.SLOT_END, today.SLOT_SETTLE_S, today.SLOT_MIN_UP_S, today.SLOT_MIN_DAYS) == tuple(
         const("slot_test.py", k) for k in ("START", "END", "SETTLE_S", "MIN_UP_S", "MIN_DAYS"))
     assert (today.LEVELS_NOT_BEFORE, today.LEVELS_MIN_UP_S) == tuple(
@@ -89,8 +90,8 @@ def test_night_counts_qualifying_nights_and_reads_at_20(tmp_path):
     d0 = today.NIGHT_START
     for d in range(21):
         for i in range(3):
-            buy(book, f"N{d}_{i}", d0 + d * DAY + 2 * 3600 + i * 600)        # 02:00 UTC: night
-            buy(book, f"D{d}_{i}", d0 + d * DAY + 14 * 3600 + i * 600)       # 14:00 UTC: rest
+            buy(book, f"N{d}_{i}", d0 + d * DAY + 2 * 3600 + i * 600, closed=True)        # 02:00 UTC: night
+            buy(book, f"D{d}_{i}", d0 + d * DAY + 14 * 3600 + i * 600, closed=True)       # 14:00 UTC: rest
     buy(book, "LATE", d0 + 22 * DAY)                                           # newest: the window ends before it
     trades = book.all_trades()
     s = today.night_status(trades, max(t.ts for t in trades), d0 + 22 * DAY)
@@ -100,6 +101,28 @@ def test_night_counts_qualifying_nights_and_reads_at_20(tmp_path):
     assert s.state == "NOT YET" and s.note.startswith("5 of 20") and s.when.startswith("~")
     s = today.night_status(few, max(t.ts for t in few), d0 + 22 * DAY)   # nothing qualified in 14 days: no pace
     assert s.when == "pace unknown"
+
+
+def test_night_isnt_ready_while_over_5_percent_of_its_buys_are_unscored(tmp_path):
+    """Nov 30: /today said READY (33 nights) while research/night_test.py said INSUFFICIENT (736 of 2,889 unscored):
+    the screen counts as the test does, scored buys only, and waits while more than 5% are unscored."""
+    db, store, book = journal(tmp_path)
+    d0 = today.NIGHT_START
+    for d in range(21):
+        for i in range(3):
+            buy(book, f"N{d}_{i}", d0 + d * DAY + 2 * 3600 + i * 600, closed=True)
+            buy(book, f"D{d}_{i}", d0 + d * DAY + 14 * 3600 + i * 600, closed=True)
+    for i in range(7):                                                         # 7 of 133 unscored: 5.3%
+        buy(book, f"U{i}", d0 + 20 * DAY + 16 * 3600 + i * 60)
+    buy(book, "LATE", d0 + 22 * DAY)
+    trades = book.all_trades()
+    s = today.night_status(trades, max(t.ts for t in trades), d0 + 22 * DAY)
+    assert s.state == "NOT YET" and s.when == "when scored" and s.eta > d0 + 22 * DAY
+    assert s.note == "21 of 20 qualifying nights; 7 of 133 buys unscored (5% allowed)"
+    ok = [t for t in trades if not t.mint.startswith("U") or t.mint == "U0"]   # 1 of 127: under 5%
+    assert today.night_status(ok, max(t.ts for t in ok), d0 + 22 * DAY).state == "READY"
+    unscored = [t for t in trades if not t.closed]
+    assert all(t.mint.startswith("U") or t.mint == "LATE" for t in unscored)
 
 
 def test_slots_count_days_with_12h_uptime_and_wait_for_the_window(tmp_path):

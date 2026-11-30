@@ -96,8 +96,11 @@ LATEST_DAYS = 14
 # (a straggler or two is ordinary, and must not keep the test from accruing days: past it, the owner decides again).
 # Matched on the test's number, start and settings, so no other test or journal is touched. Not in the fingerprint,
 # on purpose: a new CERT_RESULT_VERSION would start test 4.
+# Nov 30: test 3 started Oct 31, not Nov 2 (the bot found coins on-chain from Oct 30; the home PC's doctor counts,
+# 20 days written on Nov 21 to 30 on Nov 30, fit only an Oct 31 start), so the Nov 2 key never matched and nothing
+# was voided. The start is corrected; the days, the extension and the settings are the owner's yes as given.
 VOIDS: tuple[dict, ...] = (
-    {"j": 3, "start": "2026-11-02", "policy": "5875f66c", "why": "scoring outage",
+    {"j": 3, "start": "2026-10-31", "policy": "5875f66c", "why": "scoring outage",
      "days": tuple(f"2026-11-{d}" for d in range(21, 27)), "extend_from": "2026-11-27", "extend_until": "2026-12-03"},
 )
 

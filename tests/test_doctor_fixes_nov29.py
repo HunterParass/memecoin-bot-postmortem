@@ -424,9 +424,9 @@ def certification_text(store):
 @pytest.mark.parametrize("test, ledger_extra, want", [
     (TEST, {}, None),
     ({**TEST, "start": certify.day_start("2026-11-03")}, {},
-     "void not applied: ledger start 2026-11-03 / settings 5875f66c vs the void's 2026-11-02 / 5875f66c"),
+     "void not applied: ledger start 2026-11-03 / settings 5875f66c vs the void's 2026-10-31 / 5875f66c"),
     ({**TEST, "policy": "1eef0f8e"}, {},
-     "void not applied: ledger start 2026-11-02 / settings 1eef0f8e vs the void's 2026-11-02 / 5875f66c"),
+     "void not applied: ledger start 2026-10-31 / settings 1eef0f8e vs the void's 2026-10-31 / 5875f66c"),
 ])
 def test_the_certification_line_says_why_a_void_for_its_test_doesnt_apply(test, ledger_extra, want):
     days = rows(last="2026-11-28")
@@ -445,14 +445,14 @@ def test_the_certification_line_says_why_a_void_for_its_test_doesnt_apply(test, 
 def test_the_void_diagnostic_names_ids_and_missing_fields_only():
     store = Store(":memory:")
     store.kv_set(certify.KV_KEY, TEST)
-    assert certify.void_problem(store, TEST) == "void not applied: no ledger written yet (the void's 2026-11-02 / " \
+    assert certify.void_problem(store, TEST) == "void not applied: no ledger written yet (the void's 2026-10-31 / " \
                                                 "5875f66c)"
     store.kv_set(certify.LEDGER_KEY, {"j": 3, "start": START, "days": [asdict(c) for c in rows(last="2026-11-25")]})
     assert certify.void_problem(store, TEST) == "void not applied: the ledger lacks its policy field (the void's " \
-                                                "2026-11-02 / 5875f66c)"
+                                                "2026-10-31 / 5875f66c)"
     store.kv_set(certify.LEDGER_KEY, {"j": "3", "start": START, "policy": "5875f66c", "days": []})
-    assert certify.void_problem(store, TEST) == "void not applied: the ledger is test '3' from 2026-11-02, the " \
-                                                "running test 3 from 2026-11-02"
+    assert certify.void_problem(store, TEST) == "void not applied: the ledger is test '3' from 2026-10-31, the " \
+                                                "running test 3 from 2026-10-31"
     early = journal(rows(last="2026-11-12"))
     assert certify.void_problem(early, TEST) == "void not applied yet: none of its days (2026-11-21 to 2026-11-26) " \
                                                 "is written"
@@ -462,7 +462,7 @@ def test_the_void_diagnostic_names_ids_and_missing_fields_only():
     later = {**TEST, "start": certify.day_start("2026-11-03")}
     for test, days in (({**TEST, "policy": "1eef0f8e"}, rows()), (later, [c for c in rows() if c.day >= "2026-11-03"])):
         text = certify.void_problem(journal(days, test=test), test)
-        assert text.startswith("void not applied: ledger start 2026-11-0")
+        assert text.startswith("void not applied: ledger start 2026-1")
         assert not re.search(r"\d", re.sub(r"\d{4}-\d{2}-\d{2}|[0-9a-f]{8}", "", text)), text
 
 

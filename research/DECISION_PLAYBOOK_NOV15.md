@@ -47,7 +47,7 @@ research/decision_playbook_nov15.py. Nothing from the bot's journal after Oct 16
 
 ### 1.1 The certification (memebot/strategy/certify.py, test 3)
 
-Test 3 started Nov 2. It runs 90 days, to Jan 31, 2027. Its bar is a score of 240.
+Test 3 started Nov 2. It runs 90 days, to Jan 31, 2027. Its bar is a score of 240. (Correction, Nov 30: test 3 started Oct 31, not Nov 2, and runs to Jan 29, 2027; the void's key is fixed: research/EXPOSURE_LOG.md, Amendments.)
 
 GO needs all of these (certify.go_check):
 - the score past 240 (a bet that grows when the bot makes money; with no edge, luck gets it there at most 1 time in
