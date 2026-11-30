@@ -149,3 +149,5 @@ drawdown in stakes, and dollars:
 
 | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| 21:27, Nov 30 | Reporting only: "bets a week" divides by the weeks in which a test could bet (Pinnacle's odds stop during 2025/26), not all weeks; the Kelly bankroll path also reports its worst peak-to-trough fall. Made after `frozen.json` was committed, before `score.py` was first run. | yes |
+| 21:30, Nov 30 | After scoring: `extra.py` adds checks chosen after seeing the results (labelled as such in RESULTS.md, no verdicts): where test 4's return comes from (odds and edge bands, the largest stakes, Kelly without the bets whose "edge" is most likely a price error), dollars before limits, and the Kelly weighting on the fit seasons and on Friday prices. | no (post hoc, descriptive only) |

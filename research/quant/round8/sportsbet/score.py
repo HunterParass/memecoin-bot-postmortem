@@ -93,11 +93,16 @@ def main(root):
 
     tests = build(m)
     avg_c = C.triple(m, "close", "avg")
+    # the pace counts only weeks in which a test could bet (Pinnacle's odds stop during 2025/26)
+    pin_weeks = m.loc[C.pin_ok(C.triple(m, "close", "pin")), "week"].nunique()
+    k_ok = C.valid_triple(C.triple(m, "close", "max")) & C.valid_triple(avg_c)
+    active = {"1_kaunitz": m.loc[k_ok, "week"].nunique()}
+    res["active_weeks"] = {"kaunitz": int(active["1_kaunitz"]), "pinnacle": int(pin_weeks)}
     res["tests"] = {}
     for name, (b, price) in tests.items():
         s = summary(m, b, price)
         s["bets_a_season"] = len(b) / nseas
-        s["bets_a_week"] = len(b) / weeks
+        s["bets_a_week"] = len(b) / active.get(name, pin_weeks)
         s["weeks_to_kaunitz_265"] = KAUNITZ_REAL_BETS / s["bets_a_week"] if len(b) else None
         s["at_average_odds"] = summary(m, at_price(m, b, avg_c), avg_c, verdict=False, null=False)
         if name != "4_kelly":
@@ -110,8 +115,8 @@ def main(root):
     b4 = tests["4_kelly"][0]
     res["tests"]["4_kelly"]["kelly_path"] = {}
     for start in (700, 2000):
-        final, low = C.kelly_path(b4, start)
-        res["tests"]["4_kelly"]["kelly_path"][str(start)] = {"final": final, "low": low}
+        final, low, fall = C.kelly_path(b4, start)
+        res["tests"]["4_kelly"]["kelly_path"][str(start)] = {"final": final, "low": low, "worst_fall": fall}
     res["tests"]["4_kelly"]["flat_same_bets_roi"] = C.roi(tests["2_pinnacle_all"][0])
     res["tests"]["4_kelly"]["mean_stake_pct_bankroll"] = float(b4["kf"].mean() * 100)
 

@@ -226,14 +226,17 @@ def max_drawdown_units(b):
 
 
 def kelly_path(b, start, frac_col="kf"):
-    """Compounding bankroll: each calendar week's bets are sized from the bankroll at the week's start."""
-    bank = start
-    low = start
+    """Compounding bankroll: each calendar week's bets are sized from the bankroll at the week's start.
+
+    Returns (final bankroll, lowest bankroll, worst peak-to-trough fall as a negative fraction)."""
+    bank = peak = low = start
+    fall = 0.0
     for _, g in b.groupby("week", sort=True):
         stakes = g[frac_col].to_numpy() * bank
         mult = np.where(g["won"].to_numpy(), g["odds"].to_numpy() - 1.0, -1.0)
         bank = bank + float((stakes * mult).sum())
-        low = min(low, bank)
+        low, peak = min(low, bank), max(peak, bank)
+        fall = min(fall, bank / peak - 1.0)
         if bank <= 0:
-            return 0.0, 0.0
-    return float(bank), float(low)
+            return 0.0, 0.0, -1.0
+    return float(bank), float(low), float(fall)
