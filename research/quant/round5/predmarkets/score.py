@@ -18,6 +18,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 import numpy as np
+from scipy.stats import beta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DAY, HOUR, SEED  # noqa: E402
@@ -53,7 +54,7 @@ def variants():
 
 
 class Market:
-    def __init__(self, row, hist):
+    def __init__(self, row, hist, drop_half=False):
         self.id = row["id"]
         self.E = float(row["E"])
         self.closed = float(row["closed"])
@@ -65,6 +66,8 @@ class Market:
         self.week = datetime.fromtimestamp(self.E, tz=timezone.utc).strftime("%G-%V")
         self.year = datetime.fromtimestamp(self.E, tz=timezone.utc).year
         pts = sorted({(int(t), min(max(float(p), 0.0), 1.0)) for t, p in (hist.get("A") or []) + (hist.get("B") or [])})
+        if drop_half:  # sensitivity: a mid of exactly 0.500 is usually an empty book's midpoint, not a price
+            pts = [x for x in pts if abs(x[1] - 0.5) > 1e-9]
         self.t = np.array([x[0] for x in pts], dtype=float)
         self.p = np.array([x[1] for x in pts], dtype=float)
 
@@ -304,6 +307,12 @@ def summarize(bets, nulls=None):
            "nofee_mean": float(np.mean([b["r_nofee"] for b in bets])),
            "entry_price_mean": float(np.mean([b["mid"] for b in bets])),
            "weeks": len(set(weeks))}
+    if all("cost" in b for b in bets):
+        # added after the fit run, descriptive: a bootstrap can't see a loss the sample never had, so for bets
+        # held to resolution set the share lost (with an exact 95% upper bound) beside the share that breaks even
+        lost = int((r <= -0.999).sum())
+        out.update(lost=lost, lost_upper95=float(beta.ppf(0.95, lost + 1, len(r) - lost)),
+                   breakeven_loss_rate=float(1 - np.mean([b["cost"] for b in bets])))
     if nulls:
         nr = np.array([b["r"] for b in nulls])
         nd = np.array([b["days"] for b in nulls])
@@ -352,6 +361,8 @@ def main():
     ap.add_argument("--universe", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--choice", help="fit_choice.json (required for --period test)")
+    ap.add_argument("--drop-half", action="store_true",
+                    help="sensitivity (added after the fit run): treat mids of exactly 0.500 as missing")
     a = ap.parse_args()
     if a.period == "test" and not a.choice:
         raise SystemExit("the test run needs --choice from the fit run")
@@ -360,7 +371,7 @@ def main():
     for line in open(a.hist):
         h = json.loads(line)
         if h["id"] in rows:
-            m = Market(rows[h["id"]], h)
+            m = Market(rows[h["id"]], h, a.drop_half)
             if len(m.t):
                 markets.append(m)
     costs = Costs(json.load(open(a.spreads)))
@@ -391,10 +402,11 @@ def main():
             if s is not None:
                 side, t, mid, hold = s
                 r, days = settle(m, side, t, mid, costs, "net", hold)
+                q, fee = buy(m, mid, costs, "net")
                 rg, _ = settle(m, side, t, mid, costs, "gross", hold)
                 rn, _ = settle(m, side, t, mid, costs, "nofee", hold)
                 bets.append({"r": r, "days": days, "r_gross": rg, "r_nofee": rn, "t": t, "week": m.week,
-                             "cat": m.cat, "year": m.year, "mid": mid, "month": month_of[m.id]})
+                             "cost": q + fee, "cat": m.cat, "year": m.year, "mid": mid, "month": month_of[m.id]})
             vr = random.Random(f"{SEED}-{v['name']}-{m.id}")
             for u in hours[m.id]:
                 nb = null_bet(m, v, u, vr)
@@ -415,7 +427,7 @@ def main():
         s["universe_bets_per_month"] = float(sum(per_month.values()) / max(len(months), 1))
         res["variants"].append(s)
         print(f"{v['name']:<45} bets {s['bets']:>5}", flush=True)
-    if a.period == "fit":
+    if a.period == "fit" and not a.drop_half:
         choice = {}
         for fam in range(1, 6):
             cands = [s for s in res["variants"] if s["family"] == fam and s["bets"] >= 30]
@@ -424,7 +436,7 @@ def main():
                 choice[str(fam)] = best["name"]
         res["choice"] = choice
         json.dump(choice, open(os.path.join(os.path.dirname(a.out), "fit_choice.json"), "w"), indent=1)
-    else:
+    elif a.period == "test":
         choice = json.load(open(a.choice))
         res["choice"] = choice
         verdict = {}

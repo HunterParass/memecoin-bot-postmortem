@@ -24,6 +24,11 @@ def ci(lo, hi, nd=1):
     return f"{pct(lo, nd)} to {pct(hi, nd)}"
 
 
+def yr(x):
+    """Return a year, simple (not compounded); below -100% the money is gone within the year."""
+    return "below -100" if x is not None and x < -1 else pct(x, 0)
+
+
 def pval(p):
     return "<0.0001" if p == 0 else f"{p:.4f}" if p < 0.01 else f"{p:.3f}"
 
@@ -73,7 +78,7 @@ def rules_table(res, title, chosen=()):
             continue
         print(f"| {v['family']}. {v['name']}{mark} | {v['bets']} | {pct(v['mean'])} ({ci(v['lo'], v['hi'])}) | "
               f"{pct(v['median'])} | {pval(v['P'])} | {pct(v['win_rate'], 0, False)}% | "
-              f"{pct(v['per_year'], 0)}% ({ci(v['per_year_lo'], v['per_year_hi'], 0)}) | {v['days_mean']:.1f} | "
+              f"{yr(v['per_year'])}% ({yr(v['per_year_lo'])} to {yr(v['per_year_hi'])}) | {v['days_mean']:.1f} | "
               f"{pct(v['gross_mean'])} | {pct(v.get('nofee_mean'))} | {pct(v.get('null_mean'))} | "
               f"{pct(v.get('minus_null'))} ({ci(v.get('minus_null_lo'), v.get('minus_null_hi'))}) |")
 
@@ -81,8 +86,8 @@ def rules_table(res, title, chosen=()):
 def risk_table(res, title, chosen=()):
     print(f"\n#### {title}\n")
     print("| Variant | Worst losing streak | Worst bet | Avg winning bet | Wins one worst loss erases | "
-          "Avg entry price | Such bets a month (whole listing) |")
-    print("|---|---|---|---|---|---|---|")
+          "Avg entry price | Such bets a month (whole listing) | Bets lost (95% upper) | Break-even loss rate |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for v in res["variants"]:
         if not v["bets"] or (chosen and v["name"] not in chosen):
             continue
@@ -91,7 +96,10 @@ def risk_table(res, title, chosen=()):
               f"{pct(v.get('avg_win'))}% | {w:.0f} |" if w is not None else
               f"| {v['family']}. {v['name']} | {v['worst_streak']} | {pct(v['worst_loss'], 0)}% | "
               f"{pct(v.get('avg_win'))}% | - |", end="")
-        print(f" {v['entry_price_mean'] * 100:.1f} | {v.get('universe_bets_per_month', 0):.0f} |")
+        held = v["family"] != 4 and v.get("lost") is not None
+        loss = (f"{v['lost']} = {v['lost'] / v['bets'] * 100:.1f}% ({v['lost_upper95'] * 100:.1f}%) | "
+                f"{v['breakeven_loss_rate'] * 100:.1f}%") if held else "- | -"
+        print(f" {v['entry_price_mean'] * 100:.1f} | {v.get('universe_bets_per_month', 0):.0f} | {loss} |")
 
 
 def split_table(res, key, title, names):
@@ -105,7 +113,21 @@ def split_table(res, key, title, names):
             if not s.get("bets"):
                 continue
             print(f"| {v['family']}. {v['name']} | {g} | {s['bets']} | {pct(s['mean'])} ({ci(s['lo'], s['hi'])}) | "
-                  f"{pval(s['P'])} | {pct(s['win_rate'], 0, False)}% | {pct(s['per_year'], 0)}% |")
+                  f"{pval(s['P'])} | {pct(s['win_rate'], 0, False)}% | {yr(s['per_year'])}% |")
+
+
+def sens_table(reg, alt, title):
+    print(f"\n#### {title}\n")
+    print("| Variant | Bets | Net a bet (90%) | P | Bets, no 0.500 | Net a bet, no 0.500 (90%) | P, no 0.500 |")
+    print("|---|---|---|---|---|---|---|")
+
+    def cell(v):
+        if not v["bets"]:
+            return "0 | - | -"
+        return f"{v['bets']} | {pct(v['mean'])} ({ci(v['lo'], v['hi'])}) | {pval(v['P'])}"
+
+    for x, y in zip(reg["variants"], alt["variants"]):
+        print(f"| {x['family']}. {x['name']} | {cell(x)} | {cell(y)} |")
 
 
 def main():
@@ -144,6 +166,11 @@ def main():
             for fam, x in sorted(res["verdict"].items()):
                 print(f"| {fam} | {x['name']} | {x['bets']} | {pct(x['mean'])} | {pval(x['P'])} | "
                       f"{'YES' if x['holds'] else 'no'} |")
+    for name in ("fit", "test"):
+        reg, alt = load(f"results_{name}.json"), load(f"results_{name}_nohalf.json")
+        if reg and alt:
+            sens_table(reg, alt, f"Sensitivity ({name}; added after the fit run, not tested): mids of exactly "
+                                 "0.500 (an empty book) treated as missing")
     if fit:
         print("\n#### Half-spread used (today's snapshot; median, cents; [value, live markets in the cell])\n")
         print("| Distance from 0 or 1 | $10k-100k | $100k-1M | over $1M |\n|---|---|---|---|")
