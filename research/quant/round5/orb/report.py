@@ -205,8 +205,8 @@ if R:
 
 if ST:
     w("### 6. Stage 2: paper B on every stock (after its sample), our costs\n")
-    w("| Set | Days | Trades | A day | Mean (bps) | Median | w/o top 1% | Win | Mean R | Gross | P(mean<=0) | "
-      "P vs random direction | Passes | 1x portfolio a year | Paper sizing total |")
+    w("| Set | Days | Trades | A day | Mean (bps) | Median | w/o top 1% | Win | Mean R (gross R) | Stop size (bps) | "
+      "P(mean<=0) | P vs random direction | Passes | 1x portfolio a year | Paper sizing total (max drawdown) |")
     w("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for k in ("S1", "S0", "S1_sanity", "S0_sanity"):
         if k not in ST:
@@ -214,10 +214,19 @@ if ST:
         s = ST[k]
         ps = s.get("paper_sizing", {})
         w(f"| {s['label']} | {s['days']} | {s['n']} | {s['trades_a_day']:.1f} | {f(s['mean_bps'])} | "
-          f"{f(s['median_bps'])} | {f(s['mean_wo_top1_bps'])} | {s['win_rate']:.0%} | {f(s['mean_R'], 3)} | "
-          f"{f(s['gross_mean_bps'])} | {pv(s['p_mean_le0'])} | {pv(s['p_null_random_dir'])} | "
-          f"{'YES' if s['passes'] else 'no'} | {f(s['port_1x_year_pct'])}% | "
-          f"{f(ps.get('total_pct'), 0) + '%' if ps else '-'} |")
+          f"{f(s['median_bps'])} | {f(s['mean_wo_top1_bps'])} | {s['win_rate']:.0%} | {f(s['mean_R'], 3)} "
+          f"({f(s.get('gross_mean_R'), 3)}) | {f(s.get('median_rfrac_bps'), 0, False)} | {pv(s['p_mean_le0'])} | "
+          f"{pv(s['p_null_random_dir'])} | {'YES' if s['passes'] else 'no'} | {f(s['port_1x_year_pct'])}% | "
+          f"{(f(ps.get('total_pct'), 0) + '% (' + f(ps.get('max_dd_pct'), 0, False) + '%)') if ps else '-'} |")
+    w("")
+    w("Costs (mean bps a trade): gross / the paper's (commission only) / half our slippage / ours / double\n")
+    w("| Set | Gross | Paper's | Half ours | Ours | Double |")
+    w("|---|---|---|---|---|---|")
+    for k in ("S1", "S0", "S1_sanity", "S0_sanity"):
+        if k in ST:
+            s = ST[k]
+            w(f"| {s['label']} | {f(s['gross_mean_bps'])} | {f(s.get('mean_bps_paper_costs'))} | "
+              f"{f(s.get('mean_bps_half_ours'))} | {f(s['mean_bps'])} | {f(s.get('mean_bps_double'))} |")
     w("")
 
 print("\n".join(out))

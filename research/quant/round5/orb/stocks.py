@@ -198,19 +198,32 @@ def score_set(t: pd.DataFrame, rng, label: str) -> dict:
            "avg_win_bps": x[x > 0].mean() * 1e4, "avg_loss_bps": x[x <= 0].mean() * 1e4,
            "gross_mean_bps": float(np.nanmean(tr["gross"])) * 1e4, "mean_R": float((tr["net"] / tr["rfrac"]).mean()),
            "stops": float(tr["stop"].mean()), "share_long": float((tr["dir"] > 0).mean()),
-           "triggered_share": float(tt["trig"].mean())}
+           "triggered_share": float(tt["trig"].mean()),
+           "median_rfrac_bps": float(np.median(tr["rfrac"])) * 1e4,
+           "gross_mean_R": float((tr["gross"] / tr["rfrac"]).mean())}
+    # cost sensitivity (means only, not tests): the fill is 0.1 x ATR / rfrac
+    fill = 0.1 * tr["atr14"].to_numpy() / tr["rfrac"].to_numpy()
+    g = tr["gross"].to_numpy()
+    st = tr["stop"].to_numpy()
+    res["mean_bps_paper_costs"] = float(np.mean(g - 2 * COMM / fill)) * 1e4
+    res["mean_bps_half_ours"] = float(np.mean(g - SLIP - STOP_EXTRA / 2 * st - 2 * COMM / fill)) * 1e4
+    res["mean_bps_double"] = float(np.mean(g - 4 * SLIP - 2 * STOP_EXTRA * st - 4 * COMM / fill)) * 1e4
     res["p_mean_le0"] = day_boot_p(days["sum"].to_numpy(), days["size"].to_numpy(), rng)
     # random direction: per candidate a coin picks the long or short simulation (same stop rule)
     tl, ts_ = t["L_trig"].to_numpy(), t["S_trig"].to_numpy()
     nl, ns = np.nan_to_num(t["L_net"].to_numpy()), np.nan_to_num(t["S_net"].to_numpy())
     cnt = 0
     obs = x.mean()
-    for _ in range(B // 500):
-        pick = rng.integers(0, 2, size=(500, len(t))).astype(bool)
+    chunk = int(max(1, min(500, 10_000_000 // max(len(t), 1))))     # keep each block near 10M cells
+    done = 0
+    while done < B:
+        c = min(chunk, B - done)
+        pick = rng.integers(0, 2, size=(c, len(t))).astype(bool)
         trg = np.where(pick, tl, ts_)
         val = np.where(pick, nl, ns) * trg
         m = val.sum(1) / np.maximum(trg.sum(1), 1)
         cnt += int((m >= obs).sum())
+        done += c
     res["p_null_random_dir"] = (cnt + 1) / (B + 1)
     res["passes"] = bool(res["p_mean_le0"] < BAR and res["p_null_random_dir"] < BAR and res["mean_wo_top1_bps"] > 0)
     y = pd.to_datetime(tr["date"]).dt.year
