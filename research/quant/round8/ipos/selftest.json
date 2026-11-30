@@ -1,0 +1,30 @@
+{
+ "calendar_time_planted_0.0": {
+  "share_P_below_0.01": 0.015,
+  "share_P_below_0.05": 0.0475
+ },
+ "calendar_time_planted_0.02": {
+  "share_P_below_0.01": 0.93,
+  "share_P_below_0.05": 0.98
+ },
+ "costs": [
+  0.0015,
+  0.0025,
+  0.0035,
+  0.0035,
+  0.003
+ ],
+ "dividend_check": "ok",
+ "passed": true,
+ "per_trade_P_false_alarm_rate_at_0.01": 0.075,
+ "planted_0.0": {
+  "median_P": 0.457,
+  "share_P_below_0.01": 0.075,
+  "share_P_below_0.05": 0.145
+ },
+ "planted_0.15": {
+  "median_P": 0.0,
+  "share_P_below_0.01": 0.97,
+  "share_P_below_0.05": 0.98
+ }
+}
