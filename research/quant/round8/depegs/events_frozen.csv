@@ -1,0 +1,215 @@
+variant,coin,symbol,name,mech,entry,supply_tokens_m,period,source,one_source,episode
+1,1,USDT,Tether,fiat-backed,2018-01-29,1000,fit,kraken,True,0
+1,1,USDT,Tether,fiat-backed,2018-10-14,1000,fit,kraken,True,1
+1,1,USDT,Tether,fiat-backed,2019-04-27,425,fit,kraken,True,2
+1,7,TUSD,TrueUSD,fiat-backed,2021-01-05,298,fit,llama,True,3
+1,12,USDN,Neutrino USD,algorithmic,2021-01-05,120,fit,llama,True,3
+1,11,USDP,Pax Dollar,fiat-backed,2021-01-05,383,fit,llama,True,3
+1,3,USTC,TerraClassicUSD,algorithmic,2021-01-18,196,fit,llama,True,4
+1,12,USDN,Neutrino USD,algorithmic,2021-02-09,128,fit,llama,True,5
+1,28,VAI,Vai,crypto-backed,2021-02-19,185,fit,llama,True,6
+1,19,GUSD,Gemini Dollar,fiat-backed,2021-02-26,122,fit,llama,True,6
+1,12,USDN,Neutrino USD,algorithmic,2021-03-11,172,fit,llama,True,7
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-03-21,220,fit,llama,True,8
+1,19,GUSD,Gemini Dollar,fiat-backed,2021-03-23,121,fit,llama,True,8
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-03-28,190,fit,llama,True,8
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-04-09,253,fit,llama,True,9
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-04-13,246,fit,llama,True,9
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-04-28,255,fit,llama,True,10
+1,9,FEI,Fei USD,algorithmic,2021-05-08,1015,fit,llama,True,11
+1,9,FEI,Fei USD,algorithmic,2021-05-13,1032,fit,llama,True,11
+1,12,USDN,Neutrino USD,algorithmic,2021-05-13,396,fit,llama,True,11
+1,8,LUSD,Liquity USD,crypto-backed,2021-05-20,1441,fit,llama,True,11
+1,3,USTC,TerraClassicUSD,algorithmic,2021-05-21,2083,fit,llama,True,11
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-07-27,239,fit,llama,True,12
+1,19,GUSD,Gemini Dollar,fiat-backed,2021-08-02,223,fit,llama,True,12
+1,42,USDX,USDX,crypto-backed,2021-08-16,115,fit,llama,True,13
+1,12,USDN,Neutrino USD,algorithmic,2021-08-18,469,fit,llama,True,13
+1,42,USDX,USDX,crypto-backed,2021-09-11,126,fit,llama,True,14
+1,12,USDN,Neutrino USD,algorithmic,2021-09-21,530,fit,llama,True,15
+1,28,VAI,Vai,crypto-backed,2021-10-15,136,fit,llama,True,16
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-10-24,250,fit,llama,True,17
+1,12,USDN,Neutrino USD,algorithmic,2021-10-28,565,fit,llama,True,17
+1,20,ALUSD,Alchemix USD,crypto-backed,2021-11-28,306,fit,llama,True,18
+1,42,USDX,USDX,crypto-backed,2021-11-28,143,fit,llama,True,18
+1,12,USDN,Neutrino USD,algorithmic,2021-12-11,568,fit,llama,True,19
+1,12,USDN,Neutrino USD,algorithmic,2022-01-22,522,scored,llama,True,0
+1,20,ALUSD,Alchemix USD,crypto-backed,2022-01-28,269,scored,llama,True,0
+1,42,USDX,USDX,crypto-backed,2022-01-29,146,scored,llama,True,0
+1,12,USDN,Neutrino USD,algorithmic,2022-02-22,447,scored,llama,True,1
+1,12,USDN,Neutrino USD,algorithmic,2022-03-29,795,scored,llama,True,2
+1,12,USDN,Neutrino USD,algorithmic,2022-04-03,918,scored,llama,True,2
+1,22,SUSD,sUSD,crypto-backed,2022-05-02,212,scored,llama,True,3
+1,3,USTC,TerraClassicUSD,algorithmic,2022-05-10,18635,scored,llama,False,4
+1,22,SUSD,sUSD,crypto-backed,2022-05-12,189,scored,llama,True,4
+1,20,ALUSD,Alchemix USD,crypto-backed,2022-06-14,188,scored,llama,True,5
+1,14,USDD,USDD,crypto-backed,2022-06-16,723,scored,llama,True,5
+1,17,HUSD,HUSD,fiat-backed,2022-08-18,161,scored,llama,True,6
+1,17,HUSD,HUSD,fiat-backed,2022-10-11,223,scored,llama,True,7
+1,14,USDD,USDD,crypto-backed,2022-11-11,725,scored,llama,True,8
+1,5,DAI,Dai,crypto-backed,2023-03-12,5100,scored,llama,False,9
+1,6,FRAX,Frax,algorithmic,2023-03-12,1045,scored,llama,True,9
+1,19,GUSD,Gemini Dollar,fiat-backed,2023-03-12,555,scored,llama,False,9
+1,10,MIM,Magic Internet Money,crypto-backed,2023-03-12,132,scored,llama,True,9
+1,2,USDC,USD Coin,fiat-backed,2023-03-12,42200,scored,llama,False,9
+1,14,USDD,USDD,crypto-backed,2023-03-12,729,scored,llama,True,9
+1,10,MIM,Magic Internet Money,crypto-backed,2023-07-11,170,scored,llama,True,10
+1,14,USDD,USDD,crypto-backed,2024-01-01,725,scored,llama,True,11
+1,7,TUSD,TrueUSD,fiat-backed,2024-02-17,1258,scored,llama,False,12
+1,14,USDD,USDD,crypto-backed,2024-04-18,725,scored,llama,True,13
+1,209,USDS,Sky Dollar,crypto-backed,2024-10-01,613,scored,llama,True,14
+1,209,USDS,Sky Dollar,crypto-backed,2024-11-17,942,scored,llama,True,15
+1,118,GHO,GHO,crypto-backed,2024-12-17,155,scored,llama,True,16
+1,15,DOLA,Dola,crypto-backed,2024-12-18,154,scored,llama,True,16
+1,6,FRAX,Frax,algorithmic,2025-01-02,317,scored,llama,True,17
+1,15,DOLA,Dola,crypto-backed,2025-01-15,107,scored,llama,True,18
+1,202,USDz,Anzen USDz,fiat-backed,2025-01-25,104,scored,llama,True,19
+1,202,USDz,Anzen USDz,fiat-backed,2025-07-26,123,scored,llama,True,20
+1,210,DEUSD,Elixir deUSD,crypto-backed,2025-11-06,116,scored,llama,True,21
+1,214,USDX,USDX Money USDX,crypto-backed,2025-11-06,683,scored,llama,True,21
+1,309,USDai,USD.AI,crypto-backed,2025-12-16,653,scored,llama,True,22
+1,298,IUSD,infiniFi USD,crypto-backed,2026-01-04,177,scored,llama,True,23
+1,6,FRAX,Frax,algorithmic,2026-01-31,204,scored,llama,True,24
+1,296,CUSD,Cap cUSD,crypto-backed,2026-02-01,304,scored,llama,True,24
+1,296,CUSD,Cap cUSD,crypto-backed,2026-02-10,219,scored,llama,True,25
+1,296,CUSD,Cap cUSD,crypto-backed,2026-02-25,118,scored,llama,True,26
+1,218,satUSD,River Stablecoin,crypto-backed,2026-02-25,159,scored,llama,True,26
+1,332,pmUSD,pmUSD,crypto-backed,2026-03-01,109,scored,llama,True,26
+1,296,CUSD,Cap cUSD,crypto-backed,2026-03-04,112,scored,llama,True,26
+1,218,satUSD,River Stablecoin,crypto-backed,2026-03-04,159,scored,llama,True,26
+1,332,pmUSD,pmUSD,crypto-backed,2026-03-06,110,scored,llama,True,26
+1,296,CUSD,Cap cUSD,crypto-backed,2026-03-10,109,scored,llama,True,26
+1,332,pmUSD,pmUSD,crypto-backed,2026-03-10,110,scored,llama,True,26
+1,296,CUSD,Cap cUSD,crypto-backed,2026-03-17,107,scored,llama,True,26
+1,341,PUSD,Pleasing USD,crypto-backed,2026-03-20,120,scored,llama,True,26
+1,197,USR,Resolv USD,crypto-backed,2026-03-22,103,scored,llama,True,26
+1,296,CUSD,Cap cUSD,crypto-backed,2026-03-23,129,scored,llama,True,26
+1,6,FRAX,Frax,algorithmic,2026-03-29,199,scored,llama,True,26
+1,332,pmUSD,pmUSD,crypto-backed,2026-04-08,100,scored,llama,True,27
+1,341,PUSD,Pleasing USD,crypto-backed,2026-04-23,120,scored,llama,True,28
+1,332,pmUSD,pmUSD,crypto-backed,2026-05-03,100,scored,llama,True,29
+1,354,apxUSD,apxUSD,crypto-backed,2026-06-03,510,scored,llama,True,30
+1,218,satUSD,River Stablecoin,crypto-backed,2026-09-20,159,scored,llama,True,31
+1,354,apxUSD,apxUSD,crypto-backed,2026-11-18,280,scored,llama,True,32
+2,1,USDT,Tether,fiat-backed,2018-01-29,1000,fit,kraken,True,0
+2,1,USDT,Tether,fiat-backed,2018-10-14,1000,fit,kraken,True,1
+2,1,USDT,Tether,fiat-backed,2019-04-27,425,fit,kraken,True,2
+2,7,TUSD,TrueUSD,fiat-backed,2021-01-05,298,fit,llama,True,3
+2,11,USDP,Pax Dollar,fiat-backed,2021-01-05,383,fit,llama,True,3
+2,19,GUSD,Gemini Dollar,fiat-backed,2021-02-26,122,fit,llama,True,4
+2,19,GUSD,Gemini Dollar,fiat-backed,2021-03-23,121,fit,llama,True,5
+2,19,GUSD,Gemini Dollar,fiat-backed,2021-08-02,223,fit,llama,True,6
+2,17,HUSD,HUSD,fiat-backed,2022-08-18,161,scored,llama,True,0
+2,17,HUSD,HUSD,fiat-backed,2022-10-11,223,scored,llama,True,1
+2,19,GUSD,Gemini Dollar,fiat-backed,2023-03-12,555,scored,llama,False,2
+2,2,USDC,USD Coin,fiat-backed,2023-03-12,42200,scored,llama,False,2
+2,7,TUSD,TrueUSD,fiat-backed,2024-02-17,1258,scored,llama,False,3
+2,202,USDz,Anzen USDz,fiat-backed,2025-01-25,104,scored,llama,True,4
+2,202,USDz,Anzen USDz,fiat-backed,2025-07-26,123,scored,llama,True,5
+3,1,USDT,Tether,fiat-backed,2018-01-29,1000,fit,kraken,True,0
+3,1,USDT,Tether,fiat-backed,2018-10-14,1000,fit,kraken,True,1
+3,1,USDT,Tether,fiat-backed,2019-04-27,425,fit,kraken,True,2
+3,3,USTC,TerraClassicUSD,algorithmic,2022-05-10,18635,scored,llama,False,0
+3,2,USDC,USD Coin,fiat-backed,2023-03-12,42200,scored,llama,False,1
+4,1,USDT,Tether,fiat-backed,2018-11-15,1000,fit,kraken,True,0
+4,28,VAI,Vai,crypto-backed,2021-02-25,181,fit,llama,True,1
+4,20,ALUSD,Alchemix USD,crypto-backed,2021-03-21,220,fit,llama,True,2
+4,20,ALUSD,Alchemix USD,crypto-backed,2021-03-28,190,fit,llama,True,2
+4,20,ALUSD,Alchemix USD,crypto-backed,2021-04-13,246,fit,llama,True,3
+4,20,ALUSD,Alchemix USD,crypto-backed,2021-04-28,255,fit,llama,True,4
+4,9,FEI,Fei USD,algorithmic,2021-05-20,977,fit,llama,True,5
+4,12,USDN,Neutrino USD,algorithmic,2021-05-20,442,fit,llama,True,5
+4,42,USDX,USDX,crypto-backed,2021-10-11,143,fit,llama,True,6
+4,28,VAI,Vai,crypto-backed,2021-10-15,136,fit,llama,True,6
+4,42,USDX,USDX,crypto-backed,2022-01-21,139,scored,llama,True,0
+4,12,USDN,Neutrino USD,algorithmic,2022-04-04,939,scored,llama,True,1
+4,42,USDX,USDX,crypto-backed,2022-05-09,170,scored,llama,True,2
+4,3,USTC,TerraClassicUSD,algorithmic,2022-05-10,18635,scored,llama,False,2
+4,17,HUSD,HUSD,fiat-backed,2022-10-14,223,scored,llama,True,3
+4,118,GHO,GHO,crypto-backed,2024-12-17,155,scored,llama,True,4
+4,6,FRAX,Frax,algorithmic,2025-01-02,317,scored,llama,True,5
+4,202,USDz,Anzen USDz,fiat-backed,2025-02-20,106,scored,llama,True,6
+4,210,DEUSD,Elixir deUSD,crypto-backed,2025-11-06,116,scored,llama,True,7
+4,214,USDX,USDX Money USDX,crypto-backed,2025-11-06,683,scored,llama,True,7
+4,202,USDz,Anzen USDz,fiat-backed,2025-12-01,110,scored,llama,True,8
+4,298,IUSD,infiniFi USD,crypto-backed,2026-01-04,177,scored,llama,True,9
+4,218,satUSD,River Stablecoin,crypto-backed,2026-02-25,159,scored,llama,True,10
+4,341,PUSD,Pleasing USD,crypto-backed,2026-03-20,120,scored,llama,True,11
+4,197,USR,Resolv USD,crypto-backed,2026-03-22,103,scored,llama,True,11
+4,341,PUSD,Pleasing USD,crypto-backed,2026-04-23,120,scored,llama,True,12
+4,332,pmUSD,pmUSD,crypto-backed,2026-05-04,100,scored,llama,True,13
+4,354,apxUSD,apxUSD,crypto-backed,2026-06-03,510,scored,llama,True,14
+4,218,satUSD,River Stablecoin,crypto-backed,2026-09-20,159,scored,llama,True,15
+4,354,apxUSD,apxUSD,crypto-backed,2026-11-20,265,scored,llama,True,16
+5,1,USDT,Tether,fiat-backed,2018-01-29,1000,fit,kraken,True,0
+5,1,USDT,Tether,fiat-backed,2018-10-14,1000,fit,kraken,True,1
+5,1,USDT,Tether,fiat-backed,2019-04-27,425,fit,kraken,True,2
+5,7,TUSD,TrueUSD,fiat-backed,2021-01-05,298,fit,llama,True,3
+5,12,USDN,Neutrino USD,algorithmic,2021-01-05,120,fit,llama,True,3
+5,11,USDP,Pax Dollar,fiat-backed,2021-01-05,383,fit,llama,True,3
+5,3,USTC,TerraClassicUSD,algorithmic,2021-01-18,196,fit,llama,True,4
+5,12,USDN,Neutrino USD,algorithmic,2021-02-09,128,fit,llama,True,5
+5,28,VAI,Vai,crypto-backed,2021-02-19,185,fit,llama,True,6
+5,19,GUSD,Gemini Dollar,fiat-backed,2021-02-26,122,fit,llama,True,6
+5,20,ALUSD,Alchemix USD,crypto-backed,2021-03-21,220,fit,llama,True,7
+5,20,ALUSD,Alchemix USD,crypto-backed,2021-04-28,255,fit,llama,True,8
+5,9,FEI,Fei USD,algorithmic,2021-05-08,1015,fit,llama,True,9
+5,12,USDN,Neutrino USD,algorithmic,2021-05-13,396,fit,llama,True,9
+5,8,LUSD,Liquity USD,crypto-backed,2021-05-20,1441,fit,llama,True,9
+5,3,USTC,TerraClassicUSD,algorithmic,2021-05-21,2083,fit,llama,True,9
+5,20,ALUSD,Alchemix USD,crypto-backed,2021-07-27,239,fit,llama,True,10
+5,19,GUSD,Gemini Dollar,fiat-backed,2021-08-02,223,fit,llama,True,10
+5,42,USDX,USDX,crypto-backed,2021-08-16,115,fit,llama,True,11
+5,12,USDN,Neutrino USD,algorithmic,2021-08-18,469,fit,llama,True,11
+5,12,USDN,Neutrino USD,algorithmic,2021-09-28,535,fit,llama,True,12
+5,28,VAI,Vai,crypto-backed,2021-10-15,136,fit,llama,True,13
+5,20,ALUSD,Alchemix USD,crypto-backed,2021-10-24,250,fit,llama,True,14
+5,42,USDX,USDX,crypto-backed,2021-10-27,152,fit,llama,True,14
+5,12,USDN,Neutrino USD,algorithmic,2021-11-23,566,fit,llama,True,15
+5,20,ALUSD,Alchemix USD,crypto-backed,2021-11-28,306,fit,llama,True,15
+5,42,USDX,USDX,crypto-backed,2021-12-05,158,fit,llama,True,15
+5,12,USDN,Neutrino USD,algorithmic,2022-01-22,522,scored,llama,True,0
+5,20,ALUSD,Alchemix USD,crypto-backed,2022-01-28,269,scored,llama,True,0
+5,42,USDX,USDX,crypto-backed,2022-01-29,146,scored,llama,True,0
+5,12,USDN,Neutrino USD,algorithmic,2022-03-29,795,scored,llama,True,1
+5,22,SUSD,sUSD,crypto-backed,2022-05-02,212,scored,llama,True,2
+5,3,USTC,TerraClassicUSD,algorithmic,2022-05-10,18635,scored,llama,False,3
+5,20,ALUSD,Alchemix USD,crypto-backed,2022-06-14,188,scored,llama,True,4
+5,14,USDD,USDD,crypto-backed,2022-06-16,723,scored,llama,True,4
+5,17,HUSD,HUSD,fiat-backed,2022-08-18,161,scored,llama,True,5
+5,12,USDN,Neutrino USD,algorithmic,2022-08-20,693,scored,llama,True,5
+5,14,USDD,USDD,crypto-backed,2022-11-11,725,scored,llama,True,6
+5,5,DAI,Dai,crypto-backed,2023-03-12,5100,scored,llama,False,7
+5,6,FRAX,Frax,algorithmic,2023-03-12,1045,scored,llama,True,7
+5,19,GUSD,Gemini Dollar,fiat-backed,2023-03-12,555,scored,llama,False,7
+5,10,MIM,Magic Internet Money,crypto-backed,2023-03-12,132,scored,llama,True,7
+5,2,USDC,USD Coin,fiat-backed,2023-03-12,42200,scored,llama,False,7
+5,14,USDD,USDD,crypto-backed,2023-03-12,729,scored,llama,True,7
+5,10,MIM,Magic Internet Money,crypto-backed,2023-07-11,170,scored,llama,True,8
+5,14,USDD,USDD,crypto-backed,2024-01-01,725,scored,llama,True,9
+5,7,TUSD,TrueUSD,fiat-backed,2024-02-17,1258,scored,llama,False,10
+5,14,USDD,USDD,crypto-backed,2024-04-18,725,scored,llama,True,11
+5,209,USDS,Sky Dollar,crypto-backed,2024-10-01,613,scored,llama,True,12
+5,209,USDS,Sky Dollar,crypto-backed,2024-11-17,942,scored,llama,True,13
+5,118,GHO,GHO,crypto-backed,2024-12-17,155,scored,llama,True,14
+5,15,DOLA,Dola,crypto-backed,2024-12-18,154,scored,llama,True,14
+5,6,FRAX,Frax,algorithmic,2025-01-02,317,scored,llama,True,15
+5,202,USDz,Anzen USDz,fiat-backed,2025-01-25,104,scored,llama,True,16
+5,202,USDz,Anzen USDz,fiat-backed,2025-07-26,123,scored,llama,True,17
+5,210,DEUSD,Elixir deUSD,crypto-backed,2025-11-06,116,scored,llama,True,18
+5,214,USDX,USDX Money USDX,crypto-backed,2025-11-06,683,scored,llama,True,18
+5,309,USDai,USD.AI,crypto-backed,2025-12-16,653,scored,llama,True,19
+5,298,IUSD,infiniFi USD,crypto-backed,2026-01-04,177,scored,llama,True,20
+5,6,FRAX,Frax,algorithmic,2026-01-31,204,scored,llama,True,21
+5,296,CUSD,Cap cUSD,crypto-backed,2026-02-01,304,scored,llama,True,21
+5,218,satUSD,River Stablecoin,crypto-backed,2026-02-25,159,scored,llama,True,22
+5,332,pmUSD,pmUSD,crypto-backed,2026-03-01,109,scored,llama,True,22
+5,296,CUSD,Cap cUSD,crypto-backed,2026-03-06,110,scored,llama,True,22
+5,341,PUSD,Pleasing USD,crypto-backed,2026-03-20,120,scored,llama,True,23
+5,197,USR,Resolv USD,crypto-backed,2026-03-22,103,scored,llama,True,23
+5,6,FRAX,Frax,algorithmic,2026-03-29,199,scored,llama,True,23
+5,341,PUSD,Pleasing USD,crypto-backed,2026-04-23,120,scored,llama,True,24
+5,332,pmUSD,pmUSD,crypto-backed,2026-05-03,100,scored,llama,True,25
+5,354,apxUSD,apxUSD,crypto-backed,2026-06-03,510,scored,llama,True,26
+5,218,satUSD,River Stablecoin,crypto-backed,2026-09-20,159,scored,llama,True,27
+5,354,apxUSD,apxUSD,crypto-backed,2026-11-18,280,scored,llama,True,28
