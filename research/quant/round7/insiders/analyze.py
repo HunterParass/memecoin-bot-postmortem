@@ -2,7 +2,7 @@
 same-sector, same-size random null.
 
 Usage: python -I analyze.py --panel panel.npz --meta meta.csv --filings filings_ok.csv.gz --screener screener.json
-           --out results.json --monthly monthly_A.csv [--verdict-only]
+           --out results.json --monthly monthly_A.csv [--start 2017-01-01 for the Nasdaq check]
 
 Adapted from round 5's politicians study (research/quant/round5/politicians/analyze.py): the same follower, costs,
 portfolio, null and block bootstrap, with a column-chunked portfolio so a 23-year panel of ~10,000 stocks fits in
@@ -457,7 +457,9 @@ def main():
     ap.add_argument("--screener", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--monthly", required=True)
+    ap.add_argument("--start", default=START, help="first filing date (the Nasdaq check, amendment 4: 2017-01-01)")
     a = ap.parse_args()
+    globals()["START"] = a.start
     d = Data(a.panel, a.screener, a.meta)
     print("panel ready", d.T, d.J, flush=True)
     F = load_filings(a.filings, d)

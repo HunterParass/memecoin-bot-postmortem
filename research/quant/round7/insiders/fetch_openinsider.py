@@ -81,6 +81,11 @@ def main():
                 url = URL.format(m1=f"{m:02d}", d1="01", d2=f"{calendar.monthrange(y, m)[1]:02d}", y=y,
                                  side=SIDE[a.side], cnt=CNT, page=page)
                 status, body = get(url)
+                for k in range(3):  # a page without the table is usually a hiccup: wait and ask again
+                    if status == 200 and n_rows(body) >= 0:
+                        break
+                    time.sleep(30 * (k + 1))
+                    status, body = get(url)
                 if status != 200 or n_rows(body) < 0:
                     print(f"{y}-{m:02d} p{page}: status {status}, no table; stopping", file=sys.stderr, flush=True)
                     sys.exit(1)
