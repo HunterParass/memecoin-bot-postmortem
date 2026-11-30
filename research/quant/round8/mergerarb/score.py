@@ -6,7 +6,6 @@ Usage: python -I score.py   -> results.json
 import bisect
 import datetime as dt
 import json
-import math
 import os
 import sys
 
@@ -49,15 +48,18 @@ def fund_block(t, rf, spy_m, first_key=None, last_key=None):
     keys = [k for k, r in m]
     r = np.array([v for k, v in m])
     f = np.array([mc[k] for k in keys])
-    s = np.array([spy_m[k] for k in keys])
-    st = C.stats(r, f, s)
-    st_spy = C.stats(s, f)
+    ov = np.array([k in spy_m for k in keys])  # SPY starts in Feb 1993: SPY comparisons use the common months
+    s = np.array([spy_m[k] for k in keys if k in spy_m])
+    st = C.stats(r, f)
+    st_ov = C.stats(r[ov], f[ov], s)
+    st["beta"], st["corr"] = st_ov["beta"], st_ov["corr"]
+    st_spy = C.stats(s, f[ov])
     ex = r - f
     p = C.block_boot_p(ex)
-    # same-risk mix of SPY and T-bills (monthly rebalanced)
-    w = r.std(ddof=1) / s.std(ddof=1)
-    mix = w * s + (1 - w) * f
-    st_mix = C.stats(mix, f)
+    # same-risk mix of SPY and T-bills (monthly rebalanced), on the common months
+    w = r[ov].std(ddof=1) / s.std(ddof=1)
+    mix = w * s + (1 - w) * f[ov]
+    st_mix = C.stats(mix, f[ov])
     a = dt.date(int(keys[0][:4]), int(keys[0][5:]), 1)
     ii = [i for i, d in enumerate(dates) if d >= a - dt.timedelta(days=7)]
     i0 = next(i for i in ii if dates[i].strftime("%Y-%m") < keys[0]) if ii else 0
@@ -68,11 +70,13 @@ def fund_block(t, rf, spy_m, first_key=None, last_key=None):
     return {"ticker": t, "first_month": keys[0], "last_month": keys[-1], **st, "P_boot": p,
             "passes": bool(st["excess_mean_month"] > 0 and p < LEVEL),
             "end_2000": 2000 * st["growth"] * 0.999 ** 2, "tbill_end_2000": 2000 * tb,
-            "spy": {**st_spy, "end_2000": 2000 * st_spy["growth"]}, "mix_w": float(w),
+            "spy": {**st_spy, "end_2000": 2000 * st_spy["growth"], "from": [k for k in keys if k in spy_m][0],
+                    "fund_cagr_same_months": st_ov["cagr"], "fund_end_2000_same_months": 2000 * st_ov["growth"]},
+            "mix_w": float(w),
             "mix": {**st_mix, "end_2000": 2000 * st_mix["growth"]},
             "worst_dd_daily": dd, "worst_dd_date": str(dates[i0 + at]), "worst_dd_dollars": 2000 * dd,
             "worst_month_key": keys[int(np.argmin(r))], "worst_month_dollars": 2000 * float(r.min()),
-            "falls": falls, "years": yearly(keys, r, f, s)}
+            "falls": falls, "years": yearly(keys, r, f, [spy_m.get(k, float("nan")) for k in keys])}
 
 
 def yearly(keys, r, f, s):
@@ -225,7 +229,7 @@ def account(trs, cal, rf, cash_obj, fee=0.0):
         still = []
         for p in open_:
             if p["t"]["kind"] != "open" and d >= p["t"]["end"]:
-                v = p["size_net"] * p["vals"][p["t"]["end"]] * adj
+                v = p["size_net"] * p["t"]["vals"][-1][1] * adj  # the exit value (end may not be a trading day)
                 if p["t"]["kind"] == "sale":
                     v = v * (1 - 0.0025) / (1 - B.SELL_COST) - 1
                 else:

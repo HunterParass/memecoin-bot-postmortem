@@ -30,7 +30,10 @@ def c_table(block, title):
                  f"(w {c['mix_w']:.2f}) | {pc(c['vol'])} | {c['sharpe']:.2f} | {c['beta']:.2f} | "
                  f"{pct(c['worst_month'])} {c['worst_month_key']} ({usd(c['worst_month_dollars'])}) | "
                  f"{pct(c['worst_dd_daily'])} ({usd(c['worst_dd_dollars'])}) | {c['P_boot']:.4f} | {verdict} |")
-    return L + [""]
+    notes = [f"{c['ticker']}: SPY (and beta, the mix) from {c['spy']['from']} only; the fund over those same months: "
+             f"{pct(c['spy']['fund_cagr_same_months'])} a year, $2,000 -> {usd(c['spy']['fund_end_2000_same_months'])}."
+             for c in block.values() if c["spy"]["from"] != c["first_month"]]
+    return L + [""] + notes + ([""] if notes else [])
 
 
 def main():
@@ -67,6 +70,27 @@ def main():
             cells.append("-" if not x else f"{pct(x['cagr'])} a year, $2,000 -> {usd(x['end_2000'])} "
                                            f"(from {x['first_month']})")
         L.append(f"| {r['C'][v]['ticker']} | {cells[0]} | {cells[1]} |")
+    ex = json.load(open(os.path.join(HERE, "extra.json")))
+    L += ["", "### Added after the scored run (descriptive): excess over T-bills by era, and a distribution repair", "",
+          "| Fund | Era | Fund a year | T-bills a year | Over T-bills a year | P (no verdict) |",
+          "|---|---|---|---|---|---|"]
+    for t, eras in ex["eras"].items():
+        for era, v in eras.items():
+            L.append(f"| {t} | {era} | {pct(v['cagr'])} | {pct(v['tbill'])} | {pct(v['excess_per_year'], 2)} | "
+                     f"{v['P_boot']:.4f} |")
+    L += ["", "Yahoo misses some year-end distributions (a December one-day drop of more than 2% with no dividend "
+          "recorded). Treating those days as distributions:", "",
+          "| Fund | Days treated | Over T-bills a year | P |", "|---|---|---|---|"]
+    for t, v in ex["distribution_repair"].items():
+        days = ", ".join(v["days"][:4]) + ("..." if len(v["days"]) > 4 else "")
+        L.append(f"| {t} | {len(v['days'])} ({days}) | {pct(v['excess_per_year'], 2)} | {v['P_boot']:.4f} |")
+    L += ["", "Holding over the same windows ($2,000 became):", "",
+          "| Window | SPY | BTC | SOL | SOL staked ~5% | MNA | MERFX | BIL (T-bill ETF) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for w, h in ex["hold"].items():
+        cell = [usd(h[t]["end_2000"]) if h.get(t) else "-"
+                for t in ("SPY", "BTC-USD", "SOL-USD", "SOL staked ~5%", "MNA", "MERFX", "BIL")]
+        L.append(f"| {w} | " + " | ".join(cell) + " |")
     # B
     L += ["", "## B: SPAC trust arbitrage", "", "### Coverage: the SPAC universe and the SPACs with prices", "",
           "| IPO year | SPACs | merged (8-K 5.06) | still pending | liquidated / other | usable (Yahoo prices) |",
@@ -138,7 +162,8 @@ def main():
         L.append(f"| {s['label']} | {s['deals']} | {s['completed']} | {s['broken']} | {s['broken_then_sold']} | "
                  f"{s['unresolved']} | {s['no_data']} | {pc(s['share_broken_of_resolved'])} | "
                  f"{q[0]:.0f} / {q[1]:.0f} / {q[2]:.0f} |")
-    L += ["", "| Year announced | Deals | Completed | Broken | Broken, then sold | Unresolved |", "|---|---|---|---|---|---|"]
+    L += ["", "| Year announced | Deals | Completed | Broken | Broken, then sold | Unresolved |",
+          "|---|---|---|---|---|---|"]
     for y, s in fa["by_year"].items():
         L.append(f"| {y} | {s['deals']} | {s['completed']} | {s['broken']} | {s['broken_then_sold']} | "
                  f"{s['unresolved']} |")
