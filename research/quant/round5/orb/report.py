@@ -134,16 +134,20 @@ if R:
     for y in range(min(years), max(years) + 1):
         cells = []
         for i in INSTS:
-            yy = {}
-            for src in (tr.get(i, {}).get("P1_yearly", {}), R[i]["P1"]["second"]["yearly"],
-                        R[i]["P1"]["holdout"]["yearly"]):
+            parts = []      # training (to Nov 30 2024) and holdout (from Dec 1 2024) pieces of the year
+            for src in (tr.get(i, {}).get("P1_yearly", {}), R[i]["P1"]["holdout"]["yearly"]):
                 for k, v in src.items():
                     if int(k) == y:
-                        yy = v
-            cells.append(f"{f(yy['mean_bps'])} ({f(yy['sum_pct'])}%)" if yy else "-")
+                        parts.append(v)
+            if parts:
+                n = sum(p["n"] for p in parts)
+                mean = sum(p["n"] * p["mean_bps"] for p in parts) / n
+                tot = sum(p["sum_pct"] for p in parts)
+                cells.append(f"{f(mean)} ({f(tot)}%)")
+            else:
+                cells.append("-")
         w(f"| {y} | " + " | ".join(cells) + " |")
-    w("\n(2025-2026 are holdout years; Dec 2024 is split between training and the holdout, so its row shows the "
-      "holdout part. The yearly cells come from the training run before 2016 and after Feb 2023, as available.)\n")
+    w("\n(Training run to Nov 30 2024, holdout from Dec 1 2024; 2024 combines both. 2026 ends Nov 25.)\n")
     w("### 3. Did the edge shrink after the paper? (P1, mean bps a trade, 95% interval, mean R)\n")
     w("| Instrument | Before the sample (2007-2015) | The paper's sample (2016 - Feb 17 2023) | After publication "
       "(Apr 10 2023 on) |")

@@ -504,15 +504,74 @@ def stage_source(work: Path, out: Path) -> None:
             print(k, v)
 
 
+def stage_posthoc(work: Path, out: Path) -> None:
+    """POST-HOC, added after the holdout was scored (not in k, not a test): follow the first candle with no stop,
+    out at the close, at our costs. Asked because the candle predicts QQQ's direction while P1-P3 lose."""
+    rng = np.random.default_rng(SEED + 3)
+    res = {"note": "post-hoc, descriptive only; added after the holdout was scored"}
+    for inst in INSTS:
+        d = load(work, inst)
+        s = direction(d, inst)
+        ok = s != 0
+        n = len(s)
+        far = np.where(s > 0, -np.inf, np.inf)
+        sim = simulate(d, np.where(ok, s, 1), far, None)
+        net = sim["gross"] - costs(d, inst, sim, np.where(ok, s, 1), "base")
+        t = pd.DataFrame({"date": d["dates"], "s": s, "gross": sim["gross"], "net": net})[ok & np.isfinite(net)]
+        mk = masks(t["date"].to_numpy(), inst)
+        res[inst] = {}
+        for rd in ("holdout", "second", "all"):
+            x = t[mk[rd]]
+            dsc = describe(x, rng)
+            dsc["year_pct_at_1x"] = dsc["mean_bps"] / 1e4 * 252 * 100
+            res[inst][rd] = dsc
+        del n
+    (out / "results_posthoc.json").write_text(json.dumps(res, indent=1, default=float))
+    for inst in INSTS:
+        for rd in ("holdout", "all"):
+            v = res[inst][rd]
+            print(inst, rd, v["n"], round(v["mean_bps"], 2), [round(c, 2) for c in v["ci95_bps"]],
+                  round(v["gross_mean_bps"], 2), round(v["p_mean_le0"], 4), round(v["year_pct_at_1x"], 1))
+
+
+def stage_buyhold(work: Path, out: Path) -> None:
+    """PLAN.md section 6, context: plain buy-and-hold (overnight included), price only (no dividends), by year,
+    from each kept day's close; plus the same-hours hold (9:35 to the close) gross, for the split."""
+    res = {}
+    for inst in INSTS:
+        d = load(work, inst)
+        f = d["f"]
+        c = f["close"].to_numpy()
+        e = d["O"][:, 5]
+        y = pd.to_datetime(f["date"]).dt.year.to_numpy()
+        r = {}
+        for yr in sorted(set(y)):
+            m = y == yr
+            idx = np.flatnonzero(m)
+            prev = idx[0] - 1
+            base = c[prev] if prev >= 0 else e[idx[0]]
+            day = np.log(c[idx] / e[idx])
+            r[int(yr)] = {"buy_hold_pct": (c[idx[-1]] / base - 1) * 100,
+                          "same_hours_gross_pct": (np.exp(np.nansum(day)) - 1) * 100}
+        hm = masks(d["dates"], inst)["holdout"]
+        idx = np.flatnonzero(hm)
+        r["holdout"] = {"buy_hold_pct": (c[idx[-1]] / c[idx[0] - 1] - 1) * 100,
+                        "same_hours_gross_pct": (np.exp(np.nansum(np.log(c[idx] / e[idx]))) - 1) * 100}
+        res[inst] = r
+    (out / "results_buyhold.json").write_text(json.dumps(res, indent=1, default=float))
+    for inst in INSTS:
+        print(inst, {k: (round(v["buy_hold_pct"], 1), round(v["same_hours_gross_pct"], 1)) for k, v in res[inst].items()})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", required=True)
-    ap.add_argument("--stage", choices=["train", "holdout", "srccheck"], required=True)
+    ap.add_argument("--stage", choices=["train", "holdout", "srccheck", "posthoc", "buyhold"], required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    {"train": stage_train, "holdout": stage_holdout, "srccheck": stage_source}[a.stage](Path(a.work), out)
+    {"train": stage_train, "holdout": stage_holdout, "srccheck": stage_source, "posthoc": stage_posthoc, "buyhold": stage_buyhold}[a.stage](Path(a.work), out)
 
 
 if __name__ == "__main__":
