@@ -1,0 +1,62 @@
+{
+ "costs_a_side": {
+  "gross": {
+   "spot": 0.0,
+   "perp": 0.0
+  },
+  "low": {
+   "spot": 0.00085,
+   "perp": 0.0003
+  },
+  "base": {
+   "spot": 0.0012,
+   "perp": 0.0007
+  },
+  "stress": {
+   "spot": 0.0015,
+   "perp": 0.001
+  }
+ },
+ "seed": 20261130,
+ "V1_BTC_block": "E+U",
+ "V2_ETH_block": "E+U",
+ "V2_SOL_block": "A+E",
+ "V3_anchor": "utc",
+ "V4": "BTC spot, out of the market Mon-Fri 09:30-16:00 New York time",
+ "V5_placebo": {
+  "start_hour": 19,
+  "length_hours": 16
+ },
+ "blocks": {
+  "A": [
+   0,
+   8
+  ],
+  "E": [
+   8,
+   8
+  ],
+  "U": [
+   16,
+   8
+  ],
+  "A+E": [
+   0,
+   16
+  ],
+  "E+U": [
+   8,
+   16
+  ],
+  "U+A": [
+   16,
+   16
+  ]
+ },
+ "k": 5,
+ "alpha": 0.01,
+ "score_period": [
+  "2022-12-01 00:00:00",
+  "2026-11-30 00:00"
+ ]
+}
