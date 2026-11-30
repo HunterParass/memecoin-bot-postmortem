@@ -4,7 +4,7 @@ The owner asked what else could work after months found no edge in the memecoin 
 info". Prediction markets are where political knowledge is traded directly. The question: **are prediction-market
 prices biased in a way a simple rule can profit from after fees, spreads and the time money is locked up?**
 
-Written on Nov 30, 2026 (~00:30 UTC), before any calibration table or return was computed. What had been looked at:
+Written on Nov 30, 2026 (~00:00 UTC), before any calibration table or return was computed. What had been looked at:
 endpoint shapes, request limits, how many markets exist per day at a few volume lines, which years have price
 history, the fee page, and today's live order books' existence. No market's outcome was compared with its price.
 Nothing below changes after scoring starts; anything added later is marked as added, with the reason.
@@ -126,9 +126,11 @@ the gross return (no costs) and the no-fee return beside it; and how many such b
 
 ## 8. The null and the bar
 
-- **Null (the same entry at random times):** for each bet, the same market and side, bought at a random hour
-  between E - 14 d and E - 1 d when the market was trading, held the same way; 20 draws a bet, averaged. Reported:
-  the null's mean and the rule minus the null with a 90% interval. It says whether the rule's moment matters.
+- **Null (the same entry at random times)** (amended, section 11): in every market of the period, 20 random hours
+  between E - 14 d and E - 1 d when it was trading; at each, the rule's own entry decided only from what is known
+  then (families 1, 2, 5: the same price filter; families 3, 4, whose trigger is the point: a coin-flip side priced
+  0.10-0.90), held the same way. Reported: the null's mean and return a year, and the rule minus the null with a
+  90% interval (weeks resampled jointly). It says whether the rule's moment or trigger adds anything.
 - **P:** one-sided, the share of 10,000 resamples of whole weeks (by E) in which the mean net return is <= 0.
 - **The bar:** a rule holds only if, **on the test period**, its fit-chosen variant has a mean net return above 0
   with **P < 0.05 / 18 = 0.0028**, on at least 30 bets. Anything else is "no edge shown". A rule that holds is
@@ -147,3 +149,12 @@ and fee, on both periods. Reported beside Polymarket; not part of the bar.
 - Prices are hourly points of unknown construction (mid or last trade); hourly data can't see moves inside the
   hour; the fill is assumed at the mid plus today's half-spread at a $100 size.
 - Nothing about the memecoin bot, its journal or its results is touched. No BOOST-rule outcome is read.
+
+## 11. Amendments
+
+| When (UTC) | What | Why | Before any of its data was read? |
+|---|---|---|---|
+| Nov 30 ~00:15 | The null (section 8): it no longer buys the side the rule chose at random hours; it applies the rule's own entry at random hours in all the period's markets, deciding the side only from what is known then (families 3-4: a coin-flip side). | The planned null bought the rule's side mostly at hours *before* the rule's moment, which is hindsight (a side that later rose looks cheap earlier). On synthetic data with fair prices it put the drift rule's null at +31% a bet. | Yes: found on synthetic data; no real price had been read. |
+| Nov 30 ~00:15 | The sample is drawn only from markets trading at one of the study's moments (30 days before E, or in the last 14 days before E). | A market closed before every moment can't be scored; dropping it before the monthly caps keeps the caps for markets that count. Uses close times only, no outcome. | Yes. |
+| Nov 30 ~00:15 | Added, descriptive only: each variant's result by entry price (under 0.10, 0.10-0.50, 0.50-0.90, 0.90-0.95, 0.95-0.98, 0.98 and up). | To show where in the price range a result comes from. Not a variant, not tested. | Yes. |
+| Nov 30 ~00:15 | Header time corrected (~00:30 to ~00:00 UTC). | Typo. | Yes. |
