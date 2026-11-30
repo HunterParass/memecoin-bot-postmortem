@@ -1,0 +1,100 @@
+{
+ "written": "Nov 30, 2026, by train.py, before any month after Nov 2021 of any portfolio was computed",
+ "k": 5,
+ "alpha_each": 0.01,
+ "n_boot": 10000,
+ "block_months": 6,
+ "seed": 20261130,
+ "costs_a_side": {
+  "etf": 0.0002,
+  "BTC": 0.0015,
+  "SOL": 0.002
+ },
+ "tbill_fee_a_year": 0.001,
+ "windows": {
+  "lazy": [
+   "2007-01",
+   "2026-11"
+  ],
+  "fit": [
+   "2015-01",
+   "2021-11"
+  ],
+  "score": [
+   "2021-12",
+   "2026-11"
+  ]
+ },
+ "end": "2026-11-27",
+ "tests": {
+  "T1": {
+   "name": "60/40",
+   "assets": [
+    "SPY",
+    "AGG"
+   ],
+   "w": [
+    0.6,
+    0.4
+   ],
+   "schedule": "annual",
+   "window": "lazy"
+  },
+  "T2": {
+   "name": "Permanent portfolio",
+   "assets": [
+    "SPY",
+    "TLT",
+    "GLD",
+    "TBILL"
+   ],
+   "w": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "schedule": "browne",
+   "window": "lazy"
+  },
+  "T3": {
+   "name": "90/10 SPY/BTC",
+   "assets": [
+    "SPY",
+    "BTC"
+   ],
+   "w": [
+    0.9,
+    0.1
+   ],
+   "schedule": "quarterly",
+   "window": "score"
+  },
+  "T4": {
+   "name": "95/5 SPY/BTC",
+   "assets": [
+    "SPY",
+    "BTC"
+   ],
+   "w": [
+    0.95,
+    0.05
+   ],
+   "schedule": "quarterly",
+   "window": "score"
+  },
+  "T5": {
+   "name": "90/10 SPY/SOL",
+   "assets": [
+    "SPY",
+    "SOL"
+   ],
+   "w": [
+    0.9,
+    0.1
+   ],
+   "schedule": "quarterly",
+   "window": "score"
+  }
+ }
+}
