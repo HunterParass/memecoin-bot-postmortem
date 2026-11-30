@@ -5,11 +5,10 @@ A "decision month" m starts at the close of the first trading day of month m (wh
 the close of the first trading day of month m+1 (PLAN.md section 2).
 """
 import html
-import io
 import json
 import re
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 import numpy as np
