@@ -14,6 +14,10 @@ import fetch_sub  # noqa: E402
 FIRST_PERIOD = '2013-12-31'  # 13f.info's first quarter
 SUCCESSOR = {728014: [1720792]}  # Ruane Cunniff & Goldfarb Inc -> L.P. (same manager)
 VANGUARD = 102909
+# Amendment 7: companies renamed after the filing whose history Yahoo keeps under the new ticker (general knowledge;
+# every use still has to pass the 20% price check against the 13F's own implied price).
+RENAME = {'VRX': 'BHC', 'FCAU': 'STLA', 'UTX': 'RTX', 'CHK': 'EXE', 'NYCB': 'FLG', 'HHC': 'HHH', 'DISCK': 'WBD',
+          'PAH': 'ESI', 'THRX': 'INVA', 'CEIX': 'CNR', 'CLNS': 'DBRG'}
 DEBT = re.compile(r'NOTE|DBCV|SDCV|BOND|DEBT|\bNT\b')
 WARR = re.compile(r'\bWT\b|\*W|WARRANT|RIGHT|\bRT\b')
 

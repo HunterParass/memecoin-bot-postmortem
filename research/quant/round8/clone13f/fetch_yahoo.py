@@ -41,7 +41,9 @@ def basket_tickers():
     if not os.path.exists(common.HERE + 'baskets.csv.gz'):  # first pass: benchmarks and S&P 500 only
         return []
     with gzip.open(common.HERE + 'baskets.csv.gz', 'rt') as f:
-        return sorted({r['ticker'] for r in csv.DictReader(f) if r['ticker']})
+        rows = list(csv.DictReader(f))
+    ticks = {t for r in rows for t in [r['ticker']] + r['alt_tickers'].split('|') if t}
+    return sorted(ticks | {common.RENAME[t] for t in ticks if t in common.RENAME})
 
 
 def main():

@@ -63,6 +63,7 @@ def priced(r, fi):
     """(column, reason): the Yahoo column of the first ticker (13f.info's, then the CUSIP's other 13f.info tickers,
     Amendment 6) that passes the price check (PLAN section 3), else None and the first ticker's failure."""
     ticks = [t for t in [r['ticker']] + r['alt_tickers'].split('|') if t]
+    ticks += [common.RENAME[t] for t in ticks if t in common.RENAME]
     if not ticks:
         return None, 'no_ticker'
     qi = cal_index(build.prev_trading(dt.date.fromisoformat(r['period'])), after=False)
