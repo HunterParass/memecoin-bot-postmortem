@@ -30,7 +30,8 @@ def stats(tr, boot=True):
            "mean_excess": float(tr.excess.mean()), "mean_days": float(tr.days.mean()),
            "dollars_in": float(C.STAKE * len(tr)), "dollars_net": float(C.STAKE * tr.ret.sum()),
            "dollars_tbill": float(C.STAKE * tr.tbill.sum()), "dollar_years": float(C.STAKE * yrs.sum()),
-           "per_dollar_year": float(tr.ret.sum() / yrs.sum()), "tbill_per_dollar_year": float(tr.tbill.sum() / yrs.sum()),
+           "per_dollar_year": float(tr.ret.sum() / yrs.sum()),
+           "tbill_per_dollar_year": float(tr.tbill.sum() / yrs.sum()),
            "total_losses": int((tr.ret < -0.5).sum())}
     if boot:
         p, lo, hi = C.boot_p(tr.excess.to_numpy(), ep)
@@ -80,7 +81,8 @@ def random_days(tr, prim, notable, v1, rate, n=10_000):
         pv = p.ffill().to_numpy()
         j = np.minimum(idx + d, len(days) - 1)
         r = C.sell_net(pv[j]) / C.buy_cost(pv[idx]) - 1
-        tb = cs.reindex(days[j] - pd.Timedelta(days=1)).to_numpy() - cs.reindex(days[idx] - pd.Timedelta(days=1)).to_numpy()
+        day = pd.Timedelta(days=1)
+        tb = cs.reindex(days[j] - day).to_numpy() - cs.reindex(days[idx] - day).to_numpy()
         pools.append((r, r - tb))
     rng = np.random.default_rng(C.SEED)
     have = [x for x in pools if x is not None]
@@ -145,7 +147,7 @@ def depth(t, coins):
     parts = [p for p in parts if len(p)]
     if not parts:
         return None
-    h = pd.concat(parts)
+    h = pd.concat(parts).sort_index()
     lowest = h.low.idxmin()
     if isinstance(lowest, pd.Series):
         lowest = lowest.iloc[0]

@@ -38,7 +38,8 @@ def main():
         for _, t in tr.iterrows():
             d = t.entry
             rows.append({"variant": v, "coin": t.coin, "symbol": coins.symbol[t.coin], "name": coins.name[t.coin],
-                         "mech": coins.mech[t.coin], "entry": d.date(), "supply_tokens_m": round(sp.at[d, t.coin] / 1e6),
+                         "mech": coins.mech[t.coin], "entry": d.date(),
+                         "supply_tokens_m": round(sp.at[d, t.coin] / 1e6),
                          "period": "fit" if d < C.SCORED_FROM else "scored", "source": src.at[d, t.coin],
                          "one_source": bool(pd.isna(sec.at[d, t.coin]))})
     ev = pd.DataFrame(rows)

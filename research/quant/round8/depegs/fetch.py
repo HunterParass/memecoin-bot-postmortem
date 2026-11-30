@@ -198,7 +198,7 @@ def yahoo(root):
 
 
 def yields(root):
-    """Aave's USDC supply rate history (DefiLlama yields): the pool list, then the USDC pools of Aave v2/v3 on Ethereum."""
+    """Aave's USDC supply rate history (DefiLlama yields): the pool list, then Aave v2/v3 USDC pools on Ethereum."""
     d = folder(root, "yields")
     p = os.path.join(d, "pools.json")
     if not os.path.exists(p):
@@ -214,7 +214,8 @@ def yields(root):
 
 
 def windows(root):
-    """Hourly data around the frozen events, for cross-checks and depth (windows.json beside this script, written after the event list was frozen)."""
+    """Hourly data around the frozen events, for cross-checks and depth (windows.json beside this script, written
+    after the event list was frozen)."""
     here = os.path.dirname(os.path.abspath(__file__))
     d = folder(root, "windows")
     jobs = json.load(open(os.path.join(here, "windows.json")))

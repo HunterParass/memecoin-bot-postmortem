@@ -72,7 +72,8 @@ def main():
     L += ["", "## 3. Fit years (2018-2021): what someone in January 2022 would have seen (no test)", ""]
     L += summary_rows(r["fit"], ["1", "2", "3", "4", "5"])
     L += ["", "## 4. Sensitivities on variant 1, scored years (no verdicts)", "",
-          "| Version | Events | Mean net | Median | Worst | Mean excess | Net a dollar-year |", "|---|---|---|---|---|---|---|"]
+          "| Version | Events | Mean net | Median | Worst | Mean excess | Net a dollar-year |",
+          "|---|---|---|---|---|---|---|"]
     for name, s in r["sensitivities"].items():
         if s.get("events", 0) == 0:
             L.append(f"| {name} | 0 | - | - | - | - | - |")
@@ -89,6 +90,7 @@ def main():
           "| Coin | Mechanism | Entry | Period | Supply (M) | Bought at | Low | Back (days) | V1 | V1 exit | V2 | V3 | "
           "V4 | V5 | Source |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    r["events"].sort(key=lambda e: (e["entry"], e["symbol"]))
     for e in r["events"]:
         back = "never" if e["days_to_995"] is None else str(e["days_to_995"])
         src = e["source"] + (" (one source)" if e["one_source"] else "")
@@ -107,7 +109,8 @@ def main():
         d = e["depth"]
         if d:
             L.append(f"| {e['symbol']} | {e['entry']} | {d['bottom_hour']} | {num(d['lowest_vs_usdt'], 4)} | "
-                     f"{money(d['bottom_hour_usd'])} | {money(d['bottom_24h_usd'])} | {d['tickets_bottom_hour']:,.0f} |")
+                     f"{money(d['bottom_hour_usd'])} | {money(d['bottom_24h_usd'])} | "
+                     f"{d['tickets_bottom_hour']:,.0f} |")
     L += ["", "Events not in this table had no Binance market: no keyless volume history (depth unknown).", "",
           "## 7. Recovery by mechanism (variant-1 events, all years)", "",
           "| Mechanism (DefiLlama label) | Events | Back at $0.995 within 90 days | Ever (by Nov 30, 2026) | "
@@ -123,10 +126,39 @@ def main():
           f"- SOL held: $2,000 became {money(c['SOL-USD']['2000_becomes'])} ({pct(c['SOL-USD']['a_year'])} a year)."]
     for y in c["aave_usdc"]:
         if y["days"]:
-            L.append(f"- Aave v3 USDC pool {y['pool'][16:24]}: {y['mean_apy_pct']:.2f}% a year on average from "
+            L.append(f"- Aave v3 USDC pool {y['pool'].split('-')[3]}: {y['mean_apy_pct']:.2f}% a year on average from "
                      f"{y['first']} ({y['days']} days; average deposits ${y['mean_tvl_usd_m']:,.0f}M).")
     L += ["", "## 9. Data checks", "", "```", json.dumps({k: ck.get(k) for k in ["coverage_summary", "usdt_usd_sources",
                                                                                   "binance_pairs"]}, indent=1), "```"]
+    L += ["", "### Hourly version (Binance, scored years): every trade", "",
+          "| Coin | Bought (UTC hour) | At | Sold at | Hours | Exit | Net |", "|---|---|---|---|---|---|---|"]
+    for t in r["trades"]["hourly"]:
+        L.append(f"| {t['symbol']} | {t['entry_hour']} | {num(t['p_in'])} | {num(t['p_out'])} | {t['hours']} | "
+                 f"{t['reason']} | {pct(t['ret'])} |")
+    xp = os.path.join(C.HERE, "extra.json")
+    if os.path.exists(xp):
+        x = json.load(open(xp))
+        L += ["", "## 10. Exploratory, written after the scored run (`extra.py`; no verdicts)", ""]
+        for v in ("1", "4", "5"):
+            o = x[f"variant_{v}"]
+            w = o["without_flagged"]
+            wl = o["wins_losses_without_flagged"]
+            L += [f"**Variant {v}.** Entries more than 10% below both the day before and the day after (likely bad "
+                  "prints in DefiLlama's single source):", ""]
+            L += [f"- {s}" for s in o["flagged_bad_prints"]]
+            L += ["", f"Without them: {w['events']} events, mean net {pct(w['mean_net'])}, median "
+                  f"{pct(w['median_net'])}, mean excess {pct(w['mean_excess'])} (P {num(w['p_mean_excess'])}), "
+                  f"$ net {money(w['dollars_net'])} on {money(w['dollars_in'])}. Wins: {wl['wins']} (median "
+                  f"{pct(wl['median_win'])}); losses: {wl['losses']} (mean {pct(wl['mean_loss'])}); one average loss "
+                  f"erases about {wl['median_wins_erased_by_one_mean_loss']:.0f} median wins.",
+                  f"Only coins with at least 1 billion tokens: {', '.join(o['only_1bn_tokens_list']) or 'none'}. "
+                  f"The brief's own fiat list: {', '.join(o['brief_fiat_list']) or 'none'}.", ""]
+        L += ["Binance volume on the entry day (variant 1, where Binance lists the coin):", ""]
+        L += [f"- {v['symbol']} {v['entry']}: {money(v['binance_usd_that_day'])} "
+              f"({v['tickets_of_2000']:,.0f} tickets of $2,000)" for v in x["entry_day_binance_volume"]]
+        u = x["usdn_after_jul_2022"]
+        L += ["", f"USDN after Jul 1, 2022: {u['days_at_995']} days at or above $0.995 (so never re-armed; its "
+              f"late-2022 collapse to {num(u['lowest'], 4)} was not bought).", ""]
     if "big_events" in ck:
         L += ["", "### The two big events in several sources", ""]
         for ev, rows in ck["big_events"].items():

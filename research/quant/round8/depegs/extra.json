@@ -1,0 +1,273 @@
+{
+ "note": "exploratory, written after the scored run; no verdicts",
+ "variant_1": {
+  "flagged_bad_prints": [
+   "FRAX 2025-01-02 bought at 0.556 (day before 0.995, after 0.996): +71%",
+   "IUSD 2026-01-04 bought at 0.244 (day before 1.001, after 0.999): +279%",
+   "PUSD 2026-04-23 bought at 0.008 (day before 0.999, after 0.032): +215%",
+   "DEUSD 2025-11-06 bought at 0.010 (day before 0.999, after 0.031): -88%"
+  ],
+  "without_flagged": {
+   "events": 54,
+   "episodes": 30,
+   "mean_net": -0.051018129448333144,
+   "median_net": 0.022447175659166874,
+   "worst_net": -0.985913992953203,
+   "best_net": 0.09609828591258274,
+   "share_positive": 0.9074074074074074,
+   "mean_tbill": 0.0017700634226543149,
+   "mean_excess": -0.05278819287098746,
+   "mean_days": 19.555555555555557,
+   "dollars_in": 108000.0,
+   "dollars_net": -5509.95798041998,
+   "dollars_tbill": 191.166849646666,
+   "dollar_years": 5786.301369863015,
+   "per_dollar_year": -0.952241791123718,
+   "tbill_per_dollar_year": 0.03303783149670127,
+   "total_losses": 5,
+   "p_mean_excess": 0.96815,
+   "ci_mean_excess": [
+    -0.1385538929619988,
+    0.0022058673426091258
+   ],
+   "excess_per_dollar_year": -0.9852796226204195,
+   "p_per_dollar_year": 0.96815,
+   "ci_excess_per_dollar_year": [
+    -1.9103827213416973,
+    0.05339322439749232
+   ],
+   "verdict": "fail",
+   "mean_excess_without_best_episode": -0.05487210594861424,
+   "mean_excess_without_worst_episode": -0.035013766556858145
+  },
+  "only_1bn_tokens": {
+   "events": 5,
+   "episodes": 3,
+   "mean_net": -0.16996692974000743,
+   "median_net": 0.026611552586558007,
+   "worst_net": -0.9610834912075497,
+   "best_net": 0.03272666205635222,
+   "share_positive": 0.8,
+   "mean_tbill": 0.0013006082175529093,
+   "mean_excess": -0.17126753795756033,
+   "mean_days": 21.6,
+   "dollars_in": 10000.0,
+   "dollars_net": -1699.6692974000744,
+   "dollars_tbill": 13.006082175529093,
+   "dollar_years": 591.7808219178082,
+   "per_dollar_year": -2.872126359032533,
+   "tbill_per_dollar_year": 0.02197787034290796,
+   "total_losses": 1
+  },
+  "only_1bn_tokens_list": [
+   "USDC 2023-03-12: +3.3%",
+   "DAI 2023-03-12: +2.7%",
+   "TUSD 2024-02-17: +2.0%",
+   "FRAX 2023-03-12: +3.2%",
+   "USTC 2022-05-10: -96.1%"
+  ],
+  "brief_fiat_list": [
+   "USDC 2023-03-12: +3.3%",
+   "TUSD 2024-02-17: +2.0%"
+  ],
+  "wins_losses_without_flagged": {
+   "wins": 49,
+   "median_win": 0.023333301047220534,
+   "mean_win": 0.026249874676531147,
+   "losses": 5,
+   "mean_loss": -0.8082445698720033,
+   "big_losses_below_minus_50pct": 5,
+   "median_wins_erased_by_one_mean_loss": 34.63910092431099
+  }
+ },
+ "variant_4": {
+  "flagged_bad_prints": [
+   "FRAX 2025-01-02 bought at 0.556 (day before 0.995, after 0.996): +71%",
+   "IUSD 2026-01-04 bought at 0.244 (day before 1.001, after 0.999): +279%",
+   "PUSD 2026-04-23 bought at 0.008 (day before 0.999, after 0.032): +215%",
+   "DEUSD 2025-11-06 bought at 0.010 (day before 0.999, after 0.031): -88%"
+  ],
+  "without_flagged": {
+   "events": 16,
+   "episodes": 14,
+   "mean_net": -0.2026922958996376,
+   "median_net": 0.04005187410539779,
+   "worst_net": -0.985913992953203,
+   "best_net": 0.09609828591258274,
+   "share_positive": 0.6875,
+   "mean_tbill": 0.0047412191974381766,
+   "mean_excess": -0.20743351509707578,
+   "mean_days": 56.25,
+   "dollars_in": 32000.0,
+   "dollars_net": -6486.153468788403,
+   "dollars_tbill": 151.71901431802166,
+   "dollar_years": 4931.506849315068,
+   "per_dollar_year": -1.3152477867265373,
+   "tbill_per_dollar_year": 0.030765244570043277,
+   "total_losses": 4,
+   "p_mean_excess": 0.99186,
+   "ci_mean_excess": [
+    -0.38407630792067876,
+    -0.03195618247195616
+   ],
+   "excess_per_dollar_year": -1.3460130312965808,
+   "p_per_dollar_year": 0.99186,
+   "ci_excess_per_dollar_year": [
+    -2.2107525645000945,
+    -0.2652687936878796
+   ],
+   "verdict": "fail",
+   "mean_excess_without_best_episode": -0.22758422877172713,
+   "mean_excess_without_worst_episode": -0.15494023026889142
+  },
+  "only_1bn_tokens": {
+   "events": 1,
+   "episodes": 1,
+   "mean_net": -0.9610834912075497,
+   "median_net": -0.9610834912075497,
+   "worst_net": -0.9610834912075497,
+   "best_net": -0.9610834912075497,
+   "share_positive": 0.0,
+   "mean_tbill": 0.003981315093497681,
+   "mean_excess": -0.9650648063010473,
+   "mean_days": 90.0,
+   "dollars_in": 2000.0,
+   "dollars_net": -1922.1669824150993,
+   "dollars_tbill": 7.962630186995362,
+   "dollar_years": 493.1506849315068,
+   "per_dollar_year": -3.897727492119507,
+   "tbill_per_dollar_year": 0.016146444545851707,
+   "total_losses": 1
+  },
+  "only_1bn_tokens_list": [
+   "USTC 2022-05-10: -96.1%"
+  ],
+  "brief_fiat_list": [],
+  "wins_losses_without_flagged": {
+   "wins": 11,
+   "median_win": 0.056124633889043096,
+   "mean_win": 0.054929316570561125,
+   "losses": 5,
+   "mean_loss": -0.7694598433340749,
+   "big_losses_below_minus_50pct": 4,
+   "median_wins_erased_by_one_mean_loss": 13.709841650909945
+  }
+ },
+ "variant_5": {
+  "flagged_bad_prints": [
+   "FRAX 2025-01-02 bought at 0.556 (day before 0.995, after 0.996): +71%",
+   "IUSD 2026-01-04 bought at 0.244 (day before 1.001, after 0.999): +279%",
+   "PUSD 2026-04-23 bought at 0.008 (day before 0.999, after 0.032): +215%",
+   "DEUSD 2025-11-06 bought at 0.010 (day before 0.999, after 0.031): -70%"
+  ],
+  "without_flagged": {
+   "events": 41,
+   "episodes": 26,
+   "mean_net": -0.05492249737130799,
+   "median_net": 0.0162299237608996,
+   "worst_net": -0.9890163788719579,
+   "best_net": 0.09713046589068308,
+   "share_positive": 0.7560975609756098,
+   "mean_tbill": 0.0028009121333660704,
+   "mean_excess": -0.057723409504674056,
+   "mean_days": 29.5609756097561,
+   "dollars_in": 82000.0,
+   "dollars_net": -4503.644784447255,
+   "dollars_tbill": 229.67479493601778,
+   "dollar_years": 6641.095890410958,
+   "per_dollar_year": -0.678147832641604,
+   "tbill_per_dollar_year": 0.03458386969952413,
+   "total_losses": 3,
+   "p_mean_excess": 0.96467,
+   "ci_mean_excess": [
+    -0.1469407182026917,
+    0.003898148363995783
+   ],
+   "excess_per_dollar_year": -0.7127317023411284,
+   "p_per_dollar_year": 0.96467,
+   "ci_excess_per_dollar_year": [
+    -1.8186456320689195,
+    0.04813075717964408
+   ],
+   "verdict": "fail",
+   "mean_excess_without_best_episode": -0.06050186668461179,
+   "mean_excess_without_worst_episode": -0.034420198284268975
+  },
+  "only_1bn_tokens": {
+   "events": 5,
+   "episodes": 3,
+   "mean_net": -0.1743732417299999,
+   "median_net": 0.031905385276281395,
+   "worst_net": -0.9890163788719579,
+   "best_net": 0.03408776681154091,
+   "share_positive": 0.8,
+   "mean_tbill": 0.003289824666062445,
+   "mean_excess": -0.17766306639606233,
+   "mean_days": 30.0,
+   "dollars_in": 10000.0,
+   "dollars_net": -1743.732417299999,
+   "dollars_tbill": 32.89824666062445,
+   "dollar_years": 821.917808219178,
+   "per_dollar_year": -2.121541107714999,
+   "tbill_per_dollar_year": 0.04002620010375975,
+   "total_losses": 1
+  },
+  "only_1bn_tokens_list": [
+   "USDC 2023-03-12: +3.3%",
+   "DAI 2023-03-12: +3.2%",
+   "TUSD 2024-02-17: +1.8%",
+   "FRAX 2023-03-12: +3.4%",
+   "USTC 2022-05-10: -98.9%"
+  ],
+  "brief_fiat_list": [
+   "USDC 2023-03-12: +3.3%",
+   "TUSD 2024-02-17: +1.8%"
+  ],
+  "wins_losses_without_flagged": {
+   "wins": 31,
+   "median_win": 0.0199093369054395,
+   "mean_win": 0.024910740212115375,
+   "losses": 10,
+   "mean_loss": -0.3024055338799204,
+   "big_losses_below_minus_50pct": 3,
+   "median_wins_erased_by_one_mean_loss": 15.18913137671095
+  }
+ },
+ "entry_day_binance_volume": [
+  {
+   "symbol": "USDC",
+   "entry": "2023-03-12",
+   "binance_usd_that_day": 1015707795.0548999,
+   "tickets_of_2000": 507853.89752744994
+  },
+  {
+   "symbol": "TUSD",
+   "entry": "2021-01-05",
+   "binance_usd_that_day": 19126404.781964,
+   "tickets_of_2000": 9563.202390982
+  },
+  {
+   "symbol": "TUSD",
+   "entry": "2024-02-17",
+   "binance_usd_that_day": 9951816.138,
+   "tickets_of_2000": 4975.908069
+  },
+  {
+   "symbol": "USDP",
+   "entry": "2021-01-05",
+   "binance_usd_that_day": 11707032.743696,
+   "tickets_of_2000": 5853.516371848
+  },
+  {
+   "symbol": "USTC",
+   "entry": "2022-05-10",
+   "binance_usd_that_day": 2495035071.7058,
+   "tickets_of_2000": 1247517.5358529
+  }
+ ],
+ "usdn_after_jul_2022": {
+  "days_at_995": 0,
+  "last_day_at_995": null,
+  "lowest": 0.0021979583285511224
+ }
+}

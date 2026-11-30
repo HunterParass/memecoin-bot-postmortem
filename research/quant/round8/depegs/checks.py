@@ -7,7 +7,6 @@ import json
 import os
 import sys
 
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -101,8 +100,9 @@ def hourly_from_trades(tr):
         return pd.DataFrame(columns=["low", "close", "usd"])
     df = pd.DataFrame({"p": [float(x[0]) for x in tr], "v": [float(x[1]) for x in tr]},
                       index=pd.to_datetime([float(x[2]) for x in tr], unit="s"))
-    g = df.groupby(df.index.floor("h"))
-    return pd.DataFrame({"low": g.p.min(), "close": g.p.last(), "usd": (df.p * df.v).groupby(df.index.floor("h")).sum()})
+    hour = df.index.floor("h")
+    g = df.groupby(hour)
+    return pd.DataFrame({"low": g.p.min(), "close": g.p.last(), "usd": (df.p * df.v).groupby(hour).sum()})
 
 
 def hourly_coinbase(rows):
