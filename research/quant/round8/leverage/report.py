@@ -79,6 +79,8 @@ for f in ["SPY", "SSO", "UPRO", "QQQ", "QLD", "TQQQ", "BIL"]:
     lines.append(f"| {f} | {usd(d['end_value'])} | {pct(d['cagr'])} | {d['sharpe']:.2f} | {pp(d['vol'], 0)} | "
                  f"{pct(d['max_dd'], 0)} | {pct(d['window_dd'].get('2020'), 0)} | {pct(d['window_dd'].get('2022'), 0)} "
                  f"| {pct(d['worst_day'])} ({d['worst_day_date']}) |")
+lines += ["", "BIL's Sharpe is negative because it is measured against the T-bill rate itself: it earned the rate less "
+          "its fee, with almost no ups and downs."]
 
 lines += ["", "## 3. Scored: each rule against a fixed mix with the same volatility (no timing)", "",
           "| Test | Rule yearly | Rule worst fall | Same-volatility mix | Mix $2,000 | Mix yearly | Mix Sharpe | "

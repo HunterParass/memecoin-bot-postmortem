@@ -37,6 +37,8 @@ Random timing (10,000 shuffles of each rule's own in- and out-spells): median an
 | TQQQ | $40,688 | +34.2% | 0.75 | 67% | -82% | -70% | -81% | -34.5% (2020-03-16) |
 | BIL | $2,526 | +2.3% | -1.20 | 0% | -0% | -0% | -0% | -0.0% (2016-11-11) |
 
+BIL's Sharpe is negative because it is measured against the T-bill rate itself: it earned the rate less its fee, with almost no ups and downs.
+
 ## 3. Scored: each rule against a fixed mix with the same volatility (no timing)
 
 | Test | Rule yearly | Rule worst fall | Same-volatility mix | Mix $2,000 | Mix yearly | Mix Sharpe | Mix worst fall | P rule beats mix (return) | P (Sharpe) |
