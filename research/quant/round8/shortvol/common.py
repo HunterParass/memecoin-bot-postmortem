@@ -107,11 +107,40 @@ def calendar():
     return load_yahoo("SPY").index
 
 
-def fund_returns(t, days=None):
-    """Daily total return (close + dividend) / previous close - 1 on `days` (NaN before the fund's first close)."""
+def fund_returns(t, days=None, hi=END):
+    """Daily total return (close + dividend) / previous close - 1 on `days` (NaN before the fund's first close).
+    The prices are cut at `hi` first."""
     df = load_yahoo(t)
+    df = df[df.index <= hi]
     r = (df["close"] + df["div"]) / df["close"].shift(1) - 1.0
     return r if days is None else r.reindex(days)
+
+
+def inputs(hi):
+    """Every daily input on SPY's trading days up to `hi` (each source is cut at `hi` before anything is computed):
+    rf, SPY, the real SVXY (NaN before its first close), SHORTVOL's daily return, the simulated -1x fund, VIX, VIX3M
+    and their ratio."""
+    days = calendar()
+    days = days[days <= hi]
+    df = pd.DataFrame(index=days)
+    df["rf"] = rf_daily(days)
+    df["spy"] = fund_returns("SPY", days, hi)
+    df["svxy_real"] = fund_returns("SVXY", days, hi)
+    sv = load_cboe("SHORTVOL")
+    sv = sv[sv.index <= hi]
+    df["shortvol_missing"] = ~days.isin(sv.index)
+    df["shortvol_r"] = sv.reindex(sv.index.union(days)).ffill().reindex(days).pct_change()
+    df["sim"] = sim_short(df["shortvol_r"], df["rf"])
+    v = load_cboe("VIX")
+    v = v[v.index <= hi]
+    df["vix"] = v.reindex(v.index.union(days)).ffill().reindex(days)
+    c3 = load_cboe("VIX3M")
+    y3 = load_yahoo("^VIX3M")["close"]
+    v3 = pd.concat([y3[y3.index < c3.index[0]], c3])
+    v3 = v3[v3.index <= hi]
+    df["vix3m"] = v3.reindex(v3.index.union(days)).ffill().reindex(days)
+    df["ratio"] = df["vix"] / df["vix3m"]
+    return df
 
 
 def rf_daily(days):
@@ -122,21 +151,9 @@ def rf_daily(days):
     return (prev / 100.0 / 252.0).fillna(0.0)
 
 
-def vix3m(days):
-    """VIX3M close on `days`: CBOE's file; before its first date, Yahoo's ^VIX3M; carried forward over gaps."""
-    c = load_cboe("VIX3M")
-    y = load_yahoo("^VIX3M")["close"]
-    s = pd.concat([y[y.index < c.index[0]], c])
-    return s.reindex(s.index.union(days)).ffill().reindex(days)
-
-
-def vix(days):
-    s = load_cboe("VIX")
-    return s.reindex(s.index.union(days)).ffill().reindex(days)
-
-
-def sim_short(index_r, rf, lev=-1.0, fee=SVXY_FEE):
-    """A simulated short-VIX fund: lev x the futures index's daily return + T-bill interest - fee / 252."""
+def sim_short(index_r, rf, lev=1.0, fee=SVXY_FEE):
+    """A simulated short-VIX fund: lev x SHORTVOL's daily return (SHORTVOL is already the -1x daily index, so lev=1
+    is a -1x fund) + T-bill interest - fee / 252."""
     return lev * index_r + rf - fee / 252.0
 
 
@@ -156,6 +173,14 @@ def front_second(vx, days):
 
 
 # ---------------------------------------------------------------- strategies (daily)
+
+
+def held_from_signal(sig, wdays, lag=1):
+    """The position over each return day in wdays, from a 0/1 signal on the full calendar: the signal read at close
+    t, traded at close t + lag, held over the next day. lag=1 is the rule; lag=0 (same close) is the upper bound.
+    A missing signal keeps the previous one (none before the first: out)."""
+    s = pd.Series(sig, dtype=float).ffill().fillna(0.0)
+    return s.shift(1 + lag).reindex(pd.DatetimeIndex(wdays)).fillna(0.0).astype(int).values
 
 
 def window(days, base, end):
@@ -375,3 +400,40 @@ def shuffled_states(held, nrand, seed=0):
         lens[vals == 0] = lo
         res[k] = np.repeat(vals, lens)
     return res
+
+
+# ---------------------------------------------------------------- blowups
+
+
+def blowup_episodes(fund_r, rules):
+    """Blowup days (the fund closes BLOWUP or worse) grouped into episodes (days < EPISODE_GAP trading days apart).
+    rules: name -> (held 0/1 over the same days, the rule's daily net returns). For each episode and rule: dodged
+    (out on every blowup day), partly caught, or caught (in on all), and the rule's and the fund's return over the
+    episode (first to last blowup day)."""
+    fr = pd.Series(fund_r)
+    pos = np.flatnonzero(fr.values <= BLOWUP)
+    groups = []
+    for p in pos:
+        if groups and p - groups[-1][-1] < EPISODE_GAP:
+            groups[-1].append(p)
+        else:
+            groups.append([p])
+    out = []
+    for g in groups:
+        a, b = g[0], g[-1]
+        ep = {"first": str(fr.index[a].date()), "last": str(fr.index[b].date()), "blowup_days": len(g),
+              "worst_day": float(fr.values[g].min()), "fund_return": float(np.prod(1 + fr.values[a:b + 1]) - 1),
+              "rules": {}}
+        for name, (held, daily) in rules.items():
+            h = np.asarray(held)[g]
+            status = "dodged" if h.sum() == 0 else ("caught" if h.sum() == len(g) else "partly caught")
+            ep["rules"][name] = {"status": status, "return": float(np.prod(1 + np.asarray(daily)[a:b + 1]) - 1)}
+        out.append(ep)
+    return out
+
+
+def episode_counts(eps, name):
+    c = {"dodged": 0, "partly caught": 0, "caught": 0}
+    for e in eps:
+        c[e["rules"][name]["status"]] += 1
+    return c
