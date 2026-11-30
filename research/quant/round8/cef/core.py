@@ -142,17 +142,27 @@ class Panel:
                 mu = np.nanmean(h, axis=0)
                 sd = np.nanstd(h, axis=0, ddof=1)
             ok = (n >= 0.8 * L) & (sd > 0)
-            z[k] = np.where(ok, (self.delta[k] - mu) / sd, np.nan)
+            with np.errstate(all="ignore"):
+                z[k] = np.where(ok, (self.delta[k] - mu) / sd, np.nan)
         return z
 
 
+def activist(filer, fz=None):
+    """True unless the filer is on frozen.json's list of non-activist 13D filers (Amendment 3: banks, insurers and
+    other buyers of a fund's preferred shares or notes; the fund's own sponsor and its insiders)."""
+    fz = fz or load_frozen()
+    f = filer.upper()
+    return not any(w in f for w in fz["non_activist_filers"])
+
+
 def load_13d(panel):
-    """{fund index: sorted list of initial-13D filing dates}."""
+    """{fund index: sorted list of initial-13D filing dates by activists}."""
     pos = {t: i for i, t in enumerate(panel.tickers)}
+    fz = load_frozen()
     out = {}
     p = os.path.join(HERE, "filings_13d.csv")
     for r in csv.DictReader(open(p)):
-        if r["ticker"] in pos:
+        if r["ticker"] in pos and activist(r["filer"], fz):
             out.setdefault(pos[r["ticker"]], []).append(r["date"])
     return {i: sorted(v) for i, v in out.items()}
 
@@ -280,8 +290,9 @@ def random_null(panel, picks, pools, k0, k1, n_paths=NRAND, seed=SEED, narrowing
             add = max(reps[m], n - len(keep))
             add = min(add, len(pl))
             nkeep = max(0, min(len(keep), n - add))
-            kept = list(rng.choice(keep, nkeep, replace=False)) if nkeep else []
-            cand = np.array([i for i in pl if i not in set(kept)], dtype=int)
+            kept = [int(i) for i in rng.choice(keep, nkeep, replace=False)] if nkeep else []
+            ks = set(kept)
+            cand = np.array([i for i in pl if int(i) not in ks], dtype=int)
             new = list(rng.choice(cand, min(n - nkeep, len(cand)), replace=False)) if len(cand) else []
             hold = [int(i) for i in kept + new]
             rp.append(np.array(hold, dtype=int))

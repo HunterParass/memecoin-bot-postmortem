@@ -1,5 +1,7 @@
 {
   "note": "Universe choices fixed from fund names and stated strategies only, before any price or NAV history was read (Nov 30, 2026). L and H are added after the fit period is run, before any test-period return.",
+  "non_activist_filers_note": "Amendment 3: 13D filers that are not discount activists, matched as upper-case substrings of the filer name: banks, insurers and other buyers of a fund's preferred shares or notes (the 2010-2011 auction-rate preferred and VRDP wave; Barings/Babson, MetLife and Eagle Point bought privately placed preferreds), and the fund's own sponsor or its insiders (Gabelli on Gabelli funds and Gabelli family trusts, Charles Royce, James Dondero, Spencer Davidson of GAM, Franklin on SABA). Fixed from filer names and dates only, before any return.",
+  "non_activist_filers": ["BANK OF AMERICA", "BANC OF AMERICA", "WELLS FARGO", "TORONTO DOMINION", "ROYAL BANK", "JPMORGAN", "DEUTSCHE BANK", "COMMERCE GROUP", "METLIFE", "BARINGS", "BABSON", "BRIGADE", "JMB CAPITAL", "EAGLE POINT", "GAMCO", "GABELLI", "MJG 1999", "E3M 2014", "ROYCE CHARLES", "DONDERO", "DAVIDSON SPENCER", "FRANKLIN RESOURCES"],
   "manual_matches": {
     "GBAB": ["XGBAX", "Guggenheim's taxable municipal (Build America Bond) trust: the NAV name is the fund's former name"]
   },
