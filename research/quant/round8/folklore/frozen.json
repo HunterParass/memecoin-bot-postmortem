@@ -1,0 +1,74 @@
+{
+ "written": "2026-11-30 20:15 UTC",
+ "note": "Every choice was fixed in PLAN.md before any data; nothing was tuned on the report period.",
+ "rules": {
+  "CME": "toward the gap (long below / short above Friday 16:00 Chicago), exit at the gap or next Friday",
+  "RSI": "RSI(14) < 30 buy, > 70 sell",
+  "MACD": "MACD(12,26,9) signal-line crosses",
+  "BB": "close below BB(20,2) lower band buy, close >= middle band sell",
+  "DIP": "close <= 90% of the 52-week high buy, close >= that high sell"
+ },
+ "variants_no_verdict": [
+  "RSI_CROSS",
+  "MACD_BELOW0",
+  "BB_UPPER",
+  "DIP20",
+  "DIP_1Y",
+  "CME long",
+  "CME notime",
+  "CME min1"
+ ],
+ "costs_each_side": {
+  "crypto": 0.0015,
+  "SPY": 0.0003
+ },
+ "periods": {
+  "BTC": {
+   "report": [
+    "2018-01-01",
+    "2022-11-30"
+   ],
+   "score": [
+    "2022-12-01",
+    "2026-11-29"
+   ]
+  },
+  "SOL": {
+   "report": [
+    "2020-10-12",
+    "2022-11-30"
+   ],
+   "score": [
+    "2022-12-01",
+    "2026-11-29"
+   ]
+  },
+  "SPY": {
+   "report": [
+    "1993-05-03",
+    "2016-12-30"
+   ],
+   "score": [
+    "2017-01-03",
+    "2026-11-27"
+   ]
+  }
+ },
+ "cme_last_friday": "2026-05-22",
+ "spy_next_close_years": [
+  1993,
+  1994,
+  1995
+ ],
+ "k_tests": 13,
+ "alpha": 0.003846,
+ "bootstrap": {
+  "resamples": 10000,
+  "block_weeks": 4
+ },
+ "random_placements": 10000,
+ "code_sha256_16": {
+  "common.py": "452ac5ebea8f313f",
+  "score.py": "66b65c7da036edc4"
+ }
+}

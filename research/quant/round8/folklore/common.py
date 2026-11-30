@@ -365,7 +365,11 @@ def cme_trades(h, weekends, mode="frozen", period_end=None, cost=CRYPTO_SIDE):
         exit_i, exit_px, reason = b, cl[b], "time"
         rng = slice(a, b + 1)
         hit = np.nonzero(hi[rng] >= F)[0] if side > 0 else np.nonzero(lo[rng] <= F)[0]
-        if len(hit):
+        # a short loses all its money if the price doubles: the exchange closes it ("wiped")
+        wipe = np.nonzero(hi[rng] >= 2 * S)[0] if side < 0 else np.array([], dtype=int)
+        if len(wipe) and (not len(hit) or wipe[0] < hit[0]):
+            exit_i, exit_px, reason = a + wipe[0], 2 * S, "wiped"
+        elif len(hit):
             exit_i, exit_px, reason = a + hit[0], F, "filled"
         elif stop_t == pend and (mode == "notime" or w["tE"] > pend):
             reason = "open"
@@ -398,7 +402,7 @@ def cme_daily_equity(h, trades, start, end, cash_rate=0.0, cost=CRYPTO_SIDE):
             px = op.get(mt, np.nan)
             if not np.isfinite(px):
                 px = h["close"][h.index < mt].iloc[-1]
-            val = eq * (1 - cost) * (1 + t["side"] * (px / t["S"] - 1))
+            val = eq * (1 - cost) * max(0.0, 1 + t["side"] * (px / t["S"] - 1))
         else:
             eq *= hours_per_day_cash
         out.append(eq if val is None else val)
