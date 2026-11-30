@@ -1,0 +1,932 @@
+event_id,exchange,t_ms,t_utc,coin,kind,krw,markets,src,feed_ms,release_ms,title
+bi-OGN-20200107,binance,1578367233000,2020-01-07 03:20:33.000,OGN,list,0,,binance 360038151092,,1578367233000,Binance Lists Origin Protocol (OGN)
+bi-BKRW-20200331,binance,1585616261000,2020-03-31 00:57:41.000,BKRW,list,0,,binance 360041694711,,1585616261000,Binance Lists Binance KRW Stable Coin (BKRW)
+bi-IDRT-20200416,binance,1587017384000,2020-04-16 06:09:44.000,IDRT,list,0,,binance 360042362191,,1587017384000,Binance Will List Rupiah Token (IDRT) 
+bi-HIVE-20200427,binance,1587959820000,2020-04-27 03:57:00.000,HIVE,list,0,,binance 360042363352,,1587959820000,Binance Will List Hive (HIVE) 
+bi-BLVT-20200512,binance,1589242824000,2020-05-12 00:20:24.000,BLVT,list,0,,binance 360043016272,,1589242824000,Binance Launches Binance Leveraged Tokens (BLVT) and Will List BTCUP and BTCDOWN
+bi-BIDR-20200601,binance,1590982748000,2020-06-01 03:39:08.000,BIDR,list,0,,binance 360043895792,,1590982748000,Binance Lists Binance IDR Stable Coin (BIDR)
+bi-IQ-20200618,binance,1592463624000,2020-06-18 07:00:24.000,IQ,list,0,,binance 07da9b80ece143fca66be93863b367dc,,1592463624000,Binance Will List Everipedia (IQ) 
+bi-DGB-20200622,binance,1592823608000,2020-06-22 11:00:08.000,DGB,list,0,,binance 61dab303cffb4582b77afe3e4e830e1f,,1592823608000,Binance Lists DigiByte (DGB) 
+bi-COMP-20200625,binance,1593057612000,2020-06-25 04:00:12.000,COMP,list,0,,binance 9b7dd13b0a444f1ba9b8ab9c9e5148b4,,1593057612000,Binance Lists Compound (COMP) 
+bi-BIDR-20200630,binance,1593489788000,2020-06-30 04:03:08.000,BIDR,list,0,,binance d773aa27790a4d6cb0ddafc59e155421,,1593489788000,Binance Lists Binance IDR Stable Coin (BIDR)
+up-GOM2-20200708,upbit,1594184403606,2020-07-08 05:00:03.606,GOM2,listing,0,BTC,upbit notice 1367,1594184403606,,[거래] BTC 마켓 코인 추가 (고머니2 GOM2)
+bi-SNX-20200709,binance,1594284922458,2020-07-09 08:55:22.458,SNX,list,0,,binance a1372c69cb3a4a8088247afdcf75a24b,1594284922972,1594284922458,Binance Lists Synthetix (SNX) 
+up-DKA-20200714,upbit,1594709488239,2020-07-14 06:51:28.239,DKA,listing,1,KRW,upbit notice 1375,1594709488239,,[거래] 원화마켓 신규 상장 (디카르도 DKA) - 110원 부터 매도 주문 가능
+up-LINK-20200716,upbit,1594875603429,2020-07-16 05:00:03.429,LINK,listing,0,BTC,upbit notice 1377,1594875603429,,[거래] BTC 마켓 코인 추가 (체인링크 LINK)
+bi-VTHO-20200717,binance,1594976348069,2020-07-17 08:59:08.069,VTHO,list,0,,binance f7b1e975bb4d42dbb026114588accfed,1594976348817,1594976348069,Binance Lists VeThor Token (VTHO) 
+up-HIVE-20200721,upbit,1595315446008,2020-07-21 07:10:46.008,HIVE,listing,1,KRW,upbit notice 1384,1595315446008,,[거래] 원화마켓 신규 상장 (하이브 HIVE)
+bi-IRIS-20200721,binance,1595324176713,2020-07-21 09:36:16.713,IRIS,list,0,,binance db808e20ba754bc5b66a15b7ccd2d95a,1595324177041,1595324176713,Binance Lists IRISnet (IRIS) 
+up-KAVA-20200723,upbit,1595480431497,2020-07-23 05:00:31.497,KAVA,listing,1,BTC+KRW,upbit notice 1388,1595480431497,,"[거래] 원화마켓, BTC 마켓 신규 상장 (카바 KAVA)"
+bi-MKR-20200723,binance,1595502245145,2020-07-23 11:04:05.145,MKR,list,0,,binance 0948e020b7534a469f38ae95b0255782,1595502246707,1595502245145,Binance Lists Maker (MKR) & Dai (DAI)
+bi-RUNE-20200724,binance,1595579765197,2020-07-24 08:36:05.197,RUNE,list,0,,binance 34bcf473d64b49129d9a55f3c5cfa741,1595579765764,1595579765197,Binance Lists THORChain (RUNE)
+up-AHT-20200727,upbit,1595834435999,2020-07-27 07:20:35.999,AHT,listing,1,KRW,upbit notice 1398,1595834435999,,[거래] 원화마켓 신규 상장 (아하토큰 AHT) (2.63 KRW 부터 매도 주문 가능)
+up-SPND-20200730,upbit,1596094237488,2020-07-30 07:30:37.488,SPND,listing,1,KRW,upbit notice 1403,1596094237488,,[거래] 원화마켓 신규 상장 (스펜드코인 SPND) (1.18 KRW 부터 매도 주문 가능)
+bi-FIO-20200731,binance,1596175111091,2020-07-31 05:58:31.091,FIO,list,0,,binance 5f681e9ef1854afc9027a69b2a60753a,1596175111534,1596175111091,Binance Lists FIO Protocol (FIO)
+up-BORA-20200805,upbit,1596603574666,2020-08-05 04:59:34.666,BORA,listing,1,KRW,upbit notice 1415,1596603574666,,[거래] 원화마켓 신규 상장 (보라 BORA) - 33.5 KRW 부터 매도 주문 가능
+bi-AVA-20200805,binance,1596629724831,2020-08-05 12:15:24.831,AVA,list,0,,binance 1564ca1ec5bb4d93bd4a2b3718b8a116,1596629725562,1596629724831,Binance Lists Travala (AVA)
+co-BAND-20200805,coinbase,1596662792592,2020-08-05 21:26:32.592,BAND,launching,0,,tree 1596662792592BP(iloCP,1596662792592,,Band Protocol (BAND) is launching on Coinbase Pro
+up-JST-20200806,upbit,1596690005504,2020-08-06 05:00:05.504,JST,listing,0,BTC,upbit notice 1417,1596690005504,,[거래] BTC 마켓 코인 추가 (저스트 JST)
+bi-BAL-20200806,binance,1596713087058,2020-08-06 11:24:47.058,BAL,list,0,,binance 2816e153fe36411fa39b34247db77db0,1596713088164,1596713087058,Binance Lists Balancer (BAL)
+bi-YFI-20200810,binance,1597051698760,2020-08-10 09:28:18.760,YFI,list,0,,binance a2e3970cd7334b659d426e547f7bcea0,1597051699659,1597051698760,Binance Lists yearn.finance (YFI)
+bi-JST-20200811,binance,1597120132722,2020-08-11 04:28:52.722,JST,list,0,,binance cf8bcabe68794e798b7bdda5f4cdaa3d,1597120134224,1597120132722,Binance Lists JUST (JST)
+up-DAD-20200811,upbit,1597122001755,2020-08-11 05:00:01.755,DAD,listing,0,BTC,upbit notice 1424,1597122001755,,"[거래] BTC 마켓 코인 추가 (다드 DAD, 크로미아 CHR)"
+up-CHR-20200811,upbit,1597122001755,2020-08-11 05:00:01.755,CHR,listing,0,BTC,upbit notice 1424,1597122001755,,"[거래] BTC 마켓 코인 추가 (다드 DAD, 크로미아 CHR)"
+bi-SRM-20200811,binance,1597147205981,2020-08-11 12:00:05.981,SRM,list,0,,binance 0ddf896b01a943819e8a5f04a2070fd9,1597147206965,1597147205981,Binance Lists Serum (SRM)
+co-NMR-20200812,coinbase,1597261818974,2020-08-12 19:50:18.974,NMR,launching,0,,tree 1597261818974N(iloCP,1597261818974,,Numeraire (NMR) is launching on Coinbase Pro
+bi-ANT-20200813,binance,1597279631146,2020-08-13 00:47:11.146,ANT,list,0,,binance c6b2142d75684540a64575f64fc1a55f,1597279631601,1597279631146,Binance Lists Aragon (ANT)
+up-TON-20200813,upbit,1597288226110,2020-08-13 03:10:26.110,TON,listing,0,BTC,upbit notice 1430,1597288226110,,[거래] BTC 마켓 코인 추가 (톤 TON)
+bi-CRV-20200814,binance,1597372300411,2020-08-14 02:31:40.411,CRV,list,0,,binance 295e14845ab3433c9ce6483b9416e18e,1597372301367,1597372300411,"Binance Will List Curve (CRV), Deposits Now Open"
+up-JST-20200814,upbit,1597388433804,2020-08-14 07:00:33.804,JST,listing,1,KRW,upbit notice 1433,1597388433804,,[거래] 원화마켓 신규 상장 (저스트 JST) - 75 KRW 부터 매도주문 가능
+bi-OCEAN-20200817,binance,1597640405588,2020-08-17 05:00:05.588,OCEAN,list,0,,binance 9b6968ab7db84b5e98e55e8bcd2db094,1597640406570,1597640405588,Binance Lists Ocean Protocol (OCEAN)
+bi-NMR-20200817,binance,1597655040544,2020-08-17 09:04:00.544,NMR,list,0,,binance a3980accd0fc472c9a0cff319bbae0cb,1597655041618,1597655040544,Binance Lists Numeraire (NMR)
+up-CTSI-20200818,upbit,1597726806496,2020-08-18 05:00:06.496,CTSI,listing,0,BTC,upbit notice 1437,1597726806496,,[거래] BTC 마켓 코인 추가 (카르테시 CTSI)
+bi-DOT-20200818,binance,1597757480976,2020-08-18 13:31:20.976,DOT,list,0,,binance 0c0e20f3e1584d579448a000fe5a0350,1597757481570,1597757480976,Binance Will List Polkadot (DOT) & Support 1:100 Redenomination Plan
+bi-LUNA-20200819,binance,1597813335054,2020-08-19 05:02:15.054,LUNA,list,0,,binance 8f29b7ce15ab47d7a53975010635aa02,1597813335775,1597813335054,Binance Lists Terra (LUNA)
+bi-IDEX-20200822,binance,1598069113259,2020-08-22 04:05:13.259,IDEX,list,0,,binance 2d2e20b838df47e5a5479061989b960a,1598069114163,1598069113259,Binance Lists IDEX (IDEX)
+up-COMP-20200824,upbit,1598247003158,2020-08-24 05:30:03.158,COMP,listing,0,BTC,upbit notice 1453,1598247003158,,"[거래] BTC 마켓 코인 추가 (컴파운드 COMP, 스와이프 SXP, 헌트 HUNT)"
+up-SXP-20200824,upbit,1598247003158,2020-08-24 05:30:03.158,SXP,listing,0,BTC,upbit notice 1453,1598247003158,,"[거래] BTC 마켓 코인 추가 (컴파운드 COMP, 스와이프 SXP, 헌트 HUNT)"
+up-HUNT-20200824,upbit,1598247003158,2020-08-24 05:30:03.158,HUNT,listing,0,BTC,upbit notice 1453,1598247003158,,"[거래] BTC 마켓 코인 추가 (컴파운드 COMP, 스와이프 SXP, 헌트 HUNT)"
+bi-RSR-20200825,binance,1598328006004,2020-08-25 04:00:06.004,RSR,list,0,,binance 9abb254e9fb2407fa05ec250e18e7cbe,1598328005378,1598328006004,Binance Lists Reserve Rights (RSR)
+bi-PAXG-20200825,binance,1598358427913,2020-08-25 12:27:07.913,PAXG,list,0,,binance a8971e79c00f4350b1ab27c449e1f049,1598358426984,1598358427913,Binance Lists PAX Gold (PAXG)
+bi-WNXM-20200826,binance,1598414732956,2020-08-26 04:05:32.956,WNXM,list,0,,binance 748eaf6a0b83452798ecf0ac43cbb4f1,1598414732292,1598414732956,Binance Lists Wrapped NXM (WNXM)
+co-CELO-20200826,coinbase,1598453989947,2020-08-26 14:59:49.947,CELO,launching,0,,tree 1598453989947C(iloCP,1598453989947,,Celo (CELO) is launching on Coinbase Pro
+bi-TRB-20200827,binance,1598500805607,2020-08-27 04:00:05.607,TRB,list,0,,binance 7f123f69c0974aeb8c8e1b4effa8bd36,1598500805073,1598500805607,Binance Lists Tellor (TRB)
+up-ONIT-20200827,upbit,1598502621229,2020-08-27 04:30:21.229,ONIT,listing,0,BTC,upbit notice 1461,1598502621229,,[거래] BTC 마켓 디지털 자산 추가 (온버프 ONIT)
+up-CRV-20200828,upbit,1598590820317,2020-08-28 05:00:20.317,CRV,listing,0,BTC,upbit notice 1465,1598590820317,,[거래] BTC 마켓 디지털 자산 추가 (커브 CRV)
+bi-BZRX-20200829,binance,1598673618292,2020-08-29 04:00:18.292,BZRX,list,0,,binance db1f08bcb1624b29b3d19ebc2e62e1eb,1598673617746,1598673618292,Binance Lists bZx Protocol (BZRX)
+bi-WBTC-20200831,binance,1598847115865,2020-08-31 04:11:55.865,WBTC,list,0,,binance a16815c3c90341dbb99a8f52e968c2ed,1598847115128,1598847115865,Binance Lists Wrapped BTC (WBTC)
+up-ALGO-20200901,upbit,1598936429672,2020-09-01 05:00:29.672,ALGO,listing,0,BTC,upbit notice 1474,1598936429672,,[거래] BTC 마켓 디지털 자산 추가 (알고랜드 ALGO)
+bi-SUSHI-20200901,binance,1598951419794,2020-09-01 09:10:19.794,SUSHI,list,0,,binance ac34042b96d04b5e8464613f27567353,1598951420055,1598951419794,Binance Lists Sushi (SUSHI) and DFI.Money (YFII)
+bi-YFII-20200901,binance,1598951419794,2020-09-01 09:10:19.794,YFII,list,0,,binance ac34042b96d04b5e8464613f27567353,1598951420055,1598951419794,Binance Lists Sushi (SUSHI) and DFI.Money (YFII)
+up-RSR-20200902,upbit,1599022987016,2020-09-02 05:03:07.016,RSR,listing,0,BTC,upbit notice 1475,1599022987016,,[거래] BTC 마켓 디지털 자산 추가 (리저브라이트 RSR)
+bi-KSM-20200902,binance,1599023243637,2020-09-02 05:07:23.637,KSM,list,0,,binance 5ea01d0e63b74bb4a7418cb114f5e0c8,1599023243914,1599023243637,Binance Lists Kusama (KSM)
+bi-DIA-20200902,binance,1599040576212,2020-09-02 09:56:16.212,DIA,list,0,,binance bbf30d1ec78e4dc88b17e2e10aec7e48,1599040576940,1599040576212,Binance Lists DIA (DIA)
+co-UMA-20200902,coinbase,1599070317315,2020-09-02 18:11:57.315,UMA,launching,0,,tree 1599070317315U(iloCP,1599070317315,,UMA (UMA) is launching on Coinbase Pro
+up-OXT-20200908,upbit,1599539406217,2020-09-08 04:30:06.217,OXT,listing,0,BTC,upbit notice 1481,1599539406217,,[거래] BTC 마켓 디지털 자산 추가 (오키드 OXT)
+bi-UMA-20200909,binance,1599629911353,2020-09-09 05:38:31.353,UMA,list,0,,binance 3b099cd3cd3e4d39a9bfe6827cd00778,1599629911976,1599629911353,Binance Lists UMA (UMA)
+up-PLA-20200910,upbit,1599710410102,2020-09-10 04:00:10.102,PLA,listing,0,BTC,upbit notice 1484,1599710410102,,[거래] BTC 마켓 디지털 자산 추가 (플레이댑 PLA)
+co-LRC-20200910,coinbase,1599746473047,2020-09-10 14:01:13.047,LRC,launching,0,,tree 1599746473047L(iloCP,1599746473047,,Loopring (LRC) is launching on Coinbase Pro
+co-YFI-20200910,coinbase,1599768011351,2020-09-10 20:00:11.351,YFI,launching,0,,tree 1599768011351y(iloCP,1599768011351,,yearn.finance (YFI) is launching on Coinbase Pro
+up-LAMB-20200911,upbit,1599807633315,2020-09-11 07:00:33.315,LAMB,listing,1,KRW,upbit notice 1486,1599807633315,,[거래] 원화마켓 신규 상장 (람다 LAMB)
+bi-SWRV-20200915,binance,1600138901708,2020-09-15 03:01:41.708,SWRV,list,0,,binance 5038189da3684977b91499e7384ea03f,1600138901954,1600138901708,Binance Lists Swerve (SWRV)
+up-HUNT-20200915,upbit,1600156233764,2020-09-15 07:50:33.764,HUNT,listing,1,KRW,upbit notice 1490,1600156233764,,[거래] 원화마켓 신규 상장 (헌트 HUNT)
+bi-CREAM-20200916,binance,1600252698532,2020-09-16 10:38:18.532,CREAM,list,0,,binance 71c1c8f041dc4427bd21ce3e70e3eae6,1600252698716,1600252698532,Binance Lists Cream Finance (CREAM)
+bi-UNI-20200917,binance,1600307105911,2020-09-17 01:45:05.911,UNI,list,0,,binance 64d3dbe17d114c24b6c0007f48459f5f,1600307106138,1600307105911,Binance Lists Uniswap (UNI)
+co-UNI-20200917,coinbase,1600323661415,2020-09-17 06:21:01.415,UNI,launching,0,,tree 1600323661415U(iloCP,1600323661415,,Uniswap (UNI) is launching on Coinbase Pro
+bi-NBS-20200918,binance,1600439678024,2020-09-18 14:34:38.024,NBS,list,0,,binance 2c0350951f364ceba624d404d7f917e8,1600439678726,1600439678024,Binance Completes Distribution and Will List New BitShares (NBS)
+bi-OXT-20200921,binance,1600662011877,2020-09-21 04:20:11.877,OXT,list,0,,binance 4a022e33b9d44eb78cd9d80c70591bb2,1600662012141,1600662011877,Binance Lists Orchid (OXT)
+bi-AVAX-20200922,binance,1600752996107,2020-09-22 05:36:36.107,AVAX,list,0,,binance 202d37b746bf46e3ae72b256799007ea,1600752996353,1600752996107,"Binance Lists Avalanche (AVAX), Deposits Are Now Open"
+bi-HNT-20200924,binance,1600922216262,2020-09-24 04:36:56.262,HNT,list,0,,binance 3e7863bf6c5743c495b48e7dabe980c7,1600922216545,1600922216262,Binance Lists Helium (HNT)
+up-SAND-20200924,upbit,1600923622368,2020-09-24 05:00:22.368,SAND,listing,0,BTC,upbit notice 1503,1600923622368,,[거래] BTC 마켓 디지털 자산 추가 (샌드박스 SAND)
+up-SUN-20200928,upbit,1601271914742,2020-09-28 05:45:14.742,SUN,listing,0,BTC,upbit notice 1511,1601271914742,,[거래] BTC 마켓 디지털 자산 추가 (썬 SUN)
+bi-ORN-20200930,binance,1601434801575,2020-09-30 03:00:01.575,ORN,list,0,,binance baeed0c6ce084114a66ac0a07a667eef,1601434801836,1601434801575,Binance Lists Orion Protocol (ORN)
+co-BAL-20201001,coinbase,1601571472603,2020-10-01 16:57:52.603,BAL,launching,0,,tree 1601571472603B(aR(aloCP,1601571472603,,Balancer (BAL) and Ren (REN) are launching on Coinbase Pro
+co-REN-20201001,coinbase,1601571472603,2020-10-01 16:57:52.603,REN,launching,0,,tree 1601571472603B(aR(aloCP,1601571472603,,Balancer (BAL) and Ren (REN) are launching on Coinbase Pro
+bi-UTK-20201002,binance,1601607648537,2020-10-02 03:00:48.537,UTK,list,0,,binance d3df88f8d4d74b3e9bf0097c593a2f30,1601607649314,1601607648537,Binance Lists UTRUST (UTK)
+up-DOT-20201005,upbit,1601883080389,2020-10-05 07:31:20.389,DOT,listing,1,KRW,upbit notice 1522,1601883080389,,[거래] 원화마켓 신규 상장 (폴카닷 DOT)
+up-SRM-20201007,upbit,1602039603340,2020-10-07 03:00:03.340,SRM,listing,0,BTC,upbit notice 1524,1602039603340,,[거래] BTC 마켓 디지털 자산 추가 (세럼 SRM)
+bi-VIDT-20201009,binance,1602236322647,2020-10-09 09:38:42.647,VIDT,list,0,,binance 3bdf8f1f51474904ab76e155d48a921d,1602236322864,1602236322647,Binance Lists VIDT Datalink (VIDT) in the Innovation Zone
+up-QTCON-20201013,upbit,1602565213417,2020-10-13 05:00:13.417,QTCON,listing,0,BTC,upbit notice 1529,1602565213417,,[거래] BTC 마켓 디지털 자산 추가 (퀴즈톡 QTCON)
+bi-NEAR-20201014,binance,1602645987248,2020-10-14 03:26:27.248,NEAR,list,0,,binance 1110b21de22e4633bc34710cc4ed2ce3,1602645988091,1602645987248,"Binance Lists NEAR Protocol (NEAR), Deposits Are Now Open"
+up-MVL-20201014,upbit,1602651603430,2020-10-14 05:00:03.430,MVL,listing,0,BTC,upbit notice 1533,1602651603430,,[거래] BTC 마켓 디지털 자산 추가 (엠블 MVL)
+bi-FIL-20201015,binance,1602760430803,2020-10-15 11:13:50.803,FIL,list,0,,binance 3c3eafef267c42eeaecef98f32297b6c,1602760431560,1602760430803,"Binance Will List Filecoin (FIL) - Deposit FIL to Share a $100,000 Prize Pool"
+co-WBTC-20201015,coinbase,1602791894263,2020-10-15 19:58:14.263,WBTC,launching,0,,tree 1602791894263WB(iloCP,1602791894263,,Wrapped Bitcoin (WBTC) is launching on Coinbase Pro
+bi-AERGO-20201021,binance,1603263602165,2020-10-21 07:00:02.165,AERGO,list,0,,binance 73f5e6ba502a41ccbcb6cb08a7d7801a,1603263602640,1603263602165,Binance Lists Aergo (AERGO)
+bi-CTK-20201022,binance,1603352576988,2020-10-22 07:42:56.988,CTK,launchpool,0,,binance 11ac4e42fde644f4a2ee0c358b689679,1603352577318,1603352576988,"Introducing CertiK (CTK) on Binance Launchpool! Farm CTK By Staking BNB, BUSD & CTK Tokens"
+bi-EASY-20201023,binance,1603433296372,2020-10-23 06:08:16.372,EASY,list,0,,binance aabd47265a6541638745101637ef65d2,1603433296899,1603433296372,Binance Will List EasyFi (EASY) in the Innovation Zone
+bi-AUDIO-20201023,binance,1603468833788,2020-10-23 16:00:33.788,AUDIO,list,0,,binance 6722fc3938fc4a7da1afdd775db48e58,1603468834128,1603468833788,"Binance Lists Audius (AUDIO), Deposits Are Now Open"
+bi-BOT-20201029,binance,1603946363498,2020-10-29 04:39:23.498,BOT,list,0,,binance 19e84ae4ae924272b75f67702e06fa5e,1603946363926,1603946363498,Binance Will List Bounce (BOT) in the Innovation Zone
+up-GXC-20201029,upbit,1603960715987,2020-10-29 08:38:35.987,GXC,listing,0,BTC,upbit notice 1554,1603960715987,,[거래] BTC 마켓 디지털 자산 추가 (지엑스체인 GXC)
+up-PCI-20201030,upbit,1604048432838,2020-10-30 09:00:32.838,PCI,listing,1,KRW,upbit notice 1558,1604048432838,,[거래] 원화마켓 신규 상장 (페이코인 PCI)
+bi-AKRO-20201102,binance,1604288004982,2020-11-02 03:33:24.982,AKRO,list,0,,binance 8b5b5d37c34743b2a5f0d67bb4a0e1ef,1604288005301,1604288004982,Binance Will List Akropolis (AKRO) in the Innovation Zone
+bi-HARD-20201102,binance,1604304004211,2020-11-02 08:00:04.211,HARD,launchpool,0,,binance 039dc84994d74e498305c1b1b74b7c17,1604304004862,1604304004211,"Introducing Hard Protocol (HARD) on Binance Launchpool! Farm HARD By Staking BNB, BUSD & KAVA Tokens"
+bi-KP3R-20201103,binance,1604394769711,2020-11-03 09:12:49.711,KP3R,list,0,,binance 1c8ac2f4ca3f42189bcf7e000629c666,1604394770107,1604394769711,Binance Will List Keep3rV1 (KP3R) in the Innovation Zone
+up-AQT-20201105,upbit,1604552442183,2020-11-05 05:00:42.183,AQT,listing,0,BTC,upbit notice 1568,1604552442183,,[거래] BTC 마켓 디지털 자산 추가 (알파쿼크 AQT)
+bi-RENBTC-20201109,binance,1604916002469,2020-11-09 10:00:02.469,RENBTC,list,0,,binance 90f83bbf2b504ffa832f1b1436b52c9b,1604916002986,1604916002469,Binance Lists renBTC (RENBTC)
+bi-SLP-20201110,binance,1604988001778,2020-11-10 06:00:01.778,SLP,list,0,,binance b7fa36247d72488cb3bd8bae5f19c697,1604988002210,1604988001778,Binance Will List Axie Infinity's Small Love Potion (SLP) in the Innovation Zone
+up-AXS-20201111,upbit,1605072608276,2020-11-11 05:30:08.276,AXS,listing,0,BTC,upbit notice 1584,1605072608276,,[거래] BTC 마켓 디지털 자산 추가 (엑시인피니티 AXS)
+bi-UNFI-20201113,binance,1605254406792,2020-11-13 08:00:06.792,UNFI,launchpool,0,,binance c1d9156771ac4b519db015ca6eff3973,1605254407152,1605254406792,"Introducing Unifi Protocol DAO (UNFI) on Binance Launchpool! Farm UNFI By Staking BNB, BUSD & ETH Tokens"
+bi-CVP-20201116,binance,1605496040772,2020-11-16 03:07:20.772,CVP,list,0,,binance ba6c9550cc1e414ca976859c8b594dd2,1605496041102,1605496040772,Binance Will List PowerPool (CVP) in the Innovation Zone
+bi-FOR-20201117,binance,1605604976714,2020-11-17 09:22:56.714,FOR,list,0,,binance 79e8fee3dd284ce1996f1a039225f972,1605604976995,1605604976714,Binance Will List The Force Protocol (FOR) in the Innovation Zone
+bi-FRONT-20201118,binance,1605675626815,2020-11-18 05:00:26.815,FRONT,list,0,,binance 267c7759507a49c08afc18606188014e,1605675627154,1605675626815,Binance Will List Frontier (FRONT) in the Innovation Zone
+up-BCHA-20201119,upbit,1605760533284,2020-11-19 04:35:33.284,BCHA,listing,0,BTC,upbit notice 1598,1605760533284,,[거래] BTC 마켓 디지털 자산 추가 (비트코인캐시에이비씨 BCHA)
+bi-ROSE-20201119,binance,1605764767210,2020-11-19 05:46:07.210,ROSE,list,0,,binance b01d4c42b5214cb49ee2a1d62c4648ff,1605764767466,1605764767210,"Binance Lists Oasis Network (ROSE), Deposits Are Now Open"
+bi-HEGIC-20201125,binance,1606285800867,2020-11-25 06:30:00.867,HEGIC,list,0,,binance f59a14138c404e3d85615ab302ac5090,1606285801643,1606285800867,Binance Will List Hegic (HEGIC) in the Innovation Zone
+up-FCT2-20201125,upbit,1606291353425,2020-11-25 08:02:33.425,FCT2,listing,0,BTC,upbit notice 1616,1606291353425,,[거래] BTC 마켓 디지털 자산 추가 (피르마체인 FCT2)
+bi-PROM-20201126,binance,1606363202153,2020-11-26 04:00:02.153,PROM,list,0,,binance e8b84d671f02452ab0aa7b7c44c2c6a9,1606363202904,1606363202153,Binance Will List Prometeus (PROM) in the Innovation Zone
+up-SSX-20201127,upbit,1606460078411,2020-11-27 06:54:38.411,SSX,listing,0,BTC,upbit notice 1623,1606460078411,,[거래] BTC 마켓 디지털 자산 추가 (썸씽 SSX)
+bi-SKL-20201130,binance,1606726801106,2020-11-30 09:00:01.106,SKL,list,0,,binance 7e323e1baaaf42e08421fe22398a464c,1606726801815,1606726801106,Binance Will List SKALE Network (SKL)
+co-NU-20201130,coinbase,1606759494763,2020-11-30 18:04:54.763,NU,launching,0,,tree 1606759494763N(iloCP,1606759494763,,NuCypher (NU) is launching on Coinbase Pro
+up-META-20201202,upbit,1606885231340,2020-12-02 05:00:31.340,META,listing,1,KRW,upbit notice 1637,1606885231340,,[거래] 원화 마켓 디지털 자산 추가 (메타디움 META)
+up-OBSR-20201203,upbit,1606980630670,2020-12-03 07:30:30.670,OBSR,listing,1,KRW,upbit notice 1639,1606980630670,,[거래] 원화 마켓 디지털 자산 추가 (옵저버 OBSR)
+bi-SUSD-20201204,binance,1607068801034,2020-12-04 08:00:01.034,SUSD,list,0,,binance c957158018054dffb2e8baec1cdd63a5,1607068801423,1607068801034,Binance Will List sUSD (SUSD) in the Innovation Zone
+bi-COVER-20201205,binance,1607133601049,2020-12-05 02:00:01.049,COVER,list,0,,binance facbc8a236e44fbaac2304b5f98d171d,1607133601763,1607133601049,Binance Will List COVER Protocol (COVER) in the Innovation Zone
+co-FIL-20201207,coinbase,1607363774219,2020-12-07 17:56:14.219,FIL,launching,0,,tree 1607363774219F(iloCP,1607363774219,,Filecoin (FIL) is launching on Coinbase Pro
+bi-GHST-20201208,binance,1607395229877,2020-12-08 02:40:29.877,GHST,list,0,,binance b7a1b7e54aa649a592fc595fb9cfeeed,1607395230139,1607395229877,Binance Will List Aavegotchi (GHST) in the Innovation Zone
+bi-BLVT-20201209,binance,1607480299821,2020-12-09 02:18:19.821,BLVT,list,0,,binance 90505420e14c41c2b0853947cdb7dd08,1607480300126,1607480299821,"Binance Leveraged Tokens (BLVT) Target Leverage Range Adjusted to 1.25x - 4x and Will List SUSHIUP, SUSHIDOWN, XLMUP and XLMDOWN"
+up-FIL-20201209,upbit,1607515802635,2020-12-09 12:10:02.635,FIL,listing,0,BTC,upbit notice 1655,1607515802635,,[거래] BTC 마켓 디지털 자산 추가 (파일코인 FIL)
+up-LBC-20201211,upbit,1607653911723,2020-12-11 02:31:51.723,LBC,listing,1,KRW,upbit notice 1656,1607653911723,,[거래] 원화 마켓 디지털 자산 추가 (엘비알와이크레딧 LBC)
+bi-DF-20201211,binance,1607669769789,2020-12-11 06:56:09.789,DF,list,0,,binance 2cfb5cb5210e4956a7a1d050f2afdbcb,1607669770120,1607669769789,Binance Will List dForce (DF) in the Innovation Zone
+up-BASIC-20201214,upbit,1607925601389,2020-12-14 06:00:01.389,BASIC,listing,0,BTC,upbit notice 1662,1607925601389,,"[거래] BTC 마켓 디지털 자산 추가 (BASIC, INJ, UNI)"
+up-INJ-20201214,upbit,1607925601389,2020-12-14 06:00:01.389,INJ,listing,0,BTC,upbit notice 1662,1607925601389,,"[거래] BTC 마켓 디지털 자산 추가 (BASIC, INJ, UNI)"
+up-UNI-20201214,upbit,1607925601389,2020-12-14 06:00:01.389,UNI,listing,0,BTC,upbit notice 1662,1607925601389,,"[거래] BTC 마켓 디지털 자산 추가 (BASIC, INJ, UNI)"
+co-AAVE-20201214,coinbase,1607979836699,2020-12-14 21:03:56.699,AAVE,launching,0,,tree 1607979836699A(B(aS(aloC,1607979836699,,"Aave (AAVE), Bancor (BNT) and Synthetix (SNX) are launching on Coinbase Pro"
+co-BNT-20201214,coinbase,1607979836699,2020-12-14 21:03:56.699,BNT,launching,0,,tree 1607979836699A(B(aS(aloC,1607979836699,,"Aave (AAVE), Bancor (BNT) and Synthetix (SNX) are launching on Coinbase Pro"
+co-SNX-20201214,coinbase,1607979836699,2020-12-14 21:03:56.699,SNX,launching,0,,tree 1607979836699A(B(aS(aloC,1607979836699,,"Aave (AAVE), Bancor (BNT) and Synthetix (SNX) are launching on Coinbase Pro"
+up-PROM-20201216,upbit,1608103802739,2020-12-16 07:30:02.739,PROM,listing,0,BTC,upbit notice 1668,1608103802739,,[거래] BTC 마켓 디지털 자산 추가 (프로메테우스 PROM)
+co-GRT-20201217,coinbase,1608225104121,2020-12-17 17:11:44.121,GRT,launching,0,,tree 1608225104121TG(iloCP,1608225104121,,The Graph (GRT) is launching on Coinbase Pro
+up-CBK-20201222,upbit,1608613336370,2020-12-22 05:02:16.370,CBK,listing,0,BTC,upbit notice 1689,1608613336370,,[거래] BTC 마켓 디지털 자산 추가 (코박토큰 CBK)
+bi-REEF-20201222,binance,1608631200664,2020-12-22 10:00:00.664,REEF,launchpool,0,,binance fcf9a1563a0345869bf1898c888cc4ce,1608631201026,1608631200664,"Introducing Reef Finance (REEF) on Binance Launchpool! Farm REEF By Staking BNB, BUSD & DOT Tokens"
+up-FOR-20201223,upbit,1608702242327,2020-12-23 05:44:02.327,FOR,listing,0,BTC,upbit notice 1692,1608702242327,,[거래] BTC 마켓 디지털 자산 추가 (포튜브 FOR)
+bi-1INCH-20201225,binance,1608866258778,2020-12-25 03:17:38.778,1INCH,list,0,,binance 8d933ae3ce814c2181e1ea84b2fde723,1608866259019,1608866258778,"Binance Will List 1inch (1INCH) in the Innovation Zone, Deposits Are Now Open"
+up-BFC-20201229,upbit,1609219801341,2020-12-29 05:30:01.341,BFC,listing,0,BTC,upbit notice 1708,1609219801341,,"[거래] BTC 마켓 디지털 자산 추가 (바이프로스트 BFC, 리니어 파이낸스 LINA)"
+up-LINA-20201229,upbit,1609219801341,2020-12-29 05:30:01.341,LINA,listing,0,BTC,upbit notice 1708,1609219801341,,"[거래] BTC 마켓 디지털 자산 추가 (바이프로스트 BFC, 리니어 파이낸스 LINA)"
+bi-CELO-20210105,binance,1609817785204,2021-01-05 03:36:25.204,CELO,list,0,,binance 61735e6cf5f4434593a502c5a16a9efb,1609817785958,1609817785204,Binance Will List Celo (CELO)
+up-HUM-20210106,upbit,1609909203407,2021-01-06 05:00:03.407,HUM,listing,0,BTC,upbit notice 1719,1609909203407,,[거래] BTC 마켓 디지털 자산 추가 (휴먼스케이프 HUM)
+bi-RIF-20210107,binance,1609995606106,2021-01-07 05:00:06.106,RIF,list,0,,binance 31a36b80e92f4823a63078dc4a7e1bdc,1609995606393,1609995606106,Binance Will List RSK Infrastructure Framework (RIF)
+bi-BTCST-20210107,binance,1610013605490,2021-01-07 10:00:05.490,BTCST,launchpool,0,,binance ccc3db0c88734132b07ce4c2e02cf973,1610013605720,1610013605490,"Introducing Bitcoin Standard Hashrate Token (BTCST) on Binance Launchpool! Farm BTCST By Staking BNB, BUSD & BTC Tokens"
+up-PICA-20210118,upbit,1610953202344,2021-01-18 07:00:02.344,PICA,listing,0,BTC,upbit notice 1733,1610953202344,,[거래] BTC 마켓 디지털 자산 추가 (피카 PICA)
+bi-TRU-20210119,binance,1611028828709,2021-01-19 04:00:28.709,TRU,list,0,,binance 26aba13db00c473085bf51ddd2c81839,1611028829459,1611028828709,Binance Will List TrueFi (TRU) in the Innovation Zone
+up-CELO-20210120,upbit,1611126001089,2021-01-20 07:00:01.089,CELO,listing,0,BTC,upbit notice 1738,1611126001089,,[거래] BTC 마켓 디지털 자산 추가 (셀로 CELO)
+bi-DEXE-20210121,binance,1611208812034,2021-01-21 06:00:12.034,DEXE,list,0,,binance a439ef291fb0402fa76a5757e0587cd4,1611208812787,1611208812034,Binance Will List DeXe (DEXE) in the Innovation Zone
+up-SAND-20210121,upbit,1611216002937,2021-01-21 08:00:02.937,SAND,listing,1,KRW,upbit notice 1740,1611216002937,,[거래] 원화마켓 신규 상장 (샌드박스 SAND)
+bi-CKB-20210126,binance,1611644408452,2021-01-26 07:00:08.452,CKB,list,0,,binance 71d82e6debf3469e9aefaafba3f9779e,1611644409213,1611644408452,Binance Will List Nervos Network (CKB)
+bi-TWT-20210127,binance,1611723606390,2021-01-27 05:00:06.390,TWT,list,0,,binance f6d7c24dc4cc4143b04ca6186d184280,1611723606667,1611723606390,Binance Will List Trust Wallet Token (TWT) in the Innovation Zone
+up-HUM-20210127,upbit,1611738004113,2021-01-27 09:00:04.113,HUM,listing,1,KRW,upbit notice 1747,1611738004113,,[거래] 원화 마켓 디지털 자산 추가 (휴먼스케이프 HUM)
+bi-LIT-20210128,binance,1611828005972,2021-01-28 10:00:05.972,LIT,launchpool,0,,binance 2f63e7cee26b4560968c7eddf6297edb,1611828006335,1611828005972,"Introducing Litentry (LIT) on Binance Launchpool! Farm LIT By Staking BNB, BUSD & DOT Tokens"
+bi-PROS-20210203,binance,1612328405006,2021-02-03 05:00:05.006,PROS,list,0,,binance 2d0541bb2957448bb682a327740ae3ee,,1612328405006,Binance Will List Prosper (PROS) in the Innovation Zone
+bi-VAI-20210204,binance,1612410517494,2021-02-04 03:48:37.494,VAI,list,0,,binance 61661d11e2344c8396beb8b28d726bf2,,1612410517494,Binance Will List Vai (VAI) in the Innovation Zone
+bi-FXS-20210218,binance,1613627404541,2021-02-18 05:50:04.541,FXS,list,0,,binance c9bc5a0f776c417fa57fa613e24c1b7e,,1613627404541,Binance Will List Frax Share (FXS) in the Innovation Zone
+bi-DODO-20210218,binance,1613642414540,2021-02-18 10:00:14.540,DODO,launchpool,0,,binance 020710be61de4e259b1420c59b790c2d,,1613642414540,"Introducing DODO (DODO) on Binance Launchpool! Farm DODO By Staking BNB, BETH & BUSD Tokens"
+bi-UFT-20210223,binance,1614058209014,2021-02-23 05:30:09.014,UFT,list,0,,binance 5e90d04a95994f768f411d08bfbd181e,,1614058209014,Binance Will List UniLend (UFT) in the Innovation Zone
+bi-ACM-20210224,binance,1614139268504,2021-02-24 04:01:08.504,ACM,list,0,,binance b7f145caed29417982bd8bf253bdbcfb,,1614139268504,Binance Will List AC Milan Fan Token (ACM). Purchase ACM Tokens with BNB at a 25% Discount Prior to Trading Using the Launchpad Subscription Format!
+bi-PHA-20210225,binance,1614231014413,2021-02-25 05:30:14.413,PHA,list,0,,binance d6baaf7a59d74cb4bcf1d95efd2bf19c,,1614231014413,Binance Will List Phala Network (PHA) in the Innovation Zone
+bi-TVK-20210226,binance,1614317208119,2021-02-26 05:26:48.119,TVK,list,0,,binance 31c14ad157af4daa89bd58633791a6a5,,1614317208119,Binance Will List Terra Virtua (TVK) in the Innovation Zone
+bi-BADGER-20210302,binance,1614661206073,2021-03-02 05:00:06.073,BADGER,list,0,,binance a2aa2ee0e80e4291aa8d3f22f9793948,,1614661206073,Binance Will List Badger DAO (BADGER) in the Innovation Zone
+bi-FIS-20210303,binance,1614747605650,2021-03-03 05:00:05.650,FIS,list,0,,binance 4dfae5ce3d894504bc50c423356846f0,,1614747605650,Binance Will List Stafi (FIS) in the Innovation Zone
+bi-OM-20210308,binance,1615183207818,2021-03-08 06:00:07.818,OM,list,0,,binance 8ccb514ecc664a7d93c71ea9eb173905,,1615183207818,Binance Will List MANTRA DAO (OM) in the Innovation Zone
+bi-POND-20210309,binance,1615266009176,2021-03-09 05:00:09.176,POND,list,0,,binance 70f7134ad2bd493db68df020623f39ea,,1615266009176,Binance Will List Marlin (POND) in the Innovation Zone
+bi-ALICE-20210309,binance,1615284005807,2021-03-09 10:00:05.807,ALICE,launchpool,0,,binance 35c213a6b14f40d1a14376bfe9f417b1,,1615284005807,"Introducing My Neighbor Alice (ALICE) on Binance Launchpool! Farm ALICE By Staking BNB, BUSD & CHR Tokens"
+bi-DEGO-20210310,binance,1615348807223,2021-03-10 04:00:07.223,DEGO,list,0,,binance 7a11ed69a25744fe9e08f8aedea019c6,,1615348807223,Binance Will List Dego Finance (DEGO) in the Innovation Zone. Purchase DEGO Tokens with BNB at a 40% Discount Prior to Trading Using the Launchpad Subscription Format!
+bi-BIFI-20210316,binance,1615872604155,2021-03-16 05:30:04.155,BIFI,list,0,,binance f616b3b12724418eb8de89ce58fe3c27,1615872607986,1615872604155,Binance Will List Beefy.Finance (BIFI) in the Innovation Zone
+co-ADA-20210316,coinbase,1615914059388,2021-03-16 17:00:59.388,ADA,launching,0,,tree 1615914059388C(iloCP,1615914059388,,Cardano (ADA) is launching on Coinbase Pro
+bi-LINA-20210318,binance,1616040009455,2021-03-18 04:00:09.455,LINA,list,0,,binance c127757cde714989947d673777e1d5a4,1616040009724,1616040009455,Binance Will List Linear (LINA) in the Innovation Zone. Purchase LINA Tokens with BNB at a 30% Discount Prior to Trading Using the Launchpad Subscription Format!
+up-AUCTION-20210318,upbit,1616054400766,2021-03-18 08:00:00.766,AUCTION,listing,0,BTC,upbit notice 1844,1616054400766,,"[거래] BTC 마켓 디지털 자산 추가 (바운스토큰 AUCTION, 던프로토콜 DAWN)"
+up-DAWN-20210318,upbit,1616054400766,2021-03-18 08:00:00.766,DAWN,listing,0,BTC,upbit notice 1844,1616054400766,,"[거래] BTC 마켓 디지털 자산 추가 (바운스토큰 AUCTION, 던프로토콜 DAWN)"
+bi-PERP-20210319,binance,1616129630062,2021-03-19 04:53:50.062,PERP,list,0,,binance 1d7f2144fce04615aa78eeb93331adc0,1616129630334,1616129630062,Binance Will List Perpetual Protocol (PERP) in the Innovation Zone
+bi-RAMP-20210322,binance,1616392572034,2021-03-22 05:56:12.034,RAMP,list,0,,binance a5da7668d80a407595a18c6b729fa55a,1616392572343,1616392572034,Binance Will List RAMP (RAMP) in the Innovation Zone
+co-ANKR-20210323,coinbase,1616518976842,2021-03-23 17:02:56.842,ANKR,launching,0,,tree 1616518976842A(CDT(aS(al,1616518976842,,Ankr (ANKR) Curve DAO Token (CRV) and Storj (STORJ) are launching on Coinbase Pro
+co-CRV-20210323,coinbase,1616518976842,2021-03-23 17:02:56.842,CRV,launching,0,,tree 1616518976842A(CDT(aS(al,1616518976842,,Ankr (ANKR) Curve DAO Token (CRV) and Storj (STORJ) are launching on Coinbase Pro
+co-STORJ-20210323,coinbase,1616518976842,2021-03-23 17:02:56.842,STORJ,launching,0,,tree 1616518976842A(CDT(aS(al,1616518976842,,Ankr (ANKR) Curve DAO Token (CRV) and Storj (STORJ) are launching on Coinbase Pro
+bi-SUPER-20210325,binance,1616657030236,2021-03-25 07:23:50.236,SUPER,list,0,,binance 5a39df5ea166490f91f04c85cf37f76c,1616657030524,1616657030236,Binance Will List SuperFarm (SUPER) in the Innovation Zone
+up-FLOW-20210326,upbit,1616738402182,2021-03-26 06:00:02.182,FLOW,listing,0,BTC,upbit notice 1861,1616738402182,,[거래] BTC 마켓 디지털 자산 추가 (플로우 FLOW)
+bi-CFX-20210329,binance,1617000842522,2021-03-29 06:54:02.522,CFX,list,0,,binance cd4d635399374a68ace90874ce8b9eb2,1617000843366,1617000842522,Binance Will List Conflux Network (CFX)
+bi-EPS-20210402,binance,1617339616037,2021-04-02 05:00:16.037,EPS,list,0,,binance 1bd8869e95ec4bf9b01b6b31361d7f84,1617339622121,1617339616037,Binance Will List Ellipsis (EPS) and Auto (AUTO) in the Innovation Zone
+bi-AUTO-20210402,binance,1617339616037,2021-04-02 05:00:16.037,AUTO,list,0,,binance 1bd8869e95ec4bf9b01b6b31361d7f84,1617339622121,1617339616037,Binance Will List Ellipsis (EPS) and Auto (AUTO) in the Innovation Zone
+up-AXS-20210405,upbit,1617603909797,2021-04-05 06:25:09.797,AXS,listing,1,KRW,upbit notice 1882,1617603909797,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+up-STX-20210405,upbit,1617603909797,2021-04-05 06:25:09.797,STX,listing,1,KRW,upbit notice 1882,1617603909797,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+up-FLOW-20210405,upbit,1617603909797,2021-04-05 06:25:09.797,FLOW,listing,1,KRW,upbit notice 1882,1617603909797,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+up-DAWN-20210405,upbit,1617603909797,2021-04-05 06:25:09.797,DAWN,listing,1,KRW,upbit notice 1882,1617603909797,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+bi-TLM-20210406,binance,1617696030765,2021-04-06 08:00:30.765,TLM,launchpool,0,,binance 8d10c09ef69e4287ba01d8840178fcfd,1617696034047,1617696030765,Introducing Alien Worlds (TLM) on Binance Launchpool! Farm TLM By Staking BNB & BUSD Tokens
+co-1INCH-20210407,coinbase,1617814902554,2021-04-07 17:01:42.554,1INCH,launching,0,,tree 16178149025541(EC(N(aOT(,1617814902554,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+co-ENJ-20210407,coinbase,1617814902554,2021-04-07 17:01:42.554,ENJ,launching,0,,tree 16178149025541(EC(N(aOT(,1617814902554,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+co-NKN-20210407,coinbase,1617814902554,2021-04-07 17:01:42.554,NKN,launching,0,,tree 16178149025541(EC(N(aOT(,1617814902554,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+co-OGN-20210407,coinbase,1617814902554,2021-04-07 17:01:42.554,OGN,launching,0,,tree 16178149025541(EC(N(aOT(,1617814902554,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+up-GRT-20210414,upbit,1618383601857,2021-04-14 07:00:01.857,GRT,listing,0,BTC,upbit notice 1908,1618383601857,,"[거래] BTC 마켓 디지털 자산 추가 (GRT, SNX)"
+up-SNX-20210414,upbit,1618383601857,2021-04-14 07:00:01.857,SNX,listing,0,BTC,upbit notice 1908,1618383601857,,"[거래] BTC 마켓 디지털 자산 추가 (GRT, SNX)"
+bi-MIR-20210419,binance,1618821719989,2021-04-19 08:41:59.989,MIR,list,0,,binance 62a72f3052674fc589ad401e973ce9ab,1618821720833,1618821719989,Binance Will List Mirror Protocol (MIR) in the Innovation Zone
+bi-BAR-20210421,binance,1618977613203,2021-04-21 04:00:13.203,BAR,list,0,,binance bc5b4c305f0a4dcdbef2796b39e252d3,1618977613605,1618977613203,Binance Will List FC Barcelona Fan Token (BAR) in the Innovation Zone. Purchase BAR Tokens with BNB at a 30% Discount Prior to Trading Using the Launchpad Subscription Format!
+co-FORTH-20210421,coinbase,1619024481574,2021-04-21 17:01:21.574,FORTH,launching,0,,tree 1619024481574AGT(iloCP,1619024481574,,Ampleforth Governance Token (FORTH) is launching on Coinbase Pro
+bi-FORTH-20210423,binance,1619157884672,2021-04-23 06:04:44.672,FORTH,list,0,,binance 272f913f85b8430d92f520ec04feee38,1619157885045,1619157884672,Binance Will List Ampleforth Governance Token (FORTH)
+co-CTSI-20210504,coinbase,1620147947848,2021-05-04 17:05:47.848,CTSI,launching,0,,tree 1620147947848C(i(MP(aT(a,1620147947848,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-RLC-20210504,coinbase,1620147947848,2021-05-04 17:05:47.848,RLC,launching,0,,tree 1620147947848C(i(MP(aT(a,1620147947848,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-MIR-20210504,coinbase,1620147947848,2021-05-04 17:05:47.848,MIR,launching,0,,tree 1620147947848C(i(MP(aT(a,1620147947848,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-TRB-20210504,coinbase,1620147947848,2021-05-04 17:05:47.848,TRB,launching,0,,tree 1620147947848C(i(MP(aT(a,1620147947848,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+bi-SHIB-20210510,binance,1620632679878,2021-05-10 07:44:39.878,SHIB,list,0,,binance f1fe616e688b452f9d736753cb2d947a,1620632680092,1620632679878,Binance Will List SHIBA INU (SHIB) in the Innovation Zone
+bi-ICP-20210510,binance,1620654774074,2021-05-10 13:52:54.074,ICP,list,0,,binance 33b6e8116ce54705ac89e898d1a05510,1620654774761,1620654774074,Binance Will List Internet Computer (ICP)
+bi-AR-20210514,binance,1620967012596,2021-05-14 04:36:52.596,AR,list,0,,binance 169a715af77a419c918c932897e65b2c,1620967013380,1620967012596,Binance Will List Arweave (AR)
+bi-POLS-20210519,binance,1621396685822,2021-05-19 03:58:05.822,POLS,list,0,,binance 7335f149d9c14da199298505cf0375b6,1621396686054,1621396685822,Binance Will List Polkastarter (POLS) in the Innovation Zone
+co-SOL-20210520,coinbase,1621530083272,2021-05-20 17:01:23.272,SOL,launching,0,,tree 1621530083272S(iloCP,1621530083272,,Solana (SOL) is launching on Coinbase Pro
+bi-MDX-20210524,binance,1621835694835,2021-05-24 05:54:54.835,MDX,list,0,,binance b8f30e3a15f6493185c32398184871c6,1621835695533,1621835694835,Binance Will List Mdex (MDX) in the Innovation Zone
+bi-MASK-20210525,binance,1621912203792,2021-05-25 03:10:03.792,MASK,list,0,,binance 36bf2dc22d544ee09bc8760011bdebd3,1621912204564,1621912203792,Binance Will List Mask Network (MASK)
+bi-LPT-20210528,binance,1622167978377,2021-05-28 02:12:58.377,LPT,list,0,,binance a5ba29e416bc4bc2900c0f3d4d1bfa8a,1622167978584,1622167978377,Binance Will List Livepeer (LPT)
+bi-ATA-20210601,binance,1622534406800,2021-06-01 08:00:06.800,ATA,launchpool,0,,binance aff3429ff6c74775b4e20fc23377f142,1622534407027,1622534406800,"Introducing Automata (ATA) on Binance Launchpool! Farm ATA By Staking BNB, BUSD & DOT Tokens"
+co-DOGE-20210601,coinbase,1622574434317,2021-06-01 19:07:14.317,DOGE,launching,0,,tree 1622574434317D(iloCP,1622574434317,,Dogecoin (DOGE) is launching on Coinbase Pro
+bi-NU-20210604,binance,1622773625650,2021-06-04 02:27:05.650,NU,list,0,,binance 42b8a2c991a54523a8249d4691b6154c,1622773626455,1622773625650,Binance Will List NuCypher (NU)
+co-GTC-20210608,coinbase,1623171631545,2021-06-08 17:00:31.545,GTC,launching,0,,tree 1623171631545G(ET(aA(alo,1623171631545,,"Gitcoin (GTC), Enzyme Token (MLN) and Amp (AMP) are launching on Coinbase Pro"
+co-MLN-20210608,coinbase,1623171631545,2021-06-08 17:00:31.545,MLN,launching,0,,tree 1623171631545G(ET(aA(alo,1623171631545,,"Gitcoin (GTC), Enzyme Token (MLN) and Amp (AMP) are launching on Coinbase Pro"
+co-AMP-20210608,coinbase,1623171631545,2021-06-08 17:00:31.545,AMP,launching,0,,tree 1623171631545G(ET(aA(alo,1623171631545,,"Gitcoin (GTC), Enzyme Token (MLN) and Amp (AMP) are launching on Coinbase Pro"
+bi-GTC-20210610,binance,1623306940686,2021-06-10 06:35:40.686,GTC,list,0,,binance df28017f9ea34d2f9d58c4ad467e0b88,1623306940920,1623306940686,Binance Will List Gitcoin (GTC)
+bi-TORN-20210611,binance,1623378723635,2021-06-11 02:32:03.635,TORN,list,0,,binance 2d4e19b8c4854f969d95dd35bf65b182,,1623378723635,Binance Will List Tornado Cash (TORN)
+co-DOT-20210614,coinbase,1623689851998,2021-06-14 16:57:31.998,DOT,launching,0,,tree 1623689851998P(iloCP,1623689851998,,Polkadot (DOT) is launching on Coinbase Pro
+co-CHZ-20210615,coinbase,1623776319485,2021-06-15 16:58:39.485,CHZ,launching,0,,tree 1623776319485C(KN(aSI(al,1623776319485,,Chiliz (CHZ) Keep Network (KEEP) and Shiba Inu (SHIB) are launching on Coinbase Pro
+co-KEEP-20210615,coinbase,1623776319485,2021-06-15 16:58:39.485,KEEP,launching,0,,tree 1623776319485C(KN(aSI(al,1623776319485,,Chiliz (CHZ) Keep Network (KEEP) and Shiba Inu (SHIB) are launching on Coinbase Pro
+co-SHIB-20210615,coinbase,1623776319485,2021-06-15 16:58:39.485,SHIB,launching,0,,tree 1623776319485C(KN(aSI(al,1623776319485,,Chiliz (CHZ) Keep Network (KEEP) and Shiba Inu (SHIB) are launching on Coinbase Pro
+bi-KEEP-20210617,binance,1623897290178,2021-06-17 02:34:50.178,KEEP,list,0,,binance ed88b0ac99554ad7a5c7cae58fb0f492,1623897290425,1623897290178,Binance Will List Keep Network (KEEP)
+bi-ERN-20210622,binance,1624329492432,2021-06-22 02:38:12.432,ERN,list,0,,binance 829faf920da247999d33700fb1068795,1624329493166,1624329492432,Binance Will List Ethernity Chain (ERN) in the Innovation Zone
+co-BOND-20210623,coinbase,1624478284207,2021-06-23 19:58:04.207,BOND,launching,0,,tree 1624478284207B(L(aQ(aloC,1624478284207,,"BarnBridge (BOND), Livepeer (LPT) and Quant (QNT) are launching on Coinbase Pro"
+co-LPT-20210623,coinbase,1624478284207,2021-06-23 19:58:04.207,LPT,launching,0,,tree 1624478284207B(L(aQ(aloC,1624478284207,,"BarnBridge (BOND), Livepeer (LPT) and Quant (QNT) are launching on Coinbase Pro"
+co-QNT-20210623,coinbase,1624478284207,2021-06-23 19:58:04.207,QNT,launching,0,,tree 1624478284207B(L(aQ(aloC,1624478284207,,"BarnBridge (BOND), Livepeer (LPT) and Quant (QNT) are launching on Coinbase Pro"
+bi-KLAY-20210624,binance,1624506135747,2021-06-24 03:42:15.747,KLAY,list,0,,binance 524db9d9791a4a989f6c242508e26dd3,1624506136502,1624506135747,Binance Will List Klaytn (KLAY)
+bi-BOND-20210705,binance,1625450714845,2021-07-05 02:05:14.845,BOND,list,0,,binance 3b3a5b445d87445693c95bea59186276,1625450715123,1625450714845,Binance Will List BarnBridge (BOND) and Enzyme  (MLN)
+bi-MLN-20210705,binance,1625450714845,2021-07-05 02:05:14.845,MLN,list,0,,binance 3b3a5b445d87445693c95bea59186276,1625450715123,1625450714845,Binance Will List BarnBridge (BOND) and Enzyme  (MLN)
+co-MASK-20210714,coinbase,1626279000289,2021-07-14 16:10:00.289,MASK,launching,0,,tree 1626279000289MN(aR(aloCP,1626279000289,,Mask Network (MASK) and Rally (RLY) are launching on Coinbase Pro
+co-RLY-20210714,coinbase,1626279000289,2021-07-14 16:10:00.289,RLY,launching,0,,tree 1626279000289MN(aR(aloCP,1626279000289,,Mask Network (MASK) and Rally (RLY) are launching on Coinbase Pro
+co-CLV-20210715,coinbase,1626374833394,2021-07-15 18:47:13.394,CLV,launching,0,,tree 1626374833394CF(iloCP,1626374833394,,Clover Finance (CLV) is launching on Coinbase Pro
+bi-QUICK-20210723,binance,1627012836770,2021-07-23 04:00:36.770,QUICK,list,0,,binance 705e87b0886d4a3c87b04ac3cf2119e5,1627012836996,1627012836770,Binance Will List QuickSwap (QUICK) in the Innovation Zone
+bi-CLV-20210729,binance,1627524104589,2021-07-29 02:01:44.589,CLV,list,0,,binance 053a6010adc844e29e3859a460e32d12,1627524104859,1627524104589,Binance Will List Clover Finance (CLV) and Quant (QNT)
+bi-QNT-20210729,binance,1627524104589,2021-07-29 02:01:44.589,QNT,list,0,,binance 053a6010adc844e29e3859a460e32d12,1627524104859,1627524104589,Binance Will List Clover Finance (CLV) and Quant (QNT)
+bi-FLOW-20210730,binance,1627628415523,2021-07-30 07:00:15.523,FLOW,list,0,,binance d00fe25c21ef4db5afe5c12e32b4fe27,1627628415868,1627628415523,Binance Will List Flow (FLOW)
+co-ACH-20210802,coinbase,1627920043629,2021-08-02 16:00:43.629,ACH,launching,0,,tree 1627920043629AP(P(aRRI(a,1627920043629,,"Alchemy Pay (ACH), PlayDapp (PLA) and Rai Reflex Index (RAI) are launching on Coinbase Pro"
+co-PLA-20210802,coinbase,1627920043629,2021-08-02 16:00:43.629,PLA,launching,0,,tree 1627920043629AP(P(aRRI(a,1627920043629,,"Alchemy Pay (ACH), PlayDapp (PLA) and Rai Reflex Index (RAI) are launching on Coinbase Pro"
+co-RAI-20210802,coinbase,1627920043629,2021-08-02 16:00:43.629,RAI,launching,0,,tree 1627920043629AP(P(aRRI(a,1627920043629,,"Alchemy Pay (ACH), PlayDapp (PLA) and Rai Reflex Index (RAI) are launching on Coinbase Pro"
+bi-MINA-20210810,binance,1628560538741,2021-08-10 01:55:38.741,MINA,list,0,,binance 1109860f79f14ebaabe7086b863a90a2,1628560539025,1628560538741,Binance Will List Mina (MINA) and Raydium (RAY) in the Innovation Zone
+bi-RAY-20210810,binance,1628560538741,2021-08-10 01:55:38.741,RAY,list,0,,binance 1109860f79f14ebaabe7086b863a90a2,1628560539025,1628560538741,Binance Will List Mina (MINA) and Raydium (RAY) in the Innovation Zone
+bi-ALPACA-20210811,binance,1628652647130,2021-08-11 03:30:47.130,ALPACA,list,0,,binance df5d03f70fb446fd9f0948fed8b5d7eb,1628652647429,1628652647130,Binance Will List Alpaca Finance (ALPACA) and Harvest Finance (FARM) in the Innovation Zone
+bi-FARM-20210811,binance,1628652647130,2021-08-11 03:30:47.130,FARM,list,0,,binance df5d03f70fb446fd9f0948fed8b5d7eb,1628652647429,1628652647130,Binance Will List Alpaca Finance (ALPACA) and Harvest Finance (FARM) in the Innovation Zone
+co-AXS-20210811,coinbase,1628711420467,2021-08-11 19:50:20.467,AXS,launching,0,,tree 1628711420467AI(R(T(aWL(,1628711420467,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-REQ-20210811,coinbase,1628711420467,2021-08-11 19:50:20.467,REQ,launching,0,,tree 1628711420467AI(R(T(aWL(,1628711420467,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-TRU-20210811,coinbase,1628711420467,2021-08-11 19:50:20.467,TRU,launching,0,,tree 1628711420467AI(R(T(aWL(,1628711420467,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-WLUNA-20210811,coinbase,1628711420467,2021-08-11 19:50:20.467,WLUNA,launching,0,,tree 1628711420467AI(R(T(aWL(,1628711420467,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+bi-MBOX-20210819,binance,1629341958170,2021-08-19 02:59:18.170,MBOX,list,0,,binance 1423a4dfd8a247a0a94acf20ac47d111,1629341958927,1629341958170,Binance Will List MOBOX (MBOX)
+bi-WAXP-20210823,binance,1629685828439,2021-08-23 02:30:28.439,WAXP,list,0,,binance 3c5c8af23a624818a75bf18b1faeb7c0,1629685828717,1629685828439,Binance Will List WAX (WAXP)
+bi-TRIBE-20210824,binance,1629770342734,2021-08-24 01:59:02.734,TRIBE,list,0,,binance d22b03e28ba64f3cbde5e8a0aea55c66,1629770342973,1629770342734,Binance Will List Tribe (TRIBE)
+co-COTI-20210825,coinbase,1629934769608,2021-08-25 23:39:29.608,COTI,launching,0,,tree 1629934769608C(iloCP,1629934769608,,COTI (COTI) is launching on Coinbase Pro
+bi-GNO-20210830,binance,1630288892172,2021-08-30 02:01:32.172,GNO,list,0,,binance fdd3140e7acc46a79cd19afa3e0b8136,1630289881952,1630288892172,Binance Will List Gnosis (GNO)
+co-DDX-20210831,coinbase,1630436515225,2021-08-31 19:01:55.225,DDX,launching,0,,tree 1630436515225D(D(aR(aloC,1630436515225,,"DerivaDAO (DDX), DFI.money (YFII) and Radicle (RAD) are launching on Coinbase Pro"
+co-YFII-20210831,coinbase,1630436515225,2021-08-31 19:01:55.225,YFII,launching,0,,tree 1630436515225D(D(aR(aloC,1630436515225,,"DerivaDAO (DDX), DFI.money (YFII) and Radicle (RAD) are launching on Coinbase Pro"
+co-RAD-20210831,coinbase,1630436515225,2021-08-31 19:01:55.225,RAD,launching,0,,tree 1630436515225D(D(aR(aloC,1630436515225,,"DerivaDAO (DDX), DFI.money (YFII) and Radicle (RAD) are launching on Coinbase Pro"
+bi-DYDX-20210908,binance,1631113186919,2021-09-08 14:59:46.919,DYDX,list,0,,binance f932763eb4854916b8456497ccd8ff88,1631113187163,1631113186919,Binance Will List dYdX (DYDX) in the Innovation Zone
+co-RGT-20210908,coinbase,1631116364508,2021-09-08 15:52:44.508,RGT,launching,0,,tree 1631116364508RGT(aXN(alo,1631116364508,,Rari Governance Token (RGT) and XYO Network (XYO) are launching on Coinbase Pro
+co-XYO-20210908,coinbase,1631116364508,2021-09-08 15:52:44.508,XYO,launching,0,,tree 1631116364508RGT(aXN(alo,1631116364508,,Rari Governance Token (RGT) and XYO Network (XYO) are launching on Coinbase Pro
+bi-GALA-20210913,binance,1631498440769,2021-09-13 02:00:40.769,GALA,list,0,,binance e01f0f9ff68c4150b7fb6ee2fcd5159b,1631498441081,1631498440769,Binance Will List Gala (GALA)
+co-BTRST-20210915,coinbase,1631722371390,2021-09-15 16:12:51.390,BTRST,launching,0,,tree 1631722371390B(iloCP,1631722371390,,Braintrust (BTRST) is launching on Coinbase Pro
+co-ZEN-20210915,coinbase,1631731766731,2021-09-15 18:49:26.731,ZEN,launching,0,,tree 1631731766731H(iloCP,1631731766731,,Horizen (ZEN) is launching on Coinbase Pro
+co-AGLD-20210920,coinbase,1632153271269,2021-09-20 15:54:31.269,AGLD,launching,0,,tree 1632153271269AG(iloCP,1632153271269,,Adventure Gold (AGLD) is launching on Coinbase Pro
+bi-ILV-20210922,binance,1632281198989,2021-09-22 03:26:38.989,ILV,list,0,,binance 4695824836c64d5f8b621c93c2bb13a3,1632281199263,1632281198989,Binance Will List Illuvium (ILV)
+bi-YGG-20210924,binance,1632448730277,2021-09-24 01:58:50.277,YGG,list,0,,binance 0d1799104b494a93956bd4dcbfa442a7,1632448730633,1632448730277,Binance Will List Yield Guild Games (YGG)
+co-AVAX-20210929,coinbase,1632930848850,2021-09-29 15:54:08.850,AVAX,launching,0,,tree 1632930848850A(iloCP,1632930848850,,Avalanche (AVAX) is launching on Coinbase Pro
+bi-FIDA-20210930,binance,1632968961908,2021-09-30 02:29:21.908,FIDA,list,0,,binance 817e2583e2314d9eaa0b4f3b5136387c,1632968976609,1632968961908,Binance Will List Bonfida (FIDA)
+bi-AGLD-20211005,binance,1633401482769,2021-10-05 02:38:02.769,AGLD,list,0,,binance 4a0b5201a6874cfe98adad4f74b6a75b,1633401487298,1633401482769,Binance Will List Adventure Gold (AGLD) in the Innovation Zone
+co-FX-20211006,coinbase,1633549095646,2021-10-06 19:38:15.646,FX,launching,0,,tree 1633549095646FX(J(t(aWC(,1633549095646,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-JASMY-20211006,coinbase,1633549095646,2021-10-06 19:38:15.646,JASMY,launching,0,,tree 1633549095646FX(J(t(aWC(,1633549095646,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-TBTC-20211006,coinbase,1633549095646,2021-10-06 19:38:15.646,TBTC,launching,0,,tree 1633549095646FX(J(t(aWC(,1633549095646,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-WCFG-20211006,coinbase,1633549095646,2021-10-06 19:38:15.646,WCFG,launching,0,,tree 1633549095646FX(J(t(aWC(,1633549095646,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+bi-RAD-20211007,binance,1633577062094,2021-10-07 03:24:22.094,RAD,list,0,,binance fb2941023f6f4612b51a3e659319a9ef,1633577066565,1633577062094,Binance Will List Radicle (RAD)
+bi-RARE-20211011,binance,1633917838716,2021-10-11 02:03:58.716,RARE,list,0,,binance abccb898c2144bfda3647031b2a60bc7,1633917843196,1633917838716,Binance Will List SuperRare (RARE)
+co-BADGER-20211013,coinbase,1634155537494,2021-10-13 20:05:37.494,BADGER,launching,0,,tree 1634155537494B(aR(aloCP,1634155537494,,BadgerDAO (BADGER) and Rarible (RARI) are launching on Coinbase Pro
+co-RARI-20211013,coinbase,1634155537494,2021-10-13 20:05:37.494,RARI,launching,0,,tree 1634155537494B(aR(aloCP,1634155537494,,BadgerDAO (BADGER) and Rarible (RARI) are launching on Coinbase Pro
+up-SOL-20211015,upbit,1634270402737,2021-10-15 04:00:02.737,SOL,listing,1,BTC+KRW,upbit notice 2217,1634270402737,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SOL, MATIC, NU)"
+up-MATIC-20211015,upbit,1634270402737,2021-10-15 04:00:02.737,MATIC,listing,1,BTC+KRW,upbit notice 2217,1634270402737,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SOL, MATIC, NU)"
+up-NU-20211015,upbit,1634270402737,2021-10-15 04:00:02.737,NU,listing,1,BTC+KRW,upbit notice 2217,1634270402737,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SOL, MATIC, NU)"
+co-ARPA-20211018,coinbase,1634583078747,2021-10-18 18:51:18.747,ARPA,launching,0,,tree 1634583078747AC(B(aPP(al,1634583078747,,"ARPA Chain (ARPA), Bounce (AUCTION) and Perpetual Protocol (PERP) are launching on Coinbase Pro"
+co-AUCTION-20211018,coinbase,1634583078747,2021-10-18 18:51:18.747,AUCTION,launching,0,,tree 1634583078747AC(B(aPP(al,1634583078747,,"ARPA Chain (ARPA), Bounce (AUCTION) and Perpetual Protocol (PERP) are launching on Coinbase Pro"
+co-PERP-20211018,coinbase,1634583078747,2021-10-18 18:51:18.747,PERP,launching,0,,tree 1634583078747AC(B(aPP(al,1634583078747,,"ARPA Chain (ARPA), Bounce (AUCTION) and Perpetual Protocol (PERP) are launching on Coinbase Pro"
+co-ASM-20211020,coinbase,1634745480338,2021-10-20 15:58:00.338,ASM,launching,0,,tree 1634745480338AP(iloCP,1634745480338,,Assemble Protocol (ASM) is launching on Coinbase Pro
+bi-CHESS-20211022,binance,1634870199802,2021-10-22 02:36:39.802,CHESS,list,0,,binance 75ee0166b3ec43aba2266ef98893dd56,1634870204932,1634870199802,Binance Will List Tranchess (CHESS) in the Innovation Zone
+up-1INCH-20211027,upbit,1635314415128,2021-10-27 06:00:15.128,1INCH,listing,1,BTC+KRW,upbit notice 2239,1635314415128,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (1INCH, AAVE, MASK)"
+up-AAVE-20211027,upbit,1635314415128,2021-10-27 06:00:15.128,AAVE,listing,1,BTC+KRW,upbit notice 2239,1635314415128,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (1INCH, AAVE, MASK)"
+up-MASK-20211027,upbit,1635314415128,2021-10-27 06:00:15.128,MASK,listing,1,BTC+KRW,upbit notice 2239,1635314415128,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (1INCH, AAVE, MASK)"
+co-KRL-20211027,coinbase,1635360799364,2021-10-27 18:53:19.364,KRL,launching,0,,tree 1635360799364K(L(S(aO(al,1635360799364,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-LCX-20211027,coinbase,1635360799364,2021-10-27 18:53:19.364,LCX,launching,0,,tree 1635360799364K(L(S(aO(al,1635360799364,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-SUKU-20211027,coinbase,1635360799364,2021-10-27 18:53:19.364,SUKU,launching,0,,tree 1635360799364K(L(S(aO(al,1635360799364,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-TRAC-20211027,coinbase,1635360799364,2021-10-27 18:53:19.364,TRAC,launching,0,,tree 1635360799364K(L(S(aO(al,1635360799364,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+bi-DAR-20211028,binance,1635408006977,2021-10-28 08:00:06.977,DAR,launchpool,0,,binance 28c68286fe9340cd97740774b4e13af9,1635408012048,1635408006977,Introducing Mines of Dalarnia (DAR) on Binance Launchpool! Farm DAR By Staking BNB and BUSD
+co-CRO-20211102,coinbase,1635882835998,2021-11-02 19:53:55.998,CRO,launching,0,,tree 1635882835998CP(iloCP,1635882835998,,Crypto.com Protocol (CRO) is launching on Coinbase Pro
+co-SUKU-20211103,coinbase,1635971764062,2021-11-03 20:36:04.062,SUKU,launching,0,,tree 1635971764062CP(aS(aloC,1635971764062,,Crypto.com Protocol (CRO) and SUKU (SUKU) are launching on Coinbase
+bi-BNX-20211104,binance,1636008945632,2021-11-04 06:55:45.632,BNX,list,0,,binance 0337a0095c5b47f09a4882b6af624bdd,1636008948815,1636008945632,Binance Will List BinaryX (BNX) in the Innovation Zone
+bi-RGT-20211105,binance,1636078142923,2021-11-05 02:09:02.923,RGT,list,0,,binance f9e1123ffc12458795716a0e027ff07a,1636078145983,1636078142923,Binance Will List Rari Governance Token (RGT)
+bi-MOVR-20211108,binance,1636336753642,2021-11-08 01:59:13.642,MOVR,list,0,,binance cfef2fc1127d4a9fbeb8f29f4f223cf8,1636336756686,1636336753642,Binance Will List Moonriver (MOVR)
+co-GYEN-20211109,coinbase,1636501259858,2021-11-09 23:40:59.858,GYEN,launching,0,,tree 1636501259858G(iloCP,1636501259858,,GYEN (GYEN) is launching on Coinbase Pro
+bi-CITY-20211110,binance,1636509782964,2021-11-10 02:03:02.964,CITY,list,0,,binance 737d3e387d9c450e91621e65a1206a95,1636509785998,1636509782964,Binance Will List Manchester City Fan Token (CITY)
+bi-ENS-20211110,binance,1636513929547,2021-11-10 03:12:09.547,ENS,list,0,,binance 6dcf651bba03484b87666d49474f8c07,1636513933114,1636513929547,Binance Will List Ethereum Name Service (ENS)
+bi-QI-20211115,binance,1636941505934,2021-11-15 01:58:25.934,QI,list,0,,binance 2c26b9c367a34812bfd21722db38aba7,1636941509024,1636941505934,Binance Will List BENQI (QI)
+co-ALCX-20211115,coinbase,1637006049440,2021-11-15 19:54:09.440,ALCX,launching,0,,tree 1637006049440A(ENS(G(mU(,1637006049440,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-ENS-20211115,coinbase,1637006049440,2021-11-15 19:54:09.440,ENS,launching,0,,tree 1637006049440A(ENS(G(mU(,1637006049440,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-GALA-20211115,coinbase,1637006049440,2021-11-15 19:54:09.440,GALA,launching,0,,tree 1637006049440A(ENS(G(mU(,1637006049440,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-MUSD-20211115,coinbase,1637006049440,2021-11-15 19:54:09.440,MUSD,launching,0,,tree 1637006049440A(ENS(G(mU(,1637006049440,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-POWR-20211115,coinbase,1637006049440,2021-11-15 19:54:09.440,POWR,launching,0,,tree 1637006049440A(ENS(G(mU(,1637006049440,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-VGX-20211117,coinbase,1637181646698,2021-11-17 20:40:46.698,VGX,launching,0,,tree 1637181646698VT(iloCP,1637181646698,,Voyager Token (VGX) is launching on Coinbase Pro
+up-ALGO-20211118,upbit,1637209503182,2021-11-18 04:25:03.182,ALGO,listing,1,BTC+KRW,upbit notice 2268,1637209503182,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (ALGO, AUDIO)"
+up-AUDIO-20211118,upbit,1637209503182,2021-11-18 04:25:03.182,AUDIO,listing,1,BTC+KRW,upbit notice 2268,1637209503182,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (ALGO, AUDIO)"
+bi-JASMY-20211122,binance,1637567982715,2021-11-22 07:59:42.715,JASMY,list,0,,binance f86958f1977248a691d752da735be408,1637567986630,1637567982715,Binance Will List JasmyCoin (JASMY)
+bi-AMP-20211123,binance,1637632759255,2021-11-23 01:59:19.255,AMP,list,0,,binance a84409552a2e4e5bb8f0a0459facd3bd,1637632763160,1637632759255,Binance Will List Amp (AMP) and PlayDapp (PLA)
+bi-PLA-20211123,binance,1637632759255,2021-11-23 01:59:19.255,PLA,list,0,,binance a84409552a2e4e5bb8f0a0459facd3bd,1637632763160,1637632759255,Binance Will List Amp (AMP) and PlayDapp (PLA)
+bi-PYR-20211126,binance,1637898301794,2021-11-26 03:45:01.794,PYR,list,0,,binance 1be990aec041437baf2bd1b132c3992a,1637898305323,1637898301794,Binance Will List Vulcan Forged PYR (PYR)
+bi-SANTOS-20211126,binance,1637931603449,2021-11-26 13:00:03.449,SANTOS,launchpool,0,,binance 75b743ac71ea44be8eb5cac9848b859a,1637931610542,1637931603449,Introducing Santos FC Fan Token (SANTOS) on Binance Launchpool! Farm SANTOS By Staking BNB and BUSD
+bi-RNDR-20211127,binance,1637992664388,2021-11-27 05:57:44.388,RNDR,list,0,,binance 75041025aefd416596f12fbdb90b3521,1637992668274,1637992664388,Binance Will List Render (RNDR)
+bi-ALCX-20211130,binance,1638237546799,2021-11-30 01:59:06.799,ALCX,list,0,,binance 946b303fef6c4b4386f9d06d5486c776,1638237550731,1638237546799,Binance Will List Alchemix (ALCX)
+co-BICO-20211201,coinbase,1638377560840,2021-12-01 16:52:40.840,BICO,launching,0,,tree 1638377560840B(iloCP,1638377560840,,Biconomy (BICO) is launching on Coinbase Pro
+bi-MC-20211202,binance,1638417768146,2021-12-02 04:02:48.146,MC,list,0,,binance 3a60c4b165264424a5690807a30bd40a,1638417771645,1638417768146,Binance Will List Merit Circle (MC)
+bi-ANY-20211204,binance,1638583296089,2021-12-04 02:01:36.089,ANY,list,0,,binance 331e59fda31149618f697f628d08b6e7,1638583299524,1638583296089,Binance Will List Anyswap (ANY)
+co-COVAL-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,COVAL,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-IDEX-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,IDEX,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-MCO2-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,MCO2,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-POLS-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,POLS,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-FOX-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,FOX,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-SPELL-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,SPELL,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-SUPER-20211206,coinbase,1638809896489,2021-12-06 16:58:16.489,SUPER,launching,0,,tree 1638809896489CoV(I(MCC(P,1638809896489,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-API3-20211208,coinbase,1639002927391,2021-12-08 22:35:27.391,API3,launching,0,,tree 1639002927391A(B(GU(IX(M,1639002927391,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-BLZ-20211208,coinbase,1639002927391,2021-12-08 22:35:27.391,BLZ,launching,0,,tree 1639002927391A(B(GU(IX(M,1639002927391,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-GODS-20211208,coinbase,1639002927391,2021-12-08 22:35:27.391,GODS,launching,0,,tree 1639002927391A(B(GU(IX(M,1639002927391,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-IMX-20211208,coinbase,1639002927391,2021-12-08 22:35:27.391,IMX,launching,0,,tree 1639002927391A(B(GU(IX(M,1639002927391,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-MDT-20211208,coinbase,1639002927391,2021-12-08 22:35:27.391,MDT,launching,0,,tree 1639002927391A(B(GU(IX(M,1639002927391,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-RBN-20211208,coinbase,1639002927391,2021-12-08 22:35:27.391,RBN,launching,0,,tree 1639002927391A(B(GU(IX(M,1639002927391,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+bi-BICO-20211209,binance,1639014974947,2021-12-09 01:56:14.947,BICO,list,0,,binance 2bd41061311e4ae287ec3e21db9a1fcf,1639014978963,1639014974947,Binance Will List Biconomy (BICO)
+co-MUSD-20211209,coinbase,1639091514291,2021-12-09 23:11:54.291,MUSD,launching,0,,tree 1639091514291A(B(CoV(GU(,1639091514291,,"API3 (API3), Bluezelle (BLZ), Circuits of Value (COVAL), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) mStable USD (MUSD) and Ribbon Finance (RBN) are launching on Coinbase"
+bi-FLUX-20211210,binance,1639101539909,2021-12-10 01:58:59.909,FLUX,list,0,,binance 17855992b37d4057aba20eb8da980d68,1639101543835,1639101539909,Binance Will List Flux (FLUX)
+co-DESO-20211213,coinbase,1639421504103,2021-12-13 18:51:44.103,DESO,launching,0,,tree 1639421504103DS(iloCP,1639421504103,,Decentralized Social (DESO) is launching on Coinbase Pro
+up-NEAR-20211215,upbit,1639540804681,2021-12-15 04:00:04.681,NEAR,listing,1,BTC+KRW,upbit notice 2327,1639540804681,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (NEAR, YGG)"
+up-YGG-20211215,upbit,1639540804681,2021-12-15 04:00:04.681,YGG,listing,1,BTC+KRW,upbit notice 2327,1639540804681,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (NEAR, YGG)"
+bi-HIGH-20211217,binance,1639706209800,2021-12-17 01:56:49.800,HIGH,list,0,,binance 2647bcc9c3d6493680f287529e2d0ecc,1639706213779,1639706209800,Binance Will List Highstreet (HIGH)
+up-GTC-20211222,upbit,1640145601588,2021-12-22 04:00:01.588,GTC,listing,0,BTC,upbit notice 2340,1640145601588,,"[거래] BTC 마켓 디지털 자산 추가 (GTC, OCEAN)"
+up-OCEAN-20211222,upbit,1640145601588,2021-12-22 04:00:01.588,OCEAN,listing,0,BTC,upbit notice 2340,1640145601588,,"[거래] BTC 마켓 디지털 자산 추가 (GTC, OCEAN)"
+bi-CVX-20211223,binance,1640224995780,2021-12-23 02:03:15.780,CVX,list,0,,binance 52a591aab2a44b969187a00a15ca812e,1640224999656,1640224995780,Binance Will List Convex Finance (CVX) and ConstitutionDAO (PEOPLE) in the Innovation Zone
+bi-PEOPLE-20211223,binance,1640224995780,2021-12-23 02:03:15.780,PEOPLE,list,0,,binance 52a591aab2a44b969187a00a15ca812e,1640224999656,1640224995780,Binance Will List Convex Finance (CVX) and ConstitutionDAO (PEOPLE) in the Innovation Zone
+bi-SPELL-20211224,binance,1640311102391,2021-12-24 01:58:22.391,SPELL,list,0,,binance 43d0f0d01c6a42a7941c9ecd1a1ae94b,1640311106321,1640311102391,Binance Will List Spell Token (SPELL) and TerraUSD (UST)
+bi-JOE-20211228,binance,1640667410829,2021-12-28 04:56:50.829,JOE,list,0,,binance 278d0e13f8484d2fb90d784b5277a0e5,,1640667410829,Binance Will List JOE (JOE)
+up-CTC-20211229,upbit,1640753401545,2021-12-29 04:50:01.545,CTC,listing,0,BTC,upbit notice 2358,1640753401545,,"[거래] BTC 마켓 디지털 자산 추가 (CTC, LPT)"
+up-LPT-20211229,upbit,1640753401545,2021-12-29 04:50:01.545,LPT,listing,0,BTC,upbit notice 2358,1640753401545,,"[거래] BTC 마켓 디지털 자산 추가 (CTC, LPT)"
+bi-ACH-20220110,binance,1641794176091,2022-01-10 05:56:16.091,ACH,list,0,,binance 7a1f332b6a204dfda65840ae33047a0f,1641794180034,1641794176091,Binance Will List Alchemy Pay (ACH) and Immutable X (IMX)
+bi-IMX-20220110,binance,1641794176091,2022-01-10 05:56:16.091,IMX,list,0,,binance 7a1f332b6a204dfda65840ae33047a0f,1641794180034,1641794176091,Binance Will List Alchemy Pay (ACH) and Immutable X (IMX)
+up-WEMIX-20220111,upbit,1641874727766,2022-01-11 04:18:47.766,WEMIX,listing,1,BTC+KRW,upbit notice 2374,1641874727766,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (WEMIX)"
+bi-GLMR-20220111,binance,1641881720254,2022-01-11 06:15:20.254,GLMR,list,0,,binance 6a6a9b138e7549fb97379d89ef778cc0,1641881723654,1641881720254,Binance Will List Glimmer (GLMR)
+co-GFI-20220111,coinbase,1641920574885,2022-01-11 17:02:54.885,GFI,launching,0,,tree 1641920574885GP(iloCP,1641920574885,,Goldfinch Protocol (GFI) is launching on Coinbase Pro
+co-INV-20220112,coinbase,1642007179247,2022-01-12 17:06:19.247,INV,launching,0,,tree 1642007179247IF(L(P(aP(a,1642007179247,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+co-LQTY-20220112,coinbase,1642007179247,2022-01-12 17:06:19.247,LQTY,launching,0,,tree 1642007179247IF(L(P(aP(a,1642007179247,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+co-NCT-20220112,coinbase,1642007179247,2022-01-12 17:06:19.247,NCT,launching,0,,tree 1642007179247IF(L(P(aP(a,1642007179247,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+co-PRO-20220112,coinbase,1642007179247,2022-01-12 17:06:19.247,PRO,launching,0,,tree 1642007179247IF(L(P(aP(a,1642007179247,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+bi-API3-20220121,binance,1642746484252,2022-01-21 06:28:04.252,API3,list,0,,binance 43b644d339394646bf65bf5c1e70d031,1642746489182,1642746484252,Binance Will List API3 (API3)
+bi-ACA-20220125,binance,1643076171074,2022-01-25 02:02:51.074,ACA,list,0,,binance 5242f6cd0f89435b8617512e0a8c26c3,1643076175425,1643076171074,Binance Will List Acala (ACA)
+bi-ANC-20220125,binance,1643086336145,2022-01-25 04:52:16.145,ANC,list,0,,binance 25dfef7a745d4e9d9eef111ed054c3d4,1643086341475,1643086336145,Binance Will List Anchor Protocol (ANC)
+bi-WOO-20220208,binance,1644286833903,2022-02-08 02:20:33.903,WOO,list,0,,binance 8bd474c77c55450fbe828ec536963162,1644286838316,1644286833903,Binance Will List WOO Network (WOO)
+up-AVAX-20220208,upbit,1644292823686,2022-02-08 04:00:23.686,AVAX,listing,1,BTC+KRW,upbit notice 2429,1644292823686,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (AVAX, IMX)"
+up-IMX-20220208,upbit,1644292823686,2022-02-08 04:00:23.686,IMX,listing,1,BTC+KRW,upbit notice 2429,1644292823686,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (AVAX, IMX)"
+up-RNDR-20220216,upbit,1644980401361,2022-02-16 03:00:01.361,RNDR,listing,0,BTC,upbit notice 2445,1644980401361,,"[거래] BTC 마켓 디지털 자산 추가 (RNDR, RLY)"
+up-RLY-20220216,upbit,1644980401361,2022-02-16 03:00:01.361,RLY,listing,0,BTC,upbit notice 2445,1644980401361,,"[거래] BTC 마켓 디지털 자산 추가 (RNDR, RLY)"
+bi-ASTR-20220228,binance,1646033043037,2022-02-28 07:24:03.037,ASTR,list,0,,binance e9542fb981594bb2831eedbd18056f6a,1646033048239,1646033043037,Binance Will List Astar (ASTR) in the Innovation Zone
+bi-KDA-20220311,binance,1646975827515,2022-03-11 05:17:07.515,KDA,list,0,,binance 05519b80be9a48e188840f74b774469a,1646975832027,1646975827515,Binance Will List Kadena (KDA)
+up-CELO-20220317,upbit,1647482401392,2022-03-17 02:00:01.392,CELO,listing,1,KRW,upbit notice 2507,1647482401392,,[거래] KRW 마켓 디지털 자산 추가 (CELO)
+bi-APE-20220317,binance,1647500570924,2022-03-17 07:02:50.924,APE,list,0,,binance 089704e00ad1473dac72bf7bb9a5ce89,1647500575375,1647500570924,Binance Will List ApeCoin (APE)
+bi-BSW-20220321,binance,1647855364219,2022-03-21 09:36:04.219,BSW,list,0,,binance 8cdabd95618c4e8aab7f0b9c347d8c70,,1647855364219,Binance Will List Biswap (BSW) in the Innovation Zone
+up-RAD-20220401,upbit,1648780339805,2022-04-01 02:32:19.805,RAD,listing,0,BTC,upbit notice 2559,1648780339805,,[거래] BTC 마켓 디지털 자산 추가 (RAD)
+up-AGLD-20220421,upbit,1650504301349,2022-04-21 01:25:01.349,AGLD,listing,0,BTC,upbit notice 2600,1650504301349,,"[거래] BTC 마켓 디지털 자산 추가 (AGLD, API3)"
+up-API3-20220421,upbit,1650504301349,2022-04-21 01:25:01.349,API3,listing,0,BTC,upbit notice 2600,1650504301349,,"[거래] BTC 마켓 디지털 자산 추가 (AGLD, API3)"
+bi-GAL-20220428,binance,1651132804681,2022-04-28 08:00:04.681,GAL,launchpool,0,,binance ea7c702d59a84dc29e2ed7ab3ad24c38,1651132809650,1651132804681,"Introducing Project Galaxy (GAL) on Binance Launchpool! Farm GAL By Staking BNB, BUSD and CAKE"
+bi-MOB-20220429,binance,1651211915653,2022-04-29 05:58:35.653,MOB,list,0,,binance 1b82de6f419743e2ac940566e6639b8b,1651211919897,1651211915653,Binance Will List MobileCoin (MOB) and Nexo (NEXO)
+bi-NEXO-20220429,binance,1651211915653,2022-04-29 05:58:35.653,NEXO,list,0,,binance 1b82de6f419743e2ac940566e6639b8b,1651211919897,1651211915653,Binance Will List MobileCoin (MOB) and Nexo (NEXO)
+up-ARPA-20220503,upbit,1651541401949,2022-05-03 01:30:01.949,ARPA,listing,0,BTC,upbit notice 2624,1651541401949,,"[거래] BTC 마켓 디지털 자산 추가 (ARPA, ENS)"
+up-ENS-20220503,upbit,1651541401949,2022-05-03 01:30:01.949,ENS,listing,0,BTC,upbit notice 2624,1651541401949,,"[거래] BTC 마켓 디지털 자산 추가 (ARPA, ENS)"
+up-GMT-20220504,upbit,1651626002217,2022-05-04 01:00:02.217,GMT,listing,1,BTC+KRW,upbit notice 2628,1651626002217,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (GMT)"
+bi-LDO-20220509,binance,1652079437647,2022-05-09 06:57:17.647,LDO,list,0,,binance b76eb4e952a94959afb5964c32ddbb7a,,1652079437647,Binance Will List Lido DAO (LDO)
+up-APE-20220517,upbit,1652751148655,2022-05-17 01:32:28.655,APE,listing,0,BTC,upbit notice 2660,1652751148655,,[거래] BTC 마켓 디지털 자산 추가 (APE)
+bi-LUNA-20220528,binance,1653751029671,2022-05-28 15:17:09.671,LUNA,list,0,,binance d044a6742e484b77a170111460b0eed3,1653751034477,1653751029671,Binance Will List Terra 2.0 (LUNA) in the Innovation Zone *LUNA (old) Renamed as LUNC
+bi-OP-20220601,binance,1654045214413,2022-06-01 01:00:14.413,OP,list,0,,binance 5071ca5162df4f5696f93df1dacd260a,1654045218207,1654045214413,Binance Will List Optimism (OP)
+up-RAY-20220714,upbit,1657761901637,2022-07-14 01:25:01.637,RAY,listing,0,BTC,upbit notice 2790,1657761901637,,[거래] BTC 마켓 디지털 자산 추가 (RAY)
+bi-STG-20220819,binance,1660889501192,2022-08-19 06:11:41.192,STG,list,0,,binance 04619e62e3784dc09b17fea81ad4d0fd,1660889502217,1660889501192,Binance Will List Stargate (STG) in the Innovation Zone
+bi-GMX-20221005,binance,1664949629449,2022-10-05 06:00:29.449,GMX,list,0,,binance 766022428cf94796914209b44261d3a8,1664949633045,1664949629449,Binance Will List GMX (GMX) in the Innovation Zone
+bi-APT-20221018,binance,1666055040591,2022-10-18 01:04:00.591,APT,list,0,,binance 1139c7e87dd84664abb62f73c5e1dea2,1666055045101,1666055040591,Binance Will List Aptos (APT)
+bi-OSMO-20221028,binance,1666929652539,2022-10-28 04:00:52.539,OSMO,list,0,,binance 0c5d8ebc2ce1441ebb86c350a9950b65,1666929656770,1666929652539,Binance Will List Osmosis (OSMO) in the Innovation Zone
+bi-HFT-20221031,binance,1667208614827,2022-10-31 09:30:14.827,HFT,launchpool,0,,binance 73d44e64598c446cb4ec2f83b776c2f0,1667208618862,1667208614827,Introducing Hashflow (HFT) on Binance Launchpool! Farm HFT by Staking BNB and BUSD
+bi-MAGIC-20221212,binance,1670818244836,2022-12-12 04:10:44.836,MAGIC,list,0,,binance d40748b0370b49a4a8fe46c73519005c,1670818247868,1670818244836,Binance Will List Magic (MAGIC) in the Innovation Zone
+up-ACM-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,ACM,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-AFC-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,AFC,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-ATM-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,ATM,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-BAR-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,BAR,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-CITY-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,CITY,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-INTER-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,INTER,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-NAP-20230105,upbit,1672882201350,2023-01-05 01:30:01.350,NAP,listing,0,BTC,upbit notice 3248,1672882201350,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-SHIB-20230118,upbit,1674003616583,2023-01-18 01:00:16.583,SHIB,listing,1,BTC+KRW,upbit notice 3266,1674003616583,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SHIB, GAL)"
+up-GAL-20230118,upbit,1674003616583,2023-01-18 01:00:16.583,GAL,listing,1,BTC+KRW,upbit notice 3266,1674003616583,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SHIB, GAL)"
+bi-RPL-20230118,binance,1674014406526,2023-01-18 04:00:06.526,RPL,list,0,,binance ee74e04671294f8786765415f8c287bb,1674014411035,1674014406526,Binance Will List Rocket Pool (RPL) in the Innovation Zone
+bi-GNS-20230217,binance,1676619260939,2023-02-17 07:34:20.939,GNS,list,0,,binance 879934f2ae8c40b8a6fab68f713bb73a,1676619270120,1676619260939,Binance Will List Gains Network (GNS) in the Innovation Zone
+bi-SYN-20230222,binance,1677047419653,2023-02-22 06:30:19.653,SYN,list,0,,binance 891a788211d9432e9c85b9b87f35ebfa,1677047429208,1677047419653,Binance Will List Synapse (SYN) in the Innovation Zone
+bi-LQTY-20230228,binance,1677568518334,2023-02-28 07:15:18.334,LQTY,list,0,,binance 7600fd9241174af2832e055cdb333cfb,1677568526505,1677568518334,Binance Will List Liquity (LQTY) in the Innovation Zone
+up-MASK-20230307,upbit,1678149009007,2023-03-07 00:30:09.007,MASK,listing,1,BTC+KRW,upbit notice 3362,1678149009007,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (MASK, ACS)"
+up-ACS-20230307,upbit,1678149009007,2023-03-07 00:30:09.007,ACS,listing,1,BTC+KRW,upbit notice 3362,1678149009007,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (MASK, ACS)"
+bi-ARB-20230320,binance,1679306561345,2023-03-20 10:02:41.345,ARB,list,0,,binance c9cae13aa4ed405e97af29da3e509b46,1679306565739,1679306561345,Binance Will List Arbitrum (ARB)
+co-ARB-20230320,coinbase,1679345953383,2023-03-20 20:59:13.383,ARB,roadmap,0,,tree 1679345953383CRAAA,1679345953383,,Coinbase Roadmap: Arbitrum (ARB) Added
+up-MAGIC-20230321,upbit,1679359906132,2023-03-21 00:51:46.132,MAGIC,listing,0,BTC,upbit notice 3396,1679359906132,,[거래] BTC 마켓 디지털 자산 추가 (MAGIC)
+up-ARB-20230330,upbit,1680138000848,2023-03-30 01:00:00.848,ARB,listing,1,BTC+KRW,upbit notice 3420,1680138000848,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (ARB)"
+bi-RDNT-20230330,binance,1680146454557,2023-03-30 03:20:54.557,RDNT,list,0,,binance 2fc7b93cb25040cea40a6c6e24573cce,1680146462462,1680146454557,Binance Will List Radiant Capital (RDNT) in the Innovation Zone
+co-TVK-20230410,coinbase,1681157765539,2023-04-10 20:16:05.539,TVK,roadmap,0,,tree 1681157765539CRVTA,1681157765539,,Coinbase Roadmap: Virtua (TVK) Added
+co-DIMO-20230411,coinbase,1681224627718,2023-04-11 14:50:27.718,DIMO,roadmap,0,,tree 1681224627718CRDDA,1681224627718,,Coinbase Roadmap: Dimo (DIMO) Added
+co-SPA-20230418,coinbase,1681843181952,2023-04-18 18:39:41.952,SPA,roadmap,0,,tree 1681843181952CRSSA,1681843181952,,Coinbase Roadmap: Sperax (SPA) Added
+co-MULTI-20230418,coinbase,1681849863712,2023-04-18 20:31:03.712,MULTI,roadmap,0,,tree 1681849863712CRMMA,1681849863712,,Coinbase Roadmap: Multichain (MULTI) Added
+co-OSMO-20230426,coinbase,1682541855919,2023-04-26 20:44:15.919,OSMO,roadmap,0,,tree 1682541855919CROOA,1682541855919,,Coinbase Roadmap: Osmosis (OSMO) Added
+up-EGLD-20230427,upbit,1682557217615,2023-04-27 01:00:17.615,EGLD,listing,1,BTC+KRW,upbit notice 3487,1682557217615,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (EGLD)"
+bi-SUI-20230430,binance,1682870431481,2023-04-30 16:00:31.481,SUI,launchpool,0,,binance f76980d5d5e54d80b1348fd446e8f5d3,1682870436259,1682870431481,Introducing Sui (SUI) on Binance Launchpool! Farm SUI by Staking BNB and TUSD
+up-SUI-20230503,upbit,1683076218861,2023-05-03 01:10:18.861,SUI,listing,1,BTC+KRW,upbit notice 3502,1683076218861,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SUI)"
+bi-FLOKI-20230505,binance,1683285604106,2023-05-05 11:20:04.106,FLOKI,list,0,,binance f68a3bc6eb014ed9bacf1d6c71dc1134,1683285609191,1683285604106,Binance Will List FLOKI (FLOKI) and Pepe (PEPE) in the Innovation Zone
+bi-PEPE-20230505,binance,1683285604106,2023-05-05 11:20:04.106,PEPE,list,0,,binance f68a3bc6eb014ed9bacf1d6c71dc1134,1683285609191,1683285604106,Binance Will List FLOKI (FLOKI) and Pepe (PEPE) in the Innovation Zone
+co-SUI-20230508,coinbase,1683577422083,2023-05-08 20:23:42.083,SUI,roadmap,0,,tree 1683577422083CRSSA,1683577422083,,Coinbase Roadmap: Sui (SUI) Added
+up-GRT-20230601,upbit,1685593803175,2023-06-01 04:30:03.175,GRT,listing,1,KRW,upbit notice 3550,1685593803175,,[거래] KRW 마켓 디지털 자산 추가 (GRT)
+bi-MAV-20230613,binance,1686657300877,2023-06-13 11:55:00.877,MAV,launchpool,0,,binance a28d005ed545464cbb9a3661c26e6b38,1686657307564,1686657300877,Introducing Maverick Protocol (MAV) on Binance Launchpool! Farm MAV by Staking BNB and TUSD
+co-VET-20230622,coinbase,1687469656804,2023-06-22 21:34:16.804,VET,roadmap,0,,tree 1687469656804CRVVVVA,1687469656804,,"Coinbase Roadmap: VeChain (VET), VeThor (VTHO) Added"
+co-VTHO-20230622,coinbase,1687469656804,2023-06-22 21:34:16.804,VTHO,roadmap,0,,tree 1687469656804CRVVVVA,1687469656804,,"Coinbase Roadmap: VeChain (VET), VeThor (VTHO) Added"
+up-BLUR-20230627,upbit,1687842000938,2023-06-27 05:00:00.938,BLUR,listing,1,KRW,upbit notice 3596,1687842000938,,[거래] KRW 마켓 디지털 자산 추가 (BLUR)
+co-HNT-20230628,coinbase,1687981850346,2023-06-28 19:50:50.346,HNT,roadmap,0,,tree 1687981850346CRHHA,1687981850346,,Coinbase Roadmap: Helium (HNT) Added
+bi-PENDLE-20230703,binance,1688365335567,2023-07-03 06:22:15.567,PENDLE,list,0,,binance 56c9c5899f3747b2b9a0452450f5eb24,1688365340805,1688365335567,Binance Will List Pendle (PENDLE) in the Innovation Zone
+up-MINA-20230711,upbit,1689033602859,2023-07-11 00:00:02.859,MINA,listing,0,BTC,upbit notice 3621,1689033602859,,[거래] BTC 마켓 디지털 자산 추가 (MINA)
+bi-WLD-20230724,binance,1690182131620,2023-07-24 07:02:11.620,WLD,list,0,,binance 9bc08522433c44b1b0b9978d65c4f5e5,1690182135981,1690182131620,Binance Will List Worldcoin (WLD)
+up-IMX-20230728,upbit,1690511401480,2023-07-28 02:30:01.480,IMX,listing,1,KRW,upbit notice 3654,1690511401480,,[거래] KRW 마켓 디지털 자산 추가 (IMX)
+bi-SEI-20230801,binance,1690873404537,2023-08-01 07:03:24.537,SEI,launchpool,0,,binance b1d3b4df9cb34f679783a4fdb891f643,1690873409007,1690873404537,"Introducing Sei (SEI) on Binance Launchpool! Farm SEI by Staking BNB, TUSD and FDUSD"
+bi-CYBER-20230801,binance,1690873435121,2023-08-01 07:03:55.121,CYBER,launchpool,0,,binance 7d1f62e7483d406584a754a38094358a,1690873439414,1690873435121,"Introducing CyberConnect (CYBER) on Binance Launchpool! Farm CYBER by Staking BNB, TUSD and FDUSD"
+up-STG-20230810,upbit,1691626201130,2023-08-10 00:10:01.130,STG,listing,0,BTC,upbit notice 3672,1691626201130,,[거래] BTC 마켓 디지털 자산 추가 (STG)
+up-SEI-20230814,upbit,1692005404874,2023-08-14 09:30:04.874,SEI,listing,1,BTC+KRW,upbit notice 3683,1692005404874,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SEI)"
+up-CYBER-20230822,upbit,1692663602489,2023-08-22 00:20:02.489,CYBER,listing,0,BTC,upbit notice 3695,1692663602489,,[거래] BTC 마켓 디지털 자산 추가 (CYBER)
+bi-NTRN-20231010,binance,1696923917379,2023-10-10 07:45:17.379,NTRN,list,0,,binance 51b509f93a3245738b0c4ec2d64d1fa8,1696923920014,1696923917379,Binance Will List Neutron (NTRN) with Seed Tag Applied
+up-MINA-20231024,upbit,1698121502248,2023-10-24 04:25:02.248,MINA,listing,1,KRW,upbit notice 3797,1698121502248,,[거래] KRW 마켓 디지털 자산 추가 (MINA)
+bi-MEME-20231027,binance,1698415749172,2023-10-27 14:09:09.172,MEME,launchpool,0,,binance 90ccca2c5d6946ef9439dae41a517578,1698415752260,1698415749172,"Introducing Memecoin (MEME) on Binance Launchpool! Farm MEME by Staking BNB, TUSD and FDUSD"
+bi-TIA-20231030,binance,1698671932206,2023-10-30 13:18:52.206,TIA,list,0,,binance 4492f05f8b0e40f2a6dc9321aba0ba27,1698671934513,1698671932206,Binance Will List Celestia (TIA) with Seed Tag Applied
+bi-ORDI-20231107,binance,1699339453500,2023-11-07 06:44:13.500,ORDI,list,0,,binance 4bd64404aa384fe5a00e0f9b131035db,1699339456358,1699339453500,Binance Will List ORDI (ORDI) with Seed Tag Applied
+bi-BLUR-20231124,binance,1700806187186,2023-11-24 06:09:47.186,BLUR,list,0,,binance 85306854c60347a6a4131493ec8d26a6,1700806189216,1700806187186,Binance Will List Blur (BLUR) with Seed Tag Applied
+up-ID-20231130,upbit,1701320400823,2023-11-30 05:00:00.823,ID,listing,0,BTC,upbit notice 3891,1701320400823,,[거래] BTC 마켓 디지털 자산 추가 (ID)
+bi-AEUR-20231204,binance,1701663251934,2023-12-04 04:14:11.934,AEUR,list,0,,binance e1f106b5767546faa4c16751d8410a89,1701663254366,1701663251934,Binance Will List Anchored Coins EUR (AEUR) and Introduce AEUR Zero Trading Fee Promotions
+up-AXL-20231207,upbit,1701925502372,2023-12-07 05:05:02.372,AXL,listing,0,BTC,upbit notice 3911,1701925502372,,[거래] BTC 마켓 디지털 자산 추가 (AXL)
+bi-JTO-20231207,binance,1701950138787,2023-12-07 11:55:38.787,JTO,list,0,,binance 6282d0aaa23040b6a68c1b9ad9fc3e74,1701950140869,1701950138787,Binance Will List Jito (JTO) with Seed Tag Applied
+bi-ACE-20231211,binance,1702296311083,2023-12-11 12:05:11.083,ACE,launchpool,0,,binance 2cb7b8a617b548e5b765bcb0f3beb680,1702296313323,1702296311083,Introducing Fusionist (ACE) on Binance Launchpool! Farm ACE by Staking BNB and FDUSD
+bi-1000SATS-20231212,binance,1702361370579,2023-12-12 06:09:30.579,1000SATS,list,0,,binance 67d516a4ecec4c3ca17760d9afe04570,1702361373892,1702361370579,Binance Will List BRC-20 Sats (1000SATS) with Seed Tag Applied
+up-CTC-20231212,upbit,1702368020467,2023-12-12 08:00:20.467,CTC,listing,1,KRW,upbit notice 3920,1702368020467,,[거래] KRW 마켓 디지털 자산 추가 (CTC)
+co-BONK-20231213,coinbase,1702429059800,2023-12-13 00:57:39.800,BONK,roadmap,0,,tree 1702429059800CRBBA,1702429059800,,Coinbase Roadmap: Bonk (BONK) Added
+bi-BONK-20231215,binance,1702612713180,2023-12-15 03:58:33.180,BONK,list,0,,binance 1592b7a6ec9a408daf4b778f50ab1ca6,1702612715540,1702612713180,Binance Will List Bonk (BONK) with Seed Tag Applied
+up-ASTR-20231218,upbit,1702884601084,2023-12-18 07:30:01.084,ASTR,listing,1,KRW,upbit notice 3934,1702884601084,,[거래] KRW 마켓 디지털 자산 추가 (ASTR)
+bi-NFP-20231219,binance,1702982259023,2023-12-19 10:37:39.023,NFP,launchpool,0,,binance a5cb4da2b55b401fb0a9c32ca15e9ebd,1702982261656,1702982259023,"Introducing NFPrompt (NFP) on Binance Launchpool Fair Mode! Farm NFP by Staking BNB, FDUSD and TUSD"
+up-SPURS-20231220,upbit,1703036402280,2023-12-20 01:40:02.280,SPURS,listing,0,BTC,upbit notice 3943,1703036402280,,[거래] BTC 마켓 디지털 자산 추가 (SPURS)
+bi-AI-20231226,binance,1703585038087,2023-12-26 10:03:58.087,AI,launchpool,0,,binance 1c5f644e22b44e0f90404e0aea216525,1703585041096,1703585038087,"Introducing Sleepless AI (AI) on Binance Launchpool! Farm AI by Staking BNB, FDUSD and TUSD"
+bi-XAI-20240103,binance,1704274564258,2024-01-03 09:36:04.258,XAI,launchpool,0,,binance dae94618815044679412f00409625d0a,1704274566977,1704274564258,"Introducing Xai (XAI) on Binance Launchpool! Farm XAI by Staking BNB, FDUSD and TUSD"
+co-HONEY-20240103,coinbase,1704322790330,2024-01-03 22:59:50.330,HONEY,roadmap,0,,tree 1704322790330CRHHA,1704322790330,,Coinbase Roadmap: Hivemapper (HONEY) Added
+bi-MANTA-20240115,binance,1705321485397,2024-01-15 12:24:45.397,MANTA,launchpool,0,,binance d408406a0b594b2d82206f7ea9ca60bc,1705321487384,1705321485397,Introducing Manta (MANTA) on Binance Launchpool! Farm MANTA by Staking BNB and FDUSD
+co-ONDO-20240117,coinbase,1705455472826,2024-01-17 01:37:52.826,ONDO,roadmap,0,,tree 1705455472826CROFOA,1705455472826,,Coinbase Roadmap: Ondo Finance (ONDO) Added
+bi-ALT-20240117,binance,1705491410042,2024-01-17 11:36:50.042,ALT,launchpool,0,,binance 8415d71c5cce481fb8bdec3651972366,1705491412700,1705491410042,Introducing AltLayer (ALT) on Binance Launchpool! Farm ALT by Staking BNB and FDUSD
+co-AERO-20240125,coinbase,1706143156577,2024-01-25 00:39:16.577,AERO,roadmap,0,,tree 1706143156577CRAFAVFVA,1706143156577,,"Coinbase Roadmap: Aerodrome Finance (AERO), Velodrome Finance (VELO) Added"
+co-VELO-20240125,coinbase,1706143156577,2024-01-25 00:39:16.577,VELO,roadmap,0,,tree 1706143156577CRAFAVFVA,1706143156577,,"Coinbase Roadmap: Aerodrome Finance (AERO), Velodrome Finance (VELO) Added"
+co-RENDER-20240130,coinbase,1706651425159,2024-01-30 21:50:25.159,RENDER,roadmap,0,,tree 1706651425159CRRRA,1706651425159,,Coinbase Roadmap: Render (RENDER) Added
+bi-JUP-20240131,binance,1706684813622,2024-01-31 07:06:53.622,JUP,list,0,,binance 7b5c643c3d8a4c9a9d443b1ceefb0015,1706684815643,1706684813622,Binance Will List Jupiter (JUP) with Seed Tag Applied
+co-RONIN-20240201,coinbase,1706809476614,2024-02-01 17:44:36.614,RONIN,roadmap,0,,tree 1706809476614CRRRA,1706809476614,,Coinbase Roadmap: Ronin (RONIN) Added
+bi-PYTH-20240202,binance,1706860207072,2024-02-02 07:50:07.072,PYTH,list,0,,binance f36074f9caa6474fa44fdb18503183d6,1706860209051,1706860207072,Binance Will List Pyth Network (PYTH) with Seed Tag Applied
+bi-RONIN-20240205,binance,1707124296210,2024-02-05 09:11:36.210,RONIN,list,0,,binance dfea1e2ae7fd475196b215e673193c63,1707124297585,1707124296210,Binance Will List Ronin (RONIN) with Seed Tag Applied
+co-MOBILE-20240205,coinbase,1707154805161,2024-02-05 17:40:05.161,MOBILE,roadmap,0,,tree 1707154805161CRHMMA,1707154805161,,Coinbase Roadmap: Helium Mobile (MOBILE) Added
+bi-DYM-20240206,binance,1707211617933,2024-02-06 09:26:57.933,DYM,list,0,,binance 00095277601046a38159f649b5f0e55b,1707211619981,1707211617933,Binance Will List Dymension (DYM) with Seed Tag Applied
+bi-PIXEL-20240208,binance,1707359753017,2024-02-08 02:35:53.017,PIXEL,launchpool,0,,binance c055fa89dda84402b7b662f13b80fffe,1707359754982,1707359753017,Introducing Pixels (PIXEL) on Binance Launchpool! Farm PIXEL by Staking BNB and FDUSD
+bi-STRK-20240220,binance,1708395922135,2024-02-20 02:25:22.135,STRK,list,0,,binance cb15311b17c440d0b0cf077a9b9979a3,1708395924316,1708395922135,Binance Will List Starknet (STRK) with Seed Tag Applied
+bi-PORTAL-20240221,binance,1708501813542,2024-02-21 07:50:13.542,PORTAL,launchpool,0,,binance 0620f90f55f2420b89158808380b6c9d,1708501816243,1708501813542,Introducing Portal (PORTAL) on Binance Launchpool! Farm PORTAL by Staking BNB and FDUSD
+co-AKT-20240226,coinbase,1708964173317,2024-02-26 16:16:13.317,AKT,roadmap,0,,tree 1708964173317CRANAA,1708964173317,,Coinbase Roadmap: Akash Network (AKT) Added
+up-ALT-20240227,upbit,1709001909198,2024-02-27 02:45:09.198,ALT,listing,1,BTC+KRW,upbit notice 4070,1709001909198,,"KRW, BTC 마켓 디지털 자산 추가 (ALT, PYTH)"
+up-PYTH-20240227,upbit,1709001909198,2024-02-27 02:45:09.198,PYTH,listing,1,BTC+KRW,upbit notice 4070,1709001909198,,"KRW, BTC 마켓 디지털 자산 추가 (ALT, PYTH)"
+bi-AXL-20240301,binance,1709277537028,2024-03-01 07:18:57.028,AXL,list,0,,binance 2eb66d061d214c31a096cff35ede9360,,1709277537028,Binance Will List Axelar (AXL) with Seed Tag Applied
+bi-WIF-20240305,binance,1709632897364,2024-03-05 10:01:37.364,WIF,list,0,,binance 90ad67fe5be7483ea058191bfde677e4,1709632899566,1709632897364,Binance Will List Dogwifhat (WIF) with Seed Tag Applied
+bi-AEVO-20240306,binance,1709720755241,2024-03-06 10:25:55.241,AEVO,launchpool,0,,binance 3ff4cb81f21346a4a6b1c966e0b797f0,1709720757522,1709720755241,Introducing AEVO (AEVO) on Binance Launchpool! Farm AEVO by Staking BNB and FDUSD
+bi-METIS-20240311,binance,1710143970976,2024-03-11 07:59:30.976,METIS,list,0,,binance a73748f501dc48f6ba3d68d724052492,1710143973261,1710143970976,Binance Will List Metis (METIS) with Seed Tag Applied
+bi-ETHFI-20240312,binance,1710253801152,2024-03-12 14:30:01.152,ETHFI,launchpool,0,,binance 043436c6551d4f67bf1565a253039b39,1710253803709,1710253801152,Introducing ether.fi (ETHFI) on Binance Launchpool! Farm ETHFI by Staking BNB and FDUSD
+bi-BOME-20240316,binance,1710581406588,2024-03-16 09:30:06.588,BOME,list,0,,binance bca0f355cf004367b90d7e48fee3470c,1710581408602,1710581406588,Binance Will List BOOK OF MEME (BOME) with Seed Tag Applied
+co-ARKM-20240318,coinbase,1710801414462,2024-03-18 22:36:54.462,ARKM,roadmap,0,,tree 1710801414462CRAAA,1710801414462,,Coinbase Roadmap: Arkham (ARKM) Added
+co-SHDW-20240326,coinbase,1711497298316,2024-03-26 23:54:58.316,SHDW,roadmap,0,,tree 1711497298316CRSTSNENA,1711497298316,,"Coinbase Roadmap: Shadow Token (SHDW), Neon EVM (NEON) Added"
+co-NEON-20240326,coinbase,1711497298316,2024-03-26 23:54:58.316,NEON,roadmap,0,,tree 1711497298316CRSTSNENA,1711497298316,,"Coinbase Roadmap: Shadow Token (SHDW), Neon EVM (NEON) Added"
+up-MNT-20240327,upbit,1711516404437,2024-03-27 05:13:24.437,MNT,listing,1,BTC+KRW+USDT,upbit notice 4133,1711516404437,,"[거래] KRW, BTC, USDT 마켓 디지털 자산 추가 (MNT, POKT)"
+up-POKT-20240327,upbit,1711516404437,2024-03-27 05:13:24.437,POKT,listing,1,BTC+KRW+USDT,upbit notice 4133,1711516404437,,"[거래] KRW, BTC, USDT 마켓 디지털 자산 추가 (MNT, POKT)"
+bi-ENA-20240329,binance,1711686374921,2024-03-29 04:26:14.921,ENA,launchpool,0,,binance 6c216f219f0e42adb1849759dee3fbd9,1711686377472,1711686374921,Introducing Ethena (ENA) on Binance Launchpool! Farm ENA by Staking BNB and FDUSD
+bi-SAGA-20240404,binance,1712197944107,2024-04-04 02:32:24.107,SAGA,launchpool,0,,binance 22674210af2b4d35b7ddc62c243d66fa,1712197948308,1712197944107,Introducing Saga (SAGA) on Binance Launchpool! Farm SAGA by Staking BNB and FDUSD
+co-TNSR-20240405,coinbase,1712331971459,2024-04-05 15:46:11.459,TNSR,roadmap,0,,tree 1712331971459CRTTA,1712331971459,,Coinbase Roadmap: Tensor (TNSR) Added
+bi-TNSR-20240408,binance,1712576657942,2024-04-08 11:44:17.942,TNSR,list,0,,binance 6eeb77d6863948eb8e79fc40bacabdbc,1712576663298,1712576657942,Binance Will List Tensor (TNSR) with Seed Tag Applied
+bi-TAO-20240411,binance,1712817838489,2024-04-11 06:43:58.489,TAO,list,0,,binance dd856efc9c1a4a209eb48992e190e4d6,,1712817838489,Binance Will List Bittensor (TAO) with Seed Tag Applied
+bi-OMNI-20240412,binance,1712901164069,2024-04-12 05:52:44.069,OMNI,launchpool,0,,binance 3954d04933da443ab539ca38616013de,1712901167488,1712901164069,Introducing Omni Network (OMNI) on Binance Launchpool! Farm OMNI by Staking BNB and FDUSD
+up-BIGTIME-20240423,upbit,1713850330839,2024-04-23 05:32:10.839,BIGTIME,listing,1,BTC+KRW+USDT,upbit notice 4172,1713850330839,,"[거래] 빅타임(BIGTIME), 아카시네트워크(AKT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AKT-20240423,upbit,1713850330839,2024-04-23 05:32:10.839,AKT,listing,1,BTC+KRW+USDT,upbit notice 4172,1713850330839,,"[거래] 빅타임(BIGTIME), 아카시네트워크(AKT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-REZ-20240423,binance,1713867723174,2024-04-23 10:22:03.174,REZ,launchpool,0,,binance b1e64410cc9c4ab29687392f5581a61b,1713867726129,1713867723174,Introducing Renzo (REZ) on Binance Launchpool! Farm REZ by Staking BNB and FDUSD
+up-ZETA-20240503,upbit,1714714570658,2024-05-03 05:36:10.658,ZETA,listing,1,BTC+KRW+USDT,upbit notice 4192,1714714570658,,"제타체인(ZETA), 옴니네트워크(OMNI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OMNI-20240503,upbit,1714714570658,2024-05-03 05:36:10.658,OMNI,listing,1,BTC+KRW+USDT,upbit notice 4192,1714714570658,,"제타체인(ZETA), 옴니네트워크(OMNI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-NOT-20240509,binance,1715268300343,2024-05-09 15:25:00.343,NOT,launchpool,0,,binance b78921ecf7c94e50973850fc47f497b9,1715268303122,1715268300343,Introducing Notcoin (NOT) on Binance Launchpool! Farm NOT by Staking BNB and FDUSD
+up-OAS-20240523,upbit,1716432751902,2024-05-23 02:52:31.902,OAS,listing,0,BTC+USDT,upbit notice 4236,1716432751902,,"오아시스(OAS) 신규 거래지원 안내 (BTC, USDT 마켓)"
+bi-LISTA-20240523,binance,1716438981742,2024-05-23 04:36:21.742,LISTA,launchpool,0,,binance 1d721573862848678686e1b310ba80fc,,1716438981742,Introducing Lista (LISTA) on Binance Megadrop! Lock Your BNB and Complete Web3 Quests for Airdrop
+up-BEAM-20240531,upbit,1717136905501,2024-05-31 06:28:25.501,BEAM,listing,1,BTC+KRW+USDT,upbit notice 4261,1717136905501,,"빔(BEAM) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-TAIKO-20240605,upbit,1717580091441,2024-06-05 09:34:51.441,TAIKO,listing,1,BTC+KRW+USDT,upbit notice 4268,1717580091441,,"타이코(TAIKO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-IO-20240606,binance,1717648566493,2024-06-06 04:36:06.493,IO,launchpool,0,,binance 6556e3b5aae54c76adb0fd267b105a15,1717648575466,1717648566493,Introducing IO.NET (IO) on Binance Launchpool! Farm IO by Staking BNB and FDUSD
+up-ONDO-20240614,upbit,1718334414487,2024-06-14 03:06:54.487,ONDO,listing,1,BTC+KRW+USDT,upbit notice 4288,1718334414487,,"온도파이낸스(ONDO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-ZK-20240617,binance,1718589610865,2024-06-17 02:00:10.865,ZK,list,0,,binance d87a9b01d6634ad1a36d984cc54595ee,1718589611820,1718589610865,Binance Will List ZKsync (ZK) with ZK Token Distribution Program
+up-BCH-20240617,upbit,1718617516335,2024-06-17 09:45:16.335,BCH,listing,0,BTC+USDT,upbit notice 4296,1718617516335,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-GAS-20240617,upbit,1718617516335,2024-06-17 09:45:16.335,GAS,listing,0,BTC+USDT,upbit notice 4296,1718617516335,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-GAME2-20240617,upbit,1718617516335,2024-06-17 09:45:16.335,GAME2,listing,0,BTC+USDT,upbit notice 4296,1718617516335,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-NEO-20240617,upbit,1718617516335,2024-06-17 09:45:16.335,NEO,listing,0,BTC+USDT,upbit notice 4296,1718617516335,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-SOL-20240617,upbit,1718617516335,2024-06-17 09:45:16.335,SOL,listing,0,BTC+USDT,upbit notice 4296,1718617516335,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-TT-20240617,upbit,1718617516335,2024-06-17 09:45:16.335,TT,listing,0,BTC+USDT,upbit notice 4296,1718617516335,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-ZRO-20240620,upbit,1718863363219,2024-06-20 06:02:43.219,ZRO,listing,1,BTC+KRW+USDT,upbit notice 4307,1718863363219,,"레이어제로(ZRO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BLAST-20240624,upbit,1719220985558,2024-06-24 09:23:05.558,BLAST,listing,1,BTC+KRW+USDT,upbit notice 4317,1719220985558,,"블라스트(BLAST) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-JUP-20240704,upbit,1720075338640,2024-07-04 06:42:18.640,JUP,listing,1,BTC+KRW+USDT,upbit notice 4346,1720075338640,,"주피터(JUP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ENS-20240709,upbit,1720514431301,2024-07-09 08:40:31.301,ENS,listing,1,KRW,upbit notice 4355,1720514431301,,이더리움네임서비스(ENS) KRW 마켓 디지털 자산 추가
+up-GAL-20240711,upbit,1720664549182,2024-07-11 02:22:29.182,GAL,listing,1,KRW,upbit notice 4363,1720664549182,,갤럭시(GAL) KRW 마켓 디지털 자산 추가
+bi-BANANA-20240718,binance,1721321160825,2024-07-18 16:46:00.825,BANANA,launchpool,0,,binance 252eaa5e7a8646e6a4461f6057a06af4,1721321163352,1721321160825,Introducing Banana Gun (BANANA) on Binance HODLer Airdrops! Subscribe your BNB to Simple Earn
+up-PENDLE-20240806,upbit,1722925977333,2024-08-06 06:32:57.333,PENDLE,listing,1,BTC+KRW,upbit notice 4419,1722925977333,,"펜들(PENDLE) 신규 거래지원 안내 (KRW, BTC 마켓)"
+bi-TON-20240808,binance,1723095568744,2024-08-08 05:39:28.744,TON,list,0,,binance abba626aa0974b828f91c166bdc12afd,1723095571769,1723095568744,Binance Will List Toncoin (TON) with Seed Tag Applied
+co-ACX-20240808,coinbase,1723152605349,2024-08-08 21:30:05.349,ACX,roadmap,0,,tree 1723152605349CRAPAA,1723152605349,,Coinbase Roadmap: Across Protocol (ACX) Added
+co-ZETACHAIN-20240808,coinbase,1723155401254,2024-08-08 22:16:41.254,ZETACHAIN,roadmap,0,,tree 1723155401254CRZZA,1723155401254,,Coinbase Roadmap: Zetachain (ZETACHAIN) Added
+up-ATH-20240814,upbit,1723602068442,2024-08-14 02:21:08.442,ATH,listing,1,BTC+KRW,upbit notice 4434,1723602068442,,"에이셔(ATH) 신규 거래지원 안내 (KRW, BTC 마켓)"
+up-BRETT-20240820,upbit,1724139467458,2024-08-20 07:37:47.458,BRETT,listing,0,USDT,upbit notice 4444,1724139467458,,"브렛(BRETT), 페페(PEPE) 신규 거래지원 안내 (USDT 마켓)"
+up-PEPE-20240820,upbit,1724139467458,2024-08-20 07:37:47.458,PEPE,listing,0,USDT,upbit notice 4444,1724139467458,,"브렛(BRETT), 페페(PEPE) 신규 거래지원 안내 (USDT 마켓)"
+bi-DOGS-20240820,binance,1724172121684,2024-08-20 16:42:01.684,DOGS,launchpool,0,,binance fc967d5825774984829b96943a42fadf,1724172124116,1724172121684,Introducing Dogs (DOGS) on Binance Launchpool! Farm DOGS by Staking BNB and FDUSD
+co-POL-20240821,coinbase,1724257817898,2024-08-21 16:30:17.898,POL,roadmap,0,,tree 1724257817898CRPETPA,1724257817898,,Coinbase Roadmap: Polygon Ecosystem Token (POL) Added
+bi-EURI-20240826,binance,1724655603568,2024-08-26 07:00:03.568,EURI,list,0,,binance e8c6134371e945df961ae1854e863a62,1724655605466,1724655603568,Binance Will List Eurite (EURI) and Introduce EURI Zero Trading Fee Promotions
+up-BIGTIME-20240905,upbit,1725516143720,2024-09-05 06:02:23.720,BIGTIME,listing,1,KRW,upbit notice 4482,1725516143720,,빅타임(BIGTIME) KRW 마켓 디지털 자산 추가
+co-WELL-20240905,coinbase,1725571173571,2024-09-05 21:19:33.571,WELL,roadmap,0,,tree 1725571173571CRMWA,1725571173571,,Coinbase Roadmap: Moonwell (WELL) Added
+co-ZK-20240906,coinbase,1725638255615,2024-09-06 15:57:35.615,ZK,roadmap,0,,tree 1725638255615CRZZA,1725638255615,,Coinbase Roadmap: ZKsync (ZK) Added
+bi-HMSTR-20240912,binance,1726153299022,2024-09-12 15:01:39.022,HMSTR,launchpool,0,,binance 4ff1ed79c8e44acfba1d8f4e5a23dd64,1726153312483,1726153299022,Introducing Hamster Kombat (HMSTR) on Binance Launchpool and Super Earn!
+up-CKB-20240913,upbit,1726202180852,2024-09-13 04:36:20.852,CKB,listing,1,BTC+KRW+USDT,upbit notice 4496,1726202180852,,"너보스(CKB) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-CATI-20240913,binance,1726230768590,2024-09-13 12:32:48.590,CATI,launchpool,0,,binance 03b4921a44644da2880a290c0e254140,1726230770967,1726230768590,Introducing Catizen (CATI) on Binance Launchpool! Farm CATI by Locking BNB and FDUSD
+bi-NEIRO-20240916,binance,1726465502167,2024-09-16 05:45:02.167,NEIRO,list,0,,binance 4336ae4908154736acff8302509f7a05,1726465505211,1726465502167,"Binance Will List First Neiro on Ethereum (NEIRO), Turbo (TURBO), and Baby Doge Coin (1MBABYDOGE) with Seed Tag Applied"
+bi-TURBO-20240916,binance,1726465502167,2024-09-16 05:45:02.167,TURBO,list,0,,binance 4336ae4908154736acff8302509f7a05,1726465505211,1726465502167,"Binance Will List First Neiro on Ethereum (NEIRO), Turbo (TURBO), and Baby Doge Coin (1MBABYDOGE) with Seed Tag Applied"
+bi-1MBABYDOGE-20240916,binance,1726465502167,2024-09-16 05:45:02.167,1MBABYDOGE,list,0,,binance 4336ae4908154736acff8302509f7a05,1726465505211,1726465502167,"Binance Will List First Neiro on Ethereum (NEIRO), Turbo (TURBO), and Baby Doge Coin (1MBABYDOGE) with Seed Tag Applied"
+co-COW-20240917,coinbase,1726606436116,2024-09-17 20:53:56.116,COW,roadmap,0,,tree 1726606436116CRCPCA,1726606436116,,Coinbase Roadmap: CoW Protocol (COW) Added
+up-MEW-20240919,upbit,1726728294465,2024-09-19 06:44:54.465,MEW,listing,0,BTC+USDT,upbit notice 4502,1726728294465,,"캣인어독스월드(MEW) 신규 거래지원 안내 (BTC, USDT 마켓)"
+co-EIGEN-20240927,coinbase,1727467122620,2024-09-27 19:58:42.620,EIGEN,roadmap,0,,tree 1727467122620CREEA,1727467122620,,Coinbase Roadmap:  EigenLayer (EIGEN) Added
+bi-EIGEN-20240930,binance,1727684397115,2024-09-30 08:19:57.115,EIGEN,list,0,,binance 29494a3db1034233b65522b9e122d079,1727684399669,1727684397115,Binance Will List EigenLayer (EIGEN) with Seed Tag Applied
+co-IO-20241001,coinbase,1727808661714,2024-10-01 18:51:01.714,IO,roadmap,0,,tree 1727808661714CRiIA,1727808661714,,Coinbase Roadmap: io.net (IO) Added
+bi-SCR-20241008,binance,1728375333000,2024-10-08 08:15:33.000,SCR,launchpool,0,,binance 22df1ba38f4a4033924a1adecf93735e,1728375335860,1728375333000,Introducing Scroll (SCR) on Binance Launchpool and Pre-Market!
+bi-BNSOL-20241009,binance,1728457213876,2024-10-09 07:00:13.876,BNSOL,list,0,,binance 56398cfbd9c4419d9c0b54a0d1da2a7b,1728457215025,1728457213876,Binance Will List Binance Staked SOL (BNSOL) and Introduce BNSOL Boosted APR Promotion
+up-CARV-20241015,upbit,1728961579979,2024-10-15 03:06:19.979,CARV,listing,1,BTC+KRW+USDT,upbit notice 4557,1728961579979,,"[거래] 카브(CARV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-INJ-20241017,upbit,1729154877116,2024-10-17 08:47:57.116,INJ,listing,1,KRW+USDT,upbit notice 4562,1729154877116,,"인젝티브(INJ) KRW, USDT 마켓 디지털 자산 추가"
+bi-SCR-20241018,binance,1729214529998,2024-10-18 01:22:09.998,SCR,list,0,,binance 765ca1b5b58848fd88c9ee3684b91201,1729214532587,1729214529998,Binance Will End the Scroll (SCR) Pre-Market and List Scroll (SCR) with Seed Tag Applied
+up-MEW-20241021,upbit,1729491903762,2024-10-21 06:25:03.762,MEW,listing,1,KRW,upbit notice 4569,1729491903762,,캣인어독스월드(MEW) KRW 마켓 디지털 자산 추가
+up-BONK-20241022,upbit,1729576431373,2024-10-22 05:53:51.373,BONK,listing,0,USDT,upbit notice 4574,1729576431373,,봉크(BONK) 신규 거래지원 안내 (USDT 마켓)
+up-UNI-20241022,upbit,1729579050135,2024-10-22 06:37:30.135,UNI,listing,1,KRW+USDT,upbit notice 4575,1729579050135,,"유니스왑(UNI) KRW, USDT 마켓 디지털 자산 추가"
+up-SAFE-20241024,upbit,1729751552149,2024-10-24 06:32:32.149,SAFE,listing,1,BTC+KRW+USDT,upbit notice 4581,1729751552149,,"세이프(SAFE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-COW-20241106,binance,1730869807602,2024-11-06 05:10:07.602,COW,list,0,,binance 2faa229be2ba4b758bbeb1859f63ba36,1730869810463,1730869807602,Binance Will List Cow Protocol (COW) and Cetus Protocol (CETUS) with Seed Tag Applied
+bi-CETUS-20241106,binance,1730869807602,2024-11-06 05:10:07.602,CETUS,list,0,,binance 2faa229be2ba4b758bbeb1859f63ba36,1730869810463,1730869807602,Binance Will List Cow Protocol (COW) and Cetus Protocol (CETUS) with Seed Tag Applied
+up-DRIFT-20241108,upbit,1731044700790,2024-11-08 05:45:00.790,DRIFT,listing,1,BTC+KRW+USDT,upbit notice 4625,1731044700790,,"드리프트(DRIFT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-ACT-20241111,binance,1731303569462,2024-11-11 05:39:29.462,ACT,list,0,,binance d16d96c136154680a6373225d592bca1,1731303572187,1731303569462,Binance Will List Act I : The AI Prophecy (ACT) and Peanut the Squirrel (PNUT) with Seed Tag Applied
+bi-PNUT-20241111,binance,1731303569462,2024-11-11 05:39:29.462,PNUT,list,0,,binance d16d96c136154680a6373225d592bca1,1731303572187,1731303569462,Binance Will List Act I : The AI Prophecy (ACT) and Peanut the Squirrel (PNUT) with Seed Tag Applied
+up-AGLD-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,AGLD,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-AHT-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,AHT,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-ARPA-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,ARPA,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-ASTR-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,ASTR,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-BNT-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,BNT,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-EGLD-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,EGLD,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-FIL-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,FIL,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-LWA-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,LWA,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-NEAR-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,NEAR,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-OXT-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,OXT,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-RAD-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,RAD,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-XLM-20241113,upbit,1731478504426,2024-11-13 06:15:04.426,XLM,listing,0,USDT,upbit notice 4640,1731478504426,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+co-PEPE-20241113,coinbase,1731506359482,2024-11-13 13:59:19.482,PEPE,roadmap,0,,tree 1731506359482CRPPA,1731506359482,,Coinbase Roadmap: Pepe (PEPE) Added
+co-WIF-20241113,coinbase,1731524367166,2024-11-13 18:59:27.166,WIF,roadmap,0,,tree 1731524367166CRdWA,1731524367166,,Coinbase Roadmap: dogwifhat (WIF) Added
+bi-USUAL-20241114,binance,1731569529354,2024-11-14 07:32:09.354,USUAL,launchpool,0,,binance 7c4bf0dac2de4842984fc7c066204b05,1731569532020,1731569529354,Introducing Usual (USUAL) on Binance Launchpool and Pre-Market!
+co-FLOKI-20241115,coinbase,1731700808549,2024-11-15 20:00:08.549,FLOKI,roadmap,0,,tree 1731700808549CRFFA,1731700808549,,Coinbase Roadmap: FLOKI (FLOKI) Added
+up-JASMY-20241120,upbit,1732070950393,2024-11-20 02:49:10.393,JASMY,listing,0,BTC+USDT,upbit notice 4655,1732070950393,,"[거래] 재스미코인(JASMY), 폴리스웜(NCT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-NCT-20241120,upbit,1732070950393,2024-11-20 02:49:10.393,NCT,listing,0,BTC+USDT,upbit notice 4655,1732070950393,,"[거래] 재스미코인(JASMY), 폴리스웜(NCT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-BONK-20241120,upbit,1732071340513,2024-11-20 02:55:40.513,BONK,listing,1,KRW,upbit notice 4656,1732071340513,,[Trade] Market Support for Bonk(BONK) (KRW Market)
+bi-THE-20241126,binance,1732607852153,2024-11-26 07:57:32.153,THE,launchpool,0,,binance 7c06e61804694408b3401e0a380f954f,1732607858447,1732607852153,Introducing Thena (THE) on Binance HODLer Airdrops! Subscribe your BNB to Simple Earn
+co-MOODENG-20241202,coinbase,1733151947076,2024-12-02 15:05:47.076,MOODENG,roadmap,0,,tree 1733151947076CRMDMA,1733151947076,,Coinbase Roadmap: Moo Deng (MOODENG) Added
+co-MOG-20241203,coinbase,1733236215435,2024-12-03 14:30:15.435,MOG,roadmap,0,,tree 1733236215435CRMCMA,1733236215435,,Coinbase Roadmap: MOG Coin (MOG) Added
+co-TURBO-20241204,coinbase,1733322609366,2024-12-04 14:30:09.366,TURBO,roadmap,0,,tree 1733322609366CRTTA,1733322609366,,Coinbase Roadmap: Turbo (TURBO) Added
+up-RENDER-20241205,upbit,1733367959668,2024-12-05 03:05:59.668,RENDER,listing,1,KRW+USDT,upbit notice 4696,1733367959668,,"[거래] 렌더토큰(RENDER) KRW, USDT 마켓 디지털 자산 추가"
+bi-ACX-20241206,binance,1733474058953,2024-12-06 08:34:18.953,ACX,list,0,,binance b8b988973b88493192f2e43ba26da331,1733474061995,1733474058953,Binance Will List Across Protocol (ACX) and Orca (ORCA) with Seed Tag Applied
+bi-ORCA-20241206,binance,1733474058953,2024-12-06 08:34:18.953,ORCA,list,0,,binance b8b988973b88493192f2e43ba26da331,1733474061995,1733474058953,Binance Will List Across Protocol (ACX) and Orca (ORCA) with Seed Tag Applied
+up-MOVE-20241209,upbit,1733720660473,2024-12-09 05:04:20.473,MOVE,listing,1,BTC+KRW+USDT,upbit notice 4706,1733720660473,,"[Trade] Market Support for Movement(MOVE) (KRW, BTC, USDT Market)"
+bi-MOVE-20241209,binance,1733732956897,2024-12-09 08:29:16.897,MOVE,launchpool,0,,binance 8a585286abc547d293e269beeb6b9bf3,1733732964014,1733732956897,Introducing Movement (MOVE) on Binance HODLer Airdrops! Subscribe your BNB to Simple Earn
+bi-ME-20241210,binance,1733815340546,2024-12-10 07:22:20.546,ME,list,0,,binance d4f72bdd82d44a0591ee40d41f0b44d5,1733815372184,1733815340546,Binance Will List Magic Eden (ME) with Seed Tag Applied
+up-ME-20241210,upbit,1733822656241,2024-12-10 09:24:16.241,ME,listing,1,BTC+KRW+USDT,upbit notice 4713,1733822656241,,"[거래] 매직에덴(ME) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-MOODENG-20241211,coinbase,1733935028442,2024-12-11 16:37:08.442,MOODENG,roadmap,0,,tree 1733935028442CRMDMMCMA,1733935028442,,"Coinbase Roadmap: Moo Deng (MOODENG), MOG Coin (MOG) Added"
+co-MOG-20241211,coinbase,1733935028442,2024-12-11 16:37:08.442,MOG,roadmap,0,,tree 1733935028442CRMDMMCMA,1733935028442,,"Coinbase Roadmap: Moo Deng (MOODENG), MOG Coin (MOG) Added"
+bi-USUAL-20241212,binance,1733996345064,2024-12-12 09:39:05.064,USUAL,list,0,,binance 6ee682ab593846d9be3e5cffcf7cfc8b,1733996347788,1733996345064,Binance Will End the Usual (USUAL) Pre-Market and List Usual (USUAL) with Seed Tag Applied
+bi-VELODROME-20241213,binance,1734077277826,2024-12-13 08:07:57.826,VELODROME,list,0,,binance 4f8e9e0b5dd54e9095b7d718f289d9d4,1734077280502,1734077277826,Binance Will List Velodrome Finance (VELODROME) with Seed Tag Applied
+bi-VANA-20241213,binance,1734080388395,2024-12-13 08:59:48.395,VANA,launchpool,0,,binance f6c4a4567f5c42d2b0f632bfcdf89093,1734080391076,1734080388395,Introducing Vana (VANA) on Binance Launchpool! Farm VANA by Locking BNB and FDUSD
+co-PARCL-20241214,coinbase,1734137448831,2024-12-14 00:50:48.831,PARCL,roadmap,0,,tree 1734137448831CRPPA,1734137448831,,Coinbase Roadmap: Parcl (PARCL) Added
+co-PRCL-20241214,coinbase,1734137704061,2024-12-14 00:55:04.061,PRCL,roadmap,0,,tree 1734137704061CRPPA,1734137704061,,Coinbase Roadmap: Parcl (PRCL) Added
+up-MOCA-20241216,upbit,1734314210056,2024-12-16 01:56:50.056,MOCA,listing,1,BTC+KRW+USDT,upbit notice 4723,1734314210056,,"[Trade] Market Support for Moca Network(MOCA) (KRW, BTC, USDT Market)"
+up-VANA-20241216,upbit,1734336696218,2024-12-16 08:11:36.218,VANA,listing,1,BTC+KRW+USDT,upbit notice 4729,1734336696218,,"[거래] 바나(VANA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-1000CAT-20241216,binance,1734352605627,2024-12-16 12:36:45.627,1000CAT,launchpool,0,,binance b60b629a7396476ba3c3391b016074e1,1734352612921,1734352605627,Introducing Simon's Cat (1000CAT) and Pudgy Penguins (PENGU) on Binance HODLer Airdrops!
+bi-PENGU-20241216,binance,1734352605627,2024-12-16 12:36:45.627,PENGU,launchpool,0,,binance b60b629a7396476ba3c3391b016074e1,1734352612921,1734352605627,Introducing Simon's Cat (1000CAT) and Pudgy Penguins (PENGU) on Binance HODLer Airdrops!
+bi-BIO-20241223,binance,1734949152975,2024-12-23 10:19:12.975,BIO,launchpool,0,,binance f4717985d5d549c8adf284ef4fbd9107,1734949155554,1734949152975,Introducing BIO Protocol (BIO) on Binance Launchpool! Farm BIO by Locking BNB and FDUSD
+bi-SOLV-20241230,binance,1735554177872,2024-12-30 10:22:57.872,SOLV,launchpool,0,,binance 9b675da32bea4c7d96e999e450e8a229,1735554180823,1735554177872,Introducing Solv Protocol (SOLV) on Binance Megadrop! Lock Your BNB and Complete Web3 Quests for Airdrop
+up-SONIC-20250107,upbit,1736235085287,2025-01-07 07:31:25.287,SONIC,listing,1,BTC+KRW+USDT,upbit notice 4778,1736235085287,,"[거래] 소닉SVM(SONIC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-AIXBT-20250110,binance,1736499327639,2025-01-10 08:55:27.639,AIXBT,list,0,,binance 6a15c90f03434e5a8ff710b07ec9519e,1736499330272,1736499327639,"Binance Will List aixbt by Virtuals (AIXBT), ChainGPT(CGPT), Cookie DAO(COOKIE) with Seed Tag Applied"
+bi-CGPT-20250110,binance,1736499327639,2025-01-10 08:55:27.639,CGPT,list,0,,binance 6a15c90f03434e5a8ff710b07ec9519e,1736499330272,1736499327639,"Binance Will List aixbt by Virtuals (AIXBT), ChainGPT(CGPT), Cookie DAO(COOKIE) with Seed Tag Applied"
+bi-COOKIE-20250110,binance,1736499327639,2025-01-10 08:55:27.639,COOKIE,list,0,,binance 6a15c90f03434e5a8ff710b07ec9519e,1736499330272,1736499327639,"Binance Will List aixbt by Virtuals (AIXBT), ChainGPT(CGPT), Cookie DAO(COOKIE) with Seed Tag Applied"
+co-TOSHI-20250114,coinbase,1736897404379,2025-01-14 23:30:04.379,TOSHI,roadmap,0,,tree 1736897404379CRTTA,1736897404379,,Coinbase Roadmap: Toshi (TOSHI) Added
+co-TRUMP-20250119,coinbase,1737258654394,2025-01-19 03:50:54.394,TRUMP,roadmap,0,,tree 1737258654394CROTTA,1737258654394,,Coinbase Roadmap: Official Trump (TRUMP) Added
+up-VTHO-20250121,upbit,1737453602499,2025-01-21 10:00:02.499,VTHO,listing,1,KRW+USDT,upbit notice 4811,1737453602499,,"[거래] 비토르토큰(VTHO) 신규 거래지원 안내 (KRW, USDT 마켓)"
+bi-ANIME-20250122,binance,1737540163943,2025-01-22 10:02:43.943,ANIME,launchpool,0,,binance fe1f135ebcfd4668af8b4b8c629fbaf8,1737540166990,1737540163943,Introducing Animecoin (ANIME) on Binance HODLer Airdrops! Earn ANIME With Retroactive BNB Simple Earn Subscriptions
+up-ANIME-20250123,upbit,1737624965299,2025-01-23 09:36:05.299,ANIME,listing,1,BTC+KRW+USDT,upbit notice 4822,1737624965299,,"[거래] 애니메코인(ANIME) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-VIRTUAL-20250131,upbit,1738311460851,2025-01-31 08:17:40.851,VIRTUAL,listing,1,BTC+KRW+USDT,upbit notice 4836,1738311460851,,"[Trade] Market Support for Virtuals Protocol(VIRTUAL) (KRW, BTC, USDT Market)"
+co-TAO-20250203,coinbase,1738622329340,2025-02-03 22:38:49.340,TAO,roadmap,0,,tree 1738622329340CRBTA,1738622329340,,Coinbase Roadmap: Bittensor (TAO) Added
+bi-BERA-20250205,binance,1738757946573,2025-02-05 12:19:06.573,BERA,launchpool,0,,binance 5a3a946a51674cc09132696645b42d79,1738757953357,1738757946573,Introducing Berachain (BERA) on Binance HODLer Airdrops! Earn BERA With Retroactive BNB Simple Earn Subscriptions
+up-BERA-20250206,upbit,1738817802631,2025-02-06 04:56:42.631,BERA,listing,1,BTC+KRW+USDT,upbit notice 4849,1738817802631,,"[거래] 베라체인(BERA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-JTO-20250206,upbit,1738817935541,2025-02-06 04:58:55.541,JTO,listing,0,BTC+USDT,upbit notice 4850,1738817935541,,"[Trade] Market Support for Jito(JTO), Scroll(SCR) (BTC, USDT Market)"
+up-SCR-20250206,upbit,1738817935541,2025-02-06 04:58:55.541,SCR,listing,0,BTC+USDT,upbit notice 4850,1738817935541,,"[Trade] Market Support for Jito(JTO), Scroll(SCR) (BTC, USDT Market)"
+co-MORPHO-20250207,coinbase,1738935293716,2025-02-07 13:34:53.716,MORPHO,roadmap,0,,tree 1738935293716CRMTMPPPPSA,1738935293716,,"Coinbase Roadmap: Morpho Token (MORPHO), Pudgy Penguins (PENGU), Popcat (SOL) Added"
+co-PENGU-20250207,coinbase,1738935293716,2025-02-07 13:34:53.716,PENGU,roadmap,0,,tree 1738935293716CRMTMPPPPSA,1738935293716,,"Coinbase Roadmap: Morpho Token (MORPHO), Pudgy Penguins (PENGU), Popcat (SOL) Added"
+co-SOL-20250207,coinbase,1738935293716,2025-02-07 13:34:53.716,SOL,roadmap,0,,tree 1738935293716CRMTMPPPPSA,1738935293716,,"Coinbase Roadmap: Morpho Token (MORPHO), Pudgy Penguins (PENGU), Popcat (SOL) Added"
+bi-1000CHEEMS-20250209,binance,1739085031264,2025-02-09 07:10:31.264,1000CHEEMS,list,0,,binance 8aa1b6610a534fcb95b46956f2ed4391,1739085033688,1739085031264,Binance Will List Cheems (1000CHEEMS) and Test (TST) with Seed Tag Applied
+bi-TST-20250209,binance,1739085031264,2025-02-09 07:10:31.264,TST,list,0,,binance 8aa1b6610a534fcb95b46956f2ed4391,1739085033688,1739085031264,Binance Will List Cheems (1000CHEEMS) and Test (TST) with Seed Tag Applied
+bi-LAYER-20250211,binance,1739256209498,2025-02-11 06:43:29.498,LAYER,launchpool,0,,binance f039547b84974b688a549d14779cebc4,1739256212309,1739256209498,Introducing Solayer (LAYER) on Binance HODLer Airdrops! Subscribe your BNB to Simple Earn
+up-TRUMP-20250213,upbit,1739427847189,2025-02-13 06:24:07.189,TRUMP,listing,1,BTC+KRW+USDT,upbit notice 4870,1739427847189,,"[거래] 오피셜트럼프(TRUMP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-PYTH-20250214,coinbase,1739571255843,2025-02-14 22:14:15.843,PYTH,roadmap,0,,tree 1739571255843CRPNPA,1739571255843,,Coinbase Roadmap: Pyth Network (PYTH) Added
+bi-KAITO-20250219,binance,1739961066825,2025-02-19 10:31:06.825,KAITO,launchpool,0,,binance 270d00295b854230a4fae344b64f36b4,1739961069365,1739961066825,Introducing KAITO (KAITO) on Binance HODLer Airdrops! Earn KAITO With Retroactive BNB Simple Earn Subscriptions
+co-CLANKER-20250219,coinbase,1739997993265,2025-02-19 20:46:33.265,CLANKER,roadmap,0,,tree 1739997993265CRtCA,1739997993265,,Coinbase Roadmap: tokenbot (CLANKER) Added
+up-JTO-20250221,upbit,1740114001301,2025-02-21 05:00:01.301,JTO,listing,1,KRW,upbit notice 4894,1740114001301,,Market Support for Jito(JTO) (KRW Market)
+up-ARKM-20250221,upbit,1740114602905,2025-02-21 05:10:02.905,ARKM,listing,0,BTC+USDT,upbit notice 4895,1740114602905,,"[Trade] Market Support for Arkham(ARKM) (BTC, USDT Market)"
+co-REZ-20250225,coinbase,1740444944253,2025-02-25 00:55:44.253,REZ,roadmap,0,,tree 1740444944253CRRRA,1740444944253,,Coinbase Roadmap: Renzo (REZ) Added
+up-COW-20250225,upbit,1740472795838,2025-02-25 08:39:55.838,COW,listing,1,BTC+KRW+USDT,upbit notice 4906,1740472795838,,"[거래] 카우프로토콜(COW) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-RED-20250225,binance,1740474674392,2025-02-25 09:11:14.392,RED,launchpool,0,,binance 5e1eb05676a0492f889db144b46d439b,1740474677030,1740474674392,Introducing RedStone (RED) on Binance Launchpool and Price Cap Mechanism for Binance Pre-Market
+co-COOKIE-20250226,coinbase,1740599107986,2025-02-26 19:45:07.986,COOKIE,roadmap,0,,tree 1740599107986CRCDCA,1740599107986,,Coinbase Roadmap: Cookie DAO (COOKIE) Added
+bi-SHELL-20250227,binance,1740633320602,2025-02-27 05:15:20.602,SHELL,launchpool,0,,binance ad59b678944f4f83a45119b984fa28db,1740633324720,1740633320602,Introducing MyShell (SHELL) on Binance HODLer Airdrops! Earn SHELL With Retroactive BNB Simple Earn Subscriptions
+bi-GPS-20250304,binance,1741065531742,2025-03-04 05:18:51.742,GPS,launchpool,0,,binance 63c1fcf1009e4bf08dc486c0ef10917b,1741065534478,1741065531742,Introducing GoPlus Security (GPS) on Binance HODLer Airdrops! Earn GPS With Retroactive BNB Simple Earn Subscriptions
+up-KAITO-20250305,upbit,1741142840753,2025-03-05 02:47:20.753,KAITO,listing,1,BTC+KRW+USDT,upbit notice 4928,1741142840753,,"[거래] 카이토(KAITO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-RED-20250305,binance,1741162502003,2025-03-05 08:15:02.003,RED,list,0,,binance 8665b792cf804a57bb01b6ea11772746,1741162503309,1741162502003,Binance Will End the RedStone (RED) Pre-Market and List RedStone (RED) with Seed Tag Applied
+co-ATH-20250308,coinbase,1741392681170,2025-03-08 00:11:21.170,ATH,roadmap,0,,tree 1741392681170CRAASSA,1741392681170,,"Coinbase Roadmap: Aethir (ATH), Syrup (SYRUP) Added"
+co-SYRUP-20250308,coinbase,1741392681170,2025-03-08 00:11:21.170,SYRUP,roadmap,0,,tree 1741392681170CRAASSA,1741392681170,,"Coinbase Roadmap: Aethir (ATH), Syrup (SYRUP) Added"
+up-ARKM-20250311,upbit,1741673705943,2025-03-11 06:15:05.943,ARKM,listing,1,KRW,upbit notice 4944,1741673705943,,[거래] 아캄(ARKM) KRW 마켓 디지털 자산 추가
+co-DOGINME-20250314,coinbase,1741911603347,2025-03-14 00:20:03.347,DOGINME,roadmap,0,,tree 1741911603347CRdDA,1741911603347,,Coinbase Roadmap: doginme (DOGINME) Added
+bi-XUSD-20250317,binance,1742194803529,2025-03-17 07:00:03.529,XUSD,list,0,,binance 65af5039eae04563b47e424b9cae77ed,1742194804956,1742194803529,Binance Will List StraitsX USD (XUSD) and Introduce XUSD Zero Trading Fee Promotion
+bi-BMT-20250318,binance,1742291525581,2025-03-18 09:52:05.581,BMT,launchpool,0,,binance 6539265e571540298fa4b7943140469d,1742291528600,1742291525581,Introducing Bubblemaps (BMT) on Binance HODLer Airdrops! Earn BMT With Retroactive BNB Simple Earn Subscriptions
+bi-NIL-20250320,binance,1742465679371,2025-03-20 10:14:39.371,NIL,launchpool,0,,binance 2608d3a348a44a33b04a133b90d45dc2,1742465682026,1742465679371,"Introducing Nillion (NIL) on Binance Launchpool! Farm NIL by Locking BNB, FDUSD, and USDC"
+co-FAI-20250320,coinbase,1742486355929,2025-03-20 15:59:15.929,FAI,roadmap,0,,tree 1742486355929CRFFA,1742486355929,,Coinbase Roadmap: Freysa (FAI) Added
+co-ALT-20250320,coinbase,1742496720203,2025-03-20 18:52:00.203,ALT,roadmap,0,,tree 1742496720203CRAAPPLLA,1742496720203,,"Coinbase Roadmap: AltLayer (ALT), Pendle (PENDLE), Layer3 (L3) Added"
+co-PENDLE-20250320,coinbase,1742496720203,2025-03-20 18:52:00.203,PENDLE,roadmap,0,,tree 1742496720203CRAAPPLLA,1742496720203,,"Coinbase Roadmap: AltLayer (ALT), Pendle (PENDLE), Layer3 (L3) Added"
+co-L3-20250320,coinbase,1742496720203,2025-03-20 18:52:00.203,L3,roadmap,0,,tree 1742496720203CRAAPPLLA,1742496720203,,"Coinbase Roadmap: AltLayer (ALT), Pendle (PENDLE), Layer3 (L3) Added"
+up-ORCA-20250321,upbit,1742533051302,2025-03-21 04:57:31.302,ORCA,listing,1,BTC+KRW+USDT,upbit notice 4973,1742533051302,,"Market Support for Orca(ORCA) (KRW, BTC, USDT Market)"
+bi-PARTI-20250324,binance,1742831808230,2025-03-24 15:56:48.230,PARTI,launchpool,0,,binance 3ec6cdfea3394ffa9ce6bfeabe8191e5,1742831811497,1742831808230,Introducing  Particle Network (PARTI) on Binance HODLer Airdrops! Earn PARTI With Retroactive BNB Simple Earn Subscriptions
+up-WAL-20250327,upbit,1743058556310,2025-03-27 06:55:56.310,WAL,listing,1,BTC+KRW+USDT,upbit notice 4992,1743058556310,,"[거래] 월러스(WAL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-GUN-20250327,binance,1743082161025,2025-03-27 13:29:21.025,GUN,launchpool,0,,binance d9d307783a144d9b81772bc690454ba3,1743082164253,1743082161025,"Introducing GUNZ (GUN) on Binance Launchpool! Farm GUN by Locking BNB, FDUSD and USDC"
+bi-MUBARAK-20250327,binance,1743096432114,2025-03-27 17:27:12.114,MUBARAK,list,0,,binance 6e3391cffa774b2a9711e8597a618edb,1743096440727,1743096432114,"Binance Announced the First Batch of Vote to List Results and Will List Mubarak (MUBARAK), CZ'S Dog (BROCCOLI714), Tutorial (TUT), and Banana For Scale (BANANAS31) With Seed Tags Applied"
+bi-BROCCOLI714-20250327,binance,1743096432114,2025-03-27 17:27:12.114,BROCCOLI714,list,0,,binance 6e3391cffa774b2a9711e8597a618edb,1743096440727,1743096432114,"Binance Announced the First Batch of Vote to List Results and Will List Mubarak (MUBARAK), CZ'S Dog (BROCCOLI714), Tutorial (TUT), and Banana For Scale (BANANAS31) With Seed Tags Applied"
+bi-TUT-20250327,binance,1743096432114,2025-03-27 17:27:12.114,TUT,list,0,,binance 6e3391cffa774b2a9711e8597a618edb,1743096440727,1743096432114,"Binance Announced the First Batch of Vote to List Results and Will List Mubarak (MUBARAK), CZ'S Dog (BROCCOLI714), Tutorial (TUT), and Banana For Scale (BANANAS31) With Seed Tags Applied"
+bi-BANANAS31-20250327,binance,1743096432114,2025-03-27 17:27:12.114,BANANAS31,list,0,,binance 6e3391cffa774b2a9711e8597a618edb,1743096440727,1743096432114,"Binance Announced the First Batch of Vote to List Results and Will List Mubarak (MUBARAK), CZ'S Dog (BROCCOLI714), Tutorial (TUT), and Banana For Scale (BANANAS31) With Seed Tags Applied"
+co-KEYCAT-20250328,coinbase,1743191027972,2025-03-28 19:43:47.972,KEYCAT,roadmap,0,,tree 1743191027972CRKCKA,1743191027972,,Coinbase Roadmap: Keyboard Cat (KEYCAT) Added
+up-COMP-20250401,upbit,1743491101307,2025-04-01 07:05:01.307,COMP,listing,1,KRW,upbit notice 5007,1743491101307,,[거래] 컴파운드(COMP) KRW 마켓 디지털 자산 추가
+bi-KERNEL-20250401,binance,1743496977029,2025-04-01 08:42:57.029,KERNEL,launchpool,0,,binance fcb0aca70fe7458197d653f63117d8ff,1743496979563,1743496977029,Introducing KernelDAO (KERNEL) on Binance Megadrop! Lock Your BNB and Complete Web3 Quests for Airdrop
+co-RSR-20250402,coinbase,1743629416456,2025-04-02 21:30:16.456,RSR,roadmap,0,,tree 1743629416456CRRRRA,1743629416456,,Coinbase Roadmap: Reserve Rights (RSR) Added
+up-FIL-20250404,upbit,1743750283261,2025-04-04 07:04:43.261,FIL,listing,1,KRW,upbit notice 5015,1743750283261,,[거래] 파일코인(FIL) KRW 마켓 디지털 자산 추가
+bi-BABY-20250409,binance,1744188137154,2025-04-09 08:42:17.154,BABY,launchpool,0,,binance a2a116f48c0d412b9001d29ddf876464,1744188140343,1744188137154,Introducing Babylon (BABY) on Binance HODLer Airdrops! Earn BABY With Retroactive BNB Simple Earn Subscriptions
+bi-WCT-20250410,binance,1744280106069,2025-04-10 10:15:06.069,WCT,launchpool,0,,binance 5a1eedebf6e54c418c326e44df8775b2,1744280108749,1744280106069,"Introducing WalletConnect (WCT) on Binance Launchpool! Farm WCT by Locking BNB, FDUSD and USDC"
+bi-ONDO-20250411,binance,1744366114456,2025-04-11 10:08:34.456,ONDO,list,0,,binance 2216f0665d9542f69b2957933ad551d4,1744366121041,1744366114456,"Binance Announced the Second Batch of Vote to List Results and Will List Ondo (ONDO), Big Time (BIGTIME), and Virtuals Protocol (VIRTUAL) With Seed Tags Applied"
+bi-BIGTIME-20250411,binance,1744366114456,2025-04-11 10:08:34.456,BIGTIME,list,0,,binance 2216f0665d9542f69b2957933ad551d4,1744366121041,1744366114456,"Binance Announced the Second Batch of Vote to List Results and Will List Ondo (ONDO), Big Time (BIGTIME), and Virtuals Protocol (VIRTUAL) With Seed Tags Applied"
+bi-VIRTUAL-20250411,binance,1744366114456,2025-04-11 10:08:34.456,VIRTUAL,list,0,,binance 2216f0665d9542f69b2957933ad551d4,1744366121041,1744366114456,"Binance Announced the Second Batch of Vote to List Results and Will List Ondo (ONDO), Big Time (BIGTIME), and Virtuals Protocol (VIRTUAL) With Seed Tags Applied"
+up-WCT-20250416,upbit,1744781951592,2025-04-16 05:39:11.592,WCT,listing,1,BTC+KRW+USDT,upbit notice 5041,1744781951592,,"[거래] 월렛커넥트(WCT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SHELL-20250416,upbit,1744783006789,2025-04-16 05:56:46.789,SHELL,listing,0,BTC+USDT,upbit notice 5042,1744783006789,,"[Trade] Market Support for MyShell(SHELL), DeepBook(DEEP) (BTC, USDT Market)"
+up-DEEP-20250416,upbit,1744783006789,2025-04-16 05:56:46.789,DEEP,listing,0,BTC+USDT,upbit notice 5042,1744783006789,,"[Trade] Market Support for MyShell(SHELL), DeepBook(DEEP) (BTC, USDT Market)"
+bi-INIT-20250417,binance,1744880399889,2025-04-17 08:59:59.889,INIT,launchpool,0,,binance c288d0d677304b9e9246eceae0237ff3,1744880404479,1744880399889,"Introducing Initia (INIT) on Binance Launchpool! Farm INIT by Locking BNB, FDUSD and USDC"
+bi-HYPER-20250421,binance,1745248311577,2025-04-21 15:11:51.577,HYPER,launchpool,0,,binance cd31b4166f3047fe91889f1e83a99a79,1745248318668,1745248311577,Introducing Hyperlane (HYPER) on Binance HODLer Airdrops! Earn HYPER With Retroactive BNB Simple Earn Subscriptions
+co-ZORA-20250424,coinbase,1745514214153,2025-04-24 17:03:34.153,ZORA,roadmap,0,,tree 1745514214153CRZZA,1745514214153,,Coinbase Roadmap: ZORA (ZORA) Added
+co-MNT-20250424,coinbase,1745524945161,2025-04-24 20:02:25.161,MNT,roadmap,0,,tree 1745524945161CRMMA,1745524945161,,Coinbase Roadmap: Mantle (MNT) Added
+bi-SIGN-20250425,binance,1745573715532,2025-04-25 09:35:15.532,SIGN,launchpool,0,,binance 4ed7b66008e247329bf255a383699ef4,1745573719442,1745573715532,Introducing Sign (SIGN) on Binance HODLer Airdrops! Earn SIGN With Retroactive BNB Simple Earn Subscriptions
+up-SIGN-20250429,upbit,1745907904597,2025-04-29 06:25:04.597,SIGN,listing,1,BTC+KRW+USDT,upbit notice 5076,1745907904597,,"[거래] 사인(SIGN) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-WLD-20250430,coinbase,1746029360627,2025-04-30 16:09:20.627,WLD,roadmap,0,,tree 1746029360627CRWWA,1746029360627,,Coinbase Roadmap: Worldcoin (WLD) Added
+bi-STO-20250502,binance,1746181282511,2025-05-02 10:21:22.511,STO,launchpool,0,,binance 6c74537a512e4668bc731e8fb1a293da,1746181285598,1746181282511,Introducing StakeStone (STO) on Binance HODLer Airdrops! Earn STO With Retroactive BNB Simple Earn Subscriptions
+bi-SXT-20250505,binance,1746454453299,2025-05-05 14:14:13.299,SXT,launchpool,0,,binance 7d695afee5c14c789dd8accb05cda42a,1746454458206,1746454453299,"Introducing Space and Time (SXT) on Binance Launchpool! Farm SXT by Locking BNB, FDUSD and USDC"
+co-PAXG-20250505,coinbase,1746474670446,2025-05-05 19:51:10.446,PAXG,roadmap,0,,tree 1746474670446CRPGPA,1746474670446,,Coinbase Roadmap: PAX Gold (PAXG) Added
+bi-SYRUP-20250506,binance,1746530720814,2025-05-06 11:25:20.814,SYRUP,list,0,,binance 2ebd8f9d2acc4123a9f372a650760b66,1746530724537,1746530720814,Binance Will List Maple Finance (SYRUP) and Kamino Finance (KMNO) with Seed Tag Applied
+bi-KMNO-20250506,binance,1746530720814,2025-05-06 11:25:20.814,KMNO,list,0,,binance 2ebd8f9d2acc4123a9f372a650760b66,1746530724537,1746530720814,Binance Will List Maple Finance (SYRUP) and Kamino Finance (KMNO) with Seed Tag Applied
+up-TIA-20250508,upbit,1746689176244,2025-05-08 07:26:16.244,TIA,listing,1,BTC+KRW+USDT,upbit notice 5100,1746689176244,,"[거래] 셀레스티아(TIA)(KRW, BTC, USDT 마켓), 아이오넷(IO)(BTC, USDT 마켓) 신규 거래지원 안내"
+up-IO-20250508,upbit,1746689176244,2025-05-08 07:26:16.244,IO,listing,0,BTC+USDT,upbit notice 5100,1746689176244,,"[거래] 셀레스티아(TIA)(KRW, BTC, USDT 마켓), 아이오넷(IO)(BTC, USDT 마켓) 신규 거래지원 안내"
+up-PENGU-20250509,upbit,1746770401287,2025-05-09 06:00:01.287,PENGU,listing,1,BTC+KRW+USDT,upbit notice 5104,1746770401287,,"[거래] 펏지펭귄(PENGU) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-NXPC-20250514,upbit,1747187323214,2025-05-14 01:48:43.214,NXPC,listing,1,BTC+KRW+USDT,upbit notice 5118,1747187323214,,"[Trade] 넥스페이스(NXPC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-NXPC-20250515,binance,1747283790122,2025-05-15 04:36:30.122,NXPC,launchpool,0,,binance 07c88538531d40d49492b314994bf6c5,1747283791491,1747283790122,Introducing Nexpace (NXPC) on Binance HODLer Airdrops! Earn NXPC With Retroactive BNB Simple Earn Subscriptions
+up-OM-20250521,upbit,1747795531125,2025-05-21 02:45:31.125,OM,listing,1,BTC+KRW+USDT,upbit notice 5144,1747795531125,,"[거래] 만트라(OM) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ACS-20250521,upbit,1747795542931,2025-05-21 02:45:42.931,ACS,listing,0,USDT,upbit notice 5145,1747795542931,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-GO-20250521,upbit,1747795542931,2025-05-21 02:45:42.931,GO,listing,0,USDT,upbit notice 5145,1747795542931,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-OBSR-20250521,upbit,1747795542931,2025-05-21 02:45:42.931,OBSR,listing,0,USDT,upbit notice 5145,1747795542931,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-QTCON-20250521,upbit,1747795542931,2025-05-21 02:45:42.931,QTCON,listing,0,USDT,upbit notice 5145,1747795542931,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-RLY-20250521,upbit,1747795542931,2025-05-21 02:45:42.931,RLY,listing,0,USDT,upbit notice 5145,1747795542931,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+bi-HAEDAL-20250521,binance,1747821855575,2025-05-21 10:04:15.575,HAEDAL,launchpool,0,,binance 3e9a3673851341399455718549796f49,1747821858243,1747821855575,Introducing Haedal Protocol (HAEDAL) on Binance HODLer Airdrops! Earn HAEDAL With Retroactive BNB Simple Earn Subscriptions
+bi-HUMA-20250522,binance,1747910776085,2025-05-22 10:46:16.085,HUMA,launchpool,0,,binance 515c45c283ea44c59b7f4623a3512666,1747910778783,1747910776085,"Introducing Huma Finance (HUMA) on Binance Launchpool! Farm HUMA by Locking BNB, FDUSD, and USDC"
+up-SOON-20250523,upbit,1747967653244,2025-05-23 02:34:13.244,SOON,listing,0,BTC+USDT,upbit notice 5155,1747967653244,,"[거래] 쑨(SOON) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-KERNEL-20250523,upbit,1747968531494,2025-05-23 02:48:51.494,KERNEL,listing,0,BTC+USDT,upbit notice 5156,1747968531494,,"[거래] 커널다오(KERNEL) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-HYPER-20250527,upbit,1748331892046,2025-05-27 07:44:52.046,HYPER,listing,0,BTC+USDT,upbit notice 5170,1748331892046,,"[Trade] Market Support for Hyperlane(HYPER), RedStone(RED) (BTC, USDT Market)"
+up-RED-20250527,upbit,1748331892046,2025-05-27 07:44:52.046,RED,listing,0,BTC+USDT,upbit notice 5170,1748331892046,,"[Trade] Market Support for Hyperlane(HYPER), RedStone(RED) (BTC, USDT Market)"
+up-SOPH-20250527,upbit,1748332924645,2025-05-27 08:02:04.645,SOPH,listing,1,BTC+KRW+USDT,upbit notice 5171,1748332924645,,"[거래] 소폰(SOPH) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-SOPH-20250528,binance,1748416616367,2025-05-28 07:16:56.367,SOPH,launchpool,0,,binance 8ef18cf913ce42278b67f4cbe161a062,1748416619137,1748416616367,Introducing Sophon (SOPH) on Binance HODLer Airdrops! Earn SOPH With Retroactive BNB Simple Earn Subscriptions
+up-FLOCK-20250530,upbit,1748574377813,2025-05-30 03:06:17.813,FLOCK,listing,0,BTC+USDT,upbit notice 5182,1748574377813,,"[거래] 플록(FLOCK), 포르타(FORT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-FORT-20250530,upbit,1748574377813,2025-05-30 03:06:17.813,FORT,listing,0,BTC+USDT,upbit notice 5182,1748574377813,,"[거래] 플록(FLOCK), 포르타(FORT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-LPT-20250530,upbit,1748574901634,2025-05-30 03:15:01.634,LPT,listing,1,KRW+USDT,upbit notice 5183,1748574901634,,"[Trade] Market Support for Livepeer(LPT)(KRW, USDT Market), Pocket Network(POKT)(KRW Market)"
+up-POKT-20250530,upbit,1748574901634,2025-05-30 03:15:01.634,POKT,listing,1,KRW,upbit notice 5183,1748574901634,,"[Trade] Market Support for Livepeer(LPT)(KRW, USDT Market), Pocket Network(POKT)(KRW Market)"
+co-ENA-20250602,coinbase,1748899496766,2025-06-02 21:24:56.766,ENA,roadmap,0,,tree 1748899496766CREEA,1748899496766,,Coinbase Roadmap: Ethena (ENA) Added
+co-CAKE-20250604,coinbase,1749064923271,2025-06-04 19:22:03.271,CAKE,roadmap,0,,tree 1749064923271CRPCA,1749064923271,,Coinbase Roadmap: PancakeSwap (CAKE) Added
+up-LA-20250605,upbit,1749107000874,2025-06-05 07:03:20.874,LA,listing,0,BTC+USDT,upbit notice 5203,1749107000874,,"[거래] 라그랑주(LA) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-RVN-20250605,upbit,1749107003512,2025-06-05 07:03:23.512,RVN,listing,1,KRW,upbit notice 5204,1749107003512,,[Trade] Market Support for Ravencoin(RVN) (KRW Market)
+co-SQD-20250605,coinbase,1749156447442,2025-06-05 20:47:27.442,SQD,roadmap,0,,tree 1749156447442CRSSFFA,1749156447442,,"Coinbase Roadmap: Subsquid (SQD), Fartcoin (FARTCOIN) Added"
+co-FARTCOIN-20250605,coinbase,1749156447442,2025-06-05 20:47:27.442,FARTCOIN,roadmap,0,,tree 1749156447442CRSSFFA,1749156447442,,"Coinbase Roadmap: Subsquid (SQD), Fartcoin (FARTCOIN) Added"
+up-AXL-20250610,upbit,1749530473412,2025-06-10 04:41:13.412,AXL,listing,1,KRW+USDT,upbit notice 5218,1749530473412,,"[거래] 엑셀라(AXL) KRW, USDT 마켓 디지털 자산 추가"
+up-EPT-20250610,upbit,1749530475296,2025-06-10 04:41:15.296,EPT,listing,0,USDT,upbit notice 5217,1749530475296,,[Trade] Market Support for Balance(EPT) (USDT Market)
+bi-RESOLV-20250611,binance,1749637480844,2025-06-11 10:24:40.844,RESOLV,launchpool,0,,binance 0a07cb5db68b41598cdc0f13f1606028,1749637484252,1749637480844,Introducing Resolv (RESOLV) on Binance HODLer Airdrops! Earn RESOLV With Retroactive BNB Simple Earn Subscriptions
+bi-HOME-20250612,binance,1749726284075,2025-06-12 11:04:44.075,HOME,launchpool,0,,binance b5210fb7261e46dba5b4a9a7a5f0cff6,1749726287369,1749726284075,Introducing Defi App (HOME) on Binance HODLer Airdrops! Earn HOME With Retroactive BNB Simple Earn Subscriptions
+up-HAEDAL-20250616,upbit,1750064685467,2025-06-16 09:04:45.467,HAEDAL,listing,0,BTC+USDT,upbit notice 5238,1750064685467,,"[Trade] Market Support for Haedal Protocol(HAEDAL) (BTC, USDT Market)"
+up-ALT-20250616,upbit,1750064686736,2025-06-16 09:04:46.736,ALT,listing,1,KRW+USDT,upbit notice 5239,1750064686736,,"[Trade] Market Support for Altlayer(ALT) (KRW, USDT Market)"
+bi-SPK-20250616,binance,1750073600186,2025-06-16 11:33:20.186,SPK,launchpool,0,,binance 6ff0fe8602d845488bd6a43aef3bbc0c,1750073603620,1750073600186,Introducing Spark (SPK) on Binance HODLer Airdrops! Earn SPK With Retroactive BNB Simple Earn Subscriptions
+up-RAY-20250619,upbit,1750293304747,2025-06-19 00:35:04.747,RAY,listing,1,KRW+USDT,upbit notice 5248,1750293304747,,"[거래] 레이디움(RAY) KRW, USDT 마켓 디지털 자산 추가"
+bi-NEWT-20250623,binance,1750687699878,2025-06-23 14:08:19.878,NEWT,launchpool,0,,binance a77caa5645b94c6b8a421d96357bbb0b,1750687703243,1750687699878,Introducing Newton Protocol (NEWT) on Binance HODLer Airdrops! Earn NEWT With Retroactive BNB Simple Earn Subscriptions
+up-NEWT-20250624,upbit,1750749955368,2025-06-24 07:25:55.368,NEWT,listing,1,BTC+KRW+USDT,upbit notice 5268,1750749955368,,"[거래] 뉴턴프로토콜(NEWT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-SAHARA-20250624,binance,1750775352649,2025-06-24 14:29:12.649,SAHARA,launchpool,0,,binance c50d3bc55dc34b2984703b70aa344446,1750775356327,1750775352649,Introducing Sahara AI (SAHARA) on Binance HODLer Airdrops! Earn SAHARA With Retroactive BNB Simple Earn Subscriptions
+up-SAHARA-20250626,upbit,1750905605265,2025-06-26 02:40:05.265,SAHARA,listing,1,BTC+KRW+USDT,upbit notice 5272,1750905605265,,"[거래] 사하라에이아이(SAHARA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MOODENG-20250703,upbit,1751518022922,2025-07-03 04:47:02.922,MOODENG,listing,1,BTC+KRW+USDT,upbit notice 5285,1751518022922,,"[거래] 무뎅(MOODENG) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-LA-20250709,binance,1752055095037,2025-07-09 09:58:15.037,LA,launchpool,0,,binance 396441b6cb6d46b983d6475b0b77daf9,1752055097876,1752055095037,Introducing Lagrange (LA) on Binance HODLer Airdrops! Earn LA With Retroactive BNB Simple Earn Subscriptions
+up-BABY-20250710,upbit,1752118201567,2025-07-10 03:30:01.567,BABY,listing,0,BTC+USDT,upbit notice 5304,1752118201567,,"[거래] 바빌론(BABY) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-HYPER-20250710,upbit,1752118202318,2025-07-10 03:30:02.318,HYPER,listing,1,KRW,upbit notice 5305,1752118202318,,하이퍼레인(HYPER) KRW 마켓 디지털 자산 추가
+up-ENA-20250711,upbit,1752208980748,2025-07-11 04:43:00.748,ENA,listing,1,BTC+KRW+USDT,upbit notice 5314,1752208980748,,"[거래] 에테나(ENA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-ERA-20250716,binance,1752656290021,2025-07-16 08:58:10.021,ERA,launchpool,0,,binance 5511fc0281c1459bbb8b9f0d2f1297dc,1752656293919,1752656290021,Introducing Caldera (ERA) on Binance HODLer Airdrops! Earn ERA With Retroactive BNB Simple Earn Subscriptions
+up-ERA-20250717,upbit,1752742898283,2025-07-17 09:01:38.283,ERA,listing,1,BTC+KRW+USDT,upbit notice 5333,1752742898283,,"[거래] 칼데라(ERA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SYRUP-20250725,upbit,1753409991161,2025-07-25 02:19:51.161,SYRUP,listing,1,BTC+KRW+USDT,upbit notice 5363,1753409991161,,"[거래] 메이플파이낸스(SYRUP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HUMA-20250725,upbit,1753409992292,2025-07-25 02:19:52.292,HUMA,listing,0,BTC+USDT,upbit notice 5364,1753409992292,,"[Trade] Market Support for Huma Finance(HUMA) (BTC, USDT Market)"
+up-OP-20250728,upbit,1753676666068,2025-07-28 04:24:26.068,OP,listing,1,BTC+KRW+USDT,upbit notice 5368,1753676666068,,"[거래] 옵티미즘(OP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-TREE-20250728,binance,1753709411683,2025-07-28 13:30:11.683,TREE,launchpool,0,,binance 76da2c4b79994a27aa65725505a7bb23,1753709412933,1753709411683,Introducing Treehouse (TREE) on Binance HODLer Airdrops! Earn TREE With Retroactive BNB Simple Earn Subscriptions
+up-OMNI-20250729,upbit,1753779002462,2025-07-29 08:50:02.462,OMNI,listing,1,KRW,upbit notice 5375,1753779002462,,옴니네트워크(OMNI) KRW 마켓 디지털 자산 추가
+bi-TOWNS-20250804,binance,1754298775552,2025-08-04 09:12:55.552,TOWNS,launchpool,0,,binance 48614824082b4a7e99478827bdbadbc7,1754298777986,1754298775552,Introducing Towns (TOWNS) on Binance HODLer Airdrops! Earn TOWNS With Retroactive BNB Simple Earn Subscriptions
+bi-PROVE-20250805,binance,1754359157964,2025-08-05 01:59:17.964,PROVE,launchpool,0,,binance bbd0a134905646d485e35af4fdda3ee7,1754359160421,1754359157964,Introducing Succinct (PROVE) on Binance HODLer Airdrops! Earn PROVE With Retroactive BNB Simple Earn Subscriptions
+up-PROVE-20250806,upbit,1754450461933,2025-08-06 03:21:01.933,PROVE,listing,1,BTC+KRW+USDT,upbit notice 5394,1754450461933,,"[거래] 서싱트(PROVE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-IP-20250808,upbit,1754618982404,2025-08-08 02:09:42.404,IP,listing,1,BTC+KRW+USDT,upbit notice 5397,1754618982404,,"[거래] 스토리(IP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CYBER-20250812,upbit,1754983801982,2025-08-12 07:30:01.982,CYBER,listing,1,KRW+USDT,upbit notice 5409,1754983801982,,"[거래] 사이버(CYBER) KRW, USDT 마켓 디지털 자산 추가"
+bi-PLUME-20250818,binance,1755509766933,2025-08-18 09:36:06.933,PLUME,launchpool,0,,binance 82264d448a4e4c1abc29ec1df14509f7,1755509769726,1755509766933,Introducing Plume (PLUME) on Binance HODLer Airdrops! Earn PLUME With Retroactive BNB Simple Earn Subscriptions
+up-API3-20250819,upbit,1755588600934,2025-08-19 07:30:00.934,API3,listing,1,KRW+USDT,upbit notice 5429,1755588600934,,"[] 에이피아이쓰리(API3) KRW, USDT 마켓 디지털 자산 추가"
+up-AERO-20250822,upbit,1755822602181,2025-08-22 00:30:02.181,AERO,listing,1,BTC+KRW+USDT,upbit notice 5442,1755822602181,,"[거래] 에어로드롬파이낸스(AERO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-DOLO-20250827,binance,1756291402012,2025-08-27 10:43:22.012,DOLO,launchpool,0,,binance 2742ed6ae1034444875f397c7d4e6781,1756291404320,1756291402012,Introducing Dolomite (DOLO) on Binance HODLer Airdrops! Earn DOLO With Retroactive BNB Simple Earn Subscriptions
+up-TREE-20250828,upbit,1756357202639,2025-08-28 05:00:02.639,TREE,listing,1,BTC+KRW+USDT,upbit notice 5456,1756357202639,,"[거래] 트리하우스(TREE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-MITO-20250829,binance,1756458957261,2025-08-29 09:15:57.261,MITO,launchpool,0,,binance 292f47e6254144caa207a79d9edf2072,1756458959656,1756458957261,Introducing Mitosis (MITO) on Binance HODLer Airdrops! Earn MITO With Retroactive BNB Simple Earn Subscriptions
+bi-WLFI-20250901,binance,1756691345082,2025-09-01 01:49:05.082,WLFI,list,0,,binance 503b79756ba04a1cac0dfd6216958422,1756691347509,1756691345082,Binance Will List  World Liberty Financial (WLFI) with Seed Tag Applied
+up-WLFI-20250901,upbit,1756699751228,2025-09-01 04:09:11.228,WLFI,listing,1,BTC+KRW+USDT,upbit notice 5462,1756699751228,,"[거래] 월드리버티파이낸셜(WLFI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-SOMI-20250901,binance,1756717172790,2025-09-01 08:59:32.790,SOMI,launchpool,0,,binance cea79d16737f4ae8960645c50cfef442,1756717175215,1756717172790,Introducing Somnia (SOMI) on Binance HODLer Airdrops! Earn SOMI With Retroactive BNB Simple Earn Subscriptions
+bi-OPEN-20250905,binance,1757056711526,2025-09-05 07:18:31.526,OPEN,launchpool,0,,binance e2faef7fe18f4da68451b311973da10a,1757056714375,1757056711526,Introducing OpenLedger (OPEN) on Binance HODLer Airdrops! Earn OPEN With Retroactive BNB Simple Earn Subscriptions
+up-RED-20250905,upbit,1757058301319,2025-09-05 07:45:01.319,RED,listing,1,KRW,upbit notice 5486,1757058301319,,[거래] 레드스톤(RED) KRW 마켓 디지털 자산 추가
+bi-LINEA-20250908,binance,1757341569314,2025-09-08 14:26:09.314,LINEA,launchpool,0,,binance 366ed788034d439fb59be294a59126ab,1757341572460,1757341569314,Introducing Linea (LINEA) on Binance HODLer Airdrops! Earn LINEA With Retroactive BNB Simple Earn Subscriptions
+up-FLOCK-20250909,upbit,1757385600951,2025-09-09 02:40:00.951,FLOCK,listing,1,KRW,upbit notice 5494,1757385600951,,[] 플록(FLOCK) KRW 마켓 디지털 자산 추가
+up-WLD-20250909,upbit,1757413269722,2025-09-09 10:21:09.722,WLD,listing,1,BTC+KRW+USDT,upbit notice 5497,1757413269722,,"[] 월드코인(WLD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OPEN-20250910,upbit,1757478157351,2025-09-10 04:22:37.351,OPEN,listing,1,BTC+KRW+USDT,upbit notice 5498,1757478157351,,"[] 오픈렛저(OPEN) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-HOLO-20250910,binance,1757481119424,2025-09-10 05:11:59.424,HOLO,launchpool,0,,binance 0bb3a75e5f724419a91cad5f7b6c5e6d,1757481122402,1757481119424,Introducing Holoworld AI (HOLO) on Binance HODLer Airdrops! Earn HOLO With Retroactive BNB Simple Earn Subscriptions
+up-LINEA-20250910,upbit,1757490006300,2025-09-10 07:40:06.300,LINEA,listing,1,BTC+KRW+USDT,upbit notice 5503,1757490006300,,"[] 리네아(LINEA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HOLO-20250911,upbit,1757582626105,2025-09-11 09:23:46.105,HOLO,listing,1,BTC+KRW+USDT,upbit notice 5508,1757582626105,,"[] 홀로월드에이아이(HOLO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-PUMP-20250911,upbit,1757585727986,2025-09-11 10:15:27.986,PUMP,listing,1,KRW+USDT,upbit notice 5509,1757585727986,,"[] 펌프펀(PUMP) 신규 거래지원 안내 (KRW, USDT 마켓)"
+bi-PUMP-20250911,binance,1757590673797,2025-09-11 11:37:53.797,PUMP,list,0,,binance 94ab969a74a8480799d03934b4720411,1757590675339,1757590673797,Binance Will List Pump.fun (PUMP) with Seed Tag Applied
+bi-ZKC-20250912,binance,1757671053626,2025-09-12 09:57:33.626,ZKC,launchpool,0,,binance 51d8b9b9675a4bbdb5f963a09accd9e6,1757671057572,1757671053626,Introducing Boundless (ZKC) on Binance HODLer Airdrops! Earn ZKC With Retroactive BNB Simple Earn Subscriptions
+up-AVNT-20250915,upbit,1757903400903,2025-09-15 02:30:00.903,AVNT,listing,1,BTC+KRW+USDT,upbit notice 5519,1757903400903,,"아반티스(AVNT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-AVNT-20250915,binance,1757908021934,2025-09-15 03:47:01.934,AVNT,list,0,,binance 50ff03bc1d94471181887c43b930d3f0,1757908024865,1757908021934,Binance Will List Avantis (AVNT) with Seed Tag Applied
+up-ZKC-20250915,upbit,1757928300865,2025-09-15 09:25:00.865,ZKC,listing,1,BTC+KRW+USDT,upbit notice 5522,1757928300865,,"바운드리스(ZKC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-TOSHI-20250917,upbit,1758076223456,2025-09-17 02:30:23.456,TOSHI,listing,1,KRW+USDT,upbit notice 5526,1758076223456,,"토시(TOSHI) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-EUL-20250917,upbit,1758076224564,2025-09-17 02:30:24.564,EUL,listing,0,BTC+USDT,upbit notice 5527,1758076224564,,"[거래] 오일러(EUL), 플룸(PLUME) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-PLUME-20250917,upbit,1758076224564,2025-09-17 02:30:24.564,PLUME,listing,0,BTC+USDT,upbit notice 5527,1758076224564,,"[거래] 오일러(EUL), 플룸(PLUME) 신규 거래지원 안내 (BTC, USDT 마켓)"
+bi-BARD-20250917,binance,1758103070745,2025-09-17 09:57:50.745,BARD,launchpool,0,,binance d309275c430f4b59b66736783fe1c2cd,1758103076166,1758103070745,Introducing Lombard (BARD) on Binance HODLer Airdrops! Earn BARD With Retroactive BNB Simple Earn Subscriptions
+up-BARD-20250918,upbit,1758189007470,2025-09-18 09:50:07.470,BARD,listing,1,BTC+KRW+USDT,upbit notice 5536,1758189007470,,"롬바드(BARD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-LA-20250918,upbit,1758189751442,2025-09-18 10:02:31.442,LA,listing,1,KRW,upbit notice 5537,1758189751442,,라그랑주(LA) KRW 마켓 디지털 자산 추가
+up-ETHFI-20250919,upbit,1758251400905,2025-09-19 03:10:00.905,ETHFI,listing,0,BTC+USDT,upbit notice 5539,1758251400905,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-RESOLV-20250919,upbit,1758251400905,2025-09-19 03:10:00.905,RESOLV,listing,0,BTC+USDT,upbit notice 5539,1758251400905,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-INIT-20250919,upbit,1758251400905,2025-09-19 03:10:00.905,INIT,listing,0,BTC+USDT,upbit notice 5539,1758251400905,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-SPK-20250919,upbit,1758251400905,2025-09-19 03:10:00.905,SPK,listing,0,BTC+USDT,upbit notice 5539,1758251400905,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+bi-0G-20250921,binance,1758445097740,2025-09-21 08:58:17.740,0G,launchpool,0,,binance e7b441acff484d25a1120f8ae7ce6e54,1758445105015,1758445097740,Introducing 0G (0G) on Binance HODLer Airdrops! Earn 0G With Retroactive BNB Simple Earn Subscriptions
+up-SUN-20250922,upbit,1758508201022,2025-09-22 02:30:01.022,SUN,listing,1,KRW+USDT,upbit notice 5549,1758508201022,,"썬(SUN) KRW, USDT 마켓 디지털 자산 추가"
+up-0G-20250922,upbit,1758516600969,2025-09-22 04:50:00.969,0G,listing,1,BTC+KRW+USDT,upbit notice 5551,1758516600969,,"제로지(0G) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-HEMI-20250923,binance,1758604157058,2025-09-23 05:09:17.058,HEMI,launchpool,0,,binance b978b48e31ef4b33886ef59c4d15c733,1758604161666,1758604157058,Introducing Hemi (HEMI) on Binance HODLer Airdrops! Earn HEMI With Retroactive BNB Simple Earn Subscriptions
+bi-XPL-20250924,binance,1758700804069,2025-09-24 08:00:04.069,XPL,launchpool,0,,binance b00f28d55c924614b1953484c64dd6f9,1758700808183,1758700804069,Introducing Plasma (XPL) on Binance HODLer Airdrops! Earn XPL With Retroactive BNB Simple Earn Subscriptions
+up-FLUID-20250924,upbit,1758701400847,2025-09-24 08:10:00.847,FLUID,listing,1,BTC+KRW+USDT,upbit notice 5570,1758701400847,,"플루이드(FLUID) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-IN-20250924,upbit,1758701401938,2025-09-24 08:10:01.938,IN,listing,0,BTC+USDT,upbit notice 5571,1758701401938,,"[거래] 인피닛(IN) BTC, USDT 마켓, 비쓰리(B3) USDT 마켓 신규 거래지원 안내"
+up-XPL-20250925,upbit,1758765438576,2025-09-25 01:57:18.576,XPL,listing,1,BTC+KRW+USDT,upbit notice 5572,1758765438576,,"플라즈마(XPL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-MIRA-20250925,binance,1758794403425,2025-09-25 10:00:03.425,MIRA,launchpool,0,,binance 149617ae89a64ca4ac71ed2d296ab4e6,1758794408569,1758794403425,Introducing Mira (MIRA) on Binance HODLer Airdrops! Earn MIRA With Retroactive BNB Simple Earn Subscriptions
+bi-FF-20250926,binance,1758873162488,2025-09-26 07:52:42.488,FF,launchpool,0,,binance 91b1298d151a4803b99720518751a95b,1758873166885,1758873162488,Introducing Falcon Finance (FF) on Binance HODLer Airdrops! Earn FF With Retroactive BNB Simple Earn Subscriptions
+up-MIRA-20250926,upbit,1758879077492,2025-09-26 09:31:17.492,MIRA,listing,1,BTC+KRW+USDT,upbit notice 5585,1758879077492,,"미라네트워크(MIRA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-EDEN-20250929,binance,1759134637707,2025-09-29 08:30:37.707,EDEN,launchpool,0,,binance feec6071453d4433bf251e8e17438c7c,1759134644917,1759134637707,Introducing OpenEden (EDEN) on Binance HODLer Airdrops! Earn EDEN With Retroactive BNB Simple Earn Subscriptions
+up-SUPER-20250929,upbit,1759136031889,2025-09-29 08:53:51.889,SUPER,listing,1,BTC+KRW+USDT,upbit notice 5589,1759136031889,,"슈퍼버스(SUPER) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ORDER-20250929,upbit,1759136044980,2025-09-29 08:54:04.980,ORDER,listing,0,BTC+USDT,upbit notice 5590,1759136044980,,"[거래] 오덜리(ORDER) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-FF-20250929,upbit,1759138473625,2025-09-29 09:34:33.625,FF,listing,1,KRW+USDT,upbit notice 5592,1759138473625,,"[거래] 팔콘파이낸스(FF) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-SOMI-20251001,upbit,1759292782187,2025-10-01 04:26:22.187,SOMI,listing,1,BTC+KRW+USDT,upbit notice 5599,1759292782187,,"솜니아(SOMI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-2Z-20251002,upbit,1759364131284,2025-10-02 00:15:31.284,2Z,listing,1,BTC+KRW+USDT,upbit notice 5606,1759364131284,,"더블제로(2Z) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-2Z-20251002,binance,1759375105856,2025-10-02 03:18:25.856,2Z,launchpool,0,,binance ce383a4cd22743109da5c7f050457089,1759375110162,1759375105856,Introducing DoubleZero (2Z) on Binance HODLer Airdrops! Earn 2Z With Retroactive BNB Simple Earn Subscriptions
+bi-MORPHO-20251003,binance,1759485107646,2025-10-03 09:51:47.646,MORPHO,launchpool,0,,binance d625623188cf455ea2fea7cc48dcabfb,1759485112537,1759485107646,Introducing Morpho (MORPHO) on Binance HODLer Airdrops! Earn MORPHO With Retroactive BNB Simple Earn Subscriptions
+bi-ASTER-20251006,binance,1759736929954,2025-10-06 07:48:49.954,ASTER,list,0,,binance ff209dd797b2418198c312a1a266e73a,1759736933922,1759736929954,Binance Will List Aster (ASTER) with Seed Tag Applied
+up-DOOD-20251007,upbit,1759811701108,2025-10-07 04:35:01.108,DOOD,listing,1,KRW+USDT,upbit notice 5624,1759811701108,,"두들즈(DOOD) 신규 거래지원 안내 (KRW, USDT 마켓)"
+bi-WAL-20251010,binance,1760062881098,2025-10-10 02:21:21.098,WAL,launchpool,0,,binance 0c86561f0863419ca441b2a4c96e790d,1760062886966,1760062881098,Introducing Walrus (WAL) on Binance HODLer Airdrops! Earn WAL With Retroactive BNB Simple Earn Subscriptions
+up-IN-20251010,upbit,1760076000893,2025-10-10 06:00:00.893,IN,listing,1,KRW,upbit notice 5628,1760076000893,,인피닛(IN) KRW 마켓 디지털 자산 추가
+bi-EUL-20251013,binance,1760347368185,2025-10-13 09:22:48.185,EUL,launchpool,0,,binance 7d38f20e2d1e456dba84352d9284699e,1760347370734,1760347368185,Introducing Euler (EUL) on Binance HODLer Airdrops! Earn EUL With Retroactive BNB Simple Earn Subscriptions
+bi-ENSO-20251014,binance,1760410712966,2025-10-14 02:58:32.966,ENSO,launchpool,0,,binance 79ea046281db4d478a5f95049bd6546b,1760410719029,1760410712966,Introducing Enso (ENSO) on Binance HODLer Airdrops! Earn ENSO With Retroactive BNB Simple Earn Subscriptions
+bi-YB-20251014,binance,1760435187057,2025-10-14 09:46:27.057,YB,launchpool,0,,binance 8b48c0db0eeb472ab0314377938af2dc,1760435192437,1760435187057,Introducing Yield Basis (YB) on Binance HODLer Airdrops! Earn YB With Retroactive BNB Simple Earn Subscriptions
+up-YGG-20251015,upbit,1760504400827,2025-10-15 05:00:00.827,YGG,listing,1,KRW+USDT,upbit notice 5644,1760504400827,,"[거래] 일드길드게임즈(YGG) KRW, USDT 마켓 디지털 자산 추가"
+up-ZORA-20251017,upbit,1760668200903,2025-10-17 02:30:00.903,ZORA,listing,1,BTC+KRW+USDT,upbit notice 5648,1760668200903,,"[거래] 조라(ZORA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ZBT-20251017,upbit,1760691607062,2025-10-17 09:00:07.062,ZBT,listing,1,BTC+KRW+USDT,upbit notice 5654,1760691607062,,"[거래] 제로베이스(ZBT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BIO-20251020,upbit,1760942101740,2025-10-20 06:35:01.740,BIO,listing,1,BTC+KRW+USDT,upbit notice 5662,1760942101740,,"[거래] 바이오프로토콜(BIO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-TURTLE-20251021,binance,1761033409816,2025-10-21 07:56:49.816,TURTLE,launchpool,0,,binance d5e4381605934bb98919bf542d3d6afe,1761033414949,1761033409816,Introducing Turtle (TURTLE) on Binance HODLer Airdrops! Earn TURTLE With Retroactive BNB Simple Earn Subscriptions
+up-CPOOL-20251022,upbit,1761110400897,2025-10-22 05:20:00.897,CPOOL,listing,1,BTC+KRW+USDT,upbit notice 5671,1761110400897,,"[거래] 클리어풀(CPOOL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ORDER-20251024,upbit,1761286500987,2025-10-24 06:15:00.987,ORDER,listing,1,KRW,upbit notice 5681,1761286500987,,[거래] 오덜리(ORDER) KRW 마켓 디지털 자산 추가
+up-KERNEL-20251028,upbit,1761634800951,2025-10-28 07:00:00.951,KERNEL,listing,1,KRW,upbit notice 5693,1761634800951,,[거래] 커널다오(KERNEL) KRW 마켓 디지털 자산 추가
+up-ENSO-20251029,upbit,1761719457092,2025-10-29 06:30:57.092,ENSO,listing,1,BTC+KRW+USDT,upbit notice 5697,1761719457092,,"[Trade] Market Support for Enso(ENSO) (KRW, BTC, USDT Market)"
+bi-KITE-20251031,binance,1761898168970,2025-10-31 08:09:28.970,KITE,launchpool,0,,binance 48da65d095eb44e093d856948552c402,1761898172698,1761898168970,"Introducing Kite (KITE) on Binance Launchpool! Farm KITE by Locking BNB, FDUSD and USDC"
+up-KITE-20251103,upbit,1762157482263,2025-11-03 08:11:22.263,KITE,listing,1,BTC+KRW+USDT,upbit notice 5716,1762157482263,,"[Trade] Market Support for Kite(KITE) (KRW, BTC, USDT Market)"
+bi-MMT-20251103,binance,1762157651430,2025-11-03 08:14:11.430,MMT,launchpool,0,,binance 105591654043469c97c4d545cbed182e,1762157654910,1762157651430,Introducing Momentum (MMT) on Binance HODLer Airdrops! Earn MMT With Retroactive BNB Simple Earn Subscriptions
+up-MMT-20251104,upbit,1762248900798,2025-11-04 09:35:00.798,MMT,listing,0,BTC+USDT,upbit notice 5722,1762248900798,,"[거래] 모멘텀(MMT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-TRUST-20251105,upbit,1762332257114,2025-11-05 08:44:17.114,TRUST,listing,1,BTC+KRW+USDT,upbit notice 5727,1762332257114,,"[거래] 인튜이션(TRUST) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-SAPIEN-20251106,binance,1762404341669,2025-11-06 04:45:41.669,SAPIEN,launchpool,0,,binance 55ba4e6b3da34b50a637a6000a13a46b,1762404346640,1762404341669,Introducing Sapien (SAPIEN) on Binance HODLer Airdrops! Earn SAPIEN With Retroactive BNB Simple Earn Subscriptions
+bi-ALLO-20251111,binance,1762837110748,2025-11-11 04:58:30.748,ALLO,launchpool,0,,binance ea6c4d237ad14eb38169221c01fbd992,1762837114916,1762837110748,Introducing Allora (ALLO) on Binance HODLer Airdrops! Earn ALLO With Retroactive BNB Simple Earn Subscriptions
+bi-BANK-20251113,binance,1763028026501,2025-11-13 10:00:26.501,BANK,list,0,,binance fd835b4cd95f4af89c461070994e684d,1763028030247,1763028026501,Binance Will List Lorenzo Protocol (BANK) and Meteora (MET) with Seed Tag Applied
+bi-MET-20251113,binance,1763028026501,2025-11-13 10:00:26.501,MET,list,0,,binance fd835b4cd95f4af89c461070994e684d,1763028030247,1763028026501,Binance Will List Lorenzo Protocol (BANK) and Meteora (MET) with Seed Tag Applied
+up-MET2-20251118,upbit,1763446800968,2025-11-18 06:20:00.968,MET2,listing,1,BTC+KRW+USDT,upbit notice 5769,1763446800968,,"[거래] 메테오라(MET2) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MON-20251124,upbit,1763974893478,2025-11-24 09:01:33.478,MON,listing,1,BTC+KRW+USDT,upbit notice 5790,1763974893478,,"[거래] 모나드(MON) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-PLUME-20251126,upbit,1764135003305,2025-11-26 05:30:03.305,PLUME,listing,1,KRW,upbit notice 5796,1764135003305,,[거래] 플룸(PLUME) KRW 마켓 디지털 자산 추가
+bi-AT-20251127,binance,1764232698399,2025-11-27 08:38:18.399,AT,launchpool,0,,binance b0c65316e2bc4878838852b16291d07b,1764232701846,1764232698399,Introducing APRO (AT) on Binance HODLer Airdrops! Earn AT With Retroactive BNB Simple Earn Subscriptions
+up-WET-20251215,upbit,1765782001537,2025-12-15 07:00:01.537,WET,listing,1,BTC+KRW+USDT,upbit notice 5860,1765782001537,,"[거래] 휴미디파이(WET) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-YB-20251226,upbit,1766722501231,2025-12-26 04:15:01.231,YB,listing,0,BTC+USDT,upbit notice 5884,1766722501231,,"[거래] 일드베이시스(YB) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-ZKP-20251226,upbit,1766729983644,2025-12-26 06:19:43.644,ZKP,listing,1,BTC+KRW+USDT,upbit notice 5885,1766729983644,,"[Trade] Market Support for zkPass(ZKP) (KRW, BTC, USDT Market)"
+up-XAUT-20260101,upbit,1767240001137,2026-01-01 04:00:01.137,XAUT,listing,1,BTC+KRW+USDT,upbit notice 5900,1767240001137,,"[Trade] Market Support for Tether Gold(XAUT) (KRW, BTC, USDT Market)"
+bi-BREV-20260105,binance,1767607454724,2026-01-05 10:04:14.724,BREV,launchpool,0,,binance 59a69279ee4148d5b267934a92319d33,1767607458685,1767607454724,Introducing Brevis (BREV) on Binance HODLer Airdrops! Earn BREV With Retroactive BNB Simple Earn Subscriptions
+up-ZK-20260106,upbit,1767684615822,2026-01-06 07:30:15.822,ZK,listing,1,BTC+KRW+USDT,upbit notice 5913,1767684615822,,"[거래] 지케이싱크(ZK) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BREV-20260107,upbit,1767752401601,2026-01-07 02:20:01.601,BREV,listing,1,BTC+KRW+USDT,upbit notice 5914,1767752401601,,"[거래] 브레비스(BREV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-ZKP-20260107,binance,1767782346580,2026-01-07 10:39:06.580,ZKP,list,0,,binance 51881f9d018242ce80bed6ce015de2a7,1767782349681,1767782346580,Binance Will List 币安人生 (币安人生) and zkPass (ZKP) with Seed Tag Applied
+bi-FOGO-20260112,binance,1768222253294,2026-01-12 12:50:53.294,FOGO,list,0,,binance 4ba222e6a62e4544a408ff1689682404,1768222256648,1768222253294,Binance Will List Fogo (FOGO) with Seed Tag Applied
+bi-SENT-20260122,binance,1769059554238,2026-01-22 05:25:54.238,SENT,list,0,,binance 85af9e52f60547dd8f7b67fd3dc2f7b4,1769059557987,1769059554238,Binance Will List Sentient (SENT) with Seed Tag Applied
+up-ELSA-20260122,upbit,1769059801212,2026-01-22 05:30:01.212,ELSA,listing,1,BTC+KRW+USDT,upbit notice 5953,1769059801212,,"[거래] 헤이엘사(ELSA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SENT-20260129,upbit,1769667308365,2026-01-29 06:15:08.365,SENT,listing,1,BTC+KRW+USDT,upbit notice 5973,1769667308365,,"[Trade] Market Support for Sentient(SENT) (KRW, BTC, USDT Market)"
+bi-ZAMA-20260202,binance,1770006523224,2026-02-02 04:28:43.224,ZAMA,list,0,,binance c411646abd94488bba084537c5563beb,1770006527181,1770006523224,Binance Will List Zama (ZAMA) with Seed Tag Applied
+up-BIRB-20260203,upbit,1770102001149,2026-02-03 07:00:01.149,BIRB,listing,1,BTC+KRW+USDT,upbit notice 5990,1770102001149,,"[거래] 문버드(BIRB) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-ESP-20260212,binance,1770881303176,2026-02-12 07:28:23.176,ESP,list,0,,binance c8f9e4e1e7de458482a2af3cf64c9093,1770881309185,1770881303176,Binance Will List Espresso (ESP) with Seed Tag Applied
+up-TAO-20260216,upbit,1771218001137,2026-02-16 05:00:01.137,TAO,listing,1,BTC+KRW+USDT,upbit notice 6021,1771218001137,,"비트텐서(TAO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AZTEC-20260220,upbit,1771563600911,2026-02-20 05:00:00.911,AZTEC,listing,1,BTC+KRW+USDT,upbit notice 6025,1771563600911,,"아즈텍(AZTEC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SKR-20260224,upbit,1771909200833,2026-02-24 05:00:00.833,SKR,listing,1,BTC+KRW+USDT,upbit notice 6037,1771909200833,,"시커(SKR) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ESP-20260224,upbit,1771913044887,2026-02-24 06:04:04.887,ESP,listing,1,BTC+KRW+USDT,upbit notice 6038,1771913044887,,"[거래] 에스프레소(ESP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CFG-20260226,upbit,1772074800766,2026-02-26 03:00:00.766,CFG,listing,1,BTC+KRW+USDT,upbit notice 6043,1772074800766,,"[거래] 센트리퓨즈(CFG) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-OPN-20260302,binance,1772455551819,2026-03-02 12:45:51.819,OPN,launchpool,0,,binance d5810276f8c44fa7ade2b93746cd6a0a,1772455554517,1772455551819,"Introducing Opinion (OPN) on Binance Launchpool! Farm OPN by Locking BNB, USDC, U, and USD1"
+up-EDGE-20260304,upbit,1772603401400,2026-03-04 05:50:01.400,EDGE,listing,1,BTC+KRW+USDT,third-party table,,,"디피니티브(EDGE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-ROBO-20260304,binance,1772629994452,2026-03-04 13:13:14.452,ROBO,list,0,,binance 82c9c8166a2a434681c20a23a346a5b8,1772629997173,1772629994452,Binance Will List Fabric Protocol (ROBO) with Seed Tag Applied
+up-ICP-20260311,upbit,1773208801306,2026-03-11 06:00:01.306,ICP,listing,1,BTC+KRW+USDT,upbit notice 6069,1773208801306,,"[거래] 인터넷컴퓨터(ICP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-NIGHT-20260311,binance,1773228681283,2026-03-11 11:31:21.283,NIGHT,launchpool,0,,binance e4af642d375846d793615f1a51f6ad77,1773228684121,1773228681283,Introducing Midnight (NIGHT) on Binance HODLer Airdrops! Earn NIGHT With Retroactive BNB Simple Earn Subscriptions
+bi-KAT-20260313,binance,1773366336337,2026-03-13 01:45:36.337,KAT,list,0,,binance 01f1ef18ab314cc78cd3744760e4dc1f,1773366338635,1773366336337,Binance Will List Katana (KAT) with Seed Tag Applied
+bi-CFG-20260316,binance,1773656559260,2026-03-16 10:22:39.260,CFG,list,0,,binance bcd4473a511948bf8b305f0f6a695313,1773656561731,1773656559260,Binance Will List Centrifuge (CFG) with Seed Tag Applied
+bi-ROBO-20260318,binance,1773804614268,2026-03-18 03:30:14.268,ROBO,launchpool,0,,binance 20ac487755434d559568552e9812cbf0,1773804616248,1773804614268,Introducing Fabric Protocol (ROBO) on Binance HODLer Airdrops! Earn ROBO With Retroactive BNB Simple Earn Subscriptions
+up-ETHFI-20260319,upbit,1773888601108,2026-03-19 02:50:01.108,ETHFI,listing,1,KRW,upbit notice 6079,1773888601108,,[거래] 이더파이(ETHFI) KRW 마켓 디지털 자산 추가
+up-KAT-20260326,upbit,1774512470986,2026-03-26 08:07:50.986,KAT,listing,1,BTC+KRW+USDT,upbit notice 6097,1774512470986,,"[Trade] Market Support for Katana Network(KAT) (KRW, BTC, USDT Market)"
+up-SKY-20260331,upbit,1774924201809,2026-03-31 02:30:01.809,SKY,listing,1,KRW+USDT,upbit notice 6102,1774924201809,,"[거래] 스카이프로토콜(SKY), 유에스디에스(USDS) KRW, USDT 마켓 디지털 자산 추가"
+up-CC-20260414,upbit,1776142800869,2026-04-14 05:00:00.869,CC,listing,1,BTC+KRW+USDT,upbit notice 6144,1776142800869,,"캔톤(CC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ZAMA-20260414,upbit,1776152920926,2026-04-14 07:48:40.926,ZAMA,listing,1,BTC+KRW+USDT,upbit notice 6146,1776152920926,,"[Trade] Market Support for Zama(ZAMA) (KRW, BTC, USDT Market)"
+up-SOON-20260417,upbit,1776402003151,2026-04-17 05:00:03.151,SOON,listing,1,KRW,upbit notice 6150,1776402003151,,[거래] 쑨(SOON) KRW 마켓 디지털 자산 추가
+up-PIEVERSE-20260420,upbit,1776661200823,2026-04-20 05:00:00.823,PIEVERSE,listing,1,BTC+KRW+USDT,upbit notice 6154,1776661200823,,"[거래] 파이버스(PIEVERSE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CHIP-20260421,upbit,1776752184574,2026-04-21 06:16:24.574,CHIP,listing,1,BTC+KRW+USDT,upbit notice 6158,1776752184574,,"[Trade] 유에스디에이아이(CHIP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-CHIP-20260421,binance,1776772832132,2026-04-21 12:00:32.132,CHIP,list,0,,binance fd57a395639b466ab8bfc792670c679d,1776772835716,1776772832132,Binance Will List Chip (CHIP) with Seed Tag Applied
+up-SPK-20260423,upbit,1776910800866,2026-04-23 02:20:00.866,SPK,listing,1,KRW,upbit notice 6162,1776910800866,,[거래] 스파크(SPK) KRW 마켓 디지털 자산 추가
+up-XCN-20260427,upbit,1777266000848,2026-04-27 05:00:00.848,XCN,listing,1,KRW+USDT,upbit notice 6171,1777266000848,,"[Trade] Market Support for Onyxcoin(XCN) (KRW, USDT Market)"
+up-PRL-20260427,upbit,1777271400780,2026-04-27 06:30:00.780,PRL,listing,1,BTC+KRW+USDT,upbit notice 6173,1777271400780,,"[거래] 펄(PRL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BLEND-20260429,upbit,1777429411854,2026-04-29 02:23:31.854,BLEND,listing,1,BTC+KRW+USDT,upbit notice 6178,1777429411854,,"[Trade] Market Support for Fluent(BLEND) (KRW, BTC, USDT Market)"
+up-MEGA-20260430,upbit,1777516206690,2026-04-30 02:30:06.690,MEGA,listing,1,BTC+KRW+USDT,upbit notice 6184,1777516206690,,"[거래] 메가이더(MEGA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-MEGA-20260430,binance,1777540049704,2026-04-30 09:07:29.704,MEGA,list,0,,binance 506a7482e6b94bc58f3e275cb15c2861,1777540053032,1777540049704,Binance Will List MegaETH (MEGA) with Seed Tag Applied
+up-WIF-20260506,upbit,1778043600961,2026-05-06 05:00:00.961,WIF,listing,1,BTC+KRW+USDT,upbit notice 6197,1778043600961,,"[거래] 도그위프햇(WIF) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-B3-20260507,upbit,1778125800866,2026-05-07 03:50:00.866,B3,listing,1,KRW,upbit notice 6201,1778125800866,,[거래] 비쓰리(B3) KRW 마켓 디지털 자산 추가
+up-PROS-20260508,upbit,1778232601140,2026-05-08 09:30:01.140,PROS,listing,1,BTC+KRW+USDT,upbit notice 6207,1778232601140,,"[거래] 파로스(PROS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-VVV-20260512,upbit,1778562000973,2026-05-12 05:00:00.973,VVV,listing,1,BTC+KRW+USDT,upbit notice 6215,1778562000973,,"베니스토큰(VVV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-UP2-20260513,upbit,1778664441533,2026-05-13 09:27:21.533,UP2,listing,1,BTC+KRW+USDT,upbit notice 6218,1778664441533,,"[거래] 슈퍼폼(UP2) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-AIGENSYN-20260514,binance,1778752803676,2026-05-14 10:00:03.676,AIGENSYN,list,0,,binance 71f44e5e014c445697bb6a6f70315e35,1778752806529,1778752803676,Binance Will List Gensyn (AIGENSYN) with Seed Tag Applied
+up-IRYS-20260515,upbit,1778834467979,2026-05-15 08:41:07.979,IRYS,listing,1,BTC+KRW+USDT,upbit notice 6222,1778834467979,,"[Trade] Market Support for Irys(IRYS) (KRW, BTC, USDT Market)"
+up-TRAC-20260518,upbit,1779080842350,2026-05-18 05:07:22.350,TRAC,listing,1,BTC+KRW+USDT,upbit notice 6226,1779080842350,,"[거래] 오리진트레일(TRAC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-AIGENSYN-20260521,binance,1779361202869,2026-05-21 11:00:02.869,AIGENSYN,launchpool,0,,binance 8c6cfaeddbd04f1595f658ac1dfbd0e7,1779361204288,1779361202869,Introducing Gensyn (AIGENSYN) on Binance HODLer Airdrops! Earn AIGENSYN With Retroactive BNB Simple Earn Subscriptions
+bi-GENIUS-20260522,binance,1779434315961,2026-05-22 07:18:35.961,GENIUS,list,0,,binance 4de6272354be421ba51ea042fd273a8d,1779434318754,1779434315961,Binance Will List Genius Terminal (GENIUS) and OpenGradient (OPG) with Seed Tag Applied
+bi-OPG-20260522,binance,1779434315961,2026-05-22 07:18:35.961,OPG,list,0,,binance 4de6272354be421ba51ea042fd273a8d,1779434318754,1779434315961,Binance Will List Genius Terminal (GENIUS) and OpenGradient (OPG) with Seed Tag Applied
+bi-GENIUS-20260529,binance,1780041603554,2026-05-29 08:00:03.554,GENIUS,launchpool,0,,binance 455eedc320bd43e28e2326f58d4aac2a,1780041606465,1780041603554,Introducing Genius Terminal (GENIUS) on Binance HODLer Airdrops! Earn GENIUS With Retroactive BNB Simple Earn Subscriptions
+up-IO-20260529,upbit,1780045200893,2026-05-29 09:00:00.893,IO,listing,1,KRW,upbit notice 6255,1780045200893,,[거래] 아이오넷(IO) KRW 마켓 디지털 자산 추가
+up-SLX-20260601,upbit,1780281900901,2026-06-01 02:45:00.901,SLX,listing,1,BTC+KRW+USDT,upbit notice 6258,1780281900901,,"[Trade] Market Support for Solstice(SLX) (KRW, BTC, USDT Market)"
+up-BABY-20260605,upbit,1780651801093,2026-06-05 09:30:01.093,BABY,listing,1,KRW,upbit notice 6274,1780651801093,,[거래] 바빌론(BABY) KRW 마켓 디지털 자산 추가
+up-CTR-20260609,upbit,1780972203138,2026-06-09 02:30:03.138,CTR,listing,0,BTC+USDT,upbit notice 6282,1780972203138,,"[Trade] Market Support for Citrea(CTR) (BTC, USDT Market)"
+up-OPG-20260615,upbit,1781515805306,2026-06-15 09:30:05.306,OPG,listing,0,BTC+USDT,upbit notice 6293,1781515805306,,"[Trade] Market Support for OpenGradient(OPG) (BTC, USDT Market)"
+up-SPX-20260616,upbit,1781575949399,2026-06-16 02:12:29.399,SPX,listing,1,BTC+KRW+USDT,upbit notice 6294,1781575949399,,"[거래] 에스피엑스6900(SPX) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-RE-20260618,binance,1781776041424,2026-06-18 09:47:21.424,RE,list,0,,binance 4f90bec2f7984f71aaa9465830b1c6a6,1781776044613,1781776041424,Binance Will List Re (RE) with Seed Tag Applied
+up-RE-20260619,upbit,1781859604079,2026-06-19 09:00:04.079,RE,listing,1,BTC+KRW+USDT,upbit notice 6303,1781859604079,,"[거래] 리(RE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ARX-20260623,upbit,1782180001762,2026-06-23 02:00:01.762,ARX,listing,1,BTC+KRW+USDT,upbit notice 1998772446,1782180001762,,"[거래] 아르키움(ARX) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AI-20260630,upbit,1782788456571,2026-06-30 03:00:56.571,AI,listing,1,BTC+KRW+USDT,upbit notice 1166830032,1782788456571,,"[거래] 젠신(AI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-OPG-20260630,binance,1782795603128,2026-06-30 05:00:03.128,OPG,launchpool,0,,binance b026c9829d28459cb1f1a95000960a08,1782795605531,1782795603128,Introducing OpenGradient (OPG) on Binance HODLer Airdrops! Earn OPG With Retroactive BNB Simple Earn Subscriptions
+up-MPLX-20260703,upbit,1783047602304,2026-07-03 03:00:02.304,MPLX,listing,0,BTC+USDT,upbit notice 1299686817,1783047602304,,"[거래] 메타플렉스(MPLX), 넥서스(NEX) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-NEX-20260703,upbit,1783047602304,2026-07-03 03:00:02.304,NEX,listing,0,BTC+USDT,upbit notice 1299686817,1783047602304,,"[거래] 메타플렉스(MPLX), 넥서스(NEX) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-OPG-20260707,upbit,1783399189509,2026-07-07 04:39:49.509,OPG,listing,1,KRW,upbit notice 1966589163,1783399189509,,[거래] 오픈그라디언트(OPG) KRW 마켓 디지털 자산 추가
+up-DRV-20260714,upbit,1784006105262,2026-07-14 05:15:05.262,DRV,listing,1,BTC+KRW+USDT,upbit notice 1824506959,1784006105262,,"[거래] 디라이브(DRV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+bi-AERO-20260717,binance,1784273401964,2026-07-17 07:30:01.964,AERO,list,0,,binance 1631198cd282431bbb5fbd333106a413,1784273405630,1784273401964,Binance Will List Aerodrome (AERO) with Seed Tag Applied
+up-MORPHO-20260725,upbit,1784965229409,2026-07-25 07:40:29.409,MORPHO,listing,1,KRW,upbit notice 578538688,1784965229409,,[거래] 모포(MORPHO) KRW 마켓 디지털 자산 추가
+up-EUL-20260726,upbit,1785027363326,2026-07-26 00:56:03.326,EUL,listing,1,KRW,upbit notice 1687861729,1785027363326,,[거래] 오일러(EUL) KRW 마켓 디지털 자산 추가
+up-GEOD-20260727,upbit,1785122542543,2026-07-27 03:22:22.543,GEOD,listing,1,BTC+KRW+USDT,upbit notice 1891595753,1785122542543,,"[거래] 지오드넷(GEOD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-META2-20260729,upbit,1785298589986,2026-07-29 04:16:29.986,META2,listing,1,BTC+KRW+USDT,upbit notice 1087739214,1785298589986,,"[거래] 메타다오(META2) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CFX-20260731,upbit,1785474009102,2026-07-31 05:00:09.102,CFX,listing,1,BTC+KRW+USDT,upbit notice 363926148,1785474009102,,"[거래] 콘플럭스(CFX) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HOME-20260804,upbit,1785817818375,2026-08-04 04:30:18.375,HOME,listing,1,KRW+USDT,upbit notice 1129388133,1785817818375,,"[거래] 디파이앱(HOME) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-QUID-20260804,upbit,1785837605795,2026-08-04 10:00:05.795,QUID,listing,1,BTC+KRW+USDT,upbit notice 319415357,1785837605795,,"[거래] 스퀴드(QUID) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-GRVT-20260805,upbit,1785904952896,2026-08-05 04:42:32.896,GRVT,listing,1,BTC+KRW+USDT,upbit notice 551269062,1785904952896,,"[거래] 그래비티토큰(GRVT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CAP-20260806,upbit,1785981316648,2026-08-06 01:55:16.648,CAP,listing,1,BTC+KRW+USDT,upbit notice 1518829904,1785981316648,,"[거래] 캡(CAP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-KMNO-20260807,upbit,1786068586418,2026-08-07 02:09:46.418,KMNO,listing,1,KRW,upbit notice 1908054133,1786068586418,,[거래] 카미노파이낸스(KMNO) KRW 마켓 디지털 자산 추가
+up-BSB-20260807,upbit,1786071318578,2026-08-07 02:55:18.578,BSB,listing,1,BTC+KRW+USDT,upbit notice 1766002002,1786071318578,,"[거래] 블록스트리트(BSB) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-DOS-20260811,upbit,1786415437436,2026-08-11 02:30:37.436,DOS,listing,1,BTC+KRW+USDT,upbit notice 1478681589,1786415437436,,"[거래] 댑오에스(DOS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-PROM-20260812,upbit,1786500700360,2026-08-12 02:11:40.360,PROM,listing,1,KRW+USDT,upbit notice 1408465020,1786500700360,,"[거래] 프롬(PROM) KRW, USDT 마켓 디지털 자산 추가"
+up-CRV-20260821,upbit,1787278962428,2026-08-21 02:22:42.428,CRV,listing,1,KRW+USDT,upbit notice 851252575,1787278962428,,"[거래] 커브(CRV) KRW, USDT 마켓 디지털 자산 추가"
+up-NEXO-20260821,upbit,1787307571227,2026-08-21 10:19:31.227,NEXO,listing,0,USDT,upbit notice 898944907,1787307571227,,[거래] 넥소(NEXO) 신규 거래지원 안내 (USDT 마켓)
+up-FOLD-20260823,upbit,1787447650614,2026-08-23 01:14:10.614,FOLD,listing,1,BTC+KRW+USDT,upbit notice 541763149,1787447650614,,"[거래] 인터폴드(FOLD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-LIT-20260824,upbit,1787538883126,2026-08-24 02:34:43.126,LIT,listing,1,KRW,upbit notice 456113451,1787538883126,,[거래] 라이터(LIT) KRW 마켓 디지털 자산 추가
+up-NCT-20260826,upbit,1787740337557,2026-08-26 10:32:17.557,NCT,listing,1,KRW,upbit notice 1975727596,1787740337557,,[거래] 폴리스웜(NCT) KRW 마켓 디지털 자산 추가
+bi-MARSCOIN-20260904,binance,1788516901870,2026-09-04 10:15:01.870,MARSCOIN,list,0,,binance c2eaa763831745b2b1701dab45e20225,1788516904429,1788516901870,Binance Will List MarsCoin (MARSCOIN) with Seed Tag Applied
+up-CP-20260908,upbit,1788837705400,2026-09-08 03:21:45.400,CP,listing,1,BTC+KRW+USDT,third-party table,,,"클러스터프로토콜(CP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HEMI-20260908,upbit,1788863133400,2026-09-08 10:25:33.400,HEMI,listing,0,BTC+USDT,third-party table,,,"헤미(HEMI), 유즈리스(USELESS) 신규 거래지원 안내 (BTC, USDT 마켓) (헤미(HEMI) 거래지원 취소 안내)"
+up-USELESS-20260908,upbit,1788863133400,2026-09-08 10:25:33.400,USELESS,listing,0,BTC+USDT,third-party table,,,"헤미(HEMI), 유즈리스(USELESS) 신규 거래지원 안내 (BTC, USDT 마켓) (헤미(HEMI) 거래지원 취소 안내)"
+up-REZ-20260910,upbit,1789014605602,2026-09-10 04:30:05.602,REZ,listing,0,USDT,upbit notice 26668186,1789014605602,,[거래] 렌조(REZ) 신규 거래지원 안내 (USDT 마켓)
+bi-HYPE-20260924,binance,1790235038608,2026-09-24 07:30:38.608,HYPE,list,0,,binance d49de208bb6d4a26b02677d7c3d89b5d,1790235041127,1790235038608,Binance Will List Hyperliquid (HYPE) with Seed Tag Applied
+up-CASHCAT-20260928,upbit,1790573225400,2026-09-28 05:27:05.400,CASHCAT,listing,1,BTC+KRW+USDT,third-party table,,,"캐시캣(CASHCAT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-POD-20261002,upbit,1790915842382,2026-10-02 04:37:22.382,POD,listing,1,BTC+KRW+USDT,upbit notice 1790915842199,1790915842382,,"돌핀(POD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-NMR-20261006,upbit,1791286587367,2026-10-06 11:36:27.367,NMR,listing,1,KRW+USDT,upbit notice 1791286587180,1791286587367,,"뉴메레르(NMR) KRW, USDT 마켓 디지털 자산 추가"
+up-PONS-20261008,upbit,1791427062400,2026-10-08 02:37:42.400,PONS,listing,1,BTC+KRW+USDT,third-party table,,,"폰즈(PONS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-KAIA-20261009,upbit,1791533207400,2026-10-09 08:06:47.400,KAIA,listing,1,BTC+KRW+USDT,third-party table,,,"카이아(KAIA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓) (KAIA/BTC 초기 매수 제한 안내)"
+up-RSR-20261012,upbit,1791780850400,2026-10-12 04:54:10.400,RSR,listing,1,KRW+USDT,third-party table,,,"리저브라이트(RSR) KRW, USDT 마켓 디지털 자산 추가"
+up-GTC-20261012,upbit,1791799201400,2026-10-12 10:00:01.400,GTC,listing,1,KRW+USDT,third-party table,,,"깃코인(GTC) KRW, USDT 마켓 디지털 자산 추가"
+up-PUFFER-20261015,upbit,1792039201400,2026-10-15 04:40:01.400,PUFFER,listing,1,KRW,third-party table,,,퍼퍼(PUFFER) KRW 마켓 디지털 자산 추가
+up-CT-20261019,upbit,1792395601400,2026-10-19 07:40:01.400,CT,listing,1,BTC+KRW+USDT,third-party table,,,"콘크리트(CT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MPLX-20261020,upbit,1792486801889,2026-10-20 09:00:01.889,MPLX,listing,1,KRW,upbit notice 1792486801700,1792486801889,,메타플렉스(MPLX) KRW 마켓 디지털 자산 추가
+up-AXIS-20261021,upbit,1792580401805,2026-10-21 11:00:01.805,AXIS,listing,1,BTC+KRW+USDT,upbit notice 1792580401626,1792580401805,,"액시스로보틱스(AXIS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BMT-20261024,upbit,1792809301999,2026-10-24 02:35:01.999,BMT,listing,1,KRW,upbit notice 1792809301814,1792809301999,,버블맵스(BMT) KRW 마켓 디지털 자산 추가
+up-NIL-20261027,upbit,1793086201376,2026-10-27 07:30:01.376,NIL,listing,1,KRW,upbit notice 1793086201188,1793086201376,,닐리온(NIL) KRW 마켓 디지털 자산 추가
+bi-PREDICT-20261029,binance,1793274532329,2026-10-29 11:48:52.329,PREDICT,list,0,,binance a259777ee4104befa3daba5c1eadc7b5,1793274535081,1793274532329,Binance Will List Predict (PREDICT) with Seed Tag Applied
+up-CARDS-20261105,upbit,1793858584912,2026-11-05 06:03:04.912,CARDS,listing,1,BTC+KRW+USDT,upbit notice 1793858584730,1793858584912,,"콜렉터크립트(CARDS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HYPE-20261110,upbit,1794286201536,2026-11-10 04:50:01.536,HYPE,listing,1,BTC+KRW+USDT,upbit notice 0,1794286201536,,"하이퍼리퀴드(HYPE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HAEDAL-20261127,upbit,1795748455598,2026-11-27 03:00:55.598,HAEDAL,listing,1,KRW,upbit notice 6969,1795748455598,,해달프로토콜(HAEDAL) KRW 마켓 디지털 자산 추가
+up-KGEN-20261127,upbit,1795748467747,2026-11-27 03:01:07.747,KGEN,listing,0,BTC+USDT,upbit notice 16759,1795748467747,,"케이젠(KGEN), 플레어(FLR) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-FLR-20261127,upbit,1795748467747,2026-11-27 03:01:07.747,FLR,listing,0,BTC+USDT,upbit notice 16759,1795748467747,,"케이젠(KGEN), 플레어(FLR) 신규 거래지원 안내 (BTC, USDT 마켓)"
