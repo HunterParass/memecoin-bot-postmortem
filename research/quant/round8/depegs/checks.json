@@ -1719,5 +1719,199 @@
    "share_over_1pct": 0.025,
    "share_over_3pct": 0.017857142857142856
   }
- ]
+ ],
+ "big_events": {
+  "USDC, Mar 8-16, 2023": [
+   {
+    "source": "Binance USDC/USDT x USDT's dollar price",
+    "low": 0.8881299,
+    "when": "2023-03-11 14:00:00",
+    "back": "2023-03-13 01:00:00"
+   },
+   {
+    "source": "Bitstamp USDC/USD",
+    "low": 0.80526,
+    "when": "2023-03-11 07:00:00",
+    "back": "2023-03-13 00:00:00"
+   },
+   {
+    "source": "Kraken USDC/USD (trades)",
+    "low": 0.874,
+    "when": "2023-03-11 07:00:00",
+    "back": "2023-03-13 02:00:00"
+   },
+   {
+    "source": "Curve 3pool USDC in USDT x USDT's dollar price",
+    "low": 0.8274659398022568,
+    "when": "2023-03-11 08:00:00",
+    "back": "2023-03-13 02:00:00"
+   },
+   {
+    "source": "DefiLlama daily (00:00 UTC)",
+    "low": 0.961065,
+    "when": "2023-03-12",
+    "back": "2023-03-14 00:00:00"
+   }
+  ],
+  "DAI, Mar 8-16, 2023": [
+   {
+    "source": "Coinbase DAI-USD",
+    "low": 0.8582,
+    "when": "2023-03-11 07:00:00",
+    "back": "2023-03-13 01:00:00"
+   },
+   {
+    "source": "Curve 3pool DAI in USDT x USDT's dollar price",
+    "low": 0.832154810242222,
+    "when": "2023-03-11 08:00:00",
+    "back": "2023-03-13 02:00:00"
+   },
+   {
+    "source": "DefiLlama daily (00:00 UTC)",
+    "low": 0.962549,
+    "when": "2023-03-12",
+    "back": "2023-03-13 00:00:00"
+   }
+  ],
+  "UST, May 5-21, 2022": [
+   {
+    "source": "Binance UST/USDT x USDT's dollar price",
+    "low": 0.22500900000000001,
+    "when": "2022-05-11 07:00:00",
+    "back": "not in the window"
+   },
+   {
+    "source": "Coinbase UST-USD",
+    "low": 0.05,
+    "when": "2022-05-13 01:00:00",
+    "back": "not in the window"
+   },
+   {
+    "source": "Kraken UST/USD (trades, May 7 only)",
+    "low": null,
+    "when": "no data"
+   },
+   {
+    "source": "DefiLlama daily (00:00 UTC)",
+    "low": 0.06104933,
+    "when": "2022-05-21",
+    "back": "never"
+   }
+  ],
+  "USDT, May 5-21, 2022": [
+   {
+    "source": "Coinbase USDT-USD",
+    "low": 0.941,
+    "when": "2022-05-12 07:00:00",
+    "back": "2022-05-12 14:00:00"
+   },
+   {
+    "source": "Bitstamp USDT/USD",
+    "low": 0.91011,
+    "when": "2022-05-12 07:00:00",
+    "back": "2022-05-12 15:00:00"
+   },
+   {
+    "source": "DefiLlama daily (00:00 UTC)",
+    "low": 0.99894576,
+    "when": "2022-05-15"
+   }
+  ]
+ },
+ "big_events_daily": {
+  "USDC": [
+   {
+    "day": "2023-03-09",
+    "primary": 0.99996381,
+    "second_median": 0.99988
+   },
+   {
+    "day": "2023-03-10",
+    "primary": 1.0,
+    "second_median": 0.99993
+   },
+   {
+    "day": "2023-03-11",
+    "primary": 0.99755917,
+    "second_median": 0.99729
+   },
+   {
+    "day": "2023-03-12",
+    "primary": 0.961065,
+    "second_median": 0.96686534
+   },
+   {
+    "day": "2023-03-13",
+    "primary": 0.991923,
+    "second_median": 0.99199414
+   },
+   {
+    "day": "2023-03-14",
+    "primary": 0.999427,
+    "second_median": 0.9972699
+   },
+   {
+    "day": "2023-03-15",
+    "primary": 0.997236,
+    "second_median": 0.997742933
+   }
+  ],
+  "UST": [
+   {
+    "day": "2022-05-06",
+    "primary": 1.0008412411037457,
+    "second_median": 0.9998250150000001
+   },
+   {
+    "day": "2022-05-07",
+    "primary": 0.999220116,
+    "second_median": 0.999
+   },
+   {
+    "day": "2022-05-08",
+    "primary": 0.9946624194392617,
+    "second_median": 0.993969878
+   },
+   {
+    "day": "2022-05-09",
+    "primary": 0.754,
+    "second_median": 0.99467036
+   },
+   {
+    "day": "2022-05-10",
+    "primary": 0.754,
+    "second_median": 0.7600670270000001
+   },
+   {
+    "day": "2022-05-11",
+    "primary": 0.86,
+    "second_median": 0.798828108
+   },
+   {
+    "day": "2022-05-12",
+    "primary": 0.767,
+    "second_median": 0.761886446
+   },
+   {
+    "day": "2022-05-13",
+    "primary": 0.37,
+    "second_median": 0.37270915
+   },
+   {
+    "day": "2022-05-14",
+    "primary": 0.129,
+    "second_median": 0.12535
+   },
+   {
+    "day": "2022-05-15",
+    "primary": 0.133,
+    "second_median": 0.1823
+   },
+   {
+    "day": "2022-05-16",
+    "primary": 0.1084,
+    "second_median": 0.14744
+   }
+  ]
+ }
 }

@@ -227,11 +227,14 @@ def windows(root):
         if j["source"] == "coinbase":
             save(p, json.dumps(coinbase_candles(j["product"], 3600, a, b)).encode())
         elif j["source"] == "kraken":
-            out, since = [], int(ts(a) * 1e9)
+            out, since, errors = [], int(ts(a) * 1e9), 0
             for _ in range(3000):
                 r = json.loads(get(f"https://api.kraken.com/0/public/Trades?pair={j['product']}&since={since}"))
                 time.sleep(PAUSE)
                 if r.get("error"):
+                    errors += 1
+                    if errors >= 5 or any("Invalid" in e or "Unknown" in e for e in r["error"]):
+                        break               # e.g. a delisted pair: give up, keep what came
                     time.sleep(10)
                     continue
                 tr = [v for k, v in r["result"].items() if k != "last"][0]
