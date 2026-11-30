@@ -55,6 +55,15 @@ def side_cost(size, R, mult=1.0):
     return mult * base * np.where(np.abs(R) > 0.04, 2.0, 1.0)
 
 
+def spinoff_days(p):
+    """Amendment 4 robustness check: member days where the stock fell more than 20% and more than 20 points below
+    SPY, with no announcement by the company within 2 trading days (spin-offs show up like this in price-only data)."""
+    R = p['R']
+    t, j = np.where((R < -0.20) & (R - p['Rspy'][:, None] < -0.20) & p['member'])
+    far = chains_between(p, j, t - 2, t + 2) == 0
+    return t[far], j[far]
+
+
 # ---------- windows ----------
 
 def chains_between(p, j, lo, hi):

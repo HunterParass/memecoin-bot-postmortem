@@ -1,12 +1,12 @@
-"""Build the price panel and the announcement list (PLAN.md sections 2-3). No strategy return is computed here.
+"""Build the price panel and the announcement list (PLAN.md sections 2-3, Amendment 4). No strategy return is computed
+here.
 
-Reads the PEAD study's committed lists (membership, ticker -> CIK, companies, 8-K filings) and the scratch Yahoo,
-Nasdaq chart and Treasury files (source rule: PLAN.md Amendment 1).
+Reads the PEAD study's committed lists (membership, ticker -> CIK, companies, 8-K filings) and the scratch Nasdaq chart,
+Nasdaq dividend and Treasury files. Returns are price returns from Nasdaq's split-adjusted closes (Amendment 4).
 Writes:
-  scratch panel/panel.npz   dates, ciks, ticks, src, adj (Yahoo: total-return close; Nasdaq: price-only close), raw_has,
-                            dvol, med63, vdays, member, exdiv (Yahoo ex-dividend days), spy, irx (13-week T-bill %)
+  scratch panel/panel.npz   dates, ciks, ticks, src, adj (price-only close), raw_has, dvol, med63, vdays, member,
+                            exdiv (Nasdaq ex-dividend days, Nasdaq-listed stocks), divsrc, spy (price), irx (13-week %)
   scratch panel/chains.npz  one row per announcement: column j, first day 0 F, last day 0 L
-  repo adjust_flags.csv     days whose Yahoo adjusted return disagrees with close + dividend by > 3 points (set to 0)
   repo prep_stats.json      counts
 """
 import csv
@@ -27,8 +27,7 @@ FFILL = 5
 
 
 def load_yahoo(sym):
-    """Yahoo daily close, volume, adjusted close and dividends; flagged days (adjusted return vs close + dividend
-    differ by > 3 points) get a return of 0 in the adjusted series."""
+    """Yahoo daily close, volume, adjusted close (cross-checks and SPY's total return for context only)."""
     p = S + f'yahoo/{sym}.json.gz'
     if not os.path.exists(p):
         return None
@@ -36,30 +35,11 @@ def load_yahoo(sym):
         r = json.load(gzip.open(p))['chart']['result'][0]
     except Exception:
         return None
-    ts = r.get('timestamp')
-    if not ts or 'adjclose' not in r['indicators']:
-        return None
     q = r['indicators']['quote'][0]
-    idx = pd.to_datetime(ts, unit='s', utc=True).tz_convert('America/New_York').normalize().tz_localize(None)
+    idx = pd.to_datetime(r['timestamp'], unit='s', utc=True).tz_convert('America/New_York').normalize().tz_localize(None)
     df = pd.DataFrame({'close': q.get('close'), 'volume': q.get('volume'),
                        'adj': r['indicators']['adjclose'][0]['adjclose']}, index=idx, dtype=float)
-    df = df[~df.index.duplicated(keep='last')]
-    div = pd.Series(0.0, index=df.index)
-    for v in r.get('events', {}).get('dividends', {}).values():
-        d = pd.Timestamp(v['date'], unit='s', tz='UTC').tz_convert('America/New_York').normalize().tz_localize(None)
-        if d in div.index:
-            div[d] += v['amount']
-    ok = df.dropna(subset=['close', 'adj'])
-    ra = ok['adj'].pct_change()
-    rc = (ok['close'] + div.reindex(ok.index)) / ok['close'].shift(1) - 1
-    flags = []
-    for d in ok.index[((ra - rc).abs() > 0.03).values]:
-        flags.append((str(d.date()), round(float(ra[d]), 4), round(float(rc[d]), 4)))
-        a = df['adj'].dropna()
-        k = a.index.searchsorted(d)
-        df.loc[df.index < a.index[k], 'adj'] *= a.iloc[k] / a.iloc[k - 1]
-    df['exdiv'] = div.reindex(df.index).fillna(0.0) > 0
-    return df, r['meta'].get('instrumentType', ''), flags
+    return df[~df.index.duplicated(keep='last')]
 
 
 def load_nasdaq(sym):
@@ -87,9 +67,29 @@ def load_nasdaq(sym):
         d.append(pd.Timestamp(z['dateTime']))
     df = pd.DataFrame({'close': c, 'volume': v}, index=pd.DatetimeIndex(d))
     df = df[~df.index.duplicated(keep='last')].sort_index()
+    df.loc[df['close'] <= 0, 'close'] = np.nan
     df['adj'] = df['close']
-    df['exdiv'] = False
     return df
+
+
+def nasdaq_exdates(sym):
+    """Ex-dividend dates from Nasdaq's dividend history (None if Nasdaq has none for this symbol)."""
+    p = S + f'nasdaq_div/{sym}.json.gz'
+    if not os.path.exists(p):
+        return None
+    try:
+        rows = json.load(gzip.open(p))['data']['dividends']['rows']
+    except Exception:
+        return None
+    if not rows:
+        return None
+    out = []
+    for r in rows:
+        try:
+            out.append(pd.Timestamp(r['exOrEffDate']))
+        except (KeyError, ValueError):
+            pass
+    return pd.DatetimeIndex(out)
 
 
 def treasury_13w():
@@ -105,7 +105,7 @@ def treasury_13w():
 
 def main():
     stats = {}
-    spy, _, _ = load_yahoo('SPY')
+    spy = load_nasdaq('SPY')
     cal = spy.index[(spy.index >= START) & (spy.index <= END)]
     cal = cal[spy.loc[cal, 'adj'].notna().values]
     T = len(cal)
@@ -125,8 +125,8 @@ def main():
     by_cik = {}
     for r in common.usable_tickers():
         by_cik.setdefault(r['cik'], []).append(r['ticker'])
-    ciks, series, tick_used, members, n_mem, sources = [], [], [], [], [], []
-    no_price, cuts, all_flags = [], [], []
+    ciks, series, tick_used, members, n_mem, exd, divsrc = [], [], [], [], [], [], []
+    no_price, cuts = [], []
     for cik, ticks in sorted(by_cik.items()):
         mem = np.zeros(T, bool)
         for t in ticks:
@@ -136,24 +136,15 @@ def main():
             if u.get('is_current') == '1' and u.get('wiki_added'):
                 mem[cal >= pd.Timestamp(u['wiki_added'])] = True
         best = None
-        order = sorted(ticks, key=lambda t: (-len(tick_member.get(t, [])), t))
-        for t in order:  # Amendment 1: Yahoo (total return) first, then Nasdaq's chart (price only)
-            y = load_yahoo(t.replace('.', '-'))
-            if y is not None and y[1] in ('EQUITY', ''):
-                best = (t, y[0], y[2], 'yahoo')
+        for t in sorted(ticks, key=lambda t: (-len(tick_member.get(t, [])), t)):
+            nz = load_nasdaq(t)
+            if nz is not None and nz['close'].notna().sum() > 20:
+                best = (t, nz)
                 break
-        if best is None:
-            for t in order:
-                nz = load_nasdaq(t)
-                if nz is not None and len(nz) > 20:
-                    best = (t, nz, [], 'nasdaq')
-                    break
         if best is None:
             no_price.append((cik, ticks, int(mem.sum())))
             continue
-        t, df, fl, src = best
-        sources.append(src)
-        all_flags += [(t, *f) for f in fl]
+        t, df = best
         df = df.reindex(cal)
         a = df['adj'].values
         prev = pd.Series(a).ffill().shift(1).values
@@ -162,27 +153,26 @@ def main():
         if len(bad):  # data rule: a 10x one-day move ends the earlier part of the series
             cuts.append((t, str(cal[bad[-1]].date())))
             df.iloc[:bad[-1]] = np.nan
+        ex = nasdaq_exdates(t)
+        e = np.zeros(T, bool)
+        if ex is not None:
+            k = cal.searchsorted(ex)
+            e[k[(k < T) & (cal[np.minimum(k, T - 1)] == ex)]] = True
         ciks.append(cik)
         tick_used.append(t)
         series.append(df)
         members.append(mem)
         n_mem.append(int(mem.sum()))
+        exd.append(e)
+        divsrc.append(ex is not None)
     N = len(ciks)
-    src = np.array(sources)
     stats['companies_with_prices'] = N
-    stats['companies_by_source'] = {s: int((src == s).sum()) for s in ('yahoo', 'nasdaq')}
-    mem_all = np.column_stack(members)
-    stats['member_days_by_source'] = {s: int(mem_all[:, src == s].sum()) for s in ('yahoo', 'nasdaq')}
     stats['companies_without_prices'] = len(no_price)
     stats['companies_without_prices_list'] = [(c, ' '.join(t), m) for c, t, m in no_price]
     stats['member_days_without_prices_share'] = round(sum(x[2] for x in no_price) /
                                                       max(1, sum(x[2] for x in no_price) + sum(n_mem)), 4)
+    stats['companies_with_nasdaq_dividend_history'] = int(sum(divsrc))
     stats['stitch_cuts'] = cuts
-    stats['adjust_flags'] = len(all_flags)
-    with open(HERE + 'adjust_flags.csv', 'w', newline='') as f:
-        w = csv.writer(f)
-        w.writerow(['symbol', 'date', 'r_adjusted', 'r_close_plus_dividend'])
-        w.writerows(all_flags)
 
     raw_adj = np.column_stack([s['adj'].values for s in series])
     close = np.column_stack([s['close'].values for s in series])
@@ -198,16 +188,16 @@ def main():
     med63 = pd.DataFrame(dvol).rolling(63, min_periods=40).median().shift(1).values  # the 63 days before day t
     vdays = pd.DataFrame((vol > 0) & has_raw).astype(float).rolling(63, min_periods=1).sum().shift(1).values
     member = np.column_stack(members)
-    exdiv = np.column_stack([s['exdiv'].fillna(False).values.astype(bool) for s in series])
-    spy_adj = spy['adj'].reindex(cal).values
+    spy_px = spy['adj'].reindex(cal).values
     tb = treasury_13w()
     irx = tb.reindex(tb.index.union(cal)).ffill().reindex(cal).values
     stats['tbill_days_filled'] = int((~cal.isin(tb.index)).sum())
     os.makedirs(S + 'panel', exist_ok=True)
     np.savez_compressed(S + 'panel/panel.npz', dates=cal.values.astype('datetime64[D]'), ciks=np.array(ciks),
-                        ticks=np.array(tick_used), src=src, adj=adj, raw_has=has_raw, dvol=dvol.astype(np.float32),
-                        med63=med63, vdays=vdays.astype(np.float32), member=member, exdiv=exdiv, spy=spy_adj,
-                        irx=irx, last_raw=last_raw, first_raw=first_raw)
+                        ticks=np.array(tick_used), src=np.array(['nasdaq'] * N), divsrc=np.array(divsrc), adj=adj,
+                        raw_has=has_raw, dvol=dvol.astype(np.float32), med63=med63, vdays=vdays.astype(np.float32),
+                        member=member, exdiv=np.column_stack(exd), spy=spy_px, irx=irx, last_raw=last_raw,
+                        first_raw=first_raw)
 
     # Announcements (as in the PEAD study): day 0 from the acceptance time, chains within 5 trading days.
     col = {c: j for j, c in enumerate(ciks)}

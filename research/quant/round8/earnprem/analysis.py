@@ -95,9 +95,9 @@ def run_test(p, H, wt, idle, s0, s1, X, rng, n_placebo=N_PLACEBO, cost_mult=1.0,
                            'max': int(port['n'][sl].max()), 'share_days_none': r4((port['n'][sl] == 0).mean()),
                            'share_days_20_plus': r4((port['n'][sl] >= 20).mean())},
            'idle_share_mean': r4(port['idle'][sl].mean())}
-    ycol = p['src'] == 'yahoo'
+    ycol = p['divsrc']  # stocks with a Nasdaq dividend history (Amendment 4)
     Hs = W[s0 - lo:s1 + 1 - lo] > 0
-    out['held_stock_days_on_nasdaq_fallback'] = r4(Hs[:, ~ycol].sum() / max(1, Hs.sum()))
+    out['held_stock_days_with_dividend_history'] = r4(Hs[:, ycol].sum() / max(1, Hs.sum()))
     exd = p['exdiv'][sl][:, ycol]
 
     def exrate(Hh):
@@ -297,6 +297,22 @@ def main(mode):
             nets[t] = net
             st, *_ = run_test(p, H, wt, idle, s0, s1, X, rngs[16], n_placebo=0, cost_mult=2.0, label=f'stress {t}')
             res['stress_costs_x2'][t] = {k2: st[k2] for k2 in ('diff_month', 'sharpe', 'perf', 'P_return', 'P_sharpe')}
+        # Amendment 4 robustness check: spin-off-like drops set to 0 (headline test, 200 placebos).
+        st_t, st_j = core.spinoff_days(p)
+        R0 = p['R'].copy()
+        R0[st_t, st_j] = 0.0
+        rr, *_ = run_test(p, hold(p, w, use), 'EW', 'spy', s0, s1, X, rngs[19], n_placebo=200, R=R0,
+                          label='spin-off check')
+        res['spinoff_check_T1'] = {'days_set_to_0_all_years': int(len(st_t)),
+                                   'days_set_to_0_scored': int((st_t >= s0).sum()),
+                                   **{k: rr[k] for k in ('diff_month', 'P_return', 'sharpe', 'P_sharpe', 'perf')},
+                                   'placebo_P_200': rr['placebo']['P']}
+        import prepare
+        ys = prepare.load_yahoo('SPY')
+        if ys is not None:
+            ay = ys['adj'].reindex(p['dates']).ffill().values
+            ry = np.r_[0.0, ay[1:] / ay[:-1] - 1]
+            res['spy_total_return_yahoo'] = core.perf(ry[s0:s1 + 1], p['dates'][s0:s1 + 1])
         res['window_table'] = window_table(p, w, use, X, rngs[17], eras_all)
         wh = core.forecast_windows(p, a, b, hindsight=True)
         res['window_table_hindsight'] = window_table(p, wh, wh['eligible'], None, rngs[18], eras_all)

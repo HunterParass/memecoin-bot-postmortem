@@ -47,13 +47,16 @@ def main():
     for name, m in (('2017_2026', yr >= 2017), ('2005_2016', (yr >= 2005) & (yr <= 2016))):
         out[f'priced_share_{name}'] = round(float(priced[m].sum() / listed[m].sum()), 3)
 
-    # Sources (Amendment 1).
-    src = p['src']
+    # Dividend histories (Amendment 4): companies and member-days covered.
     held = p['member'] & p['raw_has']
-    out['companies_by_source'] = {s: int((src == s).sum()) for s in ('yahoo', 'nasdaq')}
-    for name, m in (('2017_2026', yr >= 2017), ('2005_2016', (yr >= 2005) & (yr <= 2016))):
-        out[f'nasdaq_fallback_share_of_member_days_{name}'] = round(float(
-            held[m][:, src == 'nasdaq'].sum() / max(1, held[m].sum())), 4)
+    out['companies_with_dividend_history'] = int(p['divsrc'].sum())
+    out['member_days_with_dividend_history_share'] = round(float(held[:, p['divsrc']].sum() / held.sum()), 3)
+    out['exdiv_share_of_member_days_with_history'] = round(float(
+        (p['exdiv'] & held)[:, p['divsrc']].sum() / max(1, held[:, p['divsrc']].sum())), 4)
+    # Spin-off candidates (Amendment 4), listed by price only.
+    st, sj = core.spinoff_days(p)
+    out['spinoff_candidates'] = [(str(p['ticks'][jj]), str(dates[t].date()), round(float(p['R'][t, jj]), 3))
+                                 for t, jj in sorted(zip(st, sj))]
 
     # Announcements per company-year (companies with prices, member on the announcement day).
     j, F = p['ch_j'], p['ch_F']
@@ -98,8 +101,8 @@ def main():
     a = p['adj']
     r = a[1:] / a[:-1] - 1
     big = np.argwhere((np.abs(r) > 0.5) & p['member'][1:])
-    out['member_moves_over_50pct'] = [(str(p['ticks'][jj]), str(dates[t + 1].date()), round(float(r[t, jj]), 3),
-                                       str(src[jj])) for t, jj in big]
+    out['member_moves_over_50pct'] = [(str(p['ticks'][jj]), str(dates[t + 1].date()), round(float(r[t, jj]), 3))
+                                      for t, jj in big]
     gap = 0
     for jj in range(N):
         h = p['raw_has'][:, jj]
