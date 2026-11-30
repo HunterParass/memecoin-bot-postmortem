@@ -144,3 +144,4 @@ with "## The answer" in plain English.
 
 | Time (UTC) | Change | Why | Before any of its data was read? |
 |---|---|---|---|
+| 2026-11-30 15:40 | Clarifications, no change of substance: the Bollinger SD is the population SD (ddof 0); the data end is 2026-11-29 23:59 UTC (Binance's last published day); the price data checks (data_check.json: gaps, ticks, OHLC sanity) were mechanism only | implementation details the plan left open | yes, before any return was computed |
