@@ -1,0 +1,78 @@
+{
+ "xyld_vs_bxm_2018_on": {
+  "from": "2017-12-29",
+  "xyld_cagr": 0.06813287728590245,
+  "bxm_gross_cagr": 0.0659442188372592,
+  "spy_cagr": 0.13613452494490996,
+  "gap_per_year": 0.0021886584486432437
+ },
+ "SPY_distribution_yield_2016_2025": 0.016609427331174247,
+ "QQQ_distribution_yield_2016_2025": 0.007288784661506576,
+ "IWM_distribution_yield_2016_2025": 0.012986448583651073,
+ "tax_illustration_JEPI": {
+  "JEPI": {
+   "cagr_after_25pct_tax_on_distributions": 0.08244058140560484,
+   "end_value_2000": 3346.18891769112
+  },
+  "SPY": {
+   "cagr_after_25pct_tax_on_distributions": 0.15565280701494966,
+   "end_value_2000": 5119.345521274116
+  }
+ },
+ "tax_illustration_XYLD": {
+  "XYLD": {
+   "cagr_after_25pct_tax_on_distributions": 0.05706484819275848,
+   "end_value_2000": 4210.80059185773
+  },
+  "SPY": {
+   "cagr_after_25pct_tax_on_distributions": 0.13350224207984462,
+   "end_value_2000": 10743.153638902317
+  }
+ },
+ "tax_illustration_QYLD": {
+  "QYLD": {
+   "cagr_after_25pct_tax_on_distributions": 0.047827062446935464,
+   "end_value_2000": 3655.0418332535314
+  },
+  "QQQ": {
+   "cagr_after_25pct_tax_on_distributions": 0.1746503183976107,
+   "end_value_2000": 15969.318349921157
+  }
+ },
+ "BTC_CC_10OTM_premium_vs_payout": {
+  "months": 91,
+  "mean_premium_net": 0.033050549450549443,
+  "mean_payout": 0.03752932754495097,
+  "mean_kept": -0.004478778094401516,
+  "share_months_kept_all": 0.6813186813186813,
+  "worst_month_payout": 0.3040628207362652
+ },
+ "BTC_CC_ATM_premium_vs_payout": {
+  "months": 93,
+  "mean_premium_net": 0.07044623655913977,
+  "mean_payout": 0.07788172719616086,
+  "mean_kept": -0.007435490637021069,
+  "share_months_kept_all": 0.43010752688172044,
+  "worst_month_payout": 0.3645790971939813
+ },
+ "ETH_CC_10OTM_premium_vs_payout": {
+  "months": 86,
+  "mean_premium_net": 0.048202325581395346,
+  "mean_payout": 0.053213745741611786,
+  "mean_kept": -0.00501142016021644,
+  "share_months_kept_all": 0.6627906976744186,
+  "worst_month_payout": 0.4790948506993918
+ },
+ "BTC_CSP_ATM_premium_vs_payout": {
+  "months": 93,
+  "mean_premium_net": 0.06151198416811459,
+  "mean_payout": 0.04747666317237253,
+  "mean_kept": 0.014035320995742076,
+  "share_months_kept_all": 0.5698924731182796,
+  "worst_month_payout": 0.31799240740740736
+ },
+ "put_excess_over_tbills": {
+  "gross": 0.060117148178705726,
+  "after_diy_costs": 0.056232324584687854
+ }
+}
