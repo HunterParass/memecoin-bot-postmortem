@@ -175,3 +175,7 @@ results for that filter were not read.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, 15:08 | FRED (DTB3) refused every request through this session's network proxy (HTTP/2 errors). Cash after the Ken French file's last day uses the US Treasury's daily 13-week bill rate instead (bank discount, `home.treasury.gov` daily Treasury bill rates CSV, 2025-2026), / 100 / 252. The same 3-month bill in substance. | Yes: no rate from either source had been read. |
+| Nov 30, 15:10 | Exposure note, not a change: looking at the layout of stockanalysis.com's file (the cross-check source) showed its "ch" field, SPY's daily % change, for 5 days (Nov 19-27, 2026). No rule's return had been computed; nothing was changed because of it. | - |
+| Nov 30, 15:25 | The data end is fixed in code at the last complete days (stocks 2026-11-27, crypto 2026-11-29), as section 3 says: the downloads also hold today's unfinished bar. | Yes. |
+| Nov 30, 15:35 | Reported yearly figures use calendar years: CAGR over the calendar span, and Sharpe annualized with the sample's own trading days a year (about 252 for funds, 365 for crypto, but ~300 for the French data before 1952, which include Saturdays). The tests are unaffected (scaling cancels). | Yes: no return had been computed. |
