@@ -94,7 +94,8 @@ class Data:
                 g = pp.get(u["perp"])
                 if g is not None:
                     d = ((g["date"] - D0).dt.days).to_numpy()
-                    ok = (d >= self.usable_from[i]) & (d >= 0) & (d < nd)
+                    # a day with no volume is a delisted contract's flat placeholder, not a tradable price
+                    ok = (d >= self.usable_from[i]) & (d >= 0) & (d < nd) & (g["quote_vol"].to_numpy() > 0)
                     self.P[i, d[ok]] = g["close"].to_numpy()[ok]
                     self.H[i, d[ok]] = g["high"].to_numpy()[ok]
                     self.V[i, d[ok]] = g["quote_vol"].to_numpy()[ok]
@@ -334,7 +335,8 @@ def summarize(D, trades, seed, rule):
         res[f"mean_{key}_boot"], res[f"P_{key}"], res[f"n_{key}"] = m, p, k
     if rule == "R2":
         res["liquidations"] = int(sum(t["liquidated"] for t in trades))
-        res["mean_funding"] = float(np.mean([t["funding"] for t in trades]))
+        alive = [t["funding"] for t in trades if not t["liquidated"]]  # a liquidated short stops paying funding
+        res["mean_funding"] = float(np.mean(alive)) if alive else None
         res["mean_slip"] = float(np.mean([t["slip"] for t in trades]))
         res["worst_mae"] = float(max(t["mae"] for t in trades))
     return res

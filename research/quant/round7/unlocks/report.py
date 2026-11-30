@@ -84,7 +84,9 @@ def main():
         r2 = {n: v for n, v in r["variants"].items() if v["rule"] == "R2" and v.get("n")}
         if r2:
             out += ["### Shorts: funding, slippage and squeezes", "",
-                    "| Variant | Mean funding received | Mean slippage a side | Biggest move against | Liquidated |",
+                    "| Variant | Mean funding received (shorts not liquidated) "
+                    "| Mean slippage a side | Biggest move against "
+                    "| Liquidated |",
                     "|---|---|---|---|---|"]
             for n, v in r2.items():
                 out.append(f"| {n} | {pct(v['mean_funding'], 2)} | {pct(v['mean_slip'], 3)} | "
