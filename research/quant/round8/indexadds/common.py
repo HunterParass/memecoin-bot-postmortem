@@ -175,6 +175,15 @@ def locate(P, ev):
         r["status"] = "ok" if r["relvol"] >= REL_VOL_MIN else "failed_volume_check"
         rows.append(r)
     out = ev.merge(pd.DataFrame(rows), on="event_id")
+    # identity fixes found in the fit period (PLAN.md amendment, Nov 30 ~21:05): a reviewed list of Yahoo names that
+    # differ from Wikipedia's (renames kept, other companies dropped), and fja-only deletions whose Yahoo history
+    # starts less than 250 trading days before E (a newer company reusing the ticker)
+    rv = os.path.join(HERE, "identity_review.csv")
+    if os.path.exists(rv):
+        drop = set(pd.read_csv(rv).query("decision == 'drop'")["event_id"])
+        out.loc[out["event_id"].isin(drop) & (out["status"] == "ok"), "status"] = "identity_review_drop"
+    short = (out["type"] == "del") & (out["source"] == "fja") & (out["status"] == "ok") & (out["hist_days_at_A"] < 250)
+    out.loc[short, "status"] = "short_history_fja"
     # the same change listed twice (Wikipedia and the fja file more than 10 days apart) lands on the same D0:
     # keep the Wikipedia row
     rank = out["source"].map({"both": 0, "wiki": 1, "fja": 2})

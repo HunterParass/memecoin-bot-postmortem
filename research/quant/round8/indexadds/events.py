@@ -246,7 +246,7 @@ def prn_timing(ev):
         c = prn[(prn["d"] >= lo) & (prn["d"] <= hi) & (prn["d"] <= e["E"])]
         hit = c[[named(t) for t in c["text"]]]
         # an earlier first announcement (Wikipedia sometimes cites the follow-up release): within 45 days before E,
-        # the company named in the title and the title about joining the S&P 500 (amendment, Nov 30 ~21:00)
+        # the company named in the title and the title about joining the S&P 500 (amendment, Nov 30 ~20:50)
         early = prn[(prn["d"] >= e["E"] - timedelta(days=45)) & (prn["d"] < lo)]
         early = early[[named(t.lower()) and bool(re.search(r"(?:Join|Added to) (?:the )?S&P 500", t))
                        for t in early["title"].fillna("")]]
