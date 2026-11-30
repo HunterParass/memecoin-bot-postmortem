@@ -40,7 +40,7 @@ def main():
     done = set()
     if os.path.exists(logp):
         with open(logp) as f:
-            done = {r["ticker"] for r in csv.DictReader(f)}
+            done = {r["ticker"] for r in csv.DictReader(f) if r["status"] in ("200", "404")}  # retry the rest
     new = not os.path.exists(logp)
     logf = open(logp, "a", newline="")
     w = csv.writer(logf)
@@ -95,7 +95,7 @@ def main():
         n += 1
         if n % 50 == 0:
             print(f"{i + 1}/{len(tick)} done", flush=True)
-        time.sleep(3.0)
+        time.sleep(5.0)
     logf.close()
     print("finished", a, b, flush=True)
 

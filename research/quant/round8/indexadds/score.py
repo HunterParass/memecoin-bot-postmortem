@@ -58,7 +58,7 @@ def main():
         if len(ok):
             trades.append(ok.assign(period="score"))
             v, taken, path = C.account(ok)
-            first, last = ok["entry_idx"].min(), ok["exit_idx"].max()
+            first, last = int(ok["entry_idx"].min()), int(ok["exit_idx"].max())
             js = P.col["SPY"]
             spy_v = 2000.0 * P.aclose[last, js] / (P.aopen[first, js] if (ok["entry_part"] == "open").any()
                                                      else P.aclose[first, js])

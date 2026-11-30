@@ -15,11 +15,14 @@ def main():
     e = pd.read_csv(os.path.join(HERE, "events.csv"))
     p = pd.read_csv(os.path.join(HERE, "pool.csv"))
     e = e[e["E"] >= "1996-01-01"]
-    cats = [
+    wd = e[(e["type"] == "del") & (e["source"] != "fja")]
+    cats = [  # second version (20:30): deletions that keep trading first, today's S&P 500 before the S&P 400
         ("1_context", {"SPY", "BTC-USD", "SOL-USD"}),
         ("2_adds_with_A", set(e[(e["type"] == "add") & e["A"].notna()]["yahoo"])),
-        ("3_wiki_dels", set(e[(e["type"] == "del") & (e["source"] != "fja")]["yahoo"])),
-        ("4_pool_sp500_sp400", set(p[p["index"].isin(["SP500", "SP400"])]["yahoo"])),
+        ("3a_wiki_dels_no_takeover", set(wd[~wd["corp_action"]]["yahoo"])),
+        ("4a_pool_sp500", set(p[p["index"] == "SP500"]["yahoo"])),
+        ("4b_pool_sp400", set(p[p["index"] == "SP400"]["yahoo"])),
+        ("3b_wiki_dels_takeover", set(wd["yahoo"])),
         ("5_fja_only_events", set(e[e["source"] == "fja"]["yahoo"]) | set(e["yahoo"])),
         ("6_pool_sp600", set(p["yahoo"])),
     ]

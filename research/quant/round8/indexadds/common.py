@@ -174,14 +174,21 @@ def locate(P, ev):
         r["hist_days_at_A"] = (r["a_idx"] - first + 1) if A is not None else (ei - first)
         r["status"] = "ok" if r["relvol"] >= REL_VOL_MIN else "failed_volume_check"
         rows.append(r)
-    return ev.merge(pd.DataFrame(rows), on="event_id")
+    out = ev.merge(pd.DataFrame(rows), on="event_id")
+    # the same change listed twice (Wikipedia and the fja file more than 10 days apart) lands on the same D0:
+    # keep the Wikipedia row
+    rank = out["source"].map({"both": 0, "wiki": 1, "fja": 2})
+    o = out.assign(_r=rank).sort_values(["_r", "event_id"])
+    dup = o[(o["d0"] >= 0) & (o["status"] == "ok")].duplicated(subset=["type", "j", "d0"], keep="first")
+    out.loc[dup[dup].index, "status"] = "duplicate"
+    return out
 
 
 # ---------------------------------------------------------------- returns
 
 def price(P, j, i, part):
     a = P.aopen if part == "open" else P.aclose
-    return a[i, j] if 0 <= i < P.n else np.nan
+    return float(a[i, j]) if 0 <= i < P.n else np.nan
 
 
 def exit_price(P, j, i):
@@ -190,10 +197,10 @@ def exit_price(P, j, i):
         return np.nan, "beyond_data"
     x = P.aclose[i, j]
     if np.isfinite(x):
-        return x, ""
+        return float(x), ""
     for k in range(1, 6):
         if np.isfinite(P.aclose[i - k, j]):
-            return P.aclose[i - k, j], "stale_exit"
+            return float(P.aclose[i - k, j]), "stale_exit"
     return np.nan, "no_exit_price"
 
 
@@ -404,11 +411,13 @@ def path_rows(P, ev, pool, ev_all, kind):
                    "d0+1": (d0 + 1, "close"), "d0+5": (d0 + 5, "close"), "d0+20": (d0 + 20, "close"),
                    "d0+60": (d0 + 60, "close")}
         else:
+            if (e["type"] == "add" and e["hist_days_at_A"] < 60) or (e["type"] == "del" and bool(e["corp_action"])):
+                continue  # spin-offs and new share classes; deletions pinned to a takeover price
             base = d0 - 10
             pts = {"d0-5": (d0 - 5, "close"), "d0": (d0, "close"), "d0+1": (d0 + 1, "close"),
                    "d0+5": (d0 + 5, "close"), "d0+20": (d0 + 20, "close"), "d0+60": (d0 + 60, "close")}
         j = e["j"]
-        b = P.aclose[base, j]
+        b = float(P.aclose[base, j])
         if not np.isfinite(b):
             continue
         last = min(d0 + 60, P.n - 1)

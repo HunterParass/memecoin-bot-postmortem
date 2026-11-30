@@ -237,10 +237,20 @@ def prn_timing(ev):
         has_a = isinstance(e["A"], date)
         lo, hi = ((e["A"] - timedelta(days=3), e["A"] + timedelta(days=3)) if has_a else
                   (e["E"] - timedelta(days=45), e["E"]))
-        c = prn[(prn["d"] >= lo) & (prn["d"] <= hi) & (prn["d"] <= e["E"])]
         tk = str(e["ticker_hist"]).lower()
-        hit = c[c["text"].map(lambda t: any(re.search(rf"\b{re.escape(w)}\b", t) for w in words[:1]) or
-                              bool(re.search(rf"(nyse|nasdaq)[^)]{{0,12}}:\s*{re.escape(tk)}\)", t)))]
+
+        def named(t):
+            return (any(re.search(rf"\b{re.escape(w)}\b", t) for w in words[:1]) or
+                    bool(re.search(rf"(nyse|nasdaq|nasd)[^)]{{0,12}}:\s*{re.escape(tk)}\)", t)))
+
+        c = prn[(prn["d"] >= lo) & (prn["d"] <= hi) & (prn["d"] <= e["E"])]
+        hit = c[[named(t) for t in c["text"]]]
+        # an earlier first announcement (Wikipedia sometimes cites the follow-up release): within 45 days before E,
+        # the company named in the title and the title about joining the S&P 500 (amendment, Nov 30 ~21:00)
+        early = prn[(prn["d"] >= e["E"] - timedelta(days=45)) & (prn["d"] < lo)]
+        early = early[[named(t.lower()) and bool(re.search(r"(?:Join|Added to) (?:the )?S&P 500", t))
+                       for t in early["title"].fillna("")]]
+        hit = pd.concat([early, hit])
         if hit.empty:
             continue
         h = hit.sort_values(["d", "time_et"]).iloc[0]
