@@ -170,6 +170,9 @@ def load_kamino_vault(raw: Path, addr: str) -> pd.DataFrame:
     for c in df.columns:
         if c != "timestamp":
             df[c] = pd.to_numeric(df[c], errors="coerce")
+    # Amendment 5: a closed vault (no shares left) reports a placeholder share price of 1; its history has ended
+    closed = ~(df["sharesIssued"] > 0)
+    df.loc[closed, ["sharePrice", "tokenAAmounts", "tokenBAmounts", "sharesIssued"]] = np.nan
     return df
 
 
@@ -536,7 +539,8 @@ def kamino_decompose(dd: pd.DataFrame) -> dict:
     a_ps = d["tokenAAmounts"].iloc[0] / d["sharesIssued"].iloc[0]
     b_ps = d["tokenBAmounts"].iloc[0] / d["sharesIssued"].iloc[0]
     hold_end = a_ps * d["tokenAPrice"].iloc[-1] + b_ps * d["tokenBPrice"].iloc[-1]
-    usd = d["feesCollectedCumulativeA"].diff() * d["tokenAPrice"] + d["feesCollectedCumulativeB"].diff() * d["tokenBPrice"]
+    usd = (d["feesCollectedCumulativeA"].diff() * d["tokenAPrice"]
+           + d["feesCollectedCumulativeB"].diff() * d["tokenBPrice"])
     for i in range(3):
         c, pc = f"rewardsCollectedCumulative{i}", f"reward{i}Price"
         if c in d and pc in d:
@@ -553,7 +557,7 @@ def kamino_series(D: Data, addr: str, pair: str, a: pd.Timestamp, b: pd.Timestam
     df = load_kamino_vault(D.raw, addr)
     days = pd.date_range(a, b, freq="D")
     dd = df.reindex(days)
-    sp_sol = (dd["sharePrice"] / dd["solPrice"]).to_numpy()
+    sp_sol = (dd["sharePrice"] / dd["solPrice"]).to_numpy().copy()
     last_ok = int(np.flatnonzero(~np.isnan(sp_sol)).max()) if (~np.isnan(sp_sol)).any() else -1
     note = None
     if last_ok < len(days) - 1:
@@ -564,8 +568,16 @@ def kamino_series(D: Data, addr: str, pair: str, a: pd.Timestamp, b: pd.Timestam
         rest = days[last_ok + 1:]
         sol = D.k["close"].reindex(rest, method="ffill").to_numpy()
         px = {"SOL": np.ones(len(rest)), "USDC": 1 / sol, "JITOSOL": jito_at(D.jito, rest)}
-        ta, tb = (("SOL", "USDC") if pair == "sol_usdc" else ("SOL", "JITOSOL"))
-        sp_sol[last_ok + 1:] = a_ps * px[ta] + b_ps * px[tb]
+        mints = {"So11111111111111111111111111111111111111112": "SOL",
+                 "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "USDC",
+                 "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn": "JITOSOL"}
+        cand = next(c for c in kamino_candidates(D.raw) if c["address"] == addr)
+        ta, tb = mints.get(cand["tokenAMint"]), mints.get(cand["tokenBMint"])
+        if ta in px and tb in px:
+            sp_sol[last_ok + 1:] = a_ps * px[ta] + b_ps * px[tb]
+        else:                                    # mSOL has no price path here: keep the last value
+            sp_sol[last_ok + 1:] = sp_sol[last_ok]
+            note += " (mSOL: last value kept)"
     bps = 5.0 if pair == "sol_usdc" else 1.0
     shares = (START_SOL - NET_ENDS_SOL) * (1 - 0.5 * bps / 1e4) / sp_sol[0]
     v = shares * sp_sol
@@ -695,7 +707,8 @@ def fee_vs_swings(D: Data, pool: str, C: float, a: pd.Timestamp, b: pd.Timestamp
 def breakeven_c(D: Data, vid: str, C_meas: dict, a, b, target_sol: float) -> float | None:
     """The concentration C at which the central case would end exactly at target_sol (bisection on log C)."""
     lo, hi = math.log(0.05), math.log(1e6)
-    f = lambda lc: run_variant(D, vid, C_meas, "central", a, b, C_override=math.exp(lc))["end_sol"] - target_sol
+    def f(lc: float) -> float:
+        return run_variant(D, vid, C_meas, "central", a, b, C_override=math.exp(lc))["end_sol"] - target_sol
     flo, fhi = f(lo), f(hi)
     if flo < 0:
         return None                       # can't reach the target even at a tiny C

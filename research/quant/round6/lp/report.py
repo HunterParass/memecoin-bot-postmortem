@@ -111,7 +111,8 @@ def main() -> None:
         print(f"| {k['id']} {addr[:6]} | {k['pair']} | ${(k['tvl_start'] or 0) / 1e6:.2f}M -> "
               f"${(k['tvl_end'] or 0) / 1e6:.2f}M | {pct(k['ret_sol'])} | {pct(k['ret_usd'])} | "
               f"{100 * k['minus_jitosol']:+.1f} ({pval(k['p_vs_jitosol'])}) | {100 * k['minus_5050']:+.1f} "
-              f"({pval(k['p_vs_5050'])}) | {pct(dcp.get('fees_pct_usd'))} | {pct(dcp.get('hold_start_tokens_pct_usd'))} "
+              f"({pval(k['p_vs_5050'])}) | {pct(dcp.get('fees_pct_usd'))} | "
+              f"{pct(dcp.get('hold_start_tokens_pct_usd'))} "
               f"| {pct(dcp.get('vault_pct_usd'))} | {pct(dcp.get('loss_pct_usd'))} | "
               f"{pct(k['worst_month_vs_jitosol'])} ({k['worst_month_name']}) | {k['note'] or ''} |")
 
