@@ -1,0 +1,150 @@
+{
+ "grid": {
+  "0.0": {
+   "trades": 80,
+   "months": 73,
+   "first_month": "2018-01",
+   "last_month": "2024-01",
+   "mean_month_excess": 0.0008128505538949943,
+   "t": 0.430281036852752,
+   "redeemed": 75,
+   "sold": 5,
+   "open": 0,
+   "mean_discount": 0.020258502447378045,
+   "share_days_with_position": 0.99933818663137
+  },
+  "0.005": {
+   "trades": 78,
+   "months": 73,
+   "first_month": "2018-01",
+   "last_month": "2024-01",
+   "mean_month_excess": 0.000877366611743298,
+   "t": 0.4648160068246655,
+   "redeemed": 73,
+   "sold": 5,
+   "open": 0,
+   "mean_discount": 0.02152308406142079,
+   "share_days_with_position": 0.99933818663137
+  },
+  "0.01": {
+   "trades": 76,
+   "months": 73,
+   "first_month": "2018-01",
+   "last_month": "2024-01",
+   "mean_month_excess": 0.0008951625170742095,
+   "t": 0.47364750978462017,
+   "redeemed": 71,
+   "sold": 5,
+   "open": 0,
+   "mean_discount": 0.02280837381882129,
+   "share_days_with_position": 0.99933818663137
+  },
+  "0.02": {
+   "trades": 59,
+   "months": 73,
+   "first_month": "2018-01",
+   "last_month": "2024-01",
+   "mean_month_excess": 0.0007239279919516907,
+   "t": 0.3887851314862349,
+   "redeemed": 54,
+   "sold": 5,
+   "open": 0,
+   "mean_discount": 0.029749969840337447,
+   "share_days_with_position": 0.99933818663137
+  },
+  "0.03": {
+   "trades": 46,
+   "months": 47,
+   "first_month": "2018-01",
+   "last_month": "2021-11",
+   "mean_month_excess": 0.0016637768821871754,
+   "t": 1.5070955547073603,
+   "redeemed": 41,
+   "sold": 5,
+   "open": 0,
+   "mean_discount": 0.04092552242796983,
+   "share_days_with_position": 0.9989795918367347
+  }
+ },
+ "chosen_Y": 0.03,
+ "coverage_by_ipo_year": {
+  "2016": {
+   "spacs": 15,
+   "usable": 3,
+   "merged": 8,
+   "pending": 0,
+   "other": 7
+  },
+  "2017": {
+   "spacs": 34,
+   "usable": 10,
+   "merged": 23,
+   "pending": 0,
+   "other": 11
+  },
+  "2018": {
+   "spacs": 46,
+   "usable": 9,
+   "merged": 22,
+   "pending": 0,
+   "other": 24
+  },
+  "2019": {
+   "spacs": 58,
+   "usable": 21,
+   "merged": 40,
+   "pending": 0,
+   "other": 18
+  },
+  "2020": {
+   "spacs": 248,
+   "usable": 60,
+   "merged": 117,
+   "pending": 1,
+   "other": 130
+  },
+  "2021": {
+   "spacs": 597,
+   "usable": 79,
+   "merged": 132,
+   "pending": 7,
+   "other": 458
+  },
+  "2022": {
+   "spacs": 83,
+   "usable": 15,
+   "merged": 18,
+   "pending": 7,
+   "other": 58
+  },
+  "2023": {
+   "spacs": 34,
+   "usable": 8,
+   "merged": 6,
+   "pending": 5,
+   "other": 23
+  },
+  "2024": {
+   "spacs": 56,
+   "usable": 26,
+   "merged": 8,
+   "pending": 23,
+   "other": 25
+  },
+  "2025": {
+   "spacs": 143,
+   "usable": 110,
+   "merged": 7,
+   "pending": 105,
+   "other": 31
+  },
+  "2026": {
+   "spacs": 117,
+   "usable": 102,
+   "merged": 0,
+   "pending": 102,
+   "other": 15
+  }
+ },
+ "usable_spacs": 443
+}

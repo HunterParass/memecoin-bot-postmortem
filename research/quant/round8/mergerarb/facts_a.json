@@ -1,0 +1,630 @@
+{
+ "all": {
+  "label": "2009 - Nov 2026",
+  "deals": 1649,
+  "completed": 1561,
+  "broken": 27,
+  "broken_then_sold": 23,
+  "unresolved": 38,
+  "no_data": 0,
+  "share_broken_of_resolved": 0.031036623215394164,
+  "share_broken_not_sold_of_resolved": 0.01675977653631285,
+  "days_to_close_p10_p50_p90": [
+   56.0,
+   145.0,
+   261.0
+  ],
+  "days_to_close_mean": 158.6598334401025
+ },
+ "fit": {
+  "label": "announced through 2018",
+  "deals": 977,
+  "completed": 943,
+  "broken": 13,
+  "broken_then_sold": 10,
+  "unresolved": 11,
+  "no_data": 0,
+  "share_broken_of_resolved": 0.023809523809523808,
+  "share_broken_not_sold_of_resolved": 0.013457556935817806,
+  "days_to_close_p10_p50_p90": [
+   52.0,
+   139.0,
+   249.0
+  ],
+  "days_to_close_mean": 153.64581124072112
+ },
+ "scored": {
+  "label": "announced 2019 - Nov 2026",
+  "deals": 672,
+  "completed": 618,
+  "broken": 14,
+  "broken_then_sold": 13,
+  "unresolved": 27,
+  "no_data": 0,
+  "share_broken_of_resolved": 0.04186046511627907,
+  "share_broken_not_sold_of_resolved": 0.021705426356589147,
+  "days_to_close_p10_p50_p90": [
+   65.0,
+   153.5,
+   267.0
+  ],
+  "days_to_close_mean": 166.3106796116505
+ },
+ "by_year": {
+  "2008": {
+   "label": "2008",
+   "deals": 15,
+   "completed": 14,
+   "broken": 1,
+   "broken_then_sold": 0,
+   "unresolved": 0,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.06666666666666667,
+   "share_broken_not_sold_of_resolved": 0.06666666666666667,
+   "days_to_close_p10_p50_p90": [
+    193.5,
+    217.5,
+    243.4
+   ],
+   "days_to_close_mean": 223.85714285714286
+  },
+  "2009": {
+   "label": "2009",
+   "deals": 68,
+   "completed": 64,
+   "broken": 3,
+   "broken_then_sold": 0,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.04477611940298507,
+   "share_broken_not_sold_of_resolved": 0.04477611940298507,
+   "days_to_close_p10_p50_p90": [
+    44.0,
+    112.5,
+    219.0
+   ],
+   "days_to_close_mean": 127.1875
+  },
+  "2010": {
+   "label": "2010",
+   "deals": 135,
+   "completed": 132,
+   "broken": 0,
+   "broken_then_sold": 2,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.014925373134328358,
+   "share_broken_not_sold_of_resolved": 0.0,
+   "days_to_close_p10_p50_p90": [
+    57.0,
+    135.0,
+    237.70000000000002
+   ],
+   "days_to_close_mean": 143.36363636363637
+  },
+  "2011": {
+   "label": "2011",
+   "deals": 100,
+   "completed": 97,
+   "broken": 0,
+   "broken_then_sold": 2,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.020202020202020204,
+   "share_broken_not_sold_of_resolved": 0.0,
+   "days_to_close_p10_p50_p90": [
+    56.0,
+    128.0,
+    232.00000000000006
+   ],
+   "days_to_close_mean": 146.7319587628866
+  },
+  "2012": {
+   "label": "2012",
+   "deals": 113,
+   "completed": 111,
+   "broken": 1,
+   "broken_then_sold": 1,
+   "unresolved": 0,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.017699115044247787,
+   "share_broken_not_sold_of_resolved": 0.008849557522123894,
+   "days_to_close_p10_p50_p90": [
+    45.0,
+    136.0,
+    234.0
+   ],
+   "days_to_close_mean": 139.99099099099098
+  },
+  "2013": {
+   "label": "2013",
+   "deals": 104,
+   "completed": 102,
+   "broken": 1,
+   "broken_then_sold": 1,
+   "unresolved": 0,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.019230769230769232,
+   "share_broken_not_sold_of_resolved": 0.009615384615384616,
+   "days_to_close_p10_p50_p90": [
+    53.0,
+    136.0,
+    244.70000000000002
+   ],
+   "days_to_close_mean": 147.7843137254902
+  },
+  "2014": {
+   "label": "2014",
+   "deals": 71,
+   "completed": 69,
+   "broken": 1,
+   "broken_then_sold": 0,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.014285714285714285,
+   "share_broken_not_sold_of_resolved": 0.014285714285714285,
+   "days_to_close_p10_p50_p90": [
+    56.8,
+    144.0,
+    238.8
+   ],
+   "days_to_close_mean": 164.07246376811594
+  },
+  "2015": {
+   "label": "2015",
+   "deals": 87,
+   "completed": 85,
+   "broken": 0,
+   "broken_then_sold": 1,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.011627906976744186,
+   "share_broken_not_sold_of_resolved": 0.0,
+   "days_to_close_p10_p50_p90": [
+    56.400000000000006,
+    150.0,
+    310.20000000000005
+   ],
+   "days_to_close_mean": 176.27058823529413
+  },
+  "2016": {
+   "label": "2016",
+   "deals": 104,
+   "completed": 99,
+   "broken": 3,
+   "broken_then_sold": 1,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.038834951456310676,
+   "share_broken_not_sold_of_resolved": 0.02912621359223301,
+   "days_to_close_p10_p50_p90": [
+    60.0,
+    145.0,
+    317.00000000000006
+   ],
+   "days_to_close_mean": 175.59595959595958
+  },
+  "2017": {
+   "label": "2017",
+   "deals": 93,
+   "completed": 89,
+   "broken": 1,
+   "broken_then_sold": 1,
+   "unresolved": 2,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.02197802197802198,
+   "share_broken_not_sold_of_resolved": 0.01098901098901099,
+   "days_to_close_p10_p50_p90": [
+    52.6,
+    140.0,
+    270.40000000000003
+   ],
+   "days_to_close_mean": 158.80898876404495
+  },
+  "2018": {
+   "label": "2018",
+   "deals": 87,
+   "completed": 81,
+   "broken": 2,
+   "broken_then_sold": 1,
+   "unresolved": 3,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.03571428571428571,
+   "share_broken_not_sold_of_resolved": 0.023809523809523808,
+   "days_to_close_p10_p50_p90": [
+    54.0,
+    151.0,
+    232.0
+   ],
+   "days_to_close_mean": 148.41975308641975
+  },
+  "2019": {
+   "label": "2019",
+   "deals": 83,
+   "completed": 80,
+   "broken": 0,
+   "broken_then_sold": 3,
+   "unresolved": 0,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.03614457831325301,
+   "share_broken_not_sold_of_resolved": 0.0,
+   "days_to_close_p10_p50_p90": [
+    60.0,
+    143.5,
+    341.1000000000001
+   ],
+   "days_to_close_mean": 185.425
+  },
+  "2020": {
+   "label": "2020",
+   "deals": 55,
+   "completed": 52,
+   "broken": 1,
+   "broken_then_sold": 1,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.037037037037037035,
+   "share_broken_not_sold_of_resolved": 0.018518518518518517,
+   "days_to_close_p10_p50_p90": [
+    66.60000000000001,
+    178.5,
+    254.2
+   ],
+   "days_to_close_mean": 170.09615384615384
+  },
+  "2021": {
+   "label": "2021",
+   "deals": 81,
+   "completed": 78,
+   "broken": 1,
+   "broken_then_sold": 1,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.025,
+   "share_broken_not_sold_of_resolved": 0.0125,
+   "days_to_close_p10_p50_p90": [
+    81.0,
+    174.0,
+    291.5
+   ],
+   "days_to_close_mean": 180.44871794871796
+  },
+  "2022": {
+   "label": "2022",
+   "deals": 102,
+   "completed": 96,
+   "broken": 3,
+   "broken_then_sold": 3,
+   "unresolved": 0,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.058823529411764705,
+   "share_broken_not_sold_of_resolved": 0.029411764705882353,
+   "days_to_close_p10_p50_p90": [
+    74.0,
+    173.5,
+    266.0
+   ],
+   "days_to_close_mean": 169.17708333333334
+  },
+  "2023": {
+   "label": "2023",
+   "deals": 83,
+   "completed": 81,
+   "broken": 1,
+   "broken_then_sold": 1,
+   "unresolved": 0,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.024096385542168676,
+   "share_broken_not_sold_of_resolved": 0.012048192771084338,
+   "days_to_close_p10_p50_p90": [
+    62.0,
+    111.0,
+    237.0
+   ],
+   "days_to_close_mean": 144.96296296296296
+  },
+  "2024": {
+   "label": "2024",
+   "deals": 96,
+   "completed": 89,
+   "broken": 3,
+   "broken_then_sold": 3,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.06315789473684211,
+   "share_broken_not_sold_of_resolved": 0.031578947368421054,
+   "days_to_close_p10_p50_p90": [
+    72.8,
+    144.0,
+    275.00000000000006
+   ],
+   "days_to_close_mean": 168.17977528089887
+  },
+  "2025": {
+   "label": "2025",
+   "deals": 101,
+   "completed": 95,
+   "broken": 4,
+   "broken_then_sold": 1,
+   "unresolved": 1,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.05,
+   "share_broken_not_sold_of_resolved": 0.04,
+   "days_to_close_p10_p50_p90": [
+    66.2,
+    164.0,
+    250.40000000000003
+   ],
+   "days_to_close_mean": 164.83157894736843
+  },
+  "2026": {
+   "label": "2026",
+   "deals": 71,
+   "completed": 47,
+   "broken": 1,
+   "broken_then_sold": 0,
+   "unresolved": 23,
+   "no_data": 0,
+   "share_broken_of_resolved": 0.020833333333333332,
+   "share_broken_not_sold_of_resolved": 0.020833333333333332,
+   "days_to_close_p10_p50_p90": [
+    63.2,
+    113.0,
+    241.6
+   ],
+   "days_to_close_mean": 136.51063829787233
+  }
+ },
+ "pending_per_weekday_2019_2025": [
+  40.35139573070607,
+  19.0,
+  74.0
+ ],
+ "broken_with_ticker": 18,
+ "broken_priced": 18,
+ "break_change_5d": {
+  "mean": -0.12786560702330355,
+  "median": -0.08331912360171029,
+  "worst": -0.7249999929357458,
+  "share_down_10pct": 0.5
+ },
+ "break_change_20d": {
+  "mean": -0.10177980376613266,
+  "median": -0.05306202253121789,
+  "worst": -0.5694444444444444,
+  "p10": -0.38530184805290046
+ },
+ "break_dollars_on_400": {
+  "mean_20d": -40.711921506453066,
+  "worst_20d": -227.77777777777777,
+  "p10_20d": -154.1207392211602
+ },
+ "worst_breaks": [
+  {
+   "name": "LISATA THERAPEUTICS, INC.",
+   "announce": "2026-01-21",
+   "break": "2026-07-24",
+   "ticker": "LSTA",
+   "chg5": -0.7249999929357458,
+   "chg20": -0.5694444444444444
+  },
+  {
+   "name": "LENSAR, Inc.",
+   "announce": "2025-03-24",
+   "break": "2026-03-17",
+   "ticker": "LNSR",
+   "chg5": -0.5243797996272268,
+   "chg20": -0.46535498508588735
+  },
+  {
+   "name": "BATTALION OIL CORP",
+   "announce": "2024-04-11",
+   "break": "2024-12-20",
+   "ticker": "BATL",
+   "chg5": -0.3774834413558975,
+   "chg20": -0.350993360753049
+  },
+  {
+   "name": "SPORTSMAN'S WAREHOUSE HOLDINGS, INC.",
+   "announce": "2020-12-21",
+   "break": "2021-12-02",
+   "ticker": "SPWH",
+   "chg5": -0.30475087828099046,
+   "chg20": -0.3163383525922868
+  },
+  {
+   "name": "TaskUs, Inc.",
+   "announce": "2025-04-08",
+   "break": "2025-10-09",
+   "ticker": "TASK",
+   "chg5": -0.23407916536263695,
+   "chg20": -0.2834194175309739
+  },
+  {
+   "name": "MARTIN MIDSTREAM PARTNERS L.P.",
+   "announce": "2024-10-03",
+   "break": "2024-12-26",
+   "ticker": "MMLP",
+   "chg5": -0.1499999761581421,
+   "chg20": -0.13499999046325684
+  },
+  {
+   "name": "PACIFIC BIOSCIENCES OF CALIFORNIA, INC.",
+   "announce": "2018-09-14",
+   "break": "2020-01-02",
+   "ticker": "PACB",
+   "chg5": -0.1178707862010947,
+   "chg20": -0.11216732450852229
+  },
+  {
+   "name": "TherapeuticsMD, Inc.",
+   "announce": "2022-03-10",
+   "break": "2022-07-14",
+   "ticker": "TXMD",
+   "chg5": -0.372351171951235,
+   "chg20": -0.08678099595549704
+  },
+  {
+   "name": "SPAR Group, Inc.",
+   "announce": "2024-09-03",
+   "break": "2025-05-23",
+   "ticker": "SGRP",
+   "chg5": -0.06250004656612851,
+   "chg20": -0.07142860944173757
+  },
+  {
+   "name": "TALOS ENERGY INC.",
+   "announce": "2022-09-22",
+   "break": "2024-02-07",
+   "ticker": "TALO",
+   "chg5": -0.05242870402280697,
+   "chg20": -0.03469543562069821
+  }
+ ],
+ "break_rows": [
+  {
+   "name": "LATTICE SEMICONDUCTOR CORP",
+   "announce": "2016-11-03",
+   "break": "2017-09-14",
+   "ticker": "LSCC",
+   "chg5": -0.053003484449716476,
+   "chg20": -0.012367437581508822
+  },
+  {
+   "name": "Forestar Group Inc.",
+   "announce": "2016-11-14",
+   "break": "2017-06-29",
+   "ticker": "FOR",
+   "chg5": 0.030303030303030276,
+   "chg20": 0.03636365948301368
+  },
+  {
+   "name": "RENT A CENTER INC DE",
+   "announce": "2018-02-07",
+   "break": "2018-12-20",
+   "ticker": "UPBD",
+   "chg5": 0.10330578186710504,
+   "chg20": 0.1349861585868386
+  },
+  {
+   "name": "PACIFIC BIOSCIENCES OF CALIFORNIA, INC.",
+   "announce": "2018-09-14",
+   "break": "2020-01-02",
+   "ticker": "PACB",
+   "chg5": -0.1178707862010947,
+   "chg20": -0.11216732450852229
+  },
+  {
+   "name": "SPORTSMAN'S WAREHOUSE HOLDINGS, INC.",
+   "announce": "2020-12-21",
+   "break": "2021-12-02",
+   "ticker": "SPWH",
+   "chg5": -0.30475087828099046,
+   "chg20": -0.3163383525922868
+  },
+  {
+   "name": "MAGNACHIP SEMICONDUCTOR Corp",
+   "announce": "2021-03-26",
+   "break": "2021-12-14",
+   "ticker": "MX",
+   "chg5": 0.03799562444137061,
+   "chg20": 0.04735686220141222
+  },
+  {
+   "name": "TherapeuticsMD, Inc.",
+   "announce": "2022-03-10",
+   "break": "2022-07-14",
+   "ticker": "TXMD",
+   "chg5": -0.372351171951235,
+   "chg20": -0.08678099595549704
+  },
+  {
+   "name": "TALOS ENERGY INC.",
+   "announce": "2022-09-22",
+   "break": "2024-02-07",
+   "ticker": "TALO",
+   "chg5": -0.05242870402280697,
+   "chg20": -0.03469543562069821
+  },
+  {
+   "name": "Capri Holdings Ltd",
+   "announce": "2023-06-15",
+   "break": "2024-11-14",
+   "ticker": "CPRI",
+   "chg5": -0.10413820063729207,
+   "chg20": -0.028649348218459214
+  },
+  {
+   "name": "Galaxy Gaming, Inc.",
+   "announce": "2024-05-24",
+   "break": "2025-01-08",
+   "ticker": "GLXZ",
+   "chg5": -0.00578453804676915,
+   "chg20": 0.012292089476785062
+  },
+  {
+   "name": "SPAR Group, Inc.",
+   "announce": "2024-09-03",
+   "break": "2025-05-23",
+   "ticker": "SGRP",
+   "chg5": -0.06250004656612851,
+   "chg20": -0.07142860944173757
+  },
+  {
+   "name": "BATTALION OIL CORP",
+   "announce": "2024-04-11",
+   "break": "2024-12-20",
+   "ticker": "BATL",
+   "chg5": -0.3774834413558975,
+   "chg20": -0.350993360753049
+  },
+  {
+   "name": "MARTIN MIDSTREAM PARTNERS L.P.",
+   "announce": "2024-10-03",
+   "break": "2024-12-26",
+   "ticker": "MMLP",
+   "chg5": -0.1499999761581421,
+   "chg20": -0.13499999046325684
+  },
+  {
+   "name": "LENSAR, Inc.",
+   "announce": "2025-03-24",
+   "break": "2026-03-17",
+   "ticker": "LNSR",
+   "chg5": -0.5243797996272268,
+   "chg20": -0.46535498508588735
+  },
+  {
+   "name": "TXNM ENERGY INC",
+   "announce": "2025-01-22",
+   "break": "2025-07-23",
+   "ticker": "TXNM",
+   "chg5": -0.0003527417547539713,
+   "chg20": -0.0026455295213496655
+  },
+  {
+   "name": "TaskUs, Inc.",
+   "announce": "2025-04-08",
+   "break": "2025-10-09",
+   "ticker": "TASK",
+   "chg5": -0.23407916536263695,
+   "chg20": -0.2834194175309739
+  },
+  {
+   "name": "BioAtla, Inc.",
+   "announce": "2025-11-21",
+   "break": "2026-10-20",
+   "ticker": "BCAB",
+   "chg5": 0.6109375643194668,
+   "chg20": 0.4062499941792337
+  },
+  {
+   "name": "LISATA THERAPEUTICS, INC.",
+   "announce": "2026-01-21",
+   "break": "2026-07-24",
+   "ticker": "LSTA",
+   "chg5": -0.7249999929357458,
+   "chg20": -0.5694444444444444
+  }
+ ]
+}

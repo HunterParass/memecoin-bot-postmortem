@@ -1,0 +1,5 @@
+{
+ "B1_Y": 0.03,
+ "chosen_at_utc": "2026-11-30 20:46",
+ "rule": "highest t of the pooled monthly excess over T-bills on 2018-2020 entries, >= 20 trades; smallest Y within 10% of the best t"
+}
