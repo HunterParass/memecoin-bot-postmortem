@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Download every public, keyless input of the calendar study into a scratch folder (never the repo).
 # Each source gets its own new, empty folder under $1. Gentle pace (a pause between requests).
-# Usage: bash fetch.sh <scratch-root>    (about 5 minutes, ~40 MB)
+# Usage: bash fetch.sh <scratch-root>    (about 5 minutes, ~8 MB)
 set -euo pipefail
 ROOT=${1:?usage: fetch.sh <scratch-root>}
 NOW=$(date -u +%s)
