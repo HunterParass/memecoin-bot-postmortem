@@ -1,0 +1,200 @@
+{
+ "BTC": {
+  "fit": {
+   "settlements": 524,
+   "per_day": 0.367,
+   "spot_jump_bp": [
+    4.5,
+    0.87
+   ],
+   "perp_jump_bp": [
+    5.89,
+    0.89
+   ],
+   "funding_paid_bp": [
+    6.11,
+    0.18
+   ],
+   "spot_net_taker_bp": [
+    -19.5,
+    0.87
+   ],
+   "spot_net_maker_bp": [
+    -10.5,
+    0.87
+   ],
+   "perp_net_taker_bp": [
+    -14.22,
+    0.84
+   ],
+   "perp_net_maker_bp": [
+    -4.22,
+    0.84
+   ]
+  },
+  "score": {
+   "settlements": 89,
+   "per_day": 0.083,
+   "spot_jump_bp": [
+    4.66,
+    1.0
+   ],
+   "perp_jump_bp": [
+    5.62,
+    1.05
+   ],
+   "funding_paid_bp": [
+    4.1,
+    0.19
+   ],
+   "spot_net_taker_bp": [
+    -19.34,
+    1.0
+   ],
+   "spot_net_maker_bp": [
+    -10.34,
+    1.0
+   ],
+   "perp_net_taker_bp": [
+    -12.48,
+    0.98
+   ],
+   "perp_net_maker_bp": [
+    -2.48,
+    0.98
+   ]
+  }
+ },
+ "ETH": {
+  "fit": {
+   "settlements": 658,
+   "per_day": 0.46,
+   "spot_jump_bp": [
+    8.13,
+    1.09
+   ],
+   "perp_jump_bp": [
+    10.5,
+    1.13
+   ],
+   "funding_paid_bp": [
+    7.54,
+    0.2
+   ],
+   "spot_net_taker_bp": [
+    -15.87,
+    1.09
+   ],
+   "spot_net_maker_bp": [
+    -6.87,
+    1.09
+   ],
+   "perp_net_taker_bp": [
+    -11.04,
+    1.07
+   ],
+   "perp_net_maker_bp": [
+    -1.04,
+    1.07
+   ]
+  },
+  "score": {
+   "settlements": 111,
+   "per_day": 0.101,
+   "spot_jump_bp": [
+    5.61,
+    0.91
+   ],
+   "perp_jump_bp": [
+    6.31,
+    0.94
+   ],
+   "funding_paid_bp": [
+    4.35,
+    0.13
+   ],
+   "spot_net_taker_bp": [
+    -18.39,
+    0.91
+   ],
+   "spot_net_maker_bp": [
+    -9.39,
+    0.91
+   ],
+   "perp_net_taker_bp": [
+    -12.04,
+    0.9
+   ],
+   "perp_net_maker_bp": [
+    -2.04,
+    0.9
+   ]
+  }
+ },
+ "SOL": {
+  "fit": {
+   "settlements": 358,
+   "per_day": 0.299,
+   "spot_jump_bp": [
+    12.93,
+    1.86
+   ],
+   "perp_jump_bp": [
+    15.71,
+    1.87
+   ],
+   "funding_paid_bp": [
+    7.22,
+    0.32
+   ],
+   "spot_net_taker_bp": [
+    -11.07,
+    1.86
+   ],
+   "spot_net_maker_bp": [
+    -2.07,
+    1.86
+   ],
+   "perp_net_taker_bp": [
+    -5.51,
+    1.78
+   ],
+   "perp_net_maker_bp": [
+    4.49,
+    1.78
+   ]
+  },
+  "score": {
+   "settlements": 140,
+   "per_day": 0.131,
+   "spot_jump_bp": [
+    8.32,
+    1.9
+   ],
+   "perp_jump_bp": [
+    9.23,
+    1.93
+   ],
+   "funding_paid_bp": [
+    4.5,
+    0.19
+   ],
+   "spot_net_taker_bp": [
+    -15.68,
+    1.9
+   ],
+   "spot_net_maker_bp": [
+    -6.68,
+    1.9
+   ],
+   "perp_net_taker_bp": [
+    -9.27,
+    1.88
+   ],
+   "perp_net_maker_bp": [
+    0.73,
+    1.88
+   ]
+  }
+ }
+}

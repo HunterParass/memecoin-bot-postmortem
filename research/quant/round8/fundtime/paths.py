@@ -128,7 +128,14 @@ def main():
             r[series]["round_hours_4_12_20"] = agg(path_matrix(arr, RH), full=True)
             for w, g in S.groupby("which"):
                 r[series][f"session_{w}"] = agg(path_matrix(arr, g["t"].to_numpy()), full=True)
-        r["volume_ratio_perp"] = {"settlements": vol_ratio(c, T[-3000:]), "random": vol_ratio(c, R[-6000:])}
+        r["volume_ratio_perp"] = {"settlements": vol_ratio(c, T[-3000:]), "random": vol_ratio(c, R[-6000:]),
+                                  "round hours 04/12/20": vol_ratio(c, RH[-3000:])}
+        # how often each funding level occurred (pre-settlement signal), by year; and >= 0.10%
+        sig = c.signal_pre(T - 60)
+        r["bucket_counts_by_year"] = {int(y): {**{b: int(np.sum((yr == y) & (b_pre == b))) for b in BUCKETS},
+                                               ">=0.10%": int(np.sum((yr == y) & (sig >= 0.001))),
+                                               "<=-0.03%": int(np.sum((yr == y) & (sig <= -0.0003)))}
+                                      for y in np.unique(yr)}
         res[name] = r
         print(name, "perp all pre30", r["perp"]["all"]["pre30_bp"], "random", r["perp"]["random"]["all"]["pre30_bp"],
               flush=True)

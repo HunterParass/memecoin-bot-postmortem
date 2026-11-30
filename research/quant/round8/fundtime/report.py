@@ -9,6 +9,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir
 from common import HERE
 
+BUCKETS = ["B1 <-0.01%", "B2 -0.01..0%", "B3 0..0.01%", "B4 =0.01%", "B5 0.01..0.03%", "B6 >=0.03%"]
+
 NAMES = {"T1": "T1 BTC perp, before settlement", "T2": "T2 BTC spot, rebound after settlement",
          "T3": "T3 ETH+SOL perp, before settlement", "T4": "T4 ETH+SOL spot, rebound after settlement",
          "T5": "T5 placebo: the T1/T3 rule at stock-market opens"}
@@ -142,6 +144,32 @@ def main():
             L.append(f"| {coin} | {y} | {g(pp['by_year'][y], 'pre30_bp')} | {g(pp['by_year_hi_pre'][y], 'pre30_bp')} | "
                      f"{g(pp['by_year_neg_pre'][y], 'pre30_bp')} | {g(sp['by_year'][y], 'post1to31_bp')} | "
                      f"{g(sp['by_year_hi_settled'][y], 'post1to31_bp')} |")
+    L += [""]
+
+    L += ["## 6b. Fit years vs scored years, by funding bucket (bp, mean ± s.e.; '1st min' = from the last trade "
+          "before the timestamp to 1 minute after)", "",
+          "| Coin | Series | Bucket | Fit: events | Fit: pre30 | Fit: 1st min | Fit: post | Scored: events | "
+          "Scored: pre30 | Scored: 1st min | Scored: post |", "|" + "---|" * 11]
+    for coin in ("BTC", "ETH", "SOL"):
+        for series in ("perp", "spot"):
+            d = P[coin][series]["by_period_bucket_pre"]
+            for b in d["fit"]:
+                cells = []
+                for per in ("fit", "scored"):
+                    a = d[per][b]
+                    if a.get("n", 0) < 2:
+                        cells += [str(a.get("n", 0)), "-", "-", "-"]
+                    else:
+                        cells += [str(a["n"]), f"{a['pre30_bp'][0]:+.2f} ± {a['pre30_bp'][1]:.2f}",
+                                  f"{a['key']['1'][0]:+.2f} ± {a['key']['1'][1]:.2f}",
+                                  f"{a['post1to31_bp'][0]:+.2f} ± {a['post1to31_bp'][1]:.2f}"]
+                L.append(f"| {coin} | {series} | {b} | " + " | ".join(cells) + " |")
+    L += ["", "## 6c. How often funding was high: settlements per year by the pre-settlement signal", "",
+          "| Coin | Year | " + " | ".join(BUCKETS) + " | >= 0.10% | <= -0.03% |", "|" + "---|" * 10]
+    for coin in ("BTC", "ETH", "SOL"):
+        for y, v in P[coin]["bucket_counts_by_year"].items():
+            L.append(f"| {coin} | {y} | " + " | ".join(str(v[b]) for b in BUCKETS) + f" | {v['>=0.10%']} | "
+                     f"{v['<=-0.03%']} |")
     L += [""]
 
     L += ["## 7. Trading volume on the perp around the timestamp (median ratio to the prior day's median minute)", "",
