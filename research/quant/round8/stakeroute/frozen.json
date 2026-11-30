@@ -1,0 +1,115 @@
+{
+ "frozen_at_utc": "2026-11-30 22:11",
+ "cost": {
+  "JitoSOL": {
+   "mSOL": 0.001,
+   "bnSOL": 0.001,
+   "jupSOL": 0.001
+  },
+  "mSOL": {
+   "JitoSOL": 0.001,
+   "bnSOL": 0.001,
+   "jupSOL": 0.001
+  },
+  "bnSOL": {
+   "JitoSOL": 0.0013,
+   "mSOL": 0.0013,
+   "jupSOL": 0.0013
+  },
+  "jupSOL": {
+   "JitoSOL": 0.001,
+   "mSOL": 0.001,
+   "bnSOL": 0.001
+  }
+ },
+ "cost_detail": {
+  "JitoSOL": {
+   "mSOL": {
+    "swap_live_bps": 1.0,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "bnSOL": {
+    "swap_live_bps": 4.46,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "jupSOL": {
+    "swap_live_bps": -0.68,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   }
+  },
+  "mSOL": {
+   "JitoSOL": {
+    "swap_live_bps": 1.21,
+    "slow_route_bps": 23.0,
+    "used_bps": 10.0
+   },
+   "bnSOL": {
+    "swap_live_bps": 5.17,
+    "slow_route_bps": 23.0,
+    "used_bps": 10.0
+   },
+   "jupSOL": {
+    "swap_live_bps": 0.02,
+    "slow_route_bps": 23.0,
+    "used_bps": 10.0
+   }
+  },
+  "bnSOL": {
+   "JitoSOL": {
+    "swap_live_bps": 50.59,
+    "slow_route_bps": 13.0,
+    "used_bps": 13.0
+   },
+   "mSOL": {
+    "swap_live_bps": 51.09,
+    "slow_route_bps": 13.0,
+    "used_bps": 13.0
+   },
+   "jupSOL": {
+    "swap_live_bps": 49.41,
+    "slow_route_bps": 13.0,
+    "used_bps": 13.0
+   }
+  },
+  "jupSOL": {
+   "JitoSOL": {
+    "swap_live_bps": 2.69,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "mSOL": {
+    "swap_live_bps": 1.69,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "bnSOL": {
+    "swap_live_bps": 6.66,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   }
+  }
+ },
+ "variant3": {
+  "W": 90,
+  "X": 0.001,
+  "fit_extra_sol": 0.04055,
+  "rule": "largest fit-period gain over JitoSOL among X > 0; ties to larger X, then longer W"
+ },
+ "variant5": {
+  "picks": [
+   "jupSOL",
+   "mSOL",
+   "JitoSOL"
+  ],
+  "eligible_with_90_days": [
+   "JitoSOL",
+   "mSOL",
+   "jupSOL"
+  ],
+  "rule": "top 3 of the big 4 by trailing 90-day yield on Dec 1 2024 00:00 UTC"
+ },
+ "score_period": "Dec 1 2024 00:00 UTC to Nov 30 2026 00:00 UTC (the last daily value)"
+}
