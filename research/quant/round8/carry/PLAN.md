@@ -188,3 +188,5 @@ liquidation trigger, rebalance band, slot swaps, spell shuffle). 5. `fit.py` (fi
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, 19:56 | Record: this plan was committed at 19:56 UTC (b750287), not "~20:30" as its header guessed. | - |
+| Nov 30, ~19:59 | Variant 3's universe: the snapshot page renders only its first 20 rows (no tags), so ranks, symbols and tags were read from CoinMarketCap's public listing API for the same date (the page's own data source; URL in universe.json). Only DOGE and SHIB carry the "memes" tag in its top 60; both are excluded. Skipped: USDT, USDC, BUSD, DAI (stable), DOGE, SHIB (memes), LEO (not on Binance), WBTC (wrapped). **Universe: BTC, ETH, BNB, XRP, ADA, MATIC, DOT, LTC, SOL, TRX, UNI, AVAX, LINK, ATOM, ETC** (universe.json). | Yes: names, ranks and tags only; no price or funding of these coins had been read. |
