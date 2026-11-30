@@ -156,3 +156,5 @@ trees), `parse_drops.py` (drops.csv), `fetch_prices.py` (klines), `score.py` (yi
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
 | 2026-11-30 22:58 | **BEL's listing time corrected** to 2020-09-15 08:00 UTC: Binance brought trading forward a day ("Bella Protocol (BEL) Trading Start Time Brought Forward to 2020/09/15", 2020-09-14). Found because the fetcher's first-trade search (bar times and volumes only) saw BEL trading before the announced time minus 2 h. A title search for other "brought forward" notices among the 146 drops found none (postponements are handled by the first-trade rule). | Yes: no price had been read or printed. |
+| 2026-11-30 23:00 | The discovery stage ran (Sep 2020 - Nov 2023): V4's X = 2.5% a year, frozen in `frozen.json` (commit 3b648f5). I then read the discovery tables. | - (discovery only) |
+| 2026-11-30 23:00 | **The holdout was scored, once** (`score.py --stage holdout`). Nothing was changed or re-run afterwards. | - |
