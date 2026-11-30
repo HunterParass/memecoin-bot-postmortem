@@ -1,0 +1,124 @@
+{
+ "SPY": {
+  "last_close": 728.3200073242188,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.010411632144857932
+ },
+ "VTI": {
+  "last_close": 359.3999938964844,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.01098775755999986
+ },
+ "VTV": {
+  "tracking_error": 0.052978958220796256,
+  "years_to_detect_1pct": 152.37673729877977,
+  "years_to_detect_2pct": 38.09418432469494,
+  "last_close": 223.8000030517578,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.018605897869612625
+ },
+ "IWD": {
+  "tracking_error": 0.05554925360018367,
+  "years_to_detect_1pct": 167.5206300363564,
+  "years_to_detect_2pct": 41.8801575090891,
+  "last_close": 257.9599914550781,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.013688169161747308
+ },
+ "RPV": {
+  "tracking_error": 0.1235672664261082,
+  "years_to_detect_1pct": 828.9316471660776,
+  "years_to_detect_2pct": 207.2329117915194,
+  "last_close": 120.8499984741211,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.02090194482328371
+ },
+ "VBR": {
+  "tracking_error": 0.09139953758317813,
+  "years_to_detect_1pct": 453.52354541356584,
+  "years_to_detect_2pct": 113.38088635339146,
+  "last_close": 244.1300048828125,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.01810510757217939
+ },
+ "IJS": {
+  "tracking_error": 0.11701928127110381,
+  "years_to_detect_1pct": 743.4070832397888,
+  "years_to_detect_2pct": 185.8517708099472,
+  "last_close": 130.91000366210938,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.0141471235825505
+ },
+ "AVUV": {
+  "tracking_error": 0.16165209150828652,
+  "years_to_detect_1pct": 1418.6475034273074,
+  "years_to_detect_2pct": 354.66187585682684,
+  "last_close": 119.9000015258789,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.012660550297594107
+ },
+ "DFSV": {
+  "tracking_error": 0.14170914868530984,
+  "years_to_detect_1pct": 1090.2036208755258,
+  "years_to_detect_2pct": 272.55090521888144,
+  "last_close": 38.380001068115234,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.014174048589382043
+ },
+ "MTUM": {
+  "tracking_error": 0.09439306677521023,
+  "years_to_detect_1pct": 483.7177617373433,
+  "years_to_detect_2pct": 120.92944043433583,
+  "last_close": 63.380001068115234,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.00730908791721445
+ },
+ "QUAL": {
+  "tracking_error": 0.02946304478598954,
+  "years_to_detect_1pct": 47.12670695663587,
+  "years_to_detect_2pct": 11.781676739158968,
+  "last_close": 54.66999816894531,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.00864276597449016
+ },
+ "USMV": {
+  "tracking_error": 0.07397535637098562,
+  "years_to_detect_1pct": 297.0885910297854,
+  "years_to_detect_2pct": 74.27214775744635,
+  "last_close": 102.54000091552734,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.013760483590812377
+ },
+ "SPLV": {
+  "tracking_error": 0.10105721630525312,
+  "years_to_detect_1pct": 554.4297223573716,
+  "years_to_detect_2pct": 138.6074305893429,
+  "last_close": 78.38999938964844,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.02132925134606891
+ },
+ "RSP": {
+  "tracking_error": 0.054098619242946205,
+  "years_to_detect_1pct": 158.8854775301906,
+  "years_to_detect_2pct": 39.72136938254765,
+  "last_close": 218.3800048828125,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.014566351904365029
+ },
+ "LRGF": {
+  "tracking_error": 0.02959168247275079,
+  "years_to_detect_1pct": 47.539122221760934,
+  "years_to_detect_2pct": 11.884780555440233,
+  "last_close": 74.12999725341797,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.01114258775939608
+ },
+ "VT": {
+  "tracking_error": 0.045696142911110675,
+  "years_to_detect_1pct": 113.36289548628243,
+  "years_to_detect_2pct": 28.340723871570606,
+  "last_close": 150.17999267578125,
+  "last_date": "2026-11-27",
+  "dividend_yield_12m": 0.016067386587302262
+ }
+}
