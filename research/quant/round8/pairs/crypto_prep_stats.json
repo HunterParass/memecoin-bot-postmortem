@@ -1,0 +1,41 @@
+{
+ "coins_with_spot": 419,
+ "redenomination_cuts": [
+  [
+   "BNXUSDT",
+   "2023-02-22"
+  ],
+  [
+   "BTCSTUSDT",
+   "2021-03-19"
+  ],
+  [
+   "COCOSUSDT",
+   "2021-01-23"
+  ],
+  [
+   "LUNAUSDT",
+   "2022-05-31"
+  ],
+  [
+   "QUICKUSDT",
+   "2023-07-21"
+  ],
+  [
+   "STRAXUSDT",
+   "2024-03-28"
+  ],
+  [
+   "SUNUSDT",
+   "2021-06-18"
+  ],
+  [
+   "VIDTUSDT",
+   "2022-11-09"
+  ]
+ ],
+ "perps_downloaded": 151,
+ "perps_needed_but_missing": {},
+ "funding_days_with_events": 104023,
+ "perp_days": 104005
+}

@@ -1,7 +1,8 @@
 """Run the five variants on the fitting years or, once frozen, the scored years (PLAN.md section 8).
 
-  nice -n 10 python -I run.py fit      # stocks 2000-2014, crypto 2020-2022 (later data not even loaded)
-  nice -n 10 python -I run.py score    # stocks 2015 - Nov 2026, crypto 2023 - Oct 2026 (run once, after freezing)
+  nice -n 10 python -I run.py fit [V3 ...]    # stocks 2000-2014, crypto 2020-2022 (later data not loaded)
+  nice -n 10 python -I run.py score [V3 ...]  # stocks 2015 - Nov 2026, crypto 2023 - Oct 2026 (once, frozen)
+Naming variants runs only those and merges them into the phase's files.
 
 Writes results_<phase>.json (monthly series, statistics) and trades_<phase>.csv.gz, pairs_<phase>.csv.gz (repo).
 """
@@ -50,12 +51,23 @@ def formations_for(mk, a, b):
     return out
 
 
-def main(phase):
+def read_rows(path, drop):
+    """Rows already written for other variants (a run of some variants merges into the phase's files)."""
+    if not os.path.exists(path):
+        return []
+    return [r for r in csv.DictReader(gzip.open(path, 'rt')) if r['variant'] not in drop]
+
+
+def main(phase, only=None):
     t_start = time.time()
-    panels = {'stocks': np.load(raw_dir('panel') + 'stocks.npz'), 'crypto': np.load(raw_dir('panel') + 'crypto.npz')}
-    out = {'phase': phase, 'variants': {}}
-    trade_rows, pair_rows = [], []
-    for v in VARIANTS:
+    todo = [v for v in VARIANTS if not only or v['name'] in only]
+    names = {v['name'] for v in todo}
+    panels = {m: np.load(raw_dir('panel') + f'{m}.npz') for m in {v['market'] for v in todo}}
+    res_path = HERE + f'results_{phase}.json'
+    out = json.load(open(res_path)) if os.path.exists(res_path) else {'phase': phase, 'variants': {}}
+    trade_rows = read_rows(HERE + f'trades_{phase}.csv.gz', names)
+    pair_rows = read_rows(HERE + f'pairs_{phase}.csv.gz', names)
+    for v in todo:
         a, b, end = PHASES[phase][v['market']]
         mk = study.Stocks(panels['stocks'], end) if v['market'] == 'stocks' else study.Crypto(panels['crypto'], end)
         months = months_between(mk.months, a, b)
@@ -88,14 +100,15 @@ def main(phase):
                 pair_rows.append({'variant': v['name'], 'formed': m, 'a': pa, 'b': pb})
         print(v['name'], phase, f"months {len(ms)} mean {x.mean() * 100:.3f}%/mo p_time {p_time:.4f} "
               f"p_null {p_null:.4f} pass {r['passes']} ({time.time() - t_start:.0f}s)", flush=True)
-    json.dump(out, open(HERE + f'results_{phase}.json', 'w'))
+    out['variants'] = {k: out['variants'][k] for k in sorted(out['variants'])}
+    json.dump(out, open(res_path, 'w'))
     for name, rows in (('trades', trade_rows), ('pairs', pair_rows)):
         with gzip.open(HERE + f'{name}_{phase}.csv.gz', 'wt', newline='') as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
             w.writeheader()
             for row in rows:
                 w.writerow({k: (round(v, 6) if isinstance(v, float) else v) for k, v in row.items()})
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:])

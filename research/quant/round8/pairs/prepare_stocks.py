@@ -164,7 +164,7 @@ def main():
         r = df['adj'].pct_change(fill_method=None).values
         for k in np.where((np.abs(r) > 0.5) & mem)[0]:
             big.append([t, str(cal[k].date()), round(float(r[k]), 4)])
-        adj = df['adj'].ffill(limit=FFILL).values
+        adj = df['adj'].ffill(limit=FFILL).to_numpy(copy=True)
         if real.any():
             first, last = np.where(real)[0][[0, -1]]
             adj[:first] = np.nan

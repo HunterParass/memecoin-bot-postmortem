@@ -44,7 +44,11 @@ def cmd_lists():
 
 def cmd_yahoo():
     d = raw_dir('yahoo')
-    ticks = EXTRA + sorted(t.replace('.', '-') for t in member_tickers())
+    sys.path.insert(0, PEAD)
+    import mapping as pead_mapping
+    used = sorted({r['ticker'] for r in pead_mapping.usable()})  # the PEAD study's reviewed tickers first
+    rest = sorted(member_tickers() - set(used))
+    ticks = list(dict.fromkeys(EXTRA + [t.replace('.', '-') for t in used + rest]))
     status = {}
     for n, t in enumerate(ticks):
         p = d + t + '.json.gz'

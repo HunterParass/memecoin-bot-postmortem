@@ -11,6 +11,15 @@ import engine
 DRAWS = 1000
 
 
+def ffill5(a):
+    """Carry a missing close forward at most 5 days, never past the series' last real close (PLAN.md 4)."""
+    real = ~np.isnan(a)
+    out = pd.DataFrame(a).ffill(limit=5).to_numpy(copy=True)
+    last = np.where(real.any(0), a.shape[0] - 1 - np.argmax(real[::-1], 0), -1)
+    out[np.arange(a.shape[0])[:, None] > last[None, :]] = np.nan
+    return out
+
+
 class Market:
     """Common fields: days (DatetimeIndex), months (sorted 'YYYY-MM'), and per-asset arrays (days x N)."""
 
@@ -75,8 +84,10 @@ class Crypto(Market):
         d = pd.DatetimeIndex(panel['days'])
         keep = np.ones(len(d), bool) if end is None else (d <= pd.Timestamp(end))
         self.days = d[keep]
-        self.spot = panel['spot'][keep]
-        self.perp = panel['perp'][keep]
+        self.spot_raw = panel['spot'][keep]  # real closes only: eligibility counts these
+        self.spot = ffill5(self.spot_raw)
+        self.perp_raw = panel['perp'][keep]
+        self.perp = ffill5(self.perp_raw)
         self.qvol = panel['qvol'][keep]
         self.fund = panel['fund'][keep]
         self.perp_first = panel['perp_first']
@@ -86,8 +97,9 @@ class Crypto(Market):
 
     def eligible(self, f):
         from prepare_crypto import crypto_universe
+        # a perp close on the last day, or within the 5 days before it (Amendment 2: archive gaps)
         perp_ok = np.where(~np.isnan(self.perp[f[-1]]), self.perp_first, 10 ** 9)
-        return np.sort(crypto_universe(self.spot, self.qvol, perp_ok, f[0], f[-1]))
+        return np.sort(crypto_universe(self.spot_raw, self.qvol, perp_ok, f[0], f[-1]))
 
     def formation(self, f, el):
         p = pd.DataFrame(self.spot[np.ix_(f, el)]).ffill().values

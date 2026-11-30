@@ -25,7 +25,7 @@ def raw_dir(name):
     return d + '/'
 
 
-def curl(url, gap=3.0, tries=6):
+def curl(url, gap=6.0, tries=6):
     """GET through curl (Yahoo answers curl but refuses Python's urllib with 429). Returns (status, bytes)."""
     import subprocess
     code, body = 0, b''
@@ -43,9 +43,10 @@ def curl(url, gap=3.0, tries=6):
             code = 0
         if code in (200, 404, 400):
             return code, body
+        print(time.strftime('%H:%M:%S'), 'http', code, flush=True)
         if code == 429:  # Yahoo's two hosts rate-limit separately
             url = url.replace('//query2.', '//query1.') if '//query2.' in url else url.replace('//query1.', '//query2.')
-        time.sleep(5 * (i + 1) if code != 429 else 15)
+        time.sleep(5 * (i + 1) if code != 429 else 30 * (i + 1))
     return code, b''
 
 
