@@ -19,7 +19,7 @@
    -5% a trade). None beat holding SPY, BTC or SOL by more than luck; staked SOL (about +5% a year) needs no trades.
 
 **What it means for the owner.** The YouTube rules aren't scams: most made some money in these mostly rising years.
-But 10 of the 13 made less than doing nothing: RSI, MACD and Bollinger sit in cash half to four-fifths of the time,
+But 11 of the 13 made less than doing nothing: RSI, MACD and Bollinger sit in cash half to four-fifths of the time,
 and the dip rule gets stuck. A hit rate means little without the size of the losses: the CME gap trade was right 84%
 of the time and still lost 72% of the money. When a video quotes a hit rate, ask two things: how big is the average
 loss, and does it beat just holding?
