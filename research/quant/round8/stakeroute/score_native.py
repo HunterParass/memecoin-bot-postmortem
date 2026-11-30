@@ -121,12 +121,20 @@ def main() -> None:
     p = block_bootstrap_p(r, draws=draws)
     rng = np.random.default_rng(54321)
     decisions = list(range(e0 + WIN, e_last, WIN))
+    comm = z["comm"]
+
+    def public(d):
+        """Validators an outside staker can earn from at decision epoch d: commission below 100% in epoch d - 1
+        (amendment 4: the 100%-commission ones are private and pay delegators nothing)."""
+        c = comm[eidx[d - 1]]
+        return [j for j in range(len(votes)) if np.isfinite(c[j]) and c[j] < 1]
+
     finals = np.empty(n_paths)
     for k in range(n_paths):
-        hold = int(rng.integers(len(votes)))
+        hold = int(rng.choice(public(e0)))
         rp = {e0: hold}
         for d in sorted(rng.choice(decisions, size=min(len(sw), len(decisions)), replace=False)) if sw else []:
-            hold = int(rng.choice([j for j in range(len(votes)) if j != hold]))
+            hold = int(rng.choice([j for j in public(int(d)) if j != hold]))
             rp[int(d)] = hold
         g, _ = path_rewards(y, eidx, e0, e_last, rp)
         finals[k] = 10 * np.prod(list(g.values()))
@@ -149,6 +157,12 @@ def main() -> None:
     res["hold_each_validator_end_sol"] = {v: round(x, 5) for v, x in held.items()}
     sw_ = np.array(fz["validators"]["stake_sol_at_e0"], float)
     res["hold_stake_weighted_end_sol"] = round(float(np.dot(sw_ / sw_.sum(), list(held.values()))), 5)
+    pub = public(e0)
+    res["public_at_e0"] = [votes[j] for j in pub]
+    hp = np.array([held[votes[j]] for j in pub])
+    res["hold_public_end_sol"] = {"n": len(pub), "best": round(float(hp.max()), 5),
+                                  "median": round(float(np.median(hp)), 5), "worst": round(float(hp.min()), 5),
+                                  "beat_JitoSOL": int((hp > bench[-1]).sum())}
     if not a.dry_run_on_fit:
         per_year = {}
         for yname, (ya, yb) in YEARS.items():
@@ -159,11 +173,12 @@ def main() -> None:
             per_year[yname] = {"epochs": [ea + 1, eb], "median_pct": round(float(np.median(g)) * 100, 3),
                                "best_pct": round(float(g.max()) * 100, 3), "worst_pct": round(float(g.min()) * 100, 3),
                                "stake_weighted_pct": round(float(np.dot(sw_ / sw_.sum(), g)) * 100, 3),
+                               "public_median_pct": round(float(np.median(g[pub])) * 100, 3),
+                               "public_worst_pct": round(float(g[pub].min()) * 100, 3),
                                "each": {v: round(float(x) * 100, 3) for v, x in zip(votes, g)}}
             ia, ib = days.index(ya), days.index(yb)
             per_year[yname]["JitoSOL_pct"] = round((vals["JitoSOL"][ib] / vals["JitoSOL"][ia] - 1) * 100, 3)
         res["per_year"] = per_year
-        ya, yb = YEARS["Dec 2024-Nov 2025"][0], YEARS["Dec 2025-Nov 2026"][1]
         wy = {}
         for yname, (ya_, yb_) in YEARS.items():
             ia, ib = days.index(ya_) - i0, days.index(yb_) - i0

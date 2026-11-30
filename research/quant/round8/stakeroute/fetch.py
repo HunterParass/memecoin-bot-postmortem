@@ -22,6 +22,7 @@ import argparse
 import base64
 import datetime as dt
 import json
+import os
 import struct
 import sys
 from pathlib import Path
@@ -185,7 +186,9 @@ def rewards(c: Client, raw: Path) -> None:
     votes = frozen_votes()
     d = raw / "rewards"
     d.mkdir(parents=True, exist_ok=True)
-    for e in range(FIRST_EPOCH, LAST_EPOCH):
+    # an epoch range, so a few workers can share the download (each slow call is ~5 s of server time)
+    lo, hi = (int(x) for x in os.environ.get("EPOCHS", f"{FIRST_EPOCH},{LAST_EPOCH}").split(","))
+    for e in range(lo, hi):
         f = d / f"{e}.json"
         if f.exists():
             continue
@@ -231,6 +234,8 @@ def exact(c: Client, raw: Path) -> None:
     each now, their state now, and their exact rewards every 10th epoch plus every epoch from 1060 on."""
     votes = frozen_votes()
     pick = [votes[i] for i in (0, 9, 19, 29, 39, 49)]
+    if os.environ.get("REVERSE"):              # a second worker can start from the other end
+        pick = pick[::-1]
     d = raw / "exact"
     d.mkdir(parents=True, exist_ok=True)
     for v in pick:
