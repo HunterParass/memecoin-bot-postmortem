@@ -1,0 +1,51 @@
+{
+ "windows": 59,
+ "first_window": "2012-01-01",
+ "last_window": "2016-11-01",
+ "grid": {
+  "1.5": {
+   "median_log_ratio_vs_hold": -0.1176,
+   "share_windows_beating_hold": 0.4068,
+   "min": -2.0134,
+   "max": 0.955
+  },
+  "2.0": {
+   "median_log_ratio_vs_hold": 0.6109,
+   "share_windows_beating_hold": 0.6271,
+   "min": -1.391,
+   "max": 1.5396
+  },
+  "3.0": {
+   "median_log_ratio_vs_hold": 1.0063,
+   "share_windows_beating_hold": 0.6271,
+   "min": -0.8626,
+   "max": 1.8946
+  },
+  "4.0": {
+   "median_log_ratio_vs_hold": 1.3936,
+   "share_windows_beating_hold": 0.6271,
+   "min": -0.674,
+   "max": 2.2819
+  }
+ },
+ "chosen_X": 4.0,
+ "in_sample_switching": {
+  "1.5": {
+   "switches_2012_on": 12,
+   "days_in_btc_share_2012_on": 0.4618
+  },
+  "2.0": {
+   "switches_2012_on": 8,
+   "days_in_btc_share_2012_on": 0.5434
+  },
+  "3.0": {
+   "switches_2012_on": 4,
+   "days_in_btc_share_2012_on": 0.6887
+  },
+  "4.0": {
+   "switches_2012_on": 4,
+   "days_in_btc_share_2012_on": 0.6917
+  }
+ },
+ "data_cut_at": "2020-11-30"
+}

@@ -1,0 +1,266 @@
+{
+ "fng": {
+  "first": "2018-02-01",
+  "last": "2026-11-30",
+  "rows": 3221,
+  "missing_days": 4,
+  "missing_sample": [
+   "2018-04-14",
+   "2018-04-15",
+   "2018-04-16",
+   "2024-10-26"
+  ],
+  "timestamps_not_midnight_utc_all": 0,
+  "timestamps_not_midnight_utc_2021_on": 0,
+  "download_utc": "2026-11-30 21:20:02.327924252",
+  "time_until_update_s": "9598",
+  "next_update_utc_implied": "2026-12-01 00:00:00.327924252",
+  "label_ranges": {
+   "Extreme Fear": {
+    "min": 5,
+    "max": 25
+   },
+   "Extreme Greed": {
+    "min": 76,
+    "max": 95
+   },
+   "Fear": {
+    "min": 26,
+    "max": 46
+   },
+   "Greed": {
+    "min": 55,
+    "max": 75
+   },
+   "Neutral": {
+    "min": 47,
+    "max": 54
+   }
+  },
+  "values_with_more_than_one_label": 0,
+  "label_mismatch_with_25_75": 61,
+  "data_rule_c_trips": false
+ },
+ "coinmetrics_btc": {
+  "PriceUSD": {
+   "first": "2010-07-18",
+   "last": "2026-11-29",
+   "rows": 5979,
+   "missing_days": 0,
+   "missing_sample": [],
+   "nonpositive": 0
+  },
+  "HashRate": {
+   "first": "2009-01-09",
+   "last": "2026-11-29",
+   "rows": 6534,
+   "missing_days": 0,
+   "missing_sample": [],
+   "nonpositive": 0
+  },
+  "SplyCur": {
+   "first": "2009-01-03",
+   "last": "2026-11-29",
+   "rows": 6540,
+   "missing_days": 0,
+   "missing_sample": [],
+   "nonpositive": 6
+  },
+  "IssTotNtv": {
+   "first": "2009-01-09",
+   "last": "2026-11-29",
+   "rows": 6534,
+   "missing_days": 0,
+   "missing_sample": [],
+   "nonpositive": 0
+  },
+  "completion": {
+   "days_2022_on": 1794,
+   "median_hours_after_day_end_2022_on": 3.9976,
+   "share_after_close_of_d_plus_1_2022_on": 0.0039,
+   "missing": 0
+  },
+  "data_rule_b_trips": false,
+  "supply_change_minus_issuance_abs_median": 0.0
+ },
+ "binance_btc": {
+  "first": "2020-11-01",
+  "last": "2026-11-29",
+  "rows": 2220,
+  "missing_days": 0,
+  "missing_sample": []
+ },
+ "binance_sol": {
+  "first": "2020-08-11",
+  "last": "2026-11-29",
+  "rows": 2302,
+  "missing_days": 0,
+  "missing_sample": []
+ },
+ "btc_cm_vs_binance_close_score": {
+  "days": 2190,
+  "median_abs_diff": 0.001,
+  "share_over_1pct": 0.0059,
+  "share_over_1pct_by_year": {
+   "2020": 0.0,
+   "2021": 0.0137,
+   "2022": 0.0164,
+   "2023": 0.0027,
+   "2024": 0.0,
+   "2025": 0.0,
+   "2026": 0.003
+  }
+ },
+ "btc_cm_vs_binance_open_score": {
+  "days": 2190,
+  "median_abs_diff": 0.0134,
+  "share_over_1pct": 0.5954,
+  "share_over_1pct_by_year": {
+   "2020": 0.8065,
+   "2021": 0.7397,
+   "2022": 0.6219,
+   "2023": 0.4986,
+   "2024": 0.6175,
+   "2025": 0.5397,
+   "2026": 0.5315
+  }
+ },
+ "sol_binance_close_vs_cm_score": {
+  "days": 1825,
+  "median_abs_diff": 0.0015,
+  "share_over_1pct": 0.0197,
+  "share_over_1pct_by_year": {
+   "2021": 0.0323,
+   "2022": 0.0548,
+   "2023": 0.0164,
+   "2024": 0.0082,
+   "2025": 0.0137,
+   "2026": 0.003
+  }
+ },
+ "sol_binance_open_vs_cm_score": {
+  "days": 1825,
+  "median_abs_diff": 0.0262,
+  "share_over_1pct": 0.7699,
+  "share_over_1pct_by_year": {
+   "2021": 0.7419,
+   "2022": 0.8603,
+   "2023": 0.7836,
+   "2024": 0.776,
+   "2025": 0.7726,
+   "2026": 0.6486
+  }
+ },
+ "sol_binance_close_vs_cm_fit": {
+  "days": 477,
+  "median_abs_diff": 0.0036,
+  "share_over_1pct": 0.1174,
+  "share_over_1pct_by_year": {
+   "2020": 0.0979,
+   "2021": 0.1257
+  }
+ },
+ "sol_mismatch_why": {
+  "mean_signed_gap_cm_over_binance": -0.0,
+  "median_signed_gap": -0.0001,
+  "share_over_1pct_on_wide_range_days": 0.0373,
+  "share_over_1pct_on_narrow_range_days": 0.0044,
+  "largest_gaps": [
+   {
+    "date": "2022-06-13",
+    "gap": -0.0348
+   },
+   {
+    "date": "2023-01-08",
+    "gap": -0.0305
+   },
+   {
+    "date": "2022-05-09",
+    "gap": 0.0284
+   },
+   {
+    "date": "2022-06-30",
+    "gap": -0.0235
+   },
+   {
+    "date": "2022-11-11",
+    "gap": -0.022
+   },
+   {
+    "date": "2022-05-11",
+    "gap": -0.0211
+   },
+   {
+    "date": "2025-01-19",
+    "gap": -0.0207
+   },
+   {
+    "date": "2022-08-02",
+    "gap": 0.0194
+   },
+   {
+    "date": "2021-12-10",
+    "gap": 0.019
+   },
+   {
+    "date": "2022-07-18",
+    "gap": -0.0181
+   }
+  ],
+  "days_over_1pct_by_month_top": {
+   "2022-06": 6,
+   "2022-07": 4,
+   "2022-11": 3,
+   "2022-02": 2,
+   "2022-05": 2,
+   "2023-11": 2
+  }
+ },
+ "data_rule_a_trips": true,
+ "tbills": {
+  "irx": {
+   "first": "2012-01-03",
+   "last": "2026-11-30",
+   "rows": 3748,
+   "missing_days": 1698,
+   "missing_sample": [
+    "2012-01-07",
+    "2012-01-08",
+    "2012-01-14",
+    "2012-01-15",
+    "2012-01-16",
+    "2012-01-21",
+    "2012-01-22",
+    "2012-01-28",
+    "2012-01-29",
+    "2012-02-04",
+    "2012-02-05",
+    "2012-02-11"
+   ]
+  },
+  "treasury": {
+   "first": "2012-01-03",
+   "last": "2026-11-30",
+   "rows": 3728,
+   "missing_days": 1718,
+   "missing_sample": [
+    "2012-01-07",
+    "2012-01-08",
+    "2012-01-14",
+    "2012-01-15",
+    "2012-01-16",
+    "2012-01-21",
+    "2012-01-22",
+    "2012-01-28",
+    "2012-01-29",
+    "2012-02-04",
+    "2012-02-05",
+    "2012-02-11"
+   ]
+  },
+  "common_days": 3721,
+  "share_over_0.25pt": 0.0003,
+  "median_abs_diff_pt": 0.012
+ },
+ "data_rule_e_trips": false
+}
