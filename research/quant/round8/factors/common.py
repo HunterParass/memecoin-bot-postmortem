@@ -5,7 +5,6 @@ Conventions: daily total return = (close + dividend on its ex-date) / previous c
 to last close; November 2026 ends Nov 27. T-bills for the fund tests: the previous trading day's ^IRX / 100 / 252 per
 SPY trading day, compounded within the month. French files are in percent a month; they are returned as fractions.
 """
-import glob
 import json
 import os
 import zipfile
