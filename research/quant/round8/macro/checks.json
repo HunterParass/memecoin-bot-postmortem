@@ -1,0 +1,194 @@
+{
+ "h15_span": {
+  "tb3": [
+   "1934-01",
+   "2026-10"
+  ],
+  "y2": [
+   "1976-06",
+   "2026-10"
+  ],
+  "y10": [
+   "1953-04",
+   "2026-10"
+  ]
+ },
+ "treasury_curve_span": [
+  "1990-01-02",
+  "2026-11-30",
+  9234
+ ],
+ "h15_vs_treasury_monthly": {
+  "y10": {
+   "months": 442,
+   "mean_abs": 0.0025,
+   "max_abs": 0.005,
+   "mean": -0.0
+  },
+  "y2": {
+   "months": 442,
+   "mean_abs": 0.0026,
+   "max_abs": 0.005,
+   "mean": 0.0002
+  },
+  "be3": {
+   "months": 442,
+   "mean_abs": 0.0113,
+   "max_abs": 0.1222,
+   "mean": -0.0089
+  }
+ },
+ "spread_sign_agreement": {
+  "s3m": {
+   "months": 442,
+   "disagree": 4,
+   "share": 0.009,
+   "which": [
+    "2019-05",
+    "2025-06",
+    "2025-07",
+    "2025-08"
+   ]
+  },
+  "s2y": {
+   "months": 442,
+   "disagree": 0,
+   "share": 0.0,
+   "which": []
+  }
+ },
+ "spread_sign_rule_ok": true,
+ "philly_shape": [
+  958,
+  245,
+  "1947-01",
+  "2026-10",
+  "1965-11-15",
+  "2026-11-15"
+ ],
+ "philly_last_obs_lag_months": {
+  "1": 244,
+  "3": 1
+ },
+ "philly_vintages_not_lag1": [
+  [
+   "2025-11-15",
+   "2025-08"
+  ]
+ ],
+ "philly_first_obs_first_vintages": {
+  "1965-11-15": "1948-04",
+  "1966-02-15": "1948-01",
+  "1966-05-15": "1948-01"
+ },
+ "philly_latest_vintage_missing_months": [
+  "2025-10"
+ ],
+ "philly_first_vs_latest": {
+  "months": 732,
+  "mean_abs": 0.0639,
+  "max_abs": 0.3,
+  "share_changed": 0.5314
+ },
+ "bls_span": [
+  "1948-01",
+  "2026-10",
+  945
+ ],
+ "bls_vs_latest_vintage": {
+  "months": 945,
+  "max_abs": 0.0,
+  "n_over_0.1": 0,
+  "which_over_0.1": []
+ },
+ "bls_missing_months": [
+  "2025-10"
+ ],
+ "unemployment_rule_ok": true,
+ "french_span": [
+  "1926-07-01",
+  "2026-09-30",
+  26338
+ ],
+ "spy_span": [
+  "1993-01-29",
+  "2026-11-30",
+  8517
+ ],
+ "spy_dividends": 136,
+ "spy_missing_close": 0,
+ "french_days_not_in_spy_since_1993_02": 0,
+ "spy_days_not_in_french_to_its_end": 0,
+ "french_vs_spy_monthly": {
+  "months": 404,
+  "corr": 0.98728,
+  "mean_abs_gap": 0.00483
+ },
+ "yahoo_meta": {
+  "regularMarketTime": 1796072400,
+  "exchangeTimezoneName": "America/New_York",
+  "dataGranularity": "1d"
+ },
+ "yahoo_last_bar_ts": 1796049000,
+ "bills_span": [
+  "2025-01-02",
+  "2026-11-30",
+  477
+ ],
+ "nber_since_1945": [
+  [
+   "1945-02",
+   "1945-10"
+  ],
+  [
+   "1948-11",
+   "1949-10"
+  ],
+  [
+   "1953-07",
+   "1954-05"
+  ],
+  [
+   "1957-08",
+   "1958-04"
+  ],
+  [
+   "1960-04",
+   "1961-02"
+  ],
+  [
+   "1969-12",
+   "1970-11"
+  ],
+  [
+   "1973-11",
+   "1975-03"
+  ],
+  [
+   "1980-01",
+   "1980-07"
+  ],
+  [
+   "1981-07",
+   "1982-11"
+  ],
+  [
+   "1990-07",
+   "1991-03"
+  ],
+  [
+   "2001-03",
+   "2001-11"
+  ],
+  [
+   "2007-12",
+   "2009-06"
+  ],
+  [
+   "2020-02",
+   "2020-04"
+  ]
+ ],
+ "fred_alfred": "refused (no reply through this network); not used",
+ "bls_flat_files": "HTTP 403 to automated readers; not used (BLS API v1 used for the cross-check)"
+}
