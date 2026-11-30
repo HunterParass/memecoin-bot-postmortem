@@ -1,0 +1,17 @@
+{
+ "flag_P_A": 13420,
+ "flag_P_D": 73379,
+ "flag_P_E": 1550,
+ "flag_P_M": 75091,
+ "flag_S_A": 20427,
+ "flag_S_D": 432680,
+ "flag_S_E": 1879,
+ "flag_S_M": 177828,
+ "pages_P": 282,
+ "pages_S": 326,
+ "rows_P": 422131,
+ "rows_S": 1031057,
+ "type_P_P - Purchase": 422131,
+ "type_S_S - Sale": 598377,
+ "type_S_S - Sale+OE": 432680
+}
