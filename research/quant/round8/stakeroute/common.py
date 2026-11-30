@@ -7,10 +7,13 @@ the stake-pool parser are copied from research/quant/round8/lst/common.py (same 
 from __future__ import annotations
 
 import base64
+import json
 import struct
 import time
+from pathlib import Path
 
 import httpx
+import numpy as np
 from solders.pubkey import Pubkey
 
 UA = {"User-Agent": "research-script"}
@@ -161,3 +164,12 @@ def values_now(c: Client) -> dict:
     total_sol, supply = struct.unpack_from("<Q", st, 0)[0], struct.unpack_from("<Q", mint, 36)[0]
     out["value"]["INF"] = total_sol / supply if supply else None
     return out
+
+
+def epoch_times(path: Path) -> dict[int, float]:
+    """Start time (unix) of every epoch in the sampled range: the sampled first produced blocks (fetch.py times),
+    linear in between (epochs last ~2.1 days and change length slowly)."""
+    got = {int(e): float(t) for e, (_, t) in json.loads(Path(path).read_text()).items()}
+    es = np.array(sorted(got))
+    ts = np.array([got[e] for e in es])
+    return {int(e): float(np.interp(e, es, ts)) for e in range(int(es[0]), int(es[-1]) + 1)}

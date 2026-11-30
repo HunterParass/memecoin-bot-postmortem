@@ -163,14 +163,17 @@ def vh(c: Client, raw: Path) -> None:
 def times(c: Client, raw: Path) -> None:
     f = raw / "times" / "epoch_times.json"
     got = json.loads(f.read_text()) if f.exists() else {}
-    for e in range(FIRST_EPOCH, LAST_EPOCH + 1):
+    # every 4th epoch (the others are interpolated: epochs last ~2.1 days and change length slowly)
+    for e in sorted(set(range(FIRST_EPOCH, LAST_EPOCH + 1, 4)) | {LAST_EPOCH}):
         if str(e) in got:
             continue
-        for k in range(20):                  # the first slot may have been skipped: the next produced one
-            r = c.rpc("getBlockTime", [e * SLOTS + k])
-            if r.get("result"):
-                got[str(e)] = [e * SLOTS + k, r["result"]]
-                break
+        r = c.rpc("getBlocksWithLimit", [e * SLOTS, 1])   # the first produced slot of the epoch
+        if not r.get("result"):
+            continue
+        s = r["result"][0]
+        t = c.rpc("getBlockTime", [s]).get("result")
+        if t:
+            got[str(e)] = [s, t]
         if e % 50 == 0:
             save(f, json.dumps(got).encode())
             print(f"times: epoch {e}", flush=True)

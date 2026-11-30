@@ -10,9 +10,13 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I drops the script's folder; add it back
+from common import epoch_times  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 T_SPLIT = int(dt.datetime(2024, 12, 1, tzinfo=dt.timezone.utc).timestamp())
@@ -23,7 +27,7 @@ def main() -> None:
     ap.add_argument("--raw", required=True)
     a = ap.parse_args()
     raw = Path(a.raw)
-    times = {int(e): t for e, (_, t) in json.loads((raw / "times" / "epoch_times.json").read_text()).items()}
+    times = epoch_times(raw / "times" / "epoch_times.json")
     e0 = max(e for e, t in times.items() if t <= T_SPLIT)
     z = np.load(raw / "vh" / "vh.npz")
     votes, lens, rows = z["votes"], z["lens"], z["rows"]

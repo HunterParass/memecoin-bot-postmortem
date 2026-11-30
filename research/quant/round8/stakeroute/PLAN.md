@@ -162,3 +162,6 @@ proposal.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30 2026 22:15 | **Epoch dates sampled.** Reading the block time of every epoch's first slot took ~10 s an epoch on the public RPC, so every 4th epoch is read (its first produced block, getBlocksWithLimit) and the epochs in between are interpolated (epochs last ~2.1 days; the error is minutes). | Yes: no reward was read. |
+| Nov 30 2026 22:22 | **A date corrected.** The validator-history accounts' first epoch (590) began on Mar 18 2024, not ~Nov 2023 as written in section 5, so the native fit period (descriptive only) is Mar 18 - Dec 1 2024. Nothing else changes. Also: the 50 validators were fixed at epoch 705 (began Nov 30 2024 15:05 UTC), frozen.json. | Yes: only epoch start times and stakes had been read. |
+| Nov 30 2026 22:22 | **Order of scoring, for the record.** The LST variants (1, 2, 3, 5) were scored at 22:12 (commit 771f055), after their choices were frozen (e3210c9) and before any validator reward was downloaded; variant 4 is scored after the native data are built. LST variants 1-3 passed their bar; nothing in variant 4's rule or bar was changed after that. | n/a |
