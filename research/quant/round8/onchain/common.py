@@ -86,16 +86,17 @@ def calendar(start="2010-07-18", end=SCORE_END):
 def bill_returns(cal, use="irx"):
     """Daily T-bill return on calendar days: the previous day's 13-week discount rate as a bond-equivalent yield,
     accrued over one calendar day (PLAN section 1)."""
-    d = (load_irx() if use == "irx" else load_treasury()).reindex(cal, method="ffill")
+    d = (load_irx() if use == "irx" else load_treasury()).loc[:cal[-1]].reindex(cal, method="ffill")
     y = 365 * d / (36000 - 91 * d)
     r = (1 + y.shift(1)) ** (1 / 365) - 1
     return r.fillna(0.0)
 
 
-def signals(cm=None):
-    """All on-chain signals by UTC day (values describe day d; known the next day)."""
+def signals(cm=None, end=SCORE_END):
+    """All on-chain signals by UTC day (values describe day d; known the next day), cut at `end` first."""
     cm = load_cm("btc") if cm is None else cm
-    cal = calendar()
+    cm = cm.loc[:end]
+    cal = calendar(end=end)
     cm = cm.reindex(cal).ffill()  # data rule (d): carry a missing day forward
     out = pd.DataFrame(index=cal)
     out["price"] = cm["PriceUSD"]
@@ -303,3 +304,30 @@ def p_boot(d_obs, d_star):
 def p_rand(obs, rand):
     rand = np.asarray(rand)
     return float((1 + np.sum(rand >= obs)) / (len(rand) + 1))
+
+
+# ---------------------------------------------------------------- the DCA rules (PLAN section 3)
+
+def mult_v2(mvrv):
+    """Variant 2's weekly multiplier from the last known MVRV: 3 below 1; 2 from 1 to 1.5; 1 from 1.5 to 2.5;
+    0.5 from 2.5 to 3.5 (inclusive); 0 above 3.5."""
+    x = np.asarray(mvrv, dtype=float)
+    return np.select([x < 1.0, x < 1.5, x < 2.5, x <= 3.5], [3.0, 2.0, 1.0, 0.5], 0.0)
+
+
+def buy_mask(T, every=7):
+    m = np.zeros(T, dtype=bool)
+    m[::every] = True
+    return m
+
+
+def dca_targets(kind, mvrv_prev, X=None, amount=DCA_AMOUNT):
+    """Per-day buy target of a DCA rule, from the MVRV known at the trade (mvrv_prev = MVRV of day t-1)."""
+    x = np.asarray(mvrv_prev, dtype=float)
+    if kind == "plain":
+        return np.full(x.shape, amount)
+    if kind == "scaled":
+        return mult_v2(x) * amount
+    if kind == "floor":
+        return np.where(x < X, np.inf, 0.0)
+    raise ValueError(kind)

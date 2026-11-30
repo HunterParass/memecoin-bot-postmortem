@@ -1,0 +1,56 @@
+{
+ "costs_per_side": 0.0015,
+ "lag_trade_days": 1,
+ "score_period_closes": [
+  "2020-11-30",
+  "2026-11-29"
+ ],
+ "dca_first_buy": "2020-12-01",
+ "dca_every_days": 7,
+ "dca_amount": 100.0,
+ "lump": 2000.0,
+ "v1_mvrv_bands": {
+  "buy_below": 1.0,
+  "sell_above": 3.5,
+  "shown_alongside_sell_above": 3.7
+ },
+ "v2_scaled_dca": {
+  "multipliers": "3 if MVRV<1; 2 if <1.5; 1 if <2.5; 0.5 if <=3.5; else 0",
+  "cap": "the cash pot",
+  "never_sells": true
+ },
+ "v3_floor_dca": {
+  "X": 1.1,
+  "buy": "whole pot when last known MVRV < X",
+  "never_sells": true
+ },
+ "v4_puell_bands": {
+  "buy_below": 0.5,
+  "sell_above": 4.0
+ },
+ "v5_halving": {
+  "months_in": 18,
+  "shown_alongside_months": [
+   12,
+   24
+  ],
+  "halvings": [
+   "2012-11-28",
+   "2016-07-09",
+   "2020-05-11",
+   "2024-04-20"
+  ]
+ },
+ "state_machine_start": "2010-07-18 in T-bills (Puell: its first value 2011-07-17)",
+ "k": 5,
+ "alpha_each": 0.01,
+ "bootstrap": {
+  "resamples": 10000,
+  "block_months": 3,
+  "seed": 20261130
+ },
+ "random_timing": {
+  "draws": 10000,
+  "seed": 20261131
+ }
+}

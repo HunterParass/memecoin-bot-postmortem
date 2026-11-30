@@ -1,0 +1,33 @@
+{
+ "windows": 71,
+ "first_start": "2011-01-01",
+ "last_start": "2016-11-01",
+ "by_X": {
+  "1.0": {
+   "median_ratio": 0.5952,
+   "mean_ratio": 0.5492,
+   "min": 0.1238,
+   "max": 0.8559,
+   "share_windows_ratio_gt_1": 0.0,
+   "windows_never_bought": 0
+  },
+  "1.1": {
+   "median_ratio": 0.6273,
+   "mean_ratio": 0.5757,
+   "min": 0.1677,
+   "max": 0.8426,
+   "share_windows_ratio_gt_1": 0.0,
+   "windows_never_bought": 0
+  },
+  "1.2": {
+   "median_ratio": 0.6001,
+   "mean_ratio": 0.5546,
+   "min": 0.1504,
+   "max": 0.8431,
+   "share_windows_ratio_gt_1": 0.0,
+   "windows_never_bought": 0
+  }
+ },
+ "chosen_X": 1.1,
+ "rule": "highest median ratio; within 0.01 of the best, the lower X"
+}
