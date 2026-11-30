@@ -64,7 +64,14 @@ TOKENIZED = {  # tokenized stocks, ETFs and RWA dollars listed in 2026 (one perm
 }
 
 
+# The brief: open nothing about pump.fun. PUMP is pump.fun's own token, so it is left out (added before any of its
+# data was read; see PLAN.md Amendments).
+NOTHING_ABOUT = {"PUMP"}
+
+
 def exclusion_reason(symbol, base, bases, ei_entry=None):
+    if base in NOTHING_ABOUT:
+        return "pump.fun's own token (left out by the brief)"
     if base in STABLE_FIAT_PEGGED:
         return "stable/fiat/pegged"
     if base in WRAPPED:

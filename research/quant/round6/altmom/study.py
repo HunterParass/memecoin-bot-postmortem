@@ -90,7 +90,7 @@ class Panel:
     def _weekly(self):
         """Weekly marks: Sundays from 2017-09-03; arrays [mark, coin]."""
         days = self.days
-        sundays = [d for d in days if d.dayofweek == 6 and d >= pd.Timestamp("2017-09-03")]
+        sundays = [d for d in days if d.day_of_week == 6 and d >= pd.Timestamp("2017-09-03")]
         self.marks = pd.DatetimeIndex(sundays)
         pos = days.get_indexer(self.marks)
         self.mpos = pos
@@ -298,7 +298,7 @@ def summarize(lg, cost=None, turn=None, nheld=None):
            "mean_weekly_log": float(lg.mean())}
     if cost is not None:
         out["cost_drag_per_year"] = float(np.mean(cost) * WPY)
-        out["turnover_weekly_one_way"] = float(np.mean(turn))
+        out["traded_weekly_buys_plus_sells"] = float(np.mean(turn))
         out["coins_held_median"] = float(np.median(nheld))
         out["coins_held_min_max"] = [int(np.min(nheld)), int(np.max(nheld))]
     return out
@@ -462,12 +462,13 @@ def listing_trades(pn, period):
     a, b = LISTING_PERIODS[period]
     cands = json.loads((WORK / "listing_candidates.json").read_text())
     ren = json.loads((HERE / "renames.json").read_text())
-    drop = set(ren["not_new_listings"])
+    drop = set(ren["not_new_listings_reasons"])
     btc_h = pd.DataFrame(json.loads((SCRATCH / "api_klines_1h" / "BTCUSDT.json").read_text())).iloc[:, [0, 4]]
     btc_h.columns = ["t", "c"]
     btc_h = btc_h.assign(t=pd.to_datetime(btc_h["t"], unit="ms"), c=btc_h["c"].astype(float)).set_index("t")["c"]
     first_hour = json.loads((WORK / "first_hour.json").read_text())
     days = pn.days
+    lastpos_all = days.get_indexer(pd.to_datetime([pn.pairs[x]["last"] for x in pn.syms]))
     rows = []
     for c in cands:
         s, D = c["symbol"], c["first_day"]
@@ -510,8 +511,7 @@ def listing_trades(pn, period):
             pm[j] = False
             idx = np.flatnonzero(pm)
             p0 = pn.Cf[mark, idx]
-            lastc = np.array([pn.Cf[min(ex, days.get_loc(pd.Timestamp(pn.pairs[pn.syms[i]]["last"]))), i]
-                              for i in idx])
+            lastc = pn.Cf[np.minimum(ex, lastpos_all[idx]), idx]
             sl = pn.slip_day[mark, idx]
             sl_out = pn.slip_day[ex, idx]
             pnet = (1 - pn.fee - sl) * (lastc / p0) * (1 - pn.fee - sl_out)
@@ -766,8 +766,15 @@ def main():
         sys.exit("frozen.json must be committed before the scored years are computed")
     pn = Panel()
     _cq(pn)
-    res = run_period(pn, a.period, families=a.families.split(","))
-    (HERE / f"results_{a.period}.json").write_text(json.dumps(res, indent=1))
+    fams = a.families.split(",")
+    res = run_period(pn, a.period, families=fams)
+    f = HERE / f"results_{a.period}.json"
+    if f.exists() and set(fams) != set(FAMILIES):  # a partial run: merge into the earlier one
+        old = json.loads(f.read_text())
+        old["variants"].update(res.pop("variants"))
+        old.update(res)
+        res = old
+    f.write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":

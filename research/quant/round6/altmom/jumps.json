@@ -1,0 +1,44 @@
+[
+{
+"symbol": "BNXUSDT",
+"day": "2023-02-22",
+"days_apart": 6,
+"log10_ratio": -2.044,
+"near_power_of_10": false
+},
+{
+"symbol": "COCOSUSDT",
+"day": "2021-01-23",
+"days_apart": 4,
+"log10_ratio": 3.112,
+"near_power_of_10": false
+},
+{
+"symbol": "DREPUSDT",
+"day": "2021-04-02",
+"days_apart": 4,
+"log10_ratio": 2.032,
+"near_power_of_10": false
+},
+{
+"symbol": "LUNAUSDT",
+"day": "2022-05-12",
+"days_apart": 1,
+"log10_ratio": -3.527,
+"near_power_of_10": false
+},
+{
+"symbol": "QUICKUSDT",
+"day": "2023-07-21",
+"days_apart": 4,
+"log10_ratio": -3.095,
+"near_power_of_10": false
+},
+{
+"symbol": "SUNUSDT",
+"day": "2021-06-18",
+"days_apart": 4,
+"log10_ratio": -2.921,
+"near_power_of_10": false
+}
+]

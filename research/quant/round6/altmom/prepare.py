@@ -65,6 +65,8 @@ def load_symbol(r):
 def cmd_panel():
     rows, _ = universe()
     keep = [r for r in rows if not r["excluded"]]
+    rf = HERE / "renames.json"
+    splits = json.loads(rf.read_text()).get("redenominations", {}) if rf.exists() else {}
     closes, vols, opens, pairs, empty = {}, {}, {}, {}, []
     for r in keep:
         df = load_symbol(r)
@@ -74,14 +76,22 @@ def cmd_panel():
         s = r["symbol"]
         if df["day"].iloc[0].strftime("%Y-%m-%d") >= BLIND_FIRST_DAY:  # belt and braces: never kept
             continue
-        closes[s] = df.set_index("day")["close"]
-        vols[s] = df.set_index("day")["qvol"]
-        opens[s] = df.set_index("day")["open"]
-        gaps = df["day"].diff().dt.days.fillna(1)
-        pairs[s] = {"base": r["base"], "first": df["day"].iloc[0].strftime("%Y-%m-%d"),
-                    "last": df["day"].iloc[-1].strftime("%Y-%m-%d"), "status": r["status"],
-                    "in_api": r["in_api"], "in_s3": r["in_s3"], "n_days": int(len(df)),
-                    "gaps_over_7d": [d.strftime("%Y-%m-%d") for d, g in zip(df["day"], gaps) if g > 8]}
+        # a confirmed same-symbol redenomination splits the history: the part before it becomes "SYM~date"
+        segs, rest = [], df
+        for x in sorted(splits.get(s, [])):
+            segs.append((f"{s}~{x}", rest[rest["day"] < pd.Timestamp(x)]))
+            rest = rest[rest["day"] >= pd.Timestamp(x)]
+        segs.append((s, rest))
+        for i, (name, seg) in enumerate(segs):
+            closes[name] = seg.set_index("day")["close"]
+            vols[name] = seg.set_index("day")["qvol"]
+            opens[name] = seg.set_index("day")["open"]
+            gaps = seg["day"].diff().dt.days.fillna(1)
+            pairs[name] = {"base": r["base"], "symbol": s, "segment": i,
+                           "first": seg["day"].iloc[0].strftime("%Y-%m-%d"),
+                           "last": seg["day"].iloc[-1].strftime("%Y-%m-%d"), "status": r["status"],
+                           "in_api": r["in_api"], "in_s3": r["in_s3"], "n_days": int(len(seg)),
+                           "gaps_over_7d": [d.strftime("%Y-%m-%d") for d, g in zip(seg["day"], gaps) if g > 8]}
     WORK.mkdir(parents=True, exist_ok=True)
     idx = pd.date_range("2017-07-01", LAST_DAY, freq="D")
     pd.DataFrame(closes).reindex(idx).to_parquet(WORK / "close.parquet")
@@ -99,6 +109,27 @@ def cmd_panel():
     (WORK / "data_checks.json").write_text(json.dumps(checks, indent=1))
     print(json.dumps({k: (v if not isinstance(v, (list, dict)) or len(v) < 40 else len(v)) for k, v in
                       checks.items()}, indent=1))
+
+
+def cmd_jumps():
+    """Data check for same-symbol redenominations: every close-to-close change beyond 20x either way (across gaps of
+    up to 7 days). Prints symbol, date, days apart, the ratio's distance from a power of 10. Reads only these days."""
+    C = pd.read_parquet(WORK / "close.parquet")
+    out = []
+    for s in C.columns:
+        x = C[s].dropna()
+        if len(x) < 2:
+            continue
+        gap = x.index.to_series().diff().dt.days.values[1:]
+        r = (x.values[1:] / x.values[:-1])
+        for d, g, q in zip(x.index[1:], gap, r):
+            if g <= 8 and (q > 20 or q < 1 / 20):
+                lg = np.log10(q)
+                out.append({"symbol": s, "day": d.strftime("%Y-%m-%d"), "days_apart": int(g),
+                            "log10_ratio": round(float(lg), 3), "near_power_of_10": bool(abs(lg - round(lg)) < 0.03)})
+    (WORK / "jumps.json").write_text(json.dumps(out, indent=0))
+    for o in out:
+        print(o)
 
 
 def split_symbol(s):
@@ -127,10 +158,11 @@ def cmd_candidates():
     cands, notnew = [], []
     for s, p in pairs.items():
         d = p["first"]
-        if not ("2018-01-01" <= d <= "2026-10-16"):
+        if not ("2018-01-01" <= d <= "2026-10-16") or p.get("segment", 0) > 0:
             continue
         earlier = [x for x in other_first.get(p["base"], []) if x[0] < d]
-        row = {"symbol": s, "base": p["base"], "first_day": d, "in_api": p["in_api"],
+        row = {"symbol": s, "api_symbol": p.get("symbol", s), "base": p["base"], "first_day": d,
+               "in_api": p["in_api"],
                "s3_only_other_pairs": s3_only_bases.get(p["base"], [])}
         if earlier:
             row["earlier_pair"] = min(earlier)
@@ -143,13 +175,24 @@ def cmd_candidates():
         d0 = date.fromisoformat(c["first_day"])
         c["ended_near"] = [s for last, s, b in lasts if s != c["symbol"] and
                            abs((date.fromisoformat(last) - d0).days) <= 30 and last < "2026-11-29"]
+    # the one price check the plan allows (known at entry): new first price / old last price near a power of 10?
+    C = pd.read_parquet(WORK / "close.parquet")
+    O = pd.read_parquet(WORK / "open.parquet")  # noqa: E741
+    for c in cands:
+        fo = float(O[c["symbol"]].dropna().iloc[0])
+        c["ratio_check"] = {}
+        for old in c["ended_near"]:
+            lc = float(C[old].dropna().iloc[-1])
+            x = np.log10(fo / lc) if lc > 0 and fo > 0 else np.nan
+            c["ratio_check"][old] = bool(abs(x - round(x)) < np.log10(1.05)) if not np.isnan(x) else None
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / "listing_candidates.json").write_text(json.dumps(cands, indent=0))
     (WORK / "listing_notnew.json").write_text(json.dumps(notnew, indent=0))
     print("candidates:", len(cands), " not the coin's first Binance pair:", len(notnew))
     for c in cands:
         if c["ended_near"] or c["s3_only_other_pairs"]:
-            print(c["first_day"], c["symbol"], "ended near:", " ".join(c["ended_near"]),
+            print(c["first_day"], c["symbol"], "ended near:",
+                  " ".join(f"{o}{'(price matches)' if c['ratio_check'].get(o) else ''}" for o in c["ended_near"]),
                   "| s3-only:", " ".join(c["s3_only_other_pairs"]))
 
 
@@ -159,12 +202,13 @@ def cmd_firsthour():
     out, missing = {}, []
     for c in cands:
         s, D = c["symbol"], c["first_day"]
-        p = SCRATCH / "api_klines_1h" / f"{s}.json"
+        a = c.get("api_symbol", s)
+        p = SCRATCH / "api_klines_1h" / f"{a}.json"
         if p.exists():
             rows = json.loads(p.read_text())
         else:
             rows = []
-            for z in (SCRATCH / "vision_monthly_1h" / s).glob("*.zip"):
+            for z in (SCRATCH / "vision_monthly_1h" / a).glob("*.zip"):
                 rows += read_zip_rows(z)
         rows = sorted(rows, key=lambda r: to_ms(r[0]))
         rows = [r for r in rows if datetime.fromtimestamp(to_ms(r[0]) / 1000, timezone.utc).date().isoformat() == D]
@@ -189,7 +233,7 @@ def cmd_crosscheck():
         for p in (SCRATCH / "vision_crosscheck" / s).glob("*.zip"):
             rows += read_zip_rows(p)
         z = frame(rows).set_index("day")
-        j = z.join(api, rsuffix="_api", how="left")
+        j = z.join(api.add_suffix("_api"), how="left")
         out[s] = {"days": int(len(z)), "missing_in_api": int(j["close_api"].isna().sum()),
                   "close_mismatch": int((~np.isclose(j["close"], j["close_api"], rtol=1e-9)).sum()),
                   "open_mismatch": int((~np.isclose(j["open"], j["open_api"], rtol=1e-9)).sum()),
@@ -201,4 +245,4 @@ def cmd_crosscheck():
 
 if __name__ == "__main__":
     {"panel": cmd_panel, "candidates": cmd_candidates, "crosscheck": cmd_crosscheck,
-     "firsthour": cmd_firsthour}[sys.argv[1]]()
+     "firsthour": cmd_firsthour, "jumps": cmd_jumps}[sys.argv[1]]()

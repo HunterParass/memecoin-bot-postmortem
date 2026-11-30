@@ -1,0 +1,142 @@
+{
+ "CUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "ATUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "MOVRUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "NOMUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "LUMIAUSDT": {
+  "days": 30,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "BIGTIMEUSDT": {
+  "days": 30,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "ELFUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "MCOUSDT": {
+  "days": 29,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "1000CATUSDT": {
+  "days": 30,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "FXSUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "BONDUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "HIFIUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "NEWTUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "PDAUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "JUVUSDT": {
+  "days": 30,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "BANDUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "USUALUSDT": {
+  "days": 30,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "\u725b\u6765USDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "AKROUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ },
+ "BANANAUSDT": {
+  "days": 31,
+  "missing_in_api": 0,
+  "close_mismatch": 0,
+  "open_mismatch": 0,
+  "qvol_mismatch": 0
+ }
+}

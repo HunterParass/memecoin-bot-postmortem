@@ -37,7 +37,7 @@ def weekly_table(res, frozen):
             star = " (frozen pick)" if frozen and frozen.get(fam, {}).get("variant") == name else ""
             out.append(f"| {name}{star} | {pct(v['ann_return'])} | {pct(v['ann_return_without_best_1pct_weeks'])} | "
                        f"{pct(v['worst_drawdown'], 0)} | ${v['usd_from_2000']:,.0f} | "
-                       f"{100 * v['turnover_weekly_one_way']:.0f}% | {pct(v['cost_drag_per_year'])} | "
+                       f"{100 * v['traded_weekly_buys_plus_sells']:.0f}% | {pct(v['cost_drag_per_year'])} | "
                        f"{v['coins_held_median']:.0f} | {p(v['P_vs_btc'])} | {p(v.get('P_vs_null'))} | "
                        f"{pct(v.get('null_ann_return'))} |")
         out.append("")

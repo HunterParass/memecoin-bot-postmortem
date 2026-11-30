@@ -170,7 +170,7 @@ def cmd_hourly():
     outz = SCRATCH / "vision_monthly_1h"
     outz.mkdir(parents=True, exist_ok=True)
     for i, c in enumerate(cands):
-        sym, day = c["symbol"], c["first_day"]
+        sym, day = c.get("api_symbol", c["symbol"]), c["first_day"]
         t0 = int(datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp() * 1000)
         q = out / f"{sym}.json"
         if c["in_api"]:

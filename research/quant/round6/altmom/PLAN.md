@@ -170,3 +170,6 @@ Results: `results_fit.json`, `frozen.json`, `results_scored.json`, `RESULTS.md`.
 
 | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| 2026-11-30 15:34 | PUMP (pump.fun's own token) is left out of the universe: the brief says to open nothing about pump.fun. Its daily file was fetched by the bulk download and is deleted unread. | Yes |
+| 2026-11-30 15:35 | Data check added: list every close-to-close change beyond 20x either way (across gaps of up to 7 days) to catch redenominations that keep the symbol. A confirmed one splits the pair's history like a long gap: sold at the last price before, eligible again 35 days after. | Partly: the check reads only those single-day changes, no rule's returns |
+| 2026-11-30 16:47 | renames.json: the hand list (38 symbols) plus 4 found from the flags (STMX, SKY, MANTRA, GRAM). The 30-day 'ended near' flag is too wide to use alone (delisting waves) and the 5% price check matches by chance, so decisions are by name and date. | Yes (no listing's return read) |
