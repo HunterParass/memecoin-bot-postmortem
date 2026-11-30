@@ -1,0 +1,43 @@
+{
+ "kept_pairs_with_data": 591,
+ "kept_pairs_without_data": [],
+ "delisted_before_2026_11_29": 200,
+ "delisted_by_year": {
+  "2018": 2,
+  "2019": 2,
+  "2020": 6,
+  "2021": 6,
+  "2022": 24,
+  "2023": 16,
+  "2024": 40,
+  "2025": 51,
+  "2026": 53
+ },
+ "pairs_with_gaps_over_7d": {
+  "CVCUSDT": [
+   "2023-05-12"
+  ],
+  "FTTUSDT": [
+   "2023-09-22"
+  ],
+  "KEYUSDT": [
+   "2023-03-10"
+  ],
+  "LUNAUSDT": [
+   "2022-05-31"
+  ],
+  "NBTUSDT": [
+   "2022-10-01"
+  ],
+  "VENUSDT": [
+   "2018-10-19"
+  ],
+  "VIDTUSDT": [
+   "2022-11-09"
+  ]
+ },
+ "only_in_api": [],
+ "only_in_s3": [
+  "NBTUSDT"
+ ]
+}

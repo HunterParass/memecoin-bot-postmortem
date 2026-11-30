@@ -1,0 +1,27 @@
+{
+ "xs": {
+  "variant": "xs_N20_L4",
+  "fit_mean_weekly_log": 0.000830639371621071,
+  "fit_ann_return": 0.0442945396621337
+ },
+ "ts": {
+  "variant": "ts_btc_L4",
+  "fit_mean_weekly_log": 0.008112822478979731,
+  "fit_ann_return": 0.5270159739851514
+ },
+ "rev": {
+  "variant": "rev_w1_N20",
+  "fit_mean_weekly_log": -0.010399300705959518,
+  "fit_ann_return": -0.41877693020715545
+ },
+ "alt": {
+  "variant": "alt_L2",
+  "fit_mean_weekly_log": 0.002367046277117884,
+  "fit_ann_return": 0.13146029314132646
+ },
+ "nl": {
+  "variant": "nl_c2_h1",
+  "fit_mean_log_excess_btc": -0.057910001077013266
+ },
+ "rule": "highest mean weekly log return after costs on the fit weeks (listings: highest mean per-trade log return minus BTC's); bar P < 0.01 vs BTC and vs the random null, scored once"
+}
