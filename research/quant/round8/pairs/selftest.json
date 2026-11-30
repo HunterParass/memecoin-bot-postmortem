@@ -1,0 +1,24 @@
+{
+ "hand_trade": {
+  "expected": 0.08700000000000002,
+  "got": 0.08700000000000019,
+  "ok": true
+ },
+ "planted": {
+  "mean_monthly": 0.00900355011672097,
+  "p_time": 0.0,
+  "planted_share_of_chosen_pairs": 0.9066666666666666,
+  "trades": 578
+ },
+ "random_walks": {
+  "mean_monthly": 0.0009024126503681107,
+  "p_time": 0.4232,
+  "planted_share_of_chosen_pairs": 0.0033333333333333335,
+  "trades": 490
+ },
+ "coint": {
+  "random_walk_pass_rate": 0.0515,
+  "cointegrated_pass_rate": 0.9925
+ },
+ "ok": true
+}

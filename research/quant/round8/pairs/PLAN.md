@@ -212,3 +212,4 @@ returns before costs.
 
 | When (UTC) | What changed | Before any of its data was read? |
 |---|---|---|
+| Nov 30 ~20:40 | **1. A redenomination splits a coin into two assets instead of dropping the earlier part.** "Ends the earlier part of the series" is made precise: the part before the gap becomes its own asset that stops at its last close (an open pair closes there), and the part after it is a new asset that needs its own 12 months. Reason: Binance's LUNAUSDT symbol holds old LUNA (crashed May 2022) and then new LUNA; dropping the earlier part would have deleted the LUNA crash, a survivorship bias. | Yes: decided from symbol names and the round 6 study's notes; no crypto price had been read. |
