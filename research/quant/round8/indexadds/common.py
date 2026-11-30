@@ -337,7 +337,10 @@ def month_bootstrap(dates, edge, start, end, block=BLOCK, nboot=NBOOT, seed=SEED
     dates, edge = dates[ok], edge[ok]
     if len(edge) == 0:
         return np.nan, np.nan, 0
-    months = pd.period_range(pd.Timestamp(start).to_period("M"), pd.Timestamp(end).to_period("M"), freq="M")
+    # the months of the period, widened to any entry just outside it (an era's last D0 with entry the next day)
+    lo_m = min(pd.Timestamp(start).to_period("M"), dates.min().to_period("M"))
+    hi_m = max(pd.Timestamp(end).to_period("M"), dates.max().to_period("M"))
+    months = pd.period_range(lo_m, hi_m, freq="M")
     pos = {m: i for i, m in enumerate(months)}
     mi = np.array([pos[d.to_period("M")] for d in dates])
     s = np.bincount(mi, weights=edge.to_numpy(), minlength=len(months))
