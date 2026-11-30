@@ -1,0 +1,15 @@
+{
+ "c_H3": 0.9,
+ "sleeve_rule": "H3",
+ "sleeve_c": 0.9,
+ "fit_sharpe": {
+  "c=1.00": 0.7891298404034806,
+  "c=0.80": 0.1921890056199167,
+  "c=0.85": -0.052641018201123435,
+  "c=0.90": 1.1538453393329597,
+  "c=0.95": 1.0686962155278108
+ },
+ "rule": "c: highest fit Sharpe in {0.80, 0.85, 0.90, 0.95}, the largest within 0.02 of the best; sleeve: H3 only if its fit Sharpe beats H2's by more than 0.02",
+ "simulation_validated": false,
+ "fit_base_used": "2011-10-04"
+}

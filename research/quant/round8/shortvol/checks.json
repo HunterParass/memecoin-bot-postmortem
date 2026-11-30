@@ -1,0 +1,260 @@
+{
+ "files": {
+  "cboe_VIX": {
+   "rows": 9326,
+   "first": "1990-01-02",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 1,
+   "max_gap_days": 7
+  },
+  "cboe_VIX3M": {
+   "rows": 4325,
+   "first": "2009-09-18",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 5
+  },
+  "cboe_SPVXSP": {
+   "rows": 44,
+   "first": "2026-09-28",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 3
+  },
+  "cboe_SHORTVOL": {
+   "rows": 5269,
+   "first": "2005-12-20",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 5
+  },
+  "yahoo_SVXY": {
+   "rows": 3810,
+   "first": "2011-10-04",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 5,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {
+    "2012-10-05": "2:1",
+    "2014-01-24": "2:1",
+    "2017-07-17": "2:1",
+    "2018-09-18": "1:4",
+    "2024-04-11": "2:1"
+   },
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_VIXY": {
+   "rows": 3999,
+   "first": "2011-01-04",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 5,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {
+    "2013-06-10": "1:5",
+    "2016-07-25": "1:5",
+    "2017-07-17": "1:4",
+    "2021-05-26": "1:4",
+    "2023-06-23": "1:5",
+    "2024-11-07": "1:4"
+   },
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_UVXY": {
+   "rows": 3810,
+   "first": "2011-10-04",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 5,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {
+    "2012-03-08": "1:6",
+    "2012-09-07": "1:10",
+    "2013-06-10": "1:10",
+    "2014-01-24": "1:4",
+    "2015-05-20": "1:5",
+    "2016-07-25": "1:5",
+    "2017-01-12": "1:5",
+    "2017-07-17": "1:4",
+    "2018-09-18": "1:5",
+    "2021-05-26": "1:10",
+    "2023-06-23": "1:10",
+    "2024-04-11": "1:5",
+    "2025-11-20": "1:5"
+   },
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_VXX": {
+   "rows": 2223,
+   "first": "2018-01-25",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 4,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {
+    "2021-04-23": "1:4",
+    "2023-03-07": "1:4",
+    "2024-07-24": "1:4"
+   },
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_SVIX": {
+   "rows": 1171,
+   "first": "2022-03-30",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 4,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_SPY": {
+   "rows": 8516,
+   "first": "1993-01-29",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 1,
+   "max_gap_days": 7,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 136,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 33,
+   "adj_ratio_max_move_off_dividend_days": 1.2933472166576365e-06
+  },
+  "yahoo_^IRX": {
+   "rows": 14247,
+   "first": "1970-01-02",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 1,
+   "max_gap_days": 7,
+   "dropped_rows": 102,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_^VIX": {
+   "rows": 9298,
+   "first": "1990-01-02",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 1,
+   "max_gap_days": 7,
+   "dropped_rows": 331,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_^VIX3M": {
+   "rows": 5125,
+   "first": "2006-07-17",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 5,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_BTC-USD": {
+   "rows": 4455,
+   "first": "2014-09-17",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 1,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "yahoo_SOL-USD": {
+   "rows": 2423,
+   "first": "2020-04-10",
+   "last": "2026-11-27",
+   "gaps_over_5_days": 0,
+   "max_gap_days": 1,
+   "dropped_rows": 0,
+   "missing_open": 0,
+   "dividend_days": 0,
+   "splits": {},
+   "adj_ratio_moves_off_dividend_days": 0,
+   "adj_ratio_max_move_off_dividend_days": 0.0
+  },
+  "vx": {
+   "contracts": 176,
+   "first_expiry": "2013-01-16",
+   "last_expiry": "2027-08-18",
+   "first_trade_date": "2013-01-02",
+   "last_trade_date": "2026-11-27",
+   "settles": 30423,
+   "spy_days_from_first_trade": 3498,
+   "days_with_f1_and_f2": 3403,
+   "first_day_with_both": "2013-05-20",
+   "days_without_both_after_2013": 95
+  }
+ },
+ "cross": {
+  "VIX_cboe_vs_yahoo": {
+   "common_days": 9294,
+   "share_over_0.5pct": 0.0008607703894986013,
+   "max_rel_diff": 0.12812963827701151,
+   "worst_day": "2026-02-06"
+  },
+  "VIX3M_cboe_vs_yahoo": {
+   "common_days": 4325,
+   "share_over_0.5pct": 0.0009248554913294797,
+   "max_rel_diff": 0.04611328595201325,
+   "worst_day": "2014-10-15"
+  },
+  "VIX3M_yahoo_rows_before_cboe": 800,
+  "calendar_SVXY_vs_SPY": {
+   "fund_days_not_in_spy": 0,
+   "spy_days_not_in_fund": 0
+  },
+  "calendar_VIXY_vs_SPY": {
+   "fund_days_not_in_spy": 0,
+   "spy_days_not_in_fund": 0
+  },
+  "calendar_SVIX_vs_SPY": {
+   "fund_days_not_in_spy": 0,
+   "spy_days_not_in_fund": 0
+  },
+  "SHORTVOL_vs_VIXY_fit_years": {
+   "days": 1508,
+   "daily_corr": -0.9905878705035065,
+   "weekly_corr": -0.9910047555220062
+  },
+  "SHORTVOL_vs_SVXY_fit_years": {
+   "days": 1319,
+   "daily_corr": 0.9887597308944465,
+   "weekly_corr": 0.9945130029755126
+  },
+  "SHORTVOL_over_SPVXSP": {
+   "common_days": 44,
+   "ratio_rel_range": 2.298653833200053
+  }
+ },
+ "notes": []
+}
