@@ -126,6 +126,24 @@ P < 0.05 / 24 = 0.0021 and (b) its mean monthly excess over its null portfolio i
 4. House vs Senate, and the 0.50% cost stress, as checks.
 5. NANC and KRUZ since launch against SPY (context: the live, fee-paying version of the idea).
 
+## Amendment 1, Nov 30 ~02:15 UTC (after the first full run printed its one-line verdict)
+
+What had been seen: the first run's last line, "no filter found an edge, candidates: []", and warnings that the
+sales test's 12-month portfolio had a day below -100%. No table, mean, P or year was read. A data check (prices
+only, no strategy returns) then found broken series in the price set: illiquid over-the-counter stocks quoted at
+fractions of a cent (AOZOF from $0.00001 to $0.0009 in a day; AEXAY +519,900%) and bad stitches of a company's old
+and new shares (CHRD +22,525% in a day across Oasis Petroleum's 2020 bankruptcy). The plan's one-day spike rule
+misses these. Two data rules, applied the same way to the follower, the insider-timed copy and the null:
+
+1. **Liquidity floor:** a stock can be bought (by the follower or drawn by the null) only if its median daily dollar
+   volume over the 63 trading days before the buy is $1 million or more. Below that, the 0.10% cost isn't realistic
+   anyway.
+2. **Broken stitches:** a single-day move of more than 10x up or down ends the earlier part of that series (its
+   prices before the jump are dropped as a different record).
+
+Signals and null draws removed by each rule are counted. The first run's results file is kept unread
+(results_first_run.json in the scratch folder) and its verdict is reported beside the corrected one.
+
 ## Not in this test
 
 No live or paper trading, no accounts; nothing is built. The write-up describes what a practical version would need
