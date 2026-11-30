@@ -1,0 +1,17 @@
+{
+ "written_utc": "2026-11-30T17:08:28+00:00",
+ "A_star": "A8",
+ "B_star": "B4",
+ "C1_sol_usdc": "CEz5keL9hBCUbtVbmcwenthRMwmZLupxJ6YtYAgzp4ex",
+ "C2_jitosol_sol": "HCntzqDU5wXSWjwgLQP5hqh3kLHRYizKtPErvSCyggXd",
+ "C3_msol_sol": "2dczcMRpxWHZTcsiEjPT4YBcSseTaUmWFzw24HxYMFod",
+ "C_measured": {
+  "orca_sol_usdc": 14.037920391129614,
+  "ray_clmm_sol_usdc": 8.31410643765659,
+  "orca_sol_jitosol": 1802.2378682520646,
+  "ray_clmm_jitosol_sol": 2827.196336604085
+ },
+ "k": 5,
+ "alpha_each": 0.01,
+ "rule": "PLAN.md section 6; S = 2025-12-01 to 2026-11-30, scored once"
+}

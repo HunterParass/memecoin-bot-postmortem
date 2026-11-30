@@ -1,0 +1,252 @@
+{
+ "concentration": {
+  "orca_sol_usdc": {
+   "reads": [
+    {
+     "read": "20261130T150510",
+     "price_b_per_a": 70.72092356353669,
+     "liquidity": 482374207550700,
+     "C_llama": 14.037920391129614,
+     "tvl_llama": 18276173,
+     "C_api": 14.1327026595341,
+     "tvl_api": 18153602.16720007,
+     "fee_per_active_24h": 0.04039317081874625
+    },
+    {
+     "read": "20261130T160716",
+     "price_b_per_a": 70.63727701719232,
+     "liquidity": 467916729366577,
+     "C_llama": 13.750359260739135,
+     "tvl_llama": 18088456,
+     "C_api": 13.729369297297733,
+     "tvl_api": 18116110.295104884,
+     "fee_per_active_24h": 0.04374075234746597
+    },
+    {
+     "read": "20261130T170803",
+     "price_b_per_a": 70.91513763213666,
+     "liquidity": 493906386140171,
+     "C_llama": 14.502587566646554,
+     "tvl_llama": 18138385,
+     "C_api": 14.553784821716114,
+     "tvl_api": 18074577.850535396,
+     "fee_per_active_24h": 0.04305208687204006
+    }
+   ],
+   "C": 14.037920391129614
+  },
+  "ray_clmm_sol_usdc": {
+   "reads": [
+    {
+     "read": "20261130T150510",
+     "price_b_per_a": 70.65688535490763,
+     "liquidity": 85591833660736,
+     "C_llama": 8.238109708917992,
+     "tvl_llama": 5523470,
+     "C_api": 8.31705541386965,
+     "tvl_api": 5471041.08,
+     "fee_per_active_24h": 0.040112102829131406
+    },
+    {
+     "read": "20261130T160716",
+     "price_b_per_a": 70.56285091461689,
+     "liquidity": 85882585386398,
+     "C_llama": 8.338922456814148,
+     "tvl_llama": 5471586,
+     "C_api": 8.345878720902954,
+     "tvl_api": 5467025.45,
+     "fee_per_active_24h": 0.041810585738448654
+    },
+    {
+     "read": "20261130T170803",
+     "price_b_per_a": 70.85725613252835,
+     "liquidity": 85732848230643,
+     "C_llama": 8.31410643765659,
+     "tvl_llama": 5489766,
+     "C_api": 8.339025998053277,
+     "tvl_api": 5473360.9,
+     "fee_per_active_24h": 0.04307262155618027
+    }
+   ],
+   "C": 8.31410643765659
+  },
+  "orca_sol_jitosol": {
+   "reads": [
+    {
+     "read": "20261130T150510",
+     "price_b_per_a": 0.761457479065401,
+     "liquidity": 43777607691656185,
+     "C_llama": 1782.2265320223923,
+     "tvl_llama": 3981477,
+     "C_api": 1798.1719538753366,
+     "tvl_api": 3946170.960315657,
+     "fee_per_active_24h": 4.0910649793850745e-06
+    },
+    {
+     "read": "20261130T160716",
+     "price_b_per_a": 0.7615021599994819,
+     "liquidity": 43777607691656185,
+     "C_llama": 1802.2378682520646,
+     "tvl_llama": 3932496,
+     "C_api": 1798.9479943150145,
+     "tvl_api": 3939687.6565341726,
+     "fee_per_active_24h": 4.562038982486453e-06
+    },
+    {
+     "read": "20261130T170803",
+     "price_b_per_a": 0.7615029297301256,
+     "liquidity": 43777387474431230,
+     "C_llama": 1805.1042728109785,
+     "tvl_llama": 3941674,
+     "C_api": 1798.2152388318161,
+     "tvl_api": 3956774.7096004924,
+     "fee_per_active_24h": 4.551396634093257e-06
+    }
+   ],
+   "C": 1802.2378682520646
+  },
+  "ray_clmm_jitosol_sol": {
+   "reads": [
+    {
+     "read": "20261130T150510",
+     "price_b_per_a": 0.7614873313397613,
+     "liquidity": 20187728443718139,
+     "C_llama": 2799.495087404338,
+     "tvl_llama": 1168838,
+     "C_api": 2828.9143561581736,
+     "tvl_api": 1156682.68,
+     "fee_per_active_24h": 2.051253336858597e-06
+    },
+    {
+     "read": "20261130T160716",
+     "price_b_per_a": 0.7615026771859287,
+     "liquidity": 20187728443718139,
+     "C_llama": 2827.196336604085,
+     "tvl_llama": 1156005,
+     "C_api": 2831.2243481060727,
+     "tvl_api": 1154360.34,
+     "fee_per_active_24h": 2.186585912599702e-06
+    },
+    {
+     "read": "20261130T170803",
+     "price_b_per_a": 0.7615025747110189,
+     "liquidity": 20187728443718139,
+     "C_llama": 2828.0354958477687,
+     "tvl_llama": 1160208,
+     "C_api": 2838.637005297631,
+     "tvl_api": 1155874.95,
+     "fee_per_active_24h": 2.1514164408851352e-06
+    }
+   ],
+   "C": 2827.196336604085
+  }
+ },
+ "binance": {
+  "minutes": 960480,
+  "missing_filled": 0
+ },
+ "llama": {
+  "orca_sol_usdc": {
+   "days_in_source": 1156,
+   "first": "2023-07-07",
+   "days_missing_filled": 87,
+   "days_missing_in_T_and_S": 1,
+   "null_base_filled": 87,
+   "negative_set_0": 0,
+   "stale_days_in_T": 264,
+   "stale_days_in_S": 0,
+   "spikes_replaced": [
+    "2023-11-18",
+    "2023-11-19",
+    "2023-11-20",
+    "2023-11-21",
+    "2023-11-22",
+    "2023-11-23",
+    "2023-11-24",
+    "2024-10-15"
+   ],
+   "spikes_in_T_and_S": []
+  },
+  "ray_clmm_sol_usdc": {
+   "days_in_source": 677,
+   "first": "2025-01-23",
+   "days_missing_filled": 0,
+   "days_missing_in_T_and_S": 0,
+   "null_base_filled": 0,
+   "negative_set_0": 0,
+   "stale_days_in_T": 0,
+   "stale_days_in_S": 0,
+   "spikes_replaced": [],
+   "spikes_in_T_and_S": []
+  },
+  "ray_amm_sol_usdc": {
+   "days_in_source": 677,
+   "first": "2025-01-23",
+   "days_missing_filled": 0,
+   "days_missing_in_T_and_S": 0,
+   "null_base_filled": 0,
+   "negative_set_0": 0,
+   "stale_days_in_T": 0,
+   "stale_days_in_S": 0,
+   "spikes_replaced": [
+    "2025-06-27",
+    "2025-06-28",
+    "2025-07-03",
+    "2025-08-21"
+   ],
+   "spikes_in_T_and_S": [
+    "2025-06-27",
+    "2025-06-28",
+    "2025-07-03",
+    "2025-08-21"
+   ]
+  },
+  "orca_sol_jitosol": {
+   "days_in_source": 1393,
+   "first": "2023-02-06",
+   "days_missing_filled": 1,
+   "days_missing_in_T_and_S": 1,
+   "null_base_filled": 1,
+   "negative_set_0": 0,
+   "stale_days_in_T": 270,
+   "stale_days_in_S": 0,
+   "spikes_replaced": [
+    "2023-03-11",
+    "2023-03-24",
+    "2023-03-26",
+    "2023-08-07",
+    "2024-10-14",
+    "2024-10-15",
+    "2025-01-21",
+    "2026-10-29",
+    "2026-10-30"
+   ],
+   "spikes_in_T_and_S": [
+    "2026-10-29",
+    "2026-10-30"
+   ]
+  },
+  "ray_clmm_jitosol_sol": {
+   "days_in_source": 676,
+   "first": "2025-01-23",
+   "days_missing_filled": 1,
+   "days_missing_in_T_and_S": 1,
+   "null_base_filled": 1,
+   "negative_set_0": 0,
+   "stale_days_in_T": 0,
+   "stale_days_in_S": 0,
+   "spikes_replaced": [
+    "2025-02-18"
+   ],
+   "spikes_in_T_and_S": [
+    "2025-02-18"
+   ]
+  }
+ },
+ "jito": {
+  "first": "2025-01-01 23:03:23",
+  "last": "2026-11-30 14:49:27",
+  "points": 697,
+  "max_gap_days": 3.0683564814814814
+ }
+}
