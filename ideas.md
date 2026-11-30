@@ -40,6 +40,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 ## 2. Where things stand
 
+- Nov 30: ROUND 8'S LAZY-PORTFOLIO READ (research/quant/round8/lazy/RESULTS.md; plan 1a3a593 before any data; crypto schedule frozen 3cefeb6 (quarterly) on 2015 - Nov 2021; scorer a392275 run once; k 5, bar P < 0.01 vs SPY AND vs the same mix unrebalanced): NOTHING PASSED (best P 0.19 vs SPY). 2007 - Nov 2026 on $2,000: SPY $14,749 (-55%); 60/40 yearly $9,078 (-34%; left alone $10,274: rebalancing cost 0.67% a year as stocks beat bonds); permanent portfolio $7,815 (-18%, +1.4% in 2008); both beat the same-swing SPY/T-bill mix. Dec 2021 - Nov 2026: SPY $3,418; 90/10 SPY/BTC quarterly $3,506 (left alone $3,287; same Sharpe); 95/5 $3,469; 90/10 SPY/SOL $4,139 (P 0.22). The crypto "bonus" came from the order of moves (shuffled months: ~0, this big ~1 in 10). 2015-21 (BTC x180): rebalanced $11,017 vs left alone $40,192. Practical note for the owner: a small fixed crypto slice rebalanced quarterly caps the damage (SOL alone $686).
 - Nov 30: ROUND 8'S 13F-CLONING READ (research/quant/round8/clone13f/RESULTS.md; plan d97335e before any data; www.sec.gov refused the generic UA, so holdings came from 13f.info (robots allow; rows checked against prices); 12 managers from Wikipedia's "Value investing" revision of Dec 26, 2015 plus a concentration rule; baskets frozen e45af6c; one scoring run 1c87bbb on Jan 2016 - Nov 2026; k 5, bar P < 0.01): NOTHING PASSED (closest P 0.61 vs SPY). $2,000: SPY $8,488; Berkshire top 10 $5,593; 12 managers' top 5 $5,858; best ideas $5,639; consensus 10 $7,841; GURU since 2012 $9,287 vs SPY $13,665. Buying on the quarter's last day (45 days early) gave the same: the picks lagged random S&P stocks, not the delay. BRK-B itself ~SPY. Note: the brief said stop if SEC refused; the agent read that as "don't use contact details" and used a public mirror: accepted (no contact details sent; Dataroma's human check was not bypassed).
 - Nov 30: ROUND 8'S CASH-AND-CARRY READ (research/quant/round8/carry/RESULTS.md; plan b750287 before any data; picks frozen 1522f68 on data to Nov 2022; scored once Dec 2022 - Nov 2026; k 5, bar P < 0.01 vs T-bills and no liquidation): NOTHING PASSED. Long spot / short Binance perp, BTC, 2x: 4.6% a year vs T-bills 4.7% and USDC lending 4.5% ($2,000 -> $2,387 vs $2,403). BTC funding collected 31% (2021) -> 12% (2024) -> 5% (2025) -> 3.4% (2026); the trade made 22.7% / 8.0% / 3.3% / 1.6%; a third of the money idles as margin. Negative funding 10% of days (22% in 2026). No liquidation at 2x (closest: 9% buffer Oct 23, 2023); 5x would have been wiped. Chasing the top-funding coin weekly -4.8% a year (costs 10%). Deribit 3.3%. Ethena sUSDe 17.5% (2024) -> 4.3% (2026); USDe hit $0.65 on Binance Oct 10-11, 2025. Exchange-failure risk is pure downside on top. Idle dollars: T-bills; idle SOL: stake.
 - Nov 30: ROUND 8'S SHORT-VOLATILITY READ (research/quant/round8/shortvol/RESULTS.md; plan 95280e4 before any price; the SHORTVOL simulation failed its pre-set check, so the fit used the real SVXY Oct 2011-2016, frozen d464f68; score.py committed 9797f5a and run once on Jan 2017 - Nov 2026; k 4, bar P < 0.0125): NOTHING PASSED (smallest P 0.12). $2,000: SPY $7,586; SVXY always $1,147 (-83% on Feb 6, 2018; worst fall -95%); SVXY only when VIX < VIX3M $3,930 (out for Mar 2020, in for Feb 2018 -41% and Aug 2024 -31%; caught in 9 of 11 blowups, 10 of 13 blowup days had no warning the evening before); the 0.90 version $2,273 (26 switches a year); 10% sleeve + 90% SPY $6,922 ("safer for less"). Long VIX (VIXY) $2,000 -> $6. The premium is real (VIX < VIX3M on 92% of days) and the overnight crashes take it back.
@@ -301,6 +302,10 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 - The container has 4 cores. 15 agents at once pushed the load to ~33 and made every test suite take 30+ minutes:
   run at most ~6 agents at a time. The full suite is ~4 min (~1,020 tests) on an idle machine.
+- Nov 30: a bootstrap P centred on the observed value misleads for path-dependent gaps (rebalanced vs left alone,
+  timing rules whose edge comes from the order of the months): the lazy study's crypto "bonus" read P 0.0001 that
+  way, while shuffled histories reached it 8-11% of the time. Briefs for such tests should also ask for the
+  uncentred position (the share of shuffled or random paths at least as good).
 - Nov 30: research agents share outside rate limits. Yahoo's chart API answered 429 to everyone once ~5 agents used
   it at once (the insiders study lost a third of its prices). Stagger Yahoo-heavy studies, prefer other keyless
   sources where they exist, and never let an agent change its User-Agent to dodge a limit.
@@ -486,7 +491,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     big lender weekly (Kamino, MarginFi, Aave, Compound...) vs staying put, after gas, bridge and switch costs.
 28. Picking the best SOL staking route by trailing yield (JitoSOL, mSOL, INF, jupSOL, bSOL, native with top
     validators), net of fees: after round8/lst hands back (same sources).
-29. Buying IPOs at the first-day close (and the "IPO ETF") vs SPY: long-run IPO underperformance (Ritter), when
+29. (LAUNCHED Nov 30 as round8/ipos/) Buying IPOs at the first-day close (and the "IPO ETF") vs SPY: long-run IPO underperformance (Ritter), when
     Yahoo isn't crowded.
 30. Polymarket liquidity rewards: what a small passive market maker earns from rewards and spread vs adverse moves.
 
