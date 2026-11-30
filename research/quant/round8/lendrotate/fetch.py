@@ -183,15 +183,15 @@ def fetch_gas() -> None:
                     break
             else:
                 raise RuntimeError(f"no anchor for {day}")
-            # the node answers "invalid block range" now and then: retry, then fall back to a 256-block window
-            for n in ("0x400", "0x400", "0x400", "0x100", "0x100"):
+            # some of the RPC's nodes answer "invalid block range" when asked for tips (reward percentiles):
+            # retry once, then take the base fees alone (that day's tip is then estimated in common.py)
+            for pct in ([50], [50], []):
                 body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_feeHistory",
-                                   "params": [n, hex(blk), [50]]}).encode()
+                                   "params": ["0x400", hex(blk), pct]}).encode()
                 r = get(RPC, data=body, timeout=60)
                 if b'"result"' in r:
                     f.write_bytes(r)
                     break
-                time.sleep(2)
             else:
                 print(f"gas {day}: {r[:200]!r}", flush=True)
         day += dt.timedelta(days=1)

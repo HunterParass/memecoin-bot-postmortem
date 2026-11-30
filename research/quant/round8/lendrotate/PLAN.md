@@ -168,4 +168,6 @@ uses prices only. If something passes: a forward paper-test sketch and a plain-E
 
 | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|
-| | | |
+| Nov 30 21:29 | The plan was committed at 21:29 (the header's "~21:15-21:50" was written before). | - |
+| Nov 30 21:34 | **Random null, made precise:** each week a uniformly random pick among the eligible lenders; the money moves whenever the pick differs from where it is (no gap filter, for every variant). The plan's "same switching rule as the variant" was ambiguous. | Yes: no rate or return computed yet. |
+| Nov 30 21:34 | **Gas tips:** some of the public RPC's nodes refuse the tip percentiles for some blocks ("invalid block range"). After two refusals the day's window is fetched with base fees only, and its tip is set to that month's median tip from the other days (else the overall median). The count of such days is reported. | Yes: only file counts of the gas download seen. |
