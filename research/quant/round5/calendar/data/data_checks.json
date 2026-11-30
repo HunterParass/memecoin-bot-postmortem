@@ -1,0 +1,1045 @@
+{
+ "SPY": {
+  "rows_raw": 8516,
+  "rows": 8516,
+  "splits": [],
+  "dividends": 136,
+  "dividends_not_on_a_trading_row": [],
+  "first": "1993-01-29",
+  "last": "2026-11-27",
+  "per_year": {
+   "1993": {
+    "n": 234,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.141,
+    "flat": 0.0
+   },
+   "1994": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0952,
+    "flat": 0.0
+   },
+   "1995": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0476,
+    "flat": 0.0
+   },
+   "1996": {
+    "n": 254,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0394,
+    "flat": 0.0
+   },
+   "1997": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0395,
+    "flat": 0.0
+   },
+   "1998": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0198,
+    "flat": 0.0
+   },
+   "1999": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2000": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2001": {
+    "n": 248,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0121,
+    "flat": 0.0
+   },
+   "2002": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2003": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2004": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2005": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2006": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0319,
+    "flat": 0.0
+   },
+   "2007": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2008": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2009": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2010": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2011": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2012": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2013": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2014": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2015": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2016": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0397,
+    "flat": 0.0
+   },
+   "2017": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0518,
+    "flat": 0.0
+   },
+   "2018": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2019": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2020": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2021": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2022": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2023": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2024": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2025": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2026": {
+    "n": 228,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   }
+  },
+  "years_failing_open_rule": [],
+  "gaps_over_4_days": [
+   [
+    "2001-09-10",
+    "2001-09-17"
+   ],
+   [
+    "2006-12-29",
+    "2007-01-03"
+   ],
+   [
+    "2012-10-26",
+    "2012-10-31"
+   ]
+  ],
+  "vs_second_source": {
+   "common_days": 1255,
+   "first": "2021-11-29",
+   "last": "2026-11-27",
+   "yahoo_only": 0,
+   "second_only": 0,
+   "open_within_0.05pct": 1.0,
+   "close_within_0.05pct": 1.0,
+   "open_median_abs_diff_pct": 0.0,
+   "close_median_abs_diff_pct": 0.0,
+   "worst_open_days": [
+    {
+     "date": "2022-10-13",
+     "yahoo": 349.21,
+     "second": 349.205,
+     "diff_pct": 0.001
+    },
+    {
+     "date": "2022-10-11",
+     "yahoo": 358.24,
+     "second": 358.235,
+     "diff_pct": 0.001
+    },
+    {
+     "date": "2022-11-03",
+     "yahoo": 371.47,
+     "second": 371.465,
+     "diff_pct": 0.001
+    }
+   ]
+  },
+  "largest_close_jumps": [
+   0.8906,
+   0.9016,
+   1.1169,
+   1.1452
+  ]
+ },
+ "QQQ": {
+  "rows_raw": 6974,
+  "rows": 6974,
+  "splits": [
+   [
+    "2000-03-20",
+    "2:1"
+   ]
+  ],
+  "dividends": 90,
+  "dividends_not_on_a_trading_row": [],
+  "first": "1999-03-10",
+  "last": "2026-11-27",
+  "per_year": {
+   "1999": {
+    "n": 207,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0386,
+    "flat": 0.0
+   },
+   "2000": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2001": {
+    "n": 248,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0121,
+    "flat": 0.0
+   },
+   "2002": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2003": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2004": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2005": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0397,
+    "flat": 0.0
+   },
+   "2006": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0239,
+    "flat": 0.0
+   },
+   "2007": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.012,
+    "flat": 0.0
+   },
+   "2008": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0198,
+    "flat": 0.0
+   },
+   "2009": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2010": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0198,
+    "flat": 0.0
+   },
+   "2011": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2012": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.008,
+    "flat": 0.0
+   },
+   "2013": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0278,
+    "flat": 0.0
+   },
+   "2014": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2015": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2016": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2017": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2018": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.012,
+    "flat": 0.0
+   },
+   "2019": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2020": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2021": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2022": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2023": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2024": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2025": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2026": {
+    "n": 228,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   }
+  },
+  "years_failing_open_rule": [],
+  "gaps_over_4_days": [
+   [
+    "2001-09-10",
+    "2001-09-17"
+   ],
+   [
+    "2006-12-29",
+    "2007-01-03"
+   ],
+   [
+    "2012-10-26",
+    "2012-10-31"
+   ]
+  ],
+  "vs_second_source": {
+   "common_days": 1255,
+   "first": "2021-11-29",
+   "last": "2026-11-27",
+   "yahoo_only": 0,
+   "second_only": 0,
+   "open_within_0.05pct": 1.0,
+   "close_within_0.05pct": 1.0,
+   "open_median_abs_diff_pct": 0.0,
+   "close_median_abs_diff_pct": 0.0,
+   "worst_open_days": [
+    {
+     "date": "2022-06-15",
+     "yahoo": 279.42,
+     "second": 279.415,
+     "diff_pct": 0.002
+    },
+    {
+     "date": "2022-11-01",
+     "yahoo": 281.5,
+     "second": 281.495,
+     "diff_pct": 0.002
+    },
+    {
+     "date": "2022-05-24",
+     "yahoo": 288.13,
+     "second": 288.125,
+     "diff_pct": 0.002
+    }
+   ]
+  },
+  "largest_close_jumps": [
+   0.8802,
+   0.9083,
+   1.1237,
+   1.1684
+  ]
+ },
+ "IWM": {
+  "rows_raw": 6666,
+  "rows": 6666,
+  "splits": [
+   [
+    "2005-06-09",
+    "2:1"
+   ]
+  ],
+  "dividends": 107,
+  "dividends_not_on_a_trading_row": [],
+  "first": "2000-05-26",
+  "last": "2026-11-27",
+  "per_year": {
+   "2000": {
+    "n": 151,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0265,
+    "flat": 0.0
+   },
+   "2001": {
+    "n": 248,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0726,
+    "flat": 0.0
+   },
+   "2002": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0675,
+    "flat": 0.0
+   },
+   "2003": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2004": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2005": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2006": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.012,
+    "flat": 0.0
+   },
+   "2007": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2008": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2009": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2010": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0159,
+    "flat": 0.0
+   },
+   "2011": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2012": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2013": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2014": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2015": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0119,
+    "flat": 0.0
+   },
+   "2016": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0238,
+    "flat": 0.0
+   },
+   "2017": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0199,
+    "flat": 0.0
+   },
+   "2018": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.012,
+    "flat": 0.0
+   },
+   "2019": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0079,
+    "flat": 0.0
+   },
+   "2020": {
+    "n": 253,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2021": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2022": {
+    "n": 251,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.008,
+    "flat": 0.0
+   },
+   "2023": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.008,
+    "flat": 0.0
+   },
+   "2024": {
+    "n": 252,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.004,
+    "flat": 0.0
+   },
+   "2025": {
+    "n": 250,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   },
+   "2026": {
+    "n": 228,
+    "outside": 0.0,
+    "open_eq_prev_close": 0.0,
+    "flat": 0.0
+   }
+  },
+  "years_failing_open_rule": [],
+  "gaps_over_4_days": [
+   [
+    "2001-09-10",
+    "2001-09-17"
+   ],
+   [
+    "2006-12-29",
+    "2007-01-03"
+   ],
+   [
+    "2012-10-26",
+    "2012-10-31"
+   ]
+  ],
+  "vs_second_source": {
+   "common_days": 1255,
+   "first": "2021-11-29",
+   "last": "2026-11-27",
+   "yahoo_only": 0,
+   "second_only": 0,
+   "open_within_0.05pct": 1.0,
+   "close_within_0.05pct": 1.0,
+   "open_median_abs_diff_pct": 0.0,
+   "close_median_abs_diff_pct": 0.0,
+   "worst_open_days": [
+    {
+     "date": "2023-10-19",
+     "yahoo": 170.86,
+     "second": 170.855,
+     "diff_pct": 0.003
+    },
+    {
+     "date": "2022-10-28",
+     "yahoo": 179.83,
+     "second": 179.825,
+     "diff_pct": 0.003
+    },
+    {
+     "date": "2022-08-15",
+     "yahoo": 198.8,
+     "second": 198.795,
+     "diff_pct": 0.003
+    }
+   ]
+  },
+  "largest_close_jumps": [
+   0.8673,
+   0.8876,
+   1.0864,
+   1.0915
+  ]
+ },
+ "SPX": {
+  "first": "1975-01-02",
+  "last": "2026-11-27",
+  "rows": 13086,
+  "gaps_over_4_days": [
+   [
+    "2001-09-10",
+    "2001-09-17"
+   ],
+   [
+    "2006-12-29",
+    "2007-01-03"
+   ],
+   [
+    "2012-10-26",
+    "2012-10-31"
+   ]
+  ]
+ },
+ "VIX": {
+  "first": "1990-01-02",
+  "last": "2026-11-27",
+  "rows": 9326
+ },
+ "SPY_vs_SPX": {
+  "common_days": 8515,
+  "spy_only_days": [
+   "1999-12-31"
+  ],
+  "spx_only_days": [],
+  "daily_move_correlation": 0.9844,
+  "days_differing_over_0.5_points": 288,
+  "dates_differing_over_0.5_points": [
+   "1993-06-24",
+   "1994-06-08",
+   "1994-06-24",
+   "1994-06-27",
+   "1994-11-23",
+   "1994-12-14",
+   "1994-12-21",
+   "1994-12-30",
+   "1995-01-03",
+   "1996-03-01",
+   "1996-12-03",
+   "1996-12-04",
+   "1997-01-02",
+   "1997-01-06",
+   "1997-02-10",
+   "1997-02-11",
+   "1997-03-18",
+   "1997-03-24",
+   "1997-03-25",
+   "1997-04-02"
+  ]
+ },
+ "DTB3": {
+  "first": "1954-01-04",
+  "last": "2026-11-25",
+  "rows": 18216
+ },
+ "BTC": {
+  "first": "2017-08-17",
+  "last": "2026-11-28",
+  "rows": 3391,
+  "missing_days": [],
+  "open_vs_prev_close_over_1pct": 0
+ },
+ "SOL": {
+  "first": "2020-08-11",
+  "last": "2026-11-28",
+  "rows": 2301,
+  "missing_days": [],
+  "open_vs_prev_close_over_1pct": 0
+ },
+ "FNG": {
+  "first": "2018-02-01",
+  "last": "2026-11-30",
+  "rows": 3221,
+  "missing_days": [
+   "2018-04-14",
+   "2018-04-15",
+   "2018-04-16",
+   "2024-10-26"
+  ]
+ },
+ "FOMC": {
+  "count": 266,
+  "first": "1994-09-27",
+  "last": "2027-11-17",
+  "per_year": {
+   "1994": 3,
+   "1995": 8,
+   "1996": 8,
+   "1997": 8,
+   "1998": 8,
+   "1999": 8,
+   "2000": 8,
+   "2001": 8,
+   "2002": 8,
+   "2003": 8,
+   "2004": 8,
+   "2005": 8,
+   "2006": 8,
+   "2007": 8,
+   "2008": 8,
+   "2009": 8,
+   "2010": 8,
+   "2011": 8,
+   "2012": 8,
+   "2013": 8,
+   "2014": 8,
+   "2015": 8,
+   "2016": 8,
+   "2017": 8,
+   "2018": 8,
+   "2019": 8,
+   "2020": 7,
+   "2021": 8,
+   "2022": 8,
+   "2023": 8,
+   "2024": 8,
+   "2025": 8,
+   "2026": 8,
+   "2027": 8
+  },
+  "dropped_entries": 40,
+  "dropped_examples": [
+   [
+    "1994-02-28",
+    "Conference Call",
+    null
+   ],
+   [
+    "1994-03-24",
+    "Conference Call",
+    null
+   ],
+   [
+    "1994-04-18",
+    "Conference Call",
+    null
+   ],
+   [
+    "1994-07-20",
+    "Conference Call",
+    null
+   ],
+   [
+    "1994-12-30",
+    "Conference Call",
+    null
+   ],
+   [
+    "1995-01-13",
+    "Conference Call",
+    null
+   ],
+   [
+    "1995-03-10",
+    "Conference Call",
+    null
+   ],
+   [
+    "1995-04-28",
+    "Conference Call",
+    null
+   ],
+   [
+    "1998-09-21",
+    "Conference Call",
+    null
+   ],
+   [
+    "1998-10-15",
+    "Conference Call",
+    null
+   ],
+   [
+    "2001-01-03",
+    "Conference Call",
+    null
+   ],
+   [
+    "2001-04-11",
+    "Conference Call",
+    null
+   ]
+  ]
+ },
+ "CPI": {
+  "count": 441,
+  "first": "1990-01-18",
+  "last": "2026-11-10",
+  "dropped_extra_dates": [
+   "1996-02-01",
+   "2000-02-18",
+   "2000-09-15",
+   "2005-02-18",
+   "2006-02-17",
+   "2007-02-16",
+   "2008-02-15",
+   "2009-02-18",
+   "2010-02-17",
+   "2011-02-15",
+   "2012-02-15",
+   "2013-02-19",
+   "2014-02-18",
+   "2015-02-20",
+   "2017-02-13",
+   "2019-02-11",
+   "2020-02-11",
+   "2021-02-08",
+   "2022-02-08",
+   "2023-02-10",
+   "2024-02-09"
+  ],
+  "per_year": {
+   "1990": 12,
+   "1991": 12,
+   "1992": 12,
+   "1993": 12,
+   "1994": 12,
+   "1995": 12,
+   "1996": 11,
+   "1997": 12,
+   "1998": 12,
+   "1999": 12,
+   "2000": 12,
+   "2001": 12,
+   "2002": 12,
+   "2003": 12,
+   "2004": 12,
+   "2005": 12,
+   "2006": 12,
+   "2007": 12,
+   "2008": 12,
+   "2009": 12,
+   "2010": 12,
+   "2011": 12,
+   "2012": 12,
+   "2013": 12,
+   "2014": 12,
+   "2015": 12,
+   "2016": 12,
+   "2017": 12,
+   "2018": 12,
+   "2019": 12,
+   "2020": 12,
+   "2021": 12,
+   "2022": 12,
+   "2023": 12,
+   "2024": 12,
+   "2025": 11,
+   "2026": 11
+  }
+ },
+ "JOBS": {
+  "count": 442,
+  "first": "1990-01-05",
+  "last": "2026-11-06",
+  "dropped_extra_dates": [
+   "2002-12-09",
+   "2003-10-10",
+   "2006-05-08",
+   "2012-12-12",
+   "2013-05-06",
+   "2020-05-11",
+   "2024-01-10",
+   "2024-08-21"
+  ],
+  "per_year": {
+   "1990": 12,
+   "1991": 12,
+   "1992": 12,
+   "1993": 12,
+   "1994": 12,
+   "1995": 12,
+   "1996": 12,
+   "1997": 12,
+   "1998": 12,
+   "1999": 12,
+   "2000": 12,
+   "2001": 12,
+   "2002": 12,
+   "2003": 12,
+   "2004": 12,
+   "2005": 12,
+   "2006": 12,
+   "2007": 12,
+   "2008": 12,
+   "2009": 12,
+   "2010": 12,
+   "2011": 12,
+   "2012": 12,
+   "2013": 12,
+   "2014": 12,
+   "2015": 12,
+   "2016": 12,
+   "2017": 12,
+   "2018": 12,
+   "2019": 12,
+   "2020": 12,
+   "2021": 12,
+   "2022": 12,
+   "2023": 12,
+   "2024": 12,
+   "2025": 11,
+   "2026": 11
+  }
+ }
+}

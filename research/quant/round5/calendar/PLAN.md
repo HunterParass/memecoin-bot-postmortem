@@ -158,4 +158,25 @@ and the bot's memecoin rule (about -5% a trade today), and describes what tradin
 
 ## Amendments
 
-(none yet)
+**1. Nov 30, ~00:20 UTC, after the data checks, before any return was computed.**
+- FOMC dates: the Fed's 2003 archive lists a "September 15 Meeting" and a "September 16 Meeting" (the statement is
+  on the 16th). Archive meetings 2 days apart or less are merged into one, ending on the later day (one event).
+  The parser also reads the archive's "Jan/Feb 31-1" style headers (2017-2018), which it first missed. Result: 266
+  dates from 1994-09-27 (8 a year; 1994 has 3 from Sept 27; 2020 has 7: the March meeting was cancelled and
+  replaced by an unscheduled one, both dropped as registered).
+- Clarifications of section 6 (no change of intent): the random-offset shift is used for S1 filtered, C8 filtered
+  (weekend + trend), C9, C10 and C9 filtered; the filtered turn-of-the-month and FOMC rules place their surviving
+  events at random. F3 (crypto) is read at the close of day D-1, which is the instant of the 00:00 UTC entry (the
+  coin trades around the clock; a bot needs seconds); the stock filters are read a day earlier because a closing
+  order must be in before the close.
+- A trade whose window crosses a period boundary is dropped from event rules (at most one a boundary); in the
+  mask rules (S1, C9, C10 and the shifted filtered rules) it is cut at the boundary.
+- Data checks (data/data_checks.json): no year of SPY, QQQ or IWM fails the open rule (stale opens at most 14% in
+  1993, 0-7% after; no open outside the day's range), so no year is skipped. Yahoo and stockanalysis agree on every
+  common day since 2021-11-29 (1,255 days a fund; opens and closes within 0.003%). SPY's daily moves against the
+  SPX index's: correlation 0.984; 288 days differ by more than 0.5 points, almost all 1997-2002 and 2008 (SPY then
+  closed at 4:15 pm on the AMEX, after the index's 4:00 pm close), none 2010-2019. CBOE's SPX value for 2026-06-26
+  looks off (SPX/SPY ratio 10.09 against ~10.03 either side); it is in no turn-of-the-month window. Binance: no
+  missing day for BTC (2017-08-17 to 2026-11-28) or SOL (2020-08-11 on). Fear & Greed: 4 missing days (Apr 14-16,
+  2018; Oct 26, 2024), carried forward as registered. CPI's 1996-02-01 date is dropped by the "latest in the month"
+  rule (February 1996 lists two dates after the 1995-96 shutdown); kept as registered.
