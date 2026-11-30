@@ -7,6 +7,7 @@ Each file is saved under DIR (a new, empty folder for each source). Files alread
 be resumed. One request at a time, with a pause between requests.
 """
 import argparse
+import gzip
 import os
 import ssl
 import sys
@@ -41,6 +42,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sleep", type=float, default=1.5)
     ap.add_argument("--list")
+    ap.add_argument("--gzip", action="store_true", help="save each file gzipped (NAME.gz)")
     ap.add_argument("urls", nargs="*")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -55,13 +57,13 @@ def main():
         jobs.append((u, u.rstrip("/").split("/")[-1].split("?")[0] or "index"))
     n_ok = n_skip = n_miss = 0
     for k, (u, name) in enumerate(jobs):
-        path = os.path.join(a.out, name)
+        path = os.path.join(a.out, name + (".gz" if a.gzip else ""))
         if os.path.exists(path) or os.path.exists(path + ".missing"):
             n_skip += 1
             continue
         status, body = get(u)
         if status == 200:
-            with open(path + ".part", "wb") as f:
+            with (gzip.open if a.gzip else open)(path + ".part", "wb") as f:
                 f.write(body)
             os.replace(path + ".part", path)
             n_ok += 1

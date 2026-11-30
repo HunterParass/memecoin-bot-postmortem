@@ -23,7 +23,7 @@ import subprocess
 from collections import Counter
 
 ROW = re.compile(
-    r"(?:^|\s)(?P<type>P|S|E|S \([Pp]artial\))\s+(?P<td>\d{1,2}/\d{1,2}/\d{4})\s+(?P<nd>\d{1,2}/\d{1,2}/\d{4})"
+    r"(?:^|\s)(?P<type>[PpSsEe]|[Ss] \([Pp]artial\))\s+(?P<td>\d{1,2}/\d{1,2}/\d{4})\s+(?P<nd>\d{1,2}/\d{1,2}/\d{4})"
     r"(?P<rest>.*)$"
 )
 LABEL = re.compile(r"^[A-Za-z][A-Za-z ]{0,40}:(\s|$)")
@@ -111,7 +111,7 @@ def parse_house_pdf(text):
         tick = TICKER.findall(asset)
         code = CODE.findall(asset)
         amt_text = re.sub(r"\s+", " ", " ".join(a for a in amt_parts if "$" in a or "over" in a.lower())).strip()
-        typ = m.group("type")
+        typ = m.group("type").upper()
         out.append({
             "tx_type": "SP" if typ.startswith("S (") else typ,
             "tx_date": mdy(m.group("td")),
@@ -155,7 +155,10 @@ def parse_senate(path):
         name = " ".join(x for x in (rep.get("first_name", "").strip(), rep.get("last_name", "").strip()) if x)
         doc = rep.get("ptr_link", "").rstrip("/").split("/")[-1]
         for t in rep.get("transactions", []):
-            tick = (t.get("ticker") or "").strip().upper()
+            # some tickers are HTML links ("-- <BR> <A HREF=...>AM</A>"): keep the last ticker-shaped word
+            raw = re.sub(r"<[^>]+>", " ", t.get("ticker") or "")
+            toks = [x for x in raw.split() if re.fullmatch(r"[A-Za-z]{1,5}(?:[.\-/][A-Za-z]{1,2})?", x)]
+            tick = toks[-1].upper() if toks else ""
             asset = re.sub(r"<[^>]+>", " ", t.get("asset_description") or "")
             amt = t.get("amount") or ""
             out.append({
@@ -164,7 +167,7 @@ def parse_senate(path):
                 "tx_date": mdy(t.get("transaction_date", "")), "notif_date": None,
                 "owner": {"Spouse": "SP", "Joint": "JT", "Child": "DC"}.get(t.get("owner"), "self"),
                 "asset_code": "ST" if t.get("asset_type") == "Stock" else (t.get("asset_type") or "")[:20],
-                "ticker": "" if tick in ("--", "N/A") else tick,
+                "ticker": tick,
                 "amount_lo": amount_lo(amt), "amount_text": amt[:40],
                 "asset": re.sub(r"\s+", " ", asset).strip()[:80],
             })

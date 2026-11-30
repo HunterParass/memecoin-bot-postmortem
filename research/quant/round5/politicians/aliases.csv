@@ -1,0 +1,422 @@
+old,new,before,decision,note
+GE,GE,,same,General Electric renamed GE Aerospace; same company and ticker
+SLB,SLB,,same,Schlumberger renamed SLB
+GSK,GSK,,same,GlaxoSmithKline renamed GSK
+RTX,RTX,,same,Raytheon Technologies renamed RTX Corporation
+TRP,TRP,,same,TransCanada renamed TC Energy
+LH,LH,,same,Laboratory Corp of America renamed Labcorp Holdings
+GOOG,GOOG,,same,Google renamed Alphabet
+GOOGL,GOOGL,,same,Google renamed Alphabet
+UHAL,UHAL,,same,Amerco renamed U-Haul Holding
+RBA,RBA,,same,Ritchie Bros. renamed RB Global
+NOV,NOV,,same,National Oilwell Varco renamed NOV
+CXW,CXW,,same,Corrections Corp of America renamed CoreCivic
+TJX,TJX,,same,TJX Companies (name spelled out letter by letter in the filing)
+HPQ,HPQ,,same,Hewlett-Packard renamed HP Inc. (kept HPQ)
+AVGO,AVGO,,same,Avago Technologies renamed Broadcom (kept AVGO)
+FTAI,FTAI,,same,Fortress Transportation and Infrastructure renamed FTAI Aviation (series checked by first trade)
+FB,META,,alias,Facebook renamed Meta Platforms (FB is now an unrelated ETF)
+UTX,RTX,,alias,United Technologies renamed Raytheon Technologies / RTX (same legal company)
+DISCA,,,none,Discovery renamed Warner Bros. Discovery; WBD has no history on Yahoo now
+SQ,XYZ,,alias,Square renamed Block (ticker XYZ)
+BLL,BALL,,alias,Ball Corporation ticker BLL changed to BALL
+CTL,LUMN,,alias,CenturyLink renamed Lumen Technologies
+PX,LIN,,alias,Praxair holders received Linde plc shares one for one (series checked by first trade)
+MMC,MRSH,,alias,Marsh & McLennan ticker changed to MRSH (Jan 2026)
+ANTM,ELV,,alias,Anthem renamed Elevance Health
+ETE,ET,,alias,Energy Transfer Equity renamed Energy Transfer LP (same legal partnership)
+HYH,AVNS,,alias,Halyard Health renamed Avanos Medical
+RDS.A,SHEL,,alias,Royal Dutch Shell A ADRs became Shell plc ADRs (series checked by first trade)
+RDS.B,SHEL,,alias,Royal Dutch Shell B ADRs became Shell plc ADRs (series checked by first trade)
+DWDP,DD,,alias,DowDuPont renamed DuPont de Nemours (same legal company)
+PCLN,BKNG,,alias,Priceline Group renamed Booking Holdings
+TOT,TTE,,alias,Total renamed TotalEnergies
+WGP,WES,,alias,Western Gas Equity Partners renamed Western Midstream Partners (surviving partnership)
+DLPH,APTV,,alias,Delphi Automotive renamed Aptiv
+ADS,BFH,,alias,Alliance Data Systems renamed Bread Financial
+COH,TPR,,alias,Coach renamed Tapestry
+MYL,VTRS,,alias,Mylan holders received Viatris shares one for one (series checked by first trade)
+PKI,RVTY,,alias,PerkinElmer renamed Revvity
+SNE,SONY,,alias,Sony ADR ticker SNE changed to SONY
+UN,UL,2021-01-01,alias,Unilever N.V. holders received Unilever plc shares one for one (Nov 2020)
+BBT,TFC,2020-01-01,alias,BB&T renamed Truist Financial (BBT later reused by another bank)
+HHC,HHH,,alias,Howard Hughes Corp reorganized as Howard Hughes Holdings
+BXS,CADE,,alias,BancorpSouth renamed Cadence Bank (surviving company)
+DPSGY,DHLGY,,alias,Deutsche Post ADR renamed DHL Group ADR
+WTW,,2018-10-01,none,Weight Watchers (ticker later reused by Willis Towers Watson); WW International's history not carried
+HCP,,,none,Healthpeak later took Physicians Realty's DOC ticker; history under DOC ambiguous
+PEAK,,,none,Healthpeak later took Physicians Realty's DOC ticker; history under DOC ambiguous
+TYC,,,none,Tyco became Johnson Controls International; which history JCI carries is ambiguous
+STI,,,none,SunTrust holders received 1.295 Truist shares (not the same series); STI reused
+RTN,,,none,Raytheon holders received 2.3348 RTX shares (not the same series)
+FOXA,,,none,Twenty-First Century Fox (Fox Corporation is a new company)
+FOX,,,none,Twenty-First Century Fox (Fox Corporation is a new company)
+AM,,,none,Antero Midstream Partners (Antero Midstream Corp is a new company)
+DOW,,,none,Dow Chemical (Dow Inc. is a new company)
+APC,,,none,Anadarko acquired by Occidental; APC reused
+LGF-B,,,none,Lionsgate split into Starz and Lionsgate Studios (2025)
+LGF.B,,,none,Lionsgate split into Starz and Lionsgate Studios (2025)
+VIAC,,,none,ViacomCBS / Paramount merged into Paramount Skydance (2025)
+CBS,,,none,CBS / ViacomCBS / Paramount merged into Paramount Skydance (2025)
+BK,BNY,,alias,Bank of New York Mellon ticker changed to BNY
+FI,FISV,,alias,Fiserv ticker FI changed back to FISV
+CBG,CBRE,,alias,CBRE Group ticker CBG changed to CBRE
+FLT,CPAY,,alias,FleetCor renamed Corpay
+ABC,COR,,alias,AmerisourceBergen renamed Cencora
+AINV,MFIC,,alias,Apollo Investment renamed MidCap Financial Investment
+TMK,GL,,alias,Torchmark renamed Globe Life
+LB,BBWI,2021-08-03,alias,L Brands renamed Bath & Body Works (LB later reused)
+ERJ,EMBJ,,alias,Embraer ADR ticker ERJ changed to EMBJ (series checked by first trade)
+MD,MD,,same,Mednax renamed Pediatrix Medical Group (kept MD)
+BXP,BXP,,same,Boston Properties renamed BXP
+HCN,WELL,,alias,Health Care REIT renamed Welltower
+WLTW,WTW,,alias,Willis Towers Watson ticker WLTW changed to WTW (series checked by first trade)
+NLOK,GEN,,alias,NortonLifeLock renamed Gen Digital
+JEC,J,,alias,Jacobs Engineering ticker JEC changed to J
+ACE,CB,,alias,ACE Limited acquired Chubb and took its name (ACE was the surviving company)
+HRS,LHX,,alias,Harris renamed L3Harris (Harris was the surviving company)
+KORS,CPRI,,alias,Michael Kors Holdings renamed Capri Holdings
+GPS,GAP,,alias,Gap Inc. ticker GPS changed to GAP
+FII,FHI,,alias,Federated Investors renamed Federated Hermes
+NRZ,RITM,,alias,New Residential renamed Rithm Capital
+MSG,MSGS,,alias,Madison Square Garden Co. renamed Madison Square Garden Sports (same company)
+POL,AVNT,,alias,PolyOne renamed Avient
+CTRP,TCOM,,alias,Ctrip renamed Trip.com
+NYCB,FLG,,alias,New York Community Bancorp renamed Flagstar Financial
+RBS,NWG,,alias,Royal Bank of Scotland renamed NatWest Group
+RLGY,HOUS,,alias,Realogy renamed Anywhere Real Estate (series checked by first trade)
+CDEV,PR,,alias,Centennial Resource Development renamed Permian Resources
+TPX,SGI,,alias,Tempur Sealy renamed Somnigroup
+BAM,BN,2022-12-01,alias,Brookfield Asset Management Inc. renamed Brookfield Corporation (BAM now a new company)
+ARNC,HWM,2020-04-01,alias,Arconic Inc. renamed Howmet Aerospace (ARNC later a new company)
+DRQ,INVX,,alias,Dril-Quip merged with Innovex and took its name (series checked by first trade)
+AMEH,ASTH,,alias,Apollo Medical renamed Astrana Health
+BRKS,AZTA,,alias,Brooks Automation renamed Azenta
+MTBC,CCLD,,alias,Medical Transcription Billing renamed CareCloud
+RBC,RRX,2021-10-01,alias,Regal Beloit renamed Regal Rexnord (RBC later reused by RBC Bearings)
+ROLL,RBC,,alias,RBC Bearings ticker ROLL changed to RBC
+KAR,OPLN,,alias,KAR Auction Services renamed OPENLANE
+WPPGY,WPP,,alias,WPP plc American depositary shares trade as WPP (series checked by first trade)
+UA,UAA,2016-04-08,alias,Under Armour Class A ticker UA changed to UAA (UA became Class C)
+CRY,AORT,,alias,CryoLife renamed Artivion
+LLL,,,none,L3 holders received 1.3 L3Harris shares (not the same series)
+UMPQ,,,none,Umpqua holders received Columbia Banking shares at 0.5958 (not the same series)
+YNDX,,,none,Yandex N.V. renamed Nebius; trading halted 2022-2024 and the series restarts later
+WBA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FDC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AGN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TWTR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FEYE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ATVI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SHLX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CELG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+HBI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WPX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CERN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ENLC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PXD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VLP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MMP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ESRX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PBFX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PSXP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DFS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RHT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+INFO,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+ETP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VSLR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ENBL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WBD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+JWN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SPLK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+K,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WRK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CHL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EXAS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WPZ,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NBLX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VSM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BKI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CTLT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WFM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BKCC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+KVUE,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+BPL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SNV,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FLIR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EA,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+AAN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ALXN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VGR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+STOR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CWEN.A,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TWX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+HDS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EQGP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+USG,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+SEE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CEQP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LUKOY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ANSS,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+MRO,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LHCG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PPBI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CHX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FRC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CTXS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EQM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+HES,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AQUA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SIVB,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DEACU,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SRLP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BBL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CIT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RAI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+XLNX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CPPL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CDK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BPMP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ABB,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ABMD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CVET,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+HOLX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SIRE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AVB,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+QRVO,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+TLLP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PEGI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LSXMK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CR,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CLR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GLOP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+REVB,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+SGBK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RDSMY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CMA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EMC,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+HTZ,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+BCR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+KSU,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SHPG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WMGI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ADT,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+MPW,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PCRFY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SIX,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+AZSEY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CLNC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PLYA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BERY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CSLT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EVBG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ZUO,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SGEN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GMLP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RRMS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VMW,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FTR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+COL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DNKN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SRCL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SXL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NGLS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CVC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+X,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DNB,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DCP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PS,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+GPP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AXLL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TCBI,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+ITC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SKX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GVP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+APU,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TPH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+STON,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MIK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ZAYO,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+THR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DISH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FLXN,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+DRE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GOGL,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+DAY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WOOF,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+SNDK,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+SE,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+MJN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MON,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TSS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AET,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TEP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ANDX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TGNA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+QTS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PCRX,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+SYNH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+JIH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CTRA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GTLS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PCP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AFSI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SYT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WFT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WAGE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SEMG,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+TEGP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VAR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PSTG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ITCI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GRUB,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LABL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VRTU,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+HRC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GFN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+STAY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WBS,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+ARNA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TWKS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RDS-B,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ACA,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+AVP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MAXD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ACT,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+HOT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CMCSK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DNHBY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AHONY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NTT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VRNT,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CREE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SPWR,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+AFAM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SMLP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DBD,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+OA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+Y,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SCG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SMFKY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ULTI,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+RMP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CATM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SERV,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CONE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PDCE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WW,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+AMTD,,,none,reviewed: the ticker now belongs to another company
+COMM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VRM,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+PYCR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TELL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VBTX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SWTX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EQR,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CBZ,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CAB,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NLSN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SJI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+UNRDY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+IPG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MDSO,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MITL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MRKT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AUY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NYLD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EV,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+KS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MEG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CPGX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RXN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ALE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GTOMY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+IBKC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SRC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RELY,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+DVMT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NEP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NYLD.A,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NUAN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ORAN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TTM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AMJ,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CNSL,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CS,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+RGC,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+HAYN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ENLK,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+EBSB,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MTSC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TEF,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AJRD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CMD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AMED,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PRA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SDC,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+PRAH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PBCT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NVEE,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DOMO,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+TMHC,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+KPLTW,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VIASP,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CIVI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+UTZ,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+XLS-WI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ARMH,,,none,reviewed: the ticker now belongs to a fund; the company was acquired or delisted
+BRGYY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+DDAIF,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+GEAGY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LNEGY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NRBAY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SWN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FDML,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VSTO,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BBBY,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+FEI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+POT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SYRG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SBNY,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+MIXT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LBRDK,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+NWE,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+DPM,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NGD,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NATI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+WBT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AGR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CBL,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+TLSYY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NUVA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+AZPN,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TGE,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+TWO,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+ENV,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+HDELY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SNH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+TUP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+QRTEA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BRY,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+PRSP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+IRBT,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+VIVO,,,none,reviewed: the ticker now belongs to another company
+CHNG,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BIF,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+COUP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MGPI,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+PCH,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+SPR,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+BKEP,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+LESL,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+CMLFU,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+MASI,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CCXI,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
+SAVA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+NSA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+ALEX,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+FNA,,,none,"reviewed: no history on Yahoo (acquired, merged, delisted or bankrupt)"
+CRNX,,,none,"reviewed: Yahoo's series starts after the trade (a new company, a relisting or a stub)"
