@@ -203,7 +203,7 @@ Since tests 1-3 passed, the owner's standing rule asks for a forward paper test 
   printed); 22:11 fit and freeze; 22:12 LST tests scored; 22:22 validators fixed; 22:22-22:51 reward data
   downloaded; 22:52 amendment 4 and native code committed; 22:53 test 4 scored. After the verdict: persistence.json
   (does the ranking persist), today's trailing yields, which validators raised fees or stopped, the stake-account
-  check (exact stake-account data downloaded 22:57-23:12), the BTC/SOL comparison.
+  check (its stake-account data downloaded 22:24-23:12, run after 22:53), the BTC/SOL comparison.
 - **The fit period was thin:** 11 months, and bnSOL had no history in it, so the fitted margin (variant 3) barely
   mattered: every LST rule made the same single switch.
 - The Kamino market search turned up one market listing memecoin lending reserves; only token names were seen, the
@@ -219,11 +219,11 @@ Since tests 1-3 passed, the owner's standing rule asks for a forward paper test 
   may have been different before.
 - **Native model:** exact for the 85% of validator-epochs with commission above 0; for 0% validators the epoch's reward
   rate times their vote credits (the rate agrees across validators to 1e-8). It divides by the stake Jito's
-  validator-history account records for each epoch; a few one-epoch glitches in that record (e.g. CvSb7wdQ... at epoch
+  validator-history account records for each epoch; a few one-epoch glitches in that record (e.g. Galaxy at epoch
   1078, stake shown 27% low) inflate a single epoch by up to ~0.01 points. MEV uses Jito's reported tips (two
   sources agree), Jito's 3% fee assumed from Jan 30 2025. **Exact check against real stake accounts**
   (check_native.json; 6 of the 50, the 1st, 10th, ... 50th by size; 3 of them are private and their stakers indeed
-  got nothing): for Helius (0% commission, so the modelled path), Jito1 and 6aow5rTU... the model matched the stake
+  got nothing): for Helius (0% commission, so the modelled path), Jito1 and Luganodes the model matched the stake
   accounts' actual rewards to better than 0.001% in each of the last 41 epochs, and within 0.002-0.08 points a year
   at older sampled epochs (there the exact figure is itself biased a little low by MEV tips sitting undelegated in
   the accounts). Only inflation rewards are checked this way; MEV relies on Jito's two records agreeing.
