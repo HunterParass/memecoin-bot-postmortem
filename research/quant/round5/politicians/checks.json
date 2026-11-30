@@ -1,0 +1,341 @@
+{
+ "first_run_vs_final": {
+  "B 1m": {
+   "first_mean": -0.0038766738398465328,
+   "first_P": 0.9904,
+   "final_mean": -0.0035346190841498678,
+   "final_P": 0.9855,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "B 3m": {
+   "first_mean": -0.0010547267578112376,
+   "first_P": 0.8291,
+   "final_mean": -0.00123048485746485,
+   "final_P": 0.8359,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "B 6m": {
+   "first_mean": -0.0010454200213716137,
+   "first_P": 0.8418,
+   "final_mean": -0.001186926554647915,
+   "final_P": 0.8404,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "B 12m": {
+   "first_mean": -0.0006158012335270106,
+   "first_P": 0.723,
+   "final_mean": -0.0007352878294653055,
+   "final_P": 0.7088,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F1 1m": {
+   "first_mean": -0.003555626371898755,
+   "first_P": 0.8764,
+   "final_mean": -0.0024650396545729913,
+   "final_P": 0.76,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F1 3m": {
+   "first_mean": 0.0019273194293495896,
+   "first_P": 0.2366,
+   "final_mean": 0.0018571197819263697,
+   "final_P": 0.2007,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F1 6m": {
+   "first_mean": 0.0007001451105896687,
+   "first_P": 0.4078,
+   "final_mean": 0.00072383653230273,
+   "final_P": 0.3183,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F1 12m": {
+   "first_mean": 0.0009679115000259396,
+   "first_P": 0.3566,
+   "final_mean": 0.0006566209586819369,
+   "final_P": 0.3329,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F2 1m": {
+   "first_mean": -0.001947079152464069,
+   "first_P": 0.8778,
+   "final_mean": -0.0013667265262026292,
+   "final_P": 0.8551,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F2 3m": {
+   "first_mean": 6.413871027486058e-05,
+   "first_P": 0.4505,
+   "final_mean": 0.0007006616046249063,
+   "final_P": 0.3925,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F2 6m": {
+   "first_mean": 0.0009119619603598505,
+   "first_P": 0.1072,
+   "final_mean": 0.0021265613622730188,
+   "final_P": 0.0257,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F2 12m": {
+   "first_mean": 0.0016424511697537517,
+   "first_P": 0.006,
+   "final_mean": 0.00271344239497391,
+   "final_P": 0.0006,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F3 1m": {
+   "first_mean": -0.0014716459982171885,
+   "first_P": 0.6977,
+   "final_mean": -0.0002252554462132886,
+   "final_P": 0.5277,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F3 3m": {
+   "first_mean": 0.0006300823304793636,
+   "first_P": 0.3772,
+   "final_mean": 0.00037115690690200356,
+   "final_P": 0.4032,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F3 6m": {
+   "first_mean": 0.001590088288972663,
+   "first_P": 0.1429,
+   "final_mean": 0.0007795152329618339,
+   "final_P": 0.2427,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F3 12m": {
+   "first_mean": 0.0012472809889629544,
+   "first_P": 0.1422,
+   "final_mean": 0.0005053836270076264,
+   "final_P": 0.2686,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F4 1m": {
+   "first_mean": -0.0047122728997602125,
+   "first_P": 0.9921,
+   "final_mean": -0.003361828749363874,
+   "final_P": 0.9755,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F4 3m": {
+   "first_mean": -0.002821645694478732,
+   "first_P": 0.9565,
+   "final_mean": -0.001991591092627499,
+   "final_P": 0.9205,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F4 6m": {
+   "first_mean": -0.0009864516325686406,
+   "first_P": 0.7569,
+   "final_mean": -0.0008182754589495497,
+   "final_P": 0.688,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "F4 12m": {
+   "first_mean": 0.002105806260545096,
+   "first_P": 0.2976,
+   "final_mean": 0.0002549125920971258,
+   "final_P": 0.3865,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "S 1m": {
+   "first_mean": -0.0036680095418910584,
+   "first_P": 0.9423,
+   "final_mean": -0.002245035534689406,
+   "final_P": 0.9442,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "S 3m": {
+   "first_mean": -0.0032440656567962792,
+   "first_P": 0.8214,
+   "final_mean": 8.733912353927481e-06,
+   "final_P": 0.4771,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "S 6m": {
+   "first_mean": -0.0014054727932620806,
+   "first_P": 0.6658,
+   "final_mean": 0.0008676430592935887,
+   "final_P": 0.2064,
+   "first_pass": false,
+   "final_pass": false
+  },
+  "S 12m": {
+   "first_mean": NaN,
+   "first_P": 0.2264,
+   "final_mean": 0.000585687798947445,
+   "final_P": 0.2702,
+   "first_pass": false,
+   "final_pass": false
+  }
+ },
+ "null_vs_spy": {
+  "1m": {
+   "follower_a_year": 0.09475688500378032,
+   "spy_a_year": 0.13443423122878118,
+   "null_a_year": 0.09928005173802723,
+   "months": 154
+  },
+  "3m": {
+   "follower_a_year": 0.12001335159031856,
+   "spy_a_year": 0.13443423122878118,
+   "null_a_year": 0.12323722512131097,
+   "months": 154
+  },
+  "6m": {
+   "follower_a_year": 0.11972666522988362,
+   "spy_a_year": 0.13443423122878118,
+   "null_a_year": 0.122231639356432,
+   "months": 154
+  },
+  "12m": {
+   "follower_a_year": 0.12398537968074952,
+   "spy_a_year": 0.13443423122878118,
+   "null_a_year": 0.12451664598900458,
+   "months": 154
+  }
+ },
+ "scored_concentration": {
+  "F1 1m": {
+   "n": 137,
+   "mean": 0.015014870974696294,
+   "mean_without_best_3": 0.007374404889486156,
+   "mean_without_best_10": -0.0020085288249519764,
+   "best_3": [
+    0.42680965381220815,
+    0.37822121143791043,
+    0.26383620309212785
+   ],
+   "members": 11,
+   "months_with_a_signal": 20
+  },
+  "F1 3m": {
+   "n": 135,
+   "mean": 0.05035324734047029,
+   "mean_without_best_3": 0.028349011941890094,
+   "mean_without_best_10": 0.007263955107425642,
+   "best_3": [
+    1.2691239419667941,
+    1.1462444042816242,
+    0.6402504683855772
+   ],
+   "members": 11,
+   "months_with_a_signal": 20
+  },
+  "F1 12m": {
+   "n": 98,
+   "mean": 0.07569784731086009,
+   "mean_without_best_3": 0.014067010132219459,
+   "mean_without_best_10": -0.058806998644011794,
+   "best_3": [
+    2.555608038810129,
+    2.0394571935516277,
+    1.4869578415416818
+   ],
+   "members": 11,
+   "months_with_a_signal": 20
+  },
+  "F3 1m": {
+   "n": 741,
+   "mean": 0.00966165544434568,
+   "mean_without_best_3": 0.0075225981167709255,
+   "mean_without_best_10": 0.004312343198868983,
+   "best_3": [
+    0.5730790537409851,
+    0.5590192923203428,
+    0.4755109280218801
+   ],
+   "members": 33,
+   "months_with_a_signal": 24
+  },
+  "F3 3m": {
+   "n": 712,
+   "mean": 0.006664518188321466,
+   "mean_without_best_3": 0.0014962822175355508,
+   "mean_without_best_10": -0.004988754616432511,
+   "best_3": [
+    1.403795927624703,
+    1.336379311625453,
+    0.9440976186020151
+   ],
+   "members": 33,
+   "months_with_a_signal": 24
+  },
+  "F3 12m": {
+   "n": 489,
+   "mean": 0.06867297051225321,
+   "mean_without_best_3": 0.04521371742300455,
+   "mean_without_best_10": 0.006747424205399857,
+   "best_3": [
+    4.260642256265738,
+    3.836546507562976,
+    3.510027149082892
+   ],
+   "members": 33,
+   "months_with_a_signal": 24
+  },
+  "B 1m": {
+   "n": 3721,
+   "mean": -0.0010429731206343332,
+   "mean_without_best_3": -0.0021261381247234695,
+   "mean_without_best_10": -0.003260688140721816,
+   "best_3": [
+    2.6096365135976676,
+    0.7099147582614995,
+    0.7045272939823246
+   ],
+   "members": 61,
+   "months_with_a_signal": 24
+  },
+  "B 3m": {
+   "n": 3558,
+   "mean": -0.005361766994148677,
+   "mean_without_best_3": -0.007426541697675402,
+   "mean_without_best_10": -0.010094211993030872,
+   "best_3": [
+    2.6378461369699826,
+    2.607959466597944,
+    2.0783831664870274
+   ],
+   "members": 61,
+   "months_with_a_signal": 24
+  },
+  "B 12m": {
+   "n": 2478,
+   "mean": 0.0011510323857754799,
+   "mean_without_best_3": -0.0075474480044324605,
+   "mean_without_best_10": -0.017800284710953344,
+   "best_3": [
+    9.857561491113499,
+    6.889111812820996,
+    4.785518758987385
+   ],
+   "members": 61,
+   "months_with_a_signal": 24
+  }
+ }
+}
