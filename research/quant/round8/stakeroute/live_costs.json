@@ -1,0 +1,213 @@
+{
+ "sweeps": 3,
+ "first_utc": "2026-11-30 21:57",
+ "last_utc": "2026-11-30 22:07",
+ "cost_bps_median": {
+  "JitoSOL->SOL@10": 8.15,
+  "JitoSOL->bnSOL@10": 4.46,
+  "JitoSOL->bnSOL@20": 4.46,
+  "JitoSOL->jupSOL@10": -0.68,
+  "JitoSOL->jupSOL@20": -0.68,
+  "JitoSOL->mSOL@10": 1.0,
+  "JitoSOL->mSOL@20": 1.04,
+  "SOL->JitoSOL@10": -7.65,
+  "SOL->bnSOL@10": -3.69,
+  "SOL->jupSOL@10": -8.84,
+  "SOL->mSOL@10": -7.15,
+  "bnSOL->JitoSOL@10": 50.59,
+  "bnSOL->JitoSOL@20": 50.59,
+  "bnSOL->SOL@10": 58.19,
+  "bnSOL->jupSOL@10": 49.41,
+  "bnSOL->jupSOL@20": 49.43,
+  "bnSOL->mSOL@10": 51.09,
+  "bnSOL->mSOL@20": 51.15,
+  "jupSOL->JitoSOL@10": 2.69,
+  "jupSOL->JitoSOL@20": 2.71,
+  "jupSOL->SOL@10": 10.34,
+  "jupSOL->bnSOL@10": 6.66,
+  "jupSOL->bnSOL@20": 6.68,
+  "jupSOL->mSOL@10": 1.69,
+  "jupSOL->mSOL@20": 1.72,
+  "mSOL->JitoSOL@10": 1.21,
+  "mSOL->JitoSOL@20": 1.21,
+  "mSOL->SOL@10": 8.86,
+  "mSOL->bnSOL@10": 5.17,
+  "mSOL->bnSOL@20": 5.17,
+  "mSOL->jupSOL@10": 0.02,
+  "mSOL->jupSOL@20": 0.04
+ },
+ "cost_bps_max": {
+  "JitoSOL->SOL@10": 8.15,
+  "JitoSOL->bnSOL@10": 4.47,
+  "JitoSOL->bnSOL@20": 4.47,
+  "JitoSOL->jupSOL@10": -0.68,
+  "JitoSOL->jupSOL@20": -0.68,
+  "JitoSOL->mSOL@10": 1.02,
+  "JitoSOL->mSOL@20": 1.05,
+  "SOL->JitoSOL@10": -7.65,
+  "SOL->bnSOL@10": -3.68,
+  "SOL->jupSOL@10": -8.84,
+  "SOL->mSOL@10": -7.13,
+  "bnSOL->JitoSOL@10": 50.59,
+  "bnSOL->JitoSOL@20": 50.59,
+  "bnSOL->SOL@10": 58.2,
+  "bnSOL->jupSOL@10": 49.42,
+  "bnSOL->jupSOL@20": 49.44,
+  "bnSOL->mSOL@10": 51.1,
+  "bnSOL->mSOL@20": 51.16,
+  "jupSOL->JitoSOL@10": 2.77,
+  "jupSOL->JitoSOL@20": 2.76,
+  "jupSOL->SOL@10": 10.42,
+  "jupSOL->bnSOL@10": 6.73,
+  "jupSOL->bnSOL@20": 6.75,
+  "jupSOL->mSOL@10": 1.71,
+  "jupSOL->mSOL@20": 1.74,
+  "mSOL->JitoSOL@10": 1.21,
+  "mSOL->JitoSOL@20": 1.21,
+  "mSOL->SOL@10": 8.86,
+  "mSOL->bnSOL@10": 5.18,
+  "mSOL->bnSOL@20": 5.18,
+  "mSOL->jupSOL@10": 0.03,
+  "mSOL->jupSOL@20": 0.06
+ },
+ "routes": {
+  "JitoSOL->SOL@10": [
+   "Manifest"
+  ],
+  "JitoSOL->bnSOL@10": [
+   "Manifest",
+   "VaultLiquidUnstake"
+  ],
+  "JitoSOL->bnSOL@20": [
+   "Manifest",
+   "VaultLiquidUnstake"
+  ],
+  "JitoSOL->jupSOL@10": [
+   "Manifest",
+   "Sanctum Prop S"
+  ],
+  "JitoSOL->jupSOL@20": [
+   "Manifest",
+   "Meteora DLMM",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "JitoSOL->mSOL@10": [
+   "Manifest",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "JitoSOL->mSOL@20": [
+   "Manifest",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "SOL->JitoSOL@10": [
+   "Manifest"
+  ],
+  "SOL->bnSOL@10": [
+   "VaultLiquidUnstake"
+  ],
+  "SOL->jupSOL@10": [
+   "Sanctum Prop S"
+  ],
+  "SOL->mSOL@10": [
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "bnSOL->JitoSOL@10": [
+   "Manifest",
+   "VaultLiquidUnstake"
+  ],
+  "bnSOL->JitoSOL@20": [
+   "Manifest",
+   "VaultLiquidUnstake"
+  ],
+  "bnSOL->SOL@10": [
+   "VaultLiquidUnstake"
+  ],
+  "bnSOL->jupSOL@10": [
+   "Sanctum Prop S",
+   "VaultLiquidUnstake"
+  ],
+  "bnSOL->jupSOL@20": [
+   "Sanctum Prop S",
+   "VaultLiquidUnstake"
+  ],
+  "bnSOL->mSOL@10": [
+   "Sanctum Prop S",
+   "VaultLiquidUnstake",
+   "Whirlpool"
+  ],
+  "bnSOL->mSOL@20": [
+   "Sanctum Prop S",
+   "VaultLiquidUnstake",
+   "Whirlpool"
+  ],
+  "jupSOL->JitoSOL@10": [
+   "Manifest",
+   "Sanctum Prop S"
+  ],
+  "jupSOL->JitoSOL@20": [
+   "Manifest",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "jupSOL->SOL@10": [
+   "Sanctum Prop S"
+  ],
+  "jupSOL->bnSOL@10": [
+   "Sanctum Prop S",
+   "VaultLiquidUnstake"
+  ],
+  "jupSOL->bnSOL@20": [
+   "Sanctum Prop S",
+   "VaultLiquidUnstake"
+  ],
+  "jupSOL->mSOL@10": [
+   "Whirlpool"
+  ],
+  "jupSOL->mSOL@20": [
+   "Meteora DLMM",
+   "Whirlpool"
+  ],
+  "mSOL->JitoSOL@10": [
+   "Manifest",
+   "Meteora",
+   "Raydium CLMM"
+  ],
+  "mSOL->JitoSOL@20": [
+   "Manifest",
+   "Meteora",
+   "Raydium CLMM",
+   "Whirlpool"
+  ],
+  "mSOL->SOL@10": [
+   "Meteora",
+   "Raydium CLMM"
+  ],
+  "mSOL->bnSOL@10": [
+   "Meteora",
+   "Raydium CLMM",
+   "VaultLiquidUnstake"
+  ],
+  "mSOL->bnSOL@20": [
+   "Meteora",
+   "Raydium CLMM",
+   "VaultLiquidUnstake"
+  ],
+  "mSOL->jupSOL@10": [
+   "Meteora",
+   "Raydium CLMM",
+   "Sanctum Prop S"
+  ],
+  "mSOL->jupSOL@20": [
+   "Meteora",
+   "Raydium CLMM",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ]
+ },
+ "lst_to_lst_10sol_median_of_pair_medians_bps": 3.58,
+ "lst_to_lst_10sol_worst_pair_median_bps": 51.09
+}
