@@ -15,7 +15,7 @@ train = json.load(open(os.path.join(HERE, "train_results.json")))
 frozen = json.load(open(os.path.join(HERE, "frozen.json")))
 F = res["meta"]["frozen"]
 LEVEL = res["meta"]["level"]
-NAMES = {"FABER": "Faber 10-month (monthly)", "MA": "Daily moving average", "ABS": "Absolute momentum (monthly)",
+NAMES = {"FABER": "Faber month-end average", "MA": "Daily moving average", "ABS": "Absolute momentum (monthly)",
          "VOL": "Volatility target (monthly)", "GEM": "Dual momentum GEM", "CMA": "Price vs average (daily)",
          "CX": "Average crossover (daily)", "CVOL": "Volatility target (monthly)"}
 COIN = {"BTCUSDT": "BTC", "ETHUSDT": "ETH", "SOLUSDT": "SOL (staked)"}

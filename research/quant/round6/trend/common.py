@@ -5,7 +5,6 @@ trading day's close (lag 1), so the weight it sets earns the return of the day a
 the trade day as a fraction of the portfolio.
 """
 import glob
-import io
 import json
 import os
 import zipfile
@@ -375,9 +374,13 @@ def random_held(held, kind, rng, block_id=None):
         ii = oo = 0
         for v in vals:
             if v > 0:
-                seq_l.append(ins[ii]); seq_v.append(1.0); ii += 1
+                seq_l.append(ins[ii])
+                seq_v.append(1.0)
+                ii += 1
             else:
-                seq_l.append(outs[oo]); seq_v.append(0.0); oo += 1
+                seq_l.append(outs[oo])
+                seq_v.append(0.0)
+                oo += 1
         return np.repeat(seq_v, seq_l)
     if kind == "blocks":            # VOL: keep the month blocks in place, permute their weights
         ids, lens = spells(block_id)
