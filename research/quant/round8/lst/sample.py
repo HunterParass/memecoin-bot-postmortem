@@ -23,11 +23,10 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I drops the script's folder; add it back
-from common import (INF_PROGRAM, INSTANT_DEXES, JUP_QUOTE, LSTS, MARINADE_STATE, SOL, Client,  # noqa: E402
-                    parse_stake_pool)
+from solders.pubkey import Pubkey
 
-from solders.pubkey import Pubkey  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I drops the script's folder; add it back
+from common import INF_PROGRAM, INSTANT_DEXES, JUP_QUOTE, LSTS, MARINADE_STATE, SOL, Client, parse_stake_pool  # noqa: E402
 
 INF_STATE = str(Pubkey.find_program_address([b"state"], Pubkey.from_string(INF_PROGRAM))[0])
 

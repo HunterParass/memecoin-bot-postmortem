@@ -41,8 +41,8 @@ def main() -> None:
             print(f"| {v} | {row['thr'] * 100:.2f}% | {row['trades']} | {row['weeks_with_trades']} | "
                   f"{row['total_jitosol_units'] * 100:+.2f}% |")
     print("\n### Score year (Dec 1 2025 - Nov 29 2026), frozen thresholds\n")
-    print("| variant | threshold | trades | weeks | mean a trade (bps) | losing trades | extra over JitoSOL | extra SOL "
-          "on 10 SOL | P | random-time runs as good | at 25 bps a leg (after the verdict) | passes |")
+    print("| variant | threshold | trades | weeks | mean a trade (bps) | losing trades | extra over JitoSOL | "
+          "extra SOL on 10 SOL | P | random-time runs as good | at 25 bps a leg (after the verdict) | passes |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for v, s in sc["variants"].items():
         mt = f"{s['mean_trade_bps']:+.1f}" if s["mean_trade_bps"] is not None else "-"
@@ -55,8 +55,8 @@ def main() -> None:
           "plain SOL vs JitoSOL:", round(sc["plain_sol_vs_jitosol_bps"], 1), "JitoSOL growth:",
           round(sc["jitosol_growth_bps"], 1), "prices:", sc["prices_usdt"])
     print("\n### Depeg candidates (daily median >= 2%)\n")
-    print("| period | LST | days | peak daily median (bps) | peak hour | hours at 2%+ | next day's median | buyer vs SOL "
-          "| buyer vs JitoSOL |")
+    print("| period | LST | days | peak daily median (bps) | peak hour | hours at 2%+ | next day's median | "
+          "buyer vs SOL | buyer vs JitoSOL |")
     print("|---|---|---|---|---|---|---|---|---|")
     for lab, r in (("fit, filtered", fit["events"]), ("fit, unfiltered", fit["events_unfiltered"]),
                    ("score, filtered", sc["events"]), ("score, unfiltered", sc["events_unfiltered"])):

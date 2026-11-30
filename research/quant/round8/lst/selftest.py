@@ -18,7 +18,8 @@ import sim  # noqa: E402
 def table(n=2000, plant=None):
     h = np.arange(n)
     npz = {"hours": h, "SOLUSD": 100 * (1 + 0.001 * np.sin(h))}   # calm: moves under 0.5% an hour
-    for k, (v0, g) in {"JitoSOL": (1.2, 6e-6), "mSOL": (1.3, 6e-6), "jupSOL": (1.1, 6e-6), "bSOL": (1.25, 6e-6)}.items():
+    start = {"JitoSOL": 1.2, "mSOL": 1.3, "jupSOL": 1.1, "bSOL": 1.25}
+    for k, (v0, g) in {n: (v, 6e-6) for n, v in start.items()}.items():
         v = v0 * (1 + g) ** h
         p = v * (1 - 0.0005)
         if plant and k == plant[0]:
