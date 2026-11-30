@@ -185,3 +185,4 @@ average. The "The answer" sections of rounds 5-7 were read (none of them about o
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Nov 30, 17:58 | CBOE's public files hold less history than the methodology's base dates: PUT has daily values only from 2007-01-03 (plus 7 scattered rows in 1991-2004, dropped), BXM from 2002-03-22, CLL from 2008-08, BXN from 2009-09, BXR from 2001 (the others from their base dates). So the fit ("before") periods start there, and **the VIX rule's X is chosen on PUT's cycles from 2007 to 2015** (not 1990-2015). The same fit on PUTY (2% OTM PutWrite, daily from 1986) for 1990-2015 is shown alongside as context only; if the two disagree, PUT's choice stands. | Yes: only row counts per year and the files' first lines (two PUT levels from 1991) had been seen; no return computed. |

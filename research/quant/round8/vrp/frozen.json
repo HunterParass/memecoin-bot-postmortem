@@ -1,0 +1,15 @@
+{
+ "vix_rule_X": 8,
+ "best_on_PUT": 8,
+ "best_on_PUTY_context": 8,
+ "rule": "at each SPX monthly expiration, sell the 1-month ATM put (PUT, DIY costs) if the VIX close of the day before minus the S&P 500's realized volatility over the 21 trading days ending that day is at least X vol points; else hold T-bills for the cycle",
+ "fit_period": "PUT cycles 2007-01-19 to 2016-01-15",
+ "frozen_picks": [
+  "PUT (DIY) vs SPY",
+  "BXM (DIY) vs SPY",
+  "VIX rule on PUT vs SPY and vs PUT",
+  "JEPI vs SPY",
+  "BTC 10% OTM monthly covered call vs BTC"
+ ],
+ "level": 0.008333333333333333
+}
