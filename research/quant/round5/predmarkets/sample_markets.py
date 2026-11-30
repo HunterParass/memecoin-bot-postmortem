@@ -82,14 +82,14 @@ def main():
     universe = {"kept": len(rows), "dropped": dict(drop),
                 "by_period_category": Counter(f"{r['period']} {r['category']}" for r in rows),
                 "by_month": Counter(r["month"] for r in rows)}
-    rng = random.Random(SEED)
+    # one seeded generator per event and per month, so a month's draw doesn't depend on the rest of the listing
     by_event = defaultdict(list)
     for r in rows:
         by_event[r["event_id"]].append(r)
     capped = []
     for e in sorted(by_event):
         ms = by_event[e]
-        capped += rng.sample(ms, 10) if len(ms) > 10 else ms
+        capped += random.Random(f"{SEED}-event-{e}").sample(ms, 10) if len(ms) > 10 else ms
     by_month = defaultdict(list)
     for r in capped:
         by_month[r["month"]].append(r)
@@ -97,7 +97,7 @@ def main():
     for mth in sorted(by_month):
         ms = sorted(by_month[mth], key=lambda r: int(r["id"]))
         cap = a.fit_cap if ms[0]["period"] == "fit" else a.test_cap
-        sample += rng.sample(ms, cap) if len(ms) > cap else ms
+        sample += random.Random(f"{SEED}-month-{mth}").sample(ms, cap) if len(ms) > cap else ms
     sample.sort(key=lambda r: (r["period"] != "fit", r["E"], int(r["id"])))
     universe["after_event_cap"] = len(capped)
     universe["sample"] = len(sample)

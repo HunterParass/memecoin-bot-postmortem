@@ -48,6 +48,28 @@ def get(client, params, sleep):
     raise SystemExit("gave up on " + json.dumps(params))
 
 
+def band(client, base, vmin, vmax, sleep):
+    """All markets with vmin <= volume < vmax. The API refuses offsets past 2,000, so a crowded band is split in
+    two (at the geometric middle of its volume range) and each half listed on its own."""
+    rows, off, n = [], 0, 0
+    while True:
+        params = dict(base, offset=off, volume_num_min=vmin)
+        if vmax is not None:
+            params["volume_num_max"] = vmax
+        page = get(client, params, sleep)
+        n += 1
+        time.sleep(sleep)
+        rows += [slim(m) for m in page]
+        off += 100
+        if len(page) < 100:
+            return rows, n
+        if off > 2000:
+            mid = (vmin * (vmax if vmax is not None else vmin * 1000)) ** 0.5
+            lo, n1 = band(client, base, vmin, mid, sleep)
+            hi, n2 = band(client, base, mid, vmax, sleep)
+            return lo + hi, n + n1 + n2
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -68,18 +90,11 @@ def main():
             continue
         d0 = datetime(d.year, d.month, d.day)
         d1 = d0 + timedelta(days=1) - timedelta(seconds=1)
-        rows, off = [], 0
-        while True:
-            params = {"limit": 100, "offset": off, "closed": "true", "volume_num_min": a.vmin,
-                      "end_date_min": d0.isoformat() + "Z", "end_date_max": d1.isoformat() + "Z",
-                      "start_date_max": (d0 - timedelta(days=1)).isoformat() + "Z", "include_tag": "true"}
-            page = get(client, params, a.sleep)
-            requests += 1
-            time.sleep(a.sleep)
-            rows += [slim(m) for m in page]
-            off += 100
-            if len(page) < 100:
-                break
+        base = {"limit": 100, "closed": "true", "end_date_min": d0.isoformat() + "Z",
+                "end_date_max": d1.isoformat() + "Z", "start_date_max": (d0 - timedelta(days=1)).isoformat() + "Z",
+                "include_tag": "true"}
+        rows, n = band(client, base, a.vmin, None, a.sleep)
+        requests += n
         with open(os.path.join(a.out, f"markets_{d:%Y-%m}.jsonl"), "a") as f:
             for row in rows:
                 f.write(json.dumps(row) + "\n")
