@@ -24,6 +24,7 @@ N_NULL = 20
 N_BOOT = 10000
 BLOCK = 3
 SEED = 20261129
+LIQ_FLOOR = 1e6  # amendment 1: median daily dollar volume over the 63 days before a buy
 STRATS = ["B", "F1", "F2", "F3", "F4", "S"]
 K = len(STRATS) * len(H)
 BAR = 0.05 / K
@@ -39,14 +40,29 @@ def member_key(name):
 
 
 class Data:
-    def __init__(self, panel, screener):
+    def __init__(self, panel, screener, meta=None):
         z = np.load(panel)
         self.days = z["days"]
         self.syms = [str(s) for s in z["symbols"]]
         self.j_of = {s: j for j, s in enumerate(self.syms)}
-        raw = z["open"]
+        # the null draws stocks only: funds that members disclosed are in the price set but not in the pool
+        kind = {r["symbol"]: r["type"] for r in csv.DictReader(open(meta))} if meta else {}
+        self.equity = np.array([kind.get(s, "EQUITY") == "EQUITY" for s in self.syms])
+        raw = z["open"].copy()
         T, J = raw.shape
         self.T, self.J = T, J
+        # amendment 1, rule 2: a one-day move of more than 10x either way is a bad stitch of two records (an old
+        # share and a new one); the earlier part of the series is dropped
+        self.stitch_cut = []
+        for j in range(J):
+            f = np.where(np.isfinite(raw[:, j]))[0]
+            if len(f) < 2:
+                continue
+            ratio = raw[f[1:], j] / raw[f[:-1], j]
+            bad = np.where((ratio > 10) | (ratio < 0.1))[0]
+            if len(bad):
+                raw[: f[bad[-1] + 1], j] = np.nan
+                self.stitch_cut.append(self.syms[j])
         fin = np.isfinite(raw)
         has = fin.any(0)
         self.first = np.where(has, fin.argmax(0), T)
@@ -60,6 +76,11 @@ class Data:
         dv = pd.DataFrame(z["dvol"].astype(np.float64))
         dv[dv <= 0] = np.nan
         size = dv.rolling(63, min_periods=20).median().shift(1)
+        size = size.mask(~np.isfinite(opn))
+        # amendment 1, rule 1: only stocks with a median $1M a day of trading in the 63 days before can be bought;
+        # the size fifths are ranked among those
+        self.liquid = (size >= LIQ_FLOOR).to_numpy()
+        size = size.where(self.liquid & self.equity[None, :])  # fifths ranked among liquid stocks only
         pct = size.rank(axis=1, pct=True).to_numpy()
         q = np.ceil(pct * 5) - 1
         q[~np.isfinite(pct)] = -1
@@ -196,8 +217,9 @@ def draw_null(d, js, es, h, rng, n_null=N_NULL):
         k2 = k
         while k2 < len(order) and es[order[k2]] == e and xp[order[k2]] == x:
             k2 += 1
-        priced = np.isfinite(d.O[e]) & np.isfinite(d.O[x]) & (d.first <= e) & (d.last >= x)
+        priced = np.isfinite(d.O[e]) & np.isfinite(d.O[x]) & (d.first <= e) & (d.last >= x) & d.liquid[e]
         priced[d.spy] = False
+        priced &= d.equity
         qe = d.q[e]
         cache = {}
         for ii in order[k:k2]:
@@ -361,20 +383,38 @@ def main():
     ap.add_argument("--panel", required=True)
     ap.add_argument("--signals", required=True)
     ap.add_argument("--screener", required=True)
+    ap.add_argument("--meta", required=True, help="meta.csv from build_prices.py (each symbol's instrument type)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--monthly", required=True)
     a = ap.parse_args()
-    d = Data(a.panel, a.screener)
+    d = Data(a.panel, a.screener, a.meta)
     S = load_signals(a.signals, d)
+    # amendment 1: a signal needs a price at the buy (after the stitch rule) and the liquidity floor there
+    priced = np.isfinite(d.O[S["e"], S["j"]])
+    liquid = d.liquid[S["e"], S["j"]]
+    amend = {"signals_before": {s: int((S["side"] == s).sum()) for s in ("buy", "sale")},
+             "dropped_no_price_after_stitch_rule": {s: int(((S["side"] == s) & ~priced).sum())
+                                                    for s in ("buy", "sale")},
+             "dropped_below_liquidity_floor": {s: int(((S["side"] == s) & priced & ~liquid).sum())
+                                               for s in ("buy", "sale")},
+             "series_cut_by_stitch_rule": len(d.stitch_cut), "stitch_examples": d.stitch_cut[:40]}
+    keep = priced & liquid
+    S = {k: v[keep] for k, v in S.items()}
     buy = np.where(S["side"] == "buy")[0]
     sale = np.where(S["side"] == "sale")[0]
     out = {"constants": {"H": H, "cost_side": COST, "cost_stress_side": COST_STRESS, "cut": CUT, "n_null": N_NULL,
-                         "n_boot": N_BOOT, "block_months": BLOCK, "seed": SEED, "k": K, "bar": BAR},
+                         "n_boot": N_BOOT, "block_months": BLOCK, "seed": SEED, "k": K, "bar": BAR,
+                         "liquidity_floor": LIQ_FLOOR},
+           "amendment_1": amend,
            "data": {"first_day": str(d.dates[0]), "last_day": str(d.dates[-1]), "symbols": d.J,
                     "buy_signals": int(len(buy)), "sale_signals": int(len(sale)),
                     "sectors": {n: int((d.sec == i).sum()) for i, n in enumerate(d.sector_names)}}}
     rng = np.random.default_rng(SEED)
 
+    # how busy a follower would be: buy signals a month, by year of filing
+    ym = S["fd"][buy].astype("datetime64[M]")
+    out["buys_per_month"] = {int(y): float(np.mean(np.unique(ym[S["year"][buy] == y], return_counts=True)[1]))
+                             for y in np.unique(S["year"][buy])}
     # delays
     dl = S["delay"][buy]
     out["delay"] = {"median": float(np.median(dl)), "q25": float(np.percentile(dl, 25)),

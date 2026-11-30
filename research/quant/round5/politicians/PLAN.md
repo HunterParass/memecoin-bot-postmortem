@@ -126,7 +126,7 @@ P < 0.05 / 24 = 0.0021 and (b) its mean monthly excess over its null portfolio i
 4. House vs Senate, and the 0.50% cost stress, as checks.
 5. NANC and KRUZ since launch against SPY (context: the live, fee-paying version of the idea).
 
-## Amendment 1, Nov 30 ~02:15 UTC (after the first full run printed its one-line verdict)
+## Amendment 1, Nov 30 ~02:09 UTC (after the first full run printed its one-line verdict)
 
 What had been seen: the first run's last line, "no filter found an edge, candidates: []", and warnings that the
 sales test's 12-month portfolio had a day below -100%. No table, mean, P or year was read. A data check (prices
@@ -137,12 +137,29 @@ misses these. Two data rules, applied the same way to the follower, the insider-
 
 1. **Liquidity floor:** a stock can be bought (by the follower or drawn by the null) only if its median daily dollar
    volume over the 63 trading days before the buy is $1 million or more. Below that, the 0.10% cost isn't realistic
-   anyway.
+   anyway. The null's size fifths are then ranked among the stocks that pass the floor.
 2. **Broken stitches:** a single-day move of more than 10x up or down ends the earlier part of that series (its
    prices before the jump are dropped as a different record).
 
 Signals and null draws removed by each rule are counted. The first run's results file is kept unread
-(results_first_run.json in the scratch folder) and its verdict is reported beside the corrected one.
+(results_first_run.json in the scratch folder) and its verdict is reported beside the corrected one. (It was read
+only after the final run, for RESULTS.md's run-to-run comparison.)
+
+## Correction, Nov 30 ~02:12 UTC (found after the amended run's tables had been read)
+
+The null's pool held every symbol in the price set, including 293 ETFs and 27 mutual funds that members had
+disclosed, where the plan says "random stocks". The pool (and the size fifths) now hold stocks only. This is a fix
+of the code to match the plan, not a new rule, but it was found after reading results, so the amended run's
+numbers before the fix are reported beside the fixed ones in RESULTS.md.
+
+## Correction 2, Nov 30 ~02:20 UTC (also found after the tables had been read)
+
+The Senate mirror leaves the asset type blank for its 2014 filings. The code treated a blank type as "not a stock"
+for the Senate but as "no code yet" for the House, where the plan says early filings without a code count. Senate
+rows with a blank type and a ticker now count like the House's (the price checks still decide). This adds 2014
+Senate trades to the fitting years (166 Senate buy signals). Six failed tickers that crossed the review's 5-row
+line only because of these rows were reviewed the same way (three renames, three takeovers; marked in
+aliases.csv).
 
 ## Not in this test
 

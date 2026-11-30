@@ -19,7 +19,7 @@ def yahoo_symbol(t):
 
 
 def is_stock_row(r):
-    return r["ticker"] and (r["asset_code"] in STOCK_CODES or (r["chamber"] == "Senate" and r["asset_code"] == "ST"))
+    return r["ticker"] and r["asset_code"] in STOCK_CODES
 
 
 def main():
@@ -30,8 +30,6 @@ def main():
     a = ap.parse_args()
     syms = set(EXTRA)
     for r in csv.DictReader(open(a.trades)):
-        if r["chamber"] == "Senate" and r["asset_code"] != "ST":
-            continue
         if is_stock_row(r):
             syms.add(yahoo_symbol(r["ticker"]))
     if a.aliases and os.path.exists(a.aliases):

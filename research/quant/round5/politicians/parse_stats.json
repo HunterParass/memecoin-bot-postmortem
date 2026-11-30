@@ -1,0 +1,20 @@
+{
+ "house_ptr_filings": 7753,
+ "house_ptr_paper_not_parsed": 2031,
+ "house_ptr_parsed": 5722,
+ "rows_House": 56070,
+ "rows_House_code_ST": 36806,
+ "rows_House_type_E": 560,
+ "rows_House_type_P": 28147,
+ "rows_House_type_S": 20104,
+ "rows_House_type_SP": 7259,
+ "rows_House_with_ticker": 47461,
+ "rows_Senate": 8030,
+ "rows_Senate_code_ST": 6294,
+ "rows_Senate_type_E": 91,
+ "rows_Senate_type_P": 4169,
+ "rows_Senate_type_S": 2042,
+ "rows_Senate_type_SP": 1728,
+ "rows_Senate_with_ticker": 6352,
+ "senate_filings": 979
+}

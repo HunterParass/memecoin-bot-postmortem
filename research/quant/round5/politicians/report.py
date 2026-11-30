@@ -43,6 +43,22 @@ def variant_table(res, period):
     return "\n".join(out)
 
 
+def compact(res):
+    out = ["| Strategy | Hold | Fit: a year over SPY | Fit: a month over SPY, P | Fit: over the null, P | Candidate? | "
+           "Scored: signals | Scored: a year over SPY | Scored: a month over SPY, P | Scored: over the null, P |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for c in NAMES:
+        for h in HS:
+            f = res["variants"][c][h]["fit"]
+            s = res["variants"][c][h]["holdout"]
+            fp, fv, sp, sv = f.get("port", {}), f.get("vs_null", {}), s.get("port", {}), s.get("vs_null", {})
+            out.append(f"| {NAMES[c]} | {h} | {pc(fp.get('ann_excess'))} | {pc(fp.get('mean'), 2)}, {p(fp.get('P'))} | "
+                       f"{pc(fv.get('mean'), 2)}, {p(fv.get('P'))} | {'yes' if f.get('passes_bar') else 'no'} | "
+                       f"{s['n_signals']} | {pc(sp.get('ann_excess'))} | {pc(sp.get('mean'), 2)}, {p(sp.get('P'))} | "
+                       f"{pc(sv.get('mean'), 2)}, {p(sv.get('P'))} |")
+    return "\n".join(out)
+
+
 def practical(res, period="full"):
     out = ["| Strategy | Hold | Months | Follower a year | SPY a year | Difference | Months beat SPY | "
            "Worst stretch vs SPY | 0.5% a side: a year over SPY |",
@@ -125,7 +141,9 @@ def etf(res):
 
 def main():
     res = json.load(open(sys.argv[1]))
-    print("## Fitting years\n")
+    print("## Compact\n")
+    print(compact(res))
+    print("\n## Fitting years\n")
     print(variant_table(res, "fit"))
     print("\n## Scored years\n")
     print(variant_table(res, "holdout"))

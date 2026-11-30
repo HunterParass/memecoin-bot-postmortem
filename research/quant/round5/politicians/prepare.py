@@ -87,7 +87,8 @@ def main():
             st["rows_not_buy_or_sale"] += 1
             continue
         code = r["asset_code"]
-        is_stock = (code == "ST") or (r["chamber"] == "House" and code == "")
+        # stocks, or rows with no asset type at all (early filings of both chambers); the price checks decide
+        is_stock = code in ("ST", "")
         if not is_stock:
             st[f"rows_not_stock_{code or 'none'}"] += 1
             continue
