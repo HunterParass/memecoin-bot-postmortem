@@ -1,0 +1,129 @@
+{
+ "yahoo_SPY": {
+  "first": "1993-01-29",
+  "last": "2026-11-27",
+  "rows": 8516,
+  "dropped_missing_close": 0,
+  "dividends": 136,
+  "largest_dividend_share_of_close": 0.008152851571556607,
+  "days_close_moved_over_25pct": 0
+ },
+ "yahoo_QQQ": {
+  "first": "1999-03-10",
+  "last": "2026-11-27",
+  "rows": 6974,
+  "dropped_missing_close": 0,
+  "dividends": 90,
+  "largest_dividend_share_of_close": 0.00960222924445221,
+  "days_close_moved_over_25pct": 0
+ },
+ "yahoo_VEU": {
+  "first": "2007-03-08",
+  "last": "2026-11-27",
+  "rows": 4964,
+  "dropped_missing_close": 0,
+  "dividends": 62,
+  "largest_dividend_share_of_close": 0.03499488848104738,
+  "days_close_moved_over_25pct": 0
+ },
+ "yahoo_AGG": {
+  "first": "2003-09-29",
+  "last": "2026-11-27",
+  "rows": 5829,
+  "dropped_missing_close": 0,
+  "dividends": 277,
+  "largest_dividend_share_of_close": 0.005967742017079316,
+  "days_close_moved_over_25pct": 0
+ },
+ "yahoo_VBMFX": {
+  "first": "1986-12-11",
+  "last": "2026-11-27",
+  "rows": 10067,
+  "dropped_missing_close": 1,
+  "dividends": 493,
+  "largest_dividend_share_of_close": 0.015805168326827778,
+  "days_close_moved_over_25pct": 0
+ },
+ "crosscheck_SPY_yahoo_vs_stockanalysis": {
+  "common_days": 1255,
+  "first": "2021-11-29",
+  "last": "2026-11-27",
+  "share_within_0.05pct": 1.0,
+  "share_over_0.5pct": 0.0,
+  "max_abs_diff_pct": 5.678019077137719e-06,
+  "days_only_in_yahoo": 0,
+  "days_only_in_stockanalysis": 0
+ },
+ "crosscheck_QQQ_yahoo_vs_stockanalysis": {
+  "common_days": 1254,
+  "first": "2021-11-30",
+  "last": "2026-11-27",
+  "share_within_0.05pct": 1.0,
+  "share_over_0.5pct": 0.0,
+  "max_abs_diff_pct": 5.672522129795965e-06,
+  "days_only_in_yahoo": 0,
+  "days_only_in_stockanalysis": 1
+ },
+ "binance_BTCUSDT": {
+  "first": "2017-08-17",
+  "last": "2026-11-29",
+  "rows": 3392,
+  "missing_days": [],
+  "crosscheck_coinbase_days": 601,
+  "share_within_0.5pct": 0.9983361064891847,
+  "median_abs_diff_pct": 0.04679247198253744,
+  "max_abs_diff_pct": 6.552061149284882,
+  "max_diff_day": "2026-11-13",
+  "max_diff_day_binance_close": 68314.0,
+  "max_diff_day_coinbase_close": 64113.26,
+  "max_diff_day_coinbase_next_open": 68236.54
+ },
+ "binance_ETHUSDT": {
+  "first": "2017-08-17",
+  "last": "2026-11-29",
+  "rows": 3392,
+  "missing_days": [],
+  "crosscheck_coinbase_days": 601,
+  "share_within_0.5pct": 1.0,
+  "median_abs_diff_pct": 0.04422972237343448,
+  "max_abs_diff_pct": 0.4364309008492606,
+  "max_diff_day": "2022-05-11",
+  "max_diff_day_binance_close": 2084.99,
+  "max_diff_day_coinbase_close": 2075.93,
+  "max_diff_day_coinbase_next_open": 2075.55
+ },
+ "binance_SOLUSDT": {
+  "first": "2020-08-11",
+  "last": "2026-11-29",
+  "rows": 2302,
+  "missing_days": [],
+  "crosscheck_coinbase_days": 601,
+  "share_within_0.5pct": 1.0,
+  "median_abs_diff_pct": 0.0492368291481915,
+  "max_abs_diff_pct": 0.2945508100147043,
+  "max_diff_day": "2022-06-29",
+  "max_diff_day_binance_close": 34.05,
+  "max_diff_day_coinbase_close": 33.95,
+  "max_diff_day_coinbase_next_open": 34.03
+ },
+ "french_us": {
+  "first": "1926-07-01",
+  "last": "2026-09-30",
+  "rows": 26338,
+  "missing_values": 0
+ },
+ "french_devexus": {
+  "first": "1990-07-02",
+  "last": "2026-09-30",
+  "rows": 9458,
+  "missing_values": 0
+ },
+ "tbill": {
+  "treasury_first": "2025-01-02",
+  "treasury_last": "2026-11-27",
+  "overlap_days_with_french": 437,
+  "french_rf_mean_pct_a_year": 4.319176201372999,
+  "treasury_13wk_mean_pct": 3.896361556064073
+ },
+ "data_rule_breaches": []
+}
