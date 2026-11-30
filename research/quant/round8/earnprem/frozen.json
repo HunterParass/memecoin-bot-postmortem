@@ -1,0 +1,37 @@
+{
+ "chosen_window": "[-10,+2]",
+ "rule": "higher fitting-years mean monthly net return minus SPY of T1",
+ "fit_values": {
+  "[-5,+1]": [
+   -0.0032,
+   0.0629
+  ],
+  "[-10,+2]": [
+   -0.0026,
+   0.0985
+  ]
+ },
+ "tests": {
+  "T1": [
+   "all",
+   "EW",
+   "spy"
+  ],
+  "T2": [
+   "all",
+   "VW",
+   "spy"
+  ],
+  "T3": [
+   "highEV",
+   "EW",
+   "spy"
+  ],
+  "T4": [
+   "all",
+   "EW",
+   "tbill"
+  ]
+ },
+ "bar_P": 0.0125
+}
