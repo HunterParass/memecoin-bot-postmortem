@@ -1,0 +1,19 @@
+{
+  "_note": "Expense ratios (% a year) read from the issuers' public pages on Nov 30, 2026. Each fund's price already has its fee taken out, year by year, at whatever the fee was then; earlier fees were often higher.",
+  "SPY": {"fee": 0.0945, "src": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy", "inception": "1993-01-22"},
+  "VTI": {"fee": 0.03, "src": "https://investor.vanguard.com/etf/profile/VTI (0.03% as of Apr 29, 2025)"},
+  "VT": {"fee": 0.06, "src": "https://investor.vanguard.com/etf/profile/VT (0.06% since Feb 2025; not in Vanguard's Feb 2026 cut list)"},
+  "VTV": {"fee": 0.03, "src": "https://corporate.vanguard.com/content/dam/corp/articles/pdf/expense_ratio_reduction_jan2026.pdf (0.04% to 0.03%, effective Feb 1, 2026)"},
+  "VBR": {"fee": 0.05, "src": "https://corporate.vanguard.com/content/dam/corp/articles/pdf/expense_ratio_reduction_jan2026.pdf (0.07% to 0.05%, effective Feb 1, 2026)"},
+  "IWD": {"fee": 0.18, "src": "https://www.ishares.com/us/products/239708/ishares-russell-1000-value-etf", "inception": "2000-05-22"},
+  "IJS": {"fee": 0.18, "src": "https://www.ishares.com/us/products/239775/ishares-sp-smallcap-600-value-etf", "inception": "2000-07-24"},
+  "MTUM": {"fee": 0.15, "src": "https://www.ishares.com/us/products/251614/ishares-msci-usa-momentum-factor-etf", "inception": "2013-04-16"},
+  "QUAL": {"fee": 0.15, "src": "https://www.ishares.com/us/products/256101/ishares-msci-usa-quality-factor-etf", "inception": "2013-07-16"},
+  "USMV": {"fee": 0.15, "src": "https://www.ishares.com/us/products/239695/ishares-msci-usa-minimum-volatility-etf", "inception": "2011-10-18"},
+  "LRGF": {"fee": 0.08, "src": "https://www.ishares.com/us/products/272824/LRGF (and its Mar 31, 2026 fact sheet)"},
+  "RSP": {"fee": 0.20, "src": "https://invesco.com/us/en/solutions/invesco-etfs/smart-beta-investing.html"},
+  "SPLV": {"fee": 0.25, "src": "https://invesco.com/us/en/solutions/invesco-etfs/smart-beta-investing.html"},
+  "RPV": {"fee": 0.35, "src": "https://invesco.com/us/en/solutions/invesco-etfs/smart-beta-investing.html"},
+  "AVUV": {"fee": 0.25, "src": "https://www.avantisinvestors.com/avantis-investments/avantis-us-small-cap-value-etf/ (as of Jan 1, 2026)"},
+  "DFSV": {"fee": 0.30, "src": "https://www.dimensional.com/chmedia/82775/source/download/us-small-cap-value-etf.pdf (fact sheet, Mar 31, 2026)"}
+}

@@ -1,0 +1,431 @@
+{
+ "yahoo": {
+  "SPY": {
+   "first": "1993-01-29",
+   "last": "2026-11-27",
+   "rows": 8516,
+   "dropped_null_rows": 0,
+   "max_gap_days": 7,
+   "dividends": 136,
+   "tr_vs_adj_drift_pct_a_year": 0.00214584017745878,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "1993-01"
+  },
+  "VTI": {
+   "first": "2001-06-15",
+   "last": "2026-11-27",
+   "rows": 6401,
+   "dropped_null_rows": 0,
+   "max_gap_days": 7,
+   "dividends": 102,
+   "tr_vs_adj_drift_pct_a_year": 0.0006563784086255353,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2001-07"
+  },
+  "VT": {
+   "first": "2008-06-26",
+   "last": "2026-11-27",
+   "rows": 4635,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 61,
+   "tr_vs_adj_drift_pct_a_year": 0.0004029460479060276,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2008-07"
+  },
+  "VTV": {
+   "first": "2004-01-30",
+   "last": "2026-11-27",
+   "rows": 5744,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 91,
+   "tr_vs_adj_drift_pct_a_year": 1.3831208978132281e-05,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2004-02"
+  },
+  "IWD": {
+   "first": "2000-05-26",
+   "last": "2026-11-27",
+   "rows": 6666,
+   "dropped_null_rows": 0,
+   "max_gap_days": 7,
+   "dividends": 107,
+   "tr_vs_adj_drift_pct_a_year": 0.004817491841957455,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2000-06"
+  },
+  "RPV": {
+   "first": "2006-03-07",
+   "last": "2026-11-27",
+   "rows": 5216,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 79,
+   "tr_vs_adj_drift_pct_a_year": 0.0025658240885073624,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2006-04"
+  },
+  "VBR": {
+   "first": "2004-01-30",
+   "last": "2026-11-27",
+   "rows": 5744,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 67,
+   "tr_vs_adj_drift_pct_a_year": -0.0012088861299774933,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2004-02"
+  },
+  "IJS": {
+   "first": "2000-07-28",
+   "last": "2026-11-27",
+   "rows": 6623,
+   "dropped_null_rows": 0,
+   "max_gap_days": 7,
+   "dividends": 105,
+   "tr_vs_adj_drift_pct_a_year": 0.0021814057185931546,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2000-08"
+  },
+  "AVUV": {
+   "first": "2019-09-26",
+   "last": "2026-11-27",
+   "rows": 1803,
+   "dropped_null_rows": 0,
+   "max_gap_days": 4,
+   "dividends": 28,
+   "tr_vs_adj_drift_pct_a_year": 0.0005041007610673276,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2019-10"
+  },
+  "DFSV": {
+   "first": "2022-02-24",
+   "last": "2026-11-27",
+   "rows": 1195,
+   "dropped_null_rows": 0,
+   "max_gap_days": 4,
+   "dividends": 19,
+   "tr_vs_adj_drift_pct_a_year": -0.0019523853703407035,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2022-03"
+  },
+  "MTUM": {
+   "first": "2013-04-18",
+   "last": "2026-11-27",
+   "rows": 3425,
+   "dropped_null_rows": 0,
+   "max_gap_days": 4,
+   "dividends": 54,
+   "tr_vs_adj_drift_pct_a_year": 0.00336515882197741,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2013-05"
+  },
+  "QUAL": {
+   "first": "2013-07-18",
+   "last": "2026-11-27",
+   "rows": 3362,
+   "dropped_null_rows": 0,
+   "max_gap_days": 4,
+   "dividends": 52,
+   "tr_vs_adj_drift_pct_a_year": 0.0029533730224962085,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2013-08"
+  },
+  "USMV": {
+   "first": "2011-10-20",
+   "last": "2026-11-27",
+   "rows": 3798,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 62,
+   "tr_vs_adj_drift_pct_a_year": 0.00358713553409995,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2011-11"
+  },
+  "SPLV": {
+   "first": "2011-05-05",
+   "last": "2026-11-27",
+   "rows": 3915,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 185,
+   "tr_vs_adj_drift_pct_a_year": 0.0005186667192402794,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2011-06"
+  },
+  "RSP": {
+   "first": "2003-05-01",
+   "last": "2026-11-27",
+   "rows": 5933,
+   "dropped_null_rows": 0,
+   "max_gap_days": 5,
+   "dividends": 93,
+   "tr_vs_adj_drift_pct_a_year": 0.0007949052407196788,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2003-05"
+  },
+  "LRGF": {
+   "first": "2015-04-30",
+   "last": "2026-11-27",
+   "rows": 2913,
+   "dropped_null_rows": 0,
+   "max_gap_days": 4,
+   "dividends": 47,
+   "tr_vs_adj_drift_pct_a_year": 0.004193888441106353,
+   "days_tr_vs_adj_over_0.5pct": 0,
+   "first_full_month": "2015-05"
+  },
+  "^IRX": {
+   "first": "1970-01-02",
+   "last": "2026-11-27",
+   "rows": 14247,
+   "dropped_null_rows": 102,
+   "max_gap_days": 7,
+   "dividends": 0
+  },
+  "BTC-USD": {
+   "first": "2014-09-17",
+   "last": "2026-11-27",
+   "rows": 4455,
+   "dropped_null_rows": 0,
+   "max_gap_days": 1,
+   "dividends": 0
+  },
+  "SOL-USD": {
+   "first": "2020-04-10",
+   "last": "2026-11-27",
+   "rows": 2423,
+   "dropped_null_rows": 0,
+   "max_gap_days": 1,
+   "dividends": 0
+  }
+ },
+ "stockanalysis_vs_yahoo": {
+  "SPY": {
+   "common_days": 1255,
+   "first": "2021-11-29",
+   "last": "2026-11-27",
+   "close_days_over_0.5pct": 0,
+   "share_close_over_0.5pct": 0.0,
+   "adj_return_days_over_0.5pct": 0,
+   "share_adj_return_over_0.5pct": 0.0,
+   "median_abs_close_diff_pct": 2.07452632849936e-06
+  },
+  "VTV": {
+   "common_days": 1254,
+   "first": "2021-11-30",
+   "last": "2026-11-27",
+   "close_days_over_0.5pct": 0,
+   "share_close_over_0.5pct": 0.0,
+   "adj_return_days_over_0.5pct": 0,
+   "share_adj_return_over_0.5pct": 0.0,
+   "median_abs_close_diff_pct": 2.289337641681044e-06
+  },
+  "VBR": {
+   "common_days": 1254,
+   "first": "2021-11-30",
+   "last": "2026-11-27",
+   "close_days_over_0.5pct": 0,
+   "share_close_over_0.5pct": 0.0,
+   "adj_return_days_over_0.5pct": 0,
+   "share_adj_return_over_0.5pct": 0.0,
+   "median_abs_close_diff_pct": 2.0621525265163143e-06
+  },
+  "MTUM": {
+   "common_days": 1254,
+   "first": "2021-11-30",
+   "last": "2026-11-27",
+   "close_days_over_0.5pct": 0,
+   "share_close_over_0.5pct": 0.0,
+   "adj_return_days_over_0.5pct": 0,
+   "share_adj_return_over_0.5pct": 0.0,
+   "median_abs_close_diff_pct": 0.0006340902978907437
+  },
+  "QUAL": {
+   "common_days": 1254,
+   "first": "2021-11-30",
+   "last": "2026-11-27",
+   "close_days_over_0.5pct": 0,
+   "share_close_over_0.5pct": 0.0,
+   "adj_return_days_over_0.5pct": 0,
+   "share_adj_return_over_0.5pct": 0.0,
+   "median_abs_close_diff_pct": 5.4383131109503324e-06
+  },
+  "USMV": {
+   "common_days": 1254,
+   "first": "2021-11-30",
+   "last": "2026-11-27",
+   "close_days_over_0.5pct": 0,
+   "share_close_over_0.5pct": 0.0,
+   "adj_return_days_over_0.5pct": 0,
+   "share_adj_return_over_0.5pct": 0.0,
+   "median_abs_close_diff_pct": 2.2748461558919075e-06
+  }
+ },
+ "irx_vs_french_rf": {
+  "months": 404,
+  "first": "1993-02",
+  "last": "2026-09",
+  "corr": 0.9891148622858368,
+  "mean_abs_diff_pct_a_year": 0.20226859526013746,
+  "share_months_over_0.5pct_a_year": 0.09900990099009901
+ },
+ "french": {
+  "F-F_Research_Data_Factors": {
+   "first": "1926-07",
+   "last": "2026-09",
+   "months": 1203,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "Mkt-RF",
+    "SMB",
+    "HML",
+    "RF"
+   ]
+  },
+  "F-F_Research_Data_5_Factors_2x3": {
+   "first": "1963-07",
+   "last": "2026-09",
+   "months": 759,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "Mkt-RF",
+    "SMB",
+    "HML",
+    "RMW",
+    "CMA",
+    "RF"
+   ]
+  },
+  "F-F_Momentum_Factor": {
+   "first": "1927-01",
+   "last": "2026-09",
+   "months": 1197,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "Mom"
+   ]
+  },
+  "Portfolios_Formed_on_VAR": {
+   "first": "1963-07",
+   "last": "2026-09",
+   "months": 759,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "Lo 20",
+    "Qnt 2",
+    "Qnt 3",
+    "Qnt 4",
+    "Hi 20",
+    "Lo 10",
+    "Dec 2",
+    "Dec 3",
+    "Dec 4",
+    "Dec 5",
+    "Dec 6",
+    "Dec 7",
+    "Dec 8",
+    "Dec 9",
+    "Hi 10"
+   ]
+  },
+  "6_Portfolios_2x3": {
+   "first": "1926-07",
+   "last": "2026-09",
+   "months": 1203,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "SMALL LoBM",
+    "ME1 BM2",
+    "SMALL HiBM",
+    "BIG LoBM",
+    "ME2 BM2",
+    "BIG HiBM"
+   ]
+  },
+  "6_Portfolios_ME_Prior_12_2": {
+   "first": "1927-01",
+   "last": "2026-09",
+   "months": 1197,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "SMALL LoPRIOR",
+    "ME1 PRIOR2",
+    "SMALL HiPRIOR",
+    "BIG LoPRIOR",
+    "ME2 PRIOR2",
+    "BIG HiPRIOR"
+   ]
+  },
+  "6_Portfolios_ME_OP_2x3": {
+   "first": "1963-07",
+   "last": "2026-09",
+   "months": 759,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "SMALL LoOP",
+    "ME1 OP2",
+    "SMALL HiOP",
+    "BIG LoOP",
+    "ME2 OP2",
+    "BIG HiOP"
+   ]
+  },
+  "6_Portfolios_ME_INV_2x3": {
+   "first": "1963-07",
+   "last": "2026-09",
+   "months": 759,
+   "missing_months": 0,
+   "missing_values": 0,
+   "columns": [
+    "SMALL LoINV",
+    "ME1 INV2",
+    "SMALL HiINV",
+    "BIG LoINV",
+    "ME2 INV2",
+    "BIG HiINV"
+   ]
+  },
+  "ff3_vs_ff5_Mkt-RF": {
+   "corr": 0.9999985305228255,
+   "mean_abs_diff_pct_month": 0.0029249011857707314
+  },
+  "ff3_vs_ff5_SMB": {
+   "corr": 0.9799839608640603,
+   "mean_abs_diff_pct_month": 0.37661396574440054
+  },
+  "ff3_vs_ff5_HML": {
+   "corr": 1.0,
+   "mean_abs_diff_pct_month": 0.0
+  },
+  "ff3_vs_ff5_RF": {
+   "corr": 1.0,
+   "mean_abs_diff_pct_month": 0.0
+  },
+  "rebuild_HML_from_6_2x3": {
+   "corr": 0.9999996642132178,
+   "mean_abs_diff_pct_month": 0.0025285536159600857
+  },
+  "rebuild_UMD_from_6_prior": {
+   "corr": 0.9999996249658203,
+   "mean_abs_diff_pct_month": 0.002865497076023575
+  },
+  "rebuild_RMW_from_6_OP": {
+   "corr": 0.9999991917564014,
+   "mean_abs_diff_pct_month": 0.002532213438735178
+  },
+  "rebuild_CMA_from_6_INV": {
+   "corr": 0.9999990264463152,
+   "mean_abs_diff_pct_month": 0.0024998682476942875
+  }
+ },
+ "data_rule_tripped": []
+}
