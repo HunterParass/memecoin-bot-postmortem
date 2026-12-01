@@ -1,0 +1,66 @@
+{
+ "T1": {
+  "X": 0.015,
+  "M": 10,
+  "K": 3,
+  "N": 1,
+  "step": 1,
+  "fit": {
+   "X_pct": 1.5,
+   "M": 10,
+   "K": 3,
+   "side": "long_spot",
+   "trades": 105,
+   "trades_per_day": 0.11041009463722397,
+   "net_mean_pct": 0.7418296772943619,
+   "gross_mean_pct": 1.2387466208463178,
+   "win_share": 0.5333333333333333,
+   "net_log_per_year": 0.2989550197929171
+  }
+ },
+ "T2": {
+  "X": 0.02,
+  "M": 30,
+  "K": 3,
+  "N": 5,
+  "step": 5,
+  "fit": {
+   "X_pct": 2.0,
+   "M": 30,
+   "K": 3,
+   "side": "long_spot",
+   "trades": 101,
+   "trades_per_day": 0.10620399579390116,
+   "net_mean_pct": 0.28907174971315985,
+   "gross_mean_pct": 0.6966103423032918,
+   "win_share": 0.45544554455445546,
+   "net_log_per_year": 0.11205709835095308
+  }
+ },
+ "T3": "T1's X, M, K on perpetuals, both sides, even scored months",
+ "T4_altcoins": [
+  "FET",
+  "TFUEL",
+  "QTUM",
+  "IOTA",
+  "UNFI",
+  "IOST",
+  "BTT",
+  "ONT",
+  "ICX",
+  "XTZ"
+ ],
+ "T4_L5": {
+  "FET": 0.6244029893612928,
+  "TFUEL": 0.44216110619907545,
+  "QTUM": 0.41756824131119025,
+  "IOTA": 0.40665748419458764,
+  "UNFI": 0.4051860347439023,
+  "IOST": 0.39387206655692597,
+  "BTT": 0.3894781364217451,
+  "ONT": 0.3719957185224116,
+  "ICX": 0.3652636604838622,
+  "XTZ": 0.2920560259695162
+ },
+ "T5": "T1 with entry at the close of minute t+1 and exit at the close of minute t+1+M"
+}

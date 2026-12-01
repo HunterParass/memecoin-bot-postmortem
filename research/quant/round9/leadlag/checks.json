@@ -1,0 +1,62 @@
+{
+ "fit": {
+  "symbols": 115,
+  "symbol_months": 919,
+  "missing_symbol_months": [
+   "BCHSV 2019-05",
+   "ERD 2020-09",
+   "ERD 2020-11",
+   "BTT 2022-03",
+   "GXS 2022-05",
+   "BTT 2022-05"
+  ],
+  "share_of_minutes_with_a_bar": 0.9977242596469647,
+  "share_of_minutes_with_a_trade": 0.9361772756664262,
+  "open_vs_prev_close_jumps_over_5pct": 53,
+  "btc_traded_share": 0.9986972777193598,
+  "least_traded_altcoins": [
+   {
+    "base": "MITH",
+    "traded_share": 0.2697
+   },
+   {
+    "base": "TROY",
+    "traded_share": 0.2944
+   },
+   {
+    "base": "CELR",
+    "traded_share": 0.4106
+   },
+   {
+    "base": "TOMO",
+    "traded_share": 0.4664
+   },
+   {
+    "base": "HOT",
+    "traded_share": 0.4705
+   },
+   {
+    "base": "ONE",
+    "traded_share": 0.5109
+   },
+   {
+    "base": "RVN",
+    "traded_share": 0.5588
+   },
+   {
+    "base": "TFUEL",
+    "traded_share": 0.5889
+   },
+   {
+    "base": "ENJ",
+    "traded_share": 0.5947
+   },
+   {
+    "base": "NULS",
+    "traded_share": 0.6266
+   }
+  ],
+  "signal_minutes_btc_1min_0.3pct": 26253,
+  "share_altcoins_trading_in_signal_minute_and_next": 0.9681696019538837
+ }
+}
