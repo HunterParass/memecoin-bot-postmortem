@@ -1,0 +1,22 @@
+{
+ "listings_ok": 224,
+ "missing_days": {
+  "GMTUSDT": [
+   "2022-04-01",
+   "2022-04-02",
+   "total 2"
+  ]
+ },
+ "no_funding_in_window": [
+  "ICPUSDT"
+ ],
+ "funding_hours": {
+  "1": 5806,
+  "2": 88,
+  "3": 3,
+  "4": 30156,
+  "8": 4769
+ },
+ "bad_candles": {},
+ "timestamp_units_fixed": 0
+}

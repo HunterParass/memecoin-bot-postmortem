@@ -1,0 +1,178 @@
+{
+ "fit": {
+  "by_year": {
+   "2020": {
+    "trades": 18,
+    "mean": 0.1511186379938665,
+    "median": 0.16026045434311634,
+    "liquidations": 0
+   },
+   "2021": {
+    "trades": 14,
+    "mean": 0.09239581777136031,
+    "median": 0.20592287038703122,
+    "liquidations": 1
+   },
+   "2022": {
+    "trades": 6,
+    "mean": 0.09786271127717487,
+    "median": 0.16526063480858605,
+    "liquidations": 0
+   },
+   "2023": {
+    "trades": 18,
+    "mean": -0.05709875960217433,
+    "median": 0.07725654364348059,
+    "liquidations": 2
+   }
+  },
+  "mean_without_best_1pct": 0.055027001730491854,
+  "mean_without_best_5pct": 0.03700959276953069,
+  "sizing_2000": [
+   {
+    "share_per_short": 0.05,
+    "end": 2367.4320247725263,
+    "worst_drop": -0.08809518062519439,
+    "taken": 56,
+    "skipped": 0
+   },
+   {
+    "share_per_short": 0.1,
+    "end": 2747.1024978358664,
+    "worst_drop": -0.17183571827003852,
+    "taken": 56,
+    "skipped": 0
+   },
+   {
+    "share_per_short": 0.2,
+    "end": 3482.9974245951034,
+    "worst_drop": -0.3264483121565115,
+    "taken": 56,
+    "skipped": 0
+   },
+   {
+    "share_per_short": 0.33,
+    "end": 4493.10463301876,
+    "worst_drop": -0.5299347417605937,
+    "taken": 55,
+    "skipped": 1
+   },
+   {
+    "share_per_short": 0.5,
+    "end": 3313.385899652006,
+    "worst_drop": -0.8005110496693146,
+    "taken": 49,
+    "skipped": 7
+   },
+   {
+    "share_per_short": 1.0,
+    "end": 0.0,
+    "worst_drop": -1.0,
+    "taken": 16,
+    "skipped": 40
+   }
+  ],
+  "entry_day3_close": {
+   "trades": 56,
+   "mean": 0.046021998976968535,
+   "median": 0.08175968140994563,
+   "P_net_vs_tbill": 0.1087,
+   "liquidations": 2
+  },
+  "maintenance_margin_10pct": {
+   "trades": 56,
+   "mean": 0.039750917791943514,
+   "median": 0.11951571729998933,
+   "P_net_vs_tbill": 0.2095,
+   "liquidations": 5
+  }
+ },
+ "score": {
+  "by_year": {
+   "2023": {
+    "trades": 5,
+    "mean": 0.0562347283612335,
+    "median": 0.12979472750609147,
+    "liquidations": 0
+   },
+   "2024": {
+    "trades": 52,
+    "mean": 0.028304137252352514,
+    "median": 0.07785773156419272,
+    "liquidations": 2
+   },
+   "2025": {
+    "trades": 89,
+    "mean": 0.10666815766957313,
+    "median": 0.16953330199920774,
+    "liquidations": 6
+   },
+   "2026": {
+    "trades": 22,
+    "mean": 0.038283668086952986,
+    "median": 0.08888726455681761,
+    "liquidations": 1
+   }
+  },
+  "mean_without_best_1pct": 0.06614702592197085,
+  "mean_without_best_5pct": 0.04961562970556693,
+  "sizing_2000": [
+   {
+    "share_per_short": 0.05,
+    "end": 3506.771790710021,
+    "worst_drop": -0.15272223796198803,
+    "taken": 168,
+    "skipped": 0
+   },
+   {
+    "share_per_short": 0.1,
+    "end": 5664.504913338089,
+    "worst_drop": -0.28916274241827,
+    "taken": 168,
+    "skipped": 0
+   },
+   {
+    "share_per_short": 0.2,
+    "end": 10934.37817335095,
+    "worst_drop": -0.5168256638611838,
+    "taken": 167,
+    "skipped": 1
+   },
+   {
+    "share_per_short": 0.33,
+    "end": 12735.70357640943,
+    "worst_drop": -0.6404291046925475,
+    "taken": 163,
+    "skipped": 5
+   },
+   {
+    "share_per_short": 0.5,
+    "end": 4657.669364255268,
+    "worst_drop": -0.8659492525103483,
+    "taken": 134,
+    "skipped": 34
+   },
+   {
+    "share_per_short": 1.0,
+    "end": 0.0,
+    "worst_drop": -1.0,
+    "taken": 29,
+    "skipped": 139
+   }
+  ],
+  "entry_day3_close": {
+   "trades": 168,
+   "mean": 0.06355195270945181,
+   "median": 0.13795870179550832,
+   "P_net_vs_tbill": 0.0196,
+   "liquidations": 10
+  },
+  "maintenance_margin_10pct": {
+   "trades": 168,
+   "mean": 0.06317026623468652,
+   "median": 0.13829455461001766,
+   "P_net_vs_tbill": 0.0214,
+   "liquidations": 12
+  }
+ }
+}
