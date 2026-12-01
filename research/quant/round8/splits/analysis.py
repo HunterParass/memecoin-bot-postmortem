@@ -43,7 +43,9 @@ def evaluate(p, sel, H, which, rng, mult=1.0, uncentred=True, B=10000):
         return {'n': 0}, s, None
     j, E = s['j'].values, s['E'].values
     r = core.trade(p, j, E, E + H, mult)
-    null, lev, pools = core.null_same(p, j, E, E + H, rng, mult=mult, keep=uncentred)
+    res = core.null_same(p, j, E, E + H, rng, mult=mult, keep=uncentred)
+    null, lev = res[0], res[1]
+    pools = res[2] if uncentred else None
     x_spy = r['net'] - r['spy']
     x_null = r['net'] - null
     months = core.month_int(p['dates'][E])

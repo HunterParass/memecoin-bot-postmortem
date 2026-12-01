@@ -1,0 +1,763 @@
+{
+ "note": "fitting events: entries 2004-01-01 .. 2014-12-31",
+ "variants": {
+  "V1": {
+   "n": 99,
+   "trades_a_year": 9.0,
+   "months": [
+    24048,
+    24179
+   ],
+   "mean_net": 0.04359,
+   "median_net": 0.03124,
+   "mean_gross": 0.04794,
+   "mean_spy": 0.02471,
+   "mean_null_net": 0.02373,
+   "share_beat_spy": 0.5556,
+   "mean_cost_round_trip": 0.00415,
+   "exited_early": 0,
+   "null_fallback_levels": {
+    "0": 91,
+    "1": 7,
+    "2": 1
+   },
+   "earnings_release_share": 0.2525,
+   "x_spy": {
+    "mean": 0.01888,
+    "P": 0.0674,
+    "boot_5": -0.00179,
+    "boot_95": 0.03967,
+    "median": 0.0137
+   },
+   "x_null": {
+    "mean": 0.01986,
+    "P": 0.0571,
+    "boot_5": -0.0007,
+    "boot_95": 0.04151,
+    "median": 0.01165
+   },
+   "uncentred_share_random_at_least_as_good": 0.0205,
+   "random_portfolio_median_x_spy": -0.00168
+  },
+  "V2": {
+   "n": 99,
+   "trades_a_year": 9.0,
+   "months": [
+    24048,
+    24179
+   ],
+   "mean_net": 0.17525,
+   "median_net": 0.15197,
+   "mean_gross": 0.18021,
+   "mean_spy": 0.08964,
+   "mean_null_net": 0.13113,
+   "share_beat_spy": 0.6263,
+   "mean_cost_round_trip": 0.00422,
+   "exited_early": 0,
+   "null_fallback_levels": {
+    "0": 91,
+    "1": 7,
+    "2": 1
+   },
+   "earnings_release_share": 0.2525,
+   "x_spy": {
+    "mean": 0.08561,
+    "P": 0.0002,
+    "boot_5": 0.03743,
+    "boot_95": 0.12441,
+    "median": 0.07087
+   },
+   "x_null": {
+    "mean": 0.04412,
+    "P": 0.0128,
+    "boot_5": 0.01128,
+    "boot_95": 0.0746,
+    "median": 0.0316
+   },
+   "uncentred_share_random_at_least_as_good": 0.035,
+   "random_portfolio_median_x_spy": 0.04218
+  },
+  "V4": {
+   "n": 675,
+   "trades_a_year": 61.4,
+   "months": [
+    24048,
+    24179
+   ],
+   "mean_net": 0.02853,
+   "median_net": 0.03215,
+   "mean_gross": 0.03305,
+   "mean_spy": 0.02,
+   "mean_null_net": 0.02167,
+   "share_beat_spy": 0.5081,
+   "mean_cost_round_trip": 0.00438,
+   "exited_early": 0,
+   "null_fallback_levels": {
+    "0": 616,
+    "1": 51,
+    "2": 8
+   },
+   "earnings_release_share": 0.4578,
+   "x_spy": {
+    "mean": 0.00853,
+    "P": 0.0184,
+    "boot_5": 0.0018,
+    "boot_95": 0.01457,
+    "median": 0.00249
+   },
+   "x_null": {
+    "mean": 0.00685,
+    "P": 0.0308,
+    "boot_5": 0.00077,
+    "boot_95": 0.01246,
+    "median": 0.00305
+   },
+   "uncentred_share_random_at_least_as_good": 0.0415,
+   "random_portfolio_median_x_spy": 0.00143
+  },
+  "V3": {
+   "n": 80,
+   "trades_a_year": 7.3,
+   "months": [
+    24048,
+    24179
+   ],
+   "mean_net": 0.20159,
+   "median_net": 0.212,
+   "mean_gross": 0.20672,
+   "mean_spy": 0.14393,
+   "mean_null_net": 0.16041,
+   "share_beat_spy": 0.625,
+   "mean_cost_round_trip": 0.00426,
+   "exited_early": 0,
+   "null_fallback_levels": {
+    "0": 76,
+    "1": 4,
+    "2": 0
+   },
+   "earnings_release_share": 0.475,
+   "x_spy": {
+    "mean": 0.05766,
+    "P": 0.0614,
+    "boot_5": -0.00336,
+    "boot_95": 0.13234,
+    "median": 0.05272
+   },
+   "x_null": {
+    "mean": 0.04118,
+    "P": 0.0923,
+    "boot_5": -0.00972,
+    "boot_95": 0.08824,
+    "median": 0.0383
+   }
+  },
+  "V5": {
+   "n": 178,
+   "trades_a_year": 16.2,
+   "months": [
+    24048,
+    24179
+   ],
+   "mean_net": 0.18452,
+   "median_net": 0.18298,
+   "mean_gross": 0.18956,
+   "mean_spy": 0.11371,
+   "mean_null_net": 0.14496,
+   "share_beat_spy": 0.6236,
+   "mean_cost_round_trip": 0.00424,
+   "exited_early": 0,
+   "null_fallback_levels": {
+    "0": 166,
+    "1": 11,
+    "2": 1
+   },
+   "earnings_release_share": 0.3539,
+   "x_spy": {
+    "mean": 0.07082,
+    "P": 0.0004,
+    "boot_5": 0.03298,
+    "boot_95": 0.11404,
+    "median": 0.06069
+   },
+   "x_null": {
+    "mean": 0.03957,
+    "P": 0.0066,
+    "boot_5": 0.01304,
+    "boot_95": 0.0667,
+    "median": 0.03432
+   }
+  }
+ },
+ "grid": {
+  "0.5": {
+   "V3": {
+    "n": 80,
+    "trades_a_year": 7.3,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.20159,
+    "median_net": 0.212,
+    "mean_gross": 0.20672,
+    "mean_spy": 0.14393,
+    "mean_null_net": 0.16041,
+    "share_beat_spy": 0.625,
+    "mean_cost_round_trip": 0.00426,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 76,
+     "1": 4,
+     "2": 0
+    },
+    "earnings_release_share": 0.475,
+    "x_spy": {
+     "mean": 0.05766,
+     "P": 0.0614,
+     "boot_5": -0.00336,
+     "boot_95": 0.13234,
+     "median": 0.05272
+    },
+    "x_null": {
+     "mean": 0.04118,
+     "P": 0.0923,
+     "boot_5": -0.00972,
+     "boot_95": 0.08824,
+     "median": 0.0383
+    }
+   },
+   "V5": {
+    "n": 178,
+    "trades_a_year": 16.2,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.18452,
+    "median_net": 0.18298,
+    "mean_gross": 0.18956,
+    "mean_spy": 0.11371,
+    "mean_null_net": 0.14496,
+    "share_beat_spy": 0.6236,
+    "mean_cost_round_trip": 0.00424,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 166,
+     "1": 11,
+     "2": 1
+    },
+    "earnings_release_share": 0.3539,
+    "x_spy": {
+     "mean": 0.07082,
+     "P": 0.0004,
+     "boot_5": 0.03298,
+     "boot_95": 0.11404,
+     "median": 0.06069
+    },
+    "x_null": {
+     "mean": 0.03957,
+     "P": 0.0066,
+     "boot_5": 0.01304,
+     "boot_95": 0.0667,
+     "median": 0.03432
+    }
+   }
+  },
+  "1.0": {
+   "V3": {
+    "n": 76,
+    "trades_a_year": 6.9,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.2009,
+    "median_net": 0.21879,
+    "mean_gross": 0.20608,
+    "mean_spy": 0.14225,
+    "mean_null_net": 0.16004,
+    "share_beat_spy": 0.6447,
+    "mean_cost_round_trip": 0.0043,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 72,
+     "1": 4,
+     "2": 0
+    },
+    "earnings_release_share": 0.4868,
+    "x_spy": {
+     "mean": 0.05865,
+     "P": 0.0573,
+     "boot_5": -0.00201,
+     "boot_95": 0.1362,
+     "median": 0.05814
+    },
+    "x_null": {
+     "mean": 0.04085,
+     "P": 0.0877,
+     "boot_5": -0.00931,
+     "boot_95": 0.09023,
+     "median": 0.03495
+    }
+   },
+   "V5": {
+    "n": 174,
+    "trades_a_year": 15.8,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.18383,
+    "median_net": 0.186,
+    "mean_gross": 0.18888,
+    "mean_spy": 0.11228,
+    "mean_null_net": 0.1433,
+    "share_beat_spy": 0.6322,
+    "mean_cost_round_trip": 0.00426,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 162,
+     "1": 11,
+     "2": 1
+    },
+    "earnings_release_share": 0.3563,
+    "x_spy": {
+     "mean": 0.07155,
+     "P": 0.0001,
+     "boot_5": 0.03273,
+     "boot_95": 0.11265,
+     "median": 0.06085
+    },
+    "x_null": {
+     "mean": 0.04053,
+     "P": 0.0053,
+     "boot_5": 0.0139,
+     "boot_95": 0.06723,
+     "median": 0.0383
+    }
+   }
+  },
+  "2.0": {
+   "V3": {
+    "n": 70,
+    "trades_a_year": 6.4,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.20496,
+    "median_net": 0.21879,
+    "mean_gross": 0.21011,
+    "mean_spy": 0.1407,
+    "mean_null_net": 0.16696,
+    "share_beat_spy": 0.6286,
+    "mean_cost_round_trip": 0.00426,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 67,
+     "1": 3,
+     "2": 0
+    },
+    "earnings_release_share": 0.4714,
+    "x_spy": {
+     "mean": 0.06426,
+     "P": 0.0558,
+     "boot_5": -0.00227,
+     "boot_95": 0.14082,
+     "median": 0.05814
+    },
+    "x_null": {
+     "mean": 0.038,
+     "P": 0.1189,
+     "boot_5": -0.01601,
+     "boot_95": 0.08916,
+     "median": 0.03694
+    }
+   },
+   "V5": {
+    "n": 168,
+    "trades_a_year": 15.3,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.18491,
+    "median_net": 0.186,
+    "mean_gross": 0.18995,
+    "mean_spy": 0.11056,
+    "mean_null_net": 0.14637,
+    "share_beat_spy": 0.625,
+    "mean_cost_round_trip": 0.00424,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 157,
+     "1": 10,
+     "2": 1
+    },
+    "earnings_release_share": 0.3452,
+    "x_spy": {
+     "mean": 0.07435,
+     "P": 0.0003,
+     "boot_5": 0.034,
+     "boot_95": 0.11569,
+     "median": 0.06085
+    },
+    "x_null": {
+     "mean": 0.03855,
+     "P": 0.0098,
+     "boot_5": 0.01095,
+     "boot_95": 0.06665,
+     "median": 0.03432
+    }
+   }
+  },
+  "3.0": {
+   "V3": {
+    "n": 63,
+    "trades_a_year": 5.7,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.19126,
+    "median_net": 0.20594,
+    "mean_gross": 0.19642,
+    "mean_spy": 0.14117,
+    "mean_null_net": 0.16484,
+    "share_beat_spy": 0.6032,
+    "mean_cost_round_trip": 0.0043,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 60,
+     "1": 3,
+     "2": 0
+    },
+    "earnings_release_share": 0.4921,
+    "x_spy": {
+     "mean": 0.05009,
+     "P": 0.0829,
+     "boot_5": -0.00906,
+     "boot_95": 0.12321,
+     "median": 0.04975
+    },
+    "x_null": {
+     "mean": 0.02641,
+     "P": 0.1585,
+     "boot_5": -0.01954,
+     "boot_95": 0.07185,
+     "median": 0.03655
+    }
+   },
+   "V5": {
+    "n": 161,
+    "trades_a_year": 14.6,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.17868,
+    "median_net": 0.18195,
+    "mean_gross": 0.18372,
+    "mean_spy": 0.10944,
+    "mean_null_net": 0.14469,
+    "share_beat_spy": 0.6149,
+    "mean_cost_round_trip": 0.00426,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 150,
+     "1": 10,
+     "2": 1
+    },
+    "earnings_release_share": 0.3478,
+    "x_spy": {
+     "mean": 0.06924,
+     "P": 0.0004,
+     "boot_5": 0.03125,
+     "boot_95": 0.10906,
+     "median": 0.06058
+    },
+    "x_null": {
+     "mean": 0.03399,
+     "P": 0.0138,
+     "boot_5": 0.00829,
+     "boot_95": 0.06,
+     "median": 0.03035
+    }
+   }
+  },
+  "5.0": {
+   "V3": {
+    "n": 47,
+    "trades_a_year": 4.3,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.18614,
+    "median_net": 0.21807,
+    "mean_gross": 0.19137,
+    "mean_spy": 0.14308,
+    "mean_null_net": 0.16034,
+    "share_beat_spy": 0.5957,
+    "mean_cost_round_trip": 0.00432,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 45,
+     "1": 2,
+     "2": 0
+    },
+    "earnings_release_share": 0.4255,
+    "x_spy": {
+     "mean": 0.04306,
+     "P": 0.1088,
+     "boot_5": -0.01684,
+     "boot_95": 0.12693,
+     "median": 0.04395
+    },
+    "x_null": {
+     "mean": 0.0258,
+     "P": 0.1791,
+     "boot_5": -0.02266,
+     "boot_95": 0.07633,
+     "median": 0.03208
+    }
+   },
+   "V5": {
+    "n": 145,
+    "trades_a_year": 13.2,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.17563,
+    "median_net": 0.17754,
+    "mean_gross": 0.18068,
+    "mean_spy": 0.10655,
+    "mean_null_net": 0.14129,
+    "share_beat_spy": 0.6138,
+    "mean_cost_round_trip": 0.00426,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 135,
+     "1": 9,
+     "2": 1
+    },
+    "earnings_release_share": 0.3103,
+    "x_spy": {
+     "mean": 0.06908,
+     "P": 0.0007,
+     "boot_5": 0.02999,
+     "boot_95": 0.11058,
+     "median": 0.05672
+    },
+    "x_null": {
+     "mean": 0.03434,
+     "P": 0.0126,
+     "boot_5": 0.00864,
+     "boot_95": 0.06161,
+     "median": 0.0316
+    }
+   }
+  },
+  "7.5": {
+   "V3": {
+    "n": 31,
+    "trades_a_year": 2.8,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.15952,
+    "median_net": 0.18841,
+    "mean_gross": 0.16483,
+    "mean_spy": 0.13553,
+    "mean_null_net": 0.14235,
+    "share_beat_spy": 0.5484,
+    "mean_cost_round_trip": 0.00444,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 29,
+     "1": 2,
+     "2": 0
+    },
+    "earnings_release_share": 0.5161,
+    "x_spy": {
+     "mean": 0.02399,
+     "P": 0.2911,
+     "boot_5": -0.069,
+     "boot_95": 0.16585,
+     "median": 0.0374
+    },
+    "x_null": {
+     "mean": 0.01717,
+     "P": 0.3283,
+     "boot_5": -0.06562,
+     "boot_95": 0.1283,
+     "median": 0.0112
+    }
+   },
+   "V5": {
+    "n": 130,
+    "trades_a_year": 11.8,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.1715,
+    "median_net": 0.1705,
+    "mean_gross": 0.17654,
+    "mean_spy": 0.10058,
+    "mean_null_net": 0.13532,
+    "share_beat_spy": 0.6077,
+    "mean_cost_round_trip": 0.00427,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 120,
+     "1": 9,
+     "2": 1
+    },
+    "earnings_release_share": 0.3154,
+    "x_spy": {
+     "mean": 0.07092,
+     "P": 0.0048,
+     "boot_5": 0.02522,
+     "boot_95": 0.11642,
+     "median": 0.05621
+    },
+    "x_null": {
+     "mean": 0.03618,
+     "P": 0.0318,
+     "boot_5": 0.00451,
+     "boot_95": 0.06893,
+     "median": 0.02715
+    }
+   }
+  },
+  "10.0": {
+   "V3": {
+    "n": 21,
+    "trades_a_year": 1.9,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.1311,
+    "median_net": 0.18091,
+    "mean_gross": 0.13645,
+    "mean_spy": 0.14131,
+    "mean_null_net": 0.14143,
+    "share_beat_spy": 0.5238,
+    "mean_cost_round_trip": 0.00452,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 19,
+     "1": 2,
+     "2": 0
+    },
+    "earnings_release_share": 0.4286,
+    "x_spy": {
+     "mean": -0.01021,
+     "P": 0.4899,
+     "boot_5": -0.12449,
+     "boot_95": 0.14814,
+     "median": 0.00782
+    },
+    "x_null": {
+     "mean": -0.01033,
+     "P": 0.5343,
+     "boot_5": -0.11196,
+     "boot_95": 0.11519,
+     "median": 0.0112
+    }
+   },
+   "V5": {
+    "n": 120,
+    "trades_a_year": 10.9,
+    "months": [
+     24048,
+     24179
+    ],
+    "mean_net": 0.16752,
+    "median_net": 0.1541,
+    "mean_gross": 0.17255,
+    "mean_spy": 0.09868,
+    "mean_null_net": 0.13301,
+    "share_beat_spy": 0.6083,
+    "mean_cost_round_trip": 0.00428,
+    "exited_early": 0,
+    "null_fallback_levels": {
+     "0": 110,
+     "1": 9,
+     "2": 1
+    },
+    "earnings_release_share": 0.2833,
+    "x_spy": {
+     "mean": 0.06884,
+     "P": 0.0104,
+     "boot_5": 0.01761,
+     "boot_95": 0.11331,
+     "median": 0.05621
+    },
+    "x_null": {
+     "mean": 0.03451,
+     "P": 0.0546,
+     "boot_5": -0.00076,
+     "boot_95": 0.06763,
+     "median": 0.03098
+    }
+   }
+  }
+ },
+ "sized_fitting_buybacks": {
+  "all": 675,
+  "with_size": 81,
+  "by_year": {
+   "2004": [
+    33,
+    0
+   ],
+   "2005": [
+    48,
+    0
+   ],
+   "2006": [
+    75,
+    0
+   ],
+   "2007": [
+    91,
+    0
+   ],
+   "2008": [
+    53,
+    0
+   ],
+   "2009": [
+    37,
+    0
+   ],
+   "2010": [
+    49,
+    3
+   ],
+   "2011": [
+    79,
+    20
+   ],
+   "2012": [
+    56,
+    17
+   ],
+   "2013": [
+    84,
+    21
+   ],
+   "2014": [
+    70,
+    20
+   ]
+  }
+ },
+ "X": 0.5,
+ "X_rule": "highest mean excess over the null among X with >= 30 fitting events and both means > 0"
+}
