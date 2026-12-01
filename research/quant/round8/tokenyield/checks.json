@@ -1,0 +1,948 @@
+{
+ "price_check": {
+  "aave": {
+   "pair": "AAVEUSDT",
+   "ok": true,
+   "median_gap": 0.005312218101633848,
+   "n_prices": 3
+  },
+  "acala": {
+   "pair": "ACAUSDT",
+   "ok": true,
+   "median_gap": 0.050491893188907566,
+   "n_prices": 3
+  },
+  "across-protocol": {
+   "pair": "ACXUSDT",
+   "ok": true,
+   "median_gap": 0.023257625413893535,
+   "n_prices": 3
+  },
+  "aero": {
+   "pair": "AEROUSDT",
+   "ok": false,
+   "median_gap": 0.024611195353522963,
+   "n_prices": 1
+  },
+  "ankr": {
+   "pair": "ANKRUSDT",
+   "ok": true,
+   "median_gap": 0.002270521444889928,
+   "n_prices": 3
+  },
+  "api3": {
+   "pair": "API3USDT",
+   "ok": true,
+   "median_gap": 0.013497536945812683,
+   "n_prices": 3
+  },
+  "aptos": {
+   "pair": "APTUSDT",
+   "ok": true,
+   "median_gap": 0.006660323501427201,
+   "n_prices": 3
+  },
+  "arbitrum": {
+   "pair": "ARBUSDT",
+   "ok": true,
+   "median_gap": 0.0007944012539274903,
+   "n_prices": 3
+  },
+  "aster-2": {
+   "pair": "ASTERUSDT",
+   "ok": true,
+   "median_gap": 0.0015208477340040716,
+   "n_prices": 3
+  },
+  "avalanche-2": {
+   "pair": "AVAXUSDT",
+   "ok": true,
+   "median_gap": 0.0009433962264150386,
+   "n_prices": 3
+  },
+  "axelar": {
+   "pair": "AXLUSDT",
+   "ok": true,
+   "median_gap": 0.0008757324799446575,
+   "n_prices": 3
+  },
+  "axie-infinity": {
+   "pair": "AXSUSDT",
+   "ok": true,
+   "median_gap": 0.0016528925619834212,
+   "n_prices": 3
+  },
+  "babylon": {
+   "pair": "BABYUSDT",
+   "ok": true,
+   "median_gap": 0.04104233297911031,
+   "n_prices": 3
+  },
+  "balancer": {
+   "pair": "BALUSDT",
+   "ok": true,
+   "median_gap": 0.0009075687983415293,
+   "n_prices": 3
+  },
+  "beam-2": {
+   "pair": "BEAMUSDT",
+   "ok": false,
+   "median_gap": null,
+   "n_prices": 0
+  },
+  "benqi": {
+   "pair": "QIUSDT",
+   "ok": true,
+   "median_gap": 0.032463503053659415,
+   "n_prices": 3
+  },
+  "berachain-bera": {
+   "pair": "BERAUSDT",
+   "ok": true,
+   "median_gap": 0.0018984069582870244,
+   "n_prices": 3
+  },
+  "binancecoin": {
+   "pair": "BNBUSDT",
+   "ok": true,
+   "median_gap": 0.020907491510167242,
+   "n_prices": 3
+  },
+  "bitcoin": {
+   "pair": "BTCUSDT",
+   "ok": true,
+   "median_gap": 0.002779206746818308,
+   "n_prices": 3
+  },
+  "blur": {
+   "pair": "BLURUSDT",
+   "ok": true,
+   "median_gap": 0.009966386965204466,
+   "n_prices": 3
+  },
+  "celestia": {
+   "pair": "TIAUSDT",
+   "ok": true,
+   "median_gap": 0.0013835812674045656,
+   "n_prices": 3
+  },
+  "celo": {
+   "pair": "CELOUSDT",
+   "ok": true,
+   "median_gap": 0.0011734351436667456,
+   "n_prices": 3
+  },
+  "centrifuge-2": {
+   "pair": "CFGUSDT",
+   "ok": true,
+   "median_gap": 0.005723474965585451,
+   "n_prices": 3
+  },
+  "cetus-protocol": {
+   "pair": "CETUSUSDT",
+   "ok": true,
+   "median_gap": 0.039349809139092695,
+   "n_prices": 3
+  },
+  "chainlink": {
+   "pair": "LINKUSDT",
+   "ok": true,
+   "median_gap": 0.008333333333333304,
+   "n_prices": 3
+  },
+  "chip-2": {
+   "pair": "CHIPUSDT",
+   "ok": true,
+   "median_gap": 0.002133260651322244,
+   "n_prices": 3
+  },
+  "compound-governance-token": {
+   "pair": "COMPUSDT",
+   "ok": true,
+   "median_gap": 0.04585425649616104,
+   "n_prices": 3
+  },
+  "convex-finance": {
+   "pair": "CVXUSDT",
+   "ok": true,
+   "median_gap": 0.009941520467836362,
+   "n_prices": 3
+  },
+  "cow-protocol": {
+   "pair": "COWUSDT",
+   "ok": true,
+   "median_gap": 0.03220203414539724,
+   "n_prices": 3
+  },
+  "curve-dao-token": {
+   "pair": "CRVUSDT",
+   "ok": true,
+   "median_gap": 0.001027076280332384,
+   "n_prices": 3
+  },
+  "dodo": {
+   "pair": "DODOUSDT",
+   "ok": true,
+   "median_gap": 0.06503834138028974,
+   "n_prices": 3
+  },
+  "dolomite": {
+   "pair": "DOLOUSDT",
+   "ok": true,
+   "median_gap": 0.012070259888776969,
+   "n_prices": 3
+  },
+  "doublezero": {
+   "pair": "2ZUSDT",
+   "ok": true,
+   "median_gap": 0.017705555537172346,
+   "n_prices": 3
+  },
+  "dydx-chain": {
+   "pair": "DYDXUSDT",
+   "ok": true,
+   "median_gap": 0.0015321411361796655,
+   "n_prices": 2
+  },
+  "eigenlayer": {
+   "pair": "EIGENUSDT",
+   "ok": true,
+   "median_gap": 0.0019258116716521778,
+   "n_prices": 3
+  },
+  "ethena": {
+   "pair": "ENAUSDT",
+   "ok": true,
+   "median_gap": 0.0013097576948264411,
+   "n_prices": 3
+  },
+  "ether-fi": {
+   "pair": "ETHFIUSDT",
+   "ok": true,
+   "median_gap": 0.0044551450664358505,
+   "n_prices": 3
+  },
+  "ethereum-name-service": {
+   "pair": "ENSUSDT",
+   "ok": true,
+   "median_gap": 0.03905614320585826,
+   "n_prices": 3
+  },
+  "euler": {
+   "pair": "EULUSDT",
+   "ok": true,
+   "median_gap": 0.06093814896271699,
+   "n_prices": 3
+  },
+  "falcon-finance-ff": {
+   "pair": "FFUSDT",
+   "ok": true,
+   "median_gap": 0.0006680421360762967,
+   "n_prices": 3
+  },
+  "fantom": {
+   "pair": "FTMUSDT",
+   "ok": true,
+   "median_gap": 0.0016294649659727156,
+   "n_prices": 3
+  },
+  "filecoin": {
+   "pair": "FILUSDT",
+   "ok": true,
+   "median_gap": 0.023996052906848586,
+   "n_prices": 3
+  },
+  "flow": {
+   "pair": "FLOWUSDT",
+   "ok": true,
+   "median_gap": 0.002962962962962945,
+   "n_prices": 3
+  },
+  "gmx": {
+   "pair": "GMXUSDT",
+   "ok": true,
+   "median_gap": 0.0023419203747070405,
+   "n_prices": 3
+  },
+  "havven": {
+   "pair": "SNXUSDT",
+   "ok": true,
+   "median_gap": 0.004874987860904567,
+   "n_prices": 3
+  },
+  "hedera-hashgraph": {
+   "pair": "HBARUSDT",
+   "ok": true,
+   "median_gap": 0.029611704806132066,
+   "n_prices": 3
+  },
+  "helium": {
+   "pair": "HNTUSDT",
+   "ok": true,
+   "median_gap": 0.005411205644523132,
+   "n_prices": 3
+  },
+  "immutable-x": {
+   "pair": "IMXUSDT",
+   "ok": true,
+   "median_gap": 0.02612612612612608,
+   "n_prices": 3
+  },
+  "injective-protocol": {
+   "pair": "INJUSDT",
+   "ok": true,
+   "median_gap": 0.0017539180531714882,
+   "n_prices": 3
+  },
+  "internet-computer": {
+   "pair": "ICPUSDT",
+   "ok": true,
+   "median_gap": 0.002594951750784502,
+   "n_prices": 3
+  },
+  "jito-governance-token": {
+   "pair": "JTOUSDT",
+   "ok": true,
+   "median_gap": 0.0038239509090325363,
+   "n_prices": 3
+  },
+  "joe": {
+   "pair": "JOEUSDT",
+   "ok": true,
+   "median_gap": 0.004752720931216925,
+   "n_prices": 3
+  },
+  "jupiter-exchange-solana": {
+   "pair": "JUPUSDT",
+   "ok": true,
+   "median_gap": 0.008086069442390986,
+   "n_prices": 3
+  },
+  "just": {
+   "pair": "JSTUSDT",
+   "ok": true,
+   "median_gap": 0.004419784957863326,
+   "n_prices": 3
+  },
+  "kaito": {
+   "pair": "KAITOUSDT",
+   "ok": true,
+   "median_gap": 0.004035087719298391,
+   "n_prices": 3
+  },
+  "kamino": {
+   "pair": "KMNOUSDT",
+   "ok": true,
+   "median_gap": 0.06164291173958014,
+   "n_prices": 3
+  },
+  "katana-network-token": {
+   "pair": "KATUSDT",
+   "ok": true,
+   "median_gap": 0.0010364355048146923,
+   "n_prices": 3
+  },
+  "layerzero": {
+   "pair": "ZROUSDT",
+   "ok": true,
+   "median_gap": 0.0014326647564468775,
+   "n_prices": 3
+  },
+  "lido-dao": {
+   "pair": "LDOUSDT",
+   "ok": true,
+   "median_gap": 0.012765957446808418,
+   "n_prices": 3
+  },
+  "lighter": {
+   "pair": "LITUSDT",
+   "ok": false,
+   "median_gap": null,
+   "n_prices": 0
+  },
+  "liquity": {
+   "pair": "LQTYUSDT",
+   "ok": true,
+   "median_gap": 0.03300441183379399,
+   "n_prices": 3
+  },
+  "lista": {
+   "pair": "LISTAUSDT",
+   "ok": true,
+   "median_gap": 0.029300884014948902,
+   "n_prices": 3
+  },
+  "litecoin": {
+   "pair": "LTCUSDT",
+   "ok": true,
+   "median_gap": 0.0031806615776082126,
+   "n_prices": 3
+  },
+  "manta-network": {
+   "pair": "MANTAUSDT",
+   "ok": true,
+   "median_gap": 0.02773464973530826,
+   "n_prices": 3
+  },
+  "maverick-protocol": {
+   "pair": "MAVUSDT",
+   "ok": true,
+   "median_gap": 0.04868795775171386,
+   "n_prices": 3
+  },
+  "megaeth": {
+   "pair": "MEGAUSDT",
+   "ok": true,
+   "median_gap": 0.013133153260334707,
+   "n_prices": 3
+  },
+  "meteora": {
+   "pair": "METUSDT",
+   "ok": true,
+   "median_gap": 0.02519723169699506,
+   "n_prices": 3
+  },
+  "metis-token": {
+   "pair": "METISUSDT",
+   "ok": true,
+   "median_gap": 0.053447513540505476,
+   "n_prices": 3
+  },
+  "moonbeam": {
+   "pair": "GLMRUSDT",
+   "ok": true,
+   "median_gap": 0.005845458036437989,
+   "n_prices": 3
+  },
+  "morpho": {
+   "pair": "MORPHOUSDT",
+   "ok": true,
+   "median_gap": 0.026340156949768767,
+   "n_prices": 3
+  },
+  "movement": {
+   "pair": "MOVEUSDT",
+   "ok": true,
+   "median_gap": 0.005306944535574232,
+   "n_prices": 3
+  },
+  "near": {
+   "pair": "NEARUSDT",
+   "ok": true,
+   "median_gap": 0.0027586206896551557,
+   "n_prices": 3
+  },
+  "ondo-finance": {
+   "pair": "ONDOUSDT",
+   "ok": true,
+   "median_gap": 0.0014628251605928178,
+   "n_prices": 3
+  },
+  "opinion": {
+   "pair": "OPNUSDT",
+   "ok": true,
+   "median_gap": 0.05504298875279645,
+   "n_prices": 3
+  },
+  "optimism": {
+   "pair": "OPUSDT",
+   "ok": true,
+   "median_gap": 0.007432432432432412,
+   "n_prices": 3
+  },
+  "orca": {
+   "pair": "ORCAUSDT",
+   "ok": true,
+   "median_gap": 0.0026527390599686562,
+   "n_prices": 3
+  },
+  "osmosis": {
+   "pair": "OSMOUSDT",
+   "ok": true,
+   "median_gap": 0.04776775756030727,
+   "n_prices": 3
+  },
+  "pancakeswap-token": {
+   "pair": "CAKEUSDT",
+   "ok": true,
+   "median_gap": 0.0033653846153847145,
+   "n_prices": 3
+  },
+  "pendle": {
+   "pair": "PENDLEUSDT",
+   "ok": true,
+   "median_gap": 0.07627114618673936,
+   "n_prices": 3
+  },
+  "perpetual-protocol": {
+   "pair": "PERPUSDT",
+   "ok": true,
+   "median_gap": 0.0061071960744768505,
+   "n_prices": 3
+  },
+  "pheasant-network": {
+   "pair": "PNTUSDT",
+   "ok": false,
+   "median_gap": null,
+   "n_prices": 0
+  },
+  "plasma": {
+   "pair": "XPLUSDT",
+   "ok": true,
+   "median_gap": 0.0030663992849895294,
+   "n_prices": 3
+  },
+  "plume": {
+   "pair": "PLUMEUSDT",
+   "ok": true,
+   "median_gap": 0.010332880216235685,
+   "n_prices": 3
+  },
+  "polkadot": {
+   "pair": "DOTUSDT",
+   "ok": true,
+   "median_gap": 0.0002624671916009458,
+   "n_prices": 3
+  },
+  "polygon-ecosystem-token": {
+   "pair": "POLUSDT",
+   "ok": true,
+   "median_gap": 0.0003081859335194448,
+   "n_prices": 3
+  },
+  "pyth-network": {
+   "pair": "PYTHUSDT",
+   "ok": true,
+   "median_gap": 0.005544428552969216,
+   "n_prices": 2
+  },
+  "qi-dao": {
+   "pair": "QIUSDT",
+   "ok": false,
+   "median_gap": 0.7770569081984741,
+   "n_prices": 3
+  },
+  "quickswap": {
+   "pair": "QUICKUSDT",
+   "ok": true,
+   "median_gap": 0.025149163923110618,
+   "n_prices": 3
+  },
+  "radiant-capital": {
+   "pair": "RDNTUSDT",
+   "ok": true,
+   "median_gap": 0.0008069648281427977,
+   "n_prices": 3
+  },
+  "raydium": {
+   "pair": "RAYUSDT",
+   "ok": true,
+   "median_gap": 0.0007782101167315147,
+   "n_prices": 3
+  },
+  "re": {
+   "pair": "REUSDT",
+   "ok": true,
+   "median_gap": 0.020315065816489897,
+   "n_prices": 3
+  },
+  "renzo": {
+   "pair": "REZUSDT",
+   "ok": true,
+   "median_gap": 0.021958783957912953,
+   "n_prices": 3
+  },
+  "resolv": {
+   "pair": "RESOLVUSDT",
+   "ok": true,
+   "median_gap": 0.0002928550100507188,
+   "n_prices": 3
+  },
+  "rocket-pool": {
+   "pair": "RPLUSDT",
+   "ok": true,
+   "median_gap": 0.026712328767123372,
+   "n_prices": 3
+  },
+  "sei-network": {
+   "pair": "SEIUSDT",
+   "ok": true,
+   "median_gap": 0.0006970028875832313,
+   "n_prices": 3
+  },
+  "sky": {
+   "pair": "SKYUSDT",
+   "ok": true,
+   "median_gap": 0.002968131618264702,
+   "n_prices": 3
+  },
+  "solana": {
+   "pair": "SOLUSDT",
+   "ok": true,
+   "median_gap": 0.0008536064874092864,
+   "n_prices": 3
+  },
+  "solayer": {
+   "pair": "LAYERUSDT",
+   "ok": true,
+   "median_gap": 0.005956559662363081,
+   "n_prices": 3
+  },
+  "solv-protocol": {
+   "pair": "SOLVUSDT",
+   "ok": true,
+   "median_gap": 0.004441611444477855,
+   "n_prices": 3
+  },
+  "sonic-3": {
+   "pair": "SUSDT",
+   "ok": true,
+   "median_gap": 0.010967520622208848,
+   "n_prices": 3
+  },
+  "sophon": {
+   "pair": "SOPHUSDT",
+   "ok": true,
+   "median_gap": 0.003969779680512264,
+   "n_prices": 3
+  },
+  "spark-2": {
+   "pair": "SPKUSDT",
+   "ok": true,
+   "median_gap": 0.0007380409034747348,
+   "n_prices": 3
+  },
+  "spell-token": {
+   "pair": "SPELLUSDT",
+   "ok": true,
+   "median_gap": 0.010430885608172735,
+   "n_prices": 3
+  },
+  "stakestone": {
+   "pair": "STOUSDT",
+   "ok": true,
+   "median_gap": 0.0018504526005846955,
+   "n_prices": 3
+  },
+  "stargate-finance": {
+   "pair": "STGUSDT",
+   "ok": true,
+   "median_gap": 0.039521589252967226,
+   "n_prices": 3
+  },
+  "starknet": {
+   "pair": "STRKUSDT",
+   "ok": true,
+   "median_gap": 0.004172589297996243,
+   "n_prices": 3
+  },
+  "story-2": {
+   "pair": "DATAUSDT",
+   "ok": false,
+   "median_gap": null,
+   "n_prices": 0
+  },
+  "sui": {
+   "pair": "SUIUSDT",
+   "ok": true,
+   "median_gap": 0.0026161896265846085,
+   "n_prices": 3
+  },
+  "sun-token": {
+   "pair": "SUNUSDT",
+   "ok": true,
+   "median_gap": 0.002798517930781119,
+   "n_prices": 3
+  },
+  "sushi": {
+   "pair": "SUSHIUSDT",
+   "ok": true,
+   "median_gap": 0.01325993256271718,
+   "n_prices": 3
+  },
+  "synfutures": {
+   "pair": "FUSDT",
+   "ok": true,
+   "median_gap": 0.015149249590212355,
+   "n_prices": 3
+  },
+  "syrup": {
+   "pair": "SYRUPUSDT",
+   "ok": true,
+   "median_gap": 0.03642379842665677,
+   "n_prices": 3
+  },
+  "tezos": {
+   "pair": "XTZUSDT",
+   "ok": true,
+   "median_gap": 0.01740171961551218,
+   "n_prices": 3
+  },
+  "the-graph": {
+   "pair": "GRTUSDT",
+   "ok": true,
+   "median_gap": 0.0028620492272467546,
+   "n_prices": 3
+  },
+  "the-open-network": {
+   "pair": "GRAMUSDT",
+   "ok": true,
+   "median_gap": 0.0011627005188592499,
+   "n_prices": 3
+  },
+  "thena": {
+   "pair": "THEUSDT",
+   "ok": true,
+   "median_gap": 0.0030628990572119097,
+   "n_prices": 3
+  },
+  "thorchain": {
+   "pair": "RUNEUSDT",
+   "ok": true,
+   "median_gap": 0.0197452229299363,
+   "n_prices": 3
+  },
+  "tornado-cash": {
+   "pair": "TORNUSDT",
+   "ok": true,
+   "median_gap": 0.015650559174078316,
+   "n_prices": 3
+  },
+  "tron": {
+   "pair": "TRXUSDT",
+   "ok": true,
+   "median_gap": 0.014971648836624718,
+   "n_prices": 3
+  },
+  "uniswap": {
+   "pair": "UNIUSDT",
+   "ok": true,
+   "median_gap": 0.028490832157968993,
+   "n_prices": 3
+  },
+  "usual": {
+   "pair": "USUALUSDT",
+   "ok": true,
+   "median_gap": 0.009356469753780572,
+   "n_prices": 3
+  },
+  "vana": {
+   "pair": "VANAUSDT",
+   "ok": true,
+   "median_gap": 0.008074831384892178,
+   "n_prices": 3
+  },
+  "venus": {
+   "pair": "XVSUSDT",
+   "ok": true,
+   "median_gap": 0.0016827258973075576,
+   "n_prices": 3
+  },
+  "virtual-protocol": {
+   "pair": "VIRTUALUSDT",
+   "ok": true,
+   "median_gap": 0.0018769877498612253,
+   "n_prices": 3
+  },
+  "walrus-2": {
+   "pair": "WALUSDT",
+   "ok": true,
+   "median_gap": 0.034425354799183294,
+   "n_prices": 3
+  },
+  "woo-network": {
+   "pair": "WOOUSDT",
+   "ok": true,
+   "median_gap": 0.02935872872760059,
+   "n_prices": 3
+  },
+  "worldcoin-wld": {
+   "pair": "WLDUSDT",
+   "ok": true,
+   "median_gap": 0.0007078319523671217,
+   "n_prices": 3
+  },
+  "wormhole": {
+   "pair": "WUSDT",
+   "ok": true,
+   "median_gap": 0.0008730978375972587,
+   "n_prices": 3
+  },
+  "yearn-finance": {
+   "pair": "YFIUSDT",
+   "ok": true,
+   "median_gap": 0.032166197413683095,
+   "n_prices": 3
+  },
+  "yield-basis": {
+   "pair": "YBUSDT",
+   "ok": true,
+   "median_gap": 0.012561870777556994,
+   "n_prices": 3
+  },
+  "zksync": {
+   "pair": "ZKUSDT",
+   "ok": true,
+   "median_gap": 0.037209067501388526,
+   "n_prices": 3
+  }
+ },
+ "dropped": {
+  "aero": "failed the price-level check",
+  "beam-2": "no DefiLlama price",
+  "lighter": "no DefiLlama price",
+  "pheasant-network": "no DefiLlama price",
+  "qi-dao": "failed the price-level check",
+  "story-2": "no DefiLlama price",
+  "pancakeswap-token": "supply model off: 0.159x CoinGecko's circulating supply",
+  "ethereum-name-service": "supply model off: 2.37x CoinGecko's circulating supply",
+  "immutable-x": "supply model off: 2.21x CoinGecko's circulating supply",
+  "kaito": "supply model off: 2.12x CoinGecko's circulating supply",
+  "solayer": "supply model off: 2.84x CoinGecko's circulating supply",
+  "opinion": "supply model off: 2.36x CoinGecko's circulating supply",
+  "stargate-finance": "supply model off: 11.2x CoinGecko's circulating supply",
+  "stakestone": "supply model off: 2.13x CoinGecko's circulating supply",
+  "tornado-cash": "supply model off: 2.1x CoinGecko's circulating supply",
+  "vana": "supply model off: 2.48x CoinGecko's circulating supply"
+ },
+ "splits": {
+  "QUICKUSDT": {
+   "splits": 1,
+   "redenomination_from": "2023-07-21"
+  },
+  "SUNUSDT": {
+   "splits": 1,
+   "redenomination_from": "2021-06-18"
+  }
+ },
+ "supply_check": {
+  "2Z": 1.001,
+  "AAVE": 0.995,
+  "ACA": 1.069,
+  "ACX": 1.033,
+  "ANKR": 1.0,
+  "API3": 1.149,
+  "APT": 1.0,
+  "ARB": 1.051,
+  "ASTER": 1.162,
+  "AVAX": 0.999,
+  "AXL": 1.0,
+  "AXS": 1.538,
+  "BABY": 1.086,
+  "BAL": 1.036,
+  "BERA": 1.027,
+  "BLUR": 1.001,
+  "BNB": 1.526,
+  "BTC": 1.0,
+  "CAKE": 0.159,
+  "CELO": 0.995,
+  "CETUS": 1.005,
+  "CFG": 1.501,
+  "CHIP": 1.086,
+  "COMP": 1.0,
+  "COW": 1.052,
+  "CRV": 1.534,
+  "CVX": 1.047,
+  "DODO": 1.0,
+  "DOLO": 1.202,
+  "DOT": 1.0,
+  "DYDX": 1.173,
+  "EIGEN": 0.885,
+  "ENA": 0.791,
+  "ENS": 2.367,
+  "ETHFI": 0.986,
+  "EUL": 1.131,
+  "FF": 1.057,
+  "FIL": 1.173,
+  "FLOW": 0.978,
+  "FTM": null,
+  "F": 1.003,
+  "GLMR": 1.113,
+  "GMX": 1.17,
+  "GRAM": 1.084,
+  "GRT": 1.022,
+  "HBAR": 1.067,
+  "HNT": 0.989,
+  "ICP": 1.0,
+  "IMX": 2.211,
+  "INJ": 0.997,
+  "JOE": 1.093,
+  "JST": 1.235,
+  "JTO": 1.446,
+  "JUP": 1.041,
+  "KAITO": 2.123,
+  "KAT": 0.826,
+  "KMNO": 1.449,
+  "LAYER": 2.841,
+  "LDO": 1.226,
+  "LINK": 1.0,
+  "LISTA": 1.352,
+  "LQTY": 1.03,
+  "LTC": 1.0,
+  "MANTA": 1.509,
+  "MAV": 0.902,
+  "MEGA": 1.519,
+  "METIS": 0.896,
+  "MET": 1.001,
+  "MORPHO": 0.95,
+  "MOVE": 0.99,
+  "NEAR": 0.994,
+  "ONDO": 1.0,
+  "OPN": 2.363,
+  "OP": 1.184,
+  "ORCA": 1.067,
+  "OSMO": 1.174,
+  "PENDLE": 1.616,
+  "PERP": 1.135,
+  "PLUME": 1.009,
+  "POL": 1.009,
+  "PYTH": 1.0,
+  "QI": 1.0,
+  "QUICK": 1.599,
+  "RAY": 1.6,
+  "RDNT": 0.882,
+  "RESOLV": 1.075,
+  "RE": 1.222,
+  "REZ": 1.039,
+  "RPL": 1.0,
+  "RUNE": 1.027,
+  "SEI": 1.161,
+  "SKY": 1.007,
+  "SNX": 1.001,
+  "SOL": 1.103,
+  "SOLV": 0.969,
+  "SOPH": 0.859,
+  "SPELL": 1.122,
+  "SPK": 1.306,
+  "STG": 11.215,
+  "STO": 2.125,
+  "STRK": 0.932,
+  "SUI": 1.004,
+  "SUN": 1.036,
+  "S": 0.744,
+  "SUSHI": 1.017,
+  "SYRUP": 1.053,
+  "THE": 1.987,
+  "TIA": 1.126,
+  "TORN": 2.098,
+  "TRX": 1.18,
+  "UNI": 1.657,
+  "USUAL": 1.069,
+  "VANA": 2.475,
+  "VIRTUAL": 1.519,
+  "WAL": 1.004,
+  "WLD": 1.557,
+  "WOO": 1.454,
+  "W": 0.998,
+  "XPL": 1.0,
+  "XTZ": 1.02,
+  "XVS": 1.007,
+  "YB": 1.61,
+  "YFI": 1.015,
+  "ZK": 0.65,
+  "ZRO": 1.754
+ },
+ "n_kept": 115,
+ "n_with_supply": 115,
+ "n_dropped": 16
+}

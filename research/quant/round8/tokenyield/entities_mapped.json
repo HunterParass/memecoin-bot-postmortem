@@ -1,0 +1,3141 @@
+[
+{
+"kind": "chain",
+"slug": "acala",
+"gecko_id": "acala",
+"members": [
+"Acala"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "adventure-layer",
+"gecko_id": "adventure-gold",
+"members": [
+"Adventure Layer"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "aelf",
+"gecko_id": "aelf",
+"members": [
+"aelf"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "algorand",
+"gecko_id": "algorand",
+"members": [
+"Algorand"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "apechain",
+"gecko_id": "apecoin",
+"members": [
+"ApeChain"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "aptos",
+"gecko_id": "aptos",
+"members": [
+"Aptos"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "arbitrum",
+"gecko_id": "arbitrum",
+"members": [
+"Arbitrum"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "arweave",
+"gecko_id": "arweave",
+"members": [
+"Arweave"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "astar",
+"gecko_id": "astar",
+"members": [
+"Astar"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "avalanche",
+"gecko_id": "avalanche-2",
+"members": [
+"Avalanche"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "babylon-genesis",
+"gecko_id": "babylon",
+"members": [
+"Babylon Genesis"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "beam",
+"gecko_id": "beam-2",
+"members": [
+"Beam"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "berachain",
+"gecko_id": "berachain-bera",
+"members": [
+"Berachain"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "bitcoin",
+"gecko_id": "bitcoin",
+"members": [
+"Bitcoin"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "bitcoincash",
+"gecko_id": "bitcoin-cash",
+"members": [
+"Bitcoincash"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "bsc",
+"gecko_id": "binancecoin",
+"members": [
+"BSC"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "cardano",
+"gecko_id": "cardano",
+"members": [
+"Cardano"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "celestia",
+"gecko_id": "celestia",
+"members": [
+"Celestia"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "celo",
+"gecko_id": "celo",
+"members": [
+"Celo"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "chiliz",
+"gecko_id": "chiliz",
+"members": [
+"Chiliz"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "cosmoshub",
+"gecko_id": "cosmos",
+"members": [
+"CosmosHub"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "coti",
+"gecko_id": "coti",
+"members": [
+"Coti"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "cross",
+"gecko_id": "cross-2",
+"members": [
+"CROSS"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "dash",
+"gecko_id": "dash",
+"members": [
+"Dash"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "data-network",
+"gecko_id": "story-2",
+"members": [
+"Data Network"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "doge",
+"gecko_id": "dogecoin",
+"members": [
+"Doge"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "edu-chain",
+"gecko_id": "edu-coin",
+"members": [
+"EDU Chain"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "endurance",
+"gecko_id": "endurance",
+"members": [
+"Endurance"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "ethereum",
+"gecko_id": "ethereum",
+"members": [
+"Ethereum"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "ethereumclassic",
+"gecko_id": "ethereum-classic",
+"members": [
+"EthereumClassic"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "fantom",
+"gecko_id": "fantom",
+"members": [
+"Fantom"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "filecoin",
+"gecko_id": "filecoin",
+"members": [
+"Filecoin"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "flow",
+"gecko_id": "flow",
+"members": [
+"Flow"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "fraxtal",
+"gecko_id": "frax-share",
+"members": [
+"Fraxtal"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "gnosis",
+"gecko_id": "gnosis",
+"members": [
+"Gnosis"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "gravity-by-galxe",
+"gecko_id": "g-token",
+"members": [
+"Gravity by Galxe"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "harmony",
+"gecko_id": "harmony",
+"members": [
+"Harmony"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "hedera",
+"gecko_id": "hedera-hashgraph",
+"members": [
+"Hedera"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "hemi",
+"gecko_id": "hemi",
+"members": [
+"Hemi"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "hyperliquid-l1",
+"gecko_id": "hyperliquid",
+"members": [
+"Hyperliquid L1"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "icp",
+"gecko_id": "internet-computer",
+"members": [
+"ICP"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "immutable-zkevm",
+"gecko_id": "immutable-x",
+"members": [
+"Immutable zkEVM"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "injective",
+"gecko_id": "injective-protocol",
+"members": [
+"Injective"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "iota-evm",
+"gecko_id": "iota",
+"members": [
+"IOTA EVM"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "iotex",
+"gecko_id": "iotex",
+"members": [
+"IoTeX"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "kaia",
+"gecko_id": "kaia",
+"members": [
+"Kaia"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "katana",
+"gecko_id": "katana-network-token",
+"members": [
+"Katana"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "kusama",
+"gecko_id": "kusama",
+"members": [
+"Kusama"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "linea",
+"gecko_id": "linea",
+"members": [
+"Linea"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "lisk",
+"gecko_id": "lisk",
+"members": [
+"Lisk"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "litecoin",
+"gecko_id": "litecoin",
+"members": [
+"Litecoin"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "manta",
+"gecko_id": "manta-network",
+"members": [
+"Manta"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "megaeth",
+"gecko_id": "megaeth",
+"members": [
+"MegaETH"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "metis",
+"gecko_id": "metis-token",
+"members": [
+"Metis"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "monero",
+"gecko_id": "monero",
+"members": [
+"Monero"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "moonbeam",
+"gecko_id": "moonbeam",
+"members": [
+"Moonbeam"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "moonriver",
+"gecko_id": "moonriver",
+"members": [
+"Moonriver"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "movement",
+"gecko_id": "movement",
+"members": [
+"Movement"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "multiversx",
+"gecko_id": "elrond-erd-2",
+"members": [
+"MultiversX"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "near",
+"gecko_id": "near",
+"members": [
+"Near"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "neutron",
+"gecko_id": "neutron-3",
+"members": [
+"Neutron"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "op-mainnet",
+"gecko_id": "optimism",
+"members": [
+"OP Mainnet"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "osmosis",
+"gecko_id": "osmosis",
+"members": [
+"Osmosis"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "plasma",
+"gecko_id": "plasma",
+"members": [
+"Plasma"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "plume-mainnet",
+"gecko_id": "plume",
+"members": [
+"Plume Mainnet"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "polkadot",
+"gecko_id": "polkadot",
+"members": [
+"Polkadot"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "polygon",
+"gecko_id": "polygon-ecosystem-token",
+"members": [
+"Polygon"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "prom",
+"gecko_id": "prometeus",
+"members": [
+"Prom"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "rootstock",
+"gecko_id": "rif-token",
+"members": [
+"Rootstock"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "scroll",
+"gecko_id": "scroll",
+"members": [
+"Scroll"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "sei",
+"gecko_id": "sei-network",
+"members": [
+"Sei"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "skale",
+"gecko_id": "skale",
+"members": [
+"SKALE"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "solana",
+"gecko_id": "solana",
+"members": [
+"Solana"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "somnia",
+"gecko_id": "somnia",
+"members": [
+"Somnia"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "sonic",
+"gecko_id": "sonic-3",
+"members": [
+"Sonic"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "sophon",
+"gecko_id": "sophon",
+"members": [
+"Sophon"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "stacks",
+"gecko_id": "blockstack",
+"members": [
+"Stacks"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "starknet",
+"gecko_id": "starknet",
+"members": [
+"Starknet"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "stellar",
+"gecko_id": "stellar",
+"members": [
+"Stellar"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "stratis",
+"gecko_id": "stratis",
+"members": [
+"Stratis"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "sui",
+"gecko_id": "sui",
+"members": [
+"Sui"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "syscoin",
+"gecko_id": "syscoin",
+"members": [
+"Syscoin"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "tezos",
+"gecko_id": "tezos",
+"members": [
+"Tezos"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "thorchain",
+"gecko_id": "thorchain",
+"members": [
+"THORChain"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "ton",
+"gecko_id": "the-open-network",
+"members": [
+"TON"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "tron",
+"gecko_id": "tron",
+"members": [
+"Tron"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": true
+},
+{
+"kind": "chain",
+"slug": "vana",
+"gecko_id": "vana",
+"members": [
+"Vana"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "viction",
+"gecko_id": "tomochain",
+"members": [
+"Viction"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "waves",
+"gecko_id": "waves",
+"members": [
+"Waves"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "world-chain",
+"gecko_id": "worldcoin-wld",
+"members": [
+"World Chain"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "xchain",
+"gecko_id": "aurora-dao",
+"members": [
+"XCHAIN"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "xrpl-evm",
+"gecko_id": "ripple",
+"members": [
+"XRPL EVM"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "zcash",
+"gecko_id": "zcash",
+"members": [
+"Zcash"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "zilliqa",
+"gecko_id": "zilliqa",
+"members": [
+"Zilliqa"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "chain",
+"slug": "zksync-era",
+"gecko_id": "zksync",
+"members": [
+"ZKsync Era"
+],
+"categories": [
+"Chain"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "1inch",
+"gecko_id": "1inch",
+"members": [
+"1inch Aqua"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "aave",
+"gecko_id": "aave",
+"members": [
+"Aave V2",
+"Aave V3",
+"Aave Arc",
+"Aave V4"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "abracadabra",
+"gecko_id": "spell-token",
+"members": [
+"Abracadabra Spell"
+],
+"categories": [
+"CDP"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "aero-protocol",
+"gecko_id": "aero",
+"members": [
+"Velodrome V1",
+"Velodrome V2",
+"Aerodrome V1",
+"Velodrome V3",
+"Aerodrome Slipstream",
+"Aero Slipstream",
+"Aero Basic"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "aevo",
+"gecko_id": "aevo-exchange",
+"members": [
+"Aevo Perps"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "alchemix",
+"gecko_id": "alchemix",
+"members": [
+"Alchemix V2",
+"Alchemix V3"
+],
+"categories": [
+"Synthetics"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "alpaca-finance",
+"gecko_id": "alpaca-finance",
+"members": [
+"Alpaca Perpetual Futures Exchange"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "arbitrum-foundation",
+"gecko_id": "arbitrum",
+"members": [
+"Arbitrum Timeboost",
+"Arbitrum Nitro"
+],
+"categories": [
+"Foundation",
+"MEV"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "astherus",
+"gecko_id": "aster-2",
+"members": [
+"Aster Perps",
+"Aster Spot"
+],
+"categories": [
+"Derivatives",
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "axelar-network",
+"gecko_id": "axelar",
+"members": [
+"Axelar"
+],
+"categories": [
+"Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "balancer",
+"gecko_id": "balancer",
+"members": [
+"Balancer V1",
+"Balancer V2",
+"Balancer V3"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "bancor",
+"gecko_id": "bancor",
+"members": [
+"Bancor V2.1",
+"Bancor V3"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "benqi",
+"gecko_id": "benqi",
+"members": [
+"Benqi Lending",
+"Benqi Staked Avax"
+],
+"categories": [
+"Lending",
+"Liquid Staking"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "biswap",
+"gecko_id": "biswap",
+"members": [
+"Biswap V2"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "blur",
+"gecko_id": "blur",
+"members": [
+"Blur Bids"
+],
+"categories": [
+"NFT Marketplace"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "bonkfun",
+"gecko_id": "bonk",
+"members": [
+"Bonkswap",
+"BONKbot",
+"Bonk Staked SOL",
+"BONK.fun Launchpad",
+"Telemetry"
+],
+"categories": [
+"Dexs",
+"Launchpad",
+"Liquid Staking",
+"Telegram Bot",
+"Trading App"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "centrifuge",
+"gecko_id": "centrifuge-2",
+"members": [
+"Centrifuge Protocol"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "cetus",
+"gecko_id": "cetus-protocol",
+"members": [
+"Cetus CLMM",
+"Cetus DLMM"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "chainlink",
+"gecko_id": "chainlink",
+"members": [
+"Chainlink Requests",
+"Chainlink Staking"
+],
+"categories": [
+"Oracle",
+"Services"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "coin98-protocol",
+"gecko_id": "coin98",
+"members": [
+"Coin98 Perps",
+"Coin98 Spot"
+],
+"categories": [
+"Interface"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "compound-finance",
+"gecko_id": "compound-governance-token",
+"members": [
+"Compound V2",
+"Compound V3"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "curve-finance",
+"gecko_id": "curve-dao-token",
+"members": [
+"Curve DEX",
+"crvUSD",
+"Curve LlamaLend",
+"Curve LlamaLend V2",
+"Curve Stellar"
+],
+"categories": [
+"CDP",
+"Dexs",
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "defi-app",
+"gecko_id": "home",
+"members": [
+"Defi App Perps",
+"Defi App Spot"
+],
+"categories": [
+"Interface"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "dforce",
+"gecko_id": "dforce-token",
+"members": [
+"Unitus"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "dodo",
+"gecko_id": "dodo",
+"members": [
+"DODO AMM"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "doublezero",
+"gecko_id": "doublezero",
+"members": [
+"DoubleZero Network",
+"DoubleZero Staked SOL",
+"DoubleZero Edge"
+],
+"categories": [
+"Developer Tools",
+"Liquid Staking"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "dydx",
+"gecko_id": "dydx-chain",
+"members": [
+"dYdX V3",
+"dYdX V4"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "ethena",
+"gecko_id": "ethena",
+"members": [
+"Ethena USDe"
+],
+"categories": [
+"Basis Trading"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "ether-fi",
+"gecko_id": "ether-fi",
+"members": [
+"ether.fi Stake",
+"ether.fi Liquid",
+"EtherFi Borrowing Market",
+"EtherFi Cash Liquid"
+],
+"categories": [
+"Crypto Card Issuer",
+"Lending",
+"Liquid Staking",
+"Onchain Capital Allocator"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "euler",
+"gecko_id": "euler",
+"members": [
+"Euler V2"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "flow-swap",
+"gecko_id": "flow",
+"members": [
+"FlowSwap V3"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "frax-finance",
+"gecko_id": "frax-share",
+"members": [
+"Frax",
+"Fraxlend",
+"Frax Swap",
+"Frax Ether",
+"Frax USD"
+],
+"categories": [
+"Algo-Stables",
+"Dexs",
+"Lending",
+"Liquid Staking",
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "gmx",
+"gecko_id": "gmx",
+"members": [
+"GMX V1 EVM",
+"GMX EVM",
+"GMX Solana"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "goplus-security",
+"gecko_id": "goplus-security",
+"members": [
+"GoPlus Security App",
+"GoPlus Locker V2"
+],
+"categories": [
+"Developer Tools",
+"Token Locker"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "haedal",
+"gecko_id": "haedal",
+"members": [
+"Haedal Protocol",
+"Haedal AMM Protocol",
+"Haedal Vault",
+"Haedal Lending Vault"
+],
+"categories": [
+"Dexs",
+"Farm",
+"Liquid Staking",
+"Yield"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "hyperliquid",
+"gecko_id": "hyperliquid",
+"members": [
+"Hyperliquid HLP",
+"Hyperliquid Perps",
+"Hyperliquid Spot Orderbook",
+"Hyperliquid Outcomes"
+],
+"categories": [
+"Derivatives",
+"Dexs",
+"Prediction Market"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "jito",
+"gecko_id": "jito-governance-token",
+"members": [
+"Jito Liquid Staking",
+"Jito MEV Tips",
+"Jito DAO"
+],
+"categories": [
+"DAO Service Provider",
+"Liquid Staking",
+"MEV"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "jupiter",
+"gecko_id": "jupiter-exchange-solana",
+"members": [
+"Jupiter Aggregator",
+"Jupiter Perpetual Exchange",
+"Ape Jupiter",
+"Jupiter Staked SOL",
+"Jupiter DCA",
+"Jupiter Studio",
+"Jupiter Lend",
+"Jupiter Prediction",
+"JupUSD",
+"Jupiter Limit",
+"Jupiterz",
+"Jupiter Offerbook",
+"Jupiter Gacha",
+"Jupiter Lend DEX",
+"Jupiter YOLO",
+"Jupiter Native Staking",
+"Jupiter VRFD",
+"Jupiter Developer Platform",
+"Jupiter Rent Reclaim",
+"Jupiter Vaults"
+],
+"categories": [
+"Basis Trading",
+"DCA Tools",
+"DEX Aggregator",
+"Derivatives",
+"Developer Tools",
+"Dexs",
+"Interface",
+"Launchpad",
+"Lending",
+"Liquid Staking",
+"Onchain Capital Allocator",
+"Physical TCG",
+"Staking Pool"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "justlend",
+"gecko_id": "just",
+"members": [
+"JustLend V1",
+"JustLend sTRX"
+],
+"categories": [
+"Lending",
+"Liquid Staking"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "kaito",
+"gecko_id": "kaito",
+"members": [
+"Kaito Capital Launchpad"
+],
+"categories": [
+"Launchpad"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "kamino-finance",
+"gecko_id": "kamino",
+"members": [
+"Kamino Liquidity",
+"Kamino Lend"
+],
+"categories": [
+"Lending",
+"Liquidity Manager"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "kelp-dao",
+"gecko_id": "kernel-2",
+"members": [
+"Kelp"
+],
+"categories": [
+"Liquid Restaking"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "kyberswap",
+"gecko_id": "kyber-network-crystal",
+"members": [
+"KyberSwap Classic",
+"KyberSwap Elastic",
+"KyberSwap Aggregator"
+],
+"categories": [
+"DEX Aggregator",
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "layerzero",
+"gecko_id": "layerzero",
+"members": [
+"LayerZero V2",
+"LayerZero V1"
+],
+"categories": [
+"Bridge"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "lighter",
+"gecko_id": "lighter",
+"members": [
+"Lighter Perps",
+"Lighter Spot",
+"Lighter Robinhood Perps"
+],
+"categories": [
+"Derivatives",
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "liquity",
+"gecko_id": "liquity",
+"members": [
+"Liquity V1",
+"Liquity V2"
+],
+"categories": [
+"CDP"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "lista-dao",
+"gecko_id": "lista",
+"members": [
+"Lista CDP",
+"Lista Liquid Staking",
+"Lista Lending",
+"Lista RWA",
+"Lista DEX",
+"lisAster",
+"Lista Pre-IPO"
+],
+"categories": [
+"CDP",
+"Dexs",
+"Launchpad",
+"Lending",
+"Liquid Staking",
+"RWA",
+"Yield Aggregator"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "lombard-finance",
+"gecko_id": "lombard-protocol",
+"members": [
+"Lombard LBTC",
+"Lombard Vaults",
+"Lombard BTC.b"
+],
+"categories": [
+"Bridge",
+"Onchain Capital Allocator",
+"Restaked BTC"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "lorenzo-protocol",
+"gecko_id": "lorenzo-protocol",
+"members": [
+"Lorenzo sUSD1+"
+],
+"categories": [
+"Yield"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "maker",
+"gecko_id": "sky",
+"members": [
+"Sky Lending",
+"Sky Money"
+],
+"categories": [
+"CDP",
+"Risk Curators"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "maple-finance",
+"gecko_id": "syrup",
+"members": [
+"Maple"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "maverick-protocol",
+"gecko_id": "maverick-protocol",
+"members": [
+"Maverick V1",
+"Maverick V2"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "meteora",
+"gecko_id": "meteora",
+"members": [
+"Meteora DAMM V1",
+"Meteora DLMM",
+"Meteora DAMM V2",
+"Meteora Dynamic Bonding Curve"
+],
+"categories": [
+"Dexs",
+"Launchpad"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "metronome",
+"gecko_id": "metronome",
+"members": [
+"Metronome Synth"
+],
+"categories": [
+"Synthetics"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "morpho",
+"gecko_id": "morpho",
+"members": [
+"Morpho Blue",
+"Morpho Midnight"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "near-protocol",
+"gecko_id": "near",
+"members": [
+"NEAR Intents",
+"Near Perps"
+],
+"categories": [
+"Bridge",
+"Interface"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "ondo-finance",
+"gecko_id": "ondo-finance",
+"members": [
+"Ondo Yield Assets"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "optimism-foundation",
+"gecko_id": "optimism",
+"members": [
+"Superchain"
+],
+"categories": [
+"Services"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "orca",
+"gecko_id": "orca",
+"members": [
+"Orca DEX"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "origin-defi",
+"gecko_id": "origin-protocol",
+"members": [
+"Origin Dollar",
+"Origin Ether",
+"Origin ARM",
+"Origin Sonic"
+],
+"categories": [
+"Liquid Staking",
+"Yield",
+"Yield Aggregator"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "pancakeswap",
+"gecko_id": "pancakeswap-token",
+"members": [
+"PancakeSwap AMM",
+"PancakeSwap StableSwap",
+"PancakeSwap AMM V3",
+"PancakeSwap Infinity",
+"PancakeSwap Prediction",
+"PancakeSwap Lottery"
+],
+"categories": [
+"Dexs",
+"Luck Games",
+"Prediction Market"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "pendle",
+"gecko_id": "pendle",
+"members": [
+"Pendle V2",
+"Boros"
+],
+"categories": [
+"Interest Rate Derivatives",
+"Yield"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "pump",
+"gecko_id": "pump-fun",
+"members": [
+"pump.fun",
+"PumpSwap",
+"Terminal",
+"pump.fun Mobile App",
+"pump.fun Perps"
+],
+"categories": [
+"Dexs",
+"Interface",
+"Launchpad",
+"Telegram Bot"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "pyth",
+"gecko_id": "pyth-network",
+"members": [
+"Pyth Entropy",
+"Pyth Express Relay",
+"Pyth Core",
+"Pyth Pro"
+],
+"categories": [
+"MEV",
+"Oracle"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "quickswap",
+"gecko_id": "quickswap",
+"members": [
+"Quickswap Dex",
+"Quickswap V3",
+"QuickPerps",
+"Quickswap Hydra",
+"Quickswap V4"
+],
+"categories": [
+"Derivatives",
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "radiant",
+"gecko_id": "radiant-capital",
+"members": [
+"Radiant V2"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "raydium",
+"gecko_id": "raydium",
+"members": [
+"Raydium AMM",
+"LaunchLab"
+],
+"categories": [
+"Dexs",
+"Launchpad"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "resolv",
+"gecko_id": "resolv",
+"members": [
+"Resolv USR"
+],
+"categories": [
+"Basis Trading"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "solayer",
+"gecko_id": "solayer",
+"members": [
+"Solayer Restaking"
+],
+"categories": [
+"Restaking"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "solv-protocol",
+"gecko_id": "solv-protocol",
+"members": [
+"SolvBTC"
+],
+"categories": [
+"Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "spark",
+"gecko_id": "spark-2",
+"members": [
+"SparkLend",
+"Spark Liquidity Layer"
+],
+"categories": [
+"Lending",
+"Onchain Capital Allocator"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "stakestone",
+"gecko_id": "stakestone",
+"members": [
+"StakeStone STONE"
+],
+"categories": [
+"Liquid Staking"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "stargate-finance",
+"gecko_id": "stargate-finance",
+"members": [
+"Stargate V1",
+"Stargate V2"
+],
+"categories": [
+"Cross Chain Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "sun",
+"gecko_id": "sun-token",
+"members": [
+"SUNSwap V1",
+"SUNSwap V2",
+"SUNSwap V3",
+"SunPump",
+"SunSwap V4"
+],
+"categories": [
+"Dexs",
+"Launchpad"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "sushi",
+"gecko_id": "sushi",
+"members": [
+"SushiSwap",
+"Sushi Trident",
+"SushiSwap V3",
+"SushiSwap Agg",
+"Sushi Perps",
+"Sushi Launchpad",
+"Sushi Spot"
+],
+"categories": [
+"DEX Aggregator",
+"Dexs",
+"Interface",
+"Launchpad"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "synapse",
+"gecko_id": "synapse-2",
+"members": [
+"Synapse Cross Chain Bridge",
+"Hypercall Perps"
+],
+"categories": [
+"Cross Chain Bridge",
+"Interface"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "synfutures",
+"gecko_id": "synfutures",
+"members": [
+"SynFutures V3"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "synthetix",
+"gecko_id": "havven",
+"members": [
+"Synthetix v1+v2",
+"Synthetix V3",
+"Synthetix V4"
+],
+"categories": [
+"Derivatives",
+"Synthetics"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "thena",
+"gecko_id": "thena",
+"members": [
+"THENA V1",
+"THENA FUSION",
+"THENA PERPS",
+"THENA INTEGRAL"
+],
+"categories": [
+"Derivatives",
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "threshold-network",
+"gecko_id": "threshold-network-token",
+"members": [
+"tBTC",
+"Threshold thUSD"
+],
+"categories": [
+"CDP",
+"Decentralized BTC"
+],
+"has_holders_entry": false
+},
+{
+"kind": "parent",
+"slug": "trader-joe",
+"gecko_id": "joe",
+"members": [
+"Joe DEX",
+"Joe Lend",
+"Joe V2",
+"Joe V2.1",
+"Joe V2.2",
+"LFJ POE"
+],
+"categories": [
+"Dexs",
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "trust-wallet",
+"gecko_id": "trust-wallet-token",
+"members": [
+"Trust Wallet Wallet",
+"Trust Wallet Perps"
+],
+"categories": [
+"Interface",
+"Wallets"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "uniswap",
+"gecko_id": "uniswap",
+"members": [
+"Uniswap V1",
+"Uniswap V2",
+"Uniswap V3",
+"Uniswap V4"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "usual",
+"gecko_id": "usual",
+"members": [
+"Usual USD0"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "venus-finance",
+"gecko_id": "venus",
+"members": [
+"Venus Core Pool",
+"Venus Flux"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "woofi",
+"gecko_id": "woo-network",
+"members": [
+"WOOFi Swap",
+"WooFi Pro Perps"
+],
+"categories": [
+"Dexs",
+"Interface"
+],
+"has_holders_entry": true
+},
+{
+"kind": "parent",
+"slug": "yearn",
+"gecko_id": "yearn-finance",
+"members": [
+"Yearn Finance",
+"Yearn Ether",
+"Yearn Curating"
+],
+"categories": [
+"Indexes",
+"Risk Curators",
+"Yield Aggregator"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "across",
+"gecko_id": "across-protocol",
+"members": [
+"Across"
+],
+"categories": [
+"Cross Chain Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "airswap",
+"gecko_id": "airswap",
+"members": [
+"AirSwap"
+],
+"categories": [
+"DEX Aggregator"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "alt-fun",
+"gecko_id": "alt",
+"members": [
+"Alt Fun"
+],
+"categories": [
+"Launchpad"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "ankr",
+"gecko_id": "ankr",
+"members": [
+"Ankr"
+],
+"categories": [
+"Liquid Staking"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "api3",
+"gecko_id": "api3",
+"members": [
+"Api3"
+],
+"categories": [
+"Risk Curators"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "axie-infinity",
+"gecko_id": "axie-infinity",
+"members": [
+"Axie Infinity"
+],
+"categories": [
+"Gaming"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "babyswap",
+"gecko_id": "babyswap",
+"members": [
+"BabySwap"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "badger-dao",
+"gecko_id": "badger-dao",
+"members": [
+"Badger DAO"
+],
+"categories": [
+"Yield Aggregator"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "banana-gun",
+"gecko_id": "banana-gun",
+"members": [
+"Banana Gun"
+],
+"categories": [
+"Telegram Bot"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "beefy",
+"gecko_id": "beefy-finance",
+"members": [
+"Beefy"
+],
+"categories": [
+"Yield Aggregator"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "burgerswap",
+"gecko_id": "burger-swap",
+"members": [
+"BurgerSwap"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "caldera",
+"gecko_id": "caldera",
+"members": [
+"Caldera"
+],
+"categories": [
+"Bridge Aggregator"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "convex-finance",
+"gecko_id": "convex-finance",
+"members": [
+"Convex Finance"
+],
+"categories": [
+"Yield"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "cowswap",
+"gecko_id": "cow-protocol",
+"members": [
+"CoWSwap"
+],
+"categories": [
+"DEX Aggregator"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "dolomite",
+"gecko_id": "dolomite",
+"members": [
+"Dolomite"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "eigencloud",
+"gecko_id": "eigenlayer",
+"members": [
+"EigenCloud"
+],
+"categories": [
+"Restaking"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "ens",
+"gecko_id": "ethereum-name-service",
+"members": [
+"ENS"
+],
+"categories": [
+"Domains"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "enzyme-finance",
+"gecko_id": "melon",
+"members": [
+"Enzyme Finance"
+],
+"categories": [
+"Onchain Capital Allocator"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "falcon-finance",
+"gecko_id": "falcon-finance-ff",
+"members": [
+"Falcon Finance"
+],
+"categories": [
+"Basis Trading"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "helium-network",
+"gecko_id": "helium",
+"members": [
+"Helium Network"
+],
+"categories": [
+"DePIN"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "huma",
+"gecko_id": "huma-finance",
+"members": [
+"Huma"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "hyperlane",
+"gecko_id": "hyperlane",
+"members": [
+"Hyperlane"
+],
+"categories": [
+"Cross Chain Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "illuvium",
+"gecko_id": "illuvium",
+"members": [
+"Illuvium"
+],
+"categories": [
+"Gaming"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "lets-get-hai",
+"gecko_id": "kite",
+"members": [
+"Lets Get HAI"
+],
+"categories": [
+"CDP"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "lido",
+"gecko_id": "lido-dao",
+"members": [
+"Lido"
+],
+"categories": [
+"Liquid Staking"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "livepeer",
+"gecko_id": "livepeer",
+"members": [
+"Livepeer"
+],
+"categories": [
+"Video Infrastructure"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "momentum",
+"gecko_id": "momentum-3",
+"members": [
+"Momentum"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "nfprompt",
+"gecko_id": "nfprompt-token",
+"members": [
+"NFPrompt"
+],
+"categories": [
+"NFT Marketplace"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "nullmask",
+"gecko_id": "nullmask",
+"members": [
+"Nullmask"
+],
+"categories": [
+"Privacy"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "openledger",
+"gecko_id": "openledger-2",
+"members": [
+"OpenLedger"
+],
+"categories": [
+"Decentralized AI"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "opinion",
+"gecko_id": "opinion",
+"members": [
+"OPINION"
+],
+"categories": [
+"Prediction Market"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "osmosis-dex",
+"gecko_id": "osmosis",
+"members": [
+"Osmosis DEX"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "perpetual-protocol",
+"gecko_id": "perpetual-protocol",
+"members": [
+"Perpetual Protocol"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "pheasant-network",
+"gecko_id": "pheasant-network",
+"members": [
+"Pheasant Network"
+],
+"categories": [
+"Cross Chain Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "portal",
+"gecko_id": "wormhole",
+"members": [
+"Portal"
+],
+"categories": [
+"Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "qidao",
+"gecko_id": "qi-dao",
+"members": [
+"QiDao"
+],
+"categories": [
+"CDP"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "re",
+"gecko_id": "re",
+"members": [
+"Re"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "render-network-bme",
+"gecko_id": "render-token",
+"members": [
+"Render Network BME"
+],
+"categories": [
+"DePIN"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "renzo",
+"gecko_id": "renzo",
+"members": [
+"Renzo"
+],
+"categories": [
+"Liquid Restaking"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "reserve-protocol",
+"gecko_id": "reserve-rights-token",
+"members": [
+"Reserve Protocol"
+],
+"categories": [
+"Indexes"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "rocket-pool",
+"gecko_id": "rocket-pool",
+"members": [
+"Rocket Pool"
+],
+"categories": [
+"Liquid Staking"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "sideshift",
+"gecko_id": "sideshift-token",
+"members": [
+"SideShift"
+],
+"categories": [
+"Cross Chain Bridge"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "sport.fun",
+"gecko_id": "football-fun",
+"members": [
+"Sport.fun"
+],
+"categories": [
+"Prediction Market"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "ssv-network",
+"gecko_id": "ssv-network",
+"members": [
+"SSV Network"
+],
+"categories": [
+"Staking Pool"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "storm-trade",
+"gecko_id": "storm-trade",
+"members": [
+"Storm Trade"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "succinct",
+"gecko_id": "succinct",
+"members": [
+"Succinct"
+],
+"categories": [
+"Developer Tools"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "sui-foundation",
+"gecko_id": "sui",
+"members": [
+"Sui Foundation"
+],
+"categories": [
+"Canonical Bridge"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "teleswap",
+"gecko_id": "teleport-system-token",
+"members": [
+"TeleSwap"
+],
+"categories": [
+"Bridge"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "tether-gold",
+"gecko_id": "tether-gold",
+"members": [
+"Tether Gold"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "the-graph",
+"gecko_id": "the-graph",
+"members": [
+"The Graph"
+],
+"categories": [
+"Developer Tools"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "thorchain-dex",
+"gecko_id": "thorchain",
+"members": [
+"THORChain DEX"
+],
+"categories": [
+"Dexs"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "tornado-cash",
+"gecko_id": "tornado-cash",
+"members": [
+"Tornado Cash"
+],
+"categories": [
+"Privacy"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "tree-news",
+"gecko_id": "tree-capital",
+"members": [
+"Tree News"
+],
+"categories": [
+"SoFi"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "treehouse-protocol",
+"gecko_id": "treehouse",
+"members": [
+"Treehouse Protocol"
+],
+"categories": [
+"DOR"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "usd-ai",
+"gecko_id": "chip-2",
+"members": [
+"USD AI"
+],
+"categories": [
+"RWA"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "veranta",
+"gecko_id": "avantis",
+"members": [
+"Veranta"
+],
+"categories": [
+"Derivatives"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "virtuals-protocol",
+"gecko_id": "virtual-protocol",
+"members": [
+"Virtuals Protocol"
+],
+"categories": [
+"AI Agents"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "walrus-protocol",
+"gecko_id": "walrus-2",
+"members": [
+"Walrus Protocol"
+],
+"categories": [
+"Developer Tools"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "world-is-flat",
+"gecko_id": "world-is-flat",
+"members": [
+"World is Flat"
+],
+"categories": [
+"Onchain Voting"
+],
+"has_holders_entry": false
+},
+{
+"kind": "protocol",
+"slug": "world-liberty-financial",
+"gecko_id": "world-liberty-financial",
+"members": [
+"World Liberty Financial"
+],
+"categories": [
+"Lending"
+],
+"has_holders_entry": true
+},
+{
+"kind": "protocol",
+"slug": "yield-basis",
+"gecko_id": "yield-basis",
+"members": [
+"Yield Basis"
+],
+"categories": [
+"Leveraged Farming"
+],
+"has_holders_entry": true
+}
+]

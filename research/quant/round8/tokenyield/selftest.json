@@ -1,0 +1,9 @@
+{
+ "nsim": 200,
+ "false_alarm_vs_basket_return_p<0.01": 0.0,
+ "false_alarm_vs_market_return_p<0.01": 0.005,
+ "false_alarm_vs_basket_sharpe_p<0.01": 0.01,
+ "false_alarm_vs_basket_return_p<0.05": 0.02,
+ "uncentred_random_share<0.01": 0.0,
+ "uncentred_random_share_mean": 0.52455
+}

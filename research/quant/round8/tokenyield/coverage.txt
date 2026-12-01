@@ -1,0 +1,97 @@
+gecko ids mapped by ticker to a Binance USDT pair: 234
+excluded: {'memecoin (CoinGecko category)': 5, 'stable/fiat/pegged': 2, "pump.fun's own token": 1}
+kept (before the price-level check): 226
+  with any DefiLlama fee data: 216
+  with holders revenue ever > 0: 89
+  with a DefiLlama emissions (supply) file: 131
+  with holders revenue ever > 0 AND a supply file: 63
+  pair status: {'TRADING': 193, 'BREAK': 33}
+excluded names: ALT(memecoin (CoinGecko category)), APE(memecoin (CoinGecko category)), BONK(memecoin (CoinGecko category)), DOGE(memecoin (CoinGecko category)), FRAX(stable/fiat/pegged), PUMP(pump.fun's own token), XAUT(stable/fiat/pegged), WIF(memecoin (CoinGecko category))
+kept, holders revenue ever > 0, but no supply file (not eligible): ALGO(0.01M in Dec25-Nov26), ASTR(0.0M in Dec25-Nov26), AVNT(0.96M in Dec25-Nov26), BNT(0.02M in Dec25-Nov26), BIFI(0.38M in Dec25-Nov26), ATOM(0.0M in Dec25-Nov26), ETH(46.93M in Dec25-Nov26), G(0.0M in Dec25-Nov26), HYPE(692.28M in Dec25-Nov26), KAIA(0.04M in Dec25-Nov26), KSM(0.0M in Dec25-Nov26), KNC(0.0M in Dec25-Nov26), LPT(0.62M in Dec25-Nov26), MET(0.9M in Dec25-Nov26), RENDER(2.44M in Dec25-Nov26), RSR(0.61M in Dec25-Nov26), XAI(0.46M in Dec25-Nov26), SOMI(0.07M in Dec25-Nov26), SSV(2.27M in Dec25-Nov26), STORM(0.16M in Dec25-Nov26), PROVE(0.01M in Dec25-Nov26), TST(0.0M in Dec25-Nov26), TREE(1.05M in Dec25-Nov26), TREE(0.09M in Dec25-Nov26), TWT(0.01M in Dec25-Nov26), WLFI(8.69M in Dec25-Nov26)
+kept, holders revenue ever > 0, with a supply file: AAVE(first>0 2025-04-09, 15.76M), AERO(first>0 2022-06-01, 84.8M), APT(first>0 2026-04-27, 0.92M), AVAX(first>0 2022-11-23, 2.51M), BAL(first>0 2021-04-24, 0.6M), BNB(first>0 2025-06-04, 15.79M), LINK(first>0 2025-08-07, 58.66M), CVX(first>0 2021-05-18, 10.33M), CRV(first>0 2020-11-16, 23.17M), 2Z(first>0 2025-10-24, 0.17M), DYDX(first>0 2023-11-14, 3.31M), EUL(first>0 2024-10-11, 0.55M), FIL(first>0 2024-10-01, 1.83M), GMX(first>0 2021-09-03, 13.58M), SNX(first>0 2021-11-12, 0.01M), HNT(first>0 2025-10-21, 0.95M), INJ(first>0 2021-07-17, 3.38M), ICP(first>0 2023-05-09, 1.96M), JTO(first>0 2026-11-08, 0.01M), JUP(first>0 2025-02-17, 37.87M), JST(first>0 2023-11-20, 0.0M), KAITO(first>0 2025-08-06, 0.07M), ZRO(first>0 2025-11-04, 2.21M), LDO(first>0 2026-06-01, 8.89M), LIT(first>0 2026-01-05, 36.73M), LQTY(first>0 2021-04-05, 0.25M), LISTA(first>0 2023-09-01, 0.15M), MET(first>0 2025-10-23, 4.23M), GLMR(first>0 2026-05-08, 0.0M), MOVE(first>0 2025-03-27, 0.0M), NEAR(first>0 2020-10-14, 9.83M), ORCA(first>0 2025-01-01, 2.62M), CAKE(first>0 2021-04-24, 35.29M), PENDLE(first>0 2023-10-09, 8.3M), XPL(first>0 2025-09-24, 0.09M), POL(first>0 2026-11-05, 0.74M), PYTH(first>0 2026-08-22, 0.0M), QI(first>0 2023-08-06, 0.0M), QUICK(first>0 2020-10-09, 2.89M), RDNT(first>0 2023-03-19, 0.03M), RAY(first>0 2023-01-01, 17.11M), REZ(first>0 2025-10-08, 0.29M), RPL(first>0 2026-06-21, 0.12M), SOL(first>0 2021-01-17, 24.14M), S(first>0 2026-11-14, 0.0M), SPK(first>0 2026-03-04, 4.48M), SPELL(first>0 2026-06-01, 0.17M), SUI(first>0 2024-07-01, 0.58M), SUN(first>0 2026-05-01, 0.26M), SUSHI(first>0 2020-09-09, 0.45M), SYRUP(first>0 2025-01-02, 3.01M), XTZ(first>0 2023-03-20, 0.15M), GRT(first>0 2025-04-03, 0.0M), GRAM(first>0 2024-09-24, 0.82M), THE(first>0 2023-01-06, 2.17M), RUNE(first>0 2024-09-16, 0.56M), TORN(first>0 2023-12-31, 3.19M), TRX(first>0 2022-11-23, 327.64M), UNI(first>0 2025-12-29, 67.58M), USUAL(first>0 2025-03-21, 1.02M), WOO(first>0 2023-01-10, 0.32M), YFI(first>0 2026-02-07, 0.33M), YB(first>0 2025-12-02, 4.35M)
+
+month-end | Binance pair trading & fee data >= 90 days | of which supply file covers the date | of which holders revenue > 0 in the prior 90 days | same, with supply file
+2020-01 | 5 | 2 | 0* | 0*
+2020-02 | 5 | 2 | 0* | 0*
+2020-03 | 5 | 2 | 0* | 0*
+2020-04 | 6 | 2 | 0* | 0*
+2020-05 | 6 | 2 | 0* | 0*
+2020-06 | 7 | 3 | 0* | 0*
+2020-07 | 8 | 4 | 0* | 0*
+2020-08 | 8 | 4 | 0* | 0*
+2020-09 | 9 | 5 | 0* | 0*
+2020-10 | 10 | 6 | 0* | 0*
+2020-11 | 11 | 7 | 0* | 0*
+2020-12 | 14 | 10 | 0* | 0*
+2021-01 | 15 | 11 | 1* | 1*
+2021-02 | 19 | 14 | 3* | 3*
+2021-03 | 19 | 14 | 3* | 3*
+2021-04 | 21 | 15 | 3* | 3*
+2021-05 | 22 | 16 | 5* | 5*
+2021-06 | 23 | 16 | 5* | 5*
+2021-07 | 23 | 16 | 5* | 5*
+2021-08 | 26 | 17 | 6* | 5*
+2021-09 | 28 | 18 | 8* | 6*
+2021-10 | 29 | 18 | 8* | 6*
+2021-11 | 30 | 19 | 9* | 7*
+2021-12 | 32 | 20 | 9* | 7*
+2022-01 | 34 | 22 | 10* | 8*
+2022-02 | 34 | 22 | 10* | 8*
+2022-03 | 36 | 24 | 11* | 9*
+2022-04 | 37 | 24 | 11* | 9*
+2022-05 | 39 | 26 | 11* | 10*
+2022-06 | 41 | 28 | 11* | 10*
+2022-07 | 42 | 29 | 11* | 10*
+2022-08 | 43 | 30 | 11* | 10*
+2022-09 | 45 | 31 | 11* | 10*
+2022-10 | 45 | 31 | 11* | 10*
+2022-11 | 47 | 33 | 12* | 11*
+2022-12 | 49 | 34 | 13* | 12*
+2023-01 | 49 | 34 | 13* | 12*
+2023-02 | 51 | 36 | 16* | 14*
+2023-03 | 54 | 38 | 18* | 16*
+2023-04 | 61 | 43 | 19* | 17*
+2023-05 | 61 | 43 | 19* | 17*
+2023-06 | 61 | 43 | 19* | 17*
+2023-07 | 65 | 45 | 20* | 18*
+2023-08 | 66 | 45 | 20* | 18*
+2023-09 | 67 | 46 | 21* | 19*
+2023-10 | 68 | 46 | 21* | 19*
+2023-11 | 69 | 47 | 22* | 20*
+2023-12 | 73 | 50 | 24* | 21*
+2024-01 | 75 | 51 | 24* | 21*
+2024-02 | 78 | 53 | 24* | 21*
+2024-03 | 81 | 56 | 26* | 23*
+2024-04 | 83 | 58 | 26* | 23*
+2024-05 | 84 | 60 | 26* | 23*
+2024-06 | 84 | 60 | 26* | 23*
+2024-07 | 87 | 63 | 27* | 24*
+2024-08 | 89 | 63 | 27* | 24*
+2024-09 | 91 | 63 | 28* | 24*
+2024-10 | 94 | 66 | 30* | 26*
+2024-11 | 98 | 67 | 31* | 26*
+2024-12 | 102 | 70 | 33* | 27*
+2025-01 | 111 | 77 | 34* | 28*
+2025-02 | 111 | 77 | 34* | 28*
+2025-03 | 113 | 79 | 37* | 30*
+2025-04 | 120 | 82 | 39* | 31*
+2025-05 | 123 | 83 | 40* | 32*
+2025-06 | 129 | 88 | 42* | 33*
+2025-07 | 132 | 91 | 44* | 35*
+2025-08 | 138 | 93 | 45* | 35*
+2025-09 | 148 | 97 | 48* | 36*
+2025-10 | 157 | 99 | 48* | 36*
+2025-11 | 165 | 104 | 51* | 39*
+2025-12 | 173 | 105 | 57* | 42*
+2026-01 | 177 | 107 | 60* | 45*
+2026-02 | 179 | 108 | 60* | 45*
+2026-03 | 178 | 106 | 62* | 46*
+2026-04 | 182 | 110 | 67* | 47*
+2026-05 | 182 | 111 | 67* | 47*
+2026-06 | 181 | 111 | 69* | 49*
+2026-07 | 182 | 112 | 72* | 52*
+2026-08 | 182 | 113 | 74* | 53*
+2026-09 | 180 | 112 | 75* | 54*
+2026-10 | 181 | 112 | 76* | 54*
+2026-11 | 180 | 111 | 75* | 54*
+* holders revenue first positive before the date (an upper bound on 'positive in the prior 90 days')
