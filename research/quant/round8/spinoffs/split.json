@@ -1,0 +1,41 @@
+{
+ "events_2005_on": 320,
+ "two_thirds_point_proxy": "2018-08-24",
+ "split_date": "2019-01-01",
+ "fit_events": 219,
+ "scored_events": 101,
+ "drops": {
+  "2 already a reporting company": 80,
+  "5 not shown listed on a US exchange": 71,
+  "1b no information statement in a spin-off Form 10 filing": 265,
+  "2 first Form 10 before Jul 2004": 8,
+  "kept": 321,
+  "3 never completed (no 10-Q/10-K after)": 35,
+  "3 withdrawn": 39,
+  "4 fund, shell or tracking stock": 11
+ },
+ "kept_by_year": {
+  "2005": 7,
+  "2006": 8,
+  "2007": 17,
+  "2008": 20,
+  "2009": 6,
+  "2010": 10,
+  "2011": 12,
+  "2012": 13,
+  "2013": 13,
+  "2014": 30,
+  "2015": 28,
+  "2016": 26,
+  "2017": 10,
+  "2018": 19,
+  "2019": 13,
+  "2020": 11,
+  "2021": 15,
+  "2022": 15,
+  "2023": 16,
+  "2024": 10,
+  "2025": 8,
+  "2026": 13
+ }
+}

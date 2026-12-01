@@ -1,0 +1,831 @@
+cik,name,tickers,exchanges,sic,entity,inc,f10_type,first_f10,last_f10,cert_date,cert_form,first_8k_after,proxy,n_periodic_after,end_state,end_date,drop,older_failed
+0001024725,TENNECO INC,,,3714,operating,DE,12B,1996-10-30,1996-11-06,,,1996-12-26,1996-12-26,112,other delisting,2006-12-27,2 first Form 10 before Jul 2004,0
+0001096296,MINERALRITE Corp,RITE,OTC,1090,operating,TX,12G,1999-10-20,1999-10-20,,,2000-04-05,2000-04-05,46,still filing,2018-02-16,2 first Form 10 before Jul 2004,0
+0000804191,GALEA LIFE SCIENCES INC,,,2834,operating,,12B,2001-06-15,2001-06-15,,,,2001-07-15,2,stopped filing,,2 first Form 10 before Jul 2004,0
+0000917225,SOLITARIO RESOURCES CORP.,XPL,NYSE,1040,operating,CO,12G,2003-12-12,2004-07-01,,,2004-09-08,2004-09-08,109,still filing,,2 first Form 10 before Jul 2004,0
+0001296435,Neenah Inc,,,2621,operating,DE,12B,2004-07-07,2004-11-02,2004-09-09,CERTNYS,2004-11-08,2004-09-09,72,acquired,2022-07-06,,0
+0001260828,CENTRAL ENERGY PARTNERS LP,,,5172,operating,DE,12G,2003-09-18,2004-09-16,,,2004-09-21,2004-09-21,41,acquired,2010-02-18,2 first Form 10 before Jul 2004,0
+0001279715,"Wright Investors Service Holdings, Inc.",IWSH,OTC,6282,operating,DE,12G,2004-02-12,2004-08-10,,,2004-12-01,2004-12-01,115,still filing,,2 first Form 10 before Jul 2004,0
+0001289606,"Rainbow Media Enterprises, Inc.",,,4841,other,,12B,2004-05-11,2004-11-08,,,,2004-12-08,0,stopped filing,,2 first Form 10 before Jul 2004,0
+0001304280,Novelis Inc.,,,3350,operating,A6,12B,2004-09-28,2005-01-04,2005-01-03,CERTNYS,2005-01-07,2005-01-03,100,acquired,2007-05-16,,0
+0001289701,"Mercantile Bancorp, Inc.",,,6021,operating,DE,12B,2004-05-12,2005-02-16,2005-01-18,CERTAMX,2005-03-30,2005-01-18,33,other delisting,2011-11-28,2 first Form 10 before Jul 2004,0
+0001312161,SunGard Availability Inc.,,,7374,other,DE,12B,2004-12-30,2004-12-30,,,,2005-01-29,0,stopped filing,,3 withdrawn,0
+0001048685,METALICO INC,,,3341,operating,,12G,2004-10-25,2005-02-14,2005-03-14,CERTAMX,2005-03-10,2005-03-14,46,acquired,2015-09-14,,0
+0001040570,"GeoEye, Inc.",,,4899,operating,DE,12G,2004-09-13,2005-01-28,,,2005-03-16,2005-03-16,39,acquired,2013-01-31,2 already a reporting company,0
+0001320695,"TreeHouse Foods, Inc.",,,2030,operating,DE,12B,2005-03-30,2005-06-14,2005-06-10,CERTNYS,2005-06-15,2005-06-10,83,acquired,2026-02-11,,0
+0001319048,Chaparral Steel CO,,,3310,operating,DE,12B,2005-03-02,2005-07-21,,,2005-07-22,2005-07-22,11,acquired,2007-09-14,5 not shown listed on a US exchange,0
+0001317945,"Omega Flex, Inc.",OFLX,Nasdaq,3430,operating,PA,12B,2005-04-29,2005-07-22,,,2005-07-28,2005-07-28,93,still filing,2026-11-19,,0
+0000820027,AMERIPRISE FINANCIAL INC,AMP,NYSE,6282,operating,DE,12B,2005-06-07,2005-08-19,2005-08-18,CERTNYS,2005-08-30,2005-08-18,41,still filing,,,0
+0001316944,Federal Home Loan Bank of San Francisco,,,6111,operating,X1,12G,2005-06-30,2005-08-25,,,2005-09-01,2005-09-01,85,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001174771,ALTRUST FINANCIAL SERVICES INC,,,6022,operating,,12G,2005-05-02,2005-07-01,,,2005-10-12,2005-10-12,11,acquired,2008-03-12,1b no information statement in a spin-off Form 10 filing,0
+0001320482,Discovery Holding CO,,,7812,operating,DE,12G,2005-03-15,2005-07-15,,,2005-11-10,2005-11-10,15,acquired,2008-10-30,5 not shown listed on a US exchange,0
+0001335258,"Live Nation Entertainment, Inc.",LYV,NYSE,7900,operating,DE,12B,2005-08-10,2005-12-08,2005-12-01,CERTNYS,2005-12-12,2005-12-01,96,still filing,,,0
+0001311926,"SoftBrands, Inc.",,,7372,operating,DE,12G,2005-01-14,2005-10-06,2005-12-21,CERTAMX,2005-10-19,2005-12-21,24,acquired,2009-08-14,,0
+0001305399,"First Business Financial Services, Inc.",,,6022,operating,,12G,2004-11-17,2005-12-21,,,2006-02-07,2006-02-07,25,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001324105,"Bidz.com, Inc.",,,7389,operating,CA,12G,2005-04-22,2005-06-30,,,2006-02-27,2006-02-27,32,acquired,2013-01-11,1b no information statement in a spin-off Form 10 filing,0
+0001350031,Embarq CORP,,,4813,operating,DE,12B,2006-01-23,2006-05-02,2006-05-02,CERTNYS,2006-05-04,2006-05-02,14,other delisting,2007-12-28,,0
+0000054476,"EVERGY METRO, INC.",,,4911,operating,MO,12G,2006-03-30,2006-03-30,,,2006-05-04,2006-05-04,83,still filing,,2 already a reporting company,0
+0001337223,CytRx Oncology Corp,,,2836,operating,DE,12G,2005-09-20,2006-04-20,,,2006-05-05,2006-05-05,11,other delisting,2008-09-22,1b no information statement in a spin-off Form 10 filing,0
+0001260502,Hedge Fund Managers (Diversified) II LLC,,,6211,operating,DE,12G,2005-05-02,2006-03-28,,,2006-05-17,2006-05-17,4,other delisting,2006-07-07,1b no information statement in a spin-off Form 10 filing,0
+0001318084,"Core-Mark Holding Company, LLC",,,5141,operating,DE,12G,2005-09-06,2006-05-19,,,2006-05-22,2006-05-22,67,acquired,2021-09-01,1b no information statement in a spin-off Form 10 filing,0
+0001332245,Avanade Inc.,,,8742,operating,WA,12G,2006-01-20,2006-03-17,,,2006-05-23,2006-05-23,9,other delisting,2008-07-01,1b no information statement in a spin-off Form 10 filing,0
+0001355001,Anywhere Real Estate Group LLC,,,6531,operating,DE,12B,2006-04-03,2006-12-19,2006-07-10,CERTNYS,2006-12-21,2006-07-10,80,acquired,2007-04-10,,0
+0001361658,Travel & Leisure Co.,TNL,NYSE,7011,operating,DE,12B,2006-05-11,2006-07-12,2006-07-10,CERTNYS,2006-07-19,2006-07-10,83,still filing,,,0
+0001359841,Hanesbrands Inc.,,,5600,operating,MD,12B,2006-05-24,2006-08-10,2006-07-27,CERTNYS,2006-09-05,2006-07-27,79,other delisting,2015-11-12,,0
+0001365135,Western Union CO,WU,NYSE,7389,operating,DE,12B,2006-06-08,2006-09-11,2006-09-08,CERTNYS,2006-09-18,2006-09-08,81,still filing,,,0
+0001359555,Pendrell Corp,,,6794,operating,WA,12G,2006-05-15,2006-08-17,2006-09-11,CERTNAS,2006-09-13,2006-09-11,51,bankrupt,2009-05-15,1b no information statement in a spin-off Form 10 filing,0
+0000929994,ASSISTED LIVING CONCEPTS INC,,,8050,operating,NV,12B,2006-06-07,2006-10-19,2006-09-13,CERTNYS,2006-11-14,2006-09-13,30,acquired,2013-07-12,2 already a reporting company,0
+0001315498,NextWave Wireless LLC,,,4899,operating,DE,12G,2006-05-01,2006-09-12,,,2006-09-22,2006-09-22,3,other delisting,2006-11-13,1b no information statement in a spin-off Form 10 filing,0
+0001359898,"NORLIGHT TELECOMMUNICATIONS, INC.",,,4899,other,WI,12B,2006-04-25,2006-08-23,,,,2006-09-22,0,stopped filing,,3 withdrawn,0
+0001345968,"EBHI Holdings, Inc.",,,5600,operating,DE,12G,2005-12-15,2006-10-02,2006-10-10,CERTNAS,2006-11-13,2006-10-10,14,bankrupt,2009-06-17,1b no information statement in a spin-off Form 10 filing,0
+0001368457,Alberto-Culver CO,,,2844,operating,DE,12B,2006-08-03,2006-10-11,2006-10-24,CERTNYS,2006-10-27,2006-10-24,19,acquired,2011-05-11,,0
+0001367396,SUPERMEDIA INC.,,,7310,operating,DE,12B,2006-07-07,2006-11-01,2006-10-30,CERTNYS,2006-11-17,2006-10-30,27,other delisting,2008-12-22,,0
+0001373835,Spectra Energy Corp.,,,4923,operating,DE,12B,2006-09-07,2006-12-06,2006-12-11,CERTNYS,2006-12-15,2006-12-11,44,acquired,2017-02-27,,0
+0001381531,Domtar CORP,,,2621,operating,SC,12B,2006-11-21,2007-02-01,2007-01-25,CERTNYS,2007-03-07,2007-01-25,81,still filing,2010-12-20,,0
+0001361025,DCP Holding CO,,,6324,operating,OH,12G,2006-05-01,2006-11-09,,,2007-02-06,2007-02-06,52,acquired,2019-06-28,1b no information statement in a spin-off Form 10 filing,0
+0001157659,PRIMEDIA CO INC,,,2731,other,DE,12B,2006-11-06,2007-01-11,,,,2007-02-10,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001383312,"BROADRIDGE FINANCIAL SOLUTIONS, INC.",BR,NYSE,7389,operating,DE,12B,2006-12-19,2007-03-16,2007-03-16,CERTNYS,2007-03-21,2007-03-16,83,still filing,,,0
+0001372352,"GenuTec Business Solutions, Inc.",,,7389,operating,MT,12G,2006-10-06,2006-10-06,,,2007-04-04,2007-04-04,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001257514,GLOBAL AGRI MED TECHNOLOGIES INC,,,2835,operating,,12G,2007-03-09,2007-03-09,,,,2007-04-08,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0000868857,AECOM,ACM,NYSE,8711,operating,DE,12G,2007-01-29,2007-07-03,2007-05-08,CERTNYS,2007-08-08,2007-05-08,84,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001376610,Hycroft Mining Corp,,,1040,operating,DE,12B,2006-10-30,2007-04-23,2007-05-10,CERTAMX,2007-05-02,2007-05-10,42,bankrupt,2015-03-10,1b no information statement in a spin-off Form 10 filing,0
+0001340095,GlenRose Instruments Inc.,,,4955,operating,,12G,2005-12-05,2006-11-17,,,2007-05-17,2007-05-17,25,other delisting,2012-07-23,1b no information statement in a spin-off Form 10 filing,0
+0001393612,Discover Financial Services,,,6141,operating,DE,12B,2007-03-23,2007-06-01,2007-06-01,CERTNYS,2007-06-12,2007-06-01,77,other delisting,2017-06-27,,0
+0001385157,TE Connectivity plc,TEL,NYSE,5065,operating,,12B,2007-01-18,2007-06-07,2007-06-06,CERTNYS,2007-06-08,2007-06-06,79,acquired,2023-03-02,,0
+0001385187,Covidien plc,,,3841,operating,,12B,2007-01-18,2007-06-07,2007-06-06,CERTNYS,2007-06-08,2007-06-06,33,other delisting,2009-06-08,,0
+0001398146,"ABC Radio Holdings, Inc.",,,4832,other,DE,12G,2007-05-07,2007-05-08,,,,2007-06-07,0,other delisting,2007-06-13,3 never completed (no 10-Q/10-K after),0
+0001390844,WABCO Holdings Inc.,,,3711,operating,DE,12B,2007-02-26,2007-07-05,2007-07-06,CERTNYS,2007-07-18,2007-07-06,54,acquired,2020-05-29,,0
+0001372975,FROMEX EQUITY CORP,,,8742,operating,DE,12G,2006-09-28,2007-01-18,,,2007-07-13,2007-07-13,4,other delisting,2015-03-26,1b no information statement in a spin-off Form 10 filing,0
+0001388195,PharMerica CORP,,,5912,operating,DE,12B,2007-03-26,2007-03-26,2007-07-13,CERTNYS,2007-07-26,2007-07-13,44,other delisting,2008-06-17,,0
+0001384256,Tarragon Homes CORP,,,1520,other,DE,12B,2007-02-09,2007-06-21,,,,2007-07-21,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001373476,"Hamilton Beach, Inc.",,,3634,other,DE,12B,2007-04-26,2007-06-22,,,,2007-07-22,0,stopped filing,,3 withdrawn,0
+0001343719,Energy XXI Ltd,,,1382,operating,D0,12G,2006-10-30,2007-03-12,2007-07-31,CERTNAS,2007-03-22,2007-07-31,46,bankrupt,2016-04-14,1b no information statement in a spin-off Form 10 filing,0
+0001398797,Point.360,,,7819,operating,CA,12B,2007-05-15,2007-06-22,2007-07-31,CERTNAS,2007-08-16,2007-07-31,46,other delisting,2014-11-24,,0
+0000816761,TERADATA CORP /DE/,TDC,NYSE,7372,operating,,12B,2007-05-10,2007-08-21,2007-08-22,CERTNYS,2007-09-10,2007-08-22,78,still filing,2022-09-20,,0
+0001397911,LPL Financial Holdings Inc.,LPLA,Nasdaq,6200,operating,DE,12G,2007-04-30,2007-07-31,,,2007-09-05,2007-09-05,80,still filing,2009-04-29,1b no information statement in a spin-off Form 10 filing,0
+0001272547,FREESCALE SEMICONDUCTOR INC,,,3674,operating,DE,12G,2007-06-22,2007-06-22,,,2007-09-10,2007-09-10,13,other delisting,2010-06-15,2 already a reporting company,0
+0001376812,Patriot Coal CORP,,,1220,operating,DE,12B,2007-05-14,2007-10-12,2007-10-05,CERTNYS,2007-10-24,2007-10-05,29,bankrupt,2012-07-09,,0
+0001408287,Zep Inc.,,,2842,operating,DE,12B,2007-07-31,2007-10-10,2007-10-10,CERTNYS,2007-10-18,2007-10-10,34,acquired,2015-06-26,,0
+0001399315,MARSHALL & ILSLEY CORP,,,6022,operating,WI,12B,2007-05-22,2007-10-11,2007-10-19,CERTNYS,2007-11-01,2007-10-19,16,acquired,2011-07-06,,0
+0001382696,"FUQI INTERNATIONAL, INC.",,,3911,operating,DE,12G,2006-12-29,2007-10-24,2007-10-22,CERTNAS,2007-11-15,2007-10-22,15,other delisting,2011-06-03,,0
+0001409012,"Abraxis BioScience, Inc.",,,2834,operating,DE,12B,2007-08-09,2007-11-02,2007-11-07,CERTNAS,2007-11-08,2007-11-07,16,acquired,2010-10-15,,0
+0001406081,Guaranty Financial Group Inc.,,,6035,operating,DE,12B,2007-08-10,2007-12-04,2007-12-07,CERTNYS,2007-12-11,2007-12-07,4,other delisting,2008-11-10,,0
+0001406587,Forestar Group Inc.,FOR,NYSE,6500,operating,DE,12B,2007-08-10,2007-12-10,2007-12-07,CERTNYS,2007-12-11,2007-12-07,77,still filing,2015-03-25,,0
+0001417620,"WCS Global Holdings, Inc.",,,,other,DE,12B,2007-11-14,2007-11-14,,,,2007-12-14,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001000686,SINO-American Development CORP,,,6500,operating,NV,12B,2007-11-15,2007-11-15,,,,2007-12-15,0,other delisting,2010-08-30,1b no information statement in a spin-off Form 10 filing,0
+0001415404,EchoStar CORP,ECHO,Nasdaq,4899,operating,NV,12B,2007-11-06,2007-12-28,2007-12-28,CERTNAS,2008-01-08,2007-12-28,83,bankrupt,2026-08-03,,0
+0001410056,"GreenHunter Resources, Inc.",,,2860,operating,DE,12G,2007-08-21,2007-10-19,2007-12-31,CERTAMX,2007-11-06,2007-12-31,36,bankrupt,2016-03-04,1b no information statement in a spin-off Form 10 filing,0
+0001413898,DallasNews Corp,,,2711,operating,TX,12B,2007-10-12,2008-01-31,2008-01-17,CERTNYS,2008-02-01,2008-01-17,75,other delisting,2018-01-25,,0
+0001415205,Northern New England Spinco Inc.,,,4813,other,DE,12G,2007-10-25,2007-12-21,,,2008-02-01,2008-02-01,0,other delisting,2008-03-31,3 never completed (no 10-Q/10-K after),0
+0001344736,Global 2.0,,,5140,operating,DE,12G,2008-02-13,2008-02-13,,,2008-02-14,2008-02-14,35,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001423024,Cohesant Inc.,,,3560,other,DE,12G,2008-02-06,2008-02-06,,,2008-02-27,2008-02-27,0,other delisting,2008-07-07,3 never completed (no 10-Q/10-K after),0
+0001413329,Philip Morris International Inc.,PM,NYSE,2111,operating,VA,12B,2007-09-27,2008-03-05,2008-03-07,CERTNYS,2008-03-11,2008-03-07,77,still filing,2011-12-02,,0
+0001424623,CLTC Ventures CORP,,,1040,other,DE,12B,2008-02-07,2008-02-07,,,,2008-03-08,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001417398,"Hillenbrand, Inc.",,,3990,operating,IN,12B,2007-11-05,2008-03-14,2008-03-14,CERTNYS,2008-03-18,2008-03-14,74,acquired,2026-02-10,,0
+0001423221,Quanex Building Products CORP,NX,NYSE,3350,operating,DE,12B,2008-01-11,2008-04-04,2008-03-28,CERTNYS,2008-04-10,2008-03-28,75,still filing,,,0
+0001415922,"PaperClip, Inc.",,,7372,other,,12G,2008-02-28,2008-02-28,,,,2008-03-29,0,other delisting,2008-06-12,3 never completed (no 10-Q/10-K after),0
+0001337298,FutureFuel Corp.,FF,NYSE,2860,operating,DE,12G,2007-04-24,2008-04-09,,,2008-04-10,2008-04-10,81,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001418135,Keurig Dr Pepper Inc.,KDP,Nasdaq,2080,operating,DE,12B,2007-11-13,2008-04-22,2008-04-22,CERTNYS,2008-04-28,2008-04-22,80,acquired,2020-09-18,,0
+0000943110,"Corporate Resource Services, Inc.",,,7363,operating,DE,12G,2008-01-22,2008-04-15,,,2008-05-13,2008-05-13,32,other delisting,2015-03-20,2 already a reporting company,0
+0001260996,AMERICAN DEFENSE SYSTEMS INC,,,3790,operating,DE,12B,2007-12-14,2008-04-22,2008-05-29,CERTAMX,2008-05-01,2008-05-29,25,other delisting,2011-12-16,1b no information statement in a spin-off Form 10 filing,0
+0001429208,Folgers Coffee CO,,,2090,other,DE,12B,2008-03-20,2008-04-30,,,,2008-05-30,0,stopped filing,,3 withdrawn,0
+0001430602,"Scripps Networks Interactive, Inc.",,,4841,operating,OH,12B,2008-03-26,2008-06-11,2008-06-10,CERTNYS,2008-06-17,2008-06-10,40,other delisting,2016-03-14,,0
+0001418919,"CPEX Pharmaceuticals, Inc.",,,2834,operating,DE,12B,2007-12-21,2008-06-17,2008-06-12,CERTNAS,2008-06-18,2008-06-12,12,acquired,2011-04-05,,0
+0001429775,"Black Knight InfoServ, LLC",,,7389,operating,DE,12B,2008-03-27,2008-06-19,2008-06-17,CERTNYS,2008-07-09,2008-06-17,22,acquired,2014-01-03,,0
+0001408057,iCoreConnect Inc.,,,7372,operating,NV,12G,2008-03-18,2008-05-13,,,2008-07-03,2008-07-03,58,acquired,2023-08-29,5 not shown listed on a US exchange,0
+0001433660,JBT MAREL Corp,JBTM,NYSE,3550,operating,DE,12B,2008-04-30,2008-07-14,2008-07-03,CERTNYS,2008-07-17,2008-07-03,75,still filing,2018-04-30,,0
+0001430723,"ServisFirst Bancshares, Inc.",SFBS,NYSE,6022,operating,DE,12G,2008-03-28,2008-05-27,,,2008-07-21,2008-07-21,81,still filing,2021-06-21,1b no information statement in a spin-off Form 10 filing,0
+0001026214,FEDERAL HOME LOAN MORTGAGE CORP,FMCC FREJO FMCCG FMCCJ FMCCL FMCKL FMCCS FMCCO FMCKN FREJN FMCCN FMCKO FMCKJ FMCKM FREGP FMCCH FMCCK FMCCP FMCCM FMCKP FMCCI FMCCT FMCKI FMCKK FREJP,OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC OTC,6111,operating,,12G,2008-07-18,2008-07-18,2008-07-28,CERTNYS,2008-07-25,2008-07-28,77,bankrupt,2008-09-11,,0
+0001402273,Sterling Oil & Gas CO,,,1381,operating,NV,12G,2008-02-25,2008-02-25,,,2008-08-04,2008-08-04,12,other delisting,2011-05-25,5 not shown listed on a US exchange,0
+0001419583,"Eos Petro, Inc.",,,1311,operating,NV,12G,2008-05-19,2008-07-14,,,2008-08-07,2008-08-07,44,stopped filing,,5 not shown listed on a US exchange,0
+0001006637,TICKETMASTER ENTERTAINMENT LLC,,,7990,operating,DE,12B,2008-05-13,2008-07-22,2008-08-08,CERTNAS,2008-08-25,2008-08-08,10,bankrupt,2009-05-18,2 already a reporting company,0
+0001434620,"ILG, LLC",,,6531,operating,DE,12B,2008-05-13,2008-07-22,2008-08-08,CERTNAS,2008-08-25,2008-08-08,44,acquired,2018-09-04,,0
+0001434621,"LendingTree, Inc.",TREE,Nasdaq,6163,operating,DE,12B,2008-05-13,2008-07-22,2008-08-08,CERTNAS,2008-08-20,2008-08-08,76,bankrupt,2019-07-25,,0
+0001434729,"HSN, Inc.",,,5940,operating,DE,12B,2008-05-13,2008-07-22,2008-08-08,CERTNAS,2008-08-25,2008-08-08,39,acquired,2017-12-29,,0
+0001420720,"iBio, Inc.",IBIO,Nasdaq,2834,operating,DE,12G,2008-03-07,2008-08-12,,,2008-08-15,2008-08-15,86,still filing,2025-03-03,,0
+0001435472,"Arvin Innovation, Inc.",,,3711,other,DE,12B,2008-05-28,2008-07-28,,,,2008-08-27,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001411658,Digitiliti Inc,,,3572,operating,DE,12G,2008-05-13,2008-08-13,,,2008-09-03,2008-09-03,21,other delisting,2012-10-12,5 not shown listed on a US exchange,0
+0001437106,"Ascent Capital Group, Inc.",,,7380,operating,DE,12B,2008-06-13,2008-09-17,2008-09-12,CERTNAS,2008-11-17,2008-09-12,47,bankrupt,2019-07-01,,0
+0001437226,"Mastech Digital, Inc.",MHH,NYSE,8742,operating,PA,12B,2008-06-11,2008-09-11,2008-09-12,CERTAMX,2008-09-19,2008-09-12,73,still filing,,,0
+0001431836,"Clovis Group, Inc.",,,6770,other,DE,12G,2008-07-22,2008-09-02,,,,2008-10-02,0,stopped filing,,3 withdrawn,0
+0001436040,"Brink's Home Security Holdings, Inc.",,,7380,operating,VA,12B,2008-05-30,2008-10-07,2008-10-06,CERTNYS,2008-10-17,2008-10-06,8,acquired,2010-05-14,,0
+0001438231,Old Digimarc CORP,,,7373,operating,OR,12B,2008-06-23,2008-10-14,2008-10-16,CERTNAS,2008-10-16,2008-10-16,74,still filing,2026-05-18,,0
+0001429136,ecoSolutions Intl,,,5099,operating,NV,12G,2008-05-07,2008-10-01,,,2008-10-23,2008-10-23,5,other delisting,2010-12-01,1b no information statement in a spin-off Form 10 filing,0
+0001198415,"Altegris Winton Futures Fund, L.P.",,,6221,operating,CO,12G,2008-07-24,2008-10-21,,,2008-11-04,2008-11-04,76,other delisting,2025-10-02,1b no information statement in a spin-off Form 10 filing,0
+0001407161,Titanium Asset Management Corp,,,6282,operating,DE,12G,2008-07-25,2008-11-04,,,2008-11-12,2008-11-12,23,acquired,2013-10-24,1b no information statement in a spin-off Form 10 filing,0
+0001408808,PEPLIN INC,,,2834,operating,DE,12G,2008-09-12,2008-10-27,,,2008-11-12,2008-11-12,5,acquired,2009-11-17,5 not shown listed on a US exchange,0
+0001443818,"Freedom Environmental Services, Inc.",,,4955,operating,DE,12G,2008-08-26,2008-10-23,,,2008-11-21,2008-11-21,25,bankrupt,2012-09-28,1b no information statement in a spin-off Form 10 filing,0
+0001441236,Clearwater Paper Corp,CLW,NYSE,2631,operating,DE,12B,2008-08-01,2008-11-24,2008-11-28,CERTNYS,2008-12-03,2008-11-28,73,still filing,,,0
+0001441848,ABBOTT BIOTHERAPEUTICS CORP,,,2834,operating,DE,12B,2008-08-13,2008-12-05,2008-12-08,CERTNAS,2008-12-18,2008-12-08,7,acquired,2010-04-22,,0
+0001434667,"China Wi-Max Communications, Inc.",,,4899,operating,NV,12G,2008-06-05,2008-11-26,,,2008-12-19,2008-12-19,16,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001434037,Enexus Energy CORP,,,4911,other,DE,12B,2008-05-12,2008-11-21,,,,2008-12-21,0,stopped filing,,3 withdrawn,0
+0000883237,"VIRTUS INVESTMENT PARTNERS, INC.",VRTS,NYSE,6282,operating,DE,12B,2008-06-30,2008-12-19,2008-12-22,CERTNAS,2009-01-02,2008-12-22,76,still filing,2020-02-03,2 already a reporting company,0
+0001430523,"VERUS INTERNATIONAL, INC.",,,5141,operating,DE,12B,2008-06-20,2008-10-08,,,2008-12-24,2008-12-24,70,other delisting,2012-01-09,5 not shown listed on a US exchange,0
+0001441385,"Evivrus, Inc.",,,2834,other,DE,12B,2008-07-31,2008-11-24,,,,2008-12-24,0,stopped filing,,3 withdrawn,0
+0001445298,"Circa Pictures & Production CO International, Inc.",,,7819,other,WA,12B,2008-11-05,2008-12-02,,,,2009-01-01,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001222929,"CSI MINNESOTA, INC.",,,3841,operating,MN,12G,2008-10-28,2008-12-17,,,2009-01-15,2009-01-15,1,other delisting,2009-02-25,5 not shown listed on a US exchange,0
+0001433551,Sino Green Land Corp.,SGLA,OTC,5090,operating,,12G,2008-04-30,2008-04-30,,,2009-01-16,2009-01-16,45,still filing,2012-02-08,1b no information statement in a spin-off Form 10 filing,0
+0001225452,RESOURCING SOLUTIONS GROUP INC,,,7363,operating,NV,12G,2008-06-10,2008-06-10,,,2009-01-21,2009-01-21,0,other delisting,2010-01-21,1b no information statement in a spin-off Form 10 filing,0
+0001448508,"Shengtai Power International, Inc.",,,3612,operating,NV,12G,2008-10-27,2008-12-24,,,,2009-01-23,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001309223,"Hydrogenetics, Inc",,,7900,other,FL,12G,2008-12-23,2008-12-23,,,2009-01-28,2009-01-28,0,other delisting,2012-04-20,1b no information statement in a spin-off Form 10 filing,0
+0001333491,China Voice Holding Corp.,,,3661,operating,NY,12G,2008-08-06,2008-12-31,,,2009-02-04,2009-02-04,9,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001454005,"China Special Fiber, Inc",,,2221,operating,NV,12G,2009-01-16,2009-01-16,,,,2009-02-15,0,other delisting,2010-03-02,1b no information statement in a spin-off Form 10 filing,0
+0001434954,AXIOM MANAGEMENT INC.,,,7361,operating,NV,12G,2008-05-15,2009-01-20,,,,2009-02-19,1,other delisting,2009-03-31,1b no information statement in a spin-off Form 10 filing,0
+0001426567,Labwire Inc,,,5331,operating,NE,12G,2008-02-13,2008-12-23,,,2009-02-26,2009-02-26,5,other delisting,2009-12-10,1b no information statement in a spin-off Form 10 filing,0
+0001377256,"Qingdao Footwear, Inc.",,,3140,operating,DE,12G,2008-07-16,2008-11-12,,,2009-03-04,2009-03-04,20,other delisting,2014-04-22,5 not shown listed on a US exchange,0
+0001424640,"Arista Power, Inc.",,,3510,operating,NY,12G,2008-11-26,2008-11-26,,,2009-03-12,2009-03-12,31,other delisting,2015-03-27,1b no information statement in a spin-off Form 10 filing,0
+0001003642,"Impax Laboratories, LLC",,,2834,operating,DE,12G,2008-10-10,2009-01-21,2009-03-13,CERTNAS,2009-01-22,2009-03-13,40,acquired,2018-05-04,2 already a reporting company,0
+0001444874,"Teton Advisors, Inc.",,,6282,operating,DE,12B,2008-10-31,2009-02-24,,,2009-03-26,2009-03-26,1,other delisting,2009-04-02,5 not shown listed on a US exchange,0
+0001436351,"Pure Earth, Inc.",,,4953,operating,DE,12G,2008-06-20,2008-11-04,,,2009-04-03,2009-04-03,10,other delisting,2010-07-26,5 not shown listed on a US exchange,0
+0001415917,"American Nano Silicon Technologies, Inc.",,,2821,operating,CA,12G,2007-11-28,2008-09-18,,,2009-04-09,2009-04-09,32,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001434762,"Electronic Kourseware International, Inc.",,,3651,other,,12G,2008-05-15,2009-03-23,,,,2009-04-22,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001391407,BIOFUELS POWER CORP,,,2860,operating,TX,12G,2008-03-10,2008-04-07,,,2009-05-04,2009-05-04,48,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001429896,"ACTIVECARE, INC.",,,3669,operating,DE,12G,2009-01-26,2009-01-26,,,2009-06-03,2009-06-03,42,bankrupt,2018-07-17,1b no information statement in a spin-off Form 10 filing,0
+0001459450,"Myrexis, Inc.",,,2834,operating,DE,12B,2009-04-01,2009-06-08,2009-06-10,CERTNAS,2009-07-07,2009-06-10,19,acquired,2013-02-19,,0
+0001448558,"GROW CAPITAL, INC.",,,7371,operating,UT,12G,2009-01-07,2009-03-25,,,2009-06-19,2009-06-19,60,other delisting,2021-12-23,1b no information statement in a spin-off Form 10 filing,0
+0000802257,"Mitesco, Inc.",MITI,OTC,7370,operating,NV,12G,2009-03-25,2009-04-28,,,2009-06-29,2009-06-29,76,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001449709,"Valiant Health Care, Inc.",,,8082,operating,FL,12G,2008-11-12,2009-07-01,,,2009-07-06,2009-07-06,10,other delisting,2011-09-15,5 not shown listed on a US exchange,0
+0001080657,"Presidio Property Trust, Inc.",SQFT SQFTP SQFTW,Nasdaq Nasdaq Nasdaq,6798,operating,MD,12B,2008-05-06,2009-05-15,,,2009-07-13,2009-07-13,88,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001455674,Sustainable Power Corp.,,,2860,other,,12G,2009-02-13,2009-02-13,,,2009-07-13,2009-07-13,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0000822083,PLAINSCAPITAL CORP,,,6022,operating,TX,12G,2009-04-17,2009-07-10,,,2009-07-16,2009-07-16,14,acquired,2012-12-03,5 not shown listed on a US exchange,0
+0001462418,ALTISOURCE PORTFOLIO SOLUTIONS S.A.,ASPS ASPSW ASPSZ,Nasdaq Nasdaq Nasdaq,7380,operating,N4,12B,2009-05-13,2009-07-24,2009-07-21,CERTNAS,2009-08-13,2009-07-21,72,still filing,,,0
+0001457543,CAREFUSION Corp,,,3841,operating,,12B,2009-03-31,2009-07-22,2009-07-24,CERTNYS,2009-07-28,2009-07-24,24,acquired,2015-03-17,,0
+0001337272,SunGard,,,7372,operating,DE,12G,2009-04-30,2009-06-26,,,2009-08-06,2009-08-06,27,other delisting,2015-11-30,1b no information statement in a spin-off Form 10 filing,0
+0001337274,SUNGARD CAPITAL CORP II,,,7374,operating,DE,12G,2009-04-30,2009-06-26,,,2009-08-06,2009-08-06,27,other delisting,2015-11-30,1b no information statement in a spin-off Form 10 filing,0
+0001452384,"SEAHAWK DRILLING, INC.",,,1381,operating,DE,12B,2008-12-23,2009-08-06,2009-08-06,CERTNAS,2009-08-21,2009-08-06,6,bankrupt,2011-02-14,,0
+0001345294,"GOLDEN VALLEY DEVELOPMENT, INC",,,5140,operating,,12G,2006-02-24,2006-02-24,,,2009-08-28,2009-08-28,13,other delisting,2010-12-06,5 not shown listed on a US exchange,0
+0001452016,"Abraxis Health, Inc.",,,2835,other,DE,12G,2009-01-21,2009-08-04,,,,2009-09-03,0,stopped filing,,3 withdrawn,0
+0001299059,"BLAST APPLICATIONS, INC.",,,7389,other,DE,12G,2008-03-07,2008-07-23,,,2009-09-15,2009-09-15,0,other delisting,2009-11-12,1b no information statement in a spin-off Form 10 filing,0
+0001463833,"IDW MEDIA HOLDINGS, INC.",,,7310,operating,DE,12B,2009-05-13,2009-09-04,,,2009-09-15,2009-09-15,20,other delisting,2011-12-13,5 not shown listed on a US exchange,0
+0001353867,Ensurapet,,,7389,operating,NV,12G,2009-04-17,2009-04-17,,,2009-09-22,2009-09-22,0,stopped filing,,2 already a reporting company,0
+0001468759,Michigan Commerce Bancorp Ltd,,,6022,other,MI,12B,2009-07-21,2009-08-27,,,,2009-09-26,0,stopped filing,,3 withdrawn,0
+0001009830,MARKET & RESEARCH CORP.,,,7389,operating,DE,12G,2008-07-03,2008-10-14,,,2009-10-09,2009-10-09,9,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001350071,EZJR Inc,,,6770,operating,NV,12G,2009-10-15,2009-10-15,,,,2009-11-14,4,other delisting,2010-07-27,2 already a reporting company,0
+0001468516,AOL Inc.,,,7374,operating,DE,12B,2009-07-27,2009-11-16,2009-11-16,CERTNYS,2009-11-19,2009-11-16,23,acquired,2015-06-23,,0
+0001467761,"FiEE, Inc.",FIEE,Nasdaq,7372,operating,DE,12G,2009-07-10,2009-09-04,,,2009-11-24,2009-11-24,88,bankrupt,2021-03-15,,0
+0001047153,CERTIFIED DIABETIC SERVICES INC,,,8090,operating,DE,12G,2009-04-15,2009-10-08,,,2009-12-30,2009-12-30,2,bankrupt,2010-05-13,1b no information statement in a spin-off Form 10 filing,0
+0001469372,MSG NETWORKS INC.,,,4841,operating,DE,12B,2009-08-05,2010-01-14,2010-01-14,CERTNAS,2010-02-01,2010-01-14,49,other delisting,2015-07-24,,0
+0001338624,SuperDirectories Inc.,,,7389,operating,DE,12G,2008-03-06,2008-10-31,,,2010-01-26,2010-01-26,26,other delisting,2010-08-05,1b no information statement in a spin-off Form 10 filing,0
+0001232521,VECAST INC,,,7372,other,DE,12G,2009-12-28,2009-12-28,,,,2010-01-27,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001462013,"Gold Hill Resources, Inc.",,,5082,operating,NV,12G,2009-04-15,2010-01-25,,,2010-02-01,2010-02-01,26,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001466551,"ReDirect, Inc.",,,6770,other,,12G,2009-07-14,2010-01-11,,,,2010-02-10,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001476170,Unilife Corp,,,3841,operating,DE,12B,2009-11-12,2010-02-11,2010-02-11,CERTNAS,2010-02-17,2010-02-11,34,bankrupt,2017-04-12,1b no information statement in a spin-off Form 10 filing,0
+0001433966,"GREEN EARTH TECHNOLOGIES, INC",,,5160,operating,DE,12G,2009-10-06,2010-02-05,,,2010-02-26,2010-02-26,27,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001483289,"DT Communications, Inc",,,4899,other,DE,12G,2010-02-12,2010-02-12,,,,2010-03-14,0,stopped filing,,3 withdrawn,0
+0001355128,ZCO LIQUIDATING Corp,,,3572,operating,DE,12G,2009-04-21,2009-12-04,2010-04-21,CERTNAS,2010-02-09,2010-04-21,20,bankrupt,2013-12-06,1b no information statement in a spin-off Form 10 filing,0
+0001469559,"PROTEONOMIX, INC.",,,2834,operating,DE,12G,2009-08-04,2010-04-14,,,2010-05-05,2010-05-05,23,other delisting,2012-11-13,1b no information statement in a spin-off Form 10 filing,0
+0001477088,RURBANC DATA SERVICES INC,,,7372,other,OH,12G,2009-12-31,2010-04-07,,,,2010-05-07,0,stopped filing,,3 withdrawn,0
+0001472787,First American Financial Corp,FAF,NYSE,6361,operating,DE,12B,2009-12-14,2010-05-12,2010-05-13,CERTNYS,2010-05-28,2010-05-13,67,still filing,2018-08-23,,0
+0001342423,Limoneira CO,LMNR,Nasdaq,0100,operating,DE,12G,2010-02-12,2010-05-21,2010-05-25,CERTNAS,2010-05-27,2010-05-25,67,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001484478,"Furiex Pharmaceuticals, Inc.",,,2834,operating,DE,12B,2010-02-24,2010-05-27,2010-05-27,CERTNAS,2010-06-01,2010-05-27,17,acquired,2014-07-02,,0
+0001443202,"Community Alliance, Inc.",,,6794,operating,NV,12G,2008-09-10,2009-03-11,,,2010-05-28,2010-05-28,7,stopped filing,,5 not shown listed on a US exchange,0
+0001489524,New Communications Holdings Inc.,,,4813,other,DE,12G,2010-04-20,2010-05-26,,,2010-06-03,2010-06-03,0,other delisting,2010-07-01,3 never completed (no 10-Q/10-K after),0
+0001437596,"Imagination TV, Inc.",,,7389,operating,DE,12G,2008-06-13,2009-04-07,,,2010-06-15,2010-06-15,34,other delisting,2016-06-17,1b no information statement in a spin-off Form 10 filing,0
+0001487952,"Vishay Precision Group, Inc.",VPG,NYSE,3670,operating,DE,12B,2010-03-26,2010-06-22,2010-06-15,CERTNYS,2010-06-23,2010-06-15,66,still filing,,,0
+0001490161,Sow Good Inc.,SOWG,Nasdaq,2000,operating,DE,12G,2010-04-23,2010-06-11,,,2010-06-16,2010-06-16,69,still filing,,,0
+0001479046,"Tropicana Las Vegas Hotel & Casino, Inc.",,,7011,operating,DE,12G,2010-02-16,2010-05-28,,,2010-06-17,2010-06-17,22,acquired,2015-08-25,1b no information statement in a spin-off Form 10 filing,0
+0001100202,LENCO MOBILE INC.,,,7310,operating,DE,12G,2009-11-09,2010-05-28,,,2010-06-21,2010-06-21,28,bankrupt,2014-09-11,2 already a reporting company,0
+0001216596,NORTEK INC,,,3634,operating,DE,12B,2010-04-15,2010-05-25,,,2010-07-06,2010-07-06,26,acquired,2016-08-31,2 already a reporting company,0
+0001486957,"BWX Technologies, Inc.",BWXT,NYSE,3510,operating,DE,12B,2010-03-12,2010-07-06,2010-07-08,CERTNYS,2010-08-09,2010-07-08,70,still filing,,,0
+0001440048,"LIFEHEALTHCARE, INC.",,,2834,operating,DE,12G,2008-07-17,2008-07-17,,,2010-07-09,2010-07-09,8,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001136294,"NOS4-1, Inc.",,,1600,operating,DE,12B,2010-04-30,2010-07-30,2010-08-03,CERTNAS,2010-08-16,2010-08-03,49,other delisting,2014-07-14,2 already a reporting company,0
+0001473652,China Teletech Ltd,,,4899,operating,A1,12G,2009-11-20,2010-01-25,,,2010-08-11,2010-08-11,9,other delisting,2011-05-13,1b no information statement in a spin-off Form 10 filing,0
+0001493761,Turtle Beach Corp,TBCH,Nasdaq,3669,operating,NV,12G,2010-06-24,2010-09-03,,,2010-10-01,2010-10-01,68,acquired,2026-11-12,,0
+0001494877,"DIGITAL REALTY TRUST, L.P.",,,6500,operating,MD,12G,2010-06-25,2010-09-22,,,2010-10-01,2010-10-01,70,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001489393,LyondellBasell Industries N.V.,LYB,NYSE,2860,operating,P7,12B,2010-04-28,2010-09-28,2010-10-07,CERTNYS,2010-10-29,2010-10-07,66,still filing,2010-12-07,,0
+0001471270,ML BlueTrend FuturesAccess LLC,,,6221,operating,DE,12G,2009-09-29,2010-08-19,,,2010-10-12,2010-10-12,31,other delisting,2017-07-31,5 not shown listed on a US exchange,0
+0001501089,"Allied Holdings US, Inc.",,,3310,other,DE,12B,2010-09-14,2010-09-14,,,,2010-10-14,0,stopped filing,,3 withdrawn,0
+0001324152,"PrimeCare Systems, Inc.",,,7372,operating,DE,12B,2006-03-06,2006-03-06,,,2010-10-25,2010-10-25,12,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0000095572,"KiNRG, Inc.",BYOP,,1600,operating,NV,12G,2008-03-31,2008-07-02,,,2010-11-03,2010-11-03,44,still filing,,5 not shown listed on a US exchange,0
+0001498828,Howard Hughes Corp,,,6798,operating,DE,12B,2010-08-25,2010-11-04,2010-11-05,CERTNYS,2010-11-12,2010-11-05,68,acquired,2023-08-14,,0
+0001489136,SemGroup Corp,,,1389,operating,DE,12B,2010-05-06,2010-10-29,2010-11-08,CERTNYS,2010-11-30,2010-11-08,44,other delisting,2014-12-01,1b no information statement in a spin-off Form 10 filing,0
+0001397867,Global Aviation Holdings Inc.,,,4522,operating,DE,12G,2007-04-30,2007-08-27,,,2010-11-15,2010-11-15,6,other delisting,2011-03-04,1b no information statement in a spin-off Form 10 filing,0
+0001467858,General Motors Co,GM,Nasdaq,3711,operating,,12G,2010-04-07,2010-05-17,2010-11-16,CERTNYS,2010-05-20,2010-11-16,69,still filing,2013-11-25,1b no information statement in a spin-off Form 10 filing,0
+0001487997,"Green Endeavors, Inc.",,,7200,operating,UT,12G,2010-06-22,2010-09-22,,,2010-11-19,2010-11-19,33,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001495569,"Motorola Mobility Holdings, Inc",,,3663,operating,,12B,2010-07-01,2010-11-30,2010-11-30,CERTNYS,2010-12-17,2010-11-30,6,acquired,2012-05-22,,0
+0001278140,Network Dealer Services Holding Corp.,,,7389,operating,UT,12G,2010-05-19,2010-09-16,,,2010-12-06,2010-12-06,8,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001404804,Omnitek Engineering Corp,OMTK,OTC,3714,operating,,12G,2010-04-27,2010-08-11,,,2010-12-13,2010-12-13,69,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001487986,"Hawaiian Telcom Holdco, Inc.",,,4899,operating,DE,12B,2010-04-07,2010-11-16,,,2010-12-13,2010-12-13,34,acquired,2018-07-02,1b no information statement in a spin-off Form 10 filing,0
+0001377149,CareView Communications Inc,CRVW,OTC,3663,operating,NV,12G,2010-08-23,2010-12-07,,,2010-12-22,2010-12-22,72,bankrupt,2012-01-06,5 not shown listed on a US exchange,0
+0001478141,"Purpose Financial Holdings, Inc.",,,6153,other,GA,12B,2010-01-04,2010-11-30,,,,2010-12-30,0,stopped filing,,3 withdrawn,0
+0001302849,Ideal Financial Solutions Inc,,,7372,operating,,12G,2010-04-05,2010-10-12,,,2011-01-05,2011-01-05,6,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001472635,CHINA DU KANG CO. LTD.,,,2080,operating,NV,12G,2009-11-10,2010-11-03,,,2011-01-05,2011-01-05,35,stopped filing,,5 not shown listed on a US exchange,0
+0001485933,Trunkbow International Holdings Ltd,,,7372,operating,NV,12G,2010-04-07,2010-08-03,2011-01-26,CERTNAS,2011-03-31,2011-01-26,21,acquired,2014-04-14,1b no information statement in a spin-off Form 10 filing,0
+0001504747,Swisher Hygiene Inc.,,,2840,operating,DE,12G,2010-11-09,2011-01-31,2011-02-01,CERTNAS,2011-02-11,2011-02-01,26,acquired,2016-03-17,1b no information statement in a spin-off Form 10 filing,0
+0000830821,"Advanced Mineral Technologies, Inc",,,1000,operating,,12G,2010-07-15,2011-01-03,,,,2011-02-02,4,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001505892,"POW! ENTERTAINMENT, INC.",,,7812,operating,DE,12G,2010-12-10,2011-02-01,,,2011-03-02,2011-03-02,26,other delisting,2017-01-27,1b no information statement in a spin-off Form 10 filing,0
+0001501585,"HUNTINGTON INGALLS INDUSTRIES, INC.",HII,NYSE,3730,operating,DE,12B,2010-10-15,2011-03-16,2011-03-17,CERTNYS,2011-03-24,2011-03-17,64,still filing,,,0
+0001497275,STATE BANK FINANCIAL CORP,,,6022,operating,GA,12G,2010-07-30,2011-03-04,2011-04-13,CERTNAS,2011-03-14,2011-04-13,37,acquired,2018-12-31,1b no information statement in a spin-off Form 10 filing,0
+0001515646,"Innovative Communications Technologies, Inc.",,,6794,other,DE,12G,2011-03-15,2011-03-15,,,,2011-04-14,0,other delisting,2011-07-22,3 never completed (no 10-Q/10-K after),0
+0001502377,Contango Silver & Gold Inc.,CTGO,NYSE,1040,operating,DE,12G,2010-09-29,2010-11-26,,,2011-05-19,2011-05-19,74,still filing,2024-11-08,1b no information statement in a spin-off Form 10 filing,0
+0001499319,China Bright Star Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,10,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499320,China Golden Star Holdings Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,10,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499321,China Highlands Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,9,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499323,China Rising Star Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,9,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499324,Dunhuang Treasures Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,9,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499325,Noble China Holdings Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,10,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499326,Red Jade Holdings Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,10,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001499327,Summer Highlands Ltd,,,6770,operating,D8,12G,2010-08-30,2011-04-25,,,,2011-05-25,9,other delisting,2012-02-08,"4 fund, shell or tracking stock",0
+0001515738,"IGGYSHOUSE.COM, INC.",,,7374,other,DE,12G,2011-03-17,2011-04-26,,,,2011-05-26,0,stopped filing,,3 withdrawn,0
+0001510961,USChina Venture I Inc,,,6770,operating,NV,12G,2011-01-24,2011-04-27,,,,2011-05-27,8,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001510962,USChina Venture II Inc,,,6770,operating,NV,12G,2011-01-24,2011-04-27,,,,2011-05-27,9,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001510295,Marathon Petroleum Corp,MPC,NYSE,2911,operating,DE,12B,2011-01-25,2011-05-26,2011-06-02,CERTNYS,2011-06-22,2011-06-02,62,still filing,,,0
+0001015441,AVAX TECHNOLOGIES INC,,,2836,operating,DE,12G,2011-02-04,2011-05-05,,,,2011-06-04,0,stopped filing,,2 already a reporting company,0
+0001514991,AMC Global Media Inc.,AMCX,Nasdaq,4841,operating,NV,12B,2011-03-17,2011-06-10,2011-06-10,CERTNAS,2011-06-20,2011-06-10,63,still filing,,,0
+0001502943,"Quality Resource Technologies, Inc.",,,3089,other,DE,12G,2010-10-13,2011-05-13,,,,2011-06-12,0,stopped filing,,3 withdrawn,0
+0001501972,"Sanomedics, Inc.",,,3829,operating,DE,12G,2010-10-29,2011-04-28,,,2011-06-13,2011-06-13,23,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001476470,CARBON 612 Corp,,,3829,operating,DE,12G,2010-02-03,2011-01-19,,,2011-06-23,2011-06-23,10,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001065001,"Shearson American REIT, Inc.",,,6770,operating,NV,12G,2010-07-09,2011-04-04,,,2011-07-21,2011-07-21,39,stopped filing,,2 already a reporting company,0
+0001513153,FCA US LLC,,,3711,operating,MI,12G,2011-02-25,2011-07-07,,,2011-07-21,2011-07-21,19,other delisting,2012-02-24,1b no information statement in a spin-off Form 10 filing,0
+0001518510,"Netco Investments, Inc.",,,8742,operating,TX,12G,2011-04-21,2011-06-20,,,2011-07-27,2011-07-27,3,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001470336,"PB Capital International, Inc",,,6770,operating,DE,12G,2009-08-18,2009-10-02,,,2011-08-01,2011-08-01,7,other delisting,2014-03-12,1b no information statement in a spin-off Form 10 filing,0
+0001519751,"Fortune Brands Innovations, Inc.",FBIN,NYSE,2430,operating,DE,12B,2011-05-06,2011-08-31,2011-09-01,CERTNYS,2011-09-02,2011-09-01,61,still filing,2012-10-05,,0
+0001520744,Lumos Networks Corp.,,,4813,operating,DE,12B,2011-05-16,2011-10-17,2011-09-13,CERTNAS,2011-11-04,2011-09-13,25,acquired,2017-11-17,,0
+0001524083,ChatChing Inc.,,,7374,operating,FL,12G,2011-07-14,2011-08-17,,,,2011-09-16,7,other delisting,2014-09-23,1b no information statement in a spin-off Form 10 filing,0
+0001517653,"X-Factor Communications Holdings, Inc.",,,7372,operating,DE,12G,2011-04-08,2011-05-12,,,2011-09-23,2011-09-23,12,other delisting,2013-10-18,1b no information statement in a spin-off Form 10 filing,0
+0001402453,Her Imports,,,7374,operating,NV,12G,2009-10-29,2010-10-26,,,2011-10-05,2011-10-05,50,other delisting,2018-11-13,1b no information statement in a spin-off Form 10 filing,0
+0001524471,Exelis Inc.,,,3669,operating,IN,12B,2011-07-11,2011-10-05,2011-10-05,CERTNYS,2011-10-14,2011-10-05,17,acquired,2015-05-29,,0
+0001524472,Xylem Inc.,XYL,NYSE,3561,operating,IN,12B,2011-07-11,2011-10-05,2011-10-05,CERTNYS,2011-10-13,2011-10-05,62,still filing,2022-12-12,,0
+0001490991,"SBM Financial, Inc.",,,6035,other,MD,12G,2011-09-09,2011-09-09,,,,2011-10-09,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001526877,EP Energy Corp,,,1311,other,DE,12B,2011-08-11,2011-09-19,,,,2011-10-19,0,stopped filing,,3 withdrawn,0
+0001355848,"Kartoon Studios, Inc.",TOON,NYSE,7812,operating,NV,12G,2011-05-04,2011-08-03,,,2011-10-21,2011-10-21,67,still filing,2023-06-23,1b no information statement in a spin-off Form 10 filing,0
+0001528356,Genie Energy Ltd.,GNE,NYSE,4931,operating,DE,12G,2011-08-26,2011-11-14,2011-10-25,CERTNYS,2011-11-15,2011-10-25,63,still filing,2023-06-20,,0
+0001524358,MARRIOTT VACATIONS WORLDWIDE Corp,VAC,NYSE,6531,operating,X1,12B,2011-06-28,2011-10-25,2011-10-26,CERTNYS,2011-11-08,2011-10-26,61,still filing,2020-02-21,,0
+0001526948,AMR Eagle Holding Corp,,,4512,other,,12B,2011-08-11,2011-10-06,,,,2011-11-05,0,stopped filing,,3 withdrawn,0
+0001524421,SpeechFX Inc,,,6794,other,DE,12G,2011-06-28,2011-10-14,,,,2011-11-13,0,stopped filing,,3 withdrawn,0
+0001438533,"Travere Therapeutics, Inc.",TVTX,Nasdaq,2834,operating,CA,12G,2008-06-27,2008-08-26,,,2011-11-14,2011-11-14,89,still filing,,,0
+0001475146,"Total Apparel Group , Inc.",,,5130,operating,NV,12G,2010-09-07,2010-09-07,,,2011-11-17,2011-11-17,1,stopped filing,,5 not shown listed on a US exchange,0
+0001518832,"WPX ENERGY, INC.",,,1311,operating,DE,12B,2011-10-20,2011-12-02,2011-12-02,CERTNYS,2011-12-13,2011-12-02,37,other delisting,2018-07-30,,0
+0001531774,EFACTOR HOLDINGS INC,,,7374,other,NV,12G,2011-11-03,2011-11-03,,,,2011-12-03,0,stopped filing,,3 withdrawn,0
+0001438945,"Strike Axe, Inc",,,6770,operating,DE,12G,2008-07-03,2008-12-03,,,2011-12-06,2011-12-06,21,stopped filing,,"4 fund, shell or tracking stock",0
+0001442711,CYCLONE POWER TECHNOLOGIES INC,,,3621,operating,FL,12G,2011-07-01,2011-11-21,,,2011-12-09,2011-12-09,28,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001429260,"Fortress Biotech, Inc.",FBIO FBIOP,Nasdaq Nasdaq,2834,operating,DE,12G,2011-07-15,2011-09-22,2011-12-15,CERTNAS,2011-09-26,2011-12-15,65,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001528558,"Rouse Properties, LLC",,,6500,operating,,12B,2011-08-29,2011-12-20,2011-12-21,CERTNYS,2011-12-30,2011-12-21,19,acquired,2016-07-06,,0
+0001334126,Guitammer Co,,,3651,operating,NV,12G,2011-04-05,2011-08-25,,,2011-12-23,2011-12-23,23,other delisting,2018-08-24,1b no information statement in a spin-off Form 10 filing,0
+0001530950,"Post Holdings, Inc.",POST,NYSE,2040,operating,MO,12B,2011-09-26,2012-01-25,2012-01-23,CERTNYS,2012-01-27,2012-01-23,61,still filing,2013-01-18,,0
+0001506481,LVFAR Green Technology Corp.,,,6770,operating,DE,12G,2010-12-01,2011-04-28,,,2012-02-01,2012-02-01,19,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001506492,"Nuwellis, Inc.",NUWE,Nasdaq,3845,operating,DE,12B,2011-09-30,2012-02-14,2012-02-14,CERTNAS,2012-02-16,2012-02-14,62,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001532750,"Titan Energy, LLC",,,1381,operating,DE,12B,2011-10-17,2012-02-14,2012-02-14,CERTNYS,2012-02-16,2012-02-14,25,bankrupt,2016-07-28,,0
+0001502966,"Hypha Labs, Inc.",FUNI,OTC,8734,operating,NV,12G,2011-01-12,2011-07-15,,,2012-02-16,2012-02-16,66,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001408146,SCANDIUM INTERNATIONAL MINING CORP.,SCYYF,OTC,1000,operating,A1,12G,2011-05-24,2011-09-15,,,2012-02-22,2012-02-22,68,other delisting,2024-12-04,1b no information statement in a spin-off Form 10 filing,0
+0001294157,"DR. TATTOFF, INC.",,,8090,operating,FL,12G,2011-02-14,2012-01-20,,,2012-03-22,2012-03-22,19,other delisting,2015-06-19,2 already a reporting company,0
+0001452857,STEEL PARTNERS HOLDINGS L.P.,,,3390,operating,DE,12G,2011-12-15,2012-02-07,2012-04-05,CERTNYS,2012-03-27,2012-04-05,59,acquired,2025-04-21,1b no information statement in a spin-off Form 10 filing,0
+0001534701,Phillips 66,PSX,NYSE,2911,operating,DE,12B,2011-11-14,2012-04-05,2012-04-05,CERTNYS,2012-04-17,2012-04-05,59,still filing,,,0
+0000822746,"AMERICAN NOBLE GAS, INC.",,,1381,operating,NV,12G,2011-05-13,2012-04-05,,,2012-04-19,2012-04-19,60,stopped filing,,2 already a reporting company,0
+0001534992,"Fiesta Restaurant Group, Inc.",,,5812,operating,DE,12B,2011-12-09,2012-04-24,2012-04-24,CERTNAS,2012-05-08,2012-04-24,46,acquired,2023-10-30,,0
+0001538046,Monaco Spinco Inc.,,,2780,other,DE,12G,2012-03-20,2012-04-11,,,,2012-05-11,0,other delisting,2012-05-18,3 never completed (no 10-Q/10-K after),0
+0001285550,"ClearPoint Neuro, Inc.",CLPT,Nasdaq,3841,operating,DE,12G,2011-12-28,2012-04-20,,,2012-05-14,2012-05-14,65,still filing,2019-12-06,1b no information statement in a spin-off Form 10 filing,0
+0001518964,"PanAm Terra, Inc.",,,6500,operating,NV,12G,2011-04-29,2012-04-30,,,,2012-05-30,7,other delisting,2013-05-02,1b no information statement in a spin-off Form 10 filing,0
+0001528006,"Physicians Healthcare Management Group, Inc",,,8011,operating,NV,12G,2011-08-15,2012-05-01,,,,2012-05-31,1,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001328910,TRONOX INC,,,2810,operating,DE,12G,2012-04-30,2012-04-30,,,2012-06-04,2012-06-04,1,other delisting,2012-08-13,2 already a reporting company,0
+0001462223,"Nixxy, Inc.",NIXX,Nasdaq,7371,operating,NV,12G,2009-04-27,2009-04-27,,,2012-06-18,2012-06-18,83,acquired,2026-07-01,1b no information statement in a spin-off Form 10 filing,0
+0001547282,"Burger King Worldwide, Inc.",,,5812,operating,DE,12B,2012-04-17,2012-04-17,2012-06-18,CERTNYS,2012-06-25,2012-06-18,10,acquired,2014-12-15,,0
+0001550035,"Republic Financial Indemnity Group, Inc.",,,6351,other,DE,12G,2012-05-23,2012-05-23,,,,2012-06-22,0,stopped filing,,3 withdrawn,0
+0001111741,"DYNARESOURCE, INC.",DYNR,OTC,1000,operating,DE,12G,2008-05-14,2009-05-14,,,2012-06-26,2012-06-26,101,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001544229,"Engility Holdings, Inc.",,,8711,operating,DE,12B,2012-03-29,2012-06-27,2012-06-26,CERTNAS,2012-07-09,2012-06-26,29,acquired,2019-01-14,,0
+0001528930,"Franchise Group, Inc.",,,6794,operating,DE,12G,2012-04-18,2012-06-01,2012-06-28,CERTNAS,2012-06-14,2012-06-28,54,acquired,2019-02-01,1b no information statement in a spin-off Form 10 filing,0
+0001546640,ADT Corp,,,7381,operating,DE,12B,2012-04-10,2012-09-10,2012-08-13,CERTNYS,2012-09-17,2012-08-13,15,acquired,2016-05-02,,0
+0001545158,"Kraft Foods Group, Inc.",,,2000,operating,,12B,2012-04-02,2012-08-16,2012-08-16,CERTNAS,2012-08-31,2012-08-16,12,acquired,2015-07-02,,0
+0001538492,"Laidlaw Energy Group, Inc.",,,4931,operating,NY,12G,2012-01-09,2012-01-09,,,2012-09-21,2012-09-21,1,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001418065,"EQM Technologies & Energy, Inc.",,,2860,operating,DE,12G,2012-06-28,2012-09-04,,,2012-10-03,2012-10-03,9,other delisting,2014-10-29,2 already a reporting company,0
+0001549872,"XURA, INC.",,,7389,operating,DE,12B,2012-06-07,2012-10-10,2012-10-12,CERTNAS,2012-10-12,2012-10-12,17,acquired,2016-08-19,,0
+0001555458,Franklin Credit Management Corp,,,6159,operating,DE,12G,2012-08-13,2012-10-12,,,2012-10-18,2012-10-18,10,acquired,2015-01-21,5 not shown listed on a US exchange,0
+0001543272,"MJ BIOTECH, INC.",,,7370,operating,DE,12G,2012-03-01,2012-04-17,,,2012-10-24,2012-10-24,31,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001431835,"LiverpoolGroup, Inc.",,,6770,operating,OK,12G,2008-07-03,2008-12-03,,,2012-10-29,2012-10-29,21,stopped filing,,"4 fund, shell or tracking stock",0
+0001431837,"Locan, Inc.",,,6770,operating,OK,12G,2008-07-22,2008-07-22,,,2012-10-29,2012-10-29,21,stopped filing,,"4 fund, shell or tracking stock",0
+0001456189,Leatt Corp,LEAT,OTC,3751,operating,NV,12G,2012-04-30,2012-10-09,,,2012-11-14,2012-11-14,59,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001528103,EUROSITE POWER INC.,,,4931,operating,DE,12G,2011-08-16,2011-11-18,,,2012-11-20,2012-11-20,24,other delisting,2016-12-29,5 not shown listed on a US exchange,0
+0001553226,"McGraw-Hill Education, Inc.",,,2731,other,DE,12B,2012-07-11,2012-10-23,,,,2012-11-22,0,stopped filing,,3 withdrawn,0
+0001500904,"Rowl, Inc.",,,7374,operating,NV,12G,2010-09-15,2010-11-09,,,2012-12-05,2012-12-05,23,other delisting,2015-07-23,5 not shown listed on a US exchange,0
+0001551152,AbbVie Inc.,ABBV,NYSE,2834,operating,DE,12B,2012-06-04,2012-11-30,2012-12-05,CERTNYS,2012-12-20,2012-12-05,57,acquired,2019-10-18,,0
+0001555039,Front Yard Residential Corp,,,6500,operating,,12B,2012-09-20,2012-12-05,2012-12-07,CERTNYS,2012-12-28,2012-12-07,33,acquired,2021-01-12,,0
+0001559053,PROTHENA CORP PUBLIC LTD CO,PRTA,Nasdaq,2834,operating,L2,12B,2012-10-01,2012-12-17,2012-12-17,CERTNAS,2012-12-21,2012-12-17,58,still filing,,,0
+0001560385,Liberty Media Corp,FWONA FWONK FWONB,Nasdaq Nasdaq OTC,4833,operating,NV,12B,2012-10-19,2013-01-11,2012-12-21,CERTNAS,2013-01-17,2012-12-21,59,still filing,2016-04-18,,0
+0001000459,GREEN ENERGY GROUP INC.,,,7372,operating,FL,12G,2012-10-05,2012-11-23,,,,2012-12-23,0,stopped filing,,2 already a reporting company,0
+0000859598,SEACOR HOLDINGS INC /NEW/,,,4412,operating,DE,12B,2012-12-17,2012-12-17,,,2013-01-03,2013-01-03,39,acquired,2021-04-16,2 already a reporting company,0
+0001525221,Bristow Group Inc.,VTOL,NYSE,4522,operating,,12B,2012-10-12,2013-01-14,2013-01-15,CERTNYS,2013-02-01,2013-01-15,59,still filing,,,0
+0001293310,"HUMANIGEN, INC",,,2834,operating,DE,12G,2012-06-12,2012-09-12,2013-01-30,CERTNAS,2012-10-05,2013-01-30,48,bankrupt,2015-12-30,1b no information statement in a spin-off Form 10 filing,0
+0001084463,"COIL TUBING TECHNOLOGY, INC.",,,3533,operating,FL,12G,2012-01-23,2012-01-23,,,2013-02-04,2013-02-04,12,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001539894,"Atlas Financial Holdings, Inc.",,,6331,operating,E9,12G,2012-03-26,2012-06-26,2013-02-11,CERTNAS,2012-08-14,2013-02-11,51,other delisting,2019-12-17,1b no information statement in a spin-off Form 10 filing,0
+0001562151,"Crimson Wine Group, Ltd",CWGL,OTC,2080,operating,DE,12G,2012-12-07,2013-01-28,,,2013-02-13,2013-02-13,60,still filing,,5 not shown listed on a US exchange,0
+0001562463,First Internet Bancorp,INBK INBKZ,Nasdaq Nasdaq,6022,operating,IN,12B,2012-11-30,2013-02-11,2013-02-21,CERTNAS,2013-03-11,2013-02-21,56,still filing,2021-10-01,1b no information statement in a spin-off Form 10 filing,0
+0001562039,"CST BRANDS, LLC",,,5500,operating,,12B,2012-11-16,2013-04-04,2013-04-09,CERTNYS,2013-04-11,2013-04-09,19,acquired,2017-06-28,,0
+0001423357,BEAMZ INTERACTIVE INC,,,3651,operating,DE,12G,2012-04-19,2012-07-23,,,2013-04-10,2013-04-10,14,other delisting,2015-04-13,1b no information statement in a spin-off Form 10 filing,0
+0001544227,"Tempest Therapeutics, Inc.",TPST,Nasdaq,2834,operating,DE,12G,2012-04-11,2012-07-05,2013-04-29,CERTNAS,2012-08-14,2013-04-29,61,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001556593,Rithm Capital Corp.,RITM RITM-PA RITM-PB RITM-PC RITM-PD RITM-PE RITM-PF,NYSE NYSE NYSE NYSE NYSE NYSE NYSE,6798,operating,,12B,2013-01-07,2013-04-29,2013-04-30,CERTNYS,2013-05-03,2013-04-30,61,still filing,,,0
+0001567852,Hedgebrook,,,6770,operating,NV,12G,2013-02-19,2013-04-09,,,,2013-05-09,5,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001567892,Keenova Therapeutics plc,,,2834,operating,L2,12B,2013-02-01,2013-06-05,2013-06-11,CERTNYS,2013-06-21,2013-06-11,55,bankrupt,2020-10-13,,0
+0001569329,"Youngevity International, Inc.",,,5961,operating,DE,12G,2013-02-12,2013-05-31,,,2013-06-11,2013-06-11,37,other delisting,2021-02-02,1b no information statement in a spin-off Form 10 filing,0
+0001564708,NEWS CORP,NWSA NWS NWSLL,Nasdaq Nasdaq OTC,2711,operating,DE,12B,2012-12-21,2013-06-13,2013-06-17,CERTNAS,2013-07-03,2013-06-17,54,still filing,,,0
+0001281198,"Wisdom Homes of America, Inc.",,,5211,operating,NV,12G,2013-01-30,2013-03-28,,,2013-06-20,2013-06-20,13,stopped filing,,2 already a reporting company,0
+0001563633,"Archeo, Inc.",,,7389,other,DE,12B,2013-03-14,2013-06-07,,,,2013-07-07,0,stopped filing,,3 withdrawn,0
+0001568385,"Bright Mountain Media, Inc.",BMTM,OTC,7371,operating,FL,12G,2013-01-31,2013-04-12,,,2013-07-09,2013-07-09,61,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001576263,"Mirati Therapeutics, Inc.",,,2834,operating,DE,12B,2013-05-10,2013-07-09,2013-07-11,CERTNAS,2013-07-22,2013-07-11,43,acquired,2024-01-23,1b no information statement in a spin-off Form 10 filing,0
+0001574460,Straight Path Communications Inc.,,,4812,operating,DE,12G,2013-05-06,2013-07-31,2013-07-22,CERTNYS,2013-08-06,2013-07-22,20,acquired,2018-03-06,,0
+0001578086,NewPage Holdings Inc.,,,2621,operating,DE,12G,2013-05-31,2013-07-11,,,2013-07-31,2013-07-31,7,other delisting,2015-01-07,1b no information statement in a spin-off Form 10 filing,0
+0001573516,Murphy USA Inc.,MUSA,NYSE,5500,operating,DE,12B,2013-05-06,2013-08-15,2013-08-14,CERTNYS,2013-08-16,2013-08-14,53,still filing,,,0
+0000893691,MASONITE INTERNATIONAL CORP,,,2430,operating,A1,12B,2013-08-19,2013-08-19,2013-09-05,CERTNYS,2013-09-10,2013-09-05,44,acquired,2024-05-15,2 already a reporting company,0
+0001555074,Altisource Asset Management Corp,,,6500,operating,VI,12G,2012-09-20,2012-12-18,2013-09-10,CERTNYS,2012-12-28,2013-09-10,55,other delisting,2024-09-06,,0
+0001571123,Science Applications International Corp,SAIC,Nasdaq,7373,operating,DE,12B,2013-03-07,2013-09-10,2013-09-10,CERTNYS,2013-09-11,2013-09-10,53,still filing,2024-03-04,,0
+0001398235,"ID Perfumes, Inc.",,,2844,operating,NV,12G,2013-03-14,2013-08-05,,,2013-09-17,2013-09-17,3,stopped filing,,2 already a reporting company,0
+0001575360,"GUE Liquidation Companies, Inc.",,,5960,operating,DE,12B,2013-04-30,2013-09-30,2013-09-30,CERTNAS,2013-11-01,2013-09-30,24,bankrupt,2019-06-05,,0
+0001521549,"BLACKCRAFT CULT, INC.",,,2330,operating,NV,12G,2013-02-11,2013-05-06,,,2013-10-03,2013-10-03,17,stopped filing,,5 not shown listed on a US exchange,0
+0001563665,"Harvard Apparatus Regenerative Technology, Inc.",HRGN,OTC,3841,operating,DE,12B,2013-07-31,2013-10-11,2013-10-16,CERTNAS,2013-10-31,2013-10-16,54,still filing,2017-12-07,,0
+0001574085,Braemar Hotels & Resorts Inc.,BHR BHR-PB BHR-PD,NYSE NYSE NYSE,6798,operating,MD,12B,2013-06-17,2013-10-23,2013-10-29,CERTNYS,2013-11-12,2013-10-29,61,still filing,,,0
+0001327467,Celator Pharmaceuticals Inc,,,2834,operating,,12G,2012-11-13,2013-03-19,2013-11-07,CERTNAS,2013-04-18,2013-11-07,15,acquired,2016-07-12,1b no information statement in a spin-off Form 10 filing,0
+0001579241,Allegion plc,ALLE,NYSE,7381,operating,L2,12B,2013-06-17,2013-11-12,2013-11-13,CERTNYS,2013-11-15,2013-11-13,52,still filing,2017-10-03,,0
+0001552719,"Embarr Downs, Inc.",,,7948,operating,,12G,2013-09-18,2013-12-04,,,2013-12-09,2013-12-09,5,other delisting,2015-01-20,1b no information statement in a spin-off Form 10 filing,0
+0001587732,"ONE Gas, Inc.",OGS,NYSE,4924,operating,OK,12B,2013-10-01,2014-01-10,2014-01-07,CERTNYS,2014-01-14,2014-01-07,54,still filing,,,0
+0001579471,Invitation Homes,,,6798,operating,,12B,2013-10-31,2014-01-13,2014-01-16,CERTNYS,2014-01-21,2014-01-16,16,acquired,2017-11-16,,0
+0001579684,"USA TODAY Co., Inc.",TDAY,NYSE,2711,operating,DE,12B,2013-09-27,2013-11-08,2014-01-29,CERTNYS,2014-02-07,2014-01-29,54,still filing,2021-06-16,,0
+0001591877,Sizmek Inc.,,,7310,operating,DE,12B,2013-11-22,2014-02-04,2014-01-30,CERTNAS,2014-02-07,2014-01-30,13,acquired,2016-09-27,,0
+0001587523,Knowles Corp,KN,NYSE,3651,operating,DE,12B,2013-09-30,2014-02-06,2014-02-06,CERTNYS,2014-02-14,2014-02-06,52,acquired,2025-04-30,,0
+0001593654,Hess Retail Corp,,,5500,other,DE,12B,2014-01-08,2014-01-08,,,,2014-02-07,0,stopped filing,,3 withdrawn,0
+0001593251,"Ruby Gold, Inc.",,,1040,other,CA,12G,2014-01-14,2014-01-14,,,,2014-02-13,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001339256,"Hot Mamas Foods, Inc.",,,2090,operating,DE,12G,2013-06-18,2013-11-15,,,2014-02-19,2014-02-19,5,other delisting,2014-07-22,2 already a reporting company,0
+0000799288,"LANDS' END, INC.",LE,Nasdaq,5651,operating,DE,12B,2013-12-06,2014-03-17,2014-03-17,CERTNAS,2014-03-20,2014-03-17,51,still filing,2014-06-13,2 already a reporting company,0
+0001583771,"Hepion Pharmaceuticals, Inc.",HEPA CTRVP,OTC OTC,2834,operating,DE,12G,2013-08-08,2014-02-06,,,2014-03-20,2014-03-20,60,still filing,2025-07-22,5 not shown listed on a US exchange,0
+0001600486,RED LOBSTER SEAFOOD CO.,,,5812,other,FL,12B,2014-03-10,2014-03-10,,,,2014-04-09,0,stopped filing,,3 withdrawn,0
+0001593538,Navient LLC,,,6211,operating,DE,12B,2013-12-06,2014-04-10,2014-04-10,CERTNAS,2014-04-16,2014-04-10,51,still filing,2017-03-14,,0
+0001590584,Civeo Corp,CVEO,NYSE,7000,operating,A1,12B,2013-12-12,2014-05-08,2014-05-06,CERTNYS,2014-05-14,2014-05-06,51,acquired,2015-07-20,,0
+0001594686,WASHINGTON PRIME GROUP INC.,,,6798,operating,,12B,2013-12-24,2014-04-21,2014-05-06,CERTNYS,2014-05-20,2014-05-06,32,other delisting,2015-05-13,,0
+0001559356,Biostax Corp.,,,2834,operating,FL,12G,2013-04-22,2014-02-07,,,2014-05-07,2014-05-07,53,other delisting,2025-02-20,5 not shown listed on a US exchange,0
+0001591517,Time Inc.,,,2721,operating,DE,12B,2013-11-22,2014-05-08,2014-05-09,CERTNYS,2014-05-14,2014-05-09,17,acquired,2018-01-31,,0
+0001590717,"CareTrust REIT, Inc.",CTRE,NYSE,6798,operating,MD,12B,2013-11-07,2014-05-13,2014-05-13,CERTNAS,2014-05-16,2014-05-13,53,still filing,2022-05-20,,0
+0001583107,"Theravance Biopharma, Inc.",,,2834,operating,CA,12B,2013-08-01,2014-05-07,2014-05-14,CERTNAS,2014-06-03,2014-05-14,51,acquired,2026-09-23,,0
+0001413837,First Foundation Inc.,,,6022,operating,CA,12G,2013-10-17,2013-12-10,2014-05-21,CERTNAS,2014-03-27,2014-05-21,54,still filing,2023-08-21,1b no information statement in a spin-off Form 10 filing,0
+0001522767,MARIMED INC.,MRMD,OTC,2833,operating,DE,12G,2011-06-09,2012-02-13,,,2014-05-29,2014-05-29,67,still filing,,5 not shown listed on a US exchange,0
+0001599617,DNOW Inc.,DNOW,NYSE,3533,operating,DE,12B,2014-02-26,2014-05-01,,,2014-05-30,2014-05-30,53,still filing,2022-05-26,,0
+0001598428,Metallus Inc.,MTUS,NYSE,3312,operating,OH,12B,2014-02-11,2014-05-30,2014-06-05,CERTNYS,2014-06-13,2014-06-05,50,still filing,,,0
+0001453353,WIND POWER HOLDINGS INC,,,3510,other,DE,12B,2014-02-12,2014-05-12,,,,2014-06-11,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001597672,RAYONIER ADVANCED MATERIALS INC.,RYAM,NYSE,2611,operating,DE,12B,2014-01-29,2014-05-29,2014-06-11,CERTNYS,2014-06-18,2014-06-11,51,still filing,2019-08-15,,0
+0001532930,Seventy Seven Energy Inc.,,,1389,operating,OK,12B,2014-03-17,2014-06-16,2014-06-16,CERTNYS,2014-06-17,2014-06-16,14,bankrupt,2016-06-07,2 already a reporting company,0
+0001042074,"CymaBay Therapeutics, Inc.",,,2834,operating,DE,12G,2013-08-12,2013-11-22,2014-06-17,CERTNAS,2013-11-29,2014-06-17,44,acquired,2024-03-22,1b no information statement in a spin-off Form 10 filing,0
+0001548082,"THREE FORKS, INC.",,,1381,operating,CO,12G,2013-08-30,2014-04-08,,,2014-06-18,2014-06-18,12,other delisting,2015-03-30,1b no information statement in a spin-off Form 10 filing,0
+0001604532,"American Realty Capital Centers, Inc.",,,6512,other,MD,12B,2014-04-04,2014-05-19,,,,2014-06-18,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001597503,NorthStar Asset Management Group Inc.,,,6500,operating,DE,12B,2014-02-05,2014-06-25,2014-06-25,CERTNYS,2014-07-01,2014-06-25,11,acquired,2017-01-11,,0
+0001452164,"Beta Music Group, Inc.",,,3652,operating,FL,12G,2013-12-31,2014-06-25,,,2014-06-27,2014-06-27,10,other delisting,2018-03-13,2 already a reporting company,0
+0000870385,CAROLINA FINANCIAL CORP,,,6022,operating,,12G,2014-02-26,2014-04-01,2014-06-30,CERTNAS,2014-07-18,2014-06-30,26,acquired,2020-05-01,,0
+0001310527,TELIX QSAM INC.,,,2842,operating,DE,12G,2014-02-19,2014-06-04,,,2014-07-02,2014-07-02,43,acquired,2024-05-02,2 already a reporting company,0
+0001589094,"RIGHTSIDE GROUP, LTD.",,,7389,operating,DE,12B,2014-01-13,2014-07-14,2014-07-14,CERTNAS,2014-08-04,2014-07-14,12,acquired,2017-07-28,,0
+0001594590,PARAGON OFFSHORE PLC,,,1381,operating,X0,12B,2014-05-23,2014-07-14,2014-07-16,CERTNYS,2014-07-22,2014-07-16,13,other delisting,2016-01-06,,0
+0001593195,Tribune Publishing Co,,,2711,operating,DE,12B,2013-12-09,2014-07-21,2014-07-21,CERTNYS,2014-07-25,2014-07-21,30,other delisting,2016-06-17,,0
+0001583813,QEP Field Services Co,,,4922,other,DE,12B,2014-06-26,2014-06-26,,,,2014-07-26,0,stopped filing,,3 withdrawn,0
+0001245791,"GI DYNAMICS, INC.",,,3841,operating,DE,12G,2014-04-30,2014-07-03,,,2014-08-01,2014-08-01,32,acquired,2021-07-21,1b no information statement in a spin-off Form 10 filing,0
+0001576778,Yinghong Guangda Technology Ltd,,,7389,operating,DE,12G,2013-05-14,2014-01-10,,,2014-09-08,2014-09-08,15,bankrupt,2018-01-26,1b no information statement in a spin-off Form 10 filing,0
+0001601548,"V2X, Inc.",VVX,NYSE,8744,operating,IN,12B,2014-03-10,2014-09-08,2014-09-08,CERTNYS,2014-09-16,2014-09-08,50,still filing,,,0
+0001609702,"CDK Global, Inc.",,,7389,operating,DE,12B,2014-06-10,2014-09-18,2014-09-17,CERTNAS,2014-09-19,2014-09-17,32,acquired,2022-07-06,,0
+0001603480,TCW Direct Lending LLC,,,,operating,DE,12G,2014-04-18,2014-06-17,,,2014-09-25,2014-09-25,55,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001382574,"Scienture Holdings, Inc.",SCNX,Nasdaq,2834,operating,DE,12G,2014-06-11,2014-09-05,,,2014-09-26,2014-09-26,58,still filing,,2 already a reporting company,0
+0001601046,"Keysight Technologies, Inc.",KEYS,NYSE,3823,operating,DE,12B,2014-03-05,2014-09-30,2014-10-02,CERTNYS,2014-10-07,2014-10-02,49,still filing,,,0
+0001606757,"Kimball Electronics, Inc.",KE,Nasdaq,3672,operating,IN,12B,2014-05-12,2014-10-06,2014-10-06,CERTNAS,2014-10-07,2014-10-06,49,still filing,,,0
+0001609253,California Resources Corp,CRC,NYSE,1311,operating,DE,12B,2014-06-05,2014-10-14,2014-10-14,CERTNYS,2014-10-22,2014-10-14,49,bankrupt,2020-07-16,,0
+0001606498,"AVANOS MEDICAL, INC.",,,3842,operating,DE,12B,2014-05-06,2014-10-15,2014-10-15,CERTNYS,2014-10-21,2014-10-15,48,acquired,2026-07-27,,0
+0001529864,"Enova International, Inc.",ENVA,NYSE,6141,operating,DE,12B,2014-07-31,2014-10-22,2014-10-22,CERTNYS,2014-10-29,2014-10-22,52,still filing,,,0
+0001610114,New Senior Investment Group Inc.,,,6798,operating,NY,12B,2014-06-16,2014-10-16,2014-10-23,CERTNYS,2014-11-12,2014-10-23,28,acquired,2021-09-21,,0
+0001604738,Ashford Inc.,,,8742,operating,TX,12B,2014-04-07,2014-10-30,2014-11-03,CERTNYS,2014-11-06,2014-11-03,44,acquired,2019-11-07,,0
+0001582054,MILLENNIUM HEALTHCARE INC.,,,5047,operating,DE,12G,2013-07-25,2014-08-22,,,2014-11-04,2014-11-04,19,bankrupt,2016-03-01,1b no information statement in a spin-off Form 10 filing,0
+0001617898,KLX Inc.,,,3720,operating,DE,12B,2014-08-29,2014-11-26,2014-11-26,CERTNAS,2014-12-12,2014-11-26,20,acquired,2018-10-09,,0
+0000726513,TRIBUNE MEDIA CO,,,4833,operating,DE,12B,2014-09-22,2014-12-01,2014-12-02,CERTNYS,2014-12-11,2014-12-02,19,acquired,2019-09-19,2 already a reporting company,0
+0001611547,Urban Edge Properties,UE,NYSE,6500,operating,MD,12B,2014-06-26,2014-12-11,2014-12-22,CERTNYS,2014-12-31,2014-12-22,50,still filing,,,0
+0000921114,"Armata Pharmaceuticals, Inc.",ARMP,NYSE,2836,operating,WA,12G,2013-12-16,2014-11-17,,,2014-12-24,2014-12-24,60,still filing,,2 already a reporting company,0
+0001616741,"PATRIOT TRANSPORTATION HOLDING, INC.",,,4210,operating,FL,12B,2014-08-22,2014-12-31,2015-01-06,CERTNAS,2015-02-02,2015-01-06,37,acquired,2023-12-21,,0
+0001616000,"Xenia Hotels & Resorts, Inc.",XHR,NYSE,7011,operating,FL,12B,2014-08-11,2015-01-09,2015-01-16,CERTNYS,2015-01-23,2015-01-16,49,still filing,,,0
+0001091326,"BIOMOLECULAR LIFE HOLDINGS, INC.",BIOM,OTC,2834,operating,DE,12G,2014-06-20,2014-10-01,,,2015-01-22,2015-01-22,5,other delisting,2018-08-15,2 already a reporting company,0
+0001627562,Federal-Mogul Motorparts Corp,,,,other,DE,12B,2014-12-24,2014-12-24,,,,2015-01-23,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001616318,Vista Outdoor Inc.,,,3480,operating,DE,12B,2014-08-13,2015-01-16,,,2015-01-28,2015-01-28,40,bankrupt,2024-11-27,5 not shown listed on a US exchange,0
+0001623595,"Atlas Energy Group, LLC",,,1311,operating,DE,12B,2014-11-05,2015-01-30,2015-02-06,CERTNYS,2015-02-09,2015-02-06,16,other delisting,2016-04-04,,0
+0001392902,"Endurance Exploration Group, Inc.",,,1000,operating,NV,12G,2014-10-14,2015-01-30,,,2015-02-09,2015-02-09,26,other delisting,2019-01-03,2 already a reporting company,0
+0001620393,"NexPoint Residential Trust, Inc.",NXRT,NYSE,6798,operating,MD,12B,2014-09-29,2015-03-12,2015-03-17,CERTNYS,2015-03-19,2015-03-17,48,still filing,,,0
+0001620280,Uniti Group LLC,,,6798,operating,MD,12B,2014-10-24,2015-03-25,2015-03-25,CERTNAS,2015-03-26,2015-03-25,48,other delisting,2017-01-03,,0
+0001559998,"Gaucho Group Holdings, Inc.",,,6552,operating,DE,12G,2014-05-14,2014-12-12,,,2015-04-16,2015-04-16,45,bankrupt,2024-11-12,5 not shown listed on a US exchange,0
+0001326706,"ENvue Medical, Inc.",FEED,OTC,3842,operating,DE,12G,2015-02-09,2015-02-09,,,2015-04-17,2015-04-17,55,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001622620,Lynden Energy Corp.,,,1311,operating,A1,12G,2014-10-29,2015-02-10,,,2015-04-24,2015-04-24,7,acquired,2016-05-18,5 not shown listed on a US exchange,0
+0001254699,"QVC Group, Inc.",QVCG,Nasdaq,5961,operating,DE,12G,2015-03-30,2015-03-30,,,2015-05-13,2015-05-13,48,bankrupt,2026-04-17,2 already a reporting company,0
+0001563915,"ICON VAPOR, INC.",,,2111,operating,,12G,2014-09-16,2015-04-23,,,2015-05-15,2015-05-15,6,stopped filing,,5 not shown listed on a US exchange,0
+0001077866,LOOKSMART LTD,,,7374,operating,DE,12G,2015-04-23,2015-04-23,,,2015-05-28,2015-05-28,2,other delisting,2015-10-28,2 already a reporting company,0
+0001632790,"ENERGIZER HOLDINGS, INC.",ENR,NYSE,3690,operating,MO,12B,2015-02-06,2015-05-27,2015-05-28,CERTNYS,2015-06-02,2015-05-28,46,still filing,2022-01-18,,0
+0001629995,"Columbia Pipeline Group, Inc.",,,4922,operating,DE,12B,2015-02-06,2015-06-02,2015-06-02,CERTNYS,2015-06-05,2015-06-02,8,acquired,2016-07-01,,0
+0001632127,"Cable One, Inc.",CABO,NYSE,4841,operating,DE,12B,2015-02-27,2015-06-04,2015-06-05,CERTNYS,2015-06-11,2015-06-05,49,still filing,,,0
+0001620546,Baxalta Inc,,,2834,operating,DE,12B,2014-12-10,2015-06-05,2015-06-09,CERTNYS,2015-06-23,2015-06-09,4,acquired,2016-06-03,,0
+0001630805,"Babcock & Wilcox Enterprises, Inc.",BW BW-PA,NYSE NYSE,3433,operating,DE,12B,2015-03-16,2015-06-09,2015-06-09,CERTNYS,2015-06-17,2015-06-09,52,still filing,2025-12-05,,0
+0001633931,"QXO Insulation, LLC",,,1700,operating,,12B,2015-03-04,2015-06-08,2015-06-10,CERTNYS,2015-07-06,2015-06-10,45,acquired,2026-07-01,,0
+0001637761,SeaSpine Holdings Corp,,,3841,operating,DE,12B,2015-04-01,2015-06-09,2015-06-10,CERTNAS,2015-06-19,2015-06-10,31,acquired,2023-01-05,,0
+0001635718,Gannett Media Corp.,,,2711,operating,DE,12B,2015-03-12,2015-06-12,2015-06-12,CERTNYS,2015-06-18,2015-06-12,18,acquired,2019-11-20,,0
+0001627223,Chemours Co,CC,NYSE,2800,operating,DE,12B,2014-12-18,2015-06-05,2015-06-15,CERTNYS,2015-06-18,2015-06-15,48,still filing,,,0
+0001633917,"PayPal Holdings, Inc.",PYPL,Nasdaq,7389,operating,,12B,2015-02-25,2015-06-26,2015-06-29,CERTNAS,2015-07-01,2015-06-29,46,still filing,,,0
+0000844887,DIAMONDHEAD CASINO CORP,,,7011,operating,DE,12G,2015-03-31,2015-06-24,,,2015-07-02,2015-07-02,41,bankrupt,2025-08-04,2 already a reporting company,0
+0001633978,Lumentum Holdings Inc.,LITE,Nasdaq,3669,operating,DE,12B,2015-02-26,2015-07-14,2015-07-17,CERTNAS,2015-08-03,2015-07-17,49,still filing,,,0
+0001639947,"Care Capital Properties, Inc.",,,6798,operating,DE,12B,2015-04-23,2015-07-30,2015-07-30,CERTNYS,2015-07-31,2015-07-30,11,acquired,2017-08-17,,0
+0001626115,PJT Partners Inc.,PJT,NYSE,6282,operating,DE,12B,2015-03-04,2015-09-03,2015-09-02,CERTNYS,2015-09-17,2015-09-02,45,still filing,2018-10-09,,0
+0001641991,"SPX FLOW, Inc.",,,3540,operating,DE,12B,2015-05-14,2015-09-08,2015-09-09,CERTNYS,2015-09-28,2015-09-09,28,other delisting,2021-05-12,,0
+0001617227,"J. Alexander's Holdings, Inc.",,,5812,operating,TN,12B,2015-06-25,2015-09-09,2015-09-10,CERTNYS,2015-09-17,2015-09-10,27,acquired,2021-09-30,,0
+0001624794,"CSW INDUSTRIALS, INC.",CSW,NYSE,2891,operating,DE,12B,2015-06-17,2015-09-09,2015-09-10,CERTNAS,2015-09-16,2015-09-10,45,still filing,2025-06-06,,0
+0001636519,MSG Knickerbockers Corp.,MSGK MSGS,NYSE NYSE,7990,operating,NV,12B,2015-03-27,2015-09-11,2015-09-11,CERTNYS,2015-09-21,2015-09-11,45,still filing,,,0
+0001645590,Hewlett Packard Enterprise Co,HPE HPE-PC,NYSE NYSE,3570,operating,DE,12B,2015-07-01,2015-10-07,2015-10-07,CERTNYS,2015-10-13,2015-10-07,44,still filing,,,0
+0001650132,"Four Corners Property Trust, Inc.",FCPT,NYSE,6798,operating,MD,12B,2015-08-11,2015-10-21,2015-10-20,CERTNYS,2015-10-27,2015-10-20,45,still filing,,,0
+0001635881,Exterran Corp,,,7359,operating,DE,12B,2015-03-13,2015-10-20,2015-10-21,CERTNYS,2015-10-26,2015-10-21,30,acquired,2022-10-13,,0
+0001642122,"Associated Capital Group, Inc.",ACGP,OTC,6211,operating,DE,12B,2015-05-12,2015-10-30,2015-10-27,CERTNYS,2015-11-25,2015-10-27,40,other delisting,2025-08-25,,0
+0001521222,China Xingbang Industry Group Inc.,,,7389,operating,NV,12G,2011-06-06,2011-10-13,,,2015-10-28,2015-10-28,23,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001634519,"American Capital Income, Ltd.",,,,other,MD,12B,2015-09-30,2015-09-30,,,,2015-10-30,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001619558,MEC Inc,,,7389,operating,WY,12G,2014-10-27,2015-09-24,,,2015-11-02,2015-11-02,10,stopped filing,,5 not shown listed on a US exchange,0
+0001646383,CSRA Inc.,,,7373,operating,NV,12B,2015-07-10,2015-11-06,2015-11-03,CERTNYS,2015-11-19,2015-11-03,10,acquired,2018-04-04,,0
+0001175442,EZTD Inc,,,6211,operating,DE,12G,2014-09-15,2015-10-07,,,2015-11-30,2015-11-30,5,other delisting,2017-09-07,2 already a reporting company,0
+0001635965,4M Carbon Fiber Corp.,,,7374,operating,DE,12G,2015-03-17,2015-10-08,,,2015-12-02,2015-12-02,22,other delisting,2020-09-11,1b no information statement in a spin-off Form 10 filing,0
+0001586468,"Baristas Coffee Company, Inc.",,,5810,operating,NV,12G,2014-07-22,2015-07-24,,,2015-12-16,2015-12-16,9,other delisting,2017-03-15,5 not shown listed on a US exchange,0
+0001646775,"Aabaco Holdings, Inc.",,,,other,DE,12B,2015-11-16,2015-11-16,,,,2015-12-16,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001642380,Insight Molecular Diagnostics Inc.,IMDX,Nasdaq,2835,operating,CA,12B,2015-10-07,2015-12-29,2015-12-28,CERTNYS,2016-01-04,2015-12-28,51,still filing,2021-03-05,,0
+0001653442,PF HOSPITALITY GROUP INC.,,,5812,other,NV,12G,2015-09-23,2015-12-02,,,,2016-01-01,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001609319,THAT'S EATERTAINMENT CORP.,,,5810,operating,NV,12G,2014-05-29,2014-11-03,,,2016-01-07,2016-01-07,8,other delisting,2017-11-13,5 not shown listed on a US exchange,0
+0001644440,GCP Applied Technologies Inc.,,,2800,operating,DE,12B,2015-08-05,2016-01-14,2016-01-14,CERTNYS,2016-01-20,2016-01-14,28,acquired,2022-09-27,,0
+0001619174,BLOCKHOLD CAPITAL CORP,,,7374,operating,NV,12G,2014-09-25,2014-12-30,,,2016-01-25,2016-01-25,14,other delisting,2019-02-21,1b no information statement in a spin-off Form 10 filing,0
+0001654642,"Muzinich Capital, Inc.",,,,other,DE,12G,2015-10-02,2015-12-30,,,,2016-01-29,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001650962,"Welbilt, Inc.",,,3580,operating,DE,12B,2015-09-01,2016-02-10,2016-02-09,CERTNYS,2016-02-18,2016-02-09,27,acquired,2022-07-29,,0
+0001343465,Sun Pacific Holding Corp.,SNPW,OTC,7310,operating,NV,12G,2015-10-13,2016-02-05,,,2016-02-25,2016-02-25,38,other delisting,2024-07-15,1b no information statement in a spin-off Form 10 filing,0
+0001648893,Nuvectra Corp,,,3841,operating,DE,12B,2015-07-30,2016-02-24,2016-03-01,CERTNAS,2016-03-18,2016-03-01,15,bankrupt,2019-11-13,,0
+0001655075,"Armstrong Flooring, Inc.",,,3089,operating,PA,12B,2015-10-08,2016-03-11,2016-03-14,CERTNYS,2016-03-15,2016-03-14,26,bankrupt,2022-05-12,,0
+0001633430,"Gaia International, Inc.",,,7841,other,CO,12B,2015-02-20,2016-02-17,,,,2016-03-18,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001614466,Kibush Capital Corp,,,1400,operating,NV,12G,2014-07-29,2015-08-05,,,2016-03-23,2016-03-23,35,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001650445,Quorum Health Corp,,,8062,operating,DE,12B,2015-09-04,2016-04-01,2016-04-01,CERTNYS,2016-04-08,2016-04-01,18,bankrupt,2020-04-07,,0
+0001656239,"Pinnacle Entertainment, Inc.",,,7011,operating,DE,12B,2015-12-22,2016-04-11,2016-04-06,CERTNAS,2016-04-12,2016-04-06,10,acquired,2018-10-15,,0
+0001661458,"Highlands REIT, Inc.",,,6798,operating,MD,12B,2015-12-23,2016-04-13,,,2016-04-14,2016-04-14,44,still filing,,5 not shown listed on a US exchange,0
+0001660156,Worldwide Specialty Chemicals Inc.,,,5160,operating,DE,12G,2015-12-28,2016-03-23,,,2016-04-15,2016-04-15,16,other delisting,2020-04-17,1b no information statement in a spin-off Form 10 filing,0
+0001644949,"Vistana Signature Experiences, Inc.",,,7011,other,DE,12B,2015-06-16,2016-03-17,,,2016-04-19,2016-04-19,0,other delisting,2016-05-12,3 withdrawn,0
+0001653477,Ingevity Corp,NGVT,NYSE,2800,operating,DE,12B,2015-10-06,2016-04-25,2016-04-25,CERTNYS,2016-04-26,2016-04-25,43,still filing,,,0
+0001404624,"Affinion Group Holdings, Inc.",,,7389,operating,DE,12G,2016-01-29,2016-04-01,,,2016-04-28,2016-04-28,14,other delisting,2019-04-15,2 already a reporting company,0
+0001563922,Greenbacker Renewable Energy Co LLC,,,4911,operating,DE,12G,2016-04-19,2016-04-19,,,2016-04-29,2016-04-29,47,still filing,,2 already a reporting company,0
+0001631129,"ASB Hawaii, Inc.",,,6035,other,HI,12B,2015-03-30,2016-04-01,,,,2016-05-01,0,stopped filing,,3 withdrawn,0
+0001641129,"LookSmart Group, Inc.",,,7374,operating,NV,12G,2015-05-04,2015-10-16,,,2016-05-06,2016-05-06,6,other delisting,2017-03-24,5 not shown listed on a US exchange,0
+0001659166,Fortive Corp,FTV,NYSE,3823,operating,DE,12B,2015-12-03,2016-05-05,2016-05-19,CERTNYS,2016-06-01,2016-05-19,42,acquired,2021-07-02,,0
+0001667313,"Zedge, Inc.",ZDGE,NYSE,7372,operating,DE,12G,2016-03-08,2016-06-01,2016-05-20,CERTNYS,2016-06-09,2016-05-20,44,still filing,,,0
+0001657853,"HERTZ GLOBAL HOLDINGS, INC",HTZWW HTZ,Nasdaq Nasdaq,7510,operating,DE,12B,2015-12-21,2016-06-02,2016-06-06,CERTNYS,2016-06-17,2016-06-06,43,bankrupt,2020-05-26,,0
+0001653821,CEN BIOTECH INC,,,2834,operating,Z4,12B,2015-09-23,2016-04-12,,,2016-06-08,2016-06-08,32,other delisting,2023-04-12,5 not shown listed on a US exchange,0
+0001661920,Lonestar Resources US Inc.,,,1311,operating,TX,12B,2015-12-31,2016-06-09,2016-06-30,CERTNAS,2016-07-05,2016-06-30,27,bankrupt,2020-10-01,1b no information statement in a spin-off Form 10 filing,0
+0001630391,VW WIN CENTURY INC.,,,3630,operating,IL,12B,2015-01-21,2015-03-23,,,2016-07-07,2016-07-07,11,other delisting,2019-08-29,5 not shown listed on a US exchange,0
+0000772370,NEW COLOMBIA RESOURCES INC,,,1220,operating,DE,12G,2015-06-17,2015-06-17,,,2016-07-11,2016-07-11,0,stopped filing,,2 already a reporting company,0
+0001671584,Aptevo Therapeutics Inc.,APVO,Nasdaq,2834,operating,DE,12B,2016-04-15,2016-07-13,2016-07-14,CERTNAS,2016-08-02,2016-07-14,45,still filing,,,0
+0001671534,Vertiv Co.,,,3585,other,DE,12B,2016-04-12,2016-06-17,,,,2016-07-17,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001283810,ATLAS AMERICA SERIES 25-2004 (A) L.P.,,,1311,operating,,12G,2005-04-29,2005-07-14,,,2016-07-28,2016-07-28,36,bankrupt,2016-07-28,1b no information statement in a spin-off Form 10 filing,0
+0001294208,ATLAS AMERICA SERIES 25-2004 (B) L.P.,,,1311,operating,,12G,2005-04-29,2005-07-14,,,2016-07-28,2016-07-28,36,bankrupt,2016-07-28,1b no information statement in a spin-off Form 10 filing,0
+0001335236,Atlas America Public #15-2005 (A) L.P.,,,1311,operating,,12G,2006-04-28,2006-04-28,,,2016-07-28,2016-07-28,36,bankrupt,2016-07-28,1b no information statement in a spin-off Form 10 filing,0
+0001342514,Atlas America Series 26-2005 L.P.,,,1311,operating,,12G,2006-04-28,2006-04-28,,,2016-07-28,2016-07-28,36,bankrupt,2016-07-28,1b no information statement in a spin-off Form 10 filing,0
+0001379763,Atlas America Series 27-2006 L.P.,,,1311,operating,DE,12G,2007-04-30,2007-08-03,,,2016-07-28,2016-07-28,36,bankrupt,2016-07-28,5 not shown listed on a US exchange,0
+0001531266,"Elio Motors, Inc.",,,3711,other,DE,12B,2016-07-25,2016-07-25,,,,2016-08-24,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001531272,Ocean Thermal Energy Corp,,,4911,operating,DE,12G,2016-01-19,2016-07-27,,,2016-08-30,2016-08-30,2,other delisting,2016-12-08,1b no information statement in a spin-off Form 10 filing,0
+0001673985,AdvanSix Inc.,ASIX,NYSE,2821,operating,DE,12B,2016-05-12,2016-09-07,2016-09-06,CERTNYS,2016-09-15,2016-09-06,41,still filing,,,0
+0001659910,"Save-A-Lot, Inc.",,,5411,other,DE,12B,2016-01-07,2016-08-08,,,,2016-09-07,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001660690,"Versum Materials, Inc.",,,2890,operating,DE,12B,2015-12-18,2016-09-12,2016-09-12,CERTNYS,2016-09-15,2016-09-12,12,acquired,2019-04-04,,0
+0001677761,"Parkway, Inc.",,,6798,operating,MD,12B,2016-07-01,2016-09-20,2016-09-15,CERTNYS,2016-09-28,2016-09-15,5,acquired,2017-10-12,,0
+0001669811,"Donnelley Financial Solutions, Inc.",DFIN,NYSE,7380,operating,DE,12B,2016-03-31,2016-09-20,2016-09-16,CERTNYS,2016-09-23,2016-09-16,41,still filing,,,0
+0001669812,"LSC Communications, Inc.",,,2750,operating,DE,12B,2016-03-31,2016-09-20,2016-09-16,CERTNYS,2016-09-23,2016-09-16,19,acquired,2020-01-14,,0
+0001670541,Adient plc,ADNT,NYSE,3714,operating,L2,12B,2016-04-27,2016-09-26,2016-09-27,CERTNYS,2016-10-03,2016-09-27,46,still filing,,,0
+0001678043,"C2 Aviation Capital, Inc.",,,7359,other,DE,12B,2016-06-30,2016-08-31,,,,2016-09-30,0,stopped filing,,3 withdrawn,0
+0001651407,"Checkpoint Therapeutics, Inc.",,,2834,operating,DE,12G,2015-09-08,2016-08-19,,,2016-10-03,2016-10-03,36,acquired,2025-05-30,1b no information statement in a spin-off Form 10 filing,0
+0001673358,"Yum China Holdings, Inc.",YUMC,NYSE,5812,operating,DE,12B,2016-05-04,2016-10-06,2016-10-05,CERTNYS,2016-10-11,2016-10-05,41,still filing,2017-11-07,,0
+0001675149,Alcoa Corp,AA,NYSE,3334,operating,DE,12B,2016-06-29,2016-10-11,2016-10-12,CERTNYS,2016-10-19,2016-10-12,41,still filing,,,0
+0001679273,"Lamb Weston Holdings, Inc.",LW,NYSE,2030,operating,DE,12B,2016-07-13,2016-10-17,2016-10-12,CERTNYS,2016-10-26,2016-10-12,40,still filing,,,0
+0001670869,"Rocky Mountain High Brands, Inc.",,,2080,operating,NV,12G,2016-04-14,2016-09-29,,,2016-10-13,2016-10-13,18,other delisting,2021-09-22,1b no information statement in a spin-off Form 10 filing,0
+0001677203,"QUALITY CARE PROPERTIES, INC.",,,6798,operating,MD,12B,2016-06-17,2016-10-13,2016-10-13,CERTNYS,2016-10-14,2016-10-13,8,acquired,2018-07-27,,0
+0001024075,POWER EFFICIENCY CORP,,,4932,operating,DE,12G,2016-08-11,2016-08-11,,,2016-10-14,2016-10-14,1,stopped filing,,2 already a reporting company,0
+0001634452,AB Private Credit Investors Corp,,,,operating,NY,12G,2016-05-05,2016-07-01,,,2016-10-24,2016-10-24,41,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001677703,CONDUENT Inc,CNDT,Nasdaq,7389,operating,NY,12B,2016-06-30,2016-11-08,2016-11-08,CERTNYS,2016-11-14,2016-11-08,41,still filing,2019-12-20,,0
+0001679049,"International Seaways, Inc.",INSW,NYSE,4400,operating,1T,12B,2016-07-15,2016-11-09,2016-11-09,CERTNYS,2016-11-25,2016-11-09,41,still filing,2022-08-05,,0
+0001617406,Park Hotels & Resorts Inc.,PK,NYSE,7011,operating,DE,12B,2016-06-02,2016-11-23,2016-11-30,CERTNYS,2016-12-08,2016-11-30,41,still filing,,,0
+0001674168,Hilton Grand Vacations Inc.,HGV,NYSE,7000,operating,DE,12B,2016-06-02,2016-11-30,2016-11-30,CERTNYS,2016-12-08,2016-11-30,41,still filing,,,0
+0001621906,Western Uranium & Vanadium Corp.,WSTRF,OTC,1090,operating,A6,12G,2016-04-29,2016-11-14,,,2016-12-01,2016-12-01,44,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001416172,NEXEON MEDSYSTEMS INC,,,3845,operating,NV,12G,2016-07-06,2016-11-21,,,2016-12-05,2016-12-05,10,other delisting,2021-04-07,1b no information statement in a spin-off Form 10 filing,0
+0001653384,Runway Growth Finance Corp.,RWAY RWAYI RWAYL RWAYM,Nasdaq Nasdaq Nasdaq Nasdaq,,operating,MD,12G,2015-12-09,2016-04-19,,,2016-12-19,2016-12-19,44,still filing,2026-03-04,1b no information statement in a spin-off Form 10 filing,0
+0001681689,Bioverativ Inc.,,,2834,operating,DE,12B,2016-08-11,2016-12-20,2016-12-22,CERTNAS,2017-01-05,2016-12-22,6,acquired,2018-03-08,,0
+0001603978,AQUABOUNTY TECHNOLOGIES INC,AQB,Nasdaq,0900,operating,DE,12B,2014-04-25,2014-11-18,,,2017-01-06,2017-01-06,40,still filing,,,0
+0001672694,"GetGo, Inc.",,,7372,other,DE,12G,2016-10-20,2016-12-16,,,,2017-01-15,0,other delisting,2017-02-01,3 never completed (no 10-Q/10-K after),0
+0001681622,Varex Imaging Corp,VREX,Nasdaq,3679,operating,DE,12B,2016-08-11,2017-01-12,2017-01-18,CERTNAS,2017-01-20,2017-01-18,40,still filing,,,0
+0001686337,"THL Credit Lakeshore, Inc.",,,,other,DE,12G,2016-10-21,2016-12-21,,,,2017-01-20,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001688316,"Bozki, Inc.",,,7372,other,IL,12G,2016-12-19,2017-01-19,,,,2017-02-18,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001685311,"Bagger Dave's Burger Tavern, Inc.",,,5812,operating,NV,12G,2016-10-04,2016-12-05,,,2017-03-07,2017-03-07,4,acquired,2018-03-19,5 not shown listed on a US exchange,0
+0001688568,DXC Technology Co,DXC,NYSE,7374,operating,NV,12G,2016-11-02,2017-02-24,2017-03-15,CERTNYS,2017-03-08,2017-03-15,39,still filing,2021-09-29,,0
+0001551331,"Scoobeez Global, Inc.",,,4210,other,ID,12G,2017-02-14,2017-02-14,,,,2017-03-16,0,stopped filing,,3 withdrawn,0
+0001683252,TOKEN COMMUNITIES LTD.,,,6552,operating,DE,12G,2016-09-01,2016-09-30,,,2017-04-12,2017-04-12,37,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001690334,SEACOR Marine Holdings Inc.,SMHI,NYSE,4412,operating,DE,12B,2016-12-14,2017-05-04,2017-05-08,CERTNYS,2017-05-12,2017-05-08,40,still filing,,,0
+0001683606,Cars.com Inc.,CARS,NYSE,7374,operating,DE,12B,2016-09-07,2017-05-05,2017-05-09,CERTNYS,2017-05-16,2017-05-09,40,still filing,,,0
+0001341766,"Celsius Holdings, Inc.",CELH,Nasdaq,2086,operating,NV,12G,2016-07-22,2016-09-28,2017-05-23,CERTNAS,2016-11-03,2017-05-23,43,still filing,,2 already a reporting company,0
+0001644963,"AVENUE THERAPEUTICS, INC.",ATXI,OTC,2834,operating,DE,12G,2015-12-30,2017-01-12,,,2017-06-02,2017-06-02,39,acquired,2025-07-18,1b no information statement in a spin-off Form 10 filing,0
+0001688405,Venator Materials Corp,,,2860,other,DE,12B,2016-10-28,2017-05-10,,,,2017-06-09,0,stopped filing,,3 withdrawn,0
+0001689796,JBG SMITH Properties,JBGS,NYSE,6798,operating,MD,12B,2017-01-24,2017-06-21,2017-06-23,CERTNYS,2017-06-27,2017-06-23,39,still filing,,,0
+0001685040,"Brighthouse Financial, Inc.",BHF BHFAL BHFAM BHFAN BHFAO BHFAP,Nasdaq Nasdaq Nasdaq Nasdaq Nasdaq Nasdaq,6311,operating,DE,12B,2016-10-05,2017-06-30,2017-07-05,CERTNAS,2017-07-12,2017-07-05,38,still filing,,,0
+0001387156,AIRXPANDERS INC,,,3842,operating,,12G,2017-05-01,2017-07-17,,,2017-07-25,2017-07-25,9,bankrupt,2019-07-25,1b no information statement in a spin-off Form 10 filing,0
+0001690012,"InPoint Commercial Real Estate Income, Inc.",ICR-PA ICRL ICRP,NYSE OTC OTC,6798,operating,MD,12G,2017-05-02,2017-07-26,,,2017-08-04,2017-08-04,39,still filing,,,0
+0001386026,"ZENERGY BRANDS, INC.",,,7372,operating,NV,12G,2017-04-21,2017-07-10,,,2017-08-09,2017-08-09,8,bankrupt,2019-11-04,1b no information statement in a spin-off Form 10 filing,0
+0001704254,"Seattle SpinCo, Inc.",,,7374,other,DE,12G,2017-08-04,2017-08-04,,,2017-08-15,2017-08-15,0,other delisting,2017-09-01,3 never completed (no 10-Q/10-K after),0
+0001680048,"MUSTANG BIO, INC.",MBIO,Nasdaq,2834,operating,DE,12G,2016-07-28,2016-10-18,2017-08-21,CERTNAS,2016-10-20,2017-08-21,42,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001688667,Frankly Inc,,,7370,operating,A1,12G,2017-08-07,2017-08-07,,,2017-08-28,2017-08-28,7,other delisting,2019-04-01,1b no information statement in a spin-off Form 10 filing,0
+0001608430,"Renewable Energy & Power, Inc.",,,3640,operating,NV,12G,2014-07-02,2014-10-07,,,2017-09-14,2017-09-14,16,other delisting,2019-02-14,5 not shown listed on a US exchange,0
+0001483646,"BLACKSTAR ENTERPRISE GROUP, INC.",,,6199,operating,DE,12G,2016-12-29,2017-03-08,,,2017-10-10,2017-10-10,39,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0000711772,CAMBRIDGE BANCORP,,,6022,operating,,12B,2017-08-09,2017-10-04,,,2017-10-19,2017-10-19,27,acquired,2024-07-15,5 not shown listed on a US exchange,0
+0001704795,"Bantec, Inc.",,,3721,operating,DE,12G,2017-05-08,2017-08-31,,,2017-10-23,2017-10-23,32,other delisting,2025-07-11,1b no information statement in a spin-off Form 10 filing,0
+0001706509,Cosmos Group Holdings Inc.,COSG,OTC,6199,operating,NV,12G,2017-05-23,2017-07-31,,,2017-11-01,2017-11-01,37,other delisting,2025-08-14,1b no information statement in a spin-off Form 10 filing,0
+0001710366,"Core Natural Resources, Inc.",CNR,NYSE,1220,operating,DC,12B,2017-07-11,2017-11-02,2017-11-02,CERTNYS,2017-11-06,2017-11-02,38,still filing,,,0
+0001707092,Delphi Technologies PLC,,,3714,operating,Y9,12B,2017-06-09,2017-11-13,2017-11-14,CERTNYS,2017-11-15,2017-11-14,12,acquired,2020-10-02,,0
+0001679426,"AMERICATOWNE HOLDINGS, INC.",,,7389,operating,NV,12G,2016-09-30,2017-08-25,,,2017-12-11,2017-12-11,19,other delisting,2021-06-16,1b no information statement in a spin-off Form 10 filing,0
+0001715933,TCW Direct Lending VII LLC,,,,operating,DE,12G,2017-09-01,2017-10-31,,,2018-01-03,2018-01-03,41,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001418100,Avaya Holdings Corp.,,,7372,operating,,12B,2017-11-13,2018-01-10,2018-01-05,CERT,2018-01-26,2018-01-05,23,bankrupt,2023-02-14,,0
+0001705696,VICI PROPERTIES INC.,VICI,NYSE,6798,operating,MD,12G,2017-05-12,2017-10-23,2018-01-30,CERT,2017-11-08,2018-01-30,38,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001713863,"Rafael Holdings, Inc.",RFL,NYSE,2834,operating,DE,12G,2017-10-31,2018-03-26,2018-03-05,CERT,2018-05-01,2018-03-05,39,still filing,2019-12-02,,0
+0001720116,"Red Violet, Inc.",RDVT,Nasdaq,7372,operating,DE,12B,2018-02-28,2018-03-12,2018-03-14,CERT,2018-03-27,2018-03-14,35,still filing,,,0
+0001639836,"Original Source Music, Inc.",,,6794,operating,NV,12G,2015-09-24,2016-04-25,,,2018-03-23,2018-03-23,21,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001720635,nVent Electric plc,NVT,NYSE,3550,operating,L2,12B,2017-10-30,2018-04-04,2018-04-04,CERT,2018-04-09,2018-04-04,36,still filing,,,0
+0001697834,"Stem Holdings, Inc.",,,2833,operating,NV,12G,2017-02-13,2017-06-21,,,2018-04-16,2018-04-16,33,other delisting,2024-07-02,1b no information statement in a spin-off Form 10 filing,0
+0001723089,ChampionX Corp,,,3530,operating,DE,12B,2018-03-26,2018-04-12,2018-04-17,CERT,2018-04-25,2018-04-17,29,acquired,2020-12-31,,0
+0001456857,"MJ Holdings, Inc.",,,7389,operating,NV,12G,2018-02-09,2018-02-09,,,2018-04-25,2018-04-25,27,stopped filing,,2 already a reporting company,0
+0001724670,Perspecta Inc.,,,7374,operating,NV,12B,2018-02-08,2018-04-30,2018-04-30,CERT,2018-05-25,2018-04-30,12,acquired,2021-05-07,,0
+0001707178,CorePoint Lodging Inc.,,,6798,operating,MD,12B,2017-07-26,2018-05-07,2018-05-07,CERT,2018-06-04,2018-05-07,15,acquired,2022-03-03,,0
+0001722684,"WYNDHAM HOTELS & RESORTS, INC.",WH,NYSE,7011,operating,DE,12B,2018-03-19,2018-04-19,2018-05-09,CERT,2018-05-11,2018-05-09,35,still filing,,,0
+0001722992,SMTA Liquidating Trust,,,6798,operating,MD,12B,2018-03-06,2018-05-04,2018-05-09,CERT,2018-05-14,2018-05-09,9,acquired,2020-01-02,,0
+0001645469,Monopar Therapeutics,MNPR,Nasdaq,2834,operating,DE,12G,2017-11-09,2018-01-08,,,2018-06-05,2018-06-05,41,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001733186,"Arriver Holdco, Inc.",,,3714,operating,,12B,2018-04-26,2018-06-04,2018-06-06,CERT,2018-06-15,2018-06-06,16,acquired,2022-04-01,,0
+0001735184,Retail Value Inc.,,,6500,operating,OH,12B,2018-06-04,2018-06-14,2018-06-18,CERT,2018-07-02,2018-06-18,19,other delisting,2022-03-28,,0
+0001078799,"Marijuana Co of America, Inc.",,,2833,operating,UT,12G,2017-05-23,2018-06-12,,,2018-06-19,2018-06-19,38,other delisting,2023-06-29,1b no information statement in a spin-off Form 10 filing,0
+0001386049,"Beyond Commerce, Inc.",,,7374,operating,NV,12G,2018-06-22,2018-06-22,,,2018-06-27,2018-06-27,18,other delisting,2023-10-06,2 already a reporting company,0
+0001722040,"Escondido Innovations, Inc.",,,7812,operating,DE,12G,2017-11-13,2018-06-12,,,2018-07-05,2018-07-05,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001711485,"DGOC Series 28, L.P.",,,1311,operating,DE,12G,2017-07-12,2017-09-07,,,2018-07-26,2018-07-26,3,other delisting,2018-07-26,5 not shown listed on a US exchange,0
+0001711631,DGOC Series 18B LP,,,1311,operating,DE,12G,2017-09-08,2017-09-08,,,2018-07-26,2018-07-26,3,other delisting,2018-07-26,5 not shown listed on a US exchange,0
+0001711736,DGOC Series 18C LP,,,1311,operating,DE,12G,2017-09-08,2017-09-08,,,2018-07-26,2018-07-26,3,other delisting,2018-07-26,5 not shown listed on a US exchange,0
+0001063489,SUNBURST ACQUISITIONS V INC,,,7389,operating,,12G,2017-11-13,2018-02-28,,,2018-07-27,2018-07-27,5,stopped filing,,2 already a reporting company,0
+0001734342,Amerant Bancorp Inc.,AMTB,NYSE,6021,operating,FL,12B,2018-06-15,2018-08-02,2018-08-07,CERT,2018-08-10,2018-08-07,34,still filing,2021-11-17,,0
+0001737372,"Sysorex, Inc.",,,7371,operating,NV,12G,2018-04-18,2018-08-13,,,2018-08-17,2018-08-17,23,stopped filing,,5 not shown listed on a US exchange,0
+0001725516,"RENEWABLE INNOVATIONS, INC.",,,7310,operating,NV,12G,2017-12-22,2018-07-23,,,2018-08-23,2018-08-23,23,stopped filing,,5 not shown listed on a US exchange,0
+0001738827,"KLX Energy Services Holdings, Inc.",KLXE,Nasdaq,1389,operating,,12B,2018-07-25,2018-08-24,2018-08-24,CERT,2018-09-19,2018-08-24,35,still filing,2026-09-24,,0
+0001735707,Garrett Motion Inc.,GTX,Nasdaq,3714,operating,DE,12B,2018-08-23,2018-09-05,2018-09-04,CERT,2018-09-07,2018-09-04,33,bankrupt,2020-09-21,,0
+0001727263,"Frontdoor, Inc.",FTDR,Nasdaq,7340,operating,DE,12B,2018-08-01,2018-08-30,2018-09-06,CERT,2018-09-10,2018-09-06,33,still filing,,,0
+0001741543,"Rhino SpinCo, Inc.",,,5110,other,DE,12G,2018-06-08,2018-08-09,,,2018-09-11,2018-09-11,0,other delisting,2018-09-25,3 never completed (no 10-Q/10-K after),0
+0001423723,QHY GROUP,,,4955,operating,NV,12G,2018-05-14,2018-09-12,,,2018-09-26,2018-09-26,15,stopped filing,,2 already a reporting company,0
+0001739445,"Arcosa, Inc.",ACA,NYSE,3440,operating,DE,12B,2018-05-15,2018-09-27,2018-09-28,CERT,2018-10-02,2018-09-28,32,acquired,2026-10-23,,0
+0001740332,"RESIDEO TECHNOLOGIES, INC.",REZI,NYSE,5072,operating,DE,12B,2018-08-23,2018-10-02,2018-10-02,CERT,2018-10-05,2018-10-02,33,still filing,,,0
+0001410738,Voip-pal.com Inc,VPLM,OTC,3661,operating,NV,12G,2016-04-22,2016-06-14,,,2018-10-05,2018-10-05,43,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001744179,"Oaktree Strategic Income II, Inc.",,,,operating,DE,12G,2018-08-03,2018-10-02,,,2018-10-18,2018-10-18,17,acquired,2023-01-23,1b no information statement in a spin-off Form 10 filing,0
+0001747009,Midstream Co LLC,,,4922,operating,DE,12B,2018-08-10,2018-10-24,2018-10-26,CERT,2018-10-29,2018-10-26,24,acquired,2019-04-03,,0
+0001736035,Blackstone Secured Lending Fund,BXSL,NYSE,,operating,DE,12G,2018-08-02,2018-10-01,,,2018-11-13,2018-11-13,32,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001708599,"Serina Therapeutics, Inc.",SER,NYSE,2834,operating,AL,12B,2018-06-08,2018-11-26,2018-11-27,CERT,2018-11-29,2018-11-27,36,still filing,,,0
+0001413754,"MARIZYME, INC.",,,3841,operating,NV,12G,2018-09-12,2018-11-19,,,2018-12-14,2018-12-14,29,bankrupt,2026-04-17,2 already a reporting company,0
+0001084370,"Blockchain Industries, Inc.",,,7389,operating,NV,12G,2018-02-27,2018-02-27,,,2019-01-14,2019-01-14,8,stopped filing,,2 already a reporting company,0
+0001754301,Fox Corp,FOXA FOX,Nasdaq Nasdaq,4833,operating,DE,12B,2019-01-07,2019-01-25,2019-02-05,CERT,2019-03-15,2019-02-05,32,still filing,,,0
+0001715611,BODY & MIND INC.,,,2834,operating,NV,12G,2018-06-01,2018-12-17,,,2019-02-06,2019-02-06,27,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001213809,DYADIC INTERNATIONAL INC,DYAI,Nasdaq,2836,operating,DE,12G,2014-08-15,2014-10-09,,,2019-02-13,2019-02-13,34,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001751788,DOW INC.,DOW,NYSE,2821,operating,DE,12B,2018-09-07,2019-03-08,2019-03-11,CERT,2019-03-13,2019-03-11,31,still filing,,,0
+0001761940,Diamond S Shipping Inc.,,,4700,operating,1T,12B,2018-12-21,2019-03-11,2019-03-12,CERT,2019-03-14,2019-03-12,11,acquired,2021-07-16,,0
+0001755237,"Korsana Biosciences, Inc.",KRSA,Nasdaq,2834,operating,MA,12B,2019-01-28,2019-03-11,2019-03-14,CERT,2019-03-19,2019-03-14,36,still filing,,,0
+0001601669,Watford Holdings Ltd.,,,6331,operating,D0,12B,2019-01-29,2019-01-29,2019-03-26,CERT,2019-05-01,2019-03-26,10,acquired,2021-07-01,1b no information statement in a spin-off Form 10 filing,0
+0001693577,"MainStreet Bancshares, Inc.",MNSB MNSBP,Nasdaq Nasdaq,6022,operating,VA,12B,2019-02-15,2019-03-22,2019-04-16,CERT,2019-04-23,2019-04-16,35,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001443611,SinglePoint Inc.,,,5960,operating,NV,12G,2018-06-15,2019-03-13,,,2019-04-30,2019-04-30,28,other delisting,2024-10-22,2 already a reporting company,0
+0001068689,"Data443 Risk Mitigation, Inc.",ATDS,OTC,7372,operating,NV,12G,2019-01-11,2019-04-24,,,2019-05-01,2019-05-01,34,still filing,,2 already a reporting company,0
+0001755672,"Corteva, Inc.",CTVA,NYSE,0100,operating,DE,12B,2018-10-18,2019-05-06,2019-05-03,CERT,2019-05-09,2019-05-03,31,still filing,,,0
+0001760965,"Kontoor Brands, Inc.",KTB,NYSE,2320,operating,NC,12B,2019-04-01,2019-04-30,2019-05-06,CERT,2019-05-23,2019-05-06,32,still filing,2024-12-06,,0
+0001757158,Life Fitness Holdings Inc.,,,3949,other,DE,12B,2018-11-13,2019-04-11,,,,2019-05-11,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001094032,QDM International Inc.,QDMI,OTC,6411,operating,FL,12G,2019-02-27,2019-05-10,,,2019-05-13,2019-05-13,38,still filing,,2 already a reporting company,0
+0001745041,"IAA, Inc.",,,5500,operating,,12B,2018-06-28,2019-06-13,2019-06-13,CERT,2019-06-14,2019-06-13,16,acquired,2023-03-21,,0
+0001468929,"NEXGEL, INC.",NXGL NXGLW,Nasdaq Nasdaq,3841,operating,DE,12G,2019-06-14,2019-06-14,,,2019-06-26,2019-06-26,34,still filing,,,0
+0001770561,Coronado Global Resources Inc.,CODQL,OTC,1220,operating,DE,12G,2019-04-29,2019-06-28,,,2019-07-15,2019-07-15,30,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001771077,"Telemynd, Inc.",,,8090,operating,DE,12B,2019-05-22,2019-06-21,,,2019-07-19,2019-07-19,1,other delisting,2019-11-15,5 not shown listed on a US exchange,0
+0001561180,PETROTEQ ENERGY INC.,,,1381,operating,A6,12G,2019-02-11,2019-07-05,,,2019-07-26,2019-07-26,22,acquired,2023-05-22,1b no information statement in a spin-off Form 10 filing,0
+0001766927,Mallinckrodt Inc.,,,2834,other,,12B,2019-03-26,2019-06-27,,,,2019-07-27,0,stopped filing,,3 withdrawn,0
+0001729149,"VIEMED HEALTHCARE, INC.",VMD,Nasdaq,8090,operating,A1,12B,2019-07-10,2019-08-01,2019-08-07,CERT,2019-08-09,2019-08-07,31,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001756646,"PartX, Inc.",,,7381,other,,12G,2019-04-29,2019-07-09,,,,2019-08-08,0,other delisting,2019-08-19,3 never completed (no 10-Q/10-K after),0
+0001500123,Item 9 Labs Corp.,,,3843,operating,DE,12G,2019-06-27,2019-08-22,,,2019-09-04,2019-09-04,17,bankrupt,2023-07-20,2 already a reporting company,0
+0001768267,Cerence Inc.,CRNC,Nasdaq,7372,operating,DE,12B,2019-08-21,2019-09-04,2019-09-05,CERT,2019-09-09,2019-09-05,28,still filing,,,0
+0001766400,"Pennant Group, Inc.",PNTG,Nasdaq,8000,operating,DE,12B,2019-05-06,2019-09-03,2019-09-06,CERT,2019-09-10,2019-09-06,29,still filing,,,0
+0001340476,DIRTT ENVIRONMENTAL SOLUTIONS LTD,DRTTF,OTC,7372,operating,A0,12B,2019-09-20,2019-09-20,2019-10-08,CERT,2019-11-07,2019-10-08,30,still filing,2023-10-12,,0
+0001751252,"First Eagle BDC, LLC",,,,other,DE,12G,2019-10-04,2019-10-04,,,,2019-11-03,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001780097,"Baudax Bio, Inc.",,,2834,operating,PA,12B,2019-10-22,2019-11-08,2019-11-12,CERT,2019-11-13,2019-11-12,17,other delisting,2024-02-15,,0
+0001784254,Mediaco Holding Inc.,MDIA,Nasdaq,4832,operating,IN,12B,2019-08-13,2019-11-22,2019-11-26,CERT,2019-11-27,2019-11-26,32,still filing,,,0
+0001621499,Alternus Energy Inc.,,,4911,operating,NV,12G,2019-08-13,2019-12-13,,,2019-12-27,2019-12-27,4,other delisting,2020-05-26,1b no information statement in a spin-off Form 10 filing,0
+0001719606,"Pharos Capital BDC, Inc.",,,,operating,MD,12G,2018-01-19,2018-03-16,,,2020-01-28,2020-01-28,7,other delisting,2020-03-16,1b no information statement in a spin-off Form 10 filing,0
+0001778805,"Taronis Fuels, Inc.",,,2810,operating,DE,12G,2019-09-30,2019-12-13,,,2020-02-04,2020-02-04,5,other delisting,2022-05-23,5 not shown listed on a US exchange,0
+0001790982,Arconic Corp,,,3350,operating,DE,12B,2019-12-17,2020-02-13,2020-02-11,CERT,2020-02-25,2020-02-11,15,acquired,2023-08-18,,0
+0001788414,"Ingersoll-Rand U.S. HoldCo, Inc.",,,3560,other,DE,12G,2019-12-30,2020-01-15,,,2020-02-13,2020-02-13,0,other delisting,2020-03-02,3 never completed (no 10-Q/10-K after),0
+0001781335,Otis Worldwide Corp,OTIS,NYSE,3600,operating,DE,12B,2020-02-07,2020-03-11,2020-03-13,CERT,2020-03-16,2020-03-13,27,still filing,2023-11-13,,0
+0001783180,CARRIER GLOBAL Corp,CARR,NYSE,3585,operating,DE,12B,2020-02-07,2020-03-11,2020-03-13,CERT,2020-03-16,2020-03-13,27,still filing,2024-11-08,,0
+0001752036,California BanCorp,,,6022,operating,CA,12B,2020-03-04,2020-03-04,2020-03-16,CERT,2020-03-19,2020-03-16,19,acquired,2024-07-31,1b no information statement in a spin-off Form 10 filing,0
+0001789192,Nexentis Technologies Inc.,NXTS,Nasdaq,2834,operating,NV,12G,2019-09-26,2019-12-31,,,2020-03-23,2020-03-23,28,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001795139,Green Thumb Industries Inc.,GTBIF,OTC,0100,operating,,12G,2019-12-20,2020-03-05,,,2020-03-26,2020-03-26,33,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001737193,Aphoenity International Holdings Inc.,LDSN,OTC,7374,operating,WY,12B,2018-04-13,2018-06-22,,,2020-03-27,2020-03-27,32,still filing,2026-04-20,1b no information statement in a spin-off Form 10 filing,0
+0001591387,ATI Nationwide Holding Corp.,,,6770,operating,FL,12G,2017-06-20,2018-02-05,,,2020-03-30,2020-03-30,13,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001795250,Sphere Entertainment Co.,SPHR,NYSE,7900,operating,NV,12B,2020-03-06,2020-04-01,2020-04-03,CERT,2020-04-07,2020-04-03,29,still filing,,,0
+0001735012,"Innovest Global, Inc.",,,3440,other,NV,12G,2020-04-17,2020-04-17,,,,2020-05-17,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001307624,"Healthtech Solutions, Inc./UT",,,3841,operating,UT,12G,2020-03-19,2020-04-28,,,2020-07-01,2020-07-01,12,stopped filing,,2 already a reporting company,0
+0001792509,TriplePoint Private Venture Credit Inc.,,,,operating,MD,12G,2019-10-30,2020-06-09,,,2020-07-17,2020-07-17,26,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001808997,"American Outdoor Brands, Inc.",AOUT,Nasdaq,3949,operating,DE,12B,2020-07-02,2020-07-13,2020-08-03,CERT,2020-08-04,2020-08-03,25,still filing,,,0
+0001800044,"White Cap Supply Holdings, Inc.",,,5084,other,DE,12B,2020-07-17,2020-07-17,,,,2020-08-16,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0000932021,GLOBAL TECHNOLOGIES LTD,GTLL,OTC,3663,operating,DE,12G,2020-06-08,2020-08-20,,,2020-09-04,2020-09-04,26,still filing,,2 already a reporting company,0
+0001320350,"LENSAR, Inc.",LNSR,Nasdaq,3841,operating,DE,12B,2020-08-26,2020-09-14,2020-09-17,CERT,2020-10-02,2020-09-17,29,still filing,,,0
+0001786842,Vontier Corp,VNT,NYSE,3824,operating,DE,12B,2020-09-01,2020-09-21,2020-09-21,CERT,2020-09-30,2020-09-21,25,still filing,,,0
+0001814974,"BBX Capital, Inc.",BBXIB BBXIA,OTC OTC,5400,operating,,12G,2020-06-17,2020-08-27,,,2020-09-24,2020-09-24,19,bankrupt,2020-09-24,5 not shown listed on a US exchange,0
+0001421601,"WESTMOUNTAIN GOLD, INC.",,,1040,operating,CO,12G,2020-08-28,2020-08-28,,,,2020-09-27,0,stopped filing,,2 already a reporting company,0
+0001809766,Nielsen SpinCo B.V.,,,7389,other,P7,12B,2020-05-07,2020-09-04,,,,2020-10-04,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001346655,"CMG HOLDINGS GROUP, INC.",,,7310,operating,NV,12G,2020-05-07,2020-06-25,,,2020-10-23,2020-10-23,22,other delisting,2025-03-31,2 already a reporting company,0
+0001803599,Concentrix Corp,CNXC,Nasdaq,7389,operating,DE,12B,2020-09-08,2020-11-04,2020-11-05,CERT,2020-11-13,2020-11-05,24,still filing,,,0
+0001792044,Viatris Inc,VTRS,Nasdaq,2834,operating,DE,12G,2019-10-25,2020-06-12,2020-11-10,CERT,2020-06-17,2020-11-10,33,still filing,,,0
+0001821393,"Aaron's Company, Inc.",,,7359,operating,GA,12B,2020-11-02,2020-11-18,2020-11-18,CERT,2020-11-19,2020-11-18,16,acquired,2024-10-04,,0
+0001820877,Apartment Income REIT Corp.,,,6798,operating,MD,12B,2020-11-05,2020-11-24,2020-11-30,CERT,2020-11-30,2020-11-30,16,acquired,2024-06-28,,0
+0001820878,Aimco OP L.P.,,,6500,operating,,12G,2020-11-05,2020-11-24,,,2020-11-30,2020-11-30,24,still filing,,5 not shown listed on a US exchange,0
+0001430300,"Global Warming Solutions, Inc.",GWSO,OTC,5960,operating,OK,12G,2008-04-15,2009-02-09,,,2020-12-01,2020-12-01,18,other delisting,2025-08-06,1b no information statement in a spin-off Form 10 filing,0
+0001805024,Amergent Hospitality Group Inc.,,,5810,operating,DE,12G,2020-04-09,2020-07-02,,,2020-12-01,2020-12-01,11,bankrupt,2025-09-12,5 not shown listed on a US exchange,0
+0001761540,STRATUS CAPITAL CORP,,,6500,operating,DE,12G,2019-09-09,2019-10-31,,,2020-12-04,2020-12-04,10,other delisting,2024-01-24,1b no information statement in a spin-off Form 10 filing,0
+0001404935,"THC Therapeutics, Inc.",,,3523,operating,,12G,2018-10-19,2019-10-04,,,2020-12-16,2020-12-16,25,still filing,,2 already a reporting company,0
+0001826660,Wetouch Technology Inc.,WETH,Nasdaq,3577,operating,NV,12G,2020-10-15,2020-12-11,,,2020-12-22,2020-12-22,24,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001825590,SL Investment Corp.,,,,operating,DE,12G,2020-10-06,2020-11-25,,,2021-01-07,2021-01-07,14,acquired,2024-07-15,1b no information statement in a spin-off Form 10 filing,0
+0001760439,HARVEST HEALTH & RECREATION INC.,,,0100,operating,A1,12G,2020-11-05,2021-01-19,,,2021-01-25,2021-01-25,3,acquired,2021-10-13,1b no information statement in a spin-off Form 10 filing,0
+0001776932,"MedMen Enterprises, Inc.",,,5990,operating,A1,12G,2020-08-24,2021-01-27,,,2021-02-16,2021-02-16,13,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0000924396,Crisp Momentum Inc.,CRSF,OTC,6199,operating,DE,12G,2020-12-18,2021-02-04,,,2021-02-19,2021-02-19,23,still filing,,2 already a reporting company,0
+0001816114,Enigma MPC,,,6199,operating,DE,12G,2020-09-18,2021-01-22,,,,2021-02-21,3,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0000064463,"Soluna Holdings, Inc",SLNH SLNHP,Nasdaq Nasdaq,6199,operating,NV,12G,2020-03-04,2021-01-04,2021-03-22,CERT,2021-01-06,2021-03-22,26,still filing,,2 already a reporting company,0
+0001771706,Vireo Growth Inc.,VREOF,OTC,2834,operating,A1,12G,2020-11-05,2021-01-20,,,2021-03-25,2021-03-25,27,acquired,2024-04-02,1b no information statement in a spin-off Form 10 filing,0
+0001747172,"Kayne Anderson BDC, Inc.",KBDC,NYSE,,operating,DE,12G,2020-09-11,2021-03-10,,,2021-04-27,2021-04-27,24,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001108891,LIGHTSCAPE TECHNOLOGIES INC.,,,3690,operating,CA,12G,2021-02-12,2021-04-05,,,,2021-05-05,0,stopped filing,,2 already a reporting company,0
+0001821825,Organon & Co.,OGN,NYSE,2834,operating,,12B,2021-03-17,2021-04-29,2021-05-05,CERT,2021-06-03,2021-05-05,26,still filing,,,0
+0001643154,"iANTHUS CAPITAL HOLDINGS, INC.",ITHUF,OTC,0100,operating,A1,12G,2020-12-08,2021-04-28,,,2021-05-18,2021-05-18,25,still filing,,5 not shown listed on a US exchange,0
+0001126961,GRANDSOUTH BANCORPORATION,,,6036,operating,SC,12G,2021-03-30,2021-05-11,,,2021-05-20,2021-05-20,7,acquired,2023-01-12,2 already a reporting company,0
+0001842022,"DT Midstream, Inc.",DTM,NYSE,4922,operating,DE,12B,2021-05-07,2021-05-26,2021-06-01,CERT,2021-06-04,2021-06-01,22,still filing,,,0
+0001838128,Lowell Farms Inc.,,,0100,operating,A1,12G,2021-03-09,2021-05-07,,,2021-06-07,2021-06-07,15,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001850787,"Kayne DL 2021, Inc.",,,,operating,DE,12G,2021-03-12,2021-05-11,,,2021-06-16,2021-06-16,22,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001834488,"N-able, Inc.",NABL,NYSE,7372,operating,,12B,2021-03-29,2021-06-15,2021-06-24,CERT,2021-06-28,2021-06-24,24,still filing,,,0
+0001856437,Victoria's Secret & Co.,VSXY,NYSE,5621,operating,,12B,2021-06-21,2021-07-09,2021-07-14,CERT,2021-07-30,2021-07-14,21,still filing,,,0
+0001852244,"GXO Logistics, Inc.",GXO,NYSE,4700,operating,DE,12B,2021-06-09,2021-07-20,2021-07-20,CERT,2021-07-26,2021-07-20,22,still filing,,,0
+0001822993,Jackson Financial Inc.,JXN JXN-PA,NYSE NYSE,6311,operating,DE,12B,2021-03-22,2021-08-05,2021-07-30,CERT,2021-08-06,2021-07-30,22,still filing,,,0
+0001852597,"Land Newco, Inc.",,,3621,operating,DE,12G,2021-05-11,2021-07-21,,,,2021-08-20,1,other delisting,2021-10-04,5 not shown listed on a US exchange,0
+0001856485,Sylvamo Corp,SLVM,NYSE,2621,operating,DE,12B,2021-08-09,2021-08-23,2021-09-02,CERT,2021-09-03,2021-09-02,21,still filing,,,0
+0001393548,ClickStream Corp,,,7374,operating,NV,12G,2015-12-11,2016-01-20,,,2021-09-13,2021-09-13,11,stopped filing,,2 already a reporting company,0
+0001578742,"GPB Automotive Portfolio, LP",,,5500,operating,DE,12G,2021-05-14,2021-09-09,,,2021-09-14,2021-09-14,16,bankrupt,2023-12-13,1b no information statement in a spin-off Form 10 filing,0
+0001686400,Salt Blockchain Inc.,,,6199,operating,DE,12G,2021-05-12,2021-09-10,,,2021-09-16,2021-09-16,3,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001866633,"Consensus Cloud Solutions, Inc.",CCSI,Nasdaq,7372,operating,DE,12B,2021-08-18,2021-09-21,2021-09-23,CERT,2021-09-28,2021-09-23,22,still filing,,,0
+0001808824,JURO SYSTEM INC,,,6199,other,WY,12G,2021-08-31,2021-08-31,,,,2021-09-30,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001867072,"Kyndryl Holdings, Inc.",KD,NYSE,7373,operating,DE,12B,2021-09-28,2021-10-12,2021-10-13,CERT,2021-10-15,2021-10-13,24,still filing,,,0
+0001860782,"2seventy bio, Inc.",,,2834,operating,DE,12B,2021-09-09,2021-10-08,2021-10-14,CERT,2021-10-18,2021-10-14,20,acquired,2025-05-13,,0
+0001873923,Orion Properties Inc.,ONL,NYSE,6798,operating,MD,12B,2021-10-04,2021-10-04,2021-10-21,CERT,2021-10-25,2021-10-21,21,still filing,,,0
+0001870997,Loyalty Ventures Inc.,,,7389,operating,DE,12B,2021-09-01,2021-10-14,2021-10-22,CERT,2021-10-28,2021-10-22,5,bankrupt,2023-03-10,,0
+0001662991,Sezzle Inc.,SEZL,Nasdaq,7389,operating,DE,12G,2021-04-13,2021-10-25,,,2021-10-28,2021-10-28,23,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001782627,"Winc, Inc.",,,5900,operating,,12G,2021-08-27,2021-10-26,2021-11-10,CERT,2021-11-17,2021-11-10,5,other delisting,2021-11-18,,0
+0001880863,Meredith Holdings Corp,,,2721,other,IA,12B,2021-10-28,2021-11-09,,,2021-11-15,2021-11-15,0,other delisting,2021-12-02,3 withdrawn,0
+0001878897,Douglas Elliman Inc.,DOUG,NYSE,6531,operating,DE,12B,2021-11-10,2021-11-10,2021-12-16,CERT,2021-12-28,2021-12-16,25,still filing,,,0
+0001868275,Constellation Energy Corp,CEG,Nasdaq,4911,operating,PA,12B,2021-12-08,2021-12-20,2021-12-27,CERT,2022-01-03,2021-12-27,20,still filing,,,0
+0001885968,T Series BDC LLC,,,,operating,DE,12G,2021-10-19,2021-12-08,,,2022-01-05,2022-01-05,20,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001750155,"Charlotte's Web Holdings, Inc.",CWBHF,OTC,0100,operating,A1,12G,2021-11-05,2022-01-25,,,2022-02-07,2022-02-07,20,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001876588,ZimVie Inc.,,,3843,operating,DE,12B,2022-01-21,2022-02-02,2022-02-07,CERT,2022-02-07,2022-02-07,15,acquired,2025-10-20,,0
+0001876945,Gold Flora Corp.,,,0100,operating,DE,12B,2021-08-09,2021-12-09,,,2022-02-07,2022-02-07,13,bankrupt,2024-10-07,5 not shown listed on a US exchange,0
+0001872789,Embecta Corp.,EMBC,Nasdaq,3841,operating,DE,12B,2021-12-21,2022-02-03,2022-02-10,CERT,2022-02-11,2022-02-10,20,still filing,,,0
+0001755755,"VINEBROOK HOMES TRUST, INC.",,,6798,operating,MD,12G,2021-04-30,2022-01-21,,,2022-02-14,2022-02-14,25,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001778129,TerrAscend Corp.,TSNDF,OTC,0100,operating,A6,12G,2021-11-02,2022-01-20,,,2022-03-03,2022-03-03,22,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001801762,Western Magnesium Corp.,,,1000,operating,DE,12G,2021-08-06,2021-12-02,,,2022-03-08,2022-03-08,4,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001888654,"5E Advanced Materials, Inc.",FEAM FEAV,Nasdaq OTC,1400,operating,,12B,2022-02-10,2022-03-07,2022-03-09,CERT,2022-03-15,2022-03-09,23,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001877322,ESAB Corp,ESAB,NYSE,3569,operating,DE,12B,2022-02-22,2022-03-17,2022-03-17,CERT,2022-03-21,2022-03-17,19,still filing,,,0
+0001889658,"Discovery Global Holdings, Inc.",,,4841,other,DE,12G,2022-02-10,2022-03-23,,,2022-03-28,2022-03-28,0,other delisting,2022-04-11,3 withdrawn,0
+0001851322,North Haven Private Income Fund LLC,,,,operating,DE,12G,2022-01-21,2022-03-22,,,2022-03-29,2022-03-29,20,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001397183,"Iveda Solutions, Inc.",IVDA IVDAW,Nasdaq Nasdaq,7372,operating,NV,12G,2021-09-23,2021-11-10,2022-03-31,CERT,2022-01-25,2022-03-31,22,still filing,,2 already a reporting company,0
+0001883736,NOTATION LABS INC.,,,7374,other,NV,12G,2022-03-10,2022-03-10,,,,2022-04-09,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001901037,Stellus Private Credit BDC,,,,operating,DE,12G,2021-12-22,2022-02-16,,,2022-04-29,2022-04-29,19,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001776738,Cannabist Co Holdings Inc.,,,0100,operating,A1,12G,2021-06-16,2022-05-09,,,2022-05-11,2022-05-11,18,bankrupt,2026-03-24,1b no information statement in a spin-off Form 10 filing,0
+0001892492,Eightco Holdings Inc.,ORBS,Nasdaq,6199,operating,TX,12B,2021-11-08,2022-05-13,2022-05-16,CERT,2022-05-24,2022-05-16,22,still filing,,,0
+0001610718,"Outdoor Specialty Products, Inc.",ODRS,OTC,3949,operating,UT,12G,2021-06-24,2021-07-28,,,2022-06-07,2022-06-07,20,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001803737,"Enhabit, Inc.",,,8082,operating,DE,12B,2022-05-25,2022-06-15,2022-06-16,CERT,2022-06-21,2022-06-16,20,acquired,2026-05-15,,0
+0001109486,Endexx Corp,,,7389,operating,NV,12G,2021-03-04,2021-07-01,,,2022-06-21,2022-06-21,15,other delisting,2024-04-12,1b no information statement in a spin-off Form 10 filing,0
+0001374339,ProMIS Neurosciences Inc.,PMN,Nasdaq,2834,operating,Z4,12B,2022-06-22,2022-07-01,2022-07-07,CERT,2022-07-08,2022-07-07,19,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001899883,FTAI Infrastructure Inc.,FIP,Nasdaq,4011,operating,DE,12B,2022-04-29,2022-07-12,2022-07-15,CERT,2022-07-15,2022-07-15,18,still filing,,,0
+0001439264,United KSK Corp,UKSK MVNCD,OTC ,6199,operating,NV,12G,2021-10-26,2022-05-09,,,2022-07-19,2022-07-19,23,still filing,,2 already a reporting company,0
+0001581760,"Life360, Inc.",LIF LIFX,Nasdaq OTC,7374,operating,DE,12G,2022-04-26,2022-07-05,,,2022-07-21,2022-07-21,19,still filing,,,0
+0001089297,NOVAGANT CORP,,,4700,operating,NV,12G,2021-10-12,2022-06-24,,,,2022-07-24,15,stopped filing,,2 already a reporting company,0
+0001807887,LASE Corp.,LASE,Nasdaq,3690,operating,WY,12G,2020-04-30,2020-08-12,,,2022-07-28,2022-07-28,39,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001761510,TILT Holdings Inc.,,,2111,operating,A1,12G,2022-04-19,2022-06-29,,,2022-08-15,2022-08-15,13,bankrupt,2025-11-07,1b no information statement in a spin-off Form 10 filing,0
+0001902314,"M-tron Industries, Inc.",MPTI,NYSE,3679,operating,DE,12B,2022-05-11,2022-08-19,2022-08-31,CERT,2022-10-11,2022-08-31,18,still filing,2025-12-29,,0
+0001884164,"KwikClick, Inc.",KWIK,OTC,7374,operating,DE,12G,2021-09-30,2021-12-14,,,2022-09-02,2022-09-02,21,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001788999,Xperi Inc.,XPER,NYSE,7372,operating,DE,12B,2022-08-26,2022-09-14,2022-09-15,CERT,2022-09-20,2022-09-15,17,still filing,,,0
+0001848416,Verano Holdings Corp.,VRNO,OTC,0100,operating,NV,12G,2022-04-26,2022-09-08,,,2022-09-16,2022-09-16,18,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001901297,ZRCN Inc.,ZRCN,OTC,3690,operating,DE,12G,2021-12-27,2022-08-08,,,2022-09-16,2022-09-16,20,still filing,2026-09-30,1b no information statement in a spin-off Form 10 filing,0
+0001935979,Biohaven Ltd.,BHVN,NYSE,2834,operating,D8,12B,2022-08-10,2022-09-20,2022-09-20,CERT,2022-09-28,2022-09-20,17,still filing,,,0
+0001903382,"Bluerock Homes Trust, Inc.",BHM,NYSE,6798,operating,MD,12B,2022-03-09,2022-09-23,2022-09-22,CERT,2022-09-26,2022-09-22,17,still filing,,,0
+0001943953,"Probation Tracker, Inc.",,,3826,other,CO,12B,2022-08-25,2022-08-25,,,,2022-09-24,0,stopped filing,,3 withdrawn,0
+0001929561,"RXO, Inc.",RXO,NYSE,4700,operating,DE,12B,2022-09-28,2022-10-13,2022-10-14,CERT,2022-10-17,2022-10-14,17,still filing,,,0
+0001450416,LexaGene Holdings Inc.,,,3841,operating,A1,12G,2022-06-28,2022-08-09,,,2022-10-26,2022-10-26,2,bankrupt,2023-02-24,5 not shown listed on a US exchange,0
+0001893653,"OmniAb Operations, Inc.",,,8731,other,DE,12G,2022-04-28,2022-09-28,,,,2022-10-28,0,other delisting,2022-11-02,3 withdrawn,0
+0001458631,Halberd Corp,,,8071,operating,NV,12G,2022-05-11,2022-10-12,,,,2022-11-11,4,other delisting,2023-01-03,2 already a reporting company,0
+0001934850,"F&G Annuities & Life, Inc.",FG FGN FGSN,NYSE NYSE NYSE,6311,operating,DE,12B,2022-08-31,2022-11-10,2022-11-15,CERT,2022-11-18,2022-11-15,18,still filing,,,0
+0001102942,"InnovaQor, Inc.",,,7373,operating,NV,12G,2021-12-22,2022-09-07,,,2022-11-22,2022-11-22,5,stopped filing,,2 already a reporting company,0
+0001454510,LNPR GROUP INC.,,,6770,operating,CO,12G,2022-01-28,2022-11-02,,,2022-11-28,2022-11-28,5,stopped filing,,2 already a reporting company,0
+0001941365,"MasterBrand, Inc.",MBC,NYSE,2511,operating,DE,12B,2022-10-28,2022-11-22,2022-11-28,CERT,2022-12-01,2022-11-28,16,still filing,,,0
+0001756704,SOLAR INTEGRATED ROOFING CORP.,,,1700,operating,,12G,2021-03-12,2021-03-12,,,2022-12-02,2022-12-02,1,other delisting,2023-04-14,5 not shown listed on a US exchange,0
+0001932393,GE HealthCare Technologies Inc.,GEHC,Nasdaq,3844,operating,DE,12B,2022-10-11,2022-12-02,2022-12-06,CERT,2022-12-08,2022-12-06,16,still filing,,,0
+0001381507,"LIMEADE, INC",,,7372,operating,WA,12G,2022-08-04,2022-12-05,,,2022-12-14,2022-12-14,3,acquired,2023-08-09,1b no information statement in a spin-off Form 10 filing,0
+0001084133,"Real Brands, Inc.",,,2080,operating,NV,12G,2021-06-25,2021-09-14,,,2022-12-22,2022-12-22,11,stopped filing,,2 already a reporting company,0
+0001944558,"Vitesse Energy, Inc.",VTS,NYSE,1311,operating,DE,12B,2022-10-31,2022-12-29,2023-01-04,CERT,2023-01-09,2023-01-04,17,still filing,,,0
+0001944013,Crane Co,CR,NYSE,3490,operating,DE,12B,2022-12-15,2023-01-24,2023-02-02,CERT,2023-02-07,2023-02-02,16,still filing,,,0
+0001782430,"Strawberry Fields REIT, Inc.",STRW,NYSE,6798,operating,MD,12G,2022-05-31,2022-07-12,2023-02-17,CERT,2022-09-13,2023-02-17,19,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001961691,"Axar Credit Opportunity Fund, Inc.",,,,other,MD,12G,2023-01-24,2023-01-24,,,,2023-02-23,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001953366,Star Holdings,STHO,Nasdaq,6519,operating,MD,12B,2022-12-16,2023-03-20,2023-03-21,CERT,2023-03-22,2023-03-21,15,still filing,,,0
+0001952073,Madison Square Garden Entertainment Corp.,MSGE,NYSE,7990,operating,NV,12B,2023-02-16,2023-03-30,2023-03-30,CERT,2023-04-04,2023-03-30,15,still filing,,,0
+0001952907,"SilverSun Technologies Holdings, Inc",,,7374,other,DE,12G,2022-12-23,2023-03-03,,,,2023-04-02,0,stopped filing,,3 withdrawn,0
+0000851726,Santa Fe Gold CORP,,,1000,operating,AZ,12G,2021-05-14,2022-06-14,,,2023-04-05,2023-04-05,5,stopped filing,,2 already a reporting company,0
+0001964333,Burke & Herbert Financial Services Corp.,BHRB,Nasdaq,6021,operating,VA,12B,2023-02-28,2023-04-21,2023-04-21,CERT,2023-04-25,2023-04-21,16,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001795815,California BanCorp \ CA,BCAL,Nasdaq,6021,operating,CA,12B,2023-04-06,2023-04-24,2023-05-09,CERT,2023-05-11,2023-05-09,15,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001955520,Knife River Corp,KNF,NYSE,1400,operating,DE,12B,2023-03-10,2023-05-08,2023-05-09,CERT,2023-05-12,2023-05-09,15,still filing,,,0
+0001965040,Fortrea Holdings Inc.,FTRE,Nasdaq,8071,operating,,12B,2023-05-15,2023-06-08,2023-06-09,CERT,2023-06-12,2023-06-09,14,still filing,,,0
+0001968915,PHINIA INC.,PHIN,NYSE,3714,operating,DE,12B,2023-05-18,2023-06-09,2023-06-09,CERT,2023-06-13,2023-06-09,14,still filing,,,0
+0001948565,Investcorp US Institutional Private Credit Fund,,,,operating,DE,12G,2022-12-08,2023-02-06,,,2023-06-21,2023-06-21,3,other delisting,2024-02-01,1b no information statement in a spin-off Form 10 filing,0
+0001890107,First Eagle Private Credit Fund,,,,operating,DE,12G,2023-04-03,2023-05-31,,,2023-07-05,2023-07-05,14,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001826474,"Worldwide Diversified Holdings, Inc",,,,other,DE,12B,2023-06-30,2023-06-30,,,,2023-07-30,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0000793171,"Vitro Biopharma, Inc.",,,2836,operating,NV,12G,2022-09-12,2023-01-19,2023-08-01,CERT,2023-03-21,2023-08-01,16,still filing,,2 already a reporting company,0
+0001957845,KKR Private Equity Conglomerate LLC,,,6199,operating,DE,12G,2023-04-14,2023-07-31,,,2023-08-07,2023-08-07,14,still filing,,5 not shown listed on a US exchange,0
+0001974138,NCR Atleos Corp,NATL,NYSE,3578,operating,MD,12B,2023-06-26,2023-08-03,2023-08-10,CERT,2023-08-15,2023-08-10,15,still filing,,,0
+0001971601,LG ORION HOLDINGS INC.,,,7812,other,A1,12B,2023-07-12,2023-07-12,,,,2023-08-11,0,stopped filing,,3 withdrawn,0
+0001957783,"MachTen, Inc.",MACT,OTC,4813,operating,DE,12G,2023-05-15,2023-08-02,,,2023-08-14,2023-08-14,2,other delisting,2024-02-07,5 not shown listed on a US exchange,0
+0001895251,"Sustainable Green Team, Ltd.",,,0700,operating,DE,12G,2023-01-19,2023-07-26,,,2023-08-15,2023-08-15,1,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001760233,"GIFTIFY, INC.",GIFT,Nasdaq,5961,operating,DE,12G,2022-04-08,2022-04-08,,,2023-08-22,2023-08-22,21,still filing,,,0
+0001967649,Vestis Corp,VSTS,NYSE,5190,operating,DE,12B,2023-08-15,2023-09-06,2023-09-07,CERT,2023-09-11,2023-09-07,12,still filing,,,0
+0001967680,Veralto Corp,VLTO,NYSE,3825,operating,X1,12B,2023-08-03,2023-08-31,2023-09-08,CERT,2023-09-12,2023-09-08,13,still filing,,,0
+0001959348,WK Kellogg Co,,,2040,operating,DE,12B,2023-07-24,2023-09-11,2023-09-11,CERT,2023-09-12,2023-09-11,10,acquired,2025-09-26,,0
+0001973476,North Haven Private Income Fund A LLC,,,,operating,DE,12G,2023-07-13,2023-09-01,,,2023-09-11,2023-09-11,13,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001914496,"Sculptor Diversified Real Estate Income Trust, Inc.",,,6798,operating,MD,12G,2023-07-05,2023-09-13,,,2023-09-15,2023-09-15,14,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001959023,RenX Enterprises Corp.,RENX,Nasdaq,4953,operating,DE,12B,2022-12-23,2023-09-12,2023-09-18,CERT,2023-09-19,2023-09-18,13,still filing,,,0
+0001634394,"Redwood Scientific Technologies, Inc.",,,2834,other,DE,12G,2023-06-13,2023-08-23,,,,2023-09-22,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001952976,Net Lease Office Properties,NLOP,NYSE,6798,operating,MD,12B,2023-09-21,2023-10-04,2023-10-05,CERT,2023-10-10,2023-10-05,13,still filing,,,0
+0001733443,"5&2 Studios, Inc.",,,7812,operating,DE,12G,2023-02-02,2023-05-23,,,2023-10-19,2023-10-19,11,acquired,2026-03-30,1b no information statement in a spin-off Form 10 filing,0
+0001971543,Mural Oncology plc,,,2834,operating,L2,12B,2023-10-10,2023-10-26,2023-11-01,CERT,2023-10-31,2023-11-01,9,acquired,2025-12-05,,0
+0001930054,Blackstone Private Equity Strategies Fund L.P.,,,,operating,DE,12G,2022-05-23,2022-07-15,,,2023-11-03,2023-11-03,17,still filing,,5 not shown listed on a US exchange,0
+0001986395,Starwood Credit Real Estate Income Trust,,,6798,operating,MD,12G,2023-08-03,2023-10-31,,,2023-11-03,2023-11-03,13,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001963328,ReElement Technologies Corp,,,4953,other,IN,12B,2023-01-24,2023-10-11,,,,2023-11-10,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001968487,"Worthington Steel, Inc.",WS,NYSE,3310,operating,OH,12B,2023-10-04,2023-11-14,2023-11-15,CERT,2023-11-27,2023-11-15,12,still filing,,,0
+0001983514,LGAM Private Credit LLC,,,,operating,DE,12G,2023-12-01,2023-12-01,,,2024-02-01,2024-02-01,12,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002008667,"SilverSun Technologies Holdings, Inc./NV",,,7374,other,NV,12G,2024-01-19,2024-01-19,,,,2024-02-18,0,stopped filing,,3 withdrawn,0
+0001496383,Ilustrato Pictures International Inc.,,,3711,operating,NV,12G,2022-10-19,2023-09-12,,,2024-02-27,2024-02-27,10,stopped filing,,2 already a reporting company,0
+0001996810,GE Vernova Inc.,GEV,NYSE,3600,operating,DE,12B,2024-02-15,2024-03-05,2024-03-07,CERT,2024-03-08,2024-03-07,11,still filing,,,0
+0001964738,Solventum Corp,SOLV,NYSE,3841,operating,DE,12B,2024-02-20,2024-03-11,2024-03-12,CERT,2024-03-13,2024-03-12,11,still filing,,,0
+0001988175,American Carbon Corp,,,1040,other,IN,12B,2023-08-14,2024-02-14,,,,2024-03-15,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0002011216,Greenland Holding Enterprises Inc.,,,3560,other,DE,12G,2024-02-14,2024-02-14,,,,2024-03-15,0,stopped filing,,3 withdrawn,0
+0001976927,"Invesco Commercial Real Estate Finance Trust, Inc.",,,6798,operating,MD,12G,2023-06-29,2024-03-14,,,2024-03-29,2024-03-29,13,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002003881,"Stirling Hotels & Resorts, Inc.",,,6798,operating,MD,12G,2023-12-15,2024-04-12,,,2024-04-15,2024-04-15,7,other delisting,2025-09-02,1b no information statement in a spin-off Form 10 filing,0
+0000918573,GROOVE BOTANICALS INC.,GRVE,OTC,1311,operating,CO,12G,2022-11-04,2023-11-06,,,2024-05-10,2024-05-10,15,still filing,,2 already a reporting company,0
+0002007919,"Inhibrx Biosciences, Inc.",INBX,Nasdaq,2836,operating,DE,12B,2024-04-25,2024-05-15,2024-05-24,CERT,2024-05-24,2024-05-24,10,still filing,,,0
+0001049011,KID CASTLE EDUCATIONAL CORP,,,5040,operating,FL,12G,2020-06-11,2021-03-02,,,2024-06-03,2024-06-03,24,other delisting,2025-04-15,2 already a reporting company,0
+0001699031,"GRAIL, Inc.",GRAL,Nasdaq,8071,operating,DE,12B,2024-05-06,2024-06-03,2024-06-03,CERT,2024-06-06,2024-06-03,10,still filing,,,0
+0002012706,"Sunrise Realty Trust, Inc.",SUNS,Nasdaq,6798,operating,MD,12B,2024-02-22,2024-06-28,2024-07-02,CERT,2024-07-03,2024-07-02,10,still filing,,,0
+0002009684,Seaport Entertainment Group Inc.,SEG,NYSE,7990,operating,DE,12B,2024-05-24,2024-07-23,2024-07-24,CERT,2024-08-01,2024-07-24,10,still filing,2025-07-08,,0
+0001550222,"Arowana Media Holdings, Inc.",,,7812,operating,DE,12G,2014-10-27,2015-03-12,,,2024-08-12,2024-08-12,7,other delisting,2025-09-08,1b no information statement in a spin-off Form 10 filing,0
+0001477960,LataMed AI Corp.,LMED,OTC,7370,operating,NV,12G,2024-02-05,2024-08-12,,,2024-08-16,2024-08-16,11,still filing,,2 already a reporting company,0
+0001975931,Bloom HoldCo LLC,,,6199,operating,,12G,2023-06-05,2023-12-08,,,2024-09-09,2024-09-09,5,other delisting,2025-08-14,1b no information statement in a spin-off Form 10 filing,0
+0002027317,Curbline Properties Corp.,CURB,NYSE,6500,operating,MD,12B,2024-09-03,2024-09-03,2024-09-16,CERT,2024-09-30,2024-09-16,9,still filing,,,0
+0002011286,"Amentum Holdings, Inc.",AMTM,NYSE,7389,operating,DE,12B,2024-07-15,2024-09-13,2024-09-17,CERT,2024-09-18,2024-09-17,9,still filing,,,0
+0001978133,YERBAE BRANDS CORP.,,,2080,operating,A1,12G,2024-04-23,2024-07-19,,,2024-09-26,2024-09-26,4,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0001943705,"Revelyst, Inc.",,,3949,operating,DE,12B,2023-09-05,2023-09-29,,,2024-10-07,2024-10-07,4,other delisting,2025-01-06,5 not shown listed on a US exchange,0
+0002015845,"Everus Construction Group, Inc.",ECG,NYSE,1531,operating,DE,12B,2024-09-12,2024-10-09,2024-10-15,CERT,2024-10-18,2024-10-15,9,still filing,,,0
+0001999538,X1 Capital Inc.,,,,operating,MD,12G,2023-11-02,2023-12-28,,,2024-11-04,2024-11-04,10,still filing,2026-06-17,1b no information statement in a spin-off Form 10 filing,0
+0002021031,"Treasure Holdco, Inc.",,,2621,operating,DE,12G,2024-08-23,2024-10-21,,,2024-11-04,2024-11-04,1,other delisting,2024-12-23,5 not shown listed on a US exchange,0
+0002000640,Damon Inc.,,,3751,operating,A1,12B,2024-07-25,2024-09-27,2024-11-12,CERT,2024-11-15,2024-11-12,6,other delisting,2025-07-18,,0
+0002026448,Principal Credit Real Estate Income Trust,,,6798,operating,MD,12G,2024-07-26,2024-11-26,,,2024-12-03,2024-12-03,9,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002030772,Blackstone Infrastructure Strategies L.P.,,,6282,operating,DE,12G,2024-08-02,2024-11-13,,,2024-12-19,2024-12-19,8,still filing,,5 not shown listed on a US exchange,0
+0002028686,SL Investment Fund II LLC,,,,operating,DE,12G,2024-09-12,2024-11-07,,,2024-12-27,2024-12-27,9,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002011954,Twin Hospitality Group Inc.,,,5812,operating,DE,12B,2024-11-01,2025-01-10,2025-01-17,CERT,2025-01-17,2025-01-17,4,bankrupt,2026-01-27,,0
+0002023554,Sandisk Corp,SNDK,Nasdaq,3572,operating,DE,12B,2024-11-25,2025-01-27,2025-02-12,CERT,2025-02-03,2025-02-12,9,still filing,,,0
+0002039497,"Resolute Holdings Management, Inc.",RHLD,NYSE,6199,operating,NV,12B,2024-12-30,2025-02-10,2025-02-13,CERT,2025-02-14,2025-02-13,8,still filing,2025-09-22,,0
+0001347123,"EBR Systems, Inc.",EBRCZ,OTC,3841,operating,DE,12G,2024-07-30,2024-11-21,,,2025-03-20,2025-03-20,9,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002035428,"Franklin BSP Real Estate Debt, Inc.",,,6798,operating,MD,12G,2024-11-08,2024-12-20,,,2025-03-21,2025-03-21,8,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002035989,Amrize Ltd,AMRZ,NYSE,3241,operating,V8,12B,2025-02-28,2025-05-07,2025-05-28,CERT,2025-06-02,2025-05-28,6,still filing,,,0
+0002041385,Ralliant Corp,RAL,NYSE,3823,operating,DE,12B,2025-05-05,2025-05-28,2025-05-29,CERT,2025-06-30,2025-05-29,6,still filing,,,0
+0001873722,Bubblr Inc.,BBLR,OTC,7370,operating,WY,12G,2025-05-09,2025-05-09,,,2025-06-12,2025-06-12,6,bankrupt,2026-08-24,2 already a reporting company,0
+0002049733,Blackstone Private Real Estate Credit & Income Fund,,,,operating,DE,12G,2025-02-14,2025-07-11,,,2025-07-18,2025-07-18,6,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001953940,Blackstone Private Equity Strategies Fund (TE) L.P.,,,6282,operating,DE,12G,2025-04-29,2025-09-23,,,2025-09-29,2025-09-29,6,still filing,,5 not shown listed on a US exchange,0
+0002058873,"Qnity Electronics, Inc.",Q,NYSE,3674,operating,DE,12B,2025-04-24,2025-09-29,2025-09-30,CERT,2025-10-15,2025-09-30,5,still filing,,,0
+0002064953,Solstice Advanced Materials Inc.,SOLS,Nasdaq,2800,operating,DE,12B,2025-08-21,2025-09-30,2025-09-30,CERT,2025-10-17,2025-09-30,5,still filing,,,0
+0001958489,"Cortigent, Inc.",,,3845,other,DE,12B,2025-05-28,2025-09-19,,,,2025-10-19,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0002067876,"Versant Media Group, Inc.",VSNT,Nasdaq,4833,operating,PA,12B,2025-09-18,2025-12-03,2025-11-06,CERT,2025-12-08,2025-11-06,4,still filing,,,0
+0002081628,Rithm Perpetual Life Residential Trust,,,6798,operating,MD,12G,2025-10-01,2025-11-25,,,2025-12-03,2025-12-03,5,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001170839,HUMITECH INTERNATIONAL GROUP INC,,,5099,operating,NV,12G,2025-12-01,2025-12-01,,,,2025-12-31,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001938649,"Partners Group Lending Fund, LLC",,,,operating,DE,12G,2025-10-21,2025-12-19,,,2026-01-05,2026-01-05,4,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002082015,Augusta SpinCo Corp,,,3826,other,DE,12G,2025-12-12,2025-12-19,,,2026-01-05,2026-01-05,0,other delisting,2026-02-09,3 never completed (no 10-Q/10-K after),0
+0002049860,Electrified Materials Corp / IN,,,4953,other,IN,12B,2024-12-27,2025-12-22,,,,2026-01-21,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0002083785,"Sunbelt Rentals Holdings, Inc.",SUNB,NYSE,7359,operating,DE,12B,2026-01-27,2026-02-13,2026-01-27,CERT,2026-03-02,2026-01-27,3,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002095486,Blackstone Multi-Strategy Hedge Fund L.P.,,,6282,operating,DE,12G,2025-11-17,2026-01-15,,,2026-02-05,2026-02-05,3,still filing,,5 not shown listed on a US exchange,0
+0002093101,"Atrium Therapeutics, Inc.",RNA,Nasdaq,2834,operating,,12B,2025-12-10,2026-02-17,2026-02-26,CERT,2026-02-26,2026-02-26,3,still filing,,,0
+0002078008,Versigent PLC,VGNT,NYSE,3714,operating,Y9,12B,2025-11-14,2026-03-06,2026-03-10,CERT,2026-03-12,2026-03-10,3,still filing,,,0
+0002091349,"First Tracks Biotherapeutics, Inc.",TRAX,Nasdaq,2834,operating,DE,12B,2026-03-03,2026-03-27,2026-04-01,CERT,2026-04-03,2026-04-01,3,still filing,,,0
+0002066811,TCW SPECIALTY LENDING LLC,,,,operating,DE,12G,2026-01-30,2026-03-31,,,2026-04-07,2026-04-07,3,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002082247,"FedEx Freight Holding Company, Inc.",FDXF,NYSE,4513,operating,DE,12B,2026-01-16,2026-04-10,2026-05-07,CERT,2026-05-13,2026-05-07,2,still filing,,,0
+0002104052,Enviri Corp,NVRI,NYSE,4953,operating,DE,12B,2026-03-20,2026-05-06,2026-05-07,CERT,2026-05-11,2026-05-07,3,still filing,,,0
+0002083632,Octave Intelligence plc,OCTV OCTLF,Nasdaq OTC,7372,operating,L2,12B,2026-02-11,2026-04-27,2026-05-12,CERT,2026-05-12,2026-05-12,3,still filing,,,0
+0002090312,Mobility Global Inc.,MBGL,NYSE,7389,operating,DE,12B,2026-05-07,2026-05-27,2026-06-02,CERT,2026-06-26,2026-06-02,2,still filing,,,0
+0002089271,Honeywell Aerospace Inc.,HONA,Nasdaq,3724,operating,DE,12B,2026-03-03,2026-06-08,2026-06-09,CERT,2026-06-15,2026-06-09,2,still filing,,,0
+0002088281,"Midera Food Processing, Inc.",MFP,Nasdaq,3580,operating,DE,12B,2026-05-04,2026-05-27,2026-06-17,CERT,2026-06-22,2026-06-17,2,still filing,,,0
+0001106861,CS DIAGNOSTICS CORP.,,,2842,operating,WY,12G,2025-07-22,2026-03-12,,,2026-06-23,2026-06-23,3,still filing,,2 already a reporting company,0
+0002050229,Blackstone Infrastructure Strategies (TE) L.P.,,,6282,operating,DE,12G,2026-04-28,2026-06-23,,,2026-06-29,2026-06-29,2,still filing,,5 not shown listed on a US exchange,0
+0002105139,ADI GLOBAL DISTRIBUTION INC.,ADIG,NYSE,5072,operating,DE,12B,2026-05-11,2026-07-01,2026-07-07,CERT,2026-07-14,2026-07-07,2,still filing,,,0
+0002007691,Ionic Digital Inc.,IOND,Nasdaq,6199,operating,DE,12B,2024-01-26,2024-06-13,,,2026-07-22,2026-07-22,2,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002119505,Core University Living Real Estate Income Trust,,,6798,operating,MD,12G,2026-05-18,2026-07-15,,,2026-07-24,2026-07-24,2,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001705284,"Private Bancorp of America, Inc.",PBAM,Nasdaq,6021,operating,CA,12B,2026-07-13,2026-07-17,2026-07-29,CERT,2026-07-29,2026-07-29,2,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002108359,"BioKey (Cayman), Inc.",,,2834,operating,E9,12G,2026-05-28,2026-06-22,,,2026-08-05,2026-08-05,2,still filing,,5 not shown listed on a US exchange,0
+0001658678,"BioStem Technologies, Inc.",BSEM,Nasdaq,2836,operating,FL,12B,2024-09-27,2025-01-23,,,2026-08-07,2026-08-07,2,still filing,,,0
+0002134183,"Platinum SpinCo, Inc.",,,3714,operating,DE,12G,2026-07-02,2026-08-05,,,2026-08-13,2026-08-13,1,still filing,2026-10-01,5 not shown listed on a US exchange,0
+0002105965,West Coast Community Bancorp,WCCB,Nasdaq,6022,operating,CA,12B,2026-08-31,2026-08-31,2026-09-15,CERT,2026-09-15,2026-09-15,1,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0001341878,"B-Scada, Inc.",SCDA,OTC,7372,operating,DE,12G,2026-06-22,2026-08-17,,,,2026-09-16,1,still filing,,2 already a reporting company,0
+0002128626,Vylor Inc.,VYLR,NYSE,0100,operating,DE,12B,2026-06-29,2026-09-21,2026-09-23,CERT,2026-09-25,2026-09-23,1,still filing,,,0
+0002132873,MSG Rangers Corp.,MSGR,NYSE,7990,operating,NV,12B,2026-08-14,2026-09-30,2026-10-07,CERT,2026-10-09,2026-10-07,1,still filing,,,0
+0001488501,"METROSPACES, INC.",,,6500,operating,DE,12G,2023-02-14,2023-02-14,,,2026-10-09,2026-10-09,0,stopped filing,,2 already a reporting company,0
+0002121708,"Imricor Medical Systems, Inc.",,,3841,operating,DE,12G,2026-03-18,2026-05-15,,,2026-11-13,2026-11-13,2,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002136418,SLR Secured Specialty Lending Fund,,,,operating,DE,12G,2026-07-14,2026-10-08,,,2026-11-20,2026-11-20,1,still filing,,1b no information statement in a spin-off Form 10 filing,0
+0002130999,"Axiom Solutions International, Inc.",AXM,,3672,other,TX,12B,2026-09-15,2026-11-17,,,,2026-12-17,0,stopped filing,,3 never completed (no 10-Q/10-K after),0
+0001858206,Pacaso Inc.,,,6510,other,DE,12G,2026-11-20,2026-11-20,,,,2026-12-20,0,stopped filing,,1b no information statement in a spin-off Form 10 filing,0
+0002101664,"Trinzic, Inc.",TZIC,,1600,other,,12B,2026-09-30,2026-11-24,,,,2026-12-24,0,stopped filing,,3 never completed (no 10-Q/10-K after),0

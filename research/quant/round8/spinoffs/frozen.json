@@ -1,0 +1,56 @@
+{
+ "digest": {
+  "core.py": "642f5f7ef1f36dc2",
+  "study.py": "3a76641d5694e178",
+  "score.py": "9f96c6403ef24d20",
+  "matched.csv": "977feab247a75dba",
+  "pool.csv": "061f673f58874423",
+  "candidates.csv": "4c3b09788cd30de8"
+ },
+ "split_date": "2019-01-01",
+ "variants": {
+  "T1": [
+   19,
+   252,
+   false
+  ],
+  "T2": [
+   0,
+   252,
+   false
+  ],
+  "T3": [
+   19,
+   504,
+   false
+  ],
+  "T4": [
+   19,
+   252,
+   true
+  ],
+  "C6": [
+   19,
+   126,
+   false
+  ]
+ },
+ "benchmarks_in_bar": [
+  "SPY",
+  "IWM"
+ ],
+ "bar": "P < 0.01 (0.05 / 5) vs SPY and vs IWM (6-month blocks, larger of centred and uncentred) and vs the random null (uncentred)",
+ "null": {
+  "nearest": 20,
+  "reps": 1000,
+  "seed": 20261201
+ },
+ "costs": "PLAN.md section 5",
+ "amendments": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "note": "Nothing was tuned on the fit events; all parameters are from PLAN.md."
+}

@@ -1,0 +1,21 @@
+{
+ "positions": 96,
+ "months": 173,
+ "planted_1pct": {
+  "mean_month": 0.02066960485733772,
+  "P_null": 0.001998001998001998,
+  "excess_SPY": 0.014104714858503203,
+  "P_SPY": 0.0065,
+  "excess_IWM": 0.013610609474636801,
+  "P_IWM": 0.007,
+  "passes": true
+ },
+ "no_edge_runs": 100,
+ "no_edge_share_P_null_below_0.01": 0.02,
+ "no_edge_share_P_null_below_0.05": 0.07,
+ "no_edge_mean_P_null": 0.4816183816183816,
+ "no_edge_share_beat_SPY_at_0.01": 0.02,
+ "no_edge_share_beat_IWM_at_0.01": 0.01,
+ "no_edge_share_full_pass": 0.0,
+ "no_edge_mean_excess_SPY": 0.0026231009833406825
+}

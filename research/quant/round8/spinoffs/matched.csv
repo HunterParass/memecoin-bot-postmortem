@@ -1,0 +1,321 @@
+cik,name,period,proxy,first_f10,tickers_tried,ticker,series_start,day1,day1_rule,why,end_state,end_date,fixes
+0001304280,Novelis Inc.,fit,2005-01-03,2004-09-28,,,,,,no current ticker (delisted or merged),acquired,2007-05-16,
+0001048685,METALICO INC,fit,2005-03-14,2004-10-25,,,,,,no current ticker (delisted or merged),acquired,2015-09-14,
+0001320695,"TreeHouse Foods, Inc.",fit,2005-06-10,2005-03-30,,,,,,no current ticker (delisted or merged),acquired,2026-02-11,
+0001317945,"Omega Flex, Inc.",fit,2005-07-28,2005-04-29,OFLX,OFLX,2005-08-01,2005-08-01,volume,,still filing,2026-11-19,0
+0000820027,AMERIPRISE FINANCIAL INC,fit,2005-08-18,2005-06-07,AMP,AMP,2005-09-15,2005-10-03,8-K,,still filing,,0
+0001335258,"Live Nation Entertainment, Inc.",fit,2005-12-01,2005-08-10,LYV,LYV,2005-12-14,2005-12-22,8-K,,still filing,,0
+0001311926,"SoftBrands, Inc.",fit,2005-12-21,2005-01-14,,,,,,no current ticker (delisted or merged),acquired,2009-08-14,
+0001350031,Embarq CORP,fit,2006-05-02,2006-01-23,,,,,,no current ticker (delisted or merged),other delisting,2007-12-28,
+0001355001,Anywhere Real Estate Group LLC,fit,2006-07-10,2006-04-03,,,,,,no current ticker (delisted or merged),acquired,2007-04-10,
+0001361658,Travel & Leisure Co.,fit,2006-07-10,2006-05-11,TNL,TNL,2006-07-20,2006-07-31,volume,,still filing,,0
+0001359841,Hanesbrands Inc.,fit,2006-07-27,2006-05-24,,,,,,no current ticker (delisted or merged),other delisting,2015-11-12,
+0001365135,Western Union CO,fit,2006-09-08,2006-06-08,WU,WU,2006-09-20,2006-09-28,8-K,,still filing,,0
+0001368457,Alberto-Culver CO,fit,2006-10-24,2006-08-03,,,,,,no current ticker (delisted or merged),acquired,2011-05-11,
+0001367396,SUPERMEDIA INC.,fit,2006-10-30,2006-07-07,,,,,,no current ticker (delisted or merged),other delisting,2008-12-22,
+0001373835,Spectra Energy Corp.,fit,2006-12-11,2006-09-07,,,,,,no current ticker (delisted or merged),acquired,2017-02-27,
+0001381531,Domtar CORP,fit,2007-01-25,2006-11-21,,,,,,no current ticker (delisted or merged),still filing,2010-12-20,
+0001383312,"BROADRIDGE FINANCIAL SOLUTIONS, INC.",fit,2007-03-16,2006-12-19,BR,BR,2007-03-22,2007-03-30,8-K,,still filing,,0
+0001393612,Discover Financial Services,fit,2007-06-01,2007-03-23,,,,,,no current ticker (delisted or merged),other delisting,2017-06-27,
+0001385157,TE Connectivity plc,fit,2007-06-06,2007-01-18,TEL,TEL,2007-06-14,2007-06-29,8-K,,acquired,2023-03-02,0
+0001385187,Covidien plc,fit,2007-06-06,2007-01-18,,,,,,no current ticker (delisted or merged),other delisting,2009-06-08,
+0001390844,WABCO Holdings Inc.,fit,2007-07-06,2007-02-26,,,,,,no current ticker (delisted or merged),acquired,2020-05-29,
+0001388195,PharMerica CORP,fit,2007-07-13,2007-03-26,,,,,,no current ticker (delisted or merged),other delisting,2008-06-17,
+0001398797,Point.360,fit,2007-07-31,2007-05-15,,,,,,no current ticker (delisted or merged),other delisting,2014-11-24,
+0000816761,TERADATA CORP /DE/,fit,2007-08-22,2007-05-10,TDC,TDC,2007-09-12,2007-10-23,8-K,,still filing,2022-09-20,0
+0001376812,Patriot Coal CORP,fit,2007-10-05,2007-05-14,,,,,,no current ticker (delisted or merged),bankrupt,2012-07-09,
+0001408287,Zep Inc.,fit,2007-10-10,2007-07-31,,,,,,no current ticker (delisted or merged),acquired,2015-06-26,
+0001399315,MARSHALL & ILSLEY CORP,fit,2007-10-19,2007-05-22,,,,,,no current ticker (delisted or merged),acquired,2011-07-06,
+0001382696,"FUQI INTERNATIONAL, INC.",fit,2007-10-22,2006-12-29,,,,,,no current ticker (delisted or merged),other delisting,2011-06-03,
+0001409012,"Abraxis BioScience, Inc.",fit,2007-11-07,2007-08-09,,,,,,no current ticker (delisted or merged),acquired,2010-10-15,
+0001406081,Guaranty Financial Group Inc.,fit,2007-12-07,2007-08-10,,,,,,no current ticker (delisted or merged),other delisting,2008-11-10,
+0001406587,Forestar Group Inc.,fit,2007-12-07,2007-08-10,FOR,,2017-09-28,,,"series of FOR starts 2017-09-28, outside 2007-11-27..2008-04-05",still filing,2015-03-25,
+0001415404,EchoStar CORP,fit,2007-12-28,2007-11-06,ECHO,ECHO,2007-12-31,2008-01-02,volume,,bankrupt,2026-08-03,0
+0001413898,DallasNews Corp,fit,2008-01-17,2007-10-12,,,,,,no current ticker (delisted or merged),other delisting,2018-01-25,
+0001413329,Philip Morris International Inc.,fit,2008-03-07,2007-09-27,PM,PM,2008-03-17,2008-04-01,8-K,,still filing,2011-12-02,0
+0001417398,"Hillenbrand, Inc.",fit,2008-03-14,2007-11-05,,,,,,no current ticker (delisted or merged),acquired,2026-02-10,
+0001423221,Quanex Building Products CORP,fit,2008-03-28,2008-01-11,NX,NX,2008-04-14,2008-05-21,8-K,,still filing,,0
+0001418135,Keurig Dr Pepper Inc.,fit,2008-04-22,2007-11-13,KDP,,2018-07-10,,,"series of KDP starts 2018-07-10, outside 2008-04-12..2008-08-20",acquired,2020-09-18,
+0001430602,"Scripps Networks Interactive, Inc.",fit,2008-06-10,2008-03-26,,,,,,no current ticker (delisted or merged),other delisting,2016-03-14,
+0001418919,"CPEX Pharmaceuticals, Inc.",fit,2008-06-12,2007-12-21,,,,,,no current ticker (delisted or merged),acquired,2011-04-05,
+0001429775,"Black Knight InfoServ, LLC",fit,2008-06-17,2008-03-27,,,,,,no current ticker (delisted or merged),acquired,2014-01-03,
+0001433660,JBT MAREL Corp,fit,2008-07-03,2008-04-30,JBTM,JBTM,2008-07-18,2008-08-01,8-K,,still filing,2018-04-30,0
+0001026214,FEDERAL HOME LOAN MORTGAGE CORP,fit,2008-07-28,2008-07-18,FMCC FREJO FMCCG FMCCJ FMCCL FMCKL FMCCS FMCCO FMCKN FREJN FMCCN FMCKO FMCKJ FMCKM FREGP FMCCH FMCCK FMCCP FMCCM FMCKP FMCCI FMCCT FMCKI FMCKK FREJP,,,,,no Nasdaq series for FMCC,bankrupt,2008-09-11,
+0001434620,"ILG, LLC",fit,2008-08-08,2008-05-13,,,,,,no current ticker (delisted or merged),acquired,2018-09-04,
+0001434621,"LendingTree, Inc.",fit,2008-08-08,2008-05-13,TREE,TREE,2008-08-12,2008-08-21,8-K,,bankrupt,2019-07-25,0
+0001434729,"HSN, Inc.",fit,2008-08-08,2008-05-13,,,,,,no current ticker (delisted or merged),acquired,2017-12-29,
+0001420720,"iBio, Inc.",fit,2008-08-15,2008-03-07,IBIO,,2023-11-29,,,"series of IBIO starts 2023-11-29, outside 2008-08-05..2008-12-13",still filing,2025-03-03,
+0001437106,"Ascent Capital Group, Inc.",fit,2008-09-12,2008-06-13,,,,,,no current ticker (delisted or merged),bankrupt,2019-07-01,
+0001437226,"Mastech Digital, Inc.",fit,2008-09-12,2008-06-11,MHH,MHH,2008-09-16,2008-10-01,8-K,,still filing,,0
+0001436040,"Brink's Home Security Holdings, Inc.",fit,2008-10-06,2008-05-30,,,,,,no current ticker (delisted or merged),acquired,2010-05-14,
+0001438231,Old Digimarc CORP,fit,2008-10-16,2008-06-23,,,,,,no current ticker (delisted or merged),still filing,2026-05-18,
+0001441236,Clearwater Paper Corp,fit,2008-11-28,2008-08-01,CLW,CLW,2008-12-05,2008-12-16,8-K,,still filing,,0
+0001441848,ABBOTT BIOTHERAPEUTICS CORP,fit,2008-12-08,2008-08-13,,,,,,no current ticker (delisted or merged),acquired,2010-04-22,
+0001459450,"Myrexis, Inc.",fit,2009-06-10,2009-04-01,,,,,,no current ticker (delisted or merged),acquired,2013-02-19,
+0001462418,ALTISOURCE PORTFOLIO SOLUTIONS S.A.,fit,2009-07-21,2009-05-13,ASPS ASPSW ASPSZ,ASPS,2009-08-06,2009-08-10,8-K,,still filing,,1
+0001457543,CAREFUSION Corp,fit,2009-07-24,2009-03-31,,,,,,no current ticker (delisted or merged),acquired,2015-03-17,
+0001452384,"SEAHAWK DRILLING, INC.",fit,2009-08-06,2008-12-23,,,,,,no current ticker (delisted or merged),bankrupt,2011-02-14,
+0001468516,AOL Inc.,fit,2009-11-16,2009-07-27,,,,,,no current ticker (delisted or merged),acquired,2015-06-23,
+0001467761,"FiEE, Inc.",fit,2009-11-24,2009-07-10,FIEE,,2009-10-07,,,"series of FIEE starts 2009-10-07, outside 2009-11-14..2010-03-24",bankrupt,2021-03-15,
+0001469372,MSG NETWORKS INC.,fit,2010-01-14,2009-08-05,,,,,,no current ticker (delisted or merged),other delisting,2015-07-24,
+0001472787,First American Financial Corp,fit,2010-05-13,2009-12-14,FAF,FAF,2010-05-24,2010-05-28,8-K,,still filing,2018-08-23,0
+0001484478,"Furiex Pharmaceuticals, Inc.",fit,2010-05-27,2010-02-24,,,,,,no current ticker (delisted or merged),acquired,2014-07-02,
+0001487952,"Vishay Precision Group, Inc.",fit,2010-06-15,2010-03-26,VPG,VPG,2010-06-23,2010-07-06,8-K,,still filing,,0
+0001490161,Sow Good Inc.,fit,2010-06-16,2010-04-23,SOWG,,2021-01-22,,,"series of SOWG starts 2021-01-22, outside 2010-06-06..2010-10-14",still filing,,
+0001486957,"BWX Technologies, Inc.",fit,2010-07-08,2010-03-12,BWXT,BWXT,2010-07-12,2010-08-02,volume,,still filing,,0
+0001493761,Turtle Beach Corp,fit,2010-10-01,2010-06-24,TBCH,TBCH,2010-10-05,2010-10-07,volume,,acquired,2026-11-12,1
+0001489393,LyondellBasell Industries N.V.,fit,2010-10-07,2010-04-28,LYB,,2010-04-29,,,"series of LYB starts 2010-04-29, outside 2010-09-27..2011-02-04",still filing,2010-12-07,
+0001498828,Howard Hughes Corp,fit,2010-11-05,2010-08-25,,,,,,no current ticker (delisted or merged),acquired,2023-08-14,
+0001495569,"Motorola Mobility Holdings, Inc",fit,2010-11-30,2010-07-01,,,,,,no current ticker (delisted or merged),acquired,2012-05-22,
+0001501585,"HUNTINGTON INGALLS INDUSTRIES, INC.",fit,2011-03-17,2010-10-15,HII,HII,2011-03-22,2011-03-30,8-K,,still filing,,0
+0001510295,Marathon Petroleum Corp,fit,2011-06-02,2011-01-25,MPC,MPC,2011-06-23,2011-07-01,8-K,,still filing,,0
+0001514991,AMC Global Media Inc.,fit,2011-06-10,2011-03-17,AMCX,AMCX,2011-06-16,2011-06-29,8-K,,still filing,,0
+0001519751,"Fortune Brands Innovations, Inc.",fit,2011-09-01,2011-05-06,FBIN,FBIN,2011-09-16,2011-09-28,8-K,,still filing,2012-10-05,0
+0001520744,Lumos Networks Corp.,fit,2011-09-13,2011-05-16,,,,,,no current ticker (delisted or merged),acquired,2017-11-17,
+0001524471,Exelis Inc.,fit,2011-10-05,2011-07-11,,,,,,no current ticker (delisted or merged),acquired,2015-05-29,
+0001524472,Xylem Inc.,fit,2011-10-05,2011-07-11,XYL,XYL,2011-10-13,2011-10-13,8-K,,still filing,2022-12-12,0
+0001528356,Genie Energy Ltd.,fit,2011-10-25,2011-08-26,GNE,GNE,2011-10-26,2011-11-01,volume,,still filing,2023-06-20,0
+0001524358,MARRIOTT VACATIONS WORLDWIDE Corp,fit,2011-10-26,2011-06-28,VAC,VAC,2011-11-08,2011-11-18,8-K,,still filing,2020-02-21,0
+0001438533,"Travere Therapeutics, Inc.",fit,2011-11-14,2008-06-27,TVTX,,2013-02-21,,,"series of TVTX starts 2013-02-21, outside 2011-11-04..2012-03-13",still filing,,
+0001518832,"WPX ENERGY, INC.",fit,2011-12-02,2011-10-20,,,,,,no current ticker (delisted or merged),other delisting,2018-07-30,
+0001528558,"Rouse Properties, LLC",fit,2011-12-21,2011-08-29,,,,,,no current ticker (delisted or merged),acquired,2016-07-06,
+0001530950,"Post Holdings, Inc.",fit,2012-01-23,2011-09-26,POST,POST,2012-01-27,2012-02-02,8-K,,still filing,2013-01-18,0
+0001532750,"Titan Energy, LLC",fit,2012-02-14,2011-10-17,,,,,,no current ticker (delisted or merged),bankrupt,2016-07-28,
+0001534701,Phillips 66,fit,2012-04-05,2011-11-14,PSX,PSX,2012-04-12,2012-05-02,volume,,still filing,,0
+0001534992,"Fiesta Restaurant Group, Inc.",fit,2012-04-24,2011-12-09,,,,,,no current ticker (delisted or merged),acquired,2023-10-30,
+0001547282,"Burger King Worldwide, Inc.",fit,2012-06-18,2012-04-17,,,,,,no current ticker (delisted or merged),acquired,2014-12-15,
+0001544229,"Engility Holdings, Inc.",fit,2012-06-26,2012-03-29,,,,,,no current ticker (delisted or merged),acquired,2019-01-14,
+0001546640,ADT Corp,fit,2012-08-13,2012-04-10,,,,,,no current ticker (delisted or merged),acquired,2016-05-02,
+0001545158,"Kraft Foods Group, Inc.",fit,2012-08-16,2012-04-02,,,,,,no current ticker (delisted or merged),acquired,2015-07-02,
+0001549872,"XURA, INC.",fit,2012-10-12,2012-06-07,,,,,,no current ticker (delisted or merged),acquired,2016-08-19,
+0001551152,AbbVie Inc.,fit,2012-12-05,2012-06-04,ABBV,ABBV,2012-12-10,2013-01-02,8-K,,acquired,2019-10-18,0
+0001555039,Front Yard Residential Corp,fit,2012-12-07,2012-09-20,,,,,,no current ticker (delisted or merged),acquired,2021-01-12,
+0001559053,PROTHENA CORP PUBLIC LTD CO,fit,2012-12-17,2012-10-01,PRTA,PRTA,2012-12-18,2012-12-21,8-K,,still filing,,0
+0001560385,Liberty Media Corp,fit,2012-12-21,2012-10-19,FWONA FWONK FWONB,,2023-01-03,,,"series of FWONK starts 2016-04-18, outside 2012-12-11..2013-04-20",still filing,2016-04-18,
+0001525221,Bristow Group Inc.,fit,2013-01-15,2012-10-12,VTOL,VTOL,2013-01-22,2013-02-01,8-K,,still filing,,0
+0001562039,"CST BRANDS, LLC",fit,2013-04-09,2012-11-16,,,,,,no current ticker (delisted or merged),acquired,2017-06-28,
+0001556593,Rithm Capital Corp.,fit,2013-04-30,2013-01-07,RITM,RITM,2013-05-02,2013-05-02,8-K,,still filing,,0
+0001567892,Keenova Therapeutics plc,fit,2013-06-11,2013-02-01,,,,,,no current ticker (delisted or merged),bankrupt,2020-10-13,
+0001564708,NEWS CORP,fit,2013-06-17,2012-12-21,NWSA NWS NWSLL,NWSA,2013-06-19,2013-06-28,8-K,,still filing,,0
+0001574460,Straight Path Communications Inc.,fit,2013-07-22,2013-05-06,,,,,,no current ticker (delisted or merged),acquired,2018-03-06,
+0001573516,Murphy USA Inc.,fit,2013-08-14,2013-05-06,MUSA,MUSA,2013-08-19,2013-08-30,volume,,still filing,,0
+0001555074,Altisource Asset Management Corp,fit,2013-09-10,2012-09-20,,,,,,no current ticker (delisted or merged),other delisting,2024-09-06,
+0001571123,Science Applications International Corp,fit,2013-09-10,2013-03-07,SAIC,SAIC,2013-09-16,2013-09-16,8-K,,still filing,2024-03-04,0
+0001575360,"GUE Liquidation Companies, Inc.",fit,2013-09-30,2013-04-30,,,,,,no current ticker (delisted or merged),bankrupt,2019-06-05,
+0001563665,"Harvard Apparatus Regenerative Technology, Inc.",fit,2013-10-16,2013-07-31,HRGN,,,,,no Nasdaq series for HRGN,still filing,2017-12-07,
+0001574085,Braemar Hotels & Resorts Inc.,fit,2013-10-29,2013-06-17,BHR,BHR,2013-11-06,2013-11-06,8-K,,still filing,,0
+0001579241,Allegion plc,fit,2013-11-13,2013-06-17,ALLE,ALLE,2013-11-18,2013-11-27,8-K,,still filing,2017-10-03,0
+0001587732,"ONE Gas, Inc.",fit,2014-01-07,2013-10-01,OGS,OGS,2014-01-16,2014-02-03,8-K,,still filing,,0
+0001579471,Invitation Homes,fit,2014-01-16,2013-10-31,,,,,,no current ticker (delisted or merged),acquired,2017-11-16,
+0001579684,"USA TODAY Co., Inc.",fit,2014-01-29,2013-09-27,TDAY,TDAY,2014-02-04,2014-02-04,volume,,still filing,2021-06-16,0
+0001591877,Sizmek Inc.,fit,2014-01-30,2013-11-22,,,,,,no current ticker (delisted or merged),acquired,2016-09-27,
+0001587523,Knowles Corp,fit,2014-02-06,2013-09-30,KN,KN,2014-02-14,2014-03-03,8-K,,acquired,2025-04-30,0
+0001593538,Navient LLC,fit,2014-04-10,2013-12-06,,,,,,no current ticker (delisted or merged),still filing,2017-03-14,
+0001590584,Civeo Corp,fit,2014-05-06,2013-12-12,CVEO,CVEO,2014-05-19,2014-05-28,8-K,,acquired,2015-07-20,0
+0001594686,WASHINGTON PRIME GROUP INC.,fit,2014-05-06,2013-12-24,,,,,,no current ticker (delisted or merged),other delisting,2015-05-13,
+0001591517,Time Inc.,fit,2014-05-09,2013-11-22,,,,,,no current ticker (delisted or merged),acquired,2018-01-31,
+0001590717,"CareTrust REIT, Inc.",fit,2014-05-13,2013-11-07,CTRE,CTRE,2014-05-20,2014-06-02,8-K,,still filing,2022-05-20,0
+0001583107,"Theravance Biopharma, Inc.",fit,2014-05-14,2013-08-01,,,,,,no current ticker (delisted or merged),acquired,2026-09-23,
+0001599617,DNOW Inc.,fit,2014-05-30,2014-02-26,DNOW,DNOW,2014-05-20,2014-05-30,8-K,,still filing,2022-05-26,0
+0001598428,Metallus Inc.,fit,2014-06-05,2014-02-11,MTUS,MTUS,2014-06-19,2014-07-01,volume,,still filing,,0
+0001597672,RAYONIER ADVANCED MATERIALS INC.,fit,2014-06-11,2014-01-29,RYAM,RYAM,2014-06-16,2014-06-25,8-K,,still filing,2019-08-15,0
+0001597503,NorthStar Asset Management Group Inc.,fit,2014-06-25,2014-02-05,,,,,,no current ticker (delisted or merged),acquired,2017-01-11,
+0000870385,CAROLINA FINANCIAL CORP,fit,2014-06-30,2014-02-26,,,,,,no current ticker (delisted or merged),acquired,2020-05-01,
+0001589094,"RIGHTSIDE GROUP, LTD.",fit,2014-07-14,2014-01-13,,,,,,no current ticker (delisted or merged),acquired,2017-07-28,
+0001594590,PARAGON OFFSHORE PLC,fit,2014-07-16,2014-05-23,,,,,,no current ticker (delisted or merged),other delisting,2016-01-06,
+0001593195,Tribune Publishing Co,fit,2014-07-21,2013-12-09,,,,,,no current ticker (delisted or merged),other delisting,2016-06-17,
+0001601548,"V2X, Inc.",fit,2014-09-08,2014-03-10,VVX,VVX,2014-09-16,2014-09-16,8-K,,still filing,,0
+0001609702,"CDK Global, Inc.",fit,2014-09-17,2014-06-10,,,,,,no current ticker (delisted or merged),acquired,2022-07-06,
+0001601046,"Keysight Technologies, Inc.",fit,2014-10-02,2014-03-05,KEYS,KEYS,2014-10-20,2014-10-31,8-K,,still filing,,0
+0001606757,"Kimball Electronics, Inc.",fit,2014-10-06,2014-05-12,KE,KE,2014-10-31,2014-10-31,8-K,,still filing,,0
+0001609253,California Resources Corp,fit,2014-10-14,2014-06-05,CRC,,2020-10-28,,,"series of CRC starts 2020-10-28, outside 2014-10-04..2015-02-11",bankrupt,2020-07-16,
+0001606498,"AVANOS MEDICAL, INC.",fit,2014-10-15,2014-05-06,,,,,,no current ticker (delisted or merged),acquired,2026-07-27,
+0001529864,"Enova International, Inc.",fit,2014-10-22,2014-07-31,ENVA,ENVA,2014-10-30,2014-11-13,volume,,still filing,,0
+0001610114,New Senior Investment Group Inc.,fit,2014-10-23,2014-06-16,,,,,,no current ticker (delisted or merged),acquired,2021-09-21,
+0001604738,Ashford Inc.,fit,2014-11-03,2014-04-07,,,,,,no current ticker (delisted or merged),acquired,2019-11-07,
+0001617898,KLX Inc.,fit,2014-11-26,2014-08-29,,,,,,no current ticker (delisted or merged),acquired,2018-10-09,
+0001611547,Urban Edge Properties,fit,2014-12-22,2014-06-26,UE,UE,2015-01-05,2015-01-15,8-K,,still filing,,0
+0001616741,"PATRIOT TRANSPORTATION HOLDING, INC.",fit,2015-01-06,2014-08-22,,,,,,no current ticker (delisted or merged),acquired,2023-12-21,
+0001616000,"Xenia Hotels & Resorts, Inc.",fit,2015-01-16,2014-08-11,XHR,XHR,2015-02-04,2015-02-04,8-K,,still filing,,0
+0001623595,"Atlas Energy Group, LLC",fit,2015-02-06,2014-11-05,,,,,,no current ticker (delisted or merged),other delisting,2016-04-04,
+0001620393,"NexPoint Residential Trust, Inc.",fit,2015-03-17,2014-09-29,NXRT,NXRT,2015-03-19,2015-04-21,volume,,still filing,,0
+0001620280,Uniti Group LLC,fit,2015-03-25,2014-10-24,,,,,,no current ticker (delisted or merged),other delisting,2017-01-03,
+0001632790,"ENERGIZER HOLDINGS, INC.",fit,2015-05-28,2015-02-06,ENR,ENR,2015-06-12,2015-07-01,8-K,,still filing,2022-01-18,0
+0001629995,"Columbia Pipeline Group, Inc.",fit,2015-06-02,2015-02-06,,,,,,no current ticker (delisted or merged),acquired,2016-07-01,
+0001632127,"Cable One, Inc.",fit,2015-06-05,2015-02-27,CABO,CABO,2015-06-11,2015-07-01,volume,,still filing,,0
+0001620546,Baxalta Inc,fit,2015-06-09,2014-12-10,,,,,,no current ticker (delisted or merged),acquired,2016-06-03,
+0001630805,"Babcock & Wilcox Enterprises, Inc.",fit,2015-06-09,2015-03-16,BW,BW,2015-06-16,2015-06-24,volume,,still filing,2025-12-05,0
+0001633931,"QXO Insulation, LLC",fit,2015-06-10,2015-03-04,,,,,,no current ticker (delisted or merged),acquired,2026-07-01,
+0001637761,SeaSpine Holdings Corp,fit,2015-06-10,2015-04-01,,,,,,no current ticker (delisted or merged),acquired,2023-01-05,
+0001635718,Gannett Media Corp.,fit,2015-06-12,2015-03-12,,,,,,no current ticker (delisted or merged),acquired,2019-11-20,
+0001627223,Chemours Co,fit,2015-06-15,2014-12-18,CC,CC,2015-06-19,2015-06-29,8-K,,still filing,,0
+0001633917,"PayPal Holdings, Inc.",fit,2015-06-29,2015-02-25,PYPL,PYPL,2015-07-06,2015-07-20,8-K,,still filing,,0
+0001633978,Lumentum Holdings Inc.,fit,2015-07-17,2015-02-26,LITE,LITE,2015-07-23,2015-08-03,8-K,,still filing,,0
+0001639947,"Care Capital Properties, Inc.",fit,2015-07-30,2015-04-23,,,,,,no current ticker (delisted or merged),acquired,2017-08-17,
+0001626115,PJT Partners Inc.,fit,2015-09-02,2015-03-04,PJT,PJT,2015-09-18,2015-10-01,8-K,,still filing,2018-10-09,0
+0001641991,"SPX FLOW, Inc.",fit,2015-09-09,2015-05-14,,,,,,no current ticker (delisted or merged),other delisting,2021-05-12,
+0001617227,"J. Alexander's Holdings, Inc.",fit,2015-09-10,2015-06-25,,,,,,no current ticker (delisted or merged),acquired,2021-09-30,
+0001624794,"CSW INDUSTRIALS, INC.",fit,2015-09-10,2015-06-17,CSW,CSW,2015-09-16,2015-10-01,volume,,still filing,2025-06-06,0
+0001636519,MSG Knickerbockers Corp.,fit,2015-09-11,2015-03-27,MSGK MSGS,MSGK,2015-09-17,2015-09-28,8-K,,still filing,,0
+0001645590,Hewlett Packard Enterprise Co,fit,2015-10-07,2015-07-01,HPE,HPE,2015-10-19,2015-11-02,8-K,,still filing,,0
+0001650132,"Four Corners Property Trust, Inc.",fit,2015-10-20,2015-08-11,FCPT,FCPT,2015-10-29,2015-11-10,8-K,,still filing,,0
+0001635881,Exterran Corp,fit,2015-10-21,2015-03-13,,,,,,no current ticker (delisted or merged),acquired,2022-10-13,
+0001642122,"Associated Capital Group, Inc.",fit,2015-10-27,2015-05-12,ACGP,,,,,no Nasdaq series for ACGP,other delisting,2025-08-25,
+0001646383,CSRA Inc.,fit,2015-11-03,2015-07-10,,,,,,no current ticker (delisted or merged),acquired,2018-04-04,
+0001642380,Insight Molecular Diagnostics Inc.,fit,2015-12-28,2015-10-07,IMDX,IMDX,2015-12-30,2016-01-05,volume,,still filing,2021-03-05,0
+0001644440,GCP Applied Technologies Inc.,fit,2016-01-14,2015-08-05,,,,,,no current ticker (delisted or merged),acquired,2022-09-27,
+0001650962,"Welbilt, Inc.",fit,2016-02-09,2015-09-01,,,,,,no current ticker (delisted or merged),acquired,2022-07-29,
+0001648893,Nuvectra Corp,fit,2016-03-01,2015-07-30,,,,,,no current ticker (delisted or merged),bankrupt,2019-11-13,
+0001655075,"Armstrong Flooring, Inc.",fit,2016-03-14,2015-10-08,,,,,,no current ticker (delisted or merged),bankrupt,2022-05-12,
+0001650445,Quorum Health Corp,fit,2016-04-01,2015-09-04,,,,,,no current ticker (delisted or merged),bankrupt,2020-04-07,
+0001656239,"Pinnacle Entertainment, Inc.",fit,2016-04-06,2015-12-22,,,,,,no current ticker (delisted or merged),acquired,2018-10-15,
+0001653477,Ingevity Corp,fit,2016-04-25,2015-10-06,NGVT,NGVT,2016-05-02,2016-05-16,8-K,,still filing,,0
+0001659166,Fortive Corp,fit,2016-05-19,2015-12-03,FTV,FTV,2016-06-13,2016-07-05,8-K,,acquired,2021-07-02,0
+0001667313,"Zedge, Inc.",fit,2016-05-20,2016-03-08,ZDGE,ZDGE,2016-05-26,2016-06-09,volume,,still filing,,0
+0001657853,"HERTZ GLOBAL HOLDINGS, INC",fit,2016-06-06,2015-12-21,HTZWW HTZ,,2021-07-01,,,"series of HTZ starts 2021-07-01, outside 2016-05-27..2016-10-04",bankrupt,2020-05-26,
+0001671584,Aptevo Therapeutics Inc.,fit,2016-07-14,2016-04-15,APVO,APVO,2016-07-20,2016-08-01,8-K,,still filing,,0
+0001673985,AdvanSix Inc.,fit,2016-09-06,2016-05-12,ASIX,ASIX,2016-09-15,2016-09-30,8-K,,still filing,,0
+0001660690,"Versum Materials, Inc.",fit,2016-09-12,2015-12-18,,,,,,no current ticker (delisted or merged),acquired,2019-04-04,
+0001677761,"Parkway, Inc.",fit,2016-09-15,2016-07-01,,,,,,no current ticker (delisted or merged),acquired,2017-10-12,
+0001669811,"Donnelley Financial Solutions, Inc.",fit,2016-09-16,2016-03-31,DFIN,DFIN,2016-09-26,2016-10-03,8-K,,still filing,,0
+0001669812,"LSC Communications, Inc.",fit,2016-09-16,2016-03-31,,,,,,no current ticker (delisted or merged),acquired,2020-01-14,
+0001670541,Adient plc,fit,2016-09-27,2016-04-27,ADNT,ADNT,2016-10-17,2016-11-01,8-K,,still filing,,0
+0001673358,"Yum China Holdings, Inc.",fit,2016-10-05,2016-05-04,YUMC,YUMC,2016-10-17,2016-10-27,8-K,,still filing,2017-11-07,0
+0001675149,Alcoa Corp,fit,2016-10-12,2016-06-29,AA,AA,2016-10-18,2016-11-01,8-K,,still filing,,0
+0001679273,"Lamb Weston Holdings, Inc.",fit,2016-10-12,2016-07-13,LW,LW,2016-11-01,2016-11-09,8-K,,still filing,,0
+0001677203,"QUALITY CARE PROPERTIES, INC.",fit,2016-10-13,2016-06-17,,,,,,no current ticker (delisted or merged),acquired,2018-07-27,
+0001677703,CONDUENT Inc,fit,2016-11-08,2016-06-30,CNDT,CNDT,2016-12-13,2016-12-30,8-K,,still filing,2019-12-20,0
+0001679049,"International Seaways, Inc.",fit,2016-11-09,2016-07-15,INSW,INSW,2016-11-16,2016-11-29,8-K,,still filing,2022-08-05,0
+0001617406,Park Hotels & Resorts Inc.,fit,2016-11-30,2016-06-02,PK,PK,2016-12-13,2017-01-03,8-K,,still filing,,0
+0001674168,Hilton Grand Vacations Inc.,fit,2016-11-30,2016-06-02,HGV,HGV,2016-12-13,2016-12-29,8-K,,still filing,,0
+0001681689,Bioverativ Inc.,fit,2016-12-22,2016-08-11,,,,,,no current ticker (delisted or merged),acquired,2018-03-08,
+0001603978,AQUABOUNTY TECHNOLOGIES INC,fit,2017-01-06,2014-04-25,AQB,AQB,2017-01-11,2017-01-20,volume,,still filing,,2
+0001681622,Varex Imaging Corp,fit,2017-01-18,2016-08-11,VREX,VREX,2017-01-20,2017-01-26,8-K,,still filing,,0
+0001688568,DXC Technology Co,fit,2017-03-15,2016-11-02,DXC,DXC,2017-03-16,2017-04-03,8-K,,still filing,2021-09-29,0
+0001690334,SEACOR Marine Holdings Inc.,fit,2017-05-08,2016-12-14,SMHI,SMHI,2017-05-19,2017-06-02,volume,,still filing,,0
+0001683606,Cars.com Inc.,fit,2017-05-09,2016-09-07,CARS,CARS,2017-05-18,2017-05-31,8-K,,still filing,,0
+0001689796,JBG SMITH Properties,fit,2017-06-23,2017-01-24,JBGS,JBGS,2017-07-06,2017-07-18,8-K,,still filing,,0
+0001685040,"Brighthouse Financial, Inc.",fit,2017-07-05,2016-10-05,BHF BHFAL BHFAM BHFAN BHFAO BHFAP,BHF,2017-07-17,2017-08-04,8-K,,still filing,,0
+0001690012,"InPoint Commercial Real Estate Income, Inc.",fit,2017-08-04,2017-05-02,ICRL ICRP,,,,,no Nasdaq series for ICRL,still filing,,
+0001710366,"Core Natural Resources, Inc.",fit,2017-11-02,2017-07-11,CNR,CNR,2017-11-14,2017-11-14,8-K,,still filing,,0
+0001707092,Delphi Technologies PLC,fit,2017-11-14,2017-06-09,,,,,,no current ticker (delisted or merged),acquired,2020-10-02,
+0001418100,Avaya Holdings Corp.,fit,2018-01-05,2017-11-13,,,,,,no current ticker (delisted or merged),bankrupt,2023-02-14,
+0001713863,"Rafael Holdings, Inc.",fit,2018-03-05,2017-10-31,RFL,RFL,2018-03-12,2018-03-27,volume,,still filing,2019-12-02,0
+0001720116,"Red Violet, Inc.",fit,2018-03-14,2018-02-28,RDVT,RDVT,2018-03-16,2018-03-23,8-K,,still filing,,0
+0001720635,nVent Electric plc,fit,2018-04-04,2017-10-30,NVT,NVT,2018-04-17,2018-04-26,8-K,,still filing,,0
+0001723089,ChampionX Corp,fit,2018-04-17,2018-03-26,,,,,,no current ticker (delisted or merged),acquired,2020-12-31,
+0001724670,Perspecta Inc.,fit,2018-04-30,2018-02-08,,,,,,no current ticker (delisted or merged),acquired,2021-05-07,
+0001707178,CorePoint Lodging Inc.,fit,2018-05-07,2017-07-26,,,,,,no current ticker (delisted or merged),acquired,2022-03-03,
+0001722684,"WYNDHAM HOTELS & RESORTS, INC.",fit,2018-05-09,2018-03-19,WH,WH,2018-05-18,2018-06-01,8-K,,still filing,,0
+0001722992,SMTA Liquidating Trust,fit,2018-05-09,2018-03-06,,,,,,no current ticker (delisted or merged),acquired,2020-01-02,
+0001733186,"Arriver Holdco, Inc.",fit,2018-06-06,2018-04-26,,,,,,no current ticker (delisted or merged),acquired,2022-04-01,
+0001735184,Retail Value Inc.,fit,2018-06-18,2018-06-04,,,,,,no current ticker (delisted or merged),other delisting,2022-03-28,
+0001734342,Amerant Bancorp Inc.,fit,2018-08-07,2018-06-15,AMTB,,2019-06-14,,,"series of AMTB starts 2019-06-14, outside 2018-07-28..2018-12-05",still filing,2021-11-17,
+0001738827,"KLX Energy Services Holdings, Inc.",fit,2018-08-24,2018-07-25,KLXE,KLXE,2018-08-29,2018-09-14,8-K,,still filing,2026-09-24,0
+0001735707,Garrett Motion Inc.,fit,2018-09-04,2018-08-23,GTX,GTX,2018-09-17,2018-09-28,8-K,,bankrupt,2020-09-21,0
+0001727263,"Frontdoor, Inc.",fit,2018-09-06,2018-08-01,FTDR,FTDR,2018-09-13,2018-10-01,volume,,still filing,,0
+0001739445,"Arcosa, Inc.",fit,2018-09-28,2018-05-15,ACA,,,,,no Nasdaq series for ACA,acquired,2026-10-23,
+0001740332,"RESIDEO TECHNOLOGIES, INC.",fit,2018-10-02,2018-08-23,REZI,REZI,2018-10-15,2018-10-29,8-K,,still filing,,0
+0001747009,Midstream Co LLC,fit,2018-10-26,2018-08-10,,,,,,no current ticker (delisted or merged),acquired,2019-04-03,
+0001708599,"Serina Therapeutics, Inc.",fit,2018-11-27,2018-06-08,SER,SER,2018-11-29,2018-11-30,volume,,still filing,,0
+0001754301,Fox Corp,scored,2019-02-05,2019-01-07,FOXA FOX,FOXA,2019-02-28,2019-03-15,8-K,,still filing,,0
+0001751788,DOW INC.,scored,2019-03-11,2018-09-07,DOW,DOW,2019-03-20,2019-04-01,8-K,,still filing,,0
+0001761940,Diamond S Shipping Inc.,scored,2019-03-12,2018-12-21,,,,,,no current ticker (delisted or merged),acquired,2021-07-16,
+0001755237,"Korsana Biosciences, Inc.",scored,2019-03-14,2019-01-28,KRSA,KRSA,2019-03-18,2019-04-01,8-K,,still filing,,0
+0001755672,"Corteva, Inc.",scored,2019-05-03,2018-10-18,CTVA,CTVA,2019-05-24,2019-06-03,8-K,,still filing,,0
+0001760965,"Kontoor Brands, Inc.",scored,2019-05-06,2019-04-01,KTB,KTB,2019-05-09,2019-05-20,8-K,,still filing,2024-12-06,0
+0001745041,"IAA, Inc.",scored,2019-06-13,2018-06-28,,,,,,no current ticker (delisted or merged),acquired,2023-03-21,
+0001468929,"NEXGEL, INC.",scored,2019-06-26,2019-06-14,NXGL NXGLW,,2021-12-22,,,"series of NXGLW starts 2021-12-22, outside 2019-06-16..2019-10-24",still filing,,
+0001768267,Cerence Inc.,scored,2019-09-05,2019-08-21,CRNC,CRNC,2019-09-16,2019-09-30,8-K,,still filing,,0
+0001766400,"Pennant Group, Inc.",scored,2019-09-06,2019-05-06,PNTG,PNTG,2019-10-01,2019-10-01,8-K,,still filing,,1
+0001340476,DIRTT ENVIRONMENTAL SOLUTIONS LTD,scored,2019-10-08,2019-09-20,DRTTF,,,,,no Nasdaq series for DRTTF,still filing,2023-10-12,
+0001780097,"Baudax Bio, Inc.",scored,2019-11-12,2019-10-22,,,,,,no current ticker (delisted or merged),other delisting,2024-02-15,
+0001784254,Mediaco Holding Inc.,scored,2019-11-26,2019-08-13,MDIA,MDIA,2020-01-06,2020-01-07,volume,,still filing,,1
+0001790982,Arconic Corp,scored,2020-02-11,2019-12-17,,,,,,no current ticker (delisted or merged),acquired,2023-08-18,
+0001781335,Otis Worldwide Corp,scored,2020-03-13,2020-02-07,OTIS,OTIS,2020-03-19,2020-04-02,8-K,,still filing,2023-11-13,0
+0001783180,CARRIER GLOBAL Corp,scored,2020-03-13,2020-02-07,CARR,CARR,2020-03-19,2020-04-02,8-K,,still filing,2024-11-08,0
+0001795250,Sphere Entertainment Co.,scored,2020-04-03,2020-03-06,SPHR,SPHR,2020-04-09,2020-04-20,8-K,,still filing,,0
+0001808997,"American Outdoor Brands, Inc.",scored,2020-08-03,2020-07-02,AOUT,AOUT,2020-08-11,2020-08-21,8-K,,still filing,,0
+0001320350,"LENSAR, Inc.",scored,2020-09-17,2020-08-26,LNSR,LNSR,2020-10-02,2020-10-02,volume,,still filing,,0
+0001786842,Vontier Corp,scored,2020-09-21,2020-09-01,VNT,VNT,2020-09-24,2020-09-25,8-K,,still filing,,0
+0001803599,Concentrix Corp,scored,2020-11-05,2020-09-08,CNXC,CNXC,2020-11-18,2020-11-27,8-K,,still filing,,0
+0001792044,Viatris Inc,scored,2020-11-10,2019-10-25,VTRS,VTRS,2020-11-12,2020-11-17,8-K,,still filing,,0
+0001821393,"Aaron's Company, Inc.",scored,2020-11-18,2020-11-02,,,,,,no current ticker (delisted or merged),acquired,2024-10-04,
+0001820877,Apartment Income REIT Corp.,scored,2020-11-30,2020-11-05,,,,,,no current ticker (delisted or merged),acquired,2024-06-28,
+0001821825,Organon & Co.,scored,2021-05-05,2021-03-17,OGN,OGN,2021-05-14,2021-06-03,8-K,,still filing,,0
+0001842022,"DT Midstream, Inc.",scored,2021-06-01,2021-05-07,DTM,DTM,2021-06-18,2021-06-28,8-K,,still filing,,0
+0001834488,"N-able, Inc.",scored,2021-06-24,2021-03-29,NABL,NABL,2021-07-13,2021-07-19,8-K,,still filing,,0
+0001856437,Victoria's Secret & Co.,scored,2021-07-14,2021-06-21,VSXY,VSXY,2021-07-21,2021-08-03,8-K,,still filing,,0
+0001852244,"GXO Logistics, Inc.",scored,2021-07-20,2021-06-09,GXO,GXO,2021-07-22,2021-08-02,8-K,,still filing,,0
+0001822993,Jackson Financial Inc.,scored,2021-07-30,2021-03-22,JXN,JXN,2021-09-01,2021-09-15,volume,,still filing,,0
+0001856485,Sylvamo Corp,scored,2021-09-02,2021-08-09,SLVM,SLVM,2021-09-15,2021-09-15,8-K,,still filing,,0
+0001866633,"Consensus Cloud Solutions, Inc.",scored,2021-09-23,2021-08-18,CCSI,CCSI,2021-09-30,2021-10-08,8-K,,still filing,,0
+0001867072,"Kyndryl Holdings, Inc.",scored,2021-10-13,2021-09-28,KD,KD,2021-10-25,2021-11-02,8-K,,still filing,,0
+0001860782,"2seventy bio, Inc.",scored,2021-10-14,2021-09-09,,,,,,no current ticker (delisted or merged),acquired,2025-05-13,
+0001873923,Orion Properties Inc.,scored,2021-10-21,2021-10-04,ONL,ONL,2021-11-01,2021-11-11,8-K,,still filing,,0
+0001870997,Loyalty Ventures Inc.,scored,2021-10-22,2021-09-01,,,,,,no current ticker (delisted or merged),bankrupt,2023-03-10,
+0001782627,"Winc, Inc.",scored,2021-11-10,2021-08-27,,,,,,no current ticker (delisted or merged),other delisting,2021-11-18,
+0001878897,Douglas Elliman Inc.,scored,2021-12-16,2021-11-10,DOUG,DOUG,2021-12-30,2021-12-30,8-K,,still filing,,0
+0001868275,Constellation Energy Corp,scored,2021-12-27,2021-12-08,CEG,CEG,2022-01-19,2022-02-01,8-K,,still filing,,0
+0001876588,ZimVie Inc.,scored,2022-02-07,2022-01-21,,,,,,no current ticker (delisted or merged),acquired,2025-10-20,
+0001872789,Embecta Corp.,scored,2022-02-10,2021-12-21,EMBC,EMBC,2022-03-21,2022-03-21,8-K,,still filing,,0
+0001877322,ESAB Corp,scored,2022-03-17,2022-02-22,ESAB,ESAB,2022-03-29,2022-04-05,8-K,,still filing,,0
+0001892492,Eightco Holdings Inc.,scored,2022-05-16,2021-11-08,ORBS,,2025-09-08,,,"series of ORBS starts 2025-09-08, outside 2022-05-06..2022-09-13",still filing,,
+0001803737,"Enhabit, Inc.",scored,2022-06-16,2022-05-25,,,,,,no current ticker (delisted or merged),acquired,2026-05-15,
+0001899883,FTAI Infrastructure Inc.,scored,2022-07-15,2022-04-29,FIP,FIP,2022-07-20,2022-08-02,8-K,,still filing,,0
+0001581760,"Life360, Inc.",scored,2022-07-21,2022-04-26,LIF LIFX,,2024-06-06,,,"series of LIF starts 2024-06-06, outside 2022-07-11..2022-11-18",still filing,,
+0001902314,"M-tron Industries, Inc.",scored,2022-08-31,2022-05-11,MPTI,MPTI,2022-09-29,2022-10-10,8-K,,still filing,2025-12-29,0
+0001788999,Xperi Inc.,scored,2022-09-15,2022-08-26,XPER,XPER,2022-09-20,2022-10-03,8-K,,still filing,,0
+0001935979,Biohaven Ltd.,scored,2022-09-20,2022-08-10,BHVN,BHVN,2022-09-23,2022-09-29,8-K,,still filing,,0
+0001903382,"Bluerock Homes Trust, Inc.",scored,2022-09-22,2022-03-09,BHM,BHM,2022-09-28,2022-10-06,8-K,,still filing,,0
+0001929561,"RXO, Inc.",scored,2022-10-14,2022-09-28,RXO,RXO,2022-10-27,2022-11-01,8-K,,still filing,,0
+0001934850,"F&G Annuities & Life, Inc.",scored,2022-11-15,2022-08-31,FG FGN FGSN,FG,2022-11-22,2022-12-01,8-K,,still filing,,0
+0001941365,"MasterBrand, Inc.",scored,2022-11-28,2022-10-28,MBC,MBC,2022-12-09,2022-12-12,8-K,,still filing,,0
+0001932393,GE HealthCare Technologies Inc.,scored,2022-12-06,2022-10-11,GEHC,GEHC,2022-12-15,2023-01-04,8-K,,still filing,,0
+0001944558,"Vitesse Energy, Inc.",scored,2023-01-04,2022-10-31,VTS,VTS,2023-01-10,2023-01-11,8-K,,still filing,,0
+0001944013,Crane Co,scored,2023-02-02,2022-12-15,CR,CR,2023-03-29,2023-03-29,8-K,,still filing,,0
+0001953366,Star Holdings,scored,2023-03-21,2022-12-16,STHO,STHO,2023-03-27,2023-04-03,8-K,,still filing,,0
+0001952073,Madison Square Garden Entertainment Corp.,scored,2023-03-30,2023-02-16,MSGE,MSGE,2023-04-17,2023-04-19,8-K,,still filing,,0
+0001955520,Knife River Corp,scored,2023-05-09,2023-03-10,KNF,KNF,2023-05-25,2023-05-31,8-K,,still filing,,0
+0001965040,Fortrea Holdings Inc.,scored,2023-06-09,2023-05-15,FTRE,FTRE,2023-06-16,2023-06-30,8-K,,still filing,,0
+0001968915,PHINIA INC.,scored,2023-06-09,2023-05-18,PHIN,PHIN,2023-06-28,2023-06-28,8-K,,still filing,,0
+0001974138,NCR Atleos Corp,scored,2023-08-10,2023-06-26,NATL,NATL,2023-10-11,2023-10-17,8-K,,still filing,,0
+0001760233,"GIFTIFY, INC.",scored,2023-08-22,2022-04-08,GIFT,,2020-09-28,,,"series of GIFT starts 2020-09-28, outside 2023-08-12..2023-12-20",still filing,,
+0001967649,Vestis Corp,scored,2023-09-07,2023-08-15,VSTS,VSTS,2023-09-27,2023-10-02,8-K,,still filing,,0
+0001967680,Veralto Corp,scored,2023-09-08,2023-08-03,VLTO,VLTO,2023-09-27,2023-09-28,8-K,,still filing,,0
+0001959348,WK Kellogg Co,scored,2023-09-11,2023-07-24,,,,,,no current ticker (delisted or merged),acquired,2025-09-26,
+0001959023,RenX Enterprises Corp.,scored,2023-09-18,2022-12-23,RENX,RENX,2023-09-19,2023-09-27,8-K,,still filing,,0
+0001952976,Net Lease Office Properties,scored,2023-10-05,2023-09-21,NLOP,NLOP,2023-10-27,2023-11-01,8-K,,still filing,,0
+0001971543,Mural Oncology plc,scored,2023-11-01,2023-10-10,,,,,,no current ticker (delisted or merged),acquired,2025-12-05,
+0001968487,"Worthington Steel, Inc.",scored,2023-11-15,2023-10-04,WS,WS,2023-11-28,2023-12-01,8-K,,still filing,,0
+0001996810,GE Vernova Inc.,scored,2024-03-07,2024-02-15,GEV,GEV,2024-03-27,2024-03-28,8-K,,still filing,,0
+0001964738,Solventum Corp,scored,2024-03-12,2024-02-20,SOLV,SOLV,2024-03-26,2024-04-01,8-K,,still filing,,0
+0002007919,"Inhibrx Biosciences, Inc.",scored,2024-05-24,2024-04-25,INBX,INBX,2024-05-28,2024-05-30,8-K,,still filing,,0
+0001699031,"GRAIL, Inc.",scored,2024-06-03,2024-05-06,GRAL,GRAL,2024-06-12,2024-06-24,8-K,,still filing,,0
+0002012706,"Sunrise Realty Trust, Inc.",scored,2024-07-02,2024-02-22,SUNS,SUNS,2024-07-09,2024-07-09,8-K,,still filing,,0
+0002009684,Seaport Entertainment Group Inc.,scored,2024-07-24,2024-05-24,SEG,SEG,2024-07-29,2024-07-30,8-K,,still filing,2025-07-08,0
+0002027317,Curbline Properties Corp.,scored,2024-09-16,2024-09-03,CURB,CURB,2024-09-26,2024-09-26,8-K,,still filing,,0
+0002011286,"Amentum Holdings, Inc.",scored,2024-09-17,2024-07-15,AMTM,AMTM,2024-09-24,2024-09-27,8-K,,still filing,,0
+0002015845,"Everus Construction Group, Inc.",scored,2024-10-15,2024-09-12,ECG,ECG,2024-10-28,2024-11-01,8-K,,still filing,,0
+0002000640,Damon Inc.,scored,2024-11-12,2024-07-25,,,,,,no current ticker (delisted or merged),other delisting,2025-07-18,
+0002011954,Twin Hospitality Group Inc.,scored,2025-01-17,2024-11-01,,,,,,no current ticker (delisted or merged),bankrupt,2026-01-27,
+0002023554,Sandisk Corp,scored,2025-02-12,2024-11-25,SNDK,SNDK,2025-02-13,2025-02-24,8-K,,still filing,,0
+0002039497,"Resolute Holdings Management, Inc.",scored,2025-02-13,2024-12-30,RHLD,RHLD,2025-02-20,2025-03-03,8-K,,still filing,2025-09-22,0
+0002035989,Amrize Ltd,scored,2025-05-28,2025-02-28,AMRZ,AMRZ,2025-06-23,2025-06-23,8-K,,still filing,,0
+0002041385,Ralliant Corp,scored,2025-05-29,2025-05-05,RAL,RAL,2025-06-25,2025-06-26,8-K,,still filing,,0
+0002058873,"Qnity Electronics, Inc.",scored,2025-09-30,2025-04-24,Q,Q,2025-10-27,2025-11-03,8-K,,still filing,,0
+0002064953,Solstice Advanced Materials Inc.,scored,2025-09-30,2025-08-21,SOLS,SOLS,2025-10-20,2025-10-30,8-K,,still filing,,0
+0002067876,"Versant Media Group, Inc.",scored,2025-11-06,2025-09-18,VSNT,VSNT,2025-12-15,2026-01-05,8-K,,still filing,,0
+0002093101,"Atrium Therapeutics, Inc.",scored,2026-02-26,2025-12-10,RNA,RNA,2026-02-27,2026-02-27,8-K,,still filing,,0
+0002078008,Versigent PLC,scored,2026-03-10,2025-11-14,VGNT,VGNT,2026-03-27,2026-03-27,8-K,,still filing,,0
+0002091349,"First Tracks Biotherapeutics, Inc.",scored,2026-04-01,2026-03-03,TRAX,TRAX,2026-04-06,2026-04-21,8-K,,still filing,,0
+0002082247,"FedEx Freight Holding Company, Inc.",scored,2026-05-07,2026-01-16,FDXF,FDXF,2026-05-27,2026-05-28,8-K,,still filing,,0
+0002104052,Enviri Corp,scored,2026-05-07,2026-03-20,NVRI,NVRI,2026-05-27,2026-05-29,8-K,,still filing,,0
+0002083632,Octave Intelligence plc,scored,2026-05-12,2026-02-11,OCTV OCTLF,OCTV,2026-05-21,2026-05-21,8-K,,still filing,,0
+0002090312,Mobility Global Inc.,scored,2026-06-02,2026-05-07,MBGL,MBGL,2026-06-26,2026-07-01,8-K,,still filing,,0
+0002089271,Honeywell Aerospace Inc.,scored,2026-06-09,2026-03-03,HONA,HONA,2026-06-15,2026-06-26,8-K,,still filing,,0
+0002088281,"Midera Food Processing, Inc.",scored,2026-06-17,2026-05-04,MFP,MFP,2026-06-26,2026-07-06,8-K,,still filing,,0
+0002105139,ADI GLOBAL DISTRIBUTION INC.,scored,2026-07-07,2026-05-11,ADIG,ADIG,2026-07-30,2026-08-03,8-K,,still filing,,0
+0001658678,"BioStem Technologies, Inc.",scored,2026-08-07,2024-09-27,BSEM,,2015-02-04,,,"series of BSEM starts 2015-02-04, outside 2026-07-28..2026-12-05",still filing,,
+0002128626,Vylor Inc.,scored,2026-09-23,2026-06-29,VYLR,VYLR,2026-10-01,2026-10-01,volume,,still filing,,0
+0002132873,MSG Rangers Corp.,scored,2026-10-07,2026-08-14,MSGR,MSGR,2026-10-21,2026-10-21,8-K,,still filing,,0

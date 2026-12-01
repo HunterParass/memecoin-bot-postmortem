@@ -1,0 +1,154 @@
+{
+ "candidates": 830,
+ "drops": {
+  "2 first Form 10 before Jul 2004": 8,
+  "kept": 321,
+  "3 withdrawn": 39,
+  "2 already a reporting company": 80,
+  "5 not shown listed on a US exchange": 71,
+  "1b no information statement in a spin-off Form 10 filing": 265,
+  "3 never completed (no 10-Q/10-K after)": 35,
+  "4 fund, shell or tracking stock": 11
+ },
+ "kept_2005_on": 320,
+ "by_year": {
+  "2005": {
+   "events": 7,
+   "priced": 3
+  },
+  "2006": {
+   "events": 8,
+   "priced": 2
+  },
+  "2007": {
+   "events": 17,
+   "priced": 4
+  },
+  "2008": {
+   "events": 20,
+   "priced": 6
+  },
+  "2009": {
+   "events": 6,
+   "priced": 1
+  },
+  "2010": {
+   "events": 10,
+   "priced": 4
+  },
+  "2011": {
+   "events": 12,
+   "priced": 7
+  },
+  "2012": {
+   "events": 13,
+   "priced": 4
+  },
+  "2013": {
+   "events": 13,
+   "priced": 7
+  },
+  "2014": {
+   "events": 30,
+   "priced": 13
+  },
+  "2015": {
+   "events": 28,
+   "priced": 14
+  },
+  "2016": {
+   "events": 26,
+   "priced": 14
+  },
+  "2017": {
+   "events": 10,
+   "priced": 8
+  },
+  "2018": {
+   "events": 19,
+   "priced": 9
+  },
+  "2019": {
+   "events": 13,
+   "priced": 8
+  },
+  "2020": {
+   "events": 11,
+   "priced": 8
+  },
+  "2021": {
+   "events": 15,
+   "priced": 12
+  },
+  "2022": {
+   "events": 15,
+   "priced": 11
+  },
+  "2023": {
+   "events": 16,
+   "priced": 13
+  },
+  "2024": {
+   "events": 10,
+   "priced": 9
+  },
+  "2025": {
+   "events": 8,
+   "priced": 7
+  },
+  "2026": {
+   "events": 13,
+   "priced": 12
+  }
+ },
+ "fit": {
+  "events": 219,
+  "priced": 96
+ },
+ "scored": {
+  "events": 101,
+  "priced": 80
+ },
+ "unpriced": 144,
+ "unpriced_why": {
+  "no current ticker (delisted or merged)": 122,
+  "series": 16,
+  "no Nasdaq series": 6
+ },
+ "end_state_unpriced": {
+  "acquired": 85,
+  "other delisting": 25,
+  "still filing": 18,
+  "bankrupt": 16
+ },
+ "end_state_priced": {
+  "still filing": 167,
+  "acquired": 6,
+  "bankrupt": 3
+ },
+ "unpriced_end_timing": {
+  "acquired | after 2 years": 74,
+  "acquired | within 1 year": 3,
+  "acquired | within 2 years": 8,
+  "bankrupt | after 2 years": 12,
+  "bankrupt | within 1 year": 1,
+  "bankrupt | within 2 years": 3,
+  "other delisting | after 2 years": 15,
+  "other delisting | within 1 year": 4,
+  "other delisting | within 2 years": 6,
+  "still filing | after 2 years": 9,
+  "still filing | within 1 year": 1
+ },
+ "end_state_unpriced_fit": {
+  "acquired": 75,
+  "other delisting": 22,
+  "still filing": 12,
+  "bankrupt": 14
+ },
+ "end_state_unpriced_scored": {
+  "acquired": 10,
+  "still filing": 6,
+  "other delisting": 3,
+  "bankrupt": 2
+ }
+}
