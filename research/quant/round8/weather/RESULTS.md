@@ -32,11 +32,10 @@ Next action for you: none.
   one weather station. NOAA publishes a free forecast for the same stations (the National Blend of Models, NBM).
   Rule: at a fixed time, turn the latest published forecast into a chance for each bracket; buy the bracket whose
   chance beats its price plus fee by the most, if by more than X points. At most one bet a city a day.
-- **Markets.** Kalshi's US daily-high markets in all 24 cities that settle on an NWS station (25 series; Houston
-  has two) (NYC Central Park, Chicago Midway,
-  Miami, Austin, Los Angeles, Denver, Philadelphia, Houston Hobby, Dallas-Fort Worth, Boston, Newark, Trenton,
+- **Markets.** Kalshi's US daily-high markets in all 24 cities that settle on an NWS station, 25 series (Houston
+  has two): NYC Central Park, Chicago Midway, Miami, Austin, Los Angeles, Denver, Philadelphia, Houston Hobby, Dallas-Fort Worth, Boston, Newark, Trenton,
   Minneapolis, San Diego, New Orleans, Las Vegas, Oklahoma City, Louisville, San Francisco, San Antonio, Seattle,
-  Phoenix, Washington National, Atlanta): 13,046 settled city-days, Aug 2021 - Nov 29, 2026. Check before any price
+  Phoenix, Washington National and Atlanta. 13,046 settled city-days, Aug 2021 - Nov 29, 2026. Check before any price
   was read: in 12,718 of 12,721 city-days the official high fell inside the bracket Kalshi paid out.
 - **Prices.** Kalshi's hourly candles carry the real best bid and ask; the price at a moment is the last candle at
   or before it. Bets buy at the ask, as a $20 order, with Kalshi's taker fee: 0.07 x contracts x price x (1 - price),
