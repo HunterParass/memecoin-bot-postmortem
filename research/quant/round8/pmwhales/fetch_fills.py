@@ -24,20 +24,25 @@ def main():
     ap.add_argument("--events")
     ap.add_argument("--wallets")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--first", type=int, default=0, help="first job (two walkers can split the list)")
+    ap.add_argument("--last", type=int, default=None, help="stop before this job")
+    ap.add_argument("--batch", type=int, default=20, help="events a request (1 for a batch the API keeps failing)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.events:
         ev = [json.loads(x) for x in open(a.events)]
         ev.sort(key=lambda e: (e.get("endDate") or "9999", e["id"]))
-        jobs = [{"event_id": ",".join(str(e["id"]) for e in ev[i:i + 20])} for i in range(0, len(ev), 20)]
+        b = a.batch
+        jobs = [{"event_id": ",".join(str(e["id"]) for e in ev[i:i + b])} for i in range(0, len(ev), b)]
     else:
         jobs = [{"user": w.strip(), "start": 1} for w in open(a.wallets) if w.strip()]
+    last = len(jobs) if a.last is None else min(a.last, len(jobs))
     sp = os.path.join(a.out, "state.json")
-    st = json.load(open(sp)) if os.path.exists(sp) else {"job": 0, "cursor": None, "pages": 0, "rows": 0,
+    st = json.load(open(sp)) if os.path.exists(sp) else {"job": a.first, "cursor": None, "pages": 0, "rows": 0,
                                                           "blinded": 0}
-    print(f"{len(jobs)} jobs; starting at {st['job']}")
+    print(f"{len(jobs)} jobs; this walker {st['job']} to {last - 1}")
     t0 = time.time()
-    while st["job"] < len(jobs):
+    while st["job"] < last:
         p = dict(jobs[st["job"]], limit=1000, filter_type="CASH", filter_amount=int(common.FLOOR),
                  taker_only="false")
         if st["cursor"]:
@@ -65,7 +70,7 @@ def main():
             st["job"] += 1
         json.dump(st, open(sp + ".tmp", "w"))
         os.replace(sp + ".tmp", sp)
-        if st["pages"] % 100 == 0 or st["job"] == len(jobs):
+        if st["pages"] % 100 == 0 or st["job"] == last:
             print(f"job {st['job']}/{len(jobs)} pages {st['pages']} rows {st['rows']} blinded {st['blinded']} "
                   f"({time.time() - t0:.0f}s)")
             sys.stdout.flush()

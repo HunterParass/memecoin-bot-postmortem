@@ -1,11 +1,12 @@
 """Turn the monthly selections into copy signals (PLAN.md section 4).
 
-    python -I signals.py --work <build folder>
+    python -I signals.py --work <build folder> --fills <wallet-fills build folder>
 
-Sets: "A" = rule A wallets' new positions (first $5,000+ buy of a token ever seen in the feed); "B" = the same for
-rule B wallets; "AL" = rule A wallets' large bets (the moment their $5,000+ buys of a token, summed since the feed
-began, first reach $25,000). Each: signals inside D's copy window, the first 10 a wallet a month. Writes
-signals.csv. Reads no price after the signal and no outcome.
+Sets: "A" = rule A wallets' new positions (the wallet's first $5,000+ buy of a token in its whole history); "B" =
+the same for rule B wallets; "AL" = rule A wallets' large bets (the moment their $5,000+ buys of a token, summed over
+their whole history, first reach $25,000). Each: signals inside D's copy window, the first 10 a wallet a month.
+Fills come from the wallet-anchored download (fetch_fills.py --wallets). Writes signals.csv. Reads no price after
+the signal and no outcome.
 """
 import argparse
 import csv
@@ -23,9 +24,10 @@ import common  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", required=True)
+    ap.add_argument("--fills", required=True)
     a = ap.parse_args()
-    f = dict(np.load(os.path.join(a.work, "feed.npz")))
-    ids = json.load(open(os.path.join(a.work, "ids.json")))
+    f = dict(np.load(os.path.join(a.fills, "feed.npz")))
+    ids = json.load(open(os.path.join(a.fills, "ids.json")))
     sel = json.load(open(os.path.join(a.work, "selections.json")))
     inv_t = {v: k for k, v in ids["token"].items()}
     inv_c = {v: k for k, v in ids["cond"].items()}

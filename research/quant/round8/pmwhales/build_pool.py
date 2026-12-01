@@ -1,6 +1,7 @@
-"""Load the large-trade feed compactly, and list each selection date's wallet pool (PLAN.md section 3).
+"""Load $5,000+ fills compactly, and list each selection date's wallet pool (PLAN.md section 3 and amendment).
 
-    python -I build_pool.py --feed <feed folder> --out <empty scratch folder>
+    python -I build_pool.py --feed <event fills folder> --out <empty scratch folder>
+    python -I build_pool.py --feed <wallet fills folder> --out <another empty folder> --no-pool   # signals' fills
 
 Writes feed.npz (one row per fill: wallet, token, market ids, side, dollars, price, time), ids.json (the id maps
 and each market's title), pools.json ({D: [1,000 wallets]}) and pool_wallets.txt (their union), and prints the
@@ -26,7 +27,7 @@ def load_feed(folders):
     title, outcome = {}, {}
     cols = {k: array("q") for k in ("w", "tok", "cond", "ts", "h", "oi")}
     buy, usd, price = array("b"), array("d"), array("d")
-    for fn in sorted(fn for folder in folders for fn in glob.glob(os.path.join(folder, "feed_*.jsonl.gz"))):
+    for fn in sorted(fn for folder in folders for fn in glob.glob(os.path.join(folder, "*.jsonl.gz"))):
         with gzip.open(fn, "rt") as f:
             for line in f:
                 r = json.loads(line)
@@ -61,6 +62,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--feed", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--no-pool", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     f, ids, title, outcome, n0 = load_feed(a.feed)
@@ -73,10 +75,12 @@ def main():
         s = months == m
         print(f"  {m}: fills {int(s.sum())}, ${f['usd'][s].sum() / 1e6:.0f}m, wallets {len(np.unique(f['w'][s]))}")
     np.savez(os.path.join(a.out, "feed.npz"), **f)
-    inv_w = {v: k for k, v in ids["wallet"].items()}
     json.dump({"wallet": ids["wallet"], "token": ids["token"], "cond": ids["cond"],
                "title": {str(k): v for k, v in title.items()}, "outcome": {str(k): v for k, v in outcome.items()}},
               open(os.path.join(a.out, "ids.json"), "w"))
+    if a.no_pool:
+        return
+    inv_w = {v: k for k, v in ids["wallet"].items()}
     pools, union = {}, set()
     for d in common.SELECTION_DATES:
         s = f["ts"] < d
