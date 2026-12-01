@@ -28,6 +28,7 @@ MIN_BASE8 = 70        # views a week
 MIN_VOL = 5e6         # median daily quote volume, USDT, 28 days
 MIN_SPOT_DAYS = 56
 MIN_ARTICLE_DAYS = 98  # article existed this long before the 7-day window
+MIN_WEEK_VIEWS = 7     # ... with views in every one of those 13 weeks (no break, e.g. a spell in draft space)
 TOP_N = 20
 BLIND = date(2026, 10, 17)
 PANEL = SCRATCH / "panel"
@@ -50,25 +51,32 @@ def title_intervals(v):
     still redirects to the article. Returns {title: boolean day mask}."""
     moves = sorted(v["moves"], key=lambda m: m["time"])
     cur = v["article"]
-    start_title = moves[0]["from"] if moves else cur
-    masks, seq, t, d = {}, [], start_title, 0
-    for m in moves:
-        md = di(date.fromisoformat(m["time"][:10]))
-        seq.append((t, max(d, 0), md))  # title t held from d to md (inclusive of the move day)
-        t, d = m["to"], md
-    seq.append((t, max(d, 0), DAYS - 1))
     still = {m["from"]: m["still_redirects_here"] for m in moves}
     main = {m["from"]: m["main_namespace"] for m in moves}
     main[cur] = True
-    for title, a, b in seq:
-        if not main.get(title, True):
+    titles = [cur] + [m["from"] for m in moves if m["from"] != cur]
+    masks = {}
+    for title in dict.fromkeys(titles):
+        if not main.get(title, False):
             continue
-        mk = masks.setdefault(title, np.zeros(DAYS, bool))
-        mk[max(a, 0):b + 1] = True
-    for title, mk in masks.items():
-        if title != cur and still.get(title, False):
-            last = max(b for tt, a, b in seq if tt == title)
-            mk[last + 1:] = True
+        # a title is the article's title from a move into it (or the window's start, if its first event is a move
+        # out of it) to the next move out of it (inclusive of the move day; or the window's end)
+        ev = [(di(date.fromisoformat(m["time"][:10])), "in" if m["to"] == title else "out")
+              for m in moves if title in (m["to"], m["from"])]
+        mk = np.zeros(DAYS, bool)
+        start = 0 if (not ev or ev[0][1] == "out") else None
+        last_end = -1
+        for d, kind in ev:
+            if kind == "in" and start is None:
+                start = d
+            elif kind == "out" and start is not None:
+                mk[max(start, 0):d + 1] = True
+                last_end, start = d, None
+        if start is not None:
+            mk[max(start, 0):] = True
+        elif title != cur and still.get(title, False):
+            mk[last_end + 1:] = True  # afterwards a redirect to the article: its traffic still lands there
+        masks[title] = mk
     return masks
 
 
@@ -214,7 +222,12 @@ def panel():
             if not np.isnan(close[e]) and not np.isnan(close[e - 7]) and sym[e] == sym[e - 7]:
                 past1[t, n] = close[e] / close[e - 7] - 1
             ok_spot[t, n] = (not np.isnan(close[e])) and first_spot[c] <= k - MIN_SPOT_DAYS
-    art_ok = np.array([[first[n] <= k - 8 - MIN_ARTICLE_DAYS for n in range(N)] for k in dec_idx])
+    # the article existed in the main namespace without a break: each of the 13 weeks before the window has views
+    # (pages moved to draft space for a while, e.g. Cardano 2018-2020, have none)
+    wk = np.array([[[views[n, k - 8 - 7 * j:k - 1 - 7 * j].sum() for j in range(1, 14)] for n in range(N)]
+                   for k in dec_idx])
+    art_ok = np.array([[first[n] <= k - 8 - MIN_ARTICLE_DAYS for n in range(N)] for k in dec_idx]) & \
+        (wk.min(axis=2) >= MIN_WEEK_VIEWS)
     blind_ok = np.array([D0 + timedelta(days=first_spot[c]) < BLIND for c in coins])
     elig = ok_spot & (vol28 >= MIN_VOL) & art_ok & (base8 >= MIN_BASE8) & blind_ok[None, :]
     universe = np.zeros((T, N), bool)
