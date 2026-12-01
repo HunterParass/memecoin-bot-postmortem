@@ -1,0 +1,1066 @@
+{
+ "ecb": {
+  "first_day": {
+   "USD": "1999-01-04",
+   "EUR": "1999-01-04",
+   "JPY": "1999-01-04",
+   "GBP": "1999-01-04",
+   "CHF": "1999-01-04",
+   "CAD": "1999-01-04",
+   "AUD": "1999-01-04",
+   "NZD": "1999-01-04",
+   "SEK": "1999-01-04",
+   "NOK": "1999-01-04",
+   "MXN": "1999-01-04",
+   "ZAR": "1999-01-04",
+   "PLN": "1999-01-04",
+   "HUF": "1999-01-04",
+   "CZK": "1999-01-04"
+  },
+  "last_day": {
+   "USD": "2026-11-30",
+   "EUR": "2026-11-30",
+   "JPY": "2026-11-30",
+   "GBP": "2026-11-30",
+   "CHF": "2026-11-30",
+   "CAD": "2026-11-30",
+   "AUD": "2026-11-30",
+   "NZD": "2026-11-30",
+   "SEK": "2026-11-30",
+   "NOK": "2026-11-30",
+   "MXN": "2026-11-30",
+   "ZAR": "2026-11-30",
+   "PLN": "2026-11-30",
+   "HUF": "2026-11-30",
+   "CZK": "2026-11-30"
+  },
+  "month_ends": 335,
+  "first_month_end": "1999-01-29",
+  "last_month_end": "2026-11-30",
+  "month_end_fills": []
+ },
+ "ecb_vs_h10": {
+  "EUR": {
+   "months": 333,
+   "corr": 0.9831,
+   "median_abs_gap_pts": 0.323,
+   "max_abs_gap_pts": 1.82,
+   "months_gap_over_1.5": 1,
+   "pass": true
+  },
+  "JPY": {
+   "months": 333,
+   "corr": 0.9847,
+   "median_abs_gap_pts": 0.302,
+   "max_abs_gap_pts": 1.83,
+   "months_gap_over_1.5": 2,
+   "pass": true
+  },
+  "GBP": {
+   "months": 333,
+   "corr": 0.9769,
+   "median_abs_gap_pts": 0.302,
+   "max_abs_gap_pts": 2.19,
+   "months_gap_over_1.5": 3,
+   "pass": false
+  },
+  "CHF": {
+   "months": 333,
+   "corr": 0.9792,
+   "median_abs_gap_pts": 0.349,
+   "max_abs_gap_pts": 2.44,
+   "months_gap_over_1.5": 3,
+   "pass": false
+  },
+  "CAD": {
+   "months": 333,
+   "corr": 0.9755,
+   "median_abs_gap_pts": 0.318,
+   "max_abs_gap_pts": 2.06,
+   "months_gap_over_1.5": 4,
+   "pass": false
+  },
+  "AUD": {
+   "months": 333,
+   "corr": 0.9867,
+   "median_abs_gap_pts": 0.346,
+   "max_abs_gap_pts": 1.74,
+   "months_gap_over_1.5": 1,
+   "pass": true
+  },
+  "NZD": {
+   "months": 333,
+   "corr": 0.9883,
+   "median_abs_gap_pts": 0.311,
+   "max_abs_gap_pts": 2.06,
+   "months_gap_over_1.5": 4,
+   "pass": true
+  },
+  "SEK": {
+   "months": 333,
+   "corr": 0.9797,
+   "median_abs_gap_pts": 0.392,
+   "max_abs_gap_pts": 2.44,
+   "months_gap_over_1.5": 10,
+   "pass": false
+  },
+  "NOK": {
+   "months": 333,
+   "corr": 0.983,
+   "median_abs_gap_pts": 0.363,
+   "max_abs_gap_pts": 2.02,
+   "months_gap_over_1.5": 12,
+   "pass": true
+  },
+  "MXN": {
+   "months": 333,
+   "corr": 0.9854,
+   "median_abs_gap_pts": 0.299,
+   "max_abs_gap_pts": 2.95,
+   "months_gap_over_1.5": 4,
+   "pass": true
+  },
+  "ZAR": {
+   "months": 333,
+   "corr": 0.9825,
+   "median_abs_gap_pts": 0.43,
+   "max_abs_gap_pts": 2.94,
+   "months_gap_over_1.5": 25,
+   "pass": true
+  }
+ },
+ "oecd": {
+  "coverage": {
+   "USD": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 1,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-11"
+   },
+   "EUR": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-11"
+   },
+   "JPY": {
+    "ir3tib_first": "2002-04",
+    "ir3tib_last": "2026-09",
+    "missing_Dec1998_Oct2026": 41,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "GBP": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-02",
+    "missing_Dec1998_Oct2026": 8,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "CHF": {
+    "ir3tib_first": "1999-07",
+    "ir3tib_last": "2026-11",
+    "missing_Dec1998_Oct2026": 7,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "CAD": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "AUD": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "NZD": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "SEK": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2020-10"
+   },
+   "NOK": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-11"
+   },
+   "MXN": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "ZAR": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "PLN": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "HUF": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 28,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   },
+   "CZK": {
+    "ir3tib_first": "1998-01",
+    "ir3tib_last": "2026-10",
+    "missing_Dec1998_Oct2026": 0,
+    "irstci_first": "1998-01",
+    "irstci_last": "2026-10"
+   }
+  },
+  "fills": [
+   [
+    "USD",
+    "2020-04",
+    "IRSTCI"
+   ],
+   [
+    "USD",
+    "2026-11",
+    "IRSTCI"
+   ],
+   [
+    "EUR",
+    "2026-11",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1998-11",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1998-12",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-01",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-02",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-03",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-04",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-05",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-06",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-07",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-08",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-09",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-10",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-11",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "1999-12",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-01",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-02",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-03",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-04",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-05",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-06",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-07",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-08",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-09",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-10",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-11",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2000-12",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-01",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-02",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-03",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-04",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-05",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-06",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-07",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-08",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-09",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-10",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-11",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2001-12",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2002-01",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2002-02",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2002-03",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2026-10",
+    "IRSTCI"
+   ],
+   [
+    "JPY",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "GBP",
+    "2026-03",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-04",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-05",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-06",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-07",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-08",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-09",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-10",
+    "IRSTCI"
+   ],
+   [
+    "GBP",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "CHF",
+    "1998-11",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1998-12",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1999-01",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1999-02",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1999-03",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1999-04",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1999-05",
+    "IRSTCI"
+   ],
+   [
+    "CHF",
+    "1999-06",
+    "IRSTCI"
+   ],
+   [
+    "CAD",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "AUD",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "NZD",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "SEK",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "NOK",
+    "2026-11",
+    "IRSTCI"
+   ],
+   [
+    "MXN",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "ZAR",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "PLN",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "HUF",
+    "2004-04",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2004-05",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2004-07",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2004-08",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2004-09",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2004-10",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2004-12",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2005-01",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2005-03",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2005-06",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2006-02",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2006-03",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2006-05",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2006-06",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2006-11",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2007-02",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2007-05",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2008-02",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2009-02",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2009-03",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2012-03",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2012-06",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2012-09",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2012-11",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2012-12",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2013-02",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2013-03",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2013-09",
+    "IRSTCI"
+   ],
+   [
+    "HUF",
+    "2026-11",
+    "carried"
+   ],
+   [
+    "CZK",
+    "2026-11",
+    "carried"
+   ]
+  ],
+  "gaps_after_fills": []
+ },
+ "oecd_vs_bis_policy": {
+  "USD": {
+   "months": 337,
+   "level_corr": 0.994,
+   "mean_gap_pts": 0.12
+  },
+  "EUR": {
+   "months": 335,
+   "level_corr": 0.986,
+   "mean_gap_pts": -0.06
+  },
+  "JPY": {
+   "months": 337,
+   "level_corr": 0.838,
+   "mean_gap_pts": 0.13
+  },
+  "GBP": {
+   "months": 337,
+   "level_corr": 0.993,
+   "mean_gap_pts": 0.17
+  },
+  "CHF": {
+   "months": 337,
+   "level_corr": 0.983,
+   "mean_gap_pts": -0.09
+  },
+  "CAD": {
+   "months": 337,
+   "level_corr": 0.992,
+   "mean_gap_pts": -0.07
+  },
+  "AUD": {
+   "months": 337,
+   "level_corr": 0.994,
+   "mean_gap_pts": 0.16
+  },
+  "NZD": {
+   "months": 337,
+   "level_corr": 0.996,
+   "mean_gap_pts": 0.23
+  },
+  "SEK": {
+   "months": 337,
+   "level_corr": 0.994,
+   "mean_gap_pts": -0.05
+  },
+  "NOK": {
+   "months": 337,
+   "level_corr": 0.991,
+   "mean_gap_pts": 0.41
+  },
+  "MXN": {
+   "months": 337,
+   "level_corr": 0.996,
+   "mean_gap_pts": 0.58
+  },
+  "ZAR": {
+   "months": 337,
+   "level_corr": 0.988,
+   "mean_gap_pts": -0.26
+  },
+  "PLN": {
+   "months": 337,
+   "level_corr": 0.993,
+   "mean_gap_pts": 0.26
+  },
+  "HUF": {
+   "months": 337,
+   "level_corr": 0.98,
+   "mean_gap_pts": 0.05
+  },
+  "CZK": {
+   "months": 337,
+   "level_corr": 0.996,
+   "mean_gap_pts": 0.21
+  }
+ },
+ "carry_rank_agreement_oecd_vs_policy": {
+  "months": 334,
+  "mean_spearman": 0.939,
+  "share_months_rho_ge_0.8": 0.913
+ },
+ "tbill": {
+  "first": "1934-01",
+  "last": "2026-11",
+  "h15_vs_treasury_2002_2006_mean_abs_gap": 0.003,
+  "max_abs_gap": 0.009,
+  "missing_1998_12_2026_10": []
+ },
+ "vix": {
+  "first": "1990-01",
+  "last": "2026-11",
+  "missing_month_ends_1998_12_2026_11": []
+ },
+ "nasdaq": {
+  "FXA": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXB": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXC": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXE": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXF": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXY": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXS": {
+   "rows": 0,
+   "first": null,
+   "last": null,
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXSG": {
+   "rows": 0,
+   "first": null,
+   "last": null,
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "FXCH": {
+   "rows": 0,
+   "first": null,
+   "last": null,
+   "distributions": 0,
+   "first_distribution": null
+  },
+  "SPY": {
+   "rows": 2513,
+   "first": "2016-11-30",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "first_distribution": null
+  }
+ },
+ "yahoo": {
+  "FXA": {
+   "rows": 5140,
+   "first": "2006-06-26",
+   "last": "2026-11-30",
+   "distributions": 209,
+   "distributions_2017_2026": 85,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.0013
+  },
+  "FXB": {
+   "rows": 5140,
+   "first": "2006-06-26",
+   "last": "2026-11-30",
+   "distributions": 83,
+   "distributions_2017_2026": 50,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.0011
+  },
+  "FXC": {
+   "rows": 5140,
+   "first": "2006-06-26",
+   "last": "2026-11-30",
+   "distributions": 165,
+   "distributions_2017_2026": 79,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.0035
+  },
+  "FXE": {
+   "rows": 5274,
+   "first": "2005-12-12",
+   "last": "2026-11-30",
+   "distributions": 101,
+   "distributions_2017_2026": 48,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.0013
+  },
+  "FXF": {
+   "rows": 5140,
+   "first": "2006-06-26",
+   "last": "2026-11-30",
+   "distributions": 36,
+   "distributions_2017_2026": 7,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.0041
+  },
+  "FXY": {
+   "rows": 4981,
+   "first": "2007-02-13",
+   "last": "2026-11-30",
+   "distributions": 0,
+   "distributions_2017_2026": 0,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.0019
+  },
+  "SPY": {
+   "rows": 5512,
+   "first": "2005-01-03",
+   "last": "2026-11-30",
+   "distributions": 87,
+   "distributions_2017_2026": 39,
+   "days_compared_with_nasdaq": 2513,
+   "share_days_close_differs_over_0.1pct": 0.0004,
+   "max_rel_diff": 0.002
+  }
+ },
+ "ecb_vs_h10_investigation": {
+  "EUR": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.011,
+   "level_gap_sd_pct": 0.354,
+   "daily_corr_same_day": 0.633,
+   "daily_corr_h10_next_day": -0.006,
+   "daily_corr_h10_previous_day": 0.374
+  },
+  "JPY": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.008,
+   "level_gap_sd_pct": 0.343,
+   "daily_corr_same_day": 0.699,
+   "daily_corr_h10_next_day": -0.013,
+   "daily_corr_h10_previous_day": 0.283
+  },
+  "GBP": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.011,
+   "level_gap_sd_pct": 0.325,
+   "daily_corr_same_day": 0.69,
+   "daily_corr_h10_next_day": 0.032,
+   "daily_corr_h10_previous_day": 0.331
+  },
+  "CHF": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.02,
+   "level_gap_sd_pct": 0.374,
+   "daily_corr_same_day": 0.656,
+   "daily_corr_h10_next_day": 0.019,
+   "daily_corr_h10_previous_day": 0.339
+  },
+  "CAD": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.008,
+   "level_gap_sd_pct": 0.345,
+   "daily_corr_same_day": 0.586,
+   "daily_corr_h10_next_day": -0.007,
+   "daily_corr_h10_previous_day": 0.382
+  },
+  "AUD": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.006,
+   "level_gap_sd_pct": 0.396,
+   "daily_corr_same_day": 0.735,
+   "daily_corr_h10_next_day": -0.035,
+   "daily_corr_h10_previous_day": 0.223
+  },
+  "NZD": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.016,
+   "level_gap_sd_pct": 0.405,
+   "daily_corr_same_day": 0.735,
+   "daily_corr_h10_next_day": -0.006,
+   "daily_corr_h10_previous_day": 0.251
+  },
+  "SEK": {
+   "days": 6903,
+   "level_gap_mean_pct": 0.014,
+   "level_gap_sd_pct": 0.43,
+   "daily_corr_same_day": 0.649,
+   "daily_corr_h10_next_day": -0.005,
+   "daily_corr_h10_previous_day": 0.33
+  },
+  "NOK": {
+   "days": 6903,
+   "level_gap_mean_pct": -0.003,
+   "level_gap_sd_pct": 0.443,
+   "daily_corr_same_day": 0.657,
+   "daily_corr_h10_next_day": 0.002,
+   "daily_corr_h10_previous_day": 0.323
+  }
+ },
+ "btc": {
+  "rows": 3653,
+  "first": "2016-12-01",
+  "last": "2026-12-01"
+ }
+}
