@@ -1,6 +1,6 @@
 # Near-certain contracts (buying 95-99 cent favourites near resolution): plan, written before any price was read
 
-Written Dec 1, 2026 ~02:45 UTC. Before writing it I read only API documentation (Polymarket Data API v2, Gamma,
+Written Dec 1, 2026 ~02:25 UTC (committed 02:27). Before writing it I read only API documentation (Polymarket Data API v2, Gamma,
 Kalshi), and listed two days of Polymarket markets (2025-03-15 and 2026-05-10) to see field names, tags, fee
 schedules and how the dates relate (endDate, closedTime, gameStartTime). The listing drops every price field on
 receipt and seals the final outcomes in a separate file that nothing has read. No price, trade, order book or
@@ -176,3 +176,5 @@ test (proposed only).
 
 | When (UTC) | Change | Why | Before any of its data was read? |
 |---|---|---|---|
+| Dec 1 ~02:35 | Sample strata use the month of resolution (`closedTime`), the same clock as the fit/test split, instead of the scheduled-end month; markets that closed more than 7 days before their scheduled end are left out of the sample (counted): no trade of theirs can fall inside either window, so they would only use up requests. | Consistency with the period split; budget. | Yes: no trade, price or outcome had been read. |
+| Dec 1 ~02:35 | Portfolio-level statistic: weekly profit booked in the week it is paid, minus the T-bill on the money locked that week, summed over weeks and divided by the money-years locked (a dollar-weighted mean of the weekly excess); moving blocks of 4 weeks as planned. | A plain mean of weekly ratios explodes in weeks with almost no money locked (one 1-hour position makes a week's ratio thousands of percent). | Yes: written and checked on synthetic markets only (selftest.py: fair prices give P 0.76-0.80; a 2-point edge gives P 0.000). |
