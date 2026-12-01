@@ -4,7 +4,7 @@
 hold the currencies that rose most over the last year) beat holding US dollar T-bills, and beat a simple
 equal-weight basket of the currencies, after realistic small-investor costs, on months not used to choose the rule?
 
-Written 03:45-04:30 UTC, Dec 1, 2026. Before writing it I only checked which public sources answer: HTTP status codes
+Written before 03:47 UTC, Dec 1, 2026 (commit 5b6f1df). Before writing it I only checked which public sources answer: HTTP status codes
 and byte counts (`probe.sh`), the ECB's list of currency series keys (no observations), the OECD's description of
 its "Financial market" dataflow and its availability metadata (which countries and which rate codes exist, no
 values), and the brokers' published cost pages and the currency ETFs' expense ratios cited in section 6. The probe
@@ -189,3 +189,8 @@ scoring; then the results.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 04:07 | Wording: the header said "written 03:45-04:30"; the plan was committed at 03:47 (5b6f1df). | yes |
+| Dec 1, 04:07 | **ECB vs H.10 stop rule fired** for GBP (correlation of monthly changes 0.977), CHF (0.979), CAD (0.976) and SEK (0.9797); all four have median gaps of 0.30-0.39 points (under 0.5). Investigation (`checks.json`, `ecb_vs_h10_investigation`): on the same dates the two sources' levels differ by 0.01-0.02% on average (SD 0.33-0.44%), H.10's next-day change is uncorrelated with the ECB's (no date shift), and the largest monthly gaps sit in volatile months (2008-2011, Jul 2016). The gap is the fixings' different times of day, not bad data. The 0.98 threshold was too tight; **no data changed**, the ECB stays the source. | after reading exchange rates for the check; before any rule's return was computed |
+| Dec 1, 04:07 | **Nasdaq** answers curl (as the brief says) but not Python's urllib; same User-Agent. Its price history returns only Nov 30, 2016 - Nov 30, 2026 (enough for the scored months), and its dividends endpoint returns no rows, even for SPY. **The ETFs' and SPY's cash distributions come from Yahoo's chart API** (7 requests, 3 s apart); Yahoo's closes match Nasdaq's within 0.1% on 99.96% of days. | after reading only row counts and the two sources' agreement; before any ETF return was computed |
+| Dec 1, 04:07 | ETFs that still trade: FXA, FXB, FXC, FXE, FXF, FXY (FXS, FXSG, FXCH: no listing on Nasdaq). Nasdaq shows no expense ratio; FXB's 0.40% confirmed at stockanalysis.com and Weiss Ratings. No change to the costs. | yes (no price read) |
+| Dec 1, 04:07 | Rate fills, all by the planned order (`checks.json`): the OECD's 3-month rate starts Apr 2002 for JPY and Jul 1999 for CHF, ends Feb 2026 for GBP, and misses Apr 2020 for USD and 28 scattered months for HUF; those months use the OECD call-money rate. Latest months not yet published are carried forward (1 month). No gaps. The JPY level correlation with the BIS policy rate is 0.84 (rates near zero for most of the period; mean gap 0.13 points); no stop rule applies. | after reading the rates; before any rule's return was computed |
