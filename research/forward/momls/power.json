@@ -1,0 +1,146 @@
+{
+ "history": [
+  "2020-06-01",
+  "2024-07-29"
+ ],
+ "weeks": 217,
+ "pre2024_weekly_rule": {
+  "mean_weekly_minus_tbill": 0.0015869023478191663,
+  "P_vs_tbill": 0.397960203979602,
+  "uncentred_vs_tbill": 0.3991,
+  "P_vs_random": 0.0634936506349365,
+  "random_share_at_least_as_good": 0.0634
+ },
+ "pre2024_excess_mean_per_year": 0.08251892208659665,
+ "pre2024_excess_sd_per_year": 0.73416274083766,
+ "pre2024_excess_sharpe": 0.11239867878945309,
+ "lead_excess_sharpe": 0.4784915630602852,
+ "sims": 400,
+ "boot": 2000,
+ "random_paths_used": 2000,
+ "power": {
+  "lead (Sharpe +0.48), 1 y": {
+   "final_bar_alone": 0.155,
+   "with_stops_and_early_claims": 0.155,
+   "early_pass": 0.0,
+   "futility_stop": 0.0
+  },
+  "lead (Sharpe +0.48), 2 y": {
+   "final_bar_alone": 0.1875,
+   "with_stops_and_early_claims": 0.1875,
+   "early_pass": 0.0075,
+   "futility_stop": 0.3
+  },
+  "lead (Sharpe +0.48), 3 y": {
+   "final_bar_alone": 0.2325,
+   "with_stops_and_early_claims": 0.21,
+   "early_pass": 0.01,
+   "futility_stop": 0.425
+  },
+  "lead (Sharpe +0.48), 4 y": {
+   "final_bar_alone": 0.2725,
+   "with_stops_and_early_claims": 0.235,
+   "early_pass": 0.015,
+   "futility_stop": 0.375
+  },
+  "lead (Sharpe +0.48), 5 y": {
+   "final_bar_alone": 0.3375,
+   "with_stops_and_early_claims": 0.27,
+   "early_pass": 0.0475,
+   "futility_stop": 0.45
+  },
+  "half_lead (Sharpe +0.24), 1 y": {
+   "final_bar_alone": 0.1025,
+   "with_stops_and_early_claims": 0.1025,
+   "early_pass": 0.0,
+   "futility_stop": 0.0
+  },
+  "half_lead (Sharpe +0.24), 2 y": {
+   "final_bar_alone": 0.105,
+   "with_stops_and_early_claims": 0.1075,
+   "early_pass": 0.0025,
+   "futility_stop": 0.375
+  },
+  "half_lead (Sharpe +0.24), 3 y": {
+   "final_bar_alone": 0.0925,
+   "with_stops_and_early_claims": 0.0875,
+   "early_pass": 0.0025,
+   "futility_stop": 0.515
+  },
+  "half_lead (Sharpe +0.24), 4 y": {
+   "final_bar_alone": 0.1,
+   "with_stops_and_early_claims": 0.095,
+   "early_pass": 0.0075,
+   "futility_stop": 0.585
+  },
+  "half_lead (Sharpe +0.24), 5 y": {
+   "final_bar_alone": 0.1475,
+   "with_stops_and_early_claims": 0.1275,
+   "early_pass": 0.0125,
+   "futility_stop": 0.545
+  },
+  "pre2024_weekly_rule (Sharpe +0.11), 1 y": {
+   "final_bar_alone": 0.06,
+   "with_stops_and_early_claims": 0.06,
+   "early_pass": 0.0,
+   "futility_stop": 0.0
+  },
+  "pre2024_weekly_rule (Sharpe +0.11), 2 y": {
+   "final_bar_alone": 0.1075,
+   "with_stops_and_early_claims": 0.0975,
+   "early_pass": 0.01,
+   "futility_stop": 0.4275
+  },
+  "pre2024_weekly_rule (Sharpe +0.11), 3 y": {
+   "final_bar_alone": 0.0725,
+   "with_stops_and_early_claims": 0.0675,
+   "early_pass": 0.0025,
+   "futility_stop": 0.5625
+  },
+  "pre2024_weekly_rule (Sharpe +0.11), 4 y": {
+   "final_bar_alone": 0.0725,
+   "with_stops_and_early_claims": 0.06,
+   "early_pass": 0.0075,
+   "futility_stop": 0.6475
+  },
+  "pre2024_weekly_rule (Sharpe +0.11), 5 y": {
+   "final_bar_alone": 0.0825,
+   "with_stops_and_early_claims": 0.0675,
+   "early_pass": 0.01,
+   "futility_stop": 0.6575
+  },
+  "zero (Sharpe +0.00), 1 y": {
+   "final_bar_alone": 0.065,
+   "with_stops_and_early_claims": 0.065,
+   "early_pass": 0.0,
+   "futility_stop": 0.0
+  },
+  "zero (Sharpe +0.00), 2 y": {
+   "final_bar_alone": 0.06,
+   "with_stops_and_early_claims": 0.06,
+   "early_pass": 0.0,
+   "futility_stop": 0.5225
+  },
+  "zero (Sharpe +0.00), 3 y": {
+   "final_bar_alone": 0.0625,
+   "with_stops_and_early_claims": 0.06,
+   "early_pass": 0.0,
+   "futility_stop": 0.6025
+  },
+  "zero (Sharpe +0.00), 4 y": {
+   "final_bar_alone": 0.045,
+   "with_stops_and_early_claims": 0.0375,
+   "early_pass": 0.0,
+   "futility_stop": 0.675
+  },
+  "zero (Sharpe +0.00), 5 y": {
+   "final_bar_alone": 0.05,
+   "with_stops_and_early_claims": 0.045,
+   "early_pass": 0.005,
+   "futility_stop": 0.73
+  }
+ },
+ "years_for_80pct_iid_at_lead": 27.003470048886204,
+ "final_read_years": 2,
+ "decision": "power at the lead's edge is under 50% even at 3 years: registered at 2 years (the brief)"
+}
