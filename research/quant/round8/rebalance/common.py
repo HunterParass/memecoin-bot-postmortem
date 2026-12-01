@@ -364,9 +364,9 @@ def summary(frame, daily_lr, cash_lr=None):
     return res
 
 
-def window_table(frame, window, cuts):
+def window_table(frame, window, cuts, quarter=False):
     """Average stock, cash and excess return over the window's out-days, by thirds of D at the decision close."""
-    ev = events(frame, window)
+    ev = events(frame, window, quarter=quarter)
     s = frame["s"].to_numpy()
     c = frame["c"].to_numpy()
     rows = []
@@ -385,3 +385,53 @@ def window_table(frame, window, cuts):
                      "t": float(ex.mean() / ex.std(ddof=1) * np.sqrt(len(g))) if len(g) > 2 else float("nan"),
                      "share_up": float((g["s"] > 0).mean())}
     return out
+
+
+# ---------- one rule, all its numbers ----------
+
+def spec_events(frame, spec, lag=0):
+    return events(frame, spec["window"], cutoff=spec.get("cut"), below=spec.get("below"),
+                  quarter=spec.get("quarter", False), lag=lag)
+
+
+def cand_months(frame, spec):
+    ms = sorted({(d.year, d.month) for d in frame.index})
+    return [m for m in ms if m[1] % 3 == 0] if spec.get("quarter") else ms
+
+
+def evaluate(frame, spec, B=10000, R=10000, cost=COST, cash_zero=False, bond="b", lag=0, nulls=True, seed=7,
+             block=12):
+    """The rule against its benchmark (holding SPY; T-bills only for 'reverse'), with the bootstrap P, the random-days
+    position and the random-months position (both uncentred: share of random paths at least as good)."""
+    ev = spec_events(frame, spec, lag)
+    ld, lw, cx, ce = legs(frame, spec["kind"], cost, cash_zero, bond)
+    lc = np.zeros(len(frame)) if cash_zero else np.log1p(frame["c"].to_numpy())
+    rule = path_lr(mask_of(len(frame), ev), ld, lw, cx, ce)
+    d = monthly(frame, rule) - monthly(frame, ld)
+    years = len(frame) / 252.0
+    gain = [float(np.expm1(lw[e["rows"]].sum()) - np.expm1(ld[e["rows"]].sum())) for e in ev]
+    res = {"events": len(ev), "events_per_year": len(ev) / years,
+           "orders_per_year": len(ev) / years * (4 if spec["kind"] == "bonds" else 2),
+           "rule": summary(frame, rule, lc), "benchmark": summary(frame, ld, lc),
+           "diff_end_2000": float(2000 * np.exp(rule.sum()) - 2000 * np.exp(ld.sum())),
+           "diff_pct_yr": float((np.exp(rule.sum() / years) - np.exp(ld.sum() / years)) * 100),
+           "mean_gain_per_event_pct": float(np.mean(gain) * 100) if gain else float("nan"),
+           "share_events_gaining": float(np.mean(np.array(gain) > 0)) if gain else float("nan"),
+           "months": int(len(d)), "p_boot": block_boot_p(d.to_numpy(), B=B, block=block, seed=seed) if ev else 1.0,
+           "event_dates": [e["date"] for e in ev]}
+    unc = events(frame, spec["window"], quarter=spec.get("quarter", False))
+    upath = path_lr(mask_of(len(frame), unc), ld, lw, cx, ce)
+    res["unconditional"] = {"events": len(unc), "rule": summary(frame, upath, lc),
+                            "diff_end_2000": float(2000 * np.exp(upath.sum()) - 2000 * np.exp(ld.sum()))}
+    if nulls and ev:
+        L = len(WINDOWS[spec["window"]][1])
+        cm = cand_months(frame, spec)
+        g = rule.sum()
+        rd = random_days(frame, len(ev), L, cm, ld, lw, cx, ce, R=R, seed=seed + 1)
+        res["p_rand_days"] = float((1 + (rd >= g - 1e-12).sum()) / (1 + R))
+        res["rand_days_median_end_2000"] = float(2000 * np.exp(np.median(rd)))
+        if len(ev) < len(cm):
+            rm = random_months(frame, spec["window"], len(ev), cm, ld, lw, cx, ce, R=R, seed=seed + 2)
+            res["p_rand_months"] = float((1 + (rm >= g - 1e-12).sum()) / (1 + R))
+            res["rand_months_median_end_2000"] = float(2000 * np.exp(np.median(rm)))
+    return res
