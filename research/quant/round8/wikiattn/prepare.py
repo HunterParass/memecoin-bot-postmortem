@@ -252,6 +252,12 @@ def perps():
     forced_p = np.zeros((T, N), bool)
     fund = np.full((T, N), np.nan)
     ok_perp = np.zeros((T, N), bool)
+    # the archive's end: the last week whose funding payments are all published (BTC's file is the reference)
+    bt = [int(r["time_ms"]) for r in csv.DictReader((SCRATCH / "funding" / "BTCUSDT.csv").open())]
+    cover_end = max(bt) + 8 * 3_600_000
+    week_end = np.array([(datetime.combine(D0 + timedelta(days=int(k) + 7), datetime.min.time(), timezone.utc)
+                          .timestamp() * 1000) - 60_000 for k in dec_idx])
+    fund_last_t = int(np.nonzero(week_end <= cover_end)[0].max())
     for n, c in enumerate(coins):
         syms = cand[c][2]
         if not syms or not all((SCRATCH / "perp" / f"{s}.csv").exists() for s in syms):
@@ -273,7 +279,7 @@ def perps():
         first_pay = tms[0] if len(tms) else None
         for t, k in enumerate(dec_idx):
             e = k - 1
-            if np.isnan(close[e]):
+            if np.isnan(close[e]) or t > fund_last_t:
                 continue
             a = (datetime.combine(D0 + timedelta(days=int(k)), datetime.min.time(), timezone.utc).timestamp()
                  * 1000) - 60_000
@@ -283,9 +289,10 @@ def perps():
             lo, hi = np.searchsorted(tms, a), np.searchsorted(tms, b)
             fund[t, n] = sum(p[2] for p in pay[lo:hi] if p[1] == sym[e])
             ok_perp[t, n] = fp <= k - 28
-    P.update(r_perp=r_perp, forced_perp=forced_p, funding=fund, ok_perp=ok_perp)
+    P.update(r_perp=r_perp, forced_perp=forced_p, funding=fund, ok_perp=ok_perp, fund_last_t=np.array(fund_last_t))
     np.savez_compressed(PANEL / "panel.npz", **P)
-    print("perps added:", int(ok_perp.any(axis=0).sum()), "coins with perps")
+    print("perps added:", int(ok_perp.any(axis=0).sum()), "coins with perps; funding archive covers decisions to",
+          P["decs"][fund_last_t])
 
 
 if __name__ == "__main__":

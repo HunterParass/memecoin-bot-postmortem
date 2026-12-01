@@ -478,7 +478,11 @@ def score():
     rng = np.random.default_rng(SEED)
     btc = P["coins"].index("BTC")
     out = {"scored_weeks": [P["decs"][ts], P["decs"][-1]], "n_weeks": T - ts, "tests": {}}
+    sl_all = sl
     for name, test in fz.items():
+        # T4 ends with the last week the funding archive covers (PLAN Amendments)
+        sl = slice(ts, int(P["fund_last_t"]) + 1) if test["kind"] == "ls" else sl_all
+        tb = P["tbill"][sl]
         w, R, B = build(P, test, sl)
         d = logg(R[0]) - logg(B[0])
         pb, prc = block_boot(d, rng)
@@ -508,7 +512,8 @@ def score():
                      "perp_universe_median": float(np.median(PU.sum(1))),
                      "funding_paid_total": float((w[sl] * np.nan_to_num(P["funding"][sl])).sum())}
         out["tests"][name] = {
-            "test": test, "rule": stats(R[0], tb), "benchmark": stats(B[0], tb),
+            "test": test, "decisions": [P["decs"][sl.start], P["decs"][sl.stop - 1]],
+            "rule": stats(R[0], tb), "benchmark": stats(B[0], tb),
             "mean_weekly_log_diff": float(d.mean()), "P_bootstrap": pb, "P_bootstrap_recentred": prc,
             "random_null": {"P_share_at_least_as_good": p_rand, "median_growth": float(np.exp(np.median(nul)) - 1),
                             "p05_growth": float(np.exp(np.quantile(nul, 0.05)) - 1),
@@ -518,6 +523,8 @@ def score():
               round(out["tests"][name]["benchmark"]["growth_total"], 4), "P", round(pb, 4), "Prand", round(p_rand, 4),
               "PASS" if passed else "no", flush=True)
     # the owner's other options over the same weeks
+    sl = sl_all
+    tb = P["tbill"][sl]
     sol = P["coins"].index("SOL")
     opts = {"T-bills": stats(tb, tb), "hold BTC": stats(spot_run(P, w_hold(P, btc), sl, tb)[0], tb),
             "equal-weight universe": stats(spot_run(P, w_ew(P), sl, np.zeros(len(tb)))[0], tb)}
@@ -525,7 +532,28 @@ def score():
     opts["hold SOL"] = stats(Rs, tb)
     opts["SOL staked (~5% a year added)"] = stats((1 + Rs) * (1.05 ** (1 / WPY)) - 1, tb)
     out["options"] = opts
+    out["spy"] = spy_stats(P["decs"][ts], P["decs"][-1])
     dump(out, HERE / "results_scored.json")
+
+
+def spy_stats(first_dec, last_dec):
+    """SPY with dividends (Yahoo's adjusted close) from the last close before the first scored Monday to the last
+    close before the week after the last decision (comparison only)."""
+    from datetime import date, datetime, timedelta, timezone
+    f = SCRATCH / "spy" / "spy.json"
+    if not f.exists():
+        return None
+    j = json.loads(f.read_text())["chart"]["result"][0]
+    days = [datetime.fromtimestamp(t, tz=timezone.utc).date() for t in j["timestamp"]]
+    adj = np.array(j["indicators"]["adjclose"][0]["adjclose"], float)
+    a, b = date.fromisoformat(first_dec), date.fromisoformat(last_dec) + timedelta(days=7)
+    idx = [i for i, d in enumerate(days) if d < b and not np.isnan(adj[i])]
+    i0 = max(i for i in idx if days[i] < a)
+    path = adj[[i for i in idx if i >= i0]]
+    g = path[-1] / path[0]
+    yrs = (b - a).days / 365.25
+    return {"from_close": str(days[i0]), "to_close": str(days[idx[-1]]), "usd_2000": float(2000 * g),
+            "yearly": float(g ** (1 / yrs) - 1), "worst_fall": float((path / np.maximum.accumulate(path) - 1).min())}
 
 
 if __name__ == "__main__":

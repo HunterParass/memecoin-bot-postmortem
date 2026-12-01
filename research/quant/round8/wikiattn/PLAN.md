@@ -284,3 +284,5 @@ opened. No secrets are read. No file contains an AI model's name. Raw downloads 
 
 | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 03:39 | T4's scored weeks end with the last week that Binance's funding archive fully covers when the scored run starts. On Dec 1, 03:38 the Nov 2026 monthly files (klines and funding) were not yet published and the archive has no daily funding files, so unless they appear first, T4 is scored on decisions Jan 1, 2024 - Oct 19, 2026. A per-coin "funding covers the week" filter was rejected because it would look ahead (a coin delisted mid-week would be skipped). | Yes: no perpetual price or funding file had been downloaded. |
+| Dec 1, 03:39 | The raw-download folder is passed in the `R8WIKI_RAW` environment variable (no default path in the code). | Yes (no effect on any number). |
