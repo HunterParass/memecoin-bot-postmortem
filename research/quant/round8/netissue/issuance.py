@@ -97,6 +97,8 @@ def filing_changes(f, splits):
         if not res:
             continue
         ce, cme, g, tag, kind = res
+        if abs(g) > math.log(100):  # a units slip (thousands vs units), PLAN.md Amendment 1: no Method B value
+            continue
         fixed = 0
         if abs(g) > math.log(1.25):
             for ex, r in splits.get(cik, []):
@@ -209,6 +211,8 @@ def build(month_ends):
                         if nx >= 0:
                             sf = split_factor(splits, cik, pd.Timestamp(ae[nx]), pd.Timestamp(ae[k]))
                             v = math.log(ash[k] / (ash[nx] * sf))
+                            if abs(v) > math.log(100):  # a units slip (Amendment 1)
+                                continue
                             if key == 12:
                                 a12 = v
                             else:

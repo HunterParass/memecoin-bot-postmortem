@@ -72,7 +72,8 @@ rules require both columns on the same basis after a stock split (retroactive re
 no split list. For one filing: the current value = the fact (in that filing) with the latest period end among those
 lasting 80-100 days, and the comparative = the same tag's fact in the same filing lasting 80-100 days whose end is
 350-380 days earlier; if there is no such quarterly pair, the same with periods lasting 350-380 days (the 10-K's
-years). Tag: `WeightedAverageNumberOfSharesOutstandingBasic`, else `WeightedAverageNumberOfShareOutstandingBasicAndDiluted`.
+years). Tag: `WeightedAverageNumberOfSharesOutstandingBasic`, else
+`WeightedAverageNumberOfShareOutstandingBasicAndDiluted`.
 The filing's yearly change g = log(current / comparative); the current period must end 0-120 days before the filed
 date.
 - **ISSUE12 at d** = g of the latest filing (by filed date, then accession number) with filed date before d and a
@@ -211,3 +212,6 @@ With r = the variant's net monthly return, e = the equal-weight pool's (same sch
 
 | When (UTC) | What changed | Before any of its data was read? |
 |---|---|---|
+| Dec 1 ~04:00 | **Note (no change): company facts do list both columns under each filing.** A look at one file (Abbott) showed each 10-Q's current and year-earlier quarters under the same accession number, so Method B works as written. | Yes: share counts of one company only; no price or return. |
+| Dec 1 ~04:06 | **1. A units slip is not a change.** The 25 most extreme filing-level changes of 2012-2021 (all companies, members or not) were looked at. Most are real (AIG's 2011 recapitalisation, DuPont's 2021 exchange offer, Quanta's and DaVita's buybacks) or come from recent listings (weighted averages before an IPO), but American Tower's 10-K of Feb 2017 shows a 1,014x rise: its comparative year was filed in thousands. Rule: a Method B or Method A change beyond 100x up or down is treated as a units slip and gives no value (Method A is then used for B, none for A). | Yes: only share counts; no price or return had been read. |
+| Dec 1 ~04:06 | **2. Two implementation details written down.** (a) Method A: identical cover-count values at the same cover date in one filing count once before distinct values are summed (one fact can be listed twice). (b) Yahoo prices are used for a former member only if Yahoo's series covers at least half of the company's member days since 2012 (otherwise the symbol may now belong to another company; counted in `checks_prices.json`). | Yes: decided before any price file was opened. |
