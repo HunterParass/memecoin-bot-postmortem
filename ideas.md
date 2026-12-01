@@ -505,7 +505,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
 6. (LAUNCHED Nov 30 as round8/pead/) Earnings drift (PEAD) from Nasdaq's public earnings-surprise data, after publication.
 7. (LAUNCHED Nov 30 as round8/sportsbet/) Sports value betting against Pinnacle's closing line (football-data.co.uk): documented, but books limit winners and
    it is gambling: only with a plain warning; lowest priority.
-8. Cheap forward tests to pre-register (owner's yes): the classic 200-day line on SPY; volatility targeting on QQQ.
+8. (REGISTERING Dec 1 in research/forward/, owner's standing yes) Cheap forward tests to pre-register: the classic 200-day line on SPY; volatility targeting on QQQ.
 9. (LAUNCHED Nov 30 as round8/factors/) Factor ETFs (value, small value, momentum, quality, low vol, equal weight) vs SPY.
 10. (LAUNCHED Nov 30 as round8/kimchi/) The "kimchi premium": BTC/ETH on Upbit (KRW) vs Binance (USDT, at the KRW rate): size, persistence, who can close it.
 11. (LAUNCHED Nov 30 as round8/indexadds/) Index additions: buying stocks added to the S&P 500 at the announcement, before and after the effect was published.
@@ -557,25 +557,25 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     additions; does the price keep falling after the announcement (sell or short), and do tag removals rebound?
 42. (LAUNCHED Nov 30 as round8/pmwhales/) Copying the most profitable Polymarket wallets after their trades become
     public (Polymarket's public data API / on-chain), vs the same markets at random.
-43. (OWNER'S YES) The 26-week forward record of the big four LSTs' on-chain values (round8/stakeroute's proposal).
+43. (REGISTERING Dec 1 in research/forward/) The 26-week forward record of the big four LSTs' on-chain values (round8/stakeroute's proposal).
 44. (LAUNCHED Nov 30 as round8/sessions/) Crypto intraday sessions: hour-of-day and Asia/Europe/US session returns
     on BTC/ETH/SOL, and intraday momentum (the first half-hour predicting the last; Shen, Urquhart & Wang 2022);
     round5/calendar covered only daily day-of-week and weekend effects.
 45. (LAUNCHED Dec 1 as round8/cbpremium/) The Coinbase premium (BTC on Coinbase USD vs Binance USDT) as a US-demand
     signal for BTC, and as a cross-venue gap; Coinbase's public candles API is keyless.
-46. (FORWARD ONLY, owner's yes) "BTC long only outside US stock hours" on the perp with maker fees (round8/sessions
+46. (REGISTERING Dec 1 in research/forward/; FORWARD ONLY) "BTC long only outside US stock hours" on the perp with maker fees (round8/sessions
     saw it on its scored years, so only new data can test it).
 47. (LAUNCHED Dec 1 as round8/multiply/) Leveraged SOL staking loops (Kamino Multiply style: JitoSOL collateral,
     SOL borrowed, looped 2-5x) vs plain JitoSOL, after borrow-rate spikes, fees and liquidation risk.
 48. (LAUNCHED Dec 1 as round8/bdc/) An independent check of the CEF discount finding: business development companies
     (BDCs) bought at the widest price/NAV discounts (quarterly NAV from SEC XBRL company facts), vs their basket and SPY.
-49. (OWNER'S YES) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
+49. (HELD Dec 1: the fair version lagged SPY; revisit after round8/deadcef) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
     and their prices/NAVs; no money.
 50. (LAUNCHED Dec 1 as round8/cefevents/) CEF discount-closing events as a check on round8/cef: tender offers,
     rights offerings, open-ending/liquidation and activist settlements (SEC filings), and the price path around them.
 51. (DONE Dec 1, failed; weakens shortnew; round8/shortpop/) An independent check of round8/shortnew: shorting coins on Binance's perp
     7 days after an Upbit or Coinbase listing pop (round7/listings' event list), not Binance's own listings.
-52. (OWNER'S YES) A no-money paper test of round8/shortnew's rule 1.
+52. (REGISTERING Dec 1 in research/forward/) A no-money paper test of round8/shortnew's rule 1 (forward window from Dec 1, 2026; scored later from public data).
 53. (LAUNCHED Dec 1 as round8/anomalies/) Classic stock anomalies inside the S&P 500 after publication, with
     Nasdaq prices: 52-week-high momentum (George & Hwang 2004), weekly short-term reversal (Lehmann 1990), 12-1
     momentum, low volatility, after costs vs SPY.
