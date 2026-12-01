@@ -76,6 +76,12 @@ def main():
         print(f"{day}: pool with series {len(rows)}, rule-B eligible {len(elig)}; A line ${a_list[-1][1]:,.0f}; "
               f"B line {b_list[-1][1] / b_list[-1][2]:.3f} per $" if b_list else f"{day}: no B")
     json.dump(sel, open(os.path.join(a.work, "selections.json"), "w"))
+    short = {time.strftime("%Y-%m", time.gmtime(int(d))): {
+        "pool": v["pool"], "eligible_B": v["eligible_B"],
+        "A": [[common.short(w), round(rp), round(vol)] for w, rp, vol in v["A"]],
+        "B": [[common.short(r[0]), round(r[1]), round(r[2]), r[3]] for r in v["B"]]} for d, v in sel.items()}
+    here = os.path.dirname(os.path.abspath(__file__))
+    json.dump(short, open(os.path.join(here, "selections_short.json"), "w"), indent=0)  # short addresses only
     ua = {w for v in sel.values() for w, *_ in v["A"]}
     ub = {r[0] for v in sel.values() for r in v["B"]}
     print(f"distinct wallets ever selected: A {len(ua)}, B {len(ub)}, both {len(ua & ub)}")
