@@ -1,0 +1,69 @@
+{
+  "note": "Universe and window choices, fixed from SEC metadata, company names and public knowledge only, before any price was read (Dec 1, 2026).",
+  "dead_tickers_note": "Listed BDCs that no longer have a ticker in SEC data: the ticker their common stock traded under (public knowledge), to be confirmed by the price source's company name and dates.",
+  "dead_tickers": {
+    "0001326003": [
+      "BKCC",
+      "BlackRock Capital Investment Corp; merged into BlackRock TCP Capital (TCPC), Mar 2024"
+    ],
+    "0001464963": [
+      "FCRD",
+      "First Eagle Alternative Capital BDC (formerly THL Credit, TCRD); merged into Crescent Capital BDC (CCAP), Mar 2023"
+    ],
+    "0001571329": [
+      "LRFC",
+      "Logan Ridge Finance (formerly Capitala Finance, CPTA); merged into Portman Ridge (now BCP Investment, BCIC), 2025"
+    ],
+    "0001512931": [
+      "MRCC",
+      "Monroe Capital Corp; merged, 2026 (N-54C Apr 2026)"
+    ],
+    "0001508171": [
+      "SUNS",
+      "SLR Senior Investment Corp; merged into SLR Investment (SLRC), Apr 2022"
+    ],
+    "0001807427": [
+      "OBDE",
+      "Blue Owl Capital Corp III; listed on NYSE Jan 2024, merged into Blue Owl Capital Corp (OBDC), Jan 2025"
+    ]
+  },
+  "old_tickers_note": "Tickers a current member traded under earlier in 2018 - 2026 (renames), used only to fill days before the current ticker's history starts.",
+  "old_tickers": {
+    "BCIC": [
+      "PTMN"
+    ],
+    "NSLR": [
+      "SSSS"
+    ],
+    "OBDC": [
+      "ORCC"
+    ],
+    "MFIC": [
+      "AINV"
+    ],
+    "PFX": [
+      "MCC"
+    ],
+    "FSK": [
+      "FSIC"
+    ]
+  },
+  "excluded_note": "Companies with a listing sign in SEC data whose common stock did not trade on NYSE or Nasdaq in the window.",
+  "excluded": {
+    "0001577134": "Terra Income Fund 6: a non-traded BDC whose notes (not its shares) were listed"
+  },
+  "D0": "2022-03-20",
+  "D0_note": "the first scheduled decision (Mar 20, 2022 -> Mar 21, the first trading day) at which >= 80% of listed BDCs had their latest report's NAV in the data (54 of 57), from filing dates only",
+  "nav_cutoff": "2026-09-30",
+  "nav_cutoff_note": "the last quarter end with published NAVs; own-NAV comparisons stop at this month end",
+  "extra_splits_note": "Splits missing from Yahoo (they came before its price history starts), found from the NAV filings (PLAN.md section 11): MSIF's NAV per share for every period before 2025 is about half in filings up to Nov 2024 and doubled in filings from Mar 2025 (a 1-for-2 reverse split before its Jan 29, 2025 listing; its prices all come after it).",
+  "extra_splits": {
+    "MSIF": [
+      [
+        "2025-01-28",
+        1.0,
+        2.0
+      ]
+    ]
+  }
+}
