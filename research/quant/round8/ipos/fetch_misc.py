@@ -64,7 +64,8 @@ def tbills():
 def splits(listfile):
     """Yahoo split events (monthly bars keep the reply small) for the IPOs whose day-1 close looks split-shifted.
 
-    One request every 4 s; on a 429 the run waits and tries once more, then stops (the rest stay unresolved).
+    One request every 8 s; after a refusal (429) the run waits 10 minutes; after 6 refusals it stops (the rest stay
+    unresolved). Yahoo is shared with other agents, so the pace is slow on purpose.
     """
     out = raw("yahoo_splits", "splits.jsonl")
     done = set()
@@ -91,15 +92,15 @@ def splits(listfile):
                     rec["code"] = "badjson"
             elif code is None:
                 n429 += 1
-                if n429 >= 3:
-                    print("stopping: Yahoo refused 3 times", flush=True)
+                if n429 >= 6:
+                    print("stopping: Yahoo refused 6 times", flush=True)
                     return
-                time.sleep(300)
+                time.sleep(600)
                 continue
             f.write(json.dumps(rec) + "\n")
             f.flush()
             print(sym, code, rec["splits"], flush=True)
-            time.sleep(4.0)
+            time.sleep(8.0)
 
 
 if __name__ == "__main__":

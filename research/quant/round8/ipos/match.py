@@ -12,6 +12,8 @@ import os
 import sys
 from datetime import date, timedelta
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script's folder
 from common import HERE, raw  # noqa: E402
 
@@ -45,6 +47,13 @@ def ymd(i):
     return date(i // 10000, (i // 100) % 100, i % 100)
 
 
+def first_traded(sym):
+    """The first day with shares traded (amendment 7: leading zero-volume placeholder days are not a listing)."""
+    z = np.load(raw("charts", f"{sym}.npz"))
+    v = np.where(z["volume"] > 0)[0]
+    return int(z["date"][v[0]]) if len(v) else int(z["date"][0])
+
+
 def match():
     meta = {}
     for x in open(raw("charts", "meta.jsonl")):
@@ -66,9 +75,9 @@ def match():
             if not m or not m.get("n"):
                 tried.append("none")
                 continue
-            f = ymd(m["first"])
+            f = ymd(first_traded(s))
             if pd <= f <= pd + timedelta(days=7):
-                status, msym, day1 = "matched", s, m["first"]
+                status, msym, day1 = "matched", s, first_traded(s)
                 break
             tried.append("before" if f < pd else "later")
         if status != "matched":

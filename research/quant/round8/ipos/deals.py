@@ -126,6 +126,20 @@ def fate(e, priced):
     return "unknown"
 
 
+def direct_listings():
+    """(ticker, listing date) from Ritter's Table 13a (Direct-Listings.pdf, as text from pdftotext -layout):
+    the calendar lists direct listings as priced deals with their reference price as the 'offer' (amendment 8)."""
+    p = raw("ritter", "dl.txt")
+    out = []
+    if os.path.exists(p):
+        for line in open(p):
+            m = re.search(r"\(([A-Z]{1,5})\)\s+(20\d{6})\b", line)
+            if m:
+                d = m.group(2)
+                out.append((m.group(1), date(int(d[:4]), int(d[4:6]), int(d[6:]))))
+    return out
+
+
 def stage2():
     """Join the deal overview and EDGAR, apply the SIC rules, flag foreign issuers -> deals.csv (no prices)."""
     ov = {}
@@ -138,6 +152,7 @@ def stage2():
         ed[d["cik"]] = d
     rows = [r for r in csv.DictReader(open(os.path.join(HERE, "deals_all.csv")))
             if not r["excl1"] and r["priced"] <= "2025-11-30"]
+    direct = direct_listings()
     out = []
     for r in rows:
         o = ov.get(r["deal_id"]) or {}
@@ -169,6 +184,8 @@ def stage2():
             why = "reit-sic"
         elif sic is not None and 6020 <= sic <= 6036:
             why = "bank-sic"
+        elif any(t == r["symbol"] and abs((date.fromisoformat(r["priced"]) - dd).days) <= 10 for t, dd in direct):
+            why = "direct-listing"
         inc = e.get("stateOfIncorporation") or ""
         forms = set(e.get("forms") or [])
         foreign = bool(e) and (inc not in US or bool(forms & {"20-F", "6-K", "F-1", "40-F"}))

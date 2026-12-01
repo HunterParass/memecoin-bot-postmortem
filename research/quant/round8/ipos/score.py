@@ -97,7 +97,10 @@ def main():
     ITEMS = {"V1_all_12m": S.entries_day1(sc, HOLDS["12m"]),
              "V2_big": S.entries_day1([x for x in sc if x["big"]], HOLDS["12m"]),
              "V3_hot": S.entries_day1([x for x in sc if np.isfinite(x["pop"]) and x["pop"] >= X], HOLDS["12m"]),
-             "V4_after_lockup": v4_items}
+             "V4_after_lockup": v4_items,
+             # amendment 6: the same rule with every IPO whose pop is unknown counted as hot (part of V3's bar)
+             "V3_hot_unknown_as_hot": S.entries_day1([x for x in sc if not np.isfinite(x["pop"]) or x["pop"] >= X],
+                                                     HOLDS["12m"])}
     hi4 = int(month_of(int(P.cal[max(e for _, e, _ in v4_items)])))
     for k, items in ITEMS.items():
         r = R["12m"] if k == "V1_all_12m" else S.evaluate(items)
@@ -108,6 +111,9 @@ def main():
                             and ct["mean_monthly_ex_spy"] > 0 and ct["mean_monthly_ex_null"] > 0
                             and ct["p_spy"] < 0.01 and ct["p_null"] < 0.01)
         out["variants"][k] = st
+    v3b = out["variants"].pop("V3_hot_unknown_as_hot")
+    out["variants"]["V3_hot"]["unknown_as_hot"] = v3b
+    out["variants"]["V3_hot"]["passes"] = bool(out["variants"]["V3_hot"]["passes"] and v3b["passes"])
 
     # V5: the IPO ETF against SPY, month by month over its whole life
     out["variants"]["V5_ipo_etf"] = etf_test(S)
@@ -247,9 +253,9 @@ def pop_table(S):
         y = x["year"]
         if np.isfinite(x["pop"]):
             by[y].append(x["pop"])
-        flagged["flagged" if x["flagged"] else "plain"] += 1
-        if x["flagged"] and not np.isfinite(x["pop"]):
-            flagged["unresolved"] += 1
+        flagged["split check: " + x["split_src"]] += 1
+        if not np.isfinite(x["pop"]):
+            flagged["pop unknown"] += 1
     tab = {y: {"n": len(v), "mean": float(np.mean(v)), "median": float(np.median(v)),
                "share_up": float(np.mean(np.array(v) > 0)), "share_over_50": float(np.mean(np.array(v) >= 0.5))}
            for y, v in sorted(by.items())}

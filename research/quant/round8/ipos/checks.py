@@ -71,18 +71,22 @@ def main():
     for y in mine:
         tab[y]["my_kept"] = mine[y]
     # Ritter's monthly net counts (IPOALL.xlsx: month, year, average first-day return, gross count, net count)
-    net = Counter()
+    net, fdr = Counter(), Counter()
     for row in read_rows(raw("ritter", "IPOALL.xlsx")):
         try:
             m, yy = int(row[0]), int(row[1])
             n = int(float(row[4] if len(row) > 4 and row[4] not in (None, "") else row[3]))
+            r1 = float(row[2])
         except (TypeError, ValueError, IndexError):
             continue
         yy = yy + 1900 if yy >= 60 else yy + 2000
         if 1 <= m <= 12 and 2010 <= yy <= 2025:
             net[str(yy)] += n
+            fdr[str(yy)] += n * r1
     for y in net:
         tab[y]["ritter_net_count_IPOALL"] = net[y]
+        # Ritter's average first-day return (offer to first close), all his net IPOs, delisted ones included
+        tab[y]["ritter_avg_first_day_pct"] = round(fdr[y] / net[y], 1) if net[y] else None
     out = {"by_year": {y: dict(c) for y, c in sorted(tab.items())}}
     dump_json(out, os.path.join(HERE, "checks.json"))
     for y, c in sorted(tab.items()):

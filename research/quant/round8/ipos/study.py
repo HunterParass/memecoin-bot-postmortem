@@ -48,6 +48,54 @@ def split_factors():
     return out
 
 
+REV = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 25, 30, 35, 40, 50, 60, 75, 80, 100, 150, 200, 250, 300]
+FWD = [1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20]
+
+
+def xbrl_splits(points, day1):
+    """Split events inferred from reported share counts after day 1 (amendment 6): a fall to below 0.7x between two
+    reports is a reverse split (snapped to the nearest usual ratio); a rise within 6% of a usual forward ratio is a
+    split; other changes are issuance. Returns (events as (unix time, new/old), number of reports used)."""
+    from datetime import datetime, timezone
+    d1 = f"{str(day1)[:4]}-{str(day1)[4:6]}-{str(day1)[6:]}"
+    for tag in ("Ent", "Com"):
+        by = {}
+        for t, end, val, filed, form in points:
+            if t == tag and end and val and end >= d1:
+                by.setdefault(end, []).append(float(val))
+        pts = sorted((e, float(np.median(v))) for e, v in by.items())
+        if len(pts) >= 2:
+            break
+    if len(pts) < 2:
+        return None, len(pts)
+    ev = []
+    for (e1, v1), (e2, v2) in zip(pts[:-1], pts[1:]):
+        if v1 <= 0 or v2 <= 0:
+            continue
+        q = v2 / v1
+        ts1 = datetime.fromisoformat(e1).replace(tzinfo=timezone.utc).timestamp()
+        ts2 = datetime.fromisoformat(e2).replace(tzinfo=timezone.utc).timestamp()
+        mid = (ts1 + ts2) / 2
+        if q < 0.7:
+            k = min(REV, key=lambda r: abs(np.log(r) - np.log(1 / q)))
+            ev.append((mid, 1.0 / k))
+        elif q > 1.6:
+            k = min(FWD, key=lambda r: abs(np.log(r) - np.log(q)))
+            if abs(q / k - 1) <= 0.06:
+                ev.append((mid, float(k)))
+    return ev, len(pts)
+
+
+def xbrl_points():
+    out = {}
+    p = raw("xbrl", "shares.jsonl")
+    if os.path.exists(p):
+        for x in open(p):
+            d = json.loads(x)
+            out[d["symbol"]] = d["points"]
+    return out
+
+
 def factor_after(spl, yyyymmdd):
     """Actual price = split-adjusted price x this factor (the product of splits after the date)."""
     if not spl:
@@ -72,6 +120,7 @@ class Study:
         self.pool = Pool(self.P, self.pool_rows)
         self.sec, self.scap = screener_sectors()
         self.splits = split_factors()
+        self.xb = xbrl_points()
         self.checked = set()
         p = raw("yahoo_splits", "splits.jsonl")
         if os.path.exists(p):
@@ -92,15 +141,22 @@ class Study:
             if d1 >= P.T or P.cal[d1] != int(r["day1"]) or not np.isfinite(P.close[d1, j]):
                 continue
             adj1 = float(P.close[d1, j])
-            f1 = factor_after(self.splits.get(s), int(r["day1"]))
-            close1 = adj1 * f1
             offer = float(r["offer"])
             ratio = adj1 / offer
             flagged = not (0.8 <= ratio <= 3.0)
-            pop_ok = (not flagged) or (s in self.checked and 0.5 <= close1 / offer <= 6.0)
+            src = "not-needed"
+            if flagged:
+                src = "unresolved"
+                if s in self.checked:
+                    src = "yahoo"
+                # share counts from XBRL (xbrl_splits) were tried and rejected (amendment 6): unresolved stays unknown
+            f1 = factor_after(self.splits.get(s), int(r["day1"])) if src == "yahoo" else 1.0
+            close1 = adj1 * f1
+            pop_ok = (not flagged) or (src == "yahoo" and 0.5 <= close1 / offer <= 6.0)
             so = float(r["shares_out"]) if r["shares_out"] else np.nan
             if np.isfinite(so) and so > 0:
-                cap1 = so * close1
+                # amendment 8: with an unknown split factor the day-1 price is unknown; size at the offer price
+                cap1 = so * (offer if src == "unresolved" else close1)
             elif s in self.scap and self.scap[s] > 0:
                 cap1 = self.scap[s] * adj1 / float(P.close[-1, j])
             else:
@@ -110,7 +166,7 @@ class Study:
                 "deal_id": r["deal_id"], "sym": s, "j": j, "d1": d1, "day1": int(r["day1"]), "priced": r["priced"],
                 "year": int(r["priced"][:4]), "month": int(month_of(int(r["day1"]))), "offer": offer,
                 "amount": float(r["amount"] or 0), "adj1": adj1, "f1": f1, "close1": close1,
-                "pop": close1 / offer - 1 if pop_ok else np.nan, "flagged": flagged, "cap1": cap1,
+                "pop": close1 / offer - 1 if pop_ok else np.nan, "flagged": flagged, "split_src": src, "cap1": cap1,
                 "open1": float(P.open1[j]) if np.isfinite(P.open1[j]) else np.nan,
                 "sector": self.sec.get(s, ""), "foreign": int(r["foreign"]), "lock": lock[0], "lock_how": lock[1],
             })
