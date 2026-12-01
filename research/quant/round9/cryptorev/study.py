@@ -452,15 +452,21 @@ def cmd_context():
 
 
 def spy_summary(t0, t1):
+    """SPY total return over the scored period: Nasdaq's daily closes plus stockanalysis.com's dividends, each
+    added back on its ex-dividend date (Yahoo refused this network on Dec 1, 2026)."""
     from common import scratch
-    j = json.loads((scratch() / "yahoo_spy" / "spy.json").read_text())["chart"]["result"][0]
-    ts = j["timestamp"]
-    cl = j["indicators"]["quote"][0]["close"]
-    divs = {int(k): v["amount"] for k, v in (j.get("events", {}).get("dividends", {}) or {}).items()}
-    days = [date.fromtimestamp(x) for x in ts]
+    d = scratch() / "nasdaq_spy"
+    rows = json.loads((d / "history.json").read_text())["data"]["tradesTable"]["rows"]
+    divs = defaultdict(float)
+    for x in json.loads((d / "dividends.json").read_text())["data"]["history"]:
+        divs[date.fromisoformat(x["dt"])] += float(x["amt"].replace("$", ""))
     a, b = DAY0 + timedelta(days=t0 + 1), DAY0 + timedelta(days=t1 + 1)
-    pts = [(d, c, sum(v for k, v in divs.items() if date.fromtimestamp(k) == d)) for d, c in zip(days, cl)
-           if c is not None]
+    pts = []
+    for r in rows:
+        mm, dd, yy = r["date"].split("/")
+        day = date(int(yy), int(mm), int(dd))
+        pts.append((day, float(r["close"].replace(",", "")), divs.get(day, 0.0)))
+    pts.sort()
     first = max(p for p in pts if p[0] < a)  # last close before the period
     seq = [p for p in pts if a <= p[0] < b]
     tr = 1.0

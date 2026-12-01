@@ -116,10 +116,27 @@ def cmd_spy():
                           "&interval=1d&events=div,split"))
 
 
+def cmd_spy2():
+    """Yahoo refused (Dec 1, 2026): SPY closes from Nasdaq's public quote API, dividends from stockanalysis.com.
+    Nasdaq answers curl but refuses Python's urllib (403), so curl is used, with the same User-Agent."""
+    import subprocess
+    import time
+    d = newdir("nasdaq_spy")
+    for name, url, extra in (
+            ("history.json", "https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2024-07-01"
+                             "&limit=9999&todate=2026-11-30", ["-H", "Accept: application/json"]),
+            ("dividends.json", "https://stockanalysis.com/api/symbol/e/spy/dividend", [])):
+        f = d / name
+        if not f.exists():
+            subprocess.run(["curl", "-s", "-m", "60", "-A", "research-script", *extra, "-o", str(f), url], check=True)
+            time.sleep(1)
+
+
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "spot":
         cmd_spot(sys.argv[2] if len(sys.argv) > 2 else None)
     else:
-        {"crosscheck": cmd_crosscheck, "perps": cmd_perps, "tbills": cmd_tbills, "spy": cmd_spy}[c]()
+        {"crosscheck": cmd_crosscheck, "perps": cmd_perps, "tbills": cmd_tbills, "spy": cmd_spy,
+         "spy2": cmd_spy2}[c]()
     print("done", c)

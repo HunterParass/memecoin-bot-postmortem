@@ -68,7 +68,7 @@ def slippage(median_vol: float, forced: bool = False) -> float:
 _last = [0.0]
 
 
-def get(url, tries=5, ok404=False, gap=GAP):
+def get(url, tries=5, ok404=False, gap=GAP, headers=None):
     """GET with a fixed pause between requests; returns bytes, or None on 404 when ok404."""
     for i in range(tries):
         d = time.time() - _last[0]
@@ -76,7 +76,7 @@ def get(url, tries=5, ok404=False, gap=GAP):
             time.sleep(gap - d)
         _last[0] = time.time()
         url = urllib.parse.quote(url, safe=":/?&=%.-_~")  # some symbols are not ASCII
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
