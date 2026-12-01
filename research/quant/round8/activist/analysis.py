@@ -2,7 +2,7 @@
 
 Usage: analysis.py fit    -> fit_results.json (fitting events: coverage, the jump, the drift, the five rules)
        analysis.py score  -> results.json and trades_V*.csv.gz (scored events, once)
-Reads events.csv, the boundary in frozen.json, the scratch price panel and SPY's dividends.
+Reads events.csv.gz, the boundary in frozen.json, the scratch price panel and SPY's dividends.
 """
 import csv
 import gzip
@@ -28,27 +28,23 @@ def load():
     z = np.load(common.raw('work', 'panel.npz'))
     P = core.Panel(z)
     spy_tr = spy_total_return(P)
-    ev = list(csv.DictReader(open(common.HERE + 'events.csv')))
+    ev = list(csv.DictReader(gzip.open(common.HERE + 'events.csv.gz', 'rt')))
     return P, spy_tr, ev
 
 
+# SPY's approximate dividend yield by calendar year (trailing distributions / price, rounded; public fund data).
+# Amendment 5: Nasdaq has no dividend history for SPY (an NYSE Arca fund) and Yahoo refused requests, so SPY's
+# dividends accrue daily at these yields (about 0.1-0.2% a month) for the stricter SPY check.
+SPY_YIELD = {2004: 0.017, 2005: 0.017, 2006: 0.018, 2007: 0.018, 2008: 0.022, 2009: 0.022, 2010: 0.019, 2011: 0.020,
+             2012: 0.021, 2013: 0.019, 2014: 0.019, 2015: 0.021, 2016: 0.021, 2017: 0.019, 2018: 0.019, 2019: 0.019,
+             2020: 0.017, 2021: 0.013, 2022: 0.015, 2023: 0.015, 2024: 0.013, 2025: 0.012, 2026: 0.011}
+
+
 def spy_total_return(P):
-    """SPY's price index with its cash dividends reinvested at the previous close (the stricter SPY check)."""
-    d = json.load(open(common.raw('nasdaq', 'SPY_div.json')))
-    rows = ((d.get('data') or {}).get('dividends') or {}).get('rows') or []
-    div = {}
-    for r in rows:
-        try:
-            m, dd, y = (int(x) for x in r['exOrEffDate'].split('/'))
-            div[y * 10000 + m * 100 + dd] = float(str(r['amount']).replace('$', ''))
-        except (ValueError, KeyError):
-            continue
-    pos = {int(c): i for i, c in enumerate(P.cal)}
+    """SPY's price index with its dividends added (accrued daily at the yearly yield above)."""
+    y = np.array([SPY_YIELD[int(c) // 10000] for c in P.cal])
     f = np.ones(P.nd)
-    for day, amt in div.items():
-        i = pos.get(day)
-        if i is not None and i > 0:
-            f[i] = 1 + amt / P.spy[i - 1]
+    f[1:] = 1 + y[1:] / 252
     return P.spy * np.cumprod(f)
 
 
@@ -268,7 +264,7 @@ def run(period):
                                 round(float(res['null_net'][i]), 5)])
         np.savez(common.raw('work', f'{period}_{name}.npz'), months=res['months'], m_port=res['m_port'],
                  m_spy=res['m_spy'], m_spy_tr=res['m_spy_tr'], m_null=res['m_null'], t0=t0, t1=res['t1'], j=j,
-                 net=res['net'])
+                 net=res['net'], spy=res['spy'], null_net=res['null_net'], gross=res['gross'])
     fn = 'fit_results.json' if period == 'fit' else 'results.json'
     json.dump(res_all, open(common.HERE + fn, 'w'), indent=1)
 

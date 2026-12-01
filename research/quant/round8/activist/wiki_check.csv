@@ -1,0 +1,42 @@
+role,title,resolved_title,revid,timestamp,existed,says_activist
+list,Shareholder activism,Shareholder activism,756090840,2016-12-21T23:13:15Z,1,1
+person,Carl Icahn,Carl Icahn,757033792,2016-12-28T10:21:52Z,1,1
+person,Nelson Peltz,Nelson Peltz,737243618,2016-09-01T15:34:02Z,1,1
+person,Bill Ackman,Bill Ackman,757501200,2016-12-31T01:23:55Z,1,1
+person,Daniel Loeb,,,,not fetched (HTTP 429),
+person,Ralph V. Whitworth,Ralph V. Whitworth,742072295,2016-10-01T14:46:16Z,1,1
+person,Kirk Kerkorian,Kirk Kerkorian,755925681,2016-12-20T23:30:50Z,1,0
+person,Warren Lichtenstein,Warren Lichtenstein,755171838,2016-12-16T17:18:10Z,1,0
+person,T. Boone Pickens,T. Boone Pickens,757449866,2016-12-30T19:34:59Z,1,1
+person,Phillip Goldstein,Phillip Goldstein,739649128,2016-09-16T01:45:30Z,0,0
+person,Guy Wyser-Pratte,Guy Wyser-Pratte,744345944,2016-10-14T16:51:09Z,1,1
+person,D. Kyle Cerminara,D. Kyle Cerminara,,,0,0
+firm,Icahn Enterprises,Icahn Enterprises,743750626,2016-10-11T01:47:20Z,1,0
+firm,Trian Fund Management,Trian Partners,,,0,0
+firm,Pershing Square Capital Management,Pershing Square Capital Management,753802066,2016-12-09T07:30:11Z,1,1
+firm,Third Point Management,Third Point,752033140,2016-11-29T03:37:14Z,1,1
+firm,Jana Partners,Jana Partners,,,0,0
+firm,Relational Investors,Relational Investors,706710632,2016-02-24T21:23:03Z,1,1
+firm,Steel Partners,Steel Partners,,,0,0
+firm,Elliott Management Corporation,Elliott Investment Management,754621637,2016-12-13T17:01:12Z,1,1
+firm,Starboard Value,Starboard Value,,,0,0
+firm,ValueAct Capital,ValueAct Capital,750575026,2016-11-20T16:30:39Z,1,0
+firm,Corvex Management,,,,not fetched (HTTP 429),
+firm,Sachem Head Capital Management,Sachem Head Capital Management,,,0,0
+firm,Engaged Capital,Engaged Capital,,,0,0
+firm,Land & Buildings,Land & Buildings,,,0,0
+firm,Marcato Capital Management,Marcato Capital Management,,,0,0
+firm,Barington Capital Group,Barington Capital Group,,,0,0
+firm,The Children's Investment Fund Management,The Children's Investment Fund Management,638211789,2014-12-15T13:51:46Z,1,1
+firm,Cevian Capital,,,,not fetched (HTTP 429),
+firm,Biglari Holdings,Biglari Holdings,749160114,2016-11-12T20:15:49Z,1,0
+firm,GAMCO Investors,,,,not fetched (HTTP 429),
+firm,Harbinger Capital,Harbinger Capital,737449601,2016-09-02T21:23:09Z,1,0
+firm,Pirate Capital,Pirate Capital,744861560,2016-10-17T21:49:25Z,1,1
+firm,Clinton Group,Clinton Group,722574376,2016-05-29T01:28:24Z,1,0
+firm,Sandell Asset Management,,,,not fetched (HTTP 429),
+firm,Legion Partners,Legion Partners,,,0,0
+firm,Blue Harbour Group,Blue Harbour Group,727974150,2016-07-02T08:56:17Z,1,1
+firm,Greenlight Capital,Greenlight Capital,748991186,2016-11-11T17:23:45Z,1,0
+firm,Glenview Capital Management,Glenview Capital Management,746391932,2016-10-27T03:48:26Z,1,0
+firm,Lone Star Value,,,,not fetched (HTTP 429),

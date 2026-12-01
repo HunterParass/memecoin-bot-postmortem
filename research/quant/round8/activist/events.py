@@ -1,6 +1,6 @@
 """Events from filings only (PLAN.md section 3): exclusions, the activist list, one event per company per 365 days.
 
-Usage: events.py [matches]   -> events.csv (every initial 13D from 2004 with its flags) and event_stats.json;
+Usage: events.py [matches]   -> events.csv.gz (the events from 2005, with their flags) and event_stats.json;
        with "matches": act_matches.csv (the distinct filer names each activist pattern matches, with counts).
 Reads filings.csv.gz, subjects.csv.gz, acceptance.csv.gz (if present) and activists.csv. No price is read.
 """
@@ -99,10 +99,10 @@ def main(matches=False):
                 x['ev_' + u] = 1
                 last[u][x['subject_cik']] = when
     keep = [x for x in rows if x['file_date'] >= '2005-01-01']
-    with open(common.HERE + 'events.csv', 'w', newline='') as f:
+    with gzip.open(common.HERE + 'events.csv.gz', 'wt', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(keep[0].keys()))
         w.writeheader()
-        w.writerows(keep)
+        w.writerows(x for x in keep if x['ev_all'] or x['ev_act'])
     st = {}
     for x in keep:
         y = x['file_date'][:4]

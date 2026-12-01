@@ -47,15 +47,17 @@ def main():
     nmeta = [json.loads(x) for x in open(common.raw('nasdaq', 'meta.jsonl'))]
     ymeta = [json.loads(x) for x in open(common.raw('yahoo', 'meta.jsonl'))] if os.path.exists(
         common.raw('yahoo', 'meta.jsonl')) else []
-    have = {}
+    have = {}  # SEC-style symbol (class shares with '-') -> (source, symbol as fetched)
     for m in nmeta:
         if m.get('n', 0) > 0 and m['symbol'] != 'SPY':
-            have[m['symbol']] = 'nasdaq'
+            have[m['symbol'].replace('/', '-')] = ('nasdaq', m['symbol'])
     for m in ymeta:
-        if m.get('n', 0) > 0 and m['symbol'] not in have and m.get('currency') == 'USD':
-            have[m['symbol']] = 'yahoo'
+        if (m.get('n', 0) > 0 and m['symbol'] not in have and m.get('currency') == 'USD'
+                and m.get('itype') == 'EQUITY'):
+            have[m['symbol']] = ('yahoo', m['symbol'])
     syms = ['SPY'] + sorted(have)
-    src = ['nasdaq'] + [have[s] for s in syms[1:]]
+    src = ['nasdaq'] + [have[s][0] for s in syms[1:]]
+    fetched = ['SPY'] + [have[s][1] for s in syms[1:]]
     nd, ns = len(cal), len(syms)
     C = np.full((nd, ns), np.nan, dtype=np.float32)
     T = np.zeros((nd, ns), dtype=bool)
@@ -63,7 +65,7 @@ def main():
     stats = {'symbols': ns, 'nasdaq': src.count('nasdaq'), 'yahoo': src.count('yahoo'), 'stitch_cut': 0,
              'moves_over_50pct': 0, 'empty_after_rules': 0}
     pos = {d: i for i, d in enumerate(cal)}
-    for j, (s, sc) in enumerate(zip(syms, src)):
+    for j, (s, sc) in enumerate(zip(fetched, src)):
         d = load_series(sc, s)
         d = clean(d, stats)
         idx = np.array([pos.get(int(x), -1) for x in d['date']])

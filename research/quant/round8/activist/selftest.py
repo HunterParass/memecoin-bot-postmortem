@@ -1,7 +1,8 @@
 """Synthetic self-test of the scoring code (PLAN.md section 8.6), run before any scored result.
 
-Fake market: 600 stocks with a common market factor and their own noise over 12 years of business days, a fake SPY,
-dollar volumes spread over the cost tiers. 350 fake 13D trades (12-month holds, overlapping) on random days.
+Fake market: 600 stocks with a common market factor and their own noise (centred so a stock has no drift of its own)
+over 12 years of business days, a fake SPY, dollar volumes spread over the cost tiers. 350 fake 13D trades
+(12-month holds, overlapping) on random days.
 1. Planted drift: each target gains an extra +12% over its 12 months -> the code must find it (P < 0.01 vs SPY
    and vs the null).
 2. No drift: 100 fresh fake markets -> how often the monthly block bootstrap gives P < 0.01 (false alarms) against
@@ -30,7 +31,9 @@ def fake(rng, n=600, plant=None):
     nd = len(days)
     mkt = rng.normal(0.0003, 0.011, nd)
     beta = rng.uniform(0.6, 1.4, n)
-    eps = rng.standard_t(4, (nd, n)) * rng.uniform(0.01, 0.035, n) / np.sqrt(2)
+    sd = rng.uniform(0.01, 0.035, n)
+    # t(4) noise scaled to variance sd^2, centred so that each stock's simple (not log) return has no drift of its own
+    eps = rng.standard_t(4, (nd, n)) * sd / np.sqrt(2) - 0.5 * sd ** 2
     lr = mkt[:, None] * beta[None, :] + eps
     lr[:, 0] = mkt
     if plant is not None:

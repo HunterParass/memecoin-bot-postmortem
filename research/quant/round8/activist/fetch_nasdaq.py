@@ -1,9 +1,10 @@
 """Nasdaq daily price series (split-adjusted open/close and volume, no dividends) from 2004 for a list of symbols.
 
 Usage: fetch_nasdaq.py SYMBOLS_FILE [--etf SPY]  (PLAN.md section 2)
-Each symbol -> <scratch>/nasdaq/<SYM>.npz (date YYYYMMDD, open, close, volume) and a line in <scratch>/nasdaq/meta.jsonl.
-Symbols already in meta.jsonl are skipped. Request starts are at least 2 s apart (two run at once because a reply
-takes a few seconds to build). Also: fetch_nasdaq.py --dividends SPY -> <scratch>/nasdaq/SPY_div.json.
+Each symbol -> <scratch>/nasdaq/<SYM>.npz (date YYYYMMDD, open, close, volume) and a line in
+<scratch>/nasdaq/meta.jsonl.
+Symbols already in meta.jsonl are skipped. Request starts are at least 2 s apart (a reply takes about 5 seconds to
+build, so four run at once). Also: fetch_nasdaq.py --dividends SPY -> <scratch>/nasdaq/SPY_div.json.
 """
 import argparse
 import datetime as dt
@@ -95,7 +96,7 @@ def main():
             syms.append(s)
     print(dt.datetime.utcnow().isoformat(), 'to fetch', len(syms), flush=True)
     n = [0, 0]
-    with open(mpath, 'a') as mf, ThreadPoolExecutor(2) as ex:
+    with open(mpath, 'a') as mf, ThreadPoolExecutor(4) as ex:
         for k, (rec, arr) in enumerate(ex.map(lambda s: one(s, 'etf' if s in etf else 'stocks'), syms)):
             if arr is not None:
                 np.savez_compressed(common.raw('nasdaq', rec['symbol'].replace('/', '_') + '.npz'), **arr)

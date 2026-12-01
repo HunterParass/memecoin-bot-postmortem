@@ -98,7 +98,7 @@ def portfolio_monthly(P, t0, vals):
 
 
 def monthly(P, r, mask_days):
-    """Daily returns -> (month keys, compounded monthly returns) over the months from the first to the last active day."""
+    """Daily returns -> (month keys, compounded monthly returns), from the first to the last active day's month."""
     act = np.where(mask_days)[0]
     if len(act) == 0:
         return np.array([]), np.array([])

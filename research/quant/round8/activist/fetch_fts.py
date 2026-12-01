@@ -1,7 +1,8 @@
 """Every Schedule 13D filing (initial and amendments) from EDGAR full-text search, Jan 2004 - Nov 2026, month by month.
 
 Usage: fetch_fts.py fetch   -> raw pages in the scratch folder (fts/<YYYY-MM>_<from>.json.gz)
-       fetch_fts.py parse   -> <scratch>/work/filings.csv.gz (one row per initial filing; 1.7 MB, so not committed) and fts_counts.json (counts by year)
+       fetch_fts.py parse   -> <scratch>/work/filings.csv.gz (one row per initial filing; 1.7 MB, so not committed)
+                               and fts_counts.json (counts by year)
 Metadata only (dates, forms, names, CIKs): no price is read. Forms "SC 13D" (to Dec 2024) and "SCHEDULE 13D" (the
 structured form since Dec 2024); the search's form filter also returns the amendments, which are counted and dropped.
 """
@@ -91,7 +92,8 @@ def parse():
         w = csv.DictWriter(f, fieldnames=list(out[0].keys()))
         w.writeheader()
         w.writerows(out)
-    json.dump({'filings_by_year_and_form': counts, 'initial_rows': len(out)}, open(common.HERE + 'fts_counts.json', 'w'),
+    json.dump({'filings_by_year_and_form': counts, 'initial_rows': len(out)},
+              open(common.HERE + 'fts_counts.json', 'w'),
               indent=1, sort_keys=True)
     print('initial filings', len(out))
 

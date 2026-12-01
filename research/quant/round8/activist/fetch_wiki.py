@@ -39,9 +39,11 @@ def main():
             url = ('https://en.wikipedia.org/w/api.php?action=query&prop=revisions&redirects=1&rvlimit=1&rvdir=older'
                    '&rvprop=ids|timestamp|content&rvslots=main&format=json&rvstart=' + ASOF +
                    '&titles=' + urllib.parse.quote(title))
-            code, body = common.get(url, 'wiki', 30.0, tries=2, wait_429=300)
+            code, body = common.get(url, 'wiki', 30.0, tries=1)
             if code != 200 or not body.startswith(b'{'):
                 print('FAIL', title, code, flush=True)
+                out.append({'role': role, 'title': title, 'resolved_title': '', 'revid': '', 'timestamp': '',
+                            'existed': 'not fetched (HTTP %s)' % code, 'says_activist': ''})
                 continue
             common.save_gz(fn, body)
         d = common.load_gz_json(fn)['query']

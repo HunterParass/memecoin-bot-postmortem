@@ -1,0 +1,21 @@
+file_date,accepted_ny,subject,tickers,filer,activist,priced,verdict
+2005-09-19,,MASSEY ENERGY CO,,Loeb Daniel S,Daniel Loeb (Third Point),no_ticker,"right (Third Point campaign, 2005)"
+2006-03-17,,LEXAR MEDIA INC,,ICAHN CARL C ET AL,Carl Icahn (Icahn Enterprises / Icahn Associates / High River / Barberry),no_ticker,"right (Icahn opposed the Micron deal, Mar 2006)"
+2006-05-19,2006-05-19 17:17:54,"CTO Realty Growth, Inc.","CTO,CTO-PA",BARINGTON COMPANIES EQUITY PARTNERS L P,Barington Capital,series_misses_day0,plausible (then Consolidated-Tomoka; not confirmed)
+2006-07-03,,METROLOGIC INSTRUMENTS INC,,"ELLIOTT ASSOCIATES, L.P.",Elliott Management (Paul Singer),no_ticker,right (Elliott opposed the 2006 buyout)
+2007-02-26,,TIFFANY & CO,,"Trian Fund Management, L.P.",Nelson Peltz (Trian Fund Management),no_ticker,"plausible (Trian stake, 2007)"
+2007-03-05,,"PDL BIOPHARMA, INC.",,Third Point LLC,Daniel Loeb (Third Point),no_ticker,"right (Third Point pushed a sale, 2007)"
+2007-04-09,,PIER 1 IMPORTS INC/DE,,"ELLIOTT ASSOCIATES, L.P.",Elliott Management (Paul Singer),no_ticker,plausible
+2007-07-13,,EARTH BIOFUELS INC,,SANDELL ASSET MANAGEMENT CORP,Sandell Asset Management,no_ticker,plausible
+2007-07-16,2007-07-16 06:47:00,TARGET CORP,TGT,"Pershing Square Capital Management, L.P.",Bill Ackman (Pershing Square),yes,"right (Pershing Square, Jul 2007)"
+2007-09-07,,CANDELA CORP /DE/,,Third Point LLC,Daniel Loeb (Third Point),no_ticker,plausible
+2008-01-07,,CNET NETWORKS INC,,JANA PARTNERS LLC,JANA Partners (Barry Rosenstein),no_ticker,"right (JANA, Jan 2008)"
+2008-07-25,,CONVERGYS CORP,,JANA PARTNERS LLC,JANA Partners (Barry Rosenstein),no_ticker,"right (JANA, 2008)"
+2008-08-18,,EPICOR SOFTWARE CORP,,"ELLIOTT ASSOCIATES, L.P.",Elliott Management (Paul Singer),no_ticker,"right (Elliott, 2008)"
+2009-04-08,,HARMAN INTERNATIONAL INDUSTRIES INC /DE/,,RELATIONAL INVESTORS LLC,Ralph V. Whitworth (Relational Investors),no_ticker,plausible
+2011-03-07,,ENDWAVE CORP,,STEEL PARTNERS II LP,Warren Lichtenstein (Steel Partners),no_ticker,plausible
+2011-08-01,2011-08-01 16:00:43,S&P Global Inc.,SPGI,JANA PARTNERS LLC,JANA Partners (Barry Rosenstein),yes,"right (JANA at McGraw-Hill, Aug 2011)"
+2014-06-02,,MEADWESTVACO Corp,,Starboard Value LP,Starboard Value (and its predecessor Ramius),no_ticker,"plausible (Starboard, 2014)"
+2018-04-02,2018-04-02 08:52:52,COMMVAULT SYSTEMS INC,CVLT,"ELLIOTT ASSOCIATES, L.P.",Elliott Management (Paul Singer),yes,"right (Elliott, Mar-Apr 2018)"
+2019-08-08,2019-08-08 09:10:25,MIDDLEFIELD BANC CORP,MBCN,"Ancora Advisors, LLC",Ancora Advisors,no_series,plausible
+2026-09-03,2026-09-03 18:39:28,"KLX Energy Services Holdings, Inc.","KLXE,KLXER",STEEL PARTNERS HOLDINGS L.P.,Warren Lichtenstein (Steel Partners),below_floor_or_short_history,unknown (Sep 2026)
