@@ -1,48 +1,191 @@
 {
   "note": "Universe choices fixed from fund names and stated strategies only, before any price or NAV history was read (Nov 30, 2026). L and H are added after the fit period is run, before any test-period return.",
   "non_activist_filers_note": "Amendment 3: 13D filers that are not discount activists, matched as upper-case substrings of the filer name: banks, insurers and other buyers of a fund's preferred shares or notes (the 2010-2011 auction-rate preferred and VRDP wave; Barings/Babson, MetLife and Eagle Point bought privately placed preferreds), and the fund's own sponsor or its insiders (Gabelli on Gabelli funds and Gabelli family trusts, Charles Royce, James Dondero, Spencer Davidson of GAM, Franklin on SABA). Fixed from filer names and dates only, before any return.",
-  "non_activist_filers": ["BANK OF AMERICA", "BANC OF AMERICA", "WELLS FARGO", "TORONTO DOMINION", "ROYAL BANK", "JPMORGAN", "DEUTSCHE BANK", "COMMERCE GROUP", "METLIFE", "BARINGS", "BABSON", "BRIGADE", "JMB CAPITAL", "EAGLE POINT", "GAMCO", "GABELLI", "MJG 1999", "E3M 2014", "ROYCE CHARLES", "DONDERO", "DAVIDSON SPENCER", "FRANKLIN RESOURCES"],
+  "non_activist_filers": [
+    "BANK OF AMERICA",
+    "BANC OF AMERICA",
+    "WELLS FARGO",
+    "TORONTO DOMINION",
+    "ROYAL BANK",
+    "JPMORGAN",
+    "DEUTSCHE BANK",
+    "COMMERCE GROUP",
+    "METLIFE",
+    "BARINGS",
+    "BABSON",
+    "BRIGADE",
+    "JMB CAPITAL",
+    "EAGLE POINT",
+    "GAMCO",
+    "GABELLI",
+    "MJG 1999",
+    "E3M 2014",
+    "ROYCE CHARLES",
+    "DONDERO",
+    "DAVIDSON SPENCER",
+    "FRANKLIN RESOURCES"
+  ],
   "manual_matches": {
-    "GBAB": ["XGBAX", "Guggenheim's taxable municipal (Build America Bond) trust: the NAV name is the fund's former name"]
+    "GBAB": [
+      "XGBAX",
+      "Guggenheim's taxable municipal (Build America Bond) trust: the NAV name is the fund's former name"
+    ]
   },
   "type_overrides": {
-    "DLY": ["bond", "DoubleLine Yield Opportunities: multi-sector credit"],
-    "DMA": ["other", "Destra Multi-Alternative: mixed alternatives"],
-    "FINS": ["bond", "Angel Oak Financial Strategies Income: bank debt"],
-    "FSSL": ["bond", "FS Specialty Lending: private credit"],
-    "FT": ["other", "Franklin Universal Trust: high-yield bonds plus utility stocks"],
-    "GDO": ["bond", "Western Asset Global Corporate Defined Opportunity: corporate bonds"],
-    "JHI": ["bond", "John Hancock Investors Trust: corporate and high-yield bonds"],
-    "PCM": ["bond", "PCM Fund (PIMCO): mortgage-backed bonds"],
-    "OPP": ["bond", "RiverNorth/DoubleLine Strategic Opportunity: mostly DoubleLine fixed income"],
-    "RIV": ["other", "RiverNorth Opportunities: other closed-end funds of all kinds"],
-    "GOF": ["bond", "Guggenheim Strategic Opportunities: multi-sector credit"],
-    "SOR": ["other", "Source Capital: balanced stocks and bonds"],
-    "SPE": ["other", "Special Opportunities Fund: other closed-end funds and stocks"],
-    "FOF": ["other", "Cohen & Steers Closed-End Opportunity: other closed-end funds of all kinds"],
-    "NPCT": ["bond", "Nuveen Core Plus Impact: core-plus bonds"],
-    "TBLD": ["other", "Thornburg Income Builder Opportunities: stocks and bonds"],
-    "CSQ": ["other", "Calamos Strategic Total Return: stocks, convertibles and high-yield bonds"],
-    "CGO": ["other", "Calamos Global Total Return: stocks, convertibles and high-yield bonds"],
-    "ZTR": ["other", "Virtus Total Return: infrastructure stocks and bonds"],
-    "LGI": ["equity", "Lazard Global Total Return and Income: global stocks plus currency forwards"],
-    "DNP": ["equity", "DNP Select Income: utility stocks"],
-    "ERH": ["other", "Allspring Utilities and High Income: utility stocks and high-yield bonds"],
-    "CHW": ["other", "Calamos Global Dynamic Income: stocks, convertibles and high-yield bonds"],
-    "CHY": ["other", "Calamos Convertible and High Income: convertibles and high-yield bonds"],
-    "FPF": ["other", "First Trust Intermediate Duration Preferred & Income: preferreds"],
-    "LDP": ["other", "Cohen & Steers Limited Duration Preferred and Income: preferreds"],
-    "BRW": ["other", "Saba Capital Income & Opportunities: other closed-end funds, credit, SPACs"],
-    "SABA": ["other", "Saba Capital Income & Opportunities II: other closed-end funds, credit, SPACs"],
-    "HFRO": ["other", "Highland Opportunities and Income: mixed real estate, private equity and credit"],
-    "ECF": ["other", "Ellsworth Growth and Income: convertibles"],
-    "BCV": ["other", "Bancroft Fund: convertibles"],
-    "RA": ["other", "Brookfield Real Assets Income: real-asset debt and equities"],
-    "JRI": ["other", "Nuveen Real Asset Income and Growth: equities, preferreds and debt"],
-    "FLC": ["other", "Flaherty & Crumrine Total Return: preferreds"],
-    "GDL": ["other", "The GDL Fund: merger arbitrage"],
-    "PCF": ["other", "High Income Securities Fund: other closed-end funds and SPACs"],
-    "SCD": ["other", "LMP Capital and Income: stocks and bonds"],
-    "NBB": ["bond", "Nuveen Taxable Municipal Income: taxable municipal bonds"]
-  }
+    "DLY": [
+      "bond",
+      "DoubleLine Yield Opportunities: multi-sector credit"
+    ],
+    "DMA": [
+      "other",
+      "Destra Multi-Alternative: mixed alternatives"
+    ],
+    "FINS": [
+      "bond",
+      "Angel Oak Financial Strategies Income: bank debt"
+    ],
+    "FSSL": [
+      "bond",
+      "FS Specialty Lending: private credit"
+    ],
+    "FT": [
+      "other",
+      "Franklin Universal Trust: high-yield bonds plus utility stocks"
+    ],
+    "GDO": [
+      "bond",
+      "Western Asset Global Corporate Defined Opportunity: corporate bonds"
+    ],
+    "JHI": [
+      "bond",
+      "John Hancock Investors Trust: corporate and high-yield bonds"
+    ],
+    "PCM": [
+      "bond",
+      "PCM Fund (PIMCO): mortgage-backed bonds"
+    ],
+    "OPP": [
+      "bond",
+      "RiverNorth/DoubleLine Strategic Opportunity: mostly DoubleLine fixed income"
+    ],
+    "RIV": [
+      "other",
+      "RiverNorth Opportunities: other closed-end funds of all kinds"
+    ],
+    "GOF": [
+      "bond",
+      "Guggenheim Strategic Opportunities: multi-sector credit"
+    ],
+    "SOR": [
+      "other",
+      "Source Capital: balanced stocks and bonds"
+    ],
+    "SPE": [
+      "other",
+      "Special Opportunities Fund: other closed-end funds and stocks"
+    ],
+    "FOF": [
+      "other",
+      "Cohen & Steers Closed-End Opportunity: other closed-end funds of all kinds"
+    ],
+    "NPCT": [
+      "bond",
+      "Nuveen Core Plus Impact: core-plus bonds"
+    ],
+    "TBLD": [
+      "other",
+      "Thornburg Income Builder Opportunities: stocks and bonds"
+    ],
+    "CSQ": [
+      "other",
+      "Calamos Strategic Total Return: stocks, convertibles and high-yield bonds"
+    ],
+    "CGO": [
+      "other",
+      "Calamos Global Total Return: stocks, convertibles and high-yield bonds"
+    ],
+    "ZTR": [
+      "other",
+      "Virtus Total Return: infrastructure stocks and bonds"
+    ],
+    "LGI": [
+      "equity",
+      "Lazard Global Total Return and Income: global stocks plus currency forwards"
+    ],
+    "DNP": [
+      "equity",
+      "DNP Select Income: utility stocks"
+    ],
+    "ERH": [
+      "other",
+      "Allspring Utilities and High Income: utility stocks and high-yield bonds"
+    ],
+    "CHW": [
+      "other",
+      "Calamos Global Dynamic Income: stocks, convertibles and high-yield bonds"
+    ],
+    "CHY": [
+      "other",
+      "Calamos Convertible and High Income: convertibles and high-yield bonds"
+    ],
+    "FPF": [
+      "other",
+      "First Trust Intermediate Duration Preferred & Income: preferreds"
+    ],
+    "LDP": [
+      "other",
+      "Cohen & Steers Limited Duration Preferred and Income: preferreds"
+    ],
+    "BRW": [
+      "other",
+      "Saba Capital Income & Opportunities: other closed-end funds, credit, SPACs"
+    ],
+    "SABA": [
+      "other",
+      "Saba Capital Income & Opportunities II: other closed-end funds, credit, SPACs"
+    ],
+    "HFRO": [
+      "other",
+      "Highland Opportunities and Income: mixed real estate, private equity and credit"
+    ],
+    "ECF": [
+      "other",
+      "Ellsworth Growth and Income: convertibles"
+    ],
+    "BCV": [
+      "other",
+      "Bancroft Fund: convertibles"
+    ],
+    "RA": [
+      "other",
+      "Brookfield Real Assets Income: real-asset debt and equities"
+    ],
+    "JRI": [
+      "other",
+      "Nuveen Real Asset Income and Growth: equities, preferreds and debt"
+    ],
+    "FLC": [
+      "other",
+      "Flaherty & Crumrine Total Return: preferreds"
+    ],
+    "GDL": [
+      "other",
+      "The GDL Fund: merger arbitrage"
+    ],
+    "PCF": [
+      "other",
+      "High Income Securities Fund: other closed-end funds and SPACs"
+    ],
+    "SCD": [
+      "other",
+      "LMP Capital and Income: stocks and bonds"
+    ],
+    "NBB": [
+      "bond",
+      "Nuveen Taxable Municipal Income: taxable municipal bonds"
+    ]
+  },
+  "L": 36,
+  "H": 12,
+  "note_L_H": "Chosen in the fit period by fit.py at 2026-12-01 00:28 UTC, before any test-period return."
 }
