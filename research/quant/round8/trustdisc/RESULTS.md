@@ -6,7 +6,7 @@
    the 3 crypto trusts furthest below the value of their coins) turned **$2,000 into $1,221** from Jan 2024 to Nov
    2026. Holding all the trusts equally made **$2,649**. T-bills made **$2,257**.
 2. **Most of the loss came from 2 months when cheap trusts sat still and expensive ones jumped.** In March 2024 the
-   small altcoin trusts' premiums doubled (the basket made +106% in one month). In October 2025 Zcash rose about
+   small altcoin trusts' premiums jumped (BCHG from +47% to +227% over its coins; the basket made +106% that month). In October 2025 Zcash rose about
    400%. Without those 2 months, the rule was level with the basket (+0.3% a month). Without conversion months it was
    ahead (+1.1% a month, $4,585 against $3,253), but that is luck-sized (P = 0.17; the bar was 0.01).
 3. **The discount predicts the next month only weakly.** Trusts 20-25% or more below their coins beat holding the
@@ -15,7 +15,7 @@
    cannot use that: OTC trusts can't be shorted cheaply.
 4. **The big discounts closed by one event, not by themselves.** GBTC went from **-49% (Dec 2022) to -7%** before
    it became an ETF, and tripled (+329%) while bitcoin rose 141%. That was a court case and an SEC approval: you only
-   know it in hindsight. Meanwhile ETCG has sat **30-60% below its coins since 2021** and never closed.
+   know it in hindsight. Meanwhile ETCG has sat **30-60% below its coins since 2021** without ever closing.
 5. **Costs and access are bad for a small account.** The small trusts cost about **1-2% a side** to trade (measured
    from their daily prices), many brokers can't buy US over-the-counter shares at all, and the altcoin trusts fell
    with their coins: the "any trust 25%+ below its coins" rule turned $2,000 into **$508**.
@@ -25,7 +25,7 @@ trusts. These trusts have no way to force the gap shut (no buybacks, no activist
 can stay cheap for years, and the one time the gaps closed was a one-off legal event. This weakens, but does not
 undo, the closed-end fund lead (round8/cef): it shows the cheapness alone is not enough; the fund world's levers
 (activists, tender offers, liquidations) may be what makes it work there. It has nothing to do with the memecoin bot
-(which loses about 5% a trade). Holding BTC, SPY or T-bills was better than any of these rules.
+(which loses about 5% a trade). Over the same months, holding BTC, SPY or T-bills beat the main version of every rule.
 
 **Next action for you: none.**
 
