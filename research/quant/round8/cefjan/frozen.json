@@ -1,0 +1,71 @@
+{
+ "note": "Nothing is fitted: dates, signals, counts, costs and the bar are fixed in PLAN.md. The in-sample year-ends (Jan 2003 - Jan 2016) were scored and committed before any test year-end return.",
+ "variants": {
+  "V1_widening_all": {
+   "signal": "widening",
+   "types": null,
+   "entry": "near20",
+   "label": "V1 widening, all CEFs"
+  },
+  "V2_widest_all": {
+   "signal": "widest",
+   "types": null,
+   "entry": "near20",
+   "label": "V2 widest, all CEFs"
+  },
+  "V3_widening_equity": {
+   "signal": "widening",
+   "types": [
+    "equity"
+   ],
+   "entry": "near20",
+   "label": "V3 widening, equity CEFs"
+  },
+  "V4_widening_muni": {
+   "signal": "widening",
+   "types": [
+    "muni"
+   ],
+   "entry": "near20",
+   "label": "V4 widening, muni CEFs"
+  },
+  "V5_widening_lastday": {
+   "signal": "widening",
+   "types": null,
+   "entry": "last",
+   "label": "V5 widening, entry last day of Dec"
+  }
+ },
+ "fit_years": [
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015
+ ],
+ "test_years": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "top_n": 10,
+ "alpha": 0.01,
+ "seed": 20261201,
+ "fit_run_at": "2026-12-01 02:58:33 UTC"
+}
