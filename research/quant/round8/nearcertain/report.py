@@ -15,6 +15,10 @@ def pct(x, d=1):
     return "-" if x is None else f"{100 * x:+.{d}f}%"
 
 
+def money(x):
+    return "-" if x is None else f"${x:,.0f}"
+
+
 def pl(x, d=1):
     return "-" if x is None else f"{100 * x:.{d}f}%"
 
@@ -53,7 +57,7 @@ def variant_rows(res, label):
                        f"{pct(s['R'])} | {pct(s['E'])} |")
     out += ["", f"### {label}: sensitivities, the other side, capacity and money", "",
             "| Rule | Pay 0.5c more: mean net, E | Slow (15 min later): entries, missed, mean net, E | Days + 1: E "
-            "| No fee: mean net | Other side: n, won, mean net | Capacity a chance (median, mean) | Ceiling a year "
+            "| No fee: mean net | Other side: n, won, net | Capacity a chance (median, mean) | All markets a year "
             "| $2,000 becomes (trades, worst week) | $700 becomes |",
             "|---|---|---|---|---|---|---|---|---|---|"]
     for v in VARS:
@@ -66,9 +70,9 @@ def variant_rows(res, label):
                 if sw.get("n") else f"0, {sw.get('missed')}")
         out.append(f"| {NAMES[v]} | {pct(sl['mean_r'], 2)}, {pct(sl['E'])} | {slow} | {pct(dp['E'])} | "
                    f"{pct(x.get('no_fee_mean_r'), 2)} | {o['n']}, {o['won']}, {pct(o.get('mean_r'))} | "
-                   f"${s['median_cap']:,.0f}, ${s['mean_cap']:,.0f} | ${x.get('ceiling_per_year', 0):,.0f} | "
-                   f"${a2.get('end', 0):,.0f} ({a2.get('trades_taken')}, ${a2.get('worst_week', 0):,.0f}) | "
-                   f"${a7.get('end', 0):,.0f} |")
+                   f"${s['median_cap']:,.0f}, ${s['mean_cap']:,.0f} | {money(x.get('ceiling_per_year'))} | "
+                   + (f"${a2['end']:,.0f} ({a2['trades_taken']}, ${a2['worst_week']:,.0f}) | ${a7['end']:,.0f} |"
+                      if a2 else "- | - |"))
     return out
 
 

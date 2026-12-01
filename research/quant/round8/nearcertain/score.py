@@ -225,7 +225,9 @@ def summary(E, tb, rng, weights=None, extra=True):
     nb = math.ceil(nw / 4)
     starts = rng.integers(0, max(nw - 3, 1), (B, nb))
     ix = (starts[:, :, None] + np.arange(4)[None, None, :]).reshape(B, -1)[:, :nw] % nw
-    ex = (prof - bill)[ix].sum(axis=1) / lock[ix].sum(axis=1)
+    lk = lock[ix].sum(axis=1)
+    ok = lk > 0  # a resample of only empty weeks has no money locked: left out
+    ex = (prof - bill)[ix].sum(axis=1)[ok] / lk[ok]
     weekly = (prof - bill)
     out.update({"P_portfolio": float((ex <= 0).mean()), "E_portfolio": float((prof - bill).sum() / lock.sum()),
                 "weeks_span": nw, "worst_week_per_entry_dollar": float(weekly.min()),
