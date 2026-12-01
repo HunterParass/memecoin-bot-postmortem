@@ -1,0 +1,15 @@
+{
+ "frozen_at_utc": "2026-12-01 01:28",
+ "sha256": {
+  "engine.py": "bdae482af3776aa36aec2767d933861937759889ff52fe3e3305378cc4a0378d",
+  "study.py": "e8bd4f36008beb75e0e972eeed51b13bb904be1f4227ac8fe12c5afad1fa95a6",
+  "run.py": "d0961368a4720d04d692ece933afdce40d5ba562fcd2534618b11620346608d8",
+  "common.py": "788f8b1d10fb9c04ac461d3c2102177c49898f0ca17a690fdd1884edccd377c2",
+  "crypto_rules.py": "98ecd0d0ccc773feb88a627df04d374a38be5f1fb97ae4b59e476356bb87ede2",
+  "prepare_stocks.py": "6a9465fd9195ed713d048329dfd7272454ab280ff455e070662425818f70d768",
+  "prepare_crypto.py": "be0b35a9ed782de000050d0f5c2e17fb1e46cbd039e2822e888614dddc264cc0",
+  "fetch_crypto.py": "bd9dc183594d632e4a5f43eef675da32f230c59d5f623d029d78948127ef2c8b",
+  "ticker_review.csv": "77b3549b4602417fbdf88546d9348158326c453430383926fd410f416c998d37",
+  "adjust_flags.csv": "70e0b732c8e6cb2878c5dfd974f70deb37bcd1467abcbf2e72a7ff9a4a13052d"
+ }
+}
