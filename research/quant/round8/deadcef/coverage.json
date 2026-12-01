@@ -1,0 +1,157 @@
+{
+ "decision_dates": [
+  "2016-12-30",
+  "2026-10-30",
+  119
+ ],
+ "calendar_days": 2741,
+ "totals": {
+  "all": {
+   "funds": 219,
+   "with_price": 1,
+   "with_nav": 27,
+   "with_scorable_months": 0,
+   "months_alive": 13649,
+   "months_with_price": 97,
+   "months_with_nav": 3014,
+   "months_covered": 0,
+   "share_covered": 0.0
+  },
+  "energy": {
+   "funds": 27,
+   "with_price": 1,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 1809,
+   "months_with_price": 97,
+   "months_with_nav": 0,
+   "months_covered": 0,
+   "share_covered": 0.0
+  },
+  "pipeline": {
+   "funds": 23,
+   "with_price": 1,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 1625,
+   "months_with_price": 97,
+   "months_with_nav": 0,
+   "months_covered": 0,
+   "share_covered": 0.0
+  },
+  "non-energy": {
+   "funds": 192,
+   "with_price": 0,
+   "with_nav": 27,
+   "with_scorable_months": 0,
+   "months_alive": 11840,
+   "months_with_price": 0,
+   "months_with_nav": 3014,
+   "months_covered": 0,
+   "share_covered": 0.0
+  }
+ },
+ "by_death_year": {
+  "2017": {
+   "funds": 12,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 86,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2018": {
+   "funds": 32,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 652,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2019": {
+   "funds": 19,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 558,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2020": {
+   "funds": 14,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 613,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2021": {
+   "funds": 41,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 2191,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2022": {
+   "funds": 9,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 574,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2023": {
+   "funds": 14,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 1093,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2024": {
+   "funds": 24,
+   "with_price": 1,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 2095,
+   "months_with_price": 97,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2025": {
+   "funds": 17,
+   "with_price": 0,
+   "with_nav": 0,
+   "with_scorable_months": 0,
+   "months_alive": 1736,
+   "months_with_price": 0,
+   "months_with_nav": 0,
+   "months_covered": 0
+  },
+  "2026": {
+   "funds": 37,
+   "with_price": 0,
+   "with_nav": 27,
+   "with_scorable_months": 0,
+   "months_alive": 4051,
+   "months_with_price": 0,
+   "months_with_nav": 3014,
+   "months_covered": 0
+  }
+ },
+ "tier": "too thin"
+}
