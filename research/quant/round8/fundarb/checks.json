@@ -1,0 +1,592 @@
+{
+ "coins": {
+  "BTC": {
+   "first_shared_day": "2023-05-12",
+   "days_in_span": 1298,
+   "hl_settlements_per_day": {
+    "3": 27,
+    "23": 3,
+    "24": 1268
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1298
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0309,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-05-12",
+    "2023-05-13",
+    "2023-05-14",
+    "2023-05-15",
+    "2023-05-16",
+    "2023-05-17",
+    "2023-05-18",
+    "2023-05-19",
+    "2023-05-20",
+    "2023-05-21",
+    "2023-05-22",
+    "2023-05-23",
+    "2023-05-24",
+    "2023-05-25",
+    "2023-05-26",
+    "2023-05-27",
+    "2023-05-28",
+    "2023-05-29",
+    "2023-05-30",
+    "2023-05-31",
+    "2023-06-01",
+    "2023-06-02",
+    "2023-06-03",
+    "2023-06-04",
+    "2023-06-05",
+    "2023-06-06",
+    "2023-06-07"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.0028644305493243927,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9863706926572635,
+    "median_abs_err_pp": 0.0001569908913721415,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.521
+  },
+  "ETH": {
+   "first_shared_day": "2023-05-12",
+   "days_in_span": 1298,
+   "hl_settlements_per_day": {
+    "3": 27,
+    "23": 3,
+    "24": 1268
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1298
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0309,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-05-12",
+    "2023-05-13",
+    "2023-05-14",
+    "2023-05-15",
+    "2023-05-16",
+    "2023-05-17",
+    "2023-05-18",
+    "2023-05-19",
+    "2023-05-20",
+    "2023-05-21",
+    "2023-05-22",
+    "2023-05-23",
+    "2023-05-24",
+    "2023-05-25",
+    "2023-05-26",
+    "2023-05-27",
+    "2023-05-28",
+    "2023-05-29",
+    "2023-05-30",
+    "2023-05-31",
+    "2023-06-01",
+    "2023-06-02",
+    "2023-06-03",
+    "2023-06-04",
+    "2023-06-05",
+    "2023-06-06",
+    "2023-06-07"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.004966320356205034,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9940780469238564,
+    "median_abs_err_pp": 0.0002755121534996554,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.49
+  },
+  "SOL": {
+   "first_shared_day": "2023-05-12",
+   "days_in_span": 1298,
+   "hl_settlements_per_day": {
+    "3": 27,
+    "23": 3,
+    "24": 1268
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1298
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0309,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-05-12",
+    "2023-05-13",
+    "2023-05-14",
+    "2023-05-15",
+    "2023-05-16",
+    "2023-05-17",
+    "2023-05-18",
+    "2023-05-19",
+    "2023-05-20",
+    "2023-05-21",
+    "2023-05-22",
+    "2023-05-23",
+    "2023-05-24",
+    "2023-05-25",
+    "2023-05-26",
+    "2023-05-27",
+    "2023-05-28",
+    "2023-05-29",
+    "2023-05-30",
+    "2023-05-31",
+    "2023-06-01",
+    "2023-06-02",
+    "2023-06-03",
+    "2023-06-04",
+    "2023-06-05",
+    "2023-06-06",
+    "2023-06-07"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.002564650566360349,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9926659449545411,
+    "median_abs_err_pp": 0.0002653371924809438,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.416
+  },
+  "HYPE": {
+   "first_shared_day": "2025-05-30",
+   "days_in_span": 549,
+   "hl_settlements_per_day": {
+    "24": 549
+   },
+   "bn_coverage_hours_per_day": {
+    "20.0": 1,
+    "24.0": 548
+   },
+   "bn_interval_hours_seen": [
+    4
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0081,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2025-05-30"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.009778720021200504,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 365,
+    "actual_in_window": 365,
+    "daily_corr": 0.9933819120038685,
+    "median_abs_err_pp": 5.7143862378978807e-05,
+    "passes": true,
+    "last_actual": "2026-10-31 20:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.669
+  },
+  "XRP": {
+   "first_shared_day": "2023-06-17",
+   "days_in_span": 1262,
+   "hl_settlements_per_day": {
+    "1": 1,
+    "23": 3,
+    "24": 1258
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1262
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0012,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-06-17"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.007897964189354845,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9917026195469126,
+    "median_abs_err_pp": 0.00016722494802494882,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.49
+  },
+  "ENA": {
+   "first_shared_day": "2024-04-02",
+   "days_in_span": 972,
+   "hl_settlements_per_day": {
+    "11": 1,
+    "23": 1,
+    "24": 970
+   },
+   "bn_coverage_hours_per_day": {
+    "16.0": 1,
+    "24.0": 971
+   },
+   "bn_interval_hours_seen": [
+    4
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0018,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2024-04-02"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.007150259067357556,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 365,
+    "actual_in_window": 365,
+    "daily_corr": 0.9698275145637273,
+    "median_abs_err_pp": 6.776263578034403e-19,
+    "passes": true,
+    "last_actual": "2026-10-31 20:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.531
+  },
+  "SUI": {
+   "first_shared_day": "2023-05-12",
+   "days_in_span": 1298,
+   "hl_settlements_per_day": {
+    "3": 27,
+    "23": 3,
+    "24": 1268
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1298
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0309,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-05-12",
+    "2023-05-13",
+    "2023-05-14",
+    "2023-05-15",
+    "2023-05-16",
+    "2023-05-17",
+    "2023-05-18",
+    "2023-05-19",
+    "2023-05-20",
+    "2023-05-21",
+    "2023-05-22",
+    "2023-05-23",
+    "2023-05-24",
+    "2023-05-25",
+    "2023-05-26",
+    "2023-05-27",
+    "2023-05-28",
+    "2023-05-29",
+    "2023-05-30",
+    "2023-05-31",
+    "2023-06-01",
+    "2023-06-02",
+    "2023-06-03",
+    "2023-06-04",
+    "2023-06-05",
+    "2023-06-06",
+    "2023-06-07"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.00696597185105996,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9833851836386637,
+    "median_abs_err_pp": 0.0004201902979902977,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.462
+  },
+  "LINK": {
+   "first_shared_day": "2023-05-18",
+   "days_in_span": 1292,
+   "hl_settlements_per_day": {
+    "3": 21,
+    "23": 3,
+    "24": 1268
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1292
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0242,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-05-18",
+    "2023-05-19",
+    "2023-05-20",
+    "2023-05-21",
+    "2023-05-22",
+    "2023-05-23",
+    "2023-05-24",
+    "2023-05-25",
+    "2023-05-26",
+    "2023-05-27",
+    "2023-05-28",
+    "2023-05-29",
+    "2023-05-30",
+    "2023-05-31",
+    "2023-06-01",
+    "2023-06-02",
+    "2023-06-03",
+    "2023-06-04",
+    "2023-06-05",
+    "2023-06-06",
+    "2023-06-07"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.008067838505904978,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9841160247392362,
+    "median_abs_err_pp": 0.0004124527156964642,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.599
+  },
+  "AVAX": {
+   "first_shared_day": "2023-05-12",
+   "days_in_span": 1298,
+   "hl_settlements_per_day": {
+    "3": 27,
+    "23": 3,
+    "24": 1268
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1298
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0309,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-05-12",
+    "2023-05-13",
+    "2023-05-14",
+    "2023-05-15",
+    "2023-05-16",
+    "2023-05-17",
+    "2023-05-18",
+    "2023-05-19",
+    "2023-05-20",
+    "2023-05-21",
+    "2023-05-22",
+    "2023-05-23",
+    "2023-05-24",
+    "2023-05-25",
+    "2023-05-26",
+    "2023-05-27",
+    "2023-05-28",
+    "2023-05-29",
+    "2023-05-30",
+    "2023-05-31",
+    "2023-06-01",
+    "2023-06-02",
+    "2023-06-03",
+    "2023-06-04",
+    "2023-06-05",
+    "2023-06-06",
+    "2023-06-07"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.0072119463770574654,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9852250701537457,
+    "median_abs_err_pp": 0.0004639874306999309,
+    "passes": true,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.461
+  },
+  "AAVE": {
+   "first_shared_day": "2023-07-17",
+   "days_in_span": 1232,
+   "hl_settlements_per_day": {
+    "1": 1,
+    "23": 2,
+    "24": 1229
+   },
+   "bn_coverage_hours_per_day": {
+    "24.0": 1232
+   },
+   "bn_interval_hours_seen": [
+    8
+   ],
+   "missing_candles": {
+    "hl_close": 0,
+    "hl_high": 0,
+    "hl_low": 0,
+    "bn_close": 0,
+    "bn_high": 0,
+    "bn_low": 0
+   },
+   "days_with_zero_hl_trades": 0,
+   "incomplete_days_share_fit": 0.0012,
+   "incomplete_days_share_score": 0.0,
+   "incomplete_days_list": [
+    "2023-07-17"
+   ],
+   "days_hl_vs_bn_close_over_2pct": 0,
+   "max_hl_vs_bn_close_gap": 0.007634805143028056,
+   "rebuilt_bn_days": 30,
+   "rebuild_check": {
+    "settlements_matched": 182,
+    "actual_in_window": 182,
+    "daily_corr": 0.9812688479434538,
+    "median_abs_err_pp": 0.0006147702572765154,
+    "passes": false,
+    "last_actual": "2026-10-31 16:00:00"
+   },
+   "hl_modal_hourly_rate": 1.25e-05,
+   "hl_share_at_modal": 0.61
+  }
+ },
+ "deribit": {
+  "BTC": {
+   "hours_per_day": {
+    "24": 1298
+   }
+  },
+  "ETH": {
+   "hours_per_day": {
+    "24": 1298
+   }
+  }
+ },
+ "rates": {
+  "tbill_missing": 0,
+  "lend_missing_score": 0,
+  "btc_spot_missing": 0,
+  "sol_spot_missing": 0
+ }
+}

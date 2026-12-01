@@ -1,0 +1,72 @@
+{
+ "V1": {
+  "coins": [
+   "BTC"
+  ],
+  "X": 10,
+  "Y": 0,
+  "D": 7,
+  "tuned": true
+ },
+ "V2": {
+  "coins": [
+   "BTC",
+   "ETH",
+   "SOL"
+  ],
+  "X": 5,
+  "Y": 0,
+  "D": 30,
+  "tuned": true
+ },
+ "V3": {
+  "coins": [
+   "ETH",
+   "BTC",
+   "SOL",
+   "HYPE",
+   "XRP",
+   "ENA",
+   "SUI",
+   "LINK",
+   "AVAX",
+   "AAVE"
+  ],
+  "X": 10,
+  "Y": 0,
+  "D": 7,
+  "tuned": true
+ },
+ "V4": {
+  "coins": [
+   "BTC",
+   "ETH",
+   "SOL"
+  ],
+  "X": 10,
+  "Y": 5,
+  "D": 7,
+  "tuned": false
+ },
+ "V5": {
+  "coins": [
+   "ETH",
+   "BTC",
+   "SOL",
+   "HYPE",
+   "XRP",
+   "ENA",
+   "SUI",
+   "LINK",
+   "AVAX",
+   "AAVE"
+  ],
+  "X": 10,
+  "Y": 5,
+  "D": 7,
+  "tuned": false
+ },
+ "leverage": 2.0,
+ "costs": "taker",
+ "capital_usd": 2000.0
+}
