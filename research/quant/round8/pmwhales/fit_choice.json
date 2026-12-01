@@ -1,0 +1,7 @@
+{
+ "T5_category": "nonsports",
+ "fit_net_by_category": {
+  "sports": -0.017763077159599797,
+  "nonsports": 0.033265781362460466
+ }
+}
