@@ -1,0 +1,35 @@
+group,activist,filer_name_pattern
+A,Carl Icahn (Icahn Enterprises / Icahn Associates / High River / Barberry),\bICAHN (CARL|ENTERPRISES|ASSOCIATES|PARTNERS|CAPITAL)|HIGH RIVER|BARBERRY CORP
+A,Nelson Peltz (Trian Fund Management),\bPELTZ\b|\bTRIAN\b
+A,Bill Ackman (Pershing Square),PERSHING SQUARE|\bACKMAN\b
+A,Daniel Loeb (Third Point),THIRD POINT|\bLOEB DANIEL
+B,JANA Partners (Barry Rosenstein),\bJANA (PARTNERS|MASTER|NIRVANA|STRATEGIC|SPECIAL)|ROSENSTEIN BARRY
+A,Ralph V. Whitworth (Relational Investors),RELATIONAL INVESTORS|WHITWORTH RALPH
+A,Kirk Kerkorian (Tracinda),\bTRACINDA\b|\bKERKORIAN\b
+A,Warren Lichtenstein (Steel Partners),STEEL PARTNERS|LICHTENSTEIN WARREN|^SPH (GROUP|MANAGER)
+A,T. Boone Pickens (BP Capital),PICKENS T BOONE|^BP CAPITAL
+A,Phillip Goldstein (Bulldog Investors),BULLDOG INVESTORS|GOLDSTEIN PHILLIP|FULL VALUE PARTNERS
+A,Guy Wyser-Pratte (Wyser-Pratte Management),WYSER-PRATTE
+A,D. Kyle Cerminara (Fundamental Global Investors),\bCERMINARA\b|FUNDAMENTAL GLOBAL
+A,Santa Monica Partners (named in the article),SANTA MONICA PARTNERS
+A,CalPERS and the Florida State Board of Administration (named in the article),CALIFORNIA PUBLIC EMPLOYEES|STATE BOARD OF ADMINISTRATION OF FLORIDA
+B,Elliott Management (Paul Singer),^ELLIOTT (ASSOCIATES|INTERNATIONAL|MANAGEMENT|INVESTMENT MANAGEMENT)|\bSINGER PAUL E
+B,Starboard Value (and its predecessor Ramius),STARBOARD VALUE|^RAMIUS (VALUE|LLC|CAPITAL|ADVISORS)|RCG STARBOARD
+B,ValueAct Capital,\bVALUEACT\b|^VA PARTNERS
+B,Corvex Management,\bCORVEX\b
+B,Sachem Head Capital,SACHEM HEAD
+B,Engaged Capital,ENGAGED CAPITAL
+B,Land & Buildings,LAND (&|AND) BUILDINGS
+B,Marcato Capital,\bMARCATO\b
+B,Barington Capital,\bBARINGTON\b
+B,The Children's Investment Fund (TCI),CHILDREN.?S INVESTMENT (FUND|MASTER)|\bTCI FUND
+B,Cevian Capital,\bCEVIAN\b
+B,Biglari Capital,\bBIGLARI\b|\bLION FUND\b
+B,Harbinger Capital,\bHARBINGER CAPITAL|\bHARBINGER GROUP
+B,Pirate Capital,PIRATE CAPITAL
+B,Clinton Group,CLINTON GROUP
+B,Sandell Asset Management,\bSANDELL\b
+B,Legion Partners,LEGION PARTNERS
+B,Blue Harbour Group,BLUE HARBOUR
+B,Lone Star Value,LONE STAR VALUE
+B,Ancora Advisors,\bANCORA\b
