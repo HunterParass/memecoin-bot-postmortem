@@ -42,7 +42,7 @@ def parse_instrument(name):
 
 
 class Deribit:
-    def __init__(self, folder, convention="index"):
+    def __init__(self, folder, convention="index", legacy=False):
         parts = []
         for p in sorted(glob.glob(os.path.join(folder, "*.csv.gz"))):
             try:
@@ -65,6 +65,7 @@ class Deribit:
         self.iv = df["iv"].to_numpy() / 100.0
         self.index = df["index"].to_numpy()
         self.convention = convention
+        self.legacy = legacy   # the first build's forward (PLAN.md amendment of Dec 1 ~04:35), kept for comparison
         self._cache = {}
 
     def window(self, t, half):
@@ -79,23 +80,44 @@ class Deribit:
         return None
 
     def forward(self, sl, e, t, S, only_call=None):
-        """Median forward of expiry e solved from near-the-money trades' own price and IV (Black-76; the option's
-        coin price times the trade's index price is its dollar value, Deribit's coin-margined convention)."""
-        m = (self.exp[sl] == e) & (np.abs(np.log(self.K[sl] / S)) < 0.15) & (self.price[sl] >= 0.0005)
+        """Median forward basis (F / index - 1) of expiry e, each near-the-money trade's forward solved from its own
+        price and IV (Black-76; the option's coin price times the trade's index price is its dollar value, Deribit's
+        coin-margined convention) and divided by that trade's own index price. None if absent or implausible."""
+        lk = np.abs(np.log(self.K[sl] / self.index[sl]))
+        m = (self.exp[sl] == e) & (lk < 0.05) & (self.price[sl] >= 0.0005)
         if only_call is not None:
             m &= self.call[sl] == only_call
-        idx = np.nonzero(m)[0] + sl.start
-        tau = (e - t) / YEAR
+        idx = np.nonzero(m)[0]
+        idx = idx[np.argsort(lk[idx])][:200] + sl.start
         out = []
-        for i in idx[:60]:
-            usd = self.price[i] * (self.index[i] if self.convention == "index" else 1.0)
+        for i in idx:
+            ix = self.index[i]
+            usd = self.price[i] * (ix if self.convention == "index" else 1.0)
             K, s, c = self.K[i], self.iv[i], bool(self.call[i])
+            tau = (e - self.t[i]) / YEAR
 
             def f(F):
                 v = black(F, K, s, tau, c)
                 return v - (usd if self.convention == "index" else self.price[i] * F)
             try:
-                out.append(brentq(f, 0.7 * S, 1.3 * S, xtol=1e-6 * S))
+                out.append(brentq(f, 0.7 * ix, 1.3 * ix, xtol=1e-7 * ix) / ix - 1)
+            except ValueError:
+                continue
+        if not out:
+            return None
+        b = float(np.median(out))
+        return b if abs(b) <= 0.003 + 0.5 * (e - t) / YEAR else None
+
+    def legacy_forward(self, sl, e, t, S):
+        """The first build's forward, kept only to show results as first built: the median of the first 60
+        near-the-money trades' solved forwards, compared with the index at t (wrong when BTC moved in the hour)."""
+        m = (self.exp[sl] == e) & (np.abs(np.log(self.K[sl] / S)) < 0.15) & (self.price[sl] >= 0.0005)
+        out = []
+        tau = (e - t) / YEAR
+        for i in (np.nonzero(m)[0] + sl.start)[:60]:
+            K, s, c, usd = self.K[i], self.iv[i], bool(self.call[i]), self.price[i] * self.index[i]
+            try:
+                out.append(brentq(lambda F: black(F, K, s, tau, c) - usd, 0.7 * S, 1.3 * S, xtol=1e-6 * S))
             except ValueError:
                 continue
         return float(np.median(out)) if out else None
@@ -121,10 +143,15 @@ class Deribit:
             else:
                 continue
             tau = (e - t) / YEAR
-            F = self.forward(sl, e, t, S) or S
             Ks, ivs = self.K[sl][m], self.iv[sl][m]
             s0 = float(np.median(ivs)) * math.sqrt(tau)
-            ks = np.log(Ks / F)
+            if self.legacy:
+                F = self.legacy_forward(sl, e, t, S) or S
+                ks = np.log(Ks / F)
+            else:
+                basis = self.forward(sl, e, t, S) or 0.0
+                F = S * (1 + basis)
+                ks = np.log(Ks / (self.index[sl][m] * (1 + basis)))   # each trade's moneyness at its own index
             keep = np.abs(ks) <= max(4 * s0, 0.01)
             if keep.sum() < 1:
                 continue
@@ -212,12 +239,12 @@ def cmd_check(a):
                     continue
                 fc = D.forward(sl, e, t, S, only_call=True)
                 fp = D.forward(sl, e, t, S, only_call=False)
-                if fc and fp:
-                    diffs.append(math.log(fc / fp))
-                    basis.append((math.log((fc + fp) / 2 / S), (e - t) / 86400))
+                if fc is not None and fp is not None:
+                    diffs.append(fc - fp)
+                    basis.append(((fc + fp) / 2, (e - t) / 86400))
         d = np.array(diffs)
         b = np.array(basis)
-        print(conv, "pairs", len(d), "median |ln(Fcall/Fput)| %.5f" % np.median(np.abs(d)),
+        print(conv, "pairs", len(d), "median |basis call - put| %.5f" % np.median(np.abs(d)),
               "p90 %.5f" % np.quantile(np.abs(d), 0.9), "median basis %.5f" % np.median(b[:, 0]),
               "median days %.1f" % np.median(b[:, 1]))
 

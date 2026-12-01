@@ -352,6 +352,7 @@ def main():
     ap.add_argument("--add-cent", action="store_true")
     ap.add_argument("--label", default="main")
     ap.add_argument("--kalshi")
+    ap.add_argument("--frozen", default=FROZEN, help="the X's to score the test with (default: frozen.json)")
     a = ap.parse_args()
     if a.period == "test" and not os.path.exists(FROZEN):
         sys.exit("refusing: frozen.json (the fitted X's) must exist before the test period is scored")
@@ -380,10 +381,16 @@ def main():
         if a.label == "main" and not a.add_cent:
             json.dump(frozen, open(FROZEN, "w"), indent=1)
     else:
-        frozen = json.load(open(FROZEN))
+        frozen = json.load(open(a.frozen))
         for name, v in VARIANTS.items():
             X = frozen[name]
             out = {"X": X}
+            test_rows = [o for o in rows if o["period"] == "test"]
+            out["test_grid"] = {}   # every X on the test period: descriptive only, never judged
+            for X2 in ([v[3]] if v[3] is not None else GRID):
+                b2 = bets_for(test_rows, v, X2, outcomes, rates)
+                out["test_grid"][X2] = {"bets": len(b2), "mean_excess": round(float(np.mean([x["ex"] for x in b2])), 5)
+                                        if b2 else None}
             for per in ("fit", "test"):
                 b = bets_for([o for o in rows if o["period"] == per], v, X, outcomes, rates)
                 out[per] = summary(b, per)

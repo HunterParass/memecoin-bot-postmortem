@@ -90,7 +90,7 @@ def cmd_poly(a):
     for x in open(os.path.join(a.data, "poly_trades", "trades.jsonl")):
         r = json.loads(x)
         trades[r["id"]] = (np.array(r["trades"], dtype=float).reshape(-1, 5), r["complete"])
-    D = (Backward if a.backward else Deribit)(os.path.join(a.data, "deribit"))
+    D = (Backward if a.backward else Deribit)(os.path.join(a.data, "deribit"), legacy=a.legacy)
     bt, bc = load_binance(os.path.join(a.data, "binance"))
     lo, hi = (-1800, 0) if a.backward else (-900, 900)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
@@ -176,7 +176,7 @@ def num(d, k):
 
 
 def cmd_kalshi(a):
-    D = (Backward if a.backward else Deribit)(os.path.join(a.data, "deribit"))
+    D = (Backward if a.backward else Deribit)(os.path.join(a.data, "deribit"), legacy=a.legacy)
     mk = {r["ticker"]: r for r in kalshi_markets(a.data)}
     cols = ["ticker", "horizon", "t0", "T", "period", "K_idx", "p_opt", "vol", "c_yes", "c_no", "vol_now",
             "vol_next", "closed_time"]
@@ -212,5 +212,6 @@ if __name__ == "__main__":
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--backward", action="store_true")
+    ap.add_argument("--legacy", action="store_true", help="the first build's forward (shown, not judged)")
     a = ap.parse_args()
     {"poly": cmd_poly, "kalshi-jobs": cmd_kalshi_jobs, "kalshi": cmd_kalshi}[a.cmd](a)
