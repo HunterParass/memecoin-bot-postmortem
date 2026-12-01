@@ -85,7 +85,8 @@ def main():
     for ser in a.series.split(","):
         if ser in done:
             continue
-        rows = [slim(m, ser, "hist") for m in page_all(cl, "/historical/markets", {"series_ticker": ser, "limit": 1000})]
+        hist = page_all(cl, "/historical/markets", {"series_ticker": ser, "limit": 1000})
+        rows = [slim(m, ser, "hist") for m in hist]
         rows += [slim(m, ser, "live") for m in page_all(cl, "/markets", {"series_ticker": ser, "status": "settled",
                                                                           "limit": 1000})]
         with open(path, "a") as f:

@@ -139,3 +139,4 @@ and **gross** lines.
 
 | When (UTC) | Change | Why | Before any of its data was read? |
 |---|---|---|---|
+| Nov 30 ~23:20 | 1. NBM run used: the NBS bulletin's cycles moved from 01/07/13/19 UTC to 00/06/12/18 UTC in early May 2026 (old-cycle rows end May 4). Day-of now uses the 07 UTC run of D, or the 06 UTC run after the move; the evening before, the 19 UTC run of D-1, or 18 UTC after. The fresher 12 UTC run is not used: it has almost no fit-period history to fit errors on. Error models pool the old and new run of each lead. | Found when the Jul-Dec 2026 downloads came back empty. Keeps the lead time the errors were fit on. | Yes: no market price read; only NBM row counts a month. |
