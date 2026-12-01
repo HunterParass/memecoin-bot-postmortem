@@ -220,7 +220,7 @@ common.py, fetch.py, checks.py + checks.json, engine.py, selftest.py, fit.py + f
 score.py + results.json, minute.py + minute.json, extra.py + extra.json, report.py.
 
 ```
-export R8CBP_ROOT=<scratch folder>/r8cbpremium      # raw downloads (~300 MB), never committed
+export R8CBP_ROOT=<scratch folder>/r8cbpremium      # raw downloads (~80 MB), never committed
 python -I fetch.py cb_hourly cb_minute               # Coinbase, ~35 min at ~1 request a second
 python -I fetch.py bn_spot bn_perp bn_funding bn_premidx bn_minute   # Binance archive, ~25 min
 python -I checks.py && python -I selftest.py
