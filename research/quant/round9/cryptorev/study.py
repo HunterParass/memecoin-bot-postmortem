@@ -325,7 +325,7 @@ def perp_inputs(D):
 
 def last_perp_day():
     info = json.loads((HERE / "perp_plan_counts.json").read_text())
-    y, m = map(int, info["last_month_with_funding_files"].split("-"))
+    y, m = map(int, info["last_month_with_klines_and_funding"].split("-"))
     nxt = date(y + (m == 12), m % 12 + 1, 1)
     return idx_of(nxt - timedelta(days=1))  # candle of the month's last day (closes at the next month's 00:00)
 

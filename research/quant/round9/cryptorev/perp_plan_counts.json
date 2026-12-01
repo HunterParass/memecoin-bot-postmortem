@@ -1,0 +1,14 @@
+{
+ "perp_symbol_months": 4143,
+ "perp_symbols": 358,
+ "coins": 358,
+ "with_multiplier": [
+  "1000BONKUSDT",
+  "1000FLOKIUSDT",
+  "1000LUNCUSDT",
+  "1000PEPEUSDT",
+  "1000SHIBUSDT",
+  "1000XECUSDT"
+ ],
+ "last_month_with_funding_files": "2026-11"
+}

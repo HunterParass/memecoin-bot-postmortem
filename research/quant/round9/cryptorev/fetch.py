@@ -84,7 +84,7 @@ def cmd_perps():
     kd = newdir("um_klines_1d")
     fd = newdir("um_funding")
     plan = json.loads((scratch() / "listing" / "perp_plan.json").read_text())
-    for i, (s, m) in enumerate(plan):
+    for i, (s, m, *_) in enumerate(plan):
         if not SYM_RE.fullmatch(s) or not re.fullmatch(r"\d{4}-\d{2}", m):
             continue
         for folder, key in ((kd, f"data/futures/um/monthly/klines/{s}/1d/{s}-1d-{m}.zip"),

@@ -265,25 +265,31 @@ def cmd_perplist():
     top = z["top"]
     _, _, _, syms, bases = load_panel()
     fm = funding_months()
+    # candidate perps of a spot base: the same name (units 1) or a multiplier prefix (1000X, 1MX, ...)
     by_base = defaultdict(list)
     for s in fm:
         if s.endswith("USDT"):
+            by_base[s[:-4]].append((0, s, 1))
             b, mult = perp_base(s)
-            by_base[b].append(s)
+            if mult != 1:
+                by_base[b].append((1, s, mult))
     last_month = max(m for v in fm.values() for m in v)
     d0 = (FIT_END - timedelta(days=1) - DAY0).days
-    need = set()
+    need = {}
     for d in range(d0, top.shape[0]):
         mon = (DAY0 + timedelta(days=d)).strftime("%Y-%m")
         prev = (DAY0 + timedelta(days=d) - timedelta(days=31)).strftime("%Y-%m")
         for i in np.flatnonzero(top[d]):
-            for s in by_base.get(bases[i], []):
-                for m in (mon, prev):
-                    if m in fm[s]:
-                        need.add((s, m))
-    plan = sorted(need)
+            for m in (mon, prev):
+                if (bases[i], m) in need:
+                    continue
+                cands = sorted(c for c in by_base.get(bases[i], []) if m in fm[c[1]])
+                if cands:  # one perp per coin and month: the same name first
+                    need[(bases[i], m)] = (cands[0][1], cands[0][2])
+    plan = sorted([s, m, b, mult] for (b, m), (s, mult) in need.items())
     (scratch() / "listing" / "perp_plan.json").write_text(json.dumps(plan))
-    info = {"perp_symbol_months": len(plan), "perp_symbols": len({s for s, _ in plan}),
+    info = {"perp_symbol_months": len(plan), "perp_symbols": len({p[0] for p in plan}),
+            "coins": len({p[2] for p in plan}), "with_multiplier": sorted({p[0] for p in plan if p[3] != 1}),
             "last_month_with_funding_files": last_month}
     (HERE / "perp_plan_counts.json").write_text(json.dumps(info, indent=1))
     print(info)
@@ -300,24 +306,18 @@ def cmd_perps():
     nfund = np.zeros((T, n), int)
     plan = json.loads((scratch() / "listing" / "perp_plan.json").read_text())
     kd, fd = scratch() / "um_klines_1d", scratch() / "um_funding"
-    chosen = {}  # base -> perp symbol (the one with the most months; plain symbol first on ties)
-    months = defaultdict(set)
-    for s, m in plan:
-        months[s].add(m)
-    for s in sorted(months, key=lambda x: (-len(months[x]), len(x))):
-        b, _ = perp_base(s)
-        chosen.setdefault(b, s)
-    for s, m in plan:
-        b, _ = perp_base(s)
-        if chosen.get(b) != s or b not in col:
+    chosen = defaultdict(set)  # base -> perp symbols used
+    for s, m, b, mult in plan:
+        if b not in col:
             continue
+        chosen[b].add(s)
         i = col[b]
         f = kd / f"{s}-1d-{m}.zip"
         if f.exists():
             for k in read_zip_rows(f):
                 d = day_index(k[0])
                 if 0 <= d < T:
-                    close[d, i] = float(k[4])
+                    close[d, i] = float(k[4]) / mult  # price of one coin (1000X perps quote 1,000 coins)
                     qvol[d, i] = float(k[7])
         g = fd / f"{s}-fundingRate-{m}.zip"
         if g.exists():
@@ -328,8 +328,22 @@ def cmd_perps():
                     fund[d, i] += float(k[2])
                     nfund[d, i] += 1
     has = ~np.isnan(close)
+    # which months the archive really had: share of planned kline and funding files that were not empty (404)
+    share = {}
+    for kind, folder, name in (("klines", kd, "{s}-1d-{m}.zip"), ("funding", fd, "{s}-fundingRate-{m}.zip")):
+        tot, ok = defaultdict(int), defaultdict(int)
+        for s, m, *_ in plan:
+            tot[m] += 1
+            f = folder / name.format(s=s, m=m)
+            ok[m] += int(f.exists() and f.stat().st_size > 0)
+        share[kind] = {m: ok[m] / tot[m] for m in sorted(tot)}
+    good = [m for m in share["klines"] if share["klines"][m] >= 0.9 and share["funding"].get(m, 0) >= 0.9]
+    info = json.loads((HERE / "perp_plan_counts.json").read_text())
+    info["file_share_by_month"] = share
+    info["last_month_with_klines_and_funding"] = max(good)
+    (HERE / "perp_plan_counts.json").write_text(json.dumps(info, indent=1))
     np.savez_compressed(derived() / "perp.npz", close=close, qvol=qvol, has=has, fund=fund, nfund=nfund)
-    (derived() / "perp_symbols.json").write_text(json.dumps(chosen))
+    (derived() / "perp_symbols.json").write_text(json.dumps({b: sorted(v) for b, v in chosen.items()}))
     print("perp coins", int((has.sum(0) > 0).sum()), "perp candles", int(has.sum()), "funding events", int(nfund.sum()))
 
 

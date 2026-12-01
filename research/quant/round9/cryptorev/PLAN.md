@@ -231,3 +231,6 @@ projects that only share the ticker (e.g. ETH, SOL, DOT, PEPE, WIF), so all are 
 
 | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| 2026-12-01 14:59 | Data checks (`checks.json`): the API matched data.binance.vision's zips on all 597 sampled candles (20 pairs); 6 jumps beyond 20x: BNX, COCOS, DREP, QUICK, SUN after 3-5 days without candles (redenominations: split, by the rule fixed in section 2) and LUNA's May 2022 crash (no halt: kept). | Yes for returns: only those 6 single-day moves were read |
+| 2026-12-01 15:00 | Perp download list (`prepare.py perplist`): one perp per coin and month (the same-name perp first, else a multiplier perp such as 1000PEPEUSDT), and multiplier perps' prices divided by the multiplier (the price of one coin), so a coin whose perp changed name between months keeps one continuous price. 4,143 perp-months, 358 coins; funding files exist through November 2026. | Yes (names and months only; no perp file opened) |
+| 2026-12-01 15:01 | Fit run done; picks (`frozen.json`): T3 = 7 days, T4 = 7 days, T5 = 7 days (every family's least-bad horizon; all 12 variants lost money after costs in the fit years, and before costs too). | n/a (the choice rule of section 6, applied as written) |
