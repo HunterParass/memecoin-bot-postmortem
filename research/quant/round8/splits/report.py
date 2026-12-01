@@ -123,9 +123,13 @@ def main():
         L += ['', '**XBRL authorised-amount changes (member companies, from 2011) with a buyback event from 100 days '
               'before to 15 days after** (changes, with event): ' + ', '.join(
                   f'{y}: {v[1]}/{v[0]}' for y, v in c['xbrl_changes_with_event_nearby'].items()), '',
-              f"**Survivorship gap** (member events of companies without Yahoo prices): "
+              f"**Survivorship gap.** Member events of searched companies without Yahoo prices: "
               + '; '.join(f"{k}: {v['without_prices']} of {v['member_events']} ({100 * v['share']:.1f}%)"
-                          for k, v in c['survivorship_gap'].items()), '',
+                          for k, v in c['survivorship_gap'].items())
+              + '. The bigger gap is earlier: S&P 500 members the PEAD study could not map to an SEC company number '
+              '(mostly taken over or bankrupt long ago) were never searched. Share of S&P 500 member-days covered by '
+              'the searched companies, by year: ' + ', '.join(
+                  f'{y}: {100 * v:.0f}%' for y, v in c['member_days_covered_by_searched_companies'].items()), '',
               f"**Buyback sizes**: {json.dumps(c['buyback_sizes']['size_pct_quantiles'])} (percent of market value, "
               f"5/25/50/75/95th percentiles); sources {json.dumps(c['buyback_sizes']['size_source'])}.", '',
               f"**Prices**: {c['prices']['companies_with_prices']} companies priced, "
