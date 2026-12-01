@@ -1,0 +1,74 @@
+{
+ "start": 20170103,
+ "end": 20261130,
+ "SPY_price_only": {
+  "end": 6507.902371121191,
+  "a_year": 0.1268301691681617,
+  "worst_fall": -0.34104746893243953
+ },
+ "SPY_with_dividends": {
+  "end": 7572.898630444894,
+  "a_year": 0.14424725703442087,
+  "worst_fall": -0.3400242874921662
+ },
+ "T_bills": {
+  "end": 2582.4152051571173,
+  "a_year": 0.026203136394133297
+ },
+ "BTC-USD": {
+  "from": 20170103,
+  "to": 20261130,
+  "end_value": 116667.48312383043
+ },
+ "SOL-USD": {
+  "from": 20210617,
+  "to": 20261130,
+  "end_value": 3693.248407643312,
+  "staked_5pct_end_value": 4819.152753368441
+ },
+ "V1": {
+  "all_signals_growth_a_year": 0.05016118030995531,
+  "all_signals_worst_month_fall": -0.4115140113381953,
+  "small_account_end": 3570.2065177752233,
+  "small_account_a_year": 0.060399570437811745,
+  "small_account_worst_fall": -0.5416607970802072,
+  "signals_taken": 80,
+  "signals_skipped_slots_full": 34
+ },
+ "V2": {
+  "all_signals_growth_a_year": 0.0211450777262705,
+  "all_signals_worst_month_fall": -0.43427053906317137,
+  "small_account_end": 3991.2984950326127,
+  "small_account_a_year": 0.07243250428266568,
+  "small_account_worst_fall": -0.375307251720724,
+  "signals_taken": 111,
+  "signals_skipped_slots_full": 4
+ },
+ "V3": {
+  "all_signals_growth_a_year": 0.05396502695680727,
+  "all_signals_worst_month_fall": -0.4932735748045646,
+  "small_account_end": 2461.2564349531326,
+  "small_account_a_year": 0.021224613225867994,
+  "small_account_worst_fall": -0.5602052535577323,
+  "signals_taken": 90,
+  "signals_skipped_slots_full": 1052
+ },
+ "V4": {
+  "all_signals_growth_a_year": -0.06220720346102748,
+  "all_signals_worst_month_fall": -0.7935554296185241,
+  "small_account_end": 2731.898506260925,
+  "small_account_a_year": 0.032064002920723755,
+  "small_account_worst_fall": -0.25620393084588733,
+  "signals_taken": 21,
+  "signals_skipped_slots_full": 0
+ },
+ "V5": {
+  "all_signals_growth_a_year": 0.04580536048466777,
+  "all_signals_worst_month_fall": -0.3861302827522862,
+  "small_account_end": 3379.330451766717,
+  "small_account_a_year": 0.0545192819559539,
+  "small_account_worst_fall": -0.5426542728875041,
+  "signals_taken": 80,
+  "signals_skipped_slots_full": 34
+ }
+}

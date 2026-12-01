@@ -1,0 +1,349 @@
+{
+ "acceptance_time_found": 8365,
+ "coverage": {
+  "act": {
+   "2005": {
+    "below_floor_or_short_history": 2,
+    "eligible": 2,
+    "no_ticker": 48,
+    "series_misses_day0": 2
+   },
+   "2006": {
+    "below_floor_or_short_history": 2,
+    "eligible": 5,
+    "no_series": 3,
+    "no_ticker": 58,
+    "series_misses_day0": 3
+   },
+   "2007": {
+    "below_floor_or_short_history": 4,
+    "eligible": 12,
+    "no_series": 1,
+    "no_ticker": 53,
+    "series_misses_day0": 2
+   },
+   "2008": {
+    "below_floor_or_short_history": 1,
+    "eligible": 13,
+    "no_series": 3,
+    "no_ticker": 37,
+    "series_misses_day0": 2
+   },
+   "2009": {
+    "below_floor_or_short_history": 2,
+    "eligible": 2,
+    "no_ticker": 12,
+    "series_misses_day0": 1
+   },
+   "2010": {
+    "below_floor_or_short_history": 1,
+    "eligible": 10,
+    "no_series": 2,
+    "no_ticker": 24
+   },
+   "2011": {
+    "below_floor_or_short_history": 2,
+    "eligible": 16,
+    "no_series": 1,
+    "no_ticker": 26,
+    "series_misses_day0": 1
+   },
+   "2012": {
+    "below_floor_or_short_history": 2,
+    "eligible": 13,
+    "no_series": 5,
+    "no_ticker": 22,
+    "series_misses_day0": 2
+   },
+   "2013": {
+    "below_floor_or_short_history": 2,
+    "eligible": 12,
+    "no_series": 2,
+    "no_ticker": 28,
+    "series_misses_day0": 3
+   },
+   "2014": {
+    "below_floor_or_short_history": 8,
+    "eligible": 13,
+    "no_series": 7,
+    "no_ticker": 35,
+    "series_misses_day0": 1
+   },
+   "2015": {
+    "below_floor_or_short_history": 2,
+    "eligible": 20,
+    "no_ticker": 24,
+    "series_misses_day0": 1
+   },
+   "2016": {
+    "below_floor_or_short_history": 2,
+    "eligible": 7,
+    "no_series": 4,
+    "no_ticker": 18,
+    "series_misses_day0": 2
+   },
+   "2017": {
+    "below_floor_or_short_history": 3,
+    "eligible": 20,
+    "no_ticker": 19,
+    "series_misses_day0": 1
+   },
+   "2018": {
+    "below_floor_or_short_history": 2,
+    "eligible": 14,
+    "no_ticker": 18,
+    "series_misses_day0": 2
+   },
+   "2019": {
+    "eligible": 7,
+    "no_series": 3,
+    "no_ticker": 8
+   },
+   "2020": {
+    "below_floor_or_short_history": 3,
+    "eligible": 17,
+    "no_series": 4,
+    "no_ticker": 3
+   },
+   "2021": {
+    "below_floor_or_short_history": 1,
+    "eligible": 11,
+    "no_series": 4,
+    "no_ticker": 2
+   },
+   "2022": {
+    "below_floor_or_short_history": 2,
+    "eligible": 12,
+    "no_ticker": 5,
+    "series_misses_day0": 1
+   },
+   "2023": {
+    "eligible": 10,
+    "no_series": 3,
+    "series_misses_day0": 1
+   },
+   "2024": {
+    "below_floor_or_short_history": 3,
+    "eligible": 13
+   },
+   "2025": {
+    "below_floor_or_short_history": 3,
+    "eligible": 10,
+    "no_series": 2,
+    "no_ticker": 1,
+    "series_misses_day0": 1
+   },
+   "2026": {
+    "below_floor_or_short_history": 2,
+    "eligible": 4,
+    "no_ticker": 1
+   }
+  },
+  "all": {
+   "2005": {
+    "below_floor_or_short_history": 61,
+    "eligible": 36,
+    "no_series": 53,
+    "no_ticker": 1486,
+    "series_misses_day0": 37
+   },
+   "2006": {
+    "below_floor_or_short_history": 49,
+    "eligible": 52,
+    "no_series": 49,
+    "no_ticker": 1445,
+    "series_misses_day0": 49
+   },
+   "2007": {
+    "below_floor_or_short_history": 72,
+    "eligible": 68,
+    "no_series": 77,
+    "no_ticker": 1424,
+    "series_misses_day0": 50
+   },
+   "2008": {
+    "below_floor_or_short_history": 67,
+    "eligible": 75,
+    "no_series": 81,
+    "no_ticker": 1181,
+    "series_misses_day0": 54
+   },
+   "2009": {
+    "below_floor_or_short_history": 64,
+    "eligible": 39,
+    "no_series": 50,
+    "no_ticker": 1148,
+    "series_misses_day0": 27
+   },
+   "2010": {
+    "below_floor_or_short_history": 54,
+    "eligible": 46,
+    "no_series": 42,
+    "no_ticker": 1230,
+    "series_misses_day0": 24
+   },
+   "2011": {
+    "below_floor_or_short_history": 53,
+    "eligible": 65,
+    "no_series": 58,
+    "no_ticker": 1068,
+    "series_misses_day0": 32
+   },
+   "2012": {
+    "below_floor_or_short_history": 52,
+    "eligible": 41,
+    "no_series": 59,
+    "no_ticker": 909,
+    "series_misses_day0": 26
+   },
+   "2013": {
+    "below_floor_or_short_history": 96,
+    "eligible": 41,
+    "no_series": 86,
+    "no_ticker": 707,
+    "series_misses_day0": 45
+   },
+   "2014": {
+    "below_floor_or_short_history": 103,
+    "eligible": 58,
+    "no_series": 110,
+    "no_ticker": 573,
+    "series_misses_day0": 50
+   },
+   "2015": {
+    "below_floor_or_short_history": 118,
+    "eligible": 100,
+    "no_series": 106,
+    "no_ticker": 498,
+    "series_misses_day0": 52
+   },
+   "2016": {
+    "below_floor_or_short_history": 116,
+    "eligible": 82,
+    "no_series": 114,
+    "no_ticker": 431,
+    "series_misses_day0": 56
+   },
+   "2017": {
+    "below_floor_or_short_history": 146,
+    "eligible": 94,
+    "no_series": 126,
+    "no_ticker": 375,
+    "series_misses_day0": 41
+   },
+   "2018": {
+    "below_floor_or_short_history": 149,
+    "eligible": 107,
+    "no_series": 130,
+    "no_ticker": 338,
+    "series_misses_day0": 52
+   },
+   "2019": {
+    "below_floor_or_short_history": 142,
+    "eligible": 89,
+    "no_series": 125,
+    "no_ticker": 257,
+    "series_misses_day0": 45
+   },
+   "2020": {
+    "below_floor_or_short_history": 168,
+    "eligible": 129,
+    "no_series": 160,
+    "no_ticker": 206,
+    "series_misses_day0": 41
+   },
+   "2021": {
+    "below_floor_or_short_history": 191,
+    "eligible": 199,
+    "no_series": 198,
+    "no_ticker": 210,
+    "series_misses_day0": 59
+   },
+   "2022": {
+    "below_floor_or_short_history": 188,
+    "eligible": 134,
+    "no_series": 191,
+    "no_ticker": 122,
+    "series_misses_day0": 40
+   },
+   "2023": {
+    "below_floor_or_short_history": 210,
+    "eligible": 112,
+    "no_series": 202,
+    "no_ticker": 108,
+    "series_misses_day0": 35
+   },
+   "2024": {
+    "below_floor_or_short_history": 247,
+    "eligible": 129,
+    "no_series": 195,
+    "no_ticker": 31,
+    "series_misses_day0": 35
+   },
+   "2025": {
+    "below_floor_or_short_history": 262,
+    "eligible": 163,
+    "no_series": 187,
+    "no_ticker": 30,
+    "series_misses_day0": 30
+   },
+   "2026": {
+    "after_data": 4,
+    "below_floor_or_short_history": 312,
+    "eligible": 189,
+    "no_series": 79,
+    "no_ticker": 16,
+    "series_misses_day0": 17
+   }
+  }
+ },
+ "eligible_by_source": {
+  "act": {
+   "nasdaq": 236,
+   "yahoo": 7
+  },
+  "all": {
+   "nasdaq": 2022,
+   "yahoo": 26
+  }
+ },
+ "events_rows": 22265,
+ "nasdaq_volume_on_splits": [
+  {
+   "median_volume_after_over_before": 0.57,
+   "ratio": 7,
+   "split_day": 20140609,
+   "symbol": "AAPL"
+  },
+  {
+   "median_volume_after_over_before": 1.01,
+   "ratio": 4,
+   "split_day": 20200831,
+   "symbol": "AAPL"
+  },
+  {
+   "median_volume_after_over_before": 0.51,
+   "ratio": 4,
+   "split_day": 20210720,
+   "symbol": "NVDA"
+  },
+  {
+   "median_volume_after_over_before": 0.69,
+   "ratio": 10,
+   "split_day": 20240610,
+   "symbol": "NVDA"
+  },
+  {
+   "median_volume_after_over_before": 1.3,
+   "ratio": 5,
+   "split_day": 20200831,
+   "symbol": "TSLA"
+  },
+  {
+   "median_volume_after_over_before": 0.73,
+   "ratio": 20,
+   "split_day": 20220606,
+   "symbol": "AMZN"
+  }
+ ]
+}

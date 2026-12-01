@@ -1,0 +1,18 @@
+{
+ "ACT, all unpriced": {
+  "n": 472,
+  "acquired": 363,
+  "bankrupt": 39,
+  "delisted": 55,
+  "still_filing": 5,
+  "unknown": 10
+ },
+ "ALL, 300 random unpriced": {
+  "n": 300,
+  "acquired": 98,
+  "bankrupt": 13,
+  "delisted": 46,
+  "still_filing": 16,
+  "unknown": 127
+ }
+}

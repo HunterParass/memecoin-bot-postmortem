@@ -1,0 +1,15 @@
+{
+ "planted": {
+  "month_excess_spy": 0.010564649218532033,
+  "P_spy": 0.0,
+  "month_excess_null": 0.009860811382035971,
+  "P_null": 0.0
+ },
+ "no_drift_100": {
+  "false_alarm_spy_P_below_0.01": 0.0,
+  "false_alarm_null_P_below_0.01": 0.02,
+  "median_P_spy": 0.5325,
+  "median_P_null": 0.44975
+ },
+ "pass": true
+}

@@ -1,0 +1,222 @@
+{
+ "2005": {
+  "act_filings": 64,
+  "events_act": 54,
+  "events_act_with_ticker": 6,
+  "events_all": 1673,
+  "events_all_with_ticker": 187,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 148,
+  "initial": 2591
+ },
+ "2006": {
+  "act_filings": 85,
+  "events_act": 71,
+  "events_act_with_ticker": 13,
+  "events_all": 1644,
+  "events_all_with_ticker": 199,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 325,
+  "initial": 2794
+ },
+ "2007": {
+  "act_filings": 84,
+  "events_act": 72,
+  "events_act_with_ticker": 19,
+  "events_all": 1691,
+  "events_all_with_ticker": 267,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 297,
+  "initial": 2793
+ },
+ "2008": {
+  "act_filings": 68,
+  "events_act": 56,
+  "events_act_with_ticker": 19,
+  "events_all": 1458,
+  "events_all_with_ticker": 277,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 335,
+  "initial": 2504
+ },
+ "2009": {
+  "act_filings": 28,
+  "events_act": 17,
+  "events_act_with_ticker": 5,
+  "events_all": 1328,
+  "events_all_with_ticker": 180,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 184,
+  "initial": 1916
+ },
+ "2010": {
+  "act_filings": 51,
+  "events_act": 37,
+  "events_act_with_ticker": 13,
+  "events_all": 1396,
+  "events_all_with_ticker": 166,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 190,
+  "initial": 1974
+ },
+ "2011": {
+  "act_filings": 53,
+  "events_act": 46,
+  "events_act_with_ticker": 20,
+  "events_all": 1276,
+  "events_all_with_ticker": 208,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 275,
+  "initial": 1870
+ },
+ "2012": {
+  "act_filings": 53,
+  "events_act": 44,
+  "events_act_with_ticker": 22,
+  "events_all": 1087,
+  "events_all_with_ticker": 178,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 88,
+  "initial": 1488
+ },
+ "2013": {
+  "act_filings": 62,
+  "events_act": 47,
+  "events_act_with_ticker": 19,
+  "events_all": 975,
+  "events_all_with_ticker": 268,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 84,
+  "initial": 1462
+ },
+ "2014": {
+  "act_filings": 78,
+  "events_act": 64,
+  "events_act_with_ticker": 29,
+  "events_all": 894,
+  "events_all_with_ticker": 321,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 114,
+  "initial": 1535
+ },
+ "2015": {
+  "act_filings": 59,
+  "events_act": 47,
+  "events_act_with_ticker": 23,
+  "events_all": 874,
+  "events_all_with_ticker": 376,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 97,
+  "initial": 1528
+ },
+ "2016": {
+  "act_filings": 40,
+  "events_act": 33,
+  "events_act_with_ticker": 15,
+  "events_all": 799,
+  "events_all_with_ticker": 368,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 132,
+  "initial": 1409
+ },
+ "2017": {
+  "act_filings": 50,
+  "events_act": 43,
+  "events_act_with_ticker": 24,
+  "events_all": 782,
+  "events_all_with_ticker": 407,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 90,
+  "initial": 1336
+ },
+ "2018": {
+  "act_filings": 41,
+  "events_act": 36,
+  "events_act_with_ticker": 18,
+  "events_all": 776,
+  "events_all_with_ticker": 438,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 85,
+  "initial": 1290
+ },
+ "2019": {
+  "act_filings": 31,
+  "events_act": 18,
+  "events_act_with_ticker": 10,
+  "events_all": 658,
+  "events_all_with_ticker": 401,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 75,
+  "initial": 1117
+ },
+ "2020": {
+  "act_filings": 32,
+  "events_act": 27,
+  "events_act_with_ticker": 24,
+  "events_all": 704,
+  "events_all_with_ticker": 498,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 70,
+  "initial": 1148
+ },
+ "2021": {
+  "act_filings": 23,
+  "events_act": 18,
+  "events_act_with_ticker": 16,
+  "events_all": 857,
+  "events_all_with_ticker": 647,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 142,
+  "initial": 1557
+ },
+ "2022": {
+  "act_filings": 24,
+  "events_act": 20,
+  "events_act_with_ticker": 15,
+  "events_all": 675,
+  "events_all_with_ticker": 553,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 97,
+  "initial": 1164
+ },
+ "2023": {
+  "act_filings": 20,
+  "events_act": 14,
+  "events_act_with_ticker": 14,
+  "events_all": 667,
+  "events_all_with_ticker": 559,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 154,
+  "initial": 1260
+ },
+ "2024": {
+  "act_filings": 19,
+  "events_act": 16,
+  "events_act_with_ticker": 16,
+  "events_all": 637,
+  "events_all_with_ticker": 606,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 126,
+  "initial": 1100
+ },
+ "2025": {
+  "act_filings": 17,
+  "events_act": 17,
+  "events_act_with_ticker": 16,
+  "events_all": 672,
+  "events_all_with_ticker": 642,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 120,
+  "initial": 1115
+ },
+ "2026": {
+  "act_filings": 10,
+  "events_act": 7,
+  "events_act_with_ticker": 6,
+  "events_all": 617,
+  "events_all_with_ticker": 601,
+  "excluded_filer_is_subject": 0,
+  "excluded_fund_or_shell": 137,
+  "initial": 1041
+ }
+}
