@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--first", type=int, default=0, help="first job (two walkers can split the list)")
     ap.add_argument("--last", type=int, default=None, help="stop before this job")
     ap.add_argument("--batch", type=int, default=20, help="events a request (1 for a batch the API keeps failing)")
+    ap.add_argument("--windows", action="store_true", help="walk each wallet a month at a time (for heavy wallets)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.events:
@@ -34,6 +35,10 @@ def main():
         ev.sort(key=lambda e: (e.get("endDate") or "9999", e["id"]))
         b = a.batch
         jobs = [{"event_id": ",".join(str(e["id"]) for e in ev[i:i + b])} for i in range(0, len(ev), b)]
+    elif a.windows:  # everything before 2024, then one month a request, to Dec 2, 2026
+        edges = [1] + common.month_starts(2024, 1, 2026, 12) + [common.utc(2026, 12, 2)]
+        jobs = [{"user": w.strip(), "start": lo, "end": hi - 1} for w in open(a.wallets) if w.strip()
+                for lo, hi in zip(edges, edges[1:])]
     else:
         jobs = [{"user": w.strip(), "start": 1} for w in open(a.wallets) if w.strip()]
     last = len(jobs) if a.last is None else min(a.last, len(jobs))

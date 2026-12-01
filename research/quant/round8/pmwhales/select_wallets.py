@@ -70,7 +70,7 @@ def main():
         nmk = np.bincount(pairs[0], minlength=len(wid)) if pairs.size else np.zeros(len(wid), int)
         elig = [r for r in rows if nmk[wid[r[0]]] >= common.MIN_MARKETS and r[2] >= common.MIN_VOLUME and r[1] > 0]
         b_list = sorted(elig, key=lambda r: -(r[1] / r[2]))[:common.TOP]
-        sel[str(d)] = {"A": a_list, "B": [list(r) + [nmk[wid[r[0]]]] for r in b_list], "pool": len(rows),
+        sel[str(d)] = {"A": a_list, "B": [list(r) + [int(nmk[wid[r[0]]])] for r in b_list], "pool": len(rows),
                        "eligible_B": len(elig)}
         day = time.strftime("%Y-%m-%d", time.gmtime(d))
         print(f"{day}: pool with series {len(rows)}, rule-B eligible {len(elig)}; A line ${a_list[-1][1]:,.0f}; "
