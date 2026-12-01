@@ -20,9 +20,9 @@
    holder's money, but a short seller does not collect that loss. Small new ETFs are also often impossible to borrow.
 
 **What it means for the owner.** "Buy the hot new theme fund" is the IPO lesson again. The typical one trailed
-SPY, and many fell 50-95% after the hype. The theme is already priced in by launch day. This study could not prove
-theme funds are worse than *other* new funds, and the shortfall is not a reliable trade. That still leaves the
-answer: hold a cheap, broad index fund like SPY, and skip theme funds. Like the memecoin rule (about -5% a trade),
+SPY, and many famous ones fell 50-95% from their peak. Funds tend to launch after a theme has already run up.
+This study could not prove theme funds are worse than *other* new funds, and the shortfall is not a reliable
+trade. That still leaves the answer: hold a cheap, broad index fund like SPY, and skip theme funds. Like the memecoin rule (about -5% a trade),
 the typical hot theme fund loses money compared with the simple choice.
 
 **Next action for you: none.**
