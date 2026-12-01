@@ -1,0 +1,133 @@
+{
+ "planted": {
+  "V2": {
+   "p": 0.0,
+   "gap_year": 0.04575712859946832,
+   "null_position": 0.0,
+   "added_match": true
+  },
+  "V4": {
+   "p": 0.0,
+   "mean_year": 0.10217804870771806,
+   "null_position": 0.0,
+   "added_match": true
+  }
+ },
+ "none": [
+  {
+   "V2": {
+    "p": 0.118,
+    "gap_year": 0.01734622356676464,
+    "null_position": 0.03,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.305,
+    "mean_year": 0.01458607714201132,
+    "null_position": 0.145,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.373,
+    "gap_year": 0.0012783072705244954,
+    "null_position": 0.33,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.082,
+    "mean_year": 0.022901950705552822,
+    "null_position": 0.1,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.8305,
+    "gap_year": -0.010056640838669556,
+    "null_position": 0.685,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.807,
+    "mean_year": -0.010029214233481876,
+    "null_position": 0.635,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.9215,
+    "gap_year": -0.016670045262836997,
+    "null_position": 0.79,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.998,
+    "mean_year": -0.05485664684084808,
+    "null_position": 0.98,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.193,
+    "gap_year": 0.012195695936874943,
+    "null_position": 0.15,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.2365,
+    "mean_year": 0.015920974607771716,
+    "null_position": 0.175,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.6865,
+    "gap_year": -0.0038658533316880146,
+    "null_position": 0.45,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.4115,
+    "mean_year": 0.0033625176648201982,
+    "null_position": 0.37,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.5005,
+    "gap_year": 0.0007191963011230127,
+    "null_position": 0.315,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.717,
+    "mean_year": -0.009836645300066579,
+    "null_position": 0.545,
+    "added_match": true
+   }
+  },
+  {
+   "V2": {
+    "p": 0.8955,
+    "gap_year": -0.012747833507490525,
+    "null_position": 0.765,
+    "added_match": true
+   },
+   "V4": {
+    "p": 0.6735,
+    "mean_year": -0.010113902974962691,
+    "null_position": 0.555,
+    "added_match": true
+   }
+  }
+ ],
+ "none_mean_position": 0.43875000000000003,
+ "none_false_passes": 0,
+ "PASS": true
+}
