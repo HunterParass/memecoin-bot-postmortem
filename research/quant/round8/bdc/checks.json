@@ -1,0 +1,406 @@
+{
+ "members": 58,
+ "days": [
+  "2018-01-02",
+  "2026-11-25",
+  2238
+ ],
+ "trimmed_before_regular_trading": {
+  "MSIF": [
+   "2023-03-02",
+   "2025-01-29"
+  ]
+ },
+ "price_source": {
+  "AFCG": "yahoo",
+  "ARCC": "nasdaq",
+  "BBDC": "nasdaq",
+  "BCIC": "nasdaq",
+  "BCSF": "nasdaq",
+  "BKCC": "yahoo",
+  "BXSL": "nasdaq",
+  "CCAP": "nasdaq",
+  "CGBD": "nasdaq",
+  "CION": "nasdaq",
+  "CSWC": "nasdaq",
+  "EQS": "nasdaq",
+  "FCRD": "yahoo",
+  "FDUS": "nasdaq",
+  "FSK": "nasdaq",
+  "GAIN": "nasdaq",
+  "GBDC": "nasdaq",
+  "GECC": "nasdaq",
+  "GLAD": "nasdaq",
+  "GSBD": "nasdaq",
+  "HRZN": "nasdaq",
+  "HTGC": "nasdaq",
+  "ICMB": "nasdaq",
+  "KBDC": "nasdaq",
+  "LIEN": "nasdaq",
+  "LRFC": "yahoo",
+  "MAIN": "nasdaq",
+  "MFIC": "nasdaq",
+  "MRCC": "yahoo",
+  "MSDL": "nasdaq",
+  "MSIF": "nasdaq",
+  "NCDL": "nasdaq",
+  "NEWT": "nasdaq",
+  "NMFC": "nasdaq",
+  "NSLR": "nasdaq",
+  "OBDC": "nasdaq",
+  "OBDE": "yahoo",
+  "OCSL": "nasdaq",
+  "OFS": "nasdaq",
+  "OTF": "nasdaq",
+  "OXSQ": "nasdaq",
+  "PFLT": "nasdaq",
+  "PFX": "nasdaq",
+  "PNNT": "nasdaq",
+  "PSBD": "nasdaq",
+  "PSEC": "nasdaq",
+  "RAND": "nasdaq",
+  "RVII": "nasdaq",
+  "RWAY": "nasdaq",
+  "SAR": "nasdaq",
+  "SCM": "nasdaq",
+  "SLRC": "nasdaq",
+  "SVVC": "yahoo",
+  "TCPC": "nasdaq",
+  "TPVG": "nasdaq",
+  "TRIN": "nasdaq",
+  "TSLX": "nasdaq",
+  "WHF": "nasdaq"
+ },
+ "nasdaq_vs_yahoo_median_ratio_minus_1": {
+  "AFCG": 0.0436,
+  "ARCC": 0.0,
+  "BBDC": 0.0,
+  "BCIC": 0.0,
+  "BCSF": 0.0,
+  "BXSL": 0.0,
+  "CCAP": 0.0,
+  "CGBD": 0.0,
+  "CION": 0.0,
+  "CSWC": 0.0,
+  "EQS": -0.0,
+  "FDUS": 0.0,
+  "FSK": 0.0,
+  "GAIN": 0.0,
+  "GBDC": 0.0,
+  "GECC": 0.0,
+  "GLAD": 0.0,
+  "GSBD": 0.0,
+  "HRZN": -0.0,
+  "HTGC": 0.0,
+  "ICMB": 0.0,
+  "KBDC": 0.0,
+  "LIEN": 0.0,
+  "MAIN": 0.0,
+  "MFIC": 0.0,
+  "MSDL": 0.0,
+  "MSIF": 0.0,
+  "NCDL": 0.0,
+  "NEWT": 0.0,
+  "NMFC": 0.0,
+  "NSLR": 0.0,
+  "OBDC": 0.0,
+  "OCSL": 0.0,
+  "OFS": 0.0,
+  "OTF": 0.0,
+  "OXSQ": 0.0,
+  "PFLT": 0.0,
+  "PFX": 0.0,
+  "PNNT": 0.0,
+  "PSBD": 0.0,
+  "PSEC": 0.0,
+  "RAND": 0.0,
+  "RVII": 0.0,
+  "RWAY": 0.0,
+  "SAR": 0.0,
+  "SCM": 0.0,
+  "SLRC": 0.0,
+  "TCPC": 0.0,
+  "TPVG": 0.0,
+  "TRIN": 0.0,
+  "TSLX": 0.0,
+  "WHF": 0.0
+ },
+ "yahoo_names": {
+  "AFCG": "Advanced Flower Capital Inc.",
+  "ARCC": "Ares Capital Corporation",
+  "BBDC": "Barings BDC, Inc.",
+  "BCIC": "BCP Investment Corp.",
+  "BCSF": "Bain Capital Specialty Finance, Inc.",
+  "BKCC": "",
+  "BXSL": "Blackstone Secured Lending Fund",
+  "CCAP": "Crescent Capital BDC, Inc.",
+  "CGBD": "Carlyle Secured Lending, Inc.",
+  "CION": "CION Investment Corporation",
+  "CSWC": "Capital Southwest Corporation",
+  "EQS": "Equus Total Return, Inc.",
+  "FCRD": "",
+  "FDUS": "Fidus Investment Corporation",
+  "FSK": "FS KKR Capital Corp.",
+  "GAIN": "Gladstone Investment Corporatio",
+  "GBDC": "Golub Capital BDC, Inc.",
+  "GECC": "Great Elm Capital Corp.",
+  "GLAD": "Gladstone Capital Corporation",
+  "GSBD": "Goldman Sachs BDC, Inc.",
+  "HRZN": "Horizon Technology Finance Corporation",
+  "HTGC": "Hercules Capital, Inc.",
+  "ICMB": "Investcorp Credit Management BDC, Inc.",
+  "KBDC": "Kayne Anderson BDC, Inc.",
+  "LIEN": "Chicago Atlantic BDC, Inc.",
+  "LRFC": "",
+  "MAIN": "Main Street Capital Corporation",
+  "MFIC": "MidCap Financial Investment Corporation",
+  "MRCC": "",
+  "MSDL": "Morgan Stanley Direct Lending Fund",
+  "MSIF": "MSC Income Fund, Inc.",
+  "NCDL": "Nuveen Churchill Direct Lending Corp.",
+  "NEWT": "NewtekOne, Inc.",
+  "NMFC": "New Mountain Finance Corporation",
+  "NSLR": "Neostellar Capital Corp.",
+  "OBDC": "Blue Owl Capital Corporation",
+  "OBDE": "",
+  "OCSL": "Oaktree Specialty Lending Corporation",
+  "OFS": "OFS Capital Corporation",
+  "OTF": "Blue Owl Technology Finance Corp.",
+  "OXSQ": "Oxford Square Capital Corp.",
+  "PFLT": "PennantPark Floating Rate Capital Ltd.",
+  "PFX": "PhenixFIN Corporation",
+  "PNNT": "PennantPark Investment Corporation",
+  "PSBD": "Palmer Square Capital BDC Inc.",
+  "PSEC": "Prospect Capital Corporation",
+  "RAND": "Rand Capital Corporation",
+  "RVII": "Robinhood Ventures Fund II",
+  "RWAY": "Runway Growth Finance Corp.",
+  "SAR": "Saratoga Investment Corp.",
+  "SCM": "Stellus Capital Investment Corporation",
+  "SLRC": "SLR Investment Corp.",
+  "SVVC": "Firsthand Technology Value Fund, Inc.",
+  "TCPC": "BlackRock TCP Capital Corp.",
+  "TPVG": "TriplePoint Venture Growth BDC Corp.",
+  "TRIN": "Trinity Capital Inc.",
+  "TSLX": "Sixth Street Specialty Lending, Inc.",
+  "WHF": "WhiteHorse Finance, Inc."
+ },
+ "splits": {
+  "AFCG": [
+   [
+    "2024-07-10",
+    1461.0,
+    1000.0
+   ]
+  ],
+  "BCIC": [
+   [
+    "2021-08-26",
+    1.0,
+    10.0
+   ]
+  ],
+  "BCSF": [
+   [
+    "2020-05-12",
+    1019.0,
+    1000.0
+   ]
+  ],
+  "CSWC": [
+   [
+    "1981-09-02",
+    2.0,
+    1.0
+   ],
+   [
+    "1987-09-11",
+    2.0,
+    1.0
+   ],
+   [
+    "2013-08-16",
+    4.0,
+    1.0
+   ],
+   [
+    "2015-10-01",
+    2724.0,
+    1000.0
+   ]
+  ],
+  "EQS": [
+   [
+    "2001-11-29",
+    110.0,
+    100.0
+   ]
+  ],
+  "FSK": [
+   [
+    "2020-06-16",
+    1.0,
+    4.0
+   ]
+  ],
+  "GBDC": [
+   [
+    "2020-04-13",
+    1021.0,
+    1000.0
+   ]
+  ],
+  "GECC": [
+   [
+    "2020-11-27",
+    1025.0,
+    1000.0
+   ],
+   [
+    "2022-02-28",
+    1.0,
+    6.0
+   ]
+  ],
+  "GLAD": [
+   [
+    "2024-04-05",
+    1.0,
+    2.0
+   ]
+  ],
+  "ICMB": [
+   [
+    "2020-06-18",
+    1007.0,
+    1000.0
+   ]
+  ],
+  "MFIC": [
+   [
+    "2018-12-03",
+    1.0,
+    3.0
+   ]
+  ],
+  "MSIF": [
+   [
+    "2025-01-28",
+    1.0,
+    2.0
+   ]
+  ],
+  "NEWT": [
+   [
+    "2014-10-23",
+    1.0,
+    5.0
+   ]
+  ],
+  "OCSL": [
+   [
+    "2023-01-23",
+    1.0,
+    3.0
+   ]
+  ],
+  "PFX": [
+   [
+    "2020-07-27",
+    1.0,
+    20.0
+   ]
+  ],
+  "RAND": [
+   [
+    "1986-12-16",
+    4.0,
+    1.0
+   ],
+   [
+    "1992-06-08",
+    5.0,
+    4.0
+   ],
+   [
+    "1993-06-16",
+    5.0,
+    4.0
+   ],
+   [
+    "1994-06-20",
+    5.0,
+    4.0
+   ],
+   [
+    "1995-06-19",
+    5.0,
+    4.0
+   ],
+   [
+    "2020-05-22",
+    1.0,
+    9.0
+   ]
+  ],
+  "SAR": [
+   [
+    "2010-08-13",
+    1.0,
+    10.0
+   ]
+  ],
+  "SCM": [
+   [
+    "2014-01-13",
+    10043.0,
+    10000.0
+   ]
+  ]
+ },
+ "no_price": [
+  "BKCC",
+  "FCRD",
+  "LRFC",
+  "MRCC",
+  "OBDE"
+ ],
+ "no_dividends": [
+  "EQS",
+  "RVII"
+ ],
+ "nav_points": 1421,
+ "nav_first_published_vs_latest_restated_over_2pct": [
+  [
+   "GLAD",
+   "2022-12-31",
+   18.12,
+   9.06
+  ],
+  [
+   "ICMB",
+   "2025-09-30",
+   5.04,
+   4.85
+  ],
+  [
+   "ICMB",
+   "2025-12-31",
+   4.25,
+   4.03
+  ],
+  [
+   "PNNT",
+   "2024-06-30",
+   7.52,
+   7.36
+  ],
+  [
+   "SVVC",
+   "2023-03-31",
+   3.75,
+   0.18
+  ]
+ ],
+ "members_without_nav": []
+}

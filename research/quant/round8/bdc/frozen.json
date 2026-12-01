@@ -55,5 +55,15 @@
   "D0": "2022-03-20",
   "D0_note": "the first scheduled decision (Mar 20, 2022 -> Mar 21, the first trading day) at which >= 80% of listed BDCs had their latest report's NAV in the data (54 of 57), from filing dates only",
   "nav_cutoff": "2026-09-30",
-  "nav_cutoff_note": "the last quarter end with published NAVs; own-NAV comparisons stop at this month end"
+  "nav_cutoff_note": "the last quarter end with published NAVs; own-NAV comparisons stop at this month end",
+  "extra_splits_note": "Splits missing from Yahoo (they came before its price history starts), found from the NAV filings (PLAN.md section 11): MSIF's NAV per share for every period before 2025 is about half in filings up to Nov 2024 and doubled in filings from Mar 2025 (a 1-for-2 reverse split before its Jan 29, 2025 listing; its prices all come after it).",
+  "extra_splits": {
+    "MSIF": [
+      [
+        "2025-01-28",
+        1.0,
+        2.0
+      ]
+    ]
+  }
 }

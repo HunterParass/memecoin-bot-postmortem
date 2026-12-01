@@ -131,9 +131,22 @@ def main(root):
                 j = np.searchsorted(days, d)
                 if days[0] <= d and j < T:
                     DIV[i, j] += a
-            split_list[t] = yh["split"]
-            for d, num_, den in yh["split"]:
+        # splits Yahoo does not list (before its history starts), found from the NAV filings: frozen.json
+        extra = [tuple(x[:3]) for x in json.load(open(os.path.join(HERE, "frozen.json")))["extra_splits"].get(t, [])]
+        split_list[t] = sorted((yh["split"] if yh else []) + extra)
+        if yh or extra:
+            for d, num_, den in split_list[t]:
                 SF[i, np.array(days) < d] *= num_ / den      # adjusted price -> as traded before the split
+        # regular trading starts on the first day from which it trades on at least 50 of the next 63 days
+        # (Nasdaq shows placeholder prices without volume before some listings, e.g. MSIF in 2023 - 2024)
+        trd = (~np.isnan(P[i]) & (DV[i] > 0)).astype(int)
+        run = np.convolve(trd, np.ones(63, int), "full")[62:62 + T]   # days traded in [j, j + 63)
+        start = np.nonzero((run >= 50) & (trd > 0))[0]
+        if len(start) and start[0] > 0 and np.any(~np.isnan(P[i, :start[0]])):
+            checks.setdefault("trimmed_before_regular_trading", {})[t] = [days[int(np.nonzero(~np.isnan(P[i]))[0][0])],
+                                                                         days[start[0]]]
+            P[i, :start[0]] = np.nan
+            DV[i, :start[0]] = 0.0
         has = np.nonzero(~np.isnan(P[i]))[0]
         if len(has):   # a member from its first price, or from becoming a BDC if that came later
             mfrom[i] = max(has[0], int(np.searchsorted(days, r["bdc_from"])) if r["bdc_from"] else 0)
@@ -155,27 +168,32 @@ def main(root):
         reports[c] = sorted([e, v[0]] for e, v in rmap.items())
         sp = split_list.get(r["ticker"], [])
 
-        def basis(filed):
+        def basis(after):
             f = 1.0
             for d, num_, den in sp:
-                if d > filed:
+                if d > after:
                     f *= den / num_
             return f
         rows = []
         for p in pts:
             if p["cik"] != c:
                 continue
-            v = float(p["nav"]) * basis(p["nav_filed"])
-            v1 = float(p["nav_first"]) * basis(p["nav_first_filed"])
-            if abs(v1 / v - 1) > 0.02:
-                basis_mismatch.append([r["ticker"], p["period_end"], round(v, 4), round(v1, 4)])
-            # the matching report's period end (NAV dates can differ from report dates by up to 3 days)
+            # The NAV as first published (later restatements are ignored), on today's share basis. Its basis is
+            # the period end's unless the company restated it for a split made before that first filing; the
+            # latest filing (restated for every earlier split) decides which.
             e = p["period_end"]
+            v_first = float(p["nav_first"])
+            ref = float(p["nav"]) * basis(p["nav_filed"])
+            cands = [v_first * basis(e), v_first * basis(p["nav_first_filed"])]
+            v = min(cands, key=lambda x: abs(np.log(x / ref)))
+            if abs(v / ref - 1) > 0.02:
+                basis_mismatch.append([r["ticker"], e, round(v, 4), round(ref, 4)])
+            # the matching report's period end (NAV dates can differ from report dates by up to 3 days)
             m = [x for x, _ in reports[c] if abs((dt.date.fromisoformat(x) - dt.date.fromisoformat(e)).days) <= 3]
             rows.append([m[0] if m else e, v, p["published"], p["kind"]])
         navs_out[c] = sorted(rows)
     checks["nav_points"] = sum(len(v) for v in navs_out.values())
-    checks["nav_first_vs_latest_over_2pct"] = basis_mismatch
+    checks["nav_first_published_vs_latest_restated_over_2pct"] = basis_mismatch
     checks["members_without_nav"] = [r["ticker"] for r in uni if not navs_out.get(r["cik"])]
 
     # ---- T-bills (13-week coupon equivalent, daily accrual) and SPY ----
