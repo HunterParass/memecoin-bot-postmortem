@@ -114,7 +114,8 @@ def main():
             L.append(f"| {name} | {lab} | {x['windows']} | {pp(x['share_up'], 0)} | {pct(x['mean'], 2)} | "
                      f"{pct(x['median'], 2)} | {pct(x['average_same_length'], 2)} | {p(x['p_two_sided_vs_average'])} | "
                      f"{x['first']} - {x['last']} |")
-    L.append("")
+    L += ["", "The 1977-2026 rows begin on Jan 3, 1977 (that window starts there), so their first Santa window holds "
+          "only January's first 2 days and their first T5 window only January.", ""]
 
     L += ["## 6. Average return by calendar month (simple monthly returns)", "",
           "\"early\" = before the split, \"late\" = from the split on (crypto: the scored years Dec 2021 - Nov 2026; "
@@ -163,7 +164,8 @@ def main():
              f"the Treasury 4-week rate: mean gap {f['rf_vs_treasury_4wk']['mean_abs_gap_pct_a_year']:.2f} points a "
              f"year over {f['rf_vs_treasury_4wk']['months']} months; cash after Ken French's last month (% a year): "
              + ", ".join(f"{k} {v:.2f}" for k, v in f["cash_after_french"].items()) + ".")
-    L.append(f"- Data rules failed: {', '.join(CH['fails']) or 'none'}.")
+    L.append(f"- Data rules failed: {', '.join(CH['fails']) or 'none'} (investigated: a reference rate vs a last "
+             "trade, and USDT off $1 in 2017-2019; method unchanged, see PLAN.md's Amendments).")
     open(os.path.join(HERE, "TABLES.md"), "w").write("\n".join(L) + "\n")
     print("TABLES.md written")
 
