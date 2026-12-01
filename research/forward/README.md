@@ -14,10 +14,11 @@ httpx, solders) and `-I`. Downloads go to `$FORWARD_SCRATCH` (set it to the sess
 | USHOURS | 2026-12-01 to 2027-12-01 | `--read interim` 2027-06-08 | `--read final` **2027-12-08** | `$PY -I read.py --read final` | beats holding the BTC perpetual on return and Sharpe, P < 0.05 each; both random-hours nulls P < 0.05 |
 | TREND | from 2026-12-01 (7 years) | `--read 1` ... `--read 6`: Dec 10 of 2027 ... 2032 | `--read final` **2033-12-10** | `$PY -I read.py --read final` | per rule: smaller worst fall than holding, P_dd = max(bootstrap, random timing) < 0.025 |
 | CEF | decisions from the Dec 2026 month end; 120 holding months | `--read 1` ... `--read 9`: Jan 20 of 2028 ... 2036 | `--read 10` **2037-01-20** | `$PY -I read.py --read 10` | beats the basket and own NAV, P < 0.05 each; < 5% of random portfolios as good |
+| MOMLS | weekly from Monday 2026-12-07 (whole weeks ending by Nov 30) | `--read 1` 2027-12-10 (51 weeks, to 2027-11-29) | `--read final` **2028-12-10** (103 weeks, to 2028-11-27) | `$PY -I read.py --read final` (1-2 hours of downloads) | beats T-bills, P < 0.05 (weekly block bootstrap; uncentred position reported); beats same-turnover random long/short picks, P < 0.05; futility stop at read 1 |
 
 Interim reads only print "no early claim" unless every part passes at P < 0.001 (or a stop rule hits: SHORTNEW
-only). Before a read, check the register's Amendments table; after it, record the verdict in research/STATUS.md and
-tell the owner in one plain sentence (REGISTER.md says what a pass and a fail mean).
+and MOMLS). Before a read, check the register's Amendments table; after it, record the verdict in research/STATUS.md
+and tell the owner in one plain sentence (REGISTER.md says what a pass and a fail mean).
 
 ## The CEF monthly recorder (the only recurring job)
 
@@ -52,10 +53,13 @@ Rule 3's dead funds vanish from free data within weeks, so the CEF test needs a 
 | USHOURS | `selftest.py` | `validate.py --raw R` | `power.py --raw R` |
 | TREND | `selftest.py` | `validate.py --raw R` | `power.py --raw R` |
 | CEF | `selftest.py` | `validate.py` (the first snapshot: counts, the panel, the Oct 29, 2026 discounts; no return) | from round8/leads_sens |
+| MOMLS | `selftest.py` | `validate.py --raw R` (mlquant's daily momentum baseline on Jan 2021 - Jul 2024, and the registered rule on Jun 2020 - Jul 2024; nothing from Aug 2024 on) | `power.py --raw R` |
 
 Results of each are in its folder (`validation.json`, `power.json`) and summarised in REGISTER.md.
 
 ## Files (frozen; SHA-256 at registration)
+
+The `momls/` files were registered later on Dec 1, 2026, in commit 95bd749.
 
 | File | SHA-256 (first 16 hex) |
 |---|---|
@@ -70,6 +74,10 @@ Results of each are in its folder (`validation.json`, `power.json`) and summaris
 | `cef/universe.py` | `aac6f408c9c4bf84` |
 | `cef/validate.py` | `47621169a9056b1b` |
 | `fwcommon.py` | `baefaf51d44ecbf3` |
+| `momls/power.py` | `95b4428a495eb5e0` |
+| `momls/read.py` | `59df3864cf008dba` |
+| `momls/selftest.py` | `c4a446a0922794ec` |
+| `momls/validate.py` | `1941396b525a90ac` |
 | `shortnew/blinding.json` | `ab8b09149866fdd6` |
 | `shortnew/blinding.py` | `70a85528ca08efa4` |
 | `shortnew/common.py` | `a122ebbcabf17684` |
