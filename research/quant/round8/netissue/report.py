@@ -97,7 +97,8 @@ def main():
                                  p0(x['null_position']), 'yes' if all(x['pass_parts'].values()) else 'no'])
                 else:
                     rows.append([v, kind, p0(x['rule']['cagr']), f"${x['rule']['end_2000']:,.0f}",
-                                 pct(x['vs_ew']['gap_year']), f"{x['vs_ew']['p']:.3f}", f"{x['vs_ew']['p_centred']:.3f}",
+                                 pct(x['vs_ew']['gap_year']), f"{x['vs_ew']['p']:.3f}",
+                                 f"{x['vs_ew']['p_centred']:.3f}",
                                  pct(x['vs_spy']['gap_year']), f"{x['vs_spy']['p']:.3f}", pct(x['null_median_year']),
                                  p0(x['null_position']), 'yes' if all(x['pass_parts'].values()) else 'no'])
         L += [table(['rule', 'returns', 'a year', '$2,000 became', 'gap to EW pool (L-S: spread)', 'P', 'P centred',
