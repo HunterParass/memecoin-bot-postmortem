@@ -1,0 +1,26 @@
+{
+ "kalshi_day": {
+  "tradable_brackets": 13961,
+  "median_spread": 0.01999999999999999,
+  "mean_spread": 0.03923286297543156,
+  "median_fee_share_of_price": 0.050202839756592295
+ },
+ "kalshi_eve": {
+  "tradable_brackets": 17031,
+  "median_spread": 0.010000000000000009,
+  "mean_spread": 0.03563032117902648,
+  "median_fee_share_of_price": 0.0532128514056225
+ },
+ "poly_test_brier": {
+  "n": 2651,
+  "market_mid": 0.05141918841946393,
+  "forecast": 0.06365694874029576
+ },
+ "kalshi_books_today": {
+  "markets_with_ask_5_to_95c": 74,
+  "median_contracts_at_best_ask": 25.5,
+  "median_dollars_at_best_ask": 5.68,
+  "q25_dollars_at_best_ask": 1.8900000000000001,
+  "median_spread": 0.02000000000000003
+ }
+}
