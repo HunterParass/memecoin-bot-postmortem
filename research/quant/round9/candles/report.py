@@ -32,7 +32,7 @@ def load(name):
 
 
 def pattern_rows(tab, cost):
-    out = ["| Pattern | Dir | Signals | Per coin-year | " + " | ".join(
+    out = ["| Pattern | Dir | Signals | Per asset-year | " + " | ".join(
         f"Hit {h} bar{'s' if h != '1' else ''} (base)" for h in H_SHOW) + " | Excess over drift, 5 bars (SE) | "
         "Net per trade, 5 bars |", "|---|---|---|---|" + "---|" * len(H_SHOW) + "---|---|"]
     for p in K.ALL:
