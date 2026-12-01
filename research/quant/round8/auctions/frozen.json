@@ -1,0 +1,100 @@
+{
+ "frozen": {
+  "A1": {
+   "name": "IEF after 10-year auctions",
+   "fund": "IEF",
+   "auctions": [
+    10
+   ],
+   "prm": {
+    "e": 0,
+    "N": 5
+   },
+   "fit_growth": 0.023837866388333323,
+   "default": {
+    "e": 0,
+    "N": 5
+   }
+  },
+  "A2": {
+   "name": "TLT after 20/30-year auctions",
+   "fund": "TLT",
+   "auctions": [
+    20,
+    30
+   ],
+   "prm": {
+    "e": 0,
+    "N": 5
+   },
+   "fit_growth": 0.03918465104502709,
+   "default": {
+    "e": 0,
+    "N": 5
+   }
+  },
+  "A3": {
+   "name": "IEF after any coupon auction",
+   "fund": "IEF",
+   "auctions": [
+    2,
+    3,
+    5,
+    7,
+    10,
+    20,
+    30
+   ],
+   "prm": {
+    "e": 0,
+    "N": 5
+   },
+   "fit_growth": 0.046359463810798314,
+   "default": {
+    "e": 0,
+    "N": 5
+   }
+  },
+  "A4": {
+   "name": "IEF, out before 10-year auctions",
+   "fund": "IEF",
+   "auctions": [
+    10
+   ],
+   "prm": {
+    "M": 1
+   },
+   "fit_growth": 0.03619739818402714,
+   "default": {
+    "M": 5
+   }
+  },
+  "A5": {
+   "name": "IEF by net auction supply",
+   "fund": "IEF",
+   "auctions": [
+    2,
+    3,
+    5,
+    7,
+    10,
+    20,
+    30
+   ],
+   "prm": {
+    "h": 5
+   },
+   "fit_growth": 0.0453409474669264,
+   "default": {
+    "h": 5
+   }
+  }
+ },
+ "cost": 0.0002,
+ "score": [
+  "2019-01-02",
+  "2026-11-30"
+ ],
+ "seed": 20261201,
+ "draws": 10000
+}
