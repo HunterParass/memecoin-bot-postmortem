@@ -271,6 +271,7 @@ def event_path(a, terms, x, lo, hi, k=5):
     rows = {}
     for j in range(-k, k + 1):
         w = np.array([v[i + j] for i in idx if 0 <= i + j < len(v)])
+        w = w[np.isfinite(w)]   # days outside the period are NaN
         rows[j] = dict(mean_bp=float(w.mean() * 1e4), se_bp=float(w.std(ddof=1) / np.sqrt(len(w)) * 1e4),
                        n=int(len(w)))
     return rows
