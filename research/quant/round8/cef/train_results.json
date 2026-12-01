@@ -1,0 +1,339 @@
+{
+ "common_first_decision": "2003-01-31",
+ "fit_last_decision": "2016-11-30",
+ "L": {
+  "6": {
+   "rule1_equity": {
+    "first_hold_end": "2003-02-28",
+    "months": 167,
+    "mean_excess_vs_basket_a_year": 0.01346627366620234,
+    "p_vs_basket": 0.17018298170182983,
+    "mean_excess_vs_own_nav_a_year": 0.01986584092836613,
+    "p_vs_own_nav": 0.12588741125887412,
+    "rule": {
+     "a_year": 0.10962680300448469,
+     "end_2000": 8506.333205608204,
+     "sharpe": 0.6223947072606991,
+     "worst_fall": -0.5666051724450518,
+     "months": 167
+    },
+    "basket": {
+     "a_year": 0.09578809538560362,
+     "end_2000": 7143.179094571546,
+     "sharpe": 0.5631865506063334,
+     "worst_fall": -0.5379266672533922,
+     "months": 167
+    },
+    "turnover_a_year": 6.801628106052712,
+    "cost_a_year": 0.044243883491243134,
+    "avg_count": 10.0
+   },
+   "rule2_bond": {
+    "first_hold_end": "2003-02-28",
+    "months": 167,
+    "mean_excess_vs_basket_a_year": 0.008914932926517035,
+    "p_vs_basket": 0.30016998300169984,
+    "mean_excess_vs_own_nav_a_year": 0.012733632531961747,
+    "p_vs_own_nav": 0.2723727627237276,
+    "rule": {
+     "a_year": 0.07614865688290218,
+     "end_2000": 5553.742313499112,
+     "sharpe": 0.5246454720840826,
+     "worst_fall": -0.3209110365596983,
+     "months": 167
+    },
+    "basket": {
+     "a_year": 0.06959210244675984,
+     "end_2000": 5100.934801846921,
+     "sharpe": 0.566071033018984,
+     "worst_fall": -0.3388359705113677,
+     "months": 167
+    },
+    "turnover_a_year": 7.907195279712384,
+    "cost_a_year": 0.057398279123633086,
+    "avg_count": 10.0
+   },
+   "score_avg_monthly_excess": 0.0009325502746966407
+  },
+  "12": {
+   "rule1_equity": {
+    "first_hold_end": "2003-02-28",
+    "months": 167,
+    "mean_excess_vs_basket_a_year": 0.008922967847732562,
+    "p_vs_basket": 0.24527547245275472,
+    "mean_excess_vs_own_nav_a_year": 0.024769278297297213,
+    "p_vs_own_nav": 0.042995700429957005,
+    "rule": {
+     "a_year": 0.10331641636146593,
+     "end_2000": 7857.289910619598,
+     "sharpe": 0.5777742093361373,
+     "worst_fall": -0.5799176657305262,
+     "months": 167
+    },
+    "basket": {
+     "a_year": 0.09578809538560362,
+     "end_2000": 7143.179094571546,
+     "sharpe": 0.5631865506063334,
+     "worst_fall": -0.5379266672533922,
+     "months": 167
+    },
+    "turnover_a_year": 5.411143811328741,
+    "cost_a_year": 0.036320900436618744,
+    "avg_count": 10.0
+   },
+   "rule2_bond": {
+    "first_hold_end": "2003-02-28",
+    "months": 167,
+    "mean_excess_vs_basket_a_year": 0.012265221658878243,
+    "p_vs_basket": 0.27977202279772023,
+    "mean_excess_vs_own_nav_a_year": 0.03078443819648533,
+    "p_vs_own_nav": 0.11148885111488852,
+    "rule": {
+     "a_year": 0.07925147993683379,
+     "end_2000": 5780.786295409439,
+     "sharpe": 0.5378455127023223,
+     "worst_fall": -0.3502515427935945,
+     "months": 167
+    },
+    "basket": {
+     "a_year": 0.06959210244675984,
+     "end_2000": 5100.934801846921,
+     "sharpe": 0.566071033018984,
+     "worst_fall": -0.3388359705113677,
+     "months": 167
+    },
+    "turnover_a_year": 6.6564013475638895,
+    "cost_a_year": 0.048097019959885426,
+    "avg_count": 10.0
+   },
+   "score_avg_monthly_excess": 0.0008828412294421169
+  },
+  "36": {
+   "rule1_equity": {
+    "first_hold_end": "2003-02-28",
+    "months": 167,
+    "mean_excess_vs_basket_a_year": 0.023480348674685604,
+    "p_vs_basket": 0.0226977302269773,
+    "mean_excess_vs_own_nav_a_year": 0.03718020857404624,
+    "p_vs_own_nav": 0.006199380061993801,
+    "rule": {
+     "a_year": 0.12068992679280743,
+     "end_2000": 9765.686163220898,
+     "sharpe": 0.6824460784398383,
+     "worst_fall": -0.507363993456135,
+     "months": 167
+    },
+    "basket": {
+     "a_year": 0.09578809538560362,
+     "end_2000": 7143.179094571546,
+     "sharpe": 0.5631865506063334,
+     "worst_fall": -0.5379266672533922,
+     "months": 167
+    },
+    "turnover_a_year": 3.3784791999250583,
+    "cost_a_year": 0.02310876557714056,
+    "avg_count": 10.0
+   },
+   "rule2_bond": {
+    "first_hold_end": "2003-02-28",
+    "months": 167,
+    "mean_excess_vs_basket_a_year": 0.023119046160281438,
+    "p_vs_basket": 0.09449055094490551,
+    "mean_excess_vs_own_nav_a_year": 0.04011521194967643,
+    "p_vs_own_nav": 0.028397160283971604,
+    "rule": {
+     "a_year": 0.09220400801856954,
+     "end_2000": 6824.812713930946,
+     "sharpe": 0.6623026960784887,
+     "worst_fall": -0.3099409361236509,
+     "months": 167
+    },
+    "basket": {
+     "a_year": 0.06959210244675984,
+     "end_2000": 5100.934801846921,
+     "sharpe": 0.566071033018984,
+     "worst_fall": -0.3388359705113677,
+     "months": 167
+    },
+    "turnover_a_year": 4.720863266915188,
+    "cost_a_year": 0.03491551476306967,
+    "avg_count": 10.0
+   },
+   "score_avg_monthly_excess": 0.0019416414514569602
+  }
+ },
+ "H": {
+  "6": {
+   "first_decision": "2001-05-31",
+   "months": 187,
+   "mean_excess_vs_basket_a_year": 0.021904959126629917,
+   "p_vs_basket": 0.2221777822217778,
+   "months_with_targets": 138,
+   "avg_targets_when_any": 2.239130434782609,
+   "rule": {
+    "a_year": 0.08297578718421605,
+    "end_2000": 6926.366508706455,
+    "sharpe": 0.4523276331451454,
+    "worst_fall": -0.3935167731661744,
+    "months": 187
+   }
+  },
+  "12": {
+   "first_decision": "2001-05-31",
+   "months": 187,
+   "mean_excess_vs_basket_a_year": 0.028722409953693816,
+   "p_vs_basket": 0.1548845115488451,
+   "months_with_targets": 168,
+   "avg_targets_when_any": 3.4642857142857144,
+   "rule": {
+    "a_year": 0.09108979211322943,
+    "end_2000": 7780.771709530802,
+    "sharpe": 0.49874454598154,
+    "worst_fall": -0.41728255777771717,
+    "months": 187
+   }
+  }
+ },
+ "rule3_abs": {
+  "first_hold_end": "2003-02-28",
+  "months": 167,
+  "mean_excess_vs_basket_a_year": 0.0758152907772816,
+  "p_vs_basket": 0.0015998400159984002,
+  "mean_excess_vs_own_nav_a_year": 0.06360357371157704,
+  "p_vs_own_nav": 0.0010998900109989002,
+  "rule": {
+   "a_year": 0.15263901417513082,
+   "end_2000": 14440.934598449314,
+   "sharpe": 0.8277038694186138,
+   "worst_fall": -0.44926540184410213,
+   "months": 167
+  },
+  "basket": {
+   "a_year": 0.07743532699513955,
+   "end_2000": 5646.868620502224,
+   "sharpe": 0.5694613876709065,
+   "worst_fall": -0.4238922711768901,
+   "months": 167
+  },
+  "turnover_a_year": 3.3952857884050203,
+  "cost_a_year": 0.02285679776249206,
+  "avg_count": 10.0
+ },
+ "rule5_decile_with_chosen_L": {
+  "first_hold_end": "2003-02-28",
+  "months": 167,
+  "mean_excess_vs_basket_a_year": 0.038340330220727976,
+  "p_vs_basket": 0.0221977802219778,
+  "mean_excess_vs_own_nav_a_year": 0.04655535314804819,
+  "p_vs_own_nav": 0.0163983601639836,
+  "rule": {
+   "a_year": 0.11521847833828658,
+   "end_2000": 9122.686005229049,
+   "sharpe": 0.7157526425905885,
+   "worst_fall": -0.38818422143820264,
+   "months": 167
+  },
+  "basket": {
+   "a_year": 0.07743532699513955,
+   "end_2000": 5646.868620502224,
+   "sharpe": 0.5694613876709065,
+   "worst_fall": -0.4238922711768901,
+   "months": 167
+  },
+  "turnover_a_year": 4.605769461157841,
+  "cost_a_year": 0.033507593187159755,
+  "avg_count": 17.119760479041915
+ },
+ "chosen": {
+  "L": 36,
+  "H": 12
+ },
+ "eligible_counts_at_fit_decisions": {
+  "2000-01-31": {
+   "equity": 0,
+   "bond": 0,
+   "all": 0
+  },
+  "2001-01-31": {
+   "equity": 16,
+   "bond": 41,
+   "all": 61
+  },
+  "2002-01-31": {
+   "equity": 16,
+   "bond": 40,
+   "all": 59
+  },
+  "2003-01-31": {
+   "equity": 17,
+   "bond": 45,
+   "all": 67
+  },
+  "2004-01-30": {
+   "equity": 20,
+   "bond": 71,
+   "all": 105
+  },
+  "2005-01-31": {
+   "equity": 32,
+   "bond": 80,
+   "all": 129
+  },
+  "2006-01-31": {
+   "equity": 47,
+   "bond": 88,
+   "all": 156
+  },
+  "2007-01-31": {
+   "equity": 54,
+   "bond": 87,
+   "all": 163
+  },
+  "2008-01-31": {
+   "equity": 66,
+   "bond": 103,
+   "all": 195
+  },
+  "2009-01-30": {
+   "equity": 65,
+   "bond": 103,
+   "all": 194
+  },
+  "2010-01-29": {
+   "equity": 67,
+   "bond": 105,
+   "all": 198
+  },
+  "2011-01-31": {
+   "equity": 69,
+   "bond": 114,
+   "all": 209
+  },
+  "2012-01-31": {
+   "equity": 74,
+   "bond": 118,
+   "all": 219
+  },
+  "2013-01-31": {
+   "equity": 76,
+   "bond": 124,
+   "all": 228
+  },
+  "2014-01-31": {
+   "equity": 81,
+   "bond": 136,
+   "all": 250
+  },
+  "2015-01-30": {
+   "equity": 85,
+   "bond": 137,
+   "all": 255
+  },
+  "2016-01-29": {
+   "equity": 86,
+   "bond": 136,
+   "all": 257
+  }
+ },
+ "run_at": "2026-12-01 00:28 UTC"
+}
