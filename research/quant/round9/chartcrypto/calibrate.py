@@ -16,6 +16,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                      # -I leaves the script's folder off the path; this folder is ours
 import patterns as P  # noqa: E402
+
 LMW_GBM = {"HS": 577, "IHS": 578, "BTOP": 1227, "BBOT": 1028, "TTOP": 1049, "TBOT": 1176, "RTOP": 122, "RBOT": 113,
            "DTOP": 535, "DBOT": 574}
 LMW_N = 423_556

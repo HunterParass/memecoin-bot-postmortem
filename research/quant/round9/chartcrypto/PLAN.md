@@ -239,3 +239,9 @@ NYSE/AMEX) but did not test trading profits.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 14:30 | **Data end, by the rule of section 1:** BTCUSDT's 2026-11 monthly file did not exist yet (HTTP 404 on a header request), so the data end is **2026-10-31** and the scored period is Dec 1, 2023 - Oct 31, 2026 (35 months). | Yes. |
+| Dec 1, 14:31 | **Bug fix, listing:** newer archive entries carry extra checksum fields, so the first listing stopped at 2025-01 for every pair; the key pattern was fixed and the listing redone before any download. | Yes. |
+| Dec 1, 15:21 | **Bug fix, downloads:** four ranking files of pairs with non-ASCII tickers (two Chinese-named BNB-chain meme coins) failed because the URL was not encoded; fixed and fetched; the universe was rebuilt. | Yes: names and ranking-month volumes only. |
+| Dec 1, 15:22 | **Stablecoin safety net triggered as planned:** the pair "U" (closes all within 0.97-1.03 in its ranking months) was dropped in Q2-Q4 2026. | Yes: only the 0.97-1.03 check. |
+| Dec 1, 15:22 | **New exclusion: tokenized stocks and ETFs.** In 2025-26 Binance listed stock and ETF tokens with a "B" suffix (AAPLB, NVDAB, SPYB, TQQQB, CRCLB, SNDKB, SPCXB...); three reached the top 50 in 2026. They are not crypto coins, so every USDT pair whose base ends in "B" and first appears in the archive in 2025-06 or later is not eligible (105 pairs; all look like stock or ETF tickers). The next pairs by volume fill their places. | Yes: names and ranking-month volumes only; no 4h file had been read. |
+| Dec 1, 15:22 | **Note, not a change:** two Chinese-named BNB-chain meme coins (launched on four.meme, not pump.fun) are members in Q3 and Q4 2026; they stay, by the rules. Three tickers are masked as MASKED1-3. | - |
