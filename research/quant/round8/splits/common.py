@@ -3,6 +3,7 @@ import csv
 import gzip
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -72,6 +73,19 @@ def get_gz(url, path_gz, **kw):
         os.replace(path_gz + '.part', path_gz)
         os.remove(raw)
     return code
+
+
+BAD_DESC = re.compile(r'DISCUSSION AND ANALYSIS|DISCUSSION & ANALYSIS|MD&A|MD&AMP;A|FINANCIAL STATEMENTS|ANNUAL REPORT|'
+                      r'\bARS\b|SUPPLEMENT|PRESENTATION|SLIDES|TRANSCRIPT|SELECTED FINANCIAL', re.I)
+
+
+def doc_ok(form, file_type, desc):
+    """PLAN.md section 3: a form 8-K whose matched document is the 8-K itself or an exhibit 99, and not a restated
+    MD&A, financial statements, annual report, supplement, presentation, slides or transcript."""
+    ft = (file_type or '').upper().strip()
+    if form != '8-K' or not (ft == '8-K' or ft.startswith('EX-99')):
+        return False
+    return not BAD_DESC.search(desc or '')
 
 
 def query_from_file(path):

@@ -11,7 +11,7 @@ later work (e.g. Boehme & Danielsen 2007) says much of it is gone. Ikenberry, La
 about +12% over 4 years after buyback announcements (1980-1990); Fu & Huang (2016) report that the drift
 disappeared after 2003.
 
-Written at about 01:30 UTC on Dec 1, 2026, before any price history was downloaded and before any return was
+Written at about 00:50 UTC on Dec 1, 2026 (committed 00:55), before any price history was downloaded and before any return was
 computed. Seen so far (formats and filing metadata only, no price, no return): EDGAR full-text search answers the
 generic User-Agent, supports exact phrases, OR between phrases, one required wildcard term and a list of CIKs, and
 covers 2001 onward; its hits give the filing date, form, 8-K items, exhibit type and description, never the text
@@ -198,3 +198,6 @@ fitted.
 
 | When (UTC) | What changed | Before any of its data was read? |
 |---|---|---|
+| Dec 1 ~01:00 | **Typo fixed:** the header said the plan was written "about 01:30 UTC"; it was written about 00:50 and committed at 00:55 (the commit time is the record). | Yes: no data yet. |
+| Dec 1 ~01:05 | **Split search done in batches, same result:** instead of one search per split over its own window, one search per 25 companies over 2003-07 to Nov 2026 (the same phrases and form), then the same 200-day window and document filter applied offline (`fetch_fts_split.py`). It gives the same filings with fewer requests, and could start while Yahoo was refusing requests. | Yes: no split hit had been looked at. |
+| Dec 1 ~01:08 | **1. Buyback size tags also under the `srt` namespace.** The first XBRL download had authorised-amount facts for about 130 companies a year in 2011-2023, 41 in 2024 and none after. Lowe's file showed why: from the 2023 taxonomy the same tag (`StockRepurchaseProgramAuthorizedAmount1`, and the share-count tag) is filed under `srt`, not `us-gaap`. Both namespaces are now pooled (the XBRL facts are downloaded again). | Yes: only fact counts by year and one company's tag list were looked at; no price or return. |
