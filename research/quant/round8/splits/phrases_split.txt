@@ -1,0 +1,8 @@
+# Query for a forward stock split announcement (EDGAR full-text search). Quoted lines are alternatives.
+"stock split"
+"for one split"
+"for 1 split"
+"split of its common stock"
+"split of the company's common stock"
+"split of our common stock"
+"share split"

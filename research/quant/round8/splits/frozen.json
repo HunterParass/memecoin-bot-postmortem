@@ -1,0 +1,11 @@
+{
+ "X_percent_of_market_value": 0.5,
+ "k": 5,
+ "bar": "both means > 0, each P < 0.01",
+ "events_csv_sha256_16": "6bf858b670ba977c",
+ "code_sha256_16": {
+  "core.py": "65cbc0d8ee30ed2d",
+  "analysis.py": "e10d8b9fcb16f66d",
+  "events.py": "2d323d4f0637accd"
+ }
+}

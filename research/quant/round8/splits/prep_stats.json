@@ -1,0 +1,32 @@
+{
+ "calendar": [
+  "2003-01-02",
+  "2026-11-27",
+  6015
+ ],
+ "companies_with_prices": 620,
+ "companies_without_prices": 1,
+ "member_days_without_prices_share": 0.0009,
+ "no_price": [
+  [
+   "0001013462",
+   "ANSS",
+   2031
+  ]
+ ],
+ "stitch_cuts": [],
+ "industries": {
+  "Money": 119,
+  "BusEq": 113,
+  "Other": 87,
+  "Manuf": 64,
+  "Shops": 55,
+  "Hlth": 46,
+  "NoDur": 38,
+  "Utils": 34,
+  "Enrgy": 22,
+  "Chems": 21,
+  "Durbl": 11,
+  "Telcm": 10
+ }
+}
