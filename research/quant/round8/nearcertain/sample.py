@@ -1,13 +1,15 @@
 """Draw the stratified sample of Polymarket markets (PLAN.md section 3) from the listing; reads no price.
 
-    python -I sample.py --list <poly_list> --out <scratch>/sample_fit.jsonl --period fit  [--through 2025-12-08]
+    python -I sample.py --list <poly_list> --out <scratch>/sample_fit.jsonl --period fit  [--months 2024-01:2024-10]
     python -I sample.py --list <poly_list> --out <scratch>/sample_test.jsonl --period test
 
-Strata = month of resolution (closedTime) x category. Within a stratum: random order (seed), at most 2 markets a
-Gamma event, quota 50 (fit) or 100 (test). Output order is round-robin over the strata (rank 0 of every stratum,
-then rank 1, ...), so a download that stops early still leaves a balanced sample. Writes <out> and <out>.counts.json
-(the frame's size by stratum, for weighting). Left out: the intraday recurring price series, markets with no
-closedTime, and markets that closed more than 7 days before their scheduled end (no trade can fall in any window).
+Strata = month of resolution (closedTime) x category (--months limits it to a range of months; each stratum has
+its own seeded generator, so drawing months in parts gives the same markets as drawing them at once). Within a
+stratum: random order (seed), at most 2 markets a Gamma event, quota 50 (fit) or 100 (test). Output order is
+round-robin over the strata (rank 0 of every stratum, then rank 1, ...), so a download that stops early still leaves
+a balanced sample. Writes <out> and <out>.counts.json (the frame's size by stratum, for weighting). Left out: the
+intraday recurring price series, markets with no closedTime, and markets that closed more than 7 days before their
+scheduled end (no trade can fall in any window).
 """
 import argparse
 import glob
@@ -30,7 +32,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--period", choices=["fit", "test"], required=True)
     ap.add_argument("--quota", type=int, default=None)
+    ap.add_argument("--months", default=None, help="only these resolution months, e.g. 2024-01:2024-10 (inclusive)")
     a = ap.parse_args()
+    m_lo, m_hi = a.months.split(":") if a.months else ("0000-00", "9999-99")
     quota = a.quota or (50 if a.period == "fit" else 100)
     lo, hi = (FRAME_START, SPLIT) if a.period == "fit" else (SPLIT, TEST_END)
     why = defaultdict(int)
@@ -55,12 +59,13 @@ def main():
                 why["closed >7 days before scheduled end"] += 1
                 continue
             month = datetime.fromtimestamp(c, timezone.utc).strftime("%Y-%m")
+            if not (m_lo <= month <= m_hi):
+                continue
             strata[(month, category(m.get("tags")))].append(m)
-    rng = random.Random(SEED)
     picked, counts = {}, {}
     for key in sorted(strata):
         ms = sorted(strata[key], key=lambda m: m["id"])
-        rng.shuffle(ms)
+        random.Random(f"{SEED}|{key[0]}|{key[1]}").shuffle(ms)  # one generator a stratum: subsets draw the same
         per_event, out = defaultdict(int), []
         for m in ms:
             ev = m.get("event_id") or m["id"]

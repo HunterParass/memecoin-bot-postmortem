@@ -140,6 +140,15 @@ def market_entries(m, trades, rules):
 
 
 # ---- statistics ------------------------------------------------------------------------------------------------
+def wilson(won, n, z=1.96):
+    """95% Wilson interval for a share won / n."""
+    ph = won / n
+    den = 1 + z * z / n
+    mid = (ph + z * z / (2 * n)) / den
+    hw = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / den
+    return mid - hw, mid + hw
+
+
 def summary(E, tb, rng, weights=None, extra=True):
     """E: list of entry dicts (with y, cat, w). Returns the PLAN.md section 7 numbers."""
     n = len(E)
@@ -366,15 +375,11 @@ def main():
                     continue
                 n = len(rows)
                 won = sum(1 for x in rows if x[3] >= 0.999)
-                ph = won / n
-                z = 1.96
-                den = 1 + z * z / n
-                mid = (ph + z * z / (2 * n)) / den
-                hw = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / den
+                wl, wh = wilson(won, n)
                 tab[f"{lo:.2f}-{hi:.2f}|{c}"] = {"n": n, "mean_price": float(np.mean([x[2] for x in rows])),
                                                  "mean_payout": float(np.mean([x[3] for x in rows])),
                                                  "won": won, "lost": sum(1 for x in rows if x[3] <= 0.001),
-                                                 "win_lo95": mid - hw, "win_hi95": mid + hw}
+                                                 "win_lo95": wl, "win_hi95": wh}
         out["calibration"][f"{N}d"] = tab
     json.dump(out, open(a.out, "w"), indent=1)
     if a.choice_out:
