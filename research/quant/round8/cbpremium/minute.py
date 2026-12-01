@@ -81,9 +81,9 @@ def stats(p, df):
         if name.startswith("pro"):
             net = (np.sign(p) * nxt - cost)[hit].dropna()
         else:  # move the coins: sell an hour later where it was dear (the coin's own move included)
-            b, u, c = df["b"], df["u"], df["c"]
-            b60 = b.shift(-60, freq="min").reindex(p.index)
-            u60 = u.shift(-60, freq="min").reindex(p.index)
+            b60 = df["b"].shift(-60, freq="min").reindex(p.index)
+            u60 = df["u"].shift(-60, freq="min").reindex(p.index)
+            b, u, c = df["b"].reindex(p.index), df["u"].reindex(p.index), df["c"].reindex(p.index)
             up = b60 * u60 * (1 + later) / (b * u) - 1
             dn = b60 * u60 / c - 1
             fee = 0.0002 * b * u / 2000 + 5 / 2000
