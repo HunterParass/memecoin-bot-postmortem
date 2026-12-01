@@ -127,11 +127,55 @@ TREASURY = ("https://home.treasury.gov/resource-center/data-chart-center/interes
             "{y}/all?type=daily_treasury_bill_rates&field_tdr_date_value={y}&page&_format=csv")
 
 
+TREASURY_SITE = "https://home.treasury.gov"
+TREASURY_MANIFEST = TREASURY_SITE + "/api/rates/manifest.json"
+
+
+def _treasury_date(s: str):
+    """The Treasury's dates: 01/02/2024, 1/4/10 (its 2010-2019 archive) or 2024-01-02."""
+    for fmt in ("%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def treasury_year_csv(y: int) -> bytes:
+    """One year's daily bill rates in the old per-year CSV layout (header row, then Date as MM/DD/YYYY).
+    Amendment 1 (Dec 1, 2026, ~21:30 UTC): the Treasury redesigned its site that day (~20:46 UTC) and the old per-year
+    URL (TREASURY) now answers 404; the rates are served as archive files listed in its rates manifest (one file a year
+    from 2024, multi-year files before). The narrowest archive covering the year is cut to that year; the old URL is
+    the fallback. The data and the columns are the same."""
+    try:
+        man = __import__("json").loads(get(TREASURY_MANIFEST, gap=1.2))
+        best = None
+        for a in man.get("artifacts", []):
+            m = __import__("re").search(r"/daily-treasury-rate-archives/bill-rates-(\d{4})(?:-(\d{4}))?\.csv$",
+                                        a.get("path", ""))
+            if m:
+                lo, hi = int(m.group(1)), int(m.group(2) or m.group(1))
+                if lo <= y <= hi and (best is None or hi - lo < best[0]):
+                    best = (hi - lo, a["path"])
+        if best is not None:
+            lines = get(TREASURY_SITE + best[1], gap=1.2).decode("utf-8-sig").splitlines()
+            out = [lines[0]] if lines else []
+            for ln in lines[1:]:
+                first, _, rest = ln.partition(",")
+                d = _treasury_date(first.strip('"'))
+                if d is not None and d.year == y:
+                    out.append(d.strftime("%m/%d/%Y") + "," + rest)
+            return ("\n".join(out) + "\n").encode()
+    except Exception as e:      # the manifest moved or failed: the old URL below
+        print(f"Treasury manifest unavailable ({e}); trying the old URL", file=sys.stderr, flush=True)
+    return get(TREASURY.format(y=y), gap=1.2)
+
+
 def fetch_treasury(root: Path, years) -> Path:
-    """The US Treasury's daily bill-rate CSV, one file a year, into root/treasury/."""
+    """The US Treasury's daily bill-rate CSV, one file a year, into root/treasury/ (source: Amendment 1 above)."""
     d = newdir(root, "treasury")
     for y in years:
         f = d / f"bills-{y}.csv"
         if not f.exists() or f.stat().st_size == 0:
-            f.write_bytes(get(TREASURY.format(y=y), gap=1.2))
+            f.write_bytes(treasury_year_csv(int(y)))
     return d

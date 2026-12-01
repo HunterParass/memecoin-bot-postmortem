@@ -73,7 +73,7 @@ The `momls/` files were registered later on Dec 1, 2026, in commit 95bd749.
 | `cef/universe.csv` | `431c66f2b23a40f0` |
 | `cef/universe.py` | `aac6f408c9c4bf84` |
 | `cef/validate.py` | `47621169a9056b1b` |
-| `fwcommon.py` | `baefaf51d44ecbf3` |
+| `fwcommon.py` | `fbd3c1bab2f087a6` (Amendment 1; was `baefaf51d44ecbf3`) |
 | `momls/power.py` | `95b4428a495eb5e0` |
 | `momls/read.py` | `59df3864cf008dba` |
 | `momls/selftest.py` | `c4a446a0922794ec` |
@@ -102,7 +102,7 @@ The `momls/` files were registered later on Dec 1, 2026, in commit 95bd749.
 | `stakeroute/validate.py` | `68f44372ef5f159c` |
 | `trend/common.py` | `66666c868a34e9b5` |
 | `trend/power.py` | `5480e525d19efcb7` |
-| `trend/read.py` | `7f58931e946a40d1` |
+| `trend/read.py` | `58215df9607fe040` (Amendment 1; was `7f58931e946a40d1`) |
 | `trend/rules.py` | `90176c3df011a2f6` |
 | `trend/selftest.py` | `24e0bc27ae5aa364` |
 | `trend/validate.py` | `8c0e01957d39d0f2` |

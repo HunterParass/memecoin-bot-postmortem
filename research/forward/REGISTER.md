@@ -523,4 +523,4 @@ that day and every read before its date.
 
 | When (UTC) | Test | Change | Before any of its data was read? |
 |---|---|---|---|
-| | | (none yet) | |
+| Dec 1, 2026, ~21:30 | CEF, SHORTNEW, TREND (shared fwcommon.py; trend/read.py) | Amendment 1: the T-bill SOURCE only. The Treasury redesigned its site on Dec 1 (~20:46 UTC) and the old per-year bill-rate CSV URL now answers 404; `fwcommon.treasury_year_csv` reads the same rates from the archive files listed in its manifest (`/api/rates/manifest.json`), cut to each year and written in the old layout, with the old URL as the fallback. No rule, window, bar or read date changed. Checked: 2019, 2024 and 2026 parse (250, 250, 229 rows); every forward selftest passes. New hashes in README.md. | Yes: no forward window has data yet; nothing was read. |

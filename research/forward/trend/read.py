@@ -75,7 +75,7 @@ def fetch(raw: Path, end: dt.date, historical: bool):
     for yr in range(2025, end.year + 1):
         f = tr / f"bills_{yr}.csv"
         if not f.exists() or f.stat().st_size == 0:
-            f.write_bytes(fw.get(fw.TREASURY.format(y=yr), gap=1.5))
+            f.write_bytes(fw.treasury_year_csv(yr))   # Amendment 1 (Dec 1, 2026): the Treasury's new archive files
 
 
 def asset(raw: Path, t: str, end: dt.date):
