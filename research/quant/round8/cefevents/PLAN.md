@@ -180,3 +180,4 @@ the 322 funds were started before this plan was committed; none was opened.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 2026 ~01:10 | **Amendment 1 (whose filing it is; census details).** SEC search's CIK filter matches any company on a filing, and some funds in the list are activists themselves (Saba's funds and others file 13Ds and tender documents on other funds). Each event document is now kept only if its subject (the first company named) is the fund, as round8/cef already did for its 13D list. Census: a candidate with 1,000 or more filings, all since 2017, is a fund family's trust (open-end), not one CEF; "converted in place" uses only 485BPOS, 485APOS and N-1A after 2016, as planned | Yes: no event list or census result had been read; only a dry run of the scripts on made-up prices (round8/cef's dryrun.py) and a partial event count (metadata) had been run |
