@@ -44,6 +44,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 ## 2. Where things stand
 
+- Dec 1: FIVE NO-MONEY FORWARD TESTS REGISTERED (research/forward/REGISTER.md and README.md; commit 5da909e; the owner's standing yes): nothing dated Dec 1, 2026 or later was read; each read script refuses to run before its date; interim reads are monitoring only (an early pass only at P < 0.001). SHORTNEW: Binance spot listings from 2026-12-01, interims Dec 10 2027/28/29, final 2030-12-10 (~212 shorts; 80% power at shortnew's edge, 33% at half); futility stop at any interim with 60+ shorts and mean <= 0; expect ~0 after shortpop and shortxv failed. STAKEROUTE: 26 weeks, final 2027-06-08 (reproduces 11.519 vs 11.349 SOL exactly). USHOURS: final 2027-12-08 (power ~6%, expect a fail). TREND: 200-day SPY (power 33%) and vol-target QQQ (79%), final 2033-12-10. CEF: rule 3 from the Dec 2026 month end, yearly reads from 2028-01-20, final 2037-01-20 (~80% power), fed by a MONTHLY RECORDER (research/forward/cef/record.py, run on the 3rd-5th of each month; first snapshot 2026-11.csv committed) because dead funds' data vanishes within weeks. A monthly scheduled job runs the recorder and any due reads.
 - Dec 1: ROUND 8'S NEARCERTAIN READ (research/quant/round8/nearcertain/RESULTS.md; plan 839edbc before any price; amendments before test data (a lone-fill check: the previous trade must already be at 90c+); fit 2024-25 frozen 59393c2; test Dec 2025 - Nov 2026 scored once 05:33 UTC; k 5, bar P < 0.01; trade-confirmed prices only): NOTHING PASSED (P 0.98-1.00). Polymarket favourites at 95-99c win 1-2 points LESS often than the price says (95-97c won 94.1%, priced 95.6%; 97-99c won 96.6%, priced 97.9%); every rule lost 1.2-1.6% a bet even without fees; sports 95-97c broke even, politics -1.7% to -3.7%. Upsets: mostly narrow-range number markets. $2,000 at 10% a bet -> $183 (headline rule). Kalshi cross-check (522 markets) +0.3% to -1.0%, nothing. Untested idea: contracts that sat at 95-99c for days (102 of 103 won at 7 days out; tiny samples).
 - Dec 1: ROUND 8'S SPINOFFS READ (research/quant/round8/spinoffs/RESULTS.md; squash-merged; plan ecf39c9 before any price; fit on 2005-2018 listings, frozen 8c55f95; scored once on 2019 - Nov 2026 listings; k 5, bar P < 0.01 using the larger of the usual and uncentred P): NOTHING PASSED. Buy each new spin-off at its day-20 close, hold 12 months: mean +48% a trade vs SPY +14% (80 priced spin-offs), median +12%, 45% beat SPY; +1.70% a month over SPY with usual P 0.008 but uncentred P 0.068. Three giants (Sandisk +1,198%, Resolute +404%, Cerence +318%) made it: $2,000 -> $28,248 vs SPY $5,189, without them $5,262. CSD (spin-off ETF) +0.12% a month over SPY (P 0.46). Day 1 -> 20 forced-selling dip -3.2% vs SPY in 2019-2026 (none in 2005-2018). 144 of 320 spin-offs unpriced (85 bought out, 16 bankrupt). A skewed, lottery-like near-miss, not a pass.
 - Dec 1: ROUND 8'S PMREWARDS READ (research/quant/round8/pmrewards/RESULTS.md; squash-merged; plan 609e23c before any data; set frozen 143eef6; test Nov 21-30 scored once; k 3): NOTHING PASSED. Polymarket pays ~$107k a day in liquidity rewards across 7,554 markets (median market $3 a day). A true historical test is impossible (no public history of reward pools or order books): a hybrid on 40 long-running markets with real trade fills: headline version spread +$1,786, adverse moves -$2,278, rewards +$197 (-81% a year vs T-bills, P 0.81; random entry as good 93%). On $2,000: rewards +$2.81 a day, trading -$7.02. Weather markets to settlement lost more than generous rewards; real makers' median payout $0.39 a day, top 10% take 92%; maker rebates stopped for small wallets after Nov 21. A forward recorder was sketched, not built (low benefit: not registering).
@@ -515,7 +516,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
 6. (LAUNCHED Nov 30 as round8/pead/) Earnings drift (PEAD) from Nasdaq's public earnings-surprise data, after publication.
 7. (LAUNCHED Nov 30 as round8/sportsbet/) Sports value betting against Pinnacle's closing line (football-data.co.uk): documented, but books limit winners and
    it is gambling: only with a plain warning; lowest priority.
-8. (REGISTERING Dec 1 in research/forward/, owner's standing yes) Cheap forward tests to pre-register: the classic 200-day line on SPY; volatility targeting on QQQ.
+8. (REGISTERED Dec 1 as TREND in research/forward/, owner's standing yes) Cheap forward tests to pre-register: the classic 200-day line on SPY; volatility targeting on QQQ.
 9. (LAUNCHED Nov 30 as round8/factors/) Factor ETFs (value, small value, momentum, quality, low vol, equal weight) vs SPY.
 10. (LAUNCHED Nov 30 as round8/kimchi/) The "kimchi premium": BTC/ETH on Upbit (KRW) vs Binance (USDT, at the KRW rate): size, persistence, who can close it.
 11. (LAUNCHED Nov 30 as round8/indexadds/) Index additions: buying stocks added to the S&P 500 at the announcement, before and after the effect was published.
@@ -567,25 +568,25 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     additions; does the price keep falling after the announcement (sell or short), and do tag removals rebound?
 42. (DONE Dec 1, failed; round8/pmwhales/) Copying the most profitable Polymarket wallets after their trades become
     public (Polymarket's public data API / on-chain), vs the same markets at random.
-43. (REGISTERING Dec 1 in research/forward/) The 26-week forward record of the big four LSTs' on-chain values (round8/stakeroute's proposal).
+43. (REGISTERED Dec 1 as STAKEROUTE in research/forward/; final read 2027-06-08) The 26-week forward record of the big four LSTs' on-chain values (round8/stakeroute's proposal).
 44. (LAUNCHED Nov 30 as round8/sessions/) Crypto intraday sessions: hour-of-day and Asia/Europe/US session returns
     on BTC/ETH/SOL, and intraday momentum (the first half-hour predicting the last; Shen, Urquhart & Wang 2022);
     round5/calendar covered only daily day-of-week and weekend effects.
 45. (LAUNCHED Dec 1 as round8/cbpremium/) The Coinbase premium (BTC on Coinbase USD vs Binance USDT) as a US-demand
     signal for BTC, and as a cross-venue gap; Coinbase's public candles API is keyless.
-46. (REGISTERING Dec 1 in research/forward/; FORWARD ONLY) "BTC long only outside US stock hours" on the perp with maker fees (round8/sessions
+46. (REGISTERED Dec 1 as USHOURS in research/forward/; power ~6%, expect a fail) "BTC long only outside US stock hours" on the perp with maker fees (round8/sessions
     saw it on its scored years, so only new data can test it).
 47. (LAUNCHED Dec 1 as round8/multiply/) Leveraged SOL staking loops (Kamino Multiply style: JitoSOL collateral,
     SOL borrowed, looped 2-5x) vs plain JitoSOL, after borrow-rate spikes, fees and liquidation risk.
 48. (LAUNCHED Dec 1 as round8/bdc/) An independent check of the CEF discount finding: business development companies
     (BDCs) bought at the widest price/NAV discounts (quarterly NAV from SEC XBRL company facts), vs their basket and SPY.
-49. (REGISTERING Dec 1 in research/forward/ as a monthly recorder of every CEF's price and NAV, dead funds kept: round8/deadcef showed the data vanishes within weeks) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
+49. (REGISTERED Dec 1 as CEF in research/forward/: a monthly recorder of every CEF's price and NAV, dead funds kept: round8/deadcef showed the data vanishes within weeks) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
     and their prices/NAVs; no money.
 50. (LAUNCHED Dec 1 as round8/cefevents/) CEF discount-closing events as a check on round8/cef: tender offers,
     rights offerings, open-ending/liquidation and activist settlements (SEC filings), and the price path around them.
 51. (DONE Dec 1, failed; weakens shortnew; round8/shortpop/) An independent check of round8/shortnew: shorting coins on Binance's perp
     7 days after an Upbit or Coinbase listing pop (round7/listings' event list), not Binance's own listings.
-52. (REGISTERING Dec 1 in research/forward/) A no-money paper test of round8/shortnew's rule 1 (forward window from Dec 1, 2026; scored later from public data).
+52. (REGISTERED Dec 1 as SHORTNEW in research/forward/; futility stop; expect ~0) A no-money paper test of round8/shortnew's rule 1 (forward window from Dec 1, 2026; scored later from public data).
 53. (LAUNCHED Dec 1 as round8/anomalies/) Classic stock anomalies inside the S&P 500 after publication, with
     Nasdaq prices: 52-week-high momentum (George & Hwang 2004), weekly short-term reversal (Lehmann 1990), 12-1
     momentum, low volatility, after costs vs SPY.
