@@ -1,0 +1,21 @@
+ticker,member_from,member_to,yahoo_first,yahoo_last,yahoo_name,yahoo_type,index_names,pead_status,pead_sec_name
+AIT,1998-12-01,1999-10-11,1999-01-04,2026-11-30,"Applied Industrial Technologies, Inc.",EQUITY,,pre2004,
+AVB,2007-01-10,2026-08-18,2026-08-14,2026-08-14,AvalonBay Communities Inc,EQUITY,AvalonBay Communities,no_sec_match,
+BBT,1998-12-01,2019-12-09,2000-06-28,2026-11-30,Beacon Financial Corporation,EQUITY,,not_listed,Beacon Financial Corp (BBT)
+CCEP,2016-01-04,2016-05-31,1999-01-04,2026-11-30,Coca-Cola Europacific Partners PLC,EQUITY,,not_listed,COCA-COLA EUROPACIFIC PARTNERS plc (CCEP)
+CCK,1998-12-01,2000-12-11,1999-01-04,2026-11-30,"Crown Holdings, Inc.",EQUITY,Crown Holdings,pre2004,
+CCU,1998-12-01,2008-07-31,1999-01-04,2026-11-30,Compañía Cervecerías Unidas S.A.,EQUITY,,not_listed,UNITED BREWERIES CO INC (CCU)
+CSR,1998-12-01,2000-06-16,1999-01-04,2026-11-30,Centerspace,EQUITY,,pre2004,
+EA,2002-07-22,2026-08-05,2026-08-04,2026-08-04,Electronic Arts Inc,EQUITY,Electronic Arts,no_sec_match,
+EHC,1998-12-01,2003-03-21,1999-01-04,2026-11-30,Encompass Health Corporation,EQUITY,,pre2004,
+EQR,2001-12-03,2026-08-18,2026-08-17,2026-08-17,Equity Residential,EQUITY,,no_sec_match,
+GENZ,2001-12-14,2011-04-04,2008-01-24,2026-11-30,VanEck Digital Native Economy ETF,ETF,Genzyme,no_sec_match,
+KVUE,2023-08-25,2026-10-30,2026-10-30,2026-10-30,Kenvue Inc,EQUITY,Kenvue,no_sec_match,
+NC,1998-12-01,2000-06-05,1999-01-04,2026-11-30,"NACCO Industries, Inc.",EQUITY,,pre2004,
+PARA,2022-02-17,2025-08-08,2021-02-12,2026-11-30,"Parabolic Technologies, Inc.",EQUITY,,not_listed,"Parabolic Technologies, Inc. (PARA, PARAW)"
+PSKY,2025-08-08,2026-11-30,2026-10-22,2026-10-22,Paramount Skydance Corp,EQUITY,,no_sec_match,
+SCI,1998-12-01,2000-03-16,1999-01-04,2026-11-30,Service Corporation International,EQUITY,,pre2004,
+SNT,1998-12-01,1999-10-26,1999-01-04,2026-11-30,Senstar Technologies Corporation,EQUITY,,pre2004,
+TKR,1998-12-01,2001-08-07,1999-01-04,2026-11-30,The Timken Company,EQUITY,,pre2004,
+WBD,2022-04-11,2026-10-06,2026-10-05,2026-10-05,Warner Bros. Discovery Inc,EQUITY,Warner Bros. Discovery,no_sec_match,
+WEN,1998-12-01,2008-09-30,1999-01-04,2026-11-30,The Wendy's Company,EQUITY,,not_listed,Wendy's Co (WEN)

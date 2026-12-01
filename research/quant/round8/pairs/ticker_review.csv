@@ -1,1 +1,21 @@
 ticker,decision,yahoo_name,index_names,reason
+AIT,drop,"Applied Industrial Technologies, Inc.",Ameritech (member to Oct 1999),"Reused ticker: AIT was Ameritech (bought by SBC in 1999); Yahoo's AIT is Applied Industrial Technologies"
+BBT,drop,Beacon Financial Corporation,BB&T (member to Dec 2019),"Reused ticker (the PEAD study dropped it too): BB&T became Truist; Yahoo's BBT is Beacon Financial (ex Berkshire Hills)"
+CCEP,drop,Coca-Cola Europacific Partners PLC,Coca-Cola Enterprises (member Jan-May 2016),"Unsure whose pre-2016 history Yahoo shows (the 2016 merger made a new company); five member months, left out"
+CCK,keep,"Crown Holdings, Inc.",Crown Cork & Seal (member to Dec 2000),Same company: Crown Cork & Seal renamed Crown Holdings in 2003
+CCU,drop,Compania Cervecerias Unidas S.A.,Clear Channel Communications (member to Jul 2008),"Reused ticker: Clear Channel went private in 2008; Yahoo's CCU is a Chilean brewer"
+CSR,drop,Centerspace,Central & South West (member to Jun 2000),"Reused ticker: Central & South West merged into AEP in 2000; Yahoo's CSR is the REIT Centerspace"
+EHC,keep,Encompass Health Corporation,HealthSouth (member to Mar 2003),Same company: HealthSouth renamed Encompass Health in 2018 (the membership list uses today's ticker)
+NC,keep,"NACCO Industries, Inc.",NACCO Industries (member to Jun 2000),Same company
+PARA,drop,"Parabolic Technologies, Inc.",Paramount Global (member Feb 2022 - Aug 2025),"Reused ticker: Paramount Global merged into Paramount Skydance in 2025; Yahoo's PARA is another company"
+SCI,keep,Service Corporation International,Service Corporation International (member to Mar 2000),Same company
+SNT,drop,Senstar Technologies Corporation,Sonat (member to Oct 1999),"Reused ticker: Sonat merged into El Paso in 1999; Yahoo's SNT is Senstar"
+TKR,keep,The Timken Company,Timken (member to Aug 2001),Same company
+WEN,drop,The Wendy's Company,Wendy's International (member to Sep 2008),"Unsure whose pre-2008 history Yahoo shows: Triarc bought Wendy's International in 2008 and the combined firm kept WEN; left out"
+AVB,drop,AvalonBay Communities Inc,AvalonBay Communities (member to Aug 2026),Yahoo keeps one day only (2026-08-14) for this delisted ticker: no usable history
+EA,drop,Electronic Arts Inc,Electronic Arts (member to Aug 2026),Yahoo keeps one day only (2026-08-04) for this delisted ticker: no usable history
+EQR,drop,Equity Residential,Equity Residential (member to Aug 2026),Yahoo keeps one day only (2026-08-17) for this delisted ticker: no usable history
+GENZ,drop,VanEck Digital Native Economy ETF,Genzyme (member to Apr 2011),"Reused ticker: Genzyme was bought by Sanofi in 2011; Yahoo's GENZ is an ETF"
+KVUE,drop,Kenvue Inc,Kenvue (member to Oct 2026),Yahoo keeps one day only (2026-10-30) for this delisted ticker: no usable history
+PSKY,drop,Paramount Skydance Corp,Paramount Skydance (member from Aug 2025),Yahoo returns one day only (2026-10-22): no usable history
+WBD,drop,Warner Bros. Discovery Inc,Warner Bros. Discovery (member to Oct 2026),Yahoo keeps one day only (2026-10-05) for this delisted ticker: no usable history
