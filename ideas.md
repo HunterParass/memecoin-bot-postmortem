@@ -37,6 +37,10 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
   research agents running (about 9 at a time while they are download-bound; Opus) and refill the queue (section 5)
   as they hand back. Each study keeps its own strict pre-registered bar, and anything that passes still needs a
   registered forward paper test (the owner's yes) before any money: with hundreds of tries, some flukes will pass.
+- Dec 1 (the owner): "if you think its benefitial you have my yes to anything. We're partners in this finacial hell
+  journey." A standing yes for what I judge beneficial: no-money paper/forward tests and their registration, research
+  choices, queue items marked "owner's yes". It does NOT cover real money, accounts or trades, and never overrides the
+  rules above (secrets, blinding, push branch, declined requests). Say in each report what it was used for.
 
 ## 2. Where things stand
 
