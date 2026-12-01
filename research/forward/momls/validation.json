@@ -1,0 +1,227 @@
+{
+ "note": "every window ends by 2024-08-01; nothing from the lead's scored months or later is read",
+ "A_source_momentum_dev": {
+  "funding_files_missing": [
+   "ICPUSDT 2021-08",
+   "ICPUSDT 2021-09",
+   "ICPUSDT 2021-10",
+   "ICPUSDT 2021-11",
+   "ICPUSDT 2021-12",
+   "LUNAUSDT 2022-06"
+  ],
+  "decisions": 1308,
+  "gross": {
+   "read_py": {
+    "cagr": 0.14052810876551058,
+    "usd_2000": 3203.854923397019,
+    "sharpe": 0.33843934852954516,
+    "worst_drop": -0.320256414979985,
+    "turnover_per_year": 142.52595032223843,
+    "costs_per_year": 0.0,
+    "funding_per_year": -0.0276208927051478
+   },
+   "source_tables_md": {
+    "cagr": 0.14,
+    "usd_2000": 3196,
+    "sharpe": 0.34,
+    "worst_drop": -0.32,
+    "turnover_per_year": 142,
+    "costs_per_year": 0.0,
+    "funding_per_year": -0.027
+   },
+   "abs_diff": {
+    "cagr": 0.000528108765510571,
+    "usd_2000": 7.854923397018865,
+    "sharpe": 0.0015606514704548657,
+    "worst_drop": 0.00025641497998502016,
+    "turnover_per_year": 0.5259503222384296,
+    "costs_per_year": 0.0,
+    "funding_per_year": 0.0006208927051477992
+   }
+  },
+  "base": {
+   "read_py": {
+    "cagr": -0.0833918262020833,
+    "usd_2000": 1463.9055107173929,
+    "sharpe": -0.2238947522687145,
+    "worst_drop": -0.5235229204688416,
+    "turnover_per_year": 142.5765910631107,
+    "costs_per_year": 0.2184758131814166,
+    "funding_per_year": -0.0276208927051478
+   },
+   "source_tables_md": {
+    "cagr": -0.083,
+    "usd_2000": 1463,
+    "sharpe": -0.22,
+    "worst_drop": -0.52,
+    "turnover_per_year": 142,
+    "costs_per_year": 0.218,
+    "funding_per_year": -0.027
+   },
+   "abs_diff": {
+    "cagr": 0.00039182620208329244,
+    "usd_2000": 0.9055107173928718,
+    "sharpe": 0.0038947522687144964,
+    "worst_drop": 0.003522920468841617,
+    "turnover_per_year": 0.5765910631106976,
+    "costs_per_year": 0.00047581318141659557,
+    "funding_per_year": 0.0006208927051477992
+   }
+  },
+  "double": {
+   "read_py": {
+    "cagr": -0.2636183708041976,
+    "usd_2000": 668.0134524799987,
+    "sharpe": -0.7856952233925973,
+    "worst_drop": -0.7369637638831399,
+    "turnover_per_year": 142.62983644356237,
+    "costs_per_year": 0.43711842148194346,
+    "funding_per_year": -0.02762089270514782
+   },
+   "source_tables_md": {
+    "cagr": -0.263,
+    "usd_2000": 669,
+    "sharpe": -0.78,
+    "worst_drop": -0.74,
+    "turnover_per_year": 142,
+    "costs_per_year": 0.436,
+    "funding_per_year": -0.027
+   },
+   "abs_diff": {
+    "cagr": 0.0006183708041975766,
+    "usd_2000": 0.9865475200012952,
+    "sharpe": 0.005695223392597315,
+    "worst_drop": 0.0030362361168601026,
+    "turnover_per_year": 0.6298364435623682,
+    "costs_per_year": 0.0011184214819434657,
+    "funding_per_year": 0.00062089270514782
+   }
+  }
+ },
+ "B_registered_rule_2020_06_to_2024_07": {
+  "weeks": 217,
+  "window": [
+   "2020-06-01",
+   "2024-07-29"
+  ],
+  "rule_normal_costs": {
+   "cagr": 0.11390685996128447,
+   "total": 0.5666368821541066,
+   "usd_2000": 3133.2737643082132,
+   "worst_drop": -0.6945524705034216,
+   "sharpe": 0.15022493304697968,
+   "turnover_per_year": 97.97905183797633,
+   "costs_per_year": 0.15904732328361945,
+   "funding_per_year": -0.1299342588387067,
+   "wiped_out": false
+  },
+  "rule_gross": {
+   "cagr": 0.3054821801160108,
+   "total": 2.0324765582020032,
+   "usd_2000": 6064.953116404006,
+   "worst_drop": -0.6562182408827877,
+   "sharpe": 0.3728320712369558,
+   "turnover_per_year": 97.83661124277845,
+   "costs_per_year": 0.0,
+   "funding_per_year": -0.1299342588387067,
+   "wiped_out": false
+  },
+  "rule_double_costs": {
+   "cagr": -0.05055326638451785,
+   "total": -0.19417510356157308,
+   "usd_2000": 1611.6497928768538,
+   "worst_drop": -0.7465356773261702,
+   "sharpe": -0.07186226817027318,
+   "turnover_per_year": 98.1264322877361,
+   "costs_per_year": 0.31858630218015593,
+   "funding_per_year": -0.1299342588387067,
+   "wiped_out": false
+  },
+  "tbills": {
+   "total": 0.11023688115184416,
+   "usd_2000": 2220.473762303688
+  },
+  "mean_weekly_log": 0.0020688074123326656,
+  "sd_weekly_log": 0.10180225713418187,
+  "mean_weekly_minus_tbill": 0.0015869023478191663,
+  "P_vs_tbill": 0.397960203979602,
+  "uncentred_vs_tbill": 0.3991,
+  "random_paths": 10000,
+  "random_median_usd_2000": 549.593606891491,
+  "random_share_at_least_as_good": 0.0634,
+  "P_vs_random": 0.0634936506349365,
+  "random_turnover_per_year_median": 97.61012998777531,
+  "alpha_used": 0.05,
+  "passes": false,
+  "futility_stop": false,
+  "mechanics": {
+   "weeks": 217,
+   "top20_size_min": 20,
+   "top20_size_median": 20.0,
+   "weeks_with_fewer_than_20": 0,
+   "perps_ever_in_top20": 123,
+   "always_in_top20": [
+    "BNBUSDT",
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "overlap_with_mlquant_monthly_top20_mean": 0.8942396313364056,
+   "overlap_min": 0.55,
+   "prefilter_worst_member_rank_max": 133,
+   "prefilter_worst_member_rank_median": 46.0,
+   "weeks_with_a_member_ranked_beyond_100": 5,
+   "funding_files_missing": [
+    "ICPUSDT 2021-08",
+    "ICPUSDT 2021-09",
+    "ICPUSDT 2021-11",
+    "ICPUSDT 2022-02",
+    "ICPUSDT 2022-03"
+   ],
+   "excluded_by_name": {
+    "pump.fun ticker (CoinGecko)": 15,
+    "not a USDT perpetual": 146,
+    "stock, ETF or company contract": 232,
+    "pump.fun": 21,
+    "commodity or index": 16,
+    "stablecoin, fiat or pegged": 5,
+    "wrapped or staked": 1
+   },
+   "first_picks": [
+    {
+     "t": "2020-06-01",
+     "long": [
+      "ADAUSDT",
+      "VETUSDT",
+      "NEOUSDT",
+      "ZECUSDT",
+      "LINKUSDT"
+     ],
+     "short": [
+      "ATOMUSDT",
+      "BCHUSDT",
+      "EOSUSDT",
+      "XRPUSDT",
+      "DASHUSDT"
+     ]
+    },
+    {
+     "t": "2020-06-08",
+     "long": [
+      "ADAUSDT",
+      "VETUSDT",
+      "IOSTUSDT",
+      "ETHUSDT",
+      "LINKUSDT"
+     ],
+     "short": [
+      "LTCUSDT",
+      "BCHUSDT",
+      "ETCUSDT",
+      "DASHUSDT",
+      "XRPUSDT"
+     ]
+    }
+   ]
+  }
+ }
+}

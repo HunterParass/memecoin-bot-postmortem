@@ -12,6 +12,10 @@ failed, so expect a fail, probably stopped early), STAKEROUTE about 9 in 10 (6 m
 but the prize is tiny: ~0.01 SOL on 10 SOL), USHOURS about 1 in 20 (it cannot really be tested in a year), TREND
 about 4 in 5 for the volatility rule and 1 in 3 for the 200-day line (7 years), CEF about 4 in 5 (10 years).
 
+**Sixth test, added later on Dec 1 (section 6): MOMLS**, buying the 5 strongest and shorting the 5 weakest of the
+20 most traded Binance perps each week. Honest odds of a pass at its final read (2 years): about 1 in 5 even if the
+past edge is real; expect a fail, quite possibly stopped at the first read in Dec 2027.
+
 ## Rules for every read (fixed now)
 
 1. **Registered before any forward data existed.** Every window starts on or after 2026-12-01 00:00 UTC, and nothing
@@ -352,6 +356,144 @@ made-up snapshots: the 10 widest eligible discounts are picked ($1.50 and thin f
 exactly its volume tier, a Nasdaq-style 1-for-5 reverse split makes no fake return or discount jump and reads $3 as
 traded, a distribution leaves a 0% total return, a fund that stops trading earns its last return then T-bills, and the
 read refuses to run early. The rule-3 engine itself is round8/cef's core.py, unchanged.
+
+---
+
+## 6. MOMLS: 30-day momentum long/short on the 20 most traded Binance perps, rebalanced weekly
+
+Added on Dec 1, 2026 (UTC), after the other five, under the owner's standing yes; it changes none of them (scripts in
+commit 95bd749). With six tests registered, if all six rules were worthless the chance of at least one false pass is
+about 26%.
+
+**Source.** research/quant/round9/mlquant's 30-day momentum long/short baseline (its monthly top 20 USD-M perps, long
+the top fifth and short the bottom fifth by 30-day return, 0.5x a side, rebalanced daily). On Aug 2024 - Nov 2026 it
+made +78.6% a year gross, +42.3% at normal costs and +13.3% at doubled costs (worst fall -55%, traded 139x the account
+a year, P 0.17 against holding BTC). It was a baseline seen after the fact, not a test, so only new data can test it.
+For: round9/cryptorev (momentum at 3-7 days in its 2020-2024 fit years, P 0.009 at 3 days); Liu, Tsyvinski & Wu
+(2022), crypto momentum as a published factor. Against: round6/altmom (long-only momentum lost: the whole altcoin
+market fell); mlquant's own development months (Jan 2021 - Jul 2024), where the same daily rule made +14% a year
+gross but lost 8% a year at normal costs.
+
+**The rule (frozen; read.py's docstring has every detail).** Every Monday 00:00 UTC (t): take the eligible Binance
+USD-M USDT perpetuals, keep the 20 with the highest median daily quote volume over the 30 UTC days before t (a day
+without a candle counts 0), rank them by their 30-day return (the close at t over the close at t - 30 days; ties by
+symbol), and **go long the top 5 and short the bottom 5, each 1/5 of the account (1x gross a side, dollar neutral)**,
+at the closes at t. Positions drift with prices during the week; each Monday every position is traded back to its new
+target. Eligible (decided from names, file names and file sizes only, before any price is read):
+1. USDT perpetuals (no underscore). Base = the symbol without USDT and without a 1000000, 10000, 1000 or 1M prefix.
+2. Not a stablecoin, fiat or pegged token (a list, or any base starting or ending with USD); not gold, a commodity, an
+   index or another non-crypto contract; not a tokenized stock, ETF or company contract; not a wrapped or staked coin
+   (frozen lists in read.py); **not a pump.fun token**: mlquant's and shortnew's lists, and, for a perp first listed
+   from Feb 2024 on (pump.fun opened Jan 19, 2024) whose base shortnew did not clear by hand, any base that a
+   CoinGecko coin with a Solana address ending in "pump" uses as its ticker (CoinGecko's list as of the read, applied
+   to every week of it).
+3. Listing age: its first monthly aggTrades archive file is for month(t) - 3 or earlier (60-90 days of history).
+4. A perp first listed on or after Dec 1, 2025 (from then on Binance listed stock and commodity perps, which no keyless
+   source tells apart from coins by name) counts only if the Binance spot pair base + USDT has a daily candle file
+   dated before the first of month(t). So perp-only coins listed from Dec 2025 on are left out.
+5. Activity pre-filter: of those, the 150 with the largest monthly aggTrades file for month(t) - 1 (a trade count,
+   known when that month ended); only these are ranked by volume.
+6. A close at t and at t - 30 days; of two perps on one base, the higher-volume one.
+
+Costs (mlquant's normal costs): on every traded amount, a 0.05% fee (Binance USD-M taker, VIP 0) plus slippage by the
+perp's mean daily quote volume over the 30 days before t ($1B or more 0.05%, $200M-1B 0.10%, less 0.20%). Funding:
+every real settlement, paid by longs and received by shorts (negative rates the other way), on the position's value
+at the previous daily close; a settlement exactly at Monday 00:00 belongs to the week that ends. Cash earns 0. A held
+perp without a candle keeps its last close; one that does not trade at the next Monday is closed there at that close
+(a delisting). If the account reaches 0 it is wiped out (a fail).
+
+**Changes from the source (stated and justified).**
+- **Weekly instead of daily** (the brief): the daily version traded 139x the account a year and costs sank it.
+- **Top 5 and bottom 5 at 1x a side** (the brief) instead of the top and bottom fifth (4 of 20) at 0.5x a side: the
+  same picks give about twice the source's returns, swings and costs.
+- **A weekly top 20** by the 30 days' median volume instead of a monthly one by the previous calendar month, with
+  rules 2-5 written so a script applies them to coins listed after today.
+- **The bar at normal costs**; the source's bar used doubled costs (reported here as context).
+
+**Data.** data.binance.vision only (Binance's futures API refuses this network): the monthly aggTrades listing (file
+names and sizes), monthly daily-candle files (daily files for a month not yet published) and monthly funding files,
+only for the months that hold window days or the 30-day look-back; spot daily-candle file names (rule 4); CoinGecko's
+coin list (names and addresses, rule 2); the US Treasury's daily bill rates (13-week coupon equivalent, the rate
+published the day before). **Note:** on Dec 1, 2026 at about 20:46 UTC the Treasury moved its bill-rate CSVs to
+archive files listed in a manifest (`/api/rates/manifest.json`); the older one-file-a-year URL in fwcommon.py now
+answers 404. MOMLS reads the new files (the old URL is its fallback); the other tests' scripts are not changed here.
+
+**Window and reads.** Weekly from **Monday 2026-12-07 00:00 UTC** (the first rebalance; its look-back starts
+2026-11-06). Interim read 1 (monitoring only): the 51 weeks to 2027-11-29, run from 2027-12-10. **Final: the 103
+weeks to 2028-11-27, run from 2028-12-10.** Each read covers the whole weeks that end by Nov 30, so November's
+monthly funding files exist by the read date (a read stops with "run later" if they do not). A read takes about 1-2
+hours of downloads at one request a second.
+
+**The bar (both parts; P < 0.05 at the final read, P < 0.001 for an early claim at the interim read).**
+1. **Beats T-bills:** mean weekly net log return minus the T-bills' > 0 with P < 0.05 (circular block bootstrap of
+   the weekly differences, 4-week blocks, 10,000 draws, seed 20261207, centred, one-sided). Reported too: the
+   **uncentred position**, the share of resampled means at or below 0.
+2. **Beats random long/short picks with the same turnover:** the rule ends above the median of 10,000 random paths
+   and fewer than 5% of them end with at least as much money (P = (1 + that count) / 10,001; the share itself is the
+   uncentred position). Each random path picks from the same 20 names each Monday, keeps as many names on each side
+   as the rule kept, moves as many straight from one side to the other as the rule did, and fills the rest at random
+   from names it does not hold (mlquant's same-turnover null, weekly); same weights, costs and funding.
+Reported, not required: the gross and doubled-cost results, turnover, costs and funding a year, the worst fall.
+
+**Power (power.py; from the weekly rule's own spread on Jun 2020 - Jul 2024 only, so the lead's seen months stay
+out).** The registered rule's weekly net return minus T-bills had a yearly spread (standard deviation) of 73% on those
+217 weeks. Test windows were drawn as 4-week blocks of those weeks (jointly with the T-bills and 2,000 of the random
+paths), shifted to a chosen edge, and read with the whole bar, the futility stop and early claims (400 windows each).
+Edge = the yearly Sharpe ratio of the weekly return over T-bills; the lead's own is about 0.48 (+42.3% a year at a
+Sharpe of 0.54 with cash at 0, T-bills +4.1%).
+
+| Edge | 1 year | 2 years | 3 years | 4 years | 5 years |
+|---|---|---|---|---|---|
+| The lead's own (0.48) | 16% | **19%** | 21% | 24% | 27% |
+| Half the lead's (0.24) | 10% | 11% | 9% | 10% | 13% |
+| The weekly rule's own before Aug 2024 (0.11) | 6% | 10% | 7% | 6% | 7% |
+| None (0: the false-pass rate) | 7% | 6% | 6% | 4% | 5% |
+
+**Said plainly: the lead's own edge gives under 50% power even at 3 years (21%), so the test is registered at 2 years,
+as the brief asked.** At that edge 80% power would take about 27 years. The futility stop ends it at the first read
+about 30% of the time even at the lead's edge, and about half the time if there is no edge.
+
+**Stop rules (checked at the interim read).** (a) **Futility:** if the cumulative return after costs and funding is
+at or below the T-bills' over the same weeks, the test ends as a fail. (b) A wiped-out account ends it as a fail.
+
+**What it means.** Pass: buying the 5 strongest and shorting the 5 weakest big perps each week kept paying on new
+data after costs and funding, beyond random picks: worth a closer look (still the owner's call; it would need a
+futures account that can short, 10 positions and 2x gross exposure; Binance futures are not open everywhere). Fail:
+the Aug 2024 - Nov 2026 result was luck or has faded; drop it.
+
+**Script and validation.** research/forward/momls/read.py (selftest.py, validate.py, power.py; results in
+validation.json and power.json). Every validation window ends by Aug 1, 2024; read.py refuses historical windows past
+that day and every read before its date.
+- *The source's numbers.* read.py's engine, cost model and data path rebuild mlquant's daily 30-day momentum baseline
+  on its development months (decisions Jan 2021 - Jul 2024) to rounding: gross +14.05% a year vs TABLES.md's +14.0%
+  ($3,204 vs $3,196), normal costs -8.34% vs -8.3% ($1,464 vs $1,463), doubled -26.4% vs -26.3% ($668 vs $669);
+  Sharpe, worst fall, turnover (142.5 vs 142), costs and funding all within rounding. The small gaps come from
+  mlquant's 4-hour candles and the Aug 1, 2024 00:00 settlement, left out so no file from the lead's months is read.
+- *The registered rule on Jun 1, 2020 - Jul 29, 2024 (217 weeks).* Always 20 names (BTC, ETH and BNB every week);
+  89% overlap with mlquant's monthly top 20 (lowest 55%); the 150-name pre-filter's worst member rank 133 (beyond 100
+  in 5 weeks); ICP's 5 missing funding months count 0. $2,000 became $3,133 at normal costs (+11.4% a year; gross
+  +30.5%, doubled costs -5.1%), worst fall -69%, turnover 98x the account a year, costs 16% a year, funding received
+  13% a year; T-bills $2,220; random picks' median $550. **P vs T-bills 0.40 (uncentred 0.40), P vs random 0.063:
+  it would have failed the bar.** Those were mlquant's development years (seen before), so this is a mechanics check,
+  not evidence.
+- *Self-test on made-up data:* the name rules, the pre-filter and rule 4, the picks (one perp per base, ties), exact
+  costs and funding signs, drift, a delisting, the random null's turnover, a planted momentum effect passing and a
+  random walk failing, the futility stop, both Treasury layouts, the date locks and name masking.
+
+**Departures from the brief (MOMLS).**
+1. "Top 20 by trailing volume" is ranked by the 30 days' median daily quote volume after a 150-name trade-count
+   pre-filter from the archive's file listing, so a read downloads about 150 perps a month instead of all ~800 (its
+   recall was checked above).
+2. Rule 4 leaves out perp-only coins listed from Dec 2025 on: it was the only automatic, keyless way found to keep
+   Binance's stock and commodity perps (most of the ~310 listings since Dec 2025) out. About 5% of mlquant's scored
+   top-20 member-months were perp-only coins; only 5 of its 560 (under 1%) were coins listed from Dec 2025 on, which
+   rule 4 now leaves out.
+3. The bar uses normal costs (the source's bar doubled them; reported).
+4. Reads cover the whole weeks that end by Nov 30 (51 and 103 weeks) so they run on Dec 10 with the other tests; power
+   was computed at 52 and 104 weeks.
+5. T-bills come from the Treasury's new archive files (the site changed today), with the old URL as a fallback.
+6. Part 2 of the bar also needs the rule above the random median, and its uncentred position is the share of random
+   paths at least as good (the same number as its P, give or take one path).
 
 ---
 
