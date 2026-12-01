@@ -51,7 +51,8 @@ def main():
                                                              r["own_nav"], False),
                               ("... equal-weight basket, same months", r["basket"], False),
                               ("... SPY, same months", r["spy"], False)):
-            sh = "n/a" if s.get("sharpe") is None else f"{s['sharpe']:.2f}"
+            # a NAV series is smoothed (quarterly marks, interpolated): its Sharpe ratio means nothing
+            sh = "n/a" if s.get("sharpe") is None or "NAV" in lab else f"{s['sharpe']:.2f}"
             L.append(f"| {lab} | {pct(s['a_year'])} | ${s['end_2000']:,.0f} | {sh} | {pct(s['worst_fall'], 0)} | "
                      + (f"{pct(r['turnover_a_year'], 0, False)} | {pct(r['cost_a_year'], 2, False)} | "
                         f"{r['avg_count']:.1f} |" if extra else " | | |"))

@@ -74,6 +74,7 @@ def main(root):
     tb = core.rets(p.TBI[o["marks"]])
     check("monthly marks chain to the total", abs(np.prod(1 + core.rets(o["value"])) - o["value"][-1]) < 1e-9)
     check("T-bill marks positive", (tb > 0).all())
+    check("marks are the start, month ends and the end only", o["marks"] == book.marks)
     # NAV index: a dividend of 0.5 on a NAV of 10 between period ends adds about 5% to that quarter
     i2 = 2
     j0 = p.didx["2021-03-31"] if "2021-03-31" in p.didx else None

@@ -308,9 +308,13 @@ class Book:
                     w_prev[key] = w_prev.get(key, 0.0) + gg / tot
             else:
                 w_prev = {}
-        # merge duplicate marks (a decision day that is also a month end)
+        # report month ends (and the start and the data end) only: decision days inside a month are internal marks
+        # (merge duplicates: a decision day that is also a month end)
+        keep = set(self.marks)
         out_m, out_v, out_n = [], [], []
         for m, a, b in zip(marks, vals, navs):
+            if m not in keep:
+                continue
             if out_m and out_m[-1] == m:
                 out_v[-1], out_n[-1] = a, b
             else:
