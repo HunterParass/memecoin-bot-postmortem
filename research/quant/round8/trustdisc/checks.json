@@ -1,0 +1,389 @@
+{
+ "calendar": [
+  "2014-01-02",
+  "2026-11-30",
+  3247
+ ],
+ "usdc_hours_missing_after_dec2018": 115,
+ "coins": {
+  "BCH": {
+   "spot_hours": 58416,
+   "spot_first_day": "2020-04-01",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 58416,
+   "perp_first_day": "2020-04-01",
+   "funding_rows": 7215,
+   "funding_first": "2020-04-01",
+   "funding_last": "2026-10-31"
+  },
+  "BTC": {
+   "spot_hours": 81301,
+   "spot_first_day": "2017-08-17",
+   "spot_days_missing_in_span": 3,
+   "perp_hours": 60600,
+   "perp_first_day": "2020-01-02",
+   "funding_rows": 7488,
+   "funding_first": "2020-01-01",
+   "funding_last": "2026-10-31"
+  },
+  "ETC": {
+   "spot_hours": 74177,
+   "spot_first_day": "2018-06-12",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 60232,
+   "perp_first_day": "2020-01-16",
+   "funding_rows": 7442,
+   "funding_first": "2020-01-16",
+   "funding_last": "2026-10-31"
+  },
+  "ETH": {
+   "spot_hours": 81301,
+   "spot_first_day": "2017-08-17",
+   "spot_days_missing_in_span": 3,
+   "perp_hours": 60600,
+   "perp_first_day": "2020-01-02",
+   "funding_rows": 7488,
+   "funding_first": "2020-01-01",
+   "funding_last": "2026-10-31"
+  },
+  "LINK": {
+   "spot_hours": 24120,
+   "spot_first_day": "2024-03-01",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 24096,
+   "perp_first_day": "2024-03-01",
+   "funding_rows": 2925,
+   "funding_first": "2024-03-01",
+   "funding_last": "2026-10-31"
+  },
+  "LTC": {
+   "spot_hours": 58416,
+   "spot_first_day": "2020-04-01",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 58296,
+   "perp_first_day": "2020-04-01",
+   "funding_rows": 7215,
+   "funding_first": "2020-04-01",
+   "funding_last": "2026-10-31"
+  },
+  "SOL": {
+   "spot_hours": 55247,
+   "spot_first_day": "2020-08-11",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 25536,
+   "perp_first_day": "2024-01-02",
+   "funding_rows": 3105,
+   "funding_first": "2024-01-01",
+   "funding_last": "2026-10-31"
+  },
+  "TAO": {
+   "spot_hours": 10944,
+   "spot_first_day": "2025-09-02",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 10920,
+   "perp_first_day": "2025-09-02",
+   "funding_rows": 2555,
+   "funding_first": "2025-09-01",
+   "funding_last": "2026-10-31"
+  },
+  "XLM": {
+   "spot_hours": 48209,
+   "spot_first_day": "2021-06-01",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 48072,
+   "perp_first_day": "2021-06-01",
+   "funding_rows": 5937,
+   "funding_first": "2021-06-01",
+   "funding_last": "2026-10-31"
+  },
+  "ZEC": {
+   "spot_hours": 48209,
+   "spot_first_day": "2021-06-01",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 48072,
+   "perp_first_day": "2021-06-01",
+   "funding_rows": 5937,
+   "funding_first": "2021-06-01",
+   "funding_last": "2026-10-31"
+  },
+  "ZEN": {
+   "spot_hours": 48209,
+   "spot_first_day": "2021-06-01",
+   "spot_days_missing_in_span": 0,
+   "perp_hours": 48072,
+   "perp_first_day": "2021-06-01",
+   "funding_rows": 5937,
+   "funding_first": "2021-06-01",
+   "funding_last": "2026-10-31"
+  }
+ },
+ "trusts": {
+  "GBTC": {
+   "yahoo_rows": 2907,
+   "first": "2015-05-11",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [
+    [
+     "2018-01-29",
+     91.0
+    ]
+   ],
+   "split_day_close_ratio": [
+    [
+     "2018-01-29",
+     91.0,
+     1.059
+    ]
+   ],
+   "days_with_nav": 2331,
+   "first_day_with_nav": "2017-08-17",
+   "spikes": 0,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 1
+  },
+  "ETHE": {
+   "yahoo_rows": 1876,
+   "first": "2019-06-14",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [
+    [
+     "2026-01-05",
+     0.083
+    ],
+    [
+     "2026-02-03",
+     0.026
+    ],
+    [
+     "2026-03-03",
+     0.021
+    ],
+    [
+     "2026-04-07",
+     0.023
+    ],
+    [
+     "2026-05-05",
+     0.025
+    ],
+    [
+     "2026-06-03",
+     0.02
+    ],
+    [
+     "2026-07-07",
+     0.022
+    ],
+    [
+     "2026-08-04",
+     0.022
+    ],
+    [
+     "2026-09-03",
+     0.026
+    ],
+    [
+     "2026-10-05",
+     0.032
+    ]
+   ],
+   "splits": [
+    [
+     "2020-12-18",
+     9.0
+    ]
+   ],
+   "split_day_close_ratio": [
+    [
+     "2020-12-18",
+     9.0,
+     1.106
+    ]
+   ],
+   "days_with_nav": 1876,
+   "first_day_with_nav": "2019-06-14",
+   "spikes": 1,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 3
+  },
+  "ETCG": {
+   "yahoo_rows": 2151,
+   "first": "2018-05-10",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 2129,
+   "first_day_with_nav": "2018-06-12",
+   "spikes": 0,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 0
+  },
+  "BCHG": {
+   "yahoo_rows": 1579,
+   "first": "2020-08-18",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 1579,
+   "first_day_with_nav": "2020-08-18",
+   "spikes": 1,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 0
+  },
+  "LTCN": {
+   "yahoo_rows": 1579,
+   "first": "2020-08-18",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 1579,
+   "first_day_with_nav": "2020-08-18",
+   "spikes": 1,
+   "ratio_out_of_bounds_days": 56,
+   "zero_volume_days": 1
+  },
+  "HZEN": {
+   "yahoo_rows": 1284,
+   "first": "2021-10-19",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 1284,
+   "first_day_with_nav": "2021-10-19",
+   "spikes": 1,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 26
+  },
+  "ZCSL": {
+   "yahoo_rows": 1285,
+   "first": "2021-10-18",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [
+    [
+     "2026-09-30",
+     3.0
+    ]
+   ],
+   "split_day_close_ratio": [
+    [
+     "2026-09-30",
+     3.0,
+     1.025
+    ]
+   ],
+   "days_with_nav": 1285,
+   "first_day_with_nav": "2021-10-18",
+   "spikes": 0,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 11
+  },
+  "GXLM": {
+   "yahoo_rows": 1283,
+   "first": "2021-10-20",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 1283,
+   "first_day_with_nav": "2021-10-20",
+   "spikes": 2,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 6
+  },
+  "OBTC": {
+   "yahoo_rows": 1456,
+   "first": "2021-02-12",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 1456,
+   "first_day_with_nav": "2021-02-12",
+   "spikes": 0,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 0
+  },
+  "GLNK": {
+   "yahoo_rows": 602,
+   "first": "2024-07-09",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 602,
+   "first_day_with_nav": "2024-07-09",
+   "spikes": 1,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 5
+  },
+  "GSOL": {
+   "yahoo_rows": 731,
+   "first": "2024-01-02",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [
+    [
+     "2026-09-03",
+     0.03
+    ],
+    [
+     "2026-10-05",
+     0.033
+    ]
+   ],
+   "splits": [
+    [
+     "2024-12-09",
+     5.0
+    ]
+   ],
+   "split_day_close_ratio": [
+    [
+     "2024-12-09",
+     5.0,
+     0.949
+    ]
+   ],
+   "days_with_nav": 731,
+   "first_day_with_nav": "2024-01-02",
+   "spikes": 1,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 0
+  },
+  "GTAO": {
+   "yahoo_rows": 242,
+   "first": "2025-12-12",
+   "last": "2026-11-30",
+   "rows_off_calendar": 0,
+   "divs": [],
+   "splits": [],
+   "split_day_close_ratio": [],
+   "days_with_nav": 242,
+   "first_day_with_nav": "2025-12-12",
+   "spikes": 0,
+   "ratio_out_of_bounds_days": 0,
+   "zero_volume_days": 0
+  }
+ },
+ "tbill_days": [
+  "2017-01-03",
+  "2026-11-30",
+  2477
+ ]
+}
