@@ -136,7 +136,8 @@ def kalshi_markets(data):
 
 
 def cmd_kalshi_jobs(a):
-    D = Deribit(os.path.join(a.data, "deribit"))
+    # the study's Kalshi sample was picked with the first build's forward (--legacy; PLAN.md amendment Dec 1 ~04:35)
+    D = Deribit(os.path.join(a.data, "deribit"), legacy=a.legacy)
     jobs = {}
     by_ev = {}
     for r in kalshi_markets(a.data):

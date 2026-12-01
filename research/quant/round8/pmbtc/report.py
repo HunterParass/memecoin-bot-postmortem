@@ -52,7 +52,7 @@ def pct(x, d=1):
     return "-" if x is None else f"{100 * x:+.{d}f}%"
 
 
-def vrow(name, v, per):
+def vrow(name, v, per, cap=True):
     s = v.get(per) or {}
     if not s.get("bets"):
         return f"| {name} | {v['X']} | 0 | - | - | - | - | - | - | - | - |"
@@ -60,7 +60,7 @@ def vrow(name, v, per):
     return (f"| {name} | {v['X']} | {s['bets']} | {s['bets_per_week']} | {100 * s['win_rate']:.0f}% | "
             f"{pct(s['mean_ret'], 2)} | {pct(s['mean_excess'], 2)} ({pct(ci[0])} to {pct(ci[1])}) | "
             f"{s.get('P_boot', '-')} | {pct(s.get('null_mean_excess'), 2)} | {s.get('P_null', '-')} | "
-            f"${s['median_capacity_usd']:,.0f} |")
+            + (f"${s['median_capacity_usd']:,.0f} |" if cap else "not measured |"))
 
 
 def main():
@@ -88,6 +88,14 @@ def main():
         L += ["", f"## The five rules, {title}", "", hdr, "|---|---|---|---|---|---|---|---|---|---|---|"]
         for name, v in test["variants"].items():
             L.append(vrow(name, v, per))
+    L += ["", "Test period at every X (descriptive only; the verdict uses the frozen X):", "",
+          "| Variant | " + " | ".join(f"X={x}" for x in [1, 2, 3, 4, 5, 7, 10, 15, 20]) + " |", "|---|" + "---|" * 9]
+    for name, v in test["variants"].items():
+        cells = []
+        for x in [1, 2, 3, 4, 5, 7, 10, 15, 20]:
+            g = v["test_grid"].get(str(x)) or v["test_grid"].get(x)
+            cells.append("-" if not g or g["mean_excess"] is None else f"{pct(g['mean_excess'])} ({g['bets']})")
+        L.append(f"| {name} | " + " | ".join(cells) + " |")
     L += ["", "Test-period accounts (5% of equity a bet, capped by the confirmed capacity):", "",
           "| Variant | $2,000 becomes | $700 becomes | Passes the bar |", "|---|---|---|---|"]
     for name, v in test["variants"].items():
@@ -121,7 +129,7 @@ def main():
         L += ["", f"## Kalshi extra check (test period, {k['obs']} market-times, {k['with_outcome']} with outcome)",
               "", hdr, "|---|---|---|---|---|---|---|---|---|---|---|"]
         for name in ("V1 rule, X frozen", "X = 5"):
-            L.append(vrow(name, {"X": k[name]["X"], "test": k[name]}, "test"))
+            L.append(vrow(name, {"X": k[name]["X"], "test": k[name]}, "test", cap=False))
         c = k["calibration"]
         if c.get("n"):
             L += ["", f"Kalshi calibration: Brier market {c['brier_market']}, options {c['brier_options']}; options "
