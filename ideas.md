@@ -44,6 +44,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 ## 2. Where things stand
 
+- Dec 1: ROUND 8'S FXCARRY READ (research/quant/round8/fxcarry/RESULTS.md; plan 5b6f1df before any data; frozen 88b2c8d; scored once on Jan 2017 - Nov 2026; k 5, bar P < 0.01): NOTHING PASSED. Best: G10 carry long-short +2.8% a year ($2,000 -> $2,620) vs T-bills +2.6% ($2,572), P 0.45; all of its lead in 2024-2026. Long-only carry +1.4%; 12-month momentum -0.1%; VIX-filtered carry +2.5%. Carry's top-minus-bottom gap fell from 4.5% a year (1999-2016) to 1.4% (2017-2026), and ~1% retail financing ate it. Currency ETFs trail the computed returns by 0.7-1.7 points a year. 2008: -24% (Oct -10.5%). Side table only: adding emerging currencies made 7.4% a year (hindsight; queued as item 74).
 - Dec 1: ROUND 8'S TRUSTDISC READ (research/quant/round8/trustdisc/RESULTS.md; plan 564e3ac before any price; frozen a2a6174; scored once 04:00 UTC on Jan 2024 - Nov 2026, 34 months; k 5, bar P < 0.01): NOTHING PASSED. Hold the 3 widest-discount crypto trusts monthly: $2,000 -> $1,221 vs the equal trust basket $2,649 (P 0.88); two months (Mar 2024 small-trust premium mania, Oct 2025 Zcash +400%) made the loss; without conversion months +1.1% a month (P 0.17). 20-25%+ discounts vs the coins: ~0 without conversions. Hedged: $1,860 vs T-bills $2,257. 50%+ premiums lagged their coins 5-6% a month (OTC: not shortable cheaply). GBTC's -49% -> -7% close was a one-off legal event; ETCG has sat 30-60% below its coins since 2021. Post-score Amendment 4: GBTC/ETHE prices before their Jul 2024 spin-offs were scaled ~10% low by Yahoo/Nasdaq; corrected, refit (same choices) and rescored; neither version passes. WEAKENS the CEF mechanism as a general rule (cheapness alone doesn't close gaps; CEFs have activists, tenders, liquidations).
 - Dec 1: ROUND 8'S DEADCEF READ (research/quant/round8/deadcef/RESULTS.md; plan 1347647 before any download): THE DEAD FUNDS CAN'T BE PRICED WITH FREE DATA. 219 CEFs died in 2017-2026 (~28% of the test's fund-months); 0 of 13,649 dead-fund months have both a price and a NAV (27 energy funds: 0 of 1,809). Nasdaq and Yahoo drop a fund's price history within weeks of delisting (NAVs last a little longer); www.sec.gov refuses the generic client; the Wayback Machine cut connections. Rule 3 stays at +9.41% / +4.60% (ex-energy +5.54% / +4.08%) with the survivor doubt open, direction unknown. The only clean fix is forward: record every fund's month-end price and NAV, dead funds included.
 - Dec 1 (afternoon, owner): "finish the 12 subagents that are working and any ideas left on the list then we will call it there for the day." The last backtestable queue items (30, 72, 73) were launched; 16 agents running. Left for the owner, not launched: forward recorders and owner's-yes items (8, 26, 34, 39, 43, 46, 49, 52) and the pending paper-log question for shortnew.
@@ -620,12 +621,14 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
 70. (DONE Dec 1, failed; round8/trustdisc/) Crypto trusts at a discount (Grayscale's GBTC, ETHE, ETCG, GDLC, BCHG, LTCN
     and others before and after ETF conversions): "buy the widest discount" as an independent check of round8/cef's
     mechanism in another asset class; holdings per share from SEC filings, coin prices from Binance.
-71. (LAUNCHED Dec 1 as round8/fxcarry/) Currency carry and momentum (G10 vs USD; ECB reference rates, OECD/BIS rates,
+71. (DONE Dec 1, failed; round8/fxcarry/) Currency carry and momentum (G10 vs USD; ECB reference rates, OECD/BIS rates,
     keyless), long-only via currency ETFs and long-short, after costs vs T-bills.
 72. (LAUNCHED Dec 1 as round8/netissue/) Net share issuance (Pontiff & Woodgate 2008; Daniel & Titman 2006): avoid S&P 500 firms whose share count grew most;
     shares outstanding from data.sec.gov XBRL frames (keyless). Needs Yahoo for delisted prices: run when Yahoo is free.
 73. (LAUNCHED Dec 1 as round8/themeetf/) Thematic ETF launches underperform (Ben-David, Franzoni, Kim & Moussawi 2023): new specialised ETFs vs SPY after
     launch; a "don't buy the hot theme fund" check.
+74. Emerging-market currency carry (MXN, ZAR, PLN, HUF, CZK, BRL, TRY...) as its own pre-registered study, after
+    round8/fxcarry's side table (7.4% a year in 2017-2026, seen in hindsight): fresh split and data, crash risk, access.
 37. (DONE Dec 1, failed; round8/splits/) Stock-split and buyback announcement drift (Ikenberry et al.), after publication; Yahoo-heavy, run when it's free.
 
 Strategy and research
