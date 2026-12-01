@@ -21,6 +21,7 @@ ALPHA = 0.05 / K
 FEE = {"spot": 0.0010, "perp": 0.0005}
 FALLBACK_FUND_DAY = -0.003  # charged to a short with no usable funding record (PLAN.md)
 LIQ = 0.90  # a rise of +90% against a 1x short liquidates it
+DEEP_USD = 200_000  # the depth check: the venue's daily US$ volume in the week before T
 N_NULL, N_BOOT = 50, 20000
 VARIANTS = {
     "V1": "D: short the perpetual at T + 1 h, cover at the delisting time",
@@ -409,7 +410,8 @@ def main():
                 nl = null_draws(H, e, D - HOUR - (T + HOUR), others, "holder", c, c, tb=tb)
                 rows["V5"][per].append(dict(net=val, gross=1 - pD / p1, null=nl, month=month, t_in=T + HOUR,
                                             hold_days=(D - T - 2 * HOUR) / DAY, event_id=e["event_id"],
-                                            coin=e["coin"], code=e["code"], mae=0.0))
+                                            coin=e["coin"], code=e["code"], mae=0.0,
+                                            usd_day=H.usd_day(T - 8 * DAY, T - DAY)))
                 sc["V5"] = val
                 counts[("V5", per)]["ok"] += 1
             else:
@@ -443,6 +445,7 @@ def main():
                 rows["V4"][per].append(dict(net=net, gross=p_out / p_in - 1, null=nl, month=month, t_in=T + HOUR,
                                             hold_days=(t_out - T - HOUR) / DAY, event_id=e["event_id"],
                                             coin=e["coin"], code=e["code"], mae=0.0, cost=2 * c, slip=s,
+                                            usd_day=H.usd_day(T - 8 * DAY, T - DAY),
                                             worst_dip=float(H.min_low(T + HOUR, t_out) / p_in - 1)))
                 sc["V4"] = net
                 counts[("V4", per)]["ok"] += 1
@@ -470,6 +473,12 @@ def main():
         for per in periods:
             rr = rows[vname][per]
             d[per] = score_variant(vname, rr, tb)
+            # depth check (Amendment 2026-12-01): only trades whose venue traded >= $200,000 a day (100x a $2,000
+            # order) in the week before T
+            deep = [r for r in rr if np.isfinite(r.get("usd_day", np.nan)) and r["usd_day"] >= DEEP_USD]
+            d[per]["deep"] = summarize(deep)
+            if deep:
+                d[per]["deep"]["p_boot"] = boot_p([r["net"] for r in deep], [r["month"] for r in deep])[0]
             if rr and "mae" in rr[0]:
                 d[per]["mae_worst"] = float(max(r.get("mae", 0) for r in rr))
                 d[per]["liquidated"] = int(sum(bool(r.get("liq")) for r in rr))
@@ -495,6 +504,9 @@ def main():
                 d[per]["usd_total"] = float(np.sum([2000 * np.mean(v) for v in byann.values()]))
         if a.stage == "all":
             d["verdict"], d["why"] = verdict(d["holdout"], d["fit"])
+            dh = d["holdout"].get("deep", {})
+            if d["verdict"] == "PASS" and (dh.get("n", 0) < 20 or dh.get("mean", -1) <= 0):
+                d["verdict"] = "PASS on paper only (too thin to trade)"
         res["variants"][vname] = d
     for key, pp in grid.items():
         res["grid"][key] = {per: summarize(pp[per]) | dict(liq=int(sum(r["liq"] for r in pp[per])),

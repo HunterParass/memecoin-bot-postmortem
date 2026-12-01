@@ -28,6 +28,24 @@ def main():
                   f"{s.get('p_null', float('nan')):.3f} | {pct(s.get('lift_mean'))} | {pct(s.get('fund_mean'), 2)} | "
                   f"{pct(s.get('cost_mean'), 2)} | {s.get('liquidated', '-')} | {s.get('forced', '-')} | "
                   f"{s.get('usd_per_announcement', 0):+.0f} |")
+    print("\n### Depth check: only trades whose venue traded at least $200,000 a day in the week before\n")
+    print("| Rule | Period | Trades | Mean net | Median | Wins | P (boot) |")
+    print("|---|---|---|---|---|---|---|")
+    for v, d in r["variants"].items():
+        for per in periods:
+            s = d[per].get("deep", {})
+            if s.get("n"):
+                print(f"| {v} | {per} | {s['n']} | {pct(s['mean'])} | {pct(s['median'])} | {100 * s['win']:.0f}% | "
+                      f"{s.get('p_boot', 1):.3f} |")
+            else:
+                print(f"| {v} | {per} | 0 | | | | |")
+    print("\n### Stress (slippage doubled again) and gross\n")
+    for v, d in r["variants"].items():
+        for per in periods:
+            s = d[per]
+            if s.get("n") and "stress_mean" in s:
+                print(f"- {v} {per}: gross {pct(s.get('gross_mean'))}, net {pct(s['mean'])}, "
+                      f"stress {pct(s['stress_mean'])}, worst rise against a short {pct(s.get('mae_worst'), 0)}")
     if r["stage"] == "all":
         print("\n### Verdicts\n")
         for v, d in r["variants"].items():
