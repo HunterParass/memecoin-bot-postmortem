@@ -1,7 +1,7 @@
 """Run the study (PLAN.md sections 5-9). Needs prepare.py's panels in R9VOLSPIKE_RAW.
 
-  python -I study.py relation fit      the fit-period relation tables          -> relation_fit.json
-  python -I study.py fit               every grid point on the fit years       -> results_fit.json, frozen.json
+  python -I study.py relation fit [stocks|coins]   the fit-period relation tables  -> relation_fit.json
+  python -I study.py fit [stocks|coins]            every grid point on the fit years -> results_fit.json, frozen.json
   python -I study.py score             the frozen tests on the scored years    -> results_scored.json
   python -I study.py relation scored   the same relation tables, scored years  -> relation_scored.json
 """
@@ -76,8 +76,9 @@ def build(mk, kind, dec, lag, window=None, top=None, normal_volume=False):
     out = {'L': [], 'S': [], 'pools': [], 'qL': [], 'qS': [], 'basket': [], 'S_shock': []}
     for t in dec:
         el = core.tradable(mk, t, lag)
-        q = core.size_quintile(mk, t, el)
         out['basket'].append(np.where(el)[0])
+        q = core.size_quintile(mk, t, el)
+        el = el & (q >= 0)  # a name needs a size (for the matched random null) to be picked or drawn
         if kind in ('paper_long', 'paper_ls'):
             high, low, normal, S = cls(mk, t, window)
             enough = mk.name == 'stocks' or (el & normal).sum() >= 10
@@ -213,9 +214,10 @@ def grid(test):
     return [(None, h) for h in EVENT_HOLDS]
 
 
-def cmd_fit():
-    res, frozen = {}, {}
-    for test in TESTS:
+def cmd_fit(markets=('stocks', 'coins')):
+    res = load_json('results_fit.json')
+    frozen = load_json('frozen.json')
+    for test in [t for t in TESTS if TESTS[t][0] in markets]:
         rows = []
         for w, K in grid(test):
             t0 = time.time()
@@ -377,11 +379,16 @@ def fwd_excess(mk, a, h, elig_rows):
     return f - m
 
 
-def cmd_relation(period):
-    out = {}
+def load_json(name):
+    p = HERE / name
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def cmd_relation(period, markets=('stocks', 'coins')):
+    out = load_json(f'relation_{period}.json')
     import warnings
     warnings.simplefilter('ignore', RuntimeWarning)
-    for mname in ('stocks', 'coins'):
+    for mname in markets:
         mk = market(mname)
         lag = core.LAG[mname]
         H = HORIZONS[mname]
@@ -456,8 +463,8 @@ def cmd_relation(period):
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'relation':
-        cmd_relation(sys.argv[2])
+        cmd_relation(sys.argv[2], *([sys.argv[3:]] if len(sys.argv) > 3 else []))
     elif cmd == 'fit':
-        cmd_fit()
+        cmd_fit(*([sys.argv[2:]] if len(sys.argv) > 2 else []))
     elif cmd == 'score':
         cmd_score()

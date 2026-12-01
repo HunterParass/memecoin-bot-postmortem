@@ -267,7 +267,7 @@ def coins():
             c = seg['close'].reindex(cal)
             first, last = cal.searchsorted(seg.index[0]), cal.searchsorted(seg.index[-1])
             real = c.notna().values
-            pxv = c.ffill(limit=7).values
+            pxv = c.ffill(limit=7).to_numpy(copy=True)
             pxv[:first] = np.nan
             pxv[last + 1:] = np.nan
             cols['sym'].append(sym if s_i == 0 else f'{sym}#{s_i + 1}')

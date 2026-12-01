@@ -149,10 +149,14 @@ def yahoo():
     if not need.exists():
         print('run prepare.py stocks first')
         return
+    import time
     for t in need.read_text().split():
         url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(t.replace(".", "-"))}'
                '?period1=1041379200&period2=1796083200&interval=1d&events=split')
-        print('yahoo', t, common.get(url, d / f'{t}.json', gap=3.0, tries=3, wait_429=300), flush=True)
+        code = common.get(url, d / f'{t}.json', gap=3.0, tries=1)  # one request per symbol
+        print('yahoo', t, code, flush=True)
+        if code == 429:  # the brief: wait 5 minutes after any 429
+            time.sleep(300)
 
 
 if __name__ == '__main__':
