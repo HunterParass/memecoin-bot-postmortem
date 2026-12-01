@@ -196,3 +196,5 @@ ETFs get one pooled row.
 
 | When (UTC) | What changed | Before any of its data was read? |
 |---|---|---|
+| Dec 1 ~14:22 | **Note (no change): the reach check.** Nasdaq's chart endpoint served SPY from 1993-01-29 (its first trading day) to 2026-11-30 (8,517 rows; only the first and last dates were printed). The study stays on 2004 - Nov 2026 as planned. | Yes: dates only; no price looked at. |
+| Dec 1 ~14:30 | **Note (no change): code and synthetic self-test committed before any stock price was opened.** `selftest.json`: no look-ahead; on 12 random-walk panels the tests' average positions among the random-entry nulls were 0.31-0.57 (0.5 expected; T4's 0.31 is the low one) and the bar was met 0 times in 60 tries; 30 more T4 runs (not saved) averaged 0.47, with z-scores against the null of mean 0.16 and spread 1.08 (calibrated); a planted signal passed T1, T2 and T4 (P 0.000, beat every random path) but not T5 (the three ETFs alone, 75 trades; null position 0.055): T5 has little power. | Yes. |

@@ -1,0 +1,55 @@
+{
+ "no_lookahead": true,
+ "no_signal": {
+  "reps": 12,
+  "mean_position": {
+   "T1": 0.42249999999999993,
+   "T2": 0.4379166666666667,
+   "T3": 0.5679166666666666,
+   "T4": 0.30583333333333335,
+   "T5": 0.48666666666666664
+  },
+  "passes": {
+   "T1": 0,
+   "T2": 0,
+   "T3": 0,
+   "T4": 0,
+   "T5": 0
+  },
+  "note": "position = share of random-entry paths at least as good"
+ },
+ "planted": {
+  "T1": {
+   "P_beats_holding": 0.0,
+   "null_share_at_least_as_good": 0.0,
+   "growth_a_year": 0.7411072517850739,
+   "benchmark_growth": 0.10437133593427972,
+   "passes": true,
+   "trades": 629
+  },
+  "T2": {
+   "P_beats_holding": 0.0,
+   "null_share_at_least_as_good": 0.0,
+   "growth_a_year": 0.560094621768729,
+   "benchmark_growth": 0.10437133593427972,
+   "passes": true,
+   "trades": 669
+  },
+  "T4": {
+   "P_beats_holding": 0.0,
+   "null_share_at_least_as_good": 0.0,
+   "growth_a_year": 0.4573688244018199,
+   "benchmark_growth": 0.10437133593427972,
+   "passes": true,
+   "trades": 1907
+  },
+  "T5": {
+   "P_beats_holding": 0.8145,
+   "null_share_at_least_as_good": 0.055,
+   "growth_a_year": 0.1249136901529726,
+   "benchmark_growth": 0.24290378306724514,
+   "passes": false,
+   "trades": 75
+  }
+ }
+}
