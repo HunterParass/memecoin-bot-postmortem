@@ -32,7 +32,8 @@ CALENDAR = ["dow", "hour"]
 
 def load_arrays():
     z = np.load(raw_dir("prepared") / "arrays.npz", allow_pickle=False)
-    a = {k: z[k] for k in z.files}
+    # prices and funding stay float64 (returns, costs); the rest is float32 to save memory
+    a = {k: (z[k].astype(np.float32) if k not in ("close", "fund", "grid", "syms") else z[k]) for k in z.files}
     uni = json.loads((raw_dir("listing") / "universe.json").read_text())
     return a, uni
 
@@ -43,6 +44,12 @@ def _df(x, idx):
 
 def _lag(df, k):
     return df.shift(k)
+
+
+class F32(dict):
+    """Feature frames are stored as float32 with infinities blanked (keeps memory under the machine's budget)."""
+    def __setitem__(self, k, v):
+        super().__setitem__(k, v.replace([np.inf, -np.inf], np.nan).astype(np.float32))
 
 
 def time_features(a, cut_ms=None):
@@ -60,7 +67,7 @@ def time_features(a, cut_ms=None):
 
     lc = np.log(close)
     lcf = lc.ffill(limit=DAY)  # a lag point may sit on a missing candle: the last close within a day
-    f = {}
+    f = F32()
     for name, k in [("r_4h", 1), ("r_12h", 3), ("r_1d", DAY), ("r_3d", 3 * DAY), ("r_7d", 7 * DAY),
                     ("r_14d", 14 * DAY), ("r_30d", 30 * DAY)]:
         f[name] = lc - _lag(lcf, k)
@@ -99,8 +106,7 @@ def time_features(a, cut_ms=None):
         f["glob_ratio_chg_1d"] = f["glob_ratio"] - _lag(f["glob_ratio"], DAY)
         f["taker_ls_4h"] = np.log(takerls)
         f["taker_ls_1d"] = np.log(takerls.rolling(DAY, min_periods=4).mean())
-    for k in f:
-        f[k] = f[k].replace([np.inf, -np.inf], np.nan)
+    del lcf, ret4, q0, v1, v7, t0, oi, oiv, topacct, toppos, glob, takerls, high, low, qv, tb, fund_last
     # trading inputs: the next h is added in build(); the price for returns carries a delisted coin's last close
     return f, close, fund, v30 / 30
 
@@ -146,7 +152,7 @@ def build(h_bars, cut_ms=None, daily_only=None):
             return np.nanmean(v, axis=1)
     def xs_rank(x):
         v = pd.DataFrame(np.where(member, x.to_numpy(), np.nan))
-        return v.rank(axis=1, pct=True).to_numpy()
+        return v.rank(axis=1, pct=True).to_numpy(np.float32)
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)

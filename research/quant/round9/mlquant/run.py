@@ -22,7 +22,8 @@ from model import months, walk_forward, xs_zscore
 
 CUT_DEV = int(pd.Timestamp("2024-08-01", tz="UTC").value // 10**6)
 END = int(pd.Timestamp("2026-12-01", tz="UTC").value // 10**6)
-DEV = ("2021-01", "2024-07")
+SMOKE = os.environ.get("R9ML_SMOKE") == "1"  # mechanics check only: two months, output to scratch, unread
+DEV = ("2021-01", "2021-02") if SMOKE else ("2021-01", "2024-07")
 SCORED = ("2024-08", "2026-11")
 OWN = [c for c in FEATURES if not c.startswith(("btc_", "mkt_")) and c not in ("dow", "hour")]
 MULTS = {"gross": 0.0, "base": 1.0, "double": 2.0}
@@ -130,7 +131,7 @@ def oos_quality(p, pred, kind, t0, t1):
     d = p[["t", "sym", "y", "up"]].copy()
     d["f"] = pred
     d = d[(d["t"] >= t0) & (d["t"] < t1) & d["f"].notna() & d["y"].notna()]
-    d["year"] = pd.to_datetime(d["t"], unit="ms", utc=True).year
+    d["year"] = pd.to_datetime(d["t"], unit="ms", utc=True).dt.year
     out = {}
     for yr, g in list(d.groupby("year")) + [("all", d)]:
         if kind == "ts":
@@ -244,7 +245,7 @@ def evaluate(mode, fc):
 
 
 def save_preds(mode, fc):
-    d = raw_dir("preds")
+    d = raw_dir("smoke") if SMOKE else raw_dir("preds")
     for n, (p, dense, pred, imps, infos) in fc.items():
         pd.DataFrame({"t": p["t"], "sym": p["sym"], "pred": pred}).to_parquet(d / f"{mode}_{n}.parquet")
         (d / f"{mode}_{n}_imps.json").write_text(json.dumps({"imps": imps, "infos": infos}))
@@ -343,7 +344,8 @@ def main():
         save_preds(mode, fc)
         res = evaluate(mode, fc)
         name = "dev_results.json" if mode == "dev" else "scored_core.json"
-        (HERE / name).write_text(json.dumps(clean(res), indent=1))
+        dest = (raw_dir("smoke") / name) if SMOKE else (HERE / name)
+        dest.write_text(json.dumps(clean(res), indent=1))
         log(f"wrote {name}")
     elif mode == "finalize":
         finalize()

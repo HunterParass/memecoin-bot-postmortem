@@ -56,12 +56,14 @@ def comparison(t0="2024-08-01", t1="2026-12-01"):
 
 
 def main():
-    dev = json.loads((HERE / "dev_results.json").read_text())
+    smoke = os.environ.get("R9ML_SMOKE") == "1"  # format check on the smoke run's output, all in scratch
+    src = raw_dir("smoke") if smoke else HERE
+    dev = json.loads((src / "dev_results.json").read_text())
     core = json.loads((HERE / "scored_core.json").read_text()) if (HERE / "scored_core.json").exists() else None
     res = json.loads((HERE / "results.json").read_text()) if (HERE / "results.json").exists() else None
-    chk = json.loads((HERE / "checks.json").read_text())
+    chk = json.loads((HERE / "checks.json").read_text()) if (HERE / "checks.json").exists() else {}
     comp = comparison()
-    (HERE / "comparison.json").write_text(json.dumps(comp, indent=1))
+    (src / "comparison.json").write_text(json.dumps(comp, indent=1))
     L = ["# Tables: walk-forward machine-learning study (round 9, mlquant)", "",
          "All returns are after the stated costs and funding unless marked gross. Development = out-of-sample "
          "walk-forward months 2021-01 to 2024-07 (reported, nothing chosen from them); scored = 2024-08-01 to "
@@ -179,7 +181,7 @@ def main():
           "(delisted ones included). How often each symbol was a member (months):", ""]
     cnt = uc.groupby("symbol").size().sort_values(ascending=False)
     L += [", ".join(f"{s[:-4] if s.endswith('USDT') else s} {c}" for s, c in cnt.items()), ""]
-    (HERE / "TABLES.md").write_text("\n".join(L))
+    (src / "TABLES.md").write_text("\n".join(L))
     print("wrote TABLES.md", len(L), "lines")
 
 

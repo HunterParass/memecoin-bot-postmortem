@@ -30,7 +30,7 @@ def curl_batch(jobs, label, streams=1):
     deleted (a rerun fetches it again). Returns counts."""
     todo = [(u, d) for u, d in jobs if not (os.path.exists(d) and os.path.getsize(d) > 0)]
     print(f"{label}: {len(jobs)} files, {len(todo)} to fetch", flush=True)
-    rate = RATE if streams == 1 else f"{4 // streams}/s"
+    rate = RATE if streams == 1 else f"{240 // streams}/m"
     for i in range(0, len(todo), 2000):
         chunk = todo[i:i + 2000]
         procs = []
@@ -115,8 +115,9 @@ def members():
     curl_batch(sorted(kl), "kl4h", streams=2)
     curl_batch(sorted(fund), "funding", streams=2)
     # metrics: only days the archive lists (one listing per symbol), to avoid a flood of 404s
-    listed = {}
-    for s in sorted({s for s, _ in met}):
+    lp = raw_dir("listing") / "metrics_listed.json"
+    listed = {s: set(v) for s, v in json.loads(lp.read_text()).items()} if lp.exists() else {}  # a rerun reuses it
+    for s in sorted({s for s, _ in met} - set(listed)):
         keys = s3_list(f"data/futures/um/daily/metrics/{s}/")
         listed[s] = {k.rsplit("-metrics-", 1)[1][:10] for k in keys if k.endswith(".zip")}
     # oldest days first, so the development years are complete before the scored years
@@ -124,7 +125,7 @@ def members():
             for d, s in sorted((d, s) for s, d in met if d in listed[s])]
     print(f"metrics: {len(met)} member-days wanted, {len(jobs)} listed in the archive", flush=True)
     (raw_dir("listing") / "metrics_listed.json").write_text(json.dumps({s: sorted(v) for s, v in listed.items()}))
-    curl_batch(jobs, "metrics", streams=2)
+    curl_batch(jobs, "metrics", streams=3)
 
 
 def spot():
