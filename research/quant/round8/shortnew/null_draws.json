@@ -1,0 +1,842 @@
+{
+ "2020-07": {
+  "pool_size": 11,
+  "coins": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2020-08": {
+  "pool_size": 11,
+  "coins": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETCUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2020-09": {
+  "pool_size": 11,
+  "coins": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2020-10": {
+  "pool_size": 11,
+  "coins": [
+   "ADAUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2020-11": {
+  "pool_size": 11,
+  "coins": [
+   "ADAUSDT",
+   "BCHUSDT",
+   "BTCUSDT",
+   "ETCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2020-12": {
+  "pool_size": 11,
+  "coins": [
+   "BCHUSDT",
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2021-02": {
+  "pool_size": 23,
+  "coins": [
+   "ATOMUSDT",
+   "BATUSDT",
+   "BNBUSDT",
+   "EOSUSDT",
+   "ETHUSDT",
+   "IOSTUSDT",
+   "IOTAUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "XMRUSDT"
+  ]
+ },
+ "2021-03": {
+  "pool_size": 24,
+  "coins": [
+   "ADAUSDT",
+   "ATOMUSDT",
+   "BATUSDT",
+   "DASHUSDT",
+   "LINKUSDT",
+   "QTUMUSDT",
+   "TRXUSDT",
+   "XMRUSDT",
+   "XRPUSDT",
+   "XTZUSDT"
+  ]
+ },
+ "2021-05": {
+  "pool_size": 25,
+  "coins": [
+   "ADAUSDT",
+   "ATOMUSDT",
+   "IOSTUSDT",
+   "IOTAUSDT",
+   "LINKUSDT",
+   "QTUMUSDT",
+   "THETAUSDT",
+   "VETUSDT",
+   "XTZUSDT",
+   "ZECUSDT"
+  ]
+ },
+ "2021-06": {
+  "pool_size": 29,
+  "coins": [
+   "BTCUSDT",
+   "DASHUSDT",
+   "ETCUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "ONTUSDT",
+   "QTUMUSDT",
+   "THETAUSDT",
+   "ZECUSDT",
+   "ZILUSDT"
+  ]
+ },
+ "2021-08": {
+  "pool_size": 39,
+  "coins": [
+   "ADAUSDT",
+   "ATOMUSDT",
+   "BCHUSDT",
+   "BNBUSDT",
+   "ETCUSDT",
+   "IOSTUSDT",
+   "LTCUSDT",
+   "QTUMUSDT",
+   "RLCUSDT",
+   "XMRUSDT"
+  ]
+ },
+ "2021-09": {
+  "pool_size": 56,
+  "coins": [
+   "DASHUSDT",
+   "ETCUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "RLCUSDT",
+   "STORJUSDT",
+   "SXPUSDT",
+   "TRBUSDT",
+   "TRXUSDT",
+   "ZECUSDT"
+  ]
+ },
+ "2021-12": {
+  "pool_size": 77,
+  "coins": [
+   "BANDUSDT",
+   "EGLDUSDT",
+   "EOSUSDT",
+   "HNTUSDT",
+   "KNCUSDT",
+   "LTCUSDT",
+   "QTUMUSDT",
+   "RLCUSDT",
+   "SOLUSDT",
+   "TRXUSDT"
+  ]
+ },
+ "2022-03": {
+  "pool_size": 102,
+  "coins": [
+   "BTSUSDT",
+   "EOSUSDT",
+   "ETHUSDT",
+   "FLMUSDT",
+   "IOTAUSDT",
+   "MANAUSDT",
+   "SANDUSDT",
+   "SKLUSDT",
+   "STMXUSDT",
+   "TRBUSDT"
+  ]
+ },
+ "2022-05": {
+  "pool_size": 108,
+  "coins": [
+   "BELUSDT",
+   "DGBUSDT",
+   "EOSUSDT",
+   "IOTAUSDT",
+   "MKRUSDT",
+   "STMXUSDT",
+   "THETAUSDT",
+   "TRBUSDT",
+   "ZECUSDT",
+   "ZENUSDT"
+  ]
+ },
+ "2022-06": {
+  "pool_size": 106,
+  "coins": [
+   "ALPHAUSDT",
+   "ATOMUSDT",
+   "BANDUSDT",
+   "BCHUSDT",
+   "CHZUSDT",
+   "SANDUSDT",
+   "SFPUSDT",
+   "SNXUSDT",
+   "SXPUSDT",
+   "TRXUSDT"
+  ]
+ },
+ "2022-08": {
+  "pool_size": 112,
+  "coins": [
+   "AAVEUSDT",
+   "ADAUSDT",
+   "ALPHAUSDT",
+   "BATUSDT",
+   "CRVUSDT",
+   "HBARUSDT",
+   "NKNUSDT",
+   "SNXUSDT",
+   "STMXUSDT",
+   "YFIUSDT"
+  ]
+ },
+ "2022-10": {
+  "pool_size": 121,
+  "coins": [
+   "BAKEUSDT",
+   "BTCUSDT",
+   "CHRUSDT",
+   "COTIUSDT",
+   "EGLDUSDT",
+   "ETHUSDT",
+   "ICXUSDT",
+   "MTLUSDT",
+   "SUSHIUSDT",
+   "ZENUSDT"
+  ]
+ },
+ "2023-03": {
+  "pool_size": 130,
+  "coins": [
+   "ALGOUSDT",
+   "ALICEUSDT",
+   "BLZUSDT",
+   "DENTUSDT",
+   "NEARUSDT",
+   "OGNUSDT",
+   "SUSHIUSDT",
+   "TRBUSDT",
+   "YFIUSDT",
+   "ZRXUSDT"
+  ]
+ },
+ "2023-04": {
+  "pool_size": 136,
+  "coins": [
+   "AAVEUSDT",
+   "CHRUSDT",
+   "COMPUSDT",
+   "EGLDUSDT",
+   "EOSUSDT",
+   "GALAUSDT",
+   "GTCUSDT",
+   "JASMYUSDT",
+   "LPTUSDT",
+   "OGNUSDT"
+  ]
+ },
+ "2023-05": {
+  "pool_size": 136,
+  "coins": [
+   "1INCHUSDT",
+   "ADAUSDT",
+   "BCHUSDT",
+   "KLAYUSDT",
+   "KSMUSDT",
+   "LRCUSDT",
+   "MASKUSDT",
+   "NEOUSDT",
+   "SKLUSDT",
+   "XEMUSDT"
+  ]
+ },
+ "2023-06": {
+  "pool_size": 138,
+  "coins": [
+   "BAKEUSDT",
+   "BELUSDT",
+   "BLZUSDT",
+   "BTSUSDT",
+   "CHZUSDT",
+   "CTSIUSDT",
+   "EOSUSDT",
+   "KAVAUSDT",
+   "RVNUSDT",
+   "WOOUSDT"
+  ]
+ },
+ "2023-07": {
+  "pool_size": 138,
+  "coins": [
+   "1000XECUSDT",
+   "BALUSDT",
+   "DUSKUSDT",
+   "DYDXUSDT",
+   "EGLDUSDT",
+   "IMXUSDT",
+   "KSMUSDT",
+   "LITUSDT",
+   "LRCUSDT",
+   "STMXUSDT"
+  ]
+ },
+ "2023-08": {
+  "pool_size": 140,
+  "coins": [
+   "ANKRUSDT",
+   "BCHUSDT",
+   "COTIUSDT",
+   "ENJUSDT",
+   "ENSUSDT",
+   "ETHUSDT",
+   "GALAUSDT",
+   "HNTUSDT",
+   "LITUSDT",
+   "STMXUSDT"
+  ]
+ },
+ "2023-11": {
+  "pool_size": 149,
+  "coins": [
+   "ALICEUSDT",
+   "API3USDT",
+   "BAKEUSDT",
+   "BALUSDT",
+   "ETCUSDT",
+   "KNCUSDT",
+   "SUSHIUSDT",
+   "THETAUSDT",
+   "VETUSDT",
+   "XMRUSDT"
+  ]
+ },
+ "2023-12": {
+  "pool_size": 149,
+  "coins": [
+   "ALGOUSDT",
+   "ATOMUSDT",
+   "BANDUSDT",
+   "BLZUSDT",
+   "COTIUSDT",
+   "GMTUSDT",
+   "JASMYUSDT",
+   "LDOUSDT",
+   "MTLUSDT",
+   "RAYUSDT"
+  ]
+ },
+ "2024-01": {
+  "pool_size": 153,
+  "coins": [
+   "1INCHUSDT",
+   "ANKRUSDT",
+   "ARUSDT",
+   "BAKEUSDT",
+   "BATUSDT",
+   "BTSUSDT",
+   "ENJUSDT",
+   "JASMYUSDT",
+   "MANAUSDT",
+   "NEARUSDT"
+  ]
+ },
+ "2024-02": {
+  "pool_size": 168,
+  "coins": [
+   "1000LUNCUSDT",
+   "ADAUSDT",
+   "ATAUSDT",
+   "BTCSTUSDT",
+   "FLMUSDT",
+   "ONTUSDT",
+   "REEFUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "YFIUSDT"
+  ]
+ },
+ "2024-03": {
+  "pool_size": 175,
+  "coins": [
+   "ARPAUSDT",
+   "BANDUSDT",
+   "BELUSDT",
+   "BTSUSDT",
+   "DARUSDT",
+   "DUSKUSDT",
+   "ETHUSDT",
+   "HOTUSDT",
+   "IOTXUSDT",
+   "MAGICUSDT"
+  ]
+ },
+ "2024-04": {
+  "pool_size": 180,
+  "coins": [
+   "COTIUSDT",
+   "CTKUSDT",
+   "GALAUSDT",
+   "GALUSDT",
+   "GRTUSDT",
+   "LTCUSDT",
+   "MATICUSDT",
+   "MINAUSDT",
+   "MKRUSDT",
+   "UNFIUSDT"
+  ]
+ },
+ "2024-05": {
+  "pool_size": 185,
+  "coins": [
+   "APTUSDT",
+   "CTSIUSDT",
+   "DENTUSDT",
+   "NEARUSDT",
+   "RUNEUSDT",
+   "SSVUSDT",
+   "TRUUSDT",
+   "TUSDT",
+   "UMAUSDT",
+   "XVSUSDT"
+  ]
+ },
+ "2024-06": {
+  "pool_size": 191,
+  "coins": [
+   "AGIXUSDT",
+   "ALGOUSDT",
+   "DYDXUSDT",
+   "FILUSDT",
+   "FTTUSDT",
+   "JOEUSDT",
+   "RENUSDT",
+   "SRMUSDT",
+   "UMAUSDT",
+   "VETUSDT"
+  ]
+ },
+ "2024-08": {
+  "pool_size": 196,
+  "coins": [
+   "ATOMUSDT",
+   "AXSUSDT",
+   "EOSUSDT",
+   "ICXUSDT",
+   "LUNA2USDT",
+   "MKRUSDT",
+   "PHBUSDT",
+   "RDNTUSDT",
+   "SXPUSDT",
+   "VETUSDT"
+  ]
+ },
+ "2024-09": {
+  "pool_size": 198,
+  "coins": [
+   "ANKRUSDT",
+   "APEUSDT",
+   "CHRUSDT",
+   "CTKUSDT",
+   "DODOXUSDT",
+   "FLOWUSDT",
+   "HIFIUSDT",
+   "IMXUSDT",
+   "LINAUSDT",
+   "UNFIUSDT"
+  ]
+ },
+ "2024-10": {
+  "pool_size": 210,
+  "coins": [
+   "ATOMUSDT",
+   "CVCUSDT",
+   "GASUSDT",
+   "LEVERUSDT",
+   "ONTUSDT",
+   "ORBSUSDT",
+   "OXTUSDT",
+   "REEFUSDT",
+   "RSRUSDT",
+   "YFIUSDT"
+  ]
+ },
+ "2024-11": {
+  "pool_size": 224,
+  "coins": [
+   "AXSUSDT",
+   "COMBOUSDT",
+   "CTSIUSDT",
+   "DODOXUSDT",
+   "LEVERUSDT",
+   "LQTYUSDT",
+   "ONGUSDT",
+   "RIFUSDT",
+   "THETAUSDT",
+   "XLMUSDT"
+  ]
+ },
+ "2024-12": {
+  "pool_size": 230,
+  "coins": [
+   "1000SHIBUSDT",
+   "BLZUSDT",
+   "BNTUSDT",
+   "BNXUSDT",
+   "CAKEUSDT",
+   "CFXUSDT",
+   "ETHWUSDT",
+   "GTCUSDT",
+   "MTLUSDT",
+   "SLPUSDT"
+  ]
+ },
+ "2025-01": {
+  "pool_size": 236,
+  "coins": [
+   "1000RATSUSDT",
+   "DGBUSDT",
+   "EDUUSDT",
+   "LDOUSDT",
+   "MANAUSDT",
+   "RUNEUSDT",
+   "SSVUSDT",
+   "TWTUSDT",
+   "WLDUSDT",
+   "XLMUSDT"
+  ]
+ },
+ "2025-02": {
+  "pool_size": 246,
+  "coins": [
+   "1000SHIBUSDT",
+   "1000XECUSDT",
+   "BATUSDT",
+   "BELUSDT",
+   "COMBOUSDT",
+   "CVXUSDT",
+   "GLMRUSDT",
+   "KASUSDT",
+   "MAVUSDT",
+   "ONGUSDT"
+  ]
+ },
+ "2025-03": {
+  "pool_size": 253,
+  "coins": [
+   "ADAUSDT",
+   "BATUSDT",
+   "DODOXUSDT",
+   "FXSUSDT",
+   "GMXUSDT",
+   "ICXUSDT",
+   "JTOUSDT",
+   "ONEUSDT",
+   "ONTUSDT",
+   "UMAUSDT"
+  ]
+ },
+ "2025-04": {
+  "pool_size": 258,
+  "coins": [
+   "AUCTIONUSDT",
+   "FTTUSDT",
+   "IDEXUSDT",
+   "JOEUSDT",
+   "JTOUSDT",
+   "MANAUSDT",
+   "MINAUSDT",
+   "RDNTUSDT",
+   "STEEMUSDT",
+   "XTZUSDT"
+  ]
+ },
+ "2025-05": {
+  "pool_size": 265,
+  "coins": [
+   "ACEUSDT",
+   "ARBUSDT",
+   "IDEXUSDT",
+   "METISUSDT",
+   "MINAUSDT",
+   "QTUMUSDT",
+   "RAYUSDT",
+   "RDNTUSDT",
+   "TOKENUSDT",
+   "ZENUSDT"
+  ]
+ },
+ "2025-06": {
+  "pool_size": 268,
+  "coins": [
+   "ALGOUSDT",
+   "BOMEUSDT",
+   "CELOUSDT",
+   "IOSTUSDT",
+   "QTUMUSDT",
+   "RADUSDT",
+   "REEFUSDT",
+   "TRUUSDT",
+   "UNIUSDT",
+   "ZETAUSDT"
+  ]
+ },
+ "2025-07": {
+  "pool_size": 238,
+  "coins": [
+   "1000SATSUSDT",
+   "ALICEUSDT",
+   "APTUSDT",
+   "CHZUSDT",
+   "CRVUSDT",
+   "IOTXUSDT",
+   "LUNA2USDT",
+   "NFPUSDT",
+   "WAXPUSDT",
+   "YFIUSDT"
+  ]
+ },
+ "2025-08": {
+  "pool_size": 249,
+  "coins": [
+   "ALICEUSDT",
+   "ANKRUSDT",
+   "BANANAUSDT",
+   "FXSUSDT",
+   "JUPUSDT",
+   "MAGICUSDT",
+   "MEMEUSDT",
+   "METISUSDT",
+   "WUSDT",
+   "ZKUSDT"
+  ]
+ },
+ "2025-09": {
+  "pool_size": 265,
+  "coins": [
+   "1000FLOKIUSDT",
+   "BANDUSDT",
+   "CHZUSDT",
+   "NKNUSDT",
+   "NMRUSDT",
+   "PYTHUSDT",
+   "STGUSDT",
+   "STORJUSDT",
+   "WAXPUSDT",
+   "ZETAUSDT"
+  ]
+ },
+ "2025-10": {
+  "pool_size": 267,
+  "coins": [
+   "ADAUSDT",
+   "AXLUSDT",
+   "BAKEUSDT",
+   "BEAMXUSDT",
+   "CRVUSDT",
+   "LTCUSDT",
+   "OGNUSDT",
+   "SXPUSDT",
+   "TRBUSDT",
+   "ZETAUSDT"
+  ]
+ },
+ "2025-11": {
+  "pool_size": 277,
+  "coins": [
+   "BNTUSDT",
+   "EOSUSDT",
+   "GRTUSDT",
+   "JOEUSDT",
+   "MANTAUSDT",
+   "PERPUSDT",
+   "RONINUSDT",
+   "RVNUSDT",
+   "WUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "2026-01": {
+  "pool_size": 298,
+  "coins": [
+   "KSMUSDT",
+   "LRCUSDT",
+   "MASKUSDT",
+   "MELANIAUSDT",
+   "OPUSDT",
+   "PIXELUSDT",
+   "POLUSDT",
+   "SANTOSUSDT",
+   "STEEMUSDT",
+   "XLMUSDT"
+  ]
+ },
+ "2026-02": {
+  "pool_size": 307,
+  "coins": [
+   "ARKMUSDT",
+   "COMPUSDT",
+   "DOGSUSDT",
+   "FRONTUSDT",
+   "IDUSDT",
+   "JTOUSDT",
+   "MAGICUSDT",
+   "MAVIAUSDT",
+   "WUSDT",
+   "XTZUSDT"
+  ]
+ },
+ "2026-03": {
+  "pool_size": 316,
+  "coins": [
+   "DOGSUSDT",
+   "KSMUSDT",
+   "NFPUSDT",
+   "ONGUSDT",
+   "PHBUSDT",
+   "QTUMUSDT",
+   "RLCUSDT",
+   "TIAUSDT",
+   "TNSRUSDT",
+   "UNIUSDT"
+  ]
+ },
+ "2026-04": {
+  "pool_size": 328,
+  "coins": [
+   "AUCTIONUSDT",
+   "BEAMXUSDT",
+   "BSVUSDT",
+   "CHRUSDT",
+   "DRIFTUSDT",
+   "DUSDT",
+   "KSMUSDT",
+   "LQTYUSDT",
+   "METISUSDT",
+   "OGNUSDT"
+  ]
+ },
+ "2026-05": {
+  "pool_size": 339,
+  "coins": [
+   "BTCUSDT",
+   "FLOWUSDT",
+   "HMSTRUSDT",
+   "INJUSDT",
+   "JSTUSDT",
+   "NEARUSDT",
+   "STORJUSDT",
+   "TAOUSDT",
+   "TURBOUSDT",
+   "ZETAUSDT"
+  ]
+ },
+ "2026-06": {
+  "pool_size": 348,
+  "coins": [
+   "ACHUSDT",
+   "BEAMXUSDT",
+   "FETUSDT",
+   "KASUSDT",
+   "PENDLEUSDT",
+   "PROMUSDT",
+   "SFPUSDT",
+   "SLPUSDT",
+   "THEUSDT",
+   "VICUSDT"
+  ]
+ },
+ "2026-07": {
+  "pool_size": 359,
+  "coins": [
+   "ARKMUSDT",
+   "CAKEUSDT",
+   "CKBUSDT",
+   "HIVEUSDT",
+   "INJUSDT",
+   "JSTUSDT",
+   "KAITOUSDT",
+   "PHAUSDT",
+   "QTUMUSDT",
+   "THEUSDT"
+  ]
+ },
+ "2026-09": {
+  "pool_size": 388,
+  "coins": [
+   "DIAUSDT",
+   "DOGEUSDT",
+   "MANAUSDT",
+   "MUBARAKUSDT",
+   "QNTUSDT",
+   "REZUSDT",
+   "SANTOSUSDT",
+   "SNXUSDT",
+   "TAUSDT",
+   "XPINUSDT"
+  ]
+ }
+}

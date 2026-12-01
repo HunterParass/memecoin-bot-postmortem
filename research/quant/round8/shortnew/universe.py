@@ -14,8 +14,17 @@ from collections import defaultdict
 from datetime import date
 
 sys.path.insert(0, __import__("os").path.dirname(__file__))
-from common import (ALTMOM, BLIND_FIRST_DAY, FIT_FROM, FIT_TO, HERE, SCORE_FROM, SCORE_TO, SCRATCH,  # noqa: E402
-                    UNLOCKS)
+from common import (  # noqa: E402
+    ALTMOM,
+    BLIND_FIRST_DAY,
+    FIT_FROM,
+    FIT_TO,
+    HERE,
+    SCORE_FROM,
+    SCORE_TO,
+    SCRATCH,
+    UNLOCKS,
+)
 
 MULTIPLIERS = [("", 1), ("1000", 1000), ("1000000", 1_000_000), ("1M", 1_000_000), ("10000", 10_000)]
 # Bases never used as null coins (they track something else): stablecoins, fiat, wrapped/staked, gold, indexes.

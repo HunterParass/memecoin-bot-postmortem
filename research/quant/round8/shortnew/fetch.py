@@ -3,13 +3,13 @@
 Each source goes into its own folder under the scratch root (common.SCRATCH); nothing here goes into the repo.
 
   python -I fetch.py meta                 S3 symbol lists for USD-M monthly klines and funding (names and months only)
-  python -I fetch.py months               per-symbol month lists for the perps we need (names and months only)
-  python -I fetch.py perps                USD-M 1h klines + funding, monthly zips, for the listing perps' windows
-  python -I fetch.py nullperps            USD-M 1d klines + funding, monthly zips, for the null coins' months
-  python -I fetch.py spot                 spot daily klines (listings, BTC, SOL) from the public klines API
+  python -I fetch.py months FILE          per-symbol daily-kline month lists for the listing perps (names, months)
+  python -I fetch.py perps PLAN           USD-M 1d klines + funding, monthly zips, for the listing perps' windows
+  python -I fetch.py nullperps PLAN       USD-M 1d klines + funding, monthly zips, for the null coins' months
+  python -I fetch.py spot FILE            spot daily klines (listings, BTC, SOL) from the public klines API
   python -I fetch.py tbills               US Treasury daily bill rates (one CSV a year)
   python -I fetch.py gecko                CoinGecko coin list with platforms (the pump.fun blinding check)
-  python -I fetch.py llama                DefiLlama emissions files for the listings it covers (variant 3)
+  python -I fetch.py llama FILE           DefiLlama emissions files for the listings it covers (variant 3)
 """
 import json
 import re
@@ -69,7 +69,7 @@ def month_list(sym, kind):
 
 
 def cmd_months(symfile):
-    """Month lists for each perp named in symfile (one a line), for 1h klines and funding."""
+    """Month lists of daily klines for each perp named in symfile (one a line); funding months come from meta."""
     d = newdir("s3_months")
     path = d / "months.json"
     have = json.loads(path.read_text()) if path.exists() else {}
@@ -77,10 +77,10 @@ def cmd_months(symfile):
     for i, s in enumerate(syms):
         if s in have:
             continue
-        if not re.fullmatch(r"[A-Z0-9]{2,30}USDT", s):
+        if not re.fullmatch(r"[A-Z0-9\u4e00-\u9fff]{1,30}USDT", s):
             print("skip", s)
             continue
-        have[s] = {"klines1h": month_list(s, "klines1h"), "funding": month_list(s, "funding")}
+        have[s] = {"klines1d": month_list(s, "klines1d")}
         if i % 20 == 0:
             path.write_text(json.dumps(have))
             print(i, len(syms), s, flush=True)
@@ -105,7 +105,7 @@ def cmd_zips(planfile, folder_name):
     d = newdir(folder_name)
     plan = json.loads(open(planfile).read())
     for i, (s, kind, m) in enumerate(plan):
-        if not re.fullmatch(r"[A-Z0-9]{2,30}USDT", s) or not re.fullmatch(r"\d{4}-\d{2}", m):
+        if not re.fullmatch(r"[A-Z0-9\u4e00-\u9fff]{1,30}USDT", s) or not re.fullmatch(r"\d{4}-\d{2}", m):
             continue
         if kind == "funding":
             key = f"data/futures/um/monthly/fundingRate/{s}/{s}-fundingRate-{m}.zip"
