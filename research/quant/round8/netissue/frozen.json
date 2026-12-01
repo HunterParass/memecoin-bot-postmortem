@@ -1,0 +1,29 @@
+{
+ "D0": "2013-06-28",
+ "frozen": {
+  "V1": {
+   "window": "i36",
+   "schedule": "yearly",
+   "N": null,
+   "fit_criterion": 0.008140885740540145
+  },
+  "V2": {
+   "window": "i12",
+   "schedule": "yearly",
+   "N": null,
+   "fit_criterion": 0.014368139349425761
+  },
+  "V3": {
+   "window": "i36",
+   "schedule": "yearly",
+   "N": 20,
+   "fit_criterion": 0.027957973346653044
+  },
+  "V4": {
+   "window": "i36",
+   "schedule": "yearly",
+   "N": null,
+   "fit_criterion": 0.03977582055750367
+  }
+ }
+}
