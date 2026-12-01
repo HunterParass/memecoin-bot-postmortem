@@ -1,0 +1,116 @@
+{
+ "1_counts": {
+  "registry_funds": 322,
+  "rows": 21870,
+  "funds_with_daily_rows": 322,
+  "funds_with_a_price": 322,
+  "funds_with_a_nav": 322,
+  "funds_with_distributions": 313,
+  "split_events": 5,
+  "funds_on_yahoo_backup_prices": 0,
+  "meta": [
+   "month=2026-11;mid=0;from=2026-09-01;to=2026-11-30;funds=322;with_price=323;with_nav=322;yahoo_ok=320;new_funds=0",
+   "month=2026-11;mid=0;from=2026-09-01;to=2026-11-30;funds=322;with_price=323;with_nav=322;yahoo_ok=323;new_funds=0"
+  ],
+  "panel": {
+   "funds": 322,
+   "days": [
+    "2026-04-01",
+    "2026-11-30",
+    172
+   ],
+   "placeholder_days": 109,
+   "glitch_days_dropped": 0,
+   "split_fixes": [
+    [
+     "DHY",
+     "nav",
+     "2026-09-30",
+     0.1
+    ],
+    [
+     "IGR",
+     "nav",
+     "2026-09-08",
+     0.333
+    ],
+    [
+     "MGF",
+     "nav",
+     "2026-10-08",
+     0.2
+    ],
+    [
+     "MIN",
+     "nav",
+     "2026-10-08",
+     0.167
+    ],
+    [
+     "MMT",
+     "nav",
+     "2026-11-09",
+     0.25
+    ]
+   ],
+   "lasting_jumps": {}
+  }
+ },
+ "2_oct29_widest_vs_round8_picks": {
+  "snapshot_10_widest": [
+   "BPRE",
+   "HFRO",
+   "HGLB",
+   "FSSL",
+   "FSCO",
+   "XFLT",
+   "STEW",
+   "GDL",
+   "SWZ",
+   "MXE"
+  ],
+  "round8_cef_picks_oct30": [
+   "BPRE",
+   "HFRO",
+   "HGLB",
+   "FSSL",
+   "FSCO",
+   "XFLT",
+   "STEW",
+   "SWZ",
+   "DMA",
+   "EEA"
+  ],
+  "in_both": [
+   "BPRE",
+   "FSCO",
+   "FSSL",
+   "HFRO",
+   "HGLB",
+   "STEW",
+   "SWZ",
+   "XFLT"
+  ],
+  "only_snapshot": [
+   "GDL",
+   "MXE"
+  ],
+  "only_round8": [
+   "DMA",
+   "EEA"
+  ],
+  "discounts_of_round8_picks_in_snapshot": {
+   "BPRE": -0.4267,
+   "HFRO": -0.4239,
+   "HGLB": -0.3929,
+   "FSSL": -0.3366,
+   "FSCO": -0.2692,
+   "XFLT": -0.2505,
+   "STEW": -0.2431,
+   "SWZ": -0.215,
+   "DMA": -0.1817,
+   "EEA": -0.1746
+  },
+  "funds_with_a_discount_on_oct29": 322
+ }
+}

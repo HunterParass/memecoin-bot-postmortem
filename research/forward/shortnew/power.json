@@ -1,0 +1,54 @@
+{
+ "trades": 170,
+ "edge_vs_tbill": 0.06419364996262178,
+ "edge_vs_null": 0.05833943984980953,
+ "excluded_share_assumed": 0.08,
+ "by_n": {
+  "60": 0.421,
+  "100": 0.528,
+  "150": 0.646,
+  "200": 0.75,
+  "230": 0.796,
+  "260": 0.844,
+  "300": 0.87
+ },
+ "by_n_half_edge": {
+  "60": 0.206,
+  "100": 0.214,
+  "150": 0.247,
+  "200": 0.283,
+  "230": 0.319,
+  "260": 0.37,
+  "300": 0.403
+ },
+ "reads": {
+  "1": {
+   "expected_shorts": 53,
+   "power": 0.358,
+   "power_half_edge": 0.176
+  },
+  "2": {
+   "expected_shorts": 106,
+   "power": 0.553,
+   "power_half_edge": 0.231
+  },
+  "3": {
+   "expected_shorts": 159,
+   "power": 0.684,
+   "power_half_edge": 0.248
+  },
+  "final": {
+   "expected_shorts": 212,
+   "power": 0.795,
+   "power_half_edge": 0.327
+  }
+ },
+ "whole_test_with_stops_observed_edge": {
+  "pass_at_final": 0.766,
+  "stopped_early": 0.073
+ },
+ "whole_test_with_stops_zero_edge": {
+  "pass_at_final": 0.032,
+  "stopped_early": 0.614
+ }
+}

@@ -1,0 +1,323 @@
+ticker,nav_symbol,listed_name,nav_name,score,how,type_rule,type
+ACP,XACPX,abrdn Income Credit Strategies Fund Common Shares,abrdn Income Credit Strategies Fund,1.00,screener,bond,bond
+ACV,XACVX,Virtus Diversified Income & Convertible Fund Common Shares of Beneficial Interest,Virtus Diversified Income & Convertible Fund,1.00,screener,other,other
+ADX,XADEX,Adams Diversified Equity Fund Inc.,Adams Diversified Equity Fund,1.00,screener,equity,equity
+AEF,XAEFX,"abrdn Emerging Markets ex-China Fund, Inc. Common Stock","abrdn Emerging Markets ex-China Fund, Inc.",1.00,screener,equity,equity
+AFB,XAFBX,AllianceBernstein National Municipal Income Fund Inc,"AllianceBernstein National Municipal Income Fund, Inc.",1.00,screener,muni,muni
+AGD,XAGDX,abrdn Global Dynamic Dividend Fund Common Shares of Beneficial Interest,abrdn Global Dynamic Dividend Fund,1.00,screener,equity,equity
+AIO,XAIOX,Virtus Artificial Intelligence & Technology Opportunities Fund Common Shares of Beneficial Interest,Virtus Artificial Intelligence & Technology Opportunities Fund,1.00,screener,equity,equity
+AOD,XAODX,abrdn Total Dynamic Dividend Fund Common Shares of Beneficial Interest,abrdn Total Dynamic Dividend Fund,1.00,screener,equity,equity
+ARDC,XADCX,"Ares Dynamic Credit Allocation Fund, Inc. Common Shares","Ares Dynamic Credit Allocation Fund, Inc.",1.00,screener,bond,bond
+ASG,XASGX,"Liberty All-Star Growth Fund, Inc.",Liberty All Star Growth Fund,1.00,screener,equity,equity
+ASGI,XAGIX,abrdn Global Infrastructure Income Fund Common Shares of Beneficial Interest,abrdn Global Infrastructure Income Fund,1.00,screener,equity,equity
+AVK,XAVKX,Advent Convertible and Income Fund,Advent Convertible and Income Fund,1.00,screener,other,other
+AWF,XAWFX,Alliancebernstein Global High Income Fund,"AllianceBernstein Global High Income Fund, Inc.",1.00,screener,bond,bond
+AWP,XAWPX,abrdn Global Premier Properties Fund Common Shares of Beneficial Interest,abrdn Global Premier Properties Fund,1.00,screener,equity,equity
+BBN,XBBNX,BlackRock Taxable Municipal Bond Trust Common Shares of Beneficial Interest,BlackRock Build America Bond Trust,0.33,screener,bond,bond
+BCAT,XCATX,BlackRock Capital Allocation Term Trust Common Shares of Beneficial Interest,BlackRock Capital Allocation Term Trust,1.00,screener,other,other
+BCV,XBCVX,"Bancroft Fund, Ltd.",Bancroft Fund Ltd.,1.00,screener,equity,other
+BDJ,XBDJX,Blackrock Enhanced Equity Dividend Trust,BlackRock Enhanced Dividend Achievers Trust,0.60,screener,equity,equity
+BGB,XBGBX,Blackstone Strategic Credit 2027 Term Fund Common Shares of Beneficial Interest,Blackstone Strategic Credit Fund,0.60,screener,bond,bond
+BGH,XBGHX,Barings Global Short Duration High Yield Fund Common Shares of Beneficial Interests,Barings Global Short Duration High Yield Fund,1.00,screener,bond,bond
+BGR,XBGRX,BlackRock Energy and Resources Trust,BlackRock Energy and Resources Trust,1.00,screener,equity,equity
+BGT,XBGTX,BlackRock Floating Rate Income Trust,"BlackRock Floating Rate Income Trust, Inc.",1.00,screener,bond,bond
+BGX,XXBGX,Blackstone Long Short Credit Income Fund Common Shares,BlackStone Long-Short Credit Income Fund,1.00,screener,bond,bond
+BGY,XBGYX,Blackrock Enhanced International Dividend Trust,BlackRock Enhanced International Dividend Trust,1.00,screener,equity,equity
+BHK,XBHKX,Blackrock Core Bond Trust,BlackRock Core Bond Trust,1.00,screener,bond,bond
+BHV,XBHVX,BlackRock Virginia Municipal Bond Trust,BlackRock Virginia Municipal Bond Trust,1.00,screener,muni,muni
+BIT,XBITX,BlackRock Multi-Sector Income Trust Common Shares of Beneficial Interest,BlackRock Multi-Sector Income Trust,1.00,screener,bond,bond
+BKT,XBKTX,BlackRock Income Trust Inc. (The),"BlackRock Income Trust, Inc.",1.00,screener,bond,bond
+BLW,XBLWX,Blackrock Limited Duration Income Trust,BlackRock Limited Duration Income Trust,1.00,screener,bond,bond
+BME,XBMEX,Blackrock Health Sciences Trust,BlackRock Health Sciences Trust,1.00,screener,equity,equity
+BMEZ,XBMZX,BlackRock Health Sciences Term Trust Common Shares of Beneficial Interest,BlackRock Health Sciences Term Trust,1.00,screener,equity,equity
+BMN,XBMNX,BlackRock 2037 Municipal Target Term Trust Common Shares of Beneficial Interest,BlackRock 2037 Municipal Target Term Trust,1.00,screener,muni,muni
+BOE,XBOEX,Blackrock Enhanced Global Dividend Trust Common Shares of Beneficial Interest,BlackRock Enhanced Global Dividend Trust,1.00,screener,equity,equity
+BPRE,XBPRX,Bluerock Private Real Estate Fund Common Shares of Beneficial Interest,Bluerock Private Real Estate Fund,1.00,screener,equity,equity
+BRW,XBRWX,Saba Capital Income & Opportunities Fund SBI,Saba Capital Income & Opportunities Fund,1.00,screener,bond,other
+BSL,XBSLX,Blackstone Senior Floating Rate 2027 Term Fund Common Shares of Beneficial Interest,Blackstone Senior Floating Rate Term Fund,0.83,screener,bond,bond
+BST,XBSTX,BlackRock Science and Technology Trust Common Shares of Beneficial Interest,BlackRock Science and Technology Trust,1.00,screener,equity,equity
+BSTZ,XBSZX,BlackRock Science and Technology Term Trust Common Shares of Beneficial Interest,BlackRock Science and Technology Term Trust,1.00,screener,equity,equity
+BTO,XBTOX,John Hancock Financial Opportunities Fund Common Stock,John Hancock Financial Opportunities Fund,1.00,screener,equity,equity
+BTT,XBTTX,BlackRock Municipal 2030 Target Term Trust,BlackRock Municipal2030 Target Term Trust,0.50,screener,muni,muni
+BTX,XBTPX,BlackRock Technology and Private Equity Term Trust Common Shares of Beneficial Interest,BlackRock Technology and Private Equity Term Trust,1.00,screener,equity,equity
+BTZ,XBTZX,BlackRock Credit Allocation Income Trust,"BlackRock Credit Allocation Income Trust, Inc.",1.00,screener,bond,bond
+BUI,XBUIX,"BlackRock Utility, Infrastructure & Power Opportunities Trust","BlackRock Utilities, Infrastructure & Power Opportunities Trust",0.67,screener,equity,equity
+BWG,XBWGX,BrandywineGLOBAL Global Income Opportunities Fund Inc.,Legg Mason BW Global Income Opportunities Fund,0.33,screener,bond,bond
+CAF,XCAFX,Morgan Stanley China A Share Fund Inc. Common Stock,"Morgan Stanley China A Share Fund, Inc.",1.00,screener,equity,equity
+CCD,XCCDX,Calamos Dynamic Convertible & Income Fund - Closed End Fund,Calamos Dynamic Convertible and Income Fund,1.00,screener,other,other
+CEE,XCEEX,"The Central and Eastern Europe Fund, Inc. (The) Common Stock","The Central and Eastern Europe Fund, Inc.",1.00,screener,equity,equity
+CEV,XCEVX,Eaton Vance California Municipal Income Trust Shares of Beneficial Interest,Eaton Vance California Municipal Income Trust,1.00,screener,muni,muni
+CGO,XCGOX,Calamos Global Total Return Fund - Closed End Fund,Calamos Global Total Return Fund,1.00,screener,equity,other
+CHI,XCHIX,Calamos Convertible Opportunities and Income Fund - Closed End Fund,Calamos Convertible Opportunities & Income Fd,1.00,screener,other,other
+CHW,XCHWX,Calamos Global Dynamic Income Fund - Closed End Fund,Calamos Global Dynamic Income Fd,1.00,screener,bond,other
+CHY,XCHYX,Calamos Convertible and High Income Fund - Closed End Fund,Calamos Convertible and High Income Fund,1.00,screener,bond,other
+CII,XCIIX,"BlackRock Enhanced Large Cap Core Fund, Inc. Common Stock","BlackRock Enhanced Large Cap Core Fund, Inc.",1.00,screener,equity,equity
+CIK,XCIKX,"UBS Asset Management Income Fund, Inc. Common Stock",Credit Suisse Asset Management Income Fd Inc,0.40,screener,bond,bond
+CLM,XCLMX,"Cornerstone Strategic Investment Fund, Inc. Common Shares","Cornerstone Strategic Value Fund, Inc.",0.50,screener,equity,equity
+CPZ,XCPZX,Calamos Long/Short Equity & Dynamic Income Trust - Closed End Fund,Calamos Long/Short Equity & Dynamic Income Fund,1.00,screener,equity,equity
+CRF,XCRFX,"Cornerstone Total Return Fund, Inc. (The) Common Stock","Cornerstone Total Return Fund, Inc.",1.00,screener,equity,equity
+CSQ,XCSQX,Calamos Strategic Total Return Fund - Closed End Fund,Calamos Strategic Total Return Fund,1.00,screener,equity,other
+DBL,XDBLX,DoubleLine Opportunistic Credit Fund Common Shares of Beneficial Interest,DoubleLine Opportunistic Credit Fd,1.00,screener,bond,bond
+DFP,XDFPX,Flaherty & Crumrine Dynamic Preferred and Income Fund Inc. Common Stock,Flaherty & Crumrine Dynamic Preferred and Income Fund,1.00,screener,other,other
+DHF,XDHFX,BNY Mellon High Yield Strategies Fund Common Stock,BNY Mellon High Yield Strategies Fund,1.00,screener,bond,bond
+DHY,XDHYX,UBS Asset Management High Yield Credit Fund Common Stock,Credit Suisse High Yield Bond Fund,0.38,screener,bond,bond
+DLY,XDLYX,DoubleLine Yield Opportunities Fund Common Shares of Beneficial Interest,DoubleLine Yield Opportunities Fund,1.00,screener,equity,bond
+DMA,XDMAX,Destra Multi-Alternative Fund Common Stock,Destra Multi-Alternative Fund,1.00,screener,equity,other
+DMB,XDMBX,"BNY Mellon Municipal Bond Infrastructure Fund, Inc. Common Stock","BNY Mellon Municipal Bond Infrastructure Fund, Inc. - Common Shares",1.00,screener,muni,muni
+DMO,XDMOX,Western Asset Mortgage Opportunity Fund Inc. Common Stock,Western Asset Mortgage Defined Opportunities Fund Inc.,0.50,screener,bond,bond
+DNP,XDNPX,"DNP Select Income Fund, Inc. Common Stock",DNP Select Income Fund Inc.,1.00,screener,bond,equity
+DPG,XDPGX,Duff & Phelps Utility and Infrastructure Fund Inc.,Duff & Phelps Utility and Infrastructure Fund Inc.,1.00,screener,equity,equity
+DSL,XDSLX,DoubleLine Income Solutions Fund Common Shares of Beneficial Interests,DoubleLine Income Solutions Fund,1.00,screener,bond,bond
+DSM,XDSMX,"BNY Mellon Strategic Municipal Bond Fund, Inc. Common Stock","BNY Mellon Strategic Municipal Bond Fund, Inc. - Common Stock",1.00,screener,muni,muni
+DSU,XDSUX,"Blackrock Debt Strategies Fund, Inc. Common Stock","BlackRock Debt Strategies Fd , Inc.",1.00,screener,bond,bond
+DTF,XDTFX,DTF Tax-Free Income 2028 Term Fund Inc. Common Stock,DTF Tax-Free Income 2028 Term Fund Inc.,1.00,screener,muni,muni
+EAD,XEADX,Allspring Income Opportunities Fund Common Shares,Allspring Income Opportunities Fund,1.00,screener,bond,bond
+ECAT,XESGX,BlackRock ESG Capital Allocation Term Trust Common Shares of Beneficial Interest,BlackRock ESG Capital Allocation Term Trust,1.00,screener,other,other
+ECF,XECFX,Ellsworth Growth and Income Fund Ltd.,Ellsworth Fund Ltd,0.50,screener,equity,other
+EDD,XEDDX,"Morgan Stanley Emerging Markets Domestic Debt Fund, Inc. Common Stock","Morgan Stanley Emerging Markets Domestic Debt Fund, Inc.",1.00,screener,bond,bond
+EDF,XEDFX,Virtus Stone Harbor Emerging Markets Income Fund Common Shares of Beneficial Interest,Virtus Stone Harbor Emerging Markets Income Fund,1.00,screener,bond,bond
+EEA,XEEAX,"The European Equity Fund, Inc. Common Stock","The European Equity Fund, Inc.",1.00,screener,equity,equity
+EFR,XEFRX,Eaton Vance Senior Floating-Rate Fund Common Shares of Beneficial Interest,Eaton Vance Senior Floating Rate Trust,1.00,screener,bond,bond
+EFT,XEFTX,Eaton Vance Floating Rate Income Trust Common Shares of Beneficial Interest,Eaton Vance Floating-Rate Income Trust,1.00,screener,bond,bond
+EHI,XEHIX,Western Asset Global High Income Fund Inc Common Stock,"Western Assets Global High Income Fund, Inc.",0.60,screener,bond,bond
+EIM,XEIMX,"Eaton Vance Municipal Bond Fund Common Shares of Beneficial Interest, $.01 par value",Eaton Vance Municipal Bond Fund,1.00,screener,muni,muni
+EMD,XEMDX,Western Asset Emerging Markets Debt Fund Inc Common Stock,Western Assets Emerging Markets Debt Fund Inc.,0.67,screener,bond,bond
+EMF,XEMFX,Templeton Emerging Markets Fund Common Stock,Templeton Emerging Markets Fund Inc.,1.00,screener,equity,equity
+EMO,XEMOX,ClearBridge Energy Midstream Opportunity Fund Inc. Common Stock,ClearBridge Energy MLP Opportunity Fund Inc.,0.60,screener,equity,equity
+EOD,XEODX,Allspring Global Dividend Opportunity Fund Common Shares of Beneficial Interest,Allspring Global Dividend Opportunity Fund,1.00,screener,equity,equity
+EOI,XEOIX,Eaton Vance Enhance Equity Income Fund Eaton Vance Enhanced Equity Income Fund Shares of Beneficial Interest,Eaton Vance Enhanced Equity Income Fund,0.80,screener,equity,equity
+EOS,XEOSX,Eaton Vance Enhance Equity Income Fund II Common Stock,Eaton Vance Enhanced Equity Income Fund II,0.67,screener,equity,equity
+EOT,XEOTX,Eaton Vance Municipal Income Trust EATON VANCE NATIONAL MUNICIPAL OPPORTUNITIES TRUST,Eaton Vance National Municipal Opportunities Trust,1.00,screener,muni,muni
+ERC,XERCX,Allspring Multi-Sector Income Fund Common Stock,Allspring Multi-Sector Income Fund,1.00,screener,bond,bond
+ERH,XERHX,Allspring Utilities and High Income Fund Common Shares,Allspring Utilities and High Income Fund,1.00,screener,bond,other
+ETB,XETBX,Eaton Vance Tax-Managed Buy-Write Income Fund Eaton Vance Tax-Managed Buy-Write Income Fund Common Shares of Beneficial Interest,Eaton Vance Tax-Managed Buy-Write Income Fund,1.00,screener,equity,equity
+ETG,XETGX,Eaton Vance Tax-Advantaged Global Dividend Income Fund Common Shares of Beneficial Interest,Eaton Vance Tax-Advantaged Global Dividend Income Fund,1.00,screener,equity,equity
+ETJ,XETJX,Eaton Vance Risk-Managed Diversified Equity Income Fund Common Shares of Beneficial Interest,Eaton Vance Risk-Managed Diversified Equity Income Fund,1.00,screener,equity,equity
+ETV,XETVX,Eaton Vance Corporation Eaton Vance Tax-Managed Buy-Write Opportunities Fund Common Shares of Beneficial Interest,Eaton Vance Tax-Managed Buy-Write Opportunities Fund,1.00,screener,equity,equity
+ETW,XETWX,Eaton Vance Corporation Eaton Vance Tax-Managed Global Buy-Write Opportunites Fund Common Shares of Beneficial Interest,Eaton Vance Tax-Managed Global Buy-Write Opportunities Fund,0.78,screener,equity,equity
+ETX,XETTX,Eaton Vance Municipal Income 2028 Term Trust Common Shares of Beneficial Interest,Eaton Vance Municipal Income 2028 Term Trust,1.00,screener,muni,muni
+ETY,XETYX,"Eaton Vance Tax-Managed Diversified Equity Income Fund Common Shares of Beneficial Interest,",Eaton Vance Tax Managed Diversified Equity Income Fund,1.00,screener,equity,equity
+EVF,XEVFX,Eaton Vance Senior Income Trust Common Stock,Eaton Vance Senior Income Trust,1.00,screener,bond,bond
+EVG,XEVGX,Eaton Vance Short Diversified Income Fund Eaton Vance Short Duration Diversified Income Fund Common Shares of Beneficial Interest,Eaton Vance Short Duration Diversified Income,1.00,screener,bond,bond
+EVN,XEVNX,Eaton Vance Municipal Income Trust Common Stock,Eaton Vance Municipal Income Trust,1.00,screener,muni,muni
+EVT,XEVTX,Eaton Vance Tax Advantaged Dividend Income Fund Common Shares of Beneficial Interest,Eaton Vance Tax-Advantaged Dividend Income Fund,1.00,screener,equity,equity
+EVV,XEVVX,Eaton Vance Limited Duration Income Fund Common Shares of Beneficial Interest,Eaton Vance Limited Duration Income Fund,1.00,screener,bond,bond
+EXG,XEXGX,Eaton Vance Tax-Managed Global Diversified Equity Income Fund Common Shares of Beneficial Interest,Eaton Vance Tax-Managed Global Diversified Equity Income Fund,1.00,screener,equity,equity
+FAX,XFAPX,"abrdn Asia-Pacific Income Fund, Inc. Common Stock","abrdn Asia-Pacific Income Fund, Inc",1.00,screener,bond,bond
+FFA,XFFAX,First Trust Enhanced Equity Income Fund Common Shares of Beneficial Interest,First Trust Enhanced Equity Income Fund,1.00,screener,equity,equity
+FFC,XFFCX,Flaherty & Crumrine Preferred and Income Securities Fund Incorporated,Flaherty & Crumrine Preferred and Income Securities Fund Incorporated,1.00,screener,other,other
+FINS,XFINX,Angel Oak Financial Strategies Income Term Trust Common Shares of Beneficial Interest,Angel Oak Financial Strategies Income Term Trust,1.00,screener,equity,bond
+FLC,XFLCX,Flaherty & Crumrine Total Return Fund Inc Common Stock,Flaherty & Crumrine Total Return Fund Incorporated,0.80,screener,equity,other
+FMN,XFMNX,Federated Hermes Premier Municipal Income Fund,Federated Hermes Premier Municipal Income Fund,1.00,screener,muni,muni
+FMY,XFMYX,First Trust Mortgage Income Fund Common Shares of Beneficial Interest,First Trust/FIDAC  Mortgage Income Fund,0.67,screener,bond,bond
+FOF,XFOFX,"Cohen & Steers Closed-End Opportunity Fund, Inc. Common Stock",Cohen & Steers Closed-End Opportunity Fund,1.00,screener,equity,other
+FPF,XFPFX,First Trust Intermediate Duration Preferred & Income Fund Common Shares of Beneficial Interest,First Trust Intermediate Duration Preferred & Income Fd,1.00,screener,bond,other
+FRA,XFRAX,Blackrock Floating Rate Income Strategies Fund Inc  Common Stock,"BlackRock Floating Rate Income Strategies Fd, Inc.",1.00,screener,bond,bond
+FSCO,XFSCX,FS Credit Opportunities Corp. Common Stock,FS Credit Opportunities Corp.,1.00,screener,bond,bond
+FSSL,XFSLX,FS Specialty Lending Fund Common Shares of Beneficial Interest,FS Specialty Lending Fund,1.00,screener,equity,bond
+FT,XFUTX,Franklin Universal Trust Common Stock,Franklin Universal Trust,1.00,screener,equity,other
+FTF,XFTFX,Franklin Limited Duration Income Trust Common Shares of Beneficial Interest,Franklin Limited Duration Income Trust,1.00,screener,bond,bond
+FTHY,XFABX,First Trust High Yield Opportunities 2027 Term Fund Common Stock,First Trust High Yield Opportunities 2027 Term Fund,1.00,screener,bond,bond
+FUND,XFUNX,"Sprott Focus Trust, Inc. - Closed End Fund","Sprott Focus Trust, Inc.",1.00,screener,equity,equity
+GAB,XGABX,"Gabelli Equity Trust, Inc. (The) Common Stock",The Gabelli Equity Trust Inc.,1.00,screener,equity,equity
+GAM,XGAMX,"General American Investors, Inc. Common Stock","General American Investors Company, Inc.",1.00,screener,equity,equity
+GBAB,XGBAX,Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust Common Shares of Beneficial Interest,Guggenheim Taxable Municipal Managed Duration Trust,0.33,manual,muni,muni
+GCV,XGCVX,"Gabelli Convertible and Income Securities Fund, Inc. (The) Common Stock","Gabelli Convertible and Income Securities Fd, Inc. (The)",1.00,screener,other,other
+GDL,XGDLX,"GDL Fund, The Common Shares of Beneficial Interest",The GDL Fund,1.00,screener,equity,other
+GDO,XGDOX,Western Asset Global Corporate Opportunity Fund Inc. Common Stock,Western Asset Global Corp Defined Opportunity Inc.,0.67,screener,equity,bond
+GDV,XGDVX,Gabelli Dividend & Income Trust Common Shares of Beneficial Interest,The Gabelli Dividend and Income Trust,1.00,screener,equity,equity
+GF,XGFNX,"New Germany Fund, Inc. (The) Common Stock",New Germany Fund,1.00,screener,equity,equity
+GGN,XGGNX,"GAMCO Global Gold, Natural Resources & Income Trust","Gamco Global Gold, Natural Resources & Income Trust",1.00,screener,equity,equity
+GGT,XGGTX,"Gabelli Multi-Media Trust, Inc. (The) Common Stock",The Gabelli Multimedia Trust Inc. Class,0.25,screener,equity,equity
+GGZ,XGGZX,Gabelli Global Small and Mid Cap Value Trust (The) Common Shares of Beneficial Interest,The Gabelli Global Small and Mid Cap Value Trust,1.00,screener,equity,equity
+GHY,XGHYX,"PGIM Global High Yield Fund, Inc.","PGIM Global Short Duration High Yield Fund, Inc.",0.67,screener,bond,bond
+GLO,XGLOX,Clough Global Opportunities Fund Common Stock,Clough Global Opportunities Fund,1.00,screener,equity,equity
+GLQ,XGLQX,Clough Global Equity Fund Clough Global Equity Fund Common Shares of Beneficial Interest,Clough Global Equity Fund,1.00,screener,equity,equity
+GLU,XGLUX,Gabelli Global Utility Common Shares of Beneficial Ownership,The Gabelli Global Utility & Income Trust,1.00,screener,equity,equity
+GLV,XGLVX,Clough Global Dividend and Income Fund Common Shares of beneficial interest,Global Dividend and Income Fund,0.67,screener,equity,equity
+GNT,XGNTX,"GAMCO Natural Resources, Gold & Income Trust","Gamco Natural Resources, Gold & Income Trust",1.00,screener,equity,equity
+GOF,XGOFX,Guggenheim Strategic Opportunities Fund Common Shares of Beneficial Interest,Guggenheim Strategic Opportunities Fund,1.00,screener,equity,bond
+GRX,XXGRX,The Gabelli Healthcare & Wellness Trust Common Shares of Beneficial Interest,The Gabelli Healthcare & Wellness RX Trust,0.75,screener,equity,equity
+GUG,XGUGX,Guggenheim Active Allocation Fund Common Shares of Beneficial Interest,Guggenheim Active Allocation Fund,1.00,screener,other,other
+GUT,XGUTX,Gabelli Utility Trust (The) Common Stock,Gabelli Utility Trust (The),1.00,screener,equity,equity
+HEQ,XHEQX,John Hancock Diversified Income Fund Common Shares of Beneficial Interest,John Hancock Hedged Equity & Income Fund,0.40,screener,equity,equity
+HFRO,XHFOX,Highland Opportunities and Income Fund Common Shares of Beneficial Interest,Highland Opportunities and Income Fund,1.00,screener,bond,other
+HGLB,XHGLX,Highland Global Allocation Fund Common Stock,Highland Global Allocation Fund,1.00,screener,other,other
+HIO,XHIOX,"Western Asset High Income Opportunity Fund, Inc. Common Stock",Western Asset High Income Opportunity Fund Inc.,1.00,screener,bond,bond
+HIX,XHGIX,Western Asset High Income Fund II Inc. Common Stock,Western Assets High Income Fund II,0.60,screener,bond,bond
+HPF,XHPFX,John Hancock Pfd Income Fund II Pfd Income Fund II,John Hancock Preferred Income Fd II,0.60,screener,other,other
+HPI,XHPIX,John Hancock Preferred Income Fund Common Shares of Beneficial Interest,John Hancock Preferred Income Fund,1.00,screener,other,other
+HPS,XHPSX,John Hancock Preferred Income Fund III Preferred Income Fund III,John Hancock Preferred Income Fund III,1.00,screener,other,other
+HQH,XHQHX,abrdn Healthcare Investors Shares of Beneficial Interest,abrdn Healthcare Investors,1.00,screener,equity,equity
+HQL,XHQLX,abrdn Life Sciences Investors Shares of Beneficial Interest,abrdn Life Sciences Investors,1.00,screener,equity,equity
+HTD,XHTDX,John Hancock Tax Advantaged Dividend Income Fund Common Shares of Beneficial Interest,John Hancock Tax Advantaged Dividend Income Fd,1.00,screener,equity,equity
+HYI,XHYIX,Western Asset High Yield Opportunity Fund Inc. Common Stock,Western Asset High Yield Defined Opportunity Fund,0.83,screener,bond,bond
+HYT,XHYTX,"Blackrock Corporate High Yield Fund, Inc. Common Stock","Blackrock Coporate High Yield Fund, Inc",0.60,screener,bond,bond
+IAF,XIAFX,"abrdn Australia Equity Fund, Inc. Common Stock","abrdn Australia Equity Fund, Inc.",1.00,screener,equity,equity
+IDE,XIDEX,"Voya Infrastructure, Industrials and Materials Fund Common Shares of Beneficial Interest","Voya Infrastructure, Industrials and Materials Fund",1.00,screener,equity,equity
+IFN,XIFNX,"Aberdeen India Fund, Inc. Common Stock","Aberdeen India Fund, Inc.",1.00,screener,equity,equity
+IGA,XIGAX,Voya Global Advantage and Premium Opportunity Fund Common Shares of Beneficial Interest,Voya Global Advantage and Premium Opportunity Fund,1.00,screener,equity,equity
+IGD,XIGDX,Voya Global Equity Dividend and Premium Opportunity Fund,Voya Global Equity Dividend and Premium Opportunity Fund,1.00,screener,equity,equity
+IGI,XIGIX,Western Asset Investment Grade Opportunity Trust Inc. Common Stock,Western Asset Investment Grade Defined Opportunity Trust Inc.,0.83,screener,bond,bond
+IGR,XIGRX,CBRE Global Real Estate Income Fund Common Shares of Beneficial Interest,CBRE Global Real Estate Income Fund,1.00,screener,equity,equity
+IIF,XIIFX,"Morgan Stanley India Investment Fund, Inc. Common Stock","Morgan Stanley India Investment Fund, Inc.",1.00,screener,equity,equity
+IIM,XIIMX,Invesco Value Municipal Income Trust Common Stock,Invesco Value  Municipal Income Trust,1.00,screener,muni,muni
+IQI,XIQIX,Invesco Quality Municipal Income Trust Common Stock,Invesco Quality Municipal Income Trust Common,1.00,screener,muni,muni
+ISD,XISDX,"PGIM High Yield Bond Fund, Inc.","PGIM Short Duration High Yield Fund, Inc.",0.50,screener,bond,bond
+JCE,XJCEX,Nuveen Core Equity Alpha Fund Common Shares of Beneficial Interest,Nuveen Core Equity Alpha Fund,1.00,screener,equity,equity
+JFR,XJFRX,Nuveen Floating Rate Income Fund Common Stock,Nuveen Floating Rate Income Fund,1.00,screener,bond,bond
+JGH,XJGHX,Nuveen Global High Income Fund Common Shares of Beneficial Interest,Nuveen Global High Income Fund,1.00,screener,bond,bond
+JHI,XJHIX,John Hancock Investors Trust Common Stock,John Hancock Investors Trust,1.00,screener,equity,bond
+JHS,XJHSX,John Hancock Income Securities Trust Common Stock,John Hancock Income Securities Trust,1.00,screener,bond,bond
+JLS,XJLSX,Nuveen Mortgage and Income Fund,Nuveen Mortgage and Income Fund,1.00,screener,bond,bond
+JMM,XJMMX,Nuveen Multi-Market Income Fund (MA),Nuveen Multi-Market Income Fund Inc,0.75,screener,bond,bond
+JPC,XJPCX,Nuveen Preferred & Income Opportunities Fund,Nuveen Preferred & Income Opportunities Fund,1.00,screener,other,other
+JQC,XJQCX,Nuveen Credit Strategies Income Fund Shares of Beneficial Interest,Nuveen Credit Strategies Income Fund,1.00,screener,bond,bond
+JRI,XJRIX,Nuveen Real Asset Income and Growth Fund Common Shares of Beneficial Interest,Nuveen Real Asset Income and Growth Fund,1.00,screener,equity,other
+JRS,XJRSX,Nuveen Real Estate Income Fund Common Shares of Beneficial Interest,Nuveen Real Estate Income Fund,1.00,screener,equity,equity
+KF,XKFDX,"Korea Fund, Inc. (The) New Common Stock","The Korea Fund, Inc.",1.00,screener,equity,equity
+KIO,XKIOX,KKR Income Opportunities Fund Common Shares,KKR Income Opportunities Fund,1.00,screener,bond,bond
+KYN,XKYNX,"Kayne Anderson Energy Infrastructure Fund, Inc.",Kayne Anderson MLP Investment Company,0.33,screener,equity,equity
+LDP,XLDPX,"Cohen & Steers Limited Duration Preferred and Income Fund, Inc.","Cohen & Steers Limited Duration Preferred and Income Fd, Inc.",1.00,screener,bond,other
+LEO,XLEOX,"BNY Mellon Strategic Municipals, Inc. Common Stock","BNY Mellon Strategic Municipals, Inc. - Common Stock",1.00,screener,muni,muni
+LGI,XLGIX,Lazard Global Total Return and Income Fund Common Stock,"Lazard Global Total Return and Income Fund, Inc.",1.00,screener,bond,equity
+MCN,XMCNX,XAI Madison Equity Premium Income Fund Common Shares,XAI Madison Equity Premium Income Fund,1.00,screener,equity,equity
+MEGI,XMEGX,NYLIM CBRE Global Infrastructure Megatrends Term Fund Common Shares,NYLIM CBRE Global Infrastructure Megatrends Term Fund Class A,1.00,screener,equity,equity
+MFM,XMFMX,Aberdeen Municipal Income Fund Common Shares of Beneficial Interest,MFS Municipal Income Trust,0.33,screener,muni,muni
+MGF,XMGFX,Aberdeen Government Markets Income Fund Common Shares of Beneficial Interest,MFS Government Markets Income Trust,0.50,screener,bond,bond
+MHD,XMHDX,"Blackrock MuniHoldings Fund, Inc. Common Stock","BlackRock MuniHoldings Fd, Inc.",1.00,screener,muni,muni
+MHF,XMHFX,"Western Asset Municipal High Income Fund, Inc. Common Stock",Western Asset Municipal High Income Fund Inc.,1.00,screener,muni,muni
+MIN,XMINX,Aberdeen Intermediate Income Fund Common Shares of Beneficial Interest,MFS Intermediate Income Trust,0.33,screener,bond,bond
+MIY,XMIYX,"Blackrock MuniYield Michigan Quality Fund, Inc. Common Stock","BlackRock MuniYield MI Quality Fd, Inc.",0.60,screener,muni,muni
+MMD,XMMDX,NYLIM MacKay DefinedTerm Muni Opportunities Fund Common Shares,NYLIM MacKay DefinedTerm Muni Opportunities Fund Class A,1.00,screener,muni,muni
+MMT,XMMTX,Aberdeen Multi-Market Income Fund Common Shares of Beneficial Interest,MFS Multimarket Income Trust,0.00,screener,bond,bond
+MMU,XMMUX,"Western Asset Managed Municipals Fund, Inc. Common Stock",Western Asset Managed Municipals Fund Inc.,1.00,screener,muni,muni
+MPA,XMPAX,Blackrock MuniYield Pennsylvania Quality Fund Common Stock,BlackRock MuniYield Pennsylvania Quality Fd,1.00,screener,muni,muni
+MQY,XMQYX,"Blackrock MuniYield Quality Fund, Inc. Common Stock","BlackRock MuniYield Quality Fund, Inc.",1.00,screener,muni,muni
+MSD,XMSDX,"Morgan Stanley Emerging Markets Debt Fund, Inc. Common Stock","Morgan Stanley Emerging Markets Debt Fund, Inc.",1.00,screener,bond,bond
+MUA,XMUAX,"Blackrock MuniAssets Fund, Inc Common Stock","BlackRock MuniAssets Fund, Inc.",1.00,screener,muni,muni
+MUC,XMUCX,"Blackrock MuniHoldings California Quality Fund, Inc.  Common Stock",BlackRock MuniHoldings CA Quality  Fd Inc.,0.60,screener,muni,muni
+MUJ,XMUJX,"Blackrock MuniHoldings New Jersey Quality Fund, Inc. Common Stock","BlackRock MuniHoldings New Jersey Quality  Fd, Inc.",1.00,screener,muni,muni
+MXE,XMXEX,"Mexico Equity and Income Fund, Inc. (The) Common Stock","The Mexico Equity and Income Fund, Inc.",1.00,screener,equity,equity
+MYI,XMYIX,"Blackrock MuniYield Quality Fund III, Inc Common Stock","BlackRock MuniYield Quality  Fund III, Inc.",1.00,screener,muni,muni
+MYN,XMYNX,"Blackrock MuniYield New York Quality Fund, Inc.Common Stock",BlackRock MuniYield New York Quality  Fd Inc.,1.00,screener,muni,muni
+NAC,XNACX,Nuveen California Quality Municipal Income Fund,Nuveen California Quality Municipal Income Fund,1.00,screener,muni,muni
+NAD,XNADX,Nuveen Quality Municipal Income Fund Common Stock,Nuveen Quality Municipal Income Fund,1.00,screener,muni,muni
+NAN,XNANX,Nuveen New York Quality Municipal Income Fund Common Stock,Nuveen New York Quality Municipal Income Fund,1.00,screener,muni,muni
+NAZ,XNAZX,Nuveen Arizona Quality Municipal Income Fund Common Stock,Nuveen Arizona Quality Municipal Income Fund,1.00,screener,muni,muni
+NBB,XNBBX,Nuveen Taxable Municipal Income Fund Common Shares of Beneficial Interest,Nuveen Taxable Municipal Income Fund,1.00,screener,muni,bond
+NBH,XNBHX,Neuberger Municipal Fund Inc. Common Stock,Neuberger Municipal Fund Inc.,1.00,screener,muni,muni
+NBXG,XNBGX,Neuberger Next Generation Connectivity Fund Inc. Common Stock,Neuberger Next Generation Connectivity Fund Inc.,1.00,screener,equity,equity
+NCA,XNCAX,Nuveen California Municipal Income Fund Common Stock,Nuveen California Municipal Value Fd Inc,0.75,screener,muni,muni
+NCV,XNCVX,Virtus Convertible & Income Fund Common Shares of Beneficial Interest,Virtus Convertible & Income Fund,1.00,screener,other,other
+NCZ,XNCZX,Virtus Convertible & Income Fund II Common Shares of Beneficial Interest,Virtus Convertible & Income Fund II,1.00,screener,other,other
+NDMO,XNDMX,Nuveen Dynamic Municipal Opportunities Fund Common Shares of Beneficial Interest,Nuveen Dynamic Municipal Opportunities Fund,1.00,screener,muni,muni
+NEA,XNEAX,Nuveen AMT-Free Quality Municipal Income Fund Common Shares of Beneficial Interest Par Value $.01,Nuveen AMT-Free Quality Municipal Income Fund,1.00,screener,muni,muni
+NFJ,XNFJX,"Virtus Dividend, Interest & Premium Strategy Fund Common Shares of Beneficial Interest",Virtus Dividend Interest and Premium Strategy Fund,1.00,screener,equity,equity
+NHS,XNHSX,Neuberger High Yield Strategies Fund Inc. Common Stock,Neuberger High Yield Strategies Fund Inc.,1.00,screener,bond,bond
+NIE,XNIEX,Virtus Equity & Convertible Income Fund Common Shares of Beneficial Interest,Virtus Equity & Convertible Income Fund,1.00,screener,other,other
+NIM,XNIMX,Nuveen Select Maturities Municipal Fund Common Stock,Nuveen Select Maturities Municipal Fd,1.00,screener,muni,muni
+NKX,XNCMX,Nuveen California AMT-Free Quality Municipal Income Fund,Nuveen California AMT-Free Quality Municipal Income Fund,1.00,screener,muni,muni
+NMAI,XNMAX,Nuveen Multi-Asset Income Fund Common Shares of Beneficial Interest,Nuveen Multi-Asset Income Fund,1.00,screener,other,other
+NMCO,XNMCX,Nuveen Municipal Credit Opportunities Fund Common Shares,Nuveen Municipal Credit Opportunities Fund,1.00,screener,muni,muni
+NMI,XNMIX,"Nuveen Municipal Income Fund, Inc. Common Stock",Nuveen Municipal Income Fd Inc,1.00,screener,muni,muni
+NML,XNMLX,Neuberger Energy Infrastructure and Income Fund Inc. Common Stock,Neuberger Energy Infrastructure and Income Fund Inc.,1.00,screener,equity,equity
+NMS,XMNSX,Nuveen Minnesota Quality Municipal Income Fund ,Nuveen Minnesota Quality Municipal Income Fund,1.00,screener,muni,muni
+NMT,XNMTX,Nuveen Massachusetts Quality Municipal Income Fund Common Stock,Nuveen Massachusetts Quality Municipal Income Fund,1.00,screener,muni,muni
+NMZ,XNMZX,"Nuveen Municipal High Income Opportunity Fund Common Stock, $0.01 par value, per share",Nuveen Municipal High Income Opportunity Fund,1.00,screener,muni,muni
+NNY,XNNYX,Nuveen New York Municipal Income Fund Common Stock,Nuveen New York Municipal Value Fd Inc,0.75,screener,muni,muni
+NPCT,XNPCX,Nuveen Core Plus Impact Fund Common Shares of Beneficial Interest,Nuveen Core Plus Impact Fund,1.00,screener,equity,bond
+NPFD,XNPFX,Nuveen Variable Rate Preferred & Income Fund Common Shares,Nuveen Variable Rate Preferred & Income Fund,1.00,screener,other,other
+NPV,XNPVX,Nuveen Virginia Quality Municipal Income Fund Common Stock,Nuveen Virginia Quality Municipal Income Fund,1.00,screener,muni,muni
+NRK,XNRKX,Nuveen New York AMT-Free Quality Municipal Income Fund ,Nuveen New York AMT-Free Quality Municipal Income Fund,1.00,screener,muni,muni
+NRO,XNROX,Neuberger Real Estate Securities Income Fund Inc. Common Stock,Neuberger Real Estate Securities Income Fund Inc.,1.00,screener,equity,equity
+NUV,XNUVX,"Nuveen Municipal Value Fund, Inc. Common Stock",Nuveen Municipal Value Fd Inc,1.00,screener,muni,muni
+NUW,XNUWX,Nuveen AMT-Free Municipal Value Fund,Nuveen AMT-Free Municipal Value Fd,1.00,screener,muni,muni
+NVG,XNVGX,Nuveen AMT-Free Municipal Credit Income Fund ,Nuveen AMT-Free Municipal Credit Income Fund,1.00,screener,muni,muni
+NXG,XNXGX,NXG NextGen Infrastructure Income Fund Common Shares of Beneficial Interest,NXG NextGen Infrastructure Income Fund,1.00,screener,equity,equity
+NXP,XNXPX,Nuveen Select Tax Free Income Portfolio Common Stock,Nuveen Select Tax-Free Income Portfolio,1.00,screener,muni,muni
+NZF,XNZFX,Nuveen Municipal Credit Income Fund ,Nuveen Municipal Credit Income Fund,1.00,screener,muni,muni
+OIA,XOIAX,Invesco Municipal Income Opportunities Trust Common Stock,Invesco Municipal Income Opportunities Trust Common,1.00,screener,muni,muni
+OPP,XOPPX,"RiverNorth/DoubleLine Strategic Opportunity Fund, Inc. Common Stock","RiverNorth/DoubleLine Strategic Opportunity Fund, Inc.",1.00,screener,equity,bond
+PAI,XPAIX,Western Asset Investment Grade Income Fund Inc.,Western Asset Investment Grade Income Fund Inc.,1.00,screener,bond,bond
+PAXS,XPAAX,PIMCO Access Income Fund Common Shares of Beneficial Interest,PIMCO Access Income Fund,1.00,screener,bond,bond
+PCF,XPCFX,High Income Securities Fund Common Stock,High Income Securities Fund,1.00,screener,bond,other
+PCM,XPCMX,"PCM Fund, Inc. Common Stock","PCM Fund, Inc.",1.00,screener,equity,bond
+PCN,XPCNX,Pimco Corporate & Income Strategy Fund Common Stock,PIMCO Corporate & Income Strategy Fund,1.00,screener,bond,bond
+PCQ,XPCQX,PIMCO California Municipal Income Fund Common Stock,PIMCO California Municipal Income Fund,1.00,screener,muni,muni
+PDI,XPDIX,PIMCO Dynamic Income Fund Common Stock,PIMCO Dynamic Income Fund,1.00,screener,bond,bond
+PDO,XPDOX,PIMCO Dynamic Income Opportunities Fund Common Shares of Beneficial Interest,PIMCO Dynamic Income Opportunities Fund,1.00,screener,bond,bond
+PDT,XPDTX,John Hancock Premium Dividend Fund,"John Hancock Funds, Premium Dividend Fund",1.00,screener,equity,equity
+PDX,XPDDX,PIMCO Dynamic Income Strategy Fund Common Shares of Beneficial Interest,PIMCO Dynamic Income Strategy Fund,1.00,screener,bond,bond
+PEO,XPEOX,"Adams Natural Resources Fund, Inc. Common Stock",Adams Natural Resources Fund,1.00,screener,equity,equity
+PFD,XPFDX,Flaherty & Crumrine Preferred and Income Fund Incorporated,Flaherty & Crumrine Preferred and Income Fund Incorporated,1.00,screener,other,other
+PFL,XPFLX,PIMCO Income Strategy Fund Shares of Beneficial Interest,PIMCO Income Strategy Fund,1.00,screener,bond,bond
+PFN,XPFNX,PIMCO Income Strategy Fund II,PIMCO Income Strategy Fund II,1.00,screener,bond,bond
+PFO,XPFOX,Flaherty & Crumrine Preferred and Income Opportunity Fund Incorporated,Flaherty & Crumrine Preferred and Income Opportunity Fund Incorporated,1.00,screener,other,other
+PGP,XPGPX,Pimco Global StocksPlus & Income Fund Common Shares of Beneficial Interest,PIMCO Global StockPlus & Income Fund,0.50,screener,equity,equity
+PGZ,XPGZX,Principal Real Estate Income Fund Common Shares of Beneficial Interest,Principal Real Estate Income Fund,1.00,screener,equity,equity
+PHK,XPHKX,Pimco High Income Fund,PIMCO High Income Fund,1.00,screener,bond,bond
+PIM,XPIMX,Franklin Master Intermediate Income Trust Shares of Beneficial Interest,Putnam Master Intermediate Income Trust,0.50,screener,bond,bond
+PML,XPMLX,Pimco Municipal Income Fund II Common Shares of Beneficial Interest,PIMCO Municipal Income Fund II,1.00,screener,muni,muni
+PMM,XPMMX,Franklin Managed Municipal Income Trust Shares of Beneficial Interest,Putnam Managed Municipal Trust,0.50,screener,muni,muni
+PMO,XPMOX,Franklin Municipal Opportunities Trust Shares of Beneficial Interest,Putnam Municipal Opportunities Trust,0.50,screener,muni,muni
+PNI,XPNIX,Pimco New York Municipal Income Fund II Common Shares of Beneficial Interest,PIMCO New York Municipal Income Fund II,1.00,screener,muni,muni
+PPT,XPPTX,Franklin Premier Income Trust Shares of Beneficial Interest,Putnam Premier Income Trust,0.33,screener,bond,bond
+PSF,XPSFX,"Cohen & Steers Select Preferred and Income Fund, Inc. Common Stock","Cohen & Steers Select Preferred and Income Fund, Inc.",1.00,screener,other,other
+PTA,XPTAX,Cohen & Steers Tax-Advantaged Preferred Securities and Income Fund Common Shares of Beneficial Interest,Cohen & Steers Tax-Advantaged Preferred Securities and Income Fund,1.00,screener,other,other
+PTY,XPTYX,Pimco Corporate & Income Opportunity Fund,PIMCO Corporate & Income Opportunity Fund,1.00,screener,bond,bond
+QQQX,XQQQX,Nuveen NASDAQ 100 Dynamic Overwrite Fund - Closed End Fund,Nuveen NASDAQ 100 Dynamic Overwrite Fund,1.00,screener,equity,equity
+RA,XRAIX,Brookfield Real Assets Income Fund Inc. Common Stock,Brookfield Real Assets Income Fund Inc.,1.00,screener,equity,other
+RCS,XRCSX,"PIMCO Strategic Income Fund, Inc.","PIMCO Strategic Income Fund, Inc.",1.00,screener,bond,bond
+RFI,XRFIX,"Cohen & Steers Total Return Realty Fund, Inc. Common Stock","Cohen & Steers Total Return Realty Fund,  Inc.",1.00,screener,equity,equity
+RFM,XRFMX,"RiverNorth Flexible Municipal Income Fund, Inc. Common Stock","RiverNorth Flexible Municipal Income Fund, Inc.",1.00,screener,muni,muni
+RFMZ,XRFZX,"RiverNorth Flexible Municipal Income Fund II, Inc. Common Stock","RiverNorth Flexible Municipal Income Fund II, Inc.",1.00,screener,muni,muni
+RGT,XRGTX,"Royce Global Trust, Inc. Common Stock","Royce Global Value Trust, Inc.",0.67,screener,equity,equity
+RIV,XRIVX,"RiverNorth Opportunities Fund, Inc. Common Stock","RiverNorth Opportunities Fund, Inc.",1.00,screener,equity,other
+RLTY,XRLTX,Cohen & Steers Real Estate Opportunities and Income Fund Common Shares of Beneficial Interest,Cohen & Steers Real Estate Opportunities and Income Fund,1.00,screener,equity,equity
+RMI,XRMIX,"RiverNorth Opportunistic Municipal Income Fund, Inc. Common Stock","RiverNorth Opportunistic Municipal Income Fund, Inc.",1.00,screener,muni,muni
+RMM,XRMMX,"RiverNorth Managed Duration Municipal Income Fund, Inc. Common Stock","RiverNorth Managed Duration Municipal Income Fund, Inc.",1.00,screener,muni,muni
+RMMZ,XRMZX,"RiverNorth Managed Duration Municipal Income Fund II, Inc. Common Stock","RiverNorth Managed Duration Municipal Income Fund II, Inc",1.00,screener,muni,muni
+RMT,XOTCX,"Royce Micro-Cap Trust, Inc. Common Stock","Royce Micro-Cap Trust,  Inc.",1.00,screener,equity,equity
+RNP,XRNPX,"Cohen & Steers REIT and Preferred and Income Fund, Inc. Common Shares","Cohen & Steers REIT and Preferred Incm Fd, Inc.",0.80,screener,other,other
+RQI,XRQIX,Cohen & Steers Quality Income Realty Fund Inc Common Shares,"Cohen & Steers Quality Income Realty Fund, Inc.",1.00,screener,equity,equity
+RSF,XRSFX,RiverNorth Capital and Income Fund Common Stock,RiverNorth Capital and Income Fund,1.00,screener,bond,bond
+RVT,XRVTX,"Royce Small-Cap Trust, Inc. Common Stock","Royce Value Trust,  Inc.",0.25,screener,equity,equity
+SABA,XSABX,Saba Capital Income & Opportunities Fund II Shares of Beneficial Interest,Saba Capital Income & Opportunities Fund II,1.00,screener,bond,other
+SBI,XSBIX,Western Asset Intermediate Muni Fund Inc Common Stock,Western Asset Intermediate Municipal Fund Inc.,0.60,screener,muni,muni
+SCD,XSCDX,LMP Capital and Income Fund Inc. Common Stock,Legg Mason Partners Capital & Income Fund Inc.,0.20,screener,bond,other
+SDHY,XSDHX,PGIM Short Duration High Yield Opportunities Fund Common Shares,PGIM Short Duration High Yield Opportunities Fund,1.00,screener,bond,bond
+SOR,XSORX,"Source Capital, Inc. Cmn Shs of BI","Source Capital, Inc.",0.40,screener,equity,other
+SPE,XSPEX,"Special Opportunities Fund, Inc Common Stock","Special Opportunities Fund, Inc.",1.00,screener,equity,other
+SPXX,XSSPX,Nuveen S&P 500 Dynamic Overwrite Fund,Nuveen S&P 500 Dynamic Overwrite Fund,1.00,screener,equity,equity
+SRV,XSRVX,NXG Cushing Midstream Energy Fund Common Shares of Beneficial Interest,NXG Cushing Midstream Energy Fund,1.00,screener,equity,equity
+STEW,XSTEX,"SRH Total Return Fund, Inc. Common Stock",SRH Total Return Fund,1.00,screener,equity,equity
+STK,XSTKX,Columbia Seligman Premium Technology Growth Fund Inc,"Columbia Premium Technology Growth Fund, Inc.",0.80,screener,equity,equity
+SWZ,XSWZX,Total Return Securities Fund Common Stock,"Swiss Helvetia Fund, Inc.",0.00,screener,equity,equity
+TBLD,XTBLX,Thornburg Income Builder Opportunities Trust - Closed End Fund,Thornburg Income Builder Opportunities Trust Common Stock,1.00,screener,equity,other
+TDF,XTDFX,"Templeton Dragon Fund, Inc. Common Stock","Templeton Dragon Fund,  Inc.",1.00,screener,equity,equity
+TEI,XTEIX,"Templeton Emerging Markets Income Fund, Inc. Common Stock",Templeton Emerging Markets Income Fund Inc.,1.00,screener,bond,bond
+THQ,XTHQX,abrdn Healthcare Opportunities Fund Shares of Beneficial Interest,abrdn Healthcare Opportunities Fund,1.00,screener,equity,equity
+THW,XTHWX,abrdn World Healthcare Fund Shares of Beneficial Interest,abrdn World Healthcare Fund,1.00,screener,equity,equity
+TY,XTYCX,Tri Continental Corporation Common Stock,Tri-Continental Corp.,1.00,screener,equity,equity
+TYG,XTYGX,Tortoise Energy Infrastructure Corporation Common Stock,Tortoise Energy Infrastructure Corporation,1.00,screener,equity,equity
+USA,XUSAX,Liberty All-Star Equity Fund Common Stock,Liberty All Star Equity Fund,1.00,screener,equity,equity
+UTF,XUTFX,"Cohen & Steers Infrastructure Fund, Inc Common Stock","Cohen & Steers Infrastructure Fund, Inc.",1.00,screener,equity,equity
+UTG,XUTGX,Reaves Utility Income Fund Common Shares of Beneficial Interest,Reaves Utility Income Fund,1.00,screener,equity,equity
+VBF,XVBFX,Invesco Bond Fund Common Stock,Invesco Bond Fund,1.00,screener,bond,bond
+VCV,XVCVX,Invesco California Value Municipal Income Trust Common Stock,Invesco California Value Municipal Income Trust,1.00,screener,muni,muni
+VGI,XVGIX,Virtus Global Multi-Sector Income Fund Common Shares of Beneficial Interest,Virtus Global Multi-Sector Income Fund,1.00,screener,bond,bond
+VGM,XVGMX,Invesco Trust for Investment Grade Municipals Common Stock (DE),Invesco Trust for Investment Grade Municipals,1.00,screener,muni,muni
+VKI,XVKIX,Invesco Advantage Municipal Income Trust II Common Shares of Beneficial Interest (DE),Invesco Advantage Muni Income Trust II,0.60,screener,muni,muni
+VKQ,XVKQX,Invesco Municipal Trust Common Stock,Invesco Municipal Trust,1.00,screener,muni,muni
+VLT,XVLTX,Invesco High Income Trust II,Invesco High Income Trust II Common,1.00,screener,bond,bond
+VMO,XVMOX,Invesco Municipal Opportunity Trust Common Stock,Invesco Municipal Opportunity Trust,1.00,screener,muni,muni
+VPV,XVPVX,Invesco Pennsylvania Value Municipal Income Trust Common Stock (DE),Invesco Pennsylvania Value Municipal Income Trust,1.00,screener,muni,muni
+VTN,XVTNX,Invesco Trust for Investment Grade New York Municipals Common Stock,Invesco Trust for Investment Grade New York Municipals,1.00,screener,muni,muni
+VVR,XVVRX,Invesco Senior Income Trust Common Stock (DE),Invesco Senior Income Trust,1.00,screener,bond,bond
+WDI,XWDIX,Western Asset Diversified Income Fund Common Shares of Beneficial Interest,Western Asset Diversified Income Fund,1.00,screener,bond,bond
+WEA,XWEAX,Western Asset Bond Fund Share of Beneficial Interest,Western Asset Premier Bond Fund,0.75,screener,bond,bond
+WIA,XWIAX,Western Asset Inflation-Linked Income Fund,Western Asset Inflation-Linked Income Fund,1.00,screener,bond,bond
+WIW,XWIWX,Western Asset Inflation-Linked Opportunities & Income Fund,Western Asset Inflation-Linked Opportunities & Income Fund,1.00,screener,bond,bond
+XFLT,XFLTX,XAI Floating Rate & Alternative Income Trust Common Shares of Beneficial Interest,XAI Floating Rate & Alternative Income Trust,1.00,screener,bond,bond
+ZTR,XZTRX,Virtus Total Return Fund Inc.,Virtus Total Return Fund Inc.,1.00,screener,equity,other

@@ -1,0 +1,225 @@
+{
+ "frozen_at_utc": "2026-11-30 22:11",
+ "cost": {
+  "JitoSOL": {
+   "mSOL": 0.001,
+   "bnSOL": 0.001,
+   "jupSOL": 0.001
+  },
+  "mSOL": {
+   "JitoSOL": 0.001,
+   "bnSOL": 0.001,
+   "jupSOL": 0.001
+  },
+  "bnSOL": {
+   "JitoSOL": 0.0013,
+   "mSOL": 0.0013,
+   "jupSOL": 0.0013
+  },
+  "jupSOL": {
+   "JitoSOL": 0.001,
+   "mSOL": 0.001,
+   "bnSOL": 0.001
+  }
+ },
+ "cost_detail": {
+  "JitoSOL": {
+   "mSOL": {
+    "swap_live_bps": 1.0,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "bnSOL": {
+    "swap_live_bps": 4.46,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "jupSOL": {
+    "swap_live_bps": -0.68,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   }
+  },
+  "mSOL": {
+   "JitoSOL": {
+    "swap_live_bps": 1.21,
+    "slow_route_bps": 23.0,
+    "used_bps": 10.0
+   },
+   "bnSOL": {
+    "swap_live_bps": 5.17,
+    "slow_route_bps": 23.0,
+    "used_bps": 10.0
+   },
+   "jupSOL": {
+    "swap_live_bps": 0.02,
+    "slow_route_bps": 23.0,
+    "used_bps": 10.0
+   }
+  },
+  "bnSOL": {
+   "JitoSOL": {
+    "swap_live_bps": 50.59,
+    "slow_route_bps": 13.0,
+    "used_bps": 13.0
+   },
+   "mSOL": {
+    "swap_live_bps": 51.09,
+    "slow_route_bps": 13.0,
+    "used_bps": 13.0
+   },
+   "jupSOL": {
+    "swap_live_bps": 49.41,
+    "slow_route_bps": 13.0,
+    "used_bps": 13.0
+   }
+  },
+  "jupSOL": {
+   "JitoSOL": {
+    "swap_live_bps": 2.69,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "mSOL": {
+    "swap_live_bps": 1.69,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   },
+   "bnSOL": {
+    "swap_live_bps": 6.66,
+    "slow_route_bps": 13.0,
+    "used_bps": 10.0
+   }
+  }
+ },
+ "variant3": {
+  "W": 90,
+  "X": 0.001,
+  "fit_extra_sol": 0.04055,
+  "rule": "largest fit-period gain over JitoSOL among X > 0; ties to larger X, then longer W"
+ },
+ "variant5": {
+  "picks": [
+   "jupSOL",
+   "mSOL",
+   "JitoSOL"
+  ],
+  "eligible_with_90_days": [
+   "JitoSOL",
+   "mSOL",
+   "jupSOL"
+  ],
+  "rule": "top 3 of the big 4 by trailing 90-day yield on Dec 1 2024 00:00 UTC"
+ },
+ "score_period": "Dec 1 2024 00:00 UTC to Nov 30 2026 00:00 UTC (the last daily value)",
+ "validators": {
+  "rule": "the 50 largest by activated stake at epoch e0 (contains Dec 1 2024 00:00 UTC), from Jito's validator-history accounts",
+  "e0": 705,
+  "e0_start_utc": "2024-11-30T15:04:55+00:00",
+  "accounts_with_e0_entry": 1426,
+  "votes": [
+   "he1iusunGwqrNtafDtLdhsUQDFvo13z9sUa36PauBtk",
+   "CvSb7wdQAFpHuSpTYTJnX5SYH4hCfQ9VuGnqrKaKwycB",
+   "6D2jqw9hyVCpppZexquxa74Fn33rJzzBx38T58VucHx9",
+   "3N7s9zXMZ4QqvHQR15t5GNHyqc89KduzMP7423eWiD5g",
+   "26pV97Ce83ZQ6Kz9XT4td8tdoUFPTng8Fb8gPyc53dJx",
+   "CcaHc2L43ZWjwCHART3oZoJvHLAe9hzT2DJNUpBzoTN1",
+   "FKsC411dik9ktS6xPADxs4Fk2SCENvAiuccQHLAPndvk",
+   "9QU2QSxhb24FUX3Tu2FpczXjpK3VYrvRudywSZaM29mF",
+   "G9x1mqewTeVnXLmv3FamYD5tq1AdS395RHH3MLQPj6TY",
+   "H74qox1GASBWd94FWMyy6GVAbRVLf9SAMgbJ1tzSUAst",
+   "Ak5BJzQe2R8qFuyYmaAFPjXuD7XPux3ZNTv52D7rfiqR",
+   "55L7AV93xRmx5F7rX1GCfsHxfYWNu4bKsG6f8tG6dFRo",
+   "AZoCYB4VgoM9DR9f1ZFcBn8xPSbtbqoxZnKJR7tkvEoX",
+   "3ZYJxzCeweSoh2Jj7oCgencFs9y27iKmXJeqYapje1cj",
+   "XzMLju7T6BSSngmsPogeuryd6uswiimkPU87gB2chho",
+   "J1to2NAwajc8hD6E6kujdQiPn1Bbt2mGKKZLY9kSQKdB",
+   "DdCNGDpP7qMgoAy6paFzhhak2EeyCZcgjH7ak5u5v28m",
+   "CatzoSMUkTRidT5DwBxAC2pEtnwMBTpkCepHkFgZDiqb",
+   "DumiCKHVqoCQKD8roLApzR5Fit8qGV5fVQsJV9sTZk4a",
+   "J1to1yufRnoWn81KYg1XkTWzmKjnYSnmE2VY8DGUJ9Qv",
+   "KRAKEnMdmT4EfM8ykTFH6yLoCd5vNLcQvJwF66Y2dag",
+   "HZKopZYvv8v6un2H6KUNVQCnK5zM9emKKezvqhTBSpEc",
+   "8Pep3GmYiijRALqrMKpez92cxvF4YPTzoZg83uXh14pW",
+   "iZADA4YKVRJZJaDUV3j79DzyK4VJkK3DGTfvvqvbC1K",
+   "6x9uLhegx488uA3dPoq8DWHS488K4FsEqeeMXeW7kQPx",
+   "6jzDwKeR21EFHwaRgZMefMxJ9D2vnQRqfYxkpUuJppPh",
+   "86dGbSrKhZHgKLWZc1hAyzQkk2asXGCFsoRsu1Ccfzd6",
+   "3Ty8DYNBkK237zPvACti83EJYGxDcMcoDMCou5r3eV5Q",
+   "HxRrsnbc6K8CdEo3LCTrSUkFaDDxv9BdJsTDzBKnUVWH",
+   "6aow5rTURdbhbeMDrFrbP2GR5vZjMEhktEy87iH1VGPs",
+   "A9V5e8ZLwQ2ArKZnCcrmz9Q92pDCkUXE5tqJmJDZkCMo",
+   "7xENfwKCajMB5aVTgmTB6h7d7Su91wTcnfMjoAQCMvKq",
+   "GvZEwtCHZ7YtCkQCaLRVEXsyVvQkRDhJhQgB6akPme1e",
+   "GHViLgbrJdZDPb6sphRbeuPNM9cmjsFuGWzrTF1sKF5n",
+   "BLADE1qNA1uNjRgER6DtUFf7FU3c1TWLLdpPeEcKatZ2",
+   "CertusDeBmqN8ZawdkxK5kFGMwBXdudvWHYwtNgNhvLu",
+   "BkSS8kGUNcQkTgEKMmBhHxGVLdzw43EAzDYpZqyyxFrT",
+   "At2rZHk554qWrjcmdNkCQGp8i4hdKLf52EXMrDmng5ab",
+   "72LbWsZFEyB7xrB9ggeoPUrSw2vzPEnsPJJHZo1svkM7",
+   "oixpqSNX7CKWHw93ViA8u1CcLzZXDmacKJjV4AvxMZE",
+   "2uXzxR2EZVaHE3CuaDaUJ8C9Qr54LMfwkY5BtRPAzbPE",
+   "8mHUDJjzPo2AwJp8SHKmG9rk9ftWTp7UysqYz36cMpJe",
+   "HDc84gs3CtqhebHycmoDpc5n2y3CFfd5GqYZkr2XiBMR",
+   "BhREyEsP3YAtQbTCrKcXgTNTeaq9gdjWji3Nz4d8Q1P2",
+   "JDMq8hxZnad2smKLGkFbfg8zVMZHKQcMugD4tMR9u2da",
+   "33hurzEz6aEnzfESL6pnNyR6DCgcKzssT1pwSzDCBTRQ",
+   "BU3ZgGBXFJwNTrN6VUJ88k9SJ71SyWfBJTabYqRErm4F",
+   "E9W5kU2fnha9yp4RmFZgNNsRUvy6oKnB9ZyR9LC81WaE",
+   "beefKGBWeSpHzYBHZXwp5So7wdQGX6mu4ZHCsH3uTar",
+   "HxYHGzR58gyf6c4JAX85eK8GVuaZU2zne4be82Lq9SBQ"
+  ],
+  "stake_sol_at_e0": [
+   12603270,
+   12565178,
+   12504923,
+   11486922,
+   9065353,
+   8987655,
+   6862637,
+   5941984,
+   5492982,
+   5312397,
+   5253904,
+   5127728,
+   5054544,
+   4999156,
+   4944894,
+   4903213,
+   4882931,
+   4881884,
+   4832972,
+   4383540,
+   4251967,
+   4250000,
+   3683279,
+   3598006,
+   3407278,
+   3375927,
+   3271175,
+   3221007,
+   3167509,
+   3081083,
+   3031267,
+   2916668,
+   2836338,
+   2835487,
+   2650777,
+   2592091,
+   2525449,
+   2502416,
+   2502416,
+   2502396,
+   2502391,
+   2502383,
+   2500001,
+   2500001,
+   2500000,
+   2500000,
+   2500000,
+   2409418,
+   2330885,
+   2322629
+  ]
+ }
+}

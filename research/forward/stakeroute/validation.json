@@ -1,0 +1,153 @@
+{
+ "1_source_scored_window": {
+  "read_py": {
+   "rule_end_sol": 11.51923,
+   "hold_JitoSOL_end_sol": 11.34941,
+   "extra_sol_vs_JitoSOL": 0.16981,
+   "switches": 1,
+   "path": [
+    [
+     "2024-12-02",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "bootstrap_p": 0.0001,
+   "random_share_at_least_as_good": 0.0025
+  },
+  "source_test2": {
+   "rule_end_sol": 11.51923,
+   "hold_JitoSOL_end_sol": 11.34941,
+   "extra_sol_vs_JitoSOL": 0.16981,
+   "switches": 1,
+   "path": [
+    [
+     "2024-12-02",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "bootstrap_p": 0.0001,
+   "random_share_at_least_as_good": 0.0025
+  }
+ },
+ "1_match": true,
+ "2_values_vs_source_lst_daily": {
+  "JitoSOL": {
+   "days_compared": 821,
+   "max_rel_diff": 5.4592472986669804e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 1
+  },
+  "mSOL": {
+   "days_compared": 822,
+   "max_rel_diff": 0.0004199672448175207,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "jupSOL": {
+   "days_compared": 822,
+   "max_rel_diff": 0.00041996723916626344,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "bnSOL": {
+   "days_compared": 746,
+   "max_rel_diff": 5.4586207109963425e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "bSOL": {
+   "days_compared": 822,
+   "max_rel_diff": 0.0004199672370628349,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "INF": {
+   "days_compared": 581,
+   "max_rel_diff": 1.0378400292943013e-05,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "dSOL": {
+   "days_compared": 588,
+   "max_rel_diff": 5.457719165491426e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "hSOL": {
+   "days_compared": 822,
+   "max_rel_diff": 0.00041996728230042635,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "vSOL": {
+   "days_compared": 822,
+   "max_rel_diff": 0.0004199672340894356,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "JSOL": {
+   "days_compared": 511,
+   "max_rel_diff": 5.463804375605008e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "pSOL": {
+   "days_compared": 509,
+   "max_rel_diff": 5.459303320520803e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "bbSOL": {
+   "days_compared": 776,
+   "max_rel_diff": 5.460620788877435e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  },
+  "dfdvSOL": {
+   "days_compared": 548,
+   "max_rel_diff": 5.464961172485516e-08,
+   "only_in_read_py": 0,
+   "only_in_source": 0
+  }
+ },
+ "3_window_2025-12-01_2026-06-01": {
+  "read_py_fresh_data": {
+   "rule_end_sol": 10.29857,
+   "hold_JitoSOL_end_sol": 10.28648,
+   "extra_sol_vs_JitoSOL": 0.01209,
+   "switches": 1,
+   "path": [
+    [
+     "2025-12-08",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "bootstrap_p": 0.1998,
+   "random_share_at_least_as_good": 0.012,
+   "persistence_share": 1.0,
+   "verdict": "PASS"
+  },
+  "source_csv_same_code": {
+   "rule_end_sol": 10.29857,
+   "hold_JitoSOL_end_sol": 10.28648,
+   "extra_sol_vs_JitoSOL": 0.01209,
+   "switches": 1,
+   "path": [
+    [
+     "2025-12-08",
+     "JitoSOL",
+     "jupSOL"
+    ]
+   ],
+   "bootstrap_p": 0.1998,
+   "random_share_at_least_as_good": 0.012,
+   "persistence_share": 1.0,
+   "verdict": "PASS"
+  }
+ },
+ "3_match": true,
+ "note": "2: every day matches to < 1e-7 except the build's first day (2024-08-31), whose value sits at the edge of Jito's series (an edge effect, 92 days before the window; never used by the rule)."
+}
