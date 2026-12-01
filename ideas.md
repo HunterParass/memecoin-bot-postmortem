@@ -40,6 +40,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 ## 2. Where things stand
 
+- Dec 1 (afternoon, owner): "finish the 12 subagents that are working and any ideas left on the list then we will call it there for the day." The last backtestable queue items (30, 72, 73) were launched; 16 agents running. Left for the owner, not launched: forward recorders and owner's-yes items (8, 26, 34, 39, 43, 46, 49, 52) and the pending paper-log question for shortnew.
 - Dec 1: ROUND 8'S TOKENYIELD READ (research/quant/round8/tokenyield/RESULTS.md; squash-merged; plan 0d94016 before any price; amendments A1-A2 after seeing first fit results, before any test number; frozen f60e666; test Dec 2024 - Nov 2026; k 5, bar P < 0.01): NOTHING PASSED. $2,000 in the top 5 holder-yield payers -> $344; top 10 $314; equal mix of ~64 eligible $281; BTC $1,233; SOL $609. Least net dilution closest ($643; beat the mix P 0.021, lost to BTC P 0.80). Real holder yield is rare (47 of 106 ever paid; typical 0.7% a year; THE ~15%, GMX ~12%, CVX ~10%). HYPE and ETH untestable (no keyless supply history). Market cap = Binance close x DefiLlama's modelled supply (CoinGecko free history refuses > 365 days).
 - Dec 1: ROUND 8'S AUCTIONS READ (research/quant/round8/auctions/RESULTS.md; plan c509d0c before any price; fit 2003-2018 frozen 832d47c; scoring script 7a2ce74 run once 03:24 UTC on Jan 2019 - Nov 2026; k 5, bar P < 0.01 vs the fund, T-bills and random timing): NOTHING PASSED. Best: IEF for 5 days after every note/bond auction, T-bills otherwise: $2,000 -> $2,454 (+2.6% a year) vs IEF $2,137 and T-bills $2,492; beat random timing (P 0.0055) but not the fund (P 0.054) or T-bills (P 0.50). The pre-auction dip remains; the after-minus-before swing halved (+0.18%, t 4.4, in 2003-2018; +0.08%, t 1.6, since 2019). 24-48 switches a year; $1 commissions make every rule lose. Power: the paper's effect size passed 0 of 100 simulations. Random-days null fixed by amendment after the self-test showed false alarms.
 - Dec 1: ROUND 8'S SPLITS READ (research/quant/round8/splits/RESULTS.md; plan 91a2add before any price; X = 0.5% frozen d6c6e3d; scored once e5c259b on 2015 - Nov 2026; k 5, bar P < 0.01 vs SPY and random similar stocks): NOTHING PASSED (best P 0.19; every rule trailed SPY per trade). Splits flipped: 2004-2014 a 12-month hold beat SPY by +8.6% (P 0.0002), 2015-2026 trailed by -8.0% (71 trades). Buybacks: all new authorisations 3 months +2.8% vs SPY +3.6% (972 trades); big plans (>= 0.5% of value) 12 months +12.5% vs SPY +13.4% (230). The announcement day itself gives +0.6% to +2%, before a rule can buy. $2,000 in SPY from 2015 -> $8,606; split rules $2,410-$2,620 (10 slots). Events from EDGAR 8-K full-text search; prices from Yahoo (Nasdaq lacks delisted names). Post-score clue only: big buybacks announced outside earnings releases +3.6% vs random (P 0.027; 1 of 5 cuts).
@@ -532,7 +533,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     validators), net of fees: after round8/lst hands back (same sources).
 29. (LAUNCHED Nov 30 as round8/ipos/) Buying IPOs at the first-day close (and the "IPO ETF") vs SPY: long-run IPO underperformance (Ritter), when
     Yahoo isn't crowded.
-30. Polymarket liquidity rewards: what a small passive market maker earns from rewards and spread vs adverse moves.
+30. (LAUNCHED Dec 1 as round8/pmrewards/) Polymarket liquidity rewards: what a small passive market maker earns from rewards and spread vs adverse moves.
 31. (LAUNCHED Nov 30 as round8/earnprem/) The earnings-announcement premium (Frazzini & Lamont 2007; Savor & Wilson
     2016): buying S&P 500 stocks before their scheduled earnings (dates from round8/pead's committed file) vs SPY.
 32. (LAUNCHED Nov 30 as round8/fundtime/) Price drift around Binance's 8-hour funding settlements (00/08/16 UTC) on BTC/ETH/SOL: a microstructure check.
@@ -615,9 +616,9 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     mechanism in another asset class; holdings per share from SEC filings, coin prices from Binance.
 71. (LAUNCHED Dec 1 as round8/fxcarry/) Currency carry and momentum (G10 vs USD; ECB reference rates, OECD/BIS rates,
     keyless), long-only via currency ETFs and long-short, after costs vs T-bills.
-72. Net share issuance (Pontiff & Woodgate 2008; Daniel & Titman 2006): avoid S&P 500 firms whose share count grew most;
+72. (LAUNCHED Dec 1 as round8/netissue/) Net share issuance (Pontiff & Woodgate 2008; Daniel & Titman 2006): avoid S&P 500 firms whose share count grew most;
     shares outstanding from data.sec.gov XBRL frames (keyless). Needs Yahoo for delisted prices: run when Yahoo is free.
-73. Thematic ETF launches underperform (Ben-David, Franzoni, Kim & Moussawi 2023): new specialised ETFs vs SPY after
+73. (LAUNCHED Dec 1 as round8/themeetf/) Thematic ETF launches underperform (Ben-David, Franzoni, Kim & Moussawi 2023): new specialised ETFs vs SPY after
     launch; a "don't buy the hot theme fund" check.
 37. (DONE Dec 1, failed; round8/splits/) Stock-split and buyback announcement drift (Ikenberry et al.), after publication; Yahoo-heavy, run when it's free.
 
