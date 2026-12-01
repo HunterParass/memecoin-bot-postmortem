@@ -1,0 +1,184 @@
+{
+ "written_utc": "2026-12-01 17:42:15",
+ "note": "Nothing was chosen from the development results; every setting is the plan's.",
+ "tests": {
+  "T1": {
+   "kind": "ts",
+   "family": "gbm",
+   "horizon_hours": 24
+  },
+  "T2": {
+   "kind": "xs",
+   "family": "gbm",
+   "horizon_hours": 24
+  },
+  "T3": {
+   "kind": "xs",
+   "family": "gbm",
+   "horizon_hours": 4
+  },
+  "T4": {
+   "kind": "xs",
+   "family": "lin",
+   "horizon_hours": 24
+  },
+  "T5": {
+   "kind": "ts",
+   "family": "lin",
+   "horizon_hours": 24
+  }
+ },
+ "features": [
+  "r_4h",
+  "r_12h",
+  "r_1d",
+  "r_3d",
+  "r_7d",
+  "r_14d",
+  "r_30d",
+  "vol_1d",
+  "vol_7d",
+  "vol_30d",
+  "vol_ratio",
+  "hl_1d",
+  "dist_hi_30d",
+  "dist_lo_30d",
+  "vlm_ratio_1d",
+  "vlm_ratio_4h",
+  "log_vlm_30d",
+  "taker_1d",
+  "taker_4h",
+  "taker_1d_dev",
+  "fund_last",
+  "fund_1d",
+  "fund_7d",
+  "oi_chg_4h",
+  "oi_chg_1d",
+  "oi_chg_7d",
+  "oi_to_vlm",
+  "top_acct",
+  "top_pos",
+  "glob_ratio",
+  "top_pos_chg_1d",
+  "glob_ratio_chg_1d",
+  "taker_ls_4h",
+  "taker_ls_1d",
+  "btc_r_1d",
+  "btc_r_7d",
+  "btc_r_30d",
+  "btc_vol_7d",
+  "btc_fund_1d",
+  "btc_oi_chg_1d",
+  "btc_top_pos",
+  "btc_taker_1d",
+  "mkt_r_1d",
+  "mkt_r_7d",
+  "mkt_breadth_7d",
+  "xr_r_1d",
+  "xr_r_7d",
+  "xr_r_30d",
+  "xr_fund_1d",
+  "xr_oi_chg_7d",
+  "xr_vol_30d",
+  "xr_vlm_ratio_1d",
+  "dow",
+  "hour"
+ ],
+ "gbm_params_daily": {
+  "objective": "regression",
+  "learning_rate": 0.02,
+  "n_estimators": 300,
+  "num_leaves": 15,
+  "min_child_samples": 300,
+  "colsample_bytree": 0.7,
+  "subsample": 0.7,
+  "subsample_freq": 1,
+  "reg_lambda": 10.0,
+  "max_bin": 63,
+  "random_state": 20261201,
+  "n_jobs": 1,
+  "deterministic": true,
+  "force_col_wise": true,
+  "verbose": -1
+ },
+ "gbm_params_4h": {
+  "objective": "regression",
+  "learning_rate": 0.02,
+  "n_estimators": 300,
+  "num_leaves": 15,
+  "min_child_samples": 1500,
+  "colsample_bytree": 0.7,
+  "subsample": 0.7,
+  "subsample_freq": 1,
+  "reg_lambda": 10.0,
+  "max_bin": 63,
+  "random_state": 20261201,
+  "n_jobs": 1,
+  "deterministic": true,
+  "force_col_wise": true,
+  "verbose": -1
+ },
+ "logistic_C_grid": [
+  0.001,
+  0.01,
+  0.1,
+  1.0
+ ],
+ "ridge_alpha_grid": [
+  1.0,
+  10.0,
+  100.0,
+  1000.0
+ ],
+ "validation_days": 90,
+ "fee_per_side": 0.0005,
+ "slippage": {
+  ">=1e9": 0.0005,
+  "2e8-1e9": 0.001,
+  "<2e8": 0.002
+ },
+ "bar": {
+  "cost_multiplier": 2.0,
+  "level": 0.01,
+  "bootstrap_block_days": 20,
+  "bootstrap_resamples": 10000,
+  "shuffled_runs": {
+   "T1": 39,
+   "T2": 39,
+   "T3": 19,
+   "T4": 39,
+   "T5": 39
+  },
+  "P_shuf_max": 0.05,
+  "random_paths": {
+   "ts": 10000,
+   "xs": 2000
+  }
+ },
+ "development_refits": [
+  "2021-01",
+  "2024-07"
+ ],
+ "scored_refits": [
+  "2024-08",
+  "2026-11"
+ ],
+ "code_sha256": {
+  "backtest.py": "fe74672416e7b66463a13bd490ffcbaab50c4d143921e34436912ed6a22de3dd",
+  "banned_hashes.txt": "5d528403daef43c74c1789cb3d2b45d459ef949fea19c2dc593cd5bd5fe20ef8",
+  "check_names.py": "3c19362aaddc7d7f557c1429dd65cbc70c6a7f05dd6721b58d5910f42997fc7e",
+  "checks.py": "ff78d570d736685f895ccd96b399edafbbde3932b50e470a69f59391ab397164",
+  "common.py": "561051a635efcefca43c33980e5ca6b6734412c4540d6d681d390d0127e3e1ec",
+  "features.py": "2e293f9cc42faa6b436d60ffc33e94a1e617ae30f95b2d35ca1e6297af2b2352",
+  "fetch.py": "6501cb914b97b00d5616f59c93ea5f1eeccf5ef27e0fb170b01b27a42a55d352",
+  "freeze.py": "19c5da544f826507458df2254173290265092b239d3e3770587e3c19882379f4",
+  "list_symbols.py": "9322545d910505debd2ba6fd7bb7c9adf2a82e522339375d46a42b1bb43d4719",
+  "model.py": "edcaa1a81edba140f70f5a708d92b446e8d2c533a1bdd559bc654074dbd18706",
+  "nulls.py": "20f1e01f953363901198ffd477ab8f5b8d22ed596d81e1cd3562e10cfe367bbd",
+  "prepare.py": "e9f784dd65ea01de284a24f986b88cc4c29b28aa5c48de144e3a52a2103f9f16",
+  "report.py": "2b777e810572a66de68a136fc611f0c323a913b531111a9247663085dfc4da69",
+  "run.py": "e7d5ca368237b604a87472d0bb7ad4155e252791b70d4fdf74f9c06c00900e04",
+  "selftest.py": "668e6e684e60c5650a03d627b49e92beeaad90b0c42a24aceffd61133091d4e0",
+  "universe.py": "30a3ab421f7d1d6e2235ff568325ffde292bfbe90d01507a128dad8620c5157a"
+ }
+}
