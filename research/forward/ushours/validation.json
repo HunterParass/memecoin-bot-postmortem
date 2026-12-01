@@ -1,0 +1,115 @@
+{
+ "1_spot_V4": {
+  "source": {
+   "d_ann_log": -0.47463745710875066,
+   "d_sharpe": -1.1861244016030157,
+   "p_ret": 0.9994500274986251,
+   "p_sharpe": 0.99990000499975,
+   "p_random": 0.015999200039998,
+   "p_random_circular": 0.014149292535373231,
+   "usd_2000": 1044.9450046215413,
+   "hold_usd_2000": 6976.2678745008425,
+   "cycles": 1041
+  },
+  "lib_on_fresh_data": {
+   "d_ann_log": -0.47463745710875066,
+   "d_sharpe": -1.1861244016030157,
+   "p_ret": 0.9994500274986251,
+   "p_sharpe": 0.99990000499975,
+   "p_random": 0.015999200039998,
+   "p_random_circular": 0.014149292535373231,
+   "usd_2000": 1044.9450046215413,
+   "hold_usd_2000": 6976.2678745008425,
+   "cycles": 1041
+  },
+  "read_py_evaluate": {
+   "d_ann_log": -0.47463745710875066,
+   "d_sharpe": -1.1861244016030157,
+   "p_ret": 0.9994500274986251,
+   "p_sharpe": 0.99990000499975,
+   "p_random": 0.015999200039998,
+   "p_random_circular": 0.014149292535373231,
+   "usd_2000": 1044.9450046215413,
+   "hold_usd_2000": 6976.2678745008425,
+   "cycles": 1041
+  },
+  "missing_bars_filled": 2,
+  "max_abs_diff_source_vs_fresh": 0.0,
+  "max_abs_diff_fresh_vs_read_py": 0.0
+ },
+ "2_long_short_perp": {
+  "source": {
+   "ann_log_price_and_costs": -0.20839004933833027,
+   "ann_log_funding": -0.03529651039983493,
+   "usd_2000": 754.5761648709223,
+   "flips_per_year": 521.0,
+   "funding_settlements": 4293
+  },
+  "read_py_data": {
+   "ann_log_price_and_costs": -0.2083900493383335,
+   "ann_log_funding": -0.03529651039983493,
+   "usd_2000": 754.5761648709126,
+   "flips_per_year": 521.0,
+   "funding_settlements": 4293
+  }
+ },
+ "3_registered_rule_2022-12-01_2026-11-01": {
+  "cycles": 1021,
+  "time_in_market": 0.805337176799441,
+  "settlements": 4293,
+  "settlements_held_by_rule": 3266,
+  "rule": {
+   "days": 1431,
+   "ann_log": 0.28353098238854896,
+   "ann_ret": 0.32781001840249036,
+   "sharpe": 0.9743570426246052,
+   "max_dd": -0.3805462109112441,
+   "usd_2000": 6078.415120125349,
+   "trades_per_year": 260.42278127183783
+  },
+  "hold_perp": {
+   "days": 1431,
+   "ann_log": 0.3132271903380856,
+   "ann_ret": 0.36783225400187103,
+   "sharpe": 0.9109746996987135,
+   "max_dd": -0.537148430838492,
+   "usd_2000": 6828.939550256339,
+   "trades_per_year": 0.2550663871418588
+  },
+  "rule_funding_ann_log": -0.053616191860236063,
+  "hold_funding_ann_log": -0.0713565114505729,
+  "test": {
+   "d_ann_log": -0.029696207949536618,
+   "d_sharpe": 0.06338234292589173,
+   "p_ret": 0.5747712614369281,
+   "p_sharpe": 0.4224288785560722,
+   "p_random": 0.024948752562371883,
+   "p_random_circular": 0.02359882005899705,
+   "null_rule_total_log": 1.1115033484180188,
+   "null_median_total_log": 0.4042611549957642,
+   "null_circular_median_total_log": 0.3856132733718261
+  },
+  "verdict": "FAIL",
+  "at_taker_cost": {
+   "rule": {
+    "days": 1431,
+    "ann_log": 0.07508853336594429,
+    "ann_ret": 0.07797958382104456,
+    "sharpe": 0.38889493027335803,
+    "max_dd": -0.5122560035022237,
+    "usd_2000": 2684.6097576927955,
+    "trades_per_year": 260.42278127183783
+   },
+   "hold_perp": {
+    "days": 1431,
+    "ann_log": 0.3130230351480537,
+    "ann_ret": 0.3675530324513577,
+    "sharpe": 0.9105265163772646,
+    "max_dd": -0.537148430838492,
+    "usd_2000": 6823.475852465012,
+    "trades_per_year": 0.2550663871418588
+   }
+  }
+ },
+ "3_note": "seen years (the source scored them on spot); a mechanics check, not evidence"
+}

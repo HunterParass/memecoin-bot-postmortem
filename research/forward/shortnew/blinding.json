@@ -1,0 +1,47 @@
+{
+ "note": "pump.fun blinding (PLAN.md section 2). Decided from CoinGecko's coin list (ticker, name, contract addresses) and Binance's listing announcement titles (round7/listings/events.csv), before any price of these coins was downloaded. A coin whose project started before pump.fun existed (Jan 19, 2024) cannot be a pump.fun token. Uncertain cases are excluded (never downloaded).",
+ "excluded_listings": {
+  "ACT": "Act I : The AI Prophecy (Binance announcement); Solana mint ends in 'pump'",
+  "PNUT": "Peanut the Squirrel (Binance announcement); Solana mint ends in 'pump'"
+ },
+ "excluded_null_bases": {
+  "ACT": "pump.fun (mint ends in 'pump')",
+  "PNUT": "pump.fun (mint ends in 'pump')",
+  "PUMP": "pump.fun's own token",
+  "GOAT": "Goatseus Maximus, pump.fun (mint ends in 'pump')",
+  "MOODENG": "Moo Deng, started on pump.fun",
+  "CHILLGUY": "Just a chill guy, pump.fun (mint ends in 'pump')",
+  "BAN": "Comedian, pump.fun (mint ends in 'pump')",
+  "FARTCOIN": "Fartcoin, pump.fun (mint ends in 'pump')",
+  "ZEREBRO": "Zerebro, launched on pump.fun (uncertain: excluded)",
+  "GRIFFAIN": "griffain, launched on pump.fun (uncertain: excluded)",
+  "SWARMS": "Swarms, pump.fun (mint ends in 'pump')",
+  "ARC": "AI Rig Complex, pump.fun (mint ends in 'pump')",
+  "PIPPIN": "pippin, pump.fun (mint ends in 'pump')",
+  "ALCH": "Alchemist AI, pump.fun (mint ends in 'pump')",
+  "VINE": "Vine, pump.fun (mint ends in 'pump')",
+  "AVAAI": "Ava AI, pump.fun (mint ends in 'pump')",
+  "JELLYJELLY": "Jelly-My-Jelly, pump.fun (mint ends in 'pump')",
+  "MYRO": "CoinGecko's MYRO entry now carries a mint ending in 'pump' (excluded to be safe)",
+  "42": "uncertain which '42' (one has a pump mint): excluded",
+  "ARIA": "uncertain which 'Aria' (one has a pump mint): excluded",
+  "LYN": "uncertain which 'LYN' (one has a pump mint): excluded"
+ },
+ "not_coins_null": ["BTCDOM", "DEFI", "DOTECO", "FOOTBALL", "BLUEBIRD", "USDC", "USTC", "PAXG", "XAU", "XAG", "XPT",
+                    "XPD", "PUMPBTC"],
+ "kept_after_check": {
+  "ACE": "Fusionist", "AI": "Sleepless AI", "ALPACA": "Alpaca Finance", "ALPHA": "Alpha Finance (Stella)",
+  "ANIME": "Animecoin", "ATM": "Atletico Madrid fan token", "AUTO": "Auto", "BABY": "Babylon",
+  "BANANA": "Banana Gun", "BEL": "Bella", "BETA": "Beta Finance", "CHIP": "Chip (USD.AI), Ethereum/Base/Arbitrum",
+  "DOT": "Polkadot", "FARM": "Harvest Finance", "FLOW": "Flow", "GAL": "Galxe", "GENIUS": "Genius Terminal (HODLer airdrop; BNB Chain)",
+  "HOLO": "Holoworld AI", "JOE": "Trader Joe", "LEVER": "LeverFi (2022)", "MASK": "Mask Network", "MC": "Merit Circle",
+  "ME": "Magic Eden", "MEGA": "MegaETH", "MEME": "Memecoin (Memeland, 2023)", "MIR": "Mirror Protocol",
+  "NEIRO": "First Neiro on Ethereum", "OMNI": "Omni Network", "PEPE": "Pepe (Ethereum)", "PERP": "Perpetual Protocol",
+  "PIXEL": "Pixels", "QI": "BENQI", "ROBO": "Fabric Protocol (Ethereum/Base/BNB)", "SOLV": "Solv Protocol",
+  "TAO": "Bittensor", "THE": "Thena", "TST": "Test (BNB Chain)", "TURTLE": "Turtle (Ethereum/BNB)", "VOXEL": "Voxies",
+  "WIF": "dogwifhat (Nov 2023, before pump.fun)", "WLFI": "World Liberty Financial", "WOO": "WOO Network",
+  "BOME": "BOOK OF MEME (not launched on pump.fun; mint has no 'pump' suffix)", "MARSCOIN": "MarsCoin (BNB Chain)",
+  "B": "BUILDon (BNB Chain)", "AVA": "AVA (Travala)", "BID": "CreatorBid", "FUN": "FUNToken", "TOKEN": "TokenFi",
+  "CC": "Canton", "TRUTH": "Swarm Network"
+ }
+}

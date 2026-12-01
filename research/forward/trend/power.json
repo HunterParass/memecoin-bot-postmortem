@@ -1,0 +1,7804 @@
+{
+ "note": "share of past windows (quarterly starts) passing P_dd < 0.025 with fewer resamples",
+ "b": 300,
+ "A_MA200_SPY": {
+  "3y": {
+   "windows": 120,
+   "pass_share": 0.067,
+   "windows_with_a_25pct_fall_in_holding": 43,
+   "pass_share_given_such_a_fall": 0.116,
+   "rows": [
+    {
+     "start": "1994-01-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.1371,
+     "dd_hold": -0.0854
+    },
+    {
+     "start": "1994-04-01",
+     "passes": false,
+     "P_dd": 0.9601,
+     "dd_rule": -0.0959,
+     "dd_hold": -0.0763
+    },
+    {
+     "start": "1994-07-01",
+     "passes": false,
+     "P_dd": 0.907,
+     "dd_rule": -0.1004,
+     "dd_hold": -0.1004
+    },
+    {
+     "start": "1994-10-01",
+     "passes": false,
+     "P_dd": 0.9967,
+     "dd_rule": -0.1004,
+     "dd_hold": -0.1004
+    },
+    {
+     "start": "1995-01-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.112,
+     "dd_hold": -0.112
+    },
+    {
+     "start": "1995-04-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.112,
+     "dd_hold": -0.112
+    },
+    {
+     "start": "1995-07-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.112,
+     "dd_hold": -0.112
+    },
+    {
+     "start": "1995-10-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-04-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-07-01",
+     "passes": false,
+     "P_dd": 0.1262,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1997-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1997-04-01",
+     "passes": false,
+     "P_dd": 0.0997,
+     "dd_rule": -0.132,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1997-07-01",
+     "passes": false,
+     "P_dd": 0.1096,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1997-10-01",
+     "passes": false,
+     "P_dd": 0.1495,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1998-01-01",
+     "passes": false,
+     "P_dd": 0.1628,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1998-04-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2685
+    },
+    {
+     "start": "1998-07-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "1998-10-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1999-01-01",
+     "passes": false,
+     "P_dd": 0.2558,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1999-04-01",
+     "passes": false,
+     "P_dd": 0.3156,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.2359,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1999-10-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.465
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-04-01",
+     "passes": false,
+     "P_dd": 0.3256,
+     "dd_rule": -0.1227,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-07-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.0619,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-10-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.0481,
+     "dd_hold": -0.4437
+    },
+    {
+     "start": "2001-01-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.0481,
+     "dd_hold": -0.4202
+    },
+    {
+     "start": "2001-04-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.0561,
+     "dd_hold": -0.3942
+    },
+    {
+     "start": "2001-07-01",
+     "passes": false,
+     "P_dd": 0.1628,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.3594
+    },
+    {
+     "start": "2001-10-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.3128
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.21
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.1418
+    },
+    {
+     "start": "2003-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.1373
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.0753
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.0728,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.9435,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.9701,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.9767,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.9934,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.9967,
+     "dd_rule": -0.1175,
+     "dd_hold": -0.0905
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.9934,
+     "dd_rule": -0.1595,
+     "dd_hold": -0.0992
+    },
+    {
+     "start": "2005-04-01",
+     "passes": false,
+     "P_dd": 0.3821,
+     "dd_rule": -0.1599,
+     "dd_hold": -0.1777
+    },
+    {
+     "start": "2005-07-01",
+     "passes": false,
+     "P_dd": 0.5282,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.1777
+    },
+    {
+     "start": "2005-10-01",
+     "passes": false,
+     "P_dd": 0.2625,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "2006-01-01",
+     "passes": false,
+     "P_dd": 0.2193,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.5077
+    },
+    {
+     "start": "2006-04-01",
+     "passes": false,
+     "P_dd": 0.186,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-07-01",
+     "passes": false,
+     "P_dd": 0.4419,
+     "dd_rule": -0.2081,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-10-01",
+     "passes": false,
+     "P_dd": 0.3023,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-01-01",
+     "passes": false,
+     "P_dd": 0.3256,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-04-01",
+     "passes": false,
+     "P_dd": 0.309,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-07-01",
+     "passes": false,
+     "P_dd": 0.2658,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-10-01",
+     "passes": false,
+     "P_dd": 0.3322,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2008-01-01",
+     "passes": false,
+     "P_dd": 0.3953,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.523
+    },
+    {
+     "start": "2008-04-01",
+     "passes": false,
+     "P_dd": 0.3223,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.5149
+    },
+    {
+     "start": "2008-07-01",
+     "passes": false,
+     "P_dd": 0.392,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4717
+    },
+    {
+     "start": "2008-10-01",
+     "passes": false,
+     "P_dd": 0.3422,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4084
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.6844,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.2713
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.9003,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.8804,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.9601,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.9369,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.2359,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.2558,
+     "dd_rule": -0.128,
+     "dd_hold": -0.1837
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.907,
+     "dd_rule": -0.0969,
+     "dd_hold": -0.0969
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.0969,
+     "dd_hold": -0.0969
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.0969,
+     "dd_hold": -0.0969
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.8007,
+     "dd_rule": -0.0742,
+     "dd_hold": -0.0735
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.2458,
+     "dd_rule": -0.073,
+     "dd_hold": -0.1191
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.1295,
+     "dd_hold": -0.1191
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.8904,
+     "dd_rule": -0.1438,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.9169,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.9136,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.8505,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.8937,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.8738,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.9369,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.9203,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2015-04-01",
+     "passes": false,
+     "P_dd": 0.9037,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.907,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2015-10-01",
+     "passes": false,
+     "P_dd": 0.2193,
+     "dd_rule": -0.101,
+     "dd_hold": -0.1281
+    },
+    {
+     "start": "2016-01-01",
+     "passes": false,
+     "P_dd": 0.8206,
+     "dd_rule": -0.142,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2016-04-01",
+     "passes": false,
+     "P_dd": 0.2824,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2016-07-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2016-10-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2017-01-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2017-04-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-01-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-07-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-10-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.148,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-01-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-04-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.1326,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1437,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-10-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1437,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2020-01-01",
+     "passes": false,
+     "P_dd": 0.2027,
+     "dd_rule": -0.184,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2020-04-01",
+     "passes": false,
+     "P_dd": 0.608,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2020-07-01",
+     "passes": false,
+     "P_dd": 0.6279,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2020-10-01",
+     "passes": false,
+     "P_dd": 0.6179,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-01-01",
+     "passes": false,
+     "P_dd": 0.5947,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-04-01",
+     "passes": false,
+     "P_dd": 0.6113,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-07-01",
+     "passes": false,
+     "P_dd": 0.5382,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-10-01",
+     "passes": false,
+     "P_dd": 0.5615,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2022-01-01",
+     "passes": false,
+     "P_dd": 0.6213,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2022-04-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1372,
+     "dd_hold": -0.2128
+    },
+    {
+     "start": "2022-07-01",
+     "passes": false,
+     "P_dd": 0.1429,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    },
+    {
+     "start": "2022-10-01",
+     "passes": false,
+     "P_dd": 0.1595,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    },
+    {
+     "start": "2023-01-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    },
+    {
+     "start": "2023-04-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    },
+    {
+     "start": "2023-07-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    },
+    {
+     "start": "2023-10-01",
+     "passes": false,
+     "P_dd": 0.1595,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    }
+   ]
+  },
+  "4y": {
+   "windows": 116,
+   "pass_share": 0.164,
+   "windows_with_a_25pct_fall_in_holding": 55,
+   "pass_share_given_such_a_fall": 0.309,
+   "rows": [
+    {
+     "start": "1994-01-01",
+     "passes": false,
+     "P_dd": 0.9767,
+     "dd_rule": -0.1371,
+     "dd_hold": -0.112
+    },
+    {
+     "start": "1994-04-01",
+     "passes": false,
+     "P_dd": 0.9601,
+     "dd_rule": -0.112,
+     "dd_hold": -0.112
+    },
+    {
+     "start": "1994-07-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.112,
+     "dd_hold": -0.112
+    },
+    {
+     "start": "1994-10-01",
+     "passes": false,
+     "P_dd": 0.1894,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-04-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-07-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-04-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.132,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-07-01",
+     "passes": false,
+     "P_dd": 0.0598,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-10-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1997-01-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1997-04-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2685
+    },
+    {
+     "start": "1997-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "1997-10-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1998-01-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1998-04-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1998-07-01",
+     "passes": false,
+     "P_dd": 0.0598,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1998-10-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.465
+    },
+    {
+     "start": "1999-01-01",
+     "passes": false,
+     "P_dd": 0.0963,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-04-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-10-01",
+     "passes": false,
+     "P_dd": 0.1096,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.1163,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-04-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1227,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-07-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.0619,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.4437
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.4202
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0615,
+     "dd_hold": -0.3942
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.3594
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.3128
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.0728,
+     "dd_hold": -0.21
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.2359,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.1418
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.4352,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.1373
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.9834,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.9701,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.0759
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.9767,
+     "dd_rule": -0.1175,
+     "dd_hold": -0.0905
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 1.0,
+     "dd_rule": -0.1595,
+     "dd_hold": -0.0992
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.3754,
+     "dd_rule": -0.1599,
+     "dd_hold": -0.1777
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.4684,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.1777
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.5077
+    },
+    {
+     "start": "2005-04-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-07-01",
+     "passes": false,
+     "P_dd": 0.2292,
+     "dd_rule": -0.2081,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-10-01",
+     "passes": false,
+     "P_dd": 0.2326,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-01-01",
+     "passes": false,
+     "P_dd": 0.2226,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-04-01",
+     "passes": false,
+     "P_dd": 0.1827,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-07-01",
+     "passes": false,
+     "P_dd": 0.196,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-10-01",
+     "passes": false,
+     "P_dd": 0.2924,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-01-01",
+     "passes": false,
+     "P_dd": 0.2326,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-04-01",
+     "passes": false,
+     "P_dd": 0.196,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-07-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-10-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2008-01-01",
+     "passes": false,
+     "P_dd": 0.3023,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.523
+    },
+    {
+     "start": "2008-04-01",
+     "passes": false,
+     "P_dd": 0.3123,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.5149
+    },
+    {
+     "start": "2008-07-01",
+     "passes": false,
+     "P_dd": 0.2558,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4717
+    },
+    {
+     "start": "2008-10-01",
+     "passes": false,
+     "P_dd": 0.3289,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4084
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.6412,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.2713
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.907,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.9502,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.9369,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.9668,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.9435,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.2027,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.2392,
+     "dd_rule": -0.128,
+     "dd_hold": -0.1837
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.3588,
+     "dd_rule": -0.0969,
+     "dd_hold": -0.1191
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.9369,
+     "dd_rule": -0.1295,
+     "dd_hold": -0.1191
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.9103,
+     "dd_rule": -0.1438,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.9037,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.9037,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.9236,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.9203,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.9236,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.9169,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.9103,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.9236,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.9269,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.5282,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2015-04-01",
+     "passes": false,
+     "P_dd": 0.2326,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.289,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2015-10-01",
+     "passes": false,
+     "P_dd": 0.186,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2016-01-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2016-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-10-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-01-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-07-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-10-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-07-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.148,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-01-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.184,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-04-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-07-01",
+     "passes": false,
+     "P_dd": 0.2193,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-10-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2020-01-01",
+     "passes": false,
+     "P_dd": 0.1761,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2020-04-01",
+     "passes": false,
+     "P_dd": 0.5847,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2020-07-01",
+     "passes": false,
+     "P_dd": 0.5581,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2020-10-01",
+     "passes": false,
+     "P_dd": 0.5714,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-01-01",
+     "passes": false,
+     "P_dd": 0.5449,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-04-01",
+     "passes": false,
+     "P_dd": 0.4817,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-07-01",
+     "passes": false,
+     "P_dd": 0.5681,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-10-01",
+     "passes": false,
+     "P_dd": 0.588,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2022-01-01",
+     "passes": false,
+     "P_dd": 0.5847,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2022-04-01",
+     "passes": false,
+     "P_dd": 0.1329,
+     "dd_rule": -0.1372,
+     "dd_hold": -0.2128
+    },
+    {
+     "start": "2022-07-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    },
+    {
+     "start": "2022-10-01",
+     "passes": false,
+     "P_dd": 0.1262,
+     "dd_rule": -0.112,
+     "dd_hold": -0.1876
+    }
+   ]
+  },
+  "5y": {
+   "windows": 112,
+   "pass_share": 0.205,
+   "windows_with_a_25pct_fall_in_holding": 67,
+   "pass_share_given_such_a_fall": 0.328,
+   "rows": [
+    {
+     "start": "1994-01-01",
+     "passes": false,
+     "P_dd": 0.2492,
+     "dd_rule": -0.1371,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1994-04-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1994-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1994-10-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1284,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-04-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.132,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-07-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1995-10-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-01-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1996-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2685
+    },
+    {
+     "start": "1996-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "1996-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1997-01-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1997-04-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1997-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1997-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.465
+    },
+    {
+     "start": "1998-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-07-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-10-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-01-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-04-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-10-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-04-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.1227,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.4437
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.4202
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.0667,
+     "dd_hold": -0.3942
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.0728,
+     "dd_hold": -0.3594
+    },
+    {
+     "start": "2001-10-01",
+     "passes": false,
+     "P_dd": 0.1063,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-01-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-04-01",
+     "passes": false,
+     "P_dd": 0.1296,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.3128
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.21
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.206,
+     "dd_rule": -0.1175,
+     "dd_hold": -0.1418
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.9934,
+     "dd_rule": -0.1595,
+     "dd_hold": -0.1373
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.2558,
+     "dd_rule": -0.1599,
+     "dd_hold": -0.1777
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.4186,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.1777
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.186,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.5077
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.2081,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.1761,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-04-01",
+     "passes": false,
+     "P_dd": 0.1528,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-07-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-10-01",
+     "passes": false,
+     "P_dd": 0.1993,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-01-01",
+     "passes": false,
+     "P_dd": 0.1429,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-04-01",
+     "passes": false,
+     "P_dd": 0.1296,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-07-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-10-01",
+     "passes": false,
+     "P_dd": 0.1694,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-01-01",
+     "passes": false,
+     "P_dd": 0.196,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-04-01",
+     "passes": false,
+     "P_dd": 0.1894,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-07-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-10-01",
+     "passes": false,
+     "P_dd": 0.1395,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2008-01-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.523
+    },
+    {
+     "start": "2008-04-01",
+     "passes": false,
+     "P_dd": 0.1628,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.5149
+    },
+    {
+     "start": "2008-07-01",
+     "passes": false,
+     "P_dd": 0.2193,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4717
+    },
+    {
+     "start": "2008-10-01",
+     "passes": false,
+     "P_dd": 0.2757,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4084
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.5648,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.2713
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.9169,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.9668,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.9136,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.9402,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.9435,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1306,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.1528,
+     "dd_rule": -0.1438,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.3422,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1837
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.8007,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.9037,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.8937,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.9336,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.9535,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.9369,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.9468,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.9402,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.5515,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.2159,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.1827,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.1329,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.1528,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2015-04-01",
+     "passes": false,
+     "P_dd": 0.0598,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-07-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.184,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-04-01",
+     "passes": false,
+     "P_dd": 0.1528,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-07-01",
+     "passes": false,
+     "P_dd": 0.1096,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-10-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-01-01",
+     "passes": false,
+     "P_dd": 0.1262,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-04-01",
+     "passes": false,
+     "P_dd": 0.1395,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-07-01",
+     "passes": false,
+     "P_dd": 0.1296,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-10-01",
+     "passes": false,
+     "P_dd": 0.1495,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2020-01-01",
+     "passes": false,
+     "P_dd": 0.1761,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2020-04-01",
+     "passes": false,
+     "P_dd": 0.4452,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2020-07-01",
+     "passes": false,
+     "P_dd": 0.6545,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2020-10-01",
+     "passes": false,
+     "P_dd": 0.6013,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-01-01",
+     "passes": false,
+     "P_dd": 0.6346,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-04-01",
+     "passes": false,
+     "P_dd": 0.588,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-07-01",
+     "passes": false,
+     "P_dd": 0.5714,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    },
+    {
+     "start": "2021-10-01",
+     "passes": false,
+     "P_dd": 0.6013,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.245
+    }
+   ]
+  },
+  "7y": {
+   "windows": 104,
+   "pass_share": 0.327,
+   "windows_with_a_25pct_fall_in_holding": 87,
+   "pass_share_given_such_a_fall": 0.391,
+   "rows": [
+    {
+     "start": "1994-01-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.1903
+    },
+    {
+     "start": "1994-04-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2685
+    },
+    {
+     "start": "1994-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.2733
+    },
+    {
+     "start": "1994-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1995-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1995-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1995-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.3554
+    },
+    {
+     "start": "1995-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.465
+    },
+    {
+     "start": "1996-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-10-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-01-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1349,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "2000-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1227,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1056,
+     "dd_hold": -0.4726
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1175,
+     "dd_hold": -0.4437
+    },
+    {
+     "start": "2001-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1595,
+     "dd_hold": -0.4202
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1599,
+     "dd_hold": -0.3942
+    },
+    {
+     "start": "2001-07-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.3594
+    },
+    {
+     "start": "2001-10-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.3297
+    },
+    {
+     "start": "2002-01-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.5077
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.1628,
+     "dd_rule": -0.2081,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.186,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.1395,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.1296,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.1262,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.1163,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.1163,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.1163,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-04-01",
+     "passes": false,
+     "P_dd": 0.1163,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-07-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-10-01",
+     "passes": false,
+     "P_dd": 0.1462,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-01-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-04-01",
+     "passes": false,
+     "P_dd": 0.0997,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-07-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-10-01",
+     "passes": false,
+     "P_dd": 0.0997,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-01-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-04-01",
+     "passes": false,
+     "P_dd": 0.1096,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-07-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-10-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2008-01-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.523
+    },
+    {
+     "start": "2008-04-01",
+     "passes": false,
+     "P_dd": 0.1595,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.5149
+    },
+    {
+     "start": "2008-07-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4717
+    },
+    {
+     "start": "2008-10-01",
+     "passes": false,
+     "P_dd": 0.2326,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4084
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.5681,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.2713
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.9236,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.9236,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.9103,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.1595,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.1395,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.1229,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1861
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.2824,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1837
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.897,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1301
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.5282,
+     "dd_rule": -0.1459,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.1462,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2013-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2013-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-01-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.184,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-04-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-07-01",
+     "passes": false,
+     "P_dd": 0.1096,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-10-01",
+     "passes": false,
+     "P_dd": 0.1262,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-01-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-04-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-07-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2017-10-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-01-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-04-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-07-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2018-10-01",
+     "passes": false,
+     "P_dd": 0.0997,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-01-01",
+     "passes": false,
+     "P_dd": 0.1063,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-04-01",
+     "passes": false,
+     "P_dd": 0.1628,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-07-01",
+     "passes": false,
+     "P_dd": 0.1495,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2019-10-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    }
+   ]
+  },
+  "10y": {
+   "windows": 92,
+   "pass_share": 0.446,
+   "windows_with_a_25pct_fall_in_holding": 88,
+   "pass_share_given_such_a_fall": 0.466,
+   "rows": [
+    {
+     "start": "1994-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1994-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1994-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1994-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1995-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1995-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1995-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1995-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1996-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1997-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1539,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1595,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1599,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1998-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.475
+    },
+    {
+     "start": "1999-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.5077
+    },
+    {
+     "start": "1999-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1999-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2081,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1999-10-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-01-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-07-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-07-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-10-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-01-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-04-01",
+     "passes": false,
+     "P_dd": 0.0963,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-07-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-10-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-01-01",
+     "passes": false,
+     "P_dd": 0.1063,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-04-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-07-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-10-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-01-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-04-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-07-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-10-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2008-01-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.523
+    },
+    {
+     "start": "2008-04-01",
+     "passes": false,
+     "P_dd": 0.1495,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.5149
+    },
+    {
+     "start": "2008-07-01",
+     "passes": false,
+     "P_dd": 0.1462,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4717
+    },
+    {
+     "start": "2008-10-01",
+     "passes": false,
+     "P_dd": 0.2226,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.4084
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.5282,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.2713
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.8937,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.8937,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.8771,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.9302,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.1934
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.5316,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2010-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2010-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2012-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2012-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2012-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2012-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1495,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2013-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.184,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.0963,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-04-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2015-10-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-01-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-04-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-07-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2016-10-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    }
+   ]
+  },
+  "15y": {
+   "windows": 72,
+   "pass_share": 0.653,
+   "windows_with_a_25pct_fall_in_holding": 72,
+   "pass_share_given_such_a_fall": 0.653,
+   "rows": [
+    {
+     "start": "1994-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.5077
+    },
+    {
+     "start": "1994-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1712,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1994-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2081,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1994-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1995-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1995-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1995-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1995-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1996-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1996-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1996-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1996-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1997-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1997-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1997-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1997-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1998-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1998-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1998-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1998-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1999-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1999-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1999-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "1999-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-04-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2005-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2006-10-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2198,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2007-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.552
+    },
+    {
+     "start": "2008-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2171,
+     "dd_hold": -0.523
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.5149
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.4717
+    },
+    {
+     "start": "2008-10-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.4084
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.2297,
+     "dd_hold": -0.337
+    }
+   ]
+  }
+ },
+ "B_VOL21_10pct_QQQ": {
+  "3y": {
+   "windows": 98,
+   "pass_share": 0.255,
+   "windows_with_a_25pct_fall_in_holding": 46,
+   "pass_share_given_such_a_fall": 0.435,
+   "rows": [
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.3488,
+     "dd_rule": -0.2159,
+     "dd_hold": -0.7838
+    },
+    {
+     "start": "1999-10-01",
+     "passes": false,
+     "P_dd": 0.5415,
+     "dd_rule": -0.2449,
+     "dd_hold": -0.824
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.6877,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-04-01",
+     "passes": false,
+     "P_dd": 0.6811,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8168
+    },
+    {
+     "start": "2000-07-01",
+     "passes": false,
+     "P_dd": 0.4817,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8045
+    },
+    {
+     "start": "2000-10-01",
+     "passes": false,
+     "P_dd": 0.2525,
+     "dd_rule": -0.2195,
+     "dd_hold": -0.774
+    },
+    {
+     "start": "2001-01-01",
+     "passes": false,
+     "P_dd": 0.1694,
+     "dd_rule": -0.1965,
+     "dd_hold": -0.704
+    },
+    {
+     "start": "2001-04-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.1738,
+     "dd_hold": -0.6071
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1646,
+     "dd_hold": -0.5611
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1538,
+     "dd_hold": -0.5325
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1493,
+     "dd_hold": -0.5186
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1251,
+     "dd_hold": -0.4541
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.11,
+     "dd_hold": -0.2384
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.6213,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1586
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.6744,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1586
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.6346,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1586
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.4917,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1586
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.2591,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.1296,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2004-04-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2004-07-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2005-01-01",
+     "passes": false,
+     "P_dd": 0.1395,
+     "dd_rule": -0.1072,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1184,
+     "dd_hold": -0.2495
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1184,
+     "dd_hold": -0.2495
+    },
+    {
+     "start": "2005-10-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.1509,
+     "dd_hold": -0.3106
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1937,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-10-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-04-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-07-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-10-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2008-01-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4999
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4937
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1591,
+     "dd_hold": -0.4699
+    },
+    {
+     "start": "2008-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.3431
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.093,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.1829
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.2226,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.1063,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.0902,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.2093,
+     "dd_rule": -0.0896,
+     "dd_hold": -0.1164
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.2492,
+     "dd_rule": -0.0896,
+     "dd_hold": -0.1164
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.2625,
+     "dd_rule": -0.0896,
+     "dd_hold": -0.1164
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.4718,
+     "dd_rule": -0.0896,
+     "dd_hold": -0.1164
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.3455,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.1394
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.4053,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.1394
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.1595,
+     "dd_rule": -0.1099,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.2425,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.2259,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.3056,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.2292,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.1894,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.2027,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2015-04-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2015-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.0919,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2016-01-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2016-04-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2016-07-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2016-10-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2017-01-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2017-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-07-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-10-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-01-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-04-01",
+     "passes": false,
+     "P_dd": 0.1262,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-07-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-10-01",
+     "passes": false,
+     "P_dd": 0.103,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2019-01-01",
+     "passes": false,
+     "P_dd": 0.2292,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2019-04-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2019-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.3265
+    },
+    {
+     "start": "2019-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1329,
+     "dd_hold": -0.3344
+    },
+    {
+     "start": "2020-01-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-04-01",
+     "passes": false,
+     "P_dd": 0.0963,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-07-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-10-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2022-01-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.135,
+     "dd_hold": -0.3483
+    },
+    {
+     "start": "2022-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1003,
+     "dd_hold": -0.2921
+    },
+    {
+     "start": "2022-07-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    },
+    {
+     "start": "2022-10-01",
+     "passes": false,
+     "P_dd": 0.1296,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    },
+    {
+     "start": "2023-01-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    },
+    {
+     "start": "2023-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    },
+    {
+     "start": "2023-07-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    },
+    {
+     "start": "2023-10-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    }
+   ]
+  },
+  "4y": {
+   "windows": 94,
+   "pass_share": 0.436,
+   "windows_with_a_25pct_fall_in_holding": 54,
+   "pass_share_given_such_a_fall": 0.667,
+   "rows": [
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.3488,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "1999-10-01",
+     "passes": false,
+     "P_dd": 0.2658,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.2193,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-04-01",
+     "passes": false,
+     "P_dd": 0.1329,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8168
+    },
+    {
+     "start": "2000-07-01",
+     "passes": false,
+     "P_dd": 0.113,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8045
+    },
+    {
+     "start": "2000-10-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.2195,
+     "dd_hold": -0.774
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1965,
+     "dd_hold": -0.704
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1738,
+     "dd_hold": -0.6071
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1646,
+     "dd_hold": -0.5611
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1538,
+     "dd_hold": -0.5325
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1493,
+     "dd_hold": -0.5186
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1251,
+     "dd_hold": -0.4541
+    },
+    {
+     "start": "2002-07-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.11,
+     "dd_hold": -0.2384
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.3854,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.3488,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2003-04-01",
+     "passes": false,
+     "P_dd": 0.2392,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2003-07-01",
+     "passes": false,
+     "P_dd": 0.2126,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2004-01-01",
+     "passes": false,
+     "P_dd": 0.1694,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2004-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1184,
+     "dd_hold": -0.2495
+    },
+    {
+     "start": "2004-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1184,
+     "dd_hold": -0.2495
+    },
+    {
+     "start": "2004-10-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1509,
+     "dd_hold": -0.3106
+    },
+    {
+     "start": "2005-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1937,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2008-01-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4999
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4937
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1591,
+     "dd_hold": -0.4699
+    },
+    {
+     "start": "2008-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.3431
+    },
+    {
+     "start": "2009-01-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.1829
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.1196,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.0698,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.0664,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.0831,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.0902,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.2492,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.1394
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.2558,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.1394
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.186,
+     "dd_rule": -0.1099,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.2625,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.2159,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.2326,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.1827,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.2359,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.1429,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.2126,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.1794,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2015-04-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2015-10-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2016-01-01",
+     "passes": false,
+     "P_dd": 0.0997,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2016-04-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2016-07-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2016-10-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-01-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-04-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-07-01",
+     "passes": false,
+     "P_dd": 0.0764,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-10-01",
+     "passes": false,
+     "P_dd": 0.0631,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-01-01",
+     "passes": false,
+     "P_dd": 0.1229,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-04-01",
+     "passes": false,
+     "P_dd": 0.0465,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2018-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.3265
+    },
+    {
+     "start": "2018-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1329,
+     "dd_hold": -0.3344
+    },
+    {
+     "start": "2019-01-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-07-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-10-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-01-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-04-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-01-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2022-01-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.135,
+     "dd_hold": -0.3483
+    },
+    {
+     "start": "2022-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2921
+    },
+    {
+     "start": "2022-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    },
+    {
+     "start": "2022-10-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.1053,
+     "dd_hold": -0.2277
+    }
+   ]
+  },
+  "5y": {
+   "windows": 90,
+   "pass_share": 0.622,
+   "windows_with_a_25pct_fall_in_holding": 60,
+   "pass_share_given_such_a_fall": 0.783,
+   "rows": [
+    {
+     "start": "1999-07-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "1999-10-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-01-01",
+     "passes": false,
+     "P_dd": 0.0598,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-04-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8168
+    },
+    {
+     "start": "2000-07-01",
+     "passes": false,
+     "P_dd": 0.0399,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8045
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.2195,
+     "dd_hold": -0.774
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1965,
+     "dd_hold": -0.704
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1738,
+     "dd_hold": -0.6071
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1646,
+     "dd_hold": -0.5611
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1538,
+     "dd_hold": -0.5325
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1493,
+     "dd_hold": -0.5186
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1251,
+     "dd_hold": -0.4541
+    },
+    {
+     "start": "2002-07-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.11,
+     "dd_hold": -0.2384
+    },
+    {
+     "start": "2002-10-01",
+     "passes": false,
+     "P_dd": 0.2757,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2003-01-01",
+     "passes": false,
+     "P_dd": 0.3322,
+     "dd_rule": -0.11,
+     "dd_hold": -0.1727
+    },
+    {
+     "start": "2003-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1184,
+     "dd_hold": -0.2495
+    },
+    {
+     "start": "2003-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1184,
+     "dd_hold": -0.2495
+    },
+    {
+     "start": "2003-10-01",
+     "passes": false,
+     "P_dd": 0.0731,
+     "dd_rule": -0.1509,
+     "dd_hold": -0.3106
+    },
+    {
+     "start": "2004-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1937,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-07-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2008-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4999
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4937
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1591,
+     "dd_hold": -0.4699
+    },
+    {
+     "start": "2008-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.3431
+    },
+    {
+     "start": "2009-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.1829
+    },
+    {
+     "start": "2009-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-07-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.0598,
+     "dd_rule": -0.0946,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.1362,
+     "dd_rule": -0.1099,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.2159,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.3056,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.3023,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.2392,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.1993,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.2159,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.1827,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-04-01",
+     "passes": false,
+     "P_dd": 0.1561,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-07-01",
+     "passes": false,
+     "P_dd": 0.1728,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2013-10-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.0565,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2014-04-01",
+     "passes": false,
+     "P_dd": 0.0498,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2014-07-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2014-10-01",
+     "passes": false,
+     "P_dd": 0.0897,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2015-01-01",
+     "passes": false,
+     "P_dd": 0.0797,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2015-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2015-07-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2015-10-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2016-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2016-04-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2016-07-01",
+     "passes": false,
+     "P_dd": 0.0532,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2016-10-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-01-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-04-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2017-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.3265
+    },
+    {
+     "start": "2017-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1329,
+     "dd_hold": -0.3344
+    },
+    {
+     "start": "2018-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-10-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-04-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-07-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2020-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2021-10-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    }
+   ]
+  },
+  "7y": {
+   "windows": 82,
+   "pass_share": 0.793,
+   "windows_with_a_25pct_fall_in_holding": 65,
+   "pass_share_given_such_a_fall": 0.985,
+   "rows": [
+    {
+     "start": "1999-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "1999-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8168
+    },
+    {
+     "start": "2000-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8045
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2195,
+     "dd_hold": -0.774
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1965,
+     "dd_hold": -0.704
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1738,
+     "dd_hold": -0.6071
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1646,
+     "dd_hold": -0.5611
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1538,
+     "dd_hold": -0.5325
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1937,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2008-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4999
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4937
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1591,
+     "dd_hold": -0.4699
+    },
+    {
+     "start": "2008-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.3431
+    },
+    {
+     "start": "2009-01-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.0992,
+     "dd_hold": -0.1829
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.0864,
+     "dd_rule": -0.1099,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.2259,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.1993,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.186,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-04-01",
+     "passes": false,
+     "P_dd": 0.196,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-07-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2010-10-01",
+     "passes": false,
+     "P_dd": 0.1661,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-01-01",
+     "passes": false,
+     "P_dd": 0.1329,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-04-01",
+     "passes": false,
+     "P_dd": 0.1927,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-07-01",
+     "passes": false,
+     "P_dd": 0.2093,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.2126,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.161
+    },
+    {
+     "start": "2012-01-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2012-04-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2012-07-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2012-10-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2013-01-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2013-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2013-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2013-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2014-01-01",
+     "passes": false,
+     "P_dd": 0.0365,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2014-04-01",
+     "passes": true,
+     "P_dd": 0.0166,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2014-07-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2014-10-01",
+     "passes": true,
+     "P_dd": 0.0199,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2015-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2015-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2015-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.3265
+    },
+    {
+     "start": "2015-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1329,
+     "dd_hold": -0.3344
+    },
+    {
+     "start": "2016-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2017-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2017-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2017-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2017-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2018-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2019-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    }
+   ]
+  },
+  "10y": {
+   "windows": 70,
+   "pass_share": 0.929,
+   "windows_with_a_25pct_fall_in_holding": 65,
+   "pass_share_given_such_a_fall": 0.985,
+   "rows": [
+    {
+     "start": "1999-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "1999-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-04-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8168
+    },
+    {
+     "start": "2000-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8045
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2195,
+     "dd_hold": -0.774
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.704
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.6071
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5611
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-07-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-10-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2008-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4999
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4937
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1591,
+     "dd_hold": -0.4699
+    },
+    {
+     "start": "2008-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1181,
+     "dd_hold": -0.3431
+    },
+    {
+     "start": "2009-01-01",
+     "passes": true,
+     "P_dd": 0.0233,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2009-04-01",
+     "passes": false,
+     "P_dd": 0.0432,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2009-07-01",
+     "passes": false,
+     "P_dd": 0.0332,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2009-10-01",
+     "passes": false,
+     "P_dd": 0.0299,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2010-01-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1249,
+     "dd_hold": -0.2279
+    },
+    {
+     "start": "2010-04-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2010-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2010-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2011-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2011-04-01",
+     "passes": true,
+     "P_dd": 0.01,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2011-07-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2011-10-01",
+     "passes": false,
+     "P_dd": 0.0266,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2012-01-01",
+     "passes": true,
+     "P_dd": 0.0133,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2012-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.2856
+    },
+    {
+     "start": "2012-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1317,
+     "dd_hold": -0.3265
+    },
+    {
+     "start": "2012-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1329,
+     "dd_hold": -0.3344
+    },
+    {
+     "start": "2013-01-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2013-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2013-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2013-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2014-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2014-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2014-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2014-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2015-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2015-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2015-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2015-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2016-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    }
+   ]
+  },
+  "15y": {
+   "windows": 50,
+   "pass_share": 1.0,
+   "windows_with_a_25pct_fall_in_holding": 50,
+   "pass_share_given_such_a_fall": 1.0,
+   "rows": [
+    {
+     "start": "1999-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "1999-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8296
+    },
+    {
+     "start": "2000-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8168
+    },
+    {
+     "start": "2000-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2549,
+     "dd_hold": -0.8045
+    },
+    {
+     "start": "2000-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.2195,
+     "dd_hold": -0.774
+    },
+    {
+     "start": "2001-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.704
+    },
+    {
+     "start": "2001-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.6071
+    },
+    {
+     "start": "2001-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5611
+    },
+    {
+     "start": "2001-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2002-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2003-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2004-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2005-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2006-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2007-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.207,
+     "dd_hold": -0.5341
+    },
+    {
+     "start": "2008-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4999
+    },
+    {
+     "start": "2008-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1789,
+     "dd_hold": -0.4937
+    },
+    {
+     "start": "2008-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1591,
+     "dd_hold": -0.4699
+    },
+    {
+     "start": "2008-10-01",
+     "passes": true,
+     "P_dd": 0.0066,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2009-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2009-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2009-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2009-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2010-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2010-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2010-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2010-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2011-01-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2011-04-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2011-07-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    },
+    {
+     "start": "2011-10-01",
+     "passes": true,
+     "P_dd": 0.0033,
+     "dd_rule": -0.1384,
+     "dd_hold": -0.3512
+    }
+   ]
+  }
+ }
+}

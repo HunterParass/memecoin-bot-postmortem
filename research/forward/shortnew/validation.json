@@ -1,0 +1,199 @@
+{
+ "1_listings": {
+  "round6_list_2025": 89,
+  "finder_2025": 102,
+  "in_both": 89,
+  "only_round6": {},
+  "only_finder": {
+   "AUSDT": [
+    "2025-05-28",
+    "rename or swap: EOSUSDT ended 2025-05-26, first price matches x10^0"
+   ],
+   "AWEUSDT": [
+    "2025-05-21",
+    "rename or swap: STPTUSDT ended 2025-05-19, first price matches x10^0"
+   ],
+   "BFUSDUSDT": [
+    "2025-08-13",
+    "not a coin (stable, wrapped, leveraged or tokenized stock)"
+   ],
+   "DUSDT": [
+    "2025-01-09",
+    "rename or swap: DARUSDT ended 2025-01-06, first price matches x10^0"
+   ],
+   "FORMUSDT": [
+    "2025-03-19",
+    "rename or swap: BNXUSDT ended 2025-03-18, first price matches x10^0"
+   ],
+   "HEIUSDT": [
+    "2025-02-13",
+    "rename or swap: LITUSDT ended 2025-02-10, first price matches x10^0"
+   ],
+   "KGSTUSDT": [
+    "2025-12-24",
+    "not a coin (stable, wrapped, leveraged or tokenized stock)"
+   ],
+   "PUMPUSDT": [
+    "2025-09-11",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "SKYUSDT": [
+    "2025-09-17",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "SUSDT": [
+    "2025-01-16",
+    "rename or swap: FTMUSDT ended 2025-01-13, first price matches x10^0"
+   ],
+   "USD1USDT": [
+    "2025-05-22",
+    "not a coin (stable, wrapped, leveraged or tokenized stock)"
+   ],
+   "USDEUSDT": [
+    "2025-09-09",
+    "not a coin (stable, wrapped, leveraged or tokenized stock)"
+   ],
+   "XUSDUSDT": [
+    "2025-03-19",
+    "not a coin (stable, wrapped, leveraged or tokenized stock)"
+   ]
+  },
+  "finder_reasons_for_round6_listings": {
+   "kept": 80,
+   "pump.fun (or uncertain) by name: never priced": 7,
+   "rename or swap: ERNUSDT ended 2025-03-10, first price matches x10^0": 1,
+   "rename or swap: PDAUSDT ended 2025-05-02, first price matches x10^1": 1
+  },
+  "round6_listings_left_out_by_finder": {
+   "ANIMEUSDT": "pump.fun (or uncertain) by name: never priced",
+   "BABYUSDT": "pump.fun (or uncertain) by name: never priced",
+   "EPICUSDT": "rename or swap: ERNUSDT ended 2025-03-10, first price matches x10^0",
+   "HOLOUSDT": "pump.fun (or uncertain) by name: never priced",
+   "SOLVUSDT": "pump.fun (or uncertain) by name: never priced",
+   "STOUSDT": "rename or swap: PDAUSDT ended 2025-05-02, first price matches x10^1",
+   "TSTUSDT": "pump.fun (or uncertain) by name: never priced",
+   "TURTLEUSDT": "pump.fun (or uncertain) by name: never priced",
+   "WLFIUSDT": "pump.fun (or uncertain) by name: never priced"
+  }
+ },
+ "2_trades": {
+  "shortnew_2025": 89,
+  "read_py_2025": 80,
+  "in_both": 80,
+  "max_abs_diff": {
+   "ret": 0.0,
+   "funding": 0.0,
+   "max_x": 0.0,
+   "null_mean": 0.0005000000000000004
+  },
+  "over_1e-5": {
+   "1000CHEEMSUSDT": {
+    "null_mean": [
+     -0.014717,
+     -0.014567
+    ]
+   },
+   "ATUSDT": {
+    "null_mean": [
+     0.08543,
+     0.085152
+    ]
+   },
+   "BERAUSDT": {
+    "null_mean": [
+     -0.124883,
+     -0.124721
+    ]
+   },
+   "FUSDT": {
+    "null_mean": [
+     0.057595,
+     0.057345
+    ]
+   },
+   "GIGGLEUSDT": {
+    "null_mean": [
+     0.057595,
+     0.057345
+    ]
+   },
+   "LAYERUSDT": {
+    "null_mean": [
+     0.039761,
+     0.039911
+    ]
+   },
+   "NEWTUSDT": {
+    "null_mean": [
+     -0.040238,
+     -0.040738
+    ]
+   },
+   "SAHARAUSDT": {
+    "null_mean": [
+     -0.005507,
+     -0.006007
+    ]
+   }
+  },
+  "only_shortnew": {
+   "ANIMEUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "BABYUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "EPICUSDT": [
+    "ok",
+    "rename or swap: ERNUSDT ended 2025-03-10, first price matches x10^0"
+   ],
+   "HOLOUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "SOLVUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "STOUSDT": [
+    "ok",
+    "rename or swap: PDAUSDT ended 2025-05-02, first price matches x10^1"
+   ],
+   "TSTUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "TURTLEUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ],
+   "WLFIUSDT": [
+    "ok",
+    "pump.fun (or uncertain) by name: never priced"
+   ]
+  },
+  "only_read_py": []
+ },
+ "3_summary_2025": {
+  "shortnew": {
+   "trades": 89,
+   "mean": 0.10666808988764044,
+   "wiped_out": 6
+  },
+  "read_py": {
+   "trades": 80,
+   "mean": 0.08707596809877391,
+   "median": 0.16191126715440982,
+   "mean_minus_tbill": 0.08629897837274651,
+   "P_net_vs_tbill": 0.0288,
+   "null_mean": 0.026809669002687393,
+   "P_vs_null": 0.0257,
+   "uncentred_share_null_paths_at_least_as_good": 0.0,
+   "liquidations": 6
+  },
+  "read_py_mean_check": 0.08707590000000001
+ },
+ "pump_rule_share_of_round6_listings": 0.07865168539325842
+}
