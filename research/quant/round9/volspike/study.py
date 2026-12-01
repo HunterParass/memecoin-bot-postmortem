@@ -4,6 +4,7 @@
   python -I study.py fit [stocks|coins]            every grid point on the fit years -> results_fit.json, frozen.json
   python -I study.py score             the frozen tests on the scored years    -> results_scored.json
   python -I study.py relation scored   the same relation tables, scored years  -> relation_scored.json
+  python -I study.py diagnose          T1 before costs, and the holding structure's own cost -> diagnostics.json
 """
 import json
 import os
@@ -290,14 +291,11 @@ def compare_other(mk, start, end):
         j = c.names.index(sym)
         k0, k1 = c.dates.searchsorted(d0), c.dates.searchsorted(d1, side='right') - 1
         px = pd.Series(c.px[:, j]).ffill().values
-        out[sym] = round(float(px[k1] / px[k0]), 4)
-    out['SOL_staked_5pct'] = round(out['SOLUSDT'] * 1.05 ** yrs, 4)
-    z = np.load(common.RAW / 'panel' / 'tbill.npz')
-    tb = pd.Series(z['rate'], index=pd.DatetimeIndex(z['dates'].astype('datetime64[ns]')))
+        out[sym] = round(float(px[k1] / px[k0]), 4) if np.isfinite(px[k0]) else None  # SOL: from Aug 2020
+    out['SOL_staked_5pct'] = round(out['SOLUSDT'] * 1.05 ** yrs, 4) if out['SOLUSDT'] else None
     wk = pd.date_range(d0, d1, freq='7D')
     out['T_bills'] = round(float(np.prod(1 + tbill_weekly(wk.append(pd.DatetimeIndex([d1])).unique()))), 4)
-    del tb
-    out['usd_2000'] = {k: round(2000 * v) for k, v in out.items() if k in
+    out['usd_2000'] = {k: (round(2000 * v) if v is not None else None) for k, v in out.items() if k in
                        ('SPY_price', 'BTCUSDT', 'SOLUSDT', 'SOL_staked_5pct', 'T_bills')}
     return out
 
@@ -460,6 +458,33 @@ def cmd_relation(period, markets=('stocks', 'coins')):
     (HERE / f'relation_{period}.json').write_text(json.dumps(out, indent=1) + '\n')
 
 
+def cmd_diagnose():
+    """Context for T1 (no verdict): before-cost results and the cost of the holding structure itself, both periods.
+    Each line: log growth per year minus the stock index fund."""
+    frozen = json.loads((HERE / 'frozen.json').read_text())
+    w, K = frozen['T1']['window'], frozen['T1']['hold']
+    mk = market('stocks')
+    out = {'window': w, 'hold_weeks': K}
+    for period in ('fit', 'scored'):
+        dec, end = decisions(mk, period, 'paper_long', 1)
+        coh = build(mk, 'paper_long', dec, 1, w)
+        start = int(dec[0]) + 1
+        yrs = (mk.dates[end] - mk.dates[start]).days / 365.25
+        F = mk.fund[start:end + 1] / mk.fund[start]
+        pool = [np.concatenate(p) for p in coh['pools']]
+        rows = {}
+        for label, L, cm in (('all eligible names, same holding structure, no costs', coh['basket'], 0.0),
+                             ('all eligible names, same holding structure, with costs', coh['basket'], 1.0),
+                             ('all normal-volume normal-return names, no costs', pool, 0.0),
+                             ('T1 picks, no costs', coh['L'], 0.0),
+                             ('T1 picks, with costs', coh['L'], 1.0)):
+            V = core.run(mk, dec, L, K, start, end, 'fund', baskets=coh['basket'], lag=1, cost_mult=cm)
+            rows[label] = round(float((np.log(V[-1]) - np.log(F[-1])) / yrs), 4)
+        out[period] = rows
+    (HERE / 'diagnostics.json').write_text(json.dumps(out, indent=1) + '\n')
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'relation':
@@ -468,3 +493,5 @@ if __name__ == '__main__':
         cmd_fit(*([sys.argv[2:]] if len(sys.argv) > 2 else []))
     elif cmd == 'score':
         cmd_score()
+    elif cmd == 'diagnose':
+        cmd_diagnose()
