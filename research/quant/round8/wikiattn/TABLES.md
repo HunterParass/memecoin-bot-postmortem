@@ -98,3 +98,63 @@ Universe size in the fit weeks: median 15, min 2, max 20.
 | hold a fifth with the highest J (continuation), 13-week baseline | $1,838 | $1,951 | -0.019% |  |
 | hold a half with the highest J (continuation), 13-week baseline | $2,738 | $1,951 | +0.108% | yes |
 
+## 3. The scored weeks (2024-01-01 to 2026-11-23, 152 weeks), run once
+
+| Test | Rule | $2,000 became | Benchmark $2,000 | Yearly: rule / bench | Worst fall: rule / bench | Sharpe: rule / bench | P bootstrap | Random paths at least as good | Pass |
+|---|---|---|---|---|---|---|---|---|---|
+| T1 | BTC timing, ratio 2, out after a slump (continuation) | $2,834 | $2,834 | +12.7% / +12.7% | -52% / -52% | 0.39 / 0.39 | 1.000 | 100.0% | no |
+| T2 | BTC timing, ratio 1.5, out after a slump (continuation) | $2,760 | $2,834 | +11.7% / +12.7% | -52% / -52% | 0.37 / 0.39 | 0.698 | 75.5% | no |
+| T3 | hold a third with the lowest J (reversal), 8-week baseline | $636 | $1,089 | -32.5% / -18.8% | -81% / -73% | -0.26 / -0.03 | 0.983 | 80.7% | no |
+| T4 | perps: long highest J / short lowest J | $1,998 | $2,257 | -0.0% / +4.4% | -17% / +0% | -0.13 / - | 0.670 | 18.7% | no |
+| T5 | hold a half with the highest J (continuation), 13-week baseline | $937 | $1,089 | -22.9% / -18.8% | -73% / -73% | -0.10 / -0.03 | 0.734 | 46.7% | no |
+
+Benchmarks: T1, T2 hold BTC; T3, T5 the equal-weight universe; T4 T-bills. Bar: P < 0.01 and under 1% of random paths at least as good.
+
+### Details and sensitivities (no verdict)
+
+| Test | Recentred P | P, 2-wk blocks | P, 8-wk blocks | Costs doubled: gap / P | Without its best 2 weeks: rule / bench | Random paths: median, 5%-95% | Trades |
+|---|---|---|---|---|---|---|---|
+| T1 | 1.000 | 1.000 | 1.000 | +0.000% / 1.000 | -6% / -6% | +42%, +42% to +42% | 0.01 coins in/out a week, turnover 1% a week |
+| T2 | 0.717 | 0.609 | 0.808 | -0.022% / 0.689 | -8% / -6% | +43%, +30% to +71% | 0.03 coins in/out a week, turnover 3% a week |
+| T3 | 0.978 | 0.979 | 0.992 | -0.523% / 1.000 | -83% / -68% | -58%, -75% to -29% | 5.61 coins in/out a week, turnover 84% a week |
+| T4 | 0.641 | 0.661 | 0.679 | -0.246% / 0.871 | -20% / +13% | -23%, -53% to +25% | 7.77 coins in/out a week, turnover 89% a week |
+| T5 | 0.723 | 0.733 | 0.740 | -0.222% / 0.911 | -72% / -68% | -54%, -69% to -32% | 6.01 coins in/out a week, turnover 64% a week |
+
+T1 weeks out: 0
+
+T1 switches: 0
+
+T2 weeks out: 3
+
+T2 switches: 4
+
+T3 against holding BTC instead: mean weekly log gap -0.984%, P 0.991.
+
+T4 weeks trading: 147
+
+T4 perp universe median: 20
+
+T4 funding paid total: -0.02212
+
+T5 against holding BTC instead: mean weekly log gap -0.728%, P 0.940.
+
+## 4. The owner's other options, same weeks
+
+| Option | $2,000 became | Yearly | Worst fall | Sharpe |
+|---|---|---|---|---|
+| T-bills | $2,266 | +4.4% | +0% | - |
+| hold BTC | $2,834 | +12.7% | -52% | 0.39 |
+| equal-weight universe | $1,089 | -18.8% | -73% | -0.03 |
+| hold SOL | $1,402 | -11.5% | -74% | 0.18 |
+| SOL staked (~5% a year added) | $1,616 | -7.1% | -72% | 0.24 |
+| SPY (dividends in) | $3,165 | +17.1% | -19% | - |
+
+T1 scored decisions: 2024-01-01 to 2026-11-23.
+
+T2 scored decisions: 2024-01-01 to 2026-11-23.
+
+T3 scored decisions: 2024-01-01 to 2026-11-23.
+
+T4 scored decisions: 2024-01-01 to 2026-10-19.
+
+T5 scored decisions: 2024-01-01 to 2026-11-23.

@@ -1,0 +1,104 @@
+{
+ "note": "Written after the scored run; descriptive only.",
+ "scored_weeks": [
+  "2024-01-01",
+  "2026-11-23"
+ ],
+ "relation": {
+  "btc_buckets": [
+   {
+    "bucket": "J <= -ln2 (views halved)",
+    "weeks": 0,
+    "mean_next_week": null,
+    "median_next_week": null,
+    "share_up": null
+   },
+   {
+    "bucket": "-ln2 < J <= -ln1.25",
+    "weeks": 29,
+    "mean_next_week": 0.008524448058476148,
+    "median_next_week": -0.0003098864984308891,
+    "share_up": 0.4827586206896552
+   },
+   {
+    "bucket": "-ln1.25 < J < ln1.25 (steady)",
+    "weeks": 93,
+    "mean_next_week": 0.0028863299764746823,
+    "median_next_week": -0.0013239828248245988,
+    "share_up": 0.4731182795698925
+   },
+   {
+    "bucket": "ln1.25 <= J < ln2",
+    "weeks": 25,
+    "mean_next_week": 0.0019562241254452275,
+    "median_next_week": 0.010839981308469637,
+    "share_up": 0.56
+   },
+   {
+    "bucket": "J >= ln2 (views doubled)",
+    "weeks": 5,
+    "mean_next_week": 0.015364496610347333,
+    "median_next_week": -0.007301937772446254,
+    "share_up": 0.4
+   }
+  ],
+  "btc_corr_J_next": -0.04694195559018309,
+  "xs_weeks": 152,
+  "xs_terciles": [
+   {
+    "group": "lowest J",
+    "mean_vs_universe": -0.001505541718213697,
+    "nw_t": -0.8890659337496083
+   },
+   {
+    "group": "middle",
+    "mean_vs_universe": -0.0006824856218059228,
+    "nw_t": -0.2514442558678132
+   },
+   {
+    "group": "highest J",
+    "mean_vs_universe": 0.0021301154177939367,
+    "nw_t": 0.7827499760414897
+   }
+  ],
+  "xs_low_minus_high": {
+   "mean": -0.003635657136007633,
+   "nw_t": -0.9356801532134604
+  },
+  "xs_quintile_weeks": 152,
+  "xs_quintiles": [
+   {
+    "group": "Q1 lowest J",
+    "mean_vs_universe": -0.002724417082857464,
+    "nw_t": -0.9166937469869587
+   },
+   {
+    "group": "Q2",
+    "mean_vs_universe": 0.0006761675162652029,
+    "nw_t": 0.1729331546380058
+   },
+   {
+    "group": "Q3",
+    "mean_vs_universe": -0.0018401625273501523,
+    "nw_t": -0.5999170719923642
+   },
+   {
+    "group": "Q4",
+    "mean_vs_universe": -0.0014855590861464513,
+    "nw_t": -0.6342654558455929
+   },
+   {
+    "group": "Q5 highest J",
+    "mean_vs_universe": 0.005245873620028051,
+    "nw_t": 1.4085711979332858
+   }
+  ],
+  "xs_rank_corr_J_next_week": {
+   "mean": 0.006667038219506855,
+   "nw_t": 0.3729006044087789
+  },
+  "xs_rank_corr_J_past_week_return": 0.10191450994418648,
+  "xs_rank_corr_J_abs_past_week_return": 0.06262791154177416,
+  "btc_rank_corr_J_past_week_return": -0.054391432418209526
+ }
+}
