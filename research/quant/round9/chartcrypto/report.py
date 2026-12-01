@@ -31,15 +31,15 @@ def counts_table(fit, res, f):
 
 
 def ks_table(r, f):
-    L = ["| Pattern | n | KS D | P (paper's asymptotic) | P (random member bars) | Q (deciles) | P (Q) | mean z |",
-         "|---|---|---|---|---|---|---|---|"]
+    L = ["| Pattern | n | KS D | P (paper's asymptotic) | P (random member bars) | Q (deciles) | P (Q) | mean z | "
+         "sd z |", "|---|---|---|---|---|---|---|---|---|"]
     for k in NAMES:
         v = r["pattern_stats"][f]["patterns"][k]
         if "ks_D" not in v:
-            L.append(f"| {k} | {v['count']} | - | - | - | - | - | - |")
+            L.append(f"| {k} | {v['count']} | - | - | - | - | - | - | - |")
             continue
         L.append(f"| {k} | {v['n']:,} | {v['ks_D']:.3f} | {p3(v['p_ks'])} | {p3(v.get('p_ks_empirical'))} | "
-                 f"{v['Q']:.1f} | {p3(v['p_q'])} | {v['mean_z']:+.3f} |")
+                 f"{v['Q']:.1f} | {p3(v['p_q'])} | {v['mean_z']:+.3f} | {v['sd_z']:.2f} |")
     return L
 
 

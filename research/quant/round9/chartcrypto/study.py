@@ -89,6 +89,7 @@ def pattern_stats(panel, period, seed):
             cond = np.array([Z[i, t] for i, t in cz])
             res.update(A.ks_and_q(cond, uncond))
             res["mean_z"] = float(cond.mean())
+            res["sd_z"] = float(cond.std())          # 1 = as volatile as a random member bar
             coins, counts = np.unique([i for i, _ in cz], return_counts=True)
             draws = np.concatenate([Z[c, rng.choice(eligible_z[c], size=(N_NULL, n_c))]
                                     for c, n_c in zip(coins, counts)], axis=1)
@@ -174,7 +175,7 @@ def tbills(period):
         return None
     s = pd.Series(dict(rows)).sort_index()
     days = pd.date_range(period[0], period[1], freq="D")
-    rate = s.reindex(s.index.union(days)).ffill().reindex(days)
+    rate = s.reindex(s.index.union(days)).ffill().bfill().reindex(days)    # Jan 1 has no quote: next day's
     growth = float(np.prod(1 + rate.to_numpy() / 100 / 365))
     return {"end_value_2000": 2000 * growth, "avg_rate": float(rate.mean())}
 
