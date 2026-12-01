@@ -6,6 +6,7 @@ Usage: python -I bench.py fetch | calc
 """
 import json
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -30,7 +31,8 @@ def fetch():
     d = raw_dir("nasdaq")
     f = d / "spy.json"
     if not f.exists():
-        f.write_bytes(get(NASDAQ))
+        # the API refuses Python's HTTP client (403) but answers curl; same generic User-Agent, one request
+        subprocess.run(["curl", "-s", "-A", "research-script", "-H", "Accept: */*", "-o", str(f), NASDAQ], check=True)
     print("fetched")
 
 

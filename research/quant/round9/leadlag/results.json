@@ -1,0 +1,2341 @@
+{
+ "frozen": {
+  "T1": {
+   "X": 0.015,
+   "M": 10,
+   "K": 3,
+   "N": 1,
+   "step": 1,
+   "fit": {
+    "X_pct": 1.5,
+    "M": 10,
+    "K": 3,
+    "side": "long_spot",
+    "trades": 105,
+    "trades_per_day": 0.11041009463722397,
+    "net_mean_pct": 0.7418296772943619,
+    "gross_mean_pct": 1.2387466208463178,
+    "win_share": 0.5333333333333333,
+    "net_log_per_year": 0.2989550197929171
+   }
+  },
+  "T2": {
+   "X": 0.02,
+   "M": 30,
+   "K": 3,
+   "N": 5,
+   "step": 5,
+   "fit": {
+    "X_pct": 2.0,
+    "M": 30,
+    "K": 3,
+    "side": "long_spot",
+    "trades": 101,
+    "trades_per_day": 0.10620399579390116,
+    "net_mean_pct": 0.28907174971315985,
+    "gross_mean_pct": 0.6966103423032918,
+    "win_share": 0.45544554455445546,
+    "net_log_per_year": 0.11205709835095308
+   }
+  },
+  "T3": "T1's X, M, K on perpetuals, both sides, even scored months",
+  "T4_altcoins": [
+   "FET",
+   "TFUEL",
+   "QTUM",
+   "IOTA",
+   "UNFI",
+   "IOST",
+   "BTT",
+   "ONT",
+   "ICX",
+   "XTZ"
+  ],
+  "T4_L5": {
+   "FET": 0.6244029893612928,
+   "TFUEL": 0.44216110619907545,
+   "QTUM": 0.41756824131119025,
+   "IOTA": 0.40665748419458764,
+   "UNFI": 0.4051860347439023,
+   "IOST": 0.39387206655692597,
+   "BTT": 0.3894781364217451,
+   "ONT": 0.3719957185224116,
+   "ICX": 0.3652636604838622,
+   "XTZ": 0.2920560259695162
+  },
+  "T5": "T1 with entry at the close of minute t+1 and exit at the close of minute t+1+M"
+ },
+ "T1": {
+  "rule": {
+   "X": 0.015,
+   "M": 10,
+   "K": 3,
+   "N": 1,
+   "step": 1,
+   "sides": "long",
+   "delay": 0
+  },
+  "kind": "spot",
+  "months": [
+   "2024-03",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-10",
+   "2024-11",
+   "2024-12",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10"
+  ],
+  "gross": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 8.34676028584888,
+   "net_mean_pct": 8.34676028584888,
+   "win_share": 0.8181818181818182,
+   "total_net_log": 0.7110602503184961,
+   "annual_simple_pct": 30.4985312623476,
+   "usd_2000_end": 4072.2978843334845,
+   "worst_drawdown_pct": -1.0163689123268593,
+   "net_log_by_year": {
+    "2024": 0.11608366701068028,
+    "2025": 0.5852050588857607,
+    "2026": 0.00977152442205519
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "low": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 8.34676028584888,
+   "net_mean_pct": 8.152820891909487,
+   "win_share": 0.6363636363636364,
+   "total_net_log": 0.6908385447329184,
+   "annual_simple_pct": 29.51436414693278,
+   "usd_2000_end": 3990.776108092344,
+   "worst_drawdown_pct": -1.3496697924405443,
+   "net_log_by_year": {
+    "2024": 0.1086970418865243,
+    "2025": 0.5806943001138922,
+    "2026": 0.0014472027325018895
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "base": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 8.34676028584888,
+   "net_mean_pct": 8.058881497970095,
+   "win_share": 0.6363636363636364,
+   "total_net_log": 0.6810444970911944,
+   "annual_simple_pct": 29.040370551153543,
+   "usd_2000_end": 3951.881037759852,
+   "worst_drawdown_pct": -1.581290701126803,
+   "net_log_by_year": {
+    "2024": 0.10519869829792773,
+    "2025": 0.5787352727353255,
+    "2026": -0.0028894739420589222
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "stress": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 8.34676028584888,
+   "net_mean_pct": 7.9710027100913035,
+   "win_share": 0.6363636363636364,
+   "total_net_log": 0.671903599532373,
+   "annual_simple_pct": 28.59955203214707,
+   "usd_2000_end": 3915.921897819457,
+   "worst_drawdown_pct": -1.845666977720617,
+   "net_log_by_year": {
+    "2024": 0.10209772820313522,
+    "2025": 0.5773731919197117,
+    "2026": -0.007567320590473982
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "trades_base": [
+   {
+    "entry_utc": "2024-03-05 19:58:00",
+    "side": 1,
+    "altcoins": [
+     "BAKE",
+     "ICP",
+     "FTT"
+    ],
+    "gross_pct": 11.2592,
+    "net_pct": 10.9592
+   },
+   {
+    "entry_utc": "2024-06-12 12:31:00",
+    "side": 1,
+    "altcoins": [
+     "FTT"
+    ],
+    "gross_pct": 0.5078,
+    "net_pct": 0.2078
+   },
+   {
+    "entry_utc": "2024-08-08 01:45:00",
+    "side": 1,
+    "altcoins": [
+     "CRV",
+     "XRP",
+     "NOT"
+    ],
+    "gross_pct": -0.4247,
+    "net_pct": -0.6847
+   },
+   {
+    "entry_utc": "2024-12-05 22:30:00",
+    "side": 1,
+    "altcoins": [
+     "BNB",
+     "BB",
+     "IO"
+    ],
+    "gross_pct": 0.8618,
+    "net_pct": 0.6018
+   },
+   {
+    "entry_utc": "2025-01-23 20:13:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "BNB",
+     "ENA"
+    ],
+    "gross_pct": 1.1343,
+    "net_pct": 0.8943
+   },
+   {
+    "entry_utc": "2025-04-22 21:50:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "XLM",
+     "BNB"
+    ],
+    "gross_pct": 0.0505,
+    "net_pct": -0.1895
+   },
+   {
+    "entry_utc": "2025-10-10 21:22:00",
+    "side": 1,
+    "altcoins": [
+     "SEI",
+     "FET",
+     "VIRTUAL"
+    ],
+    "gross_pct": 77.4328,
+    "net_pct": 77.1328
+   },
+   {
+    "entry_utc": "2026-01-31 18:45:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "AT"
+    ],
+    "gross_pct": 1.3021,
+    "net_pct": 1.0021
+   },
+   {
+    "entry_utc": "2026-03-23 11:06:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "AT"
+    ],
+    "gross_pct": 0.6084,
+    "net_pct": 0.3084
+   },
+   {
+    "entry_utc": "2026-06-07 22:15:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "NEAR",
+     "WLD"
+    ],
+    "gross_pct": -1.0164,
+    "net_pct": -1.3497
+   },
+   {
+    "entry_utc": "2026-08-19 15:28:00",
+    "side": 1,
+    "altcoins": [
+     "U",
+     "BCH",
+     "TRX"
+    ],
+    "gross_pct": 0.0986,
+    "net_pct": -0.2348
+   }
+  ],
+  "bar": {
+   "mean_daily_net_log": 0.0006985071765037891,
+   "boot_p_centred": 0.10374481275936204,
+   "boot_p_uncentred": 0.0519974001299935,
+   "p_n1_random_times": 9.999000099990002e-05,
+   "n1_mean_total": -0.03222343982301291,
+   "n1_p95_total": 0.005645209854313691,
+   "p_n2_shuffled_btc": 0.000999000999000999,
+   "n2_mean_total": -0.04192201937065166,
+   "n2_p95_total": -0.011954772324788318,
+   "observed_total": 0.6810444970911944,
+   "fees_eat_pct_of_gross": 4.221267215240493,
+   "passes": false
+  },
+  "seconds": 16
+ },
+ "T2": {
+  "rule": {
+   "X": 0.02,
+   "M": 30,
+   "K": 3,
+   "N": 5,
+   "step": 5,
+   "sides": "long",
+   "delay": 0
+  },
+  "kind": "spot",
+  "months": [
+   "2024-03",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-10",
+   "2024-11",
+   "2024-12",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10"
+  ],
+  "gross": {
+   "trades": 10,
+   "days": 975,
+   "trades_per_day": 0.010256410256410256,
+   "gross_mean_pct": 12.539564966753414,
+   "net_mean_pct": 12.539564966753414,
+   "win_share": 0.7,
+   "total_net_log": 0.8246663835511692,
+   "annual_simple_pct": 36.16827642362993,
+   "usd_2000_end": 4562.2392386883785,
+   "worst_drawdown_pct": -0.8361005659293208,
+   "net_log_by_year": {
+    "2024": 0.021304409068760386,
+    "2025": 0.8088651110397103,
+    "2026": -0.005503136557301444
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.0
+  },
+  "low": {
+   "trades": 10,
+   "days": 975,
+   "trades_per_day": 0.010256410256410256,
+   "gross_mean_pct": 12.539564966753414,
+   "net_mean_pct": 12.350064966753415,
+   "win_share": 0.6,
+   "total_net_log": 0.8068469413699992,
+   "annual_simple_pct": 35.26293886344691,
+   "usd_2000_end": 4481.662726733168,
+   "worst_drawdown_pct": -1.0061005659293243,
+   "net_log_by_year": {
+    "2024": 0.017492092860376895,
+    "2025": 0.7988730458316502,
+    "2026": -0.009518197322027902
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.0
+  },
+  "base": {
+   "trades": 10,
+   "days": 975,
+   "trades_per_day": 0.010256410256410256,
+   "gross_mean_pct": 12.539564966753414,
+   "net_mean_pct": 12.260564966753414,
+   "win_share": 0.5,
+   "total_net_log": 0.7984511636081323,
+   "annual_simple_pct": 34.838470155340275,
+   "usd_2000_end": 4444.193195503549,
+   "worst_drawdown_pct": -1.3013610486292682,
+   "net_log_by_year": {
+    "2024": 0.015657887932825208,
+    "2025": 0.7943220300822553,
+    "2026": -0.011528754406948229
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.0
+  },
+  "stress": {
+   "trades": 10,
+   "days": 975,
+   "trades_per_day": 0.010256410256410256,
+   "gross_mean_pct": 12.539564966753414,
+   "net_mean_pct": 12.181564966753415,
+   "win_share": 0.5,
+   "total_net_log": 0.7911010415743097,
+   "annual_simple_pct": 34.4679607362795,
+   "usd_2000_end": 4411.647586793551,
+   "worst_drawdown_pct": -1.5984552244038275,
+   "net_log_by_year": {
+    "2024": 0.013971469213823745,
+    "2025": 0.790670907068322,
+    "2026": -0.013541334707836016
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.0
+  },
+  "trades_base": [
+   {
+    "entry_utc": "2024-08-05 14:05:00",
+    "side": 1,
+    "altcoins": [
+     "CRV"
+    ],
+    "gross_pct": 1.4479,
+    "net_pct": 1.1479
+   },
+   {
+    "entry_utc": "2024-08-08 01:45:00",
+    "side": 1,
+    "altcoins": [
+     "CRV",
+     "BNB"
+    ],
+    "gross_pct": 0.6954,
+    "net_pct": 0.4254
+   },
+   {
+    "entry_utc": "2025-01-20 17:55:00",
+    "side": 1,
+    "altcoins": [
+     "BNB"
+    ],
+    "gross_pct": 0.331,
+    "net_pct": 0.091
+   },
+   {
+    "entry_utc": "2025-03-02 16:40:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "LTC",
+     "BNB"
+    ],
+    "gross_pct": -0.8361,
+    "net_pct": -1.0761
+   },
+   {
+    "entry_utc": "2025-04-09 17:25:00",
+    "side": 1,
+    "altcoins": [
+     "TRX"
+    ],
+    "gross_pct": 0.2137,
+    "net_pct": -0.0263
+   },
+   {
+    "entry_utc": "2025-07-10 21:20:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "SEI",
+     "BNB"
+    ],
+    "gross_pct": 0.7543,
+    "net_pct": 0.4543
+   },
+   {
+    "entry_utc": "2025-10-10 21:25:00",
+    "side": 1,
+    "altcoins": [
+     "SEI",
+     "FET",
+     "NEIRO"
+    ],
+    "gross_pct": 123.1954,
+    "net_pct": 122.8954
+   },
+   {
+    "entry_utc": "2025-12-17 14:55:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "HUMA",
+     "BNB"
+    ],
+    "gross_pct": 0.1431,
+    "net_pct": -0.1569
+   },
+   {
+    "entry_utc": "2026-03-23 11:10:00",
+    "side": 1,
+    "altcoins": [
+     "TRX"
+    ],
+    "gross_pct": -0.0323,
+    "net_pct": -0.3323
+   },
+   {
+    "entry_utc": "2026-06-07 22:15:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "AT"
+    ],
+    "gross_pct": -0.5167,
+    "net_pct": -0.8167
+   }
+  ],
+  "bar": {
+   "mean_daily_net_log": 0.0008189242703673152,
+   "boot_p_centred": 0.18459077046147693,
+   "boot_p_uncentred": 0.20593970301484926,
+   "p_n1_random_times": 0.0030996900309969004,
+   "n1_mean_total": -0.03147146085307293,
+   "n1_p95_total": 0.03963661889124669,
+   "p_n2_shuffled_btc": 0.000999000999000999,
+   "n2_mean_total": -0.028299031313863597,
+   "n2_p95_total": 0.014985565224118131,
+   "observed_total": 0.7984511636081323,
+   "fees_eat_pct_of_gross": 3.1788879073922227,
+   "passes": false
+  },
+  "seconds": 21
+ },
+ "T4": {
+  "rule": {
+   "X": 0.015,
+   "M": 10,
+   "K": 3,
+   "N": 1,
+   "step": 1,
+   "sides": "long",
+   "delay": 0
+  },
+  "kind": "spot",
+  "months": [
+   "2024-03",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-10",
+   "2024-11",
+   "2024-12",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10"
+  ],
+  "gross": {
+   "trades": 1,
+   "days": 975,
+   "trades_per_day": 0.0010256410256410256,
+   "gross_mean_pct": 97.56099946358303,
+   "net_mean_pct": 97.56099946358303,
+   "win_share": 1.0,
+   "total_net_log": 0.6808772087097168,
+   "annual_simple_pct": 29.032289533962658,
+   "usd_2000_end": 3951.219989271661,
+   "worst_drawdown_pct": 0.0,
+   "net_log_by_year": {
+    "2024": 0.0,
+    "2025": 0.6808772087097168,
+    "2026": 0.0
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 1.0
+  },
+  "low": {
+   "trades": 1,
+   "days": 975,
+   "trades_per_day": 0.0010256410256410256,
+   "gross_mean_pct": 97.56099946358303,
+   "net_mean_pct": 97.36099946358303,
+   "win_share": 1.0,
+   "total_net_log": 0.6798643503850788,
+   "annual_simple_pct": 28.983373299227967,
+   "usd_2000_end": 3947.219989271661,
+   "worst_drawdown_pct": 0.0,
+   "net_log_by_year": {
+    "2024": 0.0,
+    "2025": 0.6798643503850788,
+    "2026": 0.0
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 1.0
+  },
+  "base": {
+   "trades": 1,
+   "days": 975,
+   "trades_per_day": 0.0010256410256410256,
+   "gross_mean_pct": 97.56099946358303,
+   "net_mean_pct": 97.26099946358305,
+   "win_share": 1.0,
+   "total_net_log": 0.6793575362570659,
+   "annual_simple_pct": 28.958903551407168,
+   "usd_2000_end": 3945.219989271661,
+   "worst_drawdown_pct": 0.0,
+   "net_log_by_year": {
+    "2024": 0.0,
+    "2025": 0.6793575362570659,
+    "2026": 0.0
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 1.0
+  },
+  "stress": {
+   "trades": 1,
+   "days": 975,
+   "trades_per_day": 0.0010256410256410256,
+   "gross_mean_pct": 97.56099946358303,
+   "net_mean_pct": 97.16099946358304,
+   "win_share": 1.0,
+   "total_net_log": 0.6788504651382404,
+   "annual_simple_pct": 28.934426041430108,
+   "usd_2000_end": 3943.219989271661,
+   "worst_drawdown_pct": 0.0,
+   "net_log_by_year": {
+    "2024": 0.0,
+    "2025": 0.6788504651382404,
+    "2026": 0.0
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 1.0
+  },
+  "trades_base": [
+   {
+    "entry_utc": "2025-10-10 21:22:00",
+    "side": 1,
+    "altcoins": [
+     "FET"
+    ],
+    "gross_pct": 97.561,
+    "net_pct": 97.261
+   }
+  ],
+  "bar": {
+   "mean_daily_net_log": 0.0006967769602636573,
+   "boot_p_centred": 0.2647867606619669,
+   "boot_p_uncentred": 0.3657317134143293,
+   "p_n1_random_times": 0.0004999500049995,
+   "n1_mean_total": -0.005079817152241099,
+   "n1_p95_total": 0.022460117726524603,
+   "p_n2_shuffled_btc": 0.000999000999000999,
+   "n2_mean_total": -0.021482052977657325,
+   "n2_p95_total": 0.0029028335519471747,
+   "observed_total": 0.6793575362570659,
+   "fees_eat_pct_of_gross": 0.22319332079432797,
+   "passes": false
+  },
+  "seconds": 17
+ },
+ "T5": {
+  "rule": {
+   "X": 0.015,
+   "M": 10,
+   "K": 3,
+   "N": 1,
+   "step": 1,
+   "sides": "long",
+   "delay": 1
+  },
+  "kind": "spot",
+  "months": [
+   "2024-03",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-10",
+   "2024-11",
+   "2024-12",
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08",
+   "2025-09",
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10"
+  ],
+  "gross": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 6.010778014041747,
+   "net_mean_pct": 6.010778014041747,
+   "win_share": 0.7272727272727273,
+   "total_net_log": 0.5352196825457516,
+   "annual_simple_pct": 22.184778575363588,
+   "usd_2000_end": 3415.6467600698234,
+   "worst_drawdown_pct": -1.4365503942670332,
+   "net_log_by_year": {
+    "2024": 0.06368418181968022,
+    "2025": 0.47708699546593436,
+    "2026": -0.005551494739863105
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "low": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 6.010778014041747,
+   "net_mean_pct": 5.816838620102352,
+   "win_share": 0.6363636363636364,
+   "total_net_log": 0.5147432540897108,
+   "annual_simple_pct": 21.251747568197686,
+   "usd_2000_end": 3346.4177142280164,
+   "worst_drawdown_pct": -1.9007780744080605,
+   "net_log_by_year": {
+    "2024": 0.05620088570962244,
+    "2025": 0.4724496716535926,
+    "2026": -0.013907303273504264
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "base": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 6.010778014041747,
+   "net_mean_pct": 5.722899226162958,
+   "win_share": 0.6363636363636364,
+   "total_net_log": 0.5048205392004642,
+   "annual_simple_pct": 20.80217439272832,
+   "usd_2000_end": 3313.3763663910386,
+   "worst_drawdown_pct": -2.229611960332578,
+   "net_log_by_year": {
+    "2024": 0.05265429137367722,
+    "2025": 0.4704264613437167,
+    "2026": -0.01826021351692963
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "stress": {
+   "trades": 11,
+   "days": 975,
+   "trades_per_day": 0.011282051282051283,
+   "gross_mean_pct": 6.010778014041747,
+   "net_mean_pct": 5.635020438284169,
+   "win_share": 0.6363636363636364,
+   "total_net_log": 0.49554874567310464,
+   "annual_simple_pct": 20.38359942105085,
+   "usd_2000_end": 3282.7974048151004,
+   "worst_drawdown_pct": -2.590575439003029,
+   "net_log_by_year": {
+    "2024": 0.049505419557227925,
+    "2025": 0.4689985396904501,
+    "2026": -0.022955213574573252
+   },
+   "short_share": 0.0,
+   "mean_altcoins_per_trade": 2.6363636363636362
+  },
+  "trades_base": [
+   {
+    "entry_utc": "2024-03-05 19:58:00",
+    "side": 1,
+    "altcoins": [
+     "BAKE",
+     "ICP",
+     "FTT"
+    ],
+    "gross_pct": 5.8558,
+    "net_pct": 5.5558
+   },
+   {
+    "entry_utc": "2024-06-12 12:31:00",
+    "side": 1,
+    "altcoins": [
+     "FTT"
+    ],
+    "gross_pct": 0.4665,
+    "net_pct": 0.1665
+   },
+   {
+    "entry_utc": "2024-08-08 01:45:00",
+    "side": 1,
+    "altcoins": [
+     "CRV",
+     "XRP",
+     "NOT"
+    ],
+    "gross_pct": -0.3023,
+    "net_pct": -0.5623
+   },
+   {
+    "entry_utc": "2024-12-05 22:30:00",
+    "side": 1,
+    "altcoins": [
+     "BNB",
+     "BB",
+     "IO"
+    ],
+    "gross_pct": 0.5164,
+    "net_pct": 0.2564
+   },
+   {
+    "entry_utc": "2025-01-23 20:13:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "BNB",
+     "ENA"
+    ],
+    "gross_pct": 1.2181,
+    "net_pct": 0.9781
+   },
+   {
+    "entry_utc": "2025-04-22 21:50:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "XLM",
+     "BNB"
+    ],
+    "gross_pct": 0.4951,
+    "net_pct": 0.2551
+   },
+   {
+    "entry_utc": "2025-10-10 21:22:00",
+    "side": 1,
+    "altcoins": [
+     "SEI",
+     "FET",
+     "VIRTUAL"
+    ],
+    "gross_pct": 58.4137,
+    "net_pct": 58.1137
+   },
+   {
+    "entry_utc": "2026-01-31 18:45:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "AT"
+    ],
+    "gross_pct": 0.7297,
+    "net_pct": 0.4297
+   },
+   {
+    "entry_utc": "2026-03-23 11:06:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "AT"
+    ],
+    "gross_pct": 0.1649,
+    "net_pct": -0.1351
+   },
+   {
+    "entry_utc": "2026-06-07 22:15:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "NEAR",
+     "WLD"
+    ],
+    "gross_pct": -1.2025,
+    "net_pct": -1.5358
+   },
+   {
+    "entry_utc": "2026-08-19 15:28:00",
+    "side": 1,
+    "altcoins": [
+     "U",
+     "BCH",
+     "TRX"
+    ],
+    "gross_pct": -0.2369,
+    "net_pct": -0.5702
+   }
+  ],
+  "bar": {
+   "mean_daily_net_log": 0.0005177646555902197,
+   "boot_p_centred": 0.11709414529273536,
+   "boot_p_uncentred": 0.08694565271736414,
+   "p_n1_random_times": 0.0008999100089991,
+   "n1_mean_total": -0.030681361198777825,
+   "n1_p95_total": 0.005229424565308349,
+   "p_n2_shuffled_btc": 0.000999000999000999,
+   "n2_mean_total": -0.04171635732440679,
+   "n2_p95_total": -0.011738441750055475,
+   "observed_total": 0.5048205392004642,
+   "fees_eat_pct_of_gross": 5.679750640091378,
+   "passes": false
+  },
+  "seconds": 18
+ },
+ "descriptive": {
+  "T1_both_sides_perpcost_spotprices": {
+   "gross": {
+    "trades": 18,
+    "days": 975,
+    "trades_per_day": 0.018461538461538463,
+    "gross_mean_pct": 0.4340277982308533,
+    "net_mean_pct": 0.4340277982308533,
+    "win_share": 0.6666666666666666,
+    "total_net_log": 0.07000668617784195,
+    "annual_simple_pct": 2.655407103761853,
+    "usd_2000_end": 2145.030704517253,
+    "worst_drawdown_pct": -7.056335599543195,
+    "net_log_by_year": {
+     "2024": 0.0215419365608237,
+     "2025": 0.05338964981879405,
+     "2026": -0.00492490020177579
+    },
+    "short_share": 0.5555555555555556,
+    "mean_altcoins_per_trade": 2.2777777777777777
+   },
+   "base": {
+    "trades": 18,
+    "days": 975,
+    "trades_per_day": 0.018461538461538463,
+    "gross_mean_pct": 0.4340277982308533,
+    "net_mean_pct": 0.2592129834160385,
+    "win_share": 0.5,
+    "total_net_log": 0.038625139298648595,
+    "annual_simple_pct": 1.4564714227635984,
+    "usd_2000_end": 2078.761575205685,
+    "worst_drawdown_pct": -7.717890014049889,
+    "net_log_by_year": {
+     "2024": 0.01087750277792067,
+     "2025": 0.04136178522988469,
+     "2026": -0.013614148709156771
+    },
+    "short_share": 0.5555555555555556,
+    "mean_altcoins_per_trade": 2.2777777777777777
+   }
+  },
+  "T2_both_sides_perpcost_spotprices": {
+   "gross": {
+    "trades": 20,
+    "days": 975,
+    "trades_per_day": 0.020512820512820513,
+    "gross_mean_pct": -0.35867473074568573,
+    "net_mean_pct": -0.35867473074568573,
+    "win_share": 0.5,
+    "total_net_log": -0.07452050604500837,
+    "annual_simple_pct": -2.7511880689753596,
+    "usd_2000_end": 1856.3768807797928,
+    "worst_drawdown_pct": -9.542928633625836,
+    "net_log_by_year": {
+     "2024": -0.0800586037305703,
+     "2025": 0.011041234242863362,
+     "2026": -0.005503136557301444
+    },
+    "short_share": 0.6,
+    "mean_altcoins_per_trade": 2.05
+   },
+   "base": {
+    "trades": 20,
+    "days": 975,
+    "trades_per_day": 0.020512820512820513,
+    "gross_mean_pct": -0.35867473074568573,
+    "net_mean_pct": -0.5231747307456857,
+    "win_share": 0.35,
+    "total_net_log": -0.10756038132181098,
+    "annual_simple_pct": -3.946628322623469,
+    "usd_2000_end": 1796.044594080814,
+    "worst_drawdown_pct": -11.233689769515,
+    "net_log_by_year": {
+     "2024": -0.09049234691508004,
+     "2025": -0.007549837084703023,
+     "2026": -0.009518197322027902
+    },
+    "short_share": 0.6,
+    "mean_altcoins_per_trade": 2.05
+   }
+  },
+  "grid_1min": [
+   {
+    "X_pct": 0.3,
+    "M": 1,
+    "K": 3,
+    "trades": 2540,
+    "net_mean_pct": -0.24097427067088512,
+    "gross_mean_pct": 0.03915040124512541,
+    "annual_simple_pct": -90.32360846690439
+   },
+   {
+    "X_pct": 0.3,
+    "M": 1,
+    "K": 10,
+    "trades": 2540,
+    "net_mean_pct": -0.23965257892522082,
+    "gross_mean_pct": 0.04032854530924989,
+    "annual_simple_pct": -90.13542791534903
+   },
+   {
+    "X_pct": 0.3,
+    "M": 2,
+    "K": 3,
+    "trades": 2425,
+    "net_mean_pct": -0.23141170957394785,
+    "gross_mean_pct": 0.04859241413739233,
+    "annual_simple_pct": -88.37111648025699
+   },
+   {
+    "X_pct": 0.3,
+    "M": 2,
+    "K": 10,
+    "trades": 2425,
+    "net_mean_pct": -0.23284376175745844,
+    "gross_mean_pct": 0.04705595351009193,
+    "annual_simple_pct": -88.49688625339545
+   },
+   {
+    "X_pct": 0.3,
+    "M": 3,
+    "K": 3,
+    "trades": 2327,
+    "net_mean_pct": -0.1969401293047047,
+    "gross_mean_pct": 0.083112871698017,
+    "annual_simple_pct": -82.68662887779963
+   },
+   {
+    "X_pct": 0.3,
+    "M": 3,
+    "K": 10,
+    "trades": 2327,
+    "net_mean_pct": -0.21264302648999223,
+    "gross_mean_pct": 0.06732278547581975,
+    "annual_simple_pct": -84.85760921191596
+   },
+   {
+    "X_pct": 0.3,
+    "M": 5,
+    "K": 3,
+    "trades": 2196,
+    "net_mean_pct": -0.20145512394568527,
+    "gross_mean_pct": 0.07884997623646413,
+    "annual_simple_pct": -81.34284515060925
+   },
+   {
+    "X_pct": 0.3,
+    "M": 5,
+    "K": 10,
+    "trades": 2196,
+    "net_mean_pct": -0.2016913168605081,
+    "gross_mean_pct": 0.07845781793002016,
+    "annual_simple_pct": -81.35355921529658
+   },
+   {
+    "X_pct": 0.3,
+    "M": 10,
+    "K": 3,
+    "trades": 1987,
+    "net_mean_pct": -0.1885249893617382,
+    "gross_mean_pct": 0.09228192223027655,
+    "annual_simple_pct": -76.25446309232413
+   },
+   {
+    "X_pct": 0.3,
+    "M": 10,
+    "K": 10,
+    "trades": 1987,
+    "net_mean_pct": -0.18888410377561426,
+    "gross_mean_pct": 0.09164842911675755,
+    "annual_simple_pct": -76.1157518353745
+   },
+   {
+    "X_pct": 0.3,
+    "M": 15,
+    "K": 3,
+    "trades": 1842,
+    "net_mean_pct": -0.15839708888476514,
+    "gross_mean_pct": 0.12278640731501772,
+    "annual_simple_pct": -68.62252027013741
+   },
+   {
+    "X_pct": 0.3,
+    "M": 15,
+    "K": 10,
+    "trades": 1842,
+    "net_mean_pct": -0.1586129938523273,
+    "gross_mean_pct": 0.1222790360323736,
+    "annual_simple_pct": -68.28111029967192
+   },
+   {
+    "X_pct": 0.3,
+    "M": 30,
+    "K": 3,
+    "trades": 1600,
+    "net_mean_pct": -0.14291181354680768,
+    "gross_mean_pct": 0.13864443645319233,
+    "annual_simple_pct": -61.513189749402045
+   },
+   {
+    "X_pct": 0.3,
+    "M": 30,
+    "K": 10,
+    "trades": 1600,
+    "net_mean_pct": -0.1355799639378164,
+    "gross_mean_pct": 0.1457579676098026,
+    "annual_simple_pct": -59.00948683362592
+   },
+   {
+    "X_pct": 0.5,
+    "M": 1,
+    "K": 3,
+    "trades": 443,
+    "net_mean_pct": -0.23518905231166465,
+    "gross_mean_pct": 0.044344431510758245,
+    "annual_simple_pct": -34.65343545261028
+   },
+   {
+    "X_pct": 0.5,
+    "M": 1,
+    "K": 10,
+    "trades": 443,
+    "net_mean_pct": -0.24512043667138686,
+    "gross_mean_pct": 0.03425836586542915,
+    "annual_simple_pct": -35.05592916915415
+   },
+   {
+    "X_pct": 0.5,
+    "M": 2,
+    "K": 3,
+    "trades": 425,
+    "net_mean_pct": -0.17356929663131693,
+    "gross_mean_pct": 0.10617187983927132,
+    "annual_simple_pct": -27.16278857399925
+   },
+   {
+    "X_pct": 0.5,
+    "M": 2,
+    "K": 10,
+    "trades": 425,
+    "net_mean_pct": -0.1961123882368506,
+    "gross_mean_pct": 0.08348481064270125,
+    "annual_simple_pct": -29.63096397094475
+   },
+   {
+    "X_pct": 0.5,
+    "M": 3,
+    "K": 3,
+    "trades": 414,
+    "net_mean_pct": -0.1362486058769977,
+    "gross_mean_pct": 0.1435178997590732,
+    "annual_simple_pct": -19.802295266413807
+   },
+   {
+    "X_pct": 0.5,
+    "M": 3,
+    "K": 10,
+    "trades": 414,
+    "net_mean_pct": -0.188196380988672,
+    "gross_mean_pct": 0.09150122655676166,
+    "annual_simple_pct": -26.580689434811077
+   },
+   {
+    "X_pct": 0.5,
+    "M": 5,
+    "K": 3,
+    "trades": 398,
+    "net_mean_pct": -0.09685244747365811,
+    "gross_mean_pct": 0.18345743527341057,
+    "annual_simple_pct": -14.17614539191061
+   },
+   {
+    "X_pct": 0.5,
+    "M": 5,
+    "K": 10,
+    "trades": 398,
+    "net_mean_pct": -0.12324307273255278,
+    "gross_mean_pct": 0.15700016727701888,
+    "annual_simple_pct": -17.494464363198354
+   },
+   {
+    "X_pct": 0.5,
+    "M": 10,
+    "K": 3,
+    "trades": 372,
+    "net_mean_pct": 0.06808784638240972,
+    "gross_mean_pct": 0.34892117971574305,
+    "annual_simple_pct": 7.061551699461827
+   },
+   {
+    "X_pct": 0.5,
+    "M": 10,
+    "K": 10,
+    "trades": 372,
+    "net_mean_pct": 0.00435006120002767,
+    "gross_mean_pct": 0.2849787094335146,
+    "annual_simple_pct": -0.8455050239434116
+   },
+   {
+    "X_pct": 0.5,
+    "M": 15,
+    "K": 3,
+    "trades": 357,
+    "net_mean_pct": 0.12324382749558443,
+    "gross_mean_pct": 0.4043082532658925,
+    "annual_simple_pct": 12.846469080678457
+   },
+   {
+    "X_pct": 0.5,
+    "M": 15,
+    "K": 10,
+    "trades": 357,
+    "net_mean_pct": 0.07549193093739173,
+    "gross_mean_pct": 0.35626877500835347,
+    "annual_simple_pct": 7.3036703111456465
+   },
+   {
+    "X_pct": 0.5,
+    "M": 30,
+    "K": 3,
+    "trades": 330,
+    "net_mean_pct": 0.2520875895890276,
+    "gross_mean_pct": 0.5336936501950882,
+    "annual_simple_pct": 27.01301025118832
+   },
+   {
+    "X_pct": 0.5,
+    "M": 30,
+    "K": 10,
+    "trades": 330,
+    "net_mean_pct": 0.20174583990239625,
+    "gross_mean_pct": 0.48317433918089553,
+    "annual_simple_pct": 21.602845533867665
+   },
+   {
+    "X_pct": 0.75,
+    "M": 1,
+    "K": 3,
+    "trades": 106,
+    "net_mean_pct": -0.04941994009473882,
+    "gross_mean_pct": 0.22762408506249387,
+    "annual_simple_pct": -2.237080075973196
+   },
+   {
+    "X_pct": 0.75,
+    "M": 1,
+    "K": 10,
+    "trades": 106,
+    "net_mean_pct": -0.13359678087188753,
+    "gross_mean_pct": 0.1430533389244587,
+    "annual_simple_pct": -5.308435694886061
+   },
+   {
+    "X_pct": 0.75,
+    "M": 2,
+    "K": 3,
+    "trades": 102,
+    "net_mean_pct": 0.07562150719900744,
+    "gross_mean_pct": 0.353333925499661,
+    "annual_simple_pct": 2.4048667525742284
+   },
+   {
+    "X_pct": 0.75,
+    "M": 2,
+    "K": 10,
+    "trades": 102,
+    "net_mean_pct": -0.024744079475656825,
+    "gross_mean_pct": 0.2524609469793696,
+    "annual_simple_pct": -1.3185315670781308
+   },
+   {
+    "X_pct": 0.75,
+    "M": 3,
+    "K": 3,
+    "trades": 101,
+    "net_mean_pct": 0.32753230137823336,
+    "gross_mean_pct": 0.6056181099590917,
+    "annual_simple_pct": 11.631849193516544
+   },
+   {
+    "X_pct": 0.75,
+    "M": 3,
+    "K": 10,
+    "trades": 101,
+    "net_mean_pct": 0.17152304156428877,
+    "gross_mean_pct": 0.44909643461787985,
+    "annual_simple_pct": 5.638412365806826
+   },
+   {
+    "X_pct": 0.75,
+    "M": 5,
+    "K": 3,
+    "trades": 101,
+    "net_mean_pct": 0.48865780362550076,
+    "gross_mean_pct": 0.7665455924043787,
+    "annual_simple_pct": 16.979533200253087
+   },
+   {
+    "X_pct": 0.75,
+    "M": 5,
+    "K": 10,
+    "trades": 101,
+    "net_mean_pct": 0.21262105896303887,
+    "gross_mean_pct": 0.4899964322146498,
+    "annual_simple_pct": 7.1791595549472635
+   },
+   {
+    "X_pct": 0.75,
+    "M": 10,
+    "K": 3,
+    "trades": 95,
+    "net_mean_pct": 1.2182146192339345,
+    "gross_mean_pct": 1.4980742683567414,
+    "annual_simple_pct": 41.21716229677936
+   },
+   {
+    "X_pct": 0.75,
+    "M": 10,
+    "K": 10,
+    "trades": 95,
+    "net_mean_pct": 0.8094922536448232,
+    "gross_mean_pct": 1.088561510119343,
+    "annual_simple_pct": 27.141097436560795
+   },
+   {
+    "X_pct": 0.75,
+    "M": 15,
+    "K": 3,
+    "trades": 92,
+    "net_mean_pct": 1.0123282519938455,
+    "gross_mean_pct": 1.2915311505445701,
+    "annual_simple_pct": 29.526805701578514
+   },
+   {
+    "X_pct": 0.75,
+    "M": 15,
+    "K": 10,
+    "trades": 92,
+    "net_mean_pct": 0.6780910856478815,
+    "gross_mean_pct": 0.9564778178770048,
+    "annual_simple_pct": 19.879964461625907
+   },
+   {
+    "X_pct": 0.75,
+    "M": 30,
+    "K": 3,
+    "trades": 87,
+    "net_mean_pct": 1.7631111386002163,
+    "gross_mean_pct": 2.042383169251557,
+    "annual_simple_pct": 44.70638522586125
+   },
+   {
+    "X_pct": 0.75,
+    "M": 30,
+    "K": 10,
+    "trades": 87,
+    "net_mean_pct": 1.2839298530387815,
+    "gross_mean_pct": 1.5625645912252442,
+    "annual_simple_pct": 33.70562583779869
+   },
+   {
+    "X_pct": 1.0,
+    "M": 1,
+    "K": 3,
+    "trades": 38,
+    "net_mean_pct": 0.30314761554081887,
+    "gross_mean_pct": 0.584200247119766,
+    "annual_simple_pct": 4.153588094475596
+   },
+   {
+    "X_pct": 1.0,
+    "M": 1,
+    "K": 10,
+    "trades": 38,
+    "net_mean_pct": 0.0964968255428281,
+    "gross_mean_pct": 0.37719628251860077,
+    "annual_simple_pct": 1.2632194797138065
+   },
+   {
+    "X_pct": 1.0,
+    "M": 2,
+    "K": 3,
+    "trades": 37,
+    "net_mean_pct": 0.5597387989348385,
+    "gross_mean_pct": 0.84136042055646,
+    "annual_simple_pct": 7.5578657859419405
+   },
+   {
+    "X_pct": 1.0,
+    "M": 2,
+    "K": 10,
+    "trades": 37,
+    "net_mean_pct": 0.3515988689798372,
+    "gross_mean_pct": 0.6325875004684687,
+    "annual_simple_pct": 4.626783542062924
+   },
+   {
+    "X_pct": 1.0,
+    "M": 3,
+    "K": 3,
+    "trades": 37,
+    "net_mean_pct": 1.061130544149462,
+    "gross_mean_pct": 1.342752165771084,
+    "annual_simple_pct": 14.366271738823725
+   },
+   {
+    "X_pct": 1.0,
+    "M": 3,
+    "K": 10,
+    "trades": 37,
+    "net_mean_pct": 0.7493698544119329,
+    "gross_mean_pct": 1.0303584859005648,
+    "annual_simple_pct": 9.893644085574117
+   },
+   {
+    "X_pct": 1.0,
+    "M": 5,
+    "K": 3,
+    "trades": 37,
+    "net_mean_pct": 1.5842122115084418,
+    "gross_mean_pct": 1.865833833130064,
+    "annual_simple_pct": 21.17583626586911
+   },
+   {
+    "X_pct": 1.0,
+    "M": 5,
+    "K": 10,
+    "trades": 37,
+    "net_mean_pct": 0.8940374621819501,
+    "gross_mean_pct": 1.1750260936705816,
+    "annual_simple_pct": 11.993927892090388
+   },
+   {
+    "X_pct": 1.0,
+    "M": 10,
+    "K": 3,
+    "trades": 36,
+    "net_mean_pct": 2.6168244507223,
+    "gross_mean_pct": 2.8990466729445226,
+    "annual_simple_pct": 31.68374931550829
+   },
+   {
+    "X_pct": 1.0,
+    "M": 10,
+    "K": 10,
+    "trades": 36,
+    "net_mean_pct": 1.9000552441868472,
+    "gross_mean_pct": 2.1810713376612743,
+    "annual_simple_pct": 23.748511758163726
+   },
+   {
+    "X_pct": 1.0,
+    "M": 15,
+    "K": 3,
+    "trades": 36,
+    "net_mean_pct": 2.8253496667319387,
+    "gross_mean_pct": 3.107571888954162,
+    "annual_simple_pct": 34.04605648749119
+   },
+   {
+    "X_pct": 1.0,
+    "M": 15,
+    "K": 10,
+    "trades": 36,
+    "net_mean_pct": 2.0876164708033094,
+    "gross_mean_pct": 2.368632564277736,
+    "annual_simple_pct": 25.90841266345049
+   },
+   {
+    "X_pct": 1.0,
+    "M": 30,
+    "K": 3,
+    "trades": 35,
+    "net_mean_pct": 4.44386917783632,
+    "gross_mean_pct": 4.726154892122033,
+    "annual_simple_pct": 45.93454338773799
+   },
+   {
+    "X_pct": 1.0,
+    "M": 30,
+    "K": 10,
+    "trades": 35,
+    "net_mean_pct": 3.3558957265512577,
+    "gross_mean_pct": 3.6368592186147493,
+    "annual_simple_pct": 36.62120353314046
+   },
+   {
+    "X_pct": 1.5,
+    "M": 1,
+    "K": 3,
+    "trades": 12,
+    "net_mean_pct": 1.0702354724935237,
+    "gross_mean_pct": 1.3557910280490792,
+    "annual_simple_pct": 4.7507420513595875
+   },
+   {
+    "X_pct": 1.5,
+    "M": 1,
+    "K": 10,
+    "trades": 12,
+    "net_mean_pct": 0.7291469142448609,
+    "gross_mean_pct": 1.0138737660967128,
+    "annual_simple_pct": 3.2309664049829663
+   },
+   {
+    "X_pct": 1.5,
+    "M": 2,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 1.5949915767108735,
+    "gross_mean_pct": 1.8828703645896612,
+    "annual_simple_pct": 6.484193832657578
+   },
+   {
+    "X_pct": 1.5,
+    "M": 2,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 1.5859132967393108,
+    "gross_mean_pct": 1.8719789533049673,
+    "annual_simple_pct": 6.41171370065831
+   },
+   {
+    "X_pct": 1.5,
+    "M": 3,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 2.947125437269141,
+    "gross_mean_pct": 3.2350042251479296,
+    "annual_simple_pct": 11.809137152201606
+   },
+   {
+    "X_pct": 1.5,
+    "M": 3,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 2.7289925331042175,
+    "gross_mean_pct": 3.0150581896698747,
+    "annual_simple_pct": 10.909706557790608
+   },
+   {
+    "X_pct": 1.5,
+    "M": 5,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 4.478169870010852,
+    "gross_mean_pct": 4.766048657889639,
+    "annual_simple_pct": 17.305931890414097
+   },
+   {
+    "X_pct": 1.5,
+    "M": 5,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 2.824622688500581,
+    "gross_mean_pct": 3.110688345066238,
+    "annual_simple_pct": 11.246511941220788
+   },
+   {
+    "X_pct": 1.5,
+    "M": 10,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 8.058881497970095,
+    "gross_mean_pct": 8.34676028584888,
+    "annual_simple_pct": 29.040370551153543
+   },
+   {
+    "X_pct": 1.5,
+    "M": 10,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 5.837749217631163,
+    "gross_mean_pct": 6.123814874196821,
+    "annual_simple_pct": 21.868544957446613
+   },
+   {
+    "X_pct": 1.5,
+    "M": 15,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 8.746104251609985,
+    "gross_mean_pct": 9.033983039488774,
+    "annual_simple_pct": 31.407578728774226
+   },
+   {
+    "X_pct": 1.5,
+    "M": 15,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 6.5135250478161835,
+    "gross_mean_pct": 6.79959070438184,
+    "annual_simple_pct": 24.341817710231073
+   },
+   {
+    "X_pct": 1.5,
+    "M": 30,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 14.152683202659952,
+    "gross_mean_pct": 14.44056199053874,
+    "annual_simple_pct": 46.16604026503173
+   },
+   {
+    "X_pct": 1.5,
+    "M": 30,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 10.709138780671877,
+    "gross_mean_pct": 10.995204437237529,
+    "annual_simple_pct": 36.93777831911036
+   }
+  ],
+  "grid_5min": [
+   {
+    "X_pct": 0.5,
+    "M": 5,
+    "K": 3,
+    "trades": 1277,
+    "net_mean_pct": -0.21686518245556938,
+    "gross_mean_pct": 0.06226820308345435,
+    "annual_simple_pct": -66.06541934995212
+   },
+   {
+    "X_pct": 0.5,
+    "M": 5,
+    "K": 10,
+    "trades": 1277,
+    "net_mean_pct": -0.2358057679125787,
+    "gross_mean_pct": 0.043076222367218975,
+    "annual_simple_pct": -68.17525551441585
+   },
+   {
+    "X_pct": 0.5,
+    "M": 10,
+    "K": 3,
+    "trades": 1213,
+    "net_mean_pct": -0.2140109347524679,
+    "gross_mean_pct": 0.06513718286226138,
+    "annual_simple_pct": -64.12847925681491
+   },
+   {
+    "X_pct": 0.5,
+    "M": 10,
+    "K": 10,
+    "trades": 1213,
+    "net_mean_pct": -0.23034519329750858,
+    "gross_mean_pct": 0.04870080965987111,
+    "annual_simple_pct": -65.72582725267573
+   },
+   {
+    "X_pct": 0.5,
+    "M": 15,
+    "K": 3,
+    "trades": 1163,
+    "net_mean_pct": -0.20835181812181378,
+    "gross_mean_pct": 0.07095743954513951,
+    "annual_simple_pct": -62.810656056473235
+   },
+   {
+    "X_pct": 0.5,
+    "M": 15,
+    "K": 10,
+    "trades": 1163,
+    "net_mean_pct": -0.23952518446768573,
+    "gross_mean_pct": 0.03980917931508734,
+    "annual_simple_pct": -67.1170482669954
+   },
+   {
+    "X_pct": 0.5,
+    "M": 30,
+    "K": 3,
+    "trades": 1064,
+    "net_mean_pct": -0.1956559034365329,
+    "gross_mean_pct": 0.08392742989680038,
+    "annual_simple_pct": -55.829676052529656
+   },
+   {
+    "X_pct": 0.5,
+    "M": 30,
+    "K": 10,
+    "trades": 1064,
+    "net_mean_pct": -0.2075845852999214,
+    "gross_mean_pct": 0.07201605320109306,
+    "annual_simple_pct": -58.01863916270268
+   },
+   {
+    "X_pct": 0.5,
+    "M": 60,
+    "K": 3,
+    "trades": 933,
+    "net_mean_pct": -0.17105011159114836,
+    "gross_mean_pct": 0.109028487908673,
+    "annual_simple_pct": -47.36875777262442
+   },
+   {
+    "X_pct": 0.5,
+    "M": 60,
+    "K": 10,
+    "trades": 933,
+    "net_mean_pct": -0.1890298172311306,
+    "gross_mean_pct": 0.09101659390209726,
+    "annual_simple_pct": -50.618771127666584
+   },
+   {
+    "X_pct": 0.75,
+    "M": 5,
+    "K": 3,
+    "trades": 339,
+    "net_mean_pct": -0.07413327041979864,
+    "gross_mean_pct": 0.2041853136509978,
+    "annual_simple_pct": -12.419770551668005
+   },
+   {
+    "X_pct": 0.75,
+    "M": 5,
+    "K": 10,
+    "trades": 339,
+    "net_mean_pct": -0.15671245642333478,
+    "gross_mean_pct": 0.12087084179270681,
+    "annual_simple_pct": -19.058153854231303
+   },
+   {
+    "X_pct": 0.75,
+    "M": 10,
+    "K": 3,
+    "trades": 329,
+    "net_mean_pct": -0.06547390439919137,
+    "gross_mean_pct": 0.2129354167760873,
+    "annual_simple_pct": -11.745351850395954
+   },
+   {
+    "X_pct": 0.75,
+    "M": 10,
+    "K": 10,
+    "trades": 329,
+    "net_mean_pct": -0.141365654702488,
+    "gross_mean_pct": 0.13636083731275783,
+    "annual_simple_pct": -17.330175077131
+   },
+   {
+    "X_pct": 0.75,
+    "M": 15,
+    "K": 3,
+    "trades": 320,
+    "net_mean_pct": 0.005468927332544053,
+    "gross_mean_pct": 0.28385434399921067,
+    "annual_simple_pct": -4.082166504351746
+   },
+   {
+    "X_pct": 0.75,
+    "M": 15,
+    "K": 10,
+    "trades": 320,
+    "net_mean_pct": -0.09013629051494362,
+    "gross_mean_pct": 0.187682509088231,
+    "annual_simple_pct": -11.812208365157574
+   },
+   {
+    "X_pct": 0.75,
+    "M": 30,
+    "K": 3,
+    "trades": 294,
+    "net_mean_pct": 0.3572309142993463,
+    "gross_mean_pct": 0.6360517759773509,
+    "annual_simple_pct": 25.618199882329755
+   },
+   {
+    "X_pct": 0.75,
+    "M": 30,
+    "K": 10,
+    "trades": 294,
+    "net_mean_pct": 0.1536943247516777,
+    "gross_mean_pct": 0.4318682260582321,
+    "annual_simple_pct": 11.496138778388463
+   },
+   {
+    "X_pct": 0.75,
+    "M": 60,
+    "K": 3,
+    "trades": 276,
+    "net_mean_pct": 0.30685949125525036,
+    "gross_mean_pct": 0.5861710854581487,
+    "annual_simple_pct": 19.46521963140024
+   },
+   {
+    "X_pct": 0.75,
+    "M": 60,
+    "K": 10,
+    "trades": 276,
+    "net_mean_pct": 0.10929298714503045,
+    "gross_mean_pct": 0.3877350736414648,
+    "annual_simple_pct": 6.290289638002043
+   },
+   {
+    "X_pct": 1.0,
+    "M": 5,
+    "K": 3,
+    "trades": 129,
+    "net_mean_pct": 0.2313892414548914,
+    "gross_mean_pct": 0.5081851070879664,
+    "annual_simple_pct": 7.759052637923085
+   },
+   {
+    "X_pct": 1.0,
+    "M": 5,
+    "K": 10,
+    "trades": 129,
+    "net_mean_pct": 0.00870381486589783,
+    "gross_mean_pct": 0.2858186173760492,
+    "annual_simple_pct": -0.6874037538288725
+   },
+   {
+    "X_pct": 1.0,
+    "M": 10,
+    "K": 3,
+    "trades": 126,
+    "net_mean_pct": 0.26723543755785895,
+    "gross_mean_pct": 0.5441137444361657,
+    "annual_simple_pct": 8.853429525549258
+   },
+   {
+    "X_pct": 1.0,
+    "M": 10,
+    "K": 10,
+    "trades": 126,
+    "net_mean_pct": 0.04565534998936646,
+    "gross_mean_pct": 0.3227966954164262,
+    "annual_simple_pct": 0.7652620242603769
+   },
+   {
+    "X_pct": 1.0,
+    "M": 15,
+    "K": 3,
+    "trades": 122,
+    "net_mean_pct": 0.34747255760528495,
+    "gross_mean_pct": 0.6237567106107493,
+    "annual_simple_pct": 11.986146119793418
+   },
+   {
+    "X_pct": 1.0,
+    "M": 15,
+    "K": 10,
+    "trades": 122,
+    "net_mean_pct": 0.09303768539158987,
+    "gross_mean_pct": 0.3699213700129795,
+    "annual_simple_pct": 2.75171351569749
+   },
+   {
+    "X_pct": 1.0,
+    "M": 30,
+    "K": 3,
+    "trades": 111,
+    "net_mean_pct": 1.0854212371772234,
+    "gross_mean_pct": 1.3629587747147618,
+    "annual_simple_pct": 33.503095042701084
+   },
+   {
+    "X_pct": 1.0,
+    "M": 30,
+    "K": 10,
+    "trades": 111,
+    "net_mean_pct": 0.5606823892734316,
+    "gross_mean_pct": 0.8386806732717156,
+    "annual_simple_pct": 19.15828772386835
+   },
+   {
+    "X_pct": 1.0,
+    "M": 60,
+    "K": 3,
+    "trades": 103,
+    "net_mean_pct": 1.1325522178609928,
+    "gross_mean_pct": 1.4101897583140672,
+    "annual_simple_pct": 35.523272839665
+   },
+   {
+    "X_pct": 1.0,
+    "M": 60,
+    "K": 10,
+    "trades": 103,
+    "net_mean_pct": 0.5916069106773768,
+    "gross_mean_pct": 0.8696827312968866,
+    "annual_simple_pct": 19.94337774964055
+   },
+   {
+    "X_pct": 1.5,
+    "M": 5,
+    "K": 3,
+    "trades": 33,
+    "net_mean_pct": 1.4548782907734448,
+    "gross_mean_pct": 1.7315449574401114,
+    "annual_simple_pct": 15.439672762017231
+   },
+   {
+    "X_pct": 1.5,
+    "M": 5,
+    "K": 10,
+    "trades": 33,
+    "net_mean_pct": 0.6174769196259364,
+    "gross_mean_pct": 0.895136371285388,
+    "annual_simple_pct": 6.825732076029782
+   },
+   {
+    "X_pct": 1.5,
+    "M": 10,
+    "K": 3,
+    "trades": 31,
+    "net_mean_pct": 1.5832719814373186,
+    "gross_mean_pct": 1.859078433050222,
+    "annual_simple_pct": 15.446183180359501
+   },
+   {
+    "X_pct": 1.5,
+    "M": 10,
+    "K": 10,
+    "trades": 31,
+    "net_mean_pct": 0.7488570541107922,
+    "gross_mean_pct": 1.0254622768450472,
+    "annual_simple_pct": 7.691099560207759
+   },
+   {
+    "X_pct": 1.5,
+    "M": 15,
+    "K": 3,
+    "trades": 31,
+    "net_mean_pct": 1.6307015320861646,
+    "gross_mean_pct": 1.906507983699068,
+    "annual_simple_pct": 15.603436322917657
+   },
+   {
+    "X_pct": 1.5,
+    "M": 15,
+    "K": 10,
+    "trades": 31,
+    "net_mean_pct": 0.7269993300044002,
+    "gross_mean_pct": 1.0036045527386552,
+    "annual_simple_pct": 7.2876440851713
+   },
+   {
+    "X_pct": 1.5,
+    "M": 30,
+    "K": 3,
+    "trades": 27,
+    "net_mean_pct": 4.565827472158208,
+    "gross_mean_pct": 4.842494138824875,
+    "annual_simple_pct": 35.16716228774807
+   },
+   {
+    "X_pct": 1.5,
+    "M": 30,
+    "K": 10,
+    "trades": 27,
+    "net_mean_pct": 2.4124928217176147,
+    "gross_mean_pct": 2.6892617811532413,
+    "annual_simple_pct": 20.698806613471195
+   },
+   {
+    "X_pct": 1.5,
+    "M": 60,
+    "K": 3,
+    "trades": 27,
+    "net_mean_pct": 3.9000219502222153,
+    "gross_mean_pct": 4.176688616888883,
+    "annual_simple_pct": 30.27931593785792
+   },
+   {
+    "X_pct": 1.5,
+    "M": 60,
+    "K": 10,
+    "trades": 27,
+    "net_mean_pct": 2.0006430967960616,
+    "gross_mean_pct": 2.2774120562316877,
+    "annual_simple_pct": 17.223136110741113
+   },
+   {
+    "X_pct": 2.0,
+    "M": 5,
+    "K": 3,
+    "trades": 12,
+    "net_mean_pct": 4.257462305700237,
+    "gross_mean_pct": 4.534962305700236,
+    "annual_simple_pct": 16.788446247792713
+   },
+   {
+    "X_pct": 2.0,
+    "M": 5,
+    "K": 10,
+    "trades": 12,
+    "net_mean_pct": 1.9726605358765574,
+    "gross_mean_pct": 2.2519462501622716,
+    "annual_simple_pct": 8.162485391495295
+   },
+   {
+    "X_pct": 2.0,
+    "M": 10,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 4.76004940455639,
+    "gross_mean_pct": 5.037322131829117,
+    "annual_simple_pct": 16.88646528230735
+   },
+   {
+    "X_pct": 2.0,
+    "M": 10,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 2.415106224520316,
+    "gross_mean_pct": 2.693599731013822,
+    "annual_simple_pct": 9.06568091009511
+   },
+   {
+    "X_pct": 2.0,
+    "M": 15,
+    "K": 3,
+    "trades": 11,
+    "net_mean_pct": 4.82589761705907,
+    "gross_mean_pct": 5.103170344331797,
+    "annual_simple_pct": 16.737217319966422
+   },
+   {
+    "X_pct": 2.0,
+    "M": 15,
+    "K": 10,
+    "trades": 11,
+    "net_mean_pct": 2.3596140621725956,
+    "gross_mean_pct": 2.6381075686661015,
+    "annual_simple_pct": 8.697868055197022
+   },
+   {
+    "X_pct": 2.0,
+    "M": 30,
+    "K": 3,
+    "trades": 10,
+    "net_mean_pct": 12.260564966753414,
+    "gross_mean_pct": 12.539564966753414,
+    "annual_simple_pct": 34.838470155340275
+   },
+   {
+    "X_pct": 2.0,
+    "M": 30,
+    "K": 10,
+    "trades": 10,
+    "net_mean_pct": 6.510384000558449,
+    "gross_mean_pct": 6.788526857701307,
+    "annual_simple_pct": 20.69339074265983
+   },
+   {
+    "X_pct": 2.0,
+    "M": 60,
+    "K": 3,
+    "trades": 10,
+    "net_mean_pct": 10.748954255404794,
+    "gross_mean_pct": 11.027954255404795,
+    "annual_simple_pct": 31.370396359759273
+   },
+   {
+    "X_pct": 2.0,
+    "M": 60,
+    "K": 10,
+    "trades": 10,
+    "net_mean_pct": 5.66427528632838,
+    "gross_mean_pct": 5.942418143471238,
+    "annual_simple_pct": 18.39299557736645
+   }
+  ]
+ },
+ "T3": {
+  "rule": {
+   "X": 0.015,
+   "M": 10,
+   "K": 3,
+   "N": 1,
+   "step": 1,
+   "sides": "both",
+   "delay": 0
+  },
+  "kind": "perp",
+  "months": [
+   "2024-04",
+   "2024-06",
+   "2024-08",
+   "2024-10",
+   "2024-12",
+   "2025-02",
+   "2025-04",
+   "2025-06",
+   "2025-08",
+   "2025-10",
+   "2025-12",
+   "2026-02",
+   "2026-04",
+   "2026-06",
+   "2026-08",
+   "2026-10"
+  ],
+  "gross": {
+   "trades": 8,
+   "days": 484,
+   "trades_per_day": 0.01652892561983471,
+   "gross_mean_pct": -0.3087070047336665,
+   "net_mean_pct": -0.3087070047336665,
+   "win_share": 0.375,
+   "total_net_log": -0.026100289194743928,
+   "annual_simple_pct": -1.9490622438459677,
+   "usd_2000_end": 1948.4747584538627,
+   "worst_drawdown_pct": -4.147292046425843,
+   "net_log_by_year": {
+    "2024": -0.023386205478681713,
+    "2025": 0.009705327587760864,
+    "2026": -0.012419411303823083
+   },
+   "short_share": 0.375,
+   "mean_altcoins_per_trade": 2.5
+  },
+  "low": {
+   "trades": 8,
+   "days": 484,
+   "trades_per_day": 0.01652892561983471,
+   "gross_mean_pct": -0.3087070047336665,
+   "net_mean_pct": -0.4322486714003331,
+   "win_share": 0.25,
+   "total_net_log": -0.03603066703403207,
+   "annual_simple_pct": -2.680605256171569,
+   "usd_2000_end": 1929.2214225600312,
+   "worst_drawdown_pct": -4.645066169958123,
+   "net_log_by_year": {
+    "2024": -0.025713884263815975,
+    "2025": 0.005157585385803933,
+    "2026": -0.015474368156020029
+   },
+   "short_share": 0.375,
+   "mean_altcoins_per_trade": 2.5
+  },
+  "base": {
+   "trades": 8,
+   "days": 484,
+   "trades_per_day": 0.01652892561983471,
+   "gross_mean_pct": -0.3087070047336665,
+   "net_mean_pct": -0.47579033806699983,
+   "win_share": 0.25,
+   "total_net_log": -0.039538250360930075,
+   "annual_simple_pct": -2.9376925612632045,
+   "usd_2000_end": 1922.4663715422203,
+   "worst_drawdown_pct": -4.855574173619015,
+   "net_log_by_year": {
+    "2024": -0.026422293244679585,
+    "2025": 0.003803791485755964,
+    "2026": -0.016919748602006453
+   },
+   "short_share": 0.375,
+   "mean_altcoins_per_trade": 2.5
+  },
+  "stress": {
+   "trades": 8,
+   "days": 484,
+   "trades_per_day": 0.01652892561983471,
+   "gross_mean_pct": -0.3087070047336665,
+   "net_mean_pct": -0.5428736714003333,
+   "win_share": 0.25,
+   "total_net_log": -0.044949321801138004,
+   "annual_simple_pct": -3.3329641311488216,
+   "usd_2000_end": 1912.091862582502,
+   "worst_drawdown_pct": -5.198740755762865,
+   "net_log_by_year": {
+    "2024": -0.027434300253893453,
+    "2025": 0.0018946976852493927,
+    "2026": -0.01940971923249394
+   },
+   "short_share": 0.375,
+   "mean_altcoins_per_trade": 2.5
+  },
+  "trades_base": [
+   {
+    "entry_utc": "2024-08-08 01:45:00",
+    "side": 1,
+    "altcoins": [
+     "NOT",
+     "CRV",
+     "XRP"
+    ],
+    "gross_pct": -0.3759,
+    "net_pct": -0.5359
+   },
+   {
+    "entry_utc": "2024-12-05 22:29:00",
+    "side": -1,
+    "altcoins": [
+     "BNB",
+     "PEPE",
+     "ETH"
+    ],
+    "gross_pct": -1.9429,
+    "net_pct": -2.0829
+   },
+   {
+    "entry_utc": "2025-04-07 14:35:00",
+    "side": -1,
+    "altcoins": [
+     "TRX"
+    ],
+    "gross_pct": 0.2025,
+    "net_pct": 0.0625
+   },
+   {
+    "entry_utc": "2025-04-09 17:20:00",
+    "side": 1,
+    "altcoins": [
+     "HBAR",
+     "TRX"
+    ],
+    "gross_pct": 3.809,
+    "net_pct": 3.669
+   },
+   {
+    "entry_utc": "2025-04-22 21:50:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "XLM",
+     "BNB"
+    ],
+    "gross_pct": 0.0238,
+    "net_pct": -0.1162
+   },
+   {
+    "entry_utc": "2025-10-10 21:20:00",
+    "side": -1,
+    "altcoins": [
+     "TRX",
+     "ETH"
+    ],
+    "gross_pct": -2.9494,
+    "net_pct": -3.1194
+   },
+   {
+    "entry_utc": "2026-06-07 22:15:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "NEAR",
+     "WLD"
+    ],
+    "gross_pct": -0.9865,
+    "net_pct": -1.2198
+   },
+   {
+    "entry_utc": "2026-08-19 15:28:00",
+    "side": 1,
+    "altcoins": [
+     "TRX",
+     "ASTER",
+     "BNB"
+    ],
+    "gross_pct": -0.2502,
+    "net_pct": -0.4636
+   }
+  ],
+  "bar": {
+   "mean_daily_net_log": -8.169059991927701e-05,
+   "boot_p_centred": 0.7715614219289035,
+   "boot_p_uncentred": 0.7774111294435279,
+   "p_n1_random_times": 0.9907009299070093,
+   "n1_mean_total": -0.010388768704739931,
+   "n1_p95_total": 0.009901233565093318,
+   "p_n2_shuffled_btc": 0.7962037962037962,
+   "n2_mean_total": -0.024639440095610376,
+   "n2_p95_total": 0.006216671295568551,
+   "observed_total": -0.039538250360930075,
+   "fees_eat_pct_of_gross": null,
+   "passes": false
+  },
+  "seconds": 8,
+  "funding_note": "funding settlements strictly inside a hold are charged at their archived rates"
+ }
+}

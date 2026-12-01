@@ -48,7 +48,7 @@ def get(url, tries=6, ok404=False):
         if d < GAP:
             time.sleep(GAP - d)
         _last[0] = time.time()
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 return r.read()

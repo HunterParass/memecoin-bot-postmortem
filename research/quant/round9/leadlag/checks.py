@@ -31,7 +31,37 @@ def month_checks(kind, month, sym):
             "jumps_5pct": int(np.nansum(jump))}
 
 
+def run_perp():
+    """Perp months: how many symbol-months exist, and closes more than 1% away from spot (1000-unit contracts are
+    put back on the spot scale by the nearest power of ten)."""
+    out_f = HERE / "checks.json"
+    out = json.loads(out_f.read_text()) if out_f.exists() else {}
+    gaps, n, have, want = 0, 0, 0, 0
+    for mo in PERP_MONTHS:
+        for sym in ["BTCUSDT"] + [r["base"] + "USDT" for r in E.universe_rows(mo)]:
+            want += 1
+            ps = raw_dir("min1_perp") / sym / f"{mo}.npz"
+            ss = raw_dir("min1_spot") / sym / f"{mo}.npz"
+            if ps.exists():
+                have += 1
+            if ps.exists() and ss.exists():
+                a, b = np.load(ps)["close"], np.load(ss)["close"]
+                ok = np.isfinite(a) & np.isfinite(b)
+                if ok.sum() == 0:
+                    continue
+                scale = 10.0 ** np.round(np.log10(np.median(a[ok] / b[ok])))
+                gaps += int((np.abs(a[ok] / scale / b[ok] - 1) > 0.01).sum())
+                n += int(ok.sum())
+    res = {"perp_symbol_months": have, "wanted": want,
+           "perp_vs_spot_close_gaps_over_1pct": {"count": gaps, "minutes": n}}
+    out["perp"] = res
+    out_f.write_text(json.dumps(out, indent=1))
+    print(json.dumps(res, indent=1))
+
+
 def run(period):
+    if period == "perp":
+        return run_perp()
     months = FIT_MONTHS if period == "fit" else SCORED_MONTHS
     out_f = HERE / "checks.json"
     out = json.loads(out_f.read_text()) if out_f.exists() else {}
@@ -68,21 +98,6 @@ def run(period):
            "share_altcoins_trading_in_signal_minute_and_next": float(np.average([x[2] for x in sig_share],
                                                                                 weights=[x[1] for x in sig_share]))
            if sig_share else None}
-    if period == "scored":
-        gaps, n = 0, 0
-        for mo in PERP_MONTHS:
-            for sym in ["BTCUSDT"] + [r["base"] + "USDT" for r in E.universe_rows(mo)]:
-                ps = raw_dir("min1_perp") / sym / f"{mo}.npz"
-                ss = raw_dir("min1_spot") / sym / f"{mo}.npz"
-                if ps.exists() and ss.exists():
-                    a, b = np.load(ps)["close"], np.load(ss)["close"]
-                    ok = np.isfinite(a) & np.isfinite(b)
-                    gaps += int((np.abs(a[ok] / b[ok] - 1) > 0.01).sum())
-                    n += int(ok.sum())
-        res["perp_vs_spot_close_gaps_over_1pct"] = {"count": gaps, "minutes": n}
-        res["perp_symbol_months"] = sum(1 for mo in PERP_MONTHS for sym in ["BTCUSDT"] +
-                                        [r["base"] + "USDT" for r in E.universe_rows(mo)]
-                                        if (raw_dir("min1_perp") / sym / f"{mo}.npz").exists())
     out[period] = res
     out_f.write_text(json.dumps(out, indent=1))
     print(json.dumps(res, indent=1))

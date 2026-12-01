@@ -96,10 +96,12 @@ def main():
     uni = load("universe.json")
     if uni:
         out += ["## Universe (top 30 by quote volume in the 30 days before each half-year)", "",
-                "| Half-year from | Candidates | Top-30 from trade-count ranks 46-60 | Altcoins |", "|---|---|---|---|"]
+                "| Half-year from | Candidates | Pre-filtered / of the 30 in its last 15 ranks | Altcoins |",
+                "|---|---|---|---|"]
         for d, rows in uni["dates"].items():
             pc = uni["prefilter_check"][d]
-            out.append(f"| {d} | {pc['n_candidates']} | {pc['top30_from_agg_ranks_46_60']} | "
+            edge = pc["top30_from_last_15_prefilter_ranks"]
+            out.append(f"| {d} | {pc['n_candidates']} | {pc['n_prefiltered']} / {edge} | "
                        + ", ".join(r["base"] for r in rows) + " |")
         out.append("")
     chk = load("checks.json")
@@ -164,6 +166,34 @@ def main():
                 out += [f"| {r['X_pct']:.2f}% | {r['M']} | {r['K']} | {r['trades']} | {f(r['gross_mean_pct'], 3, 1)} |"
                         f" {f(r['net_mean_pct'], 3, 1)} | {f(r['annual_simple_pct'], 1, 1)} |" for r in rows]
                 out.append("")
+    if res:
+        out += ["## Every scored trade of the frozen tests (base costs)", "",
+                "| Test | Entry (UTC) | Side | Altcoins | Gross | Net |", "|---|---|---|---|---|---|"]
+        for t in ("T1", "T2", "T3", "T4", "T5"):
+            for x in res.get(t, {}).get("trades_base", []):
+                out.append(f"| {t} | {x['entry_utc'][:16]} | {'long' if x['side'] > 0 else 'short'} |"
+                           f" {', '.join(x['altcoins'])} | {x['gross_pct']:.2f}% | {x['net_pct']:.2f}% |")
+        out.append("")
+    rob = load("robust.json")
+    if rob:
+        out += ["## Post-hoc: how much comes from a few crash days (1-minute signal, K = 3, hold 10 min; descriptive)",
+                "", "| Period | BTC minute at least | Trades | Gross mean | Gross median |"
+                " Best day's share of the gross | Best 3 days' share | Best days | Net log total |"
+                " Net log without the best day |",
+                "|---|---|---|---|---|---|---|---|---|---|"]
+        for period, pts in rob.items():
+            for k, s in pts.items():
+                best = "; ".join(f"{d} ({g:+.0f}%)" for d, g in s["best_days"])
+                out.append(f"| {period} | {k.split()[0][2:]} | {s['trades']} | {f(s['gross_mean_pct'], 3, 1)} |"
+                           f" {f(s['gross_median_pct'], 3, 1)} | {f(100 * s['share_of_gross_from_best_day'], 0, 1)} |"
+                           f" {f(100 * s['share_of_gross_from_best_3_days'], 0, 1)} | {best} |"
+                           f" {f(s['total_net_log'], 3)} | {f(s['total_net_log_without_best_day'], 3)} |")
+        out += ["", "Gross mean / median a trade by year (trades, mean %, median %):", ""]
+        for period, pts in rob.items():
+            for k, s in pts.items():
+                out.append(f"- {period}, {k.split()[0][2:]}: " + "; ".join(
+                    f"{y}: {v[0]} trades, {v[1]:+.3f}% / {v[2]:+.3f}%" for y, v in s["gross_mean_pct_by_year"].items()))
+        out.append("")
     b = load("bench.json")
     if b:
         out += ["## Comparisons over the scored period", "", "```", json.dumps(b, indent=1), "```", ""]

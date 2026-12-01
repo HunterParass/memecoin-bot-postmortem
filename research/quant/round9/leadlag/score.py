@@ -1,7 +1,8 @@
 """The scored period, once (Mar 2024 - Oct 2026): the five frozen tests at every cost level, the bootstrap, both nulls
 and the descriptive extras (PLAN.md sections 4-8). Writes results.json.
 
-Usage: python -I score.py
+Usage: python -I score.py spot   (T1, T2, T4, T5 and the descriptive extras)
+       python -I score.py perp   (T3, once the perpetual months are downloaded)
 """
 import json
 import os
@@ -9,6 +10,7 @@ import sys
 import time
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir
 import engine as E  # noqa: E402
@@ -61,6 +63,10 @@ def run_test(name, months, kw, kind, alt_ok_fn=None, seed=0):
         if sc == "base":
             base_trades = tbm
     d = E.daily(base_trades, days_by_month)
+    tl = [{"entry_utc": str(pd.Timestamp(mo + "-01") + pd.Timedelta(minutes=t[0])), "side": t[4],
+           "altcoins": [months[mo]["syms"][j] for j in t[5]], "gross_pct": round(100 * t[2], 4),
+           "net_pct": round(100 * float(np.expm1(t[1])), 4)} for mo, v in base_trades.items() for t in v]
+    out["trades_base"] = tl if len(tl) <= 400 else tl[:400]
     pc, pu = E.block_boot(d, block=7, draws=BOOT_DRAWS, seed=seed)
     obs = float(d.sum())
     flat = [(mo, t[0], t[5], t[4]) for mo, v in base_trades.items() for t in v]
@@ -112,14 +118,20 @@ def main():
                                  "annual_simple_pct": s["annual_simple_pct"]})
     res["descriptive"] = dict(desc, **grids)
     (HERE / "results.json").write_text(json.dumps(res, indent=1, default=float))
-    del spot
+    print("spot done", flush=True)
+
+
+def main_perp():
+    fz = json.loads((HERE / "frozen.json").read_text())
+    k1 = {k: fz["T1"][k] for k in ("X", "M", "K", "N", "step")}
+    res = json.loads((HERE / "results.json").read_text())
     perp = {mo: E.load_month(mo, "perp") for mo in PERP_MONTHS}
     print("loaded", len(perp), "perp months", flush=True)
     res["T3"] = run_test("T3", perp, dict(k1, sides="both", delay=0), "perp", seed=SEED + 3)
     res["T3"]["funding_note"] = "funding settlements strictly inside a hold are charged at their archived rates"
     (HERE / "results.json").write_text(json.dumps(res, indent=1, default=float))
-    print("done", flush=True)
+    print("perp done", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    {"spot": main, "perp": main_perp}[sys.argv[1]]()
