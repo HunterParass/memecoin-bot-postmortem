@@ -1,6 +1,6 @@
 # Polymarket (and Kalshi) BTC thresholds vs Deribit options: plan (written before any market price was read)
 
-Written Dec 1, 2026 ~00:40 UTC. Before writing it I looked only at API field lists and metadata: Polymarket's series
+Written Dec 1, 2026, committed ~00:27 UTC. Before writing it I looked only at API field lists and metadata: Polymarket's series
 and event lists (titles, rules text, dates, volumes, fee schedules), Kalshi's series list and the fields of one
 event's markets, the trade-record fields and page sizes of Polymarket's and Deribit's trade APIs (timestamps and
 field names only), and Polymarket's fee page. No price, quote, order book or outcome of any Polymarket or Kalshi
