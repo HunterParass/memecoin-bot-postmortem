@@ -1,0 +1,23 @@
+{
+ "note": "Blinding and identity decisions (PLAN.md section 2, rules 2 and 4), made from CoinGecko's coin list (ticker, name, Solana address), round 7's announcement titles and data.binance.vision's file names, before any price of these coins was downloaded. shortnew's own lists (round8/shortnew/blinding.json: ACT, PNUT, PUMP, MOODENG, FARTCOIN, GOAT, ... ) are applied too; among the events they remove MOODENG (Coinbase Dec 2024 x2, Upbit Jul 2025), PUMP (Upbit Sep 2025) and FARTCOIN (Coinbase Jun 2025). A coin whose project started before pump.fun existed (Jan 19, 2024) cannot be a pump.fun token. Uncertain cases are excluded (never downloaded).",
+ "excluded_event_coins": {
+  "FARTCOIN": "Fartcoin, pump.fun (mint ends in 'pump'; also in shortnew's list)",
+  "CAP": "Upbit Aug 2026 'Cap' (캡): CoinGecko has a 'Cap' with a pump.fun mint and another 'Cap'; which one Upbit listed is uncertain: excluded"
+ },
+ "identity_mismatch": {
+  "co-SOL-20250207": "Coinbase's title is 'Popcat (SOL)': the coin is Popcat on Solana, not SOL (round 7 parsed the chain as the ticker)",
+  "up-AI-20260630": "Upbit's AI is Gensyn (젠신); Binance's AIUSDT perp was Sleepless AI (its funding files stop in Apr 2026)"
+ },
+ "kept_after_check": {
+  "AI": "only the 2026 Gensyn event is affected (above)", "ANIME": "Animecoin", "ATM": "Atletico Madrid fan token",
+  "BABY": "Babylon", "BAND": "Band Protocol", "CC": "Canton", "CHIP": "USD.AI", "CP": "Cluster Protocol",
+  "DAD": "DAD (2020)", "DOT": "Polkadot", "FLOW": "Flow", "FOLD": "The Interfold", "GAL": "Galxe / Galatasaray (no perp at the 2023 event)",
+  "GAS": "Neo Gas", "GO": "GoChain", "HOLO": "Holoworld AI", "KAIA": "Kaia", "MASK": "Mask Network", "ME": "Magic Eden",
+  "MEGA": "MegaETH", "META": "Metadium (2020; no perp then)", "MIR": "Mirror Protocol", "OMNI": "Omni Network",
+  "PEPE": "Pepe (Ethereum)", "PERP": "Perpetual Protocol", "PRO": "Propy", "SKY": "Sky", "SOL": "Solana (other events)",
+  "TAO": "Bittensor", "TRUST": "Intuition", "WIF": "dogwifhat (Nov 2023, before pump.fun; kept by shortnew too)",
+  "WLFI": "World Liberty Financial", "ZEN": "Horizen", "BONK": "Bonk (Dec 2022)", "TRUMP": "Official Trump (Meteora, not pump.fun)",
+  "MEW": "cat in a dogs world (no pump mint)", "USELESS": "Useless Coin (launched on LetsBonk, not pump.fun)",
+  "LIT": "Lighter: Binance's LITUSDT run from Dec 2025 (Litentry's ended Jun 2025); the Aug 2026 event uses the new run"
+ }
+}
