@@ -4,6 +4,7 @@ Everything works on closes except the touch (the bar's high or low). "Next bar a
 threshold" questions are answered with sparse tables (range min/max, binary lifting), vectorised over many levels or
 events at once, so 200 placebo grids stay cheap.
 """
+import functools
 import os
 import sys
 
@@ -155,26 +156,20 @@ def level_events(A, kappa, grids, want=("touch", "cross")):
     levels = {g: grid_levels(A, s, f) for g, (s, f) in grids.items()}
     for d in (1, -1):
         if d == 1:
-            Y = build(A.c / (1 - X), "min")       # armed: close <= L(1 - X)
-            arm = lambda s, L: next_le(Y, s, L)    # noqa: E731
+            arm = functools.partial(next_le, build(A.c / (1 - X), "min"))    # armed: close <= L(1 - X)
         else:
-            Y = build(A.c / (1 + X), "max")       # armed: close >= L(1 + X)
-            arm = lambda s, L: next_ge(Y, s, L)    # noqa: E731
+            arm = functools.partial(next_ge, build(A.c / (1 + X), "max"))    # armed: close >= L(1 + X)
         for kind in want:
             if kind == "touch":
                 if d == 1:
-                    Z = build(A.h / (1 - X / 10), "max")      # high reaches L(1 - X/10)
-                    hit = lambda s, L: next_ge(Z, s, L)        # noqa: E731
+                    hit = functools.partial(next_ge, build(A.h / (1 - X / 10), "max"))   # high reaches L(1 - X/10)
                 else:
-                    Z = build(A.lo / (1 + X / 10), "min")     # low reaches L(1 + X/10)
-                    hit = lambda s, L: next_le(Z, s, L)        # noqa: E731
+                    hit = functools.partial(next_le, build(A.lo / (1 + X / 10), "min"))  # low reaches L(1 + X/10)
             else:
                 if d == 1:
-                    Z = build(A.c / (1 + X / 10), "max")      # close at or above L(1 + X/10)
-                    hit = lambda s, L: next_ge(Z, s, L)        # noqa: E731
+                    hit = functools.partial(next_ge, build(A.c / (1 + X / 10), "max"))  # close >= L(1 + X/10)
                 else:
-                    Z = build(A.c / (1 - X / 10), "min")      # close at or below L(1 - X/10)
-                    hit = lambda s, L: next_le(Z, s, L)        # noqa: E731
+                    hit = functools.partial(next_le, build(A.c / (1 - X / 10), "min"))  # close <= L(1 - X/10)
             for g in grids:
                 li, bi = _alternate(levels[g], arm, hit, A.n)
                 keep = bi >= A.first_event
@@ -182,8 +177,8 @@ def level_events(A, kappa, grids, want=("touch", "cross")):
                 rec["lev"].append(levels[g][li[keep]])
                 rec["bar"].append(bi[keep])
                 rec["dir"].append(np.full(int(keep.sum()), d, dtype=np.int8))
-            del Z
-        del Y
+            del hit
+        del arm
     for g in out:
         for kind in out[g]:
             r = out[g][kind]
