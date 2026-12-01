@@ -141,3 +141,5 @@ A rule passes only if all hold.
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 2026 ~02:58 | **Note (timing, no change).** Downloads finished at ~02:57; the panel's data checks came out identical to round8/cef's `checks.json`. In-sample year-ends scored and committed with `frozen.json` at 02:58:54; nothing was chosen from them | Yes |
+| Dec 1, 2026 ~03:01 | **Note (data fault found after the score; the scored test is unchanged).** Reading the discount paths after the one-time test score (02:59) showed Nasdaq's NAV series carrying the market price for up to 71% of funds from Oct 8, 2013 to Jun 19, 2014 (the discount reads 0; normally 0.3% of funds a day), and for 12% of funds on Dec 6, 2021. No test-year rule date is touched. All dates of the in-sample year-end 2013/14 are, so the in-sample results are also reported without it (`checks.py`, labelled after the score). round8/cef used the same data, so its 2013-14 fit months carry the fault too | No: found after the test score; nothing scored was changed |

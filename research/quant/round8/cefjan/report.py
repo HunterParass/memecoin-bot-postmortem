@@ -130,13 +130,15 @@ def rule3(r3, L):
              f"year over the basket (P {pv(t['p_basket'])}); published: {pc(pub['rule3_a_year'])}, "
              f"{pc(pub['excess_vs_basket_a_year'], 2)} (P {pv(pub['p_basket'])}).")
     L.append("")
-    L.append("| Holding month | test: months | test: gain over basket (sum) | test: average month | fit: months | "
-             "fit: gain over basket (sum) | fit: average month |")
-    L.append("|---|---|---|---|---|---|---|")
+    L.append("| Holding month | test: months | test: gain over basket (sum) | test: average month | test: gain over "
+             "own NAV (sum) | fit: months | fit: gain over basket (sum) | fit: average month | fit: gain over own NAV "
+             "(sum) |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
     for m in MON:
         a, b = t["vs_basket"]["by_month"][m], r3["fit"]["vs_basket"]["by_month"][m]
-        L.append(f"| {m} | {a['months']} | {pc(a['sum'])} | {pc(a['mean'], 2)} | {b['months']} | {pc(b['sum'])} | "
-                 f"{pc(b['mean'], 2)} |")
+        an, bn = t["vs_own_nav"]["by_month"][m], r3["fit"]["vs_own_nav"]["by_month"][m]
+        L.append(f"| {m} | {a['months']} | {pc(a['sum'])} | {pc(a['mean'], 2)} | {pc(an['sum'])} | {b['months']} | "
+                 f"{pc(b['sum'])} | {pc(b['mean'], 2)} | {pc(bn['sum'])} |")
     L.append("")
     for tag in ("test", "fit"):
         v = r3[tag]["vs_basket"]
@@ -247,9 +249,49 @@ def main():
         L += ["## 9. Survivorship: funds here against the census", ""]
         census(res, L)
         L.append("")
+    ca = load("checks_after.json")
+    if ca:
+        L += ["## 10. Checks run after the score (not part of the bar)", ""]
+        L.append("**NAV data fault.** On a normal day 0.3% of funds show a NAV equal to their market price. On these "
+                 "days far more did (Nasdaq's NAV symbols carried the price, so the discount reads 0):")
+        L.append("")
+        for r in ca["fault_runs"]:
+            L.append(f"- {r['from']} to {r['to']}: {r['days']} trading day(s), up to "
+                     f"{pc(r['max_share'], 0, False)} of funds")
+        L.append("")
+        L.append("Rule dates inside the fault: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in
+                                                            ca["rule_dates_in_fault"].items()) +
+                 ". No test date is touched. round8/cef used the same Nasdaq data, so its 2013-14 months (fit period) "
+                 "had the same fault.")
+        L.append("")
+        L.append("In-sample results without year-end 2013/14 (13 year-ends):")
+        L.append("")
+        L.append("| Rule | vs basket | P | vs own NAV | P | random share |")
+        L.append("|---|---|---|---|---|---|")
+        for name, s in ca["fit_without_2013"].items():
+            L.append(f"| {E.VARIANTS[name]['label']} | {pc(s['excess_basket'], 2)} | {pv(s['p_basket'])} | "
+                     f"{pc(s['excess_nav'], 2)} | {pv(s['p_nav'])} | {pv(s['random_share'])} |")
+        L.append("")
+        a = ca["fit_paths_without_2013"]["all"]
+        L.append(f"In-sample discount path without 2013/14, all CEFs: widening Nov 15 to Dec ~19 "
+                 f"{pc(a['widening_median'], 2)} (wider in {a['years_widened']} of {a['n_years']} years), narrowing to "
+                 f"the end of January {pc(a['narrowing_median'], 2)} (narrower in {a['years_narrowed']} of "
+                 f"{a['n_years']}).")
+        L.append("")
+        b = ca["basket_vs_spy_test_weeks"]
+        L.append(f"**The all-CEF basket against SPY over the same test weeks** (Dec ~20 to Jan 31, no costs): "
+                 f"{pc(b['mean'], 2)} per year-end, ahead in {b['years_ahead']} of 10 (P {pv(b['p_boot'])}); the "
+                 f"basket's price beat its own NAV by {pc(b['basket_minus_own_nav_mean'], 2)} on average. Not one of "
+                 "the five rules; information only.")
+        L.append("")
+        j = ca["rule3_test_january"]
+        L.append(f"**Rule 3 in the test Januaries:** {pc(j['mean'], 2)} a month over the basket on average, positive "
+                 f"in {j['positive']} of 10 (P {pv(j['p_boot'])}); without its best January (Jan 2022, "
+                 f"{pc(ca['rule3_test_dec_jan_gaps']['2022-01'])}) {pc(j['mean_without_best'], 2)}.")
+        L.append("")
     ck = load("panel_checks.json")
     if ck:
-        L += ["## 10. Data checks (round8/cef's prepare.py on this study's downloads)", ""]
+        L += ["## 11. Data checks (round8/cef's prepare.py on this study's downloads)", ""]
         L.append(f"Funds {ck['funds']}; days {ck['days']}; price splice {ck['splice']}; distribution source "
                  f"{ck.get('distribution_source')}; funds with a price before 2014 "
                  f"{ck['funds_with_price_before_2014']}; NAV dating (median correlation of NAV changes with SPY at "
