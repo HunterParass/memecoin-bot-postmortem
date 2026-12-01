@@ -1,0 +1,11 @@
+{
+ "N": 3,
+ "X": 0.25,
+ "fit_first_decision": "2018-08-31",
+ "fit_last_decision": "2023-12-29",
+ "test_first_decision": "2024-01-31",
+ "test_last_decision": "2026-10-30",
+ "alpha": 0.01,
+ "k": 5,
+ "seed": 20261201
+}
