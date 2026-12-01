@@ -38,7 +38,8 @@ def main():
     out += ["", "Rule 5 is scored on its narrowing return (price minus NAV, after costs): its \"a year\" column is the "
             "full net return, the next columns are the narrowing return against the basket's and against zero.", "",
             "## 2. Money and risk (test months, $2,000 at the start)", "",
-            "| Portfolio | a year | $2,000 became | Sharpe | worst fall | turnover a year | costs a year | funds held |",
+            "| Portfolio | a year | $2,000 became | Sharpe | worst fall | turnover a year | costs a year | "
+            "funds held |",
             "|---|---|---|---|---|---|---|---|"]
     for k, r in R["rules"].items():
         s = r["rule"]
@@ -66,7 +67,7 @@ def main():
         out.append(f"| {NAMES[k]} | {pc(r.get('excess_vs_SPY_a_year'), 2)} | {pp(r.get('p_SPY'))} | "
                    f"{pc(r.get('excess_vs_AGG_a_year'), 2)} | {pp(r.get('p_AGG'))} | "
                    f"{pc(r.get('excess_vs_MUB_a_year'), 2)} | {pp(r.get('p_MUB'))} |")
-    out += ["", "## 4. Year by year (test months; 2026 = Jan - Nov 27)", ""]
+    out += ["", "## 4. Year by year (test months; 2026 = Jan - Nov 25)", ""]
     cols = list(R["rules"]) + ["ew_all", "ew_equity", "ew_bond", "SPY", "AGG", "MUB"]
     out.append("| Year | " + " | ".join(["R1", "R2", "R3", "R4", "R5", "EW all", "EW eq", "EW bond", "SPY", "AGG",
                                           "MUB"]) + " |")
@@ -80,7 +81,7 @@ def main():
             row.append(pc(v, 0) if v is not None else "")
         out.append(f"| {y} | " + " | ".join(row) + " |")
     out += ["", "## 5. Random portfolios of the same funds (2,000 each; same count and replacements)", "",
-            "| Rule | rule (a year) | random average | random top 5% | share of random as good |",
+            "| Rule | rule (average month x 12) | random average | random top 5% | share of random as good |",
             "|---|---|---|---|---|"]
     for k, r in R["rules"].items():
         out.append(f"| {NAMES[k]} | {pc(r['rule_stat_a_year'], 2)} | {pc(r['random_mean_a_year'], 2)} | "
@@ -88,7 +89,8 @@ def main():
     out += ["", "## 6. The fit period (holding months to Dec 2016)", "",
             f"Common start for the window comparison: {F['common_first_decision']}. Chosen: L = {F['chosen']['L']}, "
             f"H = {F['chosen']['H']}.", "",
-            "| Window L | rule 1 vs equity basket | P | rule 2 vs bond basket | P | average |", "|---|---|---|---|---|---|"]
+            "| Window L | rule 1 vs equity basket | P | rule 2 vs bond basket | P | average |",
+            "|---|---|---|---|---|---|"]
     for L, v in F["L"].items():
         out.append(f"| {L} months | {pc(v['rule1_equity']['mean_excess_vs_basket_a_year'], 2)} | "
                    f"{pp(v['rule1_equity']['p_vs_basket'])} | {pc(v['rule2_bond']['mean_excess_vs_basket_a_year'], 2)}"
@@ -113,11 +115,12 @@ def main():
     for span, key in (("all", "narrowing_all_years"), ("test", "narrowing_test_years")):
         for nm, v in D[key].items():
             a, b = v["6m"], v["12m"]
-            out.append(f"| {nm} | {span} | {a['n']} | {pc(a['share_narrower'], 0)} | "
+            out.append(f"| {nm} | {span} | {a['n']} | {a['share_narrower'] * 100:.0f}% | "
                        f"{'n/a' if a['avg_change_pts'] is None else format(a['avg_change_pts'], '+.1f')} | "
-                       f"{pc(b['share_narrower'], 0)} | "
+                       f"{b['share_narrower'] * 100:.0f}% | "
                        f"{'n/a' if b['avg_change_pts'] is None else format(b['avg_change_pts'], '+.1f')} |")
-    out += ["", "## 9. Crashes: total return and worst fall inside the window (price; own NAV in brackets)", ""]
+    out += ["", "## 9. Crashes: total return and worst fall inside the window (after costs; the last column is the "
+            "same funds' NAV)", ""]
     for c, v in D["crises"].items():
         out.append(f"**{c}** (median discount, all CEFs, month by month: " + ", ".join(
             f"{d[:7]} {x * 100:.0f}%" for d, x in v["discount_path_all_median"].items()) + ")")
@@ -135,7 +138,35 @@ def main():
                 out.append(f"| {nm} | {pc(x['price']['total'], 0)} | {pc(x['price']['worst_fall'], 0)} | "
                            f"{pc(x['own_nav']['total'], 0)} |")
         out.append("")
-    out += ["## 10. Data checks", "", "```", json.dumps({k: v for k, v in C.items()
+    if os.path.exists(os.path.join(HERE, "robust.json")):
+        B = json.load(open(os.path.join(HERE, "robust.json")))
+        Q = json.load(open(os.path.join(HERE, "inspect.json")))
+        out += ["## 10. Checks run after the score (not part of the bar)", "",
+                "| Variant | a year | $2,000 became | vs basket a year | P | vs own NAV a year | P | costs a year |",
+                "|---|---|---|---|---|---|---|---|"]
+        for k, v in B.items():
+            if isinstance(v, dict):
+                out.append(f"| {k.replace('_', ' ')} | {pc(v['a_year'])} | ${v['end_2000']:,.0f} | "
+                           f"{pc(v['vs_basket_a_year'], 2)} | {pp(v['p_basket'])} | {pc(v['vs_nav_a_year'], 2)} | "
+                           f"{pp(v['p_nav'])} | {v['cost_a_year'] * 100:.2f}% |")
+        out += ["", "Rule 5's row is its narrowing return against the basket's and against zero. Energy and "
+                "infrastructure funds left out: " + ", ".join(B["energy_funds_excluded"]) + ".", "",
+                f"Rule 3 in the test: {Q['n_fund_months']} fund-months, {Q['distinct_funds']} different funds, "
+                f"median discount when bought {pc(Q['median_discount_of_picks'])}; by type {Q['type_share']}. "
+                f"The 5 funds that helped most gave {Q['share_from_top5_funds'] * 100:.0f}% of the gain over the "
+                "basket: " + ", ".join(f"{f} ({c} months)" for f, _, c in Q["top_funds"][:5]) + ". Without them "
+                f"(next widest instead): {pc(Q['without_top5_funds']['excess_a_year'], 2)} a year over the basket "
+                f"(P {pp(Q['without_top5_funds']['p_basket'])}), "
+                f"{pc(Q['without_top5_funds']['excess_vs_nav_a_year'], 2)}"
+                f" over own NAV (P {pp(Q['without_top5_funds']['p_nav'])}).", "",
+                "Gain over the basket by year (sum of monthly gaps): " + ", ".join(
+                    f"{y} {pc(v, 1)}" for y, v in Q["excess_by_year"].items()) + ".", "",
+                "Biggest single fund-months (price return; NAV return):", ""]
+        for r in Q["top_fund_months"][:10]:
+            out.append(f"- {r['hold_end'][:7]} {r['fund']} ({r['type']}), bought at {pc(r['disc'], 0)}: "
+                       f"{pc(r['ret'], 0)}; NAV {pc(r['nav'], 0)}")
+        out.append("")
+    out += ["## 11. Data checks", "", "```", json.dumps({k: v for k, v in C.items()
                                                          if k not in ("lasting_jumps", "split_fixes", "splice_bad",
                                                                       "dist_over_25pct")}, indent=1), "```", "",
             f"Split fixes: {len(C.get('split_fixes', []))}; lasting clean-factor jumps left: "
