@@ -90,8 +90,8 @@ def write_md(res, fz):
         for t, o in res['defaults'].items():
             L.append(f"| {t} | {o['prm']} | {pct(o['cagr'])} | ${o['end_2000']:,.0f} | {o['p_fund']:.4f} | "
                      f"{o['p_bill']:.4f} | {o['p_random']:.4f} |")
-    L += ['', '## 5. Benchmarks over the same days', '', '| Hold | Yearly return | $2,000 became | Worst drop | Sharpe |',
-          '|---|---|---|---|---|']
+    L += ['', '## 5. Benchmarks over the same days', '',
+          '| Hold | Yearly return | $2,000 became | Worst drop | Sharpe |', '|---|---|---|---|---|']
     for t, o in res['bench'].items():
         sh = f"{o['sharpe']:.2f}" if o['sharpe'] is not None else '-'
         L.append(f"| {t} | {pct(o['cagr'])} | ${o['end_2000']:,.0f} | {pct(o['mdd'], 1)} | {sh} |")

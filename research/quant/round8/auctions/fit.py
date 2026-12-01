@@ -93,7 +93,8 @@ def write_md(res, frozen):
         L.append(f'| {j:+d} | ' + ' | '.join(cells) + ' |')
     L.append('| n | ' + ' | '.join(str(res['paths'][k]['by_day'][0]['n']) for k in keys) + ' |')
     L += ['', '## 2. Five days before (days -4 to 0) and after (+1 to +5), per auction', '',
-          '| Series | Auctions | Before: mean (s.e.) | After: mean (s.e.) | After minus before (t) |', '|---|---|---|---|---|']
+          '| Series | Auctions | Before: mean (s.e.) | After: mean (s.e.) | After minus before (t) |',
+          '|---|---|---|---|---|']
     for k in keys:
         w = res['paths'][k]['windows']
         L.append(f"| {k} | {w['n']} | {w['pre_minus4_to_0']['mean_bp']:+.1f} ({w['pre_minus4_to_0']['se_bp']:.1f}) | "
