@@ -1,0 +1,14 @@
+{
+ "test3_hold": 30,
+ "test4_hold": 30,
+ "test5_H": 7,
+ "rule": "hold for tests 3-4: the higher fit mean net return per trade minus T-bills; basket H: the higher fit mean weekly log growth (PLAN.md section 5). Tests 1-2 are fixed (7 and 30 days), all 1x.",
+ "fit_values": {
+  "unlock_h7": 0.04400479333690667,
+  "unlock_h30": 0.07384548933936505,
+  "stop_h7": 0.07845451119952775,
+  "stop_h30": 0.10440387082359075,
+  "basket_H7": -0.06455762144343213,
+  "basket_H30": -0.06861918923899361
+ }
+}

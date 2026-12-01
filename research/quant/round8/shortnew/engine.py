@@ -165,7 +165,7 @@ def run_basket(n_weeks, members_by_week, slices):
 
     members_by_week[w]: member keys of week w. slices[(key, w)]: week_slice() output for that member (members without
     one are left out that week). Rebalancing trades |target - drifted notional| at each coin's cost rate; a coin
-    that leaves is bought back at its cost rate that Monday (its forced rate if it has no close). Returns the weekly
+    that leaves is bought back at its last cost rate (fee + slippage). Returns the weekly
     returns (cash weeks 0) and the number of members each week."""
     V = 1.0
     N, last_rate = {}, {}
@@ -179,7 +179,7 @@ def run_basket(n_weeks, members_by_week, slices):
         for m in set(N) | set(target):
             now, tgt = N.get(m, 0.0), target.get(m, 0.0)
             sl = slices.get((m, w))
-            rate = sl["cost"] if sl is not None else last_rate.get(m, (PERP_FEE + 0.0025, 0.005))[1]
+            rate = sl["cost"] if sl is not None else last_rate.get(m, (PERP_FEE + 0.0025, 0.005))[0]
             cost += abs(tgt - now) * rate
         V_start = V
         V -= cost
@@ -197,6 +197,7 @@ def run_basket(n_weeks, members_by_week, slices):
                 N[m] = target[m] * sl["x_end"]
         if w == n_weeks - 1:  # close what is left at the end
             V -= sum(v * last_rate[m][0] for m, v in N.items())
+        V = max(V, 0.0)  # isolated margins: the account can lose at most everything
         rets[w] = V / V_start - 1 if V_start > 0 else 0.0
         V = max(V, 0.0)
     return rets, counts

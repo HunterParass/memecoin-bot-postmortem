@@ -307,8 +307,8 @@ def run_baskets(n_weeks, members, slices, choice):
         avail = {}
         for j in mem:
             sl = slices[(j, w)]
-            a = np.array([sl[c] is not None for c in choice[:, j]]) if len(sl) > 1 else np.full(S, sl[0] is not None)
-            avail[j] = a
+            ac = np.array([s is not None for s in sl])
+            avail[j] = ac[choice[:, j]] if len(sl) > 1 else np.full(S, ac[0])
         n = np.zeros(S)
         for j in mem:
             n += avail[j]
@@ -344,6 +344,7 @@ def run_baskets(n_weeks, members, slices, choice):
             last_rate[:, j] = np.where(a, cr, last_rate[:, j])
         if w == n_weeks - 1:
             V = V - (N * last_rate).sum(1)
+        V = np.maximum(V, 0.0)  # isolated margins: the account can lose at most everything
         rets[:, w] = np.where(V_start > 0, V / np.where(V_start > 0, V_start, 1) - 1, 0.0)
         counts[:, w] = n
         V = np.maximum(V, 0.0)

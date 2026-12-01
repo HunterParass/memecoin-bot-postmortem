@@ -84,6 +84,17 @@ def main():
     expect = (1 - 2 * 0.5 * sa["cost"] + 0.5 * (1 - 0.9) - 0.5 - 0.5 * 0.9 * sa["cost"]) - 1
     close(rets[0], expect, 1e-9)
     assert counts[0] == 2
+    # 13. the vectorised basket (study.run_baskets) matches the plain one over 4 weeks with members coming and going
+    from study import run_baskets
+    rng = np.random.default_rng(1)
+    coins = [perp(list(100 * np.cumprod(1 + rng.normal(0, 0.05, 40))), funding=list(rng.normal(0, 3e-4, 120)))
+             for _ in range(4)]
+    weeks = [D0 + timedelta(days=7 * (i + 1)) for i in range(4)]
+    members = [[0, 1], [0, 1, 2], [2, 3], [3]]
+    sl = {(j, w): week_slice(coins[j], weeks[w], True) for w in range(4) for j in members[w]}
+    a, _ = run_basket(4, members, sl)
+    b, _ = run_baskets(4, members, {k: [v] for k, v in sl.items()}, np.zeros((1, 4), int))
+    assert np.allclose(a, b[0]), (a, b)
     print("selftest ok; MMR", MMR)
 
 
