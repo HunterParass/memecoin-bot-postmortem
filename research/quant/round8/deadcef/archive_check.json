@@ -1,0 +1,167 @@
+{
+ "note": "archive.org/wayback/available: closest archived copy of www.cefconnect.com/fund/<ticker> to Mar 31, 2020 and to the delisting date (timestamps only; no page read)",
+ "funds": {
+  "KYE": {
+   "fund": "Kayne Anderson Energy Total Return Fund, Inc.",
+   "delisting": "2018-08-06",
+   "closest_to_2020-03-31": "20170521",
+   "closest_to_delisting": "20170521"
+  },
+  "CBA": {
+   "fund": "CLEARBRIDGE AMERICAN ENERGY MLP FUND INC.",
+   "delisting": "2018-11-19",
+   "closest_to_2020-03-31": "20180131",
+   "closest_to_delisting": "20180131"
+  },
+  "INF": {
+   "fund": "Brookfield Global Listed Infrastructure Income Fund Inc.",
+   "delisting": "2020-03-09",
+   "closest_to_2020-03-31": "20180131",
+   "closest_to_delisting": "20180131"
+  },
+  "JMF": {
+   "fund": "Nuveen Energy MLP Total Return Fund",
+   "delisting": "2020-05-05",
+   "closest_to_2020-03-31": "20191014",
+   "closest_to_delisting": "20191014"
+  },
+  "JMLP": {
+   "fund": "Nuveen All Cap Energy MLP Opportunities Fund",
+   "delisting": "2020-05-05",
+   "closest_to_2020-03-31": "20190923",
+   "closest_to_delisting": "20190923"
+  },
+  "SRF": {
+   "fund": "Cushing Energy Income Fund",
+   "delisting": "2020-06-02",
+   "closest_to_2020-03-31": "20180131",
+   "closest_to_delisting": "20180131"
+  },
+  "GMZ": {
+   "fund": "Goldman Sachs MLP Income Opportunities Fund",
+   "delisting": "2020-09-30",
+   "closest_to_2020-03-31": "20171219",
+   "closest_to_delisting": "20171219"
+  },
+  "DSE": {
+   "fund": "Duff & Phelps Select MLP & Midstream Energy Fund Inc.",
+   "delisting": "2021-06-28",
+   "closest_to_2020-03-31": "20190923",
+   "closest_to_delisting": "20210414"
+  },
+  "MIE": {
+   "fund": "Cohen & Steers MLP Income & Energy Opportunity Fund",
+   "delisting": "2021-08-03",
+   "closest_to_2020-03-31": "20201024",
+   "closest_to_delisting": "20210614"
+  },
+  "FMO": {
+   "fund": "FIDUCIARY/CLAYMORE ENERGY INFRASTRUCTURE FUND",
+   "delisting": "2022-03-07",
+   "closest_to_2020-03-31": "20210303",
+   "closest_to_delisting": "20220106"
+  },
+  "IRR": {
+   "fund": "Voya Natural Resources Equity Income Fund",
+   "delisting": "2021-06-14",
+   "closest_to_2020-03-31": "20210609",
+   "closest_to_delisting": "20210609"
+  },
+  "SMM": {
+   "fund": "Salient Midstream & MLP Fund",
+   "delisting": "2022-09-12",
+   "closest_to_2020-03-31": "20211020",
+   "closest_to_delisting": "20211020"
+  },
+  "MGU": {
+   "fund": "Macquarie Global Infrastructure Total Return Fund Inc.",
+   "delisting": "2023-03-13",
+   "closest_to_2020-03-31": "20210614",
+   "closest_to_delisting": "20221203"
+  },
+  "GER": {
+   "fund": "GOLDMAN SACHS MLP & ENERGY RENAISSANCE FUND",
+   "delisting": "2023-07-10",
+   "closest_to_2020-03-31": "20191014",
+   "closest_to_delisting": "20230327"
+  },
+  "KMF": {
+   "fund": "Kayne Anderson NextGen Energy & Infrastructure, Inc.",
+   "delisting": "2023-11-13",
+   "closest_to_2020-03-31": "error",
+   "closest_to_delisting": "20230327"
+  },
+  "FEN": {
+   "fund": "FIRST TRUST ENERGY INCOME & GROWTH FUND",
+   "delisting": "2024-05-06",
+   "closest_to_2020-03-31": "20191112",
+   "closest_to_delisting": "20210614"
+  },
+  "FIF": {
+   "fund": "FIRST TRUST ENERGY INFRASTRUCTURE FUND",
+   "delisting": "2024-05-06",
+   "closest_to_2020-03-31": "20201125",
+   "closest_to_delisting": "20220705"
+  },
+  "FEI": {
+   "fund": "FIRST TRUST MLP & ENERGY INCOME FUND",
+   "delisting": "2024-05-06",
+   "closest_to_2020-03-31": "20190421",
+   "closest_to_delisting": "20231003"
+  },
+  "FPL": {
+   "fund": "FIRST TRUST NEW OPPORTUNITIES MLP & ENERGY FUND",
+   "delisting": "2024-05-06",
+   "closest_to_2020-03-31": "20190821",
+   "closest_to_delisting": "20230608"
+  },
+  "CEM": {
+   "fund": "ClearBridge MLP & Midstream Fund Inc.",
+   "delisting": "2024-09-09",
+   "closest_to_2020-03-31": "20201024",
+   "closest_to_delisting": "20230327"
+  },
+  "CTR": {
+   "fund": "ClearBridge MLP & Midstream Total Return Fund Inc.",
+   "delisting": "2024-09-09",
+   "closest_to_2020-03-31": "20200812",
+   "closest_to_delisting": "20230327"
+  },
+  "CEN": {
+   "fund": "CENTER COAST BROOKFIELD MLP & ENERGY INFRASTRUCTURE FUND",
+   "delisting": "2023-10-10",
+   "closest_to_2020-03-31": "20200328",
+   "closest_to_delisting": "20210923"
+  },
+  "TPZ": {
+   "fund": "TORTOISE POWER & ENERGY INFRASTRUCTURE FUND INC",
+   "delisting": "2024-12-23",
+   "closest_to_2020-03-31": "20220314",
+   "closest_to_delisting": "20220314"
+  },
+  "NTG": {
+   "fund": "Tortoise Midstream Energy Fund, Inc.",
+   "delisting": "2024-12-23",
+   "closest_to_2020-03-31": "20190923",
+   "closest_to_delisting": "20241205"
+  },
+  "TTP": {
+   "fund": "TORTOISE PIPELINE & ENERGY FUND, INC.",
+   "delisting": "2024-12-23",
+   "closest_to_2020-03-31": "20200812",
+   "closest_to_delisting": "20220705"
+  },
+  "NDP": {
+   "fund": "TORTOISE ENERGY INDEPENDENCE FUND, INC.",
+   "delisting": "2024-12-23",
+   "closest_to_2020-03-31": "20191014",
+   "closest_to_delisting": "20240412"
+  },
+  "ETF": {
+   "fund": "ABERDEEN EMERGING MARKETS SMALLER Co OPPORTUNITIES FUND, INC.",
+   "delisting": "2018-04-30",
+   "closest_to_2020-03-31": "none",
+   "closest_to_delisting": "none"
+  }
+ }
+}
