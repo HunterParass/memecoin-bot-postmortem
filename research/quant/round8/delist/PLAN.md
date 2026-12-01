@@ -135,8 +135,9 @@ entry - 1) is reported for every trade; with 1x margin a rise of +90% or more li
 - **Random days (same coins):** for each event, 50 entry times drawn uniformly in [T - 180 d, T - 10 d - hold]
   (seed 7; hold = the event's planned hold), skipping times within 30 days after another event of the same coin, on the
   home series H, with the event's own fees and slippage and no funding (conservative for the rule: funding is charged
-  only to the event trade). The path's null: the same offsets from 20 random times in [T - 180 d, T - 40 d] (seed 11). A null short earns -(p_out/p_in - 1) less costs; V4's null is a long; V5's null is the
-  same "sell now vs sell at the end of the hold". Lift = event net - the mean of its null draws.
+  only to the event trade). The path's null: the same offsets from 20 random times in [T - 180 d, T - 40 d]
+  (seed 11). A null short earns -(p_out/p_in - 1) less costs; V4's null is a long; V5's null is the same "sell now
+  vs sell at the end of the hold". Lift = event net - the mean of its null draws.
 - **Uncentred position (path-dependent check):** 20,000 null portfolios, each drawing one random day per event (seed
   7); P_null = (number of null portfolio means >= the observed mean + 1) / 20,001: the share of random-day portfolios
   at least as good.
@@ -175,3 +176,4 @@ entry - 1) is reported for every trade; with 1x margin a rise of +90% or more li
 | 2026-11-30 23:58 | **The home pair:** if the universe's Binance pair has no trade in the day before T (a symbol folder can exist for months the pair did not trade, e.g. CREAMUSDT in Oct 2020), the coin's other pairs are tried in the order USDT, BUSD, BTC, ETH, BNB (BNB pairs x BNBUSDT). Seen: one fit event (CREAM, Oct 2020) had no home series; it is fetched again. | Yes (nothing scored). |
 | 2026-12-01 00:15 | **The fit stage ran** (score.py --stage fit -> results_fit.json; 102 fit events) and I read its tables. | - (fit only) |
 | 2026-12-01 00:23 | **Added a depth check (makes the bar stricter, never looser):** for each rule, the result again on only the trades whose venue traded at least $200,000 a day (100x a $2,000 order) in the week before T (unknown volume = fails). A rule that passes the registered bar but whose holdout depth-checked trades number under 20 or lose on average is labelled "PASS on paper only (too thin to trade)". Reason: the fit's delisting shorts were mostly on Gate perpetuals trading $2,000 - $800,000 a day (BCD $3,250 a day), where a $2,000 short is not realistic at the next trade's price. | Yes for the holdout (nothing after 2023-11-30 scored); after reading the fit results. |
+| 2026-12-01 01:41 | **The holdout was scored, once** (score.py --stage all -> results.json, events_scored.csv, paths.csv). Nothing was changed afterwards. | - |
