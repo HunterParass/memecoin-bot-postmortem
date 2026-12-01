@@ -1,0 +1,29 @@
+t_utc,code,coin,type,reason,title
+2018-10-09 07:19:30,360017720731,BCN,D,before 2019 (outside the study period),"Binance Will Delist BCN, CHAT, ICN, TRIG"
+2018-10-09 07:19:30,360017720731,CHAT,D,before 2019 (outside the study period),"Binance Will Delist BCN, CHAT, ICN, TRIG"
+2018-10-09 07:19:30,360017720731,ICN,D,before 2019 (outside the study period),"Binance Will Delist BCN, CHAT, ICN, TRIG"
+2018-10-09 07:19:30,360017720731,TRIG,D,before 2019 (outside the study period),"Binance Will Delist BCN, CHAT, ICN, TRIG"
+2020-10-27 12:58:35,d037df42aac64b388750c006aeedb8be,,,token migration (MCO lost its function in the MCO-to-CRO swap program),Binance Will Delist MCO (MCO) on 2020/11/02
+2020-12-29 05:00:00,0a17fc70baad496aa2bbc47661aa6727,,,token migration (COVER-old swapped for COVER-new),Notice Regarding the Delisting of COVER-Old and Upcoming Distribution of COVER-New
+2021-03-31 07:59:08,c04fdd0f33bb462bb53843285a55371f,,,"fiat pairs (ZAR), not a token",Binance Will Delist All ZAR Trading Pairs on 2021-04-02
+2021-10-29 09:45:07,5404f867ff9d4e3488b5184a8a30e2e8,,,update of earlier delistings (no new event),"Updates on SNGLS, VIA, RCN & WPR Delisting"
+2022-01-06 09:14:44,4aee48a0aced4fe3a49c71d876cc1725,,,update of an earlier delisting (no new event),Updates on PPT & SWRV Delisting
+2022-04-04 09:58:00,da14a6dce7a64283b8d536ca1c97c026,RENBTC,D,"stablecoin, fiat or pegged token","Binance Will Delist HEGIC, RENBTC and SUSD on 2022-04-11"
+2022-04-04 09:58:00,da14a6dce7a64283b8d536ca1c97c026,SUSD,D,"stablecoin, fiat or pegged token","Binance Will Delist HEGIC, RENBTC and SUSD on 2022-04-11"
+2023-04-17 04:00:15,31be47db66864c4caeb5bbf6dbba7f8c,,,"tokens moved out of the Innovation Zone where they were placed at listing (a seed-tag-style removal, not a warning removal)","Binance Will Move SHIB, FXS, TWT and 1INCH Out of the Innovation Zone on 2023-04-18"
+2023-07-26 03:00:04,b0f241491d0e4d75aa2f8752b7bf8af5,,,introduces the tags (no token named in the title),Introducing Seed Tags & Monitoring Tags for Tokens with High Volatility and Risks
+2024-01-04 07:00:09,fd710b5e647c480ab9fe2d87e3cd4b39,VAI,M+,"stablecoin, fiat or pegged token","Binance Will Extend the Monitoring Tag to Include ANT, FIRO, KP3R, MDX, MOB, REEF, VAI, XMR, ZEC & ZEN, and Remove the Seed Tag for GMX & SUSHI on 2024-01-04"
+2024-02-06 07:00:12,f73b083ba6834771b07dbe5319917ae5,VAI,D,"stablecoin, fiat or pegged token","Binance Will Delist ANT, MULTI, VAI, XMR on 2024-02-20"
+2024-10-18 01:22:12,765ca1b5b58848fd88c9ee3684b91201,,,a listing with Seed Tag (not a change for a trading token),Binance Will End the Scroll (SCR) Pre-Market and List Scroll (SCR) with Seed Tag Applied
+2024-10-23 07:00:37,043c8407bb904652a428573a50d07e07,IDRT,D,"stablecoin, fiat or pegged token","Binance Will Delist IDRT, KP3R, OOKI, UNFI on 2024-11-06"
+2024-11-29 14:10:33,7ce833294cdf4eff97dd4d1cc01845f3,,,update of an earlier delisting (GFT date moved earlier),Suspension of Gifto (GFT) Deposits and Update on the Delisting Date (2024-12-03)
+2024-12-12 09:39:07,6ee682ab593846d9be3e5cffcf7cfc8b,,,a listing with Seed Tag (not a change for a trading token),Binance Will End the Usual (USUAL) Pre-Market and List Usual (USUAL) with Seed Tag Applied
+2024-12-14 13:53:34,eedac7aff5b849d58efda6c4b3cec01b,,,futures notice (OMG perpetual postponed),Delisting of USDⓈ-M OMGUSDT Perpetual Contract Postponed
+2024-12-20 07:00:00,1e43c128806544018d3cc537a8add3f6,,,futures notice (OMG perpetual postponed),Delisting of USDⓈ-M OMGUSDT Perpetual Contract Will Be Further Postponed
+2025-03-03 09:00:03,bcaa1f68d6a6450099056ff694ad6c46,,,stablecoin pairs for EEA users only,Binance Will Delist Non-MiCA Compliant Stablecoin Trading Pairs For EEA Users on 2025-03-31
+2025-03-05 08:15:03,8665b792cf804a57bb01b6ea11772746,,,a listing with Seed Tag (not a change for a trading token),Binance Will End the RedStone (RED) Pre-Market and List RedStone (RED) with Seed Tag Applied
+2026-04-14 02:30:06,f2286b6232434b31927ccd3e7187afd3,XAUT,S-,"stablecoin, fiat or pegged token","Binance Will Extend the Monitoring Tag to Include FARM, HIGH, MLN, RESOLV, SYS, TRU & VELODROME, Remove the Seed Tag for XAUT on 2026-04-14"
+2026-06-18 07:00:18,2ce2c4973d85405a9bb5fffc475c99dc,ACT,M+,pump.fun token (blinding rule),"Binance Will Extend the Monitoring Tag to Include ACT, BLUR, PIVX & QKC on 2026-06-18"
+2026-07-03 06:00:11,999c897add924d01a8b10c26b316690c,AEUR,M+,"stablecoin, fiat or pegged token","Binance Will Extend the Monitoring Tag to Include AEUR, PYR, SCRT & VANRY on 2026-07-03"
+2026-07-27 08:00:03,5a8ae66176794fe79cd0f250b3ec05e5,,,"policy page, no token",Binance Capital Connect — Delisting & Access Criteria
+2026-09-10 06:00:12,8e6fd91b79a34bddbd7643ef002db47e,,,stablecoin (USDP),Binance Will Delist USDP on 2026-09-24
