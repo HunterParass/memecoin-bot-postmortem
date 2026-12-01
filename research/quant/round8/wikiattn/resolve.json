@@ -1,0 +1,2681 @@
+{
+ "note": "Wikipedia page metadata only (no views). first_sentence is the article's opening sentence.",
+ "candidates": [
+  {
+   "coin": "BTC",
+   "tried": {
+    "Bitcoin": {
+     "exists": true,
+     "final": "Bitcoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Bitcoin (abbreviation: BTC; sign: \u20bf) is the first decentralized cryptocurrency.",
+     "length": 114319
+    }
+   }
+  },
+  {
+   "coin": "ETH",
+   "tried": {
+    "Ethereum": {
+     "exists": true,
+     "final": "Ethereum",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Ethereum is a decentralized blockchain with smart contract functionality.",
+     "length": 87543
+    }
+   }
+  },
+  {
+   "coin": "XRP",
+   "tried": {
+    "XRP Ledger": {
+     "exists": true,
+     "final": "XRP Ledger",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "The XRP Ledger (XRPL), also called the Ripple Protocol, is a cryptocurrency platform launched in 2012 by Ripple Labs.",
+     "length": 10229
+    },
+    "Ripple (payment protocol)": {
+     "exists": true,
+     "final": "XRP Ledger",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "The XRP Ledger (XRPL), also called the Ripple Protocol, is a cryptocurrency platform launched in 2012 by Ripple Labs.",
+     "length": 10229
+    },
+    "XRP": {
+     "exists": true,
+     "final": "XRP Ledger",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "The XRP Ledger (XRPL), also called the Ripple Protocol, is a cryptocurrency platform launched in 2012 by Ripple Labs.",
+     "length": 10229
+    }
+   }
+  },
+  {
+   "coin": "LTC",
+   "tried": {
+    "Litecoin": {
+     "exists": true,
+     "final": "Litecoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Litecoin (abbreviation: LTC) is a cryptocurrency and open-source software project created by Charlie Lee and released in 2011.",
+     "length": 14347
+    }
+   }
+  },
+  {
+   "coin": "BCH",
+   "tried": {
+    "Bitcoin Cash": {
+     "exists": true,
+     "final": "Bitcoin Cash",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Bitcoin Cash is a cryptocurrency that is a fork of bitcoin.",
+     "length": 38734
+    }
+   }
+  },
+  {
+   "coin": "BSV",
+   "tried": {
+    "Bitcoin SV": {
+     "exists": true,
+     "final": "Bitcoin Satoshi Vision",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Bitcoin Satoshi Vision (BSV) is a cryptocurrency that is a hard fork of Bitcoin Cash.",
+     "length": 8900
+    }
+   }
+  },
+  {
+   "coin": "EOS",
+   "tried": {
+    "EOS.IO": {
+     "exists": true,
+     "final": "EOS.IO",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "EOS.IO is a blockchain protocol based on the cryptocurrency EOS. The smart contract platform claims to eliminate transaction fees and also conduct millions of transactions per second.",
+     "length": 11041
+    },
+    "Vaulta": {
+     "exists": false,
+     "final": "Vaulta",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "BNB",
+   "tried": {
+    "BNB (cryptocurrency)": {
+     "exists": false,
+     "final": "BNB (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Binance Coin": {
+     "exists": true,
+     "final": "Binance",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Binance Holdings Ltd., branded Binance, is the largest cryptocurrency exchange in terms of daily trading volume of cryptocurrencies.",
+     "length": 138037
+    },
+    "BNB": {
+     "exists": true,
+     "final": "BNB",
+     "via_redirect": false,
+     "disambiguation": true,
+     "first_sentence": "BNB may refer to:",
+     "length": 1146
+    },
+    "Binance coin": {
+     "exists": true,
+     "final": "Binance",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Binance Holdings Ltd., branded Binance, is the largest cryptocurrency exchange in terms of daily trading volume of cryptocurrencies.",
+     "length": 138037
+    },
+    "BNB Smart Chain (blockchain platform)": {
+     "exists": true,
+     "final": "BNB Smart Chain (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "BNB Smart Chain (formerly Binance Smart Chain) is a public blockchain platform that uses a proof-of-stake consensus mechanism and provides smart contract functionality.",
+     "length": 7032
+    },
+    "BNB Chain": {
+     "exists": false,
+     "final": "BNB Chain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ADA",
+   "tried": {
+    "Cardano (blockchain platform)": {
+     "exists": true,
+     "final": "Cardano (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Cardano is a public decentralized blockchain platform which uses the cryptocurrency, ADA, to facilitate transactions.",
+     "length": 38364
+    }
+   }
+  },
+  {
+   "coin": "XLM",
+   "tried": {
+    "Stellar (payment network)": {
+     "exists": true,
+     "final": "Stellar (payment network)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Stellar, or Stellar Lumens (symbol: XLM), is a cryptocurrency protocol which allows transactions between any pair of currencies.",
+     "length": 13516
+    }
+   }
+  },
+  {
+   "coin": "TRX",
+   "tried": {
+    "Tron (cryptocurrency)": {
+     "exists": true,
+     "final": "Tron (blockchain)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Tron (stylized in all caps) is a decentralized, proof-of-stake blockchain with smart contract functionality.",
+     "length": 21475
+    },
+    "TRON (blockchain)": {
+     "exists": false,
+     "final": "TRON (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Tron (blockchain)": {
+     "exists": true,
+     "final": "Tron (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Tron (stylized in all caps) is a decentralized, proof-of-stake blockchain with smart contract functionality.",
+     "length": 21475
+    }
+   }
+  },
+  {
+   "coin": "XMR",
+   "tried": {
+    "Monero": {
+     "exists": true,
+     "final": "Monero",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Monero (; abbreviation: XMR) is a blockchain-based cryptocurrency which is private, untraceable, fungible, and decentralized.",
+     "length": 37397
+    }
+   }
+  },
+  {
+   "coin": "DASH",
+   "tried": {
+    "Dash (cryptocurrency)": {
+     "exists": true,
+     "final": "Dash (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Dash is an open source cryptocurrency.",
+     "length": 9065
+    }
+   }
+  },
+  {
+   "coin": "ETC",
+   "tried": {
+    "Ethereum Classic": {
+     "exists": true,
+     "final": "Ethereum Classic",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Ethereum Classic is a blockchain-based distributed computing platform that offers smart contract (scripting) functionality.",
+     "length": 41483
+    }
+   }
+  },
+  {
+   "coin": "NEO",
+   "tried": {
+    "Neo (blockchain)": {
+     "exists": false,
+     "final": "Neo (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "NEO (cryptocurrency)": {
+     "exists": true,
+     "final": "NEO (blockchain)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Neo is a blockchain-based cryptocurrency and application platform used to run smart contracts and decentralized applications.",
+     "length": 6092
+    },
+    "Neo (cryptocurrency)": {
+     "exists": false,
+     "final": "Neo (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "IOTA",
+   "tried": {
+    "IOTA (technology)": {
+     "exists": true,
+     "final": "IOTA (technology)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "IOTA is an open-source distributed ledger and cryptocurrency designed for the Internet of things (IoT).",
+     "length": 49104
+    }
+   }
+  },
+  {
+   "coin": "XEM",
+   "tried": {
+    "NEM (cryptocurrency)": {
+     "exists": false,
+     "final": "NEM (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "NEM (blockchain)": {
+     "exists": false,
+     "final": "NEM (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "NEM (blockchain platform)": {
+     "exists": false,
+     "final": "NEM (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "New Economy Movement": {
+     "exists": true,
+     "final": "New Economy movement",
+     "via_redirect": true,
+     "disambiguation": true,
+     "first_sentence": "New Economy movement may refer to:",
+     "length": 286
+    }
+   }
+  },
+  {
+   "coin": "ZEC",
+   "tried": {
+    "Zcash": {
+     "exists": true,
+     "final": "Zcash",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Zcash is a privacy-focused cryptocurrency which features an encrypted ledger using zero-knowledge proofs.",
+     "length": 24174
+    }
+   }
+  },
+  {
+   "coin": "XTZ",
+   "tried": {
+    "Tezos": {
+     "exists": true,
+     "final": "Tezos",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Tezos is an open-source blockchain that can execute peer-to-peer transactions and serve as a platform for deploying smart contracts.",
+     "length": 18905
+    }
+   }
+  },
+  {
+   "coin": "DOGE",
+   "tried": {
+    "Dogecoin": {
+     "exists": true,
+     "final": "Dogecoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Dogecoin ( DOHJ-koyn or DOHZH-koyn, Abbreviation: DOGE; sign: \u00d0) is a cryptocurrency created by software engineers Billy Markus and Jackson Palmer, who decided to create a payment system as a joke, making fun of the wild speculation in cryptocurrencies at the time.",
+     "length": 68144
+    }
+   }
+  },
+  {
+   "coin": "VET",
+   "tried": {
+    "VeChain": {
+     "exists": false,
+     "final": "VeChain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "VeChain (blockchain)": {
+     "exists": false,
+     "final": "VeChain (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "VeChainThor": {
+     "exists": false,
+     "final": "VeChainThor",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Vechain": {
+     "exists": false,
+     "final": "Vechain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "LINK",
+   "tried": {
+    "Chainlink (blockchain)": {
+     "exists": true,
+     "final": "Chainlink (blockchain oracle)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Chainlink is a decentralized blockchain oracle network.",
+     "length": 11897
+    },
+    "Chainlink": {
+     "exists": true,
+     "final": "Chain-link fencing",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "A chain-link fence (also referred to as wire netting, wire-mesh fence, chain-wire fence, cyclone fence, hurricane fence, or diamond-mesh fence) is a type of woven fence usually made from galvanized or linear low-density polyethylene-coated steel wire.",
+     "length": 10613
+    }
+   }
+  },
+  {
+   "coin": "DOT",
+   "tried": {
+    "Polkadot (blockchain platform)": {
+     "exists": true,
+     "final": "Polkadot (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Polkadot is a decentralized, nominated proof-of-stake blockchain with smart contract functionality.",
+     "length": 14165
+    },
+    "Polkadot (cryptocurrency)": {
+     "exists": true,
+     "final": "Polkadot (blockchain platform)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Polkadot is a decentralized, nominated proof-of-stake blockchain with smart contract functionality.",
+     "length": 14165
+    },
+    "Polkadot (blockchain)": {
+     "exists": true,
+     "final": "Polkadot (blockchain platform)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Polkadot is a decentralized, nominated proof-of-stake blockchain with smart contract functionality.",
+     "length": 14165
+    }
+   }
+  },
+  {
+   "coin": "SOL",
+   "tried": {
+    "Solana (blockchain platform)": {
+     "exists": true,
+     "final": "Solana (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Solana is a public blockchain platform that uses a proof-of-stake consensus mechanism and provides smart contract functionality.",
+     "length": 22776
+    }
+   }
+  },
+  {
+   "coin": "AVAX",
+   "tried": {
+    "Avalanche (blockchain platform)": {
+     "exists": true,
+     "final": "Avalanche (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Avalanche is a public proof-of-stake blockchain platform for smart contracts and custom blockchains.",
+     "length": 26968
+    }
+   }
+  },
+  {
+   "coin": "POL",
+   "tried": {
+    "Polygon (blockchain)": {
+     "exists": true,
+     "final": "Polygon (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Polygon (formerly Matic Network) is a blockchain platform which aims to create a multi-chain blockchain system compatible with Ethereum.",
+     "length": 13548
+    }
+   }
+  },
+  {
+   "coin": "SHIB",
+   "tried": {
+    "Shiba Inu (cryptocurrency)": {
+     "exists": true,
+     "final": "Shiba Inu (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Shiba Inu token (ticker: SHIB) is a decentralized cryptocurrency created in August 2020 by an anonymous person or group using the pseudonym \"Ryoshi\".",
+     "length": 6555
+    }
+   }
+  },
+  {
+   "coin": "UNI",
+   "tried": {
+    "Uniswap": {
+     "exists": true,
+     "final": "Uniswap",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Uniswap is a decentralized cryptocurrency exchange protocol built on the Ethereum blockchain.",
+     "length": 14544
+    }
+   }
+  },
+  {
+   "coin": "ALGO",
+   "tried": {
+    "Algorand": {
+     "exists": true,
+     "final": "Algorand",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Algorand is a public blockchain platform that uses a proof-of-stake consensus mechanism and provides smart contract functionality.",
+     "length": 30703
+    }
+   }
+  },
+  {
+   "coin": "ATOM",
+   "tried": {
+    "Cosmos (blockchain)": {
+     "exists": false,
+     "final": "Cosmos (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Cosmos Network": {
+     "exists": false,
+     "final": "Cosmos Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Cosmos (cryptocurrency)": {
+     "exists": false,
+     "final": "Cosmos (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Cosmos (blockchain platform)": {
+     "exists": false,
+     "final": "Cosmos (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Cosmos Hub": {
+     "exists": false,
+     "final": "Cosmos Hub",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Cosmos (network)": {
+     "exists": true,
+     "final": "Cosmos (network)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Cosmos is a blockchain ledger software platform designed to enable the creation of application-specific, distributed ledgers that can communicate and transfer data across each other.",
+     "length": 8739
+    }
+   }
+  },
+  {
+   "coin": "FIL",
+   "tried": {
+    "Filecoin": {
+     "exists": true,
+     "final": "Filecoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Filecoin (\u2a0e) is a cryptocurrency intended to be a blockchain-based cooperative digital storage and data retrieval method.",
+     "length": 13178
+    }
+   }
+  },
+  {
+   "coin": "ICP",
+   "tried": {
+    "Internet Computer": {
+     "exists": false,
+     "final": "Internet Computer",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Internet Computer (blockchain)": {
+     "exists": false,
+     "final": "Internet Computer (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Internet Computer (blockchain platform)": {
+     "exists": false,
+     "final": "Internet Computer (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "DFINITY": {
+     "exists": false,
+     "final": "DFINITY",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Dfinity": {
+     "exists": false,
+     "final": "Dfinity",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "LUNA",
+   "tried": {
+    "Terra (blockchain)": {
+     "exists": true,
+     "final": "Terra (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Terra is a blockchain protocol and payment platform used for algorithmic stablecoins.",
+     "length": 43141
+    }
+   }
+  },
+  {
+   "coin": "HBAR",
+   "tried": {
+    "Hedera (distributed ledger)": {
+     "exists": true,
+     "final": "Hedera (distributed ledger)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Hedera Hashgraph, commonly known as Hedera, is a distributed ledger which uses a variant of proof of stake to reach consensus.",
+     "length": 10421
+    },
+    "Hedera Hashgraph": {
+     "exists": true,
+     "final": "Hedera (distributed ledger)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Hedera Hashgraph, commonly known as Hedera, is a distributed ledger which uses a variant of proof of stake to reach consensus.",
+     "length": 10421
+    },
+    "Hedera (cryptocurrency)": {
+     "exists": false,
+     "final": "Hedera (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "NEAR",
+   "tried": {
+    "Near Protocol": {
+     "exists": false,
+     "final": "Near Protocol",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "NEAR Protocol": {
+     "exists": true,
+     "final": "NEAR (blockchain platform)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "NEAR is a public blockchain platform that uses a proof-of-stake consensus mechanism and provides smart-contract functionality.",
+     "length": 8798
+    }
+   }
+  },
+  {
+   "coin": "TON",
+   "tried": {
+    "Toncoin": {
+     "exists": true,
+     "final": "TON (blockchain)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "The Open Network (TON), or simply TON Blockchain, is a public, decentralised layer-1 blockchain platform that employs the cryptocurrency Gram (ticker: TON) to support transactions and its decentralised-app ecosystem.",
+     "length": 4462
+    },
+    "TON (blockchain)": {
+     "exists": true,
+     "final": "TON (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "The Open Network (TON), or simply TON Blockchain, is a public, decentralised layer-1 blockchain platform that employs the cryptocurrency Gram (ticker: TON) to support transactions and its decentralised-app ecosystem.",
+     "length": 4462
+    },
+    "The Open Network": {
+     "exists": true,
+     "final": "TON (blockchain)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "The Open Network (TON), or simply TON Blockchain, is a public, decentralised layer-1 blockchain platform that employs the cryptocurrency Gram (ticker: TON) to support transactions and its decentralised-app ecosystem.",
+     "length": 4462
+    }
+   }
+  },
+  {
+   "coin": "APT",
+   "tried": {
+    "Aptos (blockchain)": {
+     "exists": false,
+     "final": "Aptos (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Aptos (cryptocurrency)": {
+     "exists": false,
+     "final": "Aptos (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Aptos (blockchain platform)": {
+     "exists": false,
+     "final": "Aptos (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Aptos Labs": {
+     "exists": true,
+     "final": "Aptos Labs",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Aptos Labs is a blockchain technology company headquartered in Palo Alto, California, known for developing the Aptos blockchain, a Layer-1 blockchain in the Web3 space.",
+     "length": 11006
+    }
+   }
+  },
+  {
+   "coin": "SUI",
+   "tried": {
+    "Sui (blockchain)": {
+     "exists": false,
+     "final": "Sui (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Sui (blockchain platform)": {
+     "exists": true,
+     "final": "Sui (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Sui is a Layer 1 blockchain developed by Mysten Labs, a company founded in September 2021 by former engineers from Meta Platforms' Diem project.",
+     "length": 4870
+    }
+   }
+  },
+  {
+   "coin": "PEPE",
+   "tried": {
+    "Pepe (cryptocurrency)": {
+     "exists": false,
+     "final": "Pepe (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Pepecoin": {
+     "exists": false,
+     "final": "Pepecoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Pepe (token)": {
+     "exists": false,
+     "final": "Pepe (token)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Pepe coin": {
+     "exists": false,
+     "final": "Pepe coin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "PEPE (cryptocurrency)": {
+     "exists": false,
+     "final": "PEPE (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "XNO",
+   "tried": {
+    "Nano (cryptocurrency)": {
+     "exists": true,
+     "final": "Nano (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Nano (Abbreviation: XNO) is a cryptocurrency characterized by a directed acyclic graph data structure and distributed ledger, making it possible for Nano to work without intermediaries.",
+     "length": 12330
+    }
+   }
+  },
+  {
+   "coin": "BAT",
+   "tried": {
+    "Basic Attention Token": {
+     "exists": true,
+     "final": "Brave (web browser)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Brave is a free and open-source web browser which was first released in 2016.",
+     "length": 36494
+    }
+   }
+  },
+  {
+   "coin": "WAVES",
+   "tried": {
+    "Waves (blockchain)": {
+     "exists": false,
+     "final": "Waves (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Waves Platform": {
+     "exists": false,
+     "final": "Waves Platform",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Waves (cryptocurrency)": {
+     "exists": false,
+     "final": "Waves (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Waves (blockchain platform)": {
+     "exists": false,
+     "final": "Waves (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "QTUM",
+   "tried": {
+    "Qtum": {
+     "exists": false,
+     "final": "Qtum",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Qtum (blockchain)": {
+     "exists": false,
+     "final": "Qtum (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "OMG",
+   "tried": {
+    "OMG Network": {
+     "exists": false,
+     "final": "OMG Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "OmiseGO": {
+     "exists": false,
+     "final": "OmiseGO",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ZIL",
+   "tried": {
+    "Zilliqa": {
+     "exists": false,
+     "final": "Zilliqa",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Zilliqa (blockchain)": {
+     "exists": false,
+     "final": "Zilliqa (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ONT",
+   "tried": {
+    "Ontology (blockchain)": {
+     "exists": false,
+     "final": "Ontology (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ICX",
+   "tried": {
+    "ICON (blockchain)": {
+     "exists": false,
+     "final": "ICON (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "ICON (cryptocurrency)": {
+     "exists": false,
+     "final": "ICON (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "THETA",
+   "tried": {
+    "Theta Network": {
+     "exists": false,
+     "final": "Theta Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "KSM",
+   "tried": {
+    "Kusama (blockchain)": {
+     "exists": false,
+     "final": "Kusama (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Kusama": {
+     "exists": true,
+     "final": "Yayoi Kusama",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Yayoi Kusama (Japanese: \u8349\u9593 \u5f4c\u751f, Hepburn: Kusama Yayoi; 22 March 1929 \u2013 14 August 2026) was a Japanese artist who worked primarily in sculpture and installation.",
+     "length": 137524
+    }
+   }
+  },
+  {
+   "coin": "AAVE",
+   "tried": {
+    "Aave": {
+     "exists": true,
+     "final": "Aave",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Aave is a decentralized finance protocol (DeFi) that enables the lending and borrowing of cryptocurrencies without the involvement of intermediary financial institutions.",
+     "length": 11177
+    }
+   }
+  },
+  {
+   "coin": "MKR",
+   "tried": {
+    "MakerDAO": {
+     "exists": false,
+     "final": "MakerDAO",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Sky (protocol)": {
+     "exists": false,
+     "final": "Sky (protocol)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "EGLD",
+   "tried": {
+    "MultiversX": {
+     "exists": false,
+     "final": "MultiversX",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Elrond": {
+     "exists": true,
+     "final": "Elrond",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Elrond Half-elven is a fictional character in J. R. R. Tolkien's Middle-earth legendarium.",
+     "length": 27980
+    },
+    "MultiversX (blockchain)": {
+     "exists": false,
+     "final": "MultiversX (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Elrond (blockchain)": {
+     "exists": false,
+     "final": "Elrond (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Elrond Network": {
+     "exists": false,
+     "final": "Elrond Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "HNT",
+   "tried": {
+    "Helium Network": {
+     "exists": true,
+     "final": "Helium Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "The Helium Network is a wireless system composed of two distinct networks: one for Internet of things (IoT) devices using LoRaWAN and another for mobile phone coverage using Wi-Fi hotspots.",
+     "length": 10793
+    },
+    "Helium (blockchain)": {
+     "exists": false,
+     "final": "Helium (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "WLD",
+   "tried": {
+    "World (blockchain)": {
+     "exists": true,
+     "final": "World (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "World, also known as World Network, is a humanity verification project and financial network.",
+     "length": 39985
+    },
+    "Worldcoin": {
+     "exists": true,
+     "final": "World (blockchain)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "World, also known as World Network, is a humanity verification project and financial network.",
+     "length": 39985
+    }
+   }
+  },
+  {
+   "coin": "ARB",
+   "tried": {
+    "Arbitrum": {
+     "exists": false,
+     "final": "Arbitrum",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Arbitrum (blockchain)": {
+     "exists": false,
+     "final": "Arbitrum (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Arbitrum One": {
+     "exists": false,
+     "final": "Arbitrum One",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "OP",
+   "tried": {
+    "Optimism (blockchain)": {
+     "exists": true,
+     "final": "Ethereum",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Ethereum is a decentralized blockchain with smart contract functionality.",
+     "length": 87543
+    },
+    "OP Mainnet": {
+     "exists": false,
+     "final": "OP Mainnet",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Optimism (Ethereum)": {
+     "exists": false,
+     "final": "Optimism (Ethereum)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "OP Stack": {
+     "exists": false,
+     "final": "OP Stack",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "GRT",
+   "tried": {
+    "The Graph (blockchain)": {
+     "exists": false,
+     "final": "The Graph (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "The Graph": {
+     "exists": true,
+     "final": "The Graph",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "The Graph is an open-source, decentralized protocol that powers the indexing and querying of blockchain data.",
+     "length": 14356
+    }
+   }
+  },
+  {
+   "coin": "CHZ",
+   "tried": {
+    "Chiliz": {
+     "exists": true,
+     "final": "Chiliz",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Chiliz is a blockchain platform developed by Maltese-based sports company Mediarex.",
+     "length": 6437
+    }
+   }
+  },
+  {
+   "coin": "FET",
+   "tried": {
+    "Fetch.ai": {
+     "exists": false,
+     "final": "Fetch.ai",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "RENDER",
+   "tried": {
+    "Render Network": {
+     "exists": false,
+     "final": "Render Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Render (cryptocurrency)": {
+     "exists": false,
+     "final": "Render (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Render Token": {
+     "exists": false,
+     "final": "Render Token",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "INJ",
+   "tried": {
+    "Injective (blockchain)": {
+     "exists": true,
+     "final": "Injective (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Injective (INJ) is a blockchain optimized for Web3 finance.",
+     "length": 3021
+    },
+    "Injective Protocol": {
+     "exists": false,
+     "final": "Injective Protocol",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "STX",
+   "tried": {
+    "Stacks (blockchain)": {
+     "exists": false,
+     "final": "Stacks (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Stacks (cryptocurrency)": {
+     "exists": false,
+     "final": "Stacks (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Stacks blockchain": {
+     "exists": true,
+     "final": "Stacks blockchain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Stacks, formerly Blockstack, is a Bitcoin layer-2 blockchain.",
+     "length": 5571
+    }
+   }
+  },
+  {
+   "coin": "TAO",
+   "tried": {
+    "Bittensor": {
+     "exists": false,
+     "final": "Bittensor",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Bittensor (blockchain)": {
+     "exists": false,
+     "final": "Bittensor (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "FTM",
+   "tried": {
+    "Fantom (blockchain)": {
+     "exists": false,
+     "final": "Fantom (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Fantom (cryptocurrency)": {
+     "exists": false,
+     "final": "Fantom (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Sonic (blockchain)": {
+     "exists": false,
+     "final": "Sonic (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Fantom (blockchain platform)": {
+     "exists": false,
+     "final": "Fantom (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "FLOW",
+   "tried": {
+    "Flow (blockchain)": {
+     "exists": false,
+     "final": "Flow (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Flow (blockchain platform)": {
+     "exists": false,
+     "final": "Flow (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "DGB",
+   "tried": {
+    "DigiByte": {
+     "exists": false,
+     "final": "DigiByte",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "RVN",
+   "tried": {
+    "Ravencoin": {
+     "exists": false,
+     "final": "Ravencoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "XVG",
+   "tried": {
+    "Verge (cryptocurrency)": {
+     "exists": true,
+     "final": "Verge (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Verge Currency is a decentralized open-source cryptocurrency which offers various levels of private transactions.",
+     "length": 5340
+    },
+    "Verge Currency": {
+     "exists": false,
+     "final": "Verge Currency",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "SC",
+   "tried": {
+    "Siacoin": {
+     "exists": false,
+     "final": "Siacoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Sia (network)": {
+     "exists": false,
+     "final": "Sia (network)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "STEEM",
+   "tried": {
+    "Steem (blockchain)": {
+     "exists": false,
+     "final": "Steem (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Steem": {
+     "exists": true,
+     "final": "Steem",
+     "via_redirect": false,
+     "disambiguation": true,
+     "first_sentence": "Steem may refer to:",
+     "length": 155
+    }
+   }
+  },
+  {
+   "coin": "LSK",
+   "tried": {
+    "Lisk": {
+     "exists": true,
+     "final": "Lisk",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Lisk is a surname.",
+     "length": 490
+    }
+   }
+  },
+  {
+   "coin": "BTT",
+   "tried": {
+    "BitTorrent (token)": {
+     "exists": false,
+     "final": "BitTorrent (token)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "BitTorrent Token": {
+     "exists": false,
+     "final": "BitTorrent Token",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "HOT",
+   "tried": {
+    "Holochain": {
+     "exists": false,
+     "final": "Holochain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Holo (cryptocurrency)": {
+     "exists": false,
+     "final": "Holo (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ZRX",
+   "tried": {
+    "0x (decentralized exchange infrastructure)": {
+     "exists": false,
+     "final": "0x (decentralized exchange infrastructure)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "0x Protocol": {
+     "exists": false,
+     "final": "0x Protocol",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "COMP",
+   "tried": {
+    "Compound (finance)": {
+     "exists": false,
+     "final": "Compound (finance)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Compound (cryptocurrency)": {
+     "exists": false,
+     "final": "Compound (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "SNX",
+   "tried": {
+    "Synthetix": {
+     "exists": false,
+     "final": "Synthetix",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "CRV",
+   "tried": {
+    "Curve Finance": {
+     "exists": false,
+     "final": "Curve Finance",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "SUSHI",
+   "tried": {
+    "SushiSwap": {
+     "exists": false,
+     "final": "SushiSwap",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "YFI",
+   "tried": {
+    "Yearn Finance": {
+     "exists": false,
+     "final": "Yearn Finance",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Yearn.finance": {
+     "exists": false,
+     "final": "Yearn.finance",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "CAKE",
+   "tried": {
+    "PancakeSwap": {
+     "exists": true,
+     "final": "PancakeSwap",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "PancakeSwap is a decentralized exchange (DEX) built on multiple blockchains.",
+     "length": 5394
+    }
+   }
+  },
+  {
+   "coin": "KAVA",
+   "tried": {
+    "Kava (blockchain)": {
+     "exists": false,
+     "final": "Kava (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "CELO",
+   "tried": {
+    "Celo (blockchain)": {
+     "exists": false,
+     "final": "Celo (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Celo": {
+     "exists": true,
+     "final": "Celo",
+     "via_redirect": false,
+     "disambiguation": true,
+     "first_sentence": "Celo may refer to:",
+     "length": 489
+    }
+   }
+  },
+  {
+   "coin": "MINA",
+   "tried": {
+    "Mina Protocol": {
+     "exists": false,
+     "final": "Mina Protocol",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Mina (blockchain)": {
+     "exists": false,
+     "final": "Mina (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ENS",
+   "tried": {
+    "Ethereum Name Service": {
+     "exists": false,
+     "final": "Ethereum Name Service",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "APE",
+   "tried": {
+    "ApeCoin": {
+     "exists": false,
+     "final": "ApeCoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "BONK",
+   "tried": {
+    "Bonk (cryptocurrency)": {
+     "exists": false,
+     "final": "Bonk (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "WIF",
+   "tried": {
+    "Dogwifhat": {
+     "exists": true,
+     "final": "Meme coin",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "A meme coin (also spelled memecoin) is a cryptocurrency that originated from an internet meme or has some other humorous characteristic.",
+     "length": 28928
+    }
+   }
+  },
+  {
+   "coin": "FLOKI",
+   "tried": {
+    "Floki (cryptocurrency)": {
+     "exists": false,
+     "final": "Floki (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Floki Inu": {
+     "exists": true,
+     "final": "Meme coin",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "A meme coin (also spelled memecoin) is a cryptocurrency that originated from an internet meme or has some other humorous characteristic.",
+     "length": 28928
+    }
+   }
+  },
+  {
+   "coin": "TRUMP",
+   "tried": {
+    "$Trump": {
+     "exists": true,
+     "final": "$Trump",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "$Trump (stylized in all caps) is a meme coin cryptocurrency associated with United States president Donald Trump, hosted on the Solana blockchain.",
+     "length": 49797
+    },
+    "Official Trump (cryptocurrency)": {
+     "exists": false,
+     "final": "Official Trump (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "$TRUMP": {
+     "exists": true,
+     "final": "$Trump",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "$Trump (stylized in all caps) is a meme coin cryptocurrency associated with United States president Donald Trump, hosted on the Solana blockchain.",
+     "length": 49797
+    }
+   }
+  },
+  {
+   "coin": "HYPE",
+   "tried": {
+    "Hyperliquid": {
+     "exists": false,
+     "final": "Hyperliquid",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Hyperliquid (exchange)": {
+     "exists": false,
+     "final": "Hyperliquid (exchange)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Hyperliquid (blockchain)": {
+     "exists": false,
+     "final": "Hyperliquid (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ENA",
+   "tried": {
+    "Ethena": {
+     "exists": false,
+     "final": "Ethena",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "SEI",
+   "tried": {
+    "Sei (blockchain)": {
+     "exists": false,
+     "final": "Sei (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "TIA",
+   "tried": {
+    "Celestia (blockchain)": {
+     "exists": false,
+     "final": "Celestia (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "IMX",
+   "tried": {
+    "Immutable X": {
+     "exists": false,
+     "final": "Immutable X",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "LDO",
+   "tried": {
+    "Lido Finance": {
+     "exists": false,
+     "final": "Lido Finance",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Lido DAO": {
+     "exists": false,
+     "final": "Lido DAO",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "MANA",
+   "tried": {
+    "Decentraland": {
+     "exists": true,
+     "final": "Decentraland",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Decentraland is a 3D virtual world platform.",
+     "length": 18310
+    }
+   }
+  },
+  {
+   "coin": "SAND",
+   "tried": {
+    "The Sandbox (video game)": {
+     "exists": true,
+     "final": "Sandbox (disambiguation)",
+     "via_redirect": true,
+     "disambiguation": true,
+     "first_sentence": "A sandbox is a wide, shallow playground construction to hold sand, often made of wood or plastic.",
+     "length": 3936
+    },
+    "The Sandbox": {
+     "exists": true,
+     "final": "Sandbox (disambiguation)",
+     "via_redirect": true,
+     "disambiguation": true,
+     "first_sentence": "A sandbox is a wide, shallow playground construction to hold sand, often made of wood or plastic.",
+     "length": 3936
+    }
+   }
+  },
+  {
+   "coin": "AXS",
+   "tried": {
+    "Axie Infinity": {
+     "exists": true,
+     "final": "Axie Infinity",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Axie Infinity is a blockchain game developed by Vietnamese studio Sky Mavis in 2018, known for its in-game economy which uses Ethereum-based cryptocurrencies.",
+     "length": 38341
+    }
+   }
+  },
+  {
+   "coin": "GALA",
+   "tried": {
+    "Gala Games": {
+     "exists": false,
+     "final": "Gala Games",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ENJ",
+   "tried": {
+    "Enjin": {
+     "exists": true,
+     "final": "Enjin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Enjin (\u30a8\u30f3\u30b8\u30f3; formerly \u5186\u795e), stylized in all caps, is a Japanese boy band consisting of eight former Produce 101 Japan contestants.",
+     "length": 7630
+    }
+   }
+  },
+  {
+   "coin": "FTT",
+   "tried": {
+    "FTX Token": {
+     "exists": false,
+     "final": "FTX Token",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "FTT (cryptocurrency)": {
+     "exists": false,
+     "final": "FTT (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "XEC",
+   "tried": {
+    "ECash (cryptocurrency)": {
+     "exists": false,
+     "final": "ECash (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "DCR",
+   "tried": {
+    "Decred": {
+     "exists": false,
+     "final": "Decred",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "BTG",
+   "tried": {
+    "Bitcoin Gold": {
+     "exists": true,
+     "final": "Bitcoin Gold",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Bitcoin Gold (BTG) is a cryptocurrency which was created as a hard fork of bitcoin.",
+     "length": 7915
+    }
+   }
+  },
+  {
+   "coin": "NOT",
+   "tried": {
+    "Notcoin": {
+     "exists": false,
+     "final": "Notcoin",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "JUP",
+   "tried": {
+    "Jupiter Exchange": {
+     "exists": false,
+     "final": "Jupiter Exchange",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ONDO",
+   "tried": {
+    "Ondo Finance": {
+     "exists": false,
+     "final": "Ondo Finance",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "VIRTUAL",
+   "tried": {
+    "Virtuals Protocol": {
+     "exists": false,
+     "final": "Virtuals Protocol",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "KAIA",
+   "tried": {
+    "Klaytn": {
+     "exists": false,
+     "final": "Klaytn",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Kaia (blockchain)": {
+     "exists": false,
+     "final": "Kaia (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Klaytn (blockchain)": {
+     "exists": false,
+     "final": "Klaytn (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Kaia (blockchain platform)": {
+     "exists": false,
+     "final": "Kaia (blockchain platform)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ONE",
+   "tried": {
+    "Harmony (blockchain)": {
+     "exists": false,
+     "final": "Harmony (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Harmony One": {
+     "exists": false,
+     "final": "Harmony One",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "AR",
+   "tried": {
+    "Arweave": {
+     "exists": true,
+     "final": "Odysee",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Odysee is an American video hosting platform which uses a combination of decentralized servers and the LBRY blockchain.",
+     "length": 11693
+    },
+    "Arweave (blockchain)": {
+     "exists": false,
+     "final": "Arweave (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "QNT",
+   "tried": {
+    "Quant Network": {
+     "exists": false,
+     "final": "Quant Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "CFX",
+   "tried": {
+    "Conflux Network": {
+     "exists": false,
+     "final": "Conflux Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Conflux (blockchain)": {
+     "exists": false,
+     "final": "Conflux (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ROSE",
+   "tried": {
+    "Oasis Network": {
+     "exists": true,
+     "final": "KNYD",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "KNYD (90.5 FM), known as the Oasis Network, is a radio station licensed to Broken Arrow, Oklahoma, United States, serving the Tulsa metropolitan area.",
+     "length": 6859
+    }
+   }
+  },
+  {
+   "coin": "KNC",
+   "tried": {
+    "Kyber Network": {
+     "exists": false,
+     "final": "Kyber Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "BNT",
+   "tried": {
+    "Bancor": {
+     "exists": true,
+     "final": "Bancor",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "The bancor was a supranational currency that John Maynard Keynes and E. F. Schumacher conceptualised in the years 1940 to 1942 and which the United Kingdom proposed to introduce after World War II. The name was inspired by the French banque or ('bank gold').",
+     "length": 11205
+    }
+   }
+  },
+  {
+   "coin": "LRC",
+   "tried": {
+    "Loopring": {
+     "exists": false,
+     "final": "Loopring",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "GLM",
+   "tried": {
+    "Golem (software)": {
+     "exists": false,
+     "final": "Golem (software)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Golem Network": {
+     "exists": false,
+     "final": "Golem Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "REP",
+   "tried": {
+    "Augur (software)": {
+     "exists": true,
+     "final": "Augur (software)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Augur is a decentralized prediction market platform built on the Ethereum blockchain.",
+     "length": 9618
+    },
+    "Augur (prediction market)": {
+     "exists": false,
+     "final": "Augur (prediction market)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "SNT",
+   "tried": {
+    "Status (software)": {
+     "exists": false,
+     "final": "Status (software)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "KMD",
+   "tried": {
+    "Komodo (cryptocurrency)": {
+     "exists": false,
+     "final": "Komodo (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Komodo Platform": {
+     "exists": false,
+     "final": "Komodo Platform",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ARK",
+   "tried": {
+    "Ark (cryptocurrency)": {
+     "exists": false,
+     "final": "Ark (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "BTS",
+   "tried": {
+    "BitShares": {
+     "exists": false,
+     "final": "BitShares",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "STRAX",
+   "tried": {
+    "Stratis (blockchain)": {
+     "exists": false,
+     "final": "Stratis (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Stratis": {
+     "exists": true,
+     "final": "Stratis",
+     "via_redirect": false,
+     "disambiguation": true,
+     "first_sentence": "Stratis may refer to:",
+     "length": 1132
+    }
+   }
+  },
+  {
+   "coin": "ARDR",
+   "tried": {
+    "Ardor (blockchain)": {
+     "exists": false,
+     "final": "Ardor (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "PIVX",
+   "tried": {
+    "PIVX": {
+     "exists": false,
+     "final": "PIVX",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "RUNE",
+   "tried": {
+    "THORChain": {
+     "exists": false,
+     "final": "THORChain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "THORChain (blockchain)": {
+     "exists": false,
+     "final": "THORChain (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ZEN",
+   "tried": {
+    "Horizen": {
+     "exists": true,
+     "final": "Horizon",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Most commonly, the horizon is the border between the surface of a celestial body and its sky when viewed from the perspective of an observer on or above the surface of the celestial body.",
+     "length": 29317
+    },
+    "ZenCash": {
+     "exists": false,
+     "final": "ZenCash",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "CKB",
+   "tried": {
+    "Nervos Network": {
+     "exists": false,
+     "final": "Nervos Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "IOST",
+   "tried": {
+    "IOST": {
+     "exists": false,
+     "final": "IOST",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "FIRO",
+   "tried": {
+    "Firo (cryptocurrency)": {
+     "exists": true,
+     "final": "Firo (cryptocurrency)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Firo, formerly known as Zcoin, is a cryptocurrency aimed at using cryptography to provide better privacy for its users compared to other cryptocurrencies such as Bitcoin.",
+     "length": 37047
+    },
+    "Zcoin": {
+     "exists": true,
+     "final": "Firo (cryptocurrency)",
+     "via_redirect": true,
+     "disambiguation": false,
+     "first_sentence": "Firo, formerly known as Zcoin, is a cryptocurrency aimed at using cryptography to provide better privacy for its users compared to other cryptocurrencies such as Bitcoin.",
+     "length": 37047
+    }
+   }
+  },
+  {
+   "coin": "LPT",
+   "tried": {
+    "Livepeer": {
+     "exists": false,
+     "final": "Livepeer",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ASTR",
+   "tried": {
+    "Astar Network": {
+     "exists": true,
+     "final": "Astar Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Astar Network is a blockchain that aims to become Polkadot's \"smart contract hub\" and serves as a parachain for Polkadot.",
+     "length": 4489
+    }
+   }
+  },
+  {
+   "coin": "PYTH",
+   "tried": {
+    "Pyth Network": {
+     "exists": true,
+     "final": "Pyth Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "Pyth Network is a decentralized market data network that aggregates real-time price feeds and market data directly from financial institutions, trading firms, exchanges, and market makers.",
+     "length": 5050
+    }
+   }
+  },
+  {
+   "coin": "STRK",
+   "tried": {
+    "Starknet": {
+     "exists": false,
+     "final": "Starknet",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "ZK",
+   "tried": {
+    "ZKsync": {
+     "exists": false,
+     "final": "ZKsync",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "MANTRA",
+   "tried": {
+    "Mantra (blockchain)": {
+     "exists": false,
+     "final": "Mantra (blockchain)",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "Mantra Chain": {
+     "exists": false,
+     "final": "Mantra Chain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "GMT",
+   "tried": {
+    "STEPN": {
+     "exists": false,
+     "final": "STEPN",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "1INCH",
+   "tried": {
+    "1inch Network": {
+     "exists": false,
+     "final": "1inch Network",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    },
+    "1inch": {
+     "exists": false,
+     "final": "1inch",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  },
+  {
+   "coin": "WAN",
+   "tried": {
+    "Wanchain": {
+     "exists": false,
+     "final": "Wanchain",
+     "via_redirect": false,
+     "disambiguation": false,
+     "first_sentence": "",
+     "length": null
+    }
+   }
+  }
+ ]
+}
