@@ -44,6 +44,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 ## 2. Where things stand
 
+- Dec 1: ROUND 8'S DEADCEF READ (research/quant/round8/deadcef/RESULTS.md; plan 1347647 before any download): THE DEAD FUNDS CAN'T BE PRICED WITH FREE DATA. 219 CEFs died in 2017-2026 (~28% of the test's fund-months); 0 of 13,649 dead-fund months have both a price and a NAV (27 energy funds: 0 of 1,809). Nasdaq and Yahoo drop a fund's price history within weeks of delisting (NAVs last a little longer); www.sec.gov refuses the generic client; the Wayback Machine cut connections. Rule 3 stays at +9.41% / +4.60% (ex-energy +5.54% / +4.08%) with the survivor doubt open, direction unknown. The only clean fix is forward: record every fund's month-end price and NAV, dead funds included.
 - Dec 1 (afternoon, owner): "finish the 12 subagents that are working and any ideas left on the list then we will call it there for the day." The last backtestable queue items (30, 72, 73) were launched; 16 agents running. Left for the owner, not launched: forward recorders and owner's-yes items (8, 26, 34, 39, 43, 46, 49, 52) and the pending paper-log question for shortnew.
 - Dec 1: ROUND 8'S TOKENYIELD READ (research/quant/round8/tokenyield/RESULTS.md; squash-merged; plan 0d94016 before any price; amendments A1-A2 after seeing first fit results, before any test number; frozen f60e666; test Dec 2024 - Nov 2026; k 5, bar P < 0.01): NOTHING PASSED. $2,000 in the top 5 holder-yield payers -> $344; top 10 $314; equal mix of ~64 eligible $281; BTC $1,233; SOL $609. Least net dilution closest ($643; beat the mix P 0.021, lost to BTC P 0.80). Real holder yield is rare (47 of 106 ever paid; typical 0.7% a year; THE ~15%, GMX ~12%, CVX ~10%). HYPE and ETH untestable (no keyless supply history). Market cap = Binance close x DefiLlama's modelled supply (CoinGecko free history refuses > 365 days).
 - Dec 1: ROUND 8'S AUCTIONS READ (research/quant/round8/auctions/RESULTS.md; plan c509d0c before any price; fit 2003-2018 frozen 832d47c; scoring script 7a2ce74 run once 03:24 UTC on Jan 2019 - Nov 2026; k 5, bar P < 0.01 vs the fund, T-bills and random timing): NOTHING PASSED. Best: IEF for 5 days after every note/bond auction, T-bills otherwise: $2,000 -> $2,454 (+2.6% a year) vs IEF $2,137 and T-bills $2,492; beat random timing (P 0.0055) but not the fund (P 0.054) or T-bills (P 0.50). The pre-auction dip remains; the after-minus-before swing halved (+0.18%, t 4.4, in 2003-2018; +0.08%, t 1.6, since 2019). 24-48 switches a year; $1 commissions make every rule lose. Power: the paper's effect size passed 0 of 100 simulations. Random-days null fixed by amendment after the self-test showed false alarms.
@@ -569,7 +570,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     SOL borrowed, looped 2-5x) vs plain JitoSOL, after borrow-rate spikes, fees and liquidation risk.
 48. (LAUNCHED Dec 1 as round8/bdc/) An independent check of the CEF discount finding: business development companies
     (BDCs) bought at the widest price/NAV discounts (quarterly NAV from SEC XBRL company facts), vs their basket and SPY.
-49. (HELD Dec 1: the fair version lagged SPY; revisit after round8/deadcef) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
+49. (REGISTERING Dec 1 in research/forward/ as a monthly recorder of every CEF's price and NAV, dead funds kept: round8/deadcef showed the data vanishes within weeks) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
     and their prices/NAVs; no money.
 50. (LAUNCHED Dec 1 as round8/cefevents/) CEF discount-closing events as a check on round8/cef: tender offers,
     rights offerings, open-ending/liquidation and activist settlements (SEC filings), and the price path around them.
@@ -611,7 +612,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     Google searches), with Binance prices.
 67. (LAUNCHED Dec 1 as round8/shortxv/) The faster check of shortnew: its frozen rule 1 on other exchanges' new perp
     listings (Bybit, OKX, Hyperliquid; coins not on Binance within 60 days), 2023 - Oct 16, 2026.
-68. (LAUNCHED Dec 1 as round8/deadcef/) round8/cef's survivorship gap: find keyless price and NAV history for the
+68. (DONE Dec 1: not possible with free data; round8/deadcef/) round8/cef's survivorship gap: find keyless price and NAV history for the
     closed-end funds that died in 2017-2026 (the ~22 pipeline funds first) and re-run rule 3 with them, post-hoc.
 69. (LAUNCHED Dec 1 as round8/activist/) Activist 13D filings (Brav, Jiang, Partnoy & Thomas 2008): buy the target after the SEC filing is public (EDGAR
     full-text search, keyless), after costs vs SPY; mind targets later acquired or delisted (survivorship).
