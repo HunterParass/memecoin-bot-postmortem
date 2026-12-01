@@ -1,0 +1,389 @@
+{
+ "bad_prints": 0,
+ "big_moves": [
+  [
+   "AMZA",
+   20200309
+  ],
+  [
+   "CNBS",
+   20241230
+  ],
+  [
+   "CNBS",
+   20251212
+  ],
+  [
+   "IEZ",
+   20200309
+  ],
+  [
+   "MLPA",
+   20200309
+  ],
+  [
+   "MSOS",
+   20251212
+  ],
+  [
+   "OIH",
+   20200309
+  ],
+  [
+   "PSCE",
+   20200309
+  ],
+  [
+   "PSIL",
+   20241015
+  ],
+  [
+   "TPZ",
+   20200318
+  ],
+  [
+   "WEED",
+   20241106
+  ],
+  [
+   "WEED",
+   20251212
+  ],
+  [
+   "XES",
+   20200309
+  ],
+  [
+   "XOP",
+   20200309
+  ],
+  [
+   "XOVR",
+   20211221
+  ],
+  [
+   "MJ",
+   20251212
+  ]
+ ],
+ "calendar": [
+  20070103,
+  20261130,
+  5009
+ ],
+ "closed_candidates": 179,
+ "closed_candidates_by_kind": {
+  "broad": 115,
+  "specialized": 64
+ },
+ "closed_from_yahoo": [],
+ "closed_recovered": 0,
+ "closed_rejected": [
+  "ACT",
+  "AIRL",
+  "AMCA",
+  "AND",
+  "BELT",
+  "BFIT",
+  "BICK",
+  "BJK",
+  "BKIV",
+  "BKWO",
+  "BLCN",
+  "BLLD",
+  "BTEC",
+  "CACG",
+  "CFGE",
+  "CLRG",
+  "CNCR",
+  "CSML",
+  "CZAR",
+  "DBIZ",
+  "DBSC",
+  "DEF",
+  "DMAT",
+  "DVAL",
+  "DVP",
+  "DWAQ",
+  "DWLV",
+  "DWMC",
+  "DWPP",
+  "DYNI",
+  "EDOC",
+  "EPRO",
+  "ERW",
+  "EWRI",
+  "EWRM",
+  "EWRS",
+  "EXT",
+  "EZY",
+  "FDFF",
+  "FDIF",
+  "FIA",
+  "FLM",
+  "FMED",
+  "FMET",
+  "FMK",
+  "FONE",
+  "FTXD",
+  "FTY",
+  "FVL",
+  "FWDD",
+  "GENY",
+  "GFGF",
+  "GNRX",
+  "GURX",
+  "GVT",
+  "GXTG",
+  "HUSE",
+  "HWAY",
+  "IBLN",
+  "IELG",
+  "IESM",
+  "IFNA",
+  "IGN",
+  "INFR",
+  "ITF",
+  "IVEG",
+  "IWTR",
+  "JKD",
+  "JKJ",
+  "JKL",
+  "JUNR",
+  "KBWC",
+  "KBWI",
+  "KBWR",
+  "KLD",
+  "KME",
+  "KOL",
+  "KRMA",
+  "LGCF",
+  "LIVR",
+  "LNGR",
+  "MDCP",
+  "MLPJ",
+  "MNTL",
+  "MTK",
+  "NASH",
+  "NFO",
+  "NSCR",
+  "NYCC",
+  "NZUS",
+  "OCTA",
+  "OLD",
+  "ONEF",
+  "ONEK",
+  "ORG",
+  "PBS",
+  "PEK",
+  "PERM",
+  "PMOM",
+  "PMPT",
+  "PMR",
+  "PSET",
+  "PSJ",
+  "PTEC",
+  "PUW",
+  "PWC",
+  "PXLC",
+  "PXLG",
+  "PXLV",
+  "PXMC",
+  "PXMG",
+  "PXMV",
+  "PXQ",
+  "PXSC",
+  "PXSG",
+  "PXSV",
+  "PZD",
+  "PZI",
+  "QDYN",
+  "QQJG",
+  "QQQN",
+  "RAYS",
+  "RCD",
+  "REAI",
+  "RGI",
+  "RHS",
+  "RKNG",
+  "RNDV",
+  "RNEW",
+  "RNLC",
+  "RNMC",
+  "RNSC",
+  "ROOF",
+  "RORO",
+  "RSCO",
+  "RTM",
+  "RWG",
+  "RWV",
+  "RWW",
+  "RYE",
+  "RYF",
+  "RYH",
+  "RYJ",
+  "RYT",
+  "RYU",
+  "SCTO",
+  "SIXG",
+  "SLIM",
+  "SLY",
+  "SMCF",
+  "SOIL",
+  "SPC",
+  "SUBD",
+  "SWIN",
+  "SYE",
+  "SYG",
+  "SYV",
+  "THRK",
+  "TOFR",
+  "TTFS",
+  "TUSA",
+  "TWOK",
+  "TXSS",
+  "UDBI",
+  "USCF",
+  "USLB",
+  "USRD",
+  "UTLT",
+  "VALX",
+  "VETS",
+  "VIXI",
+  "VMOT",
+  "WBND",
+  "WMCR",
+  "WNDY",
+  "WREI",
+  "YLCO",
+  "YPRO",
+  "ZFZZT"
+ ],
+ "closed_rejected_n": 179,
+ "div_factor_capped": 43,
+ "launches_by_year": {
+  "2008": {
+   "broad": 3,
+   "sector": 3,
+   "thematic": 3
+  },
+  "2009": {
+   "broad": 10,
+   "sector": 2,
+   "thematic": 2
+  },
+  "2010": {
+   "broad": 18,
+   "sector": 15,
+   "thematic": 2
+  },
+  "2011": {
+   "broad": 16,
+   "sector": 11,
+   "thematic": 3
+  },
+  "2012": {
+   "broad": 9,
+   "sector": 3,
+   "thematic": 3
+  },
+  "2013": {
+   "broad": 19,
+   "sector": 9,
+   "thematic": 3
+  },
+  "2014": {
+   "broad": 8,
+   "sector": 4,
+   "thematic": 8
+  },
+  "2015": {
+   "broad": 29,
+   "sector": 10,
+   "thematic": 4
+  },
+  "2016": {
+   "broad": 34,
+   "sector": 8,
+   "thematic": 14
+  },
+  "2017": {
+   "broad": 41,
+   "sector": 4,
+   "thematic": 7
+  },
+  "2018": {
+   "broad": 37,
+   "sector": 7,
+   "thematic": 18
+  },
+  "2019": {
+   "broad": 43,
+   "sector": 4,
+   "thematic": 20
+  },
+  "2020": {
+   "broad": 57,
+   "sector": 4,
+   "thematic": 12
+  },
+  "2021": {
+   "broad": 68,
+   "sector": 11,
+   "thematic": 28
+  },
+  "2022": {
+   "broad": 80,
+   "sector": 13,
+   "thematic": 20
+  },
+  "2023": {
+   "broad": 101,
+   "sector": 18,
+   "thematic": 25
+  },
+  "2024": {
+   "broad": 120,
+   "sector": 13,
+   "thematic": 18
+  },
+  "2025": {
+   "broad": 154,
+   "sector": 21,
+   "thematic": 29
+  }
+ },
+ "launches_closed": 0,
+ "launches_no_dividend_data": 0,
+ "live_candidates": 1856,
+ "live_without_nasdaq_prices": [
+  "ACMG",
+  "CTAG",
+  "FIFT",
+  "NICO",
+  "PWRX",
+  "TXS",
+  "VBNB",
+  "Z01ACE9",
+  "Z2C4E6F",
+  "ZAF04C3"
+ ],
+ "no_dividend_data": [
+  "RADD"
+ ],
+ "no_dividend_data_n": 1,
+ "sa_close_mismatch_months": 395,
+ "sa_close_mismatch_share": 0.0035654968226458694,
+ "sa_close_months_compared": 110784,
+ "series_cut_at_gap": 1,
+ "stockanalysis_codes": {
+  "200": 1860,
+  "400": 1,
+  "404": 3
+ },
+ "yahoo_codes": {
+  "200": 28,
+  "404": 156
+ },
+ "zero_volume_lead_days": 270
+}

@@ -13,7 +13,7 @@ import re
 # ---- step 1: what is dropped (order matters only for the reason recorded) ----
 
 LEVERAGED = [r"\b-?\d(\.\d+)?x\b", r"\bultra", r"\bshort\b", r"\binverse\b", r"\bbear\b", r"\bbull\b",
-             r"\bleveraged?\b", r"\bdaily\b", r"\bmax\b", r"\bmicrosectors\b"]
+             r"\bleveraged?\b", r"\bdaily\b", r"\bmax\b", r"\bmicrosectors\b", r"\bstkd\b"]
 OPTIONS = [r"\boptions?\b", r"covered call", r"buy-?write", r"premium income", r"\bbuffer", r"defined outcome",
            r"\bfloor\b", r"\baccelerated\b", r"\bbarrier\b", r"autocall", r"\bhedged?\b", r"tail risk",
            r"\bprotect", r"hedged\b", r"\benhanced income\b", r"income advantage", r"income edge", r"\bblast\b", r"\bweeklypay\b", r"\bcollar\b", r"\bboosted\b", r"\byieldmax\b", r"\bput ?write\b",
@@ -31,13 +31,14 @@ NONEQUITY = [r"\bbonds?\b", r"\btreasur(y|ies)\b", r"\bt-bills?\b", r"\bmunicipa
              r"\bincome opportunit", r"\bclo\b", r"\babs\b", r"\bsecuritized\b", r"\bsovereign\b(?!')", r"\bgovernment\b",
              r"(?<!equity )(?<!dividend )(?<!dividend & )\bincome\b", r"tax-exempt", r"\bladder\b", r"\b20[2-6]\d\b",
              r"inflation expectations", r"breakeven", r"inflation-linked", r"(?<!dividend )(?<!shareholder )\byield\b",
-             r"yield(max|boost|shares)", r"nestyield", r"\bbdcs?\b", r"carbon (allowances?|credits?|strategy)"]
+             r"yield(max|boost|shares)", r"nestyield", r"\bbdcs?\b", r"carbon (allowances?|credits?|strategy)",
+             r"interest rate", r"beneficial interest", r"^ common units ", r"\bbitwise 10\b"]
 VOL = r"\bvolatility\b"
 VOL_OK = r"(low|minimum|min|lower)[ -]vol"
 HIGH_YIELD = r"high[- ]yield"
 CRYPTO_ASSET = r"\b(bitcoin|ether|ethereum|crypto|cryptocurrency|solana|xrp|litecoin|avalanche|cardano|polkadot|" \
                r"chainlink|sui|hbar|hedera|tron|stellar|aptos|digital assets?|staking|staked|hyperliquid|avax|injective|"\
-               r"bittensor|ondo|near|polygon|altcoins?)\b"
+               r"bittensor|ondo|near|polygon|altcoins?|zcash)\b"
 CRYPTO_BRAND = r"\b(grayscale|canary|21shares|coinshares|osprey|hashdex|bitwise)\b"
 CRYPTO_EQUITY = r"\b(miners?|mining|equit(y|ies)|industry|companies|blockchain|economy|innovators?|innovation|" \
                 r"stocks?|treasury companies|infrastructure|technology|tech)\b"
@@ -65,7 +66,7 @@ FOREIGN = [r"\binternational\b", r"\bintl\b", r"\bglobal\b", r"\bworld\b", r"\bw
            r"\bperu\w*", r"\bsaudi\b", r"\bqatar\b", r"\buae\b", r"\begypt\w*", r"\bnigeria\w*", r"\bkenya\w*",
            r"\bpakistan\w*", r"\bportugal\b", r"\bhungar\w*", r"\bczech\b", r"\bkuwait\w*", r"\bbric\b",
            r"\bem\b", r"\bdm\b", r"\bkweb\b", r"\bcsi\b", r"\bmsci (all|emerging|eafe|world|acwi)",
-           r"\bglobalization\b", r"chindia", r"\bnikkei\b", r"\bstoxx\b", r"\btopix\b", r"hang seng", r"\bdax\b",
+           r"\bglobalization\b", r"\bint'l\b", r"chindia", r"\bnikkei\b", r"\bstoxx\b", r"\btopix\b", r"hang seng", r"\bdax\b",
            r"\bkospi\b", r"\bnifty\b", r"\bsensex\b", r"\bbovespa\b", r"\bnon-domestic\b", r"\boverseas\b", r"\babroad\b"]
 EXCLUSION = [r"\bex[- ](energy|financials?|technology|tech|health|utilities|real estate|reits?|fossil|tobacco|"
              r"weapons?|china|sector)", r"fossil[- ]fuel[- ]free", r"fossil fuel reserves free", r"\bfossil free\b"]
@@ -74,7 +75,7 @@ EXCLUSION = [r"\bex[- ](energy|financials?|technology|tech|health|utilities|real
 
 THEMATIC = [
     ("crypto_blockchain", r"\b(blockchain|bitcoin|crypto\w*|digital assets?|web3|ethereum|digital economy|stablecoins?|"
-                          r"tokeni[sz]ation)\b"),
+                          r"tokeni[sz]ation|onchain)\b"),
     ("cannabis", r"\b(cannabis|marijuana|hemp|alternative harvest|psychedelics?|psilocybin)\b"),
     ("clean_energy", r"\b(clean\w*|solar|wind|renewables?|hydrogen|fuel cells?|energy transition|smart grid|"
                      r"green energy|alternative energy|sustainable energy)\b"),
@@ -104,11 +105,11 @@ THEMATIC = [
     ("resources_theme", r"\b(water|timber|forestry|agribusiness|agricultur\w*|farmland|rare earths?|"
                         r"critical minerals|strategic metals|uranium|nuclear|battery metals)\b"),
     ("infrastructure_theme", r"\b(infrastructure|reshoring|onshoring|nearshoring|manufacturing|"
-                             r"american industrial renaissance)\b"),
+                             r"american industrial renaissance|supply chains?)\b"),
 ]
 SECTOR = [
     ("semis", r"\b(semiconductors?|semis?|chips?)\b"),
-    ("tech", r"\b(technology|tech|software|information technology)\b"),
+    ("tech", r"\b(technology|tech|software|information technology|networking)\b"),
     ("comms_media", r"\b(communications?|communication services|telecom\w*|media|entertainment|publishing)\b"),
     ("healthcare_biotech", r"\b(health|healthcare|health care|medical|pharmaceuticals?|pharma|biotech\w*|"
                            r"life sciences?|hospitals?|medtech|medical devices)\b"),

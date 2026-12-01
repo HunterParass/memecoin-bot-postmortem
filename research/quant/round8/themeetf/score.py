@@ -77,7 +77,7 @@ def comparisons(P, t4):
 
 
 def expense_ratios(P, spec_syms, broad_syms):
-    p = raw("nasdaqsummary", "meta.jsonl")
+    p = raw("expense", "meta.jsonl")
     if not os.path.exists(p):
         return {}
     er = {}

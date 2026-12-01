@@ -170,7 +170,8 @@ class Panel:
     # ---- loaders ----
     def _extra(self):
         from fetch_prices import FAMOUS
-        return [s for s in ["SPY"] + FAMOUS if s not in self.lst]
+        return [s for s in ["SPY"] + FAMOUS
+                if s not in self.lst or self.lst[s]["kind"] not in ("specialized", "broad")]
 
     def _yahoo(self, path):
         d = json.load(open(path))
