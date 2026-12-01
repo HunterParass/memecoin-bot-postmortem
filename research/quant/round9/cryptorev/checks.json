@@ -1,0 +1,56 @@
+{
+ "crosscheck": {
+  "pairs": 20,
+  "candles": 597,
+  "mismatches": 0
+ },
+ "jumps_beyond_20x": [
+  {
+   "symbol": "BNXUSDT",
+   "day": "2023-02-22",
+   "ratio": 0.009031339031339031,
+   "days_without_candle_before": 5,
+   "split": true
+  },
+  {
+   "symbol": "COCOSUSDT",
+   "day": "2021-01-23",
+   "ratio": 1295.3956834532373,
+   "days_without_candle_before": 3,
+   "split": true
+  },
+  {
+   "symbol": "DREPUSDT",
+   "day": "2021-04-02",
+   "ratio": 107.57760194765673,
+   "days_without_candle_before": 3,
+   "split": true
+  },
+  {
+   "symbol": "LUNAUSDT",
+   "day": "2022-05-12",
+   "ratio": 0.000297149224626242,
+   "days_without_candle_before": 0,
+   "split": false
+  },
+  {
+   "symbol": "QUICKUSDT",
+   "day": "2023-07-21",
+   "ratio": 0.000804177897574124,
+   "days_without_candle_before": 3,
+   "split": true
+  },
+  {
+   "symbol": "SUNUSDT",
+   "day": "2021-06-18",
+   "ratio": 0.0011986798201073555,
+   "days_without_candle_before": 3,
+   "split": true
+  }
+ ],
+ "pairs": 581,
+ "pairs_with_candles": 581,
+ "candles": 801931,
+ "gaps_over_7_days": 7,
+ "pairs_ending_before_last_day": 195
+}
