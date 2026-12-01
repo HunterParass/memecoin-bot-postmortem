@@ -595,7 +595,7 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     10-12B list from EDGAR full-text search, prices from Nasdaq; mind delisted spin-offs (survivorship).
 64. (MOSTLY COVERED: round5/calendar found gap and rest-of-day go the same way ~50% of days, gap-up open-to-close ~0%) SPY/QQQ opening gaps: "gaps fill" day-trader folklore with daily open/high/low/close (round8/folklore did BTC's
     CME gaps only); check round5/calendar first.
-65. FINRA's free daily short-volume files (cdn.finra.org regsho) as a stock signal (Boehmer, Jones & Zhang), if keyless.
+65. (LAUNCHED Dec 1 as round8/shvolume/) FINRA's free daily short-volume files (cdn.finra.org regsho) as a stock signal (Boehmer, Jones & Zhang), if keyless.
 66. (LAUNCHED Dec 1 as round8/wikiattn/) Attention spikes: Wikipedia page views of the big coins (Wikimedia's keyless
     pageviews API, from mid-2015) as a signal for next-week returns (Kristoufek 2013; Da, Engelberg & Gao 2011 for
     Google searches), with Binance prices.
