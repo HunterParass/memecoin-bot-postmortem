@@ -1,6 +1,6 @@
 # Round numbers as support and resistance: BTC, ETH, SOL, SPY, QQQ (plan)
 
-Written Dec 1, 2026, 14:10-15:00 UTC, before any price, rate or level file was downloaded or read. Anything changed
+Written Dec 1, 2026, 14:00-14:11 UTC, before any price, rate or level file was downloaded or read. Anything changed
 later goes in the Amendments table at the end, with the time and whether it was decided before any of its data was
 read.
 
@@ -184,3 +184,7 @@ basket, staking SOL (~5% a year) and the memecoin rule (~-5% a trade); dollars o
 
 | # | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|---|
+| 1 | Dec 1, 14:20 | T2's speed is divided by sigma x sqrt(h / 1 day) (the standard deviation of a move of that length), not by daily sigma, so crypto 1-hour moves and ETF 1-day moves are on one scale in the equal-weight mean | Yes (no asset price read yet; only the files' layout) |
+| 2 | Dec 1, 14:20 | The fit-period portfolios for T3-T5 run Jan 1, 2018 - Dec 31, 2023 (the ETFs' 2017 events are used only in T1/T2's fit) | Yes |
+| 3 | Dec 1, 14:20 | Self-test: the planted effect is "the first touch after arming turns back with probability 0.2 and is pushed X back"; a first version (a barrier that reflects every crossing in both directions) gives no first-touch excess by symmetry and was replaced (synthetic data only) | Yes |
+| 4 | Dec 1, 14:20 | The header's writing time corrected to 14:00-14:11 UTC (the plan was committed at 14:11) | Yes |
