@@ -1,0 +1,379 @@
+event_id,status,notes
+20190215_D_CLOAK,ok,gate_spot_missing
+20190215_D_MOD,ok,gate_spot_missing
+20190215_D_SALT,ok,gate_linked_at=1550826000
+20190215_D_SUB,ok,gate_spot_missing
+20190215_D_WINGS,ok,gate_spot_missing
+20190415_D_BCHSV,ok,gate_linked_at=1555923600
+20200713_D_ARN,ok,gate_spot_missing
+20200713_D_FUEL,ok,gate_linked_at=1595228400 bybit_perp=not_at_T+1h
+20200713_D_LUN,ok,gate_spot_missing
+20200904_D_INS,ok,gate_spot_missing
+20201010_Mp_BEL,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20201010_Mp_BZRX,ok,bn_perp=ok
+20201010_Mp_SUSHI,ok,bn_perp=ok
+20201010_Mp_WING,ok,
+20201010_Mp_WNXM,ok,
+20201010_Mp_CREAM,ok,spot_pair=CREAMBUSD bybit_perp=not_at_T+1h
+20201105_D_POE,ok,gate_spot_missing
+20201105_D_TNT,ok,spot_pair=TNTETH gate_linked_at=1605171600
+20201224_D_AE,ok,gate_linked_at=1609318800
+20201224_D_HC,ok,spot_pair=HCBTC gate_linked_at=1609318800
+20210203_D_BCPT,ok,gate_spot_missing
+20210203_D_CMT,ok,spot_pair=CMTETH gate_spot_missing
+20210203_D_TNB,ok,gate_spot_missing
+20210203_D_VIBE,ok,gate_spot_missing
+20210709_D_OST,ok,spot_pair=OSTETH gate_linked_at=1626685200 gate_perp=not_at_T+1h mult=None funding=none
+20210709_D_RCN,ok,gate_linked_at=1626685200 gate_perp=not_at_T+1h mult=None funding=none
+20210709_D_WPR,ok,gate_spot_missing
+20210819_D_SNGLS,ok,gate_spot_missing
+20210819_D_VIA,ok,gate_spot_missing
+20210917_D_COVER,ok,gate_linked_at=1632466800
+20210923_D_PPT,ok,gate_spot_missing
+20210923_D_SWRV,ok,gate_linked_at=1632988800
+20211029_D_DLT,ok,gate_spot_missing
+20211029_D_GVT,ok,gate_spot_missing
+20211029_D_POA,ok,gate_spot_missing
+20211029_D_SKY,ok,spot_pair=SKYBTC gate_spot_missing bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20211220_D_APPC,ok,gate_spot_missing
+20211220_D_EVX,ok,gate_spot_missing
+20211220_D_RDN,ok,gate_linked_at=1640592000
+20220301_D_BCD,ok,gate_linked_at=1646726400 gate_perp=ok mult=0.1 funding=archive
+20220301_D_CND,ok,gate_spot_missing
+20220301_D_MTH,ok,gate_spot_missing
+20220301_D_NCASH,ok,spot_pair=NCASHETH gate_spot_missing
+20220301_D_YOYO,ok,gate_spot_missing
+20220404_D_HEGIC,ok,gate_linked_at=1649664000
+20220701_D_GO,ok,gate_linked_at=1657267200
+20220701_D_GRS,ok,gate_spot_missing
+20220701_D_NAS,ok,gate_linked_at=1657267200
+20220804_D_BRD,ok,gate_spot_missing
+20220804_D_EZ,ok,gate_linked_at=1660204800
+20220804_D_MDA,ok,gate_linked_at=1660204800
+20220804_D_NAV,ok,gate_spot_missing
+20220804_D_NXS,ok,gate_spot_missing
+20220804_D_QSP,ok,gate_linked_at=1660204800
+20220804_D_SPARTA,ok,spot_pair=SPARTABNB gate_spot_missing
+20221013_D_BTG,ok,gate_linked_at=1666598400
+20221013_D_DNT,ok,gate_spot_missing
+20221013_D_NBS,ok,gate_linked_at=1666598400
+20221013_D_TCT,ok,gate_linked_at=1666598400
+20221215_D_BTCST,ok,spot_pair=BTCSTBUSD gate_linked_at=1671696000 bn_perp=not_at_T+1h
+20221215_D_MITH,ok,gate_linked_at=1671696000
+20221215_D_REP,ok,gate_linked_at=1671696000
+20221215_D_TRIBE,ok,spot_pair=TRIBEBUSD gate_linked_at=1671696000
+20230119_D_BEAM,ok,gate_linked_at=1674720000 bybit_perp=not_at_T+1h gate_perp=ok mult=10.0 funding=archive
+20230220_D_AION,ok,gate_spot_missing
+20230220_D_ANC,ok,spot_pair=ANCBUSD gate_linked_at=1677484800 bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=ok mult=1.0 funding=archive
+20230220_D_MIR,ok,spot_pair=MIRBUSD gate_linked_at=1677484800
+20230317_D_HNT,ok,spot_pair=HNTBUSD gate_linked_at=1679623200 bn_perp=ok
+20230317_D_WABI,ok,gate_spot_missing
+20230411_D_AUTO,ok,gate_linked_at=1681783200
+20230411_D_NEBL,ok,gate_linked_at=1681783200
+20230411_D_QLC,ok,gate_linked_at=1681783200
+20230510_Mp_AMB,ok,bn_perp=ok
+20230510_Mp_ARK,ok,spot_pair=ARKBUSD bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20230510_Mp_BTS,ok,bn_perp=not_at_T+1h gate_perp=not_at_T+1h mult=100.0 funding=archive
+20230510_Mp_DREP,ok,
+20230510_Mp_FTT,ok,spot_pair=FTTBUSD bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=ok mult=0.01 funding=archive
+20230510_Mp_GFT,ok,spot_pair=GFTBUSD bybit_perp=ok
+20230510_Mp_JASMY,ok,bn_perp=ok
+20230510_Mp_LOOM,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20230510_Mp_MLN,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20230510_Mp_OAX,ok,gate_perp=ok mult=10.0 funding=archive
+20230510_Mp_OMG,ok,bn_perp=ok
+20230510_Mp_PERL,ok,
+20230510_Mp_PNT,ok,
+20230510_Mp_SNM,ok,
+20230510_Mp_SRM,ok,spot_pair=SRMBUSD bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=ok mult=1.0 funding=archive
+20230510_Mp_VGX,ok,bybit_perp=not_at_T+1h gate_perp=ok mult=1.0 funding=archive
+20230510_Mp_WRX,ok,
+20230510_Mp_YFII,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=ok mult=0.001 funding=archive
+20230529_Mp_TORN,ok,spot_pair=TORNBUSD
+20230815_D_SNM,ok,gate_linked_at=1692669600
+20230815_D_SRM,ok,spot_pair=SRMBUSD gate_linked_at=1692669600 bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=ok mult=1.0 funding=archive
+20230815_D_YFII,ok,gate_linked_at=1692669600 bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=ok mult=0.001 funding=archive
+20231004_Mp_BETA,ok,
+20231004_Mp_BOND,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h gate_perp=not_at_T+1h mult=1.0 funding=archive
+20231004_Mp_WTC,ok,
+20231004_Mp_XEM,ok,bn_perp=ok
+20231127_D_BTS,ok,gate_linked_at=1701914400 bn_perp=not_at_T+1h gate_perp=ok mult=100.0 funding=archive
+20231127_D_PERL,ok,gate_linked_at=1701914400
+20231127_D_TORN,ok,spot_pair=TORNBUSD gate_spot_missing
+20231127_D_WTC,ok,gate_spot_missing
+20240104_Mp_ANT,ok,bn_perp=ok
+20240104_Mp_FIRO,ok,
+20240104_Mp_KP3R,ok,
+20240104_Mp_MDX,ok,
+20240104_Mp_MOB,ok,
+20240104_Mp_REEF,ok,bn_perp=ok
+20240104_Mp_XMR,ok,bn_perp=ok
+20240104_Mp_ZEC,ok,bn_perp=ok
+20240104_Mp_ZEN,ok,bn_perp=ok
+20240104_Sm_GMX,ok,
+20240104_Sm_SUSHI,ok,
+20240206_D_ANT,ok,gate_linked_at=1708394400 bn_perp=ok
+20240206_D_MULTI,ok,gate_spot_not_linked(ratio=0.502) bybit_perp=ok
+20240206_D_XMR,ok,gate_linked_at=1708394400 bn_perp=ok
+20240320_D_DREP,ok,gate_linked_at=1712109600
+20240320_D_MOB,ok,gate_linked_at=1712109600
+20240320_D_PNT,ok,gate_linked_at=1712109600
+20240403_Mp_EPX,ok,
+20240403_Mp_FOR,ok,
+20240403_Mp_UNFI,ok,bn_perp=ok
+20240403_Mp_WAVES,ok,bn_perp=ok
+20240403_Mp_WNXM,ok,
+20240603_D_OMG,ok,gate_linked_at=1718589600 bn_perp=ok
+20240603_D_WAVES,ok,gate_linked_at=1718589600 bn_perp=ok
+20240603_D_WNXM,ok,gate_linked_at=1718589600
+20240603_D_XEM,ok,gate_linked_at=1718589600 bn_perp=ok
+20240701_Mp_BAL,ok,bn_perp=ok
+20240701_Mp_CTXC,ok,
+20240701_Mp_CVP,ok,
+20240701_Mp_CVX,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20240701_Mp_DOCK,ok,gate_linked_at=1721613600
+20240701_Mp_HARD,ok,
+20240701_Mp_IRIS,ok,
+20240701_Mp_MBL,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20240701_Mp_POLS,ok,gate_linked_at=1721613600
+20240701_Mp_SNT,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20240701_Mp_SUN,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20240701_Mm_MLN,ok,
+20240701_Mm_ZEN,ok,
+20240708_D_BOND,ok,gate_linked_at=1721613600 bn_perp=ok
+20240708_D_DOCK,ok,gate_linked_at=1721613600
+20240708_D_MDX,ok,gate_spot_not_linked(ratio=0.796)
+20240708_D_POLS,ok,gate_linked_at=1721613600
+20240812_D_CVP,ok,gate_linked_at=1724637600
+20240812_D_EPX,ok,gate_linked_at=1724637600
+20240812_D_FOR,ok,gate_linked_at=1724637600
+20240812_D_LOOM,ok,gate_linked_at=1724637600 bn_perp=ok
+20240812_D_REEF,ok,gate_linked_at=1724637600 bn_perp=ok
+20240812_D_VGX,ok,gate_linked_at=1724637600 bybit_perp=ok
+20241003_Mp_BLZ,ok,bn_perp=ok
+20241003_Mp_CLV,ok,gate_perp=ok mult=1.0 funding=archive
+20241003_Mp_KEY,ok,bn_perp=ok
+20241003_Mp_PROS,ok,bybit_perp=not_at_T+1h
+20241003_Mp_VITE,ok,
+20241003_Sm_PENDLE,ok,
+20241003_Sm_SEI,ok,
+20241023_D_KP3R,ok,gate_linked_at=1730858400
+20241023_D_OOKI,ok,gate_linked_at=1730858400
+20241023_D_UNFI,ok,gate_linked_at=1730858400 bn_perp=ok
+20241126_D_GFT,ok,gate_linked_at=1733209200 bybit_perp=ok
+20241126_D_IRIS,ok,gate_linked_at=1733796000 gate_perp=not_at_T+1h mult=10.0 funding=archive
+20241126_D_KEY,ok,gate_linked_at=1733796000 bn_perp=ok
+20241126_D_OAX,ok,gate_linked_at=1733796000 gate_perp=ok mult=10.0 funding=archive
+20241126_D_REN,ok,gate_linked_at=1733796000 bn_perp=ok
+20241218_D_AKRO,ok,gate_linked_at=1735092000 bn_perp=not_at_T+1h bybit_perp=ok
+20241218_D_BLZ,ok,gate_linked_at=1735092000 bn_perp=ok
+20241218_D_WRX,ok,gate_linked_at=1735092000
+20250102_Mp_STMX,ok,bn_perp=ok
+20250102_Mp_TROY,ok,bn_perp=ok
+20250102_Mm_CVX,ok,
+20250102_Mm_SUN,ok,
+20250102_Sm_ARKM,ok,
+20250102_Sm_BLUR,ok,
+20250102_Sm_JTO,ok,
+20250102_Sm_TIA,ok,
+20250217_D_AMB,ok,gate_linked_at=1740362400 bn_perp=ok
+20250217_D_CLV,ok,gate_spot_not_linked(ratio=0.670) gate_perp=ok mult=1.0 funding=archive
+20250217_D_STMX,ok,gate_linked_at=1740362400 bn_perp=ok
+20250217_D_VITE,ok,gate_spot_missing
+20250304_Mp_AERGO,ok,gate_linked_at=1743127200 bn_perp=ok
+20250304_Mp_ALPACA,ok,bn_perp=ok
+20250304_Mp_AST,ok,gate_linked_at=1743127200
+20250304_Mp_BADGER,ok,bn_perp=ok
+20250304_Mp_BURGER,ok,gate_spot_missing
+20250304_Mp_COMBO,ok,gate_linked_at=1743127200 bn_perp=ok
+20250304_Mp_NULS,ok,bn_perp=ok
+20250304_Mp_STPT,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20250304_Mp_UFT,ok,
+20250304_Mp_VIDT,ok,bn_perp=ok
+20250307_Mp_GPS,ok,bn_perp=ok
+20250321_D_AERGO,ok,gate_linked_at=1743127200 bn_perp=ok
+20250321_D_AST,ok,gate_linked_at=1743127200
+20250321_D_BURGER,ok,gate_spot_missing
+20250321_D_COMBO,ok,gate_linked_at=1743127200 bn_perp=ok
+20250321_D_LINA,ok,gate_linked_at=1743127200 bn_perp=ok
+20250403_Mp_ARDR,ok,
+20250403_Mp_BSW,ok,bn_perp=ok
+20250403_Mp_FLM,ok,bn_perp=ok
+20250403_Mp_LTO,ok,bybit_perp=not_at_T+1h
+20250403_Mp_NKN,ok,bn_perp=ok
+20250403_Mp_PDA,ok,gate_spot_missing
+20250403_Mp_PERP,ok,bn_perp=ok
+20250403_Mp_VIB,ok,gate_spot_missing
+20250403_Mp_VOXEL,ok,bn_perp=ok
+20250403_Mp_WING,ok,gate_linked_at=1746151200 gate_perp=ok mult=1.0 funding=archive
+20250403_Sm_JUP,ok,
+20250403_Sm_STRK,ok,
+20250403_Sm_TON,ok,
+20250408_D_BADGER,ok,gate_linked_at=1744768800 bn_perp=ok
+20250408_D_BAL,ok,gate_linked_at=1744768800 bn_perp=ok
+20250408_D_BETA,ok,gate_spot_missing
+20250408_D_CREAM,ok,gate_linked_at=1744768800 bybit_perp=not_at_T+1h
+20250408_D_CTXC,ok,gate_spot_missing
+20250408_D_ELF,ok,gate_linked_at=1744768800
+20250408_D_FIRO,ok,gate_linked_at=1744768800
+20250408_D_HARD,ok,gate_linked_at=1744768800
+20250408_D_NULS,ok,gate_linked_at=1744768800 bn_perp=ok
+20250408_D_PROS,ok,gate_linked_at=1744768800 bybit_perp=ok
+20250408_D_SNT,ok,gate_linked_at=1744768800 bn_perp=not_at_T+1h bybit_perp=ok
+20250408_D_TROY,ok,gate_linked_at=1744768800 bn_perp=ok
+20250408_D_UFT,ok,gate_linked_at=1744768800
+20250408_D_VIDT,ok,gate_spot_missing bn_perp=ok
+20250424_D_ALPACA,ok,gate_linked_at=1746151200 bn_perp=ok
+20250424_D_PDA,ok,gate_spot_missing
+20250424_D_VIB,ok,gate_spot_missing
+20250424_D_WING,ok,gate_linked_at=1746151200 gate_perp=ok mult=1.0 funding=archive
+20250605_Mp_BIFI,ok,
+20250605_Mp_FIS,ok,bn_perp=ok
+20250605_Mp_KMD,ok,gate_spot_missing
+20250605_Mp_MDT,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20250707_Mp_BAKE,ok,bn_perp=ok
+20250707_Mp_IDEX,ok,bn_perp=not_at_T+1h bybit_perp=ok
+20250707_Mp_SLF,ok,bybit_perp=ok
+20250709_Mm_ZEC,ok,
+20250709_Sm_ENA,ok,
+20250709_Sm_PYTH,ok,
+20250709_Sm_TAO,ok,
+20250709_Sm_W,ok,
+20250721_Sm_BONK,ok,
+20250721_Sm_EIGEN,ok,
+20250721_Sm_ETHFI,ok,
+20250721_Sm_PENGU,ok,
+20250721_Sm_PEPE,ok,
+20250903_D_BAKE,ok,gate_linked_at=1758074400 bn_perp=ok
+20250903_D_HIFI,ok,gate_linked_at=1758074400 bn_perp=ok
+20250903_D_SLF,ok,gate_linked_at=1758074400 bybit_perp=ok
+20251009_Mp_WAN,ok,
+20251009_Mm_GPS,ok,
+20251009_Mm_MBL,ok,
+20251009_Sm_BERA,ok,
+20251009_Sm_BIO,ok,
+20251009_Sm_ZK,ok,
+20251009_Sm_ZRO,ok,
+20251029_D_FLM,ok,gate_linked_at=1762912800 bn_perp=ok
+20251029_D_KDA,ok,gate_linked_at=1762912800 bn_perp=ok
+20251029_D_PERP,ok,gate_linked_at=1762912800 bn_perp=ok
+20251201_Mp_CHESS,ok,bn_perp=ok
+20251201_Mp_DENT,ok,bn_perp=ok
+20251201_Mp_DF,ok,bn_perp=ok
+20251201_Mp_GHST,ok,bn_perp=ok
+20251201_Mp_SXP,ok,bn_perp=ok
+20251203_D_FIS,ok,gate_linked_at=1765936800 bn_perp=ok
+20251203_D_REI,ok,gate_linked_at=1765936800 bn_perp=ok
+20251203_D_VOXEL,ok,gate_linked_at=1765936800 bn_perp=ok
+20260102_Mp_ACA,ok,
+20260102_Mp_D,ok,bn_perp=ok
+20260102_Mp_DATA,ok,bybit_perp=not_at_T+1h
+20260102_Mp_FLOW,ok,bn_perp=ok
+20260202_D_ACA,ok,gate_linked_at=1770948000
+20260202_D_CHESS,ok,gate_linked_at=1770948000 bn_perp=ok
+20260202_D_DATA,ok,gate_linked_at=1770948000 bybit_perp=not_at_T+1h
+20260202_D_DF,ok,gate_linked_at=1770948000 bn_perp=ok
+20260202_D_GHST,ok,gate_linked_at=1770948000 bn_perp=ok
+20260202_D_NKN,ok,gate_linked_at=1770948000 bn_perp=ok
+20260306_Mp_COS,ok,bn_perp=ok
+20260306_Mp_DEGO,ok,bn_perp=ok
+20260306_Mp_FORTH,ok,gate_linked_at=1775008800 bn_perp=ok
+20260306_Mp_FUN,ok,bn_perp=ok
+20260306_Mp_HOOK,ok,gate_linked_at=1775008800 bn_perp=ok
+20260306_Mp_LRC,ok,gate_linked_at=1775008800 bn_perp=ok
+20260306_Mp_MBOX,ok,bn_perp=ok
+20260306_Mp_OXT,ok,bn_perp=ok
+20260306_Mp_WIF,ok,bn_perp=ok
+20260306_Mm_FLOW,ok,
+20260306_Sm_ONDO,ok,
+20260306_Sm_VIRTUAL,ok,
+20260313_Mp_A2Z,ok,gate_linked_at=1775008800 bn_perp=ok
+20260313_Mp_ATA,ok,bn_perp=ok
+20260313_Mp_FIO,ok,bn_perp=ok
+20260313_Mp_GTC,ok,bn_perp=ok
+20260313_Mp_NTRN,ok,gate_linked_at=1775008800 bn_perp=ok
+20260313_Mp_PHB,ok,bn_perp=ok
+20260313_Mp_QI,ok,bybit_perp=not_at_T+1h
+20260313_Mp_RDNT,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_A2Z,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_FORTH,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_HOOK,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_IDEX,ok,gate_linked_at=1775008800 bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20260318_D_LRC,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_NTRN,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_RDNT,ok,gate_linked_at=1775008800 bn_perp=ok
+20260318_D_SXP,ok,gate_linked_at=1775008800 bn_perp=not_at_T+1h bybit_perp=ok
+20260409_D_BIFI,ok,gate_spot_not_linked(ratio=0.000)
+20260409_D_FIO,ok,gate_linked_at=1776909600 bn_perp=ok
+20260409_D_FUN,ok,gate_spot_not_linked(ratio=22.042) bn_perp=ok
+20260409_D_MDT,ok,gate_linked_at=1776909600 bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20260409_D_OXT,ok,gate_linked_at=1776909600 bn_perp=ok
+20260409_D_WAN,ok,gate_spot_missing
+20260414_Mp_FARM,ok,
+20260414_Mp_HIGH,ok,bn_perp=ok
+20260414_Mp_MLN,ok,bn_perp=ok
+20260414_Mp_RESOLV,ok,bn_perp=ok
+20260414_Mp_SYS,ok,bn_perp=ok
+20260414_Mp_TRU,ok,gate_linked_at=1777341600 bn_perp=ok
+20260414_Mp_VELODROME,ok,bn_perp=ok
+20260417_D_DEGO,ok,gate_linked_at=1777341600 bn_perp=ok
+20260417_D_DENT,ok,gate_linked_at=1777341600 bn_perp=ok
+20260417_D_TRU,ok,gate_linked_at=1777341600 bn_perp=ok
+20260430_Mp_NFP,ok,bn_perp=ok
+20260430_Mp_NOM,ok,bn_perp=ok
+20260430_Mp_POND,ok,
+20260430_Mp_QUICK,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20260430_Mp_VIC,ok,bn_perp=ok
+20260513_D_ATA,ok,gate_linked_at=1779847200 bn_perp=ok
+20260513_D_FARM,ok,gate_linked_at=1779847200
+20260513_D_MLN,ok,gate_linked_at=1779847200 bn_perp=ok
+20260513_D_PHB,ok,gate_linked_at=1779847200 bn_perp=ok
+20260513_D_SYS,ok,gate_linked_at=1779847200 bn_perp=ok
+20260522_Mp_ALCX,ok,
+20260522_Mp_COOKIE,ok,bn_perp=ok
+20260522_Mp_DODO,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20260522_Mp_EPIC,ok,bn_perp=ok
+20260522_Mp_HEI,ok,bn_perp=ok
+20260522_Mp_HFT,ok,bn_perp=ok
+20260522_Mp_STORJ,ok,bn_perp=ok
+20260522_Mp_SYN,ok,bn_perp=ok
+20260522_Mp_TLM,ok,bn_perp=ok
+20260605_D_COS,ok,gate_linked_at=1781834400 bn_perp=ok
+20260605_D_D,ok,gate_linked_at=1781834400 bn_perp=ok
+20260605_D_HIGH,ok,gate_linked_at=1781834400 bn_perp=ok
+20260605_D_MBOX,ok,gate_linked_at=1781834400 bn_perp=ok
+20260618_Mp_BLUR,ok,bn_perp=ok
+20260618_Mp_PIVX,ok,
+20260618_Mp_QKC,ok,
+20260626_D_ALCX,ok,gate_linked_at=1783648800
+20260626_D_ARDR,ok,gate_spot_missing
+20260626_D_NFP,ok,gate_linked_at=1783648800 bn_perp=ok
+20260626_D_POND,ok,gate_linked_at=1783648800
+20260703_Mp_PYR,ok,bybit_perp=not_at_T+1h
+20260703_Mp_SCRT,ok,bn_perp=ok
+20260703_Mp_VANRY,ok,bn_perp=ok
+20260724_Mp_ACX,ok,gate_linked_at=1786932000 bn_perp=ok
+20260724_Mp_LSK,ok,bn_perp=ok
+20260724_Mp_STX,ok,bn_perp=ok
+20260803_D_ACX,ok,gate_linked_at=1786932000 bn_perp=ok
+20260803_D_HFT,ok,gate_linked_at=1786932000 bn_perp=ok
+20260803_D_PIVX,ok,gate_spot_missing
+20260803_D_PYR,ok,gate_linked_at=1786932000 bybit_perp=not_at_T+1h
+20260803_D_VANRY,ok,gate_spot_not_linked(ratio=0.504) bn_perp=ok
+20260803_D_VIC,ok,gate_linked_at=1786932000 bn_perp=ok
+20260811_Mp_GLMR,ok,bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
+20260811_Mp_ICX,ok,gate_linked_at=1788400800 bn_perp=ok
+20260811_Mp_MOVR,ok,bn_perp=ok
+20260811_Mp_RARE,ok,bn_perp=ok
+20260811_Mp_SOPH,ok,bn_perp=ok
+20260820_D_ICX,ok,gate_linked_at=1788400800 bn_perp=ok
+20260820_D_SCRT,ok,gate_linked_at=1788400800 bn_perp=ok
+20260820_D_STORJ,ok,gate_linked_at=1788400800 bn_perp=ok
+20260904_Mp_AVA,ok,bn_perp=ok
+20260904_Mp_GNS,ok,
+20260904_Mp_SCR,ok,bn_perp=ok
+20260904_Mp_TOWNS,ok,bn_perp=ok
+20261009_Mp_BICO,ok,bn_perp=ok
+20261009_Mp_CVC,ok,bn_perp=ok
+20261014_D_EPIC,ok,gate_linked_at=1793152800 bn_perp=ok
+20261014_D_QUICK,ok,gate_linked_at=1793152800 bn_perp=not_at_T+1h bybit_perp=not_at_T+1h
