@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script's folder off the path
 from coins import CANDIDATES, SEGMENT_END  # noqa: E402
 from common import HERE, SCRATCH, dump, load  # noqa: E402
+from fetch_views import titles_for  # noqa: E402
 
 D0 = date(2017, 6, 1)          # first day of views
 DAYS = (date(2026, 11, 30) - D0).days  # day index range [0, DAYS)
@@ -86,12 +87,8 @@ def views():
     for coin in kept():
         v = amap[coin]
         masks = title_intervals(v)
-        titles = [v["article"]] + [m["from"] for m in v["moves"] if m["main_namespace"]]
-        seen, tot = [], np.zeros(DAYS)
-        for i, t in enumerate(titles):
-            if t in seen:
-                continue
-            seen.append(t)
+        tot = np.zeros(DAYS)
+        for i, t in enumerate(titles_for(v)):  # the same order and file numbers as fetch_views.py
             f = SCRATCH / "views" / f"{coin}__{i}.csv"
             arr = np.zeros(DAYS)
             for r in csv.DictReader(f.open()):
@@ -177,7 +174,7 @@ def tbill_weekly(dec_idx):
     days = sorted(rates)
     out = []
     for k in dec_idx:
-        sun = D0 + timedelta(days=k - 1)
+        sun = D0 + timedelta(days=int(k) - 1)
         prev = [d for d in days if d <= sun][-1]
         out.append((1 + rates[prev] / 100) ** (7 / 365) - 1)
     return np.array(out)
