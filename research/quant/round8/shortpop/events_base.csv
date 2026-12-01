@@ -1,0 +1,550 @@
+event_id,exchange,coin,kind,markets,krw,t_utc,A,E,period,status,perp,mult,perp_first_month,perp_last_month,shortnew_listing_day,title
+up-GOM2-20200708,upbit,GOM2,listing,BTC,0,2020-07-08 05:00:03.606,2020-07-08,2020-07-09,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 코인 추가 (고머니2 GOM2)
+up-DKA-20200714,upbit,DKA,listing,KRW,1,2020-07-14 06:51:28.239,2020-07-14,2020-07-15,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (디카르도 DKA) - 110원 부터 매도 주문 가능
+up-LINK-20200716,upbit,LINK,listing,BTC,0,2020-07-16 05:00:03.429,2020-07-16,2020-07-17,context,ok,LINKUSDT,1,2020-01,2026-10,,[거래] BTC 마켓 코인 추가 (체인링크 LINK)
+up-HIVE-20200721,upbit,HIVE,listing,KRW,1,2020-07-21 07:10:46.008,2020-07-21,2020-07-22,context,ok,HIVEUSDT,1,2024-12,2026-10,,[거래] 원화마켓 신규 상장 (하이브 HIVE)
+up-KAVA-20200723,upbit,KAVA,listing,BTC+KRW,1,2020-07-23 05:00:31.497,2020-07-23,2020-07-24,context,ok,KAVAUSDT,1,2020-07,2026-10,,"[거래] 원화마켓, BTC 마켓 신규 상장 (카바 KAVA)"
+up-AHT-20200727,upbit,AHT,listing,KRW,1,2020-07-27 07:20:35.999,2020-07-27,2020-07-28,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (아하토큰 AHT) (2.63 KRW 부터 매도 주문 가능)
+up-SPND-20200730,upbit,SPND,listing,KRW,1,2020-07-30 07:30:37.488,2020-07-30,2020-07-31,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (스펜드코인 SPND) (1.18 KRW 부터 매도 주문 가능)
+up-BORA-20200805,upbit,BORA,listing,KRW,1,2020-08-05 04:59:34.666,2020-08-05,2020-08-06,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (보라 BORA) - 33.5 KRW 부터 매도 주문 가능
+co-BAND-20200805,coinbase,BAND,launching,,0,2020-08-05 21:26:32.592,2020-08-05,2020-08-06,context,ok,BANDUSDT,1,2020-07,2026-10,,Band Protocol (BAND) is launching on Coinbase Pro
+up-JST-20200806,upbit,JST,listing,BTC,0,2020-08-06 05:00:05.504,2020-08-06,2020-08-07,context,ok,JSTUSDT,1,2025-04,2026-10,2020-08-11,[거래] BTC 마켓 코인 추가 (저스트 JST)
+up-DAD-20200811,upbit,DAD,listing,BTC,0,2020-08-11 05:00:01.755,2020-08-11,2020-08-12,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 코인 추가 (다드 DAD, 크로미아 CHR)"
+up-CHR-20200811,upbit,CHR,listing,BTC,0,2020-08-11 05:00:01.755,2020-08-11,2020-08-12,context,ok,CHRUSDT,1,2021-03,2026-10,,"[거래] BTC 마켓 코인 추가 (다드 DAD, 크로미아 CHR)"
+co-NMR-20200812,coinbase,NMR,launching,,0,2020-08-12 19:50:18.974,2020-08-12,2020-08-13,context,ok,NMRUSDT,1,2023-06,2026-10,,Numeraire (NMR) is launching on Coinbase Pro
+up-TON-20200813,upbit,TON,listing,BTC,0,2020-08-13 03:10:26.110,2020-08-13,2020-08-14,context,ok,TONUSDT,1,2024-03,2026-06,,[거래] BTC 마켓 코인 추가 (톤 TON)
+up-JST-20200814,upbit,JST,listing,KRW,1,2020-08-14 07:00:33.804,2020-08-14,2020-08-15,context,ok,JSTUSDT,1,2025-04,2026-10,2020-08-11,[거래] 원화마켓 신규 상장 (저스트 JST) - 75 KRW 부터 매도주문 가능
+up-CTSI-20200818,upbit,CTSI,listing,BTC,0,2020-08-18 05:00:06.496,2020-08-18,2020-08-19,context,ok,CTSIUSDT,1,2021-10,2026-10,,[거래] BTC 마켓 코인 추가 (카르테시 CTSI)
+up-COMP-20200824,upbit,COMP,listing,BTC,0,2020-08-24 05:30:03.158,2020-08-24,2020-08-25,context,ok,COMPUSDT,1,2020-06,2026-10,2020-06-25,"[거래] BTC 마켓 코인 추가 (컴파운드 COMP, 스와이프 SXP, 헌트 HUNT)"
+up-SXP-20200824,upbit,SXP,listing,BTC,0,2020-08-24 05:30:03.158,2020-08-24,2020-08-25,context,ok,SXPUSDT,1,2020-07,2025-12,,"[거래] BTC 마켓 코인 추가 (컴파운드 COMP, 스와이프 SXP, 헌트 HUNT)"
+up-HUNT-20200824,upbit,HUNT,listing,BTC,0,2020-08-24 05:30:03.158,2020-08-24,2020-08-25,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 코인 추가 (컴파운드 COMP, 스와이프 SXP, 헌트 HUNT)"
+co-CELO-20200826,coinbase,CELO,launching,,0,2020-08-26 14:59:49.947,2020-08-26,2020-08-27,context,ok,CELOUSDT,1,2021-09,2026-10,,Celo (CELO) is launching on Coinbase Pro
+up-ONIT-20200827,upbit,ONIT,listing,BTC,0,2020-08-27 04:30:21.229,2020-08-27,2020-08-28,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (온버프 ONIT)
+up-CRV-20200828,upbit,CRV,listing,BTC,0,2020-08-28 05:00:20.317,2020-08-28,2020-08-29,context,ok,CRVUSDT,1,2020-09,2026-10,2020-08-15,[거래] BTC 마켓 디지털 자산 추가 (커브 CRV)
+up-ALGO-20200901,upbit,ALGO,listing,BTC,0,2020-09-01 05:00:29.672,2020-09-01,2020-09-02,context,ok,ALGOUSDT,1,2020-06,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (알고랜드 ALGO)
+up-RSR-20200902,upbit,RSR,listing,BTC,0,2020-09-02 05:03:07.016,2020-09-02,2020-09-03,context,ok,RSRUSDT,1,2020-10,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (리저브라이트 RSR)
+co-UMA-20200902,coinbase,UMA,launching,,0,2020-09-02 18:11:57.315,2020-09-02,2020-09-03,context,ok,UMAUSDT,1,2023-05,2026-10,2020-09-09,UMA (UMA) is launching on Coinbase Pro
+up-OXT-20200908,upbit,OXT,listing,BTC,0,2020-09-08 04:30:06.217,2020-09-08,2020-09-09,context,ok,OXTUSDT,1,2023-08,2026-04,2020-09-21,[거래] BTC 마켓 디지털 자산 추가 (오키드 OXT)
+up-PLA-20200910,upbit,PLA,listing,BTC,0,2020-09-10 04:00:10.102,2020-09-10,2020-09-11,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (플레이댑 PLA)
+co-LRC-20200910,coinbase,LRC,launching,,0,2020-09-10 14:01:13.047,2020-09-10,2020-09-11,context,ok,LRCUSDT,1,2020-10,2026-03,,Loopring (LRC) is launching on Coinbase Pro
+co-YFI-20200910,coinbase,YFI,launching,,0,2020-09-10 20:00:11.351,2020-09-10,2020-09-11,context,ok,YFIUSDT,1,2020-08,2026-10,2020-08-10,yearn.finance (YFI) is launching on Coinbase Pro
+up-LAMB-20200911,upbit,LAMB,listing,KRW,1,2020-09-11 07:00:33.315,2020-09-11,2020-09-12,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (람다 LAMB)
+up-HUNT-20200915,upbit,HUNT,listing,KRW,1,2020-09-15 07:50:33.764,2020-09-15,2020-09-16,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (헌트 HUNT)
+co-UNI-20200917,coinbase,UNI,launching,,0,2020-09-17 06:21:01.415,2020-09-17,2020-09-18,context,ok,UNIUSDT,1,2020-09,2026-10,2020-09-17,Uniswap (UNI) is launching on Coinbase Pro
+up-SAND-20200924,upbit,SAND,listing,BTC,0,2020-09-24 05:00:22.368,2020-09-24,2020-09-25,context,ok,SANDUSDT,1,2021-01,2026-10,2020-08-14,[거래] BTC 마켓 디지털 자산 추가 (샌드박스 SAND)
+up-SUN-20200928,upbit,SUN,listing,BTC,0,2020-09-28 05:45:14.742,2020-09-28,2020-09-29,context,ok,SUNUSDT,1,2024-08,2026-10,2020-09-21,[거래] BTC 마켓 디지털 자산 추가 (썬 SUN)
+co-BAL-20201001,coinbase,BAL,launching,,0,2020-10-01 16:57:52.603,2020-10-01,2020-10-02,context,ok,BALUSDT,1,2020-09,2025-06,,Balancer (BAL) and Ren (REN) are launching on Coinbase Pro
+co-REN-20201001,coinbase,REN,launching,,0,2020-10-01 16:57:52.603,2020-10-01,2020-10-02,context,ok,RENUSDT,1,2020-10,2025-06,,Balancer (BAL) and Ren (REN) are launching on Coinbase Pro
+up-DOT-20201005,upbit,DOT,listing,KRW,1,2020-10-05 07:31:20.389,2020-10-05,2020-10-06,context,ok,DOTUSDT,1,2020-08,2026-10,2020-08-18,[거래] 원화마켓 신규 상장 (폴카닷 DOT)
+up-SRM-20201007,upbit,SRM,listing,BTC,0,2020-10-07 03:00:03.340,2020-10-07,2020-10-08,context,ok,SRMUSDT,1,2020-09,2024-07,2020-08-11,[거래] BTC 마켓 디지털 자산 추가 (세럼 SRM)
+up-QTCON-20201013,upbit,QTCON,listing,BTC,0,2020-10-13 05:00:13.417,2020-10-13,2020-10-14,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (퀴즈톡 QTCON)
+up-MVL-20201014,upbit,MVL,listing,BTC,0,2020-10-14 05:00:03.430,2020-10-14,2020-10-15,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (엠블 MVL)
+co-WBTC-20201015,coinbase,WBTC,launching,,0,2020-10-15 19:58:14.263,2020-10-15,2020-10-16,context,no Binance USD-M perp symbol,,,,,,Wrapped Bitcoin (WBTC) is launching on Coinbase Pro
+up-GXC-20201029,upbit,GXC,listing,BTC,0,2020-10-29 08:38:35.987,2020-10-29,2020-10-30,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (지엑스체인 GXC)
+up-PCI-20201030,upbit,PCI,listing,KRW,1,2020-10-30 09:00:32.838,2020-10-30,2020-10-31,context,no Binance USD-M perp symbol,,,,,,[거래] 원화마켓 신규 상장 (페이코인 PCI)
+up-AQT-20201105,upbit,AQT,listing,BTC,0,2020-11-05 05:00:42.183,2020-11-05,2020-11-06,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (알파쿼크 AQT)
+up-AXS-20201111,upbit,AXS,listing,BTC,0,2020-11-11 05:30:08.276,2020-11-11,2020-11-12,context,ok,AXSUSDT,1,2020-11,2026-10,2020-11-04,[거래] BTC 마켓 디지털 자산 추가 (엑시인피니티 AXS)
+up-BCHA-20201119,upbit,BCHA,listing,BTC,0,2020-11-19 04:35:33.284,2020-11-19,2020-11-20,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (비트코인캐시에이비씨 BCHA)
+up-FCT2-20201125,upbit,FCT2,listing,BTC,0,2020-11-25 08:02:33.425,2020-11-25,2020-11-26,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (피르마체인 FCT2)
+up-SSX-20201127,upbit,SSX,listing,BTC,0,2020-11-27 06:54:38.411,2020-11-27,2020-11-28,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (썸씽 SSX)
+co-NU-20201130,coinbase,NU,launching,,0,2020-11-30 18:04:54.763,2020-11-30,2020-12-01,context,ok,NUUSDT,1,2021-10,2022-02,,NuCypher (NU) is launching on Coinbase Pro
+up-META-20201202,upbit,META,listing,KRW,1,2020-12-02 05:00:31.340,2020-12-02,2020-12-03,context,ok,METAUSDT,1,2026-03,2026-10,,[거래] 원화 마켓 디지털 자산 추가 (메타디움 META)
+up-OBSR-20201203,upbit,OBSR,listing,KRW,1,2020-12-03 07:30:30.670,2020-12-03,2020-12-04,context,no Binance USD-M perp symbol,,,,,,[거래] 원화 마켓 디지털 자산 추가 (옵저버 OBSR)
+co-FIL-20201207,coinbase,FIL,launching,,0,2020-12-07 17:56:14.219,2020-12-07,2020-12-08,context,ok,FILUSDT,1,2020-10,2026-10,2020-10-15,Filecoin (FIL) is launching on Coinbase Pro
+up-FIL-20201209,upbit,FIL,listing,BTC,0,2020-12-09 12:10:02.635,2020-12-09,2020-12-10,context,ok,FILUSDT,1,2020-10,2026-10,2020-10-15,[거래] BTC 마켓 디지털 자산 추가 (파일코인 FIL)
+up-LBC-20201211,upbit,LBC,listing,KRW,1,2020-12-11 02:31:51.723,2020-12-11,2020-12-12,context,no Binance USD-M perp symbol,,,,,,[거래] 원화 마켓 디지털 자산 추가 (엘비알와이크레딧 LBC)
+up-BASIC-20201214,upbit,BASIC,listing,BTC,0,2020-12-14 06:00:01.389,2020-12-14,2020-12-15,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (BASIC, INJ, UNI)"
+up-INJ-20201214,upbit,INJ,listing,BTC,0,2020-12-14 06:00:01.389,2020-12-14,2020-12-15,context,ok,INJUSDT,1,2022-08,2026-10,2020-10-21,"[거래] BTC 마켓 디지털 자산 추가 (BASIC, INJ, UNI)"
+up-UNI-20201214,upbit,UNI,listing,BTC,0,2020-12-14 06:00:01.389,2020-12-14,2020-12-15,context,ok,UNIUSDT,1,2020-09,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (BASIC, INJ, UNI)"
+co-AAVE-20201214,coinbase,AAVE,launching,,0,2020-12-14 21:03:56.699,2020-12-14,2020-12-15,context,ok,AAVEUSDT,1,2020-10,2026-10,,"Aave (AAVE), Bancor (BNT) and Synthetix (SNX) are launching on Coinbase Pro"
+co-BNT-20201214,coinbase,BNT,launching,,0,2020-12-14 21:03:56.699,2020-12-14,2020-12-15,context,ok,BNTUSDT,1,2021-01,2026-10,,"Aave (AAVE), Bancor (BNT) and Synthetix (SNX) are launching on Coinbase Pro"
+co-SNX-20201214,coinbase,SNX,launching,,0,2020-12-14 21:03:56.699,2020-12-14,2020-12-15,context,ok,SNXUSDT,1,2020-08,2026-10,,"Aave (AAVE), Bancor (BNT) and Synthetix (SNX) are launching on Coinbase Pro"
+up-PROM-20201216,upbit,PROM,listing,BTC,0,2020-12-16 07:30:02.739,2020-12-16,2020-12-17,context,ok,PROMUSDT,1,2025-01,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (프로메테우스 PROM)
+co-GRT-20201217,coinbase,GRT,launching,,0,2020-12-17 17:11:44.121,2020-12-17,2020-12-18,context,ok,GRTUSDT,1,2020-12,2026-10,2020-12-17,The Graph (GRT) is launching on Coinbase Pro
+up-CBK-20201222,upbit,CBK,listing,BTC,0,2020-12-22 05:02:16.370,2020-12-22,2020-12-23,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (코박토큰 CBK)
+up-FOR-20201223,upbit,FOR,listing,BTC,0,2020-12-23 05:44:02.327,2020-12-23,2020-12-24,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (포튜브 FOR)
+up-BFC-20201229,upbit,BFC,listing,BTC,0,2020-12-29 05:30:01.341,2020-12-29,2020-12-30,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (바이프로스트 BFC, 리니어 파이낸스 LINA)"
+up-LINA-20201229,upbit,LINA,listing,BTC,0,2020-12-29 05:30:01.341,2020-12-29,2020-12-30,context,ok,LINAUSDT,1,2021-03,2025-06,,"[거래] BTC 마켓 디지털 자산 추가 (바이프로스트 BFC, 리니어 파이낸스 LINA)"
+up-HUM-20210106,upbit,HUM,listing,BTC,0,2021-01-06 05:00:03.407,2021-01-06,2021-01-07,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (휴먼스케이프 HUM)
+up-PICA-20210118,upbit,PICA,listing,BTC,0,2021-01-18 07:00:02.344,2021-01-18,2021-01-19,context,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (피카 PICA)
+up-CELO-20210120,upbit,CELO,listing,BTC,0,2021-01-20 07:00:01.089,2021-01-20,2021-01-21,context,ok,CELOUSDT,1,2021-09,2026-10,2021-01-05,[거래] BTC 마켓 디지털 자산 추가 (셀로 CELO)
+up-SAND-20210121,upbit,SAND,listing,KRW,1,2021-01-21 08:00:02.937,2021-01-21,2021-01-22,context,ok,SANDUSDT,1,2021-01,2026-10,,[거래] 원화마켓 신규 상장 (샌드박스 SAND)
+up-HUM-20210127,upbit,HUM,listing,KRW,1,2021-01-27 09:00:04.113,2021-01-27,2021-01-28,context,no Binance USD-M perp symbol,,,,,,[거래] 원화 마켓 디지털 자산 추가 (휴먼스케이프 HUM)
+co-ADA-20210316,coinbase,ADA,launching,,0,2021-03-16 17:00:59.388,2021-03-16,2021-03-17,context,ok,ADAUSDT,1,2020-01,2026-10,,Cardano (ADA) is launching on Coinbase Pro
+up-AUCTION-20210318,upbit,AUCTION,listing,BTC,0,2021-03-18 08:00:00.766,2021-03-18,2021-03-19,context,ok,AUCTIONUSDT,1,2023-12,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (바운스토큰 AUCTION, 던프로토콜 DAWN)"
+up-DAWN-20210318,upbit,DAWN,listing,BTC,0,2021-03-18 08:00:00.766,2021-03-18,2021-03-19,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (바운스토큰 AUCTION, 던프로토콜 DAWN)"
+co-ANKR-20210323,coinbase,ANKR,launching,,0,2021-03-23 17:02:56.842,2021-03-23,2021-03-24,context,ok,ANKRUSDT,1,2021-01,2026-10,,Ankr (ANKR) Curve DAO Token (CRV) and Storj (STORJ) are launching on Coinbase Pro
+co-CRV-20210323,coinbase,CRV,launching,,0,2021-03-23 17:02:56.842,2021-03-23,2021-03-24,context,ok,CRVUSDT,1,2020-09,2026-10,,Ankr (ANKR) Curve DAO Token (CRV) and Storj (STORJ) are launching on Coinbase Pro
+co-STORJ-20210323,coinbase,STORJ,launching,,0,2021-03-23 17:02:56.842,2021-03-23,2021-03-24,context,ok,STORJUSDT,1,2020-09,2026-08,,Ankr (ANKR) Curve DAO Token (CRV) and Storj (STORJ) are launching on Coinbase Pro
+up-FLOW-20210326,upbit,FLOW,listing,BTC,0,2021-03-26 06:00:02.182,2021-03-26,2021-03-27,context,ok,FLOWUSDT,1,2022-02,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (플로우 FLOW)
+up-AXS-20210405,upbit,AXS,listing,KRW,1,2021-04-05 06:25:09.797,2021-04-05,2021-04-06,context,ok,AXSUSDT,1,2020-11,2026-10,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+up-STX-20210405,upbit,STX,listing,KRW,1,2021-04-05 06:25:09.797,2021-04-05,2021-04-06,context,ok,STXUSDT,1,2023-02,2026-10,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+up-FLOW-20210405,upbit,FLOW,listing,KRW,1,2021-04-05 06:25:09.797,2021-04-05,2021-04-06,context,ok,FLOWUSDT,1,2022-02,2026-10,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+up-DAWN-20210405,upbit,DAWN,listing,KRW,1,2021-04-05 06:25:09.797,2021-04-05,2021-04-06,context,no Binance USD-M perp symbol,,,,,,"[거래] 원화 마켓 디지털 자산 추가 (AXS, STX, FLOW, DAWN)"
+co-1INCH-20210407,coinbase,1INCH,launching,,0,2021-04-07 17:01:42.554,2021-04-07,2021-04-08,context,ok,1INCHUSDT,1,2020-12,2026-10,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+co-ENJ-20210407,coinbase,ENJ,launching,,0,2021-04-07 17:01:42.554,2021-04-07,2021-04-08,context,ok,ENJUSDT,1,2020-09,2026-10,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+co-NKN-20210407,coinbase,NKN,launching,,0,2021-04-07 17:01:42.554,2021-04-07,2021-04-08,context,ok,NKNUSDT,1,2021-04,2026-02,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+co-OGN-20210407,coinbase,OGN,launching,,0,2021-04-07 17:01:42.554,2021-04-07,2021-04-08,context,ok,OGNUSDT,1,2021-04,2026-10,,"1inch (1INCH), Enjin Coin (ENJ), NKN (NKN) and Origin Token (OGN) are launching on Coinbase Pro"
+up-GRT-20210414,upbit,GRT,listing,BTC,0,2021-04-14 07:00:01.857,2021-04-14,2021-04-15,context,ok,GRTUSDT,1,2020-12,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (GRT, SNX)"
+up-SNX-20210414,upbit,SNX,listing,BTC,0,2021-04-14 07:00:01.857,2021-04-14,2021-04-15,context,ok,SNXUSDT,1,2020-08,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (GRT, SNX)"
+co-FORTH-20210421,coinbase,FORTH,launching,,0,2021-04-21 17:01:21.574,2021-04-21,2021-04-22,context,ok,FORTHUSDT,1,2025-04,2026-03,2021-04-23,Ampleforth Governance Token (FORTH) is launching on Coinbase Pro
+co-CTSI-20210504,coinbase,CTSI,launching,,0,2021-05-04 17:05:47.848,2021-05-04,2021-05-05,context,ok,CTSIUSDT,1,2021-10,2026-10,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-RLC-20210504,coinbase,RLC,launching,,0,2021-05-04 17:05:47.848,2021-05-04,2021-05-05,context,ok,RLCUSDT,1,2020-07,2026-10,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-MIR-20210504,coinbase,MIR,launching,,0,2021-05-04 17:05:47.848,2021-05-04,2021-05-05,context,no Binance USD-M perp symbol,,,,,2021-04-19,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-TRB-20210504,coinbase,TRB,launching,,0,2021-05-04 17:05:47.848,2021-05-04,2021-05-05,context,ok,TRBUSDT,1,2020-09,2026-10,,"Cartesi (CTSI), iExec (RLC), Mirror Protocol (MIR) and Tellor (TRB) are launching on Coinbase Pro"
+co-SOL-20210520,coinbase,SOL,launching,,0,2021-05-20 17:01:23.272,2021-05-20,2021-05-21,context,ok,SOLUSDT,1,2020-09,2026-10,,Solana (SOL) is launching on Coinbase Pro
+co-DOGE-20210601,coinbase,DOGE,launching,,0,2021-06-01 19:07:14.317,2021-06-01,2021-06-02,context,ok,DOGEUSDT,1,2020-07,2026-10,,Dogecoin (DOGE) is launching on Coinbase Pro
+co-GTC-20210608,coinbase,GTC,launching,,0,2021-06-08 17:00:31.545,2021-06-08,2021-06-09,context,ok,GTCUSDT,1,2021-06,2026-10,2021-06-10,"Gitcoin (GTC), Enzyme Token (MLN) and Amp (AMP) are launching on Coinbase Pro"
+co-MLN-20210608,coinbase,MLN,launching,,0,2021-06-08 17:00:31.545,2021-06-08,2021-06-09,context,ok,MLNUSDT,1,2025-03,2026-05,2021-07-05,"Gitcoin (GTC), Enzyme Token (MLN) and Amp (AMP) are launching on Coinbase Pro"
+co-AMP-20210608,coinbase,AMP,launching,,0,2021-06-08 17:00:31.545,2021-06-08,2021-06-09,context,no Binance USD-M perp symbol,,,,,,"Gitcoin (GTC), Enzyme Token (MLN) and Amp (AMP) are launching on Coinbase Pro"
+co-DOT-20210614,coinbase,DOT,launching,,0,2021-06-14 16:57:31.998,2021-06-14,2021-06-15,context,ok,DOTUSDT,1,2020-08,2026-10,,Polkadot (DOT) is launching on Coinbase Pro
+co-CHZ-20210615,coinbase,CHZ,launching,,0,2021-06-15 16:58:39.485,2021-06-15,2021-06-16,context,ok,CHZUSDT,1,2021-01,2026-10,,Chiliz (CHZ) Keep Network (KEEP) and Shiba Inu (SHIB) are launching on Coinbase Pro
+co-KEEP-20210615,coinbase,KEEP,launching,,0,2021-06-15 16:58:39.485,2021-06-15,2021-06-16,context,ok,KEEPUSDT,1,2021-06,2022-02,2021-06-17,Chiliz (CHZ) Keep Network (KEEP) and Shiba Inu (SHIB) are launching on Coinbase Pro
+co-SHIB-20210615,coinbase,SHIB,launching,,0,2021-06-15 16:58:39.485,2021-06-15,2021-06-16,context,ok,1000SHIBUSDT,1000,2021-05,2026-10,2021-05-10,Chiliz (CHZ) Keep Network (KEEP) and Shiba Inu (SHIB) are launching on Coinbase Pro
+co-BOND-20210623,coinbase,BOND,launching,,0,2021-06-23 19:58:04.207,2021-06-23,2021-06-24,context,ok,BONDUSDT,1,2023-10,2025-06,2021-07-05,"BarnBridge (BOND), Livepeer (LPT) and Quant (QNT) are launching on Coinbase Pro"
+co-LPT-20210623,coinbase,LPT,launching,,0,2021-06-23 19:58:04.207,2021-06-23,2021-06-24,context,ok,LPTUSDT,1,2021-11,2026-10,2021-05-28,"BarnBridge (BOND), Livepeer (LPT) and Quant (QNT) are launching on Coinbase Pro"
+co-QNT-20210623,coinbase,QNT,launching,,0,2021-06-23 19:58:04.207,2021-06-23,2021-06-24,context,ok,QNTUSDT,1,2022-10,2026-10,,"BarnBridge (BOND), Livepeer (LPT) and Quant (QNT) are launching on Coinbase Pro"
+co-MASK-20210714,coinbase,MASK,launching,,0,2021-07-14 16:10:00.289,2021-07-14,2021-07-15,context,ok,MASKUSDT,1,2021-08,2026-10,2021-05-25,Mask Network (MASK) and Rally (RLY) are launching on Coinbase Pro
+co-RLY-20210714,coinbase,RLY,launching,,0,2021-07-14 16:10:00.289,2021-07-14,2021-07-15,context,no Binance USD-M perp symbol,,,,,,Mask Network (MASK) and Rally (RLY) are launching on Coinbase Pro
+co-CLV-20210715,coinbase,CLV,launching,,0,2021-07-15 18:47:13.394,2021-07-15,2021-07-16,context,no Binance USD-M perp symbol,,,,,2021-07-29,Clover Finance (CLV) is launching on Coinbase Pro
+co-ACH-20210802,coinbase,ACH,launching,,0,2021-08-02 16:00:43.629,2021-08-02,2021-08-03,context,ok,ACHUSDT,1,2023-02,2026-10,,"Alchemy Pay (ACH), PlayDapp (PLA) and Rai Reflex Index (RAI) are launching on Coinbase Pro"
+co-PLA-20210802,coinbase,PLA,launching,,0,2021-08-02 16:00:43.629,2021-08-02,2021-08-03,context,no Binance USD-M perp symbol,,,,,,"Alchemy Pay (ACH), PlayDapp (PLA) and Rai Reflex Index (RAI) are launching on Coinbase Pro"
+co-RAI-20210802,coinbase,RAI,launching,,0,2021-08-02 16:00:43.629,2021-08-02,2021-08-03,context,no Binance USD-M perp symbol,,,,,,"Alchemy Pay (ACH), PlayDapp (PLA) and Rai Reflex Index (RAI) are launching on Coinbase Pro"
+co-AXS-20210811,coinbase,AXS,launching,,0,2021-08-11 19:50:20.467,2021-08-11,2021-08-12,context,ok,AXSUSDT,1,2020-11,2026-10,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-REQ-20210811,coinbase,REQ,launching,,0,2021-08-11 19:50:20.467,2021-08-11,2021-08-12,context,no Binance USD-M perp symbol,,,,,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-TRU-20210811,coinbase,TRU,launching,,0,2021-08-11 19:50:20.467,2021-08-11,2021-08-12,context,ok,TRUUSDT,1,2023-03,2026-04,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-WLUNA-20210811,coinbase,WLUNA,launching,,0,2021-08-11 19:50:20.467,2021-08-11,2021-08-12,context,no Binance USD-M perp symbol,,,,,,"Axie Infinity (AXS), Request (REQ), TrueFi (TRU) and Wrapped Luna (WLUNA) are launching on Coinbase Pro"
+co-COTI-20210825,coinbase,COTI,launching,,0,2021-08-25 23:39:29.608,2021-08-25,2021-08-26,context,ok,COTIUSDT,1,2021-03,2026-10,,COTI (COTI) is launching on Coinbase Pro
+co-DDX-20210831,coinbase,DDX,launching,,0,2021-08-31 19:01:55.225,2021-08-31,2021-09-01,context,no Binance USD-M perp symbol,,,,,,"DerivaDAO (DDX), DFI.money (YFII) and Radicle (RAD) are launching on Coinbase Pro"
+co-YFII-20210831,coinbase,YFII,launching,,0,2021-08-31 19:01:55.225,2021-08-31,2021-09-01,context,ok,YFIIUSDT,1,2020-09,2022-04,,"DerivaDAO (DDX), DFI.money (YFII) and Radicle (RAD) are launching on Coinbase Pro"
+co-RAD-20210831,coinbase,RAD,launching,,0,2021-08-31 19:01:55.225,2021-08-31,2021-09-01,context,ok,RADUSDT,1,2023-05,2025-06,,"DerivaDAO (DDX), DFI.money (YFII) and Radicle (RAD) are launching on Coinbase Pro"
+co-RGT-20210908,coinbase,RGT,launching,,0,2021-09-08 15:52:44.508,2021-09-08,2021-09-09,context,no Binance USD-M perp symbol,,,,,,Rari Governance Token (RGT) and XYO Network (XYO) are launching on Coinbase Pro
+co-XYO-20210908,coinbase,XYO,launching,,0,2021-09-08 15:52:44.508,2021-09-08,2021-09-09,context,no Binance USD-M perp symbol,,,,,,Rari Governance Token (RGT) and XYO Network (XYO) are launching on Coinbase Pro
+co-BTRST-20210915,coinbase,BTRST,launching,,0,2021-09-15 16:12:51.390,2021-09-15,2021-09-16,context,no Binance USD-M perp symbol,,,,,,Braintrust (BTRST) is launching on Coinbase Pro
+co-ZEN-20210915,coinbase,ZEN,launching,,0,2021-09-15 18:49:26.731,2021-09-15,2021-09-16,context,ok,ZENUSDT,1,2020-11,2026-10,,Horizen (ZEN) is launching on Coinbase Pro
+co-AGLD-20210920,coinbase,AGLD,launching,,0,2021-09-20 15:54:31.269,2021-09-20,2021-09-21,context,ok,AGLDUSDT,1,2023-07,2026-10,2021-10-05,Adventure Gold (AGLD) is launching on Coinbase Pro
+co-AVAX-20210929,coinbase,AVAX,launching,,0,2021-09-29 15:54:08.850,2021-09-29,2021-09-30,context,ok,AVAXUSDT,1,2020-09,2026-10,,Avalanche (AVAX) is launching on Coinbase Pro
+co-FX-20211006,coinbase,FX,launching,,0,2021-10-06 19:38:15.646,2021-10-06,2021-10-07,context,no Binance USD-M perp symbol,,,,,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-JASMY-20211006,coinbase,JASMY,launching,,0,2021-10-06 19:38:15.646,2021-10-06,2021-10-07,context,ok,JASMYUSDT,1,2022-04,2026-10,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-TBTC-20211006,coinbase,TBTC,launching,,0,2021-10-06 19:38:15.646,2021-10-06,2021-10-07,context,no Binance USD-M perp symbol,,,,,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-WCFG-20211006,coinbase,WCFG,launching,,0,2021-10-06 19:38:15.646,2021-10-06,2021-10-07,context,no Binance USD-M perp symbol,,,,,,"Function X (FX), Jasmy (JASMY), tBTC (TBTC) and Wrapped Centrifuge (WCFG) are launching on Coinbase Pro"
+co-BADGER-20211013,coinbase,BADGER,launching,,0,2021-10-13 20:05:37.494,2021-10-13,2021-10-14,context,ok,BADGERUSDT,1,2023-11,2025-06,,BadgerDAO (BADGER) and Rarible (RARI) are launching on Coinbase Pro
+co-RARI-20211013,coinbase,RARI,launching,,0,2021-10-13 20:05:37.494,2021-10-13,2021-10-14,context,no Binance USD-M perp symbol,,,,,,BadgerDAO (BADGER) and Rarible (RARI) are launching on Coinbase Pro
+up-SOL-20211015,upbit,SOL,listing,BTC+KRW,1,2021-10-15 04:00:02.737,2021-10-15,2021-10-16,context,ok,SOLUSDT,1,2020-09,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SOL, MATIC, NU)"
+up-MATIC-20211015,upbit,MATIC,listing,BTC+KRW,1,2021-10-15 04:00:02.737,2021-10-15,2021-10-16,context,ok,MATICUSDT,1,2020-10,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SOL, MATIC, NU)"
+up-NU-20211015,upbit,NU,listing,BTC+KRW,1,2021-10-15 04:00:02.737,2021-10-15,2021-10-16,context,ok,NUUSDT,1,2021-10,2022-02,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SOL, MATIC, NU)"
+co-ARPA-20211018,coinbase,ARPA,launching,,0,2021-10-18 18:51:18.747,2021-10-18,2021-10-19,context,ok,ARPAUSDT,1,2021-10,2026-10,,"ARPA Chain (ARPA), Bounce (AUCTION) and Perpetual Protocol (PERP) are launching on Coinbase Pro"
+co-AUCTION-20211018,coinbase,AUCTION,launching,,0,2021-10-18 18:51:18.747,2021-10-18,2021-10-19,context,ok,AUCTIONUSDT,1,2023-12,2026-10,,"ARPA Chain (ARPA), Bounce (AUCTION) and Perpetual Protocol (PERP) are launching on Coinbase Pro"
+co-PERP-20211018,coinbase,PERP,launching,,0,2021-10-18 18:51:18.747,2021-10-18,2021-10-19,context,ok,PERPUSDT,1,2023-03,2025-11,,"ARPA Chain (ARPA), Bounce (AUCTION) and Perpetual Protocol (PERP) are launching on Coinbase Pro"
+co-ASM-20211020,coinbase,ASM,launching,,0,2021-10-20 15:58:00.338,2021-10-20,2021-10-21,context,no Binance USD-M perp symbol,,,,,,Assemble Protocol (ASM) is launching on Coinbase Pro
+up-1INCH-20211027,upbit,1INCH,listing,BTC+KRW,1,2021-10-27 06:00:15.128,2021-10-27,2021-10-28,context,ok,1INCHUSDT,1,2020-12,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (1INCH, AAVE, MASK)"
+up-AAVE-20211027,upbit,AAVE,listing,BTC+KRW,1,2021-10-27 06:00:15.128,2021-10-27,2021-10-28,context,ok,AAVEUSDT,1,2020-10,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (1INCH, AAVE, MASK)"
+up-MASK-20211027,upbit,MASK,listing,BTC+KRW,1,2021-10-27 06:00:15.128,2021-10-27,2021-10-28,context,ok,MASKUSDT,1,2021-08,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (1INCH, AAVE, MASK)"
+co-KRL-20211027,coinbase,KRL,launching,,0,2021-10-27 18:53:19.364,2021-10-27,2021-10-28,context,no Binance USD-M perp symbol,,,,,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-LCX-20211027,coinbase,LCX,launching,,0,2021-10-27 18:53:19.364,2021-10-27,2021-10-28,context,no Binance USD-M perp symbol,,,,,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-SUKU-20211027,coinbase,SUKU,launching,,0,2021-10-27 18:53:19.364,2021-10-27,2021-10-28,context,no Binance USD-M perp symbol,,,,,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-TRAC-20211027,coinbase,TRAC,launching,,0,2021-10-27 18:53:19.364,2021-10-27,2021-10-28,context,no Binance USD-M perp symbol,,,,,,"Kryll (KRL), LCX (LCX) SUKU (SUKU) and OriginTrail (TRAC) are launching on Coinbase Pro"
+co-CRO-20211102,coinbase,CRO,launching,,0,2021-11-02 19:53:55.998,2021-11-02,2021-11-03,context,no Binance USD-M perp symbol,,,,,,Crypto.com Protocol (CRO) is launching on Coinbase Pro
+co-SUKU-20211103,coinbase,SUKU,launching,,0,2021-11-03 20:36:04.062,2021-11-03,2021-11-04,context,no Binance USD-M perp symbol,,,,,,Crypto.com Protocol (CRO) and SUKU (SUKU) are launching on Coinbase
+co-GYEN-20211109,coinbase,GYEN,launching,,0,2021-11-09 23:40:59.858,2021-11-09,2021-11-10,context,no Binance USD-M perp symbol,,,,,,GYEN (GYEN) is launching on Coinbase Pro
+co-ALCX-20211115,coinbase,ALCX,launching,,0,2021-11-15 19:54:09.440,2021-11-15,2021-11-16,context,no Binance USD-M perp symbol,,,,,2021-11-30,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-ENS-20211115,coinbase,ENS,launching,,0,2021-11-15 19:54:09.440,2021-11-15,2021-11-16,context,ok,ENSUSDT,1,2021-11,2026-10,2021-11-10,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-GALA-20211115,coinbase,GALA,launching,,0,2021-11-15 19:54:09.440,2021-11-15,2021-11-16,context,ok,GALAUSDT,1,2021-09,2026-10,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-MUSD-20211115,coinbase,MUSD,launching,,0,2021-11-15 19:54:09.440,2021-11-15,2021-11-16,context,no Binance USD-M perp symbol,,,,,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-POWR-20211115,coinbase,POWR,launching,,0,2021-11-15 19:54:09.440,2021-11-15,2021-11-16,context,ok,POWRUSDT,1,2023-10,2026-10,,"Alchemix (ALCX), Ethereum Name Service (ENS), Gala (GALA), mStable USD (MUSD) and Power Ledger (POWR) are launching on Coinbase Pro"
+co-VGX-20211117,coinbase,VGX,launching,,0,2021-11-17 20:40:46.698,2021-11-17,2021-11-18,context,no Binance USD-M perp symbol,,,,,,Voyager Token (VGX) is launching on Coinbase Pro
+up-ALGO-20211118,upbit,ALGO,listing,BTC+KRW,1,2021-11-18 04:25:03.182,2021-11-18,2021-11-19,context,ok,ALGOUSDT,1,2020-06,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (ALGO, AUDIO)"
+up-AUDIO-20211118,upbit,AUDIO,listing,BTC+KRW,1,2021-11-18 04:25:03.182,2021-11-18,2021-11-19,context,ok,AUDIOUSDT,1,2021-08,2024-07,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (ALGO, AUDIO)"
+co-BICO-20211201,coinbase,BICO,launching,,0,2021-12-01 16:52:40.840,2021-12-01,2021-12-02,context,ok,BICOUSDT,1,2023-09,2026-10,2021-12-09,Biconomy (BICO) is launching on Coinbase Pro
+co-COVAL-20211206,coinbase,COVAL,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,no Binance USD-M perp symbol,,,,,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-IDEX-20211206,coinbase,IDEX,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,ok,IDEXUSDT,1,2023-05,2025-06,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-MCO2-20211206,coinbase,MCO2,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,no Binance USD-M perp symbol,,,,,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-POLS-20211206,coinbase,POLS,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,no Binance USD-M perp symbol,,,,,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-FOX-20211206,coinbase,FOX,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,no Binance USD-M perp symbol,,,,,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-SPELL-20211206,coinbase,SPELL,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,ok,SPELLUSDT,1,2022-09,2026-10,2021-12-24,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-SUPER-20211206,coinbase,SUPER,launching,,0,2021-12-06 16:58:16.489,2021-12-06,2021-12-07,context,ok,SUPERUSDT,1,2023-11,2026-10,,"Circuits of Value (COVAL), IDEX (IDEX), Moss Carbon Credit (MCO2), Polkastarter (POLS), ShapeShift FOX Token (FOX), Spell Token (SPELL) and SuperFarm (SUPER) are launching on Coinbase Pro"
+co-API3-20211208,coinbase,API3,launching,,0,2021-12-08 22:35:27.391,2021-12-08,2021-12-09,context,ok,API3USDT,1,2022-02,2026-10,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-BLZ-20211208,coinbase,BLZ,launching,,0,2021-12-08 22:35:27.391,2021-12-08,2021-12-09,context,ok,BLZUSDT,1,2020-09,2025-06,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-GODS-20211208,coinbase,GODS,launching,,0,2021-12-08 22:35:27.391,2021-12-08,2021-12-09,context,no Binance USD-M perp symbol,,,,,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-IMX-20211208,coinbase,IMX,launching,,0,2021-12-08 22:35:27.391,2021-12-08,2021-12-09,context,ok,IMXUSDT,1,2022-02,2026-10,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-MDT-20211208,coinbase,MDT,launching,,0,2021-12-08 22:35:27.391,2021-12-08,2021-12-09,context,ok,MDTUSDT,1,2023-06,2026-10,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-RBN-20211208,coinbase,RBN,launching,,0,2021-12-08 22:35:27.391,2021-12-08,2021-12-09,context,no Binance USD-M perp symbol,,,,,,"API3 (API3), Bluezelle (BLZ), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) and Ribbon Finance (RBN) are launching on Coinbase Pro"
+co-MUSD-20211209,coinbase,MUSD,launching,,0,2021-12-09 23:11:54.291,2021-12-09,2021-12-10,context,no Binance USD-M perp symbol,,,,,,"API3 (API3), Bluezelle (BLZ), Circuits of Value (COVAL), Gods Unchained (GODS), Immutable X (IMX), Measurable Data Token (MDT) mStable USD (MUSD) and Ribbon Finance (RBN) are launching on Coinbase"
+co-DESO-20211213,coinbase,DESO,launching,,0,2021-12-13 18:51:44.103,2021-12-13,2021-12-14,context,no Binance USD-M perp symbol,,,,,,Decentralized Social (DESO) is launching on Coinbase Pro
+up-NEAR-20211215,upbit,NEAR,listing,BTC+KRW,1,2021-12-15 04:00:04.681,2021-12-15,2021-12-16,context,ok,NEARUSDT,1,2020-10,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (NEAR, YGG)"
+up-YGG-20211215,upbit,YGG,listing,BTC+KRW,1,2021-12-15 04:00:04.681,2021-12-15,2021-12-16,context,ok,YGGUSDT,1,2023-08,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (NEAR, YGG)"
+up-GTC-20211222,upbit,GTC,listing,BTC,0,2021-12-22 04:00:01.588,2021-12-22,2021-12-23,context,ok,GTCUSDT,1,2021-06,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (GTC, OCEAN)"
+up-OCEAN-20211222,upbit,OCEAN,listing,BTC,0,2021-12-22 04:00:01.588,2021-12-22,2021-12-23,context,ok,OCEANUSDT,1,2020-11,2025-06,,"[거래] BTC 마켓 디지털 자산 추가 (GTC, OCEAN)"
+up-CTC-20211229,upbit,CTC,listing,BTC,0,2021-12-29 04:50:01.545,2021-12-29,2021-12-30,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (CTC, LPT)"
+up-LPT-20211229,upbit,LPT,listing,BTC,0,2021-12-29 04:50:01.545,2021-12-29,2021-12-30,context,ok,LPTUSDT,1,2021-11,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (CTC, LPT)"
+up-WEMIX-20220111,upbit,WEMIX,listing,BTC+KRW,1,2022-01-11 04:18:47.766,2022-01-11,2022-01-12,context,no Binance USD-M perp symbol,,,,,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (WEMIX)"
+co-GFI-20220111,coinbase,GFI,launching,,0,2022-01-11 17:02:54.885,2022-01-11,2022-01-12,context,no Binance USD-M perp symbol,,,,,,Goldfinch Protocol (GFI) is launching on Coinbase Pro
+co-INV-20220112,coinbase,INV,launching,,0,2022-01-12 17:06:19.247,2022-01-12,2022-01-13,context,no Binance USD-M perp symbol,,,,,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+co-LQTY-20220112,coinbase,LQTY,launching,,0,2022-01-12 17:06:19.247,2022-01-12,2022-01-13,context,ok,LQTYUSDT,1,2023-03,2026-10,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+co-NCT-20220112,coinbase,NCT,launching,,0,2022-01-12 17:06:19.247,2022-01-12,2022-01-13,context,no Binance USD-M perp symbol,,,,,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+co-PRO-20220112,coinbase,PRO,launching,,0,2022-01-12 17:06:19.247,2022-01-12,2022-01-13,context,no Binance USD-M perp symbol,,,,,,"Inverse Finance (INV), Liquity (LQTY), Polyswarm (NCT) and Propy (PRO) are launching on Coinbase Pro"
+up-AVAX-20220208,upbit,AVAX,listing,BTC+KRW,1,2022-02-08 04:00:23.686,2022-02-08,2022-02-09,context,ok,AVAXUSDT,1,2020-09,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (AVAX, IMX)"
+up-IMX-20220208,upbit,IMX,listing,BTC+KRW,1,2022-02-08 04:00:23.686,2022-02-08,2022-02-09,context,ok,IMXUSDT,1,2022-02,2026-10,2022-01-10,"[거래] KRW, BTC 마켓 디지털 자산 추가 (AVAX, IMX)"
+up-RNDR-20220216,upbit,RNDR,listing,BTC,0,2022-02-16 03:00:01.361,2022-02-16,2022-02-17,context,ok,RNDRUSDT,1,2023-02,2024-08,,"[거래] BTC 마켓 디지털 자산 추가 (RNDR, RLY)"
+up-RLY-20220216,upbit,RLY,listing,BTC,0,2022-02-16 03:00:01.361,2022-02-16,2022-02-17,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (RNDR, RLY)"
+up-CELO-20220317,upbit,CELO,listing,KRW,1,2022-03-17 02:00:01.392,2022-03-17,2022-03-18,context,ok,CELOUSDT,1,2021-09,2026-10,,[거래] KRW 마켓 디지털 자산 추가 (CELO)
+up-RAD-20220401,upbit,RAD,listing,BTC,0,2022-04-01 02:32:19.805,2022-04-01,2022-04-02,context,ok,RADUSDT,1,2023-05,2025-06,,[거래] BTC 마켓 디지털 자산 추가 (RAD)
+up-AGLD-20220421,upbit,AGLD,listing,BTC,0,2022-04-21 01:25:01.349,2022-04-21,2022-04-22,context,ok,AGLDUSDT,1,2023-07,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (AGLD, API3)"
+up-API3-20220421,upbit,API3,listing,BTC,0,2022-04-21 01:25:01.349,2022-04-21,2022-04-22,context,ok,API3USDT,1,2022-02,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (AGLD, API3)"
+up-ARPA-20220503,upbit,ARPA,listing,BTC,0,2022-05-03 01:30:01.949,2022-05-03,2022-05-04,context,ok,ARPAUSDT,1,2021-10,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (ARPA, ENS)"
+up-ENS-20220503,upbit,ENS,listing,BTC,0,2022-05-03 01:30:01.949,2022-05-03,2022-05-04,context,ok,ENSUSDT,1,2021-11,2026-10,,"[거래] BTC 마켓 디지털 자산 추가 (ARPA, ENS)"
+up-GMT-20220504,upbit,GMT,listing,BTC+KRW,1,2022-05-04 01:00:02.217,2022-05-04,2022-05-05,context,ok,GMTUSDT,1,2022-03,2026-10,2022-03-09,"[거래] KRW, BTC 마켓 디지털 자산 추가 (GMT)"
+up-APE-20220517,upbit,APE,listing,BTC,0,2022-05-17 01:32:28.655,2022-05-17,2022-05-18,context,ok,APEUSDT,1,2022-03,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (APE)
+up-RAY-20220714,upbit,RAY,listing,BTC,0,2022-07-14 01:25:01.637,2022-07-14,2022-07-15,context,ok,RAYUSDT,1,2021-08,2025-06,,[거래] BTC 마켓 디지털 자산 추가 (RAY)
+up-ACM-20230105,upbit,ACM,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-AFC-20230105,upbit,AFC,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-ATM-20230105,upbit,ATM,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-BAR-20230105,upbit,BAR,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-CITY-20230105,upbit,CITY,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-INTER-20230105,upbit,INTER,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-NAP-20230105,upbit,NAP,listing,BTC,0,2023-01-05 01:30:01.350,2023-01-05,2023-01-06,context,no Binance USD-M perp symbol,,,,,,"[거래] BTC 마켓 디지털 자산 추가 (ACM, AFC, ATM, BAR, CITY, INTER, NAP)"
+up-SHIB-20230118,upbit,SHIB,listing,BTC+KRW,1,2023-01-18 01:00:16.583,2023-01-18,2023-01-19,context,ok,1000SHIBUSDT,1000,2021-05,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SHIB, GAL)"
+up-GAL-20230118,upbit,GAL,listing,BTC+KRW,1,2023-01-18 01:00:16.583,2023-01-18,2023-01-19,context,ok,GALUSDT,1,2022-05,2024-08,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SHIB, GAL)"
+up-MASK-20230307,upbit,MASK,listing,BTC+KRW,1,2023-03-07 00:30:09.007,2023-03-07,2023-03-08,context,ok,MASKUSDT,1,2021-08,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (MASK, ACS)"
+up-ACS-20230307,upbit,ACS,listing,BTC+KRW,1,2023-03-07 00:30:09.007,2023-03-07,2023-03-08,context,no Binance USD-M perp symbol,,,,,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (MASK, ACS)"
+co-ARB-20230320,coinbase,ARB,roadmap,,0,2023-03-20 20:59:13.383,2023-03-20,2023-03-21,context,ok,ARBUSDT,1,2023-03,2026-10,2023-03-23,Coinbase Roadmap: Arbitrum (ARB) Added
+up-MAGIC-20230321,upbit,MAGIC,listing,BTC,0,2023-03-21 00:51:46.132,2023-03-21,2023-03-22,context,ok,MAGICUSDT,1,2023-01,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (MAGIC)
+up-ARB-20230330,upbit,ARB,listing,BTC+KRW,1,2023-03-30 01:00:00.848,2023-03-30,2023-03-31,context,ok,ARBUSDT,1,2023-03,2026-10,2023-03-23,"[거래] KRW, BTC 마켓 디지털 자산 추가 (ARB)"
+co-TVK-20230410,coinbase,TVK,roadmap,,0,2023-04-10 20:16:05.539,2023-04-10,2023-04-11,context,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Virtua (TVK) Added
+co-DIMO-20230411,coinbase,DIMO,roadmap,,0,2023-04-11 14:50:27.718,2023-04-11,2023-04-12,context,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Dimo (DIMO) Added
+co-SPA-20230418,coinbase,SPA,roadmap,,0,2023-04-18 18:39:41.952,2023-04-18,2023-04-19,context,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Sperax (SPA) Added
+co-MULTI-20230418,coinbase,MULTI,roadmap,,0,2023-04-18 20:31:03.712,2023-04-18,2023-04-19,context,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Multichain (MULTI) Added
+co-OSMO-20230426,coinbase,OSMO,roadmap,,0,2023-04-26 20:44:15.919,2023-04-26,2023-04-27,context,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Osmosis (OSMO) Added
+up-EGLD-20230427,upbit,EGLD,listing,BTC+KRW,1,2023-04-27 01:00:17.615,2023-04-27,2023-04-28,context,ok,EGLDUSDT,1,2020-09,2026-10,,"[거래] KRW, BTC 마켓 디지털 자산 추가 (EGLD)"
+up-SUI-20230503,upbit,SUI,listing,BTC+KRW,1,2023-05-03 01:10:18.861,2023-05-03,2023-05-04,context,ok,SUIUSDT,1,2023-05,2026-10,2023-05-03,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SUI)"
+co-SUI-20230508,coinbase,SUI,roadmap,,0,2023-05-08 20:23:42.083,2023-05-08,2023-05-09,context,ok,SUIUSDT,1,2023-05,2026-10,2023-05-03,Coinbase Roadmap: Sui (SUI) Added
+up-GRT-20230601,upbit,GRT,listing,KRW,1,2023-06-01 04:30:03.175,2023-06-01,2023-06-02,context,ok,GRTUSDT,1,2020-12,2026-10,,[거래] KRW 마켓 디지털 자산 추가 (GRT)
+co-VET-20230622,coinbase,VET,roadmap,,0,2023-06-22 21:34:16.804,2023-06-22,2023-06-23,context,ok,VETUSDT,1,2020-02,2026-10,,"Coinbase Roadmap: VeChain (VET), VeThor (VTHO) Added"
+co-VTHO-20230622,coinbase,VTHO,roadmap,,0,2023-06-22 21:34:16.804,2023-06-22,2023-06-23,context,ok,VTHOUSDT,1,2025-01,2026-10,,"Coinbase Roadmap: VeChain (VET), VeThor (VTHO) Added"
+up-BLUR-20230627,upbit,BLUR,listing,KRW,1,2023-06-27 05:00:00.938,2023-06-27,2023-06-28,context,ok,BLURUSDT,1,2023-04,2026-10,,[거래] KRW 마켓 디지털 자산 추가 (BLUR)
+co-HNT-20230628,coinbase,HNT,roadmap,,0,2023-06-28 19:50:50.346,2023-06-28,2023-06-29,context,ok,HNTUSDT,1,2020-09,2024-08,,Coinbase Roadmap: Helium (HNT) Added
+up-MINA-20230711,upbit,MINA,listing,BTC,0,2023-07-11 00:00:02.859,2023-07-11,2023-07-12,context,ok,MINAUSDT,1,2023-02,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (MINA)
+up-IMX-20230728,upbit,IMX,listing,KRW,1,2023-07-28 02:30:01.480,2023-07-28,2023-07-29,context,ok,IMXUSDT,1,2022-02,2026-10,,[거래] KRW 마켓 디지털 자산 추가 (IMX)
+up-STG-20230810,upbit,STG,listing,BTC,0,2023-08-10 00:10:01.130,2023-08-10,2023-08-11,context,ok,STGUSDT,1,2022-08,2026-09,,[거래] BTC 마켓 디지털 자산 추가 (STG)
+up-SEI-20230814,upbit,SEI,listing,BTC+KRW,1,2023-08-14 09:30:04.874,2023-08-14,2023-08-15,context,ok,SEIUSDT,1,2023-08,2026-10,2023-08-15,"[거래] KRW, BTC 마켓 디지털 자산 추가 (SEI)"
+up-CYBER-20230822,upbit,CYBER,listing,BTC,0,2023-08-22 00:20:02.489,2023-08-22,2023-08-23,context,ok,CYBERUSDT,1,2023-08,2026-10,2023-08-15,[거래] BTC 마켓 디지털 자산 추가 (CYBER)
+up-MINA-20231024,upbit,MINA,listing,KRW,1,2023-10-24 04:25:02.248,2023-10-24,2023-10-25,context,ok,MINAUSDT,1,2023-02,2026-10,,[거래] KRW 마켓 디지털 자산 추가 (MINA)
+up-ID-20231130,upbit,ID,listing,BTC,0,2023-11-30 05:00:00.823,2023-11-30,2023-12-01,context,ok,IDUSDT,1,2023-03,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (ID)
+up-AXL-20231207,upbit,AXL,listing,BTC,0,2023-12-07 05:05:02.372,2023-12-07,2023-12-08,score,ok,AXLUSDT,1,2024-03,2026-10,,[거래] BTC 마켓 디지털 자산 추가 (AXL)
+up-CTC-20231212,upbit,CTC,listing,KRW,1,2023-12-12 08:00:20.467,2023-12-12,2023-12-13,score,no Binance USD-M perp symbol,,,,,,[거래] KRW 마켓 디지털 자산 추가 (CTC)
+co-BONK-20231213,coinbase,BONK,roadmap,,0,2023-12-13 00:57:39.800,2023-12-13,2023-12-14,score,ok,1000BONKUSDT,1000,2023-11,2026-10,2023-12-15,Coinbase Roadmap: Bonk (BONK) Added
+up-ASTR-20231218,upbit,ASTR,listing,KRW,1,2023-12-18 07:30:01.084,2023-12-18,2023-12-19,score,ok,ASTRUSDT,1,2023-02,2026-10,,[거래] KRW 마켓 디지털 자산 추가 (ASTR)
+up-SPURS-20231220,upbit,SPURS,listing,BTC,0,2023-12-20 01:40:02.280,2023-12-20,2023-12-21,score,no Binance USD-M perp symbol,,,,,,[거래] BTC 마켓 디지털 자산 추가 (SPURS)
+co-HONEY-20240103,coinbase,HONEY,roadmap,,0,2024-01-03 22:59:50.330,2024-01-03,2024-01-04,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Hivemapper (HONEY) Added
+co-ONDO-20240117,coinbase,ONDO,roadmap,,0,2024-01-17 01:37:52.826,2024-01-17,2024-01-18,score,ok,ONDOUSDT,1,2024-01,2026-10,,Coinbase Roadmap: Ondo Finance (ONDO) Added
+co-AERO-20240125,coinbase,AERO,roadmap,,0,2024-01-25 00:39:16.577,2024-01-25,2024-01-26,score,ok,AEROUSDT,1,2024-12,2026-10,,"Coinbase Roadmap: Aerodrome Finance (AERO), Velodrome Finance (VELO) Added"
+co-VELO-20240125,coinbase,VELO,roadmap,,0,2024-01-25 00:39:16.577,2024-01-25,2024-01-26,score,no Binance USD-M perp symbol,,,,,,"Coinbase Roadmap: Aerodrome Finance (AERO), Velodrome Finance (VELO) Added"
+co-RENDER-20240130,coinbase,RENDER,roadmap,,0,2024-01-30 21:50:25.159,2024-01-30,2024-01-31,score,ok,RENDERUSDT,1,2024-07,2026-10,,Coinbase Roadmap: Render (RENDER) Added
+co-RONIN-20240201,coinbase,RONIN,roadmap,,0,2024-02-01 17:44:36.614,2024-02-01,2024-02-02,score,ok,RONINUSDT,1,2024-02,2026-10,2024-02-05,Coinbase Roadmap: Ronin (RONIN) Added
+co-MOBILE-20240205,coinbase,MOBILE,roadmap,,0,2024-02-05 17:40:05.161,2024-02-05,2024-02-06,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Helium Mobile (MOBILE) Added
+co-AKT-20240226,coinbase,AKT,roadmap,,0,2024-02-26 16:16:13.317,2024-02-26,2024-02-27,score,ok,AKTUSDT,1,2024-11,2026-10,,Coinbase Roadmap: Akash Network (AKT) Added
+up-ALT-20240227,upbit,ALT,listing,BTC+KRW,1,2024-02-27 02:45:09.198,2024-02-27,2024-02-28,score,ok,ALTUSDT,1,2024-01,2026-10,2024-01-25,"KRW, BTC 마켓 디지털 자산 추가 (ALT, PYTH)"
+up-PYTH-20240227,upbit,PYTH,listing,BTC+KRW,1,2024-02-27 02:45:09.198,2024-02-27,2024-02-28,score,ok,PYTHUSDT,1,2023-11,2026-10,2024-02-02,"KRW, BTC 마켓 디지털 자산 추가 (ALT, PYTH)"
+co-ARKM-20240318,coinbase,ARKM,roadmap,,0,2024-03-18 22:36:54.462,2024-03-18,2024-03-19,score,ok,ARKMUSDT,1,2023-07,2026-10,,Coinbase Roadmap: Arkham (ARKM) Added
+co-SHDW-20240326,coinbase,SHDW,roadmap,,0,2024-03-26 23:54:58.316,2024-03-26,2024-03-27,score,no Binance USD-M perp symbol,,,,,,"Coinbase Roadmap: Shadow Token (SHDW), Neon EVM (NEON) Added"
+co-NEON-20240326,coinbase,NEON,roadmap,,0,2024-03-26 23:54:58.316,2024-03-26,2024-03-27,score,no Binance USD-M perp symbol,,,,,,"Coinbase Roadmap: Shadow Token (SHDW), Neon EVM (NEON) Added"
+up-MNT-20240327,upbit,MNT,listing,BTC+KRW+USDT,1,2024-03-27 05:13:24.437,2024-03-27,2024-03-28,score,no Binance USD-M perp symbol,,,,,,"[거래] KRW, BTC, USDT 마켓 디지털 자산 추가 (MNT, POKT)"
+up-POKT-20240327,upbit,POKT,listing,BTC+KRW+USDT,1,2024-03-27 05:13:24.437,2024-03-27,2024-03-28,score,no Binance USD-M perp symbol,,,,,,"[거래] KRW, BTC, USDT 마켓 디지털 자산 추가 (MNT, POKT)"
+co-TNSR-20240405,coinbase,TNSR,roadmap,,0,2024-04-05 15:46:11.459,2024-04-05,2024-04-06,score,ok,TNSRUSDT,1,2024-04,2026-10,2024-04-08,Coinbase Roadmap: Tensor (TNSR) Added
+up-BIGTIME-20240423,upbit,BIGTIME,listing,BTC+KRW+USDT,1,2024-04-23 05:32:10.839,2024-04-23,2024-04-24,score,ok,BIGTIMEUSDT,1,2023-10,2026-10,,"[거래] 빅타임(BIGTIME), 아카시네트워크(AKT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AKT-20240423,upbit,AKT,listing,BTC+KRW+USDT,1,2024-04-23 05:32:10.839,2024-04-23,2024-04-24,score,ok,AKTUSDT,1,2024-11,2026-10,,"[거래] 빅타임(BIGTIME), 아카시네트워크(AKT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ZETA-20240503,upbit,ZETA,listing,BTC+KRW+USDT,1,2024-05-03 05:36:10.658,2024-05-03,2024-05-04,score,ok,ZETAUSDT,1,2024-02,2026-10,,"제타체인(ZETA), 옴니네트워크(OMNI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OMNI-20240503,upbit,OMNI,listing,BTC+KRW+USDT,1,2024-05-03 05:36:10.658,2024-05-03,2024-05-04,score,ok,OMNIUSDT,1,2024-04,2025-09,2024-04-17,"제타체인(ZETA), 옴니네트워크(OMNI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OAS-20240523,upbit,OAS,listing,BTC+USDT,0,2024-05-23 02:52:31.902,2024-05-23,2024-05-24,score,no Binance USD-M perp symbol,,,,,,"오아시스(OAS) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-BEAM-20240531,upbit,BEAM,listing,BTC+KRW+USDT,1,2024-05-31 06:28:25.501,2024-05-31,2024-06-01,score,no Binance USD-M perp symbol,,,,,,"빔(BEAM) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-TAIKO-20240605,upbit,TAIKO,listing,BTC+KRW+USDT,1,2024-06-05 09:34:51.441,2024-06-05,2024-06-06,score,ok,TAIKOUSDT,1,2025-06,2026-10,,"타이코(TAIKO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ONDO-20240614,upbit,ONDO,listing,BTC+KRW+USDT,1,2024-06-14 03:06:54.487,2024-06-14,2024-06-15,score,ok,ONDOUSDT,1,2024-01,2026-10,,"온도파이낸스(ONDO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BCH-20240617,upbit,BCH,listing,BTC+USDT,0,2024-06-17 09:45:16.335,2024-06-17,2024-06-18,score,ok,BCHUSDT,1,2020-01,2026-10,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-GAS-20240617,upbit,GAS,listing,BTC+USDT,0,2024-06-17 09:45:16.335,2024-06-17,2024-06-18,score,ok,GASUSDT,1,2023-10,2026-10,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-GAME2-20240617,upbit,GAME2,listing,BTC+USDT,0,2024-06-17 09:45:16.335,2024-06-17,2024-06-18,score,no Binance USD-M perp symbol,,,,,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-NEO-20240617,upbit,NEO,listing,BTC+USDT,0,2024-06-17 09:45:16.335,2024-06-17,2024-06-18,score,ok,NEOUSDT,1,2020-02,2026-10,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-SOL-20240617,upbit,SOL,listing,BTC+USDT,0,2024-06-17 09:45:16.335,2024-06-17,2024-06-18,score,ok,SOLUSDT,1,2020-09,2026-10,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-TT-20240617,upbit,TT,listing,BTC+USDT,0,2024-06-17 09:45:16.335,2024-06-17,2024-06-18,score,no Binance USD-M perp symbol,,,,,,"비트코인캐시(BCH), 가스(GAS), 게임빌드(GAME2), 네오(NEO), 솔라나(SOL), 썬더코어(TT) BTC, USDT 마켓 디지털 자산 추가"
+up-ZRO-20240620,upbit,ZRO,listing,BTC+KRW+USDT,1,2024-06-20 06:02:43.219,2024-06-20,2024-06-21,score,ok,ZROUSDT,1,2024-06,2026-10,2024-06-20,"레이어제로(ZRO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BLAST-20240624,upbit,BLAST,listing,BTC+KRW+USDT,1,2024-06-24 09:23:05.558,2024-06-24,2024-06-25,score,no Binance USD-M perp symbol,,,,,,"블라스트(BLAST) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-JUP-20240704,upbit,JUP,listing,BTC+KRW+USDT,1,2024-07-04 06:42:18.640,2024-07-04,2024-07-05,score,ok,JUPUSDT,1,2024-02,2026-10,,"주피터(JUP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ENS-20240709,upbit,ENS,listing,KRW,1,2024-07-09 08:40:31.301,2024-07-09,2024-07-10,score,ok,ENSUSDT,1,2021-11,2026-10,,이더리움네임서비스(ENS) KRW 마켓 디지털 자산 추가
+up-GAL-20240711,upbit,GAL,listing,KRW,1,2024-07-11 02:22:29.182,2024-07-11,2024-07-12,score,ok,GALUSDT,1,2022-05,2024-08,,갤럭시(GAL) KRW 마켓 디지털 자산 추가
+up-PENDLE-20240806,upbit,PENDLE,listing,BTC+KRW,1,2024-08-06 06:32:57.333,2024-08-06,2024-08-07,score,ok,PENDLEUSDT,1,2023-07,2026-10,,"펜들(PENDLE) 신규 거래지원 안내 (KRW, BTC 마켓)"
+co-ACX-20240808,coinbase,ACX,roadmap,,0,2024-08-08 21:30:05.349,2024-08-08,2024-08-09,score,ok,ACXUSDT,1,2024-12,2026-08,,Coinbase Roadmap: Across Protocol (ACX) Added
+co-ZETACHAIN-20240808,coinbase,ZETACHAIN,roadmap,,0,2024-08-08 22:16:41.254,2024-08-08,2024-08-09,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Zetachain (ZETACHAIN) Added
+up-ATH-20240814,upbit,ATH,listing,BTC+KRW,1,2024-08-14 02:21:08.442,2024-08-14,2024-08-15,score,ok,ATHUSDT,1,2025-04,2026-10,,"에이셔(ATH) 신규 거래지원 안내 (KRW, BTC 마켓)"
+up-BRETT-20240820,upbit,BRETT,listing,USDT,0,2024-08-20 07:37:47.458,2024-08-20,2024-08-21,score,ok,BRETTUSDT,1,2024-08,2026-10,,"브렛(BRETT), 페페(PEPE) 신규 거래지원 안내 (USDT 마켓)"
+up-PEPE-20240820,upbit,PEPE,listing,USDT,0,2024-08-20 07:37:47.458,2024-08-20,2024-08-21,score,ok,1000PEPEUSDT,1000,2023-05,2026-10,,"브렛(BRETT), 페페(PEPE) 신규 거래지원 안내 (USDT 마켓)"
+co-POL-20240821,coinbase,POL,roadmap,,0,2024-08-21 16:30:17.898,2024-08-21,2024-08-22,score,ok,POLUSDT,1,2024-09,2026-10,,Coinbase Roadmap: Polygon Ecosystem Token (POL) Added
+up-BIGTIME-20240905,upbit,BIGTIME,listing,KRW,1,2024-09-05 06:02:23.720,2024-09-05,2024-09-06,score,ok,BIGTIMEUSDT,1,2023-10,2026-10,,빅타임(BIGTIME) KRW 마켓 디지털 자산 추가
+co-WELL-20240905,coinbase,WELL,roadmap,,0,2024-09-05 21:19:33.571,2024-09-05,2024-09-06,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Moonwell (WELL) Added
+co-ZK-20240906,coinbase,ZK,roadmap,,0,2024-09-06 15:57:35.615,2024-09-06,2024-09-07,score,ok,ZKUSDT,1,2024-06,2026-10,,Coinbase Roadmap: ZKsync (ZK) Added
+up-CKB-20240913,upbit,CKB,listing,BTC+KRW+USDT,1,2024-09-13 04:36:20.852,2024-09-13,2024-09-14,score,ok,CKBUSDT,1,2023-02,2026-10,,"너보스(CKB) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-COW-20240917,coinbase,COW,roadmap,,0,2024-09-17 20:53:56.116,2024-09-17,2024-09-18,score,ok,COWUSDT,1,2024-11,2026-10,,Coinbase Roadmap: CoW Protocol (COW) Added
+up-MEW-20240919,upbit,MEW,listing,BTC+USDT,0,2024-09-19 06:44:54.465,2024-09-19,2024-09-20,score,ok,MEWUSDT,1,2024-06,2026-10,,"캣인어독스월드(MEW) 신규 거래지원 안내 (BTC, USDT 마켓)"
+co-EIGEN-20240927,coinbase,EIGEN,roadmap,,0,2024-09-27 19:58:42.620,2024-09-27,2024-09-28,score,ok,EIGENUSDT,1,2024-10,2026-10,2024-10-01,Coinbase Roadmap:  EigenLayer (EIGEN) Added
+co-IO-20241001,coinbase,IO,roadmap,,0,2024-10-01 18:51:01.714,2024-10-01,2024-10-02,score,ok,IOUSDT,1,2024-06,2026-10,,Coinbase Roadmap: io.net (IO) Added
+up-CARV-20241015,upbit,CARV,listing,BTC+KRW+USDT,1,2024-10-15 03:06:19.979,2024-10-15,2024-10-16,score,ok,CARVUSDT,1,2025-08,2026-10,,"[거래] 카브(CARV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-INJ-20241017,upbit,INJ,listing,KRW+USDT,1,2024-10-17 08:47:57.116,2024-10-17,2024-10-18,score,ok,INJUSDT,1,2022-08,2026-10,,"인젝티브(INJ) KRW, USDT 마켓 디지털 자산 추가"
+up-MEW-20241021,upbit,MEW,listing,KRW,1,2024-10-21 06:25:03.762,2024-10-21,2024-10-22,score,ok,MEWUSDT,1,2024-06,2026-10,,캣인어독스월드(MEW) KRW 마켓 디지털 자산 추가
+up-BONK-20241022,upbit,BONK,listing,USDT,0,2024-10-22 05:53:51.373,2024-10-22,2024-10-23,score,ok,1000BONKUSDT,1000,2023-11,2026-10,,봉크(BONK) 신규 거래지원 안내 (USDT 마켓)
+up-UNI-20241022,upbit,UNI,listing,KRW+USDT,1,2024-10-22 06:37:30.135,2024-10-22,2024-10-23,score,ok,UNIUSDT,1,2020-09,2026-10,,"유니스왑(UNI) KRW, USDT 마켓 디지털 자산 추가"
+up-SAFE-20241024,upbit,SAFE,listing,BTC+KRW+USDT,1,2024-10-24 06:32:32.149,2024-10-24,2024-10-25,score,ok,SAFEUSDT,1,2024-10,2026-10,,"세이프(SAFE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-DRIFT-20241108,upbit,DRIFT,listing,BTC+KRW+USDT,1,2024-11-08 05:45:00.790,2024-11-08,2024-11-09,score,ok,DRIFTUSDT,1,2024-11,2026-10,,"드리프트(DRIFT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AGLD-20241113,upbit,AGLD,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,AGLDUSDT,1,2023-07,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-AHT-20241113,upbit,AHT,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,no Binance USD-M perp symbol,,,,,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-ARPA-20241113,upbit,ARPA,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,ARPAUSDT,1,2021-10,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-ASTR-20241113,upbit,ASTR,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,ASTRUSDT,1,2023-02,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-BNT-20241113,upbit,BNT,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,BNTUSDT,1,2021-01,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-EGLD-20241113,upbit,EGLD,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,EGLDUSDT,1,2020-09,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-FIL-20241113,upbit,FIL,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,FILUSDT,1,2020-10,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-LWA-20241113,upbit,LWA,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,no Binance USD-M perp symbol,,,,,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-NEAR-20241113,upbit,NEAR,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,NEARUSDT,1,2020-10,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-OXT-20241113,upbit,OXT,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,OXTUSDT,1,2023-08,2026-04,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-RAD-20241113,upbit,RAD,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,RADUSDT,1,2023-05,2025-06,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+up-XLM-20241113,upbit,XLM,listing,USDT,0,2024-11-13 06:15:04.426,2024-11-13,2024-11-14,score,ok,XLMUSDT,1,2020-01,2026-10,,"USDT 마켓 디지털 자산 추가 (AGLD, AHT, ARPA, ASTR, BNT, EGLD, FIL, LWA, NEAR, OXT, RAD, XLM)"
+co-PEPE-20241113,coinbase,PEPE,roadmap,,0,2024-11-13 13:59:19.482,2024-11-13,2024-11-14,score,ok,1000PEPEUSDT,1000,2023-05,2026-10,,Coinbase Roadmap: Pepe (PEPE) Added
+co-WIF-20241113,coinbase,WIF,roadmap,,0,2024-11-13 18:59:27.166,2024-11-13,2024-11-14,score,ok,WIFUSDT,1,2024-01,2026-10,,Coinbase Roadmap: dogwifhat (WIF) Added
+co-FLOKI-20241115,coinbase,FLOKI,roadmap,,0,2024-11-15 20:00:08.549,2024-11-15,2024-11-16,score,ok,1000FLOKIUSDT,1000,2023-05,2026-10,,Coinbase Roadmap: FLOKI (FLOKI) Added
+up-JASMY-20241120,upbit,JASMY,listing,BTC+USDT,0,2024-11-20 02:49:10.393,2024-11-20,2024-11-21,score,ok,JASMYUSDT,1,2022-04,2026-10,,"[거래] 재스미코인(JASMY), 폴리스웜(NCT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-NCT-20241120,upbit,NCT,listing,BTC+USDT,0,2024-11-20 02:49:10.393,2024-11-20,2024-11-21,score,no Binance USD-M perp symbol,,,,,,"[거래] 재스미코인(JASMY), 폴리스웜(NCT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-BONK-20241120,upbit,BONK,listing,KRW,1,2024-11-20 02:55:40.513,2024-11-20,2024-11-21,score,ok,1000BONKUSDT,1000,2023-11,2026-10,,[Trade] Market Support for Bonk(BONK) (KRW Market)
+co-MOODENG-20241202,coinbase,MOODENG,roadmap,,0,2024-12-02 15:05:47.076,2024-12-02,2024-12-03,score,blinded: pump.fun token,,,,,,Coinbase Roadmap: Moo Deng (MOODENG) Added
+co-MOG-20241203,coinbase,MOG,roadmap,,0,2024-12-03 14:30:15.435,2024-12-03,2024-12-04,score,ok,1000000MOGUSDT,1000000,2024-11,2026-10,,Coinbase Roadmap: MOG Coin (MOG) Added
+co-TURBO-20241204,coinbase,TURBO,roadmap,,0,2024-12-04 14:30:09.366,2024-12-04,2024-12-05,score,ok,TURBOUSDT,1,2024-05,2026-10,,Coinbase Roadmap: Turbo (TURBO) Added
+up-RENDER-20241205,upbit,RENDER,listing,KRW+USDT,1,2024-12-05 03:05:59.668,2024-12-05,2024-12-06,score,ok,RENDERUSDT,1,2024-07,2026-10,,"[거래] 렌더토큰(RENDER) KRW, USDT 마켓 디지털 자산 추가"
+up-MOVE-20241209,upbit,MOVE,listing,BTC+KRW+USDT,1,2024-12-09 05:04:20.473,2024-12-09,2024-12-10,score,ok,MOVEUSDT,1,2024-12,2026-10,2024-12-09,"[Trade] Market Support for Movement(MOVE) (KRW, BTC, USDT Market)"
+up-ME-20241210,upbit,ME,listing,BTC+KRW+USDT,1,2024-12-10 09:24:16.241,2024-12-10,2024-12-11,score,ok,MEUSDT,1,2024-12,2026-10,2024-12-10,"[거래] 매직에덴(ME) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-MOODENG-20241211,coinbase,MOODENG,roadmap,,0,2024-12-11 16:37:08.442,2024-12-11,2024-12-12,score,blinded: pump.fun token,,,,,,"Coinbase Roadmap: Moo Deng (MOODENG), MOG Coin (MOG) Added"
+co-MOG-20241211,coinbase,MOG,roadmap,,0,2024-12-11 16:37:08.442,2024-12-11,2024-12-12,score,ok,1000000MOGUSDT,1000000,2024-11,2026-10,,"Coinbase Roadmap: Moo Deng (MOODENG), MOG Coin (MOG) Added"
+co-PARCL-20241214,coinbase,PARCL,roadmap,,0,2024-12-14 00:50:48.831,2024-12-14,2024-12-15,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Parcl (PARCL) Added
+co-PRCL-20241214,coinbase,PRCL,roadmap,,0,2024-12-14 00:55:04.061,2024-12-14,2024-12-15,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Parcl (PRCL) Added
+up-MOCA-20241216,upbit,MOCA,listing,BTC+KRW+USDT,1,2024-12-16 01:56:50.056,2024-12-16,2024-12-17,score,ok,MOCAUSDT,1,2024-12,2026-10,,"[Trade] Market Support for Moca Network(MOCA) (KRW, BTC, USDT Market)"
+up-VANA-20241216,upbit,VANA,listing,BTC+KRW+USDT,1,2024-12-16 08:11:36.218,2024-12-16,2024-12-17,score,ok,VANAUSDT,1,2024-12,2026-10,2024-12-16,"[거래] 바나(VANA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SONIC-20250107,upbit,SONIC,listing,BTC+KRW+USDT,1,2025-01-07 07:31:25.287,2025-01-07,2025-01-08,score,ok,SONICUSDT,1,2025-01,2026-10,,"[거래] 소닉SVM(SONIC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-TOSHI-20250114,coinbase,TOSHI,roadmap,,0,2025-01-14 23:30:04.379,2025-01-14,2025-01-15,score,ok,TOSHIUSDT,1,2025-09,2026-10,,Coinbase Roadmap: Toshi (TOSHI) Added
+co-TRUMP-20250119,coinbase,TRUMP,roadmap,,0,2025-01-19 03:50:54.394,2025-01-19,2025-01-20,score,ok,TRUMPUSDT,1,2025-01,2026-10,2025-01-19,Coinbase Roadmap: Official Trump (TRUMP) Added
+up-VTHO-20250121,upbit,VTHO,listing,KRW+USDT,1,2025-01-21 10:00:02.499,2025-01-21,2025-01-22,score,ok,VTHOUSDT,1,2025-01,2026-10,,"[거래] 비토르토큰(VTHO) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-ANIME-20250123,upbit,ANIME,listing,BTC+KRW+USDT,1,2025-01-23 09:36:05.299,2025-01-23,2025-01-24,score,ok,ANIMEUSDT,1,2025-01,2026-10,2025-01-23,"[거래] 애니메코인(ANIME) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-VIRTUAL-20250131,upbit,VIRTUAL,listing,BTC+KRW+USDT,1,2025-01-31 08:17:40.851,2025-01-31,2025-02-01,score,ok,VIRTUALUSDT,1,2024-12,2026-10,,"[Trade] Market Support for Virtuals Protocol(VIRTUAL) (KRW, BTC, USDT Market)"
+co-TAO-20250203,coinbase,TAO,roadmap,,0,2025-02-03 22:38:49.340,2025-02-03,2025-02-04,score,ok,TAOUSDT,1,2024-04,2026-10,,Coinbase Roadmap: Bittensor (TAO) Added
+up-BERA-20250206,upbit,BERA,listing,BTC+KRW+USDT,1,2025-02-06 04:56:42.631,2025-02-06,2025-02-07,score,ok,BERAUSDT,1,2025-02,2026-10,2025-02-06,"[거래] 베라체인(BERA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-JTO-20250206,upbit,JTO,listing,BTC+USDT,0,2025-02-06 04:58:55.541,2025-02-06,2025-02-07,score,ok,JTOUSDT,1,2023-12,2026-10,,"[Trade] Market Support for Jito(JTO), Scroll(SCR) (BTC, USDT Market)"
+up-SCR-20250206,upbit,SCR,listing,BTC+USDT,0,2025-02-06 04:58:55.541,2025-02-06,2025-02-07,score,ok,SCRUSDT,1,2024-10,2026-10,,"[Trade] Market Support for Jito(JTO), Scroll(SCR) (BTC, USDT Market)"
+co-MORPHO-20250207,coinbase,MORPHO,roadmap,,0,2025-02-07 13:34:53.716,2025-02-07,2025-02-08,score,ok,MORPHOUSDT,1,2024-11,2026-10,,"Coinbase Roadmap: Morpho Token (MORPHO), Pudgy Penguins (PENGU), Popcat (SOL) Added"
+co-PENGU-20250207,coinbase,PENGU,roadmap,,0,2025-02-07 13:34:53.716,2025-02-07,2025-02-08,score,ok,PENGUUSDT,1,2024-12,2026-10,2024-12-17,"Coinbase Roadmap: Morpho Token (MORPHO), Pudgy Penguins (PENGU), Popcat (SOL) Added"
+co-SOL-20250207,coinbase,SOL,roadmap,,0,2025-02-07 13:34:53.716,2025-02-07,2025-02-08,score,ticker is a different coin on Binance,,,,,,"Coinbase Roadmap: Morpho Token (MORPHO), Pudgy Penguins (PENGU), Popcat (SOL) Added"
+up-TRUMP-20250213,upbit,TRUMP,listing,BTC+KRW+USDT,1,2025-02-13 06:24:07.189,2025-02-13,2025-02-14,score,ok,TRUMPUSDT,1,2025-01,2026-10,2025-01-19,"[거래] 오피셜트럼프(TRUMP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-PYTH-20250214,coinbase,PYTH,roadmap,,0,2025-02-14 22:14:15.843,2025-02-14,2025-02-15,score,ok,PYTHUSDT,1,2023-11,2026-10,,Coinbase Roadmap: Pyth Network (PYTH) Added
+co-CLANKER-20250219,coinbase,CLANKER,roadmap,,0,2025-02-19 20:46:33.265,2025-02-19,2025-02-20,score,ok,CLANKERUSDT,1,2025-11,2026-10,,Coinbase Roadmap: tokenbot (CLANKER) Added
+up-JTO-20250221,upbit,JTO,listing,KRW,1,2025-02-21 05:00:01.301,2025-02-21,2025-02-22,score,ok,JTOUSDT,1,2023-12,2026-10,,Market Support for Jito(JTO) (KRW Market)
+up-ARKM-20250221,upbit,ARKM,listing,BTC+USDT,0,2025-02-21 05:10:02.905,2025-02-21,2025-02-22,score,ok,ARKMUSDT,1,2023-07,2026-10,,"[Trade] Market Support for Arkham(ARKM) (BTC, USDT Market)"
+co-REZ-20250225,coinbase,REZ,roadmap,,0,2025-02-25 00:55:44.253,2025-02-25,2025-02-26,score,ok,REZUSDT,1,2024-04,2026-10,,Coinbase Roadmap: Renzo (REZ) Added
+up-COW-20250225,upbit,COW,listing,BTC+KRW+USDT,1,2025-02-25 08:39:55.838,2025-02-25,2025-02-26,score,ok,COWUSDT,1,2024-11,2026-10,,"[거래] 카우프로토콜(COW) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-COOKIE-20250226,coinbase,COOKIE,roadmap,,0,2025-02-26 19:45:07.986,2025-02-26,2025-02-27,score,ok,COOKIEUSDT,1,2025-01,2026-10,2025-01-10,Coinbase Roadmap: Cookie DAO (COOKIE) Added
+up-KAITO-20250305,upbit,KAITO,listing,BTC+KRW+USDT,1,2025-03-05 02:47:20.753,2025-03-05,2025-03-06,score,ok,KAITOUSDT,1,2025-02,2026-10,2025-02-20,"[거래] 카이토(KAITO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-ATH-20250308,coinbase,ATH,roadmap,,0,2025-03-08 00:11:21.170,2025-03-08,2025-03-09,score,ok,ATHUSDT,1,2025-04,2026-10,,"Coinbase Roadmap: Aethir (ATH), Syrup (SYRUP) Added"
+co-SYRUP-20250308,coinbase,SYRUP,roadmap,,0,2025-03-08 00:11:21.170,2025-03-08,2025-03-09,score,ok,SYRUPUSDT,1,2025-05,2026-10,,"Coinbase Roadmap: Aethir (ATH), Syrup (SYRUP) Added"
+up-ARKM-20250311,upbit,ARKM,listing,KRW,1,2025-03-11 06:15:05.943,2025-03-11,2025-03-12,score,ok,ARKMUSDT,1,2023-07,2026-10,,[거래] 아캄(ARKM) KRW 마켓 디지털 자산 추가
+co-DOGINME-20250314,coinbase,DOGINME,roadmap,,0,2025-03-14 00:20:03.347,2025-03-14,2025-03-15,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: doginme (DOGINME) Added
+co-FAI-20250320,coinbase,FAI,roadmap,,0,2025-03-20 15:59:15.929,2025-03-20,2025-03-21,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Freysa (FAI) Added
+co-ALT-20250320,coinbase,ALT,roadmap,,0,2025-03-20 18:52:00.203,2025-03-20,2025-03-21,score,ok,ALTUSDT,1,2024-01,2026-10,,"Coinbase Roadmap: AltLayer (ALT), Pendle (PENDLE), Layer3 (L3) Added"
+co-PENDLE-20250320,coinbase,PENDLE,roadmap,,0,2025-03-20 18:52:00.203,2025-03-20,2025-03-21,score,ok,PENDLEUSDT,1,2023-07,2026-10,,"Coinbase Roadmap: AltLayer (ALT), Pendle (PENDLE), Layer3 (L3) Added"
+co-L3-20250320,coinbase,L3,roadmap,,0,2025-03-20 18:52:00.203,2025-03-20,2025-03-21,score,no Binance USD-M perp symbol,,,,,,"Coinbase Roadmap: AltLayer (ALT), Pendle (PENDLE), Layer3 (L3) Added"
+up-ORCA-20250321,upbit,ORCA,listing,BTC+KRW+USDT,1,2025-03-21 04:57:31.302,2025-03-21,2025-03-22,score,ok,ORCAUSDT,1,2024-12,2026-10,,"Market Support for Orca(ORCA) (KRW, BTC, USDT Market)"
+up-WAL-20250327,upbit,WAL,listing,BTC+KRW+USDT,1,2025-03-27 06:55:56.310,2025-03-27,2025-03-28,score,ok,WALUSDT,1,2025-03,2026-10,,"[거래] 월러스(WAL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-KEYCAT-20250328,coinbase,KEYCAT,roadmap,,0,2025-03-28 19:43:47.972,2025-03-28,2025-03-29,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Keyboard Cat (KEYCAT) Added
+up-COMP-20250401,upbit,COMP,listing,KRW,1,2025-04-01 07:05:01.307,2025-04-01,2025-04-02,score,ok,COMPUSDT,1,2020-06,2026-10,,[거래] 컴파운드(COMP) KRW 마켓 디지털 자산 추가
+co-RSR-20250402,coinbase,RSR,roadmap,,0,2025-04-02 21:30:16.456,2025-04-02,2025-04-03,score,ok,RSRUSDT,1,2020-10,2026-10,,Coinbase Roadmap: Reserve Rights (RSR) Added
+up-FIL-20250404,upbit,FIL,listing,KRW,1,2025-04-04 07:04:43.261,2025-04-04,2025-04-05,score,ok,FILUSDT,1,2020-10,2026-10,,[거래] 파일코인(FIL) KRW 마켓 디지털 자산 추가
+up-WCT-20250416,upbit,WCT,listing,BTC+KRW+USDT,1,2025-04-16 05:39:11.592,2025-04-16,2025-04-17,score,ok,WCTUSDT,1,2025-04,2026-10,2025-04-15,"[거래] 월렛커넥트(WCT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SHELL-20250416,upbit,SHELL,listing,BTC+USDT,0,2025-04-16 05:56:46.789,2025-04-16,2025-04-17,score,ok,SHELLUSDT,1,2025-02,2026-10,2025-02-27,"[Trade] Market Support for MyShell(SHELL), DeepBook(DEEP) (BTC, USDT Market)"
+up-DEEP-20250416,upbit,DEEP,listing,BTC+USDT,0,2025-04-16 05:56:46.789,2025-04-16,2025-04-17,score,ok,DEEPUSDT,1,2025-04,2026-10,,"[Trade] Market Support for MyShell(SHELL), DeepBook(DEEP) (BTC, USDT Market)"
+co-ZORA-20250424,coinbase,ZORA,roadmap,,0,2025-04-24 17:03:34.153,2025-04-24,2025-04-25,score,ok,ZORAUSDT,1,2025-07,2026-10,,Coinbase Roadmap: ZORA (ZORA) Added
+co-MNT-20250424,coinbase,MNT,roadmap,,0,2025-04-24 20:02:25.161,2025-04-24,2025-04-25,score,no Binance USD-M perp symbol,,,,,,Coinbase Roadmap: Mantle (MNT) Added
+up-SIGN-20250429,upbit,SIGN,listing,BTC+KRW+USDT,1,2025-04-29 06:25:04.597,2025-04-29,2025-04-30,score,ok,SIGNUSDT,1,2025-04,2026-10,2025-04-28,"[거래] 사인(SIGN) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+co-WLD-20250430,coinbase,WLD,roadmap,,0,2025-04-30 16:09:20.627,2025-04-30,2025-05-01,score,ok,WLDUSDT,1,2023-07,2026-10,,Coinbase Roadmap: Worldcoin (WLD) Added
+co-PAXG-20250505,coinbase,PAXG,roadmap,,0,2025-05-05 19:51:10.446,2025-05-05,2025-05-06,score,ok,PAXGUSDT,1,2025-03,2026-10,,Coinbase Roadmap: PAX Gold (PAXG) Added
+up-TIA-20250508,upbit,TIA,listing,BTC+KRW+USDT,1,2025-05-08 07:26:16.244,2025-05-08,2025-05-09,score,ok,TIAUSDT,1,2023-10,2026-10,,"[거래] 셀레스티아(TIA)(KRW, BTC, USDT 마켓), 아이오넷(IO)(BTC, USDT 마켓) 신규 거래지원 안내"
+up-IO-20250508,upbit,IO,listing,BTC+USDT,0,2025-05-08 07:26:16.244,2025-05-08,2025-05-09,score,ok,IOUSDT,1,2024-06,2026-10,,"[거래] 셀레스티아(TIA)(KRW, BTC, USDT 마켓), 아이오넷(IO)(BTC, USDT 마켓) 신규 거래지원 안내"
+up-PENGU-20250509,upbit,PENGU,listing,BTC+KRW+USDT,1,2025-05-09 06:00:01.287,2025-05-09,2025-05-10,score,ok,PENGUUSDT,1,2024-12,2026-10,,"[거래] 펏지펭귄(PENGU) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-NXPC-20250514,upbit,NXPC,listing,BTC+KRW+USDT,1,2025-05-14 01:48:43.214,2025-05-14,2025-05-15,score,ok,NXPCUSDT,1,2025-05,2026-10,2025-05-15,"[Trade] 넥스페이스(NXPC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OM-20250521,upbit,OM,listing,BTC+KRW+USDT,1,2025-05-21 02:45:31.125,2025-05-21,2025-05-22,score,ok,OMUSDT,1,2024-02,2026-02,,"[거래] 만트라(OM) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ACS-20250521,upbit,ACS,listing,USDT,0,2025-05-21 02:45:42.931,2025-05-21,2025-05-22,score,no Binance USD-M perp symbol,,,,,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-GO-20250521,upbit,GO,listing,USDT,0,2025-05-21 02:45:42.931,2025-05-21,2025-05-22,score,no Binance USD-M perp symbol,,,,,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-OBSR-20250521,upbit,OBSR,listing,USDT,0,2025-05-21 02:45:42.931,2025-05-21,2025-05-22,score,no Binance USD-M perp symbol,,,,,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-QTCON-20250521,upbit,QTCON,listing,USDT,0,2025-05-21 02:45:42.931,2025-05-21,2025-05-22,score,no Binance USD-M perp symbol,,,,,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-RLY-20250521,upbit,RLY,listing,USDT,0,2025-05-21 02:45:42.931,2025-05-21,2025-05-22,score,no Binance USD-M perp symbol,,,,,,"[거래] 엑세스프로토콜(ACS), 고체인(GO), 옵저버(OBSR), 퀴즈톡(QTCON), 랠리(RLY) USDT 마켓 디지털 자산 추가"
+up-SOON-20250523,upbit,SOON,listing,BTC+USDT,0,2025-05-23 02:34:13.244,2025-05-23,2025-05-24,score,ok,SOONUSDT,1,2025-05,2026-10,,"[거래] 쑨(SOON) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-KERNEL-20250523,upbit,KERNEL,listing,BTC+USDT,0,2025-05-23 02:48:51.494,2025-05-23,2025-05-24,score,ok,KERNELUSDT,1,2025-04,2026-10,2025-04-14,"[거래] 커널다오(KERNEL) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-HYPER-20250527,upbit,HYPER,listing,BTC+USDT,0,2025-05-27 07:44:52.046,2025-05-27,2025-05-28,score,ok,HYPERUSDT,1,2025-04,2026-10,2025-04-22,"[Trade] Market Support for Hyperlane(HYPER), RedStone(RED) (BTC, USDT Market)"
+up-RED-20250527,upbit,RED,listing,BTC+USDT,0,2025-05-27 07:44:52.046,2025-05-27,2025-05-28,score,ok,REDUSDT,1,2025-03,2026-10,,"[Trade] Market Support for Hyperlane(HYPER), RedStone(RED) (BTC, USDT Market)"
+up-SOPH-20250527,upbit,SOPH,listing,BTC+KRW+USDT,1,2025-05-27 08:02:04.645,2025-05-27,2025-05-28,score,ok,SOPHUSDT,1,2025-05,2026-10,2025-05-28,"[거래] 소폰(SOPH) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-FLOCK-20250530,upbit,FLOCK,listing,BTC+USDT,0,2025-05-30 03:06:17.813,2025-05-30,2025-05-31,score,ok,FLOCKUSDT,1,2025-09,2026-10,,"[거래] 플록(FLOCK), 포르타(FORT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-FORT-20250530,upbit,FORT,listing,BTC+USDT,0,2025-05-30 03:06:17.813,2025-05-30,2025-05-31,score,no Binance USD-M perp symbol,,,,,,"[거래] 플록(FLOCK), 포르타(FORT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-LPT-20250530,upbit,LPT,listing,KRW+USDT,1,2025-05-30 03:15:01.634,2025-05-30,2025-05-31,score,ok,LPTUSDT,1,2021-11,2026-10,,"[Trade] Market Support for Livepeer(LPT)(KRW, USDT Market), Pocket Network(POKT)(KRW Market)"
+up-POKT-20250530,upbit,POKT,listing,KRW,1,2025-05-30 03:15:01.634,2025-05-30,2025-05-31,score,no Binance USD-M perp symbol,,,,,,"[Trade] Market Support for Livepeer(LPT)(KRW, USDT Market), Pocket Network(POKT)(KRW Market)"
+co-ENA-20250602,coinbase,ENA,roadmap,,0,2025-06-02 21:24:56.766,2025-06-02,2025-06-03,score,ok,ENAUSDT,1,2024-04,2026-10,,Coinbase Roadmap: Ethena (ENA) Added
+co-CAKE-20250604,coinbase,CAKE,roadmap,,0,2025-06-04 19:22:03.271,2025-06-04,2025-06-05,score,ok,CAKEUSDT,1,2023-11,2026-10,,Coinbase Roadmap: PancakeSwap (CAKE) Added
+up-LA-20250605,upbit,LA,listing,BTC+USDT,0,2025-06-05 07:03:20.874,2025-06-05,2025-06-06,score,ok,LAUSDT,1,2025-06,2026-10,,"[거래] 라그랑주(LA) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-RVN-20250605,upbit,RVN,listing,KRW,1,2025-06-05 07:03:23.512,2025-06-05,2025-06-06,score,ok,RVNUSDT,1,2021-02,2026-10,,[Trade] Market Support for Ravencoin(RVN) (KRW Market)
+co-SQD-20250605,coinbase,SQD,roadmap,,0,2025-06-05 20:47:27.442,2025-06-05,2025-06-06,score,ok,SQDUSDT,1,2025-06,2026-10,,"Coinbase Roadmap: Subsquid (SQD), Fartcoin (FARTCOIN) Added"
+co-FARTCOIN-20250605,coinbase,FARTCOIN,roadmap,,0,2025-06-05 20:47:27.442,2025-06-05,2025-06-06,score,blinded: pump.fun token,,,,,,"Coinbase Roadmap: Subsquid (SQD), Fartcoin (FARTCOIN) Added"
+up-AXL-20250610,upbit,AXL,listing,KRW+USDT,1,2025-06-10 04:41:13.412,2025-06-10,2025-06-11,score,ok,AXLUSDT,1,2024-03,2026-10,,"[거래] 엑셀라(AXL) KRW, USDT 마켓 디지털 자산 추가"
+up-EPT-20250610,upbit,EPT,listing,USDT,0,2025-06-10 04:41:15.296,2025-06-10,2025-06-11,score,ok,EPTUSDT,1,2025-04,2026-01,,[Trade] Market Support for Balance(EPT) (USDT Market)
+up-HAEDAL-20250616,upbit,HAEDAL,listing,BTC+USDT,0,2025-06-16 09:04:45.467,2025-06-16,2025-06-17,score,ok,HAEDALUSDT,1,2025-05,2026-10,2025-05-21,"[Trade] Market Support for Haedal Protocol(HAEDAL) (BTC, USDT Market)"
+up-ALT-20250616,upbit,ALT,listing,KRW+USDT,1,2025-06-16 09:04:46.736,2025-06-16,2025-06-17,score,ok,ALTUSDT,1,2024-01,2026-10,,"[Trade] Market Support for Altlayer(ALT) (KRW, USDT Market)"
+up-RAY-20250619,upbit,RAY,listing,KRW+USDT,1,2025-06-19 00:35:04.747,2025-06-19,2025-06-20,score,ok,RAYUSDT,1,2021-08,2025-06,,"[거래] 레이디움(RAY) KRW, USDT 마켓 디지털 자산 추가"
+up-NEWT-20250624,upbit,NEWT,listing,BTC+KRW+USDT,1,2025-06-24 07:25:55.368,2025-06-24,2025-06-25,score,ok,NEWTUSDT,1,2025-06,2026-10,2025-06-24,"[거래] 뉴턴프로토콜(NEWT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SAHARA-20250626,upbit,SAHARA,listing,BTC+KRW+USDT,1,2025-06-26 02:40:05.265,2025-06-26,2025-06-27,score,ok,SAHARAUSDT,1,2025-06,2026-10,2025-06-26,"[거래] 사하라에이아이(SAHARA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MOODENG-20250703,upbit,MOODENG,listing,BTC+KRW+USDT,1,2025-07-03 04:47:02.922,2025-07-03,2025-07-04,score,blinded: pump.fun token,,,,,,"[거래] 무뎅(MOODENG) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BABY-20250710,upbit,BABY,listing,BTC+USDT,0,2025-07-10 03:30:01.567,2025-07-10,2025-07-11,score,ok,BABYUSDT,1,2025-04,2026-10,,"[거래] 바빌론(BABY) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-HYPER-20250710,upbit,HYPER,listing,KRW,1,2025-07-10 03:30:02.318,2025-07-10,2025-07-11,score,ok,HYPERUSDT,1,2025-04,2026-10,,하이퍼레인(HYPER) KRW 마켓 디지털 자산 추가
+up-ENA-20250711,upbit,ENA,listing,BTC+KRW+USDT,1,2025-07-11 04:43:00.748,2025-07-11,2025-07-12,score,ok,ENAUSDT,1,2024-04,2026-10,,"[거래] 에테나(ENA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ERA-20250717,upbit,ERA,listing,BTC+KRW+USDT,1,2025-07-17 09:01:38.283,2025-07-17,2025-07-18,score,ok,ERAUSDT,1,2025-07,2026-10,2025-07-17,"[거래] 칼데라(ERA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SYRUP-20250725,upbit,SYRUP,listing,BTC+KRW+USDT,1,2025-07-25 02:19:51.161,2025-07-25,2025-07-26,score,ok,SYRUPUSDT,1,2025-05,2026-10,,"[거래] 메이플파이낸스(SYRUP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HUMA-20250725,upbit,HUMA,listing,BTC+USDT,0,2025-07-25 02:19:52.292,2025-07-25,2025-07-26,score,ok,HUMAUSDT,1,2025-05,2026-10,2025-05-26,"[Trade] Market Support for Huma Finance(HUMA) (BTC, USDT Market)"
+up-OP-20250728,upbit,OP,listing,BTC+KRW+USDT,1,2025-07-28 04:24:26.068,2025-07-28,2025-07-29,score,ok,OPUSDT,1,2022-06,2026-10,,"[거래] 옵티미즘(OP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OMNI-20250729,upbit,OMNI,listing,KRW,1,2025-07-29 08:50:02.462,2025-07-29,2025-07-30,score,ok,OMNIUSDT,1,2024-04,2025-09,,옴니네트워크(OMNI) KRW 마켓 디지털 자산 추가
+up-PROVE-20250806,upbit,PROVE,listing,BTC+KRW+USDT,1,2025-08-06 03:21:01.933,2025-08-06,2025-08-07,score,ok,PROVEUSDT,1,2025-08,2026-10,2025-08-05,"[거래] 서싱트(PROVE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-IP-20250808,upbit,IP,listing,BTC+KRW+USDT,1,2025-08-08 02:09:42.404,2025-08-08,2025-08-09,score,ok,IPUSDT,1,2025-02,2026-06,,"[거래] 스토리(IP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CYBER-20250812,upbit,CYBER,listing,KRW+USDT,1,2025-08-12 07:30:01.982,2025-08-12,2025-08-13,score,ok,CYBERUSDT,1,2023-08,2026-10,,"[거래] 사이버(CYBER) KRW, USDT 마켓 디지털 자산 추가"
+up-API3-20250819,upbit,API3,listing,KRW+USDT,1,2025-08-19 07:30:00.934,2025-08-19,2025-08-20,score,ok,API3USDT,1,2022-02,2026-10,,"[] 에이피아이쓰리(API3) KRW, USDT 마켓 디지털 자산 추가"
+up-AERO-20250822,upbit,AERO,listing,BTC+KRW+USDT,1,2025-08-22 00:30:02.181,2025-08-22,2025-08-23,score,ok,AEROUSDT,1,2024-12,2026-10,,"[거래] 에어로드롬파이낸스(AERO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-TREE-20250828,upbit,TREE,listing,BTC+KRW+USDT,1,2025-08-28 05:00:02.639,2025-08-28,2025-08-29,score,ok,TREEUSDT,1,2025-07,2026-10,2025-07-29,"[거래] 트리하우스(TREE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-WLFI-20250901,upbit,WLFI,listing,BTC+KRW+USDT,1,2025-09-01 04:09:11.228,2025-09-01,2025-09-02,score,ok,WLFIUSDT,1,2025-08,2026-10,2025-09-01,"[거래] 월드리버티파이낸셜(WLFI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-RED-20250905,upbit,RED,listing,KRW,1,2025-09-05 07:45:01.319,2025-09-05,2025-09-06,score,ok,REDUSDT,1,2025-03,2026-10,,[거래] 레드스톤(RED) KRW 마켓 디지털 자산 추가
+up-FLOCK-20250909,upbit,FLOCK,listing,KRW,1,2025-09-09 02:40:00.951,2025-09-09,2025-09-10,score,ok,FLOCKUSDT,1,2025-09,2026-10,,[] 플록(FLOCK) KRW 마켓 디지털 자산 추가
+up-WLD-20250909,upbit,WLD,listing,BTC+KRW+USDT,1,2025-09-09 10:21:09.722,2025-09-09,2025-09-10,score,ok,WLDUSDT,1,2023-07,2026-10,,"[] 월드코인(WLD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-OPEN-20250910,upbit,OPEN,listing,BTC+KRW+USDT,1,2025-09-10 04:22:37.351,2025-09-10,2025-09-11,score,ok,OPENUSDT,1,2025-09,2026-10,2025-09-08,"[] 오픈렛저(OPEN) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-LINEA-20250910,upbit,LINEA,listing,BTC+KRW+USDT,1,2025-09-10 07:40:06.300,2025-09-10,2025-09-11,score,ok,LINEAUSDT,1,2025-09,2026-10,2025-09-10,"[] 리네아(LINEA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HOLO-20250911,upbit,HOLO,listing,BTC+KRW+USDT,1,2025-09-11 09:23:46.105,2025-09-11,2025-09-12,score,ok,HOLOUSDT,1,2025-09,2026-10,2025-09-11,"[] 홀로월드에이아이(HOLO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-PUMP-20250911,upbit,PUMP,listing,KRW+USDT,1,2025-09-11 10:15:27.986,2025-09-11,2025-09-12,score,blinded: pump.fun token,,,,,,"[] 펌프펀(PUMP) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-AVNT-20250915,upbit,AVNT,listing,BTC+KRW+USDT,1,2025-09-15 02:30:00.903,2025-09-15,2025-09-16,score,ok,AVNTUSDT,1,2025-09,2026-10,2025-09-15,"아반티스(AVNT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ZKC-20250915,upbit,ZKC,listing,BTC+KRW+USDT,1,2025-09-15 09:25:00.865,2025-09-15,2025-09-16,score,ok,ZKCUSDT,1,2025-09,2026-10,2025-09-15,"바운드리스(ZKC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-TOSHI-20250917,upbit,TOSHI,listing,KRW+USDT,1,2025-09-17 02:30:23.456,2025-09-17,2025-09-18,score,ok,TOSHIUSDT,1,2025-09,2026-10,,"토시(TOSHI) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-EUL-20250917,upbit,EUL,listing,BTC+USDT,0,2025-09-17 02:30:24.564,2025-09-17,2025-09-18,score,ok,EULUSDT,1,2025-10,2026-10,2025-10-13,"[거래] 오일러(EUL), 플룸(PLUME) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-PLUME-20250917,upbit,PLUME,listing,BTC+USDT,0,2025-09-17 02:30:24.564,2025-09-17,2025-09-18,score,ok,PLUMEUSDT,1,2025-03,2026-10,2025-08-18,"[거래] 오일러(EUL), 플룸(PLUME) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-BARD-20250918,upbit,BARD,listing,BTC+KRW+USDT,1,2025-09-18 09:50:07.470,2025-09-18,2025-09-19,score,ok,BARDUSDT,1,2025-09,2026-10,2025-09-18,"롬바드(BARD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-LA-20250918,upbit,LA,listing,KRW,1,2025-09-18 10:02:31.442,2025-09-18,2025-09-19,score,ok,LAUSDT,1,2025-06,2026-10,,라그랑주(LA) KRW 마켓 디지털 자산 추가
+up-ETHFI-20250919,upbit,ETHFI,listing,BTC+USDT,0,2025-09-19 03:10:00.905,2025-09-19,2025-09-20,score,ok,ETHFIUSDT,1,2024-03,2026-10,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-RESOLV-20250919,upbit,RESOLV,listing,BTC+USDT,0,2025-09-19 03:10:00.905,2025-09-19,2025-09-20,score,ok,RESOLVUSDT,1,2025-06,2026-10,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-INIT-20250919,upbit,INIT,listing,BTC+USDT,0,2025-09-19 03:10:00.905,2025-09-19,2025-09-20,score,ok,INITUSDT,1,2025-04,2026-10,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-SPK-20250919,upbit,SPK,listing,BTC+USDT,0,2025-09-19 03:10:00.905,2025-09-19,2025-09-20,score,ok,SPKUSDT,1,2025-06,2026-10,,"이더파이(ETHFI), 리졸브(RESOLV), 이니시아(INIT), 스파크(SPK) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-SUN-20250922,upbit,SUN,listing,KRW+USDT,1,2025-09-22 02:30:01.022,2025-09-22,2025-09-23,score,ok,SUNUSDT,1,2024-08,2026-10,,"썬(SUN) KRW, USDT 마켓 디지털 자산 추가"
+up-0G-20250922,upbit,0G,listing,BTC+KRW+USDT,1,2025-09-22 04:50:00.969,2025-09-22,2025-09-23,score,ok,0GUSDT,1,2025-09,2026-10,2025-09-22,"제로지(0G) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-FLUID-20250924,upbit,FLUID,listing,BTC+KRW+USDT,1,2025-09-24 08:10:00.847,2025-09-24,2025-09-25,score,ok,FLUIDUSDT,1,2025-09,2026-10,,"플루이드(FLUID) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-IN-20250924,upbit,IN,listing,BTC+USDT,0,2025-09-24 08:10:01.938,2025-09-24,2025-09-25,score,ok,INUSDT,1,2025-08,2026-10,,"[거래] 인피닛(IN) BTC, USDT 마켓, 비쓰리(B3) USDT 마켓 신규 거래지원 안내"
+up-XPL-20250925,upbit,XPL,listing,BTC+KRW+USDT,1,2025-09-25 01:57:18.576,2025-09-25,2025-09-26,score,ok,XPLUSDT,1,2025-08,2026-10,2025-09-25,"플라즈마(XPL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MIRA-20250926,upbit,MIRA,listing,BTC+KRW+USDT,1,2025-09-26 09:31:17.492,2025-09-26,2025-09-27,score,ok,MIRAUSDT,1,2025-09,2026-10,2025-09-26,"미라네트워크(MIRA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SUPER-20250929,upbit,SUPER,listing,BTC+KRW+USDT,1,2025-09-29 08:53:51.889,2025-09-29,2025-09-30,score,ok,SUPERUSDT,1,2023-11,2026-10,,"슈퍼버스(SUPER) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ORDER-20250929,upbit,ORDER,listing,BTC+USDT,0,2025-09-29 08:54:04.980,2025-09-29,2025-09-30,score,ok,ORDERUSDT,1,2025-09,2026-10,,"[거래] 오덜리(ORDER) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-FF-20250929,upbit,FF,listing,KRW+USDT,1,2025-09-29 09:34:33.625,2025-09-29,2025-09-30,score,ok,FFUSDT,1,2025-09,2026-10,2025-09-29,"[거래] 팔콘파이낸스(FF) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-SOMI-20251001,upbit,SOMI,listing,BTC+KRW+USDT,1,2025-10-01 04:26:22.187,2025-10-01,2025-10-02,score,ok,SOMIUSDT,1,2025-08,2026-10,2025-09-02,"솜니아(SOMI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-2Z-20251002,upbit,2Z,listing,BTC+KRW+USDT,1,2025-10-02 00:15:31.284,2025-10-02,2025-10-03,score,ok,2ZUSDT,1,2025-10,2026-10,2025-10-02,"더블제로(2Z) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-DOOD-20251007,upbit,DOOD,listing,KRW+USDT,1,2025-10-07 04:35:01.108,2025-10-07,2025-10-08,score,ok,DOODUSDT,1,2025-05,2026-10,,"두들즈(DOOD) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-IN-20251010,upbit,IN,listing,KRW,1,2025-10-10 06:00:00.893,2025-10-10,2025-10-11,score,ok,INUSDT,1,2025-08,2026-10,,인피닛(IN) KRW 마켓 디지털 자산 추가
+up-YGG-20251015,upbit,YGG,listing,KRW+USDT,1,2025-10-15 05:00:00.827,2025-10-15,2025-10-16,score,ok,YGGUSDT,1,2023-08,2026-10,,"[거래] 일드길드게임즈(YGG) KRW, USDT 마켓 디지털 자산 추가"
+up-ZORA-20251017,upbit,ZORA,listing,BTC+KRW+USDT,1,2025-10-17 02:30:00.903,2025-10-17,2025-10-18,score,ok,ZORAUSDT,1,2025-07,2026-10,,"[거래] 조라(ZORA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ZBT-20251017,upbit,ZBT,listing,BTC+KRW+USDT,1,2025-10-17 09:00:07.062,2025-10-17,2025-10-18,score,ok,ZBTUSDT,1,2025-10,2026-10,2025-10-17,"[거래] 제로베이스(ZBT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BIO-20251020,upbit,BIO,listing,BTC+KRW+USDT,1,2025-10-20 06:35:01.740,2025-10-20,2025-10-21,score,ok,BIOUSDT,1,2025-01,2026-10,,"[거래] 바이오프로토콜(BIO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CPOOL-20251022,upbit,CPOOL,listing,BTC+KRW+USDT,1,2025-10-22 05:20:00.897,2025-10-22,2025-10-23,score,no Binance USD-M perp symbol,,,,,,"[거래] 클리어풀(CPOOL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ORDER-20251024,upbit,ORDER,listing,KRW,1,2025-10-24 06:15:00.987,2025-10-24,2025-10-25,score,ok,ORDERUSDT,1,2025-09,2026-10,,[거래] 오덜리(ORDER) KRW 마켓 디지털 자산 추가
+up-KERNEL-20251028,upbit,KERNEL,listing,KRW,1,2025-10-28 07:00:00.951,2025-10-28,2025-10-29,score,ok,KERNELUSDT,1,2025-04,2026-10,,[거래] 커널다오(KERNEL) KRW 마켓 디지털 자산 추가
+up-ENSO-20251029,upbit,ENSO,listing,BTC+KRW+USDT,1,2025-10-29 06:30:57.092,2025-10-29,2025-10-30,score,ok,ENSOUSDT,1,2025-10,2026-10,2025-10-14,"[Trade] Market Support for Enso(ENSO) (KRW, BTC, USDT Market)"
+up-KITE-20251103,upbit,KITE,listing,BTC+KRW+USDT,1,2025-11-03 08:11:22.263,2025-11-03,2025-11-04,score,ok,KITEUSDT,1,2025-10,2026-10,2025-11-03,"[Trade] Market Support for Kite(KITE) (KRW, BTC, USDT Market)"
+up-MMT-20251104,upbit,MMT,listing,BTC+USDT,0,2025-11-04 09:35:00.798,2025-11-04,2025-11-05,score,ok,MMTUSDT,1,2025-11,2026-10,2025-11-04,"[거래] 모멘텀(MMT) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-TRUST-20251105,upbit,TRUST,listing,BTC+KRW+USDT,1,2025-11-05 08:44:17.114,2025-11-05,2025-11-06,score,ok,TRUSTUSDT,1,2025-11,2026-10,,"[거래] 인튜이션(TRUST) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MET2-20251118,upbit,MET2,listing,BTC+KRW+USDT,1,2025-11-18 06:20:00.968,2025-11-18,2025-11-19,score,no Binance USD-M perp symbol,,,,,,"[거래] 메테오라(MET2) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MON-20251124,upbit,MON,listing,BTC+KRW+USDT,1,2025-11-24 09:01:33.478,2025-11-24,2025-11-25,score,ok,MONUSDT,1,2025-10,2026-10,,"[거래] 모나드(MON) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-PLUME-20251126,upbit,PLUME,listing,KRW,1,2025-11-26 05:30:03.305,2025-11-26,2025-11-27,score,ok,PLUMEUSDT,1,2025-03,2026-10,,[거래] 플룸(PLUME) KRW 마켓 디지털 자산 추가
+up-WET-20251215,upbit,WET,listing,BTC+KRW+USDT,1,2025-12-15 07:00:01.537,2025-12-15,2025-12-16,score,ok,WETUSDT,1,2025-12,2026-10,,"[거래] 휴미디파이(WET) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-YB-20251226,upbit,YB,listing,BTC+USDT,0,2025-12-26 04:15:01.231,2025-12-26,2025-12-27,score,ok,YBUSDT,1,2025-10,2026-10,,"[거래] 일드베이시스(YB) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-ZKP-20251226,upbit,ZKP,listing,BTC+KRW+USDT,1,2025-12-26 06:19:43.644,2025-12-26,2025-12-27,score,ok,ZKPUSDT,1,2025-12,2026-10,2026-01-07,"[Trade] Market Support for zkPass(ZKP) (KRW, BTC, USDT Market)"
+up-XAUT-20260101,upbit,XAUT,listing,BTC+KRW+USDT,1,2026-01-01 04:00:01.137,2026-01-01,2026-01-02,score,ok,XAUTUSDT,1,2026-03,2026-10,,"[Trade] Market Support for Tether Gold(XAUT) (KRW, BTC, USDT Market)"
+up-ZK-20260106,upbit,ZK,listing,BTC+KRW+USDT,1,2026-01-06 07:30:15.822,2026-01-06,2026-01-07,score,ok,ZKUSDT,1,2024-06,2026-10,,"[거래] 지케이싱크(ZK) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BREV-20260107,upbit,BREV,listing,BTC+KRW+USDT,1,2026-01-07 02:20:01.601,2026-01-07,2026-01-08,score,ok,BREVUSDT,1,2025-12,2026-10,2026-01-06,"[거래] 브레비스(BREV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ELSA-20260122,upbit,ELSA,listing,BTC+KRW+USDT,1,2026-01-22 05:30:01.212,2026-01-22,2026-01-23,score,ok,ELSAUSDT,1,2026-01,2026-10,,"[거래] 헤이엘사(ELSA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SENT-20260129,upbit,SENT,listing,BTC+KRW+USDT,1,2026-01-29 06:15:08.365,2026-01-29,2026-01-30,score,ok,SENTUSDT,1,2025-11,2026-10,2026-01-22,"[Trade] Market Support for Sentient(SENT) (KRW, BTC, USDT Market)"
+up-BIRB-20260203,upbit,BIRB,listing,BTC+KRW+USDT,1,2026-02-03 07:00:01.149,2026-02-03,2026-02-04,score,ok,BIRBUSDT,1,2026-01,2026-10,,"[거래] 문버드(BIRB) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-TAO-20260216,upbit,TAO,listing,BTC+KRW+USDT,1,2026-02-16 05:00:01.137,2026-02-16,2026-02-17,score,ok,TAOUSDT,1,2024-04,2026-10,,"비트텐서(TAO) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AZTEC-20260220,upbit,AZTEC,listing,BTC+KRW+USDT,1,2026-02-20 05:00:00.911,2026-02-20,2026-02-21,score,ok,AZTECUSDT,1,2026-02,2026-10,,"아즈텍(AZTEC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SKR-20260224,upbit,SKR,listing,BTC+KRW+USDT,1,2026-02-24 05:00:00.833,2026-02-24,2026-02-25,score,ok,SKRUSDT,1,2026-01,2026-10,,"시커(SKR) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ESP-20260224,upbit,ESP,listing,BTC+KRW+USDT,1,2026-02-24 06:04:04.887,2026-02-24,2026-02-25,score,ok,ESPUSDT,1,2026-02,2026-10,2026-02-12,"[거래] 에스프레소(ESP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CFG-20260226,upbit,CFG,listing,BTC+KRW+USDT,1,2026-02-26 03:00:00.766,2026-02-26,2026-02-27,score,ok,CFGUSDT,1,2026-03,2026-10,2026-03-16,"[거래] 센트리퓨즈(CFG) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-EDGE-20260304,upbit,EDGE,listing,BTC+KRW+USDT,1,2026-03-04 05:50:01.400,2026-03-04,2026-03-05,score,ok,EDGEUSDT,1,2026-03,2026-10,,"디피니티브(EDGE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ICP-20260311,upbit,ICP,listing,BTC+KRW+USDT,1,2026-03-11 06:00:01.306,2026-03-11,2026-03-12,score,ok,ICPUSDT,1,2022-09,2026-10,,"[거래] 인터넷컴퓨터(ICP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ETHFI-20260319,upbit,ETHFI,listing,KRW,1,2026-03-19 02:50:01.108,2026-03-19,2026-03-20,score,ok,ETHFIUSDT,1,2024-03,2026-10,,[거래] 이더파이(ETHFI) KRW 마켓 디지털 자산 추가
+up-KAT-20260326,upbit,KAT,listing,BTC+KRW+USDT,1,2026-03-26 08:07:50.986,2026-03-26,2026-03-27,score,ok,KATUSDT,1,2026-03,2026-10,2026-03-18,"[Trade] Market Support for Katana Network(KAT) (KRW, BTC, USDT Market)"
+up-SKY-20260331,upbit,SKY,listing,KRW+USDT,1,2026-03-31 02:30:01.809,2026-03-31,2026-04-01,score,ok,SKYUSDT,1,2025-09,2026-10,,"[거래] 스카이프로토콜(SKY), 유에스디에스(USDS) KRW, USDT 마켓 디지털 자산 추가"
+up-CC-20260414,upbit,CC,listing,BTC+KRW+USDT,1,2026-04-14 05:00:00.869,2026-04-14,2026-04-15,score,ok,CCUSDT,1,2025-10,2026-10,,"캔톤(CC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ZAMA-20260414,upbit,ZAMA,listing,BTC+KRW+USDT,1,2026-04-14 07:48:40.926,2026-04-14,2026-04-15,score,ok,ZAMAUSDT,1,2026-01,2026-10,,"[Trade] Market Support for Zama(ZAMA) (KRW, BTC, USDT Market)"
+up-SOON-20260417,upbit,SOON,listing,KRW,1,2026-04-17 05:00:03.151,2026-04-17,2026-04-18,score,ok,SOONUSDT,1,2025-05,2026-10,,[거래] 쑨(SOON) KRW 마켓 디지털 자산 추가
+up-PIEVERSE-20260420,upbit,PIEVERSE,listing,BTC+KRW+USDT,1,2026-04-20 05:00:00.823,2026-04-20,2026-04-21,score,ok,PIEVERSEUSDT,1,2025-11,2026-10,,"[거래] 파이버스(PIEVERSE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CHIP-20260421,upbit,CHIP,listing,BTC+KRW+USDT,1,2026-04-21 06:16:24.574,2026-04-21,2026-04-22,score,ok,CHIPUSDT,1,2026-04,2026-10,2026-04-21,"[Trade] 유에스디에이아이(CHIP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-SPK-20260423,upbit,SPK,listing,KRW,1,2026-04-23 02:20:00.866,2026-04-23,2026-04-24,score,ok,SPKUSDT,1,2025-06,2026-10,,[거래] 스파크(SPK) KRW 마켓 디지털 자산 추가
+up-XCN-20260427,upbit,XCN,listing,KRW+USDT,1,2026-04-27 05:00:00.848,2026-04-27,2026-04-28,score,ok,XCNUSDT,1,2025-04,2025-11,,"[Trade] Market Support for Onyxcoin(XCN) (KRW, USDT Market)"
+up-PRL-20260427,upbit,PRL,listing,BTC+KRW+USDT,1,2026-04-27 06:30:00.780,2026-04-27,2026-04-28,score,ok,PRLUSDT,1,2026-04,2026-10,,"[거래] 펄(PRL) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BLEND-20260429,upbit,BLEND,listing,BTC+KRW+USDT,1,2026-04-29 02:23:31.854,2026-04-29,2026-04-30,score,no Binance USD-M perp symbol,,,,,,"[Trade] Market Support for Fluent(BLEND) (KRW, BTC, USDT Market)"
+up-MEGA-20260430,upbit,MEGA,listing,BTC+KRW+USDT,1,2026-04-30 02:30:06.690,2026-04-30,2026-05-01,score,ok,MEGAUSDT,1,2026-01,2026-10,2026-04-30,"[거래] 메가이더(MEGA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-WIF-20260506,upbit,WIF,listing,BTC+KRW+USDT,1,2026-05-06 05:00:00.961,2026-05-06,2026-05-07,score,ok,WIFUSDT,1,2024-01,2026-10,,"[거래] 도그위프햇(WIF) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-B3-20260507,upbit,B3,listing,KRW,1,2026-05-07 03:50:00.866,2026-05-07,2026-05-08,score,ok,B3USDT,1,2025-02,2026-04,,[거래] 비쓰리(B3) KRW 마켓 디지털 자산 추가
+up-PROS-20260508,upbit,PROS,listing,BTC+KRW+USDT,1,2026-05-08 09:30:01.140,2026-05-08,2026-05-09,score,no Binance USD-M perp symbol,,,,,,"[거래] 파로스(PROS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-VVV-20260512,upbit,VVV,listing,BTC+KRW+USDT,1,2026-05-12 05:00:00.973,2026-05-12,2026-05-13,score,ok,VVVUSDT,1,2025-01,2026-10,,"베니스토큰(VVV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-UP2-20260513,upbit,UP2,listing,BTC+KRW+USDT,1,2026-05-13 09:27:21.533,2026-05-13,2026-05-14,score,no Binance USD-M perp symbol,,,,,,"[거래] 슈퍼폼(UP2) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-IRYS-20260515,upbit,IRYS,listing,BTC+KRW+USDT,1,2026-05-15 08:41:07.979,2026-05-15,2026-05-16,score,ok,IRYSUSDT,1,2025-11,2026-10,,"[Trade] Market Support for Irys(IRYS) (KRW, BTC, USDT Market)"
+up-TRAC-20260518,upbit,TRAC,listing,BTC+KRW+USDT,1,2026-05-18 05:07:22.350,2026-05-18,2026-05-19,score,no Binance USD-M perp symbol,,,,,,"[거래] 오리진트레일(TRAC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-IO-20260529,upbit,IO,listing,KRW,1,2026-05-29 09:00:00.893,2026-05-29,2026-05-30,score,ok,IOUSDT,1,2024-06,2026-10,,[거래] 아이오넷(IO) KRW 마켓 디지털 자산 추가
+up-SLX-20260601,upbit,SLX,listing,BTC+KRW+USDT,1,2026-06-01 02:45:00.901,2026-06-01,2026-06-02,score,ok,SLXUSDT,1,2026-06,2026-10,,"[Trade] Market Support for Solstice(SLX) (KRW, BTC, USDT Market)"
+up-BABY-20260605,upbit,BABY,listing,KRW,1,2026-06-05 09:30:01.093,2026-06-05,2026-06-06,score,ok,BABYUSDT,1,2025-04,2026-10,,[거래] 바빌론(BABY) KRW 마켓 디지털 자산 추가
+up-CTR-20260609,upbit,CTR,listing,BTC+USDT,0,2026-06-09 02:30:03.138,2026-06-09,2026-06-10,score,ok,CTRUSDT,1,2026-05,2026-10,,"[Trade] Market Support for Citrea(CTR) (BTC, USDT Market)"
+up-OPG-20260615,upbit,OPG,listing,BTC+USDT,0,2026-06-15 09:30:05.306,2026-06-15,2026-06-16,score,ok,OPGUSDT,1,2026-04,2026-10,2026-05-22,"[Trade] Market Support for OpenGradient(OPG) (BTC, USDT Market)"
+up-SPX-20260616,upbit,SPX,listing,BTC+KRW+USDT,1,2026-06-16 02:12:29.399,2026-06-16,2026-06-17,score,ok,SPXUSDT,1,2024-12,2026-10,,"[거래] 에스피엑스6900(SPX) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-RE-20260619,upbit,RE,listing,BTC+KRW+USDT,1,2026-06-19 09:00:04.079,2026-06-19,2026-06-20,score,ok,REUSDT,1,2026-06,2026-10,2026-06-18,"[거래] 리(RE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-ARX-20260623,upbit,ARX,listing,BTC+KRW+USDT,1,2026-06-23 02:00:01.762,2026-06-23,2026-06-24,score,ok,ARXUSDT,1,2026-06,2026-10,,"[거래] 아르키움(ARX) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-AI-20260630,upbit,AI,listing,BTC+KRW+USDT,1,2026-06-30 03:00:56.571,2026-06-30,2026-07-01,score,ticker is a different coin on Binance,,,,,,"[거래] 젠신(AI) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MPLX-20260703,upbit,MPLX,listing,BTC+USDT,0,2026-07-03 03:00:02.304,2026-07-03,2026-07-04,score,no Binance USD-M perp symbol,,,,,,"[거래] 메타플렉스(MPLX), 넥서스(NEX) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-NEX-20260703,upbit,NEX,listing,BTC+USDT,0,2026-07-03 03:00:02.304,2026-07-03,2026-07-04,score,no Binance USD-M perp symbol,,,,,,"[거래] 메타플렉스(MPLX), 넥서스(NEX) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-OPG-20260707,upbit,OPG,listing,KRW,1,2026-07-07 04:39:49.509,2026-07-07,2026-07-08,score,ok,OPGUSDT,1,2026-04,2026-10,2026-05-22,[거래] 오픈그라디언트(OPG) KRW 마켓 디지털 자산 추가
+up-DRV-20260714,upbit,DRV,listing,BTC+KRW+USDT,1,2026-07-14 05:15:05.262,2026-07-14,2026-07-15,score,no Binance USD-M perp symbol,,,,,,"[거래] 디라이브(DRV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MORPHO-20260725,upbit,MORPHO,listing,KRW,1,2026-07-25 07:40:29.409,2026-07-25,2026-07-26,score,ok,MORPHOUSDT,1,2024-11,2026-10,,[거래] 모포(MORPHO) KRW 마켓 디지털 자산 추가
+up-EUL-20260726,upbit,EUL,listing,KRW,1,2026-07-26 00:56:03.326,2026-07-26,2026-07-27,score,ok,EULUSDT,1,2025-10,2026-10,,[거래] 오일러(EUL) KRW 마켓 디지털 자산 추가
+up-GEOD-20260727,upbit,GEOD,listing,BTC+KRW+USDT,1,2026-07-27 03:22:22.543,2026-07-27,2026-07-28,score,no Binance USD-M perp symbol,,,,,,"[거래] 지오드넷(GEOD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-META2-20260729,upbit,META2,listing,BTC+KRW+USDT,1,2026-07-29 04:16:29.986,2026-07-29,2026-07-30,score,no Binance USD-M perp symbol,,,,,,"[거래] 메타다오(META2) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CFX-20260731,upbit,CFX,listing,BTC+KRW+USDT,1,2026-07-31 05:00:09.102,2026-07-31,2026-08-01,score,ok,CFXUSDT,1,2023-02,2026-10,,"[거래] 콘플럭스(CFX) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HOME-20260804,upbit,HOME,listing,KRW+USDT,1,2026-08-04 04:30:18.375,2026-08-04,2026-08-05,score,ok,HOMEUSDT,1,2025-06,2026-10,,"[거래] 디파이앱(HOME) 신규 거래지원 안내 (KRW, USDT 마켓)"
+up-QUID-20260804,upbit,QUID,listing,BTC+KRW+USDT,1,2026-08-04 10:00:05.795,2026-08-04,2026-08-05,score,no Binance USD-M perp symbol,,,,,,"[거래] 스퀴드(QUID) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-GRVT-20260805,upbit,GRVT,listing,BTC+KRW+USDT,1,2026-08-05 04:42:32.896,2026-08-05,2026-08-06,score,ok,GRVTUSDT,1,2026-07,2026-10,,"[거래] 그래비티토큰(GRVT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-CAP-20260806,upbit,CAP,listing,BTC+KRW+USDT,1,2026-08-06 01:55:16.648,2026-08-06,2026-08-07,score,blinded: pump.fun token,,,,,,"[거래] 캡(CAP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-KMNO-20260807,upbit,KMNO,listing,KRW,1,2026-08-07 02:09:46.418,2026-08-07,2026-08-08,score,ok,KMNOUSDT,1,2024-12,2026-10,,[거래] 카미노파이낸스(KMNO) KRW 마켓 디지털 자산 추가
+up-BSB-20260807,upbit,BSB,listing,BTC+KRW+USDT,1,2026-08-07 02:55:18.578,2026-08-07,2026-08-08,score,ok,BSBUSDT,1,2026-03,2026-10,,"[거래] 블록스트리트(BSB) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-DOS-20260811,upbit,DOS,listing,BTC+KRW+USDT,1,2026-08-11 02:30:37.436,2026-08-11,2026-08-12,score,ok,DOSUSDT,1,2026-08,2026-10,,"[거래] 댑오에스(DOS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-PROM-20260812,upbit,PROM,listing,KRW+USDT,1,2026-08-12 02:11:40.360,2026-08-12,2026-08-13,score,ok,PROMUSDT,1,2025-01,2026-10,,"[거래] 프롬(PROM) KRW, USDT 마켓 디지털 자산 추가"
+up-CRV-20260821,upbit,CRV,listing,KRW+USDT,1,2026-08-21 02:22:42.428,2026-08-21,2026-08-22,score,ok,CRVUSDT,1,2020-09,2026-10,,"[거래] 커브(CRV) KRW, USDT 마켓 디지털 자산 추가"
+up-NEXO-20260821,upbit,NEXO,listing,USDT,0,2026-08-21 10:19:31.227,2026-08-21,2026-08-22,score,no Binance USD-M perp symbol,,,,,,[거래] 넥소(NEXO) 신규 거래지원 안내 (USDT 마켓)
+up-FOLD-20260823,upbit,FOLD,listing,BTC+KRW+USDT,1,2026-08-23 01:14:10.614,2026-08-23,2026-08-24,score,no Binance USD-M perp symbol,,,,,,"[거래] 인터폴드(FOLD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-LIT-20260824,upbit,LIT,listing,KRW,1,2026-08-24 02:34:43.126,2026-08-24,2026-08-25,score,ok,LITUSDT,1,2021-02,2026-10,,[거래] 라이터(LIT) KRW 마켓 디지털 자산 추가
+up-NCT-20260826,upbit,NCT,listing,KRW,1,2026-08-26 10:32:17.557,2026-08-26,2026-08-27,score,no Binance USD-M perp symbol,,,,,,[거래] 폴리스웜(NCT) KRW 마켓 디지털 자산 추가
+up-CP-20260908,upbit,CP,listing,BTC+KRW+USDT,1,2026-09-08 03:21:45.400,2026-09-08,2026-09-09,score,no Binance USD-M perp symbol,,,,,,"클러스터프로토콜(CP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HEMI-20260908,upbit,HEMI,listing,BTC+USDT,0,2026-09-08 10:25:33.400,2026-09-08,2026-09-09,score,ok,HEMIUSDT,1,2025-08,2026-10,,"헤미(HEMI), 유즈리스(USELESS) 신규 거래지원 안내 (BTC, USDT 마켓) (헤미(HEMI) 거래지원 취소 안내)"
+up-USELESS-20260908,upbit,USELESS,listing,BTC+USDT,0,2026-09-08 10:25:33.400,2026-09-08,2026-09-09,score,ok,USELESSUSDT,1,2025-08,2026-10,,"헤미(HEMI), 유즈리스(USELESS) 신규 거래지원 안내 (BTC, USDT 마켓) (헤미(HEMI) 거래지원 취소 안내)"
+up-REZ-20260910,upbit,REZ,listing,USDT,0,2026-09-10 04:30:05.602,2026-09-10,2026-09-11,score,ok,REZUSDT,1,2024-04,2026-10,,[거래] 렌조(REZ) 신규 거래지원 안내 (USDT 마켓)
+up-CASHCAT-20260928,upbit,CASHCAT,listing,BTC+KRW+USDT,1,2026-09-28 05:27:05.400,2026-09-28,2026-09-29,score,no Binance USD-M perp symbol,,,,,,"캐시캣(CASHCAT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-POD-20261002,upbit,POD,listing,BTC+KRW+USDT,1,2026-10-02 04:37:22.382,2026-10-02,2026-10-03,score,no Binance USD-M perp symbol,,,,,,"돌핀(POD) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-NMR-20261006,upbit,NMR,listing,KRW+USDT,1,2026-10-06 11:36:27.367,2026-10-06,2026-10-07,score,ok,NMRUSDT,1,2023-06,2026-10,,"뉴메레르(NMR) KRW, USDT 마켓 디지털 자산 추가"
+up-PONS-20261008,upbit,PONS,listing,BTC+KRW+USDT,1,2026-10-08 02:37:42.400,2026-10-08,2026-10-09,score,ok,PONSUSDT,1,2026-09,2026-10,,"폰즈(PONS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-KAIA-20261009,upbit,KAIA,listing,BTC+KRW+USDT,1,2026-10-09 08:06:47.400,2026-10-09,2026-10-10,score,ok,KAIAUSDT,1,2024-12,2026-10,,"카이아(KAIA) 신규 거래지원 안내 (KRW, BTC, USDT 마켓) (KAIA/BTC 초기 매수 제한 안내)"
+up-RSR-20261012,upbit,RSR,listing,KRW+USDT,1,2026-10-12 04:54:10.400,2026-10-12,2026-10-13,score,ok,RSRUSDT,1,2020-10,2026-10,,"리저브라이트(RSR) KRW, USDT 마켓 디지털 자산 추가"
+up-GTC-20261012,upbit,GTC,listing,KRW+USDT,1,2026-10-12 10:00:01.400,2026-10-12,2026-10-13,score,ok,GTCUSDT,1,2021-06,2026-10,,"깃코인(GTC) KRW, USDT 마켓 디지털 자산 추가"
+up-PUFFER-20261015,upbit,PUFFER,listing,KRW,1,2026-10-15 04:40:01.400,2026-10-15,2026-10-16,score,ok,PUFFERUSDT,1,2025-06,2026-04,,퍼퍼(PUFFER) KRW 마켓 디지털 자산 추가
+up-CT-20261019,upbit,CT,listing,BTC+KRW+USDT,1,2026-10-19 07:40:01.400,2026-10-19,2026-10-20,blind,blinded: on/after 2026-10-17,,,,,,"콘크리트(CT) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-MPLX-20261020,upbit,MPLX,listing,KRW,1,2026-10-20 09:00:01.889,2026-10-20,2026-10-21,blind,blinded: on/after 2026-10-17,,,,,,메타플렉스(MPLX) KRW 마켓 디지털 자산 추가
+up-AXIS-20261021,upbit,AXIS,listing,BTC+KRW+USDT,1,2026-10-21 11:00:01.805,2026-10-21,2026-10-22,blind,blinded: on/after 2026-10-17,,,,,,"액시스로보틱스(AXIS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-BMT-20261024,upbit,BMT,listing,KRW,1,2026-10-24 02:35:01.999,2026-10-24,2026-10-25,blind,blinded: on/after 2026-10-17,,,,,,버블맵스(BMT) KRW 마켓 디지털 자산 추가
+up-NIL-20261027,upbit,NIL,listing,KRW,1,2026-10-27 07:30:01.376,2026-10-27,2026-10-28,blind,blinded: on/after 2026-10-17,,,,,,닐리온(NIL) KRW 마켓 디지털 자산 추가
+up-CARDS-20261105,upbit,CARDS,listing,BTC+KRW+USDT,1,2026-11-05 06:03:04.912,2026-11-05,2026-11-06,blind,blinded: on/after 2026-10-17,,,,,,"콜렉터크립트(CARDS) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HYPE-20261110,upbit,HYPE,listing,BTC+KRW+USDT,1,2026-11-10 04:50:01.536,2026-11-10,2026-11-11,blind,blinded: on/after 2026-10-17,,,,,2026-09-24,"하이퍼리퀴드(HYPE) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)"
+up-HAEDAL-20261127,upbit,HAEDAL,listing,KRW,1,2026-11-27 03:00:55.598,2026-11-27,2026-11-28,blind,blinded: on/after 2026-10-17,,,,,,해달프로토콜(HAEDAL) KRW 마켓 디지털 자산 추가
+up-KGEN-20261127,upbit,KGEN,listing,BTC+USDT,0,2026-11-27 03:01:07.747,2026-11-27,2026-11-28,blind,blinded: on/after 2026-10-17,,,,,,"케이젠(KGEN), 플레어(FLR) 신규 거래지원 안내 (BTC, USDT 마켓)"
+up-FLR-20261127,upbit,FLR,listing,BTC+USDT,0,2026-11-27 03:01:07.747,2026-11-27,2026-11-28,blind,blinded: on/after 2026-10-17,,,,,,"케이젠(KGEN), 플레어(FLR) 신규 거래지원 안내 (BTC, USDT 마켓)"

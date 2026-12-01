@@ -8,7 +8,7 @@ announcement, 1x, for 7 days (and 30), after fees, slippage, funding and liquida
 (b) shorting random established coins on the same days with the same rule (shortnew's null), on events not used to
 choose anything? This is a replication: nothing is fitted, every choice below copies shortnew or is fixed now.
 
-Written Dec 1, 2026, ~01:15 UTC, before any price, volume or funding rate was downloaded or opened for this study.
+Written Dec 1, 2026, ~01:10 UTC, before any price, volume or funding rate was downloaded or opened for this study.
 What I had seen before writing it (on record):
 - shortnew's RESULTS.md, PLAN.md, TABLES.md and code (its scored and fit results, including the average path of new
   Binance listings: -16% median a week after the day-2 close in Dec 2023 - Oct 2026);
@@ -148,3 +148,4 @@ event table from names and dates), `blinding.py`, `prepare.py` (perp first days,
 
 | Time (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| 2026-12-01 ~01:17 | Identity and blinding decisions (`blinding.json`), from names, titles and file names only: two events whose ticker is a different coin on Binance's perp are out ("Popcat (SOL)" on Coinbase, Feb 2025, which round 7 parsed as SOL; Upbit's Gensyn "AI", Jun 2026, while Binance's AIUSDT was Sleepless AI). CAP (Upbit, Aug 2026) is out as uncertain for pump.fun (two CoinGecko "Cap" coins, one with a pump mint). shortnew's lists also remove MOODENG (3 events), PUMP and FARTCOIN. Details of rule 4: the perp symbol is the first prefix (shortnew's order) with a funding file in E's month (so a renamed or relaunched symbol is the live one); the coin's Binance spot pair is round 7's `universe.csv` symbol (folder names), and a pair the spot API no longer serves counts as "no spot to check". | Yes: no price downloaded |
