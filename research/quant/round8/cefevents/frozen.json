@@ -1,0 +1,5 @@
+{
+ "X": -0.03,
+ "chosen_at": "2026-12-01 01:35 UTC",
+ "note": "Entry-discount filter chosen on fit-period events (entries 2005-2016) by R4's mean net excess over the basket; a value within 0.25 points of the best loses to a looser one. Frozen before any test-period event return was computed."
+}

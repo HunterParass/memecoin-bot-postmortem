@@ -1,0 +1,134 @@
+{
+ "rebuilt": {
+  "rule3_a_year": 0.16332888269881596,
+  "excess_vs_basket_a_year": 0.09992965452362926,
+  "p_basket": 0.0018998100189981002,
+  "months": 119
+ },
+ "published": {
+  "rule3_a_year": 0.16332888269881596,
+  "excess_vs_basket_a_year": 0.09992965452362926,
+  "p_basket": 0.0018998100189981002
+ },
+ "fund_months": 1190,
+ "funds": 78,
+ "gross_excess_sum": 1.1788046351977837,
+ "groups": {
+  "closing (T or S)": {
+   "fund_months_touched": 21,
+   "share_of_fund_months": 0.01764705882352941,
+   "fund_months_with_event_within_12m": 97,
+   "funds_with_event_within_12m_of_first_pick": 4,
+   "funds_touched_or_event_within_12m": 12,
+   "excess_from_touched": 0.033901831322123335,
+   "share_of_gross_excess": 0.028759499504712394,
+   "touched_funds": [
+    "CAF",
+    "HFRO",
+    "SWZ",
+    "TYG"
+   ],
+   "swapped": {
+    "a_year": 0.16153105401514956,
+    "excess_vs_basket_a_year": 0.09826496802999202,
+    "p_basket": 0.0021997800219978004,
+    "excess_vs_own_nav_a_year": 0.04486487565456511,
+    "p_nav": 0.0036996300369963003
+   }
+  },
+  "activist 13D (A)": {
+   "fund_months_touched": 52,
+   "share_of_fund_months": 0.043697478991596636,
+   "fund_months_with_event_within_12m": 189,
+   "funds_with_event_within_12m_of_first_pick": 12,
+   "funds_touched_or_event_within_12m": 30,
+   "excess_from_touched": 0.1586465991111635,
+   "share_of_gross_excess": 0.13458260544126996,
+   "touched_funds": [
+    "BPRE",
+    "BSTZ",
+    "BWG",
+    "DMA",
+    "ECAT",
+    "EMO",
+    "GF",
+    "GLO",
+    "HFRO",
+    "IIF",
+    "KF",
+    "NBXG",
+    "NXG",
+    "PEO",
+    "SRV",
+    "TDF"
+   ],
+   "swapped": {
+    "a_year": 0.1530047516379056,
+    "excess_vs_basket_a_year": 0.0908447405717613,
+    "p_basket": 0.0064993500649935,
+    "excess_vs_own_nav_a_year": 0.03963942810237355,
+    "p_nav": 0.0081991800819918
+   }
+  },
+  "any (T, S or A)": {
+   "fund_months_touched": 73,
+   "share_of_fund_months": 0.06134453781512605,
+   "fund_months_with_event_within_12m": 269,
+   "funds_with_event_within_12m_of_first_pick": 14,
+   "funds_touched_or_event_within_12m": 33,
+   "excess_from_touched": 0.19254843043328682,
+   "share_of_gross_excess": 0.16334210494598234,
+   "touched_funds": [
+    "BPRE",
+    "BSTZ",
+    "BWG",
+    "CAF",
+    "DMA",
+    "ECAT",
+    "EMO",
+    "GF",
+    "GLO",
+    "HFRO",
+    "IIF",
+    "KF",
+    "NBXG",
+    "NXG",
+    "PEO",
+    "SRV",
+    "SWZ",
+    "TDF",
+    "TYG"
+   ],
+   "swapped": {
+    "a_year": 0.15262722511833648,
+    "excess_vs_basket_a_year": 0.0904009821779518,
+    "p_basket": 0.006199380061993801,
+    "excess_vs_own_nav_a_year": 0.03645827948841486,
+    "p_nav": 0.014098590140985901
+   }
+  },
+  "tender only (T)": {
+   "fund_months_touched": 21,
+   "share_of_fund_months": 0.01764705882352941,
+   "fund_months_with_event_within_12m": 96,
+   "funds_with_event_within_12m_of_first_pick": 4,
+   "funds_touched_or_event_within_12m": 12,
+   "excess_from_touched": 0.033901831322123335,
+   "share_of_gross_excess": 0.028759499504712394,
+   "touched_funds": [
+    "CAF",
+    "HFRO",
+    "SWZ",
+    "TYG"
+   ],
+   "swapped": {
+    "a_year": 0.16153105401514956,
+    "excess_vs_basket_a_year": 0.09826496802999202,
+    "p_basket": 0.0021997800219978004,
+    "excess_vs_own_nav_a_year": 0.04486487565456511,
+    "p_nav": 0.0036996300369963003
+   }
+  }
+ },
+ "run_at": "2026-12-01 01:36 UTC"
+}
