@@ -66,7 +66,8 @@ def load_yahoo(sym):
     except Exception:
         return None
     q = r['indicators']['quote'][0]
-    idx = pd.to_datetime(r['timestamp'], unit='s', utc=True).tz_convert('America/New_York').normalize().tz_localize(None)
+    idx = pd.to_datetime(r['timestamp'], unit='s', utc=True).tz_convert('America/New_York').normalize()
+    idx = idx.tz_localize(None)
     df = pd.DataFrame({'close': q.get('close'), 'volume': q.get('volume'),
                        'adj': r['indicators']['adjclose'][0]['adjclose']}, index=idx, dtype=float)
     return df[~df.index.duplicated(keep='last')]

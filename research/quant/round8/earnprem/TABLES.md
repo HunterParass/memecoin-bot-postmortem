@@ -8,8 +8,8 @@ All returns after costs unless marked. "Per month vs SPY" = mean monthly return 
 
 | Test | A year | $2,000 became | Worst fall | Per month vs SPY (P) | Sharpe (SPY) (P) | Placebo P | Stocks held: mean / most | Idle share | Costs a year |
 |---|---|---|---|---|---|---|---|---|---|
-| T1 [-5,+1] | +0.7% | $2,164 | -68% | -0.32% (0.92) | 0.06 (0.35) (0.99) | 0.0010 | 34 / 186 | +34% | +13.2% |
-| T1 [-10,+2] | +1.4% | $2,349 | -68% | -0.26% (0.92) | 0.10 (0.35) (0.98) | 0.0010 | 65 / 274 | +13% | +11.1% |
+| T1 [-5,+1] | +0.7% | $2,164 | -68% | -0.32% (0.92) | 0.06 (0.35) (0.99) | 0.0010 | 34 / 186 | 34% | 13.2% |
+| T1 [-10,+2] | +1.4% | $2,349 | -68% | -0.26% (0.92) | 0.10 (0.35) (0.98) | 0.0010 | 65 / 274 | 13% | 11.1% |
 
 Chosen window: **[-10,+2]**. Windows forecast / traded / skipped (already reported) / not eligible: [-5,+1]: 25,401 / 15,128 / 2,228 / 8,045; [-10,+2]: 25,427 / 15,543 / 1,579 / 8,305
 
@@ -17,10 +17,10 @@ Chosen window: **[-10,+2]**. Windows forecast / traded / skipped (already report
 
 | Test | A year | $2,000 became | Worst fall | Per month vs SPY (P) | Sharpe (SPY) (P) | Placebo P | Stocks held: mean / most | Idle share | Costs a year |
 |---|---|---|---|---|---|---|---|---|---|
-| T1 equal weight, idle in SPY | +1.4% | $2,349 | -68% | -0.26% (0.92) | 0.10 (0.35) (0.98) | 0.0010 | 65 / 274 | +13% | +11.1% |
-| T2 value weight (trading-value stand-in), idle in SPY | +1.6% | $2,425 | -67% | -0.25% (0.92) | 0.11 (0.35) (0.98) | 0.0010 | 65 / 274 | +13% | +10.0% |
-| T3 high expected volume only, idle in SPY | +5.7% | $3,872 | -64% | +0.11% (0.38) | 0.31 (0.35) (0.64) | 0.0010 | 22 / 108 | +37% | +7.6% |
-| T4 equal weight, idle in T-bills | +0.3% | $2,082 | -64% | -0.35% (0.96) | 0.04 (0.35) (0.99) | 0.0010 | 65 / 274 | +13% | +11.0% |
+| T1 equal weight, idle in SPY | +1.4% | $2,349 | -68% | -0.26% (0.92) | 0.10 (0.35) (0.98) | 0.0010 | 65 / 274 | 13% | 11.1% |
+| T2 value weight (trading-value stand-in), idle in SPY | +1.6% | $2,425 | -67% | -0.25% (0.92) | 0.11 (0.35) (0.98) | 0.0010 | 65 / 274 | 13% | 10.0% |
+| T3 high expected volume only, idle in SPY | +5.7% | $3,872 | -64% | +0.11% (0.38) | 0.31 (0.35) (0.64) | 0.0010 | 22 / 108 | 37% | 7.6% |
+| T4 equal weight, idle in T-bills | +0.3% | $2,082 | -64% | -0.35% (0.96) | 0.04 (0.35) (0.99) | 0.0010 | 65 / 274 | 13% | 11.0% |
 
 | Test | SPY: a year / $2,000 | Before costs: a year | Turnover a year (entries+exits / rebalancing) | Placebo: mean per month (5-95%) | Placebo ending >= test / > SPY | Held days in stocks with ex-dates | Ex-dividend share of held days: test / placebo |
 |---|---|---|---|---|---|---|---|
@@ -57,10 +57,10 @@ Chosen window: **[-10,+2]**. Windows forecast / traded / skipped (already report
 
 | Test | A year | $2,000 became | Worst fall | Per month vs SPY (P) | Sharpe (SPY) (P) | Placebo P | Stocks held: mean / most | Idle share | Costs a year | Passes? |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T1 equal weight, idle in SPY | +2.7% | $2,606 | -49% | -0.73% (1.00) | 0.10 (0.69) (1.00) | 0.10 | 94 / 360 | +7% | +10.4% | no |
-| T2 value weight (trading-value stand-in), idle in SPY | +3.3% | $2,762 | -44% | -0.67% (1.00) | 0.14 (0.69) (1.00) | 0.04 | 94 / 360 | +7% | +9.2% | no |
-| T3 high expected volume only, idle in SPY | +2.0% | $2,437 | -46% | -0.79% (1.00) | 0.07 (0.69) (1.00) | 0.85 | 32 / 150 | +25% | +7.7% | no |
-| T4 equal weight, idle in T-bills | +1.9% | $2,411 | -50% | -0.81% (1.00) | 0.05 (0.69) (1.00) | 0.08 | 94 / 360 | +7% | +10.3% | no |
+| T1 equal weight, idle in SPY | +2.7% | $2,606 | -49% | -0.73% (1.00) | 0.10 (0.69) (1.00) | 0.10 | 94 / 360 | 7% | 10.4% | no |
+| T2 value weight (trading-value stand-in), idle in SPY | +3.3% | $2,762 | -44% | -0.67% (1.00) | 0.14 (0.69) (1.00) | 0.04 | 94 / 360 | 7% | 9.2% | no |
+| T3 high expected volume only, idle in SPY | +2.0% | $2,437 | -46% | -0.79% (1.00) | 0.07 (0.69) (1.00) | 0.85 | 32 / 150 | 25% | 7.7% | no |
+| T4 equal weight, idle in T-bills | +1.9% | $2,411 | -50% | -0.81% (1.00) | 0.05 (0.69) (1.00) | 0.08 | 94 / 360 | 7% | 10.3% | no |
 
 | Test | SPY: a year / $2,000 | Before costs: a year | Turnover a year (entries+exits / rebalancing) | Placebo: mean per month (5-95%) | Placebo ending >= test / > SPY | Held days in stocks with ex-dates | Ex-dividend share of held days: test / placebo |
 |---|---|---|---|---|---|---|---|

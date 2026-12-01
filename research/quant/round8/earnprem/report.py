@@ -24,8 +24,8 @@ def test_rows(tests, verdict=False):
         row = (f"| {NAMES.get(t, t)} | {pct(pf['cagr'], 1)} | ${pf['end_2000']:,.0f} | {pct(pf['max_dd'], 0)} | "
                f"{pct(r['diff_month'])} ({p_(r['P_return'])}) | {r['sharpe']:.2f} ({r['spy_sharpe']:.2f}) "
                f"({p_(r['P_sharpe'])}) | {p_(r['placebo']['P']) if r.get('placebo') else ''} | "
-               f"{r['stocks_held']['mean']:.0f} / {r['stocks_held']['max']} | {pct(r['idle_share_mean'], 0)} | "
-               f"{pct(r['cost_a_year'], 1)} |")
+               f"{r['stocks_held']['mean']:.0f} / {r['stocks_held']['max']} | {100 * r['idle_share_mean']:.0f}% | "
+               f"{100 * r['cost_a_year']:.1f}% |")
         if verdict:
             row += ' **yes** |' if r['passes'] else ' no |'
         out.append(row)
@@ -64,8 +64,9 @@ def acc_rows(tab):
     out = ['| Era | Windows | Announcement inside the window | Same day | Within 1 day | Within 2 | Within 5 | '
            'Earlier than the window | Later | None within 20 days |', '|---|---|---|---|---|---|---|---|---|---|']
     for era, v in tab.items():
-        out.append(f"| {era} | {v['windows']:,} | {pct(v['announcement_inside_window'], 0)} | {pct(v['same_day'], 0)} | "
-                   f"{pct(v['within_1'], 0)} | {pct(v['within_2'], 0)} | {pct(v['within_5'], 0)} | "
+        out.append(f"| {era} | {v['windows']:,} | {pct(v['announcement_inside_window'], 0)} | "
+                   f"{pct(v['same_day'], 0)} | {pct(v['within_1'], 0)} | {pct(v['within_2'], 0)} | "
+                   f"{pct(v['within_5'], 0)} | "
                    f"{pct(v['earlier_than_window'], 0)} | {pct(v['later_than_window'], 0)} | "
                    f"{pct(v['none_within_20'], 0)} |")
     return out

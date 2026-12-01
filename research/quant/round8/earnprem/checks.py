@@ -103,8 +103,8 @@ def main():
     if irx is not None:
         tb = prepare.treasury_13w()
         both = pd.concat([tb.rename('t'), irx['close'].rename('y')], axis=1, join='inner').dropna()
-        out['treasury_vs_yahoo_irx'] = {'days': int(len(both)),
-                                        'mean_abs_diff_pct_points': round(float((both['t'] - both['y']).abs().mean()), 4)}
+        diff = float((both['t'] - both['y']).abs().mean())
+        out['treasury_vs_yahoo_irx'] = {'days': int(len(both)), 'mean_abs_diff_pct_points': round(diff, 4)}
 
     a = p['adj']
     r = a[1:] / a[:-1] - 1
