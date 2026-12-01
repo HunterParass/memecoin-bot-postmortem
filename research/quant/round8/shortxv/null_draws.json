@@ -1,0 +1,1229 @@
+{
+ "okx 2022-03": {
+  "pool_size": 72,
+  "coins": [
+   "BTC-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "ETH-USDT-SWAP",
+   "FIL-USDT-SWAP",
+   "KNC-USDT-SWAP",
+   "MATIC-USDT-SWAP",
+   "SOL-USDT-SWAP",
+   "SRM-USDT-SWAP",
+   "TRB-USDT-SWAP",
+   "UMA-USDT-SWAP"
+  ]
+ },
+ "okx 2022-04": {
+  "pool_size": 75,
+  "coins": [
+   "ALGO-USDT-SWAP",
+   "ALPHA-USDT-SWAP",
+   "ETH-USDT-SWAP",
+   "GRT-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "ONT-USDT-SWAP",
+   "TRX-USDT-SWAP",
+   "XTZ-USDT-SWAP",
+   "YFI-USDT-SWAP",
+   "ZEC-USDT-SWAP"
+  ]
+ },
+ "okx 2022-06": {
+  "pool_size": 80,
+  "coins": [
+   "ALPHA-USDT-SWAP",
+   "AVAX-USDT-SWAP",
+   "BAT-USDT-SWAP",
+   "BCH-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "SHIB-USDT-SWAP",
+   "SRM-USDT-SWAP",
+   "TRX-USDT-SWAP",
+   "WAVES-USDT-SWAP",
+   "ZIL-USDT-SWAP"
+  ]
+ },
+ "okx 2022-09": {
+  "pool_size": 85,
+  "coins": [
+   "AAVE-USDT-SWAP",
+   "ADA-USDT-SWAP",
+   "COMP-USDT-SWAP",
+   "FIL-USDT-SWAP",
+   "FLM-USDT-SWAP",
+   "REN-USDT-SWAP",
+   "SHIB-USDT-SWAP",
+   "XRP-USDT-SWAP",
+   "YGG-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "okx 2022-10": {
+  "pool_size": 86,
+  "coins": [
+   "BAT-USDT-SWAP",
+   "CHZ-USDT-SWAP",
+   "CRV-USDT-SWAP",
+   "DASH-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "FLM-USDT-SWAP",
+   "KNC-USDT-SWAP",
+   "NEAR-USDT-SWAP",
+   "NEO-USDT-SWAP",
+   "UNI-USDT-SWAP"
+  ]
+ },
+ "okx 2022-12": {
+  "pool_size": 87,
+  "coins": [
+   "AAVE-USDT-SWAP",
+   "BAL-USDT-SWAP",
+   "EOS-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "KSM-USDT-SWAP",
+   "MATIC-USDT-SWAP",
+   "SHIB-USDT-SWAP",
+   "THETA-USDT-SWAP",
+   "XLM-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "okx 2023-02": {
+  "pool_size": 96,
+  "coins": [
+   "CRV-USDT-SWAP",
+   "DORA-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "ETH-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "MATIC-USDT-SWAP",
+   "TRB-USDT-SWAP",
+   "XRP-USDT-SWAP",
+   "YFII-USDT-SWAP"
+  ]
+ },
+ "okx 2023-03": {
+  "pool_size": 97,
+  "coins": [
+   "ALGO-USDT-SWAP",
+   "BTC-USDT-SWAP",
+   "DYDX-USDT-SWAP",
+   "MKR-USDT-SWAP",
+   "OMG-USDT-SWAP",
+   "TRB-USDT-SWAP",
+   "UNI-USDT-SWAP",
+   "XRP-USDT-SWAP",
+   "YGG-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "okx 2023-05": {
+  "pool_size": 96,
+  "coins": [
+   "AAVE-USDT-SWAP",
+   "ADA-USDT-SWAP",
+   "BICO-USDT-SWAP",
+   "KSM-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "MASK-USDT-SWAP",
+   "NEO-USDT-SWAP",
+   "SLP-USDT-SWAP",
+   "XRP-USDT-SWAP"
+  ]
+ },
+ "okx 2023-07": {
+  "pool_size": 99,
+  "coins": [
+   "AAVE-USDT-SWAP",
+   "BAT-USDT-SWAP",
+   "ENJ-USDT-SWAP",
+   "EOS-USDT-SWAP",
+   "JST-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "LPT-USDT-SWAP",
+   "LRC-USDT-SWAP",
+   "STARL-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "okx 2023-08": {
+  "pool_size": 97,
+  "coins": [
+   "ALPHA-USDT-SWAP",
+   "BCH-USDT-SWAP",
+   "CSPR-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "FITFI-USDT-SWAP",
+   "GMT-USDT-SWAP",
+   "IMX-USDT-SWAP",
+   "LRC-USDT-SWAP",
+   "STARL-USDT-SWAP",
+   "ZIL-USDT-SWAP"
+  ]
+ },
+ "okx 2023-10": {
+  "pool_size": 97,
+  "coins": [
+   "COMP-USDT-SWAP",
+   "GRT-USDT-SWAP",
+   "KNC-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "LUNC-USDT-SWAP",
+   "ONT-USDT-SWAP",
+   "PERP-USDT-SWAP",
+   "REN-USDT-SWAP",
+   "SWEAT-USDT-SWAP",
+   "THETA-USDT-SWAP"
+  ]
+ },
+ "okx 2023-11": {
+  "pool_size": 97,
+  "coins": [
+   "ALGO-USDT-SWAP",
+   "API3-USDT-SWAP",
+   "BAND-USDT-SWAP",
+   "BAT-USDT-SWAP",
+   "FLM-USDT-SWAP",
+   "LOOKS-USDT-SWAP",
+   "SWEAT-USDT-SWAP",
+   "TRB-USDT-SWAP",
+   "UNI-USDT-SWAP",
+   "XRP-USDT-SWAP"
+  ]
+ },
+ "okx 2023-12": {
+  "pool_size": 97,
+  "coins": [
+   "ALGO-USDT-SWAP",
+   "AVAX-USDT-SWAP",
+   "BAT-USDT-SWAP",
+   "BTC-USDT-SWAP",
+   "CVC-USDT-SWAP",
+   "GRT-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "LPT-USDT-SWAP",
+   "NEAR-USDT-SWAP",
+   "PERP-USDT-SWAP"
+  ]
+ },
+ "okx 2024-01": {
+  "pool_size": 97,
+  "coins": [
+   "ADA-USDT-SWAP",
+   "ALPHA-USDT-SWAP",
+   "APT-USDT-SWAP",
+   "BAND-USDT-SWAP",
+   "BCH-USDT-SWAP",
+   "CELO-USDT-SWAP",
+   "ETH-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "MASK-USDT-SWAP",
+   "MKR-USDT-SWAP"
+  ]
+ },
+ "okx 2024-02": {
+  "pool_size": 98,
+  "coins": [
+   "1INCH-USDT-SWAP",
+   "AGLD-USDT-SWAP",
+   "AVAX-USDT-SWAP",
+   "CEL-USDT-SWAP",
+   "FLM-USDT-SWAP",
+   "NFT-USDT-SWAP",
+   "PEOPLE-USDT-SWAP",
+   "SOL-USDT-SWAP",
+   "XRP-USDT-SWAP",
+   "YFII-USDT-SWAP"
+  ]
+ },
+ "okx 2024-03": {
+  "pool_size": 112,
+  "coins": [
+   "AR-USDT-SWAP",
+   "BICO-USDT-SWAP",
+   "BNB-USDT-SWAP",
+   "CFX-USDT-SWAP",
+   "EGLD-USDT-SWAP",
+   "EOS-USDT-SWAP",
+   "FIL-USDT-SWAP",
+   "GRT-USDT-SWAP",
+   "IOTA-USDT-SWAP",
+   "LTC-USDT-SWAP"
+  ]
+ },
+ "okx 2024-04": {
+  "pool_size": 113,
+  "coins": [
+   "CRV-USDT-SWAP",
+   "CSPR-USDT-SWAP",
+   "FLOKI-USDT-SWAP",
+   "FTM-USDT-SWAP",
+   "FXS-USDT-SWAP",
+   "LRC-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "LUNC-USDT-SWAP",
+   "MAGIC-USDT-SWAP",
+   "TRB-USDT-SWAP"
+  ]
+ },
+ "okx 2024-05": {
+  "pool_size": 115,
+  "coins": [
+   "AR-USDT-SWAP",
+   "CSPR-USDT-SWAP",
+   "DYDX-USDT-SWAP",
+   "MAGIC-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "SNX-USDT-SWAP",
+   "STX-USDT-SWAP",
+   "SUSHI-USDT-SWAP",
+   "SWEAT-USDT-SWAP",
+   "XLM-USDT-SWAP"
+  ]
+ },
+ "okx 2024-06": {
+  "pool_size": 119,
+  "coins": [
+   "ALPHA-USDT-SWAP",
+   "ENS-USDT-SWAP",
+   "FIL-USDT-SWAP",
+   "FITFI-USDT-SWAP",
+   "JST-USDT-SWAP",
+   "PERP-USDT-SWAP",
+   "SLP-USDT-SWAP",
+   "THETA-USDT-SWAP",
+   "UMA-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "okx 2024-07": {
+  "pool_size": 119,
+  "coins": [
+   "AGLD-USDT-SWAP",
+   "CEL-USDT-SWAP",
+   "FIL-USDT-SWAP",
+   "IMX-USDT-SWAP",
+   "KNC-USDT-SWAP",
+   "LRC-USDT-SWAP",
+   "NEO-USDT-SWAP",
+   "OP-USDT-SWAP",
+   "PEPE-USDT-SWAP",
+   "SUI-USDT-SWAP"
+  ]
+ },
+ "okx 2024-08": {
+  "pool_size": 116,
+  "coins": [
+   "BAL-USDT-SWAP",
+   "BAND-USDT-SWAP",
+   "ETH-USDT-SWAP",
+   "GODS-USDT-SWAP",
+   "LRC-USDT-SWAP",
+   "MAGIC-USDT-SWAP",
+   "OP-USDT-SWAP",
+   "ORDI-USDT-SWAP",
+   "STORJ-USDT-SWAP",
+   "TRB-USDT-SWAP"
+  ]
+ },
+ "okx 2024-09": {
+  "pool_size": 117,
+  "coins": [
+   "API3-USDT-SWAP",
+   "APT-USDT-SWAP",
+   "CHZ-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "DYDX-USDT-SWAP",
+   "FLM-USDT-SWAP",
+   "GODS-USDT-SWAP",
+   "ICP-USDT-SWAP",
+   "KSM-USDT-SWAP",
+   "TRX-USDT-SWAP"
+  ]
+ },
+ "okx 2024-10": {
+  "pool_size": 116,
+  "coins": [
+   "AXS-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "FLOKI-USDT-SWAP",
+   "KISHU-USDT-SWAP",
+   "MKR-USDT-SWAP",
+   "NEAR-USDT-SWAP",
+   "PEPE-USDT-SWAP",
+   "PERP-USDT-SWAP",
+   "YGG-USDT-SWAP",
+   "ZIL-USDT-SWAP"
+  ]
+ },
+ "okx 2024-11": {
+  "pool_size": 124,
+  "coins": [
+   "BAL-USDT-SWAP",
+   "CHZ-USDT-SWAP",
+   "CRV-USDT-SWAP",
+   "DOGE-USDT-SWAP",
+   "KNC-USDT-SWAP",
+   "LOOKS-USDT-SWAP",
+   "NEO-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "TON-USDT-SWAP",
+   "WLD-USDT-SWAP"
+  ]
+ },
+ "okx 2024-12": {
+  "pool_size": 132,
+  "coins": [
+   "ADA-USDT-SWAP",
+   "BLUR-USDT-SWAP",
+   "BNB-USDT-SWAP",
+   "BNT-USDT-SWAP",
+   "BTC-USDT-SWAP",
+   "CELO-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "FXS-USDT-SWAP",
+   "MAGIC-USDT-SWAP",
+   "SHIB-USDT-SWAP"
+  ]
+ },
+ "okx 2025-01": {
+  "pool_size": 140,
+  "coins": [
+   "ACE-USDT-SWAP",
+   "DOT-USDT-SWAP",
+   "ENS-USDT-SWAP",
+   "KSM-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "RSR-USDT-SWAP",
+   "STORJ-USDT-SWAP",
+   "TURBO-USDT-SWAP",
+   "WIF-USDT-SWAP",
+   "XCH-USDT-SWAP"
+  ]
+ },
+ "okx 2025-02": {
+  "pool_size": 148,
+  "coins": [
+   "ADA-USDT-SWAP",
+   "AGLD-USDT-SWAP",
+   "BLUR-USDT-SWAP",
+   "BNT-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "DOGE-USDT-SWAP",
+   "KISHU-USDT-SWAP",
+   "MANA-USDT-SWAP",
+   "ONDO-USDT-SWAP"
+  ]
+ },
+ "okx 2025-03": {
+  "pool_size": 154,
+  "coins": [
+   "ALGO-USDT-SWAP",
+   "BLUR-USDT-SWAP",
+   "ENJ-USDT-SWAP",
+   "GAS-USDT-SWAP",
+   "GODS-USDT-SWAP",
+   "IMX-USDT-SWAP",
+   "JTO-USDT-SWAP",
+   "ONDO-USDT-SWAP",
+   "TURBO-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "okx 2025-04": {
+  "pool_size": 161,
+  "coins": [
+   "BAND-USDT-SWAP",
+   "GALA-USDT-SWAP",
+   "IMX-USDT-SWAP",
+   "JOE-USDT-SWAP",
+   "JUP-USDT-SWAP",
+   "LUNC-USDT-SWAP",
+   "METIS-USDT-SWAP",
+   "RDNT-USDT-SWAP",
+   "STORJ-USDT-SWAP",
+   "XLM-USDT-SWAP"
+  ]
+ },
+ "okx 2025-05": {
+  "pool_size": 165,
+  "coins": [
+   "AGLD-USDT-SWAP",
+   "AUCTION-USDT-SWAP",
+   "IMX-USDT-SWAP",
+   "MEME-USDT-SWAP",
+   "PRCL-USDT-SWAP",
+   "PYTH-USDT-SWAP",
+   "RAY-USDT-SWAP",
+   "TON-USDT-SWAP",
+   "XLM-USDT-SWAP",
+   "YFI-USDT-SWAP"
+  ]
+ },
+ "okx 2025-06": {
+  "pool_size": 162,
+  "coins": [
+   "APE-USDT-SWAP",
+   "BSV-USDT-SWAP",
+   "CFX-USDT-SWAP",
+   "IOST-USDT-SWAP",
+   "PYTH-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "RAY-USDT-SWAP",
+   "TRX-USDT-SWAP",
+   "UNI-USDT-SWAP",
+   "ZIL-USDT-SWAP"
+  ]
+ },
+ "okx 2025-07": {
+  "pool_size": 162,
+  "coins": [
+   "ACH-USDT-SWAP",
+   "APT-USDT-SWAP",
+   "ATH-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "CSPR-USDT-SWAP",
+   "IOTA-USDT-SWAP",
+   "LTC-USDT-SWAP",
+   "MINA-USDT-SWAP",
+   "W-USDT-SWAP",
+   "YGG-USDT-SWAP"
+  ]
+ },
+ "okx 2025-08": {
+  "pool_size": 160,
+  "coins": [
+   "APT-USDT-SWAP",
+   "AR-USDT-SWAP",
+   "BLUR-USDT-SWAP",
+   "GALA-USDT-SWAP",
+   "JUP-USDT-SWAP",
+   "MAGIC-USDT-SWAP",
+   "MERL-USDT-SWAP",
+   "METIS-USDT-SWAP",
+   "MEW-USDT-SWAP",
+   "WOO-USDT-SWAP"
+  ]
+ },
+ "okx 2025-09": {
+  "pool_size": 155,
+  "coins": [
+   "1INCH-USDT-SWAP",
+   "BIGTIME-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "NEAR-USDT-SWAP",
+   "NMR-USDT-SWAP",
+   "POPCAT-USDT-SWAP",
+   "SUI-USDT-SWAP",
+   "WLD-USDT-SWAP",
+   "ZETA-USDT-SWAP",
+   "ZRO-USDT-SWAP"
+  ]
+ },
+ "okx 2025-10": {
+  "pool_size": 152,
+  "coins": [
+   "ALGO-USDT-SWAP",
+   "BAT-USDT-SWAP",
+   "BICO-USDT-SWAP",
+   "BNB-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "LQTY-USDT-SWAP",
+   "NOT-USDT-SWAP",
+   "THETA-USDT-SWAP",
+   "TON-USDT-SWAP",
+   "TRB-USDT-SWAP"
+  ]
+ },
+ "okx 2025-11": {
+  "pool_size": 152,
+  "coins": [
+   "BRETT-USDT-SWAP",
+   "ETC-USDT-SWAP",
+   "GMX-USDT-SWAP",
+   "IOST-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "ONE-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "RENDER-USDT-SWAP",
+   "XLM-USDT-SWAP",
+   "XTZ-USDT-SWAP"
+  ]
+ },
+ "okx 2025-12": {
+  "pool_size": 151,
+  "coins": [
+   "BTC-USDT-SWAP",
+   "CHZ-USDT-SWAP",
+   "FXS-USDT-SWAP",
+   "MINA-USDT-SWAP",
+   "STRK-USDT-SWAP",
+   "THETA-USDT-SWAP",
+   "TIA-USDT-SWAP",
+   "W-USDT-SWAP",
+   "ZEC-USDT-SWAP",
+   "ZK-USDT-SWAP"
+  ]
+ },
+ "okx 2026-01": {
+  "pool_size": 155,
+  "coins": [
+   "LQTY-USDT-SWAP",
+   "LUNA-USDT-SWAP",
+   "MEME-USDT-SWAP",
+   "METIS-USDT-SWAP",
+   "ONDO-USDT-SWAP",
+   "ORDI-USDT-SWAP",
+   "PENDLE-USDT-SWAP",
+   "SNX-USDT-SWAP",
+   "SSV-USDT-SWAP",
+   "XTZ-USDT-SWAP"
+  ]
+ },
+ "okx 2026-02": {
+  "pool_size": 158,
+  "coins": [
+   "ARKM-USDT-SWAP",
+   "CORE-USDT-SWAP",
+   "ENJ-USDT-SWAP",
+   "IOST-USDT-SWAP",
+   "LINK-USDT-SWAP",
+   "MEME-USDT-SWAP",
+   "METIS-USDT-SWAP",
+   "WOO-USDT-SWAP",
+   "YGG-USDT-SWAP"
+  ]
+ },
+ "okx 2026-03": {
+  "pool_size": 163,
+  "coins": [
+   "ENS-USDT-SWAP",
+   "LPT-USDT-SWAP",
+   "NMR-USDT-SWAP",
+   "ONDO-USDT-SWAP",
+   "PENGU-USDT-SWAP",
+   "POL-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "TRUMP-USDT-SWAP",
+   "UNI-USDT-SWAP",
+   "ZK-USDT-SWAP"
+  ]
+ },
+ "okx 2026-04": {
+  "pool_size": 165,
+  "coins": [
+   "AXS-USDT-SWAP",
+   "BIO-USDT-SWAP",
+   "BTC-USDT-SWAP",
+   "CRO-USDT-SWAP",
+   "ETH-USDT-SWAP",
+   "LRC-USDT-SWAP",
+   "MASK-USDT-SWAP",
+   "MEW-USDT-SWAP",
+   "ONDO-USDT-SWAP",
+   "ZIL-USDT-SWAP"
+  ]
+ },
+ "okx 2026-05": {
+  "pool_size": 169,
+  "coins": [
+   "CHZ-USDT-SWAP",
+   "GMX-USDT-SWAP",
+   "INIT-USDT-SWAP",
+   "JUP-USDT-SWAP",
+   "KSM-USDT-SWAP",
+   "NEO-USDT-SWAP",
+   "SUSHI-USDT-SWAP",
+   "TRB-USDT-SWAP",
+   "TURBO-USDT-SWAP",
+   "ZIL-USDT-SWAP"
+  ]
+ },
+ "okx 2026-06": {
+  "pool_size": 178,
+  "coins": [
+   "AIXBT-USDT-SWAP",
+   "BIO-USDT-SWAP",
+   "LDO-USDT-SWAP",
+   "PENDLE-USDT-SWAP",
+   "POPCAT-USDT-SWAP",
+   "SNX-USDT-SWAP",
+   "SOON-USDT-SWAP",
+   "TRB-USDT-SWAP",
+   "WIF-USDT-SWAP"
+  ]
+ },
+ "okx 2026-07": {
+  "pool_size": 184,
+  "coins": [
+   "ATOM-USDT-SWAP",
+   "COMP-USDT-SWAP",
+   "DOGE-USDT-SWAP",
+   "ICX-USDT-SWAP",
+   "JTO-USDT-SWAP",
+   "KMNO-USDT-SWAP",
+   "LDO-USDT-SWAP",
+   "PENGU-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "TRX-USDT-SWAP"
+  ]
+ },
+ "okx 2026-08": {
+  "pool_size": 184,
+  "coins": [
+   "CRV-USDT-SWAP",
+   "DOGE-USDT-SWAP",
+   "ETHW-USDT-SWAP",
+   "IOST-USDT-SWAP",
+   "LPT-USDT-SWAP",
+   "PYTH-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "VANA-USDT-SWAP",
+   "VIRTUAL-USDT-SWAP",
+   "WOO-USDT-SWAP"
+  ]
+ },
+ "okx 2026-09": {
+  "pool_size": 190,
+  "coins": [
+   "ETC-USDT-SWAP",
+   "MEME-USDT-SWAP",
+   "NEIRO-USDT-SWAP",
+   "QTUM-USDT-SWAP",
+   "RESOLV-USDT-SWAP",
+   "SHELL-USDT-SWAP",
+   "SOON-USDT-SWAP",
+   "TIA-USDT-SWAP",
+   "XTZ-USDT-SWAP",
+   "ZRX-USDT-SWAP"
+  ]
+ },
+ "hl 2023-01": {
+  "pool_size": 44,
+  "coins": [
+   "BTC",
+   "COMP",
+   "CRV",
+   "HBAR",
+   "LINK",
+   "RUNE",
+   "SNX",
+   "TRX",
+   "UNI",
+   "XLM"
+  ]
+ },
+ "hl 2023-02": {
+  "pool_size": 44,
+  "coins": [
+   "AAVE",
+   "ALGO",
+   "AVAX",
+   "CELO",
+   "FIL",
+   "GALA",
+   "IMX",
+   "NEO",
+   "RSR",
+   "RUNE"
+  ]
+ },
+ "hl 2023-04": {
+  "pool_size": 45,
+  "coins": [
+   "ADA",
+   "BTC",
+   "HBAR",
+   "IOTA",
+   "MATIC",
+   "NEO",
+   "OGN",
+   "SNX",
+   "SUSHI",
+   "kSHIB"
+  ]
+ },
+ "hl 2023-05": {
+  "pool_size": 46,
+  "coins": [
+   "BCH",
+   "DYDX",
+   "GALA",
+   "HBAR",
+   "NEAR",
+   "NEO",
+   "SUSHI",
+   "TRB",
+   "ZEN",
+   "kSHIB"
+  ]
+ },
+ "hl 2023-06": {
+  "pool_size": 46,
+  "coins": [
+   "CRV",
+   "DYDX",
+   "FTM",
+   "HBAR",
+   "LINK",
+   "LTC",
+   "PEOPLE",
+   "SOL",
+   "XRP",
+   "kSHIB"
+  ]
+ },
+ "hl 2023-07": {
+  "pool_size": 47,
+  "coins": [
+   "BTC",
+   "CRV",
+   "DOGE",
+   "DOT",
+   "ETC",
+   "IMX",
+   "MATIC",
+   "NEAR",
+   "OGN",
+   "kSHIB"
+  ]
+ },
+ "hl 2023-08": {
+  "pool_size": 48,
+  "coins": [
+   "ADA",
+   "ATOM",
+   "BLZ",
+   "DOGE",
+   "DOT",
+   "DYDX",
+   "GALA",
+   "LTC",
+   "OGN",
+   "SUSHI"
+  ]
+ },
+ "hl 2023-09": {
+  "pool_size": 49,
+  "coins": [
+   "ADA",
+   "AVAX",
+   "ENS",
+   "ETH",
+   "FIL",
+   "FTM",
+   "MKR",
+   "OGN",
+   "RUNE",
+   "XLM"
+  ]
+ },
+ "hl 2023-10": {
+  "pool_size": 49,
+  "coins": [
+   "APE",
+   "BTC",
+   "COMP",
+   "DOGE",
+   "ENS",
+   "FIL",
+   "NEO",
+   "OGN",
+   "SOL",
+   "kSHIB"
+  ]
+ },
+ "hl 2023-11": {
+  "pool_size": 49,
+  "coins": [
+   "ATOM",
+   "AVAX",
+   "COMP",
+   "FTM",
+   "IOTA",
+   "MKR",
+   "TRX",
+   "XRP",
+   "ZEN",
+   "kLUNC"
+  ]
+ },
+ "hl 2023-12": {
+  "pool_size": 49,
+  "coins": [
+   "CELO",
+   "CRV",
+   "FIL",
+   "GALA",
+   "GMT",
+   "MATIC",
+   "MKR",
+   "PEOPLE",
+   "SOL",
+   "TRX"
+  ]
+ },
+ "hl 2024-01": {
+  "pool_size": 50,
+  "coins": [
+   "ALGO",
+   "ATOM",
+   "DOGE",
+   "ENS",
+   "FIL",
+   "FTM",
+   "IOTA",
+   "RUNE",
+   "TRX",
+   "UNI"
+  ]
+ },
+ "hl 2024-02": {
+  "pool_size": 53,
+  "coins": [
+   "ALGO",
+   "APE",
+   "APT",
+   "BNB",
+   "COMP",
+   "DOGE",
+   "DYDX",
+   "GALA",
+   "TRX",
+   "UNI"
+  ]
+ },
+ "hl 2024-03": {
+  "pool_size": 61,
+  "coins": [
+   "ALGO",
+   "ATOM",
+   "ETC",
+   "LDO",
+   "LTC",
+   "NEAR",
+   "RSR",
+   "STG",
+   "UNI",
+   "ZEN"
+  ]
+ },
+ "hl 2024-04": {
+  "pool_size": 63,
+  "coins": [
+   "CFX",
+   "CRV",
+   "FIL",
+   "FXS",
+   "GMT",
+   "LDO",
+   "MKR",
+   "NEO",
+   "ZEC",
+   "kSHIB"
+  ]
+ },
+ "hl 2024-05": {
+  "pool_size": 68,
+  "coins": [
+   "AR",
+   "BTC",
+   "GMT",
+   "LDO",
+   "LINK",
+   "OGN",
+   "RNDR",
+   "TRB",
+   "TRX",
+   "ZEC"
+  ]
+ },
+ "hl 2024-06": {
+  "pool_size": 73,
+  "coins": [
+   "AAVE",
+   "ATOM",
+   "AVAX",
+   "CFX",
+   "DOGE",
+   "IOTA",
+   "NEAR",
+   "OGN",
+   "TRX",
+   "kSHIB"
+  ]
+ },
+ "hl 2024-07": {
+  "pool_size": 74,
+  "coins": [
+   "APT",
+   "AR",
+   "ARB",
+   "BTC",
+   "CFX",
+   "OP",
+   "RNDR",
+   "SUI",
+   "SUSHI",
+   "kSHIB"
+  ]
+ },
+ "hl 2024-09": {
+  "pool_size": 80,
+  "coins": [
+   "ADA",
+   "BLUR",
+   "DOGE",
+   "ETC",
+   "FTM",
+   "HBAR",
+   "IOTA",
+   "SNX",
+   "XMR",
+   "kLUNC"
+  ]
+ },
+ "hl 2024-10": {
+  "pool_size": 84,
+  "coins": [
+   "CELO",
+   "COMP",
+   "FET",
+   "FTT",
+   "GMT",
+   "IOTA",
+   "MAV",
+   "MKR",
+   "NEAR",
+   "TRB"
+  ]
+ },
+ "hl 2024-11": {
+  "pool_size": 94,
+  "coins": [
+   "ALGO",
+   "AR",
+   "BLUR",
+   "ETC",
+   "FIL",
+   "FTT",
+   "MAV",
+   "NEAR",
+   "STX",
+   "kLUNC"
+  ]
+ },
+ "hl 2024-12": {
+  "pool_size": 103,
+  "coins": [
+   "ALGO",
+   "ATOM",
+   "BSV",
+   "CAKE",
+   "CFX",
+   "FXS",
+   "IMX",
+   "NEAR",
+   "RLB",
+   "RSR"
+  ]
+ },
+ "hl 2025-01": {
+  "pool_size": 105,
+  "coins": [
+   "FIL",
+   "GALA",
+   "LINK",
+   "NTRN",
+   "SAND",
+   "TRX",
+   "WIF",
+   "WLD",
+   "kLUNC",
+   "kPEPE"
+  ]
+ },
+ "hl 2025-02": {
+  "pool_size": 110,
+  "coins": [
+   "ARK",
+   "CELO",
+   "COMP",
+   "DASH",
+   "GMX",
+   "MAV",
+   "PENDLE",
+   "SOL",
+   "UMA",
+   "kSHIB"
+  ]
+ },
+ "hl 2025-03": {
+  "pool_size": 117,
+  "coins": [
+   "BCH",
+   "BNT",
+   "BTC",
+   "CYBER",
+   "DYDX",
+   "LINK",
+   "MAVIA",
+   "RLB",
+   "RSR",
+   "W"
+  ]
+ },
+ "hl 2025-04": {
+  "pool_size": 119,
+  "coins": [
+   "AI",
+   "ATOM",
+   "BLUR",
+   "DOT",
+   "ETC",
+   "ETHFI",
+   "FET",
+   "KAS",
+   "OP",
+   "W"
+  ]
+ },
+ "hl 2025-05": {
+  "pool_size": 118,
+  "coins": [
+   "BLUR",
+   "ENA",
+   "IOTA",
+   "MERL",
+   "RUNE",
+   "STX",
+   "SUI",
+   "WLD",
+   "XLM",
+   "kBONK"
+  ]
+ },
+ "hl 2025-08": {
+  "pool_size": 125,
+  "coins": [
+   "ARB",
+   "BNB",
+   "ETHFI",
+   "LDO",
+   "MKR",
+   "PEOPLE",
+   "SAND",
+   "SUPER",
+   "WIF",
+   "ZEC"
+  ]
+ },
+ "hl 2025-09": {
+  "pool_size": 122,
+  "coins": [
+   "ACE",
+   "DYM",
+   "GAS",
+   "MEME",
+   "PEOPLE",
+   "PYTH",
+   "STX",
+   "SUI",
+   "SUSHI",
+   "kSHIB"
+  ]
+ },
+ "hl 2025-10": {
+  "pool_size": 122,
+  "coins": [
+   "BIGTIME",
+   "BRETT",
+   "DOT",
+   "GALA",
+   "POPCAT",
+   "RSR",
+   "RUNE",
+   "SOL",
+   "TIA",
+   "UMA"
+  ]
+ },
+ "hl 2025-11": {
+  "pool_size": 125,
+  "coins": [
+   "APE",
+   "AVAX",
+   "BTC",
+   "LTC",
+   "MEW",
+   "PYTH",
+   "SAND",
+   "STX",
+   "UMA",
+   "YGG"
+  ]
+ },
+ "hl 2025-12": {
+  "pool_size": 127,
+  "coins": [
+   "CRV",
+   "MERL",
+   "NEO",
+   "PYTH",
+   "RSR",
+   "TNSR",
+   "TON",
+   "TRB",
+   "kNEIRO",
+   "kPEPE"
+  ]
+ },
+ "hl 2026-01": {
+  "pool_size": 136,
+  "coins": [
+   "AR",
+   "BCH",
+   "COMP",
+   "POL",
+   "RSR",
+   "SOL",
+   "SPX",
+   "TURBO",
+   "VIRTUAL",
+   "XLM"
+  ]
+ },
+ "hl 2026-07": {
+  "pool_size": 145,
+  "coins": [
+   "ARB",
+   "BABY",
+   "BIGTIME",
+   "DOGE",
+   "HYPE",
+   "KAS",
+   "MOVE",
+   "NEO",
+   "SOL",
+   "SUSHI"
+  ]
+ },
+ "hl 2026-09": {
+  "pool_size": 149,
+  "coins": [
+   "BABY",
+   "BANANA",
+   "GALA",
+   "GRASS",
+   "KAITO",
+   "NOT",
+   "PENGU",
+   "RSR",
+   "SPX",
+   "kSHIB"
+  ]
+ }
+}

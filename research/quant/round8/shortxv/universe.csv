@@ -1,0 +1,947 @@
+venue,inst,base,key,mult,live,list_time,first_funding,runs,category,pre_market_flag,max_leverage,status
+hl,BTC,BTC,BTC,1,True,,,,,,40,candidate
+hl,ETH,ETH,ETH,1,True,,,,,,25,candidate
+hl,ATOM,ATOM,ATOM,1,True,,,,,,5,candidate
+hl,MATIC,MATIC,MATIC,1,False,,,,,,20,candidate
+hl,DYDX,DYDX,DYDX,1,True,,,,,,5,candidate
+hl,SOL,SOL,SOL,1,True,,,,,,20,candidate
+hl,AVAX,AVAX,AVAX,1,True,,,,,,10,candidate
+hl,BNB,BNB,BNB,1,True,,,,,,10,candidate
+hl,APE,APE,APE,1,True,,,,,,5,candidate
+hl,OP,OP,OP,1,True,,,,,,5,candidate
+hl,LTC,LTC,LTC,1,True,,,,,,10,candidate
+hl,ARB,ARB,ARB,1,True,,,,,,10,candidate
+hl,DOGE,DOGE,DOGE,1,True,,,,,,10,candidate
+hl,INJ,INJ,INJ,1,True,,,,,,5,candidate
+hl,SUI,SUI,SUI,1,True,,,,,,10,candidate
+hl,kPEPE,kPEPE,PEPE,1000,True,,,,,,10,candidate
+hl,CRV,CRV,CRV,1,True,,,,,,10,candidate
+hl,LDO,LDO,LDO,1,True,,,,,,5,candidate
+hl,LINK,LINK,LINK,1,True,,,,,,10,candidate
+hl,STX,STX,STX,1,True,,,,,,5,candidate
+hl,RNDR,RNDR,RNDR,1,False,,,,,,20,candidate
+hl,CFX,CFX,CFX,1,True,,,,,,5,candidate
+hl,FTM,FTM,FTM,1,False,,,,,,10,candidate
+hl,GMX,GMX,GMX,1,True,,,,,,3,candidate
+hl,SNX,SNX,SNX,1,True,,,,,,3,candidate
+hl,XRP,XRP,XRP,1,True,,,,,,20,candidate
+hl,BCH,BCH,BCH,1,True,,,,,,10,candidate
+hl,APT,APT,APT,1,True,,,,,,10,candidate
+hl,AAVE,AAVE,AAVE,1,True,,,,,,10,candidate
+hl,COMP,COMP,COMP,1,True,,,,,,5,candidate
+hl,MKR,MKR,MKR,1,False,,,,,,10,candidate
+hl,WLD,WLD,WLD,1,True,,,,,,10,candidate
+hl,FXS,FXS,FXS,1,False,,,,,,5,candidate
+hl,HPOS,HPOS,HPOS,1,False,,,,,,3,candidate
+hl,RLB,RLB,RLB,1,False,,,,,,3,candidate
+hl,UNIBOT,UNIBOT,UNIBOT,1,False,,,,,,3,candidate
+hl,YGG,YGG,YGG,1,True,,,,,,3,candidate
+hl,TRX,TRX,TRX,1,True,,,,,,10,candidate
+hl,kSHIB,kSHIB,SHIB,1000,True,,,,,,10,candidate
+hl,UNI,UNI,UNI,1,True,,,,,,10,candidate
+hl,SEI,SEI,SEI,1,True,,,,,,5,candidate
+hl,RUNE,RUNE,RUNE,1,True,,,,,,5,candidate
+hl,OX,OX,OX,1,False,,,,,,3,candidate
+hl,FRIEND,FRIEND,FRIEND,1,False,,,,,,3,candidate
+hl,SHIA,SHIA,SHIA,1,False,,,,,,3,candidate
+hl,CYBER,CYBER,CYBER,1,False,,,,,,3,candidate
+hl,ZRO,ZRO,ZRO,1,True,,,,,,5,candidate
+hl,BLZ,BLZ,BLZ,1,False,,,,,,5,candidate
+hl,DOT,DOT,DOT,1,True,,,,,,10,candidate
+hl,BANANA,BANANA,BANANA,1,True,,,,,,3,candidate
+hl,TRB,TRB,TRB,1,True,,,,,,3,candidate
+hl,FTT,FTT,FTT,1,False,,,,,,3,candidate
+hl,LOOM,LOOM,LOOM,1,False,,,,,,10,candidate
+hl,OGN,OGN,OGN,1,False,,,,,,3,candidate
+hl,RDNT,RDNT,RDNT,1,False,,,,,,5,candidate
+hl,ARK,ARK,ARK,1,False,,,,,,3,candidate
+hl,BNT,BNT,BNT,1,False,,,,,,3,candidate
+hl,CANTO,CANTO,CANTO,1,False,,,,,,5,candidate
+hl,REQ,REQ,REQ,1,False,,,,,,3,candidate
+hl,BIGTIME,BIGTIME,BIGTIME,1,True,,,,,,3,candidate
+hl,KAS,KAS,KAS,1,True,,,,,,3,candidate
+hl,ORBS,ORBS,ORBS,1,False,,,,,,3,candidate
+hl,BLUR,BLUR,BLUR,1,True,,,,,,3,candidate
+hl,TIA,TIA,TIA,1,True,,,,,,5,candidate
+hl,BSV,BSV,BSV,1,True,,,,,,3,candidate
+hl,ADA,ADA,ADA,1,True,,,,,,10,candidate
+hl,TON,TON,TON,1,False,,,,,,10,candidate
+hl,MINA,MINA,MINA,1,True,,,,,,3,candidate
+hl,POLYX,POLYX,POLYX,1,True,,,,,,3,candidate
+hl,GAS,GAS,GAS,1,True,,,,,,3,candidate
+hl,PENDLE,PENDLE,PENDLE,1,True,,,,,,5,candidate
+hl,STG,STG,STG,1,False,,,,,,3,candidate
+hl,FET,FET,FET,1,True,,,,,,5,candidate
+hl,STRAX,STRAX,STRAX,1,False,,,,,,10,candidate
+hl,NEAR,NEAR,NEAR,1,True,,,,,,10,candidate
+hl,MEME,MEME,MEME,1,True,,,,,,3,candidate
+hl,ORDI,ORDI,ORDI,1,True,,,,,,3,candidate
+hl,BADGER,BADGER,BADGER,1,False,,,,,,5,candidate
+hl,NEO,NEO,NEO,1,True,,,,,,5,candidate
+hl,ZEN,ZEN,ZEN,1,True,,,,,,5,candidate
+hl,FIL,FIL,FIL,1,True,,,,,,5,candidate
+hl,PYTH,PYTH,PYTH,1,True,,,,,,5,candidate
+hl,SUSHI,SUSHI,SUSHI,1,True,,,,,,3,candidate
+hl,ILV,ILV,ILV,1,False,,,,,,3,candidate
+hl,IMX,IMX,IMX,1,True,,,,,,5,candidate
+hl,kBONK,kBONK,BONK,1000,True,,,,,,10,candidate
+hl,GMT,GMT,GMT,1,True,,,,,,3,candidate
+hl,SUPER,SUPER,SUPER,1,True,,,,,,3,candidate
+hl,USTC,USTC,USTC,1,False,,,,,,3,not a coin
+hl,NFTI,NFTI,NFTI,1,False,,,,,,3,not a coin
+hl,JUP,JUP,JUP,1,True,,,,,,10,candidate
+hl,kLUNC,kLUNC,LUNC,1000,True,,,,,,3,candidate
+hl,RSR,RSR,RSR,1,True,,,,,,3,candidate
+hl,GALA,GALA,GALA,1,True,,,,,,3,candidate
+hl,JTO,JTO,JTO,1,True,,,,,,5,candidate
+hl,NTRN,NTRN,NTRN,1,False,,,,,,3,candidate
+hl,ACE,ACE,ACE,1,True,,,,,,3,candidate
+hl,MAV,MAV,MAV,1,False,,,,,,3,candidate
+hl,WIF,WIF,WIF,1,True,,,,,,5,candidate
+hl,CAKE,CAKE,CAKE,1,True,,,,,,3,candidate
+hl,PEOPLE,PEOPLE,PEOPLE,1,True,,,,,,3,candidate
+hl,ENS,ENS,ENS,1,True,,,,,,5,candidate
+hl,ETC,ETC,ETC,1,True,,,,,,5,candidate
+hl,XAI,XAI,XAI,1,True,,,,,,3,candidate
+hl,MANTA,MANTA,MANTA,1,True,,,,,,3,candidate
+hl,UMA,UMA,UMA,1,True,,,,,,3,candidate
+hl,ONDO,ONDO,ONDO,1,True,,,,,,10,candidate
+hl,ALT,ALT,ALT,1,True,,,,,,3,candidate
+hl,ZETA,ZETA,ZETA,1,True,,,,,,3,candidate
+hl,DYM,DYM,DYM,1,True,,,,,,3,candidate
+hl,MAVIA,MAVIA,MAVIA,1,False,,,,,,3,candidate
+hl,W,W,W,1,True,,,,,,5,candidate
+hl,PANDORA,PANDORA,PANDORA,1,False,,,,,,3,candidate
+hl,STRK,STRK,STRK,1,True,,,,,,5,candidate
+hl,PIXEL,PIXEL,PIXEL,1,False,,,,,,3,candidate
+hl,AI,AI,AI,1,False,,,,,,3,candidate
+hl,TAO,TAO,TAO,1,True,,,,,,5,candidate
+hl,AR,AR,AR,1,True,,,,,,5,candidate
+hl,MYRO,MYRO,MYRO,1,False,,,,,,3,candidate
+hl,kFLOKI,kFLOKI,FLOKI,1000,True,,,,,,5,candidate
+hl,BOME,BOME,BOME,1,True,,,,,,3,candidate
+hl,ETHFI,ETHFI,ETHFI,1,True,,,,,,5,candidate
+hl,ENA,ENA,ENA,1,True,,,,,,10,candidate
+hl,MNT,MNT,MNT,1,True,,,,,,5,candidate
+hl,TNSR,TNSR,TNSR,1,True,,,,,,3,candidate
+hl,SAGA,SAGA,SAGA,1,True,,,,,,3,candidate
+hl,MERL,MERL,MERL,1,True,,,,,,3,candidate
+hl,HBAR,HBAR,HBAR,1,True,,,,,,5,candidate
+hl,POPCAT,POPCAT,POPCAT,1,True,,,,,,3,candidate
+hl,OMNI,OMNI,OMNI,1,False,,,,,,3,candidate
+hl,EIGEN,EIGEN,EIGEN,1,True,,,,,,5,candidate
+hl,REZ,REZ,REZ,1,True,,,,,,3,candidate
+hl,NOT,NOT,NOT,1,True,,,,,,3,candidate
+hl,TURBO,TURBO,TURBO,1,True,,,,,,3,candidate
+hl,BRETT,BRETT,BRETT,1,True,,,,,,3,candidate
+hl,IO,IO,IO,1,True,,,,,,3,candidate
+hl,ZK,ZK,ZK,1,True,,,,,,5,candidate
+hl,BLAST,BLAST,BLAST,1,False,,,,,,3,candidate
+hl,LISTA,LISTA,LISTA,1,False,,,,,,3,candidate
+hl,MEW,MEW,MEW,1,False,,,,,,3,candidate
+hl,RENDER,RENDER,RENDER,1,True,,,,,,5,candidate
+hl,kDOGS,kDOGS,DOGS,1000,False,,,,,,3,candidate
+hl,POL,POL,POL,1,True,,,,,,5,candidate
+hl,CATI,CATI,CATI,1,False,,,,,,3,candidate
+hl,CELO,CELO,CELO,1,True,,,,,,3,candidate
+hl,HMSTR,HMSTR,HMSTR,1,True,,,,,,3,candidate
+hl,SCR,SCR,SCR,1,False,,,,,,3,candidate
+hl,NEIROETH,NEIROETH,NEIROETH,1,False,,,,,,5,candidate
+hl,kNEIRO,kNEIRO,NEIRO,1000,True,,,,,,3,candidate
+hl,GOAT,GOAT,GOAT,1,True,,,,,,3,candidate
+hl,MOODENG,MOODENG,MOODENG,1,True,,,,,,3,candidate
+hl,GRASS,GRASS,GRASS,1,True,,,,,,3,candidate
+hl,PURR,PURR,PURR,1,True,,,,,,3,candidate
+hl,PNUT,PNUT,PNUT,1,True,,,,,,3,candidate
+hl,XLM,XLM,XLM,1,True,,,,,,5,candidate
+hl,CHILLGUY,CHILLGUY,CHILLGUY,1,False,,,,,,3,candidate
+hl,SAND,SAND,SAND,1,True,,,,,,5,candidate
+hl,IOTA,IOTA,IOTA,1,True,,,,,,3,candidate
+hl,ALGO,ALGO,ALGO,1,True,,,,,,5,candidate
+hl,HYPE,HYPE,HYPE,1,True,,,,,,10,candidate
+hl,ME,ME,ME,1,True,,,,,,3,candidate
+hl,MOVE,MOVE,MOVE,1,True,,,,,,3,candidate
+hl,VIRTUAL,VIRTUAL,VIRTUAL,1,True,,,,,,5,candidate
+hl,PENGU,PENGU,PENGU,1,True,,,,,,5,candidate
+hl,USUAL,USUAL,USUAL,1,True,,,,,,3,candidate
+hl,FARTCOIN,FARTCOIN,FARTCOIN,1,True,,,,,,10,candidate
+hl,AI16Z,AI16Z,AI16Z,1,False,,,,,,5,candidate
+hl,AIXBT,AIXBT,AIXBT,1,True,,,,,,3,candidate
+hl,ZEREBRO,ZEREBRO,ZEREBRO,1,False,,,,,,3,candidate
+hl,BIO,BIO,BIO,1,True,,,,,,3,candidate
+hl,GRIFFAIN,GRIFFAIN,GRIFFAIN,1,True,,,,,,3,candidate
+hl,SPX,SPX,SPX,1,True,,,,,,5,candidate
+hl,S,S,S,1,True,,,,,,5,candidate
+hl,MORPHO,MORPHO,MORPHO,1,True,,,,,,5,candidate
+hl,TRUMP,TRUMP,TRUMP,1,True,,,,,,10,candidate
+hl,MELANIA,MELANIA,MELANIA,1,True,,,,,,3,candidate
+hl,ANIME,ANIME,ANIME,1,True,,,,,,3,candidate
+hl,VINE,VINE,VINE,1,False,,,,,,3,candidate
+hl,VVV,VVV,VVV,1,True,,,,,,3,candidate
+hl,JELLY,JELLY,JELLY,1,False,,,,,,3,candidate
+hl,BERA,BERA,BERA,1,True,,,,,,5,candidate
+hl,TST,TST,TST,1,False,,,,,,3,candidate
+hl,LAYER,LAYER,LAYER,1,True,,,,,,3,candidate
+hl,IP,IP,IP,1,False,,,,,,3,candidate
+hl,OM,OM,OM,1,False,,,,,,3,candidate
+hl,KAITO,KAITO,KAITO,1,True,,,,,,5,candidate
+hl,NIL,NIL,NIL,1,True,,,,,,3,candidate
+hl,PAXG,PAXG,PAXG,1,True,,,,,,10,not a coin
+hl,PROMPT,PROMPT,PROMPT,1,False,,,,,,3,candidate
+hl,BABY,BABY,BABY,1,True,,,,,,3,candidate
+hl,WCT,WCT,WCT,1,True,,,,,,3,candidate
+hl,HYPER,HYPER,HYPER,1,True,,,,,,3,candidate
+hl,ZORA,ZORA,ZORA,1,True,,,,,,3,candidate
+hl,INIT,INIT,INIT,1,True,,,,,,3,candidate
+hl,DOOD,DOOD,DOOD,1,False,,,,,,3,candidate
+hl,LAUNCHCOIN,LAUNCHCOIN,LAUNCHCOIN,1,False,,,,,,3,candidate
+hl,NXPC,NXPC,NXPC,1,True,,,,,,3,candidate
+hl,SOPH,SOPH,SOPH,1,True,,,,,,3,candidate
+hl,RESOLV,RESOLV,RESOLV,1,True,,,,,,3,candidate
+hl,SYRUP,SYRUP,SYRUP,1,True,,,,,,3,candidate
+hl,PUMP,PUMP,PUMP,1,True,,,,,,10,candidate
+hl,PROVE,PROVE,PROVE,1,True,,,,,,3,candidate
+hl,YZY,YZY,YZY,1,False,,,,,,3,candidate
+hl,XPL,XPL,XPL,1,True,,,,,,10,candidate
+hl,WLFI,WLFI,WLFI,1,True,,,,,,5,candidate
+hl,LINEA,LINEA,LINEA,1,True,,,,,,3,candidate
+hl,SKY,SKY,SKY,1,True,,,,,,3,candidate
+hl,ASTER,ASTER,ASTER,1,True,,,,,,5,candidate
+hl,AVNT,AVNT,AVNT,1,True,,,,,,5,candidate
+hl,STBL,STBL,STBL,1,True,,,,,,3,candidate
+hl,0G,0G,0G,1,True,,,,,,3,candidate
+hl,HEMI,HEMI,HEMI,1,True,,,,,,3,candidate
+hl,APEX,APEX,APEX,1,True,,,,,,3,candidate
+hl,2Z,2Z,2Z,1,True,,,,,,3,candidate
+hl,ZEC,ZEC,ZEC,1,True,,,,,,10,candidate
+hl,MON,MON,MON,1,True,,,,,,5,candidate
+hl,MET,MET,MET,1,True,,,,,,3,candidate
+hl,MEGA,MEGA,MEGA,1,True,,,,,,3,candidate
+hl,CC,CC,CC,1,True,,,,,,3,candidate
+hl,ICP,ICP,ICP,1,True,,,,,,5,candidate
+hl,AERO,AERO,AERO,1,True,,,,,,3,candidate
+hl,STABLE,STABLE,STABLE,1,True,,,,,,3,candidate
+hl,FOGO,FOGO,FOGO,1,True,,,,,,3,candidate
+hl,LIT,LIT,LIT,1,True,,,,,,5,candidate
+hl,XMR,XMR,XMR,1,True,,,,,,5,candidate
+hl,AXS,AXS,AXS,1,True,,,,,,5,candidate
+hl,DASH,DASH,DASH,1,True,,,,,,5,candidate
+hl,SKR,SKR,SKR,1,True,,,,,,3,candidate
+hl,AZTEC,AZTEC,AZTEC,1,True,,,,,,3,candidate
+hl,CHIP,CHIP,CHIP,1,True,,,,,,3,candidate
+hl,GRAM,GRAM,GRAM,1,True,,,,,,5,candidate
+hl,CASHCAT,CASHCAT,CASHCAT,1,True,,,,,,3,candidate
+hl,PONS,PONS,PONS,1,True,,,,,,3,candidate
+hl,USELESS,USELESS,USELESS,1,True,,,,,,3,candidate
+hl,XTEN,XTEN,XTEN,1,True,,,,,,3,candidate
+okx,0G-USDT-SWAP,0G,0G,1,True,2025-09-22,2025-09-22,1,1,False,20,candidate
+okx,1INCH-USDT-SWAP,1INCH,1INCH,1,True,2020-12-25,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,2Z-USDT-SWAP,2Z,2Z,1,True,2025-10-02,2025-10-02,1,1,False,20,candidate
+okx,A-USDT-SWAP,A,A,1,True,2025-05-29,2025-05-29,1,1,False,10,candidate
+okx,AAOI-USDT-SWAP,AAOI,AAOI,1,True,2026-05-26,2026-05-26,1,3,False,20,not a coin
+okx,AAPL-USDT-SWAP,AAPL,AAPL,1,True,2026-03-04,2026-03-04,1,3,False,20,not a coin
+okx,AAVE-USDT-SWAP,AAVE,AAVE,1,True,2020-12-10,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,ABBV-USDT-SWAP,ABBV,ABBV,1,True,2026-10-22,2026-10-22,1,3,False,20,not a coin
+okx,ACE-USDT-SWAP,ACE,ACE,1,False,,2023-12-18,1,,False,,candidate
+okx,ACH-USDT-SWAP,ACH,ACH,1,True,2024-02-22,2024-02-22,1,1,False,10,candidate
+okx,ACN-USDT-SWAP,ACN,ACN,1,True,2026-10-02,2026-10-02,1,3,False,20,not a coin
+okx,ACT-USDT-SWAP,ACT,ACT,1,True,2024-11-14,2024-11-14,1,1,False,10,candidate
+okx,ACU-USDT-SWAP,ACU,ACU,1,True,2026-01-23,2026-01-23,1,1,False,10,candidate
+okx,ADA-USDT-SWAP,ADA,ADA,1,True,2020-02-28,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,ADBE-USDT-SWAP,ADBE,ADBE,1,True,2026-06-03,2026-06-03,1,3,False,20,not a coin
+okx,ADI-USDT-SWAP,ADI,ADI,1,True,2026-11-02,2026-11-02,1,3,False,20,not a coin
+okx,AEHR-USDT-SWAP,AEHR,AEHR,1,True,2026-07-27,2026-07-27,1,3,False,10,not a coin
+okx,AEON-USDT-SWAP,AEON,AEON,1,True,2026-07-27,2026-07-27,1,1,False,20,candidate
+okx,AERO-USDT-SWAP,AERO,AERO,1,True,2025-07-03,2025-07-03,1,1,False,20,candidate
+okx,AEVO-USDT-SWAP,AEVO,AEVO,1,True,2024-03-13,2024-03-13,1,1,False,10,candidate
+okx,AGIX-USDT-SWAP,AGIX,AGIX,1,False,,2023-11-27,1,,False,,candidate
+okx,AGLD-USDT-SWAP,AGLD,AGLD,1,True,2021-09-07,2022-01-16,1,1,False,10,old (trading when the files start)
+okx,AGPU-USDT-SWAP,AGPU,AGPU,1,True,2026-11-24,2026-11-24,1,3,False,20,not a coin
+okx,AI-USDT-SWAP,AI,AI,1,True,2026-04-29,2026-04-29,1,1,False,10,candidate
+okx,AI16Z-USDT-SWAP,AI16Z,AI16Z,1,False,,2024-12-20,1,,False,,candidate
+okx,AIDOGE-USDT-SWAP,AIDOGE,AIDOGE,1,False,,2023-05-03,1,,False,,candidate
+okx,AIXBT-USDT-SWAP,AIXBT,AIXBT,1,True,2025-01-03,2025-01-03,1,1,False,20,candidate
+okx,AKE-USDT-SWAP,AKE,AKE,1,True,2026-09-16,2026-09-16,1,1,False,10,candidate
+okx,ALAB-USDT-SWAP,ALAB,ALAB,1,True,2026-06-16,2026-06-16,1,3,False,20,not a coin
+okx,ALCH-USDT-SWAP,ALCH,ALCH,1,False,,2025-01-03,1,,False,,candidate
+okx,ALGO-USDT-SWAP,ALGO,ALGO,1,True,2020-04-21,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,ALLO-USDT-SWAP,ALLO,ALLO,1,True,2025-11-11,2025-11-11,1,1,False,20,candidate
+okx,ALPHA-USDT-SWAP,ALPHA,ALPHA,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,AMAT-USDT-SWAP,AMAT,AMAT,1,True,2026-05-28,2026-05-28,1,3,False,20,not a coin
+okx,AMC-USDT-SWAP,AMC,AMC,1,True,2026-09-04,2026-09-04,1,3,False,20,not a coin
+okx,AMD-USDT-SWAP,AMD,AMD,1,True,2026-03-11,2026-03-11,1,3,False,20,not a coin
+okx,AMDL-USDT-SWAP,AMDL,AMDL,1,True,2026-11-24,2026-11-24,1,3,False,10,not a coin
+okx,AMGN-USDT-SWAP,AMGN,AMGN,1,True,2026-10-22,2026-10-22,1,3,False,20,not a coin
+okx,AMZN-USDT-SWAP,AMZN,AMZN,1,True,2026-02-26,2026-02-26,1,3,False,20,not a coin
+okx,ANC-USDT-SWAP,ANC,ANC,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,ANIME-USDT-SWAP,ANIME,ANIME,1,True,2025-01-23,2025-01-23,1,1,False,10,candidate
+okx,ANT-USDT-SWAP,ANT,ANT,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,[withheld],[withheld],[withheld],1,True,2026-05-07,2026-05-07,1,3,True,50,name filter
+okx,APE-USDT-SWAP,APE,APE,1,True,2022-03-17,2022-03-17,1,1,False,20,candidate
+okx,API3-USDT-SWAP,API3,API3,1,True,2022-03-03,2022-03-03,1,1,False,20,candidate
+okx,APLD-USDT-SWAP,APLD,APLD,1,True,2026-07-06,2026-07-06,1,3,False,20,not a coin
+okx,APP-USDT-SWAP,APP,APP,1,True,2026-07-17,2026-07-17,1,3,False,20,not a coin
+okx,APR-USDT-SWAP,APR,APR,1,True,2025-10-24,2025-10-24,1,1,False,20,candidate
+okx,APT-USDT-SWAP,APT,APT,1,True,2022-10-19,2022-10-19,1,1,False,50,candidate
+okx,AR-USDT-SWAP,AR,AR,1,True,2023-02-14,2023-02-14,1,1,False,20,candidate
+okx,ARB-USDT-SWAP,ARB,ARB,1,True,2023-03-23,2023-03-23,1,1,False,50,candidate
+okx,ARC-USDT-SWAP,ARC,ARC,1,False,,2025-01-24,1,,False,,candidate
+okx,ARKM-USDT-SWAP,ARKM,ARKM,1,True,2024-11-21,2024-11-21,1,1,False,20,candidate
+okx,ARM-USDT-SWAP,ARM,ARM,1,True,2026-04-29,2026-04-29,1,3,False,20,not a coin
+okx,ARX-USDT-SWAP,ARX,ARX,1,True,2026-06-22,2026-06-22,1,1,False,20,candidate
+okx,ASML-USDT-SWAP,ASML,ASML,1,True,2026-06-03,2026-06-03,1,3,False,20,not a coin
+okx,ASTER-USDT-SWAP,ASTER,ASTER,1,True,2025-09-22,2025-09-22,1,1,False,50,candidate
+okx,ASTR-USDT-SWAP,ASTR,ASTR,1,False,,2022-04-14,1,,False,,candidate
+okx,ASTS-USDT-SWAP,ASTS,ASTS,1,True,2026-06-02,2026-06-02,1,3,False,20,not a coin
+okx,AT-USDT-SWAP,AT,AT,1,True,2025-10-30,2025-10-30,1,1,False,10,candidate
+okx,ATH-USDT-SWAP,ATH,ATH,1,True,2024-06-13,2024-06-13,1,1,False,20,candidate
+okx,ATOM-USDT-SWAP,ATOM,ATOM,1,True,2019-11-12,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,AUCTION-USDT-SWAP,AUCTION,AUCTION,1,True,2023-12-01,2023-11-30,1,1,False,20,candidate
+okx,AVAAI-USDT-SWAP,AVAAI,AVAAI,1,False,,2025-01-27,1,,False,,candidate
+okx,AVAX-USDT-SWAP,AVAX,AVAX,1,True,2020-09-23,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,AVGO-USDT-SWAP,AVGO,AVGO,1,True,2026-04-29,2026-04-29,1,3,False,20,not a coin
+okx,AVNT-USDT-SWAP,AVNT,AVNT,1,True,2025-09-22,2025-09-22,1,1,False,20,candidate
+okx,AXIS-USDT-SWAP,AXIS,AXIS,1,True,2026-10-21,2026-10-21,1,1,False,20,blind (on/after 2026-10-17)
+okx,AXS-USDT-SWAP,AXS,AXS,1,True,2021-07-28,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,AXTI-USDT-SWAP,AXTI,AXTI,1,True,2026-06-16,2026-06-16,1,3,False,20,not a coin
+okx,AZTEC-USDT-SWAP,AZTEC,AZTEC,1,True,2026-02-11,2026-02-11,1,1,True,20,candidate
+okx,BABY-USDT-SWAP,BABY,BABY,1,True,2025-04-10,2025-04-10,1,1,False,10,candidate
+okx,BABYDOGE-USDT-SWAP,BABYDOGE,BABYDOGE,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,BAC-USDT-SWAP,BAC,BAC,1,True,2026-10-27,2026-10-27,1,3,False,20,not a coin
+okx,BADGER-USDT-SWAP,BADGER,BADGER,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,BAL-USDT-SWAP,BAL,BAL,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,BAND-USDT-SWAP,BAND,BAND,1,True,2020-09-07,2022-01-16,1,1,False,10,old (trading when the files start)
+okx,[withheld],[withheld],[withheld],1,True,2025-09-18,2025-09-18,1,1,False,20,name filter
+okx,BASED-USDT-SWAP,BASED,BASED,1,True,2026-03-30,2026-03-30,1,1,False,20,candidate
+okx,BAT-USDT-SWAP,BAT,BAT,1,True,2020-08-28,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,BB-USDT-SWAP,BB,BB,1,True,2026-06-01,2026-06-01,1,3,False,20,not a coin
+okx,BCH-USDT-SWAP,BCH,BCH,1,True,2019-11-12,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,BE-USDT-SWAP,BE,BE,1,True,2026-05-27,2026-05-27,1,3,False,20,not a coin
+okx,BEAT-USDT-SWAP,BEAT,BEAT,1,True,2025-11-12,2025-11-12,1,1,False,10,candidate
+okx,BERA-USDT-SWAP,BERA,BERA,1,True,2025-02-06,2025-02-06,1,1,False,20,candidate
+okx,BICO-USDT-SWAP,BICO,BICO,1,True,2021-12-09,2022-01-16,1,1,False,10,old (trading when the files start)
+okx,BIDU-USDT-SWAP,BIDU,BIDU,1,True,2026-10-30,2026-10-30,1,3,False,10,not a coin
+okx,BIGTIME-USDT-SWAP,BIGTIME,BIGTIME,1,True,2023-10-12,2023-10-12,1,1,False,10,candidate
+okx,BILI-USDT-SWAP,BILI,BILI,1,True,2026-11-30,,0,3,False,10,not a coin
+okx,BILL-USDT-SWAP,BILL,BILL,1,True,2026-05-06,2026-05-06,1,1,False,10,candidate
+okx,BIO-USDT-SWAP,BIO,BIO,1,True,2025-01-03,2025-01-03,1,1,False,20,candidate
+okx,BLEND-USDT-SWAP,BLEND,BLEND,1,True,2026-04-29,2026-04-29,1,1,False,10,candidate
+okx,BLOCK-USDT-SWAP,BLOCK,BLOCK,1,False,,2024-04-11,1,,False,,candidate
+okx,BLUAI-USDT-SWAP,BLUAI,BLUAI,1,False,,2025-10-23,1,,False,,candidate
+okx,BLUR-USDT-SWAP,BLUR,BLUR,1,True,2023-02-15,2023-02-15,1,1,False,10,candidate
+okx,BMNR-USDT-SWAP,BMNR,BMNR,1,True,2026-04-27,2026-04-27,1,3,False,20,not a coin
+okx,BNB-USDT-SWAP,BNB,BNB,1,True,2022-12-23,2022-12-23,1,1,False,50,candidate
+okx,BNT-USDT-SWAP,BNT,BNT,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,BOME-USDT-SWAP,BOME,BOME,1,True,2024-08-15,2024-08-15,1,1,False,20,candidate
+okx,BONE-USDT-SWAP,BONE,BONE,1,False,,2024-03-15,1,,False,,candidate
+okx,BONK-USDT-SWAP,BONK,BONK,1,True,2024-01-08,2024-01-08,1,1,False,20,candidate
+okx,BOT-USDT-SWAP,BOT,BOT,1,True,2026-07-02,2026-07-02,1,3,False,20,not a coin
+okx,BR-USDT-SWAP,BR,BR,1,False,,2025-03-21,1,,False,,candidate
+okx,BRETT-USDT-SWAP,BRETT,BRETT,1,True,2024-09-06,2024-09-06,1,1,False,10,candidate
+okx,BREV-USDT-SWAP,BREV,BREV,1,True,2025-12-30,2025-12-30,1,1,True,10,candidate
+okx,BRKB-USDT-SWAP,BRKB,BRKB,1,True,2026-08-06,2026-08-06,1,3,False,20,not a coin
+okx,BSB-USDT-SWAP,BSB,BSB,1,True,2026-04-02,2026-04-02,1,1,False,10,candidate
+okx,BSP-USDT-SWAP,BSP,BSP,1,True,2026-07-06,2026-07-06,1,3,False,20,not a coin
+okx,BSV-USDT-SWAP,BSV,BSV,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,BTC-USDT-SWAP,BTC,BTC,1,True,2019-11-12,2022-01-16,1,1,False,100,old (trading when the files start)
+okx,BTM-USDT-SWAP,BTM,BTM,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,BTT-USDT-SWAP,BTT,BTT,1,False,,2022-03-03,1,,False,,candidate
+okx,BTW-USDT-SWAP,BTW,BTW,1,True,2026-10-22,2026-10-22,1,1,False,10,blind (on/after 2026-10-17)
+okx,BUZZ-USDT-SWAP,BUZZ,BUZZ,1,False,,2025-01-27,1,,False,,candidate
+okx,BWET-USDT-SWAP,BWET,BWET,1,True,2026-10-02,2026-10-02,1,3,False,20,not a coin
+okx,BX-USDT-SWAP,BX,BX,1,True,2026-06-12,2026-06-12,1,3,False,20,not a coin
+okx,BZ-USDT-SWAP,BZ,BZ,1,True,2026-03-24,2026-03-24,1,4,False,100,not a coin
+okx,BZZ-USDT-SWAP,BZZ,BZZ,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,CAP-USDT-SWAP,CAP,CAP,1,True,2026-06-26,2026-06-26,1,1,False,10,candidate
+okx,CASHCAT-USDT-SWAP,CASHCAT,CASHCAT,1,True,2026-09-03,2026-09-03,1,1,False,20,candidate
+okx,CAT-USDT-SWAP,CAT,CAT,1,False,,2024-09-06,1,,False,,candidate
+okx,CATI-USDT-SWAP,CATI,CATI,1,False,,2024-09-20,1,,False,,candidate
+okx,CBRS-USDT-SWAP,CBRS,CBRS,1,True,2026-05-15,2026-05-15,1,3,False,20,not a coin
+okx,CC-USDT-SWAP,CC,CC,1,True,2025-10-31,2025-10-31,1,1,False,20,candidate
+okx,CEG-USDT-SWAP,CEG,CEG,1,True,2026-10-27,2026-10-27,1,3,False,20,not a coin
+okx,CEL-USDT-SWAP,CEL,CEL,1,False,,2022-06-17,1,,False,,candidate
+okx,CELO-USDT-SWAP,CELO,CELO,1,True,2021-09-24,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,CETUS-USDT-SWAP,CETUS,CETUS,1,False,,2023-05-10,1,,False,,candidate
+okx,CFX-USDT-SWAP,CFX,CFX,1,True,2021-03-12,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,CGNX-USDT-SWAP,CGNX,CGNX,1,True,2026-06-12,2026-06-12,1,3,False,10,not a coin
+okx,CHIP-USDT-SWAP,CHIP,CHIP,1,True,2026-04-21,2026-04-21,1,1,False,20,candidate
+okx,CHZ-USDT-SWAP,CHZ,CHZ,1,True,2021-03-12,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,CIEN-USDT-SWAP,CIEN,CIEN,1,True,2026-06-11,2026-06-11,1,3,False,20,not a coin
+okx,CL-USDT-SWAP,CL,CL,1,True,2026-03-04,2026-03-04,1,4,False,100,not a coin
+okx,CNPY-USDT-SWAP,CNPY,CNPY,1,True,2026-09-07,2026-09-07,1,1,False,20,candidate
+okx,COAI-USDT-SWAP,COAI,COAI,1,True,2025-10-15,2025-10-15,1,1,False,10,candidate
+okx,COHR-USDT-SWAP,COHR,COHR,1,True,2026-05-13,2026-05-13,1,3,False,20,not a coin
+okx,COIN-USDT-SWAP,COIN,COIN,1,True,2026-02-26,2026-02-26,1,3,False,20,not a coin
+okx,COMP-USDT-SWAP,COMP,COMP,1,True,2020-04-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,CONV-USDT-SWAP,CONV,CONV,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,COOKIE-USDT-SWAP,COOKIE,COOKIE,1,False,,2025-01-24,1,,False,,candidate
+okx,CORE-USDT-SWAP,CORE,CORE,1,True,2023-02-08,2023-02-08,1,1,False,10,candidate
+okx,COST-USDT-SWAP,COST,COST,1,True,2026-04-27,2026-04-27,1,3,False,20,not a coin
+okx,CP-USDT-SWAP,CP,CP,1,True,2026-09-02,2026-09-02,1,1,False,20,candidate
+okx,CQT-USDT-SWAP,CQT,CQT,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,CRCL-USDT-SWAP,CRCL,CRCL,1,True,2026-02-26,2026-02-26,1,3,False,50,not a coin
+okx,CRDO-USDT-SWAP,CRDO,CRDO,1,True,2026-06-11,2026-06-11,1,3,False,20,not a coin
+okx,CRM-USDT-SWAP,CRM,CRM,1,True,2026-07-30,2026-07-30,1,3,False,10,not a coin
+okx,CRML-USDT-SWAP,CRML,CRML,1,True,2026-10-20,2026-10-20,1,3,False,20,not a coin
+okx,CRO-USDT-SWAP,CRO,CRO,1,True,2021-04-08,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,CRV-USDT-SWAP,CRV,CRV,1,True,2020-09-04,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,CRWD-USDT-SWAP,CRWD,CRWD,1,True,2026-05-26,2026-05-26,1,3,False,20,not a coin
+okx,CRWV-USDT-SWAP,CRWV,CRWV,1,True,2026-04-10,2026-04-10,1,3,False,20,not a coin
+okx,CSCO-USDT-SWAP,CSCO,CSCO,1,True,2026-05-19,2026-05-19,1,3,False,20,not a coin
+okx,CSOPSAMSUNG2L-USDT-SWAP,CSOPSAMSUNG2L,CSOPSAMSUNG2L,1,True,2026-09-03,2026-09-03,1,3,False,10,not a coin
+okx,CSOPSKHYNIX2L-USDT-SWAP,CSOPSKHYNIX2L,CSOPSKHYNIX2L,1,True,2026-09-03,2026-09-03,1,3,False,20,not a coin
+okx,CSPR-USDT-SWAP,CSPR,CSPR,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,CT-USDT-SWAP,CT,CT,1,True,2026-09-30,2026-09-30,1,1,False,10,candidate
+okx,CTC-USDT-SWAP,CTC,CTC,1,False,,2023-12-14,1,,False,,candidate
+okx,CVC-USDT-SWAP,CVC,CVC,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,CVNA-USDT-SWAP,CVNA,CVNA,1,True,2026-10-20,2026-10-20,1,3,False,20,not a coin
+okx,CVX-USDT-SWAP,CVX,CVX,1,True,2024-06-25,2024-06-25,1,1,False,10,candidate
+okx,CXMT-USDT-SWAP,CXMT,CXMT,1,True,2026-08-18,2026-08-18,1,3,False,20,not a coin
+okx,CYPH-USDT-SWAP,CYPH,CYPH,1,True,2026-09-23,2026-09-23,1,3,False,20,not a coin
+okx,DASH-USDT-SWAP,DASH,DASH,1,True,2025-11-06,2022-01-16,2,1,False,50,old (trading when the files start)
+okx,DATA-USDT-SWAP,DATA,DATA,1,True,2026-07-02,2026-07-02,1,1,False,20,candidate
+okx,DDOG-USDT-SWAP,DDOG,DDOG,1,True,2026-09-03,2026-09-03,1,3,False,20,not a coin
+okx,DEGEN-USDT-SWAP,DEGEN,DEGEN,1,False,,2024-11-21,1,,False,,candidate
+okx,DELL-USDT-SWAP,DELL,DELL,1,True,2026-05-28,2026-05-28,1,3,False,20,not a coin
+okx,DGAI-USDT-SWAP,DGAI,DGAI,1,True,2026-09-03,2026-09-03,1,1,False,20,candidate
+okx,DGB-USDT-SWAP,DGB,DGB,1,False,,2024-03-01,1,,False,,candidate
+okx,DIS-USDT-SWAP,DIS,DIS,1,True,2026-11-30,,0,3,False,20,not a coin
+okx,DJT-USDT-SWAP,DJT,DJT,1,True,2026-11-24,2026-11-24,1,3,False,20,not a coin
+okx,DKNG-USDT-SWAP,DKNG,DKNG,1,True,2026-06-18,2026-06-18,1,3,False,20,not a coin
+okx,DMAIL-USDT-SWAP,DMAIL,DMAIL,1,False,,2024-01-30,1,,False,,candidate
+okx,DNA-USDT-SWAP,DNA,DNA,1,True,2026-10-16,2026-10-16,1,1,False,20,candidate
+okx,DOG-USDT-SWAP,DOG,DOG,1,False,,2024-11-19,1,,False,,candidate
+okx,DOGE-USDT-SWAP,DOGE,DOGE,1,True,2020-04-21,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,DOGS-USDT-SWAP,DOGS,DOGS,1,False,,2024-08-26,1,,False,,candidate
+okx,DOME-USDT-SWAP,DOME,DOME,1,False,,2022-03-08,1,,False,,candidate
+okx,DOOD-USDT-SWAP,DOOD,DOOD,1,True,2025-05-12,2025-05-12,1,1,False,20,candidate
+okx,DORA-USDT-SWAP,DORA,DORA,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,DOS-USDT-SWAP,DOS,DOS,1,True,2026-08-10,2026-08-10,1,1,False,10,candidate
+okx,DOT-USDT-SWAP,DOT,DOT,1,True,2020-08-25,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,DRAM-USDT-SWAP,DRAM,DRAM,1,True,2026-05-08,2026-05-08,1,3,False,50,not a coin
+okx,DUCK-USDT-SWAP,DUCK,DUCK,1,False,,2025-01-16,1,,False,,candidate
+okx,DYDX-USDT-SWAP,DYDX,DYDX,1,True,2021-09-08,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,EDEN-USDT-SWAP,EDEN,EDEN,1,True,2025-09-30,2025-09-30,1,1,False,10,candidate
+okx,EDGE-USDT-SWAP,EDGE,EDGE,1,True,2026-04-01,2026-04-01,1,1,False,20,candidate
+okx,EFI-USDT-SWAP,EFI,EFI,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,EGLD-USDT-SWAP,EGLD,EGLD,1,True,2020-12-22,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,EIDO-USDT-SWAP,EIDO,EIDO,1,True,2026-11-06,2026-11-06,1,3,False,20,not a coin
+okx,EIGEN-USDT-SWAP,EIGEN,EIGEN,1,True,2024-10-01,2024-10-01,1,1,False,20,candidate
+okx,ELON-USDT-SWAP,ELON,ELON,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,ENA-USDT-SWAP,ENA,ENA,1,True,2025-09-17,2025-09-17,1,1,False,50,candidate
+okx,ENJ-USDT-SWAP,ENJ,ENJ,1,True,2024-03-01,2022-01-16,2,1,False,10,old (trading when the files start)
+okx,ENS-USDT-SWAP,ENS,ENS,1,True,2021-11-11,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,ENSO-USDT-SWAP,ENSO,ENSO,1,True,2025-10-29,2025-10-29,1,1,False,50,candidate
+okx,EOS-USDT-SWAP,EOS,EOS,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,ESP-USDT-SWAP,ESP,ESP,1,True,2026-02-10,2026-02-10,1,1,True,20,candidate
+okx,ETC-USDT-SWAP,ETC,ETC,1,True,2019-11-12,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,ETH-USDT-SWAP,ETH,ETH,1,True,2019-11-12,2022-01-16,1,1,False,100,old (trading when the files start)
+okx,ETHFI-USDT-SWAP,ETHFI,ETHFI,1,True,2024-03-18,2024-03-18,1,1,False,20,candidate
+okx,ETHW-USDT-SWAP,ETHW,ETHW,1,True,2022-09-16,2022-09-16,1,1,False,10,candidate
+okx,EWJ-USDT-SWAP,EWJ,EWJ,1,True,2026-03-11,2026-03-11,1,3,False,20,not a coin
+okx,EWT-USDT-SWAP,EWT,EWT,1,True,2026-06-03,2026-06-03,1,3,False,20,not a coin
+okx,EWY-USDT-SWAP,EWY,EWY,1,True,2026-03-11,2026-03-11,1,3,False,50,not a coin
+okx,EWZ-USDT-SWAP,EWZ,EWZ,1,True,2026-06-18,2026-06-18,1,3,False,20,not a coin
+okx,EWZS-USDT-SWAP,EWZS,EWZS,1,True,2026-11-06,2026-11-06,1,3,False,20,not a coin
+okx,F-USDT-SWAP,F,F,1,True,2025-10-25,2025-10-25,1,1,False,10,candidate
+okx,FARTCOIN-USDT-SWAP,FARTCOIN,FARTCOIN,1,True,2024-12-20,2024-12-20,1,1,False,20,candidate
+okx,FET-USDT-SWAP,FET,FET,1,True,2026-09-05,2023-11-27,2,1,False,20,candidate
+okx,FIL-USDT-SWAP,FIL,FIL,1,True,2019-08-10,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,FITFI-USDT-SWAP,FITFI,FITFI,1,False,,2022-05-11,1,,False,,candidate
+okx,FLEX-USDT-SWAP,FLEX,FLEX,1,True,2026-11-02,2026-11-02,1,3,False,20,not a coin
+okx,FLM-USDT-SWAP,FLM,FLM,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,FLNC-USDT-SWAP,FLNC,FLNC,1,True,2026-06-11,2026-06-11,1,3,False,20,not a coin
+okx,FLOCK-USDT-SWAP,FLOCK,FLOCK,1,True,2026-09-12,2026-09-12,1,1,False,20,candidate
+okx,FLOKI-USDT-SWAP,FLOKI,FLOKI,1,True,2023-02-20,2023-02-20,1,1,False,20,candidate
+okx,FLOW-USDT-SWAP,FLOW,FLOW,1,True,2023-11-07,2023-11-07,1,1,False,10,candidate
+okx,FLR-USDT-SWAP,FLR,FLR,1,False,,2024-02-06,1,,False,,candidate
+okx,FLY-USDT-SWAP,FLY,FLY,1,True,2026-07-27,2026-07-27,1,3,False,10,not a coin
+okx,FOGO-USDT-SWAP,FOGO,FOGO,1,True,2026-01-10,2026-01-10,1,1,True,10,candidate
+okx,FOXY-USDT-SWAP,FOXY,FOXY,1,False,,2024-04-12,1,,False,,candidate
+okx,FRONT-USDT-SWAP,FRONT,FRONT,1,False,,2023-10-09,1,,False,,candidate
+okx,FTM-USDT-SWAP,FTM,FTM,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,FUN-USDT-SWAP,FUN,FUN,1,False,,2026-01-17,1,,False,,candidate
+okx,FWDI-USDT-SWAP,FWDI,FWDI,1,True,2026-07-27,2026-07-27,1,3,False,10,not a coin
+okx,FXS-USDT-SWAP,FXS,FXS,1,False,,2024-01-12,1,,False,,candidate
+okx,GAL-USDT-SWAP,GAL,GAL,1,False,,2024-01-09,1,,False,,candidate
+okx,GALA-USDT-SWAP,GALA,GALA,1,True,2021-09-24,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,GAS-USDT-SWAP,GAS,GAS,1,True,2023-10-24,2023-10-24,1,1,False,20,candidate
+okx,GE-USDT-SWAP,GE,GE,1,True,2026-10-22,2026-10-22,1,3,False,10,not a coin
+okx,GEV-USDT-SWAP,GEV,GEV,1,True,2026-05-21,2026-05-21,1,3,False,20,not a coin
+okx,GF-USDT-SWAP,GF,GF,1,False,,2024-03-15,1,,False,,candidate
+okx,GFT-USDT-SWAP,GFT,GFT,1,False,,2023-02-23,1,,False,,candidate
+okx,GIGADEV-USDT-SWAP,GIGADEV,GIGADEV,1,True,2026-10-30,2026-10-30,1,3,False,20,not a coin
+okx,GIGGLE-USDT-SWAP,GIGGLE,GIGGLE,1,True,2025-10-25,2025-10-25,1,1,False,20,candidate
+okx,GILD-USDT-SWAP,GILD,GILD,1,True,2026-10-30,2026-10-30,1,3,False,10,not a coin
+okx,[withheld],[withheld],[withheld],1,True,2024-05-10,2024-05-10,1,1,False,10,name filter
+okx,[withheld],[withheld],[withheld],1,False,,2023-04-17,1,,False,,name filter
+okx,GLW-USDT-SWAP,GLW,GLW,1,True,2026-05-18,2026-05-18,1,3,False,20,not a coin
+okx,GME-USDT-SWAP,GME,GME,1,True,2026-05-08,2026-05-08,1,3,False,20,not a coin
+okx,GMT-USDT-SWAP,GMT,GMT,1,True,2022-04-01,2022-04-01,1,1,False,20,candidate
+okx,GMX-USDT-SWAP,GMX,GMX,1,True,2023-02-02,2023-02-02,1,1,False,10,candidate
+okx,GOAT-USDT-SWAP,GOAT,GOAT,1,False,,2024-10-24,1,,False,,candidate
+okx,GODS-USDT-SWAP,GODS,GODS,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,GOOGL-USDT-SWAP,GOOGL,GOOGL,1,True,2026-03-04,2026-03-04,1,3,False,50,not a coin
+okx,GPRO-USDT-SWAP,GPRO,GPRO,1,True,2026-09-04,2026-09-04,1,3,False,20,not a coin
+okx,GPS-USDT-SWAP,GPS,GPS,1,True,2025-03-04,2025-03-04,1,1,False,20,candidate
+okx,[withheld],[withheld],[withheld],1,False,,2024-02-28,1,,False,,name filter
+okx,GRAM-USDT-SWAP,GRAM,GRAM,1,True,2026-06-17,2026-06-17,1,1,False,50,candidate
+okx,GRASS-USDT-SWAP,GRASS,GRASS,1,True,2024-10-28,2024-10-28,1,1,False,20,candidate
+okx,GRIFFAIN-USDT-SWAP,GRIFFAIN,GRIFFAIN,1,False,,2024-12-27,1,,False,,candidate
+okx,GRT-USDT-SWAP,GRT,GRT,1,True,2020-12-20,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,GRVT-USDT-SWAP,GRVT,GRVT,1,True,2026-07-30,2026-07-30,1,1,False,20,candidate
+okx,GS-USDT-SWAP,GS,GS,1,True,2026-10-16,2026-10-16,1,3,False,20,not a coin
+okx,GTLB-USDT-SWAP,GTLB,GTLB,1,True,2026-09-23,2026-09-23,1,3,False,20,not a coin
+okx,GUN-USDT-SWAP,GUN,GUN,1,False,,2025-03-31,1,,False,,candidate
+okx,H-USDT-SWAP,H,H,1,True,2025-07-03,2025-07-03,1,1,False,10,candidate
+okx,H100-USDT-SWAP,H100,H100,1,True,2026-10-02,2026-10-02,1,4,False,3,not a coin
+okx,HANMI-USDT-SWAP,HANMI,HANMI,1,True,2026-09-16,2026-09-16,1,3,False,10,not a coin
+okx,HBAR-USDT-SWAP,HBAR,HBAR,1,True,2023-08-16,2023-08-16,1,1,False,50,candidate
+okx,HIMS-USDT-SWAP,HIMS,HIMS,1,True,2026-04-27,2026-04-27,1,3,False,20,not a coin
+okx,HMSTR-USDT-SWAP,HMSTR,HMSTR,1,True,2024-09-26,2024-09-26,1,1,False,10,candidate
+okx,HOME-USDT-SWAP,HOME,HOME,1,True,2025-06-13,2025-06-13,1,1,False,20,candidate
+okx,HOOD-USDT-SWAP,HOOD,HOOD,1,True,2026-02-25,2026-02-25,1,3,False,20,not a coin
+okx,HPE-USDT-SWAP,HPE,HPE,1,True,2026-06-02,2026-06-02,1,3,False,20,not a coin
+okx,HUMA-USDT-SWAP,HUMA,HUMA,1,True,2025-05-26,2025-05-26,1,1,False,20,candidate
+okx,HUT-USDT-SWAP,HUT,HUT,1,True,2026-09-21,2026-09-21,1,3,False,20,not a coin
+okx,HYPE-USDT-SWAP,HYPE,HYPE,1,True,2025-02-21,2025-02-21,1,1,False,50,candidate
+okx,HYUNDAI-USDT-SWAP,HYUNDAI,HYUNDAI,1,True,2026-06-10,2026-06-10,1,3,False,20,not a coin
+okx,IBKR-USDT-SWAP,IBKR,IBKR,1,True,2026-10-27,2026-10-27,1,3,False,20,not a coin
+okx,IBM-USDT-SWAP,IBM,IBM,1,True,2026-05-27,2026-05-27,1,3,False,20,not a coin
+okx,ICP-USDT-SWAP,ICP,ICP,1,True,2021-05-14,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,ICX-USDT-SWAP,ICX,ICX,1,False,,2024-02-23,1,,False,,candidate
+okx,ID-USDT-SWAP,ID,ID,1,False,,2023-12-08,1,,False,,candidate
+okx,ILMN-USDT-SWAP,ILMN,ILMN,1,True,2026-11-30,,0,3,False,10,not a coin
+okx,IMX-USDT-SWAP,IMX,IMX,1,True,2021-11-18,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,INFQ-USDT-SWAP,INFQ,INFQ,1,True,2026-05-26,2026-05-26,1,3,False,10,not a coin
+okx,INIT-USDT-SWAP,INIT,INIT,1,True,2025-04-24,2025-04-24,1,1,False,10,candidate
+okx,INJ-USDT-SWAP,INJ,INJ,1,True,2023-11-30,2023-11-30,1,1,False,50,candidate
+okx,INTC-USDT-SWAP,INTC,INTC,1,True,2026-02-26,2026-02-26,1,3,False,20,not a coin
+okx,INTW-USDT-SWAP,INTW,INTW,1,True,2026-07-30,2026-07-30,1,3,False,20,not a coin
+okx,IONQ-USDT-SWAP,IONQ,IONQ,1,True,2026-09-03,2026-09-03,1,3,False,20,not a coin
+okx,IOST-USDT-SWAP,IOST,IOST,1,True,2020-04-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,IOTA-USDT-SWAP,IOTA,IOTA,1,True,2020-04-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,IP-USDT-SWAP,IP,IP,1,False,,2025-02-13,1,,False,,candidate
+okx,IREN-USDT-SWAP,IREN,IREN,1,True,2026-06-08,2026-06-08,1,3,False,20,not a coin
+okx,IRYS-USDT-SWAP,IRYS,IRYS,1,True,2026-05-27,2026-05-27,1,1,False,10,candidate
+okx,ISRG-USDT-SWAP,ISRG,ISRG,1,True,2026-06-11,2026-06-11,1,3,False,10,not a coin
+okx,IWM-USDT-SWAP,IWM,IWM,1,True,2026-04-10,2026-04-10,1,3,False,20,not a coin
+okx,J-USDT-SWAP,J,J,1,False,,2025-01-22,1,,False,,candidate
+okx,JCT-USDT-SWAP,JCT,JCT,1,True,2026-11-16,2025-11-20,2,1,False,10,candidate
+okx,JD-USDT-SWAP,JD,JD,1,True,2026-11-25,2026-11-25,1,3,False,20,not a coin
+okx,JELLYJELLY-USDT-SWAP,JELLYJELLY,JELLYJELLY,1,True,2025-03-26,2025-03-26,1,1,False,10,candidate
+okx,JNJ-USDT-SWAP,JNJ,JNJ,1,True,2026-07-10,2026-07-10,1,3,False,10,not a coin
+okx,JOE-USDT-SWAP,JOE,JOE,1,False,,2024-01-11,1,,False,,candidate
+okx,JP225-USDT-SWAP,JP225,JP225,1,True,2026-09-09,2026-09-09,1,3,False,10,not a coin
+okx,JPM-USDT-SWAP,JPM,JPM,1,True,2026-10-16,2026-10-16,1,3,False,20,not a coin
+okx,JST-USDT-SWAP,JST,JST,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,JTO-USDT-SWAP,JTO,JTO,1,True,2024-01-08,2024-01-08,1,1,False,50,candidate
+okx,JUP-USDT-SWAP,JUP,JUP,1,True,2024-01-31,2024-02-01,1,1,False,50,candidate
+okx,KAITO-USDT-SWAP,KAITO,KAITO,1,True,2025-02-20,2025-02-20,1,1,False,50,candidate
+okx,KAT-USDT-SWAP,KAT,KAT,1,True,2026-03-02,2026-03-02,1,1,True,20,candidate
+okx,KDA-USDT-SWAP,KDA,KDA,1,False,,2022-06-01,1,,False,,candidate
+okx,KGEN-USDT-SWAP,KGEN,KGEN,1,True,2025-10-18,2025-10-18,1,1,False,10,candidate
+okx,KII-USDT-SWAP,KII,KII,1,True,2026-09-24,2026-09-24,1,1,False,10,candidate
+okx,KIOXIA-USDT-SWAP,KIOXIA,KIOXIA,1,True,2026-06-26,2026-06-26,1,3,False,10,not a coin
+okx,KISHU-USDT-SWAP,KISHU,KISHU,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,KITE-USDT-SWAP,KITE,KITE,1,True,2026-04-09,2025-10-29,2,1,False,10,candidate
+okx,KLAC-USDT-SWAP,KLAC,KLAC,1,True,2026-06-23,2026-06-23,1,3,False,20,not a coin
+okx,KLAY-USDT-SWAP,KLAY,KLAY,1,False,,2022-10-26,1,,False,,candidate
+okx,KMNO-USDT-SWAP,KMNO,KMNO,1,True,2025-05-30,2025-05-30,1,1,False,20,candidate
+okx,KNC-USDT-SWAP,KNC,KNC,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,KO-USDT-SWAP,KO,KO,1,True,2026-08-10,2026-08-10,1,3,False,20,not a coin
+okx,KORU-USDT-SWAP,KORU,KORU,1,True,2026-06-24,2026-06-24,1,3,False,20,not a coin
+okx,KR200-USDT-SWAP,KR200,KR200,1,True,2026-07-27,2026-07-27,1,3,False,10,not a coin
+okx,KSM-USDT-SWAP,KSM,KSM,1,True,2020-09-08,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,KSTR-USDT-SWAP,KSTR,KSTR,1,True,2026-09-23,2026-09-23,1,3,False,20,not a coin
+okx,KUAISHOU-USDT-SWAP,KUAISHOU,KUAISHOU,1,True,2026-11-25,2026-11-25,1,3,False,20,not a coin
+okx,KWEB-USDT-SWAP,KWEB,KWEB,1,True,2026-11-24,2026-11-24,1,3,False,20,not a coin
+okx,LA-USDT-SWAP,LA,LA,1,True,2025-06-13,2025-06-13,1,1,False,20,candidate
+okx,LAB-USDT-SWAP,LAB,LAB,1,True,2025-11-01,2025-11-01,1,1,False,10,candidate
+okx,LAT-USDT-SWAP,LAT,LAT,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,LAUNCHCOIN-USDT-SWAP,LAUNCHCOIN,LAUNCHCOIN,1,False,,2025-06-03,1,,False,,candidate
+okx,LAYER-USDT-SWAP,LAYER,LAYER,1,True,2025-02-11,2025-02-11,1,1,False,20,candidate
+okx,LDO-USDT-SWAP,LDO,LDO,1,True,2023-02-02,2023-02-02,1,1,False,50,candidate
+okx,LGELECTRONICS-USDT-SWAP,LGELECTRONICS,LGELECTRONICS,1,True,2026-09-16,2026-09-16,1,3,False,20,not a coin
+okx,LI-USDT-SWAP,LI,LI,1,True,2026-11-30,,0,3,False,20,not a coin
+okx,LIGHT-USDT-SWAP,LIGHT,LIGHT,1,True,2025-12-16,2025-12-16,1,1,False,10,candidate
+okx,LINEA-USDT-SWAP,LINEA,LINEA,1,True,2025-09-01,2025-09-01,1,1,True,20,candidate
+okx,LINK-USDT-SWAP,LINK,LINK,1,True,2020-02-28,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,LIT-USDT-SWAP,LIT,LIT,1,True,2025-12-24,2025-12-24,1,1,True,50,candidate
+okx,LITE-USDT-SWAP,LITE,LITE,1,True,2026-05-08,2026-05-08,1,3,False,20,not a coin
+okx,LLY-USDT-SWAP,LLY,LLY,1,True,2026-04-27,2026-04-27,1,3,False,20,not a coin
+okx,LON-USDT-SWAP,LON,LON,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,LOOKS-USDT-SWAP,LOOKS,LOOKS,1,False,,2022-02-17,1,,False,,candidate
+okx,LPT-USDT-SWAP,LPT,LPT,1,True,2021-04-23,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,LQTY-USDT-SWAP,LQTY,LQTY,1,True,2024-01-12,2024-01-12,1,1,False,10,candidate
+okx,LRC-USDT-SWAP,LRC,LRC,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,LRCX-USDT-SWAP,LRCX,LRCX,1,True,2026-06-23,2026-06-23,1,3,False,20,not a coin
+okx,LSK-USDT-SWAP,LSK,LSK,1,False,,2024-01-30,1,,False,,candidate
+okx,LTC-USDT-SWAP,LTC,LTC,1,True,2019-11-12,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,LUNA-USDT-SWAP,LUNA,LUNA,1,True,2022-05-28,2022-01-16,2,1,False,10,old (trading when the files start)
+okx,LUNC-USDT-SWAP,LUNC,LUNC,1,False,,2022-09-09,1,,False,,candidate
+okx,LUNR-USDT-SWAP,LUNR,LUNR,1,True,2026-06-01,2026-06-01,1,3,False,10,not a coin
+okx,LYTE-USDT-SWAP,LYTE,LYTE,1,True,2026-08-17,2026-08-17,1,3,False,20,not a coin
+okx,MAGIC-USDT-SWAP,MAGIC,MAGIC,1,True,2023-02-02,2023-02-02,1,1,False,20,candidate
+okx,MAJOR-USDT-SWAP,MAJOR,MAJOR,1,False,,2024-11-28,1,,False,,candidate
+okx,MANA-USDT-SWAP,MANA,MANA,1,True,2021-03-12,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,MARA-USDT-SWAP,MARA,MARA,1,True,2026-08-27,2026-08-27,1,3,False,10,not a coin
+okx,MASK-USDT-SWAP,MASK,MASK,1,True,2021-03-04,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,MATIC-USDT-SWAP,MATIC,MATIC,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,MAX-USDT-SWAP,MAX,MAX,1,False,,2024-08-06,1,,False,,candidate
+okx,MCD-USDT-SWAP,MCD,MCD,1,True,2026-10-16,2026-10-16,1,3,False,20,not a coin
+okx,ME-USDT-SWAP,ME,ME,1,True,2024-12-10,2024-12-10,1,1,False,20,candidate
+okx,MEGA-USDT-SWAP,MEGA,MEGA,1,True,2026-04-30,2026-04-30,1,1,False,20,candidate
+okx,MEITUAN-USDT-SWAP,MEITUAN,MEITUAN,1,True,2026-11-25,2026-11-25,1,3,False,20,not a coin
+okx,MELI-USDT-SWAP,MELI,MELI,1,True,2026-11-02,2026-11-02,1,3,False,20,not a coin
+okx,MEME-USDT-SWAP,MEME,MEME,1,True,2023-11-03,2023-11-03,1,1,False,20,candidate
+okx,MEMEFI-USDT-SWAP,MEMEFI,MEMEFI,1,False,,2024-11-22,1,,False,,candidate
+okx,MERL-USDT-SWAP,MERL,MERL,1,True,2024-04-19,2024-04-19,1,1,False,20,candidate
+okx,MET-USDT-SWAP,MET,MET,1,True,2025-10-10,2025-10-10,1,1,True,20,candidate
+okx,META-USDT-SWAP,META,META,1,True,2026-03-04,2026-03-04,1,3,False,20,not a coin
+okx,METIS-USDT-SWAP,METIS,METIS,1,True,2023-12-28,2023-12-28,1,1,False,10,candidate
+okx,MEW-USDT-SWAP,MEW,MEW,1,True,2024-04-15,2024-04-15,1,1,False,20,candidate
+okx,MINA-USDT-SWAP,MINA,MINA,1,True,2021-06-09,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,MINIMAX-USDT-SWAP,MINIMAX,MINIMAX,1,True,2026-06-24,2026-06-24,1,3,False,20,not a coin
+okx,MIR-USDT-SWAP,MIR,MIR,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,MKR-USDT-SWAP,MKR,MKR,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,MMT-USDT-SWAP,MMT,MMT,1,True,2025-11-04,2025-11-04,1,1,False,20,candidate
+okx,MOG-USDT-SWAP,MOG,MOG,1,False,,2025-07-17,1,,False,,candidate
+okx,MON-USDT-SWAP,MON,MON,1,True,2025-10-10,2025-10-10,1,1,True,50,candidate
+okx,MOODENG-USDT-SWAP,MOODENG,MOODENG,1,True,2024-10-03,2024-10-03,1,1,False,20,candidate
+okx,MOONSHOT-USDT-SWAP,MOONSHOT,MOONSHOT,1,True,2026-08-17,2026-08-17,1,3,True,10,not a coin
+okx,MORPHO-USDT-SWAP,MORPHO,MORPHO,1,True,2024-11-25,2024-11-25,1,1,False,20,candidate
+okx,MOVE-USDT-SWAP,MOVE,MOVE,1,True,2024-12-09,2024-12-09,1,1,False,10,candidate
+okx,MOVR-USDT-SWAP,MOVR,MOVR,1,False,,2024-01-09,1,,False,,candidate
+okx,MP-USDT-SWAP,MP,MP,1,True,2026-10-20,2026-10-20,1,3,False,20,not a coin
+okx,MPWR-USDT-SWAP,MPWR,MPWR,1,True,2026-10-27,2026-10-27,1,3,False,10,not a coin
+okx,MRK-USDT-SWAP,MRK,MRK,1,True,2026-08-27,2026-08-27,1,3,False,20,not a coin
+okx,MRNA-USDT-SWAP,MRNA,MRNA,1,True,2026-08-21,2026-08-21,1,3,False,20,not a coin
+okx,MRVL-USDT-SWAP,MRVL,MRVL,1,True,2026-05-12,2026-05-12,1,3,False,50,not a coin
+okx,MSFT-USDT-SWAP,MSFT,MSFT,1,True,2026-03-04,2026-03-04,1,3,False,20,not a coin
+okx,MSN-USDT-SWAP,MSN,MSN,1,False,,2024-04-29,1,,False,,candidate
+okx,MSTR-USDT-SWAP,MSTR,MSTR,1,True,2026-02-25,2026-02-25,1,3,False,50,not a coin
+okx,MSTU-USDT-SWAP,MSTU,MSTU,1,True,2026-09-23,2026-09-23,1,3,False,10,not a coin
+okx,MU-USDT-SWAP,MU,MU,1,True,2026-03-04,2026-03-04,1,3,False,50,not a coin
+okx,MUBARAK-USDT-SWAP,MUBARAK,MUBARAK,1,True,2025-06-03,2025-06-03,1,1,False,20,candidate
+okx,MURATA-USDT-SWAP,MURATA,MURATA,1,True,2026-11-04,2026-11-04,1,3,False,10,not a coin
+okx,MUU-USDT-SWAP,MUU,MUU,1,True,2026-07-02,2026-07-02,1,3,False,20,not a coin
+okx,MVLL-USDT-SWAP,MVLL,MVLL,1,True,2026-07-02,2026-07-02,1,3,False,20,not a coin
+okx,NAVER-USDT-SWAP,NAVER,NAVER,1,True,2026-09-16,2026-09-16,1,3,False,20,not a coin
+okx,NBIS-USDT-SWAP,NBIS,NBIS,1,True,2026-05-19,2026-05-19,1,3,False,20,not a coin
+okx,NC-USDT-SWAP,NC,NC,1,False,,2025-01-17,1,,False,,candidate
+okx,NEAR-USDT-SWAP,NEAR,NEAR,1,True,2020-12-21,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,NEIRO-USDT-SWAP,NEIRO,NEIRO,1,True,2024-10-03,2024-10-03,1,1,False,20,candidate
+okx,NEIROETH-USDT-SWAP,NEIROETH,NEIROETH,1,False,,2024-09-06,1,,False,,candidate
+okx,NEO-USDT-SWAP,NEO,NEO,1,True,2020-02-28,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,NES-USDT-SWAP,NES,NES,1,True,2026-06-24,2026-06-24,1,1,False,10,candidate
+okx,NET-USDT-SWAP,NET,NET,1,True,2026-08-12,2026-08-12,1,3,False,20,not a coin
+okx,NEWT-USDT-SWAP,NEWT,NEWT,1,False,,2025-07-25,1,,False,,candidate
+okx,NFLX-USDT-SWAP,NFLX,NFLX,1,True,2026-03-11,2026-03-11,1,3,False,20,not a coin
+okx,NFT-USDT-SWAP,NFT,NFT,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,NG-USDT-SWAP,NG,NG,1,True,2026-03-10,2026-03-10,1,4,False,50,not a coin
+okx,NIGHT-USDT-SWAP,NIGHT,NIGHT,1,True,2025-12-09,2025-12-09,1,1,False,20,candidate
+okx,NIL-USDT-SWAP,NIL,NIL,1,False,,2025-05-08,1,,False,,candidate
+okx,NKE-USDT-SWAP,NKE,NKE,1,True,2026-10-02,2026-10-02,1,3,False,20,not a coin
+okx,NMR-USDT-SWAP,NMR,NMR,1,True,2024-01-11,2024-01-11,1,1,False,20,candidate
+okx,NOK-USDT-SWAP,NOK,NOK,1,True,2026-05-27,2026-05-27,1,3,False,20,not a coin
+okx,NOT-USDT-SWAP,NOT,NOT,1,True,2024-05-16,2024-05-16,1,1,False,10,candidate
+okx,NOW-USDT-SWAP,NOW,NOW,1,True,2026-06-02,2026-06-02,1,3,False,20,not a coin
+okx,NVDA-USDT-SWAP,NVDA,NVDA,1,True,2026-03-04,2026-03-04,1,3,False,50,not a coin
+okx,NVDL-USDT-SWAP,NVDL,NVDL,1,True,2026-08-27,2026-08-27,1,3,False,10,not a coin
+okx,NVO-USDT-SWAP,NVO,NVO,1,True,2026-10-22,2026-10-22,1,3,False,20,not a coin
+okx,NXPC-USDT-SWAP,NXPC,NXPC,1,False,,2025-06-03,1,,False,,candidate
+okx,NYM-USDT-SWAP,NYM,NYM,1,False,,2022-04-21,1,,False,,candidate
+okx,O-USDT-SWAP,O,O,1,True,2026-06-17,2026-06-17,1,1,False,10,candidate
+okx,OFC-USDT-SWAP,OFC,OFC,1,True,2026-04-09,2026-04-09,1,1,False,10,candidate
+okx,OKB-USDT-SWAP,OKB,OKB,1,True,2025-09-04,2025-09-04,1,1,False,20,candidate
+okx,OKLO-USDT-SWAP,OKLO,OKLO,1,True,2026-09-21,2026-09-21,1,3,False,20,not a coin
+okx,OKTA-USDT-SWAP,OKTA,OKTA,1,True,2026-07-30,2026-07-30,1,3,False,10,not a coin
+okx,OL-USDT-SWAP,OL,OL,1,True,2025-10-29,2024-11-22,1,1,False,10,candidate
+okx,OM-USDT-SWAP,OM,OM,1,False,,2024-02-20,1,,False,,candidate
+okx,OMG-USDT-SWAP,OMG,OMG,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,ON-USDT-SWAP,ON,ON,1,True,2026-07-06,2026-07-06,1,3,False,10,not a coin
+okx,ONDO-USDT-SWAP,ONDO,ONDO,1,True,2024-08-06,2024-08-06,1,1,False,50,candidate
+okx,ONDS-USDT-SWAP,ONDS,ONDS,1,True,2026-06-16,2026-06-16,1,3,False,20,not a coin
+okx,ONE-USDT-SWAP,ONE,ONE,1,True,2024-02-20,2024-02-20,1,1,False,20,candidate
+okx,ONT-USDT-SWAP,ONT,ONT,1,True,2020-04-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,OP-USDT-SWAP,OP,OP,1,True,2022-06-01,2022-06-01,1,1,False,50,candidate
+okx,[withheld],[withheld],[withheld],1,True,2026-05-07,2026-05-07,1,3,True,20,name filter
+okx,OPG-USDT-SWAP,OPG,OPG,1,True,2026-04-23,2026-04-23,1,1,False,10,candidate
+okx,OPN-USDT-SWAP,OPN,OPN,1,True,2026-02-23,2026-02-23,1,1,True,20,candidate
+okx,ORBS-USDT-SWAP,ORBS,ORBS,1,False,,2023-10-17,1,,False,,candidate
+okx,ORCL-USDT-SWAP,ORCL,ORCL,1,True,2026-03-11,2026-03-11,1,3,False,20,not a coin
+okx,ORDER-USDT-SWAP,ORDER,ORDER,1,True,2025-09-30,2025-09-30,1,1,False,20,candidate
+okx,ORDI-USDT-SWAP,ORDI,ORDI,1,True,2023-05-21,2023-05-21,1,1,False,20,candidate
+okx,OSCR-USDT-SWAP,OSCR,OSCR,1,True,2026-07-06,2026-07-06,1,3,False,10,not a coin
+okx,OURA-USDT-SWAP,OURA,OURA,1,True,2026-09-23,2026-09-23,1,3,True,20,not a coin
+okx,OUST-USDT-SWAP,OUST,OUST,1,True,2026-08-17,2026-08-17,1,3,False,10,not a coin
+okx,OXY-USDT-SWAP,OXY,OXY,1,True,2026-11-04,2026-11-04,1,3,False,20,not a coin
+okx,PANW-USDT-SWAP,PANW,PANW,1,True,2026-10-22,2026-06-08,2,3,False,20,not a coin
+okx,PARTI-USDT-SWAP,PARTI,PARTI,1,True,2025-03-25,2025-03-25,1,1,False,20,candidate
+okx,PDD-USDT-SWAP,PDD,PDD,1,True,2026-10-30,2026-10-30,1,3,False,20,not a coin
+okx,PENDLE-USDT-SWAP,PENDLE,PENDLE,1,True,2025-09-17,2025-09-17,1,1,False,50,candidate
+okx,PENG-USDT-SWAP,PENG,PENG,1,True,2026-07-10,2026-07-10,1,3,False,20,not a coin
+okx,PENGU-USDT-SWAP,PENGU,PENGU,1,True,2024-12-17,2024-12-17,1,1,False,50,candidate
+okx,PEOPLE-USDT-SWAP,PEOPLE,PEOPLE,1,True,2021-12-02,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,PEP-USDT-SWAP,PEP,PEP,1,True,2026-11-02,2026-11-02,1,3,False,10,not a coin
+okx,PEPE-USDT-SWAP,PEPE,PEPE,1,True,2023-05-03,2023-05-03,1,1,False,50,candidate
+okx,PERP-USDT-SWAP,PERP,PERP,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,PFE-USDT-SWAP,PFE,PFE,1,True,2026-10-30,2026-10-30,1,3,False,20,not a coin
+okx,PI-USDT-SWAP,PI,PI,1,True,2025-02-20,2025-02-20,1,1,False,20,candidate
+okx,PIEVERSE-USDT-SWAP,PIEVERSE,PIEVERSE,1,True,2025-11-16,2025-11-16,1,1,False,20,candidate
+okx,PIGGY-USDT-SWAP,PIGGY,PIGGY,1,False,,2025-10-29,1,,False,,candidate
+okx,PIPPIN-USDT-SWAP,PIPPIN,PIPPIN,1,True,2025-12-02,2025-01-27,2,1,False,20,candidate
+okx,PLTR-USDT-SWAP,PLTR,PLTR,1,True,2026-02-26,2026-02-26,1,3,False,20,not a coin
+okx,PLUME-USDT-SWAP,PLUME,PLUME,1,True,2025-05-08,2025-05-08,1,1,False,20,candidate
+okx,PNUT-USDT-SWAP,PNUT,PNUT,1,True,2024-11-12,2024-11-12,1,1,False,20,candidate
+okx,POET-USDT-SWAP,POET,POET,1,True,2026-06-16,2026-06-16,1,3,False,10,not a coin
+okx,POL-USDT-SWAP,POL,POL,1,True,2024-09-24,2024-09-24,1,1,False,50,candidate
+okx,PONS-USDT-SWAP,PONS,PONS,1,True,2026-09-05,2026-09-05,1,1,False,20,candidate
+okx,POPCAT-USDT-SWAP,POPCAT,POPCAT,1,True,2024-08-29,2024-08-29,1,1,False,10,candidate
+okx,POPMART-USDT-SWAP,POPMART,POPMART,1,True,2026-08-12,2026-08-12,1,3,False,20,not a coin
+okx,PRCL-USDT-SWAP,PRCL,PRCL,1,False,,2024-04-16,1,,False,,candidate
+okx,PROMPT-USDT-SWAP,PROMPT,PROMPT,1,False,,2025-04-10,1,,False,,candidate
+okx,PROS-USDT-SWAP,PROS,PROS,1,True,2026-04-28,2026-04-28,1,1,False,10,candidate
+okx,PROVE-USDT-SWAP,PROVE,PROVE,1,True,2025-10-17,2025-10-17,1,1,False,10,candidate
+okx,PUFFER-USDT-SWAP,PUFFER,PUFFER,1,False,,2024-10-14,1,,False,,candidate
+okx,PUMP-USDT-SWAP,PUMP,PUMP,1,True,2025-07-14,2025-07-14,1,1,False,50,candidate
+okx,PURR-USDT-SWAP,PURR,PURR,1,True,2026-08-21,2026-08-21,1,3,False,20,not a coin
+okx,PYPL-USDT-SWAP,PYPL,PYPL,1,True,2026-09-03,2026-09-03,1,3,False,20,not a coin
+okx,PYTH-USDT-SWAP,PYTH,PYTH,1,True,2023-11-20,2023-11-20,1,1,False,50,candidate
+okx,QCOM-USDT-SWAP,QCOM,QCOM,1,True,2026-05-19,2026-05-19,1,3,False,20,not a coin
+okx,QNT-USDT-SWAP,QNT,QNT,1,True,2026-06-05,2026-06-05,1,3,False,10,not a coin
+okx,QQQ-USDT-SWAP,QQQ,QQQ,1,True,2026-03-04,2026-03-04,1,3,False,50,not a coin
+okx,QTUM-USDT-SWAP,QTUM,QTUM,1,True,2020-04-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,QUANT-USDT-SWAP,QUANT,QUANT,1,True,2026-10-01,2026-10-01,1,1,False,50,candidate
+okx,RACA-USDT-SWAP,RACA,RACA,1,False,,2023-10-24,1,,False,,candidate
+okx,RAM-USDT-SWAP,RAM,RAM,1,True,2026-07-02,2026-07-02,1,3,False,20,not a coin
+okx,RAVE-USDT-SWAP,RAVE,RAVE,1,True,2025-12-15,2025-12-15,1,1,False,20,candidate
+okx,RAY-USDT-SWAP,RAY,RAY,1,True,2024-03-12,2024-03-12,1,1,False,20,candidate
+okx,RDDT-USDT-SWAP,RDDT,RDDT,1,True,2026-06-18,2026-06-18,1,3,False,10,not a coin
+okx,RDNT-USDT-SWAP,RDNT,RDNT,1,False,,2023-04-24,1,,False,,candidate
+okx,RDW-USDT-SWAP,RDW,RDW,1,True,2026-06-01,2026-06-01,1,3,False,20,not a coin
+okx,RE-USDT-SWAP,RE,RE,1,True,2026-06-17,2026-06-17,1,1,True,20,candidate
+okx,RECALL-USDT-SWAP,RECALL,RECALL,1,True,2025-10-30,2025-10-30,1,1,False,10,candidate
+okx,REN-USDT-SWAP,REN,REN,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,RENDER-USDT-SWAP,RENDER,RENDER,1,True,2024-08-08,2024-08-08,1,1,False,20,candidate
+okx,RESOLV-USDT-SWAP,RESOLV,RESOLV,1,True,2025-06-10,2025-06-10,1,1,False,10,candidate
+okx,RIOT-USDT-SWAP,RIOT,RIOT,1,True,2026-08-12,2026-08-12,1,3,False,10,not a coin
+okx,RIVER-USDT-SWAP,RIVER,RIVER,1,True,2026-01-09,2026-01-09,1,1,False,20,candidate
+okx,RIVN-USDT-SWAP,RIVN,RIVN,1,True,2026-06-18,2026-06-18,1,3,False,20,not a coin
+okx,RKLB-USDT-SWAP,RKLB,RKLB,1,True,2026-05-12,2026-05-12,1,3,False,20,not a coin
+okx,RLS-USDT-SWAP,RLS,RLS,1,True,2025-12-02,2025-12-02,1,1,False,10,candidate
+okx,RNDR-USDT-SWAP,RNDR,RNDR,1,False,,2023-10-09,1,,False,,candidate
+okx,ROBO-USDT-SWAP,ROBO,ROBO,1,True,2026-02-27,2026-02-27,1,1,False,10,candidate
+okx,ROK-USDT-SWAP,ROK,ROK,1,True,2026-06-12,2026-06-12,1,3,False,10,not a coin
+okx,RON-USDT-SWAP,RON,RON,1,False,,2023-12-11,1,,False,,candidate
+okx,RSR-USDT-SWAP,RSR,RSR,1,True,2020-09-09,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,RSS3-USDT-SWAP,RSS3,RSS3,1,False,,2022-02-24,1,,False,,candidate
+okx,RUM-USDT-SWAP,RUM,RUM,1,True,2026-10-20,2026-10-20,1,3,False,20,not a coin
+okx,RVN-USDT-SWAP,RVN,RVN,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,S-USDT-SWAP,S,S,1,True,2025-01-21,2025-01-21,1,1,False,20,candidate
+okx,SAHARA-USDT-SWAP,SAHARA,SAHARA,1,True,2025-06-26,2025-06-26,1,1,False,10,candidate
+okx,SAMSUNG-USDT-SWAP,SAMSUNG,SAMSUNG,1,True,2026-06-10,2026-06-10,1,3,False,20,not a coin
+okx,SAND-USDT-SWAP,SAND,SAND,1,True,2021-04-02,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,SAPIEN-USDT-SWAP,SAPIEN,SAPIEN,1,True,2025-11-06,2025-11-06,1,1,False,10,candidate
+okx,SATS-USDT-SWAP,SATS,SATS,1,True,2023-12-18,2023-12-18,1,1,False,10,candidate
+okx,SC-USDT-SWAP,SC,SC,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,SCR-USDT-SWAP,SCR,SCR,1,False,,2024-10-22,1,,False,,candidate
+okx,SECZ-USDT-SWAP,SECZ,SECZ,1,True,2026-10-02,2026-10-02,1,3,False,20,not a coin
+okx,SEI-USDT-SWAP,SEI,SEI,1,True,2025-11-14,2025-11-14,1,1,False,50,candidate
+okx,SENT-USDT-SWAP,SENT,SENT,1,True,2025-11-14,2025-11-14,1,1,True,20,candidate
+okx,SHAZ-USDT-SWAP,SHAZ,SHAZ,1,True,2026-07-10,2026-07-10,1,3,False,10,not a coin
+okx,SHEIN-USDT-SWAP,SHEIN,SHEIN,1,True,2026-09-02,2026-09-02,1,3,False,10,not a coin
+okx,SHELL-USDT-SWAP,SHELL,SHELL,1,True,2025-02-27,2025-02-27,1,1,False,10,candidate
+okx,SHIB-USDT-SWAP,SHIB,SHIB,1,True,2021-05-09,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,SHLD-USDT-SWAP,SHLD,SHLD,1,True,2026-05-12,2026-05-12,1,3,False,10,not a coin
+okx,SHOP-USDT-SWAP,SHOP,SHOP,1,True,2026-08-06,2026-08-06,1,3,False,20,not a coin
+okx,SIGN-USDT-SWAP,SIGN,SIGN,1,True,2025-04-28,2025-04-28,1,1,False,10,candidate
+okx,SIMO-USDT-SWAP,SIMO,SIMO,1,True,2026-07-06,2026-07-06,1,3,False,10,not a coin
+okx,SKDD-USDT-SWAP,SKDD,SKDD,1,True,2026-08-10,2026-08-10,1,3,False,20,not a coin
+okx,SKHY-USDT-SWAP,SKHY,SKHY,1,True,2026-07-10,2026-07-11,1,3,False,50,not a coin
+okx,SKHYNIX-USDT-SWAP,SKHYNIX,SKHYNIX,1,True,2026-06-10,2026-06-10,1,3,False,50,not a coin
+okx,SKUU-USDT-SWAP,SKUU,SKUU,1,True,2026-08-10,2026-08-10,1,3,False,20,not a coin
+okx,SKY-USDT-SWAP,SKY,SKY,1,True,2025-09-11,2025-09-11,1,1,False,20,candidate
+okx,SLERF-USDT-SWAP,SLERF,SLERF,1,False,,2024-11-21,1,,False,,candidate
+okx,SLP-USDT-SWAP,SLP,SLP,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,SLX-USDT-SWAP,SLX,SLX,1,True,2026-06-01,2026-06-01,1,1,False,20,candidate
+okx,SMCI-USDT-SWAP,SMCI,SMCI,1,True,2026-06-24,2026-06-24,1,3,False,20,not a coin
+okx,SMH-USDT-SWAP,SMH,SMH,1,True,2026-06-18,2026-06-18,1,3,False,20,not a coin
+okx,SMR-USDT-SWAP,SMR,SMR,1,True,2026-11-04,2026-11-04,1,3,False,20,not a coin
+okx,SNDK-USDT-SWAP,SNDK,SNDK,1,True,2026-03-04,2026-03-04,1,3,False,75,not a coin
+okx,SNOW-USDT-SWAP,SNOW,SNOW,1,True,2026-07-17,2026-07-17,1,3,False,20,not a coin
+okx,SNX-USDT-SWAP,SNX,SNX,1,True,2020-08-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,SNXX-USDT-SWAP,SNXX,SNXX,1,True,2026-07-14,2026-07-14,1,3,False,25,not a coin
+okx,SOFI-USDT-SWAP,SOFI,SOFI,1,True,2026-10-14,2026-10-14,1,3,False,20,not a coin
+okx,SOFTBANK-USDT-SWAP,SOFTBANK,SOFTBANK,1,True,2026-07-02,2026-07-02,1,3,False,10,not a coin
+okx,SOL-USDT-SWAP,SOL,SOL,1,True,2021-01-22,2022-01-16,1,1,False,100,old (trading when the files start)
+okx,SOLV-USDT-SWAP,SOLV,SOLV,1,False,,2025-01-17,1,,False,,candidate
+okx,SONIC-USDT-SWAP,SONIC,SONIC,1,False,,2025-01-07,1,,False,,candidate
+okx,SONY-USDT-SWAP,SONY,SONY,1,True,2026-06-24,2026-06-24,1,3,False,10,not a coin
+okx,SOON-USDT-SWAP,SOON,SOON,1,True,2025-05-23,2025-05-23,1,1,False,20,candidate
+okx,SOPH-USDT-SWAP,SOPH,SOPH,1,True,2025-05-28,2025-05-28,1,1,False,10,candidate
+okx,SOS-USDT-SWAP,SOS,SOS,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,SOXL-USDT-SWAP,SOXL,SOXL,1,True,2026-05-19,2026-05-19,1,3,False,50,not a coin
+okx,SOXS-USDT-SWAP,SOXS,SOXS,1,True,2026-07-17,2026-07-17,1,3,False,20,not a coin
+okx,SOXX-USDT-SWAP,SOXX,SOXX,1,True,2026-11-18,2026-11-18,1,3,False,20,not a coin
+okx,SPACE-USDT-SWAP,SPACE,SPACE,1,True,2026-01-23,2026-01-23,1,1,False,10,candidate
+okx,SPACEX-USDT-SWAP,SPACEX,SPACEX,1,False,,2026-05-07,1,,False,,not a coin
+okx,SPCH-USDT-SWAP,SPCH,SPCH,1,True,2026-09-02,2026-09-02,1,3,False,10,not a coin
+okx,SPCX-USDT-SWAP,SPCX,SPCX,1,True,2026-05-07,2026-06-02,1,3,True,75,not a coin
+okx,SPELL-USDT-SWAP,SPELL,SPELL,1,False,,2024-02-22,1,,False,,candidate
+okx,SPK-USDT-SWAP,SPK,SPK,1,True,2025-06-17,2025-06-17,1,1,False,20,candidate
+okx,SPX-USDT-SWAP,SPX,SPX,1,True,2025-07-17,2025-07-17,1,1,False,20,candidate
+okx,SPY-USDT-SWAP,SPY,SPY,1,True,2026-03-04,2026-03-04,1,3,False,50,not a coin
+okx,SQQQ-USDT-SWAP,SQQQ,SQQQ,1,True,2026-07-14,2026-07-14,1,3,False,20,not a coin
+okx,SRM-USDT-SWAP,SRM,SRM,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,SSPC-USDT-SWAP,SSPC,SSPC,1,True,2026-11-18,2026-11-18,1,3,False,10,not a coin
+okx,SSV-USDT-SWAP,SSV,SSV,1,True,2023-11-23,2023-11-23,1,1,False,10,candidate
+okx,STABLE-USDT-SWAP,STABLE,STABLE,1,True,2025-12-08,2025-12-08,1,1,False,10,candidate
+okx,STARL-USDT-SWAP,STARL,STARL,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,STORJ-USDT-SWAP,STORJ,STORJ,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,STRC-USDT-SWAP,STRC,STRC,1,True,2026-06-29,2026-06-29,1,3,False,20,not a coin
+okx,STRK-USDT-SWAP,STRK,STRK,1,True,2024-02-20,2024-02-20,1,1,False,50,candidate
+okx,STX-USDT-SWAP,STX,STX,1,True,2023-02-21,2023-02-21,1,1,False,20,candidate
+okx,SUI-USDT-SWAP,SUI,SUI,1,True,2023-05-05,2023-05-05,1,1,False,50,candidate
+okx,SUNDOG-USDT-SWAP,SUNDOG,SUNDOG,1,False,,2024-12-11,1,,False,,candidate
+okx,SUSHI-USDT-SWAP,SUSHI,SUSHI,1,True,2020-09-02,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,SWARMS-USDT-SWAP,SWARMS,SWARMS,1,False,,2025-01-24,1,,False,,candidate
+okx,SWEAT-USDT-SWAP,SWEAT,SWEAT,1,False,,2022-09-15,1,,False,,candidate
+okx,SWELL-USDT-SWAP,SWELL,SWELL,1,False,,2024-11-25,1,,False,,candidate
+okx,SWRV-USDT-SWAP,SWRV,SWRV,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,SYRUP-USDT-SWAP,SYRUP,SYRUP,1,True,2025-07-03,2025-07-03,1,1,False,20,candidate
+okx,T-USDT-SWAP,T,T,1,False,,2024-02-23,1,,False,,candidate
+okx,TAO-USDT-SWAP,TAO,TAO,1,True,2024-09-20,2024-09-20,1,1,False,50,candidate
+okx,TEAM-USDT-SWAP,TEAM,TEAM,1,True,2026-09-21,2026-09-21,1,3,False,20,not a coin
+okx,TEM-USDT-SWAP,TEM,TEM,1,True,2026-09-21,2026-09-21,1,3,False,20,not a coin
+okx,TENCENT-USDT-SWAP,TENCENT,TENCENT,1,True,2026-11-25,2026-11-25,1,3,False,20,not a coin
+okx,TER-USDT-SWAP,TER,TER,1,True,2026-06-16,2026-06-16,1,3,False,20,not a coin
+okx,TEST003-USDT-SWAP,TEST003,TEST003,1,False,,2026-10-27,1,,False,,not a coin
+okx,TEST01-USDT-SWAP,TEST01,TEST01,1,False,,2026-04-21,1,,False,,not a coin
+okx,TEST02-USDT-SWAP,TEST02,TEST02,1,False,,2026-01-14,1,,False,,not a coin
+okx,TEST10-USDT-SWAP,TEST10,TEST10,1,False,,2026-03-20,1,,False,,not a coin
+okx,TEST11-USDT-SWAP,TEST11,TEST11,1,False,,2026-03-25,1,,False,,not a coin
+okx,TESTA-USDT-SWAP,TESTA,TESTA,1,False,,2026-11-04,1,,False,,not a coin
+okx,TESTPM002-USDT-SWAP,TESTPM002,TESTPM002,1,False,,2025-08-20,1,,False,,not a coin
+okx,TESTPRE-USDT-SWAP,TESTPRE,TESTPRE,1,False,,2026-05-14,1,,False,,not a coin
+okx,THETA-USDT-SWAP,THETA,THETA,1,True,2020-04-21,2022-01-16,1,1,False,10,old (trading when the files start)
+okx,TIA-USDT-SWAP,TIA,TIA,1,True,2023-10-31,2023-11-01,1,1,False,50,candidate
+okx,TLT-USDT-SWAP,TLT,TLT,1,True,2026-10-14,2026-10-14,1,3,False,20,not a coin
+okx,TMF-USDT-SWAP,TMF,TMF,1,True,2026-07-29,2026-07-29,1,3,False,10,not a coin
+okx,TNSR-USDT-SWAP,TNSR,TNSR,1,False,,2024-04-09,1,,False,,candidate
+okx,TON-USDT-SWAP,TON,TON,1,False,,2022-12-28,1,,False,,candidate
+okx,TONCOIN-USDT-SWAP,TONCOIN,TONCOIN,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,TORN-USDT-SWAP,TORN,TORN,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,TQQQ-USDT-SWAP,TQQQ,TQQQ,1,True,2026-07-02,2026-07-02,1,3,False,20,not a coin
+okx,TRB-USDT-SWAP,TRB,TRB,1,True,2020-09-08,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,TREE-USDT-SWAP,TREE,TREE,1,False,,2025-07-29,1,,False,,candidate
+okx,TRIA-USDT-SWAP,TRIA,TRIA,1,True,2026-02-05,2026-02-05,1,1,False,10,candidate
+okx,TRUMP-USDT-SWAP,TRUMP,TRUMP,1,True,2025-01-19,2025-01-19,1,1,False,50,candidate
+okx,TRUST-USDT-SWAP,TRUST,TRUST,1,True,2025-11-05,2025-11-05,1,1,False,10,candidate
+okx,TRUTH-USDT-SWAP,TRUTH,TRUTH,1,True,2025-11-28,2025-11-28,1,1,False,10,candidate
+okx,TRX-USDT-SWAP,TRX,TRX,1,True,2019-11-12,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,TSEM-USDT-SWAP,TSEM,TSEM,1,True,2026-06-25,2026-06-25,1,3,False,10,not a coin
+okx,TSLA-USDT-SWAP,TSLA,TSLA,1,True,2026-02-25,2026-02-25,1,3,False,20,not a coin
+okx,TSLL-USDT-SWAP,TSLL,TSLL,1,True,2026-08-27,2026-08-27,1,3,False,10,not a coin
+okx,TSM-USDT-SWAP,TSM,TSM,1,True,2026-03-11,2026-03-11,1,3,False,20,not a coin
+okx,TTMI-USDT-SWAP,TTMI,TTMI,1,True,2026-06-23,2026-06-23,1,3,False,10,not a coin
+okx,TTWO-USDT-SWAP,TTWO,TTWO,1,True,2026-07-06,2026-07-06,1,3,False,20,not a coin
+okx,TURBO-USDT-SWAP,TURBO,TURBO,1,True,2023-12-14,2023-12-14,1,1,False,20,candidate
+okx,TURTLE-USDT-SWAP,TURTLE,TURTLE,1,False,,2025-10-24,1,,False,,candidate
+okx,TWLO-USDT-SWAP,TWLO,TWLO,1,True,2026-06-12,2026-06-12,1,3,False,10,not a coin
+okx,TWST-USDT-SWAP,TWST,TWST,1,True,2026-10-20,2026-10-20,1,3,False,20,not a coin
+okx,TXN-USDT-SWAP,TXN,TXN,1,True,2026-10-14,2026-10-14,1,3,False,20,not a coin
+okx,UB-USDT-SWAP,UB,UB,1,True,2026-04-28,2026-04-28,1,1,False,20,candidate
+okx,ULTI-USDT-SWAP,ULTI,ULTI,1,False,,2024-06-07,1,,False,,candidate
+okx,UMA-USDT-SWAP,UMA,UMA,1,True,2020-09-04,2022-01-16,1,1,False,10,old (trading when the files start)
+okx,UMC-USDT-SWAP,UMC,UMC,1,True,2026-11-02,2026-11-02,1,3,False,20,not a coin
+okx,UMEE-USDT-SWAP,UMEE,UMEE,1,False,,2022-02-24,1,,False,,candidate
+okx,UNH-USDT-SWAP,UNH,UNH,1,True,2026-07-06,2026-07-06,1,3,False,20,not a coin
+okx,UNI-USDT-SWAP,UNI,UNI,1,True,2020-09-17,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,UNITREE-USDT-SWAP,UNITREE,UNITREE,1,True,2026-08-19,2026-08-19,1,3,False,20,not a coin
+okx,UP-USDT-SWAP,UP,UP,1,True,2026-04-08,2026-04-08,1,1,False,10,candidate
+okx,URNM-USDT-SWAP,URNM,URNM,1,True,2026-05-21,2026-05-21,1,3,False,20,not a coin
+okx,US100-USDT-SWAP,US100,US100,1,True,2026-09-10,2026-09-10,1,3,False,20,not a coin
+okx,US500-USDT-SWAP,US500,US500,1,True,2026-09-10,2026-09-10,1,3,False,20,not a coin
+okx,USAR-USDT-SWAP,USAR,USAR,1,True,2026-04-27,2026-04-27,1,3,False,20,not a coin
+okx,USDC-USDT-SWAP,USDC,USDC,1,True,2023-03-12,2023-03-12,1,1,False,50,not a coin
+okx,USELESS-USDT-SWAP,USELESS,USELESS,1,True,2025-07-25,2025-07-25,1,1,False,20,candidate
+okx,USO-USDT-SWAP,USO,USO,1,True,2026-05-11,2026-05-11,1,3,False,10,not a coin
+okx,USTC-USDT-SWAP,USTC,USTC,1,False,,2022-11-03,1,,False,,not a coin
+okx,UVXY-USDT-SWAP,UVXY,UVXY,1,True,2026-06-24,2026-06-24,1,3,False,20,not a coin
+okx,UXLINK-USDT-SWAP,UXLINK,UXLINK,1,False,,2024-07-18,1,,False,,candidate
+okx,V-USDT-SWAP,V,V,1,True,2026-10-16,2026-10-16,1,3,False,20,not a coin
+okx,VANA-USDT-SWAP,VANA,VANA,1,True,2024-12-17,2024-12-17,1,1,False,10,candidate
+okx,VELO-USDT-SWAP,VELO,VELO,1,False,,2024-03-12,1,,False,,candidate
+okx,VENOM-USDT-SWAP,VENOM,VENOM,1,False,,2024-03-25,1,,False,,candidate
+okx,VICR-USDT-SWAP,VICR,VICR,1,True,2026-10-14,2026-10-14,1,3,False,10,not a coin
+okx,VINE-USDT-SWAP,VINE,VINE,1,False,,2025-01-26,1,,False,,candidate
+okx,VIRTUAL-USDT-SWAP,VIRTUAL,VIRTUAL,1,True,2024-12-11,2024-12-11,1,1,False,20,candidate
+okx,VRA-USDT-SWAP,VRA,VRA,1,False,,2023-10-06,1,,False,,candidate
+okx,VRT-USDT-SWAP,VRT,VRT,1,True,2026-05-28,2026-05-28,1,3,False,20,not a coin
+okx,VST-USDT-SWAP,VST,VST,1,True,2026-10-22,2026-10-22,1,3,False,20,not a coin
+okx,VVV-USDT-SWAP,VVV,VVV,1,True,2026-07-03,2026-07-03,1,1,False,20,candidate
+okx,W-USDT-SWAP,W,W,1,True,2024-04-03,2024-04-03,1,1,False,20,candidate
+okx,WAL-USDT-SWAP,WAL,WAL,1,True,2025-05-08,2025-05-08,1,1,False,10,candidate
+okx,WAVES-USDT-SWAP,WAVES,WAVES,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,WAXP-USDT-SWAP,WAXP,WAXP,1,False,,2023-10-19,1,,False,,candidate
+okx,WCT-USDT-SWAP,WCT,WCT,1,True,2025-04-15,2025-04-15,1,1,False,20,candidate
+okx,WDC-USDT-SWAP,WDC,WDC,1,True,2026-05-12,2026-05-12,1,3,False,20,not a coin
+okx,WEMIX-USDT-SWAP,WEMIX,WEMIX,1,False,,2022-11-08,1,,False,,candidate
+okx,WEN-USDT-SWAP,WEN,WEN,1,True,2026-06-25,2026-06-25,1,3,False,20,not a coin
+okx,WET-USDT-SWAP,WET,WET,1,True,2025-12-09,2025-12-09,1,1,False,20,candidate
+okx,WIF-USDT-SWAP,WIF,WIF,1,True,2024-04-15,2024-04-15,1,1,False,50,candidate
+okx,WLD-USDT-SWAP,WLD,WLD,1,True,2023-07-24,2023-07-24,1,1,False,50,candidate
+okx,WLFI-USDT-SWAP,WLFI,WLFI,1,True,2025-08-23,2025-08-23,1,1,True,50,candidate
+okx,WMT-USDT-SWAP,WMT,WMT,1,True,2026-08-27,2026-08-27,1,3,False,20,not a coin
+okx,WNCG-USDT-SWAP,WNCG,WNCG,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,WNXM-USDT-SWAP,WNXM,WNXM,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,WOO-USDT-SWAP,WOO,WOO,1,True,2023-02-14,2023-02-14,1,1,False,10,candidate
+okx,WSM-USDT-SWAP,WSM,WSM,1,False,,2023-10-06,1,,False,,candidate
+okx,WUXIBIO-USDT-SWAP,WUXIBIO,WUXIBIO,1,True,2026-10-30,2026-10-30,1,3,False,10,not a coin
+okx,X-USDT-SWAP,X,X,1,False,,2024-10-25,1,,False,,candidate
+okx,XAG-USDT-SWAP,XAG,XAG,1,True,2026-01-28,2026-01-28,1,4,False,100,not a coin
+okx,XAN-USDT-SWAP,XAN,XAN,1,False,,2025-09-29,1,,False,,candidate
+okx,XAU-USDT-SWAP,XAU,XAU,1,True,2025-04-09,2026-01-15,1,4,False,100,not a coin
+okx,XAUT-USDT-SWAP,XAUT,XAUT,1,False,,2025-04-09,1,,False,,not a coin
+okx,XBI-USDT-SWAP,XBI,XBI,1,True,2026-07-14,2026-07-14,1,3,False,20,not a coin
+okx,XCH-USDT-SWAP,XCH,XCH,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,XCU-USDT-SWAP,XCU,XCU,1,True,2026-03-04,2026-03-04,1,4,False,10,not a coin
+okx,XDP-USDT-SWAP,XDP,XDP,1,True,2026-09-28,2026-09-28,1,1,False,20,candidate
+okx,XEM-USDT-SWAP,XEM,XEM,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,XIAOMI-USDT-SWAP,XIAOMI,XIAOMI,1,True,2026-08-12,2026-08-12,1,3,False,20,not a coin
+okx,XLE-USDT-SWAP,XLE,XLE,1,True,2026-05-11,2026-05-11,1,3,False,20,not a coin
+okx,XLF-USDT-SWAP,XLF,XLF,1,True,2026-11-18,2026-11-18,1,3,False,20,not a coin
+okx,XLM-USDT-SWAP,XLM,XLM,1,True,2020-04-21,2022-01-16,1,1,False,50,old (trading when the files start)
+okx,XLV-USDT-SWAP,XLV,XLV,1,True,2026-11-06,2026-11-06,1,3,False,20,not a coin
+okx,XMR-USDT-SWAP,XMR,XMR,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,XOM-USDT-SWAP,XOM,XOM,1,True,2026-09-10,2026-09-10,1,3,False,20,not a coin
+okx,XPD-USDT-SWAP,XPD,XPD,1,True,2026-02-02,2026-02-02,1,4,False,100,not a coin
+okx,XPL-USDT-SWAP,XPL,XPL,1,True,2025-08-28,2025-08-28,1,1,True,50,candidate
+okx,XPT-USDT-SWAP,XPT,XPT,1,True,2026-02-02,2026-02-02,1,4,False,100,not a coin
+okx,XRP-USDT-SWAP,XRP,XRP,1,True,2019-11-12,2022-01-16,1,1,False,100,old (trading when the files start)
+okx,XTZ-USDT-SWAP,XTZ,XTZ,1,True,2020-04-21,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,YB-USDT-SWAP,YB,YB,1,True,2025-10-12,2025-10-12,1,1,True,10,candidate
+okx,YFI-USDT-SWAP,YFI,YFI,1,True,2020-09-02,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,YFII-USDT-SWAP,YFII,YFII,1,False,,2022-01-16,1,,False,,old (trading when the files start)
+okx,YGG-USDT-SWAP,YGG,YGG,1,True,2021-08-06,2022-01-16,1,1,False,10,old (trading when the files start)
+okx,ZAMA-USDT-SWAP,ZAMA,ZAMA,1,True,2026-01-09,2026-01-09,1,1,True,20,candidate
+okx,ZBT-USDT-SWAP,ZBT,ZBT,1,True,2025-10-17,2025-10-17,1,1,True,10,candidate
+okx,ZEC-USDT-SWAP,ZEC,ZEC,1,True,2025-11-06,2022-01-16,2,1,False,75,old (trading when the files start)
+okx,ZEN-USDT-SWAP,ZEN,ZEN,1,True,2025-11-03,2022-01-16,2,1,False,50,old (trading when the files start)
+okx,ZENT-USDT-SWAP,ZENT,ZENT,1,False,,2024-05-09,1,,False,,candidate
+okx,ZEREBRO-USDT-SWAP,ZEREBRO,ZEREBRO,1,False,,2024-12-27,1,,False,,candidate
+okx,ZERO-USDT-SWAP,ZERO,ZERO,1,False,,2024-05-06,1,,False,,candidate
+okx,ZETA-USDT-SWAP,ZETA,ZETA,1,True,2024-02-01,2024-02-01,1,1,False,20,candidate
+okx,ZEUS-USDT-SWAP,ZEUS,ZEUS,1,False,,2024-04-05,1,,False,,candidate
+okx,ZHIPU-USDT-SWAP,ZHIPU,ZHIPU,1,True,2026-06-24,2026-06-24,1,3,False,20,not a coin
+okx,ZHONGJI-USDT-SWAP,ZHONGJI,ZHONGJI,1,True,2026-09-09,2026-09-09,1,3,False,20,not a coin
+okx,ZIL-USDT-SWAP,ZIL,ZIL,1,True,2020-09-09,2022-01-16,1,1,False,20,old (trading when the files start)
+okx,ZK-USDT-SWAP,ZK,ZK,1,True,2024-06-18,2024-03-19,2,1,False,20,candidate
+okx,ZKJ-USDT-SWAP,ZKJ,ZKJ,1,False,,2024-12-06,1,,False,,candidate
+okx,ZKP-USDT-SWAP,ZKP,ZKP,1,True,2026-01-07,2026-01-07,1,1,False,10,candidate
+okx,ZM-USDT-SWAP,ZM,ZM,1,True,2026-07-17,2026-07-17,1,3,False,20,not a coin
+okx,ZORA-USDT-SWAP,ZORA,ZORA,1,True,2025-10-10,2025-10-10,1,1,False,10,candidate
+okx,ZRO-USDT-SWAP,ZRO,ZRO,1,True,2024-06-20,2024-06-20,1,1,False,20,candidate
+okx,ZRX-USDT-SWAP,ZRX,ZRX,1,True,2020-08-21,2022-01-16,1,1,False,10,old (trading when the files start)

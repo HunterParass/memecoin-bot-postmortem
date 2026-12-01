@@ -1,0 +1,71 @@
+{
+ "events": 329,
+ "missing_days": {},
+ "no_funding_in_window": [
+  "hl:ZEC",
+  "hl:FET",
+  "hl:FXS",
+  "hl:RNDR",
+  "hl:MINA",
+  "hl:ICP",
+  "hl:CFX",
+  "hl:RDNT",
+  "hl:XMR",
+  "hl:AXS",
+  "hl:DASH",
+  "hl:SUI",
+  "hl:HPOS",
+  "hl:UMA",
+  "hl:OX",
+  "hl:UNIBOT",
+  "hl:RLB",
+  "hl:MAV",
+  "hl:PENDLE",
+  "hl:BNT",
+  "hl:CYBER",
+  "hl:ARK",
+  "hl:STRAX",
+  "hl:CAKE",
+  "hl:NTRN",
+  "hl:AI",
+  "hl:OM",
+  "hl:SAGA",
+  "hl:OMNI",
+  "hl:LISTA",
+  "hl:AERO",
+  "hl:SPX",
+  "hl:AIXBT",
+  "hl:INIT",
+  "hl:SYRUP",
+  "hl:HEMI",
+  "hl:AVNT",
+  "hl:SKY",
+  "hl:STABLE"
+ ],
+ "funding_hours": {
+  "hl 1h": 11770,
+  "hl 2h": 1,
+  "okx 1h": 1060,
+  "okx 2h": 283,
+  "okx 4h": 4437,
+  "okx 8h": 1883
+ },
+ "bad_candles": {},
+ "okx_mmr": {
+  "okx_median_tier1_mmr": 0.0125,
+  "okx_tiers": 286
+ },
+ "null_coins_without_data": [
+  "okx:DASH-USDT-SWAP",
+  "okx:DORA-USDT-SWAP",
+  "okx:MATIC-USDT-SWAP",
+  "okx:OMG-USDT-SWAP",
+  "okx:SRM-USDT-SWAP",
+  "okx:WAVES-USDT-SWAP"
+ ],
+ "okx_api_vs_files": {
+  "days_compared": 113,
+  "max_rel_diff": 0.0,
+  "share_over_0.1pct": 0.0
+ }
+}

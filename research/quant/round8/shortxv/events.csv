@@ -1,0 +1,332 @@
+venue,inst,key,mult,P,E,other_venues,first_funding,live,pre_market,binance_first,binance_days_from_P,binance_id,set,period,status
+okx,API3-USDT-SWAP,API3,1,2022-03-03,2022-03-04,,2022-03-03,True,False,2022-01-21,-41,API3BUSD ratio 0.997: same; API3USDT ratio 0.998: same; API3USDT ratio 0.997: same,overlap,context,ok
+okx,APE-USDT-SWAP,APE,1,2022-03-17,2022-03-18,,2022-03-17,True,False,2022-03-17,0,APEBUSD ratio 1.004: same; APEUSDT ratio 1.005: same; APEUSDT ratio 1.006: same,overlap,context,ok
+okx,GMT-USDT-SWAP,GMT,1,2022-04-01,2022-04-02,,2022-04-01,True,False,2022-03-09,-23,GMTBUSD ratio 1.001: same; GMTUSDT ratio 1.001: same; GMTUSDT no close: same,overlap,context,ok
+okx,KDA-USDT-SWAP,KDA,1,2022-06-01,2022-06-02,,2022-06-01,False,False,2022-03-11,-82,KDAUSDT 2024-09-18 (after P+60); KDABUSD ratio 0.982: same; KDAUSDT ratio 0.981: same,old_binance,context,ok
+okx,OP-USDT-SWAP,OP,1,2022-06-01,2022-06-02,,2022-06-01,True,False,2022-06-01,0,[withheld],overlap,context,ok
+okx,ETHW-USDT-SWAP,ETHW,1,2022-09-16,2022-09-17,,2022-09-16,True,False,,,ETHWUSDT 2023-11-28 (after P+60),independent,context,ok
+okx,APT-USDT-SWAP,APT,1,2022-10-19,2022-10-20,,2022-10-19,True,False,2022-10-19,0,APTBUSD ratio 0.999: same; APTUSDT ratio 0.999: same; APTUSDT ratio 1.001: same,overlap,context,ok
+okx,BNB-USDT-SWAP,BNB,1,2022-12-23,2022-12-24,,2022-12-23,True,False,2017-07-14,-1988,BNBUSDC 2024-01-04 (after P+60); BNBUSDT ratio 1.000: same; BNBBUSD ratio 1.000: same; BNBUSDT ratio 1.001: same,old_binance,context,ok
+okx,TON-USDT-SWAP,TON,1,2022-12-28,2022-12-29,,2022-12-28,False,False,,,TONBTC 2024-08-08 (after P+60); TONUSDT 2024-08-08 (after P+60); TONUSDT 2024-03-01 (after P+60),independent,context,ok
+hl,ZEC,ZEC,1,2023-01-07,2023-01-08,,,True,,2017-11-14,-1880,ZECUSDC 2025-11-19 (after P+60); ZECUSDT ratio 1.001: same; ZECUSDT ratio 1.000: same; ZECBUSD ratio 1.001: same,old_binance,score,ok
+hl,FET,FET,1,2023-01-17,2023-01-18,okx:FET-USDT-SWAP:2026-09-05,,True,,2019-02-28,-1419,FETUSDT ratio 1.000: same; FETBUSD ratio 1.000: same; FETUSDT ratio 1.000: same,old_binance,score,ok
+hl,FXS,FXS,1,2023-01-20,2023-01-21,okx:FXS-USDT-SWAP:2024-01-12,,False,,2021-02-18,-701,FXSBUSD ratio 1.002: same; FXSUSDT ratio 1.000: same; FXSUSDT ratio 1.000: same,old_binance,score,ok
+okx,GMX-USDT-SWAP,GMX,1,2023-02-02,2023-02-03,hl:GMX:2023-02-17,2023-02-02,True,False,2022-10-05,-120,GMXBUSD ratio 1.002: same; GMXUSDT ratio 1.001: same; GMXUSDT ratio 1.000: same,old_binance,score,ok
+okx,LDO-USDT-SWAP,LDO,1,2023-02-02,2023-02-03,,2023-02-02,True,False,2022-05-09,-269,LDOBUSD ratio 0.999: same; LDOUSDT ratio 0.999: same; LDOUSDT ratio 0.997: same,old_binance,score,ok
+okx,MAGIC-USDT-SWAP,MAGIC,1,2023-02-02,2023-02-03,,2023-02-02,True,False,2022-12-12,-52,MAGICBUSD ratio 0.999: same; MAGICUSDT ratio 1.000: same; MAGICUSDT ratio 0.998: same,overlap,score,ok
+hl,RNDR,RNDR,1,2023-02-03,2023-02-04,okx:RNDR-USDT-SWAP:2023-10-09,,False,,2021-11-27,-433,RNDRBUSD ratio 1.003: same; RNDRUSDT ratio 1.001: same; RNDRUSDT ratio 1.000: same,old_binance,score,ok
+hl,MINA,MINA,1,2023-02-07,2023-02-08,,,True,,2021-08-10,-546,MINABUSD ratio 1.002: same; MINAUSDT ratio 1.002: same; MINAUSDT ratio 1.000: same,old_binance,score,ok
+okx,CORE-USDT-SWAP,CORE,1,2023-02-08,2023-02-09,,2023-02-08,True,False,,,,independent,score,ok
+hl,ICP,ICP,1,2023-02-13,2023-02-14,,,True,,2021-05-11,-643,ICPBUSD ratio 1.000: same; ICPUSDT ratio 1.000: same; ICPUSDT ratio 1.000: same,old_binance,score,ok
+okx,AR-USDT-SWAP,AR,1,2023-02-14,2023-02-15,,2023-02-14,True,False,2021-05-14,-641,ARBUSD ratio 1.002: same; ARUSDT ratio 1.002: same; ARUSDT ratio 1.002: same,old_binance,score,ok
+okx,WOO-USDT-SWAP,WOO,1,2023-02-14,2023-02-15,,2023-02-14,True,False,2022-02-08,-371,WOOBUSD ratio 1.001: same; WOOUSDT ratio 1.001: same; WOOUSDT ratio 1.001: same,old_binance,score,ok
+okx,BLUR-USDT-SWAP,BLUR,1,2023-02-15,2023-02-16,hl:BLUR:2023-04-28,2023-02-15,True,False,,,BLURBTC 2023-11-24 (after P+60); BLURUSDT 2023-11-24 (after P+60); BLURUSDT 2023-04-28 (after P+60),independent,score,ok
+hl,CFX,CFX,1,2023-02-20,2023-02-21,,,True,,2021-03-29,-693,CFXBUSD ratio 1.000: same; CFXUSDT ratio 1.001: same; CFXUSDT ratio 1.000: same,old_binance,score,ok
+okx,FLOKI-USDT-SWAP,FLOKI,1,2023-02-20,2023-02-21,hl:kFLOKI:2023-05-06,2023-02-20,True,False,,,FLOKIUSDT 2023-05-05 (after P+60); 1000FLOKIUSDT 2023-05-06 (after P+60),independent,score,ok
+okx,STX-USDT-SWAP,STX,1,2023-02-21,2023-02-22,hl:STX:2023-02-21,2023-02-21,True,False,2019-10-25,-1215,STXUSDT ratio 1.004: same; STXBUSD ratio 1.004: same; STXUSDT ratio 1.005: same,old_binance,score,ok
+okx,ARB-USDT-SWAP,ARB,1,2023-03-23,2023-03-24,hl:ARB:2023-03-23,2023-03-23,True,False,2023-03-23,0,ARBUSDC 2024-04-18 (after P+60); ARBUSDT ratio 1.000: same; ARBUSDT ratio 1.000: same,overlap,score,ok
+hl,RDNT,RDNT,1,2023-04-05,2023-04-06,,,False,,2023-03-30,-6,RDNTUSDT ratio 0.998: same; RDNTUSDT ratio 1.000: same,overlap,score,ok
+hl,XMR,XMR,1,2023-04-22,2023-04-23,,,True,,2017-11-10,-1989,XMRUSDT ratio 1.000: same; XMRUSDT ratio 1.000: same; XMRBUSD ratio 1.000: same,old_binance,score,ok
+hl,AXS,AXS,1,2023-04-25,2023-04-26,,,True,,2020-11-04,-902,AXSBUSD ratio 0.999: same; AXSUSDT ratio 0.999: same; AXSUSDT ratio 1.000: same,old_binance,score,ok
+hl,DASH,DASH,1,2023-04-25,2023-04-26,,,True,,2017-10-20,-2013,DASHUSDT ratio 1.000: same; DASHUSDT ratio 1.000: same; DASHBUSD ratio 0.999: same,old_binance,score,ok
+okx,PEPE-USDT-SWAP,PEPE,1,2023-05-03,2023-05-04,hl:kPEPE:2023-05-05,2023-05-03,True,False,2023-05-05,2,1000PEPEUSDC 2024-03-07 (after P+60); PEPEUSDT ratio 0.996: same; 1000PEPEUSDT ratio 1.000: same,overlap,score,ok
+hl,SUI,SUI,1,2023-05-03,2023-05-04,okx:SUI-USDT-SWAP:2023-05-05,,True,,2023-05-03,0,SUIUSDC 2024-02-08 (after P+60); SUIUSDT ratio 0.999: same; SUIUSDT ratio 1.000: same,overlap,score,ok
+okx,CETUS-USDT-SWAP,CETUS,1,2023-05-10,2023-05-11,,2023-05-10,False,False,,,CETUSUSDT 2024-11-06 (after P+60); CETUSUSDT 2024-11-06 (after P+60),independent,score,ok
+hl,HPOS,HPOS,1,2023-05-10,2023-05-11,,,False,,,,,independent,score,ok
+hl,UMA,UMA,1,2023-05-10,2023-05-11,,,True,,2020-09-09,-973,UMAUSDT ratio 0.999: same; UMABUSD ratio 0.998: same; UMAUSDT ratio 1.000: same,old_binance,score,ok
+okx,ORDI-USDT-SWAP,ORDI,1,2023-05-21,2023-05-22,hl:ORDI:2023-11-07,2023-05-21,True,False,,,ORDIBTC 2023-11-07 (after P+60); ORDIUSDT 2023-11-07 (after P+60); ORDIUSDC 2024-02-22 (after P+60); ORDIUSDT 2023-11-07 (after P+60),independent,score,ok
+hl,OX,OX,1,2023-05-30,2023-05-31,,,False,,,,,independent,score,ok
+hl,UNIBOT,UNIBOT,1,2023-06-14,2023-06-15,,,False,,,,,independent,score,ok
+hl,RLB,RLB,1,2023-06-28,2023-06-29,,,False,,,,,independent,score,ok
+hl,MAV,MAV,1,2023-06-29,2023-06-30,,,False,,2023-06-28,-1,MAVUSDT ratio 0.999: same; MAVUSDT ratio 1.000: same,overlap,score,ok
+okx,WLD-USDT-SWAP,WLD,1,2023-07-24,2023-07-25,hl:WLD:2023-07-24,2023-07-24,True,False,2023-07-24,0,WLDUSDC 2024-03-14 (after P+60); WLDUSDT ratio 1.000: same; WLDUSDT ratio 1.000: same,overlap,score,ok
+hl,PENDLE,PENDLE,1,2023-07-28,2023-07-29,okx:PENDLE-USDT-SWAP:2025-09-17,,True,,2023-07-03,-25,PENDLEUSDT ratio 0.998: same; PENDLEUSDT ratio 1.000: same,overlap,score,ok
+hl,YGG,YGG,1,2023-08-05,2023-08-06,,,True,,2021-09-24,-680,YGGBUSD ratio 0.991: same; YGGUSDT ratio 0.990: same; YGGUSDT ratio 1.001: same,old_binance,score,ok
+hl,BNT,BNT,1,2023-08-10,2023-08-11,,,False,,2017-10-17,-2123,BNTBUSD no close on 2023-08-11: other coin; BNTUSDT ratio 0.997: same; BNTUSDT ratio 1.000: same,old_binance,score,ok
+hl,SEI,SEI,1,2023-08-15,2023-08-16,okx:SEI-USDT-SWAP:2025-11-14,,True,,2023-08-15,0,SEIUSDT ratio 1.000: same; SEIUSDT ratio 1.001: same,overlap,score,ok
+okx,HBAR-USDT-SWAP,HBAR,1,2023-08-16,2023-08-17,,2023-08-16,True,False,2019-09-29,-1417,HBARUSDC 2025-03-07 (after P+60); HBARUSDT ratio 0.998: same; HBARBUSD ratio 1.003: same; HBARUSDT ratio 1.000: same,old_binance,score,ok
+hl,CYBER,CYBER,1,2023-08-21,2023-08-22,,,False,,2023-08-15,-6,CYBERUSDT ratio 0.999: same; CYBERUSDT ratio 1.000: same,overlap,score,ok
+hl,FRIEND,FRIEND,1,2023-08-21,2023-08-22,,,False,,,,,independent,score,ok
+hl,SHIA,SHIA,1,2023-08-22,2023-08-23,,,False,,,,,independent,score,ok
+hl,ZRO,ZRO,1,2023-09-07,2023-09-08,okx:ZRO-USDT-SWAP:2024-06-20,,True,,,,ZROBTC 2024-06-20 (after P+60); ZROUSDT 2024-06-20 (after P+60); ZROUSDT 2024-06-20 (after P+60),independent,score,ok
+hl,BANANA,BANANA,1,2023-09-14,2023-09-15,,,True,,,,BANANABNB 2024-07-20 (after P+60); BANANABTC 2024-07-20 (after P+60); BANANAUSDT 2024-07-20 (after P+60); BANANAUSDT 2024-08-15 (after P+60),independent,score,ok
+hl,ARK,ARK,1,2023-09-19,2023-09-20,,,False,,2017-11-01,-2148,ARKBUSD ratio 0.991: same; ARKUSDT ratio 1.000: same; ARKUSDT ratio 0.998: same,old_binance,score,ok
+hl,FTT,FTT,1,2023-09-25,2023-09-26,,,False,,2019-12-20,-1375,FTTUSDT ratio 1.000: same; FTTBUSD ratio 1.001: same; FTTUSDT ratio 0.739: other coin,old_binance,score,ok
+hl,LOOM,LOOM,1,2023-09-28,2023-09-29,,,False,,2018-05-02,-1975,LOOMBUSD no close on 2023-09-29: other coin; LOOMUSDT ratio 0.996: same; LOOMUSDT ratio 0.999: same,old_binance,score,ok
+okx,VRA-USDT-SWAP,VRA,1,2023-10-06,2023-10-07,,2023-10-06,False,False,,,,independent,score,ok
+okx,WSM-USDT-SWAP,WSM,1,2023-10-06,2023-10-07,,2023-10-06,False,False,,,,independent,score,ok
+hl,CANTO,CANTO,1,2023-10-09,2023-10-10,,,False,,,,,independent,score,ok
+okx,FRONT-USDT-SWAP,FRONT,1,2023-10-09,2023-10-10,,2023-10-09,False,False,2020-11-18,-1055,FRONTBUSD ratio 1.001: same; FRONTUSDT ratio 1.000: same; FRONTUSDT ratio 1.000: same,old_binance,score,ok
+hl,BIGTIME,BIGTIME,1,2023-10-11,2023-10-12,okx:BIGTIME-USDT-SWAP:2023-10-12,,True,,2023-10-12,1,BIGTIMEUSDT 2025-04-11 (after P+60); BIGTIMEUSDT ratio 1.002: same,overlap,score,ok
+hl,REQ,REQ,1,2023-10-11,2023-10-12,,,False,,2017-10-27,-2175,REQUSDT ratio 0.998: same; REQBUSD no close on 2023-10-12: other coin,old_binance,score,ok
+hl,STRAX,STRAX,1,2023-10-11,2023-10-12,,,False,,2020-11-18,-1057,STRAXBUSD no close on 2023-10-12: other coin; STRAXUSDT ratio 0.996: same; STRAXUSDT ratio 1.000: same,old_binance,score,ok
+hl,KAS,KAS,1,2023-10-12,2023-10-13,,,True,,2023-11-17,36,KASUSDT ratio 1.001: same,overlap,score,ok
+hl,ORBS,ORBS,1,2023-10-13,2023-10-14,okx:ORBS-USDT-SWAP:2023-10-17,,False,,2023-10-17,4,ORBSUSDT ratio 0.986: same,overlap,score,ok
+hl,TIA,TIA,1,2023-10-19,2023-10-20,okx:TIA-USDT-SWAP:2023-10-31,,True,,2023-10-31,12,TIAUSDC 2024-04-25 (after P+60); TIAUSDT ratio 0.999: same; TIAUSDT ratio 0.999: same,overlap,score,ok
+okx,WAXP-USDT-SWAP,WAXP,1,2023-10-19,2023-10-20,,2023-10-19,False,False,2021-08-23,-787,WAXPBUSD no close on 2023-10-20: other coin; WAXPUSDT ratio 1.000: same; WAXPUSDT ratio 1.003: same,old_binance,score,ok
+hl,BSV,BSV,1,2023-10-20,2023-10-21,,,True,,2023-10-20,0,BSVUSDT ratio 1.001: same,overlap,score,ok
+hl,TON,TON,1,2023-10-22,2023-10-23,,,False,,,,TONBTC 2024-08-08 (after P+60); TONUSDT 2024-08-08 (after P+60); TONUSDT 2024-03-01 (after P+60),independent,score,ok
+okx,GAS-USDT-SWAP,GAS,1,2023-10-24,2023-10-25,hl:GAS:2023-10-24,2023-10-24,True,False,2017-08-07,-2269,GASBUSD ratio 0.995: same; GASUSDT ratio 0.999: same; GASUSDT ratio 0.999: same,old_binance,score,ok
+hl,POLYX,POLYX,1,2023-10-24,2023-10-25,,,True,,2022-10-17,-372,POLYXBUSD no close on 2023-10-25: other coin; POLYXUSDT ratio 0.997: same; POLYXUSDT ratio 1.000: same,old_binance,score,ok
+okx,RACA-USDT-SWAP,RACA,1,2023-10-24,2023-10-25,,2023-10-24,False,False,,,,independent,score,ok
+hl,CAKE,CAKE,1,2023-11-02,2023-11-03,,,True,,2020-09-29,-1129,CAKEBUSD ratio 0.984: same; CAKEUSDT ratio 1.001: same; CAKEUSDT ratio 1.000: same,old_binance,score,ok
+okx,MEME-USDT-SWAP,MEME,1,2023-11-03,2023-11-04,hl:MEME:2023-11-03,2023-11-03,True,False,2023-11-03,0,MEMEUSDT ratio 1.001: same; MEMEUSDT ratio 1.000: same,overlap,score,ok
+okx,FLOW-USDT-SWAP,FLOW,1,2023-11-07,2023-11-08,,2023-11-07,True,False,2021-07-30,-830,FLOWBUSD no close on 2023-11-08: other coin; FLOWUSDT ratio 1.002: same; FLOWUSDT ratio 1.002: same,old_binance,score,ok
+hl,BADGER,BADGER,1,2023-11-09,2023-11-10,,,False,,2021-03-02,-982,BADGERBUSD no close on 2023-11-10: other coin; BADGERUSDT ratio 1.000: same; BADGERUSDT ratio 0.999: same,old_binance,score,ok
+hl,ILV,ILV,1,2023-11-10,2023-11-11,,,False,,2021-09-22,-779,ILVBUSD no close on 2023-11-11: other coin; ILVUSDT ratio 1.001: same; ILVUSDT ratio 1.000: same,old_binance,score,ok
+hl,NTRN,NTRN,1,2023-11-14,2023-11-15,,,False,,2023-10-10,-35,NTRNUSDT ratio 1.002: same; NTRNUSDT ratio 1.000: same,overlap,score,ok
+hl,PYTH,PYTH,1,2023-11-14,2023-11-15,okx:PYTH-USDT-SWAP:2023-11-20,,True,,2023-11-22,8,PYTHBTC 2024-02-02 (after P+60); PYTHUSDT 2024-02-02 (after P+60); PYTHUSDT ratio 1.001: same,overlap,score,ok
+hl,kBONK,BONK,1000,2023-11-19,2023-11-20,okx:BONK-USDT-SWAP:2024-01-08,,True,,2023-11-22,3,1000BONKUSDC 2024-05-02 (after P+60); 1000BONKUSDT ratio 0.995: same; BONKUSDT ratio 1.003: same,overlap,score,ok
+okx,SSV-USDT-SWAP,SSV,1,2023-11-23,2023-11-24,,2023-11-23,True,False,2021-10-22,-762,SSVBUSD no close on 2023-11-24: other coin; SSVUSDT ratio 0.999: same; SSVUSDT ratio 0.998: same,old_binance,score,ok
+hl,SUPER,SUPER,1,2023-11-26,2023-11-27,,,True,,2021-03-25,-976,SUPERBUSD no close on 2023-11-27: other coin; SUPERUSDT ratio 0.988: same; SUPERUSDT ratio 0.994: same,old_binance,score,ok
+okx,AGIX-USDT-SWAP,AGIX,1,2023-11-27,2023-11-28,,2023-11-27,False,False,2021-06-02,-908,AGIXBUSD ratio 1.000: same; AGIXUSDT ratio 0.999: same; AGIXUSDT ratio 0.999: same,old_binance,score,ok
+okx,INJ-USDT-SWAP,INJ,1,2023-11-30,2023-12-01,,2023-11-30,True,False,2020-10-21,-1135,INJBUSD ratio 1.001: same; INJUSDT ratio 1.001: same; INJUSDT ratio 1.001: same,old_binance,score,ok
+okx,AUCTION-USDT-SWAP,AUCTION,1,2023-12-01,2023-12-02,,2023-11-30,True,False,2021-02-25,-1009,AUCTIONBUSD no close on 2023-12-02: other coin; AUCTIONUSDT ratio 1.001: same; AUCTIONUSDT ratio 0.990: same,old_binance,score,ok
+hl,JUP,JUP,1,2023-12-03,2023-12-04,okx:JUP-USDT-SWAP:2024-01-31,,True,,2024-01-31,59,JUPUSDT ratio 1.002: same; JUPUSDT ratio 1.001: same,overlap,score,ok
+hl,JTO,JTO,1,2023-12-07,2023-12-08,okx:JTO-USDT-SWAP:2024-01-08,,True,,2023-12-07,0,JTOUSDT ratio 1.002: same; JTOUSDT ratio 1.000: same,overlap,score,ok
+okx,ID-USDT-SWAP,ID,1,2023-12-08,2023-12-09,,2023-12-08,False,False,2023-03-22,-261,IDUSDT ratio 1.000: same; IDUSDT ratio 0.998: same,old_binance,score,ok
+okx,RON-USDT-SWAP,RON,1,2023-12-11,2023-12-12,,2023-12-11,False,False,,,,independent,score,ok
+okx,CTC-USDT-SWAP,CTC,1,2023-12-14,2023-12-15,,2023-12-14,False,False,,,,independent,score,ok
+okx,TURBO-USDT-SWAP,TURBO,1,2023-12-14,2023-12-15,hl:TURBO:2024-05-30,2023-12-14,True,False,,,TURBOUSDT 2024-09-16 (after P+60); TURBOUSDT 2024-05-30 (after P+60),independent,score,ok
+okx,ACE-USDT-SWAP,ACE,1,2023-12-18,2023-12-19,hl:ACE:2023-12-18,2023-12-18,False,False,2023-12-18,0,ACEUSDT ratio 0.999: same; ACEUSDT ratio 0.998: same,overlap,score,ok
+okx,SATS-USDT-SWAP,SATS,1,2023-12-18,2023-12-19,,2023-12-18,True,False,2023-12-12,-6,1000SATSUSDT ratio 0.999: same; 1000SATSUSDT ratio 1.000: same,overlap,score,ok
+hl,WIF,WIF,1,2023-12-22,2023-12-23,okx:WIF-USDT-SWAP:2024-04-15,,True,,2024-01-18,27,WIFBTC 2024-03-05 (after P+60); WIFUSDT 2024-03-05 (after P+60); WIFUSDC 2024-04-04 (after P+60); WIFUSDT ratio 1.005: same,overlap,score,ok
+okx,METIS-USDT-SWAP,METIS,1,2023-12-28,2023-12-29,,2023-12-28,True,False,,,METISBTC 2024-03-11 (after P+60); METISUSDT 2024-03-11 (after P+60); METISUSDT 2024-03-12 (after P+60),independent,score,ok
+hl,AI,AI,1,2024-01-08,2024-01-09,,,False,,2024-01-04,-4,AIUSDT ratio 1.001: same; AIUSDT ratio 1.000: same,overlap,score,ok
+okx,GAL-USDT-SWAP,GAL,1,2024-01-09,2024-01-10,,2024-01-09,False,False,2022-05-05,-614,GALBUSD no close on 2024-01-10: other coin; GALUSDT ratio 0.999: same; GALUSDT ratio 0.999: same,old_binance,score,ok
+okx,MOVR-USDT-SWAP,MOVR,1,2024-01-09,2024-01-10,,2024-01-09,False,False,2021-11-08,-792,MOVRBUSD no close on 2024-01-10: other coin; MOVRUSDT ratio 1.001: same; MOVRUSDT ratio 1.000: same,old_binance,score,ok
+hl,XAI,XAI,1,2024-01-09,2024-01-10,,,True,,2024-01-09,0,XAIUSDT ratio 1.001: same; XAIUSDT ratio 1.000: same,overlap,score,ok
+okx,JOE-USDT-SWAP,JOE,1,2024-01-11,2024-01-12,,2024-01-11,False,False,2021-12-28,-744,JOEBUSD no close on 2024-01-12: other coin; JOEUSDT ratio 1.002: same; JOEUSDT ratio 1.001: same,old_binance,score,ok
+okx,NMR-USDT-SWAP,NMR,1,2024-01-11,2024-01-12,,2024-01-11,True,False,2020-08-17,-1242,NMRBUSD no close on 2024-01-12: other coin; NMRUSDT ratio 0.999: same; NMRUSDT ratio 0.999: same,old_binance,score,ok
+okx,LQTY-USDT-SWAP,LQTY,1,2024-01-12,2024-01-13,,2024-01-12,True,False,2023-02-28,-318,LQTYUSDT ratio 0.999: same; LQTYUSDT ratio 0.998: same,old_binance,score,ok
+hl,MANTA,MANTA,1,2024-01-18,2024-01-19,,,True,,2024-01-18,0,MANTAUSDT ratio 1.003: same; MANTAUSDT ratio 1.001: same,overlap,score,ok
+hl,ONDO,ONDO,1,2024-01-20,2024-01-21,okx:ONDO-USDT-SWAP:2024-08-06,,True,,2024-01-20,0,ONDOUSDT 2025-04-11 (after P+60); ONDOUSDT ratio 1.002: same,overlap,score,ok
+hl,ALT,ALT,1,2024-01-25,2024-01-26,,,True,,2024-01-25,0,ALTUSDT ratio 0.997: same; ALTUSDT ratio 0.998: same,overlap,score,ok
+okx,DMAIL-USDT-SWAP,DMAIL,1,2024-01-30,2024-01-31,,2024-01-30,False,False,,,,independent,score,ok
+okx,LSK-USDT-SWAP,LSK,1,2024-01-30,2024-01-31,,2024-01-30,False,False,2017-11-22,-2260,LSKUSDT ratio 0.991: same; LSKBUSD no close on 2024-01-31: other coin; LSKUSDT ratio 0.991: same,old_binance,score,ok
+okx,ZETA-USDT-SWAP,ZETA,1,2024-02-01,2024-02-02,hl:ZETA:2024-02-02,2024-02-01,True,False,2024-02-02,1,ZETAUSDT ratio 0.999: same,overlap,score,ok
+hl,PANDORA,PANDORA,1,2024-02-02,2024-02-03,,,False,,,,,independent,score,ok
+hl,DYM,DYM,1,2024-02-06,2024-02-07,,,True,,2024-02-06,0,DYMUSDT ratio 1.005: same; DYMUSDT ratio 1.002: same,overlap,score,ok
+okx,FLR-USDT-SWAP,FLR,1,2024-02-06,2024-02-07,,2024-02-06,False,False,,,,independent,score,ok
+hl,MAVIA,MAVIA,1,2024-02-06,2024-02-07,,,False,,2024-02-21,15,MAVIAUSDT ratio 0.988: same,overlap,score,ok
+hl,W,W,1,2024-02-07,2024-02-08,okx:W-USDT-SWAP:2024-04-03,,True,,2024-04-03,56,WUSDT ratio 1.003: same; WUSDT ratio 1.001: same,overlap,score,ok
+hl,OM,OM,1,2024-02-13,2024-02-14,okx:OM-USDT-SWAP:2024-02-20,,False,,2021-03-08,-1072,OMBUSD no close on 2024-02-14: other coin; OMUSDT ratio 1.001: same; OMUSDT ratio 1.000: same,old_binance,score,ok
+hl,STRK,STRK,1,2024-02-14,2024-02-15,okx:STRK-USDT-SWAP:2024-02-20,,True,,2024-02-20,6,STRKUSDT ratio 1.005: same; STRKUSDT ratio 1.004: same,overlap,score,ok
+hl,PIXEL,PIXEL,1,2024-02-19,2024-02-20,,,False,,2024-02-19,0,PIXELUSDT ratio 0.999: same; PIXELUSDT ratio 0.999: same,overlap,score,ok
+hl,TAO,TAO,1,2024-02-19,2024-02-20,okx:TAO-USDT-SWAP:2024-09-20,,True,,2024-04-11,52,TAOUSDT ratio 1.009: same; TAOUSDT ratio 1.009: same,overlap,score,ok
+okx,ONE-USDT-SWAP,ONE,1,2024-02-20,2024-02-21,,2024-02-20,True,False,2019-06-01,-1725,ONEUSDT ratio 0.996: same; ONEBUSD no close on 2024-02-21: other coin; ONEUSDT ratio 0.996: same,old_binance,score,ok
+okx,ACH-USDT-SWAP,ACH,1,2024-02-22,2024-02-23,,2024-02-22,True,False,2022-01-10,-773,ACHBUSD no close on 2024-02-23: other coin; ACHUSDT ratio 0.999: same; ACHUSDT ratio 0.998: same,old_binance,score,ok
+okx,SPELL-USDT-SWAP,SPELL,1,2024-02-22,2024-02-23,,2024-02-22,False,False,2021-12-24,-790,SPELLBUSD no close on 2024-02-23: other coin; SPELLUSDT ratio 1.001: same; SPELLUSDT ratio 1.000: same,old_binance,score,ok
+okx,ICX-USDT-SWAP,ICX,1,2024-02-23,2024-02-24,,2024-02-23,False,False,2017-12-18,-2258,ICXUSDT ratio 0.999: same; ICXBUSD no close on 2024-02-24: other coin; ICXUSDT ratio 0.997: same,old_binance,score,ok
+okx,T-USDT-SWAP,T,1,2024-02-23,2024-02-24,,2024-02-23,False,False,2022-02-25,-728,TBUSD no close on 2024-02-24: other coin; TUSDT ratio 1.001: same; TUSDT ratio 1.000: same,old_binance,score,ok
+okx,DGB-USDT-SWAP,DGB,1,2024-03-01,2024-03-02,,2024-03-01,False,False,2020-06-22,-1348,DGBBUSD no close on 2024-03-02: other coin; DGBUSDT ratio 1.002: same; DGBUSDT ratio 1.000: same,old_binance,score,ok
+okx,RAY-USDT-SWAP,RAY,1,2024-03-12,2024-03-13,,2024-03-12,True,False,2021-08-10,-945,RAYBUSD no close on 2024-03-13: other coin; RAYUSDT ratio 1.002: same; RAYUSDT ratio 5.788: other coin,old_binance,score,ok
+okx,VELO-USDT-SWAP,VELO,1,2024-03-12,2024-03-13,,2024-03-12,False,False,,,,independent,score,ok
+okx,AEVO-USDT-SWAP,AEVO,1,2024-03-13,2024-03-14,,2024-03-13,True,False,2024-03-13,0,AEVOUSDT ratio 1.000: same; AEVOUSDT ratio 1.003: same,overlap,score,ok
+hl,BOME,BOME,1,2024-03-15,2024-03-16,okx:BOME-USDT-SWAP:2024-08-15,,True,,2024-03-16,1,BOMEUSDT ratio 0.999: same; BOMEUSDT ratio 0.999: same; BOMEUSDC ratio 0.999: same,overlap,score,ok
+okx,BONE-USDT-SWAP,BONE,1,2024-03-15,2024-03-16,,2024-03-15,False,False,,,,independent,score,ok
+okx,GF-USDT-SWAP,GF,1,2024-03-15,2024-03-16,,2024-03-15,False,False,,,,independent,score,ok
+okx,ETHFI-USDT-SWAP,ETHFI,1,2024-03-18,2024-03-19,hl:ETHFI:2024-03-18,2024-03-18,True,False,2024-03-18,0,ETHFIUSDT ratio 0.999: same; ETHFIUSDT ratio 0.998: same; ETHFIUSDC ratio 1.000: same,overlap,score,ok
+okx,VENOM-USDT-SWAP,VENOM,1,2024-03-25,2024-03-26,,2024-03-25,False,False,,,,independent,score,ok
+hl,ENA,ENA,1,2024-04-02,2024-04-03,okx:ENA-USDT-SWAP:2025-09-17,,True,,2024-04-02,0,ENAUSDT ratio 1.001: same; ENAUSDT ratio 1.001: same; ENAUSDC ratio 0.999: same,overlap,score,ok
+hl,MNT,MNT,1,2024-04-05,2024-04-06,,,True,,,,,independent,score,ok
+okx,ZEUS-USDT-SWAP,ZEUS,1,2024-04-05,2024-04-06,,2024-04-05,False,False,,,,independent,score,ok
+okx,TNSR-USDT-SWAP,TNSR,1,2024-04-08,2024-04-09,hl:TNSR:2024-04-08,2024-04-09,False,False,2024-04-08,0,TNSRUSDT ratio 0.999: same; TNSRUSDT ratio 1.001: same,overlap,score,ok
+hl,SAGA,SAGA,1,2024-04-09,2024-04-10,,,True,,2024-04-09,0,SAGAUSDT ratio 1.000: same; SAGAUSDT ratio 1.000: same,overlap,score,ok
+okx,FOXY-USDT-SWAP,FOXY,1,2024-04-12,2024-04-13,,2024-04-12,False,False,,,,independent,score,ok
+okx,MEW-USDT-SWAP,MEW,1,2024-04-15,2024-04-16,hl:MEW:2024-06-17,2024-04-15,True,False,,,MEWUSDT 2024-06-17 (after P+60),independent,score,ok
+okx,PRCL-USDT-SWAP,PRCL,1,2024-04-16,2024-04-17,,2024-04-16,False,False,,,,independent,score,ok
+hl,OMNI,OMNI,1,2024-04-17,2024-04-18,,,False,,2024-04-17,0,OMNIUSDT ratio 1.000: same; OMNIUSDT ratio 1.000: same,overlap,score,ok
+okx,MERL-USDT-SWAP,MERL,1,2024-04-19,2024-04-20,hl:MERL:2024-04-23,2024-04-19,True,False,,,MERLUSDT 2025-05-29 (after P+60),independent,score,ok
+hl,POPCAT,POPCAT,1,2024-04-28,2024-04-29,okx:POPCAT-USDT-SWAP:2024-08-29,,True,,,,POPCATUSDT 2024-08-22 (after P+60),independent,score,ok
+okx,MSN-USDT-SWAP,MSN,1,2024-04-29,2024-04-30,,2024-04-29,False,False,,,,independent,score,ok
+hl,EIGEN,EIGEN,1,2024-04-30,2024-05-01,okx:EIGEN-USDT-SWAP:2024-10-01,,True,,,,EIGENBTC 2024-10-01 (after P+60); EIGENUSDT 2024-10-01 (after P+60); EIGENUSDT 2024-10-01 (after P+60),independent,score,ok
+hl,REZ,REZ,1,2024-04-30,2024-05-01,,,True,,2024-04-30,0,REZUSDT ratio 1.001: same; REZUSDT ratio 1.001: same,overlap,score,ok
+okx,ZERO-USDT-SWAP,ZERO,1,2024-05-06,2024-05-07,,2024-05-06,False,False,,,,independent,score,ok
+okx,ZENT-USDT-SWAP,ZENT,1,2024-05-09,2024-05-10,,2024-05-09,False,False,,,,independent,score,ok
+okx,NOT-USDT-SWAP,NOT,1,2024-05-16,2024-05-17,hl:NOT:2024-05-16,2024-05-16,True,False,2024-05-16,0,NOTUSDT ratio 0.989: same; NOTUSDT ratio 0.991: same,overlap,score,ok
+okx,ULTI-USDT-SWAP,ULTI,1,2024-06-07,2024-06-08,,2024-06-07,False,False,,,,independent,score,ok
+hl,BRETT,BRETT,1,2024-06-11,2024-06-12,okx:BRETT-USDT-SWAP:2024-09-06,,True,,,,BRETTUSDT 2024-08-20 (after P+60),independent,score,ok
+hl,IO,IO,1,2024-06-11,2024-06-12,,,True,,2024-06-11,0,IOUSDT ratio 1.001: same; IOUSDT ratio 1.001: same,overlap,score,ok
+hl,ZK,ZK,1,2024-06-12,2024-06-13,okx:ZK-USDT-SWAP:2024-06-18,,True,,2024-06-17,5,ZKUSDT ratio 0.997: same; ZKUSDT ratio 0.998: same,overlap,score,ok
+okx,ATH-USDT-SWAP,ATH,1,2024-06-13,2024-06-14,,2024-06-13,True,False,,,ATHUSDT 2025-04-02 (after P+60),independent,score,ok
+hl,LISTA,LISTA,1,2024-06-20,2024-06-21,,,False,,2024-06-20,0,LISTAUSDT ratio 0.999: same; LISTAUSDT ratio 1.000: same,overlap,score,ok
+okx,CVX-USDT-SWAP,CVX,1,2024-06-25,2024-06-26,,2024-06-25,True,False,2021-12-23,-915,CVXBUSD no close on 2024-06-26: other coin; CVXUSDT ratio 0.997: same; CVXUSDT ratio 1.321: other coin,old_binance,score,ok
+hl,BLAST,BLAST,1,2024-06-26,2024-06-27,,,False,,,,,independent,score,ok
+okx,UXLINK-USDT-SWAP,UXLINK,1,2024-07-18,2024-07-19,,2024-07-18,False,False,2024-09-15,59,UXLINKUSDT ratio 0.998: same,overlap,score,ok
+hl,RENDER,RENDER,1,2024-07-26,2024-07-27,okx:RENDER-USDT-SWAP:2024-08-08,,True,,2024-07-26,0,RENDERUSDT ratio 1.001: same; RENDERUSDT ratio 1.000: same,overlap,score,ok
+okx,DOGS-USDT-SWAP,DOGS,1,2024-08-26,2024-08-27,hl:kDOGS:2024-09-03,2024-08-26,False,False,2024-08-26,0,DOGSUSDT ratio 0.998: same; DOGSUSDT ratio 0.999: same,overlap,score,ok
+okx,NEIROETH-USDT-SWAP,NEIROETH,1,2024-09-06,2024-09-07,hl:NEIROETH:2024-09-06,2024-09-06,False,False,2024-09-06,0,NEIROETHUSDT ratio 1.001: same,overlap,score,ok
+hl,POL,POL,1,2024-09-13,2024-09-14,okx:POL-USDT-SWAP:2024-09-24,,True,,2024-09-13,0,POLUSDT ratio 0.999: same; POLUSDT ratio 1.000: same,overlap,score,ok
+okx,CATI-USDT-SWAP,CATI,1,2024-09-20,2024-09-21,hl:CATI:2024-09-20,2024-09-20,False,False,2024-09-20,0,CATIUSDT ratio 1.001: same; CATIUSDT ratio 1.000: same,overlap,score,ok
+okx,HMSTR-USDT-SWAP,HMSTR,1,2024-09-26,2024-09-27,hl:HMSTR:2024-09-26,2024-09-26,True,False,2024-09-26,0,HMSTRUSDT ratio 0.999: same; HMSTRUSDT ratio 0.999: same,overlap,score,ok
+okx,NEIRO-USDT-SWAP,NEIRO,1,2024-10-03,2024-10-04,hl:kNEIRO:2024-10-23,2024-10-03,True,False,2024-09-16,-17,NEIROUSDT ratio 1.000: same; NEIROUSDT ratio 1.001: same,overlap,score,ok
+hl,SCR,SCR,1,2024-10-09,2024-10-10,okx:SCR-USDT-SWAP:2024-10-22,,False,,2024-10-11,2,SCRUSDT ratio 1.084: same; SCRUSDT ratio 0.995: same,overlap,score,ok
+okx,PUFFER-USDT-SWAP,PUFFER,1,2024-10-14,2024-10-15,,2024-10-14,False,False,,,PUFFERUSDT 2025-06-04 (after P+60),independent,score,ok
+okx,GRASS-USDT-SWAP,GRASS,1,2024-10-28,2024-10-29,hl:GRASS:2024-10-28,2024-10-28,True,False,2024-11-08,11,GRASSUSDT ratio 0.999: same,overlap,score,ok
+hl,PURR,PURR,1,2024-11-04,2024-11-05,,,True,,,,,independent,score,ok
+okx,DOG-USDT-SWAP,DOG,1,2024-11-19,2024-11-20,,2024-11-19,False,False,,,,independent,score,ok
+okx,ARKM-USDT-SWAP,ARKM,1,2024-11-21,2024-11-22,,2024-11-21,True,False,2023-07-18,-492,ARKMUSDT ratio 1.000: same; ARKMUSDT ratio 1.000: same,old_binance,score,ok
+okx,DEGEN-USDT-SWAP,DEGEN,1,2024-11-21,2024-11-22,,2024-11-21,False,False,2024-11-15,-6,DEGENUSDT ratio 1.000: same,overlap,score,ok
+okx,SLERF-USDT-SWAP,SLERF,1,2024-11-21,2024-11-22,,2024-11-21,False,False,2024-11-21,0,SLERFUSDT ratio 0.998: same,overlap,score,ok
+okx,MEMEFI-USDT-SWAP,MEMEFI,1,2024-11-22,2024-11-23,,2024-11-22,False,False,,,MEMEFIUSDT 2025-04-25 (after P+60),independent,score,ok
+okx,MORPHO-USDT-SWAP,MORPHO,1,2024-11-25,2024-11-26,hl:MORPHO:2024-11-27,2024-11-25,True,False,2024-11-27,2,MORPHOBNB 2025-10-03 (after P+60); MORPHOUSDT 2025-10-03 (after P+60); MORPHOUSDT ratio 0.998: same,overlap,score,ok
+okx,SWELL-USDT-SWAP,SWELL,1,2024-11-25,2024-11-26,,2024-11-25,False,False,2024-11-08,-17,SWELLUSDT ratio 0.998: same,overlap,score,ok
+okx,MAJOR-USDT-SWAP,MAJOR,1,2024-11-28,2024-11-29,,2024-11-28,False,False,,,,independent,score,ok
+hl,AERO,AERO,1,2024-12-04,2024-12-05,okx:AERO-USDT-SWAP:2025-07-03,,True,,2024-12-04,0,AEROUSDT 2026-07-17 (after P+60); AEROUSDT ratio 1.000: same,overlap,score,ok
+hl,HYPE,HYPE,1,2024-12-05,2024-12-06,okx:HYPE-USDT-SWAP:2025-02-21,,True,,,,HYPEUSDT 2026-09-24 (after P+60); HYPEUSDT 2025-05-30 (after P+60),independent,score,ok
+okx,ZKJ-USDT-SWAP,ZKJ,1,2024-12-06,2024-12-07,,2024-12-06,False,False,,,ZKJUSDT 2025-05-13 (after P+60),independent,score,ok
+okx,MOVE-USDT-SWAP,MOVE,1,2024-12-09,2024-12-10,hl:MOVE:2024-12-09,2024-12-09,True,False,2024-12-09,0,MOVEUSDT ratio 0.997: same; MOVEUSDT ratio 1.000: same,overlap,score,ok
+okx,ME-USDT-SWAP,ME,1,2024-12-10,2024-12-11,hl:ME:2024-12-10,2024-12-10,True,False,2024-12-10,0,MEUSDT ratio 1.000: same; MEUSDT ratio 1.001: same,overlap,score,ok
+hl,SPX,SPX,1,2024-12-10,2024-12-11,okx:SPX-USDT-SWAP:2025-07-17,,True,,2024-12-10,0,SPXUSDT ratio 1.000: same,overlap,score,ok
+hl,VIRTUAL,VIRTUAL,1,2024-12-10,2024-12-11,okx:VIRTUAL-USDT-SWAP:2024-12-11,,True,,2024-12-10,0,VIRTUALUSDT 2025-04-11 (after P+60); VIRTUALUSDT ratio 1.000: same,overlap,score,ok
+okx,SUNDOG-USDT-SWAP,SUNDOG,1,2024-12-11,2024-12-12,,2024-12-11,False,False,,,,independent,score,ok
+okx,PENGU-USDT-SWAP,PENGU,1,2024-12-17,2024-12-18,hl:PENGU:2024-12-17,2024-12-17,True,False,2024-12-17,0,PENGUUSDC 2025-07-23 (after P+60); PENGUUSDT ratio 1.000: same; PENGUUSDT ratio 1.000: same,overlap,score,ok
+okx,VANA-USDT-SWAP,VANA,1,2024-12-17,2024-12-18,,2024-12-17,True,False,2024-12-16,-1,VANAUSDT ratio 1.000: same; VANAUSDT ratio 1.000: same,overlap,score,ok
+hl,USUAL,USUAL,1,2024-12-18,2024-12-19,,,True,,2024-11-19,-29,USUALUSDT ratio 1.002: same; USUALUSDT ratio 1.004: same,overlap,score,ok
+okx,AI16Z-USDT-SWAP,AI16Z,1,2024-12-20,2024-12-21,hl:AI16Z:2025-01-01,2024-12-20,False,False,2025-01-02,13,AI16ZUSDT ratio 0.999: same,overlap,score,ok
+hl,AIXBT,AIXBT,1,2024-12-20,2024-12-21,okx:AIXBT-USDT-SWAP:2025-01-03,,True,,2024-12-20,0,AIXBTUSDT ratio 1.000: same; AIXBTUSDT ratio 1.000: same,overlap,score,ok
+okx,BIO-USDT-SWAP,BIO,1,2025-01-03,2025-01-04,hl:BIO:2025-01-03,2025-01-03,True,False,2025-01-03,0,BIOUSDC 2025-08-25 (after P+60); BIOUSDT ratio 1.000: same; BIOUSDT ratio 1.000: same,overlap,score,ok
+okx,SONIC-USDT-SWAP,SONIC,1,2025-01-07,2025-01-08,,2025-01-07,False,False,2025-01-08,1,SONICUSDT ratio 1.000: same,overlap,score,ok
+okx,DUCK-USDT-SWAP,DUCK,1,2025-01-16,2025-01-17,,2025-01-16,False,False,,,,independent,score,ok
+hl,S,S,1,2025-01-16,2025-01-17,okx:S-USDT-SWAP:2025-01-21,,True,,2025-01-16,0,SUSDT ratio 1.001: same; SUSDT ratio 1.001: same,overlap,score,ok
+okx,NC-USDT-SWAP,NC,1,2025-01-17,2025-01-18,,2025-01-17,False,False,,,,independent,score,ok
+okx,SOLV-USDT-SWAP,SOLV,1,2025-01-17,2025-01-18,,2025-01-17,False,False,2025-01-17,0,SOLVUSDT ratio 1.000: same; SOLVUSDT ratio 1.001: same,overlap,score,ok
+hl,TRUMP,TRUMP,1,2025-01-18,2025-01-19,okx:TRUMP-USDT-SWAP:2025-01-19,,True,,2025-01-18,0,TRUMPUSDT ratio 1.000: same; TRUMPUSDT ratio 0.999: same; TRUMPUSDC ratio 1.000: same,overlap,score,ok
+hl,MELANIA,MELANIA,1,2025-01-20,2025-01-21,,,True,,2025-01-20,0,MELANIAUSDT ratio 1.002: same,overlap,score,ok
+hl,ANIME,ANIME,1,2025-01-21,2025-01-22,okx:ANIME-USDT-SWAP:2025-01-23,,True,,2025-01-23,2,ANIMEUSDT ratio 1.002: same; ANIMEUSDT ratio 1.005: same,overlap,score,ok
+okx,J-USDT-SWAP,J,1,2025-01-22,2025-01-23,,2025-01-22,False,False,,,,independent,score,ok
+okx,COOKIE-USDT-SWAP,COOKIE,1,2025-01-24,2025-01-25,,2025-01-24,False,False,2025-01-07,-17,COOKIEUSDT ratio 1.000: same; COOKIEUSDT ratio 1.000: same,overlap,score,ok
+hl,VVV,VVV,1,2025-01-28,2025-01-29,okx:VVV-USDT-SWAP:2026-07-03,,True,,2025-01-29,1,VVVUSDT ratio 0.999: same,overlap,score,ok
+okx,BERA-USDT-SWAP,BERA,1,2025-02-06,2025-02-07,hl:BERA:2025-02-06,2025-02-06,True,False,2025-02-06,0,BERAUSDT ratio 0.998: same; BERAUSDT ratio 1.001: same,overlap,score,ok
+hl,TST,TST,1,2025-02-09,2025-02-10,,,False,,2025-02-09,0,TSTUSDT ratio 1.002: same; TSTUSDT ratio 1.001: same,overlap,score,ok
+okx,LAYER-USDT-SWAP,LAYER,1,2025-02-11,2025-02-12,hl:LAYER:2025-02-11,2025-02-11,True,False,2025-02-11,0,LAYERUSDT ratio 0.994: same; LAYERUSDT ratio 0.999: same,overlap,score,ok
+okx,IP-USDT-SWAP,IP,1,2025-02-13,2025-02-14,hl:IP:2025-02-13,2025-02-13,False,False,2025-02-13,0,IPUSDT ratio 1.000: same; IPUSDC ratio 1.002: same,overlap,score,ok
+okx,KAITO-USDT-SWAP,KAITO,1,2025-02-20,2025-02-21,hl:KAITO:2025-02-20,2025-02-20,True,False,2025-02-20,0,KAITOUSDT ratio 0.998: same; KAITOUSDT ratio 1.003: same; KAITOUSDC ratio 1.002: same,overlap,score,ok
+okx,PI-USDT-SWAP,PI,1,2025-02-20,2025-02-21,,2025-02-20,True,False,,,,independent,score,ok
+okx,SHELL-USDT-SWAP,SHELL,1,2025-02-27,2025-02-28,,2025-02-27,True,False,2025-02-17,-10,SHELLUSDT ratio 1.001: same; SHELLUSDT ratio 1.000: same,overlap,score,ok
+okx,GPS-USDT-SWAP,GPS,1,2025-03-04,2025-03-05,,2025-03-04,True,False,2025-02-17,-15,GPSUSDT ratio 1.001: same; GPSUSDT ratio 0.999: same,overlap,score,ok
+okx,BR-USDT-SWAP,BR,1,2025-03-21,2025-03-22,,2025-03-21,False,False,2025-03-21,0,BRUSDT ratio 1.003: same,overlap,score,ok
+hl,NIL,NIL,1,2025-03-24,2025-03-25,okx:NIL-USDT-SWAP:2025-05-08,,True,,2025-03-24,0,NILUSDT ratio 1.002: same; NILUSDT ratio 1.001: same,overlap,score,ok
+okx,PARTI-USDT-SWAP,PARTI,1,2025-03-25,2025-03-26,,2025-03-25,True,False,2025-03-25,0,PARTIUSDT ratio 0.999: same; PARTIUSDT ratio 1.000: same,overlap,score,ok
+okx,GUN-USDT-SWAP,GUN,1,2025-03-31,2025-04-01,,2025-03-31,False,False,2025-03-31,0,GUNUSDT ratio 1.000: same; GUNUSDT ratio 0.999: same,overlap,score,ok
+hl,BABY,BABY,1,2025-04-05,2025-04-06,okx:BABY-USDT-SWAP:2025-04-10,,True,,2025-04-05,0,BABYUSDT ratio 1.000: same; BABYUSDT ratio 0.999: same,overlap,score,ok
+okx,PROMPT-USDT-SWAP,PROMPT,1,2025-04-10,2025-04-11,hl:PROMPT:2025-04-11,2025-04-10,False,False,2025-04-11,1,PROMPTUSDT ratio 1.001: same,overlap,score,ok
+okx,WCT-USDT-SWAP,WCT,1,2025-04-15,2025-04-16,hl:WCT:2025-04-15,2025-04-15,True,False,2025-04-15,0,WCTUSDT ratio 1.000: same; WCTUSDT ratio 1.004: same,overlap,score,ok
+hl,INIT,INIT,1,2025-04-16,2025-04-17,okx:INIT-USDT-SWAP:2025-04-24,,True,,2025-04-16,0,INITUSDT ratio 1.000: same; INITUSDT ratio 1.000: same,overlap,score,ok
+hl,HYPER,HYPER,1,2025-04-22,2025-04-23,,,True,,2025-04-22,0,HYPERUSDT ratio 0.993: same; HYPERUSDT ratio 0.997: same,overlap,score,ok
+hl,ZORA,ZORA,1,2025-04-23,2025-04-24,okx:ZORA-USDT-SWAP:2025-10-10,,True,,,,ZORAUSDT 2025-07-25 (after P+60),independent,score,ok
+okx,SIGN-USDT-SWAP,SIGN,1,2025-04-28,2025-04-29,,2025-04-28,True,False,2025-04-28,0,SIGNUSDT ratio 0.998: same; SIGNUSDT ratio 1.000: same,overlap,score,ok
+hl,SYRUP,SYRUP,1,2025-05-07,2025-05-08,okx:SYRUP-USDT-SWAP:2025-07-03,,True,,2025-05-06,-1,SYRUPUSDT ratio 1.000: same; SYRUPUSDT ratio 1.000: same,overlap,score,ok
+okx,PLUME-USDT-SWAP,PLUME,1,2025-05-08,2025-05-09,,2025-05-08,True,False,2025-03-21,-48,PLUMEBNB 2025-08-18 (after P+60); PLUMEUSDT 2025-08-18 (after P+60); PLUMEUSDT ratio 1.001: same,overlap,score,ok
+okx,WAL-USDT-SWAP,WAL,1,2025-05-08,2025-05-09,,2025-05-08,True,False,2025-03-27,-42,WALBNB 2025-10-10 (after P+60); WALUSDT 2025-10-10 (after P+60); WALUSDT ratio 1.000: same,overlap,score,ok
+hl,DOOD,DOOD,1,2025-05-09,2025-05-10,okx:DOOD-USDT-SWAP:2025-05-12,,False,,2025-05-09,0,DOODUSDT ratio 1.000: same,overlap,score,ok
+hl,NXPC,NXPC,1,2025-05-15,2025-05-16,okx:NXPC-USDT-SWAP:2025-06-03,,True,,2025-05-15,0,NXPCUSDT ratio 0.998: same; NXPCUSDT ratio 1.000: same,overlap,score,ok
+okx,SOON-USDT-SWAP,SOON,1,2025-05-23,2025-05-24,,2025-05-23,True,False,2025-05-23,0,SOONUSDT ratio 0.999: same,overlap,score,ok
+okx,HUMA-USDT-SWAP,HUMA,1,2025-05-26,2025-05-27,,2025-05-26,True,False,2025-05-26,0,HUMAUSDT ratio 0.999: same; HUMAUSDT ratio 1.001: same,overlap,score,ok
+okx,SOPH-USDT-SWAP,SOPH,1,2025-05-28,2025-05-29,hl:SOPH:2025-05-28,2025-05-28,True,False,2025-05-28,0,SOPHUSDT ratio 0.997: same; SOPHUSDT ratio 0.999: same,overlap,score,ok
+okx,A-USDT-SWAP,A,1,2025-05-29,2025-05-30,,2025-05-29,True,False,2025-05-28,-1,AUSDT ratio 0.999: same; AUSDT ratio 1.000: same,overlap,score,ok
+okx,KMNO-USDT-SWAP,KMNO,1,2025-05-30,2025-05-31,,2025-05-30,True,False,2024-12-20,-161,KMNOUSDT ratio 0.999: same; KMNOUSDT ratio 0.997: same,old_binance,score,ok
+okx,MUBARAK-USDT-SWAP,MUBARAK,1,2025-06-03,2025-06-04,,2025-06-03,True,False,2025-03-17,-78,MUBARAKUSDT ratio 1.000: same; MUBARAKUSDT ratio 1.000: same,old_binance,score,ok
+okx,RESOLV-USDT-SWAP,RESOLV,1,2025-06-10,2025-06-11,hl:RESOLV:2025-06-10,2025-06-10,True,False,2025-06-10,0,RESOLVUSDT ratio 1.000: same; RESOLVUSDT ratio 0.996: same,overlap,score,ok
+okx,HOME-USDT-SWAP,HOME,1,2025-06-13,2025-06-14,,2025-06-13,True,False,2025-06-10,-3,HOMEUSDT ratio 0.999: same; HOMEUSDT ratio 0.996: same,overlap,score,ok
+okx,LA-USDT-SWAP,LA,1,2025-06-13,2025-06-14,,2025-06-13,True,False,2025-06-05,-8,LAUSDT ratio 0.999: same; LAUSDT ratio 0.998: same,overlap,score,ok
+okx,SPK-USDT-SWAP,SPK,1,2025-06-17,2025-06-18,,2025-06-17,True,False,2025-06-17,0,SPKUSDT ratio 0.998: same; SPKUSDT ratio 1.000: same,overlap,score,ok
+okx,SAHARA-USDT-SWAP,SAHARA,1,2025-06-26,2025-06-27,,2025-06-26,True,False,2025-06-26,0,SAHARAUSDT ratio 0.991: same; SAHARAUSDT ratio 0.997: same,overlap,score,ok
+okx,H-USDT-SWAP,H,1,2025-07-03,2025-07-04,,2025-07-03,True,False,2025-06-25,-8,HUSDT ratio 0.998: same,overlap,score,ok
+okx,MOG-USDT-SWAP,MOG,1,2025-07-17,2025-07-18,,2025-07-17,False,False,2024-11-07,-252,1000000MOGUSDT ratio 0.999: same,old_binance,score,ok
+okx,NEWT-USDT-SWAP,NEWT,1,2025-07-25,2025-07-26,,2025-07-25,False,False,2025-06-19,-36,NEWTUSDT ratio 1.000: same; NEWTUSDT ratio 0.996: same,overlap,score,ok
+okx,USELESS-USDT-SWAP,USELESS,1,2025-07-25,2025-07-26,hl:USELESS:2026-09-08,2025-07-25,True,False,2025-08-15,21,USELESSUSDT ratio 1.000: same,overlap,score,ok
+okx,TREE-USDT-SWAP,TREE,1,2025-07-29,2025-07-30,,2025-07-29,False,False,2025-07-29,0,TREEUSDT ratio 0.999: same; TREEUSDT ratio 1.001: same,overlap,score,ok
+hl,PROVE,PROVE,1,2025-08-05,2025-08-06,okx:PROVE-USDT-SWAP:2025-10-17,,True,,2025-08-05,0,PROVEUSDT ratio 0.996: same; PROVEUSDT ratio 0.999: same,overlap,score,ok
+hl,XPL,XPL,1,2025-08-22,2025-08-23,,,True,,2025-08-22,0,XPLUSDT ratio 1.003: same; XPLUSDT ratio 1.001: same,overlap,score,ok
+okx,WLFI-USDT-SWAP,WLFI,1,2025-08-23,2025-08-24,hl:WLFI:2025-08-23,2025-08-23,True,False,2025-08-23,0,WLFIUSDT ratio 1.034: same; WLFIUSDT ratio 1.001: same; WLFIUSDC ratio 1.000: same,overlap,score,ok
+okx,XPL-USDT-SWAP,XPL,1,2025-08-28,2025-08-29,,2025-08-28,True,False,2025-08-22,-6,XPLUSDT ratio 1.006: same; XPLUSDT ratio 1.000: same,overlap,score,ok
+hl,HEMI,HEMI,1,2025-08-29,2025-08-30,,,True,,2025-08-29,0,HEMIUSDT ratio 1.000: same; HEMIUSDT ratio 1.000: same,overlap,score,ok
+okx,LINEA-USDT-SWAP,LINEA,1,2025-09-01,2025-09-02,hl:LINEA:2025-09-01,2025-09-01,True,False,2025-09-01,0,LINEAUSDT ratio 1.008: same; LINEAUSDT ratio 1.000: same,overlap,score,ok
+okx,OKB-USDT-SWAP,OKB,1,2025-09-04,2025-09-05,,2025-09-04,True,False,,,,independent,score,ok
+hl,AVNT,AVNT,1,2025-09-09,2025-09-10,okx:AVNT-USDT-SWAP:2025-09-22,,True,,2025-09-09,0,AVNTUSDT ratio 1.000: same; AVNTUSDT ratio 1.000: same,overlap,score,ok
+hl,SKY,SKY,1,2025-09-09,2025-09-10,okx:SKY-USDT-SWAP:2025-09-11,,True,,2018-05-24,-2665,SKYUSDT ratio 1.000: same; SKYUSDT ratio 1.001: same,old_binance,score,ok
+hl,0G,0G,1,2025-09-17,2025-09-18,okx:0G-USDT-SWAP:2025-09-22,,True,,2025-09-17,0,0GUSDT ratio 1.000: same; 0GUSDT ratio 0.987: same,overlap,score,ok
+hl,STBL,STBL,1,2025-09-17,2025-09-18,,,True,,2025-09-17,0,STBLUSDT ratio 1.000: same,overlap,score,ok
+hl,ASTER,ASTER,1,2025-09-19,2025-09-20,okx:ASTER-USDT-SWAP:2025-09-22,,True,,2025-09-19,0,ASTERUSDT ratio 0.999: same; ASTERUSDT ratio 1.001: same,overlap,score,ok
+hl,APEX,APEX,1,2025-09-27,2025-09-28,,,True,,,,,independent,score,ok
+okx,XAN-USDT-SWAP,XAN,1,2025-09-29,2025-09-30,,2025-09-29,False,False,2025-09-29,0,XANUSDT ratio 0.946: same,overlap,score,ok
+okx,EDEN-USDT-SWAP,EDEN,1,2025-09-30,2025-10-01,,2025-09-30,True,False,2025-09-30,0,EDENUSDT ratio 1.001: same; EDENUSDT ratio 1.001: same,overlap,score,ok
+okx,ORDER-USDT-SWAP,ORDER,1,2025-09-30,2025-10-01,,2025-09-30,True,False,2025-09-26,-4,ORDERUSDT ratio 1.001: same,overlap,score,ok
+okx,2Z-USDT-SWAP,2Z,1,2025-10-02,2025-10-03,hl:2Z:2025-10-02,2025-10-02,True,False,2025-10-02,0,2ZUSDT ratio 0.999: same; 2ZUSDT ratio 1.000: same,overlap,score,ok
+hl,MON,MON,1,2025-10-08,2025-10-09,okx:MON-USDT-SWAP:2025-10-10,,True,,2025-10-10,2,MONUSDT ratio 1.020: same,overlap,score,ok
+okx,MET-USDT-SWAP,MET,1,2025-10-10,2025-10-11,hl:MET:2025-10-10,2025-10-10,True,False,2025-10-11,1,METUSDT ratio 1.000: same; METUSDT ratio 0.998: same,overlap,score,ok
+okx,YB-USDT-SWAP,YB,1,2025-10-12,2025-10-13,,2025-10-12,True,False,2025-10-10,-2,YBUSDT ratio 0.999: same; YBUSDT ratio 0.999: same,overlap,score,ok
+okx,COAI-USDT-SWAP,COAI,1,2025-10-15,2025-10-16,,2025-10-15,True,False,2025-09-25,-20,COAIUSDT ratio 1.000: same,overlap,score,ok
+okx,ZBT-USDT-SWAP,ZBT,1,2025-10-17,2025-10-18,,2025-10-17,True,False,2025-10-17,0,ZBTUSDT ratio 0.993: same; ZBTUSDT ratio 1.008: same,overlap,score,ok
+okx,KGEN-USDT-SWAP,KGEN,1,2025-10-18,2025-10-19,,2025-10-18,True,False,2025-10-07,-11,KGENUSDT ratio 0.998: same,overlap,score,ok
+hl,MEGA,MEGA,1,2025-10-22,2025-10-23,okx:MEGA-USDT-SWAP:2026-04-30,,True,,,,MEGAUSDT 2026-04-30 (after P+60); MEGAUSDT 2026-01-30 (after P+60),independent,score,ok
+okx,BLUAI-USDT-SWAP,BLUAI,1,2025-10-23,2025-10-24,,2025-10-23,False,False,2025-10-21,-2,BLUAIUSDT ratio 0.998: same,overlap,score,ok
+okx,APR-USDT-SWAP,APR,1,2025-10-24,2025-10-25,,2025-10-24,True,False,2025-10-23,-1,APRUSDT ratio 1.002: same,overlap,score,ok
+okx,TURTLE-USDT-SWAP,TURTLE,1,2025-10-24,2025-10-25,,2025-10-24,False,False,2025-10-22,-2,TURTLEUSDT ratio 1.002: same; TURTLEUSDT ratio 1.002: same,overlap,score,ok
+okx,F-USDT-SWAP,F,1,2025-10-25,2025-10-26,,2025-10-25,True,False,2025-06-18,-129,FUSDT ratio 1.023: same; FUSDT ratio 0.994: same,old_binance,score,ok
+okx,GIGGLE-USDT-SWAP,GIGGLE,1,2025-10-25,2025-10-26,,2025-10-25,True,False,2025-10-09,-16,GIGGLEUSDT ratio 0.999: same; GIGGLEUSDT ratio 1.000: same,overlap,score,ok
+okx,ENSO-USDT-SWAP,ENSO,1,2025-10-29,2025-10-30,,2025-10-29,True,False,2025-10-14,-15,ENSOUSDT ratio 0.996: same; ENSOUSDT ratio 1.001: same,overlap,score,ok
+okx,OL-USDT-SWAP,OL,1,2025-10-29,2025-10-30,,2024-11-22,True,False,2025-06-25,-126,OLUSDT ratio 1.000: same,old_binance,score,ok
+okx,PIGGY-USDT-SWAP,PIGGY,1,2025-10-29,2025-10-30,,2025-10-29,False,False,,,,independent,score,ok
+okx,AT-USDT-SWAP,AT,1,2025-10-30,2025-10-31,,2025-10-30,True,False,2025-10-29,-1,ATUSDT ratio 1.000: same; ATUSDT ratio 1.000: same,overlap,score,ok
+okx,RECALL-USDT-SWAP,RECALL,1,2025-10-30,2025-10-31,,2025-10-30,True,False,2025-10-15,-15,RECALLUSDT ratio 1.000: same,overlap,score,ok
+okx,CC-USDT-SWAP,CC,1,2025-10-31,2025-11-01,hl:CC:2025-10-31,2025-10-31,True,False,2025-10-31,0,CCUSDT ratio 0.996: same,overlap,score,ok
+okx,LAB-USDT-SWAP,LAB,1,2025-11-01,2025-11-02,,2025-11-01,True,False,2025-10-17,-15,LABUSDT ratio 0.999: same,overlap,score,ok
+okx,MMT-USDT-SWAP,MMT,1,2025-11-04,2025-11-05,,2025-11-04,True,False,2025-11-04,0,MMTUSDT ratio 1.003: same; MMTUSDT ratio 1.003: same,overlap,score,ok
+okx,TRUST-USDT-SWAP,TRUST,1,2025-11-05,2025-11-06,,2025-11-05,True,False,2025-11-05,0,TRUSTUSDT ratio 1.000: same,overlap,score,ok
+okx,SAPIEN-USDT-SWAP,SAPIEN,1,2025-11-06,2025-11-07,,2025-11-06,True,False,2025-08-20,-78,SAPIENUSDT ratio 1.002: same; SAPIENUSDT ratio 1.001: same,old_binance,score,ok
+hl,STABLE,STABLE,1,2025-11-06,2025-11-07,okx:STABLE-USDT-SWAP:2025-12-08,,True,,2025-11-06,0,STABLEUSDT ratio 1.000: same,overlap,score,ok
+okx,ALLO-USDT-SWAP,ALLO,1,2025-11-11,2025-11-12,,2025-11-11,True,False,2025-11-11,0,ALLOUSDT ratio 1.002: same; ALLOUSDT ratio 1.003: same,overlap,score,ok
+okx,BEAT-USDT-SWAP,BEAT,1,2025-11-12,2025-11-13,,2025-11-12,True,False,2025-11-12,0,BEATUSDT ratio 0.999: same,overlap,score,ok
+okx,SENT-USDT-SWAP,SENT,1,2025-11-14,2025-11-15,,2025-11-14,True,False,2025-11-14,0,SENTUSDT 2026-01-22 (after P+60); SENTUSDT ratio 0.996: same,overlap,score,ok
+okx,PIEVERSE-USDT-SWAP,PIEVERSE,1,2025-11-16,2025-11-17,,2025-11-16,True,False,2025-11-14,-2,PIEVERSEUSDT ratio 0.998: same,overlap,score,ok
+okx,TRUTH-USDT-SWAP,TRUTH,1,2025-11-28,2025-11-29,,2025-11-28,True,False,2025-10-01,-58,TRUTHUSDT ratio 0.998: same,overlap,score,ok
+okx,RLS-USDT-SWAP,RLS,1,2025-12-02,2025-12-03,,2025-12-02,True,False,2025-12-02,0,RLSUSDT ratio 1.002: same,overlap,score,ok
+okx,NIGHT-USDT-SWAP,NIGHT,1,2025-12-09,2025-12-10,,2025-12-09,True,False,2025-12-10,1,NIGHTBNB 2026-03-11 (after P+60); NIGHTUSDT 2026-03-11 (after P+60); NIGHTUSDT ratio 1.004: same,overlap,score,ok
+okx,WET-USDT-SWAP,WET,1,2025-12-09,2025-12-10,,2025-12-09,True,False,2025-12-10,1,WETUSDT ratio 1.000: same,overlap,score,ok
+hl,FOGO,FOGO,1,2025-12-11,2025-12-12,okx:FOGO-USDT-SWAP:2026-01-10,,True,,2026-01-10,30,FOGOUSDT ratio 1.055: same; FOGOUSDT ratio 0.999: same,overlap,score,ok
+okx,RAVE-USDT-SWAP,RAVE,1,2025-12-15,2025-12-16,,2025-12-15,True,False,2025-12-14,-1,RAVEUSDT ratio 1.001: same,overlap,score,ok
+hl,LIT,LIT,1,2025-12-22,2025-12-23,okx:LIT-USDT-SWAP:2025-12-24,,True,,2021-02-04,-1782,LITBUSD no close on 2025-12-23: other coin; LITUSDT no close on 2025-12-23: other coin; LITUSDT ratio 1.013: same,old_binance,score,ok
+okx,BREV-USDT-SWAP,BREV,1,2025-12-30,2025-12-31,,2025-12-30,True,False,2025-12-30,0,BREVUSDT ratio 1.005: same; BREVUSDT ratio 1.001: same,overlap,score,ok
+okx,ZKP-USDT-SWAP,ZKP,1,2026-01-07,2026-01-08,,2026-01-07,True,False,2025-12-21,-17,ZKPUSDT ratio 1.007: same; ZKPUSDT ratio 1.000: same,overlap,score,ok
+okx,RIVER-USDT-SWAP,RIVER,1,2026-01-09,2026-01-10,,2026-01-09,True,False,2025-10-17,-84,RIVERUSDT ratio 1.003: same,old_binance,score,ok
+okx,ZAMA-USDT-SWAP,ZAMA,1,2026-01-09,2026-01-10,,2026-01-09,True,False,2026-01-09,0,ZAMAUSDT ratio 1.011: same; ZAMAUSDT ratio 0.999: same,overlap,score,ok
+hl,SKR,SKR,1,2026-01-22,2026-01-23,,,True,,2026-01-22,0,SKRUSDT ratio 1.000: same,overlap,score,ok
+okx,ACU-USDT-SWAP,ACU,1,2026-01-23,2026-01-24,,2026-01-23,True,False,2026-01-21,-2,ACUUSDT ratio 1.000: same,overlap,score,ok
+okx,TRIA-USDT-SWAP,TRIA,1,2026-02-05,2026-02-06,,2026-02-05,True,False,2026-02-06,1,TRIAUSDT ratio 1.001: same,overlap,score,ok
+okx,ESP-USDT-SWAP,ESP,1,2026-02-10,2026-02-11,,2026-02-10,True,False,2026-02-10,0,ESPUSDT ratio 1.005: same; ESPUSDT ratio 0.998: same,overlap,score,ok
+okx,AZTEC-USDT-SWAP,AZTEC,1,2026-02-11,2026-02-12,hl:AZTEC:2026-02-12,2026-02-11,True,False,2026-02-11,0,AZTECUSDT ratio 0.999: same,overlap,score,ok
+okx,OPN-USDT-SWAP,OPN,1,2026-02-23,2026-02-24,,2026-02-23,True,False,2026-02-21,-2,OPNUSDT ratio 1.004: same; OPNUSDT ratio 1.000: same,overlap,score,ok
+okx,ROBO-USDT-SWAP,ROBO,1,2026-02-27,2026-02-28,,2026-02-27,True,False,2026-02-27,0,ROBOUSDT ratio 0.999: same; ROBOUSDT ratio 0.997: same,overlap,score,ok
+okx,KAT-USDT-SWAP,KAT,1,2026-03-02,2026-03-03,,2026-03-02,True,False,2026-03-02,0,KATUSDT ratio 1.008: same; KATUSDT ratio 0.997: same,overlap,score,ok
+okx,EDGE-USDT-SWAP,EDGE,1,2026-04-01,2026-04-02,,2026-04-01,True,False,2026-03-19,-13,EDGEUSDT ratio 0.999: same,overlap,score,ok
+okx,BSB-USDT-SWAP,BSB,1,2026-04-02,2026-04-03,,2026-04-02,True,False,2026-03-25,-8,BSBUSDT ratio 1.002: same,overlap,score,ok
+okx,KITE-USDT-SWAP,KITE,1,2026-04-09,2026-04-10,,2025-10-29,True,False,2025-10-29,-162,KITEUSDT ratio 0.999: same; KITEUSDT ratio 0.998: same,old_binance,score,ok
+okx,OFC-USDT-SWAP,OFC,1,2026-04-09,2026-04-10,,2026-04-09,True,False,,,,independent,score,ok
+okx,CHIP-USDT-SWAP,CHIP,1,2026-04-21,2026-04-22,hl:CHIP:2026-04-22,2026-04-21,True,False,2026-04-16,-5,CHIPUSDT ratio 1.004: same; CHIPUSDT ratio 1.001: same,overlap,score,ok
+okx,OPG-USDT-SWAP,OPG,1,2026-04-23,2026-04-24,,2026-04-23,True,False,2026-04-22,-1,OPGUSDT ratio 0.999: same; OPGUSDT ratio 1.000: same,overlap,score,ok
+okx,PROS-USDT-SWAP,PROS,1,2026-04-28,2026-04-29,,2026-04-28,True,False,,,PROSBUSD no close on 2026-04-29: other coin; PROSUSDT no close on 2026-04-29: other coin,independent,score,ok
+okx,UB-USDT-SWAP,UB,1,2026-04-28,2026-04-29,,2026-04-28,True,False,2025-09-12,-228,UBUSDT ratio 1.001: same,old_binance,score,ok
+okx,AI-USDT-SWAP,AI,1,2026-04-29,2026-04-30,,2026-04-29,True,False,,,AIUSDT ratio 1.933: other coin; AIUSDT ratio 2.287: other coin,independent,score,ok
+okx,BLEND-USDT-SWAP,BLEND,1,2026-04-29,2026-04-30,,2026-04-29,True,False,,,,independent,score,ok
+okx,BILL-USDT-SWAP,BILL,1,2026-05-06,2026-05-07,,2026-05-06,True,False,2026-05-07,1,BILLUSDT ratio 1.000: same,overlap,score,ok
+okx,IRYS-USDT-SWAP,IRYS,1,2026-05-27,2026-05-28,,2026-05-27,True,False,2025-11-26,-182,IRYSUSDT ratio 1.003: same,old_binance,score,ok
+okx,SLX-USDT-SWAP,SLX,1,2026-06-01,2026-06-02,,2026-06-01,True,False,2026-06-01,0,SLXUSDT ratio 1.006: same,overlap,score,ok
+okx,O-USDT-SWAP,O,1,2026-06-17,2026-06-18,,2026-06-17,True,False,2026-06-24,7,OUSDT ratio 1.000: same,overlap,score,ok
+okx,RE-USDT-SWAP,RE,1,2026-06-17,2026-06-18,,2026-06-17,True,False,2026-06-18,1,REUSDT ratio 0.997: same; REUSDT ratio 0.998: same,overlap,score,ok
+okx,ARX-USDT-SWAP,ARX,1,2026-06-22,2026-06-23,,2026-06-22,True,False,2026-06-23,1,ARXUSDT ratio 1.001: same,overlap,score,ok
+okx,NES-USDT-SWAP,NES,1,2026-06-24,2026-06-25,,2026-06-24,True,False,,,,independent,score,ok
+hl,CASHCAT,CASHCAT,1,2026-07-11,2026-07-12,okx:CASHCAT-USDT-SWAP:2026-09-03,,True,,,,,independent,score,ok
+okx,GRVT-USDT-SWAP,GRVT,1,2026-07-30,2026-07-31,,2026-07-30,True,False,2026-07-31,1,GRVTUSDT ratio 1.000: same,overlap,score,ok
+okx,DOS-USDT-SWAP,DOS,1,2026-08-10,2026-08-11,,2026-08-10,True,False,2026-08-11,1,DOSUSDT ratio 1.002: same,overlap,score,ok
+hl,PONS,PONS,1,2026-08-31,2026-09-01,okx:PONS-USDT-SWAP:2026-09-05,,True,,2026-09-06,6,PONSUSDT ratio 0.999: same,overlap,score,ok
+okx,DGAI-USDT-SWAP,DGAI,1,2026-09-03,2026-09-04,,2026-09-03,True,False,,,,independent,score,ok
+okx,CNPY-USDT-SWAP,CNPY,1,2026-09-07,2026-09-08,,2026-09-07,True,False,,,,independent,score,ok
+okx,FLOCK-USDT-SWAP,FLOCK,1,2026-09-12,2026-09-13,,2026-09-12,True,False,2025-09-09,-368,FLOCKUSDT ratio 1.001: same,old_binance,score,ok
+okx,AKE-USDT-SWAP,AKE,1,2026-09-16,2026-09-17,,2026-09-16,True,False,2025-09-26,-355,AKEUSDT ratio 0.999: same,old_binance,score,ok
+okx,KII-USDT-SWAP,KII,1,2026-09-24,2026-09-25,,2026-09-24,True,False,,,,independent,score,ok
+okx,XDP-USDT-SWAP,XDP,1,2026-09-28,2026-09-29,,2026-09-28,True,False,,,,independent,score,ok
+hl,XTEN,XTEN,1,2026-10-27,2026-10-28,,,True,,,,,independent,blind,ok
+okx,JCT-USDT-SWAP,JCT,1,2026-11-16,2026-11-17,,2025-11-20,True,False,,,JCTUSDT gone before E: other coin,independent,blind,ok

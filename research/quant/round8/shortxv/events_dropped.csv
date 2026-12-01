@@ -1,0 +1,119 @@
+venue,inst,key,reason
+hl,BTC,BTC,launch set (already trading)
+hl,ETH,ETH,launch set (already trading)
+hl,ATOM,ATOM,launch set (already trading)
+hl,MATIC,MATIC,launch set (already trading)
+hl,DYDX,DYDX,launch set (already trading)
+hl,SOL,SOL,launch set (already trading)
+hl,AVAX,AVAX,launch set (already trading)
+hl,BNB,BNB,launch set (already trading)
+hl,APE,APE,launch set (already trading)
+hl,OP,OP,launch set (already trading)
+hl,LTC,LTC,launch set (already trading)
+hl,DOGE,DOGE,launch set (already trading)
+hl,INJ,INJ,launch set (already trading)
+hl,CRV,CRV,launch set (already trading)
+hl,LDO,LDO,launch set (already trading)
+hl,LINK,LINK,launch set (already trading)
+hl,FTM,FTM,launch set (already trading)
+hl,SNX,SNX,launch set (already trading)
+hl,XRP,XRP,launch set (already trading)
+hl,BCH,BCH,launch set (already trading)
+hl,APT,APT,launch set (already trading)
+hl,AAVE,AAVE,launch set (already trading)
+hl,COMP,COMP,launch set (already trading)
+hl,MKR,MKR,launch set (already trading)
+hl,TRX,TRX,launch set (already trading)
+hl,kSHIB,SHIB,launch set (already trading)
+hl,UNI,UNI,launch set (already trading)
+hl,RUNE,RUNE,launch set (already trading)
+hl,BLZ,BLZ,launch set (already trading)
+hl,DOT,DOT,launch set (already trading)
+hl,TRB,TRB,launch set (already trading)
+hl,OGN,OGN,launch set (already trading)
+hl,ADA,ADA,launch set (already trading)
+hl,STG,STG,launch set (already trading)
+hl,NEAR,NEAR,launch set (already trading)
+hl,NEO,NEO,launch set (already trading)
+hl,ZEN,ZEN,launch set (already trading)
+hl,FIL,FIL,launch set (already trading)
+hl,SUSHI,SUSHI,launch set (already trading)
+hl,IMX,IMX,launch set (already trading)
+hl,GMT,GMT,launch set (already trading)
+hl,kLUNC,LUNC,launch set (already trading)
+hl,RSR,RSR,launch set (already trading)
+hl,GALA,GALA,launch set (already trading)
+hl,PEOPLE,PEOPLE,launch set (already trading)
+hl,ENS,ENS,launch set (already trading)
+hl,ETC,ETC,launch set (already trading)
+hl,AR,AR,launch set (already trading)
+hl,MYRO,MYRO,blinding: pump.fun (shortnew's list)
+hl,HBAR,HBAR,launch set (already trading)
+hl,CELO,CELO,launch set (already trading)
+hl,GOAT,GOAT,blinding: pump.fun (shortnew's list)
+hl,MOODENG,MOODENG,blinding: pump.fun (shortnew's list)
+hl,PNUT,PNUT,blinding: pump.fun (shortnew's list)
+hl,XLM,XLM,launch set (already trading)
+hl,CHILLGUY,CHILLGUY,blinding: pump.fun (shortnew's list)
+hl,SAND,SAND,launch set (already trading)
+hl,IOTA,IOTA,launch set (already trading)
+hl,ALGO,ALGO,launch set (already trading)
+hl,FARTCOIN,FARTCOIN,blinding: pump.fun (shortnew's list)
+hl,ZEREBRO,ZEREBRO,blinding: pump.fun (shortnew's list)
+hl,GRIFFAIN,GRIFFAIN,blinding: pump.fun (shortnew's list)
+hl,VINE,VINE,blinding: pump.fun (shortnew's list)
+hl,JELLY,JELLY,"blinding: Jelly-My-Jelly, pump.fun (shortnew's JELLYJELLY)"
+hl,LAUNCHCOIN,LAUNCHCOIN,"blinding: Launch Coin (Believe): uncertain origin, possibly pump.fun"
+hl,PUMP,PUMP,blinding: pump.fun (shortnew's list)
+hl,YZY,YZY,blinding: YZY (Solana): uncertain launch venue
+hl,GRAM,GRAM,blinding: uncertain which coin (TON's Gram or a Solana token)
+okx,ACT-USDT-SWAP,ACT,blinding: pump.fun (shortnew's list)
+okx,AEON-USDT-SWAP,AEON,blinding: uncertain which coin
+okx,AIDOGE-USDT-SWAP,AIDOGE,no candles
+okx,ALCH-USDT-SWAP,ALCH,blinding: pump.fun (shortnew's list)
+okx,ARC-USDT-SWAP,ARC,blinding: pump.fun (shortnew's list)
+okx,ASTR-USDT-SWAP,ASTR,no candles
+okx,AVAAI-USDT-SWAP,AVAAI,blinding: pump.fun (shortnew's list)
+okx,BASED-USDT-SWAP,BASED,blinding: uncertain which coin (pump.fun coins share the ticker)
+okx,BLOCK-USDT-SWAP,BLOCK,blinding: uncertain which coin
+okx,BTT-USDT-SWAP,BTT,no candles
+okx,BUZZ-USDT-SWAP,BUZZ,"blinding: Hive AI, pump.fun (mint ends in 'pump')"
+okx,CAP-USDT-SWAP,CAP,blinding: uncertain which coin (pump.fun coins share the ticker)
+okx,CAT-USDT-SWAP,CAT,blinding: uncertain which coin (pump.fun coins share the ticker)
+okx,CEL-USDT-SWAP,CEL,no candles
+okx,CP-USDT-SWAP,CP,blinding: uncertain which coin
+okx,CT-USDT-SWAP,CT,blinding: uncertain which coin
+okx,DATA-USDT-SWAP,DATA,blinding: uncertain which coin
+okx,DNA-USDT-SWAP,DNA,blinding: uncertain which coin
+okx,DOME-USDT-SWAP,DOME,no candles
+okx,FARTCOIN-USDT-SWAP,FARTCOIN,blinding: pump.fun (shortnew's list)
+okx,FITFI-USDT-SWAP,FITFI,no candles
+okx,FUN-USDT-SWAP,FUN,"blinding: uncertain which coin (OKX, 2026)"
+okx,GFT-USDT-SWAP,GFT,no candles
+okx,GOAT-USDT-SWAP,GOAT,blinding: pump.fun (shortnew's list)
+okx,GRAM-USDT-SWAP,GRAM,blinding: uncertain which coin (TON's Gram or a Solana token)
+okx,GRIFFAIN-USDT-SWAP,GRIFFAIN,blinding: pump.fun (shortnew's list)
+okx,JELLYJELLY-USDT-SWAP,JELLYJELLY,blinding: pump.fun (shortnew's list)
+okx,KLAY-USDT-SWAP,KLAY,no candles
+okx,LAUNCHCOIN-USDT-SWAP,LAUNCHCOIN,"blinding: Launch Coin (Believe): uncertain origin, possibly pump.fun"
+okx,LIGHT-USDT-SWAP,LIGHT,blinding: uncertain which coin
+okx,LOOKS-USDT-SWAP,LOOKS,no candles
+okx,LUNC-USDT-SWAP,LUNC,no candles
+okx,MAX-USDT-SWAP,MAX,blinding: uncertain which coin
+okx,MOODENG-USDT-SWAP,MOODENG,blinding: pump.fun (shortnew's list)
+okx,NYM-USDT-SWAP,NYM,no candles
+okx,PIPPIN-USDT-SWAP,PIPPIN,blinding: pump.fun (shortnew's list)
+okx,PNUT-USDT-SWAP,PNUT,blinding: pump.fun (shortnew's list)
+okx,PUMP-USDT-SWAP,PUMP,blinding: pump.fun (shortnew's list)
+okx,QUANT-USDT-SWAP,QUANT,blinding: uncertain which coin
+okx,RDNT-USDT-SWAP,RDNT,no candles
+okx,RSS3-USDT-SWAP,RSS3,no candles
+okx,SPACE-USDT-SWAP,SPACE,blinding: uncertain which coin
+okx,SWARMS-USDT-SWAP,SWARMS,blinding: pump.fun (shortnew's list)
+okx,SWEAT-USDT-SWAP,SWEAT,no candles
+okx,UMEE-USDT-SWAP,UMEE,no candles
+okx,UP-USDT-SWAP,UP,blinding: uncertain which coin
+okx,VINE-USDT-SWAP,VINE,blinding: pump.fun (shortnew's list)
+okx,WEMIX-USDT-SWAP,WEMIX,no candles
+okx,X-USDT-SWAP,X,"blinding: uncertain which coin (OKX, Oct 2024)"
+okx,ZEREBRO-USDT-SWAP,ZEREBRO,blinding: pump.fun (shortnew's list)
