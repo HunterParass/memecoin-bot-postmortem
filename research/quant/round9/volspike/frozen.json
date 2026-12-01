@@ -1,0 +1,30 @@
+{
+ "T1": {
+  "window": "week",
+  "hold": 10
+ },
+ "T2": {
+  "window": "day",
+  "hold": 10
+ },
+ "T3": {
+  "window": "day",
+  "hold": 4
+ },
+ "T4_stocks": {
+  "window": null,
+  "hold": 50
+ },
+ "T4_coins": {
+  "window": null,
+  "hold": 20
+ },
+ "T5_stocks": {
+  "window": null,
+  "hold": 50
+ },
+ "T5_coins": {
+  "window": null,
+  "hold": 50
+ }
+}

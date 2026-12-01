@@ -1,0 +1,18 @@
+{
+ "window": "week",
+ "hold_weeks": 10,
+ "fit": {
+  "all eligible names, same holding structure, no costs": -0.0013,
+  "all eligible names, same holding structure, with costs": -0.0024,
+  "all normal-volume normal-return names, no costs": 0.0017,
+  "T1 picks, no costs": -0.008,
+  "T1 picks, with costs": -0.0279
+ },
+ "scored": {
+  "all eligible names, same holding structure, no costs": -0.0021,
+  "all eligible names, same holding structure, with costs": -0.0032,
+  "all normal-volume normal-return names, no costs": -0.0075,
+  "T1 picks, no costs": 0.0135,
+  "T1 picks, with costs": -0.0033
+ }
+}
