@@ -25,6 +25,7 @@ from common import DAY, HOUR, SEED, poly_fee  # noqa: E402
 RULES = {"V1": (0.95, 0.97, False, 1), "V2": (0.97, 0.99, True, 1), "V3": (0.95, 0.97, False, 7),
          "V4": (0.97, 0.99, True, 7), "FULL1": (0.95, 0.99, True, 1), "FULL7": (0.95, 0.99, True, 7)}
 BUCKETS = [(0.90, 0.95), (0.95, 0.96), (0.96, 0.97), (0.97, 0.98), (0.98, 0.99), (0.99, 0.9995)]
+SNAP_BUCKETS = [(0.5, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 0.95), (0.95, 0.97), (0.97, 0.99), (0.99, 1.0001)]
 CATS = ["sports", "politics", "other"]
 B = 10000
 
@@ -88,12 +89,25 @@ def in_band(p, lo, hi, hi_incl):
     return lo <= p and (p <= hi if hi_incl else p < hi)
 
 
+CONSISTENT = True  # PLAN.md amendment Dec 1 ~03:20; --as-registered turns it off
+
+
 def entry_for(trades, start, lo, hi, hi_incl, after=None):
+    """First confirmation in the band from `start` (and `after`). With CONSISTENT, it counts only if the market's
+    previous confirmation, in an earlier second, already put that outcome at 90 cents or more: a lone fill at 99
+    cents when the book was empty (a market order sweeping it at kick-off) is not the market's price."""
+    prev, cur_t, cur_last = None, None, None
     for t, k, p, s in trades:
-        if t < start or (after is not None and t < after):
-            continue
-        if in_band(p, lo, hi, hi_incl):
-            return t, k, p, s
+        if t != cur_t:
+            if cur_last is not None:
+                prev = cur_last
+            cur_t = t
+        if t >= start and (after is None or t >= after) and in_band(p, lo, hi, hi_incl):
+            if not CONSISTENT:
+                return t, k, p, s
+            if prev is not None and (prev[2] if prev[1] == k else 1 - prev[2]) >= 0.90:
+                return t, k, p, s
+        cur_last = (t, k, p, s)
     return None
 
 
@@ -128,14 +142,25 @@ def market_entries(m, trades, rules):
         ps = min(p + 0.005, 0.995)
         out[name] = {"t": t, "k": k, "p": p, "c": c, "pay": pay[k], "r": pay[k] / c - 1, "d": d, "cap": cap,
                      "other": other, "slow": slow_r, "slip_r": pay[k] / (ps + fee(ps, t)) - 1, "after_S": t >= S}
-    cal = {1: [], 7: []}
+    cal = {"1d": [], "7d": [], "snap1d": [], "snap7d": []}
     for N in (1, 7):
         if not m["complete"][N]:
             continue
-        for b, (lo, hi) in enumerate(BUCKETS):
+        for lo, hi in BUCKETS:
             e = entry_for(trades, S - N * DAY, lo, hi, False)
             if e is not None:
-                cal[N].append((b, e[2], pay[e[1]]))
+                cal[f"{N}d"].append((f"{lo:.2f}-{hi:.2f}", e[2], pay[e[1]]))
+        # snapshot (descriptive, added Dec 1 ~03:25): the last confirmation in the hour before S - N days
+        t0 = S - N * DAY
+        if closed > t0:
+            last = [x for x in trades if t0 - HOUR <= x[0] < t0]
+            if last:
+                _, k, p, _ = last[-1]
+                q0 = p if k == 0 else 1 - p
+                lead, q = (0, q0) if q0 >= 0.5 else (1, 1 - q0)
+                for lo, hi in SNAP_BUCKETS:
+                    if lo <= round(q, 4) < hi:
+                        cal[f"snap{N}d"].append((f"{lo:.2f}-{min(hi, 1):.2f}", q, pay[lead]))
     return out, cal
 
 
@@ -252,6 +277,26 @@ def account(E, start, frac=0.10):
             "best_week": max(week_pnl.values(), default=0), "avg_locked": locked_time / span if span else 0}
 
 
+def calibration_tables(cal):
+    """{key: {"bucket|category": n, mean price, won, lost, Wilson 95%}} from rows (bucket, cat, price, payout)."""
+    out = {}
+    for key, allrows in cal.items():
+        tab = {}
+        for b in sorted({x[0] for x in allrows}):
+            for c in ["all"] + CATS:
+                rows = [x for x in allrows if x[0] == b and (c == "all" or x[1] == c)]
+                if not rows:
+                    continue
+                n = len(rows)
+                won = sum(1 for x in rows if x[3] >= 0.999)
+                wl, wh = wilson(won, n)
+                tab[f"{b}|{c}"] = {"n": n, "mean_price": float(np.mean([x[2] for x in rows])),
+                                   "mean_payout": float(np.mean([x[3] for x in rows])), "won": won,
+                                   "lost": sum(1 for x in rows if x[3] <= 0.001), "win_lo95": wl, "win_hi95": wh}
+        out[key] = tab
+    return out
+
+
 # ---- main ------------------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
@@ -260,7 +305,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--choice", default=None)
     ap.add_argument("--choice-out", default=None)
+    ap.add_argument("--as-registered", action="store_true", help="no consistency check on the entry (as planned)")
     a = ap.parse_args()
+    global CONSISTENT
+    CONSISTENT = not a.as_registered
     rng = np.random.default_rng(SEED)
     D = a.data
     sample = [json.loads(x) for x in open(os.path.join(D, f"sample_{a.period}.jsonl"))]
@@ -292,7 +340,7 @@ def main():
     choice = json.load(open(a.choice)) if a.choice else None
     stats = defaultdict(int)
     entries = defaultdict(list)
-    cal = {1: [], 7: []}
+    cal = defaultdict(list)
     pay_src = defaultdict(int)
     agree = [0, 0]
     for m in sample:
@@ -332,9 +380,9 @@ def main():
             e.update({"id": m["id"], "cat": m["cat"], "y": tbill_at(tb, e["t"]), "w": w, "disputed": disputed,
                       "question": mt.get("question"), "event": mt.get("event_title"), "outcome": m["outcomes"][e["k"]]})
             entries[name].append(e)
-        for N in (1, 7):
-            for b, p, py in cl[N]:
-                cal[N].append((b, m["cat"], p, py))
+        for key, rows in cl.items():
+            for b, p, py in rows:
+                cal[key].append((b, m["cat"], p, py))
         stats["scored"] += 1
     if choice:
         h, cat = choice["headline"], choice["v5_category"]
@@ -366,21 +414,7 @@ def main():
                         "date": datetime.fromtimestamp(e["t"], timezone.utc).strftime("%Y-%m-%d %H:%M"),
                         "days_to_pay": round(e["d"], 2)} for e in sorted(E, key=lambda e: e["t"]) if e["pay"] < e["c"]]
         out["variants"][name] = v
-    for N in (1, 7):
-        tab = {}
-        for b, (lo, hi) in enumerate(BUCKETS):
-            for c in ["all"] + CATS:
-                rows = [x for x in cal[N] if x[0] == b and (c == "all" or x[1] == c)]
-                if not rows:
-                    continue
-                n = len(rows)
-                won = sum(1 for x in rows if x[3] >= 0.999)
-                wl, wh = wilson(won, n)
-                tab[f"{lo:.2f}-{hi:.2f}|{c}"] = {"n": n, "mean_price": float(np.mean([x[2] for x in rows])),
-                                                 "mean_payout": float(np.mean([x[3] for x in rows])),
-                                                 "won": won, "lost": sum(1 for x in rows if x[3] <= 0.001),
-                                                 "win_lo95": wl, "win_hi95": wh}
-        out["calibration"][f"{N}d"] = tab
+    out["calibration"] = calibration_tables(cal)
     json.dump(out, open(a.out, "w"), indent=1)
     if a.choice_out:
         cands = [(out["variants"][v]["all"]["E"], v) for v in ("V1", "V2", "V3", "V4")

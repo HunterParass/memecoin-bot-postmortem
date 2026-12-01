@@ -9,7 +9,6 @@ VARS = ["V1", "V2", "V3", "V4", "V5", "FULL1", "FULL7"]
 NAMES = {"V1": "V1 95-97c, 1 day", "V2": "V2 97-99c, 1 day", "V3": "V3 95-97c, 7 days", "V4": "V4 97-99c, 7 days",
          "V5": "V5 headline, best fit category", "FULL1": "95-99c, 1 day (descriptive)",
          "FULL7": "95-99c, 7 days (descriptive)"}
-BUCKET_ORDER = ["0.90-0.95", "0.95-0.96", "0.96-0.97", "0.97-0.98", "0.98-0.99", "0.99-1.00"]
 
 
 def pct(x, d=1):
@@ -75,15 +74,19 @@ def variant_rows(res, label):
 
 def calib_rows(res, label, key):
     tab = res["calibration"].get(key, {})
-    out = [f"### {label}: calibration, first trade in each price bucket within {key[:-1]} day(s) of the scheduled end",
+    if key.startswith("snap"):
+        what = (f"snapshot: the leader's price at the last trade in the hour before {key[4:-1]} day(s) before the "
+                "scheduled end (descriptive, added after the fit period was read)")
+    else:
+        what = f"first trade in each price bucket within {key[:-1]} day(s) of the scheduled end"
+    out = [f"### {label}: calibration, {what}",
            "", "| Price bucket | Category | Markets | Mean price | Won | Lost | Won % (95% CI) | Won % minus price |",
            "|---|---|---|---|---|---|---|---|"]
-    for b in BUCKET_ORDER:
+    for b in sorted({x.split("|")[0] for x in tab}):
         for c in ("all", "sports", "politics", "other"):
-            k = [x for x in tab if x.startswith(b[:9]) and x.endswith("|" + c)]
-            if not k:
+            s = tab.get(f"{b}|{c}")
+            if not s:
                 continue
-            s = tab[k[0]]
             out.append(f"| {b} | {c} | {s['n']} | {100 * s['mean_price']:.2f}c | {s['won']} | {s['lost']} | "
                        f"{100 * s['won'] / s['n']:.2f}% ({100 * s['win_lo95']:.1f}-{100 * s['win_hi95']:.1f}) | "
                        f"{100 * (s['won'] / s['n'] - s['mean_price']):+.2f} |")
@@ -120,7 +123,8 @@ def main():
         lines += [f"## {label}", "", f"Markets: {res['markets']}; payout source: {res['payout_source']}; Gamma vs "
                   f"on-chain price agreement: {ag[0]} of {ag[1]}.", ""]
         lines += variant_rows(res, label) + [""]
-        lines += calib_rows(res, label, "7d") + [""] + calib_rows(res, label, "1d") + [""]
+        for key in ("7d", "1d", "snap7d", "snap1d"):
+            lines += calib_rows(res, label, key) + [""]
         for v in ("V1", "V2", "V3", "V4", "V5"):
             if v in res["variants"]:
                 lines += upset_rows(res, label, v) + [""]

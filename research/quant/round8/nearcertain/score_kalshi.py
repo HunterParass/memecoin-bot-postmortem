@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import SEED, SPLIT, TEST_END, kalshi_fee, ts  # noqa: E402
-from score import BUCKETS, CATS, RULES, load_tbill, market_entries, summary, tbill_at, wilson  # noqa: E402
+from score import CATS, RULES, calibration_tables, load_tbill, market_entries, summary, tbill_at  # noqa: E402
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
     tb = load_tbill(a.data)
     stats = defaultdict(int)
     per = {"fit": defaultdict(list), "test": defaultdict(list)}
-    cal = {"fit": {1: [], 7: []}, "test": {1: [], 7: []}}
+    cal = {"fit": defaultdict(list), "test": defaultdict(list)}
     for line in open(os.path.join(K, "trades.jsonl")):
         x = json.loads(line)
         m = sample[x["ticker"]]
@@ -64,9 +64,9 @@ def main():
                       "question": (m.get("title") or "") + " " + (m.get("yes_sub_title") or ""), "event": "",
                       "outcome": "Yes" if e["k"] == 0 else "No"})
             per[period][name].append(e)
-        for N in (1, 7):
-            for b, p, py in cl[N]:
-                cal[period][N].append((b, m["cat"], p, py))
+        for key, rows in cl.items():
+            for b, p, py in rows:
+                cal[period][key].append((b, m["cat"], p, py))
         stats[period] += 1
     out = {"markets": dict(stats)}
     choice = json.load(open(a.choice)) if a.choice else None
@@ -90,18 +90,7 @@ def main():
             v["no_fee_mean_r"] = float(np.mean([e["pay"] / e["p"] - 1 for e in E[name]])) if E[name] else None
             v["upsets"] = []
             r["variants"][name] = v
-        for N in (1, 7):
-            tab = {}
-            for b, (lo, hi) in enumerate(BUCKETS):
-                for c in ["all"] + CATS:
-                    rows = [z for z in cal[period][N] if z[0] == b and (c == "all" or z[1] == c)]
-                    if rows:
-                        n, won = len(rows), sum(1 for z in rows if z[3] >= 0.999)
-                        wl, wh = wilson(won, n)
-                        tab[f"{lo:.2f}-{hi:.2f}|{c}"] = {"n": n, "mean_price": float(np.mean([z[2] for z in rows])),
-                                                         "mean_payout": won / n, "won": won, "lost": n - won,
-                                                         "win_lo95": wl, "win_hi95": wh}
-            r["calibration"][f"{N}d"] = tab
+        r["calibration"] = calibration_tables(cal[period])
         out[period] = r
     json.dump(out, open(a.out, "w"), indent=1)
     print(out["markets"])
