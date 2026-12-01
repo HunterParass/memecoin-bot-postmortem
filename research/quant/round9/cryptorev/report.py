@@ -141,7 +141,7 @@ def main():
         out.append(f"| SPY with dividends ({spy['from']} close to {spy['to']}) | {pct(spy['yearly'])} "
                    f"| {usd(spy['usd_2000'])} |")
         out += ["", "### One continuous run 2020-2026 (calendar years, context)", ""]
-        cy = ctx["calendar_years_2019_2026"]
+        cy = ctx["calendar_years_2020_2026"]
         years = list(cy["btc"].keys())
         out += ["| Series | " + " | ".join(years) + " |", "|---" * (1 + len(years)) + "|"]
         for k, by in cy.items():

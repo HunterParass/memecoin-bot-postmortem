@@ -415,8 +415,8 @@ def cmd_scored():
 
 
 def cmd_context():
-    """Context only (no verdict): one-day delay, double costs, T2 on Mondays; SOL, SPY, T-bills; the fit-period
-    random position of the five tests' variants."""
+    """Context only (no verdict): one-day delay, double costs, T2 on Mondays; SOL, SPY, T-bills; one continuous
+    run 2020-2026 of the long-only tests by calendar year."""
     D = Data()
     frozen = json.loads((HERE / "frozen.json").read_text())
     t0, t1 = period_bounds("scored")
@@ -438,7 +438,7 @@ def cmd_context():
     out["sol_staked_5pct"] = summary(sol + np.log1p(0.05) / 365)
     out["tbills"] = summary(tbill_log(t0, t1))
     out["spy"] = spy_summary(t0, t1)
-    # the whole run 2019-2026 for the five tests (one continuous run; calendar years)
+    # one continuous run 2020-2026 for the long-only tests (context; calendar years)
     full = {}
     for t in ("T1", "T2", "T4", "T5"):
         fam, L = frozen[t]["family"], frozen[t]["L"]
@@ -446,9 +446,9 @@ def cmd_context():
         full[t] = yearly_table(r["log"], T0_FIT)
     full["basket_top100"] = yearly_table(basket(D, D.top, T0_FIT, t1, D.cost_spot, D.cost_spot_f)["log"], T0_FIT)
     full["btc"] = yearly_table(hold(D, D.btc, T0_FIT, t1), T0_FIT)
-    out["calendar_years_2019_2026"] = full
+    out["calendar_years_2020_2026"] = full
     (HERE / "results_context.json").write_text(json.dumps(out, indent=1))
-    print(json.dumps({k: v for k, v in out.items() if k != "calendar_years_2019_2026"}, indent=0)[:3000])
+    print(json.dumps({k: v for k, v in out.items() if k != "calendar_years_2020_2026"}, indent=0)[:3000])
 
 
 def spy_summary(t0, t1):
